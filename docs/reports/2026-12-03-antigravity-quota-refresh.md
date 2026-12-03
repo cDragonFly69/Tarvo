@@ -4,7 +4,7 @@
 
 ## 1. 当前结论
 
-重复刷新已复用通过验证的官方 CLI 版本，避免每轮重复启动版本探测。CLI 更新或降级后必须重新验证，版本验证过程中发生替换会明确拒绝继续查询。真实额度读取已成功，但官方查询本身仍较慢；整仓门禁存在既有失败，后台 App 构建另行记录。
+重复刷新已复用通过验证的官方 CLI 版本，避免每轮重复启动版本探测。CLI 更新或降级后必须重新验证，版本验证过程中发生替换会明确拒绝继续查询。真实额度读取已成功，新版 App 已后台构建并通过签名与包内代码核验，尚未安装；整仓门禁仍存在既有失败。
 
 ## 2. 完成的改动
 
@@ -32,6 +32,14 @@ Node 24.22.3、pnpm 12.18.0，60 秒硬超时下，两个测试文件共 11 项�
 - [整仓增量门禁回执](assets/2026-12-03-antigravity-quota-refresh/gate.json)及[完整输出](assets/2026-12-03-antigravity-quota-refresh/gate.txt)
 - [最终门禁回执](assets/2026-12-03-antigravity-quota-refresh/gate-final.json)及[完整输出](assets/2026-12-03-antigravity-quota-refresh/gate-final.txt)
 
+代码提交为 `051ee1f457705fbf285ebd02d50ce2923559d5f0`。JavaScript 发布构建、Electron runtime 检查及 arm64 打包均成功；首次沙箱打包无法读取签名身份，使用本机已有固定签名身份重新打包后成功。深度严格签名验证通过，包内主程序与本次构建输出 SHA-256 一致，且包含版本验证中替换的拒绝逻辑。
+
+本机产物为 `/Users/dragonfly/codeproject/Dravion/.dravion/antigravity-quota-refresh/package/mac-arm64/Tavro.app`，版本 `1.4.214-local.1796303603318.051ee1f45770`，ASAR SHA-256 为 `0c024ba13eed0ccf8b29264fa33a60391523eed5937dcad359903a4a30069337`。此次没有启动、安装或替换用户正在使用的 App；构建和验签不等同于新版界面运行验证。
+
+- [构建回执与源码指纹](assets/2026-12-03-antigravity-quota-refresh/build-result.json)及[首次打包失败](assets/2026-12-03-antigravity-quota-refresh/build-initial.json)
+- [签名验证](assets/2026-12-03-antigravity-quota-refresh/signature.txt)及[签名详情](assets/2026-12-03-antigravity-quota-refresh/signature-details.txt)
+- [包内代码核验](assets/2026-12-03-antigravity-quota-refresh/packaged-code.json)
+
 ## 5. 自行复核
 
 在仓库根目录使用 Node 24 与 pnpm 12.18.0 执行定向验证。真实 CLI 验证需当前机器已登录的官方 `agy`，脚本只保存状态、命令参数及耗时，不保存账号、额度正文或凭据。
@@ -43,6 +51,6 @@ TAVRO_BACKGROUND_LAUNCH=1 timeout 90 node --import tsx docs/reports/assets/2026-
 
 ## 6. 需求与交付记录
 
-本次只提交额度刷新优化及对应文档、证据，其他会话的用量页改动保持原状。后台 App 将按当前工作目录构建，包含构建时存在的其他未提交改动；构建回执会记录实际源码身份。
+本次只提交额度刷新优化及对应文档、证据，其他会话的用量页改动保持原状。后台 App 按当前共享工作目录构建，包含构建时存在的其他未提交改动；回执记录了 64 项源码指纹，构建前后稳定。完整构建日志位于本机 `.dravion/antigravity-quota-refresh/`，随构建目录清理；关键退出码、耗时、指纹及验签结果已保存在上述仓内证据中。
 
 [R97 需求](../requirements.md#r97-antigravity-quota-refresh-20261203) · [OT 阶段记录](../milestones/OT-desktop.md#antigravity-quota-refresh-20261203)

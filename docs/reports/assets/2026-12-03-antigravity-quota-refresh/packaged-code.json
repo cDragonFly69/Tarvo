@@ -1,0 +1,8 @@
+{
+  "path": "out/main/main-runtime.js",
+  "packagedFileExists": true,
+  "packagedSha256": "ad745f34ca8ae3fe288f12dd9d697d76f4b86cb9569fd2575d4e6938784d3555",
+  "localSha256": "ad745f34ca8ae3fe288f12dd9d697d76f4b86cb9569fd2575d4e6938784d3555",
+  "matches": true,
+  "guardTextPresent": true
+}

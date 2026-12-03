@@ -1,0 +1,29 @@
+Executable=/Users/dragonfly/codeproject/Dravion/.dravion/antigravity-quota-refresh/package/mac-arm64/Tavro.app/Contents/MacOS/Tavro
+Identifier=com.stablyai.tavro
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=438 flags=0x0(none) hashes=3+7 location=embedded
+VersionPlatform=1
+VersionMin=851968
+VersionSDK=1705216
+Hash type=sha256 size=32
+CandidateCDHash sha256=ebf5e9fc329a7f6eae2d1f8df7dbc08628565e8d
+CandidateCDHashFull sha256=ebf5e9fc329a7f6eae2d1f8df7dbc08628565e8d5e85a68d478b3d33a114ed6d
+Hash choices=sha256
+CMSDigest=ebf5e9fc329a7f6eae2d1f8df7dbc08628565e8d5e85a68d478b3d33a114ed6d
+CMSDigestType=2
+Executable Segment base=0
+Executable Segment limit=16384
+Executable Segment flags=0x1
+Page size=16384
+CDHash=ebf5e9fc329a7f6eae2d1f8df7dbc08628565e8d
+Signature size=4780
+Authority=Apple Development: 8615085084938 (AMS33SRKPH)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+Signed Time=Dec 3, 2026 at 21:13:47
+Info.plist entries=46
+TeamIdentifier=GLW4LC32UW
+Sealed Resources version=2 rules=13 files=17518
+Internal requirements count=1 size=184
+Total signatures=1
+Chosen signature=1
