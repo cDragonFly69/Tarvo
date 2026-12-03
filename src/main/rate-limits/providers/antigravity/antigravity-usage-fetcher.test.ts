@@ -1,4 +1,7 @@
 import { expect, it } from 'vitest'
+import { mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import type { ProcessResult, ProcessSpec } from '@tavro/process-host/process-spec'
 import { fetchAntigravityRateLimits } from './antigravity-usage-fetcher'
 
@@ -107,5 +110,62 @@ it('does not run usage after cancellation or a truncated version response', asyn
     })
     expect(reading.usageMetadata?.failureKind).toBe('usage-unavailable')
     expect(usageAttempted).toBe(false)
+  }
+})
+
+it('never reuses version approval after a CLI downgrade or replacement during verification', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'antigravity-version-'))
+  const command = join(directory, 'agy')
+  const quota = JSON.stringify({
+    status: 'SUCCESS',
+    command: {
+      name: 'usage',
+      data: {
+        groups: [
+          { name: 'Gemini Models', buckets: [{ id: '5h', window: '5h', remaining_fraction: 0.25 }] }
+        ]
+      }
+    }
+  })
+  let replaceDuringVerification = false
+  const runCommand = async (spec: ProcessSpec): Promise<ProcessResult> => {
+    const version = await readFile(command, 'utf8')
+    if (spec.args?.includes('--version')) {
+      if (replaceDuringVerification) {
+        await writeFile(command, '1.1.10')
+      }
+      return success(version)
+    }
+    if (version !== '1.1.11') {
+      throw new Error('Unsafe prompt sent')
+    }
+    return success(quota)
+  }
+  const refresh = () =>
+    fetchAntigravityRateLimits({
+      launch: { command, env: {}, authConfigured: true },
+      signal: new AbortController().signal,
+      resolveCwd: () => directory,
+      runCommand
+    })
+  try {
+    await writeFile(command, '1.1.11')
+    expect((await refresh()).status).toBe('ok')
+    expect((await refresh()).status).toBe('ok')
+    const original = await stat(command)
+    await writeFile(command, '1.1.10')
+    await utimes(command, original.atime, original.mtime)
+    expect(await refresh()).toMatchObject({
+      status: 'unavailable',
+      usageMetadata: { failureKind: 'usage-unavailable' }
+    })
+    await writeFile(command, '1.1.11')
+    replaceDuringVerification = true
+    expect(await refresh()).toMatchObject({
+      status: 'unavailable',
+      error: 'The Antigravity CLI changed during version verification. Refresh quota to retry.'
+    })
+  } finally {
+    await rm(directory, { recursive: true, force: true })
   }
 })

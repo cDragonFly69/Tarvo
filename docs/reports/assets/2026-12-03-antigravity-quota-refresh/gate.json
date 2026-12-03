@@ -1,0 +1,15 @@
+{
+  "command": [
+    "timeout",
+    "900",
+    "pnpm",
+    "check:changed",
+    "--base=HEAD",
+    "--timeout=1",
+    "--maxWorkers=2"
+  ],
+  "exitCode": 1,
+  "elapsedSeconds": 56.918,
+  "base": "HEAD",
+  "scope": "all existing uncommitted changes in the shared checkout"
+}

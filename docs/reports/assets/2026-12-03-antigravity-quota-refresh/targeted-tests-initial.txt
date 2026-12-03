@@ -1,0 +1,36 @@
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Dravion
+
+ ❯ |bun-shared| src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts (7 tests | 1 failed) 12ms
+   × never reuses version approval after a CLI downgrade or replacement during verification 3ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 10 passed (11)
+   Start at  20:55:52
+   Duration  747ms (transform 70%, import 22%, setup 3%, worker 2%, tests 2%)
+
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts src/main/rate-limits/service/service-antigravity-account-race.test.ts --maxWorkers=2
+(node:62227) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Dravion/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Dravion/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |bun-shared| src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts > never reuses version approval after a CLI downgrade or replacement during verification
+AssertionError: expected 'error' to be 'ok' // Object.is equality
+
+Expected: "ok"
+Received: "error"
+
+ ❯ src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts:151:38
+    149|   try {
+    150|     await writeFile(command, '1.1.11')
+    151|     expect((await refresh()).status).toBe('ok')
+       |                                      ^
+    152|     expect((await refresh()).status).toBe('ok')
+    153|     const original = await stat(command)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+[ELIFECYCLE] Test failed. See above for more details.

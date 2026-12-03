@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "versionProbes": 1,
+  "usageProbes": 2,
+  "refreshes": [
+    {
+      "status": "ok",
+      "failureKind": null,
+      "elapsedMs": 9386
+    },
+    {
+      "status": "ok",
+      "failureKind": null,
+      "elapsedMs": 8477
+    }
+  ],
+  "calls": [
+    {
+      "args": ["--version"],
+      "elapsedMs": 57,
+      "exitCode": 0
+    },
+    {
+      "args": ["--log-file", "/dev/null", "-p", "/usage", "--output-format", "json"],
+      "elapsedMs": 9321,
+      "exitCode": 0
+    },
+    {
+      "args": ["--log-file", "/dev/null", "-p", "/usage", "--output-format", "json"],
+      "elapsedMs": 8476,
+      "exitCode": 0
+    }
+  ]
+}

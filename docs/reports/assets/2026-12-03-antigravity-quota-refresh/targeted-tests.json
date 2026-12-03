@@ -1,0 +1,16 @@
+{
+  "command": [
+    "timeout",
+    "60",
+    "pnpm",
+    "test",
+    "src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts",
+    "src/main/rate-limits/service/service-antigravity-account-race.test.ts",
+    "--maxWorkers=2"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 3.968,
+  "node": "24.22.3",
+  "pnpm": "12.18.0",
+  "backgroundLaunch": true
+}

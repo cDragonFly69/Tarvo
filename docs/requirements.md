@@ -1,5 +1,11 @@
 # 目标与需求追踪
 
+<a id="r97-antigravity-quota-refresh-20261203"></a>
+
+### 2026-12-03 完成 Antigravity 额度刷新优化并构建新版 App
+
+用户要求完成既有额度加载优化、提交代码并后台构建新版 macOS App。同一官方 CLI 未变化时复用已通过的版本检查，减少重复进程启动；CLI 更新、降级或验证中被替换时重新检查或明确拒绝，不允许旧版把 `/usage` 当作模型提示。额度及账号隔离仍由原刷新链路负责。[交付记录](reports/2026-12-03-antigravity-quota-refresh.md)
+
 <a id="r97-antigravity-models-and-icon-20261203"></a>
 
 ### 2026-12-03 对齐 Antigravity 实时模型目录并落地 Antigravity 图标

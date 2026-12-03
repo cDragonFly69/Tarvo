@@ -1,4 +1,5 @@
 // Adapted from Pulse, Copyright (c) 2026 qunqin24, Apache-2.0.
+import { stat } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
 import { runProcess } from '@tavro/process-host'
 import { hasReachedAppVersion } from '../../../../shared/app-lifecycle/identity/app-version'
@@ -21,6 +22,13 @@ const VERSION_TIMEOUT_MS = 10_000
 const USAGE_TIMEOUT_MS = 30_000
 const VERSION_MAX_OUTPUT_BYTES = 4 * 1024
 const USAGE_MAX_OUTPUT_BYTES = 512 * 1024
+
+const verifiedCommandsByRunner = new WeakMap<typeof runProcess, Map<string, string>>()
+
+async function commandFingerprint(command: string): Promise<string> {
+  const info = await stat(command)
+  return [info.dev, info.ino, info.size, info.mtimeMs, info.ctimeMs, info.mode].join(':')
+}
 
 export type AntigravityUsageLaunch = {
   command: string | null
@@ -106,27 +114,50 @@ export async function fetchAntigravityRateLimits(
       killOnOutputLimit: true
     }
     stage = 'version'
-    const version = await run({
-      ...spec,
-      args: ['--version'],
-      timeoutMs: VERSION_TIMEOUT_MS,
-      maxOutputBytes: VERSION_MAX_OUTPUT_BYTES
-    })
+    let verifiedCommands = verifiedCommandsByRunner.get(run)
+    if (!verifiedCommands) {
+      verifiedCommands = new Map()
+      verifiedCommandsByRunner.set(run, verifiedCommands)
+    }
+    const fingerprint = await commandFingerprint(launch.command)
     if (signal.aborted) {
       return cancelled()
     }
-    if (
-      version.code !== 0 ||
-      version.timedOut ||
-      version.signal !== null ||
-      version.outputTruncated ||
-      !antigravityVersionSupportsUsage(version.stdout)
-    ) {
-      return fail(
-        'unavailable',
-        'usage-unavailable',
-        'Antigravity quota requires a verified agy version 1.1.11 or newer. Update the CLI and refresh.'
-      )
+    if (verifiedCommands.get(launch.command) !== fingerprint) {
+      verifiedCommands.delete(launch.command)
+      const version = await run({
+        ...spec,
+        args: ['--version'],
+        timeoutMs: VERSION_TIMEOUT_MS,
+        maxOutputBytes: VERSION_MAX_OUTPUT_BYTES
+      })
+      if (signal.aborted) {
+        return cancelled()
+      }
+      if (
+        version.code !== 0 ||
+        version.timedOut ||
+        version.signal !== null ||
+        version.outputTruncated ||
+        !antigravityVersionSupportsUsage(version.stdout)
+      ) {
+        return fail(
+          'unavailable',
+          'usage-unavailable',
+          'Antigravity quota requires a verified agy version 1.1.11 or newer. Update the CLI and refresh.'
+        )
+      }
+      if ((await commandFingerprint(launch.command)) !== fingerprint) {
+        return fail(
+          'unavailable',
+          'usage-unavailable',
+          'The Antigravity CLI changed during version verification. Refresh quota to retry.'
+        )
+      }
+      verifiedCommands.set(launch.command, fingerprint)
+    }
+    if (signal.aborted) {
+      return cancelled()
     }
     stage = 'usage'
     const result = await run({
