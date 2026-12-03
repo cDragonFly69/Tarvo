@@ -1,0 +1,186 @@
+{
+  "verified": 36,
+  "credentialScan": "no provider credential in evidence",
+  "records": [
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/desktop-runtime-max-dispatch-auto.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/desktop-runtime-max-dispatch-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/desktop-runtime-max-retry-auto.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/desktop-runtime-max-retry-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/desktop-runtime-ultra-dispatch-auto.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/desktop-runtime-ultra-dispatch-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/desktop-runtime-ultra-retry-auto.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/desktop-runtime-ultra-retry-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/desktop-runtime-xhigh-dispatch-auto.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/desktop-runtime-xhigh-dispatch-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/desktop-runtime-xhigh-retry-auto.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/desktop-runtime-xhigh-retry-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/tavro-runtime-max-dispatch-auto.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/tavro-runtime-max-dispatch-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/tavro-runtime-max-retry-auto.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/tavro-runtime-max-retry-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/tavro-runtime-ultra-dispatch-auto.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/tavro-runtime-ultra-dispatch-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/tavro-runtime-ultra-retry-auto.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/tavro-runtime-ultra-retry-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/tavro-runtime-xhigh-dispatch-auto.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/tavro-runtime-xhigh-dispatch-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/tavro-runtime-xhigh-retry-auto.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/tavro-runtime-xhigh-retry-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/late-recall/desktop-runtime-max-late-recall-auto.json",
+      "passed": 17,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/late-recall/desktop-runtime-max-late-recall-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/late-recall/desktop-runtime-ultra-late-recall-auto.json",
+      "passed": 17,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/late-recall/desktop-runtime-ultra-late-recall-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/late-recall/desktop-runtime-xhigh-late-recall-auto.json",
+      "passed": 17,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/late-recall/desktop-runtime-xhigh-late-recall-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/late-recall/tavro-runtime-max-late-recall-auto.json",
+      "passed": 17,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/late-recall/tavro-runtime-max-late-recall-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/late-recall/tavro-runtime-ultra-late-recall-auto.json",
+      "passed": 17,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/late-recall/tavro-runtime-ultra-late-recall-intact.json",
+      "passed": 25,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/late-recall/tavro-runtime-xhigh-late-recall-auto.json",
+      "passed": 17,
+      "total": 25
+    },
+    {
+      "file": "docs/reports/assets/2026-12-03-context-quality-experiment/late-recall/tavro-runtime-xhigh-late-recall-intact.json",
+      "passed": 25,
+      "total": 25
+    }
+  ]
+}

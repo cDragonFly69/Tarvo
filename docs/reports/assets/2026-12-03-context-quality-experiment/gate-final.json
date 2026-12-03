@@ -1,0 +1,13 @@
+{
+  "command": [
+    "timeout",
+    "900",
+    "pnpm",
+    "check:changed",
+    "--base=HEAD",
+    "--timeout=1",
+    "--maxWorkers=2"
+  ],
+  "exitCode": 1,
+  "elapsedSeconds": 48.69
+}

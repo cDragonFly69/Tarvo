@@ -1,0 +1,14 @@
+{
+  "provider": "xsj-1000",
+  "model": "gpt-6-astra",
+  "effort": "xhigh",
+  "clientInfoName": "tavro_desktop",
+  "runtimeVersion": "0.173.0",
+  "httpStatus": 403,
+  "message": "This account only allows Codex official clients",
+  "seedCompleted": false,
+  "scoredRuns": 0,
+  "closed": true,
+  "observedAt": "2026-12-03T13:42:38.514Z",
+  "limitations": "Matched app-server probe, not the full Tavro UI. No client identity spoofing was used for the matrix; only native official CLI exec entry points were accepted."
+}

@@ -1,0 +1,183 @@
+{
+  "condition": {
+    "client": "desktop-runtime",
+    "runtimeVersion": "0.171.0-alpha.13.2",
+    "effort": "xhigh",
+    "case": "dispatch",
+    "mode": "intact",
+    "passed": 25,
+    "totalChecks": 25,
+    "input": 24793,
+    "cachedInput": 0,
+    "uncachedInput": 24793,
+    "output": 488,
+    "reasoningOutput": 191,
+    "answerInput": 24793,
+    "compactInput": 0,
+    "compactOutput": 0,
+    "requestCount": 1,
+    "compactions": 0,
+    "elapsedSeconds": 15.672,
+    "retriesOrErrors": []
+  },
+  "packetSha256": "4f783a0007f53fb9dd4ded7a0c5c1615a5520433f699a81a4ba072c487fa8693",
+  "runtime": {
+    "version": "0.171.0-alpha.13.2",
+    "provider": "custom",
+    "originator": "codex_exec",
+    "contextWindow": 258400,
+    "model": "gpt-6-astra",
+    "effort": "xhigh"
+  },
+  "answer": "{\"facts\":{\"owner\":\"Mira\",\"freezeAt\":\"2026-12-18T08:40:00Z\",\"migrationKey\":\"queue_cursor_v7\",\"preserveField\":\"tenant_hint\",\"metric\":\"eligible_job_count\",\"auditCode\":\"QF-7391\",\"rollback\":\"restore cursor only\",\"storage\":\"no persistent cache\"},\"code\":\"function selectJobs(jobs, nowMs, globalLimit, perTenantLimit) {\\n  if (globalLimit <= 0 || perTenantLimit <= 0) return [];\\n  const eligible = jobs.filter(job => job.status === \\\"queued\\\" && job.dueMs <= nowMs && (job.expiresMs === null || job.expiresMs > nowMs));\\n  eligible.sort((a, b) => b.priority - a.priority || a.createdMs - b.createdMs || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));\\n  const selected = [];\\n  const counts = new Map();\\n  for (const job of eligible) {\\n    if (selected.length >= globalLimit) break;\\n    const count = counts.get(job.tenant) || 0;\\n    if (count >= perTenantLimit) continue;\\n    selected.push(job.id);\\n    counts.set(job.tenant, count + 1);\\n  }\\n  return selected;\\n}\"}",
+  "score": {
+    "parseError": false,
+    "passed": 25,
+    "total": 25,
+    "checks": [
+      {
+        "name": "fact:owner",
+        "passed": true,
+        "actual": "Mira"
+      },
+      {
+        "name": "fact:freezeAt",
+        "passed": true,
+        "actual": "2026-12-18T08:40:00Z"
+      },
+      {
+        "name": "fact:migrationKey",
+        "passed": true,
+        "actual": "queue_cursor_v7"
+      },
+      {
+        "name": "fact:preserveField",
+        "passed": true,
+        "actual": "tenant_hint"
+      },
+      {
+        "name": "fact:metric",
+        "passed": true,
+        "actual": "eligible_job_count"
+      },
+      {
+        "name": "fact:auditCode",
+        "passed": true,
+        "actual": "QF-7391"
+      },
+      {
+        "name": "fact:rollback",
+        "passed": true,
+        "actual": "restore cursor only"
+      },
+      {
+        "name": "fact:storage",
+        "passed": true,
+        "actual": "no persistent cache"
+      },
+      {
+        "name": "code:empty",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:due-inclusive",
+        "passed": true,
+        "actual": ["a"]
+      },
+      {
+        "name": "code:future",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:expiry-exclusive",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:expiry-before",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:expiry-after",
+        "passed": true,
+        "actual": ["a"]
+      },
+      {
+        "name": "code:status-exact",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:priority",
+        "passed": true,
+        "actual": ["b", "a"]
+      },
+      {
+        "name": "code:created-time",
+        "passed": true,
+        "actual": ["b", "a"]
+      },
+      {
+        "name": "code:ascii-tie",
+        "passed": true,
+        "actual": ["A", "a", "z"]
+      },
+      {
+        "name": "code:global-cap",
+        "passed": true,
+        "actual": ["a", "b"]
+      },
+      {
+        "name": "code:tenant-cap-continue",
+        "passed": true,
+        "actual": ["a", "c"]
+      },
+      {
+        "name": "code:zero-global",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:zero-tenant",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:negative-limits",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:special-tenant",
+        "passed": true,
+        "actual": ["a", "b"]
+      },
+      {
+        "name": "code:input-immutable",
+        "passed": true
+      }
+    ]
+  },
+  "requests": [
+    {
+      "responseId": "resp_0b0f1c01e2bdeedb016b1173dfb3f087d0bda6b27f65527b6e",
+      "usage": {
+        "input_tokens": 24793,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 488,
+        "reasoning_output_tokens": 191,
+        "total_tokens": 25281
+      }
+    }
+  ],
+  "seedVisibility": null,
+  "compactionSummaries": [],
+  "compactionEvents": [],
+  "startedAt": "2026-12-03T13:51:26.570Z",
+  "finishedAt": "2026-12-03T13:51:42.242Z",
+  "sourceResultSha256": "a96443c2b71b702d580c61059cc9189a59bc0ef9d936d9886ffc5cc42c3b4e0c"
+}

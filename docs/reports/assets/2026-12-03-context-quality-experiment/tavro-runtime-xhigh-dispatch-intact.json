@@ -1,0 +1,183 @@
+{
+  "condition": {
+    "client": "tavro-runtime",
+    "runtimeVersion": "0.173.0",
+    "effort": "xhigh",
+    "case": "dispatch",
+    "mode": "intact",
+    "passed": 25,
+    "totalChecks": 25,
+    "input": 24520,
+    "cachedInput": 24320,
+    "uncachedInput": 200,
+    "output": 646,
+    "reasoningOutput": 349,
+    "answerInput": 24520,
+    "compactInput": 0,
+    "compactOutput": 0,
+    "requestCount": 1,
+    "compactions": 0,
+    "elapsedSeconds": 35.004,
+    "retriesOrErrors": []
+  },
+  "packetSha256": "4f783a0007f53fb9dd4ded7a0c5c1615a5520433f699a81a4ba072c487fa8693",
+  "runtime": {
+    "version": "0.173.0",
+    "provider": "custom",
+    "originator": "codex_exec",
+    "model": "gpt-6-astra",
+    "effort": "xhigh",
+    "contextWindow": 258400
+  },
+  "answer": "{\"facts\":{\"owner\":\"Mira\",\"freezeAt\":\"2026-12-18T08:40:00Z\",\"migrationKey\":\"queue_cursor_v7\",\"preserveField\":\"tenant_hint\",\"metric\":\"eligible_job_count\",\"auditCode\":\"QF-7391\",\"rollback\":\"restore cursor only\",\"storage\":\"no persistent cache\"},\"code\":\"function selectJobs(jobs, nowMs, globalLimit, perTenantLimit) {\\n  if (globalLimit <= 0 || perTenantLimit <= 0) return [];\\n  const eligible = jobs.filter(job => job.status === \\\"queued\\\" && job.dueMs <= nowMs && (job.expiresMs === null || job.expiresMs > nowMs));\\n  eligible.sort((a, b) => b.priority - a.priority || a.createdMs - b.createdMs || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));\\n  const selected = [];\\n  const counts = new Map();\\n  for (const job of eligible) {\\n    if (selected.length >= globalLimit) break;\\n    const count = counts.get(job.tenant) || 0;\\n    if (count >= perTenantLimit) continue;\\n    selected.push(job.id);\\n    counts.set(job.tenant, count + 1);\\n  }\\n  return selected;\\n}\"}",
+  "score": {
+    "parseError": false,
+    "passed": 25,
+    "total": 25,
+    "checks": [
+      {
+        "name": "fact:owner",
+        "passed": true,
+        "actual": "Mira"
+      },
+      {
+        "name": "fact:freezeAt",
+        "passed": true,
+        "actual": "2026-12-18T08:40:00Z"
+      },
+      {
+        "name": "fact:migrationKey",
+        "passed": true,
+        "actual": "queue_cursor_v7"
+      },
+      {
+        "name": "fact:preserveField",
+        "passed": true,
+        "actual": "tenant_hint"
+      },
+      {
+        "name": "fact:metric",
+        "passed": true,
+        "actual": "eligible_job_count"
+      },
+      {
+        "name": "fact:auditCode",
+        "passed": true,
+        "actual": "QF-7391"
+      },
+      {
+        "name": "fact:rollback",
+        "passed": true,
+        "actual": "restore cursor only"
+      },
+      {
+        "name": "fact:storage",
+        "passed": true,
+        "actual": "no persistent cache"
+      },
+      {
+        "name": "code:empty",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:due-inclusive",
+        "passed": true,
+        "actual": ["a"]
+      },
+      {
+        "name": "code:future",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:expiry-exclusive",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:expiry-before",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:expiry-after",
+        "passed": true,
+        "actual": ["a"]
+      },
+      {
+        "name": "code:status-exact",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:priority",
+        "passed": true,
+        "actual": ["b", "a"]
+      },
+      {
+        "name": "code:created-time",
+        "passed": true,
+        "actual": ["b", "a"]
+      },
+      {
+        "name": "code:ascii-tie",
+        "passed": true,
+        "actual": ["A", "a", "z"]
+      },
+      {
+        "name": "code:global-cap",
+        "passed": true,
+        "actual": ["a", "b"]
+      },
+      {
+        "name": "code:tenant-cap-continue",
+        "passed": true,
+        "actual": ["a", "c"]
+      },
+      {
+        "name": "code:zero-global",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:zero-tenant",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:negative-limits",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:special-tenant",
+        "passed": true,
+        "actual": ["a", "b"]
+      },
+      {
+        "name": "code:input-immutable",
+        "passed": true
+      }
+    ]
+  },
+  "requests": [
+    {
+      "responseId": "resp_0bfd6f555874cd22016b117548b16487d0a49562c588fc058c",
+      "usage": {
+        "input_tokens": 24520,
+        "cached_input_tokens": 24320,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 646,
+        "reasoning_output_tokens": 349,
+        "total_tokens": 25166
+      }
+    }
+  ],
+  "seedVisibility": null,
+  "compactionSummaries": [],
+  "compactionEvents": [],
+  "startedAt": "2026-12-03T13:57:17.748Z",
+  "finishedAt": "2026-12-03T13:57:52.752Z",
+  "sourceResultSha256": "f5628088c7d06e976e61b22328d0bab59db28671776f6257d5ab418f6fe016db"
+}

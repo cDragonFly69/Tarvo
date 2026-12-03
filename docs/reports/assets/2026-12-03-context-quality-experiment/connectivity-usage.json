@@ -1,0 +1,33 @@
+{
+  "successfulChecks": 2,
+  "records": [
+    {
+      "runtime": "0.173.0",
+      "usage": {
+        "input_tokens": 10095,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 5,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 10100
+      }
+    },
+    {
+      "runtime": "0.171.0-alpha.13.2",
+      "usage": {
+        "input_tokens": 14329,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 5,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 14334
+      }
+    }
+  ],
+  "totals": {
+    "input_tokens": 24424,
+    "cached_input_tokens": 0,
+    "output_tokens": 10,
+    "total_tokens": 24434
+  }
+}

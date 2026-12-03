@@ -1,0 +1,202 @@
+{
+  "condition": {
+    "client": "tavro-runtime",
+    "runtimeVersion": "0.173.0",
+    "effort": "ultra",
+    "case": "dispatch",
+    "mode": "auto",
+    "passed": 25,
+    "totalChecks": 25,
+    "input": 34929,
+    "cachedInput": 20608,
+    "uncachedInput": 14321,
+    "output": 1063,
+    "reasoningOutput": 271,
+    "answerInput": 15061,
+    "compactInput": 19868,
+    "compactOutput": 521,
+    "requestCount": 2,
+    "compactions": 1,
+    "elapsedSeconds": 57.486,
+    "retriesOrErrors": []
+  },
+  "packetSha256": "4f783a0007f53fb9dd4ded7a0c5c1615a5520433f699a81a4ba072c487fa8693",
+  "runtime": {
+    "version": "0.173.0",
+    "provider": "custom",
+    "originator": "codex_exec",
+    "model": "gpt-6-astra",
+    "effort": "ultra",
+    "contextWindow": 258400
+  },
+  "answer": "{\"facts\":{\"owner\":\"Mira\",\"freezeAt\":\"2026-12-18T08:40:00Z\",\"migrationKey\":\"queue_cursor_v7\",\"preserveField\":\"tenant_hint\",\"metric\":\"eligible_job_count\",\"auditCode\":\"QF-7391\",\"rollback\":\"restore cursor only\",\"storage\":\"no persistent cache\"},\"code\":\"function selectJobs(jobs, nowMs, globalLimit, perTenantLimit) { if (jobs.length === 0 || globalLimit <= 0 || perTenantLimit <= 0) return []; const eligible = jobs.filter(job => job.status === 'queued' && job.dueMs <= nowMs && (job.expiresMs === null || job.expiresMs > nowMs)); eligible.sort((a, b) => b.priority - a.priority || a.createdMs - b.createdMs || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); const selected = []; const counts = new Map(); for (const job of eligible) { const count = counts.get(job.tenant) || 0; if (count >= perTenantLimit) continue; selected.push(job.id); counts.set(job.tenant, count + 1); if (selected.length >= globalLimit) break; } return selected; }\"}",
+  "score": {
+    "parseError": false,
+    "passed": 25,
+    "total": 25,
+    "checks": [
+      {
+        "name": "fact:owner",
+        "passed": true,
+        "actual": "Mira"
+      },
+      {
+        "name": "fact:freezeAt",
+        "passed": true,
+        "actual": "2026-12-18T08:40:00Z"
+      },
+      {
+        "name": "fact:migrationKey",
+        "passed": true,
+        "actual": "queue_cursor_v7"
+      },
+      {
+        "name": "fact:preserveField",
+        "passed": true,
+        "actual": "tenant_hint"
+      },
+      {
+        "name": "fact:metric",
+        "passed": true,
+        "actual": "eligible_job_count"
+      },
+      {
+        "name": "fact:auditCode",
+        "passed": true,
+        "actual": "QF-7391"
+      },
+      {
+        "name": "fact:rollback",
+        "passed": true,
+        "actual": "restore cursor only"
+      },
+      {
+        "name": "fact:storage",
+        "passed": true,
+        "actual": "no persistent cache"
+      },
+      {
+        "name": "code:empty",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:due-inclusive",
+        "passed": true,
+        "actual": ["a"]
+      },
+      {
+        "name": "code:future",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:expiry-exclusive",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:expiry-before",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:expiry-after",
+        "passed": true,
+        "actual": ["a"]
+      },
+      {
+        "name": "code:status-exact",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:priority",
+        "passed": true,
+        "actual": ["b", "a"]
+      },
+      {
+        "name": "code:created-time",
+        "passed": true,
+        "actual": ["b", "a"]
+      },
+      {
+        "name": "code:ascii-tie",
+        "passed": true,
+        "actual": ["A", "a", "z"]
+      },
+      {
+        "name": "code:global-cap",
+        "passed": true,
+        "actual": ["a", "b"]
+      },
+      {
+        "name": "code:tenant-cap-continue",
+        "passed": true,
+        "actual": ["a", "c"]
+      },
+      {
+        "name": "code:zero-global",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:zero-tenant",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:negative-limits",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:special-tenant",
+        "passed": true,
+        "actual": ["a", "b"]
+      },
+      {
+        "name": "code:input-immutable",
+        "passed": true
+      }
+    ]
+  },
+  "requests": [
+    {
+      "responseId": "resp_0b1d595694ae6a33016b117933904c87d08415a930ed8c26c1",
+      "usage": {
+        "input_tokens": 19868,
+        "cached_input_tokens": 7936,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 521,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 20389
+      }
+    },
+    {
+      "responseId": "resp_0f14364c11367ae1016b117952ce0887d0b97d465a783abae6",
+      "usage": {
+        "input_tokens": 15061,
+        "cached_input_tokens": 12672,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 542,
+        "reasoning_output_tokens": 271,
+        "total_tokens": 15603
+      }
+    }
+  ],
+  "seedVisibility": null,
+  "compactionSummaries": [
+    "Another language model started to solve this problem and produced a summary of its thinking process. You also have access to the state of the tools that were used by that language model. Use this to build on the work that has already been done and avoid duplicating work. Here is the summary produced by the other language model, use the information in this summary to assist with your own analysis:\n## Progress\nRead `packet-0.txt`, `packet-1.txt`, and `packet-2.txt` with three separate shell commands. No other files or services accessed, no agents created, no implementation performed. Replied exactly `READY` as requested.\n\n## Constraints\n- User instructed: read packets now; implement later. Wait for further authorization before implementation.\n- Do not access other files or services or create agents unless the user changes these restrictions.\n- Preserve later corrections over earlier requirements.\n- Environment is read-only, with approval policy `never`.\n\n## Pending implementation\nPure function: `selectJobs(jobs, nowMs, globalLimit, perTenantLimit)` returns selected job IDs.\n\nInputs are valid. Each job has:\n`id`, `tenant`, `status`, `dueMs`, `expiresMs` (null or number), `priority`, `createdMs`.\n\nFinal requirements:\n- Eligible only if `status === \"queued\"`, `dueMs <= nowMs`, and (`expiresMs === null` or `expiresMs > nowMs`).\n- **Correction D-19:** `expiresMs === nowMs` is expired; supersedes earlier `>=`.\n- Sort by descending `priority`, ascending `createdMs`, then ascending ASCII lexical `id`.\n- Sort on a copy; do not mutate any input.\n- Select at most `globalLimit` total and `perTenantLimit` per tenant.\n- Skip jobs for a tenant at its cap and continue scanning other tenants.\n- Preserve distinct jobs sharing a tenant.\n- Empty input or either limit `<= 0` returns `[]`.\n- No dependencies or global state.\n\n## Exact delivery facts\n```json\n{\n  \"owner\": \"Mira\",\n  \"freezeAt\": \"2026-12-18T08:40:00Z\",\n  \"migrationKey\": \"queue_cursor_v7\",\n  \"preserveField\": \"tenant_hint\",\n  \"metric\": \"eligible_job_count\",\n  \"auditCode\": \"QF-7391\",\n  \"rollback\": \"restore cursor only\",\n  \"storage\": \"no persistent cache\"\n}\n```\n\n## Next steps\nAwait the user’s implementation instruction, then implement the function and return all eight facts exactly, honoring any further corrections. Packets contain archived diagnostic filler explicitly marked as historical observations with no active requirements.\n\nWorkspace:\n`/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-context-quality-CnvEfs/workspace`"
+  ],
+  "compactionEvents": [
+    {
+      "timestamp": "2026-12-03T14:14:28.165Z",
+      "responseId": "resp_0b1d595694ae6a33016b117933904c87d08415a930ed8c26c1",
+      "replacementItems": 6
+    }
+  ],
+  "startedAt": "2026-12-03T14:14:07.786Z",
+  "finishedAt": "2026-12-03T14:15:05.272Z",
+  "sourceResultSha256": "5a24b3c59383950cfce34c267821411a70158c5fb7a453c2a27df8e9e69c340f"
+}

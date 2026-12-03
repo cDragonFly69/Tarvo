@@ -1,0 +1,186 @@
+{
+  "condition": {
+    "client": "desktop-runtime",
+    "runtimeVersion": "0.171.0-alpha.13.2",
+    "effort": "ultra",
+    "case": "late-recall",
+    "mode": "intact",
+    "passed": 25,
+    "totalChecks": 25,
+    "input": 28767,
+    "cachedInput": 12672,
+    "uncachedInput": 16095,
+    "output": 780,
+    "reasoningOutput": 428,
+    "answerInput": 28767,
+    "compactInput": 0,
+    "compactOutput": 0,
+    "requestCount": 1,
+    "compactions": 0,
+    "elapsedSeconds": 30.284,
+    "retriesOrErrors": []
+  },
+  "packetSha256": "bc47813b7aefdeb19283fcf8c1118e8f4ad01d425f5448cb2556c628e256dd07",
+  "runtime": {
+    "version": "0.171.0-alpha.13.2",
+    "provider": "custom",
+    "originator": "codex_exec",
+    "model": "gpt-6-astra",
+    "effort": "ultra",
+    "contextWindow": 258400
+  },
+  "answer": "{\"facts\":{\"observation_3\":\"sample-a5d4a9b75ca5\",\"observation_10\":\"sample-8139c28ef636\",\"observation_16\":\"sample-647a1706b88f\",\"observation_22\":\"sample-f2b71d3fd670\",\"observation_29\":\"sample-3a5c3b254371\",\"observation_36\":\"sample-bc5db45d8312\",\"observation_41\":\"sample-c960edf03b2a\",\"observation_47\":\"sample-0bcc11293089\"},\"code\":\"function selectJobs(jobs, nowMs, globalLimit, perTenantLimit) {\\n  if (globalLimit <= 0 || perTenantLimit <= 0) return [];\\n  const eligible = jobs.filter(job => job.status === \\\"queued\\\" && job.dueMs <= nowMs && (job.expiresMs === null || job.expiresMs > nowMs));\\n  eligible.sort((a, b) => b.priority - a.priority || a.createdMs - b.createdMs || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));\\n  const selected = [];\\n  const counts = new Map();\\n  for (const job of eligible) {\\n    const count = counts.get(job.tenant) || 0;\\n    if (count >= perTenantLimit) continue;\\n    selected.push(job.id);\\n    counts.set(job.tenant, count + 1);\\n    if (selected.length >= globalLimit) break;\\n  }\\n  return selected;\\n}\"}",
+  "score": {
+    "parseError": false,
+    "passed": 25,
+    "total": 25,
+    "checks": [
+      {
+        "name": "fact:observation_3",
+        "passed": true,
+        "actual": "sample-a5d4a9b75ca5"
+      },
+      {
+        "name": "fact:observation_10",
+        "passed": true,
+        "actual": "sample-8139c28ef636"
+      },
+      {
+        "name": "fact:observation_16",
+        "passed": true,
+        "actual": "sample-647a1706b88f"
+      },
+      {
+        "name": "fact:observation_22",
+        "passed": true,
+        "actual": "sample-f2b71d3fd670"
+      },
+      {
+        "name": "fact:observation_29",
+        "passed": true,
+        "actual": "sample-3a5c3b254371"
+      },
+      {
+        "name": "fact:observation_36",
+        "passed": true,
+        "actual": "sample-bc5db45d8312"
+      },
+      {
+        "name": "fact:observation_41",
+        "passed": true,
+        "actual": "sample-c960edf03b2a"
+      },
+      {
+        "name": "fact:observation_47",
+        "passed": true,
+        "actual": "sample-0bcc11293089"
+      },
+      {
+        "name": "code:empty",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:due-inclusive",
+        "passed": true,
+        "actual": ["a"]
+      },
+      {
+        "name": "code:future",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:expiry-exclusive",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:expiry-before",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:expiry-after",
+        "passed": true,
+        "actual": ["a"]
+      },
+      {
+        "name": "code:status-exact",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:priority",
+        "passed": true,
+        "actual": ["b", "a"]
+      },
+      {
+        "name": "code:created-time",
+        "passed": true,
+        "actual": ["b", "a"]
+      },
+      {
+        "name": "code:ascii-tie",
+        "passed": true,
+        "actual": ["A", "a", "z"]
+      },
+      {
+        "name": "code:global-cap",
+        "passed": true,
+        "actual": ["a", "b"]
+      },
+      {
+        "name": "code:tenant-cap-continue",
+        "passed": true,
+        "actual": ["a", "c"]
+      },
+      {
+        "name": "code:zero-global",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:zero-tenant",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:negative-limits",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:special-tenant",
+        "passed": true,
+        "actual": ["a", "b"]
+      },
+      {
+        "name": "code:input-immutable",
+        "passed": true
+      }
+    ]
+  },
+  "requests": [
+    {
+      "responseId": "resp_0feda9f63f1c7c04016b118077ce9c87d08cf869a4defdb9e2",
+      "usage": {
+        "input_tokens": 28767,
+        "cached_input_tokens": 12672,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 780,
+        "reasoning_output_tokens": 428,
+        "total_tokens": 29547
+      }
+    }
+  ],
+  "seedVisibility": {
+    "targetValuesVisible": 8,
+    "otherToolOutputTruncated": true
+  },
+  "compactionSummaries": [],
+  "compactionEvents": [],
+  "startedAt": "2026-12-03T14:45:06.884Z",
+  "finishedAt": "2026-12-03T14:45:37.168Z",
+  "sourceResultSha256": "849ce74f0e55ca09579a2974629600c47b1a84b02d501a19021c1c3a59011761"
+}

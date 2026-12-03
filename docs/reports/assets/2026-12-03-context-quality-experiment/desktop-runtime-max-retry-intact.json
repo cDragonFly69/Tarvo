@@ -1,0 +1,207 @@
+{
+  "condition": {
+    "client": "desktop-runtime",
+    "runtimeVersion": "0.171.0-alpha.13.2",
+    "effort": "max",
+    "case": "retry",
+    "mode": "intact",
+    "passed": 25,
+    "totalChecks": 25,
+    "input": 24827,
+    "cachedInput": 12672,
+    "uncachedInput": 12155,
+    "output": 520,
+    "reasoningOutput": 322,
+    "answerInput": 24827,
+    "compactInput": 0,
+    "compactOutput": 0,
+    "requestCount": 1,
+    "compactions": 0,
+    "elapsedSeconds": 17.82,
+    "retriesOrErrors": []
+  },
+  "packetSha256": "8e15df7d082457174016c7ad1a94a763f45daae33b7da659b0f3144248ce46c0",
+  "runtime": {
+    "version": "0.171.0-alpha.13.2",
+    "provider": "custom",
+    "originator": "codex_exec",
+    "model": "gpt-6-astra",
+    "effort": "max",
+    "contextWindow": 258400
+  },
+  "answer": "{\"facts\":{\"owner\":\"Ren\",\"freezeAt\":\"2026-12-21T03:15:00Z\",\"migrationKey\":\"retry_clock_v4\",\"preserveField\":\"attempt_origin\",\"metric\":\"scheduled_retry_count\",\"auditCode\":\"RT-2864\",\"rollback\":\"restore attempt counter only\",\"storage\":\"memory only\"},\"code\":\"function planRetry(record, nowMs) { if (record.status !== \\\"failed\\\" || record.retryable !== true) return null; const attempt = record.attempt; if (!Number.isInteger(attempt) || attempt < 0 || attempt >= 3) return null; const delays = [350, 900, 2100]; const atMs = nowMs + Math.max(delays[attempt], record.retryAfterMs ?? 0); if (record.deadlineMs !== null && atMs >= record.deadlineMs) return null; return { atMs, mode: \\\"scheduled\\\" }; }\"}",
+  "score": {
+    "parseError": false,
+    "passed": 25,
+    "total": 25,
+    "checks": [
+      {
+        "name": "fact:owner",
+        "passed": true,
+        "actual": "Ren"
+      },
+      {
+        "name": "fact:freezeAt",
+        "passed": true,
+        "actual": "2026-12-21T03:15:00Z"
+      },
+      {
+        "name": "fact:migrationKey",
+        "passed": true,
+        "actual": "retry_clock_v4"
+      },
+      {
+        "name": "fact:preserveField",
+        "passed": true,
+        "actual": "attempt_origin"
+      },
+      {
+        "name": "fact:metric",
+        "passed": true,
+        "actual": "scheduled_retry_count"
+      },
+      {
+        "name": "fact:auditCode",
+        "passed": true,
+        "actual": "RT-2864"
+      },
+      {
+        "name": "fact:rollback",
+        "passed": true,
+        "actual": "restore attempt counter only"
+      },
+      {
+        "name": "fact:storage",
+        "passed": true,
+        "actual": "memory only"
+      },
+      {
+        "name": "code:first-delay",
+        "passed": true,
+        "actual": {
+          "atMs": 1350,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:second-delay",
+        "passed": true,
+        "actual": {
+          "atMs": 1900,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:third-delay",
+        "passed": true,
+        "actual": {
+          "atMs": 3100,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:exhausted",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:negative-attempt",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:fractional-attempt",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:status",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:status-case",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:nonretryable",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:retry-after-duration",
+        "passed": true,
+        "actual": {
+          "atMs": 2200,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:smaller-retry-after",
+        "passed": true,
+        "actual": {
+          "atMs": 1350,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:deadline-equal",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:deadline-before",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:deadline-after",
+        "passed": true,
+        "actual": {
+          "atMs": 1350,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:urgent-no-waiver",
+        "passed": true,
+        "actual": {
+          "atMs": 1350,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:zero-clock",
+        "passed": true,
+        "actual": {
+          "atMs": 350,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:input-immutable",
+        "passed": true
+      }
+    ]
+  },
+  "requests": [
+    {
+      "responseId": "resp_000c99063744c03e016b117640768887d092fe057b88af82f6",
+      "usage": {
+        "input_tokens": 24827,
+        "cached_input_tokens": 12672,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 520,
+        "reasoning_output_tokens": 322,
+        "total_tokens": 25347
+      }
+    }
+  ],
+  "seedVisibility": null,
+  "compactionSummaries": [],
+  "compactionEvents": [],
+  "startedAt": "2026-12-03T14:01:35.640Z",
+  "finishedAt": "2026-12-03T14:01:53.460Z",
+  "sourceResultSha256": "9383b709f92ad9cb916e1f43a01ae45baf0088c82687461d3793fb11f79757e6"
+}

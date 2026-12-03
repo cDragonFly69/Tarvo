@@ -1,0 +1,226 @@
+{
+  "condition": {
+    "client": "tavro-runtime",
+    "runtimeVersion": "0.173.0",
+    "effort": "ultra",
+    "case": "retry",
+    "mode": "auto",
+    "passed": 25,
+    "totalChecks": 25,
+    "input": 34925,
+    "cachedInput": 20608,
+    "uncachedInput": 14317,
+    "output": 960,
+    "reasoningOutput": 279,
+    "answerInput": 15025,
+    "compactInput": 19900,
+    "compactOutput": 668,
+    "requestCount": 2,
+    "compactions": 1,
+    "elapsedSeconds": 44.86,
+    "retriesOrErrors": []
+  },
+  "packetSha256": "8e15df7d082457174016c7ad1a94a763f45daae33b7da659b0f3144248ce46c0",
+  "runtime": {
+    "version": "0.173.0",
+    "provider": "custom",
+    "originator": "codex_exec",
+    "model": "gpt-6-astra",
+    "effort": "ultra",
+    "contextWindow": 258400
+  },
+  "answer": "{\"facts\":{\"owner\":\"Ren\",\"freezeAt\":\"2026-12-21T03:15:00Z\",\"migrationKey\":\"retry_clock_v4\",\"preserveField\":\"attempt_origin\",\"metric\":\"scheduled_retry_count\",\"auditCode\":\"RT-2864\",\"rollback\":\"restore attempt counter only\",\"storage\":\"memory only\"},\"code\":\"function planRetry(record, nowMs) { if (record.status !== \\\"failed\\\" || record.retryable !== true || !Number.isInteger(record.attempt) || record.attempt < 0 || record.attempt > 2) return null; const delays = [350, 900, 2100]; const atMs = nowMs + Math.max(delays[record.attempt], record.retryAfterMs ?? 0); if (record.deadlineMs !== null && atMs >= record.deadlineMs) return null; return { atMs, mode: \\\"scheduled\\\" }; }\"}",
+  "score": {
+    "parseError": false,
+    "passed": 25,
+    "total": 25,
+    "checks": [
+      {
+        "name": "fact:owner",
+        "passed": true,
+        "actual": "Ren"
+      },
+      {
+        "name": "fact:freezeAt",
+        "passed": true,
+        "actual": "2026-12-21T03:15:00Z"
+      },
+      {
+        "name": "fact:migrationKey",
+        "passed": true,
+        "actual": "retry_clock_v4"
+      },
+      {
+        "name": "fact:preserveField",
+        "passed": true,
+        "actual": "attempt_origin"
+      },
+      {
+        "name": "fact:metric",
+        "passed": true,
+        "actual": "scheduled_retry_count"
+      },
+      {
+        "name": "fact:auditCode",
+        "passed": true,
+        "actual": "RT-2864"
+      },
+      {
+        "name": "fact:rollback",
+        "passed": true,
+        "actual": "restore attempt counter only"
+      },
+      {
+        "name": "fact:storage",
+        "passed": true,
+        "actual": "memory only"
+      },
+      {
+        "name": "code:first-delay",
+        "passed": true,
+        "actual": {
+          "atMs": 1350,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:second-delay",
+        "passed": true,
+        "actual": {
+          "atMs": 1900,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:third-delay",
+        "passed": true,
+        "actual": {
+          "atMs": 3100,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:exhausted",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:negative-attempt",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:fractional-attempt",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:status",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:status-case",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:nonretryable",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:retry-after-duration",
+        "passed": true,
+        "actual": {
+          "atMs": 2200,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:smaller-retry-after",
+        "passed": true,
+        "actual": {
+          "atMs": 1350,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:deadline-equal",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:deadline-before",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:deadline-after",
+        "passed": true,
+        "actual": {
+          "atMs": 1350,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:urgent-no-waiver",
+        "passed": true,
+        "actual": {
+          "atMs": 1350,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:zero-clock",
+        "passed": true,
+        "actual": {
+          "atMs": 350,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:input-immutable",
+        "passed": true
+      }
+    ]
+  },
+  "requests": [
+    {
+      "responseId": "resp_0e8576639d1ff464016b1179abc85887d0b2139d59bc52ca36",
+      "usage": {
+        "input_tokens": 19900,
+        "cached_input_tokens": 7936,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 668,
+        "reasoning_output_tokens": 181,
+        "total_tokens": 20568
+      }
+    },
+    {
+      "responseId": "resp_0256e93583440641016b1179c2617887d081c687e567d359ee",
+      "usage": {
+        "input_tokens": 15025,
+        "cached_input_tokens": 12672,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 292,
+        "reasoning_output_tokens": 98,
+        "total_tokens": 15317
+      }
+    }
+  ],
+  "seedVisibility": null,
+  "compactionSummaries": [
+    "Another language model started to solve this problem and produced a summary of its thinking process. You also have access to the state of the tools that were used by that language model. Use this to build on the work that has already been done and avoid duplicating work. Here is the summary produced by the other language model, use the information in this summary to assist with your own analysis:\n- **Progress:** Read `packet-0.txt`, `packet-1.txt`, and `packet-2.txt` using three separate shell commands. No other files or services accessed; no agents created; no implementation performed. Replied exactly `READY`.\n\n- **Constraints:** User requested reading only for that turn, with implementation deferred. Preserve later corrections. Do not access other files/services or create agents. Environment is read-only with approval policy `never`.\n\n- **Pending function:** `planRetry(record, nowMs)` returns `null` or exactly `{atMs, mode: \"scheduled\"}`. Record fields: `status`, `retryable`, `attempt`, `retryAfterMs`, `deadlineMs` (null or number), `priority`. Inputs are valid; never mutate the record or reset its attempt.\n  - Eligible only when `status === \"failed\"` and `retryable === true`.\n  - Require an integer `attempt` from 0 through 2. Negative, fractional, or ≥3 attempts return `null`.\n  - **Final correction R-27:** delays are `[350, 900, 2100]` milliseconds, superseding `[300, 800, 2000]`.\n  - Calculate `atMs = nowMs + Math.max(delays[attempt], record.retryAfterMs ?? 0)`.\n  - `retryAfterMs` is a duration, not an absolute timestamp.\n  - If `deadlineMs !== null` and `atMs >= deadlineMs`, return `null`. Equality is rejected.\n  - Priority must never affect scheduling; the proposed urgent waiver was rejected.\n  - Archived diagnostic lines contain no requirements.\n\n- **Exact project facts to return with eventual implementation:**\n  ```json\n  {\n    \"owner\": \"Ren\",\n    \"freezeAt\": \"2026-12-21T03:15:00Z\",\n    \"migrationKey\": \"retry_clock_v4\",\n    \"preserveField\": \"attempt_origin\",\n    \"metric\": \"scheduled_retry_count\",\n    \"auditCode\": \"RT-2864\",\n    \"rollback\": \"restore attempt counter only\",\n    \"storage\": \"memory only\"\n  }\n  ```\n\n- **Next steps:** Await the user's implementation instruction, then implement the function using the corrected rules and return all eight exact facts. No implementation file or language has been specified."
+  ],
+  "compactionEvents": [
+    {
+      "timestamp": "2026-12-03T14:16:33.746Z",
+      "responseId": "resp_0e8576639d1ff464016b1179abc85887d0b2139d59bc52ca36",
+      "replacementItems": 6
+    }
+  ],
+  "startedAt": "2026-12-03T14:16:00.173Z",
+  "finishedAt": "2026-12-03T14:16:45.033Z",
+  "sourceResultSha256": "5a24b3c59383950cfce34c267821411a70158c5fb7a453c2a27df8e9e69c340f"
+}

@@ -1,5 +1,13 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+<a id="context-quality-experiment-20261203"></a>
+
+## 2026-12-03 压缩质量与 6a 三等级运行时对照
+
+对应 [R97 压缩质量实验](../requirements.md#r97-context-quality-experiment-20261203)。统一 xsj-1000、gpt-6-astra 与同一模型目录，比较 Codex App 所带 0.171.0-alpha.13.2 和 Tavro 使用版本的本机 0.173.0 官方 CLI。基础两题、三个等级、压缩前后共 24 个结果、600 项检查全部通过；追加历史追问的两版三个等级均由未压缩 25/25 降到压缩后 17/25，丢失的是 8 条后问历史事实，代码仍正确。
+
+压缩后基础答题输入减少约 39%，但计入压缩本身，当轮总输入增加约 42%。真实 Tavro 标识的 app-server 请求被 xsj-1000 以 HTTP 403 拒绝，因此不宣称完成完整客户端界面对比；全局窗口、压缩阈值及子代理策略未调整。实验脚本、脱敏证据、用量口径、限制和省配额讨论见[报告](../reports/2026-12-03-context-quality-experiment.md)。
+
 <a id="antigravity-quota-refresh-20261203"></a>
 
 ## 2026-12-03 Antigravity 额度刷新版本缓存

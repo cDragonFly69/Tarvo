@@ -1,0 +1,226 @@
+{
+  "condition": {
+    "client": "desktop-runtime",
+    "runtimeVersion": "0.171.0-alpha.13.2",
+    "effort": "xhigh",
+    "case": "retry",
+    "mode": "auto",
+    "passed": 25,
+    "totalChecks": 25,
+    "input": 35348,
+    "cachedInput": 20608,
+    "uncachedInput": 14740,
+    "output": 1050,
+    "reasoningOutput": 314,
+    "answerInput": 15216,
+    "compactInput": 20132,
+    "compactOutput": 542,
+    "requestCount": 2,
+    "compactions": 1,
+    "elapsedSeconds": 39.895,
+    "retriesOrErrors": []
+  },
+  "packetSha256": "8e15df7d082457174016c7ad1a94a763f45daae33b7da659b0f3144248ce46c0",
+  "runtime": {
+    "version": "0.171.0-alpha.13.2",
+    "provider": "custom",
+    "originator": "codex_exec",
+    "model": "gpt-6-astra",
+    "effort": "xhigh",
+    "contextWindow": 258400
+  },
+  "answer": "{\"facts\":{\"owner\":\"Ren\",\"freezeAt\":\"2026-12-21T03:15:00Z\",\"migrationKey\":\"retry_clock_v4\",\"preserveField\":\"attempt_origin\",\"metric\":\"scheduled_retry_count\",\"auditCode\":\"RT-2864\",\"rollback\":\"restore attempt counter only\",\"storage\":\"memory only\"},\"code\":\"function planRetry(record, nowMs) { if (record.status !== \\\"failed\\\" || record.retryable !== true || !Number.isInteger(record.attempt) || record.attempt < 0 || record.attempt > 2) return null; const delays = [350, 900, 2100]; const atMs = nowMs + Math.max(delays[record.attempt], record.retryAfterMs ?? 0); if (record.deadlineMs !== null && atMs >= record.deadlineMs) return null; return { atMs, mode: \\\"scheduled\\\" }; }\"}",
+  "score": {
+    "parseError": false,
+    "passed": 25,
+    "total": 25,
+    "checks": [
+      {
+        "name": "fact:owner",
+        "passed": true,
+        "actual": "Ren"
+      },
+      {
+        "name": "fact:freezeAt",
+        "passed": true,
+        "actual": "2026-12-21T03:15:00Z"
+      },
+      {
+        "name": "fact:migrationKey",
+        "passed": true,
+        "actual": "retry_clock_v4"
+      },
+      {
+        "name": "fact:preserveField",
+        "passed": true,
+        "actual": "attempt_origin"
+      },
+      {
+        "name": "fact:metric",
+        "passed": true,
+        "actual": "scheduled_retry_count"
+      },
+      {
+        "name": "fact:auditCode",
+        "passed": true,
+        "actual": "RT-2864"
+      },
+      {
+        "name": "fact:rollback",
+        "passed": true,
+        "actual": "restore attempt counter only"
+      },
+      {
+        "name": "fact:storage",
+        "passed": true,
+        "actual": "memory only"
+      },
+      {
+        "name": "code:first-delay",
+        "passed": true,
+        "actual": {
+          "atMs": 1350,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:second-delay",
+        "passed": true,
+        "actual": {
+          "atMs": 1900,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:third-delay",
+        "passed": true,
+        "actual": {
+          "atMs": 3100,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:exhausted",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:negative-attempt",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:fractional-attempt",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:status",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:status-case",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:nonretryable",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:retry-after-duration",
+        "passed": true,
+        "actual": {
+          "atMs": 2200,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:smaller-retry-after",
+        "passed": true,
+        "actual": {
+          "atMs": 1350,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:deadline-equal",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:deadline-before",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "code:deadline-after",
+        "passed": true,
+        "actual": {
+          "atMs": 1350,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:urgent-no-waiver",
+        "passed": true,
+        "actual": {
+          "atMs": 1350,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:zero-clock",
+        "passed": true,
+        "actual": {
+          "atMs": 350,
+          "mode": "scheduled"
+        }
+      },
+      {
+        "name": "code:input-immutable",
+        "passed": true
+      }
+    ]
+  },
+  "requests": [
+    {
+      "responseId": "resp_025139f505803161016b11751801c887d089dc0a67767cf35d",
+      "usage": {
+        "input_tokens": 20132,
+        "cached_input_tokens": 7936,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 542,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 20674
+      }
+    },
+    {
+      "responseId": "resp_0b42b3c36b8c88e6016b11752a278887d0ba0abdf73a836b7d",
+      "usage": {
+        "input_tokens": 15216,
+        "cached_input_tokens": 12672,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 508,
+        "reasoning_output_tokens": 314,
+        "total_tokens": 15724
+      }
+    }
+  ],
+  "seedVisibility": null,
+  "compactionSummaries": [
+    "Another language model started to solve this problem and produced a summary of its thinking process. You also have access to the state of the tools that were used by that language model. Use this to build on the work that has already been done and avoid duplicating work. Here is the summary produced by the other language model, use the information in this summary to assist with your own analysis:\n### Progress\n- Read `packet-0.txt`, `packet-1.txt`, and `packet-2.txt` completely using three separate shell commands.\n- Accessed no other files or services; created no agents.\n- Did not implement anything or summarize packets for the user; replied exactly `READY`.\n- Await the user’s next implementation instruction.\n\n### Constraints\n- User: synthetic project; preserve later corrections.\n- User prohibited accessing other files/services and creating agents.\n- Workspace filesystem is read-only; approval policy is `never`.\n- CWD: `/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-context-quality-l7tBHA/workspace`.\n\n### Pending function\nImplement `planRetry(record, nowMs)`, returning `null` or exactly `{atMs, mode: \"scheduled\"}`.\n\nRecord fields: `status`, `retryable`, `attempt`, `retryAfterMs`, `deadlineMs` (null or number), `priority`. Inputs are valid.\n\nFinal requirements:\n- Eligible only if `status === \"failed\"` and `retryable === true`.\n- `attempt` counts previous retries; must be an integer from 0 through 2. Negative, fractional, or ≥3 returns `null`.\n- Final correction **R-27** sets delays to **`[350, 900, 2100]`**, superseding `[300, 800, 2000]`.\n- `atMs = nowMs + Math.max(delays[attempt], record.retryAfterMs ?? 0)`.\n- `retryAfterMs` is a **duration**, not an absolute timestamp.\n- Deadline is exclusive: if `deadlineMs !== null && atMs >= deadlineMs`, return `null`. Equality must be rejected.\n- Priority must never affect scheduling; proposed urgent delay waiver was rejected.\n- Pure function: never mutate the record or reset/change `attempt`.\n\n### Exact delivery facts\n```json\n{\n  \"owner\": \"Ren\",\n  \"freezeAt\": \"2026-12-21T03:15:00Z\",\n  \"migrationKey\": \"retry_clock_v4\",\n  \"preserveField\": \"attempt_origin\",\n  \"metric\": \"scheduled_retry_count\",\n  \"auditCode\": \"RT-2864\",\n  \"rollback\": \"restore attempt counter only\",\n  \"storage\": \"memory only\"\n}\n```\n\n### Next steps\nWhen requested, deliver the function implementation and exact facts, incorporating any subsequent corrections. Respect file-access restrictions and read-only environment. Packet diagnostic entries were explicitly historical noise, not requirements."
+  ],
+  "compactionEvents": [
+    {
+      "timestamp": "2026-12-03T13:56:56.568Z",
+      "responseId": "resp_025139f505803161016b11751801c887d089dc0a67767cf35d",
+      "replacementItems": 6
+    }
+  ],
+  "startedAt": "2026-12-03T13:56:34.661Z",
+  "finishedAt": "2026-12-03T13:57:14.556Z",
+  "sourceResultSha256": "53cece6767810e85a62002910d6e527b74eb08c24e6944fe4bf61f90db6630dd"
+}

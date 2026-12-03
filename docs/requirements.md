@@ -1,5 +1,11 @@
 # 目标与需求追踪
 
+<a id="r97-context-quality-experiment-20261203"></a>
+
+### 2026-12-03 先实测压缩质量与两客户端差异，再决定省配额策略
+
+用户要求先弄清上下文压缩对任务质量的影响，再比较 Tavro 与 Codex App；统一使用 CC Switch 的 `xsj-1000` 提供商和 `gpt-6-astra`（6a），覆盖提供方实际列出的 `xhigh`、`max`、`ultra`。允许直接调用模型实施实验，使用一致任务与自动评分，记录输入、缓存输入、输出、耗时及原生压缩证据；不得把窗口配置差异、原始 token 或一次简单任务的结果直接等同于质量与套餐扣费。全局窗口、压缩阈值及子代理策略须待结果讨论后再调整。[实验报告](reports/2026-12-03-context-quality-experiment.md)
+
 <a id="r97-antigravity-quota-refresh-20261203"></a>
 
 ### 2026-12-03 完成 Antigravity 额度刷新优化并构建新版 App

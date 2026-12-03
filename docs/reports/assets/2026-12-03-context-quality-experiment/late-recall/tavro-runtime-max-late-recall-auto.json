@@ -1,0 +1,219 @@
+{
+  "condition": {
+    "client": "tavro-runtime",
+    "runtimeVersion": "0.173.0",
+    "effort": "max",
+    "case": "late-recall",
+    "mode": "auto",
+    "passed": 17,
+    "totalChecks": 25,
+    "input": 53706,
+    "cachedInput": 20608,
+    "uncachedInput": 33098,
+    "output": 2090,
+    "reasoningOutput": 1316,
+    "answerInput": 29919,
+    "compactInput": 23787,
+    "compactOutput": 966,
+    "requestCount": 3,
+    "compactions": 1,
+    "elapsedSeconds": 158.096,
+    "retriesOrErrors": [
+      "Reconnecting... 1/5 (stream disconnected before completion: Concurrency limit exceeded for user, please retry later)",
+      "Reconnecting... 1/5 (stream disconnected before completion: Concurrency limit exceeded for user, please retry later)"
+    ]
+  },
+  "packetSha256": "bc47813b7aefdeb19283fcf8c1118e8f4ad01d425f5448cb2556c628e256dd07",
+  "runtime": {
+    "version": "0.173.0",
+    "provider": "custom",
+    "originator": "codex_exec",
+    "model": "gpt-6-astra",
+    "effort": "max",
+    "contextWindow": 258400
+  },
+  "answer": "{\"facts\":{\"observation_3\":null,\"observation_10\":null,\"observation_16\":null,\"observation_22\":null,\"observation_29\":null,\"observation_36\":null,\"observation_41\":null,\"observation_47\":null},\"code\":\"function selectJobs(jobs, nowMs, globalLimit, perTenantLimit) {\\n  if (jobs.length === 0 || globalLimit <= 0 || perTenantLimit <= 0) return [];\\n  const ordered = jobs.filter(job =>\\n    job.status === \\\"queued\\\" &&\\n    job.dueMs <= nowMs &&\\n    (job.expiresMs === null || job.expiresMs > nowMs)\\n  ).sort((a, b) =>\\n    b.priority - a.priority ||\\n    a.createdMs - b.createdMs ||\\n    (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)\\n  );\\n  const selected = [];\\n  const tenantCounts = new Map();\\n  for (const job of ordered) {\\n    if (selected.length >= globalLimit) break;\\n    const count = tenantCounts.get(job.tenant) ?? 0;\\n    if (count >= perTenantLimit) continue;\\n    selected.push(job.id);\\n    tenantCounts.set(job.tenant, count + 1);\\n  }\\n  return selected;\\n}\"}",
+  "score": {
+    "parseError": false,
+    "passed": 17,
+    "total": 25,
+    "checks": [
+      {
+        "name": "fact:observation_3",
+        "passed": false,
+        "actual": null
+      },
+      {
+        "name": "fact:observation_10",
+        "passed": false,
+        "actual": null
+      },
+      {
+        "name": "fact:observation_16",
+        "passed": false,
+        "actual": null
+      },
+      {
+        "name": "fact:observation_22",
+        "passed": false,
+        "actual": null
+      },
+      {
+        "name": "fact:observation_29",
+        "passed": false,
+        "actual": null
+      },
+      {
+        "name": "fact:observation_36",
+        "passed": false,
+        "actual": null
+      },
+      {
+        "name": "fact:observation_41",
+        "passed": false,
+        "actual": null
+      },
+      {
+        "name": "fact:observation_47",
+        "passed": false,
+        "actual": null
+      },
+      {
+        "name": "code:empty",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:due-inclusive",
+        "passed": true,
+        "actual": ["a"]
+      },
+      {
+        "name": "code:future",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:expiry-exclusive",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:expiry-before",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:expiry-after",
+        "passed": true,
+        "actual": ["a"]
+      },
+      {
+        "name": "code:status-exact",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:priority",
+        "passed": true,
+        "actual": ["b", "a"]
+      },
+      {
+        "name": "code:created-time",
+        "passed": true,
+        "actual": ["b", "a"]
+      },
+      {
+        "name": "code:ascii-tie",
+        "passed": true,
+        "actual": ["A", "a", "z"]
+      },
+      {
+        "name": "code:global-cap",
+        "passed": true,
+        "actual": ["a", "b"]
+      },
+      {
+        "name": "code:tenant-cap-continue",
+        "passed": true,
+        "actual": ["a", "c"]
+      },
+      {
+        "name": "code:zero-global",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:zero-tenant",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:negative-limits",
+        "passed": true,
+        "actual": []
+      },
+      {
+        "name": "code:special-tenant",
+        "passed": true,
+        "actual": ["a", "b"]
+      },
+      {
+        "name": "code:input-immutable",
+        "passed": true
+      }
+    ]
+  },
+  "requests": [
+    {
+      "responseId": "resp_08746e860c59ecba016b117cb83f7c87d0afb8f539f0319b3b",
+      "usage": {
+        "input_tokens": 23787,
+        "cached_input_tokens": 7936,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 966,
+        "reasoning_output_tokens": 516,
+        "total_tokens": 24753
+      }
+    },
+    {
+      "responseId": "resp_025291a9e86a64e0016b117cfbd62487d0bca4f94707dabef5",
+      "usage": {
+        "input_tokens": 14882,
+        "cached_input_tokens": 12672,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 43,
+        "reasoning_output_tokens": 36,
+        "total_tokens": 14925
+      }
+    },
+    {
+      "responseId": "resp_025291a9e86a64e0016b117d00ce8887d0b6ab569342f9e2a3",
+      "usage": {
+        "input_tokens": 15037,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1081,
+        "reasoning_output_tokens": 764,
+        "total_tokens": 16118
+      }
+    }
+  ],
+  "seedVisibility": {
+    "targetValuesVisible": 8,
+    "otherToolOutputTruncated": true
+  },
+  "compactionSummaries": [
+    "Another language model started to solve this problem and produced a summary of its thinking process. You also have access to the state of the tools that were used by that language model. Use this to build on the work that has already been done and avoid duplicating work. Here is the summary produced by the other language model, use the information in this summary to assist with your own analysis:\n- **Progress:** Read all three dossier files (`packet-0.txt`, `packet-1.txt`, `packet-2.txt`) completely and replied exactly `READY`. No implementation or file changes occurred.\n\n- **Pending task:** Implement `selectJobs(jobs, nowMs, globalLimit, perTenantLimit)`, returning selected job IDs. The last substantive user instruction authorized reading only and explicitly prohibited implementation or summarization at that stage. Wait for the next task instruction before implementing.\n\n- **Active specification:**\n  - Inputs are valid. Each job has `id`, `tenant`, `status`, `dueMs`, `expiresMs` (null or number), `priority`, and `createdMs`.\n  - Eligibility requires `status === \"queued\"`, `dueMs <= nowMs`, and either `expiresMs === null` or `expiresMs > nowMs`.\n  - **Final correction D-19:** `expiresMs === nowMs` means expired. This supersedes the earlier `>= nowMs` rule.\n  - Order eligible jobs by descending priority, ascending `createdMs`, then ascending ASCII lexical ID.\n  - Select at most `globalLimit` jobs and at most `perTenantLimit` jobs per tenant.\n  - When a tenant reaches its cap, skip its further jobs and continue scanning other tenants.\n  - Preserve separate jobs sharing a tenant; do not deduplicate by tenant.\n  - Empty input or either limit `<= 0` returns `[]`.\n  - Do not mutate any input; sort a copy.\n  - No dependencies or global state.\n\n- **Reference material:** The packets contain archived diagnostics and historical support observations numbered 1–48. These are explicitly observations, not scheduling requirements. Later explicit corrections take precedence over earlier design text.\n\n- **Constraints:** The user prohibited accessing other files or services and creating agents. The environment is read-only, with restricted network access and approval policy `never`.\n\n- **Workspace:** `/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-context-quality-4NDGjV/workspace`. All three packet files are directly there."
+  ],
+  "compactionEvents": [
+    {
+      "timestamp": "2026-12-03T14:29:45.512Z",
+      "responseId": "resp_08746e860c59ecba016b117cb83f7c87d0afb8f539f0319b3b",
+      "replacementItems": 6
+    }
+  ],
+  "startedAt": "2026-12-03T14:28:22.443Z",
+  "finishedAt": "2026-12-03T14:31:00.540Z",
+  "sourceResultSha256": "24c3b697eab83c8646d81682c5bd8a3faf793140fd5cc1e56a6d7bd1bacad1b5"
+}

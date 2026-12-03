@@ -1,0 +1,46 @@
+{
+  "startUtc": "2026-12-03T10:46:27Z",
+  "endUtc": "2026-12-03T11:09:41Z",
+  "deduplication": "response_id; only records owned by the first session_meta id",
+  "threads": [
+    {
+      "label": "main",
+      "uniqueRequests": 66,
+      "contextWindows": [475000],
+      "input_tokens": 21225849,
+      "cached_input_tokens": 21162880,
+      "output_tokens": 30800,
+      "reasoning_output_tokens": 12843,
+      "total_tokens": 21256649
+    },
+    {
+      "label": "child-1",
+      "uniqueRequests": 62,
+      "contextWindows": [475000],
+      "input_tokens": 19792894,
+      "cached_input_tokens": 19744256,
+      "output_tokens": 29432,
+      "reasoning_output_tokens": 8558,
+      "total_tokens": 19822326
+    },
+    {
+      "label": "child-2",
+      "uniqueRequests": 59,
+      "contextWindows": [475000],
+      "input_tokens": 18717428,
+      "cached_input_tokens": 18664704,
+      "output_tokens": 27233,
+      "reasoning_output_tokens": 7465,
+      "total_tokens": 18744661
+    }
+  ],
+  "totals": {
+    "uniqueRequests": 187,
+    "input_tokens": 59736171,
+    "cached_input_tokens": 59571840,
+    "output_tokens": 87465,
+    "reasoning_output_tokens": 28866,
+    "total_tokens": 59823636
+  },
+  "inputCacheHitFraction": 0.9972490536763731
+}
