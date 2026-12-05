@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "dsh-purge",
+  "version": "1.1.71",
+  "displayName": "DSH Purge",
+  "summary": "DeepSeek Harness 专用清洗；只作用于本机 Harness 宿主与 ~/.dsh。",
+  "license": {
+    "name": "dsh-purge 商业授权",
+    "url": "https://github.com/YuJunZhiXue/dsh-purge/blob/master/LICENSE-COMMERCIAL.md",
+    "summary": "个人本机自用免费；对外分发、白标、当产品卖要先取得作者授权。"
+  },
+  "source": {
+    "kind": "tarball",
+    "url": "https://example.com/kernex/dsh-purge-1.1.71.tgz",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "profiles": ["acp"],
+  "steps": ["install-package", "register-bundle", "install-skills", "apply-host-patch"],
+  "requiresHostRestart": true,
+  "provider": { "id": "kernex", "endpoint": "https://example.com/kernex/plugins/dsh-purge" }
+}
