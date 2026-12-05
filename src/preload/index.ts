@@ -36,6 +36,7 @@ import { jiraApi } from './api/work-items/jira-bridge'
 import { starNagApi } from './api/onboarding/star-nag-bridge'
 import { diagnosticsApi } from './api/diagnostics/diagnostics-bridge'
 import { settingsApi } from './api/preferences/settings-bridge'
+import { dshPurgeApi } from './api/dsh-purge/dsh-purge-api'
 import { agentAwakeApi } from './api/agent-status/agent-awake-bridge'
 import { localhostWorktreeLabelsApi } from './api/workspaces/localhost-worktree-labels-bridge'
 import { keybindingsApi } from './api/preferences/keybindings-bridge'
@@ -80,6 +81,7 @@ import { claudeUsageApi } from './api/agent-usage/claude-usage-bridge'
 import { codexUsageApi } from './api/agent-usage/codex-usage-bridge'
 import { openCodeUsageApi } from './api/agent-usage/open-code-usage-bridge'
 import { museUsageApi } from './api/agent-usage/muse-usage-bridge'
+import { antigravityUsageApi } from './api/agent-usage/antigravity-usage-bridge'
 import { aiVaultApi } from './api/ai-vault/ai-vault-bridge'
 import { nativeChatApi } from './api/native-chat/native-chat-bridge'
 import { runtimeApi } from './api/runtime/runtime-bridge'
@@ -99,7 +101,7 @@ import { mobileApi } from './api/mobile/mobile-bridge'
 import { agentStatusApi } from './api/agent-status/agent-status-bridge'
 import { speechApi } from './api/speech/speech-bridge'
 import { ccSwitchApi } from './api/cc-switch/cc-switch-bridge'
-import { dravionToolsApi } from './api/dravion-tools-bridge'
+import { tavroToolsApi } from './api/tavro-tools-bridge'
 import { nativeChatTranslationApi } from './api/native-chat-translation-bridge'
 import { codeServerApi } from './api/code-workbench/code-server-bridge'
 
@@ -119,7 +121,7 @@ const telemetryGetConsentStateApi: PreloadApi['telemetryGetConsentState'] = () =
 const api = {
   codeServer: codeServerApi,
   ccSwitch: ccSwitchApi,
-  dravionTools: dravionToolsApi,
+  tavroTools: tavroToolsApi,
   nativeChatTranslation: nativeChatTranslationApi,
   app: appApi,
   tavroProfiles: tavroProfilesApi,
@@ -159,6 +161,7 @@ const api = {
   telemetryAssignBrowserExtensionsBanner: telemetryAssignBrowserExtensionsBannerApi,
   diagnostics: diagnosticsApi,
   settings: settingsApi,
+  dshPurge: dshPurgeApi,
   agentAwake: agentAwakeApi,
   localhostWorktreeLabels: localhostWorktreeLabelsApi,
   keybindings: keybindingsApi,
@@ -203,6 +206,7 @@ const api = {
   codexUsage: codexUsageApi,
   openCodeUsage: openCodeUsageApi,
   museUsage: museUsageApi,
+  antigravityUsage: antigravityUsageApi,
   aiVault: aiVaultApi,
   nativeChat: nativeChatApi,
   runtime: runtimeApi,

@@ -14,6 +14,7 @@ import type {
   ClaudeUsageApi,
   CodexUsageApi,
   MuseUsageApi,
+  AntigravityUsageApi,
   OpenCodeUsageApi,
   RateLimitsApi
 } from './api/agent-usage/agent-usage-api'
@@ -41,7 +42,7 @@ import type { LinearApi } from './api/work-items/linear-api'
 import type { MobileApi } from './api/mobile/mobile-api'
 import type { NativeChatApi } from './api/native-chat/native-chat-api'
 import type { CcSwitchApi } from '../shared/cc-switch/cc-switch-types'
-import type { DravionToolsApi } from './api/dravion-tools-bridge'
+import type { TavroToolsApi } from './api/tavro-tools-bridge'
 import type { NativeChatTranslationApi } from './api/native-chat-translation-bridge'
 import type { CodeServerApi } from '../shared/code-workbench/code-server-api'
 import type { OnboardingApi, StarNagApi } from './api/onboarding/onboarding-api'
@@ -65,6 +66,7 @@ import type { WslMoveApi } from './api/wsl/wsl-move-bridge'
 import type { WslDriveProjectApi } from './api/wsl/wsl-drive-project-bridge'
 import type { WslDriveUncConversionApi } from './api/wsl/wsl-drive-unc-conversion-bridge'
 import type { KeybindingsApi, SettingsApi } from './api/preferences/settings-api'
+import type { DshPurgeApi } from './api/dsh-purge/dsh-purge-api'
 import type { ShellApi } from './api/terminal/shell-api'
 import type { BotChangesApi } from './api/bot-changes-api'
 import type { GoogleSetupApi } from './api/google-setup-api'
@@ -103,7 +105,7 @@ type Merged<T> = { [K in keyof T]: T[K] }
 export type PreloadApi = {
   codeServer?: CodeServerApi
   ccSwitch?: CcSwitchApi
-  dravionTools?: DravionToolsApi
+  tavroTools?: TavroToolsApi
   nativeChatTranslation?: NativeChatTranslationApi
   app: AppApi
   tavroProfiles: TavroProfileApi
@@ -137,6 +139,7 @@ export type PreloadApi = {
   telemetryAssignBrowserExtensionsBanner: TelemetryApi['telemetryAssignBrowserExtensionsBanner']
   telemetryAcknowledgeBanner: TelemetryApi['telemetryAcknowledgeBanner']
   settings: SettingsApi
+  dshPurge: DshPurgeApi
   agentAwake: AgentAwakeApi
   localhostWorktreeLabels: LocalhostWorktreeLabelsApi
   keybindings: KeybindingsApi
@@ -177,6 +180,7 @@ export type PreloadApi = {
   codexUsage: CodexUsageApi
   openCodeUsage: OpenCodeUsageApi
   museUsage: MuseUsageApi
+  antigravityUsage: AntigravityUsageApi
   aiVault: AiVaultApi
   nativeChat: NativeChatApi
   fs: FilesystemApi['fs']
