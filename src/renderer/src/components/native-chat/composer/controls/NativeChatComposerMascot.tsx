@@ -6,11 +6,23 @@ import {
   type NativeChatPixelCompanionCount
 } from '../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { useAppStore } from '@/store/index'
-import {
-  mountDualMascotStage,
-  type DualMascotStageHandle
-} from '@/vendor/obsidian-prism/dual-mascot-rig.js'
+import * as dualMascotRigModule from '@/vendor/obsidian-prism/dual-mascot-rig.js'
+import type { DualMascotStageHandle } from '@/vendor/obsidian-prism/dual-mascot-rig.js'
 import './native-chat-composer-mascot.css'
+
+type DualMascotMountFn = typeof dualMascotRigModule.mountDualMascotStage
+
+function resolveMountDualMascotStage(): DualMascotMountFn | undefined {
+  if (typeof dualMascotRigModule.mountDualMascotStage === 'function') {
+    return dualMascotRigModule.mountDualMascotStage
+  }
+  const globalRig = (
+    globalThis as { __agDualMascotRig?: { mountDualMascotStage?: DualMascotMountFn } }
+  ).__agDualMascotRig
+  return typeof globalRig?.mountDualMascotStage === 'function'
+    ? globalRig.mountDualMascotStage
+    : undefined
+}
 
 const PET_COUNT_ORDER: readonly NativeChatPixelCompanionCount[] = [5, 2, 1]
 const QUESTION_CARD_SELECTOR = '[data-native-chat-question-card]'
@@ -127,7 +139,11 @@ export function NativeChatComposerMascot({
       return
     }
 
-    const rig = mountDualMascotStage(host, {
+    const mountStage = resolveMountDualMascotStage()
+    if (!mountStage) {
+      return
+    }
+    const rig = mountStage(host, {
       camp,
       mascot: mascotSpec,
       streaming: isWorking,

@@ -53,6 +53,32 @@ export type NativeChatToolLineLabel = {
   commandLanguage: string | null
 }
 
+function readLineRangeSuffix(input: unknown): string | null {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    return null
+  }
+  const record = input as Record<string, unknown>
+  const start =
+    typeof record.StartLine === 'number'
+      ? record.StartLine
+      : typeof record.start_line === 'number'
+        ? record.start_line
+        : null
+  const end =
+    typeof record.EndLine === 'number'
+      ? record.EndLine
+      : typeof record.end_line === 'number'
+        ? record.end_line
+        : null
+  if (start !== null && end !== null && start > 0 && end >= start) {
+    return `:${start}-${end}`
+  }
+  if (start !== null && start > 0) {
+    return `:${start}`
+  }
+  return null
+}
+
 function phaseVerb<T extends NativeChatToolRowVerb>(
   phase: { running: boolean; completed: boolean; failed: boolean },
   verbs: { running: T; completed: T; failed: T }
@@ -120,7 +146,9 @@ export function nativeChatToolLineLabel(
     } else if (completed) {
       verb = read ? 'read' : 'edited'
     }
-    target = filePath?.split(/[\\/]/).findLast((part) => part.length > 0) ?? target
+    const baseTarget = filePath?.split(/[\\/]/).findLast((part) => part.length > 0) ?? target
+    const lineRange = read ? readLineRangeSuffix(call.input) : null
+    target = lineRange ? `${baseTarget}${lineRange}` : baseTarget
   } else if (category === 'subAgentActivity') {
     verb = 'subagent'
     target = nativeChatToolInputText(call.input, 'description') ?? target

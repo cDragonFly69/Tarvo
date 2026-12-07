@@ -2,6 +2,7 @@ import type { BotChatIdentity } from '../../../bots/use-bot-chat-identity'
 import { BotAvatarTile } from '../../../bots/BotAvatar'
 import type { ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
+import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -104,8 +105,18 @@ export function NativeChatWorkingStatus({
         aria-hidden="true"
       />
     ) : null
+  const isAntigravity = useIsAntigravityNativeChat()
   const active = workedSeconds == null && !pendingLabel
-  const content = (
+  const content = isAntigravity ? (
+    <>
+      {identity}
+      {bot?.showName ? (
+        <span className="shrink-0 text-chat-foreground-strong">{bot.name}</span>
+      ) : null}
+      <span className={cn('shrink-0', active && 'font-medium text-chat-foreground')}>{label}</span>
+      {caret}
+    </>
+  ) : (
     <>
       {caret}
       {!caret && active ? (

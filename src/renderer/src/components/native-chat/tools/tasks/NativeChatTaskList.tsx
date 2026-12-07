@@ -5,6 +5,7 @@ import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
+import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 import {
   diffNativeChatTaskLists,
   nativeChatCompletedTaskCount,
@@ -45,9 +46,13 @@ function changeLabel(change: NativeChatTaskChange, t: Translate = translate): st
   }
 }
 
-function ActiveStepDots(): React.JSX.Element {
+function ActiveStepDots({ className }: { className?: string }): React.JSX.Element {
   return (
-    <span aria-hidden data-task-step-dots="" className="text-chat-foreground-strong">
+    <span
+      aria-hidden
+      data-task-step-dots=""
+      className={cn('text-chat-foreground-strong', className)}
+    >
       <span />
       <span />
       <span />
@@ -56,8 +61,41 @@ function ActiveStepDots(): React.JSX.Element {
   )
 }
 
+function AntigravityInProgressStepIcon(): React.JSX.Element {
+  return (
+    <span aria-hidden className="relative flex size-4 shrink-0 items-center justify-center">
+      <svg viewBox="0 0 16 16" fill="none" className="size-4">
+        <defs>
+          <linearGradient id="ag-step-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#3b82f6" />
+            <stop offset="55%" stopColor="#8b5cf6" />
+            <stop offset="100%" stopColor="#ec4899" />
+          </linearGradient>
+        </defs>
+        <circle cx="8" cy="8" r="6.25" stroke="url(#ag-step-ring)" strokeWidth="1.5" />
+        <circle cx="8" cy="8" r="2.1" fill="#3b82f6" />
+      </svg>
+    </span>
+  )
+}
+
+function AntigravityPendingStepIcon(): React.JSX.Element {
+  return (
+    <span
+      aria-hidden
+      className="flex size-4 shrink-0 items-center justify-center text-chat-foreground-faint opacity-70"
+    >
+      <svg viewBox="0 0 16 16" fill="none" className="size-4">
+        <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.35" />
+        <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+      </svg>
+    </span>
+  )
+}
+
 function TaskRow({ task, label }: { task: NativeChatTask; label?: string }): React.JSX.Element {
   const t = useTranslate()
+  const isAntigravity = useIsAntigravityNativeChat()
   return (
     <li
       data-task-status={task.status}
@@ -72,11 +110,20 @@ function TaskRow({ task, label }: { task: NativeChatTask; label?: string }): Rea
         {task.status === 'completed' ? (
           <CircleCheck
             aria-hidden
-            className="size-4 text-chat-foreground-faint"
+            className={cn(
+              'size-4',
+              isAntigravity ? 'text-[var(--ag-success)]' : 'text-chat-foreground-faint'
+            )}
             strokeWidth={1.75}
           />
         ) : task.status === 'in_progress' ? (
-          <ActiveStepDots />
+          isAntigravity ? (
+            <AntigravityInProgressStepIcon />
+          ) : (
+            <ActiveStepDots />
+          )
+        ) : isAntigravity ? (
+          <AntigravityPendingStepIcon />
         ) : (
           <Circle
             aria-hidden
@@ -129,6 +176,7 @@ export function NativeChatTaskList({
   disclosureKey?: string
 }): React.JSX.Element {
   const t = useTranslate()
+  const isAntigravity = useIsAntigravityNativeChat()
   const fullList = useNativeChatDisclosure(disclosureKey, false)
   const completed = nativeChatCompletedTaskCount(list)
   const hasInProgress = list.tasks.some((task) => task.status === 'in_progress')
@@ -195,7 +243,15 @@ export function NativeChatTaskList({
 
   const changes = previous ? diffNativeChatTaskLists(previous, list) : null
   return (
-    <div className="my-1.5 rounded-xl border border-border bg-background/80 px-4 py-3 text-sm dark:bg-card/80">
+    <div
+      data-antigravity-task-card={isAntigravity ? 'true' : undefined}
+      className={cn(
+        'my-1.5 border text-sm',
+        isAntigravity
+          ? 'rounded-2xl border-border bg-background px-4 py-3.5 shadow-xs dark:bg-card'
+          : 'rounded-xl border-border bg-background/80 px-4 py-3 dark:bg-card/80'
+      )}
+    >
       {changes ? (
         <div className="space-y-2">
           {changes.length > 0 ? (

@@ -83,7 +83,22 @@ const CATEGORY_BY_ROW_WORD = new Map<string, NativeChatToolCategory>([
   ['update_steps', 'todoList'],
   ['web search', 'webSearch'],
   ['websearch', 'webSearch'],
-  ['web_search', 'webSearch']
+  ['web_search', 'webSearch'],
+  // Antigravity tool names.
+  ['read_file', 'read'],
+  ['view_file', 'read'],
+  ['view_file_outline', 'read'],
+  ['view_code_item', 'read'],
+  ['edit_file', 'fileChange'],
+  ['write_file', 'fileChange'],
+  ['write_to_file', 'fileChange'],
+  ['replace_file_content', 'fileChange'],
+  ['multi_replace_file_content', 'fileChange'],
+  ['run_command', 'unknown'],
+  ['grep_search', 'search'],
+  ['find_by_name', 'search'],
+  ['list_dir', 'listFiles'],
+  ['search_web', 'webSearch']
 ])
 
 /** Use edit-only names: isEditToolName also admits command inputs that quote patches, which remain shell activity. */

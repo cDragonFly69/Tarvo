@@ -1,6 +1,7 @@
 import { NativeChatSetupButton } from '../../host-access/NativeChatSetupButton'
 import { NativeChatTranscriptSignInNotice } from '../../host-access/NativeChatSignInRow'
 import { NativeChatUserBubble } from './NativeChatUserBubble'
+import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 import { NativeChatTextAttachments } from '../../media/text/NativeChatTextAttachments'
 import { Goal, Languages } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -95,6 +96,7 @@ export function NativeChatUserMessageRow({
   deliveryNotice?: NativeChatDeliveryNotice
 }): React.JSX.Element {
   const t = useTranslate()
+  const isAntigravity = useIsAntigravityNativeChat()
   const markdown = message.translationOriginal ?? sentMarkdown
   // Agent-authored input belongs to the turn but uses a left-aligned sender row instead of the person’s bubble.
   const from = message.from
@@ -208,12 +210,14 @@ export function NativeChatUserMessageRow({
         </p>
       ) : null}
       {!from ? (
-        <UserMessageMeta
-          markdown={markdown}
-          timestamp={message.timestamp}
-          sending={sending}
-          {...(rewind ? { rewind: { itemId: message.id, surface: rewind } } : {})}
-        />
+        <div className={cn(isAntigravity && 'flex justify-end')}>
+          <UserMessageMeta
+            markdown={markdown}
+            timestamp={message.timestamp}
+            sending={sending}
+            {...(rewind ? { rewind: { itemId: message.id, surface: rewind } } : {})}
+          />
+        </div>
       ) : null}
       {from ? null : <NativeChatSlackMirrorPostLine itemId={message.id} post={slackPost} />}
       {deliveryNotice?.text !== undefined && deliveryNotice.signIn ? (

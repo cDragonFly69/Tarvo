@@ -30,6 +30,8 @@ import { NativeChatBrowserRunPageButton } from './NativeChatBrowserPageButton'
 import { NativeChatImageAttachments } from '../../media/images/NativeChatImageAttachments'
 import { nativeChatToolRunViewedImages } from '../../../../../../shared/native-chat/tools/native-chat-tool-viewed-images'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
+import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
+import { antigravityToolCategoryColor } from '../../antigravity/AntigravityFileIcon'
 
 /** Insert keyed asides before their block or after the final block. */
 export type NativeChatToolRunAsides = {
@@ -83,6 +85,7 @@ export function NativeChatToolRun({
   runtimeContext?: RuntimeFileOperationArgs | null
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const isAntigravity = useIsAntigravityNativeChat()
   // This row owns the language subscription for its tool, diff, and task labels.
   useTranslation()
   const spacing = followsProse ? 'mt-2' : undefined
@@ -158,7 +161,15 @@ export function NativeChatToolRun({
         />
       ) : null}
       {!showsHeader ? null : (
-        <div className="flex items-start gap-1 rounded-lg border border-chat-code-border bg-chat-code-surface transition-colors hover:bg-accent/20">
+        <div
+          data-antigravity-tool-run={isAntigravity ? 'true' : undefined}
+          className={cn(
+            'flex items-start gap-1 rounded-lg transition-colors hover:bg-accent/20',
+            isAntigravity
+              ? 'border-transparent bg-transparent'
+              : 'border border-chat-code-border bg-chat-code-surface'
+          )}
+        >
           {/* Keep one header across live/settled states; leading chevron signals expandability. */}
           <button
             type="button"
@@ -168,7 +179,10 @@ export function NativeChatToolRun({
               }
               setOpen(!open)
             }}
-            className="group/tool-run flex min-h-7 min-w-0 flex-1 flex-col gap-0.5 rounded-lg px-2.5 py-1.5 text-left text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className={cn(
+              'group/tool-run flex min-h-7 min-w-0 flex-1 flex-col gap-0.5 rounded-lg text-left text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+              isAntigravity ? 'px-1.5 py-1' : 'px-2.5 py-1.5'
+            )}
             aria-expanded={open}
             aria-live="polite"
             data-native-chat-tool-run-state={live ? 'live' : 'settled'}
@@ -187,7 +201,11 @@ export function NativeChatToolRun({
                 <span className="flex h-[1lh] shrink-0 items-center">
                   <NativeChatToolRunIcon
                     iconName={settledHeaderIcon}
-                    className="text-chat-foreground-faint"
+                    className={
+                      isAntigravity
+                        ? antigravityToolCategoryColor(settledHeaderIcon)
+                        : 'text-chat-foreground-faint'
+                    }
                   />
                 </span>
               ) : null}
@@ -209,13 +227,22 @@ export function NativeChatToolRun({
               {/* Mark only stated success after settlement; live runs show an active pulse dot. */}
               {!live && runSucceeded ? (
                 <span className="flex h-[1lh] shrink-0 items-center">
-                  <Check aria-hidden className="size-3.5 shrink-0 text-chat-foreground-faint" />
+                  <Check
+                    aria-hidden
+                    className={cn(
+                      'size-3.5 shrink-0',
+                      isAntigravity ? 'text-[var(--ag-success)]' : 'text-chat-foreground-faint'
+                    )}
+                  />
                 </span>
               ) : live ? (
                 <span className="flex h-[1lh] shrink-0 items-center">
                   <span
                     aria-hidden
-                    className="size-1.5 shrink-0 rounded-full bg-chat-foreground-strong animate-pulse motion-reduce:animate-none"
+                    className={cn(
+                      'size-1.5 shrink-0 rounded-full animate-pulse motion-reduce:animate-none',
+                      isAntigravity ? 'bg-[var(--ag-accent)]' : 'bg-chat-foreground-strong'
+                    )}
                   />
                 </span>
               ) : null}
@@ -241,16 +268,18 @@ export function NativeChatToolRun({
         className="mb-0 mt-1"
       />
       <NativeChatExpandable open={open && showsHeader}>
-        <NativeChatToolRunMemberList
-          blocks={blocks}
-          headerBlocks={headerBlocks}
-          asides={asides}
-          previousTodoWrite={previousTodoWrite}
-          previousUpdatePlan={previousUpdatePlan}
-          revealedDiff={revealedDiff}
-          onRevealDiff={onRevealDiff}
-          disclosureId={disclosureId}
-        />
+        <div className={cn(isAntigravity && 'mt-1 pl-2.5')}>
+          <NativeChatToolRunMemberList
+            blocks={blocks}
+            headerBlocks={headerBlocks}
+            asides={asides}
+            previousTodoWrite={previousTodoWrite}
+            previousUpdatePlan={previousUpdatePlan}
+            revealedDiff={revealedDiff}
+            onRevealDiff={onRevealDiff}
+            disclosureId={disclosureId}
+          />
+        </div>
       </NativeChatExpandable>
     </div>
   )

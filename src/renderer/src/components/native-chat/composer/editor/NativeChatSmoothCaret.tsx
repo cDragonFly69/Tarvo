@@ -1,7 +1,21 @@
 import type { Editor } from '@tiptap/react'
 import { useEffect, useRef } from 'react'
-import { createSmoothCaretController } from '@/vendor/obsidian-prism/smooth-caret.js'
+import * as smoothCaretModule from '@/vendor/obsidian-prism/smooth-caret.js'
 import { mountedEditorView } from './native-chat-mounted-editor-view'
+
+type CreateSmoothCaretFn = typeof smoothCaretModule.createSmoothCaretController
+
+function resolveCreateSmoothCaretController(): CreateSmoothCaretFn | undefined {
+  if (typeof smoothCaretModule.createSmoothCaretController === 'function') {
+    return smoothCaretModule.createSmoothCaretController
+  }
+  const globalApi = (
+    globalThis as { __agPrismSmoothCaret?: { createSmoothCaretController?: CreateSmoothCaretFn } }
+  ).__agPrismSmoothCaret
+  return typeof globalApi?.createSmoothCaretController === 'function'
+    ? globalApi.createSmoothCaretController
+    : undefined
+}
 
 function prefersReducedMotion(): boolean {
   return (
@@ -39,8 +53,12 @@ export function useNativeChatSmoothCaret({
       return
     }
 
+    const createController = resolveCreateSmoothCaretController()
+    if (!createController) {
+      return
+    }
     let destroyed = false
-    const ctl = createSmoothCaretController({
+    const ctl = createController({
       isDestroyed: () => destroyed,
       isEnabled: () => !destroyed && !disabled && !composingRef.current && !prefersReducedMotion(),
       setAttrIfChanged,

@@ -1,7 +1,7 @@
 import { unwrapLoginShellCommand } from './native-chat-tool-preview-prefix'
 import { normalizeToolInput } from './native-chat-tool-summary'
 
-type NativeChatTextInputKey = 'command' | 'cmd' | 'description' | 'url'
+type NativeChatTextInputKey = 'command' | 'CommandLine' | 'cmd' | 'description' | 'url'
 type NativeChatTextInput = Partial<Record<NativeChatTextInputKey, unknown>>
 
 function isNativeChatTextInput(value: unknown): value is NativeChatTextInput {
@@ -28,7 +28,7 @@ export function nativeChatToolInputText(
   if (typeof field === 'string') {
     return field
   }
-  return (key === 'command' || key === 'cmd') &&
+  return (key === 'command' || key === 'CommandLine' || key === 'cmd') &&
     Array.isArray(field) &&
     field.every((part) => typeof part === 'string')
     ? field.join(' ')
@@ -36,7 +36,10 @@ export function nativeChatToolInputText(
 }
 
 export function nativeChatFullCommand(input: unknown): string | null {
-  const command = nativeChatToolInputText(input, 'command') || nativeChatToolInputText(input, 'cmd')
+  const command =
+    nativeChatToolInputText(input, 'command') ||
+    nativeChatToolInputText(input, 'CommandLine') ||
+    nativeChatToolInputText(input, 'cmd')
   return command?.trim() ? unwrapLoginShellCommand(command).trim() : null
 }
 
@@ -50,9 +53,17 @@ export function nativeChatPlainCommandInput(input: unknown): string | null {
     return null
   }
   const keys = Object.keys(normalized)
-  if (keys.length !== 1 || (keys[0] !== 'command' && keys[0] !== 'cmd')) {
+  if (
+    keys.length !== 1 ||
+    (keys[0] !== 'command' && keys[0] !== 'CommandLine' && keys[0] !== 'cmd')
+  ) {
     return null
   }
-  const command = keys[0] === 'command' ? normalized.command : normalized.cmd
+  const command =
+    keys[0] === 'command'
+      ? normalized.command
+      : keys[0] === 'CommandLine'
+        ? normalized.CommandLine
+        : normalized.cmd
   return typeof command === 'string' ? command : null
 }

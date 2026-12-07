@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Terminal } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import {
@@ -28,6 +28,12 @@ import {
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatToolOutput } from './NativeChatToolOutput'
+import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
+import {
+  AntigravityFileIcon,
+  antigravityToolCategoryColor
+} from '../../antigravity/AntigravityFileIcon'
+import { nativeChatToolIconName } from '../../../../../../shared/native-chat/tools/native-chat-tool-icon'
 
 const TARGET_CLASS =
   'min-w-0 truncate text-chat-foreground transition-colors group-hover/tool-line:text-chat-foreground-strong'
@@ -85,6 +91,7 @@ export function NativeChatToolLine({
   disclosureKey?: string
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const isAntigravity = useIsAntigravityNativeChat()
   const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(disclosureKey, false)
 
   const view = useMemo(
@@ -110,6 +117,137 @@ export function NativeChatToolLine({
   const fullCommand = label?.commandDetail ?? null
   const commandAlone = label?.command === true && label.verb !== null && label.target.length > 0
 
+  if (isAntigravity && isCall && label?.command === true && label.target.length > 0) {
+    const exitCode = Number.isSafeInteger(block.exitCode) ? block.exitCode : undefined
+    return (
+      <div
+        data-antigravity-command-card="true"
+        className="my-1 overflow-hidden rounded-lg border border-chat-code-border bg-chat-code-surface"
+      >
+        <button
+          type="button"
+          onClick={() => hasDetail && setExpanded(!expanded)}
+          className={cn(
+            'group/tool-line flex min-h-7 w-full items-center gap-2 px-2.5 py-1.5 text-left font-sans text-sm transition-colors hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+            hasDetail ? 'cursor-pointer' : 'cursor-default'
+          )}
+          aria-expanded={hasDetail ? expanded : undefined}
+        >
+          <span
+            aria-hidden
+            className={cn(
+              'flex size-4 shrink-0 items-center justify-center',
+              failed ? 'text-destructive' : 'text-[var(--ag-terminal)]'
+            )}
+          >
+            <Terminal className="size-3.5" />
+          </span>
+          <span
+            className="min-w-0 flex-1 truncate font-mono text-chat-code text-chat-foreground-strong"
+            title={label.title ?? label.target}
+          >
+            {label.target}
+          </span>
+          <span className="ml-auto flex shrink-0 items-center gap-2 pl-2">
+            {exitCode !== undefined ? (
+              <span
+                className={cn(
+                  'rounded-full border px-1.5 py-0.5 font-mono text-3xs font-medium tabular-nums',
+                  exitCode === 0
+                    ? 'border-[var(--ag-success-border)] bg-[var(--ag-success-soft)] text-[var(--ag-success)]'
+                    : 'border-destructive/30 bg-destructive/10 text-destructive'
+                )}
+              >
+                {t('components.native-chat.tool.exitCode', 'exit {{value0}}', {
+                  value0: exitCode
+                })}
+              </span>
+            ) : null}
+            <NativeChatCommandMetadata block={{ ...block, exitCode: undefined }} />
+            {hasDetail ? (
+              <ChevronRight
+                className={cn(
+                  'size-3.5 shrink-0 text-chat-foreground-faint transition-transform motion-reduce:transition-none',
+                  expanded && 'rotate-90'
+                )}
+              />
+            ) : null}
+          </span>
+        </button>
+        {hasDetail ? (
+          <NativeChatExpandable open={expanded}>
+            <div className="space-y-1.5 border-t border-chat-code-border px-2.5 py-2">
+              {fullCommand ? (
+                <pre
+                  data-native-chat-code-content
+                  className="max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-chat-code text-chat-foreground scrollbar-sleek"
+                >
+                  {label.commandLanguage ? (
+                    <NativeChatHighlightedCode
+                      code={fullCommand}
+                      language={label.commandLanguage}
+                    />
+                  ) : (
+                    fullCommand
+                  )}
+                </pre>
+              ) : null}
+              {body ? <NativeChatToolOutput body={body} /> : null}
+            </div>
+          </NativeChatExpandable>
+        ) : null}
+      </div>
+    )
+  }
+
+  if (isAntigravity && isCall && label?.filePath) {
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={() => hasDetail && setExpanded(!expanded)}
+          className={cn(
+            'group/tool-line flex min-h-7 w-full items-center gap-2 rounded-md px-1 text-left font-sans text-sm hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+            hasDetail ? 'cursor-pointer' : 'cursor-default'
+          )}
+          aria-expanded={hasDetail ? expanded : undefined}
+        >
+          {label.verb && label.verb !== name ? <span className="sr-only">{name} </span> : null}
+          <span className="shrink-0 text-chat-foreground-faint transition-colors group-hover/tool-line:text-chat-foreground">
+            {label.verb ?? <NativeChatToolName name={name} mcpIdentity={block.mcpIdentity} />}
+          </span>
+          <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-chat-code-border bg-chat-inline-code-surface px-2 py-0.5 text-chat-foreground-strong">
+            <AntigravityFileIcon filePath={label.filePath} className="size-3.5" />
+            <NativeChatToolFileTarget
+              path={label.filePath}
+              label={label.target}
+              className="min-w-0 truncate text-chat-foreground-strong"
+            />
+          </span>
+          {hasDetail ? (
+            <ChevronRight
+              className={cn(
+                'ml-auto size-3.5 shrink-0 text-chat-foreground-faint transition-transform motion-reduce:transition-none',
+                expanded && 'rotate-90'
+              )}
+            />
+          ) : null}
+        </button>
+        {hasDetail ? (
+          <NativeChatExpandable open={expanded}>
+            <ToolLineDetail
+              block={block}
+              body={body}
+              fullCommand={fullCommand}
+              commandLanguage={label.commandLanguage ?? null}
+              results={results}
+            />
+          </NativeChatExpandable>
+        ) : null}
+      </div>
+    )
+  }
+
   return (
     <div>
       <button
@@ -117,17 +255,30 @@ export function NativeChatToolLine({
         onClick={() => hasDetail && setExpanded(!expanded)}
         className={cn(
           'group/tool-line flex min-h-6.5 w-full items-center gap-2 rounded-md text-left font-sans text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+          isAntigravity && 'px-1.5 hover:bg-accent/20',
           hasDetail ? 'cursor-pointer' : 'cursor-default'
         )}
         aria-expanded={hasDetail ? expanded : undefined}
       >
         {isCall ? (
-          <NativeChatToolIcon
-            mcpIdentity={block.mcpIdentity}
-            rowWord={name}
-            input={block.input}
-            className={failed ? 'text-destructive/70' : 'text-chat-foreground-faint'}
-          />
+          isAntigravity && label?.filePath ? (
+            <AntigravityFileIcon filePath={label.filePath} />
+          ) : (
+            <NativeChatToolIcon
+              mcpIdentity={block.mcpIdentity}
+              rowWord={name}
+              input={block.input}
+              className={
+                failed
+                  ? 'text-destructive/70'
+                  : isAntigravity
+                    ? antigravityToolCategoryColor(
+                        nativeChatToolIconName(name, block.mcpIdentity, block.input)
+                      )
+                    : 'text-chat-foreground-faint'
+              }
+            />
+          )
         ) : (
           /* Translated result labels identify no tool category; reserve an empty slot for alignment. */
           <span aria-hidden className="size-4 shrink-0" />

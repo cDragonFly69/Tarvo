@@ -200,7 +200,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     if (this.activeUpdateSource === 'release') {
       autoUpdater.setFeedURL({
         provider: 'generic',
-        url: 'https://github.com/cDragonFly69/Dravion/releases/latest/download'
+        url: 'https://github.com/cDragonFly69/Tarvo/releases/latest/download'
       })
     }
     if (this.autoUpdaterInitialized) {

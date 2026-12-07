@@ -1,7 +1,7 @@
 import { net } from 'electron'
 import { parse } from 'yaml'
 
-const RELEASES_DOWNLOAD_BASE = 'https://github.com/cDragonFly69/Dravion/releases/download'
+const RELEASES_DOWNLOAD_BASE = 'https://github.com/cDragonFly69/Tarvo/releases/download'
 export const FETCH_TIMEOUT_MS = 5000
 
 export function getReleaseDownloadUrl(tag: string): string {
@@ -104,7 +104,7 @@ async function getReleaseAssetReadiness(tag: string, assetName: string): Promise
   const isGitHubReleaseAsset =
     process.platform === 'win32' &&
     (isRelativeAsset ||
-      /^https:\/\/github\.com\/cDragonFly69\/Dravion\/releases\/download\//i.test(assetName))
+      /^https:\/\/github\.com\/cDragonFly69\/Tarvo\/releases\/download\//i.test(assetName))
   const assetUrl = isRelativeAsset
     ? getReleaseAssetUrl(tag, assetName.split('/').findLast(Boolean) ?? assetName)
     : assetName

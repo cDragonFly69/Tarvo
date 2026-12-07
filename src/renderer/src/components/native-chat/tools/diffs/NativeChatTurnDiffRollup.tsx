@@ -4,6 +4,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { NATIVE_CHAT_TURN_DIFF_SETTING_SECTION_ID } from '../../../settings/chat/native-chat-turn-diff-setting-target'
 import { DiffLineCounts } from '../../../right-sidebar/source-control/listing/diff-line-counts'
 import { NativeChatDiffCard } from './NativeChatDiffCard'
+import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
+import { AntigravityFileIcon } from '../../antigravity/AntigravityFileIcon'
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import {
   NativeChatCardHideButton,
@@ -37,6 +39,7 @@ function TurnDiffFilePatches({ file }: { file: NativeChatTurnDiffFile }): React.
 }
 
 function TurnDiffFileRow({ file }: { file: NativeChatTurnDiffFile }): React.JSX.Element {
+  const isAntigravity = useIsAntigravityNativeChat()
   const name = nativeChatEditFileBaseName(file.path)
   const disclosureKey = `turn-diff:${file.edits[0]?.target.messageId}:${file.path}`
   const { open, setOpen } = useNativeChatDisclosure(disclosureKey, false)
@@ -55,6 +58,7 @@ function TurnDiffFileRow({ file }: { file: NativeChatTurnDiffFile }): React.JSX.
           aria-hidden
           className={open ? 'size-3.5 shrink-0 rotate-90' : 'size-3.5 shrink-0'}
         />
+        {isAntigravity ? <AntigravityFileIcon filePath={file.path} /> : null}
         <span
           data-turn-diff-name=""
           className="max-w-2/3 shrink-0 truncate font-mono text-chat-foreground"

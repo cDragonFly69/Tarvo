@@ -1010,7 +1010,7 @@ module.exports = {
   publish: {
     provider: 'github',
     owner: 'cDragonFly69',
-    repo: 'Dravion',
+    repo: 'Tarvo',
     releaseType: 'release'
   }
 }

@@ -1,0 +1,123 @@
+/* Antigravity 1:1 semantic color tokens, strictly scoped to agent === 'antigravity'. */
+
+.native-chat-appearance[data-native-chat-agent='antigravity'] {
+  --ag-accent: #3b82f6;
+  --ag-accent-soft: color-mix(in srgb, #3b82f6 10%, transparent);
+  --ag-accent-border: color-mix(in srgb, #3b82f6 24%, transparent);
+  --ag-thought: #647bb8;
+  --ag-thought-soft: color-mix(in srgb, #647bb8 10%, transparent);
+  --ag-thought-border: color-mix(in srgb, #647bb8 26%, transparent);
+  --ag-success: #22a06b;
+  --ag-success-soft: color-mix(in srgb, #22a06b 11%, transparent);
+  --ag-success-border: color-mix(in srgb, #22a06b 26%, transparent);
+  --ag-terminal: #0d9488;
+  --ag-search: #0284c7;
+  --ag-folder: #d97706;
+  --ag-mcp: #8b5cf6;
+  --ag-user-surface: #edf2f9;
+  --ag-user-border: #d7e1ef;
+  --ag-pill-surface: #eef1f6;
+  --ag-pill-border: #e1e6ef;
+  --ag-file-ts: #3178c6;
+  --ag-file-react: #3b82f6;
+  --ag-file-js: #ca8a04;
+  --ag-file-json: #d97706;
+  --ag-file-md: #3b82f6;
+  --ag-file-css: #3b82f6;
+  --ag-file-markup: #ea580c;
+  --ag-file-shell: #16a34a;
+  --ag-file-media: #db2777;
+}
+
+.dark .native-chat-appearance[data-native-chat-agent='antigravity'],
+.native-chat-appearance[data-native-chat-scheme='dark'][data-native-chat-agent='antigravity'] {
+  --ag-accent: #60a5fa;
+  --ag-accent-soft: color-mix(in srgb, #60a5fa 14%, transparent);
+  --ag-accent-border: color-mix(in srgb, #60a5fa 28%, transparent);
+  --ag-thought: #8ca4e8;
+  --ag-thought-soft: color-mix(in srgb, #8ca4e8 14%, transparent);
+  --ag-thought-border: color-mix(in srgb, #8ca4e8 30%, transparent);
+  --ag-success: #4ade80;
+  --ag-success-soft: color-mix(in srgb, #4ade80 13%, transparent);
+  --ag-success-border: color-mix(in srgb, #4ade80 28%, transparent);
+  --ag-terminal: #2dd4bf;
+  --ag-search: #38bdf8;
+  --ag-folder: #fbbf24;
+  --ag-mcp: #c084fc;
+  --ag-user-surface: #1e2636;
+  --ag-user-border: #2e3b52;
+  --ag-pill-surface: #1f2532;
+  --ag-pill-border: #2f384a;
+  --ag-file-ts: #60a5fa;
+  --ag-file-react: #60a5fa;
+  --ag-file-js: #facc15;
+  --ag-file-json: #fbbf24;
+  --ag-file-md: #60a5fa;
+  --ag-file-css: #60a5fa;
+  --ag-file-markup: #fb923c;
+  --ag-file-shell: #4ade80;
+  --ag-file-media: #f472b6;
+}
+
+/* Antigravity markdown links, inline file pills, and list markers. */
+.native-chat-appearance[data-native-chat-agent='antigravity'] .native-chat-markdown a {
+  color: var(--ag-accent);
+  text-decoration-color: color-mix(in srgb, var(--ag-accent) 42%, transparent);
+}
+
+.native-chat-appearance[data-native-chat-agent='antigravity']
+  .native-chat-markdown
+  a:has([data-antigravity-file-pill]) {
+  color: var(--chat-foreground-strong);
+  text-decoration: none;
+}
+
+.native-chat-appearance[data-native-chat-agent='antigravity']
+  .native-chat-markdown
+  [data-antigravity-file-pill] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  vertical-align: baseline;
+  border: 1px solid var(--chat-inline-code-border);
+  border-radius: var(--radius-sm, 0.375rem);
+  background: var(--chat-inline-code-surface);
+  padding: 0.0625rem 0.375rem 0.0625rem 0.25rem;
+  font-weight: 500;
+  line-height: 1.35;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.native-chat-appearance[data-native-chat-agent='antigravity']
+  .native-chat-markdown
+  a:hover
+  [data-antigravity-file-pill] {
+  border-color: var(--ag-accent-border);
+  background: var(--ag-accent-soft);
+}
+
+.native-chat-appearance[data-native-chat-agent='antigravity']
+  .native-chat-markdown
+  [data-antigravity-file-pill]
+  code {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+.native-chat-appearance[data-native-chat-agent='antigravity']
+  .native-chat-markdown
+  :is(ul, ol)
+  > li::marker {
+  color: color-mix(in srgb, var(--ag-accent) 68%, var(--chat-foreground-faint));
+}
+
+.native-chat-appearance[data-native-chat-agent='antigravity'] .native-chat-markdown blockquote {
+  border-left-color: var(--ag-accent-border);
+  background: var(--ag-accent-soft);
+  border-radius: 0 var(--radius-sm, 0.375rem) var(--radius-sm, 0.375rem) 0;
+  padding: 0.375rem 0.75rem;
+}

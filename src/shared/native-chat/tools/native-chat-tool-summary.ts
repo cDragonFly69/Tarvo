@@ -18,12 +18,13 @@ const PRIMARY_ARG_KEYS = [
   'pattern',
   'directory',
   'command',
+  'CommandLine',
   'cmd',
   'url',
   'description'
 ] as const
-const BRIEF_ARG_KEYS = ['query', 'pattern', 'directory', 'command', 'cmd'] as const
-const COMMAND_ARG_KEYS = ['command', 'cmd'] as const
+const BRIEF_ARG_KEYS = ['query', 'pattern', 'directory', 'command', 'CommandLine', 'cmd'] as const
+const COMMAND_ARG_KEYS = ['command', 'CommandLine', 'cmd'] as const
 export const MAX_TOOL_DETAIL_LENGTH = 4000
 
 export type ToolInputDisplay = {
@@ -119,19 +120,17 @@ export function toolFilePath(input: unknown): string | null {
   return normalizedToolFilePath(normalizeToolInput(input))
 }
 
+const FILE_PATH_KEYS = ['file_path', 'filePath', 'Path', 'TargetFile', 'AbsolutePath'] as const
+
 function normalizedToolFilePath(input: unknown): string | null {
   if (!input || typeof input !== 'object') {
     return null
   }
   const value = input as Record<string, unknown>
   // Search path is usually a scan root. Suppress file links, accepting lost file-scoped links over dead folder links on most searches.
+  const named = FILE_PATH_KEYS.map((key) => value[key]).find((v) => typeof v === 'string' && v)
   const directory = isSearchToolInput(value) ? undefined : value.path
-  const path =
-    value.file_path ??
-    value.filePath ??
-    directory ??
-    value.notebook_path ??
-    firstPatchChangePath(value)
+  const path = named ?? directory ?? value.notebook_path ?? firstPatchChangePath(value)
   return typeof path === 'string' && path.length > 0 ? path : null
 }
 

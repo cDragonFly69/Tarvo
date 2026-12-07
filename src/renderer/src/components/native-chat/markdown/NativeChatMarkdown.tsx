@@ -34,7 +34,20 @@ import {
 import type { SlackPeople } from '../../../../../shared/connectors/slack-message-markup'
 import { NativeChatLinkPeekContext } from '../links/previews/native-chat-link-peek-context'
 import { useNativeChatLinkClick } from '../links/actions/native-chat-link-click-context'
+import { useIsAntigravityNativeChat } from '../native-chat-agent-context'
+import { AntigravityFileIcon } from '../antigravity/AntigravityFileIcon'
+import { routeNativeChatHref } from '../../../../../shared/native-chat/file-access/native-chat-href-routing'
 import './native-chat-markdown.css'
+
+function antigravityFileLinkPath(href: string | undefined): string | null {
+  const route = routeNativeChatHref(href)
+  if (route.kind !== 'file') {
+    return null
+  }
+  const clean = route.pathText.split(/[?#]/)[0] ?? route.pathText
+  // Only show file-type icon pills for paths that carry a file extension.
+  return /\.[a-zA-Z0-9]{1,8}$/.test(clean) ? clean : null
+}
 
 /** Existing words stay opaque when a reply first starts growing. */
 function useWordFadeArmed(fading: boolean): boolean {
@@ -136,7 +149,8 @@ function createNativeChatImageExtension(
   mentionNames: readonly string[] | null,
   everyone: boolean,
   slackMentions: boolean,
-  slackPeople: SlackPeople | null
+  slackPeople: SlackPeople | null,
+  isAntigravity = false
 ): CommentMarkdownExtension {
   const base = withFileDestinations(
     visualExtension,
@@ -154,10 +168,23 @@ function createNativeChatImageExtension(
       ...base.components,
       img: ({ src, alt }) => <NativeChatDeferredMarkdownImage src={src} alt={alt} />,
       a: (props) => {
+        const filePillPath = isAntigravity ? antigravityFileLinkPath(props.href) : null
         const renderAnchor = (children: ReactNode): ReactNode =>
-          renderDocumentMarkdownLink(props.href, children, onLinkClick, (anchor, href) => (
-            <NativeChatLinkDestination href={href}>{anchor}</NativeChatLinkDestination>
-          ))
+          renderDocumentMarkdownLink(
+            props.href,
+            filePillPath ? (
+              <span data-antigravity-file-pill="true">
+                <AntigravityFileIcon filePath={filePillPath} className="size-3.5" />
+                <span>{children}</span>
+              </span>
+            ) : (
+              children
+            ),
+            onLinkClick,
+            (anchor, href) => (
+              <NativeChatLinkDestination href={href}>{anchor}</NativeChatLinkDestination>
+            )
+          )
         const renderChild = (child: ReactNode): ReactNode => {
           if (!isValidElement<MarkdownElementProps>(child) || !containsImage(child)) {
             return renderAnchor(child)
@@ -194,6 +221,7 @@ export function NativeChatMarkdown({
   ...props
 }: NativeChatMarkdownProps): React.JSX.Element {
   const onLinkClick = useNativeChatLinkClick()
+  const isAntigravity = useIsAntigravityNativeChat()
   const wordFadeArmed = useWordFadeArmed(fadeFrom !== undefined && fadeAnimates)
   const visualExtension = useNativeChatVisualMarkdownExtension(visualMessageId)
   const mentionNames = withBoundBotMentions(useContext(NativeChatMentionNamesContext), content)
@@ -210,10 +238,20 @@ export function NativeChatMarkdown({
             mentionNames,
             everyone,
             slackMentions,
-            slackPeople
+            slackPeople,
+            isAntigravity
           )
         : withFileDestinations(visualExtension, mentionNames, everyone, slackMentions, slackPeople),
-    [everyone, mentionNames, onLinkClick, slackMentions, slackPeople, variant, visualExtension]
+    [
+      everyone,
+      isAntigravity,
+      mentionNames,
+      onLinkClick,
+      slackMentions,
+      slackPeople,
+      variant,
+      visualExtension
+    ]
   )
   const fileLinkExists = useNativeChatFileLinkExists(
     linkifyFilePaths && onLinkClick !== undefined,

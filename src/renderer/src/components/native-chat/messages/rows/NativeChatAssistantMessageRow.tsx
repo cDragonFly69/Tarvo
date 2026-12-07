@@ -24,6 +24,7 @@ import type { useNativeChatWorkRun } from '../../tools/runs/use-native-chat-work
 import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatGalleryMessageContext } from '../../media/images/gallery/native-chat-image-gallery-context'
 import { NativeChatReplyTranslation } from '../../translation/NativeChatReplyTranslation'
+import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 
 function messageIsStreaming(
   message: NativeChatMessage,
@@ -52,6 +53,7 @@ export function NativeChatAssistantMessageRow({
   scrollToTop: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const isAntigravity = useIsAntigravityNativeChat()
   const {
     message,
     activeTurnIsWorking,
@@ -149,7 +151,7 @@ export function NativeChatAssistantMessageRow({
         isSystem && 'text-xs text-chat-foreground-faint'
       )}
     >
-      {isIntermediateProcess ? (
+      {isIntermediateProcess && !isAntigravity ? (
         <div className="ml-1.5 border-l-2 border-chat-code-border pl-3.5">{body}</div>
       ) : (
         body

@@ -6,6 +6,7 @@ import {
 } from '../../markdown/native-chat-reply-reveals'
 import type { NativeChatTranscriptRowContext } from '../rows/NativeChatTranscriptRow'
 import { useId } from 'react'
+import { Sparkles } from 'lucide-react'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
@@ -22,6 +23,7 @@ import {
 } from './NativeChatReasoningDisclosure'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
 import { NativeChatActivityDots } from './NativeChatActivityDots'
+import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 
 // Literal keys with literal fallbacks: a dynamic key registers no catalog reference.
 function statusLabel(
@@ -107,6 +109,7 @@ export function NativeChatTurnActivityLine({
   context?: Pick<NativeChatTranscriptRowContext, 'heldTextSession' | 'savesAsRepliesGrow'>
 }): React.JSX.Element {
   const t = useTranslate()
+  const isAntigravity = useIsAntigravityNativeChat()
   const resolved = describeNativeChatActiveTurnLabel(line)
   const label =
     resolved.source === 'activity'
@@ -136,8 +139,21 @@ export function NativeChatTurnActivityLine({
         aria-live="polite"
         aria-atomic="true"
       >
-        <NativeChatActivityDots />
-        <span id={labelId} className="min-w-0 truncate text-chat-foreground">
+        {isAntigravity ? (
+          <span className="flex size-4 shrink-0 items-center justify-center text-[var(--ag-accent)]">
+            <Sparkles aria-hidden className="size-3.5 animate-pulse motion-reduce:animate-none" />
+          </span>
+        ) : (
+          <NativeChatActivityDots />
+        )}
+        <span
+          id={labelId}
+          data-task-working-shimmer={isAntigravity ? '' : undefined}
+          className={cn(
+            'min-w-0 truncate',
+            isAntigravity ? 'font-medium text-[var(--ag-accent)]' : 'text-chat-foreground'
+          )}
+        >
           {label}
         </span>
         {reasoning ? (
