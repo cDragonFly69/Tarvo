@@ -92,8 +92,6 @@ export function NativeChatToolLine({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const isAntigravity = useIsAntigravityNativeChat()
-  const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(disclosureKey, false)
-
   const view = useMemo(
     () =>
       isToolCallBlock(block) || isToolResultBlock(block)
@@ -102,6 +100,13 @@ export function NativeChatToolLine({
     [block, result]
   )
   const isCall = isToolCallBlock(block)
+  const defaultExpanded = Boolean(
+    view && (view.failed || (isAntigravity && isCall && view.label?.command === true))
+  )
+  const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(
+    disclosureKey,
+    defaultExpanded
+  )
   if (!view) {
     return null
   }

@@ -21633,6 +21633,8 @@
       "launchPromptNotDelivered": "未送达 — 请检查终端",
       "taskList": {
         "title": "任务",
+        "working": "处理中…",
+        "collapse": "收起任务列表",
         "completed": "已完成",
         "inProgress": "进行中",
         "pending": "待处理",

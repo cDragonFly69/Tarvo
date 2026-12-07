@@ -179,7 +179,6 @@ export function NativeChatTaskList({
   const isAntigravity = useIsAntigravityNativeChat()
   const fullList = useNativeChatDisclosure(disclosureKey, false)
   const completed = nativeChatCompletedTaskCount(list)
-  const hasInProgress = list.tasks.some((task) => task.status === 'in_progress')
   const allCompleted = list.tasks.length > 0 && completed === list.tasks.length
   const [composerOpen, setComposerOpen] = useState(!allCompleted)
 
@@ -230,13 +229,6 @@ export function NativeChatTaskList({
             </CollapsibleContent>
           )}
         </Collapsible>
-        {hasInProgress ? (
-          <div className="px-0.5 text-sm font-normal">
-            <span data-task-working-shimmer="">
-              {t('components.native-chat.taskList.working', 'Working')}
-            </span>
-          </div>
-        ) : null}
       </div>
     )
   }
