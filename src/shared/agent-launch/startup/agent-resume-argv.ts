@@ -95,6 +95,7 @@ export function getAgentResumeArgv(
 const FORK_ARGV: Partial<
   Record<ResumableTuiAgent, (providerSession: AgentProviderSessionMetadata) => string[] | null>
 > = {
+  antigravity: ({ id }) => ['agy', '--conversation', id],
   claude: ({ id }) => ['claude', '--resume', id, '--fork-session'],
   codex: ({ id }) => ['codex', 'fork', id],
   grok: ({ id }) => ['grok', '--resume', id, '--fork-session'],
@@ -123,5 +124,11 @@ export function getAgentForkArgv(
   providerSession: AgentProviderSessionMetadata
 ): string[] | null {
   const forkArgv = FORK_ARGV[agent]
-  return forkArgv && providerSession.key === 'session_id' ? forkArgv(providerSession) : null
+  if (!forkArgv) {
+    return null
+  }
+  if (agent === 'antigravity') {
+    return providerSession.key === 'conversation_id' ? forkArgv(providerSession) : null
+  }
+  return providerSession.key === 'session_id' ? forkArgv(providerSession) : null
 }

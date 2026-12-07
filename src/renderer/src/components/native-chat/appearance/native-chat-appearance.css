@@ -47,6 +47,18 @@
   pointer-events: auto;
 }
 
+/* Native chat has its own solid header row; keep actions flat instead of the terminal floating capsule. */
+.native-chat-appearance .pane-title-bar[data-chromeless] .pane-title-actions {
+  gap: 2px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  opacity: 1;
+}
+
 .native-chat-appearance:has(.pane-title-bar[data-chromeless]) .native-chat-transcript-inset {
   padding-top: 0.75rem;
 }
