@@ -919,11 +919,17 @@ module.exports = {
     target: [
       {
         target: 'dmg',
-        arch: ['x64', 'arm64']
+        arch:
+          isMacRelease || isHourlyChannel || isDailyChannel || isAdhocChannel
+            ? ['x64', 'arm64']
+            : [process.arch === 'arm64' ? 'arm64' : 'x64']
       },
       {
         target: 'zip',
-        arch: ['x64', 'arm64']
+        arch:
+          isMacRelease || isHourlyChannel || isDailyChannel || isAdhocChannel
+            ? ['x64', 'arm64']
+            : [process.arch === 'arm64' ? 'arm64' : 'x64']
       }
     ]
   },
