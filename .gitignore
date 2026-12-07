@@ -10,6 +10,8 @@ src/**/*.d.ts
 !src/preload/index.d.ts
 !src/renderer/src/env.d.ts
 !src/renderer/src/mermaid.d.ts
+!src/renderer/src/vendor/obsidian-prism/*.js
+!src/renderer/src/vendor/obsidian-prism/*.d.ts
 !src/types/build-constants.d.ts
 
 node_modules/
