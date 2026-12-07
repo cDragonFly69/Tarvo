@@ -1,6 +1,7 @@
 import type { Ref } from 'react'
-import { AlertCircle, ChevronDown, ChevronUp, Play, Trash2 } from 'lucide-react'
+import { AlertCircle, ChevronRight, Play, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { QueuedMessagesPendingAction } from './use-structured-agent-session-queued-messages'
 import { NativeChatPendingIcon } from './NativeChatPendingIcon'
@@ -61,11 +62,13 @@ export function NativeChatQueueHeader({
               {expanded ? state : hiddenCount}
             </span>
           </span>
-          {expanded ? (
-            <ChevronUp className="size-3 shrink-0" aria-hidden />
-          ) : (
-            <ChevronDown className="size-3 shrink-0" aria-hidden />
-          )}
+          <ChevronRight
+            className={cn(
+              'size-3.5 shrink-0 transition-transform motion-reduce:transition-none',
+              expanded && 'rotate-90'
+            )}
+            aria-hidden
+          />
           {attentionCaption ? (
             <span className="flex min-w-0 items-center gap-1 text-destructive">
               <AlertCircle className="size-3.5 shrink-0" aria-hidden />

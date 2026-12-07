@@ -33,14 +33,26 @@ function latestSnapshot(message: NativeChatMessage): NativeChatTaskList | null {
   return list
 }
 
-/** The plan docked above the composer: the latest accepted snapshot, gone once it is emptied. */
+/** The plan docked above the composer: the latest accepted snapshot, hidden once a finished turn is followed by a new user message. */
 export function nativeChatDockedTaskList(
   messages: readonly NativeChatMessage[]
 ): NativeChatTaskList | null {
+  let passedUserMessage = false
   for (let index = messages.length - 1; index >= 0; index--) {
-    const list = latestSnapshot(messages[index])
+    const message = messages[index]
+    if (message.role === 'user') {
+      passedUserMessage = true
+      continue
+    }
+    const list = latestSnapshot(message)
     if (list) {
-      return list.tasks.length > 0 ? list : null
+      if (list.tasks.length === 0) {
+        return null
+      }
+      if (passedUserMessage && list.tasks.every((task) => task.status === 'completed')) {
+        return null
+      }
+      return list
     }
   }
   return null

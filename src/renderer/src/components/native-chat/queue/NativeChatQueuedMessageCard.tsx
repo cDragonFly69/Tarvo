@@ -3,7 +3,7 @@ import type { QueuedMessageDragPresentation } from '@/components/native-chat/que
 import { useId, useState } from 'react'
 import {
   AlertCircle,
-  ChevronDown,
+  ChevronRight,
   CornerDownRight,
   ListEnd,
   Pencil,
@@ -33,11 +33,9 @@ import { NativeChatPendingIcon } from '@/components/native-chat/queue/NativeChat
 import type { QueuedMessagesPendingAction } from '@/components/native-chat/queue/use-structured-agent-session-queued-messages'
 import { useNativeChatClippedLine } from '@/components/native-chat/queue/use-native-chat-clipped-line'
 import {
-  QUEUED_ROW_REVEAL,
   QUEUED_ROW_INSET_VAR,
   QUEUED_ROW_TARGET,
-  QueuedMessageRowTool,
-  queuedRowToolsMask
+  QueuedMessageRowTool
 } from '@/components/native-chat/queue/NativeChatQueuedMessageRowTools'
 import type { AgentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
 import {
@@ -170,7 +168,6 @@ export function NativeChatQueuedMessageCard({
   const isMac = isMacPlatform()
   // Allow inspecting clipped text before acting; another agent may have authored the card.
   const [expanded, setExpanded] = useState(false)
-  const [reorderMenuOpen, setReorderMenuOpen] = useState(false)
   const [clipped, measureLine] = useNativeChatClippedLine(false)
   const textId = useId()
   const sender = card.from ? (
@@ -195,10 +192,8 @@ export function NativeChatQueuedMessageCard({
   const actionable = card.hold !== 'sending'
   // The host refuses these edits: a command would become a message, a run the owner's words.
   const editable = actionable && !card.notEditable && onEdit !== undefined
-  // Edit and Delete wait for hover or keyboard focus; Steer stays on every row.
+  // Keep row tools in normal flex flow so the edit icon never overlaps truncated message text.
   const toolCount = actionable ? (editable ? 2 : 1) + (drag?.reorderMenu ? 1 : 0) : 0
-  const maskStyle: (React.CSSProperties & { '--queued-tools-mask': string }) | undefined =
-    toolCount > 0 ? { '--queued-tools-mask': queuedRowToolsMask(toolCount) } : undefined
   return (
     <li
       ref={drag?.rowRef}
@@ -239,17 +234,7 @@ export function NativeChatQueuedMessageCard({
           )}
           {drag?.grip}
         </span>
-        <div
-          className={cn(
-            'min-w-0 flex-1',
-            // The line fades out under the revealed tools; shown while acting, so a pressed tool never vanishes.
-            toolCount > 0 &&
-              (busy
-                ? '[mask-image:var(--queued-tools-mask)]'
-                : 'group-hover/queued:[mask-image:var(--queued-tools-mask)] group-has-[:focus-visible]/queued:[mask-image:var(--queued-tools-mask)] [@media(hover:none)]:group-focus-within/queued:[mask-image:var(--queued-tools-mask)]')
-          )}
-          style={maskStyle}
-        >
+        <div className="min-w-0 flex-1">
           {sender}
           {expanded ? null : (
             <p ref={measureLine} className="truncate text-sm text-foreground" title={line}>
@@ -277,14 +262,9 @@ export function NativeChatQueuedMessageCard({
         {/* Each glyph's own box spacing (an icon button's 5px, the image count's padding) sets the even
             rhythm. A 1px seam separates every target, the hover-revealed tools included: at a fractional x
             the browser hit-tests a point up to 1px left of a box, so flush targets each lose a sliver. */}
-        <div className={cn('relative flex shrink-0 items-center gap-px', QUEUED_ROW_INSET_VAR)}>
+        <div className={cn('flex shrink-0 items-center gap-0.5', QUEUED_ROW_INSET_VAR)}>
           {toolCount > 0 ? (
-            <div
-              className={cn(
-                'absolute inset-y-0 right-[calc(100%+1px)] flex items-center gap-px transition-opacity motion-reduce:transition-none',
-                reorderMenuOpen || busy ? 'pointer-events-auto opacity-100' : QUEUED_ROW_REVEAL
-              )}
-            >
+            <div className="flex shrink-0 items-center gap-0.5">
               {editable ? (
                 <QueuedMessageRowTool
                   label={t('components.native-chat.queuedMessages.editMessage', 'Edit message')}
@@ -297,7 +277,7 @@ export function NativeChatQueuedMessageCard({
               {drag?.reorderMenu ? (
                 <NativeChatQueuedMessageReorderMenu
                   reorder={drag.reorderMenu}
-                  onOpenChange={setReorderMenuOpen}
+                  onOpenChange={() => {}}
                 />
               ) : null}
               <QueuedMessageRowTool
@@ -412,11 +392,10 @@ function QueuedMessageExpandToggle({
           aria-controls={controls}
           onClick={onToggle}
         >
-          {/* The row's narrowest glyph: at size-4 its full 24px box leaves the same gaps as its neighbors'. */}
-          <ChevronDown
+          <ChevronRight
             className={cn(
-              'size-4 transition-transform motion-reduce:transition-none',
-              expanded && 'rotate-180'
+              'size-3.5 transition-transform motion-reduce:transition-none',
+              expanded && 'rotate-90'
             )}
           />
         </Button>
