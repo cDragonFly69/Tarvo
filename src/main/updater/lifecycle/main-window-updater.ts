@@ -41,6 +41,7 @@ import {
   watchEmergencyUpdateFloor
 } from '../releases/updater-emergency-policy'
 import { applyEmergencyUpdateFloor } from '../releases/updater-release-policy'
+import { fetchReleaseNotesForVersion } from '../releases/updater-changelog'
 
 const UPDATER_SETUP_FALLBACK_MS = 15_000
 
@@ -225,9 +226,13 @@ export function registerUpdaterHandlers(): void {
   ipcMain.removeHandler('updater:getLinuxPackageInstallInstructions')
   ipcMain.removeHandler('updater:showLinuxPackage')
   ipcMain.removeHandler('updater:listBuilds')
+  ipcMain.removeHandler('updater:getReleaseNotes')
 
   ipcMain.handle('updater:getStatus', () => getUpdateStatus())
   ipcMain.handle('updater:getVersion', () => app.getVersion())
+  ipcMain.handle('updater:getReleaseNotes', (_event, version: string) =>
+    fetchReleaseNotesForVersion(typeof version === 'string' ? version : app.getVersion())
+  )
   ipcMain.handle('updater:check', (_event, options?: UpdateCheckOptions) => {
     ensureAutoUpdaterConfigured()
     return checkForUpdatesFromMenu(options)

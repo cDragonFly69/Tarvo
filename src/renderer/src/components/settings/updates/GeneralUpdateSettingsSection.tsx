@@ -1,4 +1,4 @@
-import { TAVRO_PUBLISHER_SERVICES_ENABLED } from '../../../../../shared/product/tavro-publisher-services'
+import { TAVRO_APP_UPDATES_ENABLED } from '../../../../../shared/product/tavro-publisher-services'
 import { getUpdateInstallBlockGuidance } from '../../maintenance/update-card/update-install-block-guidance'
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
@@ -28,7 +28,7 @@ import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-lin
 export function GeneralUpdateSettingsSection(
   props: { children?: React.ReactNode } = {}
 ): React.JSX.Element {
-  return TAVRO_PUBLISHER_SERVICES_ENABLED ? (
+  return TAVRO_APP_UPDATES_ENABLED ? (
     <TavroUpdateSettingsSection {...props} />
   ) : (
     <DravionAboutSection />

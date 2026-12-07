@@ -1,5 +1,6 @@
-import React, { useMemo, useRef, useState } from 'react'
-import { Loader2, LogIn, LogOut, Settings, TriangleAlert, UserRound } from 'lucide-react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { Loader2, LogIn, LogOut, RefreshCw, Settings, TriangleAlert, UserRound } from 'lucide-react'
+import { toast } from 'sonner'
 import { AgentEnvironmentSheet } from '@/components/agent-environment/AgentEnvironmentSheet'
 import { useAppStore } from '@/store/index'
 import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
@@ -91,6 +92,30 @@ export function AppRailAccountMenu({
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [environmentOpen, setEnvironmentOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
+  const [appVersion, setAppVersion] = useState<string | null>(null)
+  const updateStatus = useAppStore((s) => s.updateStatus)
+
+  useEffect(() => {
+    let active = true
+    void window.api.updater
+      .getVersion()
+      .then((version) => {
+        if (active) {
+          setAppVersion(version)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const isCheckingUpdates = updateStatus.state === 'checking'
+  const handleCheckForUpdates = (): void => {
+    void window.api.updater.check().catch((error: unknown) => {
+      toast.error(error instanceof Error ? error.message : String(error))
+    })
+  }
 
   const settingsLabel = t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')
   const label = t('appRail.account', 'Account')
@@ -219,6 +244,34 @@ export function AppRailAccountMenu({
           <DropdownMenuItem onSelect={() => setEnvironmentOpen(true)}>
             <TriangleAlert className="size-3.5 text-status-warning-text" />
             {t('agentEnvironment.open', 'Environment check')}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            disabled={isCheckingUpdates}
+            onSelect={(event) => {
+              event.preventDefault()
+              handleCheckForUpdates()
+            }}
+          >
+            {isCheckingUpdates ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <RefreshCw className="size-3.5" />
+            )}
+            <span className="flex-1 truncate">
+              {isCheckingUpdates
+                ? t('appRail.updates.checking', '正在检查更新…')
+                : updateStatus.state === 'available'
+                  ? t('appRail.updates.availableShort', '发现新版本 v{{version}}', {
+                      version: updateStatus.version
+                    })
+                  : t('appRail.updates.check', '检查更新')}
+            </span>
+            {appVersion && appVersion !== 'web' ? (
+              <span className="ml-2 font-mono text-[11px] text-muted-foreground">
+                v{appVersion}
+              </span>
+            ) : null}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {help.items}

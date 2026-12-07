@@ -1,6 +1,6 @@
 import { app, powerMonitor } from 'electron'
 import {
-  TAVRO_PUBLISHER_SERVICES_ENABLED,
+  TAVRO_APP_UPDATES_ENABLED,
   requireTavroPublisherService
 } from '../../../shared/product/tavro-publisher-services'
 import type { BrowserWindow } from 'electron'
@@ -40,7 +40,7 @@ export type { UpdaterSetupOptions } from './updater-types'
 
 export class UpdaterSetup extends UpdaterDownloadInstall {
   checkForUpdates(): void {
-    if (!TAVRO_PUBLISHER_SERVICES_ENABLED) {
+    if (!TAVRO_APP_UPDATES_ENABLED) {
       return
     }
     this.checkForUpdatesInBackground()
@@ -57,7 +57,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
   }
 
   applyAutomaticUpdatesSetting(): void {
-    if (!TAVRO_PUBLISHER_SERVICES_ENABLED) {
+    if (!TAVRO_APP_UPDATES_ENABLED) {
       return
     }
     if (this.currentStatus.state === 'downloaded' && !this.currentStatus.installing) {
@@ -135,7 +135,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
   }
 
   setupAutoUpdater(mainWindow: BrowserWindow | null, opts?: UpdaterSetupOptions): void {
-    if (!TAVRO_PUBLISHER_SERVICES_ENABLED) {
+    if (!TAVRO_APP_UPDATES_ENABLED) {
       return
     }
     // Keep direct-window callers compatible; desktop composition supplies the lifecycle getter.

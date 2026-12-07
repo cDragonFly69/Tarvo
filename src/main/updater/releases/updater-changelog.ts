@@ -1,93 +1,67 @@
 import { net } from 'electron'
-import type { ChangelogData } from '../../../shared/updater/update-status-types'
-import { compareVersions } from './updater-fallback'
+import type { ChangelogData, ChangelogRelease } from '../../../shared/updater/update-status-types'
+import {
+  MAIN_RELEASE_REPO,
+  getReleaseNotesUrlForVersion,
+  normalizeTagToVersion
+} from '../../../shared/updater/release-channel'
 
-type ChangelogEntry = {
+type GitHubReleaseResponse = {
+  tag_name?: string
+  name?: string | null
+  body?: string | null
+  html_url?: string
+}
+
+const GITHUB_RELEASES_API_BASE = `https://api.github.com/repos/${MAIN_RELEASE_REPO}/releases`
+
+export async function fetchReleaseNotesForVersion(
   version: string
-  title: string
-  description: string
-  mediaUrl?: string
-  releaseNotesUrl: string
-}
-
-const CHANGELOG_URL = 'https://orca.dev/changelog'
-
-function isValidEntry(entry: ChangelogEntry): boolean {
-  return (
-    typeof entry.title === 'string' &&
-    typeof entry.description === 'string' &&
-    typeof entry.releaseNotesUrl === 'string'
-  )
-}
-
-function hasRichContent(entry: ChangelogEntry): boolean {
-  return Boolean(entry.mediaUrl)
+): Promise<ChangelogRelease | null> {
+  const normalized = normalizeTagToVersion(version).trim()
+  if (!normalized) {
+    return null
+  }
+  const tag = `v${normalized}`
+  try {
+    const res = await net.fetch(`${GITHUB_RELEASES_API_BASE}/tags/${encodeURIComponent(tag)}`, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'Tavro-Desktop-Updater'
+      },
+      signal: AbortSignal.timeout(6000)
+    })
+    if (!res.ok) {
+      return null
+    }
+    const json = (await res.json()) as GitHubReleaseResponse
+    const title =
+      typeof json.name === 'string' && json.name.trim().length > 0
+        ? json.name.trim()
+        : `Tavro ${tag}`
+    const description = typeof json.body === 'string' ? json.body.trim() : ''
+    const releaseNotesUrl =
+      typeof json.html_url === 'string' && json.html_url.trim().length > 0
+        ? json.html_url.trim()
+        : getReleaseNotesUrlForVersion(normalized)
+    return {
+      title,
+      description,
+      releaseNotesUrl
+    }
+  } catch {
+    return null
+  }
 }
 
 // Electron net.fetch honors app proxy/certificate settings and avoids renderer CORS.
 export async function fetchChangelog(
   incomingVersion: string,
-  localVersion: string
+  _localVersion: string
 ): Promise<ChangelogData | null> {
-  const res = await net.fetch('https://orca.dev/whats-new/changelog.json', {
-    signal: AbortSignal.timeout(5000)
-  })
-  if (!res.ok) {
+  const release = await fetchReleaseNotesForVersion(incomingVersion)
+  if (!release) {
     return null
   }
-  const json: unknown = await res.json()
-
-  if (!Array.isArray(json)) {
-    return null
-  }
-  const entries = json as ChangelogEntry[]
-
-  const localIndex = entries.findIndex((e) => e.version === localVersion)
-
-  const incomingIndex = entries.findIndex((e) => e.version === incomingVersion)
-  if (incomingIndex !== -1) {
-    const entry = entries[incomingIndex]
-    if (isValidEntry(entry) && hasRichContent(entry)) {
-      const releasesBehind =
-        localIndex === -1
-          ? null
-          : localIndex - incomingIndex > 0
-            ? localIndex - incomingIndex
-            : null
-      const { version: _, ...release } = entry
-      return { release, releasesBehind }
-    }
-  }
-
-  // Releases without media reuse a recent highlight the user may not have seen.
-  for (let i = 0; i < entries.length; i++) {
-    const candidate = entries[i]
-    if (!isValidEntry(candidate) || !hasRichContent(candidate)) {
-      continue
-    }
-
-    // Users may have missed their current version's card; reject only older highlights.
-    if (localIndex !== -1) {
-      if (localIndex < i) {
-        continue
-      }
-    } else if (compareVersions(localVersion, candidate.version) >= 0) {
-      // compareVersions also returns zero for unparseable versions; skip uncertain matches.
-      continue
-    }
-
-    // Count from the incoming update, not the displayed highlight; an unlisted incoming tag starts at zero.
-    const effectiveIncomingIndex = incomingIndex !== -1 ? incomingIndex : 0
-    const releasesBehind =
-      localIndex === -1
-        ? null
-        : localIndex - effectiveIncomingIndex > 0
-          ? localIndex - effectiveIncomingIndex
-          : null
-    const { version: _, ...release } = candidate
-    // Fallback content may not match the incoming version; link to the full changelog.
-    return { release: { ...release, releaseNotesUrl: CHANGELOG_URL }, releasesBehind }
-  }
-
-  return null
+  return { release, releasesBehind: null }
 }

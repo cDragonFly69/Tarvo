@@ -34,6 +34,7 @@ import {
 import { AppRailMoreMenu, useAppRailSlotCapacity } from './AppRailMoreMenu'
 import { AppRailCustomizeMenu, type AppRailCustomizeRow } from './AppRailCustomizeMenu'
 import { AppRailAccountMenu } from './AppRailAccountMenu'
+import { AppRailUpdateButton } from './AppRailUpdateButton'
 import { ProviderQuotaRingRail } from '@/components/status-bar/usage/ProviderQuotaRingRail'
 import { partitionAppRail } from './app-rail-overflow'
 import { railItemOwningFocus } from './app-rail-focus-ownership'
@@ -356,6 +357,7 @@ export function AppRail({
           )}
         </div>
         <div className="flex flex-col items-center gap-1.5">
+          <AppRailUpdateButton />
           <ProviderQuotaRingRail orientation="vertical" />
           <AppRailAccountMenu
             help={help}

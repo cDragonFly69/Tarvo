@@ -7,6 +7,7 @@ export function createUpdaterApi(): NonNullable<Partial<PreloadApi>['updater']> 
   const desktopOnlyMessage = 'Linux package install recovery is only available in the desktop app.'
   return {
     getVersion: () => Promise.resolve('web'),
+    getReleaseNotes: () => Promise.resolve(null),
     getStatus: () => Promise.resolve({ state: 'idle' } as never),
     check: () => Promise.resolve(),
     download: () => Promise.resolve(),

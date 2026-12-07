@@ -1,4 +1,7 @@
-import { TAVRO_PUBLISHER_SERVICES_ENABLED } from '../../shared/product/tavro-publisher-services'
+import {
+  TAVRO_APP_UPDATES_ENABLED,
+  TAVRO_PUBLISHER_SERVICES_ENABLED
+} from '../../shared/product/tavro-publisher-services'
 import { BrowserWindow, Menu, app } from 'electron'
 import { formatKeybindingList } from '../../shared/keybindings/formatting'
 import { getEffectiveKeybindingsForAction } from '../../shared/keybindings/effective'
@@ -95,7 +98,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   }
 
   const checkForUpdatesItem: Electron.MenuItemConstructorOptions = {
-    visible: TAVRO_PUBLISHER_SERVICES_ENABLED,
+    visible: TAVRO_APP_UPDATES_ENABLED,
     label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
     click: checkForUpdatesClick
   }

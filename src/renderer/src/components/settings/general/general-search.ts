@@ -1,4 +1,4 @@
-import { TAVRO_PUBLISHER_SERVICES_ENABLED } from '../../../../../shared/product/tavro-publisher-services'
+import { TAVRO_APP_UPDATES_ENABLED } from '../../../../../shared/product/tavro-publisher-services'
 import { getAutomaticUpdatesSettingCopy } from '../updates/automatic-updates-copy'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { getGeneralConfirmationSearchEntries } from './general-confirmations-search'
@@ -185,7 +185,7 @@ export const getGeneralCliSearchEntries = createLocalizedCatalog(() => [
 ])
 
 export const getGeneralUpdateSearchEntries = createLocalizedCatalog(() =>
-  TAVRO_PUBLISHER_SERVICES_ENABLED
+  TAVRO_APP_UPDATES_ENABLED
     ? [
         ...(isWebClientLocation() ? [] : [getAutomaticUpdatesSettingCopy()]),
         {

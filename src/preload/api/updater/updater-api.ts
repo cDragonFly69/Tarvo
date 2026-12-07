@@ -1,4 +1,5 @@
 import type {
+  ChangelogRelease,
   LinuxPackageInstallInstructions,
   ReleaseBuildListResult,
   UpdateCheckOptions,
@@ -8,6 +9,7 @@ import type { ReleaseChannel } from '../../../shared/updater/release-channel'
 
 export type UpdaterApi = {
   getVersion: () => Promise<string>
+  getReleaseNotes: (version: string) => Promise<ChangelogRelease | null>
   getStatus: () => Promise<UpdateStatus>
   check: (options?: UpdateCheckOptions) => Promise<void>
   download: () => Promise<void>
