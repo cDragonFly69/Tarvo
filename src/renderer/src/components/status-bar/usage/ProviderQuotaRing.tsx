@@ -1,17 +1,39 @@
 // Adapted from Pulse (~/codeproject/api-use/Sources/Pulse/Panel/UsageRingView.swift),
 // Copyright (c) 2026 qunqin24, Apache-2.0.
-import React from 'react'
+import React, { useId } from 'react'
 import { cn } from '@/lib/class-names'
 import { clampUsedPercent } from '../../../../../shared/agent-usage/display/usage-percentage-display'
+import { WEEKLY_WINDOW_MINUTES } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { ProviderIcon } from './provider-usage-panel'
 import { getUsageHealthTone, type UsageHealthTone } from './usage-health-tone'
-import { primarySections } from './usage-headline-sections'
+import { primarySections, type UsageSection } from './usage-headline-sections'
 
-const RING_STROKE_CLASS: Record<UsageHealthTone, string> = {
-  healthy: 'stroke-emerald-500/90 dark:stroke-emerald-400/90',
-  warning: 'stroke-amber-500/90 dark:stroke-amber-400/90',
-  urgent: 'stroke-red-500/90 dark:stroke-red-400/90'
+const RING_GRADIENT_STOPS: Record<UsageHealthTone, { start: string; end: string }> = {
+  healthy: { start: '#34d399', end: '#10b981' },
+  warning: { start: '#fbbf24', end: '#f59e0b' },
+  urgent: { start: '#f87171', end: '#ef4444' }
+}
+
+const FIVE_HOUR_MINUTES = 300
+
+function isFiveHourSection(section: UsageSection): boolean {
+  const lower = section.label.toLowerCase()
+  return (
+    section.window.windowMinutes === FIVE_HOUR_MINUTES ||
+    lower.includes('5h') ||
+    lower.includes('five hour') ||
+    lower.includes('5-hour')
+  )
+}
+
+function isWeeklySection(section: UsageSection): boolean {
+  const lower = section.label.toLowerCase()
+  return (
+    section.window.windowMinutes >= WEEKLY_WINDOW_MINUTES ||
+    lower.includes('weekly') ||
+    lower.includes('7d')
+  )
 }
 
 export type ProviderQuotaRingPair = {
@@ -29,16 +51,20 @@ export function selectProviderQuotaRingPair(p: ProviderRateLimits): ProviderQuot
   if (sections.length === 0) {
     return { outerUsedPercent: null, innerUsedPercent: null, hasReading: false }
   }
-  if (p.provider === 'antigravity' && sections.length >= 2) {
-    // Group Antigravity's 5h/weekly buckets by tightest Gemini vs Claude/GPT or first two windows.
+  if (p.provider === 'antigravity') {
+    // Only show Gemini 5h (outer) and weekly (inner) on the ring; other model groups live in the hover card.
     const gemini = sections.filter((s) => s.label.toLowerCase().includes('gemini'))
-    const claudeGpt = sections.filter(
-      (s) => s.label.toLowerCase().includes('claude') || s.label.toLowerCase().includes('gpt')
-    )
-    if (gemini.length > 0 && claudeGpt.length > 0) {
-      const outer = Math.max(...gemini.map((s) => clampUsedPercent(s.window.usedPercent)))
-      const inner = Math.max(...claudeGpt.map((s) => clampUsedPercent(s.window.usedPercent)))
-      return { outerUsedPercent: outer, innerUsedPercent: inner, hasReading: true }
+    const pool = gemini.length > 0 ? gemini : sections
+    const fiveHour =
+      pool.find(isFiveHourSection) ??
+      pool.find((s) => s.window.windowMinutes > 0 && s.window.windowMinutes < WEEKLY_WINDOW_MINUTES)
+    const weekly = pool.find(isWeeklySection)
+    if (fiveHour || weekly) {
+      return {
+        outerUsedPercent: fiveHour ? clampUsedPercent(fiveHour.window.usedPercent) : null,
+        innerUsedPercent: weekly ? clampUsedPercent(weekly.window.usedPercent) : null,
+        hasReading: true
+      }
     }
   }
   const outer = clampUsedPercent(sections[0].window.usedPercent)
@@ -50,7 +76,7 @@ type RingArcGeometry = {
   depleted: boolean
   circumference: number
   dashOffset: number
-  strokeClass: string
+  tone: UsageHealthTone
 }
 
 function ringArcDash(usedPercent: number, radius: number): RingArcGeometry {
@@ -62,7 +88,7 @@ function ringArcDash(usedPercent: number, radius: number): RingArcGeometry {
     depleted,
     circumference,
     dashOffset: circumference * (1 - remainingFraction),
-    strokeClass: RING_STROKE_CLASS[getUsageHealthTone(clamped)]
+    tone: getUsageHealthTone(clamped)
   }
 }
 
@@ -83,18 +109,21 @@ export function ProviderQuotaRing({
   size?: number
   className?: string
 }): React.JSX.Element {
-  // Supersampled 120x120 viewBox with geometricPrecision eliminates thin-stroke stair-stepping on macOS.
+  const gradientPrefix = useId().replace(/:/g, '')
+  // Supersampled 120x120 viewBox with bold rounded strokes and gradient fills for crisp, anti-aliased rings.
   const viewBox = 120
   const center = viewBox / 2
   const hasInner = innerUsedPercent !== null
-  const outerRadius = 52
-  const outerStroke = 7.5
-  const innerRadius = 40
-  const innerStroke = 6.5
-  const iconSize = size >= 36 ? 15 : Math.round(size * (hasInner ? 0.39 : 0.46))
+  const outerRadius = 51
+  const outerStroke = 9.6
+  const innerRadius = 37.5
+  const innerStroke = 8.4
+  const iconSize = size >= 36 ? 15 : Math.round(size * (hasInner ? 0.38 : 0.45))
 
   const outerArc = outerUsedPercent !== null ? ringArcDash(outerUsedPercent, outerRadius) : null
   const innerArc = innerUsedPercent !== null ? ringArcDash(innerUsedPercent, innerRadius) : null
+  const outerGradientId = `${gradientPrefix}-outer`
+  const innerGradientId = `${gradientPrefix}-inner`
 
   return (
     <span
@@ -102,7 +131,7 @@ export function ProviderQuotaRing({
         'relative inline-flex shrink-0 items-center justify-center select-none',
         className
       )}
-      style={{ width: size, height: size }}
+      style={{ width: size, height: size, transform: 'translateZ(0)' }}
     >
       <svg
         viewBox={`0 0 ${viewBox} ${viewBox}`}
@@ -111,19 +140,35 @@ export function ProviderQuotaRing({
         shapeRendering="geometricPrecision"
         aria-hidden="true"
         className={cn(
-          'block transition-opacity duration-200',
+          'block overflow-visible transition-opacity duration-200',
           isFetching && 'animate-spin opacity-60 [animation-duration:1.4s]'
         )}
       >
+        <defs>
+          {outerArc ? (
+            <linearGradient id={outerGradientId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={RING_GRADIENT_STOPS[outerArc.tone].start} />
+              <stop offset="100%" stopColor={RING_GRADIENT_STOPS[outerArc.tone].end} />
+            </linearGradient>
+          ) : null}
+          {innerArc ? (
+            <linearGradient id={innerGradientId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={RING_GRADIENT_STOPS[innerArc.tone].start} />
+              <stop offset="100%" stopColor={RING_GRADIENT_STOPS[innerArc.tone].end} />
+            </linearGradient>
+          ) : null}
+        </defs>
         <circle
           cx={center}
           cy={center}
           r={outerRadius}
           fill="none"
           strokeWidth={outerStroke}
-          strokeDasharray={outerArc?.depleted ? '5 5' : undefined}
+          strokeDasharray={outerArc?.depleted ? '5.5 5.5' : undefined}
           className={
-            outerArc?.depleted ? 'stroke-red-500/40 dark:stroke-red-400/40' : 'stroke-foreground/12'
+            outerArc?.depleted
+              ? 'stroke-red-500/40 dark:stroke-red-400/40'
+              : 'stroke-foreground/[0.11]'
           }
         />
         {outerArc && !outerArc.depleted ? (
@@ -132,12 +177,13 @@ export function ProviderQuotaRing({
             cy={center}
             r={outerRadius}
             fill="none"
+            stroke={`url(#${outerGradientId})`}
             strokeWidth={outerStroke}
             strokeLinecap="round"
             strokeDasharray={outerArc.circumference}
             strokeDashoffset={outerArc.dashOffset}
             transform={`rotate(-90 ${center} ${center})`}
-            className={cn('transition-[stroke-dashoffset] duration-300', outerArc.strokeClass)}
+            className="transition-[stroke-dashoffset] duration-300"
           />
         ) : outerArc?.depleted ? (
           <circle
@@ -155,11 +201,11 @@ export function ProviderQuotaRing({
               r={innerRadius}
               fill="none"
               strokeWidth={innerStroke}
-              strokeDasharray={innerArc?.depleted ? '4.5 4.5' : undefined}
+              strokeDasharray={innerArc?.depleted ? '5 5' : undefined}
               className={
                 innerArc?.depleted
                   ? 'stroke-red-500/40 dark:stroke-red-400/40'
-                  : 'stroke-foreground/8'
+                  : 'stroke-foreground/[0.08]'
               }
             />
             {innerArc && !innerArc.depleted ? (
@@ -168,12 +214,13 @@ export function ProviderQuotaRing({
                 cy={center}
                 r={innerRadius}
                 fill="none"
+                stroke={`url(#${innerGradientId})`}
                 strokeWidth={innerStroke}
                 strokeLinecap="round"
                 strokeDasharray={innerArc.circumference}
                 strokeDashoffset={innerArc.dashOffset}
                 transform={`rotate(-90 ${center} ${center})`}
-                className={cn('transition-[stroke-dashoffset] duration-300', innerArc.strokeClass)}
+                className="transition-[stroke-dashoffset] duration-300"
               />
             ) : innerArc?.depleted ? (
               <circle

@@ -15,8 +15,15 @@ import { getCcSwitchSourceStatusKey, PROVIDER_STATUS_STYLES } from './t3-provide
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 import {
   formatProviderRateLimitsQuotaLines,
+  formatProviderSourceQuotaNumbers,
   type ProviderSourceQuotaLine
 } from './provider-source-account-quota'
+
+const QUOTA_NUMBER_TONE_CLASS = {
+  healthy: 'text-emerald-600 dark:text-emerald-400',
+  warning: 'text-amber-600 dark:text-amber-400',
+  urgent: 'text-red-600 dark:text-red-400'
+} as const
 
 export function NativeChatModelSourceList(props: {
   heading: string
@@ -101,6 +108,24 @@ export function NativeChatModelSourceList(props: {
     const quotaLines = props.quotaLinesFor
       ? props.quotaLinesFor(provider)
       : formatProviderRateLimitsQuotaLines(rateLimits, t)
+    const quotaNumbers = props.quotaLinesFor
+      ? quotaLines
+          .flat()
+          .slice(0, 2)
+          .map((item) => ({
+            remainingPercent: item.remainingPercent,
+            tone:
+              item.remainingPercent <= 15
+                ? ('urgent' as const)
+                : item.remainingPercent <= 35
+                  ? ('warning' as const)
+                  : ('healthy' as const),
+            label: item.label
+          }))
+      : formatProviderSourceQuotaNumbers(rateLimits, t)
+    const quotaTooltip = quotaLines
+      .map((line) => line.map((item) => `${item.label} ${item.remainingPercent}%`).join(' · '))
+      .join('\n')
     const modelCount = provider?.models.length ?? 0
     return (
       <button
@@ -127,33 +152,35 @@ export function NativeChatModelSourceList(props: {
               {subtitle}
             </span>
           )}
-          {quotaLines.length > 0 && (
-            <span className="mt-1 flex flex-col gap-0.5 text-2xs leading-tight text-muted-foreground tabular-nums">
-              {quotaLines.map((line, lineIndex) => (
-                <span key={lineIndex} className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                  {line.map((item) => (
-                    <span key={item.label} className="whitespace-nowrap">
-                      {item.label} {item.remainingPercent}%
-                    </span>
-                  ))}
-                </span>
-              ))}
-            </span>
-          )}
         </span>
-        <span
-          className={cn(
-            'inline-flex shrink-0 items-center gap-1.5 text-xs',
-            statusKey === 'error' ? 'text-destructive' : 'text-muted-foreground'
-          )}
-          title={statusKey === 'error' ? (rateLimits?.error ?? undefined) : undefined}
-        >
+        {quotaNumbers.length > 0 ? (
           <span
-            aria-hidden
-            className={cn('size-1.5 rounded-full', PROVIDER_STATUS_STYLES[statusKey].dot)}
-          />
-          <span>{statusText}</span>
-        </span>
+            data-provider-source-quota-numbers=""
+            title={quotaTooltip || undefined}
+            className="inline-flex shrink-0 items-center gap-1 text-xs font-medium tabular-nums"
+          >
+            {quotaNumbers.map((item, idx) => (
+              <span key={item.label} className="inline-flex items-center gap-1">
+                {idx > 0 ? <span className="text-muted-foreground/50">/</span> : null}
+                <span className={QUOTA_NUMBER_TONE_CLASS[item.tone]}>{item.remainingPercent}%</span>
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span
+            className={cn(
+              'inline-flex shrink-0 items-center gap-1.5 text-xs',
+              statusKey === 'error' ? 'text-destructive' : 'text-muted-foreground'
+            )}
+            title={statusKey === 'error' ? (rateLimits?.error ?? undefined) : undefined}
+          >
+            <span
+              aria-hidden
+              className={cn('size-1.5 rounded-full', PROVIDER_STATUS_STYLES[statusKey].dot)}
+            />
+            <span>{statusText}</span>
+          </span>
+        )}
         {current ? (
           <Check className="size-4 shrink-0 text-foreground" />
         ) : modelCount > 0 ? (

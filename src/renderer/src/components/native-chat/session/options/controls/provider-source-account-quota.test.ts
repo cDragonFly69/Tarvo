@@ -6,9 +6,11 @@ import type {
 import { createEmptyRateLimitState } from '../../../../../../../shared/agent-usage/rate-limits/rate-limit-state-factory'
 import {
   formatProviderRateLimitsQuotaLines,
+  formatProviderSourceQuotaNumbers,
   isRateLimitRefreshFailedWithoutQuota,
   resolveProviderSourceRateLimits
 } from './provider-source-account-quota'
+import { selectProviderQuotaRingPair } from '../../../../status-bar/usage/ProviderQuotaRing'
 import { getCcSwitchSourceStatusKey } from './t3-provider-status'
 
 const zhT = ((key: string, fallback?: string) => {
@@ -255,5 +257,55 @@ describe('provider-source-account-quota', () => {
     expect(
       getCcSwitchSourceStatusKey({ provider: inactiveProvider, rateLimits: staleWithCache })
     ).toBe('ready')
+  })
+
+  it('selects only Gemini 5h and weekly windows for Antigravity ring and numeric provider rows', () => {
+    const reading: ProviderRateLimits = {
+      provider: 'antigravity',
+      status: 'ok',
+      session: null,
+      weekly: null,
+      updatedAt: 1,
+      error: null,
+      buckets: [
+        {
+          name: 'Gemini Models · 5h',
+          usedPercent: 27,
+          windowMinutes: 300,
+          resetsAt: null,
+          resetDescription: null
+        },
+        {
+          name: 'Gemini Models · weekly',
+          usedPercent: 60,
+          windowMinutes: 10080,
+          resetsAt: null,
+          resetDescription: null
+        },
+        {
+          name: 'Claude and GPT models · 5h',
+          usedPercent: 100,
+          windowMinutes: 300,
+          resetsAt: null,
+          resetDescription: null
+        },
+        {
+          name: 'Claude and GPT models · weekly',
+          usedPercent: 100,
+          windowMinutes: 10080,
+          resetsAt: null,
+          resetDescription: null
+        }
+      ]
+    }
+    expect(selectProviderQuotaRingPair(reading)).toEqual({
+      outerUsedPercent: 27,
+      innerUsedPercent: 60,
+      hasReading: true
+    })
+    expect(formatProviderSourceQuotaNumbers(reading, zhT)).toEqual([
+      { label: 'Gemini 5小时', remainingPercent: 73, tone: 'healthy' },
+      { label: 'Gemini 每周', remainingPercent: 40, tone: 'healthy' }
+    ])
   })
 })

@@ -125,6 +125,48 @@ export function formatProviderRateLimitsQuotaLines(
   return items.length > 0 ? [items] : []
 }
 
+export type ProviderSourceQuotaNumber = {
+  remainingPercent: number
+  tone: 'healthy' | 'warning' | 'urgent'
+  label: string
+}
+
+function quotaNumberTone(remainingPercent: number): 'healthy' | 'warning' | 'urgent' {
+  if (remainingPercent <= 15) {
+    return 'urgent'
+  }
+  if (remainingPercent <= 35) {
+    return 'warning'
+  }
+  return 'healthy'
+}
+
+/** Compact numeric remaining percentages for the opened provider list (Gemini shows 5h & weekly only). */
+export function formatProviderSourceQuotaNumbers(
+  reading: ProviderRateLimits | null | undefined,
+  t: Translate = translate
+): ProviderSourceQuotaNumber[] {
+  const lines = formatProviderRateLimitsQuotaLines(reading, t)
+  if (lines.length === 0) {
+    return []
+  }
+  if (reading?.provider === 'antigravity') {
+    const geminiLine =
+      lines.find((line) => line.some((item) => item.label.toLowerCase().includes('gemini'))) ??
+      lines[0]!
+    return geminiLine.slice(0, 2).map((item) => ({
+      remainingPercent: item.remainingPercent,
+      tone: quotaNumberTone(item.remainingPercent),
+      label: item.label
+    }))
+  }
+  return lines[0]!.slice(0, 2).map((item) => ({
+    remainingPercent: item.remainingPercent,
+    tone: quotaNumberTone(item.remainingPercent),
+    label: item.label
+  }))
+}
+
 export function isRateLimitRefreshFailedWithoutQuota(
   reading: ProviderRateLimits | null | undefined
 ): boolean {
