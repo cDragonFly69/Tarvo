@@ -434,10 +434,12 @@
     border-color 150ms ease;
 }
 
-[data-pane-title-surface='light'] .pane-title-bar[data-chromeless] .pane-title-actions {
-  background: rgb(255 255 255 / 0.82);
-  border-color: rgb(15 23 42 / 0.1);
+[data-pane-title-surface='light'] .pane-title-bar[data-chromeless] .pane-title-actions,
+.pane-title-bar[data-chromeless][data-pane-title-surface='light'] .pane-title-actions {
+  background: rgb(255 255 255 / 0.88);
+  border-color: rgb(15 23 42 / 0.12);
   box-shadow: 0 2px 8px rgb(15 23 42 / 0.08);
+  opacity: 0.92;
 }
 
 .pane-title-bar[data-chromeless]:hover .pane-title-actions,
