@@ -19,6 +19,7 @@ import { TerminalPaneHeaderDropSurface } from '../input/file-drop/TerminalPaneHe
 import { TerminalPaneResumeInChatButton } from '../chat/TerminalPaneResumeInChatButton'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { NativeChatSettingsButton } from '../../native-chat/appearance/NativeChatSettingsButton'
+import { TerminalGhosttyThemeButton } from './TerminalGhosttyThemeButton'
 
 type TerminalPaneHeaderOverlayProps = {
   tabId: string
@@ -263,28 +264,31 @@ export default function TerminalPaneHeaderOverlay({
                 />
               ) : null}
               {showAlwaysOnHeaders && showSplitButton ? (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="pane-title"
-                      size="icon-xs"
-                      data-contextual-tour-target={
-                        isActivePane ? 'terminal-pane-split-target' : undefined
-                      }
-                      aria-label={splitRightLabel}
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        onSplitPane(pane, 'vertical')
-                      }}
-                    >
-                      <SquareSplitVertical className="size-3" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" sideOffset={4}>
-                    {splitRightLabel}
-                  </TooltipContent>
-                </Tooltip>
+                <>
+                  {!canShowTerminal ? <TerminalGhosttyThemeButton /> : null}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="pane-title"
+                        size="icon-xs"
+                        data-contextual-tour-target={
+                          isActivePane ? 'terminal-pane-split-target' : undefined
+                        }
+                        aria-label={splitRightLabel}
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          onSplitPane(pane, 'vertical')
+                        }}
+                      >
+                        <SquareSplitVertical className="size-3" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" sideOffset={4}>
+                      {splitRightLabel}
+                    </TooltipContent>
+                  </Tooltip>
+                </>
               ) : null}
               {title ? (
                 <Tooltip>

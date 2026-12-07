@@ -12,7 +12,7 @@ export function CodeModeToggle(): React.JSX.Element {
     <Button
       variant="ghost"
       size="sm"
-      className="mx-1 h-7 min-w-0 gap-1.5 rounded-lg border border-transparent bg-foreground/[0.045] px-2.5 text-xs font-medium text-foreground/90 transition-colors hover:border-border/70 hover:bg-foreground/[0.08] hover:text-foreground aria-pressed:border-border/80 aria-pressed:bg-background aria-pressed:shadow-xs dark:bg-foreground/[0.06] dark:hover:bg-foreground/[0.11] dark:aria-pressed:bg-card pointer-coarse:h-10"
+      className="mx-0.5 h-6.5 min-w-0 shrink-0 gap-1 rounded-lg border border-transparent bg-foreground/[0.045] px-2 text-[11.5px] font-medium text-foreground/90 transition-colors hover:border-border/70 hover:bg-foreground/[0.08] hover:text-foreground aria-pressed:border-border/80 aria-pressed:bg-background aria-pressed:shadow-xs dark:bg-foreground/[0.06] dark:hover:bg-foreground/[0.11] dark:aria-pressed:bg-card pointer-coarse:h-10"
       style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
       data-code-mode-toggle=""
       aria-pressed={visible}

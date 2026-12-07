@@ -2140,9 +2140,9 @@ html.native-shell .app-layout {
   gap: 4px;
   height: 24px;
   max-width: min(280px, 32vw);
-  margin-left: 2px;
-  margin-right: 4px;
-  padding: 0 6px;
+  margin-left: 0;
+  margin-right: 2px;
+  padding: 0 4px;
   border-radius: 4px;
   color: var(--muted-foreground);
   font-size: 12px;

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Check, Moon, Palette, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -5,11 +6,17 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
+import {
+  hasTerminalColorOverrides,
+  TERMINAL_COLOR_OVERRIDES_SETTING
+} from '../../../../../shared/terminal-themes/terminal-color-overrides'
 import { TERMINAL_THEME_CATALOG } from '../../../../../shared/terminal-themes/terminal-theme-catalog'
 import {
   DEFAULT_TERMINAL_THEME_DARK,
   DEFAULT_TERMINAL_THEME_LIGHT
 } from '../../../../../shared/terminal-themes/terminal-theme-selection'
+
+const GHOSTTY_MIGRATION_STORAGE_KEY = 'tavro.terminal.ghosttySurfaceMigratedV2'
 
 const GHOSTTY_DARK_PRESETS = [
   'Ghostty Default Style Dark',
@@ -59,6 +66,37 @@ export function TerminalGhosttyThemeButton(): React.JSX.Element {
   const t = useTranslate()
   const settings = useAppStore((state) => state.settings)
   const updateSettings = useAppStore((state) => state.updateSettings)
+
+  // One-time upgrade for existing profiles still carrying the legacy stark-white Tango light default.
+  useEffect(() => {
+    if (!settings) {
+      return
+    }
+    try {
+      if (window.localStorage.getItem(GHOSTTY_MIGRATION_STORAGE_KEY) === '1') {
+        return
+      }
+      window.localStorage.setItem(GHOSTTY_MIGRATION_STORAGE_KEY, '1')
+    } catch {
+      return
+    }
+    if (
+      settings.terminalUseSeparateLightTheme &&
+      (!settings.terminalThemeLight || settings.terminalThemeLight === 'Builtin Tango Light')
+    ) {
+      updateSettings({
+        terminalUseSeparateLightTheme: false,
+        terminalThemeDark: settings.terminalThemeDark || DEFAULT_TERMINAL_THEME_DARK,
+        terminalThemeLight: DEFAULT_TERMINAL_THEME_LIGHT,
+        ...(hasTerminalColorOverrides(settings, 'dark')
+          ? { [TERMINAL_COLOR_OVERRIDES_SETTING.dark]: undefined }
+          : {}),
+        ...(hasTerminalColorOverrides(settings, 'light')
+          ? { [TERMINAL_COLOR_OVERRIDES_SETTING.light]: undefined }
+          : {})
+      })
+    }
+  }, [settings, updateSettings])
 
   const useLight = settings?.terminalUseSeparateLightTheme === true
   const activeTheme = useLight
@@ -132,13 +170,17 @@ export function TerminalGhosttyThemeButton(): React.JSX.Element {
               <button
                 key={name}
                 type="button"
-                onClick={() =>
-                  updateSettings(
-                    useLight
+                onClick={() => {
+                  const slot = useLight ? 'light' : 'dark'
+                  updateSettings({
+                    ...(useLight
                       ? { terminalThemeLight: name, terminalUseSeparateLightTheme: true }
-                      : { terminalThemeDark: name, terminalUseSeparateLightTheme: false }
-                  )
-                }
+                      : { terminalThemeDark: name, terminalUseSeparateLightTheme: false }),
+                    ...(settings && hasTerminalColorOverrides(settings, slot)
+                      ? { [TERMINAL_COLOR_OVERRIDES_SETTING[slot]]: undefined }
+                      : {})
+                  })
+                }}
                 className={cn(
                   'flex w-full cursor-pointer items-center gap-2 rounded-md px-1.5 py-1.5 text-left text-2xs transition-colors hover:bg-accent',
                   selected && 'bg-accent/80 font-medium text-foreground'

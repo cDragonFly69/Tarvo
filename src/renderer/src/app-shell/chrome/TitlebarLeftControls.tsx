@@ -137,8 +137,10 @@ export function TitlebarLeftControls({
     <div
       ref={codeSidebar ? undefined : layout.titlebarLeftControlsRef}
       data-titlebar-left-controls=""
-      className={`flex h-full min-w-max shrink-0 items-center${
-        codeSidebar || layout.leftTitlebarChromeLayout.isFloating ? ' w-max' : ' w-full'
+      className={`flex h-full shrink-0 items-center${
+        codeSidebar || layout.leftTitlebarChromeLayout.isFloating
+          ? ' w-max min-w-max'
+          : ' w-full min-w-0 overflow-hidden'
       }`}
     >
       <div className="flex h-full items-center">
@@ -225,13 +227,17 @@ export function TitlebarLeftControls({
       <CodeModeToggle />
       {!codeSidebar && shouldShowWorktreeHistoryControls(layout.activeView) && (
         // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.
-        <div className="ml-auto mr-1.5 flex items-center gap-0.5 pl-1.5">
+        <div
+          className={`ml-auto flex shrink-0 items-center gap-0.5 pl-1 ${
+            layout.leftTitlebarChromeLayout.isFloating ? 'mr-1.5' : 'mr-1'
+          }`}
+        >
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 type="button"
                 variant="titlebar-navigation"
-                size="icon-sm"
+                size="icon-xs"
                 onClick={() => useAppStore.getState().goBackWorktree()}
                 disabled={!canGoBackWorktree}
                 ref={backButtonRef}
@@ -251,7 +257,7 @@ export function TitlebarLeftControls({
               <Button
                 type="button"
                 variant="titlebar-navigation"
-                size="icon-sm"
+                size="icon-xs"
                 onClick={() => useAppStore.getState().goForwardWorktree()}
                 disabled={!canGoForwardWorktree}
                 ref={forwardButtonRef}
@@ -266,7 +272,9 @@ export function TitlebarLeftControls({
               })}
             </TooltipContent>
           </Tooltip>
-          <span aria-hidden className="ml-1 h-4 w-px shrink-0 bg-border/80" />
+          {layout.leftTitlebarChromeLayout.isFloating ? (
+            <span aria-hidden className="ml-1 h-4 w-px shrink-0 bg-border/80" />
+          ) : null}
         </div>
       )}
     </div>

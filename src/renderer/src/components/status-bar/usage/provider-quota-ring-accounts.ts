@@ -6,6 +6,39 @@ import type {
 } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { selectProviderQuotaRingPair } from './ProviderQuotaRing'
+import type { SessionQuotaAccountMatch } from './use-active-session-quota-accounts'
+
+function promoteSessionActiveAccount(
+  entries: ProviderQuotaAccountEntry[],
+  match: SessionQuotaAccountMatch | null | undefined
+): ProviderQuotaAccountEntry[] {
+  if (!match || entries.length <= 1) {
+    return entries
+  }
+  const targetId = match.accountId?.trim() || null
+  const targetEmail = match.email?.trim().toLowerCase() || null
+  if (!targetId && !targetEmail) {
+    return entries
+  }
+  const index = entries.findIndex((entry) => {
+    if (targetId && entry.id === targetId) {
+      return true
+    }
+    if (targetEmail && entry.label.trim().toLowerCase() === targetEmail) {
+      return true
+    }
+    return false
+  })
+  if (index === -1) {
+    return entries
+  }
+  const chosen = entries[index]!
+  const rest = entries.filter((_, i) => i !== index)
+  return [
+    { ...chosen, isActive: true, canSwitch: false },
+    ...rest.map((entry) => ({ ...entry, isActive: false, canSwitch: true }))
+  ]
+}
 
 export type ProviderQuotaAccountEntry = {
   id: string
@@ -125,11 +158,22 @@ export function buildProviderQuotaAccountEntries(args: {
     | 'claudeManagedAccounts'
   > | null
   antigravityAccounts?: AntigravityAccountState | null
+  sessionActiveAccount?: SessionQuotaAccountMatch | null
   systemDefaultLabel: string
 }): ProviderQuotaAccountEntry[] {
-  const { provider, rateLimits, settings, antigravityAccounts, systemDefaultLabel } = args
+  const {
+    provider,
+    rateLimits,
+    settings,
+    antigravityAccounts,
+    sessionActiveAccount,
+    systemDefaultLabel
+  } = args
   if (provider.provider === 'antigravity') {
-    return buildAntigravityAccountEntries(provider, rateLimits, antigravityAccounts)
+    return promoteSessionActiveAccount(
+      buildAntigravityAccountEntries(provider, rateLimits, antigravityAccounts),
+      sessionActiveAccount
+    )
   }
   if (provider.provider !== 'codex' && provider.provider !== 'claude') {
     return [{ id: provider.provider, label: '', isActive: true, rateLimits: provider }]
@@ -197,7 +241,35 @@ export function buildProviderQuotaAccountEntries(args: {
     })
   }
 
-  return entries
+  return promoteSessionActiveAccount(entries, sessionActiveAccount)
+}
+
+export function buildProviderQuotaAccountMap(args: {
+  providers: readonly ProviderRateLimits[]
+  rateLimits: RateLimitState | null | undefined
+  settings: Parameters<typeof buildProviderQuotaAccountEntries>[0]['settings']
+  antigravityAccounts?: AntigravityAccountState | null
+  sessionActiveAccounts?: Partial<
+    Record<'antigravity' | 'codex' | 'claude', SessionQuotaAccountMatch>
+  >
+  systemDefaultLabel: string
+}): Partial<Record<ProviderRateLimits['provider'], ProviderQuotaAccountEntry[]>> {
+  const result: Partial<Record<ProviderRateLimits['provider'], ProviderQuotaAccountEntry[]>> = {}
+  for (const provider of args.providers) {
+    const key = provider.provider
+    result[key] = buildProviderQuotaAccountEntries({
+      provider,
+      rateLimits: args.rateLimits,
+      settings: args.settings,
+      antigravityAccounts: args.antigravityAccounts,
+      sessionActiveAccount:
+        key === 'antigravity' || key === 'codex' || key === 'claude'
+          ? args.sessionActiveAccounts?.[key]
+          : null,
+      systemDefaultLabel: args.systemDefaultLabel
+    })
+  }
+  return result
 }
 
 /**

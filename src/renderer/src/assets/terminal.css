@@ -9,6 +9,28 @@
   --tavro-terminal-link-tooltip-height: 25px;
 }
 
+/* Ghostty-style recessed rounded terminal canvas frame (skipped when pane hosts Native Chat). */
+[data-terminal-tab-id]:not([data-terminal-chat-view='true']) {
+  padding: 8px;
+  background: var(--background);
+  box-sizing: border-box;
+}
+
+[data-terminal-tab-id]:not([data-terminal-chat-view='true']) .pane-manager-root {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  box-shadow:
+    0 2px 12px rgb(0 0 0 / 0.16),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+[data-terminal-tab-id][data-pane-title-surface='light']:not([data-terminal-chat-view='true'])
+  .pane-manager-root {
+  border-color: color-mix(in srgb, var(--border) 90%, transparent);
+  box-shadow: 0 1px 4px rgb(15 23 42 / 0.06);
+}
+
 .pane-manager-root {
   width: 100% !important;
   height: 100% !important;
@@ -24,6 +46,8 @@
 .pane-manager-root .xterm {
   height: 100%;
   width: 100%;
+  padding: 12px 14px;
+  box-sizing: border-box;
 }
 
 .pane-manager-root .xterm-viewport {
@@ -391,8 +415,35 @@
 .pane-title-bar[data-chromeless] {
   background: transparent;
   border-bottom: none;
-  padding: 0 2px;
+  padding: 6px 10px 0;
   pointer-events: none;
+}
+
+.pane-title-bar[data-chromeless] .pane-title-actions {
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 9999px;
+  background: rgb(24 27 36 / 0.62);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.22);
+  opacity: 0.68;
+  transition:
+    opacity 150ms ease,
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+[data-pane-title-surface='light'] .pane-title-bar[data-chromeless] .pane-title-actions {
+  background: rgb(255 255 255 / 0.82);
+  border-color: rgb(15 23 42 / 0.1);
+  box-shadow: 0 2px 8px rgb(15 23 42 / 0.08);
+}
+
+.pane-title-bar[data-chromeless]:hover .pane-title-actions,
+.pane-title-bar[data-chromeless]:focus-within .pane-title-actions,
+.pane-title-bar[data-chromeless] .pane-title-actions:hover {
+  opacity: 1;
 }
 
 .pane-title-bar[data-chromeless] :is(.pane-title-actions, .pane-title-recent-images) {

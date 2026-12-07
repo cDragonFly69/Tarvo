@@ -14,6 +14,6 @@
 
 - **静态检查**：`oxfmt`、`oxlint`（4 个文件，0 warnings / 0 errors）全部通过。
 - **安装包校验**：
-  - 安装版本：`1.4.214-local.1796606162890.a5430cad4806`
-  - `app.asar` SHA-256：`53dc6b8c208b20e90cc391573dd42af8eeb6a99f99284ac28c86a4e0dff33d9f`
+  - 安装版本：`1.4.214-local.1796606733221.dfec6f7fe9ae`
+  - `app.asar` SHA-256：`848e70493efece2663b5ee6a1410ee43ec5ce3abc2a379b9d00e455992c7544b`
   - 代码签名：`codesign --verify --deep --strict /Applications/Tavro.app` 通过；构建前已清除旧 `dist/` 与 `out/`，安装后已清理临时 `dist/` 并启动新应用。

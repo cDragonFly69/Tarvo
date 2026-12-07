@@ -18,9 +18,10 @@ import { selectRecommendedSwitchAccountId } from './provider-quota-card-groups'
 import { ProviderQuotaPopoverCard } from './ProviderQuotaPopoverCard'
 import { ProviderQuotaRing, selectProviderQuotaRingPair } from './ProviderQuotaRing'
 import {
-  buildProviderQuotaAccountEntries,
+  buildProviderQuotaAccountMap,
   type ProviderQuotaAccountEntry
 } from './provider-quota-ring-accounts'
+import { useActiveSessionQuotaAccounts } from './use-active-session-quota-accounts'
 
 const HOVER_OPEN_DELAY_MS = 140
 const HOVER_CLOSE_DELAY_MS = 200
@@ -268,6 +269,7 @@ export function ProviderQuotaRingRail({
   const [antigravityAccounts, setAntigravityAccounts] = useState<AntigravityAccountState | null>(
     null
   )
+  const { activeSessionId, accounts: sessionActiveAccounts } = useActiveSessionQuotaAccounts()
   const [switchingProvider, setSwitchingProvider] = useState<ProviderRateLimits['provider'] | null>(
     null
   )
@@ -288,7 +290,7 @@ export function ProviderQuotaRingRail({
     if (hasAntigravity) {
       loadAntigravityAccounts()
     }
-  }, [hasAntigravity, loadAntigravityAccounts])
+  }, [hasAntigravity, activeSessionId, loadAntigravityAccounts])
 
   useEffect(() => {
     if (hasCodex) {
@@ -306,18 +308,14 @@ export function ProviderQuotaRingRail({
     return null
   }
   const systemDefaultLabel = t('auto.components.settings.accounts.systemDefault', 'System Default')
-  const accountsByProvider: Partial<
-    Record<ProviderRateLimits['provider'], ProviderQuotaAccountEntry[]>
-  > = {}
-  for (const provider of controller.rosterProviders) {
-    accountsByProvider[provider.provider] = buildProviderQuotaAccountEntries({
-      provider,
-      rateLimits: controller.ownerUsage.rateLimits,
-      settings,
-      antigravityAccounts,
-      systemDefaultLabel
-    })
-  }
+  const accountsByProvider = buildProviderQuotaAccountMap({
+    providers: controller.rosterProviders,
+    rateLimits: controller.ownerUsage.rateLimits,
+    settings,
+    antigravityAccounts,
+    sessionActiveAccounts,
+    systemDefaultLabel
+  })
   const handleHoverOpen = (provider: ProviderRateLimits['provider']): void => {
     if (provider === 'codex') {
       void fetchInactiveCodexAccountUsage()
