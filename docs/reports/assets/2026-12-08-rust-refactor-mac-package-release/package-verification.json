@@ -1,0 +1,41 @@
+{
+  "verifiedAtUtc": "2026-12-07T16:34:06.222Z",
+  "gitHead": "c3971f8c800a2abbd1f32b64ad96e4d956445b3b",
+  "version": "1.4.215-local.1796660943394.c3971f8c800a",
+  "artifacts": {
+    "appBundle": {
+      "path": "dist/mac-arm64/Tavro.app",
+      "appAsarSha256": "9ab529ec27499961489aaafa0485a7cd87c61d7576d45f33d760a56e0f1ec9d3",
+      "appAsarBytes": 11144444,
+      "rustBinaryPath": "dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust",
+      "rustBinarySha256": "aa5b602689e3120c26d304234185c1dd6f31fdab6b2d063f63f9ca7e83509c53",
+      "rustBinaryBytes": 8771808
+    },
+    "dmg": {
+      "path": "dist/Tavro-macos-arm64.dmg",
+      "sha256": "52bcc66fb09377d81ce068874fb45c5b5410c28c00bcee3694a5bcbcb95163ad",
+      "bytes": 526111335
+    },
+    "zip": {
+      "path": "dist/Tavro-1.4.215-local.1796660943394.c3971f8c800a-arm64-mac.zip",
+      "sha256": "400270cdda357339a7f8f83441d2f5fd4cf1459551230388dfbc4abf9b293c19",
+      "bytes": 534454390
+    }
+  },
+  "signing": {
+    "verifiedDeepStrict": true,
+    "rustBinaryVerifiedStrict": true,
+    "authority": "Apple Development: 8615085084938 (AMS33SRKPH)",
+    "teamIdentifier": "GLW4LC32UW",
+    "cdhash": "6d71ea63dd905cccdbfd687433ece0f77570816e"
+  },
+  "packagedRustIntegrationTests": {
+    "executableOverride": "/Users/dragonfly/codeproject/Tavro/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust",
+    "suites": [
+      "src/main/tavro-tools/knowledge/legacy-knowledge-import.test.ts",
+      "src/main/usage/rollups/rust-usage-aggregation.test.ts"
+    ],
+    "testFilesPassed": 2,
+    "testsPassed": 3
+  }
+}
