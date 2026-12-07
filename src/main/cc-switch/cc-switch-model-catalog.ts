@@ -50,7 +50,7 @@ function isOfficialDeepSeekAnthropic(provider: CcSwitchModelCatalogSource): bool
   try {
     const base = new URL(provider.baseURL)
     return (
-      provider.app === 'claude' &&
+      provider.protocol === 'anthropic' &&
       base.protocol === 'https:' &&
       base.hostname === 'api.deepseek.com' &&
       (base.port === '' || base.port === '443') &&
@@ -71,7 +71,7 @@ export async function fetchCcSwitchModelCatalog(
 ): Promise<CcSwitchModel[]> {
   const base = new URL(provider.baseURL)
   const deepSeekAnthropic = isOfficialDeepSeekAnthropic(provider)
-  const version = provider.app === 'claude' || base.pathname === '/' ? '/v1' : ''
+  const version = provider.protocol === 'anthropic' || base.pathname === '/' ? '/v1' : ''
   const endpoint = `${provider.baseURL}${version}/models`
   const endpoints = deepSeekAnthropic
     ? [endpoint, new URL('/v1/models', base.origin).href]
@@ -79,7 +79,7 @@ export async function fetchCcSwitchModelCatalog(
   const headers: Record<string, string> = provider.bearer
     ? { Authorization: `Bearer ${provider.key}` }
     : { 'x-api-key': provider.key }
-  if (provider.app === 'claude') {
+  if (provider.protocol === 'anthropic') {
     headers['anthropic-version'] = '2023-06-01'
   }
   const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
@@ -187,7 +187,8 @@ export function createCcSwitchModelCatalog(
       cache.delete(cache.keys().next().value!)
     }
     const client = http()
-    const send = provider.app === 'claude' && client.fetchClaude ? client.fetchClaude : client.fetch
+    const send =
+      provider.protocol === 'anthropic' && client.fetchClaude ? client.fetchClaude : client.fetch
     const result = fetchCcSwitchModelCatalog(provider, send).catch((error: unknown) => {
       if (cache.get(provider.identity)?.result === result) {
         cache.delete(provider.identity)

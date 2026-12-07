@@ -46,7 +46,8 @@ export async function openModelRouteChat(
   sourceSessionId: string,
   app: CcSwitchApp | 'antigravity',
   route: CcSwitchRoute | null,
-  model: string
+  model: string,
+  effort?: string
 ): Promise<void> {
   const isAntigravity = app === 'antigravity'
   if (
@@ -78,7 +79,10 @@ export async function openModelRouteChat(
     worktreeId: source.worktreeId,
     groupId: source.groupId,
     agent: app,
-    sessionOptions: { model, ...(route?.effort ? { effort: route.effort } : {}) },
+    sessionOptions: {
+      model,
+      ...((effort ?? route?.effort) ? { effort: effort ?? route?.effort } : {})
+    },
     ...(route ? { ccSwitchRoute: { ...route } } : {}),
     beforeSurfaceOpen: sourceUnchanged,
     beforeCreate: sourceUnchanged,

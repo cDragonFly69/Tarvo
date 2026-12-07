@@ -3,18 +3,24 @@ import { useCallback, useRef } from 'react'
 export function useMeasuredWidth(onWidth: (width: number | null) => void) {
   const observerRef = useRef<ResizeObserver | null>(null)
   const widthRef = useRef<number | null>(null)
+  const rafRef = useRef<number | null>(null)
 
   return useCallback(
     (node: HTMLDivElement | null) => {
       observerRef.current?.disconnect()
       observerRef.current = null
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current)
+        rafRef.current = null
+      }
 
       const commitWidth = (width: number | null): void => {
-        if (Object.is(widthRef.current, width)) {
+        const rounded = width === null ? null : Math.round(width)
+        if (Object.is(widthRef.current, rounded)) {
           return
         }
-        widthRef.current = width
-        onWidth(width)
+        widthRef.current = rounded
+        onWidth(rounded)
       }
 
       if (!node || typeof ResizeObserver === 'undefined') {
@@ -22,11 +28,17 @@ export function useMeasuredWidth(onWidth: (width: number | null) => void) {
         return
       }
 
-      const updateWidth = (): void => {
-        commitWidth(node.getBoundingClientRect().width)
-      }
-      updateWidth()
-      const observer = new ResizeObserver(updateWidth)
+      commitWidth(node.getBoundingClientRect().width)
+      const observer = new ResizeObserver((entries) => {
+        const nextWidth = entries[0]?.contentRect.width ?? node.getBoundingClientRect().width
+        if (rafRef.current !== null) {
+          window.cancelAnimationFrame(rafRef.current)
+        }
+        rafRef.current = window.requestAnimationFrame(() => {
+          rafRef.current = null
+          commitWidth(nextWidth)
+        })
+      })
       observer.observe(node)
       observerRef.current = observer
     },

@@ -1,0 +1,36 @@
+{
+  "checkedAt": "2026-12-04T15:11:16.420804+00:00",
+  "command": "PATH=\"$PWD/.dravion/orca-toolchain/node_modules/.bin:$PATH\" TAVRO_BACKGROUND_LAUNCH=1 timeout -k 2 58 pnpm test src/main/agent-environment/agent-environment-report.test.ts src/main/agent-environment/agent-environment-service.test.ts --maxWorkers=2",
+  "exitCode": 0,
+  "filesPassed": 2,
+  "testsPassed": 11,
+  "reportedDurationMs": 301,
+  "initialFailure": "An alias test exposed PRC preserved by Bun Intl; the mainland-timezone set now accounts for IANA aliases.",
+  "coverage": [
+    "matching mainland settings keep signals without redundant changes",
+    "bare/script-only Chinese and SG/TW/HK language tags are not mainland evidence",
+    "IANA timezone alias",
+    "provider-scoped restriction flag",
+    "anonymous HTTP401 remains distinct from authorization",
+    "route mismatch blocks mutation proposals",
+    "existing host-bound service and restore behavior"
+  ],
+  "settingsRpcVerification": {
+    "checkedAt": "2026-12-04T15:18:01.144643+00:00",
+    "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout -k 2 58 pnpm test src/main/agent-environment/agent-environment-settings.test.ts src/main/agent-environment/agent-environment-report.test.ts src/main/agent-environment/agent-environment-service.test.ts --maxWorkers=2",
+    "exitCode": 0,
+    "testFilesPassed": 3,
+    "testsPassed": 20,
+    "reportedDurationMs": 357,
+    "lint": "scoped oxlint with .oxlintrc.json passed",
+    "coverage": [
+      "fixed macOS settings destination for each enum section",
+      "RPC rejects arbitrary destinations and command fields",
+      "Linux/Windows reject without launching processes",
+      "open failure remains visible"
+    ],
+    "systemSettingsActuallyOpened": false,
+    "capability": "agent.environment.settings.v1",
+    "permission": "host-admin"
+  }
+}

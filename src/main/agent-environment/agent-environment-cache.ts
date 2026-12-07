@@ -20,6 +20,10 @@ const MAX_CACHE_BYTES = 64 * 1024
 const cachedReport = lazyZodSchema(() => {
   const text = z.string().max(512)
   const value = z.union([text, z.array(text).max(100), z.null()])
+  const failure = z.union([
+    z.strictObject({ kind: z.literal('http'), status: z.number().int().min(100).max(599) }),
+    z.strictObject({ kind: z.enum(['timeout', 'network', 'invalidResponse']) })
+  ])
   const route = z.strictObject({
     kind: z.enum(['direct', 'proxy', 'unresolved']),
     endpoint: z.string().max(2048).optional()
@@ -40,7 +44,10 @@ const cachedReport = lazyZodSchema(() => {
             status: z.enum(['ok', 'warning', 'unavailable']),
             actual: text.nullable(),
             expected: text.optional(),
-            detail: text.optional()
+            detail: text.optional(),
+            failure: failure.optional(),
+            mainland: z.boolean().optional(),
+            regionRestricted: z.boolean().optional()
           })
         )
         .max(6),
@@ -56,7 +63,9 @@ const cachedReport = lazyZodSchema(() => {
     }),
     network: z.strictObject({
       egress: z.strictObject({ ip: text, country: text, timezone: text, locale: text }).nullable(),
+      egressFailure: failure.optional(),
       apiStatus: z.number().int().min(100).max(599).nullable(),
+      apiFailure: failure.optional(),
       route,
       routeSignature: z.string().max(8192).nullable(),
       sameRoute: z.boolean()

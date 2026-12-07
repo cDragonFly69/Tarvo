@@ -1,0 +1,495 @@
+check:changed: 3 changed file(s) since c229abaaee38dd92aefa11efef96c8ec07546a65 (c229abaaee); running 31 check(s).
+✓ format (0.1s)
+✓ oxlint (0.7s)
+✓ typecheck (tsconfig.node, tsconfig.tc.web) (1.5s)
+✓ direct-link-open-ratchet (0.5s)
+✓ changed-code quality (5.3s)
+✓ flaky-test-pattern-ratchet (3.6s)
+✓ host-list-render-ratchet (0.3s)
+✓ bot-card-field-reader-ratchet (6.0s)
+✓ memo-translate-subscription-ratchet (0.2s)
+✓ path-literal-ratchet (0.4s)
+✓ render-path-translate-ratchet (2.3s)
+✓ tab-map-seam-ratchet (0.2s)
+✓ terminal-parking-ownership-ratchet (0.3s)
+✓ whole-hot-map-selector-ratchet (1.2s)
+✓ ts-nocheck-ratchet (1.5s)
+✓ worktree-id-composer-ratchet (1.2s)
+✓ compiled :has() restyle scope (5.8s)
+$ node config/scripts/preflight/changed-checks/check-changed.mjs --base=c229abaaee38dd92aefa11efef96c8ec07546a65 --timeout=1
+
+✗ agent-status-map-ratchet (1.7s)
+src/renderer/src/store/slices/agent-status/review/workspace-in-review-observer.ts:37 Object.entries on accepted agent statuses; use keyed Map access
+src/renderer/src/store/slices/agent-status/review/workspace-in-review-observer.ts:158 Object.entries on accepted agent statuses; use keyed Map access
+src/renderer/src/store/slices/agent-status/review/workspace-in-review-observer.ts:159 bracket access on accepted agent statuses; use keyed Map access
+
+✗ focus-read-ratchet (4.3s)
+::error file=src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.tsx::1 focus read(s), baseline allows 0. Route by the resource's owner. Only a creation flow with no source row may use defaultCreationHost.
+
+✗ layout-writer-ratchets (3.3s)
+Layout-writer ratchet (renderer) OK — 553 renderer layout write(s).
+::error file=src/main/persistence/migrating-tavrod-catalog/destination/tavrod-destination-client-state.ts::2 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/destination/tavrod-destination-workspace-session.ts::1 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/destination/tavrod-dormant-state-records.ts::3 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/retained-source/tavrod-migration-source-retention.ts::1 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/source/clients/tavrod-source-client-subtraction.ts::2 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/source/dormancy/tavrod-source-dormant-state.ts::1 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/source/scrollback/tavrod-source-scrollback-state.ts::1 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/source/sessions/tavrod-source-workspace-session-eligibility.ts::1 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/source/sessions/tavrod-source-workspace-session-layout.ts::3 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/source/sessions/tavrod-source-workspace-session-subtraction.ts::4 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/source/sessions/tavrod-source-workspace-session.ts::1 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/tavro-profiles/project-transfer/profile-project-session-state.ts::3 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/tavro-profiles/project-transfer/profile-project-source-removal.ts::4 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/tavro-profiles/project-transfer/profile-project-state-file.ts::2 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/tavro-profiles/project-transfer/profile-project-transfer-payload.ts::4 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/tavro-profiles/project-transfer/profile-project-transfer.ts::2 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/tavro-profiles/project-transfer/profile-session-owner-transfer.ts::9 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::warning file=src/main/orca-profiles/project-transfer/profile-project-session-state.ts::0 main-process layout writer(s), baseline still allows 3. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/orca-profiles/project-transfer/profile-project-source-removal.ts::0 main-process layout writer(s), baseline still allows 4. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/orca-profiles/project-transfer/profile-project-state-file.ts::0 main-process layout writer(s), baseline still allows 2. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/orca-profiles/project-transfer/profile-project-transfer-payload.ts::0 main-process layout writer(s), baseline still allows 4. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/orca-profiles/project-transfer/profile-project-transfer.ts::0 main-process layout writer(s), baseline still allows 2. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/orca-profiles/project-transfer/profile-session-owner-transfer.ts::0 main-process layout writer(s), baseline still allows 9. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/destination/orcad-destination-client-state.ts::0 main-process layout writer(s), baseline still allows 2. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/destination/orcad-destination-workspace-session.ts::0 main-process layout writer(s), baseline still allows 1. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/destination/orcad-dormant-state-records.ts::0 main-process layout writer(s), baseline still allows 3. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/retained-source/orcad-migration-source-retention.ts::0 main-process layout writer(s), baseline still allows 1. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/source/clients/orcad-source-client-subtraction.ts::0 main-process layout writer(s), baseline still allows 2. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/source/dormancy/orcad-source-dormant-state.ts::0 main-process layout writer(s), baseline still allows 1. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/source/scrollback/orcad-source-scrollback-state.ts::0 main-process layout writer(s), baseline still allows 1. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/source/sessions/orcad-source-workspace-session-eligibility.ts::0 main-process layout writer(s), baseline still allows 1. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/source/sessions/orcad-source-workspace-session-layout.ts::0 main-process layout writer(s), baseline still allows 3. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/source/sessions/orcad-source-workspace-session-subtraction.ts::0 main-process layout writer(s), baseline still allows 4. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/source/sessions/orcad-source-workspace-session.ts::0 main-process layout writer(s), baseline still allows 1. Run: pnpm check:layout-writer-ratchets --prune
+
+✗ max-lines-ratchet (2.2s)
+::error::New max-lines entry not allowed: inline src/renderer/src/components/stats/t3-code/UsageOverviewView.tsx
+::error::New max-lines entry not allowed: inline src/renderer/src/components/stats/t3-code/UsageProviderChart.tsx
+
+An `inline` entry added an eslint/oxlint-disable max-lines comment; a `mobile-config` entry
+added a per-file max-lines bump in mobile/.oxlintrc.json. Tavro caps file size (300
+.ts/.mts/.cts / 400 .tsx / 600 .mjs / 800 test — non-blank, non-comment lines).
+Fix it: SPLIT the file into focused modules — do NOT suppress the rule.
+With reviewer sign-off for an unavoidable exception, add the line(s) to config/max-lines-baseline.txt.
+
+✗ legacy-relay-fence-ratchet (3.5s)
+::error::New legacy-relay-fence entry not allowed: src/main/ipc/runtime-environments/managed-tavrod/tavrod-delta-move-handlers.ts
+::error::New legacy-relay-fence entry not allowed: src/main/managed-server/lifecycle/tavrod-runtime-conversion-wiring.ts
+
+New code must not reach into src/main/ssh/legacy-relay/. Released relay hosts are served only by the
+existing seams; put relay-only code inside the folder and reach it from an existing importer.
+With reviewer sign-off for an unavoidable exception, add the line(s) to config/legacy-relay-importers-baseline.txt.
+
+::error::Stale legacy-relay-fence baseline entry (prune it): src/main/ipc/runtime-environments/managed-orcad/orcad-delta-move-handlers.ts
+::error::Stale legacy-relay-fence baseline entry (prune it): src/main/managed-server/lifecycle/orcad-runtime-conversion-wiring.ts
+The baseline may only shrink. Fix it: pnpm check:legacy-relay-fence-ratchet --prune
+::error::New legacy-relay-fence entry not allowed: src/main/managed-server/migration/cutover/tavrod-migration-delta-move.ts
+::error::New legacy-relay-fence entry not allowed: src/main/ssh/migration-source/tavrod-migration-terminal-gate.ts
+::error::New legacy-relay-fence entry not allowed: src/main/ssh/targets/ssh-target-tavrod-preflight.ts
+
+A new COMPAT(legacy-relay-bridge) seam outside src/main/ssh/legacy-relay/ grows what retirement must edit.
+Keep relay-only behaviour inside the folder instead.
+With reviewer sign-off for an unavoidable exception, add the line(s) to config/legacy-relay-compat-tags-baseline.txt.
+
+::error::Stale legacy-relay-fence baseline entry (prune it): src/main/managed-server/migration/cutover/orcad-migration-delta-move.ts
+::error::Stale legacy-relay-fence baseline entry (prune it): src/main/ssh/migration-source/orcad-migration-terminal-gate.ts
+::error::Stale legacy-relay-fence baseline entry (prune it): src/main/ssh/targets/ssh-target-orcad-preflight.ts
+The baseline may only shrink. Fix it: pnpm check:legacy-relay-fence-ratchet --prune
+
+✗ recurring-timer-ratchet (2.4s)
+src/main/tavro-profiles/tavro-server-sign-in.ts: 1 setInterval call(s), baseline allows 0.
+src/main/tavrod/browser-providers/tavrod-browser-install-park.ts: 1 setInterval call(s), baseline allows 0.
+src/main/tavrod/diagnostics/tavrod-event-loop-watchdog.ts: 1 setInterval call(s), baseline allows 0.
+src/main/tavrod/host-lifecycle/managed-stop/tavrod-stop-request-listener.ts: 1 setInterval call(s), baseline allows 0.
+src/main/tavrod/instance-lock/tavrod-lock-clone-machine.ts: 1 setInterval call(s), baseline allows 0.
+src/main/wsl/tavrod/wsl-tavrod-connect-stop-fence.ts: 1 setInterval call(s), baseline allows 0.
+src/renderer/src/components/agent-cli-update/use-local-agent-cli-update-check.ts: 1 setInterval call(s), baseline allows 0.
+src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.tsx: 1 setInterval call(s), baseline allows 0.
+src/renderer/src/components/tavro-tools/ImageStudioPage.tsx: 1 setInterval call(s), baseline allows 0.
+A fixed-cadence interval keeps working when nothing changes, the window is hidden or its dependency keeps failing.
+Prefer a push signal; otherwise use installWindowVisibilityInterval (renderer) or a timer that backs off and stops when idle.
+Rewriting it as a self-rescheduling setTimeout at the same fixed cadence is the same bug; review will treat it so.
+An interval whose cadence is the feature (a clock, a heartbeat with a stop) may raise the file's count in config/recurring-timer-baseline.txt with reviewer sign-off.
+A moved or renamed file keeps its allowance: pnpm check:recurring-timer-ratchet --prune carries its row to the new path.
+src/main/orca-profiles/orca-server-sign-in.ts: now 0, baseline 1.
+src/main/orcad/browser-providers/orcad-browser-install-park.ts: now 0, baseline 1.
+src/main/orcad/diagnostics/orcad-event-loop-watchdog.ts: now 0, baseline 1.
+src/main/orcad/host-lifecycle/managed-stop/orcad-stop-request-listener.ts: now 0, baseline 1.
+src/main/orcad/instance-lock/orcad-lock-clone-machine.ts: now 0, baseline 1.
+src/main/wsl/orcad/wsl-orcad-connect-stop-fence.ts: now 0, baseline 1.
+The baseline may only shrink. Fix it: pnpm check:recurring-timer-ratchet --prune
+
+✗ workspace-record-read-ratchet (0.7s)
+src/renderer/src/components/sidebar/workspace-actions/context-menu/WorktreeContextMenuView.tsx: 1 direct workspace record field read(s), baseline allows 0.
+Read workspace records through src/renderer/src/store/workspaces/catalog/workspace-record-fields.ts:
+  selectWorkspaceByHostTarget in store/workspaces/selection/workspace-host-target.ts
+  selectWorktreesByRepo / selectFolderWorkspaces / selectDetectedWorktreesByRepo
+                                              compatibility views of the old fields
+
+✗ main-blocking-api-ratchet (10.3s)
+main-blocking-compression ratchet OK — 8 grandfathered blocking compression use(s).
+main-blocking-crypto ratchet OK — 3 grandfathered blocking crypto use(s).
+main-blocking-atomics ratchet OK — 4 grandfathered blocking atomics use(s).
+main-blocking-ipc ratchet OK — 11 grandfathered blocking ipc use(s).
+src/main/antigravity-usage/journal-usage-scan.ts: 7 blocking sqlite use(s), baseline allows 0.
+src/main/antigravity-usage/store.ts: 1 blocking sqlite use(s), baseline allows 0.
+src/main/cc-switch/cc-switch-provider.ts: 7 blocking sqlite use(s), baseline allows 0.
+src/main/runtime/orchestration/db/schema/structured-worker-tavro-session-backfill.ts: 15 blocking sqlite use(s), baseline allows 0.
+src/main/tavro-tools/image-studio/image-api-store.ts: 11 blocking sqlite use(s), baseline allows 0.
+src/main/tavro-tools/image-studio/image-studio-store.ts: 14 blocking sqlite use(s), baseline allows 0.
+src/main/tavro-tools/knowledge/knowledge-store.ts: 31 blocking sqlite use(s), baseline allows 0.
+src/main/tavro-tools/knowledge/legacy-knowledge-import.ts: 15 blocking sqlite use(s), baseline allows 0.
+src/main/tavro-tools/tavro-tool-db.ts: 2 blocking sqlite use(s), baseline allows 0.
+src/main/tavro-tools/tavro-tool-ipc.ts: 1 blocking sqlite use(s), baseline allows 0.
+src/main/tavro-tools/translation/translation-store.ts: 19 blocking sqlite use(s), baseline allows 0.
+Move CPU or SQL work to a worker, utility process or the backend; async is right only for real I/O waits. Use asynchronous requests and replies for IPC.
+A moved or renamed file keeps its allowance: node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-api-ratchet.mjs --prune carries its row to the new path.
+src/main/runtime/orchestration/db/schema/structured-worker-orca-session-backfill.ts: now 0, baseline 15.
+The baseline may only shrink. Fix it: node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-api-ratchet.mjs --prune
+
+✗ localization coverage (3.1s)
+New unlocalized UI strings were found.
+Localize them or add a reviewed exclusion to the localization allowlist.
+
+src/renderer/src/components/tavro-tools/ImageApiSettings.tsx:215:19 jsx-text: "CC Switch ·"
+src/renderer/src/components/tavro-tools/ImageApiSettings.tsx:289:45 jsx-text: "GPT Image"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:91:66 jsx-text: "子工作区审查"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:94:15 jsx-text: "待审查"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:99:15 jsx-text: "已完成"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:108:24 jsx-attribute:aria-label: "刷新合并预检"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:118:42 jsx-expression: "自动合并已开"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:118:53 jsx-expression: "自动合并规则"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:124:64 jsx-text: "子工作区自动合并"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:126:21 jsx-text: "仅在完成且全部门控通过时合并回父工作区"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:135:66 jsx-text: "要求验证测试通过"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:144:66 jsx-text: "要求父子工作树干净"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:159:11 jsx-text: "目标父工作区："
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:164:43 jsx-expression: "领先"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:164:43 jsx-expression: "个提交"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:164:80 jsx-expression: "暂无新提交"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:179:39 jsx-text: "普通合并"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:180:41 jsx-text: "仅快进"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:181:40 jsx-text: "压缩合并"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:193:11 jsx-text: "合并回父工作区"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:284:23 user-visible-call: "已合并到父工作区"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:293:41 user-visible-call: "合并产生冲突，请在父工作区处理冲突"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:96:15 user-visible-call: "已恢复 Claude 代理：直连会让需要代理的来源连不上"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:197:22 jsx-attribute:aria-label: "Claude 防泄漏保护"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:215:56 jsx-text: "Claude 防泄漏保护"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:218:19 jsx-expression: "上游代理："
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:219:19 jsx-expression: "未检测到可用上游代理（已阻断直连）"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:222:15 jsx-text: "两档都让 Claude 走代理；需要彻底直连请到 设置 → 高级 → 网络。"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:230:24 jsx-attribute:aria-label: "重新体检"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:263:13 jsx-text: "全局严格模式切换后需重启 Tavro 以更新 Chromium 进程级 DNS／QUIC 参数。"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:303:34 jsx-attribute:aria-label: "复制修复命令"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:320:60 jsx-text: "局域网 Kernex 自动直连"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:323:13 jsx-text: "网络设置"
+src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx:176:73 jsx-text: "DSH Purge"
+src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx:185:36 jsx-expression: "正常"
+src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx:185:43 jsx-expression: "失败"
+src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx:281:76 jsx-text: "检测插件"
+src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx:306:31 jsx-expression: "收起详细路径"
+src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx:307:31 jsx-expression: "查看详细日志"
+src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx:30:12 object-property:label: "Model"
+src/renderer/src/components/native-chat/session/options/controls/NativeChatProviderField.tsx:124:59 jsx-attribute:label: "Gemini"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateStatusSegment.tsx:140:29 jsx-expression: "检查中…"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateStatusSegment.tsx:140:38 jsx-expression: "重新检查"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateStatusSegment.tsx:147:69 jsx-text: "Agent CLI 更新"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateStatusSegment.tsx:156:29 jsx-expression: "检查中…"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateStatusSegment.tsx:156:38 jsx-expression: "检查更新"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateStatusSegment.tsx:163:25 jsx-text: "正在检查 Claude Code、Codex、Antigravity 等 CLI 的最新版本…"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateStatusSegment.tsx:169:21 jsx-text: "当前已安装的 Claude / Codex / Antigravity 等 CLI 均为最新版本"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateStatusSegment.tsx:170:38 jsx-expression: "已检查）"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:15:12 object-property:label: "Codex"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:20:12 object-property:label: "Claude Code"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:25:12 object-property:label: "Grok Build"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:29:20 object-property:label: "Cursor"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:31:12 object-property:label: "OpenCode"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:36:12 object-property:label: "Antigravity"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:41:12 object-property:label: "Pi"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:46:12 object-property:label: "Muse Code"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:2:26 object-property:label: "Past 24 hours"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:3:25 object-property:label: "7 days"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:4:26 object-property:label: "30 days"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:5:26 object-property:label: "90 days"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:8:27 object-property:label: "Cost"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:9:29 object-property:label: "Tokens"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:10:29 object-property:label: "Limits"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:11:26 object-property:label: "Usage log"
+src/renderer/src/components/stats/AntigravityUsageNotice.tsx:31:85 jsx-text: "Antigravity"
+src/renderer/src/components/stats/usage-provider-normalization.ts:15:12 object-property:label: "Antigravity"
+src/renderer/src/components/worktree-creation/draft-agent-mode-meta.ts:20:16 object-property:title: "继续当前任务"
+src/renderer/src/components/worktree-creation/draft-agent-mode-meta.ts:29:16 object-property:title: "开始独立任务"
+src/renderer/src/components/worktree-creation/draft-agent-mode-meta.ts:38:16 object-property:title: "加入任务协作"
+src/renderer/src/components/worktree-creation/draft-agent-mode-meta.ts:45:16 object-property:title: "独立子工作区"
+
+✗ localization catalogs (7.3s)
+Localization keys are reused for different fallback text; give each its own key.
+
+t3Providers.refreshing
+  src/renderer/src/components/settings/accounts/t3-providers/T3AgentProvidersPanel.tsx:228:23 "Refreshing…"
+  src/renderer/src/components/status-bar/usage/ProviderQuotaPopoverCard.tsx:147:20 "正在刷新…"
+  src/renderer/src/components/status-bar/usage/ProviderQuotaPopoverCard.tsx:202:11 "正在刷新…"
+  src/renderer/src/components/status-bar/usage/provider-usage-panel.tsx:310:11 "Refreshing…"
+  src/renderer/src/components/status-bar/usage/ProviderQuotaMetricsGrid.tsx:70:14 "正在刷新…"
+
+agentCliUpdate.copyCommand
+  src/renderer/src/components/agent-cli-update/AgentCliUpdateButton.tsx:58:16 "Copy update command"
+  src/renderer/src/components/agent-cli-update/AgentCliUpdateToastList.tsx:65:60 "Copy"
+  src/renderer/src/components/status-bar/updates/AgentCliUpdateList.tsx:142:22 "Copy"
+
+modelRoute.manageProviders
+  src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSources.tsx:188:24 "Manage providers"
+  src/renderer/src/components/status-bar/usage/ProviderQuotaPopoverCard.tsx:319:16 "管理提供商"
+
+modelRoute.quotaFiveHour
+  src/renderer/src/components/native-chat/session/options/controls/provider-source-account-quota.ts:32:14 "5h"
+  src/renderer/src/components/native-chat/session/options/controls/provider-source-account-quota.ts:74:15 "5h"
+  src/renderer/src/components/status-bar/usage/provider-quota-card-groups.ts:108:14 "5小时"
+  src/renderer/src/components/status-bar/usage/provider-quota-card-groups.ts:147:18 "5小时"
+
+modelRoute.quotaWeekly
+  src/renderer/src/components/native-chat/session/options/controls/provider-source-account-quota.ts:35:14 "Weekly"
+  src/renderer/src/components/native-chat/session/options/controls/provider-source-account-quota.ts:72:13 "Weekly"
+  src/renderer/src/components/status-bar/usage/provider-quota-card-groups.ts:111:14 "每周"
+  src/renderer/src/components/status-bar/usage/provider-quota-card-groups.ts:117:14 "每周"
+  src/renderer/src/components/status-bar/usage/provider-quota-card-groups.ts:153:16 "每周"
+src/renderer/src/i18n/en-runtime-required.json no longer covers en.json.
+
+Entries i18next cannot rebuild from a call site default, but that are not shipped:
+  agentCliUpdate.copyCommand
+  modelRoute.builtinWebSearchUnavailable
+  modelRoute.callsVia
+  modelRoute.chooseBrandSource
+  modelRoute.chooseSource
+  modelRoute.manageProviders
+  modelRoute.newChatNotice
+  modelRoute.pickModelToAdjustEffort
+  modelRoute.quotaFiveHour
+  modelRoute.quotaWeekly
+  modelRoute.useInNewChat
+  muyu.environmentCheck.action.openLanguage
+  muyu.environmentCheck.action.openLocation
+  muyu.environmentCheck.action.openNetwork
+  muyu.environmentCheck.action.openRegion
+  muyu.environmentCheck.action.openTimezone
+  muyu.environmentCheck.aiStatus.reachable
+  muyu.environmentCheck.aiStatus.regionBlocked
+  muyu.environmentCheck.aiStatus.unreachable
+  muyu.environmentCheck.badge.aiConnectedCount
+  ...and 109 more
+
+Run `pnpm run sync:localization-runtime-catalog` to regenerate it.
+src/shared/plugins/languages/protected-copy-keys.json is stale: security dialogs, destructive confirmations, or @protected-copy files changed their translation keys. Run `pnpm run sync:localization-protected-copy`.
+
+✗ dead design-system classes (2.6s)
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:147:17: error shadcn(no-unknown-classes): "t3-usage-icon-button" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:265:21: error shadcn(no-unknown-classes): "t3-usage-icon-button" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:367:26: error shadcn(no-unknown-classes): "t3-usage-backdrop" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/UsageFilters.tsx:44:3: error shadcn(no-unknown-classes): "t3-usage-menu" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/UsageModelDialog.tsx:79:26: error shadcn(no-unknown-classes): "t3-usage-backdrop" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/UsageModelDialog.tsx:80:19: error shadcn(no-unknown-classes): "t3-usage-model" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/UsageProviderChart.tsx:245:17: error shadcn(no-unknown-classes): "surface-glass" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+
+✗ import boundaries (7.3s)
+[compat-boundary-imports] ok; 2 compatibility folders
+[process-host-imports]
+src/main/muyu/environment-check/run-process.ts: new direct child_process import; use @tavro/process-host
+src/main/network/managed/claude-leak-health.ts: new direct child_process import; use @tavro/process-host
+src/main/network/managed/system-proxy-probe.ts: new direct child_process import; use @tavro/process-host
+
+✗ localization extraction (18.8s)
+Extracted 25065 keys; 1130 dynamic defaults are report-only, 1020 existing English entries are not statically referenced (83 named nowhere in source), and 61 inline defaults differ from en.json.
+Extracted keys missing from en.json:
+  agentCliUpdate.antigravityProduct
+  agentCliUpdate.checkTooltip
+  auto.components.settings.accounts.systemDefault
+  auto.components.sidebar.PendingWorktreeRow.draftAgentTitle
+  auto.components.sidebar.WorktreeList.newAgentForProject
+  auto.components.status.bar.tooltip.fableWeekly
+  auto.components.status.bar.tooltip.monthly
+  auto.components.status.bar.tooltip.plan
+  auto.components.worktree.creation.DraftAgentLaunchBar.advanced
+  auto.components.worktree.creation.DraftAgentLaunchBar.agent
+  auto.components.worktree.creation.DraftAgentLaunchBar.childHint
+  auto.components.worktree.creation.DraftAgentLaunchBar.folderMode
+  auto.components.worktree.creation.DraftAgentLaunchBar.lazyHint
+  auto.components.worktree.creation.DraftAgentLaunchBar.modeGroup
+  auto.components.worktree.creation.DraftAgentLaunchBar.openNow
+  auto.components.worktree.creation.DraftAgentLaunchBar.parentWorkspace
+  auto.components.worktree.creation.DraftAgentLaunchBar.sharedHint
+  auto.components.worktree.creation.DraftAgentLaunchBar.targetWorkspace
+  auto.components.worktree.creation.DraftAgentLaunchBar.title
+  auto.components.worktree.creation.PendingNativeChatCreation.draftTitle
+  ...and 31 more
+Extracted defaults with incompatible placeholders:
+  muyu.environmentCheck.guide.aiRegionBlocked
+  muyu.environmentCheck.guide.aiUnreachable
+  muyu.environmentCheck.guide.languageAuto
+  muyu.environmentCheck.guide.languageWinTarget
+  muyu.environmentCheck.guide.regionAuto
+  muyu.environmentCheck.guide.timezoneAuto
+Inline defaults differ from en.json. The catalog value is what renders, so editing a fallback alone changes nothing.
+Set the en.json value to the new copy and update every locale catalog to match, or move the new copy to a new key.
+  agentCliUpdate.copyCommand
+    en.json: "Copy"
+    source:  "Copy update command"
+  muyu.environmentCheck.aiStatus.reachable
+    en.json: "Reachable"
+    source:  "正常"
+  muyu.environmentCheck.aiStatus.regionBlocked
+    en.json: "Region blocked"
+    source:  "地区受限"
+  muyu.environmentCheck.aiStatus.unreachable
+    en.json: "Unreachable"
+    source:  "不可达"
+  muyu.environmentCheck.badge.mainlandChina
+    en.json: "Mainland China"
+    source:  "中国大陆告警"
+  muyu.environmentCheck.badge.mismatch
+    en.json: "Mismatch"
+    source:  "不一致"
+  muyu.environmentCheck.badge.normal
+    en.json: "OK"
+    source:  "正常"
+  muyu.environmentCheck.badge.unavailable
+    en.json: "Unavailable"
+    source:  "无法获取"
+  muyu.environmentCheck.checking
+    en.json: "Checking this computer's environment…"
+    source:  "正在检测本机环境…"
+  muyu.environmentCheck.description
+    en.json: "Checks the proxy IP location, this computer's location services, time zone, region, system language and anonymous AI endpoint connectivity."
+    source:  "检测代理 IP 所在地、电脑定位服务、时区、电脑位置信息、系统语言与匿名 AI 接口连通性。"
+  muyu.environmentCheck.detail.aiAnonymous
+    en.json: "Anonymous connectivity probe · no user credentials or account data"
+    source:  "匿名连通性探测 · 不携带任何用户凭证或账号信息"
+  muyu.environmentCheck.detail.compare
+    en.json: "Local: {{local}} · Proxy IP: {{ip}}"
+    source:  "本机：{{local}} · 代理 IP：{{ip}}"
+  muyu.environmentCheck.fixCancelled
+    en.json: "Administrator approval was cancelled, so the time zone was not changed. Use One-click fix again or change it in System Settings."
+    source:  "已取消管理员授权，未能自动修改系统时区。请再次点击“一键修复”或前往系统设置手动修改。"
+  muyu.environmentCheck.fixing
+    en.json: "Fixing…"
+    source:  "正在修复…"
+  muyu.environmentCheck.guide.aiDnsLeak
+    en.json: "DNS for AI endpoints is resolved from a different or restricted region. Route the proxy's default node and DNS through the same supported non-mainland node (or enable global mode / disable local DNS fallback), then check again."
+    source:  "muyu.environmentCheck.guide.aiDnsLeak"
+  muyu.environmentCheck.guide.aiRegionBlocked
+    en.json: "{{providers}} block the current proxy IP region. Switch the node to a supported region (United States, Singapore, Japan…), then check again."
+    source:  "muyu.environmentCheck.guide.aiRegionBlocked"
+  muyu.environmentCheck.guide.aiUnreachable
+    en.json: "This network path cannot reach {{providers}}. Check that the proxy node works or change the proxy in network settings, then check again."
+    source:  "muyu.environmentCheck.guide.aiUnreachable"
+  muyu.environmentCheck.guide.clockSkew
+    en.json: "Open Date & Time settings and enable automatic network time (NTP), then check again."
+    source:  "muyu.environmentCheck.guide.clockSkew"
+  muyu.environmentCheck.guide.dnsUnavailable
+    en.json: "The DNS egress region could not be measured (the lookup service may be down). Check the proxy connection and check again."
+    source:  "muyu.environmentCheck.guide.dnsUnavailable"
+  muyu.environmentCheck.guide.externalClaudeDesktop
+    en.json: "Quit the standalone official Claude desktop client while using this app, so its background requests cannot bypass the proxy and shift the exit IP."
+    source:  "muyu.environmentCheck.guide.externalClaudeDesktop"
+  ...and 41 more
+Catalog keys no source references. Delete them from every locale catalog and config/scripts/locale-*-overrides.*, then run `pnpm sync:localization-runtime-catalog`:
+  t3Usage.breakdown
+  t3Usage.byDay
+  t3Usage.cacheHit
+  t3Usage.cacheRead
+  t3Usage.cacheWrite
+  t3Usage.dailyCost
+  t3Usage.dailyCostByProvider
+  t3Usage.dailyTokensByProvider
+  t3Usage.day
+  t3Usage.metricLimits
+  t3Usage.noActivity
+  t3Usage.noDailyPrices
+  t3Usage.processedTokens
+  t3Usage.providerCostShare
+  t3Usage.providerTokenShare
+  t3Usage.share
+  t3Usage.tokensByType
+  t3Usage.total
+  t3Usage.totals
+  tavroTools.tools
+  ...and 63 more
+
+✗ react-compiler-compat-ratchet (28.8s)
+::error::src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckStartup.tsx: 1 bailout(s), baseline allows 0.
+  src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckStartup.tsx:19 `try`/`finally` without `catch` is not supported by React Compiler
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:66 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:161 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx: 1 bailout(s), baseline allows 0.
+  src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx:130 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRows.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRows.tsx:238 Cannot access refs during render
+    Fix: Read the ref in an effect or event handler, or keep the value in state.
+  src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRows.tsx:238 Cannot access refs during render
+    Fix: Read the ref in an effect or event handler, or keep the value in state.
+::error::src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSources.tsx: 1 bailout(s), baseline allows 0.
+  src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSources.tsx:82 React rule suppression prevents optimization
+    Fix: Remove the react-hooks lint suppression and satisfy the rule.
+::error::src/renderer/src/components/right-sidebar/RightSidebar.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/right-sidebar/RightSidebar.tsx:211 Cannot access refs during render
+    Fix: Read the ref in an effect or event handler, or keep the value in state.
+  src/renderer/src/components/right-sidebar/RightSidebar.tsx:213 Cannot access refs during render
+    Fix: Read the ref in an effect or event handler, or keep the value in state.
+::error::src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:243 `try`/`finally` without `catch` is not supported by React Compiler
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:268 `try`/`finally` without `catch` is not supported by React Compiler
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/settings/repository/hosts/RepositoryHostSetupEditForm.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/settings/repository/hosts/RepositoryHostSetupEditForm.tsx:54 `try`/`finally` without `catch` is not supported by React Compiler
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/settings/repository/hosts/RepositoryHostSetupEditForm.tsx:76 `try`/`finally` without `catch` is not supported by React Compiler
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/sidebar/workspace-card/activity/WorktreeCardAgents.tsx: 1 bailout(s), baseline allows 0.
+  src/renderer/src/components/sidebar/workspace-card/activity/WorktreeCardAgents.tsx:131 React rule suppression prevents optimization
+    Fix: Remove the react-hooks lint suppression and satisfy the rule.
+::error::src/renderer/src/components/status-bar/updates/AgentCliUpdateStatusSegment.tsx: 1 bailout(s), baseline allows 0.
+  src/renderer/src/components/status-bar/updates/AgentCliUpdateStatusSegment.tsx:51 `try`/`finally` without `catch` is not supported by React Compiler
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/tavro-tools/ImageApiSettings.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/tavro-tools/ImageApiSettings.tsx:123 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/tavro-tools/ImageApiSettings.tsx:145 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/tavro-tools/ImageStudioPage.tsx: 6 bailout(s), baseline allows 0.
+  src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:88 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:110 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:189 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:93 Existing memoization could not be preserved
+    Fix: Make the useMemo/useCallback deps list exactly what the callback reads.
+  src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:115 Existing memoization could not be preserved
+    Fix: Make the useMemo/useCallback deps list exactly what the callback reads.
+  src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:135 Existing memoization could not be preserved
+    Fix: Make the useMemo/useCallback deps list exactly what the callback reads.
+::error::src/renderer/src/components/tavro-tools/KnowledgePage.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/tavro-tools/KnowledgePage.tsx:121 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/tavro-tools/KnowledgePage.tsx:152 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/tavro-tools/KnowledgeReading.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/tavro-tools/KnowledgeReading.tsx:69 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/tavro-tools/KnowledgeReading.tsx:58 (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+    Fix: Fix or isolate the pattern so the function compiles.
+::error::src/renderer/src/components/ui/effort-slider.tsx: 1 bailout(s), baseline allows 0.
+  src/renderer/src/components/ui/effort-slider.tsx:72 Cannot access refs during render
+    Fix: Read the ref in an effect or event handler, or keep the value in state.
+
+react-compiler-compat ratchet failed (11117 files, 28.6s).
+
+✗ 14 of 31 check(s) failed in 41.3s: agent-status-map-ratchet, focus-read-ratchet, layout-writer-ratchets, max-lines-ratchet, legacy-relay-fence-ratchet, recurring-timer-ratchet, workspace-record-read-ratchet, main-blocking-api-ratchet, localization coverage, localization catalogs, dead design-system classes, import boundaries, localization extraction, react-compiler-compat-ratchet
+[ELIFECYCLE] Command failed with exit code 1.

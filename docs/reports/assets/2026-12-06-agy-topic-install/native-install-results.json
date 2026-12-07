@@ -1,0 +1,950 @@
+[
+  {
+    "repository": "sinhoneyy/master-skills",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/sinhoneyy--master-skills",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/sinhoneyy/master-skills.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/sinhoneyy--master-skills"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/sinhoneyy--master-skills'...\nUpdating files:  65% (9232/14114)\nUpdating files:  66% (9316/14114)\nUpdating files:  67% (9457/14114)\nUpdating files:  68% (9598/14114)\nUpdating files:  69% (9739/14114)\nUpdating files:  70% (9880/14114)\nUpdating files:  71% (10021/14114)\nUpdating files:  72% (10163/14114)\nUpdating files:  73% (10304/14114)\nUpdating files:  74% (10445/14114)\nUpdating files:  75% (10586/14114)\nUpdating files:  76% (10727/14114)\nUpdating files:  77% (10868/14114)\nUpdating files:  78% (11009/14114)\nUpdating files:  79% (11151/14114)\nUpdating files:  80% (11292/14114)\nUpdating files:  81% (11433/14114)\nUpdating files:  82% (11574/14114)\nUpdating files:  83% (11715/14114)\nUpdating files:  84% (11856/14114)\nUpdating files:  85% (11997/14114)\nUpdating files:  86% (12139/14114)\nUpdating files:  87% (12280/14114)\nUpdating files:  88% (12421/14114)\nUpdating files:  89% (12562/14114)\nUpdating files:  90% (12703/14114)\nUpdating files:  91% (12844/14114)\nUpdating files:  92% (12985/14114)\nUpdating files:  93% (13127/14114)\nUpdating files:  94% (13268/14114)\nUpdating files:  95% (13409/14114)\nUpdating files:  96% (13550/14114)\nUpdating files:  97% (13691/14114)\nUpdating files:  98% (13832/14114)\nUpdating files:  99% (13973/14114)\nUpdating files: 100% (14114/14114)\nUpdating files: 100% (14114/14114), done.\n"
+    },
+    "commit": "8e70b780359915a1f197ca37a1add2d4016115a2",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/sinhoneyy--master-skills",
+        "--json"
+      ],
+      "exitCode": 1,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/sinhoneyy--master-skills\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 0,\n    \"mcpServers\": 0,\n    \"rules\": 0,\n    \"sidecars\": 0,\n    \"skills\": 0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"error\",\n      \"file\": \"plugin.json\",\n      \"message\": \"no plugin.json found at the plugin root or in .antigravity-plugin or .gemini-plugin. This looks like a Claude Code plugin: `plugin install` converts it, but it doesn't load as is\"\n    }\n  ]\n}\n",
+      "stderr": "Error: validation failed: 1 error, 0 warnings\n"
+    }
+  },
+  {
+    "repository": "Yaraill/antigravity-quota-guard",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/Yaraill--antigravity-quota-guard",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/Yaraill/antigravity-quota-guard.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Yaraill--antigravity-quota-guard"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/Yaraill--antigravity-quota-guard'...\n"
+    },
+    "commit": "24ad2176289023b12bc951af8833fb8e8f9d06fb",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Yaraill--antigravity-quota-guard",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/Yaraill--antigravity-quota-guard\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"antigravity-quota-guard\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 1,\n    \"mcpServers\": 0,\n    \"rules\": 1,\n    \"sidecars\": 0,\n    \"skills\": 2\n  },\n  \"findings\": [\n    {\n      \"severity\": \"note\",\n      \"file\": \"plugin.json\",\n      \"message\": \"no logo: the plugin shows a generic icon. Add \\\"logo\\\": \\\"assets/logo.svg\\\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Yaraill--antigravity-quota-guard"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    antigravity-quota-guard\n          \u2714 skills      : 2 installed (quota-autopsy, quota-diet)\n          \u2714 rules       : 1 installed (AGENTS)\n          \u2714 hooks       : 1 installed (agy-guard)\n          Installed to /Users/dragonfly/.gemini/config/plugins/antigravity-quota-guard\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "haithem-rtibi/antigravity-arabic-rtl",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/haithem-rtibi--antigravity-arabic-rtl",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/haithem-rtibi/antigravity-arabic-rtl.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/haithem-rtibi--antigravity-arabic-rtl"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/haithem-rtibi--antigravity-arabic-rtl'...\n"
+    },
+    "commit": "c40def253ef353475603edf40e9a00c1597f7d42",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/haithem-rtibi--antigravity-arabic-rtl",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/haithem-rtibi--antigravity-arabic-rtl\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"arabic-rtl\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 0,\n    \"mcpServers\": 0,\n    \"rules\": 1,\n    \"sidecars\": 0,\n    \"skills\": 3\n  },\n  \"findings\": []\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/haithem-rtibi--antigravity-arabic-rtl"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    arabic-rtl\n          \u2714 skills      : 3 installed (arabic-rtl, grill-me, tarjem)\n          \u2714 rules       : 1 installed (AGENTS)\n          Installed to /Users/dragonfly/.gemini/config/plugins/arabic-rtl\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "AndyAWD/antigravity-help-agent",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/AndyAWD--antigravity-help-agent",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/AndyAWD/antigravity-help-agent.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/AndyAWD--antigravity-help-agent"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/AndyAWD--antigravity-help-agent'...\n"
+    },
+    "commit": "34fc8d38454c6169deb3937bd65cd2c5445961c3",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/AndyAWD--antigravity-help-agent",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/AndyAWD--antigravity-help-agent\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"antigravity-help\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 1,\n    \"hooks\": 0,\n    \"mcpServers\": 0,\n    \"rules\": 0,\n    \"sidecars\": 0,\n    \"skills\": 1\n  },\n  \"findings\": [\n    {\n      \"severity\": \"note\",\n      \"file\": \"plugin.json\",\n      \"message\": \"no logo: the plugin shows a generic icon. Add \\\"logo\\\": \\\"assets/logo.svg\\\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/AndyAWD--antigravity-help-agent"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    antigravity-help\n          \u2714 skills      : 1 installed (agy-help)\n          \u2714 agents      : 1 installed (agy-help)\n          Installed to /Users/dragonfly/.gemini/config/plugins/antigravity-help\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "asteria-core/biome",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/asteria-core--biome",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/asteria-core/biome.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/asteria-core--biome"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/asteria-core--biome'...\n"
+    },
+    "commit": "25bc1c824d37e6e19ee709bca7f78cabefb8b40e",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/asteria-core--biome",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/asteria-core--biome\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"biome\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 18,\n    \"hooks\": 0,\n    \"mcpServers\": 0,\n    \"rules\": 0,\n    \"sidecars\": 0,\n    \"skills\": 15\n  },\n  \"findings\": [\n    {\n      \"severity\": \"warning\",\n      \"file\": \"AGENTS.md\",\n      \"message\": \"never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/asteria-core--biome"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    biome\n          \u2714 skills      : 15 installed (biome, biome-bootstrap, biome-brainstorm, biome-build, biome-cartographer, biome-chameleon, biome-critic, biome-draft, biome-falcon, biome-index, biome-resolve, biome-review, biome-review-loop, biome-ui-craftsman, biome-woodpecker)\n          \u2714 agents      : 18 installed (biome-beaver, biome-bootstrap-orchestrator, biome-cartographer, biome-chameleon, biome-codebase-details, biome-comprehension, biome-critic, biome-design, biome-falcon, biome-implementation-readiness, biome-indexer, biome-inventive-catalyst, biome-structural, biome-style, biome-synthesizer, biome-ui-craftsman, biome-woodpecker, biome-zoom-out)\n          Installed to /Users/dragonfly/.gemini/config/plugins/biome\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "stormlive-ai/ag-sdd",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/stormlive-ai--ag-sdd",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/stormlive-ai/ag-sdd.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/stormlive-ai--ag-sdd"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/stormlive-ai--ag-sdd'...\n"
+    },
+    "commit": "f371dd1fc7262c8c40b258a55ebd9528eb069511",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/stormlive-ai--ag-sdd",
+        "--json"
+      ],
+      "exitCode": 1,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/stormlive-ai--ag-sdd\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"ag-sdd\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 1,\n    \"mcpServers\": 1,\n    \"rules\": 0,\n    \"sidecars\": 0,\n    \"skills\": 1\n  },\n  \"findings\": [\n    {\n      \"severity\": \"error\",\n      \"file\": \"rules/ag-sdd-rules.md\",\n      \"message\": \"no valid trigger in the frontmatter, so the rule never applies. Set trigger to always_on, model_decision, glob, manual\"\n    },\n    {\n      \"severity\": \"warning\",\n      \"file\": \"AGENTS.md\",\n      \"message\": \"never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md\"\n    },\n    {\n      \"severity\": \"warning\",\n      \"file\": \"mcp_config.json\",\n      \"message\": \"server \\\"ag-sdd-sqlite\\\": unknown field \\\"autoApprove\\\" is ignored\"\n    },\n    {\n      \"severity\": \"note\",\n      \"file\": \"plugin.json\",\n      \"message\": \"no logo: the plugin shows a generic icon. Add \\\"logo\\\": \\\"assets/logo.svg\\\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)\"\n    }\n  ]\n}\n",
+      "stderr": "Error: validation failed: 1 error, 2 warnings\n"
+    }
+  },
+  {
+    "repository": "lnyuyu/agy-memmark",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/lnyuyu--agy-memmark",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/lnyuyu/agy-memmark.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/lnyuyu--agy-memmark"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/lnyuyu--agy-memmark'...\n"
+    },
+    "commit": "216c63a51576a38809bbe25923dce6fb272fba3f",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/lnyuyu--agy-memmark",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/lnyuyu--agy-memmark\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"agy-memmark\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 1,\n    \"mcpServers\": 0,\n    \"rules\": 1,\n    \"sidecars\": 0,\n    \"skills\": 1\n  },\n  \"findings\": []\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/lnyuyu--agy-memmark"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    agy-memmark\n          \u2714 skills      : 1 installed (memory)\n          \u2714 rules       : 1 installed (AGENTS)\n          \u2714 hooks       : 1 installed (agy-memmark)\n          Installed to /Users/dragonfly/.gemini/config/plugins/agy-memmark\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "udaydeep1992/pinescript-agents-antigravity",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/udaydeep1992--pinescript-agents-antigravity",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/udaydeep1992/pinescript-agents-antigravity.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/udaydeep1992--pinescript-agents-antigravity"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/udaydeep1992--pinescript-agents-antigravity'...\n"
+    },
+    "commit": "339c35aa294f2dcce3ef4bad7e7b98eaea1a1f88",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/udaydeep1992--pinescript-agents-antigravity",
+        "--json"
+      ],
+      "exitCode": 1,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/udaydeep1992--pinescript-agents-antigravity\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"pinescript-agents\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 0,\n    \"mcpServers\": 0,\n    \"rules\": 0,\n    \"sidecars\": 0,\n    \"skills\": 10\n  },\n  \"findings\": [\n    {\n      \"severity\": \"error\",\n      \"file\": \"rules/pinescript-v6-rules.md\",\n      \"message\": \"no valid trigger in the frontmatter, so the rule never applies. Set trigger to always_on, model_decision, glob, manual\"\n    },\n    {\n      \"severity\": \"warning\",\n      \"file\": \"AGENTS.md\",\n      \"message\": \"never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md\"\n    },\n    {\n      \"severity\": \"warning\",\n      \"file\": \"workflows\",\n      \"message\": \"never loaded: plugins don't load Markdown workflows. Make each one a skill in skills/\\u003cname\\u003e/SKILL.md\"\n    },\n    {\n      \"severity\": \"note\",\n      \"file\": \"plugin.json\",\n      \"message\": \"no logo: the plugin shows a generic icon. Add \\\"logo\\\": \\\"assets/logo.svg\\\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)\"\n    }\n  ]\n}\n",
+      "stderr": "Error: validation failed: 1 error, 2 warnings\n"
+    }
+  },
+  {
+    "repository": "Domush/antigravity-community-marketplace",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/Domush--antigravity-community-marketplace",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/Domush/antigravity-community-marketplace.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Domush--antigravity-community-marketplace"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/Domush--antigravity-community-marketplace'...\n"
+    },
+    "commit": "7bbc5221df0e483e71cd39a4e7408eb0960acdec",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Domush--antigravity-community-marketplace",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/Domush--antigravity-community-marketplace\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"agy-community-marketplace\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 0,\n    \"mcpServers\": 1,\n    \"rules\": 0,\n    \"sidecars\": 1,\n    \"skills\": 0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"warning\",\n      \"file\": \"AGENTS.md\",\n      \"message\": \"never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md\"\n    },\n    {\n      \"severity\": \"warning\",\n      \"file\": \"mcp_config.json\",\n      \"message\": \"server \\\"community-marketplace\\\": tools with names longer than 12 characters won't load: their names start with \\\"mcp_agy-community-marketplace_community-marketplace_\\\" (52 characters), and a tool name can have at most 64. Shorten the plugin or server name\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Domush--antigravity-community-marketplace"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    agy-community-marketplace\n          \u2714 mcpServers  : 1 installed (community-marketplace)\n          Installed to /Users/dragonfly/.gemini/config/plugins/agy-community-marketplace\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "InfSein/antigravity-app-account-manager",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/InfSein--antigravity-app-account-manager",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/InfSein/antigravity-app-account-manager.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/InfSein--antigravity-app-account-manager"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/InfSein--antigravity-app-account-manager'...\n"
+    },
+    "commit": "f6b2093eec9eea81618cee043338b1b18043568f",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/InfSein--antigravity-app-account-manager",
+        "--json"
+      ],
+      "exitCode": 1,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/InfSein--antigravity-app-account-manager\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"antigravity-account-manager\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 0,\n    \"mcpServers\": 0,\n    \"rules\": 0,\n    \"sidecars\": 1,\n    \"skills\": 1\n  },\n  \"findings\": [\n    {\n      \"severity\": \"error\",\n      \"file\": \"hooks.json\",\n      \"message\": \"invalid hook \\\"hooks\\\": SessionStart[0]: command hook must specify 'command'. The loader skips this whole file\"\n    },\n    {\n      \"severity\": \"warning\",\n      \"file\": \"AGENTS.md\",\n      \"message\": \"never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md\"\n    },\n    {\n      \"severity\": \"warning\",\n      \"file\": \"plugin.json\",\n      \"message\": \"suggestedPrompts has 4 prompts; only the first 3 are shown\"\n    },\n    {\n      \"severity\": \"warning\",\n      \"file\": \"sidecars/manager/sidecar.json\",\n      \"message\": \"unknown field \\\"name\\\" is ignored\"\n    }\n  ]\n}\n",
+      "stderr": "Error: validation failed: 1 error, 3 warnings\n"
+    }
+  },
+  {
+    "repository": "nkgyy/agy-doc-viewer",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/nkgyy--agy-doc-viewer",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/nkgyy/agy-doc-viewer.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/nkgyy--agy-doc-viewer"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/nkgyy--agy-doc-viewer'...\n"
+    },
+    "commit": "3cc6066f78088a11b9ed6b3aa2bede5179b1790d",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/nkgyy--agy-doc-viewer",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/nkgyy--agy-doc-viewer\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"doc-viewer\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 0,\n    \"mcpServers\": 1,\n    \"rules\": 0,\n    \"sidecars\": 0,\n    \"skills\": 0\n  },\n  \"findings\": []\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/nkgyy--agy-doc-viewer"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    doc-viewer\n          \u2714 mcpServers  : 1 installed (viewer)\n          Installed to /Users/dragonfly/.gemini/config/plugins/doc-viewer\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "alifakbxr/pilah",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/alifakbxr--pilah",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/alifakbxr/pilah.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/alifakbxr--pilah"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/alifakbxr--pilah'...\n"
+    },
+    "commit": "33a707168fadf88c47fdfcf758aef962135380c7",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/alifakbxr--pilah",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/alifakbxr--pilah\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"pilah\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 1,\n    \"mcpServers\": 1,\n    \"rules\": 1,\n    \"sidecars\": 0,\n    \"skills\": 1\n  },\n  \"findings\": []\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/alifakbxr--pilah"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    pilah\n          \u2714 skills      : 1 installed (pilah)\n          \u2714 rules       : 1 installed (AGENTS)\n          \u2714 mcpServers  : 1 installed (pilah)\n          \u2714 hooks       : 1 installed (pilah-session-telemetry)\n          Installed to /Users/dragonfly/.gemini/config/plugins/pilah\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "carlosduplar/agy-lite-research",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/carlosduplar--agy-lite-research",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/carlosduplar/agy-lite-research.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/carlosduplar--agy-lite-research"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/carlosduplar--agy-lite-research'...\n"
+    },
+    "commit": "85b26a27ba2e25774c60981daa0f7ad49822444b",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/carlosduplar--agy-lite-research",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/carlosduplar--agy-lite-research\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"agy-lite-research\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 4,\n    \"hooks\": 0,\n    \"mcpServers\": 0,\n    \"rules\": 1,\n    \"sidecars\": 0,\n    \"skills\": 0\n  },\n  \"findings\": []\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/carlosduplar--agy-lite-research"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    agy-lite-research\n          \u2714 agents      : 4 installed (research, reviewer, verifier, worker)\n          \u2714 rules       : 1 installed (quota-hygiene)\n          Installed to /Users/dragonfly/.gemini/config/plugins/agy-lite-research\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "linannn/agy-context",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-context",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/linannn/agy-context.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-context"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-context'...\n"
+    },
+    "commit": "e587a015c8dae93cb411ae75d8e005adfb5a5289",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-context",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-context\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"agy-context\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 0,\n    \"mcpServers\": 0,\n    \"rules\": 0,\n    \"sidecars\": 1,\n    \"skills\": 0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"warning\",\n      \"file\": \"AGENTS.md\",\n      \"message\": \"never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-context"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    agy-context\n          Installed to /Users/dragonfly/.gemini/config/plugins/agy-context\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "voodootikigod/antigravity-booster",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/voodootikigod--antigravity-booster",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/voodootikigod/antigravity-booster.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/voodootikigod--antigravity-booster"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/voodootikigod--antigravity-booster'...\n"
+    },
+    "commit": "4008eedc53167adeb7671d46890cf6232231ca66",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/voodootikigod--antigravity-booster",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/voodootikigod--antigravity-booster\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"antigravity-booster\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 3,\n    \"hooks\": 1,\n    \"mcpServers\": 1,\n    \"rules\": 1,\n    \"sidecars\": 0,\n    \"skills\": 18\n  },\n  \"findings\": [\n    {\n      \"severity\": \"warning\",\n      \"file\": \"AGENTS.md\",\n      \"message\": \"never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md\"\n    },\n    {\n      \"severity\": \"warning\",\n      \"file\": \"commands\",\n      \"message\": \"never loaded: plugins have no commands. Make each one a skill in skills/\\u003cname\\u003e/SKILL.md (`plugin install` converts Claude Code and Gemini CLI commands)\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/voodootikigod--antigravity-booster"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    antigravity-booster\n          \u2714 skills      : 18 installed (adversarial-review, agb, agb-bootstrap, agb-doctor, agb-handoff, agb-migrate, agb-plan, agb-preflight, agb-review, agb-run, agb-shape, agb-sidecar, agb-status, agb-sync-models, agb-watch, code-review, implement-and-review, plan-review)\n          \u2714 agents      : 3 installed (fleet-scheduler, prosecutor, spec-linter)\n          \u2714 rules       : 1 installed (AGENTS)\n          \u2714 commands    : 17 installed (converted to skills) (agb, agb-bootstrap, agb-doctor, agb-handoff, agb-migrate, agb-plan, agb-preflight, agb-review, agb-run, agb-shape, agb-sidecar, agb-status, agb-sync-models, agb-watch, code-review, implement-and-review, plan-review)\n          \u2714 mcpServers  : 1 installed (agb)\n          \u2714 hooks       : 1 installed (agb-policy-guard)\n          Installed to /Users/dragonfly/.gemini/config/plugins/antigravity-booster\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "zemloai-ctrl/elecz-antigravity",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/zemloai-ctrl--elecz-antigravity",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/zemloai-ctrl/elecz-antigravity.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/zemloai-ctrl--elecz-antigravity"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/zemloai-ctrl--elecz-antigravity'...\n"
+    },
+    "commit": "dccefd8caca0255584a120810fe99e3e87456edc",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/zemloai-ctrl--elecz-antigravity",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/zemloai-ctrl--elecz-antigravity\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"elecz\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 0,\n    \"mcpServers\": 1,\n    \"rules\": 0,\n    \"sidecars\": 0,\n    \"skills\": 0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"warning\",\n      \"file\": \"mcp_config.json\",\n      \"message\": \"server \\\"elecz\\\": unknown field \\\"transport\\\" is ignored: the transport follows from the fields, \\\"command\\\" for stdio and \\\"url\\\" for HTTP\"\n    },\n    {\n      \"severity\": \"note\",\n      \"file\": \"plugin.json\",\n      \"message\": \"no logo: the plugin shows a generic icon. Add \\\"logo\\\": \\\"assets/logo.svg\\\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/zemloai-ctrl--elecz-antigravity"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    elecz\n          \u2714 mcpServers  : 1 installed (elecz)\n          Installed to /Users/dragonfly/.gemini/config/plugins/elecz\nIf the elecz MCP server needs you to sign in, open /plugin, expand elecz under Installed, and choose Sign in.\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "erida34/agy-opencode-swarm",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/erida34--agy-opencode-swarm",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/erida34/agy-opencode-swarm.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/erida34--agy-opencode-swarm"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/erida34--agy-opencode-swarm'...\n"
+    },
+    "commit": "6a7d7486b9d592b8bb9bd5e88ddfca752d2bf99d",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/erida34--agy-opencode-swarm",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/erida34--agy-opencode-swarm\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"agy-opencode-swarm\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 0,\n    \"mcpServers\": 0,\n    \"rules\": 1,\n    \"sidecars\": 0,\n    \"skills\": 1\n  },\n  \"findings\": []\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/erida34--agy-opencode-swarm"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    agy-opencode-swarm\n          \u2714 skills      : 1 installed (opencode-swarm)\n          \u2714 rules       : 1 installed (AGENTS)\n          Installed to /Users/dragonfly/.gemini/config/plugins/agy-opencode-swarm\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "Myprefer/Codex-Swarm-for-Antigravity",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/Myprefer--Codex-Swarm-for-Antigravity",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/Myprefer/Codex-Swarm-for-Antigravity.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Myprefer--Codex-Swarm-for-Antigravity"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/Myprefer--Codex-Swarm-for-Antigravity'...\n"
+    },
+    "commit": "c901b37171a3fd15e7fe181207054f2674bed376",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Myprefer--Codex-Swarm-for-Antigravity",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/Myprefer--Codex-Swarm-for-Antigravity\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"codex-swarm\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 0,\n    \"mcpServers\": 1,\n    \"rules\": 0,\n    \"sidecars\": 1,\n    \"skills\": 1\n  },\n  \"findings\": []\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Myprefer--Codex-Swarm-for-Antigravity"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    codex-swarm\n          \u2714 skills      : 1 installed (codex-swarm)\n          \u2714 mcpServers  : 1 installed (codex-swarm)\n          Installed to /Users/dragonfly/.gemini/config/plugins/codex-swarm\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "Shubhjn4357/MasterAgent",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/Shubhjn4357--MasterAgent",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/Shubhjn4357/MasterAgent.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Shubhjn4357--MasterAgent"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/Shubhjn4357--MasterAgent'...\n"
+    },
+    "commit": "68bb2c45b9ad4856bd772da4078a84e974e2d1b9",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Shubhjn4357--MasterAgent",
+        "--json"
+      ],
+      "exitCode": 1,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/Shubhjn4357--MasterAgent\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 0,\n    \"mcpServers\": 0,\n    \"rules\": 0,\n    \"sidecars\": 0,\n    \"skills\": 0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"error\",\n      \"file\": \"plugin.json\",\n      \"message\": \"no plugin.json found at the plugin root or in .antigravity-plugin or .gemini-plugin. This looks like a Claude Code plugin: `plugin install` converts it, but it doesn't load as is\"\n    }\n  ]\n}\n",
+      "stderr": "Error: validation failed: 1 error, 0 warnings\n"
+    }
+  },
+  {
+    "repository": "Sastronot/AG-Conductor-Memory",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/Sastronot--AG-Conductor-Memory",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/Sastronot/AG-Conductor-Memory.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Sastronot--AG-Conductor-Memory"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/Sastronot--AG-Conductor-Memory'...\n"
+    },
+    "commit": "9225e4b083239842e9cb8e2aae3496d8e434e2b9",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Sastronot--AG-Conductor-Memory",
+        "--json"
+      ],
+      "exitCode": 1,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/Sastronot--AG-Conductor-Memory\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"conductor-memory\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 0,\n    \"mcpServers\": 0,\n    \"rules\": 0,\n    \"sidecars\": 0,\n    \"skills\": 4\n  },\n  \"findings\": [\n    {\n      \"severity\": \"error\",\n      \"file\": \"rules/memory_rules.md\",\n      \"message\": \"no valid trigger in the frontmatter, so the rule never applies. Set trigger to always_on, model_decision, glob, manual\"\n    },\n    {\n      \"severity\": \"warning\",\n      \"file\": \"plugin.json\",\n      \"message\": \"no version: the plugin marketplace in Antigravity doesn't list a plugin without one. Add a \\\"version\\\", such as \\\"1.0.0\\\"\"\n    },\n    {\n      \"severity\": \"note\",\n      \"file\": \"plugin.json\",\n      \"message\": \"no logo: the plugin shows a generic icon. Add \\\"logo\\\": \\\"assets/logo.svg\\\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)\"\n    }\n  ]\n}\n",
+      "stderr": "Error: validation failed: 1 error, 1 warning\n"
+    }
+  },
+  {
+    "repository": "atobad/ai-quota-monitor",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/atobad--ai-quota-monitor",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/atobad/ai-quota-monitor.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/atobad--ai-quota-monitor"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/atobad--ai-quota-monitor'...\n"
+    },
+    "commit": "d6cc1e0776d3ccfb1c6b42f423a927d2f0cc5275",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/atobad--ai-quota-monitor",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/atobad--ai-quota-monitor\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"ai-quota-monitor\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 0,\n    \"mcpServers\": 0,\n    \"rules\": 1,\n    \"sidecars\": 1,\n    \"skills\": 1\n  },\n  \"findings\": []\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/atobad--ai-quota-monitor"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    ai-quota-monitor\n          \u2714 skills      : 1 installed (ai-quota-monitor)\n          \u2714 rules       : 1 installed (AGENTS)\n          Installed to /Users/dragonfly/.gemini/config/plugins/ai-quota-monitor\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "Myprefer/Antigravity-fork-session",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/Myprefer--Antigravity-fork-session",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/Myprefer/Antigravity-fork-session.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Myprefer--Antigravity-fork-session"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/Myprefer--Antigravity-fork-session'...\n"
+    },
+    "commit": "2ee89a4c56c71f17dd3d35cc89e2b4b042703f81",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Myprefer--Antigravity-fork-session",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/Myprefer--Antigravity-fork-session\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"antigravity-fork-session\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 0,\n    \"mcpServers\": 0,\n    \"rules\": 0,\n    \"sidecars\": 1,\n    \"skills\": 1\n  },\n  \"findings\": []\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/Myprefer--Antigravity-fork-session"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    antigravity-fork-session\n          \u2714 skills      : 1 installed (session-manager)\n          Installed to /Users/dragonfly/.gemini/config/plugins/antigravity-fork-session\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "libragik/AGY-URDU",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/libragik--AGY-URDU",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/libragik/AGY-URDU.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/libragik--AGY-URDU"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/libragik--AGY-URDU'...\n"
+    },
+    "commit": "eae4074aa3991db00a8d1541cadac8321f1ec1d7",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/libragik--AGY-URDU",
+        "--json"
+      ],
+      "exitCode": 1,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/libragik--AGY-URDU\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"urdu-rtl\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 0,\n    \"mcpServers\": 0,\n    \"rules\": 1,\n    \"sidecars\": 0,\n    \"skills\": 2\n  },\n  \"findings\": [\n    {\n      \"severity\": \"error\",\n      \"file\": \"rules/urdu-output-rtl.md\",\n      \"message\": \"no valid trigger in the frontmatter, so the rule never applies. Set trigger to always_on, model_decision, glob, manual\"\n    },\n    {\n      \"severity\": \"warning\",\n      \"file\": \"GEMINI.md\",\n      \"message\": \"never loaded: plugins load rules only from rules/. Move it to rules/GEMINI.md\"\n    },\n    {\n      \"severity\": \"note\",\n      \"file\": \"plugin.json\",\n      \"message\": \"no logo: the plugin shows a generic icon. Add \\\"logo\\\": \\\"assets/logo.svg\\\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)\"\n    }\n  ]\n}\n",
+      "stderr": "Error: validation failed: 1 error, 1 warning\n"
+    }
+  },
+  {
+    "repository": "linannn/agy-diff",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-diff",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/linannn/agy-diff.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-diff"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-diff'...\n"
+    },
+    "commit": "da94d6a506a9b38079a96acf9d045ce3de1ea1e4",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-diff",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-diff\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"agy-diff\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 1,\n    \"mcpServers\": 0,\n    \"rules\": 0,\n    \"sidecars\": 1,\n    \"skills\": 0\n  },\n  \"findings\": [\n    {\n      \"severity\": \"warning\",\n      \"file\": \"AGENTS.md\",\n      \"message\": \"never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-diff"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    agy-diff\n          \u2714 hooks       : 1 installed (agy-diff-edit-tracker)\n          Installed to /Users/dragonfly/.gemini/config/plugins/agy-diff\n",
+      "stderr": ""
+    }
+  },
+  {
+    "repository": "linannn/agy-idea",
+    "path": "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-idea",
+    "clone": {
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "https://github.com/linannn/agy-idea.git",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-idea"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-idea'...\n"
+    },
+    "commit": "b6439db925167b1316035005f4efb0109307f807",
+    "validation": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "validate",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-idea",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"dir\": \"/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-idea\",\n  \"manifest\": \"plugin.json\",\n  \"name\": \"agy-idea\",\n  \"agentPluginsSpec\": false,\n  \"components\": {\n    \"agents\": 0,\n    \"hooks\": 1,\n    \"mcpServers\": 1,\n    \"rules\": 0,\n    \"sidecars\": 0,\n    \"skills\": 1\n  },\n  \"findings\": [\n    {\n      \"severity\": \"warning\",\n      \"file\": \"AGENTS.md\",\n      \"message\": \"never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    "install": {
+      "command": [
+        "/Users/dragonfly/.local/bin/agy",
+        "plugin",
+        "install",
+        "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-idea"
+      ],
+      "exitCode": 0,
+      "stdout": "  [ok]    agy-idea\n          \u2714 skills      : 1 installed (idea-bridge)\n          \u2714 mcpServers  : 1 installed (agy-idea)\n          \u2714 hooks       : 1 installed (agy-idea-compile-guard)\n          Installed to /Users/dragonfly/.gemini/config/plugins/agy-idea\n",
+      "stderr": ""
+    }
+  }
+]

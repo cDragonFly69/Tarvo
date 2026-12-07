@@ -5,10 +5,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { Plus, SlidersHorizontal, X } from 'lucide-react-native'
 import { botMcpAppLine } from '../../../src/shared/bots/bot-app-lines'
-import { botMcpAppUrl } from '../../../src/shared/bots/bot-mcp-apps'
 import {
   MCP_SERVER_CATALOG,
   MCP_SERVER_CATALOG_CATEGORIES,
+  mcpServerCatalogSource,
   type McpServerCatalogCategory,
   type McpServerCatalogEntry
 } from '../../../src/shared/mcp-servers/mcp-server-catalog'
@@ -118,9 +118,9 @@ export function MobileMcpAddSheet(props: {
       props.onOpen(added)
       return
     }
-    const source = botMcpAppUrl(entry)
+    const source = mcpServerCatalogSource(entry)
     // A token to paste, or a site to pick: Custom server shows them before Add.
-    if (entry.headers || entry.variable) {
+    if (entry.command !== undefined || entry.headers || entry.variable) {
       setPage({ kind: 'custom', preset: { source, name: entry.id, headers: entry.headers ?? [] } })
       return
     }

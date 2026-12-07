@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "catalogPlatforms": ["darwin", "win32", "linux"],
+  "commandPathRoundTrip": "passed",
+  "skillInstallAndIdempotence": ["cua-driver", "ego-browser"],
+  "nativeMetadataPreserved": [
+    "slug",
+    "context_window",
+    "auto_compact_token_limit",
+    "tool_mode",
+    "multi_agent_v2",
+    "default_subagent_model"
+  ],
+  "modelRequests": 0
+}

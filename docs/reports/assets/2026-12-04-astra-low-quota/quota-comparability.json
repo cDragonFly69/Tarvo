@@ -1,0 +1,40 @@
+{
+  "recordedAt": "2026-12-04T10:53:53.012343+08:00",
+  "primaryWindowComparable": false,
+  "reason": "The final GET occurred after the initial five-hour window had reset; its 0% is not a measurement of this experiment remaining at 2% or a refund.",
+  "experimentStartedAtLocal": "2026-12-04T00:07:02.381000+08:00",
+  "experimentFinishedAtLocal": "2026-12-04T00:09:33.432000+08:00",
+  "lastModelStageFinishedAtLocal": "2026-12-04T00:09:15.190000+08:00",
+  "originalPrimaryResetAtLocal": "2026-12-04T04:43:31+08:00",
+  "delayedReadFinishedAtLocal": "2026-12-04T10:52:35.909000+08:00",
+  "secondsAfterExperimentFinished": 38582.477,
+  "secondsAfterLastModelStage": 38600.719,
+  "duringExperimentUsedPercent": {
+    "primary": [0, 2],
+    "secondary": [16, 16]
+  },
+  "delayedUsedPercent": {
+    "primary": 0,
+    "secondary": 16
+  },
+  "sameWeeklyWindowWithinOneSecondTolerance": true,
+  "automaticApprovalAttempts": [
+    {
+      "outcome": "not_executed",
+      "reason": "Concurrency limit exceeded in automatic review"
+    },
+    {
+      "outcome": "not_executed",
+      "reason": "Automatic review deadline exceeded"
+    },
+    {
+      "outcome": "executed",
+      "httpStatus": 200
+    }
+  ],
+  "defaultIncompleteExport": {
+    "exitCode": 1,
+    "expectedError": "Expected a completed seed and four answer stages",
+    "destinationCreated": false
+  }
+}

@@ -10,6 +10,9 @@ import {
   readAiVaultCliForkLaunchSettings
 } from '@/lib/agent-session/resume/history/ai-vault-session-fork-startup'
 import { launchAiVaultSessionAndReveal } from '@/lib/agent-session/resume/history/launch-ai-vault-session-and-reveal'
+import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
+import { captureAgentTabLaunchContext } from '@/lib/agent-session/launch/pane/agent-tab-launch-context'
+import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import { notifyAiVaultSessionPreparationFailure } from '../../right-sidebar/ai-vault/session-actions/ai-vault-session-launch-feedback'
 import { describeAiVaultCliForkFailure } from '../../right-sidebar/ai-vault/session-actions/ai-vault-session-cli-fork'
 import { matchesWebSessionIntentOwner } from '@/runtime/web-session-tabs-sync/identity/web-runtime-session-environment'
@@ -233,8 +236,28 @@ export async function runNativeChatCliFork(args: {
     }
   } catch (error) {
     if (pending.get(key) === controller) {
+      const message = readIpcErrorMessage(error)
+      const isEmptyConversation =
+        message === 'This chat has no saved conversation to copy.' ||
+        message ===
+          translate(
+            'auto.lib.nativeChatCliFork.noSavedConversation',
+            'This chat has no saved conversation to copy.'
+          )
+      if (isEmptyConversation && !controller.signal.aborted && isCurrent()) {
+        stop()
+        launchAgentInNewTabWithOutcome({
+          requestId: createNonSecureContextUuid(),
+          ...captureAgentTabLaunchContext(subject.workspaceId),
+          agent: args.agent,
+          worktreeId: subject.workspaceId,
+          requestedSurface: 'terminal',
+          activate: true
+        })
+        return
+      }
       notifyAiVaultSessionPreparationFailure(
-        new Error(readIpcErrorMessage(error)),
+        new Error(message),
         args.agent,
         describeAiVaultCliForkFailure
       )

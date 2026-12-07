@@ -19,6 +19,7 @@ import type {
   RateLimitsApi
 } from './api/agent-usage/agent-usage-api'
 import type { AiVaultApi } from './api/ai-vault/ai-vault-api'
+import type { MuyuEnvironmentCheckApi } from './api/muyu-environment-check/environment-check-api'
 import type { AppApi, E2EApi, PlatformApi } from './api/app-api'
 import type { AutomationsApi } from './api/automations/automation-api'
 import type { BrowserApi } from './api/browser/browser-api'
@@ -140,6 +141,7 @@ export type PreloadApi = {
   telemetryAcknowledgeBanner: TelemetryApi['telemetryAcknowledgeBanner']
   settings: SettingsApi
   dshPurge: DshPurgeApi
+  environmentCheck: MuyuEnvironmentCheckApi
   agentAwake: AgentAwakeApi
   localhostWorktreeLabels: LocalhostWorktreeLabelsApi
   keybindings: KeybindingsApi

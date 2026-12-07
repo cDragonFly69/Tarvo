@@ -1,0 +1,14 @@
+[
+  {
+    "path": "src/renderer/src/components/status-bar/usage/ProviderQuotaRing.tsx",
+    "sha256": "a42c676f68ad9a21c378f4ba851905e96c06fcf5f80f518a391b782dd0590fb9"
+  },
+  {
+    "path": "src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.tsx",
+    "sha256": "70aeee6dd5202b1caeebababd71f49fc457e1324a02a89158c3e86aebb0babc7"
+  },
+  {
+    "path": "src/renderer/src/components/provider-accounts/GoogleAccountAvatars.fixture.tsx",
+    "sha256": "6015a061f211839eb3bcf0f0dd79096e8cb43d0e3bb63868e370baf37d06a02a"
+  }
+]

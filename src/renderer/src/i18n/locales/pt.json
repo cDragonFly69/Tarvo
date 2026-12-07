@@ -22127,7 +22127,11 @@
         "loadingBotChats": "Carregando os chats de {{name}}…",
         "noMatchingChats": "Nenhum chat correspondente",
         "noOtherChats": "Nenhum outro chat",
-        "retryChats": "Tentar novamente"
+        "retryChats": "Tentar novamente",
+        "dshPurge": "DSH Purge",
+        "dshPurgeToggle": "DSH Purge toggle",
+        "dshPurgeActions": "DSH Purge actions",
+        "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
         "exitCode": "saída {{value0}}",
@@ -23590,7 +23594,22 @@
         "titleCanContinueNow": "{{agent}} já pode continuar",
         "turnOnAutoContinue": "Continuar automaticamente na redefinição"
       },
+      "usageRecovery": {
+        "autoStopped": "A continuação automática foi interrompida. Confira a última resposta antes de continuar manualmente.",
+        "behavior": "Quando a cota for recuperada",
+        "automatic": "Continuar ao recuperar a cota",
+        "manual": "Continuar manualmente",
+        "continueExplanation": "Verifique a cota e continue de onde a tarefa parou. Você também pode trocar de API ou modelo primeiro.",
+        "waiting": "Continua somente após confirmar a cota disponível. Você pode mudar para manual a qualquer momento.",
+        "manualHint": "A tarefa permanece pausada. Continue quando a cota for recuperada ou troque de API ou modelo primeiro.",
+        "reserveTitle": "Pausado para preservar 1% da cota",
+        "switchModel": "Trocar API ou modelo",
+        "pausedTitle": "Pausado no limite de uso",
+        "expectedReset": "Redefinição prevista: {{time}}",
+        "confirmRecovery": "É necessário confirmar a cota disponível antes de continuar"
+      },
       "usageLimitAutoContinue": {
+        "changeFailed": "Não foi possível alterar a continuação automática. Tente novamente.",
         "cancelFailed": "Não foi possível cancelar a continuação automática. Tente novamente.",
         "scheduled": "Tavro continuará este bate-papo às {{time}}."
       },
@@ -28922,6 +28941,29 @@
       "badAddCommand": "Verifique o comando mcp add: um nome e uma URL ou um comando.",
       "badJson": "Verifique o JSON colado: ele não pode ser analisado.",
       "none": "O Tavro não encontrou nenhum servidor que possa adicionar. Servidores SSE, servidores com cliente OAuth próprio ou filtros de ferramentas e valores lidos do ambiente (${VAR}) não são suportados."
+    }
+  },
+  "t3Usage": {
+    "source": {
+      "usageLog": "Usage log",
+      "antigravityScope": "Antigravity totals cover Tavro-managed sessions only. Unreported tokens and costs are not estimated.",
+      "logUnknown": "Not reported",
+      "logDescription": "Latest 200 records within 48 hours. Updates when the runtime reports usage; totals are not a subscription bill.",
+      "logFailed": "Usage log could not be refreshed: {{providers}}. Last confirmed records are retained.",
+      "logLoading": "Reading usage records…",
+      "logEmpty": "No usage records in this scope. Enable tracking for the provider; records appear when it reports usage.",
+      "logTime": "Time",
+      "logProvider": "Provider",
+      "logSession": "Session",
+      "logModel": "Model",
+      "logInput": "Uncached input",
+      "logOutput": "Output",
+      "logCache": "Cache read",
+      "logWrite": "Cache write",
+      "logTotal": "Total tokens",
+      "logCost": "Reported cost",
+      "antigravityMissing": "{{count}} Antigravity records have no reported token consumption.",
+      "unpricedUsage": "Costs were not reported. Switch to tokens to view measured consumption."
     }
   }
 }

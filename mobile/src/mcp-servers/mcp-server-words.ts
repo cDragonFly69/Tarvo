@@ -44,7 +44,10 @@ export function mcpCatalogEntryOf(
   return (
     MCP_SERVER_CATALOG.find((entry) => entry.id === server.name) ??
     MCP_SERVER_CATALOG.find(
-      (entry) => !entry.variable && botToolSubtitle({ detail: entry.url, remote: true }) === host
+      (entry) =>
+        entry.url !== undefined &&
+        !entry.variable &&
+        botToolSubtitle({ detail: entry.url, remote: true }) === host
     )
   )
 }

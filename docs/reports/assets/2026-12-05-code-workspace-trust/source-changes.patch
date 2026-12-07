@@ -1,0 +1,215 @@
+diff --git a/src/main/code-workbench/code-server-process.ts b/src/main/code-workbench/code-server-process.ts
+index 3b3cecef4..4b12c2441 100644
+--- a/src/main/code-workbench/code-server-process.ts
++++ b/src/main/code-workbench/code-server-process.ts
+@@ -22,9 +22,10 @@ export function startCodeServerProcess(
+   signal: AbortSignal,
+   onExit: () => void,
+   sessionId: string,
+-  socketPath: string
++  socketPath: string,
++  port = 0
+ ): CodeServerProcess {
+-  const args = codeServerArguments(runtime, root, sessionId, socketPath)
++  const args = codeServerArguments(runtime, root, sessionId, socketPath, port)
+   const child: ChildProcess = spawnProcess({
+     program: runtime.program,
+     args: [runtime.supervisorEntry, ...args],
+@@ -90,9 +91,21 @@ export function startCodeServerProcess(
+         return
+       }
+       output = `${output}${chunk.toString()}`.slice(-MAX_START_OUTPUT)
++      if (port && output.includes('EADDRINUSE')) {
++        finish(
++          new Error(
++            `The saved Code workspace address 127.0.0.1:${port} is in use. Close the other Code window or release this port, then retry.`
++          )
++        )
++        return
++      }
+       const match = /HTTP server listening on (http:\/\/127\.0\.0\.1:(\d+))\b/.exec(output)
+       if (match && Number(match[2]) > 0 && Number(match[2]) <= 65_535) {
+-        finish(match[1])
++        finish(
++          port && Number(match[2]) !== port
++            ? new Error('The Code workspace address changed unexpectedly.')
++            : match[1]
++        )
+       }
+     }
+     child.stdout?.on('data', receive)
+diff --git a/src/main/code-workbench/code-server-runtime.ts b/src/main/code-workbench/code-server-runtime.ts
+index c8bc1f0f0..aa5527942 100644
+--- a/src/main/code-workbench/code-server-runtime.ts
++++ b/src/main/code-workbench/code-server-runtime.ts
+@@ -141,7 +141,8 @@ export function codeServerArguments(
+   runtime: PreparedCodeRuntime,
+   root: string,
+   sessionId: string,
+-  socketPath: string
++  socketPath: string,
++  port = 0
+ ): string[] {
+   return [
+     runtime.entry,
+@@ -150,7 +151,7 @@ export function codeServerArguments(
+     '--config',
+     runtime.configPath,
+     '--bind-addr',
+-    '127.0.0.1:0',
++    `127.0.0.1:${port}`,
+     '--auth',
+     'password',
+     '--cookie-suffix',
+diff --git a/src/main/code-workbench/code-server-session.ts b/src/main/code-workbench/code-server-session.ts
+index 76a7cdc87..aff0a4818 100644
+--- a/src/main/code-workbench/code-server-session.ts
++++ b/src/main/code-workbench/code-server-session.ts
+@@ -19,6 +19,7 @@ import {
+ import { installCodeAuthCookie, loginCodeServer } from './code-server-auth'
+ import { startCodeServerProcess, type CodeServerProcess } from './code-server-process'
+ import { installCodeBridge } from './code-server-install-bridge'
++import { readCodeServerPort, rememberCodeServerOrigin } from './code-server-origin'
+ 
+ export class ManagedCodeSession {
+   readonly controller = new AbortController()
+@@ -95,6 +96,8 @@ export class ManagedCodeSession {
+     this.socketDirectory = socketDirectory
+     this.bridge = bridge
+     signal.throwIfAborted()
++    const port = await readCodeServerPort(runtime.userDataDirectory)
++    signal.throwIfAborted()
+     const password = randomBytes(32).toString('hex')
+     this.server = startCodeServerProcess(
+       runtime,
+@@ -115,10 +118,13 @@ export class ManagedCodeSession {
+           error: 'The local Code server stopped unexpectedly.'
+         }),
+       this.input.sessionId,
+-      join(this.socketDirectory, 'session.sock')
++      join(this.socketDirectory, 'session.sock'),
++      port
+     )
+     this.origin = await this.server.ready
+     signal.throwIfAborted()
++    await rememberCodeServerOrigin(runtime.userDataDirectory, this.origin)
++    signal.throwIfAborted()
+     const cookie = await loginCodeServer(this.origin, password, signal)
+     signal.throwIfAborted()
+     this.removeCookie = await installCodeAuthCookie(this.cookies, this.origin, cookie)
+diff --git a/src/main/code-workbench/code-server-origin.ts b/src/main/code-workbench/code-server-origin.ts
+new file mode 100644
+index 000000000..864c3fc44
+--- /dev/null
++++ b/src/main/code-workbench/code-server-origin.ts
+@@ -0,0 +1,52 @@
++import { randomUUID } from 'node:crypto'
++import { link, readFile, rm, writeFile } from 'node:fs/promises'
++import { join } from 'node:path'
++
++const PORT_FILE = 'workbench-port.json'
++const MAX_PORT = 65_535
++
++export async function readCodeServerPort(userDataDirectory: string): Promise<number> {
++  let contents: string
++  try {
++    contents = await readFile(join(userDataDirectory, PORT_FILE), 'utf8')
++  } catch (error) {
++    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
++      return 0
++    }
++    throw error
++  }
++  const port: unknown = JSON.parse(contents)
++  if (typeof port !== 'number' || !Number.isInteger(port) || port < 1 || port > MAX_PORT) {
++    throw new Error('The saved Code workspace port is invalid.')
++  }
++  return port
++}
++
++export async function rememberCodeServerOrigin(
++  userDataDirectory: string,
++  origin: string
++): Promise<void> {
++  const url = new URL(origin)
++  if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !url.port || url.port === '0') {
++    throw new Error('The Code workspace requires a loopback origin with an assigned port.')
++  }
++  const port = Number(url.port)
++  const target = join(userDataDirectory, PORT_FILE)
++  const temporary = `${target}.${randomUUID()}.tmp`
++  try {
++    await writeFile(temporary, `${port}\n`, { flag: 'wx', mode: 0o600 })
++    try {
++      // Publish complete bytes without replacing another window's established origin.
++      await link(temporary, target)
++    } catch (error) {
++      if (!(error instanceof Error && 'code' in error && error.code === 'EEXIST')) {
++        throw error
++      }
++      if ((await readCodeServerPort(userDataDirectory)) !== port) {
++        throw new Error('Another Code window established this workspace address. Reopen Code.')
++      }
++    }
++  } finally {
++    await rm(temporary, { force: true })
++  }
++}
+diff --git a/src/main/code-workbench/code-server-origin.test.ts b/src/main/code-workbench/code-server-origin.test.ts
+new file mode 100644
+index 000000000..036e85042
+--- /dev/null
++++ b/src/main/code-workbench/code-server-origin.test.ts
+@@ -0,0 +1,52 @@
++import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { afterEach, expect, it } from 'vitest'
++import { readCodeServerPort, rememberCodeServerOrigin } from './code-server-origin'
++
++const directories: string[] = []
++
++afterEach(async () => {
++  await Promise.all(directories.splice(0).map((path) => rm(path, { recursive: true, force: true })))
++})
++
++async function profile(): Promise<string> {
++  const path = await mkdtemp(join(tmpdir(), 'code-origin-test-'))
++  directories.push(path)
++  return path
++}
++
++it('keeps one persistent origin under concurrent first opens and isolates another project', async () => {
++  const first = await profile()
++  expect(await readCodeServerPort(first)).toBe(0)
++  const results = await Promise.allSettled([
++    rememberCodeServerOrigin(first, 'http://127.0.0.1:32101'),
++    rememberCodeServerOrigin(first, 'http://127.0.0.1:32102')
++  ])
++  expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1)
++  const port = await readCodeServerPort(first)
++  expect([32101, 32102]).toContain(port)
++  const contents = await readFile(join(first, 'workbench-port.json'), 'utf8')
++  await rememberCodeServerOrigin(first, `http://127.0.0.1:${port}`)
++  expect(await readFile(join(first, 'workbench-port.json'), 'utf8')).toBe(contents)
++  expect(await readdir(first)).toEqual(['workbench-port.json'])
++  const second = await profile()
++  expect(await readCodeServerPort(second)).toBe(0)
++  await rememberCodeServerOrigin(second, 'http://127.0.0.1:32103')
++  expect(await readCodeServerPort(first)).toBe(port)
++  expect(await readCodeServerPort(second)).toBe(32103)
++})
++
++it('fails closed on damaged state and non-loopback origins without replacing the saved identity', async () => {
++  const directory = await profile()
++  const target = join(directory, 'workbench-port.json')
++  for (const value of ['{', '0', '65536', '3.5', '"32101"']) {
++    await writeFile(target, value)
++    await expect(readCodeServerPort(directory)).rejects.toThrow()
++    await expect(rememberCodeServerOrigin(directory, 'http://127.0.0.1:32101')).rejects.toThrow()
++    expect(await readFile(target, 'utf8')).toBe(value)
++  }
++  for (const origin of ['http://example.com:32101', 'http://127.0.0.1:0']) {
++    await expect(rememberCodeServerOrigin(directory, origin)).rejects.toThrow('loopback')
++  }
++})

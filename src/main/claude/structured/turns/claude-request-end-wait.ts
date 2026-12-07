@@ -3,7 +3,7 @@
 import type { ClaudeSession } from '../claude-structured-session-state'
 
 /** Interrupt acknowledgement and request wind-down share this budget. */
-export const CLAUDE_STOP_GRACE_MS = 3_000
+export const CLAUDE_STOP_GRACE_MS = 1_500
 
 const waiters = new WeakMap<ClaudeSession, Set<() => void>>()
 

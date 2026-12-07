@@ -40,12 +40,15 @@ function reading(usedPercent: number, updatedAt: number): ProviderRateLimits {
   }
 }
 
-async function relaunchedChat(reset: number | null = RESET) {
+async function relaunchedChat(
+  reset: number | null = RESET,
+  options: { reserve?: boolean; sameAccount?: boolean } = {}
+) {
   let clock = NOW
   let enabled = true
   let homePath = join(tmpdir(), 'tavro-usage-fixture', 'a')
   const nextHome = join(tmpdir(), 'tavro-usage-fixture', 'b')
-  const readingSource = { home: nextHome, provenance: 'fixture' }
+  const readingSource = { home: options.sameAccount ? homePath : nextHome, provenance: 'fixture' }
   const settings = {}
   let limits: ProviderRateLimits | null = null
   const requested: unknown[] = []
@@ -110,7 +113,7 @@ async function relaunchedChat(reset: number | null = RESET) {
     {
       kind: 'status',
       ...agentSessionFailureWords(
-        agentSessionFailureFact('usageLimitReached', {
+        agentSessionFailureFact(options.reserve ? 'usageReserveReached' : 'usageLimitReached', {
           usageLimit: reset === null ? {} : { resetsAt: reset }
         }),
         { surface: 'row' }
@@ -137,8 +140,10 @@ async function relaunchedChat(reset: number | null = RESET) {
     expect(fence()).toBeGreaterThan(previous)
   }
 
-  homePath = nextHome
-  await relaunch()
+  if (!options.sameAccount) {
+    homePath = nextHome
+    await relaunch()
+  }
   expect(await journal.reads.usageLimitCut()).toMatchObject({
     fence: cutFence,
     ...(reset === null ? {} : { resetsAt: reset })
@@ -283,12 +288,13 @@ it('refuses a continue when startup proves a new launch before the journal accep
   expect(await journal.reads.submission(attempted!)).toBeUndefined()
 }, 90_000)
 
-it('holds a retry when the account is exhausted without waking an idle reading', async () => {
+it('holds an exhausted account while refreshing recovery at most once a minute', async () => {
   const { pass, requested } = await relaunchedChat()
   expect(await pass(5_000, null)).toEqual([])
-  expect(requested).toEqual([])
+  expect(requested).toEqual([{ notWithinMs: 60_000 }])
   expect(await pass(20_000, reading(100, NOW + 20_000))).toEqual([])
   expect(await pass(45_000, reading(100, NOW + 45_000))).toEqual([])
+  expect(requested).toEqual([{ notWithinMs: 60_000 }])
 })
 
 it('continues a known-reset relaunched cut after its normal reading wait', async () => {
@@ -301,14 +307,14 @@ it('continues a known-reset relaunched cut after its normal reading wait', async
 it('reads the switched account once and requires fresh room before a resetless relaunched cut continues', async () => {
   const { current, host, pass, requested } = await relaunchedChat(null)
   expect(await pass(5_000, null)).toEqual([])
-  expect(requested).toEqual([{ notWithinMs: 600_000 }])
-  expect(await host.readUsageLimitContinue(SESSION)).toBeUndefined()
+  expect(requested).toEqual([{ notWithinMs: 60_000 }])
+  expect(await host.readUsageLimitContinue(SESSION)).toMatchObject({ state: 'waiting' })
   expect(
     await pass(20_000, { ...reading(0, NOW + 20_000), status: 'error', error: 'offline' })
   ).toEqual([])
   expect(await pass(35_000, reading(0, NOW - 1))).toEqual([])
   expect(await pass(50_000, { ...reading(0, NOW + 50_000), weekly: null })).toEqual([])
-  expect(requested).toEqual([{ notWithinMs: 600_000 }])
+  expect(requested).toEqual([{ notWithinMs: 60_000 }])
   const sent = await pass(65_000, reading(0, NOW + 65_000))
   expect(sent).toHaveLength(1)
   await eventually(async () =>
@@ -316,11 +322,11 @@ it('reads the switched account once and requires fresh room before a resetless r
   )
 })
 
-it('publishes no continue time for a resetless relaunched cut while auto-continue is off', async () => {
+it('publishes the manual choice for a resetless relaunched cut while auto-continue is off', async () => {
   const { host, pass, setEnabled } = await relaunchedChat(null)
   setEnabled(false)
   expect(await pass(5_000, null)).toEqual([])
-  expect(await host.readUsageLimitContinue(SESSION)).toBeUndefined()
+  expect(await host.readUsageLimitContinue(SESSION)).toMatchObject({ state: 'off' })
 })
 
 it('continues a resetless relaunched cut when fresh room arrives after a day held', async () => {
@@ -336,7 +342,7 @@ it('continues a resetless relaunched cut when fresh room arrives after a day hel
 it('requests room for a resetless relaunch after its synthetic reset is overdue', async () => {
   const { pass, requested } = await relaunchedChat(null)
   await pass(NATIVE_CHAT_USAGE_LIMIT_MAX_OVERDUE_MS + 5_000, null)
-  expect(requested).toEqual([{ notWithinMs: 600_000 }])
+  expect(requested).toEqual([{ notWithinMs: 60_000 }])
 })
 
 it('continues a resetless relaunched cut when room follows a day-old unknown spent window', async () => {
@@ -354,3 +360,62 @@ it('continues a resetless relaunched cut when room follows a day-old unknown spe
     expect((await current.submission(sent[0]!.clientMessageId))?.handedOverAt).toBeDefined()
   )
 })
+
+it.each([RESET, null])(
+  'requires newer quota above the reserve for a same-account cut with reset %s',
+  async (reset) => {
+    const { pass, host } = await relaunchedChat(reset, { reserve: true, sameAccount: true })
+    expect(await pass(5_000, reading(99, NOW + 5_000))).toEqual([])
+    expect(await pass(10_000, reading(50, NOW + 4_000))).toEqual([])
+    expect(
+      await pass(15_000, { ...reading(0, NOW + 15_000), status: 'error', error: 'offline' })
+    ).toEqual([])
+    expect(
+      await pass(20_000, { ...reading(0, NOW + 20_000), usageMetadata: { source: 'live-session' } })
+    ).toEqual([])
+    expect(await pass(25_000, { ...reading(0, NOW + 25_000), weekly: null })).toEqual([])
+    expect(
+      await pass(30_000, {
+        ...reading(10, NOW + 30_000),
+        session: { usedPercent: 99, windowMinutes: 300, resetsAt: RESET, resetDescription: null }
+      })
+    ).toEqual([])
+    expect(await pass(195_000, null)).toEqual([])
+    expect(await pass(200_000, reading(99, NOW + 200_000))).toEqual([])
+    const sent = await pass(205_000, reading(98, NOW + 205_000))
+    expect(sent).toHaveLength(1)
+    expect(await pass(210_000, reading(98, NOW + 210_000))).toHaveLength(1)
+    expect(await host.readUsageLimitContinue(SESSION)).toBeUndefined()
+  }
+)
+
+it('continues from confirmed recharge before the original reset', async () => {
+  const { pass } = await relaunchedChat(NOW + 3_600_000, { reserve: true, sameAccount: true })
+  expect(await pass(5_000, reading(99, NOW + 5_000))).toEqual([])
+  expect(await pass(20_000, reading(98, NOW + 20_000))).toHaveLength(1)
+})
+
+it.each([RESET, null])(
+  'persists the manual choice and accepts explicit opt-in with the global setting off: %s',
+  async (reset) => {
+    const { current, host, pass, setEnabled } = await relaunchedChat(reset, {
+      reserve: true,
+      sameAccount: true
+    })
+    setEnabled(false)
+    const choice = { sessionId: SESSION, turnItemId: 'tavro:usage-limited', resetsAt: reset ?? 0 }
+    await host.usageLimitContinue.cancel({ ...choice, cancelled: false })
+    expect(current.store.getRecord(SESSION)?.usageLimitContinueCancel).toEqual({
+      turnItemId: choice.turnItemId,
+      resetsAt: reset ?? 0,
+      cancelled: false
+    })
+    expect(await pass(5_000, reading(99, NOW + 5_000))).toEqual([])
+    await host.usageLimitContinue.cancel({ ...choice, cancelled: true })
+    expect(await pass(20_000, reading(98, NOW + 20_000))).toEqual([])
+    expect(await host.readUsageLimitContinue(SESSION)).toMatchObject({ state: 'cancelled' })
+    await host.usageLimitContinue.cancel({ ...choice, cancelled: false })
+    expect(await pass(25_000, reading(98, NOW + 25_000))).toHaveLength(1)
+    expect(await pass(30_000, reading(98, NOW + 30_000))).toHaveLength(1)
+  }
+)

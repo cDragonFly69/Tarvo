@@ -1,0 +1,69 @@
+Command: python3 docs/reports/assets/2026-12-01-model-picker-fidelity/verify-package.py .dravion/codex-quota-reserve/package/mac-arm64/Tavro.app docs/reports/assets/2026-12-04-codex-quota-reserve
+{
+  "startedUtc": "2026-12-04T03:37:41.628452+00:00",
+  "finishedUtc": "2026-12-04T03:37:41.751442+00:00",
+  "command": [
+    "python3",
+    "docs/reports/assets/2026-12-01-model-picker-fidelity/verify-package.py",
+    ".dravion/codex-quota-reserve/package/mac-arm64/Tavro.app",
+    "docs/reports/assets/2026-12-04-codex-quota-reserve"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 180,
+  "elapsedSeconds": 0.123,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+{"passed": false, "app": "/Users/dragonfly/codeproject/Dravion/.dravion/codex-quota-reserve/package/mac-arm64/Tavro.app", "notarized": false, "version": "1.4.214-local.1796355401221.8e3e73da8efe"}
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-01-model-picker-fidelity/verify-package.py", line 33, in <module>
+    run(['codesign', '--verify', '--deep', '--strict', str(app)])
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-01-model-picker-fidelity/verify-package.py", line 18, in run
+    result = subprocess.run(args, capture_output=True, text=True, check=True, timeout=60)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['codesign', '--verify', '--deep', '--strict', '/Users/dragonfly/codeproject/Dravion/.dravion/codex-quota-reserve/package/mac-arm64/Tavro.app']' returned non-zero exit status 1.
+
+
+Latest source verification:
+Command: python3 docs/reports/assets/2026-12-01-model-picker-fidelity/verify-package.py .dravion/codex-quota-reserve/package/mac-arm64/Tavro.app docs/reports/assets/2026-12-04-codex-quota-reserve
+{
+  "startedUtc": "2026-12-04T03:38:29.186739+00:00",
+  "finishedUtc": "2026-12-04T03:38:31.589244+00:00",
+  "command": [
+    "python3",
+    "docs/reports/assets/2026-12-01-model-picker-fidelity/verify-package.py",
+    ".dravion/codex-quota-reserve/package/mac-arm64/Tavro.app",
+    "docs/reports/assets/2026-12-04-codex-quota-reserve"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 180,
+  "elapsedSeconds": 2.402,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+{"passed": true, "app": "/Users/dragonfly/codeproject/Dravion/.dravion/codex-quota-reserve/package/mac-arm64/Tavro.app", "notarized": false, "version": "1.4.214-local.1796355401221.8e3e73da8efe", "signing": {"version": 1, "sha1": "A77F94A409470DB39D17639678DDAC3DB1BE6FDE", "name": "Apple Development: 8615085084938 (AMS33SRKPH)", "teamId": "GLW4LC32UW", "requirement": "identifier \"com.stablyai.tavro\" and anchor apple generic and certificate leaf[subject.CN] = \"Apple Development: 8615085084938 (AMS33SRKPH)\" and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */", "cdhash": "b9ae897dffaf2aa1b9cd59f630f0a8b7682defcb"}, "architecture": "arm64", "rendererAssetsMatchFrozenBuild": true, "iconLicenses": {"LICENSE": "add9d7531d1b21646317a8958e38fc727506fa39d24bdecb44154d943c82753a", "NOTICE": "d8baf9115cb0ee9c72594365c056181376ac7d3e9c63403acf58ea1b77073536"}, "packagedContent": {"counts": {"out/main": 475, "out/preload": 1, "out/renderer": 1746, "out/cli": 465, "out/shared": 4023, "out/mobile-web": 364, "resources/licenses": 7}, "manifest": "build-manifest.json", "productSourcesUnchanged": true}, "appAsarSha256": "565d477a6d5f6f464d964cc4123a78fd2a343b9167f7a9716265407fe9dd15e2"}
+

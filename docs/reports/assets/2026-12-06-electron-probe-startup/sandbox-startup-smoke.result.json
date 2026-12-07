@@ -1,0 +1,20 @@
+{
+  "startedUtc": "2026-12-06T09:10:42.596086+00:00",
+  "finishedUtc": "2026-12-06T09:10:43.210366+00:00",
+  "command": ["node", "docs/reports/assets/2026-12-06-electron-probe-startup/verify-startup.mjs"],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 0.614,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": true,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

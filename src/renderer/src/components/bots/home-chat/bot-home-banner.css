@@ -36,32 +36,30 @@
   text-overflow: ellipsis;
 }
 
-.native-chat-appearance:has(> .pane-title-bar > [data-bot-home-banner]) {
+.native-chat-appearance:has(.pane-title-bar > [data-bot-home-banner]) {
   container: bot-chat-pane / inline-size;
 }
 
 /* The title bar has 2px padding on either side of its 260px content cutoff. */
 @container bot-chat-pane (width > 264px) {
+  .pane-title-bar[data-chromeless]:has(> [data-bot-home-banner]) {
+    height: max(48px, var(--tavro-pane-title-height));
+  }
+
   [data-bot-home-banner] {
     display: flex;
   }
 
   .native-chat-transcript-inset {
-    padding-top: max(48px, calc(10 * var(--spacing)));
+    padding-top: 0.75rem;
   }
 
-  /* While older history can load, its row (10 spacing tall) gets its own band and sits centered
-     between the pill's bottom (40px) and the first message, touching neither. */
+  /* While older history can load, its row (10 spacing tall) sits above the first message. */
   [data-native-chat-older-history] {
-    top: calc(20px + max(24px, calc(5 * var(--spacing))));
+    top: 0;
   }
 
   [data-native-chat-older-history] + .native-chat-transcript-inset {
-    padding-top: calc(max(48px, calc(10 * var(--spacing))) + 10 * var(--spacing));
-  }
-
-  /* Open Find below the pill (8px + 32px) instead of over its lower edge. */
-  [data-native-chat-find-bar] {
-    --native-chat-find-top-inset: 40px;
+    padding-top: calc(10 * var(--spacing));
   }
 }

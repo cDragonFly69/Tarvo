@@ -21,10 +21,6 @@ import { requiresTeamRelease } from '../releases/updater-release-policy'
 import type { TeamUpdateRestartInstallContext } from './team-update-restart'
 
 export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight {
-  private macStagedInstallAttempt:
-    | [string, UpdateInstallTrigger, TeamUpdateRestartInstallContext | undefined]
-    | null = null
-
   protected isRequiredTeamUpdate(version: string): boolean {
     return (
       requiresTeamRelease(this.getTeamUpdatePolicy?.(), app.getVersion(), version) &&
@@ -83,9 +79,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
     this.finishActiveUpdateCheckAttempt()
     this.clearBackgroundCheckLaunchPending()
     this.quitAndInstallInProgress = true
-    this.macStagedInstallAttempt = this.isMacStagingDeferredToInstall()
-      ? [pendingVersion, trigger, teamRestart]
-      : null
+    this.beginMacStagedInstallActivityDeferral(pendingVersion, trigger, teamRestart)
 
     // Block activate before any work so the old bundle cannot reopen during ShipIt replacement.
     this.quittingForUpdate = true
@@ -258,22 +252,6 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
     }
   }
 
-  protected isMacStagingDeferredToInstall(): boolean {
-    return (
-      process.platform === 'darwin' &&
-      (this.macTeamDownloadDeferred || this.updateInstallMode === 'supervised-headless-serve')
-    )
-  }
-
-  protected isAwaitingMacStaging(): boolean {
-    return (
-      this.isMacStagingDeferredToInstall() &&
-      this.quitAndInstallInProgress &&
-      this.quitAndInstallNativeInvoked &&
-      !this.updateInstallCommitted
-    )
-  }
-
   /** Squirrel staged the bundle that quitAndInstall asked for; the installer now owns the swap. */
   protected commitStagedMacInstall(): void {
     if (!this.isAwaitingMacStaging()) {
@@ -297,15 +275,6 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
         }
       )
     }
-  }
-
-  protected deferStagedMacInstallForActivity(): boolean {
-    const attempt = this.macStagedInstallAttempt
-    return Boolean(
-      attempt &&
-      attempt[1] !== 'manual' &&
-      !this.canProceedWithInstall(attempt[0], attempt[1], attempt[2], attempt[2]?.retry)
-    )
   }
 
   // Only Squirrel errors end staging; unrelated background-check errors must leave it active.

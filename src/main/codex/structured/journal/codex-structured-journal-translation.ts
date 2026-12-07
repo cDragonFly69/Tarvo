@@ -53,7 +53,8 @@ function createCodexTranslation(
     items,
     compactions,
     goals,
-    prompts
+    prompts,
+    quotaReserveReached
   } = createCodexJournalTranslatorWriters(deps)
   const flushStreams = (threadId?: string): CodexJournalTranslationAdmission =>
     items.streams.flush(threadId)
@@ -105,6 +106,7 @@ function createCodexTranslation(
   }
 
   return {
+    quotaReserveReached,
     restoreThread: (threadId, thread) => {
       if (threadId === (deps.primaryThreadId?.() ?? null)) {
         readActivity = createCodexProviderActivityReader()

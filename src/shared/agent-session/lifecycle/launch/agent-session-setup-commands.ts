@@ -122,6 +122,7 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
   },
   { agent: 'workbuddy', loginCommand: [] },
   { agent: 'doubao', loginCommand: [] },
+  { agent: 'dsh', loginCommand: [], installCommand: 'npm install -g @deepseek-ai/dsh' },
   // An `agy` login signs in only chats on agy (`system`); chats on Tavro's server keep their own.
   {
     agent: 'antigravity',

@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import type {
   SessionOptionSelectChoice,
@@ -28,6 +27,7 @@ import { useOfficialModelCatalog } from '@/hooks/use-cc-switch-model-catalog'
 import { NativeChatModelRouteSidebar } from './NativeChatModelRouteSidebar'
 import { NativeChatModelRouteStatus } from './NativeChatModelRouteStatus'
 import { NativeChatModelCatalogState } from './NativeChatModelCatalogState'
+import { providerSuppliesOwnModels, resolveModelChoices } from './native-chat-model-choices'
 
 export function NativeChatModelRoutePicker(props: {
   app?: ModelRouteClientApp
@@ -82,8 +82,7 @@ export function NativeChatModelRoutePicker(props: {
   )
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  const [pendingModel, setPendingModel] = useState<string | null>(null)
-  const currentClient = !props.client || props.client.value === props.client.current
+  const currentClient = props.client ? props.client.value === props.client.current : !props.browse
   const suppliers = props.providers
   const providerId =
     chosenProviderId === null ? undefined : (chosenProviderId ?? props.currentProvider)
@@ -112,17 +111,26 @@ export function NativeChatModelRoutePicker(props: {
           label: entry.label,
           description: entry.description
         })) ?? [])
-  const choices = usesAntigravityCatalog
-    ? antigravityChoices
-    : usesNativeCatalog
-      ? props.choices
-      : remoteCatalog.models.map((entry) => ({ value: entry.id, label: entry.label }))
+  // 模型与提供商解耦：provider 自带 models 就用它，见 native-chat-model-choices.ts。
+  const providerHasOwnModels = providerSuppliesOwnModels(provider)
+  const choices = resolveModelChoices({
+    usesAntigravityCatalog,
+    antigravityChoices,
+    usesNativeCatalog,
+    nativeChoices: props.choices,
+    provider,
+    officialChoices: remoteCatalog.models.map((entry) => ({ value: entry.id, label: entry.label }))
+  })
   const catalogLoading = usesAntigravityCatalog
     ? Boolean(props.antigravityModels?.loading && antigravityChoices.length === 0)
-    : remoteCatalog.loading
+    : providerHasOwnModels
+      ? false
+      : remoteCatalog.loading
   const catalogError = usesAntigravityCatalog
     ? (props.antigravityModels?.error ?? null)
-    : remoteCatalog.error
+    : providerHasOwnModels
+      ? null
+      : remoteCatalog.error
   const catalogState =
     catalogLoading || catalogError || (!usesNativeCatalog && choices.length === 0) ? (
       <NativeChatModelCatalogState
@@ -172,7 +180,6 @@ export function NativeChatModelRoutePicker(props: {
     }
     setChosenProviderId(next?.id ?? null)
     setError(null)
-    setPendingModel(null)
     if (
       !currentClient ||
       !props.currentValue ||
@@ -195,11 +202,7 @@ export function NativeChatModelRoutePicker(props: {
       return
     }
     setError(null)
-    if (requiresNewChat) {
-      setPendingModel(model)
-      return
-    }
-    save(model, false)
+    save(model, requiresNewChat)
   }
 
   return (
@@ -224,7 +227,6 @@ export function NativeChatModelRoutePicker(props: {
                   setBrand(next)
                 }
                 setError(null)
-                setPendingModel(null)
               }}
             />
             <div className="w-1/3 min-w-28 max-w-44 shrink-0 overflow-y-auto p-2 scrollbar-sleek">
@@ -248,48 +250,8 @@ export function NativeChatModelRoutePicker(props: {
           </>
         )}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          {surface === 'models' && provider && provider.id !== props.currentProvider ? (
-            <div className="flex shrink-0 flex-wrap items-center gap-1 border-b border-border px-3 py-1.5 text-xs text-muted-foreground">
-              <span className="min-w-0 flex-1 truncate">
-                {t('modelRoute.callsVia', 'Calls via {{provider}}', { provider: provider.name })}
-              </span>
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={busy}
-                onClick={() => {
-                  setChosenProviderId(null)
-                  setError(null)
-                  setPendingModel(null)
-                }}
-              >
-                {t('modelRoute.nativeSource', 'Client configuration')}
-              </Button>
-              {props.onBrowseSources && (
-                <Button size="sm" variant="ghost" disabled={busy} onClick={props.onBrowseSources}>
-                  {t('modelRoute.chooseSource', 'Choose source')}
-                </Button>
-              )}
-            </div>
-          ) : null}
-          {catalogState && (surface !== 'models' || (catalogError && choices.length > 0)) ? (
+          {catalogState && surface !== 'models' ? (
             <div className="shrink-0 px-3 py-2 text-xs text-muted-foreground">{catalogState}</div>
-          ) : null}
-          {provider?.cliProtocolNotice ? (
-            <p className="shrink-0 px-3 py-2 text-xs text-muted-foreground">
-              {t(
-                'modelRoute.protocolNotice',
-                'Codex sends Responses requests to this source. Support is determined by the API response.'
-              )}
-            </p>
-          ) : null}
-          {requiresNewChat && props.onStartChat ? (
-            <p className="shrink-0 px-3 py-2 text-xs text-muted-foreground">
-              {t(
-                'modelRoute.newChatNotice',
-                'This selection opens a new chat in this project. The current chat and draft are kept.'
-              )}
-            </p>
           ) : null}
           {selected ? (
             <NativeChatModelCombobox
@@ -336,10 +298,9 @@ export function NativeChatModelRoutePicker(props: {
               fillHeight
               density="default"
               currentValue={
-                pendingModel ??
-                (currentClient && providerId === props.currentProvider
+                currentClient && providerId === props.currentProvider
                   ? props.currentValue
-                  : undefined)
+                  : undefined
               }
               readOnly={busy || !canSelect || Boolean(unavailableReason)}
               readOnlyReason={readOnlyReason === props.footerReadOnlyReason ? null : readOnlyReason}
@@ -355,17 +316,6 @@ export function NativeChatModelRoutePicker(props: {
           )}
         </div>
       </div>
-      {requiresNewChat && props.onStartChat && pendingModel ? (
-        <div className="shrink-0 border-t border-border p-2">
-          <Button
-            className="w-full"
-            disabled={busy || Boolean(unavailableReason)}
-            onClick={() => save(pendingModel, true)}
-          >
-            {t('modelRoute.useInNewChat', 'Use {{model}} in a new chat', { model: pendingModel })}
-          </Button>
-        </div>
-      ) : null}
       <NativeChatModelRouteStatus
         onRefresh={surface === 'models' ? undefined : refreshModels}
         sourceError={props.sourceError}

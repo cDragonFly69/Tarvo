@@ -6,7 +6,9 @@ import path from 'node:path'
 import { extractFile } from '@electron/asar'
 
 const app = path.resolve(process.argv[2])
-const manifest = JSON.parse(readFileSync(new URL('./build-manifest.json', import.meta.url), 'utf8'))
+const manifest = JSON.parse(
+  readFileSync(process.argv[3] ?? new URL('./build-manifest.json', import.meta.url), 'utf8')
+)
 const archive = path.join(app, 'Contents/Resources/app.asar')
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const counts = {}
@@ -23,11 +25,15 @@ for (const [file, expected] of Object.entries(manifest.sources)) {
 }
 const walk = (directory) =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory() ? walk(path.join(directory, entry.name)) : [path.join(directory, entry.name)]
+    entry.isDirectory()
+      ? walk(path.join(directory, entry.name))
+      : [path.join(directory, entry.name)]
   )
 const renderer = path.join(app, 'Contents/Resources/app.asar.unpacked/out/renderer')
 assert.equal(
   walk(renderer).length,
   Object.keys(manifest.files).filter((file) => file.startsWith('out/renderer/')).length
 )
-console.log(JSON.stringify({ counts, manifest: 'build-manifest.json', productSourcesUnchanged: true }))
+console.log(
+  JSON.stringify({ counts, manifest: 'build-manifest.json', productSourcesUnchanged: true })
+)

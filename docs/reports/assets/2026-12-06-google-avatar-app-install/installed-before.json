@@ -1,0 +1,8 @@
+{
+  "app": "/Applications/Tavro.app",
+  "version": "1.4.214-local.1796547935406.da337b1a0415",
+  "bundleId": "com.stablyai.tavro",
+  "appAsarSha256": "19ba1b0fe80b2f8677468e1d6f8158416192b77623520844504b14bdbfa8dcc0",
+  "shortcutIsSymlink": true,
+  "shortcutTarget": "/Applications/Tavro.app"
+}

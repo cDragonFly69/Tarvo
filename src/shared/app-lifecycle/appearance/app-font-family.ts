@@ -1,1 +1,1 @@
-export const DEFAULT_APP_FONT_FAMILY = 'Geist'
+export const DEFAULT_APP_FONT_FAMILY = 'DM Sans'

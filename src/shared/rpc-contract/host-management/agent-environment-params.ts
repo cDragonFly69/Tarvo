@@ -1,5 +1,8 @@
 import { z } from 'zod'
-import { AGENT_ENVIRONMENT_AGENTS } from '../../agent-environment/agent-environment-types'
+import {
+  AGENT_ENVIRONMENT_AGENTS,
+  AGENT_ENVIRONMENT_SETTINGS_SECTIONS
+} from '../../agent-environment/agent-environment-types'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
 export const AgentEnvironmentParams = lazyZodSchema(() =>
@@ -12,4 +15,8 @@ export const AgentEnvironmentApplyParams = lazyZodSchema(() =>
 
 export const AgentEnvironmentRestoreParams = lazyZodSchema(() =>
   z.strictObject({ agent: z.enum(AGENT_ENVIRONMENT_AGENTS), id: z.uuid() })
+)
+
+export const AgentEnvironmentOpenSettingsParams = lazyZodSchema(() =>
+  z.strictObject({ section: z.enum(AGENT_ENVIRONMENT_SETTINGS_SECTIONS) })
 )

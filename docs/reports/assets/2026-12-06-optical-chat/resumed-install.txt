@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-01-model-picker-fidelity/install-built-app.py", line 126, in <module>
+    install(args.candidate.resolve(), reopen=not args.no_open,
+  File "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-01-model-picker-fidelity/install-built-app.py", line 36, in install
+    assert candidate.stat().st_dev == installed.stat().st_dev
+           ^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 840, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/dragonfly/codeproject/Tavro/.dravion/optical-chat/resumed-package/mac-arm64/Tavro.app'

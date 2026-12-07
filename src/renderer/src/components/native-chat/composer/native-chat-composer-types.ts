@@ -46,6 +46,12 @@ export type NativeChatComposerRoom = {
   withFiles?: true
 }
 
+export type NativeChatComposerResume = {
+  pending: boolean
+  disabled: boolean
+  run: () => void
+}
+
 export type NativeChatComposerProps = {
   room?: NativeChatComposerRoom
   /** Tab hosting the agent; used to resolve the live ptyId + runtime settings. */
@@ -71,6 +77,7 @@ export type NativeChatComposerProps = {
   afterStop?: NativeChatAfterStopSend
   /** Interrupt the hosted agent, usually by sending ESC into the PTY. */
   onStop?: () => void
+  resume?: NativeChatComposerResume
   /** False while Escape must not stop the turn, e.g. a new bot's first turn: only the Stop button does. */
   escapeStops?: boolean
   /** Render an optimistic echo until the real transcript turn lands. */

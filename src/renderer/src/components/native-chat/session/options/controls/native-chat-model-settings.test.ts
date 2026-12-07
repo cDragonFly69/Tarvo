@@ -89,4 +89,112 @@ describe('nativeChatModelSettings', () => {
     expect(result.effort?.id).toBe('reasoning_effort')
     expect(result.effortLabel).toBe('High')
   })
+
+  it('uses Codex configured defaultEffort instead of fabricating medium on an unpicked route', () => {
+    const result = nativeChatModelSettings(
+      nativeModel,
+      [nativeModel],
+      {
+        route: { app: 'codex', providerId: 'ccs-custom', model: 'gpt-6-astra' },
+        canChange: true,
+        defaultEffort: 'max'
+      },
+      undefined,
+      false,
+      ((_key: string, fallback?: string) => fallback ?? '') as never
+    )
+    expect(result.effort?.kind.type).toBe('select')
+    expect(result.effort?.kind.currentValue).toBe('max')
+    expect(result.effort?.valueSource).toBe('default')
+    expect(result.effortLabel).toBe('Max')
+  })
+
+  it('leaves routed effort unset instead of fabricating medium when no default is known', () => {
+    const result = nativeChatModelSettings(
+      nativeModel,
+      [nativeModel],
+      {
+        route: { app: 'codex', providerId: 'ccs-custom', model: 'gpt-6-astra' },
+        canChange: true
+      },
+      undefined,
+      false,
+      ((_key: string, fallback?: string) => fallback ?? '') as never
+    )
+    expect(result.effort?.kind.type).toBe('select')
+    expect(result.effort?.kind.currentValue).toBeUndefined()
+    expect(result.effort?.valueSource).toBe('unknown')
+    expect(result.effortLabel).toBeUndefined()
+  })
+
+  it('uses Codex configured defaultEffort for native sessions whose effort is not yet known', () => {
+    const unknownNativeEffort: SessionOptionDescriptor = {
+      id: 'effort',
+      label: 'Reasoning effort',
+      category: 'thought_level',
+      transport: 'agent-session',
+      valueSource: 'unknown',
+      settable: true,
+      kind: {
+        type: 'select',
+        choices: [
+          { value: 'low', label: 'Low' },
+          { value: 'medium', label: 'Medium' },
+          { value: 'high', label: 'High' },
+          { value: 'xhigh', label: 'Extra high' }
+        ]
+      }
+    }
+    const result = nativeChatModelSettings(
+      nativeModel,
+      [nativeModel, unknownNativeEffort],
+      {
+        route: null,
+        canChange: true,
+        defaultEffort: 'max'
+      },
+      undefined,
+      true,
+      ((_key: string, fallback?: string) => fallback ?? '') as never
+    )
+    expect(result.effort?.kind.currentValue).toBe('max')
+    expect(result.effort?.valueSource).toBe('default')
+    expect(result.effortLabel).toBe('Max')
+  })
+
+  it('prefers Codex configured defaultEffort over a catalog-default medium on native sessions', () => {
+    const catalogDefaultMedium: SessionOptionDescriptor = {
+      id: 'effort',
+      label: 'Reasoning effort',
+      category: 'thought_level',
+      transport: 'agent-session',
+      valueSource: 'default',
+      settable: true,
+      kind: {
+        type: 'select',
+        currentValue: 'medium',
+        choices: [
+          { value: 'low', label: 'Low' },
+          { value: 'medium', label: 'Medium' },
+          { value: 'high', label: 'High' },
+          { value: 'xhigh', label: 'Extra high' }
+        ]
+      }
+    }
+    const result = nativeChatModelSettings(
+      nativeModel,
+      [nativeModel, catalogDefaultMedium],
+      {
+        route: null,
+        canChange: true,
+        defaultEffort: 'max'
+      },
+      undefined,
+      true,
+      ((_key: string, fallback?: string) => fallback ?? '') as never
+    )
+    expect(result.effort?.kind.currentValue).toBe('max')
+    expect(result.effort?.valueSource).toBe('default')
+    expect(result.effortLabel).toBe('Max')
+  })
 })

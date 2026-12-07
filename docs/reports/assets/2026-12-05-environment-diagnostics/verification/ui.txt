@@ -1,0 +1,54 @@
+Command: node docs/reports/assets/2026-12-05-environment-diagnostics/verify-ui.mjs
+{
+  "startedUtc": "2026-12-05T12:04:49.224379+00:00",
+  "finishedUtc": "2026-12-05T12:05:04.615427+00:00",
+  "command": [
+    "node",
+    "docs/reports/assets/2026-12-05-environment-diagnostics/verify-ui.mjs"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 150,
+  "elapsedSeconds": 15.391,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": true,
+  "isolationRemoved": null,
+  "sha256Before": {
+    "src/renderer/src/components/agent-environment/AgentEnvironmentButton.tsx": "592e7372f691bce6e69e31fbf3470203df1431a9b0cc79c26f315d2c1cb5939e",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentCheckRow.tsx": "89cdcb4341b6ddf7a284910d10ce47ae8a671b406fce37b25bf7f2d4d115ba70",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentDialog.tsx": "04a7d1674516dec29f010c27f80e35b25b5df462cc22c36d369f8c33008772f1",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentPanel.fixture.tsx": "71ab54e78f22eea1947cc9020408e90f065cbd9b089cc2a61f372c5fcd67827e",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentPanel.tsx": "694cb31020ef33542ff98ea5c9caf4476f83c49f6cec4c63d664d5cc84a4d7f8",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentSheet.tsx": "1cb87f2ecd32c9d4da32c47718761ef94fb3cdc4884804a0509c8e3378015f86",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentStartup.tsx": "73cb2b4e50d15fab8b3e338ce4f0d9591e6763e1d1620114d468bb2d9c4fcc04",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentSystemChanges.tsx": "99f402457a7db0cb343430c7f978b43a53097ac1dd86bf1535a1185c90b9e071",
+    "src/renderer/src/components/agent-environment/agent-environment-target.ts": "12e7f622310a5f8302c14fcc6094d43e3ebb60b866d6920e171f0f7d6ea4d444",
+    "src/renderer/src/components/agent-environment/use-agent-environment.ts": "e86a72e25f3c1eeaea2bb2b1bbd9baa1c11177ae55520550b852503151ed0168",
+    "src/renderer/src/i18n/locales/en.json": "96f9a170f56e5981882c128f7adf1d4aeeb913d2b1d6205f8b3af39a43146aa7",
+    "src/renderer/src/i18n/locales/zh.json": "0362770a0106951b4c14a9062ad76b6983d292342406e51239329fdd381a8675"
+  },
+  "sha256After": {
+    "src/renderer/src/components/agent-environment/AgentEnvironmentButton.tsx": "592e7372f691bce6e69e31fbf3470203df1431a9b0cc79c26f315d2c1cb5939e",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentCheckRow.tsx": "89cdcb4341b6ddf7a284910d10ce47ae8a671b406fce37b25bf7f2d4d115ba70",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentDialog.tsx": "04a7d1674516dec29f010c27f80e35b25b5df462cc22c36d369f8c33008772f1",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentPanel.fixture.tsx": "71ab54e78f22eea1947cc9020408e90f065cbd9b089cc2a61f372c5fcd67827e",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentPanel.tsx": "694cb31020ef33542ff98ea5c9caf4476f83c49f6cec4c63d664d5cc84a4d7f8",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentSheet.tsx": "1cb87f2ecd32c9d4da32c47718761ef94fb3cdc4884804a0509c8e3378015f86",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentStartup.tsx": "73cb2b4e50d15fab8b3e338ce4f0d9591e6763e1d1620114d468bb2d9c4fcc04",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentSystemChanges.tsx": "99f402457a7db0cb343430c7f978b43a53097ac1dd86bf1535a1185c90b9e071",
+    "src/renderer/src/components/agent-environment/agent-environment-target.ts": "12e7f622310a5f8302c14fcc6094d43e3ebb60b866d6920e171f0f7d6ea4d444",
+    "src/renderer/src/components/agent-environment/use-agent-environment.ts": "e86a72e25f3c1eeaea2bb2b1bbd9baa1c11177ae55520550b852503151ed0168",
+    "src/renderer/src/i18n/locales/en.json": "96f9a170f56e5981882c128f7adf1d4aeeb913d2b1d6205f8b3af39a43146aa7",
+    "src/renderer/src/i18n/locales/zh.json": "0362770a0106951b4c14a9062ad76b6983d292342406e51239329fdd381a8675"
+  }
+}
+
+Combined stdout/stderr:
+{"passed":true,"results":["dark: 429 reason, nonempty configuration, no fabricated restore/apply, three settings callbacks, collapse and recheck","light: 429 reason, nonempty configuration, no fabricated restore/apply, three settings callbacks, collapse and recheck","Existing saved settings remain restorable while IP lookup is rate-limited","360px viewport has no horizontal dialog overflow and manual settings remain clickable"]}
+

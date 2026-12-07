@@ -1,0 +1,1198 @@
+Command: timeout 900 pnpm check:changed --base=HEAD
+{
+  "startedUtc": "2026-12-04T07:28:04.709769+00:00",
+  "finishedUtc": "2026-12-04T07:28:57.710943+00:00",
+  "command": [
+    "timeout",
+    "900",
+    "pnpm",
+    "check:changed",
+    "--base=HEAD"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 900,
+  "elapsedSeconds": 53.001,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": true,
+  "isolationRemoved": null,
+  "sha256Before": {
+    "src/renderer/src/components/settings/mcp-servers/CuaDriverPermissionSetup.fixture.tsx": "140a1b654ce85e9a29604a3aea35303abb41a518066207d153a058dfab84008c",
+    "src/renderer/src/components/settings/mcp-servers/CuaDriverPermissionSetup.tsx": "9a5a87b87ebca63048667c8e4c55464354c5ab885df22497981288ff252b9bd3",
+    "src/renderer/src/components/settings/mcp-servers/McpCustomServerStep.tsx": "2604996075065af200f272006ac2997db988101f54cf5b393e956a6b29156065",
+    "src/renderer/src/components/settings/mcp-servers/McpEmptyHost.tsx": "302717a08127d3e0c01b3b58a56a73d2bf48eca020ee3a83aaca582652f6b4eb",
+    "src/renderer/src/components/settings/mcp-servers/McpServerAgentsGroup.fixture.tsx": "f23a4c91b7951be765029f75aeb5b6f0493d8b1c2d06b76682f7ebece6fa6fb2",
+    "src/renderer/src/components/settings/mcp-servers/McpServerAgentsGroup.tsx": "373c88465ac3f4346ffc5fa30ebe953f3364ad62f975f79a05cbd672345c14af",
+    "src/renderer/src/components/settings/mcp-servers/McpServerLaunchGroup.tsx": "d5af632c7446f8e3134109032e6298b4622fc93398965a2328770cca83cd6248",
+    "src/renderer/src/components/settings/mcp-servers/McpServerPage.tsx": "ff037dc511c2a4965b9b5e5d4d8149e5591268b404c7dde15757d993a31060e5",
+    "src/renderer/src/components/settings/mcp-servers/McpServerRows.fixture.tsx": "35d554d49053d9d568310004ef5c31e294034bb3aacd74c9e3e8f10eb6711ae4",
+    "src/renderer/src/components/settings/mcp-servers/McpServerRows.tsx": "7b78f1290f7adf617a74a4418110bfd947fd7071c4242aee3430d50b38f9d90d",
+    "src/renderer/src/components/settings/mcp-servers/McpServerSignInDialog.tsx": "fafbb1ac1afe5450c6bc5c06f046d861e3ebfbe3cdcac24878a22bd44992be05",
+    "src/renderer/src/components/settings/mcp-servers/McpServerWorkspacesGroup.tsx": "8d86e09a7f57cd6df397543a26cb7b564dc1587d395c597080b113224fe602ec",
+    "src/renderer/src/components/settings/mcp-servers/McpServersAddDialog.tsx": "bed1aced86e73fa47b77cdf4c60454b509d5da2e97319f114aaf4f0c0151bec8",
+    "src/renderer/src/components/settings/mcp-servers/McpServersCatalog.fixture.tsx": "7254a6c2a441281e10b61ba4f8db78f3205a6aa7df70d7e3ffcf4c98b3b35ccd",
+    "src/renderer/src/components/settings/mcp-servers/McpServersCatalog.tsx": "b79c34c25c41d8c154114b8cc58c654d9775fe2a6ea2ff3f8ffd2ff20ef8adc1",
+    "src/renderer/src/components/settings/mcp-servers/McpServersPane.tsx": "fdfe78ae5a01c4251910739085fdd60dba02fd8f081f49204f9213ecb12573f0",
+    "src/renderer/src/components/settings/mcp-servers/McpServersSettings.tsx": "03662a3e2ccc867b32b5ddecab438c1fe46fe4be116954f17883691161b5b160",
+    "src/renderer/src/components/settings/mcp-servers/McpStaleTerminalsStartupOffer.tsx": "e7fea2c9854a437231cd0e9040f5f5c59e891c4cac9e99f824ef1349f42e8a2f",
+    "src/renderer/src/i18n/locales/en.json": "1b1f38675cf466ad55aa1f76d5a371be29d94eb860a396f6794d1cd2a3ccc473",
+    "src/renderer/src/i18n/locales/zh.json": "0941a38f30b110037c1d92b187eff7d9ee60b417f8c4ee6c0ad9d6c2db000e4f"
+  },
+  "sha256After": {
+    "src/renderer/src/components/settings/mcp-servers/CuaDriverPermissionSetup.fixture.tsx": "140a1b654ce85e9a29604a3aea35303abb41a518066207d153a058dfab84008c",
+    "src/renderer/src/components/settings/mcp-servers/CuaDriverPermissionSetup.tsx": "9a5a87b87ebca63048667c8e4c55464354c5ab885df22497981288ff252b9bd3",
+    "src/renderer/src/components/settings/mcp-servers/McpCustomServerStep.tsx": "2604996075065af200f272006ac2997db988101f54cf5b393e956a6b29156065",
+    "src/renderer/src/components/settings/mcp-servers/McpEmptyHost.tsx": "302717a08127d3e0c01b3b58a56a73d2bf48eca020ee3a83aaca582652f6b4eb",
+    "src/renderer/src/components/settings/mcp-servers/McpServerAgentsGroup.fixture.tsx": "f23a4c91b7951be765029f75aeb5b6f0493d8b1c2d06b76682f7ebece6fa6fb2",
+    "src/renderer/src/components/settings/mcp-servers/McpServerAgentsGroup.tsx": "373c88465ac3f4346ffc5fa30ebe953f3364ad62f975f79a05cbd672345c14af",
+    "src/renderer/src/components/settings/mcp-servers/McpServerLaunchGroup.tsx": "d5af632c7446f8e3134109032e6298b4622fc93398965a2328770cca83cd6248",
+    "src/renderer/src/components/settings/mcp-servers/McpServerPage.tsx": "ff037dc511c2a4965b9b5e5d4d8149e5591268b404c7dde15757d993a31060e5",
+    "src/renderer/src/components/settings/mcp-servers/McpServerRows.fixture.tsx": "35d554d49053d9d568310004ef5c31e294034bb3aacd74c9e3e8f10eb6711ae4",
+    "src/renderer/src/components/settings/mcp-servers/McpServerRows.tsx": "7b78f1290f7adf617a74a4418110bfd947fd7071c4242aee3430d50b38f9d90d",
+    "src/renderer/src/components/settings/mcp-servers/McpServerSignInDialog.tsx": "fafbb1ac1afe5450c6bc5c06f046d861e3ebfbe3cdcac24878a22bd44992be05",
+    "src/renderer/src/components/settings/mcp-servers/McpServerWorkspacesGroup.tsx": "8d86e09a7f57cd6df397543a26cb7b564dc1587d395c597080b113224fe602ec",
+    "src/renderer/src/components/settings/mcp-servers/McpServersAddDialog.tsx": "bed1aced86e73fa47b77cdf4c60454b509d5da2e97319f114aaf4f0c0151bec8",
+    "src/renderer/src/components/settings/mcp-servers/McpServersCatalog.fixture.tsx": "7254a6c2a441281e10b61ba4f8db78f3205a6aa7df70d7e3ffcf4c98b3b35ccd",
+    "src/renderer/src/components/settings/mcp-servers/McpServersCatalog.tsx": "b79c34c25c41d8c154114b8cc58c654d9775fe2a6ea2ff3f8ffd2ff20ef8adc1",
+    "src/renderer/src/components/settings/mcp-servers/McpServersPane.tsx": "fdfe78ae5a01c4251910739085fdd60dba02fd8f081f49204f9213ecb12573f0",
+    "src/renderer/src/components/settings/mcp-servers/McpServersSettings.tsx": "03662a3e2ccc867b32b5ddecab438c1fe46fe4be116954f17883691161b5b160",
+    "src/renderer/src/components/settings/mcp-servers/McpStaleTerminalsStartupOffer.tsx": "e7fea2c9854a437231cd0e9040f5f5c59e891c4cac9e99f824ef1349f42e8a2f",
+    "src/renderer/src/i18n/locales/en.json": "1b1f38675cf466ad55aa1f76d5a371be29d94eb860a396f6794d1cd2a3ccc473",
+    "src/renderer/src/i18n/locales/zh.json": "0941a38f30b110037c1d92b187eff7d9ee60b417f8c4ee6c0ad9d6c2db000e4f"
+  }
+}
+
+Combined stdout/stderr:
+$ node config/scripts/preflight/changed-checks/check-changed.mjs --base=HEAD
+check:changed: 528 changed file(s) since HEAD (8e3e73da8e); running 46 check(s).
+
+✗ format (3.2s)
+… 3871 earlier lines omitted
+src/main/managed-server/host-state/tavrod-state-snapshot-members.ts (0ms)
+src/main/managed-server/install/tavrod-remote-context.ts (0ms)
+src/main/managed-server/install/tavrod-remote-install.ts (0ms)
+src/main/managed-server/install/tavrod-remote-preflight.ts (0ms)
+src/main/managed-server/install/tavrod-remote-rollback.ts (0ms)
+src/main/managed-server/install/tavrod-remote-runtime.ts (0ms)
+src/main/managed-server/install/tavrod-remote-windows-node.ts (0ms)
+src/main/managed-server/lifecycle/tavrod-already-active-wake.ts (0ms)
+src/main/managed-server/lifecycle/tavrod-decommission-transaction.test.ts (0ms)
+src/main/managed-server/lifecycle/tavrod-managed-bound-port.ts (0ms)
+src/main/managed-server/lifecycle/tavrod-managed-runtime-context.ts (0ms)
+src/main/managed-server/lifecycle/tavrod-managed-tunnel-manager.ts (0ms)
+src/main/managed-server/lifecycle/tavrod-managed-tunnel-target.ts (0ms)
+src/main/managed-server/lifecycle/tavrod-rollback-admission.ts (0ms)
+src/main/managed-server/lifecycle/tavrod-runtime-conversion.ts (0ms)
+src/main/managed-server/lifecycle/tavrod-runtime-decommission.ts (0ms)
+src/main/managed-server/lifecycle/tavrod-runtime-deployment.ts (6ms)
+src/main/managed-server/lifecycle/tavrod-stdio-bridge-provider.ts (0ms)
+src/main/managed-server/lifecycle/tavrod-stdio-bridge.test.ts (0ms)
+src/main/managed-server/lifecycle/tavrod-stdio-bridge.ts (0ms)
+src/main/managed-server/migration/catalog/tavrod-migration-request-budget.ts (0ms)
+src/main/managed-server/migration/cutover/tavrod-migration-cutover-coordinator.test.ts (0ms)
+src/main/managed-server/migration/cutover/tavrod-migration-delta-move.ts (0ms)
+src/main/mcp-servers/agent-configs/agent-mcp-config-removal.test.ts (0ms)
+src/main/mcp-servers/terminal/terminal-mcp-adapters.ts (0ms)
+src/main/native-chat/agent-session-journal/replay/journal-retained-inputs.ts (0ms)
+src/main/native-chat/agent-session-wire/recovery/structured-agent-session-crash-cut-marker.ts (0ms)
+src/main/native-chat/paste-files/native-chat-paste-files.test.ts (0ms)
+src/main/opencode/status-hooks/plugin-source/status-plugin-factory-source.ts (1ms)
+src/main/persistence/loading-store/store-runtime-state.ts (0ms)
+src/main/persistence/migrating-tavrod-catalog/blob-transfer/tavrod-migration-blob-installers.ts (0ms)
+src/main/persistence/migrating-tavrod-catalog/cutover-journals/tavrod-migration-cutover-journal.ts (0ms)
+src/main/persistence/migrating-tavrod-catalog/source/catalog/tavrod-source-catalog-subtraction.ts (0ms)
+src/main/persistence/migrating-tavrod-catalog/source/catalog/tavrod-source-catalog.ts (0ms)
+src/main/persistence/migrating-tavrod-catalog/source/catalog/tavrod-source-export.ts (0ms)
+src/main/persistence/migrating-tavrod-catalog/source/catalog/tavrod-source-visibility.ts (0ms)
+src/main/persistence/migrating-tavrod-catalog/source/sessions/tavrod-source-workspace-session-eligibility.ts (0ms)
+src/main/persistence/migrating-tavrod-catalog/source/sessions/tavrod-source-workspace-session-fragments.ts (0ms)
+src/main/persistence/migrating-tavrod-catalog/source/worktrees/tavrod-source-draft-rename.ts (0ms)
+src/main/persistence/migrating-tavrod-catalog/tavrod-catalog-import.ts (0ms)
+src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-migration-shell-history-format.ts (0ms)
+src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-scrollback-snapshot-transfer.ts (0ms)
+src/main/persistence/moving-wsl-projects/manifest-scope/wsl-move-scope-roots.ts (0ms)
+src/main/pi/managed-extensions/agent-status/agent-status-handler-source.ts (1ms)
+src/main/plugins/panels/guest-isolation/plugin-frame-guest-sessions.ts (0ms)
+src/main/ports/paired-forwards/paired-port-forwards.performance.test.ts (0ms)
+src/main/providers/local-pty/local-pty-shell-ready-wrapper-root.ts (0ms)
+src/main/runtime/agent-session/records/agent-session-record-store-serving.test.ts (0ms)
+src/main/runtime/construction/tavro-runtime-agent-questions.ts (0ms)
+src/main/runtime/hosts/migration/runtime-migration-catalog.ts (0ms)
+src/main/runtime/integrations/linear/runtime-linear-comment-lookup-commands.ts (0ms)
+src/main/runtime/orchestration/addressing/orchestration-party.ts (0ms)
+src/main/runtime/orchestration/db/connector-workers/connector-worker-candidates.ts (0ms)
+src/main/runtime/orchestration/db/dispatch-context/dispatch-presentation.ts (0ms)
+src/main/runtime/orchestration/db/messages/dispatch-read-mail.ts (0ms)
+src/main/runtime/orchestration/db/schema/derived-delivery-migration.test.ts (0ms)
+src/main/runtime/orchestration/federation/client-asks/client-ask-queue.ts (0ms)
+src/main/runtime/orchestration/federation/paired-server-asks/paired-server-asks-loop.ts (0ms)
+src/main/runtime/orchestration/terminal-authority/structured-sessions/structured-worker-custody.ts (0ms)
+src/main/runtime/rpc/methods/orchestration/messaging/finished-worker-mail.ts (0ms)
+src/main/runtime/rpc/methods/structured-sessions/protocol/structured-agent-session-rpc.test-fixture.ts (0ms)
+src/main/runtime/rpc/methods/terminal/terminal-query-methods.ts (0ms)
+src/main/runtime/rpc/orchestration/compatibility/orchestration-legacy-mail.ts (0ms)
+src/main/runtime/session-lifecycle/projection/runtime-mobile-agent-status-builder.ts (0ms)
+src/main/runtime/sidebar-inputs/temporal/tavro-runtime-windowless-terminal-activity.ts (0ms)
+src/main/runtime/workspaces/known-workspace-file-target.ts (0ms)
+src/main/skills/install/skill-install-transaction.test.ts (0ms)
+src/main/skills/provider-placement/skill-placement-copy.ts (0ms)
+src/main/ssh/migration-source/tavrod-migration-source-fence.ts (0ms)
+src/main/ssh/targets/ssh-target-tavrod-claims.ts (0ms)
+src/main/startup/agent-accounts/main-process-account-services.ts (1ms)
+src/main/startup/connector-link-deep-link.ts (0ms)
+src/main/startup/network-compatibility/http1-compatibility-profile-state.ts (0ms)
+src/main/startup/open-routing/tavro-deep-link-url.test.ts (0ms)
+src/main/tavro-profiles/cloud-auth/profile-cloud-capability-refresh.ts (0ms)
+src/main/tavro-profiles/cloud-auth/profile-cloud-pkce.ts (0ms)
+src/main/tavro-profiles/cloud-org/profile-cloud-org-members-service.ts (0ms)
+src/main/tavro-profiles/profile-index-store.test.ts (0ms)
+src/main/tavro-profiles/profile-storage-paths.ts (0ms)
+src/main/tavro-profiles/tavro-account-service.ts (0ms)
+src/main/tavrod/artifact-slots/tavrod-artifact-identity.ts (0ms)
+src/main/tavrod/artifact-slots/tavrod-artifact-materializer.ts (0ms)
+src/main/tavrod/browser-providers/chromium/external-chromium-profile-path.ts (0ms)
+src/main/tavrod/browser-providers/electron/electron-sidecar-profile.ts (0ms)
+src/main/tavrod/browser-providers/tavrod-browser-provider.ts (8ms)
+src/main/tavrod/diagnostics/tavrod-host-unavailable.ts (0ms)
+src/main/tavrod/host-lifecycle/idle-exit/tavrod-managed-idle-exit.ts (0ms)
+src/main/tavrod/host-lifecycle/managed-stop/tavrod-completed-stop-receipt.ts (0ms)
+src/main/tavrod/host-lifecycle/managed-stop/tavrod-managed-stop-decision.ts (0ms)
+src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts (1ms)
+src/main/telemetry/client.ts (0ms)
+src/main/text-generation/failures/codex-unavailable-model-retry.test.ts (0ms)
+src/main/text-generation/policies/source-control-read-only-policy.ts (1ms)
+src/main/uninstall/tavro-uninstall-cleanup.ts (0ms)
+src/main/uninstall/tavro-uninstall-path-display.ts (0ms)
+src/main/updater/mac-install/macos-shipit-scheduling.ts (0ms)
+src/main/updater/serve-update-handoff.test.ts (0ms)
+src/main/workspace-hooks/create-source-setup-hooks.ts (0ms)
+src/main/workspace-hooks/hooks.ts (0ms)
+src/main/workspaces/cleanup/workspace-cleanup-runner-registry.ts (0ms)
+src/main/wsl/execution/wsl-guest-process-identity.ts (0ms)
+src/main/wsl/filesystem/wsl-drive-unc-identity-rewrite.ts (0ms)
+src/main/wsl/host-lifecycle/wsl-host-connector.ts (0ms)
+src/main/wsl/tavrod/wsl-tavrod-connection-types.ts (0ms)
+src/main/wsl/tavrod/wsl-tavrod-connection.ts (0ms)
+src/main/wsl/tavrod/wsl-tavrod-deploy.ts (0ms)
+src/main/wsl/tavrod/wsl-tavrod-instance-adoption.ts (0ms)
+src/main/wsl/tavrod/wsl-tavrod-liveness-supervisor.ts (0ms)
+src/main/wsl/tavrod/wsl-tavrod-pairing-repair.ts (0ms)
+src/preload/api/github/gh-bridge-mutations-and-projects.ts (0ms)
+src/preload/api/profiles/tavro-profile-api.ts (0ms)
+src/preload/api/profiles/tavro-profiles-bridge.ts (0ms)
+src/preload/api/runtime/managed-tavrod-api.ts (1ms)
+src/renderer/src/app-shell/storage/use-app-session-persistence.ts (0ms)
+src/renderer/src/components/bots/ServerBotRows.fixture.tsx (0ms)
+src/renderer/src/components/bots/items/BotItemCommentBox.fixture.tsx (0ms)
+src/renderer/src/components/bots/tavro-cloud-sign-in-inline.fixture.tsx (0ms)
+src/renderer/src/components/bots/tavro-cloud-signed-out.ts (0ms)
+src/renderer/src/components/editor/autosave/editor-autosave-controller.ts (0ms)
+src/renderer/src/components/editor/rich-markdown/details/rich-markdown-details-extension.ts (0ms)
+src/renderer/src/components/editor/rich-markdown/document/rich-markdown-source-transport.ts (0ms)
+src/renderer/src/components/feature-tips/feature-tip-telemetry.ts (0ms)
+src/renderer/src/components/feature-wall/setup/agent-capabilities/BrowserUseSkillSetupCard.tsx (0ms)
+src/renderer/src/components/link-actions/link-routing-preference-dialog.tsx (0ms)
+src/renderer/src/components/native-chat/composer/submit/use-native-chat-composer-submit.ts (1ms)
+src/renderer/src/components/native-chat/messages/notices/agent-session-write-notice-text.ts (0ms)
+src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageList.fixture.tsx (0ms)
+src/renderer/src/components/orchestration-crew/use-native-chat-crew.ts (0ms)
+src/renderer/src/components/plugins/catalog/plugin-catalog-highlights.ts (0ms)
+src/renderer/src/components/plugins/list/plugin-list-entries.ts (0ms)
+src/renderer/src/components/right-sidebar/file-explorer/watching/useFileExplorerWatch.ts (0ms)
+src/renderer/src/components/right-sidebar/source-control/sync/use-remote-action-runner.ts (0ms)
+src/renderer/src/components/settings/accounts/tavro/TavroAccountSettingsPane.tsx (0ms)
+src/renderer/src/components/settings/skills/sharing/ShareSkillsSettingsPane.tsx (1ms)
+src/renderer/src/components/settings/ssh/server-actions/SshHostRestartServerAction.tsx (0ms)
+src/renderer/src/components/sidebar/workspace-actions/deletion/DeleteWorktreeLineageReview.fixture.tsx (0ms)
+src/renderer/src/components/sidebar/workspace-card/details/worktree-card-details-items.tsx (1ms)
+src/renderer/src/components/sidebar/workspace-card/review/WorktreeCardTaskDetailSection.tsx (1ms)
+src/renderer/src/components/tab-bar/model/use-tab-bar-runtime-model.ts (0ms)
+src/renderer/src/components/task-page/linear/projects/use-task-page-linear-collection-effects.ts (0ms)
+src/renderer/src/components/tavro-profiles/TavroProfileAvatar.test.tsx (0ms)
+src/renderer/src/components/tavro-profiles/use-tavro-profile-auth-status-refresh.test.tsx (0ms)
+src/renderer/src/components/unexpected-signout/UnexpectedSignoutCard.tsx (0ms)
+src/renderer/src/lib/bot-catalog.ts (0ms)
+src/renderer/src/lib/files/os-open/windows-path-access.ts (2ms)
+src/renderer/src/lib/pane-manager/terminal-rendering/terminal-webgl-atlas-integrity-trace.ts (0ms)
+src/renderer/src/lib/skills/installation/agent-feature-skill-names.ts (0ms)
+src/renderer/src/runtime/hosted-terminals/hydration/host-terminal-scrollback-reads.ts (0ms)
+src/renderer/src/runtime/repo-hooks/tavro-hook-trust.ts (0ms)
+src/renderer/src/runtime/sync-runtime-graph/graph-publication.ts (0ms)
+src/renderer/src/store/slices/tabs/tab-group-state.ts (0ms)
+src/renderer/src/store/slices/tavro-profiles/tavro-profiles-auth-actions.ts (0ms)
+src/shared/agent-launch/choices/structured-native-chat-launch-route.ts (0ms)
+src/shared/agent-launch/picker/agent-launch-picker-rows.ts (0ms)
+src/shared/agent-launch/picker/agent-launch-picker.ts (0ms)
+src/shared/agent-session/identity/tavro-session-address.ts (0ms)
+src/shared/bot-roster.ts (0ms)
+src/shared/browser/guest-lifecycle/browser-guest-web-preferences.ts (0ms)
+src/shared/native-chat/transcript/agent-session-handoff-context.ts (0ms)
+src/shared/native-chat/transcript/continuation/native-chat-tavro-stop-cut.ts (0ms)
+src/shared/plugins/artifacts/plugin-vm-recipe-artifact.ts (0ms)
+src/shared/plugins/catalog/plugin-install-link.ts (0ms)
+src/shared/plugins/declarative/plugin-declarative-host-typings.ts (0ms)
+src/shared/plugins/declarative/runtime/declarative-renderer.ts (1ms)
+src/shared/plugins/declarative/testing/testing-panel.ts (1ms)
+src/shared/plugins/installation/plugin-host-version.ts (0ms)
+src/shared/plugins/manifest/plugin-manifest-compatibility.ts (0ms)
+src/shared/plugins/manifest/plugin-manifest-v2-rules.ts (0ms)
+src/shared/product/migrate-product-data-directory.ts (0ms)
+src/shared/product/product-protocol.test.ts (0ms)
+src/shared/product/tavro-publisher-services.ts (0ms)
+src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts (0ms)
+src/shared/remote-runtime/tavrod-distribution/tavrod-native-preflight-report.ts (0ms)
+src/shared/shell/wsl/wsl-login-shell-command.test.ts (0ms)
+src/shared/tavrod-migration/tavrod-migration-dormant-automation-fields.ts (0ms)
+src/shared/tavrod-migration/tavrod-migration-dormant-automation-validation.ts (0ms)
+src/shared/tavrod-migration/tavrod-migration-dormant-state-entry-validation.ts (0ms)
+src/shared/tavrod-migration/tavrod-migration-dormant-state-validation.ts (0ms)
+src/shared/uninstall/tavro-uninstall-types.ts (0ms)
+src/shared/workspace-setup/tavro-yaml-alias-bounds.test.ts (0ms)
+src/shared/workspace-setup/tavro-yaml.ts (0ms)
+src/wsl-guest/plugins/overlays/plugin-overlay-env.ts (0ms)
+tests/e2e/golden-journeys/golden-dravion-privacy.spec.ts (0ms)
+tests/e2e/remote/paired-runtime/client-hosts/paired-web-client-url.ts (0ms)
+tests/tools/benchmarks/worktree-create-speculation-bench.mjs (0ms)
+tests/tools/freeze-repro/README.md (0ms)
+tests/tools/repro-orchestration-long-prompt.mjs (1ms)
+tests/tools/win-crash-survival-e2e/README.md (0ms)
+tests/tools/win-update-e2e/README.md (42ms)
+tests/tools/win-update-e2e/cli-args.mjs (11ms)
+tests/tools/win-update-e2e/scenarios.mjs (0ms)
+
+  x Syntax error: unexpected end tag at 15519..15528
+     ,-[docs/reports/assets/2026-11-27-orca-code-mode-proposal/orca-code-mode.html:132:205]
+ 131 |             <div class="oc-search-options" aria-label="搜索匹配方式"><button type="button" data-search-option="matchCase" aria-label="区分大小写" aria-pressed="false">Aa</button><button type="button" data-search-option="wholeWord" aria-label="全字匹配" aria-pressed="false">Ab</button><button type="button" data-search-option="regex" aria-label="正则表达式" aria-pressed="false">.*</button></div>
+ 132 |             <details class="oc-filters"><summary>搜索范围与过滤</summary><label class="oc-field">范围<select data-search-scope><option value="">整个项目</option value="src/orders/">src/orders</option><option value="src/components/">src/components</option><option value="src/db/">src/db</option><option value="migrations/">migrations</option></select></label><label class="oc-field">包含文件<input data-search-include placeholder="例如 *.ts, *.tsx"></label><label class="oc-field">排除文件<input data-search-exclude placeholder="例如 *.test.ts"></label></details>
+     :                                                                                                                                                                                                ^^^^^^^^^
+ 133 |             <div class="oc-label" data-search-summary aria-live="polite"></div>
+     `----
+Error occurred when checking code style in the above files.
+
+✗ oxlint (0.1s)
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:14:54: error eslint(curly): Expected { after 'if' condition. help: Replace `result.missingResources.push(r.url())` with `{result.missingResources.push(r.url())}`.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:17:42: error eslint(curly): Expected { after 'if' condition. help: Replace `return route.fulfill({ status: 204, body: '' })` with `{return route.fulfill({ status: 204, body: '' })}`.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:20:19: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:47:13: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:48:13: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:49:13: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:50:13: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:51:13: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:51:53: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:84:57: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:27:37: error eslint(curly): Expected { after 'if' condition. help: Replace `record.errors.push(message.text())` with `{record.errors.push(message.text())}`.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:33:21: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:37:55: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:60:20: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:63:37: error eslint(curly): Expected { after 'if' condition. help: Replace `assert.match(await page.getByRole('alert').innerText(), /无法打开系统设置/)` with `{assert.match(await page.getByRole('alert').innerText(), /无法打开系统设置/)}`.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:104:40: error eslint(curly): Expected { after 'if' condition. help: Replace `return { ok: true, result: { server: { id: 'fixture-cua', name: params.config.name, detail: 'cua-driver mcp', transport: 'command', remote: false, agentsOff: [], workspaces: { later: true, on: [], off: [] }, sharedProcess: false } } }` with `{return { ok: true, result: { server: { id: 'fixture-cua', name: params.config.name, detail: 'cua-driver mcp', transport: 'command', remote: false, agentsOff: [], workspaces: { later: true, on: [], off: [] }, sharedProcess: false } } ...`.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:108:51: error eslint(curly): Expected { after 'if' condition. help: Replace `return { ok: true, result: { count: 0, restartable: 0 } }` with `{return { ok: true, result: { count: 0, restartable: 0 } }}`.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:109:23: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:127:52: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.
+src/renderer/src/components/stats/use-usage-overview-data.ts:321:2: error eslint(max-lines): File has too many lines (314). help: Maximum allowed is 300.
+
+✗ agent-status-map-ratchet (1.3s)
+src/renderer/src/store/slices/agent-status/review/workspace-in-review-observer.ts:37 Object.entries on accepted agent statuses; use keyed Map access
+src/renderer/src/store/slices/agent-status/review/workspace-in-review-observer.ts:158 Object.entries on accepted agent statuses; use keyed Map access
+src/renderer/src/store/slices/agent-status/review/workspace-in-review-observer.ts:159 bracket access on accepted agent statuses; use keyed Map access
+✓ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals) (6.8s)
+
+✗ daemon-blocking-call-ratchet (1.1s)
+src/main/tavrod/native-runtime/node-pty-precondition.ts: 2 blocking call(s), baseline allows 0.
+Child processes: use runProcess or spawnProcess from @tavro/process-host. File writes: use an async write or a buffered stream.
+One stalled call freezes every terminal the daemon or tavrod serves.
+A moved or renamed file keeps its allowance: pnpm check:daemon-blocking-call-ratchet --prune carries its row to the new path.
+src/main/orcad/native-runtime/node-pty-precondition.ts: now 0, baseline 2.
+The baseline may only shrink. Fix it: pnpm check:daemon-blocking-call-ratchet --prune
+✓ direct-link-open-ratchet (0.7s)
+✓ bot-card-field-reader-ratchet (4.1s)
+
+✗ changed-code quality (10.4s)
+code quality: 19 new finding(s) across 249 changed file(s).
+JS plugins: 0 new finding(s) across 249 changed file(s).
+casting code quality: 0 new finding(s) across 249 changed file(s).
+focused plugins: 0 new finding(s) across 249 changed file(s).
+type-aware code quality: 0 new finding(s) across 249 changed file(s).
+React Doctor: 2 new finding(s) across 249 changed file(s).
+design system: 0 new finding(s) across 249 changed file(s).
+ast-grep: 2 new finding(s) across 249 changed file(s).
+casting SAFETY: rationale: 0 new finding(s) across 249 changed file(s).
+::error file=docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs,line=14,title=eslint(curly)::Expected { after 'if' condition.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:14 eslint(curly): Expected { after 'if' condition.
+::error file=docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs,line=17,title=eslint(curly)::Expected { after 'if' condition.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:17 eslint(curly): Expected { after 'if' condition.
+::error file=docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs,line=20,title=eslint(prefer-template)::Unexpected string concatenation.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:20 eslint(prefer-template): Unexpected string concatenation.
+::error file=docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs,line=47,title=eslint(prefer-template)::Unexpected string concatenation.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:47 eslint(prefer-template): Unexpected string concatenation.
+::error file=docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs,line=48,title=eslint(prefer-template)::Unexpected string concatenation.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:48 eslint(prefer-template): Unexpected string concatenation.
+::error file=docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs,line=49,title=eslint(prefer-template)::Unexpected string concatenation.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:49 eslint(prefer-template): Unexpected string concatenation.
+::error file=docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs,line=50,title=eslint(prefer-template)::Unexpected string concatenation.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:50 eslint(prefer-template): Unexpected string concatenation.
+::error file=docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs,line=51,title=eslint(prefer-template)::Unexpected string concatenation.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:51 eslint(prefer-template): Unexpected string concatenation.
+::error file=docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs,line=51,title=eslint(prefer-template)::Unexpected string concatenation.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:51 eslint(prefer-template): Unexpected string concatenation.
+::error file=docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs,line=84,title=eslint(prefer-template)::Unexpected string concatenation.
+docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs:84 eslint(prefer-template): Unexpected string concatenation.
+::error file=docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs,line=27,title=eslint(curly)::Expected { after 'if' condition.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:27 eslint(curly): Expected { after 'if' condition.
+::error file=docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs,line=33,title=eslint(prefer-template)::Unexpected string concatenation.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:33 eslint(prefer-template): Unexpected string concatenation.
+::error file=docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs,line=37,title=eslint(prefer-template)::Unexpected string concatenation.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:37 eslint(prefer-template): Unexpected string concatenation.
+::error file=docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs,line=60,title=eslint(prefer-template)::Unexpected string concatenation.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:60 eslint(prefer-template): Unexpected string concatenation.
+::error file=docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs,line=63,title=eslint(curly)::Expected { after 'if' condition.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:63 eslint(curly): Expected { after 'if' condition.
+::error file=docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs,line=104,title=eslint(curly)::Expected { after 'if' condition.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:104 eslint(curly): Expected { after 'if' condition.
+::error file=docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs,line=108,title=eslint(curly)::Expected { after 'if' condition.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:108 eslint(curly): Expected { after 'if' condition.
+::error file=docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs,line=109,title=eslint(prefer-template)::Unexpected string concatenation.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:109 eslint(prefer-template): Unexpected string concatenation.
+::error file=docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs,line=127,title=eslint(prefer-template)::Unexpected string concatenation.
+docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:127 eslint(prefer-template): Unexpected string concatenation.
+::error file=src/renderer/src/components/stats/UsageLogPane.tsx,line=52,title=react-doctor(effect-needs-cleanup)::`setTimeout` creates a timer in useLayoutEffect without guaranteed cleanup. Return a cleanup function that owns every allocation so it does not leak after unmount.
+src/renderer/src/components/stats/UsageLogPane.tsx:52 react-doctor(effect-needs-cleanup): `setTimeout` creates a timer in useLayoutEffect without guaranteed cleanup. Return a cleanup function that owns every allocation so it does not leak after unmount.
+::error file=src/renderer/src/components/stats/UsageLogPane.tsx,line=203,title=react-doctor(no-array-index-as-key)::Your users can see & submit the wrong data when this list reorders or filters, so use a stable id like `key={item.id}`, not the array index "index".
+src/renderer/src/components/stats/UsageLogPane.tsx:203 react-doctor(no-array-index-as-key): Your users can see & submit the wrong data when this list reorders or filters, so use a stable id like `key={item.id}`, not the array index "index".
+::error file=src/renderer/src/components/stats/UsageLogPane.tsx,line=133,title=ast-grep(renderer-intl-ui-locale-tsx)::Format for the UI language, not the OS locale - pass getIntlLocale() (or use the ui-intl-formatters helpers for shared formatters). Machine-facing values (logs, filenames, protocol) should use a fixed locale instead.
+src/renderer/src/components/stats/UsageLogPane.tsx:133 ast-grep(renderer-intl-ui-locale-tsx): Format for the UI language, not the OS locale - pass getIntlLocale() (or use the ui-intl-formatters helpers for shared formatters). Machine-facing values (logs, filenames, protocol) should use a fixed locale instead.
+::error file=src/renderer/src/components/stats/UsageLogPane.tsx,line=187,title=ast-grep(renderer-intl-ui-locale-tsx)::Format for the UI language, not the OS locale - pass getIntlLocale() (or use the ui-intl-formatters helpers for shared formatters). Machine-facing values (logs, filenames, protocol) should use a fixed locale instead.
+src/renderer/src/components/stats/UsageLogPane.tsx:187 ast-grep(renderer-intl-ui-locale-tsx): Format for the UI language, not the OS locale - pass getIntlLocale() (or use the ui-intl-formatters helpers for shared formatters). Machine-facing values (logs, filenames, protocol) should use a fixed locale instead.
+Changed-code quality gate failed with 23 finding(s) since 8e3e73da8efe.
+✓ host-list-render-ratchet (0.4s)
+✓ focus-read-ratchet (2.8s)
+✓ flaky-test-pattern-ratchet (4.5s)
+
+✗ layout-writer-ratchets (2.6s)
+Layout-writer ratchet (renderer) OK — 553 renderer layout write(s).
+::error file=src/main/persistence/migrating-tavrod-catalog/destination/tavrod-destination-client-state.ts::2 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/destination/tavrod-destination-workspace-session.ts::1 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/destination/tavrod-dormant-state-records.ts::3 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/retained-source/tavrod-migration-source-retention.ts::1 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/source/clients/tavrod-source-client-subtraction.ts::2 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/source/dormancy/tavrod-source-dormant-state.ts::1 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/source/scrollback/tavrod-source-scrollback-state.ts::1 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/source/sessions/tavrod-source-workspace-session-eligibility.ts::1 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/source/sessions/tavrod-source-workspace-session-layout.ts::3 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/source/sessions/tavrod-source-workspace-session-subtraction.ts::4 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/persistence/migrating-tavrod-catalog/source/sessions/tavrod-source-workspace-session.ts::1 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/tavro-profiles/project-transfer/profile-project-session-state.ts::3 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/tavro-profiles/project-transfer/profile-project-source-removal.ts::4 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/tavro-profiles/project-transfer/profile-project-state-file.ts::2 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/tavro-profiles/project-transfer/profile-project-transfer-payload.ts::4 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/tavro-profiles/project-transfer/profile-project-transfer.ts::2 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::error file=src/main/tavro-profiles/project-transfer/profile-session-owner-transfer.ts::9 main-process layout writer(s), baseline allows 0. Workspace layout is moving to one runtime owner; send a layout command instead of writing it here.
+::warning file=src/main/orca-profiles/project-transfer/profile-project-session-state.ts::0 main-process layout writer(s), baseline still allows 3. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/orca-profiles/project-transfer/profile-project-source-removal.ts::0 main-process layout writer(s), baseline still allows 4. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/orca-profiles/project-transfer/profile-project-state-file.ts::0 main-process layout writer(s), baseline still allows 2. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/orca-profiles/project-transfer/profile-project-transfer-payload.ts::0 main-process layout writer(s), baseline still allows 4. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/orca-profiles/project-transfer/profile-project-transfer.ts::0 main-process layout writer(s), baseline still allows 2. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/orca-profiles/project-transfer/profile-session-owner-transfer.ts::0 main-process layout writer(s), baseline still allows 9. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/destination/orcad-destination-client-state.ts::0 main-process layout writer(s), baseline still allows 2. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/destination/orcad-destination-workspace-session.ts::0 main-process layout writer(s), baseline still allows 1. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/destination/orcad-dormant-state-records.ts::0 main-process layout writer(s), baseline still allows 3. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/retained-source/orcad-migration-source-retention.ts::0 main-process layout writer(s), baseline still allows 1. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/source/clients/orcad-source-client-subtraction.ts::0 main-process layout writer(s), baseline still allows 2. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/source/dormancy/orcad-source-dormant-state.ts::0 main-process layout writer(s), baseline still allows 1. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/source/scrollback/orcad-source-scrollback-state.ts::0 main-process layout writer(s), baseline still allows 1. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/source/sessions/orcad-source-workspace-session-eligibility.ts::0 main-process layout writer(s), baseline still allows 1. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/source/sessions/orcad-source-workspace-session-layout.ts::0 main-process layout writer(s), baseline still allows 3. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/source/sessions/orcad-source-workspace-session-subtraction.ts::0 main-process layout writer(s), baseline still allows 4. Run: pnpm check:layout-writer-ratchets --prune
+::warning file=src/main/persistence/migrating-orcad-catalog/source/sessions/orcad-source-workspace-session.ts::0 main-process layout writer(s), baseline still allows 1. Run: pnpm check:layout-writer-ratchets --prune
+
+✗ legacy-relay-fence-ratchet (2.4s)
+::error::New legacy-relay-fence entry not allowed: src/main/ipc/runtime-environments/managed-tavrod/tavrod-delta-move-handlers.ts
+::error::New legacy-relay-fence entry not allowed: src/main/managed-server/lifecycle/tavrod-runtime-conversion-wiring.ts
+
+New code must not reach into src/main/ssh/legacy-relay/. Released relay hosts are served only by the
+existing seams; put relay-only code inside the folder and reach it from an existing importer.
+With reviewer sign-off for an unavoidable exception, add the line(s) to config/legacy-relay-importers-baseline.txt.
+
+::error::Stale legacy-relay-fence baseline entry (prune it): src/main/ipc/runtime-environments/managed-orcad/orcad-delta-move-handlers.ts
+::error::Stale legacy-relay-fence baseline entry (prune it): src/main/managed-server/lifecycle/orcad-runtime-conversion-wiring.ts
+The baseline may only shrink. Fix it: pnpm check:legacy-relay-fence-ratchet --prune
+::error::New legacy-relay-fence entry not allowed: src/main/managed-server/migration/cutover/tavrod-migration-delta-move.ts
+::error::New legacy-relay-fence entry not allowed: src/main/ssh/migration-source/tavrod-migration-terminal-gate.ts
+::error::New legacy-relay-fence entry not allowed: src/main/ssh/targets/ssh-target-tavrod-preflight.ts
+
+A new COMPAT(legacy-relay-bridge) seam outside src/main/ssh/legacy-relay/ grows what retirement must edit.
+Keep relay-only behaviour inside the folder instead.
+With reviewer sign-off for an unavoidable exception, add the line(s) to config/legacy-relay-compat-tags-baseline.txt.
+
+::error::Stale legacy-relay-fence baseline entry (prune it): src/main/managed-server/migration/cutover/orcad-migration-delta-move.ts
+::error::Stale legacy-relay-fence baseline entry (prune it): src/main/ssh/migration-source/orcad-migration-terminal-gate.ts
+::error::Stale legacy-relay-fence baseline entry (prune it): src/main/ssh/targets/ssh-target-orcad-preflight.ts
+The baseline may only shrink. Fix it: pnpm check:legacy-relay-fence-ratchet --prune
+
+✗ unit tests (19.9s)
+(node:71285) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Dravion/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Dravion/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Dravion
+
+ ❯ |node-runtime| src/main/bots/bot-run-turn-watch.test.ts (4 tests | 1 failed) 452ms
+   × a run whose Codex never started says why, not only that the turn didn't finish 31ms
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 112 passed (113)
+   Start at  15:28:12
+   Duration  14.04s (transform 47%, import 30%, tests 21%, setup 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node-runtime| src/main/bots/bot-run-turn-watch.test.ts > a run whose Codex never started says why, not only that the turn didn't finish
+AssertionError: expected 'Codex couldn\'t start: failed to load…' to be 'Codex couldn\'t start: failed to load…' // Object.is equality
+
+Expected: "Codex couldn't start: failed to load configuration: url is not supported for stdio in `mcp_servers.notion`"
+Received: "Codex couldn't start: failed to load configuration: url is not supported for stdio in `mcp_servers.notion`."
+
+ ❯ src/main/bots/bot-run-turn-watch.test.ts:391:5
+    389|   expect(
+    390|     structuredAgentSessionRefusalLine('refusal' in ended ? ended.refus…
+    391|   ).toBe(
+       |     ^
+    392|     "Codex couldn't start: failed to load configuration: url is not su…
+    393|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+✗ main-sync-fs-ratchet (6.8s)
+src/main/cc-switch/cc-switch-provider.ts: 1 sync fs call(s), baseline allows 0.
+src/main/cli/launchers/linux-bare-tavro-dispatcher.ts: 2 sync fs call(s), baseline allows 0.
+src/main/cli/launchers/linux-terminal-tavro-cli-shim.ts: 6 sync fs call(s), baseline allows 0.
+src/main/doubao/doubao-acp-launch-spec.ts: 2 sync fs call(s), baseline allows 0.
+src/main/managed-server/activation/tavrod-held-fence-tokens.ts: 1 sync fs call(s), baseline allows 0.
+src/main/managed-server/install/tavrod-deployment-target.ts: 1 sync fs call(s), baseline allows 0.
+src/main/network/managed/claude-network-environment.ts: 5 sync fs call(s), baseline allows 0.
+src/main/network/managed/network-settings-store.ts: 4 sync fs call(s), baseline allows 0.
+src/main/persistence/migrating-tavrod-catalog/blob-transfer/tavrod-migration-blob-installers.ts: 4 sync fs call(s), baseline allows 0.
+src/main/persistence/migrating-tavrod-catalog/blob-transfer/tavrod-migration-blob-staging.ts: 3 sync fs call(s), baseline allows 0.
+src/main/persistence/migrating-tavrod-catalog/blob-transfer/tavrod-migration-staged-file.ts: 17 sync fs call(s), baseline allows 0.
+src/main/persistence/migrating-tavrod-catalog/cutover-journals/migration-journal-directory.ts: 9 sync fs call(s), baseline allows 0.
+src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-scrollback-snapshot-transfer.ts: 1 sync fs call(s), baseline allows 0.
+src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-shell-history-installer.ts: 11 sync fs call(s), baseline allows 0.
+src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-terminal-history-installer.ts: 7 sync fs call(s), baseline allows 0.
+src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-terminal-restore-hint-store.ts: 1 sync fs call(s), baseline allows 0.
+src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts: 16 sync fs call(s), baseline allows 0.
+src/main/plugins/artifacts/plugin-content-hash.ts: 1 sync fs call(s), baseline allows 0.
+src/main/plugins/artifacts/plugin-manifest-file.ts: 1 sync fs call(s), baseline allows 0.
+src/main/runtime/rpc/server/runtime-metadata.ts: 7 sync fs call(s), baseline allows 3.
+src/main/startup/network-compatibility/http1-compatibility-profile-state.ts: 11 sync fs call(s), baseline allows 5.
+src/main/startup/profile-startup/ready-app-identity.ts: 1 sync fs call(s), baseline allows 0.
+src/main/tavro-profiles/catalog/other-profile-workspace-catalog.ts: 3 sync fs call(s), baseline allows 0.
+src/main/tavro-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts: 3 sync fs call(s), baseline allows 0.
+src/main/tavro-profiles/cloud-auth/profile-cloud-index.ts: 1 sync fs call(s), baseline allows 0.
+src/main/tavro-profiles/cloud-session/profile-cloud-session-store.ts: 4 sync fs call(s), baseline allows 0.
+src/main/tavro-profiles/profile-index-store.ts: 11 sync fs call(s), baseline allows 0.
+src/main/tavro-profiles/project-transfer/profile-project-move-intent.ts: 4 sync fs call(s), baseline allows 0.
+src/main/tavro-profiles/project-transfer/profile-project-move-record.ts: 3 sync fs call(s), baseline allows 0.
+src/main/tavro-profiles/project-transfer/profile-project-state-file.ts: 4 sync fs call(s), baseline allows 0.
+src/main/tavro-profiles/storage/new-profile-state.ts: 2 sync fs call(s), baseline allows 0.
+src/main/tavro-profiles/storage/profile-legacy-state-import.ts: 1 sync fs call(s), baseline allows 0.
+src/main/tavrod/account-launch/tavrod-host-account-launch-env-store.ts: 4 sync fs call(s), baseline allows 0.
+src/main/tavrod/account-launch/tavrod-wsl-host-claude-profile-refresh.ts: 2 sync fs call(s), baseline allows 0.
+src/main/tavrod/artifact-slots/tavrod-artifact-identity.ts: 1 sync fs call(s), baseline allows 0.
+src/main/tavrod/artifact-slots/tavrod-artifact-materializer.ts: 2 sync fs call(s), baseline allows 0.
+src/main/tavrod/artifact-slots/tavrod-daemon-slot-pins.ts: 2 sync fs call(s), baseline allows 0.
+src/main/tavrod/browser-providers/tavrod-agent-browser-binary.ts: 2 sync fs call(s), baseline allows 0.
+src/main/tavrod/credentials/tavrod-plaintext-credential-migration.ts: 4 sync fs call(s), baseline allows 0.
+src/main/tavrod/credentials/tavrod-secret-key-record.ts: 11 sync fs call(s), baseline allows 0.
+src/main/tavrod/host-lifecycle/idle-exit/tavrod-idle-stop-record.ts: 2 sync fs call(s), baseline allows 0.
+src/main/tavrod/host-lifecycle/managed-stop/tavrod-completed-stop-receipt.ts: 1 sync fs call(s), baseline allows 0.
+src/main/tavrod/host-lifecycle/managed-stop/tavrod-managed-stop-cancellation.ts: 1 sync fs call(s), baseline allows 0.
+src/main/tavrod/host-lifecycle/managed-stop/tavrod-managed-stop-decision.ts: 3 sync fs call(s), baseline allows 0.
+src/main/tavrod/host-lifecycle/managed-stop/tavrod-managed-stop-request.ts: 2 sync fs call(s), baseline allows 0.
+src/main/tavrod/host-lifecycle/managed-stop/tavrod-stop-request-listener.ts: 1 sync fs call(s), baseline allows 0.
+src/main/tavrod/host-runtime/tavrod-app-paths.ts: 1 sync fs call(s), baseline allows 0.
+src/main/tavrod/host-runtime/tavrod-host-adapters.ts: 1 sync fs call(s), baseline allows 0.
+src/main/tavrod/instance-lock/tavrod-data-root-locality.ts: 2 sync fs call(s), baseline allows 0.
+src/main/tavrod/instance-lock/tavrod-data-root-privacy.ts: 3 sync fs call(s), baseline allows 0.
+src/main/tavrod/instance-lock/tavrod-instance-lock-hold.ts: 3 sync fs call(s), baseline allows 0.
+src/main/tavrod/instance-lock/tavrod-instance-lock-reclaim.ts: 16 sync fs call(s), baseline allows 0.
+src/main/tavrod/instance-lock/tavrod-instance-lock.ts: 4 sync fs call(s), baseline allows 0.
+src/main/tavrod/instance-lock/tavrod-lock-clone-machine.ts: 1 sync fs call(s), baseline allows 0.
+src/main/tavrod/instance-lock/tavrod-process-start-time.ts: 5 sync fs call(s), baseline allows 0.
+src/main/tavrod/instance-lock/tavrod-stale-lock-reclaim.ts: 3 sync fs call(s), baseline allows 0.
+src/main/tavrod/instance-lock/tavrod-wsl-holder-release.ts: 1 sync fs call(s), baseline allows 0.
+src/main/tavrod/launcher.ts: 2 sync fs call(s), baseline allows 0.
+src/main/tavrod/native-runtime/node-pty-prebuilt-slot.ts: 8 sync fs call(s), baseline allows 0.
+src/main/tavrod/native-runtime/node-pty-precondition.ts: 2 sync fs call(s), baseline allows 0.
+src/main/tavrod/profile-state/tavrod-host-identity-reset.ts: 1 sync fs call(s), baseline allows 0.
+src/main/tavrod/runtime-launch/tavrod-bundled-runtime.ts: 12 sync fs call(s), baseline allows 0.
+src/main/tavrod/runtime-launch/windows-breakaway-launcher.ts: 8 sync fs call(s), baseline allows 0.
+src/main/tavrod/serve-startup/tavrod-cli-launcher.ts: 2 sync fs call(s), baseline allows 0.
+src/main/tavrod/serve-startup/tavrod-command-arguments.ts: 1 sync fs call(s), baseline allows 0.
+src/main/workbuddy/workbuddy-launch.ts: 4 sync fs call(s), baseline allows 0.
+src/main/workspace-hooks/issue-command-file.ts: 20 sync fs call(s), baseline allows 10.
+src/shared/plugins/declarative/testing/tavro-testing.ts: 3 sync fs call(s), baseline allows 0.
+src/shared/product/migrate-product-data-directory.ts: 22 sync fs call(s), baseline allows 0.
+src/shared/remote-runtime/tavrod-distribution/tavrod-build-identity.ts: 2 sync fs call(s), baseline allows 0.
+src/shared/workspace-setup/tavro-yaml-path.ts: 4 sync fs call(s), baseline allows 0.
+Sync fs blocks the thread it runs on: Electron main (every window) or the daemon/tavrod loop (every terminal). move CPU or SQL work to a worker, utility process or backend; async is right only for real I/O waits (node:fs/promises for filesystem waits).
+A one-shot startup or shutdown use may raise the file's count in config/main-sync-fs-baseline.txt with reviewer sign-off.
+A moved or renamed file keeps its allowance: pnpm check:main-sync-fs-ratchet --prune carries its row to the new path.
+src/main/cli/launchers/linux-bare-orca-dispatcher.ts: now 0, baseline 2.
+src/main/cli/launchers/linux-terminal-orca-cli-shim.ts: now 0, baseline 6.
+src/main/managed-server/activation/orcad-held-fence-tokens.ts: now 0, baseline 1.
+src/main/managed-server/install/orcad-deployment-target.ts: now 0, baseline 1.
+src/main/orca-profiles/catalog/other-profile-workspace-catalog.ts: now 0, baseline 3.
+src/main/orca-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts: now 0, baseline 3.
+src/main/orca-profiles/cloud-auth/profile-cloud-index.ts: now 0, baseline 1.
+src/main/orca-profiles/cloud-session/profile-cloud-session-store.ts: now 0, baseline 4.
+src/main/orca-profiles/profile-index-store.ts: now 0, baseline 11.
+src/main/orca-profiles/project-transfer/profile-project-move-intent.ts: now 0, baseline 4.
+src/main/orca-profiles/project-transfer/profile-project-move-record.ts: now 0, baseline 3.
+src/main/orca-profiles/project-transfer/profile-project-state-file.ts: now 0, baseline 4.
+src/main/orca-profiles/storage/new-profile-state.ts: now 0, baseline 2.
+src/main/orca-profiles/storage/profile-legacy-state-import.ts: now 0, baseline 5.
+src/main/orcad/account-launch/orcad-host-account-launch-env-store.ts: now 0, baseline 4.
+src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts: now 0, baseline 2.
+src/main/orcad/artifact-slots/orcad-artifact-identity.ts: now 0, baseline 1.
+src/main/orcad/artifact-slots/orcad-artifact-materializer.ts: now 0, baseline 2.
+src/main/orcad/artifact-slots/orcad-daemon-slot-pins.ts: now 0, baseline 2.
+src/main/orcad/browser-providers/orcad-agent-browser-binary.ts: now 0, baseline 2.
+src/main/orcad/credentials/orcad-plaintext-credential-migration.ts: now 0, baseline 4.
+src/main/orcad/credentials/orcad-secret-key-record.ts: now 0, baseline 11.
+src/main/orcad/host-lifecycle/idle-exit/orcad-idle-stop-record.ts: now 0, baseline 2.
+src/main/orcad/host-lifecycle/managed-stop/orcad-completed-stop-receipt.ts: now 0, baseline 1.
+src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-cancellation.ts: now 0, baseline 1.
+src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-decision.ts: now 0, baseline 3.
+src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-request.ts: now 0, baseline 2.
+src/main/orcad/host-lifecycle/managed-stop/orcad-stop-request-listener.ts: now 0, baseline 1.
+src/main/orcad/host-runtime/orcad-app-paths.ts: now 0, baseline 1.
+src/main/orcad/host-runtime/orcad-host-adapters.ts: now 0, baseline 1.
+src/main/orcad/instance-lock/orcad-data-root-locality.ts: now 0, baseline 2.
+src/main/orcad/instance-lock/orcad-data-root-privacy.ts: now 0, baseline 3.
+src/main/orcad/instance-lock/orcad-instance-lock-hold.ts: now 0, baseline 3.
+src/main/orcad/instance-lock/orcad-instance-lock-reclaim.ts: now 0, baseline 16.
+src/main/orcad/instance-lock/orcad-instance-lock.ts: now 0, baseline 4.
+src/main/orcad/instance-lock/orcad-lock-clone-machine.ts: now 0, baseline 1.
+src/main/orcad/instance-lock/orcad-process-start-time.ts: now 0, baseline 5.
+src/main/orcad/instance-lock/orcad-stale-lock-reclaim.ts: now 0, baseline 3.
+src/main/orcad/instance-lock/orcad-wsl-holder-release.ts: now 0, baseline 1.
+src/main/orcad/launcher.ts: now 0, baseline 2.
+src/main/orcad/native-runtime/node-pty-prebuilt-slot.ts: now 0, baseline 8.
+src/main/orcad/native-runtime/node-pty-precondition.ts: now 0, baseline 2.
+src/main/orcad/profile-state/orcad-host-identity-reset.ts: now 0, baseline 1.
+src/main/orcad/runtime-launch/orcad-bundled-runtime.ts: now 0, baseline 12.
+src/main/orcad/runtime-launch/windows-breakaway-launcher.ts: now 0, baseline 8.
+src/main/orcad/serve-startup/orcad-cli-launcher.ts: now 0, baseline 2.
+src/main/orcad/serve-startup/orcad-command-arguments.ts: now 0, baseline 1.
+src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-blob-installers.ts: now 0, baseline 4.
+src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-blob-staging.ts: now 0, baseline 3.
+src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-staged-file.ts: now 0, baseline 17.
+src/main/persistence/migrating-orcad-catalog/cutover-journals/migration-journal-directory.ts: now 0, baseline 9.
+src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-scrollback-snapshot-transfer.ts: now 0, baseline 1.
+src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-shell-history-installer.ts: now 0, baseline 11.
+src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-terminal-history-installer.ts: now 0, baseline 7.
+src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-terminal-restore-hint-store.ts: now 0, baseline 1.
+src/shared/plugins/declarative/testing/orca-testing.ts: now 0, baseline 1.
+src/shared/remote-runtime/orcad-distribution/orcad-build-identity.ts: now 0, baseline 2.
+The baseline may only shrink. Fix it: pnpm check:main-sync-fs-ratchet --prune
+
+✗ max-lines-ratchet (1.1s)
+::error::New max-lines entry not allowed: inline src/renderer/src/components/stats/t3-code/UsageOverviewView.tsx
+::error::New max-lines entry not allowed: inline src/renderer/src/components/stats/t3-code/UsageProviderChart.tsx
+
+An `inline` entry added an eslint/oxlint-disable max-lines comment; a `mobile-config` entry
+added a per-file max-lines bump in mobile/.oxlintrc.json. Tavro caps file size (300
+.ts/.mts/.cts / 400 .tsx / 600 .mjs / 800 test — non-blank, non-comment lines).
+Fix it: SPLIT the file into focused modules — do NOT suppress the rule.
+With reviewer sign-off for an unavoidable exception, add the line(s) to config/max-lines-baseline.txt.
+✓ memo-translate-subscription-ratchet (0.2s)
+✓ path-literal-ratchet (0.2s)
+
+✗ main-blocking-api-ratchet (9.9s)
+main-blocking-compression ratchet OK — 8 grandfathered blocking compression use(s).
+main-blocking-crypto ratchet OK — 3 grandfathered blocking crypto use(s).
+main-blocking-atomics ratchet OK — 4 grandfathered blocking atomics use(s).
+main-blocking-ipc ratchet OK — 11 grandfathered blocking ipc use(s).
+src/main/cc-switch/cc-switch-provider.ts: 7 blocking sqlite use(s), baseline allows 0.
+src/main/dravion-tools/dravion-tool-db.ts: 2 blocking sqlite use(s), baseline allows 0.
+src/main/dravion-tools/dravion-tool-ipc.ts: 1 blocking sqlite use(s), baseline allows 0.
+src/main/dravion-tools/image-studio/image-api-store.ts: 11 blocking sqlite use(s), baseline allows 0.
+src/main/dravion-tools/image-studio/image-studio-store.ts: 14 blocking sqlite use(s), baseline allows 0.
+src/main/dravion-tools/knowledge/knowledge-store.ts: 31 blocking sqlite use(s), baseline allows 0.
+src/main/dravion-tools/knowledge/legacy-knowledge-import.ts: 15 blocking sqlite use(s), baseline allows 0.
+src/main/dravion-tools/translation/translation-store.ts: 19 blocking sqlite use(s), baseline allows 0.
+src/main/runtime/orchestration/db/schema/structured-worker-tavro-session-backfill.ts: 15 blocking sqlite use(s), baseline allows 0.
+Move CPU or SQL work to a worker, utility process or the backend; async is right only for real I/O waits. Use asynchronous requests and replies for IPC.
+A moved or renamed file keeps its allowance: node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-api-ratchet.mjs --prune carries its row to the new path.
+src/main/runtime/orchestration/db/schema/structured-worker-orca-session-backfill.ts: now 0, baseline 15.
+The baseline may only shrink. Fix it: node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-api-ratchet.mjs --prune
+
+✗ main-sync-spawn-ratchet (3.2s)
+::error file=src/main/tavrod/instance-lock/tavrod-data-root-privacy.ts::1 synchronous launch use(s), baseline allows 0. They block the main thread. restrictWindowsPathSync: rewrites a DACL on the calling thread, and a directory rewrite blocks on its whole subtree; use restrictWindowsDirectory for a directory, or raise this file's count in config/main-sync-spawn-baseline.txt (or add a row).
+::error file=src/main/tavrod/native-runtime/node-pty-precondition.ts::2 synchronous launch use(s), baseline allows 0. They block the main thread. runProcessSync: use runProcess or spawnProcess from @tavro/process-host.
+::error file=src/main/orcad/instance-lock/orcad-data-root-privacy.ts::0 synchronous launch use(s), baseline still allows 1. Run: pnpm check:main-sync-spawn-ratchet --prune
+::error file=src/main/orcad/native-runtime/node-pty-precondition.ts::0 synchronous launch use(s), baseline still allows 2. Run: pnpm check:main-sync-spawn-ratchet --prune
+
+✗ recurring-timer-ratchet (1.0s)
+src/main/tavro-profiles/tavro-server-sign-in.ts: 1 setInterval call(s), baseline allows 0.
+src/main/tavrod/browser-providers/tavrod-browser-install-park.ts: 1 setInterval call(s), baseline allows 0.
+src/main/tavrod/diagnostics/tavrod-event-loop-watchdog.ts: 1 setInterval call(s), baseline allows 0.
+src/main/tavrod/host-lifecycle/managed-stop/tavrod-stop-request-listener.ts: 1 setInterval call(s), baseline allows 0.
+src/main/tavrod/instance-lock/tavrod-lock-clone-machine.ts: 1 setInterval call(s), baseline allows 0.
+src/main/wsl/tavrod/wsl-tavrod-connect-stop-fence.ts: 1 setInterval call(s), baseline allows 0.
+src/renderer/src/components/dravion-tools/ImageStudioPage.tsx: 1 setInterval call(s), baseline allows 0.
+A fixed-cadence interval keeps working when nothing changes, the window is hidden or its dependency keeps failing.
+Prefer a push signal; otherwise use installWindowVisibilityInterval (renderer) or a timer that backs off and stops when idle.
+Rewriting it as a self-rescheduling setTimeout at the same fixed cadence is the same bug; review will treat it so.
+An interval whose cadence is the feature (a clock, a heartbeat with a stop) may raise the file's count in config/recurring-timer-baseline.txt with reviewer sign-off.
+A moved or renamed file keeps its allowance: pnpm check:recurring-timer-ratchet --prune carries its row to the new path.
+src/main/orca-profiles/orca-server-sign-in.ts: now 0, baseline 1.
+src/main/orcad/browser-providers/orcad-browser-install-park.ts: now 0, baseline 1.
+src/main/orcad/diagnostics/orcad-event-loop-watchdog.ts: now 0, baseline 1.
+src/main/orcad/host-lifecycle/managed-stop/orcad-stop-request-listener.ts: now 0, baseline 1.
+src/main/orcad/instance-lock/orcad-lock-clone-machine.ts: now 0, baseline 1.
+src/main/wsl/orcad/wsl-orcad-connect-stop-fence.ts: now 0, baseline 1.
+The baseline may only shrink. Fix it: pnpm check:recurring-timer-ratchet --prune
+✓ render-path-translate-ratchet (1.3s)
+
+✗ repo-host-read-ratchet (1.0s)
+src/main/persistence/migrating-tavrod-catalog/source/catalog/tavrod-source-ownership.ts: 1 raw repo connectionId read(s), baseline allows 0.
+src/main/ssh/targets/ssh-target-tavrod-claims.ts: 1 raw repo connectionId read(s), baseline allows 0.
+src/main/tavro-profiles/project-transfer/profile-project-transfer-payload.ts: 2 raw repo connectionId read(s), baseline allows 0.
+src/main/tavro-profiles/project-transfer/profile-project-worktree-identity.ts: 1 raw repo connectionId read(s), baseline allows 0.
+Resolve the row's host instead of reading `connectionId` (src/shared/execution-host/execution-host.ts):
+  getRepoRoutingConnectionId(repo)  drop-in for `repo.connectionId` in a routing/SSH check
+  getRepoExecutionHostId(repo)      the host id, for comparisons and host-scoped lookups
+  requireRepoLocalGitRoute(repo)    (src/main/workspaces/execution-host/repo-execution-host.ts) before local Git
+A moved or renamed file keeps its allowance: pnpm check:repo-host-read-ratchet --prune carries its row to the new path.
+src/main/orca-profiles/project-transfer/profile-project-transfer-payload.ts: now 0, baseline 2.
+src/main/orca-profiles/project-transfer/profile-project-worktree-identity.ts: now 0, baseline 1.
+src/main/persistence/migrating-orcad-catalog/source/catalog/orcad-source-ownership.ts: now 0, baseline 1.
+src/main/ssh/targets/ssh-target-orcad-claims.ts: now 0, baseline 1.
+The baseline may only shrink. Fix it: pnpm check:repo-host-read-ratchet --prune
+✓ tab-map-seam-ratchet (0.2s)
+✓ terminal-parking-ownership-ratchet (0.3s)
+✓ runtime-electron-ratchet (1.5s)
+✓ ts-nocheck-ratchet (1.1s)
+✓ unproven-pty-retirement-ratchet (0.9s)
+
+✗ workspace-record-read-ratchet (0.6s)
+src/renderer/src/components/sidebar/workspace-actions/context-menu/WorktreeContextMenuView.tsx: 1 direct workspace record field read(s), baseline allows 0.
+Read workspace records through src/renderer/src/store/workspaces/catalog/workspace-record-fields.ts:
+  selectWorkspaceByHostTarget in store/workspaces/selection/workspace-host-target.ts
+  selectWorktreesByRepo / selectFolderWorkspaces / selectDetectedWorktreesByRepo
+                                              compatibility views of the old fields
+✓ whole-hot-map-selector-ratchet (0.8s)
+✓ worktree-id-composer-ratchet (0.9s)
+
+✗ zod-prefer-lazy-ratchet (1.3s)
+src/main/managed-server/activation/tavrod-activation-transaction-schema.ts: 5 eager top-level Zod schema(s), baseline allows 0.
+src/main/managed-server/migration/linking/tavrod-server-folder-workspaces.ts: 2 eager top-level Zod schema(s), baseline allows 0.
+src/main/persistence/migrating-tavrod-catalog/retained-source/tavrod-migration-moved-automations.ts: 1 eager top-level Zod schema(s), baseline allows 0.
+src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-migration-shell-history-format.ts: 1 eager top-level Zod schema(s), baseline allows 0.
+src/main/rate-limits/providers/antigravity/antigravity-usage-failure.ts: 1 eager top-level Zod schema(s), baseline allows 0.
+src/main/rate-limits/providers/antigravity/antigravity-usage-response.ts: 1 eager top-level Zod schema(s), baseline allows 0.
+src/main/tavrod/browser-providers/chromium/external-chromium-page-input.ts: 1 eager top-level Zod schema(s), baseline allows 0.
+src/main/tavrod/browser-providers/chromium/external-chromium-tab-registry.ts: 1 eager top-level Zod schema(s), baseline allows 0.
+src/main/tavrod/browser-providers/electron/electron-serve-browser-process.ts: 4 eager top-level Zod schema(s), baseline allows 0.
+src/main/tavrod/browser-providers/electron/electron-sidecar-profile.ts: 1 eager top-level Zod schema(s), baseline allows 0.
+src/shared/plugins/catalog/plugin-catalog-release.ts: 2 eager top-level Zod schema(s), baseline allows 1.
+src/shared/remote-runtime/tavrod-distribution/tavrod-profile-preflight.ts: 1 eager top-level Zod schema(s), baseline allows 0.
+src/shared/remote-runtime/tavrod-lifecycle/tavrod-unexpected-exit.ts: 1 eager top-level Zod schema(s), baseline allows 0.
+src/shared/tavrod-migration/tavrod-migration-terminal-restore-hints.ts: 2 eager top-level Zod schema(s), baseline allows 0.
+Top-level Zod v4 schemas build and retain schema objects, closures, and Sets in V8 heap
+at module load even when never parsed. Wrap them in `lazyZodSchema(() => ...)` from
+`src/shared/schema/lazy-zod-schema` (or `z.lazy(() => ...)`), or if eager construction is
+strictly required add `// oxlint-disable-next-line zod-prefer-lazy-schema/prefer-lazy-schema -- <why>`.
+A moved or renamed file keeps its allowance: pnpm check:zod-prefer-lazy-ratchet --prune carries its row to the new path.
+src/main/managed-server/activation/orcad-activation-transaction-schema.ts: now 0, baseline 5.
+src/main/managed-server/migration/linking/orcad-server-folder-workspaces.ts: now 0, baseline 2.
+src/main/orcad/browser-providers/chromium/external-chromium-page-input.ts: now 0, baseline 1.
+src/main/orcad/browser-providers/chromium/external-chromium-tab-registry.ts: now 0, baseline 1.
+src/main/orcad/browser-providers/electron/electron-serve-browser-process.ts: now 0, baseline 4.
+src/main/orcad/browser-providers/electron/electron-sidecar-profile.ts: now 0, baseline 1.
+src/main/persistence/migrating-orcad-catalog/retained-source/orcad-migration-moved-automations.ts: now 0, baseline 1.
+src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-migration-shell-history-format.ts: now 0, baseline 1.
+src/shared/orcad-migration/orcad-migration-terminal-restore-hints.ts: now 0, baseline 2.
+src/shared/remote-runtime/orcad-distribution/orcad-profile-preflight.ts: now 0, baseline 1.
+src/shared/remote-runtime/orcad-lifecycle/orcad-unexpected-exit.ts: now 0, baseline 1.
+The baseline may only shrink. Fix it: pnpm check:zod-prefer-lazy-ratchet --prune
+✓ bundled skill guides (0.1s)
+✓ skill bundle manifest (0.1s)
+✓ rpc params catalog (1.1s)
+
+✗ localization coverage (2.6s)
+New unlocalized UI strings were found.
+Localize them or add a reviewed exclusion to the localization allowlist.
+
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:91:66 jsx-text: "子工作区审查"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:94:15 jsx-text: "待审查"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:99:15 jsx-text: "已完成"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:108:24 jsx-attribute:aria-label: "刷新合并预检"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:118:42 jsx-expression: "自动合并已开"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:118:53 jsx-expression: "自动合并规则"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:124:64 jsx-text: "子工作区自动合并"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:126:21 jsx-text: "仅在完成且全部门控通过时合并回父工作区"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:135:66 jsx-text: "要求验证测试通过"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:144:66 jsx-text: "要求父子工作树干净"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:159:11 jsx-text: "目标父工作区："
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:164:43 jsx-expression: "领先"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:164:43 jsx-expression: "个提交"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:164:80 jsx-expression: "暂无新提交"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:179:39 jsx-text: "普通合并"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:180:41 jsx-text: "仅快进"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:181:40 jsx-text: "压缩合并"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:193:11 jsx-text: "合并回父工作区"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:284:23 user-visible-call: "已合并到父工作区"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:293:41 user-visible-call: "合并产生冲突，请在父工作区处理冲突"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:167:22 jsx-attribute:aria-label: "Claude 防泄漏保护"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:187:56 jsx-text: "Claude 防泄漏保护"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:190:19 jsx-expression: "上游代理："
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:192:21 jsx-expression: "当前未启用防泄漏拦截"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:193:21 jsx-expression: "未检测到可用上游代理（已阻断直连）"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:201:24 jsx-attribute:aria-label: "重新体检"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:235:13 jsx-text: "全局严格模式切换后需重启 Tavro 以更新 Chromium 进程级 DNS／QUIC 参数。"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:275:34 jsx-attribute:aria-label: "复制修复命令"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:292:60 jsx-text: "局域网 Kernex 自动直连"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:295:13 jsx-text: "网络设置"
+src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx:30:12 object-property:label: "Model"
+src/renderer/src/components/native-chat/session/options/controls/NativeChatProviderField.tsx:123:59 jsx-attribute:label: "Gemini"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:15:12 object-property:label: "Codex"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:20:12 object-property:label: "Claude Code"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:25:12 object-property:label: "Grok Build"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:29:20 object-property:label: "Cursor"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:31:12 object-property:label: "OpenCode"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:36:12 object-property:label: "Antigravity"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:41:12 object-property:label: "Pi"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:46:12 object-property:label: "Muse Code"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:2:26 object-property:label: "Past 24 hours"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:3:25 object-property:label: "7 days"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:4:26 object-property:label: "30 days"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:5:26 object-property:label: "90 days"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:8:27 object-property:label: "Cost"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:9:29 object-property:label: "Tokens"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:10:29 object-property:label: "Limits"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:11:26 object-property:label: "Usage log"
+src/renderer/src/components/stats/AntigravityUsageNotice.tsx:31:85 jsx-text: "Antigravity"
+src/renderer/src/components/stats/usage-provider-normalization.ts:15:12 object-property:label: "Antigravity"
+src/renderer/src/components/worktree-creation/draft-agent-mode-meta.ts:20:16 object-property:title: "继续当前任务"
+src/renderer/src/components/worktree-creation/draft-agent-mode-meta.ts:29:16 object-property:title: "开始独立任务"
+src/renderer/src/components/worktree-creation/draft-agent-mode-meta.ts:38:16 object-property:title: "加入任务协作"
+src/renderer/src/components/worktree-creation/draft-agent-mode-meta.ts:45:16 object-property:title: "独立子工作区"
+src/renderer/src/components/dravion-tools/ImageApiSettings.tsx:215:19 jsx-text: "CC Switch ·"
+src/renderer/src/components/dravion-tools/ImageApiSettings.tsx:289:45 jsx-text: "GPT Image"
+
+✗ main-blocking-helper-ratchet (19.9s)
+… 197 earlier lines omitted
+src/main/tavrod/profile-state/tavrod-profile-state-startup.ts: 3 blocking helper reference(s), baseline allows 0. Uses: ensureActiveTavroProfile (existsSync in src/main/tavro-profiles/profile-index-store.ts), isWslHostTavrodProcess (existsSync in src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts), tavrodProfileWriterIdleStopMs (existsSync in src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts).
+src/main/tavrod/runtime-launch/tavrod-bundled-runtime.ts: 6 blocking helper reference(s), baseline allows 0. Uses: isRunningAsBundledTavrodRuntime (realpathSync in src/main/tavrod/runtime-launch/tavrod-bundled-runtime.ts), resolveBundledTavrodRuntime (existsSync in src/main/tavrod/runtime-launch/tavrod-bundled-runtime.ts), resolveBundledTavrodSlot (realpathSync in src/main/tavrod/runtime-launch/tavrod-bundled-runtime.ts), resolveTavrodInstallRoot (realpathSync in src/main/tavrod/host-runtime/tavrod-app-paths.ts).
+src/main/tavrod/runtime-launch/tavrod-profile-preflight.ts: 9 blocking helper reference(s), baseline allows 0. Uses: isRunningAsBundledTavrodRuntime (realpathSync in src/main/tavrod/runtime-launch/tavrod-bundled-runtime.ts), preflightProfileStateRuntime (SQLite in src/main/persistence/profile-state/database/profile-state-database.ts), preflightTavrodNativeRuntime (existsSync in src/main/ipc/filesystem/watcher-process/parcel-watcher-entry-path.ts), readTavrodArtifactIdentity (existsSync in src/main/tavrod/artifact-slots/tavrod-artifact-identity.ts), resolveBundledTavrodSlot (realpathSync in src/main/tavrod/runtime-launch/tavrod-bundled-runtime.ts), tavrodStartupQualificationKey (existsSync in src/main/tavrod/artifact-slots/tavrod-artifact-identity.ts).
+src/main/tavrod/runtime-launch/tavrod-startup-qualification.ts: 1 blocking helper reference(s), baseline allows 0. Uses: listTavrodArtifactFilenames (existsSync in src/main/tavrod/artifact-slots/tavrod-artifact-identity.ts).
+src/main/tavrod/runtime-launch/windows-breakaway-launcher.ts: 3 blocking helper reference(s), baseline allows 0. Uses: keepPreviousStderrLog (statSync in src/main/tavrod/runtime-launch/windows-breakaway-launcher.ts), launchOutsideJob (writeFileSync in src/main/tavrod/runtime-launch/windows-breakaway-launcher.ts), writeProcessFile (writeFileSync in src/main/tavrod/runtime-launch/windows-breakaway-launcher.ts).
+src/main/tavrod/serve-startup/tavrod-cli-launcher.ts: 6 blocking helper reference(s), baseline allows 0. Uses: prepareWindowsLauncher (existsSync in src/main/tavrod/serve-startup/tavrod-cli-launcher.ts), resolveTavrodInstallRoot (realpathSync in src/main/tavrod/host-runtime/tavrod-app-paths.ts), writeFileAtomically (writeFileSync in src/main/filesystem/atomic-file-publication.ts).
+src/main/tavrod/serve-startup/tavrod-command-startup.ts: 3 blocking helper reference(s), baseline allows 0. Uses: installTavrodStopRequestListeners (unlinkSync in src/main/tavrod/host-lifecycle/managed-stop/tavrod-stop-request-listener.ts), resolveTavrodInstallRoot (realpathSync in src/main/tavrod/host-runtime/tavrod-app-paths.ts), startTavrod (readFileSync in src/main/tavrod/host-runtime/tavrod-host-adapters.ts).
+src/main/tavrod/serve-startup/tavrod-ws-port-policy.ts: 2 blocking helper reference(s), baseline allows 0. Uses: clearWsFallbackPort (rmSync in src/main/runtime/rpc/transports/websocket/ws-fallback-port-store.ts), readWsFallbackPort (readFileSync in src/main/runtime/rpc/transports/websocket/ws-fallback-port-store.ts).
+src/main/tavrod/tavrod-connector.ts: 1 blocking helper reference(s), baseline allows 0. Uses: installConnectorHost (existsSync in src/main/bots/bot-access-request-watch.ts).
+src/main/text-generation/execution/commit-message-agent-environment.ts: 4 blocking helper reference(s), baseline allows 3. Uses: managedClaudeEnvironment (readdirSync in src/main/network/managed/claude-network-environment.ts), prepareShellConfigDirEnv (existsSync in src/main/pty/shell-startup/shell-startup-env.ts), readInheritedOrShellEnvVar (existsSync in src/main/pty/shell-startup/shell-startup-env.ts), readShellStartupEnvVar (existsSync in src/main/pty/shell-startup/shell-startup-env.ts).
+src/main/workbuddy/workbuddy-acp-launch-spec.ts: 2 blocking helper reference(s), baseline allows 0. Uses: resolveWorkBuddyLaunch (readFileSync in src/main/workbuddy/workbuddy-launch.ts), workBuddyConfigDirectory (readFileSync in src/main/workbuddy/workbuddy-launch.ts).
+src/main/workbuddy/workbuddy-launch.ts: 8 blocking helper reference(s), baseline allows 0. Uses: findWorkBuddyInstallation (readFileSync in src/main/workbuddy/workbuddy-launch.ts), inspectInstallation (readFileSync in src/main/workbuddy/workbuddy-launch.ts), isFile (statSync in src/main/workbuddy/workbuddy-launch.ts).
+src/main/workspace-hooks/hook-tavro-cli-env.ts: 2 blocking helper reference(s), baseline allows 0. Uses: getManagedWslCliDir (existsSync in src/main/cli/wsl/wsl-managed-cli.ts), prependTavroCliDirToChildPath (existsSync in src/main/cli/launchers/linux-terminal-tavro-cli-shim.ts).
+src/main/workspace-hooks/hooks.ts: 8 blocking helper reference(s), baseline allows 5. Uses: getEffectiveHooks (existsSync in src/main/workspace-hooks/hooks.ts), getTavroYamlPath (existsSync in src/shared/workspace-setup/tavro-yaml-path.ts), loadHooks (existsSync in src/main/workspace-hooks/hooks.ts), runWslProcess (existsSync in src/main/wsl/execution/wsl-executable-path.ts), tavroYamlPath (existsSync in src/shared/workspace-setup/tavro-yaml-path.ts), wslHookTavroCliEnv (existsSync in src/main/cli/wsl/wsl-managed-cli.ts).
+src/main/workspace-hooks/issue-command-file.ts: 6 blocking helper reference(s), baseline allows 5. Uses: ensureTavroDirIgnored (existsSync in src/main/workspace-hooks/issue-command-file.ts), getSharedIssueCommand (existsSync in src/main/workspace-hooks/hooks.ts), loadHooks (existsSync in src/main/workspace-hooks/hooks.ts), readIssueCommand (existsSync in src/main/workspace-hooks/issue-command-file.ts), writeIssueCommand (existsSync in src/main/workspace-hooks/issue-command-file.ts).
+src/main/workspace-hooks/workspace-hook-inspection.ts: 1 blocking helper reference(s), baseline allows 0. Uses: tavroYamlPath (existsSync in src/shared/workspace-setup/tavro-yaml-path.ts).
+src/main/wsl/tavrod/wsl-tavrod-active-probe.ts: 1 blocking helper reference(s), baseline allows 0. Uses: computeLocalTavrodBuildHash (realpathSync in src/shared/remote-runtime/tavrod-distribution/tavrod-build-identity.ts).
+src/main/wsl/tavrod/wsl-tavrod-connection.ts: 2 blocking helper reference(s), baseline allows 0. Uses: createWslTavrodHostTransport (existsSync in src/main/wsl/execution/wsl-executable-path.ts), deployAndLaunchWslTavrod (existsSync in src/main/tavrod/artifact-slots/tavrod-artifact-materializer.ts).
+src/main/wsl/tavrod/wsl-tavrod-deploy.ts: 7 blocking helper reference(s), baseline allows 0. Uses: adoptUnrecordedWslTavrod (readFileSync in src/main/tavrod/instance-lock/tavrod-process-start-time.ts), createWslDistroHolder (existsSync in src/main/wsl/execution/wsl-executable-path.ts), createWslTavrodHostTransport (existsSync in src/main/wsl/execution/wsl-executable-path.ts), deployTavrod (readFileSync in src/main/managed-server/install/tavrod-deployment-target.ts), launchOverTransport (existsSync in src/main/tavrod/artifact-slots/tavrod-artifact-materializer.ts), materializeTavrodArtifact (existsSync in src/main/tavrod/artifact-slots/tavrod-artifact-materializer.ts), readLocalFullVersion (existsSync in src/main/managed-server/install/remote-versioned-install.ts).
+src/main/wsl/tavrod/wsl-tavrod-failed-install-removal.ts: 1 blocking helper reference(s), baseline allows 0. Uses: withTavrodActivationLock (readFileSync in src/main/managed-server/activation/tavrod-held-fence-tokens.ts).
+src/main/wsl/tavrod/wsl-tavrod-host-transport.ts: 2 blocking helper reference(s), baseline allows 0. Uses: resolveWslExecutablePath (existsSync in src/main/wsl/execution/wsl-executable-path.ts), resolveWslInteropSpawnCwd (statSync in src/main/wsl/execution/wsl-interop-spawn-directory.ts).
+src/main/wsl/tavrod/wsl-tavrod-instance-adoption.ts: 5 blocking helper reference(s), baseline allows 0. Uses: compareTavrodProcessIdentity (readFileSync in src/main/tavrod/instance-lock/tavrod-process-start-time.ts), lockHolderLiveness (readFileSync in src/main/tavrod/instance-lock/tavrod-process-start-time.ts), readLiveLockHolder (readFileSync in src/main/tavrod/instance-lock/tavrod-process-start-time.ts), withTavrodActivationLock (readFileSync in src/main/managed-server/activation/tavrod-held-fence-tokens.ts).
+src/main/wsl/tavrod/wsl-tavrod-liveness-wiring.ts: 1 blocking helper reference(s), baseline allows 0. Uses: createWslTavrodHostTransport (existsSync in src/main/wsl/execution/wsl-executable-path.ts).
+src/main/wsl/tavrod/wsl-tavrod-pairing-repair.ts: 1 blocking helper reference(s), baseline allows 0. Uses: createWslTavrodHostTransport (existsSync in src/main/wsl/execution/wsl-executable-path.ts).
+src/shared/plugins/declarative/testing/tavro-testing.ts: 4 blocking helper reference(s), baseline allows 0. Uses: mockHost (existsSync in src/shared/plugins/declarative/testing/tavro-testing.ts), nearestManifest (existsSync in src/shared/plugins/declarative/testing/tavro-testing.ts).
+src/shared/product/migrate-product-data-directory.ts: 9 blocking helper reference(s), baseline allows 0. Uses: createLegacyPathAlias (symlinkSync in src/shared/product/migrate-product-data-directory.ts), isEmptyDirectory (lstatSync in src/shared/product/migrate-product-data-directory.ts), pointsTo (existsSync in src/shared/product/migrate-product-data-directory.ts).
+src/shared/remote-runtime/host-store/runtime-environment-managed-tavrod-operations.ts: 3 blocking helper reference(s), baseline allows 0. Uses: writeEnvironmentStore (copyFileSync in src/shared/remote-runtime/host-store/runtime-environment-store-records.ts).
+Each listed helper makes a synchronous fs, child_process or SQLite call, or calls one that does. Move CPU or SQL work to a worker, utility process or the backend; async is right only for real I/O waits. Use asynchronous requests and replies for IPC.
+If a helper itself just became blocking, fix it there: every file that calls it is charged.
+Names match file-wide: a local or parameter that reuses an imported helper's name is counted; rename it.
+A one-shot startup or shutdown call may raise the file's row in config/main-blocking-helper-baseline.txt with reviewer sign-off and a trailing "# why" note.
+A moved or renamed file keeps its allowance: node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-helper-ratchet.mjs --prune carries its row to the new path.
+src/main/cli/launchers/linux-bare-orca-dispatcher.ts: now 0, baseline 5.
+src/main/cli/launchers/linux-terminal-orca-cli-shim.ts: now 0, baseline 14.
+src/main/cli/launchers/orca-cli-child-path.ts: now 0, baseline 1.
+src/main/cli/launchers/this-app-orca-cli-launcher.ts: now 0, baseline 1.
+src/main/codex-accounts/login/codex-login-session.ts: now 7, baseline 10.
+src/main/codex/structured/launch/codex-structured-orca-hooks-off.ts: now 0, baseline 1.
+src/main/codex/trust/hooks/codex-hook-orca-approvals.ts: now 0, baseline 11.
+src/main/ipc/orca-uninstall.ts: now 0, baseline 5.
+src/main/ipc/profiles/orca-profile-org-members-handlers.ts: now 0, baseline 5.
+src/main/ipc/profiles/orca-profiles.ts: now 0, baseline 12.
+src/main/ipc/runtime-environments/managed-orcad/managed-orcad-actions.ts: now 0, baseline 1.
+src/main/ipc/runtime-environments/managed-orcad/orcad-runtime-lifecycle-handlers.ts: now 0, baseline 1.
+src/main/ipc/runtime-environments/managed-orcad/runtime-environment-recipe-vm-wake.ts: now 0, baseline 1.
+src/main/managed-server/activation/orcad-activation-fence-hold.ts: now 0, baseline 2.
+src/main/managed-server/activation/orcad-activation-lock.ts: now 0, baseline 15.
+src/main/managed-server/activation/orcad-activation-recovery.ts: now 0, baseline 1.
+src/main/managed-server/activation/orcad-exited-own-lock.ts: now 0, baseline 3.
+src/main/managed-server/activation/orcad-held-fence-tokens.ts: now 0, baseline 5.
+src/main/managed-server/activation/orcad-installed-activation.ts: now 0, baseline 1.
+src/main/managed-server/install/orcad-local-build-hash.ts: now 0, baseline 1.
+src/main/managed-server/install/orcad-remote-decommission.ts: now 0, baseline 1.
+src/main/managed-server/install/orcad-remote-deploy.ts: now 0, baseline 6.
+src/main/managed-server/install/orcad-remote-install.ts: now 0, baseline 4.
+src/main/managed-server/install/orcad-remote-rollback.ts: now 0, baseline 1.
+src/main/managed-server/lifecycle/orcad-idle-restart-stop.ts: now 0, baseline 1.
+src/main/managed-server/lifecycle/orcad-managed-auto-update.ts: now 0, baseline 4.
+src/main/managed-server/lifecycle/orcad-managed-runtime-context.ts: now 0, baseline 1.
+src/main/managed-server/lifecycle/orcad-managed-stale-lock-reclaim.ts: now 0, baseline 1.
+src/main/managed-server/lifecycle/orcad-managed-tunnel-transport.ts: now 0, baseline 1.
+src/main/managed-server/lifecycle/orcad-managed-wake.ts: now 0, baseline 4.
+src/main/managed-server/lifecycle/orcad-runtime-conversion.ts: now 0, baseline 1.
+src/main/managed-server/lifecycle/orcad-runtime-decommission.ts: now 0, baseline 1.
+src/main/managed-server/lifecycle/orcad-runtime-deployment.ts: now 0, baseline 3.
+src/main/managed-server/lifecycle/orcad-runtime-maintenance.ts: now 0, baseline 3.
+src/main/managed-server/lifecycle/orcad-runtime-status.ts: now 0, baseline 1.
+src/main/managed-server/migration/cutover/orcad-unreachable-setup-release.ts: now 0, baseline 1.
+src/main/orca-profiles/catalog/other-profile-workspace-catalog.ts: now 0, baseline 7.
+src/main/orca-profiles/catalog/profile-project-presence.ts: now 0, baseline 2.
+src/main/orca-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts: now 0, baseline 11.
+src/main/orca-profiles/cloud-auth/profile-cloud-auth-status.ts: now 0, baseline 1.
+src/main/orca-profiles/cloud-auth/profile-cloud-capability-refresh.ts: now 0, baseline 3.
+src/main/orca-profiles/cloud-auth/profile-cloud-code-sign-in.ts: now 0, baseline 3.
+src/main/orca-profiles/cloud-auth/profile-cloud-dev-service.ts: now 0, baseline 11.
+src/main/orca-profiles/cloud-auth/profile-cloud-index.ts: now 0, baseline 19.
+src/main/orca-profiles/cloud-auth/profile-cloud-service.ts: now 0, baseline 30.
+src/main/orca-profiles/cloud-console/cloud-console-link.ts: now 0, baseline 1.
+src/main/orca-profiles/cloud-org/profile-cloud-org-members-service.ts: now 0, baseline 5.
+src/main/orca-profiles/cloud-org/profile-cloud-org-selection.ts: now 0, baseline 2.
+src/main/orca-profiles/cloud-session/profile-cloud-session-commit.ts: now 0, baseline 9.
+src/main/orca-profiles/cloud-session/profile-cloud-session-owner.ts: now 0, baseline 21.
+src/main/orca-profiles/cloud-session/profile-cloud-session-refresh.ts: now 0, baseline 6.
+src/main/orca-profiles/cloud-session/profile-cloud-session-store.ts: now 0, baseline 6.
+src/main/orca-profiles/orca-account-service.ts: now 0, baseline 8.
+src/main/orca-profiles/profile-account-user-id.ts: now 0, baseline 1.
+src/main/orca-profiles/profile-index-store.ts: now 0, baseline 21.
+src/main/orca-profiles/profile-storage-paths.ts: now 0, baseline 1.
+src/main/orca-profiles/project-transfer/profile-active-transfer.ts: now 0, baseline 6.
+src/main/orca-profiles/project-transfer/profile-project-domain-move-intent.ts: now 0, baseline 2.
+src/main/orca-profiles/project-transfer/profile-project-domain-state.ts: now 0, baseline 10.
+src/main/orca-profiles/project-transfer/profile-project-move-intent.ts: now 0, baseline 13.
+src/main/orca-profiles/project-transfer/profile-project-move-record.ts: now 0, baseline 2.
+src/main/orca-profiles/project-transfer/profile-project-state-file.ts: now 0, baseline 15.
+src/main/orca-profiles/project-transfer/profile-project-transfer-migration.ts: now 0, baseline 2.
+src/main/orca-profiles/project-transfer/profile-project-transfer.ts: now 0, baseline 13.
+src/main/orca-profiles/storage/new-profile-state.ts: now 0, baseline 2.
+src/main/orca-profiles/storage/profile-legacy-state-import.ts: now 0, baseline 3.
+src/main/orcad/account-launch/orcad-account-services.ts: now 0, baseline 4.
+src/main/orcad/account-launch/orcad-codex-account-homes.ts: now 0, baseline 4.
+src/main/orcad/account-launch/orcad-host-account-launch-env-store.ts: now 0, baseline 4.
+src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts: now 0, baseline 2.
+src/main/orcad/artifact-slots/orcad-artifact-cache-retention.ts: now 0, baseline 3.
+src/main/orcad/artifact-slots/orcad-artifact-identity.ts: now 0, baseline 1.
+src/main/orcad/artifact-slots/orcad-artifact-materializer.ts: now 0, baseline 1.
+src/main/orcad/artifact-slots/orcad-daemon-slot-pins.ts: now 0, baseline 3.
+src/main/orcad/browser-providers/electron/electron-serve-browser-process.ts: now 0, baseline 2.
+src/main/orcad/browser-providers/electron/electron-sidecar-profile.ts: now 0, baseline 1.
+src/main/orcad/browser-providers/orcad-browser-provider.ts: now 0, baseline 3.
+src/main/orcad/browser-providers/orcad-browser-startup.ts: now 0, baseline 1.
+src/main/orcad/browser-providers/orcad-sidecar-runtime-client.ts: now 0, baseline 1.
+src/main/orcad/credentials/orcad-plaintext-credential-migration.ts: now 0, baseline 7.
+src/main/orcad/credentials/orcad-secret-key-record.ts: now 0, baseline 7.
+src/main/orcad/credentials/orcad-secret-key-resolution.ts: now 0, baseline 10.
+src/main/orcad/credentials/orcad-secret-store-startup.ts: now 0, baseline 2.
+src/main/orcad/credentials/orcad-secret-store.ts: now 0, baseline 3.
+src/main/orcad/daemon/orcad-daemon-supervision.ts: now 0, baseline 3.
+src/main/orcad/diagnostics/orcad-health.ts: now 0, baseline 7.
+src/main/orcad/diagnostics/orcad-observability.ts: now 0, baseline 1.
+src/main/orcad/host-lifecycle/idle-exit/orcad-idle-stop-record.ts: now 0, baseline 2.
+src/main/orcad/host-lifecycle/idle-exit/orcad-managed-idle-exit-host.ts: now 0, baseline 10.
+src/main/orcad/host-lifecycle/managed-stop/orcad-completed-stop-receipt.ts: now 0, baseline 8.
+src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-admission.ts: now 0, baseline 1.
+src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-cancellation.ts: now 0, baseline 3.
+src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-command.ts: now 0, baseline 8.
+src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-completion.ts: now 0, baseline 14.
+src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-decision.ts: now 0, baseline 3.
+src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-request.ts: now 0, baseline 4.
+src/main/orcad/host-lifecycle/managed-stop/orcad-stop-request-listener.ts: now 0, baseline 3.
+src/main/orcad/host-lifecycle/orcad-lifecycle.ts: now 0, baseline 5.
+src/main/orcad/host-runtime/orcad-entry.ts: now 0, baseline 3.
+src/main/orcad/host-runtime/orcad-host-adapters.ts: now 0, baseline 5.
+src/main/orcad/host-runtime/orcad-runtime-rpc.ts: now 0, baseline 2.
+src/main/orcad/host-runtime/orcad-session-scanner-idle.ts: now 0, baseline 2.
+src/main/orcad/host-runtime/orcad-session-search.ts: now 0, baseline 1.
+src/main/orcad/host-runtime/orcad-speech-services.ts: now 0, baseline 1.
+src/main/orcad/host-runtime/orcad-wsl-host-login-environment.ts: now 0, baseline 2.
+src/main/orcad/instance-lock/orcad-data-root-privacy.ts: now 0, baseline 1.
+src/main/orcad/instance-lock/orcad-instance-lock-hold.ts: now 0, baseline 6.
+src/main/orcad/instance-lock/orcad-instance-lock-reclaim.ts: now 0, baseline 14.
+src/main/orcad/instance-lock/orcad-instance-lock-record.ts: now 0, baseline 1.
+src/main/orcad/instance-lock/orcad-instance-lock.ts: now 0, baseline 20.
+src/main/orcad/instance-lock/orcad-lock-clone-machine.ts: now 0, baseline 1.
+src/main/orcad/instance-lock/orcad-lock-holder-locality.ts: now 0, baseline 2.
+src/main/orcad/instance-lock/orcad-process-start-time.ts: now 0, baseline 7.
+src/main/orcad/instance-lock/orcad-stale-lock-reclaim.ts: now 0, baseline 14.
+src/main/orcad/instance-lock/orcad-wsl-holder-release.ts: now 0, baseline 1.
+src/main/orcad/launcher.ts: now 0, baseline 2.
+src/main/orcad/main.ts: now 0, baseline 9.
+src/main/orcad/migration/orcad-migration-destination-capabilities.ts: now 0, baseline 1.
+src/main/orcad/migration/orcad-migration-wsl-destination.ts: now 0, baseline 3.
+src/main/orcad/native-runtime/node-pty-prebuilt-slot.ts: now 0, baseline 2.
+src/main/orcad/native-runtime/node-pty-precondition.ts: now 0, baseline 2.
+src/main/orcad/native-runtime/orcad-native-preflight.ts: now 0, baseline 3.
+src/main/orcad/native-runtime/orcad-runtime-native-preflight.ts: now 0, baseline 9.
+src/main/orcad/orcad-connector.ts: now 0, baseline 1.
+src/main/orcad/profile-state/orcad-host-identity-reset.ts: now 0, baseline 2.
+src/main/orcad/profile-state/orcad-profile-state-startup.ts: now 0, baseline 3.
+src/main/orcad/runtime-launch/orcad-bundled-runtime.ts: now 0, baseline 6.
+src/main/orcad/runtime-launch/orcad-profile-preflight.ts: now 0, baseline 9.
+src/main/orcad/runtime-launch/orcad-startup-qualification.ts: now 0, baseline 1.
+src/main/orcad/runtime-launch/windows-breakaway-launcher.ts: now 0, baseline 3.
+src/main/orcad/serve-startup/orcad-cli-launcher.ts: now 0, baseline 6.
+src/main/orcad/serve-startup/orcad-command-startup.ts: now 0, baseline 3.
+src/main/orcad/serve-startup/orcad-ws-port-policy.ts: now 0, baseline 2.
+src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-blob-install-persistence.ts: now 0, baseline 5.
+src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-blob-installers.ts: now 0, baseline 11.
+src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-blob-staging.ts: now 0, baseline 26.
+src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-staged-file.ts: now 0, baseline 6.
+src/main/persistence/migrating-orcad-catalog/catalog-commit/orcad-staged-automation-run-history.ts: now 0, baseline 1.
+src/main/persistence/migrating-orcad-catalog/cutover-journals/migration-journal-directory.ts: now 0, baseline 6.
+src/main/persistence/migrating-orcad-catalog/cutover-journals/orcad-migration-cutover-journal.ts: now 0, baseline 1.
+src/main/persistence/migrating-orcad-catalog/orcad-catalog-import.ts: now 0, baseline 21.
+src/main/persistence/migrating-orcad-catalog/source/catalog/orcad-source-export.ts: now 0, baseline 2.
+src/main/persistence/migrating-orcad-catalog/source/scrollback/orcad-source-scrollback-cleanup.ts: now 0, baseline 1.
+src/main/persistence/migrating-orcad-catalog/source/scrollback/orcad-source-scrollback-retention.ts: now 0, baseline 5.
+src/main/persistence/migrating-orcad-catalog/source/scrollback/orcad-source-scrollback-state.ts: now 0, baseline 4.
+src/main/persistence/migrating-orcad-catalog/source/sessions/orcad-source-workspace-session.ts: now 0, baseline 1.
+src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-scrollback-snapshot-transfer.ts: now 0, baseline 14.
+src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-shell-history-installer.ts: now 0, baseline 16.
+src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-terminal-history-installer.ts: now 0, baseline 8.
+src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-terminal-restore-hint-store.ts: now 0, baseline 3.
+src/main/runtime/files/paths/orca-runtime-read-kitty-file.ts: now 0, baseline 1.
+src/main/runtime/orca-runtime-bots.ts: now 0, baseline 4.
+src/main/runtime/orca-runtime.ts: now 0, baseline 2.
+src/main/runtime/orchestration/db/schema/structured-worker-orca-session-backfill.ts: now 0, baseline 1.
+src/main/runtime/rpc/methods/orcad/orcad-migration.ts: now 0, baseline 1.
+src/main/runtime/rpc/server/runtime-metadata.ts: now 2, baseline 3.
+src/main/workspace-hooks/hook-orca-cli-env.ts: now 0, baseline 2.
+src/main/wsl/orcad/wsl-orcad-active-probe.ts: now 0, baseline 1.
+src/main/wsl/orcad/wsl-orcad-connection.ts: now 0, baseline 2.
+src/main/wsl/orcad/wsl-orcad-deploy.ts: now 0, baseline 7.
+src/main/wsl/orcad/wsl-orcad-failed-install-removal.ts: now 0, baseline 1.
+src/main/wsl/orcad/wsl-orcad-host-transport.ts: now 0, baseline 2.
+src/main/wsl/orcad/wsl-orcad-instance-adoption.ts: now 0, baseline 5.
+src/main/wsl/orcad/wsl-orcad-liveness-wiring.ts: now 0, baseline 1.
+src/main/wsl/orcad/wsl-orcad-pairing-repair.ts: now 0, baseline 1.
+src/shared/plugins/declarative/testing/orca-testing.ts: now 0, baseline 4.
+src/shared/remote-runtime/host-store/runtime-environment-managed-orcad-operations.ts: now 0, baseline 3.
+The baseline may only shrink. Fix it: node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-helper-ratchet.mjs --prune
+
+✗ mobile localization coverage (1.2s)
+New unlocalized UI strings were found.
+Localize them or add a reviewed exclusion to the localization allowlist.
+
+mobile/src/settings/about-screen.tsx:75:17 jsx-attribute:title: "Tavro on X"
+
+✗ mobile localization (2.6s)
+mobile/src/i18n/en-runtime-required.json covers en.json: 1006 of 6956 English entries must ship in the boot bundle.
+Localization keys are reused for different fallback text; give each its own key.
+
+settings.aboutScreen.website
+  mobile/src/settings/about-screen.tsx:61:20 "Website"
+  mobile/src/settings/about-screen.tsx:63:33 "Upstream project website"
+
+settings.aboutScreen.sourceCode
+  mobile/src/settings/about-screen.tsx:68:20 "Source code"
+  mobile/src/settings/about-screen.tsx:70:33 "Upstream source code"
+
+✗ localization catalogs (6.5s)
+src/renderer/src/i18n/en-runtime-required.json covers en.json: 3057 of 25868 English entries must ship in the boot bundle.
+Localization keys are missing from src/renderer/src/i18n/locales/en.json.
+
+src/renderer/src/web/preload-api/git/web-git-child-merge-api.ts:28:9 auto.web.web.preload.api.childMergeUnsupported
+src/renderer/src/runtime/source-control/git/child-worktree-merge-client.ts:54:9 auto.runtime.childWorktreeMerge.hostUnsupported
+src/renderer/src/components/sidebar/worktree-list/rows/PendingWorktreeRow.tsx:88:19 auto.components.sidebar.PendingWorktreeRow.draftAgentTitle
+src/renderer/src/components/sidebar/worktree-list/rows/repo-header-project-actions.tsx:233:5 auto.components.sidebar.WorktreeList.newAgentForProject
+src/renderer/src/components/sidebar/worktree-list/rows/repo-header-project-actions.tsx:277:20 sidebar.quickActions.newIndependentTask
+src/renderer/src/components/sidebar/worktree-list/rows/repo-header-project-actions.tsx:281:19 sidebar.quickActions.newIndependentTaskDesc
+src/renderer/src/components/sidebar/worktree-list/rows/repo-header-project-actions.tsx:301:20 sidebar.quickActions.currentWorkspaceChat
+src/renderer/src/components/sidebar/worktree-list/rows/repo-header-project-actions.tsx:305:19 sidebar.quickActions.currentWorkspaceChatDesc
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentBrandAvatar.tsx:40:16 sidebar.quickActions.childBranchTag
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:78:9 sidebar.quickActions.unpin
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:79:9 sidebar.quickActions.pin
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:113:29 sidebar.quickActions.addAgent
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:114:24 sidebar.quickActions.addAgent
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:131:24 sidebar.quickActions.joinWorkspace
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:134:24 sidebar.quickActions.joinWorkspaceDesc
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:148:23 sidebar.quickActions.childWorktree
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:154:23 sidebar.quickActions.childWorktreeDesc
+src/renderer/src/components/settings/advanced/network/ManagedNetworkSettingsSection.tsx:205:20 settings.managedNetwork.auto
+src/renderer/src/components/settings/advanced/network/ManagedNetworkSettingsSection.tsx:229:21 settings.managedNetwork.claudeUrlOptional
+src/renderer/src/components/settings/advanced/network/ManagedNetworkSettingsSection.tsx:237:23 settings.managedNetwork.autoProxyExample
+src/renderer/src/components/native-chat/tools/tasks/NativeChatTaskList.tsx:168:33 components.native-chat.taskList.collapse
+src/renderer/src/components/native-chat/tools/tasks/NativeChatTaskList.tsx:188:18 components.native-chat.taskList.working
+src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSources.tsx:91:15 modelRoute.antigravityClient
+src/renderer/src/components/worktree-creation/WorktreeSetupSteps.tsx:111:19 auto.components.worktree.creation.WorktreeSetupSteps.returnToDraft
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:96:18 auto.components.worktree.creation.DraftAgentLaunchBar.title
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:104:19 auto.components.worktree.creation.DraftAgentLaunchBar.folderMode
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:119:18 auto.components.worktree.creation.DraftAgentLaunchBar.advanced
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:127:13 auto.components.worktree.creation.DraftAgentLaunchBar.modeGroup
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:173:18 auto.components.worktree.creation.DraftAgentLaunchBar.agent
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:193:19 auto.components.worktree.creation.DraftAgentLaunchBar.targetWorkspace
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:228:19 auto.components.worktree.creation.DraftAgentLaunchBar.parentWorkspace
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:260:21 auto.components.worktree.creation.DraftAgentLaunchBar.sharedHint
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:265:23 auto.components.worktree.creation.DraftAgentLaunchBar.childHint
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:269:23 auto.components.worktree.creation.DraftAgentLaunchBar.lazyHint
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:280:20 auto.components.worktree.creation.DraftAgentLaunchBar.openNow
+src/renderer/src/components/worktree-creation/PendingNativeChatCreation.tsx:219:17 auto.components.worktree.creation.PendingNativeChatCreation.draftTitle
+src/renderer/src/lib/workspace/creation/pending-worktree-creation.ts:310:16 auto.lib.pendingWorktreeCreation.draftSharedWorkspace
+src/renderer/src/lib/workspace/creation/pending-worktree-creation.ts:313:16 auto.lib.pendingWorktreeCreation.draftChildWorktree
+src/renderer/src/lib/workspace/creation/pending-worktree-creation.ts:315:14 auto.lib.pendingWorktreeCreation.draftOnDemand
+src/renderer/src/lib/workspace/creation/draft-agent-session-submit.ts:52:9 auto.lib.draftAgentSession.missingTargetWorkspace
+src/renderer/src/lib/workspace/creation/draft-agent-session-submit.ts:131:11 auto.lib.draftAgentSession.missingParentWorkspace
+src/renderer/src/lib/workspace/creation/draft-agent-session-submit.ts:145:11 auto.lib.draftAgentSession.invalidParentWorkspace
+
+Run `pnpm run sync:localization-catalog` to add keys with string fallbacks.
+src/shared/plugins/languages/protected-copy-keys.json is stale: security dialogs, destructive confirmations, or @protected-copy files changed their translation keys. Run `pnpm run sync:localization-protected-copy`.
+✓ compiled :has() restyle scope (1.4s)
+
+✗ test file runners (3.7s)
+No test runner collects cloud/apps/auth/test/browser-session.test.mjs
+No test runner collects cloud/apps/auth/test/cloud-tokens.test.mjs
+No test runner collects cloud/apps/auth/test/consumer-interop.mjs
+No test runner collects cloud/apps/auth/test/session-store.test.mjs
+No test runner collects cloud/apps/auth/test/workos-organizations.test.mjs
+No test runner collects config/scripts/desktop-distribution/macos/macos-executable-uuid.test.cjs
+No test runner collects config/scripts/desktop-distribution/macos/macos-helper-identity.test.cjs
+No test runner collects config/scripts/desktop-distribution/macos/macos-localized-app-name.test.cjs
+No test runner collects config/scripts/desktop-distribution/macos/macos-release-policy.test.cjs
+No test runner collects docs/reports/assets/2026-11-23-composer-integrated-surface/source-before/apps/desktop-client/renderer/composer-workspace.test.tsx
+No test runner collects docs/reports/assets/2026-11-23-message-navigation-refinement/baseline/message-navigation.test.tsx
+Rename the file to a collected pattern, import it from a collected entry, or add its runner to TEST_RUNNERS in config/scripts/ci/unit-selection/check-test-file-runners.mjs.
+
+✗ dead design-system classes (2.1s)
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:147:17: error shadcn(no-unknown-classes): "t3-usage-icon-button" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:265:21: error shadcn(no-unknown-classes): "t3-usage-icon-button" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:367:26: error shadcn(no-unknown-classes): "t3-usage-backdrop" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/UsageFilters.tsx:44:3: error shadcn(no-unknown-classes): "t3-usage-menu" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/UsageModelDialog.tsx:79:26: error shadcn(no-unknown-classes): "t3-usage-backdrop" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/UsageModelDialog.tsx:80:19: error shadcn(no-unknown-classes): "t3-usage-model" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/UsageProviderChart.tsx:245:17: error shadcn(no-unknown-classes): "surface-glass" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+
+✗ import boundaries (6.5s)
+[compat-boundary-imports] ok; 2 compatibility folders
+[process-host-imports]
+src/main/network/managed/claude-leak-health.ts: new direct child_process import; use @tavro/process-host
+src/main/network/managed/system-proxy-probe.ts: new direct child_process import; use @tavro/process-host
+
+✗ react-compiler-compat-ratchet (25.7s)
+::error::src/renderer/src/components/dravion-tools/ImageApiSettings.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/dravion-tools/ImageApiSettings.tsx:123 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/dravion-tools/ImageApiSettings.tsx:145 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/dravion-tools/ImageStudioPage.tsx: 6 bailout(s), baseline allows 0.
+  src/renderer/src/components/dravion-tools/ImageStudioPage.tsx:88 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/dravion-tools/ImageStudioPage.tsx:110 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/dravion-tools/ImageStudioPage.tsx:189 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/dravion-tools/ImageStudioPage.tsx:93 Existing memoization could not be preserved
+    Fix: Make the useMemo/useCallback deps list exactly what the callback reads.
+  src/renderer/src/components/dravion-tools/ImageStudioPage.tsx:115 Existing memoization could not be preserved
+    Fix: Make the useMemo/useCallback deps list exactly what the callback reads.
+  src/renderer/src/components/dravion-tools/ImageStudioPage.tsx:135 Existing memoization could not be preserved
+    Fix: Make the useMemo/useCallback deps list exactly what the callback reads.
+::error::src/renderer/src/components/dravion-tools/KnowledgePage.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/dravion-tools/KnowledgePage.tsx:121 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/dravion-tools/KnowledgePage.tsx:152 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/dravion-tools/KnowledgeReading.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/dravion-tools/KnowledgeReading.tsx:69 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/dravion-tools/KnowledgeReading.tsx:58 (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+    Fix: Fix or isolate the pattern so the function compiles.
+::error::src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:55 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:124 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRows.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRows.tsx:238 Cannot access refs during render
+    Fix: Read the ref in an effect or event handler, or keep the value in state.
+  src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRows.tsx:238 Cannot access refs during render
+    Fix: Read the ref in an effect or event handler, or keep the value in state.
+::error::src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:243 `try`/`finally` without `catch` is not supported by React Compiler
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:268 `try`/`finally` without `catch` is not supported by React Compiler
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/sidebar/workspace-card/activity/WorktreeCardAgents.tsx: 1 bailout(s), baseline allows 0.
+  src/renderer/src/components/sidebar/workspace-card/activity/WorktreeCardAgents.tsx:131 React rule suppression prevents optimization
+    Fix: Remove the react-hooks lint suppression and satisfy the rule.
+::error::src/renderer/src/components/stats/use-usage-overview-data.ts: 1 bailout(s), baseline allows 0.
+  src/renderer/src/components/stats/use-usage-overview-data.ts:253 (BuildHIR::node.lowerReorderableExpression) Expression type `CallExpression` cannot be safely reordered
+    Fix: Fix or isolate the pattern so the function compiles.
+::error::src/renderer/src/components/ui/effort-slider.tsx: 1 bailout(s), baseline allows 0.
+  src/renderer/src/components/ui/effort-slider.tsx:72 Cannot access refs during render
+    Fix: Read the ref in an effect or event handler, or keep the value in state.
+
+react-compiler-compat ratchet failed (11083 files, 25.6s).
+
+✗ localization extraction (16.9s)
+Extracted 24952 keys; 1129 dynamic defaults are report-only, 957 existing English entries are not statically referenced (56 named nowhere in source), and 0 inline defaults differ from en.json.
+Extracted keys missing from en.json:
+  auto.components.sidebar.PendingWorktreeRow.draftAgentTitle
+  auto.components.sidebar.WorktreeList.newAgentForProject
+  auto.components.worktree.creation.DraftAgentLaunchBar.advanced
+  auto.components.worktree.creation.DraftAgentLaunchBar.agent
+  auto.components.worktree.creation.DraftAgentLaunchBar.childHint
+  auto.components.worktree.creation.DraftAgentLaunchBar.folderMode
+  auto.components.worktree.creation.DraftAgentLaunchBar.lazyHint
+  auto.components.worktree.creation.DraftAgentLaunchBar.modeGroup
+  auto.components.worktree.creation.DraftAgentLaunchBar.openNow
+  auto.components.worktree.creation.DraftAgentLaunchBar.parentWorkspace
+  auto.components.worktree.creation.DraftAgentLaunchBar.sharedHint
+  auto.components.worktree.creation.DraftAgentLaunchBar.targetWorkspace
+  auto.components.worktree.creation.DraftAgentLaunchBar.title
+  auto.components.worktree.creation.PendingNativeChatCreation.draftTitle
+  auto.components.worktree.creation.WorktreeSetupSteps.returnToDraft
+  auto.lib.draftAgentSession.invalidParentWorkspace
+  auto.lib.draftAgentSession.missingParentWorkspace
+  auto.lib.draftAgentSession.missingTargetWorkspace
+  auto.lib.pendingWorktreeCreation.draftChildWorktree
+  auto.lib.pendingWorktreeCreation.draftOnDemand
+  ...and 21 more
+Catalog keys no source references. Delete them from every locale catalog and config/scripts/locale-*-overrides.*, then run `pnpm sync:localization-runtime-catalog`:
+  t3Usage.breakdown
+  t3Usage.byDay
+  t3Usage.cacheHit
+  t3Usage.cacheRead
+  t3Usage.cacheWrite
+  t3Usage.dailyCost
+  t3Usage.dailyCostByProvider
+  t3Usage.dailyTokensByProvider
+  t3Usage.day
+  t3Usage.metricLimits
+  t3Usage.noActivity
+  t3Usage.noDailyPrices
+  t3Usage.processedTokens
+  t3Usage.providerCostShare
+  t3Usage.providerTokenShare
+  t3Usage.share
+  t3Usage.tokensByType
+  t3Usage.total
+  t3Usage.totals
+  dravionTools.tools
+  ...and 36 more
+
+✗ 26 of 46 check(s) failed in 52.8s: format, oxlint, agent-status-map-ratchet, daemon-blocking-call-ratchet, changed-code quality, layout-writer-ratchets, legacy-relay-fence-ratchet, unit tests, main-sync-fs-ratchet, max-lines-ratchet, main-blocking-api-ratchet, main-sync-spawn-ratchet, recurring-timer-ratchet, repo-host-read-ratchet, workspace-record-read-ratchet, zod-prefer-lazy-ratchet, localization coverage, main-blocking-helper-ratchet, mobile localization coverage, mobile localization, localization catalogs, test file runners, dead design-system classes, import boundaries, react-compiler-compat-ratchet, localization extraction
+[ELIFECYCLE] Command failed with exit code 1.
+

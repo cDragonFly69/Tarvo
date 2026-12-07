@@ -1,0 +1,92 @@
+{
+  "recordedUtc": "2026-12-05T13:09:59.319148+00:00",
+  "branch": "tavro-main",
+  "head": "8e3e73da8efeae274997305f2f91cbd9254aadb9",
+  "taskSourceSha256": {
+    "src/main/code-workbench/code-server-origin.ts": "e8f4f5eb231aadec06125c9ba306c21bb5e6cb940985e89c8cb8ec5a05d06803",
+    "src/main/code-workbench/code-server-origin.test.ts": "5570eb2875a87c81e4f64fe8adbdce6a145978e61a84994431f8726dedf5cf5d",
+    "src/main/code-workbench/code-server-runtime.ts": "953b185fd82bec8a24bd162d43103518c0bd9e6e9fa8f72cedb93fc5d337c60e",
+    "src/main/code-workbench/code-server-process.ts": "e053746b2185a8d84d187b5bf665e9011095a9dafdd6d0699c44e12e5dfa05e5",
+    "src/main/code-workbench/code-server-session.ts": "f86204987f1fdb232218c1306bf04a83c562ec2381aac42fd289a8cace44b6c8",
+    "docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs": "d23f1c639ce8fb5d4b72e2ae689ad27fb1261bf81d4ddcb026cce830d3f1cb1b"
+  },
+  "checks": {
+    "targeted-delivery": {
+      "exitCode": 0,
+      "elapsedSeconds": 3.826,
+      "timedOut": false,
+      "sourcesUnchanged": true
+    },
+    "lint-delivery": {
+      "exitCode": 0,
+      "elapsedSeconds": 0.33,
+      "timedOut": false,
+      "sourcesUnchanged": null
+    },
+    "format-delivery": {
+      "exitCode": 0,
+      "elapsedSeconds": 0.327,
+      "timedOut": false,
+      "sourcesUnchanged": null
+    },
+    "main-build-delivery": {
+      "exitCode": 0,
+      "elapsedSeconds": 6.889,
+      "timedOut": false,
+      "sourcesUnchanged": true,
+      "matchesCurrentTaskSources": true
+    },
+    "runtime-smoke-delivery": {
+      "exitCode": 0,
+      "elapsedSeconds": 24.132,
+      "timedOut": false,
+      "sourcesUnchanged": true,
+      "matchesCurrentTaskSources": true
+    },
+    "changed-gate-delivery": {
+      "exitCode": 1,
+      "elapsedSeconds": 86.757,
+      "timedOut": false,
+      "sourcesUnchanged": true,
+      "matchesCurrentTaskSources": true
+    }
+  },
+  "gateSummary": "✗ 27 of 49 check(s) failed in 86.6s: format, oxlint, agent-status-map-ratchet, daemon-blocking-call-ratchet, unit tests, changed-code quality, layout-writer-ratchets, legacy-relay-fence-ratchet, main-sync-fs-ratchet, main-sync-spawn-ratchet, path-literal-ratchet, max-lines-ratchet, main-blocking-api-ratchet, recurring-timer-ratchet, repo-host-read-ratchet, workspace-record-read-ratchet, zod-prefer-lazy-ratchet, localization coverage, main-blocking-helper-ratchet, mobile localization coverage, mobile localization, test file runners, localization catalogs, dead design-system classes, import boundaries, react-compiler-compat-ratchet, localization extraction",
+  "gateOutputFindingsNamingTaskFiles": [],
+  "gateAttributionLimit": "Gate output truncates long failing checks; scoped code/script format and lint pass. The full workspace gate did not pass.",
+  "unitGateErrors": ["Error: Could not identify the managed-hook installer process"],
+  "runtimeChecks": [
+    "First open remains restricted; no automatic grant",
+    "Native trust confirmation enables the terminal and removes the restricted banner",
+    "Restarted browser and server preserve native trust in the persistent profile at the same origin",
+    "Another ordinary folder stays untrusted even when the OS reuses the trusted port",
+    "Native trust revocation persists after another server/browser restart",
+    "Occupied saved port fails explicitly and never changes the persisted origin"
+  ],
+  "runtimeCleanup": {
+    "cleanupErrors": [],
+    "remainingSupervisors": [],
+    "temporaryRemoved": true
+  },
+  "installedApplicationUpdated": false,
+  "fullElectronWindowValidated": false,
+  "unresolvedRuntimeDiagnostics": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Extension `vscode.typescript-language-features` is already registered",
+    "%c  ERR color: #f33 [Extension Host] Extension `vscode.typescript-language-features` is already registered",
+    "%c[Extension Host] %cExtension `vscode.typescript-language-features` is already registered color: blue color: ",
+    "%c  ERR color: #f33 [Extension Host] Extension `vscode.typescript-language-features` is already registered",
+    "%c[Extension Host] %cExtension `vscode.typescript-language-features` is already registered color: blue color: ",
+    "Activating extension 'vscode.typescript-language-features' failed: Not Found.",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "sourcePatchSha256": "f4ff0d8598f58629ba165d2d27c3dfc8000ccccdeace6f1b4c44f0db79a1072c"
+}

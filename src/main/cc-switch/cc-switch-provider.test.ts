@@ -9,7 +9,7 @@ import {
   resolveCcSwitchCliProvider
 } from './cc-switch-provider'
 
-test('CC Switch resolves only the chosen client, provider and model without editing the source', async () => {
+test('CC Switch shares APIs across clients while preserving source identity, credentials and database bytes', async () => {
   const root = await mkdtemp(join(tmpdir(), 'tavro-cc-switch-'))
   const path = join(root, 'cc-switch.db')
   try {
@@ -70,30 +70,52 @@ test('CC Switch resolves only the chosen client, provider and model without edit
     )
     database.close()
     const original = await readFile(path)
-    const [claude] = listCcSwitchProviders('claude', path)
-    const [codex, other] = listCcSwitchProviders('codex', path)
-    expect(claude?.id).not.toEqual(codex?.id)
+    const claudeProviders = listCcSwitchProviders('claude', path)
+    const codexProviders = listCcSwitchProviders('codex', path)
+    const [claude] = claudeProviders
+    const [codex, other] = codexProviders
+    expect(claude?.id).toBe('ccs-55473fb248fe5ec05e352213ad97571efc2e78a555e427e59f263fb7d5d2e002')
+    expect(codex?.id).toBe('ccs-961d3db5ceb4046cef3b7248106dde1f388bbc2b4924ac4c4564959ea017bc19')
+    expect(claudeProviders.map(({ id }) => id)).toEqual([claude!.id, codex!.id, other!.id])
+    expect(codexProviders.map(({ id }) => id)).toEqual([codex!.id, other!.id, claude!.id])
+    expect(listCcSwitchProviders('claude', path, 'client').map(({ id }) => id)).toEqual([
+      claude!.id
+    ])
+    expect(listCcSwitchProviders('codex', path, 'client').map(({ id }) => id)).toEqual([
+      codex!.id,
+      other!.id
+    ])
+    expect(claudeProviders.every(({ current }) => !current)).toBe(true)
     expect(codex).toMatchObject({ name: 'Codex API', current: true })
     expect(codex?.models).toContainEqual({
       id: 'fixture-codex-model',
       label: 'Fixture model',
       reasoningLevels: ['high'],
+      reasoningConfigured: true,
       configured: true
     })
     expect(codex?.models.filter((model) => model.configured)).toEqual([
-      { id: 'gpt-5.5', label: 'Mapped official ID', reasoningLevels: ['high'], configured: true },
+      {
+        id: 'gpt-5.5',
+        label: 'Mapped official ID',
+        reasoningLevels: ['high'],
+        reasoningConfigured: true,
+        configured: true
+      },
       {
         id: 'fixture-codex-model',
         label: 'Fixture model',
         reasoningLevels: ['high'],
+        reasoningConfigured: true,
         configured: true
       }
     ])
     expect(other?.models.filter((model) => model.configured).map((model) => model.id)).toEqual([
       'other-model'
     ])
-    expect(other?.cliProtocolNotice).toBe(true)
-    expect(JSON.stringify([claude, codex, other])).not.toMatch(/credential|synthetic\.invalid/)
+    expect(JSON.stringify([claudeProviders, codexProviders])).not.toMatch(
+      /credential|synthetic\.invalid/
+    )
     expect(
       resolveCcSwitchProvider(
         {
@@ -109,16 +131,48 @@ test('CC Switch resolves only the chosen client, provider and model without edit
       protocol: 'responses',
       baseURL: 'https://codex.synthetic.invalid/v1'
     })
-    expect(() =>
+    expect(
       resolveCcSwitchProvider(
         {
           app: 'codex',
           providerId: claude!.id,
-          model: 'fixture-codex-model'
+          model: 'fixture-claude-model'
         },
         path
       )
-    ).toThrow('no longer available')
+    ).toMatchObject({
+      app: 'codex',
+      providerId: claude!.id,
+      key: 'fixture-claude-credential',
+      model: 'fixture-claude-model',
+      protocol: 'anthropic',
+      baseURL: 'https://claude.synthetic.invalid'
+    })
+    expect(
+      resolveCcSwitchProvider(
+        { app: 'claude', providerId: codex!.id, model: 'fixture-codex-model' },
+        path
+      )
+    ).toMatchObject({
+      app: 'claude',
+      providerId: codex!.id,
+      key: 'fixture-codex-credential',
+      model: 'fixture-codex-model',
+      protocol: 'responses',
+      baseURL: 'https://codex.synthetic.invalid/v1'
+    })
+    for (const app of ['claude', 'codex'] as const) {
+      expect(
+        resolveCcSwitchProvider({ app, providerId: other!.id, model: 'other-model' }, path)
+      ).toMatchObject({
+        app,
+        providerId: other!.id,
+        key: 'other-credential',
+        model: 'other-model',
+        protocol: 'chat-completions',
+        baseURL: 'https://another.synthetic.invalid'
+      })
+    }
     expect(
       resolveCcSwitchProvider(
         {
@@ -183,9 +237,11 @@ test('official logins stay selectable without becoming API credentials and custo
     database.close()
     const before = await readFile(path)
     for (const app of ['claude', 'codex'] as const) {
-      const official = listCcSwitchProviders(app, path).find(
+      const officials = listCcSwitchProviders(app, path).filter(
         (provider) => provider.authentication === 'official'
-      )!
+      )
+      expect(officials).toHaveLength(1)
+      const official = officials[0]!
       expect(official.name).toBe(app === 'claude' ? 'Claude Official' : 'OpenAI Official')
       expect(official.unavailableReason).toBeUndefined()
       expect(official.models.length).toBeGreaterThan(0)
@@ -196,6 +252,11 @@ test('official logins stay selectable without becoming API credentials and custo
       expect(resolved).not.toHaveProperty('key')
       expect(resolved).not.toHaveProperty('baseURL')
       expect(() => resolveCcSwitchProvider(request, path)).toThrow('must use their CLI login')
+      const otherApp = app === 'claude' ? 'codex' : 'claude'
+      expect(listCcSwitchProviders(otherApp, path).some(({ id }) => id === official.id)).toBe(false)
+      expect(() => resolveCcSwitchCliProvider({ ...request, app: otherApp }, path)).toThrow(
+        'must use their original CLI client'
+      )
     }
     const providers = listCcSwitchProviders('claude', path)
     expect(providers).toHaveLength(3)

@@ -1,9 +1,18 @@
 import type { ComponentProps } from 'react'
 import { Button } from '@/components/ui/button'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import { cn } from '@/lib/class-names'
+import { useDeferredPending } from '../../mcp/use-deferred-pending'
 
-export type ComposerPrimaryActionState = 'send' | 'stop' | 'stopping' | 'steer'
+export type ComposerPrimaryActionState =
+  | 'send'
+  | 'stop'
+  | 'stopping'
+  | 'resume'
+  | 'resuming'
+  | 'steer'
 
-/** The composer's round primary action (Send, Stop, Steer). `compact` fits a one-line box, beside its + button. */
+/** The composer's round primary action. `compact` fits a one-line box, beside its + button. */
 export function NativeChatComposerPrimaryButton({
   variant,
   actionState = 'send',
@@ -19,6 +28,8 @@ export function NativeChatComposerPrimaryButton({
   const resolvedVariant =
     variant ??
     (actionState === 'stop' || actionState === 'stopping' ? 'composer-stop' : 'composer-send')
+  const pending = actionState === 'stopping' || actionState === 'resuming'
+  const showPending = useDeferredPending(pending) && pending
 
   return (
     <Button
@@ -40,13 +51,21 @@ export function NativeChatComposerPrimaryButton({
         }
       }}
     >
-      {actionState === 'stop' ? (
+      <span className="grid size-4 place-items-center" aria-hidden="true">
         <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-[3px] rounded-full border border-current/25 motion-safe:animate-pulse"
-        />
-      ) : null}
-      {children}
+          className={cn(
+            'col-start-1 row-start-1 inline-flex transition-opacity duration-150 motion-reduce:transition-none',
+            showPending && 'opacity-0'
+          )}
+        >
+          {children}
+        </span>
+        {showPending && (
+          <span className="col-start-1 row-start-1 inline-flex animate-in fade-in duration-150 motion-reduce:animate-none">
+            <LoadingSpinner className="size-4" />
+          </span>
+        )}
+      </span>
     </Button>
   )
 }

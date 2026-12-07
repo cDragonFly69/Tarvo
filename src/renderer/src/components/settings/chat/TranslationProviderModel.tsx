@@ -15,7 +15,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import {
   translationModel,
   type TranslationProviderOption
-} from '../../../../../shared/dravion-tools/chat-translation-contract'
+} from '../../../../../shared/tavro-tools/chat-translation-contract'
 import { SettingsRow } from '../form-controls/SettingsFormControls'
 
 export function TranslationProviderModel({

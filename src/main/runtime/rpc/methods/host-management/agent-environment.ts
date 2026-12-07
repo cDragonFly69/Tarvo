@@ -1,12 +1,20 @@
 import {
   AgentEnvironmentParams,
   AgentEnvironmentApplyParams,
-  AgentEnvironmentRestoreParams
+  AgentEnvironmentRestoreParams,
+  AgentEnvironmentOpenSettingsParams
 } from '../../../../../shared/rpc-contract/host-management/agent-environment-params'
 import { getAgentEnvironmentService } from '../../../../agent-environment/agent-environment-service'
+import { openAgentEnvironmentSettings } from '../../../../agent-environment/agent-environment-settings'
 import { defineMethod } from '../../core'
 
 export const AGENT_ENVIRONMENT_METHODS = [
+  defineMethod({
+    name: 'agentEnvironment.openSettings',
+    permission: 'host-admin',
+    params: AgentEnvironmentOpenSettingsParams,
+    handler: ({ section }) => openAgentEnvironmentSettings(section)
+  }),
   defineMethod({
     name: 'agentEnvironment.status',
     permission: 'workspace',

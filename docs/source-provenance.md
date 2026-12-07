@@ -1,5 +1,78 @@
 # 源码来源登记
 
+<a id="obsidian-prism-mascot-caret-and-dm-sans-20261207"></a>
+
+## 2026-12-07 Obsidian Prism 像素伙伴引擎、平滑光标与 DM Sans 字体
+
+按用户 2026-12-07 已取得作者许可的明确授权声明，自本机源码 `/Users/dragonfly/.local/share/antigravity-topic-plugins/obsidian-prism/`（上游 `RMvdesi/obsidian-prism@1.0.9-beta.6`，原许可 `GPL-3.0-only`）直接引入像素伙伴与平滑光标模块，保留上游 `LICENSE` 与 `NOTICE` 于 `src/renderer/src/vendor/obsidian-prism/`：
+
+- `dual-mascot-rig.js`：原样拷贝至 `src/renderer/src/vendor/obsidian-prism/dual-mascot-rig.js`，由 `NativeChatComposerMascot.tsx` 与 `native-chat-composer-mascot.css` 挂载至聊天输入框顶部，接入 agent 阵营、流式工作态、打字书写、提问卡片 `?` 反应及右键预设切换。
+- `smooth-caret.js`：拷贝至 `src/renderer/src/vendor/obsidian-prism/smooth-caret.js`（仅扩展编辑器选择器以匹配 `[data-native-chat-prompt-editor="true"]`），由 `NativeChatSmoothCaret.tsx` 挂载至 TipTap/ProseMirror 聊天输入框。
+- `DM Sans` 可变字体：自 Google Fonts 官方拉取 `DMSans-Variable-Latin.woff2`、`DMSans-Variable-LatinExt.woff2` 与 `DMSans-OFL.txt`（SIL OFL 1.1，A 类），保存在 `src/renderer/src/assets/fonts/` 并设为默认界面字体。
+
+<a id="t3-usage-antigravity-sync-20261207"></a>
+
+## 2026-12-07 T3 最新用量读取器、Antigravity 数据源对齐与日志来源
+
+自 GitHub 拉取 `pingdotgg/t3code@734ca3feeb356a3525439d52c8890bd5cee7f3b7`（MIT，A 类，Copyright 2026 T3 Tools Inc.，许可证保留在 `resources/licenses/t3-code/LICENSE`），同步了 Antigravity 本地会话数据库解析器、配额采集约定与小时明细标签逻辑。
+
+- `apps/server/src/provider/Drivers/antigravityUsageReader.ts` 与 `AntigravityUsage.ts`：拆分为 `src/main/antigravity-usage/antigravity-model-ids.ts`、`antigravity-protobuf-usage.ts`、`antigravity-usage-cache.ts`、`antigravity-database-reader.ts`、`antigravity-usage-dedupe.ts` 与 `antigravity-usage-reader.ts`；去除 Effect 包装后保留原 protobuf 解码、模型 ID 映射、跨目录并查集去重和 `usage-antigravity-cache-v1.json` 持久化缓存。
+- `apps/server/src/provider/antigravityUsageLimits.ts`：同步至 `src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts`（`agy >= 1.5.22` 改用 `agy usage --json`）与 `antigravity-usage-response.ts`（过滤未启用桶的 Unix 纪元 `0` 重置时间）。
+- `apps/web/src/components/usage/usageBreakdown.ts`：同步 `breakdownHourLabel` 至 `src/renderer/src/components/stats/t3-code/usage-breakdown.ts` 并在 `UsageOverviewView.tsx` 接入。
+- 未复制任何凭据、用户历史或数据库；交付报告见 [2026-12-07-t3-usage-antigravity-sync.md](reports/2026-12-07-t3-usage-antigravity-sync.md)。
+
+## 2026-12-06 光学聊天与原创主题
+
+本轮仅参考 [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) 的光学界面方向，未复制 GPL 源码、CSS、图片或注入器。四款配色与 PNG 背景独立生成，MIT 许可及参数化生成器保存在 `resources/plugins/launch/local.tavro-optical-themes/`，安装标识为 `local.optical-studio`。主题使用现有 data theme 与背景 API；液体瓶复用原上下文统计及弹层，模型效果复用现有 ModelPicker，像素伙伴复用本工作区已有实现。本轮不把已有未提交伙伴代码算作新导入。证据见[报告](reports/2026-12-06-optical-chat.md)。
+
+<a id="performance-language-audit-20261204"></a>
+
+## 2026-12-04 性能与语言边界诊断
+
+诊断复用仓内已登记 Orca MIT 的 native-chat-fold-benchmark-workloads、当前生产解析／投影模块、用量扫描只读脚本、日志前后对照，以及 Electron 隔离 profile／退出清理入口。新增脚本保存于 `docs/reports/assets/2026-12-04-performance-language-audit/`；没有拷贝用户日志、数据库、凭据或新增运行依赖。
+
+外部研究读取 Grok 官方 2026-11-30 公告、Electron／Node 官方性能文档，以及 `xai-org/grok-build@2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8` 的 CLI/TUI README、Cargo 清单和文件／会话搜索模块。公开提交日期 2026-09-29；第一方 Apache-2.0，第三方另有声明。未导入其源码，不能将它视为新版桌面 Agents Window 源码。来源、文件 blob 哈希与范围见[证据](reports/assets/2026-12-04-performance-language-audit/external-sources.json)和[报告](reports/2026-12-04-performance-language-audit.md)。
+
+<a id="native-codex-cua-ego-20261204"></a>
+
+## 2026-12-04 CUA 与 EgoLite 接入
+
+复用仓内 Orca MIT 的主机 MCP 目录、命令编辑器、移动端粘贴解析及随包 Skill 安装流程，扩展目录以表达 stdio 命令。没有复制 CUA 模型循环或另建调度器。
+
+EgoLite 的 `skills/ego-browser/SKILL.md` 改编自 `citrolabs/ego-lite` 的 `1d6c2e61c99f445f97c5ab1e91b47ee86f207ff9`，bootstrap 2.2.1，导入日期 2026-12-04，MIT／A 类。许可证保留在 `resources/licenses/ego-lite/LICENSE`。改动为精简适用范围、保留 `ego-browser skill` 版本指南与结束标记、把安装和清理引用改成固定提交链接，以适应随包单文件 Skill。未导入浏览器二进制、用户数据、安装脚本或模型凭据；浏览器应用不以仓库 MIT 许可重新分发。
+
+CUA 使用官方 `trycua/cua` 的 Cua Driver 0.45.4 stdio 接口，启动命令 `cua-driver mcp`；`skills/cua-driver/SKILL.md` 是 Tavro 集成说明，没有复制其实现。官方驱动按自身安装包独立安装，代码与许可证不混入 Tavro 应用；发行来源与校验值记录在[证据目录](reports/assets/2026-12-04-native-codex-cua-ego/)。本机 OpenMausBot 的固定 0.45.4 安装来源作为查找线索，未复制该项目代码。
+
+<a id="quota-continuation-performance-20261204"></a>
+
+## 2026-12-04 额度恢复、切换提醒与有界日志投影
+
+继续复用本仓已登记的 Orca MIT 基线与既有 Tavro 改动：额度暂停的 sweep、账号归属与刷新服务、continuation cut、journal SQL、发送槽，以及原模型/API picker、status notice 和桌面/移动分隔组件。新增自动或手动选择直接扩展现有持久字段和能力协商；没有引入第二套执行器、刷新调度器或外部依赖。
+
+交付快照复用 `docs/reports/assets/2026-11-28-model-picker-repair/complete-snapshot-resources.py` 的独立依赖目录与内部链接重定向方式；构建、签名、包内哈希验证、隐藏启动和安装继续参数化已有报告脚本。只复制构建所需源码、资源和已安装依赖，排除环境配置、密钥、数据库与日志；系统签名私钥不导出。
+
+用量日志复用仓内 `quick-open-path-search` 的有界候选堆思路，将全量投影排序改为保留最近 K 条候选后投影；排序、稳定同键顺序、48 小时范围和筛选语义保持一致。原函数快照、合成基准与新实现哈希保存在[证据目录](reports/assets/2026-12-04-quota-continuation-performance/)。没有复制外部源码、账号凭据、用户历史、日志或数据库；原 LICENSE/NOTICE 继续保留。[报告](reports/2026-12-04-quota-continuation-performance.md)
+
+<a id="agent-model-protocol-20261203"></a>
+
+## 2026-12-04 跨模型协议与额度暂停
+
+跨协议映射参考并移植本机 `/Users/dragonfly/codeproject/CLIProxyAPI` 的提交 `ce07d189b3de2a39d37fd68ae093b102ce3aabee`（上游 `router-for-me/CLIProxyAPI`，MIT，A 类）。Messages、Responses、Chat Completions 的请求、工具身份、流事件及 usage 语义由 Go 实现移植为 `src/main/cc-switch/protocol/` 下 TypeScript；不是原样拷贝整个代理服务。完整许可证保留在 `src/main/cc-switch/protocol/CLIProxyAPI-LICENSE`，分发副本与 NOTICE 位于 `resources/licenses/cliproxyapi/`。
+
+回环鉴权、主进程网络出口、私有目录、原子持久写入、来源目录和 CLI 生命周期复用本仓库已有实现。未复制外部配置、凭据、用户日志或数据库；回放证据只含合成内容。
+
+1% 额度保护与暂停继续复用 Orca 基线的窗口分类、原生停止、目标暂停、子任务追踪、journal 与发送槽，在本仓库扩展状态不变量，没有引入第二套执行器或调度器。额度字段依据本机官方 app-server 协议，联网文档查询未返回可用内容，不声称已核验最新线上契约。报告见[协议修复](reports/2026-12-03-agent-model-protocol.md)、[暂停继续](reports/2026-12-03-chat-pause-resume.md)与[额度保护](reports/2026-12-04-codex-quota-reserve.md)。
+
+<a id="deepseek-harness-chat-20261203"></a>
+
+## 2026-12-03 官方 DeepSeek Harness ACP 接入
+
+复用本仓库 ACP 启动注册、进程管理、选项、权限、恢复、账号目录和主机 Agent 菜单。新增代码仅为 `src/main/dsh/dsh-acp-launch-spec.ts` 与 `dsh-acp-patches.ts` 的协议配置和官方插件接口胶水，没有引入第二套 RPC 客户端或复制外部运行时。
+
+参考本机官方源码 `/Users/dragonfly/codeproject/AI_Project/deepseek-harness`（上游 `deepseek-ai/deepseek-harness`，提交 `47f943859bef60e4160492346772ded9b24f765a`，MIT，A 类），并以 `/Applications/DeepSeek Harness.app` 内已安装的官方 `@deepseek-ai/dsh-acp`、`dsh-system-prompt`、`cordis-plugin-loader` 和 `dsh-session-persistence-jsonl` 0.2.2-rc.5 程序实现及真实握手为兼容基准。本机旧源码的 ACP 能力落后于安装包，因此没有以旧文档推断恢复和模型能力。
+
+外部源码、node_modules、ASAR、配置、密钥及用户数据均未复制进仓库或分发。联网查询未返回可用页面，不声称已核对最新上游版本。运行验证只使用生成的独立目录与本机合成服务；详见[报告](reports/2026-12-03-deepseek-harness-chat.md)。
+
 <a id="question-card-response-20261203"></a>
 
 ## 2026-12-03 复用原生询问卡片与确认驱动的终端投递
@@ -24,15 +97,15 @@
 
 这是对 [12 月 2 日移植](#t3-usage-source-20261202)的修正。旧记录中的图表拆分和简化明细已被完整图表与原版总览结构替代；模型独立历史与24小时数据现已接入。当前完整范围以本记录和[交付报告](reports/2026-12-03-t3-usage-source-parity.md)为准。
 
-| 上游源码 | 本地使用范围 |
-| --- | --- |
-| `apps/web/src/components/usage/UsageProviderChart.tsx` | `stats/t3-code/UsageProviderChart.tsx`；完整图表、曲线、面积、刻度、hover及读屏表，11个函数AST一致。 |
-| `usage/UsagePage.tsx`、`UsageModelDialog.tsx`、`UsageShareBar.tsx` | `UsageOverviewView`、`T3UsageModal`、`UsageFilters`、`UsageModelDialog`、`UsageShareBar`；总览、统计、模型／日／小时表及多选。 |
-| `WorkspacePageContainer.tsx`、`WorkspaceBreadcrumb.tsx`、`AppRouteModal.tsx` | 内容容器和面包屑直接迁入；路由弹窗的尺寸、页眉和滚动结构由宿主 Dialog 承载。 |
-| `ui/toggle.tsx`、`toggle-group.tsx`、`button.tsx`、`menu.tsx`、`dialog-styles.ts`、`index.css` | `UsageToggleGroup`、`usage-surfaces.css` 与菜单／弹窗样式。Radix 代 Base UI，仅桥接控件属性和受控状态。 |
-| `usageBreakdown.ts`、`usageProviders.ts`、`packages/shared/src/usageFormat.ts`、`usageMerge.ts` | 费用／token／速度占比、颜色顺序、格式、小时和窗口契约；`createUsageTimeWindow` 与小时枚举采用原窗口算法。 |
-| `Icons.tsx`、`chat/ProviderPackageIcon.tsx`、`chat/ProviderInstanceIcon.tsx`、`packages/provider-{grok,cursor,opencode,pi,muse}/src/client.ts` | 八个原始品牌图形与包图形渲染器；原路径、填充、渐变、Antigravity 内嵌图像未改，限用量界面。 |
-| `packages/provider-core/src/client.ts`、`packages/client-runtime/src/providerClients.ts` | 图形类型与品牌映射依据；只迁入图形类型，不引入 provider 后台。 |
+| 上游源码                                                                                                                                       | 本地使用范围                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `apps/web/src/components/usage/UsageProviderChart.tsx`                                                                                         | `stats/t3-code/UsageProviderChart.tsx`；完整图表、曲线、面积、刻度、hover及读屏表，11个函数AST一致。                           |
+| `usage/UsagePage.tsx`、`UsageModelDialog.tsx`、`UsageShareBar.tsx`                                                                             | `UsageOverviewView`、`T3UsageModal`、`UsageFilters`、`UsageModelDialog`、`UsageShareBar`；总览、统计、模型／日／小时表及多选。 |
+| `WorkspacePageContainer.tsx`、`WorkspaceBreadcrumb.tsx`、`AppRouteModal.tsx`                                                                   | 内容容器和面包屑直接迁入；路由弹窗的尺寸、页眉和滚动结构由宿主 Dialog 承载。                                                   |
+| `ui/toggle.tsx`、`toggle-group.tsx`、`button.tsx`、`menu.tsx`、`dialog-styles.ts`、`index.css`                                                 | `UsageToggleGroup`、`usage-surfaces.css` 与菜单／弹窗样式。Radix 代 Base UI，仅桥接控件属性和受控状态。                        |
+| `usageBreakdown.ts`、`usageProviders.ts`、`packages/shared/src/usageFormat.ts`、`usageMerge.ts`                                                | 费用／token／速度占比、颜色顺序、格式、小时和窗口契约；`createUsageTimeWindow` 与小时枚举采用原窗口算法。                      |
+| `Icons.tsx`、`chat/ProviderPackageIcon.tsx`、`chat/ProviderInstanceIcon.tsx`、`packages/provider-{grok,cursor,opencode,pi,muse}/src/client.ts` | 八个原始品牌图形与包图形渲染器；原路径、填充、渐变、Antigravity 内嵌图像未改，限用量界面。                                     |
+| `packages/provider-core/src/client.ts`、`packages/client-runtime/src/providerClients.ts`                                                       | 图形类型与品牌映射依据；只迁入图形类型，不引入 provider 后台。                                                                 |
 
 上表未写前缀的 `usage/` 指 `apps/web/src/components/usage/`，本地组件均在 `src/renderer/src/components/stats/t3-code/`。原件保存在[证据目录](reports/assets/2026-12-03-t3-usage-source-parity/upstream/)，逐文件保留 Git blob 和 SHA-256。完整 MIT 许可及 NOTICE 沿用仓内登记，未导入凭据、配置、数据库、日志、用户历史或构建产物。
 
@@ -68,17 +141,17 @@ Tavro 的用量总览直接移植自 T3 Tools Inc. 的 `pingdotgg/t3code`，固�
 
 下表中 `usage/` 指上游 `apps/web/src/components/usage/`。本地组件位于 [stats/t3-code](../src/renderer/src/components/stats/t3-code)。
 
-| 上游文件 | Git blob SHA-1 | 本地复用内容 |
-| --- | --- | --- |
-| `usage/UsagePage.tsx` | `f4aa54b160eb2e7b3b71329eb188cd7499b9f90b` | 总览、提供方列表、指标、模型与日期表，分别放在 UsageOverview 和 UsageBreakdown |
-| `usage/UsageProviderChart.tsx` | `b19c479ccd4a3d036be8b1f87cc276e10fbe3c4e` | 曲线、刻度、填充、悬停定位及读屏表格，分为 UsageProviderChart、UsageChartPlot 和 usage-chart-series |
-| `usage/UsageShareBar.tsx` | `5bc35111f070142e5b10a20895251efcead0c393` | 分段条、图例和提示 |
-| `usage/UsageModelDialog.tsx` | `d2b5dcc6caa0efbc811ec385eeaeb3662095f26a` | 模型明细，显示费用、Token、缓存命中率及构成 |
-| `usage/usageBreakdown.ts` | `a99027bb563882157aab3de5666fe25b42f0f018` | Token 类型、颜色与分段值 |
-| `usage/usageProviders.ts` | `ba86171e87a4ca567399408397d93398644f660b` | 提供方颜色、顺序和按指标排序 |
-| `apps/web/src/lib/observeResize.ts` | `8e5bad5ac9176369558133db7a8f1ca17733a609` | 图表提示的尺寸监听及清理 |
-| `packages/shared/src/usageFormat.ts` | `36c560cf54dcedec9353e8684aa5a4605aa16d3d` | 货币、数量、百分比、日期格式与进位规则 |
-| `LICENSE` | `55ee675bb1de9e580b69f3dd68684df2a4dffba7` | 原文保存在 resources/licenses/t3-code/LICENSE |
+| 上游文件                             | Git blob SHA-1                             | 本地复用内容                                                                                        |
+| ------------------------------------ | ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `usage/UsagePage.tsx`                | `f4aa54b160eb2e7b3b71329eb188cd7499b9f90b` | 总览、提供方列表、指标、模型与日期表，分别放在 UsageOverview 和 UsageBreakdown                      |
+| `usage/UsageProviderChart.tsx`       | `b19c479ccd4a3d036be8b1f87cc276e10fbe3c4e` | 曲线、刻度、填充、悬停定位及读屏表格，分为 UsageProviderChart、UsageChartPlot 和 usage-chart-series |
+| `usage/UsageShareBar.tsx`            | `5bc35111f070142e5b10a20895251efcead0c393` | 分段条、图例和提示                                                                                  |
+| `usage/UsageModelDialog.tsx`         | `d2b5dcc6caa0efbc811ec385eeaeb3662095f26a` | 模型明细，显示费用、Token、缓存命中率及构成                                                         |
+| `usage/usageBreakdown.ts`            | `a99027bb563882157aab3de5666fe25b42f0f018` | Token 类型、颜色与分段值                                                                            |
+| `usage/usageProviders.ts`            | `ba86171e87a4ca567399408397d93398644f660b` | 提供方颜色、顺序和按指标排序                                                                        |
+| `apps/web/src/lib/observeResize.ts`  | `8e5bad5ac9176369558133db7a8f1ca17733a609` | 图表提示的尺寸监听及清理                                                                            |
+| `packages/shared/src/usageFormat.ts` | `36c560cf54dcedec9353e8684aa5a4605aa16d3d` | 货币、数量、百分比、日期格式与进位规则                                                              |
+| `LICENSE`                            | `55ee675bb1de9e580b69f3dd68684df2a4dffba7` | 原文保存在 resources/licenses/t3-code/LICENSE                                                       |
 
 宿主适配包括 Tavro 的设置入口、筛选、已有图标与控件、翻译、数据类型和扫描服务。每日费用来自提供方记录，未知价格以缺价状态呈现。当前数据源按天聚合，模型明细使用可核实的总量与 Token 类型。[交付报告](reports/2026-12-02-model-button-t3-usage.md)
 
@@ -89,6 +162,8 @@ Tavro 的用量总览直接移植自 T3 Tools Inc. 的 `pingdotgg/t3code`，固�
 <a id="agent-environment-20261201"></a>
 
 ## 2026-12-01 Muyu 环境检测与系统还原
+
+2026-12-04 补充：用户要求按 Muyu 2.0.15 还原。REA 静态确认本机安装包版本与 SHA256，Craft Anything 分析当前包内环境检查入口；没有运行私有应用的认证或配置写入，没有将其源码、图标或真实检测结果带入产品。中心弹窗、启动开关和账号入口复用仓内 React／shadcn 组件与环境服务；检测标记按公开系统字段独立实现，Claude 地区限制仅依据当日官方支持政策。工具证据和合成截图见[本轮报告](reports/2026-12-04-muyu-environment.md)。
 
 只读检查本机 Muyu 2.0.6 包内的合成环境检测 fixture 和界面翻译，确认参考功能包括网络出口、定位服务、时区、地区、首选语言及匿名接口连通性。参考总结卡和连续检测行的结构，没有导入其私有实现、图标、账号资料或真实检测数据；没有采用未经证实的账号封禁判断。参考文件与边界保存在[观测记录](reports/assets/2026-12-01-agent-environment/reference-observations.json)。
 
@@ -459,6 +534,8 @@ WorkBuddy 研究只读核对 `farion1231/cc-switch@721ca8e08c5233f41e9a79cc367d5
 本轮没有新增第三方源码或许可证，既有许可继续保留。源码位置、官方资料和可复用范围详见[只读研究](research/2026-11-28-workbuddy-bots-integration.md)，产品边界见 [ADR-078](decisions.md#adr-078)；最终实现验证由 `docs/reports/2026-11-28-bots-workbuddy.md` 统一登记。
 
 <a id="code-server-20261128"></a>
+
+2026-12-05 信任持久化修复沿用此 MIT 运行时，不导入第三方源码或依赖。核对固定包内 `workbench.js` 的 `remoteAuthority:location.host`、原生信任存储及撤销接口，并查询 coder/code-server 的 `local-storage.diff`、`remote-storage.diff` 和 Microsoft VS Code 的 `workspaceTrust.ts`。最终只固定本机项目 origin，保留现有浏览器存储；没有启用服务器存储或改写运行时压缩源码。[报告](reports/2026-12-05-code-workspace-trust.md)
 
 ## 2026-11-28 code-server 独立运行时与 Code 工作台
 
@@ -1955,3 +2032,30 @@ Mistral 的官方 API／Vibe 目录未核实存在完整无凭据来源，SDK �
 - `packages/shared/src/usageLimits.ts` 与 `apps/web/src/components/usage/UsageLimits.tsx`：移植配额剩余率与时间窗口均匀消耗进度算法（`remainingPercent`、`elapsedShare`、`paceRemainingPercent`、`paceOf`）及带配速刻度的进度条组件至 [usage-limits.ts](../src/renderer/src/components/stats/t3-code/usage-limits.ts) 和 [UsageLimitsPanel.tsx](../src/renderer/src/components/stats/t3-code/UsageLimitsPanel.tsx)。
 - `apps/web/src/components/usage/UsagePage.tsx`：移植顶部面包屑筛选（用量 / 范围 / 提供方）、时间窗切换与 `费用 | token | 限制` 分段弹窗外壳至 [T3UsageModal.tsx](../src/renderer/src/components/stats/t3-code/T3UsageModal.tsx)，并挂接到主界面底栏、左侧 App Rail 及配额浮层。
 - `apps/web/src/components/settings/ProviderSettingsPanel.tsx`、`ProviderInstanceCard.tsx` 与 `providerStatus.ts`：移植双栏主从式「智能体提供方」面板与状态圆点分类至 [T3AgentProvidersPanel.tsx](../src/renderer/src/components/settings/accounts/t3-providers/T3AgentProvidersPanel.tsx) 和 [provider-status.ts](../src/renderer/src/components/settings/accounts/t3-providers/provider-status.ts)，接入 Tavro 既有 CLI 检测、实时配额与 CC Switch 来源管理。交付记录见 [交付报告](reports/2026-12-02-composer-buttons-t3-usage-providers-folders.md)。
+  <a id="performance-optimization-20261204"></a>
+
+## 2026-12-04 性能实施复用记录
+
+本轮延续 R97 和上一轮性能调查，复用仓内 Orca MIT 的 BoundedMap、既有用量聚合／provider lifecycle／worker transport、修订索引、空回合折叠结果、Code iframe 消息归属校验、生产 fixture 和 Electron 隔离诊断。没有导入新的外部算法、运行依赖、GPL／AGPL 片段或用户数据。
+
+新增 `usage-snapshot-cache.ts`、`usage-scan-projection.ts`／`usage-scan-projection-encode.ts`、`usage-daily-event-rollup.ts`、`code-workbench-observer-lifecycle.ts` 和 `observe-owned-code-frame.ts` 均扩展既有边界；代码与来源关系、限制和可复现实验见[报告](reports/2026-12-04-performance-optimization.md)。基准前版本和依赖按事前 SHA256 验证后保存为文本，清单位于 [baseline-source-manifest.json](reports/assets/2026-12-04-performance-optimization/baseline-source-manifest.json)。
+
+Code 自动释放审计读取本机固定 code-server 4.146.0／VS Code 1.146.0 运行包及上游生命周期／调试服务公开接口，仅作可行性证据，没有拷入或修改其压缩 runtime；[审计](reports/assets/2026-12-04-performance-optimization/code-mode/runtime-audit.json)记录包哈希、精确能力与未启用原因。Grok Build 外部资料沿用上一轮登记，不将 Rust CLI/TUI 源码作为桌面重构来源。
+
+### 2026-12-05 复用 Pulse 双层圆环额度指示器
+
+参考本机 `~/codeproject/api-use/Sources/Pulse/Panel/UsageRingView.swift`（Pulse，Copyright (c) 2026 qunqin24，Apache-2.0 许可证）的双层同心圆环几何比例、外环主限额 / 内环次限额分层与耗尽满红环规则，以 React + SVG 移植至 `src/renderer/src/components/status-bar/usage/ProviderQuotaRing.tsx` 与 `src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.tsx`，并挂载于左侧栏与经典侧边栏的设置图标上方。
+
+### 2026-12-06 后端部署入口复用
+
+账号镜像复用仓内 `cloud/apps/relay/Dockerfile`、`cloud/apps/push/Dockerfile` 的固定 Node 镜像、冻结 pnpm 安装、普通用户运行及移除包管理器约定；沿用 `cloud/apps/auth/` 的 WorkOS、Hono、SQLite 与云令牌实现。根 MIT 许可证随新镜像保留，依赖许可证随生产 node_modules 保留。没有引入新 npm 依赖或复制外部应用源码。
+
+部署配置检索了本机 `OpenMausBot/relay/deploy/` 的 Compose/Caddy 方式，并检索 Hono 官方 `honojs/node-server` 的 `server.close` 使用方式（检索版本 `3c196345fe048ee219a4ff05ea616488858fbdfb`）。只参考配置与关闭行为；Tavro 的持久卷、预检、真实服务冒烟和有界停止以现有账号模块为实现基础，不导入上述项目的业务逻辑、配置、凭据或数据库。
+
+### 2026-12-06 Google 登录账号头像内部复用
+
+复用 Tavro 现有 `src/main/antigravity/google-userinfo-identity.ts`、原生账号服务与加密账号库，以及 `src/shared/tavro-profiles/profile-avatar-url.ts`、`TavroProfileAvatar` 和 component-fixtures 验证设施。基于 `tavro-main` 当前工作区扩展可选头像元数据与按需补充资料，未建立第二套 OAuth 登录或账号存储。改动前后差异与文件哈希保存在[本轮证据](reports/2026-12-06-google-account-avatar.md#4-证据)，沿用仓库已有许可证和归属。
+
+协议参考核对 Google OpenID Connect 的 `picture` 字段及官方 `google-gemini/gemini-cli` 的 OAuth userinfo 使用方式，仅作资料参考，未复制外部源码、图片或新增依赖。截图头像是本地合成 SVG；真实账号验证只保存脱敏结果，不导入凭据、完整头像地址或用户图片。
+
+同日按用户要求恢复额度外圈品牌显示，直接复用 `src/renderer/src/components/status-bar/usage/provider-usage-panel.tsx` 的 `ProviderIcon`，保留原有 Gemini 与 OpenAI 素材，删除圆环接收账号头像的路径。悬浮验证扩展既有 fixture，未新增外部素材、源码或依赖。[显示调整报告](reports/2026-12-06-quota-provider-icons.md)

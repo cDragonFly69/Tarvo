@@ -1,0 +1,116 @@
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 58, in <module>
+    assert [x['pid'] for x in state(installed)] == [x['pid'] for x in initial]
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError
+Traceback (most recent call last):
+  File "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-05-chat-stop-scope/install-restart.py", line 32, in <module>
+    assert not backup.exists()
+AssertionError

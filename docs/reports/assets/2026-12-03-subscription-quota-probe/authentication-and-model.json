@@ -1,0 +1,39 @@
+{
+  "checkedAt": "2026-12-03T15:55:21.648177+00:00",
+  "authMode": "chatgpt",
+  "authRefreshAt": "2026-12-03T15:25:29.414Z",
+  "refreshedCredentialsPreservedInCcSwitch": true,
+  "globalCodexAuthChanged": false,
+  "configuredProxyUsed": true,
+  "modelCatalogFetchedAt": "2026-12-03T15:46:06.185196Z",
+  "selectedModel": {
+    "slug": "gpt-6-luna",
+    "description": "Fast and affordable model for easier tasks.",
+    "supported_reasoning_levels": [
+      {
+        "effort": "low",
+        "description": "Fast responses with lighter reasoning"
+      },
+      {
+        "effort": "medium",
+        "description": "Balances speed and reasoning depth for everyday tasks"
+      },
+      {
+        "effort": "high",
+        "description": "Greater reasoning depth for complex problems"
+      },
+      {
+        "effort": "xhigh",
+        "description": "Extra high reasoning depth for complex problems"
+      },
+      {
+        "effort": "max",
+        "description": "Maximum reasoning depth for the hardest problems"
+      }
+    ],
+    "context_window": 272000
+  },
+  "modelProcessesLaunchedDuringPreflight": 0,
+  "preflightTransportExitCode": 13,
+  "preflightTransportNote": "Node exited on unsettled await during transport shutdown after successful auth refresh. The later backend usage GET and native CLI turns independently verified the login."
+}

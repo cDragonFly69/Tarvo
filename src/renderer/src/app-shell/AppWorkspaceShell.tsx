@@ -18,6 +18,7 @@ import { TerminalWorkbenchContainer } from '../components/terminal/workbench/Ter
 import type { VirtualizedScrollAnchor } from '../lib/list-interaction/virtualized-scrolling/useVirtualizedScrollAnchor'
 import { TitlebarLeftControls } from './chrome/TitlebarLeftControls'
 import { AppShellLeftColumn } from './chrome/AppShellLeftColumn'
+import { useCodexResponsiveSidebars } from './use-codex-responsive-sidebars'
 import { useRailPageFocusRecovery } from './chrome/use-rail-page-focus-recovery'
 import { RightSidebarToggle } from './chrome/RightSidebarToggle'
 import { TitlebarMainStrip } from './chrome/TitlebarMainStrip'
@@ -42,8 +43,8 @@ const SkillsPage = lazy(() => import('../components/skills/SkillsPage'))
 const ArtifactsPage = lazy(() => import('../components/artifacts/ArtifactsPage'))
 const WorkspaceSpacePage = lazy(() => import('../components/workspace-space/WorkspaceSpacePage'))
 const MobilePage = lazy(() => import('../components/mobile/MobilePage'))
-const KnowledgePage = lazy(() => import('../components/dravion-tools/KnowledgePage'))
-const ImageStudioPage = lazy(() => import('../components/dravion-tools/ImageStudioPage'))
+const KnowledgePage = lazy(() => import('../components/tavro-tools/KnowledgePage'))
+const ImageStudioPage = lazy(() => import('../components/tavro-tools/ImageStudioPage'))
 const HandToBotFlow = lazy(() =>
   import('../components/bots/hand-to-bot/HandToBotFlow').then((module) => ({
     default: module.HandToBotFlow
@@ -61,6 +62,9 @@ const GitHubInstallMount = lazy(() =>
   }))
 )
 const Terminal = lazy(() => import('../components/terminal/workbench/Terminal'))
+const StatusBar = lazy(() =>
+  import('../components/status-bar/StatusBar').then((module) => ({ default: module.StatusBar }))
+)
 const loadCodeModeHost = () => import('../components/code-mode/CodeModeHost')
 const CodeModeHost = lazy(loadCodeModeHost)
 
@@ -182,6 +186,8 @@ export function AppWorkspaceShell(props: {
   const t = useTranslate()
   const { layout, floatingWorkspace } = props
   const codeModeVisible = useCodeMode((state) => state.visible)
+  const statusBarVisible = useAppStore((s) => s.statusBarVisible)
+  const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
   useEffect(() => {
     const timer = window.setTimeout(() => {
       void loadCodeModeHost().catch(() => {})
@@ -191,6 +197,7 @@ export function AppWorkspaceShell(props: {
   const titlebarLeftControls = <TitlebarLeftControls layout={layout} />
   const pageColumnRef = useRef<HTMLDivElement | null>(null)
   useRailPageFocusRecovery(pageColumnRef)
+  useCodexResponsiveSidebars()
   const titlebarMainStrip = <TitlebarMainStrip layout={layout} />
   // Keep scroll memory above sidebar view remounts to preserve list position.
   const scrollOffsetRef = useRef(0)
@@ -203,6 +210,22 @@ export function AppWorkspaceShell(props: {
     () => setOpenWithFocus((open) => !open),
     [setOpenWithFocus]
   )
+  const showStatusBar = statusBarVisible && !codeModeVisible
+  const statusBarDockedInRightSidebar = layout.showRightSidebarControls && rightSidebarOpen
+  const statusBarNode =
+    showStatusBar && statusBarDockedInRightSidebar ? (
+      <Suspense fallback={null}>
+        <RecoverableRenderErrorBoundary
+          boundaryId="overlay.status-bar"
+          surface="overlay"
+          resetKey={layout.activeView}
+          title={t('auto.App.2e8ff36f94', 'The status bar hit an error.')}
+          description={t('auto.App.8a023cea1f', 'Retry the status bar to remount its controls.')}
+        >
+          <StatusBar floatingTerminalOpen={floatingWorkspace.open} placement="bottom" />
+        </RecoverableRenderErrorBoundary>
+      </Suspense>
+    ) : null
 
   return (
     // Avoid active-worktree reset keys that remount whole surfaces during wake.
@@ -347,7 +370,7 @@ export function AppWorkspaceShell(props: {
                 'Retry the sidebar or switch tabs to reload this surface.'
               )}
             >
-              <RightSidebar />
+              <RightSidebar footer={statusBarDockedInRightSidebar ? statusBarNode : null} />
             </RecoverableRenderErrorBoundary>
           ) : null}
         </div>

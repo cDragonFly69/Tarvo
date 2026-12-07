@@ -16,9 +16,11 @@ import {
 import { nativeChatStructuredStopControls } from './session/structured/writes/native-chat-structured-stop-controls'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import type { NativeChatStructuredComposerTransport } from './composer/submit/native-chat-structured-composer-transport'
+import { useNativeChatPausedContinuation } from './composer/submit/use-native-chat-paused-continuation'
 
 type BotHomeController = Parameters<typeof useNativeChatBotKickoffView>[1] &
-  Parameters<typeof nativeChatStructuredStopControls>[0]
+  Parameters<typeof nativeChatStructuredStopControls>[0] &
+  Pick<Parameters<typeof useNativeChatPausedContinuation>[0], 'journalItems' | 'submissions'>
 
 /** A bot Chat's kickoff view, and Stop controls that know when a new bot is first speaking. */
 export function useNativeChatBotHome(
@@ -35,13 +37,20 @@ export function useNativeChatBotHome(
     workspaceId,
     session.sessionId
   )
+  const stopControls = nativeChatStructuredStopControls(controller, hostExecution.stopping, kickoff)
+  const resume = useNativeChatPausedContinuation({
+    journalItems: controller.journalItems,
+    submissions: controller.submissions,
+    isWorking: controller.isWorking || controller.stopPressed || hostExecution.stopping,
+    transport
+  })
   return {
     kickoff,
     /** Its setup card stands in for the transcript, and offers what setup needs. */
     setupFailed: kickoff.firstScreen?.phase === 'failed',
     /** The sign-in its failed setup waits on, which its setup card offers. */
     signInOwed: nativeChatFirstScreenSignIn(kickoff.firstScreen),
-    stopControls: nativeChatStructuredStopControls(controller, hostExecution.stopping, kickoff)
+    stopControls: { ...stopControls, composer: { ...stopControls.composer, resume } }
   }
 }
 

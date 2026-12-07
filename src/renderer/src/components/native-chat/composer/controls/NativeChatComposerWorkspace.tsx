@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Folder, GitBranch, GitCommitHorizontal, Server } from 'lucide-react'
+import { Database, Folder, GitBranch, GitCommitHorizontal, Server, Zap } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
@@ -17,6 +17,8 @@ import {
 import { NativeChatComposerBranchPicker } from './NativeChatComposerBranchPicker'
 import { NativeChatSlackMirrorItem } from '../../slack-mirror/NativeChatSlackMirrorItem'
 import { NativeChatAntigravityAuthChip } from '../../antigravity-auth/NativeChatAntigravityAuthChip'
+import { formatContextTokenCount } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
+import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telemetry'
 
 // Trim to cap height so flex centering aligns glyphs with icons; clip x only to keep descenders.
 const FOOTER_TEXT =
@@ -195,10 +197,91 @@ export function NativeChatComposerWorkspace({
           )}
         </div>
       )}
-      <span className="ml-auto flex min-w-0 shrink items-center empty:hidden">
+      <span className="ml-auto flex min-w-0 shrink-0 items-center gap-2.5 empty:hidden">
+        {structuredTransport?.turnTelemetry ? (
+          <TurnTelemetryFooter telemetry={structuredTransport.turnTelemetry} />
+        ) : null}
         <NativeChatAntigravityAuthChip textClassName={FOOTER_TEXT} />
       </span>
     </div>
+  )
+}
+
+function TurnTelemetryFooter({
+  telemetry
+}: {
+  telemetry: NativeChatTurnTelemetry
+}): React.JSX.Element | null {
+  const t = useTranslate()
+  const showCache = telemetry.cacheReadTokens > 0
+  const showSpeed = telemetry.tokensPerSecond !== null
+  if (!showCache && !showSpeed) {
+    return null
+  }
+  const cacheText = formatContextTokenCount(telemetry.cacheReadTokens)
+  const speedText =
+    telemetry.tokensPerSecond !== null
+      ? telemetry.tokensPerSecond >= 100
+        ? Math.round(telemetry.tokensPerSecond).toString()
+        : telemetry.tokensPerSecond.toFixed(1)
+      : null
+  const tooltipParts: string[] = []
+  if (showCache) {
+    tooltipParts.push(
+      telemetry.cacheHitPercent !== null
+        ? t(
+            'components.native-chat.composerWorkspace.cacheTooltipWithPercent',
+            'Cache read: {{tokens}} ({{percent}}%)',
+            { tokens: cacheText, percent: telemetry.cacheHitPercent }
+          )
+        : t('components.native-chat.composerWorkspace.cacheTooltip', 'Cache read: {{tokens}}', {
+            tokens: cacheText
+          })
+    )
+  }
+  if (showSpeed && speedText && telemetry.durationMs !== null) {
+    tooltipParts.push(
+      t(
+        'components.native-chat.composerWorkspace.speedTooltip',
+        'Output: {{output}} tok in {{seconds}}s ({{speed}} tok/s)',
+        {
+          output: formatContextTokenCount(telemetry.outputTokens),
+          seconds: (telemetry.durationMs / 1000).toFixed(1),
+          speed: speedText
+        }
+      )
+    )
+  }
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          data-composer-turn-telemetry=""
+          className="hidden shrink-0 items-center gap-2 font-mono tabular-nums text-chat-foreground-faint @sm:inline-flex"
+        >
+          {showCache ? (
+            <span className="inline-flex items-center gap-1">
+              <Database className="size-3 shrink-0" aria-hidden />
+              <span className={FOOTER_TEXT}>
+                {t('components.native-chat.composerWorkspace.cacheShort', 'Cache {{tokens}}', {
+                  tokens: cacheText
+                })}
+                {telemetry.cacheHitPercent !== null ? ` (${telemetry.cacheHitPercent}%)` : ''}
+              </span>
+            </span>
+          ) : null}
+          {showSpeed && speedText ? (
+            <span className="inline-flex items-center gap-1">
+              <Zap className="size-3 shrink-0" aria-hidden />
+              <span className={FOOTER_TEXT}>{speedText} tok/s</span>
+            </span>
+          ) : null}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="top" sideOffset={4}>
+        {tooltipParts.join(' · ')}
+      </TooltipContent>
+    </Tooltip>
   )
 }
 

@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "start": "node src/server.mjs",
+    "check:config": "node src/check-deployment.mjs",
+    "check:health": "node src/healthcheck.mjs",
+    "smoke": "node scripts/smoke.mjs",
     "test": "node --test --test-timeout=55000 test/*.test.mjs"
   },
   "dependencies": {

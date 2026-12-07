@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "phase": "initial-direct-login-check-only",
+  "supersededBy": "authentication-and-model.json and results.json",
+  "attemptedAt": "2026-12-03T15:21:10.505Z",
+  "localDate": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "requestedExperiment": "Small subscription quota comparison before and after native context compaction",
+  "systemDefaultAuthMode": "apikey",
+  "ccSwitchOfficialProviderHasCredentials": false,
+  "ccSwitchSavedSubscriptionAccounts": 1,
+  "savedSubscriptionPlanClaim": "plus",
+  "savedSubscriptionUpdatedAt": "2026-11-23T09:10:24.736Z",
+  "refresh": {
+    "endpoint": "https://auth.openai.com/oauth/token",
+    "attempts": 1,
+    "httpStatus": 403,
+    "error": {
+      "code": "unsupported_country_region_territory",
+      "message": "Country, region, or territory not supported",
+      "param": null,
+      "type": "request_forbidden"
+    }
+  },
+  "credentialSourceUpdated": false,
+  "temporaryCredentialsWritten": false,
+  "modelRequestsStarted": 0,
+  "runtimeStarted": false,
+  "quotaBefore": null,
+  "quotaAfter": null,
+  "measuredQuotaDelta": null,
+  "status": "blocked_before_quota_baseline"
+}

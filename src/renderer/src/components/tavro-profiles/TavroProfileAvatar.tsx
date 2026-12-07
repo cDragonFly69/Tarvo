@@ -8,7 +8,7 @@ export function TavroProfileAvatar({
   className
 }: {
   name: string
-  avatarUrl?: string
+  avatarUrl?: string | null
   className: string
 }): React.JSX.Element {
   const initial = (Array.from(name.trim())[0] ?? '?').toLocaleUpperCase()

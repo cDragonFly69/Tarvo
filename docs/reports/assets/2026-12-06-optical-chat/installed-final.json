@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checkedAt": "2026-12-06T12:42:37.102451+00:00",
+  "version": "1.4.214-local.1796556434308.da337b1a0415",
+  "appAsarSha256": "6fea4e7093e5d7b53277d1de15e9364c41e5581af1db2db4dde22bea00094f1a",
+  "app": "/Applications/Tavro.app",
+  "backup": "/Users/dragonfly/codeproject/Tavro/.dravion/optical-chat/previous-installed-Tavro.app",
+  "runningProcessObserved": 4051,
+  "scope": "Read-only verification after restart. Installation receipt confirms atomic replacement; prior last-attempt receipt was stale after repeated launchd invocation, now removed."
+}

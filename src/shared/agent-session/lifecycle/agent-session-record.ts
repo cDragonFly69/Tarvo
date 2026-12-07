@@ -130,7 +130,8 @@ export type AgentSessionRecord = {
   ccSwitchReset?: true
   /** The permission mode the user chose; Tavro's, so a provider's options answer never replaces it. */
   permissionMode?: string
-  usageLimitContinueCancel?: { turnItemId: string; resetsAt: number }
+  /** Missing cancelled means the legacy opt-out; false explicitly opts this cut in. */
+  usageLimitContinueCancel?: { turnItemId: string; resetsAt: number; cancelled?: boolean }
   /** The newest async question row the person skipped; it and every earlier question stop
    *  waiting on them, on every device. A malformed one is dropped on read. */
   asyncQuestionsSkippedThrough?: string

@@ -1,0 +1,64 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "theme": "light",
+      "levels": [
+        {
+          "fill": "0%",
+          "ratio": 0,
+          "wave": "none"
+        },
+        {
+          "fill": "42%",
+          "ratio": 0.4194078947368421,
+          "wave": "block"
+        },
+        {
+          "fill": "94%",
+          "ratio": 0.9399671052631579,
+          "wave": "block"
+        },
+        {
+          "fill": "100%",
+          "ratio": 1,
+          "wave": "none"
+        }
+      ],
+      "idle": "no animation",
+      "hover": "wave animation",
+      "reducedMotion": "no animation or transition"
+    },
+    {
+      "theme": "dark",
+      "levels": [
+        {
+          "fill": "0%",
+          "ratio": 0,
+          "wave": "none"
+        },
+        {
+          "fill": "42%",
+          "ratio": 0.4194078947368421,
+          "wave": "block"
+        },
+        {
+          "fill": "94%",
+          "ratio": 0.9399671052631579,
+          "wave": "block"
+        },
+        {
+          "fill": "100%",
+          "ratio": 1,
+          "wave": "none"
+        }
+      ],
+      "idle": "no animation",
+      "hover": "wave animation",
+      "reducedMotion": "no animation or transition"
+    }
+  ],
+  "errors": [],
+  "browserClosed": true,
+  "serverClosed": true
+}

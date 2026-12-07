@@ -165,7 +165,7 @@ export function codexStructuredLaunchPart(
       throw new Error('CC Switch requires the standard Codex executable for this chat.')
     }
     const ccSwitch = record.ccSwitch
-      ? buildCcSwitchCodexLaunch(record.ccSwitch, environment, args)
+      ? await buildCcSwitchCodexLaunch(record.ccSwitch, environment, args)
       : null
     const head = agentSessionProviderHandleChainHead(record.providerHandleChain)
     const resumeThreadId = head?.handle.nativeId ?? null
@@ -256,7 +256,7 @@ export function codexStructuredLaunchPart(
         // Before the user's args: a later -c table replaces this one, so their hooks.state wins.
         args: [...baseArgs, 'app-server'],
         ...(!configuredProgram ? { prepareRuntimeArgs } : {}),
-        codexHome: accountHome.path,
+        codexHome,
         resumeThreadId,
         historyThreadIds: codexRouteHistoryLineage(record.providerHandleChain),
         ...(supersedeIfUnsaved ? { supersedeIfUnsaved } : {}),

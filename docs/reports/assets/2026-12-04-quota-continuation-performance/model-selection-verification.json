@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-04",
+  "scope": "Persistent model and API selection dividers; existing composer picker opened through usage-limit actions",
+  "implementation": {
+    "write": "Record mutation, journal status and native RPC operation receipt share the existing SQLite journal transaction.",
+    "deduplication": "Same effective model and source, including default-model normalization, writes no divider; effort-only changes also write no divider.",
+    "history": "Typed model/source/provider display name survives disk reopen and projects through shared desktop/mobile notice logic.",
+    "liveChange": "The current provider handle and active turn remain intact; the saved selection applies to subsequent requests.",
+    "picker": "UsageLimitActions.switchModel creates the existing optionPickerRequest; no DOM simulation."
+  },
+  "checks": [
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm test src/main/cc-switch/cc-switch-model-selection-history.test.ts src/main/cc-switch/cc-switch-session-change.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "testFiles": 2,
+      "testsPassed": 17
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm test src/main/cc-switch/cc-switch-model-selection-history.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "testsPassed": 3,
+      "note": "Rerun after final default-model normalization."
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm tc:web",
+      "exitCode": 0
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm exec oxlint <model-selection paths>",
+      "exitCode": 0,
+      "pathCount": 26
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm tc:node",
+      "exitCode": 1,
+      "remainingErrors": [
+        "src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-continue.ts:184: resetFromSwitch does not exist on HostUsageLimitCut (concurrent parent work)."
+      ],
+      "note": "All errors from the model-selection changes, including storage schema declarations, were resolved."
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm --dir mobile typecheck",
+      "exitCode": 1,
+      "remainingFiles": [
+        "mobile/src/automations/automation-run-presentation.ts",
+        "mobile/src/bots/use-open-bot-home.ts",
+        "mobile/src/host-credentials/pairing-keychain.ts",
+        "mobile/src/notifications/payload-identity/push-payload.ts",
+        "mobile/src/session/native-chat/agent-session/agent-session-failure-copy.ts"
+      ],
+      "note": "Failures are outside this task's model-selection paths; usageCheckFailed/usageReserveReached copy additions belong to concurrent quota work."
+    }
+  ],
+  "visual": {
+    "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm fixtures:shot 'native-chat/messages/notices/NativeChatNoticeRow:modelSelections*' --theme both --out docs/reports/assets/2026-12-04-quota-continuation-performance/",
+    "exitCode": 0,
+    "language": "zh",
+    "widths": [720, 340],
+    "screenshots": [
+      "native-chat__messages__notices__NativeChatNoticeRow--modelSelections.light.png",
+      "native-chat__messages__notices__NativeChatNoticeRow--modelSelections.dark.png",
+      "native-chat__messages__notices__NativeChatNoticeRow--modelSelectionsNarrow.light.png",
+      "native-chat__messages__notices__NativeChatNoticeRow--modelSelectionsNarrow.dark.png"
+    ],
+    "inspected": 4,
+    "result": "Readable provider/model labels, wrapped narrow layout and existing monochrome theme tokens.",
+    "cleanup": {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm fixtures:shot --stop",
+      "exitCode": 0,
+      "result": "Fixture server stopped."
+    }
+  },
+  "limits": [
+    "The journal/record integration uses the real SQLite writer and test host; it does not call a live model provider.",
+    "No full Electron or physical mobile-device validation was run in this subtask.",
+    "The saved divider describes the next-message configuration; it does not claim the current in-flight request changed providers.",
+    "Parent agent owns the full changed-file gate, human-readable report and quota recovery behavior."
+  ],
+  "files": [
+    "src/shared/agent-session/options/agent-session-model-selection.ts",
+    "src/main/native-chat/agent-session-wire/options/structured-agent-session-model-selection.ts",
+    "src/main/runtime/agent-session/records/agent-session-conversation-receipts.ts",
+    "src/main/native-chat/agent-session-wire/options/structured-agent-session-option-intent.ts",
+    "src/main/cc-switch/cc-switch-session-selection.ts",
+    "src/main/cc-switch/cc-switch-session-route.ts",
+    "src/main/cc-switch/cc-switch-ipc.ts",
+    "src/main/cc-switch/cc-switch-model-selection-history.test.ts",
+    "src/shared/agent-session/journal/agent-session-journal-types.ts",
+    "src/shared/agent-session/journal/agent-session-journal-schemas.ts",
+    "src/shared/native-chat/native-chat-types.ts",
+    "src/shared/agent-session/view/structured-agent-session-status-block.ts",
+    "src/shared/native-chat/transcript/notices/native-chat-notice.ts",
+    "src/renderer/src/components/native-chat/messages/notices/NativeChatNoticeRow.tsx",
+    "src/renderer/src/components/native-chat/NativeChatDividerRow.tsx",
+    "mobile/src/session/native-chat/transcript/notices/MobileNativeChatNoticeRow.tsx",
+    "mobile/src/session/native-chat/transcript/MobileNativeChatDivider.tsx",
+    "src/renderer/src/components/native-chat/messages/notices/NativeChatNoticeRow.fixture.tsx",
+    "src/renderer/src/components/native-chat/usage/NativeChatUsageLimitActions.tsx",
+    "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "src/renderer/src/components/native-chat/session/options/controls/use-native-chat-option-picker.ts",
+    "src/renderer/src/components/native-chat/messages/notices/NativeChatModelSelectionNotice.tsx",
+    "src/shared/agent-session/options/agent-session-model-selection-schema.ts",
+    "src/shared/agent-session/journal/agent-session-journal-status-item.ts",
+    "src/shared/agent-session/journal/agent-session-journal-text-block-schema.ts",
+    "src/renderer/src/components/native-chat/messages/notices/NativeChatSetupFailureRow.tsx",
+    "src/renderer/src/i18n/locales/en.json",
+    "src/renderer/src/i18n/locales/zh.json",
+    "mobile/src/i18n/locales/en.json",
+    "mobile/src/i18n/locales/zh.json"
+  ]
+}

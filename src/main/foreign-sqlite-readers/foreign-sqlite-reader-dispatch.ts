@@ -26,11 +26,11 @@ export function handleForeignSqliteReaderRequest(
       case 'ccSwitchRouteBinding':
         return { id, ok: true, value: bindCcSwitchCliRoute(request.route, request.dbPath) }
       case 'ccSwitchModelCatalogSource': {
-        const { app, baseURL, key, bearer, identity } = resolveCcSwitchProvider(
+        const { app, protocol, baseURL, key, bearer, identity } = resolveCcSwitchProvider(
           { ...request.source, model: 'catalog' },
           request.dbPath
         )
-        return { id, ok: true, value: { app, baseURL, key, bearer, identity } }
+        return { id, ok: true, value: { app, protocol, baseURL, key, bearer, identity } }
       }
     }
     return unknownKind(id, kind)

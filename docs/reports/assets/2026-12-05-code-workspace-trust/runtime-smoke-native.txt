@@ -1,0 +1,57 @@
+Command: node docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs docs/reports/assets/2026-12-05-code-workspace-trust /Users/dragonfly/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+{
+  "startedUtc": "2026-12-05T12:46:01.249872+00:00",
+  "finishedUtc": "2026-12-05T12:46:26.808398+00:00",
+  "command": [
+    "node",
+    "docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs",
+    "docs/reports/assets/2026-12-05-code-workspace-trust",
+    "/Users/dragonfly/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 240,
+  "elapsedSeconds": 25.558,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+{
+  "viewport": {
+    "width": 1440,
+    "height": 960
+  },
+  "checks": [
+    "First open remains restricted; no automatic grant",
+    "Native trust confirmation enables the terminal and removes the restricted banner"
+  ],
+  "diagnostics": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Activating extension 'dravion.dravion-workbench' failed: Invalid URL.",
+    "Extension `vscode.typescript-language-features` is already registered",
+    "%c  ERR color: #f33 [Extension Host] Extension `vscode.typescript-language-features` is already registered",
+    "%c[Extension Host] %cExtension `vscode.typescript-language-features` is already registered color: blue color: ",
+    "%c  ERR color: #f33 [Extension Host] Extension `vscode.typescript-language-features` is already registered",
+    "%c[Extension Host] %cExtension `vscode.typescript-language-features` is already registered color: blue color: ",
+    "Activating extension 'vscode.typescript-language-features' failed: Not Found."
+  ],
+  "browserVersion": "151.0.7922.34",
+  "firstOrigin": "http://127.0.0.1:51503",
+  "passed": false,
+  "error": "locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Don\\'t Trust', exact: true }) to be visible\u001b[22m\n\n    at /Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs:140:72",
+  "cleanupErrors": [],
+  "remainingSupervisors": [],
+  "temporaryRemoved": true
+}
+

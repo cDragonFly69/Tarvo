@@ -15,7 +15,7 @@ import {
   type AcpTurnEnding
 } from '../acp-dialects/acp-dialect'
 import type { AcpAgentError } from '../transport/acp-errors'
-import { acpTurnEndEvents, AcpPromptTurns } from './acp-prompt-turns'
+import { acpTurnEndEvents, AcpPromptTurns, type AcpPromptContext } from './acp-prompt-turns'
 
 import { translateAcpRequest } from '../requests/acp-timeline-requests'
 import { AcpUrlElicitations } from '../requests/acp-url-elicitation'
@@ -29,10 +29,8 @@ import type { AcpTextDrop } from './acp-turn-messages'
 import type { PromptResponse } from '../generated/acp-protocol.generated'
 import type { NativeChatSubagentState } from '../../../shared/native-chat/native-chat-types'
 
-export type AcpTimelineTranslatorOptions = {
-  sessionId: string
+export type AcpTimelineTranslatorOptions = AcpPromptContext & {
   dialect?: AcpDialect
-  agentName?: string
   onTextDropped?: (drop: AcpTextDrop) => void
 }
 
@@ -65,7 +63,7 @@ export class AcpTimelineTranslator {
     this.backgroundTasks = new AcpBackgroundTaskTimeline((callId) =>
       this.ownership.tools.join(callId)
     )
-    this.prompts = new AcpPromptTurns(options.sessionId, this.dialect, options.agentName)
+    this.prompts = new AcpPromptTurns(options, this.dialect)
     const tools = this.ownership.tools
     this.children = new AcpChildSessions(options.sessionId, this.dialect, this.subagents, tools)
     this.agentTurns = new AcpAgentTurns(this.dialect, tools, this.backgroundTasks)
@@ -112,7 +110,8 @@ export class AcpTimelineTranslator {
     cancelRequested = false
   ): ProviderTimelineEvent[] {
     const ending = acpPromptResponseEnding(this.dialect, result, at, cancelRequested)
-    return this.finishPrompt(clientMessageId, ending)
+    const usage = this.prompts.usage(clientMessageId, result)
+    return [...this.finishPrompt(clientMessageId, ending), ...usage]
   }
 
   /** Only agent-authored failures supply diagnostic text; connection loss is handled separately. */

@@ -1,0 +1,6 @@
+{
+  "command": ["timeout", "900", "pnpm", "check:changed", "--base=HEAD", "--timeout=1"],
+  "exitCode": 1,
+  "durationSeconds": 52.906,
+  "scope": "All currently uncommitted workspace changes, including other sessions; not only this diagnostic report."
+}

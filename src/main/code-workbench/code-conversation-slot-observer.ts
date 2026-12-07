@@ -3,6 +3,7 @@ import {
   CODE_CONVERSATION_CONTAINER_ID,
   CODE_CONVERSATION_SLOT_CHANNEL
 } from '../../shared/code-workbench/code-conversation-slot'
+import { observeCodeWorkbenchFrame } from './code-workbench-observer-lifecycle'
 
 /** Read geometry in the owned frame; the host retains all chat state and privileged APIs. */
 export async function observeCodeConversationSlot(
@@ -10,12 +11,13 @@ export async function observeCodeConversationSlot(
   sessionId: string,
   parentOrigin: string
 ): Promise<void> {
-  await frame.executeJavaScript(`(() => {
-    const channel = ${JSON.stringify(CODE_CONVERSATION_SLOT_CHANNEL)};
+  await observeCodeWorkbenchFrame(
+    frame,
+    sessionId,
+    parentOrigin,
+    CODE_CONVERSATION_SLOT_CHANNEL,
+    `
     const containerId = ${JSON.stringify(CODE_CONVERSATION_CONTAINER_ID)};
-    const sessionId = ${JSON.stringify(sessionId)};
-    const parentOrigin = ${JSON.stringify(parentOrigin)};
-    const targetOrigin = ${JSON.stringify(parentOrigin === 'null' ? '*' : parentOrigin)};
     let previous = '';
     let pending = 0;
     let body = null;
@@ -23,6 +25,7 @@ export async function observeCodeConversationSlot(
     const publish = () => {
       cancelAnimationFrame(pending);
       pending = 0;
+      if (!enabled) return;
       resizing = Boolean(document.querySelector('.monaco-sash.active'));
       const container = document.getElementById(containerId);
       const next = container?.querySelector('.pane-body');
@@ -43,7 +46,7 @@ export async function observeCodeConversationSlot(
       previous = content;
       parent.postMessage({ channel, sessionId, slot }, targetOrigin);
     };
-    const schedule = () => { if (!pending) pending = requestAnimationFrame(publish); };
+    const schedule = () => { if (enabled && !pending) pending = requestAnimationFrame(publish); };
     const endResize = () => {
       if (document.querySelector('.monaco-sash.active')) {
         dispatchEvent(new MouseEvent('mouseup', { bubbles: true, view: window }));
@@ -61,23 +64,33 @@ export async function observeCodeConversationSlot(
       if (resizing !== Boolean(document.querySelector('.monaco-sash.active'))) publish();
       else schedule();
     });
-    mutations.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'aria-hidden'] });
-    addEventListener('resize', schedule);
-    addEventListener('message', receive);
-    addEventListener('blur', endResize);
-    addEventListener('pointercancel', endResize);
-    addEventListener('mousemove', recoverReleasedMouse);
-    schedule();
-    addEventListener('pagehide', () => {
-      cancelAnimationFrame(pending);
-      mutations.disconnect();
-      resize.disconnect();
-      removeEventListener('resize', schedule);
-      removeEventListener('message', receive);
-      removeEventListener('blur', endResize);
-      removeEventListener('pointercancel', endResize);
-      removeEventListener('mousemove', recoverReleasedMouse);
-      parent.postMessage({ channel, sessionId, slot: null }, targetOrigin);
-    }, { once: true });
-  })()`)
+    return {
+      start() {
+        previous = '';
+        mutations.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'aria-hidden'] });
+        addEventListener('resize', schedule);
+        addEventListener('message', receive);
+        addEventListener('blur', endResize);
+        addEventListener('pointercancel', endResize);
+        addEventListener('mousemove', recoverReleasedMouse);
+        publish();
+      },
+      stop() {
+        endResize();
+        cancelAnimationFrame(pending);
+        pending = 0;
+        mutations.disconnect();
+        resize.disconnect();
+        body = null;
+        resizing = false;
+        removeEventListener('resize', schedule);
+        removeEventListener('message', receive);
+        removeEventListener('blur', endResize);
+        removeEventListener('pointercancel', endResize);
+        removeEventListener('mousemove', recoverReleasedMouse);
+        parent.postMessage({ channel, sessionId, slot: null }, targetOrigin);
+      }
+    };
+  `
+  )
 }

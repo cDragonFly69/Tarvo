@@ -1,0 +1,909 @@
+--- a/src/main/antigravity/native-credential-codec.ts
++++ b/src/main/antigravity/native-credential-codec.ts
+@@ -1,3 +1,5 @@
++import { normalizeProfileAvatarUrl } from '../../shared/tavro-profiles/profile-avatar-url'
++
+ const MAX_CREDENTIAL_BYTES = 64 * 1024
+ 
+ function invalidCredential(): Error {
+@@ -50,6 +52,7 @@
+   issuer: 'https://accounts.google.com'
+   subject: string
+   email: string | null
++  avatarUrl?: string | null
+ }
+ 
+ export function readGoogleIdentityClaims(claims: unknown): AntigravityCredentialIdentity | null {
+@@ -62,7 +65,10 @@
+     email:
+       claims.email_verified === true && typeof claims.email === 'string' && claims.email.trim()
+         ? claims.email
+-        : null
++        : null,
++    ...(Object.hasOwn(claims, 'picture')
++      ? { avatarUrl: normalizeProfileAvatarUrl(claims.picture) ?? null }
++      : {})
+   }
+ }
+ 
+--- a/src/main/antigravity/google-userinfo-identity.ts
++++ b/src/main/antigravity/google-userinfo-identity.ts
+@@ -37,5 +37,5 @@
+   if (!identity) {
+     throw new Error(UNCONFIRMED)
+   }
+-  return identity
++  return { ...identity, avatarUrl: identity.avatarUrl ?? null }
+ }
+--- a/src/main/antigravity/native-account-service.ts
++++ b/src/main/antigravity/native-account-service.ts
+@@ -6,6 +6,11 @@
+ } from './native-credential-codec'
+ import { fetchGoogleIdentity } from './google-userinfo-identity'
+ import { AntigravityRewrittenLoginIdentity } from './native-account-rewritten-login'
++import {
++  AntigravityAccountProfiles,
++  applyAntigravityAccountProfiles
++} from './native-account-profiles'
++import { antigravityAccountState } from './native-account-state'
+ import type {
+   AntigravityAccountStore,
+   AntigravityAccountVault,
+@@ -42,6 +47,11 @@
+   private readonly rewrittenLogins = new AntigravityRewrittenLoginIdentity(
+     () => this.lookupIdentity
+   )
++  private readonly profiles = new AntigravityAccountProfiles(
++    (contents) => (this.backend.parse ?? parseAntigravityNativeCredential)(contents),
++    (accessToken) => this.lookupIdentity(accessToken),
++    () => this.now()
++  )
+ 
+   constructor(
+     private readonly store: AntigravityAccountStore,
+@@ -50,8 +60,27 @@
+     private readonly lookupIdentity = fetchGoogleIdentity
+   ) {}
+ 
+-  listAccounts(): Promise<AntigravityAccountState> {
+-    return this.serialize(async () => this.state(await this.reconcile()))
++  async listAccounts({ refreshProfiles = false } = {}): Promise<AntigravityAccountState> {
++    const snapshot = await this.serialize(() => this.reconcile())
++    if (!refreshProfiles) {
++      return this.state(snapshot)
++    }
++    const profiles = await this.profiles.read(snapshot.vault.accounts)
++    return this.serialize(async () => {
++      const latest = await this.reconcile()
++      const { vault, errors } = applyAntigravityAccountProfiles(latest.vault, profiles)
++      if (vault !== latest.vault) {
++        await this.store.write(vault)
++      }
++      const state = this.state({ ...latest, vault })
++      return {
++        ...state,
++        accounts: state.accounts.map((account) => {
++          const avatarError = errors.get(account.id)
++          return avatarError ? { ...account, avatarError } : account
++        })
++      }
++    })
+   }
+ 
+   addCurrentAccount(
+@@ -71,7 +100,12 @@
+       const identity =
+         current.identity ??
+         (saved?.subject
+-          ? { issuer: 'https://accounts.google.com', subject: saved.subject, email: saved.email }
++          ? {
++              issuer: 'https://accounts.google.com',
++              subject: saved.subject,
++              email: saved.email,
++              avatarUrl: saved.avatarUrl
++            }
+           : await this.lookupIdentity(current.accessToken))
+       options.signal?.throwIfAborted()
+       const identified = { ...current, identity }
+@@ -83,6 +117,7 @@
+           id: randomUUID(),
+           email: identity.email,
+           subject: identity.subject,
++          ...(identity.avatarUrl !== undefined ? { avatarUrl: identity.avatarUrl } : {}),
+           authMethod: current.authMethod,
+           credentials: current.contents,
+           createdAt: timestamp,
+@@ -249,42 +284,32 @@
+     current: AntigravityNativeCredential
+   ): boolean {
+     const account = vault.accounts.find((entry) => this.matches(entry, current))
+-    if (!account || account.credentials === current.contents) {
++    const avatarUrl = current.identity?.avatarUrl
++    if (
++      !account ||
++      (account.credentials === current.contents &&
++        (avatarUrl === undefined || account.avatarUrl !== undefined))
++    ) {
+       return false
+     }
+     account.credentials = current.contents
+     account.email = current.identity?.email ?? account.email
++    if (avatarUrl !== undefined) {
++      account.avatarUrl = avatarUrl
++    }
+     account.updatedAt = this.now()
+     return true
+   }
+ 
+-  private state({
+-    vault,
+-    current
+-  }: {
++  private state(snapshot: {
+     vault: AntigravityAccountVault
+     current: AntigravityNativeCredential | null
+   }): AntigravityAccountState {
++    const { vault, current } = snapshot
+     const active = current
+       ? vault.accounts.find((entry) => this.matches(entry, current))
+       : undefined
+-    const subject = current?.identity?.subject ?? active?.subject ?? null
+-    return {
+-      accounts: vault.accounts.map((account) => {
+-        const { credentials: _credentials, ...summary } = account
+-        return summary
+-      }),
+-      activeAccountId: active?.id ?? null,
+-      selectedAccountId: vault.selectedAccountId,
+-      currentAccount: current
+-        ? {
+-            email: current.identity ? current.identity.email : (active?.email ?? null),
+-            subject,
+-            authMethod: current.authMethod,
+-            identityKnown: subject !== null
+-          }
+-        : null
+-    }
++    return antigravityAccountState(vault, current, active)
+   }
+ 
+   private serialize<T>(operation: () => Promise<T>): Promise<T> {
+--- a/src/main/antigravity/native-account-store.ts
++++ b/src/main/antigravity/native-account-store.ts
+@@ -6,8 +6,9 @@
+ import type { AntigravityAccountSummary } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
+ import { parseAntigravityNativeCredential } from './native-credential-codec'
+ import { readPrivateWindowsCredentialFile } from '../../shared/secure-storage/windows-credential-file-io'
++import { normalizeProfileAvatarUrl } from '../../shared/tavro-profiles/profile-avatar-url'
+ 
+-export type StoredAntigravityAccount = AntigravityAccountSummary & {
++export type StoredAntigravityAccount = Omit<AntigravityAccountSummary, 'avatarError'> & {
+   credentials: string
+ }
+ export type AntigravityAccountVault = {
+@@ -32,6 +33,9 @@
+     value.id.length > 0 &&
+     (value.email === null || typeof value.email === 'string') &&
+     (value.subject === null || typeof value.subject === 'string') &&
++    (value.avatarUrl === undefined ||
++      value.avatarUrl === null ||
++      normalizeProfileAvatarUrl(value.avatarUrl) === value.avatarUrl) &&
+     typeof value.authMethod === 'string' &&
+     typeof value.createdAt === 'number' &&
+     typeof value.updatedAt === 'number' &&
+--- a/src/shared/agent-accounts/antigravity/antigravity-account-types.ts
++++ b/src/shared/agent-accounts/antigravity/antigravity-account-types.ts
+@@ -2,6 +2,9 @@
+   id: string
+   email: string | null
+   subject: string | null
++  avatarUrl?: string | null
++  /** A profile lookup failed; the saved photo and login remain usable. Not persisted. */
++  avatarError?: string
+   authMethod: string
+   createdAt: number
+   updatedAt: number
+@@ -13,6 +16,7 @@
+   currentAccount: {
+     email: string | null
+     subject: string | null
++    avatarUrl?: string | null
+     authMethod: string
+     identityKnown: boolean
+   } | null
+--- a/src/main/runtime/rpc/methods/accounts/antigravity-accounts.ts
++++ b/src/main/runtime/rpc/methods/accounts/antigravity-accounts.ts
+@@ -144,7 +144,7 @@
+       withAntigravityChatBackend(
+         ctx.runtime,
+         target,
+-        await (await getAntigravityAccountService(target)).listAccounts()
++        await (await getAntigravityAccountService(target)).listAccounts({ refreshProfiles: true })
+       )
+   }),
+   defineMethod({
+--- a/src/shared/cc-switch/cc-switch-types.ts
++++ b/src/shared/cc-switch/cc-switch-types.ts
+@@ -21,6 +21,7 @@
+ export type CcSwitchProvider = {
+   id: string
+   name: string
++  avatarUrl?: string | null
+   current: boolean
+   authentication?: 'api' | 'official'
+   subscription?: true
+--- a/src/renderer/src/components/tavro-profiles/TavroProfileAvatar.tsx
++++ b/src/renderer/src/components/tavro-profiles/TavroProfileAvatar.tsx
+@@ -8,7 +8,7 @@
+   className
+ }: {
+   name: string
+-  avatarUrl?: string
++  avatarUrl?: string | null
+   className: string
+ }): React.JSX.Element {
+   const initial = (Array.from(name.trim())[0] ?? '?').toLocaleUpperCase()
+--- a/src/renderer/src/components/settings/accounts/providers/AntigravityAgyAccountRows.tsx
++++ b/src/renderer/src/components/settings/accounts/providers/AntigravityAgyAccountRows.tsx
+@@ -4,6 +4,7 @@
+ import type { AntigravityAccountState } from '../../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
+ import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
+ import { Badge } from '../../../ui/badge'
++import { TavroProfileAvatar } from '../../../tavro-profiles/TavroProfileAvatar'
+ import { Button } from '../../../ui/button'
+ import { AntigravityChatSignInFlowPanel } from '../../../provider-accounts/AntigravityChatSignInFlowPanel'
+ import type { AntigravityChatSignInControls } from '../../../provider-accounts/use-antigravity-chat-sign-in'
+@@ -128,6 +129,13 @@
+       <AntigravityAccountRow
+         key="current"
+         title={email ?? t('accounts.antigravity.currentLogin', 'Current agy login')}
++        avatar={
++          <TavroProfileAvatar
++            name={email ?? ''}
++            avatarUrl={state.currentAccount.avatarUrl}
++            className="size-8"
++          />
++        }
+         active
+         detail={
+           changed ? (
+@@ -157,6 +165,14 @@
+       <AntigravityAccountRow
+         key={account.id}
+         title={account.email ?? t('accounts.antigravity.saved', 'Saved Google account')}
++        avatar={
++          <TavroProfileAvatar
++            name={account.email ?? ''}
++            avatarUrl={account.avatarUrl}
++            className="size-8"
++          />
++        }
++        detail={account.avatarError ? <ActionError message={account.avatarError} /> : undefined}
+         active={active}
+         selectDisabled={accountBusy}
+         onSelect={() => run('Select', account.id)}
+@@ -234,6 +250,7 @@
+ /** A settings row whose label selects the account, like Codex's account rows. */
+ function AntigravityAccountRow({
+   title,
++  avatar,
+   detail,
+   active = false,
+   actions,
+@@ -241,6 +258,7 @@
+   selectDisabled
+ }: {
+   title: string | null
++  avatar?: React.ReactNode
+   detail?: React.ReactNode
+   active?: boolean
+   actions?: React.ReactNode
+@@ -283,12 +301,16 @@
+             type="button"
+             onClick={onSelect}
+             disabled={selectDisabled}
+-            className="flex min-w-0 flex-1 flex-col items-start text-left disabled:cursor-default"
++            className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
+           >
+-            {label}
++            {avatar}
++            <span className="min-w-0 flex-1">{label}</span>
+           </button>
+         ) : (
+-          <div className="flex min-w-0 flex-1 flex-col items-start">{label}</div>
++          <div className="flex min-w-0 flex-1 items-center gap-3">
++            {avatar}
++            <div className="min-w-0 flex-1">{label}</div>
++          </div>
+         )}
+         {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
+       </div>
+--- a/src/renderer/src/components/native-chat/session/options/controls/use-antigravity-provider-sources.ts
++++ b/src/renderer/src/components/native-chat/session/options/controls/use-antigravity-provider-sources.ts
+@@ -44,6 +44,7 @@
+   const providers: CcSwitchProvider[] = state.accounts.map((account) => ({
+     id: `${ANTIGRAVITY_ACCOUNT_PREFIX}${account.id}`,
+     name: account.email?.trim() || account.subject?.trim() || 'Google Account',
++    ...(account.avatarUrl !== undefined ? { avatarUrl: account.avatarUrl } : {}),
+     current: account.id === activeId,
+     authentication: 'official',
+     subscription: true,
+@@ -54,6 +55,7 @@
+     providers.push({
+       id: `${ANTIGRAVITY_ACCOUNT_PREFIX}current`,
+       name: current.email?.trim() || current.subject?.trim() || 'Google Account',
++      ...(current.avatarUrl !== undefined ? { avatarUrl: current.avatarUrl } : {}),
+       current: true,
+       authentication: 'official',
+       subscription: true,
+@@ -165,7 +167,9 @@
+    */
+   const mapped = useMemo(() => {
+     const built = buildAntigravityProviders(state)
+-    if (models.length === 0) return built
++    if (models.length === 0) {
++      return built
++    }
+     const catalogModels = models.map((entry) => ({
+       id: entry.id,
+       label: entry.label,
+--- a/src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx
++++ b/src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx
+@@ -1,6 +1,7 @@
+ import { Check, Layers } from 'lucide-react'
+ import { useTranslate } from '@/i18n/use-translate'
+ import { cn } from '@/lib/class-names'
++import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
+ import { getManagedAccountInlineLabel } from '../../../../../../../shared/agent-accounts/managed-account-display-names'
+ import type {
+   CcSwitchNativeAccount,
+@@ -39,6 +40,15 @@
+     : null
+ 
+   const iconFor = (provider?: CcSwitchProvider) => {
++    if (provider?.avatarUrl) {
++      return (
++        <TavroProfileAvatar
++          name={provider.name}
++          avatarUrl={provider.avatarUrl}
++          className="size-6"
++        />
++      )
++    }
+     if (!provider) {
+       return props.app ? (
+         <NativeChatBrandIcon brand={clientModelBrand(props.app)} size={18} />
+--- a/src/renderer/src/components/status-bar/usage/provider-quota-ring-accounts.ts
++++ b/src/renderer/src/components/status-bar/usage/provider-quota-ring-accounts.ts
+@@ -10,6 +10,7 @@
+ export type ProviderQuotaAccountEntry = {
+   id: string
+   label: string
++  avatarUrl?: string | null
+   isActive: boolean
+   canSwitch?: boolean
+   rateLimits: ProviderRateLimits
+@@ -57,7 +58,15 @@
+   const saved = antigravityAccounts?.accounts ?? []
+   if (saved.length === 0) {
+     const label = antigravityAccounts?.currentAccount?.email ?? ''
+-    return [{ id: 'antigravity', label, isActive: true, rateLimits: provider }]
++    return [
++      {
++        id: 'antigravity',
++        label,
++        avatarUrl: antigravityAccounts?.currentAccount?.avatarUrl,
++        isActive: true,
++        rateLimits: provider
++      }
++    ]
+   }
+ 
+   const activeId =
+@@ -92,6 +101,7 @@
+     return {
+       id: account.id,
+       label: account.email?.trim() || account.id,
++      avatarUrl: account.avatarUrl,
+       isActive,
+       canSwitch: !isActive,
+       rateLimits: isActive
+--- a/src/renderer/src/components/status-bar/usage/ProviderQuotaPopoverCard.tsx
++++ b/src/renderer/src/components/status-bar/usage/ProviderQuotaPopoverCard.tsx
+@@ -1,6 +1,7 @@
+ import React, { useState } from 'react'
+ import { ChevronDown, ChevronRight, RefreshCw } from 'lucide-react'
+ import { cn } from '@/lib/class-names'
++import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
+ import { useTranslate } from '@/i18n/use-translate'
+ import { recomputeOn } from '@/lib/recompute-on'
+ import {
+@@ -81,15 +82,11 @@
+         className="cursor-pointer space-y-1.5 px-2.5 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+       >
+         <div className="flex items-center gap-2">
+-          <span
+-            aria-hidden
+-            className={cn(
+-              'flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold',
+-              identity.avatarClass
+-            )}
+-          >
+-            {identity.initial}
+-          </span>
++          <TavroProfileAvatar
++            name={identity.primary}
++            avatarUrl={account.avatarUrl}
++            className={cn('size-5', identity.avatarClass)}
++          />
+           <div className="min-w-0 flex-1">
+             <div className="truncate text-[12px] font-medium text-foreground">
+               {identity.primary}
+@@ -259,15 +256,11 @@
+           <div className="space-y-2.5 rounded-[11px] border border-border/75 bg-muted/40 p-3">
+             {hasMultipleAccounts || activeAccount.label.trim().length > 0 ? (
+               <div className="flex items-center gap-2">
+-                <span
+-                  aria-hidden
+-                  className={cn(
+-                    'flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold',
+-                    activeIdentity.avatarClass
+-                  )}
+-                >
+-                  {activeIdentity.initial}
+-                </span>
++                <TavroProfileAvatar
++                  name={activeIdentity.primary}
++                  avatarUrl={activeAccount.avatarUrl}
++                  className={cn('size-6', activeIdentity.avatarClass)}
++                />
+                 <div className="min-w-0 flex-1">
+                   <div className="truncate text-[12px] font-semibold text-foreground">
+                     {activeIdentity.primary}
+--- a/src/renderer/src/components/status-bar/usage/ProviderQuotaRing.tsx
++++ b/src/renderer/src/components/status-bar/usage/ProviderQuotaRing.tsx
+@@ -2,6 +2,7 @@
+ // Copyright (c) 2026 qunqin24, Apache-2.0.
+ import React from 'react'
+ import { cn } from '@/lib/class-names'
++import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
+ import { clampUsedPercent } from '../../../../../shared/agent-usage/display/usage-percentage-display'
+ import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+ import { ProviderIcon } from './provider-usage-panel'
+@@ -67,6 +68,7 @@
+ 
+ export function ProviderQuotaRing({
+   provider,
++  avatarUrl,
+   outerUsedPercent,
+   innerUsedPercent,
+   hasReading,
+@@ -75,6 +77,7 @@
+   className
+ }: {
+   provider: ProviderRateLimits['provider']
++  avatarUrl?: string | null
+   outerUsedPercent: number | null
+   innerUsedPercent: number | null
+   hasReading: boolean
+@@ -169,7 +172,13 @@
+           !hasReading && 'opacity-40'
+         )}
+       >
+-        <ProviderIcon provider={provider} size={iconSize} />
++        {avatarUrl ? (
++          <span style={{ width: iconSize, height: iconSize }}>
++            <TavroProfileAvatar name="" avatarUrl={avatarUrl} className="size-full" />
++          </span>
++        ) : (
++          <ProviderIcon provider={provider} size={iconSize} />
++        )}
+       </span>
+     </span>
+   )
+--- a/src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.tsx
++++ b/src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.tsx
+@@ -90,6 +90,7 @@
+           )}
+         >
+           <ProviderQuotaRing
++            avatarUrl={displayedAccount?.avatarUrl}
+             provider={provider.provider}
+             outerUsedPercent={pair.outerUsedPercent}
+             innerUsedPercent={pair.innerUsedPercent}
+--- a/src/main/antigravity/native-account-profiles.ts
++++ b/src/main/antigravity/native-account-profiles.ts
+@@ -0,0 +1,117 @@
++import { normalizeProfileAvatarUrl } from '../../shared/tavro-profiles/profile-avatar-url'
++import type {
++  AntigravityCredentialIdentity,
++  AntigravityNativeCredential
++} from './native-credential-codec'
++import type { AntigravityAccountVault, StoredAntigravityAccount } from './native-account-store'
++
++const PROFILE_FRESH_MS = 24 * 60 * 60_000
++const PROFILE_RETRY_MS = 60_000
++const PROFILE_CONCURRENCY = 2
++
++type ProfileResult =
++  | { avatarUrl: string | null; error?: never }
++  | { error: string; avatarUrl?: never }
++export type AntigravityAccountProfile = {
++  account: StoredAntigravityAccount
++  result: ProfileResult
++}
++
++export function applyAntigravityAccountProfiles(
++  vault: AntigravityAccountVault,
++  profiles: readonly AntigravityAccountProfile[]
++) {
++  const byId = new Map(profiles.map((profile) => [profile.account.id, profile]))
++  const errors = new Map<string, string>()
++  let changed = false
++  const accounts = vault.accounts.map((account) => {
++    const profile = byId.get(account.id)
++    if (
++      !profile ||
++      account.credentials !== profile.account.credentials ||
++      account.subject !== profile.account.subject
++    ) {
++      return account
++    }
++    if (profile.result.error !== undefined) {
++      errors.set(account.id, profile.result.error)
++      return account
++    }
++    if (account.avatarUrl === profile.result.avatarUrl) {
++      return account
++    }
++    changed = true
++    return { ...account, avatarUrl: profile.result.avatarUrl }
++  })
++  return { vault: changed ? { ...vault, accounts } : vault, errors }
++}
++
++/** Optional profile reads never change credentials or delay the account mutation queue. */
++export class AntigravityAccountProfiles {
++  private readonly cache = new Map<
++    string,
++    {
++      credentials: string
++      expiresAt: number
++      result: Promise<ProfileResult>
++    }
++  >()
++
++  constructor(
++    private readonly parse: (contents: string) => AntigravityNativeCredential,
++    private readonly lookup: (accessToken: string) => Promise<AntigravityCredentialIdentity>,
++    private readonly now: () => number
++  ) {}
++
++  async read(accounts: readonly StoredAntigravityAccount[]): Promise<AntigravityAccountProfile[]> {
++    const ids = new Set(accounts.map((account) => account.id))
++    for (const id of this.cache.keys()) {
++      if (!ids.has(id)) {
++        this.cache.delete(id)
++      }
++    }
++    const known = accounts.filter((account) => account.subject)
++    const results: AntigravityAccountProfile[] = []
++    for (let offset = 0; offset < known.length; offset += PROFILE_CONCURRENCY) {
++      results.push(
++        ...(await Promise.all(
++          known
++            .slice(offset, offset + PROFILE_CONCURRENCY)
++            .map(async (account) => ({ account, result: await this.readAccount(account) }))
++        ))
++      )
++    }
++    return results
++  }
++
++  private readAccount(account: StoredAntigravityAccount): Promise<ProfileResult> {
++    const cached = this.cache.get(account.id)
++    if (cached?.credentials === account.credentials && this.now() < cached.expiresAt) {
++      return cached.result
++    }
++    const entry = {
++      credentials: account.credentials,
++      expiresAt: Infinity,
++      result: Promise.resolve().then(async (): Promise<ProfileResult> => {
++        try {
++          const identity = await this.lookup(this.parse(account.credentials).accessToken)
++          if (identity.subject !== account.subject) {
++            throw new Error(
++              'Google returned a profile for a different account; the photo was not saved.'
++            )
++          }
++          entry.expiresAt = this.now() + PROFILE_FRESH_MS
++          return { avatarUrl: normalizeProfileAvatarUrl(identity.avatarUrl) ?? null }
++        } catch (cause) {
++          entry.expiresAt = this.now() + PROFILE_RETRY_MS
++          return {
++            error:
++              cause instanceof Error ? cause.message : 'Google profile photo could not be updated.'
++          }
++        }
++      })
++    }
++    this.cache.set(account.id, entry)
++    return entry.result
++  }
++}
+--- a/src/main/antigravity/native-account-profiles.test.ts
++++ b/src/main/antigravity/native-account-profiles.test.ts
+@@ -0,0 +1,88 @@
++import { describe, expect, it, vi } from 'vitest'
++import {
++  readGoogleIdentityClaims,
++  type AntigravityCredentialIdentity
++} from './native-credential-codec'
++import { credential, harness, refreshedWithoutIdToken } from './native-account-test-fixtures'
++
++const photo = 'https://lh3.googleusercontent.com/a/example-photo=s96-c'
++const identity = {
++  issuer: 'https://accounts.google.com' as const,
++  subject: 'a',
++  email: 'a@example.invalid',
++  avatarUrl: photo
++}
++
++describe('Google account profile boundaries', () => {
++  it('accepts HTTPS profile photos without credentials and preserves missing claims', () => {
++    expect(readGoogleIdentityClaims({ sub: 'a', picture: photo })?.avatarUrl).toBe(photo)
++    expect(readGoogleIdentityClaims({ sub: 'a' })).not.toHaveProperty('avatarUrl')
++    for (const picture of [
++      'http://example.invalid/a.png',
++      'javascript:alert(1)',
++      'data:image/png;base64,AA==',
++      'https://user:secret@example.invalid/a.png',
++      'x'.repeat(2049)
++    ]) {
++      expect(readGoogleIdentityClaims({ sub: 'a', picture })?.avatarUrl).toBeNull()
++    }
++  })
++
++  it('enriches old snapshots once and keeps the photo when agy drops ID claims', async () => {
++    const h = harness()
++    await h.service.addCurrentAccount({ select: true })
++    const before = h.getVault().accounts[0].credentials
++    h.lookupIdentity.mockResolvedValue(identity)
++    const [first, second] = await Promise.all([
++      h.service.listAccounts({ refreshProfiles: true }),
++      h.service.listAccounts({ refreshProfiles: true })
++    ])
++    expect(first).toEqual(second)
++    expect(first.accounts[0].avatarUrl).toBe(photo)
++    expect(first.currentAccount?.avatarUrl).toBe(photo)
++    expect(h.lookupIdentity).toHaveBeenCalledTimes(1)
++    expect(h.getVault().accounts[0].credentials).toBe(before)
++    h.setNative(refreshedWithoutIdToken(2))
++    expect((await h.service.listAccounts()).accounts[0].avatarUrl).toBe(photo)
++    expect(JSON.stringify(first)).not.toContain('synthetic-1')
++  })
++
++  it('refuses another subject and exposes failure without losing the existing photo', async () => {
++    const h = harness()
++    await h.service.addCurrentAccount()
++    await h.store.write({
++      ...h.getVault(),
++      accounts: h.getVault().accounts.map((account) => ({ ...account, avatarUrl: photo }))
++    })
++    h.lookupIdentity.mockResolvedValue({
++      ...identity,
++      subject: 'someone-else',
++      avatarUrl: 'https://lh3.googleusercontent.com/a/wrong'
++    })
++    const state = await h.service.listAccounts({ refreshProfiles: true })
++    expect(state.accounts[0]).toMatchObject({
++      avatarUrl: photo,
++      avatarError: 'Google returned a profile for a different account; the photo was not saved.'
++    })
++    expect(h.getVault().accounts[0]).not.toHaveProperty('avatarError')
++    await h.service.listAccounts({ refreshProfiles: true })
++    expect(h.lookupIdentity).toHaveBeenCalledTimes(1)
++  })
++
++  it('does not block account changes or resurrect an account after a delayed profile lookup', async () => {
++    const h = harness()
++    const first = await h.service.addCurrentAccount({ select: true })
++    const deferred = Promise.withResolvers<AntigravityCredentialIdentity>()
++    h.lookupIdentity.mockReturnValue(deferred.promise)
++    const reading = h.service.listAccounts({ refreshProfiles: true })
++    await vi.waitFor(() => expect(h.lookupIdentity).toHaveBeenCalledTimes(1))
++    h.setNative(credential('b', 2))
++    const second = await h.service.addCurrentAccount({ select: true })
++    await h.service.removeAccount(first.activeAccountId!)
++    deferred.resolve(identity)
++    const state = await reading
++    expect(state.selectedAccountId).toBe(second.activeAccountId)
++    expect(state.accounts.map((account) => account.subject)).toEqual(['b'])
++    expect(state.accounts[0].avatarUrl).toBeUndefined()
++  })
++})
+--- a/src/main/antigravity/native-account-store.test.ts
++++ b/src/main/antigravity/native-account-store.test.ts
+@@ -43,6 +43,30 @@
+ })
+ 
+ describe('protected Antigravity account snapshots', () => {
++  it('persists Google profile photos across restart without rewriting OAuth credentials', async () => {
++    const h = harness()
++    const path = join(dir, 'profile-vault')
++    const store = createEncryptedAntigravityAccountStore(path)
++    const service = new AntigravityAccountService(store, h.backend, Date.now, h.lookupIdentity)
++    await service.addCurrentAccount({ select: true })
++    const before = (await store.read()).accounts[0].credentials
++    h.lookupIdentity.mockResolvedValue({
++      issuer: 'https://accounts.google.com',
++      subject: 'a',
++      email: 'a@example.invalid',
++      avatarUrl: 'https://lh3.googleusercontent.com/a/profile-photo=s96-c'
++    })
++    await service.listAccounts({ refreshProfiles: true })
++    const restarted = new AntigravityAccountService(
++      createEncryptedAntigravityAccountStore(path),
++      h.backend
++    )
++    expect((await restarted.listAccounts()).accounts[0].avatarUrl).toBe(
++      'https://lh3.googleusercontent.com/a/profile-photo=s96-c'
++    )
++    expect((await store.read()).accounts[0].credentials).toBe(before)
++  })
++
+   it('saves and selects a new Google login together, retaining the previous account after restart', async () => {
+     const h = harness(credential('first', 1))
+     const path = join(dir, 'google-login-vault')
+--- a/src/main/antigravity/native-account-state.ts
++++ b/src/main/antigravity/native-account-state.ts
+@@ -0,0 +1,31 @@
++import type { AntigravityAccountState } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
++import type { AntigravityNativeCredential } from './native-credential-codec'
++import type { AntigravityAccountVault, StoredAntigravityAccount } from './native-account-store'
++
++/** Project display metadata only; credentials never cross the host account boundary. */
++export function antigravityAccountState(
++  vault: AntigravityAccountVault,
++  current: AntigravityNativeCredential | null,
++  active: StoredAntigravityAccount | undefined
++): AntigravityAccountState {
++  const subject = current?.identity?.subject ?? active?.subject ?? null
++  const avatarUrl =
++    active?.avatarUrl !== undefined ? active.avatarUrl : current?.identity?.avatarUrl
++  return {
++    accounts: vault.accounts.map((account) => {
++      const { credentials: _credentials, ...summary } = account
++      return summary
++    }),
++    activeAccountId: active?.id ?? null,
++    selectedAccountId: vault.selectedAccountId,
++    currentAccount: current
++      ? {
++          email: current.identity ? current.identity.email : (active?.email ?? null),
++          subject,
++          ...(avatarUrl !== undefined ? { avatarUrl } : {}),
++          authMethod: current.authMethod,
++          identityKnown: subject !== null
++        }
++      : null
++  }
++}
+--- a/src/renderer/src/components/provider-accounts/GoogleAccountAvatars.fixture.tsx
++++ b/src/renderer/src/components/provider-accounts/GoogleAccountAvatars.fixture.tsx
+@@ -0,0 +1,115 @@
++import { defineFixture } from '@/component-fixtures/component-fixture'
++import { setRendererUiLanguage } from '@/i18n/i18n'
++import type { AntigravityAccountState } from '../../../../shared/agent-accounts/antigravity/antigravity-account-types'
++import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
++import { AntigravityAgyAccountRows } from '../settings/accounts/providers/AntigravityAgyAccountRows'
++import { NativeChatModelSourceList } from '../native-chat/session/options/controls/NativeChatModelSourceList'
++import { buildAntigravityProviders } from '../native-chat/session/options/controls/use-antigravity-provider-sources'
++import { ProviderQuotaPopoverCard } from '../status-bar/usage/ProviderQuotaPopoverCard'
++import { ProviderQuotaRingRailView } from '../status-bar/usage/ProviderQuotaRingRail'
++import { buildProviderQuotaAccountEntries } from '../status-bar/usage/provider-quota-ring-accounts'
++
++// The verification runner serves local synthetic artwork at these URLs; no Google account is used.
++const state: AntigravityAccountState = {
++  accounts: [
++    {
++      id: 'work',
++      email: 'work@example.com',
++      subject: 'work',
++      avatarUrl: 'https://lh3.googleusercontent.com/tavro-fixture/photo',
++      authMethod: 'consumer',
++      createdAt: 0,
++      updatedAt: 0
++    },
++    {
++      id: 'personal',
++      email: 'personal@example.com',
++      subject: 'personal',
++      avatarUrl: 'https://lh3.googleusercontent.com/tavro-fixture/broken',
++      authMethod: 'consumer',
++      createdAt: 0,
++      updatedAt: 0
++    },
++    {
++      id: 'legacy',
++      email: 'legacy@example.com',
++      subject: 'legacy',
++      authMethod: 'consumer',
++      createdAt: 0,
++      updatedAt: 0
++    }
++  ],
++  activeAccountId: 'work',
++  selectedAccountId: 'work',
++  currentAccount: {
++    email: 'work@example.com',
++    subject: 'work',
++    authMethod: 'consumer',
++    identityKnown: true
++  }
++}
++const usage: ProviderRateLimits = {
++  provider: 'antigravity',
++  status: 'ok',
++  session: { usedPercent: 25, windowMinutes: 300, resetsAt: null, resetDescription: null },
++  weekly: null,
++  updatedAt: 0,
++  error: null
++}
++const accounts = buildProviderQuotaAccountEntries({
++  provider: usage,
++  rateLimits: null,
++  settings: null,
++  antigravityAccounts: state,
++  systemDefaultLabel: 'Default'
++})
++
++export const settings = defineFixture({
++  width: 640,
++  setup: () => setRendererUiLanguage('zh'),
++  render: () => (
++    <div className="bg-background px-5">
++      <AntigravityAgyAccountRows
++        state={state}
++        error={null}
++        busy={false}
++        windowsHost={false}
++        run={() => {}}
++      />
++    </div>
++  )
++})
++
++export const sources = defineFixture({
++  width: 400,
++  setup: () => setRendererUiLanguage('zh'),
++  render: () => (
++    <div className="bg-popover p-3">
++      <NativeChatModelSourceList
++        heading="Gemini · Antigravity"
++        app="antigravity"
++        providers={buildAntigravityProviders(state).providers}
++        selectedId="antigravity-account:work"
++        currentId="antigravity-account:work"
++        disabled={false}
++        onChoose={() => {}}
++      />
++    </div>
++  )
++})
++
++export const quota = defineFixture({
++  width: 410,
++  setup: () => setRendererUiLanguage('zh'),
++  render: () => (
++    <div className="flex items-start gap-2 bg-background p-3">
++      <ProviderQuotaRingRailView
++        providers={[usage]}
++        accountsByProvider={{ antigravity: accounts }}
++      />
++      <div className="w-[336px] shrink-0 rounded-xl border border-border bg-popover">
++        <ProviderQuotaPopoverCard provider={usage} accounts={accounts} isRefreshing={false} />
++      </div>
++    </div>
++  )
++})

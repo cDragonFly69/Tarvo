@@ -129,6 +129,14 @@ export function createAuthApp({
   })
   routeBrowserSignIn(app, { origin, provider, store, now })
   app.get('/healthz', (c) => c.json({ status: 'ok' }))
+  app.get('/readyz', (c) => {
+    try {
+      store.checkReadiness()
+      return c.json({ status: 'ready' })
+    } catch {
+      return c.json({ status: 'unavailable' }, 503)
+    }
+  })
   app.get('/.well-known/jwks.json', (c) => c.json(tokens.jwks()))
   app.get(`${AUTH}/clients/:client`, (c) => {
     const clientId = c.req.param('client')

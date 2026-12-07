@@ -1,0 +1,57 @@
+{
+  "sourceFiles": 20,
+  "sourcesUnchangedSinceFinalVerification": true,
+  "changedSources": [],
+  "missingReportLinks": [],
+  "targetedTests": {
+    "files": 5,
+    "passed": 13,
+    "failed": 0,
+    "vitestSeconds": 0.857,
+    "hardTimeoutSeconds": 60
+  },
+  "format": {
+    "files": 21,
+    "exitCode": 0
+  },
+  "lint": {
+    "files": 21,
+    "exitCode": 0
+  },
+  "desktopTypes": {
+    "passed": ["tsconfig.node", "tsconfig.tc.web", "tsconfig.tc.cli", "tsconfig.tc.bot-evals"]
+  },
+  "build": {
+    "exitCode": 0,
+    "mainSeconds": 7.65,
+    "preloadSeconds": 0.041,
+    "rendererSeconds": 14.99,
+    "installed": false
+  },
+  "gate": {
+    "exitCode": 1,
+    "checks": 49,
+    "passed": 22,
+    "failed": 27,
+    "seconds": 55.8,
+    "workspaceChangedFiles": 1166,
+    "relatedTestsPassed": 61,
+    "unrelatedEnvironmentTestsFailed": 16
+  },
+  "liveProbe": {
+    "finalCalls": 2,
+    "finalTotals": [9549, 9657],
+    "childExited": true,
+    "agyVersion": "1.5.24"
+  },
+  "screenshots": {
+    "count": 10,
+    "viewport": [1280, 900],
+    "themes": ["dark", "light"],
+    "fixtureServerStateAbsent": true
+  },
+  "branch": "tavro-main",
+  "nodeVersion": "v24.22.3",
+  "committed": false,
+  "pushed": false
+}

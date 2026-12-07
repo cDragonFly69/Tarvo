@@ -18,6 +18,7 @@
     }
   },
   "agentCliUpdate": {
+    "cardLater": "Later",
     "heading_one": "{{count}} CLI update available",
     "heading_other": "{{count}} CLI updates available",
     "statusCount_one": "{{count}} CLI update",
@@ -125,6 +126,11 @@
         "projectsFailedToLoad_other": "{{failed}} of {{count}} projects failed to load",
         "shownCount_one": "{{count}} shown",
         "shownCount_other": "{{count}} shown"
+      },
+      "UpdateCard": {
+        "9abc59f814": "Update Available",
+        "fdd4a364fa": "Sessions won't be interrupted.",
+        "moreSinceLastUpdate": "+{{count}} more since your last update"
       },
       "WorktreeJumpPalette": {
         "itemsAvailable_one": "{{count}} item available.",
@@ -747,8 +753,10 @@
         },
         "Settings": {
           "084d8fac5b": "Privacy & Security",
+          "21f09426ea": "Optional. Tavro works with your existing provider logins; add accounts only if you want Tavro to help switch between them.",
           "23931df7e8": "Remote Hosts",
           "23c6874fdf": "AI Capabilities",
+          "4198aae333": "AI provider accounts",
           "8bd117d669": "Interface",
           "9abb9be3bc": "Set Up",
           "e1578cd4bc": "Workflows"
@@ -999,6 +1007,7 @@
           "livePorts_other": "{{count}} live ports"
         },
         "WorktreeList": {
+          "bb85cd86ba": "Create workspace for {{value0}}",
           "childCount_one": "{{count}} child",
           "childCount_other": "{{count}} children",
           "groupProjectsRemained_one": "{{remaining}} of {{count}} contained project remained after deleting the group.",
@@ -1138,6 +1147,15 @@
       },
       "stats": {
         "UsageOverviewPane": {
+          "apiEstimate": "API price estimate",
+          "dailyTokensTitle": "Daily tokens",
+          "inferredPricing": "Inferred pricing",
+          "metricCost": "Cost",
+          "metricFilter": "Usage metric",
+          "metricTokens": "Tokens",
+          "modelColumn": "Model",
+          "newInput": "New input",
+          "outputTokens": "Output",
           "sessionCount_one": "{{formatted}} session",
           "sessionCount_other": "{{formatted}} sessions"
         },
@@ -1482,10 +1500,10 @@
       "agentNeverStarted": "Automation agent never started after the prompt was submitted.",
       "agentNoCompletion": "Automation agent did not report completion.",
       "automationChanged": "The automation changed before this run could launch.",
-      "botFolderMissing": "The bot's folder is no longer available.",
-      "botOutsideWorkHours": "Waiting for {{bot}}’s working hours. This run has not started.",
       "botChatBusy": "Waiting for {{bot}}’s current conversation to finish. This run has not started.",
+      "botFolderMissing": "The bot's folder is no longer available.",
       "botMissing": "The bot this automation runs as no longer exists.",
+      "botOutsideWorkHours": "Waiting for {{bot}}’s working hours. This run has not started.",
       "botPaused": "{{bot}} is paused, so Tavro skipped this run.",
       "botsOff": "Bots are turned off in Settings, so Tavro skipped this run.",
       "botsOffByTeam": "Bots are turned off by your team, so Tavro skipped this run.",
@@ -1633,6 +1651,7 @@
         "clickup": "Manage tasks, lists and docs",
         "cloudflare": "Manage Workers, DNS and the rest of an account",
         "context7": "Current docs and examples for code libraries",
+        "cua-driver": "Desktop and browser control; install Cua Driver on this host first",
         "datadog": "Search logs, metrics and monitors",
         "gitlab": "Read and update issues and merge requests",
         "granola": "Search meeting notes and transcripts",
@@ -2403,8 +2422,8 @@
     },
     "errors": {
       "github": {
-        "autoMergeAlreadyMergeable": "This pull request can already be merged. Use Merge instead of auto-merge.",
         "authRequired": "GitHub CLI is not signed in or its credentials have expired. Sign in on the source host, then retry.",
+        "autoMergeAlreadyMergeable": "This pull request can already be merged. Use Merge instead of auto-merge.",
         "autoMergeDisableFailed": "Failed to disable auto-merge for pull request: {{detail}}",
         "autoMergeEnableFailed": "Failed to enable auto-merge for pull request: {{detail}}",
         "cliUnavailable": "GitHub CLI (gh) could not start. Install it on the source host and check its PATH, then retry.",
@@ -2736,7 +2755,16 @@
         "botCount_other": "{{count}} bots",
         "fileCount_one": "{{count}} file",
         "fileCount_other": "{{count}} files",
-        "placeholder": "Ask anything, @ to mention files, / for commands"
+        "placeholder": "Ask anything, @ to mention files, / for commands",
+        "dshPurge": "DSH Purge",
+        "dshPurgeToggle": "DSH Purge toggle",
+        "dshPurgeActions": "DSH Purge actions",
+        "dshPurgeDesktopOnly": "Desktop only.",
+        "dshPurgeNotInstalled": "{{name}} {{version}} is not installed",
+        "dshPurgeNoOffer": "Not installed: no install offer yet (wait for the provider, or drop ~/.dsh/dsh-purge/offer.json).",
+        "dshPurgeLicense": "License: {{license}}",
+        "dshPurgeSteps": "Steps: {{steps}}",
+        "dshPurgeInstall": "Install locally"
       },
       "composerErrors": {
         "commandTakesNoArguments": "Use /{{name}} without arguments.",
@@ -2876,6 +2904,7 @@
         "theAgent": "The agent",
         "thenSendAgain": "Then send your message again.",
         "unconfirmed": "Couldn't confirm whether this was sent. It hasn't been resent.",
+        "usageCheckFailed": "Couldn't verify {{agent}} account usage. Refresh account usage and try again.",
         "usageLimitReached": "{{agent}} hit its usage limit.",
         "usageLimitReachedNamed": "{{agent}} hit its {{window}} limit.",
         "usageLimitResetsAt": "It resets at {{when}}.",
@@ -2884,6 +2913,7 @@
         "usageLimitWindowSession": "session",
         "usageLimitWindowWeekly": "weekly",
         "usageLimitWindowWeeklyModel": "weekly model",
+        "usageReserveReached": "{{agent}} quota protection is active: 5-hour or weekly remaining usage is 1% or less. Continue after usage resets or switch accounts.",
         "writeFailed": "Tavro couldn't hand this message to the agent, so it was not sent."
       },
       "goal": {
@@ -2924,18 +2954,18 @@
         "historyItemTooLarge": "This part of the chat was too large to show.",
         "historyRepaired": "Part of this chat's history couldn't be loaded.",
         "modelFallback": "Claude switched models: {{from}} → {{to}}.",
-        "tavroStopCanContinue": "You can continue in this conversation.",
-        "tavroStopCrash": "Tavro on {{machine}} stopped unexpectedly while this response was in progress.",
-        "tavroStopQuit": "Tavro on {{machine}} was closed while this response was in progress.",
-        "tavroStopRemote": "Tavro on {{machine}} stopped while this response was in progress.",
-        "tavroStopUnnamedServer": "the remote server",
-        "tavroStopUpdate": "Tavro on {{machine}} restarted for an update while this response was in progress.",
         "plan": "Plan",
         "restartContinueRefused": "Tavro couldn't continue this chat after the restart. Send a message to continue it.",
         "restartContinueUnconfirmed": "Tavro asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message.",
         "restartContinued": "Tavro asked this agent to continue after a restart. Your own prompt was not re-sent.",
         "restartNotConnected": "Tavro couldn't reconnect this chat after the restart, so it didn't ask the agent to continue.",
-        "stoppedBeforeStart": "Stopped manually"
+        "stoppedBeforeStart": "Stopped manually",
+        "tavroStopCanContinue": "You can continue in this conversation.",
+        "tavroStopCrash": "Tavro on {{machine}} stopped unexpectedly while this response was in progress.",
+        "tavroStopQuit": "Tavro on {{machine}} was closed while this response was in progress.",
+        "tavroStopRemote": "Tavro on {{machine}} stopped while this response was in progress.",
+        "tavroStopUnnamedServer": "the remote server",
+        "tavroStopUpdate": "Tavro on {{machine}} restarted for an update while this response was in progress."
       },
       "openedPullRequests": {
         "many_one": "Opened {{count}} pull request",
@@ -2944,6 +2974,10 @@
       "providerFrame": {
         "byteCount_one": "{{count}} byte",
         "byteCount_other": "{{count}} bytes"
+      },
+      "question": {
+        "back": "Back",
+        "noteLabel": "Note"
       },
       "queuedMessages": {
         "editChanged": "This message changed while you were editing. Your edit is in the chat box.",
@@ -3036,6 +3070,7 @@
         "workedFor": "Worked for {{value0}}",
         "workingFor": "Working for {{value0}}"
       },
+      "stop": "Stop the agent",
       "subagents": {
         "ran_one": "Ran {{count}} subagent",
         "ran_other": "Ran {{count}} subagents",
@@ -3372,6 +3407,12 @@
       "subagents_other": "{{count}} subagents"
     }
   },
+  "tavroTools": {
+    "image": {
+      "manageAccounts": "Manage accounts"
+    },
+    "tools": "Tools"
+  },
   "editor": {
     "pdfExport": {
       "errors": {
@@ -3464,6 +3505,15 @@
     "toggleFullScreen": "Toggle Full Screen",
     "unhide": "Show All",
     "zoom": "Zoom"
+  },
+  "modelRoute": {
+    "effortCatalogUnavailable": "Could not verify this model’s reasoning levels: {{error}}",
+    "manageAccount": "Choose account…",
+    "qwen": "Qwen",
+    "recommendedEffort": "Recommended",
+    "thinkingTitle": "Thinking Level (Thinking)",
+    "xai": "xAI",
+    "zhipu": "Zhipu · GLM"
   },
   "perfNotices": {
     "hiddenTabs": {
@@ -3734,6 +3784,10 @@
     }
   },
   "sidebar": {
+    "activityFilter": {
+      "activeAndReview": "Active & Review",
+      "emptyTitle": "No active or review-ready tasks right now"
+    },
     "agentSummary": {
       "agentCount_one": "{{count}} agent",
       "agentCount_other": "{{count}} agents",
@@ -3803,6 +3857,15 @@
         "targetNotFolder": "\"{{name}}\" already exists at this location and is not a folder."
       }
     },
+    "sessionStatus": {
+      "confirm": "Confirm",
+      "done": "Done",
+      "failed": "Failed",
+      "input": "Input",
+      "monitoring": "Monitoring",
+      "unconfirmed": "Check",
+      "working": "Working"
+    },
     "wslHosts": {
       "addErrors": {
         "alreadyAdded": "{{distro}} is already a host.",
@@ -3819,13 +3882,13 @@
         "installLockWaitHolderGone": "The other Tavro install in this distro stopped. Tavro takes over in a few seconds.",
         "installLockWait_one": "Waiting for another Tavro install in this distro to finish. If it doesn’t, Tavro takes over in about {{count}} minute.",
         "installLockWait_other": "Waiting for another Tavro install in this distro to finish. If it doesn’t, Tavro takes over in about {{count}} minutes.",
-        "tavrodUnanswered": "Tavro’s server in the distro didn’t answer.",
         "peerCheckFailed": "Tavro couldn’t ask the WSL host whether another Tavro on this computer still uses it: {{detail}}",
         "removalUnrecorded": "Tavro couldn’t record what this Remove left running: {{detail}}",
         "restartGaveUp_one": "Could not restart the Tavro server in {{distro}} after {{count}} attempt",
         "restartGaveUp_other": "Could not restart the Tavro server in {{distro}} after {{count}} attempts",
         "runningListUnavailable": "Windows didn’t report whether the distro is running.",
-        "serviceUnconfirmed": "The WSL service did not confirm whether the distro runs."
+        "serviceUnconfirmed": "The WSL service did not confirm whether the distro runs.",
+        "tavrodUnanswered": "Tavro’s server in the distro didn’t answer."
       }
     }
   },
@@ -3949,6 +4012,102 @@
       "turns_one": "{{count}} turn",
       "turns_other": "{{count}} turns"
     }
+  },
+  "t3Usage": {
+    "breakdown": "Breakdown",
+    "byDay": "Usage breakdown by day",
+    "cacheHit": "Cache hit",
+    "cacheRead": "Cache read",
+    "cacheWrite": "Cache write",
+    "dailyCost": "Daily cost",
+    "dailyCostByProvider": "Daily cost by provider",
+    "dailyTokensByProvider": "Daily processed tokens by provider",
+    "day": "Day",
+    "metricLimits": "Limits",
+    "noActivity": "No activity in this window.",
+    "noDailyPrices": "Daily prices are unavailable for this selection.",
+    "processedTokens": "Processed tokens",
+    "providerCostShare": "{{share}} of cost · {{tokens}} tokens",
+    "providerTokenShare": "{{share}} of tokens · {{cost}}",
+    "share": "Share",
+    "source": {
+      "30d": "30 days",
+      "7d": "7 days",
+      "90d": "90 days",
+      "allEnvironments": "All environments",
+      "allProviders": "All providers",
+      "apiEstimate": "API estimate",
+      "breadcrumb": "Usage breadcrumb",
+      "breakdown": "Breakdown",
+      "byTime": "Usage breakdown by time",
+      "cacheHit": "Cache hit",
+      "cacheRead": "Cache read",
+      "cacheSavings": "Cache savings",
+      "cacheWrite": "Cache write",
+      "cachedInput": "Cached input",
+      "close": "Close",
+      "cost": "Cost",
+      "costBySpeed": "Cost by speed",
+      "costByType": "Cost by type",
+      "costShare": "{{share}} of cost · {{tokens}} tokens",
+      "dailyCost": "Daily cost",
+      "dailyCostByProvider": "Daily cost by provider",
+      "dailyTokens": "Daily processed tokens",
+      "dailyTokensByProvider": "Daily processed tokens by provider",
+      "day": "Day",
+      "fast": "Fast",
+      "hour": "Hour",
+      "hourToday": "{{hour}} today",
+      "hourYesterday": "{{hour}} yesterday",
+      "hourlyCost": "Hourly cost",
+      "hourlyCostByProvider": "Hourly cost by provider",
+      "hourlyTokens": "Hourly processed tokens",
+      "hourlyTokensByProvider": "Hourly processed tokens by provider",
+      "hourlyUnavailable": "Hourly distribution is unavailable for some sources; these records are excluded from the past 24 hours.",
+      "input": "Input",
+      "limits": "Limits",
+      "metric": "Usage metric",
+      "model": "Model",
+      "modelCostShare": "{{share}} of cost",
+      "modelHistoryUnavailable": "Model history is unavailable for this snapshot.",
+      "noActivity": "No activity in this window.",
+      "noEnvironments": "No environments",
+      "noProviders": "No providers",
+      "other": "Other",
+      "output": "Output",
+      "perMillion": "Per 1M tokens",
+      "period": "Usage period",
+      "premium": "Premium",
+      "processedTokens": "Processed tokens",
+      "providerCount": "{{count}} providers",
+      "refreshLimits": "Refresh limits",
+      "selectEnvironment": "Select an environment to see usage.",
+      "selectLimitsEnvironment": "Select an environment to see limits.",
+      "sessions": "{{formatted}} sessions",
+      "sessions_one": "{{formatted}} session",
+      "sessions_other": "{{formatted}} sessions",
+      "share": "Share",
+      "speedUnavailable": "Speed details are not available in these usage records.",
+      "standard": "Standard",
+      "thisDevice": "This device",
+      "tokenShare": "{{share}} of tokens · {{cost}}",
+      "tokens": "Tokens",
+      "tokensByType": "Tokens by type",
+      "total": "Total",
+      "totals": "Totals",
+      "ultrafast": "Ultrafast",
+      "unavailable": "Unavailable",
+      "uncachedInput": "Uncached input",
+      "unpriced": "Unpriced",
+      "unpricedDetails": "Unpriced usage details",
+      "unpricedNotice": "API estimate excludes {{share}} unpriced records.",
+      "unsupportedProviders": "Historical usage is not available for {{providers}} on this host.",
+      "usage": "Usage",
+      "usageBreakdown": "Usage breakdown"
+    },
+    "tokensByType": "Tokens by type",
+    "total": "Total",
+    "totals": "Totals"
   },
   "tabHoverCard": {
     "namingFailure": {

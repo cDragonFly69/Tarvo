@@ -1,0 +1,36 @@
+{
+  "startedUtc": "2026-12-04T07:02:23.978312+00:00",
+  "finishedUtc": "2026-12-04T07:02:54.837646+00:00",
+  "command": [
+    "env",
+    "DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer",
+    "TAVRO_USER_DATA_PATH=/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-question-card-package-edcr949m",
+    "npm_package_config_node_gyp_nodedir=/Users/dragonfly/Library/Caches/node-gyp/24.22.3",
+    "timeout",
+    "900",
+    "node",
+    "config/scripts/desktop-distribution/macos/build-mac-local.mjs",
+    "dir",
+    "--arm64",
+    "--config.directories.output=/Users/dragonfly/codeproject/Dravion/.dravion/quota-continuation-performance/package",
+    "--config.electronDist=node_modules/electron/dist",
+    "--config.mac.timestamp=none",
+    "--publish",
+    "never"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion/.dravion/quota-continuation-performance/build-snapshot-o9x3_j1v",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/quota-continuation-performance/build-snapshot-o9x3_j1v/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 900,
+  "elapsedSeconds": 30.859,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

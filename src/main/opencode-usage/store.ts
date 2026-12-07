@@ -17,6 +17,11 @@ import {
   usageHourlyPoints
 } from '../usage/reporting/range-query/usage-event-window'
 import { withUsageModelSeries } from '../usage/reporting/range-query/usage-model-series'
+import {
+  UsageSnapshotCache,
+  usageSnapshotKey
+} from '../usage/reporting/range-query/usage-snapshot-cache'
+import type { UsageTimeWindow } from '../../shared/agent-usage/analytics/usage-hourly-types'
 import { openCodeUsageAggregation } from './opencode-usage-aggregation'
 import type {
   OpenCodeUsageDailyAggregate,
@@ -55,6 +60,8 @@ export class OpenCodeUsageStore extends UsageProviderStoreLifecycle<
   OpenCodeUsagePersistedState,
   'hasAnyOpenCodeData'
 > {
+  private readonly snapshots = new UsageSnapshotCache<OpenCodeUsageSnapshot>()
+
   constructor(host: UsageStoreHost) {
     super(host, {
       tokenUsage: {
@@ -62,6 +69,7 @@ export class OpenCodeUsageStore extends UsageProviderStoreLifecycle<
         selectDays: (state) => codexOpenCodeTokenDays(state.dailyAggregates)
       },
       logTag: '[opencode-usage]',
+      usageLogProvider: 'opencode',
       resolveCacheFile: () => join(host.userDataPath, 'tavro-opencode-usage.json'),
       createDefaultState: getDefaultState,
       normalizeState: normalizePersistedState,
@@ -79,8 +87,22 @@ export class OpenCodeUsageStore extends UsageProviderStoreLifecycle<
     untilTime?: string
   ): OpenCodeUsageSnapshot {
     const window = range === '24h' ? createUsageTimeWindow(untilTime) : undefined
+    const snapshot = this.snapshots.read(
+      this.state,
+      usageSnapshotKey(scope, range, recentSessionLimit, window),
+      () => this.buildSnapshot(scope, range, recentSessionLimit, window)
+    )
+    return { ...snapshot, scanState: this.getScanState() }
+  }
+
+  private buildSnapshot(
+    scope: OpenCodeUsageScope,
+    range: OpenCodeUsageRange,
+    recentSessionLimit: number,
+    window: UsageTimeWindow | undefined
+  ): OpenCodeUsageSnapshot {
     const events = window ? usageEventsInWindow(this.state.sessions, scope, window) : []
-    const projection = window ? openCodeUsageAggregation.aggregate(events) : undefined
+    const projection = window ? openCodeUsageAggregation.aggregate(events, 'sessions') : undefined
     const daily = projection?.dailyAggregates ?? this.getFilteredDaily(scope, range)
     const sessions = projection?.sessions ?? this.getFilteredSessions(scope, range)
     const buildHourly = window
@@ -88,9 +110,9 @@ export class OpenCodeUsageStore extends UsageProviderStoreLifecycle<
           usageHourlyPoints(
             selected,
             window,
-            (hourlyEvents) =>
+            (hourlyEvents, dayFor) =>
               buildOpenCodeUsageDailyPoints(
-                openCodeUsageAggregation.aggregate(hourlyEvents).dailyAggregates
+                openCodeUsageAggregation.aggregate(hourlyEvents, 'daily', dayFor).dailyAggregates
               ),
             EMPTY_HOUR
           )
@@ -196,8 +218,10 @@ export class OpenCodeUsageStore extends UsageProviderStoreLifecycle<
     range: OpenCodeUsageRange
   ): OpenCodeUsageDailyAggregate[] {
     if (range === '24h') {
-      return openCodeUsageAggregation.aggregate(usageEventsInWindow(this.state.sessions, scope))
-        .dailyAggregates
+      return openCodeUsageAggregation.aggregate(
+        usageEventsInWindow(this.state.sessions, scope),
+        'daily'
+      ).dailyAggregates
     }
     return filterDailyAggregatesByScopeAndRange(this.state.dailyAggregates, scope, range)
   }
@@ -207,8 +231,10 @@ export class OpenCodeUsageStore extends UsageProviderStoreLifecycle<
     range: OpenCodeUsageRange
   ): OpenCodeUsageSession[] {
     if (range === '24h') {
-      return openCodeUsageAggregation.aggregate(usageEventsInWindow(this.state.sessions, scope))
-        .sessions
+      return openCodeUsageAggregation.aggregate(
+        usageEventsInWindow(this.state.sessions, scope),
+        'sessions'
+      ).sessions
     }
     return filterSessionsByScopeAndRange(this.state.sessions, scope, range)
   }

@@ -197,7 +197,12 @@ export function useNativeChatInterruptedContinuation(input: {
       usageLimitAutoContinueUnavailable,
       usageLimitContinueAt,
       onUsageLimitHandOffStarted:
-        usageLimitAutoContinue?.kind === 'scheduled' ? usageLimitAutoContinue.cancel : undefined,
+        usageLimitAutoContinue?.setEnabled &&
+        (usageLimitAutoContinue.kind === 'scheduled' || usageLimitAutoContinue.kind === 'waiting')
+          ? () => usageLimitAutoContinue.setEnabled?.(false)
+          : usageLimitAutoContinue?.kind === 'scheduled'
+            ? usageLimitAutoContinue.cancel
+            : undefined,
       usageLimitContinueDisabled: usageCapability === 'unknown',
       continueUsageLimit
     }),

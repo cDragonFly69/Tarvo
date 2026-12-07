@@ -5,7 +5,10 @@ import {
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import { orderEffortLevels } from '../../../../../../../shared/agent-session/options/view/effort-level-order'
 import { resolveOfficialModelReasoningLevels } from '../../../../../../../shared/cc-switch/official-model-reasoning-levels'
-import type { SessionOptionDescriptor } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
+import type {
+  SessionOptionDescriptor,
+  SessionOptionSelectChoice
+} from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import {
   nativeChatSessionChoiceLabel,
   selectedNativeChatChoice
@@ -14,27 +17,20 @@ import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
 import { isNativeChatSpeedOption } from './NativeChatSessionSpeedButton'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
 
-export function defaultRoutedEffort(
-  levels: readonly { value: string }[],
-  nativeEffortValue?: string
-): string | undefined {
-  const ordered = orderEffortLevels(levels.filter((choice) => choice.value !== 'default'))
-  if (!ordered.length) {
-    return undefined
-  }
-  if (nativeEffortValue && ordered.some((choice) => choice.value === nativeEffortValue)) {
-    return nativeEffortValue
-  }
-  if (ordered.some((choice) => choice.value === 'medium')) {
-    return 'medium'
-  }
-  return ordered[Math.floor(ordered.length / 2)]?.value
-}
-
 const FALLBACK_API_REASONING_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'] as const
 
 export function isEffortOption(option: SessionOptionDescriptor): boolean {
   return option.id === 'effort' || option.category === 'thought_level'
+}
+
+function choicesWithEffort(
+  choices: readonly SessionOptionSelectChoice[],
+  effort: string | undefined
+): SessionOptionSelectChoice[] {
+  if (!effort || choices.some((choice) => choice.value === effort)) {
+    return [...choices]
+  }
+  return orderEffortLevels([...choices, { value: effort, label: effort, unlisted: true }])
 }
 
 export function nativeChatModelSettings(
@@ -65,9 +61,16 @@ export function nativeChatModelSettings(
     nativeEffort?.kind.type === 'select' && nativeEffort.kind.currentValue !== 'default'
       ? nativeEffort.kind.currentValue
       : undefined
-  const currentEffort = route
-    ? (route.effort ?? defaultRoutedEffort(levels, nativeEffortValue))
-    : undefined
+  const nativeEffortExplicit =
+    nativeEffortValue !== undefined &&
+    nativeEffort?.valueSource !== 'unknown' &&
+    nativeEffort?.valueSource !== 'default'
+  const configuredEffortValue =
+    !nativeEffortExplicit && selection?.defaultEffort && selection.defaultEffort !== 'default'
+      ? selection.defaultEffort
+      : undefined
+  const resolvedNativeEffort = configuredEffortValue ?? nativeEffortValue
+  const currentEffort = route ? (route.effort ?? resolvedNativeEffort) : undefined
   const shownOptions: readonly SessionOptionDescriptor[] = route
     ? [
         ...modelOptions.filter((option) => !isEffortOption(option)),
@@ -83,11 +86,25 @@ export function nativeChatModelSettings(
           kind: {
             type: 'select',
             ...(currentEffort ? { currentValue: currentEffort } : {}),
-            choices: levels
+            choices: choicesWithEffort(levels, currentEffort)
           }
         }
       ]
-    : modelOptions
+    : configuredEffortValue && nativeEffort?.kind.type === 'select'
+      ? modelOptions.map((option) =>
+          option === nativeEffort && option.kind.type === 'select'
+            ? {
+                ...option,
+                valueSource: 'default',
+                kind: {
+                  ...option.kind,
+                  currentValue: configuredEffortValue,
+                  choices: choicesWithEffort(option.kind.choices, configuredEffortValue)
+                }
+              }
+            : option
+        )
+      : modelOptions
   const effort = shownOptions.find(isEffortOption)
   const speed = shownOptions.find(isNativeChatSpeedOption)
   const effortChoice = effort ? selectedNativeChatChoice(effort) : null

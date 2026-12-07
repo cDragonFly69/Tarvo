@@ -5,6 +5,7 @@ import {
   type CodeConversationSlot
 } from '../../../../shared/code-workbench/code-conversation-slot'
 import { useCodeMode } from './code-project-session'
+import { observeOwnedCodeFrame } from './observe-owned-code-frame'
 
 export function useCodeConversationSlot(
   frame: RefObject<HTMLIFrameElement | null>,
@@ -18,25 +19,24 @@ export function useCodeConversationSlot(
     }
     const origin = new URL(url, location.href).origin
     let resizing = false
-    const receive = (event: MessageEvent): void => {
-      const element = frame.current
-      if (
-        !element ||
-        event.source !== element.contentWindow ||
-        event.origin !== origin ||
-        event.data?.channel !== CODE_CONVERSATION_SLOT_CHANNEL ||
-        event.data?.sessionId !== sessionId ||
-        useCodeMode.getState().session?.id !== sessionId
-      ) {
-        return
+    const stopObserving = observeOwnedCodeFrame(
+      frame,
+      sessionId,
+      url,
+      CODE_CONVERSATION_SLOT_CHANNEL,
+      (event) => {
+        const element = frame.current
+        if (!element) {
+          return
+        }
+        const slot = parseCodeConversationSlot(event.data.slot, {
+          width: element.clientWidth,
+          height: element.clientHeight
+        })
+        resizing = !!slot?.resizing
+        setCurrent(slot ? { url, slot } : null)
       }
-      const slot = parseCodeConversationSlot(event.data.slot, {
-        width: element.clientWidth,
-        height: element.clientHeight
-      })
-      resizing = !!slot?.resizing
-      setCurrent(slot ? { url, slot } : null)
-    }
+    )
     const endResize = (): void => {
       if (!resizing || useCodeMode.getState().session?.id !== sessionId) {
         return
@@ -51,13 +51,12 @@ export function useCodeConversationSlot(
         endResize()
       }
     }
-    window.addEventListener('message', receive)
     window.addEventListener('mouseup', endResize, true)
     window.addEventListener('blur', endResize)
     window.addEventListener('mousemove', recoverReleasedMouse)
     return () => {
       endResize()
-      window.removeEventListener('message', receive)
+      stopObserving()
       window.removeEventListener('mouseup', endResize, true)
       window.removeEventListener('blur', endResize)
       window.removeEventListener('mousemove', recoverReleasedMouse)

@@ -84,6 +84,21 @@ async function liveChat(
 }
 
 describe('a receipt', () => {
+  it('persists an explicit recovery choice and reads legacy cancellation as manual', async () => {
+    const store = await openTestAgentSessionRecordStore(root)
+    await liveChat(store, 'chat-a-0001')
+    for (const cancelled of [undefined, false, true, false]) {
+      const choice = {
+        turnItemId: 'quota-paused-turn',
+        resetsAt: 0,
+        ...(cancelled === undefined ? {} : { cancelled })
+      }
+      await store.cancelUsageLimitContinue('chat-a-0001', choice)
+      const reopened = await openTestAgentSessionRecordStore(root, { mode: 'observe' })
+      expect(reopened.getRecord('chat-a-0001')?.usageLimitContinueCancel).toEqual(choice)
+    }
+  })
+
   const operationId = `${NOW}-${'7'.repeat(32)}`
   const outcome = { status: 'succeeded' as const, sessionId: 'chat-a-0001' }
 

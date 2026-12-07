@@ -1,5 +1,372 @@
 .native-chat-empty-state {
   container: native-chat-empty-state / size;
+  position: relative;
+}
+
+/* Optical dot matrix and ambient halo derived strictly from chat tokens. */
+.native-chat-empty-backdrop-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--chat-foreground-strong, var(--foreground)) 11%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+  mask-image: radial-gradient(ellipse 68% 62% at 50% 42%, black 18%, transparent 100%);
+}
+
+.native-chat-empty-backdrop-halo {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  width: min(26rem, 88%);
+  height: 12rem;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--primary) 13%, transparent) 0%,
+    color-mix(in srgb, var(--ring) 7%, transparent) 44%,
+    transparent 76%
+  );
+  filter: blur(32px);
+}
+
+.native-chat-empty-emblem {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    color-mix(
+      in srgb,
+      var(--chat-code-surface, var(--card)) 88%,
+      var(--chat-foreground-strong, var(--foreground)) 8%
+    ),
+    color-mix(in srgb, var(--chat-code-surface, var(--card)) 76%, transparent)
+  );
+  border: 1px solid
+    color-mix(in srgb, var(--chat-foreground-strong, var(--foreground)) 14%, transparent);
+  box-shadow:
+    0 10px 28px -12px color-mix(in srgb, var(--primary) 24%, transparent),
+    inset 0 1px 0
+      color-mix(in srgb, var(--chat-foreground-strong, var(--foreground)) 14%, transparent);
+}
+
+.native-chat-empty-emblem-badge {
+  background: var(--chat-canvas, var(--background));
+  border: 1px solid color-mix(in srgb, var(--border) 95%, transparent);
+}
+
+@keyframes native-chat-mascot-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.native-chat-empty-mascot-float {
+  animation: native-chat-mascot-bob 3.6s ease-in-out infinite;
+}
+
+.native-chat-empty-context-pill {
+  background: color-mix(in srgb, var(--chat-code-surface, var(--card)) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.native-chat-empty-heatmap {
+  --hm-x: 50%;
+  --hm-y: 50%;
+  --heatmap-accent: #818cf8;
+  background: color-mix(in srgb, var(--chat-code-surface, var(--card)) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+  box-shadow: inset 0 1px 0
+    color-mix(in srgb, var(--chat-foreground-strong, var(--foreground)) 7%, transparent);
+  backdrop-filter: blur(10px);
+  transition: border-color 180ms ease;
+}
+
+.native-chat-empty-heatmap[data-heatmap-agent='codex'] {
+  --heatmap-accent: #38bdf8;
+}
+
+.native-chat-empty-heatmap[data-heatmap-agent='claude'] {
+  --heatmap-accent: #e08463;
+}
+
+.native-chat-empty-heatmap[data-heatmap-agent='gemini'] {
+  --heatmap-accent: #818cf8;
+}
+
+.native-chat-empty-heatmap[data-heatmap-agent='deepseek'] {
+  --heatmap-accent: #3b82f6;
+}
+
+.native-chat-empty-heatmap[data-heatmap-agent='copilot'] {
+  --heatmap-accent: #38bdf8;
+}
+
+:root:not(.dark) .native-chat-empty-heatmap[data-heatmap-agent='codex'] {
+  --heatmap-accent: #0284c7;
+}
+
+:root:not(.dark) .native-chat-empty-heatmap[data-heatmap-agent='claude'] {
+  --heatmap-accent: #c25938;
+}
+
+:root:not(.dark) .native-chat-empty-heatmap[data-heatmap-agent='gemini'],
+:root:not(.dark) .native-chat-empty-heatmap[data-heatmap-agent='prism'] {
+  --heatmap-accent: #4f46e5;
+}
+
+:root:not(.dark) .native-chat-empty-heatmap[data-heatmap-agent='deepseek'] {
+  --heatmap-accent: #2563eb;
+}
+
+:root:not(.dark) .native-chat-empty-heatmap[data-heatmap-agent='copilot'] {
+  --heatmap-accent: #0284c7;
+}
+
+.native-chat-empty-heatmap:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--chat-foreground-strong, var(--foreground)) 18%,
+    transparent
+  );
+}
+
+.native-chat-heatmap-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    180px circle at var(--hm-x) var(--hm-y),
+    color-mix(in srgb, var(--heatmap-accent) 16%, transparent),
+    transparent 70%
+  );
+  transition: opacity 220ms ease;
+}
+
+.native-chat-empty-heatmap:hover .native-chat-heatmap-spotlight {
+  opacity: 1;
+}
+
+.native-chat-heatmap-readout {
+  background: color-mix(in srgb, var(--accent) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 95%, transparent);
+  animation: native-chat-heatmap-readout-in 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.native-chat-heatmap-legend-dot,
+.native-chat-heatmap-legend-btn {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: color-mix(
+    in srgb,
+    var(--chat-foreground-strong, var(--foreground)) 7%,
+    var(--chat-canvas, var(--background))
+  );
+}
+
+.native-chat-heatmap-legend-btn {
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.native-chat-heatmap-legend-btn:hover,
+.native-chat-heatmap-legend-btn[data-active='true'] {
+  transform: scale(1.3);
+  box-shadow: 0 0 0 1px
+    color-mix(in srgb, var(--chat-foreground-strong, var(--foreground)) 40%, transparent);
+}
+
+.native-chat-heatmap-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 11px);
+  grid-auto-flow: column;
+  grid-auto-columns: 11px;
+  gap: 3px;
+  justify-content: center;
+  width: 100%;
+  padding: 2px 0;
+}
+
+.native-chat-heatmap-cell {
+  position: relative;
+  display: block;
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: 0;
+  border-radius: 2.5px;
+  cursor: pointer;
+  background: color-mix(
+    in srgb,
+    var(--chat-foreground-strong, var(--foreground)) 7%,
+    var(--chat-canvas, var(--background))
+  );
+  animation: native-chat-heatmap-cell-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--hm-col, 0) * 12ms);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.native-chat-heatmap-cell:hover,
+.native-chat-heatmap-cell:focus-visible {
+  z-index: 2;
+  transform: scale(1.45);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--chat-foreground-strong, var(--foreground)) 45%, transparent),
+    0 0 10px color-mix(in srgb, var(--heatmap-accent) 45%, transparent);
+}
+
+.native-chat-heatmap-cell[data-selected='true'] {
+  z-index: 2;
+  transform: scale(1.35);
+  box-shadow:
+    0 0 0 1.5px var(--chat-foreground-strong, var(--foreground)),
+    0 0 12px color-mix(in srgb, var(--heatmap-accent) 65%, transparent);
+}
+
+.native-chat-heatmap-cell[data-today='true'] {
+  animation:
+    native-chat-heatmap-cell-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards,
+    native-chat-heatmap-today-pulse 2.8s ease-in-out 600ms infinite;
+  animation-delay: calc(var(--hm-col, 0) * 12ms), 600ms;
+}
+
+.native-chat-heatmap-cell[data-dimmed='true'] {
+  opacity: 0.22;
+}
+
+.native-chat-heatmap-cell[data-matched='true'] {
+  transform: scale(1.18);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--heatmap-accent) 50%, transparent);
+}
+
+:is(
+  .native-chat-heatmap-cell,
+  .native-chat-heatmap-legend-dot,
+  .native-chat-heatmap-legend-btn
+)[data-level='1'] {
+  background: color-mix(in srgb, var(--heatmap-accent) 26%, var(--chat-canvas, var(--background)));
+}
+
+:is(
+  .native-chat-heatmap-cell,
+  .native-chat-heatmap-legend-dot,
+  .native-chat-heatmap-legend-btn
+)[data-level='2'] {
+  background: color-mix(in srgb, var(--heatmap-accent) 48%, var(--chat-canvas, var(--background)));
+}
+
+:is(
+  .native-chat-heatmap-cell,
+  .native-chat-heatmap-legend-dot,
+  .native-chat-heatmap-legend-btn
+)[data-level='3'] {
+  background: color-mix(in srgb, var(--heatmap-accent) 72%, var(--chat-canvas, var(--background)));
+}
+
+:is(
+  .native-chat-heatmap-cell,
+  .native-chat-heatmap-legend-dot,
+  .native-chat-heatmap-legend-btn
+)[data-level='4'] {
+  background: var(--heatmap-accent);
+}
+
+@keyframes native-chat-heatmap-cell-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes native-chat-heatmap-today-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--heatmap-accent) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--heatmap-accent) 0%, transparent);
+  }
+}
+
+@keyframes native-chat-heatmap-readout-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.native-chat-empty-starters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2);
+}
+
+.native-chat-empty-starter-card {
+  background: color-mix(in srgb, var(--chat-code-surface, var(--card)) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+  box-shadow: inset 0 1px 0
+    color-mix(in srgb, var(--chat-foreground-strong, var(--foreground)) 7%, transparent);
+  backdrop-filter: blur(10px);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.native-chat-empty-starter-card:hover {
+  transform: translateY(-1.5px);
+  background: color-mix(in srgb, var(--accent) 82%, transparent);
+  border-color: color-mix(
+    in srgb,
+    var(--chat-foreground-strong, var(--foreground)) 20%,
+    transparent
+  );
+}
+
+.native-chat-empty-starter-card:active {
+  transform: translateY(0);
+}
+
+@container native-chat-empty-state (width < 32rem) {
+  .native-chat-empty-starters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container native-chat-empty-state (height < 27rem) {
+  .native-chat-empty-heatmap {
+    display: none;
+  }
+}
+
+@container native-chat-empty-state (height < 21rem) {
+  .native-chat-empty-starters {
+    display: none;
+  }
 }
 
 @container native-chat-empty-state (height < 12rem) {
@@ -10,5 +377,25 @@
 
   .native-chat-empty-state-icon {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .native-chat-empty-mascot-float,
+  .native-chat-heatmap-cell,
+  .native-chat-heatmap-cell[data-today='true'],
+  .native-chat-heatmap-readout {
+    animation: none;
+  }
+
+  .native-chat-empty-starter-card,
+  .native-chat-heatmap-cell,
+  .native-chat-heatmap-legend-btn,
+  .native-chat-heatmap-spotlight {
+    transition: none;
+  }
+
+  .native-chat-empty-starter-card:hover {
+    transform: none;
   }
 }

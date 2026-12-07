@@ -1,7 +1,7 @@
 import type { CodexSession } from '../session-lifecycle/codex-structured-session-state'
 import { codexStopTarget } from './codex-structured-turn-open-wait'
 
-export const CODEX_STOP_GRACE_MS = 5_000
+export const CODEX_STOP_GRACE_MS = 1_500
 const waiters = new WeakMap<CodexSession, Set<() => void>>()
 
 function requestInFlight(session: CodexSession): boolean {

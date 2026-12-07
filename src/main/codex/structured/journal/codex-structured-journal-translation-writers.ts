@@ -1,5 +1,10 @@
 import { CodexJournalCompactions } from './codex-structured-journal-compactions'
-import type { CodexJournalTranslatorDeps } from './codex-structured-journal-contracts'
+import type {
+  CodexJournalTranslator,
+  CodexJournalTranslatorDeps
+} from './codex-structured-journal-contracts'
+import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
+import { agentSessionFailureWords } from '../../../../shared/agent-session/failures/agent-session-failure-words'
 import { CodexJournalGenericFrames } from './codex-structured-journal-generic-frames'
 import { CodexJournalGoals } from './codex-structured-journal-goals'
 import { CodexJournalItems } from './codex-structured-journal-items'
@@ -39,7 +44,28 @@ export function createCodexJournalTranslatorWriters(deps: CodexJournalTranslator
     (threadId, turnId) => genericFrames.suppress(threadId, turnId),
     (threadId) => executions.label(threadId)
   )
+  const quotaReserveReached: NonNullable<CodexJournalTranslator['quotaReserveReached']> = (
+    threadId,
+    turnId,
+    limit
+  ) =>
+    genericFrames.appendFrameRow(
+      threadId,
+      { turnId },
+      {
+        classification: 'error-surface',
+        body: {
+          kind: 'status',
+          tone: 'warning',
+          ...agentSessionFailureWords(
+            agentSessionFailureFact('usageReserveReached', { usageLimit: limit }),
+            { provider: 'codex', agentName: 'Codex', surface: 'row' }
+          )
+        }
+      }
+    )
   return {
+    quotaReserveReached,
     activeTurns,
     commands,
     executions,

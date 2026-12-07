@@ -38,6 +38,7 @@ export type AcpStructuredLaneDeps = {
   generation: string
   providerSessionId: string
   dialect: AcpDialect
+  currentModel?: () => string | undefined
   logger: StructuredAgentSessionLogger
   /** First provider event confirms receipt of an Tavro send. */
   onInputAccepted: (clientMessageId: string) => void
@@ -72,6 +73,7 @@ export class AcpStructuredLane {
       sessionId: deps.providerSessionId,
       dialect: deps.dialect,
       agentName: deps.agentName,
+      currentModel: deps.currentModel,
       onTextDropped: (drop) => this.reportTextDrop(drop)
     })
     this.assembler = createProviderTimelineAssembler({

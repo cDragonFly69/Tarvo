@@ -23,6 +23,7 @@ import {
 } from '../../../shared/execution-host/execution-host'
 import { prepareLocalWorktreeRootForRepo } from '../../workspaces/creation/worktree-root-preparation'
 import { updateProjectHostSetupWithProvenKind } from '../../workspaces/catalog/folder-repo-git-conversion'
+import { resolveProjectHostSetupPathUpdate } from '../../workspaces/catalog/repo-path-update'
 import { invalidateAuthorizedRootsCache } from '../worktrees/removal/registered-worktree-roots-cache'
 import { emitRepoAdded } from './repo-added-telemetry'
 import { notifyReposChanged } from './repos-changed-notification'
@@ -82,18 +83,22 @@ export function registerProjectHostSetupHandlers(
         'project_host_setup_update_invalid_args'
       )
       assertWslMoveHostSetupIdWritable(store, args)
+      const resolvedArgs = await resolveProjectHostSetupPathUpdate(store, args)
       const result = await updateProjectHostSetupWithProvenKind(
         store,
         (setupArgs) => {
           assertWslMoveHostSetupIdWritable(store, setupArgs)
           return store.updateProjectHostSetup(setupArgs)
         },
-        args
+        resolvedArgs
       )
       if (!result) {
         throw new Error(`Project host setup not found: ${args.setupId}`)
       }
-      if ('worktreeBasePath' in args.updates && result.repo) {
+      if (
+        ('worktreeBasePath' in resolvedArgs.updates || 'path' in resolvedArgs.updates) &&
+        result.repo
+      ) {
         void prepareLocalWorktreeRootForRepo(store, result.repo)
         invalidateAuthorizedRootsCache()
       }

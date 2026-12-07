@@ -1,0 +1,25 @@
+{
+  "startedUtc": "2026-12-05T12:46:01.249872+00:00",
+  "finishedUtc": "2026-12-05T12:46:26.808398+00:00",
+  "command": [
+    "node",
+    "docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs",
+    "docs/reports/assets/2026-12-05-code-workspace-trust",
+    "/Users/dragonfly/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 240,
+  "elapsedSeconds": 25.558,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

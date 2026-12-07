@@ -5,6 +5,7 @@ import {
 import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { NATIVE_CHAT_USAGE_LIMIT_MAX_OVERDUE_MS } from '../../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
 import type { SwitchReset } from './structured-agent-session-usage-limit-chain'
+import { CODEX_QUOTA_RESERVE_PERCENT } from '../../../../shared/agent-usage/rate-limits/codex-quota-reserve'
 import type {
   UsageLimitAccountScope,
   UsageLimitAccountVerdict
@@ -34,7 +35,7 @@ export function accountHoldVerdict({
   now,
   roomAt
 }: {
-  cut: { turnItemId: string; resetsAt: number; turnEndedAt?: number } & SwitchReset
+  cut: { turnItemId: string; resetsAt: number; turnEndedAt?: number; reserve?: true } & SwitchReset
   movedCut: boolean
   awaitingRoom: boolean
   relaunched: boolean
@@ -48,25 +49,29 @@ export function accountHoldVerdict({
 }): UsageLimitAccountVerdict {
   const account = scope?.account
   const reading = account?.read()
+  const reservePercent = cut.reserve ? CODEX_QUOTA_RESERVE_PERCENT : 0
   const fresh = (since: number) =>
     reading?.status === 'ok' &&
     reading.usageMetadata?.source !== 'live-session' &&
     reading.updatedAt >= since
   const covering =
-    account && reading && fresh(cut.resetsAt) && rateLimitSpentUntil(reading, cut.resetsAt)
+    account &&
+    reading &&
+    fresh(cut.resetsAt) &&
+    rateLimitSpentUntil(reading, cut.resetsAt, reservePercent)
   const anchor = Math.max(
     cut.resetsAt,
     hold.heldUntil ?? cut.resetsAt,
     (hold.unknownReset && hold.spentSeenAt) || cut.resetsAt,
     typeof covering === 'number' ? covering : cut.resetsAt
   )
-  const spentUntil = account && reading && rateLimitSpentUntil(reading)
+  const spentUntil = account && reading && rateLimitSpentUntil(reading, undefined, reservePercent)
   // A spent reading always holds a still-recoverable moved or relaunched cut, even when the reading
   // itself is older than its turn. It cannot make an expired task eligible again. Only non-live room
   // clears an unknown reset, so a live-session reading without one can't latch it.
   if (
     reading &&
-    (movedCut || relaunched) &&
+    (movedCut || relaunched || cut.reserve) &&
     spentUntil !== undefined &&
     (spentUntil !== null || reading.usageMetadata?.source !== 'live-session') &&
     now - cut.resetsAt <= NATIVE_CHAT_USAGE_LIMIT_MAX_OVERDUE_MS
@@ -106,15 +111,17 @@ export function accountHoldVerdict({
   }
   // Room too old to schedule from never replaces the reset; the normal reading wait asks again.
   const room =
-    movedCut &&
+    (movedCut || !relaunched) &&
     reading &&
     fresh(cut.turnEndedAt ?? Number.NEGATIVE_INFINITY) &&
+    now - cut.resetsAt <= NATIVE_CHAT_USAGE_LIMIT_MAX_OVERDUE_MS &&
     now - reading.updatedAt <= NATIVE_CHAT_USAGE_LIMIT_MAX_OVERDUE_MS &&
-    rateLimitShowsRoom(reading)
+    reading.updatedAt > (hold.spentSeenAt ?? Number.NEGATIVE_INFINITY) &&
+    rateLimitShowsRoom(reading, reservePercent)
       ? reading.updatedAt
       : roomAt(account?.key, reading)
   // Room read since a relaunch outranks any earlier spending, as it does for a resetless cut.
-  if (relaunched && room !== undefined) {
+  if (room !== undefined) {
     hold.unknownReset = false
   }
   const heldTo = Math.max(
@@ -122,8 +129,8 @@ export function accountHoldVerdict({
     hold.heldUntil ?? cut.resetsAt,
     (hold.unknownReset && hold.spentSeenAt) || cut.resetsAt
   )
-  const roomReleases = room !== undefined && !hold.unknownReset && (awaitingRoom || room < heldTo)
-  const releasedByRoom = roomReleases && awaitingRoom
+  const roomReleases = room !== undefined && !hold.unknownReset && (awaitingRoom || room <= heldTo)
+  const releasedByRoom = roomReleases && (awaitingRoom || (!movedCut && !relaunched))
   const resetsAt = roomReleases ? room : heldTo
   let waitFrom = resetsAt + GRACE_MS
   if (!account && scope?.bootstrap && now >= waitFrom) {
@@ -136,9 +143,13 @@ export function accountHoldVerdict({
     resetsAt,
     unknownReset: hold.unknownReset === true,
     awaitingReading:
-      (account ? !fresh(resetsAt) : scope?.bootstrap !== undefined) &&
-      now >= waitFrom &&
-      now < waitFrom + READING_WAIT_MS,
+      (cut.reserve === true &&
+        (!reading ||
+          !fresh(cut.turnEndedAt ?? resetsAt) ||
+          !rateLimitShowsRoom(reading, reservePercent))) ||
+      ((account ? !fresh(resetsAt) : scope?.bootstrap !== undefined) &&
+        now >= waitFrom &&
+        (cut.reserve || now < waitFrom + READING_WAIT_MS)),
     awaitingRoom: awaitingRoom && room === undefined,
     releasedByRoom
   }

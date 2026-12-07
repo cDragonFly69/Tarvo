@@ -77,6 +77,14 @@ export function UsageOverviewPane(): React.JSX.Element {
         </div>
 
         <UsageOverviewFeedback data={data} />
+        {data.selectedProviders.some((p) => (p.missingUsageEvents ?? 0) > 0) ? (
+          <p className="my-4 text-sm text-muted-foreground">
+            {t(
+              't3Usage.source.antigravityScope',
+              'Antigravity totals cover Tavro-managed sessions only. Unreported tokens and costs are not estimated.'
+            )}
+          </p>
+        ) : null}
 
         {data.allProvidersKnown && !data.selectedOverview.hasAnyEnabledProvider ? (
           <div className="mt-4 rounded-lg border border-dashed border-border/60 bg-card/30 px-4 py-5">
@@ -129,6 +137,7 @@ export function UsageOverviewPane(): React.JSX.Element {
           </div>
         ) : data.selectedOverview.hasAnyEnabledProvider &&
           data.selectedOverview.hasAnyData &&
+          !data.hasOnlyUnreportedUsage &&
           !data.hasMixedFilters ? (
           <UsageOverview
             overview={data.selectedOverview}

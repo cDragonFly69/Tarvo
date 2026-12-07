@@ -14,9 +14,11 @@ export function NativeChatDividerRow({
       aria-label={label}
       className="flex items-center gap-3 py-2 text-xs text-chat-foreground-faint"
     >
-      <span className="h-px flex-1 bg-border" />
-      <span className="flex items-center gap-1">{children ?? label}</span>
-      <span className="h-px flex-1 bg-border" />
+      <span className="h-px min-w-6 flex-1 bg-border" />
+      <span className="flex min-w-0 max-w-[80%] items-center gap-1 text-center [overflow-wrap:anywhere]">
+        {children ?? label}
+      </span>
+      <span className="h-px min-w-6 flex-1 bg-border" />
     </div>
   )
 }

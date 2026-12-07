@@ -161,11 +161,11 @@ it('does not release a moved chat from room that predates its turn', async () =>
   expect(holds.ready('chat', cut, SWITCHED)).toBe(false)
 })
 
-it('leaves an unknown reset unknown when the chat never moved accounts', async () => {
+it('uses fresh recovered quota when the same account never supplied a reset', async () => {
   const holds = await attributed(HIT, reading({ usedPercent: 10, resetsAt: SWITCHED + 3_600_000 }))
   const cut = holds.withSwitchReset('chat', CUT)
-  expect(cut.resetsAt).toBeUndefined()
-  expect(holds.schedulable('chat', cut, SWITCHED + 20_000)).toBe(false)
+  expect(cut.resetsAt).toBe(SWITCHED + 5_000)
+  expect(holds.schedulable('chat', cut, SWITCHED + 20_000)).toBe(true)
 })
 
 it("a person's Stop withdraws the continue a switch gives an unknown-reset cut", async () => {
@@ -200,7 +200,7 @@ it('asks once for 100 resetless relaunched chats on the same account', async () 
   for (let index = 0; index < 100; index += 1) {
     const id = `chat-${index}`
     await holds.attribute(id, host, CUT, SWITCHED)
-    holds.askForRelaunchRoom(id, holds.withSwitchReset(id, CUT))
+    holds.refreshRecovery(id, holds.withSwitchReset(id, CUT))
   }
   expect(asked).toBe(1)
 })
@@ -228,9 +228,9 @@ it('retries a refused resetless relaunch read until it is accepted', async () =>
   } as unknown as Parameters<UsageLimitAccountHolds['attribute']>[1]
   await holds.attribute('chat', host, CUT, SWITCHED)
   const cut = holds.withSwitchReset('chat', CUT)
-  holds.askForRelaunchRoom('chat', cut)
-  holds.askForRelaunchRoom('chat', cut)
-  holds.askForRelaunchRoom('chat', cut)
+  holds.refreshRecovery('chat', cut)
+  holds.refreshRecovery('chat', cut)
+  holds.refreshRecovery('chat', cut)
   expect(asked).toBe(2)
 })
 
@@ -260,7 +260,7 @@ it('uses an existing account selection reading without starting another read', a
     }
   } as unknown as Parameters<UsageLimitAccountHolds['attribute']>[1]
   await holds.attribute('chat', host, CUT, SWITCHED)
-  holds.askForRelaunchRoom('chat', holds.withSwitchReset('chat', CUT), SWITCHED + 5_000)
+  holds.refreshRecovery('chat', holds.withSwitchReset('chat', CUT), SWITCHED + 5_000)
   expect(asked).toBe(0)
 })
 

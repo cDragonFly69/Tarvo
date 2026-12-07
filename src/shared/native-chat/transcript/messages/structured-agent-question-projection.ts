@@ -10,6 +10,7 @@ import type { NativeChatMessage } from '../../native-chat-types'
 import { projectStructuredItemToNativeChat } from '../../../agent-session/view/structured-agent-session-projection'
 import { readAgentJournalTurn } from '../../../agent-session/lifecycle/records/agent-session-turn-record'
 import type { NativeChatResolvedPrompt } from '../../input/questions/native-chat-resolution-receipt'
+import { positionsRevisedFrom } from '../../../agent-session/view/revised-in-place-lists'
 
 type Projection = { message: NativeChatMessage | null; questionKey: string | null }
 type ItemProjector = (item: AgentJournalRenderItem) => NativeChatMessage | null
@@ -225,7 +226,7 @@ function reuseQuestions(
     return null
   }
   let messages: NativeChatMessage[] | null = null
-  for (let index = 0; index < previous.items.length; index += 1) {
+  for (const index of positionsRevisedFrom(items, previous.items) ?? previous.items.keys()) {
     const before = previous.items[index]!
     const item = items[index]!
     if (before === item) {
@@ -273,10 +274,7 @@ export function createStructuredQuestionProjection(
   projectMessage: ItemProjector = projectStructuredItemToNativeChat
 ) {
   const projections = new WeakMap<AgentJournalRenderItem, Projection>()
-  const histories = new WeakMap<
-    readonly AgentJournalRenderItem[],
-    ReturnType<typeof projectQuestions>
-  >()
+  const histories = new WeakMap<readonly AgentJournalRenderItem[], QuestionTranscript>()
   const project = (item: AgentJournalRenderItem) => projectItem(item, projections, projectMessage)
   const transcript = (items: readonly AgentJournalRenderItem[]) => {
     let projection = histories.get(items)

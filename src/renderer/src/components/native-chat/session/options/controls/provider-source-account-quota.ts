@@ -1,0 +1,173 @@
+import type { Translate } from '@/i18n/use-translate'
+import { translate } from '@/i18n/i18n'
+import { HOST_SYSTEM_DEFAULT_USAGE_IDS } from '../../../../../../../shared/agent-accounts/host-system-default-usage'
+import { clampUsedPercent } from '../../../../../../../shared/agent-usage/display/usage-percentage-display'
+import type {
+  ProviderRateLimits,
+  RateLimitBucket,
+  RateLimitState,
+  RateLimitWindow
+} from '../../../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { subscriptionAccountId } from '../../../../../../../shared/cc-switch/cc-switch-subscriptions'
+import type { CcSwitchProvider } from '../../../../../../../shared/cc-switch/cc-switch-types'
+import type { GlobalSettings } from '../../../../../../../shared/settings/global-settings-types'
+import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
+
+const FIVE_HOUR_MINUTES = 300
+const WEEKLY_MINUTES = 60 * 24 * 7
+
+export type ProviderSourceQuotaItem = {
+  label: string
+  remainingPercent: number
+}
+
+export type ProviderSourceQuotaLine = readonly ProviderSourceQuotaItem[]
+
+function remainingPercentOf(window: Pick<RateLimitWindow, 'usedPercent'>): number {
+  return Math.max(0, Math.min(100, Math.round(100 - clampUsedPercent(window.usedPercent))))
+}
+
+function windowDurationLabel(windowMinutes: number, t: Translate): string {
+  if (windowMinutes === FIVE_HOUR_MINUTES) {
+    return t('modelRoute.quotaFiveHour', '5h')
+  }
+  if (windowMinutes === WEEKLY_MINUTES) {
+    return t('modelRoute.quotaWeekly', 'Weekly')
+  }
+  if (windowMinutes >= 60 && windowMinutes % 60 === 0) {
+    const hours = windowMinutes / 60
+    if (hours >= 24 && hours % 24 === 0) {
+      return `${hours / 24}d`
+    }
+    return `${hours}h`
+  }
+  return `${windowMinutes}m`
+}
+
+function shortAntigravityGroupLabel(rawGroup: string): string {
+  const normalized = rawGroup.trim().toLowerCase()
+  if (normalized === 'gemini models' || normalized === 'gemini') {
+    return 'Gemini'
+  }
+  if (
+    normalized === 'claude and gpt models' ||
+    normalized === 'claude/gpt' ||
+    normalized === 'claude / gpt'
+  ) {
+    return 'Claude/GPT'
+  }
+  return rawGroup.trim()
+}
+
+function formatAntigravityBucketLines(
+  buckets: readonly RateLimitBucket[],
+  t: Translate
+): ProviderSourceQuotaLine[] {
+  const grouped = new Map<string, ProviderSourceQuotaItem[]>()
+  for (const bucket of buckets) {
+    const [rawGroup, rawSuffix] = bucket.name.split('·').map((part) => part.trim())
+    const groupLabel = shortAntigravityGroupLabel(rawGroup || bucket.name)
+    const duration =
+      rawSuffix?.toLowerCase() === 'weekly'
+        ? t('modelRoute.quotaWeekly', 'Weekly')
+        : rawSuffix?.toLowerCase() === '5h'
+          ? t('modelRoute.quotaFiveHour', '5h')
+          : windowDurationLabel(bucket.windowMinutes, t)
+    const entry: ProviderSourceQuotaItem = {
+      label: `${groupLabel} ${duration}`,
+      remainingPercent: remainingPercentOf(bucket)
+    }
+    const existing = grouped.get(groupLabel)
+    if (existing) {
+      existing.push(entry)
+    } else {
+      grouped.set(groupLabel, [entry])
+    }
+  }
+  return [...grouped.values()]
+}
+
+export function formatProviderRateLimitsQuotaLines(
+  reading: ProviderRateLimits | null | undefined,
+  t: Translate = translate
+): ProviderSourceQuotaLine[] {
+  // Keep cached windows visible through transient refresh errors (applyStalePolicy retains them).
+  if (!reading || reading.status === 'unavailable') {
+    return []
+  }
+  if (reading.provider === 'antigravity' && reading.buckets && reading.buckets.length > 0) {
+    return formatAntigravityBucketLines(reading.buckets, t)
+  }
+  const items: ProviderSourceQuotaItem[] = []
+  if (reading.session) {
+    items.push({
+      label: windowDurationLabel(reading.session.windowMinutes, t),
+      remainingPercent: remainingPercentOf(reading.session)
+    })
+  }
+  if (reading.weekly) {
+    items.push({
+      label: windowDurationLabel(reading.weekly.windowMinutes, t),
+      remainingPercent: remainingPercentOf(reading.weekly)
+    })
+  }
+  if (items.length === 0 && reading.buckets && reading.buckets.length > 0) {
+    for (const bucket of reading.buckets) {
+      items.push({
+        label: bucket.name,
+        remainingPercent: remainingPercentOf(bucket)
+      })
+    }
+  }
+  return items.length > 0 ? [items] : []
+}
+
+export function resolveProviderSourceRateLimits(args: {
+  app: ModelRouteClientApp
+  provider?: CcSwitchProvider
+  rateLimits: RateLimitState | null | undefined
+  settings?: Pick<
+    GlobalSettings,
+    'activeClaudeManagedAccountId' | 'activeCodexManagedAccountId'
+  > | null
+}): ProviderRateLimits | null {
+  const { app, provider, rateLimits, settings } = args
+  if (!rateLimits) {
+    return null
+  }
+  // API-key providers do not carry subscription quota windows.
+  if (provider && !provider.subscription) {
+    return null
+  }
+  if (app === 'antigravity') {
+    if (!provider || provider.current) {
+      return rateLimits.antigravity ?? null
+    }
+    return null
+  }
+  const activeReading = app === 'claude' ? rateLimits.claude : rateLimits.codex
+  if (!provider) {
+    return activeReading
+  }
+  const accountId = subscriptionAccountId(provider.id)
+  const activeAccountId =
+    app === 'claude'
+      ? (settings?.activeClaudeManagedAccountId ?? null)
+      : (settings?.activeCodexManagedAccountId ?? null)
+  const readingAccountId = activeReading?.usageMetadata?.readingAccount?.accountId
+  const matchesActive =
+    provider.current ||
+    (accountId === 'system' && activeAccountId === null) ||
+    (accountId !== undefined && accountId === activeAccountId) ||
+    (accountId !== undefined && readingAccountId === accountId)
+  if (matchesActive) {
+    return activeReading
+  }
+  if (!accountId) {
+    return null
+  }
+  const inactiveList =
+    app === 'claude' ? rateLimits.inactiveClaudeAccounts : rateLimits.inactiveCodexAccounts
+  const lookupAccountId = accountId === 'system' ? HOST_SYSTEM_DEFAULT_USAGE_IDS[app] : accountId
+  return inactiveList.find((entry) => entry.accountId === lookupAccountId)?.rateLimits ?? null
+}

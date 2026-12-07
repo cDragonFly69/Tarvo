@@ -1,9 +1,8 @@
-// The one switch for MCP servers in Tavro: off until the feature ships. `TAVRO_MCP_SERVERS=1` turns it
-// on for a dev build, tavrod or `tavro serve`; read on every call so the host's own env decides.
+// MCP servers ship enabled; an execution host can explicitly opt out with TAVRO_MCP_SERVERS=0.
 import { McpServersError } from './mcp-servers-error'
 
 export function isMcpServersFeatureEnabled(): boolean {
-  return process.env.TAVRO_MCP_SERVERS === '1'
+  return process.env.TAVRO_MCP_SERVERS !== '0'
 }
 
 export function assertMcpServersFeatureEnabled(): void {

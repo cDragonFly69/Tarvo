@@ -233,6 +233,7 @@ export function RuntimeEnvironmentsPane({
           rechecking={isLoading}
           onChanged={reloadAll}
           onPasteAccessLink={(trigger) => setDialog('add', trigger)}
+          onInstallViaSsh={() => setDialog('install')}
         />
       </div>
 

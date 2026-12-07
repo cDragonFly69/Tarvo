@@ -1,0 +1,70 @@
+{
+  "at": "2026-12-04T03:39:25.264525+00:00",
+  "targetedTypeAwareLint": "passed",
+  "rescoredAnswers": 2,
+  "rescoringMatches": true,
+  "clientAnswerMatchesExpected": true,
+  "modelAndEffortVerifiedInNativeRollout": true,
+  "uniqueResetExperimentModelResponses": 6,
+  "budgetOfflineChecksPassed": 4,
+  "pythonSyntax": "passed",
+  "sensitiveValueScan": "passed: exact account identity and credential values plus token patterns absent",
+  "reportLinks": "passed",
+  "gitDiffCheck": "passed",
+  "partialMatrixExplicit": true,
+  "systemConfigurationUnchanged": true,
+  "temporaryCredentialsRemoved": true,
+  "gate": {
+    "status": "failed",
+    "command": "PATH=/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin:$PATH TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1 --maxWorkers=2",
+    "exitCode": 1,
+    "durationSeconds": 46.9,
+    "checks": 42,
+    "failedChecks": 24,
+    "changedFilesAtStart": 311,
+    "typecheck": "passed: node, web, CLI and bot eval configurations",
+    "relatedTests": {
+      "passed": 82,
+      "failed": 5,
+      "filesPassed": 17,
+      "filesFailed": 3
+    },
+    "unitTestFailures": [
+      {
+        "file": "src/main/bots/bot-run-turn-watch.test.ts",
+        "count": 1,
+        "reason": "Expected message lacks the trailing period present in the result."
+      },
+      {
+        "file": "src/main/cc-switch/cc-switch-protocol-bridge.test.ts",
+        "count": 2,
+        "reason": "Loopback server start failed: Is port 0 in use?"
+      },
+      {
+        "file": "src/main/cc-switch/cc-switch-protocol-replay.test.ts",
+        "count": 2,
+        "reason": "Loopback server start failed: Is port 0 in use?"
+      }
+    ],
+    "failureSummary": "✗ 24 of 42 check(s) failed in 46.9s: format, oxlint, agent-status-map-ratchet, daemon-blocking-call-ratchet, changed-code quality, layout-writer-ratchets, legacy-relay-fence-ratchet, main-sync-fs-ratchet, main-blocking-api-ratchet, max-lines-ratchet, unit tests, main-sync-spawn-ratchet, recurring-timer-ratchet, repo-host-read-ratchet, workspace-record-read-ratchet, zod-prefer-lazy-ratchet, localization coverage, main-blocking-helper-ratchet, localization catalogs, test file runners, dead design-system classes, import boundaries, localization extraction, react-compiler-compat-ratchet",
+    "ownFileMentions": [],
+    "rawOutputSha256": "13853ad6592aae6114cad3192f81f7d9575a71ecfac4729ce5c5fcded1a8095d",
+    "rawOutputPath": ".dravion/subscription-quota-probe/gate-astra-reset-final.txt",
+    "scope": "Shared-workspace gate. The initial generic assertion in this experiment script was replaced by runtime validation; the final gate contains no findings naming the experiment scripts or reports. Other workspace checks remain failing; no unrelated code was changed."
+  },
+  "jsonFilesParsed": 15,
+  "clientHistorySchemaOffline": {
+    "savedClientHistoryParsed": true,
+    "evidencePreserved": true,
+    "invalidWorkingFlagRejected": true,
+    "modelRequestsSent": 0
+  },
+  "clientSampleQualityScope": "Expected answer was present in prompt; smoke test only, not independent reasoning quality.",
+  "sourceSha256": {
+    "config/scripts/diagnostics/context-quality/run-subscription-quota.mts": "db94f7eac7eae43439be7784db0a49aa87d28a213374c6237ec2d24bbfa7464a",
+    "config/scripts/diagnostics/context-quality/run-tavro-subscription-sample.mts": "b0d4d7e01a4eeca676c3344f92ff02671ac0a60e2d018e3be1e50c8f5b2ea5ef",
+    "config/scripts/diagnostics/context-quality/subscription-quota-read.mts": "317176feecc90bec155a06de5f76a76fdfeb0999e8d69bee25a9a631fbe31753",
+    "config/scripts/diagnostics/context-quality/summarize-subscription-quota.py": "e19e0fe3f04ddb61cf69c8404c337ad33127b95573c123cf8ec268cf1d8bb7df",
+    "config/scripts/diagnostics/context-quality/tavro-subscription-profile.mts": "64ced6af7ef9bbc75921d7100c9c20c1b233117afa8eed00c626634be4efdba0"
+  }
+}

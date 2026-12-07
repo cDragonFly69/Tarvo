@@ -12,18 +12,16 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useAppStore } from '../../../../store/index'
 import { getProjectHostSetupProjectionFromState } from '../../../../store/projects/project-host-setup-selector'
-import { cn } from '../../../../lib/class-names'
-import { Button } from '../../../ui/button'
 import { Label } from '../../../ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../ui/select'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
-import { SettingsBadge } from '../../form-controls/SettingsFormControls'
 import { matchesSettingsSearch, type SettingsSearchEntry } from '../../search/settings-search'
 
 import { useTranslate } from '@/i18n/use-translate'
 import { translateExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
 import { buildSetupHostOptions, getSetupStateLabel } from './repository-host-setup-options'
 import { RepositoryHostSetupActions } from './RepositoryHostSetupActions'
+import { RepositoryHostSetupRow } from './RepositoryHostSetupRow'
 import {
   selectRuntimeAwareSshStatus,
   selectRuntimeAwareSshTargetLabel
@@ -75,6 +73,7 @@ export function RepositoryHostSetupsSection({
   const setupProjectExistingFolder = useAppStore((state) => state.setupProjectExistingFolder)
   const setupProjectClone = useAppStore((state) => state.setupProjectClone)
   const createProjectHostSetup = useAppStore((state) => state.createProjectHostSetup)
+  const updateProjectHostSetup = useAppStore((state) => state.updateProjectHostSetup)
   const deleteProjectHostSetup = useAppStore((state) => state.deleteProjectHostSetup)
   const repos = useAppStore((state) => state.repos)
   const sshTargetLabels = useAppStore((state) => state.sshTargetLabels)
@@ -148,6 +147,7 @@ export function RepositoryHostSetupsSection({
   )
   const hostOptionById = new Map(hostOptions.map((option) => [option.id, option]))
   const [deletingSetupId, setDeletingSetupId] = useState<string | null>(null)
+  const [editingSetupId, setEditingSetupId] = useState<string | null>(null)
   // Split clones share project IDs but need independent selections.
   const selectionKey = settingsSelectionKey ?? selectedProjectHostSetup?.projectId
   // Switch hosts within the project pane through ephemeral per-entry selection.
@@ -162,7 +162,7 @@ export function RepositoryHostSetupsSection({
     }
   }
   if (
-    (projectHostSetups.length <= 1 && setupHostOptions.length === 0) ||
+    (projectHostSetups.length === 0 && setupHostOptions.length === 0) ||
     (!forceVisible && !matchesSettingsSearch(searchQuery, searchEntries))
   ) {
     return null
@@ -308,71 +308,38 @@ export function RepositoryHostSetupsSection({
                 )
               : hostLabel(setup.hostId)
           const isCurrentSetup = setup.id === selectedProjectHostSetup?.id
+          const isEditingSetup = editingSetupId === setup.id
           const canOpenSetup = setup.repoId.trim().length > 0
           const canRemoveSetup = !canOpenSetup && deletingSetupId !== setup.id
+          const canEditSetup =
+            runtimeOwnerReachable &&
+            !runtimeOwnerWorkspaceWindowClosed &&
+            !runtimeOwnerRuntimeUnavailable
           return (
-            <div
+            <RepositoryHostSetupRow
               key={setup.id}
-              data-current={isCurrentSetup ? 'true' : undefined}
-              className={cn(
-                'flex w-full items-start gap-3 px-3 py-2.5 text-left transition-colors',
-                isCurrentSetup ? 'bg-accent' : ''
-              )}
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="truncate text-sm font-medium">{setupHostLabel}</span>
-                  <SettingsBadge tone={setupReady ? 'accent' : 'muted'}>
-                    {setupStateLabel}
-                  </SettingsBadge>
-                </div>
-                <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
-                  {setup.path ||
-                    t('auto.components.settings.RepositoryPane.setupPathPending', 'Path pending')}
-                </p>
-                {runtimeOwnerWorkspaceWindowClosed ? (
-                  // RPC cannot open a remote desktop window; direct users to the owning host.
-                  <p className="mt-1 text-[11px] text-muted-foreground">
-                    {t(
-                      'auto.components.settings.RepositoryPane.hostWorkspaceWindowClosedHelp',
-                      'The server is reachable but its Tavro window is closed. Open Tavro on {{value0}} to use this setup.',
-                      { value0: runtimeOwnerHostLabel }
-                    )}
-                  </p>
-                ) : null}
-              </div>
-              {isCurrentSetup ? (
-                <SettingsBadge>
-                  {t('auto.components.settings.RepositoryPane.currentSetup', 'Current')}
-                </SettingsBadge>
-              ) : null}
-              {!isCurrentSetup && canOpenSetup ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    selectSetup(setup)
-                  }}
-                >
-                  {t('auto.components.settings.RepositoryPane.openSetup', 'Open')}
-                </Button>
-              ) : null}
-              {canRemoveSetup ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={async () => {
-                    setDeletingSetupId(setup.id)
-                    await deleteProjectHostSetup({ setupId: setup.id, hostId: setup.hostId })
-                    setDeletingSetupId(null)
-                  }}
-                >
-                  {t('auto.components.settings.RepositoryPane.removeSetup', 'Remove')}
-                </Button>
-              ) : null}
-            </div>
+              setup={setup}
+              defaultDisplayName={repo.displayName}
+              setupHostLabel={setupHostLabel}
+              setupStateLabel={setupStateLabel}
+              setupReady={setupReady}
+              isCurrentSetup={isCurrentSetup}
+              isEditingSetup={isEditingSetup}
+              canEditSetup={canEditSetup}
+              canOpenSetup={canOpenSetup}
+              canRemoveSetup={canRemoveSetup}
+              runtimeOwnerWorkspaceWindowClosed={runtimeOwnerWorkspaceWindowClosed}
+              runtimeOwnerHostLabel={runtimeOwnerHostLabel}
+              onEdit={() => setEditingSetupId(setup.id)}
+              onCloseEdit={() => setEditingSetupId(null)}
+              onSaveEdit={updateProjectHostSetup}
+              onOpen={() => selectSetup(setup)}
+              onRemove={async () => {
+                setDeletingSetupId(setup.id)
+                await deleteProjectHostSetup({ setupId: setup.id, hostId: setup.hostId })
+                setDeletingSetupId(null)
+              }}
+            />
           )
         })}
       </div>

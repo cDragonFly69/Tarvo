@@ -1,0 +1,40 @@
+{
+  "tavroPreparations": [
+    {
+      "startedAt": "2026-12-04T03:16:38.791Z",
+      "finishedAt": "2026-12-04T03:16:41.512Z",
+      "requestSent": false,
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: {\"ok\":false,\"refusal\":{\"code\":\"agent_session_operation_invalid\",\"message\":\"Tavro cannot open a structured agent chat for this workspace.\",\"details\":{\"reason\":\"requestMalformed\"}}}"
+      ],
+      "appClosed": true,
+      "systemConfigAndAuthUnchanged": true,
+      "hiddenAtEnd": null
+    },
+    {
+      "startedAt": "2026-12-04T03:18:51.577Z",
+      "finishedAt": "2026-12-04T03:19:06.716Z",
+      "requestSent": false,
+      "errors": [],
+      "appClosed": true,
+      "systemConfigAndAuthUnchanged": true,
+      "hiddenAtEnd": true
+    }
+  ],
+  "codexApp": {
+    "installedVersion": "26.1120.50957",
+    "uiAutomation": "blocked by tool: Computer Use is not allowed to use the app com.openai.codex for safety reasons.",
+    "chatToolSupportedEffortsForAstra": ["xhigh", "max", "ultra"],
+    "chatToolPerThreadAccountOrProviderParameter": false,
+    "globalAccountChangeAllowed": false,
+    "modelRequestSent": false,
+    "separateSubscriptionWindowCreated": false
+  },
+  "subagent": {
+    "requested": true,
+    "sampleStarted": false,
+    "reason": "Cumulative weekly quota stop threshold reached after the Tavro direct sample.",
+    "configurationAcceptedByInstalledCliStrictParser": true,
+    "executionBehaviorValidated": false
+  }
+}

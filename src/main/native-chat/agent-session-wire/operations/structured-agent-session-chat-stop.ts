@@ -228,7 +228,8 @@ export function mutateWithChatStop<TValue>(
               ctx,
               noteTurnId ?? envelope.clientOperationId,
               { kind: 'status', text: STOP_NOTE_CANCELLATION_REQUESTED },
-              target.turnScope
+              target.turnScope,
+              noteTurnId ?? undefined
             )
           }
         : {})

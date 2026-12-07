@@ -1,7 +1,7 @@
 import { NativeChatComposerDraftNotSavedIcon } from '../../drafts/NativeChatComposerDraftNotSavedIcon'
 import { NativeChatRoomContext } from '../../native-chat-room-context'
 import { memo, useContext } from 'react'
-import { ArrowUp, CornerDownRight, ListEnd, Loader2, Save } from 'lucide-react'
+import { ArrowUp, CornerDownRight, ListEnd, Square, Play, Save } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -23,11 +23,13 @@ import { NativeChatComposerGoalChip } from './NativeChatComposerGoalChip'
 import { NativeChatComposerPrimaryButton } from './NativeChatComposerPrimaryButton'
 import { NativeChatAttachButton } from './NativeChatAttachButton'
 import { ClaudeLeakProtectionChip } from './ClaudeLeakProtectionChip'
+import { DshPurgeChip } from './DshPurgeChip'
 import { NativeChatDictationButton } from './NativeChatDictationButton'
 import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
 import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
 import type { NativeChatOptionPickerRequest } from '../../session/options/controls/native-chat-option-picker-request'
 import type { NativeChatSteerChordPreview } from '../../../../../../shared/native-chat/input/composer/use-native-chat-steer-chord-preview'
+import type { NativeChatComposerResume } from '../native-chat-composer-types'
 
 export type NativeChatComposerActionsProps = {
   editSession?: { cancel: () => void }
@@ -56,6 +58,7 @@ export type NativeChatComposerActionsProps = {
   steerPreview?: NativeChatSteerChordPreview | null
   onSteerPreview?: () => void
   onStop?: () => void
+  resume?: NativeChatComposerResume
   sessionOptionsSurface: SessionOptionsSurface | null
   sessionOptionsSnapshot: SessionOptionDescriptor[]
   sessionOptionsPickerRequest?: NativeChatOptionPickerRequest | null
@@ -96,6 +99,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   steerPreview = null,
   onSteerPreview,
   onStop,
+  resume,
   sessionOptionsSurface,
   sessionOptionsSnapshot,
   sessionOptionsPickerRequest,
@@ -114,13 +118,17 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
     focusComposer
   })
   // Like Enter, a typed draft sends while the agent works; Esc still stops.
-  const stops = isWorking && !hasDraft
+  const resumes = resume !== undefined && !editSession
+  const stops = !resumes && isWorking && !hasDraft
+  const primaryDisabled = resumes ? resume.disabled : sendDisabled || (stops && isStopping)
   const handleCriticalAction = (event: React.MouseEvent<HTMLButtonElement>): void => {
     // Ignore a double-click’s second press after Send becomes Stop so it cannot cancel the newly started turn.
     if (event.detail > 1) {
       return
     }
-    if (stops) {
+    if (resumes) {
+      resume.run()
+    } else if (stops) {
       onStop?.()
     } else {
       onSend()
@@ -129,7 +137,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   const sendReason = stops ? null : (sendBlockedReason ?? null)
   const sendHint =
     sendReason ??
-    (!stops && alternateSend
+    (!stops && !resumes && alternateSend
       ? alternateSend === 'steer'
         ? t('components.native-chat.composer.alternateSteerHint', '{{shortcut}} to steer', {
             shortcut: getScreenSubmitShortcutLabel()
@@ -146,13 +154,17 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
         : t('components.native-chat.composer.previewSteerQueued', 'Steer queued')
   const sendLabel = editSession
     ? t('components.native-chat.queuedMessages.save', 'Save')
-    : stops
-      ? isStopping
-        ? t('components.native-chat.status.stopping', 'Stopping…')
-        : t('components.native-chat.stop', 'Stop the agent')
-      : (sendReason ?? t('components.native-chat.composer.send', 'Send'))
+    : resumes
+      ? resume.pending
+        ? t('components.native-chat.composer.resuming', 'Continuing…')
+        : t('components.native-chat.composer.resume', 'Continue unfinished task')
+      : stops
+        ? isStopping
+          ? t('components.native-chat.composer.pausing', 'Pausing…')
+          : t('components.native-chat.composer.pause', 'Pause task')
+        : (sendReason ?? t('components.native-chat.composer.send', 'Send'))
   const showSteerPreview =
-    steerPreview && !editSession && (steerPreview === 'steer-queued' || !sendDisabled)
+    !resumes && steerPreview && !editSession && (steerPreview === 'steer-queued' || !sendDisabled)
   const sendButton = editSession ? (
     <Button
       type="button"
@@ -163,9 +175,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       onMouseDown={(event) => event.preventDefault()}
       onClick={handleCriticalAction}
     >
-      <span data-composer-primary-label>
-        {t('components.native-chat.queuedMessages.save', 'Save')}
-      </span>
+      <span data-composer-primary-label>{sendLabel}</span>
       <span data-composer-primary-icon aria-hidden="true" className="hidden">
         <Save className="size-4" />
       </span>
@@ -173,21 +183,27 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   ) : (
     <NativeChatComposerPrimaryButton
       data-native-chat-critical-action={stops ? 'stop' : undefined}
-      actionState={stops ? (isStopping ? 'stopping' : 'stop') : 'send'}
+      actionState={
+        resumes
+          ? resume.pending
+            ? 'resuming'
+            : 'resume'
+          : stops
+            ? isStopping
+              ? 'stopping'
+              : 'stop'
+            : 'send'
+      }
       focusComposer={focusComposer}
       aria-label={sendLabel}
-      disabled={sendDisabled || (stops && isStopping)}
+      disabled={primaryDisabled}
+      aria-busy={resumes ? resume.pending : stops && isStopping}
       onClick={handleCriticalAction}
     >
-      {stops ? (
-        isStopping ? (
-          <Loader2 className="size-4 animate-spin motion-reduce:animate-none" strokeWidth={2.25} />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="size-[11px] rounded-[2.5px] bg-current transition-transform duration-150"
-          />
-        )
+      {resumes ? (
+        <Play className="size-4 fill-current" />
+      ) : stops ? (
+        <Square className="size-3.5 fill-current" />
       ) : (
         <ArrowUp className="size-4" strokeWidth={2.25} />
       )}
@@ -235,6 +251,16 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
             priority: 4,
             content: <ClaudeLeakProtectionChip />,
             overflow: () => <ClaudeLeakProtectionChip />
+          }
+        ]
+      : []),
+    ...(agent === 'dsh'
+      ? [
+          {
+            id: 'dsh-purge',
+            priority: 4,
+            content: <DshPurgeChip agent={agent} />,
+            overflow: () => <DshPurgeChip agent={agent} />
           }
         ]
       : []),
@@ -325,7 +351,36 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
     <NativeChatComposerToolbar
       left={left}
       focusComposer={focusComposer}
-      right={right}
+      right={
+        resumes && hasDraft
+          ? [
+              ...right,
+              {
+                id: 'send-draft',
+                priority: 3,
+                content: (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon-sm"
+                        disabled={sendDisabled || resume.pending}
+                        aria-label={t('components.native-chat.composer.send', 'Send')}
+                        onClick={onSend}
+                      >
+                        <ArrowUp />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" sideOffset={4}>
+                      {t('components.native-chat.composer.send', 'Send')}
+                    </TooltipContent>
+                  </Tooltip>
+                )
+              }
+            ]
+          : right
+      }
       primary={
         <Tooltip>
           <TooltipTrigger asChild>
@@ -347,7 +402,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
                   <CornerDownRight className="size-4" strokeWidth={2.15} />
                 )}
               </NativeChatComposerPrimaryButton>
-            ) : sendDisabled || (!editSession && stops && isStopping) ? (
+            ) : primaryDisabled ? (
               // Disabled buttons have no pointer events; the wrapper keeps their reason reachable.
               <span className="inline-flex">{sendButton}</span>
             ) : (

@@ -6,6 +6,18 @@ import {
 } from '../../../../../../shared/agent-session/failures/agent-session-failure-copy'
 
 export const USAGE_LIMIT_PIECES = {
+  usageReserveReached: (values) =>
+    translate(
+      'components.native-chat.failureWords.usageReserveReached',
+      COPY.usageReserveReached,
+      values
+    ),
+  usageCheckFailed: (values) =>
+    translate(
+      'components.native-chat.failureWords.usageCheckFailed',
+      COPY.usageCheckFailed,
+      values
+    ),
   usageLimitReached: (values) =>
     translate(
       'components.native-chat.failureWords.usageLimitReached',

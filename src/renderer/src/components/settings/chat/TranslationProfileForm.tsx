@@ -14,7 +14,7 @@ import {
   type TranslationProfile,
   type TranslationProfileInput,
   type TranslationProtocol
-} from '../../../../../shared/dravion-tools/chat-translation-contract'
+} from '../../../../../shared/tavro-tools/chat-translation-contract'
 
 const protocolLabels: Record<TranslationProtocol, string> = {
   'openai-compatible': 'Chat Completions',

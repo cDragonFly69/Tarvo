@@ -1,5 +1,4 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { Button } from '@/components/ui/button'
 import { CommandEmpty, CommandGroup, CommandItem } from '@/components/ui/command'
 import { ModelPicker, ModelPickerItem } from '@/components/ui/model-picker'
 import { nativeChatModelDescription } from './native-chat-model-description'
@@ -229,21 +228,10 @@ export function NativeChatModelCombobox({
       }
     >
       <CommandEmpty>
-        {!searching && !catalogRows.length && brandBrowser?.emptyState ? (
-          brandBrowser.emptyState
-        ) : brandBrowser?.refreshing && !catalogRows.length ? (
+        {brandBrowser?.refreshing && !catalogRows.length ? (
           <span role="status">
             {t('modelRoute.loadingProviderModels', 'Fetching provider models…')}
           </span>
-        ) : !searching && !listed.length && !needsUpdate.length && brandBrowser?.onBrowseSources ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => brandBrowser.onBrowseSources?.()}
-          >
-            {t('modelRoute.chooseBrandSource', 'Choose a source for this provider')}
-          </Button>
         ) : (
           t('components.native-chat.composer.noModelsMatch', 'No models match your search.')
         )}

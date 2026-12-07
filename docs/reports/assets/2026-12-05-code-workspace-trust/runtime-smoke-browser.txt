@@ -1,0 +1,47 @@
+Command: node docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs docs/reports/assets/2026-12-05-code-workspace-trust /Users/dragonfly/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+{
+  "startedUtc": "2026-12-05T12:36:48.060629+00:00",
+  "finishedUtc": "2026-12-05T12:37:17.362976+00:00",
+  "command": [
+    "node",
+    "docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs",
+    "docs/reports/assets/2026-12-05-code-workspace-trust",
+    "/Users/dragonfly/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 240,
+  "elapsedSeconds": 29.301,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+{
+  "viewport": {
+    "width": 1440,
+    "height": 960
+  },
+  "checks": [
+    "First open remains restricted; no automatic grant",
+    "Native trust confirmation enables the terminal and removes the restricted banner"
+  ],
+  "browserVersion": "151.0.7922.34",
+  "firstOrigin": "http://127.0.0.1:50092",
+  "restartedOrigin": "http://127.0.0.1:50092",
+  "passed": false,
+  "error": "locator.click: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.quick-input-widget').getByRole('option').filter({ hasText: 'Workspaces: Manage Workspace Trust' }).first()\u001b[22m\n\n    at palette (/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs:115:75)\n    at async file:///Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs:139:3",
+  "cleanupErrors": [],
+  "remainingSupervisors": [],
+  "temporaryRemoved": true
+}
+

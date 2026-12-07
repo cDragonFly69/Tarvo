@@ -1,0 +1,606 @@
+{
+  "node": "v24.22.3",
+  "methodology": "Real worker_threads postMessage; synthetic reports created inside the worker. Transfer time includes encode and clone plus scheduling, excludes disk scan, persistence and worker startup. 100 sessions; unchanged and one-session correction. Heap is main end-minus-start, not peak or App RSS.",
+  "measurements": [
+    {
+      "count": 1000,
+      "mode": "before",
+      "repetition": 0,
+      "transferMs": 0.9869999999999948,
+      "encodeMs": 0.0004589999999780048,
+      "reconcileMs": 0.07250000000001933,
+      "heapEndDeltaMiB": 0.48995208740234375,
+      "payloadBytes": 401366
+    },
+    {
+      "count": 1000,
+      "mode": "before",
+      "repetition": 1,
+      "transferMs": 2.1193329999999833,
+      "encodeMs": 0.0006249999999852207,
+      "reconcileMs": 0.0036659999999812953,
+      "heapEndDeltaMiB": 0.48038482666015625,
+      "payloadBytes": 401366
+    },
+    {
+      "count": 1000,
+      "mode": "before",
+      "repetition": 2,
+      "transferMs": 1.3476249999999936,
+      "encodeMs": 0.00045800000000895125,
+      "reconcileMs": 0.003250000000008413,
+      "heapEndDeltaMiB": 0.48088836669921875,
+      "payloadBytes": 401366
+    },
+    {
+      "count": 1000,
+      "mode": "before",
+      "repetition": 3,
+      "transferMs": 1.9181660000000136,
+      "encodeMs": 0.0004590000000064265,
+      "reconcileMs": 0.004415999999991982,
+      "heapEndDeltaMiB": 0.4811553955078125,
+      "payloadBytes": 401366
+    },
+    {
+      "count": 1000,
+      "mode": "before",
+      "repetition": 4,
+      "transferMs": 2.309415999999999,
+      "encodeMs": 0.0012080000000196378,
+      "reconcileMs": 0.005750000000006139,
+      "heapEndDeltaMiB": 0.4801025390625,
+      "payloadBytes": 401366
+    },
+    {
+      "count": 1000,
+      "mode": "after-cold",
+      "repetition": 0,
+      "transferMs": 4.397458999999998,
+      "encodeMs": 1.034165999999999,
+      "reconcileMs": 0.11508299999999849,
+      "heapEndDeltaMiB": 0.5478286743164062,
+      "payloadBytes": 409688
+    },
+    {
+      "count": 1000,
+      "mode": "after-cold",
+      "repetition": 1,
+      "transferMs": 2.7187079999999924,
+      "encodeMs": 0.9212909999999965,
+      "reconcileMs": 0.06150000000002365,
+      "heapEndDeltaMiB": 0.5502243041992188,
+      "payloadBytes": 409688
+    },
+    {
+      "count": 1000,
+      "mode": "after-cold",
+      "repetition": 2,
+      "transferMs": 2.01316700000001,
+      "encodeMs": 0.6304170000000227,
+      "reconcileMs": 0.050208999999995285,
+      "heapEndDeltaMiB": 1.0395355224609375,
+      "payloadBytes": 409688
+    },
+    {
+      "count": 1000,
+      "mode": "after-cold",
+      "repetition": 3,
+      "transferMs": 2.621667000000002,
+      "encodeMs": 0.8027500000000032,
+      "reconcileMs": 0.04974999999998886,
+      "heapEndDeltaMiB": 0.5397415161132812,
+      "payloadBytes": 409688
+    },
+    {
+      "count": 1000,
+      "mode": "after-cold",
+      "repetition": 4,
+      "transferMs": 4.196832999999998,
+      "encodeMs": 0.8482079999999996,
+      "reconcileMs": 0.09554200000002311,
+      "heapEndDeltaMiB": 0.5394973754882812,
+      "payloadBytes": 409688
+    },
+    {
+      "count": 1000,
+      "mode": "after-unchanged",
+      "repetition": 0,
+      "transferMs": 1.8644590000000107,
+      "encodeMs": 0.6616659999999968,
+      "reconcileMs": 0.17587499999999068,
+      "heapEndDeltaMiB": 0.0786590576171875,
+      "payloadBytes": 8357
+    },
+    {
+      "count": 1000,
+      "mode": "after-unchanged",
+      "repetition": 1,
+      "transferMs": 2.028415999999993,
+      "encodeMs": 0.7595829999999921,
+      "reconcileMs": 0.1923749999999984,
+      "heapEndDeltaMiB": 0.08126068115234375,
+      "payloadBytes": 8357
+    },
+    {
+      "count": 1000,
+      "mode": "after-unchanged",
+      "repetition": 2,
+      "transferMs": 1.070333000000005,
+      "encodeMs": 0.5423749999999927,
+      "reconcileMs": 0.045874999999995225,
+      "heapEndDeltaMiB": 0.07785797119140625,
+      "payloadBytes": 8357
+    },
+    {
+      "count": 1000,
+      "mode": "after-unchanged",
+      "repetition": 3,
+      "transferMs": 1.6159580000000062,
+      "encodeMs": 0.555624999999992,
+      "reconcileMs": 0.07970899999997982,
+      "heapEndDeltaMiB": 0.0784912109375,
+      "payloadBytes": 8357
+    },
+    {
+      "count": 1000,
+      "mode": "after-unchanged",
+      "repetition": 4,
+      "transferMs": 0.7013749999999845,
+      "encodeMs": 0.5627920000000017,
+      "reconcileMs": 0.03483399999998937,
+      "heapEndDeltaMiB": 0.083984375,
+      "payloadBytes": 8357
+    },
+    {
+      "count": 1000,
+      "mode": "after-change",
+      "repetition": 0,
+      "transferMs": 0.8993340000000103,
+      "encodeMs": 0.5492499999999723,
+      "reconcileMs": 0.06920900000000074,
+      "heapEndDeltaMiB": 0.0828399658203125,
+      "payloadBytes": 12410
+    },
+    {
+      "count": 1000,
+      "mode": "after-change",
+      "repetition": 1,
+      "transferMs": 1.4742499999999836,
+      "encodeMs": 0.6555409999999995,
+      "reconcileMs": 0.03458299999999781,
+      "heapEndDeltaMiB": 0.08840179443359375,
+      "payloadBytes": 12410
+    },
+    {
+      "count": 1000,
+      "mode": "after-change",
+      "repetition": 2,
+      "transferMs": 2.245042000000012,
+      "encodeMs": 0.8747500000000059,
+      "reconcileMs": 0.03712500000000318,
+      "heapEndDeltaMiB": 0.0813140869140625,
+      "payloadBytes": 12410
+    },
+    {
+      "count": 1000,
+      "mode": "after-change",
+      "repetition": 3,
+      "transferMs": 1.411958999999996,
+      "encodeMs": 1.0853330000000199,
+      "reconcileMs": 0.04275000000001228,
+      "heapEndDeltaMiB": 0.0824432373046875,
+      "payloadBytes": 12410
+    },
+    {
+      "count": 1000,
+      "mode": "after-change",
+      "repetition": 4,
+      "transferMs": 2.8086669999999856,
+      "encodeMs": 1.1461669999999913,
+      "reconcileMs": 0.049000000000006594,
+      "heapEndDeltaMiB": 0.0828399658203125,
+      "payloadBytes": 12410
+    },
+    {
+      "count": 10000,
+      "mode": "before",
+      "repetition": 0,
+      "transferMs": 8.327666999999963,
+      "encodeMs": 0.000624999999956799,
+      "reconcileMs": 0.00620800000001509,
+      "heapEndDeltaMiB": 4.478492736816406,
+      "payloadBytes": 3974367
+    },
+    {
+      "count": 10000,
+      "mode": "before",
+      "repetition": 1,
+      "transferMs": 14.375374999999963,
+      "encodeMs": 0.0005830000000059954,
+      "reconcileMs": 0.007125000000030468,
+      "heapEndDeltaMiB": 4.478141784667969,
+      "payloadBytes": 3974367
+    },
+    {
+      "count": 10000,
+      "mode": "before",
+      "repetition": 2,
+      "transferMs": 8.797624999999982,
+      "encodeMs": 0.0005409999999983484,
+      "reconcileMs": 0.0017500000000154614,
+      "heapEndDeltaMiB": 4.477020263671875,
+      "payloadBytes": 3974367
+    },
+    {
+      "count": 10000,
+      "mode": "before",
+      "repetition": 3,
+      "transferMs": 8.947041999999954,
+      "encodeMs": 0.0005830000000059954,
+      "reconcileMs": 0.0009169999999585343,
+      "heapEndDeltaMiB": 4.477020263671875,
+      "payloadBytes": 3974367
+    },
+    {
+      "count": 10000,
+      "mode": "before",
+      "repetition": 4,
+      "transferMs": 24.129208000000006,
+      "encodeMs": 0.0013749999999959073,
+      "reconcileMs": 0.0015000000000213731,
+      "heapEndDeltaMiB": 4.477020263671875,
+      "payloadBytes": 3974367
+    },
+    {
+      "count": 10000,
+      "mode": "after-cold",
+      "repetition": 0,
+      "transferMs": 30.450541999999984,
+      "encodeMs": 6.185000000000002,
+      "reconcileMs": 0.08008399999999938,
+      "heapEndDeltaMiB": 4.541206359863281,
+      "payloadBytes": 3982689
+    },
+    {
+      "count": 10000,
+      "mode": "after-cold",
+      "repetition": 1,
+      "transferMs": 58.732665999999995,
+      "encodeMs": 4.439166999999998,
+      "reconcileMs": 0.05666699999994762,
+      "heapEndDeltaMiB": 4.539558410644531,
+      "payloadBytes": 3982689
+    },
+    {
+      "count": 10000,
+      "mode": "after-cold",
+      "repetition": 2,
+      "transferMs": 60.30595900000003,
+      "encodeMs": 13.405541999999969,
+      "reconcileMs": 0.0963329999999587,
+      "heapEndDeltaMiB": 4.539558410644531,
+      "payloadBytes": 3982689
+    },
+    {
+      "count": 10000,
+      "mode": "after-cold",
+      "repetition": 3,
+      "transferMs": 19.454834000000005,
+      "encodeMs": 4.2526659999999765,
+      "reconcileMs": 0.05595800000003237,
+      "heapEndDeltaMiB": 4.539558410644531,
+      "payloadBytes": 3982689
+    },
+    {
+      "count": 10000,
+      "mode": "after-cold",
+      "repetition": 4,
+      "transferMs": 18.012583000000063,
+      "encodeMs": 6.026749999999993,
+      "reconcileMs": 0.05245800000000145,
+      "heapEndDeltaMiB": 4.539558410644531,
+      "payloadBytes": 3982689
+    },
+    {
+      "count": 10000,
+      "mode": "after-unchanged",
+      "repetition": 0,
+      "transferMs": 5.286167000000091,
+      "encodeMs": 4.6768749999999955,
+      "reconcileMs": 0.05775000000005548,
+      "heapEndDeltaMiB": 0.07683563232421875,
+      "payloadBytes": 8357
+    },
+    {
+      "count": 10000,
+      "mode": "after-unchanged",
+      "repetition": 1,
+      "transferMs": 6.904584,
+      "encodeMs": 5.558874999999944,
+      "reconcileMs": 0.04650000000003729,
+      "heapEndDeltaMiB": 0.078704833984375,
+      "payloadBytes": 8357
+    },
+    {
+      "count": 10000,
+      "mode": "after-unchanged",
+      "repetition": 2,
+      "transferMs": 7.341624999999908,
+      "encodeMs": 5.864125000000058,
+      "reconcileMs": 0.04537499999992178,
+      "heapEndDeltaMiB": 0.07683563232421875,
+      "payloadBytes": 8357
+    },
+    {
+      "count": 10000,
+      "mode": "after-unchanged",
+      "repetition": 3,
+      "transferMs": 6.249915999999985,
+      "encodeMs": 5.538374999999974,
+      "reconcileMs": 0.11970800000005966,
+      "heapEndDeltaMiB": 0.07723236083984375,
+      "payloadBytes": 8357
+    },
+    {
+      "count": 10000,
+      "mode": "after-unchanged",
+      "repetition": 4,
+      "transferMs": 5.06899999999996,
+      "encodeMs": 4.373000000000047,
+      "reconcileMs": 0.04433299999993778,
+      "heapEndDeltaMiB": 0.07683563232421875,
+      "payloadBytes": 8357
+    },
+    {
+      "count": 10000,
+      "mode": "after-change",
+      "repetition": 0,
+      "transferMs": 9.12258399999996,
+      "encodeMs": 7.4187500000000455,
+      "reconcileMs": 0.04608400000006441,
+      "heapEndDeltaMiB": 0.12052154541015625,
+      "payloadBytes": 48141
+    },
+    {
+      "count": 10000,
+      "mode": "after-change",
+      "repetition": 1,
+      "transferMs": 13.621667000000002,
+      "encodeMs": 12.784000000000106,
+      "reconcileMs": 0.04662499999994907,
+      "heapEndDeltaMiB": 0.12012481689453125,
+      "payloadBytes": 48141
+    },
+    {
+      "count": 10000,
+      "mode": "after-change",
+      "repetition": 2,
+      "transferMs": 5.962957999999958,
+      "encodeMs": 4.776957999999922,
+      "reconcileMs": 0.09820799999999963,
+      "heapEndDeltaMiB": 0.12052154541015625,
+      "payloadBytes": 48141
+    },
+    {
+      "count": 10000,
+      "mode": "after-change",
+      "repetition": 3,
+      "transferMs": 6.916333000000009,
+      "encodeMs": 5.975915999999984,
+      "reconcileMs": 0.39437499999996817,
+      "heapEndDeltaMiB": 0.12012481689453125,
+      "payloadBytes": 48141
+    },
+    {
+      "count": 10000,
+      "mode": "after-change",
+      "repetition": 4,
+      "transferMs": 7.734958000000006,
+      "encodeMs": 4.82629200000008,
+      "reconcileMs": 0.18208400000003166,
+      "heapEndDeltaMiB": 0.12052154541015625,
+      "payloadBytes": 48141
+    },
+    {
+      "count": 100000,
+      "mode": "before",
+      "repetition": 0,
+      "transferMs": 91.84287500000005,
+      "encodeMs": 0.0005419999999958236,
+      "reconcileMs": 0.0010419999999840002,
+      "heapEndDeltaMiB": 43.73052978515625,
+      "payloadBytes": 39704368
+    },
+    {
+      "count": 100000,
+      "mode": "before",
+      "repetition": 1,
+      "transferMs": 91.37662499999988,
+      "encodeMs": 0.000666000000137501,
+      "reconcileMs": 0.0014169999999467109,
+      "heapEndDeltaMiB": 43.737449645996094,
+      "payloadBytes": 39704368
+    },
+    {
+      "count": 100000,
+      "mode": "before",
+      "repetition": 2,
+      "transferMs": 87.57379200000014,
+      "encodeMs": 0.0002500000000509317,
+      "reconcileMs": 0.001207999999905951,
+      "heapEndDeltaMiB": 43.73052978515625,
+      "payloadBytes": 39704368
+    },
+    {
+      "count": 100000,
+      "mode": "before",
+      "repetition": 3,
+      "transferMs": 87.52058299999999,
+      "encodeMs": 0.0006249999998999556,
+      "reconcileMs": 0.0015409999998610147,
+      "heapEndDeltaMiB": 43.73052978515625,
+      "payloadBytes": 39704368
+    },
+    {
+      "count": 100000,
+      "mode": "before",
+      "repetition": 4,
+      "transferMs": 84.56820799999991,
+      "encodeMs": 0.0013750000000527507,
+      "reconcileMs": 0.0014170000001740846,
+      "heapEndDeltaMiB": 43.73052978515625,
+      "payloadBytes": 39704368
+    },
+    {
+      "count": 100000,
+      "mode": "after-cold",
+      "repetition": 0,
+      "transferMs": 133.984334,
+      "encodeMs": 49.86662500000011,
+      "reconcileMs": 0.09158400000001166,
+      "heapEndDeltaMiB": 43.794708251953125,
+      "payloadBytes": 39712690
+    },
+    {
+      "count": 100000,
+      "mode": "after-cold",
+      "repetition": 1,
+      "transferMs": 293.8922499999999,
+      "encodeMs": 144.64695899999992,
+      "reconcileMs": 0.07404200000019046,
+      "heapEndDeltaMiB": 43.795738220214844,
+      "payloadBytes": 39712690
+    },
+    {
+      "count": 100000,
+      "mode": "after-cold",
+      "repetition": 2,
+      "transferMs": 289.92208299999993,
+      "encodeMs": 135.13591600000018,
+      "reconcileMs": 0.0746249999997417,
+      "heapEndDeltaMiB": 43.792762756347656,
+      "payloadBytes": 39712690
+    },
+    {
+      "count": 100000,
+      "mode": "after-cold",
+      "repetition": 3,
+      "transferMs": 206.0072500000001,
+      "encodeMs": 85.89920800000027,
+      "reconcileMs": 0.09204099999988102,
+      "heapEndDeltaMiB": 43.792762756347656,
+      "payloadBytes": 39712690
+    },
+    {
+      "count": 100000,
+      "mode": "after-cold",
+      "repetition": 4,
+      "transferMs": 239.76450000000023,
+      "encodeMs": 66.40612499999997,
+      "reconcileMs": 0.08008399999971516,
+      "heapEndDeltaMiB": 43.792762756347656,
+      "payloadBytes": 39712690
+    },
+    {
+      "count": 100000,
+      "mode": "after-unchanged",
+      "repetition": 0,
+      "transferMs": 64.41337500000009,
+      "encodeMs": 63.627166999999645,
+      "reconcileMs": 0.16962499999999636,
+      "heapEndDeltaMiB": 0.08707427978515625,
+      "payloadBytes": 8357
+    },
+    {
+      "count": 100000,
+      "mode": "after-unchanged",
+      "repetition": 1,
+      "transferMs": 127.498333,
+      "encodeMs": 125.73433299999988,
+      "reconcileMs": 0.570582999999715,
+      "heapEndDeltaMiB": 0.07723236083984375,
+      "payloadBytes": 8357
+    },
+    {
+      "count": 100000,
+      "mode": "after-unchanged",
+      "repetition": 2,
+      "transferMs": 78.94599999999991,
+      "encodeMs": 78.62062500000002,
+      "reconcileMs": 0.37983399999984613,
+      "heapEndDeltaMiB": 0.07683563232421875,
+      "payloadBytes": 8357
+    },
+    {
+      "count": 100000,
+      "mode": "after-unchanged",
+      "repetition": 3,
+      "transferMs": 93.34304199999997,
+      "encodeMs": 90.85716700000012,
+      "reconcileMs": 0.05666600000040489,
+      "heapEndDeltaMiB": 0.07723236083984375,
+      "payloadBytes": 8357
+    },
+    {
+      "count": 100000,
+      "mode": "after-unchanged",
+      "repetition": 4,
+      "transferMs": 147.22908400000006,
+      "encodeMs": 146.56791699999985,
+      "reconcileMs": 0.06720899999982066,
+      "heapEndDeltaMiB": 0.07683563232421875,
+      "payloadBytes": 8357
+    },
+    {
+      "count": 100000,
+      "mode": "after-change",
+      "repetition": 0,
+      "transferMs": 67.65154200000006,
+      "encodeMs": 65.73675000000003,
+      "reconcileMs": 0.19766699999991033,
+      "heapEndDeltaMiB": 0.5131988525390625,
+      "payloadBytes": 405442
+    },
+    {
+      "count": 100000,
+      "mode": "after-change",
+      "repetition": 1,
+      "transferMs": 65.81462499999998,
+      "encodeMs": 64.66145899999992,
+      "reconcileMs": 0.06754099999989194,
+      "heapEndDeltaMiB": 0.5131988525390625,
+      "payloadBytes": 405442
+    },
+    {
+      "count": 100000,
+      "mode": "after-change",
+      "repetition": 2,
+      "transferMs": 82.99691699999994,
+      "encodeMs": 81.95704100000012,
+      "reconcileMs": 0.06520799999998417,
+      "heapEndDeltaMiB": 0.5131988525390625,
+      "payloadBytes": 405442
+    },
+    {
+      "count": 100000,
+      "mode": "after-change",
+      "repetition": 3,
+      "transferMs": 107.67683299999999,
+      "encodeMs": 102.74454199999991,
+      "reconcileMs": 0.0858749999997599,
+      "heapEndDeltaMiB": 0.5131988525390625,
+      "payloadBytes": 405442
+    },
+    {
+      "count": 100000,
+      "mode": "after-change",
+      "repetition": 4,
+      "transferMs": 72.6691249999999,
+      "encodeMs": 71.3174170000002,
+      "reconcileMs": 0.05875000000014552,
+      "heapEndDeltaMiB": 0.5131988525390625,
+      "payloadBytes": 405442
+    }
+  ]
+}

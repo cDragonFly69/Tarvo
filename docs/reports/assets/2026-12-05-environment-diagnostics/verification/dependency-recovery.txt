@@ -1,0 +1,118 @@
+Command: pnpm install --offline --frozen-lockfile --ignore-scripts --frozen-store --store-dir /Users/dragonfly/Library/pnpm/store
+{
+  "startedUtc": "2026-12-05T11:58:40.985149+00:00",
+  "finishedUtc": "2026-12-05T11:58:41.871234+00:00",
+  "command": [
+    "pnpm",
+    "install",
+    "--offline",
+    "--frozen-lockfile",
+    "--ignore-scripts",
+    "--frozen-store",
+    "--store-dir",
+    "/Users/dragonfly/Library/pnpm/store"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 120,
+  "elapsedSeconds": 0.886,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": true,
+  "isolationRemoved": null,
+  "sha256Before": {
+    "package.json": "6a11c64ddb4a34a832bcdf4a69a6c94b9650ffbe33fa261625765e3610c2d941",
+    "pnpm-lock.yaml": "0705c58c1abeaf9b0bd27cd3356d29bae95348d5a385adb3a02dec0b57dfdbcd",
+    "pnpm-workspace.yaml": "22b73f52e17eb45f96f9e5f3703e5a60545062e54342ded887539273e1414f75"
+  },
+  "sha256After": {
+    "package.json": "6a11c64ddb4a34a832bcdf4a69a6c94b9650ffbe33fa261625765e3610c2d941",
+    "pnpm-lock.yaml": "0705c58c1abeaf9b0bd27cd3356d29bae95348d5a385adb3a02dec0b57dfdbcd",
+    "pnpm-workspace.yaml": "22b73f52e17eb45f96f9e5f3703e5a60545062e54342ded887539273e1414f75"
+  }
+}
+
+Combined stdout/stderr:
+Scope: all 5 workspace projects
+✓ Lockfile passes supply-chain policies (verified 5d ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+Packages are cloned from the content-addressable store to the virtual store.
+  Content-addressable store is at: /Users/dragonfly/Library/pnpm/store/v11
+  Virtual store is at:             ../../Library/pnpm/store/v11/links
+Error: ERR_PNPM_FROZEN_STORE_NEEDS_BUILD
+
+  × installing dependencies
+  ╰─▶ Cannot build oxlint-plugin-anti-slop@https://codeload.github.com/
+      dmmulroy/anti-slop/tar.gz/c44ef22ca116d0ba62a3ff663a0bd13a3f3fa40b
+      because the store is read-only (frozenStore is enabled)
+  help: This read-only store was not seeded with this package's build output.
+        Rebuild the seed with its scripts enabled so the side-effects cache is
+        populated, or remove it from onlyBuiltDependencies.
+
+
+
+Latest source verification:
+Command: pnpm install --offline --frozen-lockfile --ignore-scripts --store-dir /Users/dragonfly/Library/pnpm/store
+{
+  "startedUtc": "2026-12-05T11:59:18.883824+00:00",
+  "finishedUtc": "2026-12-05T11:59:19.648287+00:00",
+  "command": [
+    "pnpm",
+    "install",
+    "--offline",
+    "--frozen-lockfile",
+    "--ignore-scripts",
+    "--store-dir",
+    "/Users/dragonfly/Library/pnpm/store"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 120,
+  "elapsedSeconds": 0.764,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": true,
+  "isolationRemoved": null,
+  "sha256Before": {
+    "package.json": "6a11c64ddb4a34a832bcdf4a69a6c94b9650ffbe33fa261625765e3610c2d941",
+    "pnpm-lock.yaml": "0705c58c1abeaf9b0bd27cd3356d29bae95348d5a385adb3a02dec0b57dfdbcd",
+    "pnpm-workspace.yaml": "22b73f52e17eb45f96f9e5f3703e5a60545062e54342ded887539273e1414f75"
+  },
+  "sha256After": {
+    "package.json": "6a11c64ddb4a34a832bcdf4a69a6c94b9650ffbe33fa261625765e3610c2d941",
+    "pnpm-lock.yaml": "0705c58c1abeaf9b0bd27cd3356d29bae95348d5a385adb3a02dec0b57dfdbcd",
+    "pnpm-workspace.yaml": "22b73f52e17eb45f96f9e5f3703e5a60545062e54342ded887539273e1414f75"
+  }
+}
+
+Combined stdout/stderr:
+Scope: all 5 workspace projects
+✓ Lockfile passes supply-chain policies (verified 5d ago)
+Lockfile is up to date, resolution step is skipped
+Packages are cloned from the content-addressable store to the virtual store.
+  Content-addressable store is at: /Users/dragonfly/Library/pnpm/store/v11
+  Virtual store is at:             ../../Library/pnpm/store/v11/links
+Packages: +1
++
+Progress: resolved 1, reused 1, downloaded 0, added 1, done
+
+optionalDependencies:
+- @transcribe-cpp/darwin-x64-cpu 0.4.1
+- @transcribe-cpp/linux-arm64-cpu-vulkan 0.4.1
+- @transcribe-cpp/linux-x64-cpu-vulkan 0.4.1
+- @transcribe-cpp/win32-x64-cpu-vulkan 0.4.1
+- @vscode/windows-process-tree 0.8.0
+
+Done in 700ms using pnpm v12.18.0
+

@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ExternalLink, Plus, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
+import { useAppStore } from '@/store/index'
 import type {
   CcSwitchNativeAccount,
   CcSwitchProvider
@@ -10,6 +12,10 @@ import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
 import { NativeChatModelSourceList } from './NativeChatModelSourceList'
 import type { NativeChatModelBrand } from './native-chat-model-brand'
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
+import {
+  formatProviderRateLimitsQuotaLines,
+  resolveProviderSourceRateLimits
+} from './provider-source-account-quota'
 
 export type NativeChatSourceBrowse = {
   app: ModelRouteClientApp
@@ -23,9 +29,12 @@ type ClientGroup = {
   showNative: boolean
 }
 
+const AUTO_REFRESH_STALE_MS = 60_000
+
 export function NativeChatModelSources(props: {
   control: NativeChatCcSwitchControl
   alternate: { providers: readonly CcSwitchProvider[]; error: string | null }
+  codex?: { providers: readonly CcSwitchProvider[]; error: string | null }
   antigravity?: {
     providers: readonly CcSwitchProvider[]
     nativeAccount?: CcSwitchNativeAccount
@@ -41,8 +50,38 @@ export function NativeChatModelSources(props: {
   brand?: NativeChatModelBrand
 }) {
   const t = useTranslate()
+  const rateLimits = useAppStore((state) => state.rateLimits)
+  const settings = useAppStore((state) => state.settings)
+  const refreshRateLimits = useAppStore((state) => state.refreshRateLimits)
+  const fetchInactiveClaudeAccountUsage = useAppStore(
+    (state) => state.fetchInactiveClaudeAccountUsage
+  )
+  const fetchInactiveCodexAccountUsage = useAppStore(
+    (state) => state.fetchInactiveCodexAccountUsage
+  )
   const [saving, setSaving] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    void fetchInactiveClaudeAccountUsage()
+    void fetchInactiveCodexAccountUsage()
+    const now = Date.now()
+    const activeSnapshots = [rateLimits.codex, rateLimits.claude, rateLimits.antigravity]
+    const needsRefresh = activeSnapshots.some(
+      (snapshot) =>
+        !snapshot ||
+        snapshot.status === 'idle' ||
+        snapshot.status === 'error' ||
+        now - snapshot.updatedAt > AUTO_REFRESH_STALE_MS
+    )
+    if (needsRefresh) {
+      void refreshRateLimits()
+    }
+    // Only trigger when the provider picker opens; store updates must not re-loop refreshes.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const antigravityGroup: ClientGroup = {
     app: 'antigravity',
     providers: props.antigravity?.providers ?? [],
@@ -53,7 +92,11 @@ export function NativeChatModelSources(props: {
     props.currentApp === 'antigravity'
       ? [
           antigravityGroup,
-          { app: 'codex', providers: props.control.providers, showNative: true },
+          {
+            app: 'codex',
+            providers: props.codex?.providers ?? props.control.providers,
+            showNative: true
+          },
           { app: 'claude', providers: props.alternate.providers, showNative: true }
         ]
       : [
@@ -98,6 +141,12 @@ export function NativeChatModelSources(props: {
           providers={providers}
           showNative={showNative}
           nativeAccount={nativeAccount}
+          quotaLinesFor={(provider) =>
+            formatProviderRateLimitsQuotaLines(
+              resolveProviderSourceRateLimits({ app, provider, rateLimits, settings }),
+              t
+            )
+          }
           onManageAccount={props.onManageAccount ? () => props.onManageAccount?.(app) : undefined}
           currentId={currentId}
           selectedId={selectedId}
@@ -144,11 +193,20 @@ export function NativeChatModelSources(props: {
             type="button"
             variant="ghost"
             size="icon-xs"
+            disabled={refreshing}
             aria-label={t('modelRoute.refreshSources', 'Refresh model sources')}
             className="text-muted-foreground hover:text-foreground"
-            onClick={props.onRefresh}
+            onClick={() => {
+              props.onRefresh()
+              setRefreshing(true)
+              void Promise.allSettled([
+                refreshRateLimits(),
+                fetchInactiveClaudeAccountUsage(),
+                fetchInactiveCodexAccountUsage()
+              ]).finally(() => setRefreshing(false))
+            }}
           >
-            <RefreshCw aria-hidden className="size-3" />
+            <RefreshCw aria-hidden className={cn('size-3', refreshing && 'animate-spin')} />
           </Button>
         </div>
       </div>
@@ -177,7 +235,7 @@ export function NativeChatModelSources(props: {
           </div>
           {sourceError && (
             <p className="px-2 text-xs text-destructive" role="alert">
-              {t('modelRoute.sourceError', 'Model sources: {{error}}', { error: sourceError })}
+              {t('modelRoute.sourceError', 'Model source: {{error}}', { error: sourceError })}
             </p>
           )}
           {error && (

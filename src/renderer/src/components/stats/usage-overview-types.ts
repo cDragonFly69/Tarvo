@@ -1,5 +1,6 @@
 import type { DailyTotals, TokenBreakdown } from './t3-code/usage-data'
 import type { UsageCostDetails } from '../../../../shared/agent-usage/analytics/usage-cost-details'
+import type { AntigravityUsageSnapshot } from '../../../../shared/agent-usage/analytics/antigravity-usage-types'
 import type {
   DailyTotals as ChartDailyTotals,
   HourlyTotals,
@@ -26,7 +27,7 @@ import type {
   MuseUsageSummary
 } from '../../../../shared/agent-usage/analytics/muse-usage-types'
 
-export type UsageProviderId = 'claude' | 'codex' | 'opencode' | 'muse'
+export type UsageProviderId = 'claude' | 'codex' | 'opencode' | 'muse' | 'antigravity'
 export type UsageProviderFilter = UsageProviderId | 'all'
 export type UsageProviderSelection = UsageProviderFilter | ReadonlySet<UsageProviderKind>
 export type UsageScope = 'tavro' | 'all'
@@ -48,6 +49,8 @@ export type UsageOverviewModelRow = {
 }
 
 export type UsageProviderOverview = {
+  measuredUsageEvents?: number
+  missingUsageEvents?: number
   costDetails?: UsageCostDetails
   id: UsageProviderId
   label: string
@@ -90,6 +93,11 @@ export type UsageOverviewModel = {
 }
 
 export type UsageOverviewInput = {
+  antigravity?: {
+    scanState: AntigravityUsageSnapshot['scanState'] | null
+    summary: AntigravityUsageSnapshot['summary'] | null
+    daily: AntigravityUsageSnapshot['daily']
+  }
   claude: {
     scanState: ClaudeUsageScanState | null
     summary: ClaudeUsageSummary | null

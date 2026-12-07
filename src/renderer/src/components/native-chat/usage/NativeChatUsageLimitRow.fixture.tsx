@@ -24,7 +24,11 @@ type State = {
   resetIn?: number
   /** Minutes until Tavro's own continue, when it differs from the reset. */
   autoIn?: number
-  auto?: 'off' | 'scheduled' | 'cancelled'
+  auto?: 'off' | 'scheduled' | 'cancelled' | 'waiting' | 'failed'
+  choice?: boolean
+  reserve?: boolean
+  changing?: boolean
+  remote?: boolean
   account?: 'switch' | 'loading'
   handOff?: 'ready' | 'preparing' | 'none'
   frame?: boolean
@@ -38,7 +42,7 @@ function block(state: State, now: number): NativeChatTextBlock {
     text: `${state.agent} hit its usage limit.`,
     usageLimitTurnItemId: 'cut-turn',
     failure: {
-      kind: 'usageLimitReached',
+      kind: state.reserve ? 'usageReserveReached' : 'usageLimitReached',
       // A provider that names neither leaves the limit out entirely.
       ...(state.window || resetsAt !== undefined
         ? {
@@ -67,16 +71,16 @@ function block(state: State, now: number): NativeChatTextBlock {
 }
 
 function autoState(state: State, now: number): NativeChatUsageLimitAutoContinueState | null {
-  if (!state.auto || state.resetIn === undefined) {
+  if (!state.auto) {
     return null
   }
-  return state.auto === 'scheduled'
+  return state.auto === 'scheduled' && state.resetIn !== undefined
     ? {
         kind: 'scheduled',
         resetsAt: now + (state.autoIn ?? state.resetIn) * MINUTE + OFFSET,
         cancel: () => {}
       }
-    : { kind: state.auto }
+    : { kind: state.auto === 'scheduled' ? 'waiting' : state.auto }
 }
 
 function UsageLimitPanes({
@@ -89,18 +93,28 @@ function UsageLimitPanes({
   widths: readonly number[]
 }): ReactNode {
   const [now] = useState(Date.now)
+  const [selected, setSelected] = useState(state.auto)
   const view = useMemo<NativeChatTavroStopView>(
     () => ({
       hostLabel: null,
-      remoteHost: false,
+      remoteHost: state.remote ?? false,
       continueAvailable: false,
       offeredTurnItemId: null,
       continueNow: () => {},
       usageLimitTurnItemId: active ? 'cut-turn' : null,
-      usageLimitAutoContinue: autoState(state, now),
+      usageLimitAutoContinue: state.choice
+        ? {
+            ...(autoState({ ...state, auto: selected }, now) ?? { kind: 'off' as const }),
+            setEnabled: (enabled: boolean) =>
+              setSelected(
+                enabled ? (state.resetIn === undefined ? 'waiting' : 'scheduled') : 'cancelled'
+              ),
+            changeDisabled: state.changing
+          }
+        : autoState(state, now),
       continueUsageLimit: () => {}
     }),
-    [active, state, now]
+    [active, state, now, selected]
   )
   const actions = useMemo<UsageLimitActions>(
     () => ({
@@ -115,6 +129,7 @@ function UsageLimitPanes({
         ),
       disabled: state.handOff === 'preparing' || state.account === 'loading',
       preparing: state.handOff === 'preparing',
+      ...(state.choice ? { switchModel: () => {} } : {}),
       ...(state.handOff === 'none' ? {} : { handOff: () => {} })
     }),
     [state]
@@ -126,6 +141,7 @@ function UsageLimitPanes({
           {widths.map((width) => (
             <div
               key={width}
+              data-recovery-pane
               style={{ width }}
               className="border border-dashed border-border px-3 py-2"
             >
@@ -228,6 +244,63 @@ export const historical = fixture(
 export const allToolsExtremes = fixture(
   { agent: 'Claude', window: 'weeklyModel', resetIn: 134, auto: 'scheduled', account: 'switch' },
   { widths: [200, 800] }
+)
+
+export const reserveAutomatic = fixture({
+  agent: 'Codex',
+  window: 'weekly',
+  resetIn: 180,
+  auto: 'scheduled',
+  reserve: true,
+  choice: true
+})
+export const reserveManual = fixture({
+  agent: 'Codex',
+  window: 'session',
+  resetIn: 120,
+  auto: 'cancelled',
+  reserve: true,
+  choice: true
+})
+export const waitingForRecovery = fixture({
+  agent: 'Codex',
+  auto: 'waiting',
+  reserve: true,
+  choice: true
+})
+export const remoteManual = fixture({ agent: 'Claude', auto: 'off', choice: true, remote: true })
+export const automaticStopped = fixture({
+  agent: 'Codex',
+  auto: 'failed',
+  reserve: true,
+  choice: true
+})
+export const savingChoice = fixture({
+  agent: 'Codex',
+  auto: 'waiting',
+  reserve: true,
+  choice: true,
+  changing: true
+})
+export const choseManual = fixture(
+  { agent: 'Codex', auto: 'waiting', reserve: true, choice: true },
+  {
+    interact: async (frame) => {
+      frame.querySelectorAll<HTMLButtonElement>('[data-slot="toggle-group-item"]')[1]?.click()
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+      const selected = frame.querySelectorAll<HTMLButtonElement>(
+        '[data-slot="toggle-group-item"]'
+      )[1]
+      if (selected?.dataset.state !== 'on') {
+        throw new Error('Manual recovery choice did not update')
+      }
+      for (const pane of frame.querySelectorAll<HTMLElement>('[data-recovery-pane]')) {
+        if (pane.scrollWidth > pane.clientWidth + 1) {
+          throw new Error('Quota recovery card overflowed')
+        }
+      }
+    }
+  }
 )
 
 // Opens More, then "Show details", in each pane. Synthetic clicks read as keyboard input, so the

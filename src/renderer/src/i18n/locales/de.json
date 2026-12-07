@@ -21293,7 +21293,11 @@
         "loadingBotChats": "Chats von {{name}} werden geladen…",
         "noMatchingChats": "Keine passenden Chats",
         "noOtherChats": "Keine anderen Chats",
-        "retryChats": "Erneut versuchen"
+        "retryChats": "Erneut versuchen",
+        "dshPurge": "DSH Purge",
+        "dshPurgeToggle": "DSH Purge toggle",
+        "dshPurgeActions": "DSH Purge actions",
+        "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
         "exitCode": "Rückgabecode {{value0}}",
@@ -22613,7 +22617,22 @@
         "titleCanContinueNow": "{{agent}} kann jetzt fortfahren",
         "turnOnAutoContinue": "Beim Zurücksetzen automatisch fortsetzen"
       },
+      "usageRecovery": {
+        "autoStopped": "Die automatische Fortsetzung wurde gestoppt. Prüfe die letzte Antwort, bevor du manuell fortfährst.",
+        "behavior": "Wenn Kontingent verfügbar ist",
+        "automatic": "Nach Erholung automatisch fortsetzen",
+        "manual": "Manuell fortsetzen",
+        "continueExplanation": "Kontingent prüfen und die Aufgabe fortsetzen. Du kannst auch zuerst die API oder das Modell wechseln.",
+        "waiting": "Fortsetzung erst nach bestätigtem Kontingent. Du kannst jederzeit auf manuell umstellen.",
+        "manualHint": "Die Aufgabe bleibt pausiert. Setze sie nach Erholung fort oder wechsle zuerst die API oder das Modell.",
+        "reserveTitle": "Pausiert, um 1 % Kontingent zu behalten",
+        "switchModel": "API oder Modell wechseln",
+        "pausedTitle": "Wegen Nutzungslimit pausiert",
+        "expectedReset": "Erwartete Rücksetzung: {{time}}",
+        "confirmRecovery": "Vor der Fortsetzung muss verfügbares Kontingent bestätigt werden"
+      },
       "usageLimitAutoContinue": {
+        "changeFailed": "Automatische Fortsetzung konnte nicht geändert werden. Versuche es erneut.",
         "cancelFailed": "Das automatische Fortsetzen konnte nicht abgebrochen werden. Erneut versuchen.",
         "scheduled": "Tavro setzt diesen Chat um {{time}} fort."
       },
@@ -28461,6 +28480,29 @@
       "badAddCommand": "Prüfe den Befehl mcp add: ein Name und eine URL oder ein Befehl.",
       "badJson": "Prüfe das eingefügte JSON: Es lässt sich nicht parsen.",
       "none": "Tavro hat keinen Server gefunden, den es hinzufügen kann. SSE-Server, Server mit eigenem OAuth-Client oder Tool-Filtern sowie aus der Umgebung gelesene Werte (${VAR}) werden nicht unterstützt."
+    }
+  },
+  "t3Usage": {
+    "source": {
+      "usageLog": "Usage log",
+      "antigravityScope": "Antigravity totals cover Tavro-managed sessions only. Unreported tokens and costs are not estimated.",
+      "logUnknown": "Not reported",
+      "logDescription": "Latest 200 records within 48 hours. Updates when the runtime reports usage; totals are not a subscription bill.",
+      "logFailed": "Usage log could not be refreshed: {{providers}}. Last confirmed records are retained.",
+      "logLoading": "Reading usage records…",
+      "logEmpty": "No usage records in this scope. Enable tracking for the provider; records appear when it reports usage.",
+      "logTime": "Time",
+      "logProvider": "Provider",
+      "logSession": "Session",
+      "logModel": "Model",
+      "logInput": "Uncached input",
+      "logOutput": "Output",
+      "logCache": "Cache read",
+      "logWrite": "Cache write",
+      "logTotal": "Total tokens",
+      "logCost": "Reported cost",
+      "antigravityMissing": "{{count}} Antigravity records have no reported token consumption.",
+      "unpricedUsage": "Costs were not reported. Switch to tokens to view measured consumption."
     }
   }
 }

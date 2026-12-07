@@ -14,6 +14,8 @@ const SCRIPT_DIR = import.meta.dirname
 const REPO_ROOT = path.resolve(SCRIPT_DIR, '../../..', '..')
 
 const CANONICAL_GUIDE_NAMES = [
+  'cua-driver',
+  'ego-browser',
   'tavro-computer-use',
   'jira-tickets',
   'linear-tickets',

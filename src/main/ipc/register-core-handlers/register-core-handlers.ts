@@ -67,8 +67,8 @@ import { registerSpeechHandlers } from '../speech'
 import { registerTerminalRenderDesyncEvidenceHandler } from '../terminal-views/terminal-render-desync-evidence'
 import { registerTavroProfileHandlers } from '../profiles/tavro-profiles'
 import { registerCodexAccountHandlers } from '../accounts/codex-accounts'
-import { registerDravionToolHandlers } from '../../dravion-tools/dravion-tool-ipc'
-import { registerNativeChatTranslationHandlers } from '../../dravion-tools/translation/translation-ipc'
+import { registerTavroToolHandlers } from '../../tavro-tools/tavro-tool-ipc'
+import { registerNativeChatTranslationHandlers } from '../../tavro-tools/translation/translation-ipc'
 import { registerCcSwitchHandlers } from '../../cc-switch/cc-switch-ipc'
 import {
   registerCodeServerHandlers,
@@ -161,7 +161,7 @@ export async function registerCoreHandlers(
     registerTavroUninstallHandlers(store)
     registerPreflightHandlers(store)
     registerCodexAccountHandlers(codexAccounts, () => store.getSettings())
-    registerDravionToolHandlers(store.getProfileStorageDirectory(), codexAccounts, () =>
+    registerTavroToolHandlers(store.getProfileStorageDirectory(), codexAccounts, () =>
       store.getSettings()
     )
     registerNativeChatTranslationHandlers(store.getProfileStorageDirectory())

@@ -1,0 +1,31 @@
+{
+  "observedAt": "2026-12-05T20:31:55.243349+08:00",
+  "source": "Tavro managed Antigravity durable journal; read-only aggregate",
+  "usageEnabled": true,
+  "sessions": 3,
+  "currentConfiguredModels": {
+    "gemini-4-neon": 3
+  },
+  "terminalTurns": 28,
+  "turnStates": {
+    "completed": 25,
+    "interrupted": 3
+  },
+  "turnsWithTokenUsage": 0,
+  "turnsMissingTokenUsage": 28,
+  "contextUsageKinds": {
+    "absent": 2,
+    "estimate": 26
+  },
+  "readOnly": true,
+  "modelRequests": 0,
+  "rawRecordsSaved": false,
+  "rawAcpResponsesAvailable": false,
+  "limitation": "Current configured models do not prove the actual model of every historical request; missing durable usage does not prove upstream omitted it.",
+  "sourceSha256": {
+    "src/main/acp/turns/acp-prompt-failure.ts": "04f1abc8fe1b91c2427489b09c24f378ecff66b0dc44e8934a8c29d8d0d98bd6",
+    "src/main/antigravity-usage/journal-usage-event.ts": "b34881d5ad2778e3c4fa484c701538ed5a2766736fcde3cfe39689be149b3ce6",
+    "src/main/antigravity-usage/store.ts": "378cfdbb316dbe341ac05075ac547072079aa2a40a02d6c52b6c47568e82f081",
+    "src/renderer/src/components/stats/t3-code/UsageOverview.tsx": "1e25fc3ed9a76ac6de8629b88b4117ba39ab5c8f003e8e8b59cf09cecbcaa188"
+  }
+}

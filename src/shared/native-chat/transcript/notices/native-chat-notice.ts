@@ -3,6 +3,11 @@
 import { readClaudeModelFallbackFrame } from './claude-model-fallback'
 import { AGENT_SESSION_TURN_NOTICE_PRESENTATION } from '../../../agent-session/journal/agent-session-turn-notice'
 import {
+  AGENT_SESSION_MODEL_SELECTION_PRESENTATION,
+  readAgentSessionModelSelection,
+  type AgentSessionModelSelection
+} from '../../../agent-session/options/agent-session-model-selection'
+import {
   isAgentSessionHostStatusPresentation,
   type AgentSessionHostStatusPresentation
 } from '../../../agent-session/view/agent-session-host-status-rows'
@@ -26,6 +31,7 @@ export const NATIVE_CHAT_NOTICE_COPY = {
 export type NativeChatNoticeTone = 'warning' | 'error' | 'notice'
 
 export type NativeChatNoticeLook =
+  | { kind: 'model-selection'; selection: AgentSessionModelSelection }
   /** A rule across the chat with its label. */
   | { kind: 'divider'; label: 'compaction' | 'contextCleared' }
   /** The rule after a fork's inherited history, naming the chat it came from. */
@@ -75,6 +81,10 @@ export function nativeChatNoticeBlock(
 
 export function nativeChatNoticeLook(block: NativeChatTextBlock): NativeChatNoticeLook {
   const { presentation } = block
+  const selection = readAgentSessionModelSelection(block.modelSelection)
+  if (presentation === AGENT_SESSION_MODEL_SELECTION_PRESENTATION && selection) {
+    return { kind: 'model-selection', selection }
+  }
   if (presentation === 'compaction') {
     return { kind: 'divider', label: 'compaction' }
   }

@@ -2,7 +2,7 @@
   --native-chat-find-top-inset: 0px;
 }
 
-.native-chat-appearance:has(> .pane-title-bar) {
+.native-chat-appearance:has(> .pane-title-bar:not([data-chromeless])) {
   --native-chat-find-top-inset: var(--tavro-pane-title-height);
 }
 

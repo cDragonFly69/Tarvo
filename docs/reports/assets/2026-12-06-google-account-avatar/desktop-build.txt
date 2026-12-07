@@ -1,0 +1,39 @@
+
+(!) outDir /private/tmp/tavro-google-avatar-of9fzart/build/main is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+error during build:
+Error: [plain-node-entry-guard] daemon-entry.js failed to load under plain Node:
+node:internal/modules/cjs/loader:1568
+  throw err;
+  ^
+
+Error: Cannot find module '@tavro/process-host'
+Require stack:
+- /private/tmp/tavro-google-avatar-of9fzart/build/main/chunks/distro-catalog-CxgvUccc.js
+- /private/tmp/tavro-google-avatar-of9fzart/build/main/chunks/terminal-screen-projection-Q6PT4uYt.js
+- /private/tmp/tavro-google-avatar-of9fzart/build/main/daemon-entry.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    at Module._load (node:internal/modules/cjs/loader:1341:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12)
+    at require (node:internal/modules/helpers:157:16)
+    at Object.<anonymous> (/private/tmp/tavro-google-avatar-of9fzart/build/main/chunks/distro-catalog-CxgvUccc.js:2:205)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/private/tmp/tavro-google-avatar-of9fzart/build/main/chunks/distro-catalog-CxgvUccc.js',
+    '/private/tmp/tavro-google-avatar-of9fzart/build/main/chunks/terminal-screen-projection-Q6PT4uYt.js',
+    '/private/tmp/tavro-google-avatar-of9fzart/build/main/daemon-entry.js'
+  ]
+}
+
+Node.js v24.22.3
+
+    at smokeLoadDaemonEntry (file:///Users/dragonfly/codeproject/Tavro/electron.vite.config.ts.1796547996470-f758e4732d6d6.mjs:1127:64)
+    at async PluginContextImpl.closeBundle (file:///Users/dragonfly/codeproject/Tavro/electron.vite.config.ts.1796547996470-f758e4732d6d6.mjs:1160:5)
+    at async plugin (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/rolldown/1.2.16/5fc6476e104cb24096ba1fbfbd901d3dc08a828d3709fff378b0f8510889fa8b/node_modules/rolldown/dist/shared/bindingify-input-options-CM8bmcLg.mjs:1941:3)
+    at async plugin.<computed> (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/rolldown/1.2.16/5fc6476e104cb24096ba1fbfbd901d3dc08a828d3709fff378b0f8510889fa8b/node_modules/rolldown/dist/shared/bindingify-input-options-CM8bmcLg.mjs:2343:12)

@@ -73,7 +73,26 @@
       "unsupportedProviders": "此主機尚無 {{providers}} 的歷史用量統計。",
       "speedUnavailable": "這些用量記錄未提供速度明細。",
       "hourlyUnavailable": "部分來源沒有逐小時分布，已從過去 24 小時統計中排除。",
-      "modelHistoryUnavailable": "此快照沒有模型歷史曲線。"
+      "modelHistoryUnavailable": "此快照沒有模型歷史曲線。",
+      "usageLog": "Usage log",
+      "antigravityScope": "Antigravity totals cover Tavro-managed sessions only. Unreported tokens and costs are not estimated.",
+      "logUnknown": "Not reported",
+      "logDescription": "Latest 200 records within 48 hours. Updates when the runtime reports usage; totals are not a subscription bill.",
+      "logFailed": "Usage log could not be refreshed: {{providers}}. Last confirmed records are retained.",
+      "logLoading": "Reading usage records…",
+      "logEmpty": "No usage records in this scope. Enable tracking for the provider; records appear when it reports usage.",
+      "logTime": "Time",
+      "logProvider": "Provider",
+      "logSession": "Session",
+      "logModel": "Model",
+      "logInput": "Uncached input",
+      "logOutput": "Output",
+      "logCache": "Cache read",
+      "logWrite": "Cache write",
+      "logTotal": "Total tokens",
+      "logCost": "Reported cost",
+      "antigravityMissing": "{{count}} Antigravity records have no reported token consumption.",
+      "unpricedUsage": "Costs were not reported. Switch to tokens to view measured consumption."
     },
     "breakdown": "使用量明細",
     "byDay": "依日期查看使用量明細",
@@ -21185,7 +21204,11 @@
         "loadingBotChats": "正在載入 {{name}} 的聊天…",
         "noMatchingChats": "沒有符合的聊天",
         "noOtherChats": "沒有其他聊天",
-        "retryChats": "重試"
+        "retryChats": "重試",
+        "dshPurge": "DSH Purge",
+        "dshPurgeToggle": "DSH Purge 開關",
+        "dshPurgeActions": "DSH Purge 操作",
+        "dshPurgeDesktopOnly": "只在桌面端可用。"
       },
       "tool": {
         "exitCode": "結束碼 {{value0}}",
@@ -22492,7 +22515,22 @@
         "titleCanContinueNow": "{{agent}} 現在可以繼續",
         "turnOnAutoContinue": "重設時自動繼續"
       },
+      "usageRecovery": {
+        "autoStopped": "自動繼續已停止。請先檢查最後一則回覆，再手動繼續。",
+        "behavior": "額度恢復後",
+        "automatic": "恢復後自動繼續",
+        "manual": "手動繼續",
+        "continueExplanation": "檢查額度並從任務暫停處繼續。也可以先切換 API 或模型。",
+        "waiting": "確認可用額度恢復後才會繼續，可隨時改為手動。",
+        "manualHint": "任務將保持暫停。額度恢復後可手動繼續，也可以先切換 API 或模型。",
+        "reserveTitle": "已暫停，保留 1% 可用額度",
+        "switchModel": "切換 API 或模型",
+        "pausedTitle": "額度不足，任務已暫停",
+        "expectedReset": "預計重置：{{time}}",
+        "confirmRecovery": "繼續前需要確認可用額度"
+      },
       "usageLimitAutoContinue": {
+        "changeFailed": "無法更改自動繼續設定，請重試。",
         "cancelFailed": "無法取消自動繼續。請再試一次。",
         "scheduled": "Tavro 會在 {{time}} 繼續此聊天。"
       },

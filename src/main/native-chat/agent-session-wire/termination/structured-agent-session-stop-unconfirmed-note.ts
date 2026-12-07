@@ -43,11 +43,13 @@ export async function writeStructuredAgentSessionStopNote(
   ctx: StopNoteContext,
   stopKey: string,
   note: AgentJournalStatusItem,
-  turnScope: AgentJournalTurnScope
+  turnScope: AgentJournalTurnScope,
+  stoppedTurnId?: string
 ): Promise<void> {
   await ctx.journal
     .appendItem(structuredAgentSessionStopNoteIdentity(stopKey), note, {
       fence: ctx.fence,
+      stoppedTurnId,
       turnScope
     })
     .catch((noteError: unknown) =>

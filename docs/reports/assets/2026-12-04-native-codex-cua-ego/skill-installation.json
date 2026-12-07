@@ -1,0 +1,94 @@
+{
+  "executed": true,
+  "scope": "global",
+  "planDigest": "47a89b8a1a7febcd45c6bd778ac6d8f69a4a3dfbc7114ec95d543162b0c47582",
+  "plan": {
+    "scope": "global",
+    "homeDirectory": "/Users/dragonfly",
+    "skills": [
+      {
+        "name": "cua-driver",
+        "digest": "8877de4f610628a55765bba4c4536b785cba96eb8bc3dbb5a13a6c149dbcd60a",
+        "ops": [
+          {
+            "path": "/Users/dragonfly/.agents/skills/cua-driver",
+            "role": "shared",
+            "agents": ["codex"],
+            "observed": {
+              "kind": "absent"
+            },
+            "kind": "write",
+            "content": "files",
+            "cleanup": []
+          }
+        ]
+      },
+      {
+        "name": "ego-browser",
+        "digest": "cf6d80430396cd2ef2fca808cf8661a65c331a1f4655c441db6c6bfc0955f59c",
+        "ops": [
+          {
+            "path": "/Users/dragonfly/.agents/skills/ego-browser",
+            "role": "shared",
+            "agents": ["codex"],
+            "observed": {
+              "kind": "absent"
+            },
+            "kind": "write",
+            "content": "files",
+            "cleanup": []
+          }
+        ]
+      }
+    ],
+    "planDigest": "47a89b8a1a7febcd45c6bd778ac6d8f69a4a3dfbc7114ec95d543162b0c47582"
+  },
+  "result": {
+    "scope": "global",
+    "skills": [
+      {
+        "name": "cua-driver",
+        "status": "ran",
+        "ops": [
+          {
+            "path": "/Users/dragonfly/.agents/skills/cua-driver",
+            "kind": "write",
+            "status": "done"
+          }
+        ]
+      },
+      {
+        "name": "ego-browser",
+        "status": "ran",
+        "ops": [
+          {
+            "path": "/Users/dragonfly/.agents/skills/ego-browser",
+            "kind": "write",
+            "status": "done"
+          }
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "ok": true,
+    "exitCode": 0,
+    "changedCount": 2,
+    "leftAloneCount": 0,
+    "skills": [
+      {
+        "name": "cua-driver",
+        "text": "Installed",
+        "leftAlone": [],
+        "line": "Installed"
+      },
+      {
+        "name": "ego-browser",
+        "text": "Installed",
+        "leftAlone": [],
+        "line": "Installed"
+      }
+    ]
+  },
+  "notInstalled": []
+}

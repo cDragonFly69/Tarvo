@@ -21,6 +21,7 @@ import {
 function Segment({
   icon,
   label,
+  compactLabel,
   ariaLabel,
   tooltip,
   onOpen,
@@ -28,26 +29,29 @@ function Segment({
 }: {
   icon: React.ReactNode
   label: string
+  compactLabel?: string
   ariaLabel: string
   tooltip: string
   onOpen: () => Promise<void>
   machineName?: string
 }): React.JSX.Element {
+  const display = compactLabel ?? label
+  const fullTooltip = `${machineName ? `${machineName}: ` : ''}${label} — ${tooltip}`
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
           type="button"
           onClick={() => void onOpen()}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 hover:bg-accent/70"
+          className="inline-flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 hover:bg-accent/70"
           aria-label={machineName ? `${machineName}: ${ariaLabel}` : ariaLabel}
         >
           {icon}
-          <span className="text-[11px]">{machineName ? `${machineName}: ${label}` : label}</span>
+          <span className="text-2xs font-medium tabular-nums">{display}</span>
         </button>
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={6}>
-        {machineName ? `${machineName}: ${tooltip}` : tooltip}
+        {fullTooltip}
       </TooltipContent>
     </Tooltip>
   )
@@ -192,7 +196,8 @@ function NativeChatRuntimeResumeStatusSegment({
         <Segment
           onOpen={store.reopenNativeChatRestartOffer}
           machineName={machineName}
-          icon={<Loader2 className="size-3 animate-spin text-muted-foreground" />}
+          icon={<Loader2 className="size-3.5 animate-spin text-muted-foreground" />}
+          compactLabel={`${view?.counts.done ?? 0}/${view?.counts.total ?? 0}`}
           {...resumingText(view?.counts.done ?? 0, view?.counts.total ?? 0, t)}
         />
       )}
@@ -200,7 +205,8 @@ function NativeChatRuntimeResumeStatusSegment({
         <Segment
           onOpen={store.reopenNativeChatRestartOffer}
           machineName={machineName}
-          icon={<RotateCcw className="size-3 text-muted-foreground" />}
+          icon={<RotateCcw className="size-3.5 text-muted-foreground" />}
+          compactLabel={String(pending)}
           label={t(
             'auto.components.status.bar.NativeChatResumeStatusSegment.labelCount',
             '{{count}} agents to resume',
@@ -222,7 +228,8 @@ function NativeChatRuntimeResumeStatusSegment({
         <Segment
           onOpen={store.reopenNativeChatRestartOffer}
           machineName={machineName}
-          icon={<AlertCircle className="size-3 text-status-warning" />}
+          icon={<AlertCircle className="size-3.5 text-status-warning" />}
+          compactLabel={String(failures)}
           {...(unconfirmed ? checkText(failures, t) : failedText(failures, t))}
         />
       )}
@@ -230,7 +237,8 @@ function NativeChatRuntimeResumeStatusSegment({
         <Segment
           onOpen={store.reopenNativeChatRestartOffer}
           machineName={machineName}
-          icon={<CheckCircle2 className="size-3 text-status-success" />}
+          icon={<CheckCircle2 className="size-3.5 text-status-success" />}
+          compactLabel={String(resumed)}
           {...resumedText(resumed, t)}
         />
       )}

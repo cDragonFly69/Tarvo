@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
-import { Ellipsis, SlidersHorizontal } from 'lucide-react'
+import { RiEqualizer2Line, RiMoreFill, RiMoreLine } from '@remixicon/react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
@@ -12,7 +12,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { APP_RAIL_ICON_SIZE, APP_RAIL_ICON_STROKE_WIDTH, AppRailButton } from './AppRailButton'
+import { APP_RAIL_ICON_SIZE, AppRailButton } from './AppRailButton'
 import { APP_RAIL_GAP_PX, APP_RAIL_SLOT_PX, appRailSlotCapacity } from './app-rail-overflow'
 import {
   AppRailCustomizeRows,
@@ -68,11 +68,11 @@ export function AppRailMoreMenu({
               active={current !== undefined}
               tabStop={tabStop}
               icon={
-                <Ellipsis
-                  size={APP_RAIL_ICON_SIZE}
-                  strokeWidth={APP_RAIL_ICON_STROKE_WIDTH}
-                  aria-hidden
-                />
+                current !== undefined ? (
+                  <RiMoreFill size={APP_RAIL_ICON_SIZE} aria-hidden />
+                ) : (
+                  <RiMoreLine size={APP_RAIL_ICON_SIZE} aria-hidden />
+                )
               }
             />
           </DropdownMenuTrigger>
@@ -112,7 +112,7 @@ export function AppRailMoreMenu({
         {destinations.length > 0 ? <DropdownMenuSeparator /> : null}
         <DropdownMenuSub open={customizeOpen} onOpenChange={setCustomizeOpen}>
           <DropdownMenuSubTrigger ref={customizeTriggerRef}>
-            <SlidersHorizontal className="size-3.5" aria-hidden />
+            <RiEqualizer2Line className="size-3.5" aria-hidden />
             {customizeLabel}
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent scrollable {...customizeHeldInPlace}>

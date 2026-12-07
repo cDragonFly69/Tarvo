@@ -1,0 +1,15 @@
+{
+  "app": "codex",
+  "protocol": "chat-completions",
+  "mode": "default",
+  "syntheticUpstream": true,
+  "nativeCli": true,
+  "passed": false,
+  "requests": [],
+  "exitCode": 1,
+  "timedOut": false,
+  "stdout": "{\"type\":\"thread.started\",\"thread_id\":\"01a23f04-a896-75e2-9398-4979422c14c2\"}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"error\",\"message\":\"Model metadata for `deepseek-fixture-model` not found. Defaulting to fallback metadata; this can degrade performance and cause issues.\"}}\n{\"type\":\"turn.started\"}\n{\"type\":\"error\",\"message\":\"{\\\"type\\\":\\\"error\\\",\\\"code\\\":\\\"model_protocol_error\\\",\\\"message\\\":\\\"The selected API cannot execute tool type web_search.\\\",\\\"error\\\":{\\\"type\\\":\\\"api_error\\\",\\\"message\\\":\\\"The selected API cannot execute tool type web_search.\\\"}}\"}\n{\"type\":\"turn.failed\",\"error\":{\"message\":\"{\\\"type\\\":\\\"error\\\",\\\"code\\\":\\\"model_protocol_error\\\",\\\"message\\\":\\\"The selected API cannot execute tool type web_search.\\\",\\\"error\\\":{\\\"type\\\":\\\"api_error\\\",\\\"message\\\":\\\"The selected API cannot execute tool type web_search.\\\"}}\"}}\n",
+  "stderr": "Reading additional input from stdin...\n",
+  "error": "AssertionError [ERR_ASSERTION]: codex: Reading additional input from stdin...\n\n{\"type\":\"thread.started\",\"thread_id\":\"01a23f04-a896-75e2-9398-4979422c14c2\"}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"error\",\"message\":\"Model metadata for `deepseek-fixture-model` not found. Defaulting to fallback metadata; this can degrade performance and cause issues.\"}}\n{\"type\":\"turn.started\"}\n{\"type\":\"error\",\"message\":\"{\\\"type\\\":\\\"error\\\",\\\"code\\\":\\\"model_protocol_error\\\",\\\"message\\\":\\\"The selected API cannot execute tool type web_search.\\\",\\\"error\\\":{\\\"type\\\":\\\"api_error\\\",\\\"message\\\":\\\"The selected API cannot execute tool type web_search.\\\"}}\"}\n{\"type\":\"turn.failed\",\"error\":{\"message\":\"{\\\"type\\\":\\\"error\\\",\\\"code\\\":\\\"model_protocol_error\\\",\\\"message\\\":\\\"The selected API cannot execute tool type web_search.\\\",\\\"error\\\":{\\\"type\\\":\\\"api_error\\\",\\\"message\\\":\\\"The selected API cannot execute tool type web_search.\\\"}}\"}}\n\n\n1 !== 0\n",
+  "cleanup": true
+}

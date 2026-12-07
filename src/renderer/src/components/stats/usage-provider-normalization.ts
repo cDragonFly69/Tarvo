@@ -3,6 +3,36 @@ import type { UsageOverviewInput, UsageProviderOverview } from './usage-overview
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
+export function createAntigravityProvider(
+  input: UsageOverviewInput['antigravity'],
+  _t?: Translate
+): UsageProviderOverview {
+  const summary = input?.summary
+  return {
+    measuredUsageEvents: summary?.measuredUsageEvents ?? 0,
+    missingUsageEvents: summary?.missingUsageEvents ?? 0,
+    id: 'antigravity',
+    label: 'Antigravity',
+    enabled: input?.scanState?.enabled ?? false,
+    isScanning: input?.scanState?.isScanning ?? false,
+    hasData: summary?.hasAnyAntigravityData ?? false,
+    lastScanCompletedAt: input?.scanState?.lastScanCompletedAt ?? null,
+    lastScanError: input?.scanState?.lastScanError ?? null,
+    sessions: summary?.sessions ?? 0,
+    activityLabel: 'events',
+    activityCount: summary?.events ?? 0,
+    totalTokens: summary?.totalTokens ?? 0,
+    newInputTokens: summary ? inputTokenBreakdown(summary).uncachedInputTokens : 0,
+    outputTokens: summary?.outputTokens ?? 0,
+    cacheWriteTokens: summary?.cacheWriteInputTokens ?? 0,
+    cacheTokens: summary?.cachedInputTokens ?? 0,
+    estimatedCostUsd: summary?.estimatedCostUsd ?? null,
+    hasPartialCost: false,
+    topModel: summary?.topModel ?? null,
+    topProject: summary?.topProject ?? null
+  }
+}
+
 export function createClaudeProvider(
   input: UsageOverviewInput['claude'],
   t: Translate = translate

@@ -4,7 +4,12 @@ import type {
 } from '../../shared/backend/backend-service-contract'
 import type { PreloadApi } from '../api-types'
 
-type UsageProviderApiKey = 'claudeUsage' | 'codexUsage' | 'openCodeUsage' | 'museUsage'
+type UsageProviderApiKey =
+  | 'claudeUsage'
+  | 'codexUsage'
+  | 'openCodeUsage'
+  | 'museUsage'
+  | 'antigravityUsage'
 type UsageProviderApi = PreloadApi[UsageProviderApiKey]
 type UsageRangeArgs = { scope: string; range: string; untilTime?: string }
 
@@ -24,6 +29,8 @@ export function createUsageProviderApi(
 ): UsageProviderApi {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The prefix selects its typed service methods; only the transport boundary erases their return types.
   return {
+    getUsageLog: (args: { scope: 'all' | 'tavro'; limit?: number }) =>
+      ipc.invoke(`${prefix}:getUsageLog`, args),
     ...(ipc.onConnectionChanged ? { onConnectionChanged: ipc.onConnectionChanged } : {}),
     getScanState: (purpose?: BackendConnectionPurpose) =>
       purpose

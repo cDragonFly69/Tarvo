@@ -1,4 +1,5 @@
 import { rateLimitShowsRoom } from '../../../../shared/agent-usage/rate-limits/rate-limit-spent-windows'
+import { CODEX_QUOTA_RESERVE_PERCENT } from '../../../../shared/agent-usage/rate-limits/codex-quota-reserve'
 import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { NATIVE_CHAT_USAGE_LIMIT_MAX_OVERDUE_MS } from '../../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
 import {
@@ -79,7 +80,7 @@ type Relaunch = {
   room?: { at: number; account: string }
 }
 
-const SWITCH_READ_INTERVAL_MS = 10 * 60_000
+const RECOVERY_READ_INTERVAL_MS = 60_000
 
 /** Cuts whose account is unknown after a relaunch. The account the chat starts on now may not be the
  *  one the cut hit, so room in its live reading, taken since this launch was first seen, releases
@@ -90,7 +91,7 @@ export class UsageLimitRelaunchedCuts {
 
   beginPass(now: number): void {
     for (const [key, askedAt] of this.switchReads) {
-      if (askedAt + SWITCH_READ_INTERVAL_MS <= now) {
+      if (askedAt + RECOVERY_READ_INTERVAL_MS <= now) {
         this.switchReads.delete(key)
       }
     }
@@ -140,27 +141,35 @@ export class UsageLimitRelaunchedCuts {
     scope: UsageLimitAccountScope | undefined
     now: number
   }): void {
-    if (
-      cut.resetFromSwitch !== true ||
-      !provider ||
-      !scope ||
-      this.at(id, switchFreeIdentity(cut)) === undefined
-    ) {
+    if (!provider || !scope) {
       return
     }
     const key = JSON.stringify([provider, scope.scope])
-    if ((this.switchReads.get(key) ?? Number.NEGATIVE_INFINITY) + SWITCH_READ_INTERVAL_MS > now) {
+    if ((this.switchReads.get(key) ?? Number.NEGATIVE_INFINITY) + RECOVERY_READ_INTERVAL_MS > now) {
       return
     }
     const reading = scope.account?.read()
     // Suppress a refresh only when this exact reading releases the relaunched cut. In particular,
     // live-session and overdue readings that merely look like room must not strand recovery.
+    const reservePercent = cut.reserve ? CODEX_QUOTA_RESERVE_PERCENT : 0
     const usable =
-      reading !== null &&
-      reading !== undefined &&
-      this.roomAt(id, switchFreeIdentity(cut), scope.account?.key, reading, now) !== undefined
+      this.at(id, switchFreeIdentity(cut)) !== undefined
+        ? this.roomAt(
+            id,
+            switchFreeIdentity(cut),
+            scope.account?.key,
+            reading,
+            now,
+            reservePercent
+          ) !== undefined
+        : reading?.status === 'ok' &&
+          reading.usageMetadata?.source !== 'live-session' &&
+          cut.turnEndedAt !== undefined &&
+          reading.updatedAt > cut.turnEndedAt &&
+          now - reading.updatedAt <= NATIVE_CHAT_USAGE_LIMIT_MAX_OVERDUE_MS &&
+          rateLimitShowsRoom(reading, reservePercent)
     const ask = usable ? undefined : (scope.account?.refresh ?? scope.bootstrap)
-    if (ask?.(SWITCH_READ_INTERVAL_MS)) {
+    if (ask?.(RECOVERY_READ_INTERVAL_MS)) {
       this.switchReads.set(key, now)
     }
   }
@@ -173,7 +182,8 @@ export class UsageLimitRelaunchedCuts {
     cut: string,
     account: string | undefined,
     reading: ProviderRateLimits | null | undefined,
-    now: number
+    now: number,
+    reservePercent = 0
   ): number | undefined {
     const relaunch = this.relaunches.get(id)
     if (
@@ -186,7 +196,7 @@ export class UsageLimitRelaunchedCuts {
       return undefined
     }
     relaunch.seenAt = reading.updatedAt
-    if (!rateLimitShowsRoom(reading)) {
+    if (!rateLimitShowsRoom(reading, reservePercent)) {
       relaunch.room = undefined
       return undefined
     }

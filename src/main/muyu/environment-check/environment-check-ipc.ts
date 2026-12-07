@@ -1,0 +1,108 @@
+/**
+ * IPC 契约与 Muyu 1:1 对齐：
+ *   muyu:environmentCheck:run / :latest / :fix / :confirm / :confirmed / :openSystemPane
+ * 另加 Tavro 侧的 IP 稳定性主动测试与重置（Muyu 在设置页里单独暴露）。
+ */
+import { ipcMain, type IpcMainInvokeEvent } from 'electron'
+import type {
+  MuyuEnvironmentCheckReport,
+  MuyuEnvironmentFixResult,
+  MuyuIpStability
+} from '../../../shared/muyu/environment-check/environment-check-types'
+import { isTrustedUIRenderer } from '../../ipc/ui'
+import {
+  cancelActiveIpStabilityTest,
+  fixEnvironmentOnce,
+  latestEnvironmentCheck,
+  runActiveIpStabilityTest,
+  runEnvironmentCheckOnce,
+  startIpStabilityMonitor
+} from './environment-check-service'
+import {
+  confirmEnvironmentCheck,
+  isEnvironmentCheckConfirmed,
+  readStartupConfirmState,
+  setSkipNextLaunch
+} from './environment-startup-state'
+import { isKnownSettingsPane, openSystemSettingsPane } from './environment-check-fix'
+import { readIpStability, readIpStabilityState, resetIpStability } from './ip-stability'
+
+function assertTrustedWindow(event: IpcMainInvokeEvent): void {
+  if (!isTrustedUIRenderer(event.sender) || event.senderFrame !== event.sender.mainFrame) {
+    throw new Error('环境检测只从主窗口调用。')
+  }
+}
+
+export type MuyuEnvironmentCheckApi = {
+  run: () => Promise<MuyuEnvironmentCheckReport>
+  latest: () => Promise<MuyuEnvironmentCheckReport | null>
+  fix: () => Promise<MuyuEnvironmentFixResult>
+  confirm: () => Promise<boolean>
+  isConfirmed: () => Promise<boolean>
+  openSystemPane: (pane: string) => Promise<boolean>
+  startupState: () => Promise<{ confirmedAt: number | null; skipNextLaunch: boolean }>
+  setSkipNextLaunch: (skip: boolean) => Promise<void>
+  ipStability: (scope?: string) => Promise<MuyuIpStability>
+  ipStabilityTest: (scope?: string) => Promise<MuyuIpStability | null>
+  cancelIpStabilityTest: () => Promise<void>
+  resetIpStability: (scope?: string) => Promise<void>
+}
+
+export function registerMuyuEnvironmentCheckHandlers(): void {
+  ipcMain.handle('muyu:environmentCheck:run', async (event) => {
+    assertTrustedWindow(event)
+    return runEnvironmentCheckOnce()
+  })
+  ipcMain.handle('muyu:environmentCheck:latest', async (event) => {
+    assertTrustedWindow(event)
+    return latestEnvironmentCheck()
+  })
+  ipcMain.handle('muyu:environmentCheck:fix', async (event) => {
+    assertTrustedWindow(event)
+    return fixEnvironmentOnce()
+  })
+  ipcMain.handle('muyu:environmentCheck:confirm', async (event) => {
+    assertTrustedWindow(event)
+    return confirmEnvironmentCheck()
+  })
+  ipcMain.handle('muyu:environmentCheck:confirmed', async (event) => {
+    assertTrustedWindow(event)
+    return isEnvironmentCheckConfirmed()
+  })
+  ipcMain.handle('muyu:environmentCheck:openSystemPane', async (event, pane: unknown) => {
+    assertTrustedWindow(event)
+    if (!isKnownSettingsPane(pane)) {
+      return false
+    }
+    return openSystemSettingsPane(pane)
+  })
+  ipcMain.handle('muyu:environmentCheck:startupState', async (event) => {
+    assertTrustedWindow(event)
+    return readStartupConfirmState()
+  })
+  ipcMain.handle('muyu:environmentCheck:skipNextLaunch', async (event, skip: unknown) => {
+    assertTrustedWindow(event)
+    await setSkipNextLaunch(skip === true)
+  })
+  ipcMain.handle('muyu:environmentCheck:ipStability', async (event, scope: unknown) => {
+    assertTrustedWindow(event)
+    return readIpStability(typeof scope === 'string' && scope ? scope : 'default')
+  })
+  ipcMain.handle('muyu:environmentCheck:ipStabilityState', async (event, scope: unknown) => {
+    assertTrustedWindow(event)
+    return readIpStabilityState(typeof scope === 'string' && scope ? scope : 'default')
+  })
+  ipcMain.handle('muyu:environmentCheck:ipStabilityTest', async (event, scope: unknown) => {
+    assertTrustedWindow(event)
+    return runActiveIpStabilityTest(typeof scope === 'string' && scope ? scope : 'default')
+  })
+  ipcMain.handle('muyu:environmentCheck:cancelIpStabilityTest', async (event) => {
+    assertTrustedWindow(event)
+    cancelActiveIpStabilityTest()
+  })
+  ipcMain.handle('muyu:environmentCheck:resetIpStability', async (event, scope: unknown) => {
+    assertTrustedWindow(event)
+    await resetIpStability(typeof scope === 'string' && scope ? scope : 'default')
+  })
+  startIpStabilityMonitor()
+}

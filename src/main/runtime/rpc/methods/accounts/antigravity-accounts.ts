@@ -144,7 +144,7 @@ export const ANTIGRAVITY_ACCOUNT_METHODS = [
       withAntigravityChatBackend(
         ctx.runtime,
         target,
-        await (await getAntigravityAccountService(target)).listAccounts()
+        await (await getAntigravityAccountService(target)).listAccounts({ refreshProfiles: true })
       )
   }),
   defineMethod({

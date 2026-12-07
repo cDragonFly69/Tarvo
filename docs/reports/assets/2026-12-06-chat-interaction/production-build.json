@@ -1,0 +1,19 @@
+{
+  "node": "v24.22.3",
+  "mode": "production",
+  "elapsedMs": 4937.486459000001,
+  "fixtures": [
+    "../components/native-chat/NativeChatConversationFlow.fixture.tsx",
+    "../components/native-chat/composer/controls/NativeChatPauseResume.fixture.tsx"
+  ],
+  "sourceFiles": 5117,
+  "sources": {
+    "src/renderer/src/components/native-chat/NativeChatConversationFlow.fixture.tsx": "85f4a357595963609519d41a59d1f46a1b112a3ee3c9726d1165df3246574bfc",
+    "src/renderer/src/components/native-chat/composer/controls/NativeChatComposerActions.tsx": "563d75cd540500e68beab9fd496713f1a14b8496e521f04e77cb9515b8b94fa3",
+    "src/renderer/src/components/native-chat/composer/submit/use-native-chat-paused-continuation.ts": "f9a46c0f7cec6a68a218d8b29d42345d16b11649384c9b1d8f3dd134d2ff83a3",
+    "src/renderer/src/components/native-chat/conversation/projection/structured-agent-session-message-projection.ts": "fb6322c3d74a6d18668a2e69217764738c575ff7276804436fafba3a0399e2ee",
+    "src/renderer/src/components/native-chat/composer/controls/NativeChatComposerPrimaryButton.tsx": "baa119b59949db50df378d3c0482302c877636eefb0791147790a60a15a149bb",
+    "src/shared/agent-session/view/structured-agent-session-message-projection.ts": "4603ad7cf3343b92f2100f0fb49d8bb9bb23cd35ce141246f943410746ba6131",
+    "src/shared/agent-session/view/structured-agent-session-message-stream.ts": "bd97c8040578d6fa4e833dd5ff1fbdfa9072784d4129ddab5a5dd9c46925d453"
+  }
+}

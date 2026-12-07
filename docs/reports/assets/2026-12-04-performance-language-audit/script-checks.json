@@ -1,0 +1,61 @@
+{
+  "checks": [
+    {
+      "command": [
+        "timeout",
+        "60",
+        "pnpm",
+        "exec",
+        "oxfmt",
+        "--check",
+        "docs/reports/assets/2026-12-04-performance-language-audit/profile-app.mts",
+        "docs/reports/assets/2026-12-04-performance-language-audit/profile-modules.mjs",
+        "docs/reports/assets/2026-12-04-performance-language-audit/profile-snapshots.mjs"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 0.093,
+      "stdout": "Checking formatting...\n\nAll matched files use the correct format.\nFinished in 1ms on 3 files using 14 threads.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "timeout",
+        "60",
+        "node",
+        "--check",
+        "docs/reports/assets/2026-12-04-performance-language-audit/profile-app.mts"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 0.029,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "timeout",
+        "60",
+        "node",
+        "--check",
+        "docs/reports/assets/2026-12-04-performance-language-audit/profile-modules.mjs"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 0.027,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "timeout",
+        "60",
+        "node",
+        "--check",
+        "docs/reports/assets/2026-12-04-performance-language-audit/profile-snapshots.mjs"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 0.028,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "passed": true
+}

@@ -278,6 +278,7 @@
         "clickup": "Manage tasks, lists and docs",
         "cloudflare": "Manage Workers, DNS and the rest of an account",
         "context7": "Current docs and examples for code libraries",
+        "cua-driver": "Desktop and browser control; install Cua Driver on this host first",
         "datadog": "Search logs, metrics and monitors",
         "gitlab": "Read and update issues and merge requests",
         "granola": "Search meeting notes and transcripts",
@@ -1247,7 +1248,9 @@
       "providerResponseFailedQuoted": "{{agent}} couldn't finish this response: {{detail}}.",
       "providerSafetyStopped": "{{agent}} stopped this response after a safety check. Review your request and send again.",
       "providerUnavailable": "{{agent}} couldn't respond because the service is busy. Pick another model, or wait a little and send again.",
-      "selectedModel": "the selected model"
+      "selectedModel": "the selected model",
+      "usageCheckFailed": "Couldn't verify {{agent}} account usage. Refresh account usage and try again.",
+      "usageReserveReached": "{{agent}} quota protection is active: 5-hour or weekly remaining usage is 1% or less. Continue after usage resets or switch accounts."
     },
     "fileReader": {
       "reviewNotes_one": "{{count}} review note",
@@ -1263,6 +1266,10 @@
     }
   },
   "settings": {
+    "aboutScreen": {
+      "sourceCode": "Upstream source code",
+      "website": "Upstream project website"
+    },
     "appUpdateSettingsRows": {
       "lastCheckedDays_one": "Last checked {{count}}d ago",
       "lastCheckedDays_other": "Last checked {{count}}d ago",

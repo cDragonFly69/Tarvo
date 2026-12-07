@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-03",
+  "status": "blocked-before-execution",
+  "command": "DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer TAVRO_BACKGROUND_LAUNCH=1 TAVRO_USER_DATA_PATH=$PWD/.dravion/deepseek-harness-chat/package-test-profile npm_package_config_node_gyp_nodedir=/Users/dragonfly/Library/Caches/node-gyp/24.22.3 timeout 900 node config/scripts/desktop-distribution/macos/build-mac-local.mjs dir --arm64 --config.directories.output=.dravion/deepseek-harness-chat/package --config.electronDist=node_modules/electron/dist --config.mac.timestamp=none --publish never",
+  "attempts": [
+    {
+      "attempt": 1,
+      "executed": false,
+      "reason": "Automatic approval review timed out before execution."
+    },
+    {
+      "attempt": 2,
+      "executed": false,
+      "reason": "Automatic approval review failed: stream disconnected before completion: Concurrency limit exceeded for user, please retry later. The action was not executed because automatic approval review could not be completed. This is a review failure, not a determination that the action is unsafe. Do not bypass the approval check; resolve the error or ask the user for guidance."
+    }
+  ],
+  "candidateAppCreated": false,
+  "installedAppReplaced": false,
+  "installedSnapshotUnchanged": true,
+  "installedVersion": "1.4.214-local.1796287662718.c276d0b22a8a",
+  "installedAsarSha256": "506ce2677d2a40df05c215dbaab0fb896c64351de9b9b88940a21ae1c0efcda6",
+  "emptyPackageTestProfileRemoved": true,
+  "processInventoryCheck": "Unavailable: sandbox denied ps with Operation not permitted; earlier verification scripts closed their own clients, browsers and fixture service."
+}

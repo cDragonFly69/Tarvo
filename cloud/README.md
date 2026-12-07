@@ -1,4 +1,8 @@
-# Tavro Relay
+# Tavro Cloud
+
+Start with the [backend deployment entry points](deploy/README.md). The Tavro-owned
+account service includes a single-instance [Compose deployment](deploy/auth/README.md)
+with persistent storage, configuration checks and a container lifecycle smoke test.
 
 The relay that connects the Tavro mobile app to a desktop host. Phones and
 desktops never talk to each other directly: each opens an outbound WebSocket
@@ -74,7 +78,7 @@ workflows live in the private `stablyai/orca-cloud` repository. That repository 
 an immutable public source revision and combines it with its deployment configuration.
 
 `Cloud Verify` here builds and tests public runtime code, audits dependencies, scans
-relay and push images, and checks for secrets without cloud credentials. Private CI
+auth, relay and push images, and checks for secrets without cloud credentials. Private CI
 also validates Terraform, scans the SQL proxy and broker, and runs deployment contracts.
 
 ## Local development
@@ -99,5 +103,7 @@ docker rm -f tavro-relay-pg
 ```
 
 Configuration is read from environment variables validated in
-`apps/relay/src/config.ts`. `TAVRO_RELAY_ASSIGNMENT_SIGNING_KEY` (at least 32
-bytes) is the only required value; everything else has a local default.
+`apps/relay/src/config.ts`. In addition to the assignment signing key, configure
+the public and cell URLs, auth issuer/JWKS, admin audience and deployment service
+identity. Role-specific requirements are enforced by that module; do not assume
+that a signing key alone produces a usable deployment.

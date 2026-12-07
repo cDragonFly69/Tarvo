@@ -4,6 +4,7 @@ import { ClaudeUsageStore } from '../claude-usage/store'
 import { CodexUsageStore } from '../codex-usage/store'
 import { OpenCodeUsageStore } from '../opencode-usage/store'
 import { MuseUsageStore } from '../muse-usage/store'
+import { AntigravityUsageStore } from '../antigravity-usage/store'
 import type { UsageStoreHost } from '../usage/usage-store-host'
 import { stopUsageScanWorker } from '../usage/scan-worker/usage-scan-worker-spawn'
 import type { UsageProviderKey } from '../../shared/backend/backend-service-contract'
@@ -36,6 +37,7 @@ type QueryStore<Scope, Range, Kind> = {
   getDaily(scope: Scope, range: Range): unknown
   getBreakdown(scope: Scope, range: Range, kind: Kind): unknown
   getRecentSessions(scope: Scope, range: Range, limit?: number): unknown
+  getUsageLog(scope: 'tavro' | 'all', limit?: number): unknown
 }
 
 function registerUsageQueries<Scope extends string, Range extends string, Kind extends string>(
@@ -51,6 +53,15 @@ function registerUsageQueries<Scope extends string, Range extends string, Kind e
       return fn(args.scope as Scope, args.range as Range, args.limit, args.untilTime)
     }
   handlers.set(`${prefix}:getScanState`, () => store.getScanState())
+  handlers.set(`${prefix}:getUsageLog`, (raw) => {
+    const args = z
+      .object({
+        scope: z.enum(['tavro', 'all']),
+        limit: z.number().int().min(0).max(1000).optional()
+      })
+      .parse(raw)
+    return store.getUsageLog(args.scope, args.limit)
+  })
   handlers.set(`${prefix}:setEnabled`, (raw) =>
     store.setEnabled(z.object({ enabled: z.boolean() }).parse(raw).enabled)
   )
@@ -85,7 +96,8 @@ export function createUsageService(host: UsageStoreHost) {
     claudeUsage: new ClaudeUsageStore(host),
     codexUsage: new CodexUsageStore(host),
     openCodeUsage: new OpenCodeUsageStore(host),
-    museUsage: new MuseUsageStore(host)
+    museUsage: new MuseUsageStore(host),
+    antigravityUsage: new AntigravityUsageStore(host)
   }
   const all = Object.values(stores)
   const handlers = new Map<string, Handler>()
@@ -93,6 +105,7 @@ export function createUsageService(host: UsageStoreHost) {
   registerUsageQueries(handlers, 'codexUsage', stores.codexUsage)
   registerUsageQueries(handlers, 'openCodeUsage', stores.openCodeUsage)
   registerUsageQueries(handlers, 'museUsage', stores.museUsage)
+  registerUsageQueries(handlers, 'antigravityUsage', stores.antigravityUsage)
   let accepting = true
   const active = new Set<Promise<unknown>>()
   const stop = async (): Promise<void> => {

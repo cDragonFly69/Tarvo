@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "scope": "agent-environment",
+  "protectedKeys": 89,
+  "missing": [],
+  "fixtureServerStopped": true
+}

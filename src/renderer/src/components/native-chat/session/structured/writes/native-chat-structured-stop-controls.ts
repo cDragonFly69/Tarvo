@@ -1,4 +1,3 @@
-import { agentStopDisplayStatus } from '../../../../../../../shared/agent-status/lifecycle/agent-stop-display-status'
 import type { useStructuredAgentSession } from '../use-structured-agent-session'
 import type { NativeChatAfterStopSend } from '../../../composer/submit/native-chat-composer-target'
 
@@ -7,7 +6,7 @@ type StopController = Pick<
   'canStop' | 'stopPressed' | 'stop' | 'queuedMessages' | 'sendsQueue' | 'queueSendsNext'
 >
 
-/** Bridge host Stopping with the local request; hold Stop only in flight so repeats can escalate, and queue sends for afterward. */
+/** Keep Pause disabled until the host confirms the stop, and queue sends for afterward. */
 export function nativeChatStructuredStopControls(
   controller: StopController,
   hostStopping: boolean,
@@ -23,19 +22,15 @@ export function nativeChatStructuredStopControls(
     afterStop: NativeChatAfterStopSend | undefined
   }
 } {
-  const stopping =
-    agentStopDisplayStatus({
-      working: controller.canStop,
-      hostStopping,
-      stopPressed: controller.stopPressed
-    }) === 'stopping'
+  // A completed turn can arrive before the stop acknowledgement; keep the action in place.
+  const stopping = hostStopping || controller.stopPressed
   const stopInFlight = controller.canStop && controller.stopPressed
   return {
     stopping,
     composer: {
       // Stop is offered whenever the chat looks busy, live only once a turn can be stopped.
-      isWorking: controller.canStop || controller.queueSendsNext,
-      isStopping: stopInFlight,
+      isWorking: controller.canStop || controller.queueSendsNext || stopping,
+      isStopping: stopping,
       onStop: controller.canStop ? () => void (stopInFlight || controller.stop()) : undefined,
       // A stray Escape (closing the New bot dialog, say) must not stop a new bot's first words.
       escapeStops: !(controller.canStop && kickoff?.live === true),

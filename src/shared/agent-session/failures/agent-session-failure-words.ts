@@ -24,10 +24,7 @@ import { commandRefusedByReason } from './agent-session-command-refusal-words'
 import { agent, attachmentProblemSentence } from './agent-session-attachment-failure-words'
 import { joinSentences } from '../../text/sentence-joining'
 import { modelUnavailableSentence } from './agent-session-model-failure-words'
-import {
-  quotedProviderDetail,
-  quotingPersonDetail
-} from './agent-session-failure-quoted-detail'
+import { quotedProviderDetail, quotingPersonDetail } from './agent-session-failure-quoted-detail'
 import { requestTimeoutSeconds } from './agent-session-request-timeout'
 import { namingAgent, SETUP_REFUSAL_SENTENCES } from './agent-session-setup-refusal-words'
 import {
@@ -277,6 +274,8 @@ const FAILURE_SENTENCES = {
     usageLimitWords(say, agent(say, context), usageLimit, {
       resetWords: context.usageLimitReset
     }),
+  usageReserveReached: namingAgent('usageReserveReached'),
+  usageCheckFailed: namingAgent('usageCheckFailed'),
   previousExitUnverifiable: namingAgent('previousExitUnverifiable'),
   sessionNotRestored: namingAgent('sessionNotRestored')
 } satisfies Record<AgentSessionFailureKind, Sentence>

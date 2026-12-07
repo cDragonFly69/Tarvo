@@ -37,5 +37,5 @@ export async function fetchGoogleIdentity(
   if (!identity) {
     throw new Error(UNCONFIRMED)
   }
-  return identity
+  return { ...identity, avatarUrl: identity.avatarUrl ?? null }
 }

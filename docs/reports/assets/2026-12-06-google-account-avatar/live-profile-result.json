@@ -1,0 +1,13 @@
+{
+  "readOnly": true,
+  "realGoogleRequest": true,
+  "signedIn": true,
+  "tokenHasPhoto": false,
+  "hasAvatar": true,
+  "subjectMatchesToken": null,
+  "avatarHost": "lh3.googleusercontent.com",
+  "imageStatus": 200,
+  "imageType": "image/png",
+  "passed": true,
+  "temporaryRemoved": true
+}

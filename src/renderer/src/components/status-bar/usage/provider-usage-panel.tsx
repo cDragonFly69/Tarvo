@@ -305,11 +305,14 @@ export function ProviderPanel({
 
   const updatedAt = p.updatedAt
   // Why: both labels read Date.now(); recomputeOn ties React Compiler's cache to the clock tick.
-  const updatedAgo = updatedAt
-    ? t('auto.components.status.bar.tooltip.updatedAgo', 'Updated {{time}}', {
-        time: recomputeOn([now], () => formatTimeAgo(updatedAt, t))
-      })
-    : t('auto.components.status.bar.tooltip.notYetUpdated', 'Not yet updated')
+  const updatedAgo =
+    p.status === 'fetching'
+      ? t('t3Providers.refreshing', 'Refreshing…')
+      : updatedAt
+        ? t('auto.components.status.bar.tooltip.updatedAgo', 'Updated {{time}}', {
+            time: recomputeOn([now], () => formatTimeAgo(updatedAt, t))
+          })
+        : t('auto.components.status.bar.tooltip.notYetUpdated', 'Not yet updated')
   const resetCreditCount =
     showResetCredits && p.provider === 'codex'
       ? (p.rateLimitResetCredits?.availableCount ?? null)

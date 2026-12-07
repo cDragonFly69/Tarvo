@@ -1,0 +1,56 @@
+Command: timeout 900 /private/tmp/dravion-orca-toolchain/node_modules/@pnpm/exe.darwin-arm64/pnpm run build:native
+{
+  "startedUtc": "2026-12-06T09:41:46.880776+00:00",
+  "finishedUtc": "2026-12-06T09:42:21.718755+00:00",
+  "command": [
+    "timeout",
+    "900",
+    "/private/tmp/dravion-orca-toolchain/node_modules/@pnpm/exe.darwin-arm64/pnpm",
+    "run",
+    "build:native"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "DEVELOPER_DIR": "/Applications/Xcode.app/Contents/Developer"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 900,
+  "elapsedSeconds": 34.838,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+$ node config/scripts/native-build/composition/build-native-for-platform.mjs
+[keyboard-layout] $ node config/scripts/native-build/macos/build-keyboard-layout-macos.mjs
+[computer] $ node config/scripts/native-build/macos/build-computer-macos.mjs
+[notification-status] $ node config/scripts/native-build/macos/build-notification-status-macos.mjs
+[socket-owner] $ node config/scripts/native-build/macos/build-socket-owner-macos.mjs
+[process-footprint] $ node config/scripts/native-build/macos/build-process-footprint-macos.mjs
+[doubao] $ node config/scripts/native-build/macos/build-doubao-macos.mjs
+[computer] [0/1] Planning build
+[computer] Building for production...
+[computer] [0/3] Write swift-version--58304C5D6DBC2206.txt
+[computer] [2/4] Compiling TavroComputerUseMacOSCore AccessibilityWindowIdentity.swift
+[computer] [3/5] Compiling TavroComputerUseMacOS main.swift
+[computer] [3/5] Write Objects.LinkFileList
+[computer] [4/5] Linking tavro-computer-use-macos
+[computer] Build complete! (15.71s)
+[computer] warning: '--build-system native' has been deprecated and will be removed in a future release; please report an issue at https://github.com/swiftlang/swift-package-manager/issues if you are unable to adopt the default build system.
+[computer] [0/1] Planning build
+[computer] Building for production...
+[computer] [0/3] Write swift-version--58304C5D6DBC2206.txt
+[computer] [2/4] Compiling TavroComputerUseMacOSCore AccessibilityWindowIdentity.swift
+[computer] [3/5] Compiling TavroComputerUseMacOS main.swift
+[computer] [3/5] Write Objects.LinkFileList
+[computer] [4/5] Linking tavro-computer-use-macos
+[computer] Build complete! (15.54s)
+[computer] warning: '--build-system native' has been deprecated and will be removed in a future release; please report an issue at https://github.com/swiftlang/swift-package-manager/issues if you are unable to adopt the default build system.
+[computer] /Users/dragonfly/codeproject/Tavro/native/computer-use-macos/.build/release/Tavro Computer Use.app: replacing existing signature
+

@@ -1,4 +1,9 @@
-import type { NativeChatUsageLimitCut } from '../../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
+import {
+  NATIVE_CHAT_USAGE_LIMIT_MAX_OVERDUE_MS,
+  type NativeChatUsageLimitCut
+} from '../../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
+import { rateLimitShowsRoom } from '../../../../shared/agent-usage/rate-limits/rate-limit-spent-windows'
+import { CODEX_QUOTA_RESERVE_PERCENT } from '../../../../shared/agent-usage/rate-limits/codex-quota-reserve'
 import type { StructuredAgentSessionHostDeps } from '../host/structured-agent-session-host-types'
 import type { AgentSessionRecordStore } from '../../../runtime/agent-session/records/agent-session-record-store'
 import {
@@ -21,7 +26,8 @@ import {
 import { isAccountHoldSchedulable } from './structured-agent-session-usage-limit-account-schedule'
 import {
   accountSwitchReset,
-  accountSwitchRoom
+  accountSwitchRoom,
+  UsageLimitAccountReadings
 } from './structured-agent-session-usage-limit-account-cache'
 import {
   accountHoldVerdict,
@@ -42,13 +48,13 @@ type AttributionHost = Pick<
 > & { store: Pick<AgentSessionRecordStore, 'getRecord'> }
 
 const GRACE_MS = 15_000
-const UNKNOWN_RESET_ASK_MS = 10 * 60_000
 
 export class UsageLimitAccountHolds {
   private readonly holds = new Map<string, UsageLimitAccountHold>()
   private readonly scopes = new Map<string, UsageLimitAccountScope | undefined>()
   private readonly bindings = new Map<string, UsageLimitAttributionBinding>()
   private readonly providers = new Map<string, string>()
+  private readonly observedReadings = new UsageLimitAccountReadings()
   private readonly movedSince = new Map<
     string,
     { cut: string; to: AgentSessionAccountHome; at: number }
@@ -87,7 +93,7 @@ export class UsageLimitAccountHolds {
     let relaunchedOn: AgentSessionAccountHome | null = null
     try {
       // WSL readings never reach this host, so a WSL launch keeps the cut's own reset.
-      if (record && record.location.wslDistro === null) {
+      if (record?.location.wslDistro === null) {
         // Off WSL a launch home follows only the provider's selection, never the chat.
         const target = JSON.stringify([binding.witness, record.provider])
         let launch = this.launchHomes.get(target)
@@ -116,6 +122,7 @@ export class UsageLimitAccountHolds {
     if (record && !this.bindingHolds(id, host, binding)) {
       return
     }
+    scope = record && scope ? this.observedReadings.observe(id, record.provider, scope) : scope
     this.scopes.set(id, scope)
     this.bindings.set(id, binding)
     if (record) {
@@ -165,6 +172,7 @@ export class UsageLimitAccountHolds {
       }
     }
     this.relaunched.retain(shown)
+    this.observedReadings.retain(shown)
   }
 
   clear(): void {
@@ -172,23 +180,40 @@ export class UsageLimitAccountHolds {
     this.scopes.clear()
     this.bindings.clear()
     this.providers.clear()
+    this.observedReadings.clear()
     this.movedSince.clear()
     this.relaunched.clear()
     this.beginPass()
   }
 
   withSwitchReset<T extends NativeChatUsageLimitCut>(id: string, cut: T): T & SwitchReset {
-    return accountSwitchReset(id, cut, this.movedSince, this.relaunched)
+    const switched = accountSwitchReset(id, cut, this.movedSince, this.relaunched)
+    if (switched.resetsAt !== undefined || cut.turnEndedAt === undefined) {
+      return switched
+    }
+    const reading = this.scopes.get(id)?.account?.read()
+    return reading?.status === 'ok' &&
+      reading.usageMetadata?.source !== 'live-session' &&
+      reading.updatedAt - cut.turnEndedAt <= NATIVE_CHAT_USAGE_LIMIT_MAX_OVERDUE_MS &&
+      reading.updatedAt > cut.turnEndedAt &&
+      rateLimitShowsRoom(reading, cut.reserve ? CODEX_QUOTA_RESERVE_PERCENT : 0)
+      ? { ...cut, resetsAt: reading.updatedAt, resetFromSwitch: true }
+      : switched
   }
 
-  askForRelaunchRoom = (
+  refreshRecovery = (
     id: string,
     cut: NativeChatUsageLimitCut & SwitchReset,
     now = Date.now()
   ): void => accountSwitchRoom(id, cut, this.providers, this.scopes, this.relaunched, now)
   verdict(
     id: string,
-    limited: { turnItemId: string; resetsAt: number; turnEndedAt?: number } & SwitchReset,
+    limited: {
+      turnItemId: string
+      resetsAt: number
+      turnEndedAt?: number
+      reserve?: true
+    } & SwitchReset,
     now: number
   ): UsageLimitAccountVerdict {
     const moved = this.movedSince.get(id),
@@ -201,7 +226,7 @@ export class UsageLimitAccountHolds {
       return {
         resetsAt: cut.resetsAt,
         unknownReset: false,
-        awaitingReading: false,
+        awaitingReading: cut.reserve === true,
         awaitingRoom,
         releasedByRoom: false
       }
@@ -224,7 +249,14 @@ export class UsageLimitAccountHolds {
       hold,
       now,
       roomAt: (account, reading) =>
-        this.relaunched.roomAt(id, switchFreeIdentity(limited), account, reading, now)
+        this.relaunched.roomAt(
+          id,
+          switchFreeIdentity(limited),
+          account,
+          reading,
+          now,
+          limited.reserve ? CODEX_QUOTA_RESERVE_PERCENT : 0
+        )
     })
   }
 
@@ -238,24 +270,27 @@ export class UsageLimitAccountHolds {
 
   ready(
     id: string,
-    cut: { turnItemId: string; resetsAt: number; turnEndedAt?: number } & SwitchReset,
+    cut: {
+      turnItemId: string
+      resetsAt: number
+      turnEndedAt?: number
+      reserve?: true
+    } & SwitchReset,
     now: number,
     notBefore = 0
   ): boolean {
     const hold = this.verdict(id, cut, now)
     const [record, scope] = [this.holds.get(id), this.scopes.get(id)]
+    const refresh = scope?.account?.refresh ?? scope?.bootstrap
     if (hold.awaitingRoom) {
       return false
     }
     if (hold.unknownReset) {
-      // The poller may be idle (unfocused, no viewer), and only a reading with room ends this.
-      scope?.account?.refresh(UNKNOWN_RESET_ASK_MS)
       return false
     }
     if (now < Math.max(hold.resetsAt + (hold.releasedByRoom ? 0 : GRACE_MS), notBefore)) {
       return false
     }
-    const refresh = scope?.account?.refresh ?? scope?.bootstrap
     if (hold.awaitingReading && record && refresh && record.refreshedFor !== hold.resetsAt) {
       if (refresh()) {
         record.refreshedFor = hold.resetsAt

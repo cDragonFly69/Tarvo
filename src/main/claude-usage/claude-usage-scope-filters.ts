@@ -16,7 +16,7 @@ export function getFilteredDaily(
   range: ClaudeUsageRange
 ) {
   if (range === '24h') {
-    return aggregateClaudeUsage(usageEventsInWindow(state.sessions, scope)).dailyAggregates
+    return aggregateClaudeUsage(usageEventsInWindow(state.sessions, scope), 'daily').dailyAggregates
   }
   const cutoff = getUsageRangeCutoff(range)
   return state.dailyAggregates.filter((entry) => {
@@ -36,7 +36,7 @@ export function getFilteredSessions(
   range: ClaudeUsageRange
 ) {
   if (range === '24h') {
-    return aggregateClaudeUsage(usageEventsInWindow(state.sessions, scope)).sessions
+    return aggregateClaudeUsage(usageEventsInWindow(state.sessions, scope), 'sessions').sessions
   }
   const cutoff = getUsageRangeCutoff(range)
   return state.sessions.filter((session) => {

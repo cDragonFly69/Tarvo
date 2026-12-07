@@ -100,12 +100,12 @@ const buttonVariants = cva(
         // A chat notice's quiet icon tool: faint until hovered or open; pressed fills like a toggle.
         'chat-tool': chatToolButtonClasses,
         'chat-tool-inset': `${chatToolButtonClasses} ${insetFocusRingClasses}`,
-        // Composer primary Send/Steer action: crisp high-contrast pill when ready, quiet soft pill when empty.
+        // Keep the primary chat action quiet when empty and tactile on press.
         'composer-send':
-          'bg-foreground text-background shadow-[0_1px_2px_rgba(0,0,0,0.16),inset_0_1px_0_rgba(255,255,255,0.14)] transition-[background-color,color,transform,box-shadow,opacity] duration-150 hover:bg-foreground/88 active:scale-[0.94] disabled:bg-foreground/12 disabled:text-muted-foreground/65 disabled:shadow-none disabled:opacity-100 motion-reduce:transition-none dark:shadow-[0_1px_3px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.22)] dark:disabled:bg-foreground/14',
-        // Composer Stop/Pause action while an agent turn is running: tactile ringed stop control with red hover cue.
+          'bg-primary text-primary-foreground shadow-xs transition-[background-color,color,transform,opacity] duration-150 hover:bg-primary/90 active:scale-95 disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none disabled:opacity-100 motion-reduce:transition-none motion-reduce:transform-none',
+        // Pause is reversible, so it shares neutral control surfaces with the composer.
         'composer-stop':
-          'relative bg-foreground/[0.09] text-foreground ring-1 ring-inset ring-foreground/22 shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-[background-color,color,transform,box-shadow,opacity] duration-150 hover:bg-destructive/14 hover:text-destructive hover:ring-destructive/45 active:scale-[0.94] disabled:opacity-65 motion-reduce:transition-none dark:bg-foreground/[0.11] dark:ring-foreground/26 dark:hover:bg-destructive/20 dark:hover:text-destructive dark:hover:ring-destructive/50',
+          'border border-border bg-secondary text-secondary-foreground shadow-xs transition-[background-color,color,transform,opacity] duration-150 hover:bg-accent hover:text-accent-foreground active:scale-95 disabled:opacity-50 motion-reduce:transition-none motion-reduce:transform-none',
         // A small red failure chip the user can open, e.g. a failed rebase.
         'destructive-chip':
           'border border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive'

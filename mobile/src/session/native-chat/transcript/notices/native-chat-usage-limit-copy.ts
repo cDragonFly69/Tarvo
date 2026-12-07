@@ -52,7 +52,7 @@ export function nativeChatUsageLimitStatusText(
       ? resetPassed
         ? t('chat.usageLimit.statusContinuesShortly', 'Tavro continues shortly')
         : t('chat.usageLimit.statusContinuesThen', 'Tavro continues then')
-      : autoContinue === 'cancelled'
+      : autoContinue === 'cancelled' || autoContinue === 'failed'
         ? t('chat.usageLimit.statusWontContinue', "Tavro won't continue automatically")
         : null
   ]

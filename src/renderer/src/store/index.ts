@@ -27,6 +27,7 @@ import { createWorkspaceSpaceSlice } from './slices/workspace-cleanup/workspace-
 import {
   createClaudeUsageSlice,
   createCodexUsageSlice,
+  createAntigravityUsageSlice,
   createMuseUsageSlice,
   createOpenCodeUsageSlice
 } from './slices/usage/usage-provider-slices'
@@ -131,6 +132,7 @@ export const useAppStore = create<AppState>()(
               ...createWorkspaceSpaceSlice(...a),
               ...createClaudeUsageSlice(...a),
               ...createCodexUsageSlice(...a),
+              ...createAntigravityUsageSlice(...a),
               ...createOpenCodeUsageSlice(...a),
               ...createMuseUsageSlice(...a),
               ...createBrowserSlice(...a),

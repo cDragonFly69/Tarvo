@@ -1,0 +1,28 @@
+[
+  {
+    "name": "geo",
+    "url": "https://ipapi.co/json/",
+    "proxy": "http://127.0.0.1:7890",
+    "curlExit": 0,
+    "httpStatus": "429",
+    "seconds": 0.63,
+    "stderr": "",
+    "responseFields": ["error", "message", "reason", "wait"],
+    "location": {
+      "error": true,
+      "reason": "RateLimited",
+      "message": "Please sign up for a paid plan at https://ipapi.co/pricing or contact us for a trial account"
+    },
+    "ipPresent": false
+  },
+  {
+    "name": "claude",
+    "url": "https://api.anthropic.com/v1/models",
+    "proxy": "http://127.0.0.1:7890",
+    "curlExit": 0,
+    "httpStatus": "401",
+    "seconds": 1.2,
+    "stderr": "",
+    "errorType": "authentication_error"
+  }
+]

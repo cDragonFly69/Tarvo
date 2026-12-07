@@ -136,7 +136,9 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
     skillSourceOwner: 'codebuddy'
   },
   workbuddy: null,
-  doubao: null
+  doubao: null,
+  // DSH discovers skills itself; its ACP has no slash-command expansion.
+  dsh: null
 }
 
 /** Whether `skill` under `source` reaches `profile`'s agent: shared roots unless the profile sets

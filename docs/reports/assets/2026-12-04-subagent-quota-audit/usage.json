@@ -1,0 +1,234 @@
+{
+  "startUtc": "2026-12-03T10:46:27Z",
+  "endUtcExclusive": "2026-12-03T11:09:41Z",
+  "deduplication": "Owned thread_id plus response_id; model/effort joined by the owned request turn_id; inherited max contexts excluded.",
+  "threads": [
+    {
+      "sourceSha256": "82509142bf9c6144b9e141bf9c61380ce4cd58ebd2dac2fc3fc5ac18e090809d",
+      "provider": "dravion_openai_https",
+      "originator": "tavro_desktop",
+      "forkedFromSuppliedParent": false,
+      "uniqueRequests": 66,
+      "models": [
+        {
+          "model": "gpt-6.1-sol",
+          "effort": "high",
+          "responses": 66
+        }
+      ],
+      "usage": {
+        "input_tokens": 21225849,
+        "cached_input_tokens": 21162880,
+        "output_tokens": 30800,
+        "reasoning_output_tokens": 12843,
+        "total_tokens": 21256649,
+        "uncached_input_tokens": 62969
+      },
+      "firstRequest": {
+        "at": "2026-12-03T10:46:42.019Z",
+        "line": 1420,
+        "usage": {
+          "input_tokens": 276126,
+          "cached_input_tokens": 269568,
+          "output_tokens": 325,
+          "reasoning_output_tokens": 120,
+          "total_tokens": 276451
+        },
+        "model": "gpt-6.1-sol",
+        "effort": "high"
+      },
+      "lastRequest": {
+        "at": "2026-12-03T11:09:38.939Z",
+        "line": 1991,
+        "usage": {
+          "input_tokens": 366128,
+          "cached_input_tokens": 361088,
+          "output_tokens": 230,
+          "reasoning_output_tokens": 44,
+          "total_tokens": 366358
+        },
+        "model": "gpt-6.1-sol",
+        "effort": "high"
+      },
+      "meanInputPerResponse": 321603.7727272727,
+      "cacheHitFraction": 0.9970333813267022,
+      "parentSpawnCalls": [
+        {
+          "at": "2026-12-03T10:46:41.826Z",
+          "line": 1418,
+          "task": "antigravity_usage",
+          "argumentNames": ["message", "task_name"],
+          "explicitSettings": {
+            "model": null,
+            "reasoning_effort": null,
+            "fork_turns": null
+          },
+          "taskMessageCharacters": 1356
+        },
+        {
+          "at": "2026-12-03T10:46:53.066Z",
+          "line": 1424,
+          "task": "usage_log",
+          "argumentNames": ["message", "task_name"],
+          "explicitSettings": {
+            "model": null,
+            "reasoning_effort": null,
+            "fork_turns": null
+          },
+          "taskMessageCharacters": 1572
+        }
+      ],
+      "accountQuota": {
+        "first": {
+          "at": "2026-12-03T10:46:27.502Z",
+          "line": 1415,
+          "primary": {
+            "used_percent": 2.0,
+            "window_minutes": 300,
+            "resets_at": 1796306811
+          },
+          "secondary": {
+            "used_percent": 0.0,
+            "window_minutes": 10080,
+            "resets_at": 1796893611
+          }
+        },
+        "last": {
+          "at": "2026-12-03T11:09:38.940Z",
+          "line": 1993,
+          "primary": {
+            "used_percent": 100.0,
+            "window_minutes": 300,
+            "resets_at": 1796306811
+          },
+          "secondary": {
+            "used_percent": 16.0,
+            "window_minutes": 10080,
+            "resets_at": 1796893611
+          }
+        }
+      },
+      "label": "main"
+    },
+    {
+      "sourceSha256": "cedf2a2fa334de5ae3262fa8a596f322f6c2375269b3560fb6918904055d0653",
+      "provider": "dravion_openai_https",
+      "originator": "tavro_desktop",
+      "forkedFromSuppliedParent": true,
+      "uniqueRequests": 62,
+      "models": [
+        {
+          "model": "gpt-6.1-sol",
+          "effort": "high",
+          "responses": 62
+        }
+      ],
+      "usage": {
+        "input_tokens": 19792894,
+        "cached_input_tokens": 19744256,
+        "output_tokens": 29432,
+        "reasoning_output_tokens": 8558,
+        "total_tokens": 19822326,
+        "uncached_input_tokens": 48638
+      },
+      "firstRequest": {
+        "at": "2026-12-03T10:46:50.742Z",
+        "line": 228,
+        "usage": {
+          "input_tokens": 280702,
+          "cached_input_tokens": 276352,
+          "output_tokens": 112,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 280814
+        },
+        "model": "gpt-6.1-sol",
+        "effort": "high"
+      },
+      "lastRequest": {
+        "at": "2026-12-03T11:05:53.908Z",
+        "line": 666,
+        "usage": {
+          "input_tokens": 350188,
+          "cached_input_tokens": 349952,
+          "output_tokens": 495,
+          "reasoning_output_tokens": 338,
+          "total_tokens": 350683
+        },
+        "model": "gpt-6.1-sol",
+        "effort": "high"
+      },
+      "meanInputPerResponse": 319240.22580645164,
+      "cacheHitFraction": 0.9975426534391585,
+      "parentSpawnCalls": [],
+      "accountQuota": null,
+      "label": "child-1"
+    },
+    {
+      "sourceSha256": "305da3103ce3b7e7cb406adf4d702b71619d06e1dbdc7cea7f69e9e10fdde569",
+      "provider": "dravion_openai_https",
+      "originator": "tavro_desktop",
+      "forkedFromSuppliedParent": true,
+      "uniqueRequests": 59,
+      "models": [
+        {
+          "model": "gpt-6.1-sol",
+          "effort": "high",
+          "responses": 59
+        }
+      ],
+      "usage": {
+        "input_tokens": 18717428,
+        "cached_input_tokens": 18664704,
+        "output_tokens": 27233,
+        "reasoning_output_tokens": 7465,
+        "total_tokens": 18744661,
+        "uncached_input_tokens": 52724
+      },
+      "firstRequest": {
+        "at": "2026-12-03T10:47:03.314Z",
+        "line": 231,
+        "usage": {
+          "input_tokens": 281003,
+          "cached_input_tokens": 276608,
+          "output_tokens": 118,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 281121
+        },
+        "model": "gpt-6.1-sol",
+        "effort": "high"
+      },
+      "lastRequest": {
+        "at": "2026-12-03T11:03:46.339Z",
+        "line": 661,
+        "usage": {
+          "input_tokens": 349818,
+          "cached_input_tokens": 349568,
+          "output_tokens": 175,
+          "reasoning_output_tokens": 17,
+          "total_tokens": 349993
+        },
+        "model": "gpt-6.1-sol",
+        "effort": "high"
+      },
+      "meanInputPerResponse": 317244.5423728814,
+      "cacheHitFraction": 0.9971831599939907,
+      "parentSpawnCalls": [],
+      "accountQuota": null,
+      "label": "child-2"
+    }
+  ],
+  "totals": {
+    "uniqueRequests": 187,
+    "input_tokens": 59736171,
+    "cached_input_tokens": 59571840,
+    "output_tokens": 87465,
+    "reasoning_output_tokens": 28866,
+    "total_tokens": 59823636,
+    "uncached_input_tokens": 164331
+  },
+  "childInputShare": 0.6446734257540544,
+  "childOutputShare": 0.647859143657463,
+  "previousAggregateMatches": true,
+  "newModelRequests": 0,
+  "quotaAttribution": "Account-wide integer readings, not per-thread billing. Other account activity is not excluded."
+}

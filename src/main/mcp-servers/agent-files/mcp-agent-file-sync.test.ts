@@ -124,7 +124,11 @@ describe("Tavro's servers in Grok's, Cursor's and Droid's own MCP files", () => 
     expect(read(paths.grok)).toMatch(/\[mcp_servers\.postgres-tavro-[0-9a-f]+\]\r\n/)
 
     // Another profile, whose folder is also called `tavro`, keeps its own same-named server beside.
-    const other = instance(tempDir('mcp-agent-files-other-'), homeDir, join(homeDir, 'two', 'tavro'))
+    const other = instance(
+      tempDir('mcp-agent-files-other-'),
+      homeDir,
+      join(homeDir, 'two', 'tavro')
+    )
     await addMcpServers(
       [{ name: 'postgres', command: 'npx', args: ['-y', 'postgres'] }],
       { nameGiven: true },
@@ -256,7 +260,7 @@ describe("Tavro's servers in Grok's, Cursor's and Droid's own MCP files", () => 
     const { homeDir, folder, paths } = await setUp()
     await setMcpAgentFileAllowed('cursor', true, folder)
     await setMcpAgentFileAllowed('droid', true, folder)
-    delete process.env.TAVRO_MCP_SERVERS
+    process.env.TAVRO_MCP_SERVERS = '0'
     await syncMcpAgentFiles(instance(folder, homeDir, join(homeDir, 'tavro')))
     expect(read(paths.cursor)).toBe(CURSOR_BEFORE)
     expect(read(paths.grok)).toBe(GROK_BEFORE)

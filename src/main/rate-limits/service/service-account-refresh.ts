@@ -18,8 +18,14 @@ import type {
 
 export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceInactiveAccounts {
   async refresh(): Promise<RateLimitState> {
-    // User refresh must bypass recent poll/focus throttles.
-    await this.fetchAll({ force: true })
+    // User refresh must bypass recent poll/focus throttles and include inactive managed accounts.
+    this.lastInactiveClaudeFetchAt = 0
+    this.lastInactiveCodexFetchAt = 0
+    await Promise.allSettled([
+      this.fetchAll({ force: true }),
+      this.fetchInactiveClaudeAccountsOnOpen(),
+      this.fetchInactiveCodexAccountsOnOpen()
+    ])
     return this.getState()
   }
 
@@ -97,6 +103,8 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
     this.antigravityFetchGeneration += 1
     this.antigravityUsageAbortController.abort()
     this.antigravityUsageAbortController = new AbortController()
+    this.lastInactiveAntigravityFetchAt = 0
+    this.antigravityAccountsFetching.clear()
     this.antigravityAuthConfigured = false
     this.activeFailureStreakByProvider.antigravity = 0
     this.lastActiveFailureRetryAtByProvider.antigravity = 0

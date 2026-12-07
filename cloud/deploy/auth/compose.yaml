@@ -1,0 +1,33 @@
+name: tavro-auth
+
+services:
+  auth:
+    image: ${AUTH_IMAGE:-tavro-auth:local}
+    build:
+      context: ../../..
+      dockerfile: cloud/apps/auth/Dockerfile
+    env_file: ${AUTH_ENV_FILE:?Set AUTH_ENV_FILE to the absolute path of the private auth environment file}
+    environment:
+      NODE_ENV: production
+      AUTH_BIND_HOST: 0.0.0.0
+      PORT: '8080'
+      AUTH_DATABASE_PATH: /var/lib/tavro-auth/auth.sqlite
+    ports:
+      - '127.0.0.1:${AUTH_HTTP_PORT:-8080}:8080'
+    volumes:
+      - auth-data:/var/lib/tavro-auth
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    stop_grace_period: 15s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
+volumes:
+  auth-data:

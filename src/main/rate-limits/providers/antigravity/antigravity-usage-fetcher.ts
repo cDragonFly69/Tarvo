@@ -18,12 +18,17 @@ import {
 } from './antigravity-usage-failure'
 
 const MINIMUM_USAGE_VERSION = '1.1.11'
+// First agy release with the dedicated `agy usage --json` subcommand (matches t3code@734ca3fe).
+const USAGE_SUBCOMMAND_VERSION = '1.5.22'
 const VERSION_TIMEOUT_MS = 10_000
 const USAGE_TIMEOUT_MS = 30_000
 const VERSION_MAX_OUTPUT_BYTES = 4 * 1024
 const USAGE_MAX_OUTPUT_BYTES = 512 * 1024
 
-const verifiedCommandsByRunner = new WeakMap<typeof runProcess, Map<string, string>>()
+const verifiedCommandsByRunner = new WeakMap<
+  typeof runProcess,
+  Map<string, { fingerprint: string; version: string }>
+>()
 
 async function commandFingerprint(command: string): Promise<string> {
   const info = await stat(command)
@@ -36,6 +41,8 @@ export type AntigravityUsageLaunch = {
   envToDelete?: readonly string[]
   authConfigured: boolean
   accountId?: string | null
+  args?: readonly string[]
+  minimumVersion?: string
 }
 
 export type AntigravityUsageLaunchResolver = (
@@ -123,7 +130,7 @@ export async function fetchAntigravityRateLimits(
     if (signal.aborted) {
       return cancelled()
     }
-    if (verifiedCommands.get(launch.command) !== fingerprint) {
+    if (verifiedCommands.get(launch.command)?.fingerprint !== fingerprint) {
       verifiedCommands.delete(launch.command)
       const version = await run({
         ...spec,
@@ -154,22 +161,38 @@ export async function fetchAntigravityRateLimits(
           'The Antigravity CLI changed during version verification. Refresh quota to retry.'
         )
       }
-      verifiedCommands.set(launch.command, fingerprint)
+      verifiedCommands.set(launch.command, {
+        fingerprint,
+        version: stripAnsiEscapeSequences(version.stdout).trim()
+      })
+    }
+    const verifiedVersion = verifiedCommands.get(launch.command)!.version
+    const minimumVersion = launch.minimumVersion ?? MINIMUM_USAGE_VERSION
+    if (!hasReachedAppVersion(verifiedVersion, minimumVersion)) {
+      return fail(
+        'unavailable',
+        'usage-unavailable',
+        `Antigravity account quota requires agy ${minimumVersion} or newer. Update the CLI and refresh.`
+      )
     }
     if (signal.aborted) {
       return cancelled()
     }
     stage = 'usage'
+    const useUsageSubcommand = hasReachedAppVersion(verifiedVersion, USAGE_SUBCOMMAND_VERSION)
     const result = await run({
       ...spec,
-      args: [
-        '--log-file',
-        (options.platform ?? process.platform) === 'win32' ? 'NUL' : '/dev/null',
-        '-p',
-        '/usage',
-        '--output-format',
-        'json'
-      ],
+      args: useUsageSubcommand
+        ? [...(launch.args ?? []), 'usage', '--json']
+        : [
+            ...(launch.args ?? []),
+            '--log-file',
+            (options.platform ?? process.platform) === 'win32' ? 'NUL' : '/dev/null',
+            '-p',
+            '/usage',
+            '--output-format',
+            'json'
+          ],
       timeoutMs: USAGE_TIMEOUT_MS,
       maxOutputBytes: USAGE_MAX_OUTPUT_BYTES
     })

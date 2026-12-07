@@ -1,0 +1,35 @@
+{
+  "viewport": {
+    "width": 1100,
+    "height": 760
+  },
+  "isolatedProfile": true,
+  "backgroundLaunch": true,
+  "passed": false,
+  "initialAttempt": {
+    "exitCode": 3,
+    "error": "TAVRO_USER_DATA_PATH alone does not override packaged UI userData; single-instance lock refused launch."
+  },
+  "isolatedAttempt": {
+    "viewport": {
+      "width": 1100,
+      "height": 760
+    },
+    "isolatedProfile": true,
+    "backgroundLaunch": true,
+    "passed": false,
+    "error": "page.waitForFunction: Timeout 20000ms exceeded.\n    at /Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-06-optical-chat/verify-candidate.mjs:34:14"
+  },
+  "finalAttempt": {
+    "exitCode": 124,
+    "error": "No usable renderer API result returned before external 120 second timeout after selecting the main renderer path. Additional CDP discovery also timed out retrieving websocket URL in 5 seconds. No settings roundtrip or theme activation success is claimed."
+  },
+  "cleanup": {
+    "candidateMainProcessGroup": 80730,
+    "signal": "SIGTERM",
+    "remainingCandidatePidsBeforeFinalCleanup": [80730, 80768],
+    "temporaryProfileRemoved": true,
+    "userAppNotReplaced": true
+  },
+  "scope": "Candidate package signature and content checks passed separately. Rendered app validation incomplete; no product cause inferred from automation timeout."
+}

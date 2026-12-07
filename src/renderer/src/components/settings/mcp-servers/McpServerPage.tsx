@@ -32,6 +32,7 @@ import { McpServerAgentsGroup } from './McpServerAgentsGroup'
 import { McpServerWorkspacesGroup } from './McpServerWorkspacesGroup'
 import { McpServerSignInDialog, type McpSignInServer } from './McpServerSignInDialog'
 import { showMcpServerChangeToast } from './mcp-server-change-toast'
+import { CuaDriverPermissionSetup, isMacCuaDriver } from './CuaDriverPermissionSetup'
 
 function SignInRow({
   target,
@@ -199,6 +200,7 @@ export function McpServerPage({
           onSignIn={() => setSigningIn({ id: server.id, name: server.name, detail: server.detail })}
         />
       ) : null}
+      {isMacCuaDriver(server, platform) ? <CuaDriverPermissionSetup target={target} /> : null}
       {editable || server.transport === 'command' ? (
         <McpServerLaunchGroup
           target={target}

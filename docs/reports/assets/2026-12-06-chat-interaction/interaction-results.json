@@ -1,0 +1,399 @@
+{
+  "environment": "Real renderer composer, editor, draft store, message projection and virtual transcript; synthetic history and host responses. No Electron, accounts or live model calls.",
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "historyRows": 8192,
+  "hostStageDelayMs": 350,
+  "checks": [
+    {
+      "theme": "light",
+      "passed": true,
+      "stableButtonBounds": true,
+      "draftPreserved": true,
+      "sends": 2,
+      "timings": {
+        "events": [
+          {
+            "type": "click",
+            "paintMs": 89.5
+          },
+          {
+            "type": "input",
+            "paintMs": 14
+          },
+          {
+            "type": "click",
+            "paintMs": 13.900000095367432
+          },
+          {
+            "type": "input",
+            "paintMs": 13.100000381469727
+          },
+          {
+            "type": "click",
+            "paintMs": 28.40000009536743
+          },
+          {
+            "type": "click",
+            "paintMs": 16.899999618530273
+          },
+          {
+            "type": "input",
+            "paintMs": 4.099999904632568
+          },
+          {
+            "type": "click",
+            "paintMs": 15.599999904632568
+          },
+          {
+            "type": "input",
+            "paintMs": 10
+          },
+          {
+            "type": "click",
+            "paintMs": 14.400000095367432
+          },
+          {
+            "type": "input",
+            "paintMs": 8.200000286102295
+          },
+          {
+            "type": "click",
+            "paintMs": 13.400000095367432
+          },
+          {
+            "type": "input",
+            "paintMs": 9.300000190734863
+          },
+          {
+            "type": "click",
+            "paintMs": 14.400000095367432
+          },
+          {
+            "type": "input",
+            "paintMs": 8
+          },
+          {
+            "type": "click",
+            "paintMs": 14.599999904632568
+          },
+          {
+            "type": "input",
+            "paintMs": 11.600000381469727
+          },
+          {
+            "type": "click",
+            "paintMs": 13.800000190734863
+          },
+          {
+            "type": "input",
+            "paintMs": 8
+          },
+          {
+            "type": "click",
+            "paintMs": 13
+          },
+          {
+            "type": "input",
+            "paintMs": 10.600000381469727
+          }
+        ],
+        "longTasks": [59, 67, 50],
+        "states": [
+          {
+            "state": "send",
+            "at": 5697.5
+          },
+          {
+            "state": "stop",
+            "at": 5703.300000190735
+          },
+          {
+            "state": "send",
+            "at": 5747.900000095367
+          },
+          {
+            "state": "stop",
+            "at": 6436.900000095367
+          },
+          {
+            "state": "stopping",
+            "at": 6464.800000190735
+          },
+          {
+            "state": "resume",
+            "at": 7167.900000095367
+          },
+          {
+            "state": "resuming",
+            "at": 7237.099999904633
+          },
+          {
+            "state": "send",
+            "at": 7957.900000095367
+          },
+          {
+            "state": "stop",
+            "at": 7969.699999809265
+          },
+          {
+            "state": "send",
+            "at": 8028.199999809265
+          }
+        ]
+      }
+    },
+    {
+      "theme": "dark",
+      "passed": true,
+      "stableButtonBounds": true,
+      "draftPreserved": true,
+      "sends": 2,
+      "timings": {
+        "events": [
+          {
+            "type": "input",
+            "paintMs": 12.400000095367432
+          },
+          {
+            "type": "click",
+            "paintMs": 44.5
+          },
+          {
+            "type": "click",
+            "paintMs": 44.5
+          },
+          {
+            "type": "input",
+            "paintMs": 11.300000190734863
+          },
+          {
+            "type": "input",
+            "paintMs": 7.900000095367432
+          },
+          {
+            "type": "click",
+            "paintMs": 14.599999904632568
+          },
+          {
+            "type": "click",
+            "paintMs": 14.599999904632568
+          },
+          {
+            "type": "input",
+            "paintMs": 12.699999809265137
+          },
+          {
+            "type": "input",
+            "paintMs": 8.399999618530273
+          },
+          {
+            "type": "click",
+            "paintMs": 25.699999809265137
+          },
+          {
+            "type": "click",
+            "paintMs": 25.699999809265137
+          },
+          {
+            "type": "click",
+            "paintMs": 17
+          },
+          {
+            "type": "click",
+            "paintMs": 17
+          },
+          {
+            "type": "input",
+            "paintMs": 4.599999904632568
+          },
+          {
+            "type": "input",
+            "paintMs": 1.5
+          },
+          {
+            "type": "click",
+            "paintMs": 14.599999904632568
+          },
+          {
+            "type": "click",
+            "paintMs": 14.599999904632568
+          },
+          {
+            "type": "input",
+            "paintMs": 9.400000095367432
+          },
+          {
+            "type": "input",
+            "paintMs": 8.600000381469727
+          },
+          {
+            "type": "click",
+            "paintMs": 14.099999904632568
+          },
+          {
+            "type": "click",
+            "paintMs": 14.099999904632568
+          },
+          {
+            "type": "input",
+            "paintMs": 3.0999999046325684
+          },
+          {
+            "type": "input",
+            "paintMs": 1.700000286102295
+          },
+          {
+            "type": "click",
+            "paintMs": 10.599999904632568
+          },
+          {
+            "type": "click",
+            "paintMs": 10.599999904632568
+          },
+          {
+            "type": "input",
+            "paintMs": 4.5
+          },
+          {
+            "type": "input",
+            "paintMs": 3.6999998092651367
+          },
+          {
+            "type": "click",
+            "paintMs": 15.099999904632568
+          },
+          {
+            "type": "click",
+            "paintMs": 15.099999904632568
+          },
+          {
+            "type": "input",
+            "paintMs": 9.400000095367432
+          },
+          {
+            "type": "input",
+            "paintMs": 8.400000095367432
+          },
+          {
+            "type": "click",
+            "paintMs": 7.599999904632568
+          },
+          {
+            "type": "click",
+            "paintMs": 7.599999904632568
+          },
+          {
+            "type": "input",
+            "paintMs": 2.200000286102295
+          },
+          {
+            "type": "input",
+            "paintMs": 1
+          },
+          {
+            "type": "click",
+            "paintMs": 14.799999713897705
+          },
+          {
+            "type": "click",
+            "paintMs": 14.799999713897705
+          },
+          {
+            "type": "input",
+            "paintMs": 12
+          },
+          {
+            "type": "input",
+            "paintMs": 10.5
+          },
+          {
+            "type": "click",
+            "paintMs": 9.5
+          },
+          {
+            "type": "click",
+            "paintMs": 9.5
+          },
+          {
+            "type": "input",
+            "paintMs": 3.0999999046325684
+          },
+          {
+            "type": "input",
+            "paintMs": 1.799999713897705
+          }
+        ],
+        "longTasks": [55, 55],
+        "states": [
+          {
+            "state": "send",
+            "at": 8679.599999904633
+          },
+          {
+            "state": "stop",
+            "at": 8684.900000095367
+          },
+          {
+            "state": "send",
+            "at": 8698.800000190735
+          },
+          {
+            "state": "stop",
+            "at": 9405.199999809265
+          },
+          {
+            "state": "stopping",
+            "at": 9446
+          },
+          {
+            "state": "resume",
+            "at": 10152.900000095367
+          },
+          {
+            "state": "resuming",
+            "at": 10217.099999904633
+          },
+          {
+            "state": "send",
+            "at": 10948.300000190735
+          },
+          {
+            "state": "stop",
+            "at": 10962.199999809265
+          },
+          {
+            "state": "send",
+            "at": 11008.599999904633
+          }
+        ]
+      }
+    },
+    {
+      "variant": "recordedBeforeTurn",
+      "passed": true
+    },
+    {
+      "variant": "refused",
+      "passed": true
+    },
+    {
+      "variant": "unconfirmedThenRefused",
+      "passed": true
+    },
+    {
+      "variant": "accepted",
+      "passed": true
+    },
+    {
+      "reducedMotion": true,
+      "staticHourglass": true
+    }
+  ],
+  "errors": [],
+  "passed": true,
+  "browserClosed": true,
+  "serverClosed": true
+}

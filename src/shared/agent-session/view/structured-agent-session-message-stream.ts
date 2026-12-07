@@ -21,7 +21,10 @@ import {
   sameQuestionTurnBoundary
 } from '../../native-chat/transcript/messages/structured-agent-question-projection'
 import { projectStructuredItemsToNativeChat } from './structured-agent-session-projection'
-import { deliveredAgentMailRow } from './structured-agent-session-echo-rows'
+import {
+  deliveredAgentMailRow,
+  structuredAgentSessionEchoRows
+} from './structured-agent-session-echo-rows'
 import {
   projectStructuredAgentSessionMessageRows,
   type StructuredAgentSessionItemProjector,
@@ -184,7 +187,51 @@ function reuseMessages(
       ...rows,
       ...base.slice(previous.conversationEnd)
     ],
-    conversationEnd: previous.conversationEnd + rows.length
+    conversationEnd: previous.conversationEnd + rows.length,
+    echoStart: previous.echoStart + rows.length,
+    journalled: new Set([...previous.journalled, ...appended.map((item) => item.itemId)])
+  }
+}
+
+function sameEchoInput(
+  left: StructuredAgentSessionOptimisticMessage,
+  right: StructuredAgentSessionOptimisticMessage | undefined
+): boolean {
+  return (
+    right !== undefined &&
+    left.clientMessageId === right.clientMessageId &&
+    left.body === right.body &&
+    left.queuedAt === right.queuedAt &&
+    left.phase === right.phase &&
+    left.recordedCursor === right.recordedCursor &&
+    left.afterSequence === right.afterSequence &&
+    left.sentWhileStopping === right.sentWhileStopping
+  )
+}
+
+function updateEchoes(
+  previous: MessageStream,
+  optimistic: readonly StructuredAgentSessionOptimisticMessage[]
+): MessageStream {
+  const unchanged =
+    previous.optimistic.length === optimistic.length &&
+    previous.optimistic.every((entry, index) => sameEchoInput(entry, optimistic[index]))
+  return {
+    ...previous,
+    optimistic,
+    optimisticIds: new Set(
+      optimistic.map((entry) => agentJournalSubmissionKey(entry.clientMessageId))
+    ),
+    output: unchanged
+      ? previous.output
+      : [
+          ...previous.output.slice(0, previous.echoStart),
+          ...structuredAgentSessionEchoRows(
+            optimistic,
+            previous.journalled,
+            previous.submissionsByItemId
+          )
+        ]
   }
 }
 
@@ -199,12 +246,14 @@ export function createStructuredAgentSessionMessageProjection(
     optimistic: readonly StructuredAgentSessionOptimisticMessage[],
     submissions: readonly AgentJournalSubmission[]
   ): NativeChatMessage[] => {
-    const reused =
-      previous?.optimistic === optimistic && previous.submissions === submissions
-        ? previous.items === items
-          ? previous
-          : reuseMessages(previous, items, projectItems)
-        : null
+    let reused: MessageStream | null = null
+    if (previous?.submissions === submissions) {
+      if (previous.items === items) {
+        reused = previous.optimistic === optimistic ? previous : updateEchoes(previous, optimistic)
+      } else if (previous.optimistic === optimistic) {
+        reused = reuseMessages(previous, items, projectItems)
+      }
+    }
     previous =
       reused ??
       withRowIndex(

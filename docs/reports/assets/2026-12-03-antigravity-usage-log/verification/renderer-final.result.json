@@ -1,0 +1,27 @@
+{
+  "startedUtc": "2026-12-04T13:27:00.149488+00:00",
+  "finishedUtc": "2026-12-04T13:27:15.374915+00:00",
+  "command": [
+    "env",
+    "TAVRO_ELECTRON_VITE_TARGET=renderer",
+    "pnpm",
+    "run",
+    "build:electron-vite",
+    "--config",
+    "config/electron-vite-target.config.cts"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 180,
+  "elapsedSeconds": 15.225,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

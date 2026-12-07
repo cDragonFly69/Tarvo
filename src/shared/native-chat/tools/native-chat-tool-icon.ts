@@ -77,7 +77,10 @@ const CATEGORY_BY_ROW_WORD = new Map<string, NativeChatToolCategory>([
   ['subagent', 'subAgentActivity'],
   ['webfetch', 'webSearch'],
   ['todowrite', 'todoList'],
+  ['todo_write', 'todoList'],
+  ['write_todos', 'todoList'],
   ['update_plan', 'todoList'],
+  ['update_steps', 'todoList'],
   ['web search', 'webSearch'],
   ['websearch', 'webSearch'],
   ['web_search', 'webSearch']

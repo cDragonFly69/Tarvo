@@ -35,7 +35,7 @@ export type BackendConnectionListener = (
 ) => void
 
 export const UsageProviderSchema = lazyZodSchema(() =>
-  z.enum(['claudeUsage', 'codexUsage', 'openCodeUsage', 'museUsage'])
+  z.enum(['claudeUsage', 'codexUsage', 'openCodeUsage', 'museUsage', 'antigravityUsage'])
 )
 export type UsageProviderKey = z.infer<typeof UsageProviderSchema>
 export const UsageActionSchema = lazyZodSchema(() =>
@@ -47,7 +47,8 @@ export const UsageActionSchema = lazyZodSchema(() =>
     'getSummary',
     'getDaily',
     'getBreakdown',
-    'getRecentSessions'
+    'getRecentSessions',
+    'getUsageLog'
   ])
 )
 export type UsageAction = z.infer<typeof UsageActionSchema>

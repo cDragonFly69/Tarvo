@@ -1,3 +1,4 @@
+import type { AntigravityUsageSnapshot } from '../../../../../shared/agent-usage/analytics/antigravity-usage-types'
 import type {
   BackendConnectionListener,
   BackendConnectionPurpose
@@ -113,5 +114,15 @@ export type MuseUsageTypes = UsageProviderTypes<MuseUsageScope, MuseUsageRange, 
 
 export type ClaudeUsageSlice = ProviderUsageSlice<'claude', 'Claude', ClaudeUsageTypes>
 export type CodexUsageSlice = ProviderUsageSlice<'codex', 'Codex', CodexUsageTypes>
+export type AntigravityUsageTypes = UsageProviderTypes<
+  CodexUsageScope,
+  CodexUsageRange,
+  AntigravityUsageSnapshot
+>
+export type AntigravityUsageSlice = ProviderUsageSlice<
+  'antigravity',
+  'Antigravity',
+  AntigravityUsageTypes
+>
 export type OpenCodeUsageSlice = ProviderUsageSlice<'openCode', 'OpenCode', OpenCodeUsageTypes>
 export type MuseUsageSlice = ProviderUsageSlice<'muse', 'Muse', MuseUsageTypes>

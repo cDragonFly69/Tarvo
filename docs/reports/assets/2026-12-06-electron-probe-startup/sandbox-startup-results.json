@@ -1,0 +1,14 @@
+{
+  "records": [
+    {
+      "name": "bundled-dependencies",
+      "code": 1,
+      "signal": null,
+      "stdout": "{\"externalImports\":[\"electron\",\"node:fs/promises\",\"node:fs\",\"node:path\",\"node:child_process\",\"node:timers/promises\",\"node:os\",\"node:buffer\"]}\n{\"temporaryRemoved\":true}\n",
+      "stderr": "file:///Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-06-google-account-avatar/run-live-profile.mjs:65\n    throw new Error(\n          ^\n\nError: Profile probe failed: code=null, signal=SIGABRT, timedOut=false\n    at file:///Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-06-google-account-avatar/run-live-profile.mjs:65:11\n\nNode.js v24.22.3\n",
+      "timedOut": false,
+      "outputTruncated": false
+    }
+  ],
+  "temporaryRemoved": true
+}

@@ -7,10 +7,12 @@ import type {
 import { nativeChatAutomationTurnKeys } from '../../../../../../shared/native-chat/transcript/turns/native-chat-automation-turns'
 import { nativeChatActingTurnKeys } from '../../../../../../shared/native-chat/transcript/turns/native-chat-acting-turns'
 import { isNativeChatTavroCard } from '../../../../../../shared/native-chat/native-chat-tavro-card'
+import { isNativeChatAutoContinueMessage } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-auto-continue-message'
 import type { NativeChatTurnStatus } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 import { isNativeChatRowInLiveWorkingTurn } from '../../../../../../shared/native-chat/transcript/turns/native-chat-live-turn-membership'
 import { nativeChatTurnBarRows } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-grouping'
 import {
+  NATIVE_CHAT_EMPTY_TURN_FOLD,
   nativeChatTurnFold,
   nativeChatTurnFoldRow
 } from '../../../../../../shared/native-chat/transcript/folding/native-chat-turn-fold'
@@ -151,19 +153,21 @@ export function buildNativeChatTranscript(
       .map(([turnKey]) => turnKey)
   )
   const { quiet, leaving, messages } = nativeChatShownRows(input, settledTurnKeys, imageSources)
-  // Share row rendering facts with fold selection so answer detection agrees with visible prose.
-  const foldRows = messages.map((message, index) =>
-    nativeChatTurnFoldRow(message, turnKeys[index], receipts.get(message.id))
-  )
   // Liveness follows the turn frontier, not a call’s stale running flag.
   const trailingRunIndex = messages.findLastIndex((message) =>
     nativeChatRowSpeaksOrActs(message, nativeChatRowRendersProse(message), receipts)
   )
-  const { foldedRows, foldableTurnKeys } = nativeChatTurnFold({
-    rows: foldRows,
-    settledTurnKeys,
-    expandedTurnKeys
-  })
+  // Without settled turns no row can fold; avoid deriving the entire history just to discard it.
+  const { foldedRows, foldableTurnKeys } =
+    settledTurnKeys.size === 0
+      ? NATIVE_CHAT_EMPTY_TURN_FOLD
+      : nativeChatTurnFold({
+          rows: messages.map((message, index) =>
+            nativeChatTurnFoldRow(message, turnKeys[index], receipts.get(message.id))
+          ),
+          settledTurnKeys,
+          expandedTurnKeys
+        })
   const bars = nativeChatTurnBarRows(messages, turnKeys)
   const automationTurns = nativeChatAutomationTurnKeys(messages, turnKeys)
   const actingTurns = nativeChatActingTurnKeys(messages, turnKeys)
@@ -223,6 +227,7 @@ export function buildNativeChatTranscript(
       receipt !== undefined ||
       (!folded &&
         message.mergedInto === undefined &&
+        !isNativeChatAutoContinueMessage(message) &&
         (isNativeChatTavroCard(message) || nativeChatRowRendersContent(message.blocks)) &&
         message.id !== liveReasoningId)
     if (drawsRow || status || turnDiff || openedPullRequests) {

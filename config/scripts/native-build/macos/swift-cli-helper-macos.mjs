@@ -48,7 +48,7 @@ export function buildSwiftCliHelper({ nativeDir, executable, argv, minimumMacOS 
 }
 
 const DEV_SWIFT_CLI_HELPERS = [
-  ['doubao-macos', 'dravion-doubao-bridge', 'Doubao chats cannot start', '13.0'],
+  ['doubao-macos', 'tavro-doubao-bridge', 'Doubao chats cannot start', '13.0'],
   [
     'keyboard-layout-macos',
     'tavro-keyboard-layout',

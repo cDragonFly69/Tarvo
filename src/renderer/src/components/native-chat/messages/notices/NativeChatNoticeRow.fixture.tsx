@@ -4,6 +4,11 @@ import { agentSessionFailureFact } from '../../../../../../shared/agent-session/
 import { agentSessionFailureWords } from '../../../../../../shared/agent-session/failures/agent-session-failure-words'
 import type { NativeChatTextBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import { NativeChatNoticeRow } from './NativeChatNoticeRow'
+import {
+  AGENT_SESSION_MODEL_SELECTION_PRESENTATION,
+  agentSessionModelSelectionText,
+  type AgentSessionModelSelection
+} from '../../../../../../shared/agent-session/options/agent-session-model-selection'
 
 export const codexFailures = defineFixture({
   width: 440,
@@ -116,3 +121,39 @@ function ContextNotes(): React.JSX.Element {
 export const contextNotes = defineFixture({ width: 600, render: () => <ContextNotes /> })
 
 export const contextNotesNarrow = defineFixture({ width: 340, render: () => <ContextNotes /> })
+
+function ModelSelections(): React.JSX.Element {
+  const selections: AgentSessionModelSelection[] = [
+    { model: 'DeepSeek-V4', source: 'api', sourceName: 'DeepSeek 官方 API' },
+    { model: 'gpt-6.2-astra', source: 'subscription', sourceName: 'OpenAI 团队订阅' },
+    { model: null, source: 'client' }
+  ]
+  return (
+    <div className="native-chat-appearance space-y-3 bg-chat-pane p-4">
+      <p className="text-sm text-chat-foreground">请继续检查构建结果。</p>
+      {selections.map((modelSelection) => (
+        <NativeChatNoticeRow
+          key={modelSelection.source}
+          block={{
+            type: 'text',
+            presentation: AGENT_SESSION_MODEL_SELECTION_PRESENTATION,
+            modelSelection,
+            text: agentSessionModelSelectionText(modelSelection)
+          }}
+        />
+      ))}
+      <p className="text-sm text-chat-foreground">继续检查剩余的类型错误。</p>
+    </div>
+  )
+}
+
+export const modelSelections = defineFixture({
+  width: 720,
+  interact: () => i18n.changeLanguage('zh').then(() => {}),
+  render: () => <ModelSelections />
+})
+export const modelSelectionsNarrow = defineFixture({
+  width: 340,
+  interact: () => i18n.changeLanguage('zh').then(() => {}),
+  render: () => <ModelSelections />
+})

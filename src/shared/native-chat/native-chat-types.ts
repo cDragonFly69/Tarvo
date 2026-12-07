@@ -1,5 +1,6 @@
 import type { BotTidyUpNote } from '../bots/bot-tidy-up'
 import type { TookOverNotice } from './took-over-notice'
+import type { AgentSessionModelSelection } from '../agent-session/options/agent-session-model-selection'
 import type {
   NativeChatBotCardFields,
   NativeChatBotMessageCardFields
@@ -57,6 +58,7 @@ export type NativeChatRole = (typeof NATIVE_CHAT_ROLES)[number]
 export type NativeChatTextBlock = {
   type: 'text'
   text: string
+  modelSelection?: AgentSessionModelSelection
   /** Optional journal display hints; readers narrow only the values they know. */
   presentation?: string
   contextClear?: AgentSessionProviderContextBoundary

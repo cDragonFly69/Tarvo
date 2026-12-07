@@ -1,0 +1,106 @@
+{
+  "checkedOn": "2026-12-04",
+  "sources": [
+    {
+      "title": "Pricing — ChatGPT Learn",
+      "url": "https://learn.chatgpt.com/docs/pricing",
+      "sections": ["Included usage", "Token rates"],
+      "standardCreditsPerMillionTokens": {
+        "gpt-6-astra": { "input": 250, "cachedInput": 25, "output": 1250 },
+        "gpt-6.1-sol": { "input": 50, "cachedInput": 2.5, "output": 250 },
+        "gpt-6.1-terra": { "input": 25, "cachedInput": 1.25, "output": 125 }
+      },
+      "solSubscriptionLongContextSurcharge": false,
+      "limitation": "Credit prices do not establish the precise included Plus allowance debit or third-party relay billing."
+    },
+    {
+      "title": "Subagents — ChatGPT Learn",
+      "url": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
+      "sections": [
+        "Choosing models and reasoning",
+        "Orchestration and thread controls",
+        "Custom agents",
+        "Global settings"
+      ],
+      "nativeOrchestration": ["spawn", "route follow-up instructions", "wait", "close threads"],
+      "documentedGlobalSubagentSettingsRequired": false,
+      "manualPerTaskBudgetIsNotADocumentedPrerequisite": true,
+      "parallelSubagentsCanIncreaseTokenUsage": true,
+      "settingsResolutionBeforeCustomAgentFile": [
+        "explicit spawn value",
+        "agents default",
+        "parent value"
+      ],
+      "customAgentFileCanOverrideModelAndEffort": true,
+      "providerInheritedFromParent": true,
+      "explicitSpawnCanOverrideDefaultModelAndEffort": true
+    },
+    {
+      "title": "Codex 0.173.0 built-in roles",
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/core/src/agent/role.rs",
+      "nativeLinesOneBased": [299, 372],
+      "defaultAndWorkerConfigFile": null,
+      "explorerConfigFile": "explorer.toml"
+    },
+    {
+      "title": "Codex 0.173.0 explorer configuration",
+      "url": "https://github.com/openai/codex/blob/rust-v0.173.0/codex-rs/core/assets/agent/builtins/explorer.toml",
+      "fileSizeBytes": 0,
+      "independentCheckUrl": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/core/src/agent/role_tests.rs",
+      "testName": "apply_empty_explorer_role_preserves_current_model_and_reasoning_effort",
+      "testReadOnlyNotExecutedLocally": true
+    },
+    {
+      "title": "Codex 0.173.0 V1 spawn implementation",
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/core/src/tools/handlers/multi_agents/spawn.rs",
+      "nativeLinesOneBased": [231, 239],
+      "defaultForkContext": false
+    },
+    {
+      "title": "Codex 0.173.0 V2 spawn implementation",
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs",
+      "nativeLinesOneBased": [191, 225],
+      "defaultForkTurns": "all",
+      "freshContextForkTurns": "none"
+    },
+    {
+      "title": "Codex 0.173.0 child model and role resolution",
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/core/src/agent/child_config.rs",
+      "nativeLinesOneBased": [49, 106, 210, 263],
+      "modelOverrideResolution": ["explicit request", "agents default", "parent step"],
+      "roleAppliedAfterModelResolutionWhenApplicable": true,
+      "fullHistoryForkDoesNotUniversallyForbidNativeModelOverrides": true,
+      "limitation": "Exposed tool parameters and session instructions may impose additional restrictions."
+    },
+    {
+      "title": "Codex 0.173.0 exposed tool specifications",
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/core/src/tools/handlers/multi_agents_spec.rs",
+      "nativeLinesOneBased": [13, 42, 63, 152],
+      "v1Namespace": "multi_agent_v1",
+      "v2RequiredParameters": ["task_name", "message"],
+      "roleAndModelFieldsMayBeHiddenByRuntimeOptions": true
+    }
+  ],
+  "nativeInvocationRecheck": {
+    "dateInAsiaShanghai": "2026-12-03",
+    "cliVersionForAllThreeThreads": "0.173.0",
+    "originator": "tavro_desktop",
+    "childAgentRoles": [null, null],
+    "spawnArgumentKeysForBothChildren": ["task_name", "message"],
+    "parentLogLinesOneBased": [1418, 1424],
+    "bothForkedFromAuditedParent": true,
+    "entryPointInference": "V2: task_name/message parameters, task paths and full-history records agree with the pinned implementation.",
+    "limitation": "This does not establish which entry point a separate Codex App chat uses."
+  },
+  "nativeAlignmentDecision": {
+    "checkedOn": "2026-12-04",
+    "userPreference": "Use native Codex orchestration without a required manual per-task budget.",
+    "previousAdditionalBudgetProposalWithdrawn": true,
+    "productConfigurationChanged": false,
+    "existingAccountReserveProtectionPreserved": true,
+    "localLaunchEvidence": "src/main/codex/structured/launch/codex-structured-launch-resolution.ts",
+    "localLaunchMethod": "app-server",
+    "limitation": "No proof that Tavro introduced the observed full-history default or that native behavior alone reduces quota use."
+  },
+  "modelRequestsMadeForDocumentationLookup": 0
+}

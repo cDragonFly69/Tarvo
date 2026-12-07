@@ -1,0 +1,54 @@
+Command: timeout -k 2 58 pnpm test src/main/code-workbench/code-server-origin.test.ts src/main/code-workbench/code-server-runtime.test.ts --maxWorkers=2
+{
+  "startedUtc": "2026-12-05T13:04:49.518015+00:00",
+  "finishedUtc": "2026-12-05T13:04:53.343937+00:00",
+  "command": [
+    "timeout",
+    "-k",
+    "2",
+    "58",
+    "pnpm",
+    "test",
+    "src/main/code-workbench/code-server-origin.test.ts",
+    "src/main/code-workbench/code-server-runtime.test.ts",
+    "--maxWorkers=2"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 3.826,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": true,
+  "isolationRemoved": null,
+  "sha256Before": {
+    "src/main/code-workbench/code-server-origin.test.ts": "5570eb2875a87c81e4f64fe8adbdce6a145978e61a84994431f8726dedf5cf5d",
+    "src/main/code-workbench/code-server-origin.ts": "e8f4f5eb231aadec06125c9ba306c21bb5e6cb940985e89c8cb8ec5a05d06803"
+  },
+  "sha256After": {
+    "src/main/code-workbench/code-server-origin.test.ts": "5570eb2875a87c81e4f64fe8adbdce6a145978e61a84994431f8726dedf5cf5d",
+    "src/main/code-workbench/code-server-origin.ts": "e8f4f5eb231aadec06125c9ba306c21bb5e6cb940985e89c8cb8ec5a05d06803"
+  }
+}
+
+Combined stdout/stderr:
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/code-workbench/code-server-origin.test.ts src/main/code-workbench/code-server-runtime.test.ts --maxWorkers=2
+(node:8631) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  21:04:53
+   Duration  196ms (transform 50%, setup 19%, tests 18%, worker 9%, import 4%)
+
+

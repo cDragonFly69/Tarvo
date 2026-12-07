@@ -92,6 +92,7 @@ export class RepoUpdatePersistenceOperations {
     updates: Partial<
       Pick<
         Repo,
+        | 'path'
         | 'displayName'
         | 'badgeColor'
         | 'repoIcon'
@@ -141,6 +142,18 @@ export class RepoUpdatePersistenceOperations {
     assertKindChangeKeepsFolderWorkspaces(repo, updates.kind, this.state.worktreeMeta)
     const previousGhAccount = repo.ghAccount
     const sanitizedUpdates = sanitizeRepoUpdatesForPersistence(updates)
+    if ('path' in sanitizedUpdates) {
+      const nextPath = typeof sanitizedUpdates.path === 'string' ? sanitizedUpdates.path.trim() : ''
+      if (!nextPath) {
+        delete sanitizedUpdates.path
+      } else {
+        sanitizedUpdates.path = nextPath
+        if (nextPath !== repo.path) {
+          delete repo.folderUpgradeGitRootPath
+          delete sanitizedUpdates.folderUpgradeGitRootPath
+        }
+      }
+    }
     if (
       'executionHostId' in updates &&
       getRepoExecutionHostId({ ...repo, ...updates }) !== getRepoExecutionHostId(repo)

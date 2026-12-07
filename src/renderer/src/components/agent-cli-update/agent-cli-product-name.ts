@@ -13,6 +13,8 @@ export function agentCliProductName(
       return t('agentCliUpdate.claudeProduct', 'Claude Code')
     case 'codex':
       return t('agentCliUpdate.codexProduct', 'Codex CLI')
+    case 'antigravity':
+      return t('agentCliUpdate.antigravityProduct', 'Antigravity CLI')
     case 'grok':
       return t('agentCliUpdate.grokProduct', 'Grok Build')
     case 'opencode':

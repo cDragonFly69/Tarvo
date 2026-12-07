@@ -1,0 +1,51 @@
+{
+  "checkedOn": "2026-12-04",
+  "announcement": {
+    "url": "https://grok.com/news/cursor-is-now-grok-build",
+    "published": "2026-11-30",
+    "claims": [
+      "Agents Window rewritten",
+      "heavy work moved to separate worker threads",
+      "Agents Window independent from IDE VS Code internals",
+      "3x responsiveness claimed by vendor, no independently reproduced benchmark here"
+    ],
+    "notEstablished": "Language of rewritten desktop Agents Window and causal Rust speedup"
+  },
+  "publicSource": {
+    "repository": "xai-org/grok-build",
+    "revision": "2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8",
+    "commitDate": "2026-09-29T16:57:09Z",
+    "scope": "Rust CLI/TUI and agent runtime; public revision predates November 30 desktop announcement",
+    "readmeBlob": "4569db83fe4fee02ba656f8eaa52db22e43e8e63",
+    "license": "Apache-2.0 first party; third-party notices required; no upstream source imported"
+  },
+  "inspectedModules": [
+    {
+      "url": "https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-fuzzy-file-search/Cargo.toml",
+      "blobSha": "663e2da23f7657e4a3ada91716d7e2eb85985806"
+    },
+    {
+      "url": "https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-session-search/Cargo.toml",
+      "blobSha": "0f528f11b14031eea7f24a7ed26a664b5bab9fe6"
+    },
+    {
+      "url": "https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-sqlite-journal/Cargo.toml",
+      "blobSha": "850b8f7a871247c7e880b4e0ccda69dac40b0106"
+    }
+  ],
+  "implementationSources": [
+    {
+      "url": "https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-fuzzy-file-search/src/lib.rs",
+      "blobSha": "6980c17d7ca1cd39c4102ef7a2de1ac23dccddfd"
+    },
+    {
+      "url": "https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-session-search/src/lib.rs",
+      "blobSha": "18f875c067225c47dadf0eafaa67acd5e87d644f"
+    }
+  ],
+  "referenceDocs": [
+    "https://www.electronjs.org/docs/latest/tutorial/performance",
+    "https://nodejs.org/download/release/v24.22.2/docs/api/worker_threads.html"
+  ],
+  "sourceReuse": "Diagnostic scripts reuse repository benchmarks, current production modules and existing isolated Electron fixtures. No Grok code copied."
+}

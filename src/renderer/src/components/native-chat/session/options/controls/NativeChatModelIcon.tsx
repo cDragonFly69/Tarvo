@@ -1,10 +1,10 @@
 import { LayoutGrid, Sparkles } from 'lucide-react'
 import {
   ClaudeIcon,
+  GeminiIcon,
   MiniMaxIcon,
   OpenAIIcon
 } from '@/components/status-bar/accounts/provider-icons'
-import antigravityIconUrl from '../../../../../../../shared/agent-icons/antigravity.png?url'
 import deepseekColor from '@/assets/connector-brands/deepseek-color.svg?url'
 import zhipuColor from '@/assets/connector-brands/zhipu-color.svg?url'
 import qwenColor from '@/assets/connector-brands/qwen-color.svg?url'
@@ -50,17 +50,7 @@ export function NativeChatBrandIcon({
     case 'anthropic':
       return <ClaudeIcon size={size} />
     case 'google':
-      return (
-        <img
-          src={antigravityIconUrl}
-          alt=""
-          aria-hidden="true"
-          width={size}
-          height={size}
-          className="block shrink-0 object-contain"
-          style={{ width: size, height: size }}
-        />
-      )
+      return <GeminiIcon size={size} className="block shrink-0" />
     case 'xai':
       return <XaiMark size={size} />
     case 'minimax':

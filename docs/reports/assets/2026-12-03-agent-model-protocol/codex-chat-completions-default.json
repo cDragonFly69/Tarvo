@@ -1,0 +1,27 @@
+{
+  "app": "codex",
+  "protocol": "chat-completions",
+  "mode": "default",
+  "syntheticUpstream": true,
+  "nativeCli": true,
+  "passed": true,
+  "requests": [
+    {
+      "model": "deepseek-fixture-model",
+      "tool": "exec_command",
+      "returnedToolResult": false,
+      "reasoningReplayed": false
+    },
+    {
+      "model": "deepseek-fixture-model",
+      "tool": "exec_command",
+      "returnedToolResult": true,
+      "reasoningReplayed": true
+    }
+  ],
+  "exitCode": 0,
+  "timedOut": false,
+  "stdout": "{\"type\":\"thread.started\",\"thread_id\":\"01a23f1d-30b9-7ea0-8d6d-6ff64ecb261d\"}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"error\",\"message\":\"Model metadata for `deepseek-fixture-model` not found. Defaulting to fallback metadata; this can degrade performance and cause issues.\"}}\n{\"type\":\"turn.started\"}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_1\",\"type\":\"reasoning\",\"text\":\"Read the local verification fixture.\"}}\n{\"type\":\"item.started\",\"item\":{\"id\":\"item_2\",\"type\":\"command_execution\",\"command\":\"/bin/zsh -lc \\\"cat '/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-protocol-native-6NJiHd/workspace/fixture.txt'\\\"\",\"aggregated_output\":\"\",\"exit_code\":null,\"status\":\"in_progress\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_2\",\"type\":\"command_execution\",\"command\":\"/bin/zsh -lc \\\"cat '/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-protocol-native-6NJiHd/workspace/fixture.txt'\\\"\",\"aggregated_output\":\"TAVRO_PROTOCOL_TOOL_RESULT_591\",\"exit_code\":0,\"status\":\"completed\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_3\",\"type\":\"reasoning\",\"text\":\"Read the local verification fixture.\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_4\",\"type\":\"agent_message\",\"text\":\"TAVRO_PROTOCOL_VERIFIED\"}}\n{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":200,\"cached_input_tokens\":0,\"cache_write_input_tokens\":0,\"output_tokens\":40,\"reasoning_output_tokens\":0}}\n",
+  "stderr": "Reading additional input from stdin...\n",
+  "cleanup": true
+}

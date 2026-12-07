@@ -1,0 +1,124 @@
+import type {
+  UsageLogEntry,
+  UsageLogProvider
+} from '../../../shared/agent-usage/analytics/usage-log-types'
+
+const LIVE_SCAN_MIN_AGE_MS = 15_000
+const RETENTION_MS = 48 * 60 * 60 * 1000
+type LogState = {
+  sessions: unknown[]
+  scanState: { enabled: boolean; lastScanStartedAt: number | null; lastScanError: string | null }
+}
+
+export function createProviderUsageLogReader(
+  load: () => Promise<void>,
+  provider: () => UsageLogProvider | undefined,
+  read: () => LogState,
+  refresh: () => Promise<unknown>
+) {
+  return async (scope: 'all' | 'tavro', limit = 200): Promise<UsageLogEntry[]> => {
+    await load()
+    return readProviderUsageLog(provider(), scope, limit, read, refresh)
+  }
+}
+
+export async function readProviderUsageLog(
+  provider: UsageLogProvider | undefined,
+  scope: 'all' | 'tavro',
+  limit: number,
+  read: () => LogState,
+  refresh: () => Promise<unknown>
+): Promise<UsageLogEntry[]> {
+  if (!provider) {
+    throw new Error('This provider does not support usage logs.')
+  }
+  if (!read().scanState.enabled) {
+    return []
+  }
+  if (Date.now() - (read().scanState.lastScanStartedAt ?? 0) >= LIVE_SCAN_MIN_AGE_MS) {
+    await refresh()
+  }
+  const state = read()
+  if (state.scanState.lastScanError) {
+    throw new Error(state.scanState.lastScanError)
+  }
+  return projectUsageEventLog(state.sessions, provider, scope, limit)
+}
+
+function record(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null
+}
+
+function count(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null
+}
+
+/** Events are already deduplicated by the scanner; projecting them never creates a second ledger. */
+export function projectUsageEventLog(
+  sessions: readonly unknown[],
+  provider: UsageLogProvider,
+  scope: 'all' | 'tavro',
+  limit = 200,
+  now = Date.now()
+): UsageLogEntry[] {
+  const rows: UsageLogEntry[] = []
+  for (const source of sessions) {
+    const session = record(source)
+    if (!session || !Array.isArray(session.usageEvents)) {
+      continue
+    }
+    for (const [index, value] of session.usageEvents.entries()) {
+      const event = record(value)
+      if (
+        !event ||
+        typeof event.timestamp !== 'string' ||
+        !Number.isFinite(Date.parse(event.timestamp))
+      ) {
+        continue
+      }
+      const time = Date.parse(event.timestamp)
+      if (time < now - RETENTION_MS || time > now) {
+        continue
+      }
+      if (scope === 'tavro' && typeof event.worktreeId !== 'string') {
+        continue
+      }
+      const sessionId = typeof event.sessionId === 'string' ? event.sessionId : session.sessionId
+      if (typeof sessionId !== 'string') {
+        continue
+      }
+      const claude = provider === 'claude'
+      const cached = count(claude ? event.cacheReadTokens : event.cachedInputTokens)
+      const written = count(claude ? event.cacheWriteTokens : event.cacheWriteInputTokens)
+      const input = count(event.inputTokens)
+      const output = count(event.outputTokens)
+      rows.push({
+        id: JSON.stringify([provider, sessionId, event.timestamp, index]),
+        provider,
+        sessionId,
+        timestamp: event.timestamp,
+        model: typeof event.model === 'string' ? event.model : null,
+        inputTokens: claude
+          ? input
+          : input !== null && cached !== null
+            ? Math.max(0, input - cached)
+            : null,
+        cachedInputTokens: cached,
+        cacheWriteTokens: written,
+        outputTokens: output,
+        totalTokens: claude
+          ? input !== null && output !== null && cached !== null && written !== null
+            ? input + output + cached + written
+            : null
+          : count(event.totalTokens),
+        costUsd: count(event.estimatedCostUsd)
+      })
+    }
+  }
+  return rows
+    .sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp) || a.id.localeCompare(b.id))
+    .slice(0, Math.min(1000, Math.max(0, Math.floor(limit))))
+}
+

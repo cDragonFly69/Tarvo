@@ -42,12 +42,6 @@ export function CcSwitchAccountsSection({ app }: { app: CcSwitchApp }): React.JS
             <div className="break-words text-sm">{provider.name}</div>
             <p className="text-xs text-muted-foreground">
               {provider.unavailableReason ??
-                (provider.cliProtocolNotice
-                  ? t(
-                      'modelRoute.protocolNotice',
-                      'Codex sends Responses requests to this source. Support is determined by the API response.'
-                    )
-                  : undefined) ??
                 (provider.authentication === 'official'
                   ? t('ccSwitchAccounts.official', 'Official login · uses the selected CLI account')
                   : t('ccSwitchAccounts.api', 'API configuration · {{count}} model entries', {

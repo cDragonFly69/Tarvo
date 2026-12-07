@@ -172,7 +172,7 @@ export function UsageLimitsPanel({
 }: {
   readonly groups: readonly UsageLimitProviderGroup[]
   readonly now: number
-  readonly onManageProviders?: () => void
+  readonly onManageProviders?: (providerId?: UsageLimitProviderGroup['id']) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
@@ -190,7 +190,7 @@ export function UsageLimitsPanel({
           )}
         </p>
         {onManageProviders ? (
-          <Button type="button" variant="outline" size="sm" onClick={onManageProviders}>
+          <Button type="button" variant="outline" size="sm" onClick={() => onManageProviders()}>
             {t('t3Usage.manageProviders', 'Manage agent providers')}
           </Button>
         ) : null}
@@ -221,7 +221,12 @@ export function UsageLimitsPanel({
               ) : null}
             </div>
             {onManageProviders ? (
-              <Button type="button" variant="ghost-muted" size="xs" onClick={onManageProviders}>
+              <Button
+                type="button"
+                variant="ghost-muted"
+                size="xs"
+                onClick={() => onManageProviders(group.id)}
+              >
                 {t('t3Usage.configure', 'Configure')}
               </Button>
             ) : null}

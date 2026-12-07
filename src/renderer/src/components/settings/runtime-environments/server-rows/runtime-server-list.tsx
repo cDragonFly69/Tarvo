@@ -1,4 +1,4 @@
-import { Link2, Server } from 'lucide-react'
+import { Link2, Server, TerminalSquare } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import {
   getTavrodSshDeployment,
@@ -54,6 +54,7 @@ type RuntimeServerListProps = {
   rechecking: boolean
   onChanged: () => void
   onPasteAccessLink: (trigger: HTMLButtonElement) => void
+  onInstallViaSsh?: () => void
 }
 
 export function RuntimeServerList({
@@ -77,7 +78,8 @@ export function RuntimeServerList({
   onRecheck,
   rechecking,
   onChanged,
-  onPasteAccessLink
+  onPasteAccessLink,
+  onInstallViaSsh
 }: RuntimeServerListProps): React.JSX.Element {
   const t = useTranslate()
   const { api, pending, targets, resumingId, resume, reload } = managedCatalog
@@ -91,15 +93,23 @@ export function RuntimeServerList({
         <div className="text-sm font-medium">
           {t('auto.components.settings.serverList.noSavedServers', 'No saved servers')}
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={(event) => onPasteAccessLink(event.currentTarget)}
-        >
-          <Link2 />
-          {t('auto.components.settings.serverList.pasteAccessLink', 'Paste access link')}
-        </Button>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={(event) => onPasteAccessLink(event.currentTarget)}
+          >
+            <Link2 />
+            {t('auto.components.settings.serverList.pasteAccessLink', 'Paste access link')}
+          </Button>
+          {api && onInstallViaSsh ? (
+            <Button type="button" variant="outline" size="sm" onClick={onInstallViaSsh}>
+              <TerminalSquare />
+              {t('auto.components.settings.serverList.installViaSsh', 'Install via SSH')}
+            </Button>
+          ) : null}
+        </div>
       </div>
     )
   }

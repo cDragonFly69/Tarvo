@@ -2,6 +2,8 @@ import type {
   BackendConnectionListener,
   BackendConnectionPurpose
 } from '../../../shared/backend/backend-service-contract'
+import type { UsageLogEntry } from '../../../shared/agent-usage/analytics/usage-log-types'
+import type { AntigravityUsageSnapshot } from '../../../shared/agent-usage/analytics/antigravity-usage-types'
 import type {
   ClaudeUsageBreakdownKind,
   ClaudeUsageSnapshot
@@ -40,6 +42,7 @@ export type UsageQueryArgs<Snapshot extends UsageProviderSnapshot> = Pick<
 >
 
 export type UsageProviderApi<Snapshot extends UsageProviderSnapshot, BreakdownKind> = {
+  getUsageLog: (args: { scope: 'all' | 'tavro'; limit?: number }) => Promise<UsageLogEntry[]>
   onConnectionChanged?: (listener: BackendConnectionListener) => () => void
   getScanState: (purpose?: BackendConnectionPurpose) => Promise<Snapshot['scanState']>
   setEnabled: (args: { enabled: boolean }) => Promise<Snapshot['scanState']>
@@ -65,6 +68,10 @@ export type CodexUsageApi = UsageProviderApi<CodexUsageSnapshot, CodexUsageBreak
 export type OpenCodeUsageApi = UsageProviderApi<OpenCodeUsageSnapshot, OpenCodeUsageBreakdownKind>
 
 export type MuseUsageApi = UsageProviderApi<MuseUsageSnapshot, MuseUsageBreakdownKind>
+export type AntigravityUsageApi = UsageProviderApi<
+  AntigravityUsageSnapshot,
+  CodexUsageBreakdownKind
+>
 
 export type RateLimitsApi = {
   get: () => Promise<RateLimitState>

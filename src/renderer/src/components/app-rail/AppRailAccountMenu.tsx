@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react'
-import { Loader2, LogIn, LogOut, Settings } from 'lucide-react'
+import { Loader2, LogIn, LogOut, Settings, TriangleAlert, UserRound } from 'lucide-react'
+import { AgentEnvironmentSheet } from '@/components/agent-environment/AgentEnvironmentSheet'
 import { useAppStore } from '@/store/index'
 import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
 import type { TavroProfileCloudSummary } from '../../../../shared/tavro-profiles/tavro-profiles'
@@ -15,12 +16,13 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { SettingsTooltipLabel } from '@/components/sidebar/chrome/SidebarSettingsHelpMenu'
 import type { HelpMenuController } from '@/components/sidebar/chrome/help-menu-controller'
 import { TavroProfileSignOutConfirmDialog } from '@/components/tavro-profiles/TavroProfileSignOutConfirmDialog'
 import { getTitlebarSidebarToggle } from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
 import { refocusTriggerIfFocusLost } from './AppRailCustomizeMenu'
-import { APP_RAIL_ICON_SIZE, APP_RAIL_ICON_STROKE_WIDTH, AppRailButton } from './AppRailButton'
+import { AppRailButton } from './AppRailButton'
+
+const LOCAL_ENVIRONMENT_TARGET = { kind: 'local' } as const
 
 export type AppRailAccount = {
   name: string
@@ -54,11 +56,7 @@ function AccountAvatar({
   )
 }
 
-/**
- * The rail's one bottom button: the account avatar (signed in) or the Settings gear (signed out), opening one flat
- * menu with the account, Settings, shortcuts, restart and Sign in/out. It never folds into More. The signed-out
- * gear is the same icon the rail's Settings button used.
- */
+/** Account identity stays on the rail; Settings remains inside its menu. */
 export function AppRailAccountMenu({
   help,
   settingsActive,
@@ -91,10 +89,11 @@ export function AppRailAccountMenu({
   const signOutReturnTarget = (): HTMLElement | null =>
     triggerRef.current?.isConnected ? triggerRef.current : getTitlebarSidebarToggle()
   const [signOutOpen, setSignOutOpen] = useState(false)
+  const [environmentOpen, setEnvironmentOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
 
   const settingsLabel = t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')
-  const label = account ? t('appRail.account', 'Account') : settingsLabel
+  const label = t('appRail.account', 'Account')
 
   const confirmSignOut = async (): Promise<void> => {
     if (signingOut) {
@@ -109,9 +108,14 @@ export function AppRailAccountMenu({
   }
 
   const face = account ? (
-    <AccountAvatar account={account} className="size-8 text-sm" />
+    <AccountAvatar account={account} className="size-9 text-sm" />
   ) : (
-    <Settings size={APP_RAIL_ICON_SIZE} strokeWidth={APP_RAIL_ICON_STROKE_WIDTH} aria-hidden />
+    <span
+      aria-hidden
+      className="flex size-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-muted-foreground/45 bg-background/60 text-muted-foreground transition-colors group-hover/account:border-foreground/45 group-hover/account:text-foreground group-data-[state=open]/account:border-foreground/50 group-data-[state=open]/account:text-foreground group-aria-[current=page]/account:border-foreground/50 group-aria-[current=page]/account:text-foreground"
+    >
+      <UserRound size={20} strokeWidth={1.9} />
+    </span>
   )
 
   return (
@@ -134,6 +138,7 @@ export function AppRailAccountMenu({
                 active={settingsActive}
                 tabStop={tabStop}
                 icon={face}
+                className="group/account"
               />
             </DropdownMenuTrigger>
           </TooltipTrigger>
@@ -142,7 +147,7 @@ export function AppRailAccountMenu({
               {account ? (
                 <span className="truncate">{account.name}</span>
               ) : (
-                <SettingsTooltipLabel />
+                <span>{canSignIn ? t('appRail.signIn', 'Sign in') : label}</span>
               )}
             </span>
           </TooltipContent>
@@ -211,6 +216,11 @@ export function AppRailAccountMenu({
             ) : null}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => setEnvironmentOpen(true)}>
+            <TriangleAlert className="size-3.5 text-status-warning-text" />
+            {t('agentEnvironment.open', 'Environment check')}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
           {help.items}
           {account ? (
             <>
@@ -223,6 +233,14 @@ export function AppRailAccountMenu({
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
+      {environmentOpen ? (
+        <AgentEnvironmentSheet
+          agent="claude"
+          target={LOCAL_ENVIRONMENT_TARGET}
+          allowAgentSelection
+          onClose={() => setEnvironmentOpen(false)}
+        />
+      ) : null}
       <TavroProfileSignOutConfirmDialog
         open={signOutOpen}
         onOpenChange={setSignOutOpen}

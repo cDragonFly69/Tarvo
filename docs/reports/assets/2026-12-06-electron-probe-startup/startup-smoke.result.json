@@ -1,0 +1,30 @@
+{
+  "startedUtc": "2026-12-06T09:12:14.062626+00:00",
+  "finishedUtc": "2026-12-06T09:12:14.716014+00:00",
+  "command": ["node", "docs/reports/assets/2026-12-06-electron-probe-startup/verify-startup.mjs"],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 0.653,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": true,
+  "isolationRemoved": null,
+  "sha256Before": {
+    "docs/reports/assets/2026-12-06-electron-probe-startup/verify-startup.mjs": "daf84eed8959e89f70ceb9349f786c5d8570bddbf8429f989c33250e9bcd6afb",
+    "docs/reports/assets/2026-12-06-google-account-avatar/live-profile-bootstrap.cjs": "afcb48114045d4351a4766e48fe81044d1fc39efb2c1bff46e49308d3362e1b9",
+    "docs/reports/assets/2026-12-06-google-account-avatar/run-live-profile.mjs": "9516d8f88ad9b5db23851815b1140bda8076870905ddcadd26ccd14650ec3a90",
+    "docs/reports/assets/2026-12-06-google-account-avatar/verify-live-profile.ts": "8f987e24a8b80a8d2eb20dbf2dd7687d4bedcc3492af2198f4f5ee750f5a2e00"
+  },
+  "sha256After": {
+    "docs/reports/assets/2026-12-06-electron-probe-startup/verify-startup.mjs": "daf84eed8959e89f70ceb9349f786c5d8570bddbf8429f989c33250e9bcd6afb",
+    "docs/reports/assets/2026-12-06-google-account-avatar/live-profile-bootstrap.cjs": "afcb48114045d4351a4766e48fe81044d1fc39efb2c1bff46e49308d3362e1b9",
+    "docs/reports/assets/2026-12-06-google-account-avatar/run-live-profile.mjs": "9516d8f88ad9b5db23851815b1140bda8076870905ddcadd26ccd14650ec3a90",
+    "docs/reports/assets/2026-12-06-google-account-avatar/verify-live-profile.ts": "8f987e24a8b80a8d2eb20dbf2dd7687d4bedcc3492af2198f4f5ee750f5a2e00"
+  }
+}

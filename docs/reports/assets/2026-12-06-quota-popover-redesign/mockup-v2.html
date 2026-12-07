@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    padding: 36px; background: linear-gradient(180deg, #f3f4f6, #eceef1);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    -webkit-font-smoothing: antialiased; color: #0a0a0a;
+  }
+  .stage { display: flex; gap: 32px; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 14px; }
+  .cap { font-size: 13px; font-weight: 600; color: #222; letter-spacing: .1px; }
+  .cap em { font-style: normal; font-weight: 400; color: #8a8a8a; margin-left: 6px; font-size: 12px; }
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+  /* shared card */
+  .card { width: 320px; border-radius: 14px; overflow: hidden; }
+  .light { background: #fff; border: 1px solid rgb(0 0 0 / .06);
+    box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 12px 32px -8px rgb(0 0 0 / .14); }
+  .dark { background: #171717; border: 1px solid rgb(255 255 255 / .08); color: #f0f0f0;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 16px 40px -8px rgb(0 0 0 / .5); }
+
+  .hd { display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px; }
+  .pmark { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #eef3ff, #e3ebff); }
+  .dark .pmark { background: linear-gradient(135deg, #1f2a44, #1a2238); }
+  .pname { font-size: 13.5px; font-weight: 600; letter-spacing: -.1px; }
+  .pmeta { font-size: 11px; color: #8a8a8a; margin-top: 1px; }
+  .dark .pmeta { color: #9a9a9a; }
+  .icon-btn { margin-left: auto; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: #8a8a8a; }
+  .icon-btn:hover { background: #f5f5f5; }
+
+  /* ===== A: ring tiles ===== */
+  .acc { display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+  .av { width: 22px; height: 22px; border-radius: 99px; display: grid; place-items: center; font-size: 10.5px; font-weight: 600; color: #fff; flex-shrink: 0; }
+  .em { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .live { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: #059669; font-weight: 500; margin-left: auto; flex-shrink: 0; }
+  .live i { width: 6px; height: 6px; border-radius: 99px; background: #10b981; box-shadow: 0 0 0 3px rgb(16 185 129 / .15); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 16px 14px; }
+  .tile { border-radius: 12px; background: #fafafa; border: 1px solid rgb(0 0 0 / .05); padding: 11px 10px; white-space: nowrap; display: flex; gap: 10px; align-items: center; }
+  .tile .lab { font-size: 11.5px; font-weight: 600; }
+  .tile .rows { display: flex; flex-direction: column; gap: 3px; margin-top: 5px; }
+  .tile .r { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: #6b6b6b; }
+  .tile .r b { font-weight: 600; color: #0a0a0a; }
+  .sw { width: 8px; height: 3px; border-radius: 2px; }
+  .reset-line { font-size: 10px; color: #9a9a9a; margin-top: 4px; }
+
+  .others { margin: 0 16px; border-top: 1px solid #f0f0f0; padding: 10px 0 12px; display: flex; flex-direction: column; gap: 8px; }
+  .orow { display: flex; align-items: center; gap: 8px; }
+  .pills { display: flex; gap: 4px; margin-left: auto; }
+  .pill { white-space: nowrap; font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 99px; background: #f4f4f5; color: #52525b; }
+  .pill.bad { background: #fef2f2; color: #dc2626; }
+  .ghost { font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 7px; border: 1px solid #e5e5e5; color: #333; background: #fff; }
+
+  .ft { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: #fafafa; border-top: 1px solid #f0f0f0; font-size: 11px; color: #8a8a8a; }
+  .ft span { display: inline-flex; align-items: center; gap: 5px; }
+  .dark .ft { background: #141414; border-top-color: rgb(255 255 255 / .06); color: #9a9a9a; }
+
+  /* ===== B: tabs + big numbers ===== */
+  .tabs { display: flex; gap: 4px; margin: 0 16px; padding: 3px; background: #f4f4f5; border-radius: 10px; }
+  .tab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; font-weight: 500; color: #71717a; padding: 6px 0; border-radius: 8px; }
+  .tab.on { background: #fff; color: #0a0a0a; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 1px 1px rgb(0 0 0 / .04); }
+  .tab .d { width: 6px; height: 6px; border-radius: 99px; }
+  .dark .tabs { background: #262626; }
+  .dark .tab { color: #a1a1aa; }
+  .dark .tab.on { background: #3a3a3a; color: #fff; box-shadow: none; }
+
+  .group { padding: 14px 16px 4px; }
+  .gtitle { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+  .gtitle .t { font-size: 12px; font-weight: 600; }
+  .gtitle .s { font-size: 10.5px; color: #9a9a9a; }
+  .metric { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .m .k { font-size: 10.5px; color: #8a8a8a; display: flex; justify-content: space-between; }
+  .m .v { font-size: 22px; font-weight: 600; letter-spacing: -.6px; line-height: 1.15; margin: 3px 0 7px; }
+  .m .v small { font-size: 12px; font-weight: 500; color: #a1a1aa; margin-left: 1px; letter-spacing: 0; }
+  .track { height: 4px; border-radius: 99px; background: #f0f0f0; overflow: hidden; }
+  .track i { display: block; height: 100%; border-radius: 99px; }
+  .dark .track { background: #2a2a2a; }
+  .dark .m .k, .dark .gtitle .s { color: #8f8f8f; }
+  .sep { height: 1px; background: #f2f2f2; margin: 12px 16px 0; }
+  .dark .sep { background: rgb(255 255 255 / .06); }
+
+  .hint { margin: 12px 16px 2px; padding: 10px 12px; border-radius: 10px; display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, #fff7ed, #fff1f2); border: 1px solid #fde2e2; }
+  .hint .tx { font-size: 11px; line-height: 1.45; color: #7c2d12; flex: 1; }
+  .hint .tx b { font-weight: 600; }
+  .solid { font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: #0a0a0a; color: #fff; white-space: nowrap; }
+  .dark .hint { background: linear-gradient(135deg, #2a1810, #2a1418); border-color: #4a2020; }
+  .dark .hint .tx { color: #fecaca; }
+  .dark .solid { background: #fff; color: #0a0a0a; }
+
+  .g { background: linear-gradient(90deg, #10b981, #059669); }
+  .y { background: linear-gradient(90deg, #f59e0b, #d97706); }
+  .rd { background: linear-gradient(90deg, #f87171, #ef4444); }
+  .tg { color: #059669; } .ty { color: #d97706; } .tr { color: #ef4444; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+<!-- ===================== A ===================== -->
+<div class="col">
+  <div class="cap">风格 A · 环形卡片<em>和侧边额度环同一视觉语言</em></div>
+  <div class="card light">
+    <div class="hd">
+      <span class="pmark"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="#4f7cf7"/></svg></span>
+      <div><div class="pname">Antigravity</div><div class="pmeta">剩余额度 · 2 个账号</div></div>
+      <span class="icon-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></span>
+    </div>
+
+    <div class="acc">
+      <span class="av" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">D</span>
+      <span class="em">dragonfly54088@gmail.com</span>
+      <span class="live"><i></i>使用中</span>
+    </div>
+
+    <div class="tiles">
+      <div class="tile">
+        <svg width="40" height="40" viewBox="0 0 46 46">
+          <circle cx="23" cy="23" r="19" fill="none" stroke="#ececec" stroke-width="4"/>
+          <circle cx="23" cy="23" r="19" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round" stroke-dasharray="93.1 119.4" transform="rotate(-90 23 23)"/>
+          <circle cx="23" cy="23" r="12.5" fill="none" stroke="#ececec" stroke-width="3.5"/>
+          <circle cx="23" cy="23" r="12.5" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="61.3 78.5" transform="rotate(-90 23 23)" opacity=".75"/>
+        </svg>
+        <div>
+          <div class="lab">Gemini</div>
+          <div class="rows num">
+            <span class="r"><span class="sw" style="background:#10b981"></span>5h <b>78%</b></span>
+            <span class="r"><span class="sw" style="background:#34d399;opacity:.75"></span>周 <b>94%</b></span>
+          </div>
+          <div class="reset-line">2h14m 后重置</div>
+        </div>
+      </div>
+      <div class="tile">
+        <svg width="40" height="40" viewBox="0 0 46 46">
+          <circle cx="23" cy="23" r="19" fill="none" stroke="#10b981" stroke-width="4"/>
+          <circle cx="23" cy="23" r="12.5" fill="none" stroke="#34d399" stroke-width="3.5" opacity=".75"/>
+        </svg>
+        <div>
+          <div class="lab">Claude/GPT</div>
+          <div class="rows num">
+            <span class="r"><span class="sw" style="background:#10b981"></span>5h <b>100%</b></span>
+            <span class="r"><span class="sw" style="background:#34d399;opacity:.75"></span>周 <b>100%</b></span>
+          </div>
+          <div class="reset-line">尚未使用</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="others">
+      <div class="orow">
+        <span class="av" style="background:linear-gradient(135deg,#f59e0b,#f97316)">C</span>
+        <span class="em" style="color:#3f3f46">c1762035794@gmail.com</span>
+        <span class="ghost" style="margin-left:auto">切换</span>
+      </div>
+      <div class="orow" style="padding-left:30px">
+        <div class="pills" style="margin-left:0">
+          <span class="pill num">Gemini 100%</span>
+          <span class="pill num">Claude 100%</span>
+          <span class="pill bad">周额度 3 天后恢复</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ft">
+      <span>更新于刚刚</span>
+      <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>管理提供商</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== B ===================== -->
+<div class="col">
+  <div class="cap">风格 B · 大数字 + 账号分段<em>最简洁，一次只看一个账号</em></div>
+  <div class="card light">
+    <div class="hd">
+      <span class="pmark"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="#4f7cf7"/></svg></span>
+      <div><div class="pname">Antigravity</div><div class="pmeta">剩余额度 · 更新于刚刚</div></div>
+      <span class="icon-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></span>
+    </div>
+
+    <div class="tabs">
+      <span class="tab on"><span class="d" style="background:#10b981"></span>dragonfly54088</span>
+      <span class="tab"><span class="d" style="background:#ef4444"></span>c1762035794</span>
+    </div>
+
+    <div class="group">
+      <div class="gtitle"><span class="t">Gemini</span><span class="s">5h 窗口 2 小时 14 分后重置</span></div>
+      <div class="metric">
+        <div class="m"><div class="k"><span>5 小时</span></div><div class="v num">78<small>%</small></div><div class="track"><i class="g" style="width:78%"></i></div></div>
+        <div class="m"><div class="k"><span>每周</span><span>周四</span></div><div class="v num">94<small>%</small></div><div class="track"><i class="g" style="width:94%"></i></div></div>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div class="group" style="padding-bottom:16px">
+      <div class="gtitle"><span class="t">Claude / GPT</span><span class="s">尚未使用</span></div>
+      <div class="metric">
+        <div class="m"><div class="k"><span>5 小时</span></div><div class="v num">100<small>%</small></div><div class="track"><i class="g" style="width:100%"></i></div></div>
+        <div class="m"><div class="k"><span>每周</span></div><div class="v num">100<small>%</small></div><div class="track"><i class="g" style="width:100%"></i></div></div>
+      </div>
+    </div>
+
+    <div class="ft">
+      <span>当前使用中的账号</span>
+      <span>管理提供商 ›</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== C ===================== -->
+<div class="col">
+  <div class="cap">风格 B · 深色 + 额度紧张<em>只在需要时出现颜色和提示</em></div>
+  <div class="card dark">
+    <div class="hd">
+      <span class="pmark"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="#7c9cff"/></svg></span>
+      <div><div class="pname">Antigravity</div><div class="pmeta">剩余额度 · 更新于 2 分钟前</div></div>
+      <span class="icon-btn" style="color:#9a9a9a"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></span>
+    </div>
+
+    <div class="tabs">
+      <span class="tab on"><span class="d" style="background:#ef4444"></span>dragonfly54088</span>
+      <span class="tab"><span class="d" style="background:#10b981"></span>c1762035794</span>
+    </div>
+
+    <div class="hint">
+      <span class="tx"><b>Claude / GPT</b> 仅剩 6%，38 分钟后恢复。另一个账号还有 100%。</span>
+      <span class="solid">切换</span>
+    </div>
+
+    <div class="group">
+      <div class="gtitle"><span class="t">Gemini</span><span class="s">1 小时 05 分后重置</span></div>
+      <div class="metric">
+        <div class="m"><div class="k"><span>5 小时</span></div><div class="v num ty">17<small>%</small></div><div class="track"><i class="y" style="width:17%"></i></div></div>
+        <div class="m"><div class="k"><span>每周</span><span>周四</span></div><div class="v num">61<small>%</small></div><div class="track"><i class="g" style="width:61%"></i></div></div>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div class="group" style="padding-bottom:16px">
+      <div class="gtitle"><span class="t">Claude / GPT</span><span class="s tr" style="color:#f87171">38 分钟后重置</span></div>
+      <div class="metric">
+        <div class="m"><div class="k"><span>5 小时</span></div><div class="v num tr" style="color:#f87171">6<small>%</small></div><div class="track"><i class="rd" style="width:6%"></i></div></div>
+        <div class="m"><div class="k"><span>每周</span><span>周四</span></div><div class="v num">52<small>%</small></div><div class="track"><i class="g" style="width:52%"></i></div></div>
+      </div>
+    </div>
+
+    <div class="ft">
+      <span>当前使用中的账号</span>
+      <span>管理提供商 ›</span>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

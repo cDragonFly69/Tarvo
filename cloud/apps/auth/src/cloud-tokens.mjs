@@ -74,7 +74,7 @@ function signingKey(pem) {
   return { privateKey, jwk: { kty, crv, x, y, kid, use: 'sig', alg: 'ES256' } }
 }
 
-export function createCloudTokens({ issuer, store, env = process.env, now = Date.now }) {
+export function cloudTokenConfiguration(issuer, env) {
   const relay = configuredFlag(env, 'AUTH_RELAY_ENABLED')
   const connector = configuredFlag(env, 'AUTH_CONNECTOR_ENABLED')
   const wake = configuredFlag(env, 'AUTH_WAKE_ENABLED')
@@ -91,6 +91,17 @@ export function createCloudTokens({ issuer, store, env = process.env, now = Date
   ) {
     throw new Error('Cloud token issuer must be a canonical HTTPS origin')
   }
+  return { relay, connector, wake, signing }
+}
+
+export function createCloudTokens({
+  issuer,
+  store,
+  env = process.env,
+  configuration = cloudTokenConfiguration(issuer, env),
+  now = Date.now
+}) {
+  const { relay, connector, wake, signing } = configuration
 
   async function token(audience, purpose, claims) {
     const iat = Math.floor(now() / 1000)

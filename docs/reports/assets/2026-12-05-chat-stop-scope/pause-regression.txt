@@ -1,0 +1,42 @@
+Command: pnpm test src/shared/native-chat/transcript/continuation/native-chat-paused-turn.test.ts --maxWorkers=2
+{
+  "startedUtc": "2026-12-05T05:19:48.660554+00:00",
+  "finishedUtc": "2026-12-05T05:19:52.050017+00:00",
+  "command": [
+    "pnpm",
+    "test",
+    "src/shared/native-chat/transcript/continuation/native-chat-paused-turn.test.ts",
+    "--maxWorkers=2"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 3.389,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/shared/native-chat/transcript/continuation/native-chat-paused-turn.test.ts --maxWorkers=2
+(node:11842) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Dravion/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Dravion/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Dravion
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  13:19:51
+   Duration  257ms (transform 62%, import 24%, setup 6%, worker 5%, tests 3%)
+
+

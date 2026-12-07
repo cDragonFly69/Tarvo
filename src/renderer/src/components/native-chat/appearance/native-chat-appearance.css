@@ -36,6 +36,27 @@
   font-family: var(--chat-code-font-family, var(--font-mono));
 }
 
+/* Keep the chat pane header in flow so scrolled transcript rows never collide with its controls. */
+.native-chat-appearance .pane-title-bar[data-chromeless] {
+  position: relative;
+  flex-shrink: 0;
+  height: var(--tavro-pane-title-height);
+  padding: 0 0.5rem;
+  background: transparent;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  pointer-events: auto;
+}
+
+.native-chat-appearance:has(.pane-title-bar[data-chromeless]) .native-chat-transcript-inset {
+  padding-top: 0.75rem;
+}
+
+.native-chat-appearance:has(.pane-title-bar[data-chromeless])
+  [data-native-chat-older-history]
+  + .native-chat-transcript-inset {
+  padding-top: calc(var(--spacing) * 10);
+}
+
 /* Chat keeps a readable canvas over either backdrop. Mixed splits retain their shared terminal
    paint beneath it so neighboring terminals keep their background. */
 :root:is([data-theme-background], [data-window-material])

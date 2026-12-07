@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-04",
+  "operation": "Hidden isolated signed Tavro launch, startup and process memory measurement",
+  "attempts": 2,
+  "result": "automatic permission approval review timed out and returned Rejected",
+  "reviewerMessage": "The automatic permission approval review did not finish before its deadline. Do not assume the action is unsafe based on the timeout alone. You may retry once, or ask the user for guidance or explicit approval.",
+  "commandExecuted": false,
+  "testAppStarted": false,
+  "productionAppModified": false,
+  "startupMeasured": false,
+  "appRssMeasured": false,
+  "liveUiInteractionMeasured": false,
+  "readOnlyPs": "operation not permitted in sandbox",
+  "userAuthorization": "User already approved local build/install and requested performance testing; no new authorization inferred from elapsed time."
+}

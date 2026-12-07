@@ -28,6 +28,7 @@ import {
   type UsageSourceCacheRef
 } from '../cache/usage-source-cache-file'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
+import { encodeUsageScanProjection } from './usage-scan-projection-encode'
 
 installWorkerSendLedger('tavro-usage-scan')
 
@@ -97,8 +98,7 @@ async function runScan(
       return {
         operation: 'scan',
         providerId: 'claude',
-        sessions: result.sessions,
-        dailyAggregates: result.dailyAggregates
+        ...encodeUsageScanProjection(result, request.projectionBasis)
       }
     }
     case 'codex': {
@@ -112,8 +112,7 @@ async function runScan(
       return {
         operation: 'scan',
         providerId: 'codex',
-        sessions: result.sessions,
-        dailyAggregates: result.dailyAggregates
+        ...encodeUsageScanProjection(result, request.projectionBasis)
       }
     }
     case 'opencode': {
@@ -128,8 +127,7 @@ async function runScan(
       return {
         operation: 'scan',
         providerId: 'opencode',
-        sessions: result.sessions,
-        dailyAggregates: result.dailyAggregates
+        ...encodeUsageScanProjection(result, request.projectionBasis)
       }
     }
     case 'muse': {
@@ -144,8 +142,7 @@ async function runScan(
       return {
         operation: 'scan',
         providerId: 'muse',
-        sessions: result.sessions,
-        dailyAggregates: result.dailyAggregates
+        ...encodeUsageScanProjection(result, request.projectionBasis)
       }
     }
   }

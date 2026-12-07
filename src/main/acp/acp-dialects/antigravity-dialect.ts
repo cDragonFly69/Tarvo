@@ -13,6 +13,7 @@ import type { StructuredAgentListedSelection } from '../../native-chat/agent-ses
 import { pendingAcpResolution, type AcpDialect, type AcpRequestPresentation } from './acp-dialect'
 import { acpReplyNoticeFailure } from './acp-reply-notice-failure'
 import { antigravityExecutorErrorWords } from './antigravity-executor-error'
+import { antigravityTurnUsage } from './antigravity-turn-usage'
 import {
   ANTIGRAVITY_EFFORT_LEVELS,
   ANTIGRAVITY_LEVEL_SUFFIX
@@ -224,6 +225,7 @@ export const antigravityListedFamilySelection: StructuredAgentListedSelection = 
 }
 
 export const ANTIGRAVITY_ACP_DIALECT: AcpDialect = {
+  promptUsage: antigravityTurnUsage,
   // With forms, ask_question carries a write-in field per question; permissions cannot carry text.
   clientCapabilities: { elicitation: { form: {} } },
   request: (method, params) =>

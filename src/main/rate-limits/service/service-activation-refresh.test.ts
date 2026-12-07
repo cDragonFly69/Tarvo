@@ -108,7 +108,7 @@ it('publishes local usage without a window activation and limits repeated owner 
     vi.setSystemTime(start + 720_000)
     await service.refreshOnOwnerReturn()
     focused = true
-    vi.setSystemTime(start + 780_000)
+    vi.setSystemTime(start + 730_000)
     await service.refreshOnOwnerReturn()
     expect((await service.getState()).kimi?.session?.usedPercent).toBe(60)
 

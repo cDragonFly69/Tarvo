@@ -7,6 +7,7 @@ import { commandTurnsByBody } from '../../../shared/agent-session/requests/struc
 import { isStructuredAgentSessionNonRequestRow } from '../../../shared/agent-session/requests/structured-agent-session-latest-request'
 import {
   nativeChatUsageLimitOfRow,
+  usageLimitEndedTurn,
   usageLimitStopWithdrawal
 } from '../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
 import {
@@ -88,11 +89,11 @@ export function readJournalSqlUsageLimitCut(
   floor = 0
 ): HostUsageLimitCut | null {
   const latest = latestCutTurn(state, floor)
-  if (!latest || latest.verdict !== 'failure') {
+  if (!latest) {
     return null
   }
   const limit = readJournalSqlTurnUsageLimit(state, latest.item.itemId, floor)
-  if (!limit) {
+  if (!limit || !usageLimitEndedTurn(latest.lifecycle.state, latest.verdict, limit)) {
     return null
   }
   const fence = state.itemFence(latest.item.itemId)
@@ -101,6 +102,7 @@ export function readJournalSqlUsageLimitCut(
     chain: readUsageLimitChain(state, latest.item.itemId),
     ...(fence === undefined ? {} : { fence }),
     ...(limit.resetsAt !== undefined ? { resetsAt: limit.resetsAt } : {}),
+    ...(limit.reserve ? { reserve: true as const } : {}),
     turnEndedAt: latest.item.recoveredAt ?? latest.lifecycle.completedAt
   }
 }
@@ -210,7 +212,7 @@ function readUsageLimitChain(state: JournalSqlStatusContext, turnItemId: string)
       }
     }
     if (
-      limit?.resetsAt === undefined ||
+      limit === null ||
       usageLimitContinueTag({
         turnItemId: previous.item.itemId,
         resetsAt: limit.resetsAt

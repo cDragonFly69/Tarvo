@@ -1,0 +1,35 @@
+{
+  "time": "2026-12-06T20:53:12.951060+08:00",
+  "plugins": [
+    {
+      "name": "obsidian-prism",
+      "enabled": true,
+      "version": "1.0.9-beta.6",
+      "source": "antigravity",
+      "path": "/Users/dragonfly/.gemini/config/plugins/obsidian-prism"
+    }
+  ],
+  "validation_exit": 0,
+  "tracked_files_identical": 732,
+  "missing": [],
+  "changed": [],
+  "syntax": [
+    {
+      "file": "sidecars/daemon/main.mjs",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "file": "settings-panel.js",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "file": "home-studio-panel.js",
+      "exit": 0,
+      "output": ""
+    }
+  ],
+  "visual_state": "not verified; AGY not reloaded or restarted",
+  "reload": "User reload required to let host discover and start native sidecar; CDP connection also required for visuals."
+}

@@ -2,6 +2,38 @@
   "schemaVersion": 3,
   "skills": [
     {
+      "name": "cua-driver",
+      "sourcePath": "skills/cua-driver",
+      "packageDigest": "bc35f4b2153f242191bef15c8aa9ed2d7d8feb757e441e1c4f6f0212a6784965",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "size": 2177,
+          "executable": false,
+          "classification": "text",
+          "exactSha256": "8877de4f610628a55765bba4c4536b785cba96eb8bc3dbb5a13a6c149dbcd60a",
+          "textNormalizedSha256": "8877de4f610628a55765bba4c4536b785cba96eb8bc3dbb5a13a6c149dbcd60a",
+          "identitySha256": "8877de4f610628a55765bba4c4536b785cba96eb8bc3dbb5a13a6c149dbcd60a"
+        }
+      ]
+    },
+    {
+      "name": "ego-browser",
+      "sourcePath": "skills/ego-browser",
+      "packageDigest": "2d4f9372dd12151e825d298be7793d980bc560afa4dbe07d3f5ae2292489ec91",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "size": 1941,
+          "executable": false,
+          "classification": "text",
+          "exactSha256": "cf6d80430396cd2ef2fca808cf8661a65c331a1f4655c441db6c6bfc0955f59c",
+          "textNormalizedSha256": "cf6d80430396cd2ef2fca808cf8661a65c331a1f4655c441db6c6bfc0955f59c",
+          "identitySha256": "cf6d80430396cd2ef2fca808cf8661a65c331a1f4655c441db6c6bfc0955f59c"
+        }
+      ]
+    },
+    {
       "name": "jira-tickets",
       "sourcePath": "skills/jira-tickets",
       "packageDigest": "94805d28584c8c85292c2be9a4b32d2a7bc1c473742b6d7a68a0ddcf98e27198",

@@ -21,6 +21,7 @@ import type { Translate } from '@/i18n/use-translate'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { useAppStore } from '@/store'
 import { nativeChatShowsPromptSuggestions } from '../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import { selectLatestTurnTelemetry } from '@/components/native-chat/usage/native-chat-turn-telemetry'
 
 function nativeChatSessionAttachmentNotReadyNotice(
   agent: AgentType,
@@ -226,6 +227,7 @@ export function useNativeChatStructuredComposerTransport(args: {
       commandsChecking: controller.commandsChecking,
       acceptsImages,
       contextUsage: controller.contextUsage,
+      turnTelemetry: selectLatestTurnTelemetry(controller.journalItems),
       promptSuggestion: showsPromptSuggestions ? controller.promptSuggestion : null,
       worktreeId,
       onError,

@@ -1,0 +1,647 @@
+{
+  "date": "2026-12-04",
+  "scope": "Performance optimization source and diagnostic evidence; full App memory and installation remain unverified.",
+  "branch": "tavro-main",
+  "head": "8e3e73da8efeae274997305f2f91cbd9254aadb9",
+  "sourceHashes": {
+    "src/main/usage/reporting/range-query/usage-snapshot-cache.ts": "874494b926c98c2f6930740aacffb6ed725d7344e50ffd0f359c3a524d79544d",
+    "src/main/usage/reporting/range-query/usage-event-window.ts": "b5ce1f8397fec53b6f88b5b382bed8ec3704ca44a7eced44a8aab6d837baef5d",
+    "src/main/usage/rollups/usage-event-aggregation.ts": "8e12cd8ff89ff4e737c629b1b8c5c271d936aece871411143e13d3545424e39b",
+    "src/main/usage/rollups/usage-rollup-records.ts": "2475ee3591331a090371786885814c26c6b2246d88f67b05925c43d482a6dd18",
+    "src/main/usage/provider-lifecycle/usage-provider-store-contract.ts": "1ab7d8df04066b1a1fab633002bd202bfee4ebfb0902001578329aab3c62d0b8",
+    "src/main/usage/provider-lifecycle/usage-provider-store-lifecycle.ts": "a605d44cf51e2fd42a1577b00011fe1b7b50e53c8843de11494c13eab7aeb161",
+    "src/main/usage/scan-worker/usage-scan-projection.ts": "0eac3ab9047e505934354c956ffa28cb5392ebdf0a1fc1dec168d7ba808358f0",
+    "src/main/usage/scan-worker/usage-scan-projection-encode.ts": "bf91ba2de70487767d704960144a9d25a6ee63cb845b0e3e69577aa59d279351",
+    "src/main/usage/scan-worker/usage-scan-worker-client.ts": "19beae12c97c7bacc3d5c89abd2a4682fd8d2ae486a0945f825a636d9bf67141",
+    "src/main/usage/scan-worker/usage-scan-worker-protocol.ts": "556c7d674c769833bbee8090ebb7e8718825cd34fa9677891ca7e6214a66da5c",
+    "src/main/usage/scan-worker/usage-scan-worker-entry.ts": "e5ea5dd8eda6b5aa6381784831a4161422d8286908273bce7c7fa7d733b212b1",
+    "src/main/usage/scan-worker/usage-scan-worker-spawn.ts": "b88990eda9ddba8c5ca592a7266f3339f6e67dc46a5256ebc805176700489fad",
+    "src/main/codex-usage/store.ts": "e3946fef142e8ae7935bb946f7abc00ccbe6662fabe900a414f67a2a8844f57e",
+    "src/main/claude-usage/store.ts": "50b763bfb48cb3b6d200c787daeb60878eb1b0f031e4a9edd1a56a3dde889ad1",
+    "src/main/opencode-usage/store.ts": "433dcc45225ec8f2816e09fb4b6fc35139e8502cafdb09188e1ac46ef5bede04",
+    "src/main/muse-usage/store.ts": "3373407218d6495d0e4853b2cee9cf95e75113f7a598c9790f2a1e0f415c734a",
+    "src/main/codex-usage/codex-usage-scope-filters.ts": "d769cbd49564195f772f5503933c15e52420650408e48f2519f5ea24d04a509d",
+    "src/main/claude-usage/claude-usage-scope-filters.ts": "779283dfd7389efef7afe5efc6f2e0440b6023250b2f308869976a0ffacce39d",
+    "src/main/claude-usage/usage-aggregation.ts": "5f215d768b27fc7589a6734a7d8edbc368c5938b1667402a7f7cfd735fa8bb69",
+    "src/main/usage/rollups/usage-daily-event-rollup.ts": "f03c2792388c0be7470750f55e392aa1521bc8ec26161a57dbb90f0a3091af25",
+    "src/main/code-workbench/code-workbench-observer-lifecycle.ts": "5b19c8de370fa8e7d5c4e399eafd51ed7f745a64f3784d9773ae250d04069dd7",
+    "src/main/code-workbench/code-conversation-slot-observer.ts": "1b3c0e25a5fd4c4177da00bbfef6c0a2781a771737eba0b39b4ad801aeeba54b",
+    "src/main/code-workbench/code-server-theme-observer.ts": "d2e64b5db1fb03a89f48324d17650df636b39c1975e6fc415e463a0478e36af0",
+    "src/renderer/src/components/code-mode/observe-owned-code-frame.ts": "5b49b9eac792712f988daf2a217ce406d2829efaf558568b2aba8ef340973edd",
+    "src/renderer/src/components/code-mode/use-code-conversation-slot.ts": "7977e0cf6bcecc4463110fc0fdec3ea02b9613f9aaf58b9993be39531ad65040",
+    "src/renderer/src/components/code-mode/use-code-workbench-theme.ts": "9b8d696f9710e19ca2a674e9d5d001ef7bc076d63b92395fe2231dd7a132bdfe",
+    "src/shared/native-chat/transcript/messages/structured-agent-question-projection.ts": "d036ec2d34808686748bc6f54ace8d2fd8fe6bb5bac36c8c475d46faf3c5c4e5",
+    "src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-slots.ts": "5694add1556c606eeff0dd16d95949601870de92e8632eeeda4b2e5598b21af5",
+    "src/main/usage/scan-worker/usage-scan-projection.test.ts": "ae3019dbc6df6f37fe1546f40693ecd84ea2ebf331c0f4254dfb3ef035454d38",
+    "src/main/usage/reporting/range-query/usage-snapshot-cache.test.ts": "1f242a0c10ef454f5d83e456df725688eac8fdb3bd986de81007392984058690",
+    "src/shared/native-chat/transcript/messages/structured-agent-question-projection.performance.test.ts": "96c7f1c79b8e639877fdf66e932fe008d4e347418c3f1ed8edefea1e41016e6b",
+    "src/renderer/src/components/native-chat/conversation/slots/native-chat-unsettled-transcript.performance.test.ts": "83ba298a60a48ba5b959b0c012fbd8ca8cf02ddfaffd5baae4acd720ad918f2b",
+    "src/renderer/src/components/native-chat/NativeChatLongSession.fixture.tsx": "a85f82baf7c1cbc2fabdff9e5dcb51401eebf00312b270a244379152efe0b261",
+    "docs/reports/assets/2026-12-04-performance-optimization/build-production.mjs": "4fc0b6b9616133a3c388b8e81a2e909eb656e75e515c2612320ddd009cb0a433",
+    "docs/reports/assets/2026-12-04-performance-optimization/snapshot-comparison.mjs": "9ca51221f607955bc076227c06146b7a7c9039ee4364c659a751ec9b4f0e0c86",
+    "docs/reports/assets/2026-12-04-performance-optimization/worker-transfer-comparison.mjs": "28bdcf16f33945baca3940d0fc3742770de6b00404dbdb3e24e4a509e5f104a7",
+    "docs/reports/assets/2026-12-04-performance-optimization/verify-cache-bounds.mts": "d5dd34c97995fc3fd565e52c596ab0e6bccb943387a2d5688d871cc41f8ca3b0",
+    "docs/reports/assets/2026-12-04-performance-optimization/code-mode/profile-observers.mts": "8cfd70d4b88a57c0d6b2d44601926235ea5d2c472947be014077100202fbc0c0",
+    "docs/reports/assets/2026-12-04-performance-optimization/code-mode/audit-runtime.mjs": "7952e9063b3e0256335d0898b8132d0c1e8bf0721aad0cea080291ad965b0030",
+    "docs/reports/assets/2026-12-04-performance-optimization/native-chat/verify-long-session.mjs": "7b2a2cd5b770493e98ec871554299513441bd634e1800d5fba54591550f4ec20",
+    "docs/reports/assets/2026-12-04-performance-optimization/native-chat/build-long-session.mjs": "e3f3caa8b2e29a0a8dcfd973c8716899acb6060e486c690d2d682530766aecf4",
+    "docs/reports/assets/2026-12-04-performance-optimization/native-chat/analyze-long-session-profile.mjs": "f5d510250c6e9ae1d86216df6d4e71a525f249ec27d2a056c6606cf71daee202",
+    "docs/reports/assets/2026-12-04-performance-optimization/native-chat/profile-question-projection.mjs": "86fc7884a72912579bb825aa55b5619caea4cf5501920ad9028ac392df03a60b"
+  },
+  "productionBuildSourcesUnchanged": true,
+  "productionSourceCount": 28,
+  "baseline": {
+    "files": 33,
+    "sha256Verified": true
+  },
+  "comparisons": {
+    "snapshotCases": 144,
+    "snapshotMeasurements": 108,
+    "workerMeasurements": 60
+  },
+  "localChecks": [
+    {
+      "command": [
+        "pnpm",
+        "exec",
+        "oxfmt",
+        "--check",
+        "src/main/usage/reporting/range-query/usage-snapshot-cache.ts"
+      ],
+      "filesChecked": 43,
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "src/main/usage/reporting/range-query/usage-snapshot-cache.ts",
+        "src/main/usage/reporting/range-query/usage-event-window.ts"
+      ],
+      "filesChecked": 43,
+      "exitCode": 0
+    },
+    {
+      "command": ["pnpm", "exec", "oxlint", "--config", "config/oxlint-code-quality-casting.json"],
+      "filesChecked": 43,
+      "exitCode": 1,
+      "preExistingFindingOnly": true,
+      "note": "Full-file casting lint includes one unchanged HEAD assertion; the final gate checks added lines."
+    }
+  ],
+  "diffWhitespaceCheckPassed": true,
+  "gate": {
+    "exitCode": 1,
+    "elapsedSeconds": 64.39435499999672,
+    "command": "timeout 900 pnpm check:changed --base=HEAD --timeout=1",
+    "scope": "entire shared working tree, including existing unrelated changes",
+    "changedFiles": 681,
+    "checksPassed": 20,
+    "checksFailed": 26,
+    "typecheckPassed": true,
+    "unitTestsPassed": 112,
+    "unitTestsFailed": 1,
+    "failedTest": "src/main/bots/bot-run-turn-watch.test.ts:391; existing expected message differs by final period",
+    "ownedPathsWithDiagnosticEntries": [],
+    "castingNewFindings": 0,
+    "fullyPassed": false
+  },
+  "cleanupReportedByHarnesses": {
+    "native-chat/long-session-ui-results.json": {
+      "passed": true,
+      "browserClosed": true,
+      "serverClosed": true
+    },
+    "native-chat/long-session-production-ui-results.json": {
+      "passed": true,
+      "browserClosed": true,
+      "serverClosed": true
+    },
+    "native-chat/long-session-production-before-fold-results.json": {
+      "passed": true,
+      "browserClosed": true,
+      "serverClosed": true
+    },
+    "code-mode/observer-profile.json": {
+      "passed": true,
+      "browserClosed": true
+    },
+    "code-mode/recheck/observer-profile.json": {
+      "passed": true,
+      "browserClosed": true
+    }
+  },
+  "desktopBlocker": {
+    "date": "2026-12-04",
+    "action": "Hidden isolated Electron packaged App profile",
+    "automaticReview": {
+      "attempts": 2,
+      "result": "Rejected",
+      "reason": "The automatic permission approval review did not finish before its deadline"
+    },
+    "sandboxAttempt": "Process failed to launch (Playwright Electron.launch)",
+    "startedApp": false,
+    "leftoverTemporaryProfileRemoved": true,
+    "rssMeasured": false,
+    "userApprovalAlreadyPresent": true
+  },
+  "report": {
+    "path": "docs/reports/2026-12-04-performance-optimization.md",
+    "sha256": "8c48e1f5729f356fa5cac79da59bb991527c51f45224174a85434b7d795a7828",
+    "links": [
+      {
+        "target": "assets/2026-12-04-performance-optimization/snapshot-comparison.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/snapshot-comparison-summary.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/baseline-source-manifest.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/worker-transfer-comparison.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/worker-transfer-comparison-summary.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/cache-bounds.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/targeted-tests.txt",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/native-chat/validation.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/native-chat/production-summary.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/code-mode/observer-profile.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/code-mode/validation.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/code-mode/runtime-audit.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/production-build.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/production-build.txt",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/desktop-blocker.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/gate.txt",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/gate-result.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/final-local-checks.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/code-mode/recheck/observer-profile.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/final-validation.json",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "assets/2026-12-04-performance-optimization/native-chat/long-session-production.png",
+        "exists": true,
+        "anchorChecked": false
+      },
+      {
+        "target": "../requirements.md#r97-performance-optimization-20261204",
+        "exists": true,
+        "anchorChecked": true
+      },
+      {
+        "target": "../milestones/OT-desktop.md#performance-optimization-20261204",
+        "exists": true,
+        "anchorChecked": true
+      },
+      {
+        "target": "../source-provenance.md#performance-optimization-20261204",
+        "exists": true,
+        "anchorChecked": true
+      },
+      {
+        "target": "2026-12-04-performance-language-audit.md",
+        "exists": true,
+        "anchorChecked": false
+      }
+    ],
+    "screenshotViewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "limits": [
+    "Complete App RSS was not measured.",
+    "Code editor and extensions remain alive while hidden; only observers are paused.",
+    "No Rust implementation or equivalent-language benchmark was introduced.",
+    "Cold chat switching still has 61–84 ms long tasks in the synthetic production fixture.",
+    "Final fixture-only edit moved revision annotations out of the React state updater; production source remains identical to the measured build.",
+    "Global gate remains failed on existing shared-worktree paths.",
+    "No packaging, signing, installation, commit or push was performed."
+  ],
+  "evidence": {
+    "baseline-source-manifest.json": {
+      "bytes": 4328,
+      "sha256": "e325c5ca9b1680b49168aede7a9751c085a16829f1acbf830db75cca4a92173e"
+    },
+    "baseline-sources/src/main/claude-usage/claude-billable-tokens.ts.txt": {
+      "bytes": 2198,
+      "sha256": "fa457df0ea5a48970684ba2cebc192a3d63a884b02729fa3ba21cd2f5636262d"
+    },
+    "baseline-sources/src/main/claude-usage/claude-model-pricing.ts.txt": {
+      "bytes": 7739,
+      "sha256": "07a27911ff01c791f1b0616e8ac458b781c36a23182c90611b16a59db8d0f34d"
+    },
+    "baseline-sources/src/main/claude-usage/claude-usage-report-aggregation.ts.txt": {
+      "bytes": 6454,
+      "sha256": "daaec97fe8e968eb63bb37742655ca6fcc5110505cbdc869e876759df6293210"
+    },
+    "baseline-sources/src/main/claude-usage/claude-usage-scope-filters.ts.txt": {
+      "bytes": 1668,
+      "sha256": "f6e54f068c63b7a4758fcb5e2ee062328ac593d54a8f11ac03eb9da8a5d94dab"
+    },
+    "baseline-sources/src/main/claude-usage/claude-usage-session-rows.ts.txt": {
+      "bytes": 2053,
+      "sha256": "9997973da08f75ee9758d2cc682a5e8d3573c926dcd5895ad63563879fb7be4d"
+    },
+    "baseline-sources/src/main/claude-usage/store.ts.txt": {
+      "bytes": 6630,
+      "sha256": "e5136c26704f92342d491167db9e8ded884487bddfaae0208646f630150be919"
+    },
+    "baseline-sources/src/main/claude-usage/usage-aggregation.ts.txt": {
+      "bytes": 8779,
+      "sha256": "a296b5e9d9f2e89458b8919144eac494e69f23887c80a82f6cfb8d178093c405"
+    },
+    "baseline-sources/src/main/codex-usage/codex-model-pricing.ts.txt": {
+      "bytes": 6553,
+      "sha256": "eea4d744c25ef3fadcfef722eeb6f65bc3ad23fa9391e88f45f8f68dcfd55dd8"
+    },
+    "baseline-sources/src/main/codex-usage/codex-usage-aggregation.ts.txt": {
+      "bytes": 1491,
+      "sha256": "3ba95df6f8d283b6e9af0a0a2445e6f61a47d868a0eb6cda78b05de8a6cc0a7f"
+    },
+    "baseline-sources/src/main/codex-usage/codex-usage-cost-estimate.ts.txt": {
+      "bytes": 2386,
+      "sha256": "e69a0829c96b8bd47cd425500dbe12a5615aa9db17e2c99255cd8aa008a14798"
+    },
+    "baseline-sources/src/main/codex-usage/codex-usage-rollup-projections.ts.txt": {
+      "bytes": 7013,
+      "sha256": "048b720e8ced9261f8c26f3d1670d491e532f8fcbaa3fab55e013545f63f7691"
+    },
+    "baseline-sources/src/main/codex-usage/codex-usage-scope-filters.ts.txt": {
+      "bytes": 2978,
+      "sha256": "1c1f319f3428e8439b6dc5f77885567454c39e85ccb1ebd051d7503afc5de62f"
+    },
+    "baseline-sources/src/main/codex-usage/codex-usage-session-rows.ts.txt": {
+      "bytes": 2454,
+      "sha256": "8fa572e73f38c4469a3ac9121011b0c31ffcf87040292e53271d8a40d1f42241"
+    },
+    "baseline-sources/src/main/codex-usage/store.ts.txt": {
+      "bytes": 6316,
+      "sha256": "10eb08d7d66ff234aa5944270998f0cf857dd5c12c0f0ab9d994a7572089a250"
+    },
+    "baseline-sources/src/main/muse-usage/muse-usage-aggregation.ts.txt": {
+      "bytes": 684,
+      "sha256": "4fe720fb9ab399f2a497cc33e7f1715338672e1fbd81bd3472b4aa07d6542e4b"
+    },
+    "baseline-sources/src/main/muse-usage/snapshot-rollups.ts.txt": {
+      "bytes": 4469,
+      "sha256": "9201dc2503ee1d519c73059e864397eafb15c1c0c0f2746f0b4c0a5af0735e02"
+    },
+    "baseline-sources/src/main/muse-usage/store.ts.txt": {
+      "bytes": 5735,
+      "sha256": "b2e11f579e6f9750539adf1d670678f1ea77ef50a6cb6310a4407997a4af2cd4"
+    },
+    "baseline-sources/src/main/opencode-usage/opencode-usage-aggregation.ts.txt": {
+      "bytes": 1203,
+      "sha256": "8c46e388ff3323565beeb3f9c65592288b0a8ebde84d9a7962d0661b122af2e3"
+    },
+    "baseline-sources/src/main/opencode-usage/scope-range-filter.ts.txt": {
+      "bytes": 1263,
+      "sha256": "fce22de30d8bef165d889e04fee04c4d505cc6a598443f8b1f2d76a7d6f98e66"
+    },
+    "baseline-sources/src/main/opencode-usage/snapshot-rollups.ts.txt": {
+      "bytes": 6349,
+      "sha256": "c6883a2dca85749e8eff141cf97785e5a76edb45f09486f88027f1b86a62294e"
+    },
+    "baseline-sources/src/main/opencode-usage/store.ts.txt": {
+      "bytes": 7138,
+      "sha256": "bf7b89472c503d2e63ccb7ae8b76e8c375bb23de0e12485214738eead4e23692"
+    },
+    "baseline-sources/src/main/usage/reporting/range-query/usage-calendar-range.ts.txt": {
+      "bytes": 1183,
+      "sha256": "7586476c17c84b6e86d650ac3e0b2e479bc1a614bebbaf11106b7c642e229526"
+    },
+    "baseline-sources/src/main/usage/reporting/range-query/usage-event-window.ts.txt": {
+      "bytes": 2355,
+      "sha256": "f14e42017402ce0f37dc0a9447e30eea88dc967502ee410a0225868cff6b17a5"
+    },
+    "baseline-sources/src/main/usage/reporting/range-query/usage-model-series.ts.txt": {
+      "bytes": 1182,
+      "sha256": "269f78404d632f13812d542b1d46b92beb04fddb59adc0510ffd13d428e020f1"
+    },
+    "baseline-sources/src/main/usage/reporting/range-query/usage-scope-filters.ts.txt": {
+      "bytes": 1050,
+      "sha256": "28a2e3d5fc299a531228159512eb06288ea63dde39fc3e4a18effa7b9386c3dc"
+    },
+    "baseline-sources/src/main/usage/rollups/estimated-usage-cost.ts.txt": {
+      "bytes": 245,
+      "sha256": "20a36022e9aa83b53176ff9e398b8b18cb0c009fc36b76d3580ff2b71d9c82ad"
+    },
+    "baseline-sources/src/main/usage/rollups/highest-usage-key.ts.txt": {
+      "bytes": 626,
+      "sha256": "bf0c12a21c0212f9dfe85c891875455226c208c0d4958012a199d379fc7dce31"
+    },
+    "baseline-sources/src/main/usage/rollups/retained-usage-event.ts.txt": {
+      "bytes": 915,
+      "sha256": "9024379a6d330455082782639ec7f84ad1b0393fd60fa7b81114f6a34a75f990"
+    },
+    "baseline-sources/src/main/usage/rollups/usage-event-aggregation.ts.txt": {
+      "bytes": 11325,
+      "sha256": "1e7255028402cef8aca245d3762e636d1068bef1dcddb4e13f4dcb4bbcf7a5ad"
+    },
+    "baseline-sources/src/main/usage/rollups/usage-rollup-merge.ts.txt": {
+      "bytes": 5792,
+      "sha256": "b21c9d1a860382fe74b591be5105ee7f32c5fe333d47c6b27e7a7c7b542ceab5"
+    },
+    "baseline-sources/src/main/usage/rollups/usage-rollup-records.ts.txt": {
+      "bytes": 2891,
+      "sha256": "ed9b433e5ab5e8938f7342145792d111f7f4814ba914a917d4e2710309d594dc"
+    },
+    "baseline-sources/src/main/usage/rollups/usage-session-breakdown-index.ts.txt": {
+      "bytes": 1246,
+      "sha256": "51725b3480ed078506beeec3105bd95402836e10478bd681cdff95fed080f81d"
+    },
+    "baseline-sources/src/shared/agent-usage/analytics/usage-cost-details.ts.txt": {
+      "bytes": 1071,
+      "sha256": "709b583ff3ce5e07f0a7268d2837912e4e6e0592095d17ea61e37ef7cef57e0b"
+    },
+    "build-production.mjs": {
+      "bytes": 3057,
+      "sha256": "4fc0b6b9616133a3c388b8e81a2e909eb656e75e515c2612320ddd009cb0a433"
+    },
+    "cache-bounds.json": {
+      "bytes": 281,
+      "sha256": "04841b614e69d99bca20207a10358e54f05750c42ae1ef7d4a4d718a7cdee9fb"
+    },
+    "cache-delta-tests.txt": {
+      "bytes": 1129,
+      "sha256": "8996751715ef1ca6d0edb1dbad4dfd2c3b5f5c358bee259a213ad8b7ca1f285f"
+    },
+    "code-mode/audit-runtime.mjs": {
+      "bytes": 4641,
+      "sha256": "7952e9063b3e0256335d0898b8132d0c1e8bf0721aad0cea080291ad965b0030"
+    },
+    "code-mode/observer-profile.json": {
+      "bytes": 1473,
+      "sha256": "7a0c899c493ceafd2332033b554e55803bcf851f9a58a76c31da67f140538c6c"
+    },
+    "code-mode/profile-observers.mts": {
+      "bytes": 9579,
+      "sha256": "8cfd70d4b88a57c0d6b2d44601926235ea5d2c472947be014077100202fbc0c0"
+    },
+    "code-mode/recheck/observer-profile.json": {
+      "bytes": 1473,
+      "sha256": "1b2a1583d304da31fb1873c67f111056f220ae6592a5a9a558fc71869258c545"
+    },
+    "code-mode/runtime-audit.json": {
+      "bytes": 2547,
+      "sha256": "33ecf732805ed6e80fb5283f7730f272e059600dfa7872b4ccbebb611584eb80"
+    },
+    "code-mode/validation.json": {
+      "bytes": 2505,
+      "sha256": "76bc1650dd179bae077425183f53db9f62ed5d08e5431d91525c492b1935b54b"
+    },
+    "desktop-blocker.json": {
+      "bytes": 458,
+      "sha256": "99bf679f45cc9fbf44db72f05cc7a343028bada4fc5c7fae15570192943b1669"
+    },
+    "final-local-checks.json": {
+      "bytes": 4041,
+      "sha256": "7417ab124c9f1b9a696cb10b32bf11f0188ccc0d81c06ab63a03bde35ec01e63"
+    },
+    "final-local-checks.txt": {
+      "bytes": 9119,
+      "sha256": "6977565717c35c7bc77c1422b64f5afd7fd2cad0b3eb182ce482cd79f3464ef4"
+    },
+    "gate-initial-result.json": {
+      "bytes": 208,
+      "sha256": "49f7dd690b6c64a9be1bf61b0f3170dd0abeab9b9513acaf4f04ba5eff9b3a5e"
+    },
+    "gate-initial.txt": {
+      "bytes": 127993,
+      "sha256": "f6150819d35b48058d6299b00585b740a213d0962d7080375b8687c6cd7028c5"
+    },
+    "gate-result.json": {
+      "bytes": 209,
+      "sha256": "948647306b746c42295816080f195323840ad1aeabeadcef9f354052438e0d6a"
+    },
+    "gate.txt": {
+      "bytes": 112800,
+      "sha256": "5b26281a94906561b6c8fc974df46ad10ef7a34e05116e2d3d31c252b06a6695"
+    },
+    "lint.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native-chat/analyze-long-session-profile.mjs": {
+      "bytes": 4605,
+      "sha256": "f5d510250c6e9ae1d86216df6d4e71a525f249ec27d2a056c6606cf71daee202"
+    },
+    "native-chat/build-long-session.mjs": {
+      "bytes": 2516,
+      "sha256": "e3f3caa8b2e29a0a8dcfd973c8716899acb6060e486c690d2d682530766aecf4"
+    },
+    "native-chat/long-session-production-attribution.json": {
+      "bytes": 50081,
+      "sha256": "a96363a12bce947e36306e3447dd799ddb87be24ccc250c1f3735fdc7210e7e4"
+    },
+    "native-chat/long-session-production-before-fold-attribution.json": {
+      "bytes": 51033,
+      "sha256": "750fa4288e8eb114c2dfe2260d6a11d047f8950b48477ffb198553bc0ca32567"
+    },
+    "native-chat/long-session-production-before-fold-results.json": {
+      "bytes": 7786,
+      "sha256": "843b9490053aa9ce3ff231712dff84e6ce10cf9b26ca6fbd03add48969a35ffd"
+    },
+    "native-chat/long-session-production-before-fold.cpuprofile": {
+      "bytes": 225770,
+      "sha256": "082157672d57ec760f72076a8c013aca38a58ef54fe74c5bafb32cae6c5d68be"
+    },
+    "native-chat/long-session-production-build.json": {
+      "bytes": 223452,
+      "sha256": "e06860582ab3a188741486ec4a4f4b4f613b2b423614475d761842c876f78970"
+    },
+    "native-chat/long-session-production-initial-results.json": {
+      "bytes": 7304,
+      "sha256": "e246a566ef712b431cd9c44e051fe1cb4771c4c2b28110645cc6bf6b3f080c7d"
+    },
+    "native-chat/long-session-production-ui-results.json": {
+      "bytes": 8043,
+      "sha256": "745312789206e3f41fd7e19701f4a3cf812861c37b10e3f913cf885692f61695"
+    },
+    "native-chat/long-session-production.cpuprofile": {
+      "bytes": 240061,
+      "sha256": "2fc4b807069b252108ee8715dc5e10b412b7f7ac80e894d8d2b2cb885b72d68a"
+    },
+    "native-chat/long-session-production.png": {
+      "bytes": 59197,
+      "sha256": "cbe8f1b39bb0e9e4d32c529095d7e5000906284ccea6e131e6ffda540dbcc46e"
+    },
+    "native-chat/long-session-ui-initial-diagnostic.json": {
+      "bytes": 10584,
+      "sha256": "2403a25842a3aeaeb416ac290b77d25392d52f34adf3e6a91b78f7ed97f9cf80"
+    },
+    "native-chat/long-session-ui-results.json": {
+      "bytes": 24953,
+      "sha256": "16464a7e0e684017f3ef84d40e63aa8b0438ffbb8c8175d60efba6dd102b2432"
+    },
+    "native-chat/long-session-ui-sandbox-failure.json": {
+      "bytes": 706,
+      "sha256": "6e465d6cb591827002ae28543e11a995c8c815ed56887158946cd655801561c4"
+    },
+    "native-chat/long-session.cpuprofile": {
+      "bytes": 635116,
+      "sha256": "6fbd59f87db4560fc4043f900ca51432cc1a931c38dbe93097837b5600aef565"
+    },
+    "native-chat/long-session.png": {
+      "bytes": 59201,
+      "sha256": "471028150f66ff8dc6fde8dde6d5afe6ef670c44fb0dc55d7f2e00a16726512f"
+    },
+    "native-chat/production-summary.json": {
+      "bytes": 56459,
+      "sha256": "9a047c66fe790cdbed9556b2e3284a16186cf5e759f352348d082cb087df1cea"
+    },
+    "native-chat/profile-question-projection.mjs": {
+      "bytes": 8317,
+      "sha256": "86fc7884a72912579bb825aa55b5619caea4cf5501920ad9028ac392df03a60b"
+    },
+    "native-chat/question-projection-results.json": {
+      "bytes": 68516,
+      "sha256": "d2a3164b27c9951962efd7a11b40a429a1f7f54bf05b08e561682d3f02232d84"
+    },
+    "native-chat/validation.json": {
+      "bytes": 5187,
+      "sha256": "79818d6fed48d5617977c1276afd021e2c942a0fc935fb19ccd6725d2671be6c"
+    },
+    "native-chat/verify-long-session.mjs": {
+      "bytes": 8627,
+      "sha256": "7b2a2cd5b770493e98ec871554299513441bd634e1800d5fba54591550f4ec20"
+    },
+    "production-build.json": {
+      "bytes": 122341,
+      "sha256": "d5bf750055060c868543254fb941fdf462ce301b00927a2cdbfb9680c2a3b8cb"
+    },
+    "production-build.txt": {
+      "bytes": 296971,
+      "sha256": "ad255ebeb1749a8dd4409fe0a6fd7c8d5ecf9e12a746ad20e3d8f6a2bbbd875f"
+    },
+    "running-app-memory.json": {
+      "bytes": 310,
+      "sha256": "3f38bceea50bf161def0fcdc11985285cc623fec97f38d191717cf7c44b68e21"
+    },
+    "sample-process-memory.py": {
+      "bytes": 1320,
+      "sha256": "b567fd6e53e9f0b1a9fbb4cb673a7de7965a547cb490839b2c6fbe85ddb20cfb"
+    },
+    "snapshot-baseline.json": {
+      "bytes": 4565,
+      "sha256": "5cd1bd140848bec99b52b11bba669689813337248b4c1e80d50e60d0fbbc3473"
+    },
+    "snapshot-comparison-summary.json": {
+      "bytes": 6727,
+      "sha256": "106ff06a53539e6e534a92ab8609df0a74d5eec56097ed3e2ddea66bdcc1f5ac"
+    },
+    "snapshot-comparison.json": {
+      "bytes": 30214,
+      "sha256": "408bb786273fd0424c2482164b708fedc8dffa8c352c9a89e8a6dfbe6fe459d0"
+    },
+    "snapshot-comparison.mjs": {
+      "bytes": 8294,
+      "sha256": "9ca51221f607955bc076227c06146b7a7c9039ee4364c659a751ec9b4f0e0c86"
+    },
+    "targeted-tests.txt": {
+      "bytes": 1315,
+      "sha256": "fd98090429c181aac8279743c4db588666febe33147af1c2f0f4e41b1d938e55"
+    },
+    "typecheck-node.txt": {
+      "bytes": 201,
+      "sha256": "97c84be13967eebc81fb75fa8cb9bc9c5a13504cf26ff5eafcdd522a618d3f5a"
+    },
+    "verify-cache-bounds.mts": {
+      "bytes": 1199,
+      "sha256": "d5dd34c97995fc3fd565e52c596ab0e6bccb943387a2d5688d871cc41f8ca3b0"
+    },
+    "worker-transfer-comparison-concurrent-build.json": {
+      "bytes": 17160,
+      "sha256": "86fab25aa6d1d5096339a6e4e3f4dc21e842ced834792ad9ad7b38242513f451"
+    },
+    "worker-transfer-comparison-summary-concurrent-build.json": {
+      "bytes": 3223,
+      "sha256": "7118bdf6cf6158ed8abb2298e3440e573603325169d8842fdccbd86fac6de52a"
+    },
+    "worker-transfer-comparison-summary.json": {
+      "bytes": 3282,
+      "sha256": "341791032c310b8e5750ba309ff3d81690944dc5bfe04df4b0dbc2a1436d2662"
+    },
+    "worker-transfer-comparison.json": {
+      "bytes": 17183,
+      "sha256": "301c029fc92b1137e501ac3ee5f8dd14c4f97baa3d39ed885448fb120b659c8e"
+    },
+    "worker-transfer-comparison.mjs": {
+      "bytes": 5694,
+      "sha256": "28bdcf16f33945baca3940d0fc3742770de6b00404dbdb3e24e4a509e5f104a7"
+    }
+  }
+}

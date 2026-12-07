@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-04",
+  "node": "v24.22.3",
+  "viewport": {
+    "width": 1440,
+    "height": 960
+  },
+  "methodology": "Real Chromium iframe, production observer scripts, 30 DOM/layout/theme mutations per arm. Retained arm stays observing while CSS-hidden, paused arm receives the visibility protocol. This is an isolated observer benchmark, not a full Tavro/VS Code memory or lifecycle measurement.",
+  "fullAppMemoryMeasured": false,
+  "passed": true,
+  "rejectedUntrustedOriginSourceSession": true,
+  "hiddenRetained": {
+    "mutationCallbacks": 60,
+    "resizeCallbacks": 29,
+    "layoutReads": 38,
+    "styleReads": 30,
+    "observedTargets": 4
+  },
+  "hiddenPaused": {
+    "mutationCallbacks": 0,
+    "resizeCallbacks": 0,
+    "layoutReads": 0,
+    "styleReads": 0,
+    "observedTargets": 0
+  },
+  "resumedMessages": [
+    {
+      "channel": "dravion:code-conversation-slot",
+      "sessionId": "observer-profile",
+      "slot": {
+        "x": 8,
+        "y": 8,
+        "width": 349,
+        "height": 600,
+        "visible": true,
+        "resizing": false
+      }
+    },
+    {
+      "channel": "dravion:code-workbench-theme",
+      "sessionId": "observer-profile",
+      "theme": {
+        "base": "dark",
+        "tokens": {
+          "--background": "#222222",
+          "--editor-surface": "#222222",
+          "--foreground": "#eeeeee"
+        }
+      }
+    }
+  ],
+  "repeatHideShowCycles": 10,
+  "pagehideReleasedTargets": true,
+  "browserClosed": true
+}

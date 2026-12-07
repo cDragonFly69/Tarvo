@@ -2,11 +2,21 @@ import type { AgentSessionForkedFrom } from '../../../../shared/agent-session/li
 import type { AgentSessionStoreTransactions } from './agent-session-store-transactions'
 import type { AgentSessionConversationClear } from './agent-session-conversation-command-record'
 import type { AgentSessionRewindRecord } from '../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind'
+import type { AgentSessionRecordCommand } from './agent-session-record-command'
 
 export function createAgentSessionConversationReceipts(
   transactions: Pick<AgentSessionStoreTransactions, 'mutationReceipt'>
 ) {
   return {
+    modelSelection: (
+      sessionId: string,
+      command: Extract<AgentSessionRecordCommand, { kind: 'cc-switch-route' | 'pick-option' }>,
+      check?: () => void
+    ) =>
+      transactions.mutationReceipt(() => {
+        check?.()
+        return { kind: 'record', sessionId, command }
+      }),
     forkBoundary: (sessionId: string, forkedFrom: AgentSessionForkedFrom) =>
       transactions.mutationReceipt({ kind: 'fork-boundary', sessionId, forkedFrom }),
     clear: (

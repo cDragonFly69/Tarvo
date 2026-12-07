@@ -1,0 +1,318 @@
+Command: pnpm test src/main/agent-environment/agent-environment-network.test.ts src/main/agent-environment/agent-environment-service.test.ts src/main/agent-environment/agent-environment-report.test.ts src/main/agent-environment/system-environment-transaction.test.ts --maxWorkers=2
+{
+  "startedUtc": "2026-12-05T12:00:49.082123+00:00",
+  "finishedUtc": "2026-12-05T12:00:54.636067+00:00",
+  "command": [
+    "pnpm",
+    "test",
+    "src/main/agent-environment/agent-environment-network.test.ts",
+    "src/main/agent-environment/agent-environment-service.test.ts",
+    "src/main/agent-environment/agent-environment-report.test.ts",
+    "src/main/agent-environment/system-environment-transaction.test.ts",
+    "--maxWorkers=2"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 5.554,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": true,
+  "isolationRemoved": null,
+  "sha256Before": {
+    "src/main/agent-environment/agent-environment-cache.ts": "ee0322827c418a261a8e875bd60f7ac7cc8a62a5b79ad70b301db2a5d410fb18",
+    "src/main/agent-environment/agent-environment-network.test.ts": "835e6f0b9831593f08503aaccc73d6fb9cfb79c9ba1de1d0bad1612ecbcebd19",
+    "src/main/agent-environment/agent-environment-network.ts": "0df848ab4cebe661aab5e0d00d6bcdb25415df389a293c153c76cdea5406eb77",
+    "src/main/agent-environment/agent-environment-report.test.ts": "44e081306c2d8dfad07f597f0bcea09f0b171e32435854250e06afccbdf40104",
+    "src/main/agent-environment/agent-environment-report.ts": "f6e10324f02b359ee0d9ec14e8cbb8008a91666ea721c7cf9690b3055195d4b9",
+    "src/main/agent-environment/agent-environment-service.test.ts": "41ae0c0ed2d6599851a9f6a04cde8a809ac0d2e7e0e379f78bc897c71617cd4a",
+    "src/main/agent-environment/agent-environment-service.ts": "7a31a350ed25e1fc36e8ae926400378a3682cf7fc77493ed08edcb2f899445ef",
+    "src/main/agent-environment/agent-environment-settings.test.ts": "07869d943b7beec97653300f52bf958b6a68941206007e786d471d778e780667",
+    "src/main/agent-environment/agent-environment-settings.ts": "6dfbb71c2bb809512c687b1e002ca62769d0b9d1baf7eee8631b93d0d438b147",
+    "src/main/agent-environment/system-environment-adapter.ts": "4ef5b3b0cf04da1f215047455ec91635e45e8bfeaa2a9d989ecfe76c8a88e981",
+    "src/main/agent-environment/system-environment-codec.ts": "8e17ffb34d78862c9bead9a769020b3e7c9b58411139288033d3d6ec69ae3db3",
+    "src/main/agent-environment/system-environment-journal.ts": "421c8726ab1960662d1ec6c7ae06fcfb5509e657cc3985fba1da01f8912cbd8b",
+    "src/main/agent-environment/system-environment-transaction.test.ts": "438f9692e79a089bbbf96c26429e7d4535e6491161538a69181f5878082512ed",
+    "src/main/agent-environment/system-environment-transaction.ts": "0cdac4833ab7ec631226134f623a76a5862e63888fe39dc7e381e9a10e8e8639",
+    "src/main/agent-environment/system-environment-write-guard.ts": "44f0afc6ceabad0056bae485640796a8a2d157f09ce1bed2c79b5e7d8c70c5b5",
+    "src/shared/agent-environment/agent-environment-types.ts": "adfb6d55ea97e0308ab0c8f5833e2de3f98db30f989e3f0d0ea0a32acb565d78"
+  },
+  "sha256After": {
+    "src/main/agent-environment/agent-environment-cache.ts": "ee0322827c418a261a8e875bd60f7ac7cc8a62a5b79ad70b301db2a5d410fb18",
+    "src/main/agent-environment/agent-environment-network.test.ts": "835e6f0b9831593f08503aaccc73d6fb9cfb79c9ba1de1d0bad1612ecbcebd19",
+    "src/main/agent-environment/agent-environment-network.ts": "0df848ab4cebe661aab5e0d00d6bcdb25415df389a293c153c76cdea5406eb77",
+    "src/main/agent-environment/agent-environment-report.test.ts": "44e081306c2d8dfad07f597f0bcea09f0b171e32435854250e06afccbdf40104",
+    "src/main/agent-environment/agent-environment-report.ts": "f6e10324f02b359ee0d9ec14e8cbb8008a91666ea721c7cf9690b3055195d4b9",
+    "src/main/agent-environment/agent-environment-service.test.ts": "41ae0c0ed2d6599851a9f6a04cde8a809ac0d2e7e0e379f78bc897c71617cd4a",
+    "src/main/agent-environment/agent-environment-service.ts": "7a31a350ed25e1fc36e8ae926400378a3682cf7fc77493ed08edcb2f899445ef",
+    "src/main/agent-environment/agent-environment-settings.test.ts": "07869d943b7beec97653300f52bf958b6a68941206007e786d471d778e780667",
+    "src/main/agent-environment/agent-environment-settings.ts": "6dfbb71c2bb809512c687b1e002ca62769d0b9d1baf7eee8631b93d0d438b147",
+    "src/main/agent-environment/system-environment-adapter.ts": "4ef5b3b0cf04da1f215047455ec91635e45e8bfeaa2a9d989ecfe76c8a88e981",
+    "src/main/agent-environment/system-environment-codec.ts": "8e17ffb34d78862c9bead9a769020b3e7c9b58411139288033d3d6ec69ae3db3",
+    "src/main/agent-environment/system-environment-journal.ts": "421c8726ab1960662d1ec6c7ae06fcfb5509e657cc3985fba1da01f8912cbd8b",
+    "src/main/agent-environment/system-environment-transaction.test.ts": "438f9692e79a089bbbf96c26429e7d4535e6491161538a69181f5878082512ed",
+    "src/main/agent-environment/system-environment-transaction.ts": "0cdac4833ab7ec631226134f623a76a5862e63888fe39dc7e381e9a10e8e8639",
+    "src/main/agent-environment/system-environment-write-guard.ts": "44f0afc6ceabad0056bae485640796a8a2d157f09ce1bed2c79b5e7d8c70c5b5",
+    "src/shared/agent-environment/agent-environment-types.ts": "adfb6d55ea97e0308ab0c8f5833e2de3f98db30f989e3f0d0ea0a32acb565d78"
+  }
+}
+
+Combined stdout/stderr:
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/agent-environment/agent-environment-network.test.ts src/main/agent-environment/agent-environment-service.test.ts src/main/agent-environment/agent-environment-report.test.ts src/main/agent-environment/system-environment-transaction.test.ts --maxWorkers=2
+(node:1590) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts (17 tests | 14 failed) 60ms
+   ❯ system environment ownership and persistent recovery (17)
+     × persists exact original values before writing and restores absent preferences after restart 13ms
+     × rejects a stale plan before creating a journal or changing any system field 5ms
+     × does not let a second agent replace the common restore record 4ms
+     × keeps an active authorization owner even when its lock mtime is old 3ms
+     × recovers a prepared transaction after a partial apply failure without exposing external output 3ms
+     × restores independent fields after a failure and resumes remaining fields after restart 2ms
+     × retains the restore record and cancellation reason when administrator authorization is cancelled 2ms
+     × refuses delayed authorization after lock loss and rejects another process identity 2ms
+     × preserves later user edits while restoring the other fields and retaining conflicts 2ms
+     × does not call an unverified no-op write a success 2ms
+     × refuses another host before reading or changing its system 3ms
+     × preserves malformed JSON records instead of treating them as absent 3ms
+     × preserves oversized data records instead of treating them as absent 3ms
+     × preserves unknown version records instead of treating them as absent 2ms
+ ❯ |bun-shared| src/main/agent-environment/agent-environment-service.test.ts (3 tests | 2 failed) 60ms
+   × reports and recovery survive service restarts without network access, even with a damaged report 35ms
+   × a saved lookup failure survives restart without blocking restoration of existing settings 7ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > persists exact original values before writing and restores absent preferences after restart
+ FAIL  |bun-shared| src/main/agent-environment/agent-environment-service.test.ts > reports and recovery survive service restarts without network access, even with a damaged report
+Error: Could not identify the managed-hook installer process
+ ❯ acquireInstallLock src/main/agent-hooks/installation/locking/managed-hook-install-lock.ts:59:11
+     57|   const processIdentity = await readManagedHookProcessIdentity(process…
+     58|   if (typeof processIdentity !== 'string') {
+     59|     throw new Error('Could not identify the managed-hook installer pro…
+       |           ^
+     60|   }
+     61|   const deadline = Date.now() + waitTimeoutMs
+ ❯ withManagedHookInstallLock src/main/agent-hooks/installation/locking/managed-hook-install-lock.ts:136:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > rejects a stale plan before creating a journal or changing any system field
+AssertionError: expected [Function] to throw error including 'changed since' but got 'Could not identify the managed-hook i…'
+
+Expected: "changed since"
+Received: "Could not identify the managed-hook installer process"
+
+ ❯ src/main/agent-environment/system-environment-transaction.test.ts:126:56
+    124|   it('rejects a stale plan before creating a journal or changing any s…
+    125|     system.preferences = { ...system.preferences, locale: 'en_GB' }
+    126|     await expect(transaction().apply('codex', CHANGES)).rejects.toThro…
+       |                                                        ^
+    127|     expect(system.preferences).toEqual({ timezone: 'Etc/UTC', locale: …
+    128|     await expect(access(journalPath)).rejects.toMatchObject({ code: 'E…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > does not let a second agent replace the common restore record
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/main/agent-environment/system-environment-transaction.test.ts:136:71
+    134|       transaction().apply('gemini', CHANGES)
+    135|     ])
+    136|     expect(results.filter((result) => result.status === 'fulfilled')).…
+       |                                                                       ^
+    137|     expect(results.filter((result) => result.status === 'rejected')).t…
+    138|     const record = await transaction().status()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > keeps an active authorization owner even when its lock mtime is old
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > restores independent fields after a failure and resumes remaining fields after restart
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > retains the restore record and cancellation reason when administrator authorization is cancelled
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > preserves later user edits while restoring the other fields and retaining conflicts
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > refuses another host before reading or changing its system
+ FAIL  |bun-shared| src/main/agent-environment/agent-environment-service.test.ts > a saved lookup failure survives restart without blocking restoration of existing settings
+Error: Could not identify the managed-hook installer process
+ ❯ acquireInstallLock src/main/agent-hooks/installation/locking/managed-hook-install-lock.ts:59:11
+     57|   const processIdentity = await readManagedHookProcessIdentity(process…
+     58|   if (typeof processIdentity !== 'string') {
+     59|     throw new Error('Could not identify the managed-hook installer pro…
+       |           ^
+     60|   }
+     61|   const deadline = Date.now() + waitTimeoutMs
+ ❯ withManagedHookInstallLock src/main/agent-hooks/installation/locking/managed-hook-install-lock.ts:136:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > recovers a prepared transaction after a partial apply failure without exposing external output
+AssertionError: expected [Function] to throw error including 'Could not write system locale; the re…' but got 'Could not identify the managed-hook i…'
+
+Expected: "Could not write system locale; the restore record was preserved"
+Received: "Could not identify the managed-hook installer process"
+
+ ❯ src/main/agent-environment/system-environment-transaction.test.ts:181:56
+    179|   it('recovers a prepared transaction after a partial apply failure wi…
+    180|     system.failure = 'locale'
+    181|     await expect(transaction().apply('codex', CHANGES)).rejects.toThro…
+       |                                                        ^
+    182|       'Could not write system locale; the restore record was preserved'
+    183|     )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > refuses delayed authorization after lock loss and rejects another process identity
+AssertionError: expected [Function] to throw error including 'Could not write system timezone' but got 'Could not identify the managed-hook i…'
+
+Expected: "Could not write system timezone"
+Received: "Could not identify the managed-hook installer process"
+
+ ❯ src/main/agent-environment/system-environment-transaction.test.ts:248:58
+    246|       }
+    247|       system.failure = 'timezone'
+    248|       await expect(transaction().apply('codex', CHANGES)).rejects.toTh…
+       |                                                          ^
+    249|         'Could not write system timezone'
+    250|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > does not call an unverified no-op write a success
+AssertionError: expected [Function] to throw error including 'Could not verify system timezone' but got 'Could not identify the managed-hook i…'
+
+Expected: "Could not verify system timezone"
+Received: "Could not identify the managed-hook installer process"
+
+ ❯ src/main/agent-environment/system-environment-transaction.test.ts:280:56
+    278|   it('does not call an unverified no-op write a success', async () => {
+    279|     system.omitWrite = true
+    280|     await expect(transaction().apply('codex', CHANGES)).rejects.toThro…
+       |                                                        ^
+    281|       'Could not verify system timezone'
+    282|     )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > preserves malformed JSON records instead of treating them as absent
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > preserves oversized data records instead of treating them as absent
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > preserves unknown version records instead of treating them as absent
+AssertionError: expected [Function] to throw error including 'restore record' but got 'Could not identify the managed-hook i…'
+
+Expected: "restore record"
+Received: "Could not identify the managed-hook installer process"
+
+ ❯ src/main/agent-environment/system-environment-transaction.test.ts:331:41
+    329|   ])('preserves $label records instead of treating them as absent', as…
+    330|     await writeFile(journalPath, content)
+    331|     await expect(transaction().status()).rejects.toThrow('restore reco…
+       |                                         ^
+    332|     await expect(transaction().apply('claude', CHANGES)).rejects.toThr…
+    333|     expect(await readFile(journalPath, 'utf8')).toBe(content)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  16 failed | 18 passed (34)
+   Start at  20:00:54
+   Duration  491ms (transform 59%, tests 17%, import 15%, setup 5%, worker 4%)
+
+[ELIFECYCLE] Test failed. See above for more details.
+
+
+Latest source verification:
+Command: pnpm test src/main/agent-environment/agent-environment-network.test.ts src/main/agent-environment/agent-environment-service.test.ts src/main/agent-environment/agent-environment-report.test.ts src/main/agent-environment/system-environment-transaction.test.ts --maxWorkers=2
+{
+  "startedUtc": "2026-12-05T12:02:23.545368+00:00",
+  "finishedUtc": "2026-12-05T12:02:28.316473+00:00",
+  "command": [
+    "pnpm",
+    "test",
+    "src/main/agent-environment/agent-environment-network.test.ts",
+    "src/main/agent-environment/agent-environment-service.test.ts",
+    "src/main/agent-environment/agent-environment-report.test.ts",
+    "src/main/agent-environment/system-environment-transaction.test.ts",
+    "--maxWorkers=2"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 4.771,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": true,
+  "isolationRemoved": null,
+  "sha256Before": {
+    "src/main/agent-environment/agent-environment-cache.ts": "ee0322827c418a261a8e875bd60f7ac7cc8a62a5b79ad70b301db2a5d410fb18",
+    "src/main/agent-environment/agent-environment-network.test.ts": "835e6f0b9831593f08503aaccc73d6fb9cfb79c9ba1de1d0bad1612ecbcebd19",
+    "src/main/agent-environment/agent-environment-network.ts": "0df848ab4cebe661aab5e0d00d6bcdb25415df389a293c153c76cdea5406eb77",
+    "src/main/agent-environment/agent-environment-report.test.ts": "44e081306c2d8dfad07f597f0bcea09f0b171e32435854250e06afccbdf40104",
+    "src/main/agent-environment/agent-environment-report.ts": "f6e10324f02b359ee0d9ec14e8cbb8008a91666ea721c7cf9690b3055195d4b9",
+    "src/main/agent-environment/agent-environment-service.test.ts": "41ae0c0ed2d6599851a9f6a04cde8a809ac0d2e7e0e379f78bc897c71617cd4a",
+    "src/main/agent-environment/agent-environment-service.ts": "7a31a350ed25e1fc36e8ae926400378a3682cf7fc77493ed08edcb2f899445ef",
+    "src/main/agent-environment/agent-environment-settings.test.ts": "07869d943b7beec97653300f52bf958b6a68941206007e786d471d778e780667",
+    "src/main/agent-environment/agent-environment-settings.ts": "6dfbb71c2bb809512c687b1e002ca62769d0b9d1baf7eee8631b93d0d438b147",
+    "src/main/agent-environment/system-environment-adapter.ts": "4ef5b3b0cf04da1f215047455ec91635e45e8bfeaa2a9d989ecfe76c8a88e981",
+    "src/main/agent-environment/system-environment-codec.ts": "8e17ffb34d78862c9bead9a769020b3e7c9b58411139288033d3d6ec69ae3db3",
+    "src/main/agent-environment/system-environment-journal.ts": "421c8726ab1960662d1ec6c7ae06fcfb5509e657cc3985fba1da01f8912cbd8b",
+    "src/main/agent-environment/system-environment-transaction.test.ts": "438f9692e79a089bbbf96c26429e7d4535e6491161538a69181f5878082512ed",
+    "src/main/agent-environment/system-environment-transaction.ts": "0cdac4833ab7ec631226134f623a76a5862e63888fe39dc7e381e9a10e8e8639",
+    "src/main/agent-environment/system-environment-write-guard.ts": "44f0afc6ceabad0056bae485640796a8a2d157f09ce1bed2c79b5e7d8c70c5b5",
+    "src/shared/agent-environment/agent-environment-types.ts": "adfb6d55ea97e0308ab0c8f5833e2de3f98db30f989e3f0d0ea0a32acb565d78"
+  },
+  "sha256After": {
+    "src/main/agent-environment/agent-environment-cache.ts": "ee0322827c418a261a8e875bd60f7ac7cc8a62a5b79ad70b301db2a5d410fb18",
+    "src/main/agent-environment/agent-environment-network.test.ts": "835e6f0b9831593f08503aaccc73d6fb9cfb79c9ba1de1d0bad1612ecbcebd19",
+    "src/main/agent-environment/agent-environment-network.ts": "0df848ab4cebe661aab5e0d00d6bcdb25415df389a293c153c76cdea5406eb77",
+    "src/main/agent-environment/agent-environment-report.test.ts": "44e081306c2d8dfad07f597f0bcea09f0b171e32435854250e06afccbdf40104",
+    "src/main/agent-environment/agent-environment-report.ts": "f6e10324f02b359ee0d9ec14e8cbb8008a91666ea721c7cf9690b3055195d4b9",
+    "src/main/agent-environment/agent-environment-service.test.ts": "41ae0c0ed2d6599851a9f6a04cde8a809ac0d2e7e0e379f78bc897c71617cd4a",
+    "src/main/agent-environment/agent-environment-service.ts": "7a31a350ed25e1fc36e8ae926400378a3682cf7fc77493ed08edcb2f899445ef",
+    "src/main/agent-environment/agent-environment-settings.test.ts": "07869d943b7beec97653300f52bf958b6a68941206007e786d471d778e780667",
+    "src/main/agent-environment/agent-environment-settings.ts": "6dfbb71c2bb809512c687b1e002ca62769d0b9d1baf7eee8631b93d0d438b147",
+    "src/main/agent-environment/system-environment-adapter.ts": "4ef5b3b0cf04da1f215047455ec91635e45e8bfeaa2a9d989ecfe76c8a88e981",
+    "src/main/agent-environment/system-environment-codec.ts": "8e17ffb34d78862c9bead9a769020b3e7c9b58411139288033d3d6ec69ae3db3",
+    "src/main/agent-environment/system-environment-journal.ts": "421c8726ab1960662d1ec6c7ae06fcfb5509e657cc3985fba1da01f8912cbd8b",
+    "src/main/agent-environment/system-environment-transaction.test.ts": "438f9692e79a089bbbf96c26429e7d4535e6491161538a69181f5878082512ed",
+    "src/main/agent-environment/system-environment-transaction.ts": "0cdac4833ab7ec631226134f623a76a5862e63888fe39dc7e381e9a10e8e8639",
+    "src/main/agent-environment/system-environment-write-guard.ts": "44f0afc6ceabad0056bae485640796a8a2d157f09ce1bed2c79b5e7d8c70c5b5",
+    "src/shared/agent-environment/agent-environment-types.ts": "adfb6d55ea97e0308ab0c8f5833e2de3f98db30f989e3f0d0ea0a32acb565d78"
+  }
+}
+
+Combined stdout/stderr:
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/agent-environment/agent-environment-network.test.ts src/main/agent-environment/agent-environment-service.test.ts src/main/agent-environment/agent-environment-report.test.ts src/main/agent-environment/system-environment-transaction.test.ts --maxWorkers=2
+(node:3435) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+
+ Test Files  4 passed (4)
+      Tests  34 passed (34)
+   Start at  20:02:27
+   Duration  1.03s (tests 78%, transform 9%, import 8%, setup 2%, worker 1%)
+
+

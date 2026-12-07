@@ -21,13 +21,13 @@ export type CcSwitchModel = {
 export type CcSwitchProvider = {
   id: string
   name: string
+  avatarUrl?: string | null
   current: boolean
   authentication?: 'api' | 'official'
   subscription?: true
   models: CcSwitchModel[]
   unavailableReason?: string
-  /** The CLI sends Responses even when this source was configured for Chat Completions. */
-  cliProtocolNotice?: true
+  builtinWebSearchUnavailable?: true
 }
 
 export type CcSwitchRoute = {
@@ -53,6 +53,8 @@ export type CcSwitchSelection = {
   reasonCode?: 'busy'
   /** Identity for the same account home used by this chat's model catalog; no credentials. */
   nativeAccount?: CcSwitchNativeAccount
+  /** Client config's reasoning effort (e.g. Codex config.toml) when no chat effort is picked. */
+  defaultEffort?: string
 }
 
 export type CcSwitchNativeAccount = {

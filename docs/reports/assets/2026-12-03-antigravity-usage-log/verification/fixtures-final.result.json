@@ -1,0 +1,32 @@
+{
+  "startedUtc": "2026-12-04T13:24:24.646105+00:00",
+  "finishedUtc": "2026-12-04T13:24:40.487402+00:00",
+  "command": [
+    "pnpm",
+    "fixtures:shot",
+    "stats/t3-code/T3UsageModal:antigravityTokens",
+    "stats/t3-code/T3UsageModal:logOverview",
+    "stats/UsageLogPane:mixed",
+    "stats/UsageLogPane:updating",
+    "stats/UsageLogPane:failure",
+    "--theme",
+    "both",
+    "--json",
+    "--out",
+    "docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 180,
+  "elapsedSeconds": 15.841,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

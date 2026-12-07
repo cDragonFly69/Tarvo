@@ -5,5 +5,5 @@ export type AgentSessionUsageLimitContinue = {
   /** When Tavro continues instead of `resetsAt`: later while the account still shows spent,
    *  earlier once the chat would continue on another account. Absent: `resetsAt`. */
   continueAt?: number
-  state: 'scheduled' | 'cancelled' | 'failed' | 'off'
+  state: 'scheduled' | 'waiting' | 'cancelled' | 'failed' | 'off'
 }

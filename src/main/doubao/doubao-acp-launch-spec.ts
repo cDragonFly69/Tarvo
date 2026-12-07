@@ -9,8 +9,8 @@ export function doubaoLaunchPaths(appPath: string, packaged: boolean) {
   return {
     entry: join(packaged ? `${appPath}.unpacked` : appPath, 'out/main/doubao-acp-entry.js'),
     helper: packaged
-      ? join(dirname(appPath), '../MacOS/dravion-doubao-bridge')
-      : join(appPath, 'native/doubao-macos/.build/release/dravion-doubao-bridge')
+      ? join(dirname(appPath), '../MacOS/tavro-doubao-bridge')
+      : join(appPath, 'native/doubao-macos/.build/release/tavro-doubao-bridge')
   }
 }
 

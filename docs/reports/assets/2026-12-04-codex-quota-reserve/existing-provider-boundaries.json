@@ -1,0 +1,19 @@
+{
+  "existsSync": {
+    "head": 1,
+    "working": 1
+  },
+  "DatabaseSync": {
+    "head": 0,
+    "working": 0
+  },
+  "sqlitePrepare": {
+    "head": 3,
+    "working": 3
+  },
+  "sqliteRead": {
+    "head": 3,
+    "working": 3
+  },
+  "note": "Original provider reader already uses these synchronous boundaries; this change shares its existing catalog. Whole-repository baseline findings were retained."
+}

@@ -1,0 +1,27 @@
+{
+  "startedUtc": "2026-12-04T03:41:46.849137+00:00",
+  "finishedUtc": "2026-12-04T03:41:53.293331+00:00",
+  "command": [
+    "timeout",
+    "120",
+    "node",
+    "--import",
+    "tsx",
+    "docs/reports/assets/2026-12-04-codex-quota-reserve/verify-app.mts",
+    ".dravion/codex-quota-reserve/package/mac-arm64/Tavro.app"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 120,
+  "elapsedSeconds": 6.444,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

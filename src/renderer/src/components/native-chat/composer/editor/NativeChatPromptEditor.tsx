@@ -52,6 +52,7 @@ import { focusMountedNativeChatEditor, mountedEditorView } from './native-chat-m
 
 import { useNativeChatComposerMount } from '../focus/native-chat-composer-mount'
 import { useNativeChatPromptEditorHandle } from '../../native-chat-prompt-editor-handle'
+import { useNativeChatSmoothCaret } from './NativeChatSmoothCaret'
 import { useAppStore } from '@/store'
 
 const NO_IMAGES: readonly string[] = []
@@ -384,6 +385,7 @@ function NativePromptEditor({
   )
   useNativeChatPromptEditorHandle(inputRef, editor, input)
   useNativeChatComposerMount(scopeKey ?? '', input, isComposing, disabled)
+  useNativeChatSmoothCaret({ editor, disabled })
 
   return (
     <NativeChatPastedTextScopeProvider value={scopeKey ?? ''}>
@@ -394,7 +396,7 @@ function NativePromptEditor({
           {...events}
           onCompositionStartCapture={claimSelection}
           data-disabled={disabled || undefined}
-          className="data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+          className="relative data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
         />
       </NativeChatImageRowProvider>
     </NativeChatPastedTextScopeProvider>

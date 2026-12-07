@@ -56,11 +56,12 @@ export function providersWithUsage(
     readonly provider: UsageProviderKind
     readonly costUsd: number
     readonly totalTokens: number
+    readonly records?: number
   }[]
 ): readonly UsageProviderKind[] {
   const active = new Set(
     totals
-      .filter((entry) => entry.totalTokens > 0 || entry.costUsd > 0)
+      .filter((entry) => entry.totalTokens > 0 || entry.costUsd > 0 || (entry.records ?? 0) > 0)
       .map((entry) => entry.provider)
   )
   return PROVIDER_ORDER.filter((provider) => active.has(provider))

@@ -1,0 +1,47 @@
+Command: timeout 60 node docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs
+{
+  "startedUtc": "2026-12-04T07:29:14.941021+00:00",
+  "finishedUtc": "2026-12-04T07:29:32.672526+00:00",
+  "command": [
+    "timeout",
+    "60",
+    "node",
+    "docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 17.731,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(metrics.x >= 0 && metrics.y >= 0)
+
+    at capture (file:///Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:52:12)
+    at async file:///Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-cua-permission-guide/verify-ui.mjs:122:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+

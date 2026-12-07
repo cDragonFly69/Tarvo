@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "maxEntries": 4,
+  "oversizedOutputNotRetained": true,
+  "weighting": "JSON character count, not observed JS heap or RSS",
+  "methodology": "Direct production class assertions for LRU read promotion and oversized output rejection; no browser or user data."
+}

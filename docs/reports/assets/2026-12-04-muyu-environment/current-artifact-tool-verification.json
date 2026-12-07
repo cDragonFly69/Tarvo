@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-12-04T15:11:16.420804+00:00",
+  "artifact": {
+    "name": "Muyu.app",
+    "version": "2.0.15",
+    "asarSha256": "1bbe9c408e55190279203d2c1ba6a897e8671ba69051307741ff5a3a9a1c345c"
+  },
+  "rea": {
+    "operation": "inspect_artifact",
+    "authority": "shipped-artifact",
+    "resultSha256": "b8521866cc81c5b6a1ce9024afb22b40b03c185e61a1e938c4bdbdd74c3b94ae",
+    "limitation": "Bounded static inspection; the application was not executed."
+  },
+  "craft": {
+    "operation": "js_app_map",
+    "authority": "original-files",
+    "resultSha256": "7e2f7e68777c5ae9f3d160c32cea6a38688e0db39827076aac4508a6b7eb2aa4",
+    "inputEntry": "out/shared/muyu/environment-check/evaluate-environment-check.js",
+    "inputSha256": "ae83b638555284b81b8f171f53ae704a97928cb55138a38e818cd6faca89fad5",
+    "limitation": "Static map only; no runtime behavior or authorization result established."
+  },
+  "privacy": "Private bundle source and static graphs stay in ignored analysis storage; no code was imported into product source."
+}

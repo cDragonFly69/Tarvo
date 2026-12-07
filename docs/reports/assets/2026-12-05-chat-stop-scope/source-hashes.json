@@ -1,0 +1,6 @@
+{
+  "src/shared/native-chat/transcript/continuation/native-chat-paused-turn.ts": "ed699a2745953edf838ac9987aeb4024f84ff490eeb87297ccf5a3be7f81e132",
+  "src/shared/native-chat/transcript/continuation/native-chat-paused-turn.test.ts": "2e14851206b40f26a8d73701399037550518b1ae64d40b7cfa445ff11c8e36fb",
+  "src/main/native-chat/agent-session-wire/termination/structured-agent-session-stop-unconfirmed-note.ts": "4c6c9a2e0ee7bf750edb7fed033cc921cfcffb7ae53608f4c13db0a457fcb58a",
+  "src/main/native-chat/agent-session-wire/operations/structured-agent-session-chat-stop.ts": "ad0bb23a516f5e6b2370f38e708b567b8d6fc192df24159f4ccb022d510f3534"
+}

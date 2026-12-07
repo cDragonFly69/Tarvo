@@ -5,7 +5,12 @@ import type { NativeChatUsageLimitCut } from './native-chat-usage-limit-cut'
 
 type PublishedUsageLimitContinue = AgentSessionStatusSummary['usageLimitContinue']
 export type NativeChatUsageLimitContinueState = NonNullable<PublishedUsageLimitContinue>['state']
-export type NativeChatUsageLimitAutoContinueKind = 'off' | 'scheduled' | 'cancelled'
+export type NativeChatUsageLimitAutoContinueKind =
+  | 'off'
+  | 'scheduled'
+  | 'waiting'
+  | 'cancelled'
+  | 'failed'
 
 type CutKey = Pick<NativeChatUsageLimitCut, 'turnItemId' | 'resetsAt'> | null | undefined
 
@@ -45,18 +50,25 @@ export function usageLimitContinueAtForCut(
   return publishedForCut(published, cut)?.continueAt ?? cut?.resetsAt
 }
 
-/** Null hides the line. "Off" only points at this machine's own setting, so other hosts hide it. */
+/** Older hosts can only expose their global setting locally. */
 export function nativeChatUsageLimitAutoContinueKind(
   state: NativeChatUsageLimitContinueState | undefined,
-  { schedulable, localHost }: { schedulable: boolean; localHost: boolean }
+  {
+    schedulable,
+    localHost,
+    canChoose = false
+  }: { schedulable: boolean; localHost: boolean; canChoose?: boolean }
 ): NativeChatUsageLimitAutoContinueKind | null {
-  if (state === undefined || !schedulable) {
+  if (state === 'waiting' || state === 'failed') {
+    return state
+  }
+  if (state === undefined) {
     return null
   }
   if (state === 'off') {
-    return localHost ? 'off' : null
+    return localHost || canChoose ? 'off' : null
   }
-  return state === 'scheduled' ? 'scheduled' : 'cancelled'
+  return state === 'scheduled' ? (schedulable ? 'scheduled' : 'waiting') : 'cancelled'
 }
 
 /** Settled facts that leave this machine no say in the chat's automatic continue: the host lacks
@@ -64,9 +76,10 @@ export function nativeChatUsageLimitAutoContinueKind(
 export function nativeChatUsageLimitAutoContinueUnavailable(
   capability: 'supported' | 'unsupported' | 'unknown',
   state: NativeChatUsageLimitContinueState | undefined,
-  { localHost }: { localHost: boolean }
+  { localHost, canChoose = false }: { localHost: boolean; canChoose?: boolean }
 ): boolean {
   return (
-    capability === 'unsupported' || (capability === 'supported' && state === 'off' && !localHost)
+    capability === 'unsupported' ||
+    (capability === 'supported' && state === 'off' && !localHost && !canChoose)
   )
 }

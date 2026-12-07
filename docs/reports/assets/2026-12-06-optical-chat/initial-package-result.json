@@ -1,0 +1,64 @@
+{
+  "capturedAt": "2026-12-06T11:01:20.196931+00:00",
+  "head": "da337b1a0415fe055571f804b9e86a3881adceac",
+  "node": "v26.12.1",
+  "pnpm": "12.18.0 via /tmp/tavro-optical-bin/pnpm shim",
+  "passed": true,
+  "app": "/Users/dragonfly/codeproject/Tavro/.dravion/optical-chat/package/mac-arm64/Tavro.app",
+  "version": "1.4.214-local.1796554789407.da337b1a0415",
+  "appAsarSha256": "2c8d65798e684d5d697dc23ff463d00cc534c64f8210efb9bd712e4d156254da",
+  "codesign": {
+    "command": "codesign --verify --deep --strict <candidate>",
+    "exitCode": 0,
+    "stderr": ""
+  },
+  "rendererBuild": {
+    "exitCode": 0,
+    "command": "TAVRO_ELECTRON_VITE_TARGET=renderer timeout 900 node config/scripts/desktop-build/execution/run-electron-vite-build.mjs --config config/electron-vite-target.config.cts --ignoreConfigWarning",
+    "summary": "452 chunks, 11787.8 KB minified; built in 35.76s",
+    "log": ".dravion/optical-chat/renderer-build.log"
+  },
+  "webProjection": {
+    "exitCode": 0,
+    "command": "timeout 900 pnpm build:web-from-renderer",
+    "summary": "1679 files, 91.9 MiB",
+    "log": ".dravion/optical-chat/web-projection.log"
+  },
+  "package": {
+    "exitCode": 0,
+    "command": "timeout 900 node config/scripts/desktop-distribution/macos/build-mac-local.mjs dir --arm64 --config.directories.output=.dravion/optical-chat/package --config.electronDist=node_modules/electron/dist --config.mac.timestamp=none --publish never",
+    "log": ".dravion/optical-chat/package.log",
+    "notarized": false
+  },
+  "packagedMarkerMatches": {
+    "nativeChatOpticalEffects": [
+      "use-new-tab-agent-menu-rows-CHzlXKxw.js",
+      "Settings-CgCZMiJQ.js",
+      "App-BGrhOo5-.js"
+    ],
+    "nativeChatPixelCompanion": ["use-new-tab-agent-menu-rows-CHzlXKxw.js", "Settings-CgCZMiJQ.js"],
+    "native-chat-context-vial": ["use-new-tab-agent-menu-rows-CHzlXKxw.js"],
+    "opticalAppearance.effects": ["Settings-CgCZMiJQ.js"]
+  },
+  "sourceSha256": {
+    "src/renderer/src/app-shell/appearance/optical-chat-effects.css": "e5fe7c076bf465bc9b33498af05c6c7b2ff691562c1bff51aefa0fb74c6b19f2",
+    "src/renderer/src/components/native-chat/composer/controls/NativeChatComposerMascot.tsx": "031a08b479e7526a2de76373914a219e71871b215012fef31478223a0ca3e5f9",
+    "src/renderer/src/components/native-chat/usage/NativeChatContextUsageRing.tsx": "9d46ba0a7c12c21457e7499fd11181e08338433954035db7051806150b07461d",
+    "src/renderer/src/components/native-chat/usage/NativeChatContextVial.tsx": "88dd353c2b781389bbd5bdced5f688c30bc2aca5d07180eba77fbeccbd71be58",
+    "src/renderer/src/components/settings/appearance/OpticalChatSettings.tsx": "2bd9ec6f671bea5f7f8f9f19e674d1622c9173bedee06d3800d267bdbdd46486",
+    "src/renderer/src/i18n/locales/en.json": "d123d61ad9c0282e78dcfed5388f2f8e6e2532b73ac6c34d891c3b778643de32"
+  },
+  "installed": false,
+  "scope": "Signed candidate package and packaged renderer contents; not full application rendering or interaction validation. Existing optional out/tavrod-template absent; no gate overridden.",
+  "packagedVerificationSummary": [
+    "[verify-packaged-mobile-web-bundle] OK — buildId d9807e5f80ae601ddac91d0a25403f8d539b974ea32361c4b705166880e8307f, 221 asset(s), 16565824 bytes",
+    "[verify-packaged-daemon-entry] OK — packaged daemon-entry loads under plain Node",
+    "[verify-packaged-plugin-resources] OK — verified 2 bundled plugin(s)",
+    "[verify-packaged-serve-payload] OK — 75 asset(s) unpacked",
+    "[verify-packaged-serve-payload] OK — serve-selection entry unpacked",
+    "[verify-packaged-daemon-entry] OK — arm64 terminal host served a PTY",
+    "[macos-terminal-host] OK — /Users/dragonfly/codeproject/Tavro/.dravion/optical-chat/package/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app (arm64, macOS 13.5+)",
+    "[mac-sign] batched signing completed in 17936ms",
+    "  • skipped macOS notarization  reason=`notarize` options were set explicitly `false`"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "startedAt": "2026-12-05T13:08:04.717Z",
+  "model": "gemini-4-neon",
+  "agentVersion": "1.5.24",
+  "turns": [
+    {
+      "id": "first",
+      "stopReason": "end_turn",
+      "reportedUsage": {
+        "totalTokens": 9549,
+        "inputTokens": 9523,
+        "outputTokens": 26,
+        "thoughtTokens": 24,
+        "cachedReadTokens": 0,
+        "cachedWriteTokens": 0
+      },
+      "savedUsage": {
+        "scope": "turn",
+        "provider": "antigravity",
+        "model": "gemini-4-neon",
+        "tokens": {
+          "inputTokens": 9523,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "outputTokens": 26
+        }
+      },
+      "normalizedTotal": 9549,
+      "passed": true
+    },
+    {
+      "id": "second",
+      "stopReason": "end_turn",
+      "reportedUsage": {
+        "totalTokens": 9657,
+        "inputTokens": 2165,
+        "outputTokens": 26,
+        "thoughtTokens": 24,
+        "cachedReadTokens": 7466,
+        "cachedWriteTokens": 0
+      },
+      "savedUsage": {
+        "scope": "turn",
+        "provider": "antigravity",
+        "model": "gemini-4-neon",
+        "tokens": {
+          "inputTokens": 2165,
+          "cacheReadInputTokens": 7466,
+          "cacheCreationInputTokens": 0,
+          "outputTokens": 26
+        }
+      },
+      "normalizedTotal": 9657,
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "childExited": true,
+  "finishedAt": "2026-12-05T13:08:19.203Z"
+}

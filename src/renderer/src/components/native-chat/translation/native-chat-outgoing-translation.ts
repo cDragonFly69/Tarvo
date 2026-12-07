@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
-import { needsTranslation } from '../../../../../shared/dravion-tools/chat-translation-text'
+import { needsTranslation } from '../../../../../shared/tavro-tools/chat-translation-text'
 import {
   readNativeChatComposerDraft,
   subscribeToNativeChatComposerDraft

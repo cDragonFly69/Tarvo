@@ -17,6 +17,7 @@ import {
   type MuseUsageEnabledResolver,
   type AntigravityUsageEnabledResolver,
   type AntigravityUsageLaunchResolver,
+  type AntigravityUsageAccountsResolver,
   type ZcodePlanRateLimitConfig,
   DEFAULT_POLL_MS
 } from './service-types'
@@ -91,6 +92,10 @@ export abstract class RateLimitServiceState {
   protected claudeUsageAbortController = new AbortController()
   protected antigravityFetchGeneration = 0
   protected antigravityUsageAbortController = new AbortController()
+  protected activeAntigravityAccountId: string | null = null
+  protected antigravityAccountUsageCache = new Map<string, ProviderRateLimits>()
+  protected antigravityAccountsFetching = new Set<string>()
+  protected lastInactiveAntigravityFetchAt = 0
   protected liveClaudeUsage: ProviderRateLimits | null = null
   // Why: cached display receipts cannot establish when the selected account was last checked.
   protected lastClaudeCheckCompletedAt: number | null = null
@@ -134,6 +139,7 @@ export abstract class RateLimitServiceState {
   protected museUsageEnabledResolver: MuseUsageEnabledResolver | null = null
   protected antigravityUsageEnabledResolver: AntigravityUsageEnabledResolver | null = null
   protected antigravityUsageLaunchResolver: AntigravityUsageLaunchResolver | null = null
+  protected antigravityUsageAccountsResolver: AntigravityUsageAccountsResolver | null = null
   protected inactiveClaudeAccountsResolver: (() => InactiveClaudeAccount[]) | null = null
   protected inactiveCodexAccountsResolver: (() => InactiveCodexAccountInfo[]) | null = null
   protected networkProxySettingsResolver: (() => NetworkProxySettings) | null = null

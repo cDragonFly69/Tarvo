@@ -1,0 +1,35 @@
+{
+  "startedUtc": "2026-12-04T03:36:41.170371+00:00",
+  "finishedUtc": "2026-12-04T03:37:19.636023+00:00",
+  "command": [
+    "env",
+    "DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer",
+    "TAVRO_USER_DATA_PATH=/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-quota-package-me2yl9tx",
+    "npm_package_config_node_gyp_nodedir=/Users/dragonfly/Library/Caches/node-gyp/24.22.3",
+    "timeout",
+    "900",
+    "node",
+    "config/scripts/desktop-distribution/macos/build-mac-local.mjs",
+    "dir",
+    "--arm64",
+    "--config.directories.output=.dravion/codex-quota-reserve/package",
+    "--config.electronDist=node_modules/electron/dist",
+    "--config.mac.timestamp=none",
+    "--publish",
+    "never"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 900,
+  "elapsedSeconds": 38.467,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

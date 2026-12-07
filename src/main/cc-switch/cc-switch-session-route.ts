@@ -9,11 +9,18 @@ export function resolveCcSwitchCliRoute(
 }
 
 export function bindCcSwitchCliRoute(route: CcSwitchRoute, dbPath?: string): CcSwitchRouteBinding {
+  return resolveCcSwitchCliRouteSelection(route, dbPath).binding
+}
+
+export function resolveCcSwitchCliRouteSelection(route: CcSwitchRoute, dbPath?: string) {
   const provider = resolveCcSwitchCliRoute(route, dbPath)
   return {
-    route: { ...route },
-    endpointIdentity: provider.endpointIdentity,
-    ...(provider.authentication === 'official' ? { source: 'official' } : {})
+    name: provider.name,
+    binding: {
+      route: { ...route },
+      endpointIdentity: provider.endpointIdentity,
+      ...(provider.authentication === 'official' ? { source: 'official' as const } : {})
+    }
   }
 }
 

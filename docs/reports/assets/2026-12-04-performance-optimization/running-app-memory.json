@@ -1,0 +1,6 @@
+{
+  "scope": "Read-only point sample of currently running Tavro process trees, not the modified build. RSS includes shared pages, so the sum is not unique physical memory. Executable names only; no arguments, credentials or user contents collected.",
+  "processes": [],
+  "sumRssMiB": 0,
+  "processCount": 0
+}

@@ -246,6 +246,7 @@ export function projectAntigravityWindowsToken(
     authMethod: decoded.strings.get('auth_method') ?? '',
     accessToken: decoded.token?.strings.get('access_token') ?? '',
     refreshToken: decoded.token?.strings.get('refresh_token') ?? null,
-    idToken: decoded.strings.get('id_token') ?? decoded.token?.idToken
+    idToken: decoded.strings.get('id_token') ?? decoded.token?.idToken,
+    planType: decoded.strings.get('tier_display_name') || decoded.strings.get('user_tier') || null
   })
 }

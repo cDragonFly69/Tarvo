@@ -33,6 +33,7 @@ import {
 } from './themes/AppearanceThemeControl'
 import { useIconThemePickerLabels } from './use-appearance-picker-labels'
 import { AppearanceLanguageSetting } from './AppearanceLanguageSetting'
+import { OpticalChatSettings } from './OpticalChatSettings'
 
 type AppearanceInterfaceSectionProps = {
   settings: GlobalSettings
@@ -113,6 +114,7 @@ export function AppearanceInterfaceSection({
 
   return (
     <>
+      <OpticalChatSettings settings={settings} updateSettings={updateSettings} />
       <SearchableSetting
         title={themeLabel}
         description={themeEntry?.description}

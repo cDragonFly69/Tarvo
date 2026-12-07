@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "version": "1.4.214-local.1796449095908.8e3e73da8efe",
+  "appAsarSha256": "72d2eee06ef31ebea7ffe41108d4ca0a1c4e2a02d60e05b6ea94a16d645ec686",
+  "contentVerification": {
+    "counts": {
+      "out/main": 474,
+      "out/preload": 1,
+      "out/renderer": 1744
+    },
+    "manifest": "build-manifest.json",
+    "productSourcesUnchanged": true
+  }
+}

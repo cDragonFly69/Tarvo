@@ -18,6 +18,7 @@ import {
   type MuseUsageEnabledResolver,
   type AntigravityUsageEnabledResolver,
   type AntigravityUsageLaunchResolver,
+  type AntigravityUsageAccountsResolver,
   type ZcodePlanRateLimitConfig,
   type InactiveCodexAccountInfo
 } from './service-types'
@@ -116,6 +117,10 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
     this.antigravityUsageLaunchResolver = resolver
   }
 
+  setAntigravityUsageAccountsResolver(resolver: AntigravityUsageAccountsResolver): void {
+    this.antigravityUsageAccountsResolver = resolver
+  }
+
   setNetworkProxySettingsResolver(resolver: () => NetworkProxySettings): void {
     this.networkProxySettingsResolver = resolver
   }
@@ -194,6 +199,7 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
     this.clearQueuedFetches()
     this.inactiveClaudeFetching.clear()
     this.inactiveCodexFetching.clear()
+    this.antigravityAccountsFetching.clear()
     this.resolveAndClearFetchIdleWaiters()
     this.stopTimer()
     this.clearDeferredStartupRefresh()
@@ -227,6 +233,10 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
         this.inactiveCodexCache,
         this.inactiveCodexFetching
       ),
+      inactiveAntigravityAccounts: this.buildInactiveArray(
+        this.antigravityAccountUsageCache,
+        this.antigravityAccountsFetching
+      ).filter(({ accountId }) => accountId !== this.activeAntigravityAccountId),
       antigravityAccounts: []
     }
   }

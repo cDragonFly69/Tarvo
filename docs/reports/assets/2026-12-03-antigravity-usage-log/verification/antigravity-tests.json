@@ -1,0 +1,11 @@
+{
+  "command": [
+    "pnpm",
+    "test",
+    "src/main/antigravity-usage/store.test.ts",
+    "src/main/antigravity-usage/journal-usage-event.test.ts",
+    "--maxWorkers=2"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 3.514
+}

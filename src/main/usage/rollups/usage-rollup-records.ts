@@ -100,10 +100,13 @@ export type UsageMetricFold<TEvent, TMetric> = {
   fold(target: TMetric, source: TMetric): void
 }
 
-export function usageDailyAggregateKey(record: {
-  day: string
-  model: string | null
-  projectKey: string
-}): string {
-  return [record.day, record.model ?? 'unknown', record.projectKey].join('::')
+export function usageDailyAggregateKey(
+  record: {
+    day: string
+    model: string | null
+    projectKey: string
+  },
+  day = record.day
+): string {
+  return [day, record.model ?? 'unknown', record.projectKey].join('::')
 }

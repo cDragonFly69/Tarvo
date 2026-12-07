@@ -117,6 +117,7 @@ const launch = (agent: TuiAgent, command: string): TerminalMcpLaunchInput => ({
 
 describe('the host list in an agent terminal', () => {
   it('leaves the launch exactly as it was while the switch is off', async () => {
+    process.env.TAVRO_MCP_SERVERS = '0'
     const hostFolder = await hostList()
     for (const [agent, command] of [
       ['claude', 'claude --foo'],
@@ -176,7 +177,11 @@ describe('the host list in an agent terminal', () => {
       } else {
         expect(input.env).not.toHaveProperty('TAVRO_MCP_TOKEN')
         // Even a lead env that holds a token shares nothing while the switch is off.
-        service.shareLeadMcpRelayEnv({ ...input.env, TAVRO_MCP_TOKEN: TOKEN, NO_PROXY: '127.0.0.1' })
+        service.shareLeadMcpRelayEnv({
+          ...input.env,
+          TAVRO_MCP_TOKEN: TOKEN,
+          NO_PROXY: '127.0.0.1'
+        })
         const env = await teammateSplitEnv(service, team)
         expect(env).not.toHaveProperty('TAVRO_MCP_TOKEN')
         expect(env).not.toHaveProperty('NO_PROXY')

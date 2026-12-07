@@ -4,10 +4,12 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { getMainHttpClient } from '../network/http-client'
 import { CLAUDE_MANAGED_RUNTIME } from '../claude/managed-runtime/claude-managed-runtime'
+import { AGY_MANAGED_CLI } from '../antigravity/agy-managed-runtime'
 
 /** Where an agent publishes the release its own update command installs. */
 export type AgentCliReleaseSource =
   | { kind: 'claude' }
+  | { kind: 'antigravity' }
   | { kind: 'npm'; package: string }
   | { kind: 'github'; repo: string; tagPrefix: string }
   | { kind: 'acp-registry'; id: string }
@@ -114,10 +116,21 @@ async function refreshClaudeLatest(): Promise<string | null> {
   return CLAUDE_MANAGED_RUNTIME.pin()?.version ?? null
 }
 
+async function refreshAntigravityLatest(): Promise<string | null> {
+  await AGY_MANAGED_CLI.runtime
+    .refreshPin?.(AbortSignal.timeout(RELEASE_LOOKUP_TIMEOUT_MS))
+    .catch((error: unknown) => {
+      console.warn('[agent-cli-update] Antigravity release lookup failed:', error)
+    })
+  return AGY_MANAGED_CLI.runtime.pin()?.version ?? null
+}
+
 export async function latestAgentCliRelease(source: AgentCliReleaseSource): Promise<string | null> {
   switch (source.kind) {
     case 'claude':
       return refreshClaudeLatest()
+    case 'antigravity':
+      return refreshAntigravityLatest()
     case 'npm':
       return lookUpVersion(`npm ${source.package}`, () => npmLatest(source.package))
     case 'github':

@@ -65,6 +65,7 @@ const session = (provider: string, workspaceId: string) => ({
 
 describe('the MCP servers a chat launches with', () => {
   it('adds nothing from the host list while the switch is off, even to a bot that opted in', async () => {
+    process.env.TAVRO_MCP_SERVERS = '0'
     const hostFolder = await hostList()
     const botFolder = tempDir('bot-home-')
     await writeBotToolServers(botFolder, [{ name: 'notion', command: 'npx', args: ['bot-notion'] }])

@@ -9,7 +9,7 @@ import type { AcpDialect, AcpTurnEnding } from '../acp-dialects/acp-dialect'
 import { acpPromptFailureEnding } from '../turns/acp-prompt-failure'
 import type { AcpTurnFailures } from './acp-turn-failures'
 import { hookOutcomeRowBody } from '../../../shared/agent-session/journal/agent-session-hook-outcome'
-import type { SessionUpdate } from '../generated/acp-protocol.generated'
+import type { PromptResponse, SessionUpdate } from '../generated/acp-protocol.generated'
 
 export type AcpPromptTurn = {
   clientMessageId: string
@@ -17,21 +17,35 @@ export type AcpPromptTurn = {
   requestedAt: number
   opened: boolean
   durationMs?: number
+  model?: string
   compaction?: AcpCompaction
 }
 
 export const acpPromptTurnId = (clientMessageId: string): string => `prompt:${clientMessageId}`
 
+export type AcpPromptContext = {
+  sessionId: string
+  agentName?: string
+  currentModel?: () => string | undefined
+}
+
 export class AcpPromptTurns {
   current?: AcpPromptTurn
-  /** Retain the ended prompt so its reply can supply a late failure reason. */
+  /** Retain the ended prompt for late failure reasons and usage reports. */
   last?: AcpPromptTurn
 
   constructor(
-    private readonly sessionId: string,
-    private readonly dialect: AcpDialect,
-    private readonly agentName?: string
+    private readonly context: AcpPromptContext,
+    private readonly dialect: AcpDialect
   ) {}
+
+  usage(clientMessageId: string, response: PromptResponse): ProviderTimelineEvent[] {
+    const prompt = [this.current, this.last].find(
+      (entry) => entry?.clientMessageId === clientMessageId
+    )
+    const usage = prompt ? this.dialect.promptUsage?.(response, prompt.model) : undefined
+    return prompt && usage ? [{ type: 'turn.usage', turn: prompt.turn, usage }] : []
+  }
 
   failure(
     clientMessageId: string,
@@ -58,18 +72,20 @@ export class AcpPromptTurns {
     if (this.current) {
       throw new Error('ACP prompt overlaps a prompt or load')
     }
+    const model = this.context.currentModel?.()
     if (compactionTurn !== undefined) {
       this.current = {
         clientMessageId,
         turn: compactionTurn,
         requestedAt: at,
+        model,
         opened: true,
         compaction: { reply: '' }
       }
       return { promptId: compactionTurn, events: [] }
     }
     const turn = acpPromptTurnId(clientMessageId)
-    this.current = { clientMessageId, turn, requestedAt: at, opened: false }
+    this.current = { clientMessageId, turn, requestedAt: at, opened: false, model }
     const injected = this.dialect.injectedPromptIdentity === true
     return { promptId: turn, events: injected ? [] : this.start(turn, at) }
   }
@@ -120,9 +136,9 @@ export class AcpPromptTurns {
       ...ending,
       failures,
       compaction: prompt.compaction,
-      thread: this.sessionId,
+      thread: this.context.sessionId,
       dialect: this.dialect,
-      agentName: this.agentName
+      agentName: this.context.agentName
     })
   }
 
@@ -152,7 +168,7 @@ export class AcpPromptTurns {
         type: 'input.accepted',
         clientMessageId: prompt.clientMessageId,
         requestedAt: prompt.requestedAt,
-        join: { thread: this.sessionId, turn }
+        join: { thread: this.context.sessionId, turn }
       }
     ]
   }

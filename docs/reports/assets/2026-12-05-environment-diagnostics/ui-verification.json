@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "viewports": [
+    [960, 760],
+    [360, 740]
+  ],
+  "results": [
+    "dark: 429 reason, nonempty configuration, no fabricated restore/apply, three settings callbacks, collapse and recheck",
+    "light: 429 reason, nonempty configuration, no fabricated restore/apply, three settings callbacks, collapse and recheck",
+    "Existing saved settings remain restorable while IP lookup is rate-limited",
+    "360px viewport has no horizontal dialog overflow and manual settings remain clickable"
+  ],
+  "pageErrors": []
+}

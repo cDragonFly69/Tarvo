@@ -98,12 +98,11 @@ export function CaffeinateStatusSegment(): React.JSX.Element | null {
               className="inline-flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
               aria-label={ariaLabel}
             >
-              <Coffee className={`size-[18px] ${active ? 'text-foreground' : ''}`} />
-              <span className="text-[13px] font-medium">{getAgentAwakeModeLabel(mode, t)}</span>
+              <Coffee className={`size-4 ${active ? 'text-foreground' : ''}`} />
               <span
                 aria-hidden
                 className={`size-1.5 rounded-full ${
-                  active ? 'bg-foreground' : 'bg-muted-foreground/40'
+                  active ? 'bg-emerald-400' : 'bg-muted-foreground/40'
                 }`}
               />
             </button>

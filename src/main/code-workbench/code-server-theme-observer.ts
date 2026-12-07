@@ -3,6 +3,7 @@ import {
   CODE_WORKBENCH_THEME_CHANNEL,
   CODE_WORKBENCH_THEME_COLORS
 } from '../../shared/code-workbench/code-workbench-theme'
+import { observeCodeWorkbenchFrame } from './code-workbench-observer-lifecycle'
 
 /** Runs only in the authenticated, owned Code iframe; no preload or host capabilities cross it. */
 export async function observeCodeWorkbenchTheme(
@@ -10,15 +11,17 @@ export async function observeCodeWorkbenchTheme(
   sessionId: string,
   parentOrigin: string
 ): Promise<void> {
-  await frame.executeJavaScript(`(() => {
+  await observeCodeWorkbenchFrame(
+    frame,
+    sessionId,
+    parentOrigin,
+    CODE_WORKBENCH_THEME_CHANNEL,
+    `
     const colors = ${JSON.stringify(CODE_WORKBENCH_THEME_COLORS)};
-    const channel = ${JSON.stringify(CODE_WORKBENCH_THEME_CHANNEL)};
-    const sessionId = ${JSON.stringify(sessionId)};
-    const targetOrigin = ${JSON.stringify(parentOrigin === 'null' ? '*' : parentOrigin)};
     let previous = '';
     let workbench = null;
     const publish = () => {
-      if (!workbench) return;
+      if (!enabled || !workbench) return;
       const style = getComputedStyle(workbench);
       const tokens = Object.fromEntries(Object.entries(colors).flatMap(([key, source]) => {
         const value = style.getPropertyValue(source).trim();
@@ -43,11 +46,18 @@ export async function observeCodeWorkbenchTheme(
       publish();
     };
     const mountObserver = new MutationObserver(attach);
-    mountObserver.observe(document.body, { childList: true, subtree: true });
-    attach();
-    addEventListener('pagehide', () => {
-      mountObserver.disconnect();
-      themeObserver.disconnect();
-    }, { once: true });
-  })()`)
+    return {
+      start() {
+        previous = '';
+        mountObserver.observe(document.body, { childList: true, subtree: true });
+        attach();
+      },
+      stop() {
+        mountObserver.disconnect();
+        themeObserver.disconnect();
+        workbench = null;
+      }
+    };
+  `
+  )
 }

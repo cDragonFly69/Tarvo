@@ -1,0 +1,102 @@
+{
+  "results": [
+    {
+      "id": "native-chat/usage/NativeChatUsageLimitRow:reserveAutomatic",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-quota-continuation-performance/native-chat__usage__NativeChatUsageLimitRow--reserveAutomatic.dark.png",
+      "ms": 1449,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatUsageLimitRow:reserveAutomatic",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-quota-continuation-performance/native-chat__usage__NativeChatUsageLimitRow--reserveAutomatic.light.png",
+      "ms": 83,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatUsageLimitRow:reserveManual",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-quota-continuation-performance/native-chat__usage__NativeChatUsageLimitRow--reserveManual.dark.png",
+      "ms": 88,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatUsageLimitRow:reserveManual",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-quota-continuation-performance/native-chat__usage__NativeChatUsageLimitRow--reserveManual.light.png",
+      "ms": 78,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatUsageLimitRow:waitingForRecovery",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-quota-continuation-performance/native-chat__usage__NativeChatUsageLimitRow--waitingForRecovery.dark.png",
+      "ms": 83,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatUsageLimitRow:waitingForRecovery",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-quota-continuation-performance/native-chat__usage__NativeChatUsageLimitRow--waitingForRecovery.light.png",
+      "ms": 84,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatUsageLimitRow:remoteManual",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-quota-continuation-performance/native-chat__usage__NativeChatUsageLimitRow--remoteManual.dark.png",
+      "ms": 89,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatUsageLimitRow:remoteManual",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-quota-continuation-performance/native-chat__usage__NativeChatUsageLimitRow--remoteManual.light.png",
+      "ms": 78,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatUsageLimitRow:automaticStopped",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-quota-continuation-performance/native-chat__usage__NativeChatUsageLimitRow--automaticStopped.dark.png",
+      "ms": 88,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatUsageLimitRow:automaticStopped",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-quota-continuation-performance/native-chat__usage__NativeChatUsageLimitRow--automaticStopped.light.png",
+      "ms": 77,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatUsageLimitRow:savingChoice",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-quota-continuation-performance/native-chat__usage__NativeChatUsageLimitRow--savingChoice.dark.png",
+      "ms": 89,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatUsageLimitRow:savingChoice",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-quota-continuation-performance/native-chat__usage__NativeChatUsageLimitRow--savingChoice.light.png",
+      "ms": 85,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatUsageLimitRow:choseManual",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-quota-continuation-performance/native-chat__usage__NativeChatUsageLimitRow--choseManual.dark.png",
+      "ms": 227,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatUsageLimitRow:choseManual",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-quota-continuation-performance/native-chat__usage__NativeChatUsageLimitRow--choseManual.light.png",
+      "ms": 233,
+      "pageErrors": []
+    }
+  ]
+}

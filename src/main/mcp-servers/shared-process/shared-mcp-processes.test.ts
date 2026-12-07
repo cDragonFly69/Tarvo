@@ -214,7 +214,7 @@ describe('SharedMcpProcesses', () => {
   })
 
   it('starts nothing while the MCP servers switch is off', async () => {
-    vi.stubEnv('TAVRO_MCP_SERVERS', '')
+    vi.stubEnv('TAVRO_MCP_SERVERS', '0')
     await expect(connect()).rejects.toThrow()
     expect(spawned).toBe(0)
   })

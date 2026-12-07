@@ -1,0 +1,4 @@
+$ node config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs && node config/scripts/build/mobile-web-app/verify-mobile-web-app-bundle.mjs
+[build-mobile-web-app-bundle] OK — 19 route(s), 89 chunk(s), 1517611 bytes before the first route, 221 asset(s), 16560641 bytes, buildId 5da3ec47921f19aebc3123d84c15903e5e13ad198913df1373a0403a6780453b -> /Users/dragonfly/codeproject/Dravion/out/mobile-web
+[verify-packaged-mobile-web-bundle] OK — buildId 5da3ec47921f19aebc3123d84c15903e5e13ad198913df1373a0403a6780453b, 221 asset(s), 16560641 bytes
+[verify-mobile-web-app-bundle] OK — 221 asset(s), 16560641 total bytes, 11543345/11550720 eager bytes excluding the approved fonts, 480922/1048576 on-demand bytes, 3215486/4194304 bytes of language catalogs, reproducible buildId 5da3ec47921f19aebc3123d84c15903e5e13ad198913df1373a0403a6780453b

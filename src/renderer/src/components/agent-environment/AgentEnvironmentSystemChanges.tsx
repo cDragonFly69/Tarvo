@@ -148,7 +148,14 @@ export function AgentEnvironmentSystemChanges({
     )
   }
   if (!report) {
-    return null
+    return (
+      <p className="text-xs text-muted-foreground">
+        {t(
+          'agentEnvironment.configurationNeedsReport',
+          'Run an environment check or reload saved state to see available changes and recovery records.'
+        )}
+      </p>
+    )
   }
   if (!report.configurable) {
     return (
@@ -161,7 +168,25 @@ export function AgentEnvironmentSystemChanges({
     )
   }
   if (report.changes.length === 0) {
-    return null
+    const egress = report.checks.find((check) => check.id === 'egress')
+    return (
+      <div className="space-y-2 text-xs text-muted-foreground">
+        <p>
+          {egress?.status === 'ok'
+            ? t('agentEnvironment.noChanges', 'No automatic system changes are needed.')
+            : t(
+                'agentEnvironment.configurationNeedsLocation',
+                'Automatic configuration needs a verified IP location on the agent’s route. Check again after the location lookup succeeds, or open system settings below.'
+              )}
+        </p>
+        <p>
+          {t(
+            'agentEnvironment.noRestore',
+            'No original settings have been saved for restoration. Tavro saves them before applying system changes.'
+          )}
+        </p>
+      </div>
+    )
   }
   return (
     <SettingsGroup title={t('agentEnvironment.configureTitle', 'Review system changes')}>

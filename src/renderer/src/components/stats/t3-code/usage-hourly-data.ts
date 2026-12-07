@@ -18,6 +18,7 @@ type HourlyPoint =
 
 function chartAmounts(row: DailyPoint | HourlyPoint) {
   return {
+    costKnown: 'estimatedCostUsd' in row && row.estimatedCostUsd !== null,
     totalTokens:
       'totalTokens' in row
         ? row.totalTokens
@@ -52,11 +53,12 @@ export function mergeHourlyUsage(
     claude: ClaudeUsageSnapshot['hourly']
     codex: CodexUsageSnapshot['hourly']
     opencode: OpenCodeUsageSnapshot['hourly']
+    antigravity?: CodexUsageSnapshot['hourly']
     muse: MuseUsageSnapshot['hourly']
   },
   selected: readonly UsageProviderId[]
 ): HourlyTotals[] {
-  const byHour = new Map<string, Map<UsageProviderKind, { costUsd: number; totalTokens: number }>>()
+  const byHour = new Map<string, Map<UsageProviderKind, ReturnType<typeof chartAmounts>>>()
   for (const provider of selected) {
     for (const row of input[provider] ?? []) {
       const values = byHour.get(row.hour) ?? new Map()
@@ -70,6 +72,7 @@ export function mergeHourlyUsage(
       hourStart,
       day: hourStart.slice(0, 10),
       byProvider,
+      costKnown: [...byProvider.values()].some((p) => p.costKnown),
       costUsd: [...byProvider.values()].reduce((sum, p) => sum + p.costUsd, 0),
       totalTokens: [...byProvider.values()].reduce((sum, p) => sum + p.totalTokens, 0)
     }))

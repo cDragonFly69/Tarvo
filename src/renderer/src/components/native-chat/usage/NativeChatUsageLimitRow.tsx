@@ -1,11 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { NativeChatNoticeAuthRecovery } from '../antigravity-auth/NativeChatAntigravityAuthRecovery'
-import { Check, Clock, Loader2, MessageSquarePlus } from 'lucide-react'
+import { Check, Loader2, MessageSquarePlus } from 'lucide-react'
 import { GaugeMaxIcon } from '@/components/icons/GaugeMaxIcon'
 import { toast } from 'sonner'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { useAppStore } from '@/store'
 import { validResetAt } from '@/components/status-bar/usage/usage-reset-caption'
 import type { NativeChatTextBlock } from '../../../../../shared/native-chat/native-chat-types'
 import type { AgentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
@@ -16,14 +15,19 @@ import { useNativeChatTavroStopView } from '../messages/notices/native-chat-tavr
 import { ProviderFrameRow } from '../messages/diagnostics/NativeChatProviderDetails'
 import { NativeChatInterruptedContinueButton } from './NativeChatInterruptedContinue'
 import { useNativeChatUsageLimitActions } from './NativeChatUsageLimitActions'
+import { NativeChatUsageRecoveryChoice } from './NativeChatUsageRecoveryChoice'
+import { NativeChatUsageLimitAutoContinueTool } from './NativeChatUsageLimitAutoContinueTool'
 import {
   openUsageLimitContinueSetting,
-  turnOnUsageLimitAutoContinue,
   type NativeChatUsageLimitAutoContinueState
 } from './native-chat-usage-limit-auto-continue-setting'
 import { useUsageLimitContinueClock } from './use-usage-limit-continue-clock'
 import { USAGE_LIMIT_COPY_CAP, usageLimitCopyText } from './native-chat-usage-limit-copy-text'
-import { usageLimitRowWords, type UsageLimitPhase } from './native-chat-usage-limit-row-words'
+import {
+  usageLimitRowWords,
+  usageRecoveryWords,
+  type UsageLimitPhase
+} from './native-chat-usage-limit-row-words'
 import {
   restoreUsageLimitFocus,
   UsageLimitFocusSlot,
@@ -95,69 +99,6 @@ async function copyUsageLimitError(
   }
 }
 
-function AutoContinueTool({
-  auto,
-  autoTime
-}: {
-  auto: NativeChatUsageLimitAutoContinueState
-  autoTime: string | null
-}): React.JSX.Element {
-  const t = useTranslate()
-  const settingOn = useAppStore(
-    (state) => state.settings?.nativeChatAutoContinueAfterUsageLimit === true
-  )
-  if (auto.kind === 'scheduled') {
-    return (
-      <UsageLimitToolButton
-        label={t(
-          'components.native-chat.usageLimitActions.cancelAt',
-          "Don't continue at {{time}}",
-          { time: autoTime }
-        )}
-        pressed
-        disabled={auto.cancelDisabled}
-        onClick={auto.cancel}
-      >
-        <Clock className="size-3.5" />
-      </UsageLimitToolButton>
-    )
-  }
-  // Off with the setting off: the clock turns it on here, and the host schedules this chat. The
-  // host also says off for a chat it can't continue while the setting is on; that opens Settings.
-  if (auto.kind === 'off' && !settingOn) {
-    return (
-      <UsageLimitToolButton
-        label={t(
-          'components.native-chat.usageLimitActions.turnOnAutoContinue',
-          'Auto-continue on reset'
-        )}
-        pressed={false}
-        onClick={turnOnUsageLimitAutoContinue}
-      >
-        <Clock className="size-3.5" />
-      </UsageLimitToolButton>
-    )
-  }
-  return (
-    <UsageLimitToolButton
-      label={
-        auto.kind === 'cancelled'
-          ? t(
-              'components.native-chat.usageLimitActions.wontContinue',
-              "Won't continue automatically"
-            )
-          : t(
-              'components.native-chat.usageLimitActions.autoContinueSettings',
-              'Auto-continue settings'
-            )
-      }
-      onClick={openUsageLimitContinueSetting}
-    >
-      <Clock className="size-3.5" />
-    </UsageLimitToolButton>
-  )
-}
-
 /** A usage-limit notice as one row: what limit, when the chat can go on, and icon tools. */
 type UsageLimitRowProps = {
   block: NativeChatTextBlock
@@ -189,7 +130,8 @@ function UsageLimitCard({
   const t = useTranslate()
   const view = useNativeChatTavroStopView()
   const actions = useNativeChatUsageLimitActions()
-  const limit = failure.kind === 'usageLimitReached' ? failure.usageLimit : undefined
+  const limit = failure.usageLimit
+  const reserve = failure.kind === 'usageReserveReached'
   // When Continue applies: the provider's reset, or earlier once the chat moved accounts.
   const manualAt = active
     ? (validResetAt(view.usageLimitContinueAt ?? limit?.resetsAt) ?? undefined)
@@ -221,10 +163,21 @@ function UsageLimitCard({
         : 'waiting'
   const autoTime = scheduled ? formatUsageLimitResetClock(scheduled.resetsAt) : null
   const sameTime = scheduled !== null && scheduled.resetsAt === manualAt
+  const agentLabel = agentName ?? sayAgentSessionFailureTranslated('theAgent', {})
+  const { title: recoveryTitle, status: recoveryStatus } = usageRecoveryWords(
+    {
+      reserve,
+      canToggleAuto: Boolean(auto?.setEnabled),
+      window: limit?.window,
+      agent: agentLabel,
+      resetClock: resetAt !== undefined && !usageAgain ? formatUsageLimitResetClock(resetAt) : null
+    },
+    t
+  )
   const words = usageLimitRowWords(
     {
       phase,
-      usageAgain,
+      usageAgain: usageAgain && !reserve,
       window: limit?.window,
       agent: agentName ?? sayAgentSessionFailureTranslated('theAgent', {}),
       // The cause and window, without a reset clause: the status sentences carry the times.
@@ -303,13 +256,46 @@ function UsageLimitCard({
   ]
 
   const stack = slotKey === 'continue' ? STACK.continue : STACK.tools
+  const hasRecoveryChoice = active && Boolean(auto?.setEnabled)
+  const isReadyVisual = phase === 'ready' && !recoveryTitle
   return (
-    <div className="@container rounded-md border border-border bg-muted/20 text-sm">
+    <div
+      className={cn(
+        '@container overflow-hidden border text-sm transition-colors duration-150 ease-out motion-reduce:transition-none',
+        hasRecoveryChoice
+          ? isReadyVisual
+            ? 'rounded-xl border-border bg-card shadow-xs'
+            : 'rounded-xl border-status-warning-border bg-[color-mix(in_srgb,var(--status-warning)_5%,var(--card))] shadow-xs'
+          : 'rounded-md border-border bg-muted/20'
+      )}
+    >
       <div
-        className={cn('flex min-h-10 items-start gap-x-2 gap-y-1 py-1.5 pl-2.5 pr-1.5', stack.row)}
+        className={cn(
+          'flex items-start gap-x-2.5 gap-y-1.5',
+          hasRecoveryChoice ? 'px-3.5 py-3' : 'min-h-10 py-1.5 pl-2.5 pr-1.5',
+          stack.row
+        )}
       >
-        <div className={cn('flex min-w-0 flex-1 items-start gap-2 pt-1', stack.lead)}>
-          {phase === 'ready' ? (
+        <div
+          className={cn(
+            'flex min-w-0 flex-1 items-start',
+            hasRecoveryChoice ? 'gap-2.5' : 'gap-2 pt-1',
+            stack.lead
+          )}
+        >
+          {hasRecoveryChoice ? (
+            <span
+              aria-hidden="true"
+              className={cn(
+                'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg @max-[260px]:hidden',
+                isReadyVisual
+                  ? 'bg-status-success/10 text-status-success'
+                  : 'bg-status-warning-background text-status-warning-text'
+              )}
+            >
+              {isReadyVisual ? <Check className="size-4" /> : <GaugeMaxIcon className="size-4" />}
+            </span>
+          ) : isReadyVisual ? (
             <Check
               aria-hidden="true"
               className="mt-px size-4 shrink-0 text-status-success @max-[260px]:hidden"
@@ -319,19 +305,40 @@ function UsageLimitCard({
           )}
           <div
             aria-hidden="true"
-            className="min-w-0 flex-1 leading-tight @min-[400px]:flex @min-[400px]:items-baseline @min-[400px]:gap-1.5"
+            className={cn(
+              'min-w-0 flex-1',
+              hasRecoveryChoice
+                ? 'space-y-0.5'
+                : 'leading-tight @min-[400px]:flex @min-[400px]:items-baseline @min-[400px]:gap-1.5'
+            )}
           >
-            <span className="line-clamp-2 font-semibold text-chat-foreground [overflow-wrap:normal] @min-[400px]:shrink-0">
-              {words.title}
+            <span
+              className={cn(
+                'line-clamp-2 font-semibold [overflow-wrap:normal]',
+                hasRecoveryChoice
+                  ? 'block leading-snug text-chat-foreground-strong'
+                  : 'text-chat-foreground @min-[400px]:shrink-0'
+              )}
+            >
+              {recoveryTitle ?? words.title}
             </span>
-            {words.subline ? (
-              <span className="block min-w-0 text-xs [overflow-wrap:anywhere] text-chat-foreground-faint tabular-nums">
-                {words.subline}
+            {recoveryStatus || words.subline ? (
+              <span
+                className={cn(
+                  'block min-w-0 text-xs [overflow-wrap:anywhere] tabular-nums',
+                  hasRecoveryChoice
+                    ? 'leading-relaxed text-muted-foreground'
+                    : 'text-chat-foreground-faint'
+                )}
+              >
+                {recoveryStatus ?? words.subline}
               </span>
             ) : null}
           </div>
         </div>
-        <p className="sr-only">{words.summary}</p>
+        <p className="sr-only">
+          {recoveryTitle ? `${recoveryTitle}. ${recoveryStatus ?? ''}` : words.summary}
+        </p>
         <div ref={slotRef} className={cn('flex shrink-0 items-center gap-0.5', stack.tools)}>
           {slotKey === 'none' ? null : (
             <UsageLimitFocusSlot key={slotKey} pendingFocus={pendingFocus}>
@@ -355,12 +362,12 @@ function UsageLimitCard({
                       )}
                     </UsageLimitToolButton>
                   ) : null}
-                  {phase === 'waiting' && clockAuto ? (
+                  {phase === 'waiting' && clockAuto && !auto?.setEnabled ? (
                     // Locally, a host still loading or yet to publish offers the setting as "off".
-                    <AutoContinueTool auto={clockAuto} autoTime={autoTime} />
+                    <NativeChatUsageLimitAutoContinueTool auto={clockAuto} autoTime={autoTime} />
                   ) : null}
                 </>
-              ) : (
+              ) : auto?.setEnabled ? null : (
                 <NativeChatInterruptedContinueButton
                   onContinue={view.continueUsageLimit}
                   disabled={view.usageLimitContinueDisabled}
@@ -375,6 +382,14 @@ function UsageLimitCard({
           <UsageLimitMoreMenu triggerRef={moreRef} items={moreItems} />
         </div>
       </div>
+      {active && auto?.setEnabled ? (
+        <NativeChatUsageRecoveryChoice
+          auto={auto}
+          tone={isReadyVisual ? 'default' : 'warning'}
+          onContinue={view.continueUsageLimit}
+          disabled={view.usageLimitContinueDisabled || actions?.disabled}
+        />
+      ) : null}
       {hasDetails && detailsShown ? (
         <div className="px-1.5 pb-1.5">
           <ProviderFrameRow

@@ -1,0 +1,39 @@
+{
+  "found": true,
+  "plugins": [
+    {
+      "pluginKey": "local.optical-studio",
+      "consentFingerprint": "sha256-T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "name": "Tavro Optical Themes",
+      "version": "1.0.0",
+      "publisher": "local",
+      "description": "Four original quiet optical palettes with local geometric wallpapers for Tavro.",
+      "execution": "data",
+      "types": ["app-theme"],
+      "license": "MIT",
+      "status": "idle",
+      "needsReconsent": false,
+      "isDev": false,
+      "official": false,
+      "bundled": false,
+      "capabilities": [],
+      "panels": [],
+      "customEditors": [],
+      "newFiles": [],
+      "fonts": [],
+      "commands": [],
+      "statusBarItems": [],
+      "hooks": [],
+      "hasWorker": false,
+      "mcpServers": [],
+      "vmRecipes": [],
+      "restarts": 0,
+      "source": {
+        "kind": "local-path",
+        "reference": "/Users/dragonfly/codeproject/Tavro/resources/plugins/launch/local.tavro-optical-themes",
+        "resolvedCommit": null,
+        "contentHash": "2508b278564649428fe2c3ad15bb2c93bb03c878510c9c4fe985d982b3e61607"
+      }
+    }
+  ]
+}

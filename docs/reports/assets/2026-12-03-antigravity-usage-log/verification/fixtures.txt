@@ -1,0 +1,40 @@
+Command: pnpm fixtures:shot stats/t3-code/T3UsageModal:antigravityTokens stats/t3-code/T3UsageModal:logOverview stats/UsageLogPane:mixed stats/UsageLogPane:updating stats/UsageLogPane:failure --theme both --json --out docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots
+{
+  "startedUtc": "2026-12-03T11:04:18.217944+00:00",
+  "finishedUtc": "2026-12-03T11:04:27.441634+00:00",
+  "command": [
+    "pnpm",
+    "fixtures:shot",
+    "stats/t3-code/T3UsageModal:antigravityTokens",
+    "stats/t3-code/T3UsageModal:logOverview",
+    "stats/UsageLogPane:mixed",
+    "stats/UsageLogPane:updating",
+    "stats/UsageLogPane:failure",
+    "--theme",
+    "both",
+    "--json",
+    "--out",
+    "docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 180,
+  "elapsedSeconds": 9.224,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+$ node config/scripts/component-fixtures/fixtures-shot.mjs stats/t3-code/T3UsageModal:antigravityTokens stats/t3-code/T3UsageModal:logOverview stats/UsageLogPane:mixed stats/UsageLogPane:updating stats/UsageLogPane:failure --theme both --json --out docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots
+[fixtures] starting server (first run takes a few seconds)…
+{"results":[{"id":"stats/t3-code/T3UsageModal:antigravityTokens","theme":"dark","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__t3-code__T3UsageModal--antigravityTokens.dark.png","ms":1598,"pageErrors":["Failed to load resource: the server responded with a status of 404 (Not Found)"]},{"id":"stats/t3-code/T3UsageModal:antigravityTokens","theme":"light","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__t3-code__T3UsageModal--antigravityTokens.light.png","ms":298,"pageErrors":[]},{"id":"stats/t3-code/T3UsageModal:logOverview","theme":"dark","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__t3-code__T3UsageModal--logOverview.dark.png","ms":300,"pageErrors":[]},{"id":"stats/t3-code/T3UsageModal:logOverview","theme":"light","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__t3-code__T3UsageModal--logOverview.light.png","ms":305,"pageErrors":[]},{"id":"stats/UsageLogPane:mixed","theme":"dark","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__UsageLogPane--mixed.dark.png","ms":91,"pageErrors":[]},{"id":"stats/UsageLogPane:mixed","theme":"light","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__UsageLogPane--mixed.light.png","ms":85,"pageErrors":[]},{"id":"stats/UsageLogPane:updating","theme":"dark","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__UsageLogPane--updating.dark.png","ms":82,"pageErrors":[]},{"id":"stats/UsageLogPane:updating","theme":"light","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__UsageLogPane--updating.light.png","ms":83,"pageErrors":[]},{"id":"stats/UsageLogPane:failure","theme":"dark","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__UsageLogPane--failure.dark.png","ms":79,"pageErrors":[]},{"id":"stats/UsageLogPane:failure","theme":"light","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__UsageLogPane--failure.light.png","ms":87,"pageErrors":[]}],"totalMs":9120}
+[ELIFECYCLE] Command failed with exit code 1.
+

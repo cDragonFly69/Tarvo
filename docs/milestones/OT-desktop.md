@@ -1,5 +1,161 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+## 2026-12-07 侧栏账号入口
+
+用户要求左下角显示登录身份而非设置齿轮。确认原实现未登录分支直接渲染Settings图标并标记为设置，现统一为账号入口：未登录使用CircleUserRound，已登录继续使用云端avatarUrl，设置留在原账号菜单。六张明暗真实组件渲染无页面异常；构建、检查与安装结果见[报告](../reports/2026-12-07-account-rail.md)，不以夹具身份声称真实GitHub登录成功。
+
+版本 `1.4.214-local.1796573334002.da337b1a0415` 已原子替换并重启；实际ASAR SHA-256 `a109cf3cd06001a4632fe8aa50a79225cdd9d084170173e6e62214831617aefe` 与候选一致，签名校验通过。7092包内文件比对、隐藏启动、定向lint及完整资产构建通过；整仓54项检查中28项失败，未标记发布就绪。旧包备份保留、一次性安装任务已移除，见报告同名证据目录。
+
+## 2026-12-06 本机AGY社区插件安装
+
+用户要求先给本机AGY安装antigravity-tools话题中的插件，本轮不继续修改Tavro视觉实现。实际API取得117仓库，发现26个标准插件清单并补装Tavern、官方推理滑条及此前指定的Prism，共29项；最终全局列表31项，另两项属于其他并发安装。29项均通过AGY原生清单校验，侧栏依赖和构建补齐；未重载AGY，运行效果及外部服务尚未验收。原版滑条安装器已修改AGY应用加载入口，完整命令、兼容修正、警告及卸载路径见[本机安装报告](../reports/2026-12-06-agy-topic-install.md)。
+
+<a id="optical-chat-20261206"></a>
+
+## 2026-12-06 光学聊天适配完成记录
+
+续接核查：`tavro-main` / `da337b1a0415fe055571f804b9e86a3881adceac`。用户已明确允许复用现有 Playwright CDP 隐藏验证，缺少 `$electron` 技能不再阻挡本轮。液体瓶补充高光、刻度与双层悬浮波动，明暗液位、空满边界、空闲停止及减少动态效果验证通过。它仍非上游 WebGL 浅水物理复刻。
+
+统一版本 `1.4.214-local.1796556434308.da337b1a0415` 完成桌面资产、CLI、Web 与移动网页构建；签名、7096 文件比对、34 源文件哈希、隐藏启动、开关持久化及主题应用通过。证据为同目录 `package-result.json`、`packaged-runtime.json`、`vial-interaction.json`，定向 lint 通过。第一次替换被 Tavro 正常退出连带中断，不能将重启视为替换成功；独立安装流程结果以 `installation.json` 和 `installed-final.json` 为准。
+
+最终重启复核已通过：实际安装版本与上述统一版本一致，ASAR SHA-256 `6fea4e7093e5d7b53277d1de15e9364c41e5581af1db2db4dde22bea00094f1a` 与候选一致，`codesign --verify --deep --strict /Applications/Tavro.app` 退出0。旧包备份存在，独立安装任务已移除，无遗留测试进程。完整最终门禁100.1秒结束，49项中27项失败，未标记发布就绪；真实模型链路与公网部署限制不变。
+
+指定头像线程链路核查与聊天生产交互验证已完成，见[头像报告](../reports/2026-12-06-google-avatar-app-install.md)及[聊天报告](../reports/2026-12-06-chat-interaction.md)。八组聊天生产检查通过，浅色仍观察到57–63毫秒长任务；真实模型暂停继续和公网 OAuth 登录未验收。全仓门禁仍失败，不标记发布就绪。
+
+本项追溯 R97 的[光学聊天补充需求](../requirements.md#r97-optical-chat-20261206)。四款原创 data 主题已通过校验及本机运行时安装；上下文液体瓶、模型按键材质与动效、已有像素伙伴开关接入原生聊天与外观设置。没有复制上游 GPL 实现，没有将上下文容量或额度写成固定演示值。
+
+证据位于 `docs/reports/assets/2026-12-06-optical-chat/`：`theme-validation.json` 保存安装回执及最低 4.56:1 对比度；`fixtures.json` 保存明暗组件截图及交互渲染结果；`checks.json` 保存增量门禁结果；候选打包与隐藏窗口验证另见同目录结果文件。组件数据为演示样例，不证明账号在线消费或远端主机行为。
+
+`pnpm check:changed --base=HEAD --timeout=1` 的四组类型检查通过，但整仓 49 项中 27 项失败，涉及既有重命名路径基线、格式、阻塞调用、边界与本地化等；相关测试进程限制为 60 秒。本轮修改的针对性设计系统 lint 通过。未以整仓门禁通过或已替换用户运行中的 App 交付，状态以[报告](../reports/2026-12-06-optical-chat.md)为准。
+
+<a id="electron-probe-startup-20261206"></a>
+
+## 2026-12-06 临时头像验证脚本启动报错
+
+对应 R97 桌面验证与本次用户截图。原 `/private/tmp/tavro-google-avatar-of9fzart/live-profile.cjs` SHA-256 为 `bb9c984314261fda0a23640d7116d9e699a38e3f9b5aa3f9ac83d11d1696ffbc`，保留的工作区外部依赖在临时目录解析失败。仅执行模块解析复现 `MODULE_NOT_FOUND`，没有运行原账号请求。[诊断](../reports/assets/2026-12-06-electron-probe-startup/original-diagnosis.json)
+
+新入口完整打包工作区源码并拒绝残留非内置外部依赖，后台引导在模块加载前建立错误边界，stderr 与非零退出保留原始失败。复用现有进程宿主，限制 45 秒并在结束后清理独立临时目录。2026-12-06 的真实 Electron 检查用时 0.653 秒、受检四文件哈希一致；完整依赖退出 0、窗口 0、凭据读取 false、Google 请求 false；故意缺依赖退出 1，无超时。格式、lint 通过，原故障与本轮进程均无残留。[运行与源码回执](../reports/assets/2026-12-06-electron-probe-startup/startup-smoke.txt) · [失败路径](../reports/assets/2026-12-06-electron-probe-startup/startup-results.json) · [进程检查](../reports/assets/2026-12-06-electron-probe-startup/process-check.json)
+
+增量门禁 `timeout 900 pnpm check:changed --base=HEAD --timeout=1 --maxWorkers=2` 用时 83.899 秒、退出 1、未超时、四文件源码哈希一致。全工作区 4,024 个变化文件触发 49 项检查，其中 27 项失败；桌面类型检查通过，关联测试 295 项通过、1 项失败，失败为 Bots 启动错误文案的句末标点差异，另有产品格式、文案、导入边界等失败。本次四文件定向格式与 lint 通过，没有扩改其他产品文件。未执行账号联网验证、未更新安装版、未提交或推送。[门禁回执](../reports/assets/2026-12-06-electron-probe-startup/changed-gate.result.json) · [完整输出](../reports/assets/2026-12-06-electron-probe-startup/changed-gate.txt) · [交付报告](../reports/2026-12-06-electron-probe-startup.md)
+
+<a id="code-workspace-trust-20261205"></a>
+
+## 2026-12-05 Code 工作区信任只确认一次
+
+对应 [R97](../requirements.md#r97-code-workspace-trust-20261205) 与 [ADR-077](../decisions.md#adr-077)。首次实际回环端口在公开编辑器前以不覆盖的原子发布保存到项目 profile，重开复用地址，原生信任和撤销继续使用 Code 浏览器持久化存储。没有自动授信、关闭保护或迁移旧随机 origin 的授权；损坏记录、首次竞争和端口冲突明确拒绝。
+
+最终针对性 2 文件 5 项通过，3.826 秒；覆盖真实文件并发发布、损坏记录及零端口拒绝，格式及 lint 通过。真实 Code 最终复验 24.132 秒，首开受限、原生确认、浏览器与服务器完全重启、同端口另一目录隔离、撤销后重启、占用保存端口共六项通过。1440 × 960、Chromium 151.0.7922.34，首次及重启 origin 均为测试端口 55212；受检源码哈希一致，临时目录及本轮进程清理完成。[测试](../reports/assets/2026-12-05-code-workspace-trust/targeted-delivery.txt) · [运行结果](../reports/assets/2026-12-05-code-workspace-trust/runtime-result.json) · [运行回执](../reports/assets/2026-12-05-code-workspace-trust/runtime-smoke-delivery.result.json)
+
+最终主进程生产构建 6.889 秒通过，受检源码哈希一致；尚未打包或替换安装版，未覆盖完整 Tavro Electron 窗口、Windows/Linux 或远程实机。最终 `timeout 900 pnpm check:changed --base=HEAD --timeout=1 --maxWorkers=2` 用时 86.757 秒，覆盖全工作区 1,152 个变化文件，49 项中 27 项失败；桌面类型检查通过，关联测试 60 项通过、环境事务相关 16 项失败。本轮类型写法及证据脚本规范问题已修正，最终输出未定位到本轮文件。运行中资源 404 与 TypeScript 扩展诊断原样保留，不将信任流程通过等同全部扩展健康。[构建](../reports/assets/2026-12-05-code-workspace-trust/main-build-delivery.result.json) · [最终门禁](../reports/assets/2026-12-05-code-workspace-trust/changed-gate-delivery.txt) · [核验摘要](../reports/assets/2026-12-05-code-workspace-trust/validation.json) · [交付报告](../reports/2026-12-05-code-workspace-trust.md)
+
+<a id="gemini-usage-fix-20261205"></a>
+
+## 2026-12-05 Gemini 回合用量修复
+
+对应 [R97 Antigravity 用量需求](../requirements.md#r97-antigravity-usage-log)。ACP `PromptResponse.usage` 通过 Antigravity 方言归一化，绑定发送时已确认模型并以具名 `turn.usage` 写入既有回合修订；迟到响应保留原回合归属，重复上报不累计，未知历史不补造。费用未知时保留提供方和模型行，总览、时间明细及合计显示“未定价”。
+
+最终五文件 13 项定向测试通过（Vitest 857 ms，外层 `timeout 60`）；真实 SQLite 验证停止回合收到重复迟到用量后仍保持停止状态，下一回合无污染，记录仍为两条。实际 agy 1.5.24 / Gemini 4 Neon 两轮最终复验为 9,549 与 9,657 token，第二轮 7,466 缓存读取，归一化总量均与服务端一致；实测确认输出已经包含思考 token。[测试输出](../reports/assets/2026-12-05-gemini-usage-fix/targeted-tests.txt) · [真实调用](../reports/assets/2026-12-05-gemini-usage-fix/live-smoke.json)
+
+1280 × 900 的五状态明暗共十张组件截图通过，截图浏览器与服务已关闭。主进程 / preload / renderer 构建分别 7.65 秒 / 41 ms / 14.99 秒通过，四个桌面类型工程通过，定向 21 文件格式与 lint 通过。最终 `timeout 900 pnpm check:changed --base=HEAD --timeout=1` 覆盖当前工作区 1,166 个变化文件，49 项中 27 项失败，耗时 55.8 秒；环境事务相关 16 项测试失败，其余关联测试 61 项通过。原有视图行数豁免和品牌字面量仍被规则命中；未将全仓门禁标为通过。[最终门禁](../reports/assets/2026-12-05-gemini-usage-fix/changed-checks-final.txt) · [构建](../reports/assets/2026-12-05-gemini-usage-fix/desktop-build.txt) · [源码指纹](../reports/assets/2026-12-05-gemini-usage-fix/source-manifest.json)
+
+此前 28 条缺少原始用量的记录仍未知；本轮未改 Tavro 的真实会话数据库、未替换安装版、未提交或推送，安装包更新后新调用才启用采集。[交付报告](../reports/2026-12-05-gemini-usage-fix.md)
+
+<a id="gemini-usage-diagnosis-20261205"></a>
+
+## 2026-12-05 Gemini 用量缺失排查
+
+R97 Antigravity 用量只读核验：统计已启用，3 个当前配置为 Gemini 的会话共 28 个终态回合，全部没有持久化请求级 `tokenUsage`，其中 26 个仅有上下文占用估算。源码确认 ACP `PromptResponse.usage` 尚未写入回合账本，费用始终为 `null`，前端按未知计量规则隐藏分组。未拿到历史原始响应，不将缺失归因于服务端，也不补造历史用量。本轮没有产品改动、模型调用或应用替换；[排查报告](../reports/2026-12-05-gemini-usage-diagnosis.md)与[聚合回执](../reports/assets/2026-12-05-gemini-usage-diagnosis/source-audit.json)保留证据。
+
+## 2026-12-04 Codex 额度竞态与等级保留
+
+账号读取期间收到更新通知时自动重新校验，最多三次，旧账号结果仍被隔离；同来源换模型时保留目标支持的显式思考等级。针对性测试 11 项与隔离生产构建通过，未安装替换运行中应用；全仓门禁 46 项中 26 项失败，完整限制与证据见 [报告](../reports/2026-12-04-codex-quota-effort-recovery.md)。
+
+<a id="antigravity-usage-log"></a>
+
+## Antigravity 用量与使用日志
+
+Antigravity 托管会话接入用量总览，新增近 48 小时使用日志；可见时每 5 秒读取，扫描最短间隔 15 秒，按会话序列复用结果。未知计量与费用不显示为零，不将上下文占用计为消耗。最终定向七项测试、明暗截图及自动更新断言通过，构建成功，完整门禁仍有失败；系统安装包尚未替换。[需求](../requirements.md#r97-antigravity-usage-log) · [报告](../reports/2026-12-03-antigravity-usage-log.md)
+
+<a id="performance-language-audit-20261204"></a>
+
+## 2026-12-04 性能实测与语言边界评估
+
+对应 [R97](../requirements.md#r97-performance-language-audit-20261204)。本轮增加可复现诊断与评估报告，没有修改产品行为。Node 24.22.3、Apple M4 Max 下重跑用量日志旧／新生产实现，280 组结果相同；10 万条乱序取 200 条中位 385.85／11.62 ms，采样临时堆增量 49.27／3.33 MiB。模块基准 15 组、快照 12 组完成；完整源码哈希、计时和口径见[报告](../reports/2026-12-04-performance-language-audit.md)及[原始证据](../reports/assets/2026-12-04-performance-language-audit/)。
+
+只读当前缓存路径集：Codex 789 文件约 1.69 GB，空来源缓存扫描 3,536.06 ms、已有缓存 116.46 ms、刚完成的缓存 16.14 ms；两个来源文件增长，不做跨轮稳定数值证明。Claude 194 文件 589,729,055 字节，分别为 712.15／2.97／2.95 ms，稳定输入聚合一致。两类缓存修改数均为零。实际 Codex 缓存 6,895 个事件的快照生成中位 5.382 ms，没有复现秒级 UI 延迟。
+
+10 万条合成记录解析中位 309.29 ms；返回投影对应 JSON 41.96 MiB，一次 structuredClone 87.01 ms、保留堆增量 34.30 MiB；完整图表快照生成 335.17 ms，函数末堆增量 103.84 MiB，输出约 13 KiB。会话 8,192 组工具的纯投影首次 12.71–20.88 ms，同输入重复 2.57–3.05 ms。不把这些模块压力数据换算成全 App RSS 或界面延迟。
+
+Grok 2026-11-30 公告确认重写 Agents Window、重计算移至 worker、脱离 VS Code 内部结构；3 倍响应性为官方声明。公开 Grok Rust CLI/TUI 仓库固定到 `2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8`（2026-09-29），不代表新版桌面源码。研究增量 FTS5、后台 top-K 等实现，但未引入第三方代码或另建索引。
+
+三份诊断脚本格式和语法检查通过，最终门禁没有本轮脚本的 lint／类型风格报错。`timeout 900 pnpm check:changed --base=HEAD --timeout=1` 用时 52.906 秒，覆盖当时全工作区 562 个改动文件，46 项中 26 项失败；桌面 Node／Web／CLI／Bot 类型检查通过，关联测试 112 过、1 个既有 Bot 句号断言失败。其他改动和全仓基线问题未扩大修复。[脚本检查](../reports/assets/2026-12-04-performance-language-audit/script-checks.json) · [门禁日志](../reports/assets/2026-12-04-performance-language-audit/gate-final.txt) · [结果](../reports/assets/2026-12-04-performance-language-audit/gate-final-result.json)
+
+签名候选包的隐藏启动与进程内存采样两次自动权限审核超时返回拒绝，命令未执行；全 App 启动、RSS、长期泄漏和真实输入延迟未测。脚本与[阻塞回执](../reports/assets/2026-12-04-performance-language-audit/desktop-blocker.json)保留，无测试应用、浏览器或 daemon 留驻。本轮未提交、推送或安装。
+
+<a id="cua-permission-guide-20261204"></a>
+
+## 2026-12-04 CUA 辅助功能与屏幕录制引导
+
+对应 [R97](../requirements.md#r97-cua-permission-guide-20261204)。单个及批量添加 Cua Driver 共享同一成功回调，在 Mac 上显示权限引导；详情页保留设置入口。复用 `developerPermissions.openSettings`，仅本机桌面 Mac 显示两项跳转，远程及 Web 说明到执行主机授权。新增七项中英文文案，连同关闭及失败提示共九项加入受保护文案索引，没有权限探测或自动修改系统开关。
+
+最终无头验证 25.283 秒通过，十张截图包含 1280×900、360×640 和 360×320 CSS 像素视口；添加后自动弹出、已有入口再次打开、两项设置参数、等待时禁用按钮、打开失败提示、远程与 Web 无本机跳转均通过。设置及添加 RPC 被夹具拦截，未写真实配置或打开系统设置，不证明已获系统授权。浏览器及夹具服务均已关闭。[结果](../reports/assets/2026-12-04-cua-permission-guide/ui-results.json) · [命令](../reports/assets/2026-12-04-cua-permission-guide/ui-final.txt)
+
+最终 `timeout 900 pnpm check:changed --base=HEAD` 用时 57.217 秒，受检源码未变，46 项中仍有 26 项失败；桌面 Node/Web/CLI/Bot 类型检查通过，关联测试 112 过、1 个既有 Bot 提示句号断言失败。已修复本轮文案索引和证据脚本 lint，未修改其他会话的门禁问题。代码尚未提交；独立 App 构建状态见[报告](../reports/2026-12-04-cua-permission-guide.md)。[完整门禁](../reports/assets/2026-12-04-cua-permission-guide/gate-final.txt)
+
+JavaScript 发布构建 39.153 秒通过，54 个受检文件哈希不变，7,085 个生成文件已记录冻结清单。沙箱外独立打包的自动审批两次超时；受限环境尝试在选择固定证书时失败，报 `No unique stable macOS signing identity`。尚无本轮可安装新包，等待用户明确允许沙箱外本机签名；没有覆盖、启动或重启 Tavro。[构建](../reports/assets/2026-12-04-cua-permission-guide/build-javascript.result.json) · [打包失败](../reports/assets/2026-12-04-cua-permission-guide/package.txt) · [交付状态](../reports/assets/2026-12-04-cua-permission-guide/delivery-state.json)
+
+<a id="native-codex-cua-ego-20261204"></a>
+
+## 2026-12-04 Codex 原生行为与 CUA、EgoLite
+
+对应 [R97](../requirements.md#r97-native-codex-cua-ego-20261204)。CUA 复用现有主机 MCP，目录同时支持 HTTP 与命令，桌面/移动共享预填；原 MCP 默认关闭改为发布启用，保留环境变量显式退出。EgoLite 采用官方 CLI 与按需加载 Skill，两份技能复用随包生成与安装器。Codex 的 app-server、子代理和压缩继续原生处理，模型元数据完整保留，没有新增预算或调度器。
+
+本机 CUA 0.45.4 与 EgoLite 0.6.4.28 均已安装并验签，CUA 真实 MCP 握手返回 62 工具，26 项范围/禁用边界/文件同步/模型目录测试通过。三平台命令解析、Skill 安装幂等、元数据保留及明暗四张夹具截图通过。CUA 系统授权与 EgoLite onboarding 待用户完成；运行中 Tavro 未重启，配置供新构建读取。完整状态和持久证据见[交付报告](../reports/2026-12-04-native-codex-cua-ego.md)。
+
+最终 JavaScript 发布构建 45.819 秒通过，受检源码哈希不变；独立 macOS ARM64 包 `1.4.214-local.1796367488644.8e3e73da8efe` 严格验签和固定身份核对通过，7,085 个冻结文件一致，包内 CLI 返回两份新 Skill，EgoLite 许可证一致。没有覆盖或启动新 GUI，未公证。[构建](../reports/assets/2026-12-04-native-codex-cua-ego/build-javascript.result.json) · [包验证](../reports/assets/2026-12-04-native-codex-cua-ego/package-result.json) · [包内 CLI](../reports/assets/2026-12-04-native-codex-cua-ego/packaged-tools.json)
+
+最终门禁 46 项中 26 项失败，其他模块及全仓基线未修；桌面 Node/Web/CLI/Bot 类型检查通过，关联测试 112 过、1 个既有句号断言失败。已补齐本轮 CUA 的桌面/移动随包英文索引并验证通过。移动完整类型检查的 7 条错误不在本轮文件中。本轮未提交，夹具服务已关闭，模型请求为零。[完整门禁](../reports/assets/2026-12-04-native-codex-cua-ego/gate-final.txt) · [验证汇总](../reports/assets/2026-12-04-native-codex-cua-ego/validation.json)
+
+<a id="quota-continuation-performance-20261204"></a>
+
+## 2026-12-04 额度恢复选择、模型切换提醒与用量日志优化
+
+对应 [R97](../requirements.md#r97-quota-continuation-performance-20261204) 与 [ADR-084](../decisions.md#adr-084)。复用原额度 continuation，按 cut 保存自动或手动选择，新增 capability 协商；GPT 1% 保护必须看到有效新额度才解除，手动 Pause 不自动恢复。未知 reset 的原始身份与五次链计数修复完成；旧读数不能解除同账号的新额度限制。模型/API 配置与提醒同事务持久化，重复或失败不写分隔，仅说明后续消息的新配置。
+
+额度状态、恢复、发送和持久化 8 文件 64 项通过；模型路由与历史 17 项通过、规范修复后追加持久化 3 项通过；未知 reset 链专项 3 项通过，已包含在 64 项内。7 种恢复状态、220/320/600 CSS 像素明暗共 14 张截图通过，无页面/控制台/资源错误，手动选择无溢出；模型分隔 340/720 像素明暗共 4 张通过，浏览器及 fixture 服务均关闭。[测试](../reports/assets/2026-12-04-quota-continuation-performance/recovery-invariants.txt) · [模型持久化](../reports/assets/2026-12-04-quota-continuation-performance/model-selection-gate-fixes.json) · [截图结果](../reports/assets/2026-12-04-quota-continuation-performance/quota-fixtures.json)
+
+日志有界候选堆与原函数 280 组输出一致，3 项回归通过。Node 24、10 万条乱序事件返回 200 条的三次中位耗时 353.16 ms 至 11.99 ms；采样堆峰值增量 49.27 MiB 至 3.64 MiB。输入生成、预热不计时，内存另测；不是全 App 内存。原函数、新源码、脚本哈希及后续守卫复用的小样本校验均保留。[基准](../reports/assets/2026-12-04-quota-continuation-performance/usage-event-log-benchmark.json) · [验证](../reports/assets/2026-12-04-quota-continuation-performance/usage-event-log-validation.json)
+
+最终独立快照的 JavaScript 发布构建通过，46.438 秒，前后源码哈希一致，核对 45,968 个输入和 7,085 个包内文件；既有门禁中桌面 Node/Web/CLI/Bot 类型检查通过，关联测试 114 过、1 个既有 Bot 句号断言失败，44 项中 26 项失败。移动完整类型检查的 4 个报错文件相对 HEAD 没有修改，本轮额度与模型文件无类型错误。[构建](../reports/assets/2026-12-04-quota-continuation-performance/build-javascript.result.json) · [门禁](../reports/assets/2026-12-04-quota-continuation-performance/gate-final.txt) · [移动类型](../reports/assets/2026-12-04-quota-continuation-performance/typecheck-mobile-final.txt)
+
+用户要求由 Agent 完成构建安装后，已分步骤解决签名权限阻塞，并复用仓内快照流程隔离并行修改。候选版本 `1.4.214-local.1796367744022.8e3e73da8efe` 的固定证书、严格签名、架构与包内容校验通过。随后三次后台启动验证的自动权限审核超时，沙箱启动也失败；测试临时目录已清理，旧 App 未关闭或替换。安装入口会在实际替换前再次拒绝活跃任务或不完整列表，不要求用户输入命令或重复授权。原 64 项恢复回归最后一次通过用时 14.305 秒。[签名包](../reports/assets/2026-12-04-quota-continuation-performance/package-result.json) · [最终回归](../reports/assets/2026-12-04-quota-continuation-performance/recovery-final.txt) · [权限阻塞](../reports/assets/2026-12-04-quota-continuation-performance/permission-blocker.json) · [交付报告](../reports/2026-12-04-quota-continuation-performance.md)
+
+<a id="codex-quota-reserve-20261204"></a>
+
+## 2026-12-04 GPT 账号 1% 额度保护
+
+对应 [R97](../requirements.md#r97-codex-quota-reserve-20261204)。复用官方 app-server 的账号和额度报告、窗口分类、原生停止及目标/子任务取消。已用达到 99% 时共享同账号暂停，最终发送边界同步检查，禁止过期读数或旧 RPC 回复解锁；首轮恢复只允许手动继续，API 来源独立。继续方式现按[同日追加需求](#quota-continuation-performance-20261204)扩展为自动或手动选择，以下保留首轮验证与安装记录。
+
+定向验证为额度读取与发送竞争 6 项、账号隔离及目标/子任务/journal 状态 4 项，另有暂停继续 3 项；全部通过。未耗尽真实账号验证，通知延迟与在途请求意味着不能承诺精确保留 1%。源码、命令、门禁、桌面构建和安装回执统一见[报告](../reports/2026-12-04-codex-quota-reserve.md)与[证据目录](../reports/assets/2026-12-04-codex-quota-reserve/)。
+
+2026-12-04 完成整合交付：桌面、CLI、Web、Mobile Web 构建退出 0，冻结的 7,081 个包内文件逐项一致；固定签名与独立用户目录下的 1440 × 960 后台启动通过，无渲染异常，测试进程与临时目录清理完成。已安装 `1.4.214-local.1796355401221.8e3e73da8efe` 到 `/Applications/Tavro.app`，ASAR SHA-256 为 `565d477a6d5f6f464d964cc4123a78fd2a343b9167f7a9716265407fe9dd15e2`。旧进程正常退出，新进程后台稳定运行 10.33 秒，本次被替换的旧包核验后删除。[安装回执](../reports/assets/2026-12-04-codex-quota-reserve/installation.json)
+
+最终门禁 42 项中 24 项失败，保留既有迁移基线、其他模块与翻译约束问题；类型检查通过，关联单测 86 过、1 个既有 Bot 文案断言失败。本轮新增代码的规范问题已修正；原来源模块同步边界数量未增加，[前后计数](../reports/assets/2026-12-04-codex-quota-reserve/existing-provider-boundaries.json)与[门禁原始输出](../reports/assets/2026-12-04-codex-quota-reserve/gate-delivery.txt)可复核，没有更改基线来消除报告。
+
+<a id="chat-pause-resume-20261203"></a>
+
+## 2026-12-04 完成同会话暂停继续
+
+对应 [R97](../requirements.md#r97-chat-pause-resume-20261203)。确认停止后原按钮显示继续，复用发送槽和 journal 身份，保留草稿并禁止重复发送。状态机 3 项通过；600 CSS 像素视口下五状态、双主题共 10 项真实组件交互截图通过，fixture 服务和 Chromium 已停止。截图证明前端反馈和草稿保留，不代表真实模型逐个外部操作恢复成功。[报告](../reports/2026-12-03-chat-pause-resume.md)
+
+<a id="agent-model-protocol-20261203"></a>
+
+## 2026-12-04 完成 Claude/Codex 跨模型协议验证
+
+对应 [R97](../requirements.md#r97-agent-model-protocol-20261203) 与 [ADR-079](../decisions.md#adr-079)。共用来源目录，保留官方订阅身份，修复 Claude 用户设置覆盖与 Codex 固定协议问题。通过本机受鉴权桥转换三类协议，签名和加密思考状态持久回放，来源私钥留在主进程。
+
+协议/持久化/鉴权 27 项与目录 7 项定向验证通过。真实 Claude 2.1.335 和本机 Codex 默认工具集的六组合全部成功执行工具并回传结果；默认 Codex 内置搜索曾造成非 Responses 全请求失败，复现后在生产启动配置禁用，并提供来源能力说明。[失败回执](../reports/assets/2026-12-03-agent-model-protocol/codex-chat-completions-default-before-fix.json)与[六组合结果](../reports/2026-12-03-agent-model-protocol.md)均保留。未调用真实付费供应商，不宣称所有模型能力可用。
+
 <a id="context-quality-experiment-20261203"></a>
 
 ## 2026-12-03 压缩质量与 6a 三等级运行时对照
@@ -7,6 +163,42 @@
 对应 [R97 压缩质量实验](../requirements.md#r97-context-quality-experiment-20261203)。统一 xsj-1000、gpt-6-astra 与同一模型目录，比较 Codex App 所带 0.171.0-alpha.13.2 和 Tavro 使用版本的本机 0.173.0 官方 CLI。基础两题、三个等级、压缩前后共 24 个结果、600 项检查全部通过；追加历史追问的两版三个等级均由未压缩 25/25 降到压缩后 17/25，丢失的是 8 条后问历史事实，代码仍正确。
 
 压缩后基础答题输入减少约 39%，但计入压缩本身，当轮总输入增加约 42%。真实 Tavro 标识的 app-server 请求被 xsj-1000 以 HTTP 403 拒绝，因此不宣称完成完整客户端界面对比；全局窗口、压缩阈值及子代理策略未调整。实验脚本、脱敏证据、用量口径、限制和省配额讨论见[报告](../reports/2026-12-03-context-quality-experiment.md)。
+
+用户追加并确认使用 ChatGPT Plus/Pro 订阅和低消耗模型实测。沿用本机既有代理刷新 Plus 登录后，以 gpt-6-luna low 完成共享资料读取及两版 CLI 的压缩对照，共 8 条独立响应，输入 104,082（缓存 37,760）、输出 1,075 token。每步与最后北京时间 23:50:12 延迟复查均为 5 小时已用 0%、周已用 16%，不足以分辨实际扣减或给客户端排序；没有为跨过显示刻度追加消耗。
+
+两版未压缩答题均 25/25；实验的非常早压缩阈值为 11,133 token，压缩后分别为 1/25 和 8/25，不能推广为默认压缩或客户端质量排名。四份答案独立重评分一致，临时订阅凭据和运行目录已清理，正常刷新后的原账号凭据已保存，系统 API 配置及全局策略未改。初次未使用环境代理的 403、随后探测关闭等待异常及正式调用成功分别留证，见[追加报告](../reports/2026-12-03-subscription-quota-probe.md)和[完整脱敏结果](../reports/assets/2026-12-03-subscription-quota-probe/results.json)。
+
+2026-12-04 按用户“不用 Luna、不要高档”要求改用 Plus 订阅的 gpt-6-astra low。本机官方 CLI 0.173.0 在北京时间 00:07:02–00:09:33 完成共享资料读取、未压缩和压缩答题，共 5 条独立响应；两份答案独立重评分均 25/25。输入合计 68,270（缓存 44,288、非缓存 23,982）、输出 1,293 token；原生压缩阈值为实验专用的 11,700 token，压缩加答题输入 27,190，高于直接答题的 14,722，不能据此认定省订阅额度。
+
+账号 5 小时已用读数按三阶段从 0% 至 1%、1% 至 1%、1% 至 2%，周已用均为 16%。累计增加 2 个百分点触发 `Observed quota stop threshold reached`，进程按预算停止以退出码 1 结束；计划五阶段只完成三阶段，第二版 CLI 未运行。导出增加显式 `--allow-incomplete` 与完成元数据，默认模式对本次不完整矩阵明确拒绝。
+
+最后只读额度 GET 在北京时间 10:52:35 返回 HTTP 200，读数为 0%／16%；距实验结束 38,582.477 秒，原 5 小时窗口在 04:43:31 已重置，因此不与测试结束时的 2% 作同窗口比较。审批并发失败及超时的两次 GET 均未执行，随后允许的重试成功。临时运行目录与凭据已删除，刷新后的原账号凭据匹配，未修改产品策略。复核入口、门禁结果及可比性边界见[本轮报告](../reports/2026-12-04-astra-low-quota.md)、[脱敏结果](../reports/assets/2026-12-04-astra-low-quota/results.json)和[校验摘要](../reports/assets/2026-12-04-astra-low-quota/validation.json)。
+
+同日重置后再次获授权测试，11:01:00–11:03:00 先运行 Codex App 内置 CLI 0.171.0-alpha.13.2 的 gpt-6-astra low，共 5 条响应、两份答题均 25/25；输入 69,246、缓存 49,664、输出 1,241 token，5 小时读数 0% 至 2%、周 16% 不变，11:10:11 同窗口复查一致。用户进一步要求区分 CLI 与两个真实客户端，并在保留正常任务中转站配置的前提下追加单子智能体。
+
+Tavro 已安装包 1.4.214-local.1796287662718.c276d0b22a8a 在独立 profile、账号目录及隐藏窗口中完成一个短样本，原生 originator=tavro_desktop、model_provider=dravion_openai_https、gpt-6-astra low、CLI 0.173.0；1 条响应、输入 10,800、输出 19、缓存 0、无工具调用，答案正确。配置及认证文件前后哈希一致。首次创建因旧安装包参数不兼容而拒绝，未调用模型；采用既有空会话创建及单会话账号选择后通过。
+
+Tavro 样本后读数为 3%／17%，触及新增实验的周增量 1 个百分点停止线，未启动子智能体。11:27:00 同窗口最终复查仍为 3%／17%，距 Tavro 进程结束 357.84 秒；两阶段共 6 条响应、输入 80,046、缓存 49,664、输出 1,260。Codex App 界面控制被工具禁止，聊天工具又无单会话账号选择且未列低档，未改全局登录或伪称已测客户端。四个临时目录、账号及测试进程已清理，证据、预算检查与门禁见[重测报告](../reports/2026-12-04-astra-low-quota-reset.md)和[校验摘要](../reports/assets/2026-12-04-astra-low-quota-reset/validation.json)。
+
+客户端短提示已包含期望 JSON，只作为路由、模型档位和基础输出 smoke test，不证明独立解题质量。脚本返回值改为运行时校验后，已保存记录的离线回放通过且拒绝错误工作状态类型。最终 `timeout 900 pnpm check:changed --base=HEAD --timeout=1 --maxWorkers=2` 在 46.9 秒内以 1 退出：42 项中 24 项失败，类型检查通过，关联单测 82 过、5 失败；本轮文件未被报错。完整失败摘要及日志 SHA-256 保存于上述校验摘要，没有为验证新增模型请求。
+
+2026-12-04 继续只读审计昨日 18:46:27–19:09:41 的主会话和两个子线程：187 条独立响应按请求 turn_id 核对均为 gpt-6.1-sol high；继承历史内的 max 未误计。两次 spawn 仅有 task_name/message，各子线程首条输入 280,702／281,003 token，合计 121 响应、输入 38,510,322、输出 56,665，占三线程输入 64.47%。主线程收到的同窗口额度读数由 2%／0% 至 100%／16%，保留账号级归因限制。可复用审计脚本与此前各线程及汇总全部一致，不调用模型；策略方案及官方单价口径见[审计报告](../reports/2026-12-04-subagent-quota-audit.md)。
+
+同日继续核对三线程原生 cli_version=0.173.0 与官方 rust-v0.173.0 源码：V1 的 fork_context 默认 false，V2 的 fork_turns 默认 all；内置 explorer.toml 为 0 字节，上游对应测试明确保持现有模型和档位，default/worker 无专用配置。原生模型解析顺序与角色覆盖分别核对，工具字段可能受运行配置限制。昨日两次派发字段、任务路径、agent_role=null 与实际 fork 记录互相印证为未选专用角色的 V2 调用；不能据此推断所有客户端子代理同模型或都复制历史。版本化来源、调用行号与验证边界保存在[来源证据](../reports/assets/2026-12-04-subagent-quota-audit/official-sources.json)，没有新增付费模型调用或运行上游测试。
+
+按用户随后提出的“按照 Codex 的方式做，不人工设置预算”修订方案：官方文档确认原生负责派发、续发、等待与回收，列出的全局子代理设置均为可选。Tavro 启动源码已使用 app-server；撤回额外单任务预算等作为必做修复的建议，保留现有 1% 余量保护。报告明确原生 V2 本身具有此次完整历史默认值，尚未证明存在 Tavro 额外消耗或客户端扣额差异；本轮只修订文档及依据，不修改运行配置或追加模型实验。
+
+<a id="deepseek-harness-chat-20261203"></a>
+
+## 2026-12-03 官方 DeepSeek Harness 原生聊天 Agent
+
+对应 [R97 补充需求](../requirements.md#r97-deepseek-harness-chat-20261203)。新增官方 `dsh --profile acp` 启动描述，注册原生聊天、权限和安装提示；macOS 搜索官方桌面包内 CLI，账号沿用主机 `DSH_HOME`。系统指令使用官方 Cordis 插件追加独立段，模型发现使用临时 JSONL 存储。新建智能体栏复用主机菜单，删除固定三 Agent 名单。
+
+真实官方 0.2.2-rc.5 进程与 Tavro ACP 客户端验证新建、回复、模型、思考等级、跨进程恢复、停止、权限拒绝、指令原文及 persona 保留通过。实际 `readSessionModels` 发现模型成功；探测会话只写临时目录，主账号会话文件列表不变；没有社区 TUI 时菜单仍有聊天入口。[协议回执](../reports/assets/2026-12-03-deepseek-harness-chat/live-verification.txt)
+
+两处真实组件在 1280 × 900 视口明暗主题共 4 项验证通过，无页面异常或缺失资源；测试浏览器与服务已关闭。桌面 main/preload/renderer 构建退出码 0，preload 沙箱与 452 个 renderer chunk 启动图校验通过；CLI、Web、Mobile Web 构建及 Electron 原生运行库、Skills CLI 检查通过。整仓 gate 状态、已知基线错误与源码证据见[验证摘要](../reports/assets/2026-12-03-deepseek-harness-chat/verification.json)及[报告](../reports/2026-12-03-deepseek-harness-chat.md)。
+
+早期签名打包两次因审核服务超时及并发限制未执行，历史状态保存在[审核回执](../reports/assets/2026-12-03-deepseek-harness-chat/package-execution.json)。2026-12-04 已随 `1.4.214-local.1796355401221.8e3e73da8efe` 整合包安装、后台启动并删除被替换旧应用，证据见[安装回执](../reports/assets/2026-12-04-codex-quota-reserve/installation.json)。未验证 Windows/Linux/远程实机或真实模型计费调用。
 
 <a id="antigravity-quota-refresh-20261203"></a>
 
@@ -1697,3 +1889,96 @@ Node 24.22.3 下 CLI 更新性能契约 10/10 通过（5.76 秒），Web 类型�
 同日早期完成 Orca、T3 Code 和 Dravion 的窗口、发送、会话状态与恢复边界分析，并编写全功能保留清单。该组合方案已被 R97 的最终范围替代；当时的源码归档和历史安装版截图仍可查阅。[来源登记](../source-provenance.md) · [早期评审](../reports/2026-11-27-desktop-direction.md)
 
 同日制作的独立交互预览把 Orca 项目与会话、Dravion 员工入口、输入区及模型选择器放入同一窗口，离线浏览器通过 7 组交互检查。该预览代表早期提案，不是本轮最终 UI 或 Electron 集成结果。[预览与截图](../reports/2026-11-27-orca-workspace-preview.md) · [历史验证](../reports/assets/2026-11-27-orca-workspace-preview/verification.json)
+<a id="performance-optimization-20261204"></a>
+
+## 2026-12-04 性能与内存优化实施记录（R97）
+
+对应 [R97 实施补充](../requirements.md#r97-performance-optimization-20261204)。图表缓存、按需聚合、增量扫描传输、长会话修订及空折叠、隐藏 Code 观察器已实现；完整 App RSS、自动销毁编辑器与 Rust 替换未宣称完成。用户可读结果与范围见[报告](../reports/2026-12-04-performance-optimization.md)。
+
+固定修改前生产源码及依赖 33 份，以原始 SHA256 验证，存入报告 assets。四类 provider、两类归属、五个时间范围、1k／10k／100k 数据以及移动窗口共 144 次前后对照通过；另外验证数据修订、当前扫描状态和缓存命中。108 条统计计时及容量检查见 [snapshot-comparison.json](../reports/assets/2026-12-04-performance-optimization/snapshot-comparison.json) 与 [cache-bounds.json](../reports/assets/2026-12-04-performance-optimization/cache-bounds.json)。
+
+真实 worker_threads postMessage 共 60 个样本。10 万事件下，全量传输 87.84 ms／39.70 MB；增量首次 126.12 ms，未变 45.25 ms／8.36 KB，单会话修正 46.68 ms／405.44 KB。主线程函数末堆增量分别为 43.73／43.79／0.08／0.51 MiB，不能外推整 App RSS。首次增加内容摘要计算的成本保留；与构建并发的受干扰样本另存，采用构建结束后的[重测证据](../reports/assets/2026-12-04-performance-optimization/worker-transfer-comparison-summary.json)。
+
+用量针对性 5 文件／8 项通过；NativeChat 性能契约和生产模式诊断、Code IPC 14 项与观察器反复隐藏／显示检查通过。8192 行输入 P95 14.3 ms、挂载12–13行，输入和流式更新无长任务；冷切换仍有 61–84 ms 长任务。Code 隐藏后观察回调、布局／主题读取归零。详见 [NativeChat 校验](../reports/assets/2026-12-04-performance-optimization/native-chat/validation.json) 与 [Code 校验](../reports/assets/2026-12-04-performance-optimization/code-mode/validation.json)。
+
+隔离目录中的生产 main／preload／renderer 构建 25.14 秒成功，本轮生产文件哈希稳定，实际构建的 preload 执行契约通过。[构建记录](../reports/assets/2026-12-04-performance-optimization/production-build.json)和[全仓门禁结果](../reports/assets/2026-12-04-performance-optimization/gate-result.json)保留。最终门禁覆盖共享工作区 681 个改动文件，46 项中 20 通过、26 失败；类型检查通过，关联单测 112 通过、1 个 Bot 错误文案句末标点断言失败，其他失败涉及迁移规则、国际化、图表／日志 UI 与导入边界。
+
+本轮诊断脚本和 fixture 在首次门禁发现的问题已修正；43 个所属源码／诊断文件格式、常规 lint 通过，最终增量门禁未报告这些路径的新问题。Code 观察器再次在无头浏览器复测通过并关闭。基线、构建源码和证据的最终哈希及清理检查见[交付清单](../reports/assets/2026-12-04-performance-optimization/final-validation.json)。
+
+完整 App 后台采样两次自动权限审核超时拒绝，沙箱内启动失败，残留的本次临时 profile 已删除；没有运行日常 App、安装、提交或推送。Code 自动释放的安全缺口已按固定 runtime 哈希审计，不启用不可靠销毁。报告中的常驻内存解释区分源码事实与未取得的采样数据。
+
+# 2026-12-05 Muyu 2.0.15 环境检测补充完成记录
+
+对应 R97 环境检测要求。账号菜单本机入口、576px 中心弹窗、六项检测、异常摘要、设置页面跳转、启动检查及持久关闭已实现，沿用原有配置预览、路由守卫与还原事务。REA 与 Craft Anything 核对版本 2.0.15 和安装包 SHA256，未导入私有实现或素材，见[工具回执](../reports/assets/2026-12-04-muyu-environment/current-artifact-tool-verification.json)。
+
+五文件 41 测试通过，覆盖地域设置识别、匿名接口响应、安全白名单及原值还原。隐藏浏览器六行、重新检测、复选框、设置回调、滚动、关闭、账号菜单、360px 与禁用启动检测验证通过，浏览器和 fixture 服务已关闭。[测试](../reports/assets/2026-12-04-muyu-environment/verification/tests.txt) · [界面结果](../reports/assets/2026-12-04-muyu-environment/ui-verification.json)
+
+完整 main／preload／renderer 构建及全仓门禁的原始结果保存在本轮 assets 的 verification 目录。共享工作区全仓失败单独披露，不代表本轮功能验收通过整个仓库；未安装、提交或推送。代码、证据与范围见[交付报告](../reports/2026-12-04-muyu-environment.md)。
+
+# 2026-12-05 暂停取消记录归属修复
+
+对应 R97 暂停继续。已知轮次写入 stoppedTurnId，旧 thread 停止记录按相邻已取消根轮次识别；四项状态机测试通过，截图会话第 33 条边界生产函数重放通过。保留新消息、其他轮次、运行中和普通失败排除条件。原始测试、重放与构建门禁见[报告](../reports/2026-12-05-chat-stop-scope.md)，未修改真实会话数据或执行继续操作。
+
+# 2026-12-05 环境检测失败提示与还原入口完成记录
+
+对应 R97 环境检测补充。通过截图所示的本机代理匿名请求，ipapi.co 返回 HTTP 429／RateLimited，Claude 官方接口返回 HTTP 401；后者只证明接口可达。检测原先丢弃失败原因，且无变更、无备份时配置区返回空内容。现已保留分类失败及 HTTP 状态，显示配置和还原前提，并补充三个手动设置按钮。[脱敏探测](../reports/assets/2026-12-05-environment-diagnostics/network-probe.json)
+
+四个后端文件 34 项测试通过，命令为 `pnpm test src/main/agent-environment/agent-environment-network.test.ts src/main/agent-environment/agent-environment-service.test.ts src/main/agent-environment/agent-environment-report.test.ts src/main/agent-environment/system-environment-transaction.test.ts --maxWorkers=2`，60 秒硬超时，实际 4.77 秒。新增不变量覆盖限流不能授权系统变更、失败随缓存持久化、查询失败后重启仍能还原已有备份。首轮沙箱因无法读取测试进程身份而失败；同一测试获执行权限后通过，实际系统设置未改动。[测试记录与源码哈希](../reports/assets/2026-12-05-environment-diagnostics/verification/environment-tests.txt)
+
+隐藏 Chromium 在 960 × 760 与 360 × 740 视口验证深浅主题、错误文案、展开和折叠、重新检测、定位／时区／地区设置回调、限流时已有备份的还原按钮；页面无异常且无横向溢出。本次浏览器及 fixture 服务均已关闭。[运行结果](../reports/assets/2026-12-05-environment-diagnostics/ui-verification.json)与[报告截图](../reports/2026-12-05-environment-diagnostics.md)
+
+`pnpm run build:electron-vite` 23.5 秒通过 main／preload／renderer 生产构建、preload 契约和 renderer 启动图校验。`timeout 900 pnpm check:changed` 覆盖 1,056 个变动文件，49 项中 22 项通过、27 项失败，Node／Web／CLI／Bot eval 类型检查通过；关联单测 214 通过、1 项 Bot 文案标点断言失败，其余失败是共享工作区的格式、翻译、静态规则等。另行核对本轮 11 个源码及脚本 lint 通过，89 个环境检测保护文案键无缺失。[构建](../reports/assets/2026-12-05-environment-diagnostics/verification/production-build.txt) · [门禁](../reports/assets/2026-12-05-environment-diagnostics/verification/changed-gate.txt) · [lint](../reports/assets/2026-12-05-environment-diagnostics/verification/scoped-lint.txt)
+
+验证工具自动依赖检查移除链接后，已用原 pnpm 缓存离线恢复，下载 0 个包，锁文件与依赖清单哈希未变化。本轮未替换应用、执行真实系统变更、提交或推送；第三方 IP 查询限流仍可能持续。[完整交付与复核方式](../reports/2026-12-05-environment-diagnostics.md)
+
+<a id="antigravity-multi-account-quota-20261205"></a>
+
+# 2026-12-05 Antigravity 非当前账号额度刷新完成记录
+
+对应 R97 原生账号与额度要求。原服务只读取当前账号，非当前账号仅有历史缓存，手动刷新也未查询它；浮卡还将首次读取中的零时间戳显示成“尚未更新”。本轮将已保存账号接入同一刷新周期，自动查询按 60 秒节流、手动刷新绕过节流，并显示“正在刷新…”和逐账号错误。[用户报告](../reports/2026-12-05-antigravity-multi-account-quota.md)
+
+独立查询复用 agy `/usage`、原加密账号库与私有凭据文件接口。使用已实测的 agy 1.5.24 隔离参数，低于该版本明确提示升级；查询结束删除临时目录。令牌更新只在账号身份、原凭据及选择仍一致时写回对应快照；取消、切换或移除后的旧结果不能恢复凭据或污染额度缓存。没有新增轮询器、RPC 或第二套账号存储。
+
+针对性命令为 `timeout 60 pnpm test src/main/rate-limits/providers/antigravity/antigravity-saved-account-usage.test.ts src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts src/main/rate-limits/service/service-antigravity-account-race.test.ts src/main/antigravity/native-account-store.test.ts --maxWorkers=2`。4 文件、30 项通过，最终耗时 615 毫秒；覆盖凭据隔离、刷新令牌保存、账号删除与选择竞态、取消清理、旧版本拒绝、身份不匹配、账号缓存和错误隔离。[原始测试](../reports/assets/2026-12-05-antigravity-multi-account-quota/targeted-tests.txt)
+
+真实 agy 1.5.24 分别查询两个已保存账号：非当前账号 8,757 毫秒、当前账号 6,893 毫秒，均返回四条额度。查询前后选择和系统登录凭据一致；验证中的真实账号库只读，临时目录已清理。回执只保留匿名账号序号及额度，不保存凭据和邮箱。[真实回执](../reports/assets/2026-12-05-antigravity-multi-account-quota/live-smoke.json) · [验证脚本](../reports/assets/2026-12-05-antigravity-multi-account-quota/live-smoke.ts)
+
+合成账号组件在 480 × 760 CSS 像素内容尺寸下验证成功、刷新中和错误的深浅主题，共六张截图；检查后关闭无头浏览器及 fixture 服务。[截图与说明](../reports/2026-12-05-antigravity-multi-account-quota.md#4-证据)
+
+Node 24.22.3、pnpm 12.18.0，全部命令设 `TAVRO_BACKGROUND_LAUNCH=1`。生产 main、preload、renderer 构建用时 5.21 秒、82 毫秒、15.06 秒，preload 契约与 renderer 启动图通过。最终 `timeout 900 pnpm check:changed --base=HEAD --timeout=1` 覆盖共享工作区 1,189 个变动文件，49 项中 22 通过、27 失败，耗时 56.0 秒；四类类型检查通过，关联测试 61 通过、系统环境相关测试因沙箱进程身份读取失败而失败 16 项。其他失败涉及既有格式、翻译和静态规则；最终门禁未报告本轮修改文件的新诊断。所属文件格式、lint、差异空白及源码哈希核对均通过。[验证摘要](../reports/assets/2026-12-05-antigravity-multi-account-quota/verification.json) · [最终门禁](../reports/assets/2026-12-05-antigravity-multi-account-quota/changed-checks-final.txt) · [构建](../reports/assets/2026-12-05-antigravity-multi-account-quota/desktop-build.txt)
+
+本轮未替换安装版、重启日常应用、提交或推送。macOS 有真实 CLI 证据，Windows、Linux 与远端主机未做实机验证；保留共享工作区的其他改动和此前 Gemini token 统计修复。
+
+<a id="google-account-avatar-20261206"></a>
+
+# 2026-12-06 Google 登录账号头像完成记录
+
+对应 [R97 头像要求](../requirements.md#r97-google-account-avatar-20261206)。Google 身份解析补充 `picture`，复用 userinfo、加密账号库与 `TavroProfileAvatar`；账号设置、模型来源菜单和额度圆环／卡片使用同一头像元数据。现有凭据没有头像时，界面列表 RPC 按需补充资料；会话启动和普通账号检查保持原有离线行为。
+
+资料查询在账号变更队列之外执行，同一凭据合并并发请求，每批最多两个账号，成功缓存 24 小时，失败 60 秒后允许重试。写回前核对账号 ID、Google subject 及原凭据；身份不符、账号删除或凭据更新后的迟到结果不得覆盖当前状态。错误随本次响应显示，不写入账号库，已有头像与凭据保留。
+
+最终针对性命令为 `TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm test src/main/antigravity/native-account-profiles.test.ts src/main/antigravity/native-account-store.test.ts src/main/antigravity/native-windows-token-decode.test.ts src/renderer/src/components/native-chat/session/options/controls/use-antigravity-provider-sources.test.ts --maxWorkers=2`。4 文件、67 项通过，用时 5.70 秒，覆盖 HTTPS 边界、身份匹配、并发去重、账号删除竞态、凭据保留、重启持久化及既有 Windows 解码和来源映射。[原始测试](../reports/assets/2026-12-06-google-account-avatar/targeted-tests-final.txt)
+
+macOS 真实 Google 验证只读当前原生凭据并调用生产 userinfo 解析器。原凭据不含头像，接口返回 `lh3.googleusercontent.com` 图片地址，图片请求 HTTP 200、`image/png`；记录未包含 token、邮箱、subject、完整头像地址或真实图片。该凭据无 ID-token 身份，真实探针的 subject 对比记为 `null`，另由单测证明生产身份拒绝逻辑。[脱敏回执](../reports/assets/2026-12-06-google-account-avatar/live-profile-result.json) · [可重复探针](../reports/assets/2026-12-06-google-account-avatar/run-live-profile.mjs)
+
+组件使用本地合成头像，账号设置宽 640 CSS 像素、来源菜单宽 400 CSS 像素、额度区域宽 410 CSS 像素，以 2 倍像素密度分别捕获深浅主题。六个场景均无页面异常，图片成功加载和损坏图片占位断言通过；证据不代表已安装 App 的完整登录流程。[结果](../reports/assets/2026-12-06-google-account-avatar/component-results.json) · [截图和复核命令](../reports/2026-12-06-google-account-avatar.md#4-证据)
+
+使用 Node 24.22.3、pnpm 12.18.0。桌面 main／preload／renderer 隔离构建退出码 0，产物 2,668 个，保存在 `.cache/google-account-avatar-build`，入口哈希见[验证摘要](../reports/assets/2026-12-06-google-account-avatar/verification.json)。首次在系统临时目录构建因工作区包解析失败，改为仓库内独立输出目录后成功；保留[首次日志](../reports/assets/2026-12-06-google-account-avatar/desktop-build.txt)及[最终日志](../reports/assets/2026-12-06-google-account-avatar/desktop-build-final.txt)。最终日志有既有 `node:crypto` 浏览器兼容警告。
+
+最终门禁复用仓库的临时比较索引脚本，比较本轮 20 个源文件，以 `timeout 900` 在前台执行 `pnpm check:changed --base=<临时基线> --timeout=1`。42 项中 20 通过、22 失败，用时 103.0 秒；格式、oxlint、四类类型检查和 changed-code quality 通过。失败涉及既有静态规则、迁移边界、翻译目录、测试收集与 React Compiler 问题，关联单测在 60 秒硬限制退出。圆环栏诊断指向改动前已有的 host 读取和定时器，本轮只向圆环传递头像；新增头像模块未出现在失败诊断中。未把定向测试通过等同于整个门禁通过。[完整输出](../reports/assets/2026-12-06-google-account-avatar/scoped-gate-output.txt) · [范围与索引核对](../reports/assets/2026-12-06-google-account-avatar/scoped-gate-result.json)
+
+本轮源码与验证时的 20 个 SHA-256 一致，差异单独保存为 [source-changes.patch](../reports/assets/2026-12-06-google-account-avatar/source-changes.patch)，并保留同期其他任务的圆环尺寸改动。[源码哈希](../reports/assets/2026-12-06-google-account-avatar/source-files.json)；实际 Git 索引未变，临时比较仓库和探针 profile 已删除，验证脚本在退出时关闭自己启动的浏览器与 fixture 服务。未替换安装版、重启日常 App、提交或推送；Windows、Linux、移动端与远端主机未做实机验证。
+
+<a id="quota-provider-icons-20261206"></a>
+
+# 2026-12-06 额度圆环保留供应商图标完成记录
+
+用户补充要求外圈使用原供应商品牌，账号头像只显示在悬浮卡片中，GPT 同样处理。对应 R97 Google 账号头像要求，移除 `ProviderQuotaRing` 的账号头像参数及其上游传递，统一复用 `ProviderIcon`。Google／Antigravity 使用既有 Gemini 图标，GPT／Codex 使用 OpenAI 图标；原有额度比例、尺寸、切换和悬浮卡片保留。
+
+复用上一轮 Google 头像 fixture 增加纵向、横向悬浮场景，两个供应商都注入合成头像以验证外圈不会使用它。隐藏 Chrome 在 1280 × 900 CSS 像素视口、2 倍像素密度下验证 Google／GPT、深／浅主题、纵／横布局共 8 个场景。外圈品牌可渲染、外圈无账号照片、悬浮后卡片照片加载、移开后关闭均通过，页面无异常；浏览器和本次启动的 fixture 服务已关闭。[回执](../reports/assets/2026-12-06-quota-provider-icons/hover-results.json) · [截图与命令](../reports/2026-12-06-quota-provider-icons.md)
+
+首次诊断错误地按 `gemini.svg` URL 匹配图标，未考虑 Vite 内联资源；只修正诊断为图片解码和品牌 SVG 检查后复核通过，产品源码未随此重跑更改。[诊断记录](../reports/assets/2026-12-06-quota-provider-icons/verification-attempts.json)
+
+最终前台 `timeout 900` 增量门禁比较 3 个源文件，31 项中 17 通过、14 失败，耗时 41.3 秒；格式、oxlint、Node／Web 类型检查及变更质量通过。失败仍为仓库已有静态规则、翻译、迁移和 React Compiler 问题，圆环栏的 focus read 与定时器均是本轮修改前的代码；本轮该文件只删除头像参数。未新增 UI 单元测试，未重复运行未改动的账号后端测试。[门禁输出](../reports/assets/2026-12-06-quota-provider-icons/scoped-gate-output.txt) · [临时索引回执](../reports/assets/2026-12-06-quota-provider-icons/scoped-gate-result.json)
+
+三个源文件的验证后 SHA-256 一致；临时比较仓库已删除，实际 Git 索引未变。上一轮截图脚本的额度图片数量断言同步改为只统计卡片内的一张头像。报告、差异、哈希和截图均保存在版本目录，工作区其他修改保留；本轮未构建安装包、替换安装版、提交或推送。[交付报告](../reports/2026-12-06-quota-provider-icons.md)

@@ -1,0 +1,28 @@
+{
+  "startedUtc": "2026-12-04T15:18:02.118887+00:00",
+  "finishedUtc": "2026-12-04T15:18:06.924051+00:00",
+  "command": [
+    "pnpm",
+    "test",
+    "src/main/agent-environment/agent-environment-report.test.ts",
+    "src/main/agent-environment/agent-environment-service.test.ts",
+    "src/main/agent-environment/agent-environment-network.test.ts",
+    "src/main/agent-environment/system-environment-transaction.test.ts",
+    "src/main/agent-environment/agent-environment-settings.test.ts",
+    "--maxWorkers=2"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 4.805,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

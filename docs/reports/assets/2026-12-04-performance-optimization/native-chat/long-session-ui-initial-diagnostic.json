@@ -1,0 +1,396 @@
+{
+  "passed": false,
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "rows": 8192,
+  "environment": "Isolated Vite component fixture, Chrome headless, React development build. Real NativeChatMessageList, message projection, draft hook and editor; synthetic journal only. No Electron, transport, model, host session, or OS focus.",
+  "phases": [
+    {
+      "name": "typing",
+      "elapsedMs": 115.87587500000154,
+      "scriptMs": 35.143000000000036,
+      "taskMs": 58.17500000000009,
+      "heapUsed": 62412536,
+      "inputPaint": [
+        0.20000004768371582, 9.5, 8.099999904632568, 7, 6, 5.299999952316284, 4.400000095367432,
+        3.4000000953674316, 2.5999999046325684, 1, 0.09999990463256836, 14.799999952316284,
+        13.899999856948853, 13.099999904632568, 12.099999904632568, 11.399999856948853,
+        10.599999904632568, 9.899999856948853, 8.899999856948853, 8, 7.299999952316284,
+        6.599999904632568, 6.099999904632568, 5.299999952316284, 4.599999904632568, 4,
+        3.3999998569488525, 2.8999998569488525, 2.299999952316284, 1.6999998092651367,
+        1.1999998092651367, 0.6999998092651367, 0.19999980926513672, 16.59999990463257,
+        15.900000095367432, 15.400000095367432, 15, 14.400000095367432, 13.799999952316284,
+        13.200000047683716, 12.700000047683716, 12.200000047683716, 11.599999904632568, 11, 10.5,
+        9.900000095367432, 9.299999952316284, 8.599999904632568, 8, 7.5, 7, 6.5, 5.799999952316284,
+        5.299999952316284, 4.599999904632568, 4.099999904632568, 3.4000000953674316,
+        2.799999952316284, 2.0999999046325684, 1.5999999046325684, 1, 0.2999999523162842,
+        16.200000047683716, 15.300000190734863, 14.5, 14, 12.900000095367432, 12.200000047683716,
+        11.700000047683716, 11.100000143051147, 10.400000095367432, 9.800000190734863,
+        9.100000143051147, 8.5, 7.700000047683716, 6.900000095367432, 5.900000095367432,
+        5.1000001430511475, 4.300000190734863, 3.700000047683716, 3.200000047683716,
+        2.6000001430511475, 1.8000001907348633, 1
+      ],
+      "frames": [
+        16.59999999999991, 16.700000000000273, 16.699999999999818, 16.59999999999991,
+        16.700000000000273, 16.59999999999991, 16.699999999999818
+      ],
+      "longTasks": [],
+      "transcriptCommits": [
+        {
+          "phase": "update",
+          "actualDuration": 0
+        }
+      ],
+      "composerCommits": [
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        }
+      ],
+      "mountedRows": 13,
+      "elements": 372,
+      "session": "alpha",
+      "revision": "0"
+    }
+  ],
+  "errors": [
+    "AssertionError [ERR_ASSERTION]: draft typing must not commit the transcript\n\n1 !== 0\n\n    at file:///Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-performance-optimization/native-chat/verify-long-session.mjs:153:10"
+  ],
+  "browserClosed": true,
+  "serverClosed": true,
+  "initialReadyMs": 2467.183167000001
+}

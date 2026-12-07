@@ -18,7 +18,7 @@ import type {
   TranslationProviderOption,
   TranslationSource,
   TranslationState
-} from '../../../../../shared/dravion-tools/chat-translation-contract'
+} from '../../../../../shared/tavro-tools/chat-translation-contract'
 import { SettingsRow } from '../form-controls/SettingsFormControls'
 import { TranslationProfileForm } from './TranslationProfileForm'
 import { TranslationProviderModel } from './TranslationProviderModel'

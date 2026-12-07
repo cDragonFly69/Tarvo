@@ -6,6 +6,11 @@ import {
 } from './native-credential-codec'
 import { fetchGoogleIdentity } from './google-userinfo-identity'
 import { AntigravityRewrittenLoginIdentity } from './native-account-rewritten-login'
+import {
+  AntigravityAccountProfiles,
+  applyAntigravityAccountProfiles
+} from './native-account-profiles'
+import { antigravityAccountState } from './native-account-state'
 import type {
   AntigravityAccountStore,
   AntigravityAccountVault,
@@ -42,6 +47,11 @@ export class AntigravityAccountService {
   private readonly rewrittenLogins = new AntigravityRewrittenLoginIdentity(
     () => this.lookupIdentity
   )
+  private readonly profiles = new AntigravityAccountProfiles(
+    (contents) => (this.backend.parse ?? parseAntigravityNativeCredential)(contents),
+    (accessToken) => this.lookupIdentity(accessToken),
+    () => this.now()
+  )
 
   constructor(
     private readonly store: AntigravityAccountStore,
@@ -50,8 +60,27 @@ export class AntigravityAccountService {
     private readonly lookupIdentity = fetchGoogleIdentity
   ) {}
 
-  listAccounts(): Promise<AntigravityAccountState> {
-    return this.serialize(async () => this.state(await this.reconcile()))
+  async listAccounts({ refreshProfiles = false } = {}): Promise<AntigravityAccountState> {
+    const snapshot = await this.serialize(() => this.reconcile())
+    if (!refreshProfiles) {
+      return this.state(snapshot)
+    }
+    const profiles = await this.profiles.read(snapshot.vault.accounts)
+    return this.serialize(async () => {
+      const latest = await this.reconcile()
+      const { vault, errors } = applyAntigravityAccountProfiles(latest.vault, profiles)
+      if (vault !== latest.vault) {
+        await this.store.write(vault)
+      }
+      const state = this.state({ ...latest, vault })
+      return {
+        ...state,
+        accounts: state.accounts.map((account) => {
+          const avatarError = errors.get(account.id)
+          return avatarError ? { ...account, avatarError } : account
+        })
+      }
+    })
   }
 
   addCurrentAccount(
@@ -71,7 +100,12 @@ export class AntigravityAccountService {
       const identity =
         current.identity ??
         (saved?.subject
-          ? { issuer: 'https://accounts.google.com', subject: saved.subject, email: saved.email }
+          ? {
+              issuer: 'https://accounts.google.com',
+              subject: saved.subject,
+              email: saved.email,
+              avatarUrl: saved.avatarUrl
+            }
           : await this.lookupIdentity(current.accessToken))
       options.signal?.throwIfAborted()
       const identified = { ...current, identity }
@@ -83,6 +117,7 @@ export class AntigravityAccountService {
           id: randomUUID(),
           email: identity.email,
           subject: identity.subject,
+          ...(identity.avatarUrl !== undefined ? { avatarUrl: identity.avatarUrl } : {}),
           authMethod: current.authMethod,
           credentials: current.contents,
           createdAt: timestamp,
@@ -172,6 +207,49 @@ export class AntigravityAccountService {
     })
   }
 
+  async withSavedAccountCredential<T>(
+    id: string,
+    signal: AbortSignal,
+    operation: (credential: AntigravityNativeCredential) => Promise<{ value: T; contents: string }>
+  ): Promise<T> {
+    const snapshot = await this.serialize(() => this.store.read())
+    const account = snapshot.accounts.find((entry) => entry.id === id)
+    if (!account) {
+      throw new Error('Antigravity account was not found.')
+    }
+    const parse = this.backend.parse ?? parseAntigravityNativeCredential
+    signal.throwIfAborted()
+    const result = await operation(parse(account.credentials))
+    signal.throwIfAborted()
+    return this.serialize(async () => {
+      const latest = await this.store.read()
+      const saved = latest.accounts.find((entry) => entry.id === id)
+      if (
+        !saved ||
+        saved.credentials !== account.credentials ||
+        latest.selectedAccountId !== snapshot.selectedAccountId
+      ) {
+        throw new Error('Antigravity accounts changed during quota refresh; refresh again.')
+      }
+      if (!this.matches(saved, parse(result.contents))) {
+        throw new Error('The refreshed Antigravity credential belongs to a different account.')
+      }
+      signal.throwIfAborted()
+      if (result.contents !== saved.credentials) {
+        // Only the encrypted snapshot changes; never replace the host's selected login.
+        await this.store.write({
+          ...latest,
+          accounts: latest.accounts.map((entry) =>
+            entry.id === id
+              ? { ...entry, credentials: result.contents, updatedAt: this.now() }
+              : entry
+          )
+        })
+      }
+      return result.value
+    })
+  }
+
   private matches(
     account: StoredAntigravityAccount,
     current: AntigravityNativeCredential
@@ -206,42 +284,32 @@ export class AntigravityAccountService {
     current: AntigravityNativeCredential
   ): boolean {
     const account = vault.accounts.find((entry) => this.matches(entry, current))
-    if (!account || account.credentials === current.contents) {
+    const avatarUrl = current.identity?.avatarUrl
+    if (
+      !account ||
+      (account.credentials === current.contents &&
+        (avatarUrl === undefined || account.avatarUrl !== undefined))
+    ) {
       return false
     }
     account.credentials = current.contents
     account.email = current.identity?.email ?? account.email
+    if (avatarUrl !== undefined) {
+      account.avatarUrl = avatarUrl
+    }
     account.updatedAt = this.now()
     return true
   }
 
-  private state({
-    vault,
-    current
-  }: {
+  private state(snapshot: {
     vault: AntigravityAccountVault
     current: AntigravityNativeCredential | null
   }): AntigravityAccountState {
+    const { vault, current } = snapshot
     const active = current
       ? vault.accounts.find((entry) => this.matches(entry, current))
       : undefined
-    const subject = current?.identity?.subject ?? active?.subject ?? null
-    return {
-      accounts: vault.accounts.map((account) => {
-        const { credentials: _credentials, ...summary } = account
-        return summary
-      }),
-      activeAccountId: active?.id ?? null,
-      selectedAccountId: vault.selectedAccountId,
-      currentAccount: current
-        ? {
-            email: current.identity ? current.identity.email : (active?.email ?? null),
-            subject,
-            authMethod: current.authMethod,
-            identityKnown: subject !== null
-          }
-        : null
-    }
+    return antigravityAccountState(vault, current, active)
   }
 
   private serialize<T>(operation: () => Promise<T>): Promise<T> {

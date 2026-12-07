@@ -70,6 +70,27 @@ export const signedInOpen = defineFixture({
   render: () => <RailShell />,
   interact: openMenu
 })
+
+export const environmentMenu = defineFixture({
+  width: 960,
+  store: { tavroProfileAuthStatus: ALEX },
+  render: () => <RailShell height={760} />,
+  interact: async (frame) => {
+    await openMenu(frame)
+    const item = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find(
+      (entry) =>
+        entry.textContent?.includes('Environment check') || entry.textContent?.includes('环境检测')
+    )
+    if (!item) {
+      throw new Error('Environment check account menu entry was not rendered')
+    }
+    item.click()
+    await new Promise((resolve) => setTimeout(resolve, 350))
+    if (!document.querySelector('[role="dialog"]')) {
+      throw new Error('Account menu did not open the environment dialog')
+    }
+  }
+})
 export const githubAvatarOpen = defineFixture({
   width: 360,
   store: { tavroProfileAuthStatus: AVATAR_ACCOUNT },

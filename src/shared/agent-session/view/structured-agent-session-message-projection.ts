@@ -145,6 +145,10 @@ export type StructuredAgentSessionMessageRows = {
   output: NativeChatMessage[]
   /** Rows before the held cards and optimistic echoes. */
   conversationEnd: number
+  /** Recorded rows and held cards stay intact when only a local send changes. */
+  echoStart: number
+  journalled: ReadonlySet<string>
+  submissionsByItemId: ReadonlyMap<string, AgentJournalSubmission>
   hasStoppedSends: boolean
 }
 
@@ -260,6 +264,9 @@ export function projectStructuredAgentSessionMessageRows(
   return {
     output,
     conversationEnd: placed.length,
+    echoStart: placed.length + held.length,
+    journalled,
+    submissionsByItemId,
     hasStoppedSends: stoppedBeforeStart.size > 0
   }
 }

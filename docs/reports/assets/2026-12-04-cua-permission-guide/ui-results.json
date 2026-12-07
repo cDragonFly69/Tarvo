@@ -1,0 +1,179 @@
+{
+  "passed": true,
+  "shots": [
+    {
+      "name": "settings__mcp-servers__CuaDriverPermissionSetup--local.dark.png",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "metrics": {
+        "x": 384,
+        "y": 304.625,
+        "width": 512,
+        "height": 290.75,
+        "contentWidth": 510,
+        "visibleWidth": 510
+      }
+    },
+    {
+      "name": "settings__mcp-servers__CuaDriverPermissionSetup--narrow.dark.png",
+      "viewport": {
+        "width": 360,
+        "height": 640
+      },
+      "metrics": {
+        "x": 16,
+        "y": 112.625,
+        "width": 328,
+        "height": 414.75,
+        "contentWidth": 326,
+        "visibleWidth": 326
+      }
+    },
+    {
+      "name": "settings__mcp-servers__CuaDriverPermissionSetup--remote.dark.png",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "metrics": {
+        "x": 384,
+        "y": 302.625,
+        "width": 512,
+        "height": 294.75,
+        "contentWidth": 510,
+        "visibleWidth": 510
+      }
+    },
+    {
+      "name": "settings__mcp-servers__CuaDriverPermissionSetup--settingsError.dark.png",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "metrics": {
+        "x": 384,
+        "y": 286.625,
+        "width": 512,
+        "height": 326.75,
+        "contentWidth": 510,
+        "visibleWidth": 510
+      }
+    },
+    {
+      "name": "settings__mcp-servers__CuaDriverPermissionSetup--local.light.png",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "metrics": {
+        "x": 384,
+        "y": 304.625,
+        "width": 512,
+        "height": 290.75,
+        "contentWidth": 510,
+        "visibleWidth": 510
+      }
+    },
+    {
+      "name": "settings__mcp-servers__CuaDriverPermissionSetup--narrow.light.png",
+      "viewport": {
+        "width": 360,
+        "height": 640
+      },
+      "metrics": {
+        "x": 16,
+        "y": 112.625,
+        "width": 328,
+        "height": 414.75,
+        "contentWidth": 326,
+        "visibleWidth": 326
+      }
+    },
+    {
+      "name": "settings__mcp-servers__CuaDriverPermissionSetup--remote.light.png",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "metrics": {
+        "x": 384,
+        "y": 302.625,
+        "width": 512,
+        "height": 294.75,
+        "contentWidth": 510,
+        "visibleWidth": 510
+      }
+    },
+    {
+      "name": "settings__mcp-servers__CuaDriverPermissionSetup--settingsError.light.png",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "metrics": {
+        "x": 384,
+        "y": 286.625,
+        "width": 512,
+        "height": 326.75,
+        "contentWidth": 510,
+        "visibleWidth": 510
+      }
+    },
+    {
+      "name": "after-add.light.png",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "metrics": {
+        "x": 410,
+        "y": 294.625,
+        "width": 460,
+        "height": 310.75,
+        "contentWidth": 458,
+        "visibleWidth": 458
+      }
+    },
+    {
+      "name": "after-add-short.light.png",
+      "viewport": {
+        "width": 360,
+        "height": 320
+      },
+      "metrics": {
+        "x": 16,
+        "y": 32,
+        "width": 328,
+        "height": 256,
+        "contentWidth": 326,
+        "visibleWidth": 326
+      }
+    }
+  ],
+  "checks": [
+    "Local buttons use the existing Accessibility/Screen Recording API; pending actions disable both buttons. OS settings calls are intercepted.",
+    "Web client shows execution-host instructions and has no local settings action.",
+    "The saved-server setup entry opens, closes, and reopens the guide.",
+    "Successful add enters the guide; a 360×320 viewport scrolls to the Close button. The add RPC is a fixture response, with no MCP configuration write."
+  ],
+  "errors": [],
+  "browserClosed": true,
+  "shortViewport": {
+    "closeBox": {
+      "x": 258.671875,
+      "y": 226.75,
+      "width": 60.328125,
+      "height": 36
+    },
+    "dialog": {
+      "scrollTop": 159,
+      "scrollHeight": 413,
+      "clientHeight": 254,
+      "overflowY": "auto",
+      "className": "fixed top-[50%] left-[50%] z-50 w-full max-w-[calc(100%-2rem)] grid-cols-[minmax(0,1fr)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border border-black/14 bg-dialog-surface p-6 text-foreground shadow-[0_20px_60px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.08)] duration-200 outline-none dark:border-white/14 dark:shadow-[0_24px_72px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[size=compact]:sm:max-w-sm data-[size=flush]:gap-0 data-[size=flush]:p-0 plugin-security-chrome overflow-y-auto scrollbar-sleek flex h-175 max-h-[calc(100vh-4rem)] flex-col sm:max-w-[min(57.5rem,calc(100vw-4rem))] data-[scrollable=false]:overflow-hidden data-[step=true]:h-auto data-[step=true]:sm:max-w-115 data-[form=true]:sm:max-w-120"
+    }
+  },
+  "fixtureServerStopped": true
+}

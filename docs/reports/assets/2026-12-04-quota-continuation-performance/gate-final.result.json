@@ -1,0 +1,19 @@
+{
+  "startedUtc": "2026-12-04T05:42:20.319539+00:00",
+  "finishedUtc": "2026-12-04T05:43:17.624141+00:00",
+  "command": ["env", "TAVRO_CODE_QUALITY_BASE=HEAD", "timeout", "900", "pnpm", "check:changed"],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 900,
+  "elapsedSeconds": 57.304,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

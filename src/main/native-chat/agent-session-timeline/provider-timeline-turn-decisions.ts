@@ -229,16 +229,17 @@ export function decideSessionEnd(
   }
 }
 
-export function decideContextUsage(
+export function decideUsage(
   input: ProviderTimelineDecisionInput,
-  event: Extract<ProviderTimelineDecidedEvent, { type: 'context.usage' }>
+  event: Extract<ProviderTimelineDecidedEvent, { type: 'context.usage' | 'turn.usage' }>
 ): ProviderTimelineDecision {
   const { state } = input
-  const named = event.join?.turn
+  const named = event.type === 'turn.usage' ? event.turn : event.join?.turn
   const turn: ProviderTimelineTurnRef | null =
     named === undefined ? (state.open ?? state.latest) : input.context.rows.turn(providerKey(named))
   const target = turn ? { identity: turn.identity } : ({ newest: true } as const)
-  const write = { contextUsage: event.usage }
+  const write =
+    event.type === 'turn.usage' ? { tokenUsage: event.usage } : { contextUsage: event.usage }
   const usage: ProviderTimelineItemWrite = {
     reservedBytes: agentJournalTurnRowReservedBytes(target, write),
     lifecycle: true,

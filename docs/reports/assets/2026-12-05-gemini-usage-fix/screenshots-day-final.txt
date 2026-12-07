@@ -1,0 +1,5 @@
+$ node config/scripts/component-fixtures/fixtures-shot.mjs stats/t3-code/T3UsageModal:geminiByDay --theme both --out docs/reports/assets/2026-12-05-gemini-usage-fix/screenshots
+[fixtures] starting server (first run takes a few seconds)…
+docs/reports/assets/2026-12-05-gemini-usage-fix/screenshots/stats__t3-code__T3UsageModal--geminiByDay.dark.png
+docs/reports/assets/2026-12-05-gemini-usage-fix/screenshots/stats__t3-code__T3UsageModal--geminiByDay.light.png
+[fixtures] 2 shot(s) in 4692ms (cold start)

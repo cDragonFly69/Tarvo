@@ -183,7 +183,7 @@ export function createAcpModelCatalogProbe(
                 const args = [
                   ...prefixArgs,
                   ...spec.args({ fullAccess: false, pluginDirs: [], model }),
-                  ...(folderArgs && folder ? folderArgs(folder.path) : [])
+                  ...(folderArgs && folder ? await folderArgs(folder.path) : [])
                 ]
                 return await runAgentModelCatalogSession<
                   AcpModelCatalogSessionConnection,

@@ -28,6 +28,14 @@ import {
 import { launchInExistingWorkspaceFromDraft } from '@/lib/workspace/creation/draft-agent-session-submit'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { branchDisplayName } from '@/components/sidebar/workspace-card/identity/worktree-branch-display'
+import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import {
+  agentMenuRowSupportsChat,
+  agentMenuRowReady
+} from '../../../../shared/agent-launch/picker/agent-launch-picker-rows'
+import { useAgentMenuObservation } from '../agent/launch-menu/use-new-tab-agent-menu-rows'
+import type { AgentDetectionTarget } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 export type DraftAgentWorkspaceChoice = {
   id: string
@@ -53,8 +61,6 @@ export type DraftAgentLaunchBarViewProps = {
   onOpenExistingImmediately?: () => void
   onOpenAdvanced?: () => void
 }
-
-const DEFAULT_STRUCTURED_AGENTS: readonly TuiAgent[] = ['claude', 'codex']
 
 /** Pure presentational bar for selecting how a draft agent session uses project code. */
 export function DraftAgentLaunchBarView({
@@ -291,8 +297,32 @@ export function DraftAgentLaunchBar({
   const entry = useAppStore((s) => s.pendingWorktreeCreations[creationId])
   const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
   const repos = useAppStore((s) => s.repos)
-  const detectedAgentIds = useAppStore((s) => s.detectedAgentIds)
-  const worktreesByRepo = useAppStore((s) => s.worktreesByRepo)
+  const worktreesByRepo = useAppStore(selectWorktreesByRepo)
+  const repo = repos.find((candidate) => candidate.id === entry?.request.repoId)
+  const executionHostId = entry?.request.executionHostId ?? 'local'
+  const host = parseExecutionHostId(executionHostId)
+  const detectionTarget: AgentDetectionTarget | undefined =
+    host?.kind === 'runtime'
+      ? { kind: 'runtime', environmentId: host.environmentId }
+      : host?.kind === 'ssh'
+        ? { kind: 'ssh', connectionId: host.targetId }
+        : host?.kind === 'local'
+          ? { kind: 'local' }
+          : undefined
+  const observation = useAgentMenuObservation(
+    entry
+      ? {
+          workspace: {
+            kind: repo && !isGitRepoKind(repo) ? 'folder' : 'git-worktree',
+            repoId: entry.request.repoId,
+            executionHostId
+          }
+        }
+      : null,
+    entry?.status === 'draft',
+    detectionTarget
+  )
+  const menu = observation.model
 
   const model = useMemo(() => {
     if (!entry || entry.status !== 'draft' || !entry.request.agent) {
@@ -328,10 +358,10 @@ export function DraftAgentLaunchBar({
       entry.request.baseBranch ??
       (parent ? (resolveChildWorkspaceBaseBranch(parent).baseBranch ?? null) : null)
 
-    const agentSet = new Set<TuiAgent>([entry.request.agent, ...DEFAULT_STRUCTURED_AGENTS])
-    for (const candidate of detectedAgentIds ?? []) {
-      if (candidate === 'claude' || candidate === 'codex' || candidate === 'opencode') {
-        agentSet.add(candidate)
+    const agentSet = new Set<TuiAgent>([entry.request.agent])
+    for (const row of menu.state === 'settled' ? menu.rows : []) {
+      if (agentMenuRowSupportsChat(row) && agentMenuRowReady(row)) {
+        agentSet.add(row.agent)
       }
     }
 
@@ -347,7 +377,7 @@ export function DraftAgentLaunchBar({
       parentWorktreeId: entry.request.parentWorktreeId ?? null,
       baseBranchLabel
     }
-  }, [activeWorktreeId, detectedAgentIds, entry, repos, worktreesByRepo])
+  }, [activeWorktreeId, menu, entry, repos, worktreesByRepo])
 
   if (!model) {
     return null

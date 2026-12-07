@@ -1,13 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import {
-  Check,
-  Copy,
-  RefreshCw,
-  Settings2,
-  ShieldAlert,
-  ShieldCheck,
-  ShieldOff
-} from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Check, Copy, RefreshCw, Settings2, ShieldAlert, ShieldCheck } from 'lucide-react'
 import type {
   ClaudeLeakHealthReport,
   ManagedNetworkStatus
@@ -18,16 +10,28 @@ import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
 import { toast } from 'sonner'
 
-type ProtectionPreset = 'auto' | 'strict' | 'off'
+type ProtectionPreset = 'auto' | 'strict'
 
+/**
+ * 防泄漏的「强度」和「连接」是两件事，不能由同一个按钮决定。
+ *
+ * 旧实现里点「关闭」会把 claudeProxy.mode 写成 inherit —— 那不是"关掉保护"，
+ * 那是"Claude 从此直连"。对 anyrouter / Kernex 这类必须走代理的来源，
+ * 等于直接把连接打断，而用户点按钮时根本预期不到这一点。
+ *
+ * 现在只保留两个强度档，两者都保证 Claude 继续走代理：
+ *   仅 Claude —— 只保护 Claude 的流量
+ *   全局严格 —— 所有流量走代理且阻断直连
+ * 需要彻底直连的场景，去设置 → 高级 → 网络里改，那里说清了代价。
+ */
 function presetFromStatus(status: ManagedNetworkStatus): ProtectionPreset {
-  if (status.settings.strictProxy) {
-    return 'strict'
-  }
-  if (status.settings.claudeProxy.mode === 'auto' || status.settings.claudeProxy.mode === 'proxy') {
-    return 'auto'
-  }
-  return 'off'
+  return status.settings.strictProxy ? 'strict' : 'auto'
+}
+
+/** 旧配置可能停在 inherit/direct：那是会断网的死状态，需要迁回 auto。 */
+function needsModeMigration(status: ManagedNetworkStatus): boolean {
+  const mode = status.settings.claudeProxy.mode
+  return mode === 'inherit' || mode === 'direct'
 }
 
 export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
@@ -61,6 +65,34 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
     void load()
   }, [load])
 
+  // 一次性迁移：停在 inherit/direct 的配置会让 Claude 直连，需要代理的来源全断。
+  // 这里自动扶回 auto，并把结果落到磁盘，避免下次重启又掉回死状态。
+  const migrated = useRef(false)
+  useEffect(() => {
+    if (!api || !status || migrated.current || saving || !needsModeMigration(status)) {
+      return
+    }
+    migrated.current = true
+    void api
+      .save({
+        revision: status.revision,
+        settings: {
+          ...status.settings,
+          claudeProxy: {
+            ...status.settings.claudeProxy,
+            mode: status.settings.claudeProxy.url.trim() ? 'proxy' : 'auto'
+          }
+        }
+      })
+      .then((next) => {
+        setStatus(next)
+        toast('已恢复 Claude 代理：直连会让需要代理的来源连不上')
+      })
+      .catch((cause: unknown) => {
+        setError(cause instanceof Error ? cause.message : String(cause))
+      })
+  }, [api, status, saving])
+
   useEffect(() => {
     if (open) {
       void load()
@@ -73,7 +105,7 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
 
   const preset = status ? presetFromStatus(status) : 'auto'
   const proxyItem = health?.items.find((item) => item.id === 'proxy')
-  const proxyError = preset !== 'off' && proxyItem?.status === 'error'
+  const proxyError = proxyItem?.status === 'error'
   const restartNeeded = status ? status.settings.strictProxy !== status.protectionActive : false
 
   const applyPreset = async (nextPreset: ProtectionPreset): Promise<void> => {
@@ -89,30 +121,28 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
         health?.resolvedProxy ||
         'http://127.0.0.1:7890'
       const nextSettings =
-        nextPreset === 'off'
+        nextPreset === 'strict'
           ? {
               ...status.settings,
-              strictProxy: false,
-              claudeProxy: { ...status.settings.claudeProxy, mode: 'inherit' as const }
+              strictProxy: true,
+              proxyUrl: detectedUrl,
+              claudeProxy: {
+                mode: 'auto' as const,
+                url: status.settings.claudeProxy.url
+              }
             }
-          : nextPreset === 'strict'
-            ? {
-                ...status.settings,
-                strictProxy: true,
-                proxyUrl: detectedUrl,
-                claudeProxy: {
-                  mode: 'auto' as const,
-                  url: status.settings.claudeProxy.url
-                }
+          : {
+              ...status.settings,
+              strictProxy: false,
+              claudeProxy: {
+                // 有明确地址就用 proxy：连同私有网段一起交给代理，
+                // 经代理/VPN 才能到达的局域网网关才连得上。
+                mode: (status.settings.claudeProxy.url.trim() ? 'proxy' : 'auto') as
+                  | 'proxy'
+                  | 'auto',
+                url: status.settings.claudeProxy.url
               }
-            : {
-                ...status.settings,
-                strictProxy: false,
-                claudeProxy: {
-                  mode: 'auto' as const,
-                  url: status.settings.claudeProxy.url
-                }
-              }
+            }
       const saved = await api.save({ revision: status.revision, settings: nextSettings })
       setStatus(saved)
       const nextHealth = await api.healthCheck()
@@ -140,14 +170,7 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
     })
   }
 
-  const label =
-    preset === 'off'
-      ? '防泄漏已关'
-      : proxyError
-        ? '代理离线'
-        : preset === 'strict'
-          ? '全局防泄漏'
-          : '防泄漏已开'
+  const label = proxyError ? '代理离线' : preset === 'strict' ? '全局防泄漏' : '防泄漏已开'
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -155,20 +178,11 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
         <Button
           type="button"
           size="xs"
-          variant={preset === 'off' ? 'ghost' : 'secondary'}
-          className={cn(
-            'gap-1',
-            proxyError
-              ? 'text-destructive'
-              : preset !== 'off'
-                ? 'text-status-success-text'
-                : 'text-muted-foreground'
-          )}
+          variant="secondary"
+          className={cn('gap-1', proxyError ? 'text-destructive' : 'text-status-success-text')}
           aria-label="Claude 防泄漏保护"
         >
-          {preset === 'off' ? (
-            <ShieldOff className="size-3.5" aria-hidden />
-          ) : proxyError ? (
+          {proxyError ? (
             <ShieldAlert className="size-3.5" aria-hidden />
           ) : (
             <ShieldCheck className="size-3.5" aria-hidden />
@@ -188,9 +202,10 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
             <p className="text-2xs text-muted-foreground">
               {health?.resolvedProxy
                 ? `上游代理：${health.resolvedProxy}`
-                : preset === 'off'
-                  ? '当前未启用防泄漏拦截'
-                  : '未检测到可用上游代理（已阻断直连）'}
+                : '未检测到可用上游代理（已阻断直连）'}
+            </p>
+            <p className="mt-0.5 text-2xs text-muted-foreground/80">
+              两档都让 Claude 走代理；需要彻底直连请到 设置 → 高级 → 网络。
             </p>
           </div>
           <Button
@@ -205,12 +220,11 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
           </Button>
         </div>
 
-        <div className="grid grid-cols-3 gap-1 rounded-md bg-muted/60 p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-md bg-muted/60 p-1">
           {(
             [
               ['auto', '仅 Claude'],
-              ['strict', '全局严格'],
-              ['off', '关闭']
+              ['strict', '全局严格']
             ] as const
           ).map(([id, title]) => (
             <button

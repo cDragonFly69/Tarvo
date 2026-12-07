@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-04",
+  "scope": "Model selection gate fixes",
+  "changes": [
+    "Reuse existing isRecord to validate the unknown model-selection frame without a type assertion.",
+    "Construct model-selection and text-block schemas through lazyZodSchema.",
+    "Align modelRoute.sourceError and modelRoute.addProvider call-site defaults with the existing English catalog."
+  ],
+  "paths": [
+    "src/shared/agent-session/options/agent-session-model-selection.ts",
+    "src/shared/agent-session/options/agent-session-model-selection-schema.ts",
+    "src/shared/agent-session/journal/agent-session-journal-text-block-schema.ts",
+    "src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSources.tsx",
+    "src/renderer/src/components/native-chat/session/options/controls/NativeChatModelRouteSidebar.tsx"
+  ],
+  "validation": [
+    {
+      "check": "Targeted oxlint",
+      "exitCode": 0
+    },
+    {
+      "check": "config/oxlint-code-quality-casting.json",
+      "exitCode": 0
+    },
+    {
+      "check": "config/oxlint-zod-prefer-lazy-ratchet.json",
+      "exitCode": 0
+    },
+    {
+      "check": "4 modelRoute fallback declarations compared through existing localization AST extractor",
+      "exitCode": 0
+    },
+    {
+      "check": "timeout 60 pnpm test src/main/cc-switch/cc-switch-model-selection-history.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "testsPassed": 3
+    },
+    {
+      "check": "git diff --check",
+      "exitCode": 0
+    }
+  ],
+  "localeFilesChanged": false,
+  "fullGateRun": false
+}

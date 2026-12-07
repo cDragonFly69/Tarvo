@@ -178,10 +178,14 @@ function usageState(range: UsageRange): Partial<AppState> {
   }
 }
 
-function fixture(tab: T3UsageModalTab, range: UsageRange = '90d') {
+function fixture(
+  tab: T3UsageModalTab,
+  range: UsageRange = '90d',
+  overrides: Partial<AppState> = {}
+) {
   const observe = () => () => {}
   const setRange = async (next: UsageRange) => {
-    useAppStore.setState(usageState(next))
+    useAppStore.setState({ ...usageState(next), antigravityUsageRange: next, ...overrides })
   }
   return defineFixture({
     width: 1616,
@@ -190,10 +194,24 @@ function fixture(tab: T3UsageModalTab, range: UsageRange = '90d') {
     store: {
       settings: { ...getDefaultSettings('/fixture'), uiLanguage: 'zh' },
       ...usageState(range),
+      antigravityUsageScope: 'all',
+      antigravityUsageRange: range,
       observeClaudeUsage: observe,
       observeCodexUsage: observe,
       observeOpenCodeUsage: observe,
       observeMuseUsage: observe,
+      observeAntigravityUsage: observe,
+      antigravityUsageScanState: {
+        enabled: false,
+        isScanning: false,
+        lastScanStartedAt: null,
+        lastScanCompletedAt: null,
+        lastScanError: null,
+        hasAnyAntigravityData: false
+      },
+      setAntigravityUsageRange: setRange,
+      setAntigravityUsageScope: async () => {},
+      refreshAntigravityUsage: async () => {},
       setClaudeUsageRange: setRange,
       setCodexUsageRange: setRange,
       setOpenCodeUsageRange: setRange,
@@ -206,7 +224,8 @@ function fixture(tab: T3UsageModalTab, range: UsageRange = '90d') {
       refreshCodexUsage: async () => {},
       refreshOpenCodeUsage: async () => {},
       refreshMuseUsage: async () => {},
-      refreshRateLimits: async () => {}
+      refreshRateLimits: async () => {},
+      ...overrides
     }
   })
 }
@@ -215,3 +234,142 @@ export const costOverview = fixture('cost')
 export const tokensOverview = fixture('tokens')
 export const hourlyOverview = fixture('cost', '24h')
 export const limitsOverview = fixture('limits')
+
+function antigravityUsageState(measured: boolean): Partial<AppState> {
+  const amounts = {
+    inputTokens: measured ? 10000 : 0,
+    cachedInputTokens: measured ? 3500 : 0,
+    cacheWriteInputTokens: measured ? 500 : 0,
+    outputTokens: measured ? 2000 : 0,
+    reasoningOutputTokens: 0,
+    totalTokens: measured ? 12000 : 0,
+    estimatedCostUsd: null,
+    hasUnpricedUsage: true
+  }
+  const daily = measured ? [{ day: '2026-12-03', ...amounts }] : []
+  return {
+    antigravityUsageScanState: {
+      enabled: true,
+      isScanning: false,
+      lastScanStartedAt: NOW,
+      lastScanCompletedAt: NOW,
+      lastScanError: null,
+      hasAnyAntigravityData: true
+    },
+    antigravityUsageSummary: {
+      ...amounts,
+      scope: 'all',
+      range: '30d',
+      sessions: 3,
+      events: measured ? 6 : 28,
+      topModel: measured ? 'gemini-4-neon' : null,
+      topProject: 'Synthetic fixture',
+      hasUnpricedModels: true,
+      hasAnyAntigravityData: true,
+      measuredUsageEvents: measured ? 5 : 0,
+      missingUsageEvents: measured ? 1 : 28
+    },
+    antigravityUsageDaily: daily,
+    antigravityUsageModelBreakdown: measured
+      ? [
+          {
+            ...amounts,
+            key: 'gemini-4-neon',
+            label: 'gemini-4-neon',
+            sessions: 3,
+            events: 5,
+            hasInferredPricing: false,
+            daily
+          }
+        ]
+      : []
+  }
+}
+
+export const antigravityTokens = fixture('tokens', '30d', antigravityUsageState(true))
+
+export const geminiUnpriced = fixture('cost', '30d', antigravityUsageState(true))
+
+export const geminiMissing = fixture('cost', '30d', antigravityUsageState(false))
+
+export const geminiOnly = fixture('cost', '30d', {
+  ...antigravityUsageState(true),
+  claudeUsageSummary: null,
+  codexUsageSummary: null,
+  claudeUsageDaily: [],
+  codexUsageDaily: [],
+  claudeUsageModelBreakdown: [],
+  codexUsageModelBreakdown: []
+})
+
+export const geminiByDay = defineFixture({
+  ...geminiOnly,
+  interact: async () => {
+    openT3UsageModal('cost')
+    await new Promise(requestAnimationFrame)
+    const button = [...document.querySelectorAll('button')].find(
+      (entry) => entry.textContent === '天'
+    )
+    if (!button) {
+      throw new Error('Usage day toggle is missing')
+    }
+    button.click()
+  }
+})
+
+export const logOverview = defineFixture({
+  ...fixture('log'),
+  store: {
+    ...fixture('log').store,
+    antigravityUsageScanState: {
+      enabled: true,
+      isScanning: false,
+      lastScanStartedAt: NOW,
+      lastScanCompletedAt: NOW,
+      lastScanError: null,
+      hasAnyAntigravityData: true
+    }
+  },
+  setup: () => {
+    for (const key of [
+      'claudeUsage',
+      'codexUsage',
+      'openCodeUsage',
+      'museUsage',
+      'antigravityUsage'
+    ] as const) {
+      Reflect.set(window.api[key], 'getUsageLog', async () =>
+        key === 'antigravityUsage'
+          ? [
+              {
+                id: 'synthetic-agy-known',
+                provider: 'antigravity',
+                sessionId: 'synthetic-session',
+                timestamp: new Date(NOW).toISOString(),
+                model: 'gemini-4-carbon',
+                inputTokens: 2400,
+                cachedInputTokens: 600,
+                cacheWriteTokens: 0,
+                outputTokens: 400,
+                totalTokens: 3400,
+                costUsd: null
+              },
+              {
+                id: 'synthetic-agy-unknown',
+                provider: 'antigravity',
+                sessionId: 'synthetic-session',
+                timestamp: new Date(NOW - 60000).toISOString(),
+                model: null,
+                inputTokens: null,
+                cachedInputTokens: null,
+                cacheWriteTokens: null,
+                outputTokens: null,
+                totalTokens: null,
+                costUsd: null
+              }
+            ]
+          : []
+      )
+    }
+  }
+})

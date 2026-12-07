@@ -1,4 +1,14 @@
-import { MessageSquare, TriangleAlert } from 'lucide-react'
+import {
+  Bug,
+  Folder,
+  FolderTree,
+  GitBranch,
+  GitCompareArrows,
+  MessageSquare,
+  Terminal,
+  TriangleAlert
+} from 'lucide-react'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -6,10 +16,27 @@ import { useScrollEdgeFades } from '@/lib/list-interaction/use-scroll-edge-fades
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
 import { NATIVE_CHAT_EMPTY_STATE_COPY } from '../../../../../shared/native-chat/native-chat-empty-state'
 import type { NativeChatSession } from '../../../../../shared/native-chat/native-chat-types'
+import type { TerminalAgent } from '../../../../../shared/agent-status/identity/terminal-agent'
+import { NativeChatDailyHeatmap, type DailyHeatmapPoint } from './NativeChatDailyHeatmap'
 import './native-chat-empty-state.css'
 
 /** Who an empty chat introduces in the agent's place, e.g. a bot. */
 export type NativeChatPersona = { icon: React.ReactNode; name: string; subtitle: string }
+
+/** Workspace metadata displayed on the empty chat canvas. */
+export type NativeChatEmptyWorkspaceContext = {
+  name: string
+  branch?: string | null
+  isFolder?: boolean
+}
+
+type StarterAction = {
+  id: string
+  title: string
+  description: string
+  prompt: string
+  icon: React.ComponentType<{ className?: string }>
+}
 
 export function NativeChatEmptyState({
   kind,
@@ -17,6 +44,10 @@ export function NativeChatEmptyState({
   headline,
   agent,
   persona,
+  workspaceContext,
+  dailyActivity,
+  heatmapAnchorDate,
+  onSelectStarter,
   retrying = false
 }: {
   kind: 'loading' | 'empty' | 'error' | 'not-agent'
@@ -25,6 +56,10 @@ export function NativeChatEmptyState({
   headline?: string
   agent?: NativeChatSession['agent']
   persona?: NativeChatPersona | null
+  workspaceContext?: NativeChatEmptyWorkspaceContext | null
+  dailyActivity?: readonly DailyHeatmapPoint[] | null
+  heatmapAnchorDate?: Date
+  onSelectStarter?: (prompt: string) => void
   /** Structured reads retry automatically; show a loading failure without directing users back to a terminal. */
   retrying?: boolean
 }): React.JSX.Element {
@@ -35,6 +70,7 @@ export function NativeChatEmptyState({
     scrollable
   } = useScrollEdgeFades<HTMLDivElement>()
   const shownPersona = kind === 'empty' ? persona : null
+  const isAgentEmpty = kind === 'empty' && !shownPersona
   const copy = shownPersona
     ? {
         title: t(
@@ -47,48 +83,173 @@ export function NativeChatEmptyState({
         subtitle: shownPersona.subtitle
       }
     : emptyStateCopy(kind, { message, headline }, agent, retrying, t)
+  const starters = isAgentEmpty && onSelectStarter ? emptyStateStarters(t) : null
   return (
     <div className="native-chat-empty-state h-full min-h-0 w-full overflow-hidden has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-ring">
+      {kind === 'empty' ? (
+        <>
+          <div aria-hidden="true" className="native-chat-empty-backdrop-grid" />
+          <div aria-hidden="true" className="native-chat-empty-backdrop-halo" />
+        </>
+      ) : null}
       <div
         ref={scrollRef}
         role={scrollable ? 'region' : undefined}
         aria-label={scrollable ? copy.title : undefined}
         tabIndex={scrollable ? 0 : -1}
         className={cn(
-          'scrollbar-sleek flex h-full min-h-0 w-full flex-col justify-center-safe overflow-y-auto focus-visible:outline-none',
+          'scrollbar-sleek relative z-10 flex h-full min-h-0 w-full flex-col justify-center-safe overflow-y-auto focus-visible:outline-none',
           fadeClassName
         )}
       >
-        <div className="native-chat-empty-state-content flex w-full shrink-0 flex-col items-center gap-3 p-6 text-center">
-          <div className="native-chat-empty-state-icon empty:hidden">
-            {shownPersona ? (
-              shownPersona.icon
-            ) : (
-              <div
-                className={
-                  kind === 'error'
-                    ? 'flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive'
-                    : 'flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground'
-                }
-              >
-                {kind === 'error' ? (
+        <div className="native-chat-empty-state-content mx-auto flex w-full max-w-2xl shrink-0 flex-col items-center gap-4 p-6 text-center">
+          <div className="flex flex-col items-center gap-2.5">
+            <div className="native-chat-empty-state-icon empty:hidden">
+              {shownPersona ? (
+                shownPersona.icon
+              ) : kind === 'error' ? (
+                <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
                   <TriangleAlert className="size-6" />
-                ) : (
+                </div>
+              ) : kind === 'empty' && agent && agent !== 'unknown' ? (
+                <div className="native-chat-empty-emblem flex size-12 items-center justify-center rounded-2xl text-chat-foreground-strong">
+                  <AgentIcon agent={agent as TerminalAgent} size={22} />
+                </div>
+              ) : (
+                <div className="flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
                   <MessageSquare className="size-6" />
+                </div>
+              )}
+            </div>
+            <div className="flex flex-col items-center gap-1">
+              <p className="text-sm font-medium text-chat-foreground-strong">{copy.title}</p>
+              {copy.subtitle ? (
+                <p className="max-w-md text-balance text-xs text-chat-foreground-faint">
+                  {copy.subtitle}
+                </p>
+              ) : null}
+            </div>
+            {isAgentEmpty && workspaceContext ? (
+              <div
+                data-empty-workspace-context=""
+                className="native-chat-empty-context-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 font-mono text-2xs text-chat-foreground-faint"
+              >
+                {workspaceContext.isFolder || !workspaceContext.branch ? (
+                  <Folder aria-hidden="true" className="size-3 shrink-0" />
+                ) : (
+                  <GitBranch aria-hidden="true" className="size-3 shrink-0" />
                 )}
+                <span className="truncate text-chat-foreground">{workspaceContext.name}</span>
+                {workspaceContext.branch ? (
+                  <>
+                    <span aria-hidden="true">/</span>
+                    <span className="truncate">{workspaceContext.branch}</span>
+                  </>
+                ) : null}
               </div>
-            )}
+            ) : null}
           </div>
-          <p className="text-sm font-medium text-chat-foreground-strong">{copy.title}</p>
-          {copy.subtitle ? (
-            <p className="max-w-sm text-balance text-xs text-chat-foreground-faint">
-              {copy.subtitle}
-            </p>
+
+          {isAgentEmpty && dailyActivity ? (
+            <NativeChatDailyHeatmap
+              points={dailyActivity}
+              agent={agent}
+              anchorDate={heatmapAnchorDate}
+            />
+          ) : null}
+
+          {starters && onSelectStarter ? (
+            <div data-empty-starters="" className="native-chat-empty-starters w-full text-left">
+              {starters.map((item) => {
+                const Icon = item.icon
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-empty-starter-id={item.id}
+                    onClick={() => onSelectStarter(item.prompt)}
+                    className="native-chat-empty-starter-card flex min-w-0 cursor-pointer items-start gap-2.5 rounded-xl px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent text-foreground">
+                      <Icon className="size-3.5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-xs font-medium text-foreground">
+                        {item.title}
+                      </span>
+                      <span className="mt-0.5 block truncate text-2xs text-muted-foreground">
+                        {item.description}
+                      </span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
           ) : null}
         </div>
       </div>
     </div>
   )
+}
+
+function emptyStateStarters(t: Translate): readonly StarterAction[] {
+  return [
+    {
+      id: 'explore-repo',
+      title: t('components.native-chat.state.empty.starters.exploreTitle', 'Map this workspace'),
+      description: t(
+        'components.native-chat.state.empty.starters.exploreDesc',
+        'Summarize key folders, modules, and entry points'
+      ),
+      prompt: t(
+        'components.native-chat.state.empty.starters.explorePrompt',
+        'Help me map out the directory structure and key entry points in this workspace.'
+      ),
+      icon: FolderTree
+    },
+    {
+      id: 'review-changes',
+      title: t('components.native-chat.state.empty.starters.reviewTitle', 'Review current changes'),
+      description: t(
+        'components.native-chat.state.empty.starters.reviewDesc',
+        'Inspect uncommitted edits for bugs or edge cases'
+      ),
+      prompt: t(
+        'components.native-chat.state.empty.starters.reviewPrompt',
+        'Review my uncommitted changes on the current branch and highlight any risks or edge cases.'
+      ),
+      icon: GitCompareArrows
+    },
+    {
+      id: 'debug-issue',
+      title: t('components.native-chat.state.empty.starters.debugTitle', 'Diagnose and fix a bug'),
+      description: t(
+        'components.native-chat.state.empty.starters.debugDesc',
+        'Trace root cause from logs or symptoms and patch it'
+      ),
+      prompt: t(
+        'components.native-chat.state.empty.starters.debugPrompt',
+        'Help me diagnose and fix this issue: '
+      ),
+      icon: Bug
+    },
+    {
+      id: 'explain-code',
+      title: t(
+        'components.native-chat.state.empty.starters.explainTitle',
+        'Explain code or output'
+      ),
+      description: t(
+        'components.native-chat.state.empty.starters.explainDesc',
+        'Break down complex logic, stack traces, or logs'
+      ),
+      prompt: t(
+        'components.native-chat.state.empty.starters.explainPrompt',
+        'Explain how this code or output works: '
+      ),
+      icon: Terminal
+    }
+  ]
 }
 
 function emptyStateCopy(

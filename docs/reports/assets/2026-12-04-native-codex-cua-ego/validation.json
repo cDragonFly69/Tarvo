@@ -1,0 +1,59 @@
+{
+  "node": "24.22.3",
+  "pnpm": "12.18.0",
+  "targetedTests": {
+    "files": 5,
+    "passed": 26,
+    "failed": 0,
+    "hardTimeoutSeconds": 60
+  },
+  "desktopTypecheck": "passed",
+  "mobileTypecheck": {
+    "status": "failed",
+    "errors": [
+      "mobile/src/automations/automation-run-presentation.ts(84,7): error TS2739: Type '{ noDispatchHost: () => string; unevaluableSchedule: () => string; noRunnableHost: () => string; wslMoveInProgress: () => string; wslMoveOwnedByHost: () => string; managedHostServer: (params: Record<string, string | number> | null | undefined) => string | null; ... 25 more ...; botPaused: ...; }' is missing the following properties from type 'Record<\"agentInterrupted\" | \"agentNeverStarted\" | \"agentNoCompletion\" | \"automationChanged\" | \"botChatBusy\" | \"botFolderMissing\" | \"botMissing\" | \"botOutsideWorkHours\" | \"botPaused\" | ... 24 more ... | \"wslMoveOwnedByHost\", ...>': botChatBusy, botOutsideWorkHours",
+      "mobile/src/bots/use-open-bot-home.ts(34,20): error TS7031: Binding element 'homeDraft' implicitly has an 'any' type.",
+      "mobile/src/bots/use-open-bot-home.ts(34,31): error TS7031: Binding element 'current' implicitly has an 'any' type.",
+      "mobile/src/host-credentials/pairing-keychain.ts(187,3): error TS2322: Type 'void' is not assignable to type 'string | null'.",
+      "mobile/src/host-credentials/pairing-keychain.ts(187,34): error TS2345: Argument of type '() => Promise<string | null>' is not assignable to parameter of type '() => Promise<void>'.",
+      "  Type 'Promise<string | null>' is not assignable to type 'Promise<void>'.",
+      "    Type 'string | null' is not assignable to type 'void'.",
+      "      Type 'null' is not assignable to type 'void'.",
+      "mobile/src/notifications/payload-identity/push-payload.ts(28,29): error TS2300: Duplicate identifier 'tavro'.",
+      "mobile/src/notifications/payload-identity/push-payload.ts(28,46): error TS2300: Duplicate identifier 'tavro'."
+    ],
+    "changedFilesHaveErrors": false
+  },
+  "fixtureScreenshots": 4,
+  "fixtureErrors": 0,
+  "javascriptBuild": "passed; CLI, desktop, web and mobile-web",
+  "changedGate": {
+    "status": "failed",
+    "checks": 46,
+    "failed": 26,
+    "elapsedSeconds": 54.789,
+    "desktopTypecheckProjects": "node, web, CLI and bot-evals passed",
+    "unitTests": { "passed": 112, "failed": 1 },
+    "unitFailure": "Existing bot-run-turn-watch.test.ts message expectation differs by a trailing period",
+    "ownIssueFixed": "Added cua-driver to desktop and mobile runtime English catalogs; both coverage checks now pass",
+    "remainingScope": "Other modules and repository-wide baselines; see gate-final.txt",
+    "evidence": "gate-final.txt"
+  },
+  "packaging": {
+    "status": "passed",
+    "app": "/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app",
+    "version": "1.4.214-local.1796367488644.8e3e73da8efe",
+    "architecture": "arm64",
+    "signature": "codesign --verify --deep --strict; pinned local identity passed",
+    "notarized": false,
+    "frozenFilesMatched": 7085,
+    "sourceHashesMatched": 45804,
+    "appAsarSha256": "1470342209d4cebb98f94bebb2a7705273d5d5332fce029e3be228c49337c0ac",
+    "packagedSkillCli": "passed; both guides and EgoLite license match source",
+    "guiLaunched": false,
+    "installedOverRunningApp": false
+  },
+  "fixtureCleanup": "fixtures:shot --stop confirmed no fixture server running",
+  "commit": "not committed; shared worktree gate remains failing",
+  "modelRequests": 0
+}

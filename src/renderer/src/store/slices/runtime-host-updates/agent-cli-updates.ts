@@ -89,6 +89,8 @@ export type AgentCliUpdatesSlice = {
   recheckAgentCliUpdates: (target: RuntimeClientTarget) => void
   /** Checks as `checkAgentCliUpdates` does, but past a much shorter interval, when the user opens the list. */
   checkAgentCliUpdatesOnOpen: (target: RuntimeClientTarget) => Promise<void>
+  /** Always runs a fresh check immediately when the user clicks "Check for updates". */
+  forceCheckAgentCliUpdates: (target: RuntimeClientTarget) => Promise<void>
   /** Drops the answers of paired hosts that were removed or re-paired; a disconnected host keeps its own. */
   forgetAgentCliUpdateHosts: (environmentIds: readonly string[]) => void
   /** Resolves true once the host reports the CLI current. */
@@ -220,6 +222,8 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
     checkAgentCliUpdates: (target) => checkPastInterval(target, CHECK_INTERVAL_MS),
 
     checkAgentCliUpdatesOnOpen: (target) => checkPastInterval(target, OPEN_CHECK_INTERVAL_MS),
+
+    forceCheckAgentCliUpdates: (target) => checkPastInterval(target, 0),
 
     forgetAgentCliUpdateHosts: (environmentIds) => {
       environmentIds.forEach((id) => {

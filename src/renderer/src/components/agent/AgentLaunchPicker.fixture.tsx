@@ -159,6 +159,38 @@ export const dropdownClaude = defineFixture({
   interact: openDropdown
 })
 
+// Model/config values returned by the official Harness 0.2.2-rc.5 ACP process.
+const deepSeekModels = [
+  ['deepseek-flash', 'DeepSeek-V4.1-Flash'],
+  ['deepseek-v4-pro', 'DeepSeek-V4-Pro']
+].map(([id, label]) =>
+  model(
+    JSON.stringify(['deepseek-official', id]),
+    label,
+    ['off', 'low', 'high', 'max'].map((value) => level(value, value)),
+    { defaultEffort: 'high' }
+  )
+)
+
+const deepSeekEntry: AgentPickerEntry = {
+  ...entry('dsh', 'DeepSeek Harness', ['chat'], deepSeekModels),
+  rows: [{ kind: 'chat', agent: 'dsh' }],
+  defaultSurface: 'chat'
+}
+
+export const dropdownDeepSeekHarness = defineFixture({
+  width: 460,
+  render: () => <HandOffField entries={[ENTRIES[0], ENTRIES[2], deepSeekEntry]} />,
+  interact: async () => {
+    await openDropdown()
+    click('[role="tab"][aria-label="DeepSeek Harness"]')
+    await settle()
+    if (!document.body.textContent?.includes('DeepSeek-V4.1-Flash')) {
+      throw new Error('DeepSeek Harness models were not rendered')
+    }
+  }
+})
+
 export const dropdownCodexMoreModels = defineFixture({
   width: 460,
   render: () => <HandOffField />,

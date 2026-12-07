@@ -167,6 +167,18 @@ const COPY: Record<AgentSessionFailureCopyId, (values: AgentSessionFailureCopyVa
     translate('session.failure.providerRetryLastError', 'Last error: {{detail}}.', values),
   usageLimitReached: (values) =>
     translate('session.failure.usageLimitReached', '{{agent}} hit its usage limit.', values),
+  usageReserveReached: (values) =>
+    translate(
+      'session.failure.usageReserveReached',
+      AGENT_SESSION_FAILURE_COPY.usageReserveReached,
+      values
+    ),
+  usageCheckFailed: (values) =>
+    translate(
+      'session.failure.usageCheckFailed',
+      AGENT_SESSION_FAILURE_COPY.usageCheckFailed,
+      values
+    ),
   usageLimitReachedNamed: (values) =>
     translate(
       'session.failure.usageLimitReachedNamed',

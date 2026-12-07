@@ -1,3 +1,8 @@
+import { isIP } from 'node:net'
+import { isAbsolute } from 'node:path'
+import { cloudTokenConfiguration } from './cloud-tokens.mjs'
+import { sessionKeyBytes } from './session-key.mjs'
+
 function required(env, name) {
   const value = env[name]?.trim()
   if (!value) {
@@ -44,11 +49,15 @@ export function deployment(env) {
   if (!dev && filename === ':memory:') {
     throw new Error('Set a persistent AUTH_DATABASE_PATH')
   }
+  if (filename !== ':memory:' && !isAbsolute(filename)) {
+    throw new Error('AUTH_DATABASE_PATH must be an absolute path')
+  }
   const workos = {
     apiKey: required(env, 'WORKOS_API_KEY'),
     clientId: required(env, 'WORKOS_CLIENT_ID')
   }
   const sessionKey = required(env, 'AUTH_SESSION_KEY')
+  sessionKeyBytes(sessionKey)
   const consoleService = integration(env, 'CONSOLE', dev)
   const sharing = integration(env, 'SHARING', dev)
   const secrets = [sessionKey, workos.apiKey, consoleService?.secret, sharing?.secret].filter(
@@ -56,6 +65,10 @@ export function deployment(env) {
   )
   if (new Set(secrets).size !== secrets.length || consoleService?.origin === origin) {
     throw new Error('Use separate integration credentials and a distinct console service origin')
+  }
+  const hostname = env.AUTH_BIND_HOST?.trim() || '127.0.0.1'
+  if (!isIP(hostname) && hostname !== 'localhost') {
+    throw new Error('AUTH_BIND_HOST must be an IP address or localhost')
   }
   return {
     origin,
@@ -65,6 +78,7 @@ export function deployment(env) {
     sharing,
     sessionKey,
     filename,
-    hostname: env.AUTH_BIND_HOST || '127.0.0.1'
+    hostname,
+    cloudTokens: cloudTokenConfiguration(origin, env)
   }
 }

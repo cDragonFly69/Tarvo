@@ -6,8 +6,9 @@ import { writeCredentialFileAtomic } from '../credentials/integration-credential
 import type { AntigravityAccountSummary } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { parseAntigravityNativeCredential } from './native-credential-codec'
 import { readPrivateWindowsCredentialFile } from '../../shared/secure-storage/windows-credential-file-io'
+import { normalizeProfileAvatarUrl } from '../../shared/tavro-profiles/profile-avatar-url'
 
-export type StoredAntigravityAccount = AntigravityAccountSummary & {
+export type StoredAntigravityAccount = Omit<AntigravityAccountSummary, 'avatarError'> & {
   credentials: string
 }
 export type AntigravityAccountVault = {
@@ -32,6 +33,9 @@ function isAccount(value: unknown): value is StoredAntigravityAccount {
     value.id.length > 0 &&
     (value.email === null || typeof value.email === 'string') &&
     (value.subject === null || typeof value.subject === 'string') &&
+    (value.avatarUrl === undefined ||
+      value.avatarUrl === null ||
+      normalizeProfileAvatarUrl(value.avatarUrl) === value.avatarUrl) &&
     typeof value.authMethod === 'string' &&
     typeof value.createdAt === 'number' &&
     typeof value.updatedAt === 'number' &&

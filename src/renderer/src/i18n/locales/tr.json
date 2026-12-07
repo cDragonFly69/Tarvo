@@ -21563,7 +21563,11 @@
         "noOtherChats": "Başka sohbet yok",
         "retryChats": "Yeniden dene",
         "modelsLoading": "Modeller yükleniyor…",
-        "signInForModels": "Kullanabileceğiniz modelleri görmek için oturum açın."
+        "signInForModels": "Kullanabileceğiniz modelleri görmek için oturum açın.",
+        "dshPurge": "DSH Purge",
+        "dshPurgeToggle": "DSH Purge toggle",
+        "dshPurgeActions": "DSH Purge actions",
+        "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
         "exitCode": "çıkış {{value0}}",
@@ -22232,7 +22236,22 @@
         "remove": "Kaldır",
         "added": "Eklendi"
       },
+      "usageRecovery": {
+        "autoStopped": "Otomatik devam durduruldu. Elle devam etmeden önce son yanıtı kontrol edin.",
+        "behavior": "Kota yenilendiğinde",
+        "automatic": "Yenilendiğinde otomatik sürdür",
+        "manual": "Elle sürdür",
+        "continueExplanation": "Kotayı kontrol edip göreve kaldığı yerden devam edin. Önce API veya modeli de değiştirebilirsiniz.",
+        "waiting": "Yalnızca kullanılabilir kota doğrulandığında devam eder. İstediğiniz zaman elle sürdürmeye geçebilirsiniz.",
+        "manualHint": "Görev duraklatılmış kalır. Kota yenilendiğinde sürdürün veya önce API ya da modeli değiştirin.",
+        "reserveTitle": "Kotanın %1’ini korumak için duraklatıldı",
+        "switchModel": "API veya model değiştir",
+        "pausedTitle": "Kullanım sınırında duraklatıldı",
+        "expectedReset": "Beklenen sıfırlama: {{time}}",
+        "confirmRecovery": "Devam etmeden önce kullanılabilir kota doğrulanmalıdır"
+      },
       "usageLimitAutoContinue": {
+        "changeFailed": "Otomatik sürdürme değiştirilemedi. Tekrar deneyin.",
         "cancelFailed": "Otomatik devam iptal edilemedi. Tekrar deneyin.",
         "scheduled": "Tavro bu sohbeti {{time}} saatinde sürdürecek."
       },
@@ -31230,6 +31249,29 @@
       "notConvertible": "Bu proje, bu bilgisayardaki bir Windows sürücüsünde bulunmuyor.",
       "differingState": "Tavro bu klasör için WSL yolu ile {{drivePath}} konumunda farklı bilgiler kaydetmiş. Hiçbir değişiklik yapılmadı.",
       "projectSplit": "Bu projede dönüşüme dâhil olmayan bir repository de var. Hiçbir değişiklik yapılmadı."
+    }
+  },
+  "t3Usage": {
+    "source": {
+      "usageLog": "Usage log",
+      "antigravityScope": "Antigravity totals cover Tavro-managed sessions only. Unreported tokens and costs are not estimated.",
+      "logUnknown": "Not reported",
+      "logDescription": "Latest 200 records within 48 hours. Updates when the runtime reports usage; totals are not a subscription bill.",
+      "logFailed": "Usage log could not be refreshed: {{providers}}. Last confirmed records are retained.",
+      "logLoading": "Reading usage records…",
+      "logEmpty": "No usage records in this scope. Enable tracking for the provider; records appear when it reports usage.",
+      "logTime": "Time",
+      "logProvider": "Provider",
+      "logSession": "Session",
+      "logModel": "Model",
+      "logInput": "Uncached input",
+      "logOutput": "Output",
+      "logCache": "Cache read",
+      "logWrite": "Cache write",
+      "logTotal": "Total tokens",
+      "logCost": "Reported cost",
+      "antigravityMissing": "{{count}} Antigravity records have no reported token consumption.",
+      "unpricedUsage": "Costs were not reported. Switch to tokens to view measured consumption."
     }
   }
 }

@@ -1,34 +1,16 @@
-import { CircleCheck, CircleHelp, RefreshCw, TriangleAlert } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { ChevronRight, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SecuritySurface } from '@/components/ui/security-surface'
-import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type {
   AgentEnvironmentAgent,
-  AgentEnvironmentCheck,
+  AgentEnvironmentSettingsSection,
   AgentEnvironmentStatus
 } from '../../../../shared/agent-environment/agent-environment-types'
 import type { EnvironmentOperation } from './use-agent-environment'
+import { CheckRow, CheckStatusIcon } from './AgentEnvironmentCheckRow'
 import { AgentEnvironmentSystemChanges } from './AgentEnvironmentSystemChanges'
-
-function checkName(id: AgentEnvironmentCheck['id'], t: Translate): string {
-  switch (id) {
-    case 'egress':
-      return t('agentEnvironment.check.egress', 'Network exit location')
-    case 'location':
-      return t('agentEnvironment.check.location', 'Location services')
-    case 'timezone':
-      return t('agentEnvironment.check.timezone', 'Time zone matches network location')
-    case 'region':
-      return t('agentEnvironment.check.region', 'Region matches network location')
-    case 'language':
-      return t('agentEnvironment.check.language', 'Language matches network location')
-    case 'connectivity':
-      return t('agentEnvironment.check.connectivity', 'Official API connectivity')
-  }
-}
 
 function operationName(operation: EnvironmentOperation, host: string, t: Translate): string {
   switch (operation) {
@@ -51,105 +33,6 @@ function operationName(operation: EnvironmentOperation, host: string, t: Transla
   }
 }
 
-function checkDetail(detail: string, t: Translate): string {
-  switch (detail) {
-    case 'anonymousOnly':
-      return t(
-        'agentEnvironment.detail.anonymousOnly',
-        'This anonymous request checks connectivity, not sign-in status or model access.'
-      )
-    case 'routeUnconfirmed':
-      return t(
-        'agentEnvironment.detail.routeUnconfirmed',
-        'The check could not confirm that it uses the same network route as this agent. Review the route before changing system settings.'
-      )
-    case 'routeUnavailable':
-      return t(
-        'agentEnvironment.detail.routeUnavailable',
-        'This agent’s network route is unavailable, so its network location could not be checked.'
-      )
-    default:
-      return detail
-  }
-}
-
-function CheckStatusIcon({
-  status
-}: {
-  status: AgentEnvironmentCheck['status']
-}): React.JSX.Element {
-  const Icon = status === 'ok' ? CircleCheck : status === 'warning' ? TriangleAlert : CircleHelp
-  return (
-    <Icon
-      aria-hidden
-      className={cn(
-        'size-4 shrink-0',
-        status === 'ok'
-          ? 'text-status-success'
-          : status === 'warning'
-            ? 'text-status-warning-text'
-            : 'text-muted-foreground'
-      )}
-    />
-  )
-}
-
-function CheckRow({ check }: { check: AgentEnvironmentCheck }): React.JSX.Element {
-  const t = useTranslate()
-  let actual = check.actual ?? t('agentEnvironment.unavailableValue', 'Unavailable')
-  if (check.id === 'location') {
-    if (check.actual === 'enabled') {
-      actual = t('agentEnvironment.locationEnabled', 'Enabled')
-    }
-    if (check.actual === 'disabled') {
-      actual = t('agentEnvironment.locationDisabled', 'Disabled')
-    }
-    if (check.actual === 'unavailable') {
-      actual = t('agentEnvironment.unavailableValue', 'Unavailable')
-    }
-  }
-  return (
-    <div data-settings-row className="flex items-start gap-3 py-4">
-      <div className="pt-0.5">
-        <CheckStatusIcon status={check.status} />
-      </div>
-      <div className="min-w-0 flex-1 space-y-1.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-medium">{checkName(check.id, t)}</p>
-          <Badge
-            variant={
-              check.status === 'ok'
-                ? 'success'
-                : check.status === 'warning'
-                  ? 'warning'
-                  : 'secondary'
-            }
-          >
-            {check.status === 'ok'
-              ? check.id === 'connectivity'
-                ? t('agentEnvironment.responded', 'Responded')
-                : t('agentEnvironment.ok', 'Normal')
-              : check.status === 'warning'
-                ? t('agentEnvironment.review', 'Review')
-                : t('agentEnvironment.unavailableValue', 'Unavailable')}
-          </Badge>
-        </div>
-        <p className="font-mono text-xs text-muted-foreground wrap-anywhere">{actual}</p>
-        {check.expected ? (
-          <p className="text-xs text-muted-foreground wrap-anywhere">
-            {t('agentEnvironment.expected', 'Expected: {{value}}', { value: check.expected })}
-          </p>
-        ) : null}
-        {check.detail ? (
-          <p className="text-xs text-muted-foreground wrap-anywhere">
-            {checkDetail(check.detail, t)}
-          </p>
-        ) : null}
-      </div>
-    </div>
-  )
-}
-
 export type AgentEnvironmentPanelProps = {
   agent: AgentEnvironmentAgent
   hostName: string
@@ -160,6 +43,7 @@ export type AgentEnvironmentPanelProps = {
   onReload: () => void
   onApply: () => void
   onRestore: () => void
+  onOpenSettings?: (section: AgentEnvironmentSettingsSection) => void
 }
 
 export function AgentEnvironmentPanel({
@@ -171,20 +55,29 @@ export function AgentEnvironmentPanel({
   onCheck,
   onReload,
   onApply,
-  onRestore
+  onRestore,
+  onOpenSettings
 }: AgentEnvironmentPanelProps): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
   const report = status.report
+  const mainland = report?.checks.some((check) => check.mainland)
   const allOk = Boolean(
-    report?.checks.length && report.checks.every((check) => check.status === 'ok')
+    report?.checks.length &&
+    report.checks.every(
+      (check) => check.status === 'ok' && !check.mainland && !check.regionRestricted
+    )
   )
-  const hasWarning = report?.checks.some((check) => check.status === 'warning')
-  const summary = allOk
-    ? t('agentEnvironment.summaryOk', 'All detected items are normal')
-    : hasWarning
-      ? t('agentEnvironment.summaryReview', 'Some settings need review')
-      : t('agentEnvironment.summaryUnavailable', 'Environment status is incomplete')
+  const hasWarning = report?.checks.some(
+    (check) => check.status === 'warning' || check.mainland || check.regionRestricted
+  )
+  const summary = mainland
+    ? t('agentEnvironment.summaryMainland', 'Mainland China information detected')
+    : allOk
+      ? t('agentEnvironment.summaryOk', 'All detected items are normal')
+      : hasWarning
+        ? t('agentEnvironment.summaryReview', 'Some settings need review')
+        : t('agentEnvironment.summaryUnavailable', 'Environment status is incomplete')
   const route =
     report?.route.kind === 'proxy'
       ? t('agentEnvironment.routeProxy', 'Proxy: {{endpoint}}', {
@@ -196,12 +89,33 @@ export function AgentEnvironmentPanel({
   const busy = pending !== null
   return (
     <SecuritySurface>
-      <div className="@container space-y-5 text-foreground">
-        <SettingsGroup>
-          <div className="flex flex-wrap items-center gap-3 py-4">
-            <CheckStatusIcon status={allOk ? 'ok' : hasWarning ? 'warning' : 'unavailable'} />
+      <div className="@container space-y-3 text-foreground">
+        <div
+          className={cn(
+            'rounded-xl border p-3.5',
+            mainland
+              ? 'border-destructive/50 bg-destructive/5'
+              : hasWarning
+                ? 'border-status-warning-border bg-status-warning-background'
+                : 'border-border'
+          )}
+        >
+          <div className="flex flex-wrap items-start gap-2.5">
+            <span className={mainland ? '[&_svg]:text-destructive' : undefined}>
+              <CheckStatusIcon status={allOk ? 'ok' : hasWarning ? 'warning' : 'unavailable'} />
+            </span>
             <div className="min-w-0 flex-1 basis-40 space-y-1">
-              <p className="text-sm font-semibold">{summary}</p>
+              <p className={cn('text-sm font-semibold', mainland && 'text-destructive')}>
+                {summary}
+              </p>
+              {mainland ? (
+                <p className="text-xs leading-4 text-muted-foreground">
+                  {t(
+                    'agentEnvironment.summaryMainlandDetail',
+                    'Network or system settings contain mainland China information. Review the highlighted items for possible AI service restrictions.'
+                  )}
+                </p>
+              ) : null}
               <p className="text-xs text-muted-foreground">
                 {report
                   ? t('agentEnvironment.checkedAt', 'Last checked: {{time}}', {
@@ -218,7 +132,7 @@ export function AgentEnvironmentPanel({
               {t('agentEnvironment.recheck', 'Check again')}
             </Button>
           </div>
-        </SettingsGroup>
+        </div>
         {pending ? (
           <p role="status" className="text-xs text-muted-foreground">
             {operationName(pending, hostName, t)}
@@ -241,25 +155,40 @@ export function AgentEnvironmentPanel({
           </div>
         ) : null}
         {report ? (
-          <>
-            <p className="text-xs text-muted-foreground wrap-anywhere">{route}</p>
-            <SettingsGroup>
-              {report.checks.map((check) => (
-                <CheckRow key={check.id} check={check} />
-              ))}
-            </SettingsGroup>
-          </>
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
+            {report.checks.map((check) => (
+              <CheckRow
+                key={check.id}
+                check={check}
+                route={route}
+                platform={report.platform}
+                onOpenSettings={busy ? undefined : onOpenSettings}
+              />
+            ))}
+          </div>
         ) : null}
-        <AgentEnvironmentSystemChanges
-          agent={agent}
-          hostName={hostName}
-          status={status}
-          disabled={busy}
-          onApply={onApply}
-          onRestore={onRestore}
-        />
-        <details className="rounded-lg border border-border p-4">
-          <summary className="cursor-pointer text-sm font-medium">
+        <details
+          className="group rounded-lg border border-border p-3.5"
+          open={Boolean(status.restore)}
+        >
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+            <ChevronRight className="size-4 shrink-0 group-open:rotate-90" aria-hidden />
+            {t('agentEnvironment.systemConfiguration', 'System configuration and restore')}
+          </summary>
+          <div className="mt-3">
+            <AgentEnvironmentSystemChanges
+              agent={agent}
+              hostName={hostName}
+              status={status}
+              disabled={busy}
+              onApply={onApply}
+              onRestore={onRestore}
+            />
+          </div>
+        </details>
+        <details className="group rounded-lg border border-border p-4">
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+            <ChevronRight className="size-4 shrink-0 group-open:rotate-90" aria-hidden />
             {t('agentEnvironment.manual', 'Manual system settings')}
           </summary>
           <div className="mt-3 space-y-2 text-xs text-muted-foreground">
@@ -282,6 +211,37 @@ export function AgentEnvironmentPanel({
                     'Time zone: System Settings > General > Date & Time. Region and languages: System Settings > General > Language & Region.'
                   )}
                 </p>
+                {onOpenSettings ? (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => onOpenSettings('location')}
+                    >
+                      {t('agentEnvironment.check.location', 'Location services')}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => onOpenSettings('timezone')}
+                    >
+                      {t('agentEnvironment.openDateTime', 'Open date and time')}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => onOpenSettings('region')}
+                    >
+                      {t('agentEnvironment.openLanguageRegion', 'Open language and region')}
+                    </Button>
+                  </div>
+                ) : null}
               </>
             ) : (
               <p>

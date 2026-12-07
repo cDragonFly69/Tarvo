@@ -1,0 +1,33 @@
+{
+  "results": [
+    {
+      "id": "settings/mcp-servers/McpServersCatalog:cuaCommand",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-native-codex-cua-ego/settings__mcp-servers__McpServersCatalog--cuaCommand.dark.png",
+      "ms": 2280,
+      "pageErrors": []
+    },
+    {
+      "id": "settings/mcp-servers/McpServersCatalog:cuaCommand",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-native-codex-cua-ego/settings__mcp-servers__McpServersCatalog--cuaCommand.light.png",
+      "ms": 269,
+      "pageErrors": []
+    },
+    {
+      "id": "settings/mcp-servers/McpServersCatalog:cuaDriver",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-native-codex-cua-ego/settings__mcp-servers__McpServersCatalog--cuaDriver.dark.png",
+      "ms": 105,
+      "pageErrors": []
+    },
+    {
+      "id": "settings/mcp-servers/McpServersCatalog:cuaDriver",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-04-native-codex-cua-ego/settings__mcp-servers__McpServersCatalog--cuaDriver.light.png",
+      "ms": 96,
+      "pageErrors": []
+    }
+  ],
+  "totalMs": 17520
+}

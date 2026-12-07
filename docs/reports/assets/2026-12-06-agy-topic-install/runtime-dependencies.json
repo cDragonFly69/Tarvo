@@ -1,0 +1,267 @@
+{
+  "started_at": "2026-12-06T20:54:03.056684+08:00",
+  "constraints": {
+    "restart": false,
+    "services": false,
+    "binary_injection": false,
+    "credentials_read": false
+  },
+  "preliminary_failures": [
+    {
+      "command": "agy plugin install --help",
+      "exit_code": 1,
+      "output": "Error: install target must be a directory: --help"
+    },
+    {
+      "command": "node /Users/dragonfly/.codex/skills/web-access/scripts/check-deps.mjs",
+      "exit_code": 1,
+      "output": "Node ok; Chrome CDP unavailable. Only explicitly authorized git/npm CLI downloads used; no browser started."
+    }
+  ],
+  "plugins": [
+    {
+      "name": "agy-community-marketplace",
+      "source": "/Users/dragonfly/.local/share/antigravity-topic-plugins/Domush--antigravity-community-marketplace",
+      "installed": "/Users/dragonfly/.gemini/config/plugins/agy-community-marketplace",
+      "version": "1.0.13",
+      "scripts_reviewed": {
+        "start": "node server/index.mjs",
+        "build:ui": "vite build --config ui/vite.config.js",
+        "prepack": "npm run build:ui",
+        "prepublishOnly": "npm run build:ui && npm test",
+        "test": "node --test ./tests/*.test.mjs"
+      },
+      "runtime_dependencies": {
+        "@modelcontextprotocol/ext-apps": "^1.1.2",
+        "@modelcontextprotocol/sdk": "^1.12.0",
+        "tar-stream": "^3.1.7",
+        "zod": "^3.24.0"
+      },
+      "steps": [
+        {
+          "command": [
+            "npm",
+            "install",
+            "--ignore-scripts",
+            "--include=dev",
+            "--no-audit",
+            "--no-fund"
+          ],
+          "cwd": "/Users/dragonfly/.local/share/antigravity-topic-plugins/Domush--antigravity-community-marketplace",
+          "exit_code": 0,
+          "duration_seconds": 2.07,
+          "output": "\nadded 126 packages in 2s\n"
+        },
+        {
+          "command": ["npm", "run", "build:ui"],
+          "cwd": "/Users/dragonfly/.local/share/antigravity-topic-plugins/Domush--antigravity-community-marketplace",
+          "exit_code": 0,
+          "duration_seconds": 1.85,
+          "output": "\n> antigravity-community-marketplace@1.0.13 build:ui\n> vite build --config ui/vite.config.js\n\nvite v6.4.6 building for production...\ntransforming...\n\u2713 145 modules transformed.\nrendering chunks...\n[plugin vite:singlefile] \n\n[plugin vite:singlefile] Inlining: marketplace-DIZ404Jw.js\n[plugin vite:singlefile] Inlining: style-BDnT5AAR.css\ncomputing gzip size...\ndist/marketplace.html  422.90 kB \u2502 gzip: 107.65 kB\n\u2713 built in 450ms\n"
+        },
+        {
+          "command": [
+            "agy",
+            "plugin",
+            "install",
+            "/Users/dragonfly/.local/share/antigravity-topic-plugins/Domush--antigravity-community-marketplace"
+          ],
+          "exit_code": 0,
+          "output": "  [ok]    agy-community-marketplace\n          \u2714 mcpServers  : 1 installed (community-marketplace)\n          Installed to /Users/dragonfly/.gemini/config/plugins/agy-community-marketplace (replaced existing installation)\n"
+        }
+      ],
+      "runtime_modules_present": true
+    },
+    {
+      "name": "doc-viewer",
+      "source": "/Users/dragonfly/.local/share/antigravity-topic-plugins/nkgyy--agy-doc-viewer",
+      "installed": "/Users/dragonfly/.gemini/config/plugins/doc-viewer",
+      "version": "1.1.0",
+      "scripts_reviewed": {
+        "build:ui": "vite build",
+        "build:server": "esbuild server/index.ts --bundle --platform=node --format=esm --target=node20 --minify --outfile=dist/server.mjs --banner:js=\"import { createRequire as __agyCreateRequire } from 'node:module'; const require = __agyCreateRequire(import.meta.url);\"",
+        "build": "npm run build:ui && npm run build:server",
+        "dev:ui": "vite",
+        "typecheck": "tsc --noEmit"
+      },
+      "runtime_dependencies": {
+        "@modelcontextprotocol/ext-apps": "^1.0.1",
+        "@modelcontextprotocol/sdk": "^1.12.1",
+        "docx-preview": "^0.4.1",
+        "jszip": "^3.10.1",
+        "mammoth": "^1.9.0",
+        "pdfjs-dist": "^4.10.38",
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0",
+        "xlsx": "^0.18.5",
+        "zod": "^3.24.2"
+      },
+      "steps": [
+        {
+          "command": [
+            "npm",
+            "install",
+            "--ignore-scripts",
+            "--include=dev",
+            "--no-audit",
+            "--no-fund"
+          ],
+          "cwd": "/Users/dragonfly/.local/share/antigravity-topic-plugins/nkgyy--agy-doc-viewer",
+          "exit_code": 0,
+          "duration_seconds": 2.68,
+          "output": "\nadded 203 packages in 3s\n"
+        },
+        {
+          "command": ["npm", "run", "build"],
+          "cwd": "/Users/dragonfly/.local/share/antigravity-topic-plugins/nkgyy--agy-doc-viewer",
+          "exit_code": 0,
+          "duration_seconds": 4.33,
+          "output": "\n> antigravity-doc-viewer@1.1.0 build\n> npm run build:ui && npm run build:server\n\n\n> antigravity-doc-viewer@1.1.0 build:ui\n> vite build\n\nvite v6.4.6 building for production...\ntransforming...\n\u2713 177 modules transformed.\nrendering chunks...\n[plugin vite:singlefile] \n\n[plugin vite:singlefile] Inlining: index-3mXGDty1.js\n[plugin vite:singlefile] Inlining: style-DjuWSjR8.css\ncomputing gzip size...\n../dist/index.html  3,023.40 kB \u2502 gzip: 904.67 kB\n\u2713 built in 2.70s\n\n> antigravity-doc-viewer@1.1.0 build:server\n> esbuild server/index.ts --bundle --platform=node --format=esm --target=node20 --minify --outfile=dist/server.mjs --banner:js=\"import { createRequire as __agyCreateRequire } from 'node:module'; const require = __agyCreateRequire(import.meta.url);\"\n\n\n  dist/server.mjs  340.9kb\n\n\u26a1 Done in 17ms\n"
+        },
+        {
+          "command": [
+            "agy",
+            "plugin",
+            "install",
+            "/Users/dragonfly/.local/share/antigravity-topic-plugins/nkgyy--agy-doc-viewer"
+          ],
+          "exit_code": 0,
+          "output": "  [ok]    doc-viewer\n          \u2714 mcpServers  : 1 installed (viewer)\n          Installed to /Users/dragonfly/.gemini/config/plugins/doc-viewer (replaced existing installation)\n"
+        }
+      ],
+      "runtime_modules_present": true
+    },
+    {
+      "name": "agy-context",
+      "source": "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-context",
+      "installed": "/Users/dragonfly/.gemini/config/plugins/agy-context",
+      "version": "1.1.6",
+      "scripts_reviewed": {
+        "build": "node scripts/build.mjs",
+        "sync": "node scripts/sync-plugin.mjs",
+        "install-plugin": "node scripts/build.mjs && node scripts/sync-plugin.mjs",
+        "deploy": "node scripts/build.mjs && node scripts/sync-plugin.mjs",
+        "typecheck": "tsc --noEmit",
+        "test": "node --test tests/*.test.ts",
+        "validate": "node scripts/validate-plugin.mjs",
+        "check": "pnpm run typecheck && pnpm run test && pnpm run build"
+      },
+      "runtime_dependencies": {
+        "echarts": "^6.1.0",
+        "react": "^18.3.1",
+        "react-dom": "^18.3.1"
+      },
+      "steps": [
+        {
+          "command": [
+            "npm",
+            "install",
+            "--ignore-scripts",
+            "--include=dev",
+            "--no-audit",
+            "--no-fund"
+          ],
+          "cwd": "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-context",
+          "exit_code": 0,
+          "duration_seconds": 3.44,
+          "output": "\nadded 17 packages in 3s\n"
+        },
+        {
+          "command": ["npm", "run", "build"],
+          "cwd": "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-context",
+          "exit_code": 0,
+          "duration_seconds": 0.52,
+          "output": "\n> agy-context@1.1.6 build\n> node scripts/build.mjs\n\n[agy-context] Build succeeded -> sidecars/context_panel/{main.mjs,app.js,styles.css}\n"
+        },
+        {
+          "command": [
+            "agy",
+            "plugin",
+            "install",
+            "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-context"
+          ],
+          "exit_code": 0,
+          "output": "  [ok]    agy-context\n          Installed to /Users/dragonfly/.gemini/config/plugins/agy-context (replaced existing installation)\n"
+        }
+      ],
+      "runtime_modules_present": true
+    },
+    {
+      "name": "agy-diff",
+      "source": "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-diff",
+      "installed": "/Users/dragonfly/.gemini/config/plugins/agy-diff",
+      "version": "2.2.1",
+      "scripts_reviewed": {
+        "build": "node scripts/build-and-install.mjs",
+        "install-plugin": "node scripts/build-and-install.mjs --install",
+        "typecheck": "tsc --noEmit && tsc -p src/web/tsconfig.json --noEmit",
+        "test": "tsx scripts/test-suite.ts",
+        "validate": "node scripts/build-and-install.mjs --validate"
+      },
+      "runtime_dependencies": {
+        "@shikijs/langs": "^4.6.0",
+        "@shikijs/themes": "^4.6.0",
+        "shiki": "^4.6.0",
+        "tree-sitter-wasms": "^0.1.13",
+        "web-tree-sitter": "^0.20.8"
+      },
+      "steps": [
+        {
+          "command": [
+            "npm",
+            "install",
+            "--ignore-scripts",
+            "--include=dev",
+            "--no-audit",
+            "--no-fund"
+          ],
+          "cwd": "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-diff",
+          "exit_code": 0,
+          "duration_seconds": 4.38,
+          "output": "\nadded 55 packages in 4s\n"
+        },
+        {
+          "command": ["npm", "run", "build"],
+          "cwd": "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-diff",
+          "exit_code": 0,
+          "duration_seconds": 0.75,
+          "output": "\n> agy-diff@2.2.1 build\n> node scripts/build-and-install.mjs\n\n[build] built sidecars/diff_panel v2.2.1 with 8 Tree-sitter WASM grammars\n"
+        },
+        {
+          "command": [
+            "agy",
+            "plugin",
+            "install",
+            "/Users/dragonfly/.local/share/antigravity-topic-plugins/linannn--agy-diff"
+          ],
+          "exit_code": 0,
+          "output": "  [ok]    agy-diff\n          \u2714 hooks       : 1 installed (agy-diff-edit-tracker)\n          Installed to /Users/dragonfly/.gemini/config/plugins/agy-diff (replaced existing installation)\n"
+        }
+      ],
+      "runtime_modules_present": true
+    }
+  ],
+  "versions": {
+    "node": {
+      "command": ["node", "--version"],
+      "cwd": null,
+      "exit_code": 0,
+      "duration_seconds": 0.08,
+      "output": "v26.12.1\n"
+    },
+    "npm": {
+      "command": ["npm", "--version"],
+      "cwd": null,
+      "exit_code": 0,
+      "duration_seconds": 0.15,
+      "output": "11.20.0\n"
+    },
+    "agy": {
+      "command": ["agy", "--version"],
+      "cwd": null,
+      "exit_code": 0,
+      "duration_seconds": 0.06,
+      "output": "1.5.25\n"
+    }
+  }
+}

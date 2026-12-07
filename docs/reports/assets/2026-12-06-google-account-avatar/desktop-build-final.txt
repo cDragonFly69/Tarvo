@@ -1,0 +1,1 @@
+[plugin rolldown:vite-resolve] Module "node:crypto" has been externalized for browser compatibility, imported by "/Users/dragonfly/codeproject/Tavro/src/shared/agent-hook-listener/transport/agent-hook-relay.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.

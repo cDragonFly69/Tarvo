@@ -18,6 +18,11 @@ import {
   usageHourlyPoints
 } from '../usage/reporting/range-query/usage-event-window'
 import { withUsageModelSeries } from '../usage/reporting/range-query/usage-model-series'
+import {
+  UsageSnapshotCache,
+  usageSnapshotKey
+} from '../usage/reporting/range-query/usage-snapshot-cache'
+import type { UsageTimeWindow } from '../../shared/agent-usage/analytics/usage-hourly-types'
 import { getFilteredDaily } from './claude-usage-scope-filters'
 import { aggregateClaudeUsage } from './usage-aggregation'
 import type { ClaudeUsageAttributedTurn, ClaudeUsagePersistedState } from './types'
@@ -84,6 +89,8 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
   ClaudeUsagePersistedState,
   'hasAnyClaudeData'
 > {
+  private readonly snapshots = new UsageSnapshotCache<ClaudeUsageSnapshot>()
+
   constructor(host: UsageStoreHost) {
     super(host, {
       tokenUsage: {
@@ -91,6 +98,7 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
         selectDays: (state) => claudeTokenDays(state.dailyAggregates)
       },
       logTag: '[claude-usage]',
+      usageLogProvider: 'claude',
       resolveCacheFile: () => join(host.userDataPath, 'tavro-claude-usage.json'),
       createDefaultState: getDefaultState,
       normalizeState: normalizePersistedState,
@@ -100,10 +108,10 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
       providerId: 'claude',
       sourceKey: 'processedFiles',
       dataPresenceKey: 'hasAnyClaudeData',
-      scan: async (worktrees, sourceCache) => {
+      scan: async (worktrees, sourceCache, previous) => {
         const profileDirs = await host.claudeProfileDirs()
         host.signal.throwIfAborted()
-        return scanClaudeUsageFilesViaWorker(worktrees, sourceCache, profileDirs)
+        return scanClaudeUsageFilesViaWorker(worktrees, sourceCache, profileDirs, previous)
       },
       splitCacheFile: splitUsageCacheFileViaWorker
     })
@@ -116,16 +124,36 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
     untilTime?: string
   ): ClaudeUsageSnapshot {
     const window = range === '24h' ? createUsageTimeWindow(untilTime) : undefined
+    const snapshot = this.snapshots.read(
+      this.state,
+      usageSnapshotKey(scope, range, recentSessionLimit, window),
+      () => this.buildSnapshot(scope, range, recentSessionLimit, window)
+    )
+    return { ...snapshot, scanState: this.getScanState() }
+  }
+
+  private buildSnapshot(
+    scope: ClaudeUsageScope,
+    range: ClaudeUsageRange,
+    recentSessionLimit: number,
+    window: UsageTimeWindow | undefined
+  ): ClaudeUsageSnapshot {
     const events = window ? usageEventsInWindow(this.state.sessions, scope, window) : []
-    const state = window ? { ...this.state, ...aggregateClaudeUsage(events) } : this.state
+    const state = window
+      ? { ...this.state, ...aggregateClaudeUsage(events, 'sessions') }
+      : this.state
     const queryRange = window ? 'all' : range
     const buildHourly = window
       ? (selected: ClaudeUsageAttributedTurn[]) =>
           usageHourlyPoints(
             selected,
             window,
-            (hourlyEvents) =>
-              buildDaily({ ...state, ...aggregateClaudeUsage(hourlyEvents) }, 'all', 'all'),
+            (hourlyEvents, dayFor) =>
+              buildDaily(
+                { ...state, ...aggregateClaudeUsage(hourlyEvents, 'daily', dayFor) },
+                'all',
+                'all'
+              ),
             EMPTY_HOUR
           )
       : undefined

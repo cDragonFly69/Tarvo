@@ -3,11 +3,18 @@
 import { readAgentJournalTurn } from '../../../agent-session/lifecycle/records/agent-session-turn-record'
 import { isRootAgentJournalItem } from '../../../agent-session/journal/agent-session-journal-producer'
 import { readAgentSessionFailureFact } from '../../../agent-session/failures/agent-session-failure'
-import type { AgentJournalRenderItem } from '../../../agent-session/journal/agent-session-journal-types'
+import type {
+  AgentJournalRenderItem,
+  AgentJournalTurnLifecycle
+} from '../../../agent-session/journal/agent-session-journal-types'
 import type { AgentJournalCardSubmission } from '../../../agent-session/requests/agent-session-queued-submission'
 import type { AgentSessionUsageLimit } from '../../../agent-session/failures/agent-session-usage-limit'
 import type { UsageLimitContinueIdentity } from '../../../agent-session/lifecycle/stopping/agent-session-usage-limit-continue'
-import { findInNativeChatTurn, latestNativeChatTurnSinceRequest } from './native-chat-tavro-stop-cut'
+import type { AgentTurnOutcome } from '../../../agent-status/lifecycle/agent-turn-outcome'
+import {
+  findInNativeChatTurn,
+  latestNativeChatTurnSinceRequest
+} from './native-chat-tavro-stop-cut'
 
 /** What the agent is sent when the person continues a turn its usage limit ended. */
 export const NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE = 'Continue where you left off.'
@@ -15,18 +22,36 @@ export const NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE = 'Continue where you left
 /** The limit a row reports, when it is a usage-limit row. */
 export function nativeChatUsageLimitOfRow(
   item: AgentJournalRenderItem
-): AgentSessionUsageLimit | null {
+): (AgentSessionUsageLimit & { reserve?: true }) | null {
   if (!isRootAgentJournalItem(item) || item.body.kind !== 'status') {
     return null
   }
   const fact = readAgentSessionFailureFact(item.body.failure)
-  return fact?.kind === 'usageLimitReached' ? (fact.usageLimit ?? {}) : null
+  return fact?.kind === 'usageReserveReached'
+    ? { ...fact.usageLimit, reserve: true }
+    : fact?.kind === 'usageLimitReached'
+      ? (fact.usageLimit ?? {})
+      : null
 }
 
 export type NativeChatUsageLimitCut = {
   turnItemId: string
   resetsAt?: number
   turnEndedAt?: number
+  reserve?: true
+}
+
+export function usageLimitEndedTurn(
+  state: AgentJournalTurnLifecycle['state'] | undefined,
+  verdict: AgentTurnOutcome | null,
+  limit: ReturnType<typeof nativeChatUsageLimitOfRow>
+): boolean {
+  return (
+    (state === 'completed' || state === 'interrupted') &&
+    limit !== null &&
+    (verdict === 'failure' ||
+      (limit.reserve === true && (verdict === 'cancellation' || verdict === 'interruption')))
+  )
 }
 
 /** How long after its reset a cut can still be continued automatically; older cuts stay manual. */
@@ -53,17 +78,18 @@ export function latestNativeChatUsageLimitCut(
   bodyOf?: Parameters<typeof latestNativeChatTurnSinceRequest>[2]
 ): NativeChatUsageLimitCut | null {
   const latest = latestNativeChatTurnSinceRequest(items, submissions, bodyOf)
-  if (!latest || latest.verdict !== 'failure') {
+  if (!latest) {
     return null
   }
   const limit = findInNativeChatTurn(items, latest.turnItem.itemId, nativeChatUsageLimitOfRow)
-  if (limit === null) {
+  const turn = readAgentJournalTurn(latest.turnItem.body)
+  if (limit === null || !usageLimitEndedTurn(turn?.state, latest.verdict, limit)) {
     return null
   }
-  const turn = readAgentJournalTurn(latest.turnItem.body)
   return {
     turnItemId: latest.turnItem.itemId,
     ...(limit.resetsAt !== undefined ? { resetsAt: limit.resetsAt } : {}),
+    ...(limit.reserve ? { reserve: true as const } : {}),
     turnEndedAt: latest.turnItem.recoveredAt ?? turn?.completedAt
   }
 }

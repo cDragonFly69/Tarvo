@@ -1,0 +1,62 @@
+{
+  "src/main/antigravity/native-account-service.ts": {
+    "before": "269e60aa90efe218a8d1f51b1867365504e8b1c9b3e4e117d3f6c993abf4f49b",
+    "after": "f2d5a6676f8e438cd46fec72cc93d1c4797338a94766c335bfe3e719eb920deb"
+  },
+  "src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts": {
+    "before": "8c63ed84167427f02d4785c4ad7e622055d61f46da6f23a2cf5a32b0e6676ada",
+    "after": "14b60d7b8b2acef9462502afb00907ec2475563056660fb76011a3486cb64e5f"
+  },
+  "src/main/rate-limits/service/service-antigravity-usage.ts": {
+    "before": "73c45deb15a9f7ad299d94bbfa0e392d39b72ed310121d396edb33b8c50f646d",
+    "after": "83cb1a16715f28669425a63f20989e7ee780dc34aaf42efd597a6d1a167815c1"
+  },
+  "src/main/rate-limits/service/service-state.ts": {
+    "before": "42024b759ec7f1e93ed0897d100b2e1cb427c0824027601c92a23ff4b7539df2",
+    "after": "92e8e36f937a0c1d030233cb3ab5bcfaf0298005778e05953c3fb52db04494fb"
+  },
+  "src/main/rate-limits/service/service-types.ts": {
+    "before": "6bd9ae68e517370e79c4d49ff33b8b4c6da23dd59abaa8210504a542bc3b6317",
+    "after": "bdc763e600fe0aba98d7643395fe5d5ac6296f54dc1594aa31f294ba09ae04bb"
+  },
+  "src/main/rate-limits/service/rate-limit-service.ts": {
+    "before": "769ad399b7e33eb09190920f8f38540cc3a7afed8aa41daa5726ff149faf20c9",
+    "after": "94cab0532b2a6736c6a327bf60ebc400582e90ac0a64233b2000e1e349398238"
+  },
+  "src/main/rate-limits/service/service-account-refresh.ts": {
+    "before": "02a10f2ce6663c218aecb3e7d70741ee8c5dc05420196a25cbf9b3348e78c502",
+    "after": "10a9d6c98d0be0699e51648b2479f67d3507a1b7bdbf664ccc5b6c62cf423a52"
+  },
+  "src/main/providers/accounts/provider-account-services.ts": {
+    "before": "65494994e72cfb89c6ce3dc9074c0feb2daa71cb67ebbe581728132a6b2f3a56",
+    "after": "11b074cb236b29768d9b68bc28ee2799733bdc9746f04c48d0622450e5aa2e41"
+  },
+  "src/renderer/src/components/status-bar/usage/provider-quota-ring-accounts.ts": {
+    "before": "55a87b209f6a94c2e0b5b54abca25d42729e034431b19dcd6c6b264eb4e2d1d9",
+    "after": "d8aa0f3764bee294eb1153e77da2f1ee526d811955a5c87b9d8dcf058377efde"
+  },
+  "src/main/rate-limits/service/service-antigravity-account-race.test.ts": {
+    "before": "eeaa89689d6c0e2f8c857999385b60f30a106f61cf1ac5576de7edfdcfc3b42d",
+    "after": "eeda3075c96e06d516d7b6896ca1e9f7a954a33a7d2a257af9a8178b7af493ff"
+  },
+  "src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.fixture.tsx": {
+    "before": "636e4518087ecea9221a2f602365089f6192bf923a4e657b4ce69061176e71e6",
+    "after": "ed9f84ebc82b9cb8609a25d13e798f17f2a372661be0c01d0d55a4940ee9115e"
+  },
+  "src/renderer/src/components/status-bar/usage/provider-usage-panel.tsx": {
+    "before": "e1fc2c880752cb953a0fcc570a46c801cf3dc674d0cbc48a44df6a84681a1720",
+    "after": "628547ce19484e92df84b13757648bd63435b76e0355a6085bdebed01633a2ed"
+  },
+  "src/main/providers/accounts/provider-antigravity-usage.ts": {
+    "before": null,
+    "after": "8103f338aa148c73ac86535d43412763ccf45d79554895fe71253f25db933090"
+  },
+  "src/main/rate-limits/providers/antigravity/antigravity-saved-account-usage.ts": {
+    "before": null,
+    "after": "dfbcec8ce83cb24491a9c9bf1785037bc76c9ce616d95594589e122b61f4b9e1"
+  },
+  "src/main/rate-limits/providers/antigravity/antigravity-saved-account-usage.test.ts": {
+    "before": null,
+    "after": "a8f00b1601b4e4557ee3415b6edd9467c91c5efd1d85d819778a7ce59624863b"
+  }
+}

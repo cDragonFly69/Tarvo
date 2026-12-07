@@ -1,5 +1,3 @@
-// Add an MCP server: the catalog bots use for apps, filtered by the same chips, then the step an Add
-// opens (a site to pick, Custom server). A server that needs a sign-in goes on to its browser sign-in.
 import React, { useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
@@ -19,6 +17,7 @@ import type { BotToolServer } from '../../../../../shared/bot-tools'
 import {
   MCP_SERVER_CATALOG,
   MCP_SERVER_CATALOG_CATEGORIES,
+  type McpServerCatalogHttpEntry,
   type McpServerCatalogEntry
 } from '../../../../../shared/mcp-servers/mcp-server-catalog'
 import { addMcpServer, type McpServerView } from '@/runtime/mcp-servers/mcp-servers-client'
@@ -33,17 +32,26 @@ import { McpCustomServerStep } from './McpCustomServerStep'
 import { mcpServerNeedsSignIn, mcpServerTitle } from './mcp-server-words'
 import { showMcpServerChangeToast } from './mcp-server-change-toast'
 import type { McpSignInServer } from './McpServerSignInDialog'
+import { CuaDriverPermissionGuide, isMacCuaDriver } from './CuaDriverPermissionSetup'
+import { useMcpHostPlatform } from './mcp-server-agents'
 
 type Step =
   | { kind: 'custom'; initial?: BotToolServer; headerPrefixes?: Record<string, string> }
-  | { kind: 'variable'; entry: McpServerCatalogEntry }
+  | { kind: 'variable'; entry: McpServerCatalogHttpEntry }
   | { kind: 'adding'; entry: McpServerCatalogEntry }
+  | { kind: 'permissions' }
 
 /**
  * The entry as Custom server starts it: its address, and an empty row for the header its token goes
  * in. The value's fixed start (`Bearer `) is added on save, so a pasted bare token works.
  */
 function customStart(entry: McpServerCatalogEntry): Step {
+  if (entry.command !== undefined) {
+    return {
+      kind: 'custom',
+      initial: { name: entry.id, command: entry.command, args: [...entry.args] }
+    }
+  }
   const headers = entry.headers ?? []
   return {
     kind: 'custom',
@@ -162,6 +170,7 @@ export function McpServersAddDialog({
 }): React.JSX.Element {
   const t = useTranslate()
   const [step, setStep] = useState<Step | null>(null)
+  const platform = useMcpHostPlatform(target)
   // Each opening's adds answer only that opening: one from before a close must not close or reset a later one.
   const opening = useRef(0)
   const close = (): void => {
@@ -169,16 +178,26 @@ export function McpServersAddDialog({
     onOpenChange(false)
     setStep(null)
   }
-  /** After an add: on to its sign-in when Tavro signs in to it, else done. */
-  const added = (server: McpServerView): void => {
-    close()
-    if (mcpServerNeedsSignIn(server)) {
-      onSignIn({ id: server.id, name: server.name, detail: server.detail })
+  const added = (addedServers: readonly McpServerView[]): void => {
+    if (addedServers.some((server) => isMacCuaDriver(server, platform))) {
+      setStep({ kind: 'permissions' })
+    } else {
+      close()
+    }
+    const [only] = addedServers
+    if (addedServers.length === 1 && only && mcpServerNeedsSignIn(only)) {
+      onSignIn({ id: only.id, name: only.name, detail: only.detail })
       return
     }
     void showMcpServerChangeToast(
       target,
-      t('settings.mcpServers.toast.added', '{{name}} added', { name: mcpServerTitle(server.name) })
+      addedServers.length === 1 && only
+        ? t('settings.mcpServers.toast.added', '{{name}} added', {
+            name: mcpServerTitle(only.name)
+          })
+        : t('settings.mcpServers.toast.addedMany', '{{count}} servers added', {
+            count: addedServers.length
+          })
     )
   }
   const addEntry = (entry: McpServerCatalogEntry, url: string): void => {
@@ -189,7 +208,7 @@ export function McpServersAddDialog({
       name: entry.id,
       ...(workspaces ? { workspaces } : {})
     }).then(
-      (server) => (opening.current === asked ? added(server) : undefined),
+      (server) => (opening.current === asked ? added([server]) : undefined),
       (error: unknown) => {
         toast.error(botToolErrorMessage(error))
         if (opening.current === asked) {
@@ -199,7 +218,7 @@ export function McpServersAddDialog({
     )
   }
   const pickEntry = (entry: McpServerCatalogEntry): void => {
-    if (entry.headers) {
+    if (entry.command !== undefined || entry.headers) {
       setStep(customStart(entry))
     } else if (entry.variable) {
       setStep({ kind: 'variable', entry })
@@ -211,34 +230,26 @@ export function McpServersAddDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent
+        surface={step?.kind === 'permissions' ? 'security' : 'default'}
         size="flush"
+        scrollable={step?.kind === 'permissions'}
         showCloseButton={false}
-        aria-describedby={undefined}
+        {...(step?.kind === 'permissions' ? {} : { 'aria-describedby': undefined })}
         data-step={step !== null}
         data-form={step?.kind === 'custom'}
-        className="flex h-175 max-h-[calc(100vh-4rem)] flex-col overflow-hidden sm:max-w-[min(57.5rem,calc(100vw-4rem))] data-[step=true]:h-auto data-[step=true]:sm:max-w-115 data-[form=true]:sm:max-w-120"
+        className="flex h-175 max-h-[calc(100vh-4rem)] flex-col sm:max-w-[min(57.5rem,calc(100vw-4rem))] data-[scrollable=false]:overflow-hidden data-[step=true]:h-auto data-[step=true]:sm:max-w-115 data-[form=true]:sm:max-w-120"
+        data-scrollable={step?.kind === 'permissions'}
       >
-        {step?.kind === 'custom' ? (
+        {step?.kind === 'permissions' ? (
+          <CuaDriverPermissionGuide target={target} onClose={close} />
+        ) : step?.kind === 'custom' ? (
           <McpCustomServerStep
             target={target}
             servers={servers}
             initial={step.initial}
             headerPrefixes={step.headerPrefixes}
             workspaces={workspaces}
-            onAdded={(addedServers) => {
-              const [only] = addedServers
-              if (addedServers.length === 1 && only) {
-                added(only)
-                return
-              }
-              close()
-              void showMcpServerChangeToast(
-                target,
-                t('settings.mcpServers.toast.addedMany', '{{count}} servers added', {
-                  count: addedServers.length
-                })
-              )
-            }}
+            onAdded={added}
             onCancel={() => setStep(null)}
           />
         ) : step?.kind === 'variable' ? (

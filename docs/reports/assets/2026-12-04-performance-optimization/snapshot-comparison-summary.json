@@ -1,0 +1,257 @@
+{
+  "method": "Median of repetitions per case, measured in the original artifact; no full-app RSS inference.",
+  "medians": [
+    {
+      "provider": "claude",
+      "count": 1000,
+      "implementation": "after-cached",
+      "elapsedMs": 0.017958000000362517,
+      "heapEndDeltaMiB": 0.00150299072265625
+    },
+    {
+      "provider": "claude",
+      "count": 1000,
+      "implementation": "after-cold",
+      "elapsedMs": 1.3077080000002752,
+      "heapEndDeltaMiB": 1.2419815063476562
+    },
+    {
+      "provider": "claude",
+      "count": 1000,
+      "implementation": "before",
+      "elapsedMs": 3.646875000000364,
+      "heapEndDeltaMiB": 2.6112442016601562
+    },
+    {
+      "provider": "claude",
+      "count": 10000,
+      "implementation": "after-cached",
+      "elapsedMs": 0.021124999999301508,
+      "heapEndDeltaMiB": 0.00138092041015625
+    },
+    {
+      "provider": "claude",
+      "count": 10000,
+      "implementation": "after-cold",
+      "elapsedMs": 7.866041999999652,
+      "heapEndDeltaMiB": 8.639228820800781
+    },
+    {
+      "provider": "claude",
+      "count": 10000,
+      "implementation": "before",
+      "elapsedMs": 16.87408300000061,
+      "heapEndDeltaMiB": 21.60352325439453
+    },
+    {
+      "provider": "claude",
+      "count": 100000,
+      "implementation": "after-cached",
+      "elapsedMs": 0.024416999999630207,
+      "heapEndDeltaMiB": 0.00138092041015625
+    },
+    {
+      "provider": "claude",
+      "count": 100000,
+      "implementation": "after-cold",
+      "elapsedMs": 88.41020800000024,
+      "heapEndDeltaMiB": 16.14795684814453
+    },
+    {
+      "provider": "claude",
+      "count": 100000,
+      "implementation": "before",
+      "elapsedMs": 210.57625000000007,
+      "heapEndDeltaMiB": 78.16149139404297
+    },
+    {
+      "provider": "codex",
+      "count": 1000,
+      "implementation": "after-cached",
+      "elapsedMs": 0.025958000000002812,
+      "heapEndDeltaMiB": 0.00150299072265625
+    },
+    {
+      "provider": "codex",
+      "count": 1000,
+      "implementation": "after-cold",
+      "elapsedMs": 1.3298750000000155,
+      "heapEndDeltaMiB": 1.2753143310546875
+    },
+    {
+      "provider": "codex",
+      "count": 1000,
+      "implementation": "before",
+      "elapsedMs": 3.2710409999999968,
+      "heapEndDeltaMiB": 2.62750244140625
+    },
+    {
+      "provider": "codex",
+      "count": 10000,
+      "implementation": "after-cached",
+      "elapsedMs": 0.022917000000006738,
+      "heapEndDeltaMiB": 0.00138092041015625
+    },
+    {
+      "provider": "codex",
+      "count": 10000,
+      "implementation": "after-cold",
+      "elapsedMs": 9.364000000000033,
+      "heapEndDeltaMiB": 7.261436462402344
+    },
+    {
+      "provider": "codex",
+      "count": 10000,
+      "implementation": "before",
+      "elapsedMs": 26.662916999999993,
+      "heapEndDeltaMiB": 19.6683349609375
+    },
+    {
+      "provider": "codex",
+      "count": 100000,
+      "implementation": "after-cached",
+      "elapsedMs": 0.024249999999483407,
+      "heapEndDeltaMiB": 0.00138092041015625
+    },
+    {
+      "provider": "codex",
+      "count": 100000,
+      "implementation": "after-cold",
+      "elapsedMs": 102.25054200000068,
+      "heapEndDeltaMiB": 3.1324081420898438
+    },
+    {
+      "provider": "codex",
+      "count": 100000,
+      "implementation": "before",
+      "elapsedMs": 270.33679200000006,
+      "heapEndDeltaMiB": 85.82131958007812
+    },
+    {
+      "provider": "muse",
+      "count": 1000,
+      "implementation": "after-cached",
+      "elapsedMs": 0.01824999999917054,
+      "heapEndDeltaMiB": 0.00150299072265625
+    },
+    {
+      "provider": "muse",
+      "count": 1000,
+      "implementation": "after-cold",
+      "elapsedMs": 1.0878329999995913,
+      "heapEndDeltaMiB": 1.123992919921875
+    },
+    {
+      "provider": "muse",
+      "count": 1000,
+      "implementation": "before",
+      "elapsedMs": 2.3411660000001575,
+      "heapEndDeltaMiB": 2.3412246704101562
+    },
+    {
+      "provider": "muse",
+      "count": 10000,
+      "implementation": "after-cached",
+      "elapsedMs": 0.014250000000174623,
+      "heapEndDeltaMiB": 0.00138092041015625
+    },
+    {
+      "provider": "muse",
+      "count": 10000,
+      "implementation": "after-cold",
+      "elapsedMs": 8.390083999998751,
+      "heapEndDeltaMiB": 7.1402435302734375
+    },
+    {
+      "provider": "muse",
+      "count": 10000,
+      "implementation": "before",
+      "elapsedMs": 21.245582999999897,
+      "heapEndDeltaMiB": 17.99431610107422
+    },
+    {
+      "provider": "muse",
+      "count": 100000,
+      "implementation": "after-cached",
+      "elapsedMs": 0.02375000000029104,
+      "heapEndDeltaMiB": 0.00138092041015625
+    },
+    {
+      "provider": "muse",
+      "count": 100000,
+      "implementation": "after-cold",
+      "elapsedMs": 97.78408300000046,
+      "heapEndDeltaMiB": 2.94830322265625
+    },
+    {
+      "provider": "muse",
+      "count": 100000,
+      "implementation": "before",
+      "elapsedMs": 240.99683299999924,
+      "heapEndDeltaMiB": 45.77549743652344
+    },
+    {
+      "provider": "opencode",
+      "count": 1000,
+      "implementation": "after-cached",
+      "elapsedMs": 0.019041000000470376,
+      "heapEndDeltaMiB": 0.0015106201171875
+    },
+    {
+      "provider": "opencode",
+      "count": 1000,
+      "implementation": "after-cold",
+      "elapsedMs": 1.1849590000001626,
+      "heapEndDeltaMiB": 1.237274169921875
+    },
+    {
+      "provider": "opencode",
+      "count": 1000,
+      "implementation": "before",
+      "elapsedMs": 2.9345000000002983,
+      "heapEndDeltaMiB": 2.8189315795898438
+    },
+    {
+      "provider": "opencode",
+      "count": 10000,
+      "implementation": "after-cached",
+      "elapsedMs": 0.017917000000124972,
+      "heapEndDeltaMiB": 0.0013885498046875
+    },
+    {
+      "provider": "opencode",
+      "count": 10000,
+      "implementation": "after-cold",
+      "elapsedMs": 9.068707999999788,
+      "heapEndDeltaMiB": 8.194244384765625
+    },
+    {
+      "provider": "opencode",
+      "count": 10000,
+      "implementation": "before",
+      "elapsedMs": 23.928499999999985,
+      "heapEndDeltaMiB": 22.384017944335938
+    },
+    {
+      "provider": "opencode",
+      "count": 100000,
+      "implementation": "after-cached",
+      "elapsedMs": 0.024750000000494765,
+      "heapEndDeltaMiB": 0.0013885498046875
+    },
+    {
+      "provider": "opencode",
+      "count": 100000,
+      "implementation": "after-cold",
+      "elapsedMs": 108.36116699999911,
+      "heapEndDeltaMiB": 13.339469909667969
+    },
+    {
+      "provider": "opencode",
+      "count": 100000,
+      "implementation": "before",
+      "elapsedMs": 275.62508399999933,
+      "heapEndDeltaMiB": 65.49674987792969
+    }
+  ]
+}

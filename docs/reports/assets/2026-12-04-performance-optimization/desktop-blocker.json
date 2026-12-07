@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-04",
+  "action": "Hidden isolated Electron packaged App profile",
+  "automaticReview": {
+    "attempts": 2,
+    "result": "Rejected",
+    "reason": "The automatic permission approval review did not finish before its deadline"
+  },
+  "sandboxAttempt": "Process failed to launch (Playwright Electron.launch)",
+  "startedApp": false,
+  "leftoverTemporaryProfileRemoved": true,
+  "rssMeasured": false,
+  "userApprovalAlreadyPresent": true
+}

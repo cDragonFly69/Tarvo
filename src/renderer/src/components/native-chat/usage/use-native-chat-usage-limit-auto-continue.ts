@@ -5,7 +5,10 @@ import { callStructuredAgentSession } from '@/runtime/native-chat/requests/struc
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import { useNow } from '@/lib/window-activity/use-now'
-import { AGENT_SESSION_USAGE_LIMIT_AUTO_CONTINUE_RUNTIME_CAPABILITY } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-create-capabilities'
+import {
+  AGENT_SESSION_USAGE_LIMIT_AUTO_CONTINUE_RUNTIME_CAPABILITY,
+  AGENT_SESSION_USAGE_LIMIT_CONTINUE_CHOICE_RUNTIME_CAPABILITY
+} from '../../../../../shared/agent-session/lifecycle/operations/agent-session-create-capabilities'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   isNativeChatUsageLimitCutSchedulable,
@@ -39,6 +42,10 @@ export function useNativeChatUsageLimitAutoContinue(
     AGENT_SESSION_USAGE_LIMIT_AUTO_CONTINUE_RUNTIME_CAPABILITY
   )
   const feed = useMemo(() => getStructuredAgentSessionStatusFeed(target), [target])
+  const choiceCapability = useStructuredAgentSessionHostCapabilityState(
+    target,
+    AGENT_SESSION_USAGE_LIMIT_CONTINUE_CHOICE_RUNTIME_CAPABILITY
+  )
   const turnItemId = cut?.turnItemId
   const limited = turnItemId !== undefined
   // An unknown reset still gets one once the chat moves accounts, so every cut listens.
@@ -87,6 +94,30 @@ export function useNativeChatUsageLimitAutoContinue(
   )
   useNow(60_000, capability === 'supported' && cutState !== undefined && schedulable)
   const [cancelling, setCancelling] = useState(false)
+  const setEnabled = useCallback(
+    (enabled: boolean) => {
+      if (cancelling || turnItemId === undefined || choiceCapability !== 'supported') {
+        return
+      }
+      setCancelling(true)
+      void callStructuredAgentSession(target, 'agentSession.cancelUsageLimitContinue', {
+        sessionId,
+        turnItemId,
+        resetsAt: resetsAt ?? 0,
+        cancelled: !enabled
+      })
+        .catch(() => {
+          toast.error(
+            translate(
+              'components.native-chat.usageLimitAutoContinue.changeFailed',
+              "Couldn't change automatic continuation. Try again."
+            )
+          )
+        })
+        .finally(() => setCancelling(false))
+    },
+    [cancelling, turnItemId, choiceCapability, target, sessionId, resetsAt]
+  )
   const cancel = useCallback(() => {
     // Read the feed now: the schedule may have changed since this row last rendered.
     if (
@@ -114,22 +145,42 @@ export function useNativeChatUsageLimitAutoContinue(
       .finally(() => setCancelling(false))
   }, [cancelling, readCutState, target, sessionId, turnItemId, resetsAt])
   const auto = useMemo<NativeChatUsageLimitAutoContinueState | null>(() => {
-    const kind =
-      capability === 'supported'
-        ? nativeChatUsageLimitAutoContinueKind(cutState, {
-            schedulable,
-            localHost: target.kind === 'local'
-          })
-        : null
-    if (kind === null || continueAt === undefined) {
+    if (capability !== 'supported' || !limited) {
       return null
     }
-    return kind === 'scheduled'
-      ? { kind, resetsAt: continueAt, cancelDisabled: cancelling, cancel }
-      : { kind }
-  }, [capability, continueAt, cutState, schedulable, target.kind, cancelling, cancel])
+    const choice =
+      choiceCapability === 'supported' ? { setEnabled, changeDisabled: cancelling } : {}
+    const kind = nativeChatUsageLimitAutoContinueKind(cutState, {
+      schedulable,
+      localHost: target.kind === 'local',
+      canChoose: choiceCapability === 'supported'
+    })
+    if (kind === null) {
+      // Even before the host publishes a schedule (or when reset time is unknown, e.g. <1% reserve pause),
+      // keep the auto-continue vs manual toggle available whenever the host supports the choice.
+      return choiceCapability === 'supported' ? { kind: 'off', ...choice } : null
+    }
+    if (kind === 'scheduled' && continueAt === undefined) {
+      return choiceCapability === 'supported' ? { kind: 'waiting', ...choice } : null
+    }
+    return kind === 'scheduled' && continueAt !== undefined
+      ? { kind, resetsAt: continueAt, cancelDisabled: cancelling, cancel, ...choice }
+      : { kind: kind === 'scheduled' ? 'waiting' : kind, ...choice }
+  }, [
+    capability,
+    limited,
+    continueAt,
+    cutState,
+    schedulable,
+    target.kind,
+    cancelling,
+    cancel,
+    choiceCapability,
+    setEnabled
+  ])
   const unavailable = nativeChatUsageLimitAutoContinueUnavailable(capability, cutState, {
-    localHost: target.kind === 'local'
+    localHost: target.kind === 'local',
+    canChoose: choiceCapability === 'supported'
   })
   return useMemo(
     () => ({

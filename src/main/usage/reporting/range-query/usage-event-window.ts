@@ -30,12 +30,16 @@ export function usageEventsInWindow<T extends { timestamp: string; worktreeId: s
 ): T[] {
   const start = Date.parse(window.sinceTime)
   const end = Date.parse(window.untilTime)
-  return sessions
-    .flatMap((session) => session.usageEvents ?? [])
-    .filter((event) => {
+  const events: T[] = []
+  for (const session of sessions) {
+    for (const event of session.usageEvents ?? []) {
       const time = Date.parse(event.timestamp)
-      return time >= start && time < end && (scope === 'all' || event.worktreeId !== null)
-    })
+      if (time >= start && time < end && (scope === 'all' || event.worktreeId !== null)) {
+        events.push(event)
+      }
+    }
+  }
+  return events
 }
 
 export function usageHourlyPoints<
@@ -44,24 +48,22 @@ export function usageHourlyPoints<
 >(
   events: readonly TEvent[],
   window: UsageTimeWindow,
-  aggregate: (events: TEvent[]) => TPoint[],
+  aggregate: (events: readonly TEvent[], dayFor: (event: TEvent) => string) => TPoint[],
   empty: Omit<TPoint, 'day'>
 ): UsageHourlyPoint<TPoint>[] {
   const start = Date.parse(window.sinceTime)
   const end = Date.parse(window.untilTime)
-  const points = new Map(
-    aggregate(
-      events.map((event) => ({
-        ...event,
-        day: new Date(
-          start + Math.floor((Date.parse(event.timestamp) - start) / HOUR_MS) * HOUR_MS
-        ).toISOString()
-      }))
-    ).map(({ day, ...point }) => [day, point])
-  )
-  const result: UsageHourlyPoint<TPoint>[] = []
+  const hours: string[] = []
   for (let cursor = start; cursor < end; cursor += HOUR_MS) {
-    const hour = new Date(cursor).toISOString()
+    hours.push(new Date(cursor).toISOString())
+  }
+  const dayFor = (event: TEvent): string => {
+    const index = Math.floor((Date.parse(event.timestamp) - start) / HOUR_MS)
+    return hours[index] ?? new Date(start + index * HOUR_MS).toISOString()
+  }
+  const points = new Map(aggregate(events, dayFor).map(({ day, ...point }) => [day, point]))
+  const result: UsageHourlyPoint<TPoint>[] = []
+  for (const hour of hours) {
     result.push({ ...(points.get(hour) ?? empty), hour })
   }
   return result

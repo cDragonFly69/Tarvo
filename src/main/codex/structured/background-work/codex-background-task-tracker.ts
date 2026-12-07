@@ -67,6 +67,16 @@ export class CodexBackgroundTaskTracker {
     return this.terminalStops === 'supported'
   }
 
+  allStopTargets(): { taskIds: string[]; unsupportedProcesses: boolean } {
+    return {
+      taskIds: [
+        ...this.executions.workingChildren().map((child) => child.agentThreadId),
+        ...this.commands.tasks().map((task) => task.id)
+      ],
+      unsupportedProcesses: this.commands.holdsProcess && !this.stopsTerminals
+    }
+  }
+
   /** Starts one probe once a command has a process ID; unknown results permit retry. */
   beginTerminalStopProbe(): boolean {
     if (this.terminalStops !== 'unknown' || !this.commands.holdsProcess) {

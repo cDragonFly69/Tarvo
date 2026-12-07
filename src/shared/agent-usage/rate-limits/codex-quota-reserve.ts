@@ -1,0 +1,1 @@
+export const CODEX_QUOTA_RESERVE_PERCENT = 1

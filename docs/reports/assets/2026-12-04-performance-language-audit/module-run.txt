@@ -1,0 +1,15 @@
+Measured parser 1000, repetition 1
+Measured parser 1000, repetition 2
+Measured parser 1000, repetition 3
+Measured parser 10000, repetition 1
+Measured parser 10000, repetition 2
+Measured parser 10000, repetition 3
+Measured parser 100000, repetition 1
+Measured parser 100000, repetition 2
+Measured parser 100000, repetition 3
+Measured chat 512, repetition 1
+Measured chat 512, repetition 2
+Measured chat 512, repetition 3
+Measured chat 8192, repetition 1
+Measured chat 8192, repetition 2
+Measured chat 8192, repetition 3

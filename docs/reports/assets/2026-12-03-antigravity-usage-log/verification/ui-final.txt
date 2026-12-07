@@ -1,0 +1,27 @@
+Command: node docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs
+{
+  "startedUtc": "2026-12-04T13:25:21.621637+00:00",
+  "finishedUtc": "2026-12-04T13:25:30.289676+00:00",
+  "command": [
+    "node",
+    "docs/reports/assets/2026-12-03-antigravity-usage-log/verify-ui.mjs"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 8.669,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+{"passed":true,"checks":["new runtime record appears without manually refreshing; unknown fields remain unreported","provider failure retains successful provider records and surfaces error","Antigravity joins token overview","unknown-only Antigravity usage shows missing record count, never a fabricated zero total","known tokens without cost are marked unpriced, never displayed as $0","tracking can be enabled directly from usage log tab"],"errors":[],"missingResources":[],"browserClosed":true}
+

@@ -1,0 +1,128 @@
+Command: timeout 60 /private/tmp/dravion-orca-toolchain/node_modules/@pnpm/exe.darwin-arm64/pnpm run verify:computer-native
+{
+  "startedUtc": "2026-12-06T09:43:54.184843+00:00",
+  "finishedUtc": "2026-12-06T09:44:08.777529+00:00",
+  "command": [
+    "timeout",
+    "60",
+    "/private/tmp/dravion-orca-toolchain/node_modules/@pnpm/exe.darwin-arm64/pnpm",
+    "run",
+    "verify:computer-native"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "DEVELOPER_DIR": "/Applications/Xcode.app/Contents/Developer"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 14.593,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+$ node config/scripts/runtime-verification/desktop-transport/verify-computer-native.mjs
+[computer-native] macOS Swift renderer/provider tests
+Building for debugging...
+[Pre-planning 1 / 124]
+[Planning deferred tasks]
+[33 / 64]
+[34 / 65] TavroComputerUseMacOSCore
+[45 / 142]
+[51 / 142]
+[56 / 142]
+[58 / 142]
+[64 / 142]
+[67 / 142]
+[74 / 142]
+[77 / 142]
+[79 / 142]
+[80 / 142]
+[91 / 142]
+[94 / 142]
+[96 / 142]
+[111 / 142] TavroComputerUseMacOSCore
+[122 / 143] TavroComputerUseMacOSCore
+[122 / 143] tavro-computer-use-macos-product
+[128 / 156] TavroComputerUseMacOSCore
+[135 / 157]
+[137 / 157]
+[140 / 169]
+[142 / 169]
+[146 / 169]
+[153 / 169] TavroComputerUseMacOSTests-product
+[158 / 169] tavro-computer-use-macos-product
+[161 / 169] TavroComputerUseMacOSTests-product
+[165 / 169] tavro-computer-use-macos-product
+[167 / 169] tavro-computer-use-macos-product
+Build complete! (11.09秒)
+Test Suite 'All tests' started at 2026-12-06 17:44:08.087.
+Test Suite 'TavroComputerUseMacOSTests.xctest' started at 2026-12-06 17:44:08.089.
+Test Suite 'AgentConnectionRequestLoopTests' started at 2026-12-06 17:44:08.089.
+Test Case '-[TavroComputerUseMacOSTests.AgentConnectionRequestLoopTests testReleasesARequestsAutoreleasedObjectsBeforeTheNextRequest]' started.
+Test Case '-[TavroComputerUseMacOSTests.AgentConnectionRequestLoopTests testReleasesARequestsAutoreleasedObjectsBeforeTheNextRequest]' passed (0.001 seconds).
+Test Suite 'AgentConnectionRequestLoopTests' passed at 2026-12-06 17:44:08.091.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AuthenticatedConnectionHangupMonitorTests' started at 2026-12-06 17:44:08.091.
+Test Case '-[TavroComputerUseMacOSTests.AuthenticatedConnectionHangupMonitorTests testStartReportsHangupQueuedAfterSuccessfulSetup]' started.
+Test Case '-[TavroComputerUseMacOSTests.AuthenticatedConnectionHangupMonitorTests testStartReportsHangupQueuedAfterSuccessfulSetup]' passed (0.000 seconds).
+Test Suite 'AuthenticatedConnectionHangupMonitorTests' passed at 2026-12-06 17:44:08.091.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'BackgroundInputTransportTests' started at 2026-12-06 17:44:08.091.
+Test Case '-[TavroComputerUseMacOSTests.BackgroundInputTransportTests testTypedTextRidesTheKeyDownOnly]' started.
+Test Case '-[TavroComputerUseMacOSTests.BackgroundInputTransportTests testTypedTextRidesTheKeyDownOnly]' passed (0.045 seconds).
+Test Suite 'BackgroundInputTransportTests' passed at 2026-12-06 17:44:08.136.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.045 (0.045) seconds
+Test Suite 'StandardRoleDescriptionsTests' started at 2026-12-06 17:44:08.136.
+Test Case '-[TavroComputerUseMacOSTests.StandardRoleDescriptionsTests testAppWordingIsNotStandard]' started.
+Test Case '-[TavroComputerUseMacOSTests.StandardRoleDescriptionsTests testAppWordingIsNotStandard]' passed (0.000 seconds).
+Test Case '-[TavroComputerUseMacOSTests.StandardRoleDescriptionsTests testDescriptionSharedBySubrolesOfOneRoleIsKeptUnlessTheRoleOwnsIt]' started.
+Test Case '-[TavroComputerUseMacOSTests.StandardRoleDescriptionsTests testDescriptionSharedBySubrolesOfOneRoleIsKeptUnlessTheRoleOwnsIt]' passed (0.000 seconds).
+Test Case '-[TavroComputerUseMacOSTests.StandardRoleDescriptionsTests testEnglishSubroleDescriptionStaysTheSame]' started.
+Test Case '-[TavroComputerUseMacOSTests.StandardRoleDescriptionsTests testEnglishSubroleDescriptionStaysTheSame]' passed (0.000 seconds).
+Test Case '-[TavroComputerUseMacOSTests.StandardRoleDescriptionsTests testLocalizedStandardSubroleReadsInEnglish]' started.
+Test Case '-[TavroComputerUseMacOSTests.StandardRoleDescriptionsTests testLocalizedStandardSubroleReadsInEnglish]' passed (0.000 seconds).
+Test Case '-[TavroComputerUseMacOSTests.StandardRoleDescriptionsTests testLocalizedStaticTextInlinesItsValue]' started.
+Test Case '-[TavroComputerUseMacOSTests.StandardRoleDescriptionsTests testLocalizedStaticTextInlinesItsValue]' passed (0.000 seconds).
+Test Suite 'StandardRoleDescriptionsTests' passed at 2026-12-06 17:44:08.137.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'TrustedTavroApplicationTests' started at 2026-12-06 17:44:08.137.
+Test Case '-[TavroComputerUseMacOSTests.TrustedTavroApplicationTests testLegacyTavroBundlesRemainTrusted]' started.
+Test Case '-[TavroComputerUseMacOSTests.TrustedTavroApplicationTests testLegacyTavroBundlesRemainTrusted]' passed (0.000 seconds).
+Test Case '-[TavroComputerUseMacOSTests.TrustedTavroApplicationTests testTavroProductionAndDevelopmentBundlesCanUseTheComputerUseSidecar]' started.
+Test Case '-[TavroComputerUseMacOSTests.TrustedTavroApplicationTests testTavroProductionAndDevelopmentBundlesCanUseTheComputerUseSidecar]' passed (0.000 seconds).
+Test Case '-[TavroComputerUseMacOSTests.TrustedTavroApplicationTests testUnrelatedApplicationsRemainUntrusted]' started.
+Test Case '-[TavroComputerUseMacOSTests.TrustedTavroApplicationTests testUnrelatedApplicationsRemainUntrusted]' passed (0.000 seconds).
+Test Suite 'TrustedTavroApplicationTests' passed at 2026-12-06 17:44:08.138.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'TavroComputerUseMacOSTests.xctest' passed at 2026-12-06 17:44:08.138.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.047 (0.048) seconds
+Test Suite 'All tests' passed at 2026-12-06 17:44:08.138.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.047 (0.051) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+[computer-native] Linux portal file tests
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+OK
+[computer-native] Linux keyboard synthesis tests
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.320s
+
+OK
+[computer-native] skip Linux provider imports
+[computer-native] skip Linux accessibility bus tests
+[computer-native] skip Windows provider handshake
+[computer-native] macOS helper app bundle and signature
+

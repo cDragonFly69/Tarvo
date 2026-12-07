@@ -37,15 +37,12 @@ import {
 } from './root-surfaces/app-root-surface-settings'
 import type { FloatingWorkspacePanelState } from '../components/floating-terminal/workspace/use-floating-workspace-panel'
 import type { OnboardingGate } from './startup/use-onboarding-and-feature-tips'
-import { useCodeMode } from '../components/code-mode/code-project-session'
 
 const QuickOpen = lazy(() => import('../components/file-actions/quick-open/QuickOpen'))
 const WorkspaceCleanupDialog = lazy(
   () => import('../components/workspace-cleanup/WorkspaceCleanupDialog')
 )
-const StatusBar = lazy(() =>
-  import('../components/status-bar/StatusBar').then((module) => ({ default: module.StatusBar }))
-)
+import { T3UsageModalHost } from '../components/stats/t3-code/T3UsageModal'
 const SetupGuideModal = lazy(() => import('../components/setup-guide/SetupGuideModal'))
 const FeatureWallModal = lazy(() => import('../components/feature-wall/FeatureWallModal'))
 const FeatureTipsModal = lazy(() => import('../components/feature-tips/FeatureTipsModal'))
@@ -126,8 +123,6 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
   // Subscribe only to consumed settings so unrelated preferences cannot rerender every overlay.
   const voiceEnabled = useAppStore(selectAppRootSurfaceVoiceEnabled)
   const petEnabled = useAppStore(selectAppRootSurfacePetEnabled)
-  const statusBarVisible = useAppStore((s) => s.statusBarVisible)
-  const nativeCodeVisible = useCodeMode((s) => s.visible && s.session?.executionHostId === 'local')
   const persistedUIReady = useAppStore((s) => s.persistedUIReady)
   const petVisible = useAppStore((s) => s.petVisible)
   const dictationState = useAppStore((s) => s.dictationState)
@@ -161,22 +156,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
           </OverlayBoundary>
         </Suspense>
       ) : null}
-      {statusBarVisible && !nativeCodeVisible ? (
-        <Suspense
-          fallback={
-            <div className="h-6 min-h-[24px] shrink-0 border-t border-border bg-[var(--bg-titlebar,var(--card))]" />
-          }
-        >
-          <OverlayBoundary
-            boundaryId="overlay.status-bar"
-            resetKey={activeView}
-            title={t('auto.App.2e8ff36f94', 'The status bar hit an error.')}
-            description={t('auto.App.8a023cea1f', 'Retry the status bar to remount its controls.')}
-          >
-            <StatusBar floatingTerminalOpen={floatingWorkspace.open} />
-          </OverlayBoundary>
-        </Suspense>
-      ) : null}
+      <T3UsageModalHost />
       {/* Keep Create in the entry bundle so a stale lazy chunk cannot strand users. */}
       {activeModal === 'new-workspace-composer' ? (
         <ModalBoundary boundaryId="modal.new-workspace-composer" resetKey>

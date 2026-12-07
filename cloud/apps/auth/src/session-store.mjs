@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
+import { sessionKeyBytes } from './session-key.mjs'
 
 const MINUTE = 60_000
 const ACCESS_TTL = 15 * MINUTE
@@ -104,10 +105,7 @@ export class SessionStore {
   #now
 
   constructor({ filename, sessionKey, now = Date.now }) {
-    this.#key = Buffer.from(sessionKey)
-    if (this.#key.byteLength < 32) {
-      throw new Error('AUTH_SESSION_KEY must contain at least 32 bytes')
-    }
+    this.#key = sessionKeyBytes(sessionKey)
     this.#now = now
     this.#db = new DatabaseSync(filename, {
       enableForeignKeyConstraints: true,
@@ -132,6 +130,10 @@ export class SessionStore {
 
   close() {
     this.#db.close()
+  }
+
+  checkReadiness() {
+    this.#db.prepare('SELECT id FROM auth_users LIMIT 1').get()
   }
 
   #transaction(operation) {

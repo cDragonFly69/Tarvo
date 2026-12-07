@@ -1,0 +1,39 @@
+Command: node docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs
+{
+  "startedUtc": "2026-12-05T12:35:02.606589+00:00",
+  "finishedUtc": "2026-12-05T12:35:04.912409+00:00",
+  "command": [
+    "node",
+    "docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 240,
+  "elapsedSeconds": 2.306,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+{
+  "viewport": {
+    "width": 1440,
+    "height": 960
+  },
+  "checks": [],
+  "passed": false,
+  "error": "browserType.launch: Executable doesn't exist at /Users/dragonfly/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝\n    at start (/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs:90:30)\n    at async file:///Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs:119:24",
+  "cleanupErrors": [],
+  "remainingSupervisors": [],
+  "temporaryRemoved": true
+}
+

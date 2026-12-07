@@ -91,8 +91,7 @@ export function primaryAgentCatalogEntries(): AgentCatalogEntry[] {
       label: translate('auto.lib.agent.catalog.dsh_label', 'DeepSeek Harness'),
       cmd: 'dsh-tui',
       searchAliases: ['deepseek', 'dsh', 'dst', 'deepseek harness'],
-      // Why: Tavro launches the community dsh-TUI; DeepSeek's site installs only `dsh`, and the unscoped npm `dsh-tui` is a dead prototype.
-      homepageUrl: 'https://github.com/ccch1mneyyy/dsh-TUI#quick-start'
+      homepageUrl: 'https://github.com/deepseek-ai/deepseek-harness'
     },
     {
       id: 'qoder',

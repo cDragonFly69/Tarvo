@@ -20,4 +20,11 @@ coverage/
 **/*.tfplan
 **/*.tfstate
 **/*.tfstate.*
+**/*.sqlite
+**/*.sqlite-*
+**/*.db
+**/*.db-*
+**/data/
+**/*.pem
+**/*.key
 

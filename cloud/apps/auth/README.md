@@ -2,6 +2,8 @@
 
 Tavro 运营方部署这份服务，安装桌面或手机客户端的用户只需用自己的 GitHub 账号登录。服务使用 WorkOS AuthKit 核验身份，向桌面或远程主机签发 Tavro 会话。GitHub 仓库集成使用独立的授权。
 
+单主机容器部署、HTTPS 模板、配置检查、持久卷恢复与自动化验收见[部署操作说明](../../deploy/auth/README.md)。Dockerfile 从仓库根构建，使用现有 cloud 锁文件；真实环境文件保存在仓库外。
+
 ## 注册 GitHub 登录
 
 先在 Tavro 控制的 WorkOS 项目选择对应的环境和应用。生产和测试分别登记回调及凭据。在 Branding 中将显示名称设为 Tavro，上传 Tavro 图标，并在生产环境配置托管登录页的自有域名。认证 API 的域名由下面的 `AUTH_ORIGIN` 指定，两项可以使用不同的子域名。[品牌设置](https://workos.com/docs/authkit/branding) · [AuthKit 自定义域名](https://workos.com/docs/custom-domains/authkit)
@@ -39,6 +41,7 @@ pnpm --dir cloud --filter @tavro-cloud/auth start
 
 ```sh
 curl --fail --silent --show-error "$AUTH_ORIGIN/healthz"
+curl --fail --silent --show-error "$AUTH_ORIGIN/readyz"
 curl --fail --silent --show-error "$AUTH_ORIGIN/v1/desktop/auth/clients/tavro-desktop"
 curl --fail --silent --show-error "$AUTH_ORIGIN/v1/desktop/auth/clients/tavro-server"
 ```

@@ -44,6 +44,7 @@ export function buildAntigravityProviders(state: AntigravityAccountState | null)
   const providers: CcSwitchProvider[] = state.accounts.map((account) => ({
     id: `${ANTIGRAVITY_ACCOUNT_PREFIX}${account.id}`,
     name: account.email?.trim() || account.subject?.trim() || 'Google Account',
+    ...(account.avatarUrl !== undefined ? { avatarUrl: account.avatarUrl } : {}),
     current: account.id === activeId,
     authentication: 'official',
     subscription: true,
@@ -54,6 +55,7 @@ export function buildAntigravityProviders(state: AntigravityAccountState | null)
     providers.push({
       id: `${ANTIGRAVITY_ACCOUNT_PREFIX}current`,
       name: current.email?.trim() || current.subject?.trim() || 'Google Account',
+      ...(current.avatarUrl !== undefined ? { avatarUrl: current.avatarUrl } : {}),
       current: true,
       authentication: 'official',
       subscription: true,
@@ -157,7 +159,30 @@ export function useAntigravityProviderSources(enabled: boolean) {
     setRevision((value) => value + 1)
   }, [])
 
-  const mapped = useMemo(() => buildAntigravityProviders(state), [state])
+  /**
+   * antigravity 的模型目录是账号级拉取的（一个账号一份），
+   * 所以这里把它填进每个 provider 的 models。
+   * 之前 providers[].models 被写死成 []，picker 以为“这个来源没有模型”，
+   * 于是 antigravity 除了默认那几个什么都选不了。
+   */
+  const mapped = useMemo(() => {
+    const built = buildAntigravityProviders(state)
+    if (models.length === 0) {
+      return built
+    }
+    const catalogModels = models.map((entry) => ({
+      id: entry.id,
+      label: entry.label,
+      reasoningLevels: (entry.efforts ?? []).map((effort) => effort.value)
+    }))
+    return {
+      ...built,
+      providers: built.providers.map((provider) => ({
+        ...provider,
+        models: catalogModels
+      }))
+    }
+  }, [state, models])
   const modelCatalog = useMemo(
     () => ({ models, loading: modelsLoading, error: modelsError, refresh }),
     [models, modelsLoading, modelsError, refresh]

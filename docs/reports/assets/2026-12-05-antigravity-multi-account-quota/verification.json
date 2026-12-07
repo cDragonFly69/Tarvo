@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-05",
+  "branch": "tavro-main",
+  "node": "v24.22.3",
+  "pnpm": "12.18.0",
+  "targetedTests": {
+    "files": 4,
+    "passed": 30,
+    "failed": 0,
+    "durationMs": 615
+  },
+  "scopedChecks": {
+    "format": {
+      "exitCode": 0
+    },
+    "lint": {
+      "exitCode": 0
+    },
+    "diff-whitespace": {
+      "exitCode": 0
+    }
+  },
+  "sourceHashesMatch": true,
+  "gate": {
+    "changedFiles": 1189,
+    "total": 49,
+    "passed": 22,
+    "failed": 27,
+    "seconds": 56,
+    "typesPassed": ["node", "web", "cli", "bot-evals"],
+    "relatedTestsPassed": 61,
+    "unrelatedTestsFailed": 16,
+    "taskSourceDiagnostics": 0
+  },
+  "build": {
+    "exitCode": 0,
+    "timings": ["5.21s", "82ms", "15.06s"]
+  },
+  "liveSmoke": {
+    "startedAt": "2026-12-05T15:10:13.341Z",
+    "realCli": true,
+    "vaultWritten": false,
+    "accounts": [
+      {
+        "account": "account-1",
+        "active": false,
+        "status": "ok",
+        "elapsedMs": 8757,
+        "failureKind": null,
+        "windows": [
+          {
+            "name": "Gemini Models · Five Hour Limit Remaining",
+            "usedPercent": 0,
+            "windowMinutes": 300
+          },
+          {
+            "name": "Gemini Models · Weekly Limit Remaining",
+            "usedPercent": 100,
+            "windowMinutes": 10080
+          },
+          {
+            "name": "Claude and GPT models · Five Hour Limit Remaining",
+            "usedPercent": 0,
+            "windowMinutes": 300
+          },
+          {
+            "name": "Claude and GPT models · Weekly Limit Remaining",
+            "usedPercent": 100,
+            "windowMinutes": 10080
+          }
+        ]
+      },
+      {
+        "account": "account-2",
+        "active": true,
+        "status": "ok",
+        "elapsedMs": 6893,
+        "failureKind": null,
+        "windows": [
+          {
+            "name": "Gemini Models · Five Hour Limit Remaining",
+            "usedPercent": 25.7638156414032,
+            "windowMinutes": 300
+          },
+          {
+            "name": "Gemini Models · Weekly Limit Remaining",
+            "usedPercent": 27.70405411720276,
+            "windowMinutes": 10080
+          },
+          {
+            "name": "Claude and GPT models · Five Hour Limit Remaining",
+            "usedPercent": 0,
+            "windowMinutes": 300
+          },
+          {
+            "name": "Claude and GPT models · Weekly Limit Remaining",
+            "usedPercent": 0,
+            "windowMinutes": 10080
+          }
+        ]
+      }
+    ],
+    "selectionUnchanged": true,
+    "nativeCredentialUnchanged": true,
+    "passed": true,
+    "quotaDirectoriesCleaned": true
+  },
+  "ui": {
+    "states": ["updated", "fetching", "network-error"],
+    "themes": ["dark", "light"],
+    "fixtureWidthCssPx": 480,
+    "fixtureContentHeightCssPx": 760,
+    "screenshots": 6,
+    "visuallyInspected": true,
+    "fixtureServerStopped": true
+  },
+  "installed": false,
+  "committed": false,
+  "pushed": false,
+  "platformCoverage": {
+    "macOS": "real CLI and rendered fixtures",
+    "Linux": "no live verification",
+    "Windows": "no live verification"
+  }
+}

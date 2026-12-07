@@ -1,0 +1,140 @@
+import { once } from 'node:events'
+import { createServer } from 'node:http'
+import { afterEach, expect, it } from 'vitest'
+import { CcSwitchProtocolBridge } from './cc-switch-protocol-bridge'
+import type { ResolvedCcSwitchProvider } from './cc-switch-provider'
+
+const servers: ReturnType<typeof createServer>[] = []
+const bridges: CcSwitchProtocolBridge[] = []
+afterEach(async () => {
+  for (const bridge of bridges.splice(0)) {
+    await bridge.close()
+  }
+  for (const server of servers.splice(0)) {
+    server.closeAllConnections()
+    await new Promise<void>((resolve) => server.close(() => resolve()))
+  }
+})
+
+async function listen(server: ReturnType<typeof createServer>): Promise<string> {
+  servers.push(server)
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const address = server.address()
+  if (!address || typeof address === 'string') {
+    throw new Error('Missing fixture address')
+  }
+  return `http://127.0.0.1:${address.port}`
+}
+
+async function route(baseURL: string) {
+  const bridge = new CcSwitchProtocolBridge()
+  bridges.push(bridge)
+  await bridge.start()
+  const provider: ResolvedCcSwitchProvider = {
+    authentication: 'api',
+    app: 'claude',
+    providerId: 'fixture',
+    name: 'Fixture',
+    baseURL,
+    model: 'test-model',
+    protocol: 'anthropic',
+    key: 'synthetic-source-secret',
+    bearer: false,
+    identity: 'fixture',
+    endpointIdentity: 'fixture',
+    reasoningLevels: []
+  }
+  return bridge.register(provider)
+}
+
+const body = JSON.stringify({
+  model: 'test-model',
+  messages: [{ role: 'user', content: 'fixture' }]
+})
+
+it('keeps provider credentials behind an authenticated loopback route and rejects browser origins and forged hosts', async () => {
+  const seen: { key?: string; body: string }[] = []
+  const base = await listen(
+    createServer(async (request, response) => {
+      let text = ''
+      for await (const chunk of request) {
+        text += chunk
+      }
+      seen.push({ key: request.headers['x-api-key']?.toString(), body: text })
+      response.writeHead(400, { 'content-type': 'application/json' })
+      response.end('upstream rejected synthetic-source-secret')
+    })
+  )
+  const endpoint = await route(base)
+  expect(endpoint.key).not.toBe('synthetic-source-secret')
+  const url = `${endpoint.baseURL}/v1/messages`
+  const rejectedHeaders: Record<string, string>[] = [
+    {},
+    { 'x-api-key': 'wrong' },
+    { 'x-api-key': endpoint.key, origin: 'https://example.com' },
+    { 'x-api-key': endpoint.key, host: 'example.com' }
+  ]
+  for (const headers of rejectedHeaders) {
+    const response = await fetch(url, { method: 'POST', headers, body })
+    expect(response.status).toBe(401)
+    await response.text()
+  }
+  expect(seen).toEqual([])
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'x-api-key': endpoint.key },
+    body
+  })
+  expect(response.status).toBe(400)
+  const error = await response.text()
+  expect(error).toContain('[redacted]')
+  expect(error).not.toContain('synthetic-source-secret')
+  expect(error).not.toContain(endpoint.key)
+  expect(seen).toEqual([{ key: 'synthetic-source-secret', body }])
+})
+
+it('refuses credential redirects and aborts upstream when the native client disconnects', async () => {
+  let redirected = false
+  const target = await listen(
+    createServer((_request, response) => {
+      redirected = true
+      response.end()
+    })
+  )
+  const received = Promise.withResolvers<void>()
+  const disconnected = Promise.withResolvers<void>()
+  const upstream = await listen(
+    createServer(async (request, response) => {
+      let text = ''
+      for await (const chunk of request) {
+        text += chunk
+      }
+      if (JSON.parse(text).model === 'redirect') {
+        response.writeHead(307, { location: `${target}/stolen` }).end()
+        return
+      }
+      response.on('close', () => disconnected.resolve())
+      response.writeHead(200, { 'content-type': 'text/event-stream' })
+      response.write(': waiting\n\n')
+      received.resolve()
+    })
+  )
+  const endpoint = await route(upstream)
+  const url = `${endpoint.baseURL}/v1/messages`
+  const headers = { 'x-api-key': endpoint.key }
+  const redirect = await fetch(url, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ model: 'redirect' })
+  })
+  expect(redirect.status).toBe(502)
+  await redirect.text()
+  expect(redirected).toBe(false)
+  const abort = new AbortController()
+  const response = await fetch(url, { method: 'POST', headers, body, signal: abort.signal })
+  await received.promise
+  abort.abort()
+  await response.body?.cancel().catch(() => undefined)
+  await disconnected.promise
+})

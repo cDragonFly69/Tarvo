@@ -84,9 +84,15 @@ test('binds CC Switch routes on a real reader worker without exposing credential
     const catalogSource = await client.modelCatalogSource(route, dbPath)
     expect(catalogSource).toEqual({
       app: 'codex',
+      protocol: 'responses',
       baseURL: 'https://worker.synthetic.invalid/v1',
       key: 'fixture-worker-credential',
       bearer: true,
+      identity: expect.stringMatching(/^[a-f0-9]{64}$/)
+    })
+    await expect(client.modelCatalogSource({ ...route, app: 'claude' }, dbPath)).resolves.toEqual({
+      ...catalogSource,
+      app: 'claude',
       identity: expect.stringMatching(/^[a-f0-9]{64}$/)
     })
     await expect(client.modelCatalogSource(route, join(directory, 'missing.db'))).rejects.toThrow(

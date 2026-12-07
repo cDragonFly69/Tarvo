@@ -1,0 +1,30 @@
+{
+  "files": [
+    "src/main/antigravity/native-credential-codec.ts",
+    "src/main/antigravity/google-userinfo-identity.ts",
+    "src/main/antigravity/native-account-service.ts",
+    "src/main/antigravity/native-account-store.ts",
+    "src/shared/agent-accounts/antigravity/antigravity-account-types.ts",
+    "src/main/runtime/rpc/methods/accounts/antigravity-accounts.ts",
+    "src/shared/cc-switch/cc-switch-types.ts",
+    "src/renderer/src/components/tavro-profiles/TavroProfileAvatar.tsx",
+    "src/renderer/src/components/settings/accounts/providers/AntigravityAgyAccountRows.tsx",
+    "src/renderer/src/components/native-chat/session/options/controls/use-antigravity-provider-sources.ts",
+    "src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx",
+    "src/renderer/src/components/status-bar/usage/provider-quota-ring-accounts.ts",
+    "src/renderer/src/components/status-bar/usage/ProviderQuotaPopoverCard.tsx",
+    "src/renderer/src/components/status-bar/usage/ProviderQuotaRing.tsx",
+    "src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.tsx",
+    "src/main/antigravity/native-account-profiles.ts",
+    "src/main/antigravity/native-account-profiles.test.ts",
+    "src/main/antigravity/native-account-store.test.ts",
+    "src/main/antigravity/native-account-state.ts",
+    "src/renderer/src/components/provider-accounts/GoogleAccountAvatars.fixture.tsx"
+  ],
+  "realIndexSha256": "7609eef8729eb5906967ae0659ddc81e5dcf8344c5ee8b25a55427d03176a0ac",
+  "passed": false,
+  "base": "2f4594dae10542b964036fbef96242215ce8ed13",
+  "exitCode": 1,
+  "realIndexUnchanged": true,
+  "temporaryRemoved": true
+}

@@ -9,7 +9,7 @@ import type {
   TranslationResult,
   TranslationSource,
   TranslationState
-} from '../../shared/dravion-tools/chat-translation-contract'
+} from '../../shared/tavro-tools/chat-translation-contract'
 
 export type NativeChatTranslationApi = {
   state: () => Promise<TranslationState>

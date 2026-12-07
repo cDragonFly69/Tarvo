@@ -1,0 +1,91 @@
+{
+  "observedAt": "2026-12-04T15:06:07.046905+00:00",
+  "referenceVersion": "2.0.15",
+  "referenceBundleId": "site.pansent.muyu",
+  "referenceAsarSha256": "1bbe9c408e55190279203d2c1ba6a897e8671ba69051307741ff5a3a9a1c345c",
+  "checkout": "/Users/dragonfly/codeproject/Dravion",
+  "head": "8e3e73da8efeae274997305f2f91cbd9254aadb9",
+  "branch": "tavro-main",
+  "environmentSourceFilesAtResume": [
+    {
+      "path": "src/main/agent-environment/agent-environment-cache.ts",
+      "sha256": "6a0d18f360431fd39450454d2b1f201d060ffb61c162f9408b7859aae92f9c31"
+    },
+    {
+      "path": "src/main/agent-environment/agent-environment-network.test.ts",
+      "sha256": "4a9835ad2aa5ba82b268e6ef5771a03f3507691dbb3d72bdd600703604be4cec"
+    },
+    {
+      "path": "src/main/agent-environment/agent-environment-network.ts",
+      "sha256": "9be3c4ee82fbf045ca8c8a94fec936e88ea3a0e97a833aa825ca1a1773b6a24e"
+    },
+    {
+      "path": "src/main/agent-environment/agent-environment-report.ts",
+      "sha256": "01472d73e21cf4a4779179c9e2910455694cca3584b77051380bb631e2210660"
+    },
+    {
+      "path": "src/main/agent-environment/agent-environment-service.test.ts",
+      "sha256": "83d2140921cb54d8ab744022c66482c4dbf235de1e395283768c00c9aab01393"
+    },
+    {
+      "path": "src/main/agent-environment/agent-environment-service.ts",
+      "sha256": "7a31a350ed25e1fc36e8ae926400378a3682cf7fc77493ed08edcb2f899445ef"
+    },
+    {
+      "path": "src/main/agent-environment/system-environment-adapter.ts",
+      "sha256": "4ef5b3b0cf04da1f215047455ec91635e45e8bfeaa2a9d989ecfe76c8a88e981"
+    },
+    {
+      "path": "src/main/agent-environment/system-environment-codec.ts",
+      "sha256": "8e17ffb34d78862c9bead9a769020b3e7c9b58411139288033d3d6ec69ae3db3"
+    },
+    {
+      "path": "src/main/agent-environment/system-environment-journal.ts",
+      "sha256": "421c8726ab1960662d1ec6c7ae06fcfb5509e657cc3985fba1da01f8912cbd8b"
+    },
+    {
+      "path": "src/main/agent-environment/system-environment-transaction.test.ts",
+      "sha256": "438f9692e79a089bbbf96c26429e7d4535e6491161538a69181f5878082512ed"
+    },
+    {
+      "path": "src/main/agent-environment/system-environment-transaction.ts",
+      "sha256": "0cdac4833ab7ec631226134f623a76a5862e63888fe39dc7e381e9a10e8e8639"
+    },
+    {
+      "path": "src/main/agent-environment/system-environment-write-guard.ts",
+      "sha256": "44f0afc6ceabad0056bae485640796a8a2d157f09ce1bed2c79b5e7d8c70c5b5"
+    },
+    {
+      "path": "src/shared/agent-environment/agent-environment-types.ts",
+      "sha256": "1aa26b9fd1d0cf664883f160ba4a336efd3cbfe849bc797f139df482e6202664"
+    },
+    {
+      "path": "src/renderer/src/components/agent-environment/AgentEnvironmentButton.tsx",
+      "sha256": "592e7372f691bce6e69e31fbf3470203df1431a9b0cc79c26f315d2c1cb5939e"
+    },
+    {
+      "path": "src/renderer/src/components/agent-environment/AgentEnvironmentPanel.fixture.tsx",
+      "sha256": "f1a87659ad897b8a4780a8d1bd01a9fb9b5f69e7c8d493b4cc84a503ed5b6cd0"
+    },
+    {
+      "path": "src/renderer/src/components/agent-environment/AgentEnvironmentPanel.tsx",
+      "sha256": "eb8b9c90225cfa80145aaccf4f966883fe73516aba63aab0c7d4fda2160dd2e3"
+    },
+    {
+      "path": "src/renderer/src/components/agent-environment/AgentEnvironmentSheet.tsx",
+      "sha256": "d929664c54d08b757e3eba83cefff153299e8b70d26bf615c1b0eb0de5f6e73e"
+    },
+    {
+      "path": "src/renderer/src/components/agent-environment/AgentEnvironmentSystemChanges.tsx",
+      "sha256": "a1d76d434183bbd2cad48ad1bfb0c6bd5b1529663caa953eb251b800b97e686a"
+    },
+    {
+      "path": "src/renderer/src/components/agent-environment/agent-environment-target.ts",
+      "sha256": "12e7f622310a5f8302c14fcc6094d43e3ebb60b866d6920e171f0f7d6ea4d444"
+    },
+    {
+      "path": "src/renderer/src/components/agent-environment/use-agent-environment.ts",
+      "sha256": "0d6fc876e035ff84c67124954118a5796eab9897854ee645f3710986001a517f"
+    }
+  ]
+}

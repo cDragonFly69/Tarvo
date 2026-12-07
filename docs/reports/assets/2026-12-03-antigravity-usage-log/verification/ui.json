@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": [
+    "new runtime record appears without manually refreshing; unknown fields remain unreported",
+    "provider failure retains successful provider records and surfaces error",
+    "Antigravity joins token overview",
+    "unknown-only Antigravity usage shows missing record count, never a fabricated zero total",
+    "known tokens without cost are marked unpriced, never displayed as $0",
+    "tracking can be enabled directly from usage log tab"
+  ],
+  "errors": [],
+  "missingResources": [],
+  "browserClosed": true
+}

@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "scope": "user-selected Antigravity session; read-only diagnosis",
+  "requested": {
+    "provider": "antigravity",
+    "model": "gemini-4-neon",
+    "effort": "medium"
+  },
+  "submission": {
+    "submittedAt": "2026-12-06T16:09:02.376+08:00",
+    "resolvedAt": "2026-12-06T16:09:06.105+08:00",
+    "dispatchState": "rejected",
+    "rejectionKind": "providerRejected",
+    "diagnostic": "Unknown model ID: gemini-4-neon"
+  },
+  "liveCatalog": {
+    "observedAt": "2026-12-06T16:09:06.048+08:00",
+    "modelIds": ["gemini-4-hydrogen"],
+    "efforts": ["low", "medium", "high", "xhigh"],
+    "configuredModel": "gemini-4-hydrogen",
+    "configuredEffort": "high"
+  },
+  "laterSubmission": {
+    "submittedAt": "2026-12-06T16:13:24.786+08:00",
+    "resolvedAt": "2026-12-06T16:13:24.913+08:00",
+    "dispatchState": "rejected",
+    "diagnostic": "Unknown model ID: gemini-4-neon"
+  },
+  "discoveredCatalog": {
+    "observedAt": "2026-12-06T16:14:01.439+08:00",
+    "modelIds": [
+      "gemini-4-neon",
+      "gemini-4-carbon",
+      "gemini-4-hydrogen",
+      "gemini-pro-orchestrator-neon",
+      "gemini-pro-orchestrator",
+      "gemini-pro-orchestrator-argon",
+      "claude-opus-5-5",
+      "claude-sonnet-5-5"
+    ],
+    "agreesWithRetainedLiveCatalog": false
+  },
+  "journal": {
+    "observedSubmissionCount": 2,
+    "assistantMessageCount": 0,
+    "turnItemCount": 0
+  },
+  "verification": {
+    "databaseOpenedReadOnly": true,
+    "runtimeStartupObserved": true,
+    "productCodeModified": false,
+    "sessionModified": false,
+    "modelRequestsMade": 0,
+    "successfulRetryVerified": false
+  },
+  "limitation": "The retained evidence does not explain why the model catalog changed or establish availability for other accounts or releases."
+}

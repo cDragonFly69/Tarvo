@@ -1,0 +1,30 @@
+Command: timeout 60 python3 docs/reports/assets/2026-12-04-native-codex-cua-ego/verify-packaged-tools.py .dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app
+{
+  "startedUtc": "2026-12-04T07:00:48.984219+00:00",
+  "finishedUtc": "2026-12-04T07:00:56.781433+00:00",
+  "command": [
+    "timeout",
+    "60",
+    "python3",
+    "docs/reports/assets/2026-12-04-native-codex-cua-ego/verify-packaged-tools.py",
+    ".dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 7.797,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+{"passed": true, "app": "/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app", "modelRequests": 0, "guiLaunches": 0, "skills": {"cua-driver": "ba49543391eaf04ce722f19ad56d86519de220249da7e0d2c5187f84f8907b6f", "ego-browser": "09b9cd820b3f2a0df90f896d01c47932ac038e6634fc5cf682875fb452bf91f5"}, "egoLicenseSha256": "39ebdae69c40b84d7830bfee796bfa056ffcbc855e09954589c80bdcf2d397c0"}
+

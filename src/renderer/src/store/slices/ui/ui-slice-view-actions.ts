@@ -137,7 +137,7 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
       set((state) => ({
         activeView: state.previousViewBeforeMobile
       })),
-    closeDravionToolsPage: () => set({ activeView: 'terminal' }),
+    closeTavroToolsPage: () => set({ activeView: 'terminal' }),
     setNewWorkspaceDraft: (draft) => set({ newWorkspaceDraft: draft }),
     clearNewWorkspaceDraft: () => set({ newWorkspaceDraft: null })
   }

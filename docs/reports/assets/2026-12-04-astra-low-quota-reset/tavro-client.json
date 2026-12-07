@@ -1,0 +1,163 @@
+{
+  "startedAt": "2026-12-04T03:20:17.599Z",
+  "finishedAt": "2026-12-04T03:21:02.483Z",
+  "sentAt": "2026-12-04T03:20:27.847Z",
+  "mode": "direct",
+  "requestSent": true,
+  "completed": true,
+  "limits": {
+    "maxNewPrimaryPoints": 4,
+    "maxNewWeeklyPoints": 1,
+    "baselinePrimary": 0,
+    "baselineWeekly": 16,
+    "maxSubagents": 1,
+    "turnTimeoutMs": 90000
+  },
+  "quota": [
+    {
+      "stage": "before",
+      "at": "2026-12-04T03:20:18.217Z",
+      "plan": "plus",
+      "allowed": true,
+      "primary": {
+        "used_percent": 2,
+        "limit_window_seconds": 18000,
+        "reset_after_seconds": 16852,
+        "reset_at": 1796371269
+      },
+      "secondary": {
+        "used_percent": 16,
+        "limit_window_seconds": 604800,
+        "reset_after_seconds": 539194,
+        "reset_at": 1796893611
+      }
+    },
+    {
+      "stage": "presend",
+      "at": "2026-12-04T03:20:27.833Z",
+      "plan": "plus",
+      "allowed": true,
+      "primary": {
+        "used_percent": 2,
+        "limit_window_seconds": 18000,
+        "reset_after_seconds": 16843,
+        "reset_at": 1796371269
+      },
+      "secondary": {
+        "used_percent": 16,
+        "limit_window_seconds": 604800,
+        "reset_after_seconds": 539185,
+        "reset_at": 1796893611
+      }
+    },
+    {
+      "stage": "during",
+      "at": "2026-12-04T03:20:39.689Z",
+      "plan": "plus",
+      "allowed": true,
+      "primary": {
+        "used_percent": 2,
+        "limit_window_seconds": 18000,
+        "reset_after_seconds": 16831,
+        "reset_at": 1796371269
+      },
+      "secondary": {
+        "used_percent": 16,
+        "limit_window_seconds": 604800,
+        "reset_after_seconds": 539173,
+        "reset_at": 1796893611
+      }
+    },
+    {
+      "stage": "immediate",
+      "at": "2026-12-04T03:20:46.559Z",
+      "plan": "plus",
+      "allowed": true,
+      "primary": {
+        "used_percent": 3,
+        "limit_window_seconds": 18000,
+        "reset_after_seconds": 16824,
+        "reset_at": 1796371269
+      },
+      "secondary": {
+        "used_percent": 17,
+        "limit_window_seconds": 604800,
+        "reset_after_seconds": 539166,
+        "reset_at": 1796893611
+      }
+    },
+    {
+      "stage": "settled",
+      "at": "2026-12-04T03:21:02.155Z",
+      "plan": "plus",
+      "allowed": true,
+      "primary": {
+        "used_percent": 3,
+        "limit_window_seconds": 18000,
+        "reset_after_seconds": 16808,
+        "reset_at": 1796371269
+      },
+      "secondary": {
+        "used_percent": 17,
+        "limit_window_seconds": 604800,
+        "reset_after_seconds": 539150,
+        "reset_at": 1796893611
+      }
+    }
+  ],
+  "prompt": "This is a bounded quota test. Work alone; do not spawn agents. Given [{\"id\":\"b\",\"priority\":2},{\"id\":\"a\",\"priority\":2},{\"id\":\"c\",\"priority\":1}], sort by priority descending then ASCII id ascending. Return exactly {\"ids\":[\"a\",\"b\",\"c\"],\"sum\":5050}, where sum is 1+2+...+100. Do not browse, read files, use a shell or write files.",
+  "hiddenAtEnd": true,
+  "appClosed": true,
+  "systemConfigAndAuthUnchanged": true,
+  "errors": [],
+  "identity": {
+    "version": "1.4.214-local.1796287662718.c276d0b22a8a",
+    "packaged": true,
+    "hidden": true
+  },
+  "isolatedProfileVerified": true,
+  "subscriptionRoute": {
+    "app": "codex",
+    "providerId": "account:quota-test",
+    "model": "gpt-6-astra",
+    "effort": "low"
+  },
+  "runtime": [
+    {
+      "id": "01a23f11-4d30-74a1-8dbc-be0284621657",
+      "originator": "tavro_desktop",
+      "cli_version": "0.173.0",
+      "model_provider": "dravion_openai_https",
+      "source": "vscode"
+    }
+  ],
+  "turnContexts": [
+    {
+      "model": "gpt-6-astra",
+      "effort": "low",
+      "turn_id": "01a23f11-611a-7b31-bbd3-984565042448"
+    }
+  ],
+  "requests": [
+    {
+      "responseId": "resp_0810b17da06699c2016b123188512087d0bf6db787c1d5be6a",
+      "usage": {
+        "input_tokens": 10800,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 19,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 10819
+      }
+    }
+  ],
+  "responseCount": 1,
+  "answers": ["{\"ids\":[\"a\",\"b\",\"c\"],\"sum\":5050}"],
+  "passed": true,
+  "toolCalls": [],
+  "screenshotCapturedPrivately": true,
+  "screenshotPublished": false,
+  "screenshotPublicationReason": "Rendered account selector contains the user email; only credential-free structured evidence is exported.",
+  "quotaAttribution": "Account-wide integer readings; concurrent activity and delayed accounting were not isolated.",
+  "stopReason": "Weekly used percent reached 17, one percentage point above the reset-test baseline; no subagent sample was sent."
+}

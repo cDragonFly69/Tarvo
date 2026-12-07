@@ -47,7 +47,7 @@ export type RightSidebarState = {
 export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightSidebarState {
   return {
     rightSidebarOpen: false,
-    rightSidebarWidth: 280,
+    rightSidebarWidth: 300,
     rightSidebarTab: 'explorer',
     rightSidebarExplorerView: 'files',
     rightSidebarRouteRequestId: 0,

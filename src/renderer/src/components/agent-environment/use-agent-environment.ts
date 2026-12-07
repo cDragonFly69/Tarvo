@@ -5,7 +5,9 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { ensureLocalRuntimeCapabilities } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
 import {
   AGENT_ENVIRONMENT_CAPABILITY,
+  AGENT_ENVIRONMENT_SETTINGS_CAPABILITY,
   type AgentEnvironmentAgent,
+  type AgentEnvironmentSettingsSection,
   type AgentEnvironmentStatus
 } from '../../../../shared/agent-environment/agent-environment-types'
 import { errorMessage } from '../../../../shared/errors/error-message'
@@ -22,20 +24,22 @@ type EnvironmentState = {
   error: string | null
 }
 type EnvironmentAction =
-  | { type: 'loading'; initial?: boolean }
+  | { type: 'loading'; initial?: boolean; fresh?: boolean }
   | { type: 'checking' }
   | { type: 'applying'; reportId: string }
   | { type: 'restoring'; id: string }
 type ActionResult = { status?: AgentEnvironmentStatus; error: string | null }
 
-async function environmentCall(
+async function environmentCall<TResult = AgentEnvironmentStatus>(
   target: RuntimeClientTarget,
   method: string,
   params: unknown,
   timeoutMs: number,
   t: Translate,
-  signal?: AbortSignal
-): Promise<AgentEnvironmentStatus> {
+  signal?: AbortSignal,
+  options: { capability?: string; onCapabilities?: (capabilities: readonly string[]) => void } = {}
+): Promise<TResult> {
+  const capability = options.capability ?? AGENT_ENVIRONMENT_CAPABILITY
   const unsupported = (): Error =>
     new Error(
       t('agentEnvironment.unsupported', 'Update Tavro on this host to use environment checks.')
@@ -47,20 +51,21 @@ async function environmentCall(
         t('agentEnvironment.hostUnavailable', 'Could not read this host’s capabilities. Try again.')
       )
     }
-    if (!capabilities.includes(AGENT_ENVIRONMENT_CAPABILITY)) {
+    if (!capabilities.includes(capability)) {
       throw unsupported()
     }
+    options.onCapabilities?.(capabilities)
   }
-  const status = await callRuntimeRpc<AgentEnvironmentStatus>(target, method, params, {
+  const status = await callRuntimeRpc<TResult>(target, method, params, {
     timeoutMs,
     signal,
     wake: true,
     paramsForStatus: (hostStatus) => {
-      if (
-        target.kind === 'environment' &&
-        !hostStatus?.capabilities?.includes(AGENT_ENVIRONMENT_CAPABILITY)
-      ) {
+      if (target.kind === 'environment' && !hostStatus?.capabilities?.includes(capability)) {
         throw unsupported()
+      }
+      if (target.kind === 'environment') {
+        options.onCapabilities?.(hostStatus?.capabilities ?? [])
       }
       return params
     }
@@ -77,7 +82,8 @@ async function performEnvironmentAction({
   signal,
   onStatus,
   onFailure,
-  onChecking
+  onChecking,
+  onCapabilities
 }: {
   target: RuntimeClientTarget
   agent: AgentEnvironmentAgent
@@ -87,14 +93,17 @@ async function performEnvironmentAction({
   onStatus?: (status: AgentEnvironmentStatus) => void
   onFailure?: (error: string) => void
   onChecking?: () => void
+  onCapabilities?: (capabilities: readonly string[]) => void
 }): Promise<ActionResult> {
   const readStatus = (): Promise<AgentEnvironmentStatus> =>
-    environmentCall(target, 'agentEnvironment.status', { agent }, READ_TIMEOUT_MS, t, signal)
+    environmentCall(target, 'agentEnvironment.status', { agent }, READ_TIMEOUT_MS, t, signal, {
+      onCapabilities
+    })
   try {
     if (action.type === 'loading') {
       const cached = await readStatus()
       onStatus?.(cached)
-      if (!action.initial || cached.report || cached.reportError) {
+      if (!action.initial || (!action.fresh && (cached.report || cached.reportError))) {
         return { status: cached, error: null }
       }
       onChecking?.()
@@ -145,9 +154,15 @@ async function performEnvironmentAction({
   }
 }
 
-export function useAgentEnvironment(target: RuntimeClientTarget, agent: AgentEnvironmentAgent) {
+export function useAgentEnvironment(
+  target: RuntimeClientTarget,
+  agent: AgentEnvironmentAgent,
+  freshOnOpen = false
+) {
   const mounted = useRef(false)
+  const generation = useRef(0)
   const busy = useRef(true)
+  const [settingsAvailable, setSettingsAvailable] = useState(false)
   const [state, setState] = useState<EnvironmentState>({
     status: { report: null, restore: null },
     pending: 'loading',
@@ -157,13 +172,20 @@ export function useAgentEnvironment(target: RuntimeClientTarget, agent: AgentEnv
   useEffect(() => {
     const controller = new AbortController()
     mounted.current = true
+    generation.current += 1
     busy.current = true
+    setSettingsAvailable(false)
     void performEnvironmentAction({
       target,
       agent,
-      action: { type: 'loading', initial: true },
+      action: { type: 'loading', initial: true, fresh: freshOnOpen },
       t,
       signal: controller.signal,
+      onCapabilities: (capabilities) => {
+        if (!controller.signal.aborted) {
+          setSettingsAvailable(capabilities.includes(AGENT_ENVIRONMENT_SETTINGS_CAPABILITY))
+        }
+      },
       onStatus: (status) => setState((previous) => ({ ...previous, status })),
       onChecking: () => setState((previous) => ({ ...previous, pending: 'checking' }))
     }).then((result) => {
@@ -179,15 +201,18 @@ export function useAgentEnvironment(target: RuntimeClientTarget, agent: AgentEnv
     })
     return () => {
       mounted.current = false
+      generation.current += 1
       controller.abort()
     }
-  }, [agent, target])
+  }, [agent, target, freshOnOpen])
 
   const run = (action: EnvironmentAction): void => {
     if (busy.current) {
       return
     }
     busy.current = true
+    const owner = generation.current
+    const isCurrent = () => mounted.current && generation.current === owner
     setState((previous) => ({ ...previous, pending: action.type, error: null }))
     void performEnvironmentAction({
       target,
@@ -195,13 +220,13 @@ export function useAgentEnvironment(target: RuntimeClientTarget, agent: AgentEnv
       action,
       t,
       onFailure: (error) => {
-        if (mounted.current) {
+        if (isCurrent()) {
           setState((previous) => ({ ...previous, error }))
         }
       }
     }).then((result) => {
-      busy.current = false
-      if (mounted.current) {
+      if (isCurrent()) {
+        busy.current = false
         setState((previous) => ({
           status: result.status ?? previous.status,
           pending: null,
@@ -213,6 +238,42 @@ export function useAgentEnvironment(target: RuntimeClientTarget, agent: AgentEnv
 
   return {
     ...state,
+    settingsAvailable,
+    openSettings: (section: AgentEnvironmentSettingsSection): void => {
+      if (busy.current || !settingsAvailable || state.status.report?.platform !== 'darwin') {
+        return
+      }
+      busy.current = true
+      const owner = generation.current
+      const isCurrent = () => mounted.current && generation.current === owner
+      setState((previous) => ({ ...previous, pending: 'loading', error: null }))
+      void environmentCall<void>(
+        target,
+        'agentEnvironment.openSettings',
+        { section },
+        READ_TIMEOUT_MS,
+        t,
+        undefined,
+        {
+          capability: AGENT_ENVIRONMENT_SETTINGS_CAPABILITY
+        }
+      )
+        .then(() => {
+          if (isCurrent()) {
+            setState((previous) => ({ ...previous, pending: null }))
+          }
+        })
+        .catch((error: unknown) => {
+          if (isCurrent()) {
+            setState((previous) => ({ ...previous, pending: null, error: errorMessage(error) }))
+          }
+        })
+        .finally(() => {
+          if (isCurrent()) {
+            busy.current = false
+          }
+        })
+    },
     reload: () => run({ type: 'loading' }),
     check: () => run({ type: 'checking' }),
     apply: () => {

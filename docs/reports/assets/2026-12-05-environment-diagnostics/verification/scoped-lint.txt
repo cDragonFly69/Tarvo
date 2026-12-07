@@ -1,0 +1,39 @@
+Command: pnpm exec oxlint src/shared/agent-environment/agent-environment-types.ts src/main/agent-environment/agent-environment-network.ts src/main/agent-environment/agent-environment-cache.ts src/main/agent-environment/agent-environment-report.ts src/main/agent-environment/agent-environment-network.test.ts src/main/agent-environment/agent-environment-service.test.ts src/renderer/src/components/agent-environment/AgentEnvironmentCheckRow.tsx src/renderer/src/components/agent-environment/AgentEnvironmentSystemChanges.tsx src/renderer/src/components/agent-environment/AgentEnvironmentPanel.tsx src/renderer/src/components/agent-environment/AgentEnvironmentPanel.fixture.tsx docs/reports/assets/2026-12-05-environment-diagnostics/verify-ui.mjs
+{
+  "startedUtc": "2026-12-05T12:16:38.465637+00:00",
+  "finishedUtc": "2026-12-05T12:16:39.188725+00:00",
+  "command": [
+    "pnpm",
+    "exec",
+    "oxlint",
+    "src/shared/agent-environment/agent-environment-types.ts",
+    "src/main/agent-environment/agent-environment-network.ts",
+    "src/main/agent-environment/agent-environment-cache.ts",
+    "src/main/agent-environment/agent-environment-report.ts",
+    "src/main/agent-environment/agent-environment-network.test.ts",
+    "src/main/agent-environment/agent-environment-service.test.ts",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentCheckRow.tsx",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentSystemChanges.tsx",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentPanel.tsx",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentPanel.fixture.tsx",
+    "docs/reports/assets/2026-12-05-environment-diagnostics/verify-ui.mjs"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 0.723,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+

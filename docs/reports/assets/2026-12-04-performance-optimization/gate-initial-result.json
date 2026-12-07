@@ -1,0 +1,6 @@
+{
+  "exitCode": 1,
+  "elapsedSeconds": 56.9223316248972,
+  "command": "timeout 900 pnpm check:changed --base=HEAD --timeout=1",
+  "scope": "entire shared working tree, including existing unrelated changes"
+}

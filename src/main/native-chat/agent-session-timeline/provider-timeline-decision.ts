@@ -17,7 +17,7 @@ import type { ProviderTimelineTurnRef } from './provider-timeline-rows'
 import type { ProviderTimelineState } from './provider-timeline-state'
 import type { ProviderTimelineSettlementResolution } from './provider-timeline-writer-resolution'
 import {
-  decideContextUsage,
+  decideUsage,
   decideInput,
   decideSessionEnd,
   decideTurnEnd,
@@ -100,7 +100,8 @@ export function decideProviderTimelineEvent(
     case 'request.subject':
       return decideRequestSubject(input, event)
     case 'context.usage':
-      return decideContextUsage(input, event)
+    case 'turn.usage':
+      return decideUsage(input, event)
     case 'provider.frame':
       return decideFrame(input, event)
     case 'session.ended':

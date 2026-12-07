@@ -8,7 +8,7 @@ import {
 import type {
   TranslationFlags,
   TranslationState
-} from '../../../../../shared/dravion-tools/chat-translation-contract'
+} from '../../../../../shared/tavro-tools/chat-translation-contract'
 import { TranslationSourcePicker } from './TranslationSourcePicker'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'

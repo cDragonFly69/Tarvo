@@ -1,0 +1,70 @@
+Command: node docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs docs/reports/assets/2026-12-05-code-workspace-trust /Users/dragonfly/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+{
+  "startedUtc": "2026-12-05T12:51:33.150753+00:00",
+  "finishedUtc": "2026-12-05T12:51:55.022174+00:00",
+  "command": [
+    "node",
+    "docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs",
+    "docs/reports/assets/2026-12-05-code-workspace-trust",
+    "/Users/dragonfly/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 240,
+  "elapsedSeconds": 21.871,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+{
+  "viewport": {
+    "width": 1440,
+    "height": 960
+  },
+  "checks": [
+    "First open remains restricted; no automatic grant",
+    "Native trust confirmation enables the terminal and removes the restricted banner",
+    "Restarted browser and server preserve native trust in the persistent profile at the same origin",
+    "Another ordinary folder stays untrusted even when the OS reuses the trusted port",
+    "Native trust revocation persists after another server/browser restart",
+    "Occupied saved port fails explicitly and never changes the persisted origin"
+  ],
+  "diagnostics": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Extension `vscode.typescript-language-features` is already registered",
+    "%c  ERR color: #f33 [Extension Host] Extension `vscode.typescript-language-features` is already registered",
+    "%c[Extension Host] %cExtension `vscode.typescript-language-features` is already registered color: blue color: ",
+    "%c  ERR color: #f33 [Extension Host] Extension `vscode.typescript-language-features` is already registered",
+    "%c[Extension Host] %cExtension `vscode.typescript-language-features` is already registered color: blue color: ",
+    "Activating extension 'vscode.typescript-language-features' failed: Not Found.",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "browserVersion": "151.0.7922.34",
+  "firstOrigin": "http://127.0.0.1:52316",
+  "restartedOrigin": "http://127.0.0.1:52316",
+  "otherOrigin": "http://127.0.0.1:52316",
+  "portConflict": "The saved Code workspace address 127.0.0.1:52316 is in use. Close the other Code window or release this port, then retry.",
+  "passed": true,
+  "cleanupErrors": [],
+  "remainingSupervisors": [],
+  "temporaryRemoved": true
+}
+

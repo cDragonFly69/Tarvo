@@ -63,7 +63,6 @@ export async function prepareStructuredChatCliFork(
     !host ||
     !record ||
     !metadata ||
-    !head ||
     record.location.workspaceId !== args.sourceChat.workspaceId ||
     record.location.executionHostId !== LOCAL_EXECUTION_HOST_ID ||
     record.location.wslDistro !== null ||
@@ -73,6 +72,9 @@ export async function prepareStructuredChatCliFork(
     !agentForksConversations(record.provider)
   ) {
     throw new Error('This chat has no saved conversation available on this host.')
+  }
+  if (!head) {
+    throw new Error('This chat has no saved conversation to copy.')
   }
   // A terminal resume can't cut where the rewind did, so it would bring back the undone turns.
   if (

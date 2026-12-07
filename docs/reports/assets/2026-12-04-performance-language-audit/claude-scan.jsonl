@@ -1,0 +1,5 @@
+{"provider":"claude","stage":"scope","sourceCacheReadMs":28.18,"sourceCount":194,"sourceBytes":589729055,"coverage":"persisted-source-cache-paths-only","fullCurrentDiscovery":false,"discoveryExcludedFromScanTiming":true,"writesDisabled":true,"checkpointDisabled":true}
+{"provider":"claude","stage":"cold-empty-cache","scanMs":712.15,"sourceCount":194,"sourceBytes":589729055,"reusedSourceCount":0,"changedSourceCount":0,"aggregateChecksum":"f6dcfa291c71a26353e75d75efbe5615169b173b5853225336a9d3c4253e3d4f"}
+{"provider":"claude","stage":"warm-persisted-cache","scanMs":2.97,"sourceCount":194,"sourceBytes":589729055,"reusedSourceCount":194,"changedSourceCount":0,"aggregateChecksum":"f6dcfa291c71a26353e75d75efbe5615169b173b5853225336a9d3c4253e3d4f"}
+{"provider":"claude","stage":"warm-cold-result","scanMs":2.95,"sourceCount":194,"sourceBytes":589729055,"reusedSourceCount":194,"changedSourceCount":0,"aggregateChecksum":"f6dcfa291c71a26353e75d75efbe5615169b173b5853225336a9d3c4253e3d4f"}
+{"provider":"claude","stage":"verification","inputChangedCount":0,"cacheFileChangedCount":0,"checksumComparable":true,"aggregateChecksumsMatch":true,"numericEqualityAsserted":true}

@@ -1,0 +1,111 @@
+- application:
+  - toolbar:
+    - button "Go Back (⌃-)" [disabled]: 
+    - button "Go Forward (⌃⇧-)" [disabled]: 
+    - listitem:
+      - toolbar:
+        - button "project — Tavro Code"
+  - toolbar "Title actions":
+    - button "Customize Layout...": 
+    - button "Toggle Primary Side Bar (⌘B)" [pressed]: 
+    - button "Toggle Panel (⌘J)" [pressed]: 
+    - button "Toggle Secondary Side Bar (⌥⌘B)" [pressed]: 
+  - menubar:
+    - menuitem "Application Menu"
+  - tablist "Active View Switcher":
+    - tab "Explorer (⇧⌘E)" [expanded] [selected]: 
+    - tab "Search (⇧⌘F)": 
+    - tab "Source Control (⌃⇧G)": 
+    - tab "Run and Debug (⇧⌘D)": 
+    - tab "Extensions (⇧⌘X)": 
+  - toolbar "Manage":
+    - button "Accounts": 
+    - button "Manage": 
+  - heading "Explorer" [level=2]
+  - toolbar "Explorer actions":
+    - button "Views and More Actions...": 
+  - toolbar
+  - 'button "Explorer Section: project" [expanded]':
+    - text: 
+    - 'heading "Explorer Section: project" [level=3]': project
+  - tree "Files Explorer"
+  - button "Outline Section":
+    - text: 
+    - heading "Outline" [level=3]
+  - button "Timeline Section":
+    - text: 
+    - heading "Timeline" [level=3]
+  - main:
+    - toolbar
+    - toolbar "Editor Shortcuts":
+      - button "Show All Commands (Shift+Command+P)": Show All Commands ⇧ ⌘ P
+      - button "Open Settings (Command+,)": Open Settings ⌘ ,
+      - 'button "Toggle Terminal (Control+`)"': "Toggle Terminal ⌃ `"
+  - tablist "Active View Switcher":
+    - tab "Problems (⇧⌘M)": Problems
+    - tab "Output (⇧⌘U)": Output
+    - tab "Debug Console (⇧⌘Y)": Debug Console
+    - 'tab "Terminal (⌃`)" [expanded] [selected]': Terminal
+    - tab "Ports"
+  - toolbar "Terminal actions":
+    - button "Focus Terminal (⌘↓) [⌥] Split Terminal (⌘\\)":  zsh
+    - button "New Terminal (⇧⌘C) [⌥] Split Terminal (⌘\\)":
+      - button "New Terminal (⇧⌘C) [⌥] Split Terminal (⌘\\)": 
+    - button "Launch Profile...": 
+    - button "Split Terminal (⌘\\)": 
+    - button "Kill Terminal": 
+    - button "Views and More Actions...": 
+  - toolbar:
+    - button "Maximize Panel": 
+    - button "Hide Panel (⌘J)": 
+  - 'textbox "Terminal 1, zsh Run the command: Toggle Screen Reader Accessibility Mode for an optimized screen reader experience Use ⌥F1 for terminal accessibility help"'
+  - text: 
+  - tablist "Active View Switcher":
+    - tab "Tavro" [expanded] [selected]
+  - toolbar "Tavro actions"
+  - toolbar:
+    - button "Maximize Secondary Side Bar": 
+    - button "Hide Secondary Side Bar (⌥⌘B)": 
+  - document
+  - status:
+    - button "remote": 
+    - button "No Problems":  0  0
+    - button "No Ports Forwarded":  0
+    - button "Notifications": 
+    - 'button "Layout: U.S."'
+  - alert
+  - alert
+  - iframe
+  - dialog "Workspace Trust":
+    - text:  Workspace Trust
+    - toolbar
+    - toolbar:
+      - button "Open Modal Editor in Main Window": 
+      - button "Maximize Modal Editor": 
+      - button "Close Modal Editor (Escape)": 
+    - text:  You trust this folder All features are enabled because trust has been granted to the workspace.
+    - button "Configure your settings"
+    - text: or
+    - button "learn more"
+    - text: ". In a Trusted Folder You trust the authors of the files in the current folder. All features are enabled:"
+    - list:
+      - listitem:  Tasks are allowed to run
+      - listitem:  Debugging is enabled
+      - listitem:  All workspace settings are applied
+      - listitem:  All enabled extensions are activated
+    - text: "In Restricted Mode You do not trust the authors of the files in the current folder. The following features are disabled:"
+    - list:
+      - listitem:  Tasks are not allowed to run
+      - listitem:  Debugging is disabled
+      - listitem:
+        - text: 
+        - button "99 workspace settings"
+        - text: are not applied
+      - listitem:
+        - text: 
+        - button "10 extensions"
+        - text: are disabled or have limited functionality
+    - text: This folder is trusted via the bolded entries in the trusted folders below. Trusted Folders & Workspaces You trust the following folders, their subfolders, and workspace files. Host Path
+    - list "Trusted Folders & Workspaces":
+      - listitem "/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-code-trust-2avdeb/project on 127.0.0.1:55212, trusted": 127.0.0.1:55212 /private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-code-trust-2avdeb/project
+    - button "Add Folder"

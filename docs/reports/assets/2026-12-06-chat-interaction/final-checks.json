@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-06",
+  "node": "v24.22.3",
+  "checks": [
+    {
+      "command": "timeout 60 node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json",
+      "exitCode": 0,
+      "output": "web-typecheck.txt"
+    },
+    {
+      "command": "timeout 60 pnpm exec oxlint docs/reports/assets/2026-12-06-chat-interaction/build-fixtures.mjs docs/reports/assets/2026-12-06-chat-interaction/verify-conversation.mjs src/renderer/src/components/native-chat/NativeChatConversationFlow.fixture.tsx",
+      "exitCode": 0,
+      "output": "targeted-lint.txt"
+    }
+  ],
+  "scope": "Web typecheck without workspace package rebuild; targeted lint. No repository gate or Electron launch. Empty output files mean no diagnostics."
+}

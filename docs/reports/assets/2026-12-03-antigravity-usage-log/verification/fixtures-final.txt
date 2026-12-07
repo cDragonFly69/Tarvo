@@ -1,0 +1,39 @@
+Command: pnpm fixtures:shot stats/t3-code/T3UsageModal:antigravityTokens stats/t3-code/T3UsageModal:logOverview stats/UsageLogPane:mixed stats/UsageLogPane:updating stats/UsageLogPane:failure --theme both --json --out docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots
+{
+  "startedUtc": "2026-12-04T13:24:24.646105+00:00",
+  "finishedUtc": "2026-12-04T13:24:40.487402+00:00",
+  "command": [
+    "pnpm",
+    "fixtures:shot",
+    "stats/t3-code/T3UsageModal:antigravityTokens",
+    "stats/t3-code/T3UsageModal:logOverview",
+    "stats/UsageLogPane:mixed",
+    "stats/UsageLogPane:updating",
+    "stats/UsageLogPane:failure",
+    "--theme",
+    "both",
+    "--json",
+    "--out",
+    "docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 180,
+  "elapsedSeconds": 15.841,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+$ node config/scripts/component-fixtures/fixtures-shot.mjs stats/t3-code/T3UsageModal:antigravityTokens stats/t3-code/T3UsageModal:logOverview stats/UsageLogPane:mixed stats/UsageLogPane:updating stats/UsageLogPane:failure --theme both --json --out docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots
+[fixtures] starting server (first run takes a few seconds)…
+{"results":[{"id":"stats/t3-code/T3UsageModal:antigravityTokens","theme":"dark","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__t3-code__T3UsageModal--antigravityTokens.dark.png","ms":6820,"pageErrors":[]},{"id":"stats/t3-code/T3UsageModal:antigravityTokens","theme":"light","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__t3-code__T3UsageModal--antigravityTokens.light.png","ms":359,"pageErrors":[]},{"id":"stats/t3-code/T3UsageModal:logOverview","theme":"dark","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__t3-code__T3UsageModal--logOverview.dark.png","ms":298,"pageErrors":[]},{"id":"stats/t3-code/T3UsageModal:logOverview","theme":"light","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__t3-code__T3UsageModal--logOverview.light.png","ms":312,"pageErrors":[]},{"id":"stats/UsageLogPane:mixed","theme":"dark","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__UsageLogPane--mixed.dark.png","ms":166,"pageErrors":[]},{"id":"stats/UsageLogPane:mixed","theme":"light","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__UsageLogPane--mixed.light.png","ms":165,"pageErrors":[]},{"id":"stats/UsageLogPane:updating","theme":"dark","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__UsageLogPane--updating.dark.png","ms":125,"pageErrors":[]},{"id":"stats/UsageLogPane:updating","theme":"light","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__UsageLogPane--updating.light.png","ms":139,"pageErrors":[]},{"id":"stats/UsageLogPane:failure","theme":"dark","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__UsageLogPane--failure.dark.png","ms":115,"pageErrors":[]},{"id":"stats/UsageLogPane:failure","theme":"light","path":"/Users/dragonfly/codeproject/Dravion/docs/reports/assets/2026-12-03-antigravity-usage-log/screenshots/stats__UsageLogPane--failure.light.png","ms":104,"pageErrors":[]}],"totalMs":15527}
+

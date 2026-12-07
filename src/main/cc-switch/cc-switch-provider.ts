@@ -99,33 +99,36 @@ function providerName(value: SqliteRow['name'], key?: string): string {
   return name
 }
 
-function providerProjection(app: CcSwitchApp, row: SqliteRow): CcSwitchProvider {
-  if (typeof row.id !== 'string' || !row.id || row.id.length > 512) {
+function providerProjection(app: CcSwitchApp, row: SqliteRow): CcSwitchProvider | undefined {
+  const sourceApp = row.app_type
+  if (!isCcSwitchApp(sourceApp) || typeof row.id !== 'string' || !row.id || row.id.length > 512) {
     throw new CcSwitchSelectionError('CC Switch contains an invalid provider ID.')
   }
   const safe: CcSwitchProvider = {
-    id: routeId(app, row.id),
+    id: routeId(sourceApp, row.id),
     name: providerName(row.name),
-    current: row.is_current === 1,
+    current: sourceApp === app && row.is_current === 1,
     models: []
   }
   try {
     if (typeof row.settings_config !== 'string') {
       throw new Error('This provider’s configuration is missing or too large.')
     }
-    const parsed = parseCcSwitchSettings(app, row.settings_config, row.category)
+    const parsed = parseCcSwitchSettings(sourceApp, row.settings_config, row.category)
     if (parsed.authentication === 'official') {
-      return { ...safe, authentication: 'official', models: parsed.models }
+      return sourceApp === app
+        ? { ...safe, authentication: 'official', models: parsed.models }
+        : undefined
     }
     const configured = parsed.configuration()
     safe.authentication = 'api'
+    if (app === 'codex' && configured.protocol !== 'responses') {
+      safe.builtinWebSearchUnavailable = true
+    }
     safe.name = providerName(row.name, configured.key)
     safe.models = parsed.models.filter(
       ({ id, label }) => !exposesKey(id, configured.key) && !exposesKey(label, configured.key)
     )
-    if (configured.protocol === 'chat-completions') {
-      safe.cliProtocolNotice = true
-    }
     return safe
   } catch (error) {
     return {
@@ -136,7 +139,11 @@ function providerProjection(app: CcSwitchApp, row: SqliteRow): CcSwitchProvider 
   }
 }
 
-export function listCcSwitchProviders(app: CcSwitchApp, path = databasePath()): CcSwitchProvider[] {
+export function listCcSwitchProviders(
+  app: CcSwitchApp,
+  path = databasePath(),
+  scope: 'client' | 'shared' = 'shared'
+): CcSwitchProvider[] {
   if (!isCcSwitchApp(app)) {
     throw new Error('Unknown CC Switch client.')
   }
@@ -144,21 +151,27 @@ export function listCcSwitchProviders(app: CcSwitchApp, path = databasePath()): 
     const output: CcSwitchProvider[] = []
     const rows = db
       .prepare(`
-      SELECT id, name, is_current, category,
+      SELECT id, app_type, name, is_current, category,
              CASE WHEN length(CAST(settings_config AS BLOB)) <= ? THEN settings_config END AS settings_config
       FROM providers
-      WHERE app_type = ?
-      ORDER BY is_current DESC, sort_index, created_at, id
+      WHERE app_type IN ('claude', 'codex')
+        AND (? = 'shared' OR app_type = ?)
+      ORDER BY (app_type = ?) DESC, is_current DESC, sort_index, created_at, id
       LIMIT ?
     `)
-      .iterate(MAX_SETTINGS_BYTES, app, MAX_PROVIDERS + 1)
+      .iterate(MAX_SETTINGS_BYTES, scope, app, app, MAX_PROVIDERS + 1)
+    let count = 0
     for (const row of rows) {
-      if (output.length === MAX_PROVIDERS) {
+      if (count === MAX_PROVIDERS) {
         throw new CcSwitchSelectionError(
           'The number of CC Switch providers exceeds the read limit.'
         )
       }
-      output.push(providerProjection(app, row))
+      count++
+      const provider = providerProjection(app, row)
+      if (provider) {
+        output.push(provider)
+      }
     }
     return output
   })
@@ -198,15 +211,16 @@ export function resolveCcSwitchCliProvider(
   }
   return readDatabase(path, (db) => {
     const identities = db
-      .prepare('SELECT id FROM providers WHERE app_type = ? LIMIT ?')
-      .all(app, MAX_PROVIDERS + 1)
+      .prepare("SELECT id, app_type FROM providers WHERE app_type IN ('claude', 'codex') LIMIT ?")
+      .all(MAX_PROVIDERS + 1)
     if (identities.length > MAX_PROVIDERS) {
       throw new CcSwitchSelectionError('The number of CC Switch providers exceeds the read limit.')
     }
-    const id = identities.find(
-      ({ id }) => typeof id === 'string' && routeId(app, id) === providerId
-    )?.id
-    if (typeof id !== 'string') {
+    const source = identities.find(
+      ({ id, app_type }) =>
+        typeof id === 'string' && isCcSwitchApp(app_type) && routeId(app_type, id) === providerId
+    )
+    if (!source || typeof source.id !== 'string' || !isCcSwitchApp(source.app_type)) {
       throw new CcSwitchSelectionError('The selected CC Switch provider is no longer available.')
     }
     const row = db
@@ -214,14 +228,14 @@ export function resolveCcSwitchCliProvider(
       SELECT name, category, CASE WHEN length(CAST(settings_config AS BLOB)) <= ? THEN settings_config END AS settings_config
       FROM providers WHERE app_type = ? AND id = ?
     `)
-      .get(MAX_SETTINGS_BYTES, app, id)
+      .get(MAX_SETTINGS_BYTES, source.app_type, source.id)
     if (typeof row?.settings_config !== 'string') {
       throw new CcSwitchSelectionError(
         'The selected provider’s configuration is missing or too large.'
       )
     }
     try {
-      const parsed = parseCcSwitchSettings(app, row.settings_config, row.category)
+      const parsed = parseCcSwitchSettings(source.app_type, row.settings_config, row.category)
       const configuredModel = parsed.models.find((entry) => entry.id === model)
       const common = {
         app,
@@ -234,6 +248,9 @@ export function resolveCcSwitchCliProvider(
           : {})
       }
       if (parsed.authentication === 'official') {
+        if (source.app_type !== app) {
+          throw new Error('Official subscriptions must use their original CLI client.')
+        }
         return {
           ...common,
           authentication: 'official',

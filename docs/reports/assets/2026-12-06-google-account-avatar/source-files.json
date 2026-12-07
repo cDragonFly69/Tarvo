@@ -1,0 +1,82 @@
+[
+  {
+    "path": "src/main/antigravity/native-credential-codec.ts",
+    "sha256": "6f68aa3a0d79690501ec6c303ada2f82e977feeb17a366d73e8da9fc7ca9548d"
+  },
+  {
+    "path": "src/main/antigravity/google-userinfo-identity.ts",
+    "sha256": "d58749e5ad6e2d81e9f2aae0218f66a2ea2a0c9112aa9ad448445a9bd83018f4"
+  },
+  {
+    "path": "src/main/antigravity/native-account-service.ts",
+    "sha256": "5ec693fee9f30f027e0890ec6c7a72f8a7f8003d9e581bab5a57c87fc8251f4a"
+  },
+  {
+    "path": "src/main/antigravity/native-account-store.ts",
+    "sha256": "e1d3d40294da552120cc088037f6ab71f47434ea7f667f6d85bbe8c84afac6a1"
+  },
+  {
+    "path": "src/shared/agent-accounts/antigravity/antigravity-account-types.ts",
+    "sha256": "a28816ac25bf03ae1049afaffb4ba96f7571f0abc8ea5b0055d31371c1d602cc"
+  },
+  {
+    "path": "src/main/runtime/rpc/methods/accounts/antigravity-accounts.ts",
+    "sha256": "be9c5c34989ec54c791fb0fef19d815969aa821c971de0399bda30260d63d1a9"
+  },
+  {
+    "path": "src/shared/cc-switch/cc-switch-types.ts",
+    "sha256": "baa97ed0729639235c0fa8a27de81ba41800baf65b2fe80de92965c2e5381224"
+  },
+  {
+    "path": "src/renderer/src/components/tavro-profiles/TavroProfileAvatar.tsx",
+    "sha256": "a70c4304241ac7542eb6154290fb453b8687c951f31a5aa48e4edda3c7017b54"
+  },
+  {
+    "path": "src/renderer/src/components/settings/accounts/providers/AntigravityAgyAccountRows.tsx",
+    "sha256": "942c291b5352fb4d25836c834f49107892b8a2f07543344e20d7bde265362534"
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/session/options/controls/use-antigravity-provider-sources.ts",
+    "sha256": "48e81f85f0c098e75079fb6cb721e17b3eae13a5bb8738d729c2b16820bfd0f5"
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx",
+    "sha256": "d9c0c6fc0557252e69e45b411cc089fa5eecddb4452581e4d105a788d0cee62f"
+  },
+  {
+    "path": "src/renderer/src/components/status-bar/usage/provider-quota-ring-accounts.ts",
+    "sha256": "7a0a6a95785b57ae1df44e7ba70c8753ec5fb10d5c8dcc742961d40541379877"
+  },
+  {
+    "path": "src/renderer/src/components/status-bar/usage/ProviderQuotaPopoverCard.tsx",
+    "sha256": "cb48105e057ba107de3d9904a49ac0db14cc4d0b19f5b0fa06b831e44ba0bab9"
+  },
+  {
+    "path": "src/renderer/src/components/status-bar/usage/ProviderQuotaRing.tsx",
+    "sha256": "c9cddc26a86368e308f8f6b39cf154902a59737c13a6efb96a7567e0c2f809c0"
+  },
+  {
+    "path": "src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.tsx",
+    "sha256": "338e135064d44c0650743e295a0357c7e5f64c73b93e7c41de061f9c9a43dbe3"
+  },
+  {
+    "path": "src/main/antigravity/native-account-profiles.ts",
+    "sha256": "7cf600543c96e26b388b7529b4ab0441ca20bbb1c6f8e78449cb2dadaadda8cf"
+  },
+  {
+    "path": "src/main/antigravity/native-account-profiles.test.ts",
+    "sha256": "ab609964dee67ee041eafde38f54c9d6b6af1e641ac3d6236334bf469e3c9421"
+  },
+  {
+    "path": "src/main/antigravity/native-account-store.test.ts",
+    "sha256": "5985dc0d20dc392e5b51e5db5e9693cc99651e9a59661a7e0e3775c33f667f57"
+  },
+  {
+    "path": "src/main/antigravity/native-account-state.ts",
+    "sha256": "12e2fa8fd6fe85a20f5d1707bdec207ef98e57db80776a1dd770a7ebaf7ca0df"
+  },
+  {
+    "path": "src/renderer/src/components/provider-accounts/GoogleAccountAvatars.fixture.tsx",
+    "sha256": "834bdd17e7e878a7763ed1929692b330f06dc342d9bc7b5378efd51d136a4928"
+  }
+]

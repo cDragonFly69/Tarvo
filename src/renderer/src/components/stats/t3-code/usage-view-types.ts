@@ -2,6 +2,8 @@
 // Ported from pingdotgg/t3code@34846ca8d66b90e6da7323c447e24c2631e50cf9 (MIT, Copyright 2026 T3 Tools Inc.).
 // See resources/licenses/t3-code/LICENSE and docs/source-provenance.md.
 export interface ProviderTotals {
+  readonly costKnown?: boolean
+  readonly tokensKnown?: boolean
   readonly provider: UsageProviderKind
   readonly costUsd: number
   readonly totalTokens: number
@@ -31,17 +33,25 @@ export function isModelCostUnknown(model: ModelTotals): boolean {
 
 export interface DailyTotals {
   readonly day: string
+  readonly costKnown?: boolean
   readonly costUsd: number
   readonly totalTokens: number
-  readonly byProvider: ReadonlyMap<UsageProviderKind, { costUsd: number; totalTokens: number }>
+  readonly byProvider: ReadonlyMap<
+    UsageProviderKind,
+    { costKnown?: boolean; costUsd: number; totalTokens: number }
+  >
 }
 
 export interface HourlyTotals {
   readonly day: string
   readonly hourStart: string
+  readonly costKnown?: boolean
   readonly costUsd: number
   readonly totalTokens: number
-  readonly byProvider: ReadonlyMap<UsageProviderKind, { costUsd: number; totalTokens: number }>
+  readonly byProvider: ReadonlyMap<
+    UsageProviderKind,
+    { costKnown?: boolean; costUsd: number; totalTokens: number }
+  >
 }
 
 export interface CostQuality {
@@ -67,6 +77,7 @@ export interface SpeedCost {
 }
 
 export interface MergedUsage {
+  readonly costKnown?: boolean
   readonly costUsd: number
   readonly totalTokens: number
   readonly sessions: number

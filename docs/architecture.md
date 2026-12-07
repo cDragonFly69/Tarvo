@@ -1,5 +1,7 @@
 # Dravion 架构：DSH 演进与 v1.2 平台基线
 
+2026-12-05 本机 Code 每个项目 profile 保存首次实际监听的回环端口，同一项目重开沿用该 origin。信任及撤销仍由 Code 原生浏览器持久化存储负责；Tavro 只保存地址，不复制授权记录。端口冲突和损坏状态明确失败，初次并发启动以不覆盖的原子发布选定地址，认证与窗口所有权保持原边界。[实现与验证](reports/2026-12-05-code-workspace-trust.md)
+
 2026-12-01 Agent 环境检测接入现有执行主机 RPC，能力标识为 `agent.environment.v1`。只读检测使用 workspace 权限，配置和还原要求 host-admin；前端只能提交 Agent 和服务端报告／恢复记录 ID，不能提交任意命令、路径或设置。聊天与设置共用同一面板，远端不回退到本机。
 
 报告按主机指纹及 Agent 持久保存，打开不重复联网；应用配置要求15分钟内的报告、当前代理路线及精确原值一致。系统配置由该宿主用户的一份恢复记录串行管理，复用活进程锁，先落盘原值再执行；null表示原本未设置。还原跳过后来手改的字段并保留冲突记录。macOS支持时区／地区／语言配置，其他平台只读；定位服务不自动修改。[实现与验证](reports/2026-12-01-agent-environment.md)
@@ -425,6 +427,8 @@ Agent 与 runner 均无直接公网出口；每个 Pack 有自己的 runner / �
 
 ### Tavro 账号服务
 
+2026-12-06 补齐单实例容器部署。生产配置在创建数据库前统一校验，服务器与部署预检共用同一解析入口；会话密钥约束与存储共用实现。HTTP 服务的启动和有界停止供生产入口与真实 HTTP 冒烟复用。`/readyz` 检查实际 SQLite 表，失败返回 503；身份提供方可用性仍需真实授权验收。Compose 将 SQLite 放在持久卷，容器以普通用户和只读根文件系统运行，仅发布宿主回环端口，由 HTTPS 代理接入。[部署操作说明](../cloud/deploy/auth/README.md)
+
 账号服务采用模块化单体，和客户端放在同一仓库，由 Tavro 运营方独立部署。桌面设置页使用 React 和 TypeScript，Electron 主进程负责登录和会话。后端包 `@tavro-cloud/auth` 使用 JavaScript ES 模块、Node.js 24 和 Hono。一个 Node.js 进程通过 HTTPS 入口对外服务，并将 SQLite 数据库写在持久卷上。[桌面登录入口](../src/main/tavro-profiles/cloud-auth/profile-cloud-service.ts) · [后端启动入口](../cloud/apps/auth/src/server.mjs)
 
 ```mermaid
@@ -441,12 +445,12 @@ flowchart LR
 
 代码按数据归属组织。WorkOS 提供已验证的用户和组织成员关系。Tavro 在 SQLite 保存账号及成员资料的本地副本，并管理自己的会话和批准记录。
 
-| 职责 | 源码入口 |
-| --- | --- |
-| 接入 WorkOS，读取和管理组织成员、邀请 | [身份接入](../cloud/apps/auth/src/authkit.mjs) · [组织操作](../cloud/apps/auth/src/workos-organizations.mjs) |
-| 签发一次性码、轮换与撤销会话、保存短码状态 | [会话存储](../cloud/apps/auth/src/session-store.mjs) · [SQLite 表结构](../cloud/apps/auth/migrations/0001_auth.sql) |
-| 为中继、连接器和唤醒服务签发各自的令牌 | [云服务令牌](../cloud/apps/auth/src/cloud-tokens.mjs) |
-| 配置客户端使用的服务地址，在部署平台注入后端密钥 | [公开部署清单](../src/shared/product/tavro-cloud.json) · [部署说明](../cloud/apps/auth/README.md) |
+| 职责                                             | 源码入口                                                                                                            |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| 接入 WorkOS，读取和管理组织成员、邀请            | [身份接入](../cloud/apps/auth/src/authkit.mjs) · [组织操作](../cloud/apps/auth/src/workos-organizations.mjs)        |
+| 签发一次性码、轮换与撤销会话、保存短码状态       | [会话存储](../cloud/apps/auth/src/session-store.mjs) · [SQLite 表结构](../cloud/apps/auth/migrations/0001_auth.sql) |
+| 为中继、连接器和唤醒服务签发各自的令牌           | [云服务令牌](../cloud/apps/auth/src/cloud-tokens.mjs)                                                               |
+| 配置客户端使用的服务地址，在部署平台注入后端密钥 | [公开部署清单](../src/shared/product/tavro-cloud.json) · [部署说明](../cloud/apps/auth/README.md)                   |
 
 桌面和远程主机共用一套会话规则。一次性码兑换和刷新令牌轮换在 SQLite 事务中完成，组织成员变更按组织在进程内排队。若扩到多个服务实例，会话数据和同一组织的写入顺序都需要在实例间共享。
 

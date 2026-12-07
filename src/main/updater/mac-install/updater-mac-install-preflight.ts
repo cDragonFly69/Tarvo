@@ -22,6 +22,13 @@ export abstract class UpdaterMacInstallPreflight extends UpdaterPackageRecovery 
     teamRestart: TeamUpdateRestartInstallContext | undefined
   } | null = null
 
+  protected isMacStagingDeferredToInstall(): boolean {
+    return (
+      process.platform === 'darwin' &&
+      (this.macTeamDownloadDeferred || this.updateInstallMode === 'supervised-headless-serve')
+    )
+  }
+
   protected beginMacStagedInstallActivityDeferral(
     version: string,
     trigger: UpdateInstallTrigger,
@@ -36,13 +43,13 @@ export abstract class UpdaterMacInstallPreflight extends UpdaterPackageRecovery 
     const attempt = this.macStagedInstallAttempt
     return Boolean(
       attempt &&
-        attempt.trigger !== 'manual' &&
-        !this.canProceedWithInstall(
-          attempt.version,
-          attempt.trigger,
-          attempt.teamRestart,
-          attempt.teamRestart?.retry
-        )
+      attempt.trigger !== 'manual' &&
+      !this.canProceedWithInstall(
+        attempt.version,
+        attempt.trigger,
+        attempt.teamRestart,
+        attempt.teamRestart?.retry
+      )
     )
   }
 

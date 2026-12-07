@@ -43,6 +43,30 @@ afterEach(() => {
 })
 
 describe('protected Antigravity account snapshots', () => {
+  it('persists Google profile photos across restart without rewriting OAuth credentials', async () => {
+    const h = harness()
+    const path = join(dir, 'profile-vault')
+    const store = createEncryptedAntigravityAccountStore(path)
+    const service = new AntigravityAccountService(store, h.backend, Date.now, h.lookupIdentity)
+    await service.addCurrentAccount({ select: true })
+    const before = (await store.read()).accounts[0].credentials
+    h.lookupIdentity.mockResolvedValue({
+      issuer: 'https://accounts.google.com',
+      subject: 'a',
+      email: 'a@example.invalid',
+      avatarUrl: 'https://lh3.googleusercontent.com/a/profile-photo=s96-c'
+    })
+    await service.listAccounts({ refreshProfiles: true })
+    const restarted = new AntigravityAccountService(
+      createEncryptedAntigravityAccountStore(path),
+      h.backend
+    )
+    expect((await restarted.listAccounts()).accounts[0].avatarUrl).toBe(
+      'https://lh3.googleusercontent.com/a/profile-photo=s96-c'
+    )
+    expect((await store.read()).accounts[0].credentials).toBe(before)
+  })
+
   it('saves and selects a new Google login together, retaining the previous account after restart', async () => {
     const h = harness(credential('first', 1))
     const path = join(dir, 'google-login-vault')

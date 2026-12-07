@@ -6,15 +6,15 @@ import {
   type UsageSessionBreakdownIndex
 } from './usage-session-breakdown-index'
 import { mergeUsageDailyAggregates, mergeUsageSessions } from './usage-rollup-merge'
-import {
-  usageDailyAggregateKey,
-  type UsageAttributedEventFields,
-  type UsageDailyAggregate,
-  type UsageLocationBreakdown,
-  type UsageLocationModelBreakdown,
-  type UsageMetricFold,
-  type UsageModelBreakdown,
-  type UsageSession
+import { foldUsageDailyEvent } from './usage-daily-event-rollup'
+import type {
+  UsageAttributedEventFields,
+  UsageDailyAggregate,
+  UsageLocationBreakdown,
+  UsageLocationModelBreakdown,
+  UsageMetricFold,
+  UsageModelBreakdown,
+  UsageSession
 } from './usage-rollup-records'
 
 export type UsageEventAggregationOptions<TEvent, TMetric> = {
@@ -55,24 +55,6 @@ export function createUsageEventAggregation<
       locationBreakdown: [],
       modelBreakdown: [],
       locationModelBreakdown: []
-    }
-  }
-
-  function createEmptyDailyAggregate(event: TEvent): UsageDailyAggregate<TMetric> {
-    return {
-      day: event.day,
-      model: event.model,
-      projectKey: event.projectKey,
-      projectLabel: event.projectLabel,
-      repoId: event.repoId,
-      worktreeId: event.worktreeId,
-      eventCount: 0,
-      inputTokens: 0,
-      cachedInputTokens: 0,
-      outputTokens: 0,
-      reasoningOutputTokens: 0,
-      totalTokens: 0,
-      ...metric.empty()
     }
   }
 
@@ -218,7 +200,10 @@ export function createUsageEventAggregation<
   }
 
   /** Finalization closes the stream and releases its lookup indexes. */
-  function createAccumulator() {
+  function createAccumulator(
+    projection: 'retained' | 'sessions' | 'daily' = 'retained',
+    dayFor: (event: TEvent) => string = (event) => event.day
+  ) {
     const sessionsById = new Map<string, UsageSession<TMetric>>()
     const dailyByKey = new Map<string, UsageDailyAggregate<TMetric>>()
     const breakdownsBySession = new Map<string, UsageSessionBreakdownIndex<TMetric>>()
@@ -229,11 +214,16 @@ export function createUsageEventAggregation<
         throw new Error('Cannot add usage events after finalization')
       }
       const eventMetric = metric.fromEvent(event)
+      foldUsageDailyEvent(dailyByKey, event, eventMetric, metric, dayFor(event))
+      if (projection === 'daily') {
+        return
+      }
       const session = sessionsById.get(event.sessionId) ?? createEmptySession(event)
       if (event.timePrecision === 'session') {
         session.hourlyUnavailable = true
       }
-      const retained = retainedUsageEvent(event, eventMetric)
+      const retained =
+        projection === 'retained' ? retainedUsageEvent(event, eventMetric) : undefined
       if (retained) {
         ;(session.usageEvents ??= []).push(retained)
       }
@@ -266,19 +256,6 @@ export function createUsageEventAggregation<
         eventMetric,
         breakdowns.locationModels
       )
-
-      const dailyKey = usageDailyAggregateKey(event)
-      const daily = dailyByKey.get(dailyKey) ?? createEmptyDailyAggregate(event)
-      if (!dailyByKey.has(dailyKey)) {
-        dailyByKey.set(dailyKey, daily)
-      }
-      daily.eventCount++
-      daily.inputTokens += event.inputTokens
-      daily.cachedInputTokens += event.cachedInputTokens
-      daily.outputTokens += event.outputTokens
-      daily.reasoningOutputTokens += event.reasoningOutputTokens
-      daily.totalTokens += event.totalTokens
-      metric.fold(daily, eventMetric)
     }
 
     function finalize(): UsageEventAggregationResult<TMetric> {
@@ -298,8 +275,12 @@ export function createUsageEventAggregation<
     return { add, finalize }
   }
 
-  function aggregate(events: TEvent[]) {
-    const accumulator = createAccumulator()
+  function aggregate(
+    events: Iterable<TEvent>,
+    projection: 'retained' | 'sessions' | 'daily' = 'retained',
+    dayFor?: (event: TEvent) => string
+  ) {
+    const accumulator = createAccumulator(projection, dayFor)
     for (const event of events) {
       accumulator.add(event)
     }

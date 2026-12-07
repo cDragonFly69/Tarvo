@@ -68,12 +68,14 @@ export function parseAntigravityUsageStdout(
         if (minutes === null) {
           return []
         }
+        const parsedReset = bucket.reset_time ? Date.parse(bucket.reset_time) : Number.NaN
         return [
           {
             name: `${group.name} · ${bucket.name ?? bucket.window}`,
             usedPercent: Math.min(100, Math.max(0, (1 - bucket.remaining_fraction) * 100)),
             windowMinutes: minutes,
-            resetsAt: bucket.reset_time ? Date.parse(bucket.reset_time) : null,
+            // An untouched bucket reports the Unix epoch: its window has not started.
+            resetsAt: Number.isFinite(parsedReset) && parsedReset > 0 ? parsedReset : null,
             resetDescription: null
           }
         ]

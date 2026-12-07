@@ -12,6 +12,8 @@ import { AgentSessionContextUsageSchema } from '../conversation-context/agent-se
 import { AgentSessionTurnUsageSchema } from '../conversation-context/agent-session-turn-usage-schema'
 import { AgentJournalThreadGoalStateSchema } from './agent-session-journal-thread-goal-schema'
 import { AgentSessionFailureFactSchema } from '../failures/agent-session-failure-fact-schema'
+import { AgentSessionModelSelectionFrameSchema } from '../options/agent-session-model-selection-schema'
+import { AgentJournalTextBlockSchema } from './agent-session-journal-text-block-schema'
 import { knownTags, openDiscriminatedUnion } from './agent-session-journal-open-union'
 import { SubagentEntry } from './agent-session-journal-subagent-schema'
 import { AgentJournalApprovalSubjectSchema } from './agent-session-journal-approval-subject-schema'
@@ -39,13 +41,7 @@ const ProviderCallId = z
 /** Skip unknown block types, but reject malformed payloads of known types. */
 const Block = openDiscriminatedUnion(
   z.discriminatedUnion('type', [
-    z.object({
-      type: z.literal('text'),
-      text: z.string(),
-      presentation: z.string().optional(),
-      tone: z.string().optional(),
-      providerFrame: ProviderFrame.optional()
-    }),
+    AgentJournalTextBlockSchema,
     // JSON.stringify drops input: undefined, so persisted canonical calls may omit it.
     z.object({
       type: z.literal('tool-call'),
@@ -239,6 +235,7 @@ const KnownItemBody = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('status'),
     text: z.string(),
+    modelSelection: AgentSessionModelSelectionFrameSchema.optional(),
     presentation: z.string().optional(),
     contextClear: z
       .object({

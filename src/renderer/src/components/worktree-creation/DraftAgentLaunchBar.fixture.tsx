@@ -8,6 +8,30 @@ const SAMPLE_WORKSPACES: readonly DraftAgentWorkspaceChoice[] = [
 
 const noop = (): void => {}
 
+export const deepSeekHarness = defineFixture({
+  width: 760,
+  render: () => (
+    <div className="bg-background p-4">
+      <DraftAgentLaunchBarView
+        projectName="Dravion"
+        repoIsGit
+        codeMode="current-workspace"
+        availableModes={['current-workspace', 'new-independent-task']}
+        agent="dsh"
+        availableAgents={['claude', 'codex', 'dsh']}
+        workspaces={SAMPLE_WORKSPACES}
+        targetWorktreeId="wt-main"
+        parentWorktreeId={null}
+        baseBranchLabel="main"
+        onSelectMode={noop}
+        onSelectAgent={noop}
+        onSelectTargetWorktree={noop}
+        onSelectParentWorktree={noop}
+      />
+    </div>
+  )
+})
+
 export const gitProjectIndependent = defineFixture({
   width: 760,
   render: () => (

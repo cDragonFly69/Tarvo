@@ -1,0 +1,11 @@
+{
+  "checkedAtUtc": "2026-12-06T11:22:02.962218+00:00",
+  "readOnly": true,
+  "app": "/Applications/Tavro.app",
+  "version": "1.4.214-local.1796554605602.da337b1a0415",
+  "bundleVersion": "1.4.214-local.1796554605602.da337b1a0415",
+  "appAsarSha256": "406625a9ecde9bbcb411701ba66548a491779a9964e54def7b6ab78fa361bb2d",
+  "recordedVersion": "1.4.214-local.1796550460151.da337b1a0415",
+  "recordedAppAsarSha256": "d961cd033bde8944fa9968986e776bb3a8b458e6c9b262f112ffd765b34f7cc9",
+  "matchesRecordedInstallation": false
+}

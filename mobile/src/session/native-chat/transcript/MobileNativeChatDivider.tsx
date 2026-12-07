@@ -32,6 +32,9 @@ export const mobileNativeChatDividerStyles = themedStyleSheet(() => ({
     backgroundColor: colors.borderSubtle
   },
   dividerLabel: {
+    flexShrink: 1,
+    maxWidth: '80%',
+    textAlign: 'center',
     color: colors.textMuted,
     fontSize: typography.metaSize
   }

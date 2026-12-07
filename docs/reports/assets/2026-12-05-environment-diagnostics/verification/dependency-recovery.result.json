@@ -1,0 +1,36 @@
+{
+  "startedUtc": "2026-12-05T11:59:18.883824+00:00",
+  "finishedUtc": "2026-12-05T11:59:19.648287+00:00",
+  "command": [
+    "pnpm",
+    "install",
+    "--offline",
+    "--frozen-lockfile",
+    "--ignore-scripts",
+    "--store-dir",
+    "/Users/dragonfly/Library/pnpm/store"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 120,
+  "elapsedSeconds": 0.764,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": true,
+  "isolationRemoved": null,
+  "sha256Before": {
+    "package.json": "6a11c64ddb4a34a832bcdf4a69a6c94b9650ffbe33fa261625765e3610c2d941",
+    "pnpm-lock.yaml": "0705c58c1abeaf9b0bd27cd3356d29bae95348d5a385adb3a02dec0b57dfdbcd",
+    "pnpm-workspace.yaml": "22b73f52e17eb45f96f9e5f3703e5a60545062e54342ded887539273e1414f75"
+  },
+  "sha256After": {
+    "package.json": "6a11c64ddb4a34a832bcdf4a69a6c94b9650ffbe33fa261625765e3610c2d941",
+    "pnpm-lock.yaml": "0705c58c1abeaf9b0bd27cd3356d29bae95348d5a385adb3a02dec0b57dfdbcd",
+    "pnpm-workspace.yaml": "22b73f52e17eb45f96f9e5f3703e5a60545062e54342ded887539273e1414f75"
+  }
+}

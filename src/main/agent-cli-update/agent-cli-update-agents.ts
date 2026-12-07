@@ -81,6 +81,10 @@ const AGENT_CLI_UPDATE_DEFINITIONS: Record<AgentCliUpdateAgent, AgentCliUpdateDe
         ? { runnable: true, args: ['update'] }
         : { runnable: false, command: manualCodexUpdateCommand(realPath) }
   },
+  antigravity: {
+    latest: () => ({ kind: 'antigravity' }),
+    plan: selfUpdate('update')
+  },
   // `grok update` follows the stable channel, which npm's latest tag carries.
   grok: { latest: () => npm('@xai-official/grok'), plan: selfUpdate('update') },
   // `opencode upgrade` stays on the installed major: 1.x ships as opencode-ai, 2.x as @opencode/cli.

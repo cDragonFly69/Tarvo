@@ -1,0 +1,111 @@
+/* Stage & actor layout rules from Obsidian Prism (RMvdesi/obsidian-prism). */
+.ag-cs-crab {
+  position: absolute;
+  right: 6px;
+  bottom: 100%;
+  z-index: 8;
+  width: 104px;
+  height: 72px;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.15s ease;
+}
+
+.ag-cs-crab:not(.ag-cs-dual-stage, [data-ready]) {
+  visibility: hidden;
+}
+
+.ag-cs-dual-stage {
+  position: absolute;
+  inset-inline: 0;
+  width: auto;
+  bottom: calc(100% - 9px);
+  height: 84px;
+  z-index: 22;
+  visibility: visible;
+  pointer-events: none;
+  user-select: none;
+  overflow: visible;
+}
+
+.ag-cs-dual-stage .ag-v2-mascot-actor {
+  position: absolute;
+  inset: auto auto 0 0;
+  width: 96px;
+  height: 84px;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  outline: 0;
+}
+
+.ag-cs-dual-stage .ag-v2-mascot-actor:is(:focus, :focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.ag-cs-dual-stage .ag-v2-mascot-actor::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 44px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: radial-gradient(50% 50% at 50% 50%, #0000006b, #00000029 58%, #0000);
+  pointer-events: none;
+  z-index: 0;
+}
+
+html[data-ag-cs-theme='light'] .ag-cs-dual-stage .ag-v2-mascot-actor::after {
+  background: radial-gradient(50% 50% at 50% 50%, #0f172a33, #0f172a12 58%, #0000);
+}
+
+.ag-cs-dual-stage .ag-v2-mascot-canvas {
+  position: relative;
+  z-index: 1;
+  width: 96px;
+  height: 84px;
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.ag-cs-dual-stage .ag-v2-mini-pile {
+  position: absolute;
+  left: 12px;
+  bottom: 1px;
+  height: 32px;
+  display: none;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.ag-cs-dual-stage .ag-v2-mini-crab-canvas {
+  position: absolute;
+  inset: auto auto 0 0;
+  width: 40px;
+  height: 32px;
+  image-rendering: pixelated;
+  pointer-events: none;
+  transition: transform 0.1s linear;
+}
+
+.ag-cs-dual-stage :is(.ag-v2-mascot-actor, .ag-v2-mini-crab-canvas):is(:active, [data-direct='1']) {
+  transition: none !important;
+  will-change: transform;
+}
+
+.ag-cs-dual-stage
+  :is(.ag-v2-mascot-actor, .ag-v2-mini-crab-canvas):is(:active, [data-dragging='1']) {
+  cursor: grabbing !important;
+}
+
+@container composer-field (width < 20rem) {
+  .ag-cs-dual-stage {
+    display: none;
+  }
+}

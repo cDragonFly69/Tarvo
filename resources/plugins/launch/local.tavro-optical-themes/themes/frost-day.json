@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "base": "light",
+  "tokens": {
+    "--background": "#f2f5fa",
+    "--foreground": "#202b3a",
+    "--editor-surface": "#f2f5fa",
+    "--card": "#ffffff",
+    "--card-foreground": "#202b3a",
+    "--popover": "#ffffff",
+    "--popover-foreground": "#202b3a",
+    "--primary": "#345b91",
+    "--primary-foreground": "#ffffff",
+    "--secondary": "#e4eaf3",
+    "--secondary-foreground": "#202b3a",
+    "--muted": "#e4eaf3",
+    "--muted-foreground": "#596a82",
+    "--accent": "#e4eaf3",
+    "--accent-foreground": "#202b3a",
+    "--border": "#bdc9da",
+    "--input": "#bdc9da",
+    "--ring": "#345b91",
+    "--sidebar": "#ffffff",
+    "--sidebar-foreground": "#202b3a",
+    "--sidebar-border": "#bdc9da",
+    "--chat-inline-code": "#e4eaf3",
+    "--chat-inline-code-foreground": "#202b3a",
+    "--chat-code-block": "#ffffff"
+  },
+  "background": {
+    "path": "images/frost-day.png",
+    "opacity": 0.45,
+    "size": "cover",
+    "position": "center"
+  }
+}

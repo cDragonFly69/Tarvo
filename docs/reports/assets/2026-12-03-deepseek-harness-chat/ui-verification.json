@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "checks": [
+    "agent/AgentLaunchPicker:dropdownDeepSeekHarness (light)",
+    "worktree-creation/DraftAgentLaunchBar:deepSeekHarness (light)",
+    "agent/AgentLaunchPicker:dropdownDeepSeekHarness (dark)",
+    "worktree-creation/DraftAgentLaunchBar:deepSeekHarness (dark)"
+  ],
+  "errors": [],
+  "missing": []
+}

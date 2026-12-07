@@ -22,7 +22,7 @@ import type { NativeChatOptionPickerRequest } from './native-chat-option-picker-
 import { NativeChatModelRoutePicker } from './NativeChatModelRoutePicker'
 import { NativeChatModelIcon } from './NativeChatModelIcon'
 import { agentModelBrand } from './native-chat-model-brand'
-import { NativeChatReasoningCard } from './NativeChatReasoningCard'
+import { NativeChatModelPopoverFooter } from './NativeChatReasoningCard'
 import { NativeChatOptionProviderControl } from './NativeChatProviderField'
 import type { NativeChatSessionOptionPopoverProps } from './native-chat-session-option-popover-props'
 import { useNativeChatPickerFocusReturn } from '../../../composer/focus/native-chat-picker-focus-return'
@@ -33,7 +33,6 @@ import {
   nativeChatPickerAccessibleName,
   preventModelSearchEscape
 } from './NativeChatPickerTrigger'
-import { NativeChatSessionSpeedButton } from './NativeChatSessionSpeedButton'
 import { nativeChatModelRoute } from './native-chat-route-model-choices'
 import {
   selectNativeChatModelOption,
@@ -48,6 +47,7 @@ export function NativeChatSessionOptionPopover(
   const { model, options, pendingIds, ccSwitch } = props
   const [view, setView] = useState<'models' | null>(null)
   const [sourcesOpen, setSourcesOpen] = useState(false)
+  const [pendingEffort, setPendingEffort] = useState<string>('medium')
   const route = ccSwitch.selection?.route
   const nativeValue = model.kind.type === 'select' ? model.kind.currentValue : undefined
   const currentModel = route?.model ?? model.fallbackModel ?? nativeValue
@@ -58,9 +58,10 @@ export function NativeChatSessionOptionPopover(
     selectedClient,
     browsingCurrent
   } = browser
-  const { alternateCatalog, antigravityCatalog, catalog } = browser
+  const { alternateCatalog, codexCatalog, antigravityCatalog, catalog } = browser
   const currentClientApp = ccSwitch.currentClientApp ?? ccSwitch.app
-  const canBrowseSources = ccSwitch.available || currentClientApp === 'antigravity'
+  const canBrowseSources =
+    ccSwitch.available || currentClientApp === 'antigravity' || props.agent === 'dsh'
   const editingCurrentSource =
     browsingCurrent && (!sourceBrowse || sourceBrowse.providerId === route?.providerId)
   const provider = ccSwitch.providers.find((entry) => entry.id === route?.providerId)
@@ -166,9 +167,7 @@ export function NativeChatSessionOptionPopover(
       app,
       model,
       options,
-      browsingCurrent && value === currentModel && effort?.valueSource === 'applied'
-        ? effort.kind.currentValue
-        : undefined,
+      browsingCurrent && effort?.valueSource === 'applied' ? effort.kind.currentValue : undefined,
       supplier.authentication === 'official'
         ? catalog.models.find((entry) => entry.id === value)
         : undefined
@@ -186,6 +185,7 @@ export function NativeChatSessionOptionPopover(
   const refreshSources = () => {
     ccSwitch.refresh()
     alternateCatalog.refresh()
+    codexCatalog.refresh()
     antigravityCatalog.refresh()
     if (currentClientApp === 'antigravity') {
       props.onDemandModels?.(true)
@@ -198,23 +198,33 @@ export function NativeChatSessionOptionPopover(
   const footerReadOnlyReason = editingCurrentSource
     ? (provider?.unavailableReason ??
       (route ? (canChangeCurrentOptions ? null : sourceControls.routeReason) : modelReason))
-    : t('modelRoute.pickModelToAdjustEffort', 'Select a model to adjust its thinking level.')
+    : null
   const providerField =
     canBrowseSources && currentClientApp ? (
       <NativeChatOptionProviderControl
-        control={ccSwitch}
-        alternate={alternateCatalog}
-        antigravity={antigravityCatalog}
-        currentApp={currentClientApp}
-        selectedClient={selectedClient}
-        currentModel={currentModel}
-        modelLabel={modelLabel}
-        sourceLabel={sourceLabel}
-        accessibleName={sourceName}
-        sourceBrowse={sourceBrowse}
-        reason={sourceControls.routeReason}
-        open={sourcesOpen}
-        onOpenChange={setSourcesOpen}
+        {...{
+          control: ccSwitch,
+          alternate: alternateCatalog,
+          codex: codexCatalog,
+          antigravity: antigravityCatalog,
+          currentApp: currentClientApp,
+          selectedClient,
+          currentModel,
+          modelLabel,
+          sourceLabel,
+          accessibleName: sourceName,
+          sourceBrowse,
+          reason: sourceControls.routeReason,
+          open: sourcesOpen,
+          onRefresh: refreshSources,
+          onManageAccount: sourceControls.manageAccount
+        }}
+        onOpenChange={(next) => {
+          setSourcesOpen(next)
+          if (next) {
+            refreshSources()
+          }
+        }}
         onBrowse={async (target) => {
           await browser.selectSource(target, routeFor)
           if (target.app === 'antigravity' && currentClientApp === 'antigravity') {
@@ -223,41 +233,35 @@ export function NativeChatSessionOptionPopover(
           setRequestedOptionId(null)
           setSourcesOpen(false)
         }}
-        onRefresh={refreshSources}
-        onManageAccount={sourceControls.manageAccount}
       />
     ) : undefined
-  const speedToggle =
-    editingCurrentSource && speed ? (
-      <div data-option-id={speed.id}>
-        <NativeChatSessionSpeedButton
-          descriptor={speed}
-          presentation="footer"
-          disabled={ccSwitch.busy || pendingIds.has(model.id) || pendingIds.has(speed.id)}
-          onSet={(value) => set(speed, value)}
-          onAction={speed.action ? () => act(speed) : undefined}
-        />
-      </div>
-    ) : undefined
   const reasoningCard = (
-    <NativeChatReasoningCard
+    <NativeChatModelPopoverFooter
       leading={providerField}
-      trailing={speedToggle}
-      effort={editingCurrentSource ? effort : undefined}
-      compact={modelList}
-      options={
-        editingCurrentSource
-          ? shownOptions.filter((option) => option !== effort && (!modelList || option !== speed))
-          : []
+      editingCurrentSource={editingCurrentSource}
+      effort={effort}
+      speed={speed}
+      pendingEffort={pendingEffort}
+      browsedEfforts={
+        selectedClient === 'antigravity'
+          ? antigravityCatalog.modelCatalog.models
+              .find((m) => m.efforts.length > 0)
+              ?.efforts.map((choice) => choice.value)
+          : undefined
       }
+      modelList={modelList}
+      shownOptions={shownOptions}
       pendingIds={pendingIds}
-      disabled={ccSwitch.busy || pendingIds.has(model.id) || Boolean(provider?.unavailableReason)}
+      busy={ccSwitch.busy}
+      modelId={model.id}
+      providerUnavailable={Boolean(provider?.unavailableReason)}
       disabledReason={footerReadOnlyReason}
-      error={editingCurrentSource ? (ccSwitch.error ?? optionsReason) : null}
+      error={ccSwitch.error ?? optionsReason}
       availabilityMessage={modelEffort.message}
       onRefreshCatalog={
         effortCatalog.error && modelEffort.message ? effortCatalog.refresh : undefined
       }
+      onPendingEffort={setPendingEffort}
       onSet={set}
       onAction={act}
     />
@@ -265,7 +269,7 @@ export function NativeChatSessionOptionPopover(
   const handleStartChat =
     canBrowseSources && selectedClient
       ? async (value: string, supplier?: CcSwitchProvider) => {
-          await browser.startSelectedChat(value, supplier, routeFor)
+          await browser.startSelectedChat(value, supplier, routeFor, pendingEffort)
           close()
         }
       : undefined
@@ -288,7 +292,8 @@ export function NativeChatSessionOptionPopover(
     <NativeChatModelRoutePicker
       key={`${selectedClient}:${sourceBrowse?.providerId ?? route?.providerId ?? 'native'}:${sourceBrowse?.brand ?? ''}`}
       surface="models"
-      catalog={ccSwitch.available && selectedClient !== 'antigravity' ? catalog : undefined}
+      app={selectedClient}
+      catalog={selectedClient && selectedClient !== 'antigravity' ? catalog : undefined}
       antigravityModels={antigravityCatalog.modelCatalog}
       browse={sourceBrowse}
       availableBrands={canBrowseSources ? browser.availableBrands : undefined}
@@ -356,8 +361,8 @@ export function NativeChatSessionOptionPopover(
         sideOffset={10}
         collisionPadding={8}
         className={cn(
-          'flex max-h-(--radix-popover-content-available-height) w-[min(34rem,calc(100vw-1.5rem))] max-w-(--radix-popover-content-available-width) flex-col',
-          modelList && 'h-104'
+          'flex max-h-(--radix-popover-content-available-height) w-[min(32rem,calc(100vw-1.5rem))] max-w-(--radix-popover-content-available-width) flex-col overflow-hidden',
+          modelList && 'h-[28rem]'
         )}
         onEscapeKeyDown={preventModelSearchEscape}
         onOpenAutoFocus={(event) => {

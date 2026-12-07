@@ -1,0 +1,32 @@
+Command: pnpm exec oxlint docs/reports/assets/2026-12-06-google-account-avatar/verify-live-profile.ts docs/reports/assets/2026-12-06-google-account-avatar/live-profile-bootstrap.cjs docs/reports/assets/2026-12-06-google-account-avatar/run-live-profile.mjs docs/reports/assets/2026-12-06-electron-probe-startup/verify-startup.mjs
+{
+  "startedUtc": "2026-12-06T09:11:28.705914+00:00",
+  "finishedUtc": "2026-12-06T09:11:28.817833+00:00",
+  "command": [
+    "pnpm",
+    "exec",
+    "oxlint",
+    "docs/reports/assets/2026-12-06-google-account-avatar/verify-live-profile.ts",
+    "docs/reports/assets/2026-12-06-google-account-avatar/live-profile-bootstrap.cjs",
+    "docs/reports/assets/2026-12-06-google-account-avatar/run-live-profile.mjs",
+    "docs/reports/assets/2026-12-06-electron-probe-startup/verify-startup.mjs"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 0.112,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+

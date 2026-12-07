@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-12-04T18:25:05.391084+00:00",
+  "sourceHashesMatch": true,
+  "uiPassed": true,
+  "buildPassed": true,
+  "targetedTestsPassed": 41,
+  "fullGatePassed": false,
+  "fixtureServerStopped": true,
+  "installed": false,
+  "committed": false
+}

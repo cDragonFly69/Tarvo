@@ -1,11 +1,18 @@
 """Reuse the local signing pipeline with an isolated packaging profile."""
+import argparse
+import os
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-evidence = Path(__file__).resolve().parent
-root = evidence.parents[3]
+parser = argparse.ArgumentParser()
+parser.add_argument('--evidence', type=Path, default=Path(__file__).resolve().parent)
+parser.add_argument('--output', default='.dravion/question-card-app-install/package')
+parser.add_argument('--root', type=Path)
+args = parser.parse_args()
+evidence = args.evidence.resolve()
+root = args.root.resolve() if args.root else evidence.parents[3]
 with tempfile.TemporaryDirectory(prefix='tavro-question-card-package-') as profile:
     result = subprocess.run([
         sys.executable, str(evidence / 'run-check.py'),
@@ -16,8 +23,8 @@ with tempfile.TemporaryDirectory(prefix='tavro-question-card-package-') as profi
         'timeout', '900', 'node',
         'config/scripts/desktop-distribution/macos/build-mac-local.mjs',
         'dir', '--arm64',
-        '--config.directories.output=.dravion/question-card-app-install/package',
+        '--config.directories.output=' + args.output,
         '--config.electronDist=node_modules/electron/dist',
         '--config.mac.timestamp=none', '--publish', 'never',
-    ], cwd=root)
+    ], cwd=root, env={**os.environ, 'TAVRO_DELIVERY_ROOT': str(root)})
 raise SystemExit(result.returncode)

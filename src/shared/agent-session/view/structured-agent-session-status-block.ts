@@ -3,6 +3,7 @@ import {
   claudeModelFallbackText
 } from '../../native-chat/transcript/notices/claude-model-fallback'
 import { AGENT_SESSION_TURN_NOTICE_PRESENTATION } from '../journal/agent-session-turn-notice'
+import { readAgentSessionModelSelection } from '../options/agent-session-model-selection'
 import { readWholeAgentSessionFailureFact } from '../failures/agent-session-failure'
 import type { AgentJournalStatusItem } from '../journal/agent-session-journal-types'
 import type { AgentJournalTurnScope } from '../journal/agent-session-journal-turn-scope'
@@ -30,6 +31,7 @@ export function structuredAgentSessionStatusBlock(
   itemId?: string
 ): NativeChatTextBlock {
   const failure = readWholeAgentSessionFailureFact(body.failure)
+  const modelSelection = readAgentSessionModelSelection(body.modelSelection)
   const tavroStop = readAgentSessionTavroStop(body.tavroStop)
   const automationResult = automationResultNoteOf(body)
   const botContext = botContextNoteOf(body)
@@ -60,6 +62,7 @@ export function structuredAgentSessionStatusBlock(
     ...(body.tone !== undefined ? { tone: body.tone } : modelFallback ? { tone: 'notice' } : {}),
     ...(body.providerFrame ? { providerFrame: body.providerFrame } : {}),
     ...(failure ? { failure } : {}),
+    ...(modelSelection ? { modelSelection } : {}),
     ...(automationResult ? { automationResult } : {}),
     ...(botContext ? { botContext } : {}),
     ...(botMemoryUpdated ? { botMemoryUpdated } : {}),
@@ -80,7 +83,8 @@ export function structuredAgentSessionStatusBlock(
           }
         }
       : {}),
-    ...(failure?.kind === 'usageLimitReached' && turnScope?.kind === 'turn'
+    ...((failure?.kind === 'usageLimitReached' || failure?.kind === 'usageReserveReached') &&
+    turnScope?.kind === 'turn'
       ? { usageLimitTurnItemId: turnScope.turnItemId }
       : {}),
     ...(tavroStop

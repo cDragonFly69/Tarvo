@@ -5,6 +5,11 @@ import { throwIfSignalAborted } from '../../../../shared/concurrency/abort-signa
 import type { AgentSessionThreadGoalChange } from '../../../../shared/agent-session/thread-goals/agent-session-thread-goal-wire'
 import { isCodexAppServerRequestError } from '../../app-server/codex-app-server-request-error'
 import type { CodexSession } from '../session-lifecycle/codex-structured-session-state'
+import { codexDispatchRejection } from '../turns/codex-structured-turn-end-settlement'
+
+export function codexGoalStartsWork(change: AgentSessionThreadGoalChange): boolean {
+  return change.kind === 'set' || (change.kind === 'status' && change.status === 'active')
+}
 
 type CodexThreadGoalRequest = {
   method: 'thread/goal/set' | 'thread/goal/clear'
@@ -65,7 +70,7 @@ function readCodexClearedFlag(response: unknown): boolean | undefined {
 }
 
 export async function changeCodexThreadGoal(
-  session: Pick<CodexSession, 'connection' | 'threadId'>,
+  session: Pick<CodexSession, 'connection' | 'threadId' | 'quotaReserve'>,
   change: AgentSessionThreadGoalChange,
   replacesGoal: boolean,
   timeoutMs: number | undefined,
@@ -75,6 +80,10 @@ export async function changeCodexThreadGoal(
   try {
     for (const request of codexThreadGoalRequests(session.threadId, change, replacesGoal)) {
       throwIfSignalAborted(signal)
+      const quota = codexGoalStartsWork(change) && session.quotaReserve?.reserveFailure()
+      if (quota) {
+        return { ok: false, rejected: codexDispatchRejection(quota).reason }
+      }
       const response = await session.connection.request(request.method, request.params, {
         timeoutMs
       })
@@ -114,9 +123,7 @@ export async function changeCodexThreadGoalWithSettings(
   current: () => boolean
 ): Promise<{ ok: true } | { ok: false; rejected: string }> {
   const generation = session.acquisitionGeneration
-  const startsWork =
-    input.change.kind === 'set' ||
-    (input.change.kind === 'status' && input.change.status === 'active')
+  const startsWork = codexGoalStartsWork(input.change)
   try {
     if (startsWork) {
       const requested = resolvedCodexGoalSettings(session, input.executionOptions)

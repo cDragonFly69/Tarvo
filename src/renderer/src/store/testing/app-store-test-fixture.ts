@@ -22,6 +22,7 @@ import { createWorkspaceSpaceSlice } from '../slices/workspace-cleanup/workspace
 import {
   createClaudeUsageSlice,
   createCodexUsageSlice,
+  createAntigravityUsageSlice,
   createMuseUsageSlice,
   createOpenCodeUsageSlice
 } from '../slices/usage/usage-provider-slices'
@@ -95,6 +96,7 @@ export function createTestStore(
         ...createWorkspaceSpaceSlice(...a),
         ...createClaudeUsageSlice(...a),
         ...createCodexUsageSlice(...a),
+        ...createAntigravityUsageSlice(...a),
         ...createOpenCodeUsageSlice(...a),
         ...createMuseUsageSlice(...a),
         ...createBrowserSlice(...a),

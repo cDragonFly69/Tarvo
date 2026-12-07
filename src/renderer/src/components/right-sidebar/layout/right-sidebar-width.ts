@@ -1,8 +1,11 @@
-export const RIGHT_SIDEBAR_MIN_WIDTH = 220
-export const RIGHT_SIDEBAR_MIN_NON_SIDEBAR_AREA = 320
+export const RIGHT_SIDEBAR_MIN_WIDTH = 300
+/** Dragging the panel narrower than this auto-closes it instead of squishing icons and content. */
+export const RIGHT_SIDEBAR_COLLAPSE_THRESHOLD = 230
+export const RIGHT_SIDEBAR_MIN_NON_SIDEBAR_AREA = 360
 export const RIGHT_SIDEBAR_ABSOLUTE_FALLBACK_MAX_WIDTH = 2000
 /** The activity bar beside the panel when it sits on the side. */
 export const RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH = 40
+const APP_RAIL_WIDTH = 52
 
 export function computeMaxRightSidebarPanelWidth(
   windowWidth: number | null | undefined,
@@ -27,4 +30,27 @@ export function clampRightSidebarPanelWidth(
     computeMaxRightSidebarPanelWidth(windowWidth, renderedExtraWidth),
     Math.max(RIGHT_SIDEBAR_MIN_WIDTH, width)
   )
+}
+
+export function shouldAutoCollapseRightSidebar({
+  windowWidth,
+  leftSidebarOpen,
+  leftSidebarWidth,
+  renderedExtraWidth
+}: {
+  windowWidth: number | null | undefined
+  leftSidebarOpen: boolean
+  leftSidebarWidth: number
+  renderedExtraWidth: number
+}): boolean {
+  if (typeof windowWidth !== 'number' || !Number.isFinite(windowWidth)) {
+    return false
+  }
+  const minTotalWidth =
+    APP_RAIL_WIDTH +
+    (leftSidebarOpen ? leftSidebarWidth : 0) +
+    RIGHT_SIDEBAR_MIN_NON_SIDEBAR_AREA +
+    RIGHT_SIDEBAR_MIN_WIDTH +
+    renderedExtraWidth
+  return windowWidth < minTotalWidth
 }

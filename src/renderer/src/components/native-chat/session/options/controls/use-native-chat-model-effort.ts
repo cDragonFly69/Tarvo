@@ -17,7 +17,7 @@ import {
 import { orderEffortLevels } from '../../../../../../../shared/agent-session/options/view/effort-level-order'
 import { nativeChatFastModeState } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-speed-tiers'
 import { resolveOfficialModelReasoningLevels } from '../../../../../../../shared/cc-switch/official-model-reasoning-levels'
-import { defaultRoutedEffort, nativeChatModelSettings } from './native-chat-model-settings'
+import { nativeChatModelSettings } from './native-chat-model-settings'
 import {
   agentModelBrand,
   clientModelBrand,
@@ -132,10 +132,7 @@ export function useNativeChatModelEffort(args: {
     effort.kind.currentValue !== 'default'
       ? effort.kind.currentValue
       : undefined
-  const activeMeterValue =
-    orderedEffortChoices.length >= 2
-      ? (explicitEffortValue ?? defaultRoutedEffort(orderedEffortChoices))
-      : undefined
+  const activeMeterValue = orderedEffortChoices.length >= 2 ? explicitEffortValue : undefined
   const meter =
     orderedEffortChoices.length >= 2
       ? {
@@ -153,7 +150,9 @@ export function useNativeChatModelEffort(args: {
     effortLabel ??
     (activeEffortChoice
       ? nativeChatSessionChoiceLabel(activeEffortChoice, say, 'effort')
-      : 'Standard')
+      : orderedEffortChoices.length >= 2
+        ? t('modelRoute.defaultEffort', 'Default')
+        : 'Standard')
   const trigger = {
     picked: Boolean(
       currentModel &&
@@ -236,4 +235,34 @@ function effortCatalogMessage(args: {
     )
   }
   return null
+}
+
+/** Synthesize an interactive effort descriptor while browsing models on another provider/runtime. */
+export function buildBrowsedEffortDescriptor(args: {
+  editingCurrentSource: boolean
+  effort: SessionOptionDescriptor | undefined
+  pendingEffort: string
+  browsedEfforts?: readonly string[]
+  label: string
+}): SessionOptionDescriptor | undefined {
+  if (args.editingCurrentSource) {
+    return args.effort
+  }
+  const levels =
+    args.browsedEfforts && args.browsedEfforts.length >= 2
+      ? args.browsedEfforts
+      : ['low', 'medium', 'high']
+  return {
+    id: 'effort',
+    category: 'thought_level',
+    label: args.label,
+    transport: 'agent-session',
+    settable: true,
+    valueSource: 'applied',
+    kind: {
+      type: 'select',
+      currentValue: levels.includes(args.pendingEffort) ? args.pendingEffort : levels[1]!,
+      choices: levels.map((value) => ({ value, label: value }))
+    }
+  }
 }

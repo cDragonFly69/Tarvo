@@ -1,0 +1,7 @@
+{
+  "initialHoverCheck": {
+    "passed": false,
+    "reason": "The diagnostic expected a gemini.svg URL, but Vite inlines the existing brand asset. The rendered Google and GPT brand icons were present.",
+    "correction": "Check that the bundled Google image decodes, that GPT renders its brand SVG, and that neither outer ring contains an account photo. Product source unchanged."
+  }
+}

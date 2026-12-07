@@ -1,0 +1,66 @@
+Command: timeout 120 pnpm run build:packages
+{
+  "startedUtc": "2026-12-04T06:52:21.068757+00:00",
+  "finishedUtc": "2026-12-04T06:52:21.698144+00:00",
+  "command": [
+    "timeout",
+    "120",
+    "pnpm",
+    "run",
+    "build:packages"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion/.dravion/quota-continuation-performance/build-snapshot-o9x3_j1v",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/quota-continuation-performance/build-snapshot-o9x3_j1v/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 120,
+  "elapsedSeconds": 0.629,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs
+$ tsx --conditions=tavro-source scripts/build-dist.mjs
+
+
+Latest source verification:
+Command: timeout 120 pnpm run build:packages
+{
+  "startedUtc": "2026-12-04T06:57:26.515975+00:00",
+  "finishedUtc": "2026-12-04T06:57:27.062477+00:00",
+  "command": [
+    "timeout",
+    "120",
+    "pnpm",
+    "run",
+    "build:packages"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion/.dravion/quota-continuation-performance/build-snapshot-o9x3_j1v",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/quota-continuation-performance/build-snapshot-o9x3_j1v/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 120,
+  "elapsedSeconds": 0.546,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs
+$ tsx --conditions=tavro-source scripts/build-dist.mjs
+

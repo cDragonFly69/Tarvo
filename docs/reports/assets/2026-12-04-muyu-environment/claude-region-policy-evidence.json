@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-12-04T15:11:16.420804+00:00",
+  "sourceUrl": "https://www.anthropic.com/legal/supported-regions",
+  "httpStatus": 200,
+  "effectiveDate": "2026-11-12",
+  "htmlSha256": "732429b52bd7eb5afd24108358082c6df2f89894a161ff61d8bc5cf0b8069f08",
+  "visibleTextSha256": "5459364b53590f3b85e7b59ebd41f96f79288f0c75e70db4932425309b9ec976",
+  "scope": "Anthropic products, including Claude Code",
+  "observations": {
+    "CN": "not listed",
+    "HK": "not listed",
+    "TW": "listed",
+    "SG": "listed"
+  },
+  "rule": "The policy treats regions absent from its list as unsupported.",
+  "implementationScope": "Only Claude CN/HK egress receives a restriction flag. Other agents and countries remain unassessed. Egress and local settings do not establish physical presence or account eligibility."
+}

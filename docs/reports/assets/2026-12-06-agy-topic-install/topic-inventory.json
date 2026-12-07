@@ -1,0 +1,1325 @@
+[
+  {
+    "repository": "Draculabo/AntigravityManager",
+    "branch": "main",
+    "description": "Antigravity Manager is a desktop application for managing the Google accounts used by Antigravity clients (including Classic, Antigravity IDE and agy CLI). View model quota in real time, switch client accounts seamlessly, and connect AI coding tools like Claude Code, Codex and OpenCode through a high-performance local API gateway.",
+    "findings": []
+  },
+  {
+    "repository": "yuexps/Antigravity-Hans",
+    "branch": "main",
+    "description": "反重力/Antigravity汉化，为 Google Antigravity 及 Antigravity IDE 提供的中文汉化工具。",
+    "findings": []
+  },
+  {
+    "repository": "Bhanunamikaze/Agentic-SEO-Skill",
+    "branch": "main",
+    "description": "An LLM-first SEO analysis skill for Antigravity, Codex, Claude with 16 specialized sub-skills, 10 specialist agents, and 88 optional utility scripts used as evidence collectors.",
+    "findings": []
+  },
+  {
+    "repository": "n2ns/antigravity-panel",
+    "branch": "main",
+    "description": "Quota monitor & cache manager for Google Antigravity IDE: Gemini/Claude/GPT quota and weekly limits, usage trends with runway prediction, conversation context window monitor, Brain/Code Tracker cache cleanup, auto-accept mode, AI commit message generator. 15 languages.",
+    "findings": []
+  },
+  {
+    "repository": "lbjlaq/Antigravity-Tools-LS",
+    "branch": "main",
+    "description": "Antigravity-Tools-LS is a local proxy bridge system designed specifically for the Antigravity IDE.",
+    "findings": []
+  },
+  {
+    "repository": "0xtbug/zero-limit",
+    "branch": "main",
+    "description": "ZeroLimit is a cross-platform desktop application for monitoring AI coding assistant quotas using CLIProxyAPI.",
+    "findings": []
+  },
+  {
+    "repository": "harikrishna8121999/antigravity-workflows",
+    "branch": "main",
+    "description": "Community-driven workflows for Antigravity AI. Like Claude Skills - reusable prompts and automation for AI coding assistants.",
+    "findings": []
+  },
+  {
+    "repository": "dinobot22/antigravity-ssh-proxy",
+    "branch": "main",
+    "description": "中文： 专为 Antigravity 设计的 SSH 代理插件。通过反向隧道将远程流量路由至本地代理，无需 Root 权限，恢复网络受限环境下远程服务器的 AI 功能使用能力。|  English: SSH proxy extension for Antigravity. Routes remote server traffic to your local proxy via reverse tunneling—no root privileges required—restoring AI functionality on remote servers in restricted network environments.",
+    "findings": []
+  },
+  {
+    "repository": "Domush/antigravity-plugin-context-mode",
+    "branch": "main",
+    "description": "Reduce context size by 90%+ *and* make your agent smarter. Antigravity Context Mode is a local-first plugin built specifically for the Google Antigravity App. It prevents terminal commands, build logs, and multi-megabyte files from flooding your conversation history, saving thousands of tokens per turn and stopping \"agent amnesia\" in its tracks.",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "context-mode",
+          "displayName": "Context Mode",
+          "description": "Context window protection for Antigravity: local SQLite FTS5 search, sandboxed execution, and lifecycle hook gating against token bloat.",
+          "version": "2.1.0",
+          "author": "Phillip Webber <github@webbsense.com>",
+          "repository": {
+            "type": "git",
+            "url": "https://github.com/Domush/antigravity-plugin-context-mode.git"
+          },
+          "homepage": "https://github.com/Domush/antigravity-plugin-context-mode#readme",
+          "logo": "assets/icon.svg",
+          "suggestedPrompts": [
+            "Search indexed logs for error and warning patterns",
+            "Run analytical script in the context-mode sandbox",
+            "Show context-mode token savings and database stats"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "ardiannurcahya/antigravity-cli-telegram-bot",
+    "branch": "main",
+    "description": "Connect Google Antigravity (AGY) CLI to Telegram with a allowlisted bot gateway.",
+    "findings": []
+  },
+  {
+    "repository": "Kazuki-0147/Antigravity-Proxy",
+    "branch": "main",
+    "description": "OpenAI / Anthropic /Gemini兼容的 Antigravity 反代网关",
+    "findings": []
+  },
+  {
+    "repository": "FACK-ANTHROPEEC/Tavern-In-AGY",
+    "branch": "main",
+    "description": "Role Play in the Antigravity.   —  Full SillyTavern card support with MVU, WorldInfo (EJS in QuickJS WASM sandbox), and floor UI.",
+    "findings": []
+  },
+  {
+    "repository": "fifidayone/aileron-protocol",
+    "branch": "main",
+    "description": "Global GEMINI.md ruleset for Antigravity 2.0 and Gemini 4 — clear boundaries for safety, debugging, verification, /swarm, and unattended runs.",
+    "findings": []
+  },
+  {
+    "repository": "rizalkr/agy-setup",
+    "branch": "main",
+    "description": "Token-optimized Antigravity setup: 6 Orchestrator presets, Context Guardian, zero global MCP bloat, and a skill router with 24 skills. Windows, macOS, Linux.",
+    "findings": []
+  },
+  {
+    "repository": "webzler/agentMemory",
+    "branch": "main",
+    "description": "Eliminate AI hallucinations. Zero config. Works instantly with Cline, RooCode, KiloCode, and more.",
+    "findings": []
+  },
+  {
+    "repository": "taurus42119-stack/godkiller-mcp",
+    "branch": "main",
+    "description": "Your coding agent gaslights you. GODKILLER doesn't. Disk gates > vibes. claim_done only after verify.",
+    "findings": []
+  },
+  {
+    "repository": "Sn4kyGit/antigravity-project-starter",
+    "branch": "main",
+    "description": "Antigravity Supercharged Project Engine. A complete AI Agent architecture featuring jCodeMunch for 99% token savings, NotebookLM for deep research, and OpenSpec workflows for precise spec-driven development.",
+    "findings": []
+  },
+  {
+    "repository": "24KaratAu/openhub",
+    "branch": "main",
+    "description": "Terminal discovery hub and package manager for AI coding tools, MCP servers, and agent skills. Built with Python & Textual",
+    "findings": []
+  },
+  {
+    "repository": "LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider",
+    "branch": "main",
+    "description": "适用于Antigravity桌面端和Antigravity IDE的Codex&Claude风格推理条插件",
+    "findings": []
+  },
+  {
+    "repository": "sinhoneyy/master-skills",
+    "branch": "master",
+    "description": "Unified skill library for Claude, Codex, Cursor, Antigravity & AI agents — 2,660 skills across 15 domains",
+    "findings": [
+      {
+        "path": ".claude-plugin/plugin.json",
+        "manifest": {
+          "name": "master-skills",
+          "version": "1.0.2",
+          "description": "2,658 skills across 15 domains for Claude Code, Codex, and Antigravity — any SKILL.md agent.",
+          "author": {
+            "name": "master-skills",
+            "url": "https://github.com/sinhoneyy/master-skills"
+          },
+          "homepage": "https://github.com/sinhoneyy/master-skills",
+          "repository": "https://github.com/sinhoneyy/master-skills",
+          "license": "MIT",
+          "keywords": ["claude-code", "codex", "antigravity", "skills", "agentic-skills", "plugin"]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "Rove24/Antigravity2-cn-newicos",
+    "branch": "main",
+    "description": "Google Antigravity 2.x 中文汉化与高清透明图标增强包，支持简繁双语、一键安装与安全无损还原。",
+    "findings": []
+  },
+  {
+    "repository": "xAmirHamza77/OmniCode",
+    "branch": "main",
+    "description": "AI-powered coding agent for code generation, debugging, review, and deployment automation.",
+    "findings": []
+  },
+  {
+    "repository": "etosheartem/ag-repatch",
+    "branch": "main",
+    "description": "Восстановление регионального патча для Google Antigravity (IDE и CLI) после автообновлений. Без зависимостей, в один клик.",
+    "findings": []
+  },
+  {
+    "repository": "EhsanShahbazii/Shahbaz-Viewer",
+    "branch": "main",
+    "description": "🦅 The majestic, ultra-fast SQLite Studio & Visualizer for VS Code & Cursor. Featuring 60 FPS virtualized grid, interactive ER diagrams,   visual charts, SQL studio with EXPLAIN advisor, mock generator & CSV/JSON import wizard.",
+    "findings": []
+  },
+  {
+    "repository": "rezasalimi01/rz-antigravity-rtl",
+    "branch": "main",
+    "description": "Smart, high-performance RTL engine & UI patcher for Antigravity Desktop & Antigravity IDE. Full Antigravity RTL support with 22 offline fonts, Persian/Arabic typography, strict Monaco editor isolation, and live settings UI.",
+    "findings": []
+  },
+  {
+    "repository": "nextcortex/antigravity-monitor",
+    "branch": "main",
+    "description": "100% local & secure quota monitor for Antigravity IDE — real-time dashboard, usage analytics, cache management, and intelligent auto-accept",
+    "findings": []
+  },
+  {
+    "repository": "Yaraill/antigravity-quota-guard",
+    "branch": "main",
+    "description": "Local-first quota autopsy, cold-start config auditor, and zero-dependency hooks to curb Google Antigravity Orchestrator cache-miss burn.",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "antigravity-quota-guard",
+          "description": "Local-first quota autopsy, cold-start config auditor, and zero-dependency lifecycle hooks to curb Google Antigravity Orchestrator cache-miss burn.",
+          "version": "0.2.1",
+          "author": {
+            "name": "Yaraill",
+            "url": "https://github.com/Yaraill"
+          },
+          "homepage": "https://github.com/Yaraill/antigravity-quota-guard",
+          "repository": {
+            "type": "git",
+            "url": "https://github.com/Yaraill/antigravity-quota-guard.git"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "repository": "NakishN/antigravity-cli-unlocker",
+    "branch": "main",
+    "description": "Инструментарий для обхода региональных ограничений Google Antigravity CLI (agy) на Linux, macOS и Windows. Поддержка Smart DNS, Split-Tunnel прокси и многостратегийного патчинга (версии 1.1.9, 1.1.16, 1.1.17+) без использования VPN.",
+    "findings": []
+  },
+  {
+    "repository": "tungcorn/antigravity-usage-checker",
+    "branch": "main",
+    "description": "CLI tool to check Antigravity AI usage quota from terminal | Công cụ kiểm tra quota Antigravity từ terminal.",
+    "findings": []
+  },
+  {
+    "repository": "boringstudent/codebuddy-switch",
+    "branch": "main",
+    "description": "WorkBuddy / CodeBuddy 多账号切换、积分监控与本地 API 代理中转桌面 App（Tauri）。整合 changexbc/workbuddy-switch 与 hailinzhao/antigravity-tools。",
+    "findings": []
+  },
+  {
+    "repository": "haithem-rtibi/antigravity-arabic-rtl",
+    "branch": "main",
+    "description": "Arabic RTL, BiDi text isolation & Arabizi plugin for Google Antigravity. Formats Right-to-Left chats, documents, and code keywords.",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "arabic-rtl",
+          "displayName": "Arabic RTL & Arabizi Assistant",
+          "version": "1.3.0",
+          "description": "Optimizes Arabic conversations with proper RTL formatting, terminal BiDi readability, Arabizi support, contextual inline translation (/tarjem), and Socratic architectural interrogation (/grill-me) directly in chat.",
+          "author": {
+            "name": "Haithem Rtibi",
+            "url": "https://github.com/haithem-rtibi"
+          },
+          "homepage": "https://github.com/haithem-rtibi/antigravity-arabic-rtl",
+          "repository": {
+            "type": "git",
+            "url": "https://github.com/haithem-rtibi/antigravity-arabic-rtl.git"
+          },
+          "keywords": [
+            "arabic",
+            "rtl",
+            "bidi",
+            "arabizi",
+            "tunisian",
+            "grill-me",
+            "tarjem",
+            "translation",
+            "antigravity-plugin"
+          ],
+          "logo": "assets/logo.png",
+          "suggestedPrompts": [
+            "Review and stress-test architecture with /grill-me in Arabic",
+            "Format this text with proper RTL markdown",
+            "Translate selected code or text with /tarjem"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "AndyAWD/antigravity-help-agent",
+    "branch": "main",
+    "description": "Evidence-first knowledge base & technical audit agent for Google Antigravity (CLI, IDE, 2.0 Desktop, Python SDK, MCP, and Customizations).",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "antigravity-help",
+          "version": "1.1.0",
+          "description": "Comprehensive knowledge base and help assistant for the entire Google Antigravity ecosystem (including Antigravity CLI, Antigravity IDE, Antigravity 2.0 Desktop, and Antigravity Python SDK) and Customization System (Skills, Rules, Plugins, Hooks, MCP).",
+          "author": "andyawd",
+          "license": "MIT",
+          "homepage": "https://github.com/andyawd/antigravity-help-agent",
+          "repository": "https://github.com/andyawd/antigravity-help-agent.git",
+          "keywords": ["antigravity", "agy", "assistant", "documentation", "skills", "agents"]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "tamnguyendinh/CheapApp-The-CompanyS-releases",
+    "branch": "main",
+    "description": "Automatically switch accounts (Codex, Antigravity) upon reaching limits, instantly restoring the session. Safe because it complies with Google's permitted account switching mechanism. No interference with Antigravity source code, no API wrapping mechanism.",
+    "findings": []
+  },
+  {
+    "repository": "vahabahmadvand/VibeNotes",
+    "branch": "master",
+    "description": "A lightweight, developer-focused Windows desktop application inspired by Windows Sticky Notes, with native Markdown editing, syntax-highlighted collapsible code blocks, SQLite persistence, and native Windows Startup / System Tray integration. Vibe-coded with @Google-Antigravity",
+    "findings": []
+  },
+  {
+    "repository": "fbruckhoff/antigravity-evolve-concept",
+    "branch": "main",
+    "description": "GravitonEvolve: A workflow for Google Antigravity which orchestrates an evolutionary algorithm to recursively evolve concepts based on your objectives.",
+    "findings": []
+  },
+  {
+    "repository": "asteria-core/biome",
+    "branch": "main",
+    "description": "Autonomous multi-agent software engineering ecosystem (Elephant, Goldfish, Beaver, Woodpecker).",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "biome",
+          "displayName": "BIOME",
+          "version": "1.0.0",
+          "description": "BIOME: Autonomous software delivery ecosystem (Elephant discovery, Goldfish audit, Beaver surgical builds, Woodpecker diff inspection).",
+          "author": {
+            "name": "Asteria Core",
+            "email": "makari.constant.official@gmail.com"
+          },
+          "homepage": "https://github.com/asteria-core/biome",
+          "repository": "https://github.com/asteria-core/biome",
+          "license": "Apache-2.0",
+          "logo": "assets/icon.svg",
+          "extensions": {
+            "com.openai": {
+              "requires_local_executor": true,
+              "interface": {
+                "displayName": "BIOME",
+                "shortDescription": "Autonomous software ecosystem",
+                "longDescription": "BIOME is an autonomous software engineering ecosystem combining deep architectural discovery (The Elephant), zero-context adversarial review and deterministic indexing (The Goldfish), phase-isolated surgical builds with modern dependency checks (The Beaver), and zero-context security diff audits (The Woodpecker).",
+                "developerName": "Asteria Core",
+                "brandColor": "#1B6EF3",
+                "category": "Productivity",
+                "capabilities": [
+                  "Develop ideas",
+                  "Review plans and documents",
+                  "Check software against designs",
+                  "Autonomous surgical code builds",
+                  "Security diff audits"
+                ],
+                "defaultPrompt": [
+                  "/biome Help me turn this idea into a clear plan and build it.",
+                  "/biome Review this proposal for gaps and unclear assumptions.",
+                  "/biome Build this software design per approved spec."
+                ],
+                "websiteURL": "https://github.com/asteria-core/biome",
+                "supportURL": "https://github.com/asteria-core/biome/issues",
+                "privacyPolicyURL": "https://github.com/asteria-core/biome/blob/main/docs/privacy.md",
+                "termsOfServiceURL": "https://github.com/asteria-core/biome/blob/main/LICENSE",
+                "composerIcon": "./assets/icon.svg",
+                "logo": "./assets/icon.svg"
+              }
+            }
+          }
+        }
+      },
+      {
+        "path": ".claude-plugin/plugin.json",
+        "manifest": {
+          "name": "biome",
+          "displayName": "BIOME",
+          "version": "1.0.0",
+          "description": "BIOME: Autonomous software delivery ecosystem (Elephant discovery, Goldfish audit, Beaver surgical builds, Woodpecker diff inspection).",
+          "author": {
+            "name": "Asteria Core",
+            "email": "makari.constant.official@gmail.com"
+          },
+          "homepage": "https://github.com/asteria-core/biome",
+          "repository": "https://github.com/asteria-core/biome",
+          "license": "Apache-2.0",
+          "keywords": [
+            "spec-driven-development",
+            "design-documents",
+            "design-review",
+            "autonomous-agents",
+            "biome"
+          ],
+          "icon": "./.claude-plugin/icon.png",
+          "documentationUrl": "https://github.com/asteria-core/biome/blob/main/docs/claude.md",
+          "supportUrl": "https://github.com/asteria-core/biome/issues",
+          "privacyPolicyUrl": "https://github.com/asteria-core/biome/blob/main/docs/privacy.md",
+          "termsOfServiceUrl": "https://github.com/asteria-core/biome/blob/main/LICENSE",
+          "agents": [
+            "./.claude-plugin/agents/bootstrap_orchestrator.md",
+            "./.claude-plugin/agents/codebase_details.md",
+            "./.claude-plugin/agents/comprehension.md",
+            "./.claude-plugin/agents/critic.md",
+            "./.claude-plugin/agents/design_critic.md",
+            "./.claude-plugin/agents/implementation_readiness.md",
+            "./.claude-plugin/agents/indexer.md",
+            "./.claude-plugin/agents/inventive_catalyst.md",
+            "./.claude-plugin/agents/structural.md",
+            "./.claude-plugin/agents/style.md",
+            "./.claude-plugin/agents/synthesizer.md",
+            "./.claude-plugin/agents/woodpecker.md",
+            "./.claude-plugin/agents/zoom_out.md"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "FrancescoMin/gemini-antigravity-bridge",
+    "branch": "main",
+    "description": "Seamlessly switch between Google Gemini web app and your remote Antigravity session (Chrome Extension).  Perfect for Gemini PWA",
+    "findings": []
+  },
+  {
+    "repository": "voltyx01/singularity",
+    "branch": "main",
+    "description": "Where Claude Code meets Antigravity",
+    "findings": []
+  },
+  {
+    "repository": "stormlive-ai/ag-sdd",
+    "branch": "master",
+    "description": "Spec-Driven Development (SDD) harness & skill suite for Google Antigravity (AGY), Gemini 3.6, Claude Opus, DeepSeek R1, & Cursor/Windsurf agents.",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "ag-sdd",
+          "description": "Spec-Driven Development (SDD) Workflow Harness and Skill Suite for Google Antigravity (AGY), Gemini 3.6, Claude Opus, DeepSeek R1, & Cursor/Windsurf agents.",
+          "version": "0.2.0"
+        }
+      }
+    ]
+  },
+  {
+    "repository": "M7mdJs/antigravity-chat-manger",
+    "branch": "main",
+    "description": "Desktop GUI and CLI for browsing, exporting, and recovering Antigravity IDE conversation history",
+    "findings": []
+  },
+  {
+    "repository": "lnyuyu/agy-memmark",
+    "branch": "master",
+    "description": "Local Markdown memory for Antigravity and other agents, with read-only startup snapshots and shared project notes.",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "agy-memmark",
+          "displayName": "agy-memmark",
+          "version": "0.1.0",
+          "logo": "assets/logo.svg",
+          "description": "Local Markdown memory for projects and branches, with a read-only startup snapshot that other agents can share.",
+          "author": {
+            "name": "lnyuyu",
+            "url": "https://github.com/lnyuyu"
+          },
+          "homepage": "https://github.com/lnyuyu/agy-memmark",
+          "repository": "https://github.com/lnyuyu/agy-memmark",
+          "license": "MIT",
+          "suggestedPrompts": [
+            "Show the current project's memory index.",
+            "Where are my local project and branch notes stored?",
+            "Preview importing my Claude Code project notes."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "udaydeep1992/pinescript-agents-antigravity",
+    "branch": "main",
+    "description": "Autonomous Pine Script v6 development suite for Google Antigravity. Build, audit, debug, backtest, and optimize TradingView indicators and strategies. By Codee Studio.",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "pinescript-agents",
+          "displayName": "Pine Script Agents",
+          "version": "2.1.0",
+          "description": "Professional Pine Script v6 development environment for TradingView indicators and strategies. Features autonomous Pine Architect, Developer, Auditor, Debugger, Backtester, Optimizer, Visualizer, and Publisher agents, backed by the complete Pine v6 documentation and Bulkowski pattern specs.",
+          "author": {
+            "name": "Codee Studio",
+            "url": "https://www.fiverr.com/codee_studio"
+          },
+          "license": "MIT",
+          "keywords": [
+            "pine-script",
+            "pinescript-v6",
+            "tradingview",
+            "technical-analysis",
+            "algorithmic-trading",
+            "strategy-backtesting",
+            "parameter-optimization"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "Domush/antigravity-community-marketplace",
+    "branch": "main",
+    "description": "Community Plugin Marketplace: A plugin for Google Antigravity App. Browse, audit, install, and update over 300 community-made Antigravity App plugins.",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+          "name": "agy-community-marketplace",
+          "displayName": "Community Plugins",
+          "version": "1.0.13",
+          "logo": "icon.svg",
+          "description": "Browse, audit, install, and update community-made Antigravity App plugins."
+        }
+      }
+    ]
+  },
+  {
+    "repository": "smartbrainactivity/smartbrain-skill-auditor",
+    "branch": "main",
+    "description": "Antigravity. Claude-code. 🇬🇧 Zero-dependency Node.js CLI to statically audit third-party AI Skills for malicious code patterns before local execution. | 🇪🇸 CLI Node.js sin dependencias para auditar estáticamente Skills de IA buscando código malicioso antes de ejecutarlos.",
+    "findings": []
+  },
+  {
+    "repository": "smartbrainactivity/visual-diagramming-export",
+    "branch": "main",
+    "description": "🇬🇧 AI skills for coding assistants (Antigravity/Claude/Cursor) to generate & export editable visual diagrams (Excalidraw/Markmap/PlantUML). | 🇪🇸 Skills de IA para generar y exportar diagramas visuales editables directamente desde tu editor local.",
+    "findings": []
+  },
+  {
+    "repository": "ashaskhan/multiagy",
+    "branch": "main",
+    "description": "Run and manage multiple isolated accounts and profiles simultaneously in Google Antigravity IDE.",
+    "findings": []
+  },
+  {
+    "repository": "Qyzom/Antigravity-Manager-Rust",
+    "branch": "main",
+    "description": "Ultra-lightweight, zero-telemetry Antigravity Manager & API gateway (OpenAI & Claude protocols). Connect AI coding tools like Roo Code, Claude Code, Cline, Codex & Cursor with quota tracking. Pure Rust + Slint.",
+    "findings": []
+  },
+  {
+    "repository": "BlowMyKindAway/red-gravity",
+    "branch": "main",
+    "description": "Universal Antigravity 2.0 orchestration suite — 39 autonomous subagents, 70 protocol skills, REA reverse-engineering, and anti-slop architecture.",
+    "findings": []
+  },
+  {
+    "repository": "lumiag5/antigravitymb",
+    "branch": "main",
+    "description": "Lightweight mobile companion monitor for Antigravity IDE. Track real-time AI reasoning, receive sensory alerts (sound/flash/vibration) when coding tasks finish, and check your official Gemini quota consumption directly in your phone's browser — no app store installation required.",
+    "findings": []
+  },
+  {
+    "repository": "InfSein/antigravity-app-account-manager",
+    "branch": "master",
+    "description": "Quickly manage your Antigravity accounts.",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "antigravity-account-manager",
+          "displayName": "Antigravity 账号切换器 (Account Manager)",
+          "description": "在 Antigravity 左下角设置按钮上方新增 Google 账号按钮，自动识别并保存当前登录账号，支持多账号一键切换、多语言界面与 Google OAuth 授权新增账号。",
+          "version": "1.1.1",
+          "logo": "assets/logo.svg",
+          "suggestedPrompts": [
+            "安装并启用 Antigravity 账号切换插件",
+            "更新 Antigravity 账号切换插件",
+            "查看当前已保存的 Google 账号列表",
+            "卸载 Antigravity 账号切换插件"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "YafiTiara/ai-agent-skills",
+    "branch": "main",
+    "description": "Curated reusable SKILL.md workflows for AI coding agents (Claude Code, Antigravity, Cursor).",
+    "findings": []
+  },
+  {
+    "repository": "atjjme/agy-enhancer",
+    "branch": "main",
+    "description": "Antigravity 2.0 Dialogue & Navigation Enhancer",
+    "findings": []
+  },
+  {
+    "repository": "Quobr/mcp-ide-bridge",
+    "branch": "main",
+    "description": "A universal MCP ↔ IDE communication layer. This toolkit lets your AI agents interact with your IDE in real-time — opening files, dispatching AI actions, showing live feedback — all through the MCP protocol.",
+    "findings": []
+  },
+  {
+    "repository": "gkhantyln/antigravity-code",
+    "branch": "main",
+    "description": "A terminal-based AI coding assistant that never goes offline. Features intelligent multi-provider failover (Gemini/Claude/OpenAI), context-aware code generation, deep shell integration, and a rich, developer-first CLI experience.",
+    "findings": []
+  },
+  {
+    "repository": "primasdevlabs/agentjam",
+    "branch": "main",
+    "description": "AgentJam is an open-source, harness-agnostic runtime and governance system for AI coding agents.",
+    "findings": []
+  },
+  {
+    "repository": "Harshuqt/Antigravity-autoupdate",
+    "branch": "main",
+    "description": "A lightweight, automated Bash script to seamlessly keep your Google Antigravity installation up to date on Linux x64 systems.",
+    "findings": []
+  },
+  {
+    "repository": "Iampattanayak/antigravity-animated-shorts",
+    "branch": "main",
+    "description": "Antigravity Agent Skill for creating 55-70s 2D-in-3D cartoon vertical shorts locally with Three.js, Remotion, GLSL ink/DOF, and Python audio synthesis.",
+    "findings": []
+  },
+  {
+    "repository": "abstraction/antigravity-cli-switcher",
+    "branch": "main",
+    "description": "Active-standby account manager and failover switcher for Antigravity CLI on Linux",
+    "findings": []
+  },
+  {
+    "repository": "AnandaAp/antigravity-gemini-mcp",
+    "branch": "integration",
+    "description": "Cross-platform Rust OAuth 2.1 + PKCE MCP server and two-way bridge for Antigravity and Gemini clients",
+    "findings": []
+  },
+  {
+    "repository": "mrblackman/AgyHop",
+    "branch": "main",
+    "description": "Switch between multiple Google accounts in Antigravity IDE seamlessly — even remotely from your browser.",
+    "findings": []
+  },
+  {
+    "repository": "pzqjy2010/antigravity-mobile-ide",
+    "branch": "master",
+    "description": "Mobile IDE Cockpit for Antigravity — 通过手机远程监控和操控桌面端 Antigravity IDE，支持多屏截图、AI 会话、终端管理、窗口控制等功能。基于 FastAPI + 纯前端单页实现。",
+    "findings": []
+  },
+  {
+    "repository": "KonstantinVladimirtsev69/Antigravity-Git-Widget",
+    "branch": "main",
+    "description": "Native VS Code-style Git Source Control, SVG Commit Graph & Per-Hunk AI Diff Review sidecar plugin for Antigravity 2.0 (AUX_PANE). Built with Rust & React.",
+    "findings": []
+  },
+  {
+    "repository": "popysenpai/antigravity-rotator",
+    "branch": "main",
+    "description": "Multi-account quota balancer & YOLO mode runner for Google Antigravity CLI",
+    "findings": []
+  },
+  {
+    "repository": "nkgyy/agy-doc-viewer",
+    "branch": "main",
+    "description": "Native side-pane document preview plugin for Antigravity 2.0",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+          "name": "doc-viewer",
+          "displayName": "Document Viewer",
+          "version": "1.1.0",
+          "description": "Native Antigravity 2.0 right side-pane file viewer for Word (.docx), Excel (.xlsx/.xls/.csv), PDF (.pdf), and PowerPoint (.pptx). Click any matching file in a conversation to preview it directly in the side pane.",
+          "author": {
+            "name": "nkgyy",
+            "url": "https://github.com/nkgyy"
+          },
+          "homepage": "https://github.com/nkgyy/agy-doc-viewer",
+          "repository": {
+            "type": "git",
+            "url": "https://github.com/nkgyy/agy-doc-viewer"
+          },
+          "logo": "assets/logo.svg"
+        }
+      }
+    ]
+  },
+  {
+    "repository": "zengshuai001/Antigravity-CN",
+    "branch": "main",
+    "description": "Google Antigravity 界面中文本地化通用版 (支持 1.x 与 2.0+ 架构，一键汉化与还原)",
+    "findings": []
+  },
+  {
+    "repository": "anksarvesh-lgtm/agent-guard",
+    "branch": "main",
+    "description": "Resilient, zero-telemetry local Model Context Protocol (MCP) server, keep-awake lease supervisor, and Antigravity Stop hook for reliable autonomous AI pair programming.",
+    "findings": []
+  },
+  {
+    "repository": "alifakbxr/pilah",
+    "branch": "main",
+    "description": "PILAH is a native-first engineering intelligence layer for Google Antigravity. Provides scoped code context, dependency impact analysis, evidence-based verification, and reliable handoffs while keeping agent workflows lean, secure, and focused.",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+          "name": "pilah",
+          "displayName": "PILAH",
+          "version": "1.3.0",
+          "description": "PILAH (Project Intelligence, Logic, Analysis & Handoffs): native-first engineering context, minimal-change guidance and evidence-scoped verification for Google Antigravity.",
+          "logo": "assets/logo.svg",
+          "author": {
+            "name": "Alif Akbar"
+          },
+          "license": "MIT",
+          "repository": "https://github.com/alifakbxr/pilah",
+          "keywords": [
+            "pilah",
+            "mcp",
+            "mcp-server",
+            "model-context-protocol",
+            "antigravity",
+            "ai-agent",
+            "static-analysis",
+            "code-graph",
+            "impact-analysis",
+            "blast-radius",
+            "verification",
+            "acceptance-testing",
+            "native-first",
+            "developer-tools"
+          ],
+          "suggestedPrompts": [
+            "/pilah - Native-first code intelligence and minimal-change workflow",
+            "Ask PILAH for a scoped impact analysis before a risky edit",
+            "Review a fix using an evidence-based test plan"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "carlosduplar/agy-lite-research",
+    "branch": "main",
+    "description": "Deterministic PreToolUse hook and plugin directing Antigravity research subagents to use flash_lite",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "agy-lite-research",
+          "displayName": "Research Flash-Lite Quota Saver",
+          "description": "Zero-dependency Antigravity plugin with hardened research (flash_lite), worker (flash), sandboxed verifier and reviewer subagents plus an always_on quota-hygiene rule.",
+          "version": "1.2.1",
+          "author": {
+            "name": "carlosduplar",
+            "url": "https://github.com/carlosduplar"
+          },
+          "homepage": "https://github.com/carlosduplar/agy-lite-research",
+          "repository": "https://github.com/carlosduplar/agy-lite-research.git",
+          "logo": "assets/logo.svg"
+        }
+      }
+    ]
+  },
+  {
+    "repository": "Iampattanayak/antigravity-blender-skill",
+    "branch": "main",
+    "description": "Native Google Antigravity skill suite for end-to-end cinematic Blender workflows (FPV drone, hyper-realistic forest, and snowy night car film) with hardware-aware rendering and local bridge control.",
+    "findings": []
+  },
+  {
+    "repository": "shaashiekumha/antigravity-skill-converter",
+    "branch": "main",
+    "description": "A skill that takes any existing skill written for Claude Code , GitHub Copilot CLI , Amp, Cursor, Cline, or other AI agent frameworks and transforms it into a 100% Google Antigravity skill - A dedicated Universal agent skill transpiler  for Google Antigravity",
+    "findings": []
+  },
+  {
+    "repository": "AmanTShekar/Zenith-Extension",
+    "branch": "main",
+    "description": "Zenith is the first IDE-native engine that lives inside your work. Move sliders, not pixels, across any framework without ever breaking your flow. It’s a seamless bridge that orchestrates your source code in real-time—giving you direct, visual control exactly where you build.",
+    "findings": []
+  },
+  {
+    "repository": "noheltcj/loadout",
+    "branch": "main",
+    "description": "Composable system prompts for AI coding agents.",
+    "findings": []
+  },
+  {
+    "repository": "Buddhilive/buddhi-cli",
+    "branch": "main",
+    "description": "Buddhi AI CLI is a CLI tool that generates a Code Graph and Documentation readable for both humans and AI agents. It also provide Agent Harness inspired by Spec Driven Developement for Google Antigravity.",
+    "findings": []
+  },
+  {
+    "repository": "qworkhard/antigravity-chinese-locale-pro",
+    "branch": "main",
+    "description": "Antigravity v2.29.0的汉化",
+    "findings": []
+  },
+  {
+    "repository": "egobeth/bastao-antigravity",
+    "branch": "master",
+    "description": "Hands-off relay between Claude Code, Gemini and Codex inside Antigravity: approve the plan once, agents implement and review on their own, and you step in whenever you want.",
+    "findings": []
+  },
+  {
+    "repository": "linannn/agy-context",
+    "branch": "main",
+    "description": "Live context window observatory, ECharts evolution timeline, treemap hotspots, workspace Rules inspector, multi-agent fleet & cross-session insights for Google Antigravity",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+          "name": "agy-context",
+          "displayName": "Agy Context",
+          "version": "1.1.6",
+          "description": "Live context window observatory for Google Antigravity: 100-cell token grid, ECharts evolution timeline, treemap hotspots, workspace Rules inspector, multi-agent fleet & cross-session insights.",
+          "logo": "assets/logo.svg",
+          "suggestedPrompts": [
+            "Open Agy Context to inspect my current session token usage and cache hit rate",
+            "Show which tool calls and workspace rules consume the most context in this conversation",
+            "Check my cross-session token usage and multi-agent fleet activity"
+          ],
+          "author": {
+            "name": "linannn",
+            "url": "https://github.com/linannn"
+          },
+          "homepage": "https://github.com/linannn/agy-context",
+          "repository": "https://github.com/linannn/agy-context",
+          "license": "MIT",
+          "keywords": [
+            "antigravity",
+            "antigravity-plugin",
+            "context",
+            "context-window",
+            "token-usage",
+            "observability",
+            "sidecar",
+            "echarts",
+            "treemap",
+            "multi-agent",
+            "swarm"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "voodootikigod/antigravity-booster",
+    "branch": "main",
+    "description": "Orchestrator toolkit over top of Google Antigravity",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "antigravity-booster",
+          "displayName": "Booster",
+          "version": "2.0.0",
+          "description": "Parallel multi-agent fleet orchestrator for Google Antigravity: compiles specs into ticket DAGs, dispatches isolated git-worktree builders across Gemini and Claude quota pools, and enforces ADLC frozen rails and cross-model diff prosecution.",
+          "license": "MIT",
+          "logo": "assets/logo.svg",
+          "suggestedPrompts": [
+            "Run /agb-shape to interview me on a new feature concept, validate the ticket DAG, and run the 5-lens Plan ARL.",
+            "Run /agb --yolo to autonomously shape, compile, execute, and review a feature end-to-end across Gemini and Claude quota pools.",
+            "Run /code-review on my current branch to audit the diff across Correctness, Security, Simplicity, Evidence, and Anti-Slop."
+          ],
+          "author": "Chris Williams",
+          "homepage": "https://www.agybooster.com",
+          "repository": "https://github.com/voodootikigod/antigravity-booster"
+        }
+      }
+    ]
+  },
+  {
+    "repository": "2501136589/Antigravity-CN",
+    "branch": "main",
+    "description": "Google Antigravity 界面中文汉化与本地化扩展套件（零依赖 · 零后台 · 零端口 · 物理隔离保护）",
+    "findings": []
+  },
+  {
+    "repository": "sjeon87/agy-usage-bot",
+    "branch": "main",
+    "description": null,
+    "findings": []
+  },
+  {
+    "repository": "jimfleax/AntigravityToolbox",
+    "branch": "main",
+    "description": null,
+    "findings": []
+  },
+  {
+    "repository": "zemloai-ctrl/elecz-antigravity",
+    "branch": "master",
+    "description": "Antigravity CLI plugin for Elecz — real-time electricity prices across 100+ zones. No auth required.",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "elecz",
+          "version": "1.0.0",
+          "description": "Real-time electricity prices, cheapest hours, and contract comparisons across 100+ zones in 40+ countries. Covers Europe, North America, Oceania, Asia, and Africa. No auth required.",
+          "author": "Zemlo AI / SKA Trading Oy",
+          "homepage": "https://elecz.com",
+          "license": "MIT"
+        }
+      }
+    ]
+  },
+  {
+    "repository": "erida34/agy-opencode-swarm",
+    "branch": "master",
+    "description": "Zero-dependency Antigravity /swarm plugin that delegates code generation to OpenCode CLI — spend Antigravity tokens only on architecture, diff review, and tests.",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "agy-opencode-swarm",
+          "displayName": "AGY OpenCode Swarm",
+          "version": "0.1.0",
+          "author": "erida34",
+          "homepage": "https://github.com/erida34/agy-opencode-swarm",
+          "repository": "https://github.com/erida34/agy-opencode-swarm",
+          "description": "Delegate code generation in Antigravity /swarm and subagents to OpenCode CLI so Antigravity spends tokens only on architecture, diff review, and tests.",
+          "logo": "assets/logo.svg",
+          "suggestedPrompts": [
+            "Configure which OpenCode models opencode-swarm should use",
+            "Use /swarm with OpenCode workers to implement this feature in parallel",
+            "Delegate writing this module to OpenCode, then review the git diff and run tests"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "Myprefer/Codex-Swarm-for-Antigravity",
+    "branch": "main",
+    "description": "Codex Swarm for Antigravity",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "codex-swarm",
+          "displayName": "Codex Swarm",
+          "description": "Run persistent OpenAI Codex sessions (single-session continuous multi-turn by default, plus opt-in multi-subagent swarms) via the shared Codex app-server daemon so every session stays live in Codex Desktop App, VS Code, and the Swarm Board side pane.",
+          "version": "0.1.0",
+          "author": {
+            "name": "Myprefer",
+            "url": "https://github.com/Myprefer"
+          },
+          "homepage": "https://github.com/Myprefer/Codex-Swarm-for-Antigravity",
+          "repository": {
+            "type": "git",
+            "url": "https://github.com/Myprefer/Codex-Swarm-for-Antigravity"
+          },
+          "logo": "assets/logo.svg",
+          "suggestedPrompts": [
+            "Use codex-swarm to work with a persistent Codex session on this project",
+            "List available Codex models and adopt an existing Codex Desktop / VS Code session",
+            "Use codex-swarm in multi-subagent mode to run backend and reviewer Codex workers in parallel"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "Shubhjn4357/MasterAgent",
+    "branch": "main",
+    "description": "Premium Website Apps Engineering & Design System",
+    "findings": [
+      {
+        "path": ".claude-plugin/plugin.json",
+        "manifest": {
+          "name": "master-agent",
+          "description": "Master Agent: Complete design intelligence, engineering, 24+ commands (/master-agent polish, audit, craft, critique), specialist subagents, and automated anti-pattern detection.",
+          "version": "4.8.0",
+          "author": {
+            "name": "Master Agent Team"
+          },
+          "homepage": "https://github.com/Shubhjn4357/MasterAgent",
+          "repository": "https://github.com/Shubhjn4357/MasterAgent",
+          "skills": "./skills/"
+        }
+      }
+    ]
+  },
+  {
+    "repository": "dao-woo/pipeline-relay",
+    "branch": "main",
+    "description": "An Antigravity IDE extension that lets AI agents launch other agents.",
+    "findings": []
+  },
+  {
+    "repository": "10xroadmap/antigravity-sdk-2.0-harness",
+    "branch": "main",
+    "description": "Antigravity SDK 2.0 tools, hooks and observability",
+    "findings": []
+  },
+  {
+    "repository": "suportebahia/php-doc-pt-br",
+    "branch": "main",
+    "description": "Skill de documentação oficial do PHP em pt-BR para agentes de IA (Claude Code, Antigravity, Cursor)",
+    "findings": []
+  },
+  {
+    "repository": "dilliram-code/code-archaeologist",
+    "branch": "revive/eel-20261113",
+    "description": "An autonomous multi-agent system that investigates, repairs, modernizes, secures, tests, and documents abandoned or outdated GitHub repositories, turning forgotten open-source projects into functional, maintainable software.",
+    "findings": []
+  },
+  {
+    "repository": "Kinestrand/RSOContextAlpha",
+    "branch": "main",
+    "description": "Local agent evidence ledger (SQLite/FTS5 pointer index)",
+    "findings": []
+  },
+  {
+    "repository": "Irulbahtiyar/antigravity-rtl",
+    "branch": "main",
+    "description": "Add seamless automatic RTL and bidirectional text formatting to Google Antigravity for effortless multilingual editing.",
+    "findings": []
+  },
+  {
+    "repository": "c-ardinal/claudecode-bridge-for-antigravity",
+    "branch": "main",
+    "description": "⚠Beta version⚠ Making ClaudeCode plugins available in Antigravity to the greatest extent possible.",
+    "findings": []
+  },
+  {
+    "repository": "Sastronot/AG-Conductor-Memory",
+    "branch": "main",
+    "description": "An Antigravity AI Agent plugin combining Jarvis session continuity & crash recovery with Conductor project tracking.",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "conductor-memory",
+          "description": "Integration plugin combining Jarvis Memory daily session continuity with Conductor project tracking."
+        }
+      }
+    ]
+  },
+  {
+    "repository": "Ra1nify/Gravityless",
+    "branch": "main",
+    "description": "Yet Another Spicy Companion Of Antigravity",
+    "findings": []
+  },
+  {
+    "repository": "atobad/ai-quota-monitor",
+    "branch": "main",
+    "description": "Antigravity UI Sidecar plugin for real-time AI model quota monitoring with customizable display order. | 即時監控 Antigravity AI 模型剩餘額度與重置倒數",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "ai-quota-monitor",
+          "displayName": "AI 模型額度監控",
+          "version": "1.0.0",
+          "description": "Monitor real-time AI model quota pools, remaining percentages, and reset countdowns in the Antigravity Auxiliary Pane.",
+          "logo": "assets/logo.svg",
+          "author": {
+            "name": "atobad",
+            "url": "https://github.com/atobad"
+          },
+          "homepage": "https://github.com/atobad/ai-quota-monitor",
+          "repository": {
+            "type": "git",
+            "url": "https://github.com/atobad/ai-quota-monitor"
+          },
+          "suggestedPrompts": [
+            "開啟 AI 模型額度監控面板",
+            "查看目前的模型剩餘額度與重置時間",
+            "檢查我的 Antigravity 使用額度"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "muchandresh/Vibe-Map",
+    "branch": "master",
+    "description": "Vibe Map: Codebase Cartographer for Vibe Coders.",
+    "findings": []
+  },
+  {
+    "repository": "shubashbiswas/multigravity-pro",
+    "branch": "main",
+    "description": "Run multiple Antigravity IDE profiles simultaneously — each with its own accounts, settings, keystrokes, and extensions.",
+    "findings": []
+  },
+  {
+    "repository": "Myprefer/Antigravity-fork-session",
+    "branch": "main",
+    "description": "A plugin for Google Antigravity Desktop to fork conversations, sync sessions between Desktop and CLI (agy), and export/import sessions across devices.",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "antigravity-fork-session",
+          "displayName": "Antigravity-fork-session",
+          "version": "1.0.0",
+          "description": "在 Antigravity 桌面端侧边栏原生管理桌面端与 CLI 会话：支持当前会话按任意轮次一键 Fork、完整分叉、切换归属项目、CLI 与桌面端互相同步以及自动备份恢复。",
+          "homepage": "https://github.com/Myprefer/Antigravity-fork-session",
+          "repository": "https://github.com/Myprefer/Antigravity-fork-session",
+          "logo": "assets/logo.svg",
+          "suggestedPrompts": [
+            "打开会话 Fork 管理面板，查看当前会话的轮次并分叉",
+            "把最近的 Antigravity CLI 会话导入到桌面端",
+            "从当前对话的某一轮 Fork 一条新的实验分支"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "pialexandraa/bigquery-release-agent",
+    "branch": "main",
+    "description": "The 'BigQuery release agent' is an application built with Antigravity solutions + integrated UI & manual customizations",
+    "findings": []
+  },
+  {
+    "repository": "libragik/AGY-URDU",
+    "branch": "main",
+    "description": "AGY-URDU is the definitive, production-grade Urdu Right-to-Left (RTL) formatting and bidirectional typography rule set for Google Antigravity (AGY).",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "urdu-rtl",
+          "displayName": "Urdu RTL & BiDi Typography Assistant",
+          "version": "1.2.0",
+          "description": "Native Urdu Right-to-Left (RTL) formatting, bidirectional typography isolation, Nastaliq line-height tuning, and Socratic architectural interrogation for Google Antigravity.",
+          "author": {
+            "name": "Muhammad Rafiq",
+            "url": "https://github.com/libragik"
+          },
+          "homepage": "https://github.com/libragik/AGY-URDU",
+          "repository": "https://github.com/libragik/AGY-URDU",
+          "license": "MIT",
+          "suggestedPrompts": [
+            "اردو میں درست RTL اور BiDi فارمیٹنگ کے ساتھ جواب دیں",
+            "اس پروجیکٹ کے آرکیٹیکچر کا اردو میں جائزہ لیں (/interview-me-urdu)",
+            "Convert this technical documentation into professional Urdu RTL Markdown"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "mdmotaharmahtab/agent-kit",
+    "branch": "main",
+    "description": "Rules and skills that make AI coding agents (Claude Code, Codex, Cursor, Antigravity) plan before acting, give their own opinion, explain plainly, and keep working while helper agents run. ",
+    "findings": []
+  },
+  {
+    "repository": "brandingflux/notchgent",
+    "branch": "main",
+    "description": "Always-on-Top \"Dynamic Island\" HUD for Antigravity & VS Code on Windows. Watch movies, streams, chat, or focus on other apps in full-screen while Antigravity agents code in the background. Review and approve pending commands with 1 click or use AUTO mode seamlessly, without Alt-Tabbing, without window focus pop-ups, and without video interruptions.",
+    "findings": []
+  },
+  {
+    "repository": "jesusalbujas/better-gemini",
+    "branch": "main",
+    "description": null,
+    "findings": []
+  },
+  {
+    "repository": "jairuque/get-antigravity",
+    "branch": "my",
+    "description": "One-command installer for Google Antigravity products on Linux. Supports Antigravity 2.0, IDE, CLI, and SDK across Ubuntu, Debian, Fedora, RHEL, Arch, and openSUSE.",
+    "findings": []
+  },
+  {
+    "repository": "liliwang2009/gemini-china-wechat-alipay-recharge-guide",
+    "branch": "main",
+    "description": "Gemini 国内充值教程：微信支付宝怎么开通 Plus / Pro / Ultra",
+    "findings": []
+  },
+  {
+    "repository": "di7xu/Clipper",
+    "branch": "main",
+    "description": "🎬 Autonomous AI Video Processing & Viral Short-Form Clipping Skill. Turn long-form videos into YouTube Shorts, Reels & TikToks. 100% Local, Offline & Zero Paid API Cost.",
+    "findings": []
+  },
+  {
+    "repository": "jzbakh/antigravity-arn-lifebar",
+    "branch": "main",
+    "description": "Minimalist extension to view your Google Antigravity AI quotas in your IDE’s status bar.",
+    "findings": []
+  },
+  {
+    "repository": "khallafsayed/antigravity-chat-browser",
+    "branch": "main",
+    "description": "Local web dashboard & organizer for Google Antigravity IDE sessions. Auto project grouping, renaming, live search, and full export.",
+    "findings": []
+  },
+  {
+    "repository": "miradeem/antigravity-sync",
+    "branch": "main",
+    "description": "Cross-platform sync engine for Google Antigravity (AGY). Seamlessly syncs conversations, project workspaces, and custom titles between macOS and Linux with automatic path remapping and zero external dependencies.",
+    "findings": []
+  },
+  {
+    "repository": "CurioGizmo/MAGA-tools",
+    "branch": "main",
+    "description": "Antigravity 2 Upgrade and Customization Toolkit (Adaptive Retry, DevTools, Token & Quata HUD, BYOK, Proxy)",
+    "findings": []
+  },
+  {
+    "repository": "linannn/agy-diff",
+    "branch": "main",
+    "description": "3-scope Shiki diff viewer, Turn Rewind time-machine, Tree-sitter AST call-impact analyzer & one-click external IDE jumper for Google Antigravity",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+          "name": "agy-diff",
+          "displayName": "Agy Diff",
+          "version": "2.2.1",
+          "description": "3-scope Shiki diff viewer, Turn Rewind time-machine, inline Tree-sitter AST method headers & one-click external IDE jumper for Antigravity.",
+          "logo": "assets/logo.svg",
+          "suggestedPrompts": [
+            "Open Agy Diff to review my current code changes in my IDE",
+            "Show which functions and methods changed in this workspace",
+            "Summarize the modified symbols on this branch"
+          ],
+          "author": {
+            "name": "linannn",
+            "url": "https://github.com/linannn"
+          },
+          "homepage": "https://github.com/linannn/agy-diff",
+          "repository": "https://github.com/linannn/agy-diff",
+          "license": "MIT",
+          "keywords": [
+            "diff",
+            "git",
+            "ide",
+            "vscode",
+            "cursor",
+            "windsurf",
+            "zed",
+            "intellij",
+            "jetbrains",
+            "tree-sitter",
+            "shiki",
+            "code-review"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repository": "alishaqrany/Antigravity-RTL-Support",
+    "branch": "main",
+    "description": "Smart Arabic RTL & BiDi auto-direction patch for Antigravity 2.0 Desktop App & IDE (v2.8.1+) without breaking UI layout.",
+    "findings": []
+  },
+  {
+    "repository": "argus-command-center/argus-web",
+    "branch": "main",
+    "description": "Marketing site for Argus, the command center for AI coding agents. Built for argus.dev.",
+    "findings": []
+  },
+  {
+    "repository": "Janson79jc/unrig",
+    "branch": "main",
+    "description": "Zero-dependency anti-tamper hooks, JUnit/diff freshness gates, and blind review templates for coding agents (Claude Code, Antigravity, Gemini CLI, Codex).",
+    "findings": []
+  },
+  {
+    "repository": "linannn/agy-idea",
+    "branch": "main",
+    "description": "Zero-click IntelliJ IDEA smart MCP bridge, Fernflower JAR/JDK decompiler & millisecond auto-compile Stop guard for Google Antigravity",
+    "findings": [
+      {
+        "path": "plugin.json",
+        "manifest": {
+          "name": "agy-idea",
+          "displayName": "Agy IDEA",
+          "version": "1.1.0",
+          "description": "Zero-click IntelliJ IDEA smart bridge for Antigravity: in-memory PSI diagnostics, Fernflower JAR/JDK decompilation, call hierarchy, safe rename refactoring, and auto-compile Stop guard.",
+          "logo": "assets/logo.svg",
+          "suggestedPrompts": [
+            "Check my modified Java files for IntelliJ PSI compilation errors using idea_diagnostics",
+            "Find callers of this interface method across modules using IntelliJ call hierarchy",
+            "Decompile this external Maven dependency class from its JAR and explain its implementation"
+          ],
+          "author": {
+            "name": "linannn",
+            "url": "https://github.com/linannn"
+          },
+          "homepage": "https://github.com/linannn/agy-idea",
+          "repository": "https://github.com/linannn/agy-idea"
+        }
+      }
+    ]
+  },
+  {
+    "repository": "zhangkuo-kuo/agy-floating-widget",
+    "branch": "main",
+    "description": null,
+    "findings": []
+  },
+  {
+    "repository": "dmitry-ai/antigravity-addons",
+    "branch": "main",
+    "description": "My addons for Google Antigravity (Gemini AI)",
+    "findings": []
+  },
+  {
+    "repository": "HassenChaaben/Micosoft_office_google_antigravity_plugin",
+    "branch": "main",
+    "description": "Imagine having a Gemini plugin integrated directly into Microsoft Office. What does our Autonomous AI Copilot do when paired with the Antigravity agent harness?",
+    "findings": []
+  }
+]

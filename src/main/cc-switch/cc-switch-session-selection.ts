@@ -4,24 +4,27 @@ import type {
 } from '../../shared/cc-switch/cc-switch-types'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { sameCcSwitchRouteSource, sessionCcSwitchSelection } from './cc-switch-session-policy'
+import { commitStructuredAgentSessionModelSelection } from '../native-chat/agent-session-wire/options/structured-agent-session-model-selection'
 
 export async function changeCcSwitchSessionRoute(
   host: StructuredAgentSessionHost,
   sessionId: string,
   binding: CcSwitchRouteBinding | null,
   nativeModel?: string,
-  modelPicked?: true
+  modelPicked?: true,
+  sourceName?: string
 ): Promise<CcSwitchSelection> {
-  await host.conversation(sessionId)
+  const { journal } = await host.conversation(sessionId)
   const changes = host.launchChanges()
   return changes.change(
     sessionId,
     async (assertCurrent, live) => {
       const { store } = host.deps
-      const next = await store.updateRecord(
-        sessionId,
+      const next = await commitStructuredAgentSessionModelSelection(
+        store,
+        { sessionId, journal },
         { kind: 'cc-switch-route', binding, nativeModel, modelPicked, now: Date.now() },
-        assertCurrent
+        { check: assertCurrent, sourceName }
       )
       return sessionCcSwitchSelection(next, live ? !(await changes.canChange(sessionId)) : false)
     },

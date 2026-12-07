@@ -1,0 +1,13 @@
+$ node config/scripts/component-fixtures/fixtures-shot.mjs stats/t3-code/T3UsageModal:geminiUnpriced stats/t3-code/T3UsageModal:geminiMissing stats/t3-code/T3UsageModal:geminiOnly stats/t3-code/T3UsageModal:geminiByDay stats/t3-code/T3UsageModal:antigravityTokens --theme both --out docs/reports/assets/2026-12-05-gemini-usage-fix/screenshots
+[fixtures] starting server (first run takes a few seconds)…
+docs/reports/assets/2026-12-05-gemini-usage-fix/screenshots/stats__t3-code__T3UsageModal--geminiUnpriced.dark.png
+docs/reports/assets/2026-12-05-gemini-usage-fix/screenshots/stats__t3-code__T3UsageModal--geminiUnpriced.light.png
+docs/reports/assets/2026-12-05-gemini-usage-fix/screenshots/stats__t3-code__T3UsageModal--geminiMissing.dark.png
+docs/reports/assets/2026-12-05-gemini-usage-fix/screenshots/stats__t3-code__T3UsageModal--geminiMissing.light.png
+docs/reports/assets/2026-12-05-gemini-usage-fix/screenshots/stats__t3-code__T3UsageModal--geminiOnly.dark.png
+docs/reports/assets/2026-12-05-gemini-usage-fix/screenshots/stats__t3-code__T3UsageModal--geminiOnly.light.png
+docs/reports/assets/2026-12-05-gemini-usage-fix/screenshots/stats__t3-code__T3UsageModal--geminiByDay.dark.png
+docs/reports/assets/2026-12-05-gemini-usage-fix/screenshots/stats__t3-code__T3UsageModal--geminiByDay.light.png
+docs/reports/assets/2026-12-05-gemini-usage-fix/screenshots/stats__t3-code__T3UsageModal--antigravityTokens.dark.png
+docs/reports/assets/2026-12-05-gemini-usage-fix/screenshots/stats__t3-code__T3UsageModal--antigravityTokens.light.png
+[fixtures] 10 shot(s) in 8093ms (cold start)

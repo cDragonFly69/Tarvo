@@ -106,7 +106,11 @@ export function finalizeClaudeSessions(
   )
 }
 
-export function aggregateClaudeUsage(turns: ClaudeUsageAttributedTurn[]): {
+export function aggregateClaudeUsage(
+  turns: Iterable<ClaudeUsageAttributedTurn>,
+  projection: 'retained' | 'sessions' | 'daily' = 'retained',
+  dayFor: (turn: ClaudeUsageAttributedTurn) => string = (turn) => turn.day
+): {
   sessions: ClaudeUsageSession[]
   dailyAggregates: ClaudeUsageDailyAggregate[]
 } {
@@ -114,6 +118,11 @@ export function aggregateClaudeUsage(turns: ClaudeUsageAttributedTurn[]): {
   const dailyByKey = new Map<string, ClaudeUsageDailyAggregate>()
 
   for (const turn of turns) {
+    const longContext = longContextTurnTokens(turn.model, turn)
+    foldDaily(turn, longContext)
+    if (projection === 'daily') {
+      continue
+    }
     const existingSession = sessionsById.get(turn.sessionId)
     if (!existingSession) {
       sessionsById.set(turn.sessionId, {
@@ -136,10 +145,9 @@ export function aggregateClaudeUsage(turns: ClaudeUsageAttributedTurn[]): {
     }
 
     const session = sessionsById.get(turn.sessionId)!
-    if (retainUsageEvent(turn.timestamp)) {
+    if (projection === 'retained' && retainUsageEvent(turn.timestamp)) {
       ;(session.usageEvents ??= []).push({ ...turn })
     }
-    const longContext = longContextTurnTokens(turn.model, turn)
     if (turn.timestamp < session.firstTimestamp) {
       session.firstTimestamp = turn.timestamp
     }
@@ -181,8 +189,14 @@ export function aggregateClaudeUsage(turns: ClaudeUsageAttributedTurn[]): {
         ...(longContext && { longContext })
       })
     }
+  }
 
-    const dailyKey = [turn.day, turn.model ?? 'unknown', turn.projectKey].join('::')
+  function foldDaily(
+    turn: ClaudeUsageAttributedTurn,
+    longContext: ReturnType<typeof longContextTurnTokens>
+  ): void {
+    const day = dayFor(turn)
+    const dailyKey = [day, turn.model ?? 'unknown', turn.projectKey].join('::')
     const existingDaily = dailyByKey.get(dailyKey)
     if (existingDaily) {
       existingDaily.turnCount++
@@ -197,7 +211,7 @@ export function aggregateClaudeUsage(turns: ClaudeUsageAttributedTurn[]): {
       addLongContext(existingDaily, longContext)
     } else {
       dailyByKey.set(dailyKey, {
-        day: turn.day,
+        day,
         model: turn.model,
         projectKey: turn.projectKey,
         projectLabel: turn.projectLabel,

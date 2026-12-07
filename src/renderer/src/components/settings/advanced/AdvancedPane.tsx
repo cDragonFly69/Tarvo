@@ -15,6 +15,7 @@ import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { useAppStore } from '../../../store/index'
 import { TavroUninstallSection } from './uninstall/TavroUninstallSection'
+import { MuyuEnvironmentCheckSettingsSection } from '@/components/muyu-environment-check/MuyuEnvironmentCheckSettingsSection'
 
 type AdvancedPaneProps = {
   settings: GlobalSettings
@@ -157,6 +158,7 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
       >
         <TavroUninstallSection />
       </SettingsGroup>
+      <MuyuEnvironmentCheckSettingsSection />
     </div>
   )
 }

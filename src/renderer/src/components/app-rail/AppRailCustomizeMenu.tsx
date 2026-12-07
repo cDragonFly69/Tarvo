@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
-import { Check, Ellipsis } from 'lucide-react'
+import { RiCheckLine, RiMoreFill, RiMoreLine } from '@remixicon/react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { APP_RAIL_ICON_SIZE, APP_RAIL_ICON_STROKE_WIDTH, AppRailButton } from './AppRailButton'
+import { APP_RAIL_ICON_SIZE, AppRailButton } from './AppRailButton'
 
 /**
  * Keep an open menu where it opened while its anchor moves (a toggle adds or removes a slot above "…", or a row above
@@ -83,7 +83,7 @@ export function AppRailCustomizeRows({
         >
           {row.icon}
           <span className="min-w-0 flex-1 truncate">{row.label}</span>
-          <Check
+          <RiCheckLine
             className={cn('size-3.5 text-muted-foreground', !row.shown && 'invisible')}
             aria-hidden
           />
@@ -116,11 +116,11 @@ export function AppRailCustomizeMenu({
               label={label}
               tabStop={tabStop}
               icon={
-                <Ellipsis
-                  size={APP_RAIL_ICON_SIZE}
-                  strokeWidth={APP_RAIL_ICON_STROKE_WIDTH}
-                  aria-hidden
-                />
+                open ? (
+                  <RiMoreFill size={APP_RAIL_ICON_SIZE} aria-hidden />
+                ) : (
+                  <RiMoreLine size={APP_RAIL_ICON_SIZE} aria-hidden />
+                )
               }
             />
           </DropdownMenuTrigger>

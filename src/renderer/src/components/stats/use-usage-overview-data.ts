@@ -4,6 +4,7 @@ import { useAppStore } from '../../store'
 import { getRecentUsageDays } from './usage-overview-daily-series'
 import { buildUsageOverview, filterUsageOverview } from './usage-overview-model'
 import { usageFailureMessage } from './usage-failure-message'
+import { getRangeDayCount, getRangeLabel } from './usage-overview-range'
 import type {
   UsageDisplayMetric,
   UsageProviderSelection,
@@ -14,38 +15,7 @@ import type {
 import { useTranslate } from '@/i18n/use-translate'
 
 import { mergeHourlyUsage } from './t3-code/usage-hourly-data'
-import { buildUsageModelRows } from './usage-model-rows'
-
-const MAX_TREND_DAYS = 90
-
-function getRangeDayCount(range: UsageRange): number {
-  switch (range) {
-    case '24h':
-      return 2
-    case '7d':
-      return 7
-    case '30d':
-      return 30
-    case '90d':
-    case 'all':
-      return MAX_TREND_DAYS
-  }
-}
-
-function getRangeLabel(range: UsageRange | undefined, t: ReturnType<typeof useTranslate>): string {
-  if (!range) {
-    return t('auto.components.stats.UsageOverviewPane.mixedFilters', 'Mixed filters')
-  }
-  if (range === 'all') {
-    return t('auto.components.stats.UsageOverviewPane.rangeAll', 'All time')
-  }
-  if (range === '24h') {
-    return t('t3Usage.source.past24h', 'Past 24 hours')
-  }
-  return t('auto.components.stats.UsageOverviewPane.rangeDays', 'Last {{days}} days', {
-    days: Number.parseInt(range, 10)
-  })
-}
+import { useUsageModelRows } from './usage-model-rows'
 
 export function useUsageOverviewData(
   providerFilter: UsageProviderSelection,
@@ -89,6 +59,20 @@ export function useUsageOverviewData(
   const museModelBreakdown = useAppStore((state) => state.museUsageModelBreakdown)
   const museScope = useAppStore((state) => state.museUsageScope)
   const museRange = useAppStore((state) => state.museUsageRange)
+  const antigravityScanState = useAppStore((s) => s.antigravityUsageScanState)
+  const antigravitySummary = useAppStore((s) => s.antigravityUsageSummary)
+  const antigravityDaily = useAppStore((s) => s.antigravityUsageDaily)
+  const antigravityHourly = useAppStore((s) => s.antigravityUsageHourly)
+  const antigravityWindow = useAppStore((s) => s.antigravityUsageWindow)
+  const antigravityModelBreakdown = useAppStore((s) => s.antigravityUsageModelBreakdown)
+  const antigravityScope = useAppStore((s) => s.antigravityUsageScope)
+  const antigravityRange = useAppStore((s) => s.antigravityUsageRange)
+  const antigravityFailure = useAppStore((s) => s.antigravityUsageFailure)
+  const observeAntigravityUsage = useAppStore((s) => s.observeAntigravityUsage)
+  const refreshAntigravityUsage = useAppStore((s) => s.refreshAntigravityUsage)
+  const enableAntigravityUsage = useAppStore((s) => s.enableAntigravityUsage)
+  const setAntigravityUsageScope = useAppStore((s) => s.setAntigravityUsageScope)
+  const setAntigravityUsageRange = useAppStore((s) => s.setAntigravityUsageRange)
   const observeClaudeUsage = useAppStore((state) => state.observeClaudeUsage)
   const observeCodexUsage = useAppStore((state) => state.observeCodexUsage)
   const observeOpenCodeUsage = useAppStore((state) => state.observeOpenCodeUsage)
@@ -115,6 +99,7 @@ export function useUsageOverviewData(
   useUsageObservation(observeCodexUsage)
   useUsageObservation(observeOpenCodeUsage)
   useUsageObservation(observeMuseUsage)
+  useUsageObservation(observeAntigravityUsage)
 
   const overview = useMemo(
     () =>
@@ -122,9 +107,17 @@ export function useUsageOverviewData(
         claude: { scanState: claudeScanState, summary: claudeSummary, daily: claudeDaily },
         codex: { scanState: codexScanState, summary: codexSummary, daily: codexDaily },
         opencode: { scanState: openCodeScanState, summary: openCodeSummary, daily: openCodeDaily },
-        muse: { scanState: museScanState, summary: museSummary, daily: museDaily }
+        muse: { scanState: museScanState, summary: museSummary, daily: museDaily },
+        antigravity: {
+          scanState: antigravityScanState,
+          summary: antigravitySummary,
+          daily: antigravityDaily
+        }
       }),
     [
+      antigravityDaily,
+      antigravityScanState,
+      antigravitySummary,
       claudeDaily,
       claudeScanState,
       claudeSummary,
@@ -143,41 +136,38 @@ export function useUsageOverviewData(
     () => filterUsageOverview(overview, providerFilter),
     [overview, providerFilter]
   )
-  const modelRows = useMemo(
-    () =>
-      buildUsageModelRows(
-        {
-          claude: claudeModelBreakdown,
-          codex: codexModelBreakdown,
-          opencode: openCodeModelBreakdown,
-          muse: museModelBreakdown
-        },
-        providerFilter,
-        metric
-      ),
-    [
-      claudeModelBreakdown,
-      codexModelBreakdown,
-      metric,
-      museModelBreakdown,
-      openCodeModelBreakdown,
-      providerFilter
-    ]
+  const modelRows = useUsageModelRows(
+    {
+      claude: claudeModelBreakdown,
+      codex: codexModelBreakdown,
+      opencode: openCodeModelBreakdown,
+      muse: museModelBreakdown,
+      antigravity: antigravityModelBreakdown
+    },
+    providerFilter,
+    metric
   )
 
   const scopeByProvider: Record<UsageProviderId, UsageScope> = {
     claude: claudeScope,
     codex: codexScope,
     opencode: openCodeScope,
-    muse: museScope
+    muse: museScope,
+    antigravity: antigravityScope
   }
   const rangeByProvider: Record<UsageProviderId, UsageRange> = {
     claude: claudeRange,
     codex: codexRange,
     opencode: openCodeRange,
-    muse: museRange
+    muse: museRange,
+    antigravity: antigravityRange
   }
   const selectedProviders = selectedOverview.providers
+  const hasOnlyUnreportedUsage =
+    selectedProviders.some(
+      (p) =>
+        p.id === 'antigravity' && (p.missingUsageEvents ?? 0) > 0 && p.measuredUsageEvents === 0
+    ) && selectedProviders.every((p) => p.id === 'antigravity' || !p.hasData)
   const uniqueScopes = new Set(overview.providers.map((provider) => scopeByProvider[provider.id]))
   const uniqueRanges = new Set(overview.providers.map((provider) => rangeByProvider[provider.id]))
   const hasMixedFilters = uniqueScopes.size > 1 || uniqueRanges.size > 1
@@ -192,14 +182,16 @@ export function useUsageOverviewData(
     claude: claudeScanState,
     codex: codexScanState,
     opencode: openCodeScanState,
-    muse: museScanState
+    muse: museScanState,
+    antigravity: antigravityScanState
   }
   const allProvidersKnown = Object.values(knownProviders).every(Boolean)
   const failures = [
     { id: 'claude', message: usageFailureMessage(claudeFailure, t) },
     { id: 'codex', message: usageFailureMessage(codexFailure, t) },
     { id: 'opencode', message: usageFailureMessage(openCodeFailure, t) },
-    { id: 'muse', message: usageFailureMessage(museFailure, t) }
+    { id: 'muse', message: usageFailureMessage(museFailure, t) },
+    { id: 'antigravity', message: usageFailureMessage(antigravityFailure, t) }
   ]
   const failureGroups = new Map<string, string[]>()
   for (const { id, message } of failures) {
@@ -227,6 +219,9 @@ export function useUsageOverviewData(
       openCodeScanState?.enabled || openCodeFailure || !openCodeScanState
         ? refreshOpenCodeUsage(untilTime)
         : Promise.resolve(),
+      antigravityScanState?.enabled || antigravityFailure || !antigravityScanState
+        ? refreshAntigravityUsage(untilTime)
+        : Promise.resolve(),
       museScanState?.enabled || museFailure || !museScanState
         ? refreshMuseUsage(untilTime)
         : Promise.resolve()
@@ -237,18 +232,18 @@ export function useUsageOverviewData(
       setClaudeUsageScope(scope),
       setCodexUsageScope(scope),
       setOpenCodeUsageScope(scope),
-      setMuseUsageScope(scope)
+      setMuseUsageScope(scope),
+      setAntigravityUsageScope(scope)
     ])
   }
-  const setRangeForAll = (
-    range: UsageRange,
-    untilTime = new Date(Math.floor(Date.now() / 60_000) * 60_000).toISOString()
-  ): void => {
+  const setRangeForAll = (range: UsageRange, untilTime?: string): void => {
+    const until = untilTime ?? new Date(Math.floor(Date.now() / 60_000) * 60_000).toISOString()
     void Promise.all([
-      setClaudeUsageRange(range, untilTime),
-      setCodexUsageRange(range, untilTime),
-      setOpenCodeUsageRange(range, untilTime),
-      setMuseUsageRange(range, untilTime)
+      setClaudeUsageRange(range, until),
+      setCodexUsageRange(range, until),
+      setOpenCodeUsageRange(range, until),
+      setMuseUsageRange(range, until),
+      setAntigravityUsageRange(range, until)
     ])
   }
   const enableProvider = (providerId: UsageProviderId): void => {
@@ -259,16 +254,24 @@ export function useUsageOverviewData(
       void enableCodexUsage()
     } else if (providerId === 'opencode') {
       void enableOpenCodeUsage()
+    } else if (providerId === 'antigravity') {
+      void enableAntigravityUsage()
     } else {
       void enableMuseUsage()
     }
   }
 
   const hourly = mergeHourlyUsage(
-    { claude: claudeHourly, codex: codexHourly, opencode: openCodeHourly, muse: museHourly },
+    {
+      claude: claudeHourly,
+      codex: codexHourly,
+      opencode: openCodeHourly,
+      muse: museHourly,
+      antigravity: antigravityHourly
+    },
     selectedProviders.map((p) => p.id)
   )
-  const window = claudeWindow ?? codexWindow ?? openCodeWindow ?? museWindow
+  const window = claudeWindow ?? codexWindow ?? openCodeWindow ?? museWindow ?? antigravityWindow
   return {
     hourly,
     window,
@@ -284,6 +287,7 @@ export function useUsageOverviewData(
     overview,
     selectedOverview,
     selectedProviders,
+    hasOnlyUnreportedUsage,
     selectedScope,
     selectedRange,
     rangeLabel,

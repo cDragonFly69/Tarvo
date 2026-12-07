@@ -1,5 +1,6 @@
-const { existsSync, readdirSync, readFileSync, realpathSync } = require('node:fs')
+const { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } = require('node:fs')
 const { builtinModules, createRequire, isBuiltin } = require('node:module')
+const { tmpdir } = require('node:os')
 const { dirname, isAbsolute, join, relative, resolve, sep } = require('node:path')
 const { spawnSync } = require('node:child_process')
 const ts = require('typescript-api')
@@ -177,32 +178,49 @@ function collectRuntimeClosure(outDir, artifactRoot = dirname(outDir)) {
   return [...visited].sort()
 }
 
-function runCli(outDir, args, timeoutMs = CLI_COMMAND_TIMEOUT_MS) {
+function runCli(outDir, args, timeoutMs = CLI_COMMAND_TIMEOUT_MS, isolatedHome = null) {
   const entry = resolve(outDir, 'cli', 'index.js')
-  const env = { ...process.env, NODE_PATH: '' }
-  delete env.TAVRO_CLI_CWD
-  const result = spawnSync(process.execPath, [entry, ...args], {
-    cwd: dirname(outDir),
-    encoding: 'utf8',
-    env,
-    killSignal: 'SIGKILL',
-    maxBuffer: 16 * 1024 * 1024,
-    timeout: timeoutMs
-  })
-  if (result.error || result.signal || result.status !== 0) {
-    const detail = [
-      result.error?.message,
-      result.signal ? `terminated by ${result.signal}` : null,
-      result.stdout,
-      result.stderr
-    ]
-      .filter(Boolean)
-      .join('\n')
-    throw new Error(
-      `[verify-skills-cli-runtime] ${args.join(' ')} exited ${String(result.status)}\n${detail}`
-    )
+  const ownedHome = isolatedHome ? null : mkdtempSync(join(tmpdir(), 'tavro-skills-cli-verify-'))
+  const homeDir = isolatedHome ?? ownedHome
+  const env = {
+    ...process.env,
+    NODE_PATH: '',
+    HOME: homeDir,
+    USERPROFILE: homeDir,
+    XDG_CONFIG_HOME: join(homeDir, '.config'),
+    XDG_DATA_HOME: join(homeDir, '.local', 'share'),
+    APPDATA: join(homeDir, 'AppData', 'Roaming'),
+    LOCALAPPDATA: join(homeDir, 'AppData', 'Local')
   }
-  return result.stdout
+  delete env.TAVRO_CLI_CWD
+  try {
+    const result = spawnSync(process.execPath, [entry, ...args], {
+      cwd: dirname(outDir),
+      encoding: 'utf8',
+      env,
+      killSignal: 'SIGKILL',
+      maxBuffer: 16 * 1024 * 1024,
+      timeout: timeoutMs
+    })
+    if (result.error || result.signal || result.status !== 0) {
+      const detail = [
+        result.error?.message,
+        result.signal ? `terminated by ${result.signal}` : null,
+        result.stdout,
+        result.stderr
+      ]
+        .filter(Boolean)
+        .join('\n')
+      throw new Error(
+        `[verify-skills-cli-runtime] ${args.join(' ')} exited ${String(result.status)}\n${detail}`
+      )
+    }
+    return result.stdout
+  } finally {
+    if (ownedHome) {
+      rmSync(ownedHome, { recursive: true, force: true })
+    }
+  }
 }
 
 function parseJson(label, output) {
@@ -219,40 +237,63 @@ function verifySkillsCliRuntime(outDir, artifactRoot = dirname(outDir), options 
   if (options.executeCommands === false) {
     return { closureFiles: closure.length, commands: 0 }
   }
-  const list = parseJson('skills list', runCli(absoluteOutDir, ['skills', 'list', '--json']))
-  const topicNames = new Set(list.topics?.map((topic) => topic.name))
-  for (const topic of ['tavro-cli', 'tavro-computer-use']) {
-    if (!topicNames.has(topic)) {
-      throw new Error(`[verify-skills-cli-runtime] skills list omitted ${topic}`)
+  const isolatedHome = mkdtempSync(join(tmpdir(), 'tavro-skills-cli-verify-'))
+  try {
+    const list = parseJson(
+      'skills list',
+      runCli(absoluteOutDir, ['skills', 'list', '--json'], CLI_COMMAND_TIMEOUT_MS, isolatedHome)
+    )
+    const topicNames = new Set(list.topics?.map((topic) => topic.name))
+    for (const topic of ['tavro-cli', 'tavro-computer-use']) {
+      if (!topicNames.has(topic)) {
+        throw new Error(`[verify-skills-cli-runtime] skills list omitted ${topic}`)
+      }
+      const guide = runCli(
+        absoluteOutDir,
+        ['skills', 'get', topic],
+        CLI_COMMAND_TIMEOUT_MS,
+        isolatedHome
+      )
+      if (!guide.includes(`name: ${topic}`)) {
+        throw new Error(`[verify-skills-cli-runtime] skills get ${topic} returned the wrong guide`)
+      }
     }
-    const guide = runCli(absoluteOutDir, ['skills', 'get', topic])
-    if (!guide.includes(`name: ${topic}`)) {
-      throw new Error(`[verify-skills-cli-runtime] skills get ${topic} returned the wrong guide`)
+
+    const install = parseJson(
+      'skills install --dry-run',
+      runCli(
+        absoluteOutDir,
+        [
+          'skills',
+          'install',
+          '--skill',
+          'tavro-cli',
+          '--agent',
+          'codex',
+          '--dry-run',
+          '--json'
+        ],
+        CLI_COMMAND_TIMEOUT_MS,
+        isolatedHome
+      )
+    )
+    const update = parseJson(
+      'skills update --dry-run',
+      runCli(
+        absoluteOutDir,
+        ['skills', 'update', '--skill', 'tavro-cli', '--dry-run', '--json'],
+        CLI_COMMAND_TIMEOUT_MS,
+        isolatedHome
+      )
+    )
+    if (install.executed !== false || update.executed !== false) {
+      throw new Error('[verify-skills-cli-runtime] a dry-run reported execution')
     }
-  }
 
-  const install = parseJson(
-    'skills install --dry-run',
-    runCli(absoluteOutDir, [
-      'skills',
-      'install',
-      '--skill',
-      'tavro-cli',
-      '--agent',
-      'codex',
-      '--dry-run',
-      '--json'
-    ])
-  )
-  const update = parseJson(
-    'skills update --dry-run',
-    runCli(absoluteOutDir, ['skills', 'update', '--skill', 'tavro-cli', '--dry-run', '--json'])
-  )
-  if (install.executed !== false || update.executed !== false) {
-    throw new Error('[verify-skills-cli-runtime] a dry-run reported execution')
+    return { closureFiles: closure.length, commands: 5 }
+  } finally {
+    rmSync(isolatedHome, { recursive: true, force: true })
   }
-
-  return { closureFiles: closure.length, commands: 5 }
 }
 
 if (require.main === module) {

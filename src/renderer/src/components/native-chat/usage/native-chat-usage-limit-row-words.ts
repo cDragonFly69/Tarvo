@@ -108,7 +108,7 @@ function accessibleStatus(input: UsageLimitRowWordsInput, t: Translate): string 
       { time: manualTime, autoTime }
     )
   }
-  return auto?.kind === 'cancelled'
+  return auto?.kind === 'cancelled' || auto?.kind === 'failed'
     ? t(
         'components.native-chat.usageLimitActions.statusCanContinueAtNoAuto',
         "You can continue at {{time}}. Tavro won't continue this chat automatically.",
@@ -184,4 +184,47 @@ export function usageLimitRowWords(
         })
       : input.sentence
   }
+}
+
+export function usageRecoveryWords(
+  input: {
+    reserve: boolean
+    canToggleAuto: boolean
+    window: AgentSessionUsageLimitWindow | undefined
+    agent: string
+    resetClock: string | null
+  },
+  t: Translate
+): { title: string | null; status: string | null } {
+  const { reserve, canToggleAuto, window, agent, resetClock } = input
+  const title = reserve
+    ? window === 'session'
+      ? t(
+          'components.native-chat.usageRecovery.reserveSessionTitle',
+          '{{agent}} 5-hour quota below 1%, paused',
+          { agent }
+        )
+      : window === 'weekly' || window === 'weeklyModel'
+        ? t(
+            'components.native-chat.usageRecovery.reserveWeeklyTitle',
+            '{{agent}} weekly quota below 1%, paused',
+            { agent }
+          )
+        : t(
+            'components.native-chat.usageRecovery.reserveTitle',
+            '{{agent}} quota below 1%, paused',
+            { agent }
+          )
+    : canToggleAuto
+      ? t('components.native-chat.usageRecovery.pausedTitle', 'Paused at usage limit')
+      : null
+  const status =
+    reserve || canToggleAuto
+      ? resetClock !== null
+        ? t('components.native-chat.usageRecovery.expectedReset', 'Resets around {{time}}', {
+            time: resetClock
+          })
+        : null
+      : null
+  return { title, status }
 }

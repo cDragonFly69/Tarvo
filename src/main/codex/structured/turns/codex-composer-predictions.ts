@@ -81,6 +81,7 @@ export class CodexComposerPredictions {
     const turnId = readCodexTurnId(event.params)
     if (
       !turnId ||
+      session.quotaReserve?.failure() ||
       state.unsupported ||
       !this.readers.has(event.sessionId) ||
       !(this.deps().promptSuggestions?.() ?? false)
@@ -97,8 +98,19 @@ export class CodexComposerPredictions {
     state: PredictionState,
     turnId: string
   ): Promise<void> {
+    if (session.quotaReserve?.failure()) {
+      return
+    }
     let result: unknown
     try {
+      await session.quotaReserve?.prepare()
+      if (
+        session.quotaReserve?.failure() ||
+        session.ended ||
+        this.sessions.get(sessionId) !== session
+      ) {
+        return
+      }
       result = await session.connection.request(
         'thread/sample',
         {

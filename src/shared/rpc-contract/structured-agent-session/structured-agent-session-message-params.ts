@@ -2,7 +2,7 @@ import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isAgentSessionOptions } from '../../agent-session/lifecycle/agent-session-record'
 import { measureUtf8ByteLength } from '../../text/utf8-byte-limits'
-import { translationText } from '../../dravion-tools/chat-translation-contract'
+import { translationText } from '../../tavro-tools/chat-translation-contract'
 
 export const AgentSessionOptions = lazyZodSchema(() =>
   z.record(z.string(), z.string()).refine(isAgentSessionOptions)

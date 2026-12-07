@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { useAppStore } from '@/store/index'
 import { openT3UsageModal } from '@/components/stats/t3-code/T3UsageModal'
 import { useSettingsTargetReveal } from '../../section-layout/settings-target-highlight'
 import {
@@ -145,6 +146,21 @@ export function T3AgentProvidersPanel({
       null
   )
   const [otherOpen, setOtherOpen] = useState(false)
+  const settingsNavigationTarget = useAppStore((s) => s.settingsNavigationTarget)
+
+  useEffect(() => {
+    if (settingsNavigationTarget?.pane !== 'accounts' || !settingsNavigationTarget.sectionId) {
+      return
+    }
+    const target = providers.find((provider) => provider.id === settingsNavigationTarget.sectionId)
+    if (!target) {
+      return
+    }
+    setSelected(target.id)
+    if (hidden.includes(target.id)) {
+      setOtherOpen(true)
+    }
+  }, [settingsNavigationTarget, providers, hidden])
 
   useEffect(() => {
     if (initial.error) {

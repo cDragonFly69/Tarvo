@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "base": "dark",
+  "tokens": {
+    "--background": "#101218",
+    "--foreground": "#e9edf5",
+    "--editor-surface": "#101218",
+    "--card": "#181c25",
+    "--card-foreground": "#e9edf5",
+    "--popover": "#181c25",
+    "--popover-foreground": "#e9edf5",
+    "--primary": "#8ba6d2",
+    "--primary-foreground": "#101218",
+    "--secondary": "#202632",
+    "--secondary-foreground": "#e9edf5",
+    "--muted": "#202632",
+    "--muted-foreground": "#a4b0c4",
+    "--accent": "#202632",
+    "--accent-foreground": "#e9edf5",
+    "--border": "#303846",
+    "--input": "#303846",
+    "--ring": "#8ba6d2",
+    "--sidebar": "#181c25",
+    "--sidebar-foreground": "#e9edf5",
+    "--sidebar-border": "#303846",
+    "--chat-inline-code": "#202632",
+    "--chat-inline-code-foreground": "#e9edf5",
+    "--chat-code-block": "#181c25"
+  },
+  "background": {
+    "path": "images/slate-night.png",
+    "opacity": 0.45,
+    "size": "cover",
+    "position": "center"
+  }
+}

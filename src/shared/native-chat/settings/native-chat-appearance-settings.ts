@@ -17,7 +17,17 @@ export type NativeChatAppearanceSettings = {
 
 export type AgentDefaultSurface = 'chat' | 'terminal'
 
+export type NativeChatPixelCompanionCount = 1 | 2 | 5
+
+export const DEFAULT_NATIVE_CHAT_PIXEL_COMPANION_COUNT: NativeChatPixelCompanionCount = 5
+
 export type NativeChatGlobalSettings = {
+  /** Optical composer and model-key materials; absent means on. */
+  nativeChatOpticalEffects?: boolean
+  /** Interactive composer companion; absent means on. */
+  nativeChatPixelCompanion?: boolean
+  /** Number of interactive pets shown on the composer roof; absent means 5. */
+  nativeChatPixelCompanionCount?: NativeChatPixelCompanionCount
   /** Unlisted agents follow this default; absent means terminal. */
   agentDefaultSurface?: AgentDefaultSurface
   /** A paired client saved agentDefaultSurface here, so a headless host's Terminal is a choice, not its untouched default. */
@@ -168,4 +178,21 @@ export function nativeChatShowsPromptSuggestions(
   settings: { readonly nativeChatPromptSuggestions?: unknown } | null | undefined
 ): boolean {
   return settings?.nativeChatPromptSuggestions !== false
+}
+
+/** Only explicit OFF hides the composer pixel pets. */
+export function nativeChatShowsPixelCompanion(
+  settings: { readonly nativeChatPixelCompanion?: unknown } | null | undefined
+): boolean {
+  return settings?.nativeChatPixelCompanion !== false
+}
+
+/** Supported composer pet counts: 1 (single), 2 (pair), or 5 (pair + 3 mini crabs). */
+export function normalizeNativeChatPixelCompanionCount(
+  value: unknown
+): NativeChatPixelCompanionCount {
+  if (value === 1 || value === 2 || value === 5) {
+    return value
+  }
+  return DEFAULT_NATIVE_CHAT_PIXEL_COMPANION_COUNT
 }

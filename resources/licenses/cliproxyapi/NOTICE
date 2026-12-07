@@ -1,0 +1,8 @@
+Tavro's model protocol translation adapts request, response, tool, and streaming
+semantics from CLIProxyAPI (MIT), ported from Go to TypeScript.
+
+Upstream: https://github.com/router-for-me/CLIProxyAPI
+Revision: ce07d189b3de2a39d37fd68ae093b102ce3aabee
+Local implementation: src/main/cc-switch/protocol/
+
+The original copyright and MIT permission notice are included in LICENSE.

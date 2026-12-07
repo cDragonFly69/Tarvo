@@ -33,6 +33,7 @@ import type { NativeChatVisualsLaunch } from '../../../native-chat/conversation-
 import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { CodexSandboxPolicy } from '../launch/codex-structured-sandbox-policy'
 import type { StructuredAgentSessionEventSink } from '../../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
+import type { CodexQuotaReserve } from '../catalog/codex-quota-reserve'
 
 export type CodexStructuredLaunch = CodexBotLaunchOptions & {
   prefixArgs?: readonly string[]
@@ -66,14 +67,6 @@ export type CodexStructuredLaunch = CodexBotLaunchOptions & {
   customCommand?: boolean
 }
 
-/** Boundaries retain host receipt time through buffering and retries. */
-export const CODEX_RECEIPT_TIMED_METHODS: ReadonlySet<string> = new Set([
-  'turn/started',
-  'turn/completed',
-  'item/started',
-  'item/completed'
-])
-
 export type CodexStructuredSessionEvent =
   | {
       type: 'notification'
@@ -81,7 +74,7 @@ export type CodexStructuredSessionEvent =
       threadId: string
       method: string
       params: unknown
-      /** Original host receipt time for CODEX_RECEIPT_TIMED_METHODS boundaries. */
+      /** Original host receipt time for turn and item boundaries. */
       observedAt?: number
       /** Highest dispatch sequence armed when this turn-start was first received. */
       dispatchSequenceAtReceipt?: number
@@ -150,6 +143,7 @@ export type CodexStructuredSessionAdapterDeps = {
 }
 
 export type CodexSession = Pick<CodexBotLaunchOptions, 'readOnly'> & {
+  quotaReserve?: CodexQuotaReserve
   events?: StructuredAgentSessionEventSink
   account?: AgentSessionAccountKind
   authentication?: AgentSessionAuthenticationSource

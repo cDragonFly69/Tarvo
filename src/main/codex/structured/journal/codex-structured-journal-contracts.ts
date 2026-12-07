@@ -12,6 +12,7 @@ import type { CodexSubagentExecutions } from '../background-work/codex-subagent-
 import type { CodexThreadItem } from '../items/codex-thread-item-identity'
 import type { CodexHelperName } from '../items/codex-collab-agent-item-translation'
 import type { StructuredAgentSessionCommandRun } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
+import type { AgentSessionUsageLimit } from '../../../../shared/agent-session/failures/agent-session-usage-limit'
 
 export type CodexActiveJournalItem = {
   threadId: string
@@ -60,6 +61,11 @@ export type CodexJournalTranslatorDeps = {
 }
 
 export type CodexJournalTranslator = {
+  quotaReserveReached?: (
+    threadId: string,
+    turnId: string,
+    limit: AgentSessionUsageLimit
+  ) => CodexJournalTranslationAdmission
   handle: (event: CodexStructuredSessionEvent) => CodexJournalTranslationAdmission
   /** The next primary turn carries this command and determines its end. */
   beginCommand: (command: StructuredAgentSessionCommandRun) => void

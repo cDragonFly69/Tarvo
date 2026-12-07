@@ -11,12 +11,17 @@ import type {
 export function chartDailyTotals(days: readonly HostDailyTotals[]): DailyTotals[] {
   return days.map((day) => ({
     day: day.day,
+    costKnown: day.costUsd !== null,
     costUsd: day.costUsd ?? 0,
     totalTokens: day.totalTokens,
     byProvider: new Map(
       [...day.byProvider].map(([provider, amount]) => [
         provider,
-        { costUsd: amount.costUsd ?? 0, totalTokens: amount.totalTokens }
+        {
+          costKnown: amount.costUsd !== null,
+          costUsd: amount.costUsd ?? 0,
+          totalTokens: amount.totalTokens
+        }
       ])
     )
   }))
@@ -68,6 +73,7 @@ export function usageViewData(
     0
   )
   return {
+    costKnown: overview.estimatedCostUsd !== null,
     costUsd,
     totalTokens: overview.totalTokens,
     sessions: overview.sessions,
@@ -76,6 +82,8 @@ export function usageViewData(
     cacheCreationTokens: overview.cacheWriteTokens,
     outputTokens: overview.outputTokens,
     providers: overview.providers.map((p) => ({
+      costKnown: p.estimatedCostUsd !== null,
+      tokensKnown: !((p.missingUsageEvents ?? 0) > 0 && p.measuredUsageEvents === 0),
       provider: p.id,
       costUsd: p.estimatedCostUsd ?? 0,
       totalTokens: p.totalTokens,

@@ -1,0 +1,65 @@
+- application:
+  - banner "Restricted Mode is intended for safe code browsing. Trust this folder to enable all features. Use navigation keys to access banner actions.":
+    - button "Manage"
+    - button "Learn More"
+    - toolbar:
+      - button "Close Banner": 
+  - toolbar:
+    - button "Go Back (⌃-)" [disabled]: 
+    - button "Go Forward (⌃⇧-)" [disabled]: 
+    - listitem:
+      - toolbar:
+        - button "project — Tavro Code"
+  - toolbar "Title actions":
+    - button "Customize Layout...": 
+    - button "Toggle Primary Side Bar (⌘B)" [pressed]: 
+    - button "Toggle Panel (⌘J)": 
+    - button "Toggle Secondary Side Bar (⌥⌘B)" [pressed]: 
+  - menubar:
+    - menuitem "Application Menu"
+  - tablist "Active View Switcher":
+    - tab "Explorer (⇧⌘E)" [expanded] [selected]: 
+    - tab "Search (⇧⌘F)": 
+    - tab "Source Control (⌃⇧G)": 
+    - tab "Run and Debug (⇧⌘D)": 
+    - tab "Extensions (⇧⌘X)": 
+  - toolbar "Manage":
+    - button "Accounts": 
+    - button "Manage": 
+  - heading "Explorer" [level=2]
+  - toolbar "Explorer actions":
+    - button "Views and More Actions...": 
+  - toolbar
+  - 'button "Explorer Section: project" [expanded]':
+    - text: 
+    - 'heading "Explorer Section: project" [level=3]': project
+  - tree "Files Explorer"
+  - button "Outline Section":
+    - text: 
+    - heading "Outline" [level=3]
+  - button "Timeline Section":
+    - text: 
+    - heading "Timeline" [level=3]
+  - main:
+    - toolbar
+    - toolbar "Editor Shortcuts":
+      - button "Show All Commands (Shift+Command+P)": Show All Commands ⇧ ⌘ P
+      - 'button "Toggle Terminal (Control+`)"': "Toggle Terminal ⌃ `"
+      - button "Start Debugging (F5)": Start Debugging F5
+  - tablist "Active View Switcher":
+    - tab "Tavro" [expanded] [selected]
+  - toolbar "Tavro actions"
+  - toolbar:
+    - button "Maximize Secondary Side Bar": 
+    - button "Hide Secondary Side Bar (⌥⌘B)": 
+  - document
+  - status:
+    - button "remote": 
+    - 'button "Restricted Mode: Some features are disabled because this folder is not trusted."':  Restricted Mode
+    - button "No Problems":  0  0
+    - button "No Ports Forwarded":  0
+    - button "Notifications": 
+    - 'button "Layout: U.S."'
+  - alert
+  - alert
+  - iframe

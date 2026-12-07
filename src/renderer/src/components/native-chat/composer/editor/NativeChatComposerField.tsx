@@ -6,6 +6,7 @@ import { flushSync } from 'react-dom'
 import { cn } from '@/lib/class-names'
 import { NativeChatComposerMenus } from '../pickers/NativeChatComposerMenus'
 import { NativeChatComposerActions } from '../controls/NativeChatComposerActions'
+import { NativeChatComposerMascot } from '../controls/NativeChatComposerMascot'
 import { NativeChatComposerNotices } from '../controls/NativeChatComposerNotices'
 import { NativeChatImageAttachmentPreview } from '../../attachments/chips/NativeChatImageAttachmentPreview'
 
@@ -44,6 +45,7 @@ export function NativeChatComposerField({
   sendButtonDisabled,
   sendBlockedReason,
   isWorking,
+  awaitingQuestion = false,
   hasDraft = false,
   alternateSend,
   isStopping = false,
@@ -72,6 +74,7 @@ export function NativeChatComposerField({
   steerPreview = null,
   onSteerPreview,
   onStop,
+  resume,
   sessionOptionsSurface,
   sessionOptionsSnapshot,
   contextUsage,
@@ -223,128 +226,141 @@ export function NativeChatComposerField({
             )}
             className="mb-1.5"
           />
-          <div
-            ref={card}
-            data-native-chat-dock-pinned={launch ? undefined : ''}
-            className={cn(
-              // Use a constant container border so focus changes cannot flash it.
-              'group/composer rounded-xl border p-1.5 shadow-xs',
-              !launch && 'native-chat-composer-card',
-              launch
-                ? 'border-foreground/10 bg-background dark:bg-foreground/[0.04]'
-                : 'border-chat-composer-border bg-chat-composer-surface',
-              // Contain caret-blink repaint to the composer; keep 4px slack around overhanging attachment buttons, while menus use portals.
-              '[contain:paint]',
-              glowing && 'native-chat-composer-glow'
-            )}
-          >
-            {imageAttachments.length > 0 ? (
-              <div className="mb-2 flex flex-wrap gap-2 px-1 pt-1.5">
-                {imageAttachments.map((attachment, index) => (
-                  <NativeChatImageAttachmentPreview
-                    key={attachment.id}
-                    attachment={attachment}
-                    hostEnvironmentId={attachmentEnvironmentId}
-                    number={numberImages ? index + 1 : undefined}
-                    onRemove={onRemoveImageAttachment}
-                  />
-                ))}
-              </div>
+          <div className="relative">
+            {!launch && !editSession && notices.length === 0 ? (
+              <NativeChatComposerMascot
+                agent={agent}
+                draft={draft}
+                isWorking={isWorking}
+                isListening={hasDraft || draft.trim().length > 0}
+                awaitingQuestion={awaitingQuestion}
+                onFocusComposer={() => textareaRef.current?.focus()}
+              />
             ) : null}
-            <NativeChatPromptEditor
-              key={draftScopeKey}
-              scopeKey={draftScopeKey}
-              positionTarget={positionTarget}
-              imageRow={imageRow}
-              inputRef={textareaRef}
-              isComposing={imeEnterGesture.isComposing}
-              initialValue={draft}
-              disabled={disabled}
-              sideChat={sideChat}
-              onChange={editorChange}
-              onKeyDownCapture={editorKeyDownCapture}
-              onBlur={editorBlur}
-              onCompositionStart={editorCompositionStart}
-              onCompositionEnd={editorCompositionEnd}
-              onPasteCapture={editorPaste}
-              onSelect={editorSelect}
-              aria-expanded={autocomplete.mode !== 'none'}
-              aria-controls={autocomplete.mode !== 'none' ? pickerListboxId : undefined}
-              aria-activedescendant={
-                optionCount > 0
-                  ? `${pickerListboxId}-option-${Math.min(activeSuggestion, optionCount - 1)}`
-                  : undefined
-              }
-              placeholder={
-                launchPrompt
-                  ? launchPrompt.placeholder
-                  : editSession
-                    ? t('components.native-chat.queuedMessages.editMessage', 'Edit message')
-                    : goalMode?.active
-                      ? t(
-                          'components.native-chat.goal.placeholder',
-                          'Describe your goal, define measurable outcomes for best results'
-                        )
-                      : (placeholderHint ??
-                        suggestion ??
-                        idleHint ??
-                        nativeChatComposerPlaceholder(hasPty, canSend, afterStop, t))
-              }
-              // Let layout handle wrapping and touch targets; scroll after eight lines (a launch prompt: one line growing to six) without JavaScript measurement.
-              // An empty launch prompt also grows to fit a wrapping placeholder: a paragraph-wide float that keeps its height, with a zero-width margin box so the caret line stays put.
-              className={cn(
-                'w-full bg-transparent px-2 py-1 text-sm outline-none',
-                launch
-                  ? 'min-h-7 max-h-[calc(6lh+0.5rem)] text-foreground placeholder:text-muted-foreground [&_p.is-editor-empty:only-child]:before:!h-auto [&_p.is-editor-empty:only-child]:before:w-full [&_p.is-editor-empty:only-child]:before:mr-[-100%]'
-                  : 'min-h-12 max-h-[calc(8lh+0.5rem)] text-chat-foreground-strong placeholder:text-chat-foreground-faint pointer-coarse:min-h-14 [[data-native-chat-dock-fit~=composer]_[data-native-chat-dock]:has([data-native-chat-question-card])_&]:max-h-[calc(3lh+0.5rem)]',
-                'overflow-y-auto scrollbar-sleek',
-                // Why: the editor is a contenteditable, which `:disabled` never matches.
-                '[&[contenteditable=false]]:cursor-not-allowed [&[contenteditable=false]]:opacity-50'
-              )}
-            />
             <div
+              ref={card}
+              data-native-chat-dock-pinned={launch ? undefined : ''}
               className={cn(
-                'flex flex-wrap items-center gap-2 pt-0.5',
-                // An empty launch prompt is one line; its controls appear once it has focus, content or live dictation.
-                launch &&
-                  !isDictating &&
-                  draft === '' &&
-                  imageAttachments.length === 0 &&
-                  'hidden group-focus-within/composer:flex'
+                // Use a constant container border so focus changes cannot flash it.
+                'group/composer rounded-xl border p-1.5 shadow-xs',
+                !launch && 'native-chat-composer-card',
+                launch
+                  ? 'border-foreground/10 bg-background dark:bg-foreground/[0.04]'
+                  : 'border-chat-composer-border bg-chat-composer-surface',
+                // Contain caret-blink repaint to the composer; keep 4px slack around overhanging attachment buttons, while menus use portals.
+                '[contain:paint]',
+                glowing && 'native-chat-composer-glow'
               )}
             >
-              <NativeChatComposerActions
-                editSession={editSession}
-                attachDisabled={attachDisabled}
-                dictationDisabled={dictationDisabled}
-                sendDisabled={sendButtonDisabled}
-                sendBlockedReason={sendBlockedReason}
-                draftNotSaved={draftNotSaved}
-                isWorking={isWorking}
-                hasDraft={hasDraft}
-                alternateSend={alternateSend}
-                isStopping={isStopping}
-                isDictating={isDictating}
-                isDictationHoldMode={isDictationHoldMode}
-                onAttach={attach}
-                onDictationToggle={dictationToggle}
-                onDictationHoldStart={dictationHoldStart}
-                onDictationHoldEnd={dictationHoldEnd}
-                onSend={send}
-                translationControl={translationControl}
-                localSessionId={localSessionId}
-                steerPreview={steerPreview}
-                onSteerPreview={runSteerPreview}
-                onStop={onStop ? stop : undefined}
-                sessionOptionsSurface={sessionOptionsSurface}
-                sessionOptionsSnapshot={sessionOptionsSnapshot}
-                contextUsage={contextUsage}
-                sessionOptionsPickerRequest={sessionOptionsPickerRequest}
-                focusComposer={focusComposer}
-                onExitGoalMode={goalMode?.active ? exitGoalMode : undefined}
-                launchPrompt={launch}
-                {...(agent ? { agent } : {})}
+              {imageAttachments.length > 0 ? (
+                <div className="mb-2 flex flex-wrap gap-2 px-1 pt-1.5">
+                  {imageAttachments.map((attachment, index) => (
+                    <NativeChatImageAttachmentPreview
+                      key={attachment.id}
+                      attachment={attachment}
+                      hostEnvironmentId={attachmentEnvironmentId}
+                      number={numberImages ? index + 1 : undefined}
+                      onRemove={onRemoveImageAttachment}
+                    />
+                  ))}
+                </div>
+              ) : null}
+              <NativeChatPromptEditor
+                key={draftScopeKey}
+                scopeKey={draftScopeKey}
+                positionTarget={positionTarget}
+                imageRow={imageRow}
+                inputRef={textareaRef}
+                isComposing={imeEnterGesture.isComposing}
+                initialValue={draft}
+                disabled={disabled}
+                sideChat={sideChat}
+                onChange={editorChange}
+                onKeyDownCapture={editorKeyDownCapture}
+                onBlur={editorBlur}
+                onCompositionStart={editorCompositionStart}
+                onCompositionEnd={editorCompositionEnd}
+                onPasteCapture={editorPaste}
+                onSelect={editorSelect}
+                aria-expanded={autocomplete.mode !== 'none'}
+                aria-controls={autocomplete.mode !== 'none' ? pickerListboxId : undefined}
+                aria-activedescendant={
+                  optionCount > 0
+                    ? `${pickerListboxId}-option-${Math.min(activeSuggestion, optionCount - 1)}`
+                    : undefined
+                }
+                placeholder={
+                  launchPrompt
+                    ? launchPrompt.placeholder
+                    : editSession
+                      ? t('components.native-chat.queuedMessages.editMessage', 'Edit message')
+                      : goalMode?.active
+                        ? t(
+                            'components.native-chat.goal.placeholder',
+                            'Describe your goal, define measurable outcomes for best results'
+                          )
+                        : (placeholderHint ??
+                          suggestion ??
+                          idleHint ??
+                          nativeChatComposerPlaceholder(hasPty, canSend, afterStop, t))
+                }
+                // Let layout handle wrapping and touch targets; scroll after eight lines (a launch prompt: one line growing to six) without JavaScript measurement.
+                // An empty launch prompt also grows to fit a wrapping placeholder: a paragraph-wide float that keeps its height, with a zero-width margin box so the caret line stays put.
+                className={cn(
+                  'w-full bg-transparent px-2 py-1 text-sm outline-none',
+                  launch
+                    ? 'min-h-7 max-h-[calc(6lh+0.5rem)] text-foreground placeholder:text-muted-foreground [&_p.is-editor-empty:only-child]:before:!h-auto [&_p.is-editor-empty:only-child]:before:w-full [&_p.is-editor-empty:only-child]:before:mr-[-100%]'
+                    : 'min-h-12 max-h-[calc(8lh+0.5rem)] text-chat-foreground-strong placeholder:text-chat-foreground-faint pointer-coarse:min-h-14 [[data-native-chat-dock-fit~=composer]_[data-native-chat-dock]:has([data-native-chat-question-card])_&]:max-h-[calc(3lh+0.5rem)]',
+                  'overflow-y-auto scrollbar-sleek',
+                  // Why: the editor is a contenteditable, which `:disabled` never matches.
+                  '[&[contenteditable=false]]:cursor-not-allowed [&[contenteditable=false]]:opacity-50'
+                )}
               />
+              <div
+                className={cn(
+                  'flex flex-wrap items-center gap-2 pt-0.5',
+                  // An empty launch prompt is one line; its controls appear once it has focus, content or live dictation.
+                  launch &&
+                    !isDictating &&
+                    draft === '' &&
+                    imageAttachments.length === 0 &&
+                    'hidden group-focus-within/composer:flex'
+                )}
+              >
+                <NativeChatComposerActions
+                  editSession={editSession}
+                  attachDisabled={attachDisabled}
+                  dictationDisabled={dictationDisabled}
+                  sendDisabled={sendButtonDisabled}
+                  sendBlockedReason={sendBlockedReason}
+                  draftNotSaved={draftNotSaved}
+                  isWorking={isWorking}
+                  hasDraft={hasDraft}
+                  alternateSend={alternateSend}
+                  isStopping={isStopping}
+                  isDictating={isDictating}
+                  isDictationHoldMode={isDictationHoldMode}
+                  onAttach={attach}
+                  onDictationToggle={dictationToggle}
+                  onDictationHoldStart={dictationHoldStart}
+                  onDictationHoldEnd={dictationHoldEnd}
+                  onSend={send}
+                  translationControl={translationControl}
+                  localSessionId={localSessionId}
+                  steerPreview={steerPreview}
+                  onSteerPreview={runSteerPreview}
+                  onStop={onStop ? stop : undefined}
+                  resume={resume}
+                  sessionOptionsSurface={sessionOptionsSurface}
+                  sessionOptionsSnapshot={sessionOptionsSnapshot}
+                  contextUsage={contextUsage}
+                  sessionOptionsPickerRequest={sessionOptionsPickerRequest}
+                  focusComposer={focusComposer}
+                  onExitGoalMode={goalMode?.active ? exitGoalMode : undefined}
+                  launchPrompt={launch}
+                  {...(agent ? { agent } : {})}
+                />
+              </div>
             </div>
           </div>
           {workspaceFooter}

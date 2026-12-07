@@ -1,5 +1,18 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import { BookOpen, CalendarClock, Files, Layers, List, Smartphone } from 'lucide-react'
+import {
+  RiCheckboxMultipleFill,
+  RiCheckboxMultipleLine,
+  RiFolder3Fill,
+  RiFolder3Line,
+  RiSmartphoneFill,
+  RiSmartphoneLine,
+  RiSparkling2Fill,
+  RiSparkling2Line,
+  RiStackFill,
+  RiStackLine,
+  RiTimerFlashFill,
+  RiTimerFlashLine
+} from '@remixicon/react'
 import { useAppStore } from '@/store/index'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useHelpMenuController } from '@/components/sidebar/chrome/help-menu-controller'
@@ -12,7 +25,6 @@ import {
 } from './app-rail-navigation'
 import {
   APP_RAIL_ICON_SIZE,
-  APP_RAIL_ICON_STROKE_WIDTH,
   APP_RAIL_ITEM_ATTRIBUTE,
   AppRailButton,
   RailItem,
@@ -22,6 +34,7 @@ import {
 import { AppRailMoreMenu, useAppRailSlotCapacity } from './AppRailMoreMenu'
 import { AppRailCustomizeMenu, type AppRailCustomizeRow } from './AppRailCustomizeMenu'
 import { AppRailAccountMenu } from './AppRailAccountMenu'
+import { ProviderQuotaRingRail } from '@/components/status-bar/usage/ProviderQuotaRingRail'
 import { partitionAppRail } from './app-rail-overflow'
 import { railItemOwningFocus } from './app-rail-focus-ownership'
 import { useWorkspaceListRegionPresent } from './workspace-list-region-presence'
@@ -35,7 +48,7 @@ import {
   type AppRailDestinationId
 } from './app-rail-destinations'
 import { getTitlebarSidebarToggle } from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
-import { useDravionToolDestinations } from '../dravion-tools/DravionToolsNavigation'
+import { useTavroToolDestinations } from '../tavro-tools/TavroToolsNavigation'
 
 function destinationLabel(id: AppRailDestinationId, t: Translate): string {
   switch (id) {
@@ -55,21 +68,21 @@ function destinationLabel(id: AppRailDestinationId, t: Translate): string {
 function destinationIcon(
   id: AppRailDestinationId,
   size: number,
-  strokeWidth?: number,
+  active = false,
   className?: string
 ): React.ReactNode {
-  const props = { size, strokeWidth, className, 'aria-hidden': true }
+  const props = { size, className, 'aria-hidden': true }
   switch (id) {
     case 'tasks':
-      return <List {...props} />
+      return active ? <RiCheckboxMultipleFill {...props} /> : <RiCheckboxMultipleLine {...props} />
     case 'automations':
-      return <CalendarClock {...props} />
+      return active ? <RiTimerFlashFill {...props} /> : <RiTimerFlashLine {...props} />
     case 'artifacts':
-      return <Files {...props} />
+      return active ? <RiFolder3Fill {...props} /> : <RiFolder3Line {...props} />
     case 'skills':
-      return <BookOpen {...props} />
+      return active ? <RiSparkling2Fill {...props} /> : <RiSparkling2Line {...props} />
     case 'mobile':
-      return <Smartphone {...props} />
+      return active ? <RiSmartphoneFill {...props} /> : <RiSmartphoneLine {...props} />
   }
 }
 
@@ -86,7 +99,7 @@ export function AppRail({
   const settingsActive = useAppStore((s) => s.activeView === 'settings')
   const shownDestinationsKey = useAppStore(selectShownRailDestinationsKey)
   const currentDestination = useAppStore(selectCurrentRailDestination)
-  const toolDestinations = useDravionToolDestinations()
+  const toolDestinations = useTavroToolDestinations()
   const listShowsWorkspaces = useAppStore((s) => (s.sidebarBody ?? 'workspaces') === 'workspaces')
   const listRegionPresent = useWorkspaceListRegionPresent()
   const help = useHelpMenuController()
@@ -123,21 +136,27 @@ export function AppRail({
   // Hidden destinations are left out before partitioning; hidden is never folded.
   const shownDestinationIds = shownRailDestinationsFromKey(shownDestinationsKey)
   const shownDestinations = [
-    ...toolDestinations.map(({ Icon, ...destination }) => ({
-      ...destination,
-      icon: <Icon size={APP_RAIL_ICON_SIZE} strokeWidth={APP_RAIL_ICON_STROKE_WIDTH} aria-hidden />,
-      menuIcon: <Icon className="size-4" aria-hidden />,
-      ownsFocusOnOpen: false
-    })),
-    ...shownDestinationIds.map((id) => ({
-      id,
-      label: destinationLabel(id, t),
-      icon: destinationIcon(id, APP_RAIL_ICON_SIZE, APP_RAIL_ICON_STROKE_WIDTH),
-      menuIcon: destinationIcon(id, 16),
-      current: id === currentDestination,
-      ownsFocusOnOpen: id === 'automations',
-      onSelect: () => activateRailDestination(id)
-    }))
+    ...toolDestinations.map(({ Icon, ActiveIcon, ...destination }) => {
+      const RailIcon = destination.current ? ActiveIcon : Icon
+      return {
+        ...destination,
+        icon: <RailIcon size={APP_RAIL_ICON_SIZE} aria-hidden />,
+        menuIcon: <RailIcon className="size-4" aria-hidden />,
+        ownsFocusOnOpen: false
+      }
+    }),
+    ...shownDestinationIds.map((id) => {
+      const current = id === currentDestination
+      return {
+        id,
+        label: destinationLabel(id, t),
+        icon: destinationIcon(id, APP_RAIL_ICON_SIZE, current),
+        menuIcon: destinationIcon(id, 16, current),
+        current,
+        ownsFocusOnOpen: id === 'automations',
+        onSelect: () => activateRailDestination(id)
+      }
+    })
   ]
   const partition = partitionAppRail(shownDestinations.length, capacity)
   const railDestinations = shownDestinations.slice(0, partition.shownDestinations)
@@ -232,7 +251,7 @@ export function AppRail({
   const customizeRows: AppRailCustomizeRow[] = APP_RAIL_DESTINATION_IDS.map((id) => ({
     id,
     label: destinationLabel(id, t),
-    icon: destinationIcon(id, 14, undefined, 'size-3.5'),
+    icon: destinationIcon(id, 14, false, 'size-3.5'),
     shown: shownDestinationSet.has(id),
     onToggle: () => setRailDestinationShown(id, !shownDestinationSet.has(id))
   }))
@@ -294,11 +313,11 @@ export function AppRail({
             <AppRailButton
               itemId="workspaces"
               icon={
-                <Layers
-                  size={APP_RAIL_ICON_SIZE}
-                  strokeWidth={APP_RAIL_ICON_STROKE_WIDTH}
-                  aria-hidden
-                />
+                workspacesActive ? (
+                  <RiStackFill size={APP_RAIL_ICON_SIZE} aria-hidden />
+                ) : (
+                  <RiStackLine size={APP_RAIL_ICON_SIZE} aria-hidden />
+                )
               }
               label={workspacesLabel}
               active={workspacesActive}
@@ -337,6 +356,7 @@ export function AppRail({
           )}
         </div>
         <div className="flex flex-col items-center gap-1.5">
+          <ProviderQuotaRingRail orientation="vertical" />
           <AppRailAccountMenu
             help={help}
             settingsActive={settingsActive}

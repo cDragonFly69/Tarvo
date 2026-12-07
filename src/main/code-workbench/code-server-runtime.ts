@@ -141,7 +141,8 @@ export function codeServerArguments(
   runtime: PreparedCodeRuntime,
   root: string,
   sessionId: string,
-  socketPath: string
+  socketPath: string,
+  port = 0
 ): string[] {
   return [
     runtime.entry,
@@ -150,7 +151,7 @@ export function codeServerArguments(
     '--config',
     runtime.configPath,
     '--bind-addr',
-    '127.0.0.1:0',
+    `127.0.0.1:${port}`,
     '--auth',
     'password',
     '--cookie-suffix',

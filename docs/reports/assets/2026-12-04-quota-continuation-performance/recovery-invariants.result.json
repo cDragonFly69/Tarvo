@@ -1,0 +1,33 @@
+{
+  "startedUtc": "2026-12-04T05:33:17.916721+00:00",
+  "finishedUtc": "2026-12-04T05:33:30.976650+00:00",
+  "command": [
+    "timeout",
+    "60",
+    "pnpm",
+    "test",
+    "src/main/native-chat/agent-session-wire/host/testing/structured-agent-session-usage-limit-queue-recovery.test.ts",
+    "src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-account-hold.test.ts",
+    "src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-relaunch.test.ts",
+    "src/shared/native-chat/transcript/continuation/native-chat-paused-turn.test.ts",
+    "src/main/codex/structured/catalog/codex-quota-reserve.test.ts",
+    "src/main/codex/structured/session-lifecycle/codex-quota-protection.test.ts",
+    "src/main/native-chat/agent-session-journal/journal-sql-usage-limit-chain.test.ts",
+    "src/main/runtime/agent-session/records/agent-session-store-transactions.test.ts",
+    "--maxWorkers=2"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 13.06,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

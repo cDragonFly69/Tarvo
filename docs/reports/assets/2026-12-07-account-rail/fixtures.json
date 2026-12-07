@@ -1,0 +1,47 @@
+{
+  "results": [
+    {
+      "id": "app-rail/AppRailAccountMenu:signedOut",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-07-account-rail/app-rail__AppRailAccountMenu--signedOut.dark.png",
+      "ms": 1286,
+      "pageErrors": []
+    },
+    {
+      "id": "app-rail/AppRailAccountMenu:signedOut",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-07-account-rail/app-rail__AppRailAccountMenu--signedOut.light.png",
+      "ms": 78,
+      "pageErrors": []
+    },
+    {
+      "id": "app-rail/AppRailAccountMenu:signedOutOpen",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-07-account-rail/app-rail__AppRailAccountMenu--signedOutOpen.dark.png",
+      "ms": 418,
+      "pageErrors": []
+    },
+    {
+      "id": "app-rail/AppRailAccountMenu:signedOutOpen",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-07-account-rail/app-rail__AppRailAccountMenu--signedOutOpen.light.png",
+      "ms": 417,
+      "pageErrors": []
+    },
+    {
+      "id": "app-rail/AppRailAccountMenu:githubAvatarOpen",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-07-account-rail/app-rail__AppRailAccountMenu--githubAvatarOpen.dark.png",
+      "ms": 517,
+      "pageErrors": []
+    },
+    {
+      "id": "app-rail/AppRailAccountMenu:githubAvatarOpen",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-07-account-rail/app-rail__AppRailAccountMenu--githubAvatarOpen.light.png",
+      "ms": 418,
+      "pageErrors": []
+    }
+  ],
+  "totalMs": 14542
+}

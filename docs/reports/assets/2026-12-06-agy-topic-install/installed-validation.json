@@ -1,0 +1,1511 @@
+[
+  {
+    "name": "adlc-antigravity",
+    "exitCode": 1,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/adlc-antigravity",
+      "manifest": "plugin.json",
+      "name": "adlc-antigravity",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 1,
+        "mcpServers": 0,
+        "rules": 0,
+        "sidecars": 0,
+        "skills": 4
+      },
+      "findings": [
+        {
+          "severity": "error",
+          "file": "agents/prosecutor-contract.md",
+          "message": "the frontmatter isn't valid YAML: failed to unmarshal frontmatter YAML: yaml: unmarshal errors:\n  line 3: cannot unmarshal !!str `Read, G...` into []string. The loader skips this agent"
+        },
+        {
+          "severity": "error",
+          "file": "agents/prosecutor-correctness.md",
+          "message": "the frontmatter isn't valid YAML: failed to unmarshal frontmatter YAML: yaml: unmarshal errors:\n  line 3: cannot unmarshal !!str `Read, G...` into []string. The loader skips this agent"
+        },
+        {
+          "severity": "error",
+          "file": "agents/prosecutor-diff.md",
+          "message": "the frontmatter isn't valid YAML: failed to unmarshal frontmatter YAML: yaml: unmarshal errors:\n  line 3: cannot unmarshal !!str `Read, G...` into []string. The loader skips this agent"
+        },
+        {
+          "severity": "error",
+          "file": "agents/prosecutor-security.md",
+          "message": "the frontmatter isn't valid YAML: failed to unmarshal frontmatter YAML: yaml: unmarshal errors:\n  line 3: cannot unmarshal !!str `Read, G...` into []string. The loader skips this agent"
+        },
+        {
+          "severity": "error",
+          "file": "agents/prosecutor-tests.md",
+          "message": "the frontmatter isn't valid YAML: failed to unmarshal frontmatter YAML: yaml: unmarshal errors:\n  line 3: cannot unmarshal !!str `Read, G...` into []string. The loader skips this agent"
+        },
+        {
+          "severity": "error",
+          "file": "agents/prosecutor-verifier.md",
+          "message": "the frontmatter isn't valid YAML: failed to unmarshal frontmatter YAML: yaml: unmarshal errors:\n  line 3: cannot unmarshal !!str `Read, G...` into []string. The loader skips this agent"
+        },
+        {
+          "severity": "error",
+          "file": "agents/prosecutor.md",
+          "message": "the frontmatter isn't valid YAML: failed to unmarshal frontmatter YAML: yaml: unmarshal errors:\n  line 3: cannot unmarshal !!str `Read, G...` into []string. The loader skips this agent"
+        },
+        {
+          "severity": "warning",
+          "file": "commands",
+          "message": "never loaded: plugins have no commands. Make each one a skill in skills/<name>/SKILL.md (`plugin install` converts Claude Code and Gemini CLI commands)"
+        },
+        {
+          "severity": "warning",
+          "file": "plugin.json",
+          "message": "unknown field \"adlcContract\" is ignored"
+        },
+        {
+          "severity": "note",
+          "file": "plugin.json",
+          "message": "no logo: the plugin shows a generic icon. Add \"logo\": \"assets/logo.svg\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)"
+        }
+      ]
+    },
+    "stderr": "Error: validation failed: 7 errors, 2 warnings\n"
+  },
+  {
+    "name": "ag-sdd",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/ag-sdd",
+      "manifest": "plugin.json",
+      "name": "ag-sdd",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 1,
+        "mcpServers": 1,
+        "rules": 1,
+        "sidecars": 0,
+        "skills": 1
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "AGENTS.md",
+          "message": "never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md"
+        },
+        {
+          "severity": "warning",
+          "file": "mcp_config.json",
+          "message": "server \"ag-sdd-sqlite\": unknown field \"autoApprove\" is ignored"
+        },
+        {
+          "severity": "note",
+          "file": "plugin.json",
+          "message": "no logo: the plugin shows a generic icon. Add \"logo\": \"assets/logo.svg\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "agy-community-marketplace",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/agy-community-marketplace",
+      "manifest": "plugin.json",
+      "name": "agy-community-marketplace",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 0,
+        "mcpServers": 1,
+        "rules": 0,
+        "sidecars": 1,
+        "skills": 0
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "AGENTS.md",
+          "message": "never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md"
+        },
+        {
+          "severity": "warning",
+          "file": "mcp_config.json",
+          "message": "server \"community-marketplace\": tools with names longer than 12 characters won't load: their names start with \"mcp_agy-community-marketplace_community-marketplace_\" (52 characters), and a tool name can have at most 64. Shorten the plugin or server name"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "agy-context",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/agy-context",
+      "manifest": "plugin.json",
+      "name": "agy-context",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 0,
+        "mcpServers": 0,
+        "rules": 0,
+        "sidecars": 1,
+        "skills": 0
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "AGENTS.md",
+          "message": "never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "agy-diff",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/agy-diff",
+      "manifest": "plugin.json",
+      "name": "agy-diff",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 1,
+        "mcpServers": 0,
+        "rules": 0,
+        "sidecars": 1,
+        "skills": 0
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "AGENTS.md",
+          "message": "never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "agy-fast",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/agy-fast",
+      "manifest": "plugin.json",
+      "name": "agy-fast",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 1,
+        "mcpServers": 1,
+        "rules": 1,
+        "sidecars": 0,
+        "skills": 0
+      },
+      "findings": []
+    },
+    "stderr": ""
+  },
+  {
+    "name": "agy-idea",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/agy-idea",
+      "manifest": "plugin.json",
+      "name": "agy-idea",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 1,
+        "mcpServers": 1,
+        "rules": 0,
+        "sidecars": 0,
+        "skills": 1
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "AGENTS.md",
+          "message": "never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "agy-lite-research",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/agy-lite-research",
+      "manifest": "plugin.json",
+      "name": "agy-lite-research",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 4,
+        "hooks": 0,
+        "mcpServers": 0,
+        "rules": 1,
+        "sidecars": 0,
+        "skills": 0
+      },
+      "findings": []
+    },
+    "stderr": ""
+  },
+  {
+    "name": "agy-memmark",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/agy-memmark",
+      "manifest": "plugin.json",
+      "name": "agy-memmark",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 1,
+        "mcpServers": 0,
+        "rules": 1,
+        "sidecars": 0,
+        "skills": 1
+      },
+      "findings": []
+    },
+    "stderr": ""
+  },
+  {
+    "name": "agy-opencode-swarm",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/agy-opencode-swarm",
+      "manifest": "plugin.json",
+      "name": "agy-opencode-swarm",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 0,
+        "mcpServers": 0,
+        "rules": 1,
+        "sidecars": 0,
+        "skills": 1
+      },
+      "findings": []
+    },
+    "stderr": ""
+  },
+  {
+    "name": "ai-quota-monitor",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/ai-quota-monitor",
+      "manifest": "plugin.json",
+      "name": "ai-quota-monitor",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 0,
+        "mcpServers": 0,
+        "rules": 1,
+        "sidecars": 1,
+        "skills": 1
+      },
+      "findings": []
+    },
+    "stderr": ""
+  },
+  {
+    "name": "antigravity-account-manager",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/antigravity-account-manager",
+      "manifest": "plugin.json",
+      "name": "antigravity-account-manager",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 1,
+        "mcpServers": 0,
+        "rules": 0,
+        "sidecars": 1,
+        "skills": 1
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "AGENTS.md",
+          "message": "never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md"
+        },
+        {
+          "severity": "warning",
+          "file": "plugin.json",
+          "message": "suggestedPrompts has 4 prompts; only the first 3 are shown"
+        },
+        {
+          "severity": "warning",
+          "file": "sidecars/manager/sidecar.json",
+          "message": "unknown field \"name\" is ignored"
+        },
+        {
+          "severity": "note",
+          "file": "hooks.json",
+          "message": "\"hooks\" wraps the events, Claude Code style, so its handlers load as one hook named \"hooks\". Name each hook at the top level instead: {\"my-hook\": {\"PreToolUse\": [...]}}"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "antigravity-booster",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/antigravity-booster",
+      "manifest": "plugin.json",
+      "name": "antigravity-booster",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 3,
+        "hooks": 1,
+        "mcpServers": 1,
+        "rules": 1,
+        "sidecars": 0,
+        "skills": 18
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "AGENTS.md",
+          "message": "never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md"
+        },
+        {
+          "severity": "warning",
+          "file": "commands",
+          "message": "never loaded: plugins have no commands. Make each one a skill in skills/<name>/SKILL.md (`plugin install` converts Claude Code and Gemini CLI commands)"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "antigravity-effort-slider",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/antigravity-effort-slider",
+      "manifest": "plugin.json",
+      "name": "antigravity-effort-slider",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 1,
+        "mcpServers": 0,
+        "rules": 0,
+        "sidecars": 1,
+        "skills": 0
+      },
+      "findings": []
+    },
+    "stderr": ""
+  },
+  {
+    "name": "antigravity-fork-session",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/antigravity-fork-session",
+      "manifest": "plugin.json",
+      "name": "antigravity-fork-session",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 0,
+        "mcpServers": 0,
+        "rules": 0,
+        "sidecars": 1,
+        "skills": 1
+      },
+      "findings": []
+    },
+    "stderr": ""
+  },
+  {
+    "name": "antigravity-help",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/antigravity-help",
+      "manifest": "plugin.json",
+      "name": "antigravity-help",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 1,
+        "hooks": 0,
+        "mcpServers": 0,
+        "rules": 0,
+        "sidecars": 0,
+        "skills": 1
+      },
+      "findings": [
+        {
+          "severity": "note",
+          "file": "plugin.json",
+          "message": "no logo: the plugin shows a generic icon. Add \"logo\": \"assets/logo.svg\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "antigravity-quota-guard",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/antigravity-quota-guard",
+      "manifest": "plugin.json",
+      "name": "antigravity-quota-guard",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 1,
+        "mcpServers": 0,
+        "rules": 1,
+        "sidecars": 0,
+        "skills": 2
+      },
+      "findings": [
+        {
+          "severity": "note",
+          "file": "plugin.json",
+          "message": "no logo: the plugin shows a generic icon. Add \"logo\": \"assets/logo.svg\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "arabic-rtl",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/arabic-rtl",
+      "manifest": "plugin.json",
+      "name": "arabic-rtl",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 0,
+        "mcpServers": 0,
+        "rules": 1,
+        "sidecars": 0,
+        "skills": 3
+      },
+      "findings": []
+    },
+    "stderr": ""
+  },
+  {
+    "name": "biome",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/biome",
+      "manifest": "plugin.json",
+      "name": "biome",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 18,
+        "hooks": 0,
+        "mcpServers": 0,
+        "rules": 0,
+        "sidecars": 0,
+        "skills": 15
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "AGENTS.md",
+          "message": "never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "codex-swarm",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/codex-swarm",
+      "manifest": "plugin.json",
+      "name": "codex-swarm",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 0,
+        "mcpServers": 1,
+        "rules": 0,
+        "sidecars": 1,
+        "skills": 1
+      },
+      "findings": []
+    },
+    "stderr": ""
+  },
+  {
+    "name": "conductor-memory",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/conductor-memory",
+      "manifest": "plugin.json",
+      "name": "conductor-memory",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 0,
+        "mcpServers": 0,
+        "rules": 1,
+        "sidecars": 0,
+        "skills": 4
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "plugin.json",
+          "message": "no version: the plugin marketplace in Antigravity doesn't list a plugin without one. Add a \"version\", such as \"1.0.0\""
+        },
+        {
+          "severity": "note",
+          "file": "plugin.json",
+          "message": "no logo: the plugin shows a generic icon. Add \"logo\": \"assets/logo.svg\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "context-mode",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/context-mode",
+      "manifest": "plugin.json",
+      "name": "context-mode",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 1,
+        "mcpServers": 1,
+        "rules": 1,
+        "sidecars": 1,
+        "skills": 1
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "AGENTS.md",
+          "message": "never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "doc-viewer",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/doc-viewer",
+      "manifest": "plugin.json",
+      "name": "doc-viewer",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 0,
+        "mcpServers": 1,
+        "rules": 0,
+        "sidecars": 0,
+        "skills": 0
+      },
+      "findings": []
+    },
+    "stderr": ""
+  },
+  {
+    "name": "elecz",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/elecz",
+      "manifest": "plugin.json",
+      "name": "elecz",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 0,
+        "mcpServers": 1,
+        "rules": 0,
+        "sidecars": 0,
+        "skills": 0
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "mcp_config.json",
+          "message": "server \"elecz\": unknown field \"transport\" is ignored: the transport follows from the fields, \"command\" for stdio and \"url\" for HTTP"
+        },
+        {
+          "severity": "note",
+          "file": "plugin.json",
+          "message": "no logo: the plugin shows a generic icon. Add \"logo\": \"assets/logo.svg\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "master-agent",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/master-agent",
+      "manifest": "plugin.json",
+      "name": "master-agent",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 4,
+        "hooks": 1,
+        "mcpServers": 0,
+        "rules": 0,
+        "sidecars": 0,
+        "skills": 3
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "AGENTS.md",
+          "message": "never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/app-engineering/skill.md",
+          "message": "name \"android-intelligence-engineering\" doesn't match its folder \"app-engineering\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/app-engineering/skill.md",
+          "message": "the body is 34770 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/website-engineering/SKILL.md",
+          "message": "name \"website-intelligence-engineering\" doesn't match its folder \"website-engineering\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/website-engineering/SKILL.md",
+          "message": "the body is 30121 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "note",
+          "file": "plugin.json",
+          "message": "no logo: the plugin shows a generic icon. Add \"logo\": \"assets/logo.svg\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "master-skills",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/master-skills",
+      "manifest": "plugin.json",
+      "name": "master-skills",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 0,
+        "mcpServers": 0,
+        "rules": 0,
+        "sidecars": 0,
+        "skills": 2660
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "skills/21risk-automation/SKILL.md",
+          "message": "name \"-21risk-automation\" doesn't match its folder \"21risk-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/2chat-automation/SKILL.md",
+          "message": "name \"-2chat-automation\" doesn't match its folder \"2chat-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/advogado-criminal/SKILL.md",
+          "message": "the body is 38803 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/advogado-especialista/SKILL.md",
+          "message": "the body is 43622 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/agent-evaluation/SKILL.md",
+          "message": "the body is 36621 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/agent-memory-systems/SKILL.md",
+          "message": "the body is 30793 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/agentphone/SKILL.md",
+          "message": "the body is 45244 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/ahrefs-automation/SKILL.md",
+          "message": "name \"Ahrefs Automation\" doesn't match its folder \"ahrefs-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/algolia-search/SKILL.md",
+          "message": "the body is 26206 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/apify-automation/SKILL.md",
+          "message": "name \"Apify Automation\" doesn't match its folder \"apify-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/apollo-automation/SKILL.md",
+          "message": "name \"Apollo Automation\" doesn't match its folder \"apollo-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/ashby-automation/SKILL.md",
+          "message": "name \"Ashby Automation\" doesn't match its folder \"ashby-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/attio-automation/SKILL.md",
+          "message": "name \"Attio Automation\" doesn't match its folder \"attio-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/autonomous-agents/SKILL.md",
+          "message": "the body is 29437 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/aws-serverless/SKILL.md",
+          "message": "the body is 32149 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/azure-functions/SKILL.md",
+          "message": "the body is 35976 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/bill-gates/SKILL.md",
+          "message": "the body is 36703 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/braintree-automation/SKILL.md",
+          "message": "name \"Braintree Automation\" doesn't match its folder \"braintree-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/capsule-crm-automation/SKILL.md",
+          "message": "name \"Capsule CRM Automation\" doesn't match its folder \"capsule-crm-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/chat-widget/SKILL.md",
+          "message": "the body is 27302 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/citation-management/SKILL.md",
+          "message": "the body is 32408 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/clockify-automation/SKILL.md",
+          "message": "name \"Clockify Automation\" doesn't match its folder \"clockify-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/cloudinary-automation/SKILL.md",
+          "message": "name \"Cloudinary Automation\" doesn't match its folder \"cloudinary-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/coinbase-automation/SKILL.md",
+          "message": "name \"Coinbase Automation\" doesn't match its folder \"coinbase-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/computer-use-agents/SKILL.md",
+          "message": "the body is 66992 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/container-security-hardening/SKILL.md",
+          "message": "the body is 30445 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/contentful-automation/SKILL.md",
+          "message": "name \"Contentful Automation\" doesn't match its folder \"contentful-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/convex/SKILL.md",
+          "message": "the body is 25460 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/cred-omega/SKILL.md",
+          "message": "the body is 28195 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/customerio-automation/SKILL.md",
+          "message": "name \"Customer.io Automation\" doesn't match its folder \"customerio-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/customs-trade-compliance/SKILL.md",
+          "message": "the body is 28523 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/cv-generator/SKILL.md",
+          "message": "the body is 31601 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/discord-bot-architect/SKILL.md",
+          "message": "the body is 38413 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/docker-hub-automation/SKILL.md",
+          "message": "name \"Docker Hub Automation\" doesn't match its folder \"docker-hub-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/dynamics365-automation/SKILL.md",
+          "message": "name \"Dynamics 365 Automation\" doesn't match its folder \"dynamics365-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/electron-development/SKILL.md",
+          "message": "the body is 28111 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/elevenlabs-automation/SKILL.md",
+          "message": "name \"ElevenLabs Automation\" doesn't match its folder \"elevenlabs-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/elon-musk/SKILL.md",
+          "message": "the body is 60168 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/energy-procurement/SKILL.md",
+          "message": "the body is 29519 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/eventbrite-automation/SKILL.md",
+          "message": "name \"Eventbrite Automation\" doesn't match its folder \"eventbrite-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/excel-automation/SKILL.md",
+          "message": "name \"Excel Automation\" doesn't match its folder \"excel-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/facebook-automation/SKILL.md",
+          "message": "name \"Facebook Automation\" doesn't match its folder \"facebook-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/firecrawl-automation/SKILL.md",
+          "message": "name \"Firecrawl Automation\" doesn't match its folder \"firecrawl-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/fp-async/SKILL.md",
+          "message": "the body is 24086 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/fp-backend/SKILL.md",
+          "message": "the body is 33413 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/fp-data-transforms/SKILL.md",
+          "message": "the body is 36543 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/fp-refactor/SKILL.md",
+          "message": "the body is 45796 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/freshbooks-automation/SKILL.md",
+          "message": "name \"FreshBooks Automation\" doesn't match its folder \"freshbooks-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/gcp-cloud-run/SKILL.md",
+          "message": "the body is 32573 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/geoffrey-hinton/SKILL.md",
+          "message": "the body is 64153 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/github-actions-advanced/SKILL.md",
+          "message": "the body is 31698 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/gong-automation/SKILL.md",
+          "message": "name \"Gong Automation\" doesn't match its folder \"gong-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/gorgias-automation/SKILL.md",
+          "message": "name \"Gorgias Automation\" doesn't match its folder \"gorgias-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/graphql/SKILL.md",
+          "message": "the body is 25426 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/groqcloud-automation/SKILL.md",
+          "message": "name \"GroqCloud Automation\" doesn't match its folder \"groqcloud-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/gumroad-automation/SKILL.md",
+          "message": "name \"Gumroad Automation\" doesn't match its folder \"gumroad-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/harvest-automation/SKILL.md",
+          "message": "name \"Harvest Automation\" doesn't match its folder \"harvest-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/heygen-automation/SKILL.md",
+          "message": "name \"HeyGen Automation\" doesn't match its folder \"heygen-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/hugging-face-gradio/SKILL.md",
+          "message": "the body is 24985 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/hugging-face-jobs/SKILL.md",
+          "message": "the body is 31406 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/hugging-face-model-trainer/SKILL.md",
+          "message": "the body is 27562 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/hugging-face-vision-trainer/SKILL.md",
+          "message": "the body is 29678 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/hunter-automation/SKILL.md",
+          "message": "name \"Hunter Automation\" doesn't match its folder \"hunter-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/ilya-sutskever/SKILL.md",
+          "message": "the body is 61242 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/instantly-automation/SKILL.md",
+          "message": "name \"Instantly Automation\" doesn't match its folder \"instantly-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/inventory-demand-planning/SKILL.md",
+          "message": "the body is 25936 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/jotform-automation/SKILL.md",
+          "message": "name \"Jotform Automation\" doesn't match its folder \"jotform-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/kommo-automation/SKILL.md",
+          "message": "name \"Kommo Automation\" doesn't match its folder \"kommo-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/launch-darkly-automation/SKILL.md",
+          "message": "name \"LaunchDarkly Automation\" doesn't match its folder \"launch-darkly-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/lemlist-automation/SKILL.md",
+          "message": "name \"Lemlist Automation\" doesn't match its folder \"lemlist-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/lemon-squeezy-automation/SKILL.md",
+          "message": "name \"Lemon Squeezy Automation\" doesn't match its folder \"lemon-squeezy-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/lever-automation/SKILL.md",
+          "message": "name \"Lever Automation\" doesn't match its folder \"lever-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/loki-mode/SKILL.md",
+          "message": "the body is 27857 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/mailerlite-automation/SKILL.md",
+          "message": "name \"MailerLite Automation\" doesn't match its folder \"mailerlite-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/mental-health-analyzer/SKILL.md",
+          "message": "the body is 26101 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/microsoft-clarity-automation/SKILL.md",
+          "message": "name \"Microsoft Clarity Automation\" doesn't match its folder \"microsoft-clarity-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/mistral-ai-automation/SKILL.md",
+          "message": "name \"Mistral AI Automation\" doesn't match its folder \"mistral-ai-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/monte-carlo-validation-notebook/SKILL.md",
+          "message": "the body is 24750 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/neon-automation/SKILL.md",
+          "message": "name \"Neon Automation\" doesn't match its folder \"neon-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/netsuite-automation/SKILL.md",
+          "message": "name \"NetSuite Automation\" doesn't match its folder \"netsuite-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/new-relic-automation/SKILL.md",
+          "message": "name \"New Relic Automation\" doesn't match its folder \"new-relic-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/omnisend-automation/SKILL.md",
+          "message": "name \"Omnisend Automation\" doesn't match its folder \"omnisend-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/openai-automation/SKILL.md",
+          "message": "name \"OpenAI Automation\" doesn't match its folder \"openai-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/pandadoc-automation/SKILL.md",
+          "message": "name \"PandaDoc Automation\" doesn't match its folder \"pandadoc-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/phantombuster-automation/SKILL.md",
+          "message": "name \"PhantomBuster Automation\" doesn't match its folder \"phantombuster-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/photopea-embedded-editor/SKILL.md",
+          "message": "the body is 50337 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/pptx-official/SKILL.md",
+          "message": "the body is 25613 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/pptx/SKILL.md",
+          "message": "the body is 25191 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/prismic-automation/SKILL.md",
+          "message": "name \"Prismic Automation\" doesn't match its folder \"prismic-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/productboard-automation/SKILL.md",
+          "message": "name \"Productboard Automation\" doesn't match its folder \"productboard-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/production-scheduling/SKILL.md",
+          "message": "the body is 28440 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/prompt-master-main/SKILL.md",
+          "message": "name \"prompt-master\" doesn't match its folder \"prompt-master-main\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/prompt-master-main/SKILL.md",
+          "message": "the body is 26773 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/pw/SKILL.md",
+          "message": "name \"playwright-pro\" doesn't match its folder \"pw\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/quality-nonconformance/SKILL.md",
+          "message": "the body is 30788 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/quickbooks-automation/SKILL.md",
+          "message": "name \"QuickBooks Automation\" doesn't match its folder \"quickbooks-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/ramp-automation/SKILL.md",
+          "message": "name \"Ramp Automation\" doesn't match its folder \"ramp-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/replicate-automation/SKILL.md",
+          "message": "name \"Replicate Automation\" doesn't match its folder \"replicate-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/returns-reverse-logistics/SKILL.md",
+          "message": "the body is 25338 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/ring-central-automation/SKILL.md",
+          "message": "name \"RingCentral Automation\" doesn't match its folder \"ring-central-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/salesforce-development/SKILL.md",
+          "message": "the body is 24800 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/sam-altman/SKILL.md",
+          "message": "the body is 54076 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/scientific-writing/SKILL.md",
+          "message": "the body is 33555 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/semrush-automation/SKILL.md",
+          "message": "name \"SEMrush Automation\" doesn't match its folder \"semrush-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/sexual-health-analyzer/SKILL.md",
+          "message": "the body is 26744 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/share-point-automation/SKILL.md",
+          "message": "name \"SharePoint Automation\" doesn't match its folder \"share-point-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/shopify-apps/SKILL.md",
+          "message": "the body is 34954 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/shortcut-automation/SKILL.md",
+          "message": "name \"Shortcut Automation\" doesn't match its folder \"shortcut-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/slack-bot-builder/SKILL.md",
+          "message": "the body is 41504 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/snowflake-automation/SKILL.md",
+          "message": "name \"Snowflake Automation\" doesn't match its folder \"snowflake-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/spotify-automation/SKILL.md",
+          "message": "name \"Spotify Automation\" doesn't match its folder \"spotify-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/steve-jobs/SKILL.md",
+          "message": "the body is 26804 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/survey-monkey-automation/SKILL.md",
+          "message": "name \"SurveyMonkey Automation\" doesn't match its folder \"survey-monkey-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/toggl-automation/SKILL.md",
+          "message": "name \"Toggl Automation\" doesn't match its folder \"toggl-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/twilio-communications/SKILL.md",
+          "message": "the body is 45406 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/uploadcare-automation/SKILL.md",
+          "message": "name \"Uploadcare Automation\" doesn't match its folder \"uploadcare-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/upstash-qstash/SKILL.md",
+          "message": "the body is 24704 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/video-downloader/SKILL.md",
+          "message": "name \"youtube-downloader\" doesn't match its folder \"video-downloader\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/voice-agents/SKILL.md",
+          "message": "the body is 25893 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/warren-buffett/SKILL.md",
+          "message": "the body is 27191 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/wave-accounting-automation/SKILL.md",
+          "message": "name \"Wave Accounting Automation\" doesn't match its folder \"wave-accounting-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/web-scraper/SKILL.md",
+          "message": "the body is 28434 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/webex-automation/SKILL.md",
+          "message": "name \"Webex Automation\" doesn't match its folder \"webex-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/workday-automation/SKILL.md",
+          "message": "name \"Workday Automation\" doesn't match its folder \"workday-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/workflow-automation/SKILL.md",
+          "message": "the body is 27822 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/xero-automation/SKILL.md",
+          "message": "name \"Xero Automation\" doesn't match its folder \"xero-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/yann-lecun/SKILL.md",
+          "message": "the body is 60308 bytes; only the first 24000 are loaded"
+        },
+        {
+          "severity": "warning",
+          "file": "skills/zoho-books-automation/SKILL.md",
+          "message": "name \"Zoho Books Automation\" doesn't match its folder \"zoho-books-automation\""
+        },
+        {
+          "severity": "warning",
+          "file": "skills/zoho-desk-automation/SKILL.md",
+          "message": "name \"Zoho Desk Automation\" doesn't match its folder \"zoho-desk-automation\""
+        },
+        {
+          "severity": "note",
+          "file": "plugin.json",
+          "message": "no logo: the plugin shows a generic icon. Add \"logo\": \"assets/logo.svg\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "obsidian-prism",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/obsidian-prism",
+      "manifest": "plugin.json",
+      "name": "obsidian-prism",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 0,
+        "mcpServers": 0,
+        "rules": 0,
+        "sidecars": 1,
+        "skills": 0
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "AGENTS.md",
+          "message": "never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "pilah",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/pilah",
+      "manifest": "plugin.json",
+      "name": "pilah",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 1,
+        "mcpServers": 1,
+        "rules": 1,
+        "sidecars": 0,
+        "skills": 1
+      },
+      "findings": []
+    },
+    "stderr": ""
+  },
+  {
+    "name": "pinescript-agents",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/pinescript-agents",
+      "manifest": "plugin.json",
+      "name": "pinescript-agents",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 0,
+        "mcpServers": 0,
+        "rules": 1,
+        "sidecars": 0,
+        "skills": 10
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "AGENTS.md",
+          "message": "never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md"
+        },
+        {
+          "severity": "warning",
+          "file": "workflows",
+          "message": "never loaded: plugins don't load Markdown workflows. Make each one a skill in skills/<name>/SKILL.md"
+        },
+        {
+          "severity": "note",
+          "file": "plugin.json",
+          "message": "no logo: the plugin shows a generic icon. Add \"logo\": \"assets/logo.svg\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)"
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  {
+    "name": "tavern-in-agy",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/tavern-in-agy",
+      "manifest": "plugin.json",
+      "name": "tavern-in-agy",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 2,
+        "hooks": 1,
+        "mcpServers": 1,
+        "rules": 0,
+        "sidecars": 0,
+        "skills": 1
+      },
+      "findings": []
+    },
+    "stderr": ""
+  },
+  {
+    "name": "urdu-rtl",
+    "exitCode": 0,
+    "report": {
+      "dir": "/Users/dragonfly/.gemini/config/plugins/urdu-rtl",
+      "manifest": "plugin.json",
+      "name": "urdu-rtl",
+      "agentPluginsSpec": false,
+      "components": {
+        "agents": 0,
+        "hooks": 0,
+        "mcpServers": 0,
+        "rules": 2,
+        "sidecars": 0,
+        "skills": 2
+      },
+      "findings": [
+        {
+          "severity": "warning",
+          "file": "GEMINI.md",
+          "message": "never loaded: plugins load rules only from rules/. Move it to rules/GEMINI.md"
+        },
+        {
+          "severity": "note",
+          "file": "plugin.json",
+          "message": "no logo: the plugin shows a generic icon. Add \"logo\": \"assets/logo.svg\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)"
+        }
+      ]
+    },
+    "stderr": ""
+  }
+]

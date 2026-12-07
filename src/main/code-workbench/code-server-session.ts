@@ -19,6 +19,7 @@ import {
 import { installCodeAuthCookie, loginCodeServer } from './code-server-auth'
 import { startCodeServerProcess, type CodeServerProcess } from './code-server-process'
 import { installCodeBridge } from './code-server-install-bridge'
+import { readCodeServerPort, rememberCodeServerOrigin } from './code-server-origin'
 
 export class ManagedCodeSession {
   readonly controller = new AbortController()
@@ -95,6 +96,8 @@ export class ManagedCodeSession {
     this.socketDirectory = socketDirectory
     this.bridge = bridge
     signal.throwIfAborted()
+    const port = await readCodeServerPort(runtime.userDataDirectory)
+    signal.throwIfAborted()
     const password = randomBytes(32).toString('hex')
     this.server = startCodeServerProcess(
       runtime,
@@ -115,9 +118,12 @@ export class ManagedCodeSession {
           error: 'The local Code server stopped unexpectedly.'
         }),
       this.input.sessionId,
-      join(this.socketDirectory, 'session.sock')
+      join(this.socketDirectory, 'session.sock'),
+      port
     )
     this.origin = await this.server.ready
+    signal.throwIfAborted()
+    await rememberCodeServerOrigin(runtime.userDataDirectory, this.origin)
     signal.throwIfAborted()
     const cookie = await loginCodeServer(this.origin, password, signal)
     signal.throwIfAborted()

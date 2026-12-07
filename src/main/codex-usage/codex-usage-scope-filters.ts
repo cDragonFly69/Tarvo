@@ -28,7 +28,7 @@ export function getFilteredDaily(
   range: CodexUsageRange
 ) {
   if (range === '24h') {
-    return codexUsageAggregation.aggregate(usageEventsInWindow(state.sessions, scope))
+    return codexUsageAggregation.aggregate(usageEventsInWindow(state.sessions, scope), 'daily')
       .dailyAggregates
   }
   return filterUsageDaily(state.dailyAggregates, scope, range)
@@ -40,7 +40,8 @@ export function getFilteredSessions(
   range: CodexUsageRange
 ) {
   if (range === '24h') {
-    return codexUsageAggregation.aggregate(usageEventsInWindow(state.sessions, scope)).sessions
+    return codexUsageAggregation.aggregate(usageEventsInWindow(state.sessions, scope), 'sessions')
+      .sessions
   }
   return filterUsageSessions(state.sessions, scope, range)
 }

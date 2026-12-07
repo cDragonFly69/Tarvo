@@ -1,0 +1,21 @@
+{
+  "dir": "/Users/dragonfly/.gemini/config/plugins/obsidian-prism",
+  "manifest": "plugin.json",
+  "name": "obsidian-prism",
+  "agentPluginsSpec": false,
+  "components": {
+    "agents": 0,
+    "hooks": 0,
+    "mcpServers": 0,
+    "rules": 0,
+    "sidecars": 1,
+    "skills": 0
+  },
+  "findings": [
+    {
+      "severity": "warning",
+      "file": "AGENTS.md",
+      "message": "never loaded: plugins load rules only from rules/. Move it to rules/AGENTS.md"
+    }
+  ]
+}

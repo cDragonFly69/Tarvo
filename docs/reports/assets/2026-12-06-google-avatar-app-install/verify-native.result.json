@@ -1,0 +1,26 @@
+{
+  "startedUtc": "2026-12-06T09:43:54.184843+00:00",
+  "finishedUtc": "2026-12-06T09:44:08.777529+00:00",
+  "command": [
+    "timeout",
+    "60",
+    "/private/tmp/dravion-orca-toolchain/node_modules/@pnpm/exe.darwin-arm64/pnpm",
+    "run",
+    "verify:computer-native"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "DEVELOPER_DIR": "/Applications/Xcode.app/Contents/Developer"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 14.593,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

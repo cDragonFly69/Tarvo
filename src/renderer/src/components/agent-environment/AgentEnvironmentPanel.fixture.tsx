@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '../../../../shared/tavro-profiles/constants'
 import type {
@@ -7,6 +8,8 @@ import type {
 } from '../../../../shared/agent-environment/agent-environment-types'
 import { AgentEnvironmentPanel, type AgentEnvironmentPanelProps } from './AgentEnvironmentPanel'
 import { AgentEnvironmentSystemChanges } from './AgentEnvironmentSystemChanges'
+import { AgentEnvironmentDialog } from './AgentEnvironmentDialog'
+import { AgentEnvironmentStartup } from './AgentEnvironmentStartup'
 
 const checkedAt = Date.UTC(2026, 11, 1, 3, 30)
 const normalReport: AgentEnvironmentReport = {
@@ -38,15 +41,22 @@ const mismatchReport: AgentEnvironmentReport = {
       return {
         ...check,
         status: 'warning',
+        mainland: true,
         actual: 'Asia/Shanghai',
         expected: 'America/Los_Angeles'
       }
     }
     if (check.id === 'region') {
-      return { ...check, status: 'warning', actual: 'zh_CN', expected: 'en_US' }
+      return { ...check, status: 'warning', mainland: true, actual: 'zh_CN', expected: 'en_US' }
     }
     if (check.id === 'language') {
-      return { ...check, status: 'warning', actual: 'zh-Hans-CN', expected: 'en-US' }
+      return {
+        ...check,
+        status: 'warning',
+        mainland: true,
+        actual: 'zh-Hans-CN',
+        expected: 'en-US'
+      }
     }
     return check
   }),
@@ -63,6 +73,21 @@ const recovery: SystemEnvironmentRestore = {
   phase: 'applied',
   changes: mismatchReport.changes,
   conflicts: []
+}
+const rateLimitedReport: AgentEnvironmentReport = {
+  ...mismatchReport,
+  checks: mismatchReport.checks.map((check) => {
+    if (check.id === 'egress') {
+      return {
+        ...check,
+        status: 'unavailable',
+        actual: null,
+        failure: { kind: 'http', status: 429 }
+      }
+    }
+    return check.expected ? { ...check, status: 'unavailable', expected: undefined } : check
+  }),
+  changes: []
 }
 
 function environmentFixture(
@@ -99,6 +124,92 @@ function environmentFixture(
 }
 
 export const normal = environmentFixture({ report: normalReport, restore: null })
+function DialogFixture({
+  rateLimited = false,
+  restore = null
+}: {
+  rateLimited?: boolean
+  restore?: SystemEnvironmentRestore | null
+}): React.JSX.Element {
+  const [closed, setClosed] = useState(false)
+  const [skip, setSkip] = useState(false)
+  const [checks, setChecks] = useState(0)
+  const [settings, setSettings] = useState('')
+  const [restores, setRestores] = useState(0)
+  return (
+    <div
+      className="h-[760px] bg-background"
+      data-fixture-checks={checks}
+      data-fixture-settings={settings}
+      data-fixture-restores={restores}
+    >
+      {closed ? (
+        <p>Closed environment dialog</p>
+      ) : (
+        <AgentEnvironmentDialog
+          agent="claude"
+          hostName="Studio Mac"
+          status={{
+            report: rateLimited
+              ? rateLimitedReport
+              : {
+                  ...mismatchReport,
+                  checks: mismatchReport.checks.map((check) =>
+                    check.id === 'egress'
+                      ? {
+                          ...check,
+                          actual: '香港 · Hong Kong · 203.0.113.42 · Example Network',
+                          status: 'warning',
+                          regionRestricted: true
+                        }
+                      : check
+                  )
+                },
+            restore
+          }}
+          pending={null}
+          error={null}
+          onCheck={() => setChecks((value) => value + 1)}
+          onReload={() => {}}
+          onApply={() => {}}
+          onRestore={() => setRestores((value) => value + 1)}
+          onClose={() => setClosed(true)}
+          onOpenSettings={setSettings}
+          startupDisabled={skip}
+          onStartupDisabledChange={setSkip}
+        />
+      )}
+    </div>
+  )
+}
+export const dialog = defineFixture({
+  width: 960,
+  store: { settings: { ...getDefaultSettings('/fixture'), uiLanguage: 'zh' } },
+  render: () => <DialogFixture />
+})
+export const narrowDialog = defineFixture({ ...dialog, width: 360 })
+export const rateLimitedDialog = defineFixture({
+  ...dialog,
+  render: () => <DialogFixture rateLimited />
+})
+export const rateLimitedRestoreDialog = defineFixture({
+  ...dialog,
+  render: () => <DialogFixture rateLimited restore={recovery} />
+})
+export const startupDisabled = defineFixture({
+  width: 360,
+  store: {
+    persistedUIReady: true,
+    activeModal: undefined,
+    settings: { ...getDefaultSettings('/fixture'), agentEnvironmentStartupDisabled: true }
+  },
+  render: () => (
+    <div className="h-32">
+      <AgentEnvironmentStartup ready />
+      <p>Startup check disabled</p>
+    </div>
+  )
+})
 export const inconsistent = environmentFixture({ report: mismatchReport, restore: null })
 export const restore = environmentFixture({ report: normalReport, restore: recovery })
 export const otherAgentRestore = environmentFixture(

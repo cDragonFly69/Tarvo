@@ -1,0 +1,41 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 960
+  },
+  "checks": [
+    "First open remains restricted; no automatic grant",
+    "Native trust confirmation enables the terminal and removes the restricted banner",
+    "Restarted browser and server preserve native trust in the persistent profile at the same origin",
+    "Another ordinary folder stays untrusted even when the OS reuses the trusted port",
+    "Native trust revocation persists after another server/browser restart",
+    "Occupied saved port fails explicitly and never changes the persisted origin"
+  ],
+  "diagnostics": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Extension `vscode.typescript-language-features` is already registered",
+    "%c  ERR color: #f33 [Extension Host] Extension `vscode.typescript-language-features` is already registered",
+    "%c[Extension Host] %cExtension `vscode.typescript-language-features` is already registered color: blue color: ",
+    "%c  ERR color: #f33 [Extension Host] Extension `vscode.typescript-language-features` is already registered",
+    "%c[Extension Host] %cExtension `vscode.typescript-language-features` is already registered color: blue color: ",
+    "Activating extension 'vscode.typescript-language-features' failed: Not Found.",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "browserVersion": "151.0.7922.34",
+  "firstOrigin": "http://127.0.0.1:55212",
+  "restartedOrigin": "http://127.0.0.1:55212",
+  "otherOrigin": "http://127.0.0.1:55212",
+  "portConflict": "The saved Code workspace address 127.0.0.1:55212 is in use. Close the other Code window or release this port, then retry.",
+  "passed": true,
+  "cleanupErrors": [],
+  "remainingSupervisors": [],
+  "temporaryRemoved": true
+}

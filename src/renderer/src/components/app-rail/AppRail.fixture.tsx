@@ -3,7 +3,7 @@ import { defineFixture } from '../../component-fixtures/component-fixture'
 import { useAppStore } from '@/store'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { AppRail } from './AppRail'
-import { DravionToolsSidebarEntry } from '../dravion-tools/DravionToolsNavigation'
+import { TavroToolsSidebarEntry } from '../tavro-tools/TavroToolsNavigation'
 
 // Tall enough for every page plus "…"; the short one folds into More.
 const TALL_PX = 420
@@ -22,7 +22,7 @@ function RailFrame({ height }: { height: number }): React.JSX.Element {
 function echoSettingsWrites(overrides: Partial<GlobalSettings> = {}, localTools = false): void {
   Object.defineProperty(window, '__TAVRO_WEB_CLIENT__', { value: false, configurable: true })
   // These fixtures only render navigation; no tool methods or account data are supplied.
-  Object.defineProperty(window.api, 'dravionTools', {
+  Object.defineProperty(window.api, 'tavroTools', {
     value: localTools ? {} : undefined,
     configurable: true,
     writable: true
@@ -117,7 +117,7 @@ export const toolHubLegacySidebar = defineFixture({
   setup: () => echoSettingsWrites({}, true),
   render: () => (
     <div className="flex flex-col gap-0.5 bg-worktree-sidebar p-2">
-      <DravionToolsSidebarEntry />
+      <TavroToolsSidebarEntry />
     </div>
   )
 })

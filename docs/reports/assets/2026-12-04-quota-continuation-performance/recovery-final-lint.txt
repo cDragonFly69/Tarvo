@@ -1,0 +1,37 @@
+Command: timeout 60 pnpm exec oxlint --type-aware src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-continue.ts src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-published-state.ts src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-account-hold.ts src/shared/native-chat/transcript/continuation/native-chat-usage-limit-auto-continue.ts src/renderer/src/components/native-chat/usage/NativeChatUsageRecoveryChoice.tsx src/renderer/src/components/native-chat/usage/NativeChatUsageLimitRow.fixture.tsx src/renderer/src/components/native-chat/usage/use-native-chat-usage-limit-auto-continue.ts
+{
+  "startedUtc": "2026-12-04T05:40:21.530602+00:00",
+  "finishedUtc": "2026-12-04T05:40:23.044597+00:00",
+  "command": [
+    "timeout",
+    "60",
+    "pnpm",
+    "exec",
+    "oxlint",
+    "--type-aware",
+    "src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-continue.ts",
+    "src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-published-state.ts",
+    "src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-account-hold.ts",
+    "src/shared/native-chat/transcript/continuation/native-chat-usage-limit-auto-continue.ts",
+    "src/renderer/src/components/native-chat/usage/NativeChatUsageRecoveryChoice.tsx",
+    "src/renderer/src/components/native-chat/usage/NativeChatUsageLimitRow.fixture.tsx",
+    "src/renderer/src/components/native-chat/usage/use-native-chat-usage-limit-auto-continue.ts"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 1.514,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+

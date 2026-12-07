@@ -1,0 +1,15 @@
+{
+  "passed": false,
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "rows": 8192,
+  "environment": "Isolated Vite component fixture, Chrome headless, React development build. Real NativeChatMessageList, message projection, draft hook and editor; synthetic journal only. No Electron, transport, model, host session, or OS focus.",
+  "phases": [],
+  "errors": [
+    "Error: listen EPERM: operation not permitted 127.0.0.1\n    at Server.setupListenHandle [as _listen2] (node:net:2368:21)\n    at listenInCluster (node:net:2499:12)\n    at node:net:2728:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)"
+  ],
+  "browserClosed": true,
+  "serverClosed": true
+}

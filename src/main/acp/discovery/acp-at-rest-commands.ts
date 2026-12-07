@@ -182,7 +182,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
                 join(deps.dataDirectory, 'acp-command-sessions', spec.agent),
                 deps.logger
               )
-              folderArgs = listing.sessionFolderArgs(folder.path)
+              folderArgs = await listing.sessionFolderArgs(folder.path)
               check()
             }
             const connection = (deps.connect ?? createAcpAgentConnection)(

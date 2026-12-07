@@ -6,6 +6,7 @@ import {
   describeAntigravityThrownError
 } from '../providers/antigravity/antigravity-usage-failure'
 import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { INACTIVE_FETCH_DEBOUNCE_MS } from './service-types'
 
 export abstract class RateLimitServiceAntigravityUsage extends RateLimitServiceFullCyclePreparation {
   protected isAntigravityUsageEnabled(): boolean {
@@ -27,16 +28,33 @@ export abstract class RateLimitServiceAntigravityUsage extends RateLimitServiceF
       })
       return
     }
-    if (!options?.force && this.shouldSkipAutomatedFetch('antigravity', this.state.antigravity)) {
-      return
-    }
     const generation = this.antigravityFetchGeneration
     const signal = AbortSignal.any([cycleSignal, this.antigravityUsageAbortController.signal])
     const isCurrent = (): boolean =>
       !signal.aborted && generation === this.antigravityFetchGeneration
+    await Promise.all([
+      this.readActiveAntigravityUsage(signal, isCurrent, options),
+      this.readInactiveAntigravityUsage(signal, generation, isCurrent, options)
+    ])
+  }
+
+  private async readActiveAntigravityUsage(
+    signal: AbortSignal,
+    isCurrent: () => boolean,
+    options?: { force?: boolean }
+  ): Promise<void> {
+    const resolveLaunch = this.antigravityUsageLaunchResolver!
+    if (!options?.force && this.shouldSkipAutomatedFetch('antigravity', this.state.antigravity)) {
+      return
+    }
     const previous = this.state.antigravity
     let sameAccountPrevious: ProviderRateLimits | null = null
-    this.updateState({ ...this.state, antigravity: this.withFetchingStatus(null, 'antigravity') })
+    let resolvedAccountId: string | null = null
+    // Keep prior reading visible while resolving launch; account switches clear state explicitly.
+    this.updateState({
+      ...this.state,
+      antigravity: this.withFetchingStatus(previous, 'antigravity')
+    })
     let reading: ProviderRateLimits
     try {
       const launch = await resolveLaunch(signal)
@@ -44,9 +62,15 @@ export abstract class RateLimitServiceAntigravityUsage extends RateLimitServiceF
         return
       }
       this.antigravityAuthConfigured = launch.authConfigured
-      const provenance = launch.accountId ? `antigravity:${launch.accountId}` : undefined
+      resolvedAccountId = launch.accountId ?? null
+      this.activeAntigravityAccountId = resolvedAccountId
+      const provenance = resolvedAccountId ? `antigravity:${resolvedAccountId}` : undefined
       sameAccountPrevious =
-        provenance && previous?.usageMetadata?.authProvenance === provenance ? previous : null
+        provenance && previous?.usageMetadata?.authProvenance === provenance
+          ? previous
+          : resolvedAccountId
+            ? (this.antigravityAccountUsageCache.get(resolvedAccountId) ?? null)
+            : null
       this.updateState({
         ...this.state,
         antigravity: this.withFetchingStatus(sameAccountPrevious, 'antigravity')
@@ -65,10 +89,113 @@ export abstract class RateLimitServiceAntigravityUsage extends RateLimitServiceF
     if (!isCurrent()) {
       return
     }
+    const applied = this.applyStalePolicy(reading, sameAccountPrevious)
+    if (resolvedAccountId) {
+      this.antigravityAccountUsageCache.set(resolvedAccountId, applied)
+    }
     this.trackActiveFailureStreak('antigravity', reading)
     this.updateState({
       ...this.state,
-      antigravity: this.applyStalePolicy(reading, sameAccountPrevious)
+      antigravity: applied
     })
+  }
+
+  private async readInactiveAntigravityUsage(
+    signal: AbortSignal,
+    generation: number,
+    isCurrent: () => boolean,
+    options?: { force?: boolean }
+  ): Promise<void> {
+    const resolveAccounts = this.antigravityUsageAccountsResolver
+    if (
+      !resolveAccounts ||
+      (!options?.force &&
+        Date.now() - this.lastInactiveAntigravityFetchAt < INACTIVE_FETCH_DEBOUNCE_MS)
+    ) {
+      return
+    }
+    const addedFetchingIds: string[] = []
+    try {
+      const roster = await resolveAccounts(signal)
+      if (!isCurrent()) {
+        return
+      }
+      const savedIds = new Set(roster.accounts.map(({ id }) => id))
+      for (const id of this.antigravityAccountUsageCache.keys()) {
+        if (!savedIds.has(id)) {
+          this.antigravityAccountUsageCache.delete(id)
+        }
+      }
+      const accounts = roster.accounts.filter(
+        ({ id }) =>
+          id !== roster.activeAccountId &&
+          (options?.force ||
+            !this.shouldSkipAutomatedFetch(
+              'antigravity',
+              this.antigravityAccountUsageCache.get(id) ?? null
+            ))
+      )
+      if (accounts.length === 0) {
+        return
+      }
+      for (const { id } of accounts) {
+        this.antigravityAccountsFetching.add(id)
+        addedFetchingIds.push(id)
+      }
+      this.pushToRenderer()
+      for (const account of accounts) {
+        if (!isCurrent()) {
+          return
+        }
+        let reading: ProviderRateLimits
+        try {
+          reading = await account.readUsage(signal)
+        } catch (error) {
+          if (!isCurrent()) {
+            return
+          }
+          reading = antigravityFailureReading(describeAntigravityThrownError(error), 'prepare')
+        }
+        if (!isCurrent()) {
+          return
+        }
+        const attributed = {
+          ...reading,
+          usageMetadata: {
+            ...reading.usageMetadata,
+            authProvenance: `antigravity:${account.id}`
+          }
+        }
+        this.antigravityAccountUsageCache.set(
+          account.id,
+          this.applyStalePolicy(
+            attributed,
+            this.antigravityAccountUsageCache.get(account.id) ?? null
+          )
+        )
+        this.antigravityAccountsFetching.delete(account.id)
+        this.pushToRenderer()
+      }
+    } catch (error) {
+      if (!isCurrent()) {
+        return
+      }
+      const failure = antigravityFailureReading(describeAntigravityThrownError(error), 'prepare')
+      for (const [id, previous] of this.antigravityAccountUsageCache) {
+        if (id !== this.activeAntigravityAccountId) {
+          this.antigravityAccountUsageCache.set(id, this.applyStalePolicy(failure, previous))
+        }
+      }
+    } finally {
+      if (generation === this.antigravityFetchGeneration) {
+        for (const id of addedFetchingIds) {
+          this.antigravityAccountsFetching.delete(id)
+        }
+        if (isCurrent()) {
+          this.lastInactiveAntigravityFetchAt = Date.now()
+        }
+        this.pushToRenderer()
+      }
+    }
   }
 }

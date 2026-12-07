@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "viewport": [960, 760],
+  "results": [
+    "Six rows, 576px dialog, checkbox callback, recheck, settings callback, scroll, close",
+    "360px viewport has no horizontal dialog overflow",
+    "Real account menu entry opens local environment dialog and visible agent selector",
+    "Disabled startup preference does not open a diagnostic dialog"
+  ]
+}

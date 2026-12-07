@@ -17,6 +17,47 @@ const provider: ResolvedCcSwitchProvider = {
   reasoningLevels: []
 }
 
+it('uses the source protocol and credential scheme independently of the selected client', async () => {
+  const sources = [
+    {
+      app: 'codex' as const,
+      protocol: 'anthropic' as const,
+      baseURL: 'https://provider.invalid/anthropic',
+      bearer: false,
+      endpoint: 'https://provider.invalid/anthropic/v1/models',
+      headers: { 'x-api-key': provider.key, 'anthropic-version': '2023-06-01' }
+    },
+    {
+      app: 'claude' as const,
+      protocol: 'responses' as const,
+      baseURL: 'https://provider.invalid/v1',
+      bearer: true,
+      endpoint: 'https://provider.invalid/v1/models',
+      headers: { Authorization: `Bearer ${provider.key}` }
+    },
+    {
+      app: 'claude' as const,
+      protocol: 'chat-completions' as const,
+      baseURL: 'https://provider.invalid',
+      bearer: true,
+      endpoint: 'https://provider.invalid/v1/models',
+      headers: { Authorization: `Bearer ${provider.key}` }
+    }
+  ]
+  for (const { endpoint, headers, ...source } of sources) {
+    const models = await fetchCcSwitchModelCatalog(
+      { ...provider, ...source },
+      async (url, init) => {
+        expect(url).toBe(endpoint)
+        expect(init?.headers).toEqual(headers)
+        expect(init?.redirect).toBe('error')
+        return Response.json({ data: [{ id: 'source-model' }] })
+      }
+    )
+    expect(models).toEqual([{ id: 'source-model', label: 'source-model', reasoningLevels: [] }])
+  }
+})
+
 it('parses paged Gemini catalogs without exposing secrets, claiming effort support or accepting malformed responses', async () => {
   const models = await fetchCcSwitchModelCatalog(provider, async (url) =>
     Response.json(
@@ -96,6 +137,7 @@ it('preserves the per-model reasoning levels a provider actually declares', asyn
 it('reads and scopes the official DeepSeek Anthropic catalog and uses only its verified fallback profile', async () => {
   const deepseek = {
     ...provider,
+    app: 'codex' as const,
     baseURL: 'https://api.deepseek.com/anthropic',
     key: 'another-synthetic-private-key'
   }

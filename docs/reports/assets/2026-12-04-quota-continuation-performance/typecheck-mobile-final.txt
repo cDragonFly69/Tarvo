@@ -1,0 +1,43 @@
+Command: timeout 60 pnpm --dir mobile typecheck
+{
+  "startedUtc": "2026-12-04T05:46:44.611943+00:00",
+  "finishedUtc": "2026-12-04T05:46:46.310132+00:00",
+  "command": [
+    "timeout",
+    "60",
+    "pnpm",
+    "--dir",
+    "mobile",
+    "typecheck"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 1.698,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+$ node ../config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=mobile/tsconfig.json
+mobile/src/automations/automation-run-presentation.ts(84,7): error TS2739: Type '{ noDispatchHost: () => string; unevaluableSchedule: () => string; noRunnableHost: () => string; wslMoveInProgress: () => string; wslMoveOwnedByHost: () => string; managedHostServer: (params: Record<string, string | number> | null | undefined) => string | null; ... 25 more ...; botPaused: ...; }' is missing the following properties from type 'Record<"agentInterrupted" | "agentNeverStarted" | "agentNoCompletion" | "automationChanged" | "botChatBusy" | "botFolderMissing" | "botMissing" | "botOutsideWorkHours" | "botPaused" | ... 24 more ... | "wslMoveOwnedByHost", ...>': botChatBusy, botOutsideWorkHours
+mobile/src/bots/use-open-bot-home.ts(34,20): error TS7031: Binding element 'homeDraft' implicitly has an 'any' type.
+mobile/src/bots/use-open-bot-home.ts(34,31): error TS7031: Binding element 'current' implicitly has an 'any' type.
+mobile/src/host-credentials/pairing-keychain.ts(187,3): error TS2322: Type 'void' is not assignable to type 'string | null'.
+mobile/src/host-credentials/pairing-keychain.ts(187,34): error TS2345: Argument of type '() => Promise<string | null>' is not assignable to parameter of type '() => Promise<void>'.
+  Type 'Promise<string | null>' is not assignable to type 'Promise<void>'.
+    Type 'string | null' is not assignable to type 'void'.
+      Type 'null' is not assignable to type 'void'.
+mobile/src/notifications/payload-identity/push-payload.ts(28,29): error TS2300: Duplicate identifier 'tavro'.
+mobile/src/notifications/payload-identity/push-payload.ts(28,46): error TS2300: Duplicate identifier 'tavro'.
+tsrs mobile/tsconfig.json exited with code 2
+[ELIFECYCLE] Command failed with exit code 1.
+

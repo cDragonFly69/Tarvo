@@ -1,0 +1,61 @@
+{
+  "results": [
+    {
+      "id": "native-chat/usage/NativeChatOptical:classic",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-06-optical-chat/native-chat__usage__NativeChatOptical--classic.dark.png",
+      "ms": 226,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatOptical:classic",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-06-optical-chat/native-chat__usage__NativeChatOptical--classic.light.png",
+      "ms": 114,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatOptical:details",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-06-optical-chat/native-chat__usage__NativeChatOptical--details.dark.png",
+      "ms": 219,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatOptical:details",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-06-optical-chat/native-chat__usage__NativeChatOptical--details.light.png",
+      "ms": 548,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatOptical:greeting",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-06-optical-chat/native-chat__usage__NativeChatOptical--greeting.dark.png",
+      "ms": 550,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatOptical:greeting",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-06-optical-chat/native-chat__usage__NativeChatOptical--greeting.light.png",
+      "ms": 849,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatOptical:optical",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-06-optical-chat/native-chat__usage__NativeChatOptical--optical.dark.png",
+      "ms": 67,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/usage/NativeChatOptical:optical",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-06-optical-chat/native-chat__usage__NativeChatOptical--optical.light.png",
+      "ms": 68,
+      "pageErrors": []
+    }
+  ],
+  "totalMs": 117444
+}

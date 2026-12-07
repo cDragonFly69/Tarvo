@@ -37,6 +37,7 @@ import { starNagApi } from './api/onboarding/star-nag-bridge'
 import { diagnosticsApi } from './api/diagnostics/diagnostics-bridge'
 import { settingsApi } from './api/preferences/settings-bridge'
 import { dshPurgeApi } from './api/dsh-purge/dsh-purge-api'
+import { muyuEnvironmentCheckApi } from './api/muyu-environment-check/environment-check-api'
 import { agentAwakeApi } from './api/agent-status/agent-awake-bridge'
 import { localhostWorktreeLabelsApi } from './api/workspaces/localhost-worktree-labels-bridge'
 import { keybindingsApi } from './api/preferences/keybindings-bridge'
@@ -162,6 +163,7 @@ const api = {
   diagnostics: diagnosticsApi,
   settings: settingsApi,
   dshPurge: dshPurgeApi,
+  environmentCheck: muyuEnvironmentCheckApi,
   agentAwake: agentAwakeApi,
   localhostWorktreeLabels: localhostWorktreeLabelsApi,
   keybindings: keybindingsApi,

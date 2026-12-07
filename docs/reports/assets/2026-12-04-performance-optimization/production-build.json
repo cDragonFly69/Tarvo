@@ -1,0 +1,2308 @@
+{
+  "exitCode": 0,
+  "signal": null,
+  "elapsedMs": 25140.039125,
+  "output": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build",
+  "sourceHashes": {
+    "src/main/usage/reporting/range-query/usage-snapshot-cache.ts": "874494b926c98c2f6930740aacffb6ed725d7344e50ffd0f359c3a524d79544d",
+    "src/main/usage/reporting/range-query/usage-event-window.ts": "b5ce1f8397fec53b6f88b5b382bed8ec3704ca44a7eced44a8aab6d837baef5d",
+    "src/main/usage/rollups/usage-event-aggregation.ts": "8e12cd8ff89ff4e737c629b1b8c5c271d936aece871411143e13d3545424e39b",
+    "src/main/usage/rollups/usage-rollup-records.ts": "2475ee3591331a090371786885814c26c6b2246d88f67b05925c43d482a6dd18",
+    "src/main/usage/provider-lifecycle/usage-provider-store-contract.ts": "1ab7d8df04066b1a1fab633002bd202bfee4ebfb0902001578329aab3c62d0b8",
+    "src/main/usage/provider-lifecycle/usage-provider-store-lifecycle.ts": "a605d44cf51e2fd42a1577b00011fe1b7b50e53c8843de11494c13eab7aeb161",
+    "src/main/usage/scan-worker/usage-scan-projection.ts": "0eac3ab9047e505934354c956ffa28cb5392ebdf0a1fc1dec168d7ba808358f0",
+    "src/main/usage/scan-worker/usage-scan-projection-encode.ts": "bf91ba2de70487767d704960144a9d25a6ee63cb845b0e3e69577aa59d279351",
+    "src/main/usage/scan-worker/usage-scan-worker-client.ts": "19beae12c97c7bacc3d5c89abd2a4682fd8d2ae486a0945f825a636d9bf67141",
+    "src/main/usage/scan-worker/usage-scan-worker-protocol.ts": "556c7d674c769833bbee8090ebb7e8718825cd34fa9677891ca7e6214a66da5c",
+    "src/main/usage/scan-worker/usage-scan-worker-entry.ts": "e5ea5dd8eda6b5aa6381784831a4161422d8286908273bce7c7fa7d733b212b1",
+    "src/main/usage/scan-worker/usage-scan-worker-spawn.ts": "b88990eda9ddba8c5ca592a7266f3339f6e67dc46a5256ebc805176700489fad",
+    "src/main/codex-usage/store.ts": "e3946fef142e8ae7935bb946f7abc00ccbe6662fabe900a414f67a2a8844f57e",
+    "src/main/claude-usage/store.ts": "50b763bfb48cb3b6d200c787daeb60878eb1b0f031e4a9edd1a56a3dde889ad1",
+    "src/main/opencode-usage/store.ts": "433dcc45225ec8f2816e09fb4b6fc35139e8502cafdb09188e1ac46ef5bede04",
+    "src/main/muse-usage/store.ts": "3373407218d6495d0e4853b2cee9cf95e75113f7a598c9790f2a1e0f415c734a",
+    "src/main/codex-usage/codex-usage-scope-filters.ts": "d769cbd49564195f772f5503933c15e52420650408e48f2519f5ea24d04a509d",
+    "src/main/claude-usage/claude-usage-scope-filters.ts": "779283dfd7389efef7afe5efc6f2e0440b6023250b2f308869976a0ffacce39d",
+    "src/main/claude-usage/usage-aggregation.ts": "5f215d768b27fc7589a6734a7d8edbc368c5938b1667402a7f7cfd735fa8bb69",
+    "src/main/usage/rollups/usage-daily-event-rollup.ts": "f03c2792388c0be7470750f55e392aa1521bc8ec26161a57dbb90f0a3091af25",
+    "src/main/code-workbench/code-workbench-observer-lifecycle.ts": "5b19c8de370fa8e7d5c4e399eafd51ed7f745a64f3784d9773ae250d04069dd7",
+    "src/main/code-workbench/code-conversation-slot-observer.ts": "1b3c0e25a5fd4c4177da00bbfef6c0a2781a771737eba0b39b4ad801aeeba54b",
+    "src/main/code-workbench/code-server-theme-observer.ts": "d2e64b5db1fb03a89f48324d17650df636b39c1975e6fc415e463a0478e36af0",
+    "src/renderer/src/components/code-mode/observe-owned-code-frame.ts": "5b49b9eac792712f988daf2a217ce406d2829efaf558568b2aba8ef340973edd",
+    "src/renderer/src/components/code-mode/use-code-conversation-slot.ts": "7977e0cf6bcecc4463110fc0fdec3ea02b9613f9aaf58b9993be39531ad65040",
+    "src/renderer/src/components/code-mode/use-code-workbench-theme.ts": "9b8d696f9710e19ca2a674e9d5d001ef7bc076d63b92395fe2231dd7a132bdfe",
+    "src/shared/native-chat/transcript/messages/structured-agent-question-projection.ts": "d036ec2d34808686748bc6f54ace8d2fd8fe6bb5bac36c8c475d46faf3c5c4e5",
+    "src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-slots.ts": "5694add1556c606eeff0dd16d95949601870de92e8632eeeda4b2e5598b21af5"
+  },
+  "changedDuringBuild": [],
+  "methodology": "Existing production electron-vite config with isolated output directories. No packaging, signing, installation or application launch.",
+  "verification": {
+    "preload": {
+      "imports": ["electron"]
+    },
+    "renderer": {
+      "chunks": [
+        {
+          "href": "./assets/App-C6drnjgj.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/App-C6drnjgj.js",
+          "bytes": 3229022
+        },
+        {
+          "href": "./assets/store-NQi5yPu3.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/store-NQi5yPu3.js",
+          "bytes": 1727003
+        },
+        {
+          "href": "./assets/use-new-tab-agent-menu-rows-C88JISkd.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-new-tab-agent-menu-rows-C88JISkd.js",
+          "bytes": 1017295
+        },
+        {
+          "href": "./assets/terminal-right-click-paste-gesture-B5kr5JyN.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/terminal-right-click-paste-gesture-B5kr5JyN.js",
+          "bytes": 848159
+        },
+        {
+          "href": "./assets/repo-removal-DNaiJ9z0.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/repo-removal-DNaiJ9z0.js",
+          "bytes": 642095
+        },
+        {
+          "href": "./assets/BotAvatar-PspmQkCf.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/BotAvatar-PspmQkCf.js",
+          "bytes": 306887
+        },
+        {
+          "href": "./assets/client-D4U8roKE.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/client-D4U8roKE.js",
+          "bytes": 290148
+        },
+        {
+          "href": "./assets/i18n-Bw6G5FHn.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/i18n-Bw6G5FHn.js",
+          "bytes": 260116
+        },
+        {
+          "href": "./assets/worktree-activation-BmFeyveg.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/worktree-activation-BmFeyveg.js",
+          "bytes": 183026
+        },
+        {
+          "href": "./assets/use-worktree-card-secondary-details-DEPlt03a.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-worktree-card-secondary-details-DEPlt03a.js",
+          "bytes": 178014
+        },
+        {
+          "href": "./assets/workspace-emoji-shortcodes-BDJMCVQ7.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/workspace-emoji-shortcodes-BDJMCVQ7.js",
+          "bytes": 172823
+        },
+        {
+          "href": "./assets/AddToChatMenu-CLaUu7m6.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/AddToChatMenu-CLaUu7m6.js",
+          "bytes": 156870
+        },
+        {
+          "href": "./assets/workspace-space-issue-freshness-CMsP9MdV.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/workspace-space-issue-freshness-CMsP9MdV.js",
+          "bytes": 126747
+        },
+        {
+          "href": "./assets/AgentLaunchPickerMenu-C45xyHWI.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/AgentLaunchPickerMenu-C45xyHWI.js",
+          "bytes": 102308
+        },
+        {
+          "href": "./assets/schemas-oeicqOFz.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/schemas-oeicqOFz.js",
+          "bytes": 101060
+        },
+        {
+          "href": "./assets/structured-agent-session-launch-create-message-EJRoFqTd.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/structured-agent-session-launch-create-message-EJRoFqTd.js",
+          "bytes": 77634
+        },
+        {
+          "href": "./assets/BotWhoCanAskList-Cz1rPfa9.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/BotWhoCanAskList-Cz1rPfa9.js",
+          "bytes": 76058
+        },
+        {
+          "href": "./assets/ime-overlay-escape-CkbZx0a6.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/ime-overlay-escape-CkbZx0a6.js",
+          "bytes": 75172
+        },
+        {
+          "href": "./assets/workspace-browser-tab-presentation-DMkVYedE.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/workspace-browser-tab-presentation-DMkVYedE.js",
+          "bytes": 69059
+        },
+        {
+          "href": "./assets/BotAppBrandLogo-BrKveBat.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/BotAppBrandLogo-BrKveBat.js",
+          "bytes": 59630
+        },
+        {
+          "href": "./assets/snapshot-api-C69VpSe8.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/snapshot-api-C69VpSe8.js",
+          "bytes": 58718
+        },
+        {
+          "href": "./assets/store-patch-BNZqMU-g.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/store-patch-BNZqMU-g.js",
+          "bytes": 57490
+        },
+        {
+          "href": "./assets/agent-session-option-launch-ClKwu1KR.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-session-option-launch-ClKwu1KR.js",
+          "bytes": 56446
+        },
+        {
+          "href": "./assets/native-chat-route-model-choices-DRaGBBc2.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/native-chat-route-model-choices-DRaGBBc2.js",
+          "bytes": 51568
+        },
+        {
+          "href": "./assets/agent-session-refusal-notice-BW3l7dEr.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-session-refusal-notice-BW3l7dEr.js",
+          "bytes": 50967
+        },
+        {
+          "href": "./assets/use-reduce-visual-effects-Cvs51yn0.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-reduce-visual-effects-Cvs51yn0.js",
+          "bytes": 50169
+        },
+        {
+          "href": "./assets/command-Cci5ml6y.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/command-Cci5ml6y.js",
+          "bytes": 46757
+        },
+        {
+          "href": "./assets/codex-session-restart-DgajqOxm.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/codex-session-restart-DgajqOxm.js",
+          "bytes": 45919
+        },
+        {
+          "href": "./assets/button-1D62DnR9.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/button-1D62DnR9.js",
+          "bytes": 42941
+        },
+        {
+          "href": "./assets/index-BqtuYiNg.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/index-BqtuYiNg.js",
+          "bytes": 42507
+        },
+        {
+          "href": "./assets/tui-agent-startup-shell-Da4d76J2.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/tui-agent-startup-shell-Da4d76J2.js",
+          "bytes": 37261
+        },
+        {
+          "href": "./assets/structured-agent-session-launch-prompt-outcome-CvieZawi.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/structured-agent-session-launch-prompt-outcome-CvieZawi.js",
+          "bytes": 37205
+        },
+        {
+          "href": "./assets/received-agent-sender-publications-BrXUC91U.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/received-agent-sender-publications-BrXUC91U.js",
+          "bytes": 36300
+        },
+        {
+          "href": "./assets/pane-webgl-renderer-CBr7J-eW.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/pane-webgl-renderer-CBr7J-eW.js",
+          "bytes": 35050
+        },
+        {
+          "href": "./assets/dist-Dsc0t0W9.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/dist-Dsc0t0W9.js",
+          "bytes": 33000
+        },
+        {
+          "href": "./assets/structured-agent-session-host-support-Bk-OtCC_.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/structured-agent-session-host-support-Bk-OtCC_.js",
+          "bytes": 32700
+        },
+        {
+          "href": "./assets/background-task-words-text-Cnt0r9Rh.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/background-task-words-text-Cnt0r9Rh.js",
+          "bytes": 30864
+        },
+        {
+          "href": "./assets/agent-catalog-DI_-D3_o.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-catalog-DI_-D3_o.js",
+          "bytes": 30479
+        },
+        {
+          "href": "./assets/floating-terminal-trigger-keep-clear-CVDbyEdT.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/floating-terminal-trigger-keep-clear-CVDbyEdT.js",
+          "bytes": 30035
+        },
+        {
+          "href": "./assets/tavro-cloud-team-policy-uotdVFKQ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/tavro-cloud-team-policy-uotdVFKQ.js",
+          "bytes": 28348
+        },
+        {
+          "href": "./assets/PanZoomImageDialog-DpAdCsuP.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/PanZoomImageDialog-DpAdCsuP.js",
+          "bytes": 27889
+        },
+        {
+          "href": "./assets/web-runtime-session-snapshot-BuZ9wSbT.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/web-runtime-session-snapshot-BuZ9wSbT.js",
+          "bytes": 27721
+        },
+        {
+          "href": "./assets/client-hosted-browser-row-state-D-ZJdiFm.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/client-hosted-browser-row-state-D-ZJdiFm.js",
+          "bytes": 27705
+        },
+        {
+          "href": "./assets/bot-sidebar-workspaces-C0QTx4E9.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-sidebar-workspaces-C0QTx4E9.js",
+          "bytes": 26697
+        },
+        {
+          "href": "./assets/ReviewNotesSendMenuContent-f0dZ3ac3.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/ReviewNotesSendMenuContent-f0dZ3ac3.js",
+          "bytes": 24461
+        },
+        {
+          "href": "./assets/BotChatRowMenu-K8agTJHA.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/BotChatRowMenu-K8agTJHA.js",
+          "bytes": 24156
+        },
+        {
+          "href": "./assets/ConnectorSetupDialogs-DHNR8bnW.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/ConnectorSetupDialogs-DHNR8bnW.js",
+          "bytes": 24075
+        },
+        {
+          "href": "./assets/inventory-refresh-K3i2dUkV.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/inventory-refresh-K3i2dUkV.js",
+          "bytes": 24056
+        },
+        {
+          "href": "./assets/bot-tool-checks-Bov38V3c.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-tool-checks-Bov38V3c.js",
+          "bytes": 23753
+        },
+        {
+          "href": "./assets/delete-worktree-failure-toast-DVGaOP1h.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/delete-worktree-failure-toast-DVGaOP1h.js",
+          "bytes": 22238
+        },
+        {
+          "href": "./assets/use-worktree-card-review-details-BQmPx44H.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-worktree-card-review-details-BQmPx44H.js",
+          "bytes": 21157
+        },
+        {
+          "href": "./assets/window-park-visibility-BLDwWEYN.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/window-park-visibility-BLDwWEYN.js",
+          "bytes": 20733
+        },
+        {
+          "href": "./assets/open-agent-message-sender-D_6FXCkJ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/open-agent-message-sender-D_6FXCkJ.js",
+          "bytes": 20188
+        },
+        {
+          "href": "./assets/uri-Brlug6h-.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/uri-Brlug6h-.js",
+          "bytes": 19800
+        },
+        {
+          "href": "./assets/runtime-rpc-call-B1yPNaF0.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/runtime-rpc-call-B1yPNaF0.js",
+          "bytes": 18549
+        },
+        {
+          "href": "./assets/native-chat-link-click-behavior-8baAus4Y.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/native-chat-link-click-behavior-8baAus4Y.js",
+          "bytes": 18055
+        },
+        {
+          "href": "./assets/agent-paste-draft-CNH-LxlW.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-paste-draft-CNH-LxlW.js",
+          "bytes": 17670
+        },
+        {
+          "href": "./assets/bot-presentation-C4pFqLkS.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-presentation-C4pFqLkS.js",
+          "bytes": 17581
+        },
+        {
+          "href": "./assets/dialog-CYts6rux.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/dialog-CYts6rux.js",
+          "bytes": 16193
+        },
+        {
+          "href": "./assets/ssh-host-server-status-copy-BvJqsdoa.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/ssh-host-server-status-copy-BvJqsdoa.js",
+          "bytes": 15381
+        },
+        {
+          "href": "./assets/web-runtime-terminal-creation-KocIBwLd.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/web-runtime-terminal-creation-KocIBwLd.js",
+          "bytes": 14822
+        },
+        {
+          "href": "./assets/tab-change-through-layout-owner-11QoMDRJ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/tab-change-through-layout-owner-11QoMDRJ.js",
+          "bytes": 14321
+        },
+        {
+          "href": "./assets/native-chat-restart-runtimes-DdI5YtYg.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/native-chat-restart-runtimes-DdI5YtYg.js",
+          "bytes": 14255
+        },
+        {
+          "href": "./assets/web-runtime-browser-creation-dLt737ZD.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/web-runtime-browser-creation-dLt737ZD.js",
+          "bytes": 14041
+        },
+        {
+          "href": "./assets/bot-catalog-msPmub1U.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-catalog-msPmub1U.js",
+          "bytes": 13827
+        },
+        {
+          "href": "./assets/wsl-moved-chat-activation-2gpxCxyz.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/wsl-moved-chat-activation-2gpxCxyz.js",
+          "bytes": 13397
+        },
+        {
+          "href": "./assets/color-picker-D4Nxa6XV.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/color-picker-D4Nxa6XV.js",
+          "bytes": 13069
+        },
+        {
+          "href": "./assets/orchestration-crew-follow-DU0543UJ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/orchestration-crew-follow-DU0543UJ.js",
+          "bytes": 12937
+        },
+        {
+          "href": "./assets/branch-auto-rename-attempt-C7__ejJv.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/branch-auto-rename-attempt-C7__ejJv.js",
+          "bytes": 12927
+        },
+        {
+          "href": "./assets/runtime-remote-file-download-DPIeu1aM.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/runtime-remote-file-download-DPIeu1aM.js",
+          "bytes": 11415
+        },
+        {
+          "href": "./assets/BotConnectorsHostNotice-BdwfJoxz.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/BotConnectorsHostNotice-BdwfJoxz.js",
+          "bytes": 11317
+        },
+        {
+          "href": "./assets/terminal-tab-actions-CPJABXX5.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/terminal-tab-actions-CPJABXX5.js",
+          "bytes": 10660
+        },
+        {
+          "href": "./assets/bot-items-BarFjfJo.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-items-BarFjfJo.js",
+          "bytes": 10567
+        },
+        {
+          "href": "./assets/WorktreeOpenInMenu-D26ZgRo7.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/WorktreeOpenInMenu-D26ZgRo7.js",
+          "bytes": 10526
+        },
+        {
+          "href": "./assets/keybinding-title-copy-2mDz9Wta.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/keybinding-title-copy-2mDz9Wta.js",
+          "bytes": 10271
+        },
+        {
+          "href": "./assets/BotConnectorRow-CqsZ_5m0.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/BotConnectorRow-CqsZ_5m0.js",
+          "bytes": 10250
+        },
+        {
+          "href": "./assets/workspace-browser-tab-open-B0SJLvo_.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/workspace-browser-tab-open-B0SJLvo_.js",
+          "bytes": 10244
+        },
+        {
+          "href": "./assets/dist-Co6p0pf9.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/dist-Co6p0pf9.js",
+          "bytes": 10113
+        },
+        {
+          "href": "./assets/open-standalone-terminal-Cc2vsULJ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/open-standalone-terminal-Cc2vsULJ.js",
+          "bytes": 9906
+        },
+        {
+          "href": "./assets/runtime-file-search-client-CLVZ6iKb.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/runtime-file-search-client-CLVZ6iKb.js",
+          "bytes": 9895
+        },
+        {
+          "href": "./assets/use-wsl-distro-list-DHijfaM2.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-wsl-distro-list-DHijfaM2.js",
+          "bytes": 9877
+        },
+        {
+          "href": "./assets/quick-open-file-list-PapAp1lu.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/quick-open-file-list-PapAp1lu.js",
+          "bytes": 9744
+        },
+        {
+          "href": "./assets/native-chat-attachment-owner-p0OMk8it.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/native-chat-attachment-owner-p0OMk8it.js",
+          "bytes": 9223
+        },
+        {
+          "href": "./assets/SettingsFormControls-DsBrVKSm.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/SettingsFormControls-DsBrVKSm.js",
+          "bytes": 8955
+        },
+        {
+          "href": "./assets/workspace-port-localhost-label-selector-CiNYO8zX.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/workspace-port-localhost-label-selector-CiNYO8zX.js",
+          "bytes": 8792
+        },
+        {
+          "href": "./assets/use-bot-host-read-state-C_2PfwBG.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-bot-host-read-state-C_2PfwBG.js",
+          "bytes": 8742
+        },
+        {
+          "href": "./assets/text-generation-failure-copy-C-Kp7Ykw.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/text-generation-failure-copy-C-Kp7Ykw.js",
+          "bytes": 8705
+        },
+        {
+          "href": "./assets/bot-host-tavro-account-D9ZADi9u.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-host-tavro-account-D9ZADi9u.js",
+          "bytes": 8683
+        },
+        {
+          "href": "./assets/native-file-drop-rejection-message-Bc44ARcU.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/native-file-drop-rejection-message-Bc44ARcU.js",
+          "bytes": 8682
+        },
+        {
+          "href": "./assets/radio-group-DjfckGHu.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/radio-group-DjfckGHu.js",
+          "bytes": 8095
+        },
+        {
+          "href": "./assets/use-code-workbench-theme-BU-L9VVN.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-code-workbench-theme-BU-L9VVN.js",
+          "bytes": 7836
+        },
+        {
+          "href": "./assets/use-dictation-queued-send-CclgHpQP.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-dictation-queued-send-CclgHpQP.js",
+          "bytes": 7815
+        },
+        {
+          "href": "./assets/automation-host-client-BMEuPgNO.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/automation-host-client-BMEuPgNO.js",
+          "bytes": 7715
+        },
+        {
+          "href": "./assets/abort-signal-reason-2LI22te-.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/abort-signal-reason-2LI22te-.js",
+          "bytes": 7701
+        },
+        {
+          "href": "./assets/activate-ai-vault-structured-session-BI-LERpX.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/activate-ai-vault-structured-session-BI-LERpX.js",
+          "bytes": 7687
+        },
+        {
+          "href": "./assets/use-native-chat-composer-reveal-focus-Dc43eM9b.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-native-chat-composer-reveal-focus-Dc43eM9b.js",
+          "bytes": 7581
+        },
+        {
+          "href": "./assets/react-DvvP-0SR.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/react-DvvP-0SR.js",
+          "bytes": 7532
+        },
+        {
+          "href": "./assets/skill-freshness-update-dialog-BuWn1hJ-.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/skill-freshness-update-dialog-BuWn1hJ-.js",
+          "bytes": 7525
+        },
+        {
+          "href": "./assets/tabs-Dn8S0niP.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/tabs-Dn8S0niP.js",
+          "bytes": 7232
+        },
+        {
+          "href": "./assets/active-agent-note-send-CN6ZV9-8.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/active-agent-note-send-CN6ZV9-8.js",
+          "bytes": 7145
+        },
+        {
+          "href": "./assets/terminal-view-attributes-publisher-DcbC9hz1.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/terminal-view-attributes-publisher-DcbC9hz1.js",
+          "bytes": 7094
+        },
+        {
+          "href": "./assets/draft-agent-session-flow-DA-z4mhE.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/draft-agent-session-flow-DA-z4mhE.js",
+          "bytes": 6879
+        },
+        {
+          "href": "./assets/runtime-environment-ssh-state-7MQKWvUv.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/runtime-environment-ssh-state-7MQKWvUv.js",
+          "bytes": 6687
+        },
+        {
+          "href": "./assets/bot-connector-row-parts-D81ad2Tf.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-connector-row-parts-D81ad2Tf.js",
+          "bytes": 6520
+        },
+        {
+          "href": "./assets/open-in-app-catalog-dymTEpmg.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/open-in-app-catalog-dymTEpmg.js",
+          "bytes": 6505
+        },
+        {
+          "href": "./assets/chat-selection-mix-D12f1Q-s.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/chat-selection-mix-D12f1Q-s.js",
+          "bytes": 6303
+        },
+        {
+          "href": "./assets/switch-A3UiGjsx.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/switch-A3UiGjsx.js",
+          "bytes": 6205
+        },
+        {
+          "href": "./assets/server-port-forward-open-DHRzEYMR.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/server-port-forward-open-DHRzEYMR.js",
+          "bytes": 6186
+        },
+        {
+          "href": "./assets/plugin-theme-artifact-BFGLnjYt.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/plugin-theme-artifact-BFGLnjYt.js",
+          "bytes": 6176
+        },
+        {
+          "href": "./assets/connector-connect-parts-DAXGfCoz.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/connector-connect-parts-DAXGfCoz.js",
+          "bytes": 6172
+        },
+        {
+          "href": "./assets/ephemeral-vm-error-copy-D785-u9r.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/ephemeral-vm-error-copy-D785-u9r.js",
+          "bytes": 6089
+        },
+        {
+          "href": "./assets/StatusIndicator-CxgoHpbs.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/StatusIndicator-CxgoHpbs.js",
+          "bytes": 5942
+        },
+        {
+          "href": "./assets/web-runtime-session-tab-lifecycle-NKdrGk1O.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/web-runtime-session-tab-lifecycle-NKdrGk1O.js",
+          "bytes": 5892
+        },
+        {
+          "href": "./assets/LinuxPenguinIcon-KSUJ0CwO.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/LinuxPenguinIcon-KSUJ0CwO.js",
+          "bytes": 5745
+        },
+        {
+          "href": "./assets/file-preview-7ZzJv6lc.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/file-preview-7ZzJv6lc.js",
+          "bytes": 5728
+        },
+        {
+          "href": "./assets/use-document-dark-theme-CD90lbJ0.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-document-dark-theme-CD90lbJ0.js",
+          "bytes": 5668
+        },
+        {
+          "href": "./assets/text-control-paste-B2SsC93-.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/text-control-paste-B2SsC93-.js",
+          "bytes": 5661
+        },
+        {
+          "href": "./assets/plugin-monaco-theme-g_VBaLls.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/plugin-monaco-theme-g_VBaLls.js",
+          "bytes": 5529
+        },
+        {
+          "href": "./assets/AgentCliUpdateFailedChip-DQPJr8t_.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/AgentCliUpdateFailedChip-DQPJr8t_.js",
+          "bytes": 5504
+        },
+        {
+          "href": "./assets/sheet-Da0aqBTg.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/sheet-Da0aqBTg.js",
+          "bytes": 5487
+        },
+        {
+          "href": "./assets/structured-agent-session-launch-DV_80tUL.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/structured-agent-session-launch-DV_80tUL.js",
+          "bytes": 5218
+        },
+        {
+          "href": "./assets/WorktreeTitleInlineRename-CYPMHTtz.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/WorktreeTitleInlineRename-CYPMHTtz.js",
+          "bytes": 5213
+        },
+        {
+          "href": "./assets/BotHostSignInButton-Dwv6QB_I.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/BotHostSignInButton-Dwv6QB_I.js",
+          "bytes": 5175
+        },
+        {
+          "href": "./assets/bot-session-open-BbX2YbK2.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-session-open-BbX2YbK2.js",
+          "bytes": 5174
+        },
+        {
+          "href": "./assets/RepoBadgeLabel--FB1qI8U.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/RepoBadgeLabel--FB1qI8U.js",
+          "bytes": 5140
+        },
+        {
+          "href": "./assets/use-github-who-can-ask-DjZXI7en.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-github-who-can-ask-DjZXI7en.js",
+          "bytes": 5044
+        },
+        {
+          "href": "./assets/bot-template-text-BoBiF-D-.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-template-text-BoBiF-D-.js",
+          "bytes": 4776
+        },
+        {
+          "href": "./assets/bot-linear-state-CwdlPtvQ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-linear-state-CwdlPtvQ.js",
+          "bytes": 4669
+        },
+        {
+          "href": "./assets/os-file-drop-cancellation-guard-BKJoVR1t.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/os-file-drop-cancellation-guard-BKJoVR1t.js",
+          "bytes": 4639
+        },
+        {
+          "href": "./assets/useWorkspaceEmojiShortcodeInput-Co7x7x3p.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/useWorkspaceEmojiShortcodeInput-Co7x7x3p.js",
+          "bytes": 4624
+        },
+        {
+          "href": "./assets/use-webhook-data-B-wB3yse.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-webhook-data-B-wB3yse.js",
+          "bytes": 4586
+        },
+        {
+          "href": "./assets/WorkspaceAttachmentOrigins-DT_sK44z.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/WorkspaceAttachmentOrigins-DT_sK44z.js",
+          "bytes": 4568
+        },
+        {
+          "href": "./assets/cross-platform-path-Cp07xe4F.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/cross-platform-path-Cp07xe4F.js",
+          "bytes": 4559
+        },
+        {
+          "href": "./assets/quick-open-path-search-DQoqLSTp.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/quick-open-path-search-DQoqLSTp.js",
+          "bytes": 4542
+        },
+        {
+          "href": "./assets/useInstalledAgentSkills-CN40xANh.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/useInstalledAgentSkills-CN40xANh.js",
+          "bytes": 4432
+        },
+        {
+          "href": "./assets/use-worktree-bot-Bead_FuN.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-worktree-bot-Bead_FuN.js",
+          "bytes": 4314
+        },
+        {
+          "href": "./assets/shortcut-platform-DYaGQfvf.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/shortcut-platform-DYaGQfvf.js",
+          "bytes": 4084
+        },
+        {
+          "href": "./assets/useActiveProjectSkillRuntime-KdJ9MBSu.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/useActiveProjectSkillRuntime-KdJ9MBSu.js",
+          "bytes": 4077
+        },
+        {
+          "href": "./assets/project-host-workspace-target-CXnadZKR.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/project-host-workspace-target-CXnadZKR.js",
+          "bytes": 4068
+        },
+        {
+          "href": "./assets/sleep-worktree-flow-HoDDfZKh.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/sleep-worktree-flow-HoDDfZKh.js",
+          "bytes": 3926
+        },
+        {
+          "href": "./assets/useModalReturnFocus-BriUIVTK.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/useModalReturnFocus-BriUIVTK.js",
+          "bytes": 3897
+        },
+        {
+          "href": "./assets/skill-install-providers-gxza3HyZ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/skill-install-providers-gxza3HyZ.js",
+          "bytes": 3809
+        },
+        {
+          "href": "./assets/structured-agent-session-launch-surface-B9lv0JUz.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/structured-agent-session-launch-surface-B9lv0JUz.js",
+          "bytes": 3808
+        },
+        {
+          "href": "./assets/CacheTimer-9MnZyBhz.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/CacheTimer-9MnZyBhz.js",
+          "bytes": 3795
+        },
+        {
+          "href": "./assets/useWorktreeAgentRows-DV-VN7g5.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/useWorktreeAgentRows-DV-VN7g5.js",
+          "bytes": 3769
+        },
+        {
+          "href": "./assets/rate-limit-window-label-Dy8IMNmy.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/rate-limit-window-label-Dy8IMNmy.js",
+          "bytes": 3767
+        },
+        {
+          "href": "./assets/connector-connect-state-CNofSe9M.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/connector-connect-state-CNofSe9M.js",
+          "bytes": 3747
+        },
+        {
+          "href": "./assets/tavro-chat-delete-Cagi8VXW.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/tavro-chat-delete-Cagi8VXW.js",
+          "bytes": 3663
+        },
+        {
+          "href": "./assets/react-dom-D9Z4mmdI.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/react-dom-D9Z4mmdI.js",
+          "bytes": 3580
+        },
+        {
+          "href": "./assets/structured-native-chat-launch-route-D2Z44Me5.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/structured-native-chat-launch-route-D2Z44Me5.js",
+          "bytes": 3449
+        },
+        {
+          "href": "./assets/native-chat-host-outage-latch-DQ26VihX.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/native-chat-host-outage-latch-DQ26VihX.js",
+          "bytes": 3443
+        },
+        {
+          "href": "./assets/bot-host-refresh-BZ61T2iZ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-host-refresh-BZ61T2iZ.js",
+          "bytes": 3407
+        },
+        {
+          "href": "./assets/plugin-declarative-icons-4hwBZqrZ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/plugin-declarative-icons-4hwBZqrZ.js",
+          "bytes": 3396
+        },
+        {
+          "href": "./assets/closed-unsaved-files-toast-C9eBBGH4.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/closed-unsaved-files-toast-C9eBBGH4.js",
+          "bytes": 3352
+        },
+        {
+          "href": "./assets/toggle-group-DgfTGejo.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/toggle-group-DgfTGejo.js",
+          "bytes": 3351
+        },
+        {
+          "href": "./assets/ConnectorAvatar-BBfER-Yc.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/ConnectorAvatar-BBfER-Yc.js",
+          "bytes": 3349
+        },
+        {
+          "href": "./assets/native-chat-covered-pane-DQDcW-JY.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/native-chat-covered-pane-DQDcW-JY.js",
+          "bytes": 3339
+        },
+        {
+          "href": "./assets/ssh-connect-failure-toast-2k5fbOqa.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/ssh-connect-failure-toast-2k5fbOqa.js",
+          "bytes": 3231
+        },
+        {
+          "href": "./assets/bot-wait-copy-y6xBIKh9.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-wait-copy-y6xBIKh9.js",
+          "bytes": 3215
+        },
+        {
+          "href": "./assets/agent-status-primitives-1rRFtdWk.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-status-primitives-1rRFtdWk.js",
+          "bytes": 3172
+        },
+        {
+          "href": "./assets/markdown-math-selection-D_0lILtT.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/markdown-math-selection-D_0lILtT.js",
+          "bytes": 3008
+        },
+        {
+          "href": "./assets/bots-changed-window-event-DHxyzxRq.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bots-changed-window-event-DHxyzxRq.js",
+          "bytes": 2990
+        },
+        {
+          "href": "./assets/remote-runtime-memory-limits-i-0SuA_J.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/remote-runtime-memory-limits-i-0SuA_J.js",
+          "bytes": 2954
+        },
+        {
+          "href": "./assets/TavroSignInProgress-BdDAAITQ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/TavroSignInProgress-BdDAAITQ.js",
+          "bytes": 2859
+        },
+        {
+          "href": "./assets/google-setup-run-store-Dyo0e3-s.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/google-setup-run-store-Dyo0e3-s.js",
+          "bytes": 2811
+        },
+        {
+          "href": "./assets/execution-host-DuYP1MLk.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/execution-host-DuYP1MLk.js",
+          "bytes": 2801
+        },
+        {
+          "href": "./assets/bot-github-install-record-WQaMiJNw.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-github-install-record-WQaMiJNw.js",
+          "bytes": 2721
+        },
+        {
+          "href": "./assets/progress-BBSjazqw.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/progress-BBSjazqw.js",
+          "bytes": 2719
+        },
+        {
+          "href": "./assets/tui-agent-permission-lift-CVKCycjA.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/tui-agent-permission-lift-CVKCycjA.js",
+          "bytes": 2703
+        },
+        {
+          "href": "./assets/dist-HeVqOWzw.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/dist-HeVqOWzw.js",
+          "bytes": 2642
+        },
+        {
+          "href": "./assets/bot-connectors-Cxu0-SRG.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-connectors-Cxu0-SRG.js",
+          "bytes": 2600
+        },
+        {
+          "href": "./assets/runtime-environment-explicit-connect-CSgIagTn.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/runtime-environment-explicit-connect-CSgIagTn.js",
+          "bytes": 2562
+        },
+        {
+          "href": "./assets/SelectedTextCopyMenu-C5e63VZt.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/SelectedTextCopyMenu-C5e63VZt.js",
+          "bytes": 2543
+        },
+        {
+          "href": "./assets/signed-in-tavro-account-DSe_P__F.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/signed-in-tavro-account-DSe_P__F.js",
+          "bytes": 2481
+        },
+        {
+          "href": "./assets/bot-settings-open-CutIco-Y.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-settings-open-CutIco-Y.js",
+          "bytes": 2462
+        },
+        {
+          "href": "./assets/agent-message-send-BDN_02l3.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-message-send-BDN_02l3.js",
+          "bytes": 2408
+        },
+        {
+          "href": "./assets/active-agent-note-send-result-BaJcyico.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/active-agent-note-send-result-BaJcyico.js",
+          "bytes": 2382
+        },
+        {
+          "href": "./assets/state-a8MMxQnk.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/state-a8MMxQnk.js",
+          "bytes": 2301
+        },
+        {
+          "href": "./assets/bounded-map-D7XiUPTG.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bounded-map-D7XiUPTG.js",
+          "bytes": 2294
+        },
+        {
+          "href": "./assets/file-path-cursor-tooltip-DZuOlpEZ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/file-path-cursor-tooltip-DZuOlpEZ.js",
+          "bytes": 2293
+        },
+        {
+          "href": "./assets/telemetry-CLcal7Pm.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/telemetry-CLcal7Pm.js",
+          "bytes": 2272
+        },
+        {
+          "href": "./assets/cycled-tab-owner-activation-DzkJWjb0.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/cycled-tab-owner-activation-DzkJWjb0.js",
+          "bytes": 2240
+        },
+        {
+          "href": "./assets/worktree-activation-visit-BvmRw725.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/worktree-activation-visit-BvmRw725.js",
+          "bytes": 2239
+        },
+        {
+          "href": "./assets/use-bounded-host-rows-hUdHF_DB.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-bounded-host-rows-hUdHF_DB.js",
+          "bytes": 2229
+        },
+        {
+          "href": "./assets/structured-chat-name-observation-cDEmpaHY.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/structured-chat-name-observation-cDEmpaHY.js",
+          "bytes": 2114
+        },
+        {
+          "href": "./assets/worktree-agent-orchestration-index-Dyd4twSu.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/worktree-agent-orchestration-index-Dyd4twSu.js",
+          "bytes": 2093
+        },
+        {
+          "href": "./assets/WslHostMark-CckO_aqK.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/WslHostMark-CckO_aqK.js",
+          "bytes": 2090
+        },
+        {
+          "href": "./assets/use-worktree-activity-status-DQECmXqp.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-worktree-activity-status-DQECmXqp.js",
+          "bytes": 2075
+        },
+        {
+          "href": "./assets/bot-group-catalog-BGEsbqQo.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-group-catalog-BGEsbqQo.js",
+          "bytes": 2064
+        },
+        {
+          "href": "./assets/structured-conversation-name-q789I-Bz.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/structured-conversation-name-q789I-Bz.js",
+          "bytes": 2039
+        },
+        {
+          "href": "./assets/bot-host-page-SSmxlbSk.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-host-page-SSmxlbSk.js",
+          "bytes": 2028
+        },
+        {
+          "href": "./assets/use-agent-row-conversation-name-ByAYIk-P.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-agent-row-conversation-name-ByAYIk-P.js",
+          "bytes": 2011
+        },
+        {
+          "href": "./assets/use-structured-agent-session-host-label-Iyfoz6cC.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-structured-agent-session-host-label-Iyfoz6cC.js",
+          "bytes": 2000
+        },
+        {
+          "href": "./assets/color-validation-CTqpa2J3.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/color-validation-CTqpa2J3.js",
+          "bytes": 1953
+        },
+        {
+          "href": "./assets/react-commit-cascade-observer-BxTvHGue.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/react-commit-cascade-observer-BxTvHGue.js",
+          "bytes": 1948
+        },
+        {
+          "href": "./assets/feature-wall-setup-steps-CsD8tduK.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/feature-wall-setup-steps-CsD8tduK.js",
+          "bytes": 1938
+        },
+        {
+          "href": "./assets/quick-open-file-history-BnsZsJtQ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/quick-open-file-history-BnsZsJtQ.js",
+          "bytes": 1891
+        },
+        {
+          "href": "./assets/ForkMarkedName-BLjjUklS.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/ForkMarkedName-BLjjUklS.js",
+          "bytes": 1881
+        },
+        {
+          "href": "./assets/native-chat-selection-quote-draft-B26POljR.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/native-chat-selection-quote-draft-B26POljR.js",
+          "bytes": 1871
+        },
+        {
+          "href": "./assets/runtime-repo-client-CR768tM5.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/runtime-repo-client-CR768tM5.js",
+          "bytes": 1826
+        },
+        {
+          "href": "./assets/structured-chat-rename-C87ZRorj.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/structured-chat-rename-C87ZRorj.js",
+          "bytes": 1797
+        },
+        {
+          "href": "./assets/agent-combobox-items-BJTiwJhY.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-combobox-items-BJTiwJhY.js",
+          "bytes": 1791
+        },
+        {
+          "href": "./assets/open-editor-move-owner-CO_2ILYq.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/open-editor-move-owner-CO_2ILYq.js",
+          "bytes": 1774
+        },
+        {
+          "href": "./assets/useShortcutLabel-B-YAacgX.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/useShortcutLabel-B-YAacgX.js",
+          "bytes": 1762
+        },
+        {
+          "href": "./assets/plugin-preview-request-Z5dtvO_W.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/plugin-preview-request-Z5dtvO_W.js",
+          "bytes": 1752
+        },
+        {
+          "href": "./assets/agent-finished-timestamp-CmQkacFJ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-finished-timestamp-CmQkacFJ.js",
+          "bytes": 1721
+        },
+        {
+          "href": "./assets/worktree-card-pr-display-DlqNhovh.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/worktree-card-pr-display-DlqNhovh.js",
+          "bytes": 1717
+        },
+        {
+          "href": "./assets/lazy-chunk-recovery-reload-DBpBkZNt.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/lazy-chunk-recovery-reload-DBpBkZNt.js",
+          "bytes": 1672
+        },
+        {
+          "href": "./assets/use-worktree-agent-activation-zvxh2ou4.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-worktree-agent-activation-zvxh2ou4.js",
+          "bytes": 1663
+        },
+        {
+          "href": "./assets/HostedReviewUnlinkMenuItem-BKr-V2M1.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/HostedReviewUnlinkMenuItem-BKr-V2M1.js",
+          "bytes": 1649
+        },
+        {
+          "href": "./assets/preload-helper-DclECHGd.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/preload-helper-DclECHGd.js",
+          "bytes": 1630
+        },
+        {
+          "href": "./assets/bot-connector-page-Djn7odu3.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-connector-page-Djn7odu3.js",
+          "bytes": 1620
+        },
+        {
+          "href": "./assets/connector-bot-slack-contract-ClbhIZ-X.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/connector-bot-slack-contract-ClbhIZ-X.js",
+          "bytes": 1611
+        },
+        {
+          "href": "./assets/terminal-file-link-editor-open-BnBLcey1.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/terminal-file-link-editor-open-BnBLcey1.js",
+          "bytes": 1606
+        },
+        {
+          "href": "./assets/tracking-mappings-Cc1fsM7Y.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/tracking-mappings-Cc1fsM7Y.js",
+          "bytes": 1589
+        },
+        {
+          "href": "./assets/desktop-window-chrome-Djs93-0D.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/desktop-window-chrome-Djs93-0D.js",
+          "bytes": 1564
+        },
+        {
+          "href": "./assets/web-runtime-client-error-BTpi9r5V.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/web-runtime-client-error-BTpi9r5V.js",
+          "bytes": 1557
+        },
+        {
+          "href": "./assets/bot-host-status-Dg7RG7pS.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-host-status-Dg7RG7pS.js",
+          "bytes": 1543
+        },
+        {
+          "href": "./assets/AgentChildRowContent-CMHoFkMA.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/AgentChildRowContent-CMHoFkMA.js",
+          "bytes": 1531
+        },
+        {
+          "href": "./assets/structured-agent-session-surface-capabilities-CkPLtADx.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/structured-agent-session-surface-capabilities-CkPLtADx.js",
+          "bytes": 1526
+        },
+        {
+          "href": "./assets/worktree-card-glyphs-C41RXhcW.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/worktree-card-glyphs-C41RXhcW.js",
+          "bytes": 1515
+        },
+        {
+          "href": "./assets/native-chat-workspace-selection-B1APyBRu.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/native-chat-workspace-selection-B1APyBRu.js",
+          "bytes": 1509
+        },
+        {
+          "href": "./assets/webhook-host-client-BBD2tsx7.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/webhook-host-client-BBD2tsx7.js",
+          "bytes": 1448
+        },
+        {
+          "href": "./assets/bounded-host-list-l2lyGx_l.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bounded-host-list-l2lyGx_l.js",
+          "bytes": 1444
+        },
+        {
+          "href": "./assets/window-visibility-timeout-poller-C6Hnbsfd.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/window-visibility-timeout-poller-C6Hnbsfd.js",
+          "bytes": 1437
+        },
+        {
+          "href": "./assets/window-visibility-interval-Cp596VGI.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/window-visibility-interval-Cp596VGI.js",
+          "bytes": 1422
+        },
+        {
+          "href": "./assets/utf8-byte-limits-B5JW8gJP.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/utf8-byte-limits-B5JW8gJP.js",
+          "bytes": 1419
+        },
+        {
+          "href": "./assets/native-chat-composer-mount-DziChPCS.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/native-chat-composer-mount-DziChPCS.js",
+          "bytes": 1408
+        },
+        {
+          "href": "./assets/SlackIcon-DJmM4ClS.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/SlackIcon-DJmM4ClS.js",
+          "bytes": 1405
+        },
+        {
+          "href": "./assets/label-ksE9eOR9.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/label-ksE9eOR9.js",
+          "bytes": 1404
+        },
+        {
+          "href": "./assets/native-chat-background-task-row-DMjGGd29.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/native-chat-background-task-row-DMjGGd29.js",
+          "bytes": 1401
+        },
+        {
+          "href": "./assets/shallow-CyRCo9XI.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/shallow-CyRCo9XI.js",
+          "bytes": 1364
+        },
+        {
+          "href": "./assets/native-chat-session-attachment-upload-DhDseOOC.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/native-chat-session-attachment-upload-DhDseOOC.js",
+          "bytes": 1359
+        },
+        {
+          "href": "./assets/codex-auth-errors-CwDYT6LX.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/codex-auth-errors-CwDYT6LX.js",
+          "bytes": 1325
+        },
+        {
+          "href": "./assets/worktree-creation-surface-DxCXR-HE.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/worktree-creation-surface-DxCXR-HE.js",
+          "bytes": 1301
+        },
+        {
+          "href": "./assets/agent-cli-product-name-B_l4ZfU8.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-cli-product-name-B_l4ZfU8.js",
+          "bytes": 1287
+        },
+        {
+          "href": "./assets/workspace-activation-terminal-focus-K5UKbY-M.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/workspace-activation-terminal-focus-K5UKbY-M.js",
+          "bytes": 1281
+        },
+        {
+          "href": "./assets/runtime-file-default-app-open-BKR6ziX7.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/runtime-file-default-app-open-BKR6ziX7.js",
+          "bytes": 1279
+        },
+        {
+          "href": "./assets/terminal-process-inspection-CtHDJhkQ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/terminal-process-inspection-CtHDJhkQ.js",
+          "bytes": 1270
+        },
+        {
+          "href": "./assets/frame-drawn-chat-tab-placement-B8QskTxR.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/frame-drawn-chat-tab-placement-B8QskTxR.js",
+          "bytes": 1254
+        },
+        {
+          "href": "./assets/removal-unsaved-files-Ba9pJh_R.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/removal-unsaved-files-Ba9pJh_R.js",
+          "bytes": 1253
+        },
+        {
+          "href": "./assets/terminal-webgl-atlas-rebuild-interaction-BVAb_z1f.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/terminal-webgl-atlas-rebuild-interaction-BVAb_z1f.js",
+          "bytes": 1242
+        },
+        {
+          "href": "./assets/agent-row-pane-live-title-CacgXC92.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-row-pane-live-title-CacgXC92.js",
+          "bytes": 1239
+        },
+        {
+          "href": "./assets/rolldown-runtime-sJBDdmOt.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/rolldown-runtime-sJBDdmOt.js",
+          "bytes": 1207
+        },
+        {
+          "href": "./assets/bot-group-list-uUJvlomF.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-group-list-uUJvlomF.js",
+          "bytes": 1191
+        },
+        {
+          "href": "./assets/crew-party-status-BdLi5-9H.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/crew-party-status-BdLi5-9H.js",
+          "bytes": 1170
+        },
+        {
+          "href": "./assets/external-worktree-inbox-IU1uqJ2-.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/external-worktree-inbox-IU1uqJ2-.js",
+          "bytes": 1155
+        },
+        {
+          "href": "./assets/terminal-surface-id-CpF_g1NS.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/terminal-surface-id-CpF_g1NS.js",
+          "bytes": 1149
+        },
+        {
+          "href": "./assets/user-opened-local-path-Cz7Y5uRP.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/user-opened-local-path-Cz7Y5uRP.js",
+          "bytes": 1144
+        },
+        {
+          "href": "./assets/runtime-workspace-file-route-Chf_9uCL.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/runtime-workspace-file-route-Chf_9uCL.js",
+          "bytes": 1139
+        },
+        {
+          "href": "./assets/bot-hosts-8-i1M5VJ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-hosts-8-i1M5VJ.js",
+          "bytes": 1137
+        },
+        {
+          "href": "./assets/bot-workspace-D5zN31zQ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-workspace-D5zN31zQ.js",
+          "bytes": 1135
+        },
+        {
+          "href": "./assets/agent-tab-shortcuts-Cy8wBRZM.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-tab-shortcuts-Cy8wBRZM.js",
+          "bytes": 1128
+        },
+        {
+          "href": "./assets/workspace-port-groups-DCep4kiQ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/workspace-port-groups-DCep4kiQ.js",
+          "bytes": 1092
+        },
+        {
+          "href": "./assets/web-agent-session-handoff-rtHuHJV_.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/web-agent-session-handoff-rtHuHJV_.js",
+          "bytes": 1090
+        },
+        {
+          "href": "./assets/use-stopped-wsl-host-71Uv-m5U.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-stopped-wsl-host-71Uv-m5U.js",
+          "bytes": 1064
+        },
+        {
+          "href": "./assets/web-runtime-client-capabilities-_4CC3Kg7.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/web-runtime-client-capabilities-_4CC3Kg7.js",
+          "bytes": 1033
+        },
+        {
+          "href": "./assets/workspace-setup-trust-DPIDmfp2.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/workspace-setup-trust-DPIDmfp2.js",
+          "bytes": 1027
+        },
+        {
+          "href": "./assets/JiraIcon-CsIeTsLo.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/JiraIcon-CsIeTsLo.js",
+          "bytes": 994
+        },
+        {
+          "href": "./assets/use-agent-cli-update-BT-MxImU.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-agent-cli-update-BT-MxImU.js",
+          "bytes": 986
+        },
+        {
+          "href": "./assets/use-now-vljmlKj9.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-now-vljmlKj9.js",
+          "bytes": 982
+        },
+        {
+          "href": "./assets/GitHubIcon-BxAfJgbN.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/GitHubIcon-BxAfJgbN.js",
+          "bytes": 959
+        },
+        {
+          "href": "./assets/local-file-access-DSsZEwVY.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/local-file-access-DSsZEwVY.js",
+          "bytes": 950
+        },
+        {
+          "href": "./assets/primary-selection-9zUe3bBl.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/primary-selection-9zUe3bBl.js",
+          "bytes": 932
+        },
+        {
+          "href": "./assets/focused-agent-row-highlight-D8jApN2U.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/focused-agent-row-highlight-D8jApN2U.js",
+          "bytes": 927
+        },
+        {
+          "href": "./assets/terminal-webgl-addon-loader-YXM-QfZQ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/terminal-webgl-addon-loader-YXM-QfZQ.js",
+          "bytes": 925
+        },
+        {
+          "href": "./assets/agent-row-presentation-BlYkRTp5.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-row-presentation-BlYkRTp5.js",
+          "bytes": 918
+        },
+        {
+          "href": "./assets/bot-group-face-layout-Ca3SXAT5.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-group-face-layout-Ca3SXAT5.js",
+          "bytes": 903
+        },
+        {
+          "href": "./assets/rgba-contrast-CGzKa5DO.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/rgba-contrast-CGzKa5DO.js",
+          "bytes": 892
+        },
+        {
+          "href": "./assets/pty-owner-machine-platform-B4bOoh67.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/pty-owner-machine-platform-B4bOoh67.js",
+          "bytes": 871
+        },
+        {
+          "href": "./assets/defineProperty-DTZydi2q.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/defineProperty-DTZydi2q.js",
+          "bytes": 850
+        },
+        {
+          "href": "./assets/markdown-preview-links-D_3bdDp_.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/markdown-preview-links-D_3bdDp_.js",
+          "bytes": 838
+        },
+        {
+          "href": "./assets/native-chat-types-Bgf0X73E.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/native-chat-types-Bgf0X73E.js",
+          "bytes": 820
+        },
+        {
+          "href": "./assets/TavroChatDeleteMenuItem-cDCQhmZD.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/TavroChatDeleteMenuItem-cDCQhmZD.js",
+          "bytes": 812
+        },
+        {
+          "href": "./assets/source-control-watch-consumers-DQL8M2IC.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/source-control-watch-consumers-DQL8M2IC.js",
+          "bytes": 803
+        },
+        {
+          "href": "./assets/web-runtime-session-workspace-selection-B9JmLmpm.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/web-runtime-session-workspace-selection-B9JmLmpm.js",
+          "bytes": 800
+        },
+        {
+          "href": "./assets/use-bot-host-label-BvDpG8jR.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-bot-host-label-BvDpG8jR.js",
+          "bytes": 785
+        },
+        {
+          "href": "./assets/structured-agent-session-launch-publication-confirmation-ByaCIo9d.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/structured-agent-session-launch-publication-confirmation-ByaCIo9d.js",
+          "bytes": 773
+        },
+        {
+          "href": "./assets/plugin-image-url-YPybDNba.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/plugin-image-url-YPybDNba.js",
+          "bytes": 771
+        },
+        {
+          "href": "./assets/folder-workspace-delete-CXdFToPF.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/folder-workspace-delete-CXdFToPF.js",
+          "bytes": 767
+        },
+        {
+          "href": "./assets/activate-tab-and-focus-pane-BzC_UJJh.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/activate-tab-and-focus-pane-BzC_UJJh.js",
+          "bytes": 765
+        },
+        {
+          "href": "./assets/bundled-skill-target-CZlpGXsJ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bundled-skill-target-CZlpGXsJ.js",
+          "bytes": 755
+        },
+        {
+          "href": "./assets/LinearIcon-mGs5tJua.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/LinearIcon-mGs5tJua.js",
+          "bytes": 753
+        },
+        {
+          "href": "./assets/wsl-host-availability-BgZKJntN.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/wsl-host-availability-BgZKJntN.js",
+          "bytes": 753
+        },
+        {
+          "href": "./assets/bot-host-copy-BmTpYUnn.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-host-copy-BmTpYUnn.js",
+          "bytes": 750
+        },
+        {
+          "href": "./assets/skill-warning-preview-gate-CjAgpPZE.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/skill-warning-preview-gate-CjAgpPZE.js",
+          "bytes": 750
+        },
+        {
+          "href": "./assets/GoogleIcon-CTtg4Ct6.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/GoogleIcon-CTtg4Ct6.js",
+          "bytes": 738
+        },
+        {
+          "href": "./assets/agent-session-history-modal-KpmZgOBG.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-session-history-modal-KpmZgOBG.js",
+          "bytes": 731
+        },
+        {
+          "href": "./assets/workspace-runtime-environment-DyE5bali.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/workspace-runtime-environment-DyE5bali.js",
+          "bytes": 731
+        },
+        {
+          "href": "./assets/renderer-shutdown-events-CqrJeZdH.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/renderer-shutdown-events-CqrJeZdH.js",
+          "bytes": 724
+        },
+        {
+          "href": "./assets/lazy-zod-schema-BTTxdBR8.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/lazy-zod-schema-BTTxdBR8.js",
+          "bytes": 705
+        },
+        {
+          "href": "./assets/use-published-machine-name-BU_c9sn4.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-published-machine-name-BU_c9sn4.js",
+          "bytes": 697
+        },
+        {
+          "href": "./assets/tavro-cloud-signed-out-C5oKmnRb.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/tavro-cloud-signed-out-C5oKmnRb.js",
+          "bytes": 693
+        },
+        {
+          "href": "./assets/confirmation-skip-preference-DVXLHwka.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/confirmation-skip-preference-DVXLHwka.js",
+          "bytes": 690
+        },
+        {
+          "href": "./assets/use-worktree-runtime-target-CDdQb0FQ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-worktree-runtime-target-CDdQb0FQ.js",
+          "bytes": 685
+        },
+        {
+          "href": "./assets/use-system-prefers-dark-rwzMqzkj.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-system-prefers-dark-rwzMqzkj.js",
+          "bytes": 680
+        },
+        {
+          "href": "./assets/screen-submit-shortcut-C9DJuCak.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/screen-submit-shortcut-C9DJuCak.js",
+          "bytes": 673
+        },
+        {
+          "href": "./assets/agent-send-disabled-reason-label-BDFmOuf2.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-send-disabled-reason-label-BDFmOuf2.js",
+          "bytes": 651
+        },
+        {
+          "href": "./assets/use-active-skill-discovery-runtime-target-fT7cKznJ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-active-skill-discovery-runtime-target-fT7cKznJ.js",
+          "bytes": 651
+        },
+        {
+          "href": "./assets/input-BnPM_05D.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/input-BnPM_05D.js",
+          "bytes": 633
+        },
+        {
+          "href": "./assets/agent-verdict-status-line-CjIody5K.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-verdict-status-line-CjIody5K.js",
+          "bytes": 626
+        },
+        {
+          "href": "./assets/hover-scroll-text-DHMbJxM7.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/hover-scroll-text-DHMbJxM7.js",
+          "bytes": 619
+        },
+        {
+          "href": "./assets/review-state-presentation-We_9FWP_.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/review-state-presentation-We_9FWP_.js",
+          "bytes": 615
+        },
+        {
+          "href": "./assets/use-agent-status-fuLyo-7D.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-agent-status-fuLyo-7D.js",
+          "bytes": 606
+        },
+        {
+          "href": "./assets/active-workspace-repository-BbXNXo9Y.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/active-workspace-repository-BbXNXo9Y.js",
+          "bytes": 606
+        },
+        {
+          "href": "./assets/use-selected-worktree-I3Czl1Eb.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-selected-worktree-I3Czl1Eb.js",
+          "bytes": 598
+        },
+        {
+          "href": "./assets/codex-account-display-label-Bj6TKO4h.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/codex-account-display-label-Bj6TKO4h.js",
+          "bytes": 590
+        },
+        {
+          "href": "./assets/stale-agent-row-Bc6ErfxO.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/stale-agent-row-Bc6ErfxO.js",
+          "bytes": 586
+        },
+        {
+          "href": "./assets/BotHowToAsk-BfSc_uv7.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/BotHowToAsk-BfSc_uv7.js",
+          "bytes": 583
+        },
+        {
+          "href": "./assets/brain-xPLIHGsA.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/brain-xPLIHGsA.js",
+          "bytes": 580
+        },
+        {
+          "href": "./assets/fork-marked-name-text-BiM7WnW1.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/fork-marked-name-text-BiM7WnW1.js",
+          "bytes": 577
+        },
+        {
+          "href": "./assets/puzzle-0bDs-ZBk.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/puzzle-0bDs-ZBk.js",
+          "bytes": 574
+        },
+        {
+          "href": "./assets/downloaded-file-toast-Ct1LNj3G.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/downloaded-file-toast-Ct1LNj3G.js",
+          "bytes": 565
+        },
+        {
+          "href": "./assets/workspace-port-browser-open-B_sThzcy.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/workspace-port-browser-open-B_sThzcy.js",
+          "bytes": 562
+        },
+        {
+          "href": "./assets/terminal-file-open-in-group-toast-DsAQ8ZwK.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/terminal-file-open-in-group-toast-DsAQ8ZwK.js",
+          "bytes": 555
+        },
+        {
+          "href": "./assets/WorktreeHostContextBadge-CdPO5gEj.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/WorktreeHostContextBadge-CdPO5gEj.js",
+          "bytes": 554
+        },
+        {
+          "href": "./assets/plugin-view-capture-GtU0cgTQ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/plugin-view-capture-GtU0cgTQ.js",
+          "bytes": 543
+        },
+        {
+          "href": "./assets/host-file-refusal-DkknFr0y.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/host-file-refusal-DkknFr0y.js",
+          "bytes": 543
+        },
+        {
+          "href": "./assets/file-owner-runtime-target-Djbq99R_.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/file-owner-runtime-target-Djbq99R_.js",
+          "bytes": 535
+        },
+        {
+          "href": "./assets/unlink-BS2jg_XW.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/unlink-BS2jg_XW.js",
+          "bytes": 531
+        },
+        {
+          "href": "./assets/non-secure-context-uuid-DElPN5NO.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/non-secure-context-uuid-DElPN5NO.js",
+          "bytes": 514
+        },
+        {
+          "href": "./assets/editable-focus-preservation-DMSRfxcF.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/editable-focus-preservation-DMSRfxcF.js",
+          "bytes": 508
+        },
+        {
+          "href": "./assets/terminal-pty-input-transaction-UxbUbIqz.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/terminal-pty-input-transaction-UxbUbIqz.js",
+          "bytes": 498
+        },
+        {
+          "href": "./assets/folder-tree-D-bQQFqd.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/folder-tree-D-bQQFqd.js",
+          "bytes": 482
+        },
+        {
+          "href": "./assets/native-chat-draft-views-CAlYV5jm.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/native-chat-draft-views-CAlYV5jm.js",
+          "bytes": 479
+        },
+        {
+          "href": "./assets/star-y1okiOKc.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/star-y1okiOKc.js",
+          "bytes": 475
+        },
+        {
+          "href": "./assets/app-state-view-CSR71SXg.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/app-state-view-CSR71SXg.js",
+          "bytes": 474
+        },
+        {
+          "href": "./assets/use-repository-catalog-cxSJRQZ6.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-repository-catalog-cxSJRQZ6.js",
+          "bytes": 464
+        },
+        {
+          "href": "./assets/group-keys-DSiPquXv.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/group-keys-DSiPquXv.js",
+          "bytes": 463
+        },
+        {
+          "href": "./assets/keyboard-DWwfPyFK.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/keyboard-DWwfPyFK.js",
+          "bytes": 456
+        },
+        {
+          "href": "./assets/server-off-DqbygJs3.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/server-off-DqbygJs3.js",
+          "bytes": 450
+        },
+        {
+          "href": "./assets/use-blur-save-on-unmount-L-d0QlA3.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/use-blur-save-on-unmount-L-d0QlA3.js",
+          "bytes": 445
+        },
+        {
+          "href": "./assets/unplug-bGLuY3m_.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/unplug-bGLuY3m_.js",
+          "bytes": 443
+        },
+        {
+          "href": "./assets/settings-search-keywords-CWC9vRMY.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/settings-search-keywords-CWC9vRMY.js",
+          "bytes": 439
+        },
+        {
+          "href": "./assets/eye-off-CMsFkc43.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/eye-off-CMsFkc43.js",
+          "bytes": 433
+        },
+        {
+          "href": "./assets/terminal-DrXGsm9B.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/terminal-DrXGsm9B.js",
+          "bytes": 429
+        },
+        {
+          "href": "./assets/worktree-unnest-BtaAjIvS.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/worktree-unnest-BtaAjIvS.js",
+          "bytes": 425
+        },
+        {
+          "href": "./assets/connector-bot-linear-contract-D7-4p54b.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/connector-bot-linear-contract-D7-4p54b.js",
+          "bytes": 420
+        },
+        {
+          "href": "./assets/worktree-agent-activity-summary-C98_V_G7.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/worktree-agent-activity-summary-C98_V_G7.js",
+          "bytes": 413
+        },
+        {
+          "href": "./assets/github-DzldVnQw.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/github-DzldVnQw.js",
+          "bytes": 410
+        },
+        {
+          "href": "./assets/shield-off-B4uCs6ED.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/shield-off-B4uCs6ED.js",
+          "bytes": 403
+        },
+        {
+          "href": "./assets/bell-ring-DIsjbN9_.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bell-ring-DIsjbN9_.js",
+          "bytes": 400
+        },
+        {
+          "href": "./assets/google-who-can-ask-warning-DwILLxnX.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/google-who-can-ask-warning-DwILLxnX.js",
+          "bytes": 397
+        },
+        {
+          "href": "./assets/quote-xMEEbyLE.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/quote-xMEEbyLE.js",
+          "bytes": 392
+        },
+        {
+          "href": "./assets/settings-leave-guard-hUfZyUbL.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/settings-leave-guard-hUfZyUbL.js",
+          "bytes": 392
+        },
+        {
+          "href": "./assets/quick-open-history-ranking-DPxkeiCY.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/quick-open-history-ranking-DPxkeiCY.js",
+          "bytes": 388
+        },
+        {
+          "href": "./assets/editor-saved-event-view-yeSqqVIs.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/editor-saved-event-view-yeSqqVIs.js",
+          "bytes": 387
+        },
+        {
+          "href": "./assets/network-DQQL8q0M.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/network-DQQL8q0M.js",
+          "bytes": 387
+        },
+        {
+          "href": "./assets/app-rail-layout-B_gJlKqS.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/app-rail-layout-B_gJlKqS.js",
+          "bytes": 387
+        },
+        {
+          "href": "./assets/calendar-clock-CtrmMWkd.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/calendar-clock-CtrmMWkd.js",
+          "bytes": 381
+        },
+        {
+          "href": "./assets/terminal-fonts-BzNRXIgR.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/terminal-fonts-BzNRXIgR.js",
+          "bytes": 378
+        },
+        {
+          "href": "./assets/useMountedRef-B4jOJaqb.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/useMountedRef-B4jOJaqb.js",
+          "bytes": 378
+        },
+        {
+          "href": "./assets/git-branch-plus-7arn533q.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/git-branch-plus-7arn533q.js",
+          "bytes": 378
+        },
+        {
+          "href": "./assets/gitlab-CEbf9Crj.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/gitlab-CEbf9Crj.js",
+          "bytes": 378
+        },
+        {
+          "href": "./assets/pipette-P31afzSc.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/pipette-P31afzSc.js",
+          "bytes": 377
+        },
+        {
+          "href": "./assets/plugin-panel-design-tokens-D_4IkLkS.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/plugin-panel-design-tokens-D_4IkLkS.js",
+          "bytes": 367
+        },
+        {
+          "href": "./assets/focus-keeping-press-BpIuJ3Qr.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/focus-keeping-press-BpIuJ3Qr.js",
+          "bytes": 365
+        },
+        {
+          "href": "./assets/key-round-DWF1i0qH.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/key-round-DWF1i0qH.js",
+          "bytes": 358
+        },
+        {
+          "href": "./assets/focused-pane-rim-flash-EYCAzC8Z.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/focused-pane-rim-flash-EYCAzC8Z.js",
+          "bytes": 357
+        },
+        {
+          "href": "./assets/bot-host-views-DpVt5rJA.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bot-host-views-DpVt5rJA.js",
+          "bytes": 356
+        },
+        {
+          "href": "./assets/pin-CZOf4MRG.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/pin-CZOf4MRG.js",
+          "bytes": 349
+        },
+        {
+          "href": "./assets/known-worktree-selection-DbdvdeuF.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/known-worktree-selection-DbdvdeuF.js",
+          "bytes": 348
+        },
+        {
+          "href": "./assets/pin-off-DDeB8_GP.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/pin-off-DDeB8_GP.js",
+          "bytes": 337
+        },
+        {
+          "href": "./assets/launch-agent-tab-order-bN-lKlRO.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/launch-agent-tab-order-bN-lKlRO.js",
+          "bytes": 336
+        },
+        {
+          "href": "./assets/save-BHkAg49W.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/save-BHkAg49W.js",
+          "bytes": 330
+        },
+        {
+          "href": "./assets/AttentionDot-BdLsciHV.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/AttentionDot-BdLsciHV.js",
+          "bytes": 327
+        },
+        {
+          "href": "./assets/ssh-types-CT7Lm7Ws.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/ssh-types-CT7Lm7Ws.js",
+          "bytes": 326
+        },
+        {
+          "href": "./assets/square-pen-qyYKnLHu.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/square-pen-qyYKnLHu.js",
+          "bytes": 323
+        },
+        {
+          "href": "./assets/agent-cli-update-failure-modal-BKx_m4m5.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/agent-cli-update-failure-modal-BKx_m4m5.js",
+          "bytes": 322
+        },
+        {
+          "href": "./assets/languages-BmPPuAg4.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/languages-BmPPuAg4.js",
+          "bytes": 319
+        },
+        {
+          "href": "./assets/folder-input-pe3AEyfl.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/folder-input-pe3AEyfl.js",
+          "bytes": 317
+        },
+        {
+          "href": "./assets/user-plus-Cp2fVJq3.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/user-plus-Cp2fVJq3.js",
+          "bytes": 313
+        },
+        {
+          "href": "./assets/users-vJJus741.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/users-vJJus741.js",
+          "bytes": 309
+        },
+        {
+          "href": "./assets/folder-plus-CKG6UjHV.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/folder-plus-CKG6UjHV.js",
+          "bytes": 309
+        },
+        {
+          "href": "./assets/monitor-up-DJVLKP-y.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/monitor-up-DJVLKP-y.js",
+          "bytes": 306
+        },
+        {
+          "href": "./assets/shell-argument-quoting-QO51beEF.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/shell-argument-quoting-QO51beEF.js",
+          "bytes": 305
+        },
+        {
+          "href": "./assets/list-todo-D4MquMGA.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/list-todo-D4MquMGA.js",
+          "bytes": 303
+        },
+        {
+          "href": "./assets/ssh-pty-id-CsoJq5si.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/ssh-pty-id-CsoJq5si.js",
+          "bytes": 296
+        },
+        {
+          "href": "./assets/smile-DFDLiZLY.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/smile-DFDLiZLY.js",
+          "bytes": 296
+        },
+        {
+          "href": "./assets/case-sensitive-BxoNcDvO.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/case-sensitive-BxoNcDvO.js",
+          "bytes": 295
+        },
+        {
+          "href": "./assets/program-status-row-BWsbZDjE.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/program-status-row-BWsbZDjE.js",
+          "bytes": 294
+        },
+        {
+          "href": "./assets/bell-CgHTMA6v.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/bell-CgHTMA6v.js",
+          "bytes": 293
+        },
+        {
+          "href": "./assets/send-q1HKHDNp.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/send-q1HKHDNp.js",
+          "bytes": 293
+        },
+        {
+          "href": "./assets/plug-CViHUlik.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/plug-CViHUlik.js",
+          "bytes": 289
+        },
+        {
+          "href": "./assets/lightbulb-jKMJ32A6.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/lightbulb-jKMJ32A6.js",
+          "bytes": 289
+        },
+        {
+          "href": "./assets/tavro-team-policy-C8nQi_Lz.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/tavro-team-policy-C8nQi_Lz.js",
+          "bytes": 286
+        },
+        {
+          "href": "./assets/add-to-chat-point-menu-BeL50oNY.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/add-to-chat-point-menu-BeL50oNY.js",
+          "bytes": 285
+        },
+        {
+          "href": "./assets/house-CnX72DTP.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/house-CnX72DTP.js",
+          "bytes": 284
+        },
+        {
+          "href": "./assets/runtime-status-owner-BTnnMDXO.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/runtime-status-owner-BTnnMDXO.js",
+          "bytes": 282
+        },
+        {
+          "href": "./assets/pencil-CepYeXwD.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/pencil-CepYeXwD.js",
+          "bytes": 279
+        },
+        {
+          "href": "./assets/overlap-cutout-mask-vt-rx3EO.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/overlap-cutout-mask-vt-rx3EO.js",
+          "bytes": 276
+        },
+        {
+          "href": "./assets/folder-minus-cZa45TIQ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/folder-minus-cZa45TIQ.js",
+          "bytes": 273
+        },
+        {
+          "href": "./assets/image-BjonGd74.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/image-BjonGd74.js",
+          "bytes": 272
+        },
+        {
+          "href": "./assets/blocks-DKwiuMqy.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/blocks-DKwiuMqy.js",
+          "bytes": 269
+        },
+        {
+          "href": "./assets/compiler-runtime-DPewjaz1.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/compiler-runtime-DPewjaz1.js",
+          "bytes": 265
+        },
+        {
+          "href": "./assets/zap-BzoFKZht.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/zap-BzoFKZht.js",
+          "bytes": 265
+        },
+        {
+          "href": "./assets/shallow-DuFOD-6Y.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/shallow-DuFOD-6Y.js",
+          "bytes": 262
+        },
+        {
+          "href": "./assets/monitor-4CD_YkAC.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/monitor-4CD_YkAC.js",
+          "bytes": 262
+        },
+        {
+          "href": "./assets/link-B2PRz81V.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/link-B2PRz81V.js",
+          "bytes": 259
+        },
+        {
+          "href": "./assets/git-commit-horizontal-BxJ8JKpb.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/git-commit-horizontal-BxJ8JKpb.js",
+          "bytes": 257
+        },
+        {
+          "href": "./assets/manual-terminal-worktree-parking-CNY5fLWM.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/manual-terminal-worktree-parking-CNY5fLWM.js",
+          "bytes": 256
+        },
+        {
+          "href": "./assets/base64-bytes-2kQZwbk9.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/base64-bytes-2kQZwbk9.js",
+          "bytes": 254
+        },
+        {
+          "href": "./assets/chart-column-BRdF9qW3.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/chart-column-BRdF9qW3.js",
+          "bytes": 254
+        },
+        {
+          "href": "./assets/structured-chat-row-name-DEWmzTMZ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/structured-chat-row-name-DEWmzTMZ.js",
+          "bytes": 253
+        },
+        {
+          "href": "./assets/circle-question-mark-BTdaLB1_.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/circle-question-mark-BTdaLB1_.js",
+          "bytes": 251
+        },
+        {
+          "href": "./assets/github-install-page-CgLalLZj.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/github-install-page-CgLalLZj.js",
+          "bytes": 247
+        },
+        {
+          "href": "./assets/link-2-rPtnFoM1.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/link-2-rPtnFoM1.js",
+          "bytes": 245
+        },
+        {
+          "href": "./assets/usePrefersReducedMotion-pp9sbY7-.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/usePrefersReducedMotion-pp9sbY7-.js",
+          "bytes": 244
+        },
+        {
+          "href": "./assets/editor-view-state-cache-CP4ktYti.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/editor-view-state-cache-CP4ktYti.js",
+          "bytes": 243
+        },
+        {
+          "href": "./assets/mic-D_iqLb5Y.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/mic-D_iqLb5Y.js",
+          "bytes": 238
+        },
+        {
+          "href": "./assets/user-round-check-Bg9dzDxE.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/user-round-check-Bg9dzDxE.js",
+          "bytes": 237
+        },
+        {
+          "href": "./assets/message-square-DYKwOcV6.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/message-square-DYKwOcV6.js",
+          "bytes": 236
+        },
+        {
+          "href": "./assets/download-vSv_8SqQ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/download-vSv_8SqQ.js",
+          "bytes": 235
+        },
+        {
+          "href": "./assets/react-renderer-root-CECnGyNd.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/react-renderer-root-CECnGyNd.js",
+          "bytes": 234
+        },
+        {
+          "href": "./assets/upload-Bqfkwp3M.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/upload-Bqfkwp3M.js",
+          "bytes": 233
+        },
+        {
+          "href": "./assets/panels-top-left-B_f57k6T.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/panels-top-left-B_f57k6T.js",
+          "bytes": 231
+        },
+        {
+          "href": "./assets/viewport-size-change-listener-CWIrJxtb.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/viewport-size-change-listener-CWIrJxtb.js",
+          "bytes": 221
+        },
+        {
+          "href": "./assets/moon-DZAPEg66.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/moon-DZAPEg66.js",
+          "bytes": 220
+        },
+        {
+          "href": "./assets/pause-CU27FdIz.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/pause-CU27FdIz.js",
+          "bytes": 214
+        },
+        {
+          "href": "./assets/undo-2-CkrNenMw.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/undo-2-CkrNenMw.js",
+          "bytes": 211
+        },
+        {
+          "href": "./assets/circle-x-RnRUrlii.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/circle-x-RnRUrlii.js",
+          "bytes": 210
+        },
+        {
+          "href": "./assets/surrogate-safe-text-slice-BJze1TYT.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/surrogate-safe-text-slice-BJze1TYT.js",
+          "bytes": 209
+        },
+        {
+          "href": "./assets/locale-text-collators-DADBDmTF.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/locale-text-collators-DADBDmTF.js",
+          "bytes": 206
+        },
+        {
+          "href": "./assets/clipboard-file-path-DsipmD5y.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/clipboard-file-path-DsipmD5y.js",
+          "bytes": 205
+        },
+        {
+          "href": "./assets/rotate-ccw-CPWzXmAy.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/rotate-ccw-CPWzXmAy.js",
+          "bytes": 203
+        },
+        {
+          "href": "./assets/circle-stop-CzM4h5LJ.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/circle-stop-CzM4h5LJ.js",
+          "bytes": 202
+        },
+        {
+          "href": "./assets/smartphone-lKtDarZ6.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/smartphone-lKtDarZ6.js",
+          "bytes": 200
+        },
+        {
+          "href": "./assets/terminal-command-finished-event-DJtnAjei.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/terminal-command-finished-event-DJtnAjei.js",
+          "bytes": 195
+        },
+        {
+          "href": "./assets/play-DA04M1p0.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/play-DA04M1p0.js",
+          "bytes": 193
+        },
+        {
+          "href": "./assets/panel-bottom-BLaqTJPD.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/panel-bottom-BLaqTJPD.js",
+          "bytes": 193
+        },
+        {
+          "href": "./assets/link-open-request-BgBrpfei.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/link-open-request-BgBrpfei.js",
+          "bytes": 191
+        },
+        {
+          "href": "./assets/automations-changed-window-event-sfje6uo2.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/automations-changed-window-event-sfje6uo2.js",
+          "bytes": 190
+        },
+        {
+          "href": "./assets/corner-down-left-BBw-kb0r.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/corner-down-left-BBw-kb0r.js",
+          "bytes": 188
+        },
+        {
+          "href": "./assets/user-round-obtRxi_e.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/user-round-obtRxi_e.js",
+          "bytes": 185
+        },
+        {
+          "href": "./assets/chevrons-up-down-DkDSEM5n.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/chevrons-up-down-DkDSEM5n.js",
+          "bytes": 177
+        },
+        {
+          "href": "./assets/clock-IXhkFaK0.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/clock-IXhkFaK0.js",
+          "bytes": 172
+        },
+        {
+          "href": "./assets/app-command-dispatch-D_tWfxyM.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/app-command-dispatch-D_tWfxyM.js",
+          "bytes": 171
+        },
+        {
+          "href": "./assets/arrow-up-right-BYuxcmEg.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/arrow-up-right-BYuxcmEg.js",
+          "bytes": 170
+        },
+        {
+          "href": "./assets/arrow-right-bhWoOc6Z.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/arrow-right-bhWoOc6Z.js",
+          "bytes": 168
+        },
+        {
+          "href": "./assets/code-BZ9dXmB1.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/code-BZ9dXmB1.js",
+          "bytes": 165
+        },
+        {
+          "href": "./assets/cloud-Dairb7Pg.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/cloud-Dairb7Pg.js",
+          "bytes": 163
+        },
+        {
+          "href": "./assets/plus-P9ZZ2Qn1.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/plus-P9ZZ2Qn1.js",
+          "bytes": 156
+        },
+        {
+          "href": "./assets/square-BEJ-nTjX.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/square-BEJ-nTjX.js",
+          "bytes": 150
+        },
+        {
+          "href": "./assets/loader-circle-BKMfTHCb.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/loader-circle-BKMfTHCb.js",
+          "bytes": 147
+        },
+        {
+          "href": "./assets/worktree-file-change-event-DdWRQhPz.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/worktree-file-change-event-DdWRQhPz.js",
+          "bytes": 140
+        },
+        {
+          "href": "./assets/chevron-left-DtslfA43.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/chevron-left-DtslfA43.js",
+          "bytes": 133
+        },
+        {
+          "href": "./assets/machine-name-DqNrKIgz.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/machine-name-DqNrKIgz.js",
+          "bytes": 80
+        },
+        {
+          "href": "./assets/ssh-remote-cli-control-Crvm-n6Q.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/ssh-remote-cli-control-Crvm-n6Q.js",
+          "bytes": 74
+        },
+        {
+          "href": "./assets/terminal-output-arrival-observer-3YVAjLmK.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/terminal-output-arrival-observer-3YVAjLmK.js",
+          "bytes": 72
+        },
+        {
+          "href": "./assets/close-all-context-menus-tUeCol-E.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/close-all-context-menus-tUeCol-E.js",
+          "bytes": 53
+        },
+        {
+          "href": "./assets/recompute-on-MDUCm7Rq.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/recompute-on-MDUCm7Rq.js",
+          "bytes": 42
+        },
+        {
+          "href": "./assets/timer-delay-C1I0grqN.js",
+          "file": "/Users/dragonfly/codeproject/Dravion/.dravion/performance-optimization/desktop-build/renderer/assets/timer-delay-C1I0grqN.js",
+          "bytes": 32
+        }
+      ],
+      "totalBytes": 11919244
+    }
+  }
+}

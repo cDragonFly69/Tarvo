@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-03",
+  "branch": "tavro-main",
+  "node": "v24.22.3",
+  "officialHarnessVersion": "0.2.2-rc.5",
+  "liveVerificationExitCode": 0,
+  "uiVerificationExitCode": 0,
+  "targetedLintExitCode": 0,
+  "evidenceScriptLintExitCode": 0,
+  "evidenceScriptBundleExitCode": 0,
+  "uiScriptSyntaxExitCode": 0,
+  "desktopBuildExitCode": 0,
+  "cliBuildExitCode": 0,
+  "webBuildExitCode": 0,
+  "mobileWebBuildExitCode": 0,
+  "electronRuntimeExitCode": 0,
+  "skillsCliRuntimeExitCode": 0,
+  "build": {
+    "rendererChunks": 452,
+    "preloadSandboxVerified": true
+  },
+  "gate": {
+    "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1",
+    "exitCode": 1,
+    "summary": "✗ 24 of 42 check(s) failed in 94.1s: format, oxlint, typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals), agent-status-map-ratchet, daemon-blocking-call-ratchet, changed-code quality, layout-writer-ratchets, legacy-relay-fence-ratchet, main-sync-fs-ratchet, main-blocking-api-ratchet, main-sync-spawn-ratchet, max-lines-ratchet, recurring-timer-ratchet, repo-host-read-ratchet, workspace-record-read-ratchet, main-blocking-helper-ratchet, zod-prefer-lazy-ratchet, localization coverage, localization catalogs, test file runners, react-compiler-compat-ratchet, dead design-system classes, import boundaries, localization extraction",
+    "unitTestsPassed": true,
+    "typecheckErrors": [
+      "src/main/updater/lifecycle/updater-install-execution.ts(24,11): error TS2416: Property 'macStagedInstallAttempt' in type 'UpdaterInstallExecution' is not assignable to the same property in base type 'UpdaterMacInstallPreflight'.",
+      "src/main/updater/mac-install/updater-mac-install-preflight.ts(30,41): error TS2339: Property 'isMacStagingDeferredToInstall' does not exist on type 'UpdaterMacInstallPreflight'.",
+      "src/main/updater/mac-install/updater-mac-install-preflight.ts(51,12): error TS2339: Property 'isMacStagingDeferredToInstall' does not exist on type 'UpdaterMacInstallPreflight'."
+    ]
+  },
+  "installedAppReplaced": false,
+  "packaging": {
+    "status": "blocked-before-execution",
+    "attempts": 2,
+    "candidateAppCreated": false,
+    "installedSnapshotUnchanged": true,
+    "receipt": "package-execution.json"
+  },
+  "evidenceScripts": {
+    "cleanup": "Added explicit statement braces and extracted the synthetic SSE response builder without changing its events.",
+    "protocolReceipt": "Recorded before the evidence-only extraction; production source hashes are unchanged.",
+    "postCleanupChecks": ["oxfmt", "oxlint", "esbuild", "node --check", "check:changed"]
+  },
+  "usesRealModelApi": false,
+  "sourceSha256": {
+    "src/main/dsh/dsh-acp-launch-spec.ts": "14834fdd48da41d40173adf5c8497d6bf91bcf3bce8d5f162f2ad1b81f014f5d",
+    "src/main/dsh/dsh-acp-patches.ts": "1d45ebab056d35280084dd33e31802e65683209ef333f445f4317cfdd84f5adf",
+    "src/main/acp/discovery/acp-at-rest-commands.ts": "719fbdabf4f56515dca26fccd8afdf35f0d91b4aa181e964509f0baf3e147219",
+    "src/main/acp/discovery/acp-model-catalog-probe.ts": "04ae3f4518aa12c54ae7df9d8ac081820a2436e553cd323dd29283899571a47c",
+    "src/main/acp/discovery/acp-model-discovery-policy.ts": "b52ac4d3b33b445e2e722236d9f6feb66f3a5af2dcb96c1debed21f9216b0dc7",
+    "src/main/acp/launch/acp-launch-registry.ts": "18044b6553f5ae3e132d25fd355b617653e8633e49372c5c1f0257872935fe86",
+    "src/main/bots/bot-session-instructions-each-start.test.ts": "724b956ea7be466facc0b91a2028f2419edf3d3dab78f1e7019c6895f24e1f7e",
+    "src/shared/agent-launch/permissions/agent-chat-permission-support.ts": "7ac9f4b3d520e8106d9e44a4cf1ad126a787d08b017bf70430970c2fad01b20f",
+    "src/shared/agent-session/lifecycle/launch/agent-session-setup-commands.ts": "f0ab6cba41dcf4a31faa36fe2273cc41fba69e535a2e9623c6e035f12a6c85a4",
+    "src/shared/native-chat/input/commands/native-chat-agent-profiles.ts": "34861c4ce14d6095d563a9e1ab95a8501333f2303328dc7c75f52528fda7b3ca",
+    "src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx": "59c8c706d21ebbddd54f6a21e219ac44fc607c7b7aecb7d91622b330d02477d3",
+    "src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.fixture.tsx": "fba969a5d87efcdd629d6161964d0c8870438c0b3089c3e49297a465aa20cd10",
+    "src/renderer/src/components/agent/AgentLaunchPicker.fixture.tsx": "ac1225b3f1df09a1eae0657d919280ee3eee1cd98ca1c6537e6e0cb3db83c063",
+    "src/renderer/src/lib/agent-catalog/agent-catalog-entries-primary.ts": "90df491a5d8497d0d430d89671a130453e26ec3cad07c6395d519da506a884a6"
+  }
+}

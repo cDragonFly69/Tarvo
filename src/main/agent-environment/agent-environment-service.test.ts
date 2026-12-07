@@ -55,6 +55,7 @@ async function setup() {
   }
   let calls = 0
   let signature = ROUTE
+  let network = NETWORK
   const hostIdentity = async () => 'test-host'
   const cache = new AgentEnvironmentCache(join(directory, 'reports'), hostIdentity)
   const createService = () =>
@@ -69,7 +70,7 @@ async function setup() {
       {
         check: async () => {
           calls += 1
-          return NETWORK
+          return network
         },
         signature: async () => signature
       }
@@ -80,6 +81,9 @@ async function setup() {
     directory,
     preferences,
     calls: () => calls,
+    changeNetwork: (value: AgentEnvironmentNetwork) => {
+      network = value
+    },
     changeRoute: () => {
       signature = 'changed'
     }
@@ -137,4 +141,26 @@ test('stale reports, changed routes and reports from another host cannot authori
   await expect(otherHost.read('claude')).rejects.toThrow('another host')
   expect(await context.preferences()).toEqual(ORIGINAL)
   expect((await context.createService().status('claude')).restore).toBeNull()
+})
+
+test('a saved lookup failure survives restart without blocking restoration of existing settings', async () => {
+  const context = await setup()
+  const checked = await context.createService().check('claude')
+  const applied = await context.createService().apply('claude', checked.report!.id)
+  context.changeNetwork({
+    ...NETWORK,
+    egress: null,
+    egressFailure: { kind: 'http', status: 429 }
+  })
+  await context.createService().check('claude')
+  const reopened = await context.createService().status('claude')
+  expect(reopened.report?.checks.find(({ id }) => id === 'egress')?.failure).toEqual({
+    kind: 'http',
+    status: 429
+  })
+  expect(reopened.report?.changes).toEqual([])
+  expect(reopened.restore?.id).toBe(applied.restore!.id)
+  const restored = await context.createService().restore('claude', reopened.restore!.id)
+  expect(restored.restore).toBeNull()
+  expect(await context.preferences()).toEqual(ORIGINAL)
 })

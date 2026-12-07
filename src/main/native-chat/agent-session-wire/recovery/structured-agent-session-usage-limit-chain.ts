@@ -10,18 +10,18 @@ export const usageLimitContinueIdentity = (
   cut: Pick<NativeChatUsageLimitCut, 'turnItemId' | 'resetsAt'>
 ): string => JSON.stringify([cut.turnItemId, cut.resetsAt])
 
-/** Set on a cut whose reset is the time its chat moved accounts (see `withSwitchReset`). */
+/** Set when an account move or room reading stands in for the cut's unknown reset. */
 export type SwitchReset = { resetFromSwitch?: true }
 
-/** The identity of the cut as its journal reads, before a switch stood in for its reset. */
+/** The journal's cut identity, before an account move or room reading supplied a reset. */
 export const switchFreeIdentity = (
   cut: Pick<NativeChatUsageLimitCut, 'turnItemId' | 'resetsAt'> & SwitchReset
 ): string => usageLimitContinueIdentity(cut.resetFromSwitch ? { turnItemId: cut.turnItemId } : cut)
 
 /** Names the cut an automatic continue answers; its message id carries this, so the journal keeps the chain. */
 export const usageLimitContinueTag = (
-  cut: Pick<NativeChatUsageLimitCut, 'turnItemId' | 'resetsAt'>
-) => createHash('sha256').update(usageLimitContinueIdentity(cut)).digest('hex').slice(0, 16)
+  cut: Pick<NativeChatUsageLimitCut, 'turnItemId' | 'resetsAt'> & SwitchReset
+) => createHash('sha256').update(switchFreeIdentity(cut)).digest('hex').slice(0, 16)
 
 /** `<13-digit time>-<tag><16 random hex>`, as the sweep writes it. */
 export function usageLimitContinueMessageId(at: number, tag: string, random: string): string {

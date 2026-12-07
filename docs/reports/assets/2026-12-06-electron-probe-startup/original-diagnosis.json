@@ -1,0 +1,8 @@
+{
+  "code": "MODULE_NOT_FOUND",
+  "message": "Cannot find module '@tavro/process-host'\nRequire stack:\n- /private/tmp/tavro-google-avatar-of9fzart/live-profile.cjs",
+  "reproduced": true,
+  "script": "/private/tmp/tavro-google-avatar-of9fzart/live-profile.cjs",
+  "sha256": "bb9c984314261fda0a23640d7116d9e699a38e3f9b5aa3f9ac83d11d1696ffbc",
+  "executedOldScript": false
+}

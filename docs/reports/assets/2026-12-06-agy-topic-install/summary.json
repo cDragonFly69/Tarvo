@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-12-06T15:48:43.783686+00:00",
+  "visiblePluginCount": 31,
+  "thisInstallationCount": 29,
+  "otherConcurrentNames": ["adlc-antigravity", "agy-fast"],
+  "validationErrors": ["adlc-antigravity"],
+  "runtimeRestarted": false,
+  "topicRepositoriesFetched": 117,
+  "nativeManifestRepositories": 26,
+  "thisInstallationValidationErrorCount": 0
+}

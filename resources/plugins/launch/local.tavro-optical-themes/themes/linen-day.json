@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "base": "light",
+  "tokens": {
+    "--background": "#f8f4ec",
+    "--foreground": "#342c22",
+    "--editor-surface": "#f8f4ec",
+    "--card": "#fffdf8",
+    "--card-foreground": "#342c22",
+    "--popover": "#fffdf8",
+    "--popover-foreground": "#342c22",
+    "--primary": "#77582e",
+    "--primary-foreground": "#ffffff",
+    "--secondary": "#eee6d8",
+    "--secondary-foreground": "#342c22",
+    "--muted": "#eee6d8",
+    "--muted-foreground": "#70614e",
+    "--accent": "#eee6d8",
+    "--accent-foreground": "#342c22",
+    "--border": "#cfc1aa",
+    "--input": "#cfc1aa",
+    "--ring": "#77582e",
+    "--sidebar": "#fffdf8",
+    "--sidebar-foreground": "#342c22",
+    "--sidebar-border": "#cfc1aa",
+    "--chat-inline-code": "#eee6d8",
+    "--chat-inline-code-foreground": "#342c22",
+    "--chat-code-block": "#fffdf8"
+  },
+  "background": {
+    "path": "images/linen-day.png",
+    "opacity": 0.45,
+    "size": "cover",
+    "position": "center"
+  }
+}

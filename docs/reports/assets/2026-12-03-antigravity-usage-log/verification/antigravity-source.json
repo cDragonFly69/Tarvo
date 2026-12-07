@@ -1,0 +1,29 @@
+{
+  "observedAt": "2026-12-03T10:57:34.565Z",
+  "source": "read-only Tavro managed Antigravity journal",
+  "sessions": 2,
+  "terminalEvents": 12,
+  "measuredUsageEvents": 0,
+  "missingUsageEvents": 12,
+  "knownTokenTotal": null,
+  "readOnly": true,
+  "rawRecordsSaved": false,
+  "modelRequests": 0,
+  "retentionObservedAt": "2026-12-03T11:01:27.694Z",
+  "log48hEvents": 12,
+  "log48hMissingUsageEvents": 12,
+  "incrementalScan": {
+    "observedAt": "2026-12-03T11:05:01.554Z",
+    "first": {
+      "scannedSessions": 2,
+      "reusedSessions": 0,
+      "events": 12
+    },
+    "unchanged": {
+      "scannedSessions": 0,
+      "reusedSessions": 2,
+      "events": 12
+    },
+    "metadataSource": "journal_chat_state.epoch + last_sequence; journal writer appendJournalSqlEvent commits these in the same transaction as turn changes"
+  }
+}

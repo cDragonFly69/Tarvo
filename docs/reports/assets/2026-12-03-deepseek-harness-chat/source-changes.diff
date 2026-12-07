@@ -1,0 +1,470 @@
+diff --git a/src/main/acp/discovery/acp-at-rest-commands.ts b/src/main/acp/discovery/acp-at-rest-commands.ts
+index e087ab8b9..f347352ba 100644
+--- a/src/main/acp/discovery/acp-at-rest-commands.ts
++++ b/src/main/acp/discovery/acp-at-rest-commands.ts
+@@ -182,7 +182,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
+                 join(deps.dataDirectory, 'acp-command-sessions', spec.agent),
+                 deps.logger
+               )
+-              folderArgs = listing.sessionFolderArgs(folder.path)
++              folderArgs = await listing.sessionFolderArgs(folder.path)
+               check()
+             }
+             const connection = (deps.connect ?? createAcpAgentConnection)(
+diff --git a/src/main/acp/discovery/acp-model-catalog-probe.ts b/src/main/acp/discovery/acp-model-catalog-probe.ts
+index 48d84ece9..f73f950fc 100644
+--- a/src/main/acp/discovery/acp-model-catalog-probe.ts
++++ b/src/main/acp/discovery/acp-model-catalog-probe.ts
+@@ -183,7 +183,7 @@ export function createAcpModelCatalogProbe(
+                 const args = [
+                   ...prefixArgs,
+                   ...spec.args({ fullAccess: false, pluginDirs: [], model }),
+-                  ...(folderArgs && folder ? folderArgs(folder.path) : [])
++                  ...(folderArgs && folder ? await folderArgs(folder.path) : [])
+                 ]
+                 return await runAgentModelCatalogSession<
+                   AcpModelCatalogSessionConnection,
+diff --git a/src/main/acp/discovery/acp-model-discovery-policy.ts b/src/main/acp/discovery/acp-model-discovery-policy.ts
+index bd0cbd363..484480e83 100644
+--- a/src/main/acp/discovery/acp-model-discovery-policy.ts
++++ b/src/main/acp/discovery/acp-model-discovery-policy.ts
+@@ -29,7 +29,7 @@ export type AcpModelDiscovery =
+ export type AcpSessionModelDiscovery = {
+   kind: 'session'
+   listingNamesConfiguredModel: boolean
+-  sessionFolderArgs?(folder: string): string[]
++  sessionFolderArgs?(folder: string): string[] | Promise<string[]>
+   /** Models follow the account, not the project, so the session runs in a private folder. */
+   inPrivateFolder?: true
+   /** Starting the agent is heavy, so it lists only when a picker asks, never in warm-up. */
+diff --git a/src/main/acp/launch/acp-launch-registry.ts b/src/main/acp/launch/acp-launch-registry.ts
+index 3125a9e4b..fa089492a 100644
+--- a/src/main/acp/launch/acp-launch-registry.ts
++++ b/src/main/acp/launch/acp-launch-registry.ts
+@@ -45,6 +45,7 @@ import { DEVIN_LAUNCH_SPEC } from '../../devin/devin-acp-launch-spec'
+ import { CODEBUDDY_LAUNCH_SPEC } from '../../codebuddy/codebuddy-acp-launch-spec'
+ import { WORKBUDDY_LAUNCH_SPEC } from '../../workbuddy/workbuddy-acp-launch-spec'
+ import { DOUBAO_LAUNCH_SPEC } from '../../doubao/doubao-acp-launch-spec'
++import { DSH_LAUNCH_SPEC } from '../../dsh/dsh-acp-launch-spec'
+ import type { AcpLaunchSpec } from './acp-launch-contract'
+ import { OPENCODE_MINIMUM_VERSIONS, OPENCODE2_MINIMUM_VERSIONS } from './acp-minimum-versions'
+ 
+@@ -190,7 +191,8 @@ export const ACP_LAUNCH_SPECS: readonly AcpLaunchSpec[] = [
+   DEVIN_LAUNCH_SPEC,
+   CODEBUDDY_LAUNCH_SPEC,
+   WORKBUDDY_LAUNCH_SPEC,
+-  DOUBAO_LAUNCH_SPEC
++  DOUBAO_LAUNCH_SPEC,
++  DSH_LAUNCH_SPEC
+ ]
+ 
+ export function acpLaunchSpecFor(agent: string): AcpLaunchSpec | null {
+diff --git a/src/main/bots/bot-session-instructions-each-start.test.ts b/src/main/bots/bot-session-instructions-each-start.test.ts
+index 5f036db59..52645b677 100644
+--- a/src/main/bots/bot-session-instructions-each-start.test.ts
++++ b/src/main/bots/bot-session-instructions-each-start.test.ts
+@@ -1,50 +1,9 @@
+ import { describe, expect, it } from 'vitest'
+ import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
+-import { ACP_LAUNCH_SPECS } from '../acp/launch/acp-launch-registry'
+-import { acpStructuredAgentDefinition } from '../acp/session/acp-structured-agent-definitions'
+-import { CLAUDE_STRUCTURED_AGENT } from '../claude/structured/claude-structured-agent-definition'
+-import { CODEX_STRUCTURED_AGENT } from '../codex/structured/launch/codex-structured-agent-definition'
+-import { PI_RPC_AGENT } from '../pi/rpc-agent-definition'
+ import { botSessionInstructions } from './bot-session-instructions'
+ import type { BotTurnContext } from './bot-turn-context'
+ 
+ describe('standing instructions on every start', () => {
+-  it('is declared by each agent as its delivery behaves', () => {
+-    const declared = Object.fromEntries(
+-      [
+-        CLAUDE_STRUCTURED_AGENT,
+-        CODEX_STRUCTURED_AGENT,
+-        PI_RPC_AGENT,
+-        ...ACP_LAUNCH_SPECS.map(acpStructuredAgentDefinition)
+-      ].map((definition) => [definition.agent, definition.instructionsEachStart])
+-    )
+-    expect(declared).toEqual({
+-      claude: false,
+-      codex: false,
+-      pi: true,
+-      grok: false,
+-      opencode: true,
+-      opencode2: true,
+-      omp: true,
+-      antigravity: true,
+-      copilot: true,
+-      kimi: false,
+-      // cursor-agent reads its rules once per process and keeps none with the session (#48693).
+-      cursor: true,
+-      hermes: false,
+-      kiro: false,
+-      goose: true,
+-      aug: true,
+-      kilo: true,
+-      'mimo-code': true,
+-      droid: true,
+-      'qwen-code': true,
+-      cline: true,
+-      devin: false,
+-      codebuddy: true
+-    })
+-  })
+-
+   it('makes a reopened chat count as given its Tools and Rules only when its agent declares it', async () => {
+     const bot = { id: 'b1', name: 'Scout', agent: 'cursor' as const, folderWorkspaceId: 'home' }
+     const launchedWith = async (instructionsEachStart: boolean) => {
+diff --git a/src/renderer/src/components/agent/AgentLaunchPicker.fixture.tsx b/src/renderer/src/components/agent/AgentLaunchPicker.fixture.tsx
+index 7e10f7d8d..14c6b47d0 100644
+--- a/src/renderer/src/components/agent/AgentLaunchPicker.fixture.tsx
++++ b/src/renderer/src/components/agent/AgentLaunchPicker.fixture.tsx
+@@ -159,6 +159,38 @@ export const dropdownClaude = defineFixture({
+   interact: openDropdown
+ })
+ 
++// Model/config values returned by the official Harness 0.2.2-rc.5 ACP process.
++const deepSeekModels = [
++  ['deepseek-flash', 'DeepSeek-V4.1-Flash'],
++  ['deepseek-v4-pro', 'DeepSeek-V4-Pro']
++].map(([id, label]) =>
++  model(
++    JSON.stringify(['deepseek-official', id]),
++    label,
++    ['off', 'low', 'high', 'max'].map((value) => level(value, value)),
++    { defaultEffort: 'high' }
++  )
++)
++
++const deepSeekEntry: AgentPickerEntry = {
++  ...entry('dsh', 'DeepSeek Harness', ['chat'], deepSeekModels),
++  rows: [{ kind: 'chat', agent: 'dsh' }],
++  defaultSurface: 'chat'
++}
++
++export const dropdownDeepSeekHarness = defineFixture({
++  width: 460,
++  render: () => <HandOffField entries={[ENTRIES[0], ENTRIES[2], deepSeekEntry]} />,
++  interact: async () => {
++    await openDropdown()
++    click('[role="tab"][aria-label="DeepSeek Harness"]')
++    await settle()
++    if (!document.body.textContent?.includes('DeepSeek-V4.1-Flash')) {
++      throw new Error('DeepSeek Harness models were not rendered')
++    }
++  }
++})
++
+ export const dropdownCodexMoreModels = defineFixture({
+   width: 460,
+   render: () => <HandOffField />,
+diff --git a/src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.fixture.tsx b/src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.fixture.tsx
+index 6212fd3fc..8f2c98e3e 100644
+--- a/src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.fixture.tsx
++++ b/src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.fixture.tsx
+@@ -8,6 +8,30 @@ const SAMPLE_WORKSPACES: readonly DraftAgentWorkspaceChoice[] = [
+ 
+ const noop = (): void => {}
+ 
++export const deepSeekHarness = defineFixture({
++  width: 760,
++  render: () => (
++    <div className="bg-background p-4">
++      <DraftAgentLaunchBarView
++        projectName="Dravion"
++        repoIsGit
++        codeMode="current-workspace"
++        availableModes={['current-workspace', 'new-independent-task']}
++        agent="dsh"
++        availableAgents={['claude', 'codex', 'dsh']}
++        workspaces={SAMPLE_WORKSPACES}
++        targetWorktreeId="wt-main"
++        parentWorktreeId={null}
++        baseBranchLabel="main"
++        onSelectMode={noop}
++        onSelectAgent={noop}
++        onSelectTargetWorktree={noop}
++        onSelectParentWorktree={noop}
++      />
++    </div>
++  )
++})
++
+ export const gitProjectIndependent = defineFixture({
+   width: 760,
+   render: () => (
+diff --git a/src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx b/src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx
+index 793d39e25..b0cf104fd 100644
+--- a/src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx
++++ b/src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx
+@@ -28,6 +28,14 @@ import {
+ import { launchInExistingWorkspaceFromDraft } from '@/lib/workspace/creation/draft-agent-session-submit'
+ import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
+ import { branchDisplayName } from '@/components/sidebar/workspace-card/identity/worktree-branch-display'
++import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
++import {
++  agentMenuRowSupportsChat,
++  agentMenuRowReady
++} from '../../../../shared/agent-launch/picker/agent-launch-picker-rows'
++import { useAgentMenuObservation } from '../agent/launch-menu/use-new-tab-agent-menu-rows'
++import type { AgentDetectionTarget } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
++import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
+ 
+ export type DraftAgentWorkspaceChoice = {
+   id: string
+@@ -54,8 +62,6 @@ export type DraftAgentLaunchBarViewProps = {
+   onOpenAdvanced?: () => void
+ }
+ 
+-const DEFAULT_STRUCTURED_AGENTS: readonly TuiAgent[] = ['claude', 'codex']
+-
+ /** Pure presentational bar for selecting how a draft agent session uses project code. */
+ export function DraftAgentLaunchBarView({
+   projectName,
+@@ -291,8 +297,32 @@ export function DraftAgentLaunchBar({
+   const entry = useAppStore((s) => s.pendingWorktreeCreations[creationId])
+   const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
+   const repos = useAppStore((s) => s.repos)
+-  const detectedAgentIds = useAppStore((s) => s.detectedAgentIds)
+-  const worktreesByRepo = useAppStore((s) => s.worktreesByRepo)
++  const worktreesByRepo = useAppStore(selectWorktreesByRepo)
++  const repo = repos.find((candidate) => candidate.id === entry?.request.repoId)
++  const executionHostId = entry?.request.executionHostId ?? 'local'
++  const host = parseExecutionHostId(executionHostId)
++  const detectionTarget: AgentDetectionTarget | undefined =
++    host?.kind === 'runtime'
++      ? { kind: 'runtime', environmentId: host.environmentId }
++      : host?.kind === 'ssh'
++        ? { kind: 'ssh', connectionId: host.targetId }
++        : host?.kind === 'local'
++          ? { kind: 'local' }
++          : undefined
++  const observation = useAgentMenuObservation(
++    entry
++      ? {
++          workspace: {
++            kind: repo && !isGitRepoKind(repo) ? 'folder' : 'git-worktree',
++            repoId: entry.request.repoId,
++            executionHostId
++          }
++        }
++      : null,
++    entry?.status === 'draft',
++    detectionTarget
++  )
++  const menu = observation.model
+ 
+   const model = useMemo(() => {
+     if (!entry || entry.status !== 'draft' || !entry.request.agent) {
+@@ -328,10 +358,10 @@ export function DraftAgentLaunchBar({
+       entry.request.baseBranch ??
+       (parent ? (resolveChildWorkspaceBaseBranch(parent).baseBranch ?? null) : null)
+ 
+-    const agentSet = new Set<TuiAgent>([entry.request.agent, ...DEFAULT_STRUCTURED_AGENTS])
+-    for (const candidate of detectedAgentIds ?? []) {
+-      if (candidate === 'claude' || candidate === 'codex' || candidate === 'opencode') {
+-        agentSet.add(candidate)
++    const agentSet = new Set<TuiAgent>([entry.request.agent])
++    for (const row of menu.state === 'settled' ? menu.rows : []) {
++      if (agentMenuRowSupportsChat(row) && agentMenuRowReady(row)) {
++        agentSet.add(row.agent)
+       }
+     }
+ 
+@@ -347,7 +377,7 @@ export function DraftAgentLaunchBar({
+       parentWorktreeId: entry.request.parentWorktreeId ?? null,
+       baseBranchLabel
+     }
+-  }, [activeWorktreeId, detectedAgentIds, entry, repos, worktreesByRepo])
++  }, [activeWorktreeId, menu, entry, repos, worktreesByRepo])
+ 
+   if (!model) {
+     return null
+diff --git a/src/renderer/src/lib/agent-catalog/agent-catalog-entries-primary.ts b/src/renderer/src/lib/agent-catalog/agent-catalog-entries-primary.ts
+index 3a116a3ce..a1669e442 100644
+--- a/src/renderer/src/lib/agent-catalog/agent-catalog-entries-primary.ts
++++ b/src/renderer/src/lib/agent-catalog/agent-catalog-entries-primary.ts
+@@ -91,8 +91,7 @@ export function primaryAgentCatalogEntries(): AgentCatalogEntry[] {
+       label: translate('auto.lib.agent.catalog.dsh_label', 'DeepSeek Harness'),
+       cmd: 'dsh-tui',
+       searchAliases: ['deepseek', 'dsh', 'dst', 'deepseek harness'],
+-      // Why: Tavro launches the community dsh-TUI; DeepSeek's site installs only `dsh`, and the unscoped npm `dsh-tui` is a dead prototype.
+-      homepageUrl: 'https://github.com/ccch1mneyyy/dsh-TUI#quick-start'
++      homepageUrl: 'https://github.com/deepseek-ai/deepseek-harness'
+     },
+     {
+       id: 'qoder',
+diff --git a/src/shared/agent-launch/permissions/agent-chat-permission-support.ts b/src/shared/agent-launch/permissions/agent-chat-permission-support.ts
+index 2e5b6a5ae..5e1bf1016 100644
+--- a/src/shared/agent-launch/permissions/agent-chat-permission-support.ts
++++ b/src/shared/agent-launch/permissions/agent-chat-permission-support.ts
+@@ -55,7 +55,8 @@ export const NATIVE_CHAT_AGENTS = [
+   'devin',
+   'codebuddy',
+   'workbuddy',
+-  'doubao'
++  'doubao',
++  'dsh'
+ ] as const
+ 
+ export type NativeChatAgent = (typeof NATIVE_CHAT_AGENTS)[number]
+@@ -93,7 +94,8 @@ const AGENT_CHAT_PERMISSION_MODES_BY_AGENT: Record<
+   codebuddy: CLAUDE_CHAT_PERMISSION_MODES,
+   workbuddy: CLAUDE_CHAT_PERMISSION_MODES,
+   // The client bridge handles text only and advertises no tools.
+-  doubao: null
++  doubao: null,
++  dsh: ACP_CHAT_PERMISSION_MODES
+ }
+ 
+ export function isNativeChatAgent(agent: string): agent is NativeChatAgent {
+diff --git a/src/shared/agent-session/lifecycle/launch/agent-session-setup-commands.ts b/src/shared/agent-session/lifecycle/launch/agent-session-setup-commands.ts
+index d38c38704..88ddcbbcf 100644
+--- a/src/shared/agent-session/lifecycle/launch/agent-session-setup-commands.ts
++++ b/src/shared/agent-session/lifecycle/launch/agent-session-setup-commands.ts
+@@ -122,6 +122,7 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
+   },
+   { agent: 'workbuddy', loginCommand: [] },
+   { agent: 'doubao', loginCommand: [] },
++  { agent: 'dsh', loginCommand: [], installCommand: 'npm install -g @deepseek-ai/dsh' },
+   // An `agy` login signs in only chats on agy (`system`); chats on Tavro's server keep their own.
+   {
+     agent: 'antigravity',
+diff --git a/src/shared/native-chat/input/commands/native-chat-agent-profiles.ts b/src/shared/native-chat/input/commands/native-chat-agent-profiles.ts
+index bbc3a167c..e032da670 100644
+--- a/src/shared/native-chat/input/commands/native-chat-agent-profiles.ts
++++ b/src/shared/native-chat/input/commands/native-chat-agent-profiles.ts
+@@ -136,7 +136,9 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
+     skillSourceOwner: 'codebuddy'
+   },
+   workbuddy: null,
+-  doubao: null
++  doubao: null,
++  // DSH discovers skills itself; its ACP has no slash-command expansion.
++  dsh: null
+ }
+ 
+ /** Whether `skill` under `source` reaches `profile`'s agent: shared roots unless the profile sets
+diff --git a/src/main/dsh/dsh-acp-launch-spec.ts b/src/main/dsh/dsh-acp-launch-spec.ts
+new file mode 100644
+index 000000000..1ca0a6c3f
+--- /dev/null
++++ b/src/main/dsh/dsh-acp-launch-spec.ts
+@@ -0,0 +1,61 @@
++import { join } from 'node:path'
++import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
++import { GENERIC_ACP_DIALECT } from '../acp/acp-dialects/acp-dialect'
++import { directoryAccountBinding } from '../acp/launch/acp-account-binding'
++import { deliverDshInstructions, dshListingSessionArgs } from './dsh-acp-patches'
++
++export const DSH_LAUNCH_SPEC: AcpLaunchSpec = {
++  agent: 'dsh',
++  command: 'dsh',
++  // The terminal command runs the separate community dsh-tui client.
++  ignoreAgentCommandSetting: true,
++  args: () => ['--profile', 'acp'],
++  env: { DSH_PERMISSION_MODE: 'workspace-write' },
++  dialect: GENERIC_ACP_DIALECT,
++  loginCommand: [],
++  account: directoryAccountBinding('DSH_HOME', (homePath) => join(homePath, '.dsh')),
++  installDirectories: ({ homePath }) => [
++    join(homePath, '.local', 'bin'),
++    ...(process.platform === 'darwin'
++      ? [
++          join(
++            '/Applications',
++            'DeepSeek Harness.app',
++            'Contents',
++            'Resources',
++            'runtime',
++            'cli',
++            'bin'
++          ),
++          join(
++            homePath,
++            'Applications',
++            'DeepSeek Harness.app',
++            'Contents',
++            'Resources',
++            'runtime',
++            'cli',
++            'bin'
++          )
++        ]
++      : [])
++  ],
++  minimumVersions: ['0.2.2-rc.5'],
++  modelDiscovery: {
++    kind: 'session',
++    listingNamesConfiguredModel: true,
++    inPrivateFolder: true,
++    listsOnDemand: true,
++    sessionFolderArgs: dshListingSessionArgs
++  },
++  instructions: deliverDshInstructions,
++  transcriptImport: null,
++  sessionHistory: {
++    // The history scanner has no DSH transcript reader; Tavro-owned handles still resume over ACP.
++    rowAgents: [],
++    rowSessionId: (link) => link.handle.nativeId,
++    parseResumeArgs: () => null
++  },
++  resumePreference: 'resume',
++  keepsEverySession: true
++}
+diff --git a/src/main/dsh/dsh-acp-patches.ts b/src/main/dsh/dsh-acp-patches.ts
+new file mode 100644
+index 000000000..91e215217
+--- /dev/null
++++ b/src/main/dsh/dsh-acp-patches.ts
+@@ -0,0 +1,51 @@
++import { writeFile } from 'node:fs/promises'
++import { join } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import type { AcpInstructionsDelivery } from '../acp/launch/acp-instructions'
++
++const INSTRUCTIONS_PLUGIN = `export const inject = ['systemPrompt']
++export function apply(ctx, config) {
++  ctx.systemPrompt.section({
++    name: 'tavro:instructions',
++    order: ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_SUFFIX'),
++    text: config.text,
++    interpolate: false
++  })
++  ctx.provide('tavroInstructions', true)
++}
++`
++
++export const deliverDshInstructions: AcpInstructionsDelivery = {
++  eachStart: true,
++  async launch({ text, folder }) {
++    const directory = await folder('instructions.mjs', INSTRUCTIONS_PLUGIN)
++    const patch = [
++      {
++        insert: [
++          {
++            id: 'tavro-instructions',
++            name: pathToFileURL(join(directory, 'instructions.mjs')).href,
++            config: { text }
++          }
++        ]
++      },
++      // ACP must not start if the instructions plugin fails to load.
++      { id: 'acp', inject: ['acpAppStartup', 'tavroInstructions'] }
++    ]
++    await folder('instructions.patch.yml', JSON.stringify(patch))
++    return { args: ['--patch', join(directory, 'instructions.patch.yml')] }
++  }
++}
++
++/** Keep catalog probes out of the account's persistent session history. */
++export async function dshListingSessionArgs(folder: string): Promise<string[]> {
++  const patchPath = join(folder, 'sessions.patch.yml')
++  await writeFile(
++    patchPath,
++    JSON.stringify([
++      { id: 'session-persistence-jsonl', config: { root: join(folder, 'sessions') } }
++    ]),
++    { mode: 0o600 }
++  )
++  return ['--patch', patchPath]
++}

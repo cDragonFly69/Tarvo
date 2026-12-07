@@ -1,0 +1,45 @@
+Command: pnpm test src/main/antigravity-usage/journal-usage-event.test.ts src/main/antigravity-usage/store.test.ts src/main/usage/reporting/usage-event-log.test.ts src/renderer/src/components/stats/usage-overview-model.test.ts --maxWorkers=2
+{
+  "startedUtc": "2026-12-04T13:27:00.149486+00:00",
+  "finishedUtc": "2026-12-04T13:27:03.811542+00:00",
+  "command": [
+    "pnpm",
+    "test",
+    "src/main/antigravity-usage/journal-usage-event.test.ts",
+    "src/main/antigravity-usage/store.test.ts",
+    "src/main/usage/reporting/usage-event-log.test.ts",
+    "src/renderer/src/components/stats/usage-overview-model.test.ts",
+    "--maxWorkers=2"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 3.662,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/antigravity-usage/journal-usage-event.test.ts src/main/antigravity-usage/store.test.ts src/main/usage/reporting/usage-event-log.test.ts src/renderer/src/components/stats/usage-overview-model.test.ts --maxWorkers=2
+(node:12149) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Dravion/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Dravion/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Dravion
+
+
+ Test Files  4 passed (4)
+      Tests  7 passed (7)
+   Start at  21:27:02
+   Duration  787ms (transform 79%, import 9%, tests 5%, setup 4%, worker 2%)
+
+

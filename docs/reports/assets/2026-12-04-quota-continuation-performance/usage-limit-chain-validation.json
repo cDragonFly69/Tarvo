@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-04",
+  "scope": "Unknown-reset usage-limit continuation identity and persisted SQL chain counting",
+  "runtime": {
+    "node": "24.22.3",
+    "pnpm": "12.18.0",
+    "vitest": "5.1.0"
+  },
+  "implementation": {
+    "identity": "usageLimitContinueTag reuses switchFreeIdentity; derived account-move or room timestamps do not enter the original unknown-reset cut identity",
+    "knownResetCompatibility": "The existing SHA-256 tag for [turn-0,1800000060000] remains e50b684f9fb62b08",
+    "unknownResetTag": "The stable SHA-256 tag for [turn-0,null] is 914ee79805210b16",
+    "sqlRead": "A quota row with no reset can join the chain only when its original turn identity matches the host continuation tag",
+    "chainLimit": 5,
+    "migration": "No historical message IDs or journal rows are rewritten"
+  },
+  "targetedTest": {
+    "command": "PATH=\"$PWD/.dravion/orca-toolchain/node_modules/.bin:$PATH\" TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm test src/main/native-chat/agent-session-journal/journal-sql-usage-limit-chain.test.ts --maxWorkers=2",
+    "fixture": "Real in-memory SQLite schema and production SQL reader, imported persisted submission records, production continuation mutation builder, and production cut disposition; no model calls or host recovery tests",
+    "beforeFix": {
+      "exitCode": 1,
+      "passed": 2,
+      "failed": 1,
+      "assertion": "unknown-reset first tag expected 914ee79805210b16, received e50b684f9fb62b08"
+    },
+    "afterTagFixBeforeSqlFix": {
+      "exitCode": 1,
+      "passed": 2,
+      "failed": 1,
+      "assertion": "unknown-reset first SQL chain count expected 1, received 0"
+    },
+    "afterFix": {
+      "exitCode": 0,
+      "filesPassed": 1,
+      "testsPassed": 3,
+      "durationMs": 720,
+      "cases": [
+        "Known reset retains its fixed historical tag and SQL rereads count 1,2,3,4,5,5; disposition ends at count 5",
+        "Unknown reset uses the stable original cut tag and SQL rereads count 1,2,3,4,5,5; disposition ends at count 5",
+        "A continuation tag for an unrelated resetless turn does not join the chain"
+      ]
+    }
+  },
+  "checks": {
+    "oxfmt": "Passed for the three production files and regression test",
+    "oxlint": "Passed for the three production files and regression test",
+    "gitDiffCheck": "Passed for the three production files and regression test",
+    "typeAwareOxlint": {
+      "status": "Existing unrelated finding in the SQL cuts file",
+      "finding": "journal-sql-status-cuts.ts:241 typescript(prefer-optional-chain): if (!latest || latest.verdict !== 'interruption')",
+      "baseline": "The same expression is present in HEAD in readJournalSqlTavroStopCut and was not modified by this task",
+      "remainingFiles": "The continuation-chain file, mutation file, and regression test pass type-aware oxlint"
+    },
+    "fullGate": "Not run; parent session owns integration validation",
+    "hostRecoveryTests": "Not run; parent session owns those tests"
+  },
+  "sha256": {
+    "src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-chain.ts": "7ea2a193c888f892bffba81898b368e00fd58d749bc4f0be21890c3f58654bfc",
+    "src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-continue-message.ts": "4ebdd1901e5ff4d476571e20f351df406d3cf60090700c9a016ba0a0162c610a",
+    "src/main/native-chat/agent-session-journal/journal-sql-status-cuts.ts": "5c8f7d1e8033f607c70b1f01cddbfdbd446a31cfc38ea182419149af0f61f2c0",
+    "src/main/native-chat/agent-session-journal/journal-sql-usage-limit-chain.test.ts": "6f1279f956599511e751c7a76d5b3b967efccee49dd4093b2972de0426432b1c"
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "observedAt": "2026-12-04T13:27:30.293018+00:00",
+  "checkout": "/Users/dragonfly/codeproject/Dravion",
+  "branch": "tavro-main",
+  "head": "8e3e73da8efeae274997305f2f91cbd9254aadb9",
+  "files": [
+    {
+      "path": "src/main/antigravity-usage/journal-usage-event.test.ts",
+      "sha256": "e8e9f746ffe6db39c649c43f816859e3706db60776e83fcf17b3fac46a2b9d80"
+    },
+    {
+      "path": "src/main/antigravity-usage/journal-usage-event.ts",
+      "sha256": "b34881d5ad2778e3c4fa484c701538ed5a2766736fcde3cfe39689be149b3ce6"
+    },
+    {
+      "path": "src/main/antigravity-usage/journal-usage-scan.ts",
+      "sha256": "a2a90afc4f40216ade9d9452b14a3ff98ff252c85fe34cd1f469135b07690818"
+    },
+    {
+      "path": "src/main/antigravity-usage/store.test.ts",
+      "sha256": "36abdf392bdc99cac40e5deb145fa5b48542242fb64eb2a7919b9a7d7cfeea06"
+    },
+    {
+      "path": "src/main/antigravity-usage/store.ts",
+      "sha256": "378cfdbb316dbe341ac05075ac547072079aa2a40a02d6c52b6c47568e82f081"
+    },
+    {
+      "path": "src/main/backend/usage-service.ts",
+      "sha256": "1cb9440fa9c2cfcefbce8dc1c6eb031887c24b1c91af3ea1860608cf8f5610a3"
+    },
+    {
+      "path": "src/main/claude-usage/store.ts",
+      "sha256": "50b763bfb48cb3b6d200c787daeb60878eb1b0f031e4a9edd1a56a3dde889ad1"
+    },
+    {
+      "path": "src/main/codex-usage/store.ts",
+      "sha256": "e3946fef142e8ae7935bb946f7abc00ccbe6662fabe900a414f67a2a8844f57e"
+    },
+    {
+      "path": "src/main/muse-usage/store.ts",
+      "sha256": "3373407218d6495d0e4853b2cee9cf95e75113f7a598c9790f2a1e0f415c734a"
+    },
+    {
+      "path": "src/main/opencode-usage/store.ts",
+      "sha256": "433dcc45225ec8f2816e09fb4b6fc35139e8502cafdb09188e1ac46ef5bede04"
+    },
+    {
+      "path": "src/main/usage/provider-lifecycle/usage-provider-store-contract.ts",
+      "sha256": "1ab7d8df04066b1a1fab633002bd202bfee4ebfb0902001578329aab3c62d0b8"
+    },
+    {
+      "path": "src/main/usage/provider-lifecycle/usage-provider-store-lifecycle.ts",
+      "sha256": "a605d44cf51e2fd42a1577b00011fe1b7b50e53c8843de11494c13eab7aeb161"
+    },
+    {
+      "path": "src/main/usage/reporting/range-query/usage-event-window.ts",
+      "sha256": "b5ce1f8397fec53b6f88b5b382bed8ec3704ca44a7eced44a8aab6d837baef5d"
+    },
+    {
+      "path": "src/main/usage/reporting/range-query/usage-snapshot-cache.test.ts",
+      "sha256": "1f242a0c10ef454f5d83e456df725688eac8fdb3bd986de81007392984058690"
+    },
+    {
+      "path": "src/main/usage/reporting/range-query/usage-snapshot-cache.ts",
+      "sha256": "874494b926c98c2f6930740aacffb6ed725d7344e50ffd0f359c3a524d79544d"
+    },
+    {
+      "path": "src/main/usage/reporting/usage-event-log.test.ts",
+      "sha256": "f41925226f6e13dbfb75cda1d7a6e80d06ca75880c845e4fc822f25e15e516ff"
+    },
+    {
+      "path": "src/main/usage/reporting/usage-event-log.ts",
+      "sha256": "7b2eccb2af6143b9b3d447a1a44720f50c9c95ea8e9b3d9973f9f8f4698b6654"
+    },
+    {
+      "path": "src/main/usage/rollups/usage-daily-event-rollup.ts",
+      "sha256": "f03c2792388c0be7470750f55e392aa1521bc8ec26161a57dbb90f0a3091af25"
+    },
+    {
+      "path": "src/main/usage/rollups/usage-event-aggregation.ts",
+      "sha256": "8e12cd8ff89ff4e737c629b1b8c5c271d936aece871411143e13d3545424e39b"
+    },
+    {
+      "path": "src/main/usage/rollups/usage-rollup-records.ts",
+      "sha256": "2475ee3591331a090371786885814c26c6b2246d88f67b05925c43d482a6dd18"
+    },
+    {
+      "path": "src/main/usage/scan-worker/usage-scan-projection-encode.ts",
+      "sha256": "bf91ba2de70487767d704960144a9d25a6ee63cb845b0e3e69577aa59d279351"
+    },
+    {
+      "path": "src/main/usage/scan-worker/usage-scan-projection.test.ts",
+      "sha256": "ae3019dbc6df6f37fe1546f40693ecd84ea2ebf331c0f4254dfb3ef035454d38"
+    },
+    {
+      "path": "src/main/usage/scan-worker/usage-scan-projection.ts",
+      "sha256": "0eac3ab9047e505934354c956ffa28cb5392ebdf0a1fc1dec168d7ba808358f0"
+    },
+    {
+      "path": "src/main/usage/scan-worker/usage-scan-worker-client.ts",
+      "sha256": "19beae12c97c7bacc3d5c89abd2a4682fd8d2ae486a0945f825a636d9bf67141"
+    },
+    {
+      "path": "src/main/usage/scan-worker/usage-scan-worker-entry.ts",
+      "sha256": "e5ea5dd8eda6b5aa6381784831a4161422d8286908273bce7c7fa7d733b212b1"
+    },
+    {
+      "path": "src/main/usage/scan-worker/usage-scan-worker-protocol.ts",
+      "sha256": "556c7d674c769833bbee8090ebb7e8718825cd34fa9677891ca7e6214a66da5c"
+    },
+    {
+      "path": "src/main/usage/scan-worker/usage-scan-worker-spawn.ts",
+      "sha256": "b88990eda9ddba8c5ca592a7266f3339f6e67dc46a5256ebc805176700489fad"
+    },
+    {
+      "path": "src/preload/api-types.ts",
+      "sha256": "324a1efae41227711be5c47a600b7e1f3bae37c2c78bcf72d5aeca33a4a81ffd"
+    },
+    {
+      "path": "src/preload/api/agent-usage/agent-usage-api.ts",
+      "sha256": "09768b1e7e10d4e771d084554c2acf6ca82d5c1d94c0d9d5209d614a61455843"
+    },
+    {
+      "path": "src/preload/api/agent-usage/antigravity-usage-bridge.ts",
+      "sha256": "ef087b13557a33f23cdda0ad67d48f6f55131b2d0960a660a66f0364d3444beb"
+    },
+    {
+      "path": "src/preload/index.ts",
+      "sha256": "400971d087593af5929d9e218df6e8884b0b2aa480ab853f769077e53edc544b"
+    },
+    {
+      "path": "src/preload/usage/usage-provider-api.ts",
+      "sha256": "e26f1610ab83a7816d78373b34d25a0a2ef91ba19121df603cec009a1afabb00"
+    },
+    {
+      "path": "src/renderer/src/components/stats/AntigravityUsageNotice.tsx",
+      "sha256": "9f36f2cc03837033b5cfc53ec17f0a43a7d96defd048a9d5a17e1fc639741e98"
+    },
+    {
+      "path": "src/renderer/src/components/stats/UsageLogPane.fixture.tsx",
+      "sha256": "ebe1e85968f625280dd57c769bf925bb9eb3802bbf9b827f72d1ee2455d84102"
+    },
+    {
+      "path": "src/renderer/src/components/stats/UsageLogPane.tsx",
+      "sha256": "b308bfb437b20d75cb7afa77758f58d1df01a626baa7192611de14d4ab828cce"
+    },
+    {
+      "path": "src/renderer/src/components/stats/UsageOverviewPane.tsx",
+      "sha256": "add4d7174a587b3ebc3041acf4d49bc5f2b25d22a3e812d130db7cafb392c1d6"
+    },
+    {
+      "path": "src/renderer/src/components/stats/UsageTrackingControls.tsx",
+      "sha256": "7b9740184764ffb3d044aecf8223a48e8b6ce4dc99ad80a09ee6daf8f3f5b595"
+    },
+    {
+      "path": "src/renderer/src/components/stats/t3-code/T3UsageModal.fixture.tsx",
+      "sha256": "6aa373e1791f0819d820622fa5eae858d35b14cb0d5684f2682e8570cc468d58"
+    },
+    {
+      "path": "src/renderer/src/components/stats/t3-code/T3UsageModal.tsx",
+      "sha256": "080d63b5318322149b7bc82335c26c4e7df73a68b9a41e71eb0fbec2ca6872ac"
+    },
+    {
+      "path": "src/renderer/src/components/stats/t3-code/UsageOverview.tsx",
+      "sha256": "1e25fc3ed9a76ac6de8629b88b4117ba39ab5c8f003e8e8b59cf09cecbcaa188"
+    },
+    {
+      "path": "src/renderer/src/components/stats/t3-code/UsageOverviewView.tsx",
+      "sha256": "5b112d40f8547bcb7cfec44d51686945de62884452eac2d9763b4a41d7fafb4e"
+    },
+    {
+      "path": "src/renderer/src/components/stats/t3-code/usage-hourly-data.ts",
+      "sha256": "bbb526578df78343390da4c10b16086f2fab4cd52832f7bd3febe100ede5095e"
+    },
+    {
+      "path": "src/renderer/src/components/stats/t3-code/usage-messages.ts",
+      "sha256": "e95cc5e1d69853d2a56e550c72d383fc4c105dcbedfb4d947dc3b707d867657b"
+    },
+    {
+      "path": "src/renderer/src/components/stats/t3-code/usage-modal-options.ts",
+      "sha256": "2e4bb98cd7de7fec69af4a6217e879f9484fe943c48280e1c8cebe99f7df78d8"
+    },
+    {
+      "path": "src/renderer/src/components/stats/t3-code/usage-view-data.ts",
+      "sha256": "6b133ccb44c9fcb6482aded3b3ed23eed11a43030b2a78c6e211fd857c34d999"
+    },
+    {
+      "path": "src/renderer/src/components/stats/t3-code/usage-view-types.ts",
+      "sha256": "f5bef752c88d9e7d3f8364f6823ea49313dbb2d58a4e0ef4939b293f2ace59bb"
+    },
+    {
+      "path": "src/renderer/src/components/stats/usage-log-poller.ts",
+      "sha256": "42b775357e15b09e556f36a0f70916167830821ce20d8f06fabb582aaaba3901"
+    },
+    {
+      "path": "src/renderer/src/components/stats/usage-model-rows.ts",
+      "sha256": "56b6f7a86e836b03641e8ab7af3fa160102c4b687561a290dda2bb7bd2cb3000"
+    },
+    {
+      "path": "src/renderer/src/components/stats/usage-overview-daily-series.ts",
+      "sha256": "67e80240620407fd39d888fa5dee5689621c48b89fe8cefe521492d88061be06"
+    },
+    {
+      "path": "src/renderer/src/components/stats/usage-overview-model.test.ts",
+      "sha256": "c52fdc6b981ea8a7fd4d0a8ee628b5e5deef8d8d58d392355a83995e7e02bf8e"
+    },
+    {
+      "path": "src/renderer/src/components/stats/usage-overview-model.ts",
+      "sha256": "7ae54ca2555ba9cd5ccb1a3414b9a5cfbdb046762e2af8114e9655078977a7f5"
+    },
+    {
+      "path": "src/renderer/src/components/stats/usage-overview-range.ts",
+      "sha256": "b2a637b1944b01b42e8b8a01a40268061565e55aea6ebb16b533768ced9db0fa"
+    },
+    {
+      "path": "src/renderer/src/components/stats/usage-overview-types.ts",
+      "sha256": "aadb722eec59315c1de0b13da46feb9e38c45c7bad2ef14838d9c14fb04ffec6"
+    },
+    {
+      "path": "src/renderer/src/components/stats/usage-provider-normalization.ts",
+      "sha256": "0bba6488eee71d86005c32ea20b04be44d0a1b0813d36b0e5aba7657dedc2c1b"
+    },
+    {
+      "path": "src/renderer/src/components/stats/use-usage-overview-data.ts",
+      "sha256": "b95a5040e4c7778978172c0ef74b0616f290e28dde3bb18a9e31bb77b5749631"
+    },
+    {
+      "path": "src/renderer/src/store/slices/usage/usage-host.ts",
+      "sha256": "d27ca9b91dbc94a369fecc5f6d809184c278c7899ef975aa7edadb30ead5e2b3"
+    },
+    {
+      "path": "src/renderer/src/store/slices/usage/usage-provider-slice-contract.ts",
+      "sha256": "3f0ba6cc1eb6bf25553e082b700bcddf2ab5132df16fb7736b66b503eb846d63"
+    },
+    {
+      "path": "src/renderer/src/store/slices/usage/usage-provider-slices.ts",
+      "sha256": "8307c00168a090625c0c62809bb7631a40a721a8dbe772202abe8d51e34be65b"
+    },
+    {
+      "path": "src/shared/agent-usage/analytics/antigravity-usage-types.ts",
+      "sha256": "7b56ca2941485074e8a89ad26af64be092fc8f07650b04e05f3d8722b2e54e8d"
+    },
+    {
+      "path": "src/shared/agent-usage/analytics/usage-log-types.ts",
+      "sha256": "20152f1d687398054e8b09a6ae268dfbe6b0c439888c3fd532b8d30c3e6715da"
+    }
+  ]
+}

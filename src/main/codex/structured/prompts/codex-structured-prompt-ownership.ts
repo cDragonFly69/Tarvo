@@ -195,6 +195,10 @@ export async function answerCodexStructuredPrompt(input: {
     throw new AgentSessionPromptUnavailableError(request.itemId)
   }
   const acquisitionGeneration = session.acquisitionGeneration
+  const quota = session.quotaReserve?.reserveFailure()
+  if (quota) {
+    throw new AgentSessionPromptAnswerRejectedError(turnEnd.codexDispatchRejection(quota).reason)
+  }
   const claim = session.prompts.claim(request.itemId, request.kind)
   if (!claim) {
     throw new AgentSessionPromptUnavailableError(request.itemId)
@@ -202,6 +206,12 @@ export async function answerCodexStructuredPrompt(input: {
   try {
     const prepared = prepareCodexAnswer(claim.prompt, request.response)
     await request.commit()
+    const remainingQuota = session.quotaReserve?.reserveFailure()
+    if (remainingQuota) {
+      throw new AgentSessionPromptAnswerRejectedError(
+        turnEnd.codexDispatchRejection(remainingQuota).reason
+      )
+    }
     if (
       sessions.get(request.sessionId) !== session ||
       session.ended ||
@@ -225,6 +235,13 @@ export async function compactCodexStructuredSession(
   input: Parameters<NonNullable<StructuredAgentSessionAdapter['compact']>>[0],
   requestTimeoutMs: number | undefined
 ): ReturnType<NonNullable<StructuredAgentSessionAdapter['compact']>> {
+  const quota = session.quotaReserve?.reserveFailure()
+  if (quota) {
+    return {
+      state: 'rejected',
+      ...turnEnd.codexDispatchRejection({ ...quota, neverReachedAgent: true })
+    }
+  }
   session.translator?.beginCommand(input.command)
   try {
     await session.connection.request(

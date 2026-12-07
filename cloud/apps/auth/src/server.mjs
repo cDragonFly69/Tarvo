@@ -1,21 +1,18 @@
-import { serve } from '@hono/node-server'
 import { deployment } from './deployment.mjs'
-import { createAuthKit } from './authkit.mjs'
-import { createAuthApp } from './app.mjs'
-import { createCloudTokens } from './cloud-tokens.mjs'
-import { SessionStore } from './session-store.mjs'
+import { startAuthService } from './service.mjs'
 
 const config = deployment(process.env)
-const store = new SessionStore(config)
-const provider = createAuthKit(config.workos)
-const tokens = createCloudTokens({ issuer: config.origin, store })
-const app = createAuthApp({ ...config, store, provider, tokens })
-const server = serve({ fetch: app.fetch, port: config.port, hostname: config.hostname })
-server.requestTimeout = 30_000
-server.headersTimeout = 10_000
+const { server, stop } = startAuthService(config)
 server.once('listening', () => console.info('[tavro-auth] listening on port', config.port))
-function stop() {
-  server.close(() => store.close())
+server.once('error', () => {
+  console.error('[tavro-auth] HTTP listener failed')
+  process.exit(1)
+})
+function shutdown() {
+  stop().catch(() => {
+    console.error('[tavro-auth] shutdown failed')
+    process.exit(1)
+  })
 }
-process.once('SIGTERM', stop)
-process.once('SIGINT', stop)
+process.once('SIGTERM', shutdown)
+process.once('SIGINT', shutdown)

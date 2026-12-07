@@ -1,0 +1,43 @@
+Command: pnpm exec oxfmt --write src/shared/agent-environment/agent-environment-types.ts src/main/agent-environment/agent-environment-network.ts src/main/agent-environment/agent-environment-cache.ts src/main/agent-environment/agent-environment-report.ts src/main/agent-environment/agent-environment-network.test.ts src/main/agent-environment/agent-environment-service.test.ts src/renderer/src/components/agent-environment/AgentEnvironmentCheckRow.tsx src/renderer/src/components/agent-environment/AgentEnvironmentSystemChanges.tsx src/renderer/src/components/agent-environment/AgentEnvironmentPanel.tsx src/renderer/src/components/agent-environment/AgentEnvironmentPanel.fixture.tsx src/renderer/src/i18n/locales/en.json src/renderer/src/i18n/locales/zh.json src/shared/plugins/languages/protected-copy-keys.json
+{
+  "startedUtc": "2026-12-05T12:00:09.324336+00:00",
+  "finishedUtc": "2026-12-05T12:00:10.837275+00:00",
+  "command": [
+    "pnpm",
+    "exec",
+    "oxfmt",
+    "--write",
+    "src/shared/agent-environment/agent-environment-types.ts",
+    "src/main/agent-environment/agent-environment-network.ts",
+    "src/main/agent-environment/agent-environment-cache.ts",
+    "src/main/agent-environment/agent-environment-report.ts",
+    "src/main/agent-environment/agent-environment-network.test.ts",
+    "src/main/agent-environment/agent-environment-service.test.ts",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentCheckRow.tsx",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentSystemChanges.tsx",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentPanel.tsx",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentPanel.fixture.tsx",
+    "src/renderer/src/i18n/locales/en.json",
+    "src/renderer/src/i18n/locales/zh.json",
+    "src/shared/plugins/languages/protected-copy-keys.json"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 1.513,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+Finished in 25ms on 12 files using 14 threads.
+

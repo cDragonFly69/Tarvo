@@ -1,0 +1,200 @@
+{
+  "node": "v24.22.3",
+  "platform": "darwin",
+  "arch": "arm64",
+  "beforeSha256": "6822b79de71587c3ded5de7940f5e346d6f3229b8dea21c2c0f2c448bae60244",
+  "afterSha256": "7b2eccb2af6143b9b3d447a1a44720f50c9c95ea8e9b3d9973f9f8f4698b6654",
+  "outputEquality": {
+    "cases": 280,
+    "passed": true
+  },
+  "methodology": "Synthetic input only. Each sample uses an isolated Node 24 process with --expose-gc; source bundling, input and warm-up excluded. Timing is the median of 3 runs without tracing. Memory runs separately with --trace-gc-nvp; sampled heap peak is the maximum of start/end heapUsed and GC start/end_object_size (or total_size_before/after) inside the call, not an absolute allocation-by-allocation peak. RSS is an end-minus-start sample, not peak RSS. Baseline is the preserved real function; after bundles production source and its dependencies with esbuild before measurement. No application/provider launches.",
+  "results": [
+    {
+      "order": "shuffled",
+      "events": 1000,
+      "limit": 200,
+      "before": {
+        "medianMs": 2.2782919999999933,
+        "timingSamplesMs": [2.2782919999999933, 2.3764170000000036, 2.2186669999999964],
+        "elapsedMs": 2.6338329999999956,
+        "heapBaselineBytes": 9808520,
+        "sampledHeapPeakBytes": 10901032,
+        "sampledHeapPeakDeltaBytes": 1092512,
+        "heapEndDeltaBytes": 1092512,
+        "rssEndDeltaBytes": 1064960,
+        "gcSamples": 0,
+        "returned": 200,
+        "outputSha256": "8bca2c2e9ce9b9d7502a3e52ab756184f5b348ec3d97a114fd062ce7cc64d9b0"
+      },
+      "after": {
+        "medianMs": 0.6584999999999965,
+        "timingSamplesMs": [0.6584999999999965, 0.6587500000000048, 0.6565829999999977],
+        "elapsedMs": 0.6372499999999945,
+        "heapBaselineBytes": 5820952,
+        "sampledHeapPeakBytes": 6672728,
+        "sampledHeapPeakDeltaBytes": 851776,
+        "heapEndDeltaBytes": 851776,
+        "rssEndDeltaBytes": 409600,
+        "gcSamples": 0,
+        "returned": 200,
+        "outputSha256": "8bca2c2e9ce9b9d7502a3e52ab756184f5b348ec3d97a114fd062ce7cc64d9b0"
+      }
+    },
+    {
+      "order": "newest-first",
+      "events": 100000,
+      "limit": 200,
+      "before": {
+        "medianMs": 145.32970799999998,
+        "timingSamplesMs": [145.99895799999996, 145.32970799999998, 143.91804199999999],
+        "elapsedMs": 148.565209,
+        "heapBaselineBytes": 28279848,
+        "sampledHeapPeakBytes": 70910608,
+        "sampledHeapPeakDeltaBytes": 42630760,
+        "heapEndDeltaBytes": 28123920,
+        "rssEndDeltaBytes": 48218112,
+        "gcSamples": 6,
+        "returned": 200,
+        "outputSha256": "72dfc6b705eadb83c20738d6e1757bf7155b7b2e91aa1e3b482b88f2e164092d"
+      },
+      "after": {
+        "medianMs": 10.980041,
+        "timingSamplesMs": [10.844042000000002, 11.091916000000026, 10.980041],
+        "elapsedMs": 11.51925,
+        "heapBaselineBytes": 24307352,
+        "sampledHeapPeakBytes": 27696920,
+        "sampledHeapPeakDeltaBytes": 3389568,
+        "heapEndDeltaBytes": 3389568,
+        "rssEndDeltaBytes": 1884160,
+        "gcSamples": 0,
+        "returned": 200,
+        "outputSha256": "72dfc6b705eadb83c20738d6e1757bf7155b7b2e91aa1e3b482b88f2e164092d"
+      }
+    },
+    {
+      "order": "oldest-first",
+      "events": 100000,
+      "limit": 200,
+      "before": {
+        "medianMs": 144.56279200000003,
+        "timingSamplesMs": [144.56279200000003, 142.912791, 149.45308300000002],
+        "elapsedMs": 186.487083,
+        "heapBaselineBytes": 28279776,
+        "sampledHeapPeakBytes": 70920688,
+        "sampledHeapPeakDeltaBytes": 42640912,
+        "heapEndDeltaBytes": 28182640,
+        "rssEndDeltaBytes": 49020928,
+        "gcSamples": 6,
+        "returned": 200,
+        "outputSha256": "2a0beffdf3bf99385f424c7243ecf2748fa13db3dc5d60e18df000ef927b40e1"
+      },
+      "after": {
+        "medianMs": 12.205750000000023,
+        "timingSamplesMs": [12.410667000000018, 11.676249999999982, 12.205750000000023],
+        "elapsedMs": 12.315833000000026,
+        "heapBaselineBytes": 24313136,
+        "sampledHeapPeakBytes": 34320288,
+        "sampledHeapPeakDeltaBytes": 10007152,
+        "heapEndDeltaBytes": 10007152,
+        "rssEndDeltaBytes": 1294336,
+        "gcSamples": 0,
+        "returned": 200,
+        "outputSha256": "2a0beffdf3bf99385f424c7243ecf2748fa13db3dc5d60e18df000ef927b40e1"
+      }
+    },
+    {
+      "order": "shuffled",
+      "events": 100000,
+      "limit": 200,
+      "before": {
+        "medianMs": 385.849417,
+        "timingSamplesMs": [384.280917, 388.56654199999997, 385.849417],
+        "elapsedMs": 374.70374999999996,
+        "heapBaselineBytes": 28280064,
+        "sampledHeapPeakBytes": 79946200,
+        "sampledHeapPeakDeltaBytes": 51666136,
+        "heapEndDeltaBytes": 25277848,
+        "rssEndDeltaBytes": 70238208,
+        "gcSamples": 8,
+        "returned": 200,
+        "outputSha256": "b726941ac0ce7e08737502c7ebd1ffe00c8152ccb4d375d2068a2e9d87220d2b"
+      },
+      "after": {
+        "medianMs": 11.623000000000005,
+        "timingSamplesMs": [11.727374999999995, 11.623000000000005, 11.340250000000026],
+        "elapsedMs": 11.655291000000005,
+        "heapBaselineBytes": 24676824,
+        "sampledHeapPeakBytes": 28172176,
+        "sampledHeapPeakDeltaBytes": 3495352,
+        "heapEndDeltaBytes": 3495352,
+        "rssEndDeltaBytes": 868352,
+        "gcSamples": 0,
+        "returned": 200,
+        "outputSha256": "b726941ac0ce7e08737502c7ebd1ffe00c8152ccb4d375d2068a2e9d87220d2b"
+      }
+    },
+    {
+      "order": "ties",
+      "events": 100000,
+      "limit": 200,
+      "before": {
+        "medianMs": 127.461625,
+        "timingSamplesMs": [127.461625, 130.151291, 125.26008399999998],
+        "elapsedMs": 128.72033299999998,
+        "heapBaselineBytes": 28280704,
+        "sampledHeapPeakBytes": 70589968,
+        "sampledHeapPeakDeltaBytes": 42309264,
+        "heapEndDeltaBytes": 25011168,
+        "rssEndDeltaBytes": 47546368,
+        "gcSamples": 6,
+        "returned": 200,
+        "outputSha256": "8e039ee17b0cf171952f7b095890a84b7117f0319e7351a13b7b187ce7cffb86"
+      },
+      "after": {
+        "medianMs": 22.147166,
+        "timingSamplesMs": [22.184833999999995, 21.855874999999997, 22.147166],
+        "elapsedMs": 22.135042,
+        "heapBaselineBytes": 24337720,
+        "sampledHeapPeakBytes": 42321008,
+        "sampledHeapPeakDeltaBytes": 17983288,
+        "heapEndDeltaBytes": 17983288,
+        "rssEndDeltaBytes": 1802240,
+        "gcSamples": 0,
+        "returned": 200,
+        "outputSha256": "8e039ee17b0cf171952f7b095890a84b7117f0319e7351a13b7b187ce7cffb86"
+      }
+    },
+    {
+      "order": "shuffled",
+      "events": 100000,
+      "limit": 0,
+      "before": {
+        "medianMs": 372.100709,
+        "timingSamplesMs": [368.327167, 372.100709, 372.753916],
+        "elapsedMs": 373.012208,
+        "heapBaselineBytes": 28280040,
+        "sampledHeapPeakBytes": 79963096,
+        "sampledHeapPeakDeltaBytes": 51683056,
+        "heapEndDeltaBytes": 25088296,
+        "rssEndDeltaBytes": 70303744,
+        "gcSamples": 8,
+        "returned": 0,
+        "outputSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "after": {
+        "medianMs": 0.0036249999999995453,
+        "timingSamplesMs": [0.0037920000000042364, 0.0029169999999965057, 0.0036249999999995453],
+        "elapsedMs": 0.002666000000004942,
+        "heapBaselineBytes": 24281448,
+        "sampledHeapPeakBytes": 24422640,
+        "sampledHeapPeakDeltaBytes": 141192,
+        "heapEndDeltaBytes": 141192,
+        "rssEndDeltaBytes": 262144,
+        "gcSamples": 0,
+        "returned": 0,
+        "outputSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  ]
+}

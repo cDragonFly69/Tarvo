@@ -1,6 +1,8 @@
 import type { AgentTokenDay } from '../reporting/token-usage/agent-token-usage'
+import type { UsageLogProvider } from '../../../shared/agent-usage/analytics/usage-log-types'
 import type { AgentTokenProvider } from '../../../shared/telemetry/schemas/telemetry-agent-token-usage-schema'
 import type { UsageScanWorktreeRef } from './usage-provider-contract'
+import type { UsageScanProjectionBasis } from '../scan-worker/usage-scan-projection'
 import type {
   UsageCacheSplitRequest,
   UsageCacheSplitResult,
@@ -22,12 +24,17 @@ export type UsageProviderStoreState<SourceKey extends string> = {
   scanState: UsageProviderScanState
 } & Record<SourceKey, unknown[]>
 
+export type UsageProviderStoreProjection<
+  State extends { sessions: unknown[]; dailyAggregates: unknown[] }
+> = Pick<State, 'sessions' | 'dailyAggregates'> & { basis?: UsageScanProjectionBasis }
+
 export type UsageProviderStoreLifecycleConfig<
   SourceKey extends string,
   State extends UsageProviderStoreState<SourceKey>,
   DataPresenceKey extends string
 > = {
   logTag: string
+  usageLogProvider?: UsageLogProvider
   resolveCacheFile: () => string
   createDefaultState: () => State
   normalizeState: (state: State) => State
@@ -47,8 +54,9 @@ export type UsageProviderStoreLifecycleConfig<
   }
   scan: (
     worktrees: UsageScanWorktreeRef[],
-    sourceCache: UsageSourceCacheRef
-  ) => Promise<Pick<State, 'sessions' | 'dailyAggregates'>>
+    sourceCache: UsageSourceCacheRef,
+    previous?: UsageProviderStoreProjection<State>
+  ) => Promise<UsageProviderStoreProjection<State>>
   splitCacheFile: (request: UsageCacheSplitRequest) => Promise<UsageCacheSplitResult>
 }
 

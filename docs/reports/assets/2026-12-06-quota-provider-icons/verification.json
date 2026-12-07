@@ -1,0 +1,19 @@
+{
+  "sourceFiles": 3,
+  "productionFiles": 2,
+  "sourceHashMatches": 3,
+  "hoverScenariosPassed": 8,
+  "gate": {
+    "passed": false,
+    "checks": 31,
+    "passedChecks": 17,
+    "failedChecks": 14,
+    "elapsedSeconds": 41.3,
+    "format": "passed",
+    "lint": "passed",
+    "typecheck": "passed: node, web"
+  },
+  "browserClosed": true,
+  "ownedFixtureServerClosed": true,
+  "installedAppChanged": false
+}

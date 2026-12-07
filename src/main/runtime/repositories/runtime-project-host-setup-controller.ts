@@ -29,6 +29,7 @@ import { SshHostNotServedError } from '../../providers/ssh-host-not-served-error
 import { runWorktreeChangeInvalidators } from '../../ipc/worktrees/listing/worktree-change-invalidators'
 import { prepareLocalWorktreeRootForRepo } from '../../workspaces/creation/worktree-root-preparation'
 import { updateProjectHostSetupWithProvenKind } from '../../workspaces/catalog/folder-repo-git-conversion'
+import { resolveProjectHostSetupPathUpdate } from '../../workspaces/catalog/repo-path-update'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
 import { readAllWorktreeMetaForRepo } from '../../persistence/host-qualified-worktree-meta'
 import { readCurrentGitRemoteIdentity } from '../../workspaces/catalog/repo-git-remote-identity'
@@ -180,23 +181,27 @@ export class RuntimeProjectHostSetupController {
     updateProjectHostSetup: NonNullable<RuntimeStore['updateProjectHostSetup']>,
     args: ProjectHostSetupUpdateArgs
   ): Promise<ProjectHostSetupUpdateResult> {
+    const resolvedArgs = await resolveProjectHostSetupPathUpdate(store, args, true)
     const result = await updateProjectHostSetupWithProvenKind(
       store,
       (setupArgs) => {
         assertWslMoveHostSetupIdWritable(store, setupArgs)
         return updateProjectHostSetup(setupArgs)
       },
-      args,
+      resolvedArgs,
       true
     )
     if (!result) {
       throw new Error(`Project host setup not found: ${args.setupId}`)
     }
-    if ('worktreeBasePath' in args.updates && result.repo) {
+    if (
+      ('worktreeBasePath' in resolvedArgs.updates || 'path' in resolvedArgs.updates) &&
+      result.repo
+    ) {
       void prepareLocalWorktreeRootForRepo(store, result.repo)
       invalidateAuthorizedRootsCache()
     }
-    if (result.repo && ('path' in args.updates || 'kind' in args.updates)) {
+    if (result.repo && ('path' in resolvedArgs.updates || 'kind' in resolvedArgs.updates)) {
       this.retireRepoCatalog(result.repo.id)
     }
     this.deps.invalidateResolvedWorktrees()

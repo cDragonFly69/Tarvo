@@ -1,0 +1,1 @@
+src/main/antigravity/native-account-service.ts:322:2: error eslint(max-lines): File has too many lines (302). help: Maximum allowed is 300.

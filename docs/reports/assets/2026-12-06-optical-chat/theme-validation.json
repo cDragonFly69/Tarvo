@@ -1,0 +1,128 @@
+{
+  "capturedAt": "2026-12-06T10:54:40.059860+00:00",
+  "head": "da337b1a0415fe055571f804b9e86a3881adceac",
+  "validate": {
+    "ok": true,
+    "result": {
+      "path": "/Users/dragonfly/codeproject/Tavro/resources/plugins/launch/local.tavro-optical-themes",
+      "file": "/Users/dragonfly/codeproject/Tavro/resources/plugins/launch/local.tavro-optical-themes/tavro-plugin.json",
+      "kind": "plugin",
+      "valid": true,
+      "errors": [],
+      "plugin": {
+        "pluginKey": "local.optical-studio",
+        "name": "Tavro Optical Themes",
+        "version": "1.0.0",
+        "needsApproval": false,
+        "grants": {
+          "execution": "data",
+          "executionDescription": "Content only (themes, icons, syntaxes, translations); nothing runs.",
+          "capabilities": [],
+          "contributions": [
+            {
+              "kind": "themes",
+              "name": "Optical · Slate Night"
+            },
+            {
+              "kind": "themes",
+              "name": "Optical · Ember Night"
+            },
+            {
+              "kind": "themes",
+              "name": "Optical · Frost Day"
+            },
+            {
+              "kind": "themes",
+              "name": "Optical · Linen Day"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "installedPlugin": {
+    "pluginKey": "local.optical-studio",
+    "consentFingerprint": "sha256-T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+    "name": "Tavro Optical Themes",
+    "version": "1.0.0",
+    "publisher": "local",
+    "description": "Four original quiet optical palettes with local geometric wallpapers for Tavro.",
+    "execution": "data",
+    "types": ["app-theme"],
+    "license": "MIT",
+    "status": "idle",
+    "needsReconsent": false,
+    "isDev": false,
+    "official": false,
+    "bundled": false,
+    "capabilities": [],
+    "panels": [],
+    "customEditors": [],
+    "newFiles": [],
+    "fonts": [],
+    "commands": [],
+    "statusBarItems": [],
+    "hooks": [],
+    "hasWorker": false,
+    "mcpServers": [],
+    "vmRecipes": [],
+    "restarts": 0,
+    "source": {
+      "kind": "local-path",
+      "reference": "/Users/dragonfly/codeproject/Tavro/resources/plugins/launch/local.tavro-optical-themes",
+      "resolvedCommit": null,
+      "contentHash": "2508b278564649428fe2c3ad15bb2c93bb03c878510c9c4fe985d982b3e61607"
+    }
+  },
+  "contrastRatios": {
+    "ember-night": {
+      "body": 15.5,
+      "muted": 6.54,
+      "primary": 9.66,
+      "popover": 14.15
+    },
+    "frost-day": {
+      "body": 13.09,
+      "muted": 4.56,
+      "primary": 6.88,
+      "popover": 14.3
+    },
+    "linen-day": {
+      "body": 12.52,
+      "muted": 4.83,
+      "primary": 6.52,
+      "popover": 13.51
+    },
+    "slate-night": {
+      "body": 15.95,
+      "muted": 6.92,
+      "primary": 7.56,
+      "popover": 14.53
+    }
+  },
+  "contrastMinimum": 4.5,
+  "backgrounds": {
+    "format": "PNG",
+    "width": 1280,
+    "height": 800,
+    "maxBytes": 31575
+  },
+  "installResult": {
+    "ok": true,
+    "pluginKey": "local.optical-studio",
+    "approval": "content-only",
+    "contentHash": "2508b278564649428fe2c3ad15bb2c93bb03c878510c9c4fe985d982b3e61607"
+  },
+  "initialInstallFailure": {
+    "code": "plugin_blocked",
+    "reason": "tavro- is reserved for official plugin ids",
+    "resolution": "Corrected original plugin id to optical-studio using public naming contract; normal installer accepted it."
+  },
+  "selection": {
+    "applied": false,
+    "reason": "CLI has no global settings update command",
+    "dark": "plugin:local.optical-studio/slate-night",
+    "light": "plugin:local.optical-studio/frost-day"
+  },
+  "scope": "Manifest, content safety, image dimensions, text contrast and running plugin list; no full app rendering claim."
+}

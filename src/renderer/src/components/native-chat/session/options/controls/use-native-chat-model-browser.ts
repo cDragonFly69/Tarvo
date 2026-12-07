@@ -19,6 +19,13 @@ import {
   type ModelRouteClientApp
 } from './use-antigravity-provider-sources'
 
+function providerMatchesBrand(provider: CcSwitchProvider, brand: NativeChatModelBrand): boolean {
+  if (nativeChatModelBrand(provider.name) === brand) {
+    return true
+  }
+  return provider.models.some((model) => nativeChatModelBrand(model.id, model.label) === brand)
+}
+
 function collectConfiguredBrands(input: {
   currentApp?: ModelRouteClientApp
   currentModel?: string
@@ -68,16 +75,16 @@ export function useNativeChatModelBrowser(
   const selectedClient = browse?.app ?? currentClient
   const browsingCurrent = selectedClient === currentClient
   const alternateApp: CcSwitchApp = control.app === 'claude' ? 'codex' : 'claude'
-  const alternateCatalog = useCcSwitchProviders(
-    (control.available || currentClient === 'antigravity') && open ? alternateApp : undefined
-  )
+  const alternateCatalog = useCcSwitchProviders(open ? alternateApp : undefined)
+  const codexCatalog = useCcSwitchProviders(!control.available && open ? 'codex' : undefined)
   const antigravityCatalog = useAntigravityProviderSources(open)
+  const activeProviders = !control.available ? codexCatalog.providers : control.providers
   const availableBrands = useMemo(
     () =>
       collectConfiguredBrands({
         currentApp: currentClient,
         currentModel,
-        providers: control.providers,
+        providers: activeProviders,
         alternateApp,
         alternateProviders: alternateCatalog.providers,
         antigravityProviders: antigravityCatalog.providers
@@ -85,7 +92,7 @@ export function useNativeChatModelBrowser(
     [
       currentClient,
       currentModel,
-      control.providers,
+      activeProviders,
       alternateApp,
       alternateCatalog.providers,
       antigravityCatalog.providers
@@ -95,7 +102,7 @@ export function useNativeChatModelBrowser(
   const catalogApp: CcSwitchApp | undefined =
     selectedClient === 'antigravity' ? undefined : selectedClient
   const catalog = useOfficialModelCatalog(
-    control.available ? catalogApp : undefined,
+    catalogApp,
     browse?.brand ??
       (currentBrand === 'other' && selectedClient ? clientModelBrand(selectedClient) : currentBrand)
   )
@@ -115,22 +122,37 @@ export function useNativeChatModelBrowser(
       })
       return
     }
-    if (selectedClient) {
-      const targetApp: ModelRouteClientApp =
-        selectedClient === 'antigravity' && brand !== 'google'
-          ? (control.app ?? 'codex')
-          : selectedClient
-      setBrowse({
-        app: targetApp,
-        providerId:
-          browse && browse.app === targetApp
-            ? browse.providerId
-            : targetApp === control.app
-              ? control.selection?.route?.providerId
-              : undefined,
-        brand
-      })
+    const primaryApp: CcSwitchApp = control.app ?? 'codex'
+    const currentProviderId =
+      browse && browse.app === primaryApp ? browse.providerId : control.selection?.route?.providerId
+    const currentProvider = activeProviders.find((entry) => entry.id === currentProviderId)
+    if (currentProvider && providerMatchesBrand(currentProvider, brand)) {
+      setBrowse({ app: primaryApp, providerId: currentProvider.id, brand })
+      return
     }
+    const primaryMatch = activeProviders.find((entry) => providerMatchesBrand(entry, brand))
+    if (primaryMatch) {
+      setBrowse({ app: primaryApp, providerId: primaryMatch.id, brand })
+      return
+    }
+    const alternateMatch = alternateCatalog.providers.find((entry) =>
+      providerMatchesBrand(entry, brand)
+    )
+    if (alternateMatch) {
+      setBrowse({ app: alternateApp, providerId: alternateMatch.id, brand })
+      return
+    }
+    if (!currentClient && brand === currentBrand) {
+      setBrowse(null)
+      return
+    }
+    const fallbackApp: CcSwitchApp =
+      brand === clientModelBrand(alternateApp) ? alternateApp : primaryApp
+    setBrowse({
+      app: fallbackApp,
+      providerId: fallbackApp === primaryApp ? currentProviderId : undefined,
+      brand
+    })
   }
   const selectSource = async (
     target: NativeChatSourceBrowse,
@@ -160,7 +182,8 @@ export function useNativeChatModelBrowser(
   const startSelectedChat = async (
     value: string,
     supplier: CcSwitchProvider | undefined,
-    routeFor: (model: string, provider: CcSwitchProvider, app: CcSwitchApp) => CcSwitchRoute
+    routeFor: (model: string, provider: CcSwitchProvider, app: CcSwitchApp) => CcSwitchRoute,
+    effort?: string
   ) => {
     if (!selectedClient) {
       return
@@ -175,21 +198,25 @@ export function useNativeChatModelBrowser(
       selectedClient,
       supplier && !isAgy ? routeFor(value, supplier, selectedClient) : null,
       value,
-      agyId
+      agyId,
+      effort
     )
   }
   const providers =
     selectedClient === 'antigravity'
       ? antigravityCatalog.providers
-      : selectedClient === control.app
-        ? control.providers
-        : alternateCatalog.providers
+      : selectedClient === 'codex' && !control.available
+        ? codexCatalog.providers
+        : selectedClient === control.app
+          ? control.providers
+          : alternateCatalog.providers
   return {
     browse,
     setBrowse,
     selectedClient,
     browsingCurrent,
     alternateCatalog,
+    codexCatalog,
     antigravityCatalog,
     catalog,
     providers,

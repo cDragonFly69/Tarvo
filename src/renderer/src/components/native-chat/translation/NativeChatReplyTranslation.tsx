@@ -6,7 +6,7 @@ import { createNonSecureContextUuid } from '../../../../../shared/identifiers/no
 import type {
   IncomingTranslationRequest,
   TranslationResult
-} from '../../../../../shared/dravion-tools/chat-translation-contract'
+} from '../../../../../shared/tavro-tools/chat-translation-contract'
 import { NativeChatMarkdown } from '../markdown/NativeChatMarkdown'
 import { useNativeChatDisclosure } from '../messages/disclosure/native-chat-disclosure-store'
 import {

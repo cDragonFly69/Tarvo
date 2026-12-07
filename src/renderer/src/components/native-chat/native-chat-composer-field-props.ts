@@ -1,4 +1,5 @@
 import type { NativeChatComposerInput } from './composer/editor/native-chat-composer-input'
+import type { NativeChatComposerResume } from './composer/native-chat-composer-types'
 import type { useImeEnterGestureOwnership } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import type { ComposerAutocomplete } from '../../../../shared/native-chat/input/composer/native-chat-composer-autocomplete'
 import type { NativeChatPickerItem } from '../../../../shared/native-chat/input/composer/native-chat-picker-items'
@@ -46,6 +47,8 @@ export type NativeChatComposerFieldProps = {
   /** Why the send button is disabled, when the user can do something about it. */
   sendBlockedReason?: string | null
   isWorking: boolean
+  /** True when an interactive question or approval card is awaiting the user's reply. */
+  awaitingQuestion?: boolean
   /** The draft holds text or images, so Send takes Stop's place while the agent works. */
   hasDraft?: boolean
   /** While the agent works: what Cmd/Ctrl+Enter would do instead of a plain send, when it differs. */
@@ -80,6 +83,7 @@ export type NativeChatComposerFieldProps = {
   steerPreview?: NativeChatSteerChordPreview | null
   onSteerPreview?: () => void
   onStop?: () => void
+  resume?: NativeChatComposerResume
   sessionOptionsSurface: SessionOptionsSurface | null
   sessionOptionsSnapshot: SessionOptionDescriptor[]
   contextUsage?: NativeChatContextUsageSummary | null

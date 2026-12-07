@@ -1,0 +1,28 @@
+{
+  "startedUtc": "2026-12-04T03:39:23.057721+00:00",
+  "finishedUtc": "2026-12-04T03:39:25.766102+00:00",
+  "command": [
+    "timeout",
+    "60",
+    "pnpm",
+    "test",
+    "src/main/codex/structured/catalog/codex-quota-reserve.test.ts",
+    "src/main/codex/structured/session-lifecycle/codex-quota-protection.test.ts",
+    "src/shared/native-chat/transcript/continuation/native-chat-paused-turn.test.ts",
+    "--maxWorkers=2"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 2.708,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

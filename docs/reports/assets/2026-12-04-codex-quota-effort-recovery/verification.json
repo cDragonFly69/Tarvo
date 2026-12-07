@@ -1,0 +1,36 @@
+{
+  "head": "8e3e73da8efeae274997305f2f91cbd9254aadb9",
+  "tests": {
+    "files": 2,
+    "passed": 11,
+    "exitCode": 0,
+    "timeoutSeconds": 60
+  },
+  "lint": {
+    "exitCode": 0,
+    "scope": [
+      "src/main/codex/structured/catalog/codex-quota-reserve.ts",
+      "src/main/codex/structured/catalog/codex-quota-reserve.test.ts",
+      "src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPopover.tsx"
+    ]
+  },
+  "gate": {
+    "command": "pnpm check:changed --base=HEAD",
+    "changedFiles": 713,
+    "checks": 46,
+    "failed": 26,
+    "exitCode": 1,
+    "elapsedSeconds": 88.1,
+    "note": "共享工作区包含大量既有未提交修改；失败涉及迁移 ratchet、国际化、导入边界及其他文件。未宣称全仓通过。"
+  },
+  "diagnosis": {
+    "observedError": "Codex account type could not be verified.",
+    "hypothesis": "账号读取期间的 account/updated 会改变 revision，原实现直接拒绝。回归测试复现并验证自动重读。",
+    "effort": "同来源换模型曾清除显式等级；现在保留目标模型支持的等级。尚未复现用户所有 max 跳变场景。"
+  },
+  "sha256": {
+    "src/main/codex/structured/catalog/codex-quota-reserve.ts": "462e7b6603a1fe6d192d81610715a7767d17250e915ab6f3ec0a3403ea4e21a8",
+    "src/main/codex/structured/catalog/codex-quota-reserve.test.ts": "dead2bcb7d87c124f088406a857fb80c837d9c2847e6ad7a8d7c202f88e5b155",
+    "src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPopover.tsx": "c0deb317dc5e521f322e12033e5f359893e3888e93d695cb8e0b451cc08e08bf"
+  }
+}

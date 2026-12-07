@@ -22,9 +22,10 @@ export function startCodeServerProcess(
   signal: AbortSignal,
   onExit: () => void,
   sessionId: string,
-  socketPath: string
+  socketPath: string,
+  port = 0
 ): CodeServerProcess {
-  const args = codeServerArguments(runtime, root, sessionId, socketPath)
+  const args = codeServerArguments(runtime, root, sessionId, socketPath, port)
   const child: ChildProcess = spawnProcess({
     program: runtime.program,
     args: [runtime.supervisorEntry, ...args],
@@ -90,9 +91,21 @@ export function startCodeServerProcess(
         return
       }
       output = `${output}${chunk.toString()}`.slice(-MAX_START_OUTPUT)
+      if (port && output.includes('EADDRINUSE')) {
+        finish(
+          new Error(
+            `The saved Code workspace address 127.0.0.1:${port} is in use. Close the other Code window or release this port, then retry.`
+          )
+        )
+        return
+      }
       const match = /HTTP server listening on (http:\/\/127\.0\.0\.1:(\d+))\b/.exec(output)
       if (match && Number(match[2]) > 0 && Number(match[2]) <= 65_535) {
-        finish(match[1])
+        finish(
+          port && Number(match[2]) !== port
+            ? new Error('The Code workspace address changed unexpectedly.')
+            : match[1]
+        )
       }
     }
     child.stdout?.on('data', receive)

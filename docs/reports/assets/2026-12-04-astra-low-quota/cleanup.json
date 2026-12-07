@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-04T02:54:08.002007+00:00",
+  "sourceCredentialsMatch": {
+    "refresh_token": true,
+    "id_token": true
+  },
+  "runtimeOpenFileCheck": {
+    "command": "lsof -t +d <isolated-runtime>",
+    "exitCode": 1,
+    "reportedPids": [],
+    "stderrPresent": false
+  },
+  "modelRunExitCode": 1,
+  "modelRunExitReason": "Observed quota stop threshold reached",
+  "isolatedRuntimeRemoved": true,
+  "temporaryCredentialsRemoved": true,
+  "browserStarted": false,
+  "appInstalledOrStarted": false
+}

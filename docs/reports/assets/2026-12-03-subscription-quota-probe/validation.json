@@ -1,0 +1,29 @@
+{
+  "targetedLint": "passed",
+  "typeAwareLint": "passed",
+  "rescoredAnswers": 4,
+  "rescoringMatches": true,
+  "uniqueModelResponses": 8,
+  "retainedQuotaReadings": 16,
+  "pythonSyntax": "passed",
+  "reportLinks": "passed",
+  "gitDiffCheck": "passed",
+  "gate": {
+    "command": "timeout 900 pnpm check:changed --base=HEAD --timeout=1 --maxWorkers=2",
+    "exitCode": 1,
+    "durationSeconds": 47.7,
+    "changedFiles": 236,
+    "checks": 42,
+    "failedChecks": 25,
+    "relatedTests": {
+      "passed": 82,
+      "failed": 5,
+      "filesPassed": 17,
+      "filesFailed": 3
+    },
+    "failureSummary": "✗ 25 of 42 check(s) failed in 47.7s: format, oxlint, agent-status-map-ratchet, typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals), changed-code quality, daemon-blocking-call-ratchet, layout-writer-ratchets, legacy-relay-fence-ratchet, main-sync-fs-ratchet, main-blocking-api-ratchet, unit tests, max-lines-ratchet, recurring-timer-ratchet, main-sync-spawn-ratchet, repo-host-read-ratchet, workspace-record-read-ratchet, zod-prefer-lazy-ratchet, localization coverage, main-blocking-helper-ratchet, localization catalogs, test file runners, dead design-system classes, import boundaries, react-compiler-compat-ratchet, localization extraction",
+    "ownFileMentions": [],
+    "rawOutputSha256": "95b77202ef6e5de6b1ad8a7cbdfff23cc93749272c5121a0be3c3c6ccb97763e",
+    "scope": "Shared workspace gate; no failures named this experiment script or report. Existing and other-session updater, UI, import-boundary, localization and test failures remain."
+  }
+}

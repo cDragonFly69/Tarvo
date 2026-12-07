@@ -12,6 +12,14 @@ import type { AntigravityUsageLaunchResolver } from '../providers/antigravity/an
 
 export type { AntigravityUsageLaunchResolver }
 
+export type AntigravityUsageAccountsResolver = (signal: AbortSignal) => Promise<{
+  activeAccountId: string | null
+  accounts: {
+    id: string
+    readUsage: (signal: AbortSignal) => Promise<ProviderRateLimits>
+  }[]
+}>
+
 export type InactiveCodexHome =
   | { kind: 'ready'; managedHomePath: string; backendUsageOnly?: boolean }
   | { kind: 'skip' }
@@ -82,11 +90,11 @@ export type ActiveWindowRefreshPlan =
   | { kind: 'full' }
   | { kind: 'providers'; providers: ActiveRateLimitProvider[] }
 
-// Informational Claude quota has a tight endpoint budget; prefer recent snapshots to 429s.
-export const DEFAULT_POLL_MS = 15 * 60 * 1000
+// Poll every 60s while focused and refetch on focus after 30s; Retry-After still gates 429s.
+export const DEFAULT_POLL_MS = 60 * 1000
 export const MIN_POLL_MS = 30 * 1000 // Bound renderer input to avoid tight polling loops.
 export const MAX_POLL_MS = 2_147_483_647 // Max safe setInterval delay before Node clamps back to 1ms.
-export const MIN_REFETCH_MS = 5 * 60 * 1000
+export const MIN_REFETCH_MS = 30 * 1000
 export const ACTIVE_FAILURE_REFETCH_MS = MIN_POLL_MS
 // Back off persistent failures up to poll cadence instead of repeatedly hitting the 30s floor.
 export const MAX_ACTIVE_FAILURE_REFETCH_MS = DEFAULT_POLL_MS

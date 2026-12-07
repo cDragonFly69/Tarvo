@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-03T15:55:21.663270+00:00",
+  "modelRunExitCode": 0,
+  "isolatedRuntimeRemoved": true,
+  "temporaryCredentialsRemoved": true,
+  "runtimeOpenFileCheck": {
+    "command": "lsof -t +d <isolated-runtime>",
+    "exitCode": 1,
+    "reportedPids": []
+  },
+  "browserStarted": false,
+  "appInstalledOrStarted": false
+}

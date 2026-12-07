@@ -1,3 +1,5 @@
+import { normalizeProfileAvatarUrl } from '../../shared/tavro-profiles/profile-avatar-url'
+
 const MAX_CREDENTIAL_BYTES = 64 * 1024
 
 function invalidCredential(): Error {
@@ -50,6 +52,7 @@ export type AntigravityCredentialIdentity = {
   issuer: 'https://accounts.google.com'
   subject: string
   email: string | null
+  avatarUrl?: string | null
 }
 
 export function readGoogleIdentityClaims(claims: unknown): AntigravityCredentialIdentity | null {
@@ -62,7 +65,10 @@ export function readGoogleIdentityClaims(claims: unknown): AntigravityCredential
     email:
       claims.email_verified === true && typeof claims.email === 'string' && claims.email.trim()
         ? claims.email
-        : null
+        : null,
+    ...(Object.hasOwn(claims, 'picture')
+      ? { avatarUrl: normalizeProfileAvatarUrl(claims.picture) ?? null }
+      : {})
   }
 }
 
@@ -92,21 +98,53 @@ export type AntigravityNativeCredential = {
   identity: AntigravityCredentialIdentity | null
   accessToken: string
   refreshToken: string | null
+  planType?: string | null
+}
+
+function normalizePlanTier(value: unknown): string | null {
+  if (typeof value !== 'string') {
+    return null
+  }
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : null
+}
+
+export function extractAntigravityPlanType(contents: string): string | null {
+  if (Buffer.byteLength(contents) > MAX_CREDENTIAL_BYTES) {
+    return null
+  }
+  try {
+    const value: unknown = JSON.parse(contents)
+    if (!isRecord(value)) {
+      return null
+    }
+    return normalizePlanTier(value.tier_display_name) ?? normalizePlanTier(value.user_tier)
+  } catch {
+    return null
+  }
 }
 
 export function projectAntigravityNativeCredential(
   contents: string,
-  token: { authMethod: string; accessToken: string; refreshToken: string | null; idToken: unknown }
+  token: {
+    authMethod: string
+    accessToken: string
+    refreshToken: string | null
+    idToken: unknown
+    planType?: string | null
+  }
 ): AntigravityNativeCredential {
   if (Buffer.byteLength(contents) > MAX_CREDENTIAL_BYTES || !token.accessToken.trim()) {
     throw invalidCredential()
   }
+  const planType = normalizePlanTier(token.planType)
   return {
     contents,
     authMethod: token.authMethod,
     identity: readIdentity(token.idToken),
     accessToken: token.accessToken,
-    refreshToken: token.refreshToken || null
+    refreshToken: token.refreshToken || null,
+    ...(planType ? { planType } : {})
   }
 }
 
@@ -140,6 +178,7 @@ export function parseAntigravityNativeCredential(contents: string): AntigravityN
     idToken: value.id_token ?? token.id_token,
     accessToken: token.access_token,
     refreshToken:
-      typeof token.refresh_token === 'string' && token.refresh_token ? token.refresh_token : null
+      typeof token.refresh_token === 'string' && token.refresh_token ? token.refresh_token : null,
+    planType: normalizePlanTier(value.tier_display_name) ?? normalizePlanTier(value.user_tier)
   })
 }

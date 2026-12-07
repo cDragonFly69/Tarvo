@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import type { ClaudeUsageSnapshot } from '../../../../shared/agent-usage/analytics/claude-usage-types'
 import type { CodexUsageSnapshot } from '../../../../shared/agent-usage/analytics/codex-usage-types'
 import type { OpenCodeUsageSnapshot } from '../../../../shared/agent-usage/analytics/opencode-usage-types'
@@ -14,6 +15,7 @@ export function buildUsageModelRows(
   input: {
     claude: ClaudeUsageSnapshot['modelBreakdown']
     codex: CodexUsageSnapshot['modelBreakdown']
+    antigravity?: CodexUsageSnapshot['modelBreakdown']
     opencode: OpenCodeUsageSnapshot['modelBreakdown']
     muse: MuseUsageSnapshot['modelBreakdown']
   },
@@ -49,6 +51,17 @@ export function buildUsageModelRows(
       tokens: row.totalTokens,
       estimatedCostUsd: row.estimatedCostUsd,
       hasInferredPricing: row.hasInferredPricing
+    })),
+    ...(input.antigravity ?? []).map((row) => ({
+      ...modelUsageHistory('antigravity', row),
+      key: `antigravity:${row.key}`,
+      records: row.events,
+      label: row.label,
+      providerId: 'antigravity' as const,
+      tokenBreakdown: inputTokenBreakdown(row),
+      tokens: row.totalTokens,
+      estimatedCostUsd: row.estimatedCostUsd,
+      hasInferredPricing: false
     })),
     ...input.opencode.map((row) => ({
       ...modelUsageHistory('opencode', row),
@@ -86,4 +99,17 @@ export function buildUsageModelRows(
         ? (right.estimatedCostUsd ?? -1) - (left.estimatedCostUsd ?? -1)
         : right.tokens - left.tokens
     )
+}
+
+export function useUsageModelRows(
+  input: Parameters<typeof buildUsageModelRows>[0],
+  providerFilter: UsageProviderSelection,
+  metric: UsageDisplayMetric
+) {
+  const { claude, codex, opencode, muse, antigravity } = input
+  return useMemo(
+    () =>
+      buildUsageModelRows({ claude, codex, opencode, muse, antigravity }, providerFilter, metric),
+    [claude, codex, opencode, muse, antigravity, providerFilter, metric]
+  )
 }

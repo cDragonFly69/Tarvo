@@ -1,0 +1,20 @@
+{
+  "reportLinksValid": true,
+  "testedSourcesUnchanged": true,
+  "dependenciesRecovered": true,
+  "lockAndManifestsUnchanged": true,
+  "fixtureServerStopped": true,
+  "artifacts": {
+    "configuration.dark.png": "c97c49f058f79ea725cc674a038197f1441084cb8b2590d918a9804b3c1d4767",
+    "configuration.light.png": "4039dc3aed76eb86b76b0ca2c18cd694967d739e7699dcc4f4777352c0c002d6",
+    "configuration.narrow.dark.png": "00e67c4bdf303c22153970b6f5e3179609571e4c4f011d6f5bbbf5746a94abd8",
+    "copy-verification.json": "40768629236e38c5bad949297b825dc8a8ebb1985589062a488f8dff4af61f45",
+    "network-probe.json": "41e93cac05ded624cfbd5485cf0f363570b5fe490d76f772d287c5e6dbcd9153",
+    "rate-limit.dark.png": "7cfc222dadbbbdc2ae5b412df46c1af923d32dd2373ef0a3f8eac1c931e1efe1",
+    "rate-limit.light.png": "fd15c8fb48cf5ba014d98ac0fed319d2fa2a1289251ed95621af3eacff880cda",
+    "restore-during-rate-limit.dark.png": "5c5cbe3e0cf0f1f0a35197b1709ca69b4024d9d1dc539592f6cf01e6f92e3881",
+    "run-check.py": "efaaee1726a7e14c41b2aa1c946a5f68082a86e85b97d7b04d45e743db10cb55",
+    "ui-verification.json": "680dd527e901c5c65b1ab87245c72a02f96b6df9e88a7b3d125d7de474405781",
+    "verify-ui.mjs": "8fac9408172d096aad470d6817bbd81cca15e51b28bb7bacbb43cfc40bc73cf8"
+  }
+}

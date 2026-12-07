@@ -1,0 +1,166 @@
+
+Latest source verification:
+Command: env DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer TAVRO_USER_DATA_PATH=/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-question-card-package-o41vdt7f npm_package_config_node_gyp_nodedir=/Users/dragonfly/Library/Caches/node-gyp/24.22.3 timeout 900 node config/scripts/desktop-distribution/macos/build-mac-local.mjs dir --arm64 --config.directories.output=.dravion/native-codex-cua-ego/package --config.electronDist=node_modules/electron/dist --config.mac.timestamp=none --publish never
+{
+  "startedUtc": "2026-12-04T06:58:08.559725+00:00",
+  "finishedUtc": "2026-12-04T06:58:40.501254+00:00",
+  "command": [
+    "env",
+    "DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer",
+    "TAVRO_USER_DATA_PATH=/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-question-card-package-o41vdt7f",
+    "npm_package_config_node_gyp_nodedir=/Users/dragonfly/Library/Caches/node-gyp/24.22.3",
+    "timeout",
+    "900",
+    "node",
+    "config/scripts/desktop-distribution/macos/build-mac-local.mjs",
+    "dir",
+    "--arm64",
+    "--config.directories.output=.dravion/native-codex-cua-ego/package",
+    "--config.electronDist=node_modules/electron/dist",
+    "--config.mac.timestamp=none",
+    "--publish",
+    "never"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 900,
+  "elapsedSeconds": 31.941,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+[build:mac] local update version 1.4.214-local.1796367488644.8e3e73da8efe
+  • electron-builder  version=26.15.3 os=27.2.0
+  • loaded configuration  file=/Users/dragonfly/codeproject/Dravion/config/electron-builder.config.cjs
+  • @electron/rebuild already used by electron-builder, please consider to remove excess dependency from devDependencies
+
+To ensure your native dependencies are always matched electron version, simply add script `"postinstall": "electron-builder install-app-deps" to your `package.json`
+  • detected workspace root for project using packageManager field  pm=pnpm config=pnpm@12.18.0+sha512.9d7882d5dc82147ecfc4e062aa34834e0ad0296710a1837a1115ae012127d36b7109e321ac1598a1dd0a65597681b1e99917e12ed0d749eae91187943363beb3 resolved=/Users/dragonfly/codeproject/Dravion projectDir=/Users/dragonfly/codeproject/Dravion
+[mac-sign] pinned local certificate: Apple Development: 8615085084938 (AMS33SRKPH)
+[verify-packaged-mobile-web-bundle] OK — buildId caa8110c342bcd690885ec78858fb7f9af035d67d9f6a07978e9afe1df793cce, 221 asset(s), 16564185 bytes
+[rebuild] Skipping optional Electron rebuild modules: cpu-features
+[rebuild] Forcing native rebuild for darwin-arm64.
+[rebuild] Reusing the shared node-pty build at /Users/dragonfly/Library/pnpm/store/v11/links/@/node-pty/1.1.0/856a9189a5dbee6fd1020688cc51c89eba20e8f047d74b8fb3dbcc3c1d88b8b3/node_modules/node-pty/build/tavro-napi-darwin-arm64.
+(node:34850) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Dravion/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Dravion/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  • packaging       platform=darwin arch=arm64 electron=45.4.1 appOutDir=.dravion/native-codex-cua-ego/package/mac-arm64
+  • using custom unpacked Electron distribution  electronDist=node_modules/electron/dist
+  • copying unpacked Electron  source=/Users/dragonfly/codeproject/Dravion/node_modules/electron/dist/Electron.app destination=/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Electron.app
+  • file source doesn't exist  from=/Users/dragonfly/codeproject/Dravion/out/tavrod-template
+  • file source doesn't exist  from=/Users/dragonfly/codeproject/Dravion/out/tavrod-template/node_modules
+  • file source doesn't exist  from=/Users/dragonfly/codeproject/Dravion/out/relay
+  • file source doesn't exist  from=/Users/dragonfly/codeproject/Dravion/out/relay
+  • file source doesn't exist  from=/Users/dragonfly/codeproject/Dravion/out/tavrod-template
+  • file source doesn't exist  from=/Users/dragonfly/codeproject/Dravion/out/tavrod-template/node_modules
+/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-executable-uuid-2Wejd2/Tavro: replacing existing signature
+[macos-executable-uuid] Tavro cpu 16777228: 4C4C44A8-5555-3144-A1F2-5BAF2B080485 -> 57694595-F6A7-8465-B30D-0B5FC4452625
+gyp info it worked if it ends with ok
+gyp info using node-gyp@12.4.0
+gyp info using node@24.22.3 | darwin | arm64
+gyp info find Python using Python version 3.12.10 found at "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3"
+gyp info spawn /Library/Frameworks/Python.framework/Versions/3.12/bin/python3
+gyp info spawn args [
+gyp info spawn args '/Users/dragonfly/Library/pnpm/store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp/gyp/gyp_main.py',
+gyp info spawn args 'binding.gyp',
+gyp info spawn args '-f',
+gyp info spawn args 'make',
+gyp info spawn args '-I',
+gyp info spawn args '/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-shipit-scheduling-arm64-vit1E9/build/config.gypi',
+gyp info spawn args '-I',
+gyp info spawn args '/Users/dragonfly/Library/pnpm/store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp/addon.gypi',
+gyp info spawn args '-I',
+gyp info spawn args '/Users/dragonfly/Library/Caches/node-gyp/24.22.3/include/node/common.gypi',
+gyp info spawn args '-Dlibrary=shared_library',
+gyp info spawn args '-Dvisibility=default',
+gyp info spawn args '-Dnode_root_dir=/Users/dragonfly/Library/Caches/node-gyp/24.22.3',
+gyp info spawn args '-Dnode_gyp_dir=/Users/dragonfly/Library/pnpm/store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp',
+gyp info spawn args '-Dnode_lib_file=/Users/dragonfly/Library/Caches/node-gyp/24.22.3/$(Configuration)/node.lib',
+gyp info spawn args '-Dmodule_root_dir=/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-shipit-scheduling-arm64-vit1E9',
+gyp info spawn args '-Dnode_engine=v8',
+gyp info spawn args '--depth=.',
+gyp info spawn args '--no-parallel',
+gyp info spawn args '--generator-output',
+gyp info spawn args 'build',
+gyp info spawn args '-Goutput_dir=.'
+gyp info spawn args ]
+gyp info spawn make
+gyp info spawn args [ 'BUILDTYPE=Release', '-C', 'build' ]
+  CXX(target) Release/obj.target/tavro_shipit_scheduling/shipit-scheduling.o
+  SOLINK_MODULE(target) Release/tavro_shipit_scheduling.node
+gyp info ok 
+/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app/Contents/Resources/tavro_shipit_scheduling.node: replacing existing signature
+gyp info it worked if it ends with ok
+gyp info using node-gyp@12.4.0
+gyp info using node@24.22.3 | darwin | arm64
+gyp info find Python using Python version 3.12.10 found at "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3"
+gyp info spawn /Library/Frameworks/Python.framework/Versions/3.12/bin/python3
+gyp info spawn args [
+gyp info spawn args '/Users/dragonfly/Library/pnpm/store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp/gyp/gyp_main.py',
+gyp info spawn args 'binding.gyp',
+gyp info spawn args '-f',
+gyp info spawn args 'make',
+gyp info spawn args '-I',
+gyp info spawn args '/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-menu-dead-key-arm64-2YuDj1/build/config.gypi',
+gyp info spawn args '-I',
+gyp info spawn args '/Users/dragonfly/Library/pnpm/store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp/addon.gypi',
+gyp info spawn args '-I',
+gyp info spawn args '/Users/dragonfly/Library/Caches/node-gyp/24.22.3/include/node/common.gypi',
+gyp info spawn args '-Dlibrary=shared_library',
+gyp info spawn args '-Dvisibility=default',
+gyp info spawn args '-Dnode_root_dir=/Users/dragonfly/Library/Caches/node-gyp/24.22.3',
+gyp info spawn args '-Dnode_gyp_dir=/Users/dragonfly/Library/pnpm/store/v11/links/@/node-gyp/12.4.0/a262da1c86ad1f56ec1e915dbb1d63416c12eae0d06e2b9f081d705ba09b7708/node_modules/node-gyp',
+gyp info spawn args '-Dnode_lib_file=/Users/dragonfly/Library/Caches/node-gyp/24.22.3/$(Configuration)/node.lib',
+gyp info spawn args '-Dmodule_root_dir=/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-macos-menu-dead-key-arm64-2YuDj1',
+gyp info spawn args '-Dnode_engine=v8',
+gyp info spawn args '--depth=.',
+gyp info spawn args '--no-parallel',
+gyp info spawn args '--generator-output',
+gyp info spawn args 'build',
+gyp info spawn args '-Goutput_dir=.'
+gyp info spawn args ]
+gyp info spawn make
+gyp info spawn args [ 'BUILDTYPE=Release', '-C', 'build' ]
+  CXX(target) Release/obj.target/tavro_menu_dead_key/menu-dead-key.o
+  SOLINK_MODULE(target) Release/tavro_menu_dead_key.node
+gyp info ok 
+/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app/Contents/Resources/tavro_menu_dead_key.node: replacing existing signature
+[verify-packaged-daemon-entry] OK — packaged daemon-entry loads under plain Node
+[verify-packaged-plugin-resources] OK — verified 2 bundled plugin(s)
+[verify-packaged-serve-payload] OK — 75 asset(s) unpacked
+[verify-packaged-serve-payload] OK — serve-selection entry unpacked
+/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app/Contents/Resources/agent-browser-darwin-arm64: replacing existing signature
+[packaged-tavrod-template] skipped: this build ships no tavrod template
+/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app/Contents/Resources/bin/journal-file-lock: replacing existing signature
+/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app/Contents/Resources/Tavro Computer Use.app: replacing existing signature
+/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app/Contents/MacOS/tavro-notification-status: replacing existing signature
+/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app/Contents/MacOS/tavro-keyboard-layout: replacing existing signature
+/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app/Contents/MacOS/tavro-process-footprint: replacing existing signature
+/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app/Contents/MacOS/tavro-socket-owner: replacing existing signature
+/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app/Contents/MacOS/dravion-doubao-bridge: replacing existing signature
+/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app/Contents/MacOS/tavro-provider-exec: replacing existing signature
+(node:34612) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Dravion/src/shared/archives/zip-extractor-command.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Dravion/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-executable-uuid-WXCuaY/Tavro Agents: replacing existing signature
+[macos-executable-uuid] Tavro Agents cpu 16777228: A46022D7-8AFC-36E5-83BE-0E29CC1736D4 -> 57694595-F6A7-8465-B30D-0B5FC4452625
+/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/Resources/daemon/node_modules/node-pty/build/Release/pty.node: replacing existing signature
+/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app/Contents/Resources/daemon/node_modules/node-pty/build/Release/spawn-helper: replacing existing signature
+/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app: replacing existing signature
+[verify-packaged-daemon-entry] OK — arm64 terminal host served a PTY
+[macos-terminal-host] OK — /Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app/Contents/Helpers/Tavro Agents.app (arm64, macOS 13.5+)
+  • executing custom sign  file=.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app platform=darwin type=development identityName=Apple Development: 8615085084938 (AMS33SRKPH) identityHash=A77F94A409470DB39D17639678DDAC3DB1BE6FDE provisioningProfile=none
+[mac-sign] batched signing completed in 8383ms
+  • skipped macOS notarization  reason=`notarize` options were set explicitly `false`
+

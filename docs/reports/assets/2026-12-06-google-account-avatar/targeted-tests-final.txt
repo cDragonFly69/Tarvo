@@ -1,0 +1,14 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/antigravity/native-account-profiles.test.ts src/main/antigravity/native-account-store.test.ts src/main/antigravity/native-windows-token-decode.test.ts src/renderer/src/components/native-chat/session/options/controls/use-antigravity-provider-sources.test.ts --maxWorkers=2
+(node:26601) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+
+ Test Files  4 passed (4)
+      Tests  67 passed (67)
+   Start at  17:09:06
+   Duration  5.70s (transform 81%, import 14%, tests 4%, setup 1%)
+

@@ -95,6 +95,9 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   'providerRetrying',
   /** The account hit one of the agent's usage limits, which ended the turn until it resets. */
   'usageLimitReached',
+  /** Tavro reserves the last 1% of a ChatGPT account's 5-hour or weekly quota. */
+  'usageReserveReached',
+  'usageCheckFailed',
   /** A child a Stop could not prove gone: its exit is unverifiable. Kept for rows hosts wrote. */
   'previousExitUnverifiable',
   /** The agent could not reopen the chat's saved session, so a fresh one without its memory continues it. */

@@ -1,6 +1,9 @@
 import { isIP } from 'node:net'
 import { z } from 'zod'
-import type { AgentEnvironmentAgent } from '../../shared/agent-environment/agent-environment-types'
+import type {
+  AgentEnvironmentAgent,
+  AgentEnvironmentProbeFailure
+} from '../../shared/agent-environment/agent-environment-types'
 import { waitForPromiseWithSignal } from '../../shared/concurrency/abort-signal-reason'
 import { readFetchResponseJsonWithinLimit } from '../../shared/network/fetch-response-body'
 import { cancelUnreadResponseBody } from '../lib/unread-response-body'
@@ -24,7 +27,9 @@ export type AgentEnvironmentEgress = {
 
 export type AgentEnvironmentNetwork = {
   egress: AgentEnvironmentEgress | null
+  egressFailure?: AgentEnvironmentProbeFailure
   apiStatus: number | null
+  apiFailure?: AgentEnvironmentProbeFailure
   route: MainHttpRoute
   routeSignature: string | null
   sameRoute: boolean
@@ -102,14 +107,26 @@ function anonymousFetch(agent: AgentEnvironmentAgent, client: MainHttpClient, ur
   })
 }
 
+function probeFailure(reason: unknown, responseStatus?: number): AgentEnvironmentProbeFailure {
+  if (responseStatus !== undefined && (responseStatus < 200 || responseStatus >= 300)) {
+    return { kind: 'http', status: responseStatus }
+  }
+  if (reason instanceof Error && ['TimeoutError', 'AbortError'].includes(reason.name)) {
+    return { kind: 'timeout' }
+  }
+  return { kind: responseStatus === undefined ? 'network' : 'invalidResponse' }
+}
+
 export async function checkAgentEnvironmentNetwork(
   agent: AgentEnvironmentAgent,
   client: MainHttpClient = getMainHttpClient()
 ): Promise<AgentEnvironmentNetwork> {
   const before = await resolveRoutes(agent, client)
+  let geoStatus: number | undefined
   const [geo, api] = await Promise.allSettled([
     (async () => {
       const response = await anonymousFetch(agent, client, AGENT_ENVIRONMENT_GEO_URL)
+      geoStatus = response.status
       if (!response.ok) {
         await cancelUnreadResponseBody(response)
         throw new Error(`IP location lookup returned HTTP ${response.status}.`)
@@ -128,7 +145,9 @@ export async function checkAgentEnvironmentNetwork(
   const stable = JSON.stringify(before) === JSON.stringify(after)
   return {
     egress: geo.status === 'fulfilled' ? geo.value : null,
+    egressFailure: geo.status === 'rejected' ? probeFailure(geo.reason, geoStatus) : undefined,
     apiStatus: api.status === 'fulfilled' ? api.value : null,
+    apiFailure: api.status === 'rejected' ? probeFailure(api.reason) : undefined,
     route: stable ? after.api : { kind: 'unresolved' },
     routeSignature: stable ? JSON.stringify(after) : null,
     sameRoute:

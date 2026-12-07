@@ -1,5 +1,5 @@
 /* oxlint-disable curly -- Keep the upstream pure functions for source parity. */
-// Ported from pingdotgg/t3code@34846ca8d66b90e6da7323c447e24c2631e50cf9 (MIT, Copyright 2026 T3 Tools Inc.).
+// Ported from pingdotgg/t3code@734ca3feeb356a3525439d52c8890bd5cee7f3b7 (MIT, Copyright 2026 T3 Tools Inc.).
 // See resources/licenses/t3-code/LICENSE and docs/source-provenance.md.
 import type { UsageTokenTotals } from './usage-view-types'
 import {
@@ -8,10 +8,29 @@ import {
   type ModelTotals,
   type SpeedCost
 } from './usage-view-types'
+import { formatDateTimeShort, formatHourShort } from './usage-format'
 
 import { usageMessage as msg } from './usage-messages'
 
 import type { ShareSegment } from './UsageShareBar'
+
+// A 24-hour window across spring-forward opens and closes on the same wall hour; date those two rows.
+export function breakdownHourLabel(
+  hourStart: string,
+  hours: readonly string[],
+  timeZone: string,
+  hour12: boolean,
+  locale?: string
+): string {
+  const label = (hour: string) => formatHourShort(hour, timeZone, hour12, locale)
+  const first = hours[0]
+  const last = hours.at(-1)
+  const endsCollide =
+    first !== undefined && last !== undefined && first !== last && label(first) === label(last)
+  return endsCollide && (hourStart === first || hourStart === last)
+    ? formatDateTimeShort(hourStart, timeZone, hour12, locale)
+    : label(hourStart)
+}
 
 export function sortModelsByTokens(models: readonly ModelTotals[]) {
   return models.toSorted(

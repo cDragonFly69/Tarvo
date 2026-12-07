@@ -1,0 +1,25 @@
+{
+  "startedUtc": "2026-12-06T09:50:56.115670+00:00",
+  "finishedUtc": "2026-12-06T09:50:58.686492+00:00",
+  "command": [
+    "python3",
+    "docs/reports/assets/2026-12-01-model-picker-fidelity/verify-package.py",
+    ".cache/google-avatar-app-install/package/mac-arm64/Tavro.app",
+    "docs/reports/assets/2026-12-06-google-avatar-app-install"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "DEVELOPER_DIR": "/Applications/Xcode.app/Contents/Developer"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 180,
+  "elapsedSeconds": 2.571,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

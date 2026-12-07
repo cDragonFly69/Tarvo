@@ -1,0 +1,13 @@
+{
+  "files": [
+    "src/renderer/src/components/status-bar/usage/ProviderQuotaRing.tsx",
+    "src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.tsx",
+    "src/renderer/src/components/provider-accounts/GoogleAccountAvatars.fixture.tsx"
+  ],
+  "realIndexSha256": "30b6497ddadf2bc310f069acce71c1c98b48510938cd3427f9dba4a7defacada",
+  "passed": false,
+  "base": "c229abaaee38dd92aefa11efef96c8ec07546a65",
+  "exitCode": 1,
+  "realIndexUnchanged": true,
+  "temporaryRemoved": true
+}

@@ -1,0 +1,30 @@
+{
+  "startedUtc": "2026-12-05T13:05:41.160031+00:00",
+  "finishedUtc": "2026-12-05T13:05:41.489672+00:00",
+  "command": [
+    "pnpm",
+    "exec",
+    "oxlint",
+    "src/main/code-workbench/code-server-origin.ts",
+    "src/main/code-workbench/code-server-origin.test.ts",
+    "src/main/code-workbench/code-server-runtime.ts",
+    "src/main/code-workbench/code-server-process.ts",
+    "src/main/code-workbench/code-server-session.ts",
+    "docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 0.33,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

@@ -20,7 +20,12 @@ type ClaudeNetworkLaunch = {
   settings?: unknown
 }
 
-type ClaudeSettingsAudit = (settings: Record<string, unknown>, env: Record<string, unknown>) => void
+type ClaudeSettingsSource = 'user' | 'project' | 'managed' | 'flag'
+type ClaudeSettingsAudit = (
+  settings: Record<string, unknown>,
+  env: Record<string, unknown>,
+  source: ClaudeSettingsSource
+) => void
 
 /** Auth/account routing runs first, so network policy checks the configuration Claude will actually use. */
 export function managedClaudeEnvironment<T extends NodeJS.ProcessEnv>(
@@ -67,32 +72,35 @@ export function auditClaudeLaunchSettings(
   const cwd = launch.cwd ?? process.cwd()
   const home = env.HOME || env.USERPROFILE || homedir()
   const configDir = resolve(cwd, env.CLAUDE_CONFIG_DIR || join(home, '.claude'))
-  const paths = new Set([join(configDir, 'settings.json'), join(configDir, 'settings.local.json')])
+  const paths = new Map<string, ClaudeSettingsSource>([
+    [join(configDir, 'settings.json'), 'user'],
+    [join(configDir, 'settings.local.json'), 'user']
+  ])
   for (let folder = resolve(cwd); folder !== resolve(home); folder = dirname(folder)) {
-    paths.add(join(folder, '.claude', 'settings.json'))
-    paths.add(join(folder, '.claude', 'settings.local.json'))
+    paths.set(join(folder, '.claude', 'settings.json'), 'project')
+    paths.set(join(folder, '.claude', 'settings.local.json'), 'project')
     if (folder === dirname(folder)) {
       break
     }
   }
-  paths.add(join(home, '.claude', 'managed-settings.json'))
+  paths.set(join(home, '.claude', 'managed-settings.json'), 'managed')
   const systemDir =
     process.platform === 'darwin'
       ? '/Library/Application Support/ClaudeCode'
       : process.platform === 'linux'
         ? '/etc/claude-code'
         : join(process.env.ProgramFiles || 'C:\\Program Files', 'ClaudeCode')
-  paths.add(join(systemDir, 'managed-settings.json'))
+  paths.set(join(systemDir, 'managed-settings.json'), 'managed')
   for (const path of managedSettingsFiles(join(systemDir, 'managed-settings.d'))) {
-    paths.add(path)
+    paths.set(path, 'managed')
   }
-  for (const path of paths) {
-    checkSettings(readSettingsFile(path, true), audit)
+  for (const [path, source] of paths) {
+    checkSettings(readSettingsFile(path, true), audit, source)
   }
   if (typeof launch.settings === 'string') {
     checkSettingsArgument(launch.settings, cwd, audit)
   } else {
-    checkSettings(launch.settings, audit)
+    checkSettings(launch.settings, audit, 'flag')
   }
   const command =
     launch.terminalCommand &&
@@ -142,12 +150,17 @@ function managedSettingsFiles(directory: string): string[] {
 }
 
 function checkSettingsArgument(raw: string, cwd: string, audit: ClaudeSettingsAudit): void {
-  checkSettings(
-    raw.trimStart().startsWith('{')
-      ? parseSettings(raw)
-      : readSettingsFile(resolve(cwd, raw), false),
-    audit
-  )
+  checkSettings(readClaudeLaunchSettings(raw, cwd), audit, 'flag')
+}
+
+export function readClaudeLaunchSettings(raw: string, cwd: string): Record<string, unknown> {
+  const settings = raw.trimStart().startsWith('{')
+    ? parseSettings(raw)
+    : readSettingsFile(resolve(cwd, raw), false)
+  if (!isSettingsObject(settings)) {
+    throw settingsError()
+  }
+  return settings
 }
 
 function readSettingsFile(path: string, optional: boolean): unknown {
@@ -191,7 +204,11 @@ function isSettingsObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function checkSettings(settings: unknown, audit: ClaudeSettingsAudit): void {
+function checkSettings(
+  settings: unknown,
+  audit: ClaudeSettingsAudit,
+  source: ClaudeSettingsSource
+): void {
   if (settings === undefined) {
     return
   }
@@ -202,7 +219,7 @@ function checkSettings(settings: unknown, audit: ClaudeSettingsAudit): void {
   if (!isSettingsObject(env)) {
     throw settingsError()
   }
-  audit(settings, env)
+  audit(settings, env, source)
 }
 
 function settingsError(): Error {

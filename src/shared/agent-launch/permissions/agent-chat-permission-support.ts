@@ -55,7 +55,8 @@ export const NATIVE_CHAT_AGENTS = [
   'devin',
   'codebuddy',
   'workbuddy',
-  'doubao'
+  'doubao',
+  'dsh'
 ] as const
 
 export type NativeChatAgent = (typeof NATIVE_CHAT_AGENTS)[number]
@@ -93,7 +94,8 @@ const AGENT_CHAT_PERMISSION_MODES_BY_AGENT: Record<
   codebuddy: CLAUDE_CHAT_PERMISSION_MODES,
   workbuddy: CLAUDE_CHAT_PERMISSION_MODES,
   // The client bridge handles text only and advertises no tools.
-  doubao: null
+  doubao: null,
+  dsh: ACP_CHAT_PERMISSION_MODES
 }
 
 export function isNativeChatAgent(agent: string): agent is NativeChatAgent {

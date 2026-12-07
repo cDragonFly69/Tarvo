@@ -1,0 +1,24 @@
+{
+  "startedUtc": "2026-12-05T05:19:48.660554+00:00",
+  "finishedUtc": "2026-12-05T05:19:52.050017+00:00",
+  "command": [
+    "pnpm",
+    "test",
+    "src/shared/native-chat/transcript/continuation/native-chat-paused-turn.test.ts",
+    "--maxWorkers=2"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 3.389,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

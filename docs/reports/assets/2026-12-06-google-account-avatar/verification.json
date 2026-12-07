@@ -1,0 +1,64 @@
+{
+  "node": "24.22.3",
+  "pnpm": "12.18.0",
+  "sourceFiles": 20,
+  "targetedTests": {
+    "exitCode": 0,
+    "files": 4,
+    "passed": 67,
+    "durationSeconds": 5.7,
+    "hardTimeoutSeconds": 60,
+    "log": "targeted-tests-final.txt"
+  },
+  "desktopBuild": {
+    "exitCode": 0,
+    "isolatedOutput": ".cache/google-account-avatar-build",
+    "files": 2668,
+    "entryPoints": [
+      {
+        "path": "renderer/index.html",
+        "sha256": "b8254d46318ec0cda5546c2feea32b423e9394380feb7738d56e5633604c8a26"
+      },
+      {
+        "path": "main/daemon-entry.js",
+        "sha256": "d1df2f3a40d3d31fa42c50d4571a814a35eaf45187bc1433e22795f06fb33999"
+      },
+      {
+        "path": "main/index.js",
+        "sha256": "be13028bb2e8c24ad1cf1644405d3f6cda93a9b9e23cde7536a91c75c6f4a0ad"
+      },
+      {
+        "path": "preload/index.js",
+        "sha256": "7614db5074e3e51372d434cbc27f019e4392a7b4dc80448b203bc394f93c7805"
+      },
+      {
+        "path": "renderer/code-workbench/index.html",
+        "sha256": "f0776cb46d2615f67da5835b21ee3885fe06d4d3bf86d1d27ad84dff26ebc738"
+      }
+    ]
+  },
+  "gate": {
+    "passed": false,
+    "checks": 42,
+    "passedChecks": 20,
+    "failedChecks": 22,
+    "elapsedSeconds": 103.0,
+    "typecheck": "passed: node, web, cli, bot-evals",
+    "format": "passed",
+    "lint": "passed",
+    "relatedTests": "60-second timeout"
+  },
+  "finalReview": {
+    "sourceHashMatches": 20,
+    "reportLinksChecked": 23,
+    "missingLinks": 0,
+    "addedLineWhitespaceIssues": 0,
+    "credentialPatternMatches": 0,
+    "taskOwnedProcessesRemaining": 0,
+    "reportAndEvidenceIgnoredByGit": false
+  },
+  "notes": [
+    "Concurrent quota-ring geometry changes were preserved and excluded from the avatar-only patch.",
+    "Screenshots use synthetic local artwork; live Google verification stores only redacted metadata."
+  ]
+}

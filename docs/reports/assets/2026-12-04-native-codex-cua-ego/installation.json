@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-04",
+  "cua": {
+    "version": "0.45.4",
+    "app": "/Applications/CuaDriver.app",
+    "officialArchive": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.45.4/cua-driver-rs-0.45.4-darwin-universal.tar.gz",
+    "officialDigest": "sha256:50a247dd9c802ef0d35b34f259f8bc8a50667eee488e6f5bb28a4e44b2e66e7d",
+    "downloadedSha256": "50a247dd9c802ef0d35b34f259f8bc8a50667eee488e6f5bb28a4e44b2e66e7d",
+    "signature": "codesign --verify --deep --strict passed outside sandbox",
+    "accessibility": false,
+    "screenRecording": false,
+    "mcpTools": 62,
+    "testMode": "mcp --direct, schema discovery only"
+  },
+  "egoLite": {
+    "version": "0.6.4.28",
+    "app": "/Applications/ego lite.app",
+    "officialArchive": "https://cdn.ego.app/setup/macos/arm64/egolite-fHoqgZ74bOEM.dmg",
+    "downloadedSha256": "0c8057691db0607700626e505b4aafeffb3641ed21415784e0f4a93dd0c8bc83",
+    "signature": "Developer ID Application: CITRO LABS PTE. LIMITED (JGQLC6YQYJ); codesign --verify --deep --strict passed",
+    "metadataRepair": "Removed com.apple.FinderInfo from temporary copy; did not strip quarantine or re-sign",
+    "onboarding": "pending-user",
+    "skillSourceCommit": "1d6c2e61c99f445f97c5ab1e91b47ee86f207ff9"
+  },
+  "runningTavro": "not restarted; MCP feature off in current build; next build enables host MCP",
+  "modelRequests": 0
+}

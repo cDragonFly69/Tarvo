@@ -17,6 +17,7 @@ import type {
   UsageSourceCacheRef
 } from '../cache/usage-source-cache-file'
 import { createUsageScanWorkerTransport } from './usage-scan-worker-cache-cleanup'
+import { reconcileUsageScanProjection, type UsageScanProjection } from './usage-scan-projection'
 
 // Provider-local ordering shares one worker; LazyWorkerThreadHost owns its lifetime.
 
@@ -28,11 +29,6 @@ export const MAX_CONSECUTIVE_DEATHS = 3
 
 /** Thrown when no worker could be started at all, as distinct from a fault. */
 export class UsageScanWorkerUnavailableError extends Error {}
-
-type ProviderScanResult<TSession, TDaily> = {
-  sessions: TSession[]
-  dailyAggregates: TDaily[]
-}
 
 /** Unavailable, timed-out or crashed workers reject; stores retain their previous projection instead of parsing on main. */
 export class UsageScanWorkerClient {
@@ -98,47 +94,75 @@ function wrongProvider(expected: UsageScanWorkerProviderId, value: UsageScanWork
 export async function scanClaudeUsageOnWorker(
   scan: (body: UsageScanWorkerScanBody) => Promise<UsageScanWorkerValue>,
   worktrees: UsageScanWorktreeRef[],
-  sourceCache: UsageSourceCacheRef
-): Promise<ProviderScanResult<ClaudeUsageSession, ClaudeUsageDailyAggregate>> {
-  const value = await scan({ operation: 'scan', providerId: 'claude', worktrees, sourceCache })
+  sourceCache: UsageSourceCacheRef,
+  previous?: UsageScanProjection<ClaudeUsageSession, ClaudeUsageDailyAggregate>
+): Promise<UsageScanProjection<ClaudeUsageSession, ClaudeUsageDailyAggregate>> {
+  const value = await scan({
+    operation: 'scan',
+    providerId: 'claude',
+    worktrees,
+    sourceCache,
+    projectionBasis: previous?.basis
+  })
   if (value.operation !== 'scan' || value.providerId !== 'claude') {
     throw wrongProvider('claude', value)
   }
-  return { sessions: value.sessions, dailyAggregates: value.dailyAggregates }
+  return reconcileUsageScanProjection(value, previous)
 }
 
 export async function scanCodexUsageOnWorker(
   scan: (body: UsageScanWorkerScanBody) => Promise<UsageScanWorkerValue>,
   worktrees: UsageScanWorktreeRef[],
-  sourceCache: UsageSourceCacheRef
-): Promise<ProviderScanResult<CodexUsageSession, CodexUsageDailyAggregate>> {
-  const value = await scan({ operation: 'scan', providerId: 'codex', worktrees, sourceCache })
+  sourceCache: UsageSourceCacheRef,
+  previous?: UsageScanProjection<CodexUsageSession, CodexUsageDailyAggregate>
+): Promise<UsageScanProjection<CodexUsageSession, CodexUsageDailyAggregate>> {
+  const value = await scan({
+    operation: 'scan',
+    providerId: 'codex',
+    worktrees,
+    sourceCache,
+    projectionBasis: previous?.basis
+  })
   if (value.operation !== 'scan' || value.providerId !== 'codex') {
     throw wrongProvider('codex', value)
   }
-  return { sessions: value.sessions, dailyAggregates: value.dailyAggregates }
+  return reconcileUsageScanProjection(value, previous)
 }
 
 export async function scanOpenCodeUsageOnWorker(
   scan: (body: UsageScanWorkerScanBody) => Promise<UsageScanWorkerValue>,
   worktrees: UsageScanWorktreeRef[],
-  sourceCache: UsageSourceCacheRef
-): Promise<ProviderScanResult<OpenCodeUsageSession, OpenCodeUsageDailyAggregate>> {
-  const value = await scan({ operation: 'scan', providerId: 'opencode', worktrees, sourceCache })
+  sourceCache: UsageSourceCacheRef,
+  previous?: UsageScanProjection<OpenCodeUsageSession, OpenCodeUsageDailyAggregate>
+): Promise<UsageScanProjection<OpenCodeUsageSession, OpenCodeUsageDailyAggregate>> {
+  const value = await scan({
+    operation: 'scan',
+    providerId: 'opencode',
+    worktrees,
+    sourceCache,
+    projectionBasis: previous?.basis
+  })
   if (value.operation !== 'scan' || value.providerId !== 'opencode') {
     throw wrongProvider('opencode', value)
   }
-  return { sessions: value.sessions, dailyAggregates: value.dailyAggregates }
+  return reconcileUsageScanProjection(value, previous)
 }
 
 export async function scanMuseUsageOnWorker(
   scan: (body: UsageScanWorkerScanBody) => Promise<UsageScanWorkerValue>,
   worktrees: UsageScanWorktreeRef[],
-  sourceCache: UsageSourceCacheRef
-): Promise<ProviderScanResult<MuseUsageSession, MuseUsageDailyAggregate>> {
-  const value = await scan({ operation: 'scan', providerId: 'muse', worktrees, sourceCache })
+  sourceCache: UsageSourceCacheRef,
+  previous?: UsageScanProjection<MuseUsageSession, MuseUsageDailyAggregate>
+): Promise<UsageScanProjection<MuseUsageSession, MuseUsageDailyAggregate>> {
+  const value = await scan({
+    operation: 'scan',
+    providerId: 'muse',
+    worktrees,
+    sourceCache,
+    projectionBasis: previous?.basis
+  })
   if (value.operation !== 'scan' || value.providerId !== 'muse') {
     throw wrongProvider('muse', value)
   }
-  return { sessions: value.sessions, dailyAggregates: value.dailyAggregates }
+  return reconcileUsageScanProjection(value, previous)
 }

@@ -22,6 +22,7 @@ import {
   structuredAgentSessionPickReply
 } from './structured-agent-session-pick-reply'
 import type { StructuredAgentSessionAdapter } from '../providers/structured-agent-session-adapter'
+import { commitStructuredAgentSessionModelSelection } from './structured-agent-session-model-selection'
 
 function acceptsOptionPick(
   agents: Pick<StructuredAgentRegistry, 'definition'>,
@@ -59,11 +60,17 @@ export function structuredAgentSessionOptionOverridesRefusal(
 /** Records literal picks for registered keys; the native control owns value acceptance. */
 export async function recordStructuredAgentSessionOptionIntent(
   deps: {
-    store: Pick<AgentSessionRecordStore, 'getRecord' | 'replaceSessionOptions' | 'updateRecord'>
+    store: Pick<
+      AgentSessionRecordStore,
+      'getRecord' | 'replaceSessionOptions' | 'updateRecord' | 'conversationReceipts'
+    >
     agents: Pick<StructuredAgentRegistry, 'definition'>
     adapter?: Pick<StructuredAgentSessionAdapter, 'projectOptions'>
   } & Parameters<typeof savedAgentSessionCatalogModels>[0],
-  ctx: Pick<AgentSessionTurnContext, 'sessionId' | 'fence' | 'publish' | 'now'>,
+  ctx: Pick<
+    AgentSessionTurnContext,
+    'sessionId' | 'fence' | 'publish' | 'now' | 'journal' | 'operationReceipt'
+  >,
   input: { key: string; value: string },
   reader: StructuredAgentSessionOptionsReader = IN_PROCESS_OPTIONS_READER
 ): Promise<TurnOutcome<AgentSessionOptionResult>> {
@@ -104,9 +111,13 @@ export async function recordStructuredAgentSessionOptionIntent(
     options = { ...record.options, [input.key]: input.value }
   } else {
     const picked = { sessionId, fence, ...input, models: undefined, now: ctx.now() }
+    const command = { kind: 'pick-option' as const, args: picked }
     options =
-      (await deps.store.updateRecord(picked.sessionId, { kind: 'pick-option', args: picked }))
-        .options ?? {}
+      (
+        await (input.key === 'model'
+          ? commitStructuredAgentSessionModelSelection(deps.store, ctx, command)
+          : deps.store.updateRecord(picked.sessionId, command))
+      ).options ?? {}
   }
   ctx.publish()
   return {

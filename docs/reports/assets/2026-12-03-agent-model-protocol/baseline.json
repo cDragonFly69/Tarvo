@@ -1,0 +1,14 @@
+{
+  "head": "a809eeee9ed2b0efabe00d7f14622a087a61d967",
+  "sourceSha256": {
+    "src/main/cc-switch/cc-switch-claude-launch.ts": "7c1810108c34b4a593d4420133cf9e21c2ca230ba13d4b776a103bce48610a91",
+    "src/main/cc-switch/cc-switch-codex-launch.ts": "b849228de21ba7677f3200c740e1ae28fd7a5f733ee4804499ef732b940a1f7e",
+    "src/main/cc-switch/cc-switch-settings.ts": "572e8f5f712655b37a1eb2aa87d2f69da4c78f7dedab79440d29ef9d7d141298",
+    "src/main/cc-switch/cc-switch-provider.ts": "e92003a409345776f7cbdfd47c8c6cb5a4f5a99d45eeaf7020839160973ac2b3",
+    "src/shared/cc-switch/cc-switch-types.ts": "8f9b063ad24298dab7958e9a8cfc6f1fd1cf734bdadeff4f6588a594151020da",
+    "src/main/network/managed/claude-network-environment.ts": "f285b4f7ca62fead7a7c008729cc2e996aa1667f3c19feb057e7259fd8ca8ffc",
+    "src/main/claude/child-process/claude-stream-json-launch-options.ts": "7c896b624d7ba7ed06ec609b00c90fe693cd589f198c553df9c991d1c9efffe8",
+    "src/main/claude/claude-stream-json-connection.ts": "17c7c702b0c709eed059adfd006ecad2f6236af976f61db5e084438c5b86b062",
+    "src/main/codex/structured/launch/codex-structured-launch-resolution.ts": "3f43483e75238b98081cc7bd868f966192d8831edd34d5afdd7cf9910e9e9a00"
+  }
+}

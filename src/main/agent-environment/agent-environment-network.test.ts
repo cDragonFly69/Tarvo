@@ -118,5 +118,31 @@ test('oversized IP responses stay unavailable and cannot produce system changes'
     await checkAgentEnvironmentNetwork('gemini', client)
   )
   expect(result.checks.find(({ id }) => id === 'egress')?.status).toBe('unavailable')
+  expect(result.checks.find(({ id }) => id === 'egress')?.failure).toEqual({
+    kind: 'invalidResponse'
+  })
   expect(result.changes).toEqual([])
+})
+
+test('rate-limited location lookups preserve the failure and cannot authorize system changes', async () => {
+  const client: MainHttpClient = {
+    proxySession: () => null,
+    resolveRoute: async () => ({ kind: 'proxy', endpoint: 'http://127.0.0.1:7890' }),
+    fetch: async (url) =>
+      url.includes('ipapi')
+        ? Response.json({ error: true, reason: 'RateLimited' }, { status: 429 })
+        : new Response('', { status: 401 })
+  }
+  const network = await checkAgentEnvironmentNetwork('codex', client)
+  const report = buildAgentEnvironmentReport('codex', SYSTEM, network)
+  expect(network.egress).toBeNull()
+  expect(report.checks.find(({ id }) => id === 'egress')).toMatchObject({
+    status: 'unavailable',
+    failure: { kind: 'http', status: 429 }
+  })
+  expect(report.checks.find(({ id }) => id === 'connectivity')).toMatchObject({
+    status: 'ok',
+    actual: 'HTTP 401'
+  })
+  expect(report.changes).toEqual([])
 })

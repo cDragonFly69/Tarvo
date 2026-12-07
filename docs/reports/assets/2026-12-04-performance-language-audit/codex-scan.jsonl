@@ -1,0 +1,5 @@
+{"provider":"codex","stage":"scope","sourceCacheReadMs":135.16,"sourceCount":789,"sourceBytes":1693332016,"coverage":"persisted-source-cache-paths-only","fullCurrentDiscovery":false,"discoveryExcludedFromScanTiming":true,"writesDisabled":true,"checkpointDisabled":true}
+{"provider":"codex","stage":"cold-empty-cache","scanMs":3536.06,"sourceCount":789,"sourceBytes":1693349536,"reusedSourceCount":0,"changedSourceCount":2,"aggregateChecksum":"e2bff54a0cc8fe9b18cdcc87fa29f0b9fa1483089d78805f792c118ca2f92d3b"}
+{"provider":"codex","stage":"warm-persisted-cache","scanMs":116.46,"sourceCount":789,"sourceBytes":1693349536,"reusedSourceCount":784,"changedSourceCount":0,"aggregateChecksum":"e2bff54a0cc8fe9b18cdcc87fa29f0b9fa1483089d78805f792c118ca2f92d3b"}
+{"provider":"codex","stage":"warm-cold-result","scanMs":16.14,"sourceCount":789,"sourceBytes":1693349536,"reusedSourceCount":789,"changedSourceCount":0,"aggregateChecksum":"e2bff54a0cc8fe9b18cdcc87fa29f0b9fa1483089d78805f792c118ca2f92d3b"}
+{"provider":"codex","stage":"verification","inputChangedCount":2,"cacheFileChangedCount":0,"checksumComparable":false,"aggregateChecksumsMatch":null,"numericEqualityAsserted":false}

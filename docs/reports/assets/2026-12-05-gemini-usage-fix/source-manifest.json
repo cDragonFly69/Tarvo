@@ -1,0 +1,86 @@
+{
+  "sources": {
+    "src/main/acp/acp-dialects/acp-dialect.ts": "29c9614699b7d83dda684368fa4b823abc1ea51239248b23fa48b18d3c40de11",
+    "src/main/acp/acp-dialects/antigravity-dialect.ts": "1589e28eab88be09a8b1b60f4eedfcee6d83a88a6e0df979b42a975300b38f7e",
+    "src/main/acp/acp-dialects/antigravity-turn-usage.ts": "3a498ca6ab66c0ef3e980db6e57a2a1ed9126b6968f6619a5ef78a441e7e3642",
+    "src/main/acp/journal/acp-structured-lane.ts": "ce0f9a1561fb86b5c060a100e2cdf5988be0a1fc4ad74594175d8ee4174225b1",
+    "src/main/acp/session/acp-structured-acquire.ts": "450eb0e643b087e4c45fd4b6f498d46fe00e7a399a2976877ec64cc680a688cc",
+    "src/main/acp/timeline/acp-prompt-turns.ts": "eb3fdf2262d82c6430520e22fd45131bc8f203b55a0964ec8094006bbdba602b",
+    "src/main/acp/timeline/acp-timeline-translator.ts": "66041488c4fa38bfb6f81bbbd31db9a12041c5cfc61ec3c9a00ffe727aebfbe5",
+    "src/main/acp/timeline/acp-turn-usage.test.ts": "586138b6dde1227ad70f632ce3a8b3414d04f2fa31f75ae6921dfaa96e504563",
+    "src/main/native-chat/agent-session-timeline/provider-timeline-assembler.ts": "010f3844c411bfb27c854ba959e91f31c019978af83663dee57db4dfbb4817c9",
+    "src/main/native-chat/agent-session-timeline/provider-timeline-decision.ts": "aff5e5d473f602f15bb0c38adfa23272f15e7095d278e30521b8161ee7debebd",
+    "src/main/native-chat/agent-session-timeline/provider-timeline-event.ts": "1c348ba3c8fa9f74c3a089ea62521ab35f149d4ddf88f8db7aef3e57722277af",
+    "src/main/native-chat/agent-session-timeline/provider-timeline-turn-decisions.ts": "b041d2ff0f767eb2da6469bcc8cefa882b66410939ecfbf81b09ad04b9465806",
+    "src/renderer/src/components/stats/t3-code/UsageOverview.tsx": "785e2ce9f3c2b8ecdf660ef90991474c591f2746cfccb0552deb5239c9c45777",
+    "src/renderer/src/components/stats/t3-code/UsageOverviewView.tsx": "c1c229e415ff3ca5c5e51df7e5d788ceffe5ec6ea5d79e2a276f24eee3d2dec1",
+    "src/renderer/src/components/stats/t3-code/T3UsageModal.fixture.tsx": "ee21308eddb02598b9de3fd8e1d9b368814359cd488e18ec2e63a87ce86c3df2",
+    "src/renderer/src/components/stats/t3-code/usage-hourly-data.ts": "654d8c92ecd7c7ec5022b78ae4c6f70475a1a812e6b56fa8a8bf701035f2a721",
+    "src/renderer/src/components/stats/t3-code/usage-messages.ts": "25b8b4fe3180707e0d681ab7129721c90f5f422d44378eddf681d8ca7037b3c5",
+    "src/renderer/src/components/stats/t3-code/usage-providers.ts": "0222fa67590c6e5ae15da39e8e751870218bdbd2c4f0deab2b9c787ea300d367",
+    "src/renderer/src/components/stats/t3-code/usage-view-data.ts": "57a9a1e846b8b04a2c980818f1ff55cda93e6a08a199eaee74c6bfe6cc17fab6",
+    "src/renderer/src/components/stats/t3-code/usage-view-types.ts": "73d2b02db42b615a87740554977a95699493fe990c39d2a66bac1882159cc944"
+  },
+  "screenshots": [
+    {
+      "file": "stats__t3-code__T3UsageModal--antigravityTokens.dark.png",
+      "width": 1280,
+      "height": 900,
+      "sha256": "35567b255bed28762c92f059ed21c432ae864282179118cf04e0b54e8b092928"
+    },
+    {
+      "file": "stats__t3-code__T3UsageModal--antigravityTokens.light.png",
+      "width": 1280,
+      "height": 900,
+      "sha256": "2b0c1af5b60b7bd2e59769a25a69ca8ec42ac4933424d334fd84808e88a9f270"
+    },
+    {
+      "file": "stats__t3-code__T3UsageModal--geminiByDay.dark.png",
+      "width": 1280,
+      "height": 900,
+      "sha256": "417fd94608ae6454bda0b1b315cbf5b9311157814125f6ef421066fdd87458dc"
+    },
+    {
+      "file": "stats__t3-code__T3UsageModal--geminiByDay.light.png",
+      "width": 1280,
+      "height": 900,
+      "sha256": "cf499d2402b38943859724592183879559b1a21903ae0aebea2adedb6362be26"
+    },
+    {
+      "file": "stats__t3-code__T3UsageModal--geminiMissing.dark.png",
+      "width": 1280,
+      "height": 900,
+      "sha256": "199f772275ab32b40cd9cf0c2a71ed2b86d3270bda00d6a60626677bc243f446"
+    },
+    {
+      "file": "stats__t3-code__T3UsageModal--geminiMissing.light.png",
+      "width": 1280,
+      "height": 900,
+      "sha256": "92b7219ff2c4328b4135f9f6e7ee86aa613b103f457ce7efa74d8b235dbd7af3"
+    },
+    {
+      "file": "stats__t3-code__T3UsageModal--geminiOnly.dark.png",
+      "width": 1280,
+      "height": 900,
+      "sha256": "0b48458c386c69d216527273eb880581299d2efd501608436d88b835f10875ae"
+    },
+    {
+      "file": "stats__t3-code__T3UsageModal--geminiOnly.light.png",
+      "width": 1280,
+      "height": 900,
+      "sha256": "09e2e65fa20f2e330f30f91abb0f3143f7f7368c12944a60d2153e817003b7c7"
+    },
+    {
+      "file": "stats__t3-code__T3UsageModal--geminiUnpriced.dark.png",
+      "width": 1280,
+      "height": 900,
+      "sha256": "8f92e254c499224f85dcd3d329ffc79e634fda8a8aa34adb83a29e6384e0b6a9"
+    },
+    {
+      "file": "stats__t3-code__T3UsageModal--geminiUnpriced.light.png",
+      "width": 1280,
+      "height": 900,
+      "sha256": "a4ee37ecd7ae51157c7cc6096f125666de14c38cc7f73389a7f4fd7ab3b3009d"
+    }
+  ]
+}

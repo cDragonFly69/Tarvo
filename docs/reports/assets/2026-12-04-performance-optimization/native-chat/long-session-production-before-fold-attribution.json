@@ -1,0 +1,1460 @@
+{
+  "methodology": "CDP CPU samples restricted to the recorded per-phase monotonic timestamp bounds, mapped using hidden production JS sourcemaps. Self time and inclusive time are sampled, not exact wall-clock attribution; inclusive entries overlap. fixtureGenerationSampleMs counts stacks inside the fixture journal generator, while nativeChatSampleMs counts stacks inside production NativeChat. Explicit HeapProfiler GC between phases is excluded. Tailwind reported a CSS sourcemap warning; only JS maps are used here.",
+  "hasJsxDevFrame": false,
+  "phases": [
+    {
+      "phase": "typing",
+      "fixtureGenerationSampleMs": 0,
+      "nativeChatSampleMs": 4.486,
+      "self": [
+        {
+          "frame": "(idle) :0",
+          "ms": 45.79
+        },
+        {
+          "frame": "(program) :0",
+          "ms": 28.054
+        },
+        {
+          "frame": "windowRect node_modules/prosemirror-view/dist/index.js:187",
+          "ms": 1.726
+        },
+        {
+          "frame": "postMessage :0",
+          "ms": 1.534
+        },
+        {
+          "frame": "(anonymous) node_modules/prosemirror-view/dist/index.js:3217",
+          "ms": 1.51
+        },
+        {
+          "frame": "query :5510",
+          "ms": 1.509
+        },
+        {
+          "frame": "loadAll src/renderer/src/components/native-chat/drafts/native-chat-composer-draft-indexeddb.ts:36",
+          "ms": 1.509
+        },
+        {
+          "frame": "eventBelongsToView node_modules/prosemirror-view/dist/index.js:3173",
+          "ms": 1.508
+        },
+        {
+          "frame": "getExplicitAriaRole :3536",
+          "ms": 1.508
+        },
+        {
+          "frame": "e.dom.addEventListener.e.input.eventHandlers.<computed> node_modules/prosemirror-view/dist/index.js:3134",
+          "ms": 1.507
+        },
+        {
+          "frame": "dispatchEventForPluginEventSystem node_modules/react-dom/cjs/react-dom-client.production.js:12408",
+          "ms": 1.505
+        },
+        {
+          "frame": "collapse :0",
+          "ms": 1.504
+        },
+        {
+          "frame": "clientRect node_modules/prosemirror-view/dist/index.js:200",
+          "ms": 1.503
+        },
+        {
+          "frame": "batchedUpdates$1 node_modules/react-dom/cjs/react-dom-client.production.js:1494",
+          "ms": 1.503
+        },
+        {
+          "frame": "get currentPos node_modules/prosemirror-model/dist/index.js:3094",
+          "ms": 1.502
+        },
+        {
+          "frame": "entangleTransitionUpdate node_modules/react-dom/cjs/react-dom-client.production.js:5453",
+          "ms": 1.499
+        },
+        {
+          "frame": "checkVisibility :0",
+          "ms": 1.489
+        },
+        {
+          "frame": "installNativeChatComposerDraftBroadcast src/renderer/src/components/native-chat/drafts/native-chat-composer-draft-persistence.ts:293",
+          "ms": 1.478
+        },
+        {
+          "frame": "findInstanceBlockingTarget node_modules/react-dom/cjs/react-dom-client.production.js:15387",
+          "ms": 1.243
+        },
+        {
+          "frame": "getClosestInstanceFromNode node_modules/react-dom/cjs/react-dom-client.production.js:859",
+          "ms": 0.005
+        }
+      ],
+      "inclusive": [
+        {
+          "frame": "(root) :0",
+          "ms": 99.386
+        },
+        {
+          "frame": "(idle) :0",
+          "ms": 45.79
+        },
+        {
+          "frame": "(program) :0",
+          "ms": 28.054
+        },
+        {
+          "frame": "flush node_modules/prosemirror-view/dist/index.js:4799",
+          "ms": 7.713
+        },
+        {
+          "frame": "(anonymous) :1",
+          "ms": 6.013
+        },
+        {
+          "frame": "evaluate :364",
+          "ms": 6.013
+        },
+        {
+          "frame": "readDOMChange node_modules/prosemirror-view/dist/index.js:5107",
+          "ms": 5.987
+        },
+        {
+          "frame": "(anonymous) node_modules/prosemirror-view/dist/index.js:5482",
+          "ms": 5.987
+        },
+        {
+          "frame": "observer node_modules/prosemirror-view/dist/index.js:4680",
+          "ms": 5.987
+        },
+        {
+          "frame": "e.dom.addEventListener.e.input.eventHandlers.<computed> node_modules/prosemirror-view/dist/index.js:3134",
+          "ms": 4.525
+        },
+        {
+          "frame": "query :5510",
+          "ms": 4.506
+        },
+        {
+          "frame": "queryRole :5468",
+          "ms": 4.506
+        },
+        {
+          "frame": "queryAll :5526",
+          "ms": 4.506
+        },
+        {
+          "frame": "_queryEngineAll :7240",
+          "ms": 4.506
+        },
+        {
+          "frame": "querySelectorAll :7192",
+          "ms": 4.506
+        },
+        {
+          "frame": "dispatchTransaction node_modules/@tiptap/core/dist/index.js:6517",
+          "ms": 4.485
+        },
+        {
+          "frame": "VN.dispatch node_modules/prosemirror-view/dist/index.js:5913",
+          "ms": 4.485
+        },
+        {
+          "frame": "dispatchEvent node_modules/react-dom/cjs/react-dom-client.production.js:15297",
+          "ms": 4.256
+        },
+        {
+          "frame": "dispatchDiscreteEvent node_modules/react-dom/cjs/react-dom-client.production.js:15263",
+          "ms": 4.256
+        },
+        {
+          "frame": "scrollRectIntoView node_modules/prosemirror-view/dist/index.js:209",
+          "ms": 3.229
+        },
+        {
+          "frame": "scrollToSelection node_modules/prosemirror-view/dist/index.js:5629",
+          "ms": 3.229
+        },
+        {
+          "frame": "dispatchEventForPluginEventSystem node_modules/react-dom/cjs/react-dom-client.production.js:12408",
+          "ms": 3.008
+        },
+        {
+          "frame": "updateStateInner node_modules/prosemirror-view/dist/index.js:5542",
+          "ms": 3.007
+        },
+        {
+          "frame": "updateState node_modules/prosemirror-view/dist/index.js:5539",
+          "ms": 3.007
+        },
+        {
+          "frame": "match :5470",
+          "ms": 2.997
+        },
+        {
+          "frame": "windowRect node_modules/prosemirror-view/dist/index.js:187",
+          "ms": 1.726
+        },
+        {
+          "frame": "onSelectionChange node_modules/prosemirror-view/dist/index.js:4754",
+          "ms": 1.726
+        },
+        {
+          "frame": "postMessage :0",
+          "ms": 1.534
+        },
+        {
+          "frame": "O node_modules/scheduler/cjs/scheduler.production.js:201",
+          "ms": 1.534
+        },
+        {
+          "frame": "e.unstable_scheduleCallback node_modules/scheduler/cjs/scheduler.production.js:272",
+          "ms": 1.534
+        }
+      ]
+    },
+    {
+      "phase": "20 streamed replies",
+      "fixtureGenerationSampleMs": 0,
+      "nativeChatSampleMs": 13.757,
+      "self": [
+        {
+          "frame": "(idle) :0",
+          "ms": 537.845
+        },
+        {
+          "frame": "(program) :0",
+          "ms": 160.568
+        },
+        {
+          "frame": "(anonymous) :0",
+          "ms": 6.061
+        },
+        {
+          "frame": "elementsFromPoint :0",
+          "ms": 5.215
+        },
+        {
+          "frame": "match :5470",
+          "ms": 3.012
+        },
+        {
+          "frame": "getImplicitAriaRole :3433",
+          "ms": 2.954
+        },
+        {
+          "frame": "beginWork node_modules/react-dom/cjs/react-dom-client.production.js:7392",
+          "ms": 2.089
+        },
+        {
+          "frame": "useNativeChatTurnOpenedPullRequests src/renderer/src/components/native-chat/tools/pull-requests/use-native-chat-turn-opened-pull-requests.ts:50",
+          "ms": 1.532
+        },
+        {
+          "frame": "Jve.getMeasurements.h4.key node_modules/@tanstack/virtual-core/dist/esm/index.js:631",
+          "ms": 1.528
+        },
+        {
+          "frame": "getAttribute :0",
+          "ms": 1.523
+        },
+        {
+          "frame": "getBoundingClientRect :0",
+          "ms": 1.517
+        },
+        {
+          "frame": "(anonymous) node_modules/rehype-raw/lib/index.js:31",
+          "ms": 1.517
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/viewport/virtualization/NativeChatTranscriptItems.tsx:63",
+          "ms": 1.516
+        },
+        {
+          "frame": "getTextAlternativeInternal :3829",
+          "ms": 1.515
+        },
+        {
+          "frame": "getMeasurementKey node_modules/@tanstack/virtual-core/dist/esm/lazy-measurements.js:1",
+          "ms": 1.515
+        },
+        {
+          "frame": "commitPassiveMountOnFiber node_modules/react-dom/cjs/react-dom-client.production.js:10109",
+          "ms": 1.515
+        },
+        {
+          "frame": "innerAccumulatedElementText :4061",
+          "ms": 1.513
+        },
+        {
+          "frame": "independentRow src/shared/agent-session/view/structured-agent-session-message-stream.ts:43",
+          "ms": 1.513
+        },
+        {
+          "frame": "SyntheticBaseEvent node_modules/react-dom/cjs/react-dom-client.production.js:1615",
+          "ms": 1.513
+        },
+        {
+          "frame": "useNativeChatPacedText src/renderer/src/components/native-chat/markdown/use-native-chat-paced-text.ts:69",
+          "ms": 1.512
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-units.ts:16",
+          "ms": 1.512
+        },
+        {
+          "frame": "useNativeChatScrollMargin src/renderer/src/components/native-chat/viewport/virtualization/use-native-chat-scroll-margin.ts:11",
+          "ms": 1.512
+        },
+        {
+          "frame": "setTimeout :0",
+          "ms": 1.511
+        },
+        {
+          "frame": "useNativeChatReaderScrollInput src/renderer/src/components/native-chat/viewport/scroll/native-chat-reader-scroll-input.ts:154",
+          "ms": 1.511
+        },
+        {
+          "frame": "start node_modules/micromark-factory-space/index.js:47",
+          "ms": 1.51
+        },
+        {
+          "frame": "performWorkUntilDeadline node_modules/scheduler/cjs/scheduler.production.js:121",
+          "ms": 1.51
+        },
+        {
+          "frame": "getAriaRole :3543",
+          "ms": 1.508
+        },
+        {
+          "frame": "asFlatString :3628",
+          "ms": 1.508
+        },
+        {
+          "frame": "atext node_modules/micromark-extension-gfm-autolink-literal/lib/syntax.js:131",
+          "ms": 1.507
+        },
+        {
+          "frame": "(anonymous) :3629",
+          "ms": 1.504
+        }
+      ],
+      "inclusive": [
+        {
+          "frame": "(root) :0",
+          "ms": 767.632
+        },
+        {
+          "frame": "(idle) :0",
+          "ms": 537.845
+        },
+        {
+          "frame": "(program) :0",
+          "ms": 160.568
+        },
+        {
+          "frame": "performWorkOnRoot node_modules/react-dom/cjs/react-dom-client.production.js:10681",
+          "ms": 27.496
+        },
+        {
+          "frame": "workLoopSync node_modules/react-dom/cjs/react-dom-client.production.js:11181",
+          "ms": 25.981
+        },
+        {
+          "frame": "renderRootSync node_modules/react-dom/cjs/react-dom-client.production.js:11120",
+          "ms": 25.981
+        },
+        {
+          "frame": "beginWork node_modules/react-dom/cjs/react-dom-client.production.js:7392",
+          "ms": 25.969
+        },
+        {
+          "frame": "performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom-client.production.js:12084",
+          "ms": 25.968
+        },
+        {
+          "frame": "flushSyncWorkAcrossRoots_impl node_modules/react-dom/cjs/react-dom-client.production.js:11918",
+          "ms": 25.968
+        },
+        {
+          "frame": "processRootScheduleInMicrotask node_modules/react-dom/cjs/react-dom-client.production.js:11966",
+          "ms": 24.456
+        },
+        {
+          "frame": "(anonymous) node_modules/react-dom/cjs/react-dom-client.production.js:12089",
+          "ms": 24.456
+        },
+        {
+          "frame": "renderWithHooks node_modules/react-dom/cjs/react-dom-client.production.js:4333",
+          "ms": 23.207
+        },
+        {
+          "frame": "updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.production.js:6489",
+          "ms": 23.207
+        },
+        {
+          "frame": "(anonymous) :1",
+          "ms": 21.029
+        },
+        {
+          "frame": "evaluate :364",
+          "ms": 19.526
+        },
+        {
+          "frame": "match :5470",
+          "ms": 16.531
+        },
+        {
+          "frame": "query :5510",
+          "ms": 16.531
+        },
+        {
+          "frame": "queryRole :5468",
+          "ms": 16.531
+        },
+        {
+          "frame": "queryAll :5526",
+          "ms": 16.531
+        },
+        {
+          "frame": "_queryEngineAll :7240",
+          "ms": 16.531
+        },
+        {
+          "frame": "querySelectorAll :7192",
+          "ms": 16.531
+        },
+        {
+          "frame": "NativeChatMessageList src/renderer/src/components/native-chat/NativeChatMessageList.tsx:77",
+          "ms": 9.218
+        },
+        {
+          "frame": "Markdown node_modules/react-markdown/lib/index.js:175",
+          "ms": 7.937
+        },
+        {
+          "frame": "getAriaRole :3543",
+          "ms": 7.479
+        },
+        {
+          "frame": "(anonymous) :0",
+          "ms": 6.061
+        },
+        {
+          "frame": "computeAccessibleNameComposite :3705",
+          "ms": 6.04
+        },
+        {
+          "frame": "getElementAccessibleNameText :3733",
+          "ms": 6.04
+        },
+        {
+          "frame": "computeAriaRole :3551",
+          "ms": 5.971
+        },
+        {
+          "frame": "dispatchEvent node_modules/react-dom/cjs/react-dom-client.production.js:15297",
+          "ms": 5.64
+        },
+        {
+          "frame": "batchedUpdates$1 node_modules/react-dom/cjs/react-dom-client.production.js:1494",
+          "ms": 5.332
+        }
+      ]
+    },
+    {
+      "phase": "session switch 1",
+      "fixtureGenerationSampleMs": 2.977,
+      "nativeChatSampleMs": 76.976,
+      "self": [
+        {
+          "frame": "(idle) :0",
+          "ms": 52.467
+        },
+        {
+          "frame": "(garbage collector) :0",
+          "ms": 7.463
+        },
+        {
+          "frame": "(program) :0",
+          "ms": 6.803
+        },
+        {
+          "frame": "projectStructuredItemToNativeChat src/shared/agent-session/view/structured-agent-session-projection.ts:92",
+          "ms": 5.778
+        },
+        {
+          "frame": "readMarkdown src/shared/native-chat/transcript/row-content/native-chat-row-content.ts:23",
+          "ms": 4.41
+        },
+        {
+          "frame": "projectStructuredAgentSessionMessageRows src/shared/agent-session/view/structured-agent-session-message-projection.ts:151",
+          "ms": 3.026
+        },
+        {
+          "frame": "nativeChatRowContentMetrics src/renderer/src/components/native-chat/viewport/virtualization/native-chat-row-height-estimate.ts:102",
+          "ms": 3.014
+        },
+        {
+          "frame": "estimateNativeChatTextLines src/renderer/src/components/native-chat/viewport/virtualization/native-chat-row-height-estimate.ts:72",
+          "ms": 3.005
+        },
+        {
+          "frame": "deriveTurnFoldRow src/shared/native-chat/transcript/folding/native-chat-turn-fold.ts:88",
+          "ms": 2.984
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/NativeChatLongSession.fixture.tsx:23",
+          "ms": 2.977
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:92",
+          "ms": 1.836
+        },
+        {
+          "frame": "nativeChatTurnOpenedPullRequests src/shared/native-chat/tools/native-chat-opened-pull-requests.ts:300",
+          "ms": 1.579
+        },
+        {
+          "frame": "nativeChatProseToMarkdown src/shared/native-chat/transcript/row-content/native-chat-prose.ts:3",
+          "ms": 1.535
+        },
+        {
+          "frame": "foldToolMessages src/shared/native-chat/tools/native-chat-tool-fold.ts:112",
+          "ms": 1.52
+        },
+        {
+          "frame": "elementsFromPoint :0",
+          "ms": 1.518
+        },
+        {
+          "frame": "nativeChatTurnMembership src/shared/native-chat/transcript/turns/native-chat-turn-membership.ts:242",
+          "ms": 1.518
+        },
+        {
+          "frame": "nativeChatStoppedBeforeStartLabel src/renderer/src/components/native-chat/messages/rows/native-chat-stopped-before-start-row.ts:5",
+          "ms": 1.518
+        },
+        {
+          "frame": "buildNativeChatFoldUnit src/shared/native-chat/transcript/folding/native-chat-fold-units.ts:35",
+          "ms": 1.517
+        },
+        {
+          "frame": "projectItem src/shared/native-chat/transcript/messages/structured-agent-question-projection.ts:61",
+          "ms": 1.516
+        },
+        {
+          "frame": "isBackgroundTaskMessage src/shared/native-chat/tools/native-chat-tool-fold.ts:51",
+          "ms": 1.516
+        },
+        {
+          "frame": "getListener node_modules/react-dom/cjs/react-dom-client.production.js:1517",
+          "ms": 1.514
+        },
+        {
+          "frame": "(anonymous) src/shared/native-chat/transcript/events/native-chat-event-plan.ts:90",
+          "ms": 1.513
+        },
+        {
+          "frame": "isGeneratedImageOperation src/shared/native-chat/transcript/images/native-chat-generated-image.ts:28",
+          "ms": 1.513
+        },
+        {
+          "frame": "Jve.getMeasurements.h4.key node_modules/@tanstack/virtual-core/dist/esm/index.js:631",
+          "ms": 1.513
+        },
+        {
+          "frame": "buildEditSummaries src/shared/native-chat/tools/native-chat-edit-cards.ts:101",
+          "ms": 1.511
+        },
+        {
+          "frame": "nativeChatTurnFold src/shared/native-chat/transcript/folding/native-chat-turn-fold.ts:234",
+          "ms": 1.51
+        },
+        {
+          "frame": "withRowIndex src/shared/agent-session/view/structured-agent-session-message-stream.ts:57",
+          "ms": 1.509
+        },
+        {
+          "frame": "firstCard src/shared/native-chat/bot-cards/native-chat-bot-card-kind.ts:82",
+          "ms": 1.509
+        },
+        {
+          "frame": "measureElement node_modules/@tanstack/virtual-core/dist/esm/index.js:128",
+          "ms": 1.509
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/slots/use-native-chat-transcript-slots.ts:73",
+          "ms": 1.508
+        }
+      ],
+      "inclusive": [
+        {
+          "frame": "(root) :0",
+          "ms": 164.933
+        },
+        {
+          "frame": "performWorkOnRoot node_modules/react-dom/cjs/react-dom-client.production.js:10681",
+          "ms": 90.924
+        },
+        {
+          "frame": "performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom-client.production.js:12084",
+          "ms": 90.924
+        },
+        {
+          "frame": "flushSyncWorkAcrossRoots_impl node_modules/react-dom/cjs/react-dom-client.production.js:11918",
+          "ms": 90.924
+        },
+        {
+          "frame": "processRootScheduleInMicrotask node_modules/react-dom/cjs/react-dom-client.production.js:11966",
+          "ms": 84.946
+        },
+        {
+          "frame": "(anonymous) node_modules/react-dom/cjs/react-dom-client.production.js:12089",
+          "ms": 84.946
+        },
+        {
+          "frame": "workLoopSync node_modules/react-dom/cjs/react-dom-client.production.js:11181",
+          "ms": 82.231
+        },
+        {
+          "frame": "renderRootSync node_modules/react-dom/cjs/react-dom-client.production.js:11120",
+          "ms": 82.231
+        },
+        {
+          "frame": "beginWork node_modules/react-dom/cjs/react-dom-client.production.js:7392",
+          "ms": 81.142
+        },
+        {
+          "frame": "renderWithHooks node_modules/react-dom/cjs/react-dom-client.production.js:4333",
+          "ms": 77.346
+        },
+        {
+          "frame": "updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.production.js:6489",
+          "ms": 76.003
+        },
+        {
+          "frame": "NativeChatMessageList src/renderer/src/components/native-chat/NativeChatMessageList.tsx:77",
+          "ms": 61.18
+        },
+        {
+          "frame": "(idle) :0",
+          "ms": 52.467
+        },
+        {
+          "frame": "updateMemo node_modules/react-dom/cjs/react-dom-client.production.js:5162",
+          "ms": 32.4
+        },
+        {
+          "frame": "e.useMemo node_modules/react/cjs/react.production.js:513",
+          "ms": 32.4
+        },
+        {
+          "frame": "useNativeChatTranscriptSlots src/renderer/src/components/native-chat/conversation/slots/use-native-chat-transcript-slots.ts:26",
+          "ms": 30.046
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-streamed-slots.ts:231",
+          "ms": 28.538
+        },
+        {
+          "frame": "buildNativeChatTranscript src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-slots.ts:122",
+          "ms": 27.034
+        },
+        {
+          "frame": "useNativeChatTranscriptProjection src/renderer/src/components/native-chat/conversation/projection/use-native-chat-transcript-projection.ts:18",
+          "ms": 14.961
+        },
+        {
+          "frame": "projectNativeChatTranscript src/shared/native-chat/transcript/native-chat-transcript-projection.ts:265",
+          "ms": 12.382
+        },
+        {
+          "frame": "projectFully src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:53",
+          "ms": 12.382
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:198",
+          "ms": 12.382
+        },
+        {
+          "frame": "useMemo src/renderer/src/components/native-chat/conversation/projection/use-native-chat-transcript-projection.ts:33",
+          "ms": 12.382
+        },
+        {
+          "frame": "(anonymous) src/shared/agent-session/view/structured-agent-session-message-stream.ts:197",
+          "ms": 11.829
+        },
+        {
+          "frame": "useMemo src/renderer/src/components/native-chat/NativeChatLongSession.fixture.tsx:78",
+          "ms": 11.829
+        },
+        {
+          "frame": "LongSession src/renderer/src/components/native-chat/NativeChatLongSession.fixture.tsx:69",
+          "ms": 11.829
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:92",
+          "ms": 10.877
+        },
+        {
+          "frame": "projectStructuredAgentSessionMessageRows src/shared/agent-session/view/structured-agent-session-message-projection.ts:151",
+          "ms": 10.32
+        },
+        {
+          "frame": "commitRoot node_modules/react-dom/cjs/react-dom-client.production.js:11457",
+          "ms": 8.693
+        },
+        {
+          "frame": "commitRootWhenReady node_modules/react-dom/cjs/react-dom-client.production.js:10848",
+          "ms": 8.693
+        }
+      ]
+    },
+    {
+      "phase": "session switch 2",
+      "fixtureGenerationSampleMs": 1.502,
+      "nativeChatSampleMs": 64.902,
+      "self": [
+        {
+          "frame": "(idle) :0",
+          "ms": 57.824
+        },
+        {
+          "frame": "(program) :0",
+          "ms": 8.794
+        },
+        {
+          "frame": "(garbage collector) :0",
+          "ms": 6.048
+        },
+        {
+          "frame": "isNativeChatTavroCard src/shared/native-chat/native-chat-tavro-card.ts:6",
+          "ms": 6.021
+        },
+        {
+          "frame": "s src/renderer/src/components/native-chat/viewport/virtualization/use-native-chat-retired-measurements.ts:19",
+          "ms": 4.192
+        },
+        {
+          "frame": "buildNativeChatTranscript src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-slots.ts:122",
+          "ms": 3.001
+        },
+        {
+          "frame": "workLoopSync node_modules/react-dom/cjs/react-dom-client.production.js:11181",
+          "ms": 2.999
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:92",
+          "ms": 2.991
+        },
+        {
+          "frame": "projectStructuredAgentSessionMessageRows src/shared/agent-session/view/structured-agent-session-message-projection.ts:151",
+          "ms": 2.878
+        },
+        {
+          "frame": "useVirtualizerBase node_modules/@tanstack/react-virtual/dist/esm/index.js:6",
+          "ms": 2.67
+        },
+        {
+          "frame": "nativeChatUserMessagePreview src/shared/agent-session/view/messages/agent-session-conversation-outline.ts:54",
+          "ms": 2.665
+        },
+        {
+          "frame": "deriveWorkRunMember src/shared/native-chat/transcript/folding/native-chat-work-run.ts:36",
+          "ms": 1.515
+        },
+        {
+          "frame": "nativeChatProseToMarkdown src/shared/native-chat/transcript/row-content/native-chat-prose.ts:3",
+          "ms": 1.514
+        },
+        {
+          "frame": "(anonymous) node_modules/i18next/dist/esm/i18next.js:1296",
+          "ms": 1.513
+        },
+        {
+          "frame": "eventSubject src/shared/native-chat/transcript/events/native-chat-event-plan.ts:23",
+          "ms": 1.512
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-slot-selection.ts:119",
+          "ms": 1.512
+        },
+        {
+          "frame": "deriveNativeChatRowContent src/shared/native-chat/transcript/row-content/native-chat-row-content.ts:62",
+          "ms": 1.511
+        },
+        {
+          "frame": "nativeChatTurnOpenedPullRequests src/shared/native-chat/tools/native-chat-opened-pull-requests.ts:300",
+          "ms": 1.51
+        },
+        {
+          "frame": "nativeChatTurnFold src/shared/native-chat/transcript/folding/native-chat-turn-fold.ts:234",
+          "ms": 1.51
+        },
+        {
+          "frame": "detachFiberAfterEffects node_modules/react-dom/cjs/react-dom-client.production.js:9129",
+          "ms": 1.51
+        },
+        {
+          "frame": "derive src/shared/native-chat/transcript/row-content/native-chat-row-content.ts:29",
+          "ms": 1.509
+        },
+        {
+          "frame": "(anonymous) src/shared/native-chat/tools/native-chat-tool-fold.ts:70",
+          "ms": 1.508
+        },
+        {
+          "frame": "namedRecordKeys src/shared/native-chat/transcript/turns/native-chat-turn-membership.ts:319",
+          "ms": 1.508
+        },
+        {
+          "frame": "readMarkdown src/shared/native-chat/transcript/row-content/native-chat-row-content.ts:23",
+          "ms": 1.508
+        },
+        {
+          "frame": "useNativeChatTurnDiffs src/renderer/src/components/native-chat/tools/diffs/use-native-chat-turn-diffs.ts:13",
+          "ms": 1.505
+        },
+        {
+          "frame": "projectItem src/shared/native-chat/transcript/messages/structured-agent-question-projection.ts:61",
+          "ms": 1.504
+        },
+        {
+          "frame": "projectStructuredItemToNativeChat src/shared/agent-session/view/structured-agent-session-projection.ts:92",
+          "ms": 1.503
+        },
+        {
+          "frame": "nativeChatRowContentMetrics src/renderer/src/components/native-chat/viewport/virtualization/native-chat-row-height-estimate.ts:102",
+          "ms": 1.503
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/NativeChatLongSession.fixture.tsx:23",
+          "ms": 1.502
+        },
+        {
+          "frame": "withoutSentImagePromptMarkers src/shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers.ts:166",
+          "ms": 1.502
+        }
+      ],
+      "inclusive": [
+        {
+          "frame": "(root) :0",
+          "ms": 150.62
+        },
+        {
+          "frame": "performWorkOnRoot node_modules/react-dom/cjs/react-dom-client.production.js:10681",
+          "ms": 75.186
+        },
+        {
+          "frame": "performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom-client.production.js:12084",
+          "ms": 73.687
+        },
+        {
+          "frame": "flushSyncWorkAcrossRoots_impl node_modules/react-dom/cjs/react-dom-client.production.js:11918",
+          "ms": 73.687
+        },
+        {
+          "frame": "processRootScheduleInMicrotask node_modules/react-dom/cjs/react-dom-client.production.js:11966",
+          "ms": 71.01
+        },
+        {
+          "frame": "(anonymous) node_modules/react-dom/cjs/react-dom-client.production.js:12089",
+          "ms": 71.01
+        },
+        {
+          "frame": "workLoopSync node_modules/react-dom/cjs/react-dom-client.production.js:11181",
+          "ms": 69.484
+        },
+        {
+          "frame": "renderRootSync node_modules/react-dom/cjs/react-dom-client.production.js:11120",
+          "ms": 69.484
+        },
+        {
+          "frame": "renderWithHooks node_modules/react-dom/cjs/react-dom-client.production.js:4333",
+          "ms": 66.485
+        },
+        {
+          "frame": "updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.production.js:6489",
+          "ms": 66.485
+        },
+        {
+          "frame": "beginWork node_modules/react-dom/cjs/react-dom-client.production.js:7392",
+          "ms": 66.485
+        },
+        {
+          "frame": "(idle) :0",
+          "ms": 57.824
+        },
+        {
+          "frame": "NativeChatMessageList src/renderer/src/components/native-chat/NativeChatMessageList.tsx:77",
+          "ms": 51.934
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-streamed-slots.ts:231",
+          "ms": 25.555
+        },
+        {
+          "frame": "useNativeChatTranscriptSlots src/renderer/src/components/native-chat/conversation/slots/use-native-chat-transcript-slots.ts:26",
+          "ms": 25.555
+        },
+        {
+          "frame": "buildNativeChatTranscript src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-slots.ts:122",
+          "ms": 24.057
+        },
+        {
+          "frame": "updateMemo node_modules/react-dom/cjs/react-dom-client.production.js:5162",
+          "ms": 19.075
+        },
+        {
+          "frame": "e.useMemo node_modules/react/cjs/react.production.js:513",
+          "ms": 19.075
+        },
+        {
+          "frame": "useNativeChatTranscriptProjection src/renderer/src/components/native-chat/conversation/projection/use-native-chat-transcript-projection.ts:18",
+          "ms": 9.011
+        },
+        {
+          "frame": "(program) :0",
+          "ms": 8.794
+        },
+        {
+          "frame": "projectNativeChatTranscript src/shared/native-chat/transcript/native-chat-transcript-projection.ts:265",
+          "ms": 7.502
+        },
+        {
+          "frame": "projectFully src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:53",
+          "ms": 7.502
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:198",
+          "ms": 7.502
+        },
+        {
+          "frame": "useMemo src/renderer/src/components/native-chat/conversation/projection/use-native-chat-transcript-projection.ts:33",
+          "ms": 7.502
+        },
+        {
+          "frame": "(garbage collector) :0",
+          "ms": 6.048
+        },
+        {
+          "frame": "nativeChatShownRows src/renderer/src/components/native-chat/conversation/slots/native-chat-quiet-turn-rows.ts:46",
+          "ms": 6.025
+        },
+        {
+          "frame": "isNativeChatTavroCard src/shared/native-chat/native-chat-tavro-card.ts:6",
+          "ms": 6.021
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:92",
+          "ms": 5.996
+        },
+        {
+          "frame": "projectStructuredAgentSessionMessageRows src/shared/agent-session/view/structured-agent-session-message-projection.ts:151",
+          "ms": 5.885
+        },
+        {
+          "frame": "(anonymous) src/shared/agent-session/view/structured-agent-session-message-stream.ts:197",
+          "ms": 5.885
+        }
+      ]
+    },
+    {
+      "phase": "session switch 3",
+      "fixtureGenerationSampleMs": 3.011,
+      "nativeChatSampleMs": 56.927,
+      "self": [
+        {
+          "frame": "(idle) :0",
+          "ms": 54.854
+        },
+        {
+          "frame": "(garbage collector) :0",
+          "ms": 5.632
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-streamed-slots.ts:231",
+          "ms": 4.216
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:92",
+          "ms": 3.355
+        },
+        {
+          "frame": "(program) :0",
+          "ms": 3.074
+        },
+        {
+          "frame": "projectItem src/shared/native-chat/transcript/messages/structured-agent-question-projection.ts:61",
+          "ms": 3.032
+        },
+        {
+          "frame": "nativeChatRowContentMetrics src/renderer/src/components/native-chat/viewport/virtualization/native-chat-row-height-estimate.ts:102",
+          "ms": 3.021
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/NativeChatLongSession.fixture.tsx:23",
+          "ms": 3.011
+        },
+        {
+          "frame": "readMarkdown src/shared/native-chat/transcript/row-content/native-chat-row-content.ts:23",
+          "ms": 3.003
+        },
+        {
+          "frame": "isNativeChatTavroCard src/shared/native-chat/native-chat-tavro-card.ts:6",
+          "ms": 2.983
+        },
+        {
+          "frame": "Jve.takeSnapshot node_modules/@tanstack/virtual-core/dist/esm/index.js:1153",
+          "ms": 1.527
+        },
+        {
+          "frame": "nativeChatMessageSenderFields src/shared/native-chat-message-sender-fields.ts:13",
+          "ms": 1.525
+        },
+        {
+          "frame": "evaluate :364",
+          "ms": 1.519
+        },
+        {
+          "frame": "eventSubject src/shared/native-chat/transcript/events/native-chat-event-plan.ts:23",
+          "ms": 1.518
+        },
+        {
+          "frame": "projectStructuredItemToNativeChat src/shared/agent-session/view/structured-agent-session-projection.ts:92",
+          "ms": 1.517
+        },
+        {
+          "frame": "add node_modules/unified/lib/index.js:1088",
+          "ms": 1.513
+        },
+        {
+          "frame": "withoutSentImagePromptMarkers src/shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers.ts:166",
+          "ms": 1.512
+        },
+        {
+          "frame": "bStartTagInBody node_modules/parse5/dist/parser/index.js:1774",
+          "ms": 1.511
+        },
+        {
+          "frame": "normalizeKeyName node_modules/prosemirror-keymap/dist/index.js:6",
+          "ms": 1.51
+        },
+        {
+          "frame": "nativeChatTurnFold src/shared/native-chat/transcript/folding/native-chat-turn-fold.ts:234",
+          "ms": 1.508
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/viewport/rail/NativeChatMessageRail.tsx:40",
+          "ms": 1.508
+        },
+        {
+          "frame": "useDirection node_modules/@radix-ui/react-direction/dist/index.mjs:13",
+          "ms": 1.508
+        },
+        {
+          "frame": "nativeChatRowRendersContent src/shared/native-chat/transcript/row-content/native-chat-row-content.ts:75",
+          "ms": 1.506
+        },
+        {
+          "frame": "nativeChatTurnOpenedPullRequests src/shared/native-chat/tools/native-chat-opened-pull-requests.ts:300",
+          "ms": 1.505
+        },
+        {
+          "frame": "nativeChatProseToMarkdown src/shared/native-chat/transcript/row-content/native-chat-prose.ts:3",
+          "ms": 1.503
+        },
+        {
+          "frame": "(anonymous) src/shared/native-chat/transcript/turns/native-chat-turn-grouping.ts:102",
+          "ms": 1.502
+        },
+        {
+          "frame": "projectStructuredAgentSessionMessageRows src/shared/agent-session/view/structured-agent-session-message-projection.ts:151",
+          "ms": 1.501
+        },
+        {
+          "frame": "taskCalls src/shared/native-chat/input/task-lists/native-chat-task-list-history.ts:26",
+          "ms": 1.501
+        },
+        {
+          "frame": "nativeChatUserMessagePreview src/shared/agent-session/view/messages/agent-session-conversation-outline.ts:54",
+          "ms": 1.501
+        },
+        {
+          "frame": "getElementRef node_modules/@radix-ui/react-presence/dist/index.mjs:172",
+          "ms": 1.501
+        }
+      ],
+      "inclusive": [
+        {
+          "frame": "(root) :0",
+          "ms": 133.724
+        },
+        {
+          "frame": "performWorkOnRoot node_modules/react-dom/cjs/react-dom-client.production.js:10681",
+          "ms": 65.634
+        },
+        {
+          "frame": "performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom-client.production.js:12084",
+          "ms": 65.634
+        },
+        {
+          "frame": "flushSyncWorkAcrossRoots_impl node_modules/react-dom/cjs/react-dom-client.production.js:11918",
+          "ms": 65.634
+        },
+        {
+          "frame": "processRootScheduleInMicrotask node_modules/react-dom/cjs/react-dom-client.production.js:11966",
+          "ms": 64.126
+        },
+        {
+          "frame": "(anonymous) node_modules/react-dom/cjs/react-dom-client.production.js:12089",
+          "ms": 64.126
+        },
+        {
+          "frame": "renderWithHooks node_modules/react-dom/cjs/react-dom-client.production.js:4333",
+          "ms": 61.119
+        },
+        {
+          "frame": "beginWork node_modules/react-dom/cjs/react-dom-client.production.js:7392",
+          "ms": 61.119
+        },
+        {
+          "frame": "workLoopSync node_modules/react-dom/cjs/react-dom-client.production.js:11181",
+          "ms": 61.119
+        },
+        {
+          "frame": "renderRootSync node_modules/react-dom/cjs/react-dom-client.production.js:11120",
+          "ms": 61.119
+        },
+        {
+          "frame": "updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.production.js:6489",
+          "ms": 59.946
+        },
+        {
+          "frame": "(idle) :0",
+          "ms": 54.854
+        },
+        {
+          "frame": "NativeChatMessageList src/renderer/src/components/native-chat/NativeChatMessageList.tsx:77",
+          "ms": 43.384
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-streamed-slots.ts:231",
+          "ms": 23.757
+        },
+        {
+          "frame": "useNativeChatTranscriptSlots src/renderer/src/components/native-chat/conversation/slots/use-native-chat-transcript-slots.ts:26",
+          "ms": 23.757
+        },
+        {
+          "frame": "updateMemo node_modules/react-dom/cjs/react-dom-client.production.js:5162",
+          "ms": 20.233
+        },
+        {
+          "frame": "e.useMemo node_modules/react/cjs/react.production.js:513",
+          "ms": 20.233
+        },
+        {
+          "frame": "buildNativeChatTranscript src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-slots.ts:122",
+          "ms": 19.541
+        },
+        {
+          "frame": "useNativeChatTranscriptProjection src/renderer/src/components/native-chat/conversation/projection/use-native-chat-transcript-projection.ts:18",
+          "ms": 9.667
+        },
+        {
+          "frame": "projectNativeChatTranscript src/shared/native-chat/transcript/native-chat-transcript-projection.ts:265",
+          "ms": 9.086
+        },
+        {
+          "frame": "projectFully src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:53",
+          "ms": 9.086
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:198",
+          "ms": 9.086
+        },
+        {
+          "frame": "useMemo src/renderer/src/components/native-chat/conversation/projection/use-native-chat-transcript-projection.ts:33",
+          "ms": 9.086
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:92",
+          "ms": 7.602
+        },
+        {
+          "frame": "projectItem src/shared/native-chat/transcript/messages/structured-agent-question-projection.ts:61",
+          "ms": 6.074
+        },
+        {
+          "frame": "r src/shared/native-chat/transcript/messages/structured-agent-question-projection.ts:278",
+          "ms": 6.074
+        },
+        {
+          "frame": "projectQuestions src/shared/native-chat/transcript/messages/structured-agent-question-projection.ts:99",
+          "ms": 6.074
+        },
+        {
+          "frame": "i src/shared/native-chat/transcript/messages/structured-agent-question-projection.ts:279",
+          "ms": 6.074
+        },
+        {
+          "frame": "projectStructuredAgentSessionMessageRows src/shared/agent-session/view/structured-agent-session-message-projection.ts:151",
+          "ms": 6.053
+        },
+        {
+          "frame": "(anonymous) src/shared/agent-session/view/structured-agent-session-message-stream.ts:197",
+          "ms": 6.053
+        }
+      ]
+    },
+    {
+      "phase": "session switch 4",
+      "fixtureGenerationSampleMs": 1.509,
+      "nativeChatSampleMs": 50.387,
+      "self": [
+        {
+          "frame": "(idle) :0",
+          "ms": 48.937
+        },
+        {
+          "frame": "(garbage collector) :0",
+          "ms": 9.044
+        },
+        {
+          "frame": "(program) :0",
+          "ms": 8.602
+        },
+        {
+          "frame": "estimateNativeChatTextLines src/renderer/src/components/native-chat/viewport/virtualization/native-chat-row-height-estimate.ts:72",
+          "ms": 4.514
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:92",
+          "ms": 3.016
+        },
+        {
+          "frame": "(anonymous) src/shared/native-chat/transcript/turns/native-chat-quiet-turns.ts:54",
+          "ms": 3.015
+        },
+        {
+          "frame": "nativeChatUserMessagePreview src/shared/agent-session/view/messages/agent-session-conversation-outline.ts:54",
+          "ms": 3.004
+        },
+        {
+          "frame": "evaluate :364",
+          "ms": 2.77
+        },
+        {
+          "frame": "Jve.takeSnapshot node_modules/@tanstack/virtual-core/dist/esm/index.js:1153",
+          "ms": 1.527
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-slots.ts:173",
+          "ms": 1.518
+        },
+        {
+          "frame": "isiOS node_modules/@tiptap/core/dist/index.js:470",
+          "ms": 1.517
+        },
+        {
+          "frame": "(anonymous) node_modules/@radix-ui/react-popper/dist/index.mjs:31",
+          "ms": 1.513
+        },
+        {
+          "frame": "projectStructuredItemToNativeChat src/shared/agent-session/view/structured-agent-session-projection.ts:92",
+          "ms": 1.511
+        },
+        {
+          "frame": "journal src/renderer/src/components/native-chat/NativeChatLongSession.fixture.tsx:22",
+          "ms": 1.509
+        },
+        {
+          "frame": "nativeChatTranscriptWorkRuns src/renderer/src/components/native-chat/tools/runs/native-chat-transcript-work-runs.ts:65",
+          "ms": 1.509
+        },
+        {
+          "frame": "readMarkdown src/shared/native-chat/transcript/row-content/native-chat-row-content.ts:23",
+          "ms": 1.509
+        },
+        {
+          "frame": "(anonymous) src/shared/agent-session/view/structured-agent-session-message-stream.ts:197",
+          "ms": 1.507
+        },
+        {
+          "frame": "taskCalls src/shared/native-chat/input/task-lists/native-chat-task-list-history.ts:26",
+          "ms": 1.507
+        },
+        {
+          "frame": "derive src/shared/native-chat/transcript/row-content/native-chat-row-content.ts:29",
+          "ms": 1.506
+        },
+        {
+          "frame": "finishRenderingHooks node_modules/react-dom/cjs/react-dom-client.production.js:4363",
+          "ms": 1.506
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/viewport/rail/NativeChatMessageRail.tsx:40",
+          "ms": 1.506
+        },
+        {
+          "frame": "(anonymous) src/shared/native-chat/transcript/messages/native-chat-message-order.ts:43",
+          "ms": 1.505
+        },
+        {
+          "frame": "nativeChatRowContentMetrics src/renderer/src/components/native-chat/viewport/virtualization/native-chat-row-height-estimate.ts:102",
+          "ms": 1.505
+        },
+        {
+          "frame": "isNativeChatTavroCard src/shared/native-chat/native-chat-tavro-card.ts:6",
+          "ms": 1.503
+        },
+        {
+          "frame": "firstCard src/shared/native-chat/bot-cards/native-chat-bot-card-kind.ts:82",
+          "ms": 1.503
+        },
+        {
+          "frame": "updateClassComponent node_modules/react-dom/cjs/react-dom-client.production.js:6544",
+          "ms": 1.503
+        },
+        {
+          "frame": "nativeChatJournalOrderTurnKeys src/shared/native-chat/transcript/turns/native-chat-turn-grouping.ts:59",
+          "ms": 1.502
+        },
+        {
+          "frame": "(anonymous) src/shared/native-chat/tools/native-chat-tool-fold.ts:70",
+          "ms": 1.501
+        },
+        {
+          "frame": "buildNativeChatTranscript src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-slots.ts:122",
+          "ms": 1.498
+        },
+        {
+          "frame": "assertParser node_modules/unified/lib/index.js:1212",
+          "ms": 1.497
+        }
+      ],
+      "inclusive": [
+        {
+          "frame": "(root) :0",
+          "ms": 133.247
+        },
+        {
+          "frame": "performWorkOnRoot node_modules/react-dom/cjs/react-dom-client.production.js:10681",
+          "ms": 62.385
+        },
+        {
+          "frame": "performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom-client.production.js:12084",
+          "ms": 62.385
+        },
+        {
+          "frame": "flushSyncWorkAcrossRoots_impl node_modules/react-dom/cjs/react-dom-client.production.js:11918",
+          "ms": 62.385
+        },
+        {
+          "frame": "processRootScheduleInMicrotask node_modules/react-dom/cjs/react-dom-client.production.js:11966",
+          "ms": 58.605
+        },
+        {
+          "frame": "(anonymous) node_modules/react-dom/cjs/react-dom-client.production.js:12089",
+          "ms": 58.605
+        },
+        {
+          "frame": "beginWork node_modules/react-dom/cjs/react-dom-client.production.js:7392",
+          "ms": 57.872
+        },
+        {
+          "frame": "workLoopSync node_modules/react-dom/cjs/react-dom-client.production.js:11181",
+          "ms": 57.872
+        },
+        {
+          "frame": "renderRootSync node_modules/react-dom/cjs/react-dom-client.production.js:11120",
+          "ms": 57.872
+        },
+        {
+          "frame": "renderWithHooks node_modules/react-dom/cjs/react-dom-client.production.js:4333",
+          "ms": 56.369
+        },
+        {
+          "frame": "updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.production.js:6489",
+          "ms": 53.376
+        },
+        {
+          "frame": "(idle) :0",
+          "ms": 48.937
+        },
+        {
+          "frame": "NativeChatMessageList src/renderer/src/components/native-chat/NativeChatMessageList.tsx:77",
+          "ms": 41.741
+        },
+        {
+          "frame": "buildNativeChatTranscript src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-slots.ts:122",
+          "ms": 21.063
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-streamed-slots.ts:231",
+          "ms": 21.063
+        },
+        {
+          "frame": "useNativeChatTranscriptSlots src/renderer/src/components/native-chat/conversation/slots/use-native-chat-transcript-slots.ts:26",
+          "ms": 21.063
+        },
+        {
+          "frame": "updateMemo node_modules/react-dom/cjs/react-dom-client.production.js:5162",
+          "ms": 15.039
+        },
+        {
+          "frame": "e.useMemo node_modules/react/cjs/react.production.js:513",
+          "ms": 15.039
+        },
+        {
+          "frame": "(garbage collector) :0",
+          "ms": 9.044
+        },
+        {
+          "frame": "(program) :0",
+          "ms": 8.602
+        },
+        {
+          "frame": "projectNativeChatTranscript src/shared/native-chat/transcript/native-chat-transcript-projection.ts:265",
+          "ms": 7.508
+        },
+        {
+          "frame": "projectFully src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:53",
+          "ms": 7.508
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:198",
+          "ms": 7.508
+        },
+        {
+          "frame": "useMemo src/renderer/src/components/native-chat/conversation/projection/use-native-chat-transcript-projection.ts:33",
+          "ms": 7.508
+        },
+        {
+          "frame": "useNativeChatTranscriptProjection src/renderer/src/components/native-chat/conversation/projection/use-native-chat-transcript-projection.ts:18",
+          "ms": 7.508
+        },
+        {
+          "frame": "nativeChatRowContentMetrics src/renderer/src/components/native-chat/viewport/virtualization/native-chat-row-height-estimate.ts:102",
+          "ms": 6.019
+        },
+        {
+          "frame": "nativeChatMessageSlotHeight src/renderer/src/components/native-chat/conversation/slots/native-chat-message-slot-height.ts:10",
+          "ms": 6.019
+        },
+        {
+          "frame": "(anonymous) src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts:92",
+          "ms": 6.003
+        },
+        {
+          "frame": "memoizedFunction node_modules/@tanstack/virtual-core/dist/esm/utils.js:5",
+          "ms": 5.272
+        },
+        {
+          "frame": "nativeChatShownRows src/renderer/src/components/native-chat/conversation/slots/native-chat-quiet-turn-rows.ts:46",
+          "ms": 4.521
+        }
+      ]
+    }
+  ]
+}

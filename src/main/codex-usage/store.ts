@@ -18,6 +18,11 @@ import {
   usageHourlyPoints
 } from '../usage/reporting/range-query/usage-event-window'
 import { withUsageModelSeries } from '../usage/reporting/range-query/usage-model-series'
+import {
+  UsageSnapshotCache,
+  usageSnapshotKey
+} from '../usage/reporting/range-query/usage-snapshot-cache'
+import type { UsageTimeWindow } from '../../shared/agent-usage/analytics/usage-hourly-types'
 import { getFilteredDaily } from './codex-usage-scope-filters'
 import { codexUsageAggregation } from './codex-usage-aggregation'
 import type { CodexUsageAttributedEvent, CodexUsagePersistedState } from './types'
@@ -82,6 +87,8 @@ export class CodexUsageStore extends UsageProviderStoreLifecycle<
   CodexUsagePersistedState,
   'hasAnyCodexData'
 > {
+  private readonly snapshots = new UsageSnapshotCache<CodexUsageSnapshot>()
+
   constructor(host: UsageStoreHost) {
     super(host, {
       tokenUsage: {
@@ -89,6 +96,7 @@ export class CodexUsageStore extends UsageProviderStoreLifecycle<
         selectDays: (state) => codexOpenCodeTokenDays(state.dailyAggregates)
       },
       logTag: '[codex-usage]',
+      usageLogProvider: 'codex',
       resolveCacheFile: () => join(host.userDataPath, 'tavro-codex-usage.json'),
       createDefaultState: getDefaultState,
       normalizeState: normalizePersistedState,
@@ -106,9 +114,23 @@ export class CodexUsageStore extends UsageProviderStoreLifecycle<
     untilTime?: string
   ): CodexUsageSnapshot {
     const window = range === '24h' ? createUsageTimeWindow(untilTime) : undefined
+    const snapshot = this.snapshots.read(
+      this.state,
+      usageSnapshotKey(scope, range, recentSessionLimit, window),
+      () => this.buildSnapshot(scope, range, recentSessionLimit, window)
+    )
+    return { ...snapshot, scanState: this.getScanState() }
+  }
+
+  private buildSnapshot(
+    scope: CodexUsageScope,
+    range: CodexUsageRange,
+    recentSessionLimit: number,
+    window: UsageTimeWindow | undefined
+  ): CodexUsageSnapshot {
     const events = window ? usageEventsInWindow(this.state.sessions, scope, window) : []
     const state = window
-      ? { ...this.state, ...codexUsageAggregation.aggregate(events) }
+      ? { ...this.state, ...codexUsageAggregation.aggregate(events, 'sessions') }
       : this.state
     const queryRange = window ? 'all' : range
     const buildHourly = window
@@ -116,9 +138,9 @@ export class CodexUsageStore extends UsageProviderStoreLifecycle<
           usageHourlyPoints(
             selected,
             window,
-            (hourlyEvents) =>
+            (hourlyEvents, dayFor) =>
               buildDaily(
-                { ...state, ...codexUsageAggregation.aggregate(hourlyEvents) },
+                { ...state, ...codexUsageAggregation.aggregate(hourlyEvents, 'daily', dayFor) },
                 'all',
                 'all'
               ),

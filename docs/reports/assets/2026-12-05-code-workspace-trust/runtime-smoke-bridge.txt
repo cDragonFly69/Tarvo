@@ -1,0 +1,46 @@
+Command: node docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs docs/reports/assets/2026-12-05-code-workspace-trust /Users/dragonfly/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+{
+  "startedUtc": "2026-12-05T12:50:00.272556+00:00",
+  "finishedUtc": "2026-12-05T12:50:49.940455+00:00",
+  "command": [
+    "node",
+    "docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs",
+    "docs/reports/assets/2026-12-05-code-workspace-trust",
+    "/Users/dragonfly/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 240,
+  "elapsedSeconds": 49.668,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+{
+  "viewport": {
+    "width": 1440,
+    "height": 960
+  },
+  "checks": [],
+  "diagnostics": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "browserVersion": "151.0.7922.34",
+  "passed": false,
+  "error": "Error: Native Code bridge did not become ready\n    at Timeout.<anonymous> (file:///Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs:122:39)\n    at listOnTimeout (node:internal/timers:685:17)\n    at process.processTimers (node:internal/timers:618:7)",
+  "cleanupErrors": [],
+  "remainingSupervisors": [],
+  "temporaryRemoved": true
+}
+

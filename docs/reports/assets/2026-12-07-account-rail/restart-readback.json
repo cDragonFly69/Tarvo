@@ -1,0 +1,9 @@
+{
+  "checkedAt": "2026-12-06T16:11:23.122637+00:00",
+  "passed": true,
+  "version": "1.4.214-local.1796573334002.da337b1a0415",
+  "sha256": "a109cf3cd06001a4632fe8aa50a79225cdd9d084170173e6e62214831617aefe",
+  "runningPidObserved": 20793,
+  "backupExists": true,
+  "oneShotJobRemoved": true
+}

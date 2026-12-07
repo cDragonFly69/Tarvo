@@ -1,0 +1,67 @@
+{
+  "at": "2026-12-04T04:39:22.025942+00:00",
+  "pythonSyntax": "passed",
+  "previousPerThreadAndAggregateMatches": true,
+  "ownedContextsVerified": 187,
+  "childContextsVerified": 121,
+  "inheritedMaxExcluded": true,
+  "childParentMismatchRejected": true,
+  "sameQuotaWindowsVerified": true,
+  "reportLinks": 7,
+  "credentialAndEmailPatternScan": "passed",
+  "gitDiffCheck": "passed",
+  "newModelRequests": 0,
+  "sourceSha256": "eb0c9af6ec56cdaf311ab239f8a35d2497b73ac9b1a87fd51079738e2cbc7212",
+  "roleFollowup": {
+    "checkedOn": "2026-12-04",
+    "changeScope": "Audit documentation and source evidence only",
+    "sourceRecords": 8,
+    "nativeCliVersion": "0.173.0",
+    "versionAndForkChecks": "passed",
+    "reportLocalLinksChecked": 9,
+    "missingLinks": [],
+    "gitDiffCheck": "passed",
+    "formatCheck": "passed using repository node_modules/.bin/oxfmt",
+    "upstreamTestsExecuted": false,
+    "newExperimentalModelRequests": 0,
+    "gate": {
+      "status": "not_started_package_manager_error",
+      "command": "timeout 900 pnpm check:changed --base=HEAD --timeout=1 --maxWorkers=2",
+      "exitCode": 1,
+      "reason": "pnpm could not execute its configured 12.18.0 launcher: ENOEXEC",
+      "environmentModified": false
+    }
+  },
+  "nativeAlignmentFollowup": {
+    "checkedOn": "2026-12-04",
+    "changeScope": "User-directed strategy correction in documentation only",
+    "sourceJson": "passed",
+    "reportLocalLinksChecked": 9,
+    "formatCheck": "passed using repository node_modules/.bin/oxfmt",
+    "gitDiffCheck": "passed",
+    "localAppServerLaunchSourceChecked": true,
+    "productConfigurationChanged": false,
+    "newExperimentalModelRequests": 0,
+    "gateStatus": "not_started_package_manager_error",
+    "gateCommand": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1 --maxWorkers=2",
+    "gateExitCode": 1,
+    "gateReason": "Configured pnpm 12.18.0 launcher still returns ENOEXEC."
+  },
+  "gate": {
+    "status": "failed",
+    "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1 --maxWorkers=2",
+    "exitCode": 1,
+    "durationSeconds": 45.7,
+    "checks": 42,
+    "failedChecks": 24,
+    "typecheck": "passed",
+    "unitTests": {
+      "passed": 82,
+      "failed": 5
+    },
+    "ownFileMentions": [],
+    "failureSummary": "✗ 24 of 42 check(s) failed in 45.7s: format, oxlint, agent-status-map-ratchet, daemon-blocking-call-ratchet, changed-code quality, layout-writer-ratchets, legacy-relay-fence-ratchet, main-sync-fs-ratchet, main-blocking-api-ratchet, max-lines-ratchet, main-sync-spawn-ratchet, unit tests, recurring-timer-ratchet, repo-host-read-ratchet, workspace-record-read-ratchet, zod-prefer-lazy-ratchet, localization coverage, main-blocking-helper-ratchet, localization catalogs, test file runners, dead design-system classes, import boundaries, localization extraction, react-compiler-compat-ratchet",
+    "rawOutputSha256": "45bbd1c9c5ce7fdee9dc0a5809d12c2068dac0804b496e07eddb4d676fe0b89f",
+    "rawOutputPath": ".dravion/subscription-quota-probe/gate-subagent-audit.txt"
+  }
+}

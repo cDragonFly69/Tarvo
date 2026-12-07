@@ -1,0 +1,68 @@
+{
+  "images": [
+    {
+      "service": "auth",
+      "image": "tavro-auth:deployment-check-20261206",
+      "id": "sha256:fbb950c1d22a23cf239d85ecad26359d02ef0ef3049bd75ee45099a826d14ee1",
+      "architecture": "arm64",
+      "os": "linux",
+      "user": "node",
+      "importSmokeExitCode": 0,
+      "importSmokeOutput": ""
+    },
+    {
+      "service": "relay",
+      "image": "tavro-relay:deployment-check-20261206",
+      "id": "sha256:a005b388a831f378f6c12e3a2d45221a5e781dbee14a307112f035d7d0a9779b",
+      "architecture": "arm64",
+      "os": "linux",
+      "user": "node",
+      "importSmokeExitCode": 0,
+      "importSmokeOutput": ""
+    },
+    {
+      "service": "push",
+      "image": "tavro-push:deployment-check-20261206",
+      "id": "sha256:30b7391e842fa59bba3ed5affb5390de1cf2bd2e400366ce016df3a107414c02",
+      "architecture": "arm64",
+      "os": "linux",
+      "user": "node",
+      "importSmokeExitCode": 0,
+      "importSmokeOutput": ""
+    }
+  ],
+  "authLifecycle": {
+    "command": "timeout 120 bash cloud/apps/auth/scripts/container-smoke.sh tavro-auth:deployment-check-20261206",
+    "exitCode": 0,
+    "checks": [
+      "nonroot process",
+      "read-only root filesystem",
+      "database readiness",
+      "both public clients",
+      "approval survives container replacement",
+      "approval can be cancelled",
+      "SIGTERM exits with code 0"
+    ]
+  },
+  "caddy": {
+    "image": "caddy:2.10.2@sha256:c3d7ee5d2b11f9dc54f947f68a734c84e9c9666c92c88a7f30b9cba5da182adb",
+    "validationExitCode": 0,
+    "result": "Valid configuration",
+    "network": "none",
+    "certificateIssued": false
+  },
+  "cleanup": [
+    {
+      "project": "tavro-auth-smoke-79414",
+      "remainingContainers": [],
+      "remainingVolumes": [],
+      "remainingNetworks": []
+    },
+    {
+      "project": "tavro-auth-smoke-67638",
+      "remainingContainers": [],
+      "remainingVolumes": [],
+      "remainingNetworks": []
+    }
+  ]
+}

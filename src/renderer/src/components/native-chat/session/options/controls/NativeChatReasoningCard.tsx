@@ -14,6 +14,8 @@ import {
 } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
 import { NativeChatSessionOptionRows } from './NativeChatSessionOptionRows'
+import { NativeChatSessionSpeedButton } from './NativeChatSessionSpeedButton'
+import { buildBrowsedEffortDescriptor } from './use-native-chat-model-effort'
 
 export function NativeChatReasoningCard(props: {
   effort?: SessionOptionDescriptor
@@ -145,6 +147,102 @@ export function NativeChatReasoningCard(props: {
         pendingIds={props.pendingIds}
         onSet={props.onSet}
         onAction={props.onAction}
+      />
+    </div>
+  )
+}
+
+export function NativeChatModelPopoverFooter(props: {
+  leading?: React.ReactNode
+  editingCurrentSource: boolean
+  effort?: SessionOptionDescriptor
+  speed?: SessionOptionDescriptor
+  pendingEffort: string
+  browsedEfforts?: readonly string[]
+  modelList: boolean
+  shownOptions: readonly SessionOptionDescriptor[]
+  pendingIds: ReadonlySet<string>
+  busy: boolean
+  modelId: string
+  providerUnavailable: boolean
+  disabledReason: string | null
+  error: string | null
+  availabilityMessage: string | null
+  onRefreshCatalog?: () => void
+  onPendingEffort: (value: string) => void
+  onSet: (descriptor: SessionOptionDescriptor, value: SessionOptionValue) => void
+  onAction: (descriptor: SessionOptionDescriptor) => void
+}): React.JSX.Element {
+  const t = useTranslate()
+  const browsedEffort = buildBrowsedEffortDescriptor({
+    editingCurrentSource: props.editingCurrentSource,
+    effort: props.effort,
+    pendingEffort: props.pendingEffort,
+    browsedEfforts: props.browsedEfforts,
+    label: t('components.native-chat.composer.thinking', 'Thinking')
+  })
+  const trailing =
+    props.editingCurrentSource && props.speed ? (
+      <NativeChatOptionSpeedFooter
+        speed={props.speed}
+        disabled={
+          props.busy || props.pendingIds.has(props.modelId) || props.pendingIds.has(props.speed.id)
+        }
+        onSet={props.onSet}
+        onAction={props.onAction}
+      />
+    ) : undefined
+  return (
+    <NativeChatReasoningCard
+      leading={props.leading}
+      trailing={trailing}
+      effort={browsedEffort}
+      compact={props.modelList}
+      options={
+        props.editingCurrentSource
+          ? props.shownOptions.filter(
+              (option) => option !== props.effort && (!props.modelList || option !== props.speed)
+            )
+          : []
+      }
+      pendingIds={props.pendingIds}
+      disabled={
+        props.editingCurrentSource
+          ? props.busy || props.pendingIds.has(props.modelId) || props.providerUnavailable
+          : props.busy
+      }
+      disabledReason={props.disabledReason}
+      error={props.editingCurrentSource ? props.error : null}
+      availabilityMessage={props.editingCurrentSource ? props.availabilityMessage : null}
+      onRefreshCatalog={props.editingCurrentSource ? props.onRefreshCatalog : undefined}
+      onSet={(descriptor, value) =>
+        !props.editingCurrentSource && descriptor.id === 'effort' && typeof value === 'string'
+          ? props.onPendingEffort(value)
+          : props.onSet(descriptor, value)
+      }
+      onAction={props.onAction}
+    />
+  )
+}
+
+export function NativeChatOptionSpeedFooter(props: {
+  speed?: SessionOptionDescriptor
+  disabled: boolean
+  onSet: (descriptor: SessionOptionDescriptor, value: SessionOptionValue) => void
+  onAction: (descriptor: SessionOptionDescriptor) => void
+}): React.JSX.Element | null {
+  if (!props.speed) {
+    return null
+  }
+  const speed = props.speed
+  return (
+    <div data-option-id={speed.id}>
+      <NativeChatSessionSpeedButton
+        descriptor={speed}
+        presentation="footer"
+        disabled={props.disabled}
+        onSet={(value) => props.onSet(speed, value)}
+        onAction={speed.action ? () => props.onAction(speed) : undefined}
       />
     </div>
   )

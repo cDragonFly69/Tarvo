@@ -1,0 +1,88 @@
+--- a/src/renderer/src/components/status-bar/usage/ProviderQuotaRing.tsx
++++ b/src/renderer/src/components/status-bar/usage/ProviderQuotaRing.tsx
+@@ -2,7 +2,6 @@
+ // Copyright (c) 2026 qunqin24, Apache-2.0.
+ import React from 'react'
+ import { cn } from '@/lib/class-names'
+-import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
+ import { clampUsedPercent } from '../../../../../shared/agent-usage/display/usage-percentage-display'
+ import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+ import { ProviderIcon } from './provider-usage-panel'
+@@ -68,7 +67,6 @@
+ 
+ export function ProviderQuotaRing({
+   provider,
+-  avatarUrl,
+   outerUsedPercent,
+   innerUsedPercent,
+   hasReading,
+@@ -77,7 +75,6 @@
+   className
+ }: {
+   provider: ProviderRateLimits['provider']
+-  avatarUrl?: string | null
+   outerUsedPercent: number | null
+   innerUsedPercent: number | null
+   hasReading: boolean
+@@ -172,13 +169,7 @@
+           !hasReading && 'opacity-40'
+         )}
+       >
+-        {avatarUrl ? (
+-          <span style={{ width: iconSize, height: iconSize }}>
+-            <TavroProfileAvatar name="" avatarUrl={avatarUrl} className="size-full" />
+-          </span>
+-        ) : (
+-          <ProviderIcon provider={provider} size={iconSize} />
+-        )}
++        <ProviderIcon provider={provider} size={iconSize} />
+       </span>
+     </span>
+   )
+--- a/src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.tsx
++++ b/src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.tsx
+@@ -90,7 +90,6 @@
+           )}
+         >
+           <ProviderQuotaRing
+-            avatarUrl={displayedAccount?.avatarUrl}
+             provider={provider.provider}
+             outerUsedPercent={pair.outerUsedPercent}
+             innerUsedPercent={pair.innerUsedPercent}
+--- a/src/renderer/src/components/provider-accounts/GoogleAccountAvatars.fixture.tsx
++++ b/src/renderer/src/components/provider-accounts/GoogleAccountAvatars.fixture.tsx
+@@ -113,3 +113,34 @@
+     </div>
+   )
+ })
++
++function quotaHoverFixture(orientation: 'vertical' | 'horizontal') {
++  const codexUsage: ProviderRateLimits = { ...usage, provider: 'codex' }
++  return defineFixture({
++    width: 540,
++    setup: () => setRendererUiLanguage('zh'),
++    render: () => (
++      <div className="flex h-[480px] items-end bg-background p-8">
++        <ProviderQuotaRingRailView
++          orientation={orientation}
++          providers={[usage, codexUsage]}
++          accountsByProvider={{
++            antigravity: accounts,
++            codex: [
++              {
++                id: 'codex-work',
++                label: 'work@example.com',
++                avatarUrl: state.accounts[0]!.avatarUrl,
++                isActive: true,
++                rateLimits: codexUsage
++              }
++            ]
++          }}
++        />
++      </div>
++    )
++  })
++}
++
++export const quotaHover = quotaHoverFixture('vertical')
++export const quotaHoverHorizontal = quotaHoverFixture('horizontal')

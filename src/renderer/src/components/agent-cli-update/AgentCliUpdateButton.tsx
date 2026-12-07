@@ -1,11 +1,12 @@
 import { useEffect, useMemo } from 'react'
-import { Loader2 } from 'lucide-react'
+import { Copy, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AgentDetectionTarget } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
 import { agentCliUpdateHostTarget } from '@/store/slices/runtime-host-updates/agent-cli-updates'
+import { copyAgentCliUpdateCommand } from '@/components/status-bar/updates/AgentCliUpdateList'
 import { useAgentCliUpdate } from './use-agent-cli-update'
 import { AgentCliUpdateFailedChip } from './AgentCliUpdateFailedChip'
 
@@ -40,8 +41,28 @@ export function AgentCliUpdateButton({
       void checkAgentCliUpdates(target)
     }
   }, [checkAgentCliUpdates, target])
-  if (!update?.runnable) {
+  if (!update) {
     return null
+  }
+  if (!update.runnable) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            onClick={() => void copyAgentCliUpdateCommand(update.command, t)}
+          >
+            <Copy className="size-3" />
+            {t('agentCliUpdate.copyCommand', 'Copy update command')}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="top" sideOffset={4}>
+          {`${update.installedVersion} → ${update.latestVersion} (${update.command})`}
+        </TooltipContent>
+      </Tooltip>
+    )
   }
   if (run?.phase === 'failed') {
     return (

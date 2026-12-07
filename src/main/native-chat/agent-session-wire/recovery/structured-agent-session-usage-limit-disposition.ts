@@ -30,7 +30,8 @@ export function usageLimitCutContinuable(
   const record = host.store.getRecord(id)
   return (
     cut.chain < USAGE_LIMIT_CONTINUE_CHAIN_LIMIT &&
-    host.usageLimitAutoContinue?.isEnabled() === true &&
+    (host.usageLimitAutoContinue?.isEnabled() === true ||
+      continuesCut(record?.usageLimitContinueCancel, cut)) &&
     record !== null &&
     record.location.executionHostId === host.store.hostId &&
     !host.usageLimitAutoContinue?.isWorkspaceAsleep(record.location.workspaceId) &&
@@ -39,16 +40,22 @@ export function usageLimitCutContinuable(
   )
 }
 
-type Cancel = { turnItemId: string; resetsAt: number } | undefined
+type Cancel = { turnItemId: string; resetsAt: number; cancelled?: boolean } | undefined
 
 /** A person's cancel of this very cut. A switch's or room's time is not kept, so a cut whose
  *  reset they stand in for, or would once seen, matches by turn. */
-export const cancelsCut = (
+const matchesCut = (
   cancel: Cancel,
   cut: Pick<HostUsageLimitCut, 'turnItemId' | 'resetsAt'> & SwitchReset
 ) =>
   cancel?.turnItemId === cut.turnItemId &&
   (cut.resetFromSwitch === true || cut.resetsAt === undefined || cancel.resetsAt === cut.resetsAt)
+
+export const cancelsCut = (cancel: Cancel, cut: Parameters<typeof matchesCut>[1]): boolean =>
+  matchesCut(cancel, cut) && cancel?.cancelled !== false
+
+export const continuesCut = (cancel: Cancel, cut: Parameters<typeof matchesCut>[1]): boolean =>
+  matchesCut(cancel, cut) && cancel?.cancelled === false
 
 /** Pending through a temporary hold (asleep workspace, moving attribution, an unread reset);
  *  ambiguous after a send that threw unconfirmed; ended once no continue will come for this cut:

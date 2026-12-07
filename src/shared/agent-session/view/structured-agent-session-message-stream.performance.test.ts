@@ -7,6 +7,7 @@ import { agentJournalSubmissionKey } from '../journal/agent-session-journal-item
 import { DISPATCH_REJECTED_CANCELLED } from '../requests/structured-agent-session-dispatch-rejection'
 import { projectStructuredItemsToNativeChat } from './structured-agent-session-projection'
 import { createStructuredAgentSessionMessageProjection } from './structured-agent-session-message-stream'
+import type { StructuredAgentSessionOptimisticMessage } from './structured-agent-session-message-projection'
 
 const row = (
   itemId: string,
@@ -19,6 +20,41 @@ const row = (
   sequence,
   observedAt: sequence,
   body: { kind: 'message', role, blocks: [{ type: 'text', text }] }
+})
+
+// R97 2026-12-06: sending/acknowledging a local echo must not re-project a long conversation.
+it('updates the local send without revisiting recorded history', () => {
+  const items = Array.from({ length: 8192 }, (_, index) =>
+    row(`history-${index}`, index + 1, index % 2 ? 'assistant' : 'user', 'Recorded history')
+  )
+  let visited = 0
+  const project = createStructuredAgentSessionMessageProjection((rows) => {
+    visited += rows.length
+    return projectStructuredItemsToNativeChat(rows)
+  })
+  const submissions: AgentJournalSubmission[] = []
+  const before = project(items, [], submissions)
+  visited = 0
+  const sending: StructuredAgentSessionOptimisticMessage = {
+    clientMessageId: 'new-send',
+    body: { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'Next task' }] },
+    queuedAt: 9000,
+    phase: 'sending'
+  }
+  const sent = project(items, [sending], submissions)
+  const recorded = project(items, [{ ...sending, phase: 'recorded' }], submissions)
+  expect(visited).toBe(0)
+  expect(sent).toHaveLength(8193)
+  expect(sent[0]).toBe(before[0])
+  expect(sent.at(-1)).toMatchObject({
+    id: agentJournalSubmissionKey('new-send'),
+    deliveryState: 'unknown',
+    blocks: [{ type: 'text', text: 'Next task' }]
+  })
+  expect(recorded.at(-1)?.deliveryState).toBe('pending')
+  const withdrawn = project(items, [], submissions)
+  expect(withdrawn).toEqual(before)
+  expect(visited).toBe(0)
 })
 
 // Perf contract: in a chat holding a send stopped before it started, a reply that only grows its

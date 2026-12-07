@@ -102,5 +102,58 @@ describe('usage overview provider filtering', () => {
       costUsd: null,
       partialCost: true
     })
+    const antigravity = filterUsageOverview(
+      buildUsageOverview({
+        ...input,
+        antigravity: {
+          scanState: null,
+          summary: {
+            ...input.codex.summary!,
+            sessions: 1,
+            events: 2,
+            inputTokens: 40,
+            cachedInputTokens: 15,
+            cacheWriteInputTokens: 5,
+            outputTokens: 10,
+            totalTokens: 50,
+            estimatedCostUsd: null,
+            hasAnyAntigravityData: true,
+            measuredUsageEvents: 1,
+            missingUsageEvents: 1
+          },
+          daily: [
+            {
+              day: '2026-12-01',
+              inputTokens: 40,
+              cachedInputTokens: 15,
+              cacheWriteInputTokens: 5,
+              outputTokens: 10,
+              reasoningOutputTokens: 0,
+              totalTokens: 50,
+              estimatedCostUsd: null,
+              hasUnpricedUsage: true
+            }
+          ]
+        }
+      }),
+      'antigravity'
+    )
+    expect(antigravity).toMatchObject({
+      totalTokens: 50,
+      newInputTokens: 25,
+      cacheTokens: 15,
+      cacheWriteTokens: 5,
+      outputTokens: 10,
+      estimatedCostUsd: null
+    })
+    expect(antigravity.providers[0]).toMatchObject({
+      measuredUsageEvents: 1,
+      missingUsageEvents: 1
+    })
+    expect(antigravity.daily[0]).toMatchObject({
+      totalTokens: 50,
+      costUsd: null,
+      partialCost: true
+    })
   })
 })

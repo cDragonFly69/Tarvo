@@ -22,13 +22,7 @@ import { HOST_SYSTEM_DEFAULT_USAGE_IDS } from '../../../shared/agent-accounts/ho
 import type { ClaudeStatusLineRateLimits } from '../../../shared/agent-usage/rate-limits/claude-statusline-rate-limits'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { releaseIdleChatsOnOtherAccount } from '../../native-chat/agent-session-wire/host/structured-agent-session-account-switch'
-import { isAbsolute } from 'node:path'
-import { resolveHostStructuredAgentLaunchEnvironment } from '../../runtime/agent-session/launch/structured-agent-launch-support'
-import { acpHostBackendInput } from '../../acp/launch/acp-launch-command'
-import { ANTIGRAVITY_LAUNCH_SPEC } from '../../antigravity/antigravity-acp-launch-spec'
-import { agyCredentialPresence } from '../../antigravity/agy-credential-presence'
-import { AntigravityUsageCredentialStoreLockedError } from '../../rate-limits/providers/antigravity/antigravity-usage-failure'
-import { getProfileUserDataPath } from '../../tavro-profiles/profile-storage-paths'
+import { configureAntigravityUsage } from './provider-antigravity-usage'
 
 export type ProviderAccountServices = {
   rateLimits: RateLimitService
@@ -160,31 +154,7 @@ export function createProviderAccountServices(
   rateLimits.setClaudeOAuthUsageEnabledResolver(() => store.getSettings().claudeOAuthUsageEnabled)
   // Hidden Muse meters must not spawn the Muse CLI.
   rateLimits.setMuseUsageEnabledResolver(() => store.getUI().statusBarItems.includes('muse'))
-  rateLimits.setAntigravityUsageEnabledResolver(() =>
-    store.getUI().statusBarItems.includes('antigravity')
-  )
-  rateLimits.setAntigravityUsageLaunchResolver(async (signal) => {
-    const settings = store.getSettings()
-    const env = await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
-    signal.throwIfAborted()
-    const input = await acpHostBackendInput(
-      ANTIGRAVITY_LAUNCH_SPEC,
-      env,
-      getProfileUserDataPath(),
-      settings
-    )
-    const presence = input ? await agyCredentialPresence(input.homePath) : 'absent'
-    signal.throwIfAborted()
-    if (presence === 'locked') {
-      throw new AntigravityUsageCredentialStoreLockedError()
-    }
-    return {
-      command: input && isAbsolute(input.command) ? input.command : null,
-      env: input?.env ?? env,
-      envToDelete: input?.envToDelete,
-      authConfigured: presence === 'present'
-    }
-  })
+  configureAntigravityUsage(store, rateLimits)
   rateLimits.setNetworkProxySettingsResolver(() => store.getSettings())
   rateLimits.setInactiveClaudeAccountsResolver(() => {
     const settings = store.getSettings()

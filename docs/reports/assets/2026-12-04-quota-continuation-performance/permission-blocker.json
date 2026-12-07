@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-04",
+  "action": "Build signed Tavro ARM64 package using the existing pinned macOS certificate",
+  "approvalTimeoutCount": 10,
+  "userAuthorizedBuildAndInstall": true,
+  "authorizationReply": "\u5141\u8bb8\u7ee7\u7eed\u6784\u5efa\u5e76\u5b89\u88c5",
+  "postAuthorizationApprovalTimeouts": 7,
+  "approvalReason": "The automatic permission approval review did not finish before its deadline.",
+  "elevatedPackagingExecuted": true,
+  "sandboxAttempt": {
+    "executed": true,
+    "exitCode": 1,
+    "reason": "No unique stable macOS signing identity.",
+    "visibleValidIdentities": 0,
+    "log": "package.txt"
+  },
+  "systemReadOnlyProbe": {
+    "command": "/usr/bin/security find-identity -v -p codesigning",
+    "exitCode": 0,
+    "matchingPinnedIdentities": 1,
+    "pinnedSha1": "A77F94A409470DB39D17639678DDAC3DB1BE6FDE",
+    "privateKeyExported": false,
+    "keychainChanged": false
+  },
+  "signedCandidateProduced": true,
+  "packagedSmokeExecuted": false,
+  "installationExecuted": false,
+  "nextStep": "Execute hidden startup validation when the tool approval service permits it, then check active tasks and install. Existing user authorization remains valid; no manual terminal input was requested.",
+  "signingBlockerResolved": true,
+  "hiddenStartupApprovalTimeoutCount": 3,
+  "sandboxStartupAttempt": {
+    "executed": true,
+    "exitCode": 1,
+    "reason": "Electron process failed to launch in the sandbox",
+    "profileRemoved": true
+  },
+  "currentBlockedAction": "Run the signed candidate with an isolated hidden Electron profile"
+}

@@ -8,6 +8,7 @@ import type {
   AgentJournalToolCallItem
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionPromptResponse } from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
+import type { AgentSessionTurnUsage } from '../../../shared/agent-session/conversation-context/agent-session-turn-usage'
 import type {
   NativeChatBackgroundTaskBlock,
   NativeChatSubagentState
@@ -226,6 +227,10 @@ export type AcpDialect = {
   promptErrorDetail?(error: AcpAgentError): string | undefined
   /** Some agents complete the RPC with a refusal and attach the real error to its metadata. */
   promptResponseError?(response: PromptResponse): AcpAgentError | undefined
+  promptUsage?(
+    response: PromptResponse,
+    model: string | undefined
+  ): AgentSessionTurnUsage | undefined
   promptFailure?(
     error: AcpAgentError,
     at: number

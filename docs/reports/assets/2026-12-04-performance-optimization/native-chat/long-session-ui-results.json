@@ -1,0 +1,958 @@
+{
+  "passed": true,
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "rows": 8192,
+  "environment": "Isolated Vite component fixture, Chrome headless, React development build. Real NativeChatMessageList, message projection, draft hook and editor; synthetic journal only. No Electron, transport, model, host session, or OS focus.",
+  "phases": [
+    {
+      "name": "typing",
+      "elapsedMs": 115.00062499999967,
+      "scriptMs": 34.887,
+      "taskMs": 56.84,
+      "heapUsed": 62544884,
+      "inputPaint": [
+        0.19999980926513672, 10.200000047683716, 9.100000143051147, 8, 6.900000095367432,
+        5.6000001430511475, 4.700000047683716, 3.5, 2.4000000953674316, 0.9000000953674316,
+        0.10000014305114746, 15.899999856948853, 14.899999856948853, 14.299999952316284,
+        13.399999856948853, 12.699999809265137, 12, 11.399999856948853, 10.799999952316284,
+        10.199999809265137, 9.699999809265137, 9, 8.399999856948853, 7.799999952316284,
+        7.099999904632568, 6.5, 5.8999998569488525, 5.199999809265137, 4.599999904632568, 4,
+        3.299999952316284, 2.6999998092651367, 1.8999998569488525, 1.2999999523162842,
+        0.7999999523162842, 0.2999999523162842, 15.900000095367432, 15.299999952316284,
+        14.700000047683716, 14, 13.400000095367432, 12.799999952316284, 12.400000095367432,
+        11.900000095367432, 11.299999952316284, 10.799999952316284, 10.099999904632568,
+        9.400000095367432, 9, 8.400000095367432, 7.799999952316284, 7.299999952316284,
+        6.599999904632568, 6.099999904632568, 5.5, 5.099999904632568, 4.599999904632568, 4,
+        3.200000047683716, 2.700000047683716, 2.0999999046325684, 1.2999999523162842,
+        0.7000000476837158, 0.09999990463256836, 15.700000047683716, 15.099999904632568,
+        14.099999904632568, 13.400000095367432, 12.599999904632568, 10.099999904632568,
+        9.299999952316284, 8.5, 7.900000095367432, 7.099999904632568, 6.400000095367432,
+        5.700000047683716, 4.799999952316284, 3.9000000953674316, 3.0999999046325684,
+        2.700000047683716, 2, 1.4000000953674316, 0.7999999523162842, 0
+      ],
+      "frames": [
+        16.699999999999818, 16.600000000000364, 16.600000000000364, 16.699999999999818,
+        16.699999999999818, 16.699999999999818, 16.699999999999818
+      ],
+      "longTasks": [],
+      "transcriptCommits": [
+        {
+          "phase": "update",
+          "actualDuration": 0
+        }
+      ],
+      "composerCommits": [
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        }
+      ],
+      "mountedRows": 13,
+      "elements": 372,
+      "session": "alpha",
+      "revision": "0"
+    },
+    {
+      "name": "20 streamed replies",
+      "elapsedMs": 765.604875,
+      "scriptMs": 111.626,
+      "taskMs": 279.79200000000003,
+      "heapUsed": 80928124,
+      "inputPaint": [],
+      "frames": [
+        16.699999999999818, 16.699999999999818, 16.699999999999818, 16.600000000000364,
+        16.699999999999818, 16.699999999999818, 16.600000000000364, 16.599999999999454,
+        16.700000000000728, 16.799999999999272, 16.600000000000364, 16.699999999999818,
+        16.600000000000364, 16.699999999999818, 16.600000000000364, 16.699999999999818,
+        16.699999999999818, 16.699999999999818, 16.600000000000364, 16.699999999999818,
+        16.699999999999818, 16.699999999999818, 16.600000000000364, 16.699999999999818,
+        16.600000000000364, 16.599999999999454, 16.700000000000728, 16.699999999999818,
+        16.699999999999818, 16.600000000000364, 16.699999999999818, 16.699999999999818,
+        16.600000000000364, 16.699999999999818, 16.699999999999818, 16.699999999999818,
+        16.600000000000364, 16.599999999999454, 16.700000000000728, 16.699999999999818,
+        16.599999999999454, 16.700000000000728, 16.699999999999818, 16.699999999999818,
+        16.600000000000364, 16.699999999999818
+      ],
+      "longTasks": [],
+      "transcriptCommits": [
+        {
+          "phase": "update",
+          "actualDuration": 4.199999809265137
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 2.200000047683716
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.5
+        },
+        {
+          "phase": "update",
+          "actualDuration": 2
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.40000009536743164
+        },
+        {
+          "phase": "update",
+          "actualDuration": 2
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.5
+        },
+        {
+          "phase": "update",
+          "actualDuration": 2
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.5
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1.9000000953674316
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.5
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1.0999999046325684
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1.8999998569488525
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.6000001430511475
+        },
+        {
+          "phase": "update",
+          "actualDuration": 2.200000047683716
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.5
+        },
+        {
+          "phase": "update",
+          "actualDuration": 2.299999952316284
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.5
+        },
+        {
+          "phase": "update",
+          "actualDuration": 2.299999952316284
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.5999999046325684
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1
+        },
+        {
+          "phase": "update",
+          "actualDuration": 2.1999998092651367
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.6000001430511475
+        },
+        {
+          "phase": "update",
+          "actualDuration": 2
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.7000000476837158
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1.2000000476837158
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1.9000000953674316
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.5
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1.8999998569488525
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.5
+        },
+        {
+          "phase": "update",
+          "actualDuration": 2.200000047683716
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.7000000476837158
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1.7000000476837158
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.6000001430511475
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1.1000001430511475
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1.7999999523162842
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.5
+        },
+        {
+          "phase": "update",
+          "actualDuration": 2.200000047683716
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.5
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1.0999999046325684
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1.0999999046325684
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 2.000000238418579
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.5
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1.7000000476837158
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.7000000476837158
+        }
+      ],
+      "composerCommits": [
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.09999990463256836
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.10000014305114746
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        }
+      ],
+      "mountedRows": 12,
+      "elements": 342,
+      "session": "alpha",
+      "revision": "20"
+    },
+    {
+      "name": "session switch 1",
+      "elapsedMs": 232.57391600000028,
+      "scriptMs": 163.022,
+      "taskMs": 172.36999999999992,
+      "heapUsed": 99165936,
+      "inputPaint": [],
+      "frames": [
+        16.600000000000364, 16.699999999999818, 16.600000000000364, 150.09999999999945,
+        16.600000000000364, 16.599999999999454
+      ],
+      "longTasks": [144],
+      "transcriptCommits": [
+        {
+          "phase": "update",
+          "actualDuration": 83.69999980926514
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 3.1000001430511475
+        },
+        {
+          "phase": "update",
+          "actualDuration": 11.5
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 2.5
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.9000000953674316
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        }
+      ],
+      "composerCommits": [
+        {
+          "phase": "update",
+          "actualDuration": 0.9000000953674316
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.19999980926513672
+        }
+      ],
+      "mountedRows": 13,
+      "elements": 373,
+      "session": "beta",
+      "revision": "0",
+      "heapAfterGc": 66995876
+    },
+    {
+      "name": "session switch 2",
+      "elapsedMs": 232.23362500000076,
+      "scriptMs": 155.12000000000003,
+      "taskMs": 184.2020000000002,
+      "heapUsed": 78908424,
+      "inputPaint": [],
+      "frames": [
+        16.700000000000728, 16.599999999999454, 16.800000000000182, 133.19999999999982,
+        16.800000000000182, 16.600000000000364, 16.699999999999818
+      ],
+      "longTasks": [149],
+      "transcriptCommits": [
+        {
+          "phase": "update",
+          "actualDuration": 0.7999999523162842
+        },
+        {
+          "phase": "update",
+          "actualDuration": 79.70000004768372
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 7.400000333786011
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 1.1000001430511475
+        },
+        {
+          "phase": "update",
+          "actualDuration": 2.700000047683716
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 1.2000000476837158
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.8999998569488525
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0
+        }
+      ],
+      "composerCommits": [
+        {
+          "phase": "update",
+          "actualDuration": 0.9000000953674316
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.09999990463256836
+        }
+      ],
+      "mountedRows": 13,
+      "elements": 372,
+      "session": "alpha",
+      "revision": "0",
+      "heapAfterGc": 78540132
+    },
+    {
+      "name": "session switch 3",
+      "elapsedMs": 215.6561670000001,
+      "scriptMs": 146.86499999999992,
+      "taskMs": 158.07100000000008,
+      "heapUsed": 105447428,
+      "inputPaint": [],
+      "frames": [
+        16.699999999999818, 16.699999999999818, 16.600000000000364, 133.29999999999927,
+        16.600000000000364, 16.800000000000182
+      ],
+      "longTasks": [138],
+      "transcriptCommits": [
+        {
+          "phase": "update",
+          "actualDuration": 2.299999952316284
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0.9000000953674316
+        },
+        {
+          "phase": "update",
+          "actualDuration": 70.89999985694885
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 7.700000047683716
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 1.2999999523162842
+        },
+        {
+          "phase": "update",
+          "actualDuration": 2.799999952316284
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 1.2000000476837158
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1.0999999046325684
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0
+        }
+      ],
+      "composerCommits": [
+        {
+          "phase": "update",
+          "actualDuration": 0.9000000953674316
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.10000014305114746
+        }
+      ],
+      "mountedRows": 13,
+      "elements": 373,
+      "session": "beta",
+      "revision": "0",
+      "heapAfterGc": 79013672
+    },
+    {
+      "name": "session switch 4",
+      "elapsedMs": 215.95758399999977,
+      "scriptMs": 142.31499999999997,
+      "taskMs": 153.2049999999998,
+      "heapUsed": 105113796,
+      "inputPaint": [],
+      "frames": [
+        16.699999999999818, 16.600000000000364, 16.699999999999818, 116.59999999999945,
+        33.30000000000018, 16.699999999999818
+      ],
+      "longTasks": [136],
+      "transcriptCommits": [
+        {
+          "phase": "update",
+          "actualDuration": 0.8000001907348633
+        },
+        {
+          "phase": "update",
+          "actualDuration": 69.5
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 8.100000143051147
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 1
+        },
+        {
+          "phase": "update",
+          "actualDuration": 2.6000001430511475
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 1.1999998092651367
+        },
+        {
+          "phase": "update",
+          "actualDuration": 0
+        },
+        {
+          "phase": "update",
+          "actualDuration": 1
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0
+        }
+      ],
+      "composerCommits": [
+        {
+          "phase": "update",
+          "actualDuration": 0.8000001907348633
+        },
+        {
+          "phase": "nested-update",
+          "actualDuration": 0.20000004768371582
+        }
+      ],
+      "mountedRows": 13,
+      "elements": 372,
+      "session": "alpha",
+      "revision": "0",
+      "heapAfterGc": 79113308
+    }
+  ],
+  "errors": [],
+  "browserClosed": true,
+  "serverClosed": true,
+  "initialReadyMs": 2436.1020419999995
+}

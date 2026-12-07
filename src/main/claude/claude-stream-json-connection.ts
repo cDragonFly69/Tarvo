@@ -3,8 +3,9 @@ import type { ProviderProcessSpawner } from '../provider-process/provider-proces
 import type * as ClaudeAgentSdk from '@anthropic-ai/claude-agent-sdk'
 import type { CanUseTool, OnUserDialog, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk'
 import { spawnProcess } from '@tavro/process-host'
-import { withTavroClaudeChatEntrypoint } from '../../shared/agent-launch/startup/claude-chat-entrypoint'
+import { startClaudeStreamJsonSession } from './child-process/claude-stream-json-session'
 import { resolveClaudeStreamJsonLaunchOptions } from './child-process/claude-stream-json-launch-options'
+import { withTavroClaudeChatEntrypoint } from '../../shared/agent-launch/startup/claude-chat-entrypoint'
 import {
   createClaudeControlSurface,
   type ClaudeControlSurface
@@ -13,11 +14,7 @@ import { createClaudeChildTreeReaper } from './child-process/claude-agent-sdk-ex
 import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
 import type { DescendantTreeVerdict } from '../pty/process-retirement/pty-descendant-exit-verification'
 import { claudeChildCloseProven } from './child-process/claude-child-exit-proof-ladder'
-import { createClaudeCodeProcessSpawn } from './child-process/claude-agent-sdk-process-spawn'
-import {
-  claudeUnwrittenUserMessageError,
-  createClaudeUserMessageQueue
-} from './sdk-transport/claude-agent-sdk-user-message-queue'
+import { claudeUnwrittenUserMessageError } from './sdk-transport/claude-agent-sdk-user-message-queue'
 import type { ClaudeStructuredSdkOptions } from './structured/launch/claude-structured-launch-resolution'
 import { withProviderSpawnAbsence } from '../provider-process/provider-executable-missing'
 import { claudeStreamJsonExitError } from './sdk-transport/claude-stream-json-exit-error'
@@ -101,26 +98,15 @@ export async function openClaudeStreamJsonConnection(
 ): Promise<ClaudeStreamJsonConnection> {
   const { query } = await loadClaudeAgentSdk()
   const startup = claudeStartupAnswerObservation(handlers.onStdout)
-  const spawner = createClaudeCodeProcessSpawn(spawnImpl, process.platform, launch, startup.feed)
-  const { options, env } = await resolveClaudeStreamJsonLaunchOptions(launch)
-  const inbox = createClaudeUserMessageQueue()
-  const session = (queryImpl ?? query)({
-    prompt: inbox.messages,
-    options: {
-      ...options,
-      cwd: launch.cwd,
-      env: withTavroClaudeChatEntrypoint(env, process.platform),
-      pathToClaudeCodeExecutable: launch.pathToClaudeCodeExecutable,
-      spawnClaudeCodeProcess: spawner.spawn,
-      ...(handlers.canUseTool ? { canUseTool: handlers.canUseTool } : {}),
-      ...(handlers.onUserDialog ? { onUserDialog: handlers.onUserDialog } : {})
-    }
-  })
-  const managed = spawner.managed
-  const child = managed?.child
-  if (!child || !managed) {
-    throw new Error('the claude agent SDK returned without spawning a child')
-  }
+  const resolved = await resolveClaudeStreamJsonLaunchOptions(launch)
+  const { session, spawner, managed, child, inbox, dispose } = await startClaudeStreamJsonSession(
+    launch,
+    handlers,
+    spawnImpl,
+    queryImpl ?? query,
+    startup.feed,
+    { ...resolved, env: withTavroClaudeChatEntrypoint(resolved.env, process.platform) }
+  )
   const exited = Promise.withResolvers<Error>()
   let closing = false
   let terminalError: Error | null = null
@@ -296,6 +282,7 @@ export async function openClaudeStreamJsonConnection(
         })
       }
       startup.finish()
+      dispose()
       return true
     })()
     return closePromise

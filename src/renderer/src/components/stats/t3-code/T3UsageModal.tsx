@@ -16,10 +16,13 @@ import { useAppStore } from '@/store/index'
 import { useOwnerUsageRateLimits } from '@/components/status-bar/usage/use-owner-usage-rate-limits'
 import { useUsageOverviewData } from '../use-usage-overview-data'
 import { UsageOverviewFeedback } from '../UsageOverviewFeedback'
+import { UsageLogPane } from '../UsageLogPane'
+import { AntigravityUsageNotice } from '../AntigravityUsageNotice'
+import { UsageTrackingControls } from '../UsageTrackingControls'
 import type { UsageRange } from '../usage-overview-types'
 import { UsageOverview } from './UsageOverview'
 import { UsageLimitsPanel } from './UsageLimitsPanel'
-import { rateLimitsToUsageLimitGroups } from './usage-limits'
+import { rateLimitsToUsageLimitGroups, type UsageLimitProviderGroup } from './usage-limits'
 import { Toggle, ToggleGroup } from './UsageToggleGroup'
 import { UsageProviderFilter, UsageEnvironmentFilter } from './UsageFilters'
 import {
@@ -32,26 +35,18 @@ import { PROVIDER_ORDER, PROVIDER_PRESENTATION } from './usage-providers'
 import type { UsageProviderKind } from './usage-view-types'
 import { useUsageMessages } from './usage-messages'
 import './usage-surfaces.css'
+import {
+  USAGE_WINDOW_OPTIONS as WINDOWS,
+  USAGE_METRIC_OPTIONS as METRICS
+} from './usage-modal-options'
 
-export type T3UsageModalTab = 'cost' | 'tokens' | 'limits'
+export type T3UsageModalTab = 'cost' | 'tokens' | 'limits' | 'log'
 export const OPEN_T3_USAGE_MODAL_EVENT = 'tavro:open-t3-usage-modal'
 export function openT3UsageModal(tab?: T3UsageModalTab): void {
   window.dispatchEvent(
     new CustomEvent<{ tab?: T3UsageModalTab }>(OPEN_T3_USAGE_MODAL_EVENT, { detail: { tab } })
   )
 }
-const WINDOWS = [
-  { value: '24h', label: 'Past 24 hours' },
-  { value: '7d', label: '7 days' },
-  { value: '30d', label: '30 days' },
-  { value: '90d', label: '90 days' }
-] as const
-const METRICS = [
-  { value: 'cost', label: 'Cost' },
-  { value: 'tokens', label: 'Tokens' },
-  { value: 'limits', label: 'Limits' }
-] as const
-
 export function T3UsageModalBody({
   tab,
   onTabChange,
@@ -61,7 +56,7 @@ export function T3UsageModalBody({
   readonly tab: T3UsageModalTab
   readonly onTabChange: (next: T3UsageModalTab) => void
   readonly onClose: () => void
-  readonly onManageProviders: () => void
+  readonly onManageProviders: (providerId?: UsageLimitProviderGroup['id']) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const gt = useUsageMessages()
@@ -94,6 +89,7 @@ export function T3UsageModalBody({
       ),
     [ownerUsage.rateLimits, t, visibleProviders]
   )
+  const showingLog = tab === 'log'
   const showingLimits = tab === 'limits'
   const isRefreshing = showingLimits ? refreshingLimits : data.isScanning
   const initialized = useRef(false)
@@ -113,7 +109,7 @@ export function T3UsageModalBody({
     }
   }
   const selectMetric = (value: string) => {
-    if (value === 'cost' || value === 'tokens' || value === 'limits') {
+    if (value === 'cost' || value === 'tokens' || value === 'limits' || value === 'log') {
       setLimitsNow(Date.now())
       onTabChange(value)
     }
@@ -132,17 +128,18 @@ export function T3UsageModalBody({
   const unavailableProviders = PROVIDER_ORDER.filter(
     (provider) => !data.overview.providers.some((p) => p.id === provider)
   )
-  const issues = showingLimits
-    ? []
-    : [
-        gt('Historical usage is not available for {providers} on this host.', {
-          providers: unavailableProviders
-            .map((provider) => PROVIDER_PRESENTATION[provider].label)
-            .join(', ')
-        }),
-        gt('Speed details are not available in these usage records.')
-      ]
-  const refreshButton = (
+  const issues =
+    showingLimits || showingLog
+      ? []
+      : [
+          gt('Historical usage is not available for {providers} on this host.', {
+            providers: unavailableProviders
+              .map((provider) => PROVIDER_PRESENTATION[provider].label)
+              .join(', ')
+          }),
+          gt('Speed details are not available in these usage records.')
+        ]
+  const refreshButton = showingLog ? null : (
     <Button
       type="button"
       variant="ghost"
@@ -189,7 +186,7 @@ export function T3UsageModalBody({
             </WorkspaceBreadcrumbItem>
           </WorkspaceBreadcrumb>
           <div className="ms-auto hidden shrink-0 items-center justify-end gap-2 @4xl/usage-header:flex">
-            {!showingLimits && (
+            {!showingLimits && !showingLog && (
               <ToggleGroup
                 aria-label={gt('Usage period')}
                 value={[data.selectedRange ?? '30d']}
@@ -224,7 +221,7 @@ export function T3UsageModalBody({
             {refreshButton}
           </div>
           <div className="ms-auto flex shrink-0 items-center justify-end gap-1 @4xl/usage-header:hidden">
-            {!showingLimits && (
+            {!showingLimits && !showingLog && (
               <Select value={data.selectedRange ?? '30d'} onValueChange={selectWindow}>
                 <SelectTrigger
                   size="xs"
@@ -274,6 +271,15 @@ export function T3UsageModalBody({
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek" data-slot="t3-usage-scroll">
         <WorkspacePageContainer width="wide" data-slot="t3-usage-page">
+          {environmentSelected && !showingLimits && visibleProviders.has('antigravity') ? (
+            <AntigravityUsageNotice
+              enabled={data.knownProviders.antigravity?.enabled}
+              missingUsageEvents={
+                data.selectedProviders.find((p) => p.id === 'antigravity')?.missingUsageEvents ?? 0
+              }
+              onEnable={() => data.enableProvider('antigravity')}
+            />
+          ) : null}
           {!environmentSelected ? (
             <p className="text-sm text-muted-foreground">
               {gt(
@@ -282,6 +288,11 @@ export function T3UsageModalBody({
                   : 'Select an environment to see usage.'
               )}
             </p>
+          ) : showingLog ? (
+            <UsageLogPane
+              providers={data.selectedProviders.map((p) => p.id)}
+              scope={data.selectedScope ?? 'all'}
+            />
           ) : showingLimits ? (
             <UsageLimitsPanel
               groups={groups}
@@ -299,28 +310,10 @@ export function T3UsageModalBody({
                 </p>
               ) : null}
               {data.allProvidersKnown && !data.overview.hasAnyEnabledProvider ? (
-                <div className="space-y-3 text-sm">
-                  <p>
-                    {t(
-                      'auto.components.stats.UsageOverviewPane.49405ccc8d',
-                      'Start tracking tokens'
-                    )}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {data.overview.providers.map((p) => (
-                      <Button
-                        key={p.id}
-                        size="sm"
-                        onClick={() => data.enableProvider(p.id)}
-                        disabled={!data.knownProviders[p.id]}
-                      >
-                        {PROVIDER_PRESENTATION[p.id].label}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
+                <UsageTrackingControls data={data} />
               ) : (
-                !data.hasMixedFilters && (
+                !data.hasMixedFilters &&
+                !data.hasOnlyUnreportedUsage && (
                   <UsageOverview
                     overview={data.selectedOverview}
                     days={data.trendDays}
@@ -359,10 +352,19 @@ export function T3UsageModalHost(): React.JSX.Element {
     return () => window.removeEventListener(OPEN_T3_USAGE_MODAL_EVENT, onOpen)
   }, [])
 
-  const handleManageProviders = (): void => {
+  const handleManageProviders = (providerId?: UsageLimitProviderGroup['id']): void => {
     setOpen(false)
     const state = useAppStore.getState()
-    state.openSettingsTarget({ pane: 'accounts', repoId: null, hostScope: { kind: 'local' } })
+    if (providerId === 'muse') {
+      state.openSettingsTarget({ pane: 'agents', repoId: null, hostScope: { kind: 'local' } })
+    } else {
+      state.openSettingsTarget({
+        pane: 'accounts',
+        repoId: null,
+        hostScope: { kind: 'local' },
+        ...(providerId ? { sectionId: providerId } : {})
+      })
+    }
     state.openSettingsPage()
   }
 

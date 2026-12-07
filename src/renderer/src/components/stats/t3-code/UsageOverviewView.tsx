@@ -17,14 +17,7 @@ import {
   type DailyTotals,
   type HourlyTotals
 } from './usage-view-types'
-import {
-  formatUsd,
-  formatTokens,
-  formatCount,
-  formatPercent,
-  formatDayShort,
-  formatHourShort
-} from './usage-format'
+import { formatUsd, formatTokens, formatCount, formatPercent, formatDayShort } from './usage-format'
 import {
   PROVIDER_ORDER,
   PROVIDER_PRESENTATION,
@@ -32,6 +25,7 @@ import {
   rankProvidersByMetric
 } from './usage-providers'
 import {
+  breakdownHourLabel,
   costTypeSegments,
   tokenTypeSegments,
   speedCostSegments,
@@ -65,8 +59,12 @@ export function UsageOverviewView({
   const activeProviders = [...PROVIDER_ORDER].filter(
     (provider) => providersWithData.has(provider) || loadingProviders.has(provider)
   )
+  const chartProviders = activeProviders.filter((provider) => {
+    const totals = merged.providers.find((entry) => entry.provider === provider)
+    return metric === 'cost' ? totals?.costKnown !== false : totals?.tokensKnown !== false
+  })
   const chartLoadingProviders = new Set(
-    activeProviders.filter((provider) => loadingProviders.has(provider))
+    chartProviders.filter((provider) => loadingProviders.has(provider))
   )
   const breakdownPeriods: readonly (DailyTotals | HourlyTotals)[] = (
     shownHourly ? merged.hourly : merged.daily
@@ -96,7 +94,9 @@ export function UsageOverviewView({
               )}
             >
               {metric === 'cost'
-                ? formatUsd(merged.costUsd, locale)
+                ? merged.costKnown === false
+                  ? gt('Unpriced')
+                  : formatUsd(merged.costUsd, locale)
                 : formatTokens(merged.totalTokens)}
             </p>
             <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -174,8 +174,12 @@ export function UsageOverviewView({
                     {awaitingData
                       ? '-'
                       : metric === 'cost'
-                        ? formatUsd(totals?.costUsd ?? 0, locale)
-                        : formatTokens(totals?.totalTokens ?? 0)}
+                        ? totals?.costKnown === false
+                          ? gt('Unpriced')
+                          : formatUsd(totals?.costUsd ?? 0, locale)
+                        : totals?.tokensKnown === false
+                          ? gt('Not reported')
+                          : formatTokens(totals?.totalTokens ?? 0)}
                   </dd>
                 </dl>
                 <p
@@ -185,15 +189,26 @@ export function UsageOverviewView({
                     awaitingData && 'invisible'
                   )}
                 >
-                  {metric === 'cost'
-                    ? gt('{share} of cost · {tokens} tokens', {
-                        share: formatPercent(share),
-                        tokens: formatTokens(totals?.totalTokens ?? 0)
-                      })
-                    : gt('{share} of tokens · {cost}', {
-                        share: formatPercent(share),
-                        cost: formatUsd(totals?.costUsd ?? 0, locale)
-                      })}
+                  {totals?.tokensKnown === false ? (
+                    gt('Not reported')
+                  ) : metric === 'cost' && totals?.costKnown === false ? (
+                    <>
+                      {formatTokens(totals.totalTokens)} {gt('Tokens')}
+                    </>
+                  ) : metric === 'cost' ? (
+                    gt('{share} of cost · {tokens} tokens', {
+                      share: formatPercent(share),
+                      tokens: formatTokens(totals?.totalTokens ?? 0)
+                    })
+                  ) : (
+                    gt('{share} of tokens · {cost}', {
+                      share: formatPercent(share),
+                      cost:
+                        totals?.costKnown === false
+                          ? gt('Unpriced')
+                          : formatUsd(totals?.costUsd ?? 0, locale)
+                    })
+                  )}
                 </p>
               </div>
             )
@@ -210,19 +225,23 @@ export function UsageOverviewView({
                 ? gt('Daily processed tokens')
                 : gt('Daily cost')}
           </h2>
-          <UsageProviderChart
-            providers={activeProviders}
-            loadingProviders={chartLoadingProviders}
-            days={days}
-            daily={merged.daily}
-            hours={hours}
-            hourly={merged.hourly}
-            metric={metric}
-            referenceTime={untilTime}
-            resolution={shownHourly ? 'hour' : 'day'}
-            timeZone={shownWindow.timeZone}
-            hour12={hour12}
-          />
+          {metric === 'cost' && merged.costKnown === false ? (
+            <p className="text-sm text-muted-foreground">{gt('Unpriced')}</p>
+          ) : (
+            <UsageProviderChart
+              providers={chartProviders}
+              loadingProviders={chartLoadingProviders}
+              days={days}
+              daily={merged.daily}
+              hours={hours}
+              hourly={merged.hourly}
+              metric={metric}
+              referenceTime={untilTime}
+              resolution={shownHourly ? 'hour' : 'day'}
+              timeZone={shownWindow.timeZone}
+              hour12={hour12}
+            />
+          )}
         </div>
       </section>
 
@@ -261,7 +280,7 @@ export function UsageOverviewView({
         </dl>
       </section>
 
-      {merged.totalTokens > 0 ? (
+      {merged.totalTokens > 0 && (metric === 'tokens' || merged.costKnown !== false) ? (
         <section
           className={cn('grid gap-x-12 gap-y-8 lg:grid-cols-2', figureClass(loadingPartial))}
         >
@@ -318,7 +337,7 @@ export function UsageOverviewView({
 
         {breakdown === 'model' ? (
           <table className="w-full text-sm">
-            <thead>
+            <thead className="whitespace-nowrap">
               <tr className="border-b border-border text-right text-xs text-muted-foreground">
                 <th className="py-2 pr-3 pl-2 text-left font-normal">#</th>
                 <th className="w-full py-2 text-left font-normal">{gt('Model')}</th>
@@ -431,7 +450,13 @@ export function UsageOverviewView({
                     >
                       <td className="py-2 pl-2 text-foreground">
                         {'hourStart' in period
-                          ? formatHourShort(period.hourStart, shownWindow.timeZone, hour12, locale)
+                          ? breakdownHourLabel(
+                              period.hourStart,
+                              shownWindow.hours,
+                              shownWindow.timeZone,
+                              hour12,
+                              locale
+                            )
                           : formatDayShort(period.day, locale)}
                       </td>
                       {activeProviders.map((provider) => (
@@ -442,7 +467,11 @@ export function UsageOverviewView({
                             figureClass(loadingProviders.has(provider))
                           )}
                         >
-                          {formatUsd(period.byProvider.get(provider)?.costUsd ?? 0, locale)}
+                          {period.byProvider.get(provider)?.costKnown === false ||
+                          merged.providers.find((entry) => entry.provider === provider)
+                            ?.costKnown === false
+                            ? gt('Unpriced')
+                            : formatUsd(period.byProvider.get(provider)?.costUsd ?? 0, locale)}
                         </td>
                       ))}
                       <td
@@ -451,7 +480,9 @@ export function UsageOverviewView({
                           figureClass(loadingPartial)
                         )}
                       >
-                        {formatUsd(period.costUsd, locale)}
+                        {period.costKnown === false || merged.costKnown === false
+                          ? gt('Unpriced')
+                          : formatUsd(period.costUsd, locale)}
                       </td>
                       <td
                         className={cn(

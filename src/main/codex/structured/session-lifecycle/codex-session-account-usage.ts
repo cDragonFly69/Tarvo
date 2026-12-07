@@ -22,7 +22,8 @@ const USAGE_RPC_TIMEOUT_MS = 10_000
 const COLD_USAGE_TIMEOUT_MS = 30_000
 
 async function readUsage(
-  request: CodexAppServerRpc['request']
+  request: CodexAppServerRpc['request'],
+  observed?: (account: unknown, payload: unknown) => void
 ): Promise<Omit<CodexAccountUsageRead, 'live'>> {
   const accountReply = await request('account/read', {}, { timeoutMs: USAGE_RPC_TIMEOUT_MS })
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Codex's account/read response owns the account envelope.
@@ -31,6 +32,7 @@ async function readUsage(
     throw new CodexUsageApiKeyAuthError()
   }
   const limits = await request('account/rateLimits/read', {}, { timeoutMs: USAGE_RPC_TIMEOUT_MS })
+  observed?.(account, limits)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the existing mapper reads Codex's optional rate-limit response fields.
   return { account, rateLimits: mapCodexRpcRateLimits((limits ?? {}) as RpcRateLimitsResponse) }
 }
@@ -52,8 +54,9 @@ export function readCodexSessionAccountUsage(
       normalizeRuntimePathForComparison(live.codexHome) ===
         normalizeRuntimePathForComparison(codexHome)
     ) {
-      const usage = await readUsage((method, params, options) =>
-        connection.request(method, params, options)
+      const usage = await readUsage(
+        (method, params, options) => connection.request(method, params, options),
+        (account, payload) => live.quotaReserve?.observeAccountUsage(account, payload, true)
       )
       return { ...usage, live: true }
     }

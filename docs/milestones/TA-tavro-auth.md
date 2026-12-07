@@ -60,3 +60,11 @@ Tavro 账号与模型供应商账号保持独立。用户不应为了本地聊�
 全仓默认基线与当前分支没有共同祖先。改用本地 `main` 和单项 60 秒上限后，54 项中有 22 项通过、32 项失败。[服务和全仓记录](../reports/assets/2026-12-02-tavro-github-sign-in/session-and-cloud-verification.md) · [客户端检查](../reports/assets/2026-12-02-tavro-github-sign-in/client-checks.json)
 
 2026-12-02 补充账号服务的语言、模块和部署图。按现有实现复核了源码入口、认证地址配置和架构图语法，服务端 22 项用例再次通过。[架构与代码入口](../architecture.md#tavro-account-architecture)
+
+2026-12-06 按用户选择补齐后端运行与部署准备，没有新增账号/团队管理网页。Auth 增加根上下文白名单 Dockerfile、单实例 Compose、Caddy 模板、统一配置预检、SQLite 就绪检查及 10 秒有界停止；云令牌和会话密钥校验由运行入口与预检共用。CI 纳入 Auth 镜像、HTTP 冒烟和容器持久化验证。[本轮报告](../reports/2026-12-06-backend-deployment.md)
+
+Node 24.22.3 / pnpm 12.18.0 下，`timeout 60 node --test --test-timeout=55000 cloud/apps/auth/test/*.test.mjs` 通过 23 项；`timeout 60 node cloud/apps/auth/scripts/smoke.mjs` 验证真实 HTTP、短码跨重启和关闭。11 个 MJS 文件的定向 lint、格式以及容器脚本语法检查通过。[逐项证据](../reports/assets/2026-12-06-backend-deployment/source-checks.json)
+
+从冻结锁文件成功构建 Auth、Relay、Push 三个 Linux arm64 镜像，均以普通用户无网络加载运行模块。`timeout 120 bash cloud/apps/auth/scripts/container-smoke.sh tavro-auth:deployment-check-20261206` 验证只读根目录、SQLite 数据卷、客户端登记、容器替换后短码保留、SIGTERM 退出码 0；测试容器、卷和网络已删除。Caddy 2.10.2 固定摘要镜像在禁用网络下返回 `Valid configuration`。[镜像摘要与清理证据](../reports/assets/2026-12-06-backend-deployment/container-checks.json)
+
+`TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1` 在既有共享工作区执行 49 项，22 项通过、27 项失败，用时 74.7 秒、退出码 1。类型检查通过；既有格式/翻译/导入边界、旧路径和环境测试等失败保留。[门禁检查清单](../reports/assets/2026-12-06-backend-deployment/repository-gate.json)。真实 GitHub、生产 HTTPS、消费服务与安装版仍需部署资源验收，本轮没有发布线上服务。

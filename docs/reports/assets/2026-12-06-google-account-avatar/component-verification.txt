@@ -1,0 +1,16 @@
+Starting hidden component fixtures
+file:///Users/dragonfly/codeproject/Tavro/config/scripts/component-fixtures/fixture-server-client.mjs:110
+      throw new Error(`Fixture server exited during startup:\n${readLogTail()}`)
+            ^
+
+Error: Fixture server exited during startup:
+[fixtures] server failed: Error: listen EPERM: operation not permitted 127.0.0.1
+    at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+    at listenInCluster (node:net:2499:12)
+    at node:net:2728:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+    at ensureFixtureServer (file:///Users/dragonfly/codeproject/Tavro/config/scripts/component-fixtures/fixture-server-client.mjs:110:13)
+    at async file:///Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-06-google-account-avatar/verify-components.mjs:21:12
+
+Node.js v24.22.3

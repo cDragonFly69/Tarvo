@@ -1,0 +1,14 @@
+{
+  "checks": [
+    {
+      "label": "0-intact",
+      "saved": 25,
+      "rescored": 25
+    },
+    {
+      "label": "0-compact",
+      "saved": 25,
+      "rescored": 25
+    }
+  ]
+}

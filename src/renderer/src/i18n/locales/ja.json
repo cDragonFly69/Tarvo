@@ -20321,7 +20321,11 @@
         "loadingBotChats": "{{name}} のチャットを読み込み中…",
         "noMatchingChats": "一致するチャットがありません",
         "noOtherChats": "ほかのチャットはありません",
-        "retryChats": "再試行"
+        "retryChats": "再試行",
+        "dshPurge": "DSH Purge",
+        "dshPurgeToggle": "DSH Purge toggle",
+        "dshPurgeActions": "DSH Purge actions",
+        "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
         "result": "結果",
@@ -21164,7 +21168,22 @@
         "titleCanContinueNow": "{{agent}} は今すぐ続行できます",
         "turnOnAutoContinue": "リセット時に自動続行"
       },
+      "usageRecovery": {
+        "autoStopped": "自動続行を停止しました。最後の応答を確認してから、手動で続行してください。",
+        "behavior": "利用枠の回復後",
+        "automatic": "回復後に自動で続行",
+        "manual": "手動で続行",
+        "continueExplanation": "利用枠を確認し、中断した箇所から続行します。先に API やモデルを切り替えることもできます。",
+        "waiting": "利用枠の回復を確認してから続行します。いつでも手動に切り替えられます。",
+        "manualHint": "タスクは一時停止したままです。利用枠の回復後に続行するか、先に API やモデルを切り替えてください。",
+        "reserveTitle": "利用枠を 1% 残して一時停止",
+        "switchModel": "API・モデルを切り替え",
+        "pausedTitle": "利用上限により一時停止",
+        "expectedReset": "リセット予定：{{time}}",
+        "confirmRecovery": "続行前に利用枠の確認が必要です"
+      },
       "usageLimitAutoContinue": {
+        "changeFailed": "自動続行の設定を変更できませんでした。もう一度お試しください。",
         "cancelFailed": "自動続行をキャンセルできませんでした。もう一度お試しください。",
         "scheduled": "Tavro は {{time}} にこのチャットを続けます。"
       },
@@ -28097,6 +28116,29 @@
       "badAddCommand": "mcp add コマンドを確認してください。名前と、URL またはコマンドが必要です。",
       "badJson": "貼り付けた JSON を確認してください。解析できません。",
       "none": "Tavro は追加できるサーバーを見つけられませんでした。SSE サーバー、独自の OAuth クライアントやツールフィルターを持つサーバー、環境から読み取る値（${VAR}）には対応していません。"
+    }
+  },
+  "t3Usage": {
+    "source": {
+      "usageLog": "Usage log",
+      "antigravityScope": "Antigravity totals cover Tavro-managed sessions only. Unreported tokens and costs are not estimated.",
+      "logUnknown": "Not reported",
+      "logDescription": "Latest 200 records within 48 hours. Updates when the runtime reports usage; totals are not a subscription bill.",
+      "logFailed": "Usage log could not be refreshed: {{providers}}. Last confirmed records are retained.",
+      "logLoading": "Reading usage records…",
+      "logEmpty": "No usage records in this scope. Enable tracking for the provider; records appear when it reports usage.",
+      "logTime": "Time",
+      "logProvider": "Provider",
+      "logSession": "Session",
+      "logModel": "Model",
+      "logInput": "Uncached input",
+      "logOutput": "Output",
+      "logCache": "Cache read",
+      "logWrite": "Cache write",
+      "logTotal": "Total tokens",
+      "logCost": "Reported cost",
+      "antigravityMissing": "{{count}} Antigravity records have no reported token consumption.",
+      "unpricedUsage": "Costs were not reported. Switch to tokens to view measured consumption."
     }
   }
 }

@@ -1,0 +1,10 @@
+{
+  "cases": [
+    "allow existing two-point CLI usage before client sample",
+    "refuse weekly one-point cumulative increase",
+    "reject quota window reset",
+    "reject decreasing usage"
+  ],
+  "passed": 4,
+  "modelRequests": 0
+}

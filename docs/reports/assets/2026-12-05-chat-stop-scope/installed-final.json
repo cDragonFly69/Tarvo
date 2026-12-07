@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-12-05T06:05:56.724775+00:00",
+  "expectedAppAsarSha256": "72d2eee06ef31ebea7ffe41108d4ca0a1c4e2a02d60e05b6ea94a16d645ec686",
+  "observedAppAsarSha256": "c93d61ec6f421f41024c66ea1d72451951a598ffc9cfdfeb6e7fc9e32a6f80fc",
+  "matchesVerifiedPackage": false,
+  "observedVersion": "1.4.214",
+  "running": ["86079 /Applications/Tavro.app/Contents/MacOS/Tavro"],
+  "installationReceiptPreviouslySucceeded": true,
+  "replacementSourceIdentified": false
+}

@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-04",
+  "scope": "Code host observer lifecycle only; automatic editor/extension suspension remains disabled",
+  "toolchain": "Repository .dravion/orca-toolchain/node_modules/.bin prepended to PATH, Node v24.22.3",
+  "checks": [
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm test src/main/code-workbench/code-server-ipc.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "testFiles": 1,
+      "testsPassed": 14
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm tc:web",
+      "exitCode": 0
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm tc:node",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm exec oxlint src/main/code-workbench/code-workbench-observer-lifecycle.ts src/main/code-workbench/code-server-theme-observer.ts src/main/code-workbench/code-conversation-slot-observer.ts src/renderer/src/components/code-mode/observe-owned-code-frame.ts src/renderer/src/components/code-mode/use-code-conversation-slot.ts src/renderer/src/components/code-mode/use-code-workbench-theme.ts",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check -- src/main/code-workbench src/renderer/src/components/code-mode",
+      "exitCode": 0
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 node --import tsx docs/reports/assets/2026-12-04-performance-optimization/code-mode/profile-observers.mts",
+      "exitCode": 0,
+      "evidence": "observer-profile.json",
+      "runtime": "Installed Google Chrome, headless, temporary Playwright profile, no user browser profile",
+      "cleanup": "Browser disconnected in finally, launch profile removed by Playwright",
+      "earlierAttempts": [
+        "Playwright bundled browser executable missing; used already-installed Chrome without downloading dependencies.",
+        "Sandboxed Chrome launch ended with SIGABRT; one escalated run completed successfully. No full Tavro App was launched."
+      ]
+    }
+  ],
+  "fullGateRunBySubagent": false,
+  "fullAppMemoryMeasured": false,
+  "testsAdded": false,
+  "productionFiles": [
+    "src/main/code-workbench/code-workbench-observer-lifecycle.ts",
+    "src/main/code-workbench/code-conversation-slot-observer.ts",
+    "src/main/code-workbench/code-server-theme-observer.ts",
+    "src/renderer/src/components/code-mode/observe-owned-code-frame.ts",
+    "src/renderer/src/components/code-mode/use-code-conversation-slot.ts",
+    "src/renderer/src/components/code-mode/use-code-workbench-theme.ts"
+  ]
+}

@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import type { TranslationState } from '../../../../../shared/dravion-tools/chat-translation-contract'
+import type { TranslationState } from '../../../../../shared/tavro-tools/chat-translation-contract'
 
 let state: TranslationState | null = null
 let pending: Promise<TranslationState> | undefined

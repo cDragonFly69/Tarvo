@@ -66,7 +66,7 @@ export function RuntimeServersHeaderActions(): React.JSX.Element {
             ref={addMenuTriggerRef}
             type="button"
             variant="outline"
-            size="icon-sm"
+            size="icon-xs"
             aria-label={t(
               'auto.components.settings.serverList.moreWaysToAdd',
               'More ways to add a server'

@@ -305,18 +305,18 @@ export function RepositoryPane({
           forceVisible={forceFullPaneForRepoMatch}
         />
 
+        <RepositoryHostSetupsSection
+          repo={repo}
+          selectedProjectSetupId={selectedProjectSetupId}
+          settingsSelectionKey={settingsSelectionKey}
+          settingsEntryRepoIds={settingsEntryRepoIds}
+          forceVisible={forceFullPaneForRepoMatch}
+          searchQuery={searchQuery}
+          searchEntries={hostSetupEntries}
+        />
+
         {!isFolder ? (
           <>
-            <RepositoryHostSetupsSection
-              repo={repo}
-              selectedProjectSetupId={selectedProjectSetupId}
-              settingsSelectionKey={settingsSelectionKey}
-              settingsEntryRepoIds={settingsEntryRepoIds}
-              forceVisible={forceFullPaneForRepoMatch}
-              searchQuery={searchQuery}
-              searchEntries={hostSetupEntries}
-            />
-
             <RepositoryWindowsRuntimeSection
               repo={repo}
               repoDisplayName={repo.displayName}

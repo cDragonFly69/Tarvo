@@ -26,8 +26,8 @@ export function buildDailyOverview(input: UsageOverviewInput): DailyTotals[] {
   for (const row of input.claude.daily) {
     collect('claude', row.day, getClaudeDailyTotal(row), row.estimatedCostUsd, row.hasUnpricedUsage)
   }
-  for (const provider of ['codex', 'opencode'] as const) {
-    for (const row of input[provider].daily) {
+  for (const provider of ['codex', 'opencode', 'antigravity'] as const) {
+    for (const row of input[provider]?.daily ?? []) {
       collect(provider, row.day, row.totalTokens, row.estimatedCostUsd, row.hasUnpricedUsage)
     }
   }

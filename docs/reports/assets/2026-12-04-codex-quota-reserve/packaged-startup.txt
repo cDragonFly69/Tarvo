@@ -1,0 +1,32 @@
+Command: timeout 120 node --import tsx docs/reports/assets/2026-12-04-codex-quota-reserve/verify-app.mts .dravion/codex-quota-reserve/package/mac-arm64/Tavro.app
+{
+  "startedUtc": "2026-12-04T03:41:46.849137+00:00",
+  "finishedUtc": "2026-12-04T03:41:53.293331+00:00",
+  "command": [
+    "timeout",
+    "120",
+    "node",
+    "--import",
+    "tsx",
+    "docs/reports/assets/2026-12-04-codex-quota-reserve/verify-app.mts",
+    ".dravion/codex-quota-reserve/package/mac-arm64/Tavro.app"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 120,
+  "elapsedSeconds": 6.444,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+{"passed":true,"app":"/Users/dragonfly/codeproject/Dravion/.dravion/codex-quota-reserve/package/mac-arm64/Tavro.app","version":"1.4.214-local.1796355401221.8e3e73da8efe","appAsarSha256":"565d477a6d5f6f464d964cc4123a78fd2a343b9167f7a9716265407fe9dd15e2","viewport":{"width":1440,"height":960},"isolatedProfile":true,"usedRealModel":false,"identity":{"name":"Tavro","version":"1.4.214-local.1796355401221.8e3e73da8efe","packaged":true},"windows":[{"visible":false,"focused":false,"destroyed":false}],"processExited":true,"profileRemoved":true,"errors":[]}
+

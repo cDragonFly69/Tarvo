@@ -1,0 +1,26 @@
+[
+  {
+    "source": "stormlive-ai--ag-sdd",
+    "exitCode": 0,
+    "stdout": "  [ok]    ag-sdd\n          \u2714 skills      : 1 installed (ag-sdd)\n          \u2714 rules       : 1 installed (ag-sdd-rules)\n          \u2714 mcpServers  : 1 installed (ag-sdd-sqlite)\n          \u2714 hooks       : 1 installed (ag-sdd-boundary-guard)\n          Installed to /Users/dragonfly/.gemini/config/plugins/ag-sdd\n",
+    "stderr": ""
+  },
+  {
+    "source": "udaydeep1992--pinescript-agents-antigravity",
+    "exitCode": 0,
+    "stdout": "  [ok]    pinescript-agents\n          \u2714 skills      : 10 installed (beginner-helper, pine-architect, pine-auditor, pine-backtester, pine-debugger, pine-developer, pine-explorer, pine-optimizer, pine-publisher, pine-visualizer)\n          \u2714 rules       : 1 installed (pinescript-v6-rules)\n          Installed to /Users/dragonfly/.gemini/config/plugins/pinescript-agents\n",
+    "stderr": ""
+  },
+  {
+    "source": "Sastronot--AG-Conductor-Memory",
+    "exitCode": 0,
+    "stdout": "  [ok]    conductor-memory\n          \u2714 skills      : 4 installed (conductor-memory-close, conductor-memory-log, conductor-memory-pause, conductor-memory-start)\n          \u2714 rules       : 1 installed (memory_rules)\n          Installed to /Users/dragonfly/.gemini/config/plugins/conductor-memory\n",
+    "stderr": ""
+  },
+  {
+    "source": "libragik--AGY-URDU",
+    "exitCode": 0,
+    "stdout": "  [ok]    urdu-rtl\n          \u2714 skills      : 2 installed (interview-me-urdu, urdu-rtl)\n          \u2714 rules       : 2 installed (AGENTS, urdu-output-rtl)\n          Installed to /Users/dragonfly/.gemini/config/plugins/urdu-rtl\n",
+    "stderr": ""
+  }
+]

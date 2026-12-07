@@ -143,7 +143,8 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
       client: ModelRouteClientApp,
       route: CcSwitchRoute | null,
       model: string,
-      antigravityAccountId?: string
+      antigravityAccountId?: string,
+      effort?: string
     ): Promise<void> => {
       if (!sessionId || current.current !== sessionId) {
         throw new Error('当前会话暂时不能创建新的模型会话。')
@@ -157,13 +158,13 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
             antigravityAccountId
           )
         }
-        await openModelRouteChat(sessionId, 'antigravity', null, model)
+        await openModelRouteChat(sessionId, 'antigravity', null, model, effort)
         return
       }
       if (!api && !window.api?.ccSwitch) {
         throw new Error('当前会话暂时不能创建新的模型会话。')
       }
-      await openModelRouteChat(sessionId, client, route, model)
+      await openModelRouteChat(sessionId, client, route, model, effort)
     }
   }
 }

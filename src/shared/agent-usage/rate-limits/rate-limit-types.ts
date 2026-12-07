@@ -206,6 +206,7 @@ export type RateLimitState = {
   codexTarget: RateLimitRuntimeTarget
   inactiveClaudeAccounts: InactiveAccountUsage[]
   inactiveCodexAccounts: InactiveAccountUsage[]
+  inactiveAntigravityAccounts?: InactiveAccountUsage[]
   /** Retired per-account cache; older clients still read the empty array unguarded. */
   antigravityAccounts?: []
 }

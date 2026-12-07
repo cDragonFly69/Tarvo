@@ -6,6 +6,18 @@ const RENAMED_CLAUDE_PLANS = new Map([
   ['max_20x', 'Ultra']
 ])
 
+const ANTIGRAVITY_PLAN_LABELS = new Map([
+  ['free-tier', 'Free'],
+  ['free', 'Free'],
+  ['standard-tier', 'Standard'],
+  ['legacy-tier', 'Standard'],
+  ['pro-tier', 'Pro'],
+  ['google ai pro', 'AI Pro'],
+  ['google ai ultra', 'AI Ultra'],
+  ['gemini code assist standard', 'Standard'],
+  ['gemini code assist enterprise', 'Enterprise']
+])
+
 export function formatPlanLabel(
   planType: string | null | undefined,
   provider: ProviderRateLimits['provider'] | undefined
@@ -15,12 +27,25 @@ export function formatPlanLabel(
   if (!lower || lower === 'unknown') {
     return null
   }
-  const renamed = provider === 'claude' ? RENAMED_CLAUDE_PLANS.get(lower) : undefined
+  const renamed =
+    provider === 'claude'
+      ? RENAMED_CLAUDE_PLANS.get(lower)
+      : provider === 'antigravity'
+        ? ANTIGRAVITY_PLAN_LABELS.get(lower)
+        : undefined
   if (renamed) {
     return renamed
   }
   return lower
+    .replace(/-tier$/i, '')
     .split(/[\s_-]+/)
-    .map((word) => (word === 'chatgpt' ? 'ChatGPT' : word.charAt(0).toUpperCase() + word.slice(1)))
+    .filter(Boolean)
+    .map((word) =>
+      word === 'chatgpt'
+        ? 'ChatGPT'
+        : word === 'ai'
+          ? 'AI'
+          : word.charAt(0).toUpperCase() + word.slice(1)
+    )
     .join(' ')
 }

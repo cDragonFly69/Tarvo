@@ -1,0 +1,53 @@
+{
+  "missingReportLinks": [],
+  "productionSourceChangesSinceMeasurement": {
+    "module-profile.json": [],
+    "snapshot-profile.json": []
+  },
+  "scriptAndEvidenceSha256": {
+    "claude-scan.jsonl": "91e3d21c4f00c59d42e630a13c25ba64910bf18eacd4309da19d19a34276e6e1",
+    "codex-scan.jsonl": "8f151d26b00d4d3bc41ffe3b5e319d68873ac05e17a9a65da8fcb0097ea08bff",
+    "desktop-blocker.json": "54522532a014bb2fa6e76b548288a5bbc1bae24b4f2eaf8d75a0c7dc8ba9dde6",
+    "external-sources.json": "6cdeeca0402cbf406c90bd39ca0280770b21a104ed8a1b3fcca13ba40c590622",
+    "gate-final-result.json": "4682b2d9b534a397f94736c0cb0b293c07f423b42cc89a72ccb7171c375b87a1",
+    "gate-final.txt": "3d67d05d8113a14ba4e9ab9139a9283c4c44b2407680aab7c32a714ff6bed5a5",
+    "gate-result.json": "a41229a30a735b036ebc611d75b04466a2eed51977d4951a6974ac3d704fe527",
+    "gate.txt": "804664adac00a6ddd30e201b95373d210c1a53287f1bec32a143aa338e8bea80",
+    "lint.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "module-profile.json": "6fbc664ff8e9c92a5517011aa0bfc7d057d389318049987d81a498475c39813f",
+    "module-run.txt": "b4adef7d73fb8bc16fd1deba0befd996844a75f30976003182865223a434202a",
+    "profile-app.mts": "e89efd1e4617feb5e0b104c8dbe6f9f67387804ab032d69a3fadac70e1272221",
+    "profile-modules.mjs": "682209d056ab040a9fa25fb8df5d720b855e060595bc6daaee2151e880fc50aa",
+    "profile-snapshots.mjs": "be5a3c70c53c59e99981424824c8ea246e761d381a5b7a469b68fe8dd1a72cdc",
+    "script-checks.json": "2100132dec2b440ead55b151d5f56b0aa354ac479261ff4e7cacf1802833866c",
+    "snapshot-profile.json": "f7a3a047540fc7981c340923282167d76fbc61b353ccd576e26c6a3e31e03c33",
+    "snapshot-run.txt": "cba4207b9ec63348514f9ac1c162a00af3888a521f89215958fe5f55c3c8ee56",
+    "usage-event-log-benchmark.json": "e586bb4ca3bb005090ad82748f2d3dfe2dc7c1c97d60e4db0c08e4d4efa45840"
+  },
+  "moduleTemporaryRemoved": true,
+  "readonlyBundleRemoved": true,
+  "noTestAppOrBrowserLaunched": true,
+  "testProcesses": "All module subprocesses finished; no background services started",
+  "checkedOn": "2026-12-04",
+  "validationScope": "Evidence links and hashes, diagnostic script static checks only. Does not assert successful desktop sampling or workspace-wide gate.",
+  "checkedReportLinks": 24,
+  "productionSourceHashCounts": {
+    "module-profile.json": 129,
+    "snapshot-profile.json": 19
+  },
+  "reportSha256": "f728197e0d26e8ca8089c29d8b28bfe4816b985222b29dd05401dd377d53a798",
+  "scriptStaticChecksPassed": true,
+  "diffWhitespaceCheck": {
+    "exitCode": 0,
+    "output": ""
+  },
+  "workspaceGate": {
+    "exitCode": 1,
+    "checks": 46,
+    "failedChecks": 26,
+    "durationSeconds": 52.906,
+    "scope": "All currently uncommitted workspace changes, including other sessions; not only this diagnostic report."
+  },
+  "desktopRuntimeMeasured": false,
+  "artifactIntegrityPassed": true
+}

@@ -1,0 +1,39 @@
+{
+  "recordedAtUtc": "2026-12-04T07:47:06.486857+00:00",
+  "feature": "Cua Driver permission setup guide",
+  "uiPassed": true,
+  "screenshots": 10,
+  "browserClosed": true,
+  "fixtureServerStopped": true,
+  "fixtureStateFilePresent": false,
+  "gate": {
+    "exitCode": 1,
+    "elapsedSeconds": 57.217,
+    "failedChecks": 26,
+    "totalChecks": 46,
+    "sourcesUnchanged": true
+  },
+  "javascriptBuild": {
+    "exitCode": 0,
+    "elapsedSeconds": 39.153,
+    "checkedSources": 54,
+    "sourcesUnchanged": true
+  },
+  "frozenBuild": {
+    "fileCount": 7085,
+    "changedSources": [],
+    "changedBuildFiles": []
+  },
+  "packaging": {
+    "completed": false,
+    "escalatedRequests": 2,
+    "escalatedOutcome": "Automatic permission approval review did not finish before its deadline; retry also timed out.",
+    "sandboxedExitCode": 1,
+    "sandboxedFailure": "No unique stable macOS signing identity",
+    "installableAppPresent": false,
+    "nextStep": "Explicit user permission for local certificate signing outside the sandbox."
+  },
+  "systemPermissionsChanged": false,
+  "runningTavroReplacedOrRestarted": false,
+  "committed": false
+}

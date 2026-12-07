@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "app": "/Users/dragonfly/codeproject/Dravion/.dravion/native-codex-cua-ego/package/mac-arm64/Tavro.app",
+  "modelRequests": 0,
+  "guiLaunches": 0,
+  "skills": {
+    "cua-driver": "ba49543391eaf04ce722f19ad56d86519de220249da7e0d2c5187f84f8907b6f",
+    "ego-browser": "09b9cd820b3f2a0df90f896d01c47932ac038e6634fc5cf682875fb452bf91f5"
+  },
+  "egoLicenseSha256": "39ebdae69c40b84d7830bfee796bfa056ffcbc855e09954589c80bdcf2d397c0"
+}

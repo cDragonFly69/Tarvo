@@ -1,0 +1,135 @@
+{
+  "node": "v24.22.3",
+  "pnpm": "12.18.0",
+  "checks": [
+    {
+      "name": "auth-tests",
+      "exitCode": 0,
+      "durationSeconds": 0.285,
+      "command": [
+        "/private/tmp/dravion-orca-toolchain/node_modules/node/bin/node",
+        "--test",
+        "--test-timeout=55000",
+        "/Users/dragonfly/codeproject/Tavro/cloud/apps/auth/test/browser-session.test.mjs",
+        "/Users/dragonfly/codeproject/Tavro/cloud/apps/auth/test/cloud-tokens.test.mjs",
+        "/Users/dragonfly/codeproject/Tavro/cloud/apps/auth/test/deployment.test.mjs",
+        "/Users/dragonfly/codeproject/Tavro/cloud/apps/auth/test/session-store.test.mjs",
+        "/Users/dragonfly/codeproject/Tavro/cloud/apps/auth/test/workos-organizations.test.mjs"
+      ],
+      "cases": [
+        "browser and desktop finish a PKCE login across restarts with state, origin, single-use and logout enforcement",
+        "host claims require browser consent, the matching origin and host verifier; deny and cancel end the request",
+        "provider cancellation and unverified accounts settle the originating desktop flow with no Tavro code",
+        "a hosted invitation or bookmarked sign-in proves identity without issuing a desktop grant",
+        "sharing and the console prove their own service identity before receiving the signed-in profile",
+        "cloud token signing stays disabled until the service and a valid signing key are configured",
+        "relay tokens bind the public host key fingerprint, profile, organization and dedicated audience",
+        "Ed25519 proof covers the signed fields and account; expired or replayed proofs cannot mint",
+        "replacing a registered host key requires recent upstream sign-in regardless of exchange, refresh, or additional profiles",
+        "production rejects unsafe origins, ephemeral storage and incomplete cloud credentials before opening a database",
+        "each desktop code binds every PKCE exchange field and one verified upstream account",
+        "identity updates remove stale membership and preserve existing data on invalid upstream input",
+        "creating an independent profile requires both current tokens from the same family",
+        "rotation survives a lost response and restart; replay revokes only its family and secrets are hashed at rest",
+        "server approval is bound to a request, actual identity, and claim token; only one poll issues a PKCE code",
+        "a closed, denied, or expired server request cannot authorize a host",
+        "browser grants survive restart and only the intended handler can redeem each ticket once",
+        "a matching current or rotated token pair signs out after access expiry without affecting other sessions",
+        "upstream revocation invalidates console grants, refresh families, unclaimed approvals, and desktop codes only for that account",
+        "WorkOS pagination, org/user scope and effective roles determine the account organization summary",
+        "the roster includes only active members and scoped pending invitations and never exposes acceptance tokens",
+        "admins only manage regular members and invitations inside their organization; custom/peer/owner roles stay protected",
+        "concurrent owner removals serialize and the party removed by the first write cannot act as an owner"
+      ],
+      "summary": [
+        "\u2139 tests 23",
+        "\u2139 suites 0",
+        "\u2139 pass 23",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 155.226333"
+      ]
+    },
+    {
+      "name": "http-smoke",
+      "exitCode": 0,
+      "durationSeconds": 0.123,
+      "command": [
+        "/private/tmp/dravion-orca-toolchain/node_modules/node/bin/node",
+        "cloud/apps/auth/scripts/smoke.mjs"
+      ],
+      "result": {
+        "status": "passed",
+        "node": "v24.22.3",
+        "checks": [
+          "HTTP liveness, database readiness, client registrations and disabled cloud keys",
+          "Real SDK produces the configured OAuth redirect without contacting the identity provider",
+          "Unauthenticated account requests are rejected",
+          "A pending host approval survives a service restart and can be cancelled",
+          "Idempotent shutdown closes the listener and SQLite store"
+        ]
+      }
+    },
+    {
+      "name": "scoped-lint",
+      "exitCode": 0,
+      "durationSeconds": 0.21,
+      "command": [
+        "/private/tmp/dravion-orca-toolchain/node_modules/@pnpm/exe.darwin-arm64/pnpm",
+        "exec",
+        "oxlint",
+        "--config",
+        "/private/tmp/tavro-auth-oxlint.json",
+        "cloud/apps/auth/src/session-key.mjs",
+        "cloud/apps/auth/src/session-store.mjs",
+        "cloud/apps/auth/src/cloud-tokens.mjs",
+        "cloud/apps/auth/src/deployment.mjs",
+        "cloud/apps/auth/src/app.mjs",
+        "cloud/apps/auth/src/service.mjs",
+        "cloud/apps/auth/src/server.mjs",
+        "cloud/apps/auth/src/check-deployment.mjs",
+        "cloud/apps/auth/src/healthcheck.mjs",
+        "cloud/apps/auth/scripts/smoke.mjs",
+        "cloud/apps/auth/test/deployment.test.mjs"
+      ],
+      "output": ""
+    },
+    {
+      "name": "scoped-format",
+      "exitCode": 0,
+      "durationSeconds": 0.109,
+      "command": [
+        "/private/tmp/dravion-orca-toolchain/node_modules/@pnpm/exe.darwin-arm64/pnpm",
+        "exec",
+        "oxfmt",
+        "--config",
+        "/private/tmp/tavro-auth-oxfmt.json",
+        "--check",
+        "cloud/apps/auth/src/session-key.mjs",
+        "cloud/apps/auth/src/session-store.mjs",
+        "cloud/apps/auth/src/cloud-tokens.mjs",
+        "cloud/apps/auth/src/deployment.mjs",
+        "cloud/apps/auth/src/app.mjs",
+        "cloud/apps/auth/src/service.mjs",
+        "cloud/apps/auth/src/server.mjs",
+        "cloud/apps/auth/src/check-deployment.mjs",
+        "cloud/apps/auth/src/healthcheck.mjs",
+        "cloud/apps/auth/scripts/smoke.mjs",
+        "cloud/apps/auth/test/deployment.test.mjs",
+        "cloud/apps/auth/package.json",
+        "cloud/deploy/auth/compose.yaml",
+        ".github/workflows/cloud-verify.yml"
+      ],
+      "output": "Checking formatting...\n\nAll matched files use the correct format.\nFinished in 6ms on 14 files using 14 threads."
+    },
+    {
+      "name": "shell-syntax",
+      "exitCode": 0,
+      "durationSeconds": 0.004,
+      "command": ["bash", "-n", "cloud/apps/auth/scripts/container-smoke.sh"],
+      "output": ""
+    }
+  ]
+}

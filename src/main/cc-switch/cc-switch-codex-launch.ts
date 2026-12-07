@@ -2,15 +2,16 @@ import type { CcSwitchRouteBinding } from '../../shared/cc-switch/cc-switch-type
 import { protectedProxyEndpoint } from '../network/managed/network-desktop'
 import { managedProxyEnvironment } from '../network/managed/proxy-environment'
 import { resolveBoundCcSwitchCliRoute } from './cc-switch-session-route'
+import { ccSwitchProtocolEndpoint } from './cc-switch-protocol-bridge'
 
 const AUTH_ENV = 'TAVRO_CC_SWITCH_API_KEY'
 export const CC_SWITCH_CODEX_PROVIDER_ID = 'tavro_cc_switch'
 
-export function buildCcSwitchCodexLaunch(
+export async function buildCcSwitchCodexLaunch(
   binding: CcSwitchRouteBinding,
   baseEnv: Record<string, string>,
   configuredArgs: readonly string[]
-): { env: Record<string, string>; args: string[]; modelProvider: string } {
+): Promise<{ env: Record<string, string>; args: string[]; modelProvider: string }> {
   if (
     configuredArgs.some(
       (arg) => arg === '--oss' || arg === '--local-provider' || arg.startsWith('--local-provider=')
@@ -22,6 +23,8 @@ export function buildCcSwitchCodexLaunch(
   if (provider.app !== 'codex') {
     throw new Error('The selected provider belongs to another CLI.')
   }
+  const api =
+    provider.authentication === 'api' ? await ccSwitchProtocolEndpoint(provider) : undefined
   const args = [
     '-c',
     `model_provider=${JSON.stringify(provider.authentication === 'official' ? 'openai' : CC_SWITCH_CODEX_PROVIDER_ID)}`,
@@ -29,10 +32,13 @@ export function buildCcSwitchCodexLaunch(
       ? ['-c', 'forced_login_method="chatgpt"']
       : [
           '-c',
-          `model_providers.${CC_SWITCH_CODEX_PROVIDER_ID}={ name="CC Switch", base_url=${JSON.stringify(provider.baseURL)}, wire_api="responses", env_key="${AUTH_ENV}", requires_openai_auth=false }`
+          `model_providers.${CC_SWITCH_CODEX_PROVIDER_ID}={ name="CC Switch", base_url=${JSON.stringify(api!.baseURL)}, wire_api="responses", env_key="${AUTH_ENV}", requires_openai_auth=false }`
         ]),
     '-c',
-    `model=${JSON.stringify(provider.model)}`
+    `model=${JSON.stringify(provider.model)}`,
+    ...(provider.authentication === 'api' && provider.protocol !== 'responses'
+      ? ['-c', 'web_search="disabled"']
+      : [])
   ]
   if (binding.route.effort) {
     args.push('-c', `model_reasoning_effort=${JSON.stringify(binding.route.effort)}`)
@@ -46,7 +52,7 @@ export function buildCcSwitchCodexLaunch(
   return {
     env: {
       ...(endpoint ? managedProxyEnvironment(env, endpoint) : env),
-      ...(provider.authentication === 'api' ? { [AUTH_ENV]: provider.key } : {})
+      ...(api ? { [AUTH_ENV]: api.key } : {})
     },
     args,
     modelProvider: provider.authentication === 'official' ? 'openai' : CC_SWITCH_CODEX_PROVIDER_ID

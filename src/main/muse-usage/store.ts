@@ -16,6 +16,11 @@ import {
   usageHourlyPoints
 } from '../usage/reporting/range-query/usage-event-window'
 import { withUsageModelSeries } from '../usage/reporting/range-query/usage-model-series'
+import {
+  UsageSnapshotCache,
+  usageSnapshotKey
+} from '../usage/reporting/range-query/usage-snapshot-cache'
+import type { UsageTimeWindow } from '../../shared/agent-usage/analytics/usage-hourly-types'
 import { museUsageAggregation } from './muse-usage-aggregation'
 import { UsageProviderStoreLifecycle } from '../usage/provider-lifecycle/usage-provider-store-lifecycle'
 import { splitUsageCacheFileViaWorker } from '../usage/scan-worker/usage-scan-worker-spawn'
@@ -46,9 +51,12 @@ export class MuseUsageStore extends UsageProviderStoreLifecycle<
   MuseUsagePersistedState,
   'hasAnyMuseData'
 > {
+  private readonly snapshots = new UsageSnapshotCache<MuseUsageSnapshot>()
+
   constructor(host: UsageStoreHost) {
     super(host, {
       logTag: '[muse-usage]',
+      usageLogProvider: 'muse',
       resolveCacheFile: () => join(host.userDataPath, 'tavro-muse-usage.json'),
       createDefaultState: getDefaultMuseUsageState,
       normalizeState: normalizeMuseUsageState,
@@ -66,8 +74,22 @@ export class MuseUsageStore extends UsageProviderStoreLifecycle<
     untilTime?: string
   ): MuseUsageSnapshot {
     const window = range === '24h' ? createUsageTimeWindow(untilTime) : undefined
+    const snapshot = this.snapshots.read(
+      this.state,
+      usageSnapshotKey(scope, range, recentSessionLimit, window),
+      () => this.buildSnapshot(scope, range, recentSessionLimit, window)
+    )
+    return { ...snapshot, scanState: this.getScanState() }
+  }
+
+  private buildSnapshot(
+    scope: MuseUsageScope,
+    range: MuseUsageRange,
+    recentSessionLimit: number,
+    window: UsageTimeWindow | undefined
+  ): MuseUsageSnapshot {
     const events = window ? usageEventsInWindow(this.state.sessions, scope, window) : []
-    const projection = window ? museUsageAggregation.aggregate(events) : undefined
+    const projection = window ? museUsageAggregation.aggregate(events, 'sessions') : undefined
     const daily = projection?.dailyAggregates ?? this.getFilteredDaily(scope, range)
     const sessions = projection?.sessions ?? this.getFilteredSessions(scope, range)
     const buildHourly = window
@@ -75,9 +97,9 @@ export class MuseUsageStore extends UsageProviderStoreLifecycle<
           usageHourlyPoints(
             selected,
             window,
-            (hourlyEvents) =>
+            (hourlyEvents, dayFor) =>
               buildMuseUsageDailyPoints(
-                museUsageAggregation.aggregate(hourlyEvents).dailyAggregates
+                museUsageAggregation.aggregate(hourlyEvents, 'daily', dayFor).dailyAggregates
               ),
             EMPTY_HOUR
           )
@@ -155,16 +177,20 @@ export class MuseUsageStore extends UsageProviderStoreLifecycle<
     range: MuseUsageRange
   ): MuseUsageDailyAggregate[] {
     if (range === '24h') {
-      return museUsageAggregation.aggregate(usageEventsInWindow(this.state.sessions, scope))
-        .dailyAggregates
+      return museUsageAggregation.aggregate(
+        usageEventsInWindow(this.state.sessions, scope),
+        'daily'
+      ).dailyAggregates
     }
     return filterUsageDaily(this.state.dailyAggregates, scope, range)
   }
 
   private getFilteredSessions(scope: MuseUsageScope, range: MuseUsageRange): MuseUsageSession[] {
     if (range === '24h') {
-      return museUsageAggregation.aggregate(usageEventsInWindow(this.state.sessions, scope))
-        .sessions
+      return museUsageAggregation.aggregate(
+        usageEventsInWindow(this.state.sessions, scope),
+        'sessions'
+      ).sessions
     }
     return filterUsageSessions(this.state.sessions, scope, range)
   }

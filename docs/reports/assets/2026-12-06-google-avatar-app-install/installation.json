@@ -1,0 +1,22 @@
+{
+  "app": "/Applications/Tavro.app",
+  "shortcut": "/Users/dragonfly/Desktop/Tavro.app",
+  "oldVersion": "1.4.214-local.1796547935406.da337b1a0415",
+  "oldAppAsarSha256": "19ba1b0fe80b2f8677468e1d6f8158416192b77623520844504b14bdbfa8dcc0",
+  "version": "1.4.214-local.1796550460151.da337b1a0415",
+  "appAsarSha256": "d961cd033bde8944fa9968986e776bb3a8b458e6c9b262f112ffd765b34f7cc9",
+  "replaced": true,
+  "opened": false,
+  "previousPids": [23310],
+  "quitRequested": [
+    {
+      "pid": 23310,
+      "normalQuitRequested": true,
+      "visibleWindows": 1,
+      "executable": "/Applications/Tavro.app/Contents/MacOS/Tavro"
+    }
+  ],
+  "oldProcessExited": true,
+  "previousBundleRetainedAt": "/Users/dragonfly/codeproject/Tavro/.cache/google-avatar-app-install/previous-Tavro.app",
+  "reopenRequired": true
+}

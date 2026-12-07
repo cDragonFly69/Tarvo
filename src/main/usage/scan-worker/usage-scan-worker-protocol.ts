@@ -3,6 +3,7 @@ import type { CodexUsageDailyAggregate, CodexUsageSession } from '../../codex-us
 import type { OpenCodeUsageDailyAggregate, OpenCodeUsageSession } from '../../opencode-usage/types'
 import type { MuseUsageDailyAggregate, MuseUsageSession } from '../../muse-usage/types'
 import type { UsageScanWorktreeRef } from '../provider-lifecycle/usage-provider-contract'
+import type { UsageScanProjectionBasis, UsageScanProjectionDelta } from './usage-scan-projection'
 import type {
   UsageCacheSplitRequest,
   UsageCacheSplitResult,
@@ -15,7 +16,7 @@ import type {
 export type UsageScanWorkerProviderId = 'claude' | 'codex' | 'opencode' | 'muse'
 
 /** Worker-owned sourceCache records never cross to main. */
-export type UsageScanWorkerScanBody =
+export type UsageScanWorkerScanBody = (
   | {
       operation: 'scan'
       providerId: 'claude'
@@ -41,6 +42,7 @@ export type UsageScanWorkerScanBody =
       worktrees: UsageScanWorktreeRef[]
       sourceCache: UsageSourceCacheRef
     }
+) & { projectionBasis?: UsageScanProjectionBasis }
 
 export type UsageScanWorkerRequestBody =
   | UsageScanWorkerScanBody
@@ -49,7 +51,7 @@ export type UsageScanWorkerRequestBody =
 export type UsageScanWorkerRequest = UsageScanWorkerRequestBody & { id: number }
 
 /** Scan result per provider: only the projections main reports from. */
-export type UsageScanWorkerScanValue =
+export type UsageScanWorkerScanValue = (
   | {
       operation: 'scan'
       providerId: 'claude'
@@ -74,6 +76,7 @@ export type UsageScanWorkerScanValue =
       sessions: MuseUsageSession[]
       dailyAggregates: MuseUsageDailyAggregate[]
     }
+) & { projection?: UsageScanProjectionDelta }
 
 export type UsageScanWorkerValue =
   | UsageScanWorkerScanValue

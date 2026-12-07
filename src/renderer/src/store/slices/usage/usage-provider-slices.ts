@@ -5,6 +5,7 @@ import type { AppState } from '../../types'
 import type {
   ClaudeUsageTypes,
   CodexUsageTypes,
+  AntigravityUsageTypes,
   OpenCodeUsageTypes,
   MuseUsageTypes
 } from './usage-provider-slice-contract'
@@ -12,6 +13,7 @@ import type {
 export type {
   ClaudeUsageSlice,
   CodexUsageSlice,
+  AntigravityUsageSlice,
   OpenCodeUsageSlice,
   MuseUsageSlice
 } from './usage-provider-slice-contract'
@@ -36,6 +38,19 @@ export const createCodexUsageSlice = createUsageProviderSlice<'codex', 'Codex', 
   initialRange: '30d',
   getApi: (host) => usageApiForHost(host, 'codexUsage'),
   hasCachedData: (state) => state.hasAnyCodexData
+})
+
+export const createAntigravityUsageSlice = createUsageProviderSlice<
+  'antigravity',
+  'Antigravity',
+  AntigravityUsageTypes
+>({
+  prefix: 'antigravity',
+  name: 'Antigravity',
+  initialScope: 'tavro',
+  initialRange: '30d',
+  getApi: (host) => usageApiForHost(host, 'antigravityUsage'),
+  hasCachedData: (state) => state.hasAnyAntigravityData
 })
 
 export const createOpenCodeUsageSlice = createUsageProviderSlice<
@@ -64,7 +79,7 @@ export const createMuseUsageSlice = createUsageProviderSlice<'muse', 'Muse', Mus
 export function clearUsageProviderData(): Partial<AppState> {
   return Object.assign(
     {},
-    ...(['claude', 'codex', 'openCode', 'muse'] as const).map((prefix) =>
+    ...(['claude', 'codex', 'openCode', 'muse', 'antigravity'] as const).map((prefix) =>
       createUsagePatch(prefix, {
         ...createEmptyUsageNumbers(),
         failure: null,

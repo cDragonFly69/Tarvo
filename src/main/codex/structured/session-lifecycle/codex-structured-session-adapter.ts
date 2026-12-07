@@ -37,11 +37,9 @@ import {
 import { createCodexStructuredNotificationRetry } from './codex-structured-notification-retry'
 import { acquireCodexStructuredSession } from '../acquisition/codex-structured-session-acquire'
 import * as requestEndWait from '../turns/codex-request-end-wait'
-import { changeCodexThreadGoalWithSettings } from '../threads/codex-structured-thread-goal'
 import { startCodexTerminalStopProbe } from '../background-work/codex-background-terminals'
 import * as backgroundStops from '../background-work/codex-background-task-stops'
 import {
-  compactCodexStructuredSession,
   answerCodexStructuredPrompt,
   cancelCodexStructuredTurn
 } from '../prompts/codex-structured-prompt-ownership'
@@ -53,6 +51,7 @@ import { codexAcquireFailure } from '../../app-server/codex-startup-outcome'
 import { openCodexStart, recoverCodexRewindAtStart } from './codex-structured-start-verdict'
 import { CodexComposerPredictions } from '../turns/codex-composer-predictions'
 import { codexHoldsLiveProviderProcess } from './codex-live-provider-process'
+import { CodexQuotaProtection } from './codex-quota-protection'
 
 export class CodexStructuredSessionAdapter implements SessionAdapter {
   private readonly sessions = new Map<string, CodexSession>()
@@ -60,8 +59,10 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
   private readonly notificationRetries: ReturnType<typeof createCodexStructuredNotificationRetry>
   private readonly teardown: CodexStructuredSessionTeardown
   private readonly predictions = new CodexComposerPredictions(this.sessions, () => this.deps)
+  private readonly quotaProtection: CodexQuotaProtection
 
   constructor(private readonly deps: CodexStructuredSessionAdapterDeps) {
+    this.quotaProtection = new CodexQuotaProtection(this.sessions, deps)
     this.atRestCommands = deps.atRestCommands
     this.notificationRetries = createCodexStructuredNotificationRetry({
       sessionFor: (sessionId) => this.sessions.get(sessionId),
@@ -157,6 +158,7 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
   ): CodexJournalTranslationAdmission {
     if (event.type === 'notification') {
       turnEnd.noteCodexTurnOpened(session, event.method, event.params)
+      this.quotaProtection.observe(event.sessionId, session, event.method, event.params)
       if (event.method === 'skills/changed') {
         session.skillReport?.refresh(true)
       }
@@ -173,6 +175,7 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
       session.backgroundTasks.observe(event, session.prompts.takeAbandonedCommands())
       // After the journal and the parent's republished row, never ahead of either.
       session.backgroundTasks.publishChildWork()
+      this.quotaProtection.reconcile(event.sessionId, session, event.method)
       startCodexTerminalStopProbe(this.sessions, event.sessionId, session, this.deps)
       this.predictions.observe(session, event)
     }
@@ -237,6 +240,10 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
     const session = this.session(input.sessionId)
     session.dispatchPending = true
     try {
+      const quota = await this.quotaProtection.prepare(input.sessionId)
+      if (quota) {
+        return { state: 'rejected', ...quota }
+      }
       const outcome = await dispatchCodexTurn(
         session,
         await messageOptions.prepareCodexMessageDispatch(
@@ -290,18 +297,10 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
   retireStartup = (sessionId: string, generation: string) =>
     this.acquisitions.endings.retire(sessionId, generation)
 
-  compact: NonNullable<SessionAdapter['compact']> = (input) =>
-    compactCodexStructuredSession(this.session(input.sessionId), input, this.deps.requestTimeoutMs)
+  compact: NonNullable<SessionAdapter['compact']> = (input) => this.quotaProtection.compact(input)
 
-  changeThreadGoal: NonNullable<SessionAdapter['changeThreadGoal']> = (input) => {
-    const session = this.session(input.sessionId)
-    return changeCodexThreadGoalWithSettings(
-      session,
-      input,
-      this.deps.requestTimeoutMs,
-      () => this.sessions.get(input.sessionId) === session
-    )
-  }
+  changeThreadGoal: NonNullable<SessionAdapter['changeThreadGoal']> = (input) =>
+    this.quotaProtection.changeThreadGoal(input)
 
   answerPrompt: SessionAdapter['answerPrompt'] = (request) =>
     answerCodexStructuredPrompt({ request, sessions: this.sessions })

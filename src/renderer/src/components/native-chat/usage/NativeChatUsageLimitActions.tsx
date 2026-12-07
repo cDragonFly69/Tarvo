@@ -30,6 +30,7 @@ import type { NativeChatFileLinkContext } from '@/components/native-chat/links/a
 export type UsageLimitActions = {
   account: ReactNode
   handOff?: () => void
+  switchModel?: () => void
   disabled: boolean
   /** Hand off is gathering the chat's context. */
   preparing: boolean
@@ -43,6 +44,7 @@ export function NativeChatUsageLimitActionsProvider({
   messages,
   view,
   recovery,
+  switchModel,
   children
 }: {
   pane: Omit<NativeChatStructuredViewProps, 'mode'>
@@ -54,6 +56,7 @@ export function NativeChatUsageLimitActionsProvider({
     canSwitchAccount: boolean | undefined
     epoch?: string | null
   }
+  switchModel?: () => void
   children: ReactNode
 }): React.JSX.Element {
   const loading = !recovery.readCurrent
@@ -200,6 +203,7 @@ export function NativeChatUsageLimitActionsProvider({
       account,
       disabled,
       preparing: handOffPreparing,
+      ...(active && pane.isVisible && switchModel ? { switchModel } : {}),
       ...(canHandOff || (loading && isTuiAgent(pane.agent))
         ? {
             handOff: () => {
@@ -208,7 +212,18 @@ export function NativeChatUsageLimitActionsProvider({
           }
         : {})
     }),
-    [account, canHandOff, disabled, handOffPreparing, loading, openHandOff, pane.agent]
+    [
+      account,
+      active,
+      canHandOff,
+      disabled,
+      handOffPreparing,
+      loading,
+      openHandOff,
+      pane.agent,
+      pane.isVisible,
+      switchModel
+    ]
   )
   const stopView = useMemo(
     () => ({

@@ -1,4 +1,5 @@
 import { readFileSync, statSync } from 'node:fs'
+import { createProviderUsageLogReader } from '../reporting/usage-event-log'
 import { AgentTokenUsageReporter } from '../reporting/token-usage/agent-token-usage-reporter'
 import { join, parse } from 'node:path'
 import type { UsageStoreHost } from '../usage-store-host'
@@ -12,6 +13,7 @@ import { usageSourceCachePath } from '../cache/usage-source-cache-file'
 import { readUsageCacheJson } from '../cache/usage-cache-json'
 import type {
   UsageProviderStoreState,
+  UsageProviderStoreProjection,
   UsageProviderStoreLifecycleConfig,
   PublicUsageProviderScanState
 } from './usage-provider-store-contract'
@@ -30,6 +32,7 @@ export abstract class UsageProviderStoreLifecycle<
   private readonly loaded: Promise<void>
   private readonly schemaVersion: number
   private scanPromise: Promise<void> | null = null
+  private scanProjection: UsageProviderStoreProjection<State> | undefined
   private readonly maintenance = new Set<Promise<void>>()
   private stopping = false
   private tokenReporter: AgentTokenUsageReporter | null = null
@@ -51,6 +54,13 @@ export abstract class UsageProviderStoreLifecycle<
   whenLoaded(): Promise<void> {
     return this.loaded
   }
+
+  getUsageLog = createProviderUsageLogReader(
+    () => this.loaded,
+    () => this.config.usageLogProvider,
+    () => this.state,
+    () => this.refresh(true)
+  )
 
   getScanState(): PublicUsageProviderScanState<DataPresenceKey> {
     return {
@@ -156,7 +166,7 @@ export abstract class UsageProviderStoreLifecycle<
         })
       }
     } catch (error) {
-      if (!isMissingFileError(error)) {
+      if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {
         console.error(`${this.config.logTag} Failed to load persisted state:`, error)
       }
     }
@@ -248,10 +258,12 @@ export abstract class UsageProviderStoreLifecycle<
             path: usageSourceCachePath(this.config.resolveCacheFile()),
             schemaVersion: this.schemaVersion,
             worktreeFingerprint
-          }
+          },
+          this.scanProjection
         )
         this.state.sessions = result.sessions
         this.state.dailyAggregates = result.dailyAggregates
+        this.scanProjection = result
         this.state.worktreeFingerprint = worktreeFingerprint
         this.state.schemaVersion = this.schemaVersion
         this.inlineCache.active = false
@@ -315,8 +327,4 @@ export abstract class UsageProviderStoreLifecycle<
       )
     }
   }
-}
-
-function isMissingFileError(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
 }

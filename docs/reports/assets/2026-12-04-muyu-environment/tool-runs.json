@@ -1,0 +1,34 @@
+[
+  {
+    "tool": "rea",
+    "command": [
+      "/opt/homebrew/bin/rea",
+      "inspect-artifact",
+      "/Applications/Muyu.app/Contents/Resources/app.asar",
+      "--format",
+      "json"
+    ],
+    "exitCode": 0,
+    "seconds": 2.933,
+    "outputSHA256": "1d7eb24bb98d5e1bc06543fdb4c9ccddd59cbfdd27862456d9a061d9ef3244a9"
+  },
+  {
+    "tool": "craft",
+    "command": [
+      "/Users/dragonfly/.local/bin/craft-anything-cli",
+      "--project",
+      "/Users/dragonfly/codeproject/Dravion/.dravion/muyu-environment-reference/environment.cany",
+      "--deep",
+      "js-app-map",
+      "--input-path",
+      "/Users/dragonfly/codeproject/Dravion/.dravion/muyu-environment-reference/out__shared__muyu__environment-check__evaluate-environment-check.js",
+      "--max-files",
+      "1",
+      "--limit",
+      "1"
+    ],
+    "exitCode": 0,
+    "seconds": 0.033,
+    "outputSHA256": "8ba4efd5fbda8b0c57a2e056eedfadd06a5965a0b09e24fdce62685096fd0817"
+  }
+]

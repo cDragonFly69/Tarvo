@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { ManagedTavrodPreloadApi } from '../../../../../preload/api/runtime/managed-tavrod-api'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { TAVROD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { RemoteServerUpdateEntry } from '@/runtime/hosts/updates/remote-server-update-coordinator'
@@ -74,6 +75,11 @@ const managedCatalog: ManagedServerCatalog = {
   resumingId: null,
   reload: async () => {},
   resume: async () => {}
+}
+
+const desktopManagedCatalog: ManagedServerCatalog = {
+  ...managedCatalog,
+  api: {} as ManagedTavrodPreloadApi
 }
 
 const connected: RuntimeHostDetails = {
@@ -170,7 +176,7 @@ function Section({
             disconnectingId={null}
             removingId={null}
             isBusy={false}
-            managedCatalog={managedCatalog}
+            managedCatalog={web ? managedCatalog : desktopManagedCatalog}
             onOpenUpdate={() => {}}
             onConnect={() => {}}
             onDisconnect={() => {}}
@@ -181,6 +187,7 @@ function Section({
             rechecking={false}
             onChanged={() => {}}
             onPasteAccessLink={(trigger) => setDialog('add', trigger)}
+            onInstallViaSsh={web ? undefined : () => setDialog('install')}
           />
         </div>
         <RuntimeAddServerDialog

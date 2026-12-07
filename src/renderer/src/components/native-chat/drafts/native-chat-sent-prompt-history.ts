@@ -1,6 +1,7 @@
 // Derive recall from the visible conversation at keypress so reloads, remounts and other clients’ sends need no separate history.
 
 import { deriveNativeChatRowContent } from '../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
+import { isNativeChatAutoContinueMessage } from '../../../../../shared/native-chat/transcript/continuation/native-chat-auto-continue-message'
 import { stripSentImagePromptMarkers } from '../../../../../shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 import { projectNativeChatTranscriptMessages } from '../../../../../shared/native-chat/transcript/native-chat-transcript-projection'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
@@ -65,7 +66,13 @@ export function nativeChatSentPrompts(source: NativeChatRecallSource): NativeCha
   )) {
     // `from`, `asker` and `automationRun` mark a prompt another agent, a connector or an automation
     // sent; never typed here.
-    if (message.role !== 'user' || message.from || message.asker || message.automationRun) {
+    if (
+      message.role !== 'user' ||
+      message.from ||
+      message.asker ||
+      message.automationRun ||
+      isNativeChatAutoContinueMessage(message)
+    ) {
       continue
     }
     while (

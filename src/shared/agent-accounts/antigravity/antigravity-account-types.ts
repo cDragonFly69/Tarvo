@@ -2,6 +2,10 @@ export type AntigravityAccountSummary = {
   id: string
   email: string | null
   subject: string | null
+  avatarUrl?: string | null
+  planType?: string | null
+  /** A profile lookup failed; the saved photo and login remain usable. Not persisted. */
+  avatarError?: string
   authMethod: string
   createdAt: number
   updatedAt: number
@@ -13,6 +17,8 @@ export type AntigravityAccountState = {
   currentAccount: {
     email: string | null
     subject: string | null
+    avatarUrl?: string | null
+    planType?: string | null
     authMethod: string
     identityKnown: boolean
   } | null

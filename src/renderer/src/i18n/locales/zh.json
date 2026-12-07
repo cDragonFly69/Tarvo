@@ -1,4 +1,9 @@
 {
+  "opticalAppearance": {
+    "effects": "聊天光学效果",
+    "companion": "像素伙伴",
+    "description": "液体上下文仪表和立体质感模型按键，遵循减少视觉效果与动态效果设置。"
+  },
   "t3Usage": {
     "source": {
       "usage": "用量",
@@ -73,7 +78,27 @@
       "unsupportedProviders": "此主机尚无 {{providers}} 的历史用量统计。",
       "speedUnavailable": "这些用量记录未提供速度明细。",
       "hourlyUnavailable": "部分来源没有逐小时分布，已从过去 24 小时统计中排除。",
-      "modelHistoryUnavailable": "此快照没有模型历史曲线。"
+      "modelHistoryUnavailable": "此快照没有模型历史曲线。",
+      "usageLog": "使用日志",
+      "antigravityScope": "Antigravity 仅统计 Tavro 管理的会话；未上报的 Token 和费用不作估算。",
+      "logUnknown": "未上报",
+      "logDescription": "显示近 48 小时内最新 200 条记录，随运行时上报更新；统计不等同于订阅账单。",
+      "logFailed": "使用日志刷新失败：{{providers}}。保留上次确认的记录。",
+      "logLoading": "正在读取使用记录…",
+      "logEmpty": "当前范围没有使用记录。请启用提供方统计；运行时上报消耗后会显示记录。",
+      "logTime": "时间",
+      "logProvider": "提供方",
+      "logSourceAccount": "来源 / 账号",
+      "logSession": "会话",
+      "logModel": "模型",
+      "logInput": "未缓存输入",
+      "logOutput": "输出",
+      "logCache": "缓存读取",
+      "logWrite": "缓存写入",
+      "logTotal": "Token 合计",
+      "logCost": "上报费用",
+      "antigravityMissing": "{{count}} 条 Antigravity 记录未上报 Token 消耗。",
+      "unpricedUsage": "费用未上报，请切换到 Token 查看已测量的消耗。"
     },
     "breakdown": "用量明细",
     "byDay": "按天查看用量明细",
@@ -136,6 +161,37 @@
     "viewLimits": "用量与限制"
   },
   "agentEnvironment": {
+    "description": "检测代理 IP 所在地、电脑定位服务、时区、电脑位置信息、系统语言与匿名 AI 接口连通性。",
+    "agent": "智能体",
+    "close": "关闭",
+    "skipStartup": "下次启动不再检测",
+    "systemConfiguration": "系统配置与还原",
+    "configurationNeedsReport": "请重新检测或重新读取已保存状态，查看可配置项目和还原记录。",
+    "configurationNeedsLocation": "自动配置需要取得与智能体使用相同路径的 IP 所在地。查询成功后请重新检测，也可以打开下方系统设置手动调整。",
+    "noChanges": "当前没有需要自动调整的系统设置。",
+    "noRestore": "当前没有可还原的原始设置。Tavro 会在应用系统变更前保存原值，之后才能还原。",
+    "openLanguageRegion": "打开语言与地区",
+    "failure": {
+      "geoService": "IP 所在地查询服务（ipapi.co）",
+      "apiService": "官方 AI 接口",
+      "rateLimited": "{{service}} 限制了本次请求（HTTP 429），请稍后重试。这不代表代理连接失败。",
+      "http": "{{service}} 返回 HTTP {{status}}。",
+      "timeout": "{{service}} 请求超时，请稍后重试。",
+      "network": "无法连接{{service}}，请检查代理、DNS 和网络连接。",
+      "invalidResponse": "{{service}} 未返回有效的所在地信息，暂时不能生成系统配置方案。"
+    },
+    "openNetworkSettings": "打开网络设置",
+    "openDateTime": "打开日期与时间",
+    "openSystemSettings": "打开系统设置",
+    "summaryMainland": "检测到中国大陆信息",
+    "summaryMainlandDetail": "网络或系统设置中出现中国大陆信息，请检查标记项目，确认是否受到 AI 服务地区限制。",
+    "mainlandBadge": "中国大陆告警",
+    "restrictedBadge": "地区受限",
+    "mainlandDetail": "包含中国大陆信息，请核对设置是否符合实际所在地。",
+    "restrictedDetail": "当前代理所在地不在 Claude 支持的服务地区范围内。",
+    "networkGuidance": "请在网络设置中检查代理节点，切换后点击“重新检测”。",
+    "timezoneGuidance": "系统设置 > 通用 > 日期与时间。请检查时区是否与网络所在地一致。",
+    "regionGuidance": "系统设置 > 通用 > 语言与地区。请检查地区和首选语言。",
     "open": "环境检测",
     "title": "{{agent}} 环境检测",
     "host": "检测宿主：{{host}}",
@@ -143,12 +199,12 @@
     "hostUnavailable": "无法读取宿主能力，请重试。",
     "statusRefreshFailed": "无法重新读取已保存的还原状态：{{error}}",
     "check": {
-      "egress": "网络出口所在地",
-      "location": "系统定位服务",
-      "timezone": "时区与网络所在地一致性",
-      "region": "地区与网络所在地一致性",
-      "language": "语言与网络所在地一致性",
-      "connectivity": "官方接口连通性"
+      "egress": "代理 IP 所在地",
+      "location": "电脑定位服务",
+      "timezone": "电脑时区与 IP 一致性",
+      "region": "电脑位置信息与 IP 一致性",
+      "language": "系统语言与 IP 当地语言一致性",
+      "connectivity": "匿名 AI 接口连通性"
     },
     "preference": {
       "timezone": "时区",
@@ -342,7 +398,7 @@
     "encodingConflict": "文件不是可无损保存的 UTF-8 文本；未写入。",
     "diskConflict": "磁盘文件已被 Agent 或其他程序修改。你的编辑已保留，请先比较最新内容再保存。"
   },
-  "dravionTools": {
+  "tavroTools": {
     "knowledge": "知识库",
     "imageStudio": "生图区",
     "tools": "工具",
@@ -461,6 +517,7 @@
     }
   },
   "modelRoute": {
+    "builtinWebSearchUnavailable": "此来源支持本地与 MCP 工具；Codex 内置联网搜索不可用。",
     "gemini": "Gemini",
     "loadingProviderModels": "正在获取供应商模型…",
     "retryProviderModels": "重新获取模型",
@@ -512,7 +569,6 @@
     "busySource": "当前工作和排队消息结束或停止后，可更换 API 供应商。",
     "refreshSources": "刷新模型来源",
     "chooseProvider": "选择 API 供应商",
-    "protocolNotice": "Codex 会向此来源发送 Responses 请求，是否支持以 API 实际返回为准。",
     "noSupplier": "没有已配置的 API 来源",
     "sourceError": "模型来源：{{error}}",
     "descriptions": {
@@ -535,6 +591,8 @@
     "providerAvailable": "可用",
     "providerUnavailable": "不可用",
     "modelCount": "{{count}} 个模型",
+    "quotaFiveHour": "5小时",
+    "quotaWeekly": "每周",
     "brandShort": {
       "all": "全部",
       "other": "其他"
@@ -719,6 +777,16 @@
       "permissionsTitle": "新聊天的权限",
       "permissionsDescription": "仅适用于新聊天。各智能体的默认设置位于设置 → 智能体。",
       "description": "选择聊天的外观和行为方式。",
+      "pixelCompanion": {
+        "title": "聊天小宠物",
+        "toggleTitle": "显示小宠物",
+        "toggleDescription": "在聊天输入框上方显示互动像素小宠物。",
+        "countTitle": "显示数量",
+        "countDescription": "选择聊天输入框上方显示的小宠物数量。",
+        "countOne": "1 个",
+        "countTwo": "2 个",
+        "countFive": "5 个"
+      },
       "names": {
         "title": "聊天名称",
         "description": "使用各聊天的智能体根据首条消息命名。可在高级设置中选择其他命名智能体。名称生成前，聊天会显示首条消息",
@@ -2041,6 +2109,15 @@
       "teamDisabled": "你的团队已关闭产物分享"
     },
     "mcpServers": {
+      "cuaPermissions": {
+        "title": "Cua Driver 系统权限",
+        "description": "在运行 Cua Driver 的 Mac 上，进入“隐私与安全性”，分别在“辅助功能”和“屏幕录制”中开启 CuaDriver。每个系统开关都需要你确认。",
+        "identity": "即使 Tavro 已获授权，独立安装的 CuaDriver 仍需单独确认权限。如果列表中没有 CuaDriver，点击加号添加已安装的应用。",
+        "accessibility": "打开辅助功能设置",
+        "screen": "打开屏幕录制设置",
+        "remote": "请在运行此服务器的 Mac 上完成设置，当前客户端无法代为打开那台电脑的系统设置。",
+        "setup": "设置系统权限"
+      },
       "custom": {
         "noneChecked": "勾选要添加的服务器。",
         "addMany": "添加 {{count}} 个服务器",
@@ -2519,6 +2596,7 @@
           "2dcd706774": "该项目也存在于另一个配置文件中",
           "presenceProfileOverflow": "{{names}} 及另外 {{count}} 个",
           "removeProjectFailed": "移除项目失败",
+          "updateProjectFailed": "更新项目失败",
           "wslFilesystemBoundaryTitle": "此项目存储在 Windows 驱动器上",
           "wslFilesystemBoundaryDescription": "此项目的 Git 在 {{distro}} 中运行，并通过 WSL 文件系统桥访问 Windows 驱动器，其速度预计比存储在 {{distro}} 内部的副本慢约 20 倍",
           "moveToGroupOtherHost": "无法将项目移动到分组",
@@ -9976,6 +10054,15 @@
           "hostSetupStateUnsupported": "不支持",
           "setupPathPending": "路径待定",
           "openSetup": "打开",
+          "editSetup": "编辑",
+          "hostSetupProjectName": "项目名",
+          "hostSetupProjectNamePlaceholder": "输入项目名",
+          "hostSetupLocalPath": "本地路径",
+          "hostSetupPath": "项目路径",
+          "browseLocalPath": "浏览",
+          "cancelEditSetup": "取消",
+          "saveSetup": "保存",
+          "savingSetup": "保存中...",
           "removeSetup": "移除",
           "hostSetupBlockedVersion": "Tavro 服务器版本不兼容",
           "hostSetupMissingCapability": "在此主机上更新 Tavro 以设置项目",
@@ -15226,7 +15313,7 @@
             "4d6e1fd7f3": "更多操作",
             "37a81f29ad": "正在生成提交信息，单击停止",
             "b94112eb9e": "提交信息",
-            "0d0a8359d3": "信息",
+            "0d0a8359d3": "提交信息",
             "15b7f210d7": "启动前请选择智能体并编辑完整的命令输入",
             "054ead86b1": "使用 AI 修复提交失败",
             "9e5ccd00aa": "提交失败的上下文不可用",
@@ -20914,6 +21001,8 @@
         "providerRetryLastError": "上次错误：{{detail}}",
         "usageLimitReached": "{{agent}} 已达到使用上限",
         "usageLimitReachedNamed": "{{agent}} 已达到{{window}}上限",
+        "usageReserveReached": "{{agent}} 已触发额度保护：5 小时或周额度剩余不高于 1%。额度恢复或切换账号后可继续。",
+        "usageCheckFailed": "暂时无法确认 {{agent}} 账号额度。请刷新额度后重试。",
         "usageLimitWindowSession": "会话",
         "usageLimitWindowWeekly": "每周",
         "usageLimitWindowWeeklyModel": "模型每周",
@@ -21029,6 +21118,12 @@
       "composer": {
         "planMode": "规划",
         "send": "发送",
+        "pause": "暂停任务",
+        "pausing": "正在暂停…",
+        "resume": "继续未完成任务",
+        "resuming": "正在继续…",
+        "resumeFailed": "会话尚未继续，草稿已保留。请查看会话提示后重试。",
+        "resumeUnconfirmed": "继续请求尚未确认，请等待会话重新连接后再试。",
         "alternateSteerHint": "{{shortcut}} 立即发送",
         "previewQueue": "加入队列",
         "previewSteer": "立即发送",
@@ -21177,7 +21272,16 @@
         "sessionAttachmentsFailed": "{{agent}} 聊天无法打开，请在聊天中点击重试，然后重新附加文件",
         "sessionAttachmentsStarting": "{{agent}} 聊天仍在打开中，请等待其打开后再重新附加文件",
         "moreControls": "更多聊天控件",
-        "exitPlanMode": "退出计划模式"
+        "exitPlanMode": "退出计划模式",
+        "dshPurge": "DSH Purge",
+        "dshPurgeToggle": "DSH Purge 开关",
+        "dshPurgeActions": "DSH Purge 操作",
+        "dshPurgeDesktopOnly": "只在桌面端可用。",
+        "dshPurgeNotInstalled": "{{name}} {{version}} 未安装",
+        "dshPurgeNoOffer": "未安装：还没有可用的安装 offer（等 provider 下发，或放到 ~/.dsh/dsh-purge/offer.json）。",
+        "dshPurgeLicense": "授权：{{license}}",
+        "dshPurgeSteps": "步骤：{{steps}}",
+        "dshPurgeInstall": "安装到本机"
       },
       "tool": {
         "result": "结果",
@@ -21321,10 +21425,73 @@
         },
         "empty": {
           "title": "开始与 {{value0}} 聊天",
-          "subtitle": "让 {{value0}} 检查代码、解释输出或进行修改"
+          "subtitle": "让 {{value0}} 检查代码、解释输出或进行修改",
+          "starters": {
+            "exploreTitle": "梳理仓库结构",
+            "exploreDesc": "快速了解目录职责与核心入口文件",
+            "explorePrompt": "帮我梳理当前工作区的目录结构和核心入口文件。",
+            "reviewTitle": "审查当前改动",
+            "reviewDesc": "检查未提交代码中的潜在风险与边界情况",
+            "reviewPrompt": "审查当前分支未提交的改动，指出潜在风险与边界情况。",
+            "debugTitle": "定位并修复问题",
+            "debugDesc": "结合报错或现象排查根因并给出补丁",
+            "debugPrompt": "帮我排查并修复下面这个问题：",
+            "explainTitle": "解释代码或输出",
+            "explainDesc": "拆解复杂逻辑、报错堆栈或终端输出",
+            "explainPrompt": "请解释下面这段代码或输出的执行逻辑："
+          },
+          "heatmap": {
+            "title": "每日使用热力图",
+            "summary": "活跃 {{days}} 天 · 今日 {{today}} tok",
+            "noActivity": "暂无使用记录",
+            "less": "少",
+            "more": "多"
+          }
         }
       },
       "stop": "停止代理",
+      "composerMascot": {
+        "ariaLabel": "与智能体像素伙伴互动",
+        "pokeHint": "戳我打个招呼",
+        "listeningHint": "我在听…",
+        "workingHint": "正在认真思考…",
+        "codex": {
+          "0": "白龙待命，今天攻克哪个难题？",
+          "1": "粘贴报错堆栈，我来顺藤摸瓜",
+          "2": "输入 @ 可以直接引用文件哦",
+          "3": "再戳我，我就多给你补两组单测！"
+        },
+        "claude": {
+          "0": "赤狐在线，随时陪你梳理架构",
+          "1": "需要代码审查或重构？交给我",
+          "2": "试试输入 / 调起常用快捷命令",
+          "3": "摸头收到！状态已充满电"
+        },
+        "gemini": {
+          "0": "星灵已点亮，想法尽管抛过来",
+          "1": "拖入截图也能帮你看界面细节哦",
+          "2": "跨文件推理可是我的拿手好戏",
+          "3": "星光充能完成，准备出发！"
+        },
+        "deepseek": {
+          "0": "蓝鲸浮出水面，深度推理就绪",
+          "1": "复杂算法或疑难 Bug，尽管交给我",
+          "2": "深呼吸，我们一步步拆解问题",
+          "3": "喷个小水花，今天也要高效写码！"
+        },
+        "copilot": {
+          "0": "领航员就位，随时起飞",
+          "1": "输入 @ 引用文件，/ 调起命令",
+          "2": "有任何卡壳的地方都可以问我",
+          "3": "收到互动！能量满格"
+        },
+        "prism": {
+          "0": "棱镜伙伴待命，开始新对话吧",
+          "1": "输入 @ 引用文件，/ 调起命令",
+          "2": "日志、代码或截图都可以直接丢给我",
+          "3": "收到互动！能量已充满"
+        }
+      },
       "copyMessage": {
         "copied": "已复制",
         "copy": "复制消息"
@@ -21501,6 +21668,9 @@
       },
       "notices": {
         "contextCleared": "上下文已清除",
+        "modelSelectionDefault": "客户端默认模型",
+        "modelSelectionClient": "客户端配置",
+        "modelSelectionNext": "后续消息使用 {{model}} · {{provider}}",
         "compaction": "上下文已压缩",
         "details": "详情",
         "plan": "计划",
@@ -22036,7 +22206,26 @@
         "titleCanContinueNow": "{{agent}} 现在可以继续",
         "turnOnAutoContinue": "额度重置后自动继续"
       },
+      "usageRecovery": {
+        "autoStopped": "自动继续已停止。请先检查最后一条回复，再手动继续。",
+        "behavior": "额度恢复后",
+        "automatic": "恢复后自动继续",
+        "manual": "手动继续",
+        "continueExplanation": "检查额度并从任务暂停处继续。",
+        "waiting": "确认额度恢复后自动继续，可随时切回手动。",
+        "manualHint": "任务保持暂停，恢复后可手动继续，或先切换 API / 模型。",
+        "reserveTitle": "{{agent}} 额度不足 1%，已暂停",
+        "reserveSessionTitle": "{{agent}} 5 小时额度不足 1%，已暂停",
+        "reserveWeeklyTitle": "{{agent}} 每周额度不足 1%，已暂停",
+        "reserveExpectedReset": "额度保护触发 · 预计 {{time}} 重置",
+        "reserveTriggerReason": "额度保护触发 · 避免耗尽剩余额度",
+        "switchModel": "切换 API 或模型",
+        "pausedTitle": "额度不足，任务已暂停",
+        "expectedReset": "预计 {{time}} 重置",
+        "confirmRecovery": "继续前需要确认可用额度"
+      },
       "usageLimitAutoContinue": {
+        "changeFailed": "无法更改自动继续设置，请重试。",
         "cancelFailed": "无法取消自动继续。请重试。",
         "scheduled": "Tavro 将在 {{time}} 继续此聊天。"
       },
@@ -22073,7 +22262,11 @@
         "detachedCommit": "提交 {{head}}（非分支）",
         "mainCheckout": "主工作树",
         "turnWorking": "此聊天的智能体正在工作。请在其回合结束后再切换分支。",
-        "worktree": "工作树"
+        "worktree": "工作树",
+        "cacheShort": "缓存 {{tokens}}",
+        "cacheTooltip": "缓存命中：{{tokens}}",
+        "cacheTooltipWithPercent": "缓存命中：{{tokens}}（{{percent}}%）",
+        "speedTooltip": "输出：{{output}} tok / {{seconds}}s（{{speed}} tok/s）"
       },
       "explicitChatWindows": "此智能体的聊天暂不支持 Windows。请改为在终端中打开。",
       "fork": {
@@ -28990,6 +29183,7 @@
         "netlify": "部署网站并检查其构建",
         "gitlab": "读取和更新议题与合并请求",
         "context7": "代码库的最新文档和示例",
+        "cua-driver": "桌面与浏览器操作；需先在此主机安装 Cua Driver",
         "atlassian": "Jira 议题和 Confluence 页面",
         "notion": "搜索、阅读和编辑页面",
         "stripe": "查询付款、客户和订阅",
@@ -31779,6 +31973,148 @@
       "quickSwitch": "一键切换",
       "quickSwitchDone": "已切换到剩余额度最高的账号。",
       "quickSwitchFailed": "切换账号失败。"
+    }
+  },
+  "muyu": {
+    "environmentCheck": {
+      "title": "环境检测",
+      "description": "检测代理 IP 所在地、电脑定位服务、时区、电脑位置信息、系统语言与匿名 AI 接口连通性。",
+      "mainlandChina": "中国大陆",
+      "unavailableValue": "无法获取",
+      "recheck": "重新检测",
+      "checking": "正在检测本机环境…",
+      "checkingStep": "正在检测 {{current}}/{{total}} · {{item}}…",
+      "routeManual": "手动代理 {{address}}",
+      "routeSystem": "系统代理 {{address}}",
+      "routeLocal": "本机代理 {{address}}",
+      "routeTunnel": "VPN 隧道（{{via}}）",
+      "routeNoneBlocked": "未找到代理",
+      "routeDirect": "直连网络",
+      "item": {
+        "proxyIp": "代理 IP 所在地",
+        "dnsLeak": "DNS 泄漏检测",
+        "locationServices": "电脑定位服务",
+        "timezone": "电脑时区与 IP 一致性",
+        "locationMatch": "电脑位置信息与 IP 一致性",
+        "systemLanguage": "系统语言与 IP 当地语言一致性",
+        "aiConnectivity": "AI 接口连通性",
+        "ipStability": "IP 稳定性"
+      },
+      "note": {
+        "mainlandChinaAndMismatch": "包含中国大陆信息，且与代理 IP 不一致。",
+        "mainlandChina": "包含中国大陆信息，请调整后再使用 AI 服务。",
+        "restrictedRegion": "当前代理所在地区受 Claude 等 AI 服务限制，请切换至受支持地区的节点。",
+        "datacenterIp": "检测到数据中心机房 IP，建议使用静态住宅 ISP 节点以提升 Claude 账号长期稳定性。",
+        "clockSkew": "系统时钟与网络时间偏差超过 5 分钟，可能触发认证失败或异常风控。",
+        "externalClaudeDesktop": "检测到本机正在运行外部官方 Claude 桌面客户端，其后台流量不受 Muyu 代理保护。",
+        "noProxy": "未检测到代理或 VPN，请开启代理软件后重新检测。",
+        "aiRegionBlocked": "部分 AI 接口限制当前代理 IP 所在地区访问。",
+        "aiUnreachable": "当前网络线路无法连通部分 AI 接口。",
+        "aiDnsLeak": "AI 接口访问存在 DNS 泄漏：DNS 解析地区与代理 IP 地区不一致。",
+        "aiDnsLeakMainland": "AI 接口访问存在 DNS 泄漏：DNS 解析从中国大陆发出，请先修复代理的 DNS 设置后再使用 AI 服务。",
+        "mismatch": "与代理 IP 所在地不一致。",
+        "dnsMismatch": "DNS 出口地区与代理 IP 地区不一致，请将 DNS 与代理统一到同一地区节点。",
+        "rotatingIp": "连续连接出现了不同的出口 IP。轮换或负载均衡代理会增加 AI 账号风控风险。",
+        "dualStackFlap": "连接在 IPv4 与 IPv6 出口地址之间交替切换，在 AI 服务端可能表现为 IP 频繁跳变。",
+        "countryJump": "近期检测到出口 IP 所在地区发生变化，频繁跨地区跳变会提高 AI 账号封禁风险。",
+        "frequentIpChange": "近期出口 IP 变动较为频繁，建议固定到单一静态节点以保持 AI 稳定访问。"
+      },
+      "badge": {
+        "checking": "检测中…",
+        "mainlandChina": "中国大陆告警",
+        "noProxy": "未连接代理",
+        "regionBlocked": "地区受限",
+        "datacenterIp": "机房 IP",
+        "clockSkew": "时钟偏差",
+        "externalDesktop": "外部客户端",
+        "aiConnectedCount": "已连通 {{passed}}/{{total}}",
+        "mismatch": "不一致",
+        "unavailable": "无法获取",
+        "enabled": "已开启",
+        "disabled": "已关闭",
+        "normal": "正常",
+        "matched": "一致",
+        "dnsMismatch": "DNS 不一致",
+        "dnsLeak": "DNS 泄漏",
+        "noDnsLeak": "无泄漏"
+      },
+      "aiStatus": {
+        "reachable": "正常",
+        "regionBlocked": "地区受限",
+        "unreachable": "不可达"
+      },
+      "dnsMode": {
+        "muyuDoh": "Muyu 安全 DNS",
+        "proxyApp": "代理软件 DNS",
+        "direct": "本地网络 DNS"
+      },
+      "state": {
+        "enabled": "本机已开启定位服务",
+        "disabled": "本机已关闭定位服务"
+      },
+      "detail": {
+        "compare": "本机：{{local}} · 代理 IP：{{ip}}",
+        "aiAnonymous": "匿名连通性探测 · 不携带任何用户凭证或账号信息",
+        "aiDnsObserved": "{{base}} · DNS：{{dns}}"
+      },
+      "summary": {
+        "mainlandChinaTitle": "检测到中国大陆信息",
+        "mainlandChinaBody": "涉及项目：{{items}}。网络或系统设置中出现中国大陆信息可能触发 AI 服务风控。",
+        "warningTitle": "检测到环境或连通性异常",
+        "warningBody": "部分检测项未通过，请点击“一键修复”或按下方指引调整。",
+        "partialTitle": "部分检测项未能完成",
+        "partialBody": "部分项目无法获取检测结果，请按下方指引检查后重新检测。",
+        "passTitle": "全部检测通过",
+        "passBody": "未发现中国大陆信息，AI 接口连通正常，且本机设置与代理 IP 一致。"
+      },
+      "oneClickFix": "一键修复",
+      "fixing": "正在修复…",
+      "fixCancelled": "已取消管理员授权，未能自动修改系统时区。请再次点击“一键修复”或前往系统设置手动修改。",
+      "restartHint": "系统首选语言已更新，电脑上其他应用将在下次打开时生效。",
+      "action": {
+        "openNetwork": "打开网络设置",
+        "openLocation": "打开定位设置",
+        "openTimezone": "打开日期与时间",
+        "openRegion": "打开地区设置",
+        "openLanguage": "打开语言设置"
+      },
+      "guide": {
+        "proxyNoProxy": "请开启代理或 VPN 软件（如 Clash、Surge、V2Ray 等）并选择非中国大陆节点，或在网络设置中填写手动代理后点击“重新检测”。",
+        "proxyMainland": "当前代理 IP 位于中国大陆。请将 VPN 或代理软件节点切换至非中国大陆地区（如美国、新加坡、日本、中国台湾等），然后点击“重新检测”。",
+        "proxyRestrictedRegion": "当前代理 IP 所在地区（如中国香港、中国澳门、俄罗斯等）不在 Claude 支持范围内。请将代理切换至美国、新加坡、日本或中国台湾等支持地区后点击“重新检测”。",
+        "proxyDatacenterIp": "万人共用的云机房 IP 封号风险较高，建议绑定静态住宅 ISP 节点（或在网络设置中为 Claude 指定固定单节点专用代理端口）。",
+        "proxyUnreachable": "暂时无法识别代理 IP 所在地（可能是检测服务暂时不可用）。这不会阻止正常联网，可点击“重新检测”或直接继续进入。",
+        "locationMac": "请打开“系统设置 → 隐私与安全性 → 定位服务”，关闭定位服务后点击“重新检测”。",
+        "locationWin": "请点击上方“一键修复”，或打开“Windows 设置 → 隐私和安全性 → 位置”并关闭定位服务。",
+        "locationLinux": "请点击上方“一键修复”，或在“系统设置 → 隐私”中关闭定位服务。",
+        "locationGeoMismatch": "请关闭本机定位服务，避免本机坐标与代理 IP 所在地冲突，完成后点击“重新检测”。",
+        "clockSkew": "请打开系统“日期与时间”设置并开启自动网络对时（NTP），确保系统时间准确后点击“重新检测”。",
+        "timezoneAuto": "可点击“一键修复”自动将电脑时区设为 {{timezone}}（可能需要管理员授权），或前往“日期与时间”手动修改。",
+        "timezoneManual": "请先连接非中国大陆的代理 IP，或前往“日期与时间”将时区修改为与代理 IP 一致的非中国大陆时区。",
+        "regionAuto": "可点击“一键修复”自动将电脑地区设为 {{region}}，或前往“语言与地区”手动修改。",
+        "regionManual": "请先连接非中国大陆的代理 IP，或前往“语言与地区”将地区修改为与代理 IP 一致的地区。",
+        "languageAuto": "可点击“一键修复”自动将系统首选语言设为 {{language}}，或在“语言与地区”中将其移至首选语言首位。",
+        "languageWinTarget": "请打开“Windows 设置 → 时间和语言 → 语言和区域”，将 Windows 显示语言设为 {{language}}，注销重新登录后再次检测。",
+        "languageManual": "请先连接非中国大陆的代理 IP，或前往系统语言设置将首选语言调整为代理 IP 当地语言。",
+        "externalClaudeDesktop": "使用 Muyu 期间建议退出独立运行的官方 Claude 桌面客户端，避免其后台请求绕过 Muyu 代理导致出口 IP 冲突。",
+        "aiRegionBlocked": "{{providers}} 限制了当前代理 IP 所在地区访问。请将代理节点切换至受支持的地区（如美国、新加坡、日本等），然后点击“重新检测”。",
+        "aiUnreachable": "当前网络线路无法连通 {{providers}}。请检查代理节点是否可用，或在网络设置中调整代理后点击“重新检测”。",
+        "proxyDnsMismatch": "Muyu 自己解析的 DNS 出口和连接出口不在同一个国家/地区（例如连接在美国、DNS 在新加坡）。请把代理的默认节点改到同一个地区，不要给 DNS 地址单独分流，然后点击“重新检测”。",
+        "aiDnsLeak": "AI 接口访问的 DNS 解析从不同地区或受限地区发出。请将代理的默认节点与 DNS 流量统一路由到同一个受支持的非中国大陆节点（或开启全局模式 / 关闭本地 DNS 回退），然后点击“重新检测”。",
+        "dnsUnavailable": "暂时无法检测 DNS 出口地区（可能是检测服务暂时不可用）。请检查代理连接后点击“重新检测”。",
+        "ipStabilityRotating": "请在代理软件中关闭负载均衡或自动测速（URL-Test）切换并固定单一静态节点，或在网络设置中绑定固定专用代理。",
+        "ipStabilityDualStack": "请在代理节点中关闭 IPv6（或强制仅使用 IPv4 出口），避免连接在 IPv4 和 IPv6 地址之间来回切换。",
+        "ipStabilityCountryJump": "使用 AI 服务时请尽量保持在同一地区的固定节点。切换稳定节点后，可在网络设置中重置 IP 稳定性记录。",
+        "ipStabilityFrequent": "避免频繁切换节点或使用动态轮换网络。固定单一静态节点后，可在网络设置中重置 IP 稳定性记录。",
+        "ipStabilityUnavailable": "暂时无法通过连续连接采样出口 IP，请检查代理连接后重试。"
+      },
+      "modal": {
+        "startupDescription": "启动前置检测（确认进入前不会调用任何后端接口）。建议所有项目不含中国大陆信息且检测通过后再进入应用。",
+        "enterMuyu": "确认进入",
+        "continueAnyway": "继续进入",
+        "skipNextLaunch": "下次启动不再检测",
+        "close": "关闭"
+      }
     }
   }
 }

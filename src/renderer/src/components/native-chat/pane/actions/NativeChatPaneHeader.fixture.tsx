@@ -312,3 +312,61 @@ export const codeModeDocked = defineFixture({
     </aside>
   )
 })
+
+export const workspaceScrolledDiffCard = defineFixture({
+  width: 920,
+  render: () => (
+    <div className="native-chat-appearance relative flex h-56 flex-col overflow-hidden bg-chat-canvas ring-1 ring-border">
+      <NativeChatPaneHeader
+        tabId="fixture-workspace-chat"
+        worktreeId="fixture-workspace"
+        groupId="fixture-group"
+        nativeChat={{ sessionId: 'fixture-workspace-session', agent: 'codex' }}
+        focused
+        colorScheme={undefined}
+        handOff={{ open: noop, disabled: false }}
+      />
+      <div className="relative min-h-0 flex-1">
+        <div
+          data-native-chat-scroll=""
+          className="scrollbar-sleek relative h-full overflow-y-auto px-4"
+        >
+          <div className="native-chat-transcript-inset mx-auto flex w-full max-w-[54rem] flex-col gap-4 pt-10 pb-5">
+            <div className="h-24 text-xs text-muted-foreground">Earlier message above fold</div>
+            <NativeChatTurnDiffRollup
+              diff={{
+                added: 7,
+                removed: 23,
+                truncated: false,
+                files: [
+                  {
+                    path: '/private/tmp/kernex-token-order-release-20261206/deploy.py',
+                    added: 7,
+                    removed: 23,
+                    truncated: false,
+                    target: { messageId: 'm-deploy', editKey: 'e-deploy', fileIndex: 0 },
+                    edits: []
+                  }
+                ]
+              }}
+            />
+            <div className="h-40 text-xs text-muted-foreground">Later message below fold</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  ),
+  interact: (frame) => {
+    const header = frame.querySelector<HTMLElement>('.pane-title-bar')!
+    const scroller = frame.querySelector<HTMLElement>('[data-native-chat-scroll]')!
+    const rollup = frame.querySelector<HTMLElement>('[data-turn-diff-rollup]')!
+    scroller.scrollTop = rollup.offsetTop + 28
+    const headerRect = header.getBoundingClientRect()
+    const scrollerRect = scroller.getBoundingClientRect()
+    if (scrollerRect.top < headerRect.bottom - 0.5) {
+      throw new Error(
+        `Scroller top (${scrollerRect.top}) overlaps header bottom (${headerRect.bottom})`
+      )
+    }
+  }
+})

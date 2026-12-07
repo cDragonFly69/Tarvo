@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-04",
+  "productionChange": "Question receipt projection consumes existing revised-in-place row indexes; unannotated, appended, reordered and truncated inputs retain the existing full comparison/rebuild behavior. Transcript slot construction skips full-history turn-fold derivation when no turns have a settled duration, reusing NATIVE_CHAT_EMPTY_TURN_FOLD.",
+  "checks": [
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm exec vitest run --config config/vitest.performance.config.ts src/shared/native-chat/transcript/messages/structured-agent-question-projection.performance.test.ts --maxWorkers=2",
+      "result": "passed: 1 contract; only the two named before/after row reads occur"
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm tc:web",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm exec oxlint <the two question projection files, NativeChatLongSession.fixture.tsx, and the two evidence scripts>",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm exec oxfmt --write <the five changed source/script files>; git diff --check -- <owned files>",
+      "result": "passed"
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 node docs/reports/assets/2026-12-04-performance-optimization/native-chat/profile-question-projection.mjs",
+      "result": "passed; three fresh child processes per version; identical output SHA256; all 200 old lists and 200 revised objects collected after trim"
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout -k 5 60 node docs/reports/assets/2026-12-04-performance-optimization/native-chat/verify-long-session.mjs",
+      "result": "passed in approved isolated headless Chrome; screenshot inspected; browser and Vite server closed"
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 node docs/reports/assets/2026-12-04-performance-optimization/native-chat/build-long-session.mjs; TAVRO_BACKGROUND_LAUNCH=1 timeout -k 5 60 node docs/reports/assets/2026-12-04-performance-optimization/native-chat/verify-long-session.mjs --production",
+      "result": "passed; Vite production build with hidden JS sourcemaps, isolated preview, no jsxDEV profile frames. Before-fold and after-fold results retained separately. Production React Profiler callbacks are disabled, so zero reported React commits are not a claim of zero rendering. Browser and preview server closed."
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm exec vitest run --config config/vitest.performance.config.ts src/renderer/src/components/native-chat/conversation/slots/native-chat-unsettled-transcript.performance.test.ts src/renderer/src/components/native-chat/conversation/slots/native-chat-transcript-streamed-slots.performance.test.ts --maxWorkers=2",
+      "result": "passed: 10 contracts across two files. New contract observes zero unused fold-fact reads without settled turns; existing streamed slot correctness contracts pass. Final tc:web and local lint pass."
+    }
+  ],
+  "diagnosticHistory": [
+    "Initial sandbox run could not listen on loopback (EPERM); no browser started. Recorded in long-session-ui-sandbox-failure.json. Automatic escalation review subsequently allowed the isolated run.",
+    "First UI run required zero transcript Profiler commits during input and failed on one zero-duration commit. Kept in long-session-ui-initial-diagnostic.json. The diagnostic now reports actual duration and count, while asserting draft contents and bounded virtualization; production input behavior was not changed."
+  ],
+  "limits": [
+    "The UI fixture uses real renderer components with synthetic journal/draft data, not Electron or live transport. No models, real host sessions, recovery or daily app windows were used.",
+    "Development and production UI results are retained separately. Production before-fold switching still produced 68-99ms long tasks, so development overhead was not the whole cause. After skipping unused fold derivation, the same four switches produced 61-84ms long tasks. Synthetic data generation was measured separately at 1.9-2.1ms per switch. Remaining cold projection and layout cost is real in this renderer fixture; it is not a measurement of the full release Electron app.",
+    "Each UI comparison is one browser run with four successive cold-data switches, so wall-time differences are observations, not a statistical performance guarantee. Input/stream correctness, bounded mounted rows and absence of new long tasks were checked. CPU samples exclude explicit between-phase GC and use JS source maps; the build's Tailwind CSS sourcemap warning does not affect those JS mappings.",
+    "The single-row projection optimization saves only about 0.021ms per update at 8192 rows in this Node sample (median 0.041ms before, 0.020ms after). The deterministic performance contract is the reduction from 16384 input row reads to 2.",
+    "The old-revision GC experiment and four synthetic UI switches found no unbounded history retention; neither proves that every app lifetime is leak-free.",
+    "Full repository gate is delegated to the parent task and was not run by this subtask."
+  ]
+}

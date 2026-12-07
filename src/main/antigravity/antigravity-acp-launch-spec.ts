@@ -118,6 +118,7 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
     ...(process.platform === 'win32'
       ? windowsLocalAppDataBinDirectories(env, homePath, 'agy')
       : []),
+    join(homePath, '.gemini', 'bin'),
     join(homePath, '.local', 'bin')
   ],
   // agy has no full-access mode, so its launch flag grants it; plan approvals still reach the chat.

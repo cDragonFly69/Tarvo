@@ -34,17 +34,25 @@ export class ProjectHostSetupPersistenceOperations {
     repo: Repo,
     updates: ProjectHostSetupUpdateArgs['updates']
   ): { setup: ProjectHostSetup; repo: Repo } | null {
-    if (updates.path !== undefined && updates.path !== repo.path) {
-      throw new Error(
-        'Repo-backed project host setup paths must be changed by re-importing the project.'
-      )
-    }
     if (updates.setupState !== undefined && updates.setupState !== 'ready') {
       throw new Error('Repo-backed project host setups cannot be marked unavailable.')
     }
     const repoUpdates: Parameters<RepoUpdatePersistenceOperations['updateRepo']>[1] = {}
+    if (updates.path !== undefined) {
+      const nextPath = updates.path.trim()
+      if (!nextPath) {
+        throw new Error('Project path cannot be empty.')
+      }
+      if (nextPath !== repo.path) {
+        repoUpdates.path = nextPath
+      }
+    }
     if (updates.displayName !== undefined) {
-      repoUpdates.displayName = updates.displayName
+      const nextDisplayName = updates.displayName.trim()
+      if (!nextDisplayName) {
+        throw new Error('Project name cannot be empty.')
+      }
+      repoUpdates.displayName = nextDisplayName
     }
     if (updates.worktreeBasePath !== undefined) {
       repoUpdates.worktreeBasePath = updates.worktreeBasePath

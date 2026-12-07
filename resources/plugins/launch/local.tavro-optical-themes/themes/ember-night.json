@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "base": "dark",
+  "tokens": {
+    "--background": "#171410",
+    "--foreground": "#f2ebe0",
+    "--editor-surface": "#171410",
+    "--card": "#211d18",
+    "--card-foreground": "#f2ebe0",
+    "--popover": "#211d18",
+    "--popover-foreground": "#f2ebe0",
+    "--primary": "#d3b68b",
+    "--primary-foreground": "#101218",
+    "--secondary": "#302a22",
+    "--secondary-foreground": "#f2ebe0",
+    "--muted": "#302a22",
+    "--muted-foreground": "#bdae98",
+    "--accent": "#302a22",
+    "--accent-foreground": "#f2ebe0",
+    "--border": "#463b30",
+    "--input": "#463b30",
+    "--ring": "#d3b68b",
+    "--sidebar": "#211d18",
+    "--sidebar-foreground": "#f2ebe0",
+    "--sidebar-border": "#463b30",
+    "--chat-inline-code": "#302a22",
+    "--chat-inline-code-foreground": "#f2ebe0",
+    "--chat-code-block": "#211d18"
+  },
+  "background": {
+    "path": "images/ember-night.png",
+    "opacity": 0.45,
+    "size": "cover",
+    "position": "center"
+  }
+}

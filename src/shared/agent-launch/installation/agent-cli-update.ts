@@ -1,10 +1,11 @@
 // The host answers agentCliUpdate.check and agentCliUpdate.run.
 export const AGENT_CLI_UPDATE_RUNTIME_CAPABILITY = 'agent-cli-update.v1' as const
 
-/** Every agent whose own CLI a native chat runs; Antigravity runs Tavro's fixed-version copy. */
+/** Every agent whose own CLI a native chat or usage probe runs. */
 export const AGENT_CLI_UPDATE_AGENTS = [
   'claude',
   'codex',
+  'antigravity',
   'grok',
   'opencode',
   'opencode2',

@@ -6,6 +6,45 @@ import { withMovedCutReset } from './structured-agent-session-usage-limit-accoun
 import type { UsageLimitAccountScope } from './structured-agent-session-usage-limit-account-types'
 import type { UsageLimitRelaunchedCuts } from './structured-agent-session-usage-limit-relaunch'
 
+/** A late cached reading must never undo newer spending, including cuts with no reset. */
+export class UsageLimitAccountReadings {
+  private readonly times = new Map<string, { account: string; at: number }>()
+
+  observe(id: string, provider: string, scope: UsageLimitAccountScope): UsageLimitAccountScope {
+    const account = scope.account
+    if (!account) {
+      return scope
+    }
+    const key = JSON.stringify([provider, scope.scope, account.key])
+    const read: typeof account.read = () => {
+      const reading = account.read()
+      if (!reading || !Number.isFinite(reading.updatedAt)) {
+        return null
+      }
+      const previous = this.times.get(id)
+      if (previous?.account === key && reading.updatedAt < previous.at) {
+        return null
+      }
+      this.times.set(id, { account: key, at: reading.updatedAt })
+      return reading
+    }
+    read()
+    return { ...scope, account: { ...account, read } }
+  }
+
+  retain(shown: ReadonlySet<string>): void {
+    for (const id of this.times.keys()) {
+      if (!shown.has(id)) {
+        this.times.delete(id)
+      }
+    }
+  }
+
+  clear(): void {
+    this.times.clear()
+  }
+}
+
 export function accountSwitchReset<T extends NativeChatUsageLimitCut>(
   id: string,
   cut: T,

@@ -6,6 +6,7 @@ import type { AgentSessionRefusalReference } from './agent-session-wire-refusals
 import { agentSessionRefusalAgentInstallation } from './agent-session-write-failure'
 import type { AgentCliInstallationProblem } from '../../agent-launch/catalog/agent-cli-installation-problem'
 import { tuiAgentDisplayName } from '../../agent-launch/catalog/tui-agent-display-names'
+import { AGENT_SESSION_QUOTA_PROTECTION_COPY } from './agent-session-quota-protection-copy'
 // Share whole English sentence pieces: the host interpolates them; desktop translates each with the same fallback.
 
 /** Sentences a refusal notice shows too, so a chat says them one way. */
@@ -20,6 +21,7 @@ export const AGENT_STILL_WORKING = 'The agent is still working.'
 
 /** Whole translatable pieces; the host fills agent (name or theAgent) and command (conversation command name) in English. */
 export const AGENT_SESSION_FAILURE_COPY = {
+  ...AGENT_SESSION_QUOTA_PROTECTION_COPY,
   theAgent: 'The agent',
   forkOriginalMissing:
     '{{agent}} could not find this response in the original chat. Open it and fork from there.',

@@ -20420,7 +20420,11 @@
         "loadingBotChats": "Chargement des chats du bot {{name}}…",
         "noMatchingChats": "Aucun chat correspondant",
         "noOtherChats": "Aucun autre chat",
-        "retryChats": "Réessayer"
+        "retryChats": "Réessayer",
+        "dshPurge": "DSH Purge",
+        "dshPurgeToggle": "DSH Purge toggle",
+        "dshPurgeActions": "DSH Purge actions",
+        "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
         "result": "Résultat",
@@ -21351,7 +21355,22 @@
         "titleCanContinueNow": "{{agent}} peut reprendre maintenant",
         "turnOnAutoContinue": "Reprise automatique à la réinitialisation"
       },
+      "usageRecovery": {
+        "autoStopped": "La reprise automatique s’est arrêtée. Vérifiez la dernière réponse avant de reprendre manuellement.",
+        "behavior": "Quand le quota est rétabli",
+        "automatic": "Reprendre au rétablissement",
+        "manual": "Reprendre manuellement",
+        "continueExplanation": "Vérifiez le quota et reprenez la tâche. Vous pouvez aussi changer d’API ou de modèle auparavant.",
+        "waiting": "La reprise nécessite un quota disponible confirmé. Vous pouvez passer en mode manuel à tout moment.",
+        "manualHint": "La tâche reste en pause. Reprenez après le rétablissement du quota ou changez d’abord d’API ou de modèle.",
+        "reserveTitle": "En pause pour conserver 1 % du quota",
+        "switchModel": "Changer d’API ou de modèle",
+        "pausedTitle": "En pause à la limite d’utilisation",
+        "expectedReset": "Réinitialisation prévue : {{time}}",
+        "confirmRecovery": "Le quota disponible doit être confirmé avant la reprise"
+      },
       "usageLimitAutoContinue": {
+        "changeFailed": "Impossible de modifier la reprise automatique. Réessayez.",
         "cancelFailed": "Impossible d’annuler la reprise automatique. Réessayez.",
         "scheduled": "Tavro reprendra ce chat à {{time}}."
       },
@@ -27565,5 +27584,28 @@
     "moveLeft": "Déplacer vers la gauche",
     "moveRight": "Déplacer vers la droite",
     "reset": "Réinitialiser l’ordre des onglets"
+  },
+  "t3Usage": {
+    "source": {
+      "usageLog": "Usage log",
+      "antigravityScope": "Antigravity totals cover Tavro-managed sessions only. Unreported tokens and costs are not estimated.",
+      "logUnknown": "Not reported",
+      "logDescription": "Latest 200 records within 48 hours. Updates when the runtime reports usage; totals are not a subscription bill.",
+      "logFailed": "Usage log could not be refreshed: {{providers}}. Last confirmed records are retained.",
+      "logLoading": "Reading usage records…",
+      "logEmpty": "No usage records in this scope. Enable tracking for the provider; records appear when it reports usage.",
+      "logTime": "Time",
+      "logProvider": "Provider",
+      "logSession": "Session",
+      "logModel": "Model",
+      "logInput": "Uncached input",
+      "logOutput": "Output",
+      "logCache": "Cache read",
+      "logWrite": "Cache write",
+      "logTotal": "Total tokens",
+      "logCost": "Reported cost",
+      "antigravityMissing": "{{count}} Antigravity records have no reported token consumption.",
+      "unpricedUsage": "Costs were not reported. Switch to tokens to view measured consumption."
+    }
   }
 }

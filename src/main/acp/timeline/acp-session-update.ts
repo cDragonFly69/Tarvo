@@ -97,24 +97,28 @@ export function acpSessionUpdate(
       )
       return [...events, ...backgroundTasks.translate(tasks, join.join), ...subagentEvents]
     }
-    case 'plan':
+    case 'plan': {
+      const allCompleted =
+        update.entries.length === 0 || update.entries.every((entry) => entry.status === 'completed')
       return [
         {
           type: 'item.update',
           item: `plan:${turn ?? 'thread'}`,
           body: {
-            kind: 'status',
-            presentation: 'plan-document',
-            text: update.entries
-              .map(
-                (entry) =>
-                  `- [${entry.status === 'completed' ? 'x' : entry.status === 'in_progress' ? '~' : ' '}] ${entry.content}`
-              )
-              .join('\n')
+            kind: 'tool-call',
+            name: 'update_plan',
+            input: {
+              plan: update.entries.map((entry) => ({
+                step: entry.content,
+                status: entry.status
+              }))
+            },
+            state: allCompleted ? 'completed' : 'running'
           },
           ...join
         }
       ]
+    }
     case 'usage_update':
       return [{ type: 'context.usage', usage: acpWindowUsage(update, at), ...join }]
     case 'available_commands_update':

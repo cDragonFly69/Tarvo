@@ -1,0 +1,19 @@
+{
+  "startedUtc": "2026-12-04T03:33:22.463758+00:00",
+  "finishedUtc": "2026-12-04T03:33:27.870451+00:00",
+  "command": ["python3", "docs/reports/assets/2026-12-04-codex-quota-reserve/run-native-matrix.py"],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 390,
+  "elapsedSeconds": 5.407,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

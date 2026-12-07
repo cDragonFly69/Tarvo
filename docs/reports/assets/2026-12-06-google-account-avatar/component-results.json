@@ -1,0 +1,53 @@
+{
+  "syntheticData": true,
+  "checks": [
+    {
+      "fixture": "settings",
+      "theme": "light",
+      "width": 640,
+      "loadedAvatars": 1,
+      "brokenPhotoFallsBack": true,
+      "screenshot": "provider-accounts__GoogleAccountAvatars--settings.light.png"
+    },
+    {
+      "fixture": "settings",
+      "theme": "dark",
+      "width": 640,
+      "loadedAvatars": 1,
+      "brokenPhotoFallsBack": true,
+      "screenshot": "provider-accounts__GoogleAccountAvatars--settings.dark.png"
+    },
+    {
+      "fixture": "sources",
+      "theme": "light",
+      "width": 400,
+      "loadedAvatars": 1,
+      "brokenPhotoFallsBack": true,
+      "screenshot": "provider-accounts__GoogleAccountAvatars--sources.light.png"
+    },
+    {
+      "fixture": "sources",
+      "theme": "dark",
+      "width": 400,
+      "loadedAvatars": 1,
+      "brokenPhotoFallsBack": true,
+      "screenshot": "provider-accounts__GoogleAccountAvatars--sources.dark.png"
+    },
+    {
+      "fixture": "quota",
+      "theme": "light",
+      "width": 410,
+      "loadedAvatars": 2,
+      "brokenPhotoFallsBack": true,
+      "screenshot": "provider-accounts__GoogleAccountAvatars--quota.light.png"
+    },
+    {
+      "fixture": "quota",
+      "theme": "dark",
+      "width": 410,
+      "loadedAvatars": 2,
+      "brokenPhotoFallsBack": true,
+      "screenshot": "provider-accounts__GoogleAccountAvatars--quota.dark.png"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import {
   type CodeWorkbenchTheme
 } from '../../../../shared/code-workbench/code-workbench-theme'
 import { useCodeMode } from './code-project-session'
+import { observeOwnedCodeFrame } from './observe-owned-code-frame'
 
 export function useActiveCodeWorkbenchTheme(): CodeWorkbenchTheme | null {
   return useCodeMode((state) =>
@@ -25,23 +26,11 @@ export function useCodeWorkbenchTheme(
     if (!url) {
       return
     }
-    const origin = new URL(url, location.href).origin
-    const receive = (event: MessageEvent): void => {
-      if (
-        event.source !== frame.current?.contentWindow ||
-        event.origin !== origin ||
-        event.data?.channel !== CODE_WORKBENCH_THEME_CHANNEL ||
-        event.data?.sessionId !== sessionId ||
-        useCodeMode.getState().session?.id !== sessionId
-      ) {
-        return
-      }
+    return observeOwnedCodeFrame(frame, sessionId, url, CODE_WORKBENCH_THEME_CHANNEL, (event) => {
       const colors = parseCodeWorkbenchTheme(event.data.theme)
       if (colors) {
         useCodeMode.setState({ theme: { sessionId, colors } })
       }
-    }
-    window.addEventListener('message', receive)
-    return () => window.removeEventListener('message', receive)
+    })
   }, [frame, sessionId, url])
 }

@@ -1,0 +1,1179 @@
+{
+  "date": "2026-12-04",
+  "environment": {
+    "node": "v24.22.3",
+    "v8": "13.6.233.17-node.63",
+    "cpu": "Apple M4 Max",
+    "platform": "darwin",
+    "arch": "arm64",
+    "osRelease": "27.2.0",
+    "memoryBytes": 38654705664
+  },
+  "sourceHashes": {
+    "src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-projection.ts": "83652ce9af7a79b7f9e74ffd5155bbfdcdbf8f5fd4b7216f09fbc083532903a8",
+    "src/main/codex-usage/codex-rollout-file-parse.ts": "34af7d16757cdc3c634c84c81c185a12b3846463d3c85439f6bee9597174259a",
+    "src/shared/native-chat/tools/native-chat-tool-pairing.ts": "ac6ae9d50d0d8122d8c8a86c364a6db884ade5a183c6f81cddf0ab0371faa553",
+    "src/main/usage/reporting/usage-event-log.ts": "7b2eccb2af6143b9b3d447a1a44720f50c9c95ea8e9b3d9973f9f8f4698b6654",
+    "src/shared/native-chat/transcript/row-content/native-chat-row-content.ts": "bcf7bea499b73a51a0a6d6a7c9397e8f0cf0e66168614eaa7a5b74687accedbd",
+    "src/shared/native-chat/transcript/native-chat-transcript-projection.ts": "84f5d11e49a2b52dcdfd1ef8932b88b3aa4ad089917ec013ab372cdb498aaca8",
+    "src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-units.ts": "0c3b8f5e6d0af6440bbb33ef23d09ecfdc9ebe846c58be0830d25ba00a8f8eab",
+    "src/shared/native-chat/transcript/turns/native-chat-turn-membership.ts": "94141773ccdfbbcdcfee638d5890bf350936d50fb8582b6e90be66d3309dd4a2",
+    "src/shared/agent-session/journal/agent-session-journal-producer.ts": "1512370f6789826b7446d4d97694542f284ea6088cd3802914dff5e15d6879fe",
+    "src/shared/agent-session/view/structured-agent-session-streamed-text-rows.ts": "a52c04aa6257bba369262e18e12e510c595701b86feeb69dc64e9d972bd74ea9",
+    "src/shared/native-chat/transcript/subagents/native-chat-subagent-items.ts": "7c7c5b39ac7f45e51abf5c136ae08407dc2ea0f6e9a0aa27e052af3a00587f81",
+    "src/shared/native-chat/transcript/messages/native-chat-noise.ts": "528b7cb47fea55ed361089af8895c43248688bddfa982278c7c75499afa33f7a",
+    "src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-reuse.ts": "5c90c80d2539a8ace855a774fc65abb2f6a4e9ffa483ff901c58259835d15fe1",
+    "src/shared/native-chat/tools/native-chat-tool-fold.ts": "e13b44ddadeedf2a592e193f5f0e09838531b1193049ad20edaba55326ce3015",
+    "src/shared/native-chat/transcript/messages/native-chat-message-order.ts": "18e2abd2230b12ad09afad894b5f60699199e8f8687c800ab7551449a9aa5114",
+    "src/shared/native-chat/transcript/folding/native-chat-fold-units.ts": "b89e052145b589f0728e1fbfa580cd5c0b340b36beeda6d25d717e2c01fd53a9",
+    "src/renderer/src/components/native-chat/conversation/projection/native-chat-message-list-turns.ts": "fcf293620ae42753c01ca6c93f3bf5ba732c429de1641c39bc17867fce441519",
+    "src/shared/native-chat/tools/native-chat-tool-pairs.ts": "a34efff90eb2e632f4e8ca01ce1051f471546dd843461b9aabd0259b14bf63f8",
+    "src/shared/native-chat/input/task-lists/native-chat-background-task-row.ts": "ea982fcc72aa62272bb38f23383021756d2552d2e7507829cd55087d94202d1d",
+    "src/shared/native-chat/transcript/subagents/native-chat-subagent-summary.ts": "1aa3c0a6577dc2f453dbd90b581959fc49da3d8cbde3ca54e528cb50e0de3d33",
+    "src/shared/native-chat/transcript/row-content/native-chat-prose.ts": "98a9b08060aa1ed97c0fb4539d999bf44972d5d5001972e3e9dcaca2052f604c",
+    "src/shared/native-chat/transcript/notices/native-chat-provider-frame-summary.ts": "6dff169c03f85a4b4047bc98ad3785b4212286be59b6dc6c4255b8be46a2838a",
+    "src/shared/native-chat/transcript/turns/native-chat-provider-turn-start.ts": "2ff00999f3d9e96e1fb450a782672710746e0ca793aad1a901b6985f8d840a12",
+    "src/shared/native-chat/native-chat-types.ts": "6cb08eab640bd035bc49de421df358e0e46b82d35631a03bb1aa52a37cbd8e8e",
+    "src/shared/agent-status/child-work/agent-status-child-work-value-guards.ts": "3a6fc1675bf5412a7bffebafcef85a1868df57b82449f34595858adf8bd84561",
+    "src/shared/automations/automation-run-message.ts": "d368c11d6f59f09bbde07e25d362194347f3d26378383e32c03f68b8e18f7245",
+    "src/shared/agent-session/journal/agent-session-journal-position.ts": "ace009646f95ebf96becfe0a559186897c97fb9af6c261582ba6be7a0b352cb7",
+    "src/main/codex-usage/codex-rollout-resume-state.ts": "3695bda7ab1050cab74c93e44899b0aa512e37995686198816473eb25073f29b",
+    "src/main/usage/source-input/jsonl/jsonl-file-checkpoint.ts": "b7f307564989dabaf1dfda095a26c7bd9f0683e0efcabe79a010c7b58fa1a2d4",
+    "src/main/usage/source-input/jsonl/jsonl-file-snapshot.ts": "b1b8869db92c08c762160acba7570aabff25879649cb6ffa3826912ee35deffe",
+    "src/main/usage/source-input/jsonl/jsonl-line-offsets.ts": "4ba9611f932450702d58b7face3f482cd161d2c5004b96698616adc5e9c743d5",
+    "src/main/codex-usage/codex-usage-aggregation.ts": "3ba95df6f8d283b6e9af0a0a2445e6f61a47d868a0eb6cda78b05de8a6cc0a7f",
+    "src/main/codex-usage/codex-usage-record-parser.ts": "86ac8c9ddbbadab279c25be6ca1e5b8ef5e69eb3dc006ddfbd57885105ea4b41",
+    "src/main/codex-usage/codex-usage-event-attribution.ts": "4d3582f51a1cc60b9ef835289e97ffa8cce826d351ccb170ace03fa2ffa845af",
+    "src/shared/agent-session/journal/harness-injected-user-turns.ts": "e99c997027f8d133ddf49d37c6673415b33ae3c35710f680c24337d4ef85ee7b",
+    "src/shared/native-chat/native-chat-tavro-card.ts": "14f04c276d0b69b22f52d147f5d81093f3cd852971638efd7c38fb37d4737143",
+    "src/shared/native-chat/transcript/pending-sends/native-chat-pending-sends.ts": "c3c9ee572fb7d6390f22454196db6eb1912c3a1dcaab9c67e1ae75bb384a246b",
+    "src/shared/native-chat/transcript/streaming/native-chat-streaming.ts": "3b3ff7d8eb04db85fe1db90d552845d4ba4b0ba96b0c8dbfd56b8e4483b5f7c5",
+    "src/shared/native-chat/tools/native-chat-folded-tool-results.ts": "7881ab3fe10b6a0fcf71f21e355345a19c0eee76c01bf462c15895c2714f0c0b",
+    "src/shared/agent-session/view/revised-in-place-lists.ts": "3938a3b4461a6c35d53b7d3eae3bdd3421ff1ac4fbab80ecc43d78d03d7fe5d8",
+    "src/shared/agent-session/conversation-context/agent-session-context-clear.ts": "8095792139a57c6862b9001ed77f57bc886abba6771b60de367313f231a5554f",
+    "src/shared/agent-session/journal/agent-session-journal-item-key.ts": "190adaf02bdc0a9e7a71bab05d12fd468a035bdacd37c37a0bdaa857a5961a67",
+    "src/shared/native-chat/transcript/turns/native-chat-live-turn-membership.ts": "33557a88a0bc0278f2f077a10aa3cb7a768f6a2dc9ea63a2f4df466dabede2f8",
+    "src/shared/agent-session/requests/structured-agent-session-dispatch-rejection.ts": "d389b40e896379bf0eb51c794eaaa9251a250be2115de696c17e4557f2be5f67",
+    "src/shared/native-chat/transcript/turns/native-chat-turn-row-attribution.ts": "9fa5375293ee108b89f1a2c187f7682450c9b599f5e193f26d2344b6d56fd351",
+    "src/shared/native-chat/transcript/turns/native-chat-turn-grouping.ts": "c6b00d593d618b3f4e027391725132921c3c526ddd9f0b083060f839286d4887",
+    "src/shared/native-chat/transcript/turns/native-chat-messages-waiting-behind-live-turn.ts": "e110d8429147d276febd0e15ab115a7e2fe0081f466373c98ea4b20da68b6ef4",
+    "src/shared/agent-session/requests/agent-session-queued-submission.ts": "931cdc4eee7bf3d41cbd6338ccfc1810df264be189567eb181f8e28a6b546a2f",
+    "src/shared/agent-session/view/structured-agent-session-live-turn.ts": "72fbc50c2be203086be173420c6b9d51b66c1ea46a3eb85f5dbe9da408beece3",
+    "src/shared/native-chat/transcript/pending-sends/native-chat-send-order.ts": "493ef8fff7f4ba4976c3440e715396d55013a1aa938cde3831f29506ad687e8b",
+    "src/shared/agent-session/lifecycle/records/agent-session-turn-record.ts": "104125799852178215e36e835c736e05e47f944ec9de8866ddb4015490c66b0d",
+    "src/shared/agent-status/contracts/agent-status-field-normalization.ts": "2da02e135060ef43526742c2b0fcff8ca20a5068152ec503612b67e28f706ee6",
+    "src/main/usage/worktree-attribution/usage-event-attribution.ts": "4a28cb83a8d033242ea8ee186ddd87dc9d706c422d3de0cad7eded8bab1f067e",
+    "src/main/usage/rollups/usage-event-aggregation.ts": "1e7255028402cef8aca245d3762e636d1068bef1dcddb4e13f4dcb4bbcf7a5ad",
+    "src/shared/text/trimmed-string.ts": "01a3dad7282dbc588a54dcdd4f7c8611068cc77c9acfbe50aa8a4b7e06866799",
+    "src/main/codex-usage/codex-model-pricing.ts": "eea4d744c25ef3fadcfef722eeb6f65bc3ad23fa9391e88f45f8f68dcfd55dd8",
+    "src/main/codex-usage/codex-usage-token-delta.ts": "3918efe3321ef2f266652adc7c61d8d9e174febf9c9a20a4d7050339c5c1ce9c",
+    "src/shared/native-chat/bot-cards/native-chat-bot-card-kind.ts": "2abc358a1861e641ad4433b2b65a2e4704b60b444c3db781e016a748a740b11d",
+    "src/shared/agent-session/conversation-context/agent-session-provider-context.ts": "1d3341327d28b5f03ad750051457fb64f7ab6356b9b19796d07008125cdbac65",
+    "src/shared/agent-session/requests/structured-agent-session-opening-send.ts": "20f393174669b829c64abb740df171d26b90033e3d5760ab4e8ca02af8d5ae7a",
+    "src/shared/agent-session/requests/structured-agent-session-command-entry.ts": "2674531bf3e3a99305363117ff191bd768ec845be5fe6e245f66db44af773802",
+    "src/shared/agent-launch/catalog/tui-agent-display-names.ts": "b804a89efe2b9ab37bc71505901ed5e3b11ac1da2229590073e9f515769ef40a",
+    "src/shared/agent-status/lifecycle/agent-turn-outcome.ts": "c0a6d263e694bea6175adff201dc67e7da0e76c776558cb5629101c34366047b",
+    "src/shared/agent-session/conversation-context/agent-session-context-usage-schema.ts": "b76a9a4d3280976ed269068168cb05837160e5b0b3db5f63ff8d525d328abc3c",
+    "src/shared/agent-status/presentation/agent-turn-lifecycle-text.ts": "8574a6e894e94d4fb0a92f49e5d6e60bd30c0375b8260f3615c133479c19a03f",
+    "src/shared/native-chat/transcript/pending-sends/native-chat-pending-occurrence.ts": "f38797e7652acc745ab21a14e2790d492a351448cde905efc9b415a3959b2a89",
+    "src/shared/native-chat/transcript/images/native-chat-image-transcript-markers.ts": "cb4b78d41386103b8003996587c6bd714e727dd4efb3059cb576acaf3cf0f2f7",
+    "src/shared/native-chat/transcript/pending-sends/native-chat-continuation-send.ts": "e241290fe4e239a543db4060697647c00bd680e860653f6ec9abf9d591a37d49",
+    "src/shared/agent-session/failures/agent-session-failure.ts": "d170b3605bbc45778d9f98ad2ed8e3afda964a8e943641f40c12a405c396b6d7",
+    "src/shared/agent-session/view/messages/structured-agent-session-tool-call-block.ts": "c65b7acc56567fd06110c3530844635213ba6a577db1fbc36fd461294a8a9c64",
+    "src/shared/agent-session/journal/agent-session-journal-types.ts": "70384ccde6e02f3217cf41c572ea4bc7a81f19d246601965c879cf7953de3a66",
+    "src/main/usage/worktree-attribution/usage-path-comparison.ts": "07be51caa36e43962fac4cb66c1e0bfd4700f58aeb76eae32cc524fff88625d8",
+    "src/main/usage/reporting/range-query/usage-calendar-range.ts": "7586476c17c84b6e86d650ac3e0b2e479bc1a614bebbaf11106b7c642e229526",
+    "src/main/usage/source-input/usage-record-coercion.ts": "8518ed31eee1baeb4a5dae78b7c55cd2438152792d5410bd8d3c4a2ce3672378",
+    "src/shared/native-chat/took-over-notice.ts": "896c58aac47ffce5c673cc50264ad6be4f7234ec151d524920696949446075b3",
+    "src/shared/orchestration/workers/tavro-dispatch-status-prompt.ts": "2a1f0aca84d1f5e092a3f937af7116cf9581bccd0693f8c9be6c54d81d1807a7",
+    "src/shared/bot-created-kickoff.ts": "e950f57efec55ea25ae3e3f4920644848b9c1842113a61c3e1617e713f821117",
+    "src/main/usage/rollups/retained-usage-event.ts": "9024379a6d330455082782639ec7f84ad1b0393fd60fa7b81114f6a34a75f990",
+    "src/main/usage/rollups/usage-rollup-records.ts": "ed9b433e5ab5e8938f7342145792d111f7f4814ba914a917d4e2710309d594dc",
+    "src/main/usage/rollups/usage-rollup-merge.ts": "b21c9d1a860382fe74b591be5105ee7f32c5fe333d47c6b27e7a7c7b542ceab5",
+    "src/main/usage/rollups/usage-session-breakdown-index.ts": "51725b3480ed078506beeec3105bd95402836e10478bd681cdff95fed080f81d",
+    "src/shared/native-chat/visuals/native-chat-visual-directive.ts": "c35e2b816eac0d8fb6c075addac8f694702e8678ecf09aaaf756d2b9b11f7745",
+    "src/shared/agent-session/conversation-context/agent-session-context-usage.ts": "65228549b42e2f2989219ca6ce60c0d58ceb5df2af7927bccabf77ed44e4ba13",
+    "src/shared/terminal/protocol/escape/ansi-escape-sequences.ts": "b561e209903d4d45a6afc6ceb3c12547708960d24ac697a9e3447d5b51c0d81d",
+    "src/shared/agent-hook-listener/providers/claude/transcripts/claude-pasted-content.ts": "d1325c0e199b150f9b9a95fb02707f2257b025bbff105719604145c9188c8ec1",
+    "src/shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers.ts": "347ad478433d726dc3ac5b62df05843d00ab17df5fb36afdefdfa3fb7e90bdd2",
+    "src/shared/agent-session/journal/agent-session-journal-version.ts": "056bdd07a66adc4d5078f0553d0660707853b121d35f784719e13e7e9812ccd3",
+    "src/shared/agent-session/failures/agent-session-request-timeout.ts": "32fa0325f5bdea92cf250452cb23f4c31418486c4d73b89705616065184295f5",
+    "src/shared/agent-session/failures/agent-session-failure-quoted-detail.ts": "500e1571b73a46c565fc110742f5ff9e851e9868c050f3e5ffa313cd8b64a9c0",
+    "src/shared/agent-session/failures/agent-session-failure-details.ts": "5650ffe88d6c8adf068b9e6170e839ee172fbc67c2eb769c37a55647bab1eace",
+    "src/shared/collections/structural-value-equality.ts": "406a89cda37a6d3f28461dd873fbe54d920511a1de7d28cd9ee50bd64b06bd97",
+    "src/shared/agent-session/failures/agent-session-argument-problem.ts": "54ec64d69101de1846c6a5d41b0f0c787ffcae49c2e298e3c3bbbfd5575cd35f",
+    "src/shared/agent-session/failures/agent-session-wire-refusals.ts": "9475348895f44f4b46ce21fc9f69883d2330b6e36e547ce2a6c364da2430047a",
+    "src/shared/agent-session/failures/agent-session-usage-limit.ts": "ac1903f9b00853262fd7f59a29d9b8c145139302723cfb65d32de6e240845fa9",
+    "src/main/usage/reporting/range-query/usage-event-window.ts": "f14e42017402ce0f37dc0a9447e30eea88dc967502ee410a0225868cff6b17a5",
+    "src/shared/connector-webhook-contract.ts": "227ab7010cd3d25f0cf8de794ecc3e2489874a419db230ab078f2c3270a79980",
+    "src/shared/text/own-retained-string.ts": "b00f60c35f0da5016c3bdfa3e6a0a10db43931f5a52c7411a135b110d943f811",
+    "src/shared/app-lifecycle/identity/app-version.ts": "695a5a5f74e5fa09a78495154160c2f93da581b1a5ba98057f969b107e061554",
+    "src/shared/native-chat/attachments/native-chat-image-reference.ts": "d59d2a901d381d54595c31b4fbbe1f8bfeaf7984e58acb03cb4971f596210a4e",
+    "src/shared/native-chat/input/composer/agent-image-paste.ts": "82bd656a970338814b919102d5bb9b282458299e595b9de5a63e2c7649508b55",
+    "src/shared/agent-session/failures/agent-session-refusal-details.ts": "21537e3152cc997e9d93cb6091b1b36fe38fda48bdcecbf7a8da59609b49d90e",
+    "src/shared/agent-session/failures/agent-session-legacy-refusal-fields.ts": "7a9d28961196c10ec4cf5123785d18f5a33d272a3b6ecaf0c97aa73f61534b68",
+    "src/shared/text/owned-utf16-suffix.ts": "1ca0bb35dfff2d9f3c02caee3d05b0e0c97378df71c878622acf703524d2c475",
+    "src/shared/file-links/file-uri-path.ts": "82b94b9a46026b5459037bb727c3652672f47f7289d925b6e2d675f7c6fe5419",
+    "src/shared/terminal/input/image-paste-following-text.ts": "b7977c489449b20c6f90c08abd3e6e6725727363dc235ee19639c244188c8706",
+    "src/shared/file-access/cross-platform-path.ts": "58b59f8dfc66aaf14cdaf19f22521f37c91e1f1f4e96ffcdf84f881be56931a9",
+    "src/shared/agent-session/lifecycle/rewind/agent-session-rewind-reasons.ts": "461ee9a5d5d8888e1d2ea6421abb56433eb9e6d9a5ee1942105d00c82e0a329f",
+    "src/shared/agent-session/failures/agent-session-expired-attachments.ts": "f48eafa3b66d4881f6e7609d30306856b2591be9db8a97b567d2997a31eec119",
+    "src/shared/agent-launch/catalog/agent-cli-installation-problem.ts": "0eb668e728e17b4f73c11d4280b3b7fb9c80286abeedd2cca70873217d38ca89",
+    "src/shared/agent-launch/startup/codex-cli-installation.ts": "668de957e5cb07edde5a4af894d447a90a096002c6e36c0675f1fab00eb7ec79",
+    "src/shared/agent-session/journal/agent-session-journal-schemas.ts": "f8a4b8e71a4aa463d80f829b025ba6e107e7aba566c496d337536af5f544fd99",
+    "src/shared/file-access/wsl-paths.ts": "1de775d10ce03c92d3a302b8357659d351debbde9842029e0d0140706f0d17c0",
+    "src/shared/native-chat/attachments/native-chat-image-label.ts": "60349c67ec70514a33c99b9193d0e872cd945e65294eb8ee46985c2f9c1f4566",
+    "src/shared/agent-launch/catalog/tui-agent-config.ts": "9a9d8cddb271eb601d2c1f00e23dba98a237684696f6745a2b372fb578ea77e7",
+    "src/shared/agent-session/journal/agent-session-journal-bot-item-schemas.ts": "6b456178696372cb5e34440c8126e8122e0eb284c5ef7563c6e5ea60876f2ac4",
+    "src/shared/agent-session/journal/agent-session-journal-bounded-payload-schema.ts": "6aa1e393a20e0208886290658bd60e57b36a618de9e4db4afb6379677f249899",
+    "src/shared/agent-session/options/agent-session-model-selection-schema.ts": "855ca973c03ce35aa0de2ef9119546a9adf1f11e2d154f1f4ea7db7c81cf1682",
+    "src/shared/agent-session/journal/agent-session-journal-text-block-schema.ts": "bfe8b21f836f9e6783ce98c688529d10bf3e2d27ffdc2d35cbd5378aebe26dfb",
+    "src/shared/agent-session/journal/agent-session-journal-open-union.ts": "85d98bded87405c3becf83f06e3dfc541a366b0b3eef5d49fbb50d45e72f9017",
+    "src/shared/agent-session/conversation-context/agent-session-turn-usage-schema.ts": "70f97be4522c8725201319caa53d4b949b13a3599ec405c7cebae6bbcbe3705f",
+    "src/shared/agent-session/journal/agent-session-journal-subagent-schema.ts": "e7a4c5bd32b5dab57f87002bb26b475cfe724a6fc29b077449ba8d7343e30b8d",
+    "src/shared/agent-session/journal/agent-session-journal-thread-goal-schema.ts": "769a4bc2852cc06eff9c140f006fb9c928e8e1bcac238d7a913929a8b2542cfa",
+    "src/shared/agent-session/journal/agent-session-journal-approval-subject-schema.ts": "c5832df1d653ad31ca004beb777a8233acae60a02153b5fd6d3cf840c6c49454",
+    "src/shared/agent-session/failures/agent-session-failure-fact-schema.ts": "56a7c074ad3196e84d47e51bee9bb7bec6596c3ac2482e9d6e35fa85828c3eee",
+    "src/shared/agent-session/agent-session-attachments.ts": "023dff34ea0588742a5fa93a5ae1e34f9d0307e10c975e87b68df8f5caed2320",
+    "src/shared/cli/tavro-cli-command-name.ts": "6e6f721b75d5f4935dd4585c53fe0aaf4795c49e2c619fc1058898ec4509d69d",
+    "src/shared/agent-launch/catalog/desktop-chat-agent-config.ts": "cbc43aa146df98b250ca09cf195a0bc65c2dffa3c3957032086735c5d2f1de77",
+    "src/shared/schema/lazy-zod-schema.ts": "b03bc6eb5de8715e098b144f2ce8c213a684eaf88afb3756d1ce031b75dd932a",
+    "src/shared/app-lifecycle/app-environment.ts": "4c81f4b8dad990d14ac69988f88b3090e80457a1699eda436123c27dca42166b"
+  },
+  "measurements": [
+    {
+      "repetition": 1,
+      "mode": "parser",
+      "size": 1000,
+      "parse": {
+        "elapsedMs": 9.605249999999998,
+        "cpuMs": 14.268,
+        "eventLoopMaxMs": 2.332583999999997,
+        "eventLoopP99Ms": 2.332583999999997,
+        "sampledHeapDeltaMiB": 1.6497039794921875,
+        "retainedHeapDeltaMiB": 0.7927169799804688,
+        "rssEndDeltaMiB": 4.734375,
+        "summary": {
+          "events": 1000,
+          "sessions": 1,
+          "ownedKeys": 1000
+        }
+      },
+      "clone": {
+        "elapsedMs": 1.2599170000000015,
+        "cpuMs": 1.089,
+        "eventLoopMaxMs": 1.5408749999999998,
+        "eventLoopP99Ms": 1.5408749999999998,
+        "sampledHeapDeltaMiB": 0.5500411987304688,
+        "retainedHeapDeltaMiB": 0.34418487548828125,
+        "rssEndDeltaMiB": 0.21875,
+        "summary": {
+          "events": 1000
+        }
+      },
+      "wireBytes": 442092,
+      "wireSha256": "a4b09cf7ddd312774a125e62f50481e2fb32e0fa01bfdf5cd09a17bd59f69c11",
+      "fixtureBytes": 202090,
+      "recent": {
+        "elapsedMs": 1.435541999999998,
+        "cpuMs": 2.449,
+        "eventLoopMaxMs": 1.5838329999999985,
+        "eventLoopP99Ms": 1.5838329999999985,
+        "sampledHeapDeltaMiB": 1.5387649536132812,
+        "retainedHeapDeltaMiB": 0.0949249267578125,
+        "rssEndDeltaMiB": 0.078125,
+        "summary": {
+          "returned": 200
+        }
+      }
+    },
+    {
+      "repetition": 2,
+      "mode": "parser",
+      "size": 1000,
+      "parse": {
+        "elapsedMs": 9.496749999999992,
+        "cpuMs": 14.582,
+        "eventLoopMaxMs": 2.25895899999999,
+        "eventLoopP99Ms": 2.25895899999999,
+        "sampledHeapDeltaMiB": 1.6710052490234375,
+        "retainedHeapDeltaMiB": 0.7933197021484375,
+        "rssEndDeltaMiB": 4.828125,
+        "summary": {
+          "events": 1000,
+          "sessions": 1,
+          "ownedKeys": 1000
+        }
+      },
+      "clone": {
+        "elapsedMs": 0.9719170000000048,
+        "cpuMs": 0.994,
+        "eventLoopMaxMs": 1.2242499999999978,
+        "eventLoopP99Ms": 1.2242499999999978,
+        "sampledHeapDeltaMiB": 0.5500411987304688,
+        "retainedHeapDeltaMiB": 0.34423065185546875,
+        "rssEndDeltaMiB": 0.125,
+        "summary": {
+          "events": 1000
+        }
+      },
+      "wireBytes": 442092,
+      "wireSha256": "a4b09cf7ddd312774a125e62f50481e2fb32e0fa01bfdf5cd09a17bd59f69c11",
+      "fixtureBytes": 202090,
+      "recent": {
+        "elapsedMs": 1.4753750000000139,
+        "cpuMs": 2.535,
+        "eventLoopMaxMs": 1.6905419999999935,
+        "eventLoopP99Ms": 1.6905419999999935,
+        "sampledHeapDeltaMiB": 1.5576705932617188,
+        "retainedHeapDeltaMiB": 0.0950164794921875,
+        "rssEndDeltaMiB": 0.078125,
+        "summary": {
+          "returned": 200
+        }
+      }
+    },
+    {
+      "repetition": 3,
+      "mode": "parser",
+      "size": 1000,
+      "parse": {
+        "elapsedMs": 9.546834000000004,
+        "cpuMs": 14.593,
+        "eventLoopMaxMs": 2.4192090000000093,
+        "eventLoopP99Ms": 2.4192090000000093,
+        "sampledHeapDeltaMiB": 1.6591796875,
+        "retainedHeapDeltaMiB": 0.7919235229492188,
+        "rssEndDeltaMiB": 4.765625,
+        "summary": {
+          "events": 1000,
+          "sessions": 1,
+          "ownedKeys": 1000
+        }
+      },
+      "clone": {
+        "elapsedMs": 0.9882920000000013,
+        "cpuMs": 1.005,
+        "eventLoopMaxMs": 1.225791000000001,
+        "eventLoopP99Ms": 1.225791000000001,
+        "sampledHeapDeltaMiB": 0.5500411987304688,
+        "retainedHeapDeltaMiB": 0.34387969970703125,
+        "rssEndDeltaMiB": 0.09375,
+        "summary": {
+          "events": 1000
+        }
+      },
+      "wireBytes": 442092,
+      "wireSha256": "a4b09cf7ddd312774a125e62f50481e2fb32e0fa01bfdf5cd09a17bd59f69c11",
+      "fixtureBytes": 202090,
+      "recent": {
+        "elapsedMs": 1.4183749999999975,
+        "cpuMs": 2.361,
+        "eventLoopMaxMs": 1.632583000000011,
+        "eventLoopP99Ms": 1.632583000000011,
+        "sampledHeapDeltaMiB": 1.7418594360351562,
+        "retainedHeapDeltaMiB": 0.0950927734375,
+        "rssEndDeltaMiB": 0.09375,
+        "summary": {
+          "returned": 200
+        }
+      }
+    },
+    {
+      "repetition": 1,
+      "mode": "parser",
+      "size": 10000,
+      "parse": {
+        "elapsedMs": 40.240334000000004,
+        "cpuMs": 60.387,
+        "eventLoopMaxMs": 2.376249999999999,
+        "eventLoopP99Ms": 2.376249999999999,
+        "sampledHeapDeltaMiB": 9.026382446289062,
+        "retainedHeapDeltaMiB": 4.596595764160156,
+        "rssEndDeltaMiB": 21.34375,
+        "summary": {
+          "events": 10000,
+          "sessions": 1,
+          "ownedKeys": 10000
+        }
+      },
+      "clone": {
+        "elapsedMs": 8.684583000000003,
+        "cpuMs": 8.684,
+        "eventLoopMaxMs": 8.976833999999997,
+        "eventLoopP99Ms": 8.976833999999997,
+        "sampledHeapDeltaMiB": 5.2149658203125,
+        "retainedHeapDeltaMiB": 3.3990020751953125,
+        "rssEndDeltaMiB": 1.234375,
+        "summary": {
+          "events": 10000
+        }
+      },
+      "wireBytes": 4402112,
+      "wireSha256": "4eeebf183d58d3ba15eb5942b0afc27009818fc6b9dbf0e94b0d32e96e98fbba",
+      "fixtureBytes": 2020090,
+      "recent": {
+        "elapsedMs": 5.279417000000024,
+        "cpuMs": 9.631,
+        "eventLoopMaxMs": 4.47312500000001,
+        "eventLoopP99Ms": 4.47312500000001,
+        "sampledHeapDeltaMiB": 12.929786682128906,
+        "retainedHeapDeltaMiB": 0.085418701171875,
+        "rssEndDeltaMiB": 4.0625,
+        "summary": {
+          "returned": 200
+        }
+      }
+    },
+    {
+      "repetition": 2,
+      "mode": "parser",
+      "size": 10000,
+      "parse": {
+        "elapsedMs": 40.16799999999999,
+        "cpuMs": 59.515,
+        "eventLoopMaxMs": 2.9297090000000026,
+        "eventLoopP99Ms": 2.9297090000000026,
+        "sampledHeapDeltaMiB": 9.026374816894531,
+        "retainedHeapDeltaMiB": 4.59539794921875,
+        "rssEndDeltaMiB": 21.5625,
+        "summary": {
+          "events": 10000,
+          "sessions": 1,
+          "ownedKeys": 10000
+        }
+      },
+      "clone": {
+        "elapsedMs": 8.34091699999999,
+        "cpuMs": 8.353,
+        "eventLoopMaxMs": 7.479666000000009,
+        "eventLoopP99Ms": 7.479666000000009,
+        "sampledHeapDeltaMiB": 5.215179443359375,
+        "retainedHeapDeltaMiB": 3.39910888671875,
+        "rssEndDeltaMiB": 0.671875,
+        "summary": {
+          "events": 10000
+        }
+      },
+      "wireBytes": 4402112,
+      "wireSha256": "4eeebf183d58d3ba15eb5942b0afc27009818fc6b9dbf0e94b0d32e96e98fbba",
+      "fixtureBytes": 2020090,
+      "recent": {
+        "elapsedMs": 5.10204200000004,
+        "cpuMs": 9.398,
+        "eventLoopMaxMs": 5.486792000000008,
+        "eventLoopP99Ms": 5.486792000000008,
+        "sampledHeapDeltaMiB": 13.229194641113281,
+        "retainedHeapDeltaMiB": 0.085418701171875,
+        "rssEndDeltaMiB": 4.875,
+        "summary": {
+          "returned": 200
+        }
+      }
+    },
+    {
+      "repetition": 3,
+      "mode": "parser",
+      "size": 10000,
+      "parse": {
+        "elapsedMs": 40.332458,
+        "cpuMs": 59.77,
+        "eventLoopMaxMs": 2.3173339999999882,
+        "eventLoopP99Ms": 2.3173339999999882,
+        "sampledHeapDeltaMiB": 9.024375915527344,
+        "retainedHeapDeltaMiB": 4.595527648925781,
+        "rssEndDeltaMiB": 21.671875,
+        "summary": {
+          "events": 10000,
+          "sessions": 1,
+          "ownedKeys": 10000
+        }
+      },
+      "clone": {
+        "elapsedMs": 8.381499999999988,
+        "cpuMs": 8.398,
+        "eventLoopMaxMs": 8.660791999999987,
+        "eventLoopP99Ms": 8.660791999999987,
+        "sampledHeapDeltaMiB": 5.2149658203125,
+        "retainedHeapDeltaMiB": 3.3998870849609375,
+        "rssEndDeltaMiB": 0.375,
+        "summary": {
+          "events": 10000
+        }
+      },
+      "wireBytes": 4402112,
+      "wireSha256": "4eeebf183d58d3ba15eb5942b0afc27009818fc6b9dbf0e94b0d32e96e98fbba",
+      "fixtureBytes": 2020090,
+      "recent": {
+        "elapsedMs": 5.202208000000013,
+        "cpuMs": 9.515,
+        "eventLoopMaxMs": 5.597207999999995,
+        "eventLoopP99Ms": 5.597207999999995,
+        "sampledHeapDeltaMiB": 12.959548950195312,
+        "retainedHeapDeltaMiB": 0.085418701171875,
+        "rssEndDeltaMiB": 5.171875,
+        "summary": {
+          "returned": 200
+        }
+      }
+    },
+    {
+      "repetition": 1,
+      "mode": "parser",
+      "size": 100000,
+      "parse": {
+        "elapsedMs": 308.238,
+        "cpuMs": 420.029,
+        "eventLoopMaxMs": 2.1413749999999965,
+        "eventLoopP99Ms": 1.50462499999999,
+        "sampledHeapDeltaMiB": 69.05524444580078,
+        "retainedHeapDeltaMiB": 42.05675506591797,
+        "rssEndDeltaMiB": 108.71875,
+        "summary": {
+          "events": 100000,
+          "sessions": 1,
+          "ownedKeys": 100000
+        }
+      },
+      "clone": {
+        "elapsedMs": 85.46670900000004,
+        "cpuMs": 85.275,
+        "eventLoopMaxMs": 85.71579199999996,
+        "eventLoopP99Ms": 85.71579199999996,
+        "sampledHeapDeltaMiB": 50.535980224609375,
+        "retainedHeapDeltaMiB": 34.2987060546875,
+        "rssEndDeltaMiB": 38.40625,
+        "summary": {
+          "events": 100000
+        }
+      },
+      "wireBytes": 44002132,
+      "wireSha256": "f1194fec0bf36a8af0e7743b8ca189ed6b1f8c97386e42135d5022e91ea51e04",
+      "fixtureBytes": 20200090,
+      "recent": {
+        "elapsedMs": 28.723040999999967,
+        "cpuMs": 33.168,
+        "eventLoopMaxMs": 29.21383400000002,
+        "eventLoopP99Ms": 29.21383400000002,
+        "sampledHeapDeltaMiB": 55.522911071777344,
+        "retainedHeapDeltaMiB": 0.08444976806640625,
+        "rssEndDeltaMiB": 6.9375,
+        "summary": {
+          "returned": 200
+        }
+      }
+    },
+    {
+      "repetition": 2,
+      "mode": "parser",
+      "size": 100000,
+      "parse": {
+        "elapsedMs": 309.294125,
+        "cpuMs": 428.734,
+        "eventLoopMaxMs": 2.6521660000000082,
+        "eventLoopP99Ms": 1.6436250000000001,
+        "sampledHeapDeltaMiB": 65.5949478149414,
+        "retainedHeapDeltaMiB": 42.067298889160156,
+        "rssEndDeltaMiB": 108.359375,
+        "summary": {
+          "events": 100000,
+          "sessions": 1,
+          "ownedKeys": 100000
+        }
+      },
+      "clone": {
+        "elapsedMs": 105.33462499999996,
+        "cpuMs": 95.303,
+        "eventLoopMaxMs": 105.63791700000002,
+        "eventLoopP99Ms": 105.63791700000002,
+        "sampledHeapDeltaMiB": 50.535980224609375,
+        "retainedHeapDeltaMiB": 34.29890441894531,
+        "rssEndDeltaMiB": 39.046875,
+        "summary": {
+          "events": 100000
+        }
+      },
+      "wireBytes": 44002132,
+      "wireSha256": "f1194fec0bf36a8af0e7743b8ca189ed6b1f8c97386e42135d5022e91ea51e04",
+      "fixtureBytes": 20200090,
+      "recent": {
+        "elapsedMs": 28.184041999999977,
+        "cpuMs": 32.66,
+        "eventLoopMaxMs": 28.784374999999955,
+        "eventLoopP99Ms": 28.784374999999955,
+        "sampledHeapDeltaMiB": 55.274017333984375,
+        "retainedHeapDeltaMiB": 0.08444976806640625,
+        "rssEndDeltaMiB": 6.703125,
+        "summary": {
+          "returned": 200
+        }
+      }
+    },
+    {
+      "repetition": 3,
+      "mode": "parser",
+      "size": 100000,
+      "parse": {
+        "elapsedMs": 348.614625,
+        "cpuMs": 438.168,
+        "eventLoopMaxMs": 8.832083999999995,
+        "eventLoopP99Ms": 3.1736250000000013,
+        "sampledHeapDeltaMiB": 70.2705078125,
+        "retainedHeapDeltaMiB": 42.06293487548828,
+        "rssEndDeltaMiB": 107.453125,
+        "summary": {
+          "events": 100000,
+          "sessions": 1,
+          "ownedKeys": 100000
+        }
+      },
+      "clone": {
+        "elapsedMs": 87.00508300000001,
+        "cpuMs": 86.871,
+        "eventLoopMaxMs": 87.260625,
+        "eventLoopP99Ms": 87.260625,
+        "sampledHeapDeltaMiB": 50.535980224609375,
+        "retainedHeapDeltaMiB": 34.29890441894531,
+        "rssEndDeltaMiB": 39.078125,
+        "summary": {
+          "events": 100000
+        }
+      },
+      "wireBytes": 44002132,
+      "wireSha256": "f1194fec0bf36a8af0e7743b8ca189ed6b1f8c97386e42135d5022e91ea51e04",
+      "fixtureBytes": 20200090,
+      "recent": {
+        "elapsedMs": 29.610625000000027,
+        "cpuMs": 33.615,
+        "eventLoopMaxMs": 30.07416699999999,
+        "eventLoopP99Ms": 30.07416699999999,
+        "sampledHeapDeltaMiB": 55.17089080810547,
+        "retainedHeapDeltaMiB": 0.08370208740234375,
+        "rssEndDeltaMiB": 6.59375,
+        "summary": {
+          "returned": 200
+        }
+      }
+    },
+    {
+      "repetition": 1,
+      "mode": "chat",
+      "size": 512,
+      "results": [
+        {
+          "name": "immediate-pairs",
+          "inputRows": 1025,
+          "cold": {
+            "elapsedMs": 4.019166999999996,
+            "cpuMs": 3.526,
+            "eventLoopMaxMs": 9.06387500000001,
+            "eventLoopP99Ms": 9.06387500000001,
+            "sampledHeapDeltaMiB": 1.7100982666015625,
+            "retainedHeapDeltaMiB": 0.5030059814453125,
+            "rssEndDeltaMiB": 2.578125,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "2ddbe9dd64c730cb016b7363ee8aec6d75a51cab998f6a19fced79ed24383d1b"
+            }
+          },
+          "warm": {
+            "elapsedMs": 0.5869169999999997,
+            "cpuMs": 0.912,
+            "eventLoopMaxMs": 0.8767500000000155,
+            "eventLoopP99Ms": 0.8767500000000155,
+            "sampledHeapDeltaMiB": 0.27727508544921875,
+            "retainedHeapDeltaMiB": 0.1034393310546875,
+            "rssEndDeltaMiB": 0.1875,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "2ddbe9dd64c730cb016b7363ee8aec6d75a51cab998f6a19fced79ed24383d1b"
+            }
+          }
+        },
+        {
+          "name": "reverse-results",
+          "inputRows": 513,
+          "cold": {
+            "elapsedMs": 1.1705410000000143,
+            "cpuMs": 2.387,
+            "eventLoopMaxMs": 0.25987499999999386,
+            "eventLoopP99Ms": 0.25987499999999386,
+            "sampledHeapDeltaMiB": 1.1751174926757812,
+            "retainedHeapDeltaMiB": -0.045135498046875,
+            "rssEndDeltaMiB": 0.171875,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "6ffd2e63c19dc7093f39d6a3a31e9e5b959d46c645a04152fa758eda7231d4e6"
+            }
+          },
+          "warm": {
+            "elapsedMs": 0.26429200000001174,
+            "cpuMs": 0.287,
+            "eventLoopMaxMs": 0.4712920000000054,
+            "eventLoopP99Ms": 0.4712920000000054,
+            "sampledHeapDeltaMiB": 0.2883758544921875,
+            "retainedHeapDeltaMiB": 0.0248260498046875,
+            "rssEndDeltaMiB": 0,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "6ffd2e63c19dc7093f39d6a3a31e9e5b959d46c645a04152fa758eda7231d4e6"
+            }
+          }
+        },
+        {
+          "name": "named-orphans-singletons",
+          "inputRows": 513,
+          "cold": {
+            "elapsedMs": 25.515416999999985,
+            "cpuMs": 7.084,
+            "eventLoopMaxMs": 26.023333000000008,
+            "eventLoopP99Ms": 26.023333000000008,
+            "sampledHeapDeltaMiB": 2.5806884765625,
+            "retainedHeapDeltaMiB": 0.607208251953125,
+            "rssEndDeltaMiB": 0.421875,
+            "summary": {
+              "rows": 513,
+              "pairedRuns": 513,
+              "outputSha256": "fe88926a2d25a83c6291ce69b87797c8864c250c7cbc45589d29dec2acb245e8"
+            }
+          },
+          "warm": {
+            "elapsedMs": 0.23187500000000227,
+            "cpuMs": 0.341,
+            "eventLoopMaxMs": 0.45812499999999545,
+            "eventLoopP99Ms": 0.45812499999999545,
+            "sampledHeapDeltaMiB": 0.5812225341796875,
+            "retainedHeapDeltaMiB": 0.19854736328125,
+            "rssEndDeltaMiB": 0.078125,
+            "summary": {
+              "rows": 513,
+              "pairedRuns": 513,
+              "outputSha256": "fe88926a2d25a83c6291ce69b87797c8864c250c7cbc45589d29dec2acb245e8"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "mode": "chat",
+      "size": 512,
+      "results": [
+        {
+          "name": "immediate-pairs",
+          "inputRows": 1025,
+          "cold": {
+            "elapsedMs": 2.9420420000000007,
+            "cpuMs": 6.033,
+            "eventLoopMaxMs": 2.079332999999991,
+            "eventLoopP99Ms": 2.079332999999991,
+            "sampledHeapDeltaMiB": 1.814300537109375,
+            "retainedHeapDeltaMiB": 0.46863555908203125,
+            "rssEndDeltaMiB": 0.71875,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "2ddbe9dd64c730cb016b7363ee8aec6d75a51cab998f6a19fced79ed24383d1b"
+            }
+          },
+          "warm": {
+            "elapsedMs": 0.4963329999999928,
+            "cpuMs": 0.789,
+            "eventLoopMaxMs": 0.7454159999999916,
+            "eventLoopP99Ms": 0.7454159999999916,
+            "sampledHeapDeltaMiB": 0.26969146728515625,
+            "retainedHeapDeltaMiB": 0.09926605224609375,
+            "rssEndDeltaMiB": 0.109375,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "2ddbe9dd64c730cb016b7363ee8aec6d75a51cab998f6a19fced79ed24383d1b"
+            }
+          }
+        },
+        {
+          "name": "reverse-results",
+          "inputRows": 513,
+          "cold": {
+            "elapsedMs": 1.202875000000006,
+            "cpuMs": 2.228,
+            "eventLoopMaxMs": 1.4170419999999808,
+            "eventLoopP99Ms": 1.4170419999999808,
+            "sampledHeapDeltaMiB": 1.1727676391601562,
+            "retainedHeapDeltaMiB": -0.03476715087890625,
+            "rssEndDeltaMiB": 0.109375,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "6ffd2e63c19dc7093f39d6a3a31e9e5b959d46c645a04152fa758eda7231d4e6"
+            }
+          },
+          "warm": {
+            "elapsedMs": 0.28895800000000804,
+            "cpuMs": 0.315,
+            "eventLoopMaxMs": 0.5053749999999866,
+            "eventLoopP99Ms": 0.5053749999999866,
+            "sampledHeapDeltaMiB": 0.2883758544921875,
+            "retainedHeapDeltaMiB": 0.24198150634765625,
+            "rssEndDeltaMiB": 0.015625,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "6ffd2e63c19dc7093f39d6a3a31e9e5b959d46c645a04152fa758eda7231d4e6"
+            }
+          }
+        },
+        {
+          "name": "named-orphans-singletons",
+          "inputRows": 513,
+          "cold": {
+            "elapsedMs": 1.9006250000000193,
+            "cpuMs": 3.584,
+            "eventLoopMaxMs": 2.1532499999999857,
+            "eventLoopP99Ms": 2.1532499999999857,
+            "sampledHeapDeltaMiB": 2.3742141723632812,
+            "retainedHeapDeltaMiB": 0.5966339111328125,
+            "rssEndDeltaMiB": 0.421875,
+            "summary": {
+              "rows": 513,
+              "pairedRuns": 513,
+              "outputSha256": "fe88926a2d25a83c6291ce69b87797c8864c250c7cbc45589d29dec2acb245e8"
+            }
+          },
+          "warm": {
+            "elapsedMs": 0.23691700000000537,
+            "cpuMs": 0.256,
+            "eventLoopMaxMs": 0.3778750000000173,
+            "eventLoopP99Ms": 0.3778750000000173,
+            "sampledHeapDeltaMiB": 0.5720443725585938,
+            "retainedHeapDeltaMiB": 0.19606781005859375,
+            "rssEndDeltaMiB": 0,
+            "summary": {
+              "rows": 513,
+              "pairedRuns": 513,
+              "outputSha256": "fe88926a2d25a83c6291ce69b87797c8864c250c7cbc45589d29dec2acb245e8"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "repetition": 3,
+      "mode": "chat",
+      "size": 512,
+      "results": [
+        {
+          "name": "immediate-pairs",
+          "inputRows": 1025,
+          "cold": {
+            "elapsedMs": 2.7899579999999986,
+            "cpuMs": 5.56,
+            "eventLoopMaxMs": 3.0430000000000064,
+            "eventLoopP99Ms": 3.0430000000000064,
+            "sampledHeapDeltaMiB": 1.81292724609375,
+            "retainedHeapDeltaMiB": 0.5026168823242188,
+            "rssEndDeltaMiB": 0.59375,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "2ddbe9dd64c730cb016b7363ee8aec6d75a51cab998f6a19fced79ed24383d1b"
+            }
+          },
+          "warm": {
+            "elapsedMs": 0.5890830000000022,
+            "cpuMs": 1.004,
+            "eventLoopMaxMs": 0.8737079999999935,
+            "eventLoopP99Ms": 0.8737079999999935,
+            "sampledHeapDeltaMiB": 0.26790618896484375,
+            "retainedHeapDeltaMiB": 0.09771728515625,
+            "rssEndDeltaMiB": 0.15625,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "2ddbe9dd64c730cb016b7363ee8aec6d75a51cab998f6a19fced79ed24383d1b"
+            }
+          }
+        },
+        {
+          "name": "reverse-results",
+          "inputRows": 513,
+          "cold": {
+            "elapsedMs": 1.29525000000001,
+            "cpuMs": 2.502,
+            "eventLoopMaxMs": 1.4266250000000014,
+            "eventLoopP99Ms": 1.4266250000000014,
+            "sampledHeapDeltaMiB": 1.1801605224609375,
+            "retainedHeapDeltaMiB": -0.0272064208984375,
+            "rssEndDeltaMiB": 0.21875,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "6ffd2e63c19dc7093f39d6a3a31e9e5b959d46c645a04152fa758eda7231d4e6"
+            }
+          },
+          "warm": {
+            "elapsedMs": 0.2647090000000105,
+            "cpuMs": 0.289,
+            "eventLoopMaxMs": 0.4930829999999844,
+            "eventLoopP99Ms": 0.4930829999999844,
+            "sampledHeapDeltaMiB": 0.2883758544921875,
+            "retainedHeapDeltaMiB": 0.0256195068359375,
+            "rssEndDeltaMiB": 0,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "6ffd2e63c19dc7093f39d6a3a31e9e5b959d46c645a04152fa758eda7231d4e6"
+            }
+          }
+        },
+        {
+          "name": "named-orphans-singletons",
+          "inputRows": 513,
+          "cold": {
+            "elapsedMs": 1.8488749999999925,
+            "cpuMs": 3.415,
+            "eventLoopMaxMs": 2.1371249999999975,
+            "eventLoopP99Ms": 2.1371249999999975,
+            "sampledHeapDeltaMiB": 2.3739471435546875,
+            "retainedHeapDeltaMiB": 0.5982894897460938,
+            "rssEndDeltaMiB": 0.28125,
+            "summary": {
+              "rows": 513,
+              "pairedRuns": 513,
+              "outputSha256": "fe88926a2d25a83c6291ce69b87797c8864c250c7cbc45589d29dec2acb245e8"
+            }
+          },
+          "warm": {
+            "elapsedMs": 0.25166600000000017,
+            "cpuMs": 0.274,
+            "eventLoopMaxMs": 0.461749999999995,
+            "eventLoopP99Ms": 0.461749999999995,
+            "sampledHeapDeltaMiB": 0.571685791015625,
+            "retainedHeapDeltaMiB": 0.19532012939453125,
+            "rssEndDeltaMiB": 0.046875,
+            "summary": {
+              "rows": 513,
+              "pairedRuns": 513,
+              "outputSha256": "fe88926a2d25a83c6291ce69b87797c8864c250c7cbc45589d29dec2acb245e8"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "repetition": 1,
+      "mode": "chat",
+      "size": 8192,
+      "results": [
+        {
+          "name": "immediate-pairs",
+          "inputRows": 16385,
+          "cold": {
+            "elapsedMs": 15.984625000000008,
+            "cpuMs": 41.851,
+            "eventLoopMaxMs": 16.33445900000001,
+            "eventLoopP99Ms": 16.33445900000001,
+            "sampledHeapDeltaMiB": 25.274757385253906,
+            "retainedHeapDeltaMiB": 5.126976013183594,
+            "rssEndDeltaMiB": 12.078125,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "225afa0d5487a49f358421b37a97bc2b4ac0eb62a265bdfc366affe17ba7f571"
+            }
+          },
+          "warm": {
+            "elapsedMs": 2.784542000000016,
+            "cpuMs": 5.113,
+            "eventLoopMaxMs": 2.0040420000000267,
+            "eventLoopP99Ms": 2.0040420000000267,
+            "sampledHeapDeltaMiB": 3.2896194458007812,
+            "retainedHeapDeltaMiB": 0.45401763916015625,
+            "rssEndDeltaMiB": 0.515625,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "225afa0d5487a49f358421b37a97bc2b4ac0eb62a265bdfc366affe17ba7f571"
+            }
+          }
+        },
+        {
+          "name": "reverse-results",
+          "inputRows": 8193,
+          "cold": {
+            "elapsedMs": 31.664499999999975,
+            "cpuMs": 53.711,
+            "eventLoopMaxMs": 30.884625000000028,
+            "eventLoopP99Ms": 30.884625000000028,
+            "sampledHeapDeltaMiB": 18.412796020507812,
+            "retainedHeapDeltaMiB": -1.02166748046875,
+            "rssEndDeltaMiB": -0.140625,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "43e63f9f1067762a851bc9cd0f56b5d306773ca2081e38886c0fcb06b73f858e"
+            }
+          },
+          "warm": {
+            "elapsedMs": 2.9827080000000024,
+            "cpuMs": 4.786,
+            "eventLoopMaxMs": 3.2782499999999573,
+            "eventLoopP99Ms": 3.2782499999999573,
+            "sampledHeapDeltaMiB": 4.188301086425781,
+            "retainedHeapDeltaMiB": 0.3751983642578125,
+            "rssEndDeltaMiB": 0.421875,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "43e63f9f1067762a851bc9cd0f56b5d306773ca2081e38886c0fcb06b73f858e"
+            }
+          }
+        },
+        {
+          "name": "named-orphans-singletons",
+          "inputRows": 8193,
+          "cold": {
+            "elapsedMs": 19.923790999999994,
+            "cpuMs": 40.686,
+            "eventLoopMaxMs": 20.218458999999996,
+            "eventLoopP99Ms": 20.218458999999996,
+            "sampledHeapDeltaMiB": 11.266288757324219,
+            "retainedHeapDeltaMiB": 8.496788024902344,
+            "rssEndDeltaMiB": 21.4375,
+            "summary": {
+              "rows": 8193,
+              "pairedRuns": 8193,
+              "outputSha256": "b23aad8fb181e114a55906b60220ff06cf770c119a381385200e54894e348abb"
+            }
+          },
+          "warm": {
+            "elapsedMs": 3.045291999999904,
+            "cpuMs": 4.994,
+            "eventLoopMaxMs": 3.272874999999999,
+            "eventLoopP99Ms": 3.272874999999999,
+            "sampledHeapDeltaMiB": 8.882392883300781,
+            "retainedHeapDeltaMiB": 3.0994720458984375,
+            "rssEndDeltaMiB": 0.1875,
+            "summary": {
+              "rows": 8193,
+              "pairedRuns": 8193,
+              "outputSha256": "b23aad8fb181e114a55906b60220ff06cf770c119a381385200e54894e348abb"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "mode": "chat",
+      "size": 8192,
+      "results": [
+        {
+          "name": "immediate-pairs",
+          "inputRows": 16385,
+          "cold": {
+            "elapsedMs": 16.670291000000006,
+            "cpuMs": 42.697,
+            "eventLoopMaxMs": 17.046042,
+            "eventLoopP99Ms": 17.046042,
+            "sampledHeapDeltaMiB": 25.40453338623047,
+            "retainedHeapDeltaMiB": 5.128562927246094,
+            "rssEndDeltaMiB": 11.671875,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "225afa0d5487a49f358421b37a97bc2b4ac0eb62a265bdfc366affe17ba7f571"
+            }
+          },
+          "warm": {
+            "elapsedMs": 2.5723330000000146,
+            "cpuMs": 4.648,
+            "eventLoopMaxMs": 2.838124999999991,
+            "eventLoopP99Ms": 2.838124999999991,
+            "sampledHeapDeltaMiB": 3.299407958984375,
+            "retainedHeapDeltaMiB": 0.451904296875,
+            "rssEndDeltaMiB": 0.5625,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "225afa0d5487a49f358421b37a97bc2b4ac0eb62a265bdfc366affe17ba7f571"
+            }
+          }
+        },
+        {
+          "name": "reverse-results",
+          "inputRows": 8193,
+          "cold": {
+            "elapsedMs": 12.713040999999976,
+            "cpuMs": 35.953,
+            "eventLoopMaxMs": 12.981333000000006,
+            "eventLoopP99Ms": 12.981333000000006,
+            "sampledHeapDeltaMiB": 18.33525848388672,
+            "retainedHeapDeltaMiB": -1.020477294921875,
+            "rssEndDeltaMiB": -0.53125,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "43e63f9f1067762a851bc9cd0f56b5d306773ca2081e38886c0fcb06b73f858e"
+            }
+          },
+          "warm": {
+            "elapsedMs": 2.921415999999965,
+            "cpuMs": 5.041,
+            "eventLoopMaxMs": 3.1581669999999917,
+            "eventLoopP99Ms": 3.1581669999999917,
+            "sampledHeapDeltaMiB": 4.190147399902344,
+            "retainedHeapDeltaMiB": 0.3783416748046875,
+            "rssEndDeltaMiB": 0.421875,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "43e63f9f1067762a851bc9cd0f56b5d306773ca2081e38886c0fcb06b73f858e"
+            }
+          }
+        },
+        {
+          "name": "named-orphans-singletons",
+          "inputRows": 8193,
+          "cold": {
+            "elapsedMs": 20.878750000000025,
+            "cpuMs": 40.735,
+            "eventLoopMaxMs": 21.183416999999963,
+            "eventLoopP99Ms": 21.183416999999963,
+            "sampledHeapDeltaMiB": 11.329757690429688,
+            "retainedHeapDeltaMiB": 8.494895935058594,
+            "rssEndDeltaMiB": 21.0625,
+            "summary": {
+              "rows": 8193,
+              "pairedRuns": 8193,
+              "outputSha256": "b23aad8fb181e114a55906b60220ff06cf770c119a381385200e54894e348abb"
+            }
+          },
+          "warm": {
+            "elapsedMs": 3.4599999999999795,
+            "cpuMs": 5.03,
+            "eventLoopMaxMs": 3.699415999999985,
+            "eventLoopP99Ms": 3.699415999999985,
+            "sampledHeapDeltaMiB": 8.872718811035156,
+            "retainedHeapDeltaMiB": 3.0920333862304688,
+            "rssEndDeltaMiB": 0.46875,
+            "summary": {
+              "rows": 8193,
+              "pairedRuns": 8193,
+              "outputSha256": "b23aad8fb181e114a55906b60220ff06cf770c119a381385200e54894e348abb"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "repetition": 3,
+      "mode": "chat",
+      "size": 8192,
+      "results": [
+        {
+          "name": "immediate-pairs",
+          "inputRows": 16385,
+          "cold": {
+            "elapsedMs": 15.903582999999998,
+            "cpuMs": 39.246,
+            "eventLoopMaxMs": 16.200374999999994,
+            "eventLoopP99Ms": 16.200374999999994,
+            "sampledHeapDeltaMiB": 25.269554138183594,
+            "retainedHeapDeltaMiB": 5.128791809082031,
+            "rssEndDeltaMiB": 11.1875,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "225afa0d5487a49f358421b37a97bc2b4ac0eb62a265bdfc366affe17ba7f571"
+            }
+          },
+          "warm": {
+            "elapsedMs": 2.518584000000004,
+            "cpuMs": 4.68,
+            "eventLoopMaxMs": 1.6575420000000065,
+            "eventLoopP99Ms": 1.6575420000000065,
+            "sampledHeapDeltaMiB": 3.3012237548828125,
+            "retainedHeapDeltaMiB": 0.4533843994140625,
+            "rssEndDeltaMiB": 0.484375,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "225afa0d5487a49f358421b37a97bc2b4ac0eb62a265bdfc366affe17ba7f571"
+            }
+          }
+        },
+        {
+          "name": "reverse-results",
+          "inputRows": 8193,
+          "cold": {
+            "elapsedMs": 12.633291000000014,
+            "cpuMs": 34.972,
+            "eventLoopMaxMs": 12.892583999999971,
+            "eventLoopP99Ms": 12.892583999999971,
+            "sampledHeapDeltaMiB": 18.334251403808594,
+            "retainedHeapDeltaMiB": -1.0220108032226562,
+            "rssEndDeltaMiB": -0.421875,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "43e63f9f1067762a851bc9cd0f56b5d306773ca2081e38886c0fcb06b73f858e"
+            }
+          },
+          "warm": {
+            "elapsedMs": 2.7369170000000054,
+            "cpuMs": 4.419,
+            "eventLoopMaxMs": 2.9770409999999856,
+            "eventLoopP99Ms": 2.9770409999999856,
+            "sampledHeapDeltaMiB": 4.201446533203125,
+            "retainedHeapDeltaMiB": 0.3783416748046875,
+            "rssEndDeltaMiB": 0.453125,
+            "summary": {
+              "rows": 1,
+              "pairedRuns": 1,
+              "outputSha256": "43e63f9f1067762a851bc9cd0f56b5d306773ca2081e38886c0fcb06b73f858e"
+            }
+          }
+        },
+        {
+          "name": "named-orphans-singletons",
+          "inputRows": 8193,
+          "cold": {
+            "elapsedMs": 20.92841599999997,
+            "cpuMs": 37.6,
+            "eventLoopMaxMs": 21.18920899999995,
+            "eventLoopP99Ms": 21.18920899999995,
+            "sampledHeapDeltaMiB": 11.31500244140625,
+            "retainedHeapDeltaMiB": 8.49481201171875,
+            "rssEndDeltaMiB": 21.1875,
+            "summary": {
+              "rows": 8193,
+              "pairedRuns": 8193,
+              "outputSha256": "b23aad8fb181e114a55906b60220ff06cf770c119a381385200e54894e348abb"
+            }
+          },
+          "warm": {
+            "elapsedMs": 2.5696249999999736,
+            "cpuMs": 4.299,
+            "eventLoopMaxMs": 2.8022080000000074,
+            "eventLoopP99Ms": 2.8022080000000074,
+            "sampledHeapDeltaMiB": 8.890266418457031,
+            "retainedHeapDeltaMiB": 3.0989990234375,
+            "rssEndDeltaMiB": 0.203125,
+            "summary": {
+              "rows": 8193,
+              "pairedRuns": 8193,
+              "outputSha256": "b23aad8fb181e114a55906b60220ff06cf770c119a381385200e54894e348abb"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "methodology": "Production code bundled once; synthetic inputs only. Each size/repetition uses a fresh Node process with a 60s timeout. 3 repetitions. Input generation and module bundling excluded. GC outside timed region. Heap is 10ms samples plus end sample, not absolute peak. Negative retained deltas are measurement noise/previous allocation release, not savings. Event-loop delay is 1ms heartbeat drift in this Node workload, not the existing Electron main thread; production scan already uses a worker. structuredClone is an in-process payload copy proxy, not measured Electron IPC. Chat derives all rows and pairs all tool results; real UI windowing usually renders fewer. Repeated projection uses identical immutable input. No actual user input/React commits/DOM/remote/network latency measured.",
+  "temporaryRemoved": true
+}

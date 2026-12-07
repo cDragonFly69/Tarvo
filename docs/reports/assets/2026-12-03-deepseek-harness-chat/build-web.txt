@@ -1,0 +1,2 @@
+$ node config/scripts/development/web-client/project-renderer-web-client.mjs && node config/scripts/web-build/execution/verify-web-build.mjs
+Projected web client: 1685 files, 91.8 MiB

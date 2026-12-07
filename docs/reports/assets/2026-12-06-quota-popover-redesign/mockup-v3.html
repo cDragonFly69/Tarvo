@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    padding: 36px; background: linear-gradient(180deg, #f2f3f6, #e9ecf0);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    -webkit-font-smoothing: antialiased; color: #0a0a0a;
+  }
+  .stage { display: flex; gap: 32px; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .cap { font-size: 13px; font-weight: 600; color: #1f2328; }
+  .cap em { font-style: normal; font-weight: 400; color: #7a7f87; margin-left: 6px; font-size: 12px; }
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+  .card { width: 336px; border-radius: 14px; overflow: hidden; }
+  .light { background: #fff; border: 1px solid rgb(0 0 0 / .07);
+    box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 14px 36px -10px rgb(0 0 0 / .14); }
+  .dark { background: #161618; border: 1px solid rgb(255 255 255 / .08); color: #f0f0f2;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .35), 0 18px 44px -10px rgb(0 0 0 / .55); }
+
+  .hd { display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px; }
+  .pmark { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0;
+    background: linear-gradient(135deg, #eef3ff, #e2eaff); }
+  .pmark.codex { background: linear-gradient(135deg, #f0fdfa, #dcfce7); }
+  .dark .pmark { background: linear-gradient(135deg, #1e2942, #192136); }
+  .pname { font-size: 13.5px; font-weight: 600; letter-spacing: -.1px; }
+  .pmeta { font-size: 11px; color: #868b92; margin-top: 1px; }
+  .icon-btn { margin-left: auto; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: #868b92; }
+
+  .body { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* Active account card */
+  .active-box {
+    border-radius: 11px; background: #fafafa; border: 1px solid rgb(0 0 0 / .06); padding: 12px;
+  }
+  .dark .active-box { background: #1f1f23; border-color: rgb(255 255 255 / .07); }
+
+  .acc-hd { display: flex; align-items: center; gap: 8px; }
+  .av { width: 24px; height: 24px; border-radius: 99px; display: grid; place-items: center;
+    font-size: 11px; font-weight: 600; color: #fff; flex-shrink: 0; }
+  .acc-id { min-width: 0; flex: 1; }
+  .acc-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acc-sub { font-size: 10.5px; color: #8a8f98; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .live { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 500;
+    color: #059669; background: rgb(16 185 129 / .12); padding: 2px 8px; border-radius: 99px; flex-shrink: 0; }
+  .live i { width: 5px; height: 5px; border-radius: 99px; background: #10b981; }
+  .dark .live { color: #34d399; background: rgb(16 185 129 / .16); }
+
+  /* Metrics inside active account */
+  .groups { margin-top: 12px; display: flex; flex-direction: column; gap: 11px; }
+  .gtitle { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+  .gtitle .t { font-size: 11.5px; font-weight: 600; color: #27272a; }
+  .dark .gtitle .t { color: #e4e4e7; }
+  .gtitle .s { font-size: 10.5px; color: #8a8f98; }
+  .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .m .k { font-size: 10.5px; color: #8a8f98; display: flex; justify-content: space-between; }
+  .m .v { font-size: 19px; font-weight: 600; letter-spacing: -.4px; line-height: 1.15; margin: 2px 0 5px; }
+  .m .v small { font-size: 11px; font-weight: 500; color: #a1a1aa; margin-left: 1px; }
+  .track { height: 4px; border-radius: 99px; background: #ebebee; overflow: hidden; }
+  .dark .track { background: #2d2d33; }
+  .track i { display: block; height: 100%; border-radius: 99px; }
+
+  .g { background: linear-gradient(90deg, #10b981, #059669); }
+  .y { background: linear-gradient(90deg, #f59e0b, #d97706); }
+  .r { background: linear-gradient(90deg, #f87171, #ef4444); }
+  .ty { color: #d97706; } .tr { color: #ef4444; }
+  .dark .ty { color: #fbbf24; } .dark .tr { color: #f87171; }
+
+  /* Other accounts section */
+  .sec-label { font-size: 10.5px; font-weight: 500; color: #8a8f98; padding: 4px 4px 0; display: flex; justify-content: space-between; }
+  .other-card {
+    border-radius: 10px; border: 1px solid rgb(0 0 0 / .06); background: #fff; padding: 9px 11px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .dark .other-card { background: #1b1b1f; border-color: rgb(255 255 255 / .06); }
+  .other-top { display: flex; align-items: center; gap: 8px; }
+  .other-top .av { width: 20px; height: 20px; font-size: 10px; }
+  .other-top .acc-name { font-size: 12px; font-weight: 500; }
+  .sw-btn {
+    font-size: 10.5px; font-weight: 500; padding: 2px 9px; border-radius: 6px;
+    border: 1px solid #e2e4e8; background: #fff; color: #27272a; flex-shrink: 0;
+  }
+  .sw-btn.rec { background: #0a0a0a; color: #fff; border-color: #0a0a0a; }
+  .dark .sw-btn { background: #26262b; border-color: rgb(255 255 255 / .12); color: #e4e4e7; }
+  .dark .sw-btn.rec { background: #f4f4f5; color: #0a0a0a; border-color: #f4f4f5; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; padding-left: 28px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10.5px; font-weight: 500; padding: 2px 7px; border-radius: 6px;
+    background: #f4f4f6; color: #3f3f46;
+  }
+  .dark .chip { background: #27272d; color: #d4d4d8; }
+  .chip i { width: 5px; height: 5px; border-radius: 99px; }
+  .chip.bad { background: #fef2f2; color: #dc2626; }
+  .dark .chip.bad { background: rgb(239 68 68 / .16); color: #f87171; }
+  .chip.warn { background: #fffbeb; color: #b45309; }
+  .dark .chip.warn { background: rgb(245 158 11 / .16); color: #fbbf24; }
+
+  .ft { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px;
+    background: #fafafa; border-top: 1px solid #f0f0f2; font-size: 11px; color: #868b92; }
+  .dark .ft { background: #131315; border-top-color: rgb(255 255 255 / .06); }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- 1. Antigravity 多号（浅色） -->
+  <div class="col">
+    <div class="cap">Antigravity · 3 个号同屏区分<em>彩色头像 + 完整对照</em></div>
+    <div class="card light">
+      <div class="hd">
+        <span class="pmark"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="#4f7cf7"/></svg></span>
+        <div><div class="pname">Antigravity</div><div class="pmeta">剩余额度 · 3 个账号</div></div>
+        <span class="icon-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></span>
+      </div>
+
+      <div class="body">
+        <div class="active-box">
+          <div class="acc-hd">
+            <span class="av" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">D</span>
+            <div class="acc-id">
+              <div class="acc-name">dragonfly54088</div>
+              <div class="acc-sub">dragonfly54088@gmail.com</div>
+            </div>
+            <span class="live"><i></i>当前使用</span>
+          </div>
+          <div class="groups">
+            <div>
+              <div class="gtitle"><span class="t">Gemini</span><span class="s">5h · 2 小时 14 分后重置</span></div>
+              <div class="mgrid">
+                <div class="m"><div class="k"><span>5 小时</span></div><div class="v num">73<small>%</small></div><div class="track"><i class="g" style="width:73%"></i></div></div>
+                <div class="m"><div class="k"><span>每周</span><span>周四</span></div><div class="v num">92<small>%</small></div><div class="track"><i class="g" style="width:92%"></i></div></div>
+              </div>
+            </div>
+            <div>
+              <div class="gtitle"><span class="t">Claude / GPT</span><span class="s">5h · 1 小时 40 分后重置</span></div>
+              <div class="mgrid">
+                <div class="m"><div class="k"><span>5 小时</span></div><div class="v num">31<small>%</small></div><div class="track"><i class="g" style="width:31%"></i></div></div>
+                <div class="m"><div class="k"><span>每周</span><span>周四</span></div><div class="v num">65<small>%</small></div><div class="track"><i class="g" style="width:65%"></i></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-label"><span>其他账号（点击展开详情）</span><span>2 个</span></div>
+
+        <div class="other-card">
+          <div class="other-top">
+            <span class="av" style="background:linear-gradient(135deg,#f59e0b,#f97316)">C</span>
+            <div class="acc-id"><div class="acc-name">c1762035794@gmail.com</div></div>
+            <span class="sw-btn">切换</span>
+          </div>
+          <div class="chips num">
+            <span class="chip"><i style="background:#10b981"></i>Gemini 100%</span>
+            <span class="chip"><i style="background:#10b981"></i>Claude 5h 100%</span>
+            <span class="chip bad"><i style="background:#ef4444"></i>周额度 0%</span>
+          </div>
+        </div>
+
+        <div class="other-card">
+          <div class="other-top">
+            <span class="av" style="background:linear-gradient(135deg,#10b981,#14b8a6)">W</span>
+            <div class="acc-id"><div class="acc-name">work.studio@gmail.com</div></div>
+            <span class="sw-btn">切换</span>
+          </div>
+          <div class="chips num">
+            <span class="chip"><i style="background:#10b981"></i>Gemini 88%</span>
+            <span class="chip"><i style="background:#10b981"></i>Claude 100%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ft"><span>更新于 2 分钟前</span><span>管理提供商 ›</span></div>
+    </div>
+  </div>
+
+  <!-- 2. Codex 多号（浅色，当前号快用完） -->
+  <div class="col">
+    <div class="cap">Codex · 多号对比与推荐切换<em>当前号紧张时高亮可切账号</em></div>
+    <div class="card light">
+      <div class="hd">
+        <span class="pmark codex"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg></span>
+        <div><div class="pname">Codex</div><div class="pmeta">剩余额度 · 3 个账号</div></div>
+        <span class="icon-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></span>
+      </div>
+
+      <div class="body">
+        <div class="active-box">
+          <div class="acc-hd">
+            <span class="av" style="background:linear-gradient(135deg,#0ea5e9,#3b82f6)">M</span>
+            <div class="acc-id">
+              <div class="acc-name">主力号 · Plus</div>
+              <div class="acc-sub">dragonfly@main.com</div>
+            </div>
+            <span class="live"><i></i>当前使用</span>
+          </div>
+          <div class="groups">
+            <div>
+              <div class="gtitle"><span class="t">额度窗口</span><span class="s tr">5h · 38 分钟后重置</span></div>
+              <div class="mgrid">
+                <div class="m"><div class="k"><span>5 小时</span></div><div class="v num tr">6<small>%</small></div><div class="track"><i class="r" style="width:6%"></i></div></div>
+                <div class="m"><div class="k"><span>每周</span><span>周日</span></div><div class="v num ty">18<small>%</small></div><div class="track"><i class="y" style="width:18%"></i></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-label"><span>其他账号</span><span>2 个</span></div>
+
+        <div class="other-card" style="border-color:rgb(16 185 129 / .35);background:#f9fefb">
+          <div class="other-top">
+            <span class="av" style="background:linear-gradient(135deg,#10b981,#059669)">B</span>
+            <div class="acc-id"><div class="acc-name">备用号 A · Team</div></div>
+            <span class="sw-btn rec">建议切换</span>
+          </div>
+          <div class="chips num">
+            <span class="chip"><i style="background:#10b981"></i>5h 100%</span>
+            <span class="chip"><i style="background:#10b981"></i>每周 94%</span>
+          </div>
+        </div>
+
+        <div class="other-card">
+          <div class="other-top">
+            <span class="av" style="background:linear-gradient(135deg,#ec4899,#f43f5e)">S</span>
+            <div class="acc-id"><div class="acc-name">备用号 B · Plus</div></div>
+            <span class="sw-btn">切换</span>
+          </div>
+          <div class="chips num">
+            <span class="chip warn"><i style="background:#f59e0b"></i>5h 15%</span>
+            <span class="chip"><i style="background:#10b981"></i>每周 70%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ft"><span>更新于刚刚</span><span>管理提供商 ›</span></div>
+    </div>
+  </div>
+
+  <!-- 3. 深色模式 -->
+  <div class="col">
+    <div class="cap">深色主题效果<em>与 Tavro 深色界面一致</em></div>
+    <div class="card dark">
+      <div class="hd">
+        <span class="pmark"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="#7c9cff"/></svg></span>
+        <div><div class="pname">Antigravity</div><div class="pmeta">剩余额度 · 3 个账号</div></div>
+        <span class="icon-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></span>
+      </div>
+
+      <div class="body">
+        <div class="active-box">
+          <div class="acc-hd">
+            <span class="av" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">D</span>
+            <div class="acc-id">
+              <div class="acc-name">dragonfly54088</div>
+              <div class="acc-sub">dragonfly54088@gmail.com</div>
+            </div>
+            <span class="live"><i></i>当前使用</span>
+          </div>
+          <div class="groups">
+            <div>
+              <div class="gtitle"><span class="t">Gemini</span><span class="s">5h · 2 小时 14 分后重置</span></div>
+              <div class="mgrid">
+                <div class="m"><div class="k"><span>5 小时</span></div><div class="v num">73<small>%</small></div><div class="track"><i class="g" style="width:73%"></i></div></div>
+                <div class="m"><div class="k"><span>每周</span><span>周四</span></div><div class="v num">92<small>%</small></div><div class="track"><i class="g" style="width:92%"></i></div></div>
+              </div>
+            </div>
+            <div>
+              <div class="gtitle"><span class="t">Claude / GPT</span><span class="s">5h · 1 小时 40 分后重置</span></div>
+              <div class="mgrid">
+                <div class="m"><div class="k"><span>5 小时</span></div><div class="v num">31<small>%</small></div><div class="track"><i class="g" style="width:31%"></i></div></div>
+                <div class="m"><div class="k"><span>每周</span><span>周四</span></div><div class="v num">65<small>%</small></div><div class="track"><i class="g" style="width:65%"></i></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-label"><span>其他账号（点击展开详情）</span><span>2 个</span></div>
+
+        <div class="other-card">
+          <div class="other-top">
+            <span class="av" style="background:linear-gradient(135deg,#f59e0b,#f97316)">C</span>
+            <div class="acc-id"><div class="acc-name">c1762035794@gmail.com</div></div>
+            <span class="sw-btn">切换</span>
+          </div>
+          <div class="chips num">
+            <span class="chip"><i style="background:#10b981"></i>Gemini 100%</span>
+            <span class="chip"><i style="background:#10b981"></i>Claude 5h 100%</span>
+            <span class="chip bad"><i style="background:#ef4444"></i>周额度 0%</span>
+          </div>
+        </div>
+
+        <div class="other-card">
+          <div class="other-top">
+            <span class="av" style="background:linear-gradient(135deg,#10b981,#14b8a6)">W</span>
+            <div class="acc-id"><div class="acc-name">work.studio@gmail.com</div></div>
+            <span class="sw-btn">切换</span>
+          </div>
+          <div class="chips num">
+            <span class="chip"><i style="background:#10b981"></i>Gemini 88%</span>
+            <span class="chip"><i style="background:#10b981"></i>Claude 100%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ft"><span>更新于 2 分钟前</span><span>管理提供商 ›</span></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

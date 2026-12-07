@@ -4,6 +4,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { AntigravityAccountState } from '../../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import { Badge } from '../../../ui/badge'
+import { TavroProfileAvatar } from '../../../tavro-profiles/TavroProfileAvatar'
 import { Button } from '../../../ui/button'
 import { AntigravityChatSignInFlowPanel } from '../../../provider-accounts/AntigravityChatSignInFlowPanel'
 import type { AntigravityChatSignInControls } from '../../../provider-accounts/use-antigravity-chat-sign-in'
@@ -128,6 +129,13 @@ export function AntigravityAgyAccountRows({
       <AntigravityAccountRow
         key="current"
         title={email ?? t('accounts.antigravity.currentLogin', 'Current agy login')}
+        avatar={
+          <TavroProfileAvatar
+            name={email ?? ''}
+            avatarUrl={state.currentAccount.avatarUrl}
+            className="size-8"
+          />
+        }
         active
         detail={
           changed ? (
@@ -157,6 +165,14 @@ export function AntigravityAgyAccountRows({
       <AntigravityAccountRow
         key={account.id}
         title={account.email ?? t('accounts.antigravity.saved', 'Saved Google account')}
+        avatar={
+          <TavroProfileAvatar
+            name={account.email ?? ''}
+            avatarUrl={account.avatarUrl}
+            className="size-8"
+          />
+        }
+        detail={account.avatarError ? <ActionError message={account.avatarError} /> : undefined}
         active={active}
         selectDisabled={accountBusy}
         onSelect={() => run('Select', account.id)}
@@ -234,6 +250,7 @@ function ActionError({ message }: { message: string }): React.JSX.Element {
 /** A settings row whose label selects the account, like Codex's account rows. */
 function AntigravityAccountRow({
   title,
+  avatar,
   detail,
   active = false,
   actions,
@@ -241,6 +258,7 @@ function AntigravityAccountRow({
   selectDisabled
 }: {
   title: string | null
+  avatar?: React.ReactNode
   detail?: React.ReactNode
   active?: boolean
   actions?: React.ReactNode
@@ -283,12 +301,16 @@ function AntigravityAccountRow({
             type="button"
             onClick={onSelect}
             disabled={selectDisabled}
-            className="flex min-w-0 flex-1 flex-col items-start text-left disabled:cursor-default"
+            className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
           >
-            {label}
+            {avatar}
+            <span className="min-w-0 flex-1">{label}</span>
           </button>
         ) : (
-          <div className="flex min-w-0 flex-1 flex-col items-start">{label}</div>
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            {avatar}
+            <div className="min-w-0 flex-1">{label}</div>
+          </div>
         )}
         {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
       </div>

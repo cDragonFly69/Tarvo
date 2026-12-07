@@ -9,6 +9,14 @@ export function checkDispatchAuthority(
   signal?: AbortSignal,
   isCurrent?: () => boolean
 ): void {
+  const reserve = host.quotaReserve?.reserveFailure()
+  if (reserve) {
+    host.dispatchEchoes.disarm(id)
+    throw new StructuredAgentSessionInputNotAdmitted({
+      state: 'rejected',
+      ...codexDispatchRejection({ ...reserve, neverReachedAgent: true })
+    })
+  }
   if (isCurrent?.() === false) {
     host.dispatchEchoes.disarm(id)
     throw new StructuredAgentSessionInputNotAdmitted({

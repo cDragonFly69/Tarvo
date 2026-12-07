@@ -1,0 +1,51 @@
+Command: timeout 60 pnpm test src/main/native-chat/agent-session-wire/host/testing/structured-agent-session-usage-limit-queue-recovery.test.ts src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-account-hold.test.ts src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-relaunch.test.ts src/shared/native-chat/transcript/continuation/native-chat-paused-turn.test.ts src/main/codex/structured/catalog/codex-quota-reserve.test.ts src/main/codex/structured/session-lifecycle/codex-quota-protection.test.ts src/main/native-chat/agent-session-journal/journal-sql-usage-limit-chain.test.ts src/main/runtime/agent-session/records/agent-session-store-transactions.test.ts --maxWorkers=2
+{
+  "startedUtc": "2026-12-04T05:33:17.916721+00:00",
+  "finishedUtc": "2026-12-04T05:33:30.976650+00:00",
+  "command": [
+    "timeout",
+    "60",
+    "pnpm",
+    "test",
+    "src/main/native-chat/agent-session-wire/host/testing/structured-agent-session-usage-limit-queue-recovery.test.ts",
+    "src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-account-hold.test.ts",
+    "src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-relaunch.test.ts",
+    "src/shared/native-chat/transcript/continuation/native-chat-paused-turn.test.ts",
+    "src/main/codex/structured/catalog/codex-quota-reserve.test.ts",
+    "src/main/codex/structured/session-lifecycle/codex-quota-protection.test.ts",
+    "src/main/native-chat/agent-session-journal/journal-sql-usage-limit-chain.test.ts",
+    "src/main/runtime/agent-session/records/agent-session-store-transactions.test.ts",
+    "--maxWorkers=2"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 13.06,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/native-chat/agent-session-wire/host/testing/structured-agent-session-usage-limit-queue-recovery.test.ts src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-account-hold.test.ts src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-relaunch.test.ts src/shared/native-chat/transcript/continuation/native-chat-paused-turn.test.ts src/main/codex/structured/catalog/codex-quota-reserve.test.ts src/main/codex/structured/session-lifecycle/codex-quota-protection.test.ts src/main/native-chat/agent-session-journal/journal-sql-usage-limit-chain.test.ts src/main/runtime/agent-session/records/agent-session-store-transactions.test.ts --maxWorkers=2
+(node:14944) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Dravion/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Dravion/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Dravion
+
+
+ Test Files  8 passed (8)
+      Tests  64 passed (64)
+   Start at  13:33:21
+   Duration  9.77s (tests 69%, transform 17%, import 13%)
+
+

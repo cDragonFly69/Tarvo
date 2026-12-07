@@ -21,7 +21,11 @@ class UsageService extends RateLimitService {
   override async getState(): Promise<RateLimitState> {
     return createEmptyRateLimitState({
       ...this.state,
-      antigravityAuthConfigured: this.antigravityAuthConfigured
+      antigravityAuthConfigured: this.antigravityAuthConfigured,
+      inactiveAntigravityAccounts: this.buildInactiveArray(
+        this.antigravityAccountUsageCache,
+        this.antigravityAccountsFetching
+      ).filter(({ accountId }) => accountId !== this.activeAntigravityAccountId)
     })
   }
 
@@ -59,10 +63,12 @@ afterEach(() => {
 
 it('clears old quota immediately on account change and discards the delayed outgoing response', async () => {
   const service = new UsageService()
+  let accountId = 'outgoing'
   service.setAntigravityUsageLaunchResolver(async () => ({
     command: process.execPath,
     env: {},
-    authConfigured: true
+    authConfigured: true,
+    accountId
   }))
   const old = Promise.withResolvers<ProviderRateLimits>()
   const started = Promise.withResolvers<AbortSignal>()
@@ -77,6 +83,7 @@ it('clears old quota immediately on account change and discards the delayed outg
   const oldSignal = await started.promise
   const snapshots: RateLimitState[] = []
   const detach = service.onStateChange((state) => snapshots.push(state))
+  accountId = 'incoming'
   const changed = service.refreshForAntigravityAccountChange()
   try {
     expect((await service.getState()).antigravity?.buckets).toBeUndefined()
@@ -84,6 +91,7 @@ it('clears old quota immediately on account change and discards the delayed outg
     old.resolve(reading(90))
     await Promise.all([poll, changed])
     expect((await service.getState()).antigravity?.buckets?.[0]?.usedPercent).toBe(20)
+    expect((await service.getState()).inactiveAntigravityAccounts).toEqual([])
     expect(snapshots.some((state) => state.antigravity?.buckets?.[0]?.usedPercent === 90)).toBe(
       false
     )
@@ -164,6 +172,146 @@ it('reports a locked credential store without mislabeling it as a missing CLI', 
       usageMetadata: { failureKind: 'keychain-unavailable' }
     })
   } finally {
+    service.stop()
+  }
+})
+
+it('refreshes each inactive account independently, exposes loading and failure, and bypasses debounce only when forced', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const service = new UsageService()
+  const deferred = Promise.withResolvers<ProviderRateLimits>()
+  const started = Promise.withResolvers<void>()
+  let value = 75
+  service.setAntigravityUsageLaunchResolver(async () => ({
+    command: process.execPath,
+    env: {},
+    authConfigured: true,
+    accountId: 'active'
+  }))
+  vi.mocked(fetchAntigravityRateLimits).mockResolvedValue(reading(20))
+  service.setAntigravityUsageAccountsResolver(async () => ({
+    activeAccountId: 'active',
+    accounts: [
+      {
+        id: 'active',
+        readUsage: async () => {
+          throw new Error('Active account must use its own cycle')
+        }
+      },
+      {
+        id: 'saved',
+        readUsage: async () => {
+          started.resolve()
+          return deferred.promise
+        }
+      },
+      {
+        id: 'failed',
+        readUsage: async () => {
+          throw new Error('Token store unavailable')
+        }
+      },
+      { id: 'other', readUsage: async () => reading(value) }
+    ]
+  }))
+  try {
+    const polling = service.poll()
+    await started.promise
+    expect((await service.getState()).inactiveAntigravityAccounts).toContainEqual({
+      accountId: 'saved',
+      rateLimits: null,
+      updatedAt: 0,
+      isFetching: true
+    })
+    deferred.resolve(reading(45))
+    await polling
+    const state = await service.getState()
+    expect(state.antigravity?.buckets?.[0]?.usedPercent).toBe(20)
+    expect(state.inactiveAntigravityAccounts).toMatchObject([
+      {
+        accountId: 'saved',
+        isFetching: false,
+        rateLimits: {
+          status: 'ok',
+          buckets: [{ usedPercent: 45 }],
+          usageMetadata: { authProvenance: 'antigravity:saved' }
+        }
+      },
+      {
+        accountId: 'failed',
+        isFetching: false,
+        rateLimits: { status: 'error', usageMetadata: { failureKind: 'unknown' } }
+      },
+      {
+        accountId: 'other',
+        isFetching: false,
+        rateLimits: { status: 'ok', buckets: [{ usedPercent: 75 }] }
+      }
+    ])
+    value = 80
+    await service.poll(false)
+    expect(
+      (await service.getState()).inactiveAntigravityAccounts?.find(
+        (entry) => entry.accountId === 'other'
+      )?.rateLimits?.buckets?.[0]?.usedPercent
+    ).toBe(75)
+    await service.poll(true)
+    expect(
+      (await service.getState()).inactiveAntigravityAccounts?.find(
+        (entry) => entry.accountId === 'other'
+      )?.rateLimits?.buckets?.[0]?.usedPercent
+    ).toBe(80)
+  } finally {
+    deferred.resolve(reading(45))
+    service.stop()
+  }
+})
+
+it('discards a delayed inactive result after that account becomes active', async () => {
+  const service = new UsageService()
+  let active = 'a'
+  const deferred = Promise.withResolvers<ProviderRateLimits>()
+  const started = Promise.withResolvers<AbortSignal>()
+  service.setAntigravityUsageLaunchResolver(async () => ({
+    command: process.execPath,
+    env: {},
+    authConfigured: true,
+    accountId: active
+  }))
+  vi.mocked(fetchAntigravityRateLimits).mockResolvedValue(reading(10))
+  service.setAntigravityUsageAccountsResolver(async () => ({
+    activeAccountId: active,
+    accounts: [
+      { id: 'a', readUsage: async () => reading(20) },
+      {
+        id: 'b',
+        readUsage: async (signal) => {
+          started.resolve(signal)
+          return deferred.promise
+        }
+      }
+    ]
+  }))
+  try {
+    const polling = service.poll()
+    const oldSignal = await started.promise
+    active = 'b'
+    const switched = service.refreshForAntigravityAccountChange()
+    expect(oldSignal.aborted).toBe(true)
+    deferred.resolve(reading(99))
+    await Promise.all([polling, switched])
+    const state = await service.getState()
+    expect(state.antigravity?.buckets?.[0]?.usedPercent).toBe(10)
+    expect(state.inactiveAntigravityAccounts).toMatchObject([
+      { accountId: 'a', isFetching: false, rateLimits: { buckets: [{ usedPercent: 20 }] } }
+    ])
+    active = 'a'
+    await service.refreshForAntigravityAccountChange()
+    expect((await service.getState()).inactiveAntigravityAccounts).toMatchObject([
+      { accountId: 'b', rateLimits: { buckets: [{ usedPercent: 99 }] } }
+    ])
+  } finally {
+    deferred.resolve(reading(99))
     service.stop()
   }
 })

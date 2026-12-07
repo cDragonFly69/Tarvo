@@ -1,6 +1,6 @@
 // The servers "Add an MCP server" lists on desktop and phone: the vendors' MCP apps bots use, plus
 // the two that bots reach through Tavro's own connectors instead (GitHub, Linear).
-import { BOT_MCP_APPS, type BotMcpApp } from '../bots/bot-mcp-apps'
+import { BOT_MCP_APPS, botMcpAppUrl, type BotMcpApp } from '../bots/bot-mcp-apps'
 
 export type McpServerCatalogCategory = 'coding' | 'chat' | 'monitoring' | 'docs' | 'more'
 
@@ -13,9 +13,35 @@ export const MCP_SERVER_CATALOG_CATEGORIES: readonly McpServerCatalogCategory[] 
 ]
 
 /** With `headers`, the server takes a token: Add opens Custom server prefilled instead of adding it. */
-export type McpServerCatalogEntry = Omit<BotMcpApp, 'category' | 'composio'> & {
+type McpServerCatalogIdentity = Omit<BotMcpApp, 'category' | 'composio' | 'url' | 'variable'> & {
   category: McpServerCatalogCategory
   headers?: readonly { key: string; value: string }[]
+}
+
+export type McpServerCatalogHttpEntry = McpServerCatalogIdentity & {
+  url: string
+  variable?: BotMcpApp['variable']
+  command?: never
+  args?: never
+}
+
+export type McpServerCatalogEntry =
+  | McpServerCatalogHttpEntry
+  | (McpServerCatalogIdentity & {
+      command: string
+      args: readonly string[]
+      url?: never
+      variable?: never
+      headers?: never
+    })
+
+/** JSON preserves executable paths and argv across the desktop and phone paste forms. */
+export function mcpServerCatalogSource(entry: McpServerCatalogEntry): string {
+  return entry.command === undefined
+    ? botMcpAppUrl(entry)
+    : JSON.stringify({
+        mcpServers: { [entry.id]: { command: entry.command, args: entry.args } }
+      })
 }
 
 const GITHUB: McpServerCatalogEntry = {
@@ -37,6 +63,16 @@ const LINEAR: McpServerCatalogEntry = {
   category: 'docs'
 }
 
+const CUA_DRIVER: McpServerCatalogEntry = {
+  id: 'cua-driver',
+  name: 'Cua Driver',
+  line: 'Desktop and browser control; install Cua Driver on this host first',
+  command: 'cua-driver',
+  args: ['mcp'],
+  signIn: 'none',
+  category: 'more'
+}
+
 // The bots' finer categories past the four named here (mail, sales, design) read as More.
 const categoryOf = (category: BotMcpApp['category']): McpServerCatalogCategory =>
   MCP_SERVER_CATALOG_CATEGORIES.find((named) => named === category) ?? 'more'
@@ -49,5 +85,6 @@ export const MCP_SERVER_CATALOG: readonly McpServerCatalogEntry[] = [
   GITHUB,
   ...BOT_MCP_APPS.map(catalogEntry).flatMap((entry) =>
     entry.id === 'atlassian' ? [LINEAR, entry] : [entry]
-  )
+  ),
+  CUA_DRIVER
 ]

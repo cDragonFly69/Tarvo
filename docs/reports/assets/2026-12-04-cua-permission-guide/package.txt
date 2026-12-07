@@ -1,0 +1,85 @@
+
+Latest source verification:
+Command: env DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer TAVRO_USER_DATA_PATH=/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-question-card-package-jbir7ho7 npm_package_config_node_gyp_nodedir=/Users/dragonfly/Library/Caches/node-gyp/24.22.3 timeout 900 node config/scripts/desktop-distribution/macos/build-mac-local.mjs dir --arm64 --config.directories.output=.dravion/cua-permission-guide/package --config.electronDist=node_modules/electron/dist --config.mac.timestamp=none --publish never
+{
+  "startedUtc": "2026-12-04T07:44:55.758661+00:00",
+  "finishedUtc": "2026-12-04T07:44:57.067333+00:00",
+  "command": [
+    "env",
+    "DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer",
+    "TAVRO_USER_DATA_PATH=/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-question-card-package-jbir7ho7",
+    "npm_package_config_node_gyp_nodedir=/Users/dragonfly/Library/Caches/node-gyp/24.22.3",
+    "timeout",
+    "900",
+    "node",
+    "config/scripts/desktop-distribution/macos/build-mac-local.mjs",
+    "dir",
+    "--arm64",
+    "--config.directories.output=.dravion/cua-permission-guide/package",
+    "--config.electronDist=node_modules/electron/dist",
+    "--config.mac.timestamp=none",
+    "--publish",
+    "never"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 900,
+  "elapsedSeconds": 1.309,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+[build:mac] local update version 1.4.214-local.1796370295910.8e3e73da8efe
+  • electron-builder  version=26.15.3 os=27.2.0
+  • loaded configuration  file=/Users/dragonfly/codeproject/Dravion/config/electron-builder.config.cjs
+  • @electron/rebuild already used by electron-builder, please consider to remove excess dependency from devDependencies
+
+To ensure your native dependencies are always matched electron version, simply add script `"postinstall": "electron-builder install-app-deps" to your `package.json`
+  • detected workspace root for project using packageManager field  pm=pnpm config=pnpm@12.18.0+sha512.9d7882d5dc82147ecfc4e062aa34834e0ad0296710a1837a1115ae012127d36b7109e321ac1598a1dd0a65597681b1e99917e12ed0d749eae91187943363beb3 resolved=/Users/dragonfly/codeproject/Dravion projectDir=/Users/dragonfly/codeproject/Dravion
+  ⨯ No unique stable macOS signing identity. Install/unlock the pinned certificate, or select one exact name/SHA-1 with CSC_NAME. Inspect .dravion/macos-signing-identity.json before intentionally changing identity.  failedTask=build stackTrace=Error: No unique stable macOS signing identity. Install/unlock the pinned certificate, or select one exact name/SHA-1 with CSC_NAME. Inspect .dravion/macos-signing-identity.json before intentionally changing identity.
+    at selectLocalSigningIdentity (/Users/dragonfly/codeproject/Dravion/config/scripts/desktop-distribution/macos/local-mac-signing.cjs:43:11)
+    at prepareLocalMacSigning (/Users/dragonfly/codeproject/Dravion/config/scripts/desktop-distribution/macos/local-mac-signing.cjs:63:20)
+    at beforePack (/Users/dragonfly/codeproject/Dravion/config/electron-builder.config.cjs:496:9)
+    at emitInternal (/Users/dragonfly/Library/pnpm/store/v11/links/@/app-builder-lib/26.15.3/0dc5802134caf0ed6a5213fce6c5597526ab4950d9dc2ab123274ab13f66084f/node_modules/app-builder-lib/src/util/asyncEventEmitter.ts:61:31)
+    at AsyncEventEmitter.emit (/Users/dragonfly/Library/pnpm/store/v11/links/@/app-builder-lib/26.15.3/0dc5802134caf0ed6a5213fce6c5597526ab4950d9dc2ab123274ab13f66084f/node_modules/app-builder-lib/src/util/asyncEventEmitter.ts:68:26)
+    at Packager.emitBeforePack (/Users/dragonfly/Library/pnpm/store/v11/links/@/app-builder-lib/26.15.3/0dc5802134caf0ed6a5213fce6c5597526ab4950d9dc2ab123274ab13f66084f/node_modules/app-builder-lib/src/packager.ts:334:5)
+    at MacPackager.doPack (/Users/dragonfly/Library/pnpm/store/v11/links/@/app-builder-lib/26.15.3/0dc5802134caf0ed6a5213fce6c5597526ab4950d9dc2ab123274ab13f66084f/node_modules/app-builder-lib/src/platformPackager.ts:231:5)
+    at MacPackager.doPack (/Users/dragonfly/Library/pnpm/store/v11/links/@/app-builder-lib/26.15.3/0dc5802134caf0ed6a5213fce6c5597526ab4950d9dc2ab123274ab13f66084f/node_modules/app-builder-lib/src/macPackager.ts:188:14)
+    at MacPackager.packMacTargets (/Users/dragonfly/Library/pnpm/store/v11/links/@/app-builder-lib/26.15.3/0dc5802134caf0ed6a5213fce6c5597526ab4950d9dc2ab123274ab13f66084f/node_modules/app-builder-lib/src/macPackager.ts:346:7)
+    at MacPackager.pack (/Users/dragonfly/Library/pnpm/store/v11/links/@/app-builder-lib/26.15.3/0dc5802134caf0ed6a5213fce6c5597526ab4950d9dc2ab123274ab13f66084f/node_modules/app-builder-lib/src/macPackager.ts:304:7)
+    at Packager.doBuild (/Users/dragonfly/Library/pnpm/store/v11/links/@/app-builder-lib/26.15.3/0dc5802134caf0ed6a5213fce6c5597526ab4950d9dc2ab123274ab13f66084f/node_modules/app-builder-lib/src/packager.ts:530:11)
+    at executeFinally (/Users/dragonfly/Library/pnpm/store/v11/links/@/builder-util/26.15.3/a16d7809ceaabc814759beca6a62a2cc4f67ecc5e1e2066640915477a1605ce8/node_modules/builder-util/src/promise.ts:12:14)
+    at Packager.build (/Users/dragonfly/Library/pnpm/store/v11/links/@/app-builder-lib/26.15.3/0dc5802134caf0ed6a5213fce6c5597526ab4950d9dc2ab123274ab13f66084f/node_modules/app-builder-lib/src/packager.ts:450:31)
+    at executeFinally (/Users/dragonfly/Library/pnpm/store/v11/links/@/builder-util/26.15.3/a16d7809ceaabc814759beca6a62a2cc4f67ecc5e1e2066640915477a1605ce8/node_modules/builder-util/src/promise.ts:12:14)
+node:internal/errors:986
+  const err = new Error(message);
+              ^
+
+Error: Command failed: pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dir --arm64 --config.directories.output=.dravion/cua-permission-guide/package --config.electronDist=node_modules/electron/dist --config.mac.timestamp=none --publish never
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at checkExecSyncError (node:child_process:943:11)
+    at execFileSync (node:child_process:979:15)
+    at file:///Users/dragonfly/codeproject/Dravion/config/scripts/desktop-distribution/macos/build-mac-local.mjs:34:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 881,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v24.22.3
+

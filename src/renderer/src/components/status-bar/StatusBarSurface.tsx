@@ -17,12 +17,10 @@ import { TOGGLE_FLOATING_TERMINAL_EVENT } from '@/components/floating-terminal/w
 import { FloatingTerminalIconContextMenu } from '@/components/floating-terminal/trigger/FloatingTerminalIconContextMenu'
 import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
 import { useStatusBarController } from './composition/use-status-bar-controller'
-import { StatusBarUsageArea } from './StatusBarUsageArea'
 import { scrollStripSidewaysOnWheel } from '../tab-bar/strip/tab-strip-scroll-metrics'
 import { StatusBarVisibilityMenu } from './composition/StatusBarVisibilityMenu'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { GitBlameStatusSegment } from './GitBlameStatusSegment'
-import { T3UsageModalHost } from '../stats/t3-code/T3UsageModal'
 
 const PetStatusSegment = lazyWithRetry(() =>
   import('./PetStatusSegment').then((module) => ({ default: module.PetStatusSegment }))
@@ -57,10 +55,15 @@ function attachSidewaysWheel(el: HTMLDivElement | null): (() => void) | undefine
 
 export type StatusBarProps = {
   floatingTerminalOpen: boolean
+  placement?: 'top' | 'bottom'
+  /** Compact floating pill at bottom-right when the right sidebar is closed. */
+  floating?: boolean
 }
 
 export function StatusBarSurface({
-  floatingTerminalOpen
+  floatingTerminalOpen,
+  placement = 'bottom',
+  floating = false
 }: StatusBarProps): React.JSX.Element | null {
   const t = useTranslate()
   // Memoized labels still need to follow language changes.
@@ -82,11 +85,20 @@ export function StatusBarSurface({
     showResourceUsage,
     showSsh
   } = controller
+  const isTop = placement === 'top'
   return (
     <div
       data-tavro-status-bar=""
+      data-status-bar-placement={placement}
       // Why: one line at any width. overflow-clip (not hidden) so focus can't scroll the bar; the clip margin spares focus rings and badge dots.
-      className="flex items-center min-h-10 pointer-coarse:min-h-12 px-3 gap-4 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap border-t border-border bg-[var(--bg-titlebar,var(--card))] text-[13px] select-none shrink-0 relative"
+      className={
+        isTop
+          ? 'flex items-center min-h-8 pointer-coarse:min-h-10 pl-3 pr-[calc(0.75rem+var(--window-controls-width,0px))] gap-3 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap border-b border-border bg-[var(--bg-titlebar,var(--worktree-sidebar))] text-[12px] select-none shrink-0 relative'
+          : floating
+            ? 'flex items-center h-8 px-2.5 gap-3 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap rounded-lg border border-border/80 bg-popover/90 backdrop-blur-sm shadow-sm text-[12px] select-none shrink-0'
+            : 'flex items-center h-[45px] min-h-[45px] pointer-coarse:h-12 pointer-coarse:min-h-12 px-3 gap-4 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap border-t border-border bg-[var(--bg-titlebar,var(--worktree-sidebar))] text-[13px] select-none shrink-0 relative'
+      }
+      style={isTop ? ({ WebkitAppRegion: 'drag' } as React.CSSProperties) : undefined}
       onContextMenuCapture={(event) => {
         if (!shouldOpenStatusBarContextMenu(event.target)) {
           return
@@ -99,15 +111,13 @@ export function StatusBarSurface({
         setMenuOpen(true)
       }}
     >
-      <StatusBarUsageArea controller={controller} />
-
-      {/* Why: attention segments shrink only after usage reaches its minimum, then scroll instead of
-          compressing; the row's padding keeps edge badges and focus rings inside the scroll box. */}
+      {/* Quota rings moved above Settings and Usage button moved next to Workspace board. */}
       <div
         ref={attachSidewaysWheel}
-        className="-mx-1 flex min-w-0 items-center self-stretch overflow-x-auto scrollbar-none"
+        className="-mx-1 ml-auto flex min-w-0 items-center self-stretch overflow-x-auto scrollbar-none"
+        style={isTop ? ({ WebkitAppRegion: 'no-drag' } as React.CSSProperties) : undefined}
       >
-        <div className="flex w-max items-center gap-3 px-1">
+        <div className="flex w-max items-center gap-2 px-1">
           {!isPairedWebClientWindow() ? (
             <>
               <PluginsStatusSegment />
@@ -168,7 +178,6 @@ export function StatusBarSurface({
       </div>
 
       <StatusBarVisibilityMenu controller={controller} />
-      <T3UsageModalHost />
     </div>
   )
 }

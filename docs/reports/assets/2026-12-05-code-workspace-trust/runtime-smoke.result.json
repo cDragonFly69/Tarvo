@@ -1,0 +1,20 @@
+{
+  "startedUtc": "2026-12-05T12:33:19.441578+00:00",
+  "finishedUtc": "2026-12-05T12:33:20.356696+00:00",
+  "command": ["node", "docs/reports/assets/2026-12-05-code-workspace-trust/verify-trust.mjs"],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 240,
+  "elapsedSeconds": 0.915,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}

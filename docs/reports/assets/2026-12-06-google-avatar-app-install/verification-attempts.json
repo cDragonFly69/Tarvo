@@ -1,0 +1,7 @@
+{
+  "sandboxSignatureCheck": {
+    "passed": false,
+    "error": "CSSMERR_TP_NOT_TRUSTED",
+    "resolution": "The same bundle passed deep strict signature verification with access to the system certificate trust store. See verify-package.txt and package-result.json."
+  }
+}

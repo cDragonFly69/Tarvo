@@ -1,0 +1,26 @@
+{
+  "replaced": true,
+  "opened": true,
+  "quit": [
+    [],
+    [
+      {
+        "executable": "/Applications/Tavro.app/Contents/MacOS/Tavro",
+        "visibleWindows": 0,
+        "pid": 63341,
+        "normalQuitRequested": true
+      }
+    ]
+  ],
+  "running": [
+    {
+      "executable": "/Applications/Tavro.app/Contents/MacOS/Tavro",
+      "visibleWindows": 0,
+      "pid": 65301
+    }
+  ],
+  "app": "/Applications/Tavro.app",
+  "backup": "/Users/dragonfly/codeproject/Dravion/.dravion/chat-stop-scope/previous-Tavro-1796450313768613000.app",
+  "appAsarSha256": "72d2eee06ef31ebea7ffe41108d4ca0a1c4e2a02d60e05b6ea94a16d645ec686",
+  "oldProcessExited": true
+}

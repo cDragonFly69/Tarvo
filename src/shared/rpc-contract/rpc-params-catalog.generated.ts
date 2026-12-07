@@ -583,6 +583,7 @@ import {
 } from './host-management/agent-cli-update-params'
 import {
   AgentEnvironmentApplyParams,
+  AgentEnvironmentOpenSettingsParams,
   AgentEnvironmentParams,
   AgentEnvironmentRestoreParams
 } from './host-management/agent-environment-params'
@@ -1202,6 +1203,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentCliUpdate.subscribe': null,
   'agentEnvironment.apply': AgentEnvironmentApplyParams,
   'agentEnvironment.check': AgentEnvironmentParams,
+  'agentEnvironment.openSettings': AgentEnvironmentOpenSettingsParams,
   'agentEnvironment.restore': AgentEnvironmentRestoreParams,
   'agentEnvironment.status': AgentEnvironmentParams,
   'agentHooks.prepareCodexForWslPane': PrepareCodexForWslPaneParams,

@@ -1,0 +1,33 @@
+{
+  "app": "/Applications/Tavro.app",
+  "shortcut": "/Users/dragonfly/Desktop/Tavro.app",
+  "oldVersion": "1.4.214-local.1796287662718.c276d0b22a8a",
+  "oldAppAsarSha256": "506ce2677d2a40df05c215dbaab0fb896c64351de9b9b88940a21ae1c0efcda6",
+  "version": "1.4.214-local.1796355401221.8e3e73da8efe",
+  "appAsarSha256": "565d477a6d5f6f464d964cc4123a78fd2a343b9167f7a9716265407fe9dd15e2",
+  "replaced": true,
+  "opened": true,
+  "previousPids": [50582],
+  "quitRequested": [
+    {
+      "pid": 50582,
+      "executable": "/Applications/Tavro.app/Contents/MacOS/Tavro",
+      "visibleWindows": 1,
+      "normalQuitRequested": true
+    }
+  ],
+  "oldProcessExited": true,
+  "previousBundleRetainedAt": "/Users/dragonfly/codeproject/Dravion/.dravion/codex-quota-reserve/previous-Tavro.app",
+  "reopenRequired": false,
+  "openedInBackground": true,
+  "running": [
+    {
+      "pid": 79716,
+      "executable": "/Applications/Tavro.app/Contents/MacOS/Tavro",
+      "visibleWindows": 0
+    }
+  ],
+  "stableSeconds": 10.33,
+  "oldApplicationDeleted": true,
+  "deletedOldApplicationPath": "/Users/dragonfly/codeproject/Dravion/.dravion/codex-quota-reserve/previous-Tavro.app"
+}

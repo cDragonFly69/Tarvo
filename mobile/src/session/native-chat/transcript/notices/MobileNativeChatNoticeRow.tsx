@@ -1,4 +1,5 @@
 import { MobileNativeChatGoalCheckNotice } from './MobileNativeChatGoalCheckNotice'
+import { agentSessionModelSelectionText } from '../../../../../../src/shared/agent-session/options/agent-session-model-selection'
 import * as Fallback from '../../../../../../src/shared/native-chat/transcript/notices/claude-model-fallback'
 import { useContext, useId, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
@@ -158,6 +159,21 @@ export function MobileNativeChatNoticeRow({
     </MobileNativeChatOwnedScrollView>
   )
   switch (look.kind) {
+    case 'model-selection':
+      return (
+        <MobileNativeChatDivider
+          label={agentSessionModelSelectionText(look.selection, {
+            defaultModel: t('chat.notice.modelSelectionDefault', 'Client default model'),
+            clientSource: t('chat.notice.modelSelectionClient', 'Client configuration'),
+            next: (values) =>
+              t(
+                'chat.notice.modelSelectionNext',
+                'Next messages use {{model}} · {{provider}}',
+                values
+              )
+          })}
+        />
+      )
     case 'auto-review-denied':
     case 'settled-permission': {
       const summary = nativeChatReviewNoticeSummary(look, names.agentName ?? look.agent, t)

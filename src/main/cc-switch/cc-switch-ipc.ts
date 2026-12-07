@@ -14,8 +14,9 @@ import { isTrustedUIRenderer } from '../ipc/ui'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { listCcSwitchProviders } from './cc-switch-provider'
 import { sameCcSwitchRouteSource, sessionCcSwitchSelection } from './cc-switch-session-policy'
-import { bindCcSwitchCliRoute } from './cc-switch-session-route'
+import { resolveCcSwitchCliRouteSelection } from './cc-switch-session-route'
 import { readCcSwitchNativeAccount, type CcSwitchAccountReaders } from './cc-switch-native-account'
+import { readCodexConfiguredEffort } from './cc-switch-codex-config'
 import { agentSessionAccountHomePath } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { changeCcSwitchSessionRoute } from './cc-switch-session-selection'
 import { createCcSwitchModelCatalog } from './cc-switch-model-catalog'
@@ -139,26 +140,33 @@ export function registerCcSwitchHandlers(
         current,
         !(await host.launchChanges().canChange(record.sessionId))
       )
-      if (
-        current.provider !== 'codex' ||
-        (current.ccSwitch && current.ccSwitch.source !== 'official')
-      ) {
+      if (current.provider !== 'codex') {
         return selection
       }
       const liveHome = session.child?.accountHome
+      if (current.ccSwitch && current.ccSwitch.source !== 'official') {
+        const defaultEffort = readCodexConfiguredEffort(
+          agentSessionAccountHomePath(liveHome ?? current.accountHome)
+        )
+        return defaultEffort ? { ...selection, defaultEffort } : selection
+      }
       const home = agentSessionAccountHomePath(
         liveHome ?? (await host.deps.launchAccountHome?.(current)) ?? current.accountHome
       )
+      const defaultEffort = readCodexConfiguredEffort(home)
       return home
         ? {
             ...selection,
+            ...(defaultEffort ? { defaultEffort } : {}),
             nativeAccount: await readCcSwitchNativeAccount(
               home,
               liveHome ? 'running' : 'next-turn',
               accounts
             )
           }
-        : selection
+        : defaultEffort
+          ? { ...selection, defaultEffort }
+          : selection
     })
   })
   ipcMain.handle('ccSwitch:select', async (event, raw: unknown) => {
@@ -190,7 +198,8 @@ export function registerCcSwitchHandlers(
     if (raw.route && raw.route.app !== record.provider) {
       throw new Error('The selected CC Switch provider belongs to another CLI.')
     }
-    const binding = raw.route && bindCcSwitchCliRoute(raw.route)
+    const selected = raw.route && resolveCcSwitchCliRouteSelection(raw.route)
+    const binding = selected?.binding ?? null
     if (binding?.source === 'official' && !sameCcSwitchRouteSource(record.ccSwitch, binding)) {
       await host.deps.launchAccountHome?.({ ...record, ccSwitch: binding })
     }
@@ -201,7 +210,8 @@ export function registerCcSwitchHandlers(
       sessionId,
       binding,
       nativeModel,
-      'modelPicked' in raw && raw.modelPicked === true ? true : undefined
+      'modelPicked' in raw && raw.modelPicked === true ? true : undefined,
+      selected?.name
     )
   })
 }

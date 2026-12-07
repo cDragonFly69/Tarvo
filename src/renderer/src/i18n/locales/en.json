@@ -1,4 +1,9 @@
 {
+  "opticalAppearance": {
+    "effects": "Optical chat effects",
+    "companion": "Pixel companion",
+    "description": "Liquid context meter and tactile model keys. Respects reduced visual effects and motion preferences."
+  },
   "t3Usage": {
     "source": {
       "usage": "Usage",
@@ -75,7 +80,27 @@
       "hourlyUnavailable": "Hourly distribution is unavailable for some sources; these records are excluded from the past 24 hours.",
       "modelHistoryUnavailable": "Model history is unavailable for this snapshot.",
       "sessions_one": "{{formatted}} session",
-      "sessions_other": "{{formatted}} sessions"
+      "sessions_other": "{{formatted}} sessions",
+      "usageLog": "Usage log",
+      "antigravityScope": "Antigravity totals cover Tavro-managed sessions only. Unreported tokens and costs are not estimated.",
+      "logUnknown": "Not reported",
+      "logDescription": "Latest 200 records within 48 hours. Updates when the runtime reports usage; totals are not a subscription bill.",
+      "logFailed": "Usage log could not be refreshed: {{providers}}. Last confirmed records are retained.",
+      "logLoading": "Reading usage records…",
+      "logEmpty": "No usage records in this scope. Enable tracking for the provider; records appear when it reports usage.",
+      "logTime": "Time",
+      "logProvider": "Provider",
+      "logSourceAccount": "Source / Account",
+      "logSession": "Session",
+      "logModel": "Model",
+      "logInput": "Uncached input",
+      "logOutput": "Output",
+      "logCache": "Cache read",
+      "logWrite": "Cache write",
+      "logTotal": "Total tokens",
+      "logCost": "Reported cost",
+      "antigravityMissing": "{{count}} Antigravity records have no reported token consumption.",
+      "unpricedUsage": "Costs were not reported. Switch to tokens to view measured consumption."
     },
     "breakdown": "Breakdown",
     "byDay": "Usage breakdown by day",
@@ -138,6 +163,37 @@
     "viewLimits": "Usage & limits"
   },
   "agentEnvironment": {
+    "description": "Check the proxy IP location, location services, time zone, region, system language, and anonymous AI API connectivity.",
+    "agent": "Agent",
+    "close": "Close",
+    "skipStartup": "Do not check on next startup",
+    "systemConfiguration": "System configuration and restore",
+    "configurationNeedsReport": "Run an environment check or reload saved state to see available changes and recovery records.",
+    "configurationNeedsLocation": "Automatic configuration needs a verified IP location on the agent’s route. Check again after the location lookup succeeds, or open system settings below.",
+    "noChanges": "No automatic system changes are needed.",
+    "noRestore": "No original settings have been saved for restoration. Tavro saves them before applying system changes.",
+    "openLanguageRegion": "Open language and region",
+    "failure": {
+      "geoService": "IP location service (ipapi.co)",
+      "apiService": "Official AI API",
+      "rateLimited": "{{service}} rate-limited this request (HTTP 429). Try again later. This does not mean the proxy connection failed.",
+      "http": "{{service}} returned HTTP {{status}}.",
+      "timeout": "{{service}} timed out. Try again later.",
+      "network": "Could not connect to {{service}}. Check the proxy, DNS, and network connection.",
+      "invalidResponse": "{{service}} did not return valid location data. System changes cannot be prepared."
+    },
+    "openNetworkSettings": "Open network settings",
+    "openDateTime": "Open date and time",
+    "openSystemSettings": "Open system settings",
+    "summaryMainland": "Mainland China information detected",
+    "summaryMainlandDetail": "Network or system settings contain mainland China information. Review the highlighted items for possible AI service restrictions.",
+    "mainlandBadge": "Mainland China warning",
+    "restrictedBadge": "Region restricted",
+    "mainlandDetail": "This item contains mainland China information. Review the setting for your actual location.",
+    "restrictedDetail": "This proxy location is outside Claude’s supported regions.",
+    "networkGuidance": "Review the proxy server in your network settings, then check again.",
+    "timezoneGuidance": "System Settings > General > Date & Time. Match the time zone to your network location.",
+    "regionGuidance": "System Settings > General > Language & Region. Review the region and preferred languages.",
     "open": "Environment check",
     "title": "{{agent}} environment check",
     "host": "Host: {{host}}",
@@ -344,7 +400,7 @@
     "encodingConflict": "The file is not lossless UTF-8 text. Nothing was written.",
     "diskConflict": "The file was changed on disk. Your edits are preserved; compare the latest content before saving."
   },
-  "dravionTools": {
+  "tavroTools": {
     "knowledge": "Knowledge",
     "imageStudio": "Image studio",
     "tools": "Tools",
@@ -463,6 +519,7 @@
     }
   },
   "modelRoute": {
+    "builtinWebSearchUnavailable": "This source supports local and MCP tools. Codex built-in web search is unavailable.",
     "gemini": "Gemini",
     "loadingProviderModels": "Fetching provider models…",
     "retryProviderModels": "Retry model catalog",
@@ -514,7 +571,6 @@
     "busySource": "Finish or stop the current work and queued messages before changing the API provider.",
     "refreshSources": "Refresh model sources",
     "chooseProvider": "Choose an API provider",
-    "protocolNotice": "Codex sends Responses requests to this source. Support is determined by the API response.",
     "noSupplier": "No API provider is configured",
     "sourceError": "Model source: {{error}}",
     "descriptions": {
@@ -537,6 +593,8 @@
     "providerAvailable": "Available",
     "providerUnavailable": "Unavailable",
     "modelCount": "{{count}} models",
+    "quotaFiveHour": "5h",
+    "quotaWeekly": "Weekly",
     "brandShort": {
       "all": "All",
       "other": "Other"
@@ -1466,6 +1524,16 @@
       "permissionsTitle": "Permissions for new chats",
       "permissionsDescription": "New chats only. Agent-specific defaults are in Settings → Agents.",
       "description": "Choose how chats look and behave.",
+      "pixelCompanion": {
+        "title": "Chat pets",
+        "toggleTitle": "Show chat pets",
+        "toggleDescription": "Show interactive pixel pets above the chat input box.",
+        "countTitle": "Pet count",
+        "countDescription": "Choose how many pets appear above the chat input box.",
+        "countOne": "1",
+        "countTwo": "2",
+        "countFive": "5"
+      },
       "names": {
         "title": "Chat names",
         "description": "Use each chat’s agent to name it from its first message. Choose another naming agent in Advanced. Until a name is generated, a chat shows its first message.",
@@ -2796,6 +2864,15 @@
       }
     },
     "mcpServers": {
+      "cuaPermissions": {
+        "title": "Cua Driver system permissions",
+        "description": "In Privacy & Security on the Mac running Cua Driver, enable CuaDriver under Accessibility and Screen Recording. macOS requires you to confirm each switch.",
+        "identity": "Permissions granted to Tavro do not confirm access for the separately installed CuaDriver app. If CuaDriver is missing from a list, add the installed app with the + button.",
+        "accessibility": "Open Accessibility",
+        "screen": "Open Screen Recording",
+        "remote": "Complete these steps on the Mac running this server. System Settings cannot be opened from this client.",
+        "setup": "Set up permissions"
+      },
       "custom": {
         "noneChecked": "Check a server to add.",
         "addMany": "Add {{count}} servers",
@@ -3276,6 +3353,7 @@
           "2dcd706774": "Project also exists in another profile",
           "presenceProfileOverflow": "{{names}} +{{count}} more",
           "removeProjectFailed": "Failed to remove project",
+          "updateProjectFailed": "Failed to update project",
           "wslFilesystemBoundaryTitle": "This project is stored on a Windows drive",
           "wslFilesystemBoundaryDescription": "Git for this project runs in {{distro}}, which reaches Windows drives over the WSL filesystem bridge. Expect git to be roughly 20x slower than it would be on a copy stored inside {{distro}}.",
           "moveToGroupOtherHost": "Could not move project to group",
@@ -10929,6 +11007,15 @@
           "hostSetupStateUnsupported": "Unsupported",
           "setupPathPending": "Path pending",
           "openSetup": "Open",
+          "editSetup": "Edit",
+          "hostSetupProjectName": "Project name",
+          "hostSetupProjectNamePlaceholder": "Project name",
+          "hostSetupLocalPath": "Local path",
+          "hostSetupPath": "Project path",
+          "browseLocalPath": "Browse",
+          "cancelEditSetup": "Cancel",
+          "saveSetup": "Save",
+          "savingSetup": "Saving...",
           "removeSetup": "Remove",
           "hostSetupBlockedVersion": "Tavro server version is incompatible",
           "hostSetupMissingCapability": "Update Tavro on this host to set up projects",
@@ -22027,6 +22114,8 @@
         "providerRetryLastError": "Last error: {{detail}}.",
         "usageLimitReached": "{{agent}} hit its usage limit.",
         "usageLimitReachedNamed": "{{agent}} hit its {{window}} limit.",
+        "usageReserveReached": "{{agent}} quota protection is active: 5-hour or weekly remaining usage is 1% or less. Continue after usage resets or switch accounts.",
+        "usageCheckFailed": "Couldn't verify {{agent}} account usage. Refresh account usage and try again.",
         "usageLimitWindowSession": "session",
         "usageLimitWindowWeekly": "weekly",
         "usageLimitWindowWeeklyModel": "weekly model",
@@ -22169,6 +22258,9 @@
       },
       "notices": {
         "contextCleared": "Context cleared",
+        "modelSelectionDefault": "Client default model",
+        "modelSelectionClient": "Client configuration",
+        "modelSelectionNext": "Next messages use {{model}} · {{provider}}",
         "compaction": "Context compacted",
         "details": "Details",
         "plan": "Plan",
@@ -22206,6 +22298,12 @@
       },
       "composer": {
         "send": "Send",
+        "pause": "Pause task",
+        "pausing": "Pausing…",
+        "resume": "Continue unfinished task",
+        "resuming": "Continuing…",
+        "resumeFailed": "The chat did not continue. Your draft is unchanged. Check the chat notice and try again.",
+        "resumeUnconfirmed": "The continue request is unconfirmed. Wait for the chat to reconnect before retrying.",
         "planMode": "Plan",
         "moreControls": "More chat controls",
         "exitPlanMode": "Exit plan mode",
@@ -22357,7 +22455,16 @@
         "retryChats": "Retry",
         "permissionAppliesNextMessage": "{{saved}} applies to your next message; currently using {{active}}",
         "modelsLoading": "Loading models…",
-        "signInForModels": "Sign in to see the models you can use."
+        "signInForModels": "Sign in to see the models you can use.",
+        "dshPurge": "DSH Purge",
+        "dshPurgeToggle": "DSH Purge toggle",
+        "dshPurgeActions": "DSH Purge actions",
+        "dshPurgeDesktopOnly": "Desktop only.",
+        "dshPurgeNotInstalled": "{{name}} {{version}} is not installed",
+        "dshPurgeNoOffer": "Not installed: no install offer yet (wait for the provider, or drop ~/.dsh/dsh-purge/offer.json).",
+        "dshPurgeLicense": "License: {{license}}",
+        "dshPurgeSteps": "Steps: {{steps}}",
+        "dshPurgeInstall": "Install locally"
       },
       "tool": {
         "exitCode": "exit {{value0}}",
@@ -22598,10 +22705,73 @@
         },
         "empty": {
           "title": "Start a chat with {{value0}}",
-          "subtitle": "Ask {{value0}} to inspect code, explain output, or make a change."
+          "subtitle": "Ask {{value0}} to inspect code, explain output, or make a change.",
+          "starters": {
+            "exploreTitle": "Map this workspace",
+            "exploreDesc": "Summarize key folders, modules, and entry points",
+            "explorePrompt": "Help me map out the directory structure and key entry points in this workspace.",
+            "reviewTitle": "Review current changes",
+            "reviewDesc": "Inspect uncommitted edits for bugs or edge cases",
+            "reviewPrompt": "Review my uncommitted changes on the current branch and highlight any risks or edge cases.",
+            "debugTitle": "Diagnose and fix a bug",
+            "debugDesc": "Trace root cause from logs or symptoms and patch it",
+            "debugPrompt": "Help me diagnose and fix this issue: ",
+            "explainTitle": "Explain code or output",
+            "explainDesc": "Break down complex logic, stack traces, or logs",
+            "explainPrompt": "Explain how this code or output works: "
+          },
+          "heatmap": {
+            "title": "Daily activity",
+            "summary": "{{days}} active days · Today {{today}} tok",
+            "noActivity": "No recorded activity yet",
+            "less": "Less",
+            "more": "More"
+          }
         }
       },
       "stop": "Stop the agent",
+      "composerMascot": {
+        "ariaLabel": "Interact with agent companion",
+        "pokeHint": "Click to say hi",
+        "listeningHint": "Listening…",
+        "workingHint": "Thinking hard…",
+        "codex": {
+          "0": "White Dragon standing by. What are we building?",
+          "1": "Paste a stack trace and I will trace the root cause.",
+          "2": "Type @ to pull files straight into context.",
+          "3": "Poke me again and I will write extra unit tests!"
+        },
+        "claude": {
+          "0": "Fox is ready to untangle architecture with you.",
+          "1": "Need a careful review or refactor? Say the word.",
+          "2": "Try / to open slash commands right from here.",
+          "3": "Headpat received! Fully charged."
+        },
+        "gemini": {
+          "0": "Starlight sprite is awake. Drop your ideas!",
+          "1": "Drag a screenshot in to inspect UI details together.",
+          "2": "Cross-file reasoning is my favorite warm-up.",
+          "3": "Starlight charged — ready to launch!"
+        },
+        "deepseek": {
+          "0": "Blue Whale surfaced. Deep reasoning ready.",
+          "1": "Bring on tricky algorithms or stubborn bugs.",
+          "2": "Deep breath — let us break it down step by step.",
+          "3": "Splash! Ready for a productive run."
+        },
+        "copilot": {
+          "0": "Co-pilot on deck, ready for takeoff.",
+          "1": "Use @ to mention files or / for commands.",
+          "2": "Stuck anywhere? Ask away.",
+          "3": "Copy that! Full power."
+        },
+        "prism": {
+          "0": "Prism buddy is ready whenever you are.",
+          "1": "Use @ to reference files or / for commands.",
+          "2": "Drop logs, code, or screenshots here.",
+          "3": "Boop received! Energy at 100%."
+        }
+      },
       "copyMessage": {
         "copied": "Copied",
         "copy": "Copy message"
@@ -23285,7 +23455,26 @@
         "titleCanContinueNow": "{{agent}} can continue now",
         "turnOnAutoContinue": "Auto-continue on reset"
       },
+      "usageRecovery": {
+        "autoStopped": "Automatic continuation stopped. Check the last response before continuing manually.",
+        "behavior": "When usage recovers",
+        "automatic": "Auto-continue on recovery",
+        "manual": "Continue manually",
+        "continueExplanation": "Check usage and continue where the task stopped.",
+        "waiting": "Continues only after available usage is confirmed. You can switch to manual at any time.",
+        "manualHint": "The task stays paused. Continue after usage recovers, or switch API or model first.",
+        "reserveTitle": "{{agent}} quota below 1%, paused",
+        "reserveSessionTitle": "{{agent}} 5-hour quota below 1%, paused",
+        "reserveWeeklyTitle": "{{agent}} weekly quota below 1%, paused",
+        "reserveExpectedReset": "Quota protection active · Resets around {{time}}",
+        "reserveTriggerReason": "Quota protection active to avoid exhausting remaining usage",
+        "switchModel": "Switch API or model",
+        "pausedTitle": "Paused at usage limit",
+        "expectedReset": "Resets around {{time}}",
+        "confirmRecovery": "Available usage must be confirmed before continuing"
+      },
       "usageLimitAutoContinue": {
+        "changeFailed": "Couldn't change automatic continuation. Try again.",
         "cancelFailed": "Couldn't cancel automatic continuation. Try again.",
         "scheduled": "Tavro will continue this chat at {{time}}."
       },
@@ -23322,7 +23511,11 @@
         "detachedCommit": "Commit {{head}} (not a branch)",
         "mainCheckout": "Main checkout",
         "turnWorking": "This chat's agent is working. Switch branches after its turn finishes.",
-        "worktree": "Worktree"
+        "worktree": "Worktree",
+        "cacheShort": "Cache {{tokens}}",
+        "cacheTooltip": "Cache read: {{tokens}}",
+        "cacheTooltipWithPercent": "Cache read: {{tokens}} ({{percent}}%)",
+        "speedTooltip": "Output: {{output}} tok in {{seconds}}s ({{speed}} tok/s)"
       },
       "creationChatNotOpened": "Your worktree is ready, but the chat could not open. Retry to open it with your message.",
       "fork": {
@@ -30893,6 +31086,7 @@
         "netlify": "Deploy sites and check their builds",
         "gitlab": "Read and update issues and merge requests",
         "context7": "Current docs and examples for code libraries",
+        "cua-driver": "Desktop and browser control; install Cua Driver on this host first",
         "atlassian": "Jira issues and Confluence pages",
         "notion": "Search, read and edit pages",
         "stripe": "Look up payments, customers and subscriptions",
@@ -32200,6 +32394,148 @@
       "quickSwitch": "Switch now",
       "quickSwitchDone": "Switched to an account with available quota.",
       "quickSwitchFailed": "Failed to switch account."
+    }
+  },
+  "muyu": {
+    "environmentCheck": {
+      "title": "Environment check",
+      "description": "Checks the proxy IP location, this computer's location services, time zone, region, system language and anonymous AI endpoint connectivity.",
+      "mainlandChina": "Mainland China",
+      "unavailableValue": "Unavailable",
+      "recheck": "Check again",
+      "checking": "Checking this computer's environment…",
+      "checkingStep": "Checking {{current}}/{{total}} · {{item}}…",
+      "routeManual": "Manual proxy {{address}}",
+      "routeSystem": "System proxy {{address}}",
+      "routeLocal": "Local proxy {{address}}",
+      "routeTunnel": "VPN tunnel ({{via}})",
+      "routeNoneBlocked": "No proxy found",
+      "routeDirect": "Direct connection",
+      "item": {
+        "proxyIp": "Proxy IP location",
+        "dnsLeak": "DNS leak check",
+        "locationServices": "Location services",
+        "timezone": "Time zone vs proxy IP",
+        "locationMatch": "Location data vs proxy IP",
+        "systemLanguage": "System language vs IP locale",
+        "aiConnectivity": "AI endpoint connectivity",
+        "ipStability": "IP stability"
+      },
+      "note": {
+        "mainlandChinaAndMismatch": "Mainland China signals found, and they disagree with the proxy IP.",
+        "mainlandChina": "Mainland China signals found. Adjust these before using AI services.",
+        "restrictedRegion": "This proxy region is restricted by Claude and similar AI services. Switch to a supported region.",
+        "datacenterIp": "A datacenter IP was detected. A static residential ISP node keeps Claude accounts stable long term.",
+        "clockSkew": "System clock is more than five minutes off network time, which can trigger auth failures or risk controls.",
+        "externalClaudeDesktop": "The official Claude desktop client is running outside this app, so its background traffic is not covered by this proxy.",
+        "noProxy": "No proxy or VPN detected. Turn on your proxy and check again.",
+        "aiRegionBlocked": "Some AI endpoints block the current proxy IP's region.",
+        "aiUnreachable": "This network path cannot reach some AI endpoints.",
+        "aiDnsLeak": "AI endpoint requests leak DNS: the resolver region differs from the proxy IP region.",
+        "aiDnsLeakMainland": "AI endpoint requests leak DNS: resolution comes from mainland China. Fix your proxy's DNS settings before using AI services.",
+        "mismatch": "Does not match the proxy IP location.",
+        "dnsMismatch": "DNS egress region differs from the proxy IP region. Route DNS and the proxy through the same region.",
+        "rotatingIp": "Different exit IPs appeared across consecutive connections. Rotating or load-balanced proxies raise AI account risk.",
+        "dualStackFlap": "Connections alternate between IPv4 and IPv6 exit addresses, which can look like rapid IP changes to AI services.",
+        "countryJump": "The exit IP region changed recently. Frequent cross-region jumps raise AI account ban risk.",
+        "frequentIpChange": "The exit IP changed frequently recently. Pin a single static node for stable AI access."
+      },
+      "badge": {
+        "checking": "Checking…",
+        "mainlandChina": "Mainland China",
+        "noProxy": "No proxy",
+        "regionBlocked": "Region blocked",
+        "datacenterIp": "Datacenter IP",
+        "clockSkew": "Clock skew",
+        "externalDesktop": "External client",
+        "aiConnectedCount": "{{passed}}/{{total}} reachable",
+        "mismatch": "Mismatch",
+        "unavailable": "Unavailable",
+        "enabled": "On",
+        "disabled": "Off",
+        "normal": "OK",
+        "matched": "Matched",
+        "dnsMismatch": "DNS mismatch",
+        "dnsLeak": "DNS leak",
+        "noDnsLeak": "No leak"
+      },
+      "aiStatus": {
+        "reachable": "Reachable",
+        "regionBlocked": "Region blocked",
+        "unreachable": "Unreachable"
+      },
+      "dnsMode": {
+        "muyuDoh": "App secure DNS",
+        "proxyApp": "Proxy app DNS",
+        "direct": "Local network DNS"
+      },
+      "state": {
+        "enabled": "Location services are on",
+        "disabled": "Location services are off"
+      },
+      "detail": {
+        "compare": "Local: {{local}} · Proxy IP: {{ip}}",
+        "aiAnonymous": "Anonymous connectivity probe · no user credentials or account data",
+        "aiDnsObserved": "{{base}} · DNS: {{dns}}"
+      },
+      "summary": {
+        "mainlandChinaTitle": "Mainland China signals detected",
+        "mainlandChinaBody": "Affected items: {{items}}. Mainland China signals in the network or system settings can trigger AI service risk controls.",
+        "warningTitle": "Environment or connectivity problems detected",
+        "warningBody": "Some checks did not pass. Use One-click fix or follow the guidance below.",
+        "partialTitle": "Some checks could not finish",
+        "partialBody": "Some checks returned no result. Follow the guidance below and check again.",
+        "passTitle": "All checks passed",
+        "passBody": "No mainland China signals, AI endpoints are reachable, and this computer matches the proxy IP."
+      },
+      "oneClickFix": "One-click fix",
+      "fixing": "Fixing…",
+      "fixCancelled": "Administrator approval was cancelled, so the time zone was not changed. Use One-click fix again or change it in System Settings.",
+      "restartHint": "The preferred system language changed; other apps pick it up the next time they open.",
+      "action": {
+        "openNetwork": "Open network settings",
+        "openLocation": "Open location settings",
+        "openTimezone": "Open date & time",
+        "openRegion": "Open region settings",
+        "openLanguage": "Open language settings"
+      },
+      "guide": {
+        "proxyNoProxy": "Turn on a proxy or VPN (Clash, Surge, V2Ray…) and pick a non-mainland node, or enter a manual proxy in network settings, then check again.",
+        "proxyMainland": "The proxy IP is in mainland China. Switch the node to a non-mainland region (United States, Singapore, Japan, Taiwan…), then check again.",
+        "proxyRestrictedRegion": "The proxy IP region (Hong Kong, Macau, Russia…) is not supported by Claude. Switch to the United States, Singapore, Japan or Taiwan, then check again.",
+        "proxyDatacenterIp": "Shared cloud datacenter IPs carry higher ban risk. Bind a static residential ISP node, or give Claude a fixed single-node proxy port.",
+        "proxyUnreachable": "The proxy IP location could not be identified right now (the lookup service may be down). This does not block networking; check again or continue.",
+        "locationMac": "Open System Settings → Privacy & Security → Location Services, turn location services off, then check again.",
+        "locationWin": "Use One-click fix above, or open Windows Settings → Privacy & security → Location and turn location services off.",
+        "locationLinux": "Use One-click fix above, or turn location services off in Settings → Privacy.",
+        "locationGeoMismatch": "Turn off this computer's location services so its coordinates stop conflicting with the proxy IP, then check again.",
+        "clockSkew": "Open Date & Time settings and enable automatic network time (NTP), then check again.",
+        "timezoneAuto": "Use One-click fix to set this computer's time zone to {{timezone}} (administrator approval may be needed), or change it in Date & Time.",
+        "timezoneManual": "Connect to a non-mainland proxy IP first, or set the time zone in Date & Time to a non-mainland zone that matches the proxy IP.",
+        "regionAuto": "Use One-click fix to set this computer's region to {{region}}, or change it in Language & Region.",
+        "regionManual": "Connect to a non-mainland proxy IP first, or set the region in Language & Region to match the proxy IP.",
+        "languageAuto": "Use One-click fix to make {{language}} the preferred system language, or move it to the top in Language & Region.",
+        "languageWinTarget": "Open Windows Settings → Time & language → Language & region, set the Windows display language to {{language}}, sign out and back in, then check again.",
+        "languageManual": "Connect to a non-mainland proxy IP first, or set the preferred system language to the proxy IP's local language.",
+        "externalClaudeDesktop": "Quit the standalone official Claude desktop client while using this app, so its background requests cannot bypass the proxy and shift the exit IP.",
+        "aiRegionBlocked": "{{providers}} block the current proxy IP region. Switch the node to a supported region (United States, Singapore, Japan…), then check again.",
+        "aiUnreachable": "This network path cannot reach {{providers}}. Check that the proxy node works or change the proxy in network settings, then check again.",
+        "proxyDnsMismatch": "The DNS egress and the connection egress resolve to different countries (for example connection in the US, DNS in Singapore). Point the proxy's default node and DNS at the same region, then check again.",
+        "aiDnsLeak": "DNS for AI endpoints is resolved from a different or restricted region. Route the proxy's default node and DNS through the same supported non-mainland node (or enable global mode / disable local DNS fallback), then check again.",
+        "dnsUnavailable": "The DNS egress region could not be measured (the lookup service may be down). Check the proxy connection and check again.",
+        "ipStabilityRotating": "Disable load balancing or URL-Test switching in your proxy app and pin a single static node, or bind a fixed dedicated proxy in network settings.",
+        "ipStabilityDualStack": "Disable IPv6 on the proxy node (or force IPv4-only egress) so connections stop alternating between IPv4 and IPv6 addresses.",
+        "ipStabilityCountryJump": "Stay on a fixed node in one region while using AI services. After switching to a stable node you can reset the IP stability history in network settings.",
+        "ipStabilityFrequent": "Avoid switching nodes or using rotating networks. Once a single static node is pinned you can reset the IP stability history in network settings.",
+        "ipStabilityUnavailable": "Consecutive connection sampling could not read the exit IP. Check the proxy connection and try again."
+      },
+      "modal": {
+        "startupDescription": "Startup pre-check (nothing calls the backend before you confirm). Enter once every item is free of mainland China signals and the checks pass.",
+        "enterMuyu": "Enter",
+        "continueAnyway": "Continue anyway",
+        "skipNextLaunch": "Do not check on next launch",
+        "close": "Close"
+      }
     }
   }
 }

@@ -1,0 +1,13 @@
+{
+  "operation": "registered-for-next-build",
+  "server": {
+    "agentsOff": [],
+    "workspaces": { "later": true, "on": [], "off": [] },
+    "sharedProcess": false,
+    "id": "95b3df19-9fc2-4fc3-9ce0-198d629ebbbc",
+    "name": "cua-driver",
+    "detail": "/Applications/CuaDriver.app/Contents/MacOS/cua-driver mcp",
+    "transport": "command",
+    "remote": false
+  }
+}

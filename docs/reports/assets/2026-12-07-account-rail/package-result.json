@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "app": "/Users/dragonfly/codeproject/Tavro/.dravion/account-rail/package/mac-arm64/Tavro.app",
+  "notarized": false,
+  "version": "1.4.214-local.1796573334002.da337b1a0415",
+  "signing": {
+    "version": 1,
+    "sha1": "A77F94A409470DB39D17639678DDAC3DB1BE6FDE",
+    "name": "Apple Development: 8615085084938 (AMS33SRKPH)",
+    "teamId": "GLW4LC32UW",
+    "requirement": "identifier \"com.stablyai.tavro\" and anchor apple generic and certificate leaf[subject.CN] = \"Apple Development: 8615085084938 (AMS33SRKPH)\" and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */",
+    "cdhash": "d672017e09039f1463767fcec36c6bdc5d23e544"
+  },
+  "architecture": "arm64",
+  "rendererAssetsMatchFrozenBuild": true,
+  "iconLicenses": {
+    "LICENSE": "add9d7531d1b21646317a8958e38fc727506fa39d24bdecb44154d943c82753a",
+    "NOTICE": "d8baf9115cb0ee9c72594365c056181376ac7d3e9c63403acf58ea1b77073536"
+  },
+  "packagedContent": {
+    "counts": {
+      "out/main": 475,
+      "out/preload": 1,
+      "out/renderer": 1741,
+      "out/cli": 465,
+      "out/shared": 4042,
+      "out/mobile-web": 363,
+      "resources/licenses": 5
+    },
+    "manifest": "build-manifest.json",
+    "productSourcesUnchanged": true
+  },
+  "appAsarSha256": "a109cf3cd06001a4632fe8aa50a79225cdd9d084170173e6e62214831617aefe"
+}

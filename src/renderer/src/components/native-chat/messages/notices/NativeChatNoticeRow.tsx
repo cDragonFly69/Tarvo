@@ -38,13 +38,11 @@ import {
 } from '../../../../../../shared/bots/bot-context-note'
 import { NativeChatDividerRow } from '../../NativeChatDividerRow'
 import { agentSessionRestartNoteText } from './agent-session-restart-note-text'
+import { NativeChatModelSelectionNotice } from './NativeChatModelSelectionNotice'
 import * as Details from '../diagnostics/NativeChatProviderDetails'
 import { NativeChatSetupButton } from '../../host-access/NativeChatSetupButton'
-import {
-  isNativeChatFailureRowResolved,
-  isNativeChatSetupFailureKind,
-  useNativeChatHostSetupView
-} from '../../host-access/native-chat-host-setup'
+import { isNativeChatSetupFailureKind } from '../../host-access/native-chat-host-setup'
+import { NativeChatSetupFailureRow } from './NativeChatSetupFailureRow'
 import { agentSessionFailureDetailText } from '../../../../../../shared/agent-session/failures/agent-session-failure-quoted-detail'
 import { readWholeAgentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureSentence } from '../../../../../../shared/agent-session/failures/agent-session-failure-words'
@@ -121,6 +119,9 @@ export function NativeChatNoticeRow({
     )
   }
   const look = nativeChatNoticeLook(block)
+  if (look.kind === 'model-selection') {
+    return <NativeChatModelSelectionNotice selection={look.selection} />
+  }
   if (look.kind === 'forked-from') {
     return <NativeChatForkedFromRow look={look} />
   }
@@ -319,7 +320,10 @@ export function NativeChatNoticeRow({
             )
           : (agentSessionRestartNoteText(block.text, t) ?? agentSessionGoalControlWords(block.text))
   const failureDetail = agentSessionFailureDetailText(failure)
-  if (block.tavroStop === undefined && failure?.kind === 'usageLimitReached') {
+  if (
+    block.tavroStop === undefined &&
+    (failure?.kind === 'usageLimitReached' || failure?.kind === 'usageReserveReached')
+  ) {
     return (
       <NativeChatUsageLimitRow
         block={block}
@@ -403,15 +407,4 @@ export function NativeChatNoticeRow({
   ) : (
     row(false)
   )
-}
-
-/** A setup failure a later successful turn resolved reads as history: muted, with no action. */
-function NativeChatSetupFailureRow({
-  rowId,
-  row
-}: {
-  rowId: string | undefined
-  row: (resolved: boolean) => React.JSX.Element
-}): React.JSX.Element {
-  return row(isNativeChatFailureRowResolved(useNativeChatHostSetupView(), rowId))
 }

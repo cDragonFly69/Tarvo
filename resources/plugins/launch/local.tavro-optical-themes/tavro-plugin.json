@@ -1,0 +1,37 @@
+{
+  "manifestVersion": 2,
+  "id": "optical-studio",
+  "name": "Tavro Optical Themes",
+  "version": "1.0.0",
+  "execution": "data",
+  "description": "Four original quiet optical palettes with local geometric wallpapers for Tavro.",
+  "license": "MIT",
+  "engines": {
+    "tavro": ">=1.4.246"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "slate-night",
+        "title": "Optical · Slate Night",
+        "path": "themes/slate-night.json"
+      },
+      {
+        "id": "ember-night",
+        "title": "Optical · Ember Night",
+        "path": "themes/ember-night.json"
+      },
+      {
+        "id": "frost-day",
+        "title": "Optical · Frost Day",
+        "path": "themes/frost-day.json"
+      },
+      {
+        "id": "linen-day",
+        "title": "Optical · Linen Day",
+        "path": "themes/linen-day.json"
+      }
+    ]
+  },
+  "capabilities": []
+}

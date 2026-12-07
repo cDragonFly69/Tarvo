@@ -1,0 +1,30 @@
+Command: python3 docs/reports/assets/2026-12-01-model-picker-fidelity/verify-package.py .cache/google-avatar-app-install/package/mac-arm64/Tavro.app docs/reports/assets/2026-12-06-google-avatar-app-install
+{
+  "startedUtc": "2026-12-06T09:50:56.115670+00:00",
+  "finishedUtc": "2026-12-06T09:50:58.686492+00:00",
+  "command": [
+    "python3",
+    "docs/reports/assets/2026-12-01-model-picker-fidelity/verify-package.py",
+    ".cache/google-avatar-app-install/package/mac-arm64/Tavro.app",
+    "docs/reports/assets/2026-12-06-google-avatar-app-install"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Tavro",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "DEVELOPER_DIR": "/Applications/Xcode.app/Contents/Developer"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 180,
+  "elapsedSeconds": 2.571,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+{"passed": true, "app": "/Users/dragonfly/codeproject/Tavro/.cache/google-avatar-app-install/package/mac-arm64/Tavro.app", "notarized": false, "version": "1.4.214-local.1796550460151.da337b1a0415", "signing": {"version": 1, "sha1": "A77F94A409470DB39D17639678DDAC3DB1BE6FDE", "name": "Apple Development: 8615085084938 (AMS33SRKPH)", "teamId": "GLW4LC32UW", "requirement": "identifier \"com.stablyai.tavro\" and anchor apple generic and certificate leaf[subject.CN] = \"Apple Development: 8615085084938 (AMS33SRKPH)\" and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */", "cdhash": "bf66ebcb569ba132332195bdae6dbf8c08a3c8c7"}, "architecture": "arm64", "rendererAssetsMatchFrozenBuild": true, "iconLicenses": {"LICENSE": "add9d7531d1b21646317a8958e38fc727506fa39d24bdecb44154d943c82753a", "NOTICE": "d8baf9115cb0ee9c72594365c056181376ac7d3e9c63403acf58ea1b77073536"}, "packagedContent": {"counts": {"out/main": 474, "out/preload": 1, "out/renderer": 1741, "out/cli": 465, "out/shared": 4047, "out/mobile-web": 363, "resources/licenses": 5}, "manifest": "build-manifest.json", "productSourcesUnchanged": true}, "appAsarSha256": "d961cd033bde8944fa9968986e776bb3a8b458e6c9b262f112ffd765b34f7cc9"}
+

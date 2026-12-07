@@ -1,0 +1,132 @@
+{
+  "syntheticData": true,
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "deviceScaleFactor": 2,
+  "checks": [
+    {
+      "fixture": "quotaHover",
+      "theme": "light",
+      "provider": "antigravity",
+      "brandOutside": true,
+      "avatarInsideOnly": true,
+      "closesAfterLeave": true,
+      "clip": {
+        "x": 48,
+        "y": 48,
+        "width": 386,
+        "height": 416
+      },
+      "screenshot": "quotaHover.antigravity.light.png"
+    },
+    {
+      "fixture": "quotaHover",
+      "theme": "light",
+      "provider": "codex",
+      "brandOutside": true,
+      "avatarInsideOnly": true,
+      "closesAfterLeave": true,
+      "clip": {
+        "x": 48,
+        "y": 252,
+        "width": 386,
+        "height": 212
+      },
+      "screenshot": "quotaHover.codex.light.png"
+    },
+    {
+      "fixture": "quotaHover",
+      "theme": "dark",
+      "provider": "antigravity",
+      "brandOutside": true,
+      "avatarInsideOnly": true,
+      "closesAfterLeave": true,
+      "clip": {
+        "x": 48,
+        "y": 48,
+        "width": 386,
+        "height": 416
+      },
+      "screenshot": "quotaHover.antigravity.dark.png"
+    },
+    {
+      "fixture": "quotaHover",
+      "theme": "dark",
+      "provider": "codex",
+      "brandOutside": true,
+      "avatarInsideOnly": true,
+      "closesAfterLeave": true,
+      "clip": {
+        "x": 48,
+        "y": 252,
+        "width": 386,
+        "height": 212
+      },
+      "screenshot": "quotaHover.codex.dark.png"
+    },
+    {
+      "fixture": "quotaHoverHorizontal",
+      "theme": "light",
+      "provider": "antigravity",
+      "brandOutside": true,
+      "avatarInsideOnly": true,
+      "closesAfterLeave": true,
+      "clip": {
+        "x": 0,
+        "y": 54,
+        "width": 336,
+        "height": 410
+      },
+      "screenshot": "quotaHoverHorizontal.antigravity.light.png"
+    },
+    {
+      "fixture": "quotaHoverHorizontal",
+      "theme": "light",
+      "provider": "codex",
+      "brandOutside": true,
+      "avatarInsideOnly": true,
+      "closesAfterLeave": true,
+      "clip": {
+        "x": 0,
+        "y": 210,
+        "width": 336,
+        "height": 254
+      },
+      "screenshot": "quotaHoverHorizontal.codex.light.png"
+    },
+    {
+      "fixture": "quotaHoverHorizontal",
+      "theme": "dark",
+      "provider": "antigravity",
+      "brandOutside": true,
+      "avatarInsideOnly": true,
+      "closesAfterLeave": true,
+      "clip": {
+        "x": 0,
+        "y": 54,
+        "width": 336,
+        "height": 410
+      },
+      "screenshot": "quotaHoverHorizontal.antigravity.dark.png"
+    },
+    {
+      "fixture": "quotaHoverHorizontal",
+      "theme": "dark",
+      "provider": "codex",
+      "brandOutside": true,
+      "avatarInsideOnly": true,
+      "closesAfterLeave": true,
+      "clip": {
+        "x": 0,
+        "y": 210,
+        "width": 336,
+        "height": 254
+      },
+      "screenshot": "quotaHoverHorizontal.codex.dark.png"
+    }
+  ],
+  "browserClosed": true,
+  "ownedFixtureServerClosed": true
+}

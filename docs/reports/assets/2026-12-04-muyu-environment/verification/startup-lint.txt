@@ -1,0 +1,70 @@
+Command: pnpm exec oxlint src/shared/settings/global-settings-types.ts src/main/ipc/settings/renderer-settings-update.ts src/renderer/src/components/agent-environment/AgentEnvironmentStartup.tsx src/renderer/src/components/agent-environment/AgentEnvironmentSheet.tsx src/renderer/src/components/agent-environment/use-agent-environment.ts src/renderer/src/App.tsx
+{
+  "startedUtc": "2026-12-04T15:15:04.496816+00:00",
+  "finishedUtc": "2026-12-04T15:15:04.681499+00:00",
+  "command": [
+    "pnpm",
+    "exec",
+    "oxlint",
+    "src/shared/settings/global-settings-types.ts",
+    "src/main/ipc/settings/renderer-settings-update.ts",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentStartup.tsx",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentSheet.tsx",
+    "src/renderer/src/components/agent-environment/use-agent-environment.ts",
+    "src/renderer/src/App.tsx"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 0.185,
+  "exitCode": 1,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+src/shared/settings/global-settings-types.ts:510:2: error eslint(max-lines): File has too many lines (301). help: Maximum allowed is 300.
+
+
+Latest source verification:
+Command: pnpm exec oxlint src/shared/settings/global-settings-base.ts src/shared/agent-environment/agent-environment-types.ts src/main/ipc/settings/renderer-settings-update.ts src/renderer/src/components/agent-environment/AgentEnvironmentStartup.tsx src/renderer/src/components/agent-environment/AgentEnvironmentSheet.tsx src/renderer/src/components/agent-environment/use-agent-environment.ts src/renderer/src/App.tsx
+{
+  "startedUtc": "2026-12-04T15:15:39.740827+00:00",
+  "finishedUtc": "2026-12-04T15:15:39.878404+00:00",
+  "command": [
+    "pnpm",
+    "exec",
+    "oxlint",
+    "src/shared/settings/global-settings-base.ts",
+    "src/shared/agent-environment/agent-environment-types.ts",
+    "src/main/ipc/settings/renderer-settings-update.ts",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentStartup.tsx",
+    "src/renderer/src/components/agent-environment/AgentEnvironmentSheet.tsx",
+    "src/renderer/src/components/agent-environment/use-agent-environment.ts",
+    "src/renderer/src/App.tsx"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 0.138,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+

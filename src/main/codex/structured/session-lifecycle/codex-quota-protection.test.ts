@@ -1,0 +1,239 @@
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { describe, expect, it } from 'vitest'
+import { CodexQuotaProtection } from './codex-quota-protection'
+import type { CodexSession } from './codex-structured-session-state'
+import { CodexPromptRegistry } from '../prompts/codex-prompt-registry'
+import { createCodexDispatchEchoes } from '../turns/codex-structured-dispatch-echo'
+import { createCodexTurnOpenWaits } from '../turns/codex-structured-turn-open-wait'
+import { CodexBackgroundTaskTracker } from '../background-work/codex-background-task-tracker'
+import { CodexSubagentExecutions } from '../background-work/codex-subagent-executions'
+import { createCodexJournalTranslator } from '../journal/codex-structured-journal-translation'
+import { agentJournalItemKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
+import type { AgentJournalRenderItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import { latestNativeChatPausedTurn } from '../../../../shared/native-chat/transcript/continuation/native-chat-paused-turn'
+import { latestNativeChatUsageLimitCut } from '../../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
+
+function provider(home: string, quota: { used: number }) {
+  const executions = new CodexSubagentExecutions()
+  const tracker = new CodexBackgroundTaskTracker('root', executions)
+  const state = {
+    goal: 'active',
+    running: new Set(['root']),
+    refuseInterrupt: false,
+    beforeInterrupt: async () => {}
+  }
+  const report = () => ({
+    rateLimits: {
+      primary: {
+        usedPercent: quota.used,
+        windowDurationMins: 300,
+        resetsAt: Date.now() / 1000 + 18000
+      }
+    }
+  })
+  const session: CodexSession = {
+    codexHome: join(tmpdir(), 'quota-reserve-test', home),
+    ended: false,
+    fence: 1,
+    acquisitionGeneration: 'test',
+    threadId: 'root',
+    authentication: 'official',
+    options: new Map(),
+    reportedOptions: {},
+    activeTurnIds: new Set(['root-turn']),
+    abortedTurnIds: new Set(),
+    turnOpenWaits: createCodexTurnOpenWaits(),
+    prompts: new CodexPromptRegistry(),
+    dispatchEchoes: createCodexDispatchEchoes(),
+    translator: null,
+    backgroundTasks: tracker,
+    connection: {
+      pid: undefined,
+      closed: false,
+      notify: () => {},
+      respond: () => {},
+      respondWithError: () => {},
+      close: async () => true,
+      request: async (method, params) => {
+        if (method === 'account/read') {
+          return { account: { type: 'chatgpt' } }
+        }
+        if (method === 'account/rateLimits/read') {
+          return report()
+        }
+        if (method === 'thread/goal/get') {
+          return { goal: { status: state.goal } }
+        }
+        if (method === 'thread/goal/set') {
+          state.goal = String(params?.status)
+          return {}
+        }
+        if (method === 'turn/interrupt') {
+          await state.beforeInterrupt()
+          if (state.refuseInterrupt) {
+            throw new Error('provider unavailable')
+          }
+          const threadId = String(params?.threadId)
+          state.running.delete(threadId)
+          if (threadId === 'root') {
+            session.activeTurnIds?.clear()
+          }
+          tracker.observe({
+            method: 'turn/completed',
+            threadId,
+            params: { turn: { id: params?.turnId, status: 'interrupted' } }
+          })
+          tracker.publishChildWork()
+          return {}
+        }
+        throw new Error(`Unexpected RPC ${method}`)
+      }
+    },
+    forceCloseUnexpected: async () => {
+      session.ended = true
+      state.running.clear()
+      tracker.clear()
+      return true
+    }
+  }
+  const addChild = (threadId: string) => {
+    state.running.add(threadId)
+    executions.register(threadId, 'Child task', 'root')
+    tracker.observe({
+      method: 'turn/started',
+      threadId,
+      params: { turn: { id: `${threadId}-turn` } }
+    })
+    tracker.publishChildWork()
+  }
+  return { session, state, report, addChild }
+}
+
+describe('quota pause ownership', () => {
+  it('offers a reserve continuation only after the original turn has ended', () => {
+    const rows = new Map<string, AgentJournalRenderItem>()
+    const translator = createCodexJournalTranslator({
+      sessionId: 'session',
+      primaryThreadId: () => 'root',
+      sink: {
+        appendItem: (identity, body, options) => {
+          const itemId = agentJournalItemKey(identity)
+          const prior = rows.get(itemId)
+          rows.set(itemId, {
+            itemId,
+            body,
+            revision: (prior?.revision ?? 0) + 1,
+            sequence: prior?.sequence ?? rows.size + 1,
+            observedAt: Date.now(),
+            turnScope: options?.turnScope
+          })
+        },
+        appendTombstone: () => {},
+        publish: () => {}
+      }
+    })
+    const send = (method: string, status: string) =>
+      translator.handle({
+        type: 'notification',
+        sessionId: 'session',
+        threadId: 'root',
+        method,
+        params: { threadId: 'root', turn: { id: 'turn', status } }
+      })
+    send('turn/started', 'inProgress')
+    translator.quotaReserveReached?.('root', 'turn', { window: 'weekly' })
+    expect(latestNativeChatPausedTurn([...rows.values()], [])).toBeNull()
+    expect(latestNativeChatUsageLimitCut([...rows.values()], [])).toBeNull()
+    send('turn/completed', 'interrupted')
+    expect(latestNativeChatPausedTurn([...rows.values()], [])).toBe(
+      'legacy:codex:session:turn-lifecycle%3Aturn'
+    )
+    expect(latestNativeChatUsageLimitCut([...rows.values()], [])).toMatchObject({
+      turnItemId: 'legacy:codex:session:turn-lifecycle%3Aturn',
+      reserve: true
+    })
+    translator.dispose()
+  })
+  it('pauses every session on the same account, including goals and children, without affecting another account', async () => {
+    const quota = { used: 20 }
+    const first = provider('account-a', quota)
+    const sibling = provider('account-a', quota)
+    const other = provider('account-b', { used: 20 })
+    first.addChild('child')
+    const sessions = new Map([
+      ['first', first.session],
+      ['sibling', sibling.session],
+      ['other', other.session]
+    ])
+    const protection = new CodexQuotaProtection(sessions, {})
+    await Promise.all([...sessions.keys()].map((id) => protection.prepare(id)))
+    quota.used = 99
+    protection.observe('first', first.session, 'account/rateLimits/updated', first.report())
+    const result = await protection.prepare('first')
+    await protection.prepare('sibling')
+    expect(result?.rejection.kind).toBe('usageReserveReached')
+    expect(first.state.running.size).toBe(0)
+    expect(sibling.state.running.size).toBe(0)
+    expect(first.state.goal).toBe('paused')
+    expect(sibling.state.goal).toBe('paused')
+    expect(other.state.running.has('root')).toBe(true)
+    expect(other.state.goal).toBe('active')
+  })
+
+  it('catches a child created during interruption and closes an unresponsive provider', async () => {
+    const quota = { used: 20 }
+    const host = provider('account', quota)
+    const protection = new CodexQuotaProtection(new Map([['session', host.session]]), {})
+    await protection.prepare('session')
+    let spawned = false
+    host.state.beforeInterrupt = async () => {
+      if (!spawned) {
+        spawned = true
+        host.addChild('late-child')
+        protection.reconcile('session', host.session, 'turn/started')
+      }
+    }
+    quota.used = 99
+    protection.observe('session', host.session, 'account/rateLimits/updated', host.report())
+    await protection.prepare('session')
+    expect(host.state.running.size).toBe(0)
+    expect(host.session.ended).toBe(false)
+
+    const broken = provider('broken', { used: 99 })
+    broken.state.refuseInterrupt = true
+    const brokenProtection = new CodexQuotaProtection(new Map([['broken', broken.session]]), {})
+    brokenProtection.observe(
+      'broken',
+      broken.session,
+      'account/rateLimits/updated',
+      broken.report()
+    )
+    await brokenProtection.prepare('broken')
+    expect(broken.session.ended).toBe(true)
+    expect(broken.state.running.size).toBe(0)
+  })
+
+  it('never pauses an API route or automatically reactivates a goal after quota recovery', async () => {
+    const quota = { used: 99 }
+    const official = provider('official', quota)
+    const api = provider('official', quota)
+    api.session.authentication = 'api'
+    const protection = new CodexQuotaProtection(
+      new Map([
+        ['official', official.session],
+        ['api', api.session]
+      ]),
+      {}
+    )
+    await protection.prepare('official')
+    await protection.prepare('official')
+    expect(official.state.goal).toBe('paused')
+    expect(api.state.goal).toBe('active')
+    expect(api.state.running.has('root')).toBe(true)
+    quota.used = 0
+    expect(await protection.prepare('official')).toBeNull()
+    expect(official.state.goal).toBe('paused')
+    expect(official.state.running.size).toBe(0)
+  })
+})

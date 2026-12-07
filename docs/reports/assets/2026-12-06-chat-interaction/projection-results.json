@@ -1,0 +1,84 @@
+{
+  "node": "v24.22.3",
+  "historyRows": 8192,
+  "baseline": {
+    "updates": 100,
+    "historyRowsProjected": 819200,
+    "medianMs": 1.1980839999999944,
+    "p95Ms": 1.7645829999999592,
+    "outputHash": "b9abfdd9c73ff81ea05ab27cac8202e4b9705abfdfc5f373c6ff48e234c40d89"
+  },
+  "changed": {
+    "updates": 100,
+    "historyRowsProjected": 0,
+    "medianMs": 0.01958399999989524,
+    "p95Ms": 0.054416000000060194,
+    "outputHash": "b9abfdd9c73ff81ea05ab27cac8202e4b9705abfdfc5f373c6ff48e234c40d89"
+  },
+  "identicalOutput": true,
+  "cases": [
+    {
+      "name": "initial history",
+      "outputHash": "c3745a6d2b5f52be03c6d96a8a4c7f63a755fa0955f0d893ab7ced5901a1bc3a"
+    },
+    {
+      "name": "sending echo",
+      "outputHash": "9828fe7025912fd26583b92b2b0d05573ef4c014b14e4c2181887965420c67c0"
+    },
+    {
+      "name": "send metadata only",
+      "outputHash": "9828fe7025912fd26583b92b2b0d05573ef4c014b14e4c2181887965420c67c0"
+    },
+    {
+      "name": "unconfirmed echo",
+      "outputHash": "9828fe7025912fd26583b92b2b0d05573ef4c014b14e4c2181887965420c67c0"
+    },
+    {
+      "name": "recorded echo",
+      "outputHash": "f78e94745767db592050e3a1521a83f0cf4bb7769c7b1b7a306e293192b30fa2"
+    },
+    {
+      "name": "send during stop",
+      "outputHash": "22e22d0126a6e204372e471ef22d9590e7a371a01f177fa433c8b7c2f713b2be"
+    },
+    {
+      "name": "before append",
+      "outputHash": "9828fe7025912fd26583b92b2b0d05573ef4c014b14e4c2181887965420c67c0"
+    },
+    {
+      "name": "independent appended row",
+      "outputHash": "0052e94931842e7f3c7f25681b163defba20350db69ee95abc5c5810fcca763d"
+    },
+    {
+      "name": "echo update after incremental append",
+      "outputHash": "0c94a71d821546ccdcd7d1742309e62c71cf564fd72558d462ee3504598fcdd7"
+    },
+    {
+      "name": "host publication supersedes echo",
+      "outputHash": "9142495854e0abf416e50b986fd70b72c933709044847aa8c82e4c22b29bc281"
+    },
+    {
+      "name": "host pending metadata update",
+      "outputHash": "9142495854e0abf416e50b986fd70b72c933709044847aa8c82e4c22b29bc281"
+    },
+    {
+      "name": "known rejection",
+      "outputHash": "76fac6bf77cd63addb818257689ab4086e316f0e653697f6221cadf6727ff17b"
+    },
+    {
+      "name": "withdraw rejected echo",
+      "outputHash": "76fac6bf77cd63addb818257689ab4086e316f0e653697f6221cadf6727ff17b"
+    }
+  ],
+  "stopAcknowledgementGap": "passed",
+  "sources": {
+    "structured-agent-session-message-stream.ts": {
+      "baselineSha256": "048d5d91d8082d18d74c69c9d1923856a1b20fa41219072870c16556f5961013",
+      "changedSha256": "bd97c8040578d6fa4e833dd5ff1fbdfa9072784d4129ddab5a5dd9c46925d453"
+    },
+    "structured-agent-session-message-projection.ts": {
+      "baselineSha256": "c49de409316f4e0721e38786469194fe94eca1fa40eefce427dc541ac1c33720",
+      "changedSha256": "4603ad7cf3343b92f2100f0fb49d8bb9bb23cd35ce141246f943410746ba6131"
+    }
+  }
+}

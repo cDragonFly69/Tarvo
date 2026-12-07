@@ -1,0 +1,65 @@
+{
+  "at": "2026-12-04T03:28:30.432625+00:00",
+  "isolatedDirectoriesRemoved": 4,
+  "temporaryCredentialsRemoved": true,
+  "clientWindowsAndDaemonsClosed": true,
+  "systemConfigAndAuthUnchanged": true,
+  "sourceRefreshCredentialsPreserved": true,
+  "scopedChecks": [
+    {
+      "kind": "cli-runtime",
+      "credentialsMatchSource": {
+        "refresh_token": true,
+        "id_token": true
+      },
+      "openFiles": {
+        "command": "lsof -t +D <isolated-root>",
+        "exitCode": 1,
+        "reportedPids": []
+      },
+      "removed": true
+    },
+    {
+      "kind": "tavro-client-profile",
+      "credentialsMatchSource": {
+        "refresh_token": true,
+        "id_token": true
+      },
+      "openFiles": {
+        "command": "lsof -t +D <isolated-root>",
+        "exitCode": 1,
+        "reportedPids": []
+      },
+      "removed": true
+    },
+    {
+      "kind": "tavro-client-profile",
+      "credentialsMatchSource": {
+        "refresh_token": true,
+        "id_token": true
+      },
+      "openFiles": {
+        "command": "lsof -t +D <isolated-root>",
+        "exitCode": 1,
+        "reportedPids": []
+      },
+      "removed": true
+    },
+    {
+      "kind": "tavro-client-profile",
+      "credentialsMatchSource": {
+        "refresh_token": true,
+        "id_token": true
+      },
+      "openFiles": {
+        "command": "lsof -t +D <isolated-root>",
+        "exitCode": 1,
+        "reportedPids": []
+      },
+      "removed": true
+    }
+  ],
+  "codexAppUiNotModified": true,
+  "subagentModelRequests": 0,
+  "browserTabsStarted": 0
+}

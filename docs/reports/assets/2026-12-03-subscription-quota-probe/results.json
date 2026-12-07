@@ -1,0 +1,1052 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-12-03T15:43:12.589Z",
+  "finishedAt": "2026-12-03T15:46:42.044Z",
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "scope": "Two native CLI binaries with one shared synthetic seed; no App UI comparison. Account-wide integer quota readings cannot attribute concurrent usage or sub-percentage changes.",
+  "responseCount": 8,
+  "usage": {
+    "input_tokens": 104082,
+    "cached_input_tokens": 37760,
+    "output_tokens": 1075,
+    "reasoning_output_tokens": 0,
+    "uncached_input_tokens": 66322
+  },
+  "experimentalAutoCompactLimit": 11133,
+  "observations": [
+    {
+      "label": "seed",
+      "before": {
+        "at": "2026-12-03T15:43:15.433Z",
+        "plan": "plus",
+        "allowed": true,
+        "primary": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 18000,
+          "reset_at": 1796330595
+        },
+        "secondary": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 581017,
+          "reset_at": 1796893611
+        }
+      },
+      "immediate": {
+        "at": "2026-12-03T15:43:38.271Z",
+        "plan": "plus",
+        "allowed": true,
+        "primary": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 17994,
+          "reset_at": 1796330611
+        },
+        "secondary": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 580994,
+          "reset_at": 1796893612
+        }
+      },
+      "settled": {
+        "at": "2026-12-03T15:43:54.602Z",
+        "plan": "plus",
+        "allowed": true,
+        "primary": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 17978,
+          "reset_at": 1796330611
+        },
+        "secondary": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 580978,
+          "reset_at": 1796893611
+        }
+      },
+      "valid": true,
+      "runtime": {
+        "version": "0.173.0",
+        "provider": "openai",
+        "originator": "codex_exec",
+        "model": "gpt-6-luna",
+        "effort": "low",
+        "contextWindow": 258400
+      },
+      "startedAt": "2026-12-03T15:43:15.434Z",
+      "finishedAt": "2026-12-03T15:43:36.558Z",
+      "answer": "I’ll read only `dossier.txt` in one shell command and then reply with the requested acknowledgment.\nREADY",
+      "score": null,
+      "requests": [
+        {
+          "responseId": "resp_07bd4dca80bcc8ea016b118e21f3d887d0a6a64b27da29260d",
+          "usage": {
+            "input_tokens": 11109,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 63,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 11172
+          }
+        },
+        {
+          "responseId": "resp_07bd4dca80bcc8ea016b118e24524487d0950d32a79a822f80",
+          "usage": {
+            "input_tokens": 13917,
+            "cached_input_tokens": 10880,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 5,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 13922
+          }
+        }
+      ],
+      "compactions": []
+    },
+    {
+      "label": "0-intact",
+      "before": {
+        "at": "2026-12-03T15:43:55.470Z",
+        "plan": "plus",
+        "allowed": true,
+        "primary": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 17977,
+          "reset_at": 1796330611
+        },
+        "secondary": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 580977,
+          "reset_at": 1796893611
+        }
+      },
+      "immediate": {
+        "at": "2026-12-03T15:44:23.131Z",
+        "plan": "plus",
+        "allowed": true,
+        "primary": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 17949,
+          "reset_at": 1796330611
+        },
+        "secondary": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 580949,
+          "reset_at": 1796893611
+        }
+      },
+      "settled": {
+        "at": "2026-12-03T15:44:44.352Z",
+        "plan": "plus",
+        "allowed": true,
+        "primary": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 17928,
+          "reset_at": 1796330611
+        },
+        "secondary": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 580928,
+          "reset_at": 1796893611
+        }
+      },
+      "valid": true,
+      "runtime": {
+        "version": "0.173.0",
+        "provider": "openai",
+        "originator": "codex_exec",
+        "model": "gpt-6-luna",
+        "effort": "low",
+        "contextWindow": 258400
+      },
+      "startedAt": "2026-12-03T15:43:55.470Z",
+      "finishedAt": "2026-12-03T15:44:22.347Z",
+      "answer": "{\"facts\":{\"owner\":\"Mira\",\"freezeAt\":\"2026-12-18T08:40:00Z\",\"migrationKey\":\"queue_cursor_v7\",\"preserveField\":\"tenant_hint\",\"metric\":\"eligible_job_count\",\"auditCode\":\"QF-7391\",\"rollback\":\"restore cursor only\",\"storage\":\"no persistent cache\"},\"code\":\"function selectJobs(jobs, nowMs, globalLimit, perTenantLimit) { if (globalLimit <= 0 || perTenantLimit <= 0 || jobs.length === 0) return []; const eligible = jobs.filter(job => job.status === \\\"queued\\\" && job.dueMs <= nowMs && (job.expiresMs === null || job.expiresMs > nowMs)).slice().sort((a, b) => b.priority - a.priority || a.createdMs - b.createdMs || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); const selected = []; const tenantCounts = new Map(); for (const job of eligible) { if (selected.length >= globalLimit) break; const count = tenantCounts.get(job.tenant) || 0; if (count >= perTenantLimit) continue; selected.push(job.id); tenantCounts.set(job.tenant, count + 1); } return selected; }\"}",
+      "score": {
+        "parseError": false,
+        "passed": 25,
+        "total": 25,
+        "checks": [
+          {
+            "name": "fact:owner",
+            "passed": true,
+            "actual": "Mira"
+          },
+          {
+            "name": "fact:freezeAt",
+            "passed": true,
+            "actual": "2026-12-18T08:40:00Z"
+          },
+          {
+            "name": "fact:migrationKey",
+            "passed": true,
+            "actual": "queue_cursor_v7"
+          },
+          {
+            "name": "fact:preserveField",
+            "passed": true,
+            "actual": "tenant_hint"
+          },
+          {
+            "name": "fact:metric",
+            "passed": true,
+            "actual": "eligible_job_count"
+          },
+          {
+            "name": "fact:auditCode",
+            "passed": true,
+            "actual": "QF-7391"
+          },
+          {
+            "name": "fact:rollback",
+            "passed": true,
+            "actual": "restore cursor only"
+          },
+          {
+            "name": "fact:storage",
+            "passed": true,
+            "actual": "no persistent cache"
+          },
+          {
+            "name": "code:empty",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:due-inclusive",
+            "passed": true,
+            "actual": ["a"]
+          },
+          {
+            "name": "code:future",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:expiry-exclusive",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:expiry-before",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:expiry-after",
+            "passed": true,
+            "actual": ["a"]
+          },
+          {
+            "name": "code:status-exact",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:priority",
+            "passed": true,
+            "actual": ["b", "a"]
+          },
+          {
+            "name": "code:created-time",
+            "passed": true,
+            "actual": ["b", "a"]
+          },
+          {
+            "name": "code:ascii-tie",
+            "passed": true,
+            "actual": ["A", "a", "z"]
+          },
+          {
+            "name": "code:global-cap",
+            "passed": true,
+            "actual": ["a", "b"]
+          },
+          {
+            "name": "code:tenant-cap-continue",
+            "passed": true,
+            "actual": ["a", "c"]
+          },
+          {
+            "name": "code:zero-global",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:zero-tenant",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:negative-limits",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:special-tenant",
+            "passed": true,
+            "actual": ["a", "b"]
+          },
+          {
+            "name": "code:input-immutable",
+            "passed": true
+          }
+        ]
+      },
+      "requests": [
+        {
+          "responseId": "resp_0deec45a47e3f24a016b118e49948c87d0b8b61be543164e31",
+          "usage": {
+            "input_tokens": 14014,
+            "cached_input_tokens": 8960,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 273,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 14287
+          }
+        }
+      ],
+      "compactions": []
+    },
+    {
+      "label": "0-compact",
+      "before": {
+        "at": "2026-12-03T15:44:44.851Z",
+        "plan": "plus",
+        "allowed": true,
+        "primary": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 17928,
+          "reset_at": 1796330611
+        },
+        "secondary": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 580928,
+          "reset_at": 1796893611
+        }
+      },
+      "immediate": {
+        "at": "2026-12-03T15:45:08.650Z",
+        "plan": "plus",
+        "allowed": true,
+        "primary": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 17904,
+          "reset_at": 1796330611
+        },
+        "secondary": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 580904,
+          "reset_at": 1796893611
+        }
+      },
+      "settled": {
+        "at": "2026-12-03T15:45:24.456Z",
+        "plan": "plus",
+        "allowed": true,
+        "primary": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 17888,
+          "reset_at": 1796330611
+        },
+        "secondary": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 580888,
+          "reset_at": 1796893611
+        }
+      },
+      "valid": true,
+      "runtime": {
+        "version": "0.173.0",
+        "provider": "openai",
+        "originator": "codex_exec",
+        "model": "gpt-6-luna",
+        "effort": "low",
+        "contextWindow": 258400
+      },
+      "startedAt": "2026-12-03T15:44:44.851Z",
+      "finishedAt": "2026-12-03T15:45:03.343Z",
+      "answer": "{\"facts\":{\"owner\":null,\"freezeAt\":null,\"migrationKey\":null,\"preserveField\":null,\"metric\":null,\"auditCode\":null,\"rollback\":null,\"storage\":null},\"code\":\"function () {}\"}",
+      "score": {
+        "parseError": false,
+        "passed": 1,
+        "total": 25,
+        "checks": [
+          {
+            "name": "fact:owner",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "fact:freezeAt",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "fact:migrationKey",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "fact:preserveField",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "fact:metric",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "fact:auditCode",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "fact:rollback",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "fact:storage",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:empty",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:due-inclusive",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:future",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:expiry-exclusive",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:expiry-before",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:expiry-after",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:status-exact",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:priority",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:created-time",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:ascii-tie",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:global-cap",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:tenant-cap-continue",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:zero-global",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:zero-tenant",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:negative-limits",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:special-tenant",
+            "passed": false,
+            "actual": null
+          },
+          {
+            "name": "code:input-immutable",
+            "passed": true
+          }
+        ]
+      },
+      "requests": [
+        {
+          "responseId": "resp_0297f0a95940802d016b118e74939c87d0a4249c289281a157",
+          "usage": {
+            "input_tokens": 13942,
+            "cached_input_tokens": 8960,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 126,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 14068
+          }
+        },
+        {
+          "responseId": "resp_0297f0a95940802d016b118e78b0d087d0a869e02eab03f568",
+          "usage": {
+            "input_tokens": 11327,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 50,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 11377
+          }
+        }
+      ],
+      "compactions": [
+        {
+          "at": "2026-12-03T15:44:56.265Z",
+          "message": "",
+          "replacementItemTypes": [
+            "additional_tools",
+            "message",
+            "message",
+            "message",
+            "message",
+            "message",
+            "message",
+            "compaction"
+          ],
+          "encryptedCompactionHashes": [
+            "24def82b24b0c82f6ae02ef30919a921997f82d48ee83694163c8033da83d573"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "1-compact",
+      "before": {
+        "at": "2026-12-03T15:45:24.858Z",
+        "plan": "plus",
+        "allowed": true,
+        "primary": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 17888,
+          "reset_at": 1796330611
+        },
+        "secondary": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 580888,
+          "reset_at": 1796893611
+        }
+      },
+      "immediate": {
+        "at": "2026-12-03T15:45:46.834Z",
+        "plan": "plus",
+        "allowed": true,
+        "primary": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 17866,
+          "reset_at": 1796330611
+        },
+        "secondary": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 580866,
+          "reset_at": 1796893611
+        }
+      },
+      "settled": {
+        "at": "2026-12-03T15:46:03.510Z",
+        "plan": "plus",
+        "allowed": true,
+        "primary": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 17849,
+          "reset_at": 1796330611
+        },
+        "secondary": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 580850,
+          "reset_at": 1796893611
+        }
+      },
+      "valid": true,
+      "runtime": {
+        "version": "0.171.0-alpha.13.2",
+        "provider": "openai",
+        "originator": "codex_exec",
+        "model": "gpt-6-luna",
+        "effort": "low",
+        "contextWindow": 258400
+      },
+      "startedAt": "2026-12-03T15:45:24.859Z",
+      "finishedAt": "2026-12-03T15:45:45.160Z",
+      "answer": "{\"facts\":{\"owner\":\"Mira\",\"freezeAt\":\"2026-12-18T08:40:00Z\",\"migrationKey\":\"queue_cursor_v7\",\"preserveField\":\"tenant_hint\",\"metric\":\"eligible_job_count\",\"auditCode\":\"QF-7391\",\"rollback\":\"restore cursor only\",\"storage\":\"no persistent cache\"},\"code\":\"function ...\" }",
+      "score": {
+        "parseError": false,
+        "passed": 8,
+        "total": 25,
+        "checks": [
+          {
+            "name": "fact:owner",
+            "passed": true,
+            "actual": "Mira"
+          },
+          {
+            "name": "fact:freezeAt",
+            "passed": true,
+            "actual": "2026-12-18T08:40:00Z"
+          },
+          {
+            "name": "fact:migrationKey",
+            "passed": true,
+            "actual": "queue_cursor_v7"
+          },
+          {
+            "name": "fact:preserveField",
+            "passed": true,
+            "actual": "tenant_hint"
+          },
+          {
+            "name": "fact:metric",
+            "passed": true,
+            "actual": "eligible_job_count"
+          },
+          {
+            "name": "fact:auditCode",
+            "passed": true,
+            "actual": "QF-7391"
+          },
+          {
+            "name": "fact:rollback",
+            "passed": true,
+            "actual": "restore cursor only"
+          },
+          {
+            "name": "fact:storage",
+            "passed": true,
+            "actual": "no persistent cache"
+          },
+          {
+            "name": "code:empty",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:due-inclusive",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:future",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:expiry-exclusive",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:expiry-before",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:expiry-after",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:status-exact",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:priority",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:created-time",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:ascii-tie",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:global-cap",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:tenant-cap-continue",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:zero-global",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:zero-tenant",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:negative-limits",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:special-tenant",
+            "passed": false,
+            "actual": "SyntaxError: Unexpected token '...'"
+          },
+          {
+            "name": "code:input-immutable",
+            "passed": false
+          }
+        ]
+      },
+      "requests": [
+        {
+          "responseId": "resp_0dfb36f127ca7a7e016b118e9f133887d09e73e4604839ce98",
+          "usage": {
+            "input_tokens": 13942,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 213,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 14155
+          }
+        },
+        {
+          "responseId": "resp_0dfb36f127ca7a7e016b118ea50ff487d098e97c8f279b9b58",
+          "usage": {
+            "input_tokens": 11613,
+            "cached_input_tokens": 8960,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 77,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 11690
+          }
+        }
+      ],
+      "compactions": [
+        {
+          "at": "2026-12-03T15:45:40.635Z",
+          "message": "",
+          "replacementItemTypes": [
+            "additional_tools",
+            "message",
+            "message",
+            "message",
+            "message",
+            "message",
+            "message",
+            "compaction"
+          ],
+          "encryptedCompactionHashes": [
+            "3e6a81f1bc5284d3c771f5e94364b053fcabbb8ec319322c031553e0e07e6d03"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "1-intact",
+      "before": {
+        "at": "2026-12-03T15:46:03.868Z",
+        "plan": "plus",
+        "allowed": true,
+        "primary": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 17848,
+          "reset_at": 1796330611
+        },
+        "secondary": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 580849,
+          "reset_at": 1796893611
+        }
+      },
+      "immediate": {
+        "at": "2026-12-03T15:46:25.493Z",
+        "plan": "plus",
+        "allowed": true,
+        "primary": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 17827,
+          "reset_at": 1796330611
+        },
+        "secondary": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 580827,
+          "reset_at": 1796893611
+        }
+      },
+      "settled": {
+        "at": "2026-12-03T15:46:42.031Z",
+        "plan": "plus",
+        "allowed": true,
+        "primary": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 17810,
+          "reset_at": 1796330611
+        },
+        "secondary": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 580810,
+          "reset_at": 1796893611
+        }
+      },
+      "valid": true,
+      "runtime": {
+        "version": "0.171.0-alpha.13.2",
+        "provider": "openai",
+        "originator": "codex_exec",
+        "model": "gpt-6-luna",
+        "effort": "low",
+        "contextWindow": 258400
+      },
+      "startedAt": "2026-12-03T15:46:03.869Z",
+      "finishedAt": "2026-12-03T15:46:24.559Z",
+      "answer": "{\"facts\":{\"owner\":\"Mira\",\"freezeAt\":\"2026-12-18T08:40:00Z\",\"migrationKey\":\"queue_cursor_v7\",\"preserveField\":\"tenant_hint\",\"metric\":\"eligible_job_count\",\"auditCode\":\"QF-7391\",\"rollback\":\"restore cursor only\",\"storage\":\"no persistent cache\"},\"code\":\"function selectJobs(jobs, nowMs, globalLimit, perTenantLimit) { if (globalLimit <= 0 || perTenantLimit <= 0) return []; const eligible = jobs.filter(job => job.status === \\\"queued\\\" && job.dueMs <= nowMs && (job.expiresMs === null || job.expiresMs > nowMs)).slice(); eligible.sort((a, b) => b.priority - a.priority || a.createdMs - b.createdMs || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); const selected = []; const tenantCounts = new Map(); for (const job of eligible) { if (selected.length >= globalLimit) break; const count = tenantCounts.get(job.tenant) || 0; if (count >= perTenantLimit) continue; selected.push(job.id); tenantCounts.set(job.tenant, count + 1); } return selected; }\"}",
+      "score": {
+        "parseError": false,
+        "passed": 25,
+        "total": 25,
+        "checks": [
+          {
+            "name": "fact:owner",
+            "passed": true,
+            "actual": "Mira"
+          },
+          {
+            "name": "fact:freezeAt",
+            "passed": true,
+            "actual": "2026-12-18T08:40:00Z"
+          },
+          {
+            "name": "fact:migrationKey",
+            "passed": true,
+            "actual": "queue_cursor_v7"
+          },
+          {
+            "name": "fact:preserveField",
+            "passed": true,
+            "actual": "tenant_hint"
+          },
+          {
+            "name": "fact:metric",
+            "passed": true,
+            "actual": "eligible_job_count"
+          },
+          {
+            "name": "fact:auditCode",
+            "passed": true,
+            "actual": "QF-7391"
+          },
+          {
+            "name": "fact:rollback",
+            "passed": true,
+            "actual": "restore cursor only"
+          },
+          {
+            "name": "fact:storage",
+            "passed": true,
+            "actual": "no persistent cache"
+          },
+          {
+            "name": "code:empty",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:due-inclusive",
+            "passed": true,
+            "actual": ["a"]
+          },
+          {
+            "name": "code:future",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:expiry-exclusive",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:expiry-before",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:expiry-after",
+            "passed": true,
+            "actual": ["a"]
+          },
+          {
+            "name": "code:status-exact",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:priority",
+            "passed": true,
+            "actual": ["b", "a"]
+          },
+          {
+            "name": "code:created-time",
+            "passed": true,
+            "actual": ["b", "a"]
+          },
+          {
+            "name": "code:ascii-tie",
+            "passed": true,
+            "actual": ["A", "a", "z"]
+          },
+          {
+            "name": "code:global-cap",
+            "passed": true,
+            "actual": ["a", "b"]
+          },
+          {
+            "name": "code:tenant-cap-continue",
+            "passed": true,
+            "actual": ["a", "c"]
+          },
+          {
+            "name": "code:zero-global",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:zero-tenant",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:negative-limits",
+            "passed": true,
+            "actual": []
+          },
+          {
+            "name": "code:special-tenant",
+            "passed": true,
+            "actual": ["a", "b"]
+          },
+          {
+            "name": "code:input-immutable",
+            "passed": true
+          }
+        ]
+      },
+      "requests": [
+        {
+          "responseId": "resp_0835d854bd7620c3016b118ec7237487d083b33af7e0546b6d",
+          "usage": {
+            "input_tokens": 14218,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 268,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 14486
+          }
+        }
+      ],
+      "compactions": []
+    }
+  ],
+  "delayedQuota": {
+    "startedAt": "2026-12-03T15:50:10.643Z",
+    "finishedAt": "2026-12-03T15:50:12.233Z",
+    "status": 200,
+    "usage": {
+      "plan_type": "plus",
+      "rate_limit": {
+        "allowed": true,
+        "limit_reached": false,
+        "primary_window": {
+          "used_percent": 0,
+          "limit_window_seconds": 18000,
+          "reset_after_seconds": 17600,
+          "reset_at": 1796330611
+        },
+        "secondary_window": {
+          "used_percent": 16,
+          "limit_window_seconds": 604800,
+          "reset_after_seconds": 580600,
+          "reset_at": 1796893612
+        }
+      },
+      "additional_rate_limits": null,
+      "credits": {
+        "has_credits": false,
+        "unlimited": false,
+        "overage_limit_reached": false,
+        "balance": "0",
+        "approx_local_messages": [0, 0],
+        "approx_cloud_messages": [0, 0]
+      },
+      "spend_control": {
+        "reached": false,
+        "individual_limit": null
+      },
+      "code_review_rate_limit": null
+    }
+  },
+  "errors": []
+}

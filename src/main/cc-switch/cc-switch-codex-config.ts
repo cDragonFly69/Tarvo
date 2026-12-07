@@ -1,3 +1,10 @@
+import { join, resolve as resolvePath } from 'node:path'
+import { isCcSwitchEffort } from '../../shared/cc-switch/cc-switch-types'
+import {
+  getSystemCodexHomePath,
+  resolveTavroManagedCodexHomePath
+} from '../codex/configuration/homes/codex-home-paths'
+import { readPromotedSettingValues } from '../codex/configuration/toml/config-toml-promoted-setting-values'
 import {
   parseTomlKeyPath,
   parseTomlTableHeaderPath
@@ -74,4 +81,33 @@ export function readCcSwitchCodexConfig(source: unknown): {
     wire: selected?.get('wire_api') ?? root.get('wire_api'),
     bearerToken: selected?.get('experimental_bearer_token')
   }
+}
+
+function readEffortFromCodexConfig(home: string): string | undefined {
+  try {
+    const setting = readPromotedSettingValues(join(home, 'config.toml')).get(
+      'model_reasoning_effort'
+    )
+    if (!setting || setting.multiline) {
+      return undefined
+    }
+    const parsed = parseTomlSingleLineStringValue(setting.raw, 0)
+    const value = parsed?.value.trim()
+    return value && isCcSwitchEffort(value) ? value : undefined
+  } catch {
+    return undefined
+  }
+}
+
+export function readCodexConfiguredEffort(codexHome?: string | null): string | undefined {
+  const home = codexHome?.trim() || getSystemCodexHomePath()
+  const direct = readEffortFromCodexConfig(home)
+  if (direct) {
+    return direct
+  }
+  const systemHome = getSystemCodexHomePath()
+  return resolvePath(home) === resolvePath(resolveTavroManagedCodexHomePath()) &&
+    resolvePath(home) !== resolvePath(systemHome)
+    ? readEffortFromCodexConfig(systemHome)
+    : undefined
 }

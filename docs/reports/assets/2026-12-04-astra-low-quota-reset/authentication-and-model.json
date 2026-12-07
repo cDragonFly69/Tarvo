@@ -1,0 +1,103 @@
+{
+  "at": "2026-12-04T02:58:51.188Z",
+  "authMode": "chatgpt",
+  "plan": "plus",
+  "refreshHttpStatus": 200,
+  "credentialSourceUpdated": true,
+  "preflightProcessClosed": true,
+  "configuredProxyUsed": true,
+  "initialQuota": {
+    "ordinaryUsageAllowed": true,
+    "rateLimits": {
+      "limitId": "codex",
+      "limitName": null,
+      "normalModelSlug": null,
+      "primary": {
+        "usedPercent": 0,
+        "windowDurationMins": 300,
+        "resetsAt": 1796371137
+      },
+      "secondary": {
+        "usedPercent": 16,
+        "windowDurationMins": 10080,
+        "resetsAt": 1796893611
+      },
+      "credits": {
+        "hasCredits": false,
+        "unlimited": false,
+        "balance": "0"
+      },
+      "individualLimit": null,
+      "spendControlReached": false,
+      "planType": "plus",
+      "rateLimitReachedType": null
+    },
+    "rateLimitsByLimitId": {
+      "codex": {
+        "limitId": "codex",
+        "limitName": null,
+        "normalModelSlug": null,
+        "primary": {
+          "usedPercent": 0,
+          "windowDurationMins": 300,
+          "resetsAt": 1796371137
+        },
+        "secondary": {
+          "usedPercent": 16,
+          "windowDurationMins": 10080,
+          "resetsAt": 1796893611
+        },
+        "credits": {
+          "hasCredits": false,
+          "unlimited": false,
+          "balance": "0"
+        },
+        "individualLimit": null,
+        "spendControlReached": false,
+        "planType": "plus",
+        "rateLimitReachedType": null
+      }
+    },
+    "rateLimitResetCredits": {
+      "availableCount": 0,
+      "credits": []
+    },
+    "rateLimitUpsell": null
+  },
+  "selectedModel": {
+    "id": "gpt-6-astra",
+    "description": "Previous generation model for complex coding and professional work.",
+    "efforts": [
+      {
+        "reasoningEffort": "low",
+        "description": "Fast responses with lighter reasoning"
+      },
+      {
+        "reasoningEffort": "medium",
+        "description": "Balances speed and reasoning depth for everyday tasks"
+      },
+      {
+        "reasoningEffort": "high",
+        "description": "Greater reasoning depth for complex problems"
+      },
+      {
+        "reasoningEffort": "xhigh",
+        "description": "Extra high reasoning depth for complex problems"
+      },
+      {
+        "reasoningEffort": "max",
+        "description": "Maximum reasoning depth for the hardest problems"
+      },
+      {
+        "reasoningEffort": "ultra",
+        "description": "Maximum reasoning with automatic task delegation"
+      }
+    ],
+    "defaultEffort": "low"
+  },
+  "requestedEffort": "low",
+  "modelFallbackAllowedByExperiment": false,
+  "globalModelConfigurationChanged": false,
+  "clientOrder": ["Codex App bundled CLI", "Tavro system CLI"],
+  "renewedUserRequest": "Repeat after quota reset; retain the non-Luna, low-effort constraint."
+}

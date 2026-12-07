@@ -1,0 +1,34 @@
+Command: pnpm exec oxfmt --write src/renderer/src/components/stats/t3-code/usage-modal-options.ts src/renderer/src/components/stats/t3-code/T3UsageModal.tsx src/renderer/src/components/stats/t3-code/T3UsageModal.fixture.tsx src/renderer/src/components/stats/usage-overview-model.test.ts src/renderer/src/components/stats/use-usage-overview-data.ts
+{
+  "startedUtc": "2026-12-03T11:06:20.095622+00:00",
+  "finishedUtc": "2026-12-03T11:06:20.328343+00:00",
+  "command": [
+    "pnpm",
+    "exec",
+    "oxfmt",
+    "--write",
+    "src/renderer/src/components/stats/t3-code/usage-modal-options.ts",
+    "src/renderer/src/components/stats/t3-code/T3UsageModal.tsx",
+    "src/renderer/src/components/stats/t3-code/T3UsageModal.fixture.tsx",
+    "src/renderer/src/components/stats/usage-overview-model.test.ts",
+    "src/renderer/src/components/stats/use-usage-overview-data.ts"
+  ],
+  "workingDirectory": "/Users/dragonfly/codeproject/Dravion",
+  "environmentOverrides": {
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "environmentUnset": [],
+  "pathPrefix": "/Users/dragonfly/codeproject/Dravion/.dravion/orca-toolchain/node_modules/.bin",
+  "hardTimeoutSeconds": 60,
+  "elapsedSeconds": 0.233,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourcesUnchanged": null,
+  "isolationRemoved": null,
+  "sha256Before": {},
+  "sha256After": {}
+}
+
+Combined stdout/stderr:
+Finished in 8ms on 5 files using 14 threads.
+
