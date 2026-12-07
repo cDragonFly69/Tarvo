@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { agentChildWorkLiveness } from '../../../../../../shared/agent-status/child-work/agent-status-child-work-liveness'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { useNativeChatPinnedWorkerApprovals } from '../../worker-approvals/native-chat-worker-approval-feed'
 import { useWorkerDockFeed } from './dock/worker-dock-feed'
@@ -58,7 +59,15 @@ export function NativeChatStructuredSessionStatus(props: {
 }): React.JSX.Element {
   // The chat's crew, when it has one: the strip then shows even with no background work.
   const crew = useNativeChatCrew(useContext(NativeChatCrewContext))
-  const [expanded, setExpanded] = useState<{ sessionId: string; expanded: boolean } | null>(null)
+  const [disclosure, setDisclosure] = useState<{
+    sessionId: string
+    active: boolean | null
+    open: boolean
+  }>({
+    sessionId: props.sessionId,
+    active: null,
+    open: true
+  })
   const childRowContext = useStructuredSessionChildRowContext(
     props.paneKey,
     props.isVisible && props.backgroundTasks.show && Boolean(props.backgroundTasks.children?.length)
@@ -75,14 +84,31 @@ export function NativeChatStructuredSessionStatus(props: {
     ORCHESTRATION_PAIRED_WORKER_DOCK_OWNER_RUNTIME_CAPABILITY
   )
   const ownerActionsAvailable = target.kind === 'local' || pairedOwnerActions
-  const expandedHere = expanded?.sessionId === props.sessionId && expanded.expanded
   const feed = useWorkerDockFeed(
     target,
     props.sessionId,
     props.isVisible,
     backgroundTasks.workerDock,
-    expandedHere
+    disclosure.sessionId === props.sessionId ? disclosure.open : true
   )
+  const hasLiveWorkers =
+    feed.available && feed.snapshot
+      ? feed.snapshot.identities.some((row) => !workerDockRowSettled(row))
+      : backgroundTasks.workerDock?.open
+  const hasLiveWork = Boolean(
+    backgroundTasks.incomplete ||
+    hasLiveWorkers ||
+    backgroundTasks.tasks.length ||
+    agentChildWorkLiveness(backgroundTasks.children) ||
+    crew?.summary.needsYou
+  )
+  const changed = disclosure.sessionId !== props.sessionId || disclosure.active !== hasLiveWork
+  if (changed) {
+    setDisclosure({ sessionId: props.sessionId, active: hasLiveWork, open: hasLiveWork })
+  }
+  const expandedHere = changed ? hasLiveWork : disclosure.open
+  const setExpanded = (open: boolean): void =>
+    setDisclosure({ sessionId: props.sessionId, active: hasLiveWork, open })
   const approvals = useNativeChatPinnedWorkerApprovals(target, feed.party)
   const openApprovals = useMemo(
     () =>
@@ -205,7 +231,7 @@ export function NativeChatStructuredSessionStatus(props: {
         stoppingTaskIds={stop.stoppingTaskIds}
         stoppingAll={stop.stoppingAll}
         expanded={expandedHere}
-        onExpandedChange={(value) => setExpanded({ sessionId: props.sessionId, expanded: value })}
+        onExpandedChange={setExpanded}
         onStop={stop.onStop}
         currentAgentId={props.currentAgentId ?? null}
         onShowAgent={(providerId) => openNativeChatSubagent(props.paneKey, providerId)}
@@ -237,9 +263,7 @@ export function NativeChatStructuredSessionStatus(props: {
         stoppingTaskIds={new Set([...stop.stoppingTaskIds, ...owner.pending])}
         stoppingAll={stop.stoppingAll}
         expanded={expandedHere}
-        onExpandedChange={(value) => {
-          setExpanded({ sessionId: props.sessionId, expanded: value })
-        }}
+        onExpandedChange={setExpanded}
         onStop={stop.onStop}
         currentAgentId={props.currentAgentId ?? null}
         onShowAgent={(providerId) => openNativeChatSubagent(props.paneKey, providerId)}

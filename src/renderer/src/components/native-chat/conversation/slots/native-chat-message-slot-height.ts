@@ -11,7 +11,7 @@ export function nativeChatMessageSlotHeight(
   message: NativeChatMessage,
   slot: Pick<
     NativeChatMessageSlot,
-    'receipt' | 'status' | 'turnDiff' | 'openedPullRequests' | 'folded'
+    'receipt' | 'status' | 'turnDiff' | 'turnTasks' | 'openedPullRequests' | 'folded'
   >,
   typography: NativeChatTranscriptSlotsInput['typography']
 ): number {
@@ -21,7 +21,7 @@ export function nativeChatMessageSlotHeight(
       hasReceipt: slot.receipt !== undefined,
       hasStatus: slot.status !== undefined,
       hasTurnDiff: slot.turnDiff !== undefined,
-      turnDiffFileCount: slot.turnDiff?.files.length,
+      hasTurnTasks: slot.turnTasks !== undefined,
       hasOpenedPullRequests: (slot.openedPullRequests?.length ?? 0) > 0,
       folded: slot.folded
     },

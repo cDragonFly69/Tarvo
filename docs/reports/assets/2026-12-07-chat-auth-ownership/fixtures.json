@@ -1,0 +1,47 @@
+{
+  "results": [
+    {
+      "id": "native-chat/antigravity-auth/NativeChatAntigravityAuth:ownRuntimeAuth",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-07-chat-auth-ownership/native-chat__antigravity-auth__NativeChatAntigravityAuth--ownRuntimeAuth.dark.png",
+      "ms": 1399,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/antigravity-auth/NativeChatAntigravityAuth:ownRuntimeAuth",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-07-chat-auth-ownership/native-chat__antigravity-auth__NativeChatAntigravityAuth--ownRuntimeAuth.light.png",
+      "ms": 131,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/antigravity-auth/NativeChatAntigravityAuth:chipMenu",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-07-chat-auth-ownership/native-chat__antigravity-auth__NativeChatAntigravityAuth--chipMenu.dark.png",
+      "ms": 330,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/antigravity-auth/NativeChatAntigravityAuth:chipMenu",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-07-chat-auth-ownership/native-chat__antigravity-auth__NativeChatAntigravityAuth--chipMenu.light.png",
+      "ms": 308,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/antigravity-auth/NativeChatAntigravityAuth:stripNothingDetected",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-07-chat-auth-ownership/native-chat__antigravity-auth__NativeChatAntigravityAuth--stripNothingDetected.dark.png",
+      "ms": 79,
+      "pageErrors": []
+    },
+    {
+      "id": "native-chat/antigravity-auth/NativeChatAntigravityAuth:stripNothingDetected",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-07-chat-auth-ownership/native-chat__antigravity-auth__NativeChatAntigravityAuth--stripNothingDetected.light.png",
+      "ms": 68,
+      "pageErrors": []
+    }
+  ],
+  "totalMs": 2356
+}

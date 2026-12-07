@@ -1,0 +1,495 @@
+{
+  "operation": "search",
+  "rows": [
+    {
+      "runtime": "typescript",
+      "operation": "search",
+      "operations": 1000,
+      "elapsedMs": 207.73965900000073,
+      "perOperationMs": 0.20773965900000071,
+      "startupMs": 68.1005,
+      "peakRssBytes": 82673664,
+      "completeLastResultEquivalent": true,
+      "requestCounts": {
+        "startup": 1,
+        "warmup": 20,
+        "timed": 1000,
+        "total": 1021
+      },
+      "fixture": {
+        "cards": 1000,
+        "bodyBytes": 1024,
+        "syntheticOnly": true
+      },
+      "node": "v24.22.3",
+      "platform": "darwin",
+      "latencyScope": "sum of sequential timed await request calls, including request/response JSON serialization and the same NDJSON adapter; excludes setup, warmup, validation and shutdown",
+      "startupScope": "/usr/bin/time launch, service startup, database open and first complete search response; filesystem caches are not dropped",
+      "rssScope": "macOS /usr/bin/time -l peak RSS of the service process across startup, warmup and timed requests; benchmark client excluded",
+      "typescriptStore": "original production KnowledgeStore, with its recent/data_version and statement caches unchanged",
+      "databasePragmas": {
+        "journalMode": "WAL",
+        "synchronous": "FULL",
+        "foreignKeys": true,
+        "trustedSchema": false
+      },
+      "scope": "synthetic knowledge service benchmark, not a whole desktop application comparison",
+      "sample": 0
+    },
+    {
+      "runtime": "rust",
+      "operation": "search",
+      "operations": 1000,
+      "elapsedMs": 423.7577610000003,
+      "perOperationMs": 0.4237577610000003,
+      "startupMs": 13.431915999999994,
+      "peakRssBytes": 10944512,
+      "completeLastResultEquivalent": true,
+      "requestCounts": {
+        "startup": 1,
+        "warmup": 20,
+        "timed": 1000,
+        "total": 1021
+      },
+      "fixture": {
+        "cards": 1000,
+        "bodyBytes": 1024,
+        "syntheticOnly": true
+      },
+      "node": "v24.22.3",
+      "platform": "darwin",
+      "latencyScope": "sum of sequential timed await request calls, including request/response JSON serialization and the same NDJSON adapter; excludes setup, warmup, validation and shutdown",
+      "startupScope": "/usr/bin/time launch, service startup, database open and first complete search response; filesystem caches are not dropped",
+      "rssScope": "macOS /usr/bin/time -l peak RSS of the service process across startup, warmup and timed requests; benchmark client excluded",
+      "typescriptStore": "original production KnowledgeStore, with its recent/data_version and statement caches unchanged",
+      "databasePragmas": {
+        "journalMode": "WAL",
+        "synchronous": "FULL",
+        "foreignKeys": true,
+        "trustedSchema": false
+      },
+      "scope": "synthetic knowledge service benchmark, not a whole desktop application comparison",
+      "sample": 0
+    },
+    {
+      "runtime": "rust",
+      "operation": "search",
+      "operations": 1000,
+      "elapsedMs": 422.1350160000007,
+      "perOperationMs": 0.4221350160000007,
+      "startupMs": 9.287334000000001,
+      "peakRssBytes": 11075584,
+      "completeLastResultEquivalent": true,
+      "requestCounts": {
+        "startup": 1,
+        "warmup": 20,
+        "timed": 1000,
+        "total": 1021
+      },
+      "fixture": {
+        "cards": 1000,
+        "bodyBytes": 1024,
+        "syntheticOnly": true
+      },
+      "node": "v24.22.3",
+      "platform": "darwin",
+      "latencyScope": "sum of sequential timed await request calls, including request/response JSON serialization and the same NDJSON adapter; excludes setup, warmup, validation and shutdown",
+      "startupScope": "/usr/bin/time launch, service startup, database open and first complete search response; filesystem caches are not dropped",
+      "rssScope": "macOS /usr/bin/time -l peak RSS of the service process across startup, warmup and timed requests; benchmark client excluded",
+      "typescriptStore": "original production KnowledgeStore, with its recent/data_version and statement caches unchanged",
+      "databasePragmas": {
+        "journalMode": "WAL",
+        "synchronous": "FULL",
+        "foreignKeys": true,
+        "trustedSchema": false
+      },
+      "scope": "synthetic knowledge service benchmark, not a whole desktop application comparison",
+      "sample": 1
+    },
+    {
+      "runtime": "typescript",
+      "operation": "search",
+      "operations": 1000,
+      "elapsedMs": 209.9647459999997,
+      "perOperationMs": 0.2099647459999997,
+      "startupMs": 63.565708,
+      "peakRssBytes": 82575360,
+      "completeLastResultEquivalent": true,
+      "requestCounts": {
+        "startup": 1,
+        "warmup": 20,
+        "timed": 1000,
+        "total": 1021
+      },
+      "fixture": {
+        "cards": 1000,
+        "bodyBytes": 1024,
+        "syntheticOnly": true
+      },
+      "node": "v24.22.3",
+      "platform": "darwin",
+      "latencyScope": "sum of sequential timed await request calls, including request/response JSON serialization and the same NDJSON adapter; excludes setup, warmup, validation and shutdown",
+      "startupScope": "/usr/bin/time launch, service startup, database open and first complete search response; filesystem caches are not dropped",
+      "rssScope": "macOS /usr/bin/time -l peak RSS of the service process across startup, warmup and timed requests; benchmark client excluded",
+      "typescriptStore": "original production KnowledgeStore, with its recent/data_version and statement caches unchanged",
+      "databasePragmas": {
+        "journalMode": "WAL",
+        "synchronous": "FULL",
+        "foreignKeys": true,
+        "trustedSchema": false
+      },
+      "scope": "synthetic knowledge service benchmark, not a whole desktop application comparison",
+      "sample": 1
+    },
+    {
+      "runtime": "typescript",
+      "operation": "search",
+      "operations": 1000,
+      "elapsedMs": 203.40324099999955,
+      "perOperationMs": 0.20340324099999954,
+      "startupMs": 64.721125,
+      "peakRssBytes": 83181568,
+      "completeLastResultEquivalent": true,
+      "requestCounts": {
+        "startup": 1,
+        "warmup": 20,
+        "timed": 1000,
+        "total": 1021
+      },
+      "fixture": {
+        "cards": 1000,
+        "bodyBytes": 1024,
+        "syntheticOnly": true
+      },
+      "node": "v24.22.3",
+      "platform": "darwin",
+      "latencyScope": "sum of sequential timed await request calls, including request/response JSON serialization and the same NDJSON adapter; excludes setup, warmup, validation and shutdown",
+      "startupScope": "/usr/bin/time launch, service startup, database open and first complete search response; filesystem caches are not dropped",
+      "rssScope": "macOS /usr/bin/time -l peak RSS of the service process across startup, warmup and timed requests; benchmark client excluded",
+      "typescriptStore": "original production KnowledgeStore, with its recent/data_version and statement caches unchanged",
+      "databasePragmas": {
+        "journalMode": "WAL",
+        "synchronous": "FULL",
+        "foreignKeys": true,
+        "trustedSchema": false
+      },
+      "scope": "synthetic knowledge service benchmark, not a whole desktop application comparison",
+      "sample": 2
+    },
+    {
+      "runtime": "rust",
+      "operation": "search",
+      "operations": 1000,
+      "elapsedMs": 432.16435599999903,
+      "perOperationMs": 0.43216435599999903,
+      "startupMs": 9.776209000000001,
+      "peakRssBytes": 11042816,
+      "completeLastResultEquivalent": true,
+      "requestCounts": {
+        "startup": 1,
+        "warmup": 20,
+        "timed": 1000,
+        "total": 1021
+      },
+      "fixture": {
+        "cards": 1000,
+        "bodyBytes": 1024,
+        "syntheticOnly": true
+      },
+      "node": "v24.22.3",
+      "platform": "darwin",
+      "latencyScope": "sum of sequential timed await request calls, including request/response JSON serialization and the same NDJSON adapter; excludes setup, warmup, validation and shutdown",
+      "startupScope": "/usr/bin/time launch, service startup, database open and first complete search response; filesystem caches are not dropped",
+      "rssScope": "macOS /usr/bin/time -l peak RSS of the service process across startup, warmup and timed requests; benchmark client excluded",
+      "typescriptStore": "original production KnowledgeStore, with its recent/data_version and statement caches unchanged",
+      "databasePragmas": {
+        "journalMode": "WAL",
+        "synchronous": "FULL",
+        "foreignKeys": true,
+        "trustedSchema": false
+      },
+      "scope": "synthetic knowledge service benchmark, not a whole desktop application comparison",
+      "sample": 2
+    },
+    {
+      "runtime": "rust",
+      "operation": "search",
+      "operations": 1000,
+      "elapsedMs": 431.3414059999991,
+      "perOperationMs": 0.4313414059999991,
+      "startupMs": 9.360542000000002,
+      "peakRssBytes": 11124736,
+      "completeLastResultEquivalent": true,
+      "requestCounts": {
+        "startup": 1,
+        "warmup": 20,
+        "timed": 1000,
+        "total": 1021
+      },
+      "fixture": {
+        "cards": 1000,
+        "bodyBytes": 1024,
+        "syntheticOnly": true
+      },
+      "node": "v24.22.3",
+      "platform": "darwin",
+      "latencyScope": "sum of sequential timed await request calls, including request/response JSON serialization and the same NDJSON adapter; excludes setup, warmup, validation and shutdown",
+      "startupScope": "/usr/bin/time launch, service startup, database open and first complete search response; filesystem caches are not dropped",
+      "rssScope": "macOS /usr/bin/time -l peak RSS of the service process across startup, warmup and timed requests; benchmark client excluded",
+      "typescriptStore": "original production KnowledgeStore, with its recent/data_version and statement caches unchanged",
+      "databasePragmas": {
+        "journalMode": "WAL",
+        "synchronous": "FULL",
+        "foreignKeys": true,
+        "trustedSchema": false
+      },
+      "scope": "synthetic knowledge service benchmark, not a whole desktop application comparison",
+      "sample": 3
+    },
+    {
+      "runtime": "typescript",
+      "operation": "search",
+      "operations": 1000,
+      "elapsedMs": 206.3391599999998,
+      "perOperationMs": 0.2063391599999998,
+      "startupMs": 66.46241700000002,
+      "peakRssBytes": 83034112,
+      "completeLastResultEquivalent": true,
+      "requestCounts": {
+        "startup": 1,
+        "warmup": 20,
+        "timed": 1000,
+        "total": 1021
+      },
+      "fixture": {
+        "cards": 1000,
+        "bodyBytes": 1024,
+        "syntheticOnly": true
+      },
+      "node": "v24.22.3",
+      "platform": "darwin",
+      "latencyScope": "sum of sequential timed await request calls, including request/response JSON serialization and the same NDJSON adapter; excludes setup, warmup, validation and shutdown",
+      "startupScope": "/usr/bin/time launch, service startup, database open and first complete search response; filesystem caches are not dropped",
+      "rssScope": "macOS /usr/bin/time -l peak RSS of the service process across startup, warmup and timed requests; benchmark client excluded",
+      "typescriptStore": "original production KnowledgeStore, with its recent/data_version and statement caches unchanged",
+      "databasePragmas": {
+        "journalMode": "WAL",
+        "synchronous": "FULL",
+        "foreignKeys": true,
+        "trustedSchema": false
+      },
+      "scope": "synthetic knowledge service benchmark, not a whole desktop application comparison",
+      "sample": 3
+    },
+    {
+      "runtime": "typescript",
+      "operation": "search",
+      "operations": 1000,
+      "elapsedMs": 205.7333539999998,
+      "perOperationMs": 0.20573335399999979,
+      "startupMs": 66.41425000000001,
+      "peakRssBytes": 83181568,
+      "completeLastResultEquivalent": true,
+      "requestCounts": {
+        "startup": 1,
+        "warmup": 20,
+        "timed": 1000,
+        "total": 1021
+      },
+      "fixture": {
+        "cards": 1000,
+        "bodyBytes": 1024,
+        "syntheticOnly": true
+      },
+      "node": "v24.22.3",
+      "platform": "darwin",
+      "latencyScope": "sum of sequential timed await request calls, including request/response JSON serialization and the same NDJSON adapter; excludes setup, warmup, validation and shutdown",
+      "startupScope": "/usr/bin/time launch, service startup, database open and first complete search response; filesystem caches are not dropped",
+      "rssScope": "macOS /usr/bin/time -l peak RSS of the service process across startup, warmup and timed requests; benchmark client excluded",
+      "typescriptStore": "original production KnowledgeStore, with its recent/data_version and statement caches unchanged",
+      "databasePragmas": {
+        "journalMode": "WAL",
+        "synchronous": "FULL",
+        "foreignKeys": true,
+        "trustedSchema": false
+      },
+      "scope": "synthetic knowledge service benchmark, not a whole desktop application comparison",
+      "sample": 4
+    },
+    {
+      "runtime": "rust",
+      "operation": "search",
+      "operations": 1000,
+      "elapsedMs": 436.80840300000034,
+      "perOperationMs": 0.43680840300000034,
+      "startupMs": 9.728500000000004,
+      "peakRssBytes": 11026432,
+      "completeLastResultEquivalent": true,
+      "requestCounts": {
+        "startup": 1,
+        "warmup": 20,
+        "timed": 1000,
+        "total": 1021
+      },
+      "fixture": {
+        "cards": 1000,
+        "bodyBytes": 1024,
+        "syntheticOnly": true
+      },
+      "node": "v24.22.3",
+      "platform": "darwin",
+      "latencyScope": "sum of sequential timed await request calls, including request/response JSON serialization and the same NDJSON adapter; excludes setup, warmup, validation and shutdown",
+      "startupScope": "/usr/bin/time launch, service startup, database open and first complete search response; filesystem caches are not dropped",
+      "rssScope": "macOS /usr/bin/time -l peak RSS of the service process across startup, warmup and timed requests; benchmark client excluded",
+      "typescriptStore": "original production KnowledgeStore, with its recent/data_version and statement caches unchanged",
+      "databasePragmas": {
+        "journalMode": "WAL",
+        "synchronous": "FULL",
+        "foreignKeys": true,
+        "trustedSchema": false
+      },
+      "scope": "synthetic knowledge service benchmark, not a whole desktop application comparison",
+      "sample": 4
+    },
+    {
+      "runtime": "rust",
+      "operation": "search",
+      "operations": 1000,
+      "elapsedMs": 432.853711999999,
+      "perOperationMs": 0.432853711999999,
+      "startupMs": 9.524333000000006,
+      "peakRssBytes": 11010048,
+      "completeLastResultEquivalent": true,
+      "requestCounts": {
+        "startup": 1,
+        "warmup": 20,
+        "timed": 1000,
+        "total": 1021
+      },
+      "fixture": {
+        "cards": 1000,
+        "bodyBytes": 1024,
+        "syntheticOnly": true
+      },
+      "node": "v24.22.3",
+      "platform": "darwin",
+      "latencyScope": "sum of sequential timed await request calls, including request/response JSON serialization and the same NDJSON adapter; excludes setup, warmup, validation and shutdown",
+      "startupScope": "/usr/bin/time launch, service startup, database open and first complete search response; filesystem caches are not dropped",
+      "rssScope": "macOS /usr/bin/time -l peak RSS of the service process across startup, warmup and timed requests; benchmark client excluded",
+      "typescriptStore": "original production KnowledgeStore, with its recent/data_version and statement caches unchanged",
+      "databasePragmas": {
+        "journalMode": "WAL",
+        "synchronous": "FULL",
+        "foreignKeys": true,
+        "trustedSchema": false
+      },
+      "scope": "synthetic knowledge service benchmark, not a whole desktop application comparison",
+      "sample": 5
+    },
+    {
+      "runtime": "typescript",
+      "operation": "search",
+      "operations": 1000,
+      "elapsedMs": 258.7349669999991,
+      "perOperationMs": 0.2587349669999991,
+      "startupMs": 66.109625,
+      "peakRssBytes": 82378752,
+      "completeLastResultEquivalent": true,
+      "requestCounts": {
+        "startup": 1,
+        "warmup": 20,
+        "timed": 1000,
+        "total": 1021
+      },
+      "fixture": {
+        "cards": 1000,
+        "bodyBytes": 1024,
+        "syntheticOnly": true
+      },
+      "node": "v24.22.3",
+      "platform": "darwin",
+      "latencyScope": "sum of sequential timed await request calls, including request/response JSON serialization and the same NDJSON adapter; excludes setup, warmup, validation and shutdown",
+      "startupScope": "/usr/bin/time launch, service startup, database open and first complete search response; filesystem caches are not dropped",
+      "rssScope": "macOS /usr/bin/time -l peak RSS of the service process across startup, warmup and timed requests; benchmark client excluded",
+      "typescriptStore": "original production KnowledgeStore, with its recent/data_version and statement caches unchanged",
+      "databasePragmas": {
+        "journalMode": "WAL",
+        "synchronous": "FULL",
+        "foreignKeys": true,
+        "trustedSchema": false
+      },
+      "scope": "synthetic knowledge service benchmark, not a whole desktop application comparison",
+      "sample": 5
+    },
+    {
+      "runtime": "typescript",
+      "operation": "search",
+      "operations": 1000,
+      "elapsedMs": 208.81720399999858,
+      "perOperationMs": 0.2088172039999986,
+      "startupMs": 63.01358299999999,
+      "peakRssBytes": 82280448,
+      "completeLastResultEquivalent": true,
+      "requestCounts": {
+        "startup": 1,
+        "warmup": 20,
+        "timed": 1000,
+        "total": 1021
+      },
+      "fixture": {
+        "cards": 1000,
+        "bodyBytes": 1024,
+        "syntheticOnly": true
+      },
+      "node": "v24.22.3",
+      "platform": "darwin",
+      "latencyScope": "sum of sequential timed await request calls, including request/response JSON serialization and the same NDJSON adapter; excludes setup, warmup, validation and shutdown",
+      "startupScope": "/usr/bin/time launch, service startup, database open and first complete search response; filesystem caches are not dropped",
+      "rssScope": "macOS /usr/bin/time -l peak RSS of the service process across startup, warmup and timed requests; benchmark client excluded",
+      "typescriptStore": "original production KnowledgeStore, with its recent/data_version and statement caches unchanged",
+      "databasePragmas": {
+        "journalMode": "WAL",
+        "synchronous": "FULL",
+        "foreignKeys": true,
+        "trustedSchema": false
+      },
+      "scope": "synthetic knowledge service benchmark, not a whole desktop application comparison",
+      "sample": 6
+    },
+    {
+      "runtime": "rust",
+      "operation": "search",
+      "operations": 1000,
+      "elapsedMs": 421.9595019999996,
+      "perOperationMs": 0.4219595019999996,
+      "startupMs": 9.273124999999993,
+      "peakRssBytes": 11124736,
+      "completeLastResultEquivalent": true,
+      "requestCounts": {
+        "startup": 1,
+        "warmup": 20,
+        "timed": 1000,
+        "total": 1021
+      },
+      "fixture": {
+        "cards": 1000,
+        "bodyBytes": 1024,
+        "syntheticOnly": true
+      },
+      "node": "v24.22.3",
+      "platform": "darwin",
+      "latencyScope": "sum of sequential timed await request calls, including request/response JSON serialization and the same NDJSON adapter; excludes setup, warmup, validation and shutdown",
+      "startupScope": "/usr/bin/time launch, service startup, database open and first complete search response; filesystem caches are not dropped",
+      "rssScope": "macOS /usr/bin/time -l peak RSS of the service process across startup, warmup and timed requests; benchmark client excluded",
+      "typescriptStore": "original production KnowledgeStore, with its recent/data_version and statement caches unchanged",
+      "databasePragmas": {
+        "journalMode": "WAL",
+        "synchronous": "FULL",
+        "foreignKeys": true,
+        "trustedSchema": false
+      },
+      "scope": "synthetic knowledge service benchmark, not a whole desktop application comparison",
+      "sample": 6
+    }
+  ]
+}

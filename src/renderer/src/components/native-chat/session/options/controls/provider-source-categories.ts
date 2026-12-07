@@ -1,0 +1,257 @@
+import type {
+  CcSwitchNativeAccount,
+  CcSwitchProvider
+} from '../../../../../../../shared/cc-switch/cc-switch-types'
+import {
+  MODEL_BRAND_ORDER,
+  nativeChatModelBrand,
+  type NativeChatModelBrand
+} from './native-chat-model-brand'
+import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
+
+export type ProviderSourceClientGroup = {
+  app: ModelRouteClientApp
+  providers: readonly CcSwitchProvider[]
+  nativeAccount?: CcSwitchNativeAccount
+  showNative: boolean
+}
+
+export type ProviderSourceCategoryId =
+  | 'accounts'
+  | ModelRouteClientApp
+  | `ccs-brand:${NativeChatModelBrand}`
+  | 'ccs-other'
+  | 'all'
+
+export type ProviderSourceCategoryItem = {
+  id: ProviderSourceCategoryId
+  kind: 'accounts' | 'client' | 'ccs-brand' | 'ccs-other' | 'all'
+  clientApp?: ModelRouteClientApp
+  brand?: NativeChatModelBrand
+  count: number
+}
+
+const CORE_CLIENT_BRANDS: ReadonlySet<NativeChatModelBrand> = new Set([
+  'openai',
+  'anthropic',
+  'google'
+])
+
+export function isOfficialOrSubscriptionProvider(provider: CcSwitchProvider): boolean {
+  return Boolean(provider.subscription || provider.authentication === 'official')
+}
+
+export function sortProvidersAccountsFirst(
+  providers: readonly CcSwitchProvider[]
+): CcSwitchProvider[] {
+  const accounts: CcSwitchProvider[] = []
+  const ccsProviders: CcSwitchProvider[] = []
+  for (const provider of providers) {
+    if (isOfficialOrSubscriptionProvider(provider)) {
+      accounts.push(provider)
+    } else {
+      ccsProviders.push(provider)
+    }
+  }
+  return [...accounts, ...ccsProviders]
+}
+
+export function detectCcsProviderBrand(provider: CcSwitchProvider): NativeChatModelBrand {
+  const byName = nativeChatModelBrand(provider.name)
+  if (byName !== 'other') {
+    return byName
+  }
+  const modelBrands = new Set<NativeChatModelBrand>()
+  for (const model of provider.models) {
+    const detected = nativeChatModelBrand(model.id, model.label)
+    if (detected !== 'other') {
+      modelBrands.add(detected)
+    }
+  }
+  if (modelBrands.size === 1) {
+    return modelBrands.values().next().value ?? 'other'
+  }
+  return 'other'
+}
+
+function deduplicateSharedCcsGroups(
+  clients: readonly ProviderSourceClientGroup[],
+  predicate: (provider: CcSwitchProvider) => boolean
+): ProviderSourceClientGroup[] {
+  const seen = new Set<string>()
+  return clients
+    .map((client) => ({
+      ...client,
+      showNative: false,
+      providers: client.providers.filter((provider) => {
+        if (isOfficialOrSubscriptionProvider(provider) || !predicate(provider)) {
+          return false
+        }
+        if (seen.has(provider.id)) {
+          return false
+        }
+        seen.add(provider.id)
+        return true
+      })
+    }))
+    .filter((client) => client.providers.length > 0)
+}
+
+export function buildProviderSourceCategories(
+  clients: readonly ProviderSourceClientGroup[]
+): ProviderSourceCategoryItem[] {
+  const categories: ProviderSourceCategoryItem[] = []
+  let totalCount = 0
+  let accountCount = 0
+  let googleCcsCount = 0
+  const seenCcsIds = new Set<string>()
+  const ccsBrandCounts = new Map<NativeChatModelBrand, number>()
+  let ccsOtherCount = 0
+
+  for (const client of clients) {
+    const clientNative = client.showNative ? 1 : 0
+    totalCount += clientNative
+    accountCount += clientNative
+
+    for (const provider of client.providers) {
+      if (isOfficialOrSubscriptionProvider(provider)) {
+        accountCount += 1
+        totalCount += 1
+        continue
+      }
+      if (seenCcsIds.has(provider.id)) {
+        continue
+      }
+      seenCcsIds.add(provider.id)
+      totalCount += 1
+      const brand = detectCcsProviderBrand(provider)
+      if (brand === 'google') {
+        googleCcsCount += 1
+      } else if (!CORE_CLIENT_BRANDS.has(brand) && brand !== 'other') {
+        ccsBrandCounts.set(brand, (ccsBrandCounts.get(brand) ?? 0) + 1)
+      } else if (brand === 'other') {
+        ccsOtherCount += 1
+      }
+    }
+  }
+
+  if (accountCount > 0) {
+    categories.push({ id: 'accounts', kind: 'accounts', count: accountCount })
+  }
+
+  for (const client of clients) {
+    const extraGoogleCcs = client.app === 'antigravity' ? googleCcsCount : 0
+    const count = (client.showNative ? 1 : 0) + client.providers.length + extraGoogleCcs
+    if (count > 0) {
+      categories.push({
+        id: client.app,
+        kind: 'client',
+        clientApp: client.app,
+        count
+      })
+    }
+  }
+
+  for (const brand of MODEL_BRAND_ORDER) {
+    const count = ccsBrandCounts.get(brand) ?? 0
+    if (count > 0) {
+      categories.push({
+        id: `ccs-brand:${brand}`,
+        kind: 'ccs-brand',
+        brand,
+        count
+      })
+    }
+  }
+
+  if (ccsOtherCount > 0) {
+    categories.push({
+      id: 'ccs-other',
+      kind: 'ccs-other',
+      count: ccsOtherCount
+    })
+  }
+
+  categories.push({ id: 'all', kind: 'all', count: totalCount })
+  return categories
+}
+
+export function defaultProviderSourceCategory(
+  categories: readonly ProviderSourceCategoryItem[]
+): ProviderSourceCategoryId {
+  return categories.some((category) => category.id === 'accounts') ? 'accounts' : 'all'
+}
+
+export function filterClientGroupsForCategory(
+  clients: readonly ProviderSourceClientGroup[],
+  categoryId: ProviderSourceCategoryId
+): ProviderSourceClientGroup[] {
+  if (categoryId === 'all') {
+    const seenCcsIds = new Set<string>()
+    return clients
+      .map((client) => ({
+        ...client,
+        providers: sortProvidersAccountsFirst(
+          client.providers.filter((provider) => {
+            if (isOfficialOrSubscriptionProvider(provider)) {
+              return true
+            }
+            if (seenCcsIds.has(provider.id)) {
+              return false
+            }
+            seenCcsIds.add(provider.id)
+            return true
+          })
+        )
+      }))
+      .filter((client) => client.showNative || client.providers.length > 0)
+  }
+
+  if (categoryId === 'accounts') {
+    return clients
+      .map((client) => ({
+        ...client,
+        providers: client.providers.filter(isOfficialOrSubscriptionProvider)
+      }))
+      .filter((client) => client.showNative || client.providers.length > 0)
+  }
+
+  if (categoryId === 'antigravity') {
+    const nativeGroups = clients
+      .filter((client) => client.app === 'antigravity')
+      .map((client) => ({
+        ...client,
+        providers: sortProvidersAccountsFirst(client.providers)
+      }))
+      .filter((client) => client.showNative || client.providers.length > 0)
+    // Surface CC Switch Gemini API providers inside the Gemini/Antigravity tab while preserving their CC Switch client route.
+    const ccsGoogleGroups = deduplicateSharedCcsGroups(
+      clients.filter((client) => client.app !== 'antigravity'),
+      (provider) => detectCcsProviderBrand(provider) === 'google'
+    )
+    return [...nativeGroups, ...ccsGoogleGroups]
+  }
+
+  if (categoryId === 'codex' || categoryId === 'claude') {
+    return clients
+      .filter((client) => client.app === categoryId)
+      .map((client) => ({
+        ...client,
+        providers: sortProvidersAccountsFirst(client.providers)
+      }))
+      .filter((client) => client.showNative || client.providers.length > 0)
+  }
+
+  if (categoryId === 'ccs-other') {
+    return deduplicateSharedCcsGroups(
+      clients,
+      (provider) => detectCcsProviderBrand(provider) === 'other'
+    )
+  }
+
+  const brand = categoryId.slice('ccs-brand:'.length) as NativeChatModelBrand
+  return deduplicateSharedCcsGroups(
+    clients,
+    (provider) => detectCcsProviderBrand(provider) === brand
+  )
+}

@@ -6,6 +6,8 @@ export type AgentSessionCapabilities = {
   fork?: 'checkpoint' | 'tip'
   /** Compact the conversation's context on request: offers the `/compact` command. */
   compact: boolean
+  /** Only a live session advertising `compact` may enable this command. */
+  compactIfAdvertised?: true
   /** `/compact` takes free text that steers the summary; absent where the agent would drop it. */
   compactInstructions?: boolean
   /** `/compact` runs while background tasks keep running; absent, it waits for them to end. */
@@ -23,4 +25,19 @@ export type AgentSessionCapabilities = {
   steering: 'inject' | 'queue'
   /** provider enforces its launch permission setting; tavro answers emitted requests by the session setting. Provider settings still control when requests are emitted, so this is not sandboxing. */
   approvalEnforcement: 'provider' | 'tavro'
+}
+
+export function agentSessionCanCompact(
+  capabilities:
+    | Pick<AgentSessionCapabilities, 'compact' | 'compactIfAdvertised'>
+    | null
+    | undefined,
+  commands?: readonly { name: string; kind: string }[]
+): boolean {
+  return (
+    capabilities?.compact === true ||
+    (capabilities?.compactIfAdvertised === true &&
+      commands?.some((command) => command.name === 'compact' && command.kind === 'command') ===
+        true)
+  )
 }

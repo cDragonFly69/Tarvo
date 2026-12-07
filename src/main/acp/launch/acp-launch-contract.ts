@@ -83,8 +83,8 @@ export type AcpLaunchSpec = {
     /** The modes govern only some requests; under full access Tavro answers the rest itself. */
     fullAccessAnswersRequests?: true
   }
-  /** Enables /compact as a prompt command. */
-  compaction?: true
+  /** `advertised` requires the live session's command list before every dispatch. */
+  compaction?: true | 'advertised'
   /** The agent's `/compact` honours text after the command; others would silently drop it. */
   compactionInstructions?: true
   /** Rejects copy arguments that route the CLI away from the copy's store. */

@@ -3,6 +3,7 @@ import { createParser } from '../../tavro-tools/translation/eventsource-parser/p
 import { readFetchResponseJsonWithinLimit } from '../../../shared/network/fetch-response-body'
 import { ModelAnthropicStream } from './model-anthropic-stream'
 import { ModelChatStream } from './model-chat-stream'
+import { ModelGeminiStream } from './model-gemini-stream'
 import { ModelResponsesStream } from './model-responses-stream'
 import { readFullModelResponse } from './model-response-read'
 import { assertModelResponse } from './model-response-values'
@@ -36,7 +37,9 @@ export async function* readModelStream(
       ? new ModelAnthropicStream()
       : protocol === 'responses'
         ? new ModelResponsesStream()
-        : new ModelChatStream()
+        : protocol === 'gemini'
+          ? new ModelGeminiStream()
+          : new ModelChatStream()
   const queued: { data: string; event?: string }[] = []
   const parser = createParser({
     maxBufferSize: MAX_EVENT_BYTES,
@@ -81,13 +84,16 @@ export async function* readModelStream(
         if (event && row.type && event !== row.type) {
           throw new ModelProtocolError('Model event type does not match its payload.', 502)
         }
-        if (event && !row.type && protocol !== 'chat-completions') {
+        if (event && !row.type && protocol !== 'chat-completions' && protocol !== 'gemini') {
           row.type = event
         }
         assertModelResponse(row)
         yield* state.consume(row)
       }
       if (chunk.done) {
+        if (state instanceof ModelGeminiStream && !state.completed) {
+          yield* state.done()
+        }
         break
       }
     }

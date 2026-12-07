@@ -1,4 +1,4 @@
-import { ChevronDown, Cloud, KeyRound, LogIn, Settings2 } from 'lucide-react'
+import { ChevronDown, Cloud, KeyRound, LogIn, Settings2, Terminal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -35,13 +35,26 @@ export function NativeChatAntigravityAuthChip({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const auth = useNativeChatAntigravityAuth()
+  if (auth?.ownLogin) {
+    return (
+      <span data-antigravity-auth-chip="" className="flex min-w-0 items-center gap-1.5">
+        <Terminal className="size-3 shrink-0" aria-hidden />
+        <span className={textClassName}>
+          {antigravityProgramLabel(
+            auth.agy === 'orcas',
+            auth.detection?.agyVersion ?? auth.managedVersion,
+            t
+          )}
+        </span>
+      </span>
+    )
+  }
   const method = auth?.detection?.method
   if (!auth || !method) {
     return null
   }
   const items = antigravityChatAuthMenuItems(auth.detection, auth.keyAndAdc)
-  // A chat on agy's own home keeps its Google login; the saved method applies to new chats.
-  const chatMethod = auth.ownLogin ? 'oauth-personal' : method
+  const chatMethod = method
   const label = antigravityChatAuthMethodLabel(chatMethod, t) ?? ''
   const project = chatMethod === 'agent-platform' ? auth.detection?.adc.project : null
   const shown = project ? `${label} · ${project}` : label
@@ -54,7 +67,6 @@ export function NativeChatAntigravityAuthChip({
       )
     : null
   const Icon = ICONS[chatMethod]
-  const newChatsDiffer = chatMethod !== method
   return (
     <DropdownMenu onOpenChange={(open) => open && auth.refresh()}>
       <DropdownMenuTrigger asChild>
@@ -118,15 +130,6 @@ export function NativeChatAntigravityAuthChip({
           ))}
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
-        {newChatsDiffer ? (
-          <p className="px-2 py-1.5 text-2xs text-muted-foreground">
-            {t(
-              'components.native-chat.antigravityAuth.keepsOwnLogin',
-              "This chat keeps agy's own Google login. New chats use {{method}}.",
-              { method: antigravityChatAuthMethodLabel(method, t) ?? method }
-            )}
-          </p>
-        ) : null}
         {program ? (
           <p data-antigravity-program="" className="px-2 py-1.5 text-2xs text-muted-foreground">
             {t('components.native-chat.antigravityAuth.runsOn', 'Runs on: {{program}}', {

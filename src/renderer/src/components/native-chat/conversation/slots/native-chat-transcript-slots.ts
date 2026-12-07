@@ -1,14 +1,10 @@
 // Count only rendered rows: virtualized entries reserve height even when React would render null.
 
-import type {
-  NativeChatMessage,
-  NativeChatSubagentEntry
-} from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { nativeChatAutomationTurnKeys } from '../../../../../../shared/native-chat/transcript/turns/native-chat-automation-turns'
 import { nativeChatActingTurnKeys } from '../../../../../../shared/native-chat/transcript/turns/native-chat-acting-turns'
 import { isNativeChatTavroCard } from '../../../../../../shared/native-chat/native-chat-tavro-card'
 import { isNativeChatAutoContinueMessage } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-auto-continue-message'
-import type { NativeChatTurnStatus } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 import { isNativeChatRowInLiveWorkingTurn } from '../../../../../../shared/native-chat/transcript/turns/native-chat-live-turn-membership'
 import { nativeChatTurnBarRows } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-grouping'
 import {
@@ -20,9 +16,7 @@ import { nativeChatRowRendersContent } from '../../../../../../shared/native-cha
 import { nativeChatMarkdownImageSources } from '../../markdown/native-chat-markdown-image-sources'
 import { NATIVE_CHAT_SUBAGENT_HEAD_PX } from '../../viewport/virtualization/native-chat-row-height-estimate'
 import { nativeChatMessageSlotHeight } from './native-chat-message-slot-height'
-import type { NativeChatResolvedPrompt } from '../../../../../../shared/native-chat/input/questions/native-chat-resolution-receipt'
-import type { NativeChatTurnDiff } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
-import type { NativeChatOpenedPullRequest } from '../../../../../../shared/native-chat/tools/native-chat-opened-pull-requests'
+import { nativeChatTurnTaskLists } from '../../../../../../shared/native-chat/input/task-lists/native-chat-task-list-state'
 import type { NativeChatSubagentHead } from '../../subagents/native-chat-subagent-scope'
 import { compareNativeChatDisplayMessages as compareMessages } from '../../../../../../shared/native-chat/transcript/messages/native-chat-message-order'
 import { isImageOperation } from '../../../../../../shared/native-chat/transcript/images/native-chat-generated-image'
@@ -48,68 +42,12 @@ import { markNativeChatResponseActionsHang } from './native-chat-response-action
 import { nativeChatBotIntroTurn, nativeChatShownRows } from './native-chat-quiet-turn-rows'
 import type { Translate } from '../../../../i18n/use-translate'
 
-export type NativeChatTranscriptSlot = NativeChatMessageSlot | NativeChatSubagentHeadSlot
-
-/** Opens a subagent no loaded roster row names, at its first row. */
-export type NativeChatSubagentHeadSlot = {
-  kind: 'subagent'
-  agentId: string
-  /** The conversation turn the head sits in, so the outline rail can place it. */
-  turnKey: string | undefined
-  /** The roster's entry for the agent; absent when no roster names it. */
-  entry: NativeChatSubagentEntry | undefined
-  estimatedHeight: number
-}
-
-export type NativeChatMessageSlot = {
-  kind: 'message'
-  message: NativeChatMessage
-  turnKey: string | undefined
-  /** The row's own turn is the one still running, so its tools stay live. */
-  activeTurnIsWorking: boolean
-  /** Only newer speech/actions settle the trailing run; reasoning stays in the batch. */
-  trailingRun: boolean
-  /** Resolved approval/question stands in for the message it answered. */
-  receipt: NativeChatResolvedPrompt | undefined
-  /** Turn timing shown under this row, already filtered to "should render". */
-  status: NativeChatTurnStatus | undefined
-  /** Provider-opened turns have no prompt; draw their bar at the turn position. */
-  statusAbove?: boolean
-  /** In a quiet turn that just settled, what fades out and then goes: the row, or only its bar. */
-  leaving?: 'row' | 'bar'
-  /** Fold prose/tools behind turn status while retaining work that outlives the turn. */
-  folded: boolean
-  /** False when only turn chrome draws: empty/folded rows or reasoning owned by the live line. */
-  drawsMessage: boolean
-  /** Whether this row's turn hides anything, so its status row offers a caret. */
-  turnFolds: boolean
-  /** The agent's next row in the same turn follows directly, so the two sit close. */
-  continuesTurn?: boolean
-  /** Its turn opens with an automation's row, which stands for a quiet reply. */
-  inAutomationTurn?: boolean
-  /** Its turn did something others see, such as changing an item or posting. */
-  inActingTurn?: boolean
-  /** In a turn: whether this row holds its response actions, even when tools or thoughts follow:
-   *  the last drawn response with words, else the last with images. Absent outside a turn. */
-  endsResponse?: boolean
-  /** This response is the newest one in the conversation. */
-  latestResponse?: boolean
-  /** Response controls under this row may hang into the gap below it: the row draws nothing after
-   *  its message, and what follows opens the next turn (the person's bubble or an agent's card).
-   *  Absent when anything else follows (a notice, a task or subagent row, the turn's bar, diff
-   *  rollup or PR card), where the controls keep their own height. */
-  actionsHang?: boolean
-  turnDiff: NativeChatTurnDiff | undefined
-  /** Pull requests this row's turn opened, drawn after it. */
-  openedPullRequests?: readonly NativeChatOpenedPullRequest[]
-  estimatedHeight: number
-  /** Members of an unbroken work run, with message as its head. */
-  workRun?: readonly NativeChatMessage[]
-  /** Consecutive quiet item notes drawn close together, with message as the first. */
-  itemNotes?: readonly NativeChatMessage[]
-  /** Opens on an activity row right below the slot before's: drawn 4 px below it, not a row gap below. */
-  followsActivity?: boolean
-}
+import type { NativeChatMessageSlot, NativeChatTranscriptSlot } from './native-chat-transcript-slot'
+export type {
+  NativeChatMessageSlot,
+  NativeChatTranscriptSlot,
+  NativeChatSubagentHeadSlot
+} from './native-chat-transcript-slot'
 
 const NO_SUBAGENT_HEADS: readonly NativeChatSubagentHead[] = []
 
@@ -172,7 +110,8 @@ export function buildNativeChatTranscript(
   const automationTurns = nativeChatAutomationTurnKeys(messages, turnKeys)
   const actingTurns = nativeChatActingTurnKeys(messages, turnKeys)
   const introTurn = nativeChatBotIntroTurn(input, messages)
-  // Turn rows can interleave with other prompts; emit one rollup after their last row.
+  const turnTasks = nativeChatTurnTaskLists(messages, turnKeys)
+  // File and plan summaries share the turn's opening anchor, including promptless turns.
   const lastRowByTurn = new Map<string, number>()
   turnKeys.forEach((turnKey, index) => {
     if (turnKey !== undefined) {
@@ -213,7 +152,10 @@ export function buildNativeChatTranscript(
           ? (turnStatuses.active ?? undefined)
           : (turnStatuses.completedByTurn[turnKey] ?? undefined)
     const endsTurn = turnKey !== undefined && lastRowByTurn.get(turnKey) === index
-    const turnDiff = endsTurn ? turnDiffs.get(turnKey) : undefined
+    const opensTurn = turnKey !== undefined && bar?.index === index
+    const turnDiff = opensTurn ? turnDiffs.get(turnKey) : undefined
+    const plan = opensTurn ? turnTasks.get(turnKey) : undefined
+    const tasks = plan?.tasks.length ? plan : undefined
     const openedPullRequests = endsTurn ? openedPullRequestsByTurn?.get(turnKey) : undefined
     const folded = foldedRows.has(index)
     // Exclude nondrawing folded rows so virtualized estimates cannot leave empty gaps.
@@ -230,7 +172,7 @@ export function buildNativeChatTranscript(
         !isNativeChatAutoContinueMessage(message) &&
         (isNativeChatTavroCard(message) || nativeChatRowRendersContent(message.blocks)) &&
         message.id !== liveReasoningId)
-    if (drawsRow || status || turnDiff || openedPullRequests) {
+    if (drawsRow || status || turnDiff || tasks || openedPullRequests) {
       slots.push({
         kind: 'message',
         message,
@@ -239,7 +181,7 @@ export function buildNativeChatTranscript(
         trailingRun: index === trailingRunIndex,
         receipt,
         status: status ?? undefined,
-        statusAbove: bar?.above === true && status !== undefined,
+        statusAbove: bar?.above === true && Boolean(status || turnDiff || tasks),
         ...(leaving.rows.has(index)
           ? { leaving: 'row' as const }
           : status !== undefined && leaving.turns.has(turnKey!) && { leaving: 'bar' as const }),
@@ -249,10 +191,19 @@ export function buildNativeChatTranscript(
         ...(turnKey !== undefined && automationTurns.has(turnKey) && { inAutomationTurn: true }),
         ...(turnKey !== undefined && actingTurns.has(turnKey) && { inActingTurn: true }),
         turnDiff,
+        ...(tasks ? { turnTasks: tasks } : {}),
+        ...(turnKey !== undefined && turnTasks.has(turnKey) ? { hasTurnTaskSummary: true } : {}),
         openedPullRequests,
         estimatedHeight: nativeChatMessageSlotHeight(
           message,
-          { receipt, status: status ?? undefined, turnDiff, openedPullRequests, folded },
+          {
+            receipt,
+            status: status ?? undefined,
+            turnDiff,
+            turnTasks: tasks,
+            openedPullRequests,
+            folded
+          },
           typography
         )
       })

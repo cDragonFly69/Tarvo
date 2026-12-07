@@ -33,6 +33,25 @@ function latestSnapshot(message: NativeChatMessage): NativeChatTaskList | null {
   return list
 }
 
+/** One accepted plan per turn, so its summary belongs beside the turn's status. */
+export function nativeChatTurnTaskLists(
+  messages: readonly NativeChatMessage[],
+  turnKeys: readonly (string | undefined)[]
+): ReadonlyMap<string, NativeChatTaskList> {
+  const lists = new Map<string, NativeChatTaskList>()
+  for (const [index, message] of messages.entries()) {
+    const key = turnKeys[index]
+    if (key === undefined) {
+      continue
+    }
+    const list = latestSnapshot(message)
+    if (list) {
+      lists.set(key, list)
+    }
+  }
+  return lists
+}
+
 /** The plan docked above the composer: the latest accepted snapshot, hidden once a finished turn is followed by a new user message. */
 export function nativeChatDockedTaskList(
   messages: readonly NativeChatMessage[]

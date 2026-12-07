@@ -1,0 +1,61 @@
+{
+  "verifiedAt": "2026-12-07T08:42:30.289663+00:00",
+  "passed": true,
+  "cases": [
+    "codex-sessions-10k",
+    "codex-sessions-100k",
+    "codex-sessions-1m",
+    "codex-daily-100k",
+    "codex-retained-100k",
+    "codex-many-sessions-100k",
+    "opencode-sessions-100k",
+    "muse-sessions-100k",
+    "knowledge-search",
+    "knowledge-read",
+    "knowledge-save"
+  ],
+  "usageCompleteOutputComparisons": 8,
+  "knowledgeSamplesWithCompleteFirstAndLastResultChecks": 42,
+  "timedProcessSamples": 154,
+  "samplesPerRuntimePerCase": 7,
+  "rawSamplesAndSummariesAgree": true,
+  "unchangedProductionFingerprints": 22,
+  "originalBundledSourceMatchesFixedBaseline": 22,
+  "knowledgeFixtureCleaned": true,
+  "syntaxChecks": [
+    {
+      "script": "scripts/benchmark-usage.py",
+      "check": "python ast.parse",
+      "passed": true
+    },
+    {
+      "script": "scripts/compare-performance.py",
+      "check": "python ast.parse",
+      "passed": true
+    },
+    {
+      "script": "scripts/benchmark-node-usage.cjs",
+      "check": "Node 24 --check",
+      "passed": true
+    },
+    {
+      "script": "scripts/benchmark-knowledge.mjs",
+      "check": "Node 24 --check",
+      "passed": true
+    },
+    {
+      "script": "scripts/benchmark-knowledge-worker.cjs",
+      "check": "Node 24 --check",
+      "passed": true
+    }
+  ],
+  "benchmarkScriptSha256": {
+    "scripts/benchmark-usage.py": "f2d141f92ad4ab9e893d09ffd9df4375216038e4aea98d6aba24dfee2c5e7488",
+    "scripts/compare-performance.py": "018ff4fea72e6d14a919e8e84a42ec701feddab4034dcbeec19a4ba811802892",
+    "scripts/benchmark-node-usage.cjs": "470a88634be9609de75a39271055e0517f1c4466fd4f14a80816bc542400918b",
+    "scripts/benchmark-knowledge.mjs": "4b9fa10a2db0c3c236d952c46264033a34aa09bf00f92ad8aa3895dff1b1a2d7",
+    "scripts/benchmark-knowledge-worker.cjs": "4d60e010fc0a7e0665c8aa7887b032eb5fe39e01d38a3c074b26149ef47f1eb3"
+  },
+  "verificationScriptSha256": "ccd7182c9f3eab80cf0150d92f67459b1986d6890f72273c2e6bf8035e232866",
+  "scope": "validates syntax, raw evidence consistency, source identity and fixture cleanup; does not rerun or extend benchmark workloads"
+}

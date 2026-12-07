@@ -1,0 +1,93 @@
+{
+  "capturedAt": "2026-12-07T14:53:28.620559+00:00",
+  "branch": "tavro-main",
+  "head": "972794430564d141f0a714001d9f06db35613d0b",
+  "nodeToolchain": "Node 24 via /private/tmp/dravion-orca-toolchain",
+  "adviceUnit": {
+    "passed": 3,
+    "output": "advice-unit.txt"
+  },
+  "acpTests": {
+    "evidenceOrigin": "Completed backend subagent 01a250eb-d65c-7d83-9d90-d80566a77540, parent reviewed implementation and tests. Final gate also ran affected tests.",
+    "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm test src/main/acp/timeline/antigravity-compaction.test.ts src/main/acp/turns/acp-compaction-admission.test.ts src/main/acp/timeline/acp-compaction-context-usage.test.ts src/main/acp/acp-dialects/antigravity-dialect.test.ts --maxWorkers=2",
+    "filesPassed": 4,
+    "testsPassed": 18,
+    "liveProviderRequest": false
+  },
+  "interaction": {
+    "environment": "Real advice hook and composer notices; synthetic context facts and controlled command replies. No model requests.",
+    "checks": [
+      "provider threshold without reducing capacity",
+      "not now hides advice",
+      "dismissal survives pane remount",
+      "new reading below meaningful growth stays dismissed",
+      "ten percent boundary growth reopens advice",
+      "critical band reopens advice",
+      "remote host has separate dismissal",
+      "local dismissal retained after host switch",
+      "model has separate dismissal",
+      "journal epoch has separate dismissal",
+      "unknown usage stays hidden",
+      "busy or unsupported command stays hidden",
+      "estimate clearly labelled and window used without invented threshold",
+      "recent request growth predicts next boundary",
+      "official compaction invalidates older context reading",
+      "new provider reading after compaction can be evaluated",
+      "old click handler rechecks latest admission",
+      "pending feedback shown",
+      "double click and remount produce only one command",
+      "command failure remains visible",
+      "accepted command hides reminder without fabricating savings",
+      "late response does not replace another session advice",
+      "agents without instructions receive bare compact command",
+      "720px light layout fits viewport",
+      "720px dark layout fits viewport",
+      "390px light layout fits viewport",
+      "390px dark layout fits viewport"
+    ],
+    "errors": [],
+    "passed": true,
+    "browserClosed": true,
+    "serverClosed": true
+  },
+  "scopedLint": {
+    "exitCode": 0,
+    "output": "scoped-lint.txt"
+  },
+  "webTypecheck": {
+    "exitCode": 1,
+    "ownPathDiagnostics": 0,
+    "otherErrors": 11,
+    "output": "typecheck-web.txt"
+  },
+  "productionBuild": {
+    "exitCode": 0,
+    "mainIncludesAllListedMainSources": true,
+    "output": "build.txt"
+  },
+  "finalGate": {
+    "exitCode": 1,
+    "changedFiles": 345,
+    "checks": 46,
+    "passed": 19,
+    "failed": 27,
+    "seconds": 56.2,
+    "testsPassed": 197,
+    "testsFailed": 2,
+    "testsSkipped": 1,
+    "ownPathsAppearingInDiagnostics": [],
+    "output": "gate.txt"
+  },
+  "diffCheckExit": 0,
+  "deployment": "Not installed or restarted; no model request or real session compaction.",
+  "finalElectronRebuild": {
+    "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm build:electron-vite",
+    "exitCode": 0,
+    "reason": "Replace raw warning colors in the shared notice component with existing theme tokens.",
+    "output": "build-final-renderer.txt"
+  },
+  "finalComponentAndScriptLintFormat": {
+    "exitCode": 0,
+    "files": ["NativeChatComposerNotices.tsx", "verify-advice.mjs"]
+  }
+}

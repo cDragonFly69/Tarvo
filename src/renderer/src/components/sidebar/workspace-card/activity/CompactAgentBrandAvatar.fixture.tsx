@@ -23,6 +23,8 @@ type RowSpec = {
   state: AgentDotState
   unread?: boolean
   reviewReady?: boolean
+  hasDraft?: boolean
+  draftPreview?: string
   shortTime?: string
   highlighted?: boolean
 }
@@ -59,6 +61,26 @@ const ROWS: readonly RowSpec[] = [
     state: 'done',
     unread: true,
     shortTime: '8m'
+  },
+  {
+    id: 'done-unread-draft',
+    agentType: 'codex',
+    title: '排查工作区切换后草稿恢复状态',
+    state: 'done',
+    unread: true,
+    hasDraft: true,
+    draftPreview: '把未读圆点和草稿铅笔并排显示',
+    shortTime: '11m'
+  },
+  {
+    id: 'draft-only',
+    agentType: 'claude',
+    title: '重构登录态头像刷新逻辑',
+    state: 'done',
+    unread: false,
+    hasDraft: true,
+    draftPreview: '确认 GitHub OAuth 刷新失败时的回退方案',
+    shortTime: '14m'
   },
   {
     id: 'review',
@@ -137,6 +159,8 @@ export const allStates = defineFixture({
                 state={row.state}
                 unread={row.unread}
                 reviewReady={row.reviewReady}
+                hasDraft={row.hasDraft}
+                draftPreview={row.draftPreview}
                 shortTime={row.shortTime}
                 highlighted={row.highlighted}
               />

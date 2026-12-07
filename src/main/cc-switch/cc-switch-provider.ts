@@ -10,7 +10,11 @@ import type {
 import { isCcSwitchApp, isCcSwitchRoute } from '../../shared/cc-switch/cc-switch-types'
 import SyncDatabase from '../sqlite/sync-database'
 import type { SqliteRow } from '../sqlite/sqlite-statement'
-import { parseCcSwitchSettings, type CcSwitchProtocol } from './cc-switch-settings'
+import {
+  parseCcSwitchSettings,
+  type CcSwitchProtocol,
+  type CcSwitchSourceApp
+} from './cc-switch-settings'
 import { subscriptionAccountId } from '../../shared/cc-switch/cc-switch-subscriptions'
 
 const MAX_PROVIDERS = 512
@@ -27,6 +31,7 @@ export type ResolvedCcSwitchProvider = {
   protocol: CcSwitchProtocol
   key: string
   bearer: boolean
+  customHeaders?: Record<string, string>
   identity: string
   endpointIdentity: string
   reasoningLevels: string[]
@@ -53,7 +58,11 @@ function hash(value: string): string {
   return createHash('sha256').update(value).digest('hex')
 }
 
-function routeId(app: CcSwitchApp, id: string): string {
+function isCcSwitchSourceApp(value: unknown): value is CcSwitchSourceApp {
+  return isCcSwitchApp(value) || value === 'gemini'
+}
+
+function routeId(app: CcSwitchSourceApp, id: string): string {
   return `ccs-${hash(JSON.stringify([app, id]))}`
 }
 
@@ -101,7 +110,12 @@ function providerName(value: SqliteRow['name'], key?: string): string {
 
 function providerProjection(app: CcSwitchApp, row: SqliteRow): CcSwitchProvider | undefined {
   const sourceApp = row.app_type
-  if (!isCcSwitchApp(sourceApp) || typeof row.id !== 'string' || !row.id || row.id.length > 512) {
+  if (
+    !isCcSwitchSourceApp(sourceApp) ||
+    typeof row.id !== 'string' ||
+    !row.id ||
+    row.id.length > 512
+  ) {
     throw new CcSwitchSelectionError('CC Switch contains an invalid provider ID.')
   }
   const safe: CcSwitchProvider = {
@@ -154,7 +168,7 @@ export function listCcSwitchProviders(
       SELECT id, app_type, name, is_current, category,
              CASE WHEN length(CAST(settings_config AS BLOB)) <= ? THEN settings_config END AS settings_config
       FROM providers
-      WHERE app_type IN ('claude', 'codex')
+      WHERE app_type IN ('claude', 'codex', 'gemini')
         AND (? = 'shared' OR app_type = ?)
       ORDER BY (app_type = ?) DESC, is_current DESC, sort_index, created_at, id
       LIMIT ?
@@ -211,16 +225,20 @@ export function resolveCcSwitchCliProvider(
   }
   return readDatabase(path, (db) => {
     const identities = db
-      .prepare("SELECT id, app_type FROM providers WHERE app_type IN ('claude', 'codex') LIMIT ?")
+      .prepare(
+        "SELECT id, app_type FROM providers WHERE app_type IN ('claude', 'codex', 'gemini') LIMIT ?"
+      )
       .all(MAX_PROVIDERS + 1)
     if (identities.length > MAX_PROVIDERS) {
       throw new CcSwitchSelectionError('The number of CC Switch providers exceeds the read limit.')
     }
     const source = identities.find(
       ({ id, app_type }) =>
-        typeof id === 'string' && isCcSwitchApp(app_type) && routeId(app_type, id) === providerId
+        typeof id === 'string' &&
+        isCcSwitchSourceApp(app_type) &&
+        routeId(app_type, id) === providerId
     )
-    if (!source || typeof source.id !== 'string' || !isCcSwitchApp(source.app_type)) {
+    if (!source || typeof source.id !== 'string' || !isCcSwitchSourceApp(source.app_type)) {
       throw new CcSwitchSelectionError('The selected CC Switch provider is no longer available.')
     }
     const row = db
@@ -268,7 +286,17 @@ export function resolveCcSwitchCliProvider(
         name: providerName(row.name, configuration.key),
         ...configuration,
         endpointIdentity: hash(
-          JSON.stringify([app, providerId, configuration.baseURL, configuration.protocol])
+          JSON.stringify(
+            configuration.customHeaders
+              ? [
+                  app,
+                  providerId,
+                  configuration.baseURL,
+                  configuration.protocol,
+                  configuration.customHeaders
+                ]
+              : [app, providerId, configuration.baseURL, configuration.protocol]
+          )
         )
       }
     } catch (error) {

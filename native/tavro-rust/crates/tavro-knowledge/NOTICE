@@ -1,0 +1,9 @@
+Rust knowledge storage adapted from Tavro knowledge, file-access and redaction modules.
+
+Knowledge-card and legacy-import implementations derive from Dravion modules under
+Apache-2.0. The source tree also attributes Orca code to Copyright (c) 2026 Lovecast
+Inc. under the MIT license. The available Apache-2.0 LICENSE is included; the source
+tree's referenced LICENSE.orca was not present in the supplied local checkout.
+
+See SOURCE_PROVENANCE.md for the exact source paths, hashes, migration scope,
+license-material gap and dependencies. Cargo dependencies retain their own licenses.

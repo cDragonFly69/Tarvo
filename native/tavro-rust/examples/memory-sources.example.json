@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "claude-project",
+      "agent": "claude",
+      "workspace": "my-project",
+      "root": "/absolute/path/to/selected/claude-memory",
+      "files": ["MEMORY.md", "project-notes.md"]
+    },
+    {
+      "id": "codex-project",
+      "agent": "codex",
+      "workspace": "my-project",
+      "root": "/absolute/path/to/selected/codex-notes",
+      "files": ["AGENTS.md"]
+    },
+    {
+      "id": "antigravity-project",
+      "agent": "antigravity",
+      "workspace": "my-project",
+      "root": "/absolute/path/to/selected/antigravity-notes",
+      "files": ["project-notes.md"]
+    }
+  ]
+}

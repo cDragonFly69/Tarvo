@@ -40,7 +40,7 @@ async function selections(current: QueuedMessageTestRig) {
   )
 }
 
-test('route history retains named model changes through restart and skips repeated, effort-only, and rejected changes', async () => {
+test('route history retains named model and effort changes through restart and skips repeated and rejected changes', async () => {
   const current = await chat()
   const binding: CcSwitchRouteBinding = {
     route: { app: 'codex', providerId: `ccs-${'a'.repeat(64)}`, model: 'DeepSeek-V4' },
@@ -65,6 +65,15 @@ test('route history retains named model changes through restart and skips repeat
     },
     {
       kind: 'model-selection',
+      selection: {
+        model: 'DeepSeek-V4',
+        source: 'api',
+        sourceName: 'DeepSeek 官方 API',
+        effort: 'high'
+      }
+    },
+    {
+      kind: 'model-selection',
       selection: { model: 'next-turn-model', source: 'api', sourceName: 'DeepSeek 官方 API' }
     }
   ])
@@ -85,10 +94,26 @@ test('a native model operation and its retry persist one history mark with the s
       envelope: current.envelope(fields, 'agentSession.setOption', hostTestOperationId())
     })
   ).toMatchObject({ ok: true })
+  expect(
+    await current.host.setOption(QUEUED_RIG_CALLER, {
+      key: 'effort',
+      value: 'high',
+      envelope: current.envelope(
+        { key: 'effort', value: 'high' },
+        'agentSession.setOption',
+        hostTestOperationId()
+      )
+    })
+  ).toMatchObject({ ok: true })
   await current.crashRestartHostFromDisk()
   expect(current.store.getRecord(SESSION)?.options?.model).toBe('gpt-6.2-astra')
+  expect(current.store.getRecord(SESSION)?.options?.effort).toBe('high')
   expect(await selections(current)).toEqual([
-    { kind: 'model-selection', selection: { model: 'gpt-6.2-astra', source: 'client' } }
+    { kind: 'model-selection', selection: { model: 'gpt-6.2-astra', source: 'client' } },
+    {
+      kind: 'model-selection',
+      selection: { model: 'gpt-6.2-astra', source: 'client', effort: 'high' }
+    }
   ])
 })
 

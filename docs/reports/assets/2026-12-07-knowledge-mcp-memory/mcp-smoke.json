@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "checks": [
+    "official Node MCP client initializes, lists five read-only tools and calls real Rust stdio server",
+    "knowledge search, revision-pinned Unicode paging and UTF-16 snippets preserve persisted content",
+    "external writer invalidates search cache and old revision is rejected",
+    "synthetic Codex consumer reads all three granted memory sources with provenance and SHA-256",
+    "synthetic Claude and Antigravity consumers read Codex-labelled text through the same MCP contract",
+    "cross-workspace access, unlisted paths, workspace override and writes are rejected",
+    "file change rejects stale SHA, search sees live text and source files remain unchanged by MCP"
+  ],
+  "failure": null,
+  "officialNodeMcpClient": true,
+  "actualAgentApplicationsTested": false,
+  "syntheticDataOnly": true,
+  "userProfilesRead": false,
+  "cleanup": "clients closed and temporary data removed; child exit checked"
+}

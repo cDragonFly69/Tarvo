@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "save and idempotent no-op preserve revision",
+    "stale revision fails without data loss",
+    "search, original source and revision text match persisted card",
+    "JavaScript UTF-16 snippet remains byte compatible over RPC",
+    "unknown methods and unexpected fields are rejected",
+    "clean shutdown and restart retain complete card, history and source identity"
+  ],
+  "passed": true,
+  "realNativeChildProcess": true,
+  "userDataAccessed": false,
+  "cleanup": "child stopped and temporary database removed"
+}

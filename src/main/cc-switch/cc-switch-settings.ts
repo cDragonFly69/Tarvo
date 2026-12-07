@@ -2,15 +2,18 @@ import type { CcSwitchApp, CcSwitchModel } from '../../shared/cc-switch/cc-switc
 import { isCcSwitchEffort, isCcSwitchModelId } from '../../shared/cc-switch/cc-switch-types'
 import { loopbackHost } from '../network/managed/network-policy'
 import { readCcSwitchCodexConfig } from './cc-switch-codex-config'
+import { parseCcSwitchCustomHeaders } from './cc-switch-custom-headers'
 import { getAgentSessionOptionLaunchCatalog } from '../../shared/agent-session/options/agent-session-option-catalog'
 
-export type CcSwitchProtocol = 'anthropic' | 'responses' | 'chat-completions'
+export type CcSwitchProtocol = 'anthropic' | 'responses' | 'chat-completions' | 'gemini'
+export type CcSwitchSourceApp = CcSwitchApp | 'gemini'
 
 type ApiConfiguration = {
   baseURL: string
   protocol: CcSwitchProtocol
   key: string
   bearer: boolean
+  customHeaders?: Record<string, string>
 }
 
 export const CC_SWITCH_CLAUDE_MODEL_ENV = [
@@ -54,6 +57,7 @@ function endpoint(value: unknown, protocol: CcSwitchProtocol): string {
     url.search ||
     url.hash ||
     /\/(?:chat\/completions|responses|messages)\/?$/.test(url.pathname) ||
+    /:(?:stream)?generateContent\/?$/.test(url.pathname) ||
     (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopbackHost(url.hostname)))
   ) {
     throw new Error('This provider needs an HTTPS API address or a local HTTP endpoint.')
@@ -74,12 +78,14 @@ function secret(value: unknown): string {
 }
 
 function modelsFrom(
-  app: CcSwitchApp,
+  app: CcSwitchSourceApp,
   settings: Record<string, unknown>,
   configured: unknown[]
 ): CcSwitchModel[] {
   const models = new Map<string, CcSwitchModel>()
-  for (const model of getAgentSessionOptionLaunchCatalog(app)?.models ?? []) {
+  for (const model of app === 'gemini'
+    ? []
+    : (getAgentSessionOptionLaunchCatalog(app)?.models ?? [])) {
     const effort = model.options.find((option) => option.id === 'effort')
     models.set(model.id, {
       id: model.id,
@@ -139,7 +145,7 @@ function modelsFrom(
 
 /** Adapt the Dravion RelayCCSwitchConfiguration reader to Tavro's TOML parser. */
 export function parseCcSwitchSettings(
-  app: CcSwitchApp,
+  app: CcSwitchSourceApp,
   json: string,
   category?: unknown
 ): {
@@ -195,6 +201,35 @@ export function parseCcSwitchSettings(
           protocol: 'anthropic',
           key: secret(bearer ? env.ANTHROPIC_AUTH_TOKEN : env.ANTHROPIC_API_KEY),
           bearer
+        }
+      }
+    }
+  }
+  if (app === 'gemini') {
+    const official =
+      category === 'official' &&
+      !nonempty(env.GOOGLE_GEMINI_BASE_URL) &&
+      !nonempty(env.GEMINI_API_KEY)
+    const models = modelsFrom(app, settings, [
+      env.GEMINI_MODEL,
+      object(object(settings.config).model).name,
+      settings.model
+    ])
+    const customHeaders = parseCcSwitchCustomHeaders(env.GEMINI_CLI_CUSTOM_HEADERS)
+    return {
+      authentication: official ? 'official' : 'api',
+      models,
+      configuration() {
+        return {
+          baseURL: endpoint(
+            env.GOOGLE_GEMINI_BASE_URL ??
+              (category === 'official' ? 'https://generativelanguage.googleapis.com' : undefined),
+            'gemini'
+          ),
+          protocol: 'gemini',
+          key: secret(env.GEMINI_API_KEY),
+          bearer: false,
+          ...(customHeaders ? { customHeaders } : {})
         }
       }
     }

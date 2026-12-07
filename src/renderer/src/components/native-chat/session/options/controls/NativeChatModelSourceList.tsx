@@ -3,15 +3,20 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
 import { getManagedAccountInlineLabel } from '../../../../../../../shared/agent-accounts/managed-account-display-names'
+import type { ProviderRateLimits } from '../../../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type {
   CcSwitchNativeAccount,
   CcSwitchProvider
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import { NativeChatBrandIcon } from './NativeChatModelIcon'
-import { clientModelBrand, nativeChatModelBrand } from './native-chat-model-brand'
+import { clientModelBrand } from './native-chat-model-brand'
+import { detectCcsProviderBrand } from './provider-source-categories'
 import { getCcSwitchSourceStatusKey, PROVIDER_STATUS_STYLES } from './t3-provider-status'
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
-import type { ProviderSourceQuotaLine } from './provider-source-account-quota'
+import {
+  formatProviderRateLimitsQuotaLines,
+  type ProviderSourceQuotaLine
+} from './provider-source-account-quota'
 
 export function NativeChatModelSourceList(props: {
   heading: string
@@ -19,6 +24,7 @@ export function NativeChatModelSourceList(props: {
   providers: readonly CcSwitchProvider[]
   showNative?: boolean
   nativeAccount?: CcSwitchNativeAccount
+  rateLimitsFor?: (provider?: CcSwitchProvider) => ProviderRateLimits | null
   quotaLinesFor?: (provider?: CcSwitchProvider) => readonly ProviderSourceQuotaLine[]
   onManageAccount?: () => void
   selectedId?: string | null
@@ -56,7 +62,7 @@ export function NativeChatModelSourceList(props: {
         <Layers className="size-4 text-muted-foreground" />
       )
     }
-    const brand = nativeChatModelBrand(provider.name)
+    const brand = detectCcsProviderBrand(provider)
     if (brand !== 'other') {
       return <NativeChatBrandIcon brand={brand} size={18} />
     }
@@ -71,24 +77,30 @@ export function NativeChatModelSourceList(props: {
     const selected = props.selectedId === id
     const current = props.currentId === id
     const unavailable = Boolean(provider?.unavailableReason)
+    const rateLimits = props.rateLimitsFor ? props.rateLimitsFor(provider) : null
     const statusKey = getCcSwitchSourceStatusKey({
       provider,
-      nativeAccount: provider ? undefined : props.nativeAccount
+      nativeAccount: provider ? undefined : props.nativeAccount,
+      rateLimits
     })
     const statusText =
       statusKey === 'disabled'
         ? t('modelRoute.providerUnavailable', 'Unavailable')
-        : statusKey === 'warning'
-          ? t('modelRoute.signedOutAccount', 'Not signed in')
-          : statusKey === 'neutral'
-            ? t('modelRoute.unknownAccount', 'Account not identified')
-            : t('modelRoute.providerAvailable', 'Available')
+        : statusKey === 'error'
+          ? t('modelRoute.providerRefreshFailed', 'Refresh failed')
+          : statusKey === 'warning'
+            ? t('modelRoute.signedOutAccount', 'Not signed in')
+            : statusKey === 'neutral'
+              ? t('modelRoute.unknownAccount', 'Account not identified')
+              : t('modelRoute.providerAvailable', 'Available')
     const subtitle = provider?.subscription
       ? t('modelRoute.subscription', 'Subscription account')
       : !provider
         ? accountLabel
         : null
-    const quotaLines = props.quotaLinesFor ? props.quotaLinesFor(provider) : []
+    const quotaLines = props.quotaLinesFor
+      ? props.quotaLinesFor(provider)
+      : formatProviderRateLimitsQuotaLines(rateLimits, t)
     const modelCount = provider?.models.length ?? 0
     return (
       <button
@@ -129,7 +141,13 @@ export function NativeChatModelSourceList(props: {
             </span>
           )}
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+        <span
+          className={cn(
+            'inline-flex shrink-0 items-center gap-1.5 text-xs',
+            statusKey === 'error' ? 'text-destructive' : 'text-muted-foreground'
+          )}
+          title={statusKey === 'error' ? (rateLimits?.error ?? undefined) : undefined}
+        >
           <span
             aria-hidden
             className={cn('size-1.5 rounded-full', PROVIDER_STATUS_STYLES[statusKey].dot)}

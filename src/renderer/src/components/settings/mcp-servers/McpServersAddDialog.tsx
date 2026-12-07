@@ -17,6 +17,7 @@ import type { BotToolServer } from '../../../../../shared/bot-tools'
 import {
   MCP_SERVER_CATALOG,
   MCP_SERVER_CATALOG_CATEGORIES,
+  mcpServerCatalogSource,
   type McpServerCatalogHttpEntry,
   type McpServerCatalogEntry
 } from '../../../../../shared/mcp-servers/mcp-server-catalog'
@@ -218,7 +219,9 @@ export function McpServersAddDialog({
     )
   }
   const pickEntry = (entry: McpServerCatalogEntry): void => {
-    if (entry.command !== undefined || entry.headers) {
+    if (entry.command !== undefined && entry.setup === 'automatic') {
+      addEntry(entry, mcpServerCatalogSource(entry))
+    } else if (entry.command !== undefined || entry.headers) {
       setStep(customStart(entry))
     } else if (entry.variable) {
       setStep({ kind: 'variable', entry })

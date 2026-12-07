@@ -10,7 +10,12 @@ import {
 import { acpPermissionPresentation } from '../requests/acp-timeline-requests'
 import type { ModelInfo, ToolCallUpdate } from '../generated/acp-protocol.generated'
 import type { StructuredAgentListedSelection } from '../../native-chat/agent-session-wire/providers/structured-agent-definition'
-import { pendingAcpResolution, type AcpDialect, type AcpRequestPresentation } from './acp-dialect'
+import {
+  pendingAcpResolution,
+  type AcpCompactionReply,
+  type AcpDialect,
+  type AcpRequestPresentation
+} from './acp-dialect'
 import { acpReplyNoticeFailure } from './acp-reply-notice-failure'
 import { antigravityExecutorErrorWords } from './antigravity-executor-error'
 import { antigravityTurnUsage } from './antigravity-turn-usage'
@@ -224,7 +229,22 @@ export const antigravityListedFamilySelection: StructuredAgentListedSelection = 
     : null
 }
 
+function compactionReply(text: string): AcpCompactionReply {
+  const reply = text.trim()
+  if (reply === 'Conversation compacted') {
+    return { outcome: 'success' }
+  }
+  if (reply === 'Nothing to compact yet.') {
+    return { outcome: 'skipped', detail: reply }
+  }
+  if (reply === 'Compaction cancelled. Conversation was not compacted.') {
+    return { outcome: 'cancelled' }
+  }
+  return { outcome: 'unknown' }
+}
+
 export const ANTIGRAVITY_ACP_DIALECT: AcpDialect = {
+  compactionReply,
   promptUsage: antigravityTurnUsage,
   // With forms, ask_question carries a write-in field per question; permissions cannot carry text.
   clientCapabilities: { elicitation: { form: {} } },

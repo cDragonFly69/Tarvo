@@ -41,6 +41,7 @@ import {
   conversationCommandBlocked
 } from './structured-conversation-command-admission'
 import { structuredAgentSessionCommandTurn } from '../../../../shared/agent-session/view/structured-agent-session-command-turn-identity'
+import { agentSessionCanCompact } from '../../../../shared/agent-session/capabilities/agent-session-capabilities'
 import { refuseQueuedCommand } from '../delivery/structured-agent-session-queued-command-refusal'
 import {
   contextStructuredAgentSessionCurrentWork,
@@ -261,7 +262,10 @@ async function commandBlocked(
   }
   // Validate capability even if a client sends an unadvertised command or instructions.
   const capabilities = ctx.agents.capabilities(record.provider)
-  if (!capabilities?.compact || (body.command.instructions && !capabilities.compactInstructions)) {
+  if (
+    !agentSessionCanCompact(capabilities, ctx.adapter.readCommands?.(ctx.sessionId)) ||
+    (body.command.instructions !== undefined && !capabilities?.compactInstructions)
+  ) {
     return agentSessionFailureFact('commandRefused')
   }
   const childWork = () => ({ views: ctx.childWork(), open: ctx.childWorkOpen() })

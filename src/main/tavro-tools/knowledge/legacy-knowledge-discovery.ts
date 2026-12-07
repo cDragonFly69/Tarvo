@@ -1,11 +1,10 @@
-import { lstat } from 'node:fs/promises'
+import { lstat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { KnowledgeImportResult } from '../../../shared/tavro-tools/knowledge-contract'
-import type SyncDatabase from '../../sqlite/sync-database'
-import { importLegacyKnowledge } from './legacy-knowledge-import'
+import type { RustKnowledgeRuntime } from './rust-knowledge-runtime'
 
 const LEGACY_ACCOUNT = 'local'
-const AUTO_IMPORT_META_KEY = 'legacy_auto_import_source'
+const AUTO_IMPORT_MARKER = '.legacy-knowledge-auto-imported'
 const LEGACY_APP_DIRECTORIES = ['RelayNative', 'Dravion'] as const
 
 export async function discoverLegacyKnowledgeCandidates(
@@ -30,29 +29,27 @@ export async function discoverLegacyKnowledgeCandidates(
 export type LegacyKnowledgeAutoImportResult = KnowledgeImportResult & { source: string }
 
 export async function autoImportLegacyKnowledgeIfEmpty(
-  target: SyncDatabase,
+  runtime: Pick<RustKnowledgeRuntime, 'search' | 'importLegacy'>,
+  toolRootDirectory: string,
   appDataDirectory: string
 ): Promise<LegacyKnowledgeAutoImportResult | null> {
-  target.exec(
-    'CREATE TABLE IF NOT EXISTS knowledge_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)'
-  )
-  if (target.prepare('SELECT 1 FROM knowledge_cards LIMIT 1').get() !== undefined) {
+  const existing = await runtime.search({ query: '' })
+  if (existing.total > 0) {
     return null
   }
-  if (
-    target.prepare('SELECT 1 FROM knowledge_meta WHERE key = ?').get(AUTO_IMPORT_META_KEY) !==
-    undefined
-  ) {
+  const markerPath = join(toolRootDirectory, AUTO_IMPORT_MARKER)
+  const markerStats = await lstat(markerPath).catch(() => null)
+  if (markerStats) {
     return null
   }
   const candidates = await discoverLegacyKnowledgeCandidates(appDataDirectory)
   for (const candidate of candidates) {
     try {
-      const result = await importLegacyKnowledge(candidate, target)
+      const result = await runtime.importLegacy(candidate)
       if (result.imported > 0) {
-        target
-          .prepare('INSERT OR REPLACE INTO knowledge_meta (key, value) VALUES (?, ?)')
-          .run(AUTO_IMPORT_META_KEY, candidate)
+        await writeFile(markerPath, `${candidate}\n`, { encoding: 'utf8', mode: 0o600 }).catch(
+          () => {}
+        )
         return { source: candidate, ...result }
       }
     } catch {

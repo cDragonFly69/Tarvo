@@ -10,23 +10,23 @@ import type {
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
 import { NativeChatModelSourceList } from './NativeChatModelSourceList'
+import { NativeChatModelSourceNav } from './NativeChatModelSourceNav'
 import type { NativeChatModelBrand } from './native-chat-model-brand'
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 import {
-  formatProviderRateLimitsQuotaLines,
-  resolveProviderSourceRateLimits
-} from './provider-source-account-quota'
+  buildProviderSourceCategories,
+  defaultProviderSourceCategory,
+  detectCcsProviderBrand,
+  filterClientGroupsForCategory,
+  type ProviderSourceCategoryId,
+  type ProviderSourceClientGroup
+} from './provider-source-categories'
+import { resolveProviderSourceRateLimits } from './provider-source-account-quota'
 
 export type NativeChatSourceBrowse = {
   app: ModelRouteClientApp
   providerId?: string
   brand?: NativeChatModelBrand
-}
-type ClientGroup = {
-  app: ModelRouteClientApp
-  providers: readonly CcSwitchProvider[]
-  nativeAccount?: CcSwitchNativeAccount
-  showNative: boolean
 }
 
 const AUTO_REFRESH_STALE_MS = 60_000
@@ -62,6 +62,7 @@ export function NativeChatModelSources(props: {
   const [saving, setSaving] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [selectedCategory, setSelectedCategory] = useState<ProviderSourceCategoryId | null>(null)
 
   useEffect(() => {
     void fetchInactiveClaudeAccountUsage()
@@ -82,13 +83,13 @@ export function NativeChatModelSources(props: {
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const antigravityGroup: ClientGroup = {
+  const antigravityGroup: ProviderSourceClientGroup = {
     app: 'antigravity',
     providers: props.antigravity?.providers ?? [],
     nativeAccount: props.antigravity?.nativeAccount,
     showNative: (props.antigravity?.providers.length ?? 0) === 0
   }
-  const clients: ClientGroup[] =
+  const clients: ProviderSourceClientGroup[] =
     props.currentApp === 'antigravity'
       ? [
           antigravityGroup,
@@ -113,8 +114,14 @@ export function NativeChatModelSources(props: {
           },
           antigravityGroup
         ]
+  const categories = buildProviderSourceCategories(clients)
+  const activeCategory: ProviderSourceCategoryId =
+    selectedCategory && categories.some((category) => category.id === selectedCategory)
+      ? selectedCategory
+      : defaultProviderSourceCategory(categories)
+  const visibleClients = filterClientGroupsForCategory(clients, activeCategory)
   const sourceError = [props.control.error, props.alternate.error].filter(Boolean).join('\n')
-  const group = (client: ClientGroup) => {
+  const group = (client: ProviderSourceClientGroup) => {
     const { app, providers, nativeAccount, showNative } = client
     const current = app === props.currentApp
     const currentId = current
@@ -128,11 +135,13 @@ export function NativeChatModelSources(props: {
         : null
       : currentId
     const heading =
-      app === 'claude'
-        ? t('modelRoute.claudeClient', 'Claude Code')
-        : app === 'antigravity'
-          ? t('modelRoute.antigravityClient', 'Gemini · Antigravity')
-          : t('modelRoute.codexClient', 'Codex')
+      activeCategory === 'antigravity' && app !== 'antigravity'
+        ? t('modelRoute.ccSwitchGeminiGroup', 'CC Switch · Gemini')
+        : app === 'claude'
+          ? t('modelRoute.claudeClient', 'Claude Code')
+          : app === 'antigravity'
+            ? t('modelRoute.antigravityClient', 'Gemini · Antigravity')
+            : t('modelRoute.codexClient', 'Codex')
     return (
       <div key={app} data-source-client={app}>
         <NativeChatModelSourceList
@@ -141,11 +150,8 @@ export function NativeChatModelSources(props: {
           providers={providers}
           showNative={showNative}
           nativeAccount={nativeAccount}
-          quotaLinesFor={(provider) =>
-            formatProviderRateLimitsQuotaLines(
-              resolveProviderSourceRateLimits({ app, provider, rateLimits, settings }),
-              t
-            )
+          rateLimitsFor={(provider) =>
+            resolveProviderSourceRateLimits({ app, provider, rateLimits, settings })
           }
           onManageAccount={props.onManageAccount ? () => props.onManageAccount?.(app) : undefined}
           currentId={currentId}
@@ -155,11 +161,17 @@ export function NativeChatModelSources(props: {
           onChoose={(provider) => {
             setSaving(true)
             setError(null)
+            const providerBrand = provider ? detectCcsProviderBrand(provider) : undefined
             void props
               .onBrowse({
                 app,
                 providerId: provider?.id,
-                brand: app === 'antigravity' ? 'google' : props.brand
+                brand:
+                  app === 'antigravity'
+                    ? 'google'
+                    : providerBrand && providerBrand !== 'other'
+                      ? providerBrand
+                      : props.brand
               })
               .catch((cause: unknown) =>
                 setError(cause instanceof Error ? cause.message : String(cause))
@@ -219,9 +231,15 @@ export function NativeChatModelSources(props: {
           {props.reason}
         </div>
       )}
+      <NativeChatModelSourceNav
+        categories={categories}
+        selected={activeCategory}
+        busy={saving || props.control.busy}
+        onSelect={setSelectedCategory}
+      />
       <div className="flex max-h-[min(24rem,55vh)] min-h-0 flex-1 overflow-hidden">
         <div
-          key={props.currentApp}
+          key={`${props.currentApp}:${activeCategory}`}
           role="group"
           aria-label={t('modelRoute.sources', 'API providers and subscriptions')}
           className="min-w-0 flex-1 space-y-2 overflow-y-auto p-2 scrollbar-sleek"
@@ -231,7 +249,7 @@ export function NativeChatModelSources(props: {
             aria-label={t('modelRoute.clients', 'AI clients')}
             className="space-y-2.5"
           >
-            {clients.map((client) => group(client))}
+            {visibleClients.map((client) => group(client))}
           </div>
           {sourceError && (
             <p className="px-2 text-xs text-destructive" role="alert">

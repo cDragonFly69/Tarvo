@@ -65,10 +65,106 @@ function isOfficialDeepSeekAnthropic(provider: CcSwitchModelCatalogSource): bool
   }
 }
 
+const geminiModelPage = lazyZodSchema(() =>
+  z.object({
+    models: z
+      .array(
+        z.object({
+          name: z.string().min(1).max(512),
+          displayName: z.string().max(512).optional()
+        })
+      )
+      .max(MAX_MODELS),
+    nextPageToken: z.string().max(512).optional()
+  })
+)
+
+async function fetchGeminiModelCatalog(
+  provider: CcSwitchModelCatalogSource,
+  send: MainHttpClient['fetch']
+): Promise<CcSwitchModel[]> {
+  const base = new URL(provider.baseURL)
+  const version = /\/v1(?:alpha|beta)?\/?$/.test(base.pathname) ? '' : '/v1beta'
+  const endpoint = `${provider.baseURL}${version}/models`
+  const headers: Record<string, string> = {
+    ...provider.customHeaders,
+    'x-goog-api-key': provider.key
+  }
+  const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+  const models = new Map<string, CcSwitchModel>()
+  const tokens = new Set<string>()
+  let pageToken: string | undefined
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const url = new URL(endpoint)
+    if (pageToken) {
+      url.searchParams.set('pageToken', pageToken)
+    }
+    let response: Response
+    try {
+      response = await send(url.href, { headers, signal, redirect: 'error' })
+    } catch {
+      throw new Error(
+        'Could not reach this provider’s model catalog. Check the connection and retry.'
+      )
+    }
+    if (!response.ok) {
+      await response.body?.cancel()
+      if (response.status === 404) {
+        throw new Error(
+          'The model-list request returned HTTP 404. Chat requests use a separate endpoint, so this does not test sending a message.'
+        )
+      }
+      throw new Error(`This provider’s model catalog returned HTTP ${response.status}.`)
+    }
+    let listing: z.infer<typeof geminiModelPage>
+    try {
+      listing = geminiModelPage.parse(
+        await readFetchResponseJsonWithinLimit(response, MAX_CATALOG_BYTES)
+      )
+    } catch {
+      throw new Error('This provider returned an invalid or oversized model catalog.')
+    }
+    for (const entry of listing.models) {
+      const id = entry.name.replace(/^models\//, '')
+      if (!isCcSwitchModelId(id)) {
+        continue
+      }
+      const label = entry.displayName?.trim() || id
+      if (
+        [id, label].some(
+          (value) =>
+            value === provider.key || (provider.key.length >= 12 && value.includes(provider.key))
+        )
+      ) {
+        throw new Error('This provider’s model catalog contains sensitive configuration data.')
+      }
+      if (/\p{Cc}/u.test(label)) {
+        throw new Error('This provider returned an invalid model label.')
+      }
+      models.set(id, { id, label, reasoningLevels: [] })
+    }
+    if (models.size > MAX_MODELS) {
+      throw new Error('This provider’s model catalog exceeds the model limit.')
+    }
+    if (!listing.nextPageToken) {
+      return [...models.values()]
+    }
+    if (tokens.has(listing.nextPageToken)) {
+      throw new Error('This provider returned an invalid model catalog cursor.')
+    }
+    pageToken = listing.nextPageToken
+    tokens.add(pageToken)
+  }
+  throw new Error('This provider’s model catalog exceeds the page limit.')
+}
+
 export async function fetchCcSwitchModelCatalog(
   provider: CcSwitchModelCatalogSource,
   send: MainHttpClient['fetch']
 ): Promise<CcSwitchModel[]> {
+  if (provider.protocol === 'gemini') {
+    return fetchGeminiModelCatalog(provider, send)
+  }
   const base = new URL(provider.baseURL)
   const deepSeekAnthropic = isOfficialDeepSeekAnthropic(provider)
   const version = provider.protocol === 'anthropic' || base.pathname === '/' ? '/v1' : ''

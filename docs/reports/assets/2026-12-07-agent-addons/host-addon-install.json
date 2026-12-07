@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "name": "agy-fast",
+  "id": "2f1fe6a3-c8d4-4ec5-9ab5-0af24d860716",
+  "alreadyRegistered": false,
+  "onForAntigravity": true,
+  "sharedProcess": false,
+  "tools": ["apply_edits", "batch_search", "quick_outline", "read_slices", "run_checks"],
+  "viaTavroMcpConnect": true,
+  "transportClosed": true
+}

@@ -203,3 +203,116 @@ export const withAccountQuotas = defineFixture({
     </div>
   )
 })
+
+const categorizedControl: NativeChatCcSwitchControl = {
+  ...quotaControl,
+  providers: [
+    {
+      id: 'kernex',
+      name: 'Kernex',
+      current: false,
+      authentication: 'api',
+      models: [{ id: 'gpt-6.1-sol', label: 'GPT-6.1-Sol', reasoningLevels: ['low', 'high'] }]
+    },
+    {
+      id: 'account:system',
+      name: 'c1762035794@gmail.com',
+      current: true,
+      authentication: 'official',
+      subscription: true,
+      models: []
+    }
+  ]
+}
+
+const categorizedClaudeProviders = [
+  {
+    id: 'ccs-deepseek',
+    name: 'DeepSeek',
+    current: false,
+    authentication: 'api' as const,
+    models: [
+      { id: 'deepseek-chat', label: 'DeepSeek V3', reasoningLevels: [] },
+      { id: 'deepseek-reasoner', label: 'DeepSeek R1', reasoningLevels: ['high'] }
+    ]
+  },
+  {
+    id: 'ccs-zhipu',
+    name: '智谱 GLM',
+    current: false,
+    authentication: 'api' as const,
+    models: [{ id: 'glm-4.7', label: 'GLM-4.7', reasoningLevels: ['high'] }]
+  },
+  {
+    id: 'ccs-qwen',
+    name: '通义千问 Qwen',
+    current: false,
+    authentication: 'api' as const,
+    models: [{ id: 'qwen3-coder-plus', label: 'Qwen3 Coder Plus', reasoningLevels: [] }]
+  },
+  {
+    id: 'claude-sub-1',
+    name: 'claude@example.com',
+    current: false,
+    authentication: 'official' as const,
+    subscription: true as const,
+    models: []
+  }
+]
+
+function CategorizedSourcesFixture(): React.JSX.Element {
+  return (
+    <div className="bg-background p-4">
+      <div className="rounded-xl border border-border bg-popover shadow-lg">
+        <NativeChatModelSources
+          control={categorizedControl}
+          alternate={{ providers: categorizedClaudeProviders, error: null }}
+          antigravity={{
+            providers: [
+              {
+                id: 'antigravity-account:acct-1',
+                name: 'dragonfly54088@gmail.com',
+                current: true,
+                authentication: 'official',
+                subscription: true,
+                models: []
+              }
+            ],
+            activeProviderId: 'antigravity-account:acct-1',
+            error: null
+          }}
+          currentApp="codex"
+          onBrowse={async () => {}}
+          onRefresh={() => {}}
+          onManageAccount={() => {}}
+        />
+      </div>
+    </div>
+  )
+}
+
+export const categorizedAccountsFirst = defineFixture({
+  width: 420,
+  store: { settings: { ...getDefaultSettings('/fixture'), uiLanguage: 'zh' } },
+  render: () => <CategorizedSourcesFixture />
+})
+
+export const categorizedCcsBrandSelected = defineFixture({
+  width: 420,
+  store: { settings: { ...getDefaultSettings('/fixture'), uiLanguage: 'zh' } },
+  render: () => <CategorizedSourcesFixture />,
+  interact: async (frame) => {
+    const button = frame.querySelector<HTMLButtonElement>(
+      '[data-source-category="ccs-brand:deepseek"]'
+    )
+    if (!button) {
+      throw new Error('Expected DeepSeek CCS category button in secondary nav rail')
+    }
+    button.click()
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    const rows = [...frame.querySelectorAll<HTMLButtonElement>('[data-source-client] button')]
+    if (rows.length !== 1 || !rows[0]?.textContent?.includes('DeepSeek')) {
+      throw new Error(`Expected only DeepSeek CCS provider, got ${rows.length} rows`)
+    }
+  }
+})

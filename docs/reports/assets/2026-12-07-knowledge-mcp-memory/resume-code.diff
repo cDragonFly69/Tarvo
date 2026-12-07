@@ -1,0 +1,234 @@
+--- before/crates/tavro-cli/src/mcp.rs
++++ after/crates/tavro-cli/src/mcp.rs
+@@ -329,7 +329,7 @@
+         _ => return Err("memory manifest and workspace must be supplied together".into()),
+     };
+     let server = KnowledgeMcp {
+-        knowledge: Arc::new(Mutex::new(KnowledgeStore::open(database)?)),
++        knowledge: Arc::new(Mutex::new(KnowledgeStore::open_read_only(database)?)),
+         memories: Arc::new(memories),
+         slots: Arc::new(Semaphore::new(MAX_IN_FLIGHT)),
+     };
+--- before/crates/tavro-knowledge/tests/persistence.rs
++++ after/crates/tavro-knowledge/tests/persistence.rs
+@@ -234,6 +234,11 @@
+ fn serialized_snippet_preserves_javascript_utf16_slice_boundary() {
+     let directory = TempDir::new().unwrap();
+     let mut store = KnowledgeStore::open(directory.path().join("knowledge.sqlite")).unwrap();
++    let ordinary = "中文😀 \"quote\" \\ path\tend";
++    let details = store.save(&save("kc_unicode", 0, ordinary)).unwrap();
++    let encoded = serde_json::to_string(&details).unwrap();
++    let decoded: serde_json::Value = serde_json::from_str(&encoded).unwrap();
++    assert_eq!(decoded["snippet"], ordinary);
+     let body = format!("{}😀tail", "a".repeat(159));
+     let details = store.save(&save("kc_utf16", 0, &body)).unwrap();
+     let units = details.summary.snippet.code_units();
+--- before/crates/tavro-knowledge/src/store.rs
++++ after/crates/tavro-knowledge/src/store.rs
+@@ -6,7 +6,7 @@
+ 
+ use crate::card::iso_utc;
+ use crate::contract::{KnowledgeRevision, KnowledgeSource};
+-use crate::file_access::open_database;
++use crate::file_access::{DatabaseAccess, open_database};
+ use crate::query::{search_cards, summarize_card};
+ use crate::redaction::redact_string;
+ use crate::{
+@@ -44,8 +44,16 @@
+ 
+ impl KnowledgeStore {
+     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
+-        let db = open_database(path.as_ref())?;
++        let db = open_database(path.as_ref(), DatabaseAccess::ReadWrite)?;
+         db.execute_batch(SCHEMA)?;
++        Ok(Self {
++            db,
++            recent: RefCell::new(None),
++        })
++    }
++
++    pub fn open_read_only(path: impl AsRef<Path>) -> Result<Self> {
++        let db = open_database(path.as_ref(), DatabaseAccess::ReadOnly)?;
+         Ok(Self {
+             db,
+             recent: RefCell::new(None),
+--- before/crates/tavro-knowledge/src/contract.rs
++++ after/crates/tavro-knowledge/src/contract.rs
+@@ -141,6 +141,10 @@
+         &self,
+         serializer: S,
+     ) -> std::result::Result<S::Ok, S::Error> {
++        if let Ok(text) = String::from_utf16(&self.0) {
++            return serializer.serialize_str(&text);
++        }
++        // Only snippets split inside a surrogate pair need raw code-unit escapes.
+         use std::fmt::Write;
+         let mut json = String::from("\"");
+         for unit in &self.0 {
+--- before/crates/tavro-knowledge/src/file_access.rs
++++ after/crates/tavro-knowledge/src/file_access.rs
+@@ -6,7 +6,13 @@
+ 
+ use crate::{Result, invalid};
+ 
+-pub(crate) fn open_database(path: &Path) -> Result<Connection> {
++#[derive(Clone, Copy, PartialEq, Eq)]
++pub(crate) enum DatabaseAccess {
++    ReadOnly,
++    ReadWrite,
++}
++
++pub(crate) fn open_database(path: &Path, access: DatabaseAccess) -> Result<Connection> {
+     let filename = path
+         .file_name()
+         .ok_or_else(|| invalid("必须显式指定知识数据库文件路径。"))?;
+@@ -17,33 +23,43 @@
+         .parent()
+         .filter(|p| !p.as_os_str().is_empty())
+         .unwrap_or_else(|| Path::new("."));
+-    let mut builder = fs::DirBuilder::new();
+-    builder.recursive(true);
+-    #[cfg(unix)]
+-    {
+-        use std::os::unix::fs::DirBuilderExt;
+-        builder.mode(0o700);
+-    }
+-    builder.create(parent)?;
++    if access == DatabaseAccess::ReadWrite {
++        let mut builder = fs::DirBuilder::new();
++        builder.recursive(true);
++        #[cfg(unix)]
++        {
++            use std::os::unix::fs::DirBuilderExt;
++            builder.mode(0o700);
++        }
++        builder.create(parent)?;
++    }
+     let metadata = fs::symlink_metadata(parent)?;
+     if !metadata.is_dir() || metadata.file_type().is_symlink() {
+         return Err(invalid("工具数据目录无效。"));
+     }
+     let path = fs::canonicalize(parent)?.join(filename);
+-    assert_database_files(&path, true)?;
++    assert_database_files(&path, access == DatabaseAccess::ReadWrite)?;
++    let mode = match access {
++        DatabaseAccess::ReadOnly => OpenFlags::SQLITE_OPEN_READ_ONLY,
++        DatabaseAccess::ReadWrite => {
++            OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE
++        }
++    };
+     let database = Connection::open_with_flags(
+         &path,
+-        OpenFlags::SQLITE_OPEN_READ_WRITE
+-            | OpenFlags::SQLITE_OPEN_CREATE
+-            | OpenFlags::SQLITE_OPEN_NO_MUTEX
+-            | OpenFlags::SQLITE_OPEN_NOFOLLOW,
++        mode | OpenFlags::SQLITE_OPEN_NO_MUTEX | OpenFlags::SQLITE_OPEN_NOFOLLOW,
+     )?;
+-    #[cfg(unix)]
+-    {
+-        use std::os::unix::fs::PermissionsExt;
+-        fs::set_permissions(&path, fs::Permissions::from_mode(0o600))?;
+-    }
+-    database.execute_batch("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL; PRAGMA trusted_schema=OFF;")?;
++    database.execute_batch("PRAGMA foreign_keys=ON; PRAGMA trusted_schema=OFF;")?;
++    if access == DatabaseAccess::ReadOnly {
++        database.execute_batch("PRAGMA query_only=ON;")?;
++    } else {
++        #[cfg(unix)]
++        {
++            use std::os::unix::fs::PermissionsExt;
++            fs::set_permissions(&path, fs::Permissions::from_mode(0o600))?;
++        }
++        database.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;")?;
++    }
+     Ok(database)
+ }
+ 
+@@ -160,7 +176,9 @@
+             || (index + 1 < segments.len() && !metadata.is_dir())
+             || (index + 1 == segments.len() && !metadata.is_file())
+         {
+-            return Err(invalid("授权路径必须由真实目录和普通文件组成。"));
++            return Err(invalid(
++                "文件路径或生成时间无法核实：授权路径必须由真实目录和普通文件组成。",
++            ));
+         }
+     }
+     Ok(target)
+--- before/crates/tavro-knowledge/src/store/search_cache_tests.rs
++++ after/crates/tavro-knowledge/src/store/search_cache_tests.rs
+@@ -25,7 +25,7 @@
+     let directory = TempDir::new().unwrap();
+     let path = directory.path().join("knowledge.sqlite");
+     let mut writer = KnowledgeStore::open(&path).unwrap();
+-    let reader = KnowledgeStore::open(&path).unwrap();
++    let reader = KnowledgeStore::open_read_only(&path).unwrap();
+     writer.save(&save("card", 0, "original content")).unwrap();
+     let initial = reader.search(&search("")).unwrap();
+     assert_eq!(initial.total, 1);
+@@ -69,7 +69,7 @@
+     let path = directory.path().join("knowledge.sqlite");
+     let mut writer = KnowledgeStore::open(&path).unwrap();
+     writer.save(&save("first", 0, "first body")).unwrap();
+-    let reader = KnowledgeStore::open(&path).unwrap();
++    let reader = KnowledgeStore::open_read_only(&path).unwrap();
+     let mut pending_writer = Some(writer);
+     reader.db.authorizer(Some(move |context: AuthContext<'_>| {
+         if matches!(
+@@ -94,3 +94,35 @@
+     assert_eq!(refreshed.cards.len(), 2);
+     assert_eq!(refreshed.cards[0].id, "second");
+ }
++
++#[test]
++fn read_only_store_neither_creates_nor_changes_database_contents_or_mode() {
++    let directory = TempDir::new().unwrap();
++    let missing = directory.path().join("missing/knowledge.sqlite");
++    assert!(KnowledgeStore::open_read_only(&missing).is_err());
++    assert!(!missing.parent().unwrap().exists());
++    let path = directory.path().join("knowledge.sqlite");
++    let mut writer = KnowledgeStore::open(&path).unwrap();
++    writer.save(&save("card", 0, "original content")).unwrap();
++    writer
++        .db
++        .execute_batch("PRAGMA journal_mode=DELETE;")
++        .unwrap();
++    drop(writer);
++    let before = std::fs::read(&path).unwrap();
++    let mut reader = KnowledgeStore::open_read_only(&path).unwrap();
++    assert_eq!(
++        reader.search(&search("original")).unwrap().cards[0].revision,
++        1
++    );
++    assert!(reader.save(&save("card", 1, "forbidden update")).is_err());
++    let mode: String = reader
++        .db
++        .query_row("PRAGMA journal_mode", [], |row| row.get(0))
++        .unwrap();
++    assert_eq!(mode, "delete");
++    assert_eq!(reader.record("card").unwrap().card.body, "original content");
++    drop(reader);
++    assert_eq!(std::fs::read(&path).unwrap(), before);
++    assert_eq!(std::fs::read_dir(directory.path()).unwrap().count(), 1);
++}
+--- before/crates/tavro-knowledge/Cargo.toml
++++ after/crates/tavro-knowledge/Cargo.toml
+@@ -16,7 +16,6 @@
+ regex = "1"
+ serde_yaml = "0.9"
+ yaml-rust2 = "0.10"
+-unicode-normalization = "0.1"
+ same-file = "1"
+ 
+ [target.'cfg(unix)'.dependencies]
+--- before/Cargo.lock
++++ after/Cargo.lock
+@@ -1242,7 +1242,6 @@
+  "sha2 0.10.9",
+  "tempfile",
+  "thiserror",
+- "unicode-normalization",
+  "uuid",
+  "yaml-rust2",
+ ]

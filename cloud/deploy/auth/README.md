@@ -2,9 +2,67 @@
 
 这里提供单台主机的 Docker Compose 部署。服务以普通用户运行，根文件系统只读，SQLite 位于独立持久卷，HTTP 仅发布到宿主的回环地址。现有 HTTPS 代理或附带的 Caddy 配置负责公网入口。
 
+## 一条命令部署
+
+从仓库根运行下面的脚本。它会询问部署位置、HTTPS 方式、认证域名、WorkOS Client ID 和 API Key；API Key 隐藏输入，会话密钥自动生成。GitHub Client ID/Secret 填在 WorkOS，不能用来代替这里的 WorkOS 凭据。
+
+```sh
+bash deploy.sh
+```
+
+目标机需要 Python 3.9+、Docker、Buildx 和 Compose 2.30+，当前账号需有 Docker 权限。脚本支持 Linux、macOS 和 Windows WSL；在 Mac 上也可选择 `user@host` 通过 SSH 部署到 Linux。SSH 沿用 OpenSSH 的主机校验、密钥、配置和密码提示，不保存 SSH 密码。服务器需要能下载镜像和构建依赖。
+
+选择 `caddy` 时，脚本一并启动 HTTPS 代理并持久保存证书。认证域名应已指向该主机，80/443 端口空闲且公网可达。已有 Nginx/Caddy 占用端口时选择 `external`，将域名转发到脚本显示的宿主回环端口；脚本不会改写已有代理。首次等待证书后会核验公网 HTTPS 和两个客户端登记接口。
+
+也可以明确指定目标，避免每次选择。下面的地址仅是占位示例。
+
+```sh
+# 在当前服务器部署
+bash deploy.sh --target local
+
+# 从本机通过 SSH 部署，源码从当前仓库的固定白名单上传
+bash deploy.sh --target user@your-server --ssh-port 22
+
+# 已有 HTTPS 代理
+bash deploy.sh --target local --proxy external --http-port 8080
+```
+
+NAS 等主机没有可写用户主目录时，显式把配置和源码快照放到数据盘。两个目录由部署用户持有，权限为 0700；后续 SSH 更新沿用相同参数，自动清理也使用指定的源码目录。脚本不修改服务器用户的主目录。
+
+```sh
+bash deploy.sh --target user@your-server --proxy external \
+  --state-dir /data/tavro/auth-deploy --source-dir /data/tavro/auth-sources
+```
+
+默认配置保存在目标机当前用户的 `~/.config/tavro/auth-deploy/`，目录权限为 0700、配置为 0600。再次运行同一条命令会沿用原密钥、项目名、代理方式和数据卷。更新先构建并调用现有服务端预检，再短暂停止账号写入、备份完整 SQLite 卷及原配置，最后启动新服务；失败返回非零退出码，不会自动删除数据或回退数据库。预检失败不会替换有效配置或停止原服务。
+
+部署结果保存为该目录下的 `last-result.json`，不含凭据。`backups/` 中的备份包含私有数据和配置，不能提交到仓库。SSH 源码快照保存在目标机的 `~/.local/share/tavro/auth-sources/`，不含本机环境文件、数据库或用户数据；不要移除当前部署所引用的源码目录。
+
+每次部署通过本机健康检查及本次启用的公网检查后，自动清理旧产物：默认保留当前版和上一成功版的受管镜像、SSH 源码快照，以及最近 3 套完整数据库备份（含匹配密钥与配置）。运行中或已停止容器仍引用的产物会保留并在后续重试。失败部署不淘汰原来的成功版本，其遗留产物在下次成功部署时清理。
+
+构建使用本次专属的 Buildx 构建器，正常完成或构建报错都会删除该构建器及其缓存卷；这会增加下一次构建时间，但不会累积本项目缓存。中断后残留的受管构建器在下次成功部署时回收。脚本不执行全局 `docker system prune` / `builder prune`，不删除账号数据卷、证书、当前配置、外部 `--image`、其他项目资源或旧脚本留下的无归属镜像与全局缓存。
+
+保留数量可配置并保存，后续运行沿用。至少保留 2 个成功版本和 1 份备份。清理结果写在 `last-result.json` 的 `cleanup` 中；清理出错会明确返回非零退出码并保留服务就绪状态，下次部署重试，不伪装成清理成功。
+
+```sh
+bash deploy.sh --keep-releases 2 --keep-backups 3
+```
+
+脚本默认验证公网，只有明确添加 `--skip-public-check` 才跳过，并将结果标为 `local-ready`。即使结果为 `https-ready`，真实 GitHub 登录仍需通过已配置认证地址的客户端验收。完成后脚本会打印 WorkOS 回调、登录入口和客户端 `authOrigin` 的填写值。
+
+已有配置或后续自动更新可用下面的参数。`--env-file` 是目标机的路径，值按原始 `KEY=value` 读取，不加 shell 引号、不执行变量替换；同一项不能重复。非交互模式的首次部署也可从目标进程环境读取四个必需配置。使用独立 `--state-dir` 和 `--project` 可部署隔离实例，脚本拒绝接管其他配置目录或手工 Compose 创建的同名服务。
+
+```sh
+bash deploy.sh --target local --env-file /etc/tavro/auth.env --non-interactive
+bash deploy.sh --target local --configure
+bash deploy.sh --help
+```
+
+`--configure` 重新询问域名和 WorkOS 凭据，保留会话密钥；外部 `--env-file` 需直接编辑。首次部署时保存的外部文件路径会沿用。脚本不自动安装 Docker、注册 WorkOS/GitHub 应用、更改 DNS 或构建桌面客户端；它只部署现有 Auth 和可选 Caddy，Relay、Push 继续按各自文档部署。
+
 ## 1. 准备环境
 
-目标主机需要 Docker Engine 与支持 `up --wait` 的 Compose 插件、可访问的 HTTPS 域名，以及 Tavro 名下的 WorkOS/GitHub 应用。单实例运行同一个数据卷，不横向扩容共享 SQLite。
+下文保留手工 Compose 操作。目标主机需要 Docker Engine 与支持 `up --wait` 的 Compose 插件、可访问的 HTTPS 域名，以及 Tavro 名下的 WorkOS/GitHub 应用。单实例运行同一个数据卷，不横向扩容共享 SQLite。部署脚本的原样密钥读取由独立 Compose 覆盖文件提供，不改变手工部署的环境文件语法。
 
 把 [auth.env.example](auth.env.example) 保存到仓库外的受保护配置文件，例如 `/etc/tavro/auth.env`，权限设为 `0600`。填写 `AUTH_ORIGIN`、`WORKOS_CLIENT_ID`、`WORKOS_API_KEY` 和 `AUTH_SESSION_KEY`；空值会导致启动失败。会话密钥至少 32 字节，可在部署机器用 `openssl rand -base64 32` 生成一次，并与数据库备份一起安全保管，升级时沿用。
 
@@ -70,5 +128,15 @@ timeout 120 bash cloud/apps/auth/scripts/container-smoke.sh tavro-auth:local
 ```
 
 容器脚本在 macOS/Linux 的 Bash 或 Windows WSL 中运行，使用独立 Compose 项目、自动分配的回环端口、临时生成的配置和卷。它检查非 root、只读根目录、健康状态、短码持久化、容器替换和 SIGTERM，退出时只删除本次测试资源。通过这些检查不等于完成真实 GitHub 授权。
+
+部署入口另有真实容器验收，覆盖首次生成配置、原样密钥、重复运行、停写备份、批准记录保留，以及非法配置被拒绝且旧服务保持健康。省略镜像参数会实际构建，提供参数则使用已有镜像；临时容器、卷和配置在结束时删除，不触碰正式部署。
+
+```sh
+TAVRO_BACKGROUND_LAUNCH=1 timeout 60 python3 -B cloud/deploy/auth/deploy-test.py
+TAVRO_BACKGROUND_LAUNCH=1 timeout 240 python3 -B cloud/deploy/auth/deploy-smoke.py tavro-auth:local
+TAVRO_BACKGROUND_LAUNCH=1 timeout 240 python3 -B cloud/deploy/auth/deploy-artifacts-smoke.py
+```
+
+产物验收使用隔离构建器和微型镜像，验证过期与失败发布的清理、当前及上一成功版保留、停止容器引用保护、被改动标签拒绝，以及构建成功和失败后的缓存卷删除。完整部署验收另验证备份轮换后密钥和账号数据不变。
 
 发布前仍需真实账号完成桌面登录、重启、刷新、退出，以及远程主机批准/拒绝。确认服务可用后填写产品清单的认证 origin，再构建安装版，不能把示例域名填入发行版。

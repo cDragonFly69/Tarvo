@@ -13,6 +13,7 @@ export abstract class UpdaterStatus extends BaseUpdaterState {
   }
 
   protected clearAvailableUpdateContext(): void {
+    this.installAfterDownloadVersion = null
     this.availableVersion = null
     this.availableReleaseUrl = null
     this.automaticDownloadOfferVersion = null

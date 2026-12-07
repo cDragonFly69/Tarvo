@@ -1,0 +1,163 @@
+{
+  "events": 100000,
+  "sessions": 100,
+  "provider": "opencode",
+  "projection": "sessions",
+  "samplesPerRuntime": 7,
+  "inputBytes": 35292166,
+  "inputSha256": "d7e85b51bc5c2f08198acff8d7a1d6c10011e6b6f270dd49a0726ea167df59b2",
+  "rustBinarySha256": "6b859c2df43da92e331ab03decc8f104bc9d1185c8423a444cc7418c58ca4b89",
+  "baselineBundleSha256": "d545dc1eb7437fb3d053725742b34da256dbcec4ffbee499d55c9dbf524efc80",
+  "fullOutputEquivalent": true,
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "node": "v24.22.3",
+  "measurement": "process startup + streaming JSONL parsing + production aggregation + JSON output; warm filesystem cache",
+  "excluded": "desktop/renderer/IPC/provider raw scanning/real accounts; not steady-state in-process throughput",
+  "baseline": "original production functions wrapped in a streaming Node CLI",
+  "loadAverageStart": [9.81787109375, 9.7119140625, 11.83447265625],
+  "loadAverageEnd": [10.47265625, 9.84912109375, 11.8701171875],
+  "commands": {
+    "typescript": [
+      "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/node/bin/node",
+      "/Users/dragonfly/codeproject/tavro-rust/scripts/benchmark-node-usage.cjs",
+      "/Users/dragonfly/codeproject/tavro-rust/target/verification/benchmark-events.jsonl",
+      "sessions",
+      "1796601600000",
+      "opencode",
+      "/Users/dragonfly/codeproject/tavro-rust/target/verification/usage-baseline.cjs"
+    ],
+    "rust": [
+      "/Users/dragonfly/codeproject/tavro-rust/target/release/tavro-rust",
+      "usage",
+      "--input",
+      "/Users/dragonfly/codeproject/tavro-rust/target/verification/benchmark-events.jsonl",
+      "--provider",
+      "opencode",
+      "--projection",
+      "sessions",
+      "--now-ms",
+      "1796601600000",
+      "--locale",
+      "en-US"
+    ]
+  },
+  "summary": {
+    "typescript": {
+      "medianElapsedMs": 177.11162520572543,
+      "minElapsedMs": 167.71866660565138,
+      "maxElapsedMs": 190.96074998378754,
+      "medianPeakRssBytes": 65421312
+    },
+    "rust": {
+      "medianElapsedMs": 121.99608329683542,
+      "minElapsedMs": 116.7895826511085,
+      "maxElapsedMs": 176.9429580308497,
+      "medianPeakRssBytes": 9879552
+    }
+  },
+  "comparison": {
+    "timeReductionPercent": 31.11909895517593,
+    "speedup": 1.4517812409992321,
+    "rssReductionPercent": 84.89857250187829
+  },
+  "rows": [
+    {
+      "runtime": "typescript",
+      "sample": 0,
+      "elapsedMs": 167.71866660565138,
+      "peakRssBytes": 65421312,
+      "cpuSeconds": 0.19
+    },
+    {
+      "runtime": "rust",
+      "sample": 0,
+      "elapsedMs": 116.7895826511085,
+      "peakRssBytes": 9830400,
+      "cpuSeconds": 0.1
+    },
+    {
+      "runtime": "rust",
+      "sample": 1,
+      "elapsedMs": 120.51695911213756,
+      "peakRssBytes": 9928704,
+      "cpuSeconds": 0.1
+    },
+    {
+      "runtime": "typescript",
+      "sample": 1,
+      "elapsedMs": 177.11162520572543,
+      "peakRssBytes": 65372160,
+      "cpuSeconds": 0.19
+    },
+    {
+      "runtime": "typescript",
+      "sample": 2,
+      "elapsedMs": 180.18287513405085,
+      "peakRssBytes": 65699840,
+      "cpuSeconds": 0.19
+    },
+    {
+      "runtime": "rust",
+      "sample": 2,
+      "elapsedMs": 121.99608329683542,
+      "peakRssBytes": 9879552,
+      "cpuSeconds": 0.1
+    },
+    {
+      "runtime": "rust",
+      "sample": 3,
+      "elapsedMs": 120.07633410394192,
+      "peakRssBytes": 9863168,
+      "cpuSeconds": 0.1
+    },
+    {
+      "runtime": "typescript",
+      "sample": 3,
+      "elapsedMs": 174.44779118523002,
+      "peakRssBytes": 65355776,
+      "cpuSeconds": 0.19
+    },
+    {
+      "runtime": "typescript",
+      "sample": 4,
+      "elapsedMs": 179.50370768085122,
+      "peakRssBytes": 64962560,
+      "cpuSeconds": 0.19
+    },
+    {
+      "runtime": "rust",
+      "sample": 4,
+      "elapsedMs": 124.72208263352513,
+      "peakRssBytes": 9879552,
+      "cpuSeconds": 0.1
+    },
+    {
+      "runtime": "rust",
+      "sample": 5,
+      "elapsedMs": 176.9429580308497,
+      "peakRssBytes": 9912320,
+      "cpuSeconds": 0.1
+    },
+    {
+      "runtime": "typescript",
+      "sample": 5,
+      "elapsedMs": 190.96074998378754,
+      "peakRssBytes": 65699840,
+      "cpuSeconds": 0.2
+    },
+    {
+      "runtime": "typescript",
+      "sample": 6,
+      "elapsedMs": 176.75999971106648,
+      "peakRssBytes": 65830912,
+      "cpuSeconds": 0.19
+    },
+    {
+      "runtime": "rust",
+      "sample": 6,
+      "elapsedMs": 122.7046251296997,
+      "peakRssBytes": 9830400,
+      "cpuSeconds": 0.1
+    }
+  ]
+}

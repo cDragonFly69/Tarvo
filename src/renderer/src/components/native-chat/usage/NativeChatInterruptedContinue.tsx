@@ -37,7 +37,16 @@ import type { NativeChatTavroStopView } from '@/components/native-chat/messages/
 import { useStructuredAgentSessionHostLabel } from '@/components/native-chat/pane/ownership/use-structured-agent-session-host-label'
 import { useNativeChatTargetRestartResuming } from '@/components/native-chat-recovery/offers/native-chat-restart-runtimes'
 import { useNativeChatLaunchResumePending } from '@/components/native-chat-recovery/offers/native-chat-launch-resume-decision'
-import type { NativeChatComposerNoticeContent } from '@/components/native-chat/composer/controls/native-chat-composer-notice'
+import type {
+  NativeChatComposerNotice,
+  NativeChatComposerNoticeContent
+} from '@/components/native-chat/composer/controls/native-chat-composer-notice'
+import { readAgentJournalTurn } from '../../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
+import { latestNativeChatTurnSinceRequest } from '../../../../../shared/native-chat/transcript/continuation/native-chat-tavro-stop-cut'
+import {
+  buildQuotaReserveComposerNotice,
+  isWindowAtQuotaReserve
+} from './quota-reserve-composer-notice'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
 
 export type NativeChatInterruptedContinuation = {
@@ -45,6 +54,8 @@ export type NativeChatInterruptedContinuation = {
   view: NativeChatTavroStopView
   /** Show a failed Continue until retry, dismissal or continuation from any client. */
   continueError: (NativeChatComposerNoticeContent & { onDismiss: () => void }) | null
+  /** Show above the composer when the chat is paused due to <= 1% quota protection. */
+  quotaReserveNotice: NativeChatComposerNotice | null
 }
 
 /** Offer continuation on the latest uncontinued stop cut; older hosts without this operation use ordinary sends. */
@@ -72,6 +83,7 @@ export function useNativeChatInterruptedContinuation(input: {
   }, [transport])
   const hostLabel = useStructuredAgentSessionHostLabel(target)
   const wslDistro = useAppStore((s) => wslHostDistroForTarget(target, s.runtimeEnvironments))
+  const codexRateLimits = useAppStore((s) => (agent === 'codex' ? s.rateLimits.codex : null))
   const capability = useStructuredAgentSessionHostCapabilityState(
     target,
     AGENT_SESSION_CONTINUE_INTERRUPTED_RUNTIME_CAPABILITY
@@ -226,8 +238,55 @@ export function useNativeChatInterruptedContinuation(input: {
     "Couldn't continue this chat. Try again, or send a message."
   )
   const usageFailedHere = usageFailure !== null && usageFailure === usageLimitCut?.turnItemId
+  const latestTurn = useMemo(
+    () => latestNativeChatTurnSinceRequest(structureRows, input.submissions),
+    [structureRows, input.submissions]
+  )
+  const latestTurnInterrupted =
+    latestTurn !== null &&
+    (readAgentJournalTurn(latestTurn.turnItem.body)?.state === 'interrupted' ||
+      latestTurn.verdict === 'interruption' ||
+      latestTurn.verdict === 'cancellation')
+  const codexAtReserve =
+    agent === 'codex' &&
+    (isWindowAtQuotaReserve(codexRateLimits?.session) ||
+      isWindowAtQuotaReserve(codexRateLimits?.weekly))
+  const pausedByQuotaReserve =
+    !input.isWorking &&
+    (usageLimitCut?.reserve === true || (latestTurnInterrupted && codexAtReserve))
+  const reserveResetsAt =
+    usageLimitCut?.resetsAt ??
+    (isWindowAtQuotaReserve(codexRateLimits?.session)
+      ? (codexRateLimits?.session?.resetsAt ?? undefined)
+      : isWindowAtQuotaReserve(codexRateLimits?.weekly)
+        ? (codexRateLimits?.weekly?.resetsAt ?? undefined)
+        : undefined)
+  const quotaReserveNotice = useMemo<NativeChatComposerNotice | null>(
+    () =>
+      pausedByQuotaReserve
+        ? buildQuotaReserveComposerNotice({
+            agent,
+            reserveResetsAt,
+            usageLimitAutoContinue,
+            canContinue: usageLimitTurnItemId !== null && usageCapability !== 'unknown',
+            onContinue: () => continueUsageLimit(false),
+            t
+          })
+        : null,
+    [
+      pausedByQuotaReserve,
+      t,
+      agent,
+      reserveResetsAt,
+      usageLimitAutoContinue,
+      usageLimitTurnItemId,
+      usageCapability,
+      continueUsageLimit
+    ]
+  )
   return {
     view,
+    quotaReserveNotice,
     continueError: usageFailedHere
       ? { text: failedText, onDismiss: () => setUsageFailure(null) }
       : failedHere

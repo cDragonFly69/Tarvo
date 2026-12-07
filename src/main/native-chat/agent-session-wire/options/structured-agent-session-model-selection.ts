@@ -35,15 +35,20 @@ export async function commitStructuredAgentSessionModelSelection(
   const sameSource =
     (!before.ccSwitch && !after.ccSwitch) ||
     sameCcSwitchRouteSource(before.ccSwitch, after.ccSwitch ?? null)
+  const beforeModel = before.options?.model || null
   const model = after.options?.model || null
-  if (sameSource && (before.options?.model || null) === model) {
+  const beforeEffort =
+    before.options?.effort?.trim() || before.ccSwitch?.route.effort?.trim() || undefined
+  const effort = after.options?.effort?.trim() || after.ccSwitch?.route.effort?.trim() || undefined
+  if (sameSource && beforeModel === model && beforeEffort === effort) {
     return store.updateRecord(ctx.sessionId, command, options.check)
   }
   const binding = after.ccSwitch
   const modelSelection: AgentSessionModelSelection = {
     model,
     source: !binding ? 'client' : binding.source === 'official' ? 'subscription' : 'api',
-    ...(binding ? { sourceName: options.sourceName ?? binding.route.providerId } : {})
+    ...(binding ? { sourceName: options.sourceName ?? binding.route.providerId } : {}),
+    ...(effort ? { effort } : {})
   }
   const receipt = store.conversationReceipts.modelSelection(ctx.sessionId, command, options.check)
   await ctx.journal.appendItem(

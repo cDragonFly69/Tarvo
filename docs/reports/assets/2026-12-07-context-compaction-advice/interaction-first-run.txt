@@ -1,0 +1,32 @@
+{
+  "environment": "Real advice hook and composer notices; synthetic context facts and controlled command replies. No model requests.",
+  "checks": [
+    "provider threshold without reducing capacity",
+    "not now hides advice",
+    "dismissal survives pane remount",
+    "new reading below meaningful growth stays dismissed",
+    "ten percent boundary growth reopens advice",
+    "critical band reopens advice",
+    "remote host has separate dismissal",
+    "local dismissal retained after host switch",
+    "model has separate dismissal",
+    "journal epoch has separate dismissal",
+    "unknown usage stays hidden",
+    "busy or unsupported command stays hidden",
+    "estimate clearly labelled and window used without invented threshold",
+    "recent request growth predicts next boundary",
+    "old click handler rechecks latest admission",
+    "pending feedback shown",
+    "double click and remount produce only one command",
+    "command failure remains visible",
+    "accepted command hides reminder without fabricating savings",
+    "late response does not replace another session advice",
+    "agents without instructions receive bare compact command"
+  ],
+  "errors": [
+    "page.waitForFunction: Timeout 10000ms exceeded.\n    at render (/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-07-context-compaction-advice/verify-advice.mjs:78:16)\n    at async file:///Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-07-context-compaction-advice/verify-advice.mjs:208:7"
+  ],
+  "passed": false,
+  "browserClosed": true,
+  "serverClosed": true
+}

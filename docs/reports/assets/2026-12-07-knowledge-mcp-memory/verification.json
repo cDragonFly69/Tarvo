@@ -1,0 +1,174 @@
+{
+  "project": "/Users/dragonfly/codeproject/tavro-rust",
+  "results": {
+    "format": {
+      "command": ["/private/tmp/tavro-rust-toolchain/cargo/bin/cargo", "fmt", "--all", "--check"],
+      "exitCode": 0,
+      "timeoutSeconds": 900,
+      "elapsedSeconds": 0.2864365419372916,
+      "log": "format.log"
+    },
+    "clippy": {
+      "command": [
+        "/private/tmp/tavro-rust-toolchain/cargo/bin/cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--keep-going",
+        "--locked",
+        "--offline",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 900,
+      "elapsedSeconds": 1.6452954160049558,
+      "log": "clippy.log"
+    },
+    "compile-tests": {
+      "command": [
+        "/private/tmp/tavro-rust-toolchain/cargo/bin/cargo",
+        "test",
+        "--workspace",
+        "--no-run",
+        "--locked",
+        "--offline"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 900,
+      "elapsedSeconds": 1.6412189584225416,
+      "log": "compile-tests.log"
+    },
+    "tests": {
+      "command": [
+        "/private/tmp/tavro-rust-toolchain/cargo/bin/cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--offline",
+        "--",
+        "--test-threads=2"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 60,
+      "elapsedSeconds": 2.631078832782805,
+      "log": "tests.log"
+    },
+    "release": {
+      "command": [
+        "/private/tmp/tavro-rust-toolchain/cargo/bin/cargo",
+        "build",
+        "--workspace",
+        "--release",
+        "--locked",
+        "--offline"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 900,
+      "elapsedSeconds": 24.278250958304852,
+      "log": "release.log"
+    },
+    "capabilities": {
+      "command": [
+        "/Users/dragonfly/codeproject/tavro-rust/target/release/tavro-rust",
+        "capabilities"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 60,
+      "elapsedSeconds": 0.3260811669752002,
+      "log": "capabilities.log"
+    },
+    "protocol-tests": {
+      "command": [
+        "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin/node",
+        "--test",
+        "/Users/dragonfly/codeproject/tavro-rust/adapters/node/tests/rpc-protocol.test.mjs"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 60,
+      "elapsedSeconds": 2.2627529157325625,
+      "log": "protocol-tests.log"
+    },
+    "rpc": {
+      "command": [
+        "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin/node",
+        "/Users/dragonfly/codeproject/tavro-rust/scripts/verify-rpc.mjs",
+        "/Users/dragonfly/codeproject/tavro-rust/docs/reports/assets/2026-12-07-knowledge-mcp-memory"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 60,
+      "elapsedSeconds": 0.053809833247214556,
+      "log": "rpc.log"
+    },
+    "usage-equivalence": {
+      "command": [
+        "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin/node",
+        "/Users/dragonfly/codeproject/tavro-rust/scripts/compare-usage.mjs",
+        "/Users/dragonfly/codeproject/Tavro",
+        "/private/tmp/tavro-rust-source-baseline",
+        "/Users/dragonfly/codeproject/tavro-rust/docs/reports/assets/2026-12-07-knowledge-mcp-memory"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 60,
+      "elapsedSeconds": 0.7584800831973553,
+      "log": "usage-equivalence.log"
+    },
+    "knowledge-equivalence": {
+      "command": [
+        "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin/node",
+        "/Users/dragonfly/codeproject/tavro-rust/scripts/compare-knowledge.mjs",
+        "/Users/dragonfly/codeproject/Tavro",
+        "/private/tmp/tavro-rust-source-baseline",
+        "/Users/dragonfly/codeproject/tavro-rust/docs/reports/assets/2026-12-07-knowledge-mcp-memory"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 60,
+      "elapsedSeconds": 0.6811679168604314,
+      "log": "knowledge-equivalence.log"
+    },
+    "source-integrity": {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3",
+        "/Users/dragonfly/codeproject/tavro-rust/scripts/verify-source.py",
+        "--baseline",
+        "/private/tmp/tavro-rust-source-baseline",
+        "--output-dir",
+        "/Users/dragonfly/codeproject/tavro-rust/docs/reports/assets/2026-12-07-knowledge-mcp-memory"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 60,
+      "elapsedSeconds": 4.4932430000044405,
+      "log": "source-integrity.log"
+    },
+    "mcp": {
+      "command": [
+        "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin/node",
+        "/Users/dragonfly/codeproject/tavro-rust/scripts/verify-knowledge-mcp.mjs",
+        "/Users/dragonfly/codeproject/Tavro",
+        "/Users/dragonfly/codeproject/tavro-rust/docs/reports/assets/2026-12-07-knowledge-mcp-memory"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 60,
+      "elapsedSeconds": 0.24154816614463925,
+      "log": "mcp.log"
+    }
+  },
+  "passed": true,
+  "coverage": [
+    "capabilities",
+    "clippy",
+    "compile-tests",
+    "format",
+    "knowledge-equivalence",
+    "mcp",
+    "protocol-tests",
+    "release",
+    "rpc",
+    "source-integrity",
+    "tests",
+    "usage-equivalence"
+  ],
+  "desktopValidated": false,
+  "userProfileAccessed": false
+}

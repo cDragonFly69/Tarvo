@@ -95,6 +95,7 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
   managedCopyAllowed: (settings) => settings.antigravityManagedAgyEnabled !== false,
   args: ({ fullAccess }) => ['acp', ...(fullAccess ? [AGY_SKIP_PERMISSIONS_FLAG] : [])],
   clientInfo: AGY_ACP_CLIENT_INFO,
+  compaction: 'advertised',
   // Match terminal and quota launches: a background updater steals focus on Windows (#27390)
   // and can replace agy mid-probe.
   env: { AGY_CLI_DISABLE_AUTO_UPDATE: 'true' },

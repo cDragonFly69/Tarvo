@@ -11,7 +11,10 @@ import type {
 import { subscriptionAccountId } from '../../../../../../../shared/cc-switch/cc-switch-subscriptions'
 import type { CcSwitchProvider } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import type { GlobalSettings } from '../../../../../../../shared/settings/global-settings-types'
-import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
+import {
+  antigravityAccountIdFromProviderId,
+  type ModelRouteClientApp
+} from './use-antigravity-provider-sources'
 
 const FIVE_HOUR_MINUTES = 300
 const WEEKLY_MINUTES = 60 * 24 * 7
@@ -122,6 +125,21 @@ export function formatProviderRateLimitsQuotaLines(
   return items.length > 0 ? [items] : []
 }
 
+export function isRateLimitRefreshFailedWithoutQuota(
+  reading: ProviderRateLimits | null | undefined
+): boolean {
+  if (!reading) {
+    return false
+  }
+  if (reading.status === 'unavailable') {
+    return true
+  }
+  if (reading.status !== 'error') {
+    return false
+  }
+  return !reading.session && !reading.weekly && !(reading.buckets && reading.buckets.length > 0)
+}
+
 export function resolveProviderSourceRateLimits(args: {
   app: ModelRouteClientApp
   provider?: CcSwitchProvider
@@ -143,7 +161,14 @@ export function resolveProviderSourceRateLimits(args: {
     if (!provider || provider.current) {
       return rateLimits.antigravity ?? null
     }
-    return null
+    const accountId = antigravityAccountIdFromProviderId(provider.id)
+    if (!accountId) {
+      return null
+    }
+    return (
+      (rateLimits.inactiveAntigravityAccounts ?? []).find((entry) => entry.accountId === accountId)
+        ?.rateLimits ?? null
+    )
   }
   const activeReading = app === 'claude' ? rateLimits.claude : rateLimits.codex
   if (!provider) {

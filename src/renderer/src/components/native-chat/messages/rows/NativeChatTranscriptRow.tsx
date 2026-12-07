@@ -7,6 +7,8 @@ import { NativeChatResolutionReceipt } from '../../prompts/NativeChatResolutionR
 import { NativeChatWorkingStatus } from '../../conversation/turns/NativeChatWorkingStatus'
 import { NativeChatQuietTurnLeave } from '../../conversation/turns/NativeChatQuietTurnLeave'
 import { NativeChatTurnDiffRollup } from '../../tools/diffs/NativeChatTurnDiffRollup'
+import { NativeChatTaskList } from '../../tools/tasks/NativeChatTaskList'
+import { NativeChatTurnTaskSummaryContext } from '../../tools/tasks/native-chat-turn-task-summary-context'
 import { NativeChatOpenedPullRequestCard } from '../../tools/pull-requests/NativeChatOpenedPullRequestCard'
 import { NativeChatSubagentHead } from '../../subagents/NativeChatSubagentHead'
 import type { NativeChatTaskListPredecessors } from '../../../../../../shared/native-chat/input/task-lists/native-chat-task-list-history'
@@ -140,8 +142,17 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
       />
     )
   }
-  const { message, turnKey, status, receipt, turnDiff, openedPullRequests, workRun, itemNotes } =
-    slot
+  const {
+    message,
+    turnKey,
+    status,
+    receipt,
+    turnDiff,
+    turnTasks,
+    openedPullRequests,
+    workRun,
+    itemNotes
+  } = slot
   const deliveryNotice = context.deliveryNotices?.get(message.id)
   const predecessors = context.taskListPredecessors.get(message.id)
   const expanded = turnKey ? context.expandedTurnIds.has(turnKey) : undefined
@@ -176,6 +187,19 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
     ) : (
       bar
     )
+  const turnSummary = (
+    <div className="space-y-1.5" data-native-chat-turn-summary="">
+      {statusRow}
+      {turnTasks ? (
+        <NativeChatTaskList
+          list={turnTasks}
+          active={slot.activeTurnIsWorking}
+          disclosureKey={`turn-tasks:${turnKey}`}
+        />
+      ) : null}
+      {turnDiff ? <NativeChatTurnDiffRollup diff={turnDiff} /> : null}
+    </div>
+  )
   const row = (
     // The negative margin shortens the measured row, which is what moves the next one up.
     // A row that holds its response's actions keeps the gap whole: they stay in flow above the
@@ -195,7 +219,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
     >
       {newRowsMarker?.place === 'above-row' ? marker : null}
       {/* A turn with no user bubble carries its bar above its first row. */}
-      {slot.statusAbove ? statusRow : null}
+      {slot.statusAbove && (statusRow || turnTasks || turnDiff) ? turnSummary : null}
       {!slot.drawsMessage ? null : itemNotes ? (
         <div className="flex flex-col gap-1.5">
           {itemNotes.map((note) => (
@@ -262,8 +286,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
         />
       )}
       {newRowsMarker?.place === 'above-turn-bar' ? marker : null}
-      {slot.statusAbove ? null : statusRow}
-      {turnDiff ? <NativeChatTurnDiffRollup diff={turnDiff} /> : null}
+      {!slot.statusAbove && (statusRow || turnTasks || turnDiff) ? turnSummary : null}
       {openedPullRequests ? (
         <NativeChatOpenedPullRequestCard
           pullRequests={openedPullRequests}
@@ -277,5 +300,9 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
       )}
     </div>
   )
-  return leavesWhole ? <NativeChatQuietTurnLeave gap="row">{row}</NativeChatQuietTurnLeave> : row
+  return (
+    <NativeChatTurnTaskSummaryContext.Provider value={slot.hasTurnTaskSummary === true}>
+      {leavesWhole ? <NativeChatQuietTurnLeave gap="row">{row}</NativeChatQuietTurnLeave> : row}
+    </NativeChatTurnTaskSummaryContext.Provider>
+  )
 })

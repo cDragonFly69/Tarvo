@@ -1,0 +1,13 @@
+{
+  "project": "/Users/dragonfly/codeproject/tavro-rust",
+  "originalProject": "/Users/dragonfly/codeproject/Tavro",
+  "siblingOfOriginal": true,
+  "oldTemporaryProjectAbsent": true,
+  "noOriginalSourceTreeCopy": true,
+  "rustSourceFiles": 19,
+  "missingDocumentationLinks": [],
+  "verificationPassed": true,
+  "comparisonBaseline": "/private/tmp/tavro-rust-source-baseline",
+  "baselineRequiredForRustBuild": false,
+  "scope": "Directory relocation and delivered core modules; full desktop replacement incomplete"
+}

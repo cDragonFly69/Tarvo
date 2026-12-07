@@ -28,8 +28,12 @@ function nativeProtocol(provider: ResolvedCcSwitchProvider): ModelProtocol {
   return provider.app === 'claude' ? 'anthropic' : 'responses'
 }
 
-function apiEndpoint(provider: ResolvedCcSwitchProvider): string {
+function apiEndpoint(provider: ResolvedCcSwitchProvider, model: string): string {
   const base = new URL(provider.baseURL)
+  if (provider.protocol === 'gemini') {
+    const version = /\/v1(?:alpha|beta)?\/?$/.test(base.pathname) ? '' : '/v1beta'
+    return `${provider.baseURL}${version}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`
+  }
   const version = provider.protocol === 'anthropic' || base.pathname === '/' ? '/v1' : ''
   const suffix =
     provider.protocol === 'anthropic'
@@ -173,7 +177,12 @@ export class CcSwitchProtocolBridge {
                 : { 'x-api-key': provider.key }),
               'anthropic-version': '2023-06-01'
             }
-          : { Authorization: `Bearer ${provider.key}` }
+          : provider.protocol === 'gemini'
+            ? {
+                ...provider.customHeaders,
+                'x-goog-api-key': provider.key
+              }
+            : { Authorization: `Bearer ${provider.key}` }
       if (native && typeof request.headers['anthropic-beta'] === 'string') {
         headers['anthropic-beta'] = request.headers['anthropic-beta']
       }
@@ -188,7 +197,7 @@ export class CcSwitchProtocolBridge {
       const suffix = nativeAuxiliary
         ? `/${operation === 'messages' ? 'count_tokens' : 'compact'}`
         : ''
-      const upstream = await send(`${apiEndpoint(provider)}${suffix}`, {
+      const upstream = await send(`${apiEndpoint(provider, body.model)}${suffix}`, {
         method: 'POST',
         redirect: 'error',
         signal: AbortSignal.any([abort.signal, AbortSignal.timeout(MODEL_REQUEST_TIMEOUT_MS)]),

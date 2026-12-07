@@ -3,11 +3,15 @@ export type OfficialModelReasoningSpec = {
   unavailable?: true
 }
 
-/** Normalize version/provider prefixes (e.g. "openai/gpt-5.4" -> "gpt-5.4") for official tier matching. */
+/** Normalize version/provider/relay prefixes (e.g. "openai/gpt-5.4", "us.anthropic.claude-opus-4-6") for official tier matching. */
 function normalizeModelId(modelId: string): string {
-  const trimmed = modelId.trim().toLowerCase()
-  const slashIndex = trimmed.lastIndexOf('/')
-  return slashIndex !== -1 ? trimmed.slice(slashIndex + 1) : trimmed
+  let id = modelId.trim().toLowerCase()
+  id = id.replace(/^\[[^\]]+\]\s*/, '')
+  const slashIndex = id.lastIndexOf('/')
+  if (slashIndex !== -1) {
+    id = id.slice(slashIndex + 1)
+  }
+  return id.replace(/^(?:us|eu|apac|global)\.(?:anthropic|openai|google|deepseek)\./, '')
 }
 
 /**
@@ -38,21 +42,25 @@ export function resolveOfficialModelReasoningLevels(
       ? { levels: ['low', 'medium', 'high'] }
       : { levels: ['minimal', 'low', 'medium', 'high'] }
   }
-  if (/^o(?:1|3|4)(?:-|$)/.test(id)) {
+  if (/^o(?:1|3|4)(?:-|$)|^codex-mini/.test(id)) {
     return { levels: ['low', 'medium', 'high'] }
   }
 
-  // Anthropic Claude
+  // Anthropic Claude (supports both canonical claude-opus-4-6 and relay claude-4.6-opus forms)
   if (/^claude-3-(?:5-haiku|haiku|5-sonnet|opus|sonnet)/.test(id)) {
     return { levels: [], unavailable: true }
   }
-  if (/^claude-opus-(?:4[.-][6-9]|[5-9])/.test(id)) {
+  if (/^claude-opus-(?:4[.-][6-9]|[5-9])|^claude-(?:4[.-][6-9]|[5-9](?:\.[0-9]+)?)-opus/.test(id)) {
     return { levels: ['low', 'medium', 'high', 'max'] }
   }
-  if (/^claude-haiku-4[.-]5/.test(id)) {
+  if (/^claude-haiku-4[.-]5|^claude-4[.-]5-haiku/.test(id)) {
     return { levels: ['off', 'low', 'medium', 'high'] }
   }
-  if (/^claude-(?:sonnet|opus)-(?:4|[5-9])|^claude-3[.-]7-sonnet/.test(id)) {
+  if (
+    /^claude-(?:sonnet|opus)-(?:4|[5-9])|^claude-(?:4(?:[.-][0-9]+)?|[5-9](?:\.[0-9]+)?)-(?:sonnet|opus)|^claude-3[.-]7-sonnet/.test(
+      id
+    )
+  ) {
     return { levels: ['low', 'medium', 'high'] }
   }
 
@@ -86,8 +94,26 @@ export function resolveOfficialModelReasoningLevels(
   }
 
   // Alibaba Qwen
-  if (/^(?:qwen3|qwq)/.test(id)) {
+  if (/^(?:qwen-?3|qwq)/.test(id)) {
     return { levels: ['off', 'low', 'medium', 'high'] }
+  }
+
+  // Moonshot Kimi
+  if (/^kimi-k2(?:[.-](?:thinking|5))/.test(id)) {
+    return { levels: ['low', 'medium', 'high'] }
+  }
+  if (id.startsWith('kimi-k2')) {
+    return { levels: ['off', 'high'] }
+  }
+
+  // MiniMax
+  if (/^minimax-m[2-9]/.test(id)) {
+    return { levels: ['low', 'medium', 'high'] }
+  }
+
+  // ByteDance Doubao / Seed
+  if (/^(?:doubao-seed|seed-1[.-][5-9]|doubao-.*thinking)/.test(id)) {
+    return { levels: ['low', 'medium', 'high'] }
   }
 
   return null

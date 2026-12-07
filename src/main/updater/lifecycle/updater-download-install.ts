@@ -7,7 +7,10 @@ import {
 } from '../mac-install/updater-mac-install'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import { isExternallyManagedLinuxInstall } from '../linux-package/linux-update-package-type'
-import type { UpdateStatus } from '../../../shared/updater/update-status-types'
+import type {
+  UpdateDownloadOptions,
+  UpdateStatus
+} from '../../../shared/updater/update-status-types'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import {
   AUTO_UPDATE_RETRY_INTERVAL_MS,
@@ -146,7 +149,14 @@ export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
         return
       }
       if (this.isRequiredTeamUpdate(status.version)) {
+        this.installAfterDownloadVersion = null
         this.publishRequiredDownload(status)
+        return
+      }
+      if (status.version === this.installAfterDownloadVersion) {
+        this.installAfterDownloadVersion = null
+        this.sendStatus(status)
+        this.quitAndInstall()
         return
       }
     }
@@ -185,7 +195,7 @@ export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
     )
   }
 
-  protected downloadUpdate(automatic = false): void {
+  protected downloadUpdate(automatic = false, options?: UpdateDownloadOptions): void {
     if (
       this.localBuildSelectionInProgress ||
       this.pinnedBuildSelectionInProgress ||
@@ -230,6 +240,7 @@ export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
     }
     this.finishMacStaging()
     this.automaticDownloadVersion = automatic ? version : null
+    this.installAfterDownloadVersion = options?.installAfterDownload === true ? version : null
     this.downloadInFlight = true
     const localBuildDownload = this.activeUpdateSource === 'local'
     beginMacUpdateDownload()

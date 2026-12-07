@@ -1,0 +1,256 @@
+{
+  "date": "2026-12-07",
+  "scope": "shared_worktree",
+  "command": "PATH=/private/tmp/tavro-deploy-check-tools:$PATH TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1",
+  "exit_code": 1,
+  "changed_files": 286,
+  "checks_total": 46,
+  "checks_passed": 19,
+  "checks_failed": 27,
+  "seconds": 44.6,
+  "summary": "✗ 27 of 46 check(s) failed in 44.6s: format, oxlint, typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals), agent-status-map-ratchet, daemon-blocking-call-ratchet, changed-code quality, focus-read-ratchet, flaky-test-pattern-ratchet, layout-writer-ratchets, unit tests, legacy-relay-fence-ratchet, main-sync-spawn-ratchet, main-sync-fs-ratchet, max-lines-ratchet, recurring-timer-ratchet, main-blocking-api-ratchet, repo-host-read-ratchet, workspace-record-read-ratchet, zod-prefer-lazy-ratchet, localization coverage, main-blocking-helper-ratchet, localization catalogs, test file runners, dead design-system classes, import boundaries, react-compiler-compat-ratchet, localization extraction",
+  "checks": [
+    {
+      "name": "format",
+      "status": "failed",
+      "seconds": 0.1
+    },
+    {
+      "name": "oxlint",
+      "status": "failed",
+      "seconds": 0.2
+    },
+    {
+      "name": "typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals)",
+      "status": "failed",
+      "seconds": 1.4
+    },
+    {
+      "name": "agent-status-map-ratchet",
+      "status": "failed",
+      "seconds": 1.5
+    },
+    {
+      "name": "daemon-blocking-call-ratchet",
+      "status": "failed",
+      "seconds": 0.8
+    },
+    {
+      "name": "direct-link-open-ratchet",
+      "status": "passed",
+      "seconds": 0.5
+    },
+    {
+      "name": "e2e-typecheck-ratchet",
+      "status": "passed",
+      "seconds": 2.7
+    },
+    {
+      "name": "bot-card-field-reader-ratchet",
+      "status": "passed",
+      "seconds": 4.9
+    },
+    {
+      "name": "changed-code quality",
+      "status": "failed",
+      "seconds": 7.3
+    },
+    {
+      "name": "host-list-render-ratchet",
+      "status": "passed",
+      "seconds": 0.4
+    },
+    {
+      "name": "id-only-store-write-ratchet",
+      "status": "passed",
+      "seconds": 0.1
+    },
+    {
+      "name": "focus-read-ratchet",
+      "status": "failed",
+      "seconds": 2.8
+    },
+    {
+      "name": "flaky-test-pattern-ratchet",
+      "status": "failed",
+      "seconds": 3.6
+    },
+    {
+      "name": "layout-writer-ratchets",
+      "status": "failed",
+      "seconds": 2.8
+    },
+    {
+      "name": "unit tests",
+      "status": "failed",
+      "seconds": 11.2
+    },
+    {
+      "name": "legacy-relay-fence-ratchet",
+      "status": "failed",
+      "seconds": 3.5
+    },
+    {
+      "name": "main-sync-spawn-ratchet",
+      "status": "failed",
+      "seconds": 4.1
+    },
+    {
+      "name": "main-sync-fs-ratchet",
+      "status": "failed",
+      "seconds": 6
+    },
+    {
+      "name": "memo-translate-subscription-ratchet",
+      "status": "passed",
+      "seconds": 0.2
+    },
+    {
+      "name": "path-literal-ratchet",
+      "status": "passed",
+      "seconds": 0.2
+    },
+    {
+      "name": "max-lines-ratchet",
+      "status": "failed",
+      "seconds": 1.1
+    },
+    {
+      "name": "recurring-timer-ratchet",
+      "status": "failed",
+      "seconds": 1.1
+    },
+    {
+      "name": "main-blocking-api-ratchet",
+      "status": "failed",
+      "seconds": 9.6
+    },
+    {
+      "name": "repo-host-read-ratchet",
+      "status": "failed",
+      "seconds": 1.1
+    },
+    {
+      "name": "render-path-translate-ratchet",
+      "status": "passed",
+      "seconds": 1.4
+    },
+    {
+      "name": "tab-map-seam-ratchet",
+      "status": "passed",
+      "seconds": 0.2
+    },
+    {
+      "name": "terminal-parking-ownership-ratchet",
+      "status": "passed",
+      "seconds": 0.3
+    },
+    {
+      "name": "runtime-electron-ratchet",
+      "status": "passed",
+      "seconds": 1.4
+    },
+    {
+      "name": "ts-nocheck-ratchet",
+      "status": "passed",
+      "seconds": 1
+    },
+    {
+      "name": "unproven-pty-retirement-ratchet",
+      "status": "passed",
+      "seconds": 0.8
+    },
+    {
+      "name": "whole-hot-map-selector-ratchet",
+      "status": "passed",
+      "seconds": 0.8
+    },
+    {
+      "name": "workspace-record-read-ratchet",
+      "status": "failed",
+      "seconds": 0.6
+    },
+    {
+      "name": "worktree-id-composer-ratchet",
+      "status": "passed",
+      "seconds": 0.8
+    },
+    {
+      "name": "zod-prefer-lazy-ratchet",
+      "status": "failed",
+      "seconds": 1.2
+    },
+    {
+      "name": "bundled skill guides",
+      "status": "passed",
+      "seconds": 0.1
+    },
+    {
+      "name": "skill bundle manifest",
+      "status": "passed",
+      "seconds": 0.1
+    },
+    {
+      "name": "rpc params catalog",
+      "status": "passed",
+      "seconds": 1.1
+    },
+    {
+      "name": "localization coverage",
+      "status": "failed",
+      "seconds": 2.6
+    },
+    {
+      "name": "main-blocking-helper-ratchet",
+      "status": "failed",
+      "seconds": 19.2
+    },
+    {
+      "name": "localization catalogs",
+      "status": "failed",
+      "seconds": 6.2
+    },
+    {
+      "name": "compiled :has() restyle scope",
+      "status": "passed",
+      "seconds": 1.4
+    },
+    {
+      "name": "test file runners",
+      "status": "failed",
+      "seconds": 4
+    },
+    {
+      "name": "dead design-system classes",
+      "status": "failed",
+      "seconds": 2
+    },
+    {
+      "name": "import boundaries",
+      "status": "failed",
+      "seconds": 6.4
+    },
+    {
+      "name": "react-compiler-compat-ratchet",
+      "status": "failed",
+      "seconds": 25.8
+    },
+    {
+      "name": "localization extraction",
+      "status": "failed",
+      "seconds": 16.5
+    }
+  ],
+  "deployment_diagnostics": [],
+  "raw_log": "/private/tmp/tavro-auth-server-gate-final.log",
+  "interpretation": "本次验证 JSON 的格式问题已修正；最终门禁仍有 27 项共享工作区失败，没有指向 cloud/deploy 或本部署报告的诊断。此结果不证明服务器就绪或 OAuth 登录成功。",
+  "previous_run": {
+    "checks_passed": 19,
+    "checks_failed": 27,
+    "seconds": 48.4,
+    "deployment_diagnostics": [
+      "docs/reports/assets/2026-12-07-auth-server-deployment/verification.json (0ms)"
+    ],
+    "raw_log": "/private/tmp/tavro-auth-server-gate.log"
+  }
+}

@@ -4,5 +4,5 @@
 
 {$AUTH_DOMAIN} {
 	header -Server
-	reverse_proxy 127.0.0.1:{$AUTH_HTTP_PORT:8080}
+	reverse_proxy {$AUTH_UPSTREAM:127.0.0.1}:{$AUTH_HTTP_PORT:8080}
 }

@@ -12,12 +12,14 @@ import {
 import { attributeCodexUsageEvent } from './codex-usage-event-attribution'
 import type { UsageWorktreeResolver } from '../usage/worktree-attribution/usage-worktree-resolver'
 import { parseCodexUsageRecord, type CodexUsageParseContext } from './codex-usage-record-parser'
-import { codexUsageAggregation } from './codex-usage-aggregation'
+import { codexUsageAggregation, type CodexUsageMetric } from './codex-usage-aggregation'
+import { createRustUsageAccumulator } from '../usage/rollups/rust-usage-aggregation'
 import {
   buildCodexRolloutResumeState,
   resolveCodexRolloutResume
 } from './codex-rollout-resume-state'
 import type {
+  CodexUsageAttributedEvent,
   CodexUsageDailyAggregate,
   CodexUsageParseResumeState,
   CodexUsagePersistedFile,
@@ -103,6 +105,12 @@ export async function parseCodexUsageFile(
   let parseOptions = options
   for (;;) {
     const reader = await openJsonlFileReader(filePath)
+    let accumulator: ReturnType<
+      typeof createRustUsageAccumulator<
+        Omit<CodexUsageAttributedEvent, 'eventKey' | 'cwd'>,
+        CodexUsageMetric
+      >
+    > | null = null
     try {
       // Verification, parsing and checkpointing must all read the same opened file.
       if (
@@ -116,7 +124,10 @@ export async function parseCodexUsageFile(
       const legacySourceSkipBytes = parseOptions.legacySourceSkipBytes ?? 0
       const startOffset = parseOptions.resume?.state.parsedBytes ?? legacySourceSkipBytes
       const context = createParseContext(filePath, parseOptions)
-      const accumulator = codexUsageAggregation.createAccumulator()
+      accumulator = createRustUsageAccumulator<
+        Omit<CodexUsageAttributedEvent, 'eventKey' | 'cwd'>,
+        CodexUsageMetric
+      >('codex')
       const ownedEventKeys = new Set<string>()
       let hasDeferredClaims = false
       let parsedBytes = startOffset
@@ -169,6 +180,7 @@ export async function parseCodexUsageFile(
         !(await validateJsonlFileReader(reader, parseOptions.resume?.state)) ||
         (parseOptions.resume && !resumeStateSuppressed && parseResumeState === null)
       ) {
+        accumulator.abort()
         parseOptions = { ...parseOptions, resume: undefined }
         continue
       }
@@ -181,7 +193,7 @@ export async function parseCodexUsageFile(
       }
 
       const processedFile = processedFileInfo(filePath, reader.stats)
-      const appended = accumulator.finalize()
+      const appended = await accumulator.finalize()
       const previous = parseOptions.resume?.previous
       const committedKeys = previous ? new Set(previous.ownedEventKeys) : ownedEventKeys
       if (previous) {
@@ -197,6 +209,7 @@ export async function parseCodexUsageFile(
         parseResumeState
       }
     } finally {
+      accumulator?.abort()
       await reader.handle.close()
     }
   }

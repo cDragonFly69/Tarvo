@@ -29,6 +29,7 @@ import type { NativeChatComposerNotice } from '../../composer/controls/native-ch
 import type { AgentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
 import { useTranslate } from '../../../../i18n/use-translate'
 import { rowsBesideStreamedText } from '../../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
+import { useNativeChatCompactionAdvice } from '../../usage/use-native-chat-compaction-advice'
 
 export function useNativeChatStructuredPaneNotices({
   props,
@@ -156,8 +157,32 @@ export function useNativeChatStructuredPaneNotices({
     },
     t
   )
+  if (continuation.quotaReserveNotice) {
+    notices.push(continuation.quotaReserveNotice)
+  }
   if (hostNotice) {
     notices.push(hostNotice)
+  }
+  const compaction = useNativeChatCompactionAdvice({
+    sessionId: props.sessionId,
+    target: props.target,
+    controller,
+    available:
+      props.isVisible &&
+      controller.readCurrent &&
+      controller.status === 'ready' &&
+      controller.conversationCommands.includes('compact') &&
+      !controller.sendOut &&
+      !controller.rewind.blockedRef.current &&
+      !Object.values(controller.commandRefusalCauses).some(Boolean) &&
+      controller.queuedMessages.cards.length === 0 &&
+      notices.length === 0 &&
+      !installing &&
+      !install.signIn &&
+      !unavailable
+  })
+  if (compaction) {
+    notices.push(compaction)
   }
   // One Sign in on screen: while the composer's notice or Antigravity's sign-in strip has it,
   // transcript rows only say what wasn't sent.

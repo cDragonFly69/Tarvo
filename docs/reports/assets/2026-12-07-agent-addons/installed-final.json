@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "version": "1.4.215-local.1796640589113.972794430564",
+  "sha256": "aa1b07eba7f471274e0c17cf5a4cb167f111cb401c5e0f26a2dd37c7e3318f11",
+  "completion": "verified-newer-existing-build",
+  "oldCandidateInstalled": false,
+  "restartRepeated": false,
+  "signatureVerified": true,
+  "nativeUiEvidence": "installed-app/packaged-smoke.json",
+  "liveMcpEvidence": "installed-app/session-mcp-read.json",
+  "installJobSubmitted": false,
+  "installPlistRemoved": true,
+  "verifiedAt": "2026-12-07T12:53:00.504739+00:00"
+}

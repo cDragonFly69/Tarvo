@@ -147,8 +147,10 @@ export type AcpTurnEnding = {
   cancelRequested?: boolean
 }
 
-/** Undefined means a normally ended /compact succeeded. */
-export type AcpCompactionReply = { outcome: 'skipped' | 'failed'; detail: string }
+/** Undefined retains legacy completion semantics; strict dialects return `unknown` instead. */
+export type AcpCompactionReply =
+  | { outcome: 'skipped' | 'failed'; detail: string }
+  | { outcome: 'success' | 'cancelled' | 'unknown'; detail?: string }
 
 /** What the agent's own model command reported: the model it now runs, or why it refused. */
 export type AcpModelCommandReply =

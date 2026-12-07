@@ -1,0 +1,70 @@
+{
+  "checkedAt": "2026-12-07",
+  "policy": "使用客户端官方模型窗口与自动压缩默认值；不将容量显示改成压缩阈值，不统一硬编码小窗口。",
+  "productConfigChanges": [],
+  "findings": [
+    {
+      "agent": "Antigravity",
+      "runtime": "agy acp; local CLI 1.5.25",
+      "windowSource": "ACP usage_update.size",
+      "compaction": "由 agy 管理；官方 /compact 文档说明接近模型上下文限制时自动压缩，没有公开可据以写死的统一数字。",
+      "source": "https://antigravity.google/docs/commands/compact/",
+      "code": "src/main/antigravity/antigravity-acp-launch-spec.ts; src/main/acp/timeline/acp-context-usage.ts"
+    },
+    {
+      "agent": "Codex",
+      "windowSource": "tokenUsage.modelContextWindow; 保留官方目录模型元数据",
+      "compaction": "官方 ModelInfo 默认由窗口的 90% 推导；存在模型自身更小阈值时取更小值。实际会话还依赖运行版本及模型元数据，不将此比例写入 Tavro。",
+      "source": "https://github.com/openai/codex/blob/e4bc8b4e9e921aabee4835f9afd51917b4286ed9/codex-rs/protocol/src/openai_models.rs",
+      "fileBlobSha": "3c866f7bf16906f06d93ddfac8b93ca479e5f2d9",
+      "code": "src/main/codex/structured/journal/codex-context-usage.ts; src/main/codex/structured/launch/codex-runtime-model-config.ts"
+    },
+    {
+      "agent": "Claude Code",
+      "windowSource": "modelUsage.contextWindow 和 /context 报告",
+      "compaction": "官方 auto 按模型调整；当前部分原生 1M 模型默认窗口 400K，约 367K 触发压缩；恢复超出窗口的旧会话、较大固定上下文和旧版本等情况不同。Tavro 保留原生策略及 /context 的 autoCompactThreshold。",
+      "source": "https://code.claude.com/docs/en/model-config#default-auto-compact-thresholds",
+      "code": "src/main/claude/context-usage/claude-context-usage.ts"
+    },
+    {
+      "agent": "Gemini CLI（与 Tavro 的 agy 接入不同）",
+      "compaction": "官方 model.compressionThreshold 默认 0.5；不能将此设置套到 Antigravity CLI。",
+      "source": "https://github.com/google-gemini/gemini-cli/blob/8ba1fdb293b6647f5f66a0a2fe91cb590d16b6f6/docs/cli/settings.md",
+      "fileBlobSha": "ba6e0ed3161415bb47177070f71228d94c17efd5"
+    },
+    {
+      "agent": "Pi / 其他 ACP 客户端",
+      "windowSource": "Pi get_context_usage.contextWindow；ACP usage_update.size 或客户端模型目录",
+      "compaction": "未发现 Tavro 注入窗口或压缩阈值覆盖；继续委托客户端本身。未逐个登录外部账号实测。",
+      "code": "src/main/pi/rpc/rpc-context-usage.ts; src/main/acp/timeline/acp-context-usage.ts"
+    }
+  ],
+  "configurationAudit": {
+    "files": [
+      "~/.codex/config.toml",
+      "~/.claude/settings.json",
+      "~/.gemini/settings.json",
+      "~/.gemini/antigravity-cli/settings.json",
+      ".claude/settings.json"
+    ],
+    "keys": [
+      "model_context_window",
+      "model_auto_compact_token_limit",
+      "model_auto_compact_token_limit_scope",
+      "model_post_turn_compact_threshold_percent",
+      "compressionThreshold",
+      "autoCompactWindow",
+      "autoCompactEnabled",
+      "CLAUDE_CODE_AUTO_COMPACT_WINDOW",
+      "CLAUDE_CODE_DISABLE_1M_CONTEXT",
+      "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE",
+      "DISABLE_AUTO_COMPACT"
+    ],
+    "foundOverrides": [],
+    "scope": "仅读取允许的上下文字段；不导出凭据、不修改用户配置、不创建付费模型会话。"
+  },
+  "limitations": [
+    "不能用公开通用文档推断每个既有会话的实际阈值；运行时报告优先。",
+    "本轮没有消耗真实模型 token 来强制触发自动压缩。"
+  ]
+}

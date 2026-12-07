@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "repository_head_at_evidence": "972794430564d141f0a714001d9f06db35613d0b",
+  "scope": "Auth deployment script and optional Caddy; no production deployment",
+  "environment": {
+    "host": "macOS arm64",
+    "container": "Linux arm64",
+    "python": "3.12",
+    "node_check": "24.22.3",
+    "auth_node": "24.22.2",
+    "pnpm": "12.18.0",
+    "docker_server": "29.9.2",
+    "compose": "5.6.1"
+  },
+  "checks": [
+    {
+      "command": "timeout 60 python3 -B cloud/deploy/auth/deploy-test.py",
+      "exit_code": 0,
+      "passed": 4,
+      "invariants": [
+        "literal credentials and file permissions",
+        "symlink and newline rejection",
+        "source whitelist excludes credentials and databases",
+        "receiver checks traversal, checksum and nonroot-readable source permissions"
+      ]
+    },
+    {
+      "command": "bash -n deploy.sh && shellcheck deploy.sh",
+      "exit_code": 0
+    },
+    {
+      "command": "timeout 900 python3 -B cloud/deploy/auth/deploy-smoke.py",
+      "exit_code": 0,
+      "purpose": "actual build through deployment entry before final script refinements",
+      "built_image": "tavro-auth:20261207055854-28dea1"
+    },
+    {
+      "command": "timeout 240 python3 -B cloud/deploy/auth/deploy-smoke.py tavro-auth:deployment-check-20261206",
+      "exit_code": 0,
+      "results": [
+        "PASS: initial deployment, repeat configuration, literal credentials, valid database and key backup, approval persistence, invalid-config rejection with old service healthy, foreign-resource and missing-key rejection",
+        "CLEANUP: isolated deployment containers, network, volume and temporary configuration removed"
+      ],
+      "expected_failures": [
+        "invalid initial HTTP origin, then valid retry",
+        "invalid update preserves config and running service",
+        "foreign deployment ownership",
+        "missing original credentials"
+      ]
+    },
+    {
+      "command": "source_payload + RECEIVE_SOURCE + docker build + docker run --network none --entrypoint node ...",
+      "exit_code": 0,
+      "results": [
+        "PASS: source bundle Auth module loaded",
+        "PASS: real SSH source payload checksums, isolated reconstruction, Docker build and offline module load",
+        "CLEANUP: temporary source directory and image tag removed"
+      ],
+      "fixed_failure": "EACCES on source-bundle app.mjs; public source files 0644 and inner directories 0755, outer private directory 0700"
+    },
+    {
+      "command": "docker compose config --quiet; caddy validate --config /etc/caddy/Caddyfile (network none)",
+      "exit_code": 0,
+      "results": [
+        "HTTPS overlay merges",
+        "Auth is published only on loopback",
+        "Caddy proxies to auth:8080 and publishes 80/443",
+        "Valid configuration"
+      ],
+      "real_certificate_requested": false
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1",
+      "exit_code": 0,
+      "output": [
+        "$ node config/scripts/preflight/changed-checks/check-changed.mjs --base=HEAD --timeout=1",
+        "check:changed: 16 changed file(s) since HEAD (9727944305); running 2 check(s).",
+        "✓ format (0.1s)",
+        "✓ changed-code quality (0.5s)",
+        "✓ 2 check(s) passed in 1.3s."
+      ],
+      "scope": "16 changed files; 2 selected checks only"
+    }
+  ],
+  "earlier_shared_workspace_gate": {
+    "exit_code": 1,
+    "selected": 38,
+    "failed": 20,
+    "reason": "Concurrent desktop edits selected broader checks; not changed by this deployment task",
+    "failures": [
+      "agent-status-map-ratchet (2.0s)",
+      "focus-read-ratchet (6.6s)",
+      "layout-writer-ratchets (3.8s)",
+      "legacy-relay-fence-ratchet (7.1s)",
+      "main-sync-fs-ratchet (8.9s)",
+      "main-blocking-api-ratchet (16.0s)",
+      "max-lines-ratchet (5.5s)",
+      "main-sync-spawn-ratchet (5.8s)",
+      "typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals) (32.6s)",
+      "recurring-timer-ratchet (1.5s)",
+      "repo-host-read-ratchet (1.2s)",
+      "workspace-record-read-ratchet (0.7s)",
+      "zod-prefer-lazy-ratchet (1.8s)",
+      "localization coverage (3.7s)",
+      "main-blocking-helper-ratchet (30.6s)",
+      "localization catalogs (8.7s)",
+      "dead design-system classes (2.6s)",
+      "import boundaries (7.3s)",
+      "react-compiler-compat-ratchet (28.9s)",
+      "localization extraction (18.5s)",
+      "20 of 38 check(s) failed in 63.2s: agent-status-map-ratchet, focus-read-ratchet, layout-writer-ratchets, legacy-relay-fence-ratchet, main-sync-fs-ratchet, main-blocking-api-ratchet, max-lines-ratchet, main-sync-spawn-ratchet, typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals), recurring-timer-ratchet, repo-host-read-ratchet, workspace-record-read-ratchet, zod-prefer-lazy-ratchet, localization coverage, main-blocking-helper-ratchet, localization catalogs, dead design-system classes, import boundaries, react-compiler-compat-ratchet, localization extraction"
+    ],
+    "examples": [
+      "DravionToolsNavigation.tsx: dravionTools absent from PreloadApi",
+      "existing main-process blocking API ratchets",
+      "localization key reuse",
+      "process-host import boundaries"
+    ]
+  },
+  "dependency_recovery": {
+    "frozen_lockfile": true,
+    "downloaded_packages": 0,
+    "existing_global_cache": true,
+    "reason": "pnpm exec auto-install attempted under restricted cache/network; interrupted and restored original cached versions"
+  },
+  "not_verified": [
+    "real SSH server roundtrip",
+    "production DNS and ACME issuance",
+    "real WorkOS/GitHub sign-in",
+    "installed client authOrigin build",
+    "remote CI amd64 execution"
+  ],
+  "sha256": {
+    "deploy.sh": "a80b3d8b00fdbae20169d6ce086b8763d4200b4c01983637cec284a490dfb065",
+    "cloud/deploy/auth/deploy.py": "9ff1b1403d47cc6b468ee1285b3b2285f48c0099f3a68b15431bbe2ba3bc396c",
+    "cloud/deploy/auth/deploy-source.py": "73a5984d9c867e3446099f251db43d5e9f0ebd0a8fd7d6d7d9dde3d2e1c88fbd",
+    "cloud/deploy/auth/deploy-test.py": "c4d0b0a2dadf4af04ecd78c10d1ac029733e462aaff7030d71e67e54ebec4556",
+    "cloud/deploy/auth/deploy-smoke.py": "3072c5553d8408dea22fc3948e389543ac25952379f06fd6c5655771547e60f9",
+    "cloud/deploy/auth/compose.yaml": "42999433b144c43bd46216da4995cc0c63257f756ead949721a7f03edcee01f7",
+    "cloud/deploy/auth/compose.script.yaml": "3b288b9c8ca437de60a593e256e1953d140dff710f98d6f2e285774674eced83",
+    "cloud/deploy/auth/compose.https.yaml": "57b8a1e8e4f9c252cb3f662370208b332b8afde02d601f8cc605b7e87eea3c3d",
+    "cloud/deploy/auth/Caddyfile": "e7f5007a6045a82b317388928461f82f1c94b29abf44aae4c96e592f9dce4686",
+    ".github/workflows/cloud-verify.yml": "fb41b719531d897cdbbd2d0b25c36b00dd60c48499ba5a9ac7228068bc23e22e"
+  },
+  "temporary_logs": [
+    "/private/tmp/tavro-deploy-script-smoke.txt",
+    "/private/tmp/tavro-deploy-script-final-smoke.txt",
+    "/private/tmp/tavro-deploy-bundle-check.txt",
+    "/private/tmp/tavro-deploy-script-gate-final.txt"
+  ],
+  "logs_policy": "Temporary logs may be deleted; permanent redacted results are included here. No credentials, user data, databases or full runtime logs are committed."
+}

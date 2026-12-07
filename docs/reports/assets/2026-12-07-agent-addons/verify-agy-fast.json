@@ -1,0 +1,504 @@
+{
+  "startedAt": "2026-12-07T08:51:41.952Z",
+  "package": "agy-fast@0.3.4",
+  "command": ["npx", "-y", "agy-fast@0.3.4", "mcp"],
+  "node": "v24.22.3",
+  "platform": "darwin",
+  "arch": "arm64",
+  "transport": "@modelcontextprotocol/sdk Client + StdioClientTransport",
+  "reproduction": "timeout 90 node node_modules/tsx/dist/cli.mjs docs/reports/assets/2026-12-07-agent-addons/verify-agy-fast.mts",
+  "scope": "Standalone stdio MCP compatibility smoke; no Tavro App, UI or live agent session started.",
+  "assertions": [
+    "initialize returned agy-fast 0.3.4",
+    "tools/list returned all five tools and the actual input schemas",
+    "batch_search found the exact marker in the temporary file",
+    "read_slices returned the requested lines; read-only calls preserved the file",
+    "atomic validation failure left both temporary files byte-for-byte unchanged",
+    "apply_edits actually changed both files, including two hunks in sample.mjs",
+    "quick_outline identified the real greet function",
+    "run_checks passed real Node syntax and edited-module semantic checks (2/2)"
+  ],
+  "calls": [
+    {
+      "name": "batch_search",
+      "arguments": {
+        "cwd": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-agy-fast-smoke-WM0AuS/workspace",
+        "queries": [
+          {
+            "type": "text",
+            "pattern": "TAVRO_AGY_FAST_BEFORE",
+            "path": "sample.mjs"
+          }
+        ]
+      },
+      "expectedError": false,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "## Query 1 [text] TAVRO_AGY_FAST_BEFORE (in sample.mjs)\nsample.mjs\n  1: export const marker = 'TAVRO_AGY_FAST_BEFORE'"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "name": "read_slices",
+      "arguments": {
+        "cwd": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-agy-fast-smoke-WM0AuS/workspace",
+        "slices": [
+          {
+            "path": "sample.mjs",
+            "ranges": [[1, 4]]
+          }
+        ]
+      },
+      "expectedError": false,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "## Slice: sample.mjs (5 lines)\n--- L1-L4 (of 5) ---\n1: export const marker = 'TAVRO_AGY_FAST_BEFORE'\n2: export function greet(name) {\n3:   return `Hello, ${name}`\n4: }"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "name": "apply_edits",
+      "arguments": {
+        "cwd": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-agy-fast-smoke-WM0AuS/workspace",
+        "bestEffort": false,
+        "edits": [
+          {
+            "path": "sample.mjs",
+            "hunks": [
+              {
+                "target": "TAVRO_AGY_FAST_BEFORE",
+                "replacement": "TAVRO_AGY_FAST_AFTER"
+              },
+              {
+                "target": "Hello,",
+                "replacement": "Welcome,"
+              }
+            ]
+          },
+          {
+            "path": "guard.txt",
+            "hunks": [
+              {
+                "target": "MISSING_TARGET",
+                "replacement": "must-not-write"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedError": true,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Atomic edit aborted (0 files modified):\nRetry the full corrected batch.\n- guard.txt hunk #1: target text not found. Re-read the file and copy the exact current target, including whitespace, or correct 'path'."
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "name": "apply_edits",
+      "arguments": {
+        "cwd": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-agy-fast-smoke-WM0AuS/workspace",
+        "bestEffort": false,
+        "diff": true,
+        "edits": [
+          {
+            "path": "sample.mjs",
+            "hunks": [
+              {
+                "target": "TAVRO_AGY_FAST_BEFORE",
+                "replacement": "TAVRO_AGY_FAST_AFTER"
+              },
+              {
+                "target": "Hello,",
+                "replacement": "Welcome,"
+              }
+            ]
+          },
+          {
+            "path": "guard.txt",
+            "hunks": [
+              {
+                "target": "TAVRO_ATOMIC_GUARD_BEFORE",
+                "replacement": "TAVRO_ATOMIC_GUARD_AFTER"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedError": false,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Applied edits to 2 file(s):\n- sample.mjs: updated (2 matches), lines +0\n- guard.txt: updated (1 match), lines +0\n\n--- a/sample.mjs\n+++ b/sample.mjs\n@@ -1,4 +1,4 @@\n-export const marker = 'TAVRO_AGY_FAST_BEFORE'\n+export const marker = 'TAVRO_AGY_FAST_AFTER'\n export function greet(name) {\n-  return `Hello, ${name}`\n+  return `Welcome, ${name}`\n }\n--- a/guard.txt\n+++ b/guard.txt\n@@ -1,1 +1,1 @@\n-TAVRO_ATOMIC_GUARD_BEFORE\n+TAVRO_ATOMIC_GUARD_AFTER"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "name": "quick_outline",
+      "arguments": {
+        "cwd": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-agy-fast-smoke-WM0AuS/workspace",
+        "paths": ["sample.mjs"]
+      },
+      "expectedError": false,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "## Outline: sample.mjs (5 lines)\nL2-L4 [function] greet"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "name": "run_checks",
+      "arguments": {
+        "cwd": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-agy-fast-smoke-WM0AuS/workspace",
+        "commands": [
+          {
+            "name": "syntax",
+            "command": "node --check sample.mjs",
+            "timeoutSec": 5
+          },
+          {
+            "name": "edited-file-semantics",
+            "command": "node verify-output.mjs",
+            "timeoutSec": 5
+          }
+        ],
+        "concurrency": 2,
+        "outputMode": "full"
+      },
+      "expectedError": false,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Checks: 2/2 passed (wall: 32ms)\n\n## [PASS] syntax (30ms)\n$ node --check sample.mjs\n(no output)\n\n## [PASS] edited-file-semantics (31ms)\n$ node verify-output.mjs\nTAVRO_AGY_FAST_CHECK_OK"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "failures": [],
+  "workspace": {
+    "path": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-agy-fast-smoke-WM0AuS/workspace",
+    "nonGit": true,
+    "isolatedHomeAndNpmCache": true
+  },
+  "transportPid": 30597,
+  "server": {
+    "name": "agy-fast",
+    "version": "0.3.4"
+  },
+  "tools": [
+    {
+      "name": "batch_search",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cwd": {
+            "type": "string"
+          },
+          "queries": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["text", "regex", "glob", "fuzzy", "git"]
+                },
+                "pattern": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "glob": {
+                  "type": "string"
+                },
+                "multiline": {
+                  "type": "boolean"
+                },
+                "outputMode": {
+                  "type": "string",
+                  "enum": ["content", "files_with_matches", "count"]
+                },
+                "fileType": {
+                  "type": "string"
+                },
+                "sortBy": {
+                  "type": "string",
+                  "enum": ["path", "mtime"]
+                },
+                "caseSensitive": {
+                  "type": "boolean"
+                },
+                "contextLines": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "maxResults": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 200
+                }
+              },
+              "required": ["type", "pattern"]
+            }
+          },
+          "maxChars": {
+            "type": "integer",
+            "minimum": 500,
+            "maximum": 8800
+          }
+        },
+        "required": ["queries"]
+      }
+    },
+    {
+      "name": "apply_edits",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cwd": {
+            "type": "string"
+          },
+          "edits": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "hunks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "target": {
+                        "type": "string"
+                      },
+                      "replacement": {
+                        "type": "string"
+                      },
+                      "startLine": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "endLine": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "replaceAll": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["target", "replacement"]
+                  }
+                },
+                "create": {
+                  "type": "string"
+                },
+                "overwrite": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["path"]
+            }
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "bestEffort": {
+            "type": "boolean"
+          },
+          "diff": {
+            "type": "boolean"
+          },
+          "verify": {
+            "type": "string"
+          },
+          "verifyTimeoutSec": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 150
+          },
+          "maxVerifyChars": {
+            "type": "integer",
+            "minimum": 300,
+            "maximum": 7500
+          }
+        },
+        "required": ["edits"]
+      }
+    },
+    {
+      "name": "read_slices",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cwd": {
+            "type": "string"
+          },
+          "outlines": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "slices": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "ranges": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              },
+              "required": ["path", "ranges"]
+            }
+          },
+          "lineRanges": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "string"
+            }
+          },
+          "maxChars": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 8800
+          }
+        }
+      }
+    },
+    {
+      "name": "quick_outline",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cwd": {
+            "type": "string"
+          },
+          "paths": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "maxChars": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 8800
+          }
+        },
+        "required": ["paths"]
+      }
+    },
+    {
+      "name": "run_checks",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cwd": {
+            "type": "string"
+          },
+          "commands": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "command": {
+                  "type": "string"
+                },
+                "cwd": {
+                  "type": "string"
+                },
+                "timeoutSec": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 150
+                }
+              },
+              "required": ["command"]
+            }
+          },
+          "concurrency": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "timeoutSec": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 150
+          },
+          "outputMode": {
+            "type": "string",
+            "enum": ["compact", "full"]
+          },
+          "maxChars": {
+            "type": "integer",
+            "minimum": 500,
+            "maximum": 8800
+          }
+        },
+        "required": ["commands"]
+      }
+    }
+  ],
+  "toolNames": ["batch_search", "apply_edits", "read_slices", "quick_outline", "run_checks"],
+  "cleanup": {
+    "transportClosed": true,
+    "temporaryDirectoryRemoved": true
+  },
+  "stderr": "",
+  "finishedAt": "2026-12-07T08:51:46.258Z",
+  "passed": true
+}

@@ -237,7 +237,9 @@ export function registerUpdaterHandlers(): void {
     ensureAutoUpdaterConfigured()
     return checkForUpdatesFromMenu(options)
   })
-  ipcMain.handle('updater:download', () => downloadUpdate())
+  ipcMain.handle('updater:download', (_event, options?: { installAfterDownload?: unknown }) =>
+    downloadUpdate({ installAfterDownload: options?.installAfterDownload === true })
+  )
   ipcMain.handle('updater:quitAndInstall', () => quitAndInstall())
   ipcMain.handle('updater:dismissNudge', () => dismissNudge())
   ipcMain.handle('updater:dismissAvailableUpdate', () => dismissAvailableUpdate())

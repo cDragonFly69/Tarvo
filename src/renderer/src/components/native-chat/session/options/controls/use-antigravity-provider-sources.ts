@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { callAntigravityAccounts } from '@/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client'
 import { forgetHostModelCatalogSnapshots } from '@/runtime/native-chat/model-catalogs/host-model-catalog-snapshots'
 import { readModelMenuCatalog } from '@/runtime/native-chat/model-catalogs/model-menu-catalog-read'
@@ -82,6 +82,8 @@ export function useAntigravityProviderSources(enabled: boolean) {
   const [modelsLoading, setModelsLoading] = useState(false)
   const [modelsError, setModelsError] = useState<CcSwitchCatalogError | null>(null)
   const [revision, setRevision] = useState(0)
+  const hasStateRef = useRef(false)
+  const hasModelsRef = useRef(false)
 
   const refresh = useCallback(() => {
     forgetHostModelCatalogSnapshots({ kind: 'local' }, ['antigravity'])
@@ -94,11 +96,16 @@ export function useAntigravityProviderSources(enabled: boolean) {
     }
     let disposed = false
     const controller = new AbortController()
-    setLoading(true)
-    setModelsLoading(true)
+    if (!hasStateRef.current) {
+      setLoading(true)
+    }
+    if (!hasModelsRef.current) {
+      setModelsLoading(true)
+    }
     void callAntigravityAccounts({ kind: 'local' }, { runtime: 'host' }, 'List')
       .then((next) => {
         if (!disposed) {
+          hasStateRef.current = true
           setState(next)
           setError(null)
         }
@@ -123,6 +130,9 @@ export function useAntigravityProviderSources(enabled: boolean) {
           return
         }
         const listed = antigravityModelsFromCatalog(catalog)
+        if (listed.length > 0) {
+          hasModelsRef.current = true
+        }
         setModels(listed)
         setModelsError(listed.length === 0 && catalog?.unavailable ? 'unavailable' : null)
       })

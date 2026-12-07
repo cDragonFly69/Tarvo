@@ -1,0 +1,12 @@
+services:
+  auth:
+    labels:
+      io.tavro.auth-deploy.state: ${AUTH_DEPLOY_STATE:?Set AUTH_DEPLOY_STATE to the private configuration directory}
+    env_file: !override
+      - path: ${AUTH_ENV_FILE:?Set AUTH_ENV_FILE to the private environment file}
+        format: raw
+
+volumes:
+  auth-data:
+    labels:
+      io.tavro.auth-deploy.state: ${AUTH_DEPLOY_STATE:?Set AUTH_DEPLOY_STATE to the private configuration directory}

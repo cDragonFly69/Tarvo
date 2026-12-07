@@ -39,6 +39,7 @@ import { getCompactAgentLineOrder } from './worktree-card-compact-agent-line-ord
 import type { ProgramStatusPresentation } from '../../../../../../shared/program-status/presentation'
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { useCompactAgentDraftState } from './use-compact-agent-draft-state'
 
 function getCompactAgentPrimary(
   agent: DashboardAgentRowData,
@@ -218,24 +219,29 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     unread: isUnvisited,
     reviewReady
   })
+  const draft = useCompactAgentDraftState(agent.tab.worktreeId, agent.paneKey, highlighted)
   const statusTag = (
     <CompactAgentStatusPill
       state={dotState}
       unread={isUnvisited}
       reviewReady={reviewReady}
+      {...draft}
       shortTime={shortTime}
       highlighted={highlighted}
       statusDetail={statusLine}
     />
   )
-  // Selection changes row background only; title weight belongs to unread/attention state.
-  const leadClassName = cn(
-    statusPresentation.boldTitle
-      ? 'font-semibold text-foreground'
+  // Selection changes row background only; title weight/contrast reflects unread, active work, and drafts.
+  const isLive = statusPresentation.kind === 'working' || statusPresentation.kind === 'monitoring'
+  const leadClassName = statusPresentation.boldTitle
+    ? 'font-semibold text-foreground'
+    : isLive
+      ? 'font-medium text-foreground'
       : highlighted
         ? 'font-normal text-foreground'
-        : 'font-normal text-foreground/85'
-  )
+        : draft.hasDraft
+          ? 'font-normal text-foreground/90'
+          : 'font-normal text-muted-foreground'
   const modelChip =
     !sessionList && showModel && model ? (
       <span

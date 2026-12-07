@@ -1,0 +1,121 @@
+{
+  "checkedAt": "2026-12-07T08:42:30.079186+00:00",
+  "originalRoot": "/Users/dragonfly/codeproject/Tavro",
+  "baselineRoot": "/private/tmp/tavro-rust-source-baseline",
+  "selection": "all original production source modules identified by esbuild section comments in both measured bundles",
+  "checkedFiles": 22,
+  "mismatches": [],
+  "files": [
+    {
+      "path": "src/main/codex-usage/codex-usage-aggregation.ts",
+      "sha256": "3ba95df6f8d283b6e9af0a0a2445e6f61a47d868a0eb6cda78b05de8a6cc0a7f",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/diagnostics/main-sync-calls.ts",
+      "sha256": "efcc9bb53b9284130faf037311b04dcfa6ff0fef22afe0462d2129e8663510d9",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/muse-usage/muse-usage-aggregation.ts",
+      "sha256": "4fe720fb9ab399f2a497cc33e7f1715338672e1fbd81bd3472b4aa07d6542e4b",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/opencode-usage/opencode-usage-aggregation.ts",
+      "sha256": "8c46e388ff3323565beeb3f9c65592288b0a8ebde84d9a7962d0661b122af2e3",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/sqlite/node-sqlite-statement.ts",
+      "sha256": "97ab5f6413c2a0019fd951c8bf5f6091a331cfc6637897a4cee148f439c7599b",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/sqlite/sqlite-integer-reader.ts",
+      "sha256": "077368ae1b6d74ca2d668f445a9f096fad8706b78c6212436c4dc761397ca24f",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/sqlite/sync-database.ts",
+      "sha256": "6f026201a741cb19c687ef70f0cfd504771cf6f45fbef568d16bdeb6a9b70e80",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/tavro-tools/knowledge/knowledge-card.ts",
+      "sha256": "d3f36f40edfc69cce131ddd807743bcf542ea8728daa6aacfe0a9fcaff59eb81",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/tavro-tools/knowledge/knowledge-query.ts",
+      "sha256": "e40f3e864719f28474f0668d1cdd47953c53259a0e877e090707154e557372d4",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/tavro-tools/knowledge/knowledge-store.ts",
+      "sha256": "571d421d17e650b08d80f3f58d661739eecf8fc8b5a4503f055423ce64a2d480",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/usage/reporting/range-query/usage-event-window.ts",
+      "sha256": "b5ce1f8397fec53b6f88b5b382bed8ec3704ca44a7eced44a8aab6d837baef5d",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/usage/rollups/estimated-usage-cost.ts",
+      "sha256": "20a36022e9aa83b53176ff9e398b8b18cb0c009fc36b76d3580ff2b71d9c82ad",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/usage/rollups/retained-usage-event.ts",
+      "sha256": "9024379a6d330455082782639ec7f84ad1b0393fd60fa7b81114f6a34a75f990",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/usage/rollups/usage-daily-event-rollup.ts",
+      "sha256": "f03c2792388c0be7470750f55e392aa1521bc8ec26161a57dbb90f0a3091af25",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/usage/rollups/usage-event-aggregation.ts",
+      "sha256": "8e12cd8ff89ff4e737c629b1b8c5c271d936aece871411143e13d3545424e39b",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/usage/rollups/usage-rollup-merge.ts",
+      "sha256": "b21c9d1a860382fe74b591be5105ee7f32c5fe333d47c6b27e7a7c7b542ceab5",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/usage/rollups/usage-rollup-records.ts",
+      "sha256": "2475ee3591331a090371786885814c26c6b2246d88f67b05925c43d482a6dd18",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/main/usage/rollups/usage-session-breakdown-index.ts",
+      "sha256": "51725b3480ed078506beeec3105bd95402836e10478bd681cdff95fed080f81d",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/shared/observability/credential-assignment-redaction.ts",
+      "sha256": "bd1d893a6c7a6bac146e514971a28b293b166711a6be35fabd2fc5cf66a5c3a2",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/shared/observability/redactor.ts",
+      "sha256": "494880c02aed99936f1db08f88a3143cbfcda05652edf6013b35312792668a26",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/shared/schema/lazy-zod-schema.ts",
+      "sha256": "b03bc6eb5de8715e098b144f2ce8c213a684eaf88afb3756d1ce031b75dd932a",
+      "currentMatchesBaselineAndManifest": true
+    },
+    {
+      "path": "src/shared/tavro-tools/knowledge-contract.ts",
+      "sha256": "6db0c94bb6013bb6c47a1dc9197ccbc55edfc3f7895828a36f65a8b610c09cbe",
+      "currentMatchesBaselineAndManifest": true
+    }
+  ],
+  "scope": "bundled measured modules only; does not assert unrelated original files are unchanged"
+}

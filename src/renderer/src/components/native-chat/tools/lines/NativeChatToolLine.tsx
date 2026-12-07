@@ -100,13 +100,7 @@ export function NativeChatToolLine({
     [block, result]
   )
   const isCall = isToolCallBlock(block)
-  const defaultExpanded = Boolean(
-    view && (view.failed || (isAntigravity && isCall && view.label?.command === true))
-  )
-  const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(
-    disclosureKey,
-    defaultExpanded
-  )
+  const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(disclosureKey, false)
   if (!view) {
     return null
   }

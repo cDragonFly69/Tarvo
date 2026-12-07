@@ -1,0 +1,11 @@
+Command: TAVRO_BACKGROUND_LAUNCH=1 timeout 180 pnpm run build:electron-vite
+Exit code: 0
+Date: 2026-12-07 (Asia/Shanghai)
+Scope: main, preload, renderer production bundles; no package install or app restart.
+Raw log: /private/tmp/tavro-update-chat-build-final.txt (temporary, not a retained artifact)
+
+✓ built in 6.63s
+✓ built in 40ms
+[plugin rolldown:vite-resolve] Module "node:crypto" has been externalized for browser compatibility, imported by "/Users/dragonfly/codeproject/Tavro/src/shared/agent-hook-listener/transport/agent-hook-relay.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ built in 15.94s
+Sandbox preload verified: index.js; imports=electron

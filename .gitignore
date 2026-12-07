@@ -28,6 +28,7 @@ release/
 !config/scripts/release/
 !src/main/runtime/orchestration/terminal-authority/release/
 native/**/.build/
+native/tavro-rust/target/
 native/windows-cli-launcher/target/
 native/windows-agent-hook/target/
 # node-gyp output for the Windows native addons; generated per host and ABI.

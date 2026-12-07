@@ -301,7 +301,7 @@ export async function initializeAcpStructuredSession(
       withdrawRequests: () => prompts.withdrawAll(),
       lane: liveLane,
       agentName,
-      compactCommand: spec.dialect.compactCommand,
+      compaction: { spec, options },
       now,
       settle: onSettled,
       sessionLost: input.onSessionLost,

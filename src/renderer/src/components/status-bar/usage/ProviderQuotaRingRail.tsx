@@ -21,7 +21,10 @@ import {
   buildProviderQuotaAccountMap,
   type ProviderQuotaAccountEntry
 } from './provider-quota-ring-accounts'
-import { useActiveSessionQuotaAccounts } from './use-active-session-quota-accounts'
+import {
+  useActiveSessionQuotaAccounts,
+  useSystemDefaultQuotaEmails
+} from './use-active-session-quota-accounts'
 
 const HOVER_OPEN_DELAY_MS = 140
 const HOVER_CLOSE_DELAY_MS = 200
@@ -279,6 +282,7 @@ export function ProviderQuotaRingRail({
   )
   const hasCodex = Boolean(controller?.rosterProviders.some((item) => item.provider === 'codex'))
   const hasClaude = Boolean(controller?.rosterProviders.some((item) => item.provider === 'claude'))
+  const systemEmails = useSystemDefaultQuotaEmails(hasCodex, hasClaude)
 
   const loadAntigravityAccounts = useCallback((): void => {
     void callAntigravityAccounts({ kind: 'local' }, { runtime: 'host' }, 'List')
@@ -314,13 +318,16 @@ export function ProviderQuotaRingRail({
     settings,
     antigravityAccounts,
     sessionActiveAccounts,
-    systemDefaultLabel
+    systemDefaultLabel,
+    systemDefaultEmails: systemEmails.emails
   })
   const handleHoverOpen = (provider: ProviderRateLimits['provider']): void => {
     if (provider === 'codex') {
       void fetchInactiveCodexAccountUsage()
+      systemEmails.refresh('codex')
     } else if (provider === 'claude') {
       void fetchInactiveClaudeAccountUsage()
+      systemEmails.refresh('claude')
     } else if (provider === 'antigravity') {
       loadAntigravityAccounts()
     }

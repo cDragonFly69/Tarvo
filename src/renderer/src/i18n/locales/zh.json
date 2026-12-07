@@ -1,4 +1,15 @@
 {
+  "compactionAdvice": {
+    "compact": "压缩",
+    "notNow": "暂不",
+    "retry": "重试",
+    "pending": "正在压缩上下文…",
+    "failed": "未能确认上下文压缩完成。",
+    "automatic": "上下文已达官方上报压缩阈值的 {{percent}}%，要提前压缩吗？",
+    "window": "上下文已占窗口的 {{percent}}%，建议压缩后继续。",
+    "growth": "上下文增长较快，再进行类似一轮可能触及边界，建议压缩后继续。",
+    "estimated": "按最近一次请求估算：{{text}}"
+  },
   "opticalAppearance": {
     "effects": "聊天光学效果",
     "companion": "像素伙伴",
@@ -89,6 +100,9 @@
       "logTime": "时间",
       "logProvider": "提供方",
       "logSourceAccount": "来源 / 账号",
+      "logCurrentAccount": "当前：{{account}}",
+      "logAccountUnrecorded": "账号未记录",
+      "logAccountsFailed": "当前账号读取失败：{{providers}}。",
       "logSession": "会话",
       "logModel": "模型",
       "logInput": "未缓存输入",
@@ -587,12 +601,24 @@
     "latestBadge": "最新",
     "thinkingTitle": "思考等级（Thinking）",
     "selectProvider": "选择提供商",
+    "sourceCategories": "提供商分类",
+    "sourceCategoryAccounts": "账号",
+    "sourceCategoryAccountsFull": "登录与订阅账号",
+    "sourceCategoryCcsOther": "CCS API",
+    "sourceCategoryCcsOtherFull": "CC Switch 其他 API 提供商",
     "manageProviders": "管理提供商",
     "providerAvailable": "可用",
     "providerUnavailable": "不可用",
+    "providerRefreshFailed": "刷新失败",
     "modelCount": "{{count}} 个模型",
     "quotaFiveHour": "5小时",
     "quotaWeekly": "每周",
+    "quotaRemainingShort": "剩 {{percent}}%",
+    "quotaLowShort": "仅剩 {{percent}}%",
+    "quotaResetsIn": "{{duration}}重置",
+    "quotaApiBadge": "API 直连",
+    "quotaNoWindowCap": "无窗口限额",
+    "quotaApiTooltip": "使用 API 密钥直连，不受订阅窗口额度限制。",
     "brandShort": {
       "all": "全部",
       "other": "其他"
@@ -6806,6 +6832,10 @@
         }
       },
       "skills": {
+        "FeaturedSkillCatalog": {
+          "description": "为网站和 Web 应用设计布局、字体、配色与动效。",
+          "usageHint": "聊天输入 /（Codex 输入 $），选择 gemini-frontend-design，再描述设计需求。"
+        },
         "SkillsPage": {
           "cb142070b4": "刷新",
           "a68dee6a32": "搜索技能",
@@ -22180,6 +22210,11 @@
         "copyTruncated": "复制的文本已截断至 {{count}} 个字符以内",
         "copyFailed": "无法复制错误信息",
         "cancelAt": "不要在 {{time}} 继续",
+        "dontContinueAfterReset": "重置后不继续",
+        "autoContinueAfterReset": "重置后自动继续",
+        "wontAutoContinueShort": "额度重置后不会自动续跑",
+        "autoContinueDisabledToast": "已关闭自动续跑，额度重置后不会自动继续任务。",
+        "autoContinueEnabledToast": "已开启自动续跑，额度重置后将自动继续任务。",
         "wontContinue": "不会自动继续",
         "autoContinueSettings": "自动继续设置",
         "hideDetails": "隐藏详情",
@@ -25095,7 +25130,8 @@
       "done": "已完成",
       "failed": "失败",
       "unconfirmed": "待核实",
-      "unread": "未读"
+      "unread": "未读",
+      "draft": "草稿"
     }
   },
   "editor": {
@@ -29186,6 +29222,7 @@
         "gitlab": "读取和更新议题与合并请求",
         "context7": "代码库的最新文档和示例",
         "cua-driver": "桌面与浏览器操作；需先在此主机安装 Cua Driver",
+        "agy-fast": "批量搜索、原子编辑和并行检查。执行主机需有 Node.js 20 或更高版本。",
         "atlassian": "Jira 议题和 Confluence 页面",
         "notion": "搜索、阅读和编辑页面",
         "stripe": "查询付款、客户和订阅",
@@ -31917,7 +31954,11 @@
     "customize": "自定义",
     "account": "账户",
     "pageRegion": "页面",
-    "signIn": "登录"
+    "signIn": "登录",
+    "pet": {
+      "hide": "隐藏 Tavro 宠物",
+      "show": "显示 Tavro 宠物"
+    }
   },
   "chats": {
     "delete": {

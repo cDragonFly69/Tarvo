@@ -1,0 +1,40 @@
+{
+  "capturedAt": "2026-12-07T14:49:09.873926+00:00",
+  "root": "/Users/dragonfly/codeproject/Tavro",
+  "branch": "tavro-main",
+  "head": "972794430564d141f0a714001d9f06db35613d0b",
+  "files": {
+    "src/shared/agent-session/capabilities/agent-session-capabilities.ts": "3b8509ba416737d0bb908d1bf8cc9336dd2e00921ef9004dd0c0403f30c4cb42",
+    "src/shared/agent-session/conversation-context/structured-agent-session-context-usage.ts": "3ebaffba6a0c0dc6d3c60a985880ab6f79c01f209b873fc0382668efbf0974e5",
+    "src/shared/agent-session/conversation-context/agent-session-compaction-advice.ts": "107049f8ccd2f0ebb8f3252c5ea6d7d015b8162d37e3d0993fa981e6b0bc136d",
+    "src/shared/agent-session/conversation-context/agent-session-compaction-advice.test.ts": "7d9a8a6fb7b0ee418e35d26ceb96324c9bb4d9c41e0fa962d4165e554b3add04",
+    "src/main/acp/acp-dialects/acp-dialect.ts": "848e63fb554ace019f5f6cb0f09b35c98c7b88bc4aa4099066ef13017da1c045",
+    "src/main/acp/acp-dialects/antigravity-dialect.ts": "9c8aba3731dab353fe702fc62134a41e59796af11e74b536fdbd765c05d72cb0",
+    "src/main/acp/launch/acp-launch-contract.ts": "5ed7119245a42ae090123ce526e67b946b7a1e4d82d7c4997ef47f82fcee1936",
+    "src/main/acp/session/acp-structured-agent-definitions.ts": "d293c19f2e469445fcd19ffab3d007ad1f96d1a9c458c4c372835d27e61e6184",
+    "src/main/acp/session/start/acp-structured-handshake.ts": "55d37022771894d41b3a97b548e5bc844dc1294e5590ef381139adcad38180e6",
+    "src/main/acp/turns/acp-compaction-turn.ts": "9592a6ed19242a4d04e469b43f82bb93d2aba6936a5c3edfbe31d2ea0d3be308",
+    "src/main/acp/turns/acp-compaction-admission.ts": "9e39d4e24f75666380d295f68ebe10c30239372168c5904417f1ddfa28524413",
+    "src/main/acp/turns/acp-compaction-admission.test.ts": "745316434b366dbf7f70d8aa92d12d76bc27a06d3d9455b125b652775eba5cee",
+    "src/main/acp/turns/acp-structured-turns.ts": "18b7d2c6c8a3e6eb04a3184add9fa54753a17213b9b0db0a446c2845b79f2a56",
+    "src/main/acp/turns/acp-turn-dispatch-contract.ts": "04b34ce20ac117ebf0b7e416473b706294bbf83e3f8bf462d864540a29f316c5",
+    "src/main/acp/timeline/antigravity-compaction.test.ts": "05b0a0f9efe615b90d0f6725545797d0e31dd241808dbd5d138181a90c784055",
+    "src/main/antigravity/antigravity-acp-launch-spec.ts": "68af376c272a6e05ec9791e0d40eb7edab42ec883903ad7f7d5480dfc2e8b943",
+    "src/main/native-chat/agent-session-wire/options/structured-agent-session-options-read.ts": "f7511dccff929125c9657ce46c49dd90f74c2134e7d01af4d718e28075b08cee",
+    "src/main/native-chat/agent-session-wire/operations/structured-agent-session-command-turn.ts": "1eec8527e8444b18e798e534350abe69c930e44b3bf135c5ce1ef322fea8030a",
+    "src/main/native-chat/agent-session-wire/providers/structured-agent-registry.ts": "a3283878598e8a5c2ffa754189eae3ace2df97c47d7405022f9697fcf4f37b96",
+    "src/renderer/src/components/native-chat/usage/use-native-chat-compaction-advice.ts": "cc4e74df924c43ab109b28043da34c4f4120aaae287aa929bd621c98cf79733b",
+    "src/renderer/src/components/native-chat/usage/NativeChatCompactionAdvice.fixture.tsx": "1afedcb5740db205b1cada38ab7d8b6b47ee2da09db738babb23dd65d5fb9aa9",
+    "src/renderer/src/components/native-chat/messages/notices/use-native-chat-structured-pane-notices.ts": "d8830e61ad9a2f58f594a5802a64b664a09538568cb9f17b8b43f6a6952c269a",
+    "src/renderer/src/components/native-chat/composer/controls/native-chat-composer-notice.ts": "5160b55b97ed3c6eab31629d1a39ca7dab28848e27b433842420f568a279981d",
+    "src/renderer/src/components/native-chat/composer/controls/NativeChatComposerNotices.tsx": "3c3650efa469d2d7459e352222da9a168db2325c04f7c8b1ad8ed5d07a47272e",
+    "src/renderer/src/i18n/locales/en.json": "452e97d882502ffe72f27c1e52387ed2316baf89730e67306b7a79d79e91ea71",
+    "src/renderer/src/i18n/locales/zh.json": "a7a879329978cd4808239a6ad621887d64e30f115a4eb6cff2477069a21f91c8"
+  },
+  "mainBuildIncludesAllListedMainSources": true,
+  "builtMainSha256": "be13028bb2e8c24ad1cf1644405d3f6cda93a9b9e23cde7536a91c75c6f4a0ad",
+  "limitations": [
+    "Shared files include concurrent agents changes; hashes identify the reviewed snapshot, not sole ownership.",
+    "No application replacement, live model request or real session compaction."
+  ]
+}

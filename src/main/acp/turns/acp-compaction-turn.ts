@@ -29,6 +29,7 @@ export type AcpCompaction = {
   reply: string
   failure?: AcpTurnFailureEvidence
   startedId?: string
+  completedId?: string
   cancelledId?: string
   /** The agent restated context usage during the compaction. */
   usageReported?: true
@@ -52,6 +53,9 @@ export function readAcpCompactionUpdate(
   if (report) {
     if (report.status === 'in_progress') {
       compaction.startedId = report.compactionId
+    }
+    if (report.status === 'completed' && report.compactionId === compaction.startedId) {
+      compaction.completedId = report.compactionId
     }
     if (report.status === 'cancelled') {
       compaction.cancelledId = report.compactionId
@@ -130,7 +134,11 @@ export function acpCompactionEnd(
   })
   const reply =
     stopReason === 'end_turn' ? input.dialect.compactionReply?.(compaction.reply) : undefined
-  if (reply?.outcome === 'skipped') {
+  // Ignore a cancellation from an earlier compaction's recovery.
+  const cancelled =
+    reply?.outcome === 'cancelled' ||
+    (compaction.cancelledId !== undefined && compaction.cancelledId === compaction.startedId)
+  if (reply?.outcome === 'skipped' && !compaction.failure && !input.cancelRequested && !cancelled) {
     const text = providerDiagnostic(reply.detail, 'person')?.text ?? 'Nothing to compact'
     return [
       {
@@ -157,15 +165,24 @@ export function acpCompactionEnd(
   // Settlement already merged its detail behind the first diagnostic the agent reported.
   const words = reply?.detail ?? (compaction.failure?.text || input.failureDetail)
   const detail = words === undefined ? undefined : providerDiagnostic(words, 'person')
-  // A cancellation report for an earlier compaction, such as a stale recovery, does not end this one.
-  const cancelled =
-    compaction.cancelledId !== undefined && compaction.cancelledId === compaction.startedId
+  const completed =
+    reply?.outcome === 'success' ||
+    (compaction.completedId !== undefined && compaction.completedId === compaction.startedId)
   const verdict = structuredCompactionOutcome({
-    // Normal completion implies compaction unless the reply or a report says otherwise.
     compacted:
-      stopReason === 'end_turn' && reply === undefined && !compaction.failure && !cancelled,
-    interruptRequested: stopReason === 'cancelled' || cancelled,
-    failed: detail ? { detail } : {}
+      stopReason === 'end_turn' &&
+      (reply === undefined || completed) &&
+      reply?.outcome !== 'failed' &&
+      !compaction.failure &&
+      !cancelled &&
+      !input.cancelRequested,
+    interruptRequested: stopReason === 'cancelled' || cancelled || input.cancelRequested === true,
+    failed:
+      compaction.failure || input.failureDetail || reply?.outcome === 'failed'
+        ? detail
+          ? { detail }
+          : {}
+        : undefined
   })
   if (verdict.outcome === 'cancellation') {
     return [end('cancellation')]

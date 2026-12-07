@@ -1,0 +1,156 @@
+{
+  "project": "/Users/dragonfly/codeproject/tavro-rust",
+  "results": {
+    "format": {
+      "command": ["/private/tmp/tavro-rust-toolchain/cargo/bin/cargo", "fmt", "--all", "--check"],
+      "exitCode": 0,
+      "timeoutSeconds": 900,
+      "elapsedSeconds": 0.2544172089546919,
+      "log": "format.log"
+    },
+    "clippy": {
+      "command": [
+        "/private/tmp/tavro-rust-toolchain/cargo/bin/cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--keep-going",
+        "--locked",
+        "--offline",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 900,
+      "elapsedSeconds": 1.3248871671967208,
+      "log": "clippy.log"
+    },
+    "compile-tests": {
+      "command": [
+        "/private/tmp/tavro-rust-toolchain/cargo/bin/cargo",
+        "test",
+        "--workspace",
+        "--no-run",
+        "--locked",
+        "--offline"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 900,
+      "elapsedSeconds": 1.7631628746166825,
+      "log": "compile-tests.log"
+    },
+    "tests": {
+      "command": [
+        "/private/tmp/tavro-rust-toolchain/cargo/bin/cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--offline",
+        "--",
+        "--test-threads=2"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 60,
+      "elapsedSeconds": 2.889228167012334,
+      "log": "tests.log"
+    },
+    "release": {
+      "command": [
+        "/private/tmp/tavro-rust-toolchain/cargo/bin/cargo",
+        "build",
+        "--workspace",
+        "--release",
+        "--locked",
+        "--offline"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 900,
+      "elapsedSeconds": 8.81785154202953,
+      "log": "release.log"
+    },
+    "capabilities": {
+      "command": [
+        "/Users/dragonfly/codeproject/tavro-rust/target/release/tavro-rust",
+        "capabilities"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 60,
+      "elapsedSeconds": 0.6084440411068499,
+      "log": "capabilities.log"
+    },
+    "rpc": {
+      "command": [
+        "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin/node",
+        "/Users/dragonfly/codeproject/tavro-rust/scripts/verify-rpc.mjs"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 60,
+      "elapsedSeconds": 0.0672266660258174,
+      "log": "rpc.log"
+    },
+    "usage-equivalence": {
+      "command": [
+        "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin/node",
+        "/Users/dragonfly/codeproject/tavro-rust/scripts/compare-usage.mjs",
+        "/Users/dragonfly/codeproject/Tavro",
+        "/private/tmp/tavro-rust-source-baseline"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 60,
+      "elapsedSeconds": 0.6412677923217416,
+      "log": "usage-equivalence.log"
+    },
+    "knowledge-equivalence": {
+      "command": [
+        "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin/node",
+        "/Users/dragonfly/codeproject/tavro-rust/scripts/compare-knowledge.mjs",
+        "/Users/dragonfly/codeproject/Tavro",
+        "/private/tmp/tavro-rust-source-baseline"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 60,
+      "elapsedSeconds": 0.24231937481090426,
+      "log": "knowledge-equivalence.log"
+    },
+    "source-integrity": {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3",
+        "/Users/dragonfly/codeproject/tavro-rust/scripts/verify-source.py",
+        "--baseline",
+        "/private/tmp/tavro-rust-source-baseline"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 60,
+      "elapsedSeconds": 4.834888000041246,
+      "log": "source-integrity.log"
+    },
+    "protocol-tests": {
+      "command": [
+        "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin/node",
+        "--test",
+        "/Users/dragonfly/codeproject/tavro-rust/adapters/node/tests/rpc-protocol.test.mjs"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 60,
+      "elapsedSeconds": 2.215051291976124,
+      "log": "protocol-tests.log"
+    }
+  },
+  "passed": true,
+  "coverage": [
+    "capabilities",
+    "clippy",
+    "compile-tests",
+    "format",
+    "knowledge-equivalence",
+    "protocol-tests",
+    "release",
+    "rpc",
+    "source-integrity",
+    "tests",
+    "usage-equivalence"
+  ],
+  "desktopValidated": false,
+  "userProfileAccessed": false
+}

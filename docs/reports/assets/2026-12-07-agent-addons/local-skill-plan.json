@@ -1,0 +1,55 @@
+{
+  "executed": false,
+  "scope": "global",
+  "planDigest": "a1ed9f0df4c89d32047282955342a2d6bbe44c4c824bc6c0db195aaf3d89b7b1",
+  "plan": {
+    "scope": "global",
+    "homeDirectory": "/Users/dragonfly",
+    "skills": [
+      {
+        "name": "gemini-frontend-design",
+        "digest": "ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23",
+        "ops": [
+          {
+            "path": "/Users/dragonfly/.agents/skills/gemini-frontend-design",
+            "role": "shared",
+            "agents": ["codex", "openclaw"],
+            "observed": {
+              "kind": "absent"
+            },
+            "kind": "write",
+            "content": "files",
+            "cleanup": []
+          },
+          {
+            "path": "/Users/dragonfly/.claude/skills/gemini-frontend-design",
+            "role": "agent",
+            "agents": ["claude"],
+            "observed": {
+              "kind": "absent"
+            },
+            "kind": "link",
+            "content": "link",
+            "linkTarget": "/Users/dragonfly/.agents/skills/gemini-frontend-design",
+            "requires": "/Users/dragonfly/.agents/skills/gemini-frontend-design",
+            "cleanup": []
+          },
+          {
+            "path": "/Users/dragonfly/.gemini/config/skills/gemini-frontend-design",
+            "role": "agent",
+            "agents": ["antigravity"],
+            "observed": {
+              "kind": "folder",
+              "entries": ["SKILL.md:file"],
+              "skillDigest": "ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23"
+            },
+            "kind": "keep",
+            "cleanup": []
+          }
+        ]
+      }
+    ],
+    "planDigest": "a1ed9f0df4c89d32047282955342a2d6bbe44c4c824bc6c0db195aaf3d89b7b1"
+  },
+  "notInstalled": []
+}

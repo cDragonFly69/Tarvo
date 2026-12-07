@@ -35,13 +35,13 @@ function activityEdges(slot: NativeChatTranscriptSlot | undefined): NativeChatAc
     top: nativeChatActivityEdges(members[0]!).top,
     bottom: nativeChatActivityEdges(members.at(-1)!).bottom
   }
-  const bar = slot.status !== undefined
+  const summary =
+    slot.status !== undefined || slot.turnDiff !== undefined || slot.turnTasks !== undefined
   return {
-    top: edges.top && !(bar && slot.statusAbove),
+    top: edges.top && !(summary && slot.statusAbove),
     // The opened pull request line is drawn last, under the bar and diff.
     bottom:
-      slot.openedPullRequests !== undefined ||
-      (edges.bottom && !(bar && !slot.statusAbove) && slot.turnDiff === undefined)
+      slot.openedPullRequests !== undefined || (edges.bottom && !(summary && !slot.statusAbove))
   }
 }
 

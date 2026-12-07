@@ -1,0 +1,21 @@
+[package]
+name = "tavro-rust"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tavro-usage = { path = "../tavro-usage" }
+tavro-knowledge = { path = "../tavro-knowledge" }
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+rmcp = { version = "3.12.1", default-features = false, features = ["server", "transport-io"] }
+tokio = { version = "1", features = ["rt-multi-thread", "io-std", "time"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+

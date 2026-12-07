@@ -1,5 +1,6 @@
 // Ported from CLIProxyAPI's Messages/Responses request mappings (ce07d189, MIT).
 import { anthropicContent } from './model-content'
+import { writeGeminiRequest } from './model-gemini-request'
 import { writeModelReasoning } from './model-reasoning-replay'
 import {
   findModelTool,
@@ -82,6 +83,9 @@ function responseInput(request: ModelRequest): JsonObject[] {
 }
 
 export function writeModelRequest(request: ModelRequest, protocol: ModelProtocol): JsonObject {
+  if (protocol === 'gemini') {
+    return writeGeminiRequest(request)
+  }
   const base = {
     model: request.model,
     stream: true,

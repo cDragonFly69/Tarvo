@@ -38,16 +38,18 @@ export type NativeChatSignInStripState = {
  *  Google-method chats use agy's login, though a sign-in already running shows for every chat. */
 export function useAntigravityChatSignInStrip(
   host: RuntimeClientTarget | null,
-  agent: AgentType
+  agent: AgentType,
+  ownLogin = false
 ): NativeChatSignInStripState | null {
-  const view = useAntigravityChatSignIn(host)
-  const method = useAntigravityChatAuthDetection(host)?.method
-  const prompt = host ? antigravityChatSignInPrompt(view) : null
-  if (!host || prompt === null) {
+  const owner = ownLogin ? null : host
+  const view = useAntigravityChatSignIn(owner)
+  const method = useAntigravityChatAuthDetection(owner)?.method
+  const prompt = owner ? antigravityChatSignInPrompt(view) : null
+  if (!owner || prompt === null) {
     return null
   }
   return prompt === 'signingIn' || isAntigravityGoogleMethod(method)
-    ? { prompt, view, agent, host }
+    ? { prompt, view, agent, host: owner }
     : null
 }
 

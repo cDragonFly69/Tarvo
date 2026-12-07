@@ -114,7 +114,7 @@ export async function recordStructuredAgentSessionOptionIntent(
     const command = { kind: 'pick-option' as const, args: picked }
     options =
       (
-        await (input.key === 'model'
+        await (input.key === 'model' || input.key === 'effort'
           ? commitStructuredAgentSessionModelSelection(deps.store, ctx, command)
           : deps.store.updateRecord(picked.sessionId, command))
       ).options ?? {}

@@ -1,0 +1,585 @@
+{
+  "baseline": "fixed source snapshot, real production aggregation functions",
+  "now": 1796601600000,
+  "locale": "en-US",
+  "comparedCompleteResults": true,
+  "cases": 72,
+  "rows": [
+    {
+      "provider": "codex",
+      "projection": "retained",
+      "count": 0,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 665.795959,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "sessions",
+      "count": 0,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 13.555207999999993,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "daily",
+      "count": 0,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 9.143249999999966,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "retained",
+      "count": 0,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 5.50654099999997,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "sessions",
+      "count": 0,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 4.247292000000016,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "daily",
+      "count": 0,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 4.285167000000001,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "retained",
+      "count": 0,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 4.260375000000067,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "sessions",
+      "count": 0,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 4.062709000000041,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "daily",
+      "count": 0,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 3.531749999999988,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "retained",
+      "count": 0,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 4.012667000000079,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "sessions",
+      "count": 0,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 3.8929999999999154,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "daily",
+      "count": 0,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 4.144415999999978,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "retained",
+      "count": 0,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 4.00120800000002,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "sessions",
+      "count": 0,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 3.761333000000036,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "daily",
+      "count": 0,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 3.98279100000002,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "retained",
+      "count": 0,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 3.378750000000082,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "sessions",
+      "count": 0,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 3.551625000000058,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "daily",
+      "count": 0,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 3.140207999999916,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "retained",
+      "count": 1,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 3.8367079999999305,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "sessions",
+      "count": 1,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 4.2817079999999805,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "daily",
+      "count": 1,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 3.45054099999993,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "retained",
+      "count": 1,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 4.017458000000033,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "sessions",
+      "count": 1,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 3.750874999999951,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "daily",
+      "count": 1,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 3.4895420000000286,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "retained",
+      "count": 1,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 3.2978329999999687,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "sessions",
+      "count": 1,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 3.885582999999997,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "daily",
+      "count": 1,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 3.448833000000036,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "retained",
+      "count": 1,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 3.5450419999999667,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "sessions",
+      "count": 1,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 3.909915999999953,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "daily",
+      "count": 1,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 3.0698340000000144,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "retained",
+      "count": 1,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 3.845083000000045,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "sessions",
+      "count": 1,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 3.505290999999943,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "daily",
+      "count": 1,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 4.164749999999913,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "retained",
+      "count": 1,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 3.5036250000000564,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "sessions",
+      "count": 1,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 4.142916000000014,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "daily",
+      "count": 1,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 3.1460409999999683,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "retained",
+      "count": 127,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 7.049250000000029,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "sessions",
+      "count": 127,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 5.411416000000145,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "daily",
+      "count": 127,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 4.363625000000184,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "retained",
+      "count": 127,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 5.5750000000000455,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "sessions",
+      "count": 127,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 5.957084000000123,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "daily",
+      "count": 127,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 5.073208000000022,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "retained",
+      "count": 127,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 5.606833999999935,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "sessions",
+      "count": 127,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 7.26908299999991,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "daily",
+      "count": 127,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 6.183457999999973,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "retained",
+      "count": 127,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 5.466292000000067,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "sessions",
+      "count": 127,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 5.017667000000074,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "daily",
+      "count": 127,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 4.062792000000172,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "retained",
+      "count": 127,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 5.149916999999959,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "sessions",
+      "count": 127,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 4.940916999999899,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "daily",
+      "count": 127,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 4.115542000000005,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "retained",
+      "count": 127,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 6.082791999999927,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "sessions",
+      "count": 127,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 4.4368750000001,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "daily",
+      "count": 127,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 4.153250000000071,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "retained",
+      "count": 2048,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 13.470957999999882,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "sessions",
+      "count": 2048,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 9.041582999999946,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "daily",
+      "count": 2048,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 5.647459000000026,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "retained",
+      "count": 2048,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 14.297624999999925,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "sessions",
+      "count": 2048,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 8.59658300000001,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "daily",
+      "count": 2048,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 6.165917000000036,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "retained",
+      "count": 2048,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 11.626666999999998,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "sessions",
+      "count": 2048,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 10.270833000000039,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "daily",
+      "count": 2048,
+      "variant": false,
+      "durationMsIncludingProcessAndJson": 6.8289579999998296,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "retained",
+      "count": 2048,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 12.137958000000026,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "sessions",
+      "count": 2048,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 9.690207999999984,
+      "equal": true
+    },
+    {
+      "provider": "codex",
+      "projection": "daily",
+      "count": 2048,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 6.524499999999989,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "retained",
+      "count": 2048,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 11.552083000000039,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "sessions",
+      "count": 2048,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 8.135416999999961,
+      "equal": true
+    },
+    {
+      "provider": "opencode",
+      "projection": "daily",
+      "count": 2048,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 6.157625000000053,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "retained",
+      "count": 2048,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 12.076708000000053,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "sessions",
+      "count": 2048,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 7.6727079999998296,
+      "equal": true
+    },
+    {
+      "provider": "muse",
+      "projection": "daily",
+      "count": 2048,
+      "variant": true,
+      "durationMsIncludingProcessAndJson": 6.135291999999936,
+      "equal": true
+    }
+  ]
+}

@@ -1,8 +1,12 @@
+import { createHash } from 'node:crypto'
 import { lstat, mkdir, realpath } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { openAuthorizedDocPreviewTarget } from '../../shared/document-preview/doc-preview-file-access'
 import { normalizeRuntimePathForComparison } from '../../shared/file-access/cross-platform-path'
 import { readNodeFileHandleWithinLimit } from '../../shared/file-content/node-bounded-file-reader'
+
+export const contentSHA256 = (value: string | Uint8Array): string =>
+  createHash('sha256').update(value).digest('hex')
 
 export async function privateToolDirectory(path: string): Promise<string> {
   await mkdir(path, { recursive: true, mode: 0o700 })

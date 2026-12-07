@@ -14,6 +14,7 @@ import {
 import type {
   LinuxPackageInstallInstructions,
   UpdateCheckOptions,
+  UpdateDownloadOptions,
   UpdateStatus
 } from '../../../shared/updater/update-status-types'
 import type {
@@ -51,9 +52,9 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     super.checkForUpdatesFromMenu(options)
   }
 
-  downloadUpdate(automatic = false): void {
+  downloadUpdate(automatic = false, options?: UpdateDownloadOptions): void {
     requireTavroPublisherService('updates')
-    super.downloadUpdate(automatic)
+    super.downloadUpdate(automatic, options)
   }
 
   applyAutomaticUpdatesSetting(): void {

@@ -1,6 +1,7 @@
 import { yieldToEventLoop } from '../../shared/concurrency/event-loop-yield'
 import Database from '../sqlite/sync-database'
-import { openCodeUsageAggregation } from './opencode-usage-aggregation'
+import { openCodeUsageAggregation, type OpenCodeUsageMetric } from './opencode-usage-aggregation'
+import { aggregateUsageEventsWithRust } from '../usage/rollups/rust-usage-aggregation'
 import {
   createUsageWorktreeResolver,
   type UsageWorktreeResolver
@@ -61,7 +62,10 @@ export async function parseOpenCodeUsageDatabase(
         events.push(attributed)
       }
     }
-    const projection = openCodeUsageAggregation.aggregate(events)
+    const projection = await aggregateUsageEventsWithRust<
+      OpenCodeUsageAttributedEvent,
+      OpenCodeUsageMetric
+    >('opencode', events)
     if (events.some((event) => event.timePrecision === 'session')) {
       const messageEvents: OpenCodeUsageAttributedEvent[] = []
       for (const row of selectUsageRows(db, true)) {
@@ -83,7 +87,10 @@ export async function parseOpenCodeUsageDatabase(
           messageEvents.push(attributed)
         }
       }
-      const messagesProjection = openCodeUsageAggregation.aggregate(messageEvents)
+      const messagesProjection = await aggregateUsageEventsWithRust<
+        OpenCodeUsageAttributedEvent,
+        OpenCodeUsageMetric
+      >('opencode', messageEvents)
       const bySession = new Map(
         messagesProjection.sessions.map((session) => [session.sessionId, session])
       )
@@ -108,7 +115,10 @@ export async function parseOpenCodeUsageDatabase(
       const additionalEvents = messageEvents.filter(
         (event) => !totalSessionIds.has(event.sessionId)
       )
-      const additional = openCodeUsageAggregation.aggregate(additionalEvents)
+      const additional = await aggregateUsageEventsWithRust<
+        OpenCodeUsageAttributedEvent,
+        OpenCodeUsageMetric
+      >('opencode', additionalEvents)
       projection.sessions.push(...additional.sessions)
       const dailyByKey = new Map<string, OpenCodeUsageDailyAggregate>()
       openCodeUsageAggregation.mergeDailyAggregates(dailyByKey, projection.dailyAggregates)

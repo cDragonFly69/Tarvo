@@ -90,6 +90,35 @@ describe('nativeChatModelSettings', () => {
     expect(result.effortLabel).toBe('High')
   })
 
+  it('falls back to official reasoning levels for native/API-key models when host omits effort choices', () => {
+    const geminiModel: SessionOptionDescriptor = {
+      id: 'model',
+      label: 'Model',
+      category: 'model',
+      transport: 'agent-session',
+      valueSource: 'applied',
+      settable: true,
+      kind: {
+        type: 'select',
+        currentValue: 'gemini-4-neon',
+        choices: [{ value: 'gemini-4-neon', label: 'Gemini 4 Neon' }]
+      }
+    }
+    const result = nativeChatModelSettings(
+      geminiModel,
+      [geminiModel],
+      null,
+      undefined,
+      true,
+      ((_key: string, fallback?: string) => fallback ?? '') as never
+    )
+    expect(result.effort?.kind.type).toBe('select')
+    expect(result.effort?.settable).toBe(true)
+    expect(
+      result.effort?.kind.type === 'select' ? result.effort.kind.choices.map((c) => c.value) : []
+    ).toEqual(['low', 'medium', 'high'])
+  })
+
   it('uses Codex configured defaultEffort instead of fabricating medium on an unpicked route', () => {
     const result = nativeChatModelSettings(
       nativeModel,

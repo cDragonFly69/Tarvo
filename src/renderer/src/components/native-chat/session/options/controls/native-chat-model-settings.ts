@@ -71,6 +71,21 @@ export function nativeChatModelSettings(
       : undefined
   const resolvedNativeEffort = configuredEffortValue ?? nativeEffortValue
   const currentEffort = route ? (route.effort ?? resolvedNativeEffort) : undefined
+  const nativeModelId =
+    model.fallbackModel ?? (model.kind.type === 'select' ? model.kind.currentValue : undefined)
+  const nativeEffortChoiceCount =
+    nativeEffort?.kind.type === 'select'
+      ? nativeEffort.kind.choices.filter((choice) => choice.value !== 'default' && !choice.unlisted)
+          .length
+      : 0
+  const nativeOfficialSpec =
+    !route && nativeEffortChoiceCount < 2
+      ? resolveOfficialModelReasoningLevels(nativeModelId)
+      : null
+  const nativeOfficialLevels =
+    nativeOfficialSpec && !nativeOfficialSpec.unavailable && nativeOfficialSpec.levels.length >= 2
+      ? orderEffortLevels(nativeOfficialSpec.levels.map((value) => ({ value, label: value })))
+      : null
   const shownOptions: readonly SessionOptionDescriptor[] = route
     ? [
         ...modelOptions.filter((option) => !isEffortOption(option)),
@@ -90,21 +105,42 @@ export function nativeChatModelSettings(
           }
         }
       ]
-    : configuredEffortValue && nativeEffort?.kind.type === 'select'
-      ? modelOptions.map((option) =>
-          option === nativeEffort && option.kind.type === 'select'
-            ? {
-                ...option,
-                valueSource: 'default',
-                kind: {
-                  ...option.kind,
-                  currentValue: configuredEffortValue,
-                  choices: choicesWithEffort(option.kind.choices, configuredEffortValue)
+    : nativeOfficialLevels
+      ? [
+          ...modelOptions.filter((option) => !isEffortOption(option)),
+          {
+            id: nativeEffort?.id ?? 'effort',
+            label: nativeEffort?.label ?? t('modelRoute.reasoning', 'Reasoning level'),
+            category: 'thought_level',
+            transport: nativeEffort?.transport ?? 'agent-session',
+            valueSource: nativeEffortExplicit
+              ? (nativeEffort?.valueSource ?? 'applied')
+              : resolvedNativeEffort
+                ? 'default'
+                : 'unknown',
+            settable: Boolean(nativeEffort?.settable ?? model.settable),
+            kind: {
+              type: 'select',
+              ...(resolvedNativeEffort ? { currentValue: resolvedNativeEffort } : {}),
+              choices: choicesWithEffort(nativeOfficialLevels, resolvedNativeEffort)
+            }
+          }
+        ]
+      : configuredEffortValue && nativeEffort?.kind.type === 'select'
+        ? modelOptions.map((option) =>
+            option === nativeEffort && option.kind.type === 'select'
+              ? {
+                  ...option,
+                  valueSource: 'default',
+                  kind: {
+                    ...option.kind,
+                    currentValue: configuredEffortValue,
+                    choices: choicesWithEffort(option.kind.choices, configuredEffortValue)
+                  }
                 }
-              }
-            : option
-        )
-      : modelOptions
+              : option
+          )
+        : modelOptions
   const effort = shownOptions.find(isEffortOption)
   const speed = shownOptions.find(isNativeChatSpeedOption)
   const effortChoice = effort ? selectedNativeChatChoice(effort) : null

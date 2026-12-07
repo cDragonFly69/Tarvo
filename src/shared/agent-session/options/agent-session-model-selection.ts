@@ -6,6 +6,7 @@ export type AgentSessionModelSelectionFrame = {
   model: string | null
   source: string
   sourceName?: string
+  effort?: string
 }
 
 export type AgentSessionModelSelection = AgentSessionModelSelectionFrame & {
@@ -28,22 +29,37 @@ export function readAgentSessionModelSelection(row: unknown): AgentSessionModelS
   if (!isRecord(row)) {
     return null
   }
+  const effort =
+    typeof row.effort === 'string' && row.effort.trim().length > 0 ? row.effort.trim() : undefined
   return (row.model === null || typeof row.model === 'string') &&
     (row.source === 'client' || row.source === 'api' || row.source === 'subscription') &&
-    (row.sourceName === undefined || typeof row.sourceName === 'string')
+    (row.sourceName === undefined || typeof row.sourceName === 'string') &&
+    (row.effort === undefined || typeof row.effort === 'string')
     ? {
         model: row.model,
         source: row.source,
-        ...(typeof row.sourceName === 'string' ? { sourceName: row.sourceName } : {})
+        ...(typeof row.sourceName === 'string' ? { sourceName: row.sourceName } : {}),
+        ...(effort ? { effort } : {})
       }
     : null
+}
+
+function formatEffortLabel(effort: string): string {
+  const normalized = effort.trim().toLowerCase()
+  if (normalized === 'xhigh') {
+    return 'Extra High'
+  }
+  return normalized ? normalized[0]!.toUpperCase() + normalized.slice(1) : effort
 }
 
 export function agentSessionModelSelectionText(
   selection: AgentSessionModelSelection,
   copy: ModelSelectionCopy = ENGLISH_COPY
 ): string {
-  const model = selection.model || copy.defaultModel
+  const baseModel = selection.model || copy.defaultModel
+  const model = selection.effort
+    ? `${baseModel} · ${formatEffortLabel(selection.effort)}`
+    : baseModel
   const provider = selection.sourceName || copy.clientSource
   return copy.next({ model, provider })
 }

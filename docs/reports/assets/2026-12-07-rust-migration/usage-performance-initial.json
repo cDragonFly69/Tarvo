@@ -1,0 +1,82 @@
+{
+  "events": 100000,
+  "samplesPerRuntime": 5,
+  "inputBytes": 41216283,
+  "fullOutputEquivalent": true,
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "node": "v24.22.3",
+  "measurement": "process startup, streaming JSONL parsing, production aggregation, JSON output; warm filesystem cache",
+  "excluded": "desktop startup, renderer, IPC, provider raw log scanning and real account data",
+  "summary": {
+    "typescript": {
+      "medianElapsedMs": 174.91349996998906,
+      "medianPeakRssBytes": 65732608
+    },
+    "rust": {
+      "medianElapsedMs": 555.5563326925039,
+      "medianPeakRssBytes": 12320768
+    }
+  },
+  "rows": [
+    {
+      "runtime": "typescript",
+      "sample": 0,
+      "elapsedMs": 175.37870770320296,
+      "peakRssBytes": 66060288
+    },
+    {
+      "runtime": "rust",
+      "sample": 0,
+      "elapsedMs": 564.2911251634359,
+      "peakRssBytes": 12386304
+    },
+    {
+      "runtime": "rust",
+      "sample": 1,
+      "elapsedMs": 554.737875238061,
+      "peakRssBytes": 12353536
+    },
+    {
+      "runtime": "typescript",
+      "sample": 1,
+      "elapsedMs": 174.91349996998906,
+      "peakRssBytes": 65339392
+    },
+    {
+      "runtime": "typescript",
+      "sample": 2,
+      "elapsedMs": 176.47666577249765,
+      "peakRssBytes": 65847296
+    },
+    {
+      "runtime": "rust",
+      "sample": 2,
+      "elapsedMs": 555.5563326925039,
+      "peakRssBytes": 12255232
+    },
+    {
+      "runtime": "rust",
+      "sample": 3,
+      "elapsedMs": 613.9929159544408,
+      "peakRssBytes": 12320768
+    },
+    {
+      "runtime": "typescript",
+      "sample": 3,
+      "elapsedMs": 169.127541128546,
+      "peakRssBytes": 65732608
+    },
+    {
+      "runtime": "typescript",
+      "sample": 4,
+      "elapsedMs": 172.27774998173118,
+      "peakRssBytes": 64995328
+    },
+    {
+      "runtime": "rust",
+      "sample": 4,
+      "elapsedMs": 553.7917921319604,
+      "peakRssBytes": 12156928
+    }
+  ]
+}

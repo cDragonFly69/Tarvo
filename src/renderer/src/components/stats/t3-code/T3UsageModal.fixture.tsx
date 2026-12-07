@@ -4,6 +4,7 @@ import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
 import type { UsageRange } from '../usage-overview-types'
 import { openT3UsageModal, T3UsageModalHost, type T3UsageModalTab } from './T3UsageModal'
+import { installUsageLogAccountFixtures } from '../usage-log-account.fixture-support'
 
 const NOW = Date.UTC(2026, 11, 3, 4, 32)
 const HOUR = 3_600_000
@@ -331,6 +332,7 @@ export const logOverview = defineFixture({
     }
   },
   setup: () => {
+    installUsageLogAccountFixtures()
     for (const key of [
       'claudeUsage',
       'codexUsage',
@@ -344,9 +346,11 @@ export const logOverview = defineFixture({
               {
                 id: 'synthetic-agy-known',
                 provider: 'antigravity',
-                sessionId: 'synthetic-session',
+                sessionId: '9df7b3ea-9d82-4012-94e5-bb07df49c455',
                 timestamp: new Date(NOW).toISOString(),
-                model: 'gemini-4-carbon',
+                model: 'gemini-4-neon-h',
+                source: 'antigravity-cli',
+                account: 'recorded.google@example.com',
                 inputTokens: 2400,
                 cachedInputTokens: 600,
                 cacheWriteTokens: 0,
@@ -357,9 +361,10 @@ export const logOverview = defineFixture({
               {
                 id: 'synthetic-agy-unknown',
                 provider: 'antigravity',
-                sessionId: 'synthetic-session',
+                sessionId: 'e99f9a16-2294-4311-aab2-429f8e95dc17',
                 timestamp: new Date(NOW - 60000).toISOString(),
-                model: null,
+                model: 'gemini-4-neon-h',
+                source: 'antigravity-cli',
                 inputTokens: null,
                 cachedInputTokens: null,
                 cacheWriteTokens: null,
@@ -368,7 +373,24 @@ export const logOverview = defineFixture({
                 costUsd: null
               }
             ]
-          : []
+          : key === 'codexUsage'
+            ? [
+                {
+                  id: 'synthetic-codex-recorded',
+                  provider: 'codex',
+                  sessionId: '01a24f28-c5f7-7113-92ce-750ec55f1379',
+                  timestamp: new Date(NOW - 30000).toISOString(),
+                  model: 'gpt-6-astra',
+                  account: 'recorded.codex@example.com',
+                  inputTokens: 4190,
+                  cachedInputTokens: 184000,
+                  cacheWriteTokens: null,
+                  outputTokens: 175,
+                  totalTokens: 188365,
+                  costUsd: null
+                }
+              ]
+            : []
       )
     }
   }

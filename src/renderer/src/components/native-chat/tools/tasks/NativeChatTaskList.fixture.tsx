@@ -24,7 +24,7 @@ function TaskListFixture({ list }: { list: TaskList }): React.JSX.Element {
   return (
     <div className="native-chat-appearance bg-background p-6">
       <div className="mx-auto max-w-2xl">
-        <NativeChatTaskList list={list} presentation="composer" />
+        <NativeChatTaskList list={list} active />
       </div>
     </div>
   )

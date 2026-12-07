@@ -287,10 +287,13 @@ export function NativeChatSessionOptionPopover(
       onPickModel: props.onPickModel,
       notePick: modelFocus.notePick
     })
-  const selectedSource = selectedClient === 'antigravity' ? antigravityCatalog : alternateCatalog
+  const { selectedSource } = browser
+  const activeProviderId =
+    currentClientApp === 'antigravity' ? antigravityCatalog.activeProviderId : route?.providerId
+  const sourceBusy =
+    !browsingCurrent && selectedSource.loading && selectedSource.providers.length === 0
   const modelPicker = (
     <NativeChatModelRoutePicker
-      key={`${selectedClient}:${sourceBrowse?.providerId ?? route?.providerId ?? 'native'}:${sourceBrowse?.brand ?? ''}`}
       surface="models"
       app={selectedClient}
       catalog={selectedClient && selectedClient !== 'antigravity' ? catalog : undefined}
@@ -311,7 +314,7 @@ export function NativeChatSessionOptionPopover(
       }
       choices={browsingCurrent && model.kind.type === 'select' ? model.kind.choices : []}
       currentValue={browsingCurrent ? currentModel : undefined}
-      currentProvider={browsingCurrent ? route?.providerId : undefined}
+      currentProvider={browsingCurrent ? activeProviderId : undefined}
       providers={browser.providers}
       canUseNative={route ? ccSwitch.selection?.canChange === true : model.settable}
       canChangeRoute={ccSwitch.selection?.canChange === true}
@@ -320,9 +323,7 @@ export function NativeChatSessionOptionPopover(
       readOnlyReason={ccSwitch.available ? sourceControls.routeReason : modelReason}
       sourceError={browsingCurrent ? ccSwitch.error : selectedSource.error}
       onRefresh={canBrowseSources ? refreshSources : () => props.onDemandModels?.(true)}
-      busy={
-        pendingIds.has(model.id) || ccSwitch.busy || (!browsingCurrent && selectedSource.loading)
-      }
+      busy={pendingIds.has(model.id) || ccSwitch.busy || sourceBusy}
       onStartChat={handleStartChat}
       onSelect={handleSelectModel}
       cliUpdate={props.cliUpdate}

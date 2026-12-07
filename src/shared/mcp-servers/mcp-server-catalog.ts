@@ -30,6 +30,7 @@ export type McpServerCatalogEntry =
   | (McpServerCatalogIdentity & {
       command: string
       args: readonly string[]
+      setup?: 'automatic'
       url?: never
       variable?: never
       headers?: never
@@ -73,6 +74,17 @@ const CUA_DRIVER: McpServerCatalogEntry = {
   category: 'more'
 }
 
+const AGY_FAST: McpServerCatalogEntry = {
+  id: 'agy-fast',
+  name: 'agy-fast',
+  line: 'Batched search, atomic edits and concurrent checks. Requires Node.js 20 or later.',
+  command: 'npx',
+  args: ['-y', 'agy-fast@0.3.4', 'mcp'],
+  setup: 'automatic',
+  signIn: 'none',
+  category: 'coding'
+}
+
 // The bots' finer categories past the four named here (mail, sales, design) read as More.
 const categoryOf = (category: BotMcpApp['category']): McpServerCatalogCategory =>
   MCP_SERVER_CATALOG_CATEGORIES.find((named) => named === category) ?? 'more'
@@ -83,6 +95,7 @@ function catalogEntry({ category, composio: _composio, ...app }: BotMcpApp): Mcp
 
 export const MCP_SERVER_CATALOG: readonly McpServerCatalogEntry[] = [
   GITHUB,
+  AGY_FAST,
   ...BOT_MCP_APPS.map(catalogEntry).flatMap((entry) =>
     entry.id === 'atlassian' ? [LINEAR, entry] : [entry]
   ),

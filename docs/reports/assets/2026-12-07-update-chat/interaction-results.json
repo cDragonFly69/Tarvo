@@ -1,0 +1,62 @@
+{
+  "environment": "Real renderer components; synthetic conversation and updater host responses. No live account, installer or model calls.",
+  "viewport": {
+    "width": 1100,
+    "height": 820
+  },
+  "checks": [
+    {
+      "theme": "light",
+      "downloadRequestsAutomaticInstall": true,
+      "progress": 42
+    },
+    {
+      "theme": "light",
+      "shortMenuLabel": true,
+      "checkShowsDownload": true
+    },
+    {
+      "theme": "light",
+      "runningPlanOpen": true,
+      "finishedPlanCollapsed": true,
+      "summariesBeforeAnswer": true,
+      "expandsRealFilePatch": true,
+      "oneTaskListOnly": true
+    },
+    {
+      "theme": "dark",
+      "downloadRequestsAutomaticInstall": true,
+      "progress": 42
+    },
+    {
+      "theme": "dark",
+      "shortMenuLabel": true,
+      "checkShowsDownload": true
+    },
+    {
+      "theme": "dark",
+      "runningPlanOpen": true,
+      "finishedPlanCollapsed": true,
+      "summariesBeforeAnswer": true,
+      "expandsRealFilePatch": true,
+      "oneTaskListOnly": true
+    },
+    {
+      "downloadRetry": true
+    },
+    {
+      "claudeNarrow": true
+    },
+    {
+      "providerOpenedTurnSummaryRetained": true
+    },
+    {
+      "nodeCardActiveOnly": true,
+      "newRunReopens": true
+    }
+  ],
+  "errors": [],
+  "passed": true,
+  "browserClosed": true,
+  "serverClosed": true
+}

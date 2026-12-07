@@ -51,6 +51,10 @@ Tavro 账号与模型供应商账号保持独立。用户不应为了本地聊�
 
 ## 完成记录
 
+2026-12-07 服务器部署准备：用户确认继续使用 WorkOS，个人账号支持 GitHub 与 Google，认证地址选定为 `auth.pipimoew.asia`。Staging 应用与品牌名称已设为 Tavro，两个回调地址保存后重新加载核验通过；提供方仍使用测试凭据。指定服务器通过 SSH 只读检查，Python/Docker/Compose/Buildx 可用；新增 `--source-dir` 适配该 NAS 缺少可写用户主目录的情况，8 项部署安全边界检查通过。实际部署请求两次因自动审批超时未执行，Cloudflare 路由等待用户登录；不计为上线或真实登录通过。[部署记录](../reports/2026-12-07-auth-server-deployment.md)与[脱敏证据](../reports/assets/2026-12-07-auth-server-deployment/verification.json)。
+
+同日核对 Google 接入：现有服务统一调用 `provider: 'authkit'`，登录不要求组织成员资格；正式 Google OAuth 应用与真实登录仍待验收。服务器部署准备的最终增量门禁在共享工作区运行 46 项，19 项通过、27 项失败，用时 44.6 秒，退出码 1；本次验证记录的格式已修正，剩余诊断未指向部署脚本或本报告。[逐项门禁证据](../reports/assets/2026-12-07-auth-server-deployment/repository-gate.json)。
+
 2026-12-01：在分支 `desktop/scheduler-visuals`、HEAD `c276d0b22a8afa28490083d9a300300216298abc` 核对现有 PKCE、会话接口与手机批准协议，完成本实施范围。未修改运行时代码，也未运行登录网络请求。当前等待可用部署环境信息；[核查报告](../reports/2026-12-01-tavro-owned-sign-in.md)记录这一边界。
 
 2026-12-02 在同一工作区完成本地实现。本地 Chrome 的桌面回调显示实际的会话交换结果，手机表单验证同源后主机取得会话，退出后 access 和 refresh 都返回 401。HTTP 用例覆盖跨重启、拒绝、取消、单次授权、签名及角色约束。下游验签直接使用桌面、Relay 和 Wake 仓内代码。运行命令、结果和浏览器截图见[交付报告](../reports/2026-12-02-tavro-github-sign-in.md)及[验收记录](../reports/assets/2026-12-02-tavro-github-sign-in/session-and-cloud-verification.md)。
@@ -68,3 +72,13 @@ Node 24.22.3 / pnpm 12.18.0 下，`timeout 60 node --test --test-timeout=55000 c
 从冻结锁文件成功构建 Auth、Relay、Push 三个 Linux arm64 镜像，均以普通用户无网络加载运行模块。`timeout 120 bash cloud/apps/auth/scripts/container-smoke.sh tavro-auth:deployment-check-20261206` 验证只读根目录、SQLite 数据卷、客户端登记、容器替换后短码保留、SIGTERM 退出码 0；测试容器、卷和网络已删除。Caddy 2.10.2 固定摘要镜像在禁用网络下返回 `Valid configuration`。[镜像摘要与清理证据](../reports/assets/2026-12-06-backend-deployment/container-checks.json)
 
 `TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1` 在既有共享工作区执行 49 项，22 项通过、27 项失败，用时 74.7 秒、退出码 1。类型检查通过；既有格式/翻译/导入边界、旧路径和环境测试等失败保留。[门禁检查清单](../reports/assets/2026-12-06-backend-deployment/repository-gate.json)。真实 GitHub、生产 HTTPS、消费服务与安装版仍需部署资源验收，本轮没有发布线上服务。
+
+2026-12-07 按用户要求新增 `bash deploy.sh` 交互部署入口，支持当前服务器或 SSH 目标、WorkOS 配置、自动生成会话密钥、可选 Caddy HTTPS、预检、备份及健康验收。参考 pipinew 发布流程但未复制 AGPL 实现或其环境配置。现有手工 Compose 保留原语法，脚本单独使用原样密钥覆盖文件。[交付报告](../reports/2026-12-07-auth-deploy-script.md)
+
+`timeout 60 python3 -B cloud/deploy/auth/deploy-test.py` 的 4 项安全边界验证通过。真实 Docker 入口验证首次部署、重复运行、容器替换后的原短码、密钥不变、完整数据卷备份和无效配置拒绝且旧服务健康；Caddy 禁用网络下配置解析通过。本轮没有 SSH 目标、真实 HTTPS 域名和 WorkOS 凭据，未进行公网与真实身份验收。逐项命令、结论、清理和最终门禁见[验证摘要](../reports/assets/2026-12-07-auth-deploy-script/verification.json)。
+
+实际 SSH 源码白名单包在临时目录重建并成功构建镜像，普通用户禁用网络加载 Auth 成功，修正了接收源码权限导致的 EACCES。`TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1` 对本轮 16 个文件运行 2 项检查均通过；中途共享工作区触发的 38 项检查中 20 项桌面检查失败另行保留，不归本次 Auth 交付声明。所有临时容器、网络、卷和配置均清理。
+
+同日按用户补充要求增加成功部署后的产物保留与清理：默认两版成功镜像/源码、三套完整数据库备份，独立临时 Buildx 构建器完成或失败后删除缓存。归属记录、镜像摘要、容器引用和源码标记决定删除范围，失败部署不淘汰成功版本，外部镜像及其他项目保留。7 项安全边界检查、真实微型镜像/源码清理验收和完整 Auth 构建部署验收均通过；旧版无归属缓存未全局清理。[清理报告](../reports/2026-12-07-auth-deploy-cleanup.md)与[证据](../reports/assets/2026-12-07-auth-deploy-cleanup/verification.json)。
+
+清理增量的仓库门禁因共享工作区 99 个变更文件触发 42 项检查，16 项通过、26 项桌面检查失败，用时 61.3 秒、退出码 1；具体清单与案例保存在上述证据。独立容器验收后的测试镜像、构建器、缓存卷、容器和网络均为空，既有 pipimeow 构建器和 Tavro 镜像标签保留。

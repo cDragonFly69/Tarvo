@@ -19,6 +19,7 @@ import { SkillShareDialog } from './sharing/SkillShareDialog'
 import { SkillInstallDialog } from './installation/SkillInstallDialog'
 import { SkillInstallManagementDialog } from './installation/SkillInstallManagementDialog'
 import { SkillsPageHeader } from './catalog/SkillsPageHeader'
+import { FEATURED_SKILL_NAME, FeaturedSkillCatalog } from './catalog/FeaturedSkillCatalog'
 import { SkillsFilterToolbar } from './catalog/SkillsFilterToolbar'
 import { SkillsSelectionHeader } from './catalog/SkillsSelectionHeader'
 import {
@@ -336,6 +337,15 @@ export default function SkillsPage(): React.JSX.Element {
           ) : (
             <>
               {hostLabel && !local ? <SkillsRemoteShareNotice hostLabel={hostLabel} /> : null}
+              {!selectionMode &&
+              FEATURED_SKILL_NAME.includes(filters.query.trim().toLowerCase()) ? (
+                <FeaturedSkillCatalog
+                  skills={skills}
+                  loading={loading}
+                  error={scanError?.detail ?? null}
+                  onRecheck={() => loadSkills(true)}
+                />
+              ) : null}
               {loading && skills.length === 0 ? (
                 <SkillsListSkeleton />
               ) : visibleSkills.length > 0 ? (

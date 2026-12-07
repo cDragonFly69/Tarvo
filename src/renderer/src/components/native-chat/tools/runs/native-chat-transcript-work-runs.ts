@@ -37,8 +37,8 @@ function workRunSlot(
   typography: NativeChatRowTypography | undefined
 ): NativeChatMessageSlot {
   const head = members[0]!
-  // A turn's bar sits on its first row and its rollup on its last, so the run takes each from there.
-  const { turnDiff, openedPullRequests } = members.at(-1)!
+  const { turnDiff, turnTasks } = head
+  const { openedPullRequests } = members.at(-1)!
   return {
     ...head,
     workRun: members.map((member) => member.message),
@@ -54,7 +54,7 @@ function workRunSlot(
         hasReceipt: false,
         hasStatus: head.status !== undefined,
         hasTurnDiff: turnDiff !== undefined,
-        turnDiffFileCount: turnDiff?.files.length,
+        hasTurnTasks: turnTasks !== undefined,
         hasOpenedPullRequests: (openedPullRequests?.length ?? 0) > 0
       },
       typography

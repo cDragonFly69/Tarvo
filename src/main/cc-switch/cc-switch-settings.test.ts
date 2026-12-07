@@ -62,3 +62,48 @@ it('retains the difference between configured, unsupported and unreported model 
     'reasoningConfigured'
   )
 })
+
+it('parses Gemini API configuration, custom headers, and official-only entries', () => {
+  const settings = JSON.stringify({
+    env: {
+      GOOGLE_GEMINI_BASE_URL: 'https://gemini.provider.invalid/',
+      GEMINI_API_KEY: 'synthetic-gemini-key',
+      GEMINI_MODEL: 'gemini-4-neon',
+      GEMINI_CLI_CUSTOM_HEADERS: JSON.stringify({
+        originator: 'gemini_cli',
+        Authorization: 'should-be-stripped',
+        'X-Custom-Tag': 'v1'
+      })
+    }
+  })
+  const parsed = parseCcSwitchSettings('gemini', settings, 'custom')
+  expect(parsed.authentication).toBe('api')
+  expect(parsed.models).toEqual([
+    { id: 'gemini-4-neon', label: 'gemini-4-neon', reasoningLevels: [], configured: true }
+  ])
+  expect(parsed.configuration()).toEqual({
+    baseURL: 'https://gemini.provider.invalid',
+    protocol: 'gemini',
+    key: 'synthetic-gemini-key',
+    bearer: false,
+    customHeaders: { originator: 'gemini_cli', 'X-Custom-Tag': 'v1' }
+  })
+
+  const configModelOnly = parseCcSwitchSettings(
+    'gemini',
+    JSON.stringify({
+      env: {
+        GOOGLE_GEMINI_BASE_URL: 'https://gemini.provider.invalid',
+        GEMINI_API_KEY: 'synthetic-gemini-key'
+      },
+      config: { model: { name: 'gemini-4-neon' } }
+    }),
+    'custom'
+  )
+  expect(configModelOnly.models).toEqual([
+    { id: 'gemini-4-neon', label: 'gemini-4-neon', reasoningLevels: [], configured: true }
+  ])
+
+  const official = parseCcSwitchSettings('gemini', JSON.stringify({ env: {} }), 'official')
+  expect(official.authentication).toBe('official')
+})

@@ -2,6 +2,7 @@ import { defineFixture } from '../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '../../../../shared/tavro-profiles/constants'
 import type { UsageLogEntry } from '../../../../shared/agent-usage/analytics/usage-log-types'
 import { UsageLogPane } from './UsageLogPane'
+import { installUsageLogAccountFixtures } from './usage-log-account.fixture-support'
 
 const codex: UsageLogEntry = {
   id: 'synthetic-codex-1',
@@ -35,6 +36,7 @@ function fixture(mode: 'mixed' | 'update' | 'failure') {
     width: 1120,
     store: { settings: { ...getDefaultSettings('/fixture'), uiLanguage: 'zh' } },
     setup: () => {
+      installUsageLogAccountFixtures()
       let reads = 0
       Reflect.set(window.api.codexUsage, 'getUsageLog', async () => [codex])
       Reflect.set(window.api.antigravityUsage, 'getUsageLog', async () => {

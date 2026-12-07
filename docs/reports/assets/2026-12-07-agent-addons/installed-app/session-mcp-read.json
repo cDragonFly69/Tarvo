@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "tool": "agy-fast.read_slices",
+  "readOnly": true,
+  "file": "src/shared/mcp-servers/mcp-server-catalog.ts",
+  "range": "77-89",
+  "response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "## Slice: src/shared/mcp-servers/mcp-server-catalog.ts (104 lines)\n--- L77-L89 (of 104) ---\n77: const AGY_FAST: McpServerCatalogEntry = {\n78:   id: 'agy-fast',\n79:   name: 'agy-fast',\n80:   line: 'Batched search, atomic edits and concurrent checks. Requires Node.js 20 or later.',\n81:   command: 'npx',\n82:   args: ['-y', 'agy-fast@0.3.4', 'mcp'],\n83:   setup: 'automatic',\n84:   signIn: 'none',\n85:   category: 'coding'\n86: }\n87: \n88: // The bots' finer categories past the four named here (mail, sales, design) read as More.\n89: const categoryOf = (category: BotMcpApp['category']): McpServerCatalogCategory =>"
+      }
+    ],
+    "isError": false
+  }
+}

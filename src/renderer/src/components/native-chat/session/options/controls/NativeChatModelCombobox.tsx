@@ -93,6 +93,13 @@ export function NativeChatModelCombobox({
   const [browsedBrand, setBrowsedBrand] = useState<'all' | NativeChatModelBrand | undefined>(
     brandBrowser?.initialBrand
   )
+  const [prevSourceBrand, setPrevSourceBrand] = useState(brandBrowser?.sourceBrand)
+  if (brandBrowser?.sourceBrand !== prevSourceBrand) {
+    setPrevSourceBrand(brandBrowser?.sourceBrand)
+    if (brandBrowser?.sourceBrand) {
+      setBrowsedBrand(brandBrowser.sourceBrand)
+    }
+  }
   const searching = Boolean(query.trim())
   const customModel = query.trim()
   const sourceChoices = sourceModels?.choices ?? []

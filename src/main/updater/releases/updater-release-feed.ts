@@ -241,6 +241,10 @@ export abstract class UpdaterReleaseFeed extends UpdaterInstallExecution {
       return 'not-available'
     }
     if (!stableTag) {
+      // Atom already confirmed no tag is newer; missing platform assets on the latest tag mean up to date, not offline.
+      if (releaseTagsResult.state === 'no-newer') {
+        return 'not-available'
+      }
       throw new ReleaseFeedPreflightError(
         'manifest-unavailable',
         'default',

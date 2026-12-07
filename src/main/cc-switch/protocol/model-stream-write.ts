@@ -40,7 +40,11 @@ export class ModelStreamWriter {
   }
 
   start(): void {
-    if (this.state !== 'new' || this.protocol === 'chat-completions') {
+    if (
+      this.state !== 'new' ||
+      this.protocol === 'chat-completions' ||
+      this.protocol === 'gemini'
+    ) {
       throw new ModelProtocolError(
         'The stream writer requires a new native Messages or Responses stream.',
         502

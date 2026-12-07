@@ -120,7 +120,7 @@ export function NativeChatTurnActivityLine({
   const disclosureKey = reasoning
     ? nativeChatReasoningDisclosureKey(reasoning.message.id)
     : undefined
-  const disclosure = useNativeChatDisclosure(disclosureKey, true)
+  const disclosure = useNativeChatDisclosure(disclosureKey, false)
   const open = reasoning !== null && disclosure.open
   const labelId = useId()
   // The body unmounts when collapsed; this line outlives it, so its reveal resumes on reopening.

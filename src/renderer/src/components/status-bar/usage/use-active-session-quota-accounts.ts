@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import { HOST_SYSTEM_DEFAULT_USAGE_IDS } from '../../../../../shared/agent-accounts/host-system-default-usage'
 import { subscriptionAccountId } from '../../../../../shared/cc-switch/cc-switch-subscriptions'
@@ -106,4 +106,41 @@ export function useActiveSessionQuotaAccounts(): {
   }, [activeSessionId])
 
   return { activeSessionId, accounts }
+}
+
+export function useSystemDefaultQuotaEmails(
+  hasCodex: boolean,
+  hasClaude: boolean
+): {
+  emails: Partial<Record<'codex' | 'claude', string | null>>
+  refresh: (app: 'codex' | 'claude') => void
+} {
+  const [emails, setEmails] = useState<Partial<Record<'codex' | 'claude', string | null>>>({})
+  const refresh = useCallback((app: 'codex' | 'claude'): void => {
+    const api = window.api?.ccSwitch
+    if (!api) {
+      return
+    }
+    void api
+      .accounts(app)
+      .then((providers) => {
+        const system = providers.find((entry) => entry.id === 'account:system')
+        const rawName = system?.name?.trim() || null
+        const genericFallback = app === 'codex' ? 'ChatGPT' : 'Claude'
+        const email = rawName && rawName !== genericFallback ? rawName : null
+        setEmails((prev) => (prev[app] === email ? prev : { ...prev, [app]: email }))
+      })
+      .catch(() => {})
+  }, [])
+  useEffect(() => {
+    if (hasCodex) {
+      refresh('codex')
+    }
+  }, [hasCodex, refresh])
+  useEffect(() => {
+    if (hasClaude) {
+      refresh('claude')
+    }
+  }, [hasClaude, refresh])
+  return { emails, refresh }
 }

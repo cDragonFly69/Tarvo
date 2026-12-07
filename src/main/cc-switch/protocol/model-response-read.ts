@@ -16,6 +16,7 @@ import {
   readModelUsage,
   responseFinish
 } from './model-response-values'
+import { readGeminiResponse } from './model-gemini-stream'
 
 export function responseItemDeltas(item: JsonObject, index: number): ModelDelta[] {
   if (item.type === 'function_call' || item.type === 'custom_tool_call') {
@@ -70,6 +71,9 @@ export function responseItemDeltas(item: JsonObject, index: number): ModelDelta[
 export function readFullModelResponse(raw: unknown, protocol: ModelProtocol): ModelDelta[] {
   const row = protocolObject(raw)
   assertModelResponse(row)
+  if (protocol === 'gemini') {
+    return readGeminiResponse(row)
+  }
   const deltas: ModelDelta[] = []
   let stop: ModelDelta
   if (protocol === 'chat-completions') {

@@ -61,7 +61,8 @@ export function useNativeChatInstallSlot(
   // Advisory, as the host's other verdicts: a login agy gets elsewhere isn't seen at once.
   const signIn = useAntigravityChatSignInStrip(
     antigravity && slot.kind === 'none' ? props.target : null,
-    props.agent
+    props.agent,
+    ownLogin
   )
   const unavailableHint =
     slot.kind === 'install'

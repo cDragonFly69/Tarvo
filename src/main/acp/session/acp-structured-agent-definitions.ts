@@ -2,6 +2,7 @@ import type { StructuredAgentDefinition } from '../../native-chat/agent-session-
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import { TUI_AGENT_DISPLAY_NAMES } from '../../../shared/agent-launch/catalog/tui-agent-display-names'
 import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
+import { acpCompactionCapabilities } from '../turns/acp-compaction-admission'
 import {
   isManagedAgentCli,
   managedAgentCli
@@ -33,8 +34,7 @@ export function acpStructuredAgentDefinition(spec: AcpLaunchSpec): StructuredAge
       ...(spec.transcriptImport && ['omp', 'opencode', 'opencode2'].includes(spec.agent)
         ? { fork: 'tip' as const }
         : {}),
-      compact: spec.compaction === true,
-      compactInstructions: spec.compactionInstructions === true,
+      ...acpCompactionCapabilities(spec),
       threadGoal: false,
       contextUsage: true,
       // Narrowed by each agent's advertised startup capabilities.

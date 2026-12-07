@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-07",
+  "deployment_status": "awaiting_cloudflare_login_and_deployment_retry_approval",
+  "server_mutated": false,
+  "workos": {
+    "environment": "Staging",
+    "application_name": "Tavro",
+    "branding_display_name": "Tavro",
+    "providers_observed": {
+      "GitHub": "Enabled; Demo credentials",
+      "Google": "Enabled; Demo credentials"
+    },
+    "redirect_uri": "https://auth.pipimoew.asia/auth/callback",
+    "initiate_login_uri": "https://auth.pipimoew.asia/sign-in",
+    "redirects_verified_after_reload": true,
+    "oauth_verified": false
+  },
+  "server_preflight": {
+    "target": "chlos@192.168.0.103",
+    "architecture": "x86_64",
+    "python": "3.11.2",
+    "docker": "28.5.2",
+    "compose": "2.40.3",
+    "buildx": "0.29.1",
+    "declared_home": "/home/fnos",
+    "declared_home_exists": false,
+    "docker_root": "/vol2/docker",
+    "data_volume_free_bytes": 403992477696,
+    "cloudflared_service": "active; running",
+    "auth_domain_dns": "Name or service not known",
+    "planned_http_endpoint": "127.0.0.1:18082"
+  },
+  "checks": [
+    {
+      "command": "timeout 60 python3 -B cloud/deploy/auth/deploy-test.py",
+      "exit_code": 0,
+      "passed": 8
+    },
+    {
+      "command": "bash -n deploy.sh",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -B cloud/deploy/auth/deploy.py --help",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "repository_gate": {
+    "exit_code": 1,
+    "passed": 19,
+    "failed": 27,
+    "seconds": 44.6,
+    "details": "repository-gate.json",
+    "deployment_diagnostics": []
+  },
+  "deployment_attempts": [
+    {
+      "executed": false,
+      "reason": "Automatic permission approval review timed out"
+    },
+    {
+      "executed": false,
+      "reason": "Automatic permission approval review timed out on permitted retry"
+    }
+  ]
+}

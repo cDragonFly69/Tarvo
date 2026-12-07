@@ -6,8 +6,10 @@ import type {
 import { createEmptyRateLimitState } from '../../../../../../../shared/agent-usage/rate-limits/rate-limit-state-factory'
 import {
   formatProviderRateLimitsQuotaLines,
+  isRateLimitRefreshFailedWithoutQuota,
   resolveProviderSourceRateLimits
 } from './provider-source-account-quota'
+import { getCcSwitchSourceStatusKey } from './t3-provider-status'
 
 const zhT = ((key: string, fallback?: string) => {
   if (key === 'modelRoute.quotaFiveHour') {
@@ -187,5 +189,71 @@ describe('provider-source-account-quota', () => {
         settings: { activeCodexManagedAccountId: 'acct-2', activeClaudeManagedAccountId: null }
       })
     ).toBe(inactiveSystem)
+  })
+
+  it('resolves inactive Antigravity accounts and flags failed refreshes without cached quota', () => {
+    const failedAntigravity: ProviderRateLimits = {
+      provider: 'antigravity',
+      session: null,
+      weekly: null,
+      updatedAt: 1,
+      status: 'error',
+      error: 'The official Antigravity quota request could not complete.'
+    }
+    const rateLimits: RateLimitState = {
+      ...createEmptyRateLimitState(),
+      antigravity: {
+        provider: 'antigravity',
+        session: null,
+        weekly: null,
+        updatedAt: 1,
+        status: 'ok',
+        error: null,
+        buckets: [
+          {
+            name: 'Gemini Models · 5h',
+            usedPercent: 10,
+            windowMinutes: 300,
+            resetsAt: null,
+            resetDescription: null
+          }
+        ]
+      },
+      inactiveAntigravityAccounts: [
+        {
+          accountId: 'agy-2',
+          rateLimits: failedAntigravity,
+          updatedAt: 1,
+          isFetching: false
+        }
+      ]
+    }
+    const inactiveProvider = {
+      id: 'antigravity-account:agy-2',
+      name: 'oceandragon330@gmail.com',
+      current: false,
+      subscription: true as const,
+      models: []
+    }
+    const resolved = resolveProviderSourceRateLimits({
+      app: 'antigravity',
+      provider: inactiveProvider,
+      rateLimits
+    })
+    expect(resolved).toBe(failedAntigravity)
+    expect(isRateLimitRefreshFailedWithoutQuota(resolved)).toBe(true)
+    expect(getCcSwitchSourceStatusKey({ provider: inactiveProvider, rateLimits: resolved })).toBe(
+      'error'
+    )
+
+    const staleWithCache: ProviderRateLimits = {
+      ...codexReading(25, 40),
+      status: 'error',
+      error: 'Temporary error'
+    }
+    expect(isRateLimitRefreshFailedWithoutQuota(staleWithCache)).toBe(false)
+    expect(
+      getCcSwitchSourceStatusKey({ provider: inactiveProvider, rateLimits: staleWithCache })
+    ).toBe('ready')
   })
 })

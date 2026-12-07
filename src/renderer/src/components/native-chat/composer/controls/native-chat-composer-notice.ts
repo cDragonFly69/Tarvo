@@ -19,16 +19,27 @@ export type NativeChatComposerNoticeContent = {
     /** Shown before the button, e.g. a failed run's chip. */
     status?: React.ReactNode
   }
+  secondaryAction?: {
+    label: string
+    onClick: () => void
+    disabled?: boolean
+    primary?: boolean
+    status?: React.ReactNode
+  }
 }
 
 export type NativeChatComposerNotice = NativeChatComposerNoticeContent & {
   key: string
   onDismiss?: () => void
+  dismissLabel?: string
   /** A not-signed-in notice: one neutral line whose own button signs in. */
   signIn?: NativeChatSignInNoticeView
   /** The host's fuller words under a sign-in notice, collapsed so the notice stays one line. */
   signInDetails?: string
-} & ({ kind: 'error' | 'attachment' | 'device' } | { kind: 'host'; tone: 'warning' | 'muted' })
+} & (
+    | { kind: 'error' | 'warning' | 'attachment' | 'device' | 'context' }
+    | { kind: 'host'; tone: 'warning' | 'muted' }
+  )
 
 /** Keep external errors apart from headline; localErrorIsTavroWords identifies already-worded renderer errors. */
 export function nativeChatNoticeFromError(

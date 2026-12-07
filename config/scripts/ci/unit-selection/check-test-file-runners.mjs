@@ -247,15 +247,22 @@ export function findUncollectedTestFiles(sources, runners) {
 
 function trackedCodeSources(root) {
   // Why git: worktrees and build output nest under the checkout, and only committed files matter.
-  const stdout = execFileSync('git', ['ls-files', '-z'], {
+  const gitOptions = {
     cwd: root,
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024
-  })
+  }
+  const stdout = execFileSync('git', ['ls-files', '-z'], gitOptions)
+  const deleted = new Set(
+    execFileSync('git', ['ls-files', '--deleted', '-z'], gitOptions).split('\0')
+  )
   return new Map(
     stdout
       .split('\0')
-      .filter((file) => CODE_FILE.test(file) && !file.split('/').includes('node_modules'))
+      .filter(
+        (file) =>
+          CODE_FILE.test(file) && !deleted.has(file) && !file.split('/').includes('node_modules')
+      )
       .map((file) => [file, readFileSync(path.join(root, file), 'utf8')])
   )
 }

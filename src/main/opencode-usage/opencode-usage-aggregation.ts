@@ -2,7 +2,7 @@ import { createUsageEventAggregation } from '../usage/rollups/usage-event-aggreg
 import { addCost } from '../usage/rollups/estimated-usage-cost'
 import type { OpenCodeUsageAttributedEvent } from './types'
 
-type OpenCodeUsageMetric = {
+export type OpenCodeUsageMetric = {
   estimatedCostUsd: number | null
   hasUnpricedUsage?: boolean
   cacheWriteInputTokens?: number

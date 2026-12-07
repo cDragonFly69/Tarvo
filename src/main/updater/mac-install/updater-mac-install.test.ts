@@ -11,6 +11,7 @@ import {
 
 // Exercise the retained upstream staging state machine independently of Dravion's service policy.
 vi.mock('../../../shared/product/tavro-publisher-services', () => ({
+  TAVRO_APP_UPDATES_ENABLED: true,
   TAVRO_PUBLISHER_SERVICES_ENABLED: true,
   requireTavroPublisherService: () => {}
 }))

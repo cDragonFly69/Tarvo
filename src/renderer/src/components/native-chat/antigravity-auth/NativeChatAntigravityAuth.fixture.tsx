@@ -3,7 +3,10 @@ import type { AntigravityChatAuthDetection } from '../../../../../shared/rpc-con
 import { ANTIGRAVITY_SUBSCRIPTION_REQUIRED } from '../../../../../shared/agent-accounts/antigravity/antigravity-sign-in-sentences'
 import { agentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../../shared/agent-session/failures/agent-session-failure-words'
-import { NativeChatSignInStrip } from '../host-access/NativeChatSignInStrip'
+import {
+  NativeChatSignInStrip,
+  useAntigravityChatSignInStrip
+} from '../host-access/NativeChatSignInStrip'
 import { NativeChatNoticeRow } from '../messages/notices/NativeChatNoticeRow'
 import {
   NativeChatAntigravityAuthContext,
@@ -118,6 +121,32 @@ export const chipMenuOrcasAgy = defineFixture({
   width: 720,
   interact: openChip,
   render: () => <ChipMenu auth={auth({ ...FOUND, agyVersion: null }, 'orcas')} />
+})
+
+function OwnLoginPreview(): React.JSX.Element {
+  const prompt = useAntigravityChatSignInStrip({ kind: 'local' }, 'antigravity', true)
+  return (
+    <div data-own-login-prompt={prompt ? 'shown' : 'none'}>
+      <ChipMenu auth={{ ...auth(FOUND), ownLogin: true }} />
+    </div>
+  )
+}
+
+export const ownRuntimeAuth = defineFixture({
+  width: 720,
+  render: () => <OwnLoginPreview />,
+  interact: (frame) => {
+    if (!frame.querySelector('[data-own-login-prompt="none"]')) {
+      throw new Error('A host-authenticated session must not request managed Google sign-in')
+    }
+    if (
+      frame.querySelector('[data-antigravity-auth-chip] button, button[data-antigravity-auth-chip]')
+    ) {
+      throw new Error(
+        'A host-authenticated session must not offer a different runtime login switch'
+      )
+    }
+  }
 })
 
 export const failureNotice = defineFixture({

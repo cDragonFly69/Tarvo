@@ -1,0 +1,26 @@
+[
+  {
+    "url": "https://developers.openai.com/codex/mcp",
+    "retrievedOn": "2026-12-07",
+    "sha256": "071db926a7532c68a370371a017437824cffa0a05fe1b7c714a36f6f7398cf0c",
+    "use": "client configuration fields; not actual-client validation"
+  },
+  {
+    "url": "https://code.claude.com/docs/en/memory",
+    "retrievedOn": "2026-12-07",
+    "sha256": "f586d3044918b5bd9177a319a9be156b42c0ea55ff23ec2230baa0d08cb1eacd",
+    "use": "client configuration fields; not actual-client validation"
+  },
+  {
+    "url": "https://code.claude.com/docs/en/mcp",
+    "retrievedOn": "2026-12-07",
+    "sha256": "585c383208e38af027024a5c7faea046916ef7f477a547643ba8b83dfe74e773",
+    "use": "client configuration fields; not actual-client validation"
+  },
+  {
+    "url": "https://antigravity.google/docs/mcp",
+    "retrievedOn": "2026-12-07",
+    "sha256": "b2d6fa708de8127f9d4e57bc466a373a0a3ebce806d02204c75796043694ac96",
+    "use": "client configuration fields; not actual-client validation"
+  }
+]

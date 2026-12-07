@@ -127,10 +127,10 @@ export function NativeChatToolRun({
   const runKey =
     disclosureId === undefined
       ? undefined
-      : `run:${disclosureId}:${expandSignal}:${revealedDiff?.requestId ?? '-'}`
+      : `run:${disclosureId}:${live ? 'active' : 'settled'}:${expandSignal}:${revealedDiff?.requestId ?? '-'}`
   const { open, setOpen } = useNativeChatDisclosure(
     runKey,
-    Boolean(revealedDiff || expandSignal || live || isAntigravity)
+    Boolean(revealedDiff || expandSignal || live)
   )
   const viewedImages = useMemo(() => nativeChatToolRunViewedImages(headerBlocks), [headerBlocks])
   const hasAskCall = asks.length > 0

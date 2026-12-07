@@ -1,5 +1,13 @@
 # 源码来源登记
 
+<a id="agent-addons-20261207"></a>
+
+## 2026-12-07 agy-fast 工具与 Gemini 前端设计技能
+
+先核查本机既有安装，再查上游。agy-fast 使用 [INK-Q/agy-fast](https://github.com/INK-Q/agy-fast) MIT 发行包 `0.3.4` 的公开 MCP 命令，npm integrity 为 `sha512-ErNYK1L4GDnK5pwOLezDmcrefMDw+DHpz3MR5+0DKPKWqwIacS2uwLoKfD+ifAg3ecLO7cxy1T7tCf2UO9gqRg==`。本仓库只新增工具目录配置，不复制其源代码、AGY hooks 或注入器。
+
+gemini-frontend-design 原文来自 [google-gemini/demolab](https://github.com/google-gemini/demolab/tree/6a5e364114af46a31afd64f833a41e3d83271da6)，固定提交 `6a5e364114af46a31afd64f833a41e3d83271da6`，保存在 `skills/gemini-frontend-design/SKILL.md`，SHA-256 `ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23`，与本机既有副本相同，未改正文。Apache-2.0 原文与来源保留在 [许可证目录](../resources/licenses/gemini-demolab/)。随包清单由现有脚本生成，安装和会话投递复用 Tavro 原逻辑，见[报告](reports/2026-12-07-agent-addons.md)。
+
 <a id="obsidian-prism-mascot-caret-and-dm-sans-20261207"></a>
 
 ## 2026-12-07 Obsidian Prism 像素伙伴引擎、平滑光标与 DM Sans 字体
@@ -2051,6 +2059,14 @@ Code 自动释放审计读取本机固定 code-server 4.146.0／VS Code 1.146.0 
 账号镜像复用仓内 `cloud/apps/relay/Dockerfile`、`cloud/apps/push/Dockerfile` 的固定 Node 镜像、冻结 pnpm 安装、普通用户运行及移除包管理器约定；沿用 `cloud/apps/auth/` 的 WorkOS、Hono、SQLite 与云令牌实现。根 MIT 许可证随新镜像保留，依赖许可证随生产 node_modules 保留。没有引入新 npm 依赖或复制外部应用源码。
 
 部署配置检索了本机 `OpenMausBot/relay/deploy/` 的 Compose/Caddy 方式，并检索 Hono 官方 `honojs/node-server` 的 `server.close` 使用方式（检索版本 `3c196345fe048ee219a4ff05ea616488858fbdfb`）。只参考配置与关闭行为；Tavro 的持久卷、预检、真实服务冒烟和有界停止以现有账号模块为实现基础，不导入上述项目的业务逻辑、配置、凭据或数据库。
+
+### 2026-12-07 账号部署脚本复用
+
+用户指定的本机 `~/codeproject/pipinew1` 实际指向 `Kernex/plugins/project/PipiMeow/application`。核对其 `scripts/03-publish-from-local.sh`、`scripts/04-deploy-release-on-target.sh` 与 `scripts/lib/deploy-release.py`（Kernex HEAD `66b4ca9a46fd07a7a59fd23eba1afdd0b27f1b6d`，工作区现状）；仅参考交互填写、分阶段预检、部署后验收和保留数据的流程，没有复制其脚本代码、AGPL 根许可证下的实现、目标主机、环境配置或凭据。
+
+实现直接扩展 Tavro 仓内 MIT 的 `cloud/deploy/auth/compose.yaml`、`Caddyfile`、Auth Dockerfile、服务端 `deployment.mjs`/`check-deployment.mjs` 和容器冒烟流程。Caddy 使用已有验收记录中的固定镜像摘要，未新增运行依赖。GitHub 检索 `docker/awesome-compose` 的部署脚本未返回适合本项目的代码，未导入外部实现。具体入口、验证范围与限制见[交付报告](reports/2026-12-07-auth-deploy-script.md)。
+
+同日清理增量继续复用上述私有状态、原子写入和进程锁。检索仓内 `config/scripts/performance/fleet-gate/fleet-gate-builds.mjs` 的保留策略及 pipinew 的清理流程，只参考归属标记、成功后清理和在用保护，不复制 AGPL 代码。GitHub 核对 `docker/buildx` 的 `docs/reference/buildx_rm.md` 与 `commands/rm.go`（检索提交 `c50d72e5c7474323ce579173263956fafa6921de`），沿用官方 `docker-container` 临时构建器及删除缓存行为，没有导入外部实现。[清理验证报告](reports/2026-12-07-auth-deploy-cleanup.md)
 
 ### 2026-12-06 Google 登录账号头像内部复用
 

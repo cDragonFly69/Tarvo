@@ -24,6 +24,11 @@ export type UpdateCheckOptions = {
   ignoreUpdateDelay?: boolean
 }
 
+export type UpdateDownloadOptions = {
+  /** The person requested a download followed by installation, even if the rail unmounts. */
+  installAfterDownload?: boolean
+}
+
 /** A newer release withheld by the user's update delay; ISO timestamps survive IPC/RPC. */
 export type DelayedUpdate = {
   version: string

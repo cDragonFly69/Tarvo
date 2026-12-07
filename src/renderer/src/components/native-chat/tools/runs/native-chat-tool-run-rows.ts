@@ -50,12 +50,14 @@ export function buildNativeChatToolRunRows({
   blocks,
   headerBlocks,
   asides,
+  taskListInSummary = false,
   previousTodoWrite,
   previousUpdatePlan
 }: {
   blocks: NativeChatBlock[]
   headerBlocks: NativeChatBlock[]
   asides?: NativeChatToolRunAsides
+  taskListInSummary?: boolean
   previousTodoWrite?: NativeChatToolCallBlock
   previousUpdatePlan?: NativeChatToolCallBlock
 }): NativeChatToolRunRow[] {
@@ -81,13 +83,14 @@ export function buildNativeChatToolRunRows({
     pushAsides(asides?.before.get(block))
     const taskList = taskLists.rows.get(block)
     if (taskList) {
-      // Only an update shows its "Full task list" trigger; a first list has no control.
-      rows.push({
-        kind: 'tasks',
-        key: `tasks:${blockIndex}`,
-        focusable: taskList.previous !== undefined,
-        taskList
-      })
+      if (!taskListInSummary) {
+        rows.push({
+          kind: 'tasks',
+          key: `tasks:${blockIndex}`,
+          focusable: true,
+          taskList
+        })
+      }
       continue
     }
     if (taskLists.consumedResults.has(block)) {

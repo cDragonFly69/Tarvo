@@ -134,7 +134,7 @@ function AntigravityPhase1Showcase(): React.JSX.Element {
             markdown="Checking `NativeChatSurface.tsx` to scope the Antigravity visual tokens cleanly via `NativeChatAgentContext` so Claude and Codex sessions stay untouched."
           />
 
-          <NativeChatTaskList list={taskList} presentation="inline" />
+          <NativeChatTaskList list={taskList} active />
 
           <div className="space-y-1.5 pl-2.5">
             <NativeChatToolLine block={readCall} />

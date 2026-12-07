@@ -157,6 +157,13 @@ jobs:
         if: matrix.app == 'auth'
         run: timeout 120 bash apps/auth/scripts/container-smoke.sh "$IMAGE"
 
+      - name: Verify interactive deployment entry and repeat deployment
+        if: matrix.app == 'auth'
+        run: |
+          timeout 60 python3 -B deploy/auth/deploy-test.py
+          timeout 240 python3 -B deploy/auth/deploy-smoke.py "$IMAGE"
+          timeout 240 python3 -B deploy/auth/deploy-artifacts-smoke.py
+
       - name: Scan every severity and retain the complete inventory
         run: |
           mkdir -p security-reports

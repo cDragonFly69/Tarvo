@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Button } from '../ui/button'
 import { LoadingSpinner } from '../ui/LoadingSpinner'
 import { useAppStore } from '../../store'
-import { usageApiForHost } from '../../store/slices/usage/usage-host'
+import { usageApiForHost, usageHostKey } from '../../store/slices/usage/usage-host'
+import { callAntigravityAccounts } from '@/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client'
 import type {
   UsageLogEntry,
   UsageLogProvider
@@ -45,12 +46,17 @@ export function UsageLogPane({
   const locale = useIntlLocale()
   const host = useAppStore((state) => state.statsHost)
   const epoch = useAppStore((state) => state.statsHostEpoch)
-  const rateLimits = useAppStore((state) => state.rateLimits)
   const selection = [...new Set(providers)].sort().join(',')
+  const sourceOwner = `${usageHostKey(host)}:${epoch}:${selection}`
   const [rows, setRows] = useState<UsageLogEntry[]>([])
-  const [providerSources, setProviderSources] = useState<Partial<Record<UsageLogProvider, string>>>(
-    {}
-  )
+  const [sourceRefresh, setSourceRefresh] = useState(0)
+  const [sources, setSources] = useState<{
+    owner: string
+    labels: Partial<Record<UsageLogProvider, string>>
+    failures: string[]
+  } | null>(null)
+  const providerSources = sources?.owner === sourceOwner ? sources.labels : {}
+  const sourceFailures = sources?.owner === sourceOwner ? sources.failures : []
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [updatedAt, setUpdatedAt] = useState<number | null>(null)
@@ -61,33 +67,49 @@ export function UsageLogPane({
     const loadSources = async (): Promise<void> => {
       const next: Partial<Record<UsageLogProvider, string>> = {}
       const ccSwitch = window.api?.ccSwitch
-      if (ccSwitch) {
-        for (const app of ['claude', 'codex'] as const) {
-          try {
+      const selected = PROVIDERS.filter((provider) => selection.split(',').includes(provider))
+      const results = await Promise.allSettled(
+        selected.map(async (provider) => {
+          if (provider === 'antigravity') {
+            const state = await callAntigravityAccounts(host, { runtime: 'host' }, 'List')
+            return state.currentAccount?.email ?? null
+          }
+          if (
+            host.kind === 'local' &&
+            ccSwitch &&
+            (provider === 'claude' || provider === 'codex')
+          ) {
             const [providersList, accountsList] = await Promise.all([
-              ccSwitch.list(app).catch(() => []),
-              ccSwitch.accounts(app).catch(() => [])
+              ccSwitch.list(provider),
+              ccSwitch.accounts(provider)
             ])
             const activeAccount = accountsList.find((item) => item.current)
             const activeProvider = providersList.find((item) => item.current)
-            const label = activeAccount?.name ?? activeProvider?.name
-            if (label) {
-              next[app] = label
-            }
-          } catch {
-            // Optional source enrichment only.
+            return activeAccount?.name ?? activeProvider?.name ?? null
           }
+          return null
+        })
+      )
+      const failures: string[] = []
+      results.forEach((result, index) => {
+        const provider = selected[index]!
+        if (result.status === 'fulfilled') {
+          if (result.value) {
+            next[provider] = result.value
+          }
+        } else {
+          failures.push(LABELS[provider])
         }
-      }
+      })
       if (active) {
-        setProviderSources(next)
+        setSources({ owner: sourceOwner, labels: next, failures })
       }
     }
     void loadSources()
     return () => {
       active = false
     }
-  }, [host, epoch])
+  }, [host, sourceOwner, selection, sourceRefresh])
   useLayoutEffect(() => {
     let active = true
     let running = false
@@ -157,33 +179,18 @@ export function UsageLogPane({
   const tokens = (value: number | null): string =>
     value === null ? t('t3Usage.source.logUnknown', 'Not reported') : formatTokens(value)
   const resolveSourceAccount = (row: UsageLogEntry): string => {
-    const parts: string[] = []
+    const parts: string[] = row.source ? [row.source] : []
     if (row.account) {
       parts.push(row.account)
     } else {
       const configured = providerSources[row.provider]
-      const limitReading =
-        row.provider === 'claude'
-          ? rateLimits.claude
-          : row.provider === 'codex'
-            ? rateLimits.codex
-            : row.provider === 'antigravity'
-              ? rateLimits.antigravity
-              : row.provider === 'muse'
-                ? rateLimits.muse
-                : null
-      if (configured) {
-        parts.push(configured)
-      } else if (limitReading?.planType) {
-        parts.push(limitReading.planType)
-      } else if (limitReading?.usageMetadata?.credentialSource) {
-        parts.push(limitReading.usageMetadata.credentialSource)
-      }
+      parts.push(
+        configured
+          ? t('t3Usage.source.logCurrentAccount', 'Current: {{account}}', { account: configured })
+          : t('t3Usage.source.logAccountUnrecorded', 'Account not recorded')
+      )
     }
-    if (row.source && !parts.includes(row.source)) {
-      parts.push(row.source)
-    }
-    return parts.length > 0 ? parts.join(' · ') : t('t3Usage.source.logUnknown', 'Not reported')
+    return [...new Set(parts)].join(' · ')
   }
   return (
     <section className="space-y-4" aria-label={t('t3Usage.source.usageLog', 'Usage log')}>
@@ -202,11 +209,29 @@ export function UsageLogPane({
             </p>
           ) : null}
         </div>
-        <Button variant="outline" size="sm" disabled={busy} onClick={() => refresh.current()}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="shrink-0"
+          disabled={busy}
+          onClick={() => {
+            setSourceRefresh((revision) => revision + 1)
+            refresh.current()
+          }}
+        >
           {busy ? <LoadingSpinner className="size-4" /> : null}
           {t('t3Usage.source.refresh', 'Refresh usage')}
         </Button>
       </div>
+      {sourceFailures.length ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {t(
+            't3Usage.source.logAccountsFailed',
+            'Current accounts could not be read: {{providers}}.',
+            { providers: sourceFailures.join(', ') }
+          )}
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {t(
@@ -226,8 +251,8 @@ export function UsageLogPane({
               )}
         </p>
       ) : (
-        <div className="overflow-x-auto scrollbar-sleek">
-          <table className="w-full text-left text-xs">
+        <div className="min-w-0 overflow-x-auto scrollbar-sleek" data-usage-log-scroll="">
+          <table className="w-full whitespace-nowrap text-left text-xs">
             <thead className="border-b text-muted-foreground">
               <tr>
                 {[
@@ -258,10 +283,7 @@ export function UsageLogPane({
                     </time>
                   </td>
                   <td className="px-2 py-3">{LABELS[row.provider]}</td>
-                  <td
-                    className="max-w-44 truncate px-2 py-3 text-muted-foreground"
-                    title={resolveSourceAccount(row)}
-                  >
+                  <td className="px-2 py-3 text-muted-foreground" title={resolveSourceAccount(row)}>
                     {resolveSourceAccount(row)}
                   </td>
                   <td className="max-w-36 truncate px-2 py-3" title={row.sessionId}>

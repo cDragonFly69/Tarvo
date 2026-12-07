@@ -1,4 +1,12 @@
-import { AlertCircle, Paperclip, ServerOff, Smartphone, X } from 'lucide-react'
+import {
+  AlertCircle,
+  AlertTriangle,
+  Minimize2,
+  Paperclip,
+  ServerOff,
+  Smartphone,
+  X
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -28,6 +36,7 @@ export function NativeChatComposerNotices({
       className={cn(
         'divide-y divide-border overflow-hidden rounded-md border border-border bg-card text-xs text-card-foreground',
         ordered[0]?.kind === 'error' && !ordered[0].signIn && 'border-destructive/30',
+        ordered[0]?.kind === 'warning' && 'border-status-warning-border',
         className
       )}
     >
@@ -92,18 +101,26 @@ function NoticeRow({ notice }: { notice: NativeChatComposerNotice }): React.JSX.
     )
   }
   const isError = notice.kind === 'error'
+  const isWarning = notice.kind === 'warning'
   const isHostWarning = notice.kind === 'host' && notice.tone === 'warning'
   const Icon =
     notice.kind === 'host'
       ? ServerOff
       : notice.kind === 'device'
         ? Smartphone
-        : isError
-          ? AlertCircle
-          : Paperclip
-  const dismissLabel = t('components.native-chat.notices.dismiss', 'Dismiss')
+        : notice.kind === 'context'
+          ? Minimize2
+          : isWarning
+            ? AlertTriangle
+            : isError
+              ? AlertCircle
+              : Paperclip
+  const dismissLabel = notice.dismissLabel ?? t('components.native-chat.notices.dismiss', 'Dismiss')
   return (
-    <li data-notice-kind={notice.kind} className={cn(isError && 'bg-destructive/5')}>
+    <li
+      data-notice-kind={notice.kind}
+      className={cn(isError && 'bg-destructive/5', isWarning && 'bg-status-warning-background')}
+    >
       <div className="flex items-start gap-2 px-2.5 py-1.5">
         <Icon
           aria-hidden
@@ -111,6 +128,7 @@ function NoticeRow({ notice }: { notice: NativeChatComposerNotice }): React.JSX.
             'mt-0.5 size-3.5 shrink-0',
             'text-muted-foreground',
             isError && 'text-destructive',
+            isWarning && 'text-status-warning-text',
             isHostWarning && 'text-destructive'
           )}
         />
@@ -118,23 +136,23 @@ function NoticeRow({ notice }: { notice: NativeChatComposerNotice }): React.JSX.
           className={cn(
             'min-w-0 flex-1 select-text py-px leading-5 [overflow-wrap:anywhere]',
             'text-muted-foreground',
-            isError && 'text-foreground',
+            (isError || isWarning) && 'text-foreground',
             isHostWarning && 'text-destructive'
           )}
         >
           {notice.content ?? notice.text}
         </p>
+        {notice.secondaryAction ? <NoticeAction {...notice.secondaryAction} /> : null}
         {notice.action ? <NoticeAction {...notice.action} /> : null}
         {notice.onDismiss ? (
           <Button
             type="button"
             variant="ghost"
-            size="icon-xs"
+            size={notice.dismissLabel ? 'xs' : 'icon-xs'}
             aria-label={dismissLabel}
-            title={dismissLabel}
             onClick={notice.onDismiss}
           >
-            <X />
+            {notice.dismissLabel ?? <X />}
           </Button>
         ) : null}
       </div>

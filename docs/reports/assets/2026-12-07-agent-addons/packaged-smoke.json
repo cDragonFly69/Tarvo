@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "app": "/Users/dragonfly/codeproject/Tavro/.dravion/agent-addons/package/mac-arm64/Tavro.app",
+  "viewport": [1100, 800],
+  "stage": "add-agy-fast",
+  "skillCatalogVisible": true,
+  "installedSkillReady": true,
+  "mcpAddedWithoutCommandForm": true,
+  "version": "1.4.215-local.1796635060182.972794430564",
+  "visibleWindows": 0,
+  "pageErrors": [],
+  "processExited": true,
+  "temporaryRemoved": true
+}

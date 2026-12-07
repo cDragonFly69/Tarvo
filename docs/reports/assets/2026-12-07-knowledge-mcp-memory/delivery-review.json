@@ -1,0 +1,86 @@
+{
+  "passed": true,
+  "checkedAtUtc": "2026-12-07T11:14:58.487955+00:00",
+  "rustTests": 22,
+  "mcpChecks": 7,
+  "verificationSteps": [
+    "capabilities",
+    "clippy",
+    "compile-tests",
+    "format",
+    "knowledge-equivalence",
+    "mcp",
+    "protocol-tests",
+    "release",
+    "rpc",
+    "source-integrity",
+    "tests",
+    "usage-equivalence"
+  ],
+  "performanceSamples": {
+    "performance-cache-only": 42,
+    "performance": 42
+  },
+  "performanceComparison": {
+    "performance-cache-only": {
+      "search": {
+        "timeReductionPercent": -107.63556081508617,
+        "speedup": 0.48161307055228814,
+        "rssReductionPercent": 86.64288545382482
+      },
+      "read": {
+        "timeReductionPercent": 52.535811759375505,
+        "speedup": 2.1068515802490904,
+        "rssReductionPercent": 88.18647360056508
+      },
+      "save": {
+        "timeReductionPercent": 48.18180809011382,
+        "speedup": 1.9298241855660234,
+        "rssReductionPercent": 84.97499038091574
+      }
+    },
+    "performance": {
+      "search": {
+        "timeReductionPercent": 21.30277972876553,
+        "speedup": 1.2706929120919936,
+        "rssReductionPercent": 86.6626913138541
+      },
+      "read": {
+        "timeReductionPercent": 57.99967240892929,
+        "speedup": 2.380933810174853,
+        "rssReductionPercent": 88.10198300283287
+      },
+      "save": {
+        "timeReductionPercent": 46.818834858170966,
+        "speedup": 1.8803649700661813,
+        "rssReductionPercent": 84.67602384156892
+      }
+    }
+  },
+  "performanceFingerprintsMatchDeliveredSource": true,
+  "checkedLocalDocumentationLinks": 135,
+  "missingDocumentationLinks": [],
+  "exampleConfigurationSyntaxValid": true,
+  "benchmarkSeedCleaned": true,
+  "releaseSha256": "2b969567d84f03d7ad06f9c0ae6cd1d0fb1228ab9809e8b28ca11ab5e9d74d41",
+  "changesSinceResume": [
+    "crates/tavro-cli/src/mcp.rs",
+    "crates/tavro-knowledge/tests/persistence.rs",
+    "crates/tavro-knowledge/src/store.rs",
+    "crates/tavro-knowledge/src/contract.rs",
+    "crates/tavro-knowledge/src/file_access.rs",
+    "crates/tavro-knowledge/src/store/search_cache_tests.rs",
+    "crates/tavro-knowledge/Cargo.toml",
+    "docs/requirements.md",
+    "docs/architecture.md",
+    "docs/source-provenance.md",
+    "docs/decisions.md",
+    "docs/milestones/RUST-01.md",
+    "README.md",
+    "Cargo.lock"
+  ],
+  "codeDiff": "resume-code.diff",
+  "actualAgentApplicationsTested": false,
+  "desktopValidated": false,
+  "userProfilesRead": false
+}

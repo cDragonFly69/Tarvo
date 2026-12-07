@@ -8,7 +8,6 @@ import { getDefaultUserDataPath } from '../runtime/profile/metadata'
 import { getRepeatedStringFlag } from '../arguments/flags'
 import { writeStdoutLine } from '../output/stdout-line'
 import { skillsCliAgentAliases } from './skills-cli-agent-aliases'
-import { loadCanonicalGuides, type BundledSkillGuide } from './bundled-skill-guide-table'
 import {
   collapseHomePath,
   skillBackupDirectory
@@ -26,8 +25,10 @@ import {
 } from '../../shared/skills/installation/skill-install-providers'
 import { SKILLS_CLI_AGENT_KEY_BY_TUI_AGENT } from '../../shared/skills/installation/skills-cli-agent-keys'
 import {
+  bundledSkillInstallChoices,
   installBundledSkills,
-  previewBundledSkillInstall
+  previewBundledSkillInstall,
+  type BundledSkillInstallChoice
 } from '../../main/skills/bundled-skill-install/bundled-skill-installation'
 import { localBundledSkillInput } from '../../main/skills/bundled-skill-install/bundled-skill-local-host'
 
@@ -78,7 +79,7 @@ function requestedAgents(
 
 function resolveSelectedSkillNames(
   flags: Map<string, string | boolean>,
-  guides: BundledSkillGuide[]
+  sources: readonly BundledSkillInstallChoice[]
 ): string[] {
   const requestedSkills = getRepeatedStringFlag(flags, 'skill')
   const selectAll = flags.get('all') === true
@@ -89,21 +90,23 @@ function resolveSelectedSkillNames(
     throw new RuntimeClientError('invalid_argument', 'Use either --all or --skill, not both.')
   }
   if (selectAll) {
-    return guides.map((guide) => guide.name)
+    return sources.map((source) => source.name)
   }
-  const guideByTopic = new Map<string, BundledSkillGuide>(
-    guides.flatMap((guide) => [guide.name, ...guide.aliases].map((name) => [name, guide]))
+  const sourceByName = new Map<string, BundledSkillInstallChoice>(
+    sources.flatMap((source) =>
+      [source.name, ...(source.aliases ?? [])].map((name) => [name, source])
+    )
   )
   const canonicalNames = new Set<string>()
   for (const requested of requestedSkills) {
-    const guide = guideByTopic.get(requested)
-    if (!guide) {
+    const source = sourceByName.get(requested)
+    if (!source) {
       throw new RuntimeClientError(
         'invalid_argument',
-        `Unknown skill "${requested}". Available skills: ${guides.map((g) => g.name).join(', ')}`
+        `Unknown skill "${requested}". Available skills: ${sources.map((entry) => entry.name).join(', ')}`
       )
     }
-    canonicalNames.add(guide.name)
+    canonicalNames.add(source.name)
   }
   return [...canonicalNames].sort()
 }
@@ -147,10 +150,12 @@ function rejectNonlocalSkillMutationFlags(
 export function createSkillMutationHandler(verb: SkillMutationVerb): CommandHandler {
   return async ({ flags, json }) => {
     rejectNonlocalSkillMutationFlags(flags, verb)
-    const guides = await loadCanonicalGuides()
-    const skillNames = resolveSelectedSkillNames(flags, guides)
+    const sources = bundledSkillInstallChoices().toSorted((left, right) =>
+      left.name.localeCompare(right.name, 'en')
+    )
+    const skillNames = resolveSelectedSkillNames(flags, sources)
     if (skillNames.length === 0) {
-      const names = guides.map((guide) => guide.name)
+      const names = sources.map((source) => source.name)
       writeStdoutLine(
         json
           ? JSON.stringify({ availableSkills: names }, null, 2)

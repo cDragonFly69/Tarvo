@@ -1,0 +1,107 @@
+{
+  "environment": "Real usage modal and account RPC client; synthetic records and account responses.",
+  "checks": [
+    {
+      "viewport": {
+        "width": 1668,
+        "height": 900
+      },
+      "theme": "light",
+      "dialogWidth": 1536,
+      "pageWidth": 1668,
+      "tableWidth": 1486,
+      "scrollWidth": 1486,
+      "clientWidth": 1486,
+      "allCellsNoWrap": true,
+      "rowHeights": [41, 41, 41],
+      "accountsNotClipped": true
+    },
+    {
+      "viewport": {
+        "width": 1668,
+        "height": 900
+      },
+      "theme": "dark",
+      "dialogWidth": 1536,
+      "pageWidth": 1668,
+      "tableWidth": 1486,
+      "scrollWidth": 1486,
+      "clientWidth": 1486,
+      "allCellsNoWrap": true,
+      "rowHeights": [41, 41, 41],
+      "accountsNotClipped": true
+    },
+    {
+      "viewport": {
+        "width": 1100,
+        "height": 820
+      },
+      "theme": "light",
+      "dialogWidth": 1020,
+      "pageWidth": 1100,
+      "tableWidth": 1186.40625,
+      "scrollWidth": 1186,
+      "clientWidth": 970,
+      "allCellsNoWrap": true,
+      "rowHeights": [41, 41, 41],
+      "accountsNotClipped": true
+    },
+    {
+      "viewport": {
+        "width": 1100,
+        "height": 820
+      },
+      "theme": "dark",
+      "dialogWidth": 1020,
+      "pageWidth": 1100,
+      "tableWidth": 1186.40625,
+      "scrollWidth": 1186,
+      "clientWidth": 970,
+      "allCellsNoWrap": true,
+      "rowHeights": [41, 41, 41],
+      "accountsNotClipped": true
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "dialogWidth": 390,
+      "pageWidth": 390,
+      "tableWidth": 1186.40625,
+      "scrollWidth": 1186,
+      "clientWidth": 350,
+      "allCellsNoWrap": true,
+      "rowHeights": [41, 41, 41],
+      "accountsNotClipped": true
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "dialogWidth": 390,
+      "pageWidth": 390,
+      "tableWidth": 1186.40625,
+      "scrollWidth": 1186,
+      "clientWidth": 350,
+      "allCellsNoWrap": true,
+      "rowHeights": [41, 41, 41],
+      "accountsNotClipped": true
+    },
+    {
+      "currentAccountRefreshes": true,
+      "recordedAccountPreserved": true
+    },
+    {
+      "accountReadFailureVisible": true,
+      "staleCurrentAccountRemoved": true
+    }
+  ],
+  "errors": [],
+  "passed": true,
+  "browserClosed": true,
+  "serverClosed": true
+}

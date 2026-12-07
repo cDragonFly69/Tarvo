@@ -63,6 +63,10 @@ const {
   finalizePackagedProviderExec
 } = require('./provider-exec-resources.cjs')
 const {
+  ensureBundledRustRuntime,
+  finalizePackagedRustRuntime
+} = require('./rust-runtime-resources.cjs')
+const {
   writeMacBuildCompatibility
 } = require('./scripts/desktop-distribution/macos/mac-build-compatibility.cjs')
 const {
@@ -488,7 +492,8 @@ module.exports = {
     mobileWebBundleDir = MOBILE_WEB_BUNDLE_DIR,
     ensureWaylandClipboard = ensureBundledWaylandClipboard,
     tavrodTemplateDir = join(__dirname, '..', tavrodTemplateExtraResource.from),
-    ensureProviderExec = ensureBundledProviderExec
+    ensureProviderExec = ensureBundledProviderExec,
+    ensureRustRuntime = ensureBundledRustRuntime
   ) => {
     if (context.electronPlatformName === 'darwin' && !isMacRelease) {
       localMacSigners.set(
@@ -521,6 +526,7 @@ module.exports = {
     if (context.electronPlatformName !== 'win32') {
       ensureProviderExec(context.electronPlatformName, context.arch)
     }
+    ensureRustRuntime(context.electronPlatformName, context.arch)
     return import('./scripts/native-build/build-journal-file-lock.mjs').then(
       ({ buildJournalFileLock }) => {
         const lockName =
@@ -619,6 +625,7 @@ module.exports = {
       // so a cross-built slice could ship the host's pty.node and only fail at runtime.
       finalizePackagedWaylandClipboard(resourcesDir)
       finalizePackagedProviderExec(resourcesDir, 'linux')
+      finalizePackagedRustRuntime(resourcesDir, 'linux')
       verifyLinuxGlibcFloor(context.appOutDir, { targetArch })
     }
     verifyPackagedMainRuntimeDeps(resourcesDir)
@@ -629,6 +636,7 @@ module.exports = {
     if (context.electronPlatformName === 'win32') {
       verifyPackagedWindowsNodePty(resourcesDir, context.arch, { canExecuteTargetArch })
       verifyPackagedWindowsAgentHook(resourcesDir, context.arch)
+      finalizePackagedRustRuntime(resourcesDir, 'win32')
     }
     verifySkillsCliRuntime(join(resourcesDir, 'app.asar.unpacked', 'out'), resourcesDir, {
       executeCommands: canExecuteTargetArch
@@ -730,6 +738,11 @@ module.exports = {
         'tavro-provider-exec',
         context.packager
       )
+      await signMacStandaloneHelper(
+        finalizePackagedRustRuntime(resourcesDir, 'darwin'),
+        'tavro-rust',
+        context.packager
+      )
       await packageMacTerminalHost(join(resourcesDir, '..', '..'), context)
     }
   },
@@ -763,6 +776,10 @@ module.exports = {
       {
         from: 'native/windows-agent-hook/.build/tavro-agent-hook.exe',
         to: 'bin/tavro-agent-hook.exe'
+      },
+      {
+        from: 'native/tavro-rust/.build/win32-${arch}/tavro-rust.exe',
+        to: 'bin/tavro-rust.exe'
       },
       {
         from: 'node_modules/@agent-browser/cli-win32-x64-msvc/bin/agent-browser.exe',
@@ -893,6 +910,10 @@ module.exports = {
       {
         from: 'native/provider-exec/.build/darwin-${arch}/tavro-provider-exec',
         to: 'MacOS/tavro-provider-exec'
+      },
+      {
+        from: 'native/tavro-rust/.build/darwin-${arch}/tavro-rust',
+        to: 'MacOS/tavro-rust'
       }
     ],
     target: [
@@ -941,6 +962,10 @@ module.exports = {
       {
         from: 'native/provider-exec/.build/linux-${arch}/tavro-provider-exec',
         to: 'bin/tavro-provider-exec'
+      },
+      {
+        from: 'native/tavro-rust/.build/linux-${arch}/tavro-rust',
+        to: 'bin/tavro-rust'
       },
       {
         from: 'resources/linux/bin/tavro-ide',

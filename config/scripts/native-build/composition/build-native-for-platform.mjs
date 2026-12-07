@@ -6,11 +6,13 @@ import { resolvePnpmCliInvocation } from '../../tool-invocation/pnpm-cli-invocat
 if (process.platform === 'win32') {
   runNodeScript('config/scripts/native-build/windows/build-windows-cli-launcher.mjs')
   runNodeScript('config/scripts/native-build/windows/build-windows-agent-hook.mjs')
+  runNodeScript('config/scripts/native-build/build-rust-runtime.mjs')
   process.exit(0)
 }
 
 if (process.platform === 'linux') {
   runNodeScript('config/scripts/native-build/linux/build-wayland-clipboard.mjs')
+  runNodeScript('config/scripts/native-build/build-rust-runtime.mjs')
   process.exit(0)
 }
 
@@ -48,7 +50,8 @@ const exitCodes = await Promise.all(
     'build:notification-status-macos',
     'build:process-footprint-macos',
     'build:socket-owner-macos',
-    'build:doubao-macos'
+    'build:doubao-macos',
+    'build:rust-runtime'
   ].map((scriptName) => runPnpmScript(scriptName))
 )
 clearTimeout(forceTimer)

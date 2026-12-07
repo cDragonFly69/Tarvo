@@ -13,9 +13,10 @@ import type { GlobalSettings } from '../../shared/settings/global-settings-types
 import type { CodexAccountService } from '../codex-accounts/service'
 import { showSingleFlightOpenDialog } from '../ipc/dialogs/single-flight-open-dialog'
 import { isTrustedUIRenderer } from '../ipc/ui'
-import SyncDatabase from '../sqlite/sync-database'
+import { resolveRustRuntimePath } from '../rust-runtime/rust-runtime-path'
 import { writeClipboardPng } from '../window/clipboard/clipboard-formats'
 import { openToolDatabase } from './tavro-tool-db'
+import { privateToolDirectory } from './tavro-tool-files'
 import { probeStudioAccount } from './image-studio/codex-image-account'
 import { runCodexStudioImage } from './image-studio/codex-image-run'
 import {
@@ -24,7 +25,7 @@ import {
 } from './image-studio/antigravity-image-run'
 import { ImageStudio } from './image-studio/image-studio'
 import { ImageStudioStore } from './image-studio/image-studio-store'
-import { KnowledgeStore } from './knowledge/knowledge-store'
+import { RustKnowledgeRuntime } from './knowledge/rust-knowledge-runtime'
 import {
   imageApiProfileInput,
   imageApiProfileRef,
@@ -39,7 +40,6 @@ import {
   autoImportLegacyKnowledgeIfEmpty,
   discoverLegacyKnowledgeCandidates
 } from './knowledge/legacy-knowledge-discovery'
-import { importLegacyKnowledge } from './knowledge/legacy-knowledge-import'
 
 const knowledgeEntry = lazyZodSchema(() =>
   z.strictObject({
@@ -87,23 +87,39 @@ export function registerTavroToolHandlers(
   codexAccounts: Pick<CodexAccountService, 'listAccounts'>,
   getSettings: () => GlobalSettings
 ): void {
-  let openingKnowledge: Promise<{ store: KnowledgeStore; path: string }> | undefined
+  let openingKnowledge: Promise<{ runtime: RustKnowledgeRuntime; path: string }> | undefined
   let openingStudio: Promise<{ studio: ImageStudio; apis: ImageApiStore }> | undefined
-  const knowledge = () =>
-    (openingKnowledge ??= openToolDatabase(profileDirectory, 'knowledge.sqlite')
-      .then(async ({ db, path }) => {
-        const store = new KnowledgeStore(db)
-        await autoImportLegacyKnowledgeIfEmpty(db, app.getPath('appData')).catch(
+  const knowledge = async (): Promise<{ runtime: RustKnowledgeRuntime; path: string }> => {
+    if (openingKnowledge) {
+      const existing = await openingKnowledge
+      if (existing.runtime.isAlive()) {
+        return existing
+      }
+      openingKnowledge = undefined
+    }
+    const created = privateToolDirectory(join(profileDirectory, 'tavro-tools'))
+      .then(async (root) => {
+        const path = join(root, 'knowledge.sqlite')
+        const runtime = new RustKnowledgeRuntime({
+          executable: resolveRustRuntimePath(),
+          database: path
+        })
+        await autoImportLegacyKnowledgeIfEmpty(runtime, root, app.getPath('appData')).catch(
           (error: unknown) => {
             console.warn('[tavro-tools] auto-import legacy knowledge skipped:', error)
           }
         )
-        return { store, path }
+        return { runtime, path }
       })
       .catch((error: unknown) => {
-        openingKnowledge = undefined
+        if (openingKnowledge === created) {
+          openingKnowledge = undefined
+        }
         throw error
-      }))
+      })
+    openingKnowledge = created
+    return created
+  }
   const studio = () =>
     (openingStudio ??= openToolDatabase(profileDirectory, 'image-studio.sqlite')
       .then(({ db, root }) => {
@@ -160,6 +176,10 @@ export function registerTavroToolHandlers(
         throw error
       }))
   app.on('will-quit', () => {
+    void openingKnowledge?.then(
+      ({ runtime }) => runtime.close(),
+      () => {}
+    )
     void openingStudio?.then(
       ({ studio }) => studio.shutdown(),
       () => {}
@@ -167,21 +187,21 @@ export function registerTavroToolHandlers(
   })
 
   handle('knowledgeSearch', async (_event, raw) =>
-    (await knowledge()).store.search(knowledgeSearchInput.parse(raw))
+    (await knowledge()).runtime.search(knowledgeSearchInput.parse(raw))
   )
   handle('knowledgeRead', async (_event, raw) =>
-    (await knowledge()).store.read(knowledgeCardId.parse(raw))
+    (await knowledge()).runtime.read(knowledgeCardId.parse(raw))
   )
   handle('knowledgeSave', async (_event, raw) =>
-    (await knowledge()).store.save(knowledgeSaveInput.parse(raw))
+    (await knowledge()).runtime.save(knowledgeSaveInput.parse(raw))
   )
   handle('knowledgeSource', async (_event, raw) => {
     const { cardId, entryId } = knowledgeEntry.parse(raw)
-    return (await knowledge()).store.source(cardId, entryId)
+    return (await knowledge()).runtime.source(cardId, entryId)
   })
   handle('knowledgeRevision', async (_event, raw) => {
     const { cardId, entryId } = knowledgeEntry.parse(raw)
-    return (await knowledge()).store.revision(cardId, entryId)
+    return (await knowledge()).runtime.revision(cardId, entryId)
   })
   handle('knowledgeImport', async (event) => {
     const candidates = await discoverLegacyKnowledgeCandidates(app.getPath('appData')).catch(
@@ -199,13 +219,7 @@ export function registerTavroToolHandlers(
     if (result.canceled || !result.filePaths[0]) {
       return null
     }
-    const { path } = await knowledge()
-    const target = new SyncDatabase(path, { fileMustExist: true, timeout: 0 })
-    try {
-      return await importLegacyKnowledge(result.filePaths[0], target)
-    } finally {
-      target.close()
-    }
+    return (await knowledge()).runtime.importLegacy(result.filePaths[0])
   })
 
   handle('imageApiProfiles', async () => (await studio()).apis.list())

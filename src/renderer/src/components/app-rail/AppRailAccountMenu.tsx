@@ -6,6 +6,7 @@ import { useAppStore } from '@/store/index'
 import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
 import type { TavroProfileCloudSummary } from '../../../../shared/tavro-profiles/tavro-profiles'
 import { normalizeProfileAvatarUrl } from '../../../../shared/tavro-profiles/profile-avatar-url'
+import { nativeChatShowsPixelCompanion } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { useTranslate } from '@/i18n/use-translate'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -57,6 +58,25 @@ function AccountAvatar({
   )
 }
 
+function TavroPetMenuIcon({ className }: { className?: string }): React.JSX.Element {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M12 3C8.5 3 6 8.5 6 14a6 6 0 0 0 12 0c0-5.5-2.5-11-6-11Z" />
+      <circle cx="9.8" cy="13.5" r="0.9" fill="currentColor" stroke="none" />
+      <circle cx="14.2" cy="13.5" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
 /** Account identity stays on the rail; Settings remains inside its menu. */
 export function AppRailAccountMenu({
   help,
@@ -79,6 +99,7 @@ export function AppRailAccountMenu({
     [signedIn, cloud, fallbackName]
   )
   const canSignIn = useAppStore((s) => s.tavroProfileAuthStatus?.configured === true)
+  const showTavroPet = useAppStore((s) => nativeChatShowsPixelCompanion(s.settings))
   const reconnect = useAppStore((s) => s.tavroProfileAuthStatus?.state === 'reconnect-required')
   const signingIn = useAppStore((s) => Boolean(s.tavroProfileSignInProgress))
   const settingsShortcut = useOptionalShortcutLabel('app.settings')
@@ -92,29 +113,31 @@ export function AppRailAccountMenu({
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [environmentOpen, setEnvironmentOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
-  const [appVersion, setAppVersion] = useState<string | null>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [checkPending, setCheckPending] = useState(false)
+  const checkingFromMenuRef = useRef(false)
   const updateStatus = useAppStore((s) => s.updateStatus)
-
+  const isCheckingUpdates = checkPending || updateStatus.state === 'checking'
   useEffect(() => {
-    let active = true
-    void window.api.updater
-      .getVersion()
-      .then((version) => {
-        if (active) {
-          setAppVersion(version)
-        }
-      })
-      .catch(() => {})
-    return () => {
-      active = false
+    if (!checkingFromMenuRef.current || checkPending || updateStatus.state === 'checking') {
+      return
     }
-  }, [])
-
-  const isCheckingUpdates = updateStatus.state === 'checking'
+    checkingFromMenuRef.current = false
+    setMenuOpen(false)
+  }, [checkPending, updateStatus.state])
   const handleCheckForUpdates = (): void => {
-    void window.api.updater.check().catch((error: unknown) => {
-      toast.error(error instanceof Error ? error.message : String(error))
-    })
+    if (isCheckingUpdates) {
+      return
+    }
+    checkingFromMenuRef.current = true
+    setCheckPending(true)
+    void window.api.updater
+      .check()
+      .catch((error: unknown) => {
+        checkingFromMenuRef.current = false
+        toast.error(error instanceof Error ? error.message : String(error))
+      })
+      .finally(() => setCheckPending(false))
   }
 
   const settingsLabel = t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')
@@ -147,9 +170,13 @@ export function AppRailAccountMenu({
     <>
       <DropdownMenu
         modal={false}
+        open={menuOpen}
         onOpenChange={(open) => {
+          setMenuOpen(open)
           if (open) {
             viewAtOpenRef.current = useAppStore.getState().activeView
+          } else {
+            checkingFromMenuRef.current = false
           }
         }}
       >
@@ -231,6 +258,19 @@ export function AppRailAccountMenu({
           ) : null}
           {account || canSignIn ? <DropdownMenuSeparator /> : null}
           <DropdownMenuItem
+            onSelect={() => {
+              void useAppStore
+                .getState()
+                .updateSettings({ nativeChatPixelCompanion: !showTavroPet })
+            }}
+          >
+            <TavroPetMenuIcon className="size-3.5" />
+            {showTavroPet
+              ? t('appRail.pet.hide', 'Hide Tavro Pet')
+              : t('appRail.pet.show', 'Show Tavro Pet')}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
             onSelect={onOpenSettings}
             aria-current={settingsActive ? 'page' : undefined}
           >
@@ -253,25 +293,12 @@ export function AppRailAccountMenu({
               handleCheckForUpdates()
             }}
           >
-            {isCheckingUpdates ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <RefreshCw className="size-3.5" />
-            )}
+            <RefreshCw className={isCheckingUpdates ? 'size-3.5 animate-spin' : 'size-3.5'} />
             <span className="flex-1 truncate">
               {isCheckingUpdates
                 ? t('appRail.updates.checking', '正在检查更新…')
-                : updateStatus.state === 'available'
-                  ? t('appRail.updates.availableShort', '发现新版本 v{{version}}', {
-                      version: updateStatus.version
-                    })
-                  : t('appRail.updates.check', '检查更新')}
+                : t('appRail.updates.check', '检查更新')}
             </span>
-            {appVersion && appVersion !== 'web' ? (
-              <span className="ml-2 font-mono text-[11px] text-muted-foreground">
-                v{appVersion}
-              </span>
-            ) : null}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {help.items}

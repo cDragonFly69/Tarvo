@@ -19,14 +19,14 @@ export type AgentDefaultSurface = 'chat' | 'terminal'
 
 export type NativeChatPixelCompanionCount = 1 | 2 | 5
 
-export const DEFAULT_NATIVE_CHAT_PIXEL_COMPANION_COUNT: NativeChatPixelCompanionCount = 5
+export const DEFAULT_NATIVE_CHAT_PIXEL_COMPANION_COUNT: NativeChatPixelCompanionCount = 1
 
 export type NativeChatGlobalSettings = {
   /** Optical composer and model-key materials; absent means on. */
   nativeChatOpticalEffects?: boolean
   /** Interactive composer companion; absent means on. */
   nativeChatPixelCompanion?: boolean
-  /** Number of interactive pets shown on the composer roof; absent means 5. */
+  /** Number of interactive pets shown on the composer roof; absent means 1. */
   nativeChatPixelCompanionCount?: NativeChatPixelCompanionCount
   /** Unlisted agents follow this default; absent means terminal. */
   agentDefaultSurface?: AgentDefaultSurface

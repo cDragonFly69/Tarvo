@@ -1,10 +1,11 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useContext, useMemo } from 'react'
 import type {
   NativeChatBlock,
   NativeChatToolCallBlock
 } from '../../../../../../shared/native-chat/native-chat-types'
 import { NativeChatDiffCard } from '../diffs/NativeChatDiffCard'
 import { NativeChatTaskList } from '../tasks/NativeChatTaskList'
+import { NativeChatTurnTaskSummaryContext } from '../tasks/native-chat-turn-task-summary-context'
 import { NativeChatToolLine } from '../lines/NativeChatToolLine'
 import type { NativeChatDiffReveal } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import type { NativeChatToolRunAsides } from './NativeChatToolRun'
@@ -33,6 +34,7 @@ export function NativeChatToolRunMemberList({
   onRevealDiff?: (element: HTMLElement) => void
   disclosureId?: string
 }): React.JSX.Element {
+  const taskListInSummary = useContext(NativeChatTurnTaskSummaryContext)
   // One flat keyed row list with or without asides, so a row gaining its first never remounts a line.
   const rows = useMemo(
     () =>
@@ -40,10 +42,11 @@ export function NativeChatToolRunMemberList({
         blocks,
         headerBlocks,
         asides,
+        taskListInSummary,
         previousTodoWrite,
         previousUpdatePlan
       }),
-    [asides, blocks, headerBlocks, previousTodoWrite, previousUpdatePlan]
+    [asides, blocks, headerBlocks, taskListInSummary, previousTodoWrite, previousUpdatePlan]
   )
 
   const renderRow = useCallback(

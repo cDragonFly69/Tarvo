@@ -1,0 +1,220 @@
+{
+  "cases": [
+    {
+      "name": "codex-sessions-10k",
+      "events": 10000,
+      "sessions": 100,
+      "provider": "codex",
+      "projection": "sessions",
+      "summary": {
+        "typescript": {
+          "medianElapsedMs": 57.733959052711725,
+          "minElapsedMs": 53.94633300602436,
+          "maxElapsedMs": 60.10595802217722,
+          "medianPeakRssBytes": 61112320
+        },
+        "rust": {
+          "medianElapsedMs": 23.931500036269426,
+          "minElapsedMs": 23.00054207444191,
+          "maxElapsedMs": 34.499541856348515,
+          "medianPeakRssBytes": 10518528
+        }
+      },
+      "comparison": {
+        "timeReductionPercent": 58.54865935242772,
+        "speedup": 2.412467207037291,
+        "rssReductionPercent": 82.78820375335121
+      },
+      "fullOutputEquivalent": true
+    },
+    {
+      "name": "codex-sessions-100k",
+      "events": 100000,
+      "sessions": 100,
+      "provider": "codex",
+      "projection": "sessions",
+      "summary": {
+        "typescript": {
+          "medianElapsedMs": 184.0642080642283,
+          "minElapsedMs": 172.5237499922514,
+          "maxElapsedMs": 195.2949999831617,
+          "medianPeakRssBytes": 65273856
+        },
+        "rust": {
+          "medianElapsedMs": 155.58129223063588,
+          "minElapsedMs": 143.98770919069648,
+          "maxElapsedMs": 169.69029186293483,
+          "medianPeakRssBytes": 10551296
+        }
+      },
+      "comparison": {
+        "timeReductionPercent": 15.474445647604362,
+        "speedup": 1.1830741692990243,
+        "rssReductionPercent": 83.83534136546184
+      },
+      "fullOutputEquivalent": true
+    },
+    {
+      "name": "codex-sessions-1m",
+      "events": 1000000,
+      "sessions": 100,
+      "provider": "codex",
+      "projection": "sessions",
+      "summary": {
+        "typescript": {
+          "medianElapsedMs": 1451.3328750617802,
+          "minElapsedMs": 1330.1203749142587,
+          "maxElapsedMs": 1552.9129998758435,
+          "medianPeakRssBytes": 73056256
+        },
+        "rust": {
+          "medianElapsedMs": 1394.6593329310417,
+          "minElapsedMs": 1318.905457854271,
+          "maxElapsedMs": 2721.8292080797255,
+          "medianPeakRssBytes": 10502144
+        }
+      },
+      "comparison": {
+        "timeReductionPercent": 3.9049306402796136,
+        "speedup": 1.0406361186510202,
+        "rssReductionPercent": 85.62457950213052
+      },
+      "fullOutputEquivalent": true
+    },
+    {
+      "name": "codex-daily-100k",
+      "events": 100000,
+      "sessions": 100,
+      "provider": "codex",
+      "projection": "daily",
+      "summary": {
+        "typescript": {
+          "medianElapsedMs": 157.4834999628365,
+          "minElapsedMs": 134.5899160951376,
+          "maxElapsedMs": 203.29100033268332,
+          "medianPeakRssBytes": 60801024
+        },
+        "rust": {
+          "medianElapsedMs": 134.54370805993676,
+          "minElapsedMs": 132.6473751105368,
+          "maxElapsedMs": 179.99008437618613,
+          "medianPeakRssBytes": 7077888
+        }
+      },
+      "comparison": {
+        "timeReductionPercent": 14.566473254857272,
+        "speedup": 1.1705006665393858,
+        "rssReductionPercent": 88.3589329021827
+      },
+      "fullOutputEquivalent": true
+    },
+    {
+      "name": "codex-retained-100k",
+      "events": 100000,
+      "sessions": 100,
+      "provider": "codex",
+      "projection": "retained",
+      "summary": {
+        "typescript": {
+          "medianElapsedMs": 288.6775420047343,
+          "minElapsedMs": 272.3375828936696,
+          "maxElapsedMs": 301.4307082630694,
+          "medianPeakRssBytes": 348241920
+        },
+        "rust": {
+          "medianElapsedMs": 459.8921248689294,
+          "minElapsedMs": 425.0716660171747,
+          "maxElapsedMs": 546.763583086431,
+          "medianPeakRssBytes": 437780480
+        }
+      },
+      "comparison": {
+        "timeReductionPercent": -59.30997668720182,
+        "speedup": 0.6277070782349409,
+        "rssReductionPercent": -25.71159727123029
+      },
+      "fullOutputEquivalent": true
+    },
+    {
+      "name": "codex-many-sessions-100k",
+      "events": 100000,
+      "sessions": 10000,
+      "provider": "codex",
+      "projection": "sessions",
+      "summary": {
+        "typescript": {
+          "medianElapsedMs": 296.2160003371537,
+          "minElapsedMs": 269.24708439037204,
+          "maxElapsedMs": 317.61599984019995,
+          "medianPeakRssBytes": 294879232
+        },
+        "rust": {
+          "medianElapsedMs": 327.4016664363444,
+          "minElapsedMs": 318.277542013675,
+          "maxElapsedMs": 400.74716601520777,
+          "medianPeakRssBytes": 327319552
+        }
+      },
+      "comparison": {
+        "timeReductionPercent": -10.528015388667434,
+        "speedup": 0.9047479921570465,
+        "rssReductionPercent": -11.001222358039776
+      },
+      "fullOutputEquivalent": true
+    },
+    {
+      "name": "opencode-sessions-100k",
+      "events": 100000,
+      "sessions": 100,
+      "provider": "opencode",
+      "projection": "sessions",
+      "summary": {
+        "typescript": {
+          "medianElapsedMs": 177.11162520572543,
+          "minElapsedMs": 167.71866660565138,
+          "maxElapsedMs": 190.96074998378754,
+          "medianPeakRssBytes": 65421312
+        },
+        "rust": {
+          "medianElapsedMs": 121.99608329683542,
+          "minElapsedMs": 116.7895826511085,
+          "maxElapsedMs": 176.9429580308497,
+          "medianPeakRssBytes": 9879552
+        }
+      },
+      "comparison": {
+        "timeReductionPercent": 31.11909895517593,
+        "speedup": 1.4517812409992321,
+        "rssReductionPercent": 84.89857250187829
+      },
+      "fullOutputEquivalent": true
+    },
+    {
+      "name": "muse-sessions-100k",
+      "events": 100000,
+      "sessions": 100,
+      "provider": "muse",
+      "projection": "sessions",
+      "summary": {
+        "typescript": {
+          "medianElapsedMs": 150.17224987968802,
+          "minElapsedMs": 144.75245913490653,
+          "maxElapsedMs": 157.05620823428035,
+          "medianPeakRssBytes": 64503808
+        },
+        "rust": {
+          "medianElapsedMs": 88.60166603699327,
+          "minElapsedMs": 87.35491707921028,
+          "maxElapsedMs": 89.38512485474348,
+          "medianPeakRssBytes": 9764864
+        }
+      },
+      "comparison": {
+        "timeReductionPercent": 40.99997429087108,
+        "speedup": 1.6949145156817662,
+        "rssReductionPercent": 84.86156972313945
+      },
+      "fullOutputEquivalent": true
+    }
+  ]
+}

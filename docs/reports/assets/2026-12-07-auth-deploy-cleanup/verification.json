@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "scope": "Auth deployment artifact retention; isolated local Docker verification, no production cleanup",
+  "head": "972794430564d141f0a714001d9f06db35613d0b",
+  "policy": {
+    "successful_versions": 2,
+    "backup_sets": 3,
+    "build_cache": "per-attempt docker-container builder removed on success and failure",
+    "excluded": [
+      "external images",
+      "unowned legacy images and global caches",
+      "account and certificate volumes",
+      "other projects"
+    ]
+  },
+  "checks": [
+    {
+      "command": "timeout 60 python3 -B cloud/deploy/auth/deploy-test.py",
+      "exit_code": 0,
+      "passed": 7
+    },
+    {
+      "command": "timeout 240 python3 -B cloud/deploy/auth/deploy-artifacts-smoke.py",
+      "exit_code": 0
+    },
+    {
+      "command": "timeout 900 python3 -B cloud/deploy/auth/deploy-smoke.py",
+      "exit_code": 0
+    },
+    {
+      "command": "timeout 240 python3 -B cloud/deploy/auth/deploy-smoke.py tavro-auth:deployment-check-20261206",
+      "exit_code": 0
+    },
+    {
+      "command": "Python ast.parse; bash -n deploy.sh; shellcheck deploy.sh; git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "results": {
+    "artifact_cleanup": [
+      "PASS: old and failed images/snapshots removed; current and previous success retained; stopped-container references protected and retried",
+      "PASS: build success and failure both remove isolated builder and its cache volume",
+      "PASS: moved or foreign-owned tags are rejected without deleting their image or snapshot",
+      "CLEANUP: test images, stopped containers, builders, cache volumes and source snapshots removed"
+    ],
+    "complete_build": [
+      "PASS: initial deployment, repeat configuration, literal credentials, valid database and key backup, approval persistence, invalid-config rejection with old service healthy, foreign-resource and missing-key rejection",
+      "PASS: successful deployment triggers backup retention; latest 3 complete backups and active credentials remain",
+      "CLEANUP: isolated deployment containers, network, volume and temporary configuration removed"
+    ],
+    "existing_image_deployment": [
+      "PASS: initial deployment, repeat configuration, literal credentials, valid database and key backup, approval persistence, invalid-config rejection with old service healthy, foreign-resource and missing-key rejection",
+      "PASS: successful deployment triggers backup retention; latest 3 complete backups and active credentials remain",
+      "CLEANUP: isolated deployment containers, network, volume and temporary configuration removed"
+    ]
+  },
+  "expected_failures": [
+    "missing COPY input proves failed-build cache removal",
+    "invalid HTTP origin preserves old healthy service",
+    "missing credentials and foreign-resource takeover refused",
+    "moved image tag rejected without deletion"
+  ],
+  "temporary_logs": {
+    "artifact_cleanup": "/private/tmp/tavro-artifact-cleanup-smoke.txt",
+    "complete_build": "/private/tmp/tavro-auth-isolated-build-smoke.txt",
+    "existing_image_deployment": "/private/tmp/tavro-deploy-retention-smoke.txt",
+    "shared_gate": "/private/tmp/tavro-auth-cleanup-gate.txt"
+  },
+  "sha256": {
+    "cloud/deploy/auth/deploy-artifacts.py": "626bead8ed5a8e1372eb247f5649786424422bb391a4d28cdb0c27137f6ed9ee",
+    "cloud/deploy/auth/deploy-artifacts-smoke.py": "392b1dc0bc48df786c82e17d59be68932db761edcece549f2139e89615e9b2b8",
+    "cloud/deploy/auth/deploy.py": "df42e2517b280b7754542454907cac89f16f5a297c23960463c7a384a7afbecb",
+    "cloud/deploy/auth/deploy-source.py": "e282eb1f8d327179a0d3086268bb64b3d79a0f576504506e0d4b3078028756a0",
+    "cloud/deploy/auth/deploy-test.py": "439d3837b7c368ead0276abc782ddd07ae34352352ef53ec34541d0e197dec32",
+    "cloud/deploy/auth/deploy-smoke.py": "f7ea42cd218cbdc631fa8c9e417329c907ca4ce2d659536fd2daa09d70912879",
+    ".github/workflows/cloud-verify.yml": "ba72911e9e7e0efe4a6d722f849337ab1a1f193f9b7b7712673823129812d1e0"
+  },
+  "shared_workspace_gate": {
+    "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1",
+    "exit_code": 1,
+    "changed_files": 99,
+    "selected": 42,
+    "passed": 16,
+    "failed": 26,
+    "elapsed_seconds": 61.3,
+    "failure_summary": [
+      "✗ format (0.1s)",
+      "✗ oxlint (0.2s)",
+      "✗ agent-status-map-ratchet (2.6s)",
+      "✗ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals) (4.5s)",
+      "✗ daemon-blocking-call-ratchet (1.8s)",
+      "✗ changed-code quality (7.0s)",
+      "✗ focus-read-ratchet (4.0s)",
+      "✗ layout-writer-ratchets (3.8s)",
+      "✗ legacy-relay-fence-ratchet (4.9s)",
+      "✗ unit tests (22.3s)",
+      "✗ main-blocking-api-ratchet (12.3s)",
+      "✗ main-sync-fs-ratchet (8.1s)",
+      "✗ max-lines-ratchet (1.4s)",
+      "✗ recurring-timer-ratchet (1.5s)",
+      "✗ main-sync-spawn-ratchet (4.0s)",
+      "✗ repo-host-read-ratchet (1.4s)",
+      "✗ workspace-record-read-ratchet (1.0s)",
+      "✗ zod-prefer-lazy-ratchet (1.5s)",
+      "✗ localization coverage (3.6s)",
+      "✗ main-blocking-helper-ratchet (24.8s)",
+      "✗ test file runners (1.7s)",
+      "✗ localization catalogs (9.6s)",
+      "✗ dead design-system classes (3.3s)",
+      "✗ import boundaries (8.4s)",
+      "✗ react-compiler-compat-ratchet (30.4s)",
+      "✗ localization extraction (22.4s)",
+      "✗ 26 of 42 check(s) failed in 61.3s: format, oxlint, agent-status-map-ratchet, typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals), daemon-blocking-call-ratchet, changed-code quality, focus-read-ratchet, layout-writer-ratchets, legacy-relay-fence-ratchet, unit tests, main-blocking-api-ratchet, main-sync-fs-ratchet, max-lines-ratchet, recurring-timer-ratchet, main-sync-spawn-ratchet, repo-host-read-ratchet, workspace-record-read-ratchet, zod-prefer-lazy-ratchet, localization coverage, main-blocking-helper-ratchet, test file runners, localization catalogs, dead design-system classes, import boundaries, react-compiler-compat-ratchet, localization extraction"
+    ],
+    "scope": "Concurrent desktop changes and existing desktop baseline checks; no cloud/deploy/auth or deployment report diagnostic",
+    "examples": [
+      "src/main/updater/lifecycle/updater-requested-install.test.ts: curly/style",
+      "src/renderer/src/components/dravion-tools/DravionToolsNavigation.tsx: missing dravionTools property",
+      "src/renderer/src/components/maintenance/update-card/UpdateCard.tsx: hasStartedDownload missing",
+      "updater policy and install tests",
+      "desktop localization and ratchet baselines"
+    ]
+  },
+  "post_test_inventory": {
+    "test_containers_volumes_networks": 0,
+    "test_builders": 0,
+    "test_images": 0,
+    "other_builder_preserved": "pipimeow-publisher",
+    "preexisting_tavro_tags_preserved": ["deployment-check-20261206", "20261207055854-28dea1"]
+  }
+}

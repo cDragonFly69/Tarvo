@@ -1,0 +1,14 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json
+src/renderer/src/components/dravion-tools/DravionToolsNavigation.tsx(12,27): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/dravion-tools/ImageApiSettings.tsx(84,21): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/dravion-tools/ImageApiSettings.tsx(105,37): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/dravion-tools/ImageApiSettings.tsx(136,24): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/dravion-tools/ImageStudioPage.tsx(35,27): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/dravion-tools/ImageStudioPage.tsx(37,50): error TS2551: Property 'closeDravionToolsPage' does not exist on type 'AppState'. Did you mean 'closeTavroToolsPage'?
+src/renderer/src/components/dravion-tools/ImageStudioResults.tsx(25,30): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/dravion-tools/KnowledgePage.tsx(38,27): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/dravion-tools/KnowledgePage.tsx(40,50): error TS2551: Property 'closeDravionToolsPage' does not exist on type 'AppState'. Did you mean 'closeTavroToolsPage'?
+src/renderer/src/components/dravion-tools/KnowledgeReading.tsx(56,30): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/sidebar/workspace-card/activity/worktree-card-compact-agent-row.tsx(222,43): error TS2559: Type 'TerminalTab' has no properties in common with type '{ contentType?: string | undefined; entityId?: string | undefined; }'.
+tsrs config/tsconfig.tc.web.json exited with code 2
+[ELIFECYCLE] Command failed with exit code 1.

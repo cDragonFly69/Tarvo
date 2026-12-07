@@ -3,6 +3,24 @@ import { MCP_SERVER_CATALOG } from '../../../../../shared/mcp-servers/mcp-server
 import { McpServersCatalog } from './McpServersCatalog'
 import { McpServersAddDialog } from './McpServersAddDialog'
 
+export const agyFast = defineFixture({
+  width: 720,
+  render: () => (
+    <div className="bg-background p-6">
+      <McpServersCatalog
+        view="all"
+        query="agy-fast"
+        entries={MCP_SERVER_CATALOG}
+        servers={[]}
+        onAdd={() => {}}
+        onCustom={() => {}}
+        onManage={() => {}}
+        noMatch={null}
+      />
+    </div>
+  )
+})
+
 export const cuaDriver = defineFixture({
   width: 720,
   render: () => (

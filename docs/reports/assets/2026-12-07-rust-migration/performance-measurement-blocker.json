@@ -1,0 +1,11 @@
+{
+  "command": [
+    "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin/node",
+    "/private/tmp/tavro-rust/scripts/benchmark-node-usage.cjs",
+    "/private/tmp/tavro-rust/target/verification/benchmark-events.jsonl",
+    "sessions",
+    "1796601600000"
+  ],
+  "exitCode": 1,
+  "stderr": "        0.21 real         0.18 user         0.01 sys\ntime: sysctl kern.clockrate: Operation not permitted\n"
+}

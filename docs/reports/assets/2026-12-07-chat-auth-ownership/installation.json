@@ -1,0 +1,22 @@
+{
+  "app": "/Applications/Tavro.app",
+  "shortcut": "/Users/dragonfly/Desktop/Tavro.app",
+  "oldVersion": "1.4.215-local.1796628291000.972794430564",
+  "oldAppAsarSha256": "2a9d210b7d758b554886e439df4618521d854a4d75abe0ad4ec7e2489e5c51cb",
+  "version": "1.4.215-local.1796630593199.972794430564",
+  "appAsarSha256": "caa1895b2230c0c323945cdefa88d6ff34831290eb88e7a09a6fa3e25255c5b6",
+  "replaced": true,
+  "opened": false,
+  "previousPids": [70669],
+  "quitRequested": [
+    {
+      "executable": "/Applications/Tavro.app/Contents/MacOS/Tavro",
+      "normalQuitRequested": true,
+      "pid": 70669,
+      "visibleWindows": 1
+    }
+  ],
+  "oldProcessExited": true,
+  "previousBundleRetainedAt": "/Users/dragonfly/codeproject/Tavro/.dravion/chat-auth-ownership/previous-Tavro.app",
+  "reopenRequired": true
+}

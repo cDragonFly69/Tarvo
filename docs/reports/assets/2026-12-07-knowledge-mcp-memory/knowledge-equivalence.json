@@ -1,0 +1,157 @@
+{
+  "cases": 26,
+  "checks": [
+    {
+      "operation": "search",
+      "query": "",
+      "type": null,
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "",
+      "type": "note",
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "",
+      "type": "project",
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "知识",
+      "type": null,
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "知识",
+      "type": "note",
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "知识",
+      "type": "project",
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "project",
+      "type": null,
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "project",
+      "type": "note",
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "project",
+      "type": "project",
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "résumé",
+      "type": null,
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "résumé",
+      "type": "note",
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "résumé",
+      "type": "project",
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "body project",
+      "type": null,
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "body project",
+      "type": "note",
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "body project",
+      "type": "project",
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "not-present",
+      "type": null,
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "not-present",
+      "type": "note",
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "not-present",
+      "type": "project",
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "　知识　",
+      "type": null,
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "　知识　",
+      "type": "note",
+      "equal": true
+    },
+    {
+      "operation": "search",
+      "query": "　知识　",
+      "type": "project",
+      "equal": true
+    },
+    {
+      "operation": "read-source-history",
+      "id": "card-000",
+      "equal": true
+    },
+    {
+      "operation": "read-source-history",
+      "id": "card-032",
+      "equal": true
+    },
+    {
+      "operation": "read-source-history",
+      "id": "card-064",
+      "equal": true
+    },
+    {
+      "operation": "Rust write read by original TypeScript store",
+      "equal": true
+    },
+    {
+      "operation": "TypeScript write read by Rust with cache invalidation",
+      "equal": true
+    }
+  ],
+  "passed": true,
+  "syntheticDatabaseOnly": true,
+  "originalProductionCode": true
+}

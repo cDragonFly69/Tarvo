@@ -50,7 +50,8 @@ export function usageLimitEndedTurn(
     (state === 'completed' || state === 'interrupted') &&
     limit !== null &&
     (verdict === 'failure' ||
-      (limit.reserve === true && (verdict === 'cancellation' || verdict === 'interruption')))
+      (limit.reserve === true &&
+        (verdict === 'cancellation' || verdict === 'interruption' || verdict === 'success')))
   )
 }
 

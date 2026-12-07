@@ -1,4 +1,15 @@
 {
+  "compactionAdvice": {
+    "compact": "Compact",
+    "notNow": "Not now",
+    "retry": "Retry",
+    "pending": "Compacting context…",
+    "failed": "Could not confirm context compaction.",
+    "automatic": "Context has reached {{percent}}% of the reported auto-compaction threshold. Compact early?",
+    "window": "Context uses {{percent}}% of its window. Compact before continuing?",
+    "growth": "Context is growing quickly and may reach its limit on another similar turn. Compact before continuing?",
+    "estimated": "Estimate from the last request: {{text}}"
+  },
   "opticalAppearance": {
     "effects": "Optical chat effects",
     "companion": "Pixel companion",
@@ -91,6 +102,9 @@
       "logTime": "Time",
       "logProvider": "Provider",
       "logSourceAccount": "Source / Account",
+      "logCurrentAccount": "Current: {{account}}",
+      "logAccountUnrecorded": "Account not recorded",
+      "logAccountsFailed": "Current accounts could not be read: {{providers}}.",
       "logSession": "Session",
       "logModel": "Model",
       "logInput": "Uncached input",
@@ -589,12 +603,24 @@
     "latestBadge": "Latest",
     "thinkingTitle": "Thinking Level (Thinking)",
     "selectProvider": "Select Provider",
+    "sourceCategories": "Provider categories",
+    "sourceCategoryAccounts": "Accounts",
+    "sourceCategoryAccountsFull": "Signed-in & subscription accounts",
+    "sourceCategoryCcsOther": "CCS API",
+    "sourceCategoryCcsOtherFull": "Other CC Switch API providers",
     "manageProviders": "Manage providers",
     "providerAvailable": "Available",
     "providerUnavailable": "Unavailable",
+    "providerRefreshFailed": "Refresh failed",
     "modelCount": "{{count}} models",
     "quotaFiveHour": "5h",
     "quotaWeekly": "Weekly",
+    "quotaRemainingShort": "{{percent}}% left",
+    "quotaLowShort": "{{percent}}% left",
+    "quotaResetsIn": "resets {{duration}}",
+    "quotaApiBadge": "API key",
+    "quotaNoWindowCap": "No window cap",
+    "quotaApiTooltip": "Direct API key route — no subscription window cap.",
     "brandShort": {
       "all": "All",
       "other": "Other"
@@ -1000,7 +1026,8 @@
       "done": "Done",
       "failed": "Failed",
       "unconfirmed": "Check",
-      "unread": "Unread"
+      "unread": "Unread",
+      "draft": "Draft"
     }
   },
   "app": {
@@ -7639,6 +7666,10 @@
         }
       },
       "skills": {
+        "FeaturedSkillCatalog": {
+          "description": "Design polished web interfaces with layout, typography, color, and motion.",
+          "usageHint": "Type / in chat ($ for Codex), select gemini-frontend-design, then describe your design."
+        },
         "SkillsPage": {
           "cb142070b4": "Refresh",
           "a68dee6a32": "Search skills",
@@ -23427,6 +23458,11 @@
         "copyTruncated": "Copied text was shortened to fit {{count}} characters.",
         "copyFailed": "Couldn't copy the error.",
         "cancelAt": "Don't continue at {{time}}",
+        "dontContinueAfterReset": "Don't continue after reset",
+        "autoContinueAfterReset": "Auto-continue after reset",
+        "wontAutoContinueShort": "Will not auto-continue after reset",
+        "autoContinueDisabledToast": "Auto-continue is off. This task will not resume automatically after quota resets.",
+        "autoContinueEnabledToast": "Auto-continue is on. This task will resume automatically after quota resets.",
         "wontContinue": "Won't continue automatically",
         "autoContinueSettings": "Auto-continue settings",
         "hideDetails": "Hide details",
@@ -31087,6 +31123,7 @@
         "gitlab": "Read and update issues and merge requests",
         "context7": "Current docs and examples for code libraries",
         "cua-driver": "Desktop and browser control; install Cua Driver on this host first",
+        "agy-fast": "Batched search, atomic edits and concurrent checks. Requires Node.js 20 or later.",
         "atlassian": "Jira issues and Confluence pages",
         "notion": "Search, read and edit pages",
         "stripe": "Look up payments, customers and subscriptions",
@@ -32336,7 +32373,11 @@
     "customize": "Customize",
     "pageRegion": "Page",
     "account": "Account",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "pet": {
+      "hide": "Hide Tavro Pet",
+      "show": "Show Tavro Pet"
+    }
   },
   "chats": {
     "delete": {

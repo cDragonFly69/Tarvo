@@ -34,11 +34,11 @@ function slotDrawsAfterTranscript(slot: NativeChatTranscriptSlot): boolean {
   )
 }
 
-/** Whether the row draws something after its message: a turn bar, a diff rollup or a PR card. */
+/** Promptless turns draw their summaries before the message; PR cards still follow it. */
 function slotDrawsAfterMessage(slot: NativeChatMessageSlot): boolean {
   return (
-    (slot.status !== undefined && slot.statusAbove !== true) ||
-    slot.turnDiff !== undefined ||
+    (slot.statusAbove !== true &&
+      (slot.status !== undefined || slot.turnDiff !== undefined || slot.turnTasks !== undefined)) ||
     slot.openedPullRequests !== undefined
   )
 }

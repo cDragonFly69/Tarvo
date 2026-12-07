@@ -2,7 +2,7 @@ import type {
   BundledSkillInstallResult,
   BundledSkillPlan
 } from '../../../shared/skills/bundled/bundled-skill-plan'
-import { BUNDLED_SKILL_SOURCES } from './bundled-skill-sources'
+import { BUNDLED_SKILL_SOURCES, type BundledSkillSource } from './bundled-skill-sources'
 import {
   autoUpdateBundledSkills,
   executeBundledSkillPlan,
@@ -13,6 +13,12 @@ import { buildBundledSkillPlan } from './bundled-skill-plan'
 
 export type BundledSkillServiceInput = Omit<BundledSkillExecuteInput, 'filesystem' | 'sources'> &
   Partial<Pick<BundledSkillExecuteInput, 'filesystem' | 'sources'>>
+
+export type BundledSkillInstallChoice = Pick<BundledSkillSource, 'name' | 'aliases'>
+
+export function bundledSkillInstallChoices(): readonly BundledSkillInstallChoice[] {
+  return BUNDLED_SKILL_SOURCES.map(({ name, aliases }) => ({ name, aliases }))
+}
 
 function withDefaults(input: BundledSkillServiceInput): BundledSkillExecuteInput {
   return {

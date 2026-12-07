@@ -1,0 +1,92 @@
+使用日志宽度与账号显示：最终增量门禁摘录
+日期：2026-12-07（Asia/Shanghai）
+命令：TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1 --maxWorkers=2
+退出码：1；默认沙箱执行，未超时。每个测试进程硬超时 60 秒。
+完整临时输出：/private/tmp/tavro-usage-log-gate-delivery.txt（随临时目录清理）
+完整输出 SHA-256：935edfba3d48d437b18a62b57e7573b7a4decb8bd0ebbda63c094d5fc1994dbe
+
+check:changed: 254 changed file(s) since HEAD (9727944305); running 46 check(s).
+✗ format (0.1s)
+✗ oxlint (0.3s)
+✗ agent-status-map-ratchet (2.3s)
+✗ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals) (11.2s)
+✗ changed-code quality (11.3s)
+✗ daemon-blocking-call-ratchet (1.2s)
+✗ focus-read-ratchet (5.4s)
+✗ flaky-test-pattern-ratchet (6.7s)
+✗ unit tests (19.2s)
+ Test Files  5 failed | 15 passed (20)
+      Tests  7 failed | 63 passed (70)
+   Duration  11.20s (transform 60%, import 20%, tests 18%, setup 2%)
+✗ layout-writer-ratchets (3.7s)
+✗ legacy-relay-fence-ratchet (5.9s)
+✗ main-sync-fs-ratchet (10.8s)
+✗ main-sync-spawn-ratchet (7.3s)
+✗ max-lines-ratchet (1.9s)
+✗ main-blocking-api-ratchet (14.7s)
+✗ recurring-timer-ratchet (1.8s)
+✗ repo-host-read-ratchet (1.3s)
+✗ workspace-record-read-ratchet (0.9s)
+✗ zod-prefer-lazy-ratchet (1.6s)
+✗ localization coverage (5.1s)
+✗ main-blocking-helper-ratchet (29.0s)
+✗ localization catalogs (10.0s)
+✗ test file runners (5.0s)
+✗ dead design-system classes (2.8s)
+✗ import boundaries (8.2s)
+✗ react-compiler-compat-ratchet (31.1s)
+✗ localization extraction (21.2s)
+✗ 27 of 46 check(s) failed in 69.6s: format, oxlint, agent-status-map-ratchet, typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals), changed-code quality, daemon-blocking-call-ratchet, focus-read-ratchet, flaky-test-pattern-ratchet, unit tests, layout-writer-ratchets, legacy-relay-fence-ratchet, main-sync-fs-ratchet, main-sync-spawn-ratchet, max-lines-ratchet, main-blocking-api-ratchet, recurring-timer-ratchet, repo-host-read-ratchet, workspace-record-read-ratchet, zod-prefer-lazy-ratchet, localization coverage, main-blocking-helper-ratchet, localization catalogs, test file runners, dead design-system classes, import boundaries, react-compiler-compat-ratchet, localization extraction
+
+类型、失败测试及本轮文件相关诊断：
+src/renderer/src/components/dravion-tools/DravionToolsNavigation.tsx(12,27): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/dravion-tools/ImageApiSettings.tsx(84,21): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/dravion-tools/ImageApiSettings.tsx(105,37): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/dravion-tools/ImageApiSettings.tsx(136,24): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/dravion-tools/ImageStudioPage.tsx(35,27): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/dravion-tools/ImageStudioPage.tsx(37,50): error TS2551: Property 'closeDravionToolsPage' does not exist on type 'AppState'. Did you mean 'closeTavroToolsPage'?
+src/renderer/src/components/dravion-tools/ImageStudioResults.tsx(25,30): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/dravion-tools/KnowledgePage.tsx(38,27): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/dravion-tools/KnowledgePage.tsx(40,50): error TS2551: Property 'closeDravionToolsPage' does not exist on type 'AppState'. Did you mean 'closeTavroToolsPage'?
+src/renderer/src/components/dravion-tools/KnowledgeReading.tsx(56,30): error TS2339: Property 'dravionTools' does not exist on type 'PreloadApi'.
+src/renderer/src/components/sidebar/workspace-card/activity/worktree-card-compact-agent-row.tsx(222,43): error TS2559: Type 'TerminalTab' has no properties in common with type '{ contentType?: string | undefined; entityId?: string | undefined; }'.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:382 shadcn(no-restyle): "rounded-none" is not allowed on <DialogContent>: <DialogContent> owns its shape. Add a variant in src/renderer/src/components/ui/dialog.tsx only if the design explicitly calls for this treatment. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:382 shadcn(no-restyle): "border-0" is not allowed on <DialogContent>: <DialogContent> owns its shape. Add a variant in src/renderer/src/components/ui/dialog.tsx only if the design explicitly calls for this treatment. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:382 shadcn(no-restyle): "bg-background" is not allowed on <DialogContent>: <DialogContent> owns its color. Add a variant in src/renderer/src/components/ui/dialog.tsx only if the design explicitly calls for this treatment. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:382 shadcn(no-restyle): "shadow-none" is not allowed on <DialogContent>: <DialogContent> owns its effects. Add a variant in src/renderer/src/components/ui/dialog.tsx only if the design explicitly calls for this treatment. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:382 shadcn(no-restyle): "sm:rounded-2xl" is not allowed on <DialogContent>: <DialogContent> owns its shape. Add a variant in src/renderer/src/components/ui/dialog.tsx only if the design explicitly calls for this treatment. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:382 shadcn(no-restyle): "sm:border" is not allowed on <DialogContent>: <DialogContent> owns its shape. Add a variant in src/renderer/src/components/ui/dialog.tsx only if the design explicitly calls for this treatment. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:382 shadcn(no-restyle): "sm:border-border" is not allowed on <DialogContent>: <DialogContent> owns its color. Add a variant in src/renderer/src/components/ui/dialog.tsx only if the design explicitly calls for this treatment. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:382 shadcn(no-restyle): "sm:shadow-2xl/40" is not allowed on <DialogContent>: <DialogContent> owns its effects. Add a variant in src/renderer/src/components/ui/dialog.tsx only if the design explicitly calls for this treatment. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:382 shadcn(no-restyle): "dark:sm:border-border" is not allowed on <DialogContent>: <DialogContent> owns its color. Add a variant in src/renderer/src/components/ui/dialog.tsx only if the design explicitly calls for this treatment. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:382 shadcn(no-restyle): "dark:sm:shadow-2xl/40" is not allowed on <DialogContent>: <DialogContent> owns its effects. Add a variant in src/renderer/src/components/ui/dialog.tsx only if the design explicitly calls for this treatment. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+ FAIL  |node-runtime| src/main/cc-switch/protocol/model-gemini-protocol.test.ts > lists, resolves, catalogs, and bridges CC Switch gemini providers through Anthropic protocol
+Error: listen EPERM: operation not permitted 127.0.0.1
+ FAIL  |bun-shared| src/main/cc-switch/cc-switch-protocol-replay.test.ts > keeps signed reasoning recoverable after bridge restart and refuses replay in another model before contacting the provider
+ FAIL  |bun-shared| src/main/cc-switch/cc-switch-protocol-replay.test.ts > never publishes a success terminal or signed reference when replay storage cannot be persisted
+ FAIL  |bun-shared| src/main/cc-switch/cc-switch-protocol-bridge.test.ts > keeps provider credentials behind an authenticated loopback route and rejects browser origins and forged hosts
+ FAIL  |bun-shared| src/main/cc-switch/cc-switch-protocol-bridge.test.ts > refuses credential redirects and aborts upstream when the native client disconnects
+ FAIL  |bun-shared| src/main/updater/lifecycle/dravion-updater-policy.test.ts > blocks publisher release checks and installation in packaged Tavro
+ FAIL  |bun-shared| src/main/updater/lifecycle/tavro-updater-policy.test.ts > blocks publisher release checks and installation in packaged Tavro
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:147:17: error shadcn(no-unknown-classes): "t3-usage-icon-button" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:265:21: error shadcn(no-unknown-classes): "t3-usage-icon-button" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+src/renderer/src/components/stats/t3-code/T3UsageModal.tsx:376:26: error shadcn(no-unknown-classes): "t3-usage-backdrop" is not a class this project's Tailwind knows, so no CSS is generated for it. Fix the spelling, or declare it with @utility in src/renderer/src/assets/main.css. See docs/STYLEGUIDE.md for the role each token and primitive plays.
+
+已对照 HEAD 的用量弹窗原始代码，以下样式 token 在本轮前已存在：
+bg-background
+border-0
+dark:sm:border-border
+dark:sm:shadow-2xl/40
+rounded-none
+shadow-none
+sm:border
+sm:border-border
+sm:rounded-2xl
+sm:shadow-2xl/40
+t3-usage-backdrop
+t3-usage-icon-button
+
+本轮新增的宽度类为 sm:max-w-[96rem]，内容容器增加 full；无新增颜色、字体或阴影。
+本轮夹具此前的可选 ccSwitch 类型错误已修复，最终门禁未出现本轮文件的 error TS。
+合成结果 JSON 的格式问题已修复，最终门禁不再报告该文件。
+其他模块和并发工作区诊断不在本轮 UI 修复范围；未将门禁状态写成通过。

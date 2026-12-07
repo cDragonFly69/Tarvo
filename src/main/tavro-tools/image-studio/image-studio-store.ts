@@ -5,7 +5,7 @@ import {
   type StudioImageBytes
 } from '../../../shared/tavro-tools/image-studio-contract'
 import type SyncDatabase from '../../sqlite/sync-database'
-import { contentSHA256 } from '../knowledge/knowledge-card'
+import { contentSHA256 } from '../tavro-tool-files'
 import type { ImageRunResult } from './codex-image-run'
 
 const EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' } as const

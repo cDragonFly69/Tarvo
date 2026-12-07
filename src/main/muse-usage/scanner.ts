@@ -1,6 +1,7 @@
 import { stat } from 'node:fs/promises'
 import { attributeUsageEvent } from '../usage/worktree-attribution/usage-event-attribution'
 import { museUsageAggregation } from './muse-usage-aggregation'
+import { aggregateUsageEventsWithRust } from '../usage/rollups/rust-usage-aggregation'
 import { readJsonlLinesFromOffset } from '../usage/source-input/jsonl/jsonl-line-offsets'
 import type { UsageScanWorktreeRef } from '../usage/provider-lifecycle/usage-provider-contract'
 import {
@@ -12,6 +13,7 @@ import { parseMuseUsageLine, type MuseUsageParseContext } from './muse-usage-rec
 import type {
   MuseUsageAttributedEvent,
   MuseUsageDailyAggregate,
+  MuseUsageMetric,
   MuseUsagePersistedFile,
   MuseUsageProcessedFile,
   MuseUsageSession
@@ -77,7 +79,10 @@ export async function parseMuseUsageFile(
     path: input.info.path,
     mtimeMs: input.info.mtimeMs,
     size: input.info.size,
-    ...museUsageAggregation.aggregate(events),
+    ...(await aggregateUsageEventsWithRust<MuseUsageAttributedEvent, MuseUsageMetric>(
+      'muse',
+      events
+    )),
     ownedEventKeys: [...ownedEventKeys],
     hasDeferredClaims,
     sessionCwd: context.cwd,

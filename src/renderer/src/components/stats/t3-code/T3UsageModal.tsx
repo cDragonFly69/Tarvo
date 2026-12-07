@@ -270,7 +270,7 @@ export function T3UsageModalBody({
         </Button>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek" data-slot="t3-usage-scroll">
-        <WorkspacePageContainer width="wide" data-slot="t3-usage-page">
+        <WorkspacePageContainer width={showingLog ? 'full' : 'wide'} data-slot="t3-usage-page">
           {environmentSelected && !showingLimits && visibleProviders.has('antigravity') ? (
             <AntigravityUsageNotice
               enabled={data.knownProviders.antigravity?.enabled}
@@ -379,7 +379,7 @@ export function T3UsageModalHost(): React.JSX.Element {
           popupRef.current?.focus()
         }}
         ref={popupRef}
-        className="flex h-dvh w-full min-w-0 max-w-none flex-col overflow-hidden rounded-none border-0 bg-background shadow-none [-webkit-app-region:no-drag] sm:h-[min(60rem,calc(100dvh-3rem))] sm:w-[calc(100%-3rem)] sm:max-w-[80rem] sm:rounded-2xl sm:border sm:border-border sm:shadow-2xl/40 lg:h-[min(60rem,calc(100dvh-5rem))] lg:w-[calc(100%-5rem)] dark:sm:border-border dark:sm:shadow-2xl/40"
+        className={`flex h-dvh w-full min-w-0 max-w-none flex-col overflow-hidden rounded-none border-0 bg-background shadow-none [-webkit-app-region:no-drag] sm:h-[min(60rem,calc(100dvh-3rem))] sm:w-[calc(100%-3rem)] sm:rounded-2xl sm:border sm:border-border sm:shadow-2xl/40 lg:h-[min(60rem,calc(100dvh-5rem))] lg:w-[calc(100%-5rem)] dark:sm:border-border dark:sm:shadow-2xl/40 ${tab === 'log' ? 'sm:max-w-[96rem]' : 'sm:max-w-[80rem]'}`}
       >
         <DialogTitle className="sr-only">
           {t('auto.components.status.bar.UsageRosterPanel.title', 'Usage')}

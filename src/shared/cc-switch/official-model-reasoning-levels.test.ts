@@ -60,6 +60,21 @@ describe('official-model-reasoning-levels vendor adaptation', () => {
     expect(resolveOfficialModelReasoningLevels('anthropic/claude-opus-5')).toEqual({
       levels: ['low', 'medium', 'high', 'max']
     })
+    expect(resolveOfficialModelReasoningLevels('us.anthropic.claude-opus-4-6-v1:0')).toEqual({
+      levels: ['low', 'medium', 'high', 'max']
+    })
+    expect(resolveOfficialModelReasoningLevels('[vip]claude-4.5-sonnet')).toEqual({
+      levels: ['low', 'medium', 'high']
+    })
+    expect(resolveOfficialModelReasoningLevels('kimi-k2.5')).toEqual({
+      levels: ['low', 'medium', 'high']
+    })
+    expect(resolveOfficialModelReasoningLevels('minimax-m2.5')).toEqual({
+      levels: ['low', 'medium', 'high']
+    })
+    expect(resolveOfficialModelReasoningLevels('doubao-seed-1-6')).toEqual({
+      levels: ['low', 'medium', 'high']
+    })
     expect(resolveOfficialModelReasoningLevels('my-custom-finetune-v1')).toBeNull()
   })
 })

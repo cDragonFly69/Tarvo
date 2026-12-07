@@ -1,0 +1,42 @@
+{
+  "hardware": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "details": "hw.model: Mac16,6\nhw.memsize: 38654705664\nhw.ncpu: 14\nmachdep.cpu.brand_string: Apple M4 Max\n",
+    "metadataError": "",
+    "node": "v24.22.3"
+  },
+  "fingerprints": {
+    "Cargo.lock": "b582c867d0f5059c957e1c599a8e5edd565bda50d3e847f445d2ebf689c14528",
+    "Cargo.toml": "f82ee679205f6718fe5120317708320d7357126718d483c50e907a5c3153c0b2",
+    "adapters/node/knowledge-result.mjs": "e28f36ad4f63c522ddde8edfa4a2a108bda0d2a64eaa3ca7962ba8faa39c399c",
+    "adapters/node/rust-runtime.mjs": "94da9622078805f6da382e2f1413e67070e081260b9fcf20c3e56c12ecdd65b2",
+    "crates/tavro-cli/src/main.rs": "52401ea7de5f78d47027e6477ac7c9190f36cbb8a0625e9bc08257628cd02bfb",
+    "crates/tavro-cli/src/rpc.rs": "8adb28504e875013b0e8d7ae0c276618e2dd46ac77b6cee3e4a9e9b3595c874e",
+    "crates/tavro-knowledge/src/card.rs": "749d501ad31e08f476431134a52c679a61f29b7926709757641e5859b24a50ec",
+    "crates/tavro-knowledge/src/contract.rs": "b44428fe57c9ed21d526c3d4907d8ef19329ee720e39261aa483f262968f67d2",
+    "crates/tavro-knowledge/src/file_access.rs": "2d8d6ea50d665b4795511d73c00139c42936cb8fc8f0a8a8779d824fa0c48377",
+    "crates/tavro-knowledge/src/legacy.rs": "b7b8b37722b4ef16fe4f9a15ec2972bf86b14e9f422349155d18ab2ab8785291",
+    "crates/tavro-knowledge/src/lib.rs": "af34da9357bd88ade47682aeb19cc4f945ed16fc935fbce6510ccfa698aba759",
+    "crates/tavro-knowledge/src/query.rs": "10ccf442cb2d024e4e97ed35d06de25619219defcd39a2f35dc1d7c7b993dfec",
+    "crates/tavro-knowledge/src/redaction.rs": "9357c4553eee14aa16cb90b98f358053062c83ba890235d445c6c1f4c36e4352",
+    "crates/tavro-knowledge/src/store.rs": "cbc149568a17ab96f358cd995c2666d289935556b90dcafaa525c98fd53fb13f",
+    "crates/tavro-usage/src/aggregation.rs": "55d310e1b2ed9a2d148e4b8ad637c234e422d378506f682f1a6607d952997f3c",
+    "crates/tavro-usage/src/event.rs": "8721aa8e7d1037ef8894156fa3b384ad49503089c15f8f15445be60c4912c84f",
+    "crates/tavro-usage/src/jsonl.rs": "e9d48432a00ef71021cd0f2a9354cd207c042d599307ca7bad5a980b15876828",
+    "crates/tavro-usage/src/lib.rs": "d8a7794f82ec623dae5dee658f2a11e374266f2196137fd4ce0c69daebb87066",
+    "crates/tavro-usage/src/metric.rs": "a6c7569c74c08edf7ffae917076244b9b80c2d363e1e0912e879b0f846023663",
+    "target/release/tavro-rust": "6b859c2df43da92e331ab03decc8f104bc9d1185c8423a444cc7418c58ca4b89",
+    "target/verification/knowledge-baseline.cjs": "23e403fb89f4a71daf34b65dd151d37efbb2adfe1fb9776bbc04cd76e2080020",
+    "target/verification/usage-baseline.cjs": "d545dc1eb7437fb3d053725742b34da256dbcec4ffbee499d55c9dbf524efc80"
+  },
+  "samplesPerRuntime": 7,
+  "allRunsSerial": true,
+  "order": "alternating TypeScript/Rust by sample",
+  "profileAccess": "synthetic data only",
+  "loadAverageStart": [10.52001953125, 17.54541015625, 18.20849609375],
+  "phase": "knowledge",
+  "startedAt": "2026-12-07T08:38:15.997966+00:00",
+  "loadAverageEnd": [10.87890625, 17.07958984375, 18.021484375],
+  "productionSourceAndBinariesUnchanged": true,
+  "finishedAt": "2026-12-07T08:38:41.948325+00:00"
+}

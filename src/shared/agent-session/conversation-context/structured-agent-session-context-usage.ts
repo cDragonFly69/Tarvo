@@ -18,6 +18,9 @@ import {
 export type StructuredAgentContextUsage = {
   usedTokens: number
   windowTokens: number
+  /** Provider facts, retained for advice without changing the displayed capacity. */
+  autoCompactAtTokens?: number
+  capturedAt?: number
   /** Rounded and unclamped, so an over-limit session reads above 100. */
   percentage: number
   /** True when the count comes from the last response rather than a report. */
@@ -97,6 +100,10 @@ function summarizeStructuredAgentContextFacts({
     return {
       usedTokens: fact.usedTokens,
       windowTokens: fact.windowTokens,
+      capturedAt: fact.capturedAt,
+      ...(fact.autoCompactAtTokens !== undefined
+        ? { autoCompactAtTokens: fact.autoCompactAtTokens }
+        : {}),
       percentage: fact.percentage,
       estimated: false,
       categories: fact.categories
@@ -114,6 +121,7 @@ function summarizeStructuredAgentContextFacts({
   return {
     usedTokens,
     windowTokens: window.tokens,
+    capturedAt: fact.capturedAt,
     percentage: Math.round((usedTokens / window.tokens) * 100),
     estimated: true,
     categories: []

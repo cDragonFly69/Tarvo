@@ -1,0 +1,57 @@
+使用日志宽度与账号显示：执行摘要
+日期：2026-12-07（Asia/Shanghai）
+分支：tavro-main
+HEAD：972794430564d141f0a714001d9f06db35613d0b
+Node 24.22.3 / pnpm 12.18.0；工具目录 /private/tmp/dravion-orca-toolchain/node_modules
+
+生产构建：
+TAVRO_BACKGROUND_LAUNCH=1 timeout 180 pnpm run build:electron-vite
+退出码 0。后续修改仅为 dev-only 夹具、复验脚本和报告，不改变生产实现。
+✓ built in 6.20s
+✓ built in 47ms
+✓ built in 19.40s
+Sandbox preload verified: index.js; imports=electron
+完整临时输出：/private/tmp/tavro-usage-log-build.txt（随临时目录清理）
+构建输出 SHA-256：5e2a6ac5f4c8adb97c4fb6d1e1dc2ae3f7ded58d2c426ff28cfb3334bf6ae1cd
+
+真实组件界面验证：
+TAVRO_BACKGROUND_LAUNCH=1 timeout 120 node docs/reports/assets/2026-12-07-usage-log-width-accounts/verify-layout.mjs
+退出码 0；6 组布局 + 2 组账号交互通过；页面错误 0；browserClosed=true；serverClosed=true。
+1668x900、1100x820、390x844，均覆盖 light/dark；宽屏弹窗 1536px、表格 1486px，行高 41px。
+首次执行覆盖六组布局和刷新，通过后失败提示断言超时；根因是夹具写入 Web fallback 临时代理而非持久 ccSwitch 属性。
+夹具改为复用仓内 Reflect.set(window.api, ccSwitch, ...) 模式后，全量复跑通过；未为通过断言改动产品失败逻辑。
+此前两次启动尝试在执行前因自动审批服务超时/并发上限失败；后续正规审批执行成功，未绕过审核。
+数据为合成记录及账号，外部请求在浏览器 route 中阻断，不证明真实账号登录或历史归属。
+会话已正常结束，脚本 await browser.close() 与 server.close() 后才写入清理成功；沙箱 pgrep 读进程表受 sysmon 限制，未据此声称独立进程扫描成功。
+
+针对性校验：
+pnpm exec oxlint <本轮 6 个 TS/TSX 文件和 verify-layout.mjs>：退出 0。
+pnpm exec oxfmt --check <本轮 8 个源码/翻译文件、报告、verify-layout.mjs、layout-results.json>：11 文件通过。
+git diff --check：退出 0。
+
+最终增量门禁：
+check:changed: 254 changed file(s) since HEAD (9727944305); running 46 check(s).
+ Test Files  5 failed | 15 passed (20)
+      Tests  7 failed | 63 passed (70)
+   Duration  11.20s (transform 60%, import 20%, tests 18%, setup 2%)
+✗ 27 of 46 check(s) failed in 69.6s: format, oxlint, agent-status-map-ratchet, typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals), changed-code quality, daemon-blocking-call-ratchet, focus-read-ratchet, flaky-test-pattern-ratchet, unit tests, layout-writer-ratchets, legacy-relay-fence-ratchet, main-sync-fs-ratchet, main-sync-spawn-ratchet, max-lines-ratchet, main-blocking-api-ratchet, recurring-timer-ratchet, repo-host-read-ratchet, workspace-record-read-ratchet, zod-prefer-lazy-ratchet, localization coverage, main-blocking-helper-ratchet, localization catalogs, test file runners, dead design-system classes, import boundaries, react-compiler-compat-ratchet, localization extraction
+详细诊断和已有样式核对见 changed-gate-summary.txt。
+
+账号来源限制：
+UsageLogEntry.account 优先展示；Antigravity 当前邮箱通过所选主机 accounts.antigravityList 读取并标注“当前”。
+当前 Antigravity store 的外部记录投影与 journal-usage-event 未提供邮箱，未恢复或补写历史账号。
+刷新失败会清除旧当前账号；主机 owner key 隔离状态，远程不使用本机 CC Switch。
+
+交付范围：未提交、推送、安装或重启日常 App。保留其他会话改动。
+
+本轮相关文件 SHA-256（locale 整文件另有并发改动）：
+5fe172bcdf51d287a13c2927331817e9c353d465496d1ad583f909a697f0f468  src/renderer/src/components/stats/UsageLogPane.tsx
+08d4d7646ccc5a988366b316c63997eb18616645ccb44bbf32d689cdc8c4319b  src/renderer/src/components/stats/t3-code/WorkspacePageContainer.tsx
+fcac35473551d248caeab82c001ca573605faf2b0054f3aed62f4905fb2e7a57  src/renderer/src/components/stats/t3-code/T3UsageModal.tsx
+eddeae78522356cad68529157aad3ff2194ecbf16d6a8fe3a330562ac1271c9b  src/renderer/src/i18n/locales/en.json
+112605f52552914c7e84d36d09c40638ca8c2e09b9c6697b391b01ce0510c89a  src/renderer/src/i18n/locales/zh.json
+2f018a5216b387a33bcd171712d658febd4e82240624650a84e0e7ee60234759  src/renderer/src/components/stats/t3-code/T3UsageModal.fixture.tsx
+dafc5a88581df0824f8a2f162a3bfefe7d0e6473444298dd8d4c080a00a747c5  src/renderer/src/components/stats/usage-log-account.fixture-support.ts
+68c88ded8f1f5f58d34c50c2b54bf31ce8da7ad52eab6a962224e88fb588fd81  src/renderer/src/components/stats/UsageLogPane.fixture.tsx
+c5355ab871bdb3c19301cb80ab66b5baac0b7bd805770d79ea5032f2ae036794  docs/reports/assets/2026-12-07-usage-log-width-accounts/verify-layout.mjs
+e9b55c0af9e82069ff99e6e40261f49980b6fe3d7fcff145290f53c68f52baa8  docs/reports/assets/2026-12-07-usage-log-width-accounts/layout-results.json

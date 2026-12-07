@@ -15,6 +15,7 @@ import {
 import { runProcessSync } from '@tavro/process-host'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
 import { ensureUnpackagedProviderExec } from '../posix/unpackaged-provider-exec.mjs'
+import { ensureHostRustRuntime } from '../build-rust-runtime.mjs'
 import {
   nativeRuntimeModules,
   isSharedNativePackage,
@@ -55,8 +56,11 @@ if (process.argv.includes(CHILD_CHECK_FLAG)) {
   process.exit(0)
 }
 
-if ((runtime === 'node' || runtime === 'electron') && process.platform !== 'win32') {
-  ensureUnpackagedProviderExec()
+if (runtime === 'node' || runtime === 'electron') {
+  if (process.platform !== 'win32') {
+    ensureUnpackagedProviderExec()
+  }
+  ensureHostRustRuntime()
 }
 
 if (runtime === 'node') {

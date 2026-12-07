@@ -1,0 +1,13 @@
+Dravion is developed on the Orca source tree at
+dc171e6797e40e66eca047dc355ec43eefae716c.
+
+Orca: Copyright (c) 2026 Lovecast Inc., MIT license (LICENSE.orca).
+Dravion additions and migrated Dravion modules retain Apache-2.0 (LICENSE).
+Third-party packages and bundled assets retain their existing notices.
+The usage overview incorporates T3 Code, Copyright (c) 2026 T3 Tools Inc.,
+under the MIT license included in resources/licenses/t3-code/LICENSE.
+Workspace toolbar icons incorporate Phosphor Icons core 2.1.1,
+Copyright (c) 2023 Phosphor Icons, under the MIT license included in
+resources/licenses/phosphor-icons/LICENSE.
+
+See docs/source-provenance.md for source history and migration scope.

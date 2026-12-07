@@ -84,8 +84,11 @@ export function NativeChatModelRoutePicker(props: {
   const [saving, setSaving] = useState(false)
   const currentClient = props.client ? props.client.value === props.client.current : !props.browse
   const suppliers = props.providers
-  const providerId =
-    chosenProviderId === null ? undefined : (chosenProviderId ?? props.currentProvider)
+  const providerId = props.browse
+    ? (props.browse.providerId ?? undefined)
+    : chosenProviderId === null
+      ? undefined
+      : (chosenProviderId ?? props.currentProvider)
   const provider = props.providers.find((entry) => entry.id === providerId)
   const usesNativeCatalog = !app
   const usesAntigravityCatalog = app === 'antigravity'
@@ -125,7 +128,7 @@ export function NativeChatModelRoutePicker(props: {
     ? Boolean(props.antigravityModels?.loading && antigravityChoices.length === 0)
     : providerHasOwnModels
       ? false
-      : remoteCatalog.loading
+      : Boolean(remoteCatalog.loading && remoteCatalog.models.length === 0)
   const catalogError = usesAntigravityCatalog
     ? (props.antigravityModels?.error ?? null)
     : providerHasOwnModels
@@ -255,7 +258,6 @@ export function NativeChatModelRoutePicker(props: {
           ) : null}
           {selected ? (
             <NativeChatModelCombobox
-              key={providerId ?? 'native'}
               brandBrowser={
                 surface === 'models'
                   ? {
@@ -273,7 +275,7 @@ export function NativeChatModelRoutePicker(props: {
                       actions: props.railFooter,
                       onRefresh: refreshModels,
                       refreshing: catalogLoading,
-                      showAllChoices: usesAntigravityCatalog,
+                      showAllChoices: usesAntigravityCatalog || providerHasOwnModels,
                       reasoning: new Set(
                         usesAntigravityCatalog
                           ? (props.antigravityModels?.models
@@ -298,7 +300,7 @@ export function NativeChatModelRoutePicker(props: {
               fillHeight
               density="default"
               currentValue={
-                currentClient && providerId === props.currentProvider
+                currentClient && (providerId === props.currentProvider || usesAntigravityCatalog)
                   ? props.currentValue
                   : undefined
               }

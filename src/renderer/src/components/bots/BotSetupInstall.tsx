@@ -11,7 +11,10 @@ import {
   useAntigravityChatSignInStrip,
   type NativeChatSignInStripState
 } from '../native-chat/host-access/NativeChatSignInStrip'
-import { useStructuredAgentSessionHostProgram } from '../native-chat/session/status/structured-agent-session-status-hooks'
+import {
+  useStructuredAgentSessionHostProgram,
+  useStructuredAgentSessionOwnLogin
+} from '../native-chat/session/status/structured-agent-session-status-hooks'
 
 const CHANGING_PHASES: ReadonlySet<string> = new Set([
   'downloading',
@@ -33,6 +36,7 @@ export function useBotSetupInstall(
 ): { install: NativeChatInstallSlotInstall | null; signIn: NativeChatSignInStripState | null } {
   const target = botTarget(bot)
   const hostProgram = useStructuredAgentSessionHostProgram(bot.chatSessionId ?? '', target)
+  const ownLogin = useStructuredAgentSessionOwnLogin(bot.chatSessionId ?? '', target)
   // A bot on the host program follows it too: Tavro's agy may be what it needs installed.
   const observation = useManagedRuntimeInstall(target, bot.agent, shown)
   const slot = nativeChatInstallSlotState(observation, 'strip', hostProgram)
@@ -45,7 +49,7 @@ export function useBotSetupInstall(
   // An update of Tavro's agy isn't settled until it ends, so nothing is ready meanwhile.
   const changing = state?.operation ? CHANGING_PHASES.has(state.operation.phase) : false
   // Same rule as the chat's own strip.
-  const signsIn = bot.agent === 'antigravity' && installed
+  const signsIn = bot.agent === 'antigravity' && installed && !ownLogin
   const signIn = useAntigravityChatSignInStrip(signsIn ? target : null, bot.agent)
   const signInStatus = useAntigravityChatSignIn(signsIn ? target : null).status
   const waiting = install !== null || signIn !== null

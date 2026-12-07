@@ -76,9 +76,10 @@ export function useNativeChatModelBrowser(
   const browsingCurrent = selectedClient === currentClient
   const alternateApp: CcSwitchApp = control.app === 'claude' ? 'codex' : 'claude'
   const alternateCatalog = useCcSwitchProviders(open ? alternateApp : undefined)
-  const codexCatalog = useCcSwitchProviders(!control.available && open ? 'codex' : undefined)
+  const needsCodexCatalog = !control.app
+  const codexCatalog = useCcSwitchProviders(needsCodexCatalog && open ? 'codex' : undefined)
   const antigravityCatalog = useAntigravityProviderSources(open)
-  const activeProviders = !control.available ? codexCatalog.providers : control.providers
+  const activeProviders = needsCodexCatalog ? codexCatalog.providers : control.providers
   const availableBrands = useMemo(
     () =>
       collectConfiguredBrands({
@@ -113,21 +114,33 @@ export function useNativeChatModelBrowser(
     }
   }, [open, reload])
   const browseBrand = (brand: NativeChatModelBrand) => {
-    if (brand === 'google' && antigravityCatalog.providers.length > 0) {
-      setBrowse({
-        app: 'antigravity',
-        providerId:
-          browse?.app === 'antigravity' ? browse.providerId : antigravityCatalog.activeProviderId,
-        brand: 'google'
-      })
-      return
-    }
     const primaryApp: CcSwitchApp = control.app ?? 'codex'
     const currentProviderId =
       browse && browse.app === primaryApp ? browse.providerId : control.selection?.route?.providerId
     const currentProvider = activeProviders.find((entry) => entry.id === currentProviderId)
     if (currentProvider && providerMatchesBrand(currentProvider, brand)) {
       setBrowse({ app: primaryApp, providerId: currentProvider.id, brand })
+      return
+    }
+    const browsedAlternateProvider =
+      browse && browse.app === alternateApp
+        ? alternateCatalog.providers.find((entry) => entry.id === browse.providerId)
+        : undefined
+    if (browsedAlternateProvider && providerMatchesBrand(browsedAlternateProvider, brand)) {
+      setBrowse({ app: alternateApp, providerId: browsedAlternateProvider.id, brand })
+      return
+    }
+    if (
+      brand === 'google' &&
+      antigravityCatalog.providers.length > 0 &&
+      (browse?.app === 'antigravity' || (!browse && currentClient === 'antigravity'))
+    ) {
+      setBrowse({
+        app: 'antigravity',
+        providerId:
+          browse?.app === 'antigravity' ? browse.providerId : antigravityCatalog.activeProviderId,
+        brand: 'google'
+      })
       return
     }
     const primaryMatch = activeProviders.find((entry) => providerMatchesBrand(entry, brand))
@@ -140,6 +153,14 @@ export function useNativeChatModelBrowser(
     )
     if (alternateMatch) {
       setBrowse({ app: alternateApp, providerId: alternateMatch.id, brand })
+      return
+    }
+    if (brand === 'google' && antigravityCatalog.providers.length > 0) {
+      setBrowse({
+        app: 'antigravity',
+        providerId: antigravityCatalog.activeProviderId,
+        brand: 'google'
+      })
       return
     }
     if (!currentClient && brand === currentBrand) {
@@ -169,9 +190,16 @@ export function useNativeChatModelBrowser(
     }
     if (target.app === control.app && currentModel && control.selection?.canChange) {
       const provider = control.providers.find((entry) => entry.id === target.providerId)
+      // When switching to a provider whose configured catalog excludes the current model (e.g. Codex -> Gemini), pick its configured model.
+      const nextModel =
+        provider &&
+        provider.models.length > 0 &&
+        !provider.models.some((entry) => entry.id === currentModel)
+          ? (provider.models.find((entry) => entry.configured)?.id ?? provider.models[0].id)
+          : currentModel
       await control.select(
-        provider ? routeFor(currentModel, provider, target.app) : null,
-        provider ? undefined : currentModel
+        provider ? routeFor(nextModel, provider, target.app) : null,
+        provider ? undefined : nextModel
       )
       setBrowse(null)
       return true
@@ -202,10 +230,16 @@ export function useNativeChatModelBrowser(
       effort
     )
   }
+  const selectedSource =
+    selectedClient === 'antigravity'
+      ? antigravityCatalog
+      : selectedClient === 'codex' && needsCodexCatalog
+        ? codexCatalog
+        : alternateCatalog
   const providers =
     selectedClient === 'antigravity'
       ? antigravityCatalog.providers
-      : selectedClient === 'codex' && !control.available
+      : selectedClient === 'codex' && needsCodexCatalog
         ? codexCatalog.providers
         : selectedClient === control.app
           ? control.providers
@@ -218,6 +252,7 @@ export function useNativeChatModelBrowser(
     alternateCatalog,
     codexCatalog,
     antigravityCatalog,
+    selectedSource,
     catalog,
     providers,
     availableBrands,

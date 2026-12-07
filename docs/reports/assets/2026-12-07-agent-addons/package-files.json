@@ -1,0 +1,13 @@
+{
+  "counts": {
+    "out/main": 475,
+    "out/preload": 1,
+    "out/renderer": 1738,
+    "out/cli": 465,
+    "out/shared": 4047,
+    "out/mobile-web": 363,
+    "resources/licenses": 25
+  },
+  "manifest": "build-manifest.json",
+  "productSourcesUnchanged": true
+}
