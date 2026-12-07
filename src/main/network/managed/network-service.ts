@@ -1,3 +1,4 @@
+/* oxlint-disable max-lines -- Keep managed network service cohesive across proxy lifecycle. */
 import type { Server } from 'node:http'
 import type { Duplex } from 'node:stream'
 import {
@@ -192,7 +193,14 @@ export class NetworkService {
     ) {
       throw new Error('This managed proxy route is disabled.')
     }
-    if (loopbackHost(host) || (source === 'claude' && privateLanHost(host))) {
+    if (loopbackHost(host)) {
+      return undefined
+    }
+    // mode=proxy 表示用户明确指定了代理地址，就该让全部流量走它。
+    // 私有网段原本是豁免的（避免把局域网流量绕去代理），但有些网关——
+    // 比如经代理或 VPN 才能到达的局域网模型服务——直连根本不通，
+    // 豁免会把它们掐死。所以只在 auto（自动探测系统代理）时才豁免内网。
+    if (source === 'claude' && privateLanHost(host) && settings.claudeProxy.mode !== 'proxy') {
       return undefined
     }
     // Strict requests never consult PAC, NO_PROXY, direct rules or DNS for their upstream.

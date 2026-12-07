@@ -3,6 +3,8 @@ import { AppearanceChatSection } from '../appearance/chat/AppearanceChatSection'
 import { ChatBehaviorSetting } from './ChatBehaviorSetting'
 import { ChatNamingSetting } from './ChatNamingSetting'
 import { NativeChatInlineVisualsSetting } from './NativeChatInlineVisualsSetting'
+import { NativeChatPixelCompanionSetting } from './NativeChatPixelCompanionSetting'
+import { getChatPixelCompanionTitle } from './chat-pixel-companion-search'
 import { SettingsSection } from '../section-layout/SettingsSection'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { matchesSettingsSearch, type SettingsSearchEntry } from '../search/settings-search'
@@ -102,6 +104,14 @@ export function ChatSettingsSection({
               />
             </SettingsGroup>
           ) : null}
+          <NativeChatPixelCompanionSetting
+            settings={settings}
+            updateSettings={updateSettings}
+            forceVisible={matchesSettingsSearch(query, [
+              { title },
+              { title: getChatPixelCompanionTitle(t) }
+            ])}
+          />
           <ChatTurnActivitySetting
             settings={settings}
             updateSettings={updateSettings}

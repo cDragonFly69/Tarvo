@@ -1,6 +1,7 @@
 import { Check, Layers } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
 import { getManagedAccountInlineLabel } from '../../../../../../../shared/agent-accounts/managed-account-display-names'
 import type {
   CcSwitchNativeAccount,
@@ -10,6 +11,7 @@ import { NativeChatBrandIcon } from './NativeChatModelIcon'
 import { clientModelBrand, nativeChatModelBrand } from './native-chat-model-brand'
 import { getCcSwitchSourceStatusKey, PROVIDER_STATUS_STYLES } from './t3-provider-status'
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
+import type { ProviderSourceQuotaLine } from './provider-source-account-quota'
 
 export function NativeChatModelSourceList(props: {
   heading: string
@@ -17,6 +19,7 @@ export function NativeChatModelSourceList(props: {
   providers: readonly CcSwitchProvider[]
   showNative?: boolean
   nativeAccount?: CcSwitchNativeAccount
+  quotaLinesFor?: (provider?: CcSwitchProvider) => readonly ProviderSourceQuotaLine[]
   onManageAccount?: () => void
   selectedId?: string | null
   currentId?: string | null
@@ -37,6 +40,15 @@ export function NativeChatModelSourceList(props: {
     : null
 
   const iconFor = (provider?: CcSwitchProvider) => {
+    if (provider?.avatarUrl) {
+      return (
+        <TavroProfileAvatar
+          name={provider.name}
+          avatarUrl={provider.avatarUrl}
+          className="size-6"
+        />
+      )
+    }
     if (!provider) {
       return props.app ? (
         <NativeChatBrandIcon brand={clientModelBrand(props.app)} size={18} />
@@ -76,6 +88,7 @@ export function NativeChatModelSourceList(props: {
       : !provider
         ? accountLabel
         : null
+    const quotaLines = props.quotaLinesFor ? props.quotaLinesFor(provider) : []
     const modelCount = provider?.models.length ?? 0
     return (
       <button
@@ -98,8 +111,21 @@ export function NativeChatModelSourceList(props: {
             {provider?.name ?? t('modelRoute.nativeSource', 'Client configuration')}
           </span>
           {subtitle && (
-            <span className="mt-0.5 block truncate text-[11px] leading-tight text-muted-foreground">
+            <span className="mt-0.5 block truncate text-2xs leading-tight text-muted-foreground">
               {subtitle}
+            </span>
+          )}
+          {quotaLines.length > 0 && (
+            <span className="mt-1 flex flex-col gap-0.5 text-2xs leading-tight text-muted-foreground tabular-nums">
+              {quotaLines.map((line, lineIndex) => (
+                <span key={lineIndex} className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                  {line.map((item) => (
+                    <span key={item.label} className="whitespace-nowrap">
+                      {item.label} {item.remainingPercent}%
+                    </span>
+                  ))}
+                </span>
+              ))}
             </span>
           )}
         </span>
@@ -113,7 +139,7 @@ export function NativeChatModelSourceList(props: {
         {current ? (
           <Check className="size-4 shrink-0 text-foreground" />
         ) : modelCount > 0 ? (
-          <span className="shrink-0 rounded-full border border-border/70 bg-muted/60 px-2 py-0.5 text-[11px] leading-tight text-muted-foreground">
+          <span className="shrink-0 rounded-full border border-border/70 bg-muted/60 px-2 py-0.5 text-2xs leading-tight text-muted-foreground">
             {t('modelRoute.modelCount', '{{count}} models', { count: modelCount })}
           </span>
         ) : null}
@@ -122,7 +148,7 @@ export function NativeChatModelSourceList(props: {
   }
   return (
     <div role="group" aria-label={props.heading} className="space-y-1">
-      <div className="px-2 pt-1 text-[11px] font-semibold tracking-wide text-muted-foreground/80">
+      <div className="px-2 pt-1 text-2xs font-semibold tracking-wide text-muted-foreground/80">
         {props.heading}
       </div>
       <div className="space-y-0.5">

@@ -148,7 +148,7 @@ const devChannelBuildVersion = isHourlyChannel
       ? process.env.TAVRO_ADHOC_BUILD_VERSION
       : undefined
 // Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc/daily from hourly subscribers too.
-const devChannelRepo = isHourlyChannel
+const _devChannelRepo = isHourlyChannel
   ? 'orca-hourly'
   : isDailyChannel
     ? 'orca-daily'
@@ -721,8 +721,8 @@ module.exports = {
         context.packager
       )
       await signMacStandaloneHelper(
-        join(resourcesDir, '..', 'MacOS', 'dravion-doubao-bridge'),
-        'dravion-doubao-bridge',
+        join(resourcesDir, '..', 'MacOS', 'tavro-doubao-bridge'),
+        'tavro-doubao-bridge',
         context.packager
       )
       await signMacStandaloneHelper(
@@ -886,8 +886,8 @@ module.exports = {
         to: 'MacOS/tavro-socket-owner'
       },
       {
-        from: 'native/doubao-macos/.build/release/dravion-doubao-bridge',
-        to: 'MacOS/dravion-doubao-bridge'
+        from: 'native/doubao-macos/.build/release/tavro-doubao-bridge',
+        to: 'MacOS/tavro-doubao-bridge'
       },
       // Nested executables belong in Contents/MacOS, where afterPack signs them before the app.
       {

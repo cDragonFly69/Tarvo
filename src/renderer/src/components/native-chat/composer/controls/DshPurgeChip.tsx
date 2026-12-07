@@ -5,12 +5,13 @@
  * 装什么由 offer 决定（见 shared/dsh-purge/dsh-purge-provision-offer）：现在读本地
  * offer.json，以后 Kernex 把同一份结构递过来即可，Tavro 不用改。
  */
-import { useCallback, useEffect, useState } from 'react'
-import { Wrench } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ChevronDown, ChevronRight, Wrench } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
+import { NativeChatCopyButton } from '../../messages/actions/NativeChatCopyButton'
 import type {
   DshPurgeProvisionState,
   DshPurgeResult
@@ -26,11 +27,57 @@ const ACTION_LABEL: Record<Action, string> = {
   revert: '回滚还原'
 }
 
+type ParsedDshPurgeOutput = {
+  headline: string | null
+  meta: { label: string; value: string }[]
+  plugins: string[]
+  raw: string
+}
+
+function parseDshPurgeOutput(raw: string): ParsedDshPurgeOutput {
+  const lines = raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+  const meta: { label: string; value: string }[] = []
+  const plugins: string[] = []
+  let headline: string | null = null
+  let pluginRoot: string | null = null
+
+  for (const line of lines) {
+    if (!headline && /^dsh-purge\b/i.test(line)) {
+      headline = line
+      continue
+    }
+    const rootMatch = line.match(/^(?:插件根|plugin root)[^/]*(\/.+)$/i)
+    if (rootMatch?.[1]) {
+      pluginRoot = rootMatch[1].trim()
+      continue
+    }
+    const kv = line.match(/^(宿主|DSH HOME|桌面安装|状态|结果)[^:\s]*[:\s]+(.+)$/i)
+    if (kv?.[1] && kv[2]) {
+      meta.push({ label: kv[1].trim(), value: kv[2].trim() })
+      continue
+    }
+    const pluginMatch = line.match(/^([a-z0-9-]+)\s+(\/.+)$/i)
+    if (pluginMatch?.[1] && pluginMatch[2]) {
+      const shortPath =
+        pluginRoot && pluginMatch[2].startsWith(pluginRoot)
+          ? pluginMatch[2].slice(pluginRoot.length).replace(/^\/+/, '')
+          : pluginMatch[2]
+      plugins.push(`${pluginMatch[1]}  ${shortPath}`)
+    }
+  }
+
+  return { headline, meta, plugins, raw }
+}
+
 export function DshPurgeChip({ agent }: { agent?: string }): React.JSX.Element | null {
   const t = useTranslate()
   const settings = useAppStore((s) => s.settings)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const [open, setOpen] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
   const [result, setResult] = useState<DshPurgeResult | null>(null)
   const [busy, setBusy] = useState<Action | 'install' | null>(null)
   const [state, setState] = useState<DshPurgeProvisionState | null>(null)
@@ -70,6 +117,7 @@ export function DshPurgeChip({ agent }: { agent?: string }): React.JSX.Element |
       setBusy(action)
       try {
         setResult(await api[action]())
+        setDetailsOpen(false)
         if (action === 'install') {
           await refreshState()
         }
@@ -86,13 +134,15 @@ export function DshPurgeChip({ agent }: { agent?: string }): React.JSX.Element |
     [refreshState, t]
   )
 
+  const output = result === null ? null : result.ok ? result.output : result.message
+  const parsed = useMemo(() => (output ? parseDshPurgeOutput(output) : null), [output])
+
   // 第一层隔离：不是 dsh 会话，这个控件根本不存在。
   if (agent !== AGENT_DSH) {
     return null
   }
 
   const installed = state?.installed === true
-  const output = result === null ? null : result.ok ? result.output : result.message
   const offer = state?.offer ?? null
 
   return (
@@ -113,24 +163,52 @@ export function DshPurgeChip({ agent }: { agent?: string }): React.JSX.Element |
               …
             </button>
           </PopoverTrigger>
-          <PopoverContent align="end" side="top" sideOffset={8} className="w-auto">
-            <div className="flex flex-col gap-2">
+          <PopoverContent
+            align="start"
+            side="top"
+            sideOffset={8}
+            className="w-[24rem] max-w-[calc(100vw-2rem)] p-3"
+          >
+            <div className="flex flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <Wrench className="size-3.5 text-muted-foreground" aria-hidden />
+                  <span className="text-xs font-medium text-foreground">DSH Purge</span>
+                  {result !== null ? (
+                    <span
+                      className={
+                        result.ok
+                          ? 'rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-3xs font-medium text-emerald-400'
+                          : 'rounded-full bg-destructive/15 px-1.5 py-0.5 text-3xs font-medium text-destructive'
+                      }
+                    >
+                      {result.ok ? '正常' : '失败'}
+                    </span>
+                  ) : null}
+                </div>
+                {output ? <NativeChatCopyButton text={output} className="size-5" /> : null}
+              </div>
+
               {installed ? (
                 <div className="flex items-center gap-1.5">
-                  {(['status', 'apply', 'revert'] as const).map((action) => (
+                  {(['apply', 'status', 'revert'] as const).map((action) => (
                     <button
                       key={action}
                       type="button"
                       disabled={busy !== null}
                       onClick={() => void run(action)}
-                      className="cursor-pointer rounded-md border border-border bg-secondary/60 px-2.5 py-1 text-2xs font-medium text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+                      className={
+                        action === 'apply'
+                          ? 'cursor-pointer rounded-md border border-primary/40 bg-primary/15 px-2.5 py-1 text-2xs font-medium text-foreground transition-colors hover:bg-primary/25 disabled:cursor-not-allowed disabled:opacity-50'
+                          : 'cursor-pointer rounded-md border border-border bg-secondary/60 px-2.5 py-1 text-2xs font-medium text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50'
+                      }
                     >
                       {busy === action ? '…' : ACTION_LABEL[action]}
                     </button>
                   ))}
                 </div>
               ) : (
-                <div className="flex max-w-[22rem] flex-col gap-1.5">
+                <div className="flex flex-col gap-1.5">
                   <p className="text-2xs text-foreground">
                     {offer
                       ? t(
@@ -178,18 +256,66 @@ export function DshPurgeChip({ agent }: { agent?: string }): React.JSX.Element |
                   ) : null}
                 </div>
               )}
-              {output !== null && (
-                <pre
+
+              {parsed !== null ? (
+                <div
                   role="status"
                   className={
                     result?.ok
-                      ? 'scrollbar-sleek max-h-[60vh] overflow-auto rounded border border-border bg-muted/40 p-2 font-mono text-2xs leading-4 whitespace-pre'
-                      : 'scrollbar-sleek max-h-[60vh] overflow-auto rounded border border-destructive/40 bg-destructive/10 p-2 font-mono text-2xs leading-4 text-destructive whitespace-pre'
+                      ? 'flex flex-col gap-1.5 rounded-md border border-border bg-muted/35 p-2 text-2xs'
+                      : 'flex flex-col gap-1.5 rounded-md border border-destructive/40 bg-destructive/10 p-2 text-2xs text-destructive'
                   }
                 >
-                  {output || '-'}
-                </pre>
-              )}
+                  {parsed.meta.length > 0 || parsed.plugins.length > 0 ? (
+                    <div className="flex flex-col gap-1">
+                      {parsed.meta.slice(0, 3).map((item) => (
+                        <div key={item.label} className="flex items-baseline justify-between gap-2">
+                          <span className="shrink-0 text-muted-foreground">{item.label}</span>
+                          <span className="min-w-0 truncate font-mono text-foreground">
+                            {item.value}
+                          </span>
+                        </div>
+                      ))}
+                      {parsed.plugins.length > 0 ? (
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="shrink-0 text-muted-foreground">检测插件</span>
+                          <span className="font-mono text-foreground">
+                            {parsed.plugins.length} 项
+                          </span>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <p className="break-words font-mono leading-4">{parsed.raw || '-'}</p>
+                  )}
+
+                  {parsed.plugins.length > 0 || parsed.meta.length > 0 ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setDetailsOpen((prev) => !prev)}
+                        className="mt-0.5 flex cursor-pointer items-center gap-1 self-start text-2xs text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {detailsOpen ? (
+                          <ChevronDown className="size-3" />
+                        ) : (
+                          <ChevronRight className="size-3" />
+                        )}
+                        <span>
+                          {detailsOpen
+                            ? '收起详细路径'
+                            : `查看详细日志${parsed.plugins.length > 0 ? `（${parsed.plugins.length} 项）` : ''}`}
+                        </span>
+                      </button>
+                      {detailsOpen ? (
+                        <pre className="scrollbar-sleek max-h-52 overflow-auto rounded border border-border/70 bg-background/60 p-2 font-mono text-2xs leading-4 text-muted-foreground whitespace-pre-wrap break-all">
+                          {parsed.plugins.length > 0 ? parsed.plugins.join('\n') : parsed.raw}
+                        </pre>
+                      ) : null}
+                    </>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           </PopoverContent>
         </Popover>

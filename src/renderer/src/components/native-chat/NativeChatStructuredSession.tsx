@@ -1,3 +1,4 @@
+/* oxlint-disable max-lines -- Keep structured session composer and transcript wiring together. */
 import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
 import {
   NativeChatCrewContext,
@@ -6,7 +7,7 @@ import {
 import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
 import { useNativeChatHandOff } from './pane/actions/use-native-chat-hand-off'
 import { useNativeChatStructuredPaneNotices } from '@/components/native-chat/messages/notices/use-native-chat-structured-pane-notices'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { structuredAgentSessionPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import { useStructuredChatLiveSession } from './session/structured/use-structured-chat-live-session'
 import { NativeChatStructuredPromptCard } from './prompts/NativeChatStructuredPromptCard'
@@ -20,12 +21,15 @@ import { useStructuredNativeChatSubagents } from './subagents/use-structured-nat
 import { NativeChatContextClearFade } from './conversation/projection/NativeChatContextClearFade'
 import { useStructuredNativeChatSubmitReveal as useSubmitReveal } from './pane/actions/use-structured-native-chat-submit-reveal'
 import { useStructuredPromptResponseHold } from './prompts/use-structured-prompt-response-hold'
-import { nativeChatStructuredAsyncQuestion } from './prompts/NativeChatStructuredAsyncQuestion'
+import {
+  nativeChatStructuredAsyncQuestion,
+  useNativeChatAsyncQuestionComposerTransport
+} from './prompts/NativeChatStructuredAsyncQuestion'
 import {
   selectNativeChatViewState,
   structuredChatHistoryPhase
 } from './session/status/native-chat-view-state'
-import type { NativeChatOptionPickerRequest } from '@/components/native-chat/session/options/controls/native-chat-option-picker-request'
+import { useNativeChatOptionPicker } from './session/options/controls/use-native-chat-option-picker'
 import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/drafts/native-chat-draft-scope'
 import { nativeChatQueueFollowUps } from '../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import { useNativeChatFileLinkContext } from './links/actions/use-native-chat-file-link-context'
@@ -109,8 +113,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const { composerError, reportComposerError } = useNativeChatComposerError(
     controller.commandRefusalCauses
   )
-  const [optionPickerRequest, setOptionPickerRequest] =
-    useState<NativeChatOptionPickerRequest | null>(null)
+  const picker = useNativeChatOptionPicker(controller.optionSnapshot)
   const historyPhase = structuredChatHistoryPhase(provisionalLaunch, controller.status)
   const hostOutage = useNativeChatHostOutage(props.target)
   const hostNotice = useNativeChatHostOutageNotice(hostOutage)
@@ -201,6 +204,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     ...paneCommands
   })
   const forks = useNativeChatPaneFork(props, controller, ownerWorktreeId)
+  const asyncComposerAnswerActiveRef = useRef(false)
   const transport = useNativeChatStructuredComposerTransport({
     props,
     controller,
@@ -209,12 +213,16 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     starting: provisionalLaunch.starting,
     transportEnabled: provisionalLaunch.transportEnabled,
     worktreeId: ownerWorktreeId ?? undefined,
-    optionPickerRequest,
-    setOptionPickerRequest,
+    optionPickerRequest: picker.request,
+    setOptionPickerRequest: picker.setRequest,
     onError: reportComposerError,
     reveal: submits,
     sendBlockedReason: hostSendGate.sendBlockedReason ?? install.sendBlockedReason
   })
+  const composerTransport = useNativeChatAsyncQuestionComposerTransport(
+    transport,
+    asyncComposerAnswerActiveRef
+  )
   const continuation = useNativeChatInterruptedContinuation({
     ...controller,
     target: props.target,
@@ -280,6 +288,12 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                       slot={install.slot}
                       agent={props.agent}
                       tabId={props.tabId}
+                      onSelectStarter={
+                        composerShown && !install.unavailableHint
+                          ? (starterPrompt) =>
+                              composerRef.current?.appendText(starterPrompt, { glow: true })
+                          : undefined
+                      }
                     />
                   ) : (
                     <NativeChatMessageDetailsProvider
@@ -293,6 +307,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                           directory={fileLinkContext}
                           messages={controller.messages}
                           view={continuation.view}
+                          switchModel={composerShown ? picker.switchModel : undefined}
                         >
                           <NativeChatHostSetupContext.Provider value={setup}>
                             <NativeChatWorkerApprovalTimeline
@@ -362,7 +377,14 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                     answerInputRef={questionAnswerInputRef}
                   />
                 )}
-                {nativeChatStructuredAsyncQuestion(props, controller, session, transport, submits)}
+                {nativeChatStructuredAsyncQuestion(
+                  props,
+                  controller,
+                  session,
+                  transport,
+                  submits,
+                  asyncComposerAnswerActiveRef
+                )}
                 <NativeChatQueuedMessageList
                   controller={submits.queuedMessages}
                   chatWorktreeId={ownerWorktreeId ?? null}
@@ -394,7 +416,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                     steerHead={
                       bot.stopControls.stopping ? undefined : submits.queuedMessages.steerHead
                     }
-                    structuredTransport={transport}
+                    structuredTransport={composerTransport}
                     recallSource={{ messages: session.messages, withoutImageMarkers: true }}
                   />
                 ) : null}

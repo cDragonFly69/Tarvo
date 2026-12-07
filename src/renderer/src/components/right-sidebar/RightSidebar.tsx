@@ -1,3 +1,4 @@
+/* oxlint-disable max-lines -- Keep right-sidebar layout and tab orchestration cohesive. */
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { useAppStore } from '@/store/index'
@@ -23,6 +24,7 @@ import {
 import { getActiveChecksStatus } from './checks-panel/status/active-checks-status'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import {
+  RIGHT_SIDEBAR_COLLAPSE_THRESHOLD,
   RIGHT_SIDEBAR_MIN_WIDTH,
   clampRightSidebarPanelWidth,
   computeMaxRightSidebarPanelWidth,
@@ -56,7 +58,7 @@ import { useBotPanelMemory } from '../bots/use-bot-panel-memory'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 
-function RightSidebarInner(): React.JSX.Element {
+function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.Element {
   const t = useTranslate()
   const contextPlugin = useActivityBarContextPlugin()
   useUiLanguageRevision()
@@ -78,6 +80,7 @@ function RightSidebarInner(): React.JSX.Element {
   const captureWidth = usePluginViewCaptureStore((s) => s.panelWidth)
   const rightSidebarWidth = captureWidth ?? userRightSidebarWidth
   const setRightSidebarWidth = useAppStore((s) => s.setRightSidebarWidth)
+  const setRightSidebarOpen = useAppStore((s) => s.setRightSidebarOpen)
   const toggleRightSidebar = useAppStore((s) => s.toggleRightSidebar)
   // Creation keeps the prior worktree active until handoff, so its panels would show that worktree.
   const creatingWorktree = useAppStore(selectWorktreeCreationSurfaceShown)
@@ -182,7 +185,9 @@ function RightSidebarInner(): React.JSX.Element {
     maxWidth,
     deltaSign: -1,
     renderedExtraWidth: activityBarSideWidth,
-    setWidth: setRightSidebarWidth
+    setWidth: setRightSidebarWidth,
+    collapseThreshold: RIGHT_SIDEBAR_COLLAPSE_THRESHOLD,
+    onCollapse: () => setRightSidebarOpen(false)
   })
   const topActivityStripRef = useMeasuredWidth(setTopActivityStripWidth)
   const resizeHandleRef = useRef<HTMLDivElement | null>(null)
@@ -202,8 +207,16 @@ function RightSidebarInner(): React.JSX.Element {
     [containerRef]
   )
 
-  const panelContent = rightSidebarOpen ? (
-    <div className="flex flex-col flex-1 min-h-0 overflow-hidden scrollbar-sleek-parent">
+  const hasOpenedRef = useRef(rightSidebarOpen)
+  if (rightSidebarOpen) {
+    hasOpenedRef.current = true
+  }
+  const panelContent = hasOpenedRef.current ? (
+    <div
+      className="flex flex-col flex-1 min-h-0 overflow-hidden scrollbar-sleek-parent"
+      inert={!rightSidebarOpen || undefined}
+      aria-hidden={!rightSidebarOpen || undefined}
+    >
       {creatingWorktree ? (
         <div className="flex flex-1 items-center justify-center px-4 text-center text-[11px] text-muted-foreground">
           {t(
@@ -306,15 +319,20 @@ function RightSidebarInner(): React.JSX.Element {
     >
       <div
         ref={containerRef}
+        data-sidebar-animated=""
         className={cn(
           'relative flex-shrink-0 flex flex-row',
+          !isResizing &&
+            'transition-[width] duration-150 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none',
           // Allow the open resize handle to overflow; at width zero, clip mounted content and icons.
           rightSidebarOpen ? 'overflow-visible' : 'overflow-hidden'
         )}
+        style={{ contain: 'layout style' }}
       >
         <div
-          className="flex flex-col flex-1 min-w-0 bg-sidebar overflow-hidden"
+          className="flex flex-col flex-1 bg-sidebar overflow-hidden"
           style={{
+            minWidth: renderedRightSidebarWidth,
             borderLeft: rightSidebarOpen ? '1px solid var(--sidebar-border)' : 'none'
           }}
         >
@@ -346,6 +364,7 @@ function RightSidebarInner(): React.JSX.Element {
           )}
 
           {panelContent}
+          {rightSidebarOpen ? footer : null}
 
           <div
             ref={resizeHandleRef}

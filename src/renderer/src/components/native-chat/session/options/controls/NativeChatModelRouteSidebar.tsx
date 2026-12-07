@@ -86,7 +86,7 @@ export function NativeChatModelRouteSidebar(props: {
             size="sm"
             variant="ghost"
             className={cn(
-              'h-auto w-full shrink-0 flex-col gap-1 rounded-xl px-1 py-2 text-[11px] leading-tight font-medium transition-all duration-200',
+              'h-auto w-full shrink-0 flex-col gap-1 rounded-xl px-1 py-2 text-2xs leading-tight font-medium transition-all duration-200',
               active
                 ? 'bg-popover text-foreground shadow-xs ring-1 ring-border hover:bg-popover dark:bg-accent dark:text-foreground dark:ring-border/80'
                 : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
@@ -137,8 +137,8 @@ export function NativeChatModelRouteSidebar(props: {
                   variant="ghost"
                   disabled={props.busy}
                   onClick={props.onAddProvider}
-                  aria-label={t('modelRoute.addProvider', 'Add provider')}
-                  className="h-auto w-full shrink-0 flex-col gap-1 rounded-xl border border-dashed border-border/70 px-1 py-1.5 text-[11px] leading-tight font-medium text-muted-foreground hover:border-border hover:bg-accent/60 hover:text-foreground"
+                  aria-label={t('modelRoute.addProvider', 'Add provider or sign in')}
+                  className="h-auto w-full shrink-0 flex-col gap-1 rounded-xl border border-dashed border-border/70 px-1 py-1.5 text-2xs leading-tight font-medium text-muted-foreground hover:border-border hover:bg-accent/60 hover:text-foreground"
                 >
                   <Plus aria-hidden className="size-4" />
                   <span className="max-w-full truncate">
@@ -147,7 +147,7 @@ export function NativeChatModelRouteSidebar(props: {
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="right">
-                {t('modelRoute.addProvider', 'Add provider')}
+                {t('modelRoute.addProvider', 'Add provider or sign in')}
               </TooltipContent>
             </Tooltip>
           ) : null}

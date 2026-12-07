@@ -30,7 +30,7 @@ export function NativeChatProviderField(props: {
   )
   return (
     <div data-provider-field className="grid w-38 min-w-0 shrink-0 content-start gap-2">
-      <div className="flex min-h-5 items-center gap-1.5 text-xs font-medium text-foreground/90">
+      <div className="flex min-h-5 items-center gap-1.5 text-xs font-medium text-chat-foreground">
         <span className="truncate">{t('modelRoute.provider', 'Provider')}</span>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -95,6 +95,7 @@ export function NativeChatProviderField(props: {
 export function NativeChatOptionProviderControl(props: {
   control: NativeChatCcSwitchControl
   alternate: { providers: readonly CcSwitchProvider[]; error: string | null }
+  codex?: { providers: readonly CcSwitchProvider[]; error: string | null }
   antigravity: {
     providers: readonly CcSwitchProvider[]
     nativeAccount?: CcSwitchNativeAccount
@@ -134,6 +135,7 @@ export function NativeChatOptionProviderControl(props: {
       <NativeChatModelSources
         control={props.control}
         alternate={props.alternate}
+        codex={props.codex}
         antigravity={props.antigravity}
         currentApp={props.currentApp}
         selectedBrowse={props.sourceBrowse}

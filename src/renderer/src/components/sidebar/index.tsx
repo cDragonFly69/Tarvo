@@ -1,3 +1,4 @@
+/* oxlint-disable max-lines -- Keep primary sidebar composition together. */
 import React, { useEffect, useMemo } from 'react'
 import {
   DndContext,
@@ -75,6 +76,7 @@ const AgentDashboardSidebarHost = lazyWithRetry(
 )
 
 const MIN_WIDTH = 220
+const LEFT_SIDEBAR_COLLAPSE_THRESHOLD = 150
 const MAX_WIDTH = 500
 const sidebarSectionDragModifiers: Modifier[] = [
   ({ draggingNodeRect, scrollableAncestorRects: [viewport], transform }) => ({
@@ -197,6 +199,7 @@ function Sidebar({
     }
   }, [agentDashboardDrawerOpen, setAgentDashboardDrawerOpen, showAgentDashboard])
 
+  const setSidebarOpen = useAppStore((s) => s.setSidebarOpen)
   const { containerRef, onResizeStart, isResizing } = useSidebarResize<HTMLDivElement>({
     isOpen: sidebarOpen,
     width: sidebarWidth,
@@ -204,7 +207,9 @@ function Sidebar({
     maxWidth: MAX_WIDTH,
     deltaSign: 1,
     setWidth: setSidebarWidth,
-    onDraftWidthChange: setSidebarLiveWidth
+    onDraftWidthChange: setSidebarLiveWidth,
+    collapseThreshold: LEFT_SIDEBAR_COLLAPSE_THRESHOLD,
+    onCollapse: () => setSidebarOpen(false)
   })
 
   const drawerCoversSeam =
@@ -305,9 +310,14 @@ function Sidebar({
         <div
           ref={sidebarRef}
           data-sidebar-content-shell=""
+          data-sidebar-animated=""
           id={WORKSPACE_LIST_REGION_ID}
-          className="relative min-h-0 flex-shrink-0 bg-worktree-sidebar flex flex-col overflow-hidden"
-          style={leftSidebarStyle}
+          className={cn(
+            'relative min-h-0 flex-shrink-0 bg-worktree-sidebar flex flex-col overflow-hidden',
+            !isResizing &&
+              'transition-[width] duration-150 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none'
+          )}
+          style={{ ...leftSidebarStyle, contain: 'layout style' }}
           // Hidden rows stay mounted but out of the tab order, pointer and accessibility tree.
           inert={hiddenByRailPage || undefined}
           aria-hidden={hiddenByRailPage || undefined}

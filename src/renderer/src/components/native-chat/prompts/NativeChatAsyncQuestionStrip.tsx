@@ -1,9 +1,9 @@
-import { useState } from 'react'
 import { MessageCircleQuestionMark, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AskPrompt } from '../../../../../shared/native-chat/input/questions/native-chat-ask-types'
+import { NativeChatCopyButton } from '../messages/actions/NativeChatCopyButton'
 import { usePromptCardColumn } from './NativeChatPromptCollapse'
 
 /** Async free-text questions need no second input: the composer's next send is the answer. */
@@ -11,7 +11,7 @@ export function nativeChatAsyncQuestionAnswersInComposer(prompt: AskPrompt): boo
   return prompt.replyAsMessage === true && prompt.questions.every((q) => q.options.length === 0)
 }
 
-/** A compact strip above the composer naming what the agent asked; clicking it hands focus to the composer. */
+/** A strip above the composer showing the full agent question; text is selectable and copyable. */
 export function NativeChatAsyncQuestionStrip({
   prompt,
   isSubmitting,
@@ -25,8 +25,10 @@ export function NativeChatAsyncQuestionStrip({
 }): React.JSX.Element {
   const t = useTranslate()
   const column = usePromptCardColumn('px-3 sm:px-4')
-  const [expanded, setExpanded] = useState(false)
   const many = prompt.questions.length > 1
+  const copyText = many
+    ? prompt.questions.map((q, i) => `${i + 1}. ${q.question}`).join('\n')
+    : (prompt.questions[0]?.question ?? '')
   return (
     <div data-native-chat-async-question-strip className={cn(column, 'shrink-0 bg-chat-pane')}>
       <div
@@ -42,22 +44,10 @@ export function NativeChatAsyncQuestionStrip({
         )}
       >
         <MessageCircleQuestionMark aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" />
-        <button
-          type="button"
-          // Reveals the full text and hands typing to the composer in one click.
-          onClick={() => {
-            setExpanded((value) => !value)
-            onFocusComposer?.()
-          }}
-          aria-expanded={expanded}
-          className="min-w-0 flex-1 cursor-text text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground/45"
-        >
-          <ol className="flex flex-col gap-0.5 text-sm leading-snug text-foreground">
+        <div className="min-w-0 flex-1 select-text">
+          <ol className="scrollbar-sleek flex max-h-48 flex-col gap-0.5 overflow-y-auto text-sm leading-snug text-foreground">
             {prompt.questions.map((q, i) => (
-              <li
-                key={`${i}:${q.question}`}
-                className={cn('break-words whitespace-pre-line', !expanded && 'line-clamp-2')}
-              >
+              <li key={`${i}:${q.question}`} className="break-words whitespace-pre-line">
                 {many ? (
                   <span className="mr-1 font-medium tabular-nums text-muted-foreground">
                     {i + 1}.
@@ -67,23 +57,30 @@ export function NativeChatAsyncQuestionStrip({
               </li>
             ))}
           </ol>
-          <span className="mt-0.5 block text-xs text-muted-foreground">
+          <button
+            type="button"
+            onClick={() => onFocusComposer?.()}
+            className="mt-0.5 block text-left text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground/45"
+          >
             {isSubmitting
               ? t('components.native-chat.question.sending', 'Sending…')
               : t('components.native-chat.question.replyBelow', 'Reply in the box below')}
-          </span>
-        </button>
-        <Button
-          type="button"
-          variant="muted-field-icon"
-          size="icon-xs"
-          onClick={onSkip}
-          disabled={isSubmitting}
-          aria-label={t('components.native-chat.question.skip', 'Skip')}
-          title={t('components.native-chat.question.skip', 'Skip')}
-        >
-          <X />
-        </Button>
+          </button>
+        </div>
+        <div className="flex shrink-0 items-center gap-0.5">
+          {copyText ? <NativeChatCopyButton text={copyText} /> : null}
+          <Button
+            type="button"
+            variant="muted-field-icon"
+            size="icon-xs"
+            onClick={onSkip}
+            disabled={isSubmitting}
+            aria-label={t('components.native-chat.question.skip', 'Skip')}
+            title={t('components.native-chat.question.skip', 'Skip')}
+          >
+            <X />
+          </Button>
+        </div>
       </div>
     </div>
   )
