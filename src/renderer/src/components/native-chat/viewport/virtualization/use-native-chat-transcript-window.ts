@@ -19,6 +19,7 @@ import {
 } from './use-native-chat-viewport-align'
 import { UNSEEN_SCROLL_PX, useNativeChatScrollMargin } from './use-native-chat-scroll-margin'
 import { useNativeChatRetiredMeasurements } from './use-native-chat-retired-measurements'
+import { NATIVE_CHAT_BOTTOM_SETTLE_PX } from '../scroll/native-chat-autoscroll'
 
 /** Overscan by row because chat rows vary widely in height and rendering cost. */
 export const NATIVE_CHAT_WINDOW_OVERSCAN = 6
@@ -51,6 +52,7 @@ export type NativeChatTranscriptWindow = {
 
 export function useNativeChatTranscriptWindow({
   scrollRef,
+  followingRef,
   slots,
   isVisible,
   revealIndex,
@@ -58,6 +60,8 @@ export function useNativeChatTranscriptWindow({
   typography = DEFAULT_ROW_TYPOGRAPHY
 }: {
   scrollRef: React.RefObject<HTMLDivElement | null>
+  /** Shared follow-end state so shrinking rows above never pull a bottom-pinned view upward. */
+  followingRef?: React.RefObject<boolean>
   slots: readonly NativeChatTranscriptSlot[]
   isVisible: boolean
   /** Slot the transcript was asked to reveal, or -1. */
@@ -76,6 +80,8 @@ export function useNativeChatTranscriptWindow({
     scrollOffset: virtualizerScrollOffset
   })
   const readerTakeoverFrameRef = useRef<number | null>(null)
+  const hasActiveVirtualizerReconcileRef = useRef(false)
+  const rebasingReaderTakeoverRef = useRef(false)
   const pinned = useMemo(
     () => nativeChatPinnedRowIndexes({ count: slots.length, revealIndex, newRowsMarkerIndex }),
     [slots.length, revealIndex, newRowsMarkerIndex]
@@ -119,11 +125,31 @@ export function useNativeChatTranscriptWindow({
     // Route measurement/prepend writes through one adapter to track scroll provenance.
     scrollToFn: (offset, options, instance) => {
       const element = instance.scrollElement
-      const previous = element?.scrollTop
+      if (!element) {
+        return
+      }
+      // Reader-takeover rebases only clear virtual-core's scrollState and must never interrupt native scroll.
+      if (rebasingReaderTakeoverRef.current && options.adjustments === undefined) {
+        return
+      }
+      if (options.adjustments === undefined && options.behavior !== undefined) {
+        hasActiveVirtualizerReconcileRef.current = true
+      }
+      const previous = element.scrollTop
+      const target = offset + (options.adjustments ?? 0)
+      const maxScroll = Math.max(0, element.scrollHeight - element.clientHeight)
+      const clampedTarget = Math.max(0, Math.min(target, maxScroll))
+      if (
+        previous === clampedTarget ||
+        (maxScroll - previous <= NATIVE_CHAT_BOTTOM_SETTLE_PX &&
+          target >= maxScroll - NATIVE_CHAT_BOTTOM_SETTLE_PX)
+      ) {
+        return
+      }
       elementScroll(offset, options, instance)
       // Capture actual clamped landing before later content growth changes the height; the scroll event arrives asynchronously.
-      const landing = element?.scrollTop
-      if (previous !== undefined && landing !== undefined && landing !== previous) {
+      const landing = element.scrollTop
+      if (landing !== previous) {
         programmaticScrollMarks.mark(landing)
       }
     }
@@ -132,12 +158,33 @@ export function useNativeChatTranscriptWindow({
     virtualizerScrollOffset.current = () => virtualizer.scrollOffset
   }, [virtualizer])
   const finishReaderTakeover = useCallback(() => {
+    rebasingReaderTakeoverRef.current = false
     if (readerTakeoverFrameRef.current !== null) {
       window.cancelAnimationFrame(readerTakeoverFrameRef.current)
       readerTakeoverFrameRef.current = null
     }
   }, [])
   useEffect(() => finishReaderTakeover, [finishReaderTakeover])
+
+  const cancelVirtualizerReconcile = useCallback(
+    (container: HTMLDivElement) => {
+      if (!virtualizer.scrollElement || !hasActiveVirtualizerReconcileRef.current) {
+        return
+      }
+      hasActiveVirtualizerReconcileRef.current = false
+      finishReaderTakeover()
+      rebasingReaderTakeoverRef.current = true
+      virtualizer.scrollToOffset(container.scrollTop, { behavior: 'auto' })
+      // Suppress DOM writes across the frame virtual-core needs to clear its index:null scrollState.
+      readerTakeoverFrameRef.current = window.requestAnimationFrame(() => {
+        readerTakeoverFrameRef.current = window.requestAnimationFrame(() => {
+          readerTakeoverFrameRef.current = null
+          rebasingReaderTakeoverRef.current = false
+        })
+      })
+    },
+    [finishReaderTakeover, virtualizer]
+  )
 
   useNativeChatRetiredMeasurements({ itemKeys, scrollRef, virtualizer })
 
@@ -152,15 +199,20 @@ export function useNativeChatTranscriptWindow({
     scrollRef,
     virtualizer,
     finishReaderTakeover,
+    cancelVirtualizerReconcile,
     programmaticScrollMarks,
     holdJumpDrawnAbove: setJumpDrawnAbovePx
   })
 
   // Compensate rows above the reader, excluding visible/first jump-target measurements, unseen scroll writes and backward-reader scrolling; preserve landed jumps.
-  virtualizer.shouldAdjustScrollPositionOnItemSizeChange = (item, _delta, instance) => {
+  virtualizer.shouldAdjustScrollPositionOnItemSizeChange = (item, delta, instance) => {
     const offset = instance.scrollOffset ?? 0
     const written = scrollRef.current?.scrollTop ?? offset
     if (Math.abs(written - offset) > UNSEEN_SCROLL_PX) {
+      return false
+    }
+    // While following the tail, never pull scrollTop upward when a row above shrinks; browser clamping keeps the end flush.
+    if (followingRef?.current && delta < 0) {
       return false
     }
     if (pinsEndGrowth(item.index, instance.measurementsCache)) {
@@ -180,27 +232,29 @@ export function useNativeChatTranscriptWindow({
     if (!isVisible || !container) {
       return
     }
+    const hadPendingReconcile = hasActiveVirtualizerReconcileRef.current || isAlignHeld()
     finishReaderTakeover()
     endAlign()
-    // Without windowed rows the virtualizer sees zero height, but unwindowed failure rows may still fill the container.
-    if (virtualizer.scrollElement && slots.length > 0) {
-      virtualizer.scrollToEnd({ behavior: 'auto' })
-      return
+    const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight)
+    // Pin directly to the browser's clamped max without starting virtual-core's 5s integer-target reconcile loop.
+    if (maxScroll - container.scrollTop > NATIVE_CHAT_BOTTOM_SETTLE_PX) {
+      const previous = container.scrollTop
+      container.scrollTop = container.scrollHeight
+      if (container.scrollTop !== previous) {
+        programmaticScrollMarks.mark(container.scrollTop)
+      }
     }
-    // Use document bottom until layout/windowed rows give the virtualizer a real end target.
-    const previous = container.scrollTop
-    container.scrollTop = container.scrollHeight
-    if (container.scrollTop !== previous) {
-      programmaticScrollMarks.mark(container.scrollTop)
+    if (hadPendingReconcile) {
+      cancelVirtualizerReconcile(container)
     }
   }, [
+    cancelVirtualizerReconcile,
     endAlign,
     finishReaderTakeover,
+    isAlignHeld,
     isVisible,
     programmaticScrollMarks,
-    scrollRef,
-    slots.length,
-    virtualizer
+    scrollRef
   ])
 
   const restoreScrollOffset = useCallback(
@@ -249,17 +303,14 @@ export function useNativeChatTranscriptWindow({
       ) {
         return
       }
+      const hadPendingReconcile = hasActiveVirtualizerReconcileRef.current || isAlignHeld()
       endAlign()
-      virtualizer.scrollToOffset(container.scrollTop, { behavior: 'auto' })
-      if (readerTakeoverFrameRef.current !== null) {
+      if (!hadPendingReconcile) {
         return
       }
-      // Rebase applies next frame; replace its target until then so every takeover gesture wins.
-      readerTakeoverFrameRef.current = window.requestAnimationFrame(() => {
-        readerTakeoverFrameRef.current = null
-      })
+      cancelVirtualizerReconcile(container)
     },
-    [endAlign, scrollRef, virtualizer]
+    [cancelVirtualizerReconcile, endAlign, isAlignHeld, scrollRef, virtualizer]
   )
 
   // Release the virtualizer’s held jump target so later measurements cannot undo reader movement.

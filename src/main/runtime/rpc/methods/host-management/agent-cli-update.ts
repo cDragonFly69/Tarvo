@@ -5,7 +5,7 @@ import {
   AgentCliUpdateRunParams
 } from '../../../../../shared/rpc-contract/host-management/agent-cli-update-params'
 import {
-  checkAgentCliUpdates,
+  checkAgentCliUpdateSnapshot,
   onAgentCliUpdateFinished,
   runAgentCliUpdate
 } from '../../../../agent-cli-update/agent-cli-update-service'
@@ -17,9 +17,8 @@ export const AGENT_CLI_UPDATE_METHODS = [
     name: 'agentCliUpdate.check',
     permission: 'workspace',
     params: AgentCliUpdateCheckParams,
-    handler: async ({ agents }, { runtime }) => ({
-      updates: await checkAgentCliUpdates(runtime.requireStore().getSettings(), agents)
-    })
+    handler: async ({ agents }, { runtime }) =>
+      checkAgentCliUpdateSnapshot(runtime.requireStore().getSettings(), agents)
   }),
   defineMethod({
     name: 'agentCliUpdate.run',

@@ -137,6 +137,7 @@ export function NativeChatMessageList({
   const receipts = useNativeChatQuestionReceipts(journalItems)
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const contentRef = useRef<HTMLDivElement | null>(null)
+  const followingRef = useRef(true)
   const [expandedTurnIds, setExpandedTurnIds] = useState<ReadonlySet<string>>(new Set())
   const toggleExpandedTurn = useCallback((turnKey: string) => {
     setExpandedTurnIds((current) => toggleNativeChatExpandedKey(current, turnKey))
@@ -254,6 +255,7 @@ export function NativeChatMessageList({
   )
   const transcriptWindow = useNativeChatTranscriptWindow({
     scrollRef,
+    followingRef,
     slots,
     isVisible,
     // Rail jumps, diff reveals and subagent reveals share one mutually exclusive pin.
@@ -264,6 +266,7 @@ export function NativeChatMessageList({
   const transcriptScroll = useNativeChatTranscriptScroll({
     scrollRef,
     contentRef,
+    followingRef,
     itemCount: slots.length,
     isWorking: working,
     showsTailRow: tailRow !== null,

@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import {
   geometryOf,
   hasMeasurableViewport,
@@ -6,13 +6,39 @@ import {
   type ScrollGeometry
 } from './native-chat-autoscroll'
 
+const READER_RETURN_SETTLE_MS = 180
+
 /** Browser clamps also scroll; only a reader's movement may release browsed history. */
 export function useNativeChatReaderReturn(
   scrollRef: React.RefObject<HTMLElement | null>,
   followingRef: React.RefObject<boolean>,
-  previousGeometryRef: React.RefObject<ScrollGeometry | null>
+  previousGeometryRef: React.RefObject<ScrollGeometry | null>,
+  onReturnToEnd?: (reason?: 'send') => void
 ) {
   const input = useRef(false)
+  const isVisibleRef = useRef(true)
+  const returnToEndTimerRef = useRef<number | null>(null)
+  const cancelPendingReturnToEnd = useCallback(() => {
+    if (returnToEndTimerRef.current !== null) {
+      window.clearTimeout(returnToEndTimerRef.current)
+      returnToEndTimerRef.current = null
+    }
+  }, [])
+  // Wait for trackpad momentum to finish before trimming prepended older pages at the bottom edge.
+  const scheduleReturnToEnd = useCallback(() => {
+    if (!onReturnToEnd) {
+      return
+    }
+    cancelPendingReturnToEnd()
+    returnToEndTimerRef.current = window.setTimeout(() => {
+      returnToEndTimerRef.current = null
+      if (isVisibleRef.current && followingRef.current) {
+        onReturnToEnd()
+      }
+    }, READER_RETURN_SETTLE_MS)
+  }, [cancelPendingReturnToEnd, followingRef, onReturnToEnd])
+  useEffect(() => cancelPendingReturnToEnd, [cancelPendingReturnToEnd])
+
   const recordReaderScroll = useCallback(() => {
     input.current = true
   }, [])
@@ -34,7 +60,14 @@ export function useNativeChatReaderReturn(
   )
   const observeVisibility = useCallback(
     (isVisible: boolean, revealed: boolean) => {
+      isVisibleRef.current = isVisible
       if (!isVisible) {
+        if (returnToEndTimerRef.current !== null) {
+          cancelPendingReturnToEnd()
+          if (followingRef.current) {
+            onReturnToEnd?.()
+          }
+        }
         input.current = false
         previousGeometryRef.current = null
       } else if (revealed || previousGeometryRef.current === null) {
@@ -43,7 +76,7 @@ export function useNativeChatReaderReturn(
         previousGeometryRef.current = hasMeasurableViewport(element) ? geometryOf(element) : null
       }
     },
-    [previousGeometryRef, scrollRef]
+    [cancelPendingReturnToEnd, followingRef, onReturnToEnd, previousGeometryRef, scrollRef]
   )
   const observeResize = useCallback(
     (geometry: ScrollGeometry) => {
@@ -68,20 +101,44 @@ export function useNativeChatReaderReturn(
     },
     [observeGeometry, scrollRef]
   )
-  const readerReturned = (geometry: ScrollGeometry, programmatic: boolean): boolean => {
-    const start = observeGeometry(geometry, programmatic)
-    if (
-      !start ||
-      !input.current ||
-      programmatic ||
-      !followingRef.current ||
-      geometry.scrollTop <= start.scrollTop
-    ) {
-      return false
-    }
-    input.current = false
-    return true
-  }
+  const readerReturned = useCallback(
+    (geometry: ScrollGeometry, programmatic: boolean): boolean => {
+      const start = observeGeometry(geometry, programmatic)
+      if (
+        !start ||
+        !input.current ||
+        programmatic ||
+        !followingRef.current ||
+        geometry.scrollTop <= start.scrollTop
+      ) {
+        return false
+      }
+      input.current = false
+      return true
+    },
+    [followingRef, observeGeometry]
+  )
+  const settleReaderReturn = useCallback(
+    (geometry: ScrollGeometry, programmatic: boolean) => {
+      if (readerReturned(geometry, programmatic)) {
+        scheduleReturnToEnd()
+      } else if (returnToEndTimerRef.current !== null) {
+        if (followingRef.current) {
+          scheduleReturnToEnd()
+        } else {
+          cancelPendingReturnToEnd()
+        }
+      }
+    },
+    [cancelPendingReturnToEnd, followingRef, readerReturned, scheduleReturnToEnd]
+  )
+  const returnToEndImmediately = useCallback(
+    (reason?: 'send') => {
+      cancelPendingReturnToEnd()
+      onReturnToEnd?.(reason)
+    },
+    [cancelPendingReturnToEnd, onReturnToEnd]
+  )
   const readerAtEnd = useCallback(
     (threshold?: number) => {
       const element = scrollRef.current
@@ -95,7 +152,9 @@ export function useNativeChatReaderReturn(
   const isFollowingEnd = useCallback(() => followingRef.current, [followingRef])
   return {
     recordReaderScroll,
-    readerReturned,
+    settleReaderReturn,
+    returnToEndImmediately,
+    cancelPendingReturnToEnd,
     readerAtEnd,
     isFollowingEnd,
     observeVisibility,

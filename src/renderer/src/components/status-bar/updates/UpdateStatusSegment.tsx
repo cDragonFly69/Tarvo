@@ -3,16 +3,22 @@ import { AlertCircle, CheckCircle2, Clock3, Download, Loader2 } from 'lucide-rea
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAppStore } from '../../../store/index'
 import { useTranslate } from '@/i18n/use-translate'
+import { selectAppRailVisible } from '@/components/app-rail/app-rail-layout'
 import { getUpdateInstallBlockGuidance } from '../../maintenance/update-card/update-install-block-guidance'
 
 // Always expose the collapsed update card so pending downloads and installs remain reachable.
 export function UpdateStatusSegment(): React.JSX.Element | null {
   const t = useTranslate()
   const status = useAppStore((s) => s.updateStatus)
+  const appRailVisible = useAppStore(selectAppRailVisible)
   const collapsed = useAppStore((s) => s.updateCardCollapsed)
   const setCollapsed = useAppStore((s) => s.setUpdateCardCollapsed)
 
   if (status.state !== 'downloading' && status.state !== 'downloaded' && status.state !== 'error') {
+    return null
+  }
+  // When the left rail manages app updates, transient check errors are surfaced via toast instead of a stuck status-bar warning.
+  if (appRailVisible && status.state === 'error' && !status.installBlock && !status.recovery) {
     return null
   }
 

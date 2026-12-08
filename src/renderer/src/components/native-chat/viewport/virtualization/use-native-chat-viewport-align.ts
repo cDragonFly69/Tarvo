@@ -50,12 +50,14 @@ export function useNativeChatViewportAlign({
   scrollRef,
   virtualizer,
   finishReaderTakeover,
+  cancelVirtualizerReconcile,
   programmaticScrollMarks,
   holdJumpDrawnAbove
 }: {
   scrollRef: React.RefObject<HTMLDivElement | null>
   virtualizer: Virtualizer<HTMLDivElement, Element>
   finishReaderTakeover: () => void
+  cancelVirtualizerReconcile: (container: HTMLDivElement) => void
   programmaticScrollMarks: ProgrammaticScrollMarks
   /** Keeps the virtualizer's `scrollPaddingStart` at the held jump's `drawnAbove` across renders. */
   holdJumpDrawnAbove: (px: number) => void
@@ -183,13 +185,13 @@ export function useNativeChatViewportAlign({
     const held = alignRef.current
     if (held !== null && 'index' in held && held.edge === 'end') {
       alignRef.current = null
-      // The virtualizer keeps reconciling its index target while the row grows; rebase it here.
+      // The virtualizer keeps reconciling its index target while the row grows; rebase it without moving the DOM.
       const container = scrollRef.current
-      if (container && virtualizer.scrollElement) {
-        virtualizer.scrollToOffset(container.scrollTop, { behavior: 'auto' })
+      if (container) {
+        cancelVirtualizerReconcile(container)
       }
     }
-  }, [scrollRef, virtualizer])
+  }, [cancelVirtualizerReconcile, scrollRef])
 
   return {
     alignToViewportTop,

@@ -51,6 +51,25 @@ export type AgentCliUpdate = {
   models?: AgentCliModelRequirement[]
 }
 
+export type AgentCliInstallSource = 'native' | 'npm' | 'homebrew' | 'winget' | 'other'
+
+/** Every installed user CLI discovered on a host, whether up to date or behind. */
+export type AgentCliInventoryEntry = {
+  agent: AgentCliUpdateAgent
+  installedVersion: string
+  latestVersion: string | null
+  updateAvailable: boolean
+  installSource: AgentCliInstallSource
+  program: string
+  command?: string
+  runnable?: boolean
+}
+
+export type AgentCliUpdateCheckResult = {
+  updates: AgentCliUpdate[]
+  installed: AgentCliInventoryEntry[]
+}
+
 export type AgentCliUpdateRunResult =
   | { ok: true }
   /** `command` is set once Tavro ran one; absent when nothing ran or the host predates it. */

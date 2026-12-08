@@ -42,6 +42,9 @@ export function shouldShowJumpToLatest(
   return distanceFromBottom(geometry) > threshold
 }
 
+/** Sub-pixel rounding gap between integer scrollHeight - clientHeight and the browser's clamped max scrollTop. */
+export const NATIVE_CHAT_BOTTOM_SETTLE_PX = 1.5
+
 /** Allow bottom rounding noise without following a reader who moved up a line. */
 export const NATIVE_CHAT_FOLLOW_REARM_PX = 4
 

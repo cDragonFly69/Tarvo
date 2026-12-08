@@ -4,8 +4,11 @@ import { homedir } from 'node:os'
 import {
   isAgentCliUpdateAgent,
   LEGACY_AGENT_CLI_UPDATE_AGENTS,
+  type AgentCliInstallSource,
+  type AgentCliInventoryEntry,
   type AgentCliUpdate,
   type AgentCliUpdateAgent,
+  type AgentCliUpdateCheckResult,
   type AgentCliUpdateRunResult
 } from '../../shared/agent-launch/installation/agent-cli-update'
 import { compareAppVersions } from '../../shared/app-lifecycle/identity/app-version'
@@ -30,8 +33,13 @@ const UNREAD_RETRY_MS = 10 * 60_000
 // Each --version starts a full CLI runtime (often Node); a dozen at once spikes memory and CPU.
 const versionReads = new PrioritySemaphore(3)
 
+type CheckedAgentCli = {
+  update: AgentCliUpdate | null
+  installed: AgentCliInventoryEntry | null
+}
+
 const versions = new Map<string, { stamp: string; version: string | null; at: number }>()
-const checks = new Map<AgentCliUpdateAgent, Promise<AgentCliUpdate | null>>()
+const checks = new Map<AgentCliUpdateAgent, Promise<CheckedAgentCli>>()
 const runs = new Map<AgentCliUpdateAgent, Promise<AgentCliUpdateRunResult>>()
 const finishedListeners = new Set<(agent: AgentCliUpdateAgent) => void>()
 // Calls of checkAgentCliUpdates not yet answered, with the agents updated while they were out.
@@ -93,43 +101,110 @@ function latestRelease(agent: AgentCliUpdateAgent, installed: string): Promise<s
   return latestAgentCliRelease(agentCliUpdateDefinition(agent).latest(installed))
 }
 
-async function behindRelease(
-  agent: AgentCliUpdateAgent,
-  cli: OwnAgentCli,
-  recheck: boolean
-): Promise<{ version: string; latest: string } | null> {
-  const version = await installedVersion(agent, cli, recheck)
-  // Which release line is latest can depend on the installed major.
-  const latest = version ? await latestRelease(agent, version) : null
-  return version && latest && compareAppVersions(version, latest) < 0 ? { version, latest } : null
+function detectInstallSource(realPath: string): AgentCliInstallSource {
+  const normalized = realPath.replaceAll('\\', '/')
+  if (/\/node_modules\//i.test(normalized)) {
+    return 'npm'
+  }
+  if (/\/(Caskroom|Cellar)\//i.test(normalized)) {
+    return 'homebrew'
+  }
+  if (/Microsoft\/WinGet\/Packages\//i.test(normalized)) {
+    return 'winget'
+  }
+  if (/\/(\.local\/bin|\.claude|\.gemini|Applications)\//i.test(normalized)) {
+    return 'native'
+  }
+  return 'other'
 }
 
-async function readAgentCliUpdate(
+async function readAgentCliEntry(
   agent: AgentCliUpdateAgent,
   settings: AgentCliUpdateSettings
-): Promise<AgentCliUpdate | null> {
+): Promise<CheckedAgentCli> {
   const cli = await findOwnAgentCli(agent, settings)
   if (!cli) {
-    return null
+    return { update: null, installed: null }
   }
-  let behind = await behindRelease(agent, cli, false)
+  let version = await installedVersion(agent, cli, false)
+  let latest = version ? await latestRelease(agent, version) : null
+  let isBehind = Boolean(version && latest && compareAppVersions(version, latest) < 0)
   // A launcher that runs a copy updated elsewhere only looks behind until its version is read again.
-  if (behind && agentCliUpdateDefinition(agent).updatesOutsideLauncher) {
-    behind = await behindRelease(agent, cli, true)
+  if (isBehind && agentCliUpdateDefinition(agent).updatesOutsideLauncher) {
+    version = await installedVersion(agent, cli, true)
+    latest = version ? await latestRelease(agent, version) : null
+    isBehind = Boolean(version && latest && compareAppVersions(version, latest) < 0)
   }
-  if (!behind) {
-    return null
+  if (!version) {
+    return { update: null, installed: null }
   }
-  const { version, latest } = behind
+  const installSource = detectInstallSource(cli.realPath)
+  if (!isBehind || !latest) {
+    return {
+      update: null,
+      installed: {
+        agent,
+        installedVersion: version,
+        latestVersion: latest,
+        updateAvailable: false,
+        installSource,
+        program: cli.program
+      }
+    }
+  }
   const plan = updatePlan(agent, cli, version)
+  const command = planCommand(cli, plan)
   const models = await readModelsNeedingCliUpdate(agent, version, latest)
   return {
-    agent,
-    installedVersion: version,
-    latestVersion: latest,
-    command: planCommand(cli, plan),
-    runnable: plan.runnable,
-    ...(models.length > 0 ? { models } : {})
+    update: {
+      agent,
+      installedVersion: version,
+      latestVersion: latest,
+      command,
+      runnable: plan.runnable,
+      ...(models.length > 0 ? { models } : {})
+    },
+    installed: {
+      agent,
+      installedVersion: version,
+      latestVersion: latest,
+      updateAvailable: true,
+      installSource,
+      program: cli.program,
+      command,
+      runnable: plan.runnable
+    }
+  }
+}
+
+/** Full snapshot: all installed enabled CLIs plus the subset behind their latest release. */
+export async function checkAgentCliUpdateSnapshot(
+  settings: AgentCliUpdateSettings,
+  requested: readonly string[] = LEGACY_AGENT_CLI_UPDATE_AGENTS
+): Promise<AgentCliUpdateCheckResult> {
+  const agents = [...new Set(requested)].filter(
+    (agent): agent is AgentCliUpdateAgent =>
+      isAgentCliUpdateAgent(agent) && isTuiAgentEnabled(agent, settings.disabledTuiAgents)
+  )
+  const call = { agents, updated: new Set<AgentCliUpdateAgent>() }
+  answering.add(call)
+  try {
+    const entries = await Promise.all(agents.map((agent) => sharedCheck(agent, settings)))
+    // An agent updated while this was out is read again, after its update.
+    while (call.updated.size > 0) {
+      const again = [...call.updated]
+      call.updated.clear()
+      const fresh = await Promise.all(again.map((agent) => sharedCheck(agent, settings)))
+      again.forEach((agent, index) => {
+        entries[agents.indexOf(agent)] = fresh[index]
+      })
+    }
+    return {
+      updates: entries.map((entry) => entry.update).filter((update) => update !== null),
+      installed: entries.map((entry) => entry.installed).filter((item) => item !== null)
+    }
+  } finally {
+    answering.delete(call)
   }
 }
 
@@ -138,40 +213,20 @@ export async function checkAgentCliUpdates(
   settings: AgentCliUpdateSettings,
   requested: readonly string[] = LEGACY_AGENT_CLI_UPDATE_AGENTS
 ): Promise<AgentCliUpdate[]> {
-  const agents = [...new Set(requested)].filter(
-    (agent): agent is AgentCliUpdateAgent =>
-      isAgentCliUpdateAgent(agent) && isTuiAgentEnabled(agent, settings.disabledTuiAgents)
-  )
-  const call = { agents, updated: new Set<AgentCliUpdateAgent>() }
-  answering.add(call)
-  try {
-    const updates = await Promise.all(agents.map((agent) => sharedCheck(agent, settings)))
-    // An agent updated while this was out is read again, after its update.
-    while (call.updated.size > 0) {
-      const again = [...call.updated]
-      call.updated.clear()
-      const fresh = await Promise.all(again.map((agent) => sharedCheck(agent, settings)))
-      again.forEach((agent, index) => {
-        updates[agents.indexOf(agent)] = fresh[index]
-      })
-    }
-    return updates.filter((update) => update !== null)
-  } finally {
-    answering.delete(call)
-  }
+  return (await checkAgentCliUpdateSnapshot(settings, requested)).updates
 }
 
 /** Clients asking at once share one read of each agent. */
 function sharedCheck(
   agent: AgentCliUpdateAgent,
   settings: AgentCliUpdateSettings
-): Promise<AgentCliUpdate | null> {
+): Promise<CheckedAgentCli> {
   let check = checks.get(agent)
   if (!check) {
-    check = checkThroughGate(agent, () => readAgentCliUpdate(agent, settings))
+    check = checkThroughGate(agent, () => readAgentCliEntry(agent, settings))
       .catch((error: unknown) => {
         console.warn(`[agent-cli-update] ${agent} not checked:`, error)
-        return null
+        return { update: null, installed: null }
       })
       .finally(() => {
         if (checks.get(agent) === check) {

@@ -4,6 +4,7 @@ import { runtimeStatusSubscriptionsFor } from '../runtime-status/views/runtime-s
 import {
   AGENT_CLI_UPDATE_AGENTS,
   AGENT_CLI_UPDATE_RUNTIME_CAPABILITY,
+  type AgentCliInventoryEntry,
   type AgentCliUpdate,
   type AgentCliUpdateAgent,
   type AgentCliUpdateRunResult
@@ -41,6 +42,7 @@ export type AgentCliUpdateRun =
 /** One host's answer about the user's own agent CLIs, and the updates run there from this window. */
 export type AgentCliUpdateHost = {
   updates: readonly AgentCliUpdate[]
+  installed?: readonly AgentCliInventoryEntry[]
   runs: Partial<Record<AgentCliUpdateAgent, AgentCliUpdateRun>>
 }
 
@@ -81,8 +83,30 @@ function sameUpdates(a: readonly AgentCliUpdate[], b: readonly AgentCliUpdate[])
   )
 }
 
+function sameInstalled(
+  a: readonly AgentCliInventoryEntry[],
+  b: readonly AgentCliInventoryEntry[]
+): boolean {
+  return (
+    a.length === b.length &&
+    a.every((entry, index) => {
+      const other = b[index]
+      return (
+        other?.agent === entry.agent &&
+        other.installedVersion === entry.installedVersion &&
+        other.latestVersion === entry.latestVersion &&
+        other.updateAvailable === entry.updateAvailable &&
+        other.installSource === entry.installSource &&
+        other.program === entry.program
+      )
+    })
+  )
+}
+
 export type AgentCliUpdatesSlice = {
   agentCliUpdates: ReadonlyMap<string, AgentCliUpdateHost>
+  agentCliUpdateCenterOpen: boolean
+  setAgentCliUpdateCenterOpen: (open: boolean) => void
   /** Asks the host which of the user's own CLIs are behind; the host caches its answer. */
   checkAgentCliUpdates: (target: RuntimeClientTarget) => Promise<void>
   /** Checks again now, after any answer already on its way, e.g. once an update finished on the host. */
@@ -187,16 +211,28 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
       checkedAt.set(key, Date.now())
       // A host forgotten meanwhile (removed or re-paired) must not get this answer or its failure.
       const current = (): boolean => checks.get(key) === check
-      check = callRuntimeRpc<{ updates: AgentCliUpdate[] }>(
+      check = callRuntimeRpc<{
+        updates: AgentCliUpdate[]
+        installed?: AgentCliInventoryEntry[]
+      }>(
         target,
         'agentCliUpdate.check',
         { agents: AGENT_CLI_UPDATE_AGENTS },
         { timeoutMs: CHECK_TIMEOUT_MS }
       )
-        .then(({ updates }) => {
+        .then(({ updates, installed }) => {
+          const existing = get().agentCliUpdates.get(key)
+          const nextInstalled = installed ?? existing?.installed
+          const updatesChanged = !sameUpdates(existing?.updates ?? [], updates)
+          const installedChanged =
+            nextInstalled !== undefined && !sameInstalled(existing?.installed ?? [], nextInstalled)
           // An unchanged answer leaves the store alone, so the status bar doesn't re-render.
-          if (current() && !sameUpdates(get().agentCliUpdates.get(key)?.updates ?? [], updates)) {
-            writeHost(key, (host) => ({ ...host, updates }))
+          if (current() && (updatesChanged || installedChanged)) {
+            writeHost(key, (host) => ({
+              ...host,
+              updates,
+              ...(nextInstalled !== undefined ? { installed: nextInstalled } : {})
+            }))
           }
         })
         .catch((error: unknown) => {
@@ -218,6 +254,8 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
 
   return {
     agentCliUpdates: new Map(),
+    agentCliUpdateCenterOpen: false,
+    setAgentCliUpdateCenterOpen: (open) => set({ agentCliUpdateCenterOpen: open }),
 
     checkAgentCliUpdates: (target) => checkPastInterval(target, CHECK_INTERVAL_MS),
 

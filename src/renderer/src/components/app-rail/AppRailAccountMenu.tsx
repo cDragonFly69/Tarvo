@@ -1,5 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Loader2, LogIn, LogOut, RefreshCw, Settings, TriangleAlert, UserRound } from 'lucide-react'
+import {
+  Download,
+  Loader2,
+  LogIn,
+  LogOut,
+  RefreshCw,
+  Settings,
+  TriangleAlert,
+  UserRound
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { AgentEnvironmentSheet } from '@/components/agent-environment/AgentEnvironmentSheet'
 import { useAppStore } from '@/store/index'
@@ -298,6 +307,17 @@ export function AppRailAccountMenu({
               {isCheckingUpdates
                 ? t('appRail.updates.checking', '正在检查更新…')
                 : t('appRail.updates.check', '检查更新')}
+            </span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() => {
+              setMenuOpen(false)
+              useAppStore.getState().setAgentCliUpdateCenterOpen(true)
+            }}
+          >
+            <Download className="size-3.5" />
+            <span className="flex-1 truncate">
+              {t('appRail.updates.cliCenter', 'CLI 版本与更新')}
             </span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />

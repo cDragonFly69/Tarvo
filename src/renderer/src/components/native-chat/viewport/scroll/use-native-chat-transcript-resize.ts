@@ -1,5 +1,10 @@
 import { useEffect, type RefObject } from 'react'
-import { geometryOf, type ScrollGeometry } from './native-chat-autoscroll'
+import {
+  distanceFromBottom,
+  geometryOf,
+  NATIVE_CHAT_BOTTOM_SETTLE_PX,
+  type ScrollGeometry
+} from './native-chat-autoscroll'
 
 export function useNativeChatTranscriptResize({
   scrollRef,
@@ -27,9 +32,10 @@ export function useNativeChatTranscriptResize({
       if (!isVisibleRef.current) {
         return
       }
-      observeResize(geometryOf(element))
-      // Growth, an opened row included, keeps a following reader at the end.
-      if (followingRef.current) {
+      const geometry = geometryOf(element)
+      observeResize(geometry)
+      // Growth, an opened row included, keeps a following reader at the end; skip settles already clamped at the bottom.
+      if (followingRef.current && distanceFromBottom(geometry) > NATIVE_CHAT_BOTTOM_SETTLE_PX) {
         scrollToEndWhenMeasurable()
       }
       syncScrollState()

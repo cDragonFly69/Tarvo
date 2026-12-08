@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Circle, CircleCheck, ChevronRight } from 'lucide-react'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { cn } from '@/lib/class-names'
@@ -37,19 +38,53 @@ function ActiveStepDots({ className }: { className?: string }): React.JSX.Elemen
   )
 }
 
-function AntigravityInProgressStepIcon(): React.JSX.Element {
+function AntigravityInProgressStepIcon({ active = true }: { active?: boolean }): React.JSX.Element {
+  const gradientId = useId().replace(/:/g, '')
   return (
-    <span aria-hidden className="relative flex size-4 shrink-0 items-center justify-center">
+    <span
+      aria-hidden
+      data-ag-step-spinning={active ? 'true' : 'false'}
+      className="relative flex size-4 shrink-0 items-center justify-center"
+    >
       <svg viewBox="0 0 16 16" fill="none" className="size-4">
         <defs>
-          <linearGradient id="ag-step-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#3b82f6" />
             <stop offset="55%" stopColor="#8b5cf6" />
             <stop offset="100%" stopColor="#ec4899" />
           </linearGradient>
         </defs>
-        <circle cx="8" cy="8" r="6.25" stroke="url(#ag-step-ring)" strokeWidth="1.5" />
-        <circle cx="8" cy="8" r="2.1" fill="#3b82f6" />
+        <circle
+          cx="8"
+          cy="8"
+          r="6.25"
+          stroke="currentColor"
+          strokeOpacity="0.16"
+          strokeWidth="1.5"
+        />
+        <g
+          className={cn(
+            'origin-center',
+            active && 'animate-spin [animation-duration:1.25s] motion-reduce:animate-none'
+          )}
+        >
+          <circle
+            cx="8"
+            cy="8"
+            r="6.25"
+            stroke={`url(#${gradientId})`}
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeDasharray="29 10.3"
+          />
+        </g>
+        <circle
+          cx="8"
+          cy="8"
+          r="2.1"
+          fill="#3b82f6"
+          className={cn(active && 'animate-pulse motion-reduce:animate-none')}
+        />
       </svg>
     </span>
   )
@@ -69,7 +104,15 @@ function AntigravityPendingStepIcon(): React.JSX.Element {
   )
 }
 
-function TaskRow({ task, label }: { task: NativeChatTask; label?: string }): React.JSX.Element {
+function TaskRow({
+  task,
+  label,
+  active = true
+}: {
+  task: NativeChatTask
+  label?: string
+  active?: boolean
+}): React.JSX.Element {
   const t = useTranslate()
   const isAntigravity = useIsAntigravityNativeChat()
   return (
@@ -94,7 +137,7 @@ function TaskRow({ task, label }: { task: NativeChatTask; label?: string }): Rea
           />
         ) : task.status === 'in_progress' ? (
           isAntigravity ? (
-            <AntigravityInProgressStepIcon />
+            <AntigravityInProgressStepIcon active={active} />
           ) : (
             <ActiveStepDots />
           )
@@ -116,7 +159,7 @@ function TaskRow({ task, label }: { task: NativeChatTask; label?: string }): Rea
   )
 }
 
-function Checklist({ list }: { list: TaskList }): React.JSX.Element {
+function Checklist({ list, active }: { list: TaskList; active: boolean }): React.JSX.Element {
   const t = useTranslate()
   return list.tasks.length === 0 ? (
     <p className="text-xs text-chat-foreground-faint">
@@ -125,7 +168,7 @@ function Checklist({ list }: { list: TaskList }): React.JSX.Element {
   ) : (
     <ul aria-label={t('components.native-chat.taskList.title', 'Tasks')} className="space-y-2">
       {list.tasks.map((task, index) => (
-        <TaskRow key={`${task.content}:${index}`} task={task} />
+        <TaskRow key={`${task.content}:${index}`} task={task} active={active} />
       ))}
     </ul>
   )
@@ -187,7 +230,7 @@ export function NativeChatTaskList({
           data-antigravity-task-card={isAntigravity ? 'true' : undefined}
           className="my-1.5 rounded-xl border border-border bg-background px-4 py-3 text-sm shadow-xs dark:bg-card"
         >
-          <Checklist list={list} />
+          <Checklist list={list} active={active} />
           {list.explanation ? (
             <p className="mt-2 whitespace-pre-wrap break-words text-xs text-chat-foreground-faint">
               {list.explanation}

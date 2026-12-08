@@ -5,6 +5,8 @@ import type { NativeChatAlignEdge } from '../virtualization/use-native-chat-view
 export type NativeChatTranscriptScrollOptions = {
   scrollRef: RefObject<HTMLDivElement | null>
   contentRef: RefObject<HTMLDivElement | null>
+  /** Shared follow-end state so the virtualizer can avoid pulling a bottom-pinned view upward. */
+  followingRef?: RefObject<boolean>
   itemCount: number
   isWorking: boolean
   /** Whether the list draws a row after the transcript (live activity or a wait). */

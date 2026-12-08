@@ -1,14 +1,13 @@
-import { useCallback, useState } from 'react'
-import { AlertCircle, CheckCircle2, Download, Loader2, RefreshCw } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { AlertCircle, Download, Loader2 } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { agentCliUpdateHostTarget } from '@/store/slices/runtime-host-updates/agent-cli-updates'
 import { useAgentCliUpdateGroups } from '@/components/agent-cli-update/use-agent-cli-update-groups'
+import { AgentCliUpdateCenterBody } from './AgentCliUpdateCenterBody'
 import {
-  AgentCliUpdateList,
   agentCliUpdateBusy,
   agentCliUpdateStartable,
   runAgentCliUpdateRow,
@@ -31,18 +30,32 @@ async function checkGroupsNow(
   await Promise.all(groups.map((group) => runCheck(agentCliUpdateHostTarget(group.hostKey))))
 }
 
-function formatCheckTime(timestamp: number): string {
-  const d = new Date(timestamp)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
-}
-
-/** Always accessible in the status bar so the user can check and apply Claude / Codex CLI updates anytime. */
+/** Always accessible in the status bar so the user can inspect installed CLIs and apply updates anytime. */
 export function AgentCliUpdateStatusSegment(): React.JSX.Element {
   const t = useTranslate()
   const groups = useAgentCliUpdateGroups()
+  const open = useAppStore((s) => s.agentCliUpdateCenterOpen)
+  const setOpen = useAppStore((s) => s.setAgentCliUpdateCenterOpen)
+  const updateStatus = useAppStore((s) => s.updateStatus)
+  const localInstalled = useAppStore((s) => s.agentCliUpdates.get('')?.installed)
   const [checking, setChecking] = useState(false)
   const [lastCheckedAt, setLastCheckedAt] = useState<number | null>(null)
+  const [appVersion, setAppVersion] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    void window.api?.updater
+      ?.getVersion?.()
+      .then((version) => {
+        if (active && typeof version === 'string' && version.trim()) {
+          setAppVersion(version.trim())
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
   const handleCheckNow = useCallback(
     async (force: boolean) => {
@@ -51,7 +64,7 @@ export function AgentCliUpdateStatusSegment(): React.JSX.Element {
       try {
         await checkGroupsNow(groups, force)
         if (force) {
-          const remaining = 400 - (Date.now() - startedAt)
+          const remaining = 350 - (Date.now() - startedAt)
           if (remaining > 0) {
             await new Promise<void>((resolve) => window.setTimeout(resolve, remaining))
           }
@@ -63,6 +76,12 @@ export function AgentCliUpdateStatusSegment(): React.JSX.Element {
     },
     [groups]
   )
+
+  useEffect(() => {
+    if (open) {
+      void handleCheckNow(false)
+    }
+  }, [open, handleCheckNow])
 
   const rows = groups.flatMap((group) => group.rows)
   const busy = rows.some(agentCliUpdateBusy)
@@ -92,13 +111,7 @@ export function AgentCliUpdateStatusSegment(): React.JSX.Element {
           }
 
   return (
-    <Popover
-      onOpenChange={(open) => {
-        if (open) {
-          void handleCheckNow(false)
-        }
-      }}
-    >
+    <Popover open={open} onOpenChange={setOpen}>
       <Tooltip>
         <TooltipTrigger asChild>
           <PopoverTrigger asChild>
@@ -120,60 +133,33 @@ export function AgentCliUpdateStatusSegment(): React.JSX.Element {
           {segment.tooltip}
         </TooltipContent>
       </Tooltip>
-      <PopoverContent side="top" align="end" sideOffset={6} className="w-80">
-        {rows.length > 0 ? (
-          <div className="flex flex-col gap-2">
-            <AgentCliUpdateList
-              groups={groups}
-              onUpdate={runAgentCliUpdateRow}
-              onUpdateAll={() => rows.filter(agentCliUpdateStartable).forEach(runAgentCliUpdateRow)}
-            />
-            <div className="flex justify-end border-t border-border/60 pt-2">
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                disabled={checking}
-                onClick={() => void handleCheckNow(true)}
-              >
-                <RefreshCw className={checking ? 'size-3 animate-spin' : 'size-3'} />
-                {checking ? '检查中…' : '重新检查'}
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-2.5 py-0.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-foreground">Agent CLI 更新</span>
-              <Button
-                type="button"
-                variant="outline"
-                size="xs"
-                disabled={checking}
-                onClick={() => void handleCheckNow(true)}
-              >
-                <RefreshCw className={checking ? 'size-3 animate-spin' : 'size-3'} />
-                {checking ? '检查中…' : '检查更新'}
-              </Button>
-            </div>
-            <div className="flex items-center gap-2 rounded-md border border-border/70 bg-muted/35 px-2.5 py-2 text-2xs text-muted-foreground">
-              {checking ? (
-                <>
-                  <Loader2 className="size-3.5 shrink-0 animate-spin" />
-                  <span>正在检查 Claude Code、Codex、Antigravity 等 CLI 的最新版本…</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 className="size-3.5 shrink-0 text-emerald-500" />
-                  <span>
-                    当前已安装的 Claude / Codex / Antigravity 等 CLI 均为最新版本
-                    {lastCheckedAt ? `（${formatCheckTime(lastCheckedAt)} 已检查）` : '。'}
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
-        )}
+      <PopoverContent
+        side="top"
+        align="end"
+        sideOffset={8}
+        className="w-[360px] overflow-hidden rounded-xl p-0 shadow-xl"
+      >
+        <AgentCliUpdateCenterBody
+          appVersion={appVersion}
+          updateStatus={updateStatus}
+          groups={groups}
+          installed={localInstalled ?? []}
+          checking={checking}
+          lastCheckedAt={lastCheckedAt}
+          onCheckNow={() => void handleCheckNow(true)}
+          onUpdateRow={runAgentCliUpdateRow}
+          onUpdateAll={() => rows.filter(agentCliUpdateStartable).forEach(runAgentCliUpdateRow)}
+          onDownloadAppUpdate={() =>
+            void window.api?.updater?.download?.({ installAfterDownload: true })
+          }
+          onInstallAppUpdate={() => void window.api?.updater?.quitAndInstall?.()}
+          onOpenSettings={() => {
+            setOpen(false)
+            const store = useAppStore.getState()
+            store.openSettingsTarget({ pane: 'agents', repoId: null })
+            store.openSettingsPage()
+          }}
+        />
       </PopoverContent>
     </Popover>
   )

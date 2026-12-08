@@ -51,8 +51,8 @@ export function NativeChatTranscriptViewport({
             // Measurement finds this named scroll root independently of utility classes.
             data-native-chat-scroll
             aria-label={label ?? t('components.native-chat.transcriptLabel', 'Conversation')}
-            // Browser anchoring would add unattributed movement beside the follow policy's anchor.
-            className="scrollbar-sleek relative h-full overflow-y-auto [overflow-anchor:none] [scrollbar-gutter:stable_both-edges] focus-visible:outline-none"
+            // Browser anchoring and elastic vertical overscroll would fight the follow policy at the bottom edge.
+            className="scrollbar-sleek relative h-full overflow-y-auto overscroll-y-none [overflow-anchor:none] [scrollbar-gutter:stable_both-edges] focus-visible:outline-none"
           >
             <NativeChatTranscriptScrollContext.Provider value={toolRunScroll}>
               {children}
