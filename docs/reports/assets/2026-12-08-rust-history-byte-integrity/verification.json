@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-08",
+  "scope": "RUST-03 4.3a",
+  "branch": "tavro-main",
+  "gitHead": "4a2272d478fb2c17203dcc7d359fdafb8f7e33ea",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "darwin",
+    "arch": "arm64",
+    "toolchainPath": ".dravion/orca-toolchain/node_modules/.bin"
+  },
+  "changes": "Host transcript byte accounting; no new Rust module or protocol.",
+  "checks": [
+    {
+      "name": "Reproduction before fix",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm test src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts --maxWorkers=2",
+      "exitCode": 1,
+      "log": "test-before.txt",
+      "expectedFailure": "Raw 4/3/2-byte records were counted as 6/4/4."
+    },
+    {
+      "name": "Initial framer regression",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 pnpm test src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "log": "test-after.txt",
+      "testsPassed": 4
+    },
+    {
+      "name": "Direct Node 24 data invariants",
+      "command": "TAVRO_RUST_RUNTIME_PATH=/private/tmp/tavro-history-target/release/tavro-rust TAVRO_BACKGROUND_LAUNCH=1 timeout 60 node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts src/main/native-chat/agent-session-journal/history-import/journal-pi-history.test.ts src/main/native-chat/agent-session-journal/history-import/journal-codex-history.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "log": "node-tests.txt",
+      "testFiles": 3,
+      "testsPassed": 24
+    },
+    {
+      "name": "Targeted lint",
+      "command": "pnpm exec oxlint src/main/native-chat/transcript-streaming/transcript-stream-lines.ts src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts src/main/native-chat/agent-session-journal/history-import/journal-pi-history.test.ts src/main/native-chat/agent-session-journal/history-import/journal-codex-history.test.ts config/scripts/performance/rust-runtime/pi-history-bundle.mjs config/scripts/performance/rust-runtime/pi-history-benchmark.mjs",
+      "exitCode": 0,
+      "log": "lint.txt"
+    },
+    {
+      "name": "Same-runtime history benchmark",
+      "command": "TAVRO_RUST_RUNTIME_PATH=/private/tmp/tavro-history-target/release/tavro-rust TAVRO_BACKGROUND_LAUNCH=1 PI_BENCH_ROUNDS=8 PI_BENCH_BASELINE_FRAMER=/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-rust-history-byte-integrity/baseline-sources/transcript-stream-lines.ts.txt PI_BENCH_OUTPUT=/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-rust-history-byte-integrity/benchmark.json timeout 900 node config/scripts/performance/rust-runtime/pi-history-benchmark.mjs",
+      "exitCode": 0,
+      "log": "benchmark.txt",
+      "samples": 48,
+      "equivalent": true
+    },
+    {
+      "name": "Initial repository gate",
+      "command": "env -u TAVRO_RUST_RUNTIME_PATH TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1",
+      "exitCode": 1,
+      "log": "gate.txt",
+      "failed": 17,
+      "total": 54,
+      "ownFailures": "Test array inference and report formatting; corrected before final gate."
+    },
+    {
+      "name": "Final repository gate",
+      "command": "env -u TAVRO_RUST_RUNTIME_PATH TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1",
+      "exitCode": 1,
+      "log": "gate-final.txt",
+      "failed": 16,
+      "total": 54,
+      "typecheckProjectsPassed": 5,
+      "testsPassed": 85,
+      "testsFailed": 1,
+      "testFailure": "Gemini loopback listen EPERM",
+      "ownDiagnostics": 0
+    }
+  ],
+  "sourceHashes": {
+    "src/main/native-chat/transcript-streaming/transcript-stream-lines.ts": "6e3c47197beddbf1104453984dafd7a9516d2c5fbbfff4cbf08c5d617a498b1c",
+    "src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts": "d0cf640e896856a8008d18bc6296c49b5d50a109063b127377f8a04f6b3735f5",
+    "src/main/native-chat/agent-session-journal/history-import/journal-pi-history.test.ts": "7aeac6fa3dba2edf461e9f50f51731f7d276cce33b92de7dd2108c4a61f36730",
+    "src/main/native-chat/agent-session-journal/history-import/journal-codex-history.test.ts": "6b7b89601b8106c9a7fd1453cbe99cfd7d9a0626f87c1285c7f77956353b862c",
+    "config/scripts/performance/rust-runtime/pi-history-bundle.mjs": "df73f0b476c805d276a9a7a4c1d914959f7aea6eac911f7883d3bc06289326b9",
+    "config/scripts/performance/rust-runtime/pi-history-benchmark.mjs": "75d1ff073eaf3213db060293b1a83a509778463d953adc6569736dfc09728c11",
+    "config/scripts/performance/rust-runtime/pi-history-benchmark-worker.mjs": "663fb11995c81c06f939f60f9f04e84b433ab6f6cf8f1454a1c4460ad027e9f0"
+  },
+  "runtimeSha256": "83328a3eb249a42b5306d98c5575f0cd6683eb8b1fbf8804e526c7a8291885f4",
+  "runtimeBuild": "Reused independent Pi release runtime from 4.1; no Rust source changed in this batch.",
+  "limitations": [
+    "Whole repository gate failed.",
+    "Performance median active-branch +1.0%; large-message p95 increased.",
+    "RSS measures only the Node parent.",
+    "No journal persistence migration or full desktop benchmark.",
+    "No Windows/Linux/remote/mobile execution."
+  ],
+  "submitted": false,
+  "pushed": false,
+  "installedAppReplaced": false
+}

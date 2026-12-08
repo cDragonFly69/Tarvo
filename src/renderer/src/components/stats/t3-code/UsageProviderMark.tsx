@@ -32,3 +32,22 @@ export function ProviderInstanceIcon({
     </span>
   )
 }
+
+import { PROVIDER_PRESENTATION } from './usage-providers'
+
+export function UsageProviderMark({
+  provider,
+  className
+}: {
+  readonly provider: UsageProviderKind
+  readonly className: string
+}) {
+  const presentation = PROVIDER_PRESENTATION[provider]
+  return (
+    <ProviderInstanceIcon
+      driverKind={presentation.driverKind}
+      displayName={presentation.label}
+      iconClassName={className}
+    />
+  )
+}

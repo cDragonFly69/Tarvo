@@ -1,0 +1,97 @@
+import { basename } from 'node:path'
+import { readJsonlFileSnapshot } from '../usage/source-input/jsonl/jsonl-file-snapshot'
+import type {
+  ClaudeUsageParseResumeState,
+  ClaudeUsageParsedTurn,
+  ClaudeUsageProcessedFile
+} from './types'
+import { readJsonlChunksFromOffset } from '../usage/source-input/jsonl/jsonl-line-offsets'
+import { createRustClaudeRecords } from './rust-claude-records'
+import {
+  buildJsonlFileCheckpoint,
+  jsonlPhysicalFileId,
+  openJsonlFileReader,
+  resolveJsonlFileCheckpoint,
+  validateJsonlFileReader,
+  type JsonlFileCheckpoint
+} from '../usage/source-input/jsonl/jsonl-file-checkpoint'
+
+export type ClaudeUsageParsedSourceTurn = ClaudeUsageParsedTurn & {
+  dedupeKey: string | null
+}
+
+export type ClaudeUsageScanFile = {
+  processedFile: ClaudeUsageProcessedFile
+  turns: ClaudeUsageParsedSourceTurn[]
+  resumed: boolean
+  checkpoint: JsonlFileCheckpoint | null
+  committedLineCount: number
+}
+
+export async function readClaudeUsageScanFile(
+  filePath: string,
+  resume?: ClaudeUsageParseResumeState | null
+): Promise<ClaudeUsageScanFile> {
+  let candidate = resume
+  while (true) {
+    const reader = await openJsonlFileReader(filePath)
+    const parser = createRustClaudeRecords(basename(filePath, '.jsonl'))
+    try {
+      const verifiedResume =
+        candidate && (await resolveJsonlFileCheckpoint(filePath, candidate, reader))
+      const startOffset = verifiedResume?.parsedBytes ?? 0
+      const previousLines = verifiedResume && candidate ? candidate.lineCount : 0
+      for await (const chunk of readJsonlChunksFromOffset(filePath, startOffset, reader)) {
+        await parser.write(chunk)
+      }
+      const parsed = await parser.finalize()
+      if (parsed.bytesRead !== reader.streamBytes) {
+        throw new Error('Rust Claude parser did not consume the full snapshot range.')
+      }
+      const { turns, partialTailProducedTurn } = parsed
+      const lineCount = previousLines + parsed.lineCount
+      const committedLineCount = previousLines + parsed.committedLineCount
+      const parsedBytes = startOffset + parsed.parsedBytes
+      const checkpoint = partialTailProducedTurn
+        ? null
+        : await buildJsonlFileCheckpoint(filePath, parsedBytes, null, reader)
+      if (!(await validateJsonlFileReader(reader, verifiedResume))) {
+        candidate = null
+        continue
+      }
+      return {
+        processedFile: {
+          path: filePath,
+          mtimeMs: reader.stats.mtimeMs,
+          size: reader.stats.size,
+          lineCount,
+          physicalFileId: jsonlPhysicalFileId(reader.stats),
+          ctimeMs: reader.stats.ctimeMs
+        },
+        turns,
+        resumed: Boolean(verifiedResume),
+        checkpoint,
+        committedLineCount
+      }
+    } finally {
+      try {
+        await parser.abort()
+      } finally {
+        await reader.handle.close()
+      }
+    }
+  }
+}
+
+export async function getClaudeUsageProcessedFileStat(
+  filePath: string
+): Promise<Omit<ClaudeUsageProcessedFile, 'lineCount'> & { physicalFileId: string | null }> {
+  const fileStat = await readJsonlFileSnapshot(filePath)
+  return {
+    path: filePath,
+    mtimeMs: fileStat.mtimeMs,
+    size: fileStat.size,
+    physicalFileId: jsonlPhysicalFileId(fileStat),
+    ctimeMs: fileStat.ctimeMs
+  }
+}

@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
 import { readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -16,7 +15,7 @@ export type WindowsHostInteractiveLoginSpawn = {
   windowsHide: boolean
   /** Best effort; never rejects. */
   cleanup: () => Promise<void>
-  getTerminationPid: () => number | null
+  getTerminationPid: () => Promise<number | null>
   waitForTerminationPid: () => Promise<number | null>
   /** The login's own exit code; `start /wait` always exits 0, so read this instead. */
   readExitCode: () => Promise<number | null>
@@ -56,13 +55,9 @@ function parseRelayInteger(text: string): number | null {
   return Number.isSafeInteger(value) ? value : null
 }
 
-function readPidFile(pidFilePath: string): number | null {
-  try {
-    const pid = parseRelayInteger(readFileSync(pidFilePath, 'utf8'))
-    return pid !== null && pid > 0 ? pid : null
-  } catch {
-    return null
-  }
+async function readPidFile(pidFilePath: string): Promise<number | null> {
+  const pid = await readRelayInteger(pidFilePath)
+  return pid !== null && pid > 0 ? pid : null
 }
 
 function readRelayInteger(filePath: string): Promise<number | null> {
@@ -73,23 +68,15 @@ async function removeRelayFiles(filePaths: string[]): Promise<void> {
   await Promise.all(filePaths.map((filePath) => rm(filePath, { force: true }).catch(() => {})))
 }
 
-function waitForPidFile(pidFilePath: string): Promise<number | null> {
-  const current = readPidFile(pidFilePath)
-  if (current !== null) {
-    return Promise.resolve(current)
-  }
+async function waitForPidFile(pidFilePath: string): Promise<number | null> {
   const deadline = Date.now() + PID_RELAY_WAIT_TIMEOUT_MS
-  return new Promise((resolve) => {
-    const poll = (): void => {
-      const pid = readPidFile(pidFilePath)
-      if (pid !== null || Date.now() >= deadline) {
-        resolve(pid)
-        return
-      }
-      setTimeout(poll, PID_RELAY_POLL_INTERVAL_MS)
+  for (;;) {
+    const pid = await readPidFile(pidFilePath)
+    if (pid !== null || Date.now() >= deadline) {
+      return pid
     }
-    setTimeout(poll, PID_RELAY_POLL_INTERVAL_MS)
-  })
+    await new Promise<void>((resolve) => setTimeout(resolve, PID_RELAY_POLL_INTERVAL_MS))
+  }
 }
 
 export function buildWindowsHostInteractiveLoginSpawn(

@@ -6,10 +6,15 @@ import {
 
 import type { AgentJournalRenderItem } from '../../../agent-session/journal/agent-session-journal-types'
 import { readAgentJournalTurn } from '../../../agent-session/lifecycle/records/agent-session-turn-record'
-import type { NativeChatMessage, NativeChatRole } from '../../native-chat-types'
+import type { NativeChatBlock, NativeChatMessage, NativeChatRole } from '../../native-chat-types'
+import { isNativeChatModelSelectionRow } from '../notices/native-chat-model-selection-rows'
 import { isNativeChatProviderTurnStart } from './native-chat-provider-turn-start'
 
-type NativeChatTurnRow = { id: string; role: NativeChatRole }
+type NativeChatTurnRow = {
+  id: string
+  role: NativeChatRole
+  blocks?: readonly NativeChatBlock[]
+}
 
 export type NativeChatTurnMember = Pick<
   NativeChatMessage,
@@ -146,6 +151,12 @@ export function nativeChatTurnDrawOrder(
     }
     const turnKey = turnKeys[index]
     if (turnKey === undefined) {
+      if (
+        message.blocks &&
+        isNativeChatModelSelectionRow({ role: message.role, blocks: message.blocks })
+      ) {
+        waiting.add(index)
+      }
       continue
     }
     const first = firstRow.get(turnKey) ?? index

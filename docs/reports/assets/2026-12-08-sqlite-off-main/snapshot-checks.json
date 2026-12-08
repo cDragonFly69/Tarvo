@@ -1,0 +1,5 @@
+{
+  "main-blocking": 0,
+  "main-sync-fs": 1,
+  "main-blocking-helper": 1
+}

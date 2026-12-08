@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Missing expected exception.
+    at file:///Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-rust-knowledge-compatibility/plugin-testing-manifest-check.mjs:43:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: /different contents/,
+  operator: 'throws',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+Confirmed: the unchanged-source bundle fails the conflict invariant.

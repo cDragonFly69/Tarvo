@@ -8,8 +8,7 @@ import { createNonSecureContextUuid as createBrowserUuid } from '../../../../sha
 import {
   MAX_STUDIO_REFERENCE_IMAGES,
   type ImageStudioAccount,
-  type ImageStudioJob,
-  type StudioReferenceImageInput
+  type ImageStudioJob
 } from '../../../../shared/tavro-tools/image-studio-contract'
 import type {
   ImageApiProfile,
@@ -20,32 +19,12 @@ import { ImageStudioHistorySidebar } from './ImageStudioHistorySidebar'
 import { isImageJobActive, StudioJob } from './ImageStudioResults'
 import { displayToolError } from './tavro-tool-error-message'
 import { useImageStudioDraft } from './image-studio-draft'
-
-const DEFAULT_IMAGE_MODELS = [
-  'gpt-image-1',
-  'dall-e-3',
-  'gemini-2.5-flash-image',
-  'imagen-3.0-generate-002',
-  'flux-1.1-pro'
-]
-
-async function readFileAsReference(file: File): Promise<StudioReferenceImageInput> {
-  const mime = file.type === 'image/jpeg' || file.type === 'image/webp' ? file.type : 'image/png'
-  const buffer = await file.arrayBuffer()
-  const bytes = new Uint8Array(buffer)
-  let binary = ''
-  const chunk = 0x8000
-  for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
-  }
-  return {
-    name: file.name || 'reference.png',
-    mime,
-    dataBase64: btoa(binary)
-  }
-}
+import { imageStudioModelOptions } from './image-studio-model-options'
+import { readFileAsReference } from './image-studio-reference-images'
+import { filterImageStudioJobs } from './image-studio-job-search'
 
 export default function ImageStudioPage() {
+  const t = useTranslate()
   const api = window.api?.tavroTools
   const mounted = useMountedRef()
   const closePage = useAppStore((state) => state.closeTavroToolsPage)
@@ -88,30 +67,15 @@ export default function ImageStudioPage() {
   const latestJobs = useRef(0)
   const latestAccounts = useRef(0)
 
-  const filteredJobs = useMemo(() => {
-    const list = jobs ?? []
-    const q = searchQuery.trim().toLowerCase()
-    if (!q) {
-      return list
-    }
-    return list.filter(
-      (item) =>
-        item.prompt.toLowerCase().includes(q) || (item.model?.toLowerCase().includes(q) ?? false)
-    )
-  }, [jobs, searchQuery])
+  const filteredJobs = useMemo(() => filterImageStudioJobs(jobs, searchQuery), [jobs, searchQuery])
 
   const activeJob = jobs?.find((entry) => entry.id === jobId) ?? jobs?.[0]
   const working = jobs?.some(isImageJobActive) ?? false
 
-  const modelChoices = useMemo(() => {
-    if (source?.kind === 'cc-switch' && source.provider.models?.length) {
-      return [...new Set([...source.provider.models, ...DEFAULT_IMAGE_MODELS])]
-    }
-    if (source?.kind === 'api' && selectedProfile?.model) {
-      return [...new Set([selectedProfile.model, ...DEFAULT_IMAGE_MODELS])]
-    }
-    return DEFAULT_IMAGE_MODELS
-  }, [selectedProfile?.model, source])
+  const modelChoices = useMemo(
+    () => imageStudioModelOptions(source, selectedProfile),
+    [source, selectedProfile]
+  )
 
   const refreshAccounts = useCallback(async (): Promise<void> => {
     if (!api) {
@@ -120,7 +84,7 @@ export default function ImageStudioPage() {
     const ticket = ++latestAccounts.current
     setAccountsLoading(true)
     setAccountsError(null)
-    try {
+    return (async () => {
       const list = await api.imageAccounts()
       if (!mounted.current || ticket !== latestAccounts.current) {
         return
@@ -134,15 +98,17 @@ export default function ImageStudioPage() {
           })
         }
       }
-    } catch (cause) {
-      if (mounted.current && ticket === latestAccounts.current) {
-        setAccountsError(displayToolError(cause))
-      }
-    } finally {
-      if (mounted.current && ticket === latestAccounts.current) {
-        setAccountsLoading(false)
-      }
-    }
+    })()
+      .catch((cause: unknown) => {
+        if (mounted.current && ticket === latestAccounts.current) {
+          setAccountsError(displayToolError(cause))
+        }
+      })
+      .finally(() => {
+        if (mounted.current && ticket === latestAccounts.current) {
+          setAccountsLoading(false)
+        }
+      })
   }, [api, mounted])
 
   const refreshProfiles = useCallback(async (): Promise<void> => {
@@ -151,20 +117,22 @@ export default function ImageStudioPage() {
     }
     setProfilesLoading(true)
     setProfilesError(null)
-    try {
+    return (async () => {
       const next = await api.imageApiProfiles()
       if (mounted.current) {
         setProfiles(next)
       }
-    } catch (cause) {
-      if (mounted.current) {
-        setProfilesError(displayToolError(cause))
-      }
-    } finally {
-      if (mounted.current) {
-        setProfilesLoading(false)
-      }
-    }
+    })()
+      .catch((cause: unknown) => {
+        if (mounted.current) {
+          setProfilesError(displayToolError(cause))
+        }
+      })
+      .finally(() => {
+        if (mounted.current) {
+          setProfilesLoading(false)
+        }
+      })
   }, [api, mounted])
 
   const refreshCcProviders = useCallback(async (): Promise<void> => {
@@ -212,17 +180,13 @@ export default function ImageStudioPage() {
     if (!working) {
       return
     }
-    const refreshVisible = (): void => {
-      if (document.visibilityState === 'visible') {
+    return installWindowVisibilityInterval({
+      run: () => {
         void refreshJobs()
-      }
-    }
-    const timer = window.setInterval(refreshVisible, 1200)
-    document.addEventListener('visibilitychange', refreshVisible)
-    return () => {
-      window.clearInterval(timer)
-      document.removeEventListener('visibilitychange', refreshVisible)
-    }
+      },
+      intervalMs: 1200,
+      slowWhileUnfocused: true
+    })
   }, [refreshJobs, working])
 
   const addReferenceFiles = async (files: FileList | File[]) => {
@@ -233,7 +197,13 @@ export default function ImageStudioPage() {
     const current = useImageStudioDraft.getState().referenceImages
     const room = MAX_STUDIO_REFERENCE_IMAGES - current.length
     if (room <= 0) {
-      toast.info(`最多添加 ${MAX_STUDIO_REFERENCE_IMAGES} 张参考图`)
+      toast.info(
+        t(
+          'auto.components.tavro.tools.ImageStudioPage.bad8522ba0',
+          'Add up to {{value0}} reference images',
+          { value0: MAX_STUDIO_REFERENCE_IMAGES }
+        )
+      )
       return
     }
     const added = await Promise.all(list.slice(0, room).map(readFileAsReference))
@@ -248,7 +218,7 @@ export default function ImageStudioPage() {
     }
     setSubmitting(true)
     setError(null)
-    try {
+    return (async () => {
       const created = await api.imageStart({
         id: createBrowserUuid(),
         prompt: cleanPrompt,
@@ -275,15 +245,17 @@ export default function ImageStudioPage() {
         useImageStudioDraft.setState({ prompt: '', referenceImages: [] })
         void refreshJobs()
       }
-    } catch (cause) {
-      if (mounted.current) {
-        setError(displayToolError(cause))
-      }
-    } finally {
-      if (mounted.current) {
-        setSubmitting(false)
-      }
-    }
+    })()
+      .catch((cause: unknown) => {
+        if (mounted.current) {
+          setError(displayToolError(cause))
+        }
+      })
+      .finally(() => {
+        if (mounted.current) {
+          setSubmitting(false)
+        }
+      })
   }
 
   const handleDeleteJob = async (id: string) => {
@@ -296,7 +268,12 @@ export default function ImageStudioPage() {
         setJobId(null)
       }
       await refreshJobs()
-      toast.success('已删除该生图批次')
+      toast.success(
+        t(
+          'auto.components.tavro.tools.ImageStudioPage.5aae71d31b',
+          'Image generation batch deleted'
+        )
+      )
     } catch (cause) {
       toast.error(displayToolError(cause))
     }
@@ -306,14 +283,22 @@ export default function ImageStudioPage() {
     <div className="flex h-full min-h-0 flex-1 flex-col bg-background text-foreground">
       <header className="flex h-11 shrink-0 items-center justify-between border-b border-border/60 px-3">
         <div className="flex items-center gap-2">
-          <Button type="button" variant="ghost" size="icon-sm" onClick={closePage} title="返回">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={closePage}
+            title={t('auto.components.tavro.tools.ImageStudioPage.275fef142c', 'Back')}
+          >
             <ArrowLeft className="size-4" />
           </Button>
           <Sparkles className="size-4 text-primary" />
-          <span className="text-sm font-semibold">生图工作台</span>
+          <span className="text-sm font-semibold">
+            {t('auto.components.tavro.tools.ImageStudioPage.5f9b5124af', 'Image studio')}
+          </span>
           {working ? (
             <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
-              队列运行中
+              {t('auto.components.tavro.tools.ImageStudioPage.57114d85c8', 'Queue running')}
             </span>
           ) : null}
         </div>
@@ -328,7 +313,7 @@ export default function ImageStudioPage() {
           }}
         >
           <Plus className="size-3.5" />
-          新建创作
+          {t('auto.components.tavro.tools.ImageStudioPage.d8f1dd9a26', 'New creation')}
         </Button>
       </header>
 
@@ -365,12 +350,23 @@ export default function ImageStudioPage() {
                     ...(item.aspectRatio ? { aspectRatio: item.aspectRatio } : {}),
                     ...(item.quality ? { quality: item.quality } : {})
                   })
-                  toast.success('已填入提示词与参数')
+                  toast.success(
+                    t(
+                      'auto.components.tavro.tools.ImageStudioPage.473a6753d8',
+                      'Prompt and settings restored'
+                    )
+                  )
                 }}
                 onUseAsReference={(ref) => {
                   const cur = useImageStudioDraft.getState().referenceImages
                   if (cur.length >= MAX_STUDIO_REFERENCE_IMAGES) {
-                    toast.info(`最多添加 ${MAX_STUDIO_REFERENCE_IMAGES} 张参考图`)
+                    toast.info(
+                      t(
+                        'auto.components.tavro.tools.ImageStudioPage.bad8522ba0',
+                        'Add up to {{value0}} reference images',
+                        { value0: MAX_STUDIO_REFERENCE_IMAGES }
+                      )
+                    )
                     return
                   }
                   useImageStudioDraft.setState({ referenceImages: [...cur, ref] })
@@ -381,10 +377,17 @@ export default function ImageStudioPage() {
                 <div className="flex size-12 items-center justify-center rounded-2xl border border-border/70 bg-muted/30">
                   <Sparkles className="size-6 text-primary" />
                 </div>
-                <h2 className="text-base font-semibold">开始你的图片创作</h2>
+                <h2 className="text-base font-semibold">
+                  {t(
+                    'auto.components.tavro.tools.ImageStudioPage.53f69c42aa',
+                    'Create your first image'
+                  )}
+                </h2>
                 <p className="max-w-md text-xs text-muted-foreground">
-                  支持 Codex 多账号、Antigravity 多账号、所有已配置 API
-                  渠道及自定义接口；支持拖拽或粘贴参考图、多批次后台排队。
+                  {t(
+                    'auto.components.tavro.tools.ImageStudioPage.52533002a3',
+                    'Use Codex and Antigravity accounts, configured API providers, or custom APIs. Drop or paste reference images and queue batches in the background.'
+                  )}
                 </p>
               </div>
             )}
@@ -414,3 +417,5 @@ export default function ImageStudioPage() {
     </div>
   )
 }
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
+import { useTranslate } from '@/i18n/use-translate'

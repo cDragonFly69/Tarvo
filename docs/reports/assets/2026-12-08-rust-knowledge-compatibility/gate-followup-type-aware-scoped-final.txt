@@ -1,0 +1,4 @@
+Failed to parse oxlint configuration file.
+
+  x invalid config file /Users/dragonfly/codeproject/Tavro/config/oxlint-code-quality-type-aware.json: Invalid pattern `../resources/plugins/declarative/*.mjs` in `ignorePatterns`: `..` is not supported, patterns are resolved within the config file's directory
+

@@ -1,6 +1,10 @@
 // Runs an agent CLI's own updater, stopping one that hangs without cutting off one that is slow.
 
 import { runProcess, spawnProcess } from '@tavro/process-host'
+import {
+  extractProgressPercent,
+  type AgentCliUpdateProgressStage
+} from './agent-cli-update-progress'
 
 // One waiting on a prompt goes quiet; npm can also stay quiet while it installs, so this is generous.
 export const UPDATER_IDLE_MS = 3 * 60_000
@@ -20,11 +24,13 @@ export async function runAgentCliUpdater(spec: {
   args: readonly string[]
   cwd: string
   env: Record<string, string>
+  onProgress?: (percent: number, stage?: AgentCliUpdateProgressStage) => void
 }): Promise<UpdaterRun> {
   const stop = new AbortController()
   let stoppedBecause: string | null = null
   let idle: ReturnType<typeof setTimeout> | undefined
   let afterExit: ReturnType<typeof setTimeout> | undefined
+  let reportedPercent = 10
   const stopFor = (reason: string): void => {
     stoppedBecause ??= reason
     stop.abort()
@@ -36,6 +42,27 @@ export async function runAgentCliUpdater(spec: {
       UPDATER_IDLE_MS
     )
   }
+  const handleChunk = (chunk: Buffer | string): void => {
+    quiet()
+    if (!spec.onProgress) {
+      return
+    }
+    const text = typeof chunk === 'string' ? chunk : chunk.toString('utf8')
+    const parsed = extractProgressPercent(text)
+    if (parsed !== null) {
+      const next = Math.min(92, Math.max(reportedPercent, parsed))
+      if (next > reportedPercent) {
+        reportedPercent = next
+        spec.onProgress(reportedPercent, 'downloading')
+      }
+      return
+    }
+    if (reportedPercent < 82) {
+      reportedPercent = Math.min(82, reportedPercent + 4)
+      spec.onProgress(reportedPercent, 'downloading')
+    }
+  }
+  spec.onProgress?.(reportedPercent, 'downloading')
   try {
     const result = await runProcess(
       {
@@ -48,8 +75,8 @@ export async function runAgentCliUpdater(spec: {
         // Spawned here, as runProcess would, so its output and exit can be watched as they happen.
         launch: (launchSpec) => {
           const child = spawnProcess(launchSpec)
-          child.stdout?.on('data', quiet)
-          child.stderr?.on('data', quiet)
+          child.stdout?.on('data', handleChunk)
+          child.stderr?.on('data', handleChunk)
           child.once('exit', () => {
             clearTimeout(idle)
             afterExit = setTimeout(

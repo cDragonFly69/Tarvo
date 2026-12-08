@@ -1,4 +1,3 @@
-/* oxlint-disable max-lines -- Keep right-sidebar layout and tab orchestration cohesive. */
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { useAppStore } from '@/store/index'
@@ -53,6 +52,7 @@ import {
 } from './layout/right-sidebar-titlebar-drag-regions'
 import { useRightSidebarActivityItems } from './activity-bar/use-right-sidebar-activity-items'
 import { useRightSidebarTabRouting } from './activity-bar/use-right-sidebar-tab-routing'
+import { useRightSidebarVaultFocus } from './activity-bar/use-right-sidebar-vault-focus'
 import { useWindowWidth } from './layout/use-window-width'
 import { useBotPanelMemory } from '../bots/use-bot-panel-memory'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
@@ -69,12 +69,6 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
   })
   const rightSidebarShortcut = useShortcutLabel('sidebar.right.toggle')
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
-  const rightSidebarTab = useAppStore((s) => s.rightSidebarTab)
-  const routeRequestId = useAppStore((s) => s.rightSidebarRouteRequestId)
-  const routeFocusesVaultSearch = useAppStore((s) => s.rightSidebarRouteFocusesVaultSearch)
-  const settingsFocusRequested = useAppStore((s) => s.aiVaultSearchFocusRequested)
-  const lastRouteRequestId = useRef(routeRequestId)
-  const [focusVaultSearch, setFocusVaultSearch] = useState(false)
   const userRightSidebarWidth = useAppStore((s) => s.rightSidebarWidth)
   // `tavro plugin shot --width` sizes the panel for one capture without touching the saved width.
   const captureWidth = usePluginViewCaptureStore((s) => s.panelWidth)
@@ -131,44 +125,11 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
   useEffect(() => cancelActivityBarFocusHandoff, [])
 
-  useEffect(() => {
-    if (lastRouteRequestId.current === routeRequestId) {
-      if (!rightSidebarOpen || creatingWorktree || effectiveTab !== 'vault') {
-        setFocusVaultSearch(false)
-      }
-      return
-    }
-    lastRouteRequestId.current = routeRequestId
-    setFocusVaultSearch(
-      routeFocusesVaultSearch &&
-        rightSidebarOpen &&
-        !creatingWorktree &&
-        rightSidebarTab === 'vault' &&
-        effectiveTab === 'vault' &&
-        !settingsFocusRequested
-    )
-  }, [
-    routeRequestId,
+  const { focusVaultSearch, setFocusVaultSearch } = useRightSidebarVaultFocus({
     rightSidebarOpen,
-    rightSidebarTab,
-    effectiveTab,
     creatingWorktree,
-    settingsFocusRequested,
-    routeFocusesVaultSearch
-  ])
-
-  useEffect(() => {
-    if (!focusVaultSearch) {
-      return
-    }
-    const cancel = (): void => setFocusVaultSearch(false)
-    document.addEventListener('pointerdown', cancel, true)
-    document.addEventListener('keydown', cancel, true)
-    return () => {
-      document.removeEventListener('pointerdown', cancel, true)
-      document.removeEventListener('keydown', cancel, true)
-    }
-  }, [focusVaultSearch])
+    effectiveTab
+  })
 
   const activityBarSideWidth = activityBarPosition === 'side' ? ACTIVITY_BAR_SIDE_WIDTH : 0
   const windowWidth = useWindowWidth()
@@ -207,36 +168,37 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
     [containerRef]
   )
 
-  const hasOpenedRef = useRef(rightSidebarOpen)
-  if (rightSidebarOpen) {
-    hasOpenedRef.current = true
+  const [hasOpened, setHasOpened] = useState(rightSidebarOpen)
+  if (rightSidebarOpen && !hasOpened) {
+    setHasOpened(true)
   }
-  const panelContent = hasOpenedRef.current ? (
-    <div
-      className="flex flex-col flex-1 min-h-0 overflow-hidden scrollbar-sleek-parent"
-      inert={!rightSidebarOpen || undefined}
-      aria-hidden={!rightSidebarOpen || undefined}
-    >
-      {creatingWorktree ? (
-        <div className="flex flex-1 items-center justify-center px-4 text-center text-[11px] text-muted-foreground">
-          {t(
-            'auto.components.right.sidebar.index.creatingWorkspace',
-            'Available when the workspace is ready'
-          )}
-        </div>
-      ) : (
-        // Keep panels mounted across worktree switches; remounts caused Windows IPC storms and multi-second freezes.
-        <RightSidebarGutterResizeProvider value={gutterResize}>
-          <RightSidebarPanelContent
-            effectiveTab={effectiveTab}
-            rightSidebarOpen={rightSidebarOpen}
-            focusVaultSearch={focusVaultSearch}
-            onVaultSearchFocusHandled={() => setFocusVaultSearch(false)}
-          />
-        </RightSidebarGutterResizeProvider>
-      )}
-    </div>
-  ) : null
+  const panelContent =
+    hasOpened || rightSidebarOpen ? (
+      <div
+        className="flex flex-col flex-1 min-h-0 overflow-hidden scrollbar-sleek-parent"
+        inert={!rightSidebarOpen || undefined}
+        aria-hidden={!rightSidebarOpen || undefined}
+      >
+        {creatingWorktree ? (
+          <div className="flex flex-1 items-center justify-center px-4 text-center text-[11px] text-muted-foreground">
+            {t(
+              'auto.components.right.sidebar.index.creatingWorkspace',
+              'Available when the workspace is ready'
+            )}
+          </div>
+        ) : (
+          // Keep panels mounted across worktree switches; remounts caused Windows IPC storms and multi-second freezes.
+          <RightSidebarGutterResizeProvider value={gutterResize}>
+            <RightSidebarPanelContent
+              effectiveTab={effectiveTab}
+              rightSidebarOpen={rightSidebarOpen}
+              focusVaultSearch={focusVaultSearch}
+              onVaultSearchFocusHandled={() => setFocusVaultSearch(false)}
+            />
+          </RightSidebarGutterResizeProvider>
+        )}
+      </div>
+    ) : null
 
   const topActivityLayout = useMemo(
     () =>

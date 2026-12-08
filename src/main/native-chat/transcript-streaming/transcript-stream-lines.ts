@@ -13,7 +13,8 @@ export async function decodeTranscriptStream(
   decode: TranscriptDecoder,
   includeTrailingLine: boolean,
   maxRecordBytes = Infinity,
-  sourceOrder = false
+  sourceOrder = false,
+  drain?: () => Promise<void>
 ): Promise<{ messages: NativeChatMessage[]; consumedBytes: number }> {
   const messages: NativeChatMessage[] = []
   let consumedBytes = 0
@@ -26,8 +27,14 @@ export async function decodeTranscriptStream(
   }, maxRecordBytes)
   for await (const chunk of stream) {
     framer.write(chunk)
+    if (drain) {
+      await drain()
+    }
   }
   framer.end()
+  if (drain) {
+    await drain()
+  }
 
   return { messages, consumedBytes }
 
@@ -87,18 +94,24 @@ function createTranscriptLineFramer(
   const decoder = new StringDecoder('utf8')
   let pending: string[] = []
   let pendingBytes = 0
+  let sourceBytes = 0
+  let sourceHighSurrogate = false
   let standIn: string | undefined
   return { write, end }
 
   function write(chunk: Buffer | string): void {
     const text = typeof chunk === 'string' ? chunk : decoder.write(chunk)
     let lineStart = 0
+    let sourceStart = 0
     let newlineIndex = text.indexOf('\n')
     while (newlineIndex !== -1) {
       let segment = text.slice(lineStart, newlineIndex + 1)
+      const sourceEnd =
+        typeof chunk === 'string' ? newlineIndex + 1 : chunk.indexOf(10, sourceStart) + 1
+      countSourceBytes(chunk, sourceStart, sourceEnd)
       checkRecordBytes(segment.slice(0, -1))
       if (standIn !== undefined) {
-        emit(standIn, pendingBytes + 1, true)
+        emit(standIn, sourceBytes, true)
         standIn = undefined
         pending = []
       } else {
@@ -107,9 +120,12 @@ function createTranscriptLineFramer(
           segment = pending.join('')
           pending = []
         }
-        emit(segment.slice(0, -1), Buffer.byteLength(segment, 'utf8'), true)
+        emit(segment.slice(0, -1), sourceBytes, true)
       }
       pendingBytes = 0
+      sourceBytes = 0
+      sourceHighSurrogate = false
+      sourceStart = sourceEnd
       lineStart = newlineIndex + 1
       newlineIndex = text.indexOf('\n', lineStart)
     }
@@ -121,6 +137,25 @@ function createTranscriptLineFramer(
         pending = []
       }
       pending.push(segment)
+    }
+    countSourceBytes(chunk, sourceStart, chunk.length)
+  }
+
+  // Decoder replacement characters may expand corrupt bytes; bookmarks use the original bytes.
+  function countSourceBytes(chunk: Buffer | string, start: number, end: number): void {
+    if (start === end) {
+      return
+    }
+    if (typeof chunk === 'string') {
+      const segment = chunk.slice(start, end)
+      sourceBytes += Buffer.byteLength(segment, 'utf8')
+      if (sourceHighSurrogate && /^[\uDC00-\uDFFF]/.test(segment)) {
+        sourceBytes -= 2
+      }
+      sourceHighSurrogate = /[\uD800-\uDBFF]$/.test(segment)
+    } else {
+      sourceBytes += end - start
+      sourceHighSurrogate = false
     }
   }
 
@@ -150,13 +185,13 @@ function createTranscriptLineFramer(
       pending.push(tail)
     }
     if (standIn !== undefined) {
-      emit(standIn, pendingBytes, false)
+      emit(standIn, sourceBytes, false)
       standIn = undefined
       pending = []
       return
     }
     const line = pending.join('')
-    emit(line, Buffer.byteLength(line, 'utf8'), false)
+    emit(line, sourceBytes, false)
     pending = []
   }
 }

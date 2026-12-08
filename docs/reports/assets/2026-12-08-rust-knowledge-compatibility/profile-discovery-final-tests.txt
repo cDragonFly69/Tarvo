@@ -1,0 +1,14 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/persistence/profile-state/offline-access/profile-state-active-location.test.ts src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts src/main/tavro-profiles/profile-index-store.test.ts src/main/tavro-profiles/cloud-session/profile-cloud-session-commit.test.ts src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.test.ts src/cli/profiles/profile-state-recovery-admission.test.ts --maxWorkers=2
+(node:63024) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+
+ Test Files  6 passed (6)
+      Tests  53 passed (53)
+   Start at  20:10:07
+   Duration  2.22s (tests 72%, import 13%, transform 12%, setup 2%)
+

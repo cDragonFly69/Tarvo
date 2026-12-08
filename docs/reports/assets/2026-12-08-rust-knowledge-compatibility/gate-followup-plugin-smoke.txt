@@ -1,0 +1,15 @@
+{
+  "platform": "darwin",
+  "modulePath": "/Users/dragonfly/codeproject/Tavro/resources/plugins/declarative/tavro-testing.mjs",
+  "checks": [
+    "current",
+    "legacy",
+    "equal",
+    "missing child inherits nearest parent",
+    "conflict refuses parent fallback",
+    "malformed JSON refuses parent fallback",
+    "nonobject manifest rejected",
+    "file I/O failure refuses legacy and parent fallback"
+  ],
+  "passed": 8
+}

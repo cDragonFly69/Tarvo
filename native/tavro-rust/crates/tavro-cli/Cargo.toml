@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 tavro-usage = { path = "../tavro-usage" }
 tavro-knowledge = { path = "../tavro-knowledge" }
+tavro-history = { path = "../tavro-history" }
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true

@@ -1,0 +1,97 @@
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling rustversion v1.0.23
+   Compiling cfg-if v1.0.5
+   Compiling syn v3.0.10
+   Compiling serde_core v1.0.229
+   Compiling typenum v1.20.1
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling cc v1.13.0
+   Compiling memchr v2.8.4
+   Compiling autocfg v1.5.1
+   Compiling getrandom v0.4.3
+   Compiling vcpkg v0.2.15
+   Compiling pkg-config v0.3.34
+   Compiling foldhash v0.1.5
+   Compiling libsqlite3-sys v0.35.0
+   Compiling hashbrown v0.15.5
+   Compiling num-traits v0.2.19
+   Compiling encoding_rs v0.8.44
+   Compiling serde v1.0.229
+   Compiling hashbrown v0.17.2
+   Compiling equivalent v1.0.3
+   Compiling bitflags v2.13.2
+   Compiling zmij v1.0.23
+   Compiling indexmap v2.14.2
+   Compiling hashlink v0.10.0
+   Compiling aho-corasick v1.1.5
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling serde_derive v1.0.229
+   Compiling serde_json v1.0.157
+   Compiling itoa v1.0.19
+   Compiling rustix v1.1.6
+   Compiling scopeguard v1.2.0
+   Compiling core-foundation-sys v0.8.7
+   Compiling multiversion_no_op v1.0.0
+   Compiling simdutf8 v0.1.5
+   Compiling thiserror v2.0.21
+   Compiling regex-syntax v0.8.12
+   Compiling regex-automata v0.4.19
+   Compiling iana-time-zone v0.1.65
+   Compiling digest v0.10.7
+   Compiling thiserror-impl v2.0.21
+   Compiling errno v0.3.15
+   Compiling cpufeatures v0.2.17
+   Compiling arraydeque v0.5.1
+   Compiling smallvec v1.16.6
+   Compiling foldhash v0.2.0
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling ryu v1.0.23
+   Compiling fallible-iterator v0.3.0
+   Compiling unsafe-libyaml v0.2.11
+   Compiling rusqlite v0.37.0
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling yaml-rust2 v0.10.4
+   Compiling sha2 v0.10.9
+   Compiling chrono v0.4.45
+   Compiling regex v1.13.2
+   Compiling uuid v1.29.3
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling same-file v1.0.6
+   Compiling tempfile v3.27.0
+   Compiling tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.82s
+     Running tests/yaml_compatibility.rs (/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/036245a4f6daa67a/out/yaml_compatibility-036245a4f6daa67a)
+
+running 2 tests
+test local_tags_preserve_legacy_scalar_values_without_erasing_duplicate_keys ... FAILED
+test unicode_length_uses_the_legacy_schema_code_point_limit ... FAILED
+
+failures:
+
+---- local_tags_preserve_legacy_scalar_values_without_erasing_duplicate_keys stdout ----
+
+thread 'local_tags_preserve_legacy_scalar_values_without_erasing_duplicate_keys' (156946282) panicked at crates/tavro-knowledge/tests/yaml_compatibility.rs:10:61:
+called `Result::unwrap()` on an `Err` value: Json(Error("invalid type: map, expected a string", line: 0, column: 0))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- unicode_length_uses_the_legacy_schema_code_point_limit stdout ----
+
+thread 'unicode_length_uses_the_legacy_schema_code_point_limit' (156946283) panicked at crates/tavro-knowledge/tests/yaml_compatibility.rs:20:56:
+called `Result::unwrap()` on an `Err` value: Validation("知识标题长度必须在 1–1000 之间。")
+
+
+failures:
+    local_tags_preserve_legacy_scalar_values_without_erasing_duplicate_keys
+    unicode_length_uses_the_legacy_schema_code_point_limit
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p tavro-knowledge --test yaml_compatibility`

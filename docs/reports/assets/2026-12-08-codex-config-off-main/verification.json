@@ -1,0 +1,174 @@
+{
+  "date": "2026-12-08",
+  "scope": "RUST-REQ-012 / RUST-03 1.5 Codex configuration worker boundary",
+  "branch": "tavro-main",
+  "sharedRustEntrypointsChanged": false,
+  "realGitIndexChanged": false,
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "darwin",
+    "arch": "arm64",
+    "pnpm": "12.18.0",
+    "TAVRO_BACKGROUND_LAUNCH": "1"
+  },
+  "completed": [
+    "Antigravity spawn/store synchronous helper regression removed in preceding SQLite batch and rechecked",
+    "Codex configuration core only reachable through worker/guest entries",
+    "Awaited launch, quota, account seed, retained-pane and resume preparation",
+    "Runtime-before-system mutation lanes and observations retained",
+    "Configuration transport recovery does not replay on main",
+    "Selection checked after new asynchronous preparation",
+    "Only obsolete scoped baselines reduced"
+  ],
+  "notCompleted": [
+    "Full-repository final gate delegated to coordinator",
+    "RUST-03 1.5 acceptance",
+    "Claude 2.5b.2 cumulative-only performance and tail-latency acceptance",
+    "Antigravity 2.5c Rust migration",
+    "Full desktop/real-account/Windows/Linux/remote-host validation",
+    "Throughput, total RSS and end-to-end latency benchmarks"
+  ],
+  "commands": [
+    {
+      "command": "timeout 60 pnpm test src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.test.ts src/main/codex/configuration/settings/codex-managed-oauth-config.test.ts src/main/codex/trust/hooks/sta-4737-unreadable-is-not-absent.test.ts src/main/codex/configuration/homes/sta-4823-shared-state-survives-a-failed-read.test.ts src/main/codex/configuration/settings/codex-config-sync-wsl-pass.test.ts src/main/codex/configuration/settings/wsl-codex-config-sync.test.ts src/main/codex/configuration/shared-server/codex-daemon-socket-path-guard.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "evidence": "tests-initial.txt",
+      "files": 7,
+      "tests": 35
+    },
+    {
+      "command": "timeout 60 pnpm test src/main/codex/trust/project-trust/codex-project-trust-ownership.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "evidence": "trust-tests.txt",
+      "files": 1,
+      "tests": 10
+    },
+    {
+      "command": "timeout 900 pnpm tc:node",
+      "exitCode": 0,
+      "evidence": "typecheck-final.txt"
+    },
+    {
+      "command": "timeout 900 pnpm build:electron-vite",
+      "exitCode": 0,
+      "evidence": "build-final.txt"
+    },
+    {
+      "command": "timeout 60 node config/scripts/runtime-verification/codex-account/verify-config-worker.mjs docs/reports/assets/2026-12-08-codex-config-off-main/worker-smoke-final-v2.json out/main/codex-project-trust-worker-entry.js",
+      "exitCode": 0,
+      "evidence": ["worker-smoke-final-v2.txt", "worker-smoke-final-v2.json"]
+    },
+    {
+      "command": "timeout 900 python3 docs/reports/assets/2026-12-08-codex-config-off-main/check-snapshot.py.txt",
+      "exitCode": 0,
+      "evidence": [
+        "snapshot-checks.txt",
+        "snapshot-checks.json",
+        "import-graph.json",
+        "baseline-reductions.json"
+      ]
+    },
+    {
+      "command": "timeout 900 pnpm exec oxfmt --write [owned source, report, shared docs, evidence JSON]",
+      "exitCode": 0,
+      "evidence": "format-final.txt",
+      "sourcePathManifest": "owned-source-paths.json",
+      "sharedDocuments": [
+        "docs/reports/2026-12-08-codex-config-off-main.md",
+        "docs/architecture.md",
+        "docs/implementation-plan.md",
+        "docs/source-provenance.md",
+        "docs/milestones/RUST-03.md"
+      ]
+    },
+    {
+      "command": "timeout 900 pnpm exec oxlint [owned .ts and .mjs files]",
+      "exitCode": 0,
+      "evidence": "lint-final.txt",
+      "argv": [
+        "timeout",
+        "900",
+        "pnpm",
+        "exec",
+        "oxlint",
+        "src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts",
+        "src/main/codex/configuration/settings/codex-config-runtime-owned-values.ts",
+        "src/main/codex/configuration/settings/config-settings-promotion.ts",
+        "src/main/codex/hooks/installation/codex-hook-pass-worker.ts",
+        "src/main/codex/configuration/settings/codex-config-mirror-off-main.ts",
+        "src/main/codex-accounts/managed-homes/codex-config-mirror.ts",
+        "src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts",
+        "src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts",
+        "src/main/codex-accounts/runtime-home/routing/runtime-home-service-home-routing.ts",
+        "src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-config-compatibility.ts",
+        "src/main/codex-accounts/runtime-home/runtime-home-service-state.ts",
+        "src/main/rate-limits/providers/codex/codex-rate-limit-wsl-home-gate.ts",
+        "src/main/codex-accounts/reset-credits/codex-reset-credit-coordinator.ts",
+        "src/main/startup/pty-startup/main-process-pty-startup.ts",
+        "src/main/codex/history/resume/codex-session-resume-launch-preparation.ts",
+        "src/main/codex/configuration/homes/codex-runtime-home-launch-preparation.ts",
+        "src/main/codex/hooks/installation/codex-hook-launch-preparation.ts",
+        "src/main/codex/hooks/installation/codex-hook-pass-off-main.ts",
+        "config/scripts/runtime-verification/codex-account/verify-config-worker.mjs"
+      ]
+    }
+  ],
+  "invariants": {
+    "completeSnapshotsMatch": 11,
+    "externalEditPreserved": true,
+    "concurrentObservationInvalidated": true,
+    "stableObservationAdopted": true,
+    "nestedMutationLanesComplete": true,
+    "missingWorkerRejectsAfterExit": true,
+    "missingWorkerPreservesAllFiles": true,
+    "missingWorkerInvalidatesObservation": true,
+    "allWorkersExited": true
+  },
+  "readBarrier": {
+    "releaseDelayMs": 40,
+    "heartbeatsBeforeRelease": 7
+  },
+  "worker": {
+    "path": "/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js",
+    "sha256": "7b8ce303f5cadf1504f7b4ccc9981e929466503d30a97885c361597a7e5d6852",
+    "suppliedBuild": true
+  },
+  "failuresRetained": [
+    {
+      "evidence": "worker-smoke-initial.txt",
+      "reason": "Probe fixture expected original TOML spacing; old implementation normalizes updated model assignment. Synthetic input corrected; production was not changed for this assertion."
+    },
+    {
+      "evidence": "lint-code.txt",
+      "reason": "New verification script missed curly braces and template literal style; corrected."
+    },
+    {
+      "evidence": ["worker-smoke-final.txt", "worker-smoke-final.json"],
+      "reason": "First built-worker heartbeat count included startup; final-v2 resets count after the read barrier. Earlier passing samples retained."
+    }
+  ],
+  "performanceLimits": [
+    "Deterministic read barrier demonstrates event-loop progress, not a speedup benchmark",
+    "Worker heap and message-copy cost not measured",
+    "Existing main-thread ownership/resource/hook-Off cleanup not migrated"
+  ],
+  "sourceArtifacts": [
+    "initial-source-hashes.json",
+    "additional-initial-source-hashes.json",
+    "owned-source-paths.json",
+    "final-source-hashes.json",
+    "source-changes.patch",
+    "built-worker-archive-hashes.json",
+    "artifact-hashes.json"
+  ],
+  "deliveryChecks": {
+    "reversePatch": true,
+    "diffWhitespace": true,
+    "initial-source-hashes.json": true,
+    "additional-initial-source-hashes.json": true,
+    "final-source-hashes.json": true,
+    "reportLinksExist": true,
+    "snapshotsIdentical": true,
+    "scopedImportAndBaselineAudit": true
+  }
+}

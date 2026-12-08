@@ -41,13 +41,20 @@ async function getSettingsPath(): Promise<string> {
   const { resolveAgentHookSettingsPath } =
     await import('../../main/persistence/profile-state/offline-access/profile-state-offline-settings.js')
   return resolveAgentHookSettingsPath(
-    (await getProfileStateLocation()) ?? (await legacyProfileStateLocation())
+    (await getProfileStateReadLocation()) ?? (await legacyProfileStateLocation())
   )
 }
 
 async function getProfileStateLocation(): Promise<ProfileStateOfflineLocation | undefined> {
   const { getActiveProfileStateLocation } = await import('../profiles/profile-state-location.js')
   return getActiveProfileStateLocation()
+}
+
+async function getProfileStateReadLocation(): Promise<ProfileStateOfflineLocation | undefined> {
+  const location = await getProfileStateLocation()
+  const { resolveProfileStateReadLocation } =
+    await import('../../main/persistence/profile-state/offline-access/profile-state-active-location.js')
+  return location && resolveProfileStateReadLocation(location, getDefaultUserDataPath())
 }
 
 async function readHookSettingsFromDisk(): Promise<
@@ -69,7 +76,7 @@ async function readAdmittedHookSettingsFromDisk(): Promise<
   const { readAgentHookSettingsFromProfileState } =
     await import('../../main/persistence/profile-state/offline-access/profile-state-offline-settings.js')
   return readAgentHookSettingsFromProfileState(
-    (await getProfileStateLocation()) ?? (await legacyProfileStateLocation())
+    (await getProfileStateReadLocation()) ?? (await legacyProfileStateLocation())
   )
 }
 
@@ -108,14 +115,18 @@ async function updateAdmittedEnabledOnDisk(enabled: boolean): Promise<{
     }
     // Validate retained recovery evidence and source bytes before creating the index.
     readAgentHookSettingsFromProfileState(legacy)
-    const { ensureActiveTavroProfile } =
+    const { initializeActiveTavroProfile } =
       await import('../../main/tavro-profiles/profile-index-store.js')
-    const profile = ensureActiveTavroProfile(getDefaultUserDataPath())
+    const profile = await initializeActiveTavroProfile(getDefaultUserDataPath())
     location = {
       dataFile: profile.dataFile,
       databaseFile: profile.stateDatabaseFile,
       profileId: profile.profile.id
     }
+  } else {
+    const { migrateLegacyProfileStateFileNamesAsync } =
+      await import('../../main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.js')
+    await migrateLegacyProfileStateFileNamesAsync(location.profileId, getDefaultUserDataPath())
   }
   return updateAgentHookSettingsFromProfileState(location, enabled)
 }
@@ -141,7 +152,7 @@ async function readRunningRuntimeHooksEnabled(client: RuntimeClient): Promise<bo
     return null
   }
   const response = await client.call<{
-    settings: Pick<GlobalSettings, 'agentStatusHooksEnabled'>
+    settings: Partial<Pick<GlobalSettings, 'agentStatusHooksEnabled'>>
   }>('settings.get')
   return response.result.settings.agentStatusHooksEnabled !== false
 }

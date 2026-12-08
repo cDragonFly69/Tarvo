@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-08",
+  "scope": "RUST-03 4.1",
+  "branch": "tavro-main",
+  "gitHead": "4a2272d478fb2c17203dcc7d359fdafb8f7e33ea",
+  "environment": {
+    "nodeBin": ".dravion/orca-toolchain/node_modules/.bin",
+    "rustTarget": "/private/tmp/tavro-history-target",
+    "platform": "darwin-arm64"
+  },
+  "checks": [
+    {
+      "name": "Rust test",
+      "command": "CARGO_HOME=/private/tmp/tavro-rust-toolchain/cargo RUSTUP_HOME=/private/tmp/tavro-rust-toolchain/rustup timeout 60 /private/tmp/tavro-rust-toolchain/cargo/bin/cargo test --manifest-path native/tavro-rust/Cargo.toml -p tavro-history --offline --target-dir /private/tmp/tavro-history-target",
+      "exitCode": 0,
+      "log": "rust-test-final.txt",
+      "testsPassed": 5
+    },
+    {
+      "name": "Rust clippy",
+      "command": "CARGO_HOME=/private/tmp/tavro-rust-toolchain/cargo RUSTUP_HOME=/private/tmp/tavro-rust-toolchain/rustup timeout 60 /private/tmp/tavro-rust-toolchain/cargo/bin/cargo clippy --manifest-path native/tavro-rust/Cargo.toml -p tavro-history --offline --all-targets --target-dir /private/tmp/tavro-history-target -- -D warnings",
+      "exitCode": 0,
+      "log": "clippy-final.txt"
+    },
+    {
+      "name": "Rust release",
+      "command": "CARGO_HOME=/private/tmp/tavro-rust-toolchain/cargo RUSTUP_HOME=/private/tmp/tavro-rust-toolchain/rustup timeout 900 /private/tmp/tavro-rust-toolchain/cargo/bin/cargo build --release --manifest-path native/tavro-rust/Cargo.toml -p tavro-rust --offline --target-dir /private/tmp/tavro-history-target",
+      "exitCode": 0,
+      "log": "release-build-final.txt"
+    },
+    {
+      "name": "Repository runner invariants",
+      "command": "TAVRO_RUST_RUNTIME_PATH=/private/tmp/tavro-history-target/release/tavro-rust TAVRO_BACKGROUND_LAUNCH=1 timeout 60 node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/native-chat/agent-session-journal/history-import/journal-pi-history.test.ts src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts src/main/usage/rollups/rust-usage-lifecycle.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "log": "node-test-final.txt",
+      "testFiles": 3,
+      "testsPassed": 16,
+      "frozenCases": 17,
+      "note": "The project wrapper dispatches through Bun with Node-specific workers as configured."
+    },
+    {
+      "name": "Performance",
+      "command": "TAVRO_RUST_RUNTIME_PATH=/private/tmp/tavro-history-target/release/tavro-rust TAVRO_BACKGROUND_LAUNCH=1 PI_BENCH_ROUNDS=8 PI_BENCH_OUTPUT=docs/reports/assets/2026-12-08-rust-pi-history/benchmark-final.json timeout 900 node config/scripts/performance/rust-runtime/pi-history-benchmark.mjs",
+      "exitCode": 0,
+      "log": "benchmark-final.txt",
+      "samples": 48,
+      "equivalent": true,
+      "correctedSummary": "benchmark-summary.json"
+    },
+    {
+      "name": "Changed gate",
+      "command": "env -u TAVRO_RUST_RUNTIME_PATH TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1",
+      "exitCode": 1,
+      "log": "gate-final.txt",
+      "failed": 25,
+      "total": 44,
+      "typecheckProjectsPassed": 4,
+      "testsPassed": 83,
+      "testsFailed": 1,
+      "testFailure": "Gemini loopback listen EPERM; no diagnostics in this task files."
+    },
+    {
+      "name": "Direct Node 24 invariants",
+      "command": "TAVRO_RUST_RUNTIME_PATH=/private/tmp/tavro-history-target/release/tavro-rust TAVRO_BACKGROUND_LAUNCH=1 timeout 60 node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/native-chat/agent-session-journal/history-import/journal-pi-history.test.ts src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts src/main/usage/rollups/rust-usage-lifecycle.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "log": "node-test-node-runtime.txt",
+      "testFiles": 3,
+      "testsPassed": 16
+    }
+  ],
+  "sourceHashes": {
+    "config/main-blocking-sqlite-baseline.txt": "575c95fcef9de60eb1bfafdd1c2e2e68acdaf6eebda8dc71d992017c025c0415",
+    "config/scripts/performance/rust-runtime/pi-history-bundle.mjs": "7c43c3a718992a2b86c0813e6def535d70bb0a8ce1bfc69fbc6c14d8291f480c",
+    "config/scripts/performance/rust-runtime/capture-pi-history-fixtures.mjs": "a6712303bfad07e6fae1e5dacfb7375142fef8e40fc159c7ec84bdaf9fb7da73",
+    "config/scripts/performance/rust-runtime/pi-history-benchmark.mjs": "f62ae91055b3ac60f31d3f29a611776910dec25911831c7338445c914d8b6ea8",
+    "config/scripts/performance/rust-runtime/pi-history-benchmark-worker.mjs": "663fb11995c81c06f939f60f9f04e84b433ab6f6cf8f1454a1c4460ad027e9f0",
+    "src/main/native-chat/agent-session-journal/history-import/rust-pi-history.ts": "18d739d2b86224c1e6f001f4fe03331d9d057b9fc342f91f655bc06d0bb13500",
+    "src/main/native-chat/agent-session-journal/history-import/journal-pi-history.test.ts": "6c4b5a99ee89ebc6551e09cd8a0c2b3c517800ebee2393abe46b68a6ff72738b",
+    "src/main/native-chat/agent-session-journal/history-import/journal-pi-active-branch.ts": "ddd4a958b2756c0fb6183ecf300f3bae0d9d9aad1855d8787b65448a4c4b1920",
+    "src/main/native-chat/agent-session-journal/history-import/journal-legacy-import.ts": "d11f9b950d576dc69783a094b7aa1d00c7716872193a5686b3da8c4988cd7c86",
+    "src/main/native-chat/agent-session-journal/history-import/journal-legacy-transcript-stream.ts": "16d577b36bbcf0bae0245fba324d2ee495b11cb261dd70dd04f96729f113ad02",
+    "src/main/native-chat/transcript-streaming/transcript-stream-lines.ts": "b1149591227f07cd90d8bd9ffa5ccd6376b643b57a9620119cc8464e36ab9f97",
+    "native/tavro-rust/crates/tavro-history/Cargo.toml": "7b12b8f990512092c66b8c70f5a1e8438354f2769cfe34ec2143cc80e08d3933",
+    "native/tavro-rust/crates/tavro-history/tests/pi_history.rs": "138755cecd03444e455a9a1151fc637435988521c3204154521c8a5876ef0f29",
+    "native/tavro-rust/crates/tavro-history/src/lib.rs": "7563e15c97761b5b34f7d4d712b09143b3c4d03de22fae872c859874d2ca7e7a",
+    "native/tavro-rust/crates/tavro-history/src/pi_protocol.rs": "106c7b44fcfddc3e66cd9ec5d6c2e2860c59b55cd135984258ea6dbf512430c3",
+    "native/tavro-rust/crates/tavro-history/src/pi_branch.rs": "27e8102295f851fe80035246cbf4e2057e0ee26f4d148065fef9fecc0943e53e",
+    "native/tavro-rust/crates/tavro-history/src/pi_json.rs": "428f842ff59549d7642ebfea7fcc06fd80384616d003374fbe1eefdb5ed194bd",
+    "native/tavro-rust/crates/tavro-history/tests/fixtures/pi-history.json": "d3f414ca32a92389ef0ad86549920e799fd56d979625071988279efdd319fb04"
+  },
+  "sharedSourceHashesAtReview": {
+    "native/tavro-rust/Cargo.toml": "78937f1485bd84e94e881efce2013ee06808d87a78163a5564f76048bbbb920d",
+    "native/tavro-rust/Cargo.lock": "c4fd60eef81a6ef8dd5a5905c362494589fcccfa78851ae81e86e60f87c494e5",
+    "native/tavro-rust/crates/tavro-cli/Cargo.toml": "b7890a5b188114dee66457dc78f98b40b8024053dffa44a5bc4f6622d28eac70",
+    "native/tavro-rust/crates/tavro-cli/src/main.rs": "7d65fcc11136684f3a30225da9711a4d9943084de7fea10487885ae7209a8a49"
+  },
+  "runtimeSha256": "83328a3eb249a42b5306d98c5575f0cd6683eb8b1fbf8804e526c7a8291885f4",
+  "limitations": [
+    "Node RSS only; large bodies +15.4%.",
+    "No desktop/journal persistence benchmark.",
+    "No Windows/Linux, remote or mobile runtime validation.",
+    "Whole repository gate remains failed."
+  ],
+  "submitted": false,
+  "pushed": false,
+  "installedAppReplaced": false
+}

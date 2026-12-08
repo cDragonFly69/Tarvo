@@ -1,0 +1,14 @@
+{
+  "file": "src/main/opencode-usage/rust-opencode-database.ts",
+  "previousSha256": "437697ba3c79ae9900fd85e7497e365d3c3ecb889eb56a66e0561f8ce9c64dfc",
+  "currentSha256": "5ae28d0c8809b79fac17cae79558b7157920a6e71f630ef65767e7014815c2b7",
+  "emittedJavaScriptSha256": "a704fe6012ca07533a72f6d7a8d15ecd4730c35898adfde6b11af6f0143499d9",
+  "identicalJavaScript": true,
+  "reason": "Explicit attribution array annotation fixes tsrs never[] inference; type import and annotation erase completely; whitespace normalized",
+  "transform": {
+    "loader": "ts",
+    "format": "esm",
+    "target": "node24",
+    "minifyWhitespace": true
+  }
+}

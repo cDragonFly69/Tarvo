@@ -10,6 +10,8 @@
 @import './mobile-page.css';
 @import './text-shimmer.css';
 @import '../../../shared/styles/scrollbar-sleek.css';
+@import '../components/stats/t3-code/usage-surfaces.css';
+@import '../components/native-chat/composer/controls/native-chat-composer-mascot.css';
 
 @font-face {
   font-family: 'DM Sans';
@@ -5125,4 +5127,39 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 
 html[data-window-resizing] [data-sidebar-animated] {
   transition: none !important;
+}
+
+@keyframes quota-near-depletion-breathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgb(239 68 68 / 0));
+  }
+  45% {
+    filter: drop-shadow(0 0 5px rgb(239 68 68 / 0.48));
+  }
+}
+
+@keyframes quota-recovery-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgb(52 211 153 / 0));
+  }
+  40% {
+    filter: drop-shadow(0 0 7px rgb(52 211 153 / 0.58)) brightness(1.08);
+  }
+}
+
+.quota-near-depletion-breathe {
+  animation: quota-near-depletion-breathe 1.15s ease-in-out 2;
+}
+
+.quota-recovery-pulse {
+  animation: quota-recovery-pulse 0.82s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quota-near-depletion-breathe,
+  .quota-recovery-pulse {
+    animation: none;
+  }
 }

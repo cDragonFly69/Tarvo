@@ -73,8 +73,8 @@ describe('profile index store', () => {
     }
     writeFileSync(join(testState.dir, 'tavro-profile-index.json'), JSON.stringify(index), 'utf-8')
 
-    const { ensureActiveTavroProfile } = await loadProfileIndexStore()
-    const activeProfile = ensureActiveTavroProfile()
+    const { initializeActiveTavroProfile } = await loadProfileIndexStore()
+    const activeProfile = await initializeActiveTavroProfile()
 
     expect(activeProfile.profile.id).toBe(profileId)
     expect(activeProfile.dataFile).toBe(join(profileDirectory, 'tavro-data.json'))
@@ -89,9 +89,8 @@ describe('profile index store', () => {
     writeFileSync(join(profileDirectory, 'tavro-data.json'), JSON.stringify({ theme: 'light' }))
     writeFileSync(join(profileDirectory, 'orca-data.json'), JSON.stringify({ theme: 'dark' }))
 
-    const { migrateLegacyProfileStateFileNames } = await import(
-      '../persistence/profile-state/legacy-json/profile-state-legacy-path-migration'
-    )
+    const { migrateLegacyProfileStateFileNames } =
+      await import('../persistence/profile-state/legacy-json/profile-state-legacy-path-migration')
 
     expect(() => migrateLegacyProfileStateFileNames('work-profile', testState.dir)).toThrow(
       'exist with different contents'
@@ -110,9 +109,8 @@ describe('profile index store', () => {
     writeFileSync(legacyBackup, '{"theme":"light"}')
     writeFileSync(legacyExport, '{"theme":"classic"}')
 
-    const { migrateLegacyProfileStateFileNames } = await import(
-      '../persistence/profile-state/legacy-json/profile-state-legacy-path-migration'
-    )
+    const { migrateLegacyProfileStateFileNames } =
+      await import('../persistence/profile-state/legacy-json/profile-state-legacy-path-migration')
     migrateLegacyProfileStateFileNames('work-profile', testState.dir)
 
     expect(readJson(join(profileDirectory, 'tavro-data.json'))).toEqual({ theme: 'dark' })
@@ -141,8 +139,8 @@ describe('profile index store', () => {
     )
     database.db.close()
 
-    const { ensureActiveTavroProfile } = await loadProfileIndexStore()
-    const activeProfile = ensureActiveTavroProfile()
+    const { initializeActiveTavroProfile } = await loadProfileIndexStore()
+    const activeProfile = await initializeActiveTavroProfile()
 
     expect(activeProfile.stateDatabaseFile).toBe(join(profileDirectory, 'profile-state.db'))
     expect(existsSync(activeProfile.dataFile)).toBe(false)
@@ -156,8 +154,8 @@ describe('profile index store', () => {
     writeFileSync(`${rootDataFile}.bak.0`, JSON.stringify({ settings: { theme: 'light' } }))
     writeFileSync(rootExportFile, JSON.stringify({ settings: { theme: 'classic' } }))
 
-    const { ensureActiveTavroProfile } = await loadProfileIndexStore()
-    const profile = ensureActiveTavroProfile()
+    const { initializeActiveTavroProfile } = await loadProfileIndexStore()
+    const profile = await initializeActiveTavroProfile()
 
     expect(readJson(profile.dataFile)).toEqual({ settings: { theme: 'dark' } })
     expect(readFileSync(`${profile.dataFile}.bak.0`, 'utf-8')).toBe(
@@ -178,9 +176,9 @@ describe('profile index store', () => {
     writeFileSync(join(testState.dir, 'tavro-data.json'), JSON.stringify({ theme: 'dark' }))
     writeFileSync(join(testState.dir, 'orca-data.json'), JSON.stringify({ theme: 'light' }))
 
-    const { ensureActiveTavroProfile } = await loadProfileIndexStore()
+    const { initializeActiveTavroProfile } = await loadProfileIndexStore()
 
-    expect(() => ensureActiveTavroProfile()).toThrow('exist with different contents')
+    await expect(initializeActiveTavroProfile()).rejects.toThrow('exist with different contents')
     expect(
       existsSync(join(testState.dir, 'profiles', DEFAULT_LOCAL_TAVRO_PROFILE_ID, 'tavro-data.json'))
     ).toBe(false)
@@ -207,8 +205,8 @@ describe('profile index store', () => {
       'utf-8'
     )
 
-    const { ensureActiveTavroProfile } = await loadProfileIndexStore()
-    const activeProfile = ensureActiveTavroProfile()
+    const { initializeActiveTavroProfile } = await loadProfileIndexStore()
+    const activeProfile = await initializeActiveTavroProfile()
 
     expect(existsSync(activeProfile.dataFile)).toBe(false)
     expect(readFileSync(join(testState.dir, 'orca-data.json'), 'utf-8')).toContain('legacy')
@@ -223,6 +221,44 @@ describe('profile index store', () => {
     setActiveTavroProfile(created.profile.id)
 
     expect(attempts.isCloudConnectAttemptSuperseded(attempt)).toBe(true)
+  })
+
+  it('does not import legacy state while discovering profile identity', async () => {
+    const store = await loadProfileIndexStore()
+    const rootDataFile = join(testState.dir, 'orca-data.json')
+    const legacy = '{"settings":{"theme":"legacy"}}'
+    writeFileSync(rootDataFile, legacy)
+
+    const active = store.ensureActiveTavroProfile()
+
+    expect(existsSync(active.dataFile)).toBe(false)
+    expect(existsSync(active.profileDirectory)).toBe(false)
+    expect(readFileSync(rootDataFile, 'utf8')).toBe(legacy)
+    expect(store.getTavroProfileListState().activeProfileId).toBe(active.profile.id)
+    expect(existsSync(active.profileDirectory)).toBe(false)
+
+    const initialized = await store.initializeActiveTavroProfile()
+    expect(readFileSync(initialized.dataFile, 'utf8')).toBe(legacy)
+    const nextLegacy = '{"settings":{"theme":"changed-in-older-build"}}'
+    writeFileSync(rootDataFile, nextLegacy)
+    expect(store.ensureActiveTavroProfile().profile.id).toBe(active.profile.id)
+    expect(readFileSync(initialized.dataFile, 'utf8')).toBe(legacy)
+    expect(readFileSync(rootDataFile, 'utf8')).toBe(nextLegacy)
+  })
+
+  it('rejects an active-profile switch during async preparation without overwriting the new index', async () => {
+    const store = await loadProfileIndexStore()
+    store.ensureActiveTavroProfile()
+    const preparing = store.initializeActiveTavroProfile()
+    const created = store.createLocalTavroProfile({ name: 'Next profile' })
+    store.setActiveTavroProfile(created.profile.id)
+
+    await expect(preparing).rejects.toThrow('Active profile changed during profile initialization')
+
+    expect(store.ensureActiveTavroProfile().profile.id).toBe(created.profile.id)
+    expect(readJson(join(testState.dir, 'tavro-profile-index.json'))).toMatchObject({
+      activeProfileId: created.profile.id
+    })
   })
 
   const posixIt = process.platform === 'win32' ? it.skip : it

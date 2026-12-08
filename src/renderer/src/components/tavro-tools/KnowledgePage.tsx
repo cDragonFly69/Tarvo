@@ -105,7 +105,7 @@ export default function KnowledgePage() {
     }
     setSaving(true)
     setDetailError(null)
-    try {
+    return (async () => {
       const saved = await api.knowledgeSave(draft)
       if (!mounted.current) {
         return
@@ -114,15 +114,17 @@ export default function KnowledgePage() {
       setSelected(saved.id)
       setDraft(null)
       refresh()
-    } catch (error) {
-      if (mounted.current) {
-        setDetailError(displayToolError(error))
-      }
-    } finally {
-      if (mounted.current) {
-        setSaving(false)
-      }
-    }
+    })()
+      .catch((error: unknown) => {
+        if (mounted.current) {
+          setDetailError(displayToolError(error))
+        }
+      })
+      .finally(() => {
+        if (mounted.current) {
+          setSaving(false)
+        }
+      })
   }
 
   const importCards = async (): Promise<void> => {
@@ -130,7 +132,7 @@ export default function KnowledgePage() {
       return
     }
     setImporting(true)
-    try {
+    return (async () => {
       const imported = await api.knowledgeImport()
       if (mounted.current && imported) {
         toast.success(
@@ -145,15 +147,17 @@ export default function KnowledgePage() {
         )
         refresh()
       }
-    } catch (error) {
-      if (mounted.current) {
-        toast.error(displayToolError(error))
-      }
-    } finally {
-      if (mounted.current) {
-        setImporting(false)
-      }
-    }
+    })()
+      .catch((error: unknown) => {
+        if (mounted.current) {
+          toast.error(displayToolError(error))
+        }
+      })
+      .finally(() => {
+        if (mounted.current) {
+          setImporting(false)
+        }
+      })
   }
 
   const showDetail = Boolean(selected || draft)

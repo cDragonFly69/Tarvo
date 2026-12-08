@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-08",
+  "kind": "互动设计原型，全部为合成账号和额度",
+  "node": "v26.12.1",
+  "checks": [
+    {
+      "name": "初始双窗口 63% / 82% 与 2/3 可用账号",
+      "passed": true
+    },
+    {
+      "name": "展开备用账号，面板顶部与行头保持位置",
+      "passed": true
+    },
+    {
+      "name": "切换备用账号，详情与模型菜单同步",
+      "passed": true
+    },
+    {
+      "name": "键盘切换模型池",
+      "passed": true
+    },
+    {
+      "name": "模型菜单选择账号与 Escape 关闭",
+      "passed": true
+    },
+    {
+      "name": "低额度仅标剩余段并显示推荐账号",
+      "passed": true
+    },
+    {
+      "name": "耗尽不计入可用账号，读数保持零",
+      "passed": true
+    },
+    {
+      "name": "未知额度显示未获取，禁用切换并可刷新恢复",
+      "passed": true
+    },
+    {
+      "name": "刷新失败保留旧读数并排除可用账号计数",
+      "passed": true
+    },
+    {
+      "name": "模型池未知值不渲染 Infinity / NaN",
+      "passed": true
+    },
+    {
+      "name": "三个提供商独立切换",
+      "passed": true
+    },
+    {
+      "name": "暗色主题",
+      "passed": true
+    },
+    {
+      "name": "无横向溢出 1024px",
+      "passed": true
+    },
+    {
+      "name": "无横向溢出 768px",
+      "passed": true
+    },
+    {
+      "name": "无横向溢出 736px",
+      "passed": true
+    },
+    {
+      "name": "无横向溢出 414px",
+      "passed": true
+    },
+    {
+      "name": "无横向溢出 375px",
+      "passed": true
+    },
+    {
+      "name": "无横向溢出 320px",
+      "passed": true
+    },
+    {
+      "name": "紧凑密度与隐藏恢复时间",
+      "passed": true
+    },
+    {
+      "name": "无页面脚本异常",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "failure": null,
+  "browserClosed": true
+}

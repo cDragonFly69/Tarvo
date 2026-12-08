@@ -1,0 +1,47 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts --maxWorkers=2
+(node:30231) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |bun-shared| src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts (4 tests | 1 failed) 11ms
+   ❯ serve profile SSH target lookup (4)
+     × discovers and reads an indexed legacy profile without migrating any files 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |bun-shared| src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts > serve profile SSH target lookup > discovers and reads an indexed legacy profile without migrating any files
+AssertionError: expected [ 'orca-data.json', …(6) ] to deeply equal [ 'orca-data.json', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "orca-data.json",
+    "orca-data.json.bak.0",
+    "orca-data.json.sqlite-export.2.json",
++   "tavro-data.json",
++   "tavro-data.json.bak.0",
++   "tavro-data.json.name-migrated",
++   "tavro-data.json.sqlite-export.2.json",
+  ]
+
+ ❯ src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts:60:50
+     58|       databaseFile: join(profileDirectory, 'profile-state.db')
+     59|     })
+     60|     expect(readdirSync(profileDirectory).sort()).toEqual(entries)
+       |                                                  ^
+     61|     expect(serveProfileHasSshTargets(userDataPath)).toBe(true)
+     62|     expect(readdirSync(profileDirectory).sort()).toEqual(entries)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  19:31:09
+   Duration  308ms (transform 65%, import 22%, setup 4%, tests 4%, worker 3%)
+
+[ELIFECYCLE] Test failed. See above for more details.

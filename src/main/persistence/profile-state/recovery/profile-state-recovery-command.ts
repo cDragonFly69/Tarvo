@@ -5,7 +5,14 @@ import {
   type ProfileStateExportsResult,
   type ProfileStateRollbackResult
 } from '../../../../shared/tavro-profiles/profile-state-recovery-command'
-import { getActiveProfileStateLocation } from '../offline-access/profile-state-active-location'
+import {
+  getActiveProfileStateLocation,
+  resolveProfileStateReadLocation
+} from '../offline-access/profile-state-active-location'
+import {
+  migrateLegacyProfileStateFileNames,
+  resolveLegacyProfileStateSource
+} from '../legacy-json/profile-state-legacy-path-migration'
 import {
   profileStateJsonExportPath,
   profileStateJsonExportPaths
@@ -38,6 +45,7 @@ import {
   writeHttp1CompatibilityMarker
 } from '../../../startup/network-compatibility/http1-compatibility-marker'
 
+/** List old exports in place; only maintenance may publish canonical copies. */
 export function getProfileStateExports(
   userDataPath: string,
   profileId?: string
@@ -49,11 +57,18 @@ export function getProfileStateExports(
       'No active profile is available for recovery.'
     )
   }
+  const readable = resolveProfileStateReadLocation(location, userDataPath)
+  const exports = new Map<number, string>()
+  for (const dataFile of readable.recoveryDataFiles ?? [location.dataFile]) {
+    for (const path of profileStateJsonExportPaths(dataFile)) {
+      const suffix = path.slice(dataFile.length)
+      const revision = Number(suffix.slice('.sqlite-export.'.length, -'.json'.length))
+      exports.set(revision, resolveLegacyProfileStateSource(`${location.dataFile}${suffix}`, path))
+    }
+  }
   return {
-    profileId: location.profileId,
-    dataFile: location.dataFile,
-    databaseFile: location.databaseFile,
-    exportPaths: profileStateJsonExportPaths(location.dataFile),
+    ...location,
+    exportPaths: [...exports].sort(([left], [right]) => right - left).map(([, path]) => path),
     backups: profileStateDatabaseBackups(location.databaseFile)
   }
 }
@@ -65,17 +80,23 @@ export function rollbackProfileState(
   profileId?: string
 ): ProfileStateRollbackResult {
   let result = getProfileStateExports(userDataPath, profileId)
+  assertProfileStateMaintenance(maintenance, {
+    ...result,
+    databasePath: result.databaseFile
+  })
   if (profileHasPendingProjectMove(result.profileId, userDataPath)) {
     throw new ProfileStateRecoveryCommandError(
       'runtime_error',
       'This profile has a pending project move. Resolve the move with both profiles preserved before restoring a single profile.'
     )
   }
+  migrateLegacyProfileStateFileNames(result.profileId, userDataPath)
+  result = getProfileStateExports(userDataPath, profileId)
   if (selector.kind === 'sqlite') {
     return restoreDatabaseBackup(userDataPath, result, selector.backupId, maintenance)
   }
   if (selector.kind === 'current-sqlite') {
-    return adoptCurrentDatabase(userDataPath, result, maintenance)
+    return adoptCurrentDatabase(userDataPath, result)
   }
   if (selector.kind === 'repair') {
     const repaired = repairProfileStateSections({
@@ -97,7 +118,7 @@ export function rollbackProfileState(
   }
   const revision =
     selector.kind === 'latest-json'
-      ? exportLatestProfileStateJson(result, maintenance)
+      ? exportLatestProfileStateJson(result)
       : selector.kind === 'json'
         ? selector.revision
         : null
@@ -132,15 +153,7 @@ export function rollbackProfileState(
   }
 }
 
-function exportLatestProfileStateJson(
-  profile: ProfileStateExportsResult,
-  maintenance: ProfileStateMaintenance
-): number {
-  assertProfileStateMaintenance(maintenance, {
-    profileId: profile.profileId,
-    dataFile: profile.dataFile,
-    databasePath: profile.databaseFile
-  })
+function exportLatestProfileStateJson(profile: ProfileStateExportsResult): number {
   const opened = openProfileStateDatabaseReadOnly(profile.databaseFile, profile.profileId)
   try {
     const revision = writeVersionedProfileStateExport(
@@ -196,10 +209,8 @@ function restoreDatabaseBackup(
 /** Keep SQLite authoritative by replacing diverged legacy JSON with its accepted export. */
 function adoptCurrentDatabase(
   userDataPath: string,
-  result: ProfileStateExportsResult,
-  maintenance: ProfileStateMaintenance
+  result: ProfileStateExportsResult
 ): ProfileStateRollbackResult {
-  maintenance.assertProfile(result.profileId, result.dataFile, result.databaseFile)
   const authority = new ProfileStateSqliteAuthority(result.databaseFile, result.profileId)
   try {
     // Validate first so unreadable authority leaves both copies untouched.

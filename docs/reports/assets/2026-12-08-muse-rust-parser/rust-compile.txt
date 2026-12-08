@@ -1,0 +1,13 @@
+   Compiling tavro-usage v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-usage)
+   Compiling tavro-rust v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.11s
+  Executable unittests src/lib.rs (native/tavro-rust/target/debug/build/tavro-knowledge/f7658e891bce7f2e/out/tavro_knowledge-f7658e891bce7f2e)
+  Executable tests/credential_boundary.rs (native/tavro-rust/target/debug/build/tavro-knowledge/4b1e2c2f33e9b74f/out/credential_boundary-4b1e2c2f33e9b74f)
+  Executable tests/legacy_import.rs (native/tavro-rust/target/debug/build/tavro-knowledge/2dc2ebf9f7ba7cd9/out/legacy_import-2dc2ebf9f7ba7cd9)
+  Executable tests/persistence.rs (native/tavro-rust/target/debug/build/tavro-knowledge/ac84a844d6c9643b/out/persistence-ac84a844d6c9643b)
+  Executable tests/scoped_files.rs (native/tavro-rust/target/debug/build/tavro-knowledge/84e5cfd6f14fc140/out/scoped_files-84e5cfd6f14fc140)
+  Executable unittests src/main.rs (native/tavro-rust/target/debug/build/tavro-rust/c1eef694d32424bb/out/tavro_rust-c1eef694d32424bb)
+  Executable unittests src/lib.rs (native/tavro-rust/target/debug/build/tavro-usage/57cda93663dbaa50/out/tavro_usage-57cda93663dbaa50)
+  Executable tests/codex_records.rs (native/tavro-rust/target/debug/build/tavro-usage/f3af451ef99dd4ca/out/codex_records-f3af451ef99dd4ca)
+  Executable tests/input_boundaries.rs (native/tavro-rust/target/debug/build/tavro-usage/f50de4e891b6aa2a/out/input_boundaries-f50de4e891b6aa2a)
+  Executable tests/muse_records.rs (native/tavro-rust/target/debug/build/tavro-usage/5eebf5da71a01858/out/muse_records-5eebf5da71a01858)

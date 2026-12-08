@@ -1,12 +1,7 @@
-import { readFileSync, existsSync } from 'node:fs'
-import { access } from 'node:fs/promises'
+import { access, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseTavroYaml } from '../../shared/workspace-setup/tavro-yaml'
-import {
-  getTavroYamlPath,
-  TAVRO_YAML_FILENAME
-} from '../../shared/workspace-setup/tavro-yaml-path'
-import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hooks/hook-command-source-policy'
+import { getTavroYamlPath, TAVRO_YAML_FILENAME } from '../../shared/workspace-setup/tavro-yaml-path'
 import { getEffectiveHooksFromConfig } from './effective-hook-config'
 import { getHookRuntimeTarget, getHookWslContext } from './hook-runtime-target'
 import { getSetupEnvVars, type HookWorkspaceIdentity } from './setup-hook-env-vars'
@@ -106,65 +101,29 @@ async function getHookShell(): Promise<string> {
 }
 
 // A UNC drive-mount repo's file opens only through its drive path.
-export function tavroYamlPath(repoPath: string): string {
-  return windowsFsPath(getTavroYamlPath(repoPath) ?? join(repoPath, TAVRO_YAML_FILENAME))
+export async function tavroYamlPath(repoPath: string): Promise<string> {
+  return windowsFsPath((await getTavroYamlPath(repoPath)) ?? join(repoPath, TAVRO_YAML_FILENAME))
 }
 
-export function loadHooks(repoPath: string): TavroHooks | null {
-  const yamlPath = tavroYamlPath(repoPath)
-  if (!existsSync(yamlPath)) {
-    return null
-  }
-
+export async function loadHooks(repoPath: string): Promise<TavroHooks | null> {
+  const yamlPath = await tavroYamlPath(repoPath)
   try {
-    const content = readFileSync(yamlPath, 'utf-8')
+    const content = await readFile(yamlPath, 'utf-8')
     return parseTavroYaml(content)
   } catch {
     return null
   }
 }
 
-export function hasHooksFile(repoPath: string): boolean {
-  return existsSync(tavroYamlPath(repoPath))
-}
-
-export function getEffectiveHooks(
+export async function getEffectiveHooks(
   repo: WorkspaceHookOwner,
   worktreePath?: string
-): TavroHooks | null {
+): Promise<TavroHooks | null> {
   const hooksRoot = worktreePath ?? repo.path
-  return getEffectiveHooksFromConfig(repo, loadHooks(hooksRoot))
+  return getEffectiveHooksFromConfig(repo, await loadHooks(hooksRoot))
 }
 
-export function getSetupCommandSource(
-  repo: WorkspaceHookOwner,
-  worktreePath?: string
-): { source: 'yaml' | 'local' | 'both'; command: string } | null {
-  const hooksRoot = worktreePath ?? repo.path
-  const yamlHooks = loadHooks(hooksRoot)
-  const yamlSetup = yamlHooks?.scripts.setup?.trim()
-  const localSetup = repo.hookSettings?.scripts.setup?.trim()
-  const rawPolicy = repo.hookSettings?.commandSourcePolicy
-  const policy = resolveHookCommandSourcePolicy(rawPolicy, {
-    hasLocalScript: Boolean(localSetup)
-  })
-
-  if (policy === 'local-only') {
-    return localSetup ? { source: 'local', command: localSetup } : null
-  }
-
-  if (policy === 'run-both' && yamlSetup && localSetup) {
-    return { source: 'both', command: `${yamlSetup}\n${localSetup}` }
-  }
-
-  if (yamlSetup) {
-    return { source: 'yaml', command: yamlSetup }
-  }
-
-  return null
-}
-
-export function runHook(
+export async function runHook(
   hookName: 'setup' | 'archive',
   cwd: string,
   repo: WorkspaceHookOwner,
@@ -175,11 +134,11 @@ export function runHook(
 ): Promise<{ success: boolean; output: string; exitCode?: number }> {
   const timeoutMs = options.timeoutMs ?? HOOK_TIMEOUT
   // A caller that already resolved the hooks passes them, so the project YAML is read once.
-  const hooks = options.hooks ?? getEffectiveHooks(repo, hooksPath)
+  const hooks = options.hooks ?? (await getEffectiveHooks(repo, hooksPath))
   const script = hooks?.scripts[hookName]
 
   if (!script) {
-    return Promise.resolve({ success: true, output: '' })
+    return { success: true, output: '' }
   }
 
   const runtimeTarget = getHookRuntimeTarget(projectRuntime)

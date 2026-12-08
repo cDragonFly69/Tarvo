@@ -1,4 +1,3 @@
-/* oxlint-disable max-lines -- Keep managed network service cohesive across proxy lifecycle. */
 import type { Server } from 'node:http'
 import type { Duplex } from 'node:stream'
 import {
@@ -26,7 +25,8 @@ import {
   normalizeHost,
   privateLanHost,
   safeNetworkError,
-  validateNetworkSettings
+  validateNetworkSettings,
+  validateNetworkTarget
 } from './network-policy'
 
 export type { ManagedNetworkSource }
@@ -247,16 +247,7 @@ export class NetworkService {
     protocol: string,
     client: Duplex
   ): ManagedConnection {
-    if (
-      !host ||
-      host.length > 253 ||
-      !Number.isInteger(port) ||
-      port < 1 ||
-      port > 65535 ||
-      /[\s\\/@?#]/.test(host)
-    ) {
-      throw new Error('Invalid connection target.')
-    }
+    validateNetworkTarget(host, port)
     if (
       [...this.endpoints.values()].some(
         (u) => loopbackHost(host) && Number(new URL(u).port) === port

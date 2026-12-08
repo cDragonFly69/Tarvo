@@ -1,0 +1,332 @@
+{
+  "date": "2026-12-08",
+  "branch": "tavro-main",
+  "head": "4a2272d478fb2c17203dcc7d359fdafb8f7e33ea",
+  "baselineRef": "972794430564d141f0a714001d9f06db35613d0b",
+  "node": "v24.22.3",
+  "platform": "darwin",
+  "arch": "arm64",
+  "syntheticDataOnly": true,
+  "knowledge": {
+    "passed": true,
+    "comparisons": 115,
+    "yamlFixtures": 55,
+    "legacyPathCases": 30,
+    "legacyPathsPassed": true,
+    "rustTestsPassed": 22,
+    "runtimeSha256": "b729a9cefb44ab22ac9282d267a6a01e26f2f4d3424b65bc10d19a98dc48de6e"
+  },
+  "sourceSha256": {
+    "native/tavro-rust/crates/tavro-knowledge/src/yaml_header.rs": "297d4f2fd33fd3d542d137510897803403a13b0ac6ec903758c1181f89cd205e",
+    "native/tavro-rust/crates/tavro-knowledge/src/card.rs": "d1a2a41bd1eb5191d495fae052563f1e3aba782513c82365a08fdb5057fede97",
+    "native/tavro-rust/crates/tavro-knowledge/src/contract.rs": "406e6d9ed8647fdb274a301f19cce076bc8e6a8b85a6066e2cd50894f70b9764",
+    "native/tavro-rust/crates/tavro-knowledge/src/store.rs": "8050f3fc7d84c0fda1b9ba28dfc8e922b350d50cdd50e482d511411fc683c201",
+    "native/tavro-rust/crates/tavro-knowledge/tests/yaml_compatibility.rs": "169c3b40dbe5b25f63bd040f7d2b6f6da5898f4a9de9dd88f5ea8ed2d63bc79c",
+    "config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs": "01f99628a7623ea3a92b2d3256a668f068eb1282a2a8cd6cca9156e699f259d0",
+    "config/scripts/runtime-verification/rust-knowledge/verify-legacy-paths.mjs": "73eecaf7515cda9cd1ed537e22cf5efb48a51f742de7ac01cf860519974fa5f3",
+    "src/main/tavro-tools/knowledge/rust-knowledge-runtime.ts": "e4701a5c88964a8e61fe63578678cf806575ffdde9ddad82012ac5cc84232d46",
+    "src/main/git/repositories/discovery/repo-detection.ts": "148a3e0a9a5994ae860c716fe2feb3f54e8e66ec7b5e11eb20cc494a2ca98dda",
+    "src/main/git/repositories/discovery/repo-detection-command.ts": "ba1bccda7d0fa8666b3704aada0d851dc29506856ea64f68543f80c7a31e5e2f",
+    "src/main/git/repositories/discovery/repo-git-marker-scan.ts": "6426a21e40504fd945441d7cc26185b0f3c1b583c9a3a26e525189ab0bd89f53",
+    "src/main/git/repositories/discovery/repo-detection.test.ts": "9dcce321ba70514523919017478c44e9239e870e511605ae9af66c75ebf0c25d",
+    "src/main/dsh-purge/dsh-purge-gate.ts": "396e48d2059b026d0c9b8c2ea28cdc11311cf04e20dcfc1ae681b83dca4c2cd8",
+    "src/main/dsh-purge/dsh-purge-provision.ts": "4f8b3e4209bf10fe34c2f7af63aac95f11772fde3e8fe067489a0b9eeb6251db",
+    "src/main/dsh-purge/dsh-purge-host-apply.ts": "a0afd1587019f5afb59acea483a24a7c7087dc024720317bf4846e9da6863870",
+    "src/main/dsh-purge/dsh-purge-ipc.ts": "21bf9fb0a88532d81a9d66abd2c34ca2ad5a5b32277ab60a2f90394aa84d14d2",
+    "src/main/dsh-purge/dsh-purge-provision.test.ts": "497a292dc1763d3a47225d4439769b5c9bb115d60fca57dce5796e5a1257f618",
+    "src/main/dsh-purge/dsh-purge-gate.test.ts": "6895cd18b948a27cca8d6dd90bbb385119afe88c13416f65e95800ec14b55160",
+    "src/main/lib/hidden-probe-cwd.ts": "ff9024a6682b3cfd5634d081787d77324de7a6838c620b6a40b3df360811687f",
+    "src/main/lib/hidden-probe-cwd.test.ts": "217d67cd78805c37911d5de97edf8e885e3ac524275941dc0c7186fc8a77cccb",
+    "src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts": "0f2464906dbffe8da164c3cf8a35044ea60fecb771894bd3edbb63ea13299157",
+    "src/main/plugins/artifacts/plugin-manifest-file.ts": "11398bc5a915381b5eacaa47017180ca5806b4faaa64d8505a2b9673143e7cdd",
+    "src/main/plugins/artifacts/plugin-content-hash.ts": "5bd13273c92569c2dba9849d5ebf4d220859c84ebde60ff8bc31d1773a3a75ad",
+    "src/shared/plugins/manifest/plugin-manifest-filenames.ts": "fecf321e778d833b7fbe5449077420dc1d4bd4bc6976fbb955f596b0ad7cd77a",
+    "config/main-sync-fs-baseline.txt": "a0299324b179958208b4c92bb9ee0dd6efe6bf0c27b235296e53c7d7f4c72ba0",
+    "config/main-blocking-helper-baseline.txt": "2098ce1ab96b9a75af8900f44b6d8393a9f20a0f88a2507166ca48a16a4dad50",
+    "config/scripts/preflight/changed-checks/check-changed.mjs": "7577a9b05bb26a75eb5e437506d032d0a503869f543814f75bc11944b702da15",
+    "cloud/apps/auth/package.json": "1e85245186a321d3ca4eca98fa495a8847876f1913c8b3b09578bae7e66e13e8",
+    "config/scripts/ci/unit-selection/check-test-file-runners.mjs": "d8e2123b461cf98e5efc32b2daee733e8698a23c29c9bf4c971bfed9ef6d190c",
+    "LICENSE.orca": "ff1b611f80580d49f4b97e93a97b24eb050b0671b26b8afe16341fab699112f3",
+    "native/tavro-rust/crates/tavro-knowledge/LICENSE.yaml": "5bba27375d93e9119f76c1015f7672cf9ad5f70952296e0842fb2243d6376869"
+  },
+  "syncCounts": {
+    "src/main/tavro-tools/knowledge/rust-knowledge-runtime.ts": 0,
+    "src/main/git/repositories/discovery/repo-detection.ts": 0,
+    "src/main/git/repositories/discovery/repo-detection-command.ts": 4,
+    "src/main/git/repositories/discovery/repo-git-marker-scan.ts": 0,
+    "src/main/dsh-purge/dsh-purge-gate.ts": 0,
+    "src/main/dsh-purge/dsh-purge-provision.ts": 0,
+    "src/main/dsh-purge/dsh-purge-host-apply.ts": 0,
+    "src/main/dsh-purge/dsh-purge-ipc.ts": 0,
+    "src/main/lib/hidden-probe-cwd.ts": 3,
+    "src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts": 0,
+    "src/main/plugins/artifacts/plugin-manifest-file.ts": 0,
+    "src/main/plugins/artifacts/plugin-content-hash.ts": 0
+  },
+  "checks": {
+    "rustTest": "core-scalars-tests-final.txt",
+    "clippy": "core-scalars-clippy-final.txt",
+    "build": "core-scalars-build-final.txt",
+    "compatibility": "compatibility-git-objects/knowledge-equivalence.json",
+    "repoDiscovery": "repo-discovery-tests.txt",
+    "dsh": "dsh-files-loopback-final.txt",
+    "typeAwareLint": "filesystem-final-lint-2.txt",
+    "readme": "readme-links-final.txt",
+    "reactCompiler": "react-compiler-targeted.json",
+    "historyPaths": "history-path-literals.txt",
+    "runtimeMetadata": "runtime-metadata-tests.txt",
+    "runtimeDiscoveryIntegration": "runtime-discovery-integration-local-sockets.txt",
+    "pluginTesting": "plugin-testing-manifest.txt",
+    "startupMigration": "startup-migration-tests-bigint.txt",
+    "sixFileSync": "six-file-sync-counts.json",
+    "sixFileHelpers": "six-file-helper-counts.json",
+    "followupLint": "runtime-discovery-lint-final.txt",
+    "followupTypecheckFailure": "runtime-discovery-typecheck.txt",
+    "startupIdentityFinalLint": "startup-identity-bigint-lint.txt"
+  },
+  "limitations": [
+    "Full repository gate is coordinated in the session chat; not rerun here.",
+    "YAML compatibility is limited to the recorded fixtures; isolated UTF-16 and remaining tag schemas are not accepted as complete.",
+    "Windows/Linux, real MCP clients, remote/mobile and packaged desktop acceptance remain incomplete."
+  ],
+  "sixFileFollowupSourceSha256": {
+    "config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs": "5111a5d3d59db28cb5b9b2bb7c9e58561cd10d9d57369ef5d829d0e9d5b4e022",
+    "src/main/runtime/rpc/server/runtime-metadata.ts": "6d0b08f6015764b73d55d34fd4c304b2192394d43a0943613065d2e1921f0a99",
+    "src/main/runtime/rpc/server/runtime-metadata.test.ts": "012da598df713c78f42065be878aa870d3b75ea2d0971a88d0f2b44da078dc8a",
+    "src/main/runtime/rpc/server/runtime-rpc-request-authorization.test.ts": "dfcb508c89487c411646c8ea2c2eb64fcb4550fec69ec79b831a2cfe656a9e46",
+    "src/main/tavrod/browser-providers/electron/electron-serve-browser-process.ts": "dd80b64ac50e9df01f9a027a0b6139132bc15c1d1e2a4180400cfce1ade53267",
+    "src/main/tavrod/instance-lock/tavrod-stale-lock-reclaim.ts": "e80e89999b443791fe43ae7917a7650ab2d2aec03186bf0c6a65b1dd2bf9c310",
+    "src/shared/plugins/declarative/testing/tavro-testing.ts": "7602c7a706fce0a345c376914ce35c68dcff1acd7e00805f8ce6bf1970388ea7",
+    "src/shared/product/migrate-product-data-directory.ts": "9cbbf223c9f9549c6498b61f8592a744c2e2faab67cad2384ebc42b06aa44813",
+    "resources/plugins/declarative/tavro-testing.mjs": "2de64e05ead13f1ec32319c33bdad51d6c2fd71a1af2a5e2a33077dbea9dbe51"
+  },
+  "sourceSnapshotNote": "sourceSha256 retains the earlier delivery snapshot. sixFileFollowupSourceSha256 records the follow-up changed sources, not a claim that the concurrent repository gate passed.",
+  "sixFileFollowup": {
+    "runtimeMetadataInvariantsPassed": 6,
+    "runtimeIntegrationPassed": 12,
+    "pluginManifestChecksPassed": 8,
+    "startupTestsPassed": 16,
+    "assignedGroupsWithinBaseline": 2,
+    "assignedGroupsStillFailing": 4,
+    "sharedBaselinesChanged": false,
+    "fullGateRerun": false,
+    "typecheckPassed": false,
+    "typecheckFailureScope": "Concurrent workspace hooks, image SQLite test and usage worker edits; no diagnostics in follow-up metadata/plugin/directory source files."
+  },
+  "profileDiscoveryFollowup": {
+    "date": "2026-12-08",
+    "sourceSha256": {
+      "src/cli/agents/agent-hooks.ts": "77ae145db1a961e86a59cc30da5862138cd6a73c1dbe765d3b915860eb0cfe83",
+      "src/cli/profiles/profile-state-recovery-admission.test.ts": "d8e62cca2f5928f31f71b78e0e14beb39ee62e2e46ce805d457ed9de8b4aefd0",
+      "src/main/persistence/profile-state/offline-access/profile-state-active-location.ts": "89eedeb7a6c26fbdc1f1a4b5cbe9ffb0345da926d0b4b2cc07fbfe4f67af613c",
+      "src/main/persistence/profile-state/offline-access/profile-state-active-location.test.ts": "aa4398c59ead66c3ab1ecf3d9a9afd6d23679beb0a602aa503554a5de1394a12",
+      "src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts": "af738f9c489f4337033f0dff8f251e85ed8899b75edd19ab1153486253a7914a",
+      "src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts": "8ccd1862cda274f861178d4117aa9f0c1970e1867404c5f5c5c2952fe433891d",
+      "src/main/persistence/profile-state/recovery/profile-state-recovery-required.ts": "caa14dbecb961dae75f1df137246f8a56693ee30891c6345f7f22b83639b3125",
+      "src/main/persistence/profile-state/startup/profile-state-startup-recovery-dialog.ts": "0b9e0ac557f08648561daa2a74df6790b327478b524deee0c7e83262d741dd0f",
+      "src/main/tavro-profiles/profile-index-store.ts": "279beb4fd2ead299feb9862c4eccb32beff7e97441457bfd4ff6075a63f24cfc",
+      "src/main/tavro-profiles/profile-index-store.test.ts": "da75b92b92a5fc0d0fcf3ae04149310d31258bb03f33f36e5b81c5fdab796e01",
+      "src/main/tavrod/profile-state/serve-profile-ssh-targets.ts": "31165e09e80bda2f9b609c85399f4f85e08f2d0d50b1313d91cd3651b0ce3ac4",
+      "src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts": "6c423c78ed3589aa9142c14fa3dbf68d9ba56fc61aad81c8d76a890af02fdb7b",
+      "src/main/tavrod/profile-state/tavrod-profile-state-startup.ts": "903a5f700b15372a29d42b9ae7f44f71a6e3dbc0ef937d8a1af29be1284eaf2e",
+      "src/main/startup/main-process-ready-foundation.ts": "2124863edfe63f47d06cb85951e2abd48af5adfa58e5f63bb54c65629873d43d"
+    },
+    "sourceSnapshotNote": "Changes diff starts from this batch's frozen workspace, preserving prior foundation edits. New test starts empty. Three initially clean files were recovered from HEAD as recorded by head-snapshot-note.json.",
+    "tests": {
+      "passed": 53,
+      "files": 6,
+      "log": "profile-discovery-final-tests.txt"
+    },
+    "revertedInvariants": {
+      "failedAsExpected": 2,
+      "log": "profile-discovery-reverted-invariants-final.txt",
+      "config": "profile-discovery-frozen.config.mts"
+    },
+    "existingRecoveryTestFailure": {
+      "log": "profile-recovery-frozen-tests-final.txt",
+      "note": "Frozen production and frozen old-path tests demonstrate two pre-existing failures. Final tests assert canonical Tavro files and separately preserve legacy sources."
+    },
+    "checks": {
+      "typecheckNode": "profile-discovery-typecheck-node.txt",
+      "typecheckCli": "profile-discovery-typecheck-cli-final.txt",
+      "typeAwareLint": "profile-discovery-type-aware-lint-final.txt",
+      "counts": "profile-discovery-counts-final.json",
+      "patch": "profile-discovery-changes.diff"
+    },
+    "sharedBaselinesChangedByThisChat": false,
+    "fullGateRerun": false,
+    "limitations": [
+      "The identity API still creates/repairs the profile index; only state-content migration was removed.",
+      "Initialization still copies and publishes synchronously; helper limits remain exceeded.",
+      "No app launch, packaging, Windows/Linux or real profile acceptance in this batch."
+    ],
+    "discardedProofs": [
+      "profile-discovery-reverted-invariants.txt and profile-recovery-frozen-tests-2.txt did not inject the plugin into extends:false Vitest projects. Their final counterparts log each loaded Frozen source and supersede them."
+    ]
+  },
+  "preReadyReview": {
+    "report": "pre-ready-io-review.md",
+    "sourceSha256": {
+      "src/main/network/managed/network-settings-store.ts": "c83b0ecb477573194ab5ff0e7afcb8dfd93eb3f6c54474ed4ddca7a0595aadcb",
+      "src/main/network/managed/network-service.ts": "c3ae5587a08d7feb75d1b6e174ef06b6c63bd44ead76a3f368247be4e4b1d4de",
+      "src/main/network/managed/network-desktop.ts": "3b054ea84e4541b40808fe2a2e75a9d74eeac0abf34c6877d04b8c59884ec5f5",
+      "src/main/startup/main-process-preflight.ts": "1ebaa0e721bd6e0f365b7a6b4d50c8d999f86a257f0216e5fcee3c32986efeef",
+      "src/main/index.ts": "dac1e88c9aa4c0d2f27b20a1c4d0e39986a6f1b0a2e9511423f8585927b98d5a",
+      "src/main/startup/configure-process.ts": "e01d3fd690bf1d463574068a8e8972ea84edf01470c0274b6b7e0fc46c4962eb",
+      "src/main/startup/network-compatibility/http1-compatibility-profile-state.ts": "88181ae0913e59968324b55a797d763588b6f1cbb75988b5130dde5bfba43893",
+      "src/main/startup/profile-startup/ready-app-identity.ts": "35c4edd881478fe21b369bc0caf6eb4e12484c206024ded093ecb89088cdf8d8",
+      "src/shared/product/migrate-product-data-directory.ts": "9cbbf223c9f9549c6498b61f8592a744c2e2faab67cad2384ebc42b06aa44813"
+    },
+    "baselineChanged": false,
+    "electronLaunched": false,
+    "externalReferences": [
+      "https://www.electronjs.org/docs/latest/api/app#event-ready",
+      "https://www.electronjs.org/docs/latest/api/command-line-switches"
+    ],
+    "evidenceCorrection": {
+      "localPackageEvidence": "electron-ready-package-evidence.json",
+      "note": "Earlier report wording incorrectly described the web documents as retrieved. Retrieval returned no useful body. Actual supporting text is the installed official Electron package declaration; URLs remain references only."
+    }
+  },
+  "profileMigrationAsyncFollowup": {
+    "date": "2026-12-08",
+    "freeze": "profile-migration-async-freeze.json",
+    "statusReport": "profile-migration-freeze.md",
+    "sourceSha256": {
+      "src/cli/agents/agent-hooks.ts": "4f82b29301e982aee4a58446379c2a644414382de9e176e5ebd490bf41f229ed",
+      "src/cli/profiles/profile-state-recovery-admission.test.ts": "d8e62cca2f5928f31f71b78e0e14beb39ee62e2e46ce805d457ed9de8b4aefd0",
+      "src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.test.ts": "91097d45f7b7fd67169a5d28422419971a5e5132afae08b8ad9be0876d85052c",
+      "src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts": "6f667f9a2d0e9338bf7db706d076ccd098b29fdde3ca46deb97db09eecd1c0b3",
+      "src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts": "bd805e878476dc74fa604388d8adbb6fe54f850dee8c9708b3fe8d2edd637596",
+      "src/main/persistence/profile-state/legacy-json/profile-state-migration-steps.ts": "96a0960886f32b5989d1098134156a0ff8cf6b1c96d0c85a86aa354bd38eb210",
+      "src/main/persistence/profile-state/offline-access/profile-state-active-location.test.ts": "aa4398c59ead66c3ab1ecf3d9a9afd6d23679beb0a602aa503554a5de1394a12",
+      "src/main/persistence/profile-state/offline-access/profile-state-active-location.ts": "89eedeb7a6c26fbdc1f1a4b5cbe9ffb0345da926d0b4b2cc07fbfe4f67af613c",
+      "src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts": "af738f9c489f4337033f0dff8f251e85ed8899b75edd19ab1153486253a7914a",
+      "src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts": "8ccd1862cda274f861178d4117aa9f0c1970e1867404c5f5c5c2952fe433891d",
+      "src/main/persistence/profile-state/recovery/profile-state-recovery-required.ts": "caa14dbecb961dae75f1df137246f8a56693ee30891c6345f7f22b83639b3125",
+      "src/main/persistence/profile-state/startup/profile-state-startup-recovery-dialog.ts": "0b9e0ac557f08648561daa2a74df6790b327478b524deee0c7e83262d741dd0f",
+      "src/main/startup/main-process-ready-foundation.ts": "c443917d97f4b46300c202b41dd7b6dd72460b7700e98c89c3a77e9cf8e51c4f",
+      "src/main/tavro-profiles/profile-index-store.test.ts": "acda7a68f24a68ed6987dce1b4fec140399e9f38f789a2063af9175f4ad50fbd",
+      "src/main/tavro-profiles/profile-index-store.ts": "c21b87f5c0f035d42ed3956b5a55517e4facca471642af60a5db75f3d64b53f4",
+      "src/main/tavro-profiles/storage/profile-legacy-state-import.ts": "2f176c947cc95e802598a98e3f1f7167d73806b74497ed8e2b01cd0d78390924",
+      "src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts": "6c423c78ed3589aa9142c14fa3dbf68d9ba56fc61aad81c8d76a890af02fdb7b",
+      "src/main/tavrod/profile-state/serve-profile-ssh-targets.ts": "31165e09e80bda2f9b609c85399f4f85e08f2d0d50b1313d91cd3651b0ce3ac4",
+      "src/main/tavrod/profile-state/tavrod-profile-state-startup.ts": "bb5d26e86e13d6f9b42bdb425a448ee7370e33a90fb33a7167c36b860ab11649",
+      "src/main/windows/windows-directory-acl.ts": "729b718109fa9b0b1db113756c5943b5ab4308ff7471bbf7dc425166421ad3ee"
+    },
+    "dependencySha256": {
+      "src/shared/secure-storage/windows-security-addon.ts": "73e62347556830bd7df30ddf59376ff0f7878b1728524c5b1de2efe1bbfc4566",
+      "src/shared/file-write/windows-retry-file-operations.ts": "e138b7f6675289a74c56b7835264a1368f9fd81d692ba4ed08467bf4d5c22033",
+      "src/main/filesystem/durable-file-write.ts": "d7aeab1409f7dc8605aceafbcc6ecf8f428129bb4805b53842c8ea44ab03f422",
+      "src/main/filesystem/permission-errors.ts": "083da8764b7d6cde9e682a101be527dbb2efe8cfea1a225aeee42d7ca9e913f3",
+      "src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts": "342abc817bdd6dffdc4b2abd47a6ca8b3348ec07550bb795de4eadb352c02dd1",
+      "src/main/persistence/profile-state/database/profile-state-authority-marker.ts": "be036b9bcb34417d31ec04e2f6c0550a0d2f13aabc6529608813abe8f3822b31",
+      "src/main/persistence/profile-state/backup/profile-state-backup-path.ts": "d4900df176868d549d14fdce2afc197e2522009f99971ac6746b56e99b446317"
+    },
+    "tests": {
+      "files": 7,
+      "passed": 62,
+      "exitCode": 0,
+      "log": "profile-migration-async-acl-tests.txt"
+    },
+    "checks": {
+      "typeAwareLint": {
+        "exitCode": 0,
+        "log": "profile-migration-async-acl-lint.txt"
+      },
+      "format": {
+        "exitCode": 0,
+        "log": "profile-migration-async-format-final.txt"
+      },
+      "typecheckNodeBeforeFinalAclCall": {
+        "exitCode": 0,
+        "log": "profile-migration-async-types-node-final.txt"
+      },
+      "typecheckCliBeforeFinalAclCall": {
+        "exitCode": 0,
+        "log": "profile-migration-async-types-cli-final.txt"
+      },
+      "counts": "profile-migration-async-counts-final.json"
+    },
+    "patch": "profile-migration-async-changes.diff",
+    "fullGateRerun": false,
+    "sharedBaselinesChangedByThisBatch": false,
+    "limitations": [
+      "The identity index and explicit recovery/read adapters remain synchronous.",
+      "Runtime guard tests cover macOS synthetic files, not Windows ACL execution or Windows/Linux packaging.",
+      "Windows addon cold require/native SID resolution still exists; using the existing async loader removes the synchronous filesystem path-validation fallback.",
+      "Final integrated product build and all five typecheck scopes are owned by the coordinating chat."
+    ],
+    "supersedes": "profileDiscoveryFollowup source hashes and synchronous-copy status for the final batch; prior outputs are retained as historical evidence.",
+    "commands": "profile-migration-async-commands.json"
+  },
+  "gateFollowup": {
+    "date": "2026-12-08",
+    "head": "4a2272d478fb2c17203dcc7d359fdafb8f7e33ea",
+    "sourceSha256": {
+      "config/scripts/preflight/changed-checks/check-changed-code-quality.mjs": "5068e423f879a6d82129e249dedc9e91f659d28521af5f6a8f8eff1db89ed0d7",
+      "config/scripts/preflight/changed-checks/secondary-scan-directive-pattern.mjs": "c4d27ab6a17f2486c8fa7d0bccf8f43637dc0479591ff03b6000f68016f90b45",
+      "src/main/runtime/rpc/server/runtime-metadata.ts": "5821855d5f3c8019a208c4bf3d998ef720d48de7fe45bae5df060203e8eb9978",
+      "src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts": "6c116d71213a1b720a7cf8f490ba6951b345f53d9652ccfe86f8249d387b618b",
+      "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-audit.mjs": "52e81bdf74afde394790b75da41f51d4c7a0735cc93a742e6c6fed4eabdccbe4",
+      "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/secondary-generated-scope-check.mjs": "d0a6e6dc8d686c00200560aff707a640facfb7b6e0b965e7a2732164d2c6c51e"
+    },
+    "restoredExactSha256": {
+      "config/scripts/plugin-build/declarative-runtime/build-plugin-declarative-runtime.mjs": "b1465d38493c7598943d1534599267c998b2ec32b76d396aff91b5337101dd18",
+      "config/oxlint-code-quality-type-aware.json": "7848ea51f3b5ac106df4bee86049fe5ca9677252392415ff3b094a22858757fd",
+      "resources/plugins/declarative/tavro-testing.mjs": "2de64e05ead13f1ec32319c33bdad51d6c2fd71a1af2a5e2a33077dbea9dbe51"
+    },
+    "scope": "Exact delegated gate repairs; no full gate, baseline change, vendor mutation or dependency upgrade.",
+    "rootGeneratedIgnore": "resources/plugins/declarative/*.mjs",
+    "rootRuleReadDynamically": true,
+    "checks": [
+      {
+        "name": "Metadata and profile migration invariants",
+        "command": "timeout 60 pnpm test src/main/runtime/rpc/server/runtime-metadata.test.ts src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts --maxWorkers=2",
+        "exitCode": 0,
+        "passed": 10,
+        "files": 2,
+        "log": "gate-followup-tests.txt"
+      },
+      {
+        "name": "Secondary scope plus actual casting/type-aware scan",
+        "command": "timeout 60 node docs/reports/assets/2026-12-08-rust-knowledge-compatibility/secondary-generated-scope-check.mjs",
+        "exitCode": 0,
+        "log": "gate-followup-secondary-scope-frozen.txt",
+        "note": "Synthetic before and after scans both intentionally exit 1: after must retain the handwritten finding. Actual changed-file scans exit 0."
+      },
+      {
+        "name": "Ordinary lint",
+        "exitCode": 0,
+        "log": "gate-followup-scoped-lint-frozen.txt"
+      },
+      {
+        "name": "Plugin manifest smoke",
+        "command": "timeout 60 node docs/reports/assets/2026-12-08-rust-knowledge-compatibility/plugin-testing-manifest-check.mjs",
+        "exitCode": 0,
+        "passed": 8,
+        "log": "gate-followup-plugin-restored-smoke.txt"
+      },
+      {
+        "name": "Generated bundle consistency",
+        "command": "timeout 60 node config/scripts/plugin-build/declarative-runtime/build-plugin-declarative-runtime.mjs --check",
+        "exitCode": 0,
+        "log": "gate-followup-plugin-restored-check.txt"
+      },
+      {
+        "name": "Profile audit execution",
+        "exitCode": 0,
+        "log": "gate-followup-audit-execution.txt"
+      }
+    ],
+    "yamlValuesUnchanged": "gate-followup-yaml-format.json",
+    "patch": "gate-followup-changes.diff",
+    "report": "gate-followup-status.md",
+    "priorAttemptNote": "Zod transformation was withdrawn. All gate-followup-zod-* / unscoped type-aware logs and gate-followup-discarded-zod are historical experiments, not the final approach. Root-relative ignorePatterns did not match from config/; ../ was rejected. Final CLI patterns reuse the root rule.",
+    "limitations": [
+      "The previous 62-test migration freeze retains historical hashes; this batch changes only the test type declaration, not migration production semantics.",
+      "Repository-wide final gate is owned by the coordinator; the last completed integrated candidate had 5/54 failures.",
+      "No Windows/Linux, real MCP client or desktop acceptance in this batch."
+    ]
+  }
+}

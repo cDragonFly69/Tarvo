@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process'
+import { runProcess } from '@tavro/process-host'
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -115,27 +115,22 @@ export async function runAntigravityStudioImage(input: {
       fullPrompt
     ]
 
-    const result = await new Promise<{ code: number | null; stdout: string; stderr: string }>(
-      (resolve) => {
-        const child = execFile(
-          resolveAgyBinary(),
-          args,
-          { cwd: workDir, timeout: 4 * 60_000, maxBuffer: 8 * 1024 * 1024 },
-          (error, stdout, stderr) => {
-            resolve({
-              code: error && typeof error.code === 'number' ? error.code : error ? 1 : 0,
-              stdout: String(stdout ?? ''),
-              stderr: String(stderr ?? '')
-            })
-          }
-        )
-        const onAbort = () => {
-          child.kill('SIGTERM')
-        }
-        input.signal.addEventListener('abort', onAbort, { once: true })
-        child.once('exit', () => input.signal.removeEventListener('abort', onAbort))
-      }
-    )
+    let result
+    try {
+      result = await runProcess({
+        program: resolveAgyBinary(),
+        args,
+        cwd: workDir,
+        timeoutMs: 4 * 60_000,
+        maxOutputBytes: 8 * 1024 * 1024,
+        killOnOutputLimit: true,
+        signal: input.signal
+      })
+    } catch (error) {
+      return input.signal.aborted
+        ? { state: 'cancelled' }
+        : { state: 'failed', detail: error instanceof Error ? error.message : String(error) }
+    }
 
     if (input.signal.aborted) {
       return { state: 'cancelled' }

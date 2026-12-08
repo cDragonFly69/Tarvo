@@ -5,6 +5,8 @@ import type {
 import { removeStaleDurableWriteTempFiles } from '../../filesystem/durable-file-write'
 import type { UsageScanWorkerRequest } from './usage-scan-worker-protocol'
 import { usageSourceCachePath } from '../cache/usage-source-cache-file'
+import { join } from 'node:path'
+import { ANTIGRAVITY_CACHE_FILE_NAME } from '../../antigravity-usage/antigravity-usage-cache'
 
 export function createUsageScanWorkerTransport(
   factory: WorkerThreadFactory
@@ -22,9 +24,11 @@ export function createUsageScanWorkerTransport(
     unref: () => worker.unref(),
     postMessage: (request: UsageScanWorkerRequest, transferList) => {
       cachePaths.add(
-        request.operation === 'scan'
-          ? request.sourceCache.path
-          : usageSourceCachePath(request.cacheFile)
+        request.operation === 'antigravityScan'
+          ? join(request.userDataPath, ANTIGRAVITY_CACHE_FILE_NAME)
+          : request.operation === 'scan'
+            ? request.sourceCache.path
+            : usageSourceCachePath(request.cacheFile)
       )
       worker.postMessage(request, transferList)
     },

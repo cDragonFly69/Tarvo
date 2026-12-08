@@ -1,0 +1,93 @@
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+root = Path.cwd()
+assets = root / 'docs/reports/assets/2026-12-08-codex-config-off-main'
+script = r'''
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { readFile, writeFile } from 'node:fs/promises';
+const moduleAt = async relative => import(pathToFileURL(resolve(relative)));
+const base = 'config/scripts/static-analysis/';
+const { readEventLoopSources } = await moduleAt(base + 'process-boundaries/main-blocking-import-graph.mjs');
+const fs = await moduleAt(base + 'ratchets/runtime-lifecycle/check-main-sync-fs-ratchet.mjs');
+const helpers = await moduleAt(base + 'ratchets/runtime-lifecycle/check-main-blocking-helper-ratchet.mjs');
+const sources = await readEventLoopSources(process.cwd());
+const uses = await helpers.collectMainBlockingHelperUses(process.cwd(), 2, sources);
+const files = [
+  'codex-accounts/managed-homes/host-codex-managed-home-ownership.ts',
+  'codex/configuration/settings/codex-config-runtime-owned-values.ts',
+  'codex/configuration/settings/codex-config-mirror.ts',
+  'codex/configuration/settings/config-settings-promotion.ts',
+  'codex/configuration/settings/codex-config-mirror-off-main.ts',
+  'antigravity-usage/store.ts',
+  'usage/scan-worker/usage-scan-worker-spawn.ts',
+  'codex/configuration/settings/codex-config-guest-carry-forward.ts',
+  'codex/configuration/settings/codex-config-mirror-merge.ts',
+  'codex/configuration/settings/codex-config-mirror-source.ts',
+  'codex/configuration/settings/codex-config-path-reference-rewrite.ts',
+  'codex/configuration/settings/codex-native-source-check.ts',
+  'codex/configuration/toml/config-toml-runtime-owned-sections.ts'
+].map(file => 'src/main/' + file);
+const proof = Object.fromEntries(files.map(file => [file, {
+  mainReachable: sources.has(file), helpers: uses.get(file)?.count ?? 0,
+  reaches: uses.get(file)?.reaches ?? [],
+  syncFs: sources.has(file) ? fs.countSyncFsCalls(file, sources.get(file)) : 0
+}]));
+const directory = 'docs/reports/assets/2026-12-08-codex-config-off-main/';
+await writeFile(resolve(directory + 'import-graph.json'), JSON.stringify(proof, null, 2) + '\n');
+await writeFile(resolve(directory + 'helper-counts.json'), JSON.stringify(Object.fromEntries(
+  [...uses].map(([file, value]) => [file, value.count])
+), null, 2) + '\n');
+console.log(JSON.stringify(proof, null, 2));
+const checks = {
+  markerOwnershipBackToBaseline: proof[files[0]].helpers <= 5,
+  configCoreOnlyOffMain: files.slice(1, 4).every(file => !sources.has(file)),
+  asyncEntryHasNoBlockingHelpers: proof[files[4]].helpers === 0,
+  usageSpawnNoBlockingFs: proof[files[6]].syncFs === 0,
+  usageSpawnNoBlockingHelpers: proof[files[6]].helpers === 0,
+  mirrorDependenciesOnlyOffMain: files.slice(7).every(file => !sources.has(file)),
+};
+const owned = JSON.parse(await readFile(resolve(directory + 'owned-source-paths.json'), 'utf8'));
+const reductions = [];
+for (const [baseline, count] of [
+  ['config/main-blocking-helper-baseline.txt', file => uses.get(file)?.count ?? 0],
+  ['config/main-sync-fs-baseline.txt', file => sources.has(file) ? fs.countSyncFsCalls(file, sources.get(file)) : 0]
+]) {
+  const readCounts = text => new Map(text.split('\n').flatMap(line => {
+    const match = /^(\d+) (\S+)/.exec(line);
+    return match ? [[match[2], Number(match[1])]] : [];
+  }));
+  const before = readCounts(await readFile(resolve(directory + 'initial-sources/' + baseline + '.txt'), 'utf8'));
+  const after = readCounts(await readFile(resolve(baseline), 'utf8'));
+  const scoped = new Set([...owned, ...files]);
+  const changed = [...before].filter(([file, value]) => scoped.has(file) && (after.get(file) ?? 0) !== value);
+  const values = changed.map(([file, value]) => ({ file, before: value, after: after.get(file) ?? 0, actual: count(file) }));
+  reductions.push({ baseline, values });
+  checks[baseline] = values.every(row => row.after <= row.before && row.after === row.actual);
+}
+await writeFile(resolve(directory + 'baseline-reductions.json'), JSON.stringify(reductions, null, 2) + '\n');
+await writeFile(resolve(directory + 'snapshot-checks.json'), JSON.stringify(checks, null, 2) + '\n');
+process.exitCode = Object.values(checks).every(Boolean) ? 0 : 1;
+'''
+with tempfile.TemporaryDirectory(prefix='tavro-codex-config-index-', dir='/private/tmp') as tmp:
+    env = {**os.environ, 'GIT_INDEX_FILE': tmp + '/index',
+           'GIT_OBJECT_DIRECTORY': tmp + '/objects',
+           'GIT_ALTERNATE_OBJECT_DIRECTORIES': str(root / '.git/objects')}
+    Path(env['GIT_OBJECT_DIRECTORY']).mkdir()
+    for args in [['git', 'read-tree', 'HEAD'], ['git', 'add', '-A']]:
+        prepared = subprocess.run(args, env=env, capture_output=True, text=True)
+        if prepared.returncode:
+            (assets / 'snapshot-preparation-failed.txt').write_text(
+                'Command: ' + ' '.join(args) + '\n' + prepared.stdout + prepared.stderr)
+            raise SystemExit(prepared.returncode)
+    result = subprocess.run(['timeout', '900', 'node', '--input-type=module', '-e', script],
+                            env=env, capture_output=True, text=True)
+    (assets / 'snapshot-checks.txt').write_text(
+        'Complete working tree in temporary Git index/object directory; real index untouched.\n'
+        + result.stdout + result.stderr)
+    print(result.stdout + result.stderr)
+    raise SystemExit(result.returncode)

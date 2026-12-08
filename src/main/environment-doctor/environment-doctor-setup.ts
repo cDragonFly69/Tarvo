@@ -25,7 +25,7 @@ export async function checkSetup(
     readRepoFile: (relativePath: string) => Promise<string | null>
   }
 ): Promise<EnvironmentDoctorCheck[]> {
-  const yamlPath = getTavroYamlPath(context.root)
+  const yamlPath = await getTavroYamlPath(context.root)
   const yamlFileName = yamlPath ? basename(yamlPath) : TAVRO_YAML_FILENAME
   const yaml = yamlPath ? await context.readRepoFile(yamlFileName) : null
   const script = yaml ? parseTavroYaml(yaml)?.scripts.setup?.trim() : undefined
@@ -62,7 +62,9 @@ export async function checkSetup(
         result.timedOut
           ? 'Setup script did not finish in time.'
           : `Setup script exited with code ${result.code ?? 'unknown'}.`,
-        { remediation: withOutputTail(`Fix scripts.setup in ${yamlFileName}, then re-run.`, result) }
+        {
+          remediation: withOutputTail(`Fix scripts.setup in ${yamlFileName}, then re-run.`, result)
+        }
       )
     ]
   }

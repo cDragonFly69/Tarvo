@@ -1,0 +1,51 @@
+{
+  "source": "benchmark-final.json",
+  "method": "median averages the middle two values for even counts; p95 is nearest rank. Original samples remain unchanged.",
+  "summary": [
+    {
+      "scenario": "active-branch",
+      "baseline": {
+        "medianMs": 1037.079542,
+        "p95Ms": 1096.142333,
+        "medianNodeRssBytes": 111017984.0
+      },
+      "rust": {
+        "medianMs": 762.5253124999999,
+        "p95Ms": 830.164083,
+        "medianNodeRssBytes": 93691904.0
+      },
+      "medianTimeReductionPercent": 26.473787051138263,
+      "medianNodeRssChangePercent": -15.606552538370721
+    },
+    {
+      "scenario": "compacted-branch",
+      "baseline": {
+        "medianMs": 685.384438,
+        "p95Ms": 688.447958,
+        "medianNodeRssBytes": 99811328.0
+      },
+      "rust": {
+        "medianMs": 431.935875,
+        "p95Ms": 440.573042,
+        "medianNodeRssBytes": 87638016.0
+      },
+      "medianTimeReductionPercent": 36.97903671982702,
+      "medianNodeRssChangePercent": -12.196323046618518
+    },
+    {
+      "scenario": "large-message-bodies",
+      "baseline": {
+        "medianMs": 920.134354,
+        "p95Ms": 1066.6845830000002,
+        "medianNodeRssBytes": 97443840.0
+      },
+      "rust": {
+        "medianMs": 728.1684995,
+        "p95Ms": 771.1926669999999,
+        "medianNodeRssBytes": 112476160.0
+      },
+      "medianTimeReductionPercent": 20.86280700915988,
+      "medianNodeRssChangePercent": 15.42664985287936
+    }
+  ]
+}

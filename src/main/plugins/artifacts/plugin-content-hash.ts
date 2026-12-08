@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto'
-import { createReadStream, readFileSync } from 'node:fs'
+import { createReadStream } from 'node:fs'
 import { lstat, readdir } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { pluginPathSegmentError } from '../../../shared/plugins/installation/plugin-path-safety'
 import {
   LEGACY_PLUGIN_MANIFEST_FILENAME,
-  selectPluginManifestFilename
+  selectPluginManifestFilenameAsync
 } from '../../../shared/plugins/manifest/plugin-manifest-filenames'
+import { readPluginManifestBytes } from './plugin-manifest-file'
 
 // Immutable installs use sorted path/content hashes and reject symlinks to stay self-contained.
 
@@ -116,9 +117,9 @@ export async function hashPluginTree(
     }
     const hash = createHash('sha256')
     const rootFileNames = new Set(files.map(({ path }) => relative(root, path).toLowerCase()))
-    const manifestName = selectPluginManifestFilename(
+    const manifestName = await selectPluginManifestFilenameAsync(
       (name) => rootFileNames.has(name),
-      (name) => readFileSync(join(root, name))
+      (name) => readPluginManifestBytes(root, name)
     )
     // Length framing prevents delimiter-containing paths/bytes from sharing a hash preimage.
     // Legacy immutable installs and pinned catalog releases already store this digest.

@@ -1,0 +1,195 @@
+use crate::{claude_projection_rows::*, claude_record::ClaudeTurn};
+use serde::{Deserialize, Serialize};
+
+#[derive(Deserialize, Serialize)]
+pub(crate) struct LocationFrame(
+    String,
+    String,
+    Option<String>,
+    Option<String>,
+    u64,
+    [f64; 5],
+    Option<[f64; 5]>,
+);
+
+impl From<LocationFrame> for Location {
+    fn from(v: LocationFrame) -> Self {
+        Self {
+            location_key: v.0,
+            project_label: v.1,
+            repo_id: v.2,
+            worktree_id: v.3,
+            turn_count: v.4,
+            tokens: Tokens::from_array(v.5),
+            long_context: v.6.map(Tokens::from_array),
+        }
+    }
+}
+
+impl From<Location> for LocationFrame {
+    fn from(v: Location) -> Self {
+        Self(
+            v.location_key,
+            v.project_label,
+            v.repo_id,
+            v.worktree_id,
+            v.turn_count,
+            v.tokens.array(),
+            v.long_context.map(Tokens::array),
+        )
+    }
+}
+
+#[derive(Deserialize, Serialize)]
+pub(crate) struct SessionFrame(
+    String,
+    String,
+    String,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+    u64,
+    [f64; 5],
+    Vec<LocationFrame>,
+);
+
+impl From<SessionFrame> for Session {
+    fn from(v: SessionFrame) -> Self {
+        Self {
+            session_id: v.0,
+            first_timestamp: v.1,
+            last_timestamp: v.2,
+            model: v.3,
+            last_cwd: v.4,
+            last_git_branch: v.5,
+            primary_worktree_id: v.6,
+            primary_repo_id: v.7,
+            turn_count: v.8,
+            total_input_tokens: v.9[0],
+            total_output_tokens: v.9[1],
+            total_cache_read_tokens: v.9[2],
+            total_cache_write_tokens: v.9[3],
+            total_cache_write_1h_tokens: v.9[4],
+            location_breakdown: v.10.into_iter().map(Into::into).collect(),
+            usage_events: None,
+        }
+    }
+}
+
+impl From<Session> for SessionFrame {
+    fn from(v: Session) -> Self {
+        let tokens = v.tokens().array();
+        Self(
+            v.session_id,
+            v.first_timestamp,
+            v.last_timestamp,
+            v.model,
+            v.last_cwd,
+            v.last_git_branch,
+            v.primary_worktree_id,
+            v.primary_repo_id,
+            v.turn_count,
+            tokens,
+            v.location_breakdown.into_iter().map(Into::into).collect(),
+        )
+    }
+}
+
+#[derive(Deserialize, Serialize)]
+pub(crate) struct DailyFrame(
+    String,
+    Option<String>,
+    String,
+    String,
+    Option<String>,
+    Option<String>,
+    u64,
+    u64,
+    [f64; 5],
+    Option<[f64; 5]>,
+);
+
+impl From<DailyFrame> for Daily {
+    fn from(v: DailyFrame) -> Self {
+        Self {
+            day: v.0,
+            model: v.1,
+            project_key: v.2,
+            project_label: v.3,
+            repo_id: v.4,
+            worktree_id: v.5,
+            turn_count: v.6,
+            zero_cache_read_turn_count: v.7,
+            tokens: Tokens::from_array(v.8),
+            long_context: v.9.map(Tokens::from_array),
+        }
+    }
+}
+
+impl From<Daily> for DailyFrame {
+    fn from(v: Daily) -> Self {
+        Self(
+            v.day,
+            v.model,
+            v.project_key,
+            v.project_label,
+            v.repo_id,
+            v.worktree_id,
+            v.turn_count,
+            v.zero_cache_read_turn_count,
+            v.tokens.array(),
+            v.long_context.map(Tokens::array),
+        )
+    }
+}
+
+#[derive(Deserialize)]
+pub(crate) struct TurnFrame(
+    String,
+    String,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+    String,
+    String,
+    String,
+    Option<String>,
+    Option<String>,
+    [f64; 5],
+);
+
+impl From<TurnFrame> for AttributedTurn {
+    fn from(v: TurnFrame) -> Self {
+        Self {
+            turn: ClaudeTurn {
+                session_id: v.0,
+                timestamp: v.1,
+                model: v.2,
+                cwd: v.3,
+                git_branch: v.4,
+                dedupe_key: v.5,
+                input_tokens: v.11[0],
+                output_tokens: v.11[1],
+                cache_read_tokens: v.11[2],
+                cache_write_tokens: v.11[3],
+                cache_write_1h_tokens: v.11[4],
+            },
+            day: v.6,
+            project_key: v.7,
+            project_label: v.8,
+            repo_id: v.9,
+            worktree_id: v.10,
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum Frame {
+    Session(SessionFrame),
+    Daily(DailyFrame),
+    Turn(TurnFrame, Option<f64>, Option<String>, Option<String>),
+}

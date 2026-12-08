@@ -1,0 +1,57 @@
+   Compiling syn v3.0.10
+   Compiling typenum v1.20.1
+   Compiling serde_core v1.0.229
+   Compiling generic-array v0.14.7
+   Compiling memchr v2.8.4
+   Compiling indexmap v2.14.2
+   Compiling aho-corasick v1.1.5
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling serde_derive v1.0.229
+   Compiling regex-automata v0.4.19
+   Compiling serde v1.0.229
+   Compiling digest v0.10.7
+   Compiling thiserror-impl v2.0.21
+   Compiling once_cell v1.21.4
+   Compiling smallvec v1.16.6
+   Compiling tempfile v3.27.0
+   Compiling rusqlite v0.37.0
+   Compiling thiserror v2.0.21
+   Compiling serde_json v1.0.157
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling sha2 v0.10.9
+   Compiling chrono v0.4.45
+   Compiling regex v1.13.2
+   Compiling tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.81s
+     Running unittests src/lib.rs (native/tavro-rust/target/debug/build/tavro-knowledge/231873e47e28979d/out/tavro_knowledge-231873e47e28979d)
+
+running 2 tests
+test store::read_snapshot_tests::details_keep_body_and_history_in_one_snapshot_during_an_external_commit ... FAILED
+test store::read_snapshot_tests::source_authorization_and_content_use_one_snapshot_and_release_it_on_failure ... FAILED
+
+failures:
+
+---- store::read_snapshot_tests::details_keep_body_and_history_in_one_snapshot_during_an_external_commit stdout ----
+
+thread 'store::read_snapshot_tests::details_keep_body_and_history_in_one_snapshot_during_an_external_commit' (156704623) panicked at crates/tavro-knowledge/src/store/read_snapshot_tests.rs:37:5:
+assertion `left == right` failed
+  left: [2, 1]
+ right: [1]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- store::read_snapshot_tests::source_authorization_and_content_use_one_snapshot_and_release_it_on_failure stdout ----
+
+thread 'store::read_snapshot_tests::source_authorization_and_content_use_one_snapshot_and_release_it_on_failure' (156704624) panicked at crates/tavro-knowledge/src/store/read_snapshot_tests.rs:74:5:
+assertion `left == right` failed
+  left: "unrelated content"
+ right: "original source"
+
+
+failures:
+    store::read_snapshot_tests::details_keep_body_and_history_in_one_snapshot_during_an_external_commit
+    store::read_snapshot_tests::source_authorization_and_content_use_one_snapshot_and_release_it_on_failure
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p tavro-knowledge --lib`

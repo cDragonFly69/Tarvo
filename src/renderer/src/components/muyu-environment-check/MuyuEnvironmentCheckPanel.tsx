@@ -1,3 +1,4 @@
+import { environmentCheckGuidance } from './environment-check-guidance'
 /**
  * 环境检测面板 —— 功能与 Muyu 的 8 项检测 UI 1:1：
  * 摘要、逐项状态与徽标、原因说明、下一步指引、打开系统设置、一键修复、重新检测。
@@ -28,7 +29,7 @@ function StatusBadge({ item }: { item: MuyuEnvironmentCheckItem }): React.JSX.El
     return (
       <Badge variant="success">
         <CheckCircle2 aria-hidden />
-        {t('muyu.environmentCheck.badge.normal', '正常')}
+        {t('muyu.environmentCheck.badge.normal', 'OK')}
       </Badge>
     )
   }
@@ -37,13 +38,15 @@ function StatusBadge({ item }: { item: MuyuEnvironmentCheckItem }): React.JSX.El
       <Badge variant="warning">
         <AlertTriangle aria-hidden />
         {item.mainlandChina
-          ? t('muyu.environmentCheck.badge.mainlandChina', '中国大陆告警')
-          : t('muyu.environmentCheck.badge.mismatch', '不一致')}
+          ? t('muyu.environmentCheck.badge.mainlandChina', 'Mainland China')
+          : t('muyu.environmentCheck.badge.mismatch', 'Mismatch')}
       </Badge>
     )
   }
   return (
-    <Badge variant="comingSoon">{t('muyu.environmentCheck.badge.unavailable', '无法获取')}</Badge>
+    <Badge variant="comingSoon">
+      {t('muyu.environmentCheck.badge.unavailable', 'Unavailable')}
+    </Badge>
   )
 }
 
@@ -62,22 +65,23 @@ function itemDetail(
         .filter(Boolean)
         .join(' · ')
     case 'timezone':
-      return t('muyu.environmentCheck.detail.compare', '本机：{{local}} · 代理 IP：{{ip}}', {
-        local: report.local.timezone ?? t('muyu.environmentCheck.unavailableValue', '无法获取'),
-        ip: proxyIp?.timezone ?? t('muyu.environmentCheck.unavailableValue', '无法获取')
+      return t('muyu.environmentCheck.detail.compare', 'Local: {{local}} · Proxy IP: {{ip}}', {
+        local: report.local.timezone ?? t('muyu.environmentCheck.unavailableValue', 'Unavailable'),
+        ip: proxyIp?.timezone ?? t('muyu.environmentCheck.unavailableValue', 'Unavailable')
       })
     case 'location-match':
-      return t('muyu.environmentCheck.detail.compare', '本机：{{local}} · 代理 IP：{{ip}}', {
-        local: report.local.regionCode ?? t('muyu.environmentCheck.unavailableValue', '无法获取'),
-        ip: proxyIp?.countryCode ?? t('muyu.environmentCheck.unavailableValue', '无法获取')
+      return t('muyu.environmentCheck.detail.compare', 'Local: {{local}} · Proxy IP: {{ip}}', {
+        local:
+          report.local.regionCode ?? t('muyu.environmentCheck.unavailableValue', 'Unavailable'),
+        ip: proxyIp?.countryCode ?? t('muyu.environmentCheck.unavailableValue', 'Unavailable')
       })
     case 'system-language':
-      return t('muyu.environmentCheck.detail.compare', '本机：{{local}} · 代理 IP：{{ip}}', {
+      return t('muyu.environmentCheck.detail.compare', 'Local: {{local}} · Proxy IP: {{ip}}', {
         local:
           report.local.systemLanguage ??
           report.local.systemLocale ??
-          t('muyu.environmentCheck.unavailableValue', '无法获取'),
-        ip: proxyIp?.countryCode ?? t('muyu.environmentCheck.unavailableValue', '无法获取')
+          t('muyu.environmentCheck.unavailableValue', 'Unavailable'),
+        ip: proxyIp?.countryCode ?? t('muyu.environmentCheck.unavailableValue', 'Unavailable')
       })
     case 'ai-connectivity': {
       const endpoints = report.aiConnectivity?.endpoints ?? []
@@ -90,16 +94,16 @@ function itemDetail(
           (endpoint) =>
             `${endpoint.label}: ${
               endpoint.status === 'reachable'
-                ? t('muyu.environmentCheck.aiStatus.reachable', '正常')
+                ? t('muyu.environmentCheck.aiStatus.reachable', 'Reachable')
                 : endpoint.status === 'region-blocked'
-                  ? t('muyu.environmentCheck.aiStatus.regionBlocked', '地区受限')
-                  : t('muyu.environmentCheck.aiStatus.unreachable', '不可达')
+                  ? t('muyu.environmentCheck.aiStatus.regionBlocked', 'Region blocked')
+                  : t('muyu.environmentCheck.aiStatus.unreachable', 'Unreachable')
             }`
         )
         .join(' · ')
       return `${t(
         'muyu.environmentCheck.detail.aiAnonymous',
-        '匿名连通性探测 · 不携带任何用户凭证或账号信息'
+        'Anonymous connectivity probe · no user credentials or account data'
       )} · ${passed}/${endpoints.length} · ${summary}`
     }
     case 'dns-leak': {
@@ -125,10 +129,10 @@ function itemDetail(
     }
     case 'location-services':
       return report.local.locationServicesState === 'enabled'
-        ? t('muyu.environmentCheck.state.enabled', '本机已开启定位服务')
+        ? t('muyu.environmentCheck.state.enabled', 'Location services are on')
         : report.local.locationServicesState === 'disabled'
-          ? t('muyu.environmentCheck.state.disabled', '本机已关闭定位服务')
-          : t('muyu.environmentCheck.unavailableValue', '无法获取')
+          ? t('muyu.environmentCheck.state.disabled', 'Location services are off')
+          : t('muyu.environmentCheck.unavailableValue', 'Unavailable')
   }
 }
 
@@ -139,12 +143,12 @@ function SummaryBanner({ report }: { report: MuyuEnvironmentCheckReport }): Reac
     return (
       <div className="rounded-md border border-status-warning-border bg-status-warning-background px-3 py-2 text-sm text-status-warning-text">
         <div className="font-medium">
-          {t('muyu.environmentCheck.summary.mainlandChinaTitle', '检测到中国大陆信息')}
+          {t('muyu.environmentCheck.summary.mainlandChinaTitle', 'Mainland China signals detected')}
         </div>
         <div className="mt-1 text-xs">
           {t(
             'muyu.environmentCheck.summary.mainlandChinaBody',
-            '涉及项目：{{items}}。网络或系统设置中出现中国大陆信息可能触发 AI 服务风控。',
+            'Affected items: {{items}}. Mainland China signals in the network or system settings can trigger AI service risk controls.',
             {
               items: report.items
                 .filter((item) => item.mainlandChina)
@@ -160,12 +164,15 @@ function SummaryBanner({ report }: { report: MuyuEnvironmentCheckReport }): Reac
     return (
       <div className="rounded-md border border-status-warning-border bg-status-warning-background px-3 py-2 text-sm text-status-warning-text">
         <div className="font-medium">
-          {t('muyu.environmentCheck.summary.warningTitle', '检测到环境或连通性异常')}
+          {t(
+            'muyu.environmentCheck.summary.warningTitle',
+            'Environment or connectivity problems detected'
+          )}
         </div>
         <div className="mt-1 text-xs">
           {t(
             'muyu.environmentCheck.summary.warningBody',
-            '部分检测项未通过，请点击“一键修复”或按下方指引调整。'
+            'Some checks did not pass. Use One-click fix or follow the guidance below.'
           )}
         </div>
       </div>
@@ -175,12 +182,12 @@ function SummaryBanner({ report }: { report: MuyuEnvironmentCheckReport }): Reac
     return (
       <div className="rounded-md border border-border bg-secondary px-3 py-2 text-sm">
         <div className="font-medium">
-          {t('muyu.environmentCheck.summary.partialTitle', '部分检测项未能完成')}
+          {t('muyu.environmentCheck.summary.partialTitle', 'Some checks could not finish')}
         </div>
         <div className="mt-1 text-xs text-muted-foreground">
           {t(
             'muyu.environmentCheck.summary.partialBody',
-            '部分项目无法获取检测结果，请按下方指引检查后重新检测。'
+            'Some checks returned no result. Follow the guidance below and check again.'
           )}
         </div>
       </div>
@@ -189,12 +196,12 @@ function SummaryBanner({ report }: { report: MuyuEnvironmentCheckReport }): Reac
   return (
     <div className="rounded-md border border-status-success-border bg-status-success-background px-3 py-2 text-sm text-status-success-text">
       <div className="font-medium">
-        {t('muyu.environmentCheck.summary.passTitle', '全部检测通过')}
+        {t('muyu.environmentCheck.summary.passTitle', 'All checks passed')}
       </div>
       <div className="mt-1 text-xs">
         {t(
           'muyu.environmentCheck.summary.passBody',
-          '未发现中国大陆信息，AI 接口连通正常，且本机设置与代理 IP 一致。'
+          'No mainland China signals, AI endpoints are reachable, and this computer matches the proxy IP.'
         )}
       </div>
     </div>
@@ -221,11 +228,13 @@ export function MuyuEnvironmentCheckPanel({
   return (
     <div className="flex min-h-0 flex-col gap-3">
       <header className="space-y-1">
-        <h2 className="text-base font-semibold">{t('muyu.environmentCheck.title', '环境检测')}</h2>
+        <h2 className="text-base font-semibold">
+          {t('muyu.environmentCheck.title', 'Environment check')}
+        </h2>
         <p className="text-xs text-muted-foreground">
           {t(
             'muyu.environmentCheck.description',
-            '检测代理 IP 所在地、电脑定位服务、时区、电脑位置信息、系统语言与匿名 AI 接口连通性。'
+            "Checks the proxy IP location, this computer's location services, time zone, region, system language and anonymous AI endpoint connectivity."
           )}
         </p>
         {report ? (
@@ -241,7 +250,7 @@ export function MuyuEnvironmentCheckPanel({
       {checking && !report ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" aria-hidden />
-          {t('muyu.environmentCheck.checking', '正在检测本机环境…')}
+          {t('muyu.environmentCheck.checking', "Checking this computer's environment…")}
         </div>
       ) : null}
 
@@ -287,9 +296,9 @@ export function MuyuEnvironmentCheckPanel({
               ) : null}
               {guideKey && report ? (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {t(
-                    `muyu.environmentCheck.guide.${guideKey}`,
-                    '',
+                  {environmentCheckGuidance(
+                    t,
+                    guideKey,
                     guideInterpolation({
                       platform: report.local.platform,
                       timezone: report.proxyIp?.timezone ?? null,
@@ -312,10 +321,10 @@ export function MuyuEnvironmentCheckPanel({
         <div className="rounded-md border border-status-warning-border bg-status-warning-background px-3 py-2 text-xs text-status-warning-text">
           {t(
             'muyu.environmentCheck.fixCancelled',
-            '已取消管理员授权，未能自动修改系统时区。请再次点击“一键修复”或前往系统设置手动修改。'
+            'Administrator approval was cancelled, so the time zone was not changed. Use One-click fix again or change it in System Settings.'
           )}
           <button type="button" className="ml-2 underline" onClick={dismissFixNotice}>
-            {t('muyu.environmentCheck.modal.close', '关闭')}
+            {t('muyu.environmentCheck.modal.close', 'Close')}
           </button>
         </div>
       ) : null}
@@ -323,7 +332,7 @@ export function MuyuEnvironmentCheckPanel({
         <div className="rounded-md border border-border bg-secondary px-3 py-2 text-xs text-muted-foreground">
           {t(
             'muyu.environmentCheck.restartHint',
-            '系统首选语言已更新，电脑上其他应用将在下次打开时生效。'
+            'The preferred system language changed; other apps pick it up the next time they open.'
           )}
         </div>
       ) : null}
@@ -333,7 +342,7 @@ export function MuyuEnvironmentCheckPanel({
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" disabled={checking} onClick={check}>
             <RefreshCw className={checking ? 'animate-spin' : undefined} aria-hidden />
-            {t('muyu.environmentCheck.recheck', '重新检测')}
+            {t('muyu.environmentCheck.recheck', 'Check again')}
           </Button>
           <Button
             size="sm"
@@ -342,15 +351,15 @@ export function MuyuEnvironmentCheckPanel({
           >
             {fixing ? <Loader2 className="animate-spin" aria-hidden /> : <Wrench aria-hidden />}
             {fixing
-              ? t('muyu.environmentCheck.fixing', '正在修复…')
-              : t('muyu.environmentCheck.oneClickFix', '一键修复')}
+              ? t('muyu.environmentCheck.fixing', 'Fixing…')
+              : t('muyu.environmentCheck.oneClickFix', 'One-click fix')}
           </Button>
         </div>
         <div className="flex items-center gap-2">
           {extraFooter}
           {onClose ? (
             <Button variant="ghost" size="sm" onClick={onClose}>
-              {t('muyu.environmentCheck.modal.close', '关闭')}
+              {t('muyu.environmentCheck.modal.close', 'Close')}
             </Button>
           ) : null}
         </div>

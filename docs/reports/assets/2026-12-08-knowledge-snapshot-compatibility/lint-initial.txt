@@ -1,0 +1,7 @@
+Command: pnpm exec oxlint config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs
+Exit code: 1
+Initial diagnostics (fixed before the final check):
+13:22 unicorn(prefer-import-meta-properties): Do not construct dirname; use import.meta.dirname.
+63:41 eslint(curly): Expected { after if condition.
+92:28 eslint(prefer-template): Unexpected string concatenation.
+232:14 eslint(curly): Expected { after if condition.

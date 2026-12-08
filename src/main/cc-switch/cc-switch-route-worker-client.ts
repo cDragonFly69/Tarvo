@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type {
+  CcSwitchApp,
+  CcSwitchProvider,
   CcSwitchModelCatalogRequest,
   CcSwitchRoute,
   CcSwitchRouteBinding
@@ -18,6 +20,12 @@ import {
 import { WorkerThreadRequestQueue } from '../worker-threads/worker-thread-request-queue'
 import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
 import type { WorkerThreadFactory } from '../worker-threads/worker-thread-transport'
+import {
+  ccSwitchProvidersSchema,
+  ccSwitchResolvedProviderSchema,
+  ccSwitchSelectionSchema
+} from './cc-switch-reader-result'
+import type { ResolvedCcSwitchCliProvider, ResolvedCcSwitchProvider } from './cc-switch-provider'
 
 const READ_TIMEOUT_MS = 10_000
 const IDLE_TEARDOWN_MS = 30_000
@@ -98,6 +106,76 @@ export class CcSwitchRouteWorkerClient {
     await this.queue.retired()
   }
 
+  private async read(build: (id: number) => CcSwitchReaderRequest): Promise<unknown> {
+    const response = await this.queue.dispatch(build, READ_TIMEOUT_MS)
+    if (!response.ok) {
+      throw new Error(response.error)
+    }
+    return response.value
+  }
+
+  async providers(
+    app: CcSwitchApp,
+    scope: 'shared' | 'client' = 'shared',
+    dbPath?: string
+  ): Promise<CcSwitchProvider[]> {
+    return ccSwitchProvidersSchema.parse(
+      await this.read((id) => ({ id, kind: 'ccSwitchProviders', app, scope, dbPath }))
+    )
+  }
+
+  async provider(route: CcSwitchRoute, dbPath?: string): Promise<ResolvedCcSwitchProvider> {
+    const value = ccSwitchResolvedProviderSchema.parse(
+      await this.read((id) => ({ id, kind: 'ccSwitchProvider', route, dbPath }))
+    )
+    if (
+      value.authentication !== 'api' ||
+      value.app !== route.app ||
+      value.providerId !== route.providerId ||
+      value.model !== route.model
+    ) {
+      throw new Error('CC Switch reader returned a different provider.')
+    }
+    return value
+  }
+
+  async selection(
+    route: CcSwitchRoute,
+    dbPath?: string
+  ): Promise<{ name: string; binding: CcSwitchRouteBinding }> {
+    const value = ccSwitchSelectionSchema.parse(
+      await this.read((id) => ({ id, kind: 'ccSwitchSelection', route, dbPath }))
+    )
+    if (
+      value.binding.route.app !== route.app ||
+      value.binding.route.providerId !== route.providerId ||
+      value.binding.route.model !== route.model ||
+      value.binding.route.effort !== route.effort
+    ) {
+      throw new Error('CC Switch reader returned a different route.')
+    }
+    return value
+  }
+
+  async bound(
+    binding: CcSwitchRouteBinding,
+    dbPath?: string
+  ): Promise<ResolvedCcSwitchCliProvider> {
+    const value = ccSwitchResolvedProviderSchema.parse(
+      await this.read((id) => ({ id, kind: 'ccSwitchBoundRoute', binding, dbPath }))
+    )
+    if (
+      value.app !== binding.route.app ||
+      value.providerId !== binding.route.providerId ||
+      value.model !== binding.route.model ||
+      value.endpointIdentity !== binding.endpointIdentity ||
+      (value.authentication === 'official') !== (binding.source === 'official')
+    ) {
+      throw new Error('CC Switch reader returned a different bound route.')
+    }
+    return value
+  }
+
   async modelCatalogSource(
     source: Pick<CcSwitchModelCatalogRequest, 'app' | 'providerId'>,
     dbPath?: string
@@ -123,6 +201,35 @@ export class CcSwitchRouteWorkerClient {
 }
 
 let sharedClient: CcSwitchRouteWorkerClient | undefined
+
+export function listCcSwitchProvidersOffMain(
+  app: CcSwitchApp,
+  scope: 'shared' | 'client' = 'shared'
+): Promise<CcSwitchProvider[]> {
+  sharedClient ??= new CcSwitchRouteWorkerClient()
+  return sharedClient.providers(app, scope)
+}
+
+export function resolveCcSwitchProviderOffMain(
+  route: CcSwitchRoute
+): Promise<ResolvedCcSwitchProvider> {
+  sharedClient ??= new CcSwitchRouteWorkerClient()
+  return sharedClient.provider(route)
+}
+
+export function resolveCcSwitchCliRouteSelectionOffMain(
+  route: CcSwitchRoute
+): Promise<{ name: string; binding: CcSwitchRouteBinding }> {
+  sharedClient ??= new CcSwitchRouteWorkerClient()
+  return sharedClient.selection(route)
+}
+
+export function resolveBoundCcSwitchCliRouteOffMain(
+  binding: CcSwitchRouteBinding
+): Promise<ResolvedCcSwitchCliProvider> {
+  sharedClient ??= new CcSwitchRouteWorkerClient()
+  return sharedClient.bound(binding)
+}
 
 export function bindCcSwitchCliRouteOffMain(route: CcSwitchRoute): Promise<CcSwitchRouteBinding> {
   sharedClient ??= new CcSwitchRouteWorkerClient()

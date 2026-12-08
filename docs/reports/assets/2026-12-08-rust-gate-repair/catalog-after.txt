@@ -1,0 +1,15 @@
+Verified 28637 localization key references against en.json.
+de.json coverage: 22565/26184 translated, 3619 missing.
+Verified 22565 existing de.json entries.
+es.json coverage: 22567/26184 translated, 3617 missing.
+Verified 23024 existing es.json entries.
+fr.json coverage: 21528/26184 translated, 4656 missing.
+Verified 21962 existing fr.json entries.
+ja.json coverage: 22199/26184 translated, 3985 missing.
+Locale catalog validation failed for ja.json.
+
+repair-locale-catalog would rewrite these translated terms back to English. Treat the term as generic in config/scripts/locale-catalog/locale-generic-ui-terms.mjs instead of listing its translation as a mistranslation.
+auto.components.sidebar.WorktreeContextMenu.deleteAgent: エージェント -> English (Agent を削除)
+updates.teamRequired.waiting: エージェント -> English (Tavro は、ローカル Agent とターミナルの作業が完了するまで再起動を待機します。)
+
+Fix or retire the existing target entry in a localization PR.

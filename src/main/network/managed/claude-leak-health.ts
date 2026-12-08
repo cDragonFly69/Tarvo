@@ -1,7 +1,6 @@
-import { execFile } from 'node:child_process'
+import { runProcess } from '@tavro/process-host'
 import { isIP } from 'node:net'
 import { networkInterfaces } from 'node:os'
-import { promisify } from 'node:util'
 import type {
   ClaudeLeakHealthCheckItem,
   ClaudeLeakHealthReport,
@@ -10,8 +9,21 @@ import type {
 import { loopbackHost, privateLanHost } from './network-policy'
 import { checkTcpReachable } from './system-proxy-probe'
 
-const execFileAsync = promisify(execFile)
 const CMD_TIMEOUT_MS = 3_000
+
+async function readNetworkConfiguration(program: string, args: string[]): Promise<string> {
+  const result = await runProcess({
+    program,
+    args,
+    timeoutMs: CMD_TIMEOUT_MS,
+    maxOutputBytes: 1024 * 1024,
+    killOnOutputLimit: true
+  })
+  if (result.code !== 0 || result.timedOut || result.outputTruncated) {
+    throw new Error('System network configuration query failed.')
+  }
+  return result.stdout
+}
 
 async function checkTunStatus(): Promise<ClaudeLeakHealthCheckItem> {
   if (process.platform !== 'darwin') {
@@ -23,9 +35,7 @@ async function checkTunStatus(): Promise<ClaudeLeakHealthCheckItem> {
     }
   }
   try {
-    const { stdout } = await execFileAsync('/usr/sbin/netstat', ['-rn'], {
-      timeout: CMD_TIMEOUT_MS
-    })
+    const stdout = await readNetworkConfiguration('/usr/sbin/netstat', ['-rn'])
     const hasFakeIpOrTunDefault =
       /^(?:198\.18|0\/1|128\.0\/1)\s+\S+\s+\S+\s+utun\d+/m.test(stdout) ||
       /^default\s+\S+\s+\S+\s+utun\d+/m.test(stdout)
@@ -64,9 +74,7 @@ async function checkSystemDns(): Promise<ClaudeLeakHealthCheckItem> {
     }
   }
   try {
-    const { stdout } = await execFileAsync('/usr/sbin/scutil', ['--dns'], {
-      timeout: CMD_TIMEOUT_MS
-    })
+    const stdout = await readNetworkConfiguration('/usr/sbin/scutil', ['--dns'])
     const firstBlock = stdout.split(/resolver #2/)[0] ?? stdout
     const servers = [...firstBlock.matchAll(/nameserver\[\d+\]\s*:\s*(\S+)/g)]
       .map((match) => match[1]!)

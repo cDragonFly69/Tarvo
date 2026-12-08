@@ -1,0 +1,4287 @@
+diff --git a/native/tavro-rust/Cargo.lock b/native/tavro-rust/Cargo.lock
+index fe4d0c6fa..a206c31c1 100644
+--- a/native/tavro-rust/Cargo.lock
++++ b/native/tavro-rust/Cargo.lock
+@@ -1268,6 +1268,7 @@ dependencies = [
+  "chrono",
+  "icu_collator",
+  "icu_locale",
++ "memchr",
+  "serde",
+  "serde_json",
+  "tempfile",
+diff --git a/native/tavro-rust/crates/tavro-cli/src/main.rs b/native/tavro-rust/crates/tavro-cli/src/main.rs
+index 9344fda2b..ddea784d2 100644
+--- a/native/tavro-rust/crates/tavro-cli/src/main.rs
++++ b/native/tavro-rust/crates/tavro-cli/src/main.rs
+@@ -33,6 +33,9 @@ enum Command {
+         now_ms: i64,
+         #[arg(long, default_value = "en-US")]
+         locale: String,
++        /// Accept bounded raw Codex batches alongside attributed events on the same pipe.
++        #[arg(long)]
++        codex_records: bool,
+     },
+     /// Display implemented capabilities and explicit migration limits.
+     Capabilities,
+@@ -91,8 +94,8 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
+             &serde_json::json!({
+                 "name": "tavro-rust", "version": env!("CARGO_PKG_VERSION"),
+                 "desktopReplacementComplete": false,
+-                "implemented": ["usage.aggregate.codex", "usage.aggregate.opencode", "usage.aggregate.muse", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
+-                "limits": ["normalized attributed events only", "no provider raw-log scanning", "desktop integration not validated", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; no session database decoding"]
++                "implemented": ["usage.aggregate.codex", "usage.parse.codex", "usage.aggregate.opencode", "usage.aggregate.muse", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
++                "limits": ["raw decoding implemented for Codex only", "desktop host, provider discovery, attribution and file checkpoints remain TypeScript", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; no session database decoding"]
+             }),
+         )?,
+         Command::Usage {
+@@ -101,6 +104,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
+             projection,
+             now_ms,
+             locale,
++            codex_records,
+         } => {
+             let provider = match provider {
+                 ProviderArg::Codex => Provider::Codex,
+@@ -112,7 +116,18 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
+                 ProjectionArg::Sessions => Projection::Sessions,
+                 ProjectionArg::Daily => Projection::Daily,
+             };
+-            let aggregated = if input.as_os_str() == "-" {
++            let aggregated = if codex_records {
++                if !matches!(provider, Provider::Codex) || input.as_os_str() != "-" {
++                    return Err("--codex-records requires --provider codex --input -".into());
++                }
++                tavro_usage::aggregate_codex_records(
++                    BufReader::with_capacity(64 * 1024, io::stdin().lock()),
++                    &mut stdout,
++                    projection,
++                    now_ms,
++                    &locale,
++                )?
++            } else if input.as_os_str() == "-" {
+                 let events = tavro_usage::read_events(BufReader::with_capacity(
+                     64 * 1024,
+                     io::stdin().lock(),
+diff --git a/native/tavro-rust/crates/tavro-usage/Cargo.toml b/native/tavro-rust/crates/tavro-usage/Cargo.toml
+index 9aea4d54f..09fd0082c 100644
+--- a/native/tavro-rust/crates/tavro-usage/Cargo.toml
++++ b/native/tavro-rust/crates/tavro-usage/Cargo.toml
+@@ -8,11 +8,12 @@ publish.workspace = true
+ 
+ [dependencies]
+ serde.workspace = true
+-serde_json.workspace = true
++serde_json = { workspace = true, features = ["raw_value"] }
+ chrono.workspace = true
+ thiserror.workspace = true
+ icu_collator = "2"
+ icu_locale = "2"
++memchr = "2.8.4"
+ 
+ [dev-dependencies]
+ tempfile.workspace = true
+diff --git a/native/tavro-rust/crates/tavro-usage/src/jsonl.rs b/native/tavro-rust/crates/tavro-usage/src/jsonl.rs
+index 19ff99060..32d649bf8 100644
+--- a/native/tavro-rust/crates/tavro-usage/src/jsonl.rs
++++ b/native/tavro-rust/crates/tavro-usage/src/jsonl.rs
+@@ -5,19 +5,28 @@ pub const MAX_EVENT_BYTES: usize = 8 * 1024 * 1024;
+ 
+ /// The caller owns the reader. A malformed record fails the entire projection.
+ pub fn read_events<R: BufRead>(reader: R) -> impl Iterator<Item = Result<Event, UsageError>> {
++    read_records(reader, parse_line)
++}
++
++pub(crate) fn read_records<R: BufRead, T, F: FnMut(usize, &[u8]) -> Result<T, UsageError>>(
++    reader: R,
++    parse: F,
++) -> impl Iterator<Item = Result<T, UsageError>> {
+     Lines {
+         reader,
+         line: 0,
+         ended: false,
+         buffer: Vec::new(),
++        parse,
+     }
+ }
+ 
+-struct Lines<R> {
++struct Lines<R, F> {
+     reader: R,
+     line: usize,
+     ended: bool,
+     buffer: Vec<u8>,
++    parse: F,
+ }
+ 
+ fn parse_line(line: usize, slice: &[u8]) -> Result<Event, UsageError> {
+@@ -32,8 +41,8 @@ fn parse_line(line: usize, slice: &[u8]) -> Result<Event, UsageError> {
+         })
+ }
+ 
+-impl<R: BufRead> Iterator for Lines<R> {
+-    type Item = Result<Event, UsageError>;
++impl<R: BufRead, T, F: FnMut(usize, &[u8]) -> Result<T, UsageError>> Iterator for Lines<R, F> {
++    type Item = Result<T, UsageError>;
+ 
+     fn next(&mut self) -> Option<Self::Item> {
+         if self.ended {
+@@ -56,7 +65,7 @@ impl<R: BufRead> Iterator for Lines<R> {
+                 }
+                 break;
+             }
+-            let newline = chunk.iter().position(|byte| *byte == b'\n');
++            let newline = memchr::memchr(b'\n', chunk);
+             let amount = newline.map_or(chunk.len(), |index| index + 1);
+             if self.buffer.len() + amount > MAX_EVENT_BYTES {
+                 self.ended = true;
+@@ -66,7 +75,7 @@ impl<R: BufRead> Iterator for Lines<R> {
+                 }));
+             }
+             if self.buffer.is_empty() && newline.is_some() {
+-                let parsed = parse_line(self.line, &chunk[..amount]);
++                let parsed = (self.parse)(self.line, &chunk[..amount]);
+                 self.reader.consume(amount);
+                 if parsed.is_err() {
+                     self.ended = true;
+@@ -79,7 +88,7 @@ impl<R: BufRead> Iterator for Lines<R> {
+                 break;
+             }
+         }
+-        let parsed = parse_line(self.line, &self.buffer);
++        let parsed = (self.parse)(self.line, &self.buffer);
+         if parsed.is_err() {
+             self.ended = true;
+         }
+diff --git a/native/tavro-rust/crates/tavro-usage/src/lib.rs b/native/tavro-rust/crates/tavro-usage/src/lib.rs
+index 8a5d353fd..d66408a3a 100644
+--- a/native/tavro-rust/crates/tavro-usage/src/lib.rs
++++ b/native/tavro-rust/crates/tavro-usage/src/lib.rs
+@@ -1,12 +1,18 @@
+ //! Rust port of Tavro's attributed usage rollups (Apache-2.0).
+-//! Provider log decoding and desktop lifecycle remain separate migration work.
++//! Includes incremental Codex raw records; filesystem ownership remains with the desktop host.
+ 
+ mod aggregation;
++mod codex_delta;
++mod codex_input;
++mod codex_json;
++mod codex_record;
+ mod event;
+ mod jsonl;
+ mod metric;
+ 
+ pub use aggregation::{Aggregation, Projection, aggregate};
++pub use codex_input::aggregate_codex_records;
++pub use codex_record::{CodexContext, parse_codex_record};
+ pub use event::Event;
+ pub use jsonl::read_events;
+ pub use metric::Provider;
+diff --git a/src/main/codex-usage/codex-rollout-file-parse.ts b/src/main/codex-usage/codex-rollout-file-parse.ts
+index 0dc80189d..9f1efbe59 100644
+--- a/src/main/codex-usage/codex-rollout-file-parse.ts
++++ b/src/main/codex-usage/codex-rollout-file-parse.ts
+@@ -3,7 +3,7 @@ import {
+   readJsonlFileSnapshot,
+   type JsonlFileSnapshot
+ } from '../usage/source-input/jsonl/jsonl-file-snapshot'
+-import { readJsonlLinesFromOffset } from '../usage/source-input/jsonl/jsonl-line-offsets'
++import { readJsonlRawBatchesFromOffset } from '../usage/source-input/jsonl/jsonl-line-offsets'
+ import {
+   openJsonlFileReader,
+   validateJsonlFileReader,
+@@ -11,7 +11,8 @@ import {
+ } from '../usage/source-input/jsonl/jsonl-file-checkpoint'
+ import { attributeCodexUsageEvent } from './codex-usage-event-attribution'
+ import type { UsageWorktreeResolver } from '../usage/worktree-attribution/usage-worktree-resolver'
+-import { parseCodexUsageRecord, type CodexUsageParseContext } from './codex-usage-record-parser'
++import type { UsageEventAttribution } from '../usage/worktree-attribution/usage-event-attribution'
++import { batchCodexLines, MAX_CODEX_LINE_BYTES, parseRustCodexBatch } from './rust-codex-records'
+ import { codexUsageAggregation, type CodexUsageMetric } from './codex-usage-aggregation'
+ import { createRustUsageAccumulator } from '../usage/rollups/rust-usage-aggregation'
+ import {
+@@ -20,6 +21,7 @@ import {
+ } from './codex-rollout-resume-state'
+ import type {
+   CodexUsageAttributedEvent,
++  CodexUsageParseContext,
+   CodexUsageDailyAggregate,
+   CodexUsageParseResumeState,
+   CodexUsagePersistedFile,
+@@ -123,45 +125,49 @@ export async function parseCodexUsageFile(
+ 
+       const legacySourceSkipBytes = parseOptions.legacySourceSkipBytes ?? 0
+       const startOffset = parseOptions.resume?.state.parsedBytes ?? legacySourceSkipBytes
+-      const context = createParseContext(filePath, parseOptions)
++      let context = createParseContext(filePath, parseOptions)
+       accumulator = createRustUsageAccumulator<
+         Omit<CodexUsageAttributedEvent, 'eventKey' | 'cwd'>,
+         CodexUsageMetric
+-      >('codex')
++      >('codex', 'retained', { rawCodexRecords: true })
+       const ownedEventKeys = new Set<string>()
+       let hasDeferredClaims = false
+       let parsedBytes = startOffset
+       let resumeContext = context
+       let partialTailProducedEvent = false
+ 
+-      for await (const { line, endOffset, terminated } of readJsonlLinesFromOffset(
++      const lines = readJsonlRawBatchesFromOffset(
+         filePath,
+         startOffset,
+-        reader
+-      )) {
+-        if (!terminated) {
+-          // The next scan rereads this tail, including its context changes.
+-          resumeContext = { ...context }
++        reader,
++        MAX_CODEX_LINE_BYTES
++      )
++      for await (const rows of batchCodexLines(lines)) {
++        const batch = await parseRustCodexBatch(accumulator, rows, context)
++        context = batch.context
++        resumeContext = batch.tailContext ?? context
++        for (const row of rows) {
++          if (row.terminated) {
++            parsedBytes = row.endOffset
++          }
+         }
+-        const parsed = parseCodexUsageRecord(line, context)
+-        if (terminated) {
+-          parsedBytes = endOffset
+-        } else if (parsed) {
+-          partialTailProducedEvent = true
+-        }
+-        if (!parsed) {
+-          continue
+-        }
+-        // Deferred records still advance cumulative totals without retaining their copies.
+-        if (parseOptions.canClaimEventKey && !parseOptions.canClaimEventKey(parsed.eventKey)) {
+-          hasDeferredClaims = true
+-          continue
+-        }
+-        ownedEventKeys.add(parsed.eventKey)
+-        const attributed = await attributeCodexUsageEvent(parsed, resolveWorktree)
+-        if (attributed) {
+-          accumulator.add(attributed)
++        const attributions: (UsageEventAttribution & { index: number })[] = []
++        for (const parsed of batch.events) {
++          if (!rows[parsed.index].terminated) {
++            partialTailProducedEvent = true
++          }
++          // Deferred records still advance cumulative totals without retaining their copies.
++          if (parseOptions.canClaimEventKey && !parseOptions.canClaimEventKey(parsed.eventKey)) {
++            hasDeferredClaims = true
++            continue
++          }
++          ownedEventKeys.add(parsed.eventKey)
++          const attributed = attributeCodexUsageEvent(parsed, resolveWorktree)
++          if (attributed) {
++            attributions.push(attributed)
++          }
+         }
++        await accumulator.attributeCodexRecords(attributions)
+       }
+ 
+       // A counted unterminated row would be counted again from the committed offset.
+@@ -180,20 +186,20 @@ export async function parseCodexUsageFile(
+         !(await validateJsonlFileReader(reader, parseOptions.resume?.state)) ||
+         (parseOptions.resume && !resumeStateSuppressed && parseResumeState === null)
+       ) {
+-        accumulator.abort()
++        await accumulator.abort()
+         parseOptions = { ...parseOptions, resume: undefined }
+         continue
+       }
+ 
+       await reader.handle.close()
+ 
+-      // Discarded reads cannot claim keys that would hide records in another file.
++      const appended = await accumulator.finalize()
++      // Failed reads or aggregations cannot claim keys that would hide another file's records.
+       for (const eventKey of ownedEventKeys) {
+         parseOptions.commitEventKey?.(eventKey)
+       }
+ 
+       const processedFile = processedFileInfo(filePath, reader.stats)
+-      const appended = await accumulator.finalize()
+       const previous = parseOptions.resume?.previous
+       const committedKeys = previous ? new Set(previous.ownedEventKeys) : ownedEventKeys
+       if (previous) {
+@@ -209,7 +215,7 @@ export async function parseCodexUsageFile(
+         parseResumeState
+       }
+     } finally {
+-      accumulator?.abort()
++      await accumulator?.abort()
+       await reader.handle.close()
+     }
+   }
+diff --git a/src/main/codex-usage/codex-rollout-resume-state.ts b/src/main/codex-usage/codex-rollout-resume-state.ts
+index d1b79b422..dd0fe073a 100644
+--- a/src/main/codex-usage/codex-rollout-resume-state.ts
++++ b/src/main/codex-usage/codex-rollout-resume-state.ts
+@@ -1,5 +1,8 @@
+-import type { CodexUsageParseContext } from './codex-usage-record-parser'
+-import type { CodexUsageParseResumeState, CodexUsagePersistedFile } from './types'
++import type {
++  CodexUsageParseContext,
++  CodexUsageParseResumeState,
++  CodexUsagePersistedFile
++} from './types'
+ import {
+   buildJsonlFileCheckpoint,
+   resolveJsonlFileCheckpoint,
+diff --git a/src/main/codex-usage/codex-usage-event-attribution.ts b/src/main/codex-usage/codex-usage-event-attribution.ts
+index de1257d57..202832353 100644
+--- a/src/main/codex-usage/codex-usage-event-attribution.ts
++++ b/src/main/codex-usage/codex-usage-event-attribution.ts
+@@ -1,13 +1,13 @@
+ import { attributeUsageEvent } from '../usage/worktree-attribution/usage-event-attribution'
+ import type { UsageScanWorktreeRef } from '../usage/provider-lifecycle/usage-provider-contract'
+ import type { UsageWorktreeResolver } from '../usage/worktree-attribution/usage-worktree-resolver'
+-import type { CodexUsageAttributedEvent, CodexUsageParsedEvent } from './types'
++import type { CodexUsageParsedEvent } from './types'
++import type { UsageEventAttribution } from '../usage/worktree-attribution/usage-event-attribution'
+ 
+ export type CodexUsageWorktreeRef = UsageScanWorktreeRef
+ 
+-export async function attributeCodexUsageEvent(
+-  event: CodexUsageParsedEvent,
+-  resolveWorktree: UsageWorktreeResolver
+-): Promise<CodexUsageAttributedEvent | null> {
++export function attributeCodexUsageEvent<
++  T extends Pick<CodexUsageParsedEvent, 'timestamp' | 'cwd'>
++>(event: T, resolveWorktree: UsageWorktreeResolver): (T & UsageEventAttribution) | null {
+   return attributeUsageEvent(event, resolveWorktree)
+ }
+diff --git a/src/main/codex-usage/codex-usage-record-parser.ts b/src/main/codex-usage/codex-usage-record-parser.ts
+deleted file mode 100644
+index 9ef170592..000000000
+--- a/src/main/codex-usage/codex-usage-record-parser.ts
++++ /dev/null
+@@ -1,172 +0,0 @@
+-import { extractString } from '../../shared/text/trimmed-string'
+-import {
+-  buildCodexUsageEventKey,
+-  normalizeRawUsage,
+-  resolveCodexUsageDelta,
+-  type CodexUsageRawUsage
+-} from './codex-usage-token-delta'
+-import { LONG_CONTEXT_THRESHOLD_TOKENS } from './codex-model-pricing'
+-import type { CodexUsageParsedEvent } from './types'
+-
+-type CodexUsageRawRecord = {
+-  timestamp?: string
+-  type?: string
+-  payload?: Record<string, unknown>
+-}
+-
+-export type CodexUsageParseContext = {
+-  sessionId: string
+-  sessionCwd: string | null
+-  currentCwd: string | null
+-  currentModel: string | null
+-  currentTurnId?: string | null
+-  previousTotals: CodexUsageRawUsage | null
+-  totalOnlyBaselinePending?: boolean
+-}
+-
+-function extractModel(value: unknown): string | null {
+-  if (value == null || typeof value !== 'object') {
+-    return null
+-  }
+-
+-  const record = value as Record<string, unknown>
+-  const direct = [extractString(record.model), extractString(record.model_name)].find(
+-    (candidate) => candidate !== null
+-  )
+-  if (direct) {
+-    return direct
+-  }
+-
+-  if (record.info && typeof record.info === 'object') {
+-    const info = record.info as Record<string, unknown>
+-    const infoDirect = [extractString(info.model), extractString(info.model_name)].find(
+-      (candidate) => candidate !== null
+-    )
+-    if (infoDirect) {
+-      return infoDirect
+-    }
+-    if (info.metadata && typeof info.metadata === 'object') {
+-      const metadata = info.metadata as Record<string, unknown>
+-      const metadataModel = extractString(metadata.model)
+-      if (metadataModel) {
+-        return metadataModel
+-      }
+-    }
+-  }
+-
+-  if (record.metadata && typeof record.metadata === 'object') {
+-    const metadata = record.metadata as Record<string, unknown>
+-    return extractString(metadata.model)
+-  }
+-
+-  return null
+-}
+-
+-export function parseCodexUsageRecord(
+-  line: string,
+-  context: CodexUsageParseContext
+-): CodexUsageParsedEvent | null {
+-  let parsed: CodexUsageRawRecord
+-  try {
+-    parsed = JSON.parse(line) as CodexUsageRawRecord
+-  } catch {
+-    return null
+-  }
+-
+-  if (!parsed.type || !parsed.payload) {
+-    return null
+-  }
+-
+-  if (parsed.type === 'session_meta') {
+-    context.sessionId = extractString(parsed.payload.id) ?? context.sessionId
+-    context.sessionCwd = extractString(parsed.payload.cwd)
+-    if (!context.currentCwd && context.sessionCwd) {
+-      context.currentCwd = context.sessionCwd
+-    }
+-    return null
+-  }
+-
+-  if (parsed.type === 'turn_context') {
+-    context.currentTurnId = extractString(parsed.payload.turn_id)
+-    context.currentCwd =
+-      extractString(parsed.payload.cwd) ?? context.currentCwd ?? context.sessionCwd
+-    context.currentModel = extractModel(parsed.payload) ?? context.currentModel
+-    return null
+-  }
+-
+-  if (parsed.type !== 'event_msg' || parsed.payload.type !== 'token_count' || !parsed.timestamp) {
+-    return null
+-  }
+-
+-  const info = parsed.payload.info
+-  if (info == null || typeof info !== 'object') {
+-    // Rate-limit updates legitimately emit token_count records with null info.
+-    return null
+-  }
+-
+-  const record = info as Record<string, unknown>
+-  const totalUsage = normalizeRawUsage(record.total_token_usage)
+-  const lastUsage = normalizeRawUsage(record.last_token_usage)
+-  if (context.totalOnlyBaselinePending) {
+-    context.totalOnlyBaselinePending = false
+-    if (totalUsage && !lastUsage && !context.previousTotals) {
+-      context.previousTotals = totalUsage
+-      return null
+-    }
+-  }
+-  const resolvedUsage = resolveCodexUsageDelta(totalUsage, lastUsage, context.previousTotals)
+-  if (!resolvedUsage) {
+-    return null
+-  }
+-  if (resolvedUsage.kind === 'baseline') {
+-    context.previousTotals = resolvedUsage.nextTotals
+-    return null
+-  }
+-
+-  const delta = {
+-    ...resolvedUsage.delta,
+-    cachedInputTokens: Math.min(
+-      resolvedUsage.delta.cachedInputTokens,
+-      resolvedUsage.delta.inputTokens
+-    )
+-  }
+-
+-  if (
+-    delta.inputTokens === 0 &&
+-    delta.cachedInputTokens === 0 &&
+-    delta.outputTokens === 0 &&
+-    delta.reasoningOutputTokens === 0 &&
+-    delta.totalTokens === 0
+-  ) {
+-    return null
+-  }
+-
+-  context.previousTotals = resolvedUsage.nextTotals
+-
+-  // Price long context per request; total-only deltas may span several requests.
+-  const isLongContext = lastUsage !== null && delta.inputTokens > LONG_CONTEXT_THRESHOLD_TOKENS
+-  const resolvedModel = extractModel(parsed.payload) ?? context.currentModel
+-  const hasInferredPricing = resolvedModel === null
+-
+-  return {
+-    sessionId: context.sessionId,
+-    timestamp: parsed.timestamp,
+-    eventKey: buildCodexUsageEventKey(
+-      // Fork copies rewrite timestamps but keep turn ids; last-only deltas need the timestamp to stay distinct.
+-      totalUsage && context.currentTurnId ? context.currentTurnId : parsed.timestamp,
+-      totalUsage,
+-      lastUsage
+-    ),
+-    cwd: context.currentCwd ?? context.sessionCwd,
+-    model: resolvedModel,
+-    hasInferredPricing,
+-    inputTokens: delta.inputTokens,
+-    cachedInputTokens: delta.cachedInputTokens,
+-    outputTokens: delta.outputTokens,
+-    reasoningOutputTokens: delta.reasoningOutputTokens,
+-    totalTokens: delta.totalTokens,
+-    longContextInputTokens: isLongContext ? delta.inputTokens : 0,
+-    longContextCachedInputTokens: isLongContext ? delta.cachedInputTokens : 0,
+-    longContextOutputTokens: isLongContext ? delta.outputTokens : 0
+-  }
+-}
+diff --git a/src/main/codex-usage/codex-usage-token-delta.ts b/src/main/codex-usage/codex-usage-token-delta.ts
+deleted file mode 100644
+index 497b7352f..000000000
+--- a/src/main/codex-usage/codex-usage-token-delta.ts
++++ /dev/null
+@@ -1,172 +0,0 @@
+-import { ensureNumber } from '../usage/source-input/usage-record-coercion'
+-
+-export type CodexUsageRawUsage = {
+-  inputTokens: number
+-  cachedInputTokens: number
+-  outputTokens: number
+-  reasoningOutputTokens: number
+-  totalTokens: number
+-}
+-
+-type CodexUsageDeltaResolution =
+-  | { kind: 'event'; delta: CodexUsageRawUsage; nextTotals: CodexUsageRawUsage | null }
+-  | { kind: 'baseline'; nextTotals: CodexUsageRawUsage }
+-
+-export function normalizeRawUsage(value: unknown): CodexUsageRawUsage | null {
+-  if (value == null || typeof value !== 'object') {
+-    return null
+-  }
+-
+-  const record = value as Record<string, unknown>
+-  const inputTokens = ensureNumber(record.input_tokens)
+-  const cachedInputTokens = ensureNumber(
+-    record.cached_input_tokens ?? record.cache_read_input_tokens
+-  )
+-  const outputTokens = ensureNumber(record.output_tokens)
+-  const reasoningOutputTokens = ensureNumber(record.reasoning_output_tokens)
+-  const totalTokens = ensureNumber(record.total_tokens)
+-
+-  return {
+-    inputTokens,
+-    cachedInputTokens,
+-    outputTokens,
+-    reasoningOutputTokens,
+-    // Legacy logs may omit totals; reasoning is already included in output.
+-    totalTokens: totalTokens > 0 ? totalTokens : inputTokens + outputTokens
+-  }
+-}
+-
+-function subtractRawUsage(
+-  current: CodexUsageRawUsage,
+-  previous: CodexUsageRawUsage | null
+-): CodexUsageRawUsage {
+-  return {
+-    inputTokens: Math.max(current.inputTokens - (previous?.inputTokens ?? 0), 0),
+-    cachedInputTokens: Math.max(current.cachedInputTokens - (previous?.cachedInputTokens ?? 0), 0),
+-    outputTokens: Math.max(current.outputTokens - (previous?.outputTokens ?? 0), 0),
+-    reasoningOutputTokens: Math.max(
+-      current.reasoningOutputTokens - (previous?.reasoningOutputTokens ?? 0),
+-      0
+-    ),
+-    totalTokens: Math.max(current.totalTokens - (previous?.totalTokens ?? 0), 0)
+-  }
+-}
+-
+-function addRawUsage(left: CodexUsageRawUsage, right: CodexUsageRawUsage): CodexUsageRawUsage {
+-  return {
+-    inputTokens: left.inputTokens + right.inputTokens,
+-    cachedInputTokens: left.cachedInputTokens + right.cachedInputTokens,
+-    outputTokens: left.outputTokens + right.outputTokens,
+-    reasoningOutputTokens: left.reasoningOutputTokens + right.reasoningOutputTokens,
+-    totalTokens: left.totalTokens + right.totalTokens
+-  }
+-}
+-
+-function rawUsageEquals(left: CodexUsageRawUsage, right: CodexUsageRawUsage): boolean {
+-  return (
+-    left.inputTokens === right.inputTokens &&
+-    left.cachedInputTokens === right.cachedInputTokens &&
+-    left.outputTokens === right.outputTokens &&
+-    left.reasoningOutputTokens === right.reasoningOutputTokens
+-  )
+-}
+-
+-function rawUsageIsMonotonic(current: CodexUsageRawUsage, previous: CodexUsageRawUsage): boolean {
+-  return (
+-    current.inputTokens >= previous.inputTokens &&
+-    current.cachedInputTokens >= previous.cachedInputTokens &&
+-    current.outputTokens >= previous.outputTokens &&
+-    current.reasoningOutputTokens >= previous.reasoningOutputTokens
+-  )
+-}
+-
+-function rawUsageMagnitude(usage: CodexUsageRawUsage): number {
+-  return (
+-    usage.inputTokens + usage.cachedInputTokens + usage.outputTokens + usage.reasoningOutputTokens
+-  )
+-}
+-
+-function looksLikeStaleRegression(
+-  current: CodexUsageRawUsage,
+-  previous: CodexUsageRawUsage,
+-  last: CodexUsageRawUsage
+-): boolean {
+-  const previousTotal = rawUsageMagnitude(previous)
+-  const currentTotal = rawUsageMagnitude(current)
+-  const lastTotal = rawUsageMagnitude(last)
+-  if (previousTotal <= 0 || currentTotal <= 0 || lastTotal <= 0) {
+-    return false
+-  }
+-  return currentTotal * 100 >= previousTotal * 98 || currentTotal + lastTotal * 2 >= previousTotal
+-}
+-
+-export function resolveCodexUsageDelta(
+-  totalUsage: CodexUsageRawUsage | null,
+-  lastUsage: CodexUsageRawUsage | null,
+-  previousTotals: CodexUsageRawUsage | null
+-): CodexUsageDeltaResolution | null {
+-  if (totalUsage && lastUsage && previousTotals) {
+-    if (rawUsageEquals(totalUsage, previousTotals)) {
+-      return null
+-    }
+-    if (
+-      !rawUsageIsMonotonic(totalUsage, previousTotals) &&
+-      looksLikeStaleRegression(totalUsage, previousTotals, lastUsage)
+-    ) {
+-      return null
+-    }
+-    // Compaction/resume can rewrite totals; last_token_usage is the billable increment.
+-    return { kind: 'event', delta: lastUsage, nextTotals: totalUsage }
+-  }
+-
+-  if (totalUsage && lastUsage) {
+-    return { kind: 'event', delta: lastUsage, nextTotals: totalUsage }
+-  }
+-
+-  if (totalUsage && previousTotals) {
+-    if (rawUsageEquals(totalUsage, previousTotals)) {
+-      return null
+-    }
+-    if (!rawUsageIsMonotonic(totalUsage, previousTotals)) {
+-      return { kind: 'baseline', nextTotals: totalUsage }
+-    }
+-    return {
+-      kind: 'event',
+-      delta: subtractRawUsage(totalUsage, previousTotals),
+-      nextTotals: totalUsage
+-    }
+-  }
+-
+-  if (totalUsage) {
+-    return { kind: 'event', delta: totalUsage, nextTotals: totalUsage }
+-  }
+-
+-  if (lastUsage && previousTotals) {
+-    return { kind: 'event', delta: lastUsage, nextTotals: addRawUsage(previousTotals, lastUsage) }
+-  }
+-
+-  if (lastUsage) {
+-    return { kind: 'event', delta: lastUsage, nextTotals: null }
+-  }
+-
+-  return null
+-}
+-
+-export function buildCodexUsageEventKey(
+-  recordIdentity: string,
+-  totalUsage: CodexUsageRawUsage | null,
+-  lastUsage: CodexUsageRawUsage | null
+-): string {
+-  // Forks rewrite session IDs but retain usage records; exclude session identity from deduplication.
+-  const tupleOf = (usage: CodexUsageRawUsage | null): string =>
+-    usage
+-      ? [
+-          usage.inputTokens,
+-          usage.cachedInputTokens,
+-          usage.outputTokens,
+-          usage.reasoningOutputTokens,
+-          usage.totalTokens
+-        ].join(',')
+-      : ''
+-  return [recordIdentity, tupleOf(totalUsage), tupleOf(lastUsage)].join('|')
+-}
+diff --git a/src/main/codex-usage/types.ts b/src/main/codex-usage/types.ts
+index e36fd3b99..331c4d0d2 100644
+--- a/src/main/codex-usage/types.ts
++++ b/src/main/codex-usage/types.ts
+@@ -1,4 +1,20 @@
+-import type { CodexUsageRawUsage } from './codex-usage-token-delta'
++export type CodexUsageRawUsage = {
++  inputTokens: number
++  cachedInputTokens: number
++  outputTokens: number
++  reasoningOutputTokens: number
++  totalTokens: number
++}
++
++export type CodexUsageParseContext = {
++  sessionId: string
++  sessionCwd: string | null
++  currentCwd: string | null
++  currentModel: string | null
++  currentTurnId?: string | null
++  previousTotals: CodexUsageRawUsage | null
++  totalOnlyBaselinePending?: boolean
++}
+ 
+ /** Store long-context subsets as counts so pricing changes can reprice history without rescanning. */
+ export type CodexLongContextTokens = {
+diff --git a/src/main/usage/rollups/rust-usage-aggregation.ts b/src/main/usage/rollups/rust-usage-aggregation.ts
+index 66a5c9055..6fc8f6271 100644
+--- a/src/main/usage/rollups/rust-usage-aggregation.ts
++++ b/src/main/usage/rollups/rust-usage-aggregation.ts
+@@ -1,8 +1,13 @@
+-import { spawn, type ChildProcessByStdio } from 'node:child_process'
++import { spawnProcess } from '@tavro/process-host'
++import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
++import type { ChildProcessByStdio } from 'node:child_process'
++import { once } from 'node:events'
+ import type { Readable, Writable } from 'node:stream'
+ import { resolveRustRuntimePath } from '../../rust-runtime/rust-runtime-path'
+ import type { UsageEventAggregationResult } from './usage-event-aggregation'
+ import type { UsageAttributedEventFields } from './usage-rollup-records'
++import type { UsageEventAttribution } from '../worktree-attribution/usage-event-attribution'
++import { RustUsageOutput } from './rust-usage-output'
+ 
+ export type RustUsageProvider = 'codex' | 'opencode' | 'muse'
+ export type RustUsageProjection = 'retained' | 'sessions' | 'daily'
+@@ -11,10 +16,13 @@ export type RustUsageAggregationOptions = {
+   nowMs?: number
+   locale?: string
+   executable?: string
++  spawnProcess?: PipedProcessSpawner
++  rawCodexRecords?: boolean
+ }
+ 
+ const USAGE_TIMEOUT_MS = 120_000
+-const MAX_OUTPUT_BYTES = 256 * 1024 * 1024
++const MAX_EVENT_BYTES = 8 * 1024 * 1024
++const MAX_STDERR_BYTES = 8192
+ 
+ function resolveHostLocale(): string {
+   try {
+@@ -29,9 +37,13 @@ export type RustUsageAccumulator<
+   TEvent extends UsageAttributedEventFields,
+   TMetric extends object
+ > = {
+-  add(event: TEvent): void
++  add(event: TEvent): Promise<void>
++  parseCodexBatch(lines: readonly Buffer[], context: object, partialTail: boolean): Promise<unknown>
++  attributeCodexRecords(
++    attributions: readonly (UsageEventAttribution & { index: number })[]
++  ): Promise<void>
+   finalize(): Promise<UsageEventAggregationResult<TMetric>>
+-  abort(): void
++  abort(): Promise<void>
+ }
+ 
+ /** Streams normalized events to `tavro-rust usage --input -` without buffering the corpus in JS. */
+@@ -44,22 +56,24 @@ export function createRustUsageAccumulator<
+   options: RustUsageAggregationOptions = {}
+ ): RustUsageAccumulator<TEvent, TMetric> {
+   let child: ChildProcessByStdio<Writable, Readable, Readable> | null = null
+-  let stdoutChunks: Buffer[] = []
+-  let stdoutBytes = 0
+-  let stderrChunks: Buffer[] = []
++  const output = new RustUsageOutput()
++  let stderr = Buffer.alloc(0)
+   let failure: Error | null = null
+   let closed = false
++  let exited = false
++  const stopped = new AbortController()
+   let donePromise: Promise<UsageEventAggregationResult<TMetric>> | null = null
+-  let exitResolve: ((code: number | null, signal: NodeJS.Signals | null) => void) | null = null
+-  let exitPromise: Promise<{ code: number | null; signal: NodeJS.Signals | null }> | null = null
++  let exitResolve: (() => void) | null = null
++  let exitPromise: Promise<void> | null = null
+   let timeout: ReturnType<typeof setTimeout> | null = null
++  let pendingBatch: { resolve(value: unknown): void; reject(error: Error): void } | null = null
+ 
+   function killChild(): void {
+     if (timeout) {
+       clearTimeout(timeout)
+       timeout = null
+     }
+-    if (child && !child.killed) {
++    if (child && !exited && !child.killed) {
+       child.kill('SIGKILL')
+     }
+   }
+@@ -67,10 +81,29 @@ export function createRustUsageAccumulator<
+   function recordFailure(error: Error): void {
+     if (!failure) {
+       failure = error
++      stopped.abort(error)
+     }
++    pendingBatch?.reject(failure)
++    pendingBatch = null
+     killChild()
+   }
+ 
++  function receive(chunk: Buffer): void {
++    if (failure) {
++      return
++    }
++    try {
++      const result = output.receive(chunk, pendingBatch !== null, closed)
++      if (result && pendingBatch) {
++        const pending = pendingBatch
++        pendingBatch = null
++        pending.resolve(result.value)
++      }
++    } catch (error) {
++      recordFailure(error instanceof Error ? error : new Error(String(error)))
++    }
++  }
++
+   function ensureStarted(): ChildProcessByStdio<Writable, Readable, Readable> {
+     if (child) {
+       return child
+@@ -78,9 +111,9 @@ export function createRustUsageAccumulator<
+     const executable = options.executable ?? resolveRustRuntimePath()
+     const nowMs = options.nowMs ?? Date.now()
+     const locale = options.locale ?? resolveHostLocale()
+-    const proc = spawn(
+-      executable,
+-      [
++    const proc = (options.spawnProcess ?? spawnProcess)({
++      program: executable,
++      args: [
+         'usage',
+         '--input',
+         '-',
+@@ -91,104 +124,178 @@ export function createRustUsageAccumulator<
+         '--now-ms',
+         String(nowMs),
+         '--locale',
+-        locale
++        locale,
++        ...(options.rawCodexRecords ? ['--codex-records'] : [])
+       ],
+-      {
+-        stdio: ['pipe', 'pipe', 'pipe'],
+-        shell: false,
+-        windowsHide: true
+-      }
+-    ) as ChildProcessByStdio<Writable, Readable, Readable>
++      stdio: ['pipe', 'pipe', 'pipe']
++    })
+     child = proc
+     exitPromise = new Promise((resolve) => {
+-      exitResolve = (code, signal) => resolve({ code, signal })
++      exitResolve = resolve
+     })
+     timeout = setTimeout(() => {
+       recordFailure(new Error(`tavro-rust usage (${provider}/${projection}) timed out.`))
+     }, USAGE_TIMEOUT_MS)
+ 
+     proc.once('error', (error) => recordFailure(error))
++    proc.stdout.on('error', recordFailure)
++    proc.stderr.on('error', recordFailure)
+     proc.stdin.on('error', (error) => {
+       // EPIPE after an early process failure will be surfaced via stderr/exit code.
+       if ((error as NodeJS.ErrnoException).code !== 'EPIPE') {
+         recordFailure(error)
+       }
+     })
+-    proc.stdout.on('data', (chunk: Buffer) => {
+-      stdoutBytes += chunk.length
+-      if (stdoutBytes > MAX_OUTPUT_BYTES) {
+-        recordFailure(new Error(`tavro-rust usage (${provider}) output exceeded 256 MiB.`))
+-        return
+-      }
+-      stdoutChunks.push(chunk)
+-    })
++    proc.stdout.on('data', receive)
+     proc.stderr.on('data', (chunk: Buffer) => {
+-      if (stderrChunks.reduce((sum, item) => sum + item.length, 0) < 8192) {
+-        stderrChunks.push(chunk)
++      if (stderr.length < MAX_STDERR_BYTES) {
++        stderr = Buffer.concat([stderr, chunk.subarray(0, MAX_STDERR_BYTES - stderr.length)])
+       }
+     })
+     proc.once('close', (code, signal) => {
++      exited = true
+       if (timeout) {
+         clearTimeout(timeout)
+         timeout = null
+       }
+-      exitResolve?.(code, signal)
++      if (!closed || code !== 0 || signal !== null) {
++        recordFailure(
++          new Error(
++            `tavro-rust usage (${provider}/${projection}) ${closed ? 'failed' : 'exited before input ended'} (${code ?? signal}): ${stderr.toString('utf8').trim()}`
++          )
++        )
++      }
++      exitResolve?.()
+     })
+     return proc
+   }
+ 
+-  function add(event: TEvent): void {
++  async function writeFrame(frame: string | Buffer): Promise<void> {
+     if (closed) {
+       throw new Error('Cannot add usage events after finalization or abort')
+     }
+     if (failure) {
+-      return
++      throw failure
++    }
++    try {
++      if (Buffer.byteLength(frame) > MAX_EVENT_BYTES) {
++        throw new Error('Rust usage event exceeds 8 MiB.')
++      }
++      const proc = ensureStarted()
++      if (!proc.stdin.write(frame)) {
++        await once(proc.stdin, 'drain', { signal: stopped.signal })
++      }
++      if (failure) {
++        throw failure
++      }
++    } catch (error) {
++      recordFailure(error instanceof Error ? error : new Error(String(error)))
++      throw failure
+     }
+-    const proc = ensureStarted()
+-    proc.stdin.write(`${JSON.stringify(event)}\n`)
+   }
+ 
+-  function abort(): void {
+-    if (closed) {
+-      return
++  async function add(event: TEvent): Promise<void> {
++    if (pendingBatch) {
++      throw new Error('Cannot add usage events while a raw batch is pending.')
++    }
++    await writeFrame(`${JSON.stringify(event)}\n`)
++  }
++
++  async function parseCodexBatch(
++    lines: readonly Buffer[],
++    context: object,
++    partialTail: boolean
++  ): Promise<unknown> {
++    if (provider !== 'codex' || !options.rawCodexRecords || pendingBatch || closed || failure) {
++      throw failure ?? new Error('Rust Codex batch parser is unavailable or busy.')
++    }
++    if (lines.length === 0 || lines.length > 2048 || lines.some((line) => line.includes(10))) {
++      throw new Error('Rust Codex batch requires 1..2048 JSONL rows without embedded newlines.')
++    }
++    const header = `@codex ${JSON.stringify({ context, count: lines.length, partialTail })}\n`
++    const newline = Buffer.from('\n')
++    const body = Buffer.concat(lines.flatMap((line) => [line, newline]))
++    if (Buffer.byteLength(header) > MAX_EVENT_BYTES || Buffer.byteLength(body) > MAX_EVENT_BYTES) {
++      throw new Error('Rust Codex batch exceeds 8 MiB.')
++    }
++    const response = new Promise<unknown>((resolve, reject) => {
++      pendingBatch = { resolve, reject }
++    })
++    const send = async (): Promise<void> => {
++      await writeFrame(header)
++      await writeFrame(body)
++    }
++    const [, result] = await Promise.all([send(), response])
++    return result
++  }
++
++  async function attributeCodexRecords(
++    attributions: readonly (UsageEventAttribution & { index: number })[]
++  ): Promise<void> {
++    if (provider !== 'codex' || !options.rawCodexRecords || pendingBatch) {
++      throw new Error('Rust Codex attribution is unavailable or a batch is pending.')
++    }
++    let frames: string[] = []
++    let bytes = 0
++    for (const { index, day, projectKey, projectLabel, repoId, worktreeId } of attributions) {
++      const frame = `@attribute ${JSON.stringify({ index, day, projectKey, projectLabel, repoId, worktreeId })}\n`
++      const size = Buffer.byteLength(frame)
++      if (bytes > 0 && bytes + size > MAX_EVENT_BYTES) {
++        await writeFrame(frames.join(''))
++        frames = []
++        bytes = 0
++      }
++      frames.push(frame)
++      bytes += size
++    }
++    if (frames.length > 0) {
++      await writeFrame(frames.join(''))
++    }
++  }
++
++  async function abort(): Promise<void> {
++    if (!exited) {
++      recordFailure(new Error('Rust usage aggregation aborted.'))
+     }
+     closed = true
+-    killChild()
+-    stdoutChunks = []
+-    stderrChunks = []
++    await exitPromise
++    output.clear()
++    stderr = Buffer.alloc(0)
+   }
+ 
+   function finalize(): Promise<UsageEventAggregationResult<TMetric>> {
+     if (donePromise) {
+       return donePromise
+     }
++    if (pendingBatch) {
++      recordFailure(new Error('Cannot finalize Rust usage while a raw batch is pending.'))
++    }
+     closed = true
+     if (!child) {
+-      donePromise = Promise.resolve({ sessions: [], dailyAggregates: [] })
++      donePromise = failure
++        ? Promise.reject(failure)
++        : Promise.resolve({ sessions: [], dailyAggregates: [] })
+       return donePromise
+     }
+-    const proc = child
+-    const waitExit = exitPromise!
+-    proc.stdin.end()
+-    donePromise = waitExit.then(({ code, signal }) => {
++    if (!failure) {
++      child.stdin.end()
++    }
++    donePromise = exitPromise!.then(() => {
+       if (failure) {
+         throw failure
+       }
+-      if (code !== 0 || signal !== null) {
+-        const stderr = Buffer.concat(stderrChunks).toString('utf8').trim()
+-        throw new Error(
+-          `tavro-rust usage (${provider}/${projection}) failed (${code ?? signal}): ${stderr}`
+-        )
++      const raw = output.take()
++      stderr = Buffer.alloc(0)
++      const result: UsageEventAggregationResult<TMetric> | null = JSON.parse(raw)
++      if (!result || !Array.isArray(result.sessions) || !Array.isArray(result.dailyAggregates)) {
++        throw new Error('Invalid Rust usage aggregation response.')
+       }
+-      const raw = Buffer.concat(stdoutChunks, stdoutBytes).toString('utf8')
+-      stdoutChunks = []
+-      stderrChunks = []
+-      return JSON.parse(raw) as UsageEventAggregationResult<TMetric>
++      return result
+     })
+     return donePromise
+   }
+ 
+-  return { add, finalize, abort }
++  return { add, parseCodexBatch, attributeCodexRecords, finalize, abort }
+ }
+ 
+ export async function aggregateUsageEventsWithRust<
+@@ -196,18 +303,18 @@ export async function aggregateUsageEventsWithRust<
+   TMetric extends object
+ >(
+   provider: RustUsageProvider,
+-  events: Iterable<TEvent>,
++  events: Iterable<TEvent> | AsyncIterable<TEvent>,
+   projection: RustUsageProjection = 'retained',
+   options: RustUsageAggregationOptions = {}
+ ): Promise<UsageEventAggregationResult<TMetric>> {
+   const accumulator = createRustUsageAccumulator<TEvent, TMetric>(provider, projection, options)
+   try {
+-    for (const event of events) {
+-      accumulator.add(event)
++    for await (const event of events) {
++      await accumulator.add(event)
+     }
+     return await accumulator.finalize()
+   } catch (error) {
+-    accumulator.abort()
++    await accumulator.abort()
+     throw error
+   }
+ }
+diff --git a/src/main/usage/source-input/jsonl/jsonl-line-offsets.ts b/src/main/usage/source-input/jsonl/jsonl-line-offsets.ts
+index a4fd3d6ae..a45435034 100644
+--- a/src/main/usage/source-input/jsonl/jsonl-line-offsets.ts
++++ b/src/main/usage/source-input/jsonl/jsonl-line-offsets.ts
+@@ -20,6 +20,8 @@ function decodeLine(pieces: Buffer[]): string {
+   return raw.toString('utf-8', 0, end)
+ }
+ 
++export type JsonlRawLineAtOffset = Omit<JsonlLineAtOffset, 'line'> & { raw: Buffer }
++
+ async function* readJsonlChunks(
+   filePath: string,
+   startOffset: number,
+@@ -63,8 +65,30 @@ export async function* readJsonlLinesFromOffset(
+   reader?: Pick<JsonlFileReader, 'handle' | 'stats'> & {
+     onChunk?: JsonlFileReader['onChunk']
+     prepareRead?: JsonlFileReader['prepareRead']
+-  }
++  },
++  maxLineBytes = Number.POSITIVE_INFINITY
+ ): AsyncGenerator<JsonlLineAtOffset> {
++  for await (const rows of readJsonlRawBatchesFromOffset(
++    filePath,
++    startOffset,
++    reader,
++    maxLineBytes
++  )) {
++    for (const { raw, endOffset, terminated } of rows) {
++      yield { line: decodeLine([raw]), endOffset, terminated }
++    }
++  }
++}
++
++export async function* readJsonlRawBatchesFromOffset(
++  filePath: string,
++  startOffset: number,
++  reader?: Pick<JsonlFileReader, 'handle' | 'stats'> & {
++    onChunk?: JsonlFileReader['onChunk']
++    prepareRead?: JsonlFileReader['prepareRead']
++  },
++  maxLineBytes = Number.POSITIVE_INFINITY
++): AsyncGenerator<JsonlRawLineAtOffset[]> {
+   await reader?.prepareRead?.(startOffset)
+   if (reader && reader.stats.size <= startOffset) {
+     return
+@@ -75,6 +99,7 @@ export async function* readJsonlLinesFromOffset(
+ 
+   for await (const chunk of readJsonlChunks(filePath, startOffset, reader)) {
+     reader?.onChunk?.(chunk)
++    const rows: JsonlRawLineAtOffset[] = []
+     let searchFrom = 0
+     for (;;) {
+       const lineFeedIndex = chunk.indexOf(LINE_FEED, searchFrom)
+@@ -84,21 +109,36 @@ export async function* readJsonlLinesFromOffset(
+       const segment = chunk.subarray(searchFrom, lineFeedIndex)
+       pending.push(segment)
+       pendingBytes += segment.length
++      if (pendingBytes + 1 > maxLineBytes) {
++        throw new Error(`JSONL row exceeds the ${maxLineBytes} byte limit.`)
++      }
+       endOffset += pendingBytes + 1
+-      const line = decodeLine(pending)
++      const raw = pending.length === 1 ? pending[0] : Buffer.concat(pending)
+       pending.length = 0
+       pendingBytes = 0
+       searchFrom = lineFeedIndex + 1
+-      yield { line, endOffset, terminated: true }
++      rows.push({ raw, endOffset, terminated: true })
+     }
+     if (searchFrom < chunk.length) {
+       const remainder = chunk.subarray(searchFrom)
+       pending.push(remainder)
+       pendingBytes += remainder.length
++      if (pendingBytes + 1 > maxLineBytes) {
++        throw new Error(`JSONL row exceeds the ${maxLineBytes} byte limit.`)
++      }
++    }
++    if (rows.length > 0) {
++      yield rows
+     }
+   }
+ 
+   if (pendingBytes > 0) {
+-    yield { line: decodeLine(pending), endOffset: endOffset + pendingBytes, terminated: false }
++    yield [
++      {
++        raw: pending.length === 1 ? pending[0] : Buffer.concat(pending),
++        endOffset: endOffset + pendingBytes,
++        terminated: false
++      }
++    ]
+   }
+ }
+diff --git a/native/tavro-rust/crates/tavro-usage/src/codex_json.rs b/native/tavro-rust/crates/tavro-usage/src/codex_json.rs
+new file mode 100644
+index 000000000..87e84258e
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/src/codex_json.rs
+@@ -0,0 +1,80 @@
++use serde::{
++    Deserialize, Deserializer,
++    de::{MapAccess, Visitor},
++};
++use serde_json::value::RawValue;
++use std::{borrow::Cow, fmt};
++
++// Borrow nested records so unrelated transcript text is never materialized as a JSON tree.
++#[derive(Default)]
++pub(crate) struct Object<'a>(Vec<(Key<'a>, &'a RawValue)>);
++
++struct Key<'a>(Cow<'a, str>);
++
++impl<'de> Deserialize<'de> for Key<'de> {
++    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
++        struct Name;
++        impl<'de> Visitor<'de> for Name {
++            type Value = Key<'de>;
++            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++                f.write_str("a field name")
++            }
++            fn visit_borrowed_str<E>(self, value: &'de str) -> Result<Self::Value, E> {
++                Ok(Key(Cow::Borrowed(value)))
++            }
++            fn visit_str<E>(self, value: &str) -> Result<Self::Value, E> {
++                Ok(Key(Cow::Owned(value.into())))
++            }
++            fn visit_string<E>(self, value: String) -> Result<Self::Value, E> {
++                Ok(Key(Cow::Owned(value)))
++            }
++        }
++        deserializer.deserialize_str(Name)
++    }
++}
++
++impl<'a> Object<'a> {
++    pub(crate) fn get(&self, key: &str) -> Option<&&'a RawValue> {
++        self.0
++            .iter()
++            .rev()
++            .find(|(field, _)| field.0 == key)
++            .map(|(_, value)| value)
++    }
++}
++
++impl<'de> Deserialize<'de> for Object<'de> {
++    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
++        struct Fields;
++        impl<'de> Visitor<'de> for Fields {
++            type Value = Object<'de>;
++            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++                f.write_str("an object")
++            }
++            fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<Self::Value, M::Error> {
++                let mut fields = Vec::with_capacity(6);
++                while let Some(pair) = map.next_entry()? {
++                    fields.push(pair);
++                }
++                Ok(Object(fields))
++            }
++        }
++        deserializer.deserialize_map(Fields)
++    }
++}
++
++pub(crate) fn object<'a>(value: Option<&&'a RawValue>) -> Option<Object<'a>> {
++    serde_json::from_str(value?.get()).ok()
++}
++
++pub(crate) fn string(value: Option<&&RawValue>) -> Option<String> {
++    serde_json::from_str(value?.get()).ok()
++}
++
++pub(crate) fn trimmed(value: Option<&&RawValue>) -> Option<String> {
++    let value = string(value)?;
++    let text = value.trim_matches(|c: char| {
++        matches!(c, '\u{0009}'..='\u{000d}' | '\u{0020}' | '\u{00a0}' | '\u{1680}' | '\u{2000}'..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}')
++    });
++    (!text.is_empty()).then(|| text.to_owned())
++}
+diff --git a/native/tavro-rust/crates/tavro-usage/src/codex_input.rs b/native/tavro-rust/crates/tavro-usage/src/codex_input.rs
+new file mode 100644
+index 000000000..03ed50f83
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/src/codex_input.rs
+@@ -0,0 +1,193 @@
++use crate::{
++    Aggregation, Event, Projection, Provider, UsageError, aggregate,
++    codex_record::{CodexContext, CodexEvent, parse_codex_record},
++    event::RawField,
++    jsonl::read_records,
++};
++use serde::{Deserialize, Serialize};
++use std::io::{BufRead, Write};
++
++const BATCH_PREFIX: &[u8] = b"@codex ";
++const MAX_BATCH_LINES: usize = 2048;
++const MAX_BATCH_BYTES: usize = 8 * 1024 * 1024;
++const MAX_RESULT_BYTES: usize = 16 * 1024 * 1024;
++
++#[derive(Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++struct Header {
++    context: CodexContext,
++    count: usize,
++    partial_tail: bool,
++}
++
++#[derive(Serialize)]
++#[serde(rename_all = "camelCase")]
++struct ParsedRow {
++    index: usize,
++    event_key: String,
++    timestamp: String,
++    cwd: Option<String>,
++}
++
++#[derive(Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++struct Attribution {
++    index: usize,
++    day: String,
++    project_key: String,
++    project_label: String,
++    repo_id: Option<String>,
++    worktree_id: Option<String>,
++}
++
++#[derive(Serialize)]
++#[serde(rename_all = "camelCase")]
++struct Batch {
++    kind: &'static str,
++    context: CodexContext,
++    tail_context: Option<CodexContext>,
++    events: Vec<ParsedRow>,
++    #[serde(skip)]
++    header_count: usize,
++    #[serde(skip)]
++    partial_tail: bool,
++    #[serde(skip)]
++    count: usize,
++    #[serde(skip)]
++    input_bytes: usize,
++    #[serde(skip)]
++    result_bytes: usize,
++}
++
++struct Decoder<W> {
++    output: W,
++    batch: Option<Batch>,
++    parsed: Vec<Option<CodexEvent>>,
++}
++
++impl<W: Write> Decoder<W> {
++    fn parse(&mut self, line: usize, bytes: &[u8]) -> Result<Option<Event>, UsageError> {
++        let invalid = |message: String| UsageError::InvalidLine { line, message };
++        if let Some(batch) = &mut self.batch {
++            if !bytes.ends_with(b"\n") {
++                return Err(invalid("truncated Codex batch frame".into()));
++            }
++            batch.input_bytes += bytes.len();
++            if batch.input_bytes > MAX_BATCH_BYTES {
++                return Err(invalid("Codex batch exceeds 8 MiB".into()));
++            }
++            if batch.partial_tail && batch.count + 1 == batch.header_count {
++                batch.tail_context = Some(batch.context.clone());
++            }
++            if let Some(event) = parse_codex_record(bytes, &mut batch.context) {
++                batch.result_bytes += event.session_id.len()
++                    + event.timestamp.len()
++                    + event.event_key.len()
++                    + event.cwd.as_ref().map_or(0, String::len)
++                    + event.model.as_ref().map_or(0, String::len)
++                    + 512;
++                if batch.result_bytes > MAX_RESULT_BYTES {
++                    return Err(invalid("Codex batch result exceeds 16 MiB".into()));
++                }
++                batch.events.push(ParsedRow {
++                    index: batch.count,
++                    event_key: event.event_key.clone(),
++                    timestamp: event.timestamp.clone(),
++                    cwd: event.cwd.clone(),
++                });
++                self.parsed.push(Some(event));
++            } else {
++                self.parsed.push(None);
++            }
++            batch.count += 1;
++            if batch.count == batch.header_count {
++                serde_json::to_writer(&mut self.output, batch)
++                    .map_err(|e| invalid(e.to_string()))?;
++                writeln!(self.output)?;
++                self.output.flush()?;
++                self.batch = None;
++            }
++            return Ok(None);
++        }
++        if let Some(header) = bytes.strip_prefix(BATCH_PREFIX) {
++            let header: Header =
++                serde_json::from_slice(header).map_err(|e| invalid(e.to_string()))?;
++            if header.count == 0 || header.count > MAX_BATCH_LINES {
++                return Err(invalid("Codex batch requires 1..2048 rows".into()));
++            }
++            self.parsed.clear();
++            self.batch = Some(Batch {
++                kind: "codexBatch",
++                context: header.context,
++                tail_context: None,
++                events: Vec::new(),
++                header_count: header.count,
++                partial_tail: header.partial_tail,
++                count: 0,
++                input_bytes: 0,
++                result_bytes: 0,
++            });
++            return Ok(None);
++        }
++        if let Some(raw) = bytes.strip_prefix(b"@attribute ") {
++            let attribution: Attribution =
++                serde_json::from_slice(raw).map_err(|e| invalid(e.to_string()))?;
++            let event = self
++                .parsed
++                .get_mut(attribution.index)
++                .and_then(Option::take)
++                .ok_or_else(|| invalid("unknown or already attributed Codex record".into()))?;
++            return Ok(Some(Event {
++                session_id: event.session_id,
++                timestamp: event.timestamp,
++                model: event.model,
++                day: attribution.day,
++                project_key: attribution.project_key,
++                project_label: attribution.project_label,
++                repo_id: attribution.repo_id,
++                worktree_id: attribution.worktree_id,
++                input_tokens: event.tokens.input_tokens,
++                cached_input_tokens: event.tokens.cached_input_tokens,
++                output_tokens: event.tokens.output_tokens,
++                reasoning_output_tokens: event.tokens.reasoning_output_tokens,
++                total_tokens: event.tokens.total_tokens,
++                time_precision: None,
++                has_inferred_pricing: RawField::Bool(event.has_inferred_pricing),
++                long_context_input_tokens: RawField::Number(event.long_context_input_tokens),
++                long_context_cached_input_tokens: RawField::Number(
++                    event.long_context_cached_input_tokens,
++                ),
++                long_context_output_tokens: RawField::Number(event.long_context_output_tokens),
++                estimated_cost_usd: RawField::Missing,
++                cache_write_input_tokens: RawField::Missing,
++            }));
++        }
++        let event: Event = serde_json::from_slice(bytes).map_err(|e| invalid(e.to_string()))?;
++        event.validate()?;
++        Ok(Some(event))
++    }
++}
++
++/// Raw batches and attributed events share the same process and aggregation state.
++pub fn aggregate_codex_records<R: BufRead, W: Write>(
++    reader: R,
++    output: W,
++    projection: Projection,
++    now_ms: i64,
++    locale: &str,
++) -> Result<Aggregation, UsageError> {
++    let mut decoder = Decoder {
++        output,
++        batch: None,
++        parsed: Vec::new(),
++    };
++    let events = read_records(reader, |line, bytes| decoder.parse(line, bytes))
++        .filter_map(Result::transpose);
++    let result = aggregate(events, Provider::Codex, projection, now_ms, locale)?;
++    if decoder.batch.is_some() {
++        return Err(UsageError::InvalidEvent(
++            "Codex input ended inside a batch".into(),
++        ));
++    }
++    Ok(result)
++}
+diff --git a/native/tavro-rust/crates/tavro-usage/src/codex_delta.rs b/native/tavro-rust/crates/tavro-usage/src/codex_delta.rs
+new file mode 100644
+index 000000000..3f316cdea
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/src/codex_delta.rs
+@@ -0,0 +1,162 @@
++use crate::codex_json::object;
++use serde::{Deserialize, Serialize};
++use serde_json::value::RawValue;
++
++#[derive(Debug, Clone, Copy, Default, Deserialize, Serialize, PartialEq)]
++#[serde(rename_all = "camelCase")]
++pub struct RawUsage {
++    pub input_tokens: f64,
++    pub cached_input_tokens: f64,
++    pub output_tokens: f64,
++    pub reasoning_output_tokens: f64,
++    pub total_tokens: f64,
++}
++
++impl RawUsage {
++    pub(crate) fn normalize(value: Option<&&RawValue>) -> Option<Self> {
++        let value = value?;
++        if !value.get().starts_with(['{', '[']) {
++            return None;
++        }
++        let fields = object(Some(value)).unwrap_or_default();
++        let number = |field: Option<&&RawValue>| {
++            field
++                .and_then(|v| v.get().parse::<f64>().ok())
++                .filter(|n| n.is_finite())
++                .unwrap_or(0.0)
++        };
++        let input = number(fields.get("input_tokens"));
++        let output = number(fields.get("output_tokens"));
++        let total = number(fields.get("total_tokens"));
++        let cached = if fields
++            .get("cached_input_tokens")
++            .is_none_or(|v| v.get() == "null")
++        {
++            fields.get("cache_read_input_tokens")
++        } else {
++            fields.get("cached_input_tokens")
++        };
++        Some(Self {
++            input_tokens: input,
++            cached_input_tokens: number(cached),
++            output_tokens: output,
++            reasoning_output_tokens: number(fields.get("reasoning_output_tokens")),
++            total_tokens: if total > 0.0 { total } else { input + output },
++        })
++    }
++
++    fn counters(self) -> [f64; 4] {
++        [
++            self.input_tokens,
++            self.cached_input_tokens,
++            self.output_tokens,
++            self.reasoning_output_tokens,
++        ]
++    }
++
++    fn magnitude(self) -> f64 {
++        self.counters().iter().sum()
++    }
++
++    fn monotonic(self, previous: Self) -> bool {
++        self.counters()
++            .iter()
++            .zip(previous.counters())
++            .all(|(a, b)| *a >= b)
++    }
++
++    fn combine(self, other: Self, op: impl Fn(f64, f64) -> f64) -> Self {
++        Self {
++            input_tokens: op(self.input_tokens, other.input_tokens),
++            cached_input_tokens: op(self.cached_input_tokens, other.cached_input_tokens),
++            output_tokens: op(self.output_tokens, other.output_tokens),
++            reasoning_output_tokens: op(
++                self.reasoning_output_tokens,
++                other.reasoning_output_tokens,
++            ),
++            total_tokens: op(self.total_tokens, other.total_tokens),
++        }
++    }
++
++    pub(crate) fn is_zero(self) -> bool {
++        self.counters().iter().all(|n| *n == 0.0) && self.total_tokens == 0.0
++    }
++
++    pub(crate) fn tuple(self) -> String {
++        [
++            self.input_tokens,
++            self.cached_input_tokens,
++            self.output_tokens,
++            self.reasoning_output_tokens,
++            self.total_tokens,
++        ]
++        .map(js_number)
++        .join(",")
++    }
++}
++
++// JS uses decimal notation in [1e-6, 1e21) and an explicit '+' for positive exponents.
++fn js_number(value: f64) -> String {
++    if value == 0.0 {
++        return "0".into();
++    }
++    if !value.is_finite() {
++        return value.to_string().replace("inf", "Infinity");
++    }
++    if (1e-6..1e21).contains(&value.abs()) {
++        value.to_string()
++    } else {
++        let text = format!("{value:e}");
++        let (mantissa, exponent) = text.split_once('e').expect("scientific notation");
++        let exponent: i32 = exponent.parse().expect("numeric exponent");
++        format!("{mantissa}e{exponent:+}")
++    }
++}
++
++pub(crate) enum Resolution {
++    Event {
++        delta: RawUsage,
++        next: Option<RawUsage>,
++    },
++    Baseline(RawUsage),
++}
++
++pub(crate) fn resolve(
++    total: Option<RawUsage>,
++    last: Option<RawUsage>,
++    previous: Option<RawUsage>,
++) -> Option<Resolution> {
++    if let (Some(total), Some(previous)) = (total, previous) {
++        // totalTokens is deliberately excluded: providers can revise this derived field.
++        if total.counters() == previous.counters() {
++            return None;
++        }
++        if !total.monotonic(previous) {
++            if let Some(last) = last {
++                let (current, prior, increment) =
++                    (total.magnitude(), previous.magnitude(), last.magnitude());
++                if prior > 0.0
++                    && current > 0.0
++                    && increment > 0.0
++                    && (current * 100.0 >= prior * 98.0 || current + increment * 2.0 >= prior)
++                {
++                    return None;
++                }
++            } else {
++                return Some(Resolution::Baseline(total));
++            }
++        }
++    }
++    let (delta, next) = match (total, last, previous) {
++        (Some(total), Some(last), _) => (last, Some(total)),
++        (Some(total), None, Some(previous)) => (
++            total.combine(previous, |a, b| (a - b).max(0.0)),
++            Some(total),
++        ),
++        (Some(total), None, None) => (total, Some(total)),
++        (None, Some(last), Some(previous)) => (last, Some(previous.combine(last, |a, b| a + b))),
++        (None, Some(last), None) => (last, None),
++        _ => return None,
++    };
++    Some(Resolution::Event { delta, next })
++}
+diff --git a/native/tavro-rust/crates/tavro-usage/src/codex_record.rs b/native/tavro-rust/crates/tavro-usage/src/codex_record.rs
+new file mode 100644
+index 000000000..41fae1469
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/src/codex_record.rs
+@@ -0,0 +1,153 @@
++use crate::codex_delta::{RawUsage, Resolution, resolve};
++use crate::codex_json::{Object, object, string, trimmed};
++use serde::{Deserialize, Deserializer, Serialize};
++
++const LONG_CONTEXT_THRESHOLD: f64 = 272_000.0;
++
++#[derive(Debug, Clone, Deserialize, Serialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub struct CodexContext {
++    pub session_id: String,
++    pub session_cwd: Option<String>,
++    pub current_cwd: Option<String>,
++    pub current_model: Option<String>,
++    #[serde(
++        default,
++        deserialize_with = "present_turn_id",
++        skip_serializing_if = "Option::is_none"
++    )]
++    pub current_turn_id: Option<Option<String>>,
++    pub previous_totals: Option<RawUsage>,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub total_only_baseline_pending: Option<bool>,
++}
++
++#[derive(Debug, Serialize)]
++#[serde(rename_all = "camelCase")]
++pub struct CodexEvent {
++    pub session_id: String,
++    pub timestamp: String,
++    pub event_key: String,
++    pub cwd: Option<String>,
++    pub model: Option<String>,
++    pub has_inferred_pricing: bool,
++    #[serde(flatten)]
++    pub tokens: RawUsage,
++    pub long_context_input_tokens: f64,
++    pub long_context_cached_input_tokens: f64,
++    pub long_context_output_tokens: f64,
++}
++
++fn present_turn_id<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Option<String>>, D::Error> {
++    Option::<String>::deserialize(d).map(Some)
++}
++
++fn model(value: &Object<'_>, info: Option<&Object<'_>>) -> Option<String> {
++    trimmed(value.get("model"))
++        .or_else(|| trimmed(value.get("model_name")))
++        .or_else(|| {
++            let info = info?;
++            trimmed(info.get("model"))
++                .or_else(|| trimmed(info.get("model_name")))
++                .or_else(|| trimmed(object(info.get("metadata"))?.get("model")))
++        })
++        .or_else(|| trimmed(object(value.get("metadata"))?.get("model")))
++}
++
++pub fn parse_codex_record(line: &[u8], context: &mut CodexContext) -> Option<CodexEvent> {
++    let decoded = String::from_utf8_lossy(line);
++    let record: Object<'_> = serde_json::from_str(&decoded).ok()?;
++    let kind = string(record.get("type"))?;
++    if !matches!(kind.as_str(), "session_meta" | "turn_context" | "event_msg") {
++        return None;
++    }
++    let raw_payload = record.get("payload")?;
++    if matches!(raw_payload.get(), "null" | "false" | "0" | "\"\"") {
++        return None;
++    }
++    let payload = object(Some(raw_payload)).unwrap_or_default();
++    match kind.as_str() {
++        "session_meta" => {
++            context.session_id =
++                trimmed(payload.get("id")).unwrap_or_else(|| context.session_id.clone());
++            context.session_cwd = trimmed(payload.get("cwd"));
++            if context.current_cwd.as_ref().is_none_or(|s| s.is_empty())
++                && context.session_cwd.is_some()
++            {
++                context.current_cwd.clone_from(&context.session_cwd);
++            }
++            return None;
++        }
++        "turn_context" => {
++            context.current_turn_id = Some(trimmed(payload.get("turn_id")));
++            context.current_cwd = trimmed(payload.get("cwd"))
++                .or_else(|| context.current_cwd.clone())
++                .or_else(|| context.session_cwd.clone());
++            context.current_model = model(&payload, object(payload.get("info")).as_ref())
++                .or_else(|| context.current_model.clone());
++            return None;
++        }
++        "event_msg" if string(payload.get("type")).as_deref() == Some("token_count") => {}
++        _ => return None,
++    }
++    let timestamp = string(record.get("timestamp")).filter(|s| !s.is_empty())?;
++    let info = payload.get("info")?;
++    if !info.get().starts_with(['{', '[']) {
++        return None;
++    }
++    let info = object(Some(info)).unwrap_or_default();
++    let total = RawUsage::normalize(info.get("total_token_usage"));
++    let last = RawUsage::normalize(info.get("last_token_usage"));
++    if context.total_only_baseline_pending == Some(true) {
++        context.total_only_baseline_pending = Some(false);
++        if total.is_some() && last.is_none() && context.previous_totals.is_none() {
++            context.previous_totals = total;
++            return None;
++        }
++    }
++    let (mut delta, next) = match resolve(total, last, context.previous_totals)? {
++        Resolution::Baseline(next) => {
++            context.previous_totals = Some(next);
++            return None;
++        }
++        Resolution::Event { delta, next } => (delta, next),
++    };
++    delta.cached_input_tokens = delta.cached_input_tokens.min(delta.input_tokens);
++    if delta.is_zero() {
++        return None;
++    }
++    context.previous_totals = next;
++    let long = last.is_some() && delta.input_tokens > LONG_CONTEXT_THRESHOLD;
++    let model = model(&payload, Some(&info)).or_else(|| context.current_model.clone());
++    let identity = if total.is_some() {
++        context
++            .current_turn_id
++            .as_ref()
++            .and_then(|s| s.as_deref())
++            .filter(|s| !s.is_empty())
++            .unwrap_or(&timestamp)
++    } else {
++        &timestamp
++    };
++    let event_key = format!(
++        "{}|{}|{}",
++        identity,
++        total.map(RawUsage::tuple).unwrap_or_default(),
++        last.map(RawUsage::tuple).unwrap_or_default()
++    );
++    Some(CodexEvent {
++        session_id: context.session_id.clone(),
++        timestamp,
++        event_key,
++        cwd: context
++            .current_cwd
++            .clone()
++            .or_else(|| context.session_cwd.clone()),
++        has_inferred_pricing: model.is_none(),
++        model,
++        tokens: delta,
++        long_context_input_tokens: if long { delta.input_tokens } else { 0.0 },
++        long_context_cached_input_tokens: if long { delta.cached_input_tokens } else { 0.0 },
++        long_context_output_tokens: if long { delta.output_tokens } else { 0.0 },
++    })
++}
+diff --git a/native/tavro-rust/crates/tavro-usage/tests/codex_records.rs b/native/tavro-rust/crates/tavro-usage/tests/codex_records.rs
+new file mode 100644
+index 000000000..05cfff924
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/tests/codex_records.rs
+@@ -0,0 +1,76 @@
++use serde_json::{Value, json};
++use std::io::Cursor;
++use tavro_usage::{CodexContext, Projection, aggregate_codex_records, parse_codex_record};
++
++fn compare(actual: &Value, expected: &Value, path: &str) {
++    match (actual, expected) {
++        (Value::Number(a), Value::Number(b)) => assert_eq!(a.as_f64(), b.as_f64(), "{path}"),
++        (Value::Object(a), Value::Object(b)) => {
++            assert_eq!(a.len(), b.len(), "{path}: keys {a:?} != {b:?}");
++            for (key, value) in b {
++                compare(&a[key], value, &format!("{path}.{key}"));
++            }
++        }
++        (Value::Array(a), Value::Array(b)) => {
++            assert_eq!(a.len(), b.len(), "{path}");
++            for (index, (a, b)) in a.iter().zip(b).enumerate() {
++                compare(a, b, &format!("{path}[{index}]"));
++            }
++        }
++        _ => assert_eq!(actual, expected, "{path}"),
++    }
++}
++
++#[test]
++fn raw_records_match_frozen_typescript_events_and_every_context_transition() {
++    let cases: Value = serde_json::from_str(include_str!("fixtures/codex-records.json")).unwrap();
++    for case in cases.as_array().unwrap() {
++        let mut context: CodexContext = serde_json::from_value(case["initial"].clone()).unwrap();
++        for (index, step) in case["steps"].as_array().unwrap().iter().enumerate() {
++            let label = format!("{} step {index}", case["name"]);
++            let event = parse_codex_record(step["line"].as_str().unwrap().as_bytes(), &mut context);
++            compare(
++                &serde_json::to_value(event).unwrap(),
++                &step["event"],
++                &label,
++            );
++            compare(
++                &serde_json::to_value(&context).unwrap(),
++                &step["context"],
++                &label,
++            );
++            // Every batch can resume from exactly the serialized checkpoint.
++            context = serde_json::from_value(serde_json::to_value(&context).unwrap()).unwrap();
++        }
++    }
++}
++
++fn header(count: usize) -> String {
++    format!(
++        "@codex {}\n",
++        json!({"context": {"sessionId":"a", "sessionCwd":null, "currentCwd":null,"currentModel":null,"previousTotals":null}, "count":count,"partialTail":false})
++    )
++}
++
++#[test]
++fn truncated_batches_and_reused_record_indices_cannot_return_success() {
++    let row = "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:00Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":3}}}}\n";
++    let attribution = "@attribute {\"index\":0,\"day\":\"2026-12-07\",\"projectKey\":\"p\",\"projectLabel\":\"p\",\"repoId\":null,\"worktreeId\":null}\n";
++    for input in [
++        header(1),
++        format!("{}{row}", header(2)),
++        format!("{}{}", header(1), row.trim_end()),
++        format!("{}{row}{attribution}{attribution}", header(1)),
++    ] {
++        assert!(
++            aggregate_codex_records(
++                Cursor::new(input),
++                Vec::new(),
++                Projection::Retained,
++                0,
++                "en-US"
++            )
++            .is_err()
++        );
++    }
++}
+diff --git a/native/tavro-rust/crates/tavro-usage/tests/fixtures/codex-records.json b/native/tavro-rust/crates/tavro-usage/tests/fixtures/codex-records.json
+new file mode 100644
+index 000000000..29946f825
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/tests/fixtures/codex-records.json
+@@ -0,0 +1,1330 @@
++[
++  {
++    "name": "totals-resets-stale-and-last-only",
++    "initial": {
++      "sessionId": "file-session",
++      "sessionCwd": null,
++      "currentCwd": null,
++      "currentModel": null,
++      "previousTotals": null
++    },
++    "steps": [
++      {
++        "line": "{broken",
++        "event": null,
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": null
++        }
++      },
++      {
++        "line": "{}",
++        "event": null,
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": null
++        }
++      },
++      {
++        "line": "{\"type\":\"session_meta\",\"payload\":{\"id\":\" fork-session \",\"cwd\":\"﻿ /workspace/项目 　\"}}",
++        "event": null,
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "/workspace/项目",
++          "currentModel": null,
++          "previousTotals": null
++        }
++      },
++      {
++        "line": "{\"type\":\"turn_context\",\"payload\":{\"turn_id\":\"turn-a\",\"model_name\":\"gpt-test\"}}",
++        "event": null,
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "/workspace/项目",
++          "currentModel": "gpt-test",
++          "previousTotals": null,
++          "currentTurnId": "turn-a"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:00Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":100,\"cached_input_tokens\":20,\"output_tokens\":10,\"reasoning_output_tokens\":3},\"last_token_usage\":null}}}",
++        "event": {
++          "sessionId": "fork-session",
++          "timestamp": "2026-12-07T00:00:00Z",
++          "eventKey": "turn-a|100,20,10,3,110|",
++          "cwd": "/workspace/项目",
++          "model": "gpt-test",
++          "hasInferredPricing": false,
++          "inputTokens": 100,
++          "cachedInputTokens": 20,
++          "outputTokens": 10,
++          "reasoningOutputTokens": 3,
++          "totalTokens": 110,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "/workspace/项目",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 100,
++            "cachedInputTokens": 20,
++            "outputTokens": 10,
++            "reasoningOutputTokens": 3,
++            "totalTokens": 110
++          },
++          "currentTurnId": "turn-a"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:01Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":100,\"cached_input_tokens\":20,\"output_tokens\":10,\"reasoning_output_tokens\":3,\"total_tokens\":999},\"last_token_usage\":{\"input_tokens\":4,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0}}}}",
++        "event": null,
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "/workspace/项目",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 100,
++            "cachedInputTokens": 20,
++            "outputTokens": 10,
++            "reasoningOutputTokens": 3,
++            "totalTokens": 110
++          },
++          "currentTurnId": "turn-a"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:02Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":110,\"cached_input_tokens\":23,\"output_tokens\":14,\"reasoning_output_tokens\":4},\"last_token_usage\":{\"input_tokens\":10,\"cached_input_tokens\":3,\"output_tokens\":4,\"reasoning_output_tokens\":1}}}}",
++        "event": {
++          "sessionId": "fork-session",
++          "timestamp": "2026-12-07T00:00:02Z",
++          "eventKey": "turn-a|110,23,14,4,124|10,3,4,1,14",
++          "cwd": "/workspace/项目",
++          "model": "gpt-test",
++          "hasInferredPricing": false,
++          "inputTokens": 10,
++          "cachedInputTokens": 3,
++          "outputTokens": 4,
++          "reasoningOutputTokens": 1,
++          "totalTokens": 14,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "/workspace/项目",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 110,
++            "cachedInputTokens": 23,
++            "outputTokens": 14,
++            "reasoningOutputTokens": 4,
++            "totalTokens": 124
++          },
++          "currentTurnId": "turn-a"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:03Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":109,\"cached_input_tokens\":23,\"output_tokens\":14,\"reasoning_output_tokens\":4},\"last_token_usage\":{\"input_tokens\":2,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0}}}}",
++        "event": null,
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "/workspace/项目",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 110,
++            "cachedInputTokens": 23,
++            "outputTokens": 14,
++            "reasoningOutputTokens": 4,
++            "totalTokens": 124
++          },
++          "currentTurnId": "turn-a"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:04Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":40,\"cached_input_tokens\":2,\"output_tokens\":4,\"reasoning_output_tokens\":0},\"last_token_usage\":{\"input_tokens\":10,\"cached_input_tokens\":3,\"output_tokens\":4,\"reasoning_output_tokens\":1}}}}",
++        "event": {
++          "sessionId": "fork-session",
++          "timestamp": "2026-12-07T00:00:04Z",
++          "eventKey": "turn-a|40,2,4,0,44|10,3,4,1,14",
++          "cwd": "/workspace/项目",
++          "model": "gpt-test",
++          "hasInferredPricing": false,
++          "inputTokens": 10,
++          "cachedInputTokens": 3,
++          "outputTokens": 4,
++          "reasoningOutputTokens": 1,
++          "totalTokens": 14,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "/workspace/项目",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 40,
++            "cachedInputTokens": 2,
++            "outputTokens": 4,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 44
++          },
++          "currentTurnId": "turn-a"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:05Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":10,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
++        "event": null,
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "/workspace/项目",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 10,
++            "cachedInputTokens": 0,
++            "outputTokens": 0,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 10
++          },
++          "currentTurnId": "turn-a"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:06Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":16,\"cached_input_tokens\":1,\"output_tokens\":4,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
++        "event": {
++          "sessionId": "fork-session",
++          "timestamp": "2026-12-07T00:00:06Z",
++          "eventKey": "turn-a|16,1,4,0,20|",
++          "cwd": "/workspace/项目",
++          "model": "gpt-test",
++          "hasInferredPricing": false,
++          "inputTokens": 6,
++          "cachedInputTokens": 1,
++          "outputTokens": 4,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 10,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "/workspace/项目",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 16,
++            "cachedInputTokens": 1,
++            "outputTokens": 4,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 20
++          },
++          "currentTurnId": "turn-a"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:07Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":7,\"cached_input_tokens\":2,\"output_tokens\":2,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "fork-session",
++          "timestamp": "2026-12-07T00:00:07Z",
++          "eventKey": "2026-12-07T00:00:07Z||7,2,2,0,9",
++          "cwd": "/workspace/项目",
++          "model": "gpt-test",
++          "hasInferredPricing": false,
++          "inputTokens": 7,
++          "cachedInputTokens": 2,
++          "outputTokens": 2,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 9,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "/workspace/项目",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 23,
++            "cachedInputTokens": 3,
++            "outputTokens": 6,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 29
++          },
++          "currentTurnId": "turn-a"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:08Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":23,\"cached_input_tokens\":3,\"output_tokens\":6,\"reasoning_output_tokens\":0},\"last_token_usage\":{\"input_tokens\":7,\"cached_input_tokens\":2,\"output_tokens\":2,\"reasoning_output_tokens\":0}}}}",
++        "event": null,
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "/workspace/项目",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 23,
++            "cachedInputTokens": 3,
++            "outputTokens": 6,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 29
++          },
++          "currentTurnId": "turn-a"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:09Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":24,\"cached_input_tokens\":3,\"output_tokens\":6,\"reasoning_output_tokens\":0},\"last_token_usage\":{\"input_tokens\":0,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0}}}}",
++        "event": null,
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "/workspace/项目",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 23,
++            "cachedInputTokens": 3,
++            "outputTokens": 6,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 29
++          },
++          "currentTurnId": "turn-a"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:10Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":25,\"cached_input_tokens\":3,\"output_tokens\":6,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
++        "event": {
++          "sessionId": "fork-session",
++          "timestamp": "2026-12-07T00:00:10Z",
++          "eventKey": "turn-a|25,3,6,0,31|",
++          "cwd": "/workspace/项目",
++          "model": "gpt-test",
++          "hasInferredPricing": false,
++          "inputTokens": 2,
++          "cachedInputTokens": 0,
++          "outputTokens": 0,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 2,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "/workspace/项目",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 25,
++            "cachedInputTokens": 3,
++            "outputTokens": 6,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 31
++          },
++          "currentTurnId": "turn-a"
++        }
++      },
++      {
++        "line": "{\"type\":\"turn_context\",\"payload\":{\"cwd\":\"C:\\\\project\",\"model\":\" \"}}",
++        "event": null,
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "C:\\project",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 25,
++            "cachedInputTokens": 3,
++            "outputTokens": 6,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 31
++          },
++          "currentTurnId": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:11Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":272000,\"cached_input_tokens\":300000,\"output_tokens\":2,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "fork-session",
++          "timestamp": "2026-12-07T00:00:11Z",
++          "eventKey": "2026-12-07T00:00:11Z||272000,300000,2,0,272002",
++          "cwd": "C:\\project",
++          "model": "gpt-test",
++          "hasInferredPricing": false,
++          "inputTokens": 272000,
++          "cachedInputTokens": 272000,
++          "outputTokens": 2,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 272002,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "C:\\project",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 272025,
++            "cachedInputTokens": 300003,
++            "outputTokens": 8,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 272033
++          },
++          "currentTurnId": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:12Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":272001,\"cached_input_tokens\":200000,\"output_tokens\":4,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "fork-session",
++          "timestamp": "2026-12-07T00:00:12Z",
++          "eventKey": "2026-12-07T00:00:12Z||272001,200000,4,0,272005",
++          "cwd": "C:\\project",
++          "model": "gpt-test",
++          "hasInferredPricing": false,
++          "inputTokens": 272001,
++          "cachedInputTokens": 200000,
++          "outputTokens": 4,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 272005,
++          "longContextInputTokens": 272001,
++          "longContextCachedInputTokens": 200000,
++          "longContextOutputTokens": 4
++        },
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "C:\\project",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 544026,
++            "cachedInputTokens": 500003,
++            "outputTokens": 12,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 544038
++          },
++          "currentTurnId": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:13Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":1000000,\"cached_input_tokens\":300000,\"output_tokens\":100,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
++        "event": null,
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "C:\\project",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 1000000,
++            "cachedInputTokens": 300000,
++            "outputTokens": 100,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 1000100
++          },
++          "currentTurnId": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"now\",\"payload\":{\"type\":\"token_count\",\"info\":null}}",
++        "event": null,
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "C:\\project",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 1000000,
++            "cachedInputTokens": 300000,
++            "outputTokens": 100,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 1000100
++          },
++          "currentTurnId": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:14Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":-2,\"cached_input_tokens\":-1,\"output_tokens\":-3,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "fork-session",
++          "timestamp": "2026-12-07T00:00:14Z",
++          "eventKey": "2026-12-07T00:00:14Z||-2,-1,-3,0,-5",
++          "cwd": "C:\\project",
++          "model": "gpt-test",
++          "hasInferredPricing": false,
++          "inputTokens": -2,
++          "cachedInputTokens": -2,
++          "outputTokens": -3,
++          "reasoningOutputTokens": 0,
++          "totalTokens": -5,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "C:\\project",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 999998,
++            "cachedInputTokens": 299999,
++            "outputTokens": 97,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 1000095
++          },
++          "currentTurnId": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:15Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":\"10\",\"cache_read_input_tokens\":5,\"output_tokens\":1}}}}",
++        "event": {
++          "sessionId": "fork-session",
++          "timestamp": "2026-12-07T00:00:15Z",
++          "eventKey": "2026-12-07T00:00:15Z||0,5,1,0,1",
++          "cwd": "C:\\project",
++          "model": "gpt-test",
++          "hasInferredPricing": false,
++          "inputTokens": 0,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 1,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "C:\\project",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 999998,
++            "cachedInputTokens": 300004,
++            "outputTokens": 98,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 1000096
++          },
++          "currentTurnId": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:16Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":6,\"cached_input_tokens\":\"2\",\"cache_read_input_tokens\":5,\"output_tokens\":1}}}}",
++        "event": {
++          "sessionId": "fork-session",
++          "timestamp": "2026-12-07T00:00:16Z",
++          "eventKey": "2026-12-07T00:00:16Z||6,0,1,0,7",
++          "cwd": "C:\\project",
++          "model": "gpt-test",
++          "hasInferredPricing": false,
++          "inputTokens": 6,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 7,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "C:\\project",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 1000004,
++            "cachedInputTokens": 300004,
++            "outputTokens": 99,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 1000103
++          },
++          "currentTurnId": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:17Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":[],\"last_token_usage\":[]}}}",
++        "event": null,
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "C:\\project",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 1000004,
++            "cachedInputTokens": 300004,
++            "outputTokens": 99,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 1000103
++          },
++          "currentTurnId": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:18Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":null}}}",
++        "event": null,
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "C:\\project",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 1000004,
++            "cachedInputTokens": 300004,
++            "outputTokens": 99,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 1000103
++          },
++          "currentTurnId": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{}}}",
++        "event": null,
++        "context": {
++          "sessionId": "fork-session",
++          "sessionCwd": "/workspace/项目",
++          "currentCwd": "C:\\project",
++          "currentModel": "gpt-test",
++          "previousTotals": {
++            "inputTokens": 1000004,
++            "cachedInputTokens": 300004,
++            "outputTokens": 99,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 1000103
++          },
++          "currentTurnId": null
++        }
++      }
++    ]
++  },
++  {
++    "name": "copied-suffix-total-only-baseline",
++    "initial": {
++      "sessionId": "file-session",
++      "sessionCwd": null,
++      "currentCwd": null,
++      "currentModel": null,
++      "previousTotals": null,
++      "totalOnlyBaselinePending": true
++    },
++    "steps": [
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"now\",\"payload\":{\"type\":\"token_count\",\"info\":null}}",
++        "event": null,
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": null,
++          "totalOnlyBaselinePending": true
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:19Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":100,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
++        "event": null,
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": {
++            "inputTokens": 100,
++            "cachedInputTokens": 0,
++            "outputTokens": 0,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 100
++          },
++          "totalOnlyBaselinePending": false
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:20Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":120,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:20Z",
++          "eventKey": "2026-12-07T00:00:20Z|120,0,0,0,120|",
++          "cwd": null,
++          "model": null,
++          "hasInferredPricing": true,
++          "inputTokens": 20,
++          "cachedInputTokens": 0,
++          "outputTokens": 0,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 20,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": {
++            "inputTokens": 120,
++            "cachedInputTokens": 0,
++            "outputTokens": 0,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 120
++          },
++          "totalOnlyBaselinePending": false
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:21Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":5,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:21Z",
++          "eventKey": "2026-12-07T00:00:21Z||5,0,0,0,5",
++          "cwd": null,
++          "model": null,
++          "hasInferredPricing": true,
++          "inputTokens": 5,
++          "cachedInputTokens": 0,
++          "outputTokens": 0,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 5,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": {
++            "inputTokens": 125,
++            "cachedInputTokens": 0,
++            "outputTokens": 0,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 125
++          },
++          "totalOnlyBaselinePending": false
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:22Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":130,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:22Z",
++          "eventKey": "2026-12-07T00:00:22Z|130,0,0,0,130|",
++          "cwd": null,
++          "model": null,
++          "hasInferredPricing": true,
++          "inputTokens": 5,
++          "cachedInputTokens": 0,
++          "outputTokens": 0,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 5,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": {
++            "inputTokens": 130,
++            "cachedInputTokens": 0,
++            "outputTokens": 0,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 130
++          },
++          "totalOnlyBaselinePending": false
++        }
++      }
++    ]
++  },
++  {
++    "name": "model-precedence-and-trimming",
++    "initial": {
++      "sessionId": "file-session",
++      "sessionCwd": null,
++      "currentCwd": null,
++      "currentModel": null,
++      "previousTotals": null
++    },
++    "steps": [
++      {
++        "line": "{\"type\":\"turn_context\",\"payload\":{\"model\":\"context-model\",\"turn_id\":\"id\",\"cwd\":\"/a\"}}",
++        "event": null,
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": "/a",
++          "currentModel": "context-model",
++          "previousTotals": null,
++          "currentTurnId": "id"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:23Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"model\":\"nested\",\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}},\"model\":\"direct\",\"model_name\":\"other\"}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:23Z",
++          "eventKey": "2026-12-07T00:00:23Z||1,0,1,0,2",
++          "cwd": "/a",
++          "model": "direct",
++          "hasInferredPricing": false,
++          "inputTokens": 1,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 2,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": "/a",
++          "currentModel": "context-model",
++          "previousTotals": null,
++          "currentTurnId": "id"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:24Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"model\":\"nested\",\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}},\"model_name\":\"direct-name\"}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:24Z",
++          "eventKey": "2026-12-07T00:00:24Z||1,0,1,0,2",
++          "cwd": "/a",
++          "model": "direct-name",
++          "hasInferredPricing": false,
++          "inputTokens": 1,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 2,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": "/a",
++          "currentModel": "context-model",
++          "previousTotals": null,
++          "currentTurnId": "id"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:25Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"model\":\"nested\",\"model_name\":\"nested-name\",\"metadata\":{\"model\":\"nested-meta\"},\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:25Z",
++          "eventKey": "2026-12-07T00:00:25Z||1,0,1,0,2",
++          "cwd": "/a",
++          "model": "nested",
++          "hasInferredPricing": false,
++          "inputTokens": 1,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 2,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": "/a",
++          "currentModel": "context-model",
++          "previousTotals": null,
++          "currentTurnId": "id"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:26Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"model_name\":\"nested-name\",\"metadata\":{\"model\":\"nested-meta\"},\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:26Z",
++          "eventKey": "2026-12-07T00:00:26Z||1,0,1,0,2",
++          "cwd": "/a",
++          "model": "nested-name",
++          "hasInferredPricing": false,
++          "inputTokens": 1,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 2,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": "/a",
++          "currentModel": "context-model",
++          "previousTotals": null,
++          "currentTurnId": "id"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:27Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"metadata\":{\"model\":\"nested-meta\"},\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}},\"metadata\":{\"model\":\"meta\"}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:27Z",
++          "eventKey": "2026-12-07T00:00:27Z||1,0,1,0,2",
++          "cwd": "/a",
++          "model": "nested-meta",
++          "hasInferredPricing": false,
++          "inputTokens": 1,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 2,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": "/a",
++          "currentModel": "context-model",
++          "previousTotals": null,
++          "currentTurnId": "id"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:28Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}},\"metadata\":{\"model\":\" ﻿ meta  \"}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:28Z",
++          "eventKey": "2026-12-07T00:00:28Z||1,0,1,0,2",
++          "cwd": "/a",
++          "model": "meta",
++          "hasInferredPricing": false,
++          "inputTokens": 1,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 2,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": "/a",
++          "currentModel": "context-model",
++          "previousTotals": null,
++          "currentTurnId": "id"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:29Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}},\"model\":\"not-trimmed\"}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:29Z",
++          "eventKey": "2026-12-07T00:00:29Z||1,0,1,0,2",
++          "cwd": "/a",
++          "model": "not-trimmed",
++          "hasInferredPricing": false,
++          "inputTokens": 1,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 2,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": "/a",
++          "currentModel": "context-model",
++          "previousTotals": null,
++          "currentTurnId": "id"
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:30Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:30Z",
++          "eventKey": "2026-12-07T00:00:30Z||1,0,1,0,2",
++          "cwd": "/a",
++          "model": "context-model",
++          "hasInferredPricing": false,
++          "inputTokens": 1,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 2,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": "/a",
++          "currentModel": "context-model",
++          "previousTotals": null,
++          "currentTurnId": "id"
++        }
++      },
++      {
++        "line": "{\"type\":\"session_meta\",\"payload\":{}}",
++        "event": null,
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": "/a",
++          "currentModel": "context-model",
++          "previousTotals": null,
++          "currentTurnId": "id"
++        }
++      },
++      {
++        "line": "{\"type\":\"turn_context\",\"payload\":{}}",
++        "event": null,
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": "/a",
++          "currentModel": "context-model",
++          "previousTotals": null,
++          "currentTurnId": null
++        }
++      }
++    ]
++  },
++  {
++    "name": "numeric-identity",
++    "initial": {
++      "sessionId": "file-session",
++      "sessionCwd": null,
++      "currentCwd": null,
++      "currentModel": null,
++      "previousTotals": null
++    },
++    "steps": [
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:31Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":0.000001,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:31Z",
++          "eventKey": "2026-12-07T00:00:31Z||0.000001,0,1,0,1.000001",
++          "cwd": null,
++          "model": null,
++          "hasInferredPricing": true,
++          "inputTokens": 0.000001,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 1.000001,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:32Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":1e-7,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:32Z",
++          "eventKey": "2026-12-07T00:00:32Z||1e-7,0,1,0,1.0000001",
++          "cwd": null,
++          "model": null,
++          "hasInferredPricing": true,
++          "inputTokens": 1e-7,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 1.0000001,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:33Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":100000000000000000000,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:33Z",
++          "eventKey": "2026-12-07T00:00:33Z||100000000000000000000,0,1,0,100000000000000000000",
++          "cwd": null,
++          "model": null,
++          "hasInferredPricing": true,
++          "inputTokens": 100000000000000000000,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 100000000000000000000,
++          "longContextInputTokens": 100000000000000000000,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 1
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:34Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":1e+21,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:34Z",
++          "eventKey": "2026-12-07T00:00:34Z||1e+21,0,1,0,1e+21",
++          "cwd": null,
++          "model": null,
++          "hasInferredPricing": true,
++          "inputTokens": 1e21,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 1e21,
++          "longContextInputTokens": 1e21,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 1
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:35Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":0,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:35Z",
++          "eventKey": "2026-12-07T00:00:35Z||0,0,1,0,1",
++          "cwd": null,
++          "model": null,
++          "hasInferredPricing": true,
++          "inputTokens": 0,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 1,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:36Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":-1e-7,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:36Z",
++          "eventKey": "2026-12-07T00:00:36Z||-1e-7,0,1,0,0.9999999",
++          "cwd": null,
++          "model": null,
++          "hasInferredPricing": true,
++          "inputTokens": -1e-7,
++          "cachedInputTokens": -1e-7,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 0.9999999,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:37Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":0.1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:37Z",
++          "eventKey": "2026-12-07T00:00:37Z||0.1,0,1,0,1.1",
++          "cwd": null,
++          "model": null,
++          "hasInferredPricing": true,
++          "inputTokens": 0.1,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 1.1,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:38Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":9007199254740992,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:38Z",
++          "eventKey": "2026-12-07T00:00:38Z||9007199254740992,0,1,0,9007199254740992",
++          "cwd": null,
++          "model": null,
++          "hasInferredPricing": true,
++          "inputTokens": 9007199254740992,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 9007199254740992,
++          "longContextInputTokens": 9007199254740992,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 1
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": null
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"overflow\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1e400,\"output_tokens\":1}}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "overflow",
++          "eventKey": "overflow||0,0,1,0,1",
++          "cwd": null,
++          "model": null,
++          "hasInferredPricing": true,
++          "inputTokens": 0,
++          "cachedInputTokens": 0,
++          "outputTokens": 1,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 1,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": null
++        }
++      }
++    ]
++  },
++  {
++    "name": "empty-info-consumes-suffix-flag",
++    "initial": {
++      "sessionId": "file-session",
++      "sessionCwd": null,
++      "currentCwd": null,
++      "currentModel": null,
++      "previousTotals": null,
++      "totalOnlyBaselinePending": true
++    },
++    "steps": [
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:39Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":null}}}",
++        "event": null,
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": null,
++          "totalOnlyBaselinePending": false
++        }
++      },
++      {
++        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:40Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":9,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
++        "event": {
++          "sessionId": "file-session",
++          "timestamp": "2026-12-07T00:00:40Z",
++          "eventKey": "2026-12-07T00:00:40Z|9,0,0,0,9|",
++          "cwd": null,
++          "model": null,
++          "hasInferredPricing": true,
++          "inputTokens": 9,
++          "cachedInputTokens": 0,
++          "outputTokens": 0,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 9,
++          "longContextInputTokens": 0,
++          "longContextCachedInputTokens": 0,
++          "longContextOutputTokens": 0
++        },
++        "context": {
++          "sessionId": "file-session",
++          "sessionCwd": null,
++          "currentCwd": null,
++          "currentModel": null,
++          "previousTotals": {
++            "inputTokens": 9,
++            "cachedInputTokens": 0,
++            "outputTokens": 0,
++            "reasoningOutputTokens": 0,
++            "totalTokens": 9
++          },
++          "totalOnlyBaselinePending": false
++        }
++      }
++    ]
++  }
++]
+diff --git a/src/main/codex-usage/rust-codex-records.ts b/src/main/codex-usage/rust-codex-records.ts
+new file mode 100644
+index 000000000..7a51ff275
+--- /dev/null
++++ b/src/main/codex-usage/rust-codex-records.ts
+@@ -0,0 +1,137 @@
++import type { JsonlRawLineAtOffset } from '../usage/source-input/jsonl/jsonl-line-offsets'
++import type { CodexUsageParseContext } from './types'
++
++const MAX_BATCH_LINES = 2048
++const BATCH_TARGET_BYTES = 2 * 1024 * 1024
++export const MAX_CODEX_LINE_BYTES = 8 * 1024 * 1024
++
++type CodexBatch = {
++  kind: 'codexBatch'
++  context: CodexUsageParseContext
++  tailContext: CodexUsageParseContext | null
++  events: { index: number; eventKey: string; timestamp: string; cwd: string | null }[]
++}
++
++function isObject(value: unknown): value is Record<string, unknown> {
++  return value !== null && typeof value === 'object' && !Array.isArray(value)
++}
++
++function isContext(value: unknown): value is CodexUsageParseContext {
++  if (!isObject(value) || typeof value.sessionId !== 'string') {
++    return false
++  }
++  for (const field of ['sessionCwd', 'currentCwd', 'currentModel']) {
++    if (value[field] !== null && typeof value[field] !== 'string') {
++      return false
++    }
++  }
++  if (
++    value.currentTurnId !== undefined &&
++    value.currentTurnId !== null &&
++    typeof value.currentTurnId !== 'string'
++  ) {
++    return false
++  }
++  if (
++    value.totalOnlyBaselinePending !== undefined &&
++    typeof value.totalOnlyBaselinePending !== 'boolean'
++  ) {
++    return false
++  }
++  if (value.previousTotals === null) {
++    return true
++  }
++  if (!isObject(value.previousTotals)) {
++    return false
++  }
++  const totals = value.previousTotals
++  return [
++    'inputTokens',
++    'cachedInputTokens',
++    'outputTokens',
++    'reasoningOutputTokens',
++    'totalTokens'
++  ].every((key) => typeof totals[key] === 'number' && Number.isFinite(totals[key]))
++}
++
++function validateBatch(
++  value: unknown,
++  count: number,
++  partialTail: boolean
++): asserts value is CodexBatch {
++  if (
++    !isObject(value) ||
++    value.kind !== 'codexBatch' ||
++    !isContext(value.context) ||
++    !Array.isArray(value.events) ||
++    (partialTail ? !isContext(value.tailContext) : value.tailContext !== null)
++  ) {
++    throw new Error('Invalid Rust Codex batch context or tail checkpoint.')
++  }
++  let previousIndex = -1
++  for (const row of value.events) {
++    if (
++      !isObject(row) ||
++      typeof row.index !== 'number' ||
++      !Number.isInteger(row.index) ||
++      row.index <= previousIndex ||
++      row.index >= count ||
++      typeof row.eventKey !== 'string' ||
++      typeof row.timestamp !== 'string' ||
++      row.timestamp.length === 0 ||
++      (row.cwd !== null && typeof row.cwd !== 'string')
++    ) {
++      throw new Error('Invalid Rust Codex batch record or event ordering.')
++    }
++    previousIndex = row.index
++  }
++}
++
++export async function* batchCodexLines(
++  lines: AsyncIterable<JsonlRawLineAtOffset[]>
++): AsyncGenerator<JsonlRawLineAtOffset[]> {
++  let batch: JsonlRawLineAtOffset[] = []
++  let bytes = 0
++  for await (const rows of lines) {
++    for (const row of rows) {
++      const size = row.raw.length + 1
++      if (size > MAX_CODEX_LINE_BYTES) {
++        throw new Error('Codex raw JSONL row exceeds 8 MiB.')
++      }
++      if (
++        batch.length > 0 &&
++        (batch.length >= MAX_BATCH_LINES || bytes + size > BATCH_TARGET_BYTES)
++      ) {
++        yield batch
++        batch = []
++        bytes = 0
++      }
++      batch.push(row)
++      bytes += size
++    }
++  }
++  if (batch.length > 0) {
++    yield batch
++  }
++}
++
++export async function parseRustCodexBatch(
++  parser: {
++    parseCodexBatch(
++      lines: readonly Buffer[],
++      context: object,
++      partialTail: boolean
++    ): Promise<unknown>
++  },
++  rows: JsonlRawLineAtOffset[],
++  context: CodexUsageParseContext
++): Promise<CodexBatch> {
++  const partialTail = !rows.at(-1)!.terminated
++  const result = await parser.parseCodexBatch(
++    rows.map((row) => row.raw),
++    context,
++    partialTail
++  )
++  validateBatch(result, rows.length, partialTail)
++  return result
++}
+diff --git a/src/main/codex-usage/codex-rust-resume.test.ts b/src/main/codex-usage/codex-rust-resume.test.ts
+new file mode 100644
+index 000000000..c8f5032d9
+--- /dev/null
++++ b/src/main/codex-usage/codex-rust-resume.test.ts
+@@ -0,0 +1,183 @@
++import { appendFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { expect, test, vi } from 'vitest'
++import { parseCodexUsageFile } from './codex-rollout-file-parse'
++import { createRustUsageAccumulator } from '../usage/rollups/rust-usage-aggregation'
++import { parseRustCodexBatch } from './rust-codex-records'
++import { attributeCodexUsageEvent } from './codex-usage-event-attribution'
++import { codexUsageAggregation } from './codex-usage-aggregation'
++import type {
++  CodexUsageAttributedEvent,
++  CodexUsageParseContext,
++  CodexUsageParsedEvent
++} from './types'
++
++const NOW = Date.parse('2026-12-08T00:00:00Z')
++const META = JSON.stringify({ type: 'session_meta', payload: { id: 's', cwd: '/a' } })
++const PADDING = JSON.stringify({ type: 'response_item', payload: { text: 'x'.repeat(13000) } })
++const TURN = JSON.stringify({
++  type: 'turn_context',
++  payload: { turn_id: 'fork-turn', cwd: '/b', model: 'synthetic' }
++})
++function usage(total: number, timestamp = '2026-12-07T00:00:00Z'): string {
++  return JSON.stringify({
++    type: 'event_msg',
++    timestamp,
++    payload: { type: 'token_count', info: { total_token_usage: { input_tokens: total } } }
++  })
++}
++
++test('real Rust batches match frozen events, contexts and final projection', async () => {
++  const now = vi.spyOn(Date, 'now').mockReturnValue(NOW)
++  const cases: {
++    name: string
++    initial: CodexUsageParseContext
++    steps: { line: string; context: CodexUsageParseContext; event: CodexUsageParsedEvent | null }[]
++  }[] = JSON.parse(
++    await readFile(
++      join(process.cwd(), 'native/tavro-rust/crates/tavro-usage/tests/fixtures/codex-records.json'),
++      'utf8'
++    )
++  )
++  try {
++    for (const scenario of cases) {
++      const accumulator = createRustUsageAccumulator('codex', 'retained', {
++        rawCodexRecords: true,
++        nowMs: NOW,
++        locale: 'en-US'
++      })
++      try {
++        const rows = scenario.steps.map((step, index) => ({
++          raw: Buffer.from(step.line),
++          endOffset: index + 1,
++          terminated: true
++        }))
++        const batch = await parseRustCodexBatch(accumulator, rows, scenario.initial)
++        expect(batch.context, scenario.name).toEqual(scenario.steps.at(-1)!.context)
++        expect(batch.events, scenario.name).toEqual(
++          scenario.steps.flatMap((step, index) =>
++            step.event
++              ? [
++                  {
++                    index,
++                    eventKey: step.event.eventKey,
++                    cwd: step.event.cwd,
++                    timestamp: step.event.timestamp
++                  }
++                ]
++              : []
++          )
++        )
++        for (const row of batch.events) {
++          const attribution = attributeCodexUsageEvent(row, () => null)
++          if (attribution) {
++            await accumulator.attributeCodexRecords([attribution])
++          }
++        }
++        const expected: CodexUsageAttributedEvent[] = []
++        for (const step of scenario.steps) {
++          if (!step.event) {
++            continue
++          }
++          const attributed = attributeCodexUsageEvent(step.event, () => null)
++          if (attributed) {
++            expected.push(attributed)
++          }
++        }
++        expect(await accumulator.finalize(), scenario.name).toEqual(
++          codexUsageAggregation.aggregate(expected, 'retained')
++        )
++      } finally {
++        await accumulator.abort()
++      }
++    }
++  } finally {
++    now.mockRestore()
++  }
++})
++
++test('CRLF checkpoints reread tail context, retain deferred totals and reject rewritten prefixes', async () => {
++  const directory = await mkdtemp(join(tmpdir(), 'codex-rust-resume-'))
++  const file = join(directory, 'rollout.jsonl')
++  const now = vi.spyOn(Date, 'now').mockReturnValue(NOW)
++  try {
++    const prefix = `${[META, PADDING, usage(100)].join('\r\n')}\r\n`
++    await writeFile(file, prefix + TURN)
++    const committed: string[] = []
++    const first = await parseCodexUsageFile(file, () => null, {
++      commitEventKey: (key) => committed.push(key)
++    })
++    expect(first.sessions[0].totalInputTokens).toBe(100)
++    expect(committed).toEqual(['2026-12-07T00:00:00Z|100,0,0,0,100|'])
++    expect(first.parseResumeState).toMatchObject({
++      parsedBytes: Buffer.byteLength(prefix),
++      currentCwd: '/a',
++      currentModel: null,
++      previousTotals: { inputTokens: 100 }
++    })
++    await appendFile(file, `\r\n${usage(120)}\r\n`)
++    const resumed = await parseCodexUsageFile(file, () => null, {
++      resume: { state: first.parseResumeState!, previous: first }
++    })
++    const complete = await parseCodexUsageFile(file, () => null)
++    expect(resumed).toEqual(complete)
++    expect(resumed.sessions[0]).toMatchObject({ eventCount: 2, totalInputTokens: 120 })
++    expect(resumed.parseResumeState).toMatchObject({ currentCwd: '/b', currentTurnId: 'fork-turn' })
++    const deferred = await parseCodexUsageFile(file, () => null, {
++      canClaimEventKey: (key) => key.startsWith('fork-turn')
++    })
++    expect(deferred.sessions[0]).toMatchObject({ eventCount: 1, totalInputTokens: 20 })
++    expect(deferred.hasDeferredClaims).toBe(true)
++    await writeFile(file, (await readFile(file, 'utf8')).replace('"id":"s"', '"id":"t"'))
++    const rewritten = await parseCodexUsageFile(file, () => null, {
++      resume: { state: resumed.parseResumeState!, previous: resumed }
++    })
++    expect(rewritten.sessions.map((session) => session.sessionId)).toEqual(['t'])
++    expect(rewritten.sessions[0].totalInputTokens).toBe(120)
++    await appendFile(file, usage(140))
++    const partialEvent = await parseCodexUsageFile(file, () => null)
++    expect(partialEvent.sessions[0].totalInputTokens).toBe(140)
++    expect(partialEvent.parseResumeState).toBeNull()
++  } finally {
++    now.mockRestore()
++    await rm(directory, { recursive: true, force: true })
++  }
++})
++
++test('copied suffix baselines, fork identity and failed input preserve claim ownership', async () => {
++  const directory = await mkdtemp(join(tmpdir(), 'codex-rust-claims-'))
++  const file = join(directory, 'copy.jsonl')
++  try {
++    const prefix = `${META}\n${PADDING}\n`
++    const records = `${[TURN, usage(100), usage(130)].join('\n')}\n`
++    await writeFile(file, prefix + records)
++    const keys = new Set<string>()
++    const original = await parseCodexUsageFile(file, () => null, {
++      commitEventKey: (key) => keys.add(key)
++    })
++    expect(original.sessions[0].totalInputTokens).toBe(130)
++    await writeFile(
++      file,
++      (prefix + records).replace('"id":"s"', '"id":"copy"').replaceAll('00:00:00Z', '01:00:00Z')
++    )
++    const copy = await parseCodexUsageFile(file, () => null, {
++      canClaimEventKey: (key) => !keys.has(key)
++    })
++    expect(copy.sessions).toEqual([])
++    expect(copy.hasDeferredClaims).toBe(true)
++    const suffix = await parseCodexUsageFile(file, () => null, {
++      legacySourceSkipBytes: Buffer.byteLength(prefix.replace('"id":"s"', '"id":"copy"'))
++    })
++    expect(suffix.sessions[0].totalInputTokens).toBe(30)
++    expect(suffix.parseResumeState).toBeNull()
++    const claims: string[] = []
++    await writeFile(file, prefix + records + 'x'.repeat(8 * 1024 * 1024 + 1))
++    await expect(
++      parseCodexUsageFile(file, () => null, { commitEventKey: (key) => claims.push(key) })
++    ).rejects.toThrow('limit')
++    expect(claims).toEqual([])
++  } finally {
++    await rm(directory, { recursive: true, force: true })
++  }
++})
+diff --git a/src/main/usage/rollups/rust-usage-output.ts b/src/main/usage/rollups/rust-usage-output.ts
+new file mode 100644
+index 000000000..67fd3f01a
+--- /dev/null
++++ b/src/main/usage/rollups/rust-usage-output.ts
+@@ -0,0 +1,40 @@
++const MAX_OUTPUT_BYTES = 256 * 1024 * 1024
++
++export class RustUsageOutput {
++  private chunks: Buffer[] = []
++  private bytes = 0
++
++  receive(chunk: Buffer, batchPending: boolean, finalized: boolean): { value: unknown } | null {
++    this.bytes += chunk.length
++    if (this.bytes > MAX_OUTPUT_BYTES) {
++      throw new Error('Rust usage output exceeded 256 MiB.')
++    }
++    this.chunks.push(chunk)
++    if (!batchPending) {
++      if (!finalized) {
++        throw new Error('Unsolicited Rust usage output before finalization.')
++      }
++      return null
++    }
++    const newline = chunk.indexOf(10)
++    if (newline === -1) {
++      return null
++    }
++    if (newline !== chunk.length - 1) {
++      throw new Error('Unexpected data after Rust usage batch response.')
++    }
++    const value: unknown = JSON.parse(this.take())
++    return { value }
++  }
++
++  take(): string {
++    const raw = Buffer.concat(this.chunks, this.bytes).toString('utf8')
++    this.clear()
++    return raw
++  }
++
++  clear(): void {
++    this.chunks = []
++    this.bytes = 0
++  }
++}
+diff --git a/src/main/usage/rollups/rust-usage-lifecycle.test.ts b/src/main/usage/rollups/rust-usage-lifecycle.test.ts
+new file mode 100644
+index 000000000..db1316de8
+--- /dev/null
++++ b/src/main/usage/rollups/rust-usage-lifecycle.test.ts
+@@ -0,0 +1,180 @@
++import { spawnProcess } from '@tavro/process-host'
++import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
++import type { ChildProcessWithoutNullStreams } from 'node:child_process'
++import { once } from 'node:events'
++import { expect, test } from 'vitest'
++import { aggregateUsageEventsWithRust, createRustUsageAccumulator } from './rust-usage-aggregation'
++
++const EVENT = {
++  sessionId: 'session',
++  timestamp: '2026-12-07T00:00:00Z',
++  day: '2026-12-07',
++  model: null,
++  projectKey: 'project',
++  projectLabel: 'Project',
++  repoId: null,
++  worktreeId: null,
++  inputTokens: 1,
++  cachedInputTokens: 0,
++  outputTokens: 0,
++  reasoningOutputTokens: 0,
++  totalTokens: 1
++}
++const LARGE_EVENT = { ...EVENT, projectLabel: 'x'.repeat(2 * 1024 * 1024) }
++
++function controlledProcess(script: string): {
++  spawn: PipedProcessSpawner
++  started: Promise<ChildProcessWithoutNullStreams>
++} {
++  let started!: (child: ChildProcessWithoutNullStreams) => void
++  const ready = new Promise<ChildProcessWithoutNullStreams>((resolve) => {
++    started = resolve
++  })
++  return {
++    started: ready,
++    spawn: () => {
++      const child = spawnProcess({
++        program: process.execPath,
++        args: ['-e', script],
++        stdio: ['pipe', 'pipe', 'pipe', 'ipc']
++      })
++      started(child)
++      return child
++    }
++  }
++}
++
++test('a blocked real pipe stops pulling input and resumes without losing bytes', async () => {
++  const peer = controlledProcess(`
++    let bytes = 0;
++    process.on('message', () => {
++      process.stdin.on('data', chunk => { bytes += chunk.length });
++      process.stdin.on('end', () => {
++        process.stdout.end(JSON.stringify({ sessions: [], dailyAggregates: [], bytes }));
++        process.disconnect();
++      });
++    });
++    process.send('ready');
++  `)
++  let produced = 0
++  function* events() {
++    for (let i = 0; i < 4; i++) {
++      produced++
++      yield LARGE_EVENT
++    }
++  }
++  const result = aggregateUsageEventsWithRust('muse', events(), 'sessions', {
++    spawnProcess: peer.spawn
++  })
++  const child = await peer.started
++  try {
++    await once(child, 'message')
++    expect(produced).toBe(1)
++    child.send('read')
++    expect(await result).toEqual({
++      sessions: [],
++      dailyAggregates: [],
++      bytes: 4 * Buffer.byteLength(`${JSON.stringify(LARGE_EVENT)}\n`)
++    })
++    expect(child.exitCode).toBe(0)
++  } finally {
++    if (child.exitCode === null && child.signalCode === null) {
++      child.kill('SIGKILL')
++    }
++    await Promise.allSettled([result])
++  }
++})
++
++test('abort after finalize rejects the result and waits for the child to close', async () => {
++  const peer = controlledProcess(`
++    process.on('message', () => {});
++    process.stdin.resume();
++    process.stdin.on('end', () => process.send('input-ended'));
++  `)
++  const accumulator = createRustUsageAccumulator('muse', 'sessions', { spawnProcess: peer.spawn })
++  await accumulator.add(EVENT)
++  const child = await peer.started
++  const inputEnded = once(child, 'message')
++  const result = accumulator.finalize()
++  const rejected = expect(result).rejects.toThrow('aborted')
++  try {
++    await inputEnded
++    await accumulator.abort()
++    await rejected
++    expect(child.exitCode !== null || child.signalCode !== null).toBe(true)
++    await expect(accumulator.finalize()).rejects.toThrow('aborted')
++  } finally {
++    await accumulator.abort()
++  }
++})
++
++test('aborting a pending raw Codex batch rejects its response and reaps the peer', async () => {
++  const peer = controlledProcess(`
++    process.on('message', () => {});
++    process.stdin.once('data', () => process.send('batch-started'));
++    process.stdin.resume();
++  `)
++  const accumulator = createRustUsageAccumulator('codex', 'retained', {
++    rawCodexRecords: true,
++    spawnProcess: peer.spawn
++  })
++  const result = accumulator.parseCodexBatch(
++    [Buffer.from('{}')],
++    {
++      sessionId: 's',
++      sessionCwd: null,
++      currentCwd: null,
++      currentModel: null,
++      previousTotals: null
++    },
++    false
++  )
++  const rejected = expect(result).rejects.toThrow('aborted')
++  const child = await peer.started
++  try {
++    await once(child, 'message')
++    await accumulator.abort()
++    await rejected
++    expect(child.exitCode !== null || child.signalCode !== null).toBe(true)
++    await expect(accumulator.finalize()).rejects.toThrow('aborted')
++  } finally {
++    await accumulator.abort()
++  }
++})
++
++test('early successful exit cannot accept an incomplete input or hang a drain wait', async () => {
++  const peer = controlledProcess(`process.stdout.end('{"sessions":[],"dailyAggregates":[]}');`)
++  const accumulator = createRustUsageAccumulator('muse', 'sessions', { spawnProcess: peer.spawn })
++  try {
++    await expect(accumulator.add(LARGE_EVENT)).rejects.toBeInstanceOf(Error)
++    await expect(accumulator.finalize()).rejects.toBeInstanceOf(Error)
++  } finally {
++    await accumulator.abort()
++  }
++})
++
++test.each(['{', '{}', 'null'])(
++  'invalid peer output %s fails instead of returning a projection',
++  async (output) => {
++    const peer = controlledProcess(`
++    process.stdin.resume();
++    process.stdin.on('end', () => { process.stdout.end(${JSON.stringify(output)}); process.disconnect() });
++  `)
++    await expect(
++      aggregateUsageEventsWithRust('muse', [EVENT], 'sessions', {
++        spawnProcess: peer.spawn
++      })
++    ).rejects.toBeInstanceOf(Error)
++  }
++)
++
++test('an aborted empty stream and an oversized event cannot become successful empty results', async () => {
++  const aborted = createRustUsageAccumulator('muse')
++  await aborted.abort()
++  await expect(aborted.finalize()).rejects.toThrow('aborted')
++  const oversized = createRustUsageAccumulator('muse')
++  await expect(
++    oversized.add({ ...EVENT, projectLabel: 'x'.repeat(8 * 1024 * 1024) })
++  ).rejects.toThrow('exceeds 8 MiB')
++  await expect(oversized.finalize()).rejects.toThrow('exceeds 8 MiB')
++})
+diff --git a/config/scripts/performance/rust-runtime/codex-raw-parser-benchmark.mjs b/config/scripts/performance/rust-runtime/codex-raw-parser-benchmark.mjs
+new file mode 100644
+index 000000000..dfa5f3151
+--- /dev/null
++++ b/config/scripts/performance/rust-runtime/codex-raw-parser-benchmark.mjs
+@@ -0,0 +1,297 @@
++import assert from 'node:assert/strict'
++import { createHash } from 'node:crypto'
++import {
++  appendFileSync,
++  mkdirSync,
++  mkdtempSync,
++  readFileSync,
++  rmSync,
++  writeFileSync
++} from 'node:fs'
++import { cpus, loadavg, tmpdir } from 'node:os'
++import { basename, dirname, join, relative, resolve } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { runProcessSync } from '@tavro/process-host'
++import { buildCounterbalancedSchedule } from '../measurement/counterbalanced-benchmark-schedule.mjs'
++import { summarizeBenchmarkSamples } from '../measurement/benchmark-sample-summary.mjs'
++
++const root = resolve(import.meta.dirname, '../../../..')
++const args = process.argv.slice(2)
++const entry = 'src/main/codex-usage/codex-rollout-file-parse.ts'
++const baselineNames = new Set([
++  'codex-rollout-file-parse.ts',
++  'codex-usage-record-parser.ts',
++  'codex-usage-token-delta.ts',
++  'jsonl-line-offsets.ts'
++])
++const digest = (value) => createHash('sha256').update(value).digest('hex')
++const nowMs = Date.parse('2026-12-08T00:00:00Z')
++
++function option(name, fallback) {
++  const index = args.indexOf(name)
++  if (index === -1) {
++    return fallback
++  }
++  assert.ok(args[index + 1], `Missing ${name}`)
++  return args[index + 1]
++}
++
++function countOption(name, fallback) {
++  const count = Number(option(name, fallback))
++  assert.ok(Number.isSafeInteger(count) && count > 0, `Invalid ${name}`)
++  return count
++}
++
++function canonical(value) {
++  if (Array.isArray(value)) {
++    return value.map(canonical)
++  }
++  if (value && typeof value === 'object') {
++    return Object.fromEntries(
++      Object.keys(value)
++        .sort()
++        .map((key) => [key, canonical(value[key])])
++    )
++  }
++  return value
++}
++
++function execute(command, commandArgs) {
++  const result = runProcessSync({
++    program: command,
++    args: commandArgs,
++    cwd: root,
++    env: { ...process.env, TAVRO_BACKGROUND_LAUNCH: '1' },
++    timeoutMs: 60_000,
++    maxOutputBytes: 4 * 1024 * 1024
++  })
++  assert.equal(result.timedOut, false, 'Worker exceeded 60 seconds')
++  assert.equal(result.code, 0, result.stderr || result.stdout)
++  assert.equal(result.outputTruncated, false)
++  return result.stdout
++}
++
++async function worker() {
++  process.env.TAVRO_RUST_RUNTIME_PATH = option('--runtime')
++  Date.now = () => nowMs
++  const { parseCodexUsageFile } = await import(pathToFileURL(option('--bundle')).href)
++  let claimed = 0
++  const started = performance.now()
++  const result = await parseCodexUsageFile(option('--fixture'), () => null, {
++    commitEventKey: () => claimed++
++  })
++  const elapsedMs = performance.now() - started
++  const parentPeakRssBytes = process.resourceUsage().maxRSS * 1024
++  const count = countOption('--events', '20000')
++  assert.equal(claimed, count)
++  assert.equal(result.sessions.length, 1)
++  assert.equal(result.sessions[0].eventCount, count)
++  assert.equal(result.sessions[0].totalTokens, count * 110)
++  assert.equal(result.parseResumeState?.previousTotals.inputTokens, count * 100)
++  const output = JSON.stringify(canonical(result))
++  process.stdout.write(
++    JSON.stringify({ elapsedMs, parentPeakRssBytes, outputSha256: digest(output) })
++  )
++}
++
++function fixture(path, count, textBytes) {
++  writeFileSync(
++    path,
++    `${JSON.stringify({
++      type: 'session_meta',
++      payload: { id: 'synthetic-session', cwd: 'benchmark/workspace' }
++    })}\n`
++  )
++  let batch = ''
++  for (let index = 0; index < count; index++) {
++    if (textBytes) {
++      batch += `${JSON.stringify({
++        type: 'response_item',
++        payload: { type: 'function_call_output', output: 'x'.repeat(textBytes) }
++      })}\n`
++    }
++    batch += `${JSON.stringify({
++      type: 'event_msg',
++      timestamp: new Date(nowMs - 3600000 + index).toISOString(),
++      payload: {
++        type: 'token_count',
++        info: {
++          model: 'synthetic-model',
++          total_token_usage: { input_tokens: (index + 1) * 100, output_tokens: (index + 1) * 10 },
++          last_token_usage: { input_tokens: 100, output_tokens: 10 }
++        }
++      }
++    })}\n`
++    if (batch.length > 1024 * 1024) {
++      appendFileSync(path, batch)
++      batch = ''
++    }
++  }
++  if (batch) {
++    appendFileSync(path, batch)
++  }
++}
++
++async function compare() {
++  const { build } = await import('esbuild')
++  const count = countOption('--events', '20000')
++  const pairs = countOption('--pairs', '6')
++  const textBytes = countOption('--text-bytes', '4096')
++  const schedule = buildCounterbalancedSchedule(pairs, 'baseline', 'current')
++  const runtime = resolve(
++    option(
++      '--runtime',
++      join(
++        root,
++        'native/tavro-rust/.build',
++        `${process.platform}-${process.arch}`,
++        process.platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust'
++      )
++    )
++  )
++  const baselineDirectory = resolve(
++    option('--baseline-dir', 'docs/reports/assets/2026-12-08-codex-rust-parser/baseline-sources')
++  )
++  const runtimeSha256 = digest(readFileSync(runtime))
++  const temporary = mkdtempSync(join(tmpdir(), 'tavro-codex-raw-'))
++  const sourceHashes = { baseline: {}, current: {} }
++  const bundles = {}
++  const rows = []
++  const startedAt = new Date().toISOString()
++  const loadStart = loadavg()
++  try {
++    for (const arm of ['baseline', 'current']) {
++      const outfile = join(temporary, `${arm}.cjs`)
++      await build({
++        entryPoints: [join(root, entry)],
++        outfile,
++        bundle: true,
++        platform: 'node',
++        target: 'node24',
++        format: 'cjs',
++        external: ['electron'],
++        logLevel: 'silent',
++        plugins: [
++          {
++            name: 'pinned-codex-baseline',
++            setup(builder) {
++              builder.onResolve({ filter: /codex-usage-(record-parser|token-delta)$/ }, (input) =>
++                arm === 'baseline'
++                  ? { path: resolve(input.resolveDir, `${input.path}.ts`) }
++                  : undefined
++              )
++              builder.onLoad({ filter: /\.[cm]?[jt]sx?$/ }, ({ path }) => {
++                const source = relative(root, path)
++                if (!source.startsWith('src/')) {
++                  return undefined
++                }
++                const contents =
++                  arm === 'baseline' && baselineNames.has(basename(path))
++                    ? readFileSync(join(baselineDirectory, `${basename(path)}.txt`), 'utf8')
++                    : readFileSync(path, 'utf8')
++                sourceHashes[arm][source] = digest(contents)
++                return { contents, loader: 'ts', resolveDir: dirname(path) }
++              })
++            }
++          }
++        ]
++      })
++      bundles[arm] = outfile
++    }
++    for (const [scenario, bytes] of [
++      ['usage-only', 0],
++      ['transcript-text', textBytes]
++    ]) {
++      const path = join(temporary, `${scenario}.jsonl`)
++      fixture(path, count, bytes)
++      let expectedHash
++      for (const [round, order] of schedule.entries()) {
++        for (const arm of order) {
++          const measured = JSON.parse(
++            execute(process.execPath, [
++              import.meta.filename,
++              '--worker',
++              '--bundle',
++              bundles[arm],
++              '--events',
++              String(count),
++              '--fixture',
++              path,
++              '--runtime',
++              runtime
++            ])
++          )
++          expectedHash ??= measured.outputSha256
++          assert.equal(
++            measured.outputSha256,
++            expectedHash,
++            'Complete projection/checkpoint differs'
++          )
++          rows.push({ scenario, round, arm, ...measured })
++        }
++      }
++    }
++    const summary = ['usage-only', 'transcript-text'].map((scenario) => {
++      const entry = { scenario }
++      for (const arm of ['baseline', 'current']) {
++        const samples = rows.filter((row) => row.scenario === scenario && row.arm === arm)
++        const rss = summarizeBenchmarkSamples(samples.map((row) => row.parentPeakRssBytes))
++        entry[arm] = {
++          ...summarizeBenchmarkSamples(samples.map((row) => row.elapsedMs)),
++          parentPeakRssBytes: {
++            median: rss.medianMs,
++            p95: rss.p95Ms,
++            min: rss.minMs,
++            max: rss.maxMs
++          }
++        }
++      }
++      return entry
++    })
++    assert.equal(digest(readFileSync(runtime)), runtimeSha256, 'Runtime changed during benchmark')
++    for (const [path, hash] of Object.entries(sourceHashes.current)) {
++      assert.equal(digest(readFileSync(join(root, path))), hash, `Source changed: ${path}`)
++    }
++    const output = resolve(
++      option('--output', 'docs/reports/assets/2026-12-08-codex-rust-parser/benchmark.json')
++    )
++    mkdirSync(dirname(output), { recursive: true })
++    writeFileSync(
++      output,
++      `${JSON.stringify(
++        {
++          startedAt,
++          finishedAt: new Date().toISOString(),
++          command: [process.execPath, relative(root, import.meta.filename), ...args],
++          count,
++          pairs,
++          textBytes,
++          measurement:
++            'Pinned file read, raw decoding, claims, attribution, Rust aggregation, checkpoint validation and result decoding; Node parent RSS before hashing',
++          excluded:
++            'Rust child RSS, directory discovery, worker startup and Electron renderer; synthetic data only',
++          node: process.version,
++          platform: process.platform,
++          arch: process.arch,
++          cpu: cpus()[0]?.model,
++          loadStart,
++          loadEnd: loadavg(),
++          runtimeSha256,
++          scriptSha256: digest(readFileSync(import.meta.filename)),
++          sourceHashes,
++          schedule,
++          fullOutputEquivalent: true,
++          summary,
++          rows
++        },
++        null,
++        2
++      )}\n`
++    )
++    process.stdout.write(`${JSON.stringify({ output, summary }, null, 2)}\n`)
++  } finally {
++    rmSync(temporary, { recursive: true, force: true })
++  }
++}
++
++await (args.includes('--worker') ? worker() : compare())
+diff --git a/config/scripts/performance/rust-runtime/capture-codex-parser-fixtures.mjs b/config/scripts/performance/rust-runtime/capture-codex-parser-fixtures.mjs
+new file mode 100644
+index 000000000..25c96fbf7
+--- /dev/null
++++ b/config/scripts/performance/rust-runtime/capture-codex-parser-fixtures.mjs
+@@ -0,0 +1,182 @@
++import assert from 'node:assert/strict'
++import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
++import { tmpdir } from 'node:os'
++import { basename, dirname, join, resolve } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { build } from 'esbuild'
++
++const root = resolve(import.meta.dirname, '../../../..')
++const baseline = join(root, 'docs/reports/assets/2026-12-08-codex-rust-parser/baseline-sources')
++const temporary = mkdtempSync(join(tmpdir(), 'tavro-codex-fixture-'))
++try {
++  const bundle = join(temporary, 'baseline.cjs')
++  await build({
++    entryPoints: [join(root, 'src/main/codex-usage/codex-usage-record-parser.ts')],
++    outfile: bundle,
++    bundle: true,
++    platform: 'node',
++    format: 'cjs',
++    logLevel: 'silent',
++    plugins: [
++      {
++        name: 'saved-parser',
++        setup(builder) {
++          builder.onResolve(
++            { filter: /codex-usage-(record-parser|token-delta)(\.ts)?$/ },
++            (input) => ({
++              path: resolve(input.resolveDir || root, `${input.path.replace(/\.ts$/, '')}.ts`)
++            })
++          )
++          builder.onLoad(
++            { filter: /codex-usage-(record-parser|token-delta)\.ts$/ },
++            ({ path }) => ({
++              contents: readFileSync(join(baseline, `${basename(path)}.txt`), 'utf8'),
++              loader: 'ts',
++              resolveDir: dirname(path)
++            })
++          )
++        }
++      }
++    ]
++  })
++  const { parseCodexUsageRecord } = await import(pathToFileURL(bundle).href)
++  const context = {
++    sessionId: 'file-session',
++    sessionCwd: null,
++    currentCwd: null,
++    currentModel: null,
++    previousTotals: null
++  }
++  const usage = (input, cached = 0, output = 0, reasoning = 0, total) => ({
++    input_tokens: input,
++    cached_input_tokens: cached,
++    output_tokens: output,
++    reasoning_output_tokens: reasoning,
++    ...(total === undefined ? {} : { total_tokens: total })
++  })
++  let sequence = 0
++  const event = (total, last, extra = {}) => ({
++    type: 'event_msg',
++    timestamp: `2026-12-07T00:00:${String(sequence++).padStart(2, '0')}Z`,
++    payload: {
++      type: 'token_count',
++      info: { total_token_usage: total, last_token_usage: last },
++      ...extra
++    }
++  })
++  const cases = [
++    {
++      name: 'totals-resets-stale-and-last-only',
++      initial: context,
++      records: [
++        '{broken',
++        {},
++        {
++          type: 'session_meta',
++          payload: { id: ' fork-session ', cwd: '\ufeff /workspace/项目 \u3000' }
++        },
++        { type: 'turn_context', payload: { turn_id: 'turn-a', model_name: 'gpt-test' } },
++        event(usage(100, 20, 10, 3), null),
++        event(usage(100, 20, 10, 3, 999), usage(4)),
++        event(usage(110, 23, 14, 4), usage(10, 3, 4, 1)),
++        event(usage(109, 23, 14, 4), usage(2)),
++        event(usage(40, 2, 4), usage(10, 3, 4, 1)),
++        event(usage(10, 0, 0), null),
++        event(usage(16, 1, 4), null),
++        event(null, usage(7, 2, 2)),
++        event(usage(23, 3, 6), usage(7, 2, 2)),
++        event(usage(24, 3, 6), usage(0)),
++        event(usage(25, 3, 6), null),
++        { type: 'turn_context', payload: { cwd: 'C:\\project', model: ' ' } },
++        event(null, usage(272000, 300000, 2)),
++        event(null, usage(272001, 200000, 4)),
++        event(usage(1000000, 300000, 100), null),
++        { type: 'event_msg', timestamp: 'now', payload: { type: 'token_count', info: null } },
++        event(null, usage(-2, -1, -3)),
++        event(null, { input_tokens: '10', cache_read_input_tokens: 5, output_tokens: 1 }),
++        event(null, {
++          input_tokens: 6,
++          cached_input_tokens: '2',
++          cache_read_input_tokens: 5,
++          output_tokens: 1
++        }),
++        event([], []),
++        event(null, null),
++        { type: 'event_msg', payload: { type: 'token_count', info: {} } }
++      ]
++    },
++    {
++      name: 'copied-suffix-total-only-baseline',
++      initial: { ...context, totalOnlyBaselinePending: true },
++      records: [
++        { type: 'event_msg', timestamp: 'now', payload: { type: 'token_count', info: null } },
++        event(usage(100), null),
++        event(usage(120), null),
++        event(null, usage(5)),
++        event(usage(130), null)
++      ]
++    },
++    {
++      name: 'model-precedence-and-trimming',
++      initial: context,
++      records: [
++        { type: 'turn_context', payload: { model: 'context-model', turn_id: 'id', cwd: '/a' } },
++        ...[
++          { model: 'direct', model_name: 'other', info: { model: 'nested' } },
++          { model_name: 'direct-name', info: { model: 'nested' } },
++          {
++            info: { model: 'nested', model_name: 'nested-name', metadata: { model: 'nested-meta' } }
++          },
++          { info: { model_name: 'nested-name', metadata: { model: 'nested-meta' } } },
++          { info: { metadata: { model: 'nested-meta' } }, metadata: { model: 'meta' } },
++          { metadata: { model: ' \ufeff meta \u2029' } },
++          { model: '\u0085not-trimmed\u0085' },
++          {}
++        ].map((fields) =>
++          event(null, null, {
++            ...fields,
++            info: { ...fields.info, last_token_usage: usage(1, 0, 1) }
++          })
++        ),
++        { type: 'session_meta', payload: {} },
++        { type: 'turn_context', payload: {} }
++      ]
++    },
++    {
++      name: 'numeric-identity',
++      initial: context,
++      records: [
++        ...[0.000001, 0.0000001, 1e20, 1e21, -0, -1e-7, 0.1, 9007199254740992].map((n) =>
++          event(null, usage(n, 0, 1))
++        ),
++        '{"type":"event_msg","timestamp":"overflow","payload":{"type":"token_count","info":{"last_token_usage":{"input_tokens":1e400,"output_tokens":1}}}}'
++      ]
++    },
++    {
++      name: 'empty-info-consumes-suffix-flag',
++      initial: { ...context, totalOnlyBaselinePending: true },
++      records: [event(null, null), event(usage(9), null)]
++    }
++  ]
++  const fixture = cases.map(({ name, initial, records }) => {
++    const state = structuredClone(initial)
++    const steps = records.map((record) => {
++      const line = typeof record === 'string' ? record : JSON.stringify(record)
++      const expected = parseCodexUsageRecord(line, state)
++      return { line, event: expected, context: structuredClone(state) }
++    })
++    return { name, initial, steps }
++  })
++  assert.equal(fixture[0].steps[4].event.inputTokens, 100)
++  assert.equal(fixture[1].steps[1].event, null)
++  const output = join(
++    root,
++    'native/tavro-rust/crates/tavro-usage/tests/fixtures/codex-records.json'
++  )
++  writeFileSync(output, `${JSON.stringify(fixture, null, 2)}\n`)
++  process.stdout.write(
++    `Saved ${fixture.length} scenarios, ${fixture.reduce((sum, test) => sum + test.steps.length, 0)} transitions to ${output}\n`
++  )
++} finally {
++  rmSync(temporary, { recursive: true, force: true })
++}

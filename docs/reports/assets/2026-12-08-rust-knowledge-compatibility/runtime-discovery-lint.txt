@@ -1,0 +1,1 @@
+src/main/tavrod/browser-providers/electron/electron-serve-browser-process.ts:323:2: error eslint(max-lines): File has too many lines (301). help: Maximum allowed is 300.

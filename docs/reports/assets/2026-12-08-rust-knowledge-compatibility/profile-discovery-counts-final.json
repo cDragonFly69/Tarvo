@@ -1,0 +1,151 @@
+{
+  "scope": "Seven profile source entries and imported sources only. No baseline writes; not a full gate.",
+  "moduleCount": 387,
+  "results": [
+    {
+      "file": "src/main/tavro-profiles/profile-index-store.ts",
+      "sourceSha256": "279beb4fd2ead299feb9862c4eccb32beff7e97441457bfd4ff6075a63f24cfc",
+      "sync": 11,
+      "syncBaseline": 11,
+      "helpers": 26,
+      "helperBaseline": 21,
+      "reaches": [
+        "bestEffortFsyncDirectorySync (openSync in src/shared/secure-storage/secure-file.ts)",
+        "copyLegacyStateToProfile (existsSync in src/main/tavro-profiles/storage/profile-legacy-state-import.ts)",
+        "ensureActiveTavroProfile (existsSync in src/main/tavro-profiles/profile-index-store.ts)",
+        "fsyncFileSync (openSync in src/shared/secure-storage/secure-file.ts)",
+        "hasProfileStateAuthorityMarker (lstatSync in src/main/persistence/profile-state/database/profile-state-authority-marker.ts)",
+        "hasStateBackup (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-backup-path.ts)",
+        "hasTavroProfileStateDatabase (existsSync in src/main/persistence/profile-state/database/profile-state-storage-classification.ts)",
+        "loadOrCreateProfileIndex (existsSync in src/main/tavro-profiles/profile-index-store.ts)",
+        "migrateLegacyProfileStateFileNames (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts)",
+        "profileStateDatabaseBackups (readdirSync in src/main/persistence/profile-state/backup/profile-state-backup-path.ts)",
+        "profileStateJsonExportPaths (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts)",
+        "readExistingProfileIndex (existsSync in src/main/tavro-profiles/profile-index-store.ts)",
+        "readProfileIndex (readFileSync in src/main/tavro-profiles/profile-index-store.ts)",
+        "readProfileIndexFile (readFileSync in src/main/tavro-profiles/profile-index-store.ts)",
+        "resolveActiveProfile (existsSync in src/main/tavro-profiles/profile-index-store.ts)",
+        "writeProfileIndex (mkdirSync in src/main/tavro-profiles/profile-index-store.ts)",
+        "writeRollingFileBackup (lstatSync in src/main/filesystem/rolling-file-backup.ts)"
+      ]
+    },
+    {
+      "file": "src/main/persistence/profile-state/offline-access/profile-state-active-location.ts",
+      "sourceSha256": "89eedeb7a6c26fbdc1f1a4b5cbe9ffb0345da926d0b4b2cc07fbfe4f67af613c",
+      "sync": 2,
+      "syncBaseline": 2,
+      "helpers": 2,
+      "helperBaseline": 0,
+      "reaches": [
+        "hasProfileStateAuthorityMarker (lstatSync in src/main/persistence/profile-state/database/profile-state-authority-marker.ts)",
+        "resolveLegacyProfileStateSource (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts)"
+      ]
+    },
+    {
+      "file": "src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts",
+      "sourceSha256": "af738f9c489f4337033f0dff8f251e85ed8899b75edd19ab1153486253a7914a",
+      "sync": 6,
+      "syncBaseline": 6,
+      "helpers": 18,
+      "helperBaseline": 18,
+      "reaches": [
+        "assertAcceptedLegacyJson (existsSync in src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts)",
+        "assertProfileStateCanInitialize (existsSync in src/main/persistence/profile-state/recovery/profile-state-recovery-required.ts)",
+        "classifyProfileStateStorage (existsSync in src/main/persistence/profile-state/database/profile-state-storage-classification.ts)",
+        "ensureProfileStateAuthorityMarker (lstatSync in src/main/persistence/profile-state/database/profile-state-authority-marker.ts)",
+        "migrateProfileStateToSqlite (mkdirSync in src/main/persistence/profile-state/startup/profile-state-migration.ts)",
+        "openProfileStateDatabase (SQLite in src/main/persistence/profile-state/database/profile-state-database.ts)",
+        "openProfileStateDatabaseReadOnly (existsSync in src/main/persistence/profile-state/database/profile-state-database.ts)",
+        "profileStateJsonMatchesAcceptance (SQLite in src/main/persistence/profile-state/database/profile-state-read-snapshot.ts)",
+        "readAgentHookSettingsFromJson (existsSync in src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts)",
+        "readProfileStateDomains (existsSync in src/main/persistence/profile-state/database/profile-state-database.ts)",
+        "readProfileStateDomainsWithRevisionFromDatabase (SQLite in src/main/persistence/profile-state/database/profile-state-read-snapshot.ts)",
+        "updateAgentHookSettingsInProfileState (existsSync in src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts)",
+        "writeProfileStateDomain (SQLite in src/main/persistence/profile-state/documents/profile-state-domain-writes.ts)"
+      ]
+    },
+    {
+      "file": "src/main/persistence/profile-state/recovery/profile-state-recovery-required.ts",
+      "sourceSha256": "caa14dbecb961dae75f1df137246f8a56693ee30891c6345f7f22b83639b3125",
+      "sync": 1,
+      "syncBaseline": 1,
+      "helpers": 7,
+      "helperBaseline": 7,
+      "reaches": [
+        "assertNoRetainedProfileStateExports (lstatSync in src/main/persistence/profile-state/database/profile-state-authority-marker.ts)",
+        "hasProfileStateAuthorityMarker (lstatSync in src/main/persistence/profile-state/database/profile-state-authority-marker.ts)",
+        "hasStateBackup (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-backup-path.ts)",
+        "profileStateDatabaseBackups (readdirSync in src/main/persistence/profile-state/backup/profile-state-backup-path.ts)",
+        "profileStateJsonExportPaths (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts)"
+      ]
+    },
+    {
+      "file": "src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts",
+      "sourceSha256": "8ccd1862cda274f861178d4117aa9f0c1970e1867404c5f5c5c2952fe433891d",
+      "sync": 6,
+      "syncBaseline": 6,
+      "helpers": 40,
+      "helperBaseline": 36,
+      "reaches": [
+        "adoptCurrentDatabase (existsSync in src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts)",
+        "assertProfileStateMaintenance (realpathSync in src/main/persistence/profile-state/access/profile-state-access.ts)",
+        "exportLatestProfileStateJson (existsSync in src/main/persistence/profile-state/database/profile-state-database.ts)",
+        "getActiveProfileStateLocation (readFileSync in src/main/persistence/profile-state/offline-access/profile-state-active-location.ts)",
+        "getProfileStateExports (readFileSync in src/main/persistence/profile-state/offline-access/profile-state-active-location.ts)",
+        "invalidateActiveProfileMarker (readFileSync in src/main/persistence/profile-state/offline-access/profile-state-active-location.ts)",
+        "invalidateHttp1CompatibilityMarker (rmSync in src/main/startup/network-compatibility/http1-compatibility-marker.ts)",
+        "migrateLegacyProfileStateFileNames (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts)",
+        "openProfileStateDatabaseReadOnly (existsSync in src/main/persistence/profile-state/database/profile-state-database.ts)",
+        "openWritableProfileStateDatabase (mkdirSync in src/main/persistence/profile-state/database/profile-state-database.ts)",
+        "profileHasPendingProjectMove (existsSync in src/main/tavro-profiles/project-transfer/profile-project-move-record.ts)",
+        "profileStateDatabaseBackups (readdirSync in src/main/persistence/profile-state/backup/profile-state-backup-path.ts)",
+        "profileStateJsonExportPaths (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts)",
+        "quarantineProfileStateDatabase (existsSync in src/main/persistence/profile-state/recovery/profile-state-database-quarantine.ts)",
+        "readProfileStateDomain (existsSync in src/main/persistence/profile-state/database/profile-state-database.ts)",
+        "repairProfileStateSections (existsSync in src/main/persistence/profile-state/recovery/profile-state-section-repair.ts)",
+        "republishCurrentDatabaseJson (mkdirSync in src/main/persistence/profile-state/database/profile-state-database.ts)",
+        "resolveLegacyProfileStateSource (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts)",
+        "resolveProfileStateReadLocation (existsSync in src/main/persistence/profile-state/offline-access/profile-state-active-location.ts)",
+        "restoreDatabaseBackup (lstatSync in src/main/persistence/profile-state/recovery/profile-state-database-recovery.ts)",
+        "restoreProfileStateDatabaseBackup (lstatSync in src/main/persistence/profile-state/recovery/profile-state-database-recovery.ts)",
+        "restoreProfileStateJsonExport (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-recovery.ts)",
+        "syncHttp1CompatibilityMarkerAfterRollback (readFileSync in src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts)",
+        "syncHttp1CompatibilityMarkerFromDatabase (readFileSync in src/main/persistence/profile-state/offline-access/profile-state-active-location.ts)",
+        "writeFileDurableSync (writeFileSync in src/main/filesystem/durable-file-write.ts)",
+        "writeHttp1CompatibilityMarker (readFileSync in src/main/startup/network-compatibility/http1-compatibility-marker.ts)",
+        "writeProfileStateAuthorityJsonExport (mkdirSync in src/main/persistence/profile-state/legacy-json/profile-state-authority-exports.ts)",
+        "writeProfileStateRecoveryJsonExport (mkdirSync in src/main/persistence/profile-state/legacy-json/profile-state-authority-exports.ts)",
+        "writeVersionedProfileStateExport (mkdirSync in src/main/persistence/profile-state/legacy-json/profile-state-versioned-export.ts)"
+      ]
+    },
+    {
+      "file": "src/main/persistence/profile-state/startup/profile-state-startup-recovery-dialog.ts",
+      "sourceSha256": "0b9e0ac557f08648561daa2a74df6790b327478b524deee0c7e83262d741dd0f",
+      "sync": 1,
+      "syncBaseline": 1,
+      "helpers": 4,
+      "helperBaseline": 3,
+      "reaches": [
+        "getActiveProfileStateLocation (readFileSync in src/main/persistence/profile-state/offline-access/profile-state-active-location.ts)",
+        "modifiedAt (statSync in src/main/persistence/profile-state/startup/profile-state-startup-recovery-dialog.ts)",
+        "resolveProfileStateReadLocation (existsSync in src/main/persistence/profile-state/offline-access/profile-state-active-location.ts)"
+      ]
+    },
+    {
+      "file": "src/main/tavrod/profile-state/serve-profile-ssh-targets.ts",
+      "sourceSha256": "31165e09e80bda2f9b609c85399f4f85e08f2d0d50b1313d91cd3651b0ce3ac4",
+      "sync": 1,
+      "syncBaseline": 0,
+      "helpers": 6,
+      "helperBaseline": 0,
+      "reaches": [
+        "classifyProfileStateStorage (existsSync in src/main/persistence/profile-state/database/profile-state-storage-classification.ts)",
+        "getActiveProfileStateLocation (readFileSync in src/main/persistence/profile-state/offline-access/profile-state-active-location.ts)",
+        "legacyProfileStateLocation (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts)",
+        "readProfileStateDomain (existsSync in src/main/persistence/profile-state/database/profile-state-database.ts)",
+        "resolveLegacyRootProfileStateDataFile (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts)",
+        "resolveProfileStateReadLocation (existsSync in src/main/persistence/profile-state/offline-access/profile-state-active-location.ts)"
+      ]
+    }
+  ]
+}

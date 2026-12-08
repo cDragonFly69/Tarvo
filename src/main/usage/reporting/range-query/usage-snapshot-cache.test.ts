@@ -35,3 +35,33 @@ it('distinguishes attribution, range, limits, minutes and calendar rollover', ()
   expect(usageSnapshotKey('all', '7d', 10, undefined)).not.toBe(week)
   expect(usageSnapshotKey('all', 'all', 10, undefined)).toBe(all)
 })
+
+it('does not publish an older async snapshot over a new scan revision or retain failed queries', async () => {
+  const cache = new UsageSnapshotCache<string>()
+  const first = { sessions: [], dailyAggregates: [] }
+  const second = { sessions: [], dailyAggregates: [] }
+  let resolveOld!: (value: string) => void
+  const old = cache.readAsync(
+    first,
+    'window',
+    () =>
+      new Promise((resolve) => {
+        resolveOld = resolve
+      })
+  )
+  const concurrent = cache.readAsync(first, 'window', async () => {
+    throw new Error('duplicate work')
+  })
+  await Promise.resolve()
+  expect(await cache.readAsync(second, 'window', async () => 'new')).toBe('new')
+  resolveOld('old')
+  expect(await old).toBe('old')
+  expect(await concurrent).toBe('old')
+  expect(await cache.readAsync(second, 'window', async () => 'wrong')).toBe('new')
+  await expect(
+    cache.readAsync(second, 'failed', async () => {
+      throw new Error('failed')
+    })
+  ).rejects.toThrow('failed')
+  expect(await cache.readAsync(second, 'failed', async () => 'retry')).toBe('retry')
+})

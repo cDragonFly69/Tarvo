@@ -48,10 +48,10 @@ export type StructuredAgentRuntimeCatalogEntry =
 function acpChatProgram(spec: AcpLaunchSpec): StructuredAgentChatProgram {
   const { agent, managedRuntime } = spec
   return {
-    resolve: (shellEnv, commandSettings) => {
+    resolve: async (shellEnv, commandSettings) => {
       const env = { ...shellEnv, ...spec.env }
       const options = { commandSettings, dataDirectory: getProfileUserDataPath() }
-      const launch = resolveAcpLaunchCommand(spec, env, options)
+      const launch = await resolveAcpLaunchCommand(spec, env, options)
       return { ...launch, env: { ...env, ...launch.env } }
     },
     ...(managedRuntime ? { installable: () => managedRuntime.pin() !== null } : {}),
@@ -92,9 +92,9 @@ function acpMetadata(spec: AcpLaunchSpec): StructuredAgentRuntimeMetadata {
     ...(minimumVersions
       ? {
           launchCheck: {
-            resolveLaunch: (shellEnv, commandSettings) => {
+            resolveLaunch: async (shellEnv, commandSettings) => {
               const env = { ...shellEnv, ...spec.env }
-              const invocation = resolveAcpLaunchCommand(spec, env, {
+              const invocation = await resolveAcpLaunchCommand(spec, env, {
                 commandSettings,
                 dataDirectory: null
               })

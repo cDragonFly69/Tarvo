@@ -1,0 +1,72 @@
+[
+  {
+    "file": "src/main/tavro-profiles/profile-index-store.ts",
+    "sync": 11,
+    "syncBaseline": 11,
+    "helpers": 20,
+    "helperBaseline": 20
+  },
+  {
+    "file": "src/main/persistence/profile-state/offline-access/profile-state-active-location.ts",
+    "sync": 2,
+    "syncBaseline": 2,
+    "helpers": 2,
+    "helperBaseline": 2
+  },
+  {
+    "file": "src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts",
+    "sync": 6,
+    "syncBaseline": 6,
+    "helpers": 18,
+    "helperBaseline": 18
+  },
+  {
+    "file": "src/main/persistence/profile-state/recovery/profile-state-recovery-required.ts",
+    "sync": 1,
+    "syncBaseline": 1,
+    "helpers": 7,
+    "helperBaseline": 7
+  },
+  {
+    "file": "src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts",
+    "sync": 6,
+    "syncBaseline": 6,
+    "helpers": 40,
+    "helperBaseline": 40
+  },
+  {
+    "file": "src/main/persistence/profile-state/startup/profile-state-startup-recovery-dialog.ts",
+    "sync": 1,
+    "syncBaseline": 1,
+    "helpers": 4,
+    "helperBaseline": 4
+  },
+  {
+    "file": "src/main/tavrod/profile-state/serve-profile-ssh-targets.ts",
+    "sync": 1,
+    "syncBaseline": 0,
+    "helpers": 6,
+    "helperBaseline": 0
+  },
+  {
+    "file": "src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts",
+    "sync": 5,
+    "syncBaseline": 5,
+    "helpers": 8,
+    "helperBaseline": 8
+  },
+  {
+    "file": "src/main/persistence/profile-state/legacy-json/profile-state-migration-steps.ts",
+    "sync": 0,
+    "syncBaseline": 0,
+    "helpers": 0,
+    "helperBaseline": 0
+  },
+  {
+    "file": "src/main/tavro-profiles/storage/profile-legacy-state-import.ts",
+    "sync": 0,
+    "syncBaseline": 0,
+    "helpers": 0,
+    "helperBaseline": 0
+  }
+]

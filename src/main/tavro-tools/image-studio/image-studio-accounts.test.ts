@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest'
 import type { CodexRateLimitAccountsState } from '../../../shared/agent-accounts/managed-account-types'
-import SyncDatabase from '../../sqlite/sync-database'
+import { createToolDatabaseFixture } from '../tavro-tool-database.test-fixture'
 import { readStudioAccount } from './codex-image-account'
 import { studioCodexAccounts } from './image-studio-accounts'
 import { ImageStudio } from './image-studio'
-import { ImageStudioStore } from './image-studio-store'
+import { ImageStudioStore, IMAGE_STUDIO_SCHEMA } from './image-studio-store'
 
 function systemState(email = 'plus@example.test'): CodexRateLimitAccountsState {
   return {
@@ -20,7 +20,7 @@ function systemState(email = 'plus@example.test'): CodexRateLimitAccountsState {
   }
 }
 
-test('system login selection is tied to its identity and API keys are not subscription accounts', () => {
+test('system login selection is tied to its identity and API keys are not subscription accounts', async () => {
   const original = systemState()
   const [account] = studioCodexAccounts(original)
   expect(account).toMatchObject({ email: 'plus@example.test', source: 'system' })
@@ -42,7 +42,8 @@ test('system login selection is tied to its identity and API keys are not subscr
 })
 
 test('a changed client login fails an old selection without dispatching to the new account', async () => {
-  const db = new SyncDatabase(':memory:')
+  const fixture = await createToolDatabaseFixture(IMAGE_STUDIO_SCHEMA)
+  const { db } = fixture
   let state = systemState()
   let dispatched = false
   try {
@@ -61,18 +62,18 @@ test('a changed client login fails an old selection without dispatching to the n
     })
     const [selected] = await studio.accounts()
     state = systemState('another@example.test')
-    studio.start({
+    await studio.start({
       id: '80e7330a-a224-4daa-91b3-04d2f27d701a',
       accountIds: [selected.id],
       count: 1,
       prompt: 'image',
       rotateOnQuota: false
     })
-    await expect.poll(() => studio.list()[0].state).toBe('failed')
-    expect(studio.list()[0].attempts).toEqual([])
+    await expect.poll(async () => (await studio.list())[0].state).toBe('failed')
+    expect((await studio.list())[0].attempts).toEqual([])
     expect(dispatched).toBe(false)
   } finally {
-    db.close()
+    await fixture.close()
   }
 })
 

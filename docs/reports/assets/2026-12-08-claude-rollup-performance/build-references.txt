@@ -1,0 +1,4 @@
+   Compiling tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+   Compiling tavro-usage v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-usage)
+   Compiling tavro-rust v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-cli)
+    Finished `release` profile [optimized] target(s) in 29.42s

@@ -3,28 +3,28 @@ import {
   lstatSync,
   mkdirSync,
   readdirSync,
-  realpathSync,
   renameSync,
   rmdirSync,
   statSync,
   symlinkSync,
   unlinkSync
 } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 
 function isEmptyDirectory(path: string): boolean {
   return lstatSync(path).isDirectory() && readdirSync(path).length === 0
 }
 
-function pointsTo(source: string, target: string, platform: NodeJS.Platform): boolean {
-  if (!existsSync(source) || !lstatSync(source).isSymbolicLink() || !existsSync(target)) {
+function pointsTo(source: string, target: string): boolean {
+  if (!existsSync(source) || !existsSync(target)) {
     return false
   }
-  const normalize = (path: string): string => {
-    const realPath = resolve(realpathSync(path))
-    return platform === 'win32' ? realPath.toLocaleLowerCase('en-US') : realPath
-  }
-  return normalize(source) === normalize(target)
+  // Case/Unicode aliases can be the same directory without being symbolic links.
+  const sourceStat = statSync(source, { bigint: true })
+  const targetStat = statSync(target, { bigint: true })
+  return (
+    sourceStat.ino !== 0n && sourceStat.dev === targetStat.dev && sourceStat.ino === targetStat.ino
+  )
 }
 
 function createLegacyPathAlias(source: string, target: string, platform: NodeJS.Platform): void {
@@ -43,15 +43,12 @@ export function migrateLegacyUserDataDirectory(options: {
 
   const legacyPaths = [...new Set(options.legacyDirectoryNames)]
     .map((directoryName) => join(options.appDataPath, directoryName))
-    .filter(
-      (path) =>
-        path !== target &&
-        existsSync(path) &&
-        !pointsTo(path, target, options.platform)
-    )
+    .filter((path) => path !== target && existsSync(path) && !pointsTo(path, target))
   for (const path of legacyPaths) {
     if (!lstatSync(path).isDirectory() || !statSync(path).isDirectory()) {
-      throw new Error(`Cannot migrate Tavro data because the legacy path ${path} is not a directory.`)
+      throw new Error(
+        `Cannot migrate Tavro data because the legacy path ${path} is not a directory.`
+      )
     }
   }
 
@@ -103,15 +100,19 @@ export function migrateLegacyUserDataDirectory(options: {
       aliasedPaths.push(legacyPath)
     }
     for (const legacyPath of aliasedPaths) {
-      if (!pointsTo(legacyPath, target, options.platform)) {
+      if (!pointsTo(legacyPath, target)) {
         throw new Error(`The legacy data alias at ${legacyPath} does not resolve to ${target}.`)
       }
     }
   } catch (error) {
     for (const alias of aliasedPaths) {
-      if (existsSync(alias) && lstatSync(alias).isSymbolicLink()) unlinkSync(alias)
+      if (existsSync(alias) && lstatSync(alias).isSymbolicLink()) {
+        unlinkSync(alias)
+      }
     }
-    for (const emptyPath of removedEmptyPaths) mkdirSync(emptyPath, { recursive: true })
+    for (const emptyPath of removedEmptyPaths) {
+      mkdirSync(emptyPath, { recursive: true })
+    }
     if (sourceWasMoved) {
       try {
         renameSync(target, source)

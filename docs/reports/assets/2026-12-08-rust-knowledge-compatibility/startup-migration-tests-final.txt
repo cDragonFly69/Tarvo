@@ -1,0 +1,14 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/startup/profile-startup/migrate-legacy-user-data-directory.test.ts src/main/startup/profile-startup/ready-app-identity.test.ts src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.test.ts --maxWorkers=2
+(node:6350) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+
+ Test Files  3 passed (3)
+      Tests  16 passed (16)
+   Start at  19:02:49
+   Duration  131ms (transform 33%, setup 23%, tests 20%, import 14%, worker 9%)
+

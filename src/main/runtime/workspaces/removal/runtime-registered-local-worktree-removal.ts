@@ -87,7 +87,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
 }): Promise<RemoveWorktreeResult & { warning?: string }> {
   const { repo, registeredWorktree, localOptions } = args
   const canonicalPath = registeredWorktree.path
-  const hooks = getEffectiveHooks(repo)
+  const hooks = await getEffectiveHooks(repo)
   let warning: string | undefined
   // Archive refusal precedes refresh, preflights, PTY stop and Git deletion; failure must leave them untouched (#19334).
   let archiveHookOverride: ArchiveHookOverride | undefined
@@ -114,7 +114,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
     console.warn(`[hooks] ${warning}`)
   }
 
-  const linkedPaths = getWorktreeSharedLinkPaths(repo)
+  const linkedPaths = await getWorktreeSharedLinkPaths(repo)
   const { refreshed, guard, markerMissing } = await prepareRegisteredLocalWorktreeRemoval({
     repo,
     canonicalWorktreePath: canonicalPath,

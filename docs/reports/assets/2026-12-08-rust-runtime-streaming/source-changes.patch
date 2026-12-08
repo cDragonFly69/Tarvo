@@ -1,0 +1,1150 @@
+diff --git a/native/tavro-rust/crates/tavro-cli/src/main.rs b/native/tavro-rust/crates/tavro-cli/src/main.rs
+index 9344fda2b..18f6fd36d 100644
+--- a/native/tavro-rust/crates/tavro-cli/src/main.rs
++++ b/native/tavro-rust/crates/tavro-cli/src/main.rs
+@@ -92,7 +92,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
+                 "name": "tavro-rust", "version": env!("CARGO_PKG_VERSION"),
+                 "desktopReplacementComplete": false,
+                 "implemented": ["usage.aggregate.codex", "usage.aggregate.opencode", "usage.aggregate.muse", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
+-                "limits": ["normalized attributed events only", "no provider raw-log scanning", "desktop integration not validated", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; no session database decoding"]
++                "limits": ["normalized attributed events only", "no provider raw-log scanning", "desktop host and provider discovery remain TypeScript", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; no session database decoding"]
+             }),
+         )?,
+         Command::Usage {
+diff --git a/src/main/codex-usage/codex-rollout-file-parse.ts b/src/main/codex-usage/codex-rollout-file-parse.ts
+index 0dc80189d..05d89c6c5 100644
+--- a/src/main/codex-usage/codex-rollout-file-parse.ts
++++ b/src/main/codex-usage/codex-rollout-file-parse.ts
+@@ -160,7 +160,7 @@ export async function parseCodexUsageFile(
+         ownedEventKeys.add(parsed.eventKey)
+         const attributed = await attributeCodexUsageEvent(parsed, resolveWorktree)
+         if (attributed) {
+-          accumulator.add(attributed)
++          await accumulator.add(attributed)
+         }
+       }
+ 
+@@ -180,20 +180,20 @@ export async function parseCodexUsageFile(
+         !(await validateJsonlFileReader(reader, parseOptions.resume?.state)) ||
+         (parseOptions.resume && !resumeStateSuppressed && parseResumeState === null)
+       ) {
+-        accumulator.abort()
++        await accumulator.abort()
+         parseOptions = { ...parseOptions, resume: undefined }
+         continue
+       }
+ 
+       await reader.handle.close()
+ 
+-      // Discarded reads cannot claim keys that would hide records in another file.
++      const appended = await accumulator.finalize()
++      // Failed reads or aggregations cannot claim keys that would hide another file's records.
+       for (const eventKey of ownedEventKeys) {
+         parseOptions.commitEventKey?.(eventKey)
+       }
+ 
+       const processedFile = processedFileInfo(filePath, reader.stats)
+-      const appended = await accumulator.finalize()
+       const previous = parseOptions.resume?.previous
+       const committedKeys = previous ? new Set(previous.ownedEventKeys) : ownedEventKeys
+       if (previous) {
+@@ -209,7 +209,7 @@ export async function parseCodexUsageFile(
+         parseResumeState
+       }
+     } finally {
+-      accumulator?.abort()
++      await accumulator?.abort()
+       await reader.handle.close()
+     }
+   }
+diff --git a/src/main/muse-usage/scanner.ts b/src/main/muse-usage/scanner.ts
+index bb9136fa1..22e8d1fe9 100644
+--- a/src/main/muse-usage/scanner.ts
++++ b/src/main/muse-usage/scanner.ts
+@@ -53,25 +53,26 @@ export async function parseMuseUsageFile(
+     cwd: input.inheritedCwd,
+     currentModel: null
+   }
+-  const events: MuseUsageAttributedEvent[] = []
+   const ownedEventKeys = new Set<string>()
+   const occurrencesByContentKey = new Map<string, number>()
+   let hasDeferredClaims = false
+-  // A later size change reparses incomplete JSON tail lines.
+-  for await (const { line } of readJsonlLinesFromOffset(input.info.path, 0)) {
+-    for (const parsed of parseMuseUsageLine(line, context)) {
+-      // Ordinals distinguish identical records within one log while preserving fork-copy deduplication.
+-      const occurrence = occurrencesByContentKey.get(parsed.eventKey) ?? 0
+-      occurrencesByContentKey.set(parsed.eventKey, occurrence + 1)
+-      const eventKey = `${parsed.eventKey}#${occurrence}`
+-      if (!input.claimEventKey(eventKey)) {
+-        hasDeferredClaims = true
+-        continue
+-      }
+-      ownedEventKeys.add(eventKey)
+-      const attributed = attributeUsageEvent(parsed, input.resolveWorktree)
+-      if (attributed) {
+-        events.push(attributed)
++  async function* attributedEvents(): AsyncGenerator<MuseUsageAttributedEvent> {
++    // A later size change reparses incomplete JSON tail lines.
++    for await (const { line } of readJsonlLinesFromOffset(input.info.path, 0)) {
++      for (const parsed of parseMuseUsageLine(line, context)) {
++        // Ordinals distinguish identical records within one log while preserving fork-copy deduplication.
++        const occurrence = occurrencesByContentKey.get(parsed.eventKey) ?? 0
++        occurrencesByContentKey.set(parsed.eventKey, occurrence + 1)
++        const eventKey = `${parsed.eventKey}#${occurrence}`
++        if (!input.claimEventKey(eventKey)) {
++          hasDeferredClaims = true
++          continue
++        }
++        ownedEventKeys.add(eventKey)
++        const attributed = attributeUsageEvent(parsed, input.resolveWorktree)
++        if (attributed) {
++          yield attributed
++        }
+       }
+     }
+   }
+@@ -81,7 +82,7 @@ export async function parseMuseUsageFile(
+     size: input.info.size,
+     ...(await aggregateUsageEventsWithRust<MuseUsageAttributedEvent, MuseUsageMetric>(
+       'muse',
+-      events
++      attributedEvents()
+     )),
+     ownedEventKeys: [...ownedEventKeys],
+     hasDeferredClaims,
+diff --git a/src/main/opencode-usage/opencode-usage-row-queries.ts b/src/main/opencode-usage/opencode-usage-row-queries.ts
+index ed57559ca..b98dd196e 100644
+--- a/src/main/opencode-usage/opencode-usage-row-queries.ts
++++ b/src/main/opencode-usage/opencode-usage-row-queries.ts
+@@ -195,7 +195,10 @@ function getSessionUsageRowCount(db: Database.Database, sessionSource: string):
+   return row?.count ?? 0
+ }
+ 
+-function selectSessionUsageRows(db: Database.Database, sessionSource: string): OpenCodeUsageRow[] {
++function* selectSessionUsageRows(
++  db: Database.Database,
++  sessionSource: string
++): Generator<OpenCodeUsageRow> {
+   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SELECT aliases match OpenCodeSessionUsageRow across supported schemas.
+   const rows = db
+     .prepare(
+@@ -208,43 +211,48 @@ function selectSessionUsageRows(db: Database.Database, sessionSource: string): O
+        WHERE ${SESSION_TOKEN_TOTAL} > 0
+        ORDER BY s.time_created, s.id`
+     )
+-    .all() as OpenCodeSessionUsageRow[]
++    .iterate() as IterableIterator<OpenCodeSessionUsageRow>
+ 
+-  return rows.map((row) => ({
+-    timePrecision: 'session',
+-    id: row.id,
+-    session_id: row.session_id,
+-    time_created: row.time_created,
+-    time_updated: row.time_updated,
+-    directory: row.directory,
+-    title: row.title,
+-    worktree: row.worktree,
+-    session_model: row.session_model,
+-    data: JSON.stringify({
+-      cost: row.cost,
+-      tokens: {
+-        input: row.tokens_input,
+-        output: row.tokens_output,
+-        reasoning: row.tokens_reasoning,
+-        total:
+-          row.tokens_input +
+-          row.tokens_output +
+-          row.tokens_reasoning +
+-          row.tokens_cache_read +
+-          row.tokens_cache_write,
+-        cache: {
+-          read: row.tokens_cache_read,
+-          write: row.tokens_cache_write
++  for (const row of rows) {
++    yield {
++      timePrecision: 'session',
++      id: row.id,
++      session_id: row.session_id,
++      time_created: row.time_created,
++      time_updated: row.time_updated,
++      directory: row.directory,
++      title: row.title,
++      worktree: row.worktree,
++      session_model: row.session_model,
++      data: JSON.stringify({
++        cost: row.cost,
++        tokens: {
++          input: row.tokens_input,
++          output: row.tokens_output,
++          reasoning: row.tokens_reasoning,
++          total:
++            row.tokens_input +
++            row.tokens_output +
++            row.tokens_reasoning +
++            row.tokens_cache_read +
++            row.tokens_cache_write,
++          cache: {
++            read: row.tokens_cache_read,
++            write: row.tokens_cache_write
++          }
+         }
+-      }
+-    })
+-  }))
++      })
++    }
++  }
+ }
+ 
+-export function selectUsageRows(db: Database.Database, messagesOnly = false): OpenCodeUsageRow[] {
++export function* selectUsageRows(
++  db: Database.Database,
++  messagesOnly = false
++): Generator<OpenCodeUsageRow> {
+   const sessionTables = listSessionTables(db)
+   if (sessionTables.length === 0) {
+-    return []
++    return
+   }
+   const sessionSource = buildSessionSource(db, sessionTables)
+ 
+@@ -254,34 +262,37 @@ export function selectUsageRows(db: Database.Database, messagesOnly = false): Op
+     hasSessionUsageColumns(db, sessionTables) &&
+     getSessionUsageRowCount(db, sessionSource) > 0
+   ) {
+-    return selectSessionUsageRows(db, sessionSource)
++    yield* selectSessionUsageRows(db, sessionSource)
++    return
+   }
+ 
+   const projectJoin = getProjectJoin(db)
+-  const messageRows: OpenCodeUsageRow[] = []
++  const modernSessions = new Set<string>()
+ 
+   if (getAssistantSessionMessageCount(db) > 0) {
+     const assistantPredicate = columnExists(db, 'session_message', 'type')
+       ? "sm.type = 'assistant'"
+       : "json_extract(sm.data, '$.tokens.input') IS NOT NULL"
+     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SELECT aliases match OpenCodeUsageRow across supported schemas.
+-    messageRows.push(
+-      ...(db
+-        .prepare(
+-          `SELECT sm.id, sm.session_id, sm.time_created, sm.time_updated, sm.data,
++    const rows = db
++      .prepare(
++        `SELECT sm.id, sm.session_id, sm.time_created, sm.time_updated, sm.data,
+                 s.directory, s.title, p.worktree, s.model AS session_model
+          FROM session_message sm
+          JOIN ${sessionSource} s ON s.id = sm.session_id
+          ${projectJoin}
+          WHERE ${assistantPredicate}
+          ORDER BY sm.time_created, sm.id`
+-        )
+-        .all() as OpenCodeUsageRow[])
+-    )
++      )
++      .iterate() as IterableIterator<OpenCodeUsageRow>
++    for (const row of rows) {
++      modernSessions.add(row.session_id)
++      yield row
++    }
+   }
+ 
+   if (!tableExists(db, 'message')) {
+-    return messageRows
++    return
+   }
+ 
+   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SELECT aliases match OpenCodeUsageRow across supported schemas.
+@@ -295,8 +306,11 @@ export function selectUsageRows(db: Database.Database, messagesOnly = false): Op
+        WHERE json_extract(m.data, '$.role') = 'assistant'
+        ORDER BY m.time_created, m.id`
+     )
+-    .all() as OpenCodeUsageRow[]
++    .iterate() as IterableIterator<OpenCodeUsageRow>
+   // A migrated session has one authoritative message generation; legacy-only sessions remain visible.
+-  const modernSessions = new Set(messageRows.map((row) => row.session_id))
+-  return [...messageRows, ...legacyRows.filter((row) => !modernSessions.has(row.session_id))]
++  for (const row of legacyRows) {
++    if (!modernSessions.has(row.session_id)) {
++      yield row
++    }
++  }
+ }
+diff --git a/src/main/opencode-usage/scanner.ts b/src/main/opencode-usage/scanner.ts
+index 345664cc2..e2a1eebb5 100644
+--- a/src/main/opencode-usage/scanner.ts
++++ b/src/main/opencode-usage/scanner.ts
+@@ -1,7 +1,10 @@
+ import { yieldToEventLoop } from '../../shared/concurrency/event-loop-yield'
+ import Database from '../sqlite/sync-database'
+ import { openCodeUsageAggregation, type OpenCodeUsageMetric } from './opencode-usage-aggregation'
+-import { aggregateUsageEventsWithRust } from '../usage/rollups/rust-usage-aggregation'
++import {
++  aggregateUsageEventsWithRust,
++  createRustUsageAccumulator
++} from '../usage/rollups/rust-usage-aggregation'
+ import {
+   createUsageWorktreeResolver,
+   type UsageWorktreeResolver
+@@ -39,36 +42,13 @@ export async function parseOpenCodeUsageDatabase(
+   const db = new Database(dbPath, { readonly: true, fileMustExist: true })
+   try {
+     db.pragma('query_only = ON')
+-    const events: OpenCodeUsageAttributedEvent[] = []
+     const claimedBySessionId = new Map<string, boolean>()
+     let hasDeferredClaims = false
+-    for (const row of selectUsageRows(db)) {
+-      const parsed = parseOpenCodeUsageRow(row)
+-      if (!parsed) {
+-        continue
+-      }
+-      // Sibling backups duplicate sessions; count each from one owner.
+-      let owned = claimedBySessionId.get(parsed.sessionId)
+-      if (owned === undefined) {
+-        owned = options.claimSession ? options.claimSession(parsed.sessionId) : true
+-        claimedBySessionId.set(parsed.sessionId, owned)
+-      }
+-      if (!owned) {
+-        hasDeferredClaims = true
+-        continue
+-      }
+-      const attributed = await attributeOpenCodeUsageEvent(parsed, resolveWorktree)
+-      if (attributed) {
+-        events.push(attributed)
+-      }
+-    }
+-    const projection = await aggregateUsageEventsWithRust<
+-      OpenCodeUsageAttributedEvent,
+-      OpenCodeUsageMetric
+-    >('opencode', events)
+-    if (events.some((event) => event.timePrecision === 'session')) {
+-      const messageEvents: OpenCodeUsageAttributedEvent[] = []
+-      for (const row of selectUsageRows(db, true)) {
++    let hasSessionTotals = false
++    async function* attributedEvents(
++      messagesOnly = false
++    ): AsyncGenerator<OpenCodeUsageAttributedEvent> {
++      for (const row of selectUsageRows(db, messagesOnly)) {
+         const parsed = parseOpenCodeUsageRow(row)
+         if (!parsed) {
+           continue
+@@ -84,17 +64,44 @@ export async function parseOpenCodeUsageDatabase(
+         }
+         const attributed = await attributeOpenCodeUsageEvent(parsed, resolveWorktree)
+         if (attributed) {
+-          messageEvents.push(attributed)
++          hasSessionTotals ||= attributed.timePrecision === 'session'
++          yield attributed
+         }
+       }
+-      const messagesProjection = await aggregateUsageEventsWithRust<
++    }
++    const projection = await aggregateUsageEventsWithRust<
++      OpenCodeUsageAttributedEvent,
++      OpenCodeUsageMetric
++    >('opencode', attributedEvents())
++    if (hasSessionTotals) {
++      const totalSessionIds = new Set(projection.sessions.map((session) => session.sessionId))
++      const additionalAccumulator = createRustUsageAccumulator<
+         OpenCodeUsageAttributedEvent,
+         OpenCodeUsageMetric
+-      >('opencode', messageEvents)
++      >('opencode')
++      async function* messageEvents(): AsyncGenerator<OpenCodeUsageAttributedEvent> {
++        for await (const event of attributedEvents(true)) {
++          // Some generations write messages before committing session totals.
++          if (!totalSessionIds.has(event.sessionId)) {
++            await additionalAccumulator.add(event)
++          }
++          yield event
++        }
++      }
++      const [messagesProjection, additional] = await (async () => {
++        try {
++          const messages = await aggregateUsageEventsWithRust<
++            OpenCodeUsageAttributedEvent,
++            OpenCodeUsageMetric
++          >('opencode', messageEvents())
++          return [messages, await additionalAccumulator.finalize()] as const
++        } finally {
++          await additionalAccumulator.abort()
++        }
++      })()
+       const bySession = new Map(
+         messagesProjection.sessions.map((session) => [session.sessionId, session])
+       )
+-      const totalSessionIds = new Set(projection.sessions.map((session) => session.sessionId))
+       for (const session of projection.sessions) {
+         if (!session.hourlyUnavailable) {
+           continue
+@@ -111,14 +118,6 @@ export async function parseOpenCodeUsageDatabase(
+           messages.totalOutputTokens < session.totalOutputTokens ||
+           messages.totalReasoningOutputTokens < session.totalReasoningOutputTokens
+       }
+-      // Some generations write messages before committing session totals.
+-      const additionalEvents = messageEvents.filter(
+-        (event) => !totalSessionIds.has(event.sessionId)
+-      )
+-      const additional = await aggregateUsageEventsWithRust<
+-        OpenCodeUsageAttributedEvent,
+-        OpenCodeUsageMetric
+-      >('opencode', additionalEvents)
+       projection.sessions.push(...additional.sessions)
+       const dailyByKey = new Map<string, OpenCodeUsageDailyAggregate>()
+       openCodeUsageAggregation.mergeDailyAggregates(dailyByKey, projection.dailyAggregates)
+diff --git a/src/main/tavro-tools/knowledge/rust-knowledge-runtime.ts b/src/main/tavro-tools/knowledge/rust-knowledge-runtime.ts
+index abf13395a..3829b3f88 100644
+--- a/src/main/tavro-tools/knowledge/rust-knowledge-runtime.ts
++++ b/src/main/tavro-tools/knowledge/rust-knowledge-runtime.ts
+@@ -1,4 +1,6 @@
+-import { spawn, type ChildProcessByStdio } from 'node:child_process'
++import { spawnProcess } from '@tavro/process-host'
++import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
++import type { ChildProcessByStdio } from 'node:child_process'
+ import { isAbsolute } from 'node:path'
+ import type { Readable, Writable } from 'node:stream'
+ import type {
+@@ -60,16 +62,19 @@ export class RustKnowledgeRuntime {
+   private readonly exited: Promise<void>
+   private stderr: Buffer = Buffer.alloc(0)
+ 
+-  constructor(options: { executable: string; database: string; spawnProcess?: typeof spawn }) {
++  constructor(options: {
++    executable: string
++    database: string
++    spawnProcess?: PipedProcessSpawner
++  }) {
+     if (!isAbsolute(options.executable) || !isAbsolute(options.database)) {
+       throw new Error('Rust executable and knowledge database must have absolute paths.')
+     }
+-    const spawnProcess = options.spawnProcess ?? spawn
+-    this.child = spawnProcess(options.executable, ['serve', '--database', options.database], {
+-      stdio: ['pipe', 'pipe', 'pipe'],
+-      shell: false,
+-      windowsHide: true
+-    }) as ChildProcessByStdio<Writable, Readable, Readable>
++    this.child = (options.spawnProcess ?? spawnProcess)({
++      program: options.executable,
++      args: ['serve', '--database', options.database],
++      stdio: ['pipe', 'pipe', 'pipe']
++    })
+ 
+     this.exited = new Promise((resolve) => {
+       this.child.once('close', () => resolve())
+diff --git a/src/main/usage/rollups/rust-usage-aggregation.ts b/src/main/usage/rollups/rust-usage-aggregation.ts
+index 66a5c9055..33bf400f9 100644
+--- a/src/main/usage/rollups/rust-usage-aggregation.ts
++++ b/src/main/usage/rollups/rust-usage-aggregation.ts
+@@ -1,4 +1,7 @@
+-import { spawn, type ChildProcessByStdio } from 'node:child_process'
++import { spawnProcess } from '@tavro/process-host'
++import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
++import type { ChildProcessByStdio } from 'node:child_process'
++import { once } from 'node:events'
+ import type { Readable, Writable } from 'node:stream'
+ import { resolveRustRuntimePath } from '../../rust-runtime/rust-runtime-path'
+ import type { UsageEventAggregationResult } from './usage-event-aggregation'
+@@ -11,10 +14,13 @@ export type RustUsageAggregationOptions = {
+   nowMs?: number
+   locale?: string
+   executable?: string
++  spawnProcess?: PipedProcessSpawner
+ }
+ 
+ const USAGE_TIMEOUT_MS = 120_000
+ const MAX_OUTPUT_BYTES = 256 * 1024 * 1024
++const MAX_EVENT_BYTES = 8 * 1024 * 1024
++const MAX_STDERR_BYTES = 8192
+ 
+ function resolveHostLocale(): string {
+   try {
+@@ -29,9 +35,9 @@ export type RustUsageAccumulator<
+   TEvent extends UsageAttributedEventFields,
+   TMetric extends object
+ > = {
+-  add(event: TEvent): void
++  add(event: TEvent): Promise<void>
+   finalize(): Promise<UsageEventAggregationResult<TMetric>>
+-  abort(): void
++  abort(): Promise<void>
+ }
+ 
+ /** Streams normalized events to `tavro-rust usage --input -` without buffering the corpus in JS. */
+@@ -46,9 +52,11 @@ export function createRustUsageAccumulator<
+   let child: ChildProcessByStdio<Writable, Readable, Readable> | null = null
+   let stdoutChunks: Buffer[] = []
+   let stdoutBytes = 0
+-  let stderrChunks: Buffer[] = []
++  let stderr = Buffer.alloc(0)
+   let failure: Error | null = null
+   let closed = false
++  let exited = false
++  const stopped = new AbortController()
+   let donePromise: Promise<UsageEventAggregationResult<TMetric>> | null = null
+   let exitResolve: ((code: number | null, signal: NodeJS.Signals | null) => void) | null = null
+   let exitPromise: Promise<{ code: number | null; signal: NodeJS.Signals | null }> | null = null
+@@ -59,7 +67,7 @@ export function createRustUsageAccumulator<
+       clearTimeout(timeout)
+       timeout = null
+     }
+-    if (child && !child.killed) {
++    if (child && !exited && !child.killed) {
+       child.kill('SIGKILL')
+     }
+   }
+@@ -67,6 +75,7 @@ export function createRustUsageAccumulator<
+   function recordFailure(error: Error): void {
+     if (!failure) {
+       failure = error
++      stopped.abort(error)
+     }
+     killChild()
+   }
+@@ -78,9 +87,9 @@ export function createRustUsageAccumulator<
+     const executable = options.executable ?? resolveRustRuntimePath()
+     const nowMs = options.nowMs ?? Date.now()
+     const locale = options.locale ?? resolveHostLocale()
+-    const proc = spawn(
+-      executable,
+-      [
++    const proc = (options.spawnProcess ?? spawnProcess)({
++      program: executable,
++      args: [
+         'usage',
+         '--input',
+         '-',
+@@ -93,12 +102,8 @@ export function createRustUsageAccumulator<
+         '--locale',
+         locale
+       ],
+-      {
+-        stdio: ['pipe', 'pipe', 'pipe'],
+-        shell: false,
+-        windowsHide: true
+-      }
+-    ) as ChildProcessByStdio<Writable, Readable, Readable>
++      stdio: ['pipe', 'pipe', 'pipe']
++    })
+     child = proc
+     exitPromise = new Promise((resolve) => {
+       exitResolve = (code, signal) => resolve({ code, signal })
+@@ -108,6 +113,8 @@ export function createRustUsageAccumulator<
+     }, USAGE_TIMEOUT_MS)
+ 
+     proc.once('error', (error) => recordFailure(error))
++    proc.stdout.on('error', recordFailure)
++    proc.stderr.on('error', recordFailure)
+     proc.stdin.on('error', (error) => {
+       // EPIPE after an early process failure will be surfaced via stderr/exit code.
+       if ((error as NodeJS.ErrnoException).code !== 'EPIPE') {
+@@ -115,6 +122,9 @@ export function createRustUsageAccumulator<
+       }
+     })
+     proc.stdout.on('data', (chunk: Buffer) => {
++      if (failure) {
++        return
++      }
+       stdoutBytes += chunk.length
+       if (stdoutBytes > MAX_OUTPUT_BYTES) {
+         recordFailure(new Error(`tavro-rust usage (${provider}) output exceeded 256 MiB.`))
+@@ -123,39 +133,61 @@ export function createRustUsageAccumulator<
+       stdoutChunks.push(chunk)
+     })
+     proc.stderr.on('data', (chunk: Buffer) => {
+-      if (stderrChunks.reduce((sum, item) => sum + item.length, 0) < 8192) {
+-        stderrChunks.push(chunk)
++      if (stderr.length < MAX_STDERR_BYTES) {
++        stderr = Buffer.concat([stderr, chunk.subarray(0, MAX_STDERR_BYTES - stderr.length)])
+       }
+     })
+     proc.once('close', (code, signal) => {
++      exited = true
+       if (timeout) {
+         clearTimeout(timeout)
+         timeout = null
+       }
++      if (!closed || code !== 0 || signal !== null) {
++        recordFailure(
++          new Error(
++            `tavro-rust usage (${provider}/${projection}) ${closed ? 'failed' : 'exited before input ended'} (${code ?? signal}): ${stderr.toString('utf8').trim()}`
++          )
++        )
++      }
+       exitResolve?.(code, signal)
+     })
+     return proc
+   }
+ 
+-  function add(event: TEvent): void {
++  async function add(event: TEvent): Promise<void> {
+     if (closed) {
+       throw new Error('Cannot add usage events after finalization or abort')
+     }
+     if (failure) {
+-      return
++      throw failure
++    }
++    try {
++      const frame = `${JSON.stringify(event)}\n`
++      if (Buffer.byteLength(frame) > MAX_EVENT_BYTES) {
++        throw new Error('Rust usage event exceeds 8 MiB.')
++      }
++      const proc = ensureStarted()
++      if (!proc.stdin.write(frame)) {
++        await once(proc.stdin, 'drain', { signal: stopped.signal })
++      }
++      if (failure) {
++        throw failure
++      }
++    } catch (error) {
++      recordFailure(error instanceof Error ? error : new Error(String(error)))
++      throw failure
+     }
+-    const proc = ensureStarted()
+-    proc.stdin.write(`${JSON.stringify(event)}\n`)
+   }
+ 
+-  function abort(): void {
+-    if (closed) {
+-      return
++  async function abort(): Promise<void> {
++    if (!exited) {
++      recordFailure(new Error('Rust usage aggregation aborted.'))
+     }
+     closed = true
+-    killChild()
++    await exitPromise
+     stdoutChunks = []
+-    stderrChunks = []
++    stderr = Buffer.alloc(0)
+   }
+ 
+   function finalize(): Promise<UsageEventAggregationResult<TMetric>> {
+@@ -164,26 +196,28 @@ export function createRustUsageAccumulator<
+     }
+     closed = true
+     if (!child) {
+-      donePromise = Promise.resolve({ sessions: [], dailyAggregates: [] })
++      donePromise = failure
++        ? Promise.reject(failure)
++        : Promise.resolve({ sessions: [], dailyAggregates: [] })
+       return donePromise
+     }
+     const proc = child
+     const waitExit = exitPromise!
+-    proc.stdin.end()
+-    donePromise = waitExit.then(({ code, signal }) => {
++    if (!failure) {
++      proc.stdin.end()
++    }
++    donePromise = waitExit.then(() => {
+       if (failure) {
+         throw failure
+       }
+-      if (code !== 0 || signal !== null) {
+-        const stderr = Buffer.concat(stderrChunks).toString('utf8').trim()
+-        throw new Error(
+-          `tavro-rust usage (${provider}/${projection}) failed (${code ?? signal}): ${stderr}`
+-        )
+-      }
+       const raw = Buffer.concat(stdoutChunks, stdoutBytes).toString('utf8')
+       stdoutChunks = []
+-      stderrChunks = []
+-      return JSON.parse(raw) as UsageEventAggregationResult<TMetric>
++      stderr = Buffer.alloc(0)
++      const result: UsageEventAggregationResult<TMetric> | null = JSON.parse(raw)
++      if (!result || !Array.isArray(result.sessions) || !Array.isArray(result.dailyAggregates)) {
++        throw new Error('Invalid Rust usage aggregation response.')
++      }
++      return result
+     })
+     return donePromise
+   }
+@@ -196,18 +230,18 @@ export async function aggregateUsageEventsWithRust<
+   TMetric extends object
+ >(
+   provider: RustUsageProvider,
+-  events: Iterable<TEvent>,
++  events: Iterable<TEvent> | AsyncIterable<TEvent>,
+   projection: RustUsageProjection = 'retained',
+   options: RustUsageAggregationOptions = {}
+ ): Promise<UsageEventAggregationResult<TMetric>> {
+   const accumulator = createRustUsageAccumulator<TEvent, TMetric>(provider, projection, options)
+   try {
+-    for (const event of events) {
+-      accumulator.add(event)
++    for await (const event of events) {
++      await accumulator.add(event)
+     }
+     return await accumulator.finalize()
+   } catch (error) {
+-    accumulator.abort()
++    await accumulator.abort()
+     throw error
+   }
+ }
+diff --git a/src/main/usage/rollups/rust-usage-lifecycle.test.ts b/src/main/usage/rollups/rust-usage-lifecycle.test.ts
+new file mode 100644
+index 000000000..45f93a88a
+--- /dev/null
++++ b/src/main/usage/rollups/rust-usage-lifecycle.test.ts
+@@ -0,0 +1,146 @@
++import { spawnProcess } from '@tavro/process-host'
++import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
++import type { ChildProcessWithoutNullStreams } from 'node:child_process'
++import { once } from 'node:events'
++import { expect, test } from 'vitest'
++import { aggregateUsageEventsWithRust, createRustUsageAccumulator } from './rust-usage-aggregation'
++
++const EVENT = {
++  sessionId: 'session',
++  timestamp: '2026-12-07T00:00:00Z',
++  day: '2026-12-07',
++  model: null,
++  projectKey: 'project',
++  projectLabel: 'Project',
++  repoId: null,
++  worktreeId: null,
++  inputTokens: 1,
++  cachedInputTokens: 0,
++  outputTokens: 0,
++  reasoningOutputTokens: 0,
++  totalTokens: 1
++}
++const LARGE_EVENT = { ...EVENT, projectLabel: 'x'.repeat(2 * 1024 * 1024) }
++
++function controlledProcess(script: string): {
++  spawn: PipedProcessSpawner
++  started: Promise<ChildProcessWithoutNullStreams>
++} {
++  let started!: (child: ChildProcessWithoutNullStreams) => void
++  const ready = new Promise<ChildProcessWithoutNullStreams>((resolve) => {
++    started = resolve
++  })
++  return {
++    started: ready,
++    spawn: () => {
++      const child = spawnProcess({
++        program: process.execPath,
++        args: ['-e', script],
++        stdio: ['pipe', 'pipe', 'pipe', 'ipc']
++      })
++      started(child)
++      return child
++    }
++  }
++}
++
++test('a blocked real pipe stops pulling input and resumes without losing bytes', async () => {
++  const peer = controlledProcess(`
++    let bytes = 0;
++    process.on('message', () => {
++      process.stdin.on('data', chunk => { bytes += chunk.length });
++      process.stdin.on('end', () => {
++        process.stdout.end(JSON.stringify({ sessions: [], dailyAggregates: [], bytes }));
++        process.disconnect();
++      });
++    });
++    process.send('ready');
++  `)
++  let produced = 0
++  function* events() {
++    for (let i = 0; i < 4; i++) {
++      produced++
++      yield LARGE_EVENT
++    }
++  }
++  const result = aggregateUsageEventsWithRust('muse', events(), 'sessions', {
++    spawnProcess: peer.spawn
++  })
++  const child = await peer.started
++  try {
++    await once(child, 'message')
++    expect(produced).toBe(1)
++    child.send('read')
++    expect(await result).toEqual({
++      sessions: [],
++      dailyAggregates: [],
++      bytes: 4 * Buffer.byteLength(`${JSON.stringify(LARGE_EVENT)}\n`)
++    })
++    expect(child.exitCode).toBe(0)
++  } finally {
++    if (child.exitCode === null && child.signalCode === null) {
++      child.kill('SIGKILL')
++    }
++    await Promise.allSettled([result])
++  }
++})
++
++test('abort after finalize rejects the result and waits for the child to close', async () => {
++  const peer = controlledProcess(`
++    process.on('message', () => {});
++    process.stdin.resume();
++    process.stdin.on('end', () => process.send('input-ended'));
++  `)
++  const accumulator = createRustUsageAccumulator('muse', 'sessions', { spawnProcess: peer.spawn })
++  await accumulator.add(EVENT)
++  const child = await peer.started
++  const inputEnded = once(child, 'message')
++  const result = accumulator.finalize()
++  const rejected = expect(result).rejects.toThrow('aborted')
++  try {
++    await inputEnded
++    await accumulator.abort()
++    await rejected
++    expect(child.exitCode !== null || child.signalCode !== null).toBe(true)
++    await expect(accumulator.finalize()).rejects.toThrow('aborted')
++  } finally {
++    await accumulator.abort()
++  }
++})
++
++test('early successful exit cannot accept an incomplete input or hang a drain wait', async () => {
++  const peer = controlledProcess(`process.stdout.end('{"sessions":[],"dailyAggregates":[]}');`)
++  const accumulator = createRustUsageAccumulator('muse', 'sessions', { spawnProcess: peer.spawn })
++  try {
++    await expect(accumulator.add(LARGE_EVENT)).rejects.toBeInstanceOf(Error)
++    await expect(accumulator.finalize()).rejects.toBeInstanceOf(Error)
++  } finally {
++    await accumulator.abort()
++  }
++})
++
++test.each(['{', '{}', 'null'])(
++  'invalid peer output %s fails instead of returning a projection',
++  async (output) => {
++    const peer = controlledProcess(`
++    process.stdin.resume();
++    process.stdin.on('end', () => { process.stdout.end(${JSON.stringify(output)}); process.disconnect() });
++  `)
++    await expect(
++      aggregateUsageEventsWithRust('muse', [EVENT], 'sessions', {
++        spawnProcess: peer.spawn
++      })
++    ).rejects.toBeInstanceOf(Error)
++  }
++)
++
++test('an aborted empty stream and an oversized event cannot become successful empty results', async () => {
++  const aborted = createRustUsageAccumulator('muse')
++  await aborted.abort()
++  await expect(aborted.finalize()).rejects.toThrow('aborted')
++  const oversized = createRustUsageAccumulator('muse')
++  await expect(
++    oversized.add({ ...EVENT, projectLabel: 'x'.repeat(8 * 1024 * 1024) })
++  ).rejects.toThrow('exceeds 8 MiB')
++  await expect(oversized.finalize()).rejects.toThrow('exceeds 8 MiB')
++})
+diff --git a/src/main/muse-usage/scanner-deduplication.test.ts b/src/main/muse-usage/scanner-deduplication.test.ts
+new file mode 100644
+index 000000000..6ae8afb18
+--- /dev/null
++++ b/src/main/muse-usage/scanner-deduplication.test.ts
+@@ -0,0 +1,53 @@
++import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { expect, test, vi } from 'vitest'
++import { parseMuseUsageFile } from './scanner'
++
++test('streamed Muse records preserve occurrence identities, fork claims and partial tails', async () => {
++  const directory = await mkdtemp(join(tmpdir(), 'tavro-muse-stream-'))
++  const path = join(directory, 'session.jsonl')
++  const now = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-08T00:00:00Z'))
++  try {
++    const record = JSON.stringify({
++      recorded_at: 1796601600000000,
++      payload_type: 'runtime.session',
++      payload: { event: { kind: 'model_completed', usage: { input_tokens: 10, output_tokens: 2 } } }
++    })
++    await writeFile(path, `${record}\n${record}\n{"model_completed":`)
++    const stats = await stat(path)
++    const input = {
++      info: { path, mtimeMs: stats.mtimeMs, size: stats.size },
++      sessionId: 'muse-session',
++      inheritedCwd: directory,
++      resolveWorktree: () => null
++    }
++    const claimed = new Set<string>()
++    const claimEventKey = (key: string): boolean => {
++      if (claimed.has(key)) {
++        return false
++      }
++      claimed.add(key)
++      return true
++    }
++    const first = await parseMuseUsageFile({ ...input, claimEventKey })
++    expect(first.ownedEventKeys).toEqual([
++      '1796601600000000:10:0:2:0#0',
++      '1796601600000000:10:0:2:0#1'
++    ])
++    expect(first.sessions).toHaveLength(1)
++    expect(first.sessions[0]).toMatchObject({
++      eventCount: 2,
++      totalInputTokens: 20,
++      totalTokens: 24
++    })
++    expect(first.hasDeferredClaims).toBe(false)
++    const duplicate = await parseMuseUsageFile({ ...input, claimEventKey })
++    expect(duplicate.sessions).toEqual([])
++    expect(duplicate.ownedEventKeys).toEqual([])
++    expect(duplicate.hasDeferredClaims).toBe(true)
++  } finally {
++    now.mockRestore()
++    await rm(directory, { recursive: true, force: true })
++  }
++})
+diff --git a/config/scripts/performance/rust-runtime/rust-usage-pipe-benchmark.mjs b/config/scripts/performance/rust-runtime/rust-usage-pipe-benchmark.mjs
+new file mode 100644
+index 000000000..ecd2f0b04
+--- /dev/null
++++ b/config/scripts/performance/rust-runtime/rust-usage-pipe-benchmark.mjs
+@@ -0,0 +1,246 @@
++import assert from 'node:assert/strict'
++import { createHash } from 'node:crypto'
++import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
++import { cpus, loadavg, tmpdir } from 'node:os'
++import { dirname, join, relative, resolve } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { runProcessSync } from '@tavro/process-host'
++import { buildCounterbalancedSchedule } from '../measurement/counterbalanced-benchmark-schedule.mjs'
++import { summarizeBenchmarkSamples } from '../measurement/benchmark-sample-summary.mjs'
++
++const root = resolve(import.meta.dirname, '../../../..')
++const source = 'src/main/usage/rollups/rust-usage-aggregation.ts'
++const argumentsList = process.argv.slice(2)
++const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
++const nowMs = Date.parse('2026-12-07T00:00:00.000Z')
++
++function option(name, fallback) {
++  const index = argumentsList.indexOf(name)
++  if (index === -1) {
++    return fallback
++  }
++  assert.ok(argumentsList[index + 1], `Missing ${name}`)
++  return argumentsList[index + 1]
++}
++
++function countOption(name, fallback) {
++  const value = Number(option(name, fallback))
++  assert.ok(Number.isSafeInteger(value) && value > 0, `Invalid ${name}`)
++  return value
++}
++
++function execute(program, args) {
++  const result = runProcessSync({
++    program,
++    args,
++    cwd: root,
++    env: { ...process.env, TAVRO_BACKGROUND_LAUNCH: '1' },
++    timeoutMs: 60_000,
++    maxOutputBytes: 4 * 1024 * 1024
++  })
++  assert.equal(result.timedOut, false, `${program} timed out`)
++  assert.equal(result.code, 0, result.stderr || result.stdout)
++  assert.ok(!result.outputTruncated, 'Process output truncated')
++  return result.stdout
++}
++
++async function worker() {
++  const { aggregateUsageEventsWithRust } = await import(pathToFileURL(option('--bundle')).href)
++  const count = countOption('--events', '100000')
++  const sessions = countOption('--sessions', '100')
++  function* events() {
++    for (let index = 0; index < count; index++) {
++      yield {
++        sessionId: `session-${index % sessions}`,
++        timestamp: '2026-12-06T12:00:00.000Z',
++        day: '2026-12-06',
++        model: `model-${index % 3}`,
++        projectKey: `project-${index % 10}`,
++        projectLabel: 'Synthetic project',
++        repoId: null,
++        worktreeId: null,
++        inputTokens: 100,
++        cachedInputTokens: 20,
++        outputTokens: 10,
++        reasoningOutputTokens: 2,
++        totalTokens: 110
++      }
++    }
++  }
++  const started = performance.now()
++  const result = await aggregateUsageEventsWithRust('muse', events(), option('--projection'), {
++    executable: option('--runtime'),
++    nowMs,
++    locale: 'en-US'
++  })
++  const elapsedMs = performance.now() - started
++  const parentPeakRssBytes = process.resourceUsage().maxRSS * 1024
++  assert.equal(
++    result.sessions.reduce((sum, session) => sum + session.eventCount, 0),
++    count
++  )
++  assert.equal(
++    result.sessions.reduce((sum, session) => sum + session.totalTokens, 0),
++    count * 110
++  )
++  const json = JSON.stringify(result)
++  process.stdout.write(
++    JSON.stringify({
++      elapsedMs,
++      parentPeakRssBytes,
++      outputBytes: Buffer.byteLength(json),
++      outputSha256: digest(json)
++    })
++  )
++}
++
++async function compare() {
++  const { build } = await import('esbuild')
++  const count = countOption('--events', '100000')
++  const pairs = countOption('--pairs', '8')
++  const schedule = buildCounterbalancedSchedule(pairs, 'baseline', 'current')
++  const runtime = resolve(
++    option(
++      '--runtime',
++      join(
++        root,
++        'native/tavro-rust/.build',
++        `${process.platform}-${process.arch}`,
++        process.platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust'
++      )
++    )
++  )
++  const runtimeHash = digest(readFileSync(runtime))
++  const baselineRef = execute('git', [
++    'rev-parse',
++    '--verify',
++    `${option('--baseline-ref', 'HEAD')}^{commit}`
++  ]).trim()
++  const baselineSource = execute('git', ['show', `${baselineRef}:${source}`])
++  const currentSource = readFileSync(join(root, source), 'utf8')
++  const temporary = mkdtempSync(join(tmpdir(), 'tavro-rust-pipe-'))
++  const rows = []
++  const startedAt = new Date().toISOString()
++  const loadStart = loadavg()
++  const bundles = {}
++  try {
++    for (const arm of ['baseline', 'current']) {
++      const outfile = join(temporary, `${arm}.cjs`)
++      await build({
++        entryPoints: [join(root, source)],
++        outfile,
++        bundle: true,
++        platform: 'node',
++        target: 'node24',
++        format: 'cjs',
++        external: ['electron'],
++        logLevel: 'silent',
++        plugins: [
++          {
++            name: 'pin-usage-bridge',
++            setup(builder) {
++              builder.onLoad({ filter: /rust-usage-aggregation\.ts$/ }, ({ path }) => ({
++                contents: arm === 'baseline' ? baselineSource : currentSource,
++                loader: 'ts',
++                resolveDir: dirname(path)
++              }))
++            }
++          }
++        ]
++      })
++      bundles[arm] = outfile
++    }
++    for (const [projection, sessions] of [
++      ['sessions', 100],
++      ['retained', 100],
++      ['sessions', 10000]
++    ]) {
++      let expectedHash
++      for (const [round, order] of schedule.entries()) {
++        for (const arm of order) {
++          const measurement = JSON.parse(
++            execute(process.execPath, [
++              import.meta.filename,
++              '--worker',
++              '--bundle',
++              bundles[arm],
++              '--events',
++              String(count),
++              '--sessions',
++              String(sessions),
++              '--projection',
++              projection,
++              '--runtime',
++              runtime
++            ])
++          )
++          expectedHash ??= measurement.outputSha256
++          assert.equal(measurement.outputSha256, expectedHash, 'Full output differs across runs')
++          rows.push({ arm, round, projection, sessions, ...measurement })
++        }
++      }
++    }
++    assert.equal(digest(readFileSync(runtime)), runtimeHash, 'Rust runtime changed while measuring')
++    assert.equal(
++      readFileSync(join(root, source), 'utf8'),
++      currentSource,
++      'Source changed while measuring'
++    )
++    const summary = []
++    for (const [projection, sessions] of [
++      ['sessions', 100],
++      ['retained', 100],
++      ['sessions', 10000]
++    ]) {
++      const entry = { projection, sessions }
++      for (const arm of ['baseline', 'current']) {
++        const samples = rows.filter(
++          (row) => row.projection === projection && row.sessions === sessions && row.arm === arm
++        )
++        const rss = samples.map((sample) => sample.parentPeakRssBytes).sort((a, b) => a - b)
++        entry[arm] = {
++          ...summarizeBenchmarkSamples(samples.map((sample) => sample.elapsedMs)),
++          medianParentPeakRssBytes: (rss[rss.length / 2 - 1] + rss[rss.length / 2]) / 2
++        }
++      }
++      summary.push(entry)
++    }
++    const report = {
++      startedAt,
++      finishedAt: new Date().toISOString(),
++      events: count,
++      pairs,
++      baselineRef,
++      command: [process.execPath, relative(root, import.meta.filename), ...argumentsList],
++      measurement:
++        'Node caller + pipe input + Rust aggregation + returned JSON decode; parent RSS before output hashing',
++      excluded: 'Rust child RSS, raw provider scanning, desktop renderer and real accounts',
++      fullOutputEquivalent: true,
++      node: process.version,
++      platform: process.platform,
++      arch: process.arch,
++      cpu: cpus()[0]?.model,
++      loadStart,
++      loadEnd: loadavg(),
++      runtimeSha256: runtimeHash,
++      sourceSha256: { baseline: digest(baselineSource), current: digest(currentSource) },
++      scriptSha256: digest(readFileSync(import.meta.filename)),
++      schedule,
++      summary,
++      rows
++    }
++    const output = resolve(
++      option(
++        '--output',
++        'docs/reports/assets/2026-12-08-rust-runtime-streaming/pipe-benchmark.json'
++      )
++    )
++    mkdirSync(dirname(output), { recursive: true })
++    writeFileSync(output, `${JSON.stringify(report, null, 2)}\n`)
++    process.stdout.write(`${JSON.stringify({ output, summary }, null, 2)}\n`)
++  } finally {
++    rmSync(temporary, { recursive: true, force: true })
++  }
++}
++
++await (argumentsList.includes('--worker') ? worker() : compare())

@@ -11,7 +11,7 @@ import type { RuntimeBrowserCommandHost } from '../../../runtime/browser/command
 import type { RuntimeBrowserCommands } from '../../../runtime/browser/commands/browser-commands'
 import type { RuntimeMetadata } from '../../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
 import { BROWSER_UNAVAILABLE_ERROR_CODE } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { readRuntimeMetadata } from '../../../runtime/rpc/server/runtime-metadata'
+import { readRuntimeMetadataAsync } from '../../../runtime/rpc/server/runtime-metadata'
 import { spawnProcess } from '@tavro/process-host'
 import { isProcessAlive } from '../../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 import { removeTree } from '../../../../shared/file-write/windows-transient-lock-removal'
@@ -103,8 +103,8 @@ export class ElectronServeBrowserProcess {
     const deadline = Date.now() + START_TIMEOUT_MS
     let lastError: unknown = null
     while (Date.now() < deadline) {
+      const metadata = await readRuntimeMetadataAsync(userDataPath)
       signal?.throwIfAborted()
-      const metadata = readRuntimeMetadata(userDataPath)
       if (metadata) {
         try {
           const status = RuntimeStatusResult.parse(

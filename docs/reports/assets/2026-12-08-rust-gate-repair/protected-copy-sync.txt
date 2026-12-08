@@ -1,0 +1,1 @@
+Wrote 1949 protected copy keys to src/shared/plugins/languages/protected-copy-keys.json

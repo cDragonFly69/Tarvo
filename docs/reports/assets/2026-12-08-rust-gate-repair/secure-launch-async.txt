@@ -1,0 +1,170 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/agent-environment/system-environment-transaction.test.ts src/main/agent-environment/agent-environment-service.test.ts src/main/providers/shell-launch/windows/windows-interactive-login-spawn.test.ts --maxWorkers=2
+(node:54369) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts (17 tests | 14 failed) 51ms
+   ❯ system environment ownership and persistent recovery (17)
+     × persists exact original values before writing and restores absent preferences after restart 15ms
+     × rejects a stale plan before creating a journal or changing any system field 9ms
+     × does not let a second agent replace the common restore record 4ms
+     × keeps an active authorization owner even when its lock mtime is old 2ms
+     × recovers a prepared transaction after a partial apply failure without exposing external output 2ms
+     × restores independent fields after a failure and resumes remaining fields after restart 1ms
+     × retains the restore record and cancellation reason when administrator authorization is cancelled 1ms
+     × refuses delayed authorization after lock loss and rejects another process identity 2ms
+     × preserves later user edits while restoring the other fields and retaining conflicts 1ms
+     × does not call an unverified no-op write a success 1ms
+     × refuses another host before reading or changing its system 1ms
+     × preserves malformed JSON records instead of treating them as absent 2ms
+     × preserves oversized data records instead of treating them as absent 2ms
+     × preserves unknown version records instead of treating them as absent 1ms
+ ❯ |bun-shared| src/main/agent-environment/agent-environment-service.test.ts (3 tests | 2 failed) 45ms
+   × reports and recovery survive service restarts without network access, even with a damaged report 29ms
+   × a saved lookup failure survives restart without blocking restoration of existing settings 4ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > persists exact original values before writing and restores absent preferences after restart
+ FAIL  |bun-shared| src/main/agent-environment/agent-environment-service.test.ts > reports and recovery survive service restarts without network access, even with a damaged report
+Error: Could not identify the managed-hook installer process
+ ❯ acquireInstallLock src/main/agent-hooks/installation/locking/managed-hook-install-lock.ts:59:11
+     57|   const processIdentity = await readManagedHookProcessIdentity(process…
+     58|   if (typeof processIdentity !== 'string') {
+     59|     throw new Error('Could not identify the managed-hook installer pro…
+       |           ^
+     60|   }
+     61|   const deadline = Date.now() + waitTimeoutMs
+ ❯ withManagedHookInstallLock src/main/agent-hooks/installation/locking/managed-hook-install-lock.ts:136:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > rejects a stale plan before creating a journal or changing any system field
+AssertionError: expected [Function] to throw error including 'changed since' but got 'Could not identify the managed-hook i…'
+
+Expected: "changed since"
+Received: "Could not identify the managed-hook installer process"
+
+ ❯ src/main/agent-environment/system-environment-transaction.test.ts:126:56
+    124|   it('rejects a stale plan before creating a journal or changing any s…
+    125|     system.preferences = { ...system.preferences, locale: 'en_GB' }
+    126|     await expect(transaction().apply('codex', CHANGES)).rejects.toThro…
+       |                                                        ^
+    127|     expect(system.preferences).toEqual({ timezone: 'Etc/UTC', locale: …
+    128|     await expect(access(journalPath)).rejects.toMatchObject({ code: 'E…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > does not let a second agent replace the common restore record
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/main/agent-environment/system-environment-transaction.test.ts:136:71
+    134|       transaction().apply('gemini', CHANGES)
+    135|     ])
+    136|     expect(results.filter((result) => result.status === 'fulfilled')).…
+       |                                                                       ^
+    137|     expect(results.filter((result) => result.status === 'rejected')).t…
+    138|     const record = await transaction().status()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > keeps an active authorization owner even when its lock mtime is old
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > restores independent fields after a failure and resumes remaining fields after restart
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > retains the restore record and cancellation reason when administrator authorization is cancelled
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > preserves later user edits while restoring the other fields and retaining conflicts
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > refuses another host before reading or changing its system
+ FAIL  |bun-shared| src/main/agent-environment/agent-environment-service.test.ts > a saved lookup failure survives restart without blocking restoration of existing settings
+Error: Could not identify the managed-hook installer process
+ ❯ acquireInstallLock src/main/agent-hooks/installation/locking/managed-hook-install-lock.ts:59:11
+     57|   const processIdentity = await readManagedHookProcessIdentity(process…
+     58|   if (typeof processIdentity !== 'string') {
+     59|     throw new Error('Could not identify the managed-hook installer pro…
+       |           ^
+     60|   }
+     61|   const deadline = Date.now() + waitTimeoutMs
+ ❯ withManagedHookInstallLock src/main/agent-hooks/installation/locking/managed-hook-install-lock.ts:136:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > recovers a prepared transaction after a partial apply failure without exposing external output
+AssertionError: expected [Function] to throw error including 'Could not write system locale; the re…' but got 'Could not identify the managed-hook i…'
+
+Expected: "Could not write system locale; the restore record was preserved"
+Received: "Could not identify the managed-hook installer process"
+
+ ❯ src/main/agent-environment/system-environment-transaction.test.ts:181:56
+    179|   it('recovers a prepared transaction after a partial apply failure wi…
+    180|     system.failure = 'locale'
+    181|     await expect(transaction().apply('codex', CHANGES)).rejects.toThro…
+       |                                                        ^
+    182|       'Could not write system locale; the restore record was preserved'
+    183|     )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > refuses delayed authorization after lock loss and rejects another process identity
+AssertionError: expected [Function] to throw error including 'Could not write system timezone' but got 'Could not identify the managed-hook i…'
+
+Expected: "Could not write system timezone"
+Received: "Could not identify the managed-hook installer process"
+
+ ❯ src/main/agent-environment/system-environment-transaction.test.ts:248:58
+    246|       }
+    247|       system.failure = 'timezone'
+    248|       await expect(transaction().apply('codex', CHANGES)).rejects.toTh…
+       |                                                          ^
+    249|         'Could not write system timezone'
+    250|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > does not call an unverified no-op write a success
+AssertionError: expected [Function] to throw error including 'Could not verify system timezone' but got 'Could not identify the managed-hook i…'
+
+Expected: "Could not verify system timezone"
+Received: "Could not identify the managed-hook installer process"
+
+ ❯ src/main/agent-environment/system-environment-transaction.test.ts:280:56
+    278|   it('does not call an unverified no-op write a success', async () => {
+    279|     system.omitWrite = true
+    280|     await expect(transaction().apply('codex', CHANGES)).rejects.toThro…
+       |                                                        ^
+    281|       'Could not verify system timezone'
+    282|     )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > preserves malformed JSON records instead of treating them as absent
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > preserves oversized data records instead of treating them as absent
+ FAIL  |bun-shared| src/main/agent-environment/system-environment-transaction.test.ts > system environment ownership and persistent recovery > preserves unknown version records instead of treating them as absent
+AssertionError: expected [Function] to throw error including 'restore record' but got 'Could not identify the managed-hook i…'
+
+Expected: "restore record"
+Received: "Could not identify the managed-hook installer process"
+
+ ❯ src/main/agent-environment/system-environment-transaction.test.ts:331:41
+    329|   ])('preserves $label records instead of treating them as absent', as…
+    330|     await writeFile(journalPath, content)
+    331|     await expect(transaction().status()).rejects.toThrow('restore reco…
+       |                                         ^
+    332|     await expect(transaction().apply('claude', CHANGES)).rejects.toThr…
+    333|     expect(await readFile(journalPath, 'utf8')).toBe(content)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  16 failed | 8 passed (24)
+   Start at  20:00:36
+   Duration  324ms (transform 44%, tests 23%, import 19%, setup 10%, worker 4%)
+
+[ELIFECYCLE] Test failed. See above for more details.

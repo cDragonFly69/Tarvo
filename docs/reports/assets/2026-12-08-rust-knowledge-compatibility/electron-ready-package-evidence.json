@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-08",
+  "source": "Local installed official Electron npm package declaration; not a successful web retrieval",
+  "packageName": "electron",
+  "version": "45.4.1",
+  "packageMetadataSha256": "7d9d154cc7504466ee3ffd46225f011e83176d47b1d583079155c2f54f983bec",
+  "declarationSha256": "727a4f56b47dddd34ff239e8c89d31b9906fa1e5bfd86f11e41a746a8a0a99b9",
+  "declarationFile": "node_modules/electron/electron.d.ts",
+  "lineStart": 757,
+  "lineEnd": 760,
+  "excerpt": "     * > [!NOTE] The `ready` event is only fired after the main process has finished\n     * running the first tick of the event loop. If an Electron API needs to be called\n     * before the `ready` event, ensure that it is called synchronously in the\n     * top-level context of the main process.",
+  "limitation": "Supports ready lifecycle ordering. Does not independently verify timing semantics of every Chromium switch or packaged startup."
+}

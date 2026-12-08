@@ -1,3 +1,4 @@
+import type { AntigravityAccountState } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { normalizeProfileAvatarUrl } from '../../shared/tavro-profiles/profile-avatar-url'
 import type {
   AntigravityCredentialIdentity,
@@ -44,6 +45,22 @@ export function applyAntigravityAccountProfiles(
     return { ...account, avatarUrl: profile.result.avatarUrl }
   })
   return { vault: changed ? { ...vault, accounts } : vault, errors }
+}
+
+export function attachAntigravityAvatarErrors(
+  state: AntigravityAccountState,
+  errors: ReadonlyMap<string, string>
+): AntigravityAccountState {
+  if (errors.size === 0) {
+    return state
+  }
+  return {
+    ...state,
+    accounts: state.accounts.map((account) => {
+      const avatarError = errors.get(account.id)
+      return avatarError ? { ...account, avatarError } : account
+    })
+  }
 }
 
 /** Optional profile reads never change credentials or delay the account mutation queue. */

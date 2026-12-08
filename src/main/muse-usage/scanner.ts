@@ -1,17 +1,25 @@
 import { stat } from 'node:fs/promises'
-import { attributeUsageEvent } from '../usage/worktree-attribution/usage-event-attribution'
+import {
+  attributeUsageEvent,
+  type UsageEventAttribution
+} from '../usage/worktree-attribution/usage-event-attribution'
 import { museUsageAggregation } from './muse-usage-aggregation'
-import { aggregateUsageEventsWithRust } from '../usage/rollups/rust-usage-aggregation'
-import { readJsonlLinesFromOffset } from '../usage/source-input/jsonl/jsonl-line-offsets'
+import { createRustUsageAccumulator } from '../usage/rollups/rust-usage-aggregation'
+import { readJsonlRawBatchesFromOffset } from '../usage/source-input/jsonl/jsonl-line-offsets'
+import {
+  batchRawUsageLines,
+  MAX_RAW_USAGE_LINE_BYTES
+} from '../usage/source-input/jsonl/rust-usage-record-batches'
+import { decodeMuseRawBatch } from './rust-muse-records'
 import type { UsageScanWorktreeRef } from '../usage/provider-lifecycle/usage-provider-contract'
 import {
   createUsageWorktreeResolver,
   type UsageWorktreeResolver
 } from '../usage/worktree-attribution/usage-worktree-resolver'
 import { listMuseSessionLogFiles, type MuseSessionLogRef } from './muse-session-log-discovery'
-import { parseMuseUsageLine, type MuseUsageParseContext } from './muse-usage-record-parser'
 import type {
   MuseUsageAttributedEvent,
+  MuseUsageParseContext,
   MuseUsageDailyAggregate,
   MuseUsageMetric,
   MuseUsagePersistedFile,
@@ -20,6 +28,8 @@ import type {
 } from './types'
 
 const YIELD_EVERY_FILES = 10
+// Retained frames can expand each input line into many events.
+const RAW_BATCH_TARGET_BYTES = 128 * 1024
 
 type MuseSessionLogInfo = MuseSessionLogRef & MuseUsageProcessedFile
 
@@ -48,45 +58,63 @@ async function statSessionLog(ref: MuseSessionLogRef): Promise<MuseSessionLogInf
 export async function parseMuseUsageFile(
   input: MuseUsageFileParseInput
 ): Promise<MuseUsagePersistedFile> {
-  const context: MuseUsageParseContext = {
+  let context: MuseUsageParseContext = {
     sessionId: input.sessionId,
     cwd: input.inheritedCwd,
     currentModel: null
   }
-  const events: MuseUsageAttributedEvent[] = []
   const ownedEventKeys = new Set<string>()
-  const occurrencesByContentKey = new Map<string, number>()
   let hasDeferredClaims = false
-  // A later size change reparses incomplete JSON tail lines.
-  for await (const { line } of readJsonlLinesFromOffset(input.info.path, 0)) {
-    for (const parsed of parseMuseUsageLine(line, context)) {
-      // Ordinals distinguish identical records within one log while preserving fork-copy deduplication.
-      const occurrence = occurrencesByContentKey.get(parsed.eventKey) ?? 0
-      occurrencesByContentKey.set(parsed.eventKey, occurrence + 1)
-      const eventKey = `${parsed.eventKey}#${occurrence}`
-      if (!input.claimEventKey(eventKey)) {
-        hasDeferredClaims = true
-        continue
+  const accumulator = createRustUsageAccumulator<MuseUsageAttributedEvent, MuseUsageMetric>(
+    'muse',
+    'retained',
+    { rawRecords: true }
+  )
+  try {
+    const lines = readJsonlRawBatchesFromOffset(
+      input.info.path,
+      0,
+      undefined,
+      MAX_RAW_USAGE_LINE_BYTES
+    )
+    for await (const rows of batchRawUsageLines(lines, RAW_BATCH_TARGET_BYTES)) {
+      const partialTail = !rows.at(-1)!.terminated
+      const batch = decodeMuseRawBatch(
+        await accumulator.parseRawBatch(
+          rows.map((row) => row.raw),
+          context,
+          partialTail
+        ),
+        rows.length,
+        partialTail
+      )
+      context = batch.context
+      const attributions: (UsageEventAttribution & { index: number })[] = []
+      for (const parsed of batch.events) {
+        if (!input.claimEventKey(parsed.eventKey)) {
+          hasDeferredClaims = true
+          continue
+        }
+        ownedEventKeys.add(parsed.eventKey)
+        const attributed = attributeUsageEvent(parsed, input.resolveWorktree)
+        if (attributed) {
+          attributions.push(attributed)
+        }
       }
-      ownedEventKeys.add(eventKey)
-      const attributed = attributeUsageEvent(parsed, input.resolveWorktree)
-      if (attributed) {
-        events.push(attributed)
-      }
+      await accumulator.attributeRawRecords(attributions)
     }
-  }
-  return {
-    path: input.info.path,
-    mtimeMs: input.info.mtimeMs,
-    size: input.info.size,
-    ...(await aggregateUsageEventsWithRust<MuseUsageAttributedEvent, MuseUsageMetric>(
-      'muse',
-      events
-    )),
-    ownedEventKeys: [...ownedEventKeys],
-    hasDeferredClaims,
-    sessionCwd: context.cwd,
-    inheritedCwd: input.inheritedCwd
+    return {
+      path: input.info.path,
+      mtimeMs: input.info.mtimeMs,
+      size: input.info.size,
+      ...(await accumulator.finalize()),
+      ownedEventKeys: [...ownedEventKeys],
+      hasDeferredClaims,
+      sessionCwd: context.cwd,
+      inheritedCwd: input.inheritedCwd
+    }
+  } finally {
+    await accumulator.abort()
   }
 }
 
@@ -183,8 +211,22 @@ export async function scanMuseUsageFiles(
             claimEventKey: claimFor(log.path)
           })
         )
-      } catch {
-        // Retry vanished or unreadable logs on the next scan.
+      } catch (error) {
+        // Failed files cannot own events and suppress a readable copy in the same scan.
+        for (const [key, owner] of eventOwnerByKey) {
+          if (owner === log.path) {
+            eventOwnerByKey.delete(key)
+          }
+        }
+        if (
+          !(
+            error instanceof Error &&
+            'code' in error &&
+            (error.code === 'ENOENT' || error.code === 'EACCES' || error.code === 'EPERM')
+          )
+        ) {
+          throw error
+        }
       }
       onFilesScanned?.(1)
       parsedCount++

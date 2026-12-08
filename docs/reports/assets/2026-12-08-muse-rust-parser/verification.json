@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-08",
+  "branch": "tavro-main",
+  "scope": "RUST-03 2.3 Muse raw parsing; full application refactor incomplete",
+  "rustTests": {
+    "command": "timeout 60 cargo test --manifest-path native/tavro-rust/Cargo.toml --workspace --locked --offline",
+    "exitCode": 0,
+    "passed": 26,
+    "log": "rust-tests.txt",
+    "compiledSeparately": "rust-compile.txt"
+  },
+  "nodeTests": {
+    "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/muse-usage/muse-rust-records.test.ts src/main/muse-usage/scanner-deduplication.test.ts src/main/codex-usage/codex-rust-resume.test.ts src/main/usage/rollups/rust-usage-aggregation.test.ts src/main/usage/rollups/rust-usage-lifecycle.test.ts --maxWorkers=2",
+    "exitCode": 0,
+    "passed": 17,
+    "files": 5,
+    "log": "node-tests.txt"
+  },
+  "clippy": {
+    "command": "timeout 900 cargo clippy --manifest-path native/tavro-rust/Cargo.toml --workspace --all-targets --locked --offline -- -D warnings",
+    "exitCode": 0,
+    "log": "clippy.txt"
+  },
+  "build": {
+    "command": "timeout 900 pnpm build:rust-runtime",
+    "exitCode": 0,
+    "log": "build.txt",
+    "runtimeSha256": "f8f8732a67e61ef1e1f5f53e0cf0275152eec77f54b8f0af5c827bb3ebc28612"
+  },
+  "gate": {
+    "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1",
+    "exitCode": 1,
+    "failed": 25,
+    "total": 42,
+    "typecheckPassed": true,
+    "selectedUnitTestsPassed": false,
+    "log": "gate-completion.txt",
+    "previousLog": "gate-final.txt",
+    "ownDiagnosticsFixed": true,
+    "remaining": "Unrelated UI/report diagnostics, legacy path ratchets, import and localization baselines, Gemini listen EPERM"
+  },
+  "benchmarks": {
+    "muse": ["benchmark-final.json", "benchmark-verified.json"],
+    "codexRegression": "codex-regression-benchmark.json",
+    "allOutputsEquivalent": true,
+    "retainedMedianImprovementStable": false,
+    "tailLatencyImproved": false,
+    "nodeRssOnly": true
+  },
+  "sourceHashes": {
+    "native/tavro-rust/crates/tavro-usage/src/muse_record.rs": "3aada718271fa7a83000667ab5543c0f7bfdffac2051ac5b9468a088d8e4f10b",
+    "native/tavro-rust/crates/tavro-usage/src/provider_record.rs": "7de24fb3d90e9d6a482b6067d9475507d5f6ae725eb9e52aafa05a6f6f805d59",
+    "native/tavro-rust/crates/tavro-usage/src/raw_record_input.rs": "a320a9b743586d2e47f754d7ec7d2326c3a4a2ce240b8ffa93984f148ac09dd5",
+    "native/tavro-rust/crates/tavro-usage/src/event.rs": "e963d9bfe4e9b383b67f941b3211a2b77545199cb169132ad582e82dd424a935",
+    "native/tavro-rust/crates/tavro-usage/src/lib.rs": "0171d744cfc3d0ae56cb720d7a487baa504d39b6f30c63acb92fe4ccdc8c3e31",
+    "native/tavro-rust/crates/tavro-cli/src/main.rs": "0ed83a737a5e58b683cba63e8a4aa21f52e77daaff249ddc63f5fe338ed6e41c",
+    "native/tavro-rust/crates/tavro-usage/tests/muse_records.rs": "46fad546867f5165c1dde1c51f53a72d5b198c21266f6d0337f8e55431c93495",
+    "native/tavro-rust/crates/tavro-usage/tests/fixtures/muse-records.json": "ced22f532573ccbfe948c6d4ae105567d7ce0b9db8a5a8a9dbf9138759775c23",
+    "src/main/muse-usage/scanner.ts": "e7f7606f4ab8d64daec792875c106537cbf65c36b4a6196ec985983124d980c4",
+    "src/main/muse-usage/types.ts": "393a01d076a45b118afd0ee91c7ceb809bb3785cc30adfa102aa1843313e9478",
+    "src/main/muse-usage/rust-muse-records.ts": "a26b0d49c7d3ac9806bf3ae042266f1be0b434d6df328afb1d7105f03d0a9213",
+    "src/main/muse-usage/muse-rust-records.test.ts": "9c299d421c821193df02f1abcf60a996fe4db24d7bdc3a342372b3453fd4db8a",
+    "src/main/muse-usage/scanner-deduplication.test.ts": "9c177843c80306f409927f2865352b4f4ed032f8be335130bdcf0468093689aa",
+    "src/main/usage/rollups/rust-usage-aggregation.ts": "19a6307dd9d6766b67ed7124858ecb6a9324fd8c0cc5b2920c9e2052074086df",
+    "src/main/usage/source-input/jsonl/rust-usage-record-batches.ts": "26800cb0dfba4c9fb5864062ecd5754dd69ea81f71508b24beafce49f9a2cce1",
+    "config/scripts/performance/rust-runtime/raw-usage-parser-benchmark.mjs": "10ef46dd7a904627f26cfa789f5df5b2c1afaca9a75155b40d69738bba7035ca"
+  },
+  "baselineHashes": {
+    "muse-usage-record-parser.ts.txt": "a9239645edbc4d471a61619c84f79c6712865d9600a7a6b21268566f23df1198",
+    "scanner.ts.txt": "00acf351e0adffb82d41dda89c5a8b3291e64854145115139725819bfcb6fcfe"
+  },
+  "committed": false,
+  "pushed": false,
+  "installed": false,
+  "newChats": 0
+}

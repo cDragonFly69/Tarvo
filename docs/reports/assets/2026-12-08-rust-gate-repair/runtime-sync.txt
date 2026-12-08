@@ -1,0 +1,1 @@
+Wrote 3038 of 26184 English entries to src/renderer/src/i18n/en-runtime-required.json.

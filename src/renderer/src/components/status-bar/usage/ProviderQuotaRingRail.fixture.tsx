@@ -2,93 +2,17 @@ import { defineFixture } from '@/component-fixtures/component-fixture'
 import { setRendererUiLanguage } from '@/i18n/i18n'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { ProviderQuotaRingRailView } from './ProviderQuotaRingRail'
+import { ProviderQuotaRing } from './ProviderQuotaRing'
 import { ProviderQuotaPopoverCard } from './ProviderQuotaPopoverCard'
 import {
   buildProviderQuotaAccountEntries,
   type ProviderQuotaAccountEntry
 } from './provider-quota-ring-accounts'
+import { quotaFixtureNow, sampleQuotaProviders } from './provider-quota-ring-fixture-data'
 import { createEmptyRateLimitState } from '../../../../../shared/agent-usage/rate-limits/rate-limit-state-factory'
 
-const now = Date.now()
-
-const sampleProviders: ProviderRateLimits[] = [
-  {
-    provider: 'codex',
-    status: 'ok',
-    planType: 'plus',
-    session: {
-      usedPercent: 66,
-      windowMinutes: 300,
-      resetsAt: now + 3 * 3600_000,
-      resetDescription: null
-    },
-    weekly: {
-      usedPercent: 62,
-      windowMinutes: 10080,
-      resetsAt: now + 4 * 86400_000,
-      resetDescription: null
-    },
-    updatedAt: now,
-    error: null
-  },
-  {
-    provider: 'claude',
-    status: 'ok',
-    planType: 'max_5x',
-    session: {
-      usedPercent: 85,
-      windowMinutes: 300,
-      resetsAt: now + 2 * 3600_000,
-      resetDescription: null
-    },
-    weekly: {
-      usedPercent: 40,
-      windowMinutes: 10080,
-      resetsAt: now + 5 * 86400_000,
-      resetDescription: null
-    },
-    updatedAt: now,
-    error: null
-  },
-  {
-    provider: 'antigravity',
-    status: 'ok',
-    session: null,
-    weekly: null,
-    buckets: [
-      {
-        name: 'Gemini Models · 5h',
-        usedPercent: 63,
-        windowMinutes: 300,
-        resetsAt: now + 4 * 3600_000,
-        resetDescription: null
-      },
-      {
-        name: 'Gemini Models · weekly',
-        usedPercent: 90,
-        windowMinutes: 10080,
-        resetsAt: now + 3 * 86400_000,
-        resetDescription: null
-      },
-      {
-        name: 'Claude and GPT models · 5h',
-        usedPercent: 100,
-        windowMinutes: 300,
-        resetsAt: now + 1 * 3600_000,
-        resetDescription: null
-      },
-      {
-        name: 'Claude and GPT models · weekly',
-        usedPercent: 100,
-        windowMinutes: 10080,
-        resetsAt: now + 2 * 86400_000,
-        resetDescription: null
-      }
-    ],
-    updatedAt: now,
-    error: null
-  }
-]
+const now = quotaFixtureNow
+const sampleProviders = sampleQuotaProviders
 
 export const railVertical = defineFixture({
   width: 240,
@@ -388,6 +312,48 @@ export const multiAccountPopoverCards = defineFixture({
             onSwitchAccount={() => {}}
           />
         </div>
+      </div>
+    )
+  }
+})
+
+export const tierStatesShowcase = defineFixture({
+  width: 560,
+  setup: () => setRendererUiLanguage('zh'),
+  render: () => {
+    const states: {
+      title: string
+      outerUsed: number | null
+      innerUsed: number | null
+      hasReading: boolean
+      isFailed?: boolean
+    }[] = [
+      { title: '充足 78%', outerUsed: 22, innerUsed: 16, hasReading: true },
+      { title: '琥珀橙 46%', outerUsed: 54, innerUsed: 45, hasReading: true },
+      { title: '红虚线 12%', outerUsed: 88, innerUsed: 86, hasReading: true },
+      { title: '耗尽 0%', outerUsed: 100, innerUsed: 100, hasReading: true },
+      { title: '失败 --', outerUsed: null, innerUsed: null, hasReading: false, isFailed: true }
+    ]
+    return (
+      <div className="flex items-center gap-5 bg-background p-5">
+        {states.map((s) => (
+          <div
+            key={s.title}
+            className="flex flex-col items-center gap-2 rounded-xl border border-border bg-popover px-3 py-2.5"
+          >
+            <ProviderQuotaRing
+              provider="antigravity"
+              outerUsedPercent={s.outerUsed}
+              innerUsedPercent={s.innerUsed}
+              hasReading={s.hasReading}
+              isFailed={s.isFailed}
+              size={44}
+            />
+            <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+              {s.title}
+            </span>
+          </div>
+        ))}
       </div>
     )
   }

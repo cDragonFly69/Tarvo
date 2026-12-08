@@ -1,0 +1,7 @@
+$ node config/scripts/component-fixtures/fixtures-shot.mjs stats/t3-code/T3UsageModal:costOverview stats/t3-code/T3UsageModal:geminiByDay --theme both --out docs/reports/assets/2026-12-08-rust-gate-repair/screenshots
+[fixtures] starting server (first run takes a few seconds)…
+docs/reports/assets/2026-12-08-rust-gate-repair/screenshots/stats__t3-code__T3UsageModal--costOverview.dark.png
+docs/reports/assets/2026-12-08-rust-gate-repair/screenshots/stats__t3-code__T3UsageModal--costOverview.light.png
+docs/reports/assets/2026-12-08-rust-gate-repair/screenshots/stats__t3-code__T3UsageModal--geminiByDay.dark.png
+docs/reports/assets/2026-12-08-rust-gate-repair/screenshots/stats__t3-code__T3UsageModal--geminiByDay.light.png
+[fixtures] 4 shot(s) in 5019ms (cold start)

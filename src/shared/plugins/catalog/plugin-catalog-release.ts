@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { safePluginDisplayText } from '../manifest/plugin-display-text'
 import {
   pluginExecutionAllows,
@@ -207,19 +208,18 @@ export const pluginCatalogReleaseSchema = z
 export type PluginCatalogRelease = z.infer<typeof pluginCatalogReleaseSchema>
 
 export function normalizeLegacyPluginCatalogRelease(raw: unknown): unknown {
-  if (typeof raw !== 'object' || raw === null || !('minimumTavro' in raw)) {
+  if (typeof raw !== 'object' || raw === null || !('minimumOrca' in raw)) {
     return raw
   }
-  const { minimumTavro, ...release } = raw
-  if ('minimumTavro' in release && release.minimumTavro !== minimumTavro) {
+  const { minimumOrca, ...release } = raw
+  if ('minimumTavro' in release && release.minimumTavro !== minimumOrca) {
     return undefined
   }
-  return { ...release, minimumTavro: minimumTavro }
+  return { ...release, minimumTavro: minimumOrca }
 }
 
-export const pluginCatalogReleaseReadSchema = z.preprocess(
-  normalizeLegacyPluginCatalogRelease,
-  pluginCatalogReleaseSchema
+export const pluginCatalogReleaseReadSchema = lazyZodSchema(() =>
+  z.preprocess(normalizeLegacyPluginCatalogRelease, pluginCatalogReleaseSchema)
 )
 
 /** The release entry a catalog should list for these exact bytes, so authors paste it instead of

@@ -1,0 +1,68 @@
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+Frozen source: src/main/tavrod/profile-state/serve-profile-ssh-targets.ts
+Frozen source: src/main/persistence/profile-state/offline-access/profile-state-active-location.ts
+Frozen source: src/main/tavro-profiles/profile-index-store.ts
+Frozen source: src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts
+Frozen source: src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts
+ ❯ |node-shared| src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts (4 tests | 1 failed | 3 skipped) 11ms
+   ❯ serve profile SSH target lookup (4)
+     × discovers and reads an indexed legacy profile without migrating any files 7ms
+ ❯ |node| src/main/tavro-profiles/profile-index-store.test.ts (18 tests | 1 failed | 17 skipped) 242ms
+   ❯ profile index store (18)
+     × does not import legacy state while discovering profile identity 241ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/main/tavro-profiles/profile-index-store.test.ts > profile index store > does not import legacy state while discovering profile identity
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/main/tavro-profiles/profile-index-store.test.ts:234:41
+    232|     const active = store.ensureActiveTavroProfile()
+    233|
+    234|     expect(existsSync(active.dataFile)).toBe(false)
+       |                                         ^
+    235|     expect(existsSync(active.profileDirectory)).toBe(false)
+    236|     expect(readFileSync(rootDataFile, 'utf8')).toBe(legacy)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node-shared| src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts > serve profile SSH target lookup > discovers and reads an indexed legacy profile without migrating any files
+AssertionError: expected [ 'orca-data.json', …(6) ] to deeply equal [ 'orca-data.json', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "orca-data.json",
+    "orca-data.json.bak.0",
+    "orca-data.json.sqlite-export.2.json",
++   "tavro-data.json",
++   "tavro-data.json.bak.0",
++   "tavro-data.json.name-migrated",
++   "tavro-data.json.sqlite-export.2.json",
+  ]
+
+ ❯ src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts:58:50
+     56|       databaseFile: join(profileDirectory, 'profile-state.db')
+     57|     })
+     58|     expect(readdirSync(profileDirectory).sort()).toEqual(entries)
+       |                                                  ^
+     59|     expect(serveProfileHasSshTargets(userDataPath)).toBe(true)
+     60|     expect(readdirSync(profileDirectory).sort()).toEqual(entries)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 20 skipped (22)
+   Start at  20:17:57
+   Duration  1.06s (transform 69%, tests 14%, import 13%, setup 3%, worker 1%)
+

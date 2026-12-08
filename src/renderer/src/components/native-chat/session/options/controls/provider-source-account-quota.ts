@@ -135,7 +135,7 @@ function quotaNumberTone(remainingPercent: number): 'healthy' | 'warning' | 'urg
   if (remainingPercent <= 15) {
     return 'urgent'
   }
-  if (remainingPercent <= 35) {
+  if (remainingPercent <= 60) {
     return 'warning'
   }
   return 'healthy'
@@ -197,6 +197,9 @@ export function resolveProviderSourceRateLimits(args: {
   }
   // API-key providers do not carry subscription quota windows.
   if (provider && !provider.subscription) {
+    return null
+  }
+  if (app === 'dsh') {
     return null
   }
   if (app === 'antigravity') {

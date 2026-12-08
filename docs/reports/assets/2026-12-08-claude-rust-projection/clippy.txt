@@ -1,0 +1,25 @@
+    Checking serde_json v1.0.157
+    Checking tavro-usage v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-usage)
+    Checking tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+    Checking schemars v1.2.3
+    Checking rmcp v3.12.1
+error: very complex type used. Consider factoring parts into `type` definitions
+  --> crates/tavro-usage/src/claude_projection.rs:25:20
+   |
+25 |       pub locations: Vec<(
+   |  ____________________^
+26 | |         Option<String>,
+27 | |         String,
+28 | |         String,
+29 | |         Option<String>,
+30 | |         Option<String>,
+31 | |     )>,
+   | |______^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#type_complexity
+   = note: `-D clippy::type-complexity` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: could not compile `tavro-usage` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `tavro-usage` (lib test) due to 1 previous error

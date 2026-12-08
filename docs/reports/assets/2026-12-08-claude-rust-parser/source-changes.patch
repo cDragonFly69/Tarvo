@@ -1,0 +1,2748 @@
+diff --git a/src/main/claude-usage/transcript-record-parser.ts b/src/main/claude-usage/transcript-record-parser.ts
+--- a/src/main/claude-usage/transcript-record-parser.ts
++++ b/src/main/claude-usage/transcript-record-parser.ts
+@@ -1,13 +1,12 @@
+ import { basename } from 'node:path'
+ import { readJsonlFileSnapshot } from '../usage/source-input/jsonl/jsonl-file-snapshot'
+-import { createReadStream } from 'node:fs'
+-import { createInterface } from 'node:readline'
+ import type {
+   ClaudeUsageParseResumeState,
+   ClaudeUsageParsedTurn,
+   ClaudeUsageProcessedFile
+ } from './types'
+-import { readJsonlLinesFromOffset } from '../usage/source-input/jsonl/jsonl-line-offsets'
++import { readJsonlChunksFromOffset } from '../usage/source-input/jsonl/jsonl-line-offsets'
++import { createRustClaudeRecords } from './rust-claude-records'
+ import {
+   buildJsonlFileCheckpoint,
+   jsonlPhysicalFileId,
+@@ -17,181 +16,8 @@
+   type JsonlFileCheckpoint
+ } from '../usage/source-input/jsonl/jsonl-file-checkpoint'
+ 
+-type ClaudeUsageSourceRecord = {
+-  type?: string
+-  sessionId?: string
+-  timestamp?: string
+-  cwd?: string
+-  gitBranch?: string
+-  requestId?: string
+-  /** Stable row id when present; preserved across fork-copied history. */
+-  uuid?: string
+-  isSidechain?: boolean
+-  agentId?: string
+-  message?: {
+-    id?: string
+-    model?: string
+-    usage?: {
+-      input_tokens?: number
+-      output_tokens?: number
+-      cache_read_input_tokens?: number
+-      cache_creation_input_tokens?: number
+-      /** TTL split of `cache_creation_input_tokens`; 1h writes bill at 2x base input. */
+-      cache_creation?: {
+-        ephemeral_5m_input_tokens?: number
+-        ephemeral_1h_input_tokens?: number
+-      }
+-    }
+-  }
+-}
+-
+ export type ClaudeUsageParsedSourceTurn = ClaudeUsageParsedTurn & {
+   dedupeKey: string | null
+-}
+-
+-export function stripClaudeSourceMetadata(
+-  turn: ClaudeUsageParsedSourceTurn
+-): ClaudeUsageParsedTurn {
+-  return {
+-    sessionId: turn.sessionId,
+-    timestamp: turn.timestamp,
+-    model: turn.model,
+-    cwd: turn.cwd,
+-    gitBranch: turn.gitBranch,
+-    inputTokens: turn.inputTokens,
+-    outputTokens: turn.outputTokens,
+-    cacheReadTokens: turn.cacheReadTokens,
+-    cacheWriteTokens: turn.cacheWriteTokens,
+-    cacheWrite1hTokens: turn.cacheWrite1hTokens
+-  }
+-}
+-
+-function dedupeClaudeUsageTurns(
+-  turns: ClaudeUsageParsedSourceTurn[]
+-): ClaudeUsageParsedSourceTurn[] {
+-  const dedupeIndexByKey = new Map<string, number>()
+-  const deduped: ClaudeUsageParsedSourceTurn[] = []
+-
+-  for (const turn of turns) {
+-    if (turn.dedupeKey) {
+-      const existingIndex = dedupeIndexByKey.get(turn.dedupeKey)
+-      if (existingIndex !== undefined) {
+-        const existing = deduped[existingIndex]
+-        // Later streaming rows can contain more complete usage for the same turn.
+-        existing.inputTokens = Math.max(existing.inputTokens, turn.inputTokens)
+-        existing.outputTokens = Math.max(existing.outputTokens, turn.outputTokens)
+-        existing.cacheReadTokens = Math.max(existing.cacheReadTokens, turn.cacheReadTokens)
+-        existing.cacheWriteTokens = Math.max(existing.cacheWriteTokens, turn.cacheWriteTokens)
+-        existing.cacheWrite1hTokens = Math.max(existing.cacheWrite1hTokens, turn.cacheWrite1hTokens)
+-        continue
+-      }
+-    }
+-
+-    deduped.push(turn)
+-    if (turn.dedupeKey) {
+-      dedupeIndexByKey.set(turn.dedupeKey, deduped.length - 1)
+-    }
+-  }
+-
+-  return deduped
+-}
+-
+-// Assumes serializers spell ASCII `assistant` literally; parsed.type remains authoritative.
+-function mayEncodeAssistantType(line: string): boolean {
+-  return line.includes('assistant')
+-}
+-
+-function parseClaudeUsageSourceRecord(
+-  line: string,
+-  fallbackSessionId: string | null = null
+-): ClaudeUsageParsedSourceTurn | null {
+-  // Skip large user/tool-result payloads before parsing; only assistant records carry usage.
+-  if (!mayEncodeAssistantType(line)) {
+-    return null
+-  }
+-  let parsed: ClaudeUsageSourceRecord
+-  try {
+-    parsed = JSON.parse(line) as ClaudeUsageSourceRecord
+-  } catch {
+-    return null
+-  }
+-
+-  if (parsed.type !== 'assistant') {
+-    return null
+-  }
+-  const sessionId = parsed.sessionId ?? fallbackSessionId
+-  if (!sessionId || !parsed.timestamp) {
+-    return null
+-  }
+-
+-  const usage = parsed.message?.usage
+-  const inputTokens = usage?.input_tokens ?? 0
+-  const outputTokens = usage?.output_tokens ?? 0
+-  const cacheReadTokens = usage?.cache_read_input_tokens ?? 0
+-  const cacheWriteTokens = usage?.cache_creation_input_tokens ?? 0
+-  // Keep the implied 5m remainder nonnegative on partial rows.
+-  const cacheWrite1hTokens = Math.min(
+-    usage?.cache_creation?.ephemeral_1h_input_tokens ?? 0,
+-    cacheWriteTokens
+-  )
+-
+-  if (inputTokens + outputTokens + cacheReadTokens + cacheWriteTokens <= 0) {
+-    return null
+-  }
+-
+-  return {
+-    sessionId,
+-    timestamp: parsed.timestamp,
+-    model: parsed.message?.model ?? null,
+-    cwd: parsed.cwd ?? null,
+-    gitBranch: parsed.gitBranch ?? null,
+-    // Forks rewrite sessionId; message IDs and UUID fallbacks preserve ownership across files.
+-    dedupeKey: buildClaudeUsageDedupeKey(parsed),
+-    inputTokens,
+-    outputTokens,
+-    cacheReadTokens,
+-    cacheWriteTokens,
+-    cacheWrite1hTokens
+-  }
+-}
+-
+-function buildClaudeUsageDedupeKey(parsed: ClaudeUsageSourceRecord): string | null {
+-  const messageId = parsed.message?.id?.trim()
+-  const requestId = parsed.requestId?.trim()
+-  if (messageId && requestId) {
+-    return `${messageId}:${requestId}`
+-  }
+-  if (messageId) {
+-    return `msg:${messageId}`
+-  }
+-  const uuid = parsed.uuid?.trim()
+-  if (uuid) {
+-    return `uuid:${uuid}`
+-  }
+-  return null
+-}
+-
+-export function parseClaudeUsageRecord(line: string): ClaudeUsageParsedTurn | null {
+-  const parsed = parseClaudeUsageSourceRecord(line)
+-  return parsed ? stripClaudeSourceMetadata(parsed) : null
+-}
+-
+-export async function parseClaudeUsageFile(filePath: string): Promise<ClaudeUsageParsedTurn[]> {
+-  const turns: ClaudeUsageParsedSourceTurn[] = []
+-  const fallbackSessionId = basename(filePath, '.jsonl')
+-  const lines = createInterface({
+-    input: createReadStream(filePath, { encoding: 'utf-8' }),
+-    crlfDelay: Infinity
+-  })
+-
+-  for await (const line of lines) {
+-    const parsed = parseClaudeUsageSourceRecord(line, fallbackSessionId)
+-    if (parsed) {
+-      turns.push(parsed)
+-    }
+-  }
+-
+-  return dedupeClaudeUsageTurns(turns).map(stripClaudeSourceMetadata)
+ }
+ 
+ export type ClaudeUsageScanFile = {
+@@ -209,34 +35,23 @@
+   let candidate = resume
+   while (true) {
+     const reader = await openJsonlFileReader(filePath)
+-    let read: ClaudeUsageScanFile
++    const parser = createRustClaudeRecords(basename(filePath, '.jsonl'))
+     try {
+       const verifiedResume =
+         candidate && (await resolveJsonlFileCheckpoint(filePath, candidate, reader))
+       const startOffset = verifiedResume?.parsedBytes ?? 0
+-      let lineCount = verifiedResume && candidate ? candidate.lineCount : 0
+-      let committedLineCount = lineCount
+-      let parsedBytes = startOffset
+-      let partialTailProducedTurn = false
+-      const turns: ClaudeUsageParsedSourceTurn[] = []
+-      const fallbackSessionId = basename(filePath, '.jsonl')
+-      for await (const { line, endOffset, terminated } of readJsonlLinesFromOffset(
+-        filePath,
+-        startOffset,
+-        reader
+-      )) {
+-        lineCount++
+-        const parsed = parseClaudeUsageSourceRecord(line, fallbackSessionId)
+-        if (terminated) {
+-          parsedBytes = endOffset
+-          committedLineCount = lineCount
+-        } else if (parsed) {
+-          partialTailProducedTurn = true
+-        }
+-        if (parsed) {
+-          turns.push(parsed)
+-        }
++      const previousLines = verifiedResume && candidate ? candidate.lineCount : 0
++      for await (const chunk of readJsonlChunksFromOffset(filePath, startOffset, reader)) {
++        await parser.write(chunk)
+       }
++      const parsed = await parser.finalize()
++      if (parsed.bytesRead !== reader.streamBytes) {
++        throw new Error('Rust Claude parser did not consume the full snapshot range.')
++      }
++      const { turns, partialTailProducedTurn } = parsed
++      const lineCount = previousLines + parsed.lineCount
++      const committedLineCount = previousLines + parsed.committedLineCount
++      const parsedBytes = startOffset + parsed.parsedBytes
+       const checkpoint = partialTailProducedTurn
+         ? null
+         : await buildJsonlFileCheckpoint(filePath, parsedBytes, null, reader)
+@@ -244,7 +59,7 @@
+         candidate = null
+         continue
+       }
+-      read = {
++      return {
+         processedFile: {
+           path: filePath,
+           mtimeMs: reader.stats.mtimeMs,
+@@ -259,9 +74,12 @@
+         committedLineCount
+       }
+     } finally {
+-      await reader.handle.close()
++      try {
++        await parser.abort()
++      } finally {
++        await reader.handle.close()
++      }
+     }
+-    return { ...read, turns: dedupeClaudeUsageTurns(read.turns) }
+   }
+ }
+ 
+diff --git a/src/main/claude-usage/rust-claude-records.ts b/src/main/claude-usage/rust-claude-records.ts
+--- /dev/null
++++ b/src/main/claude-usage/rust-claude-records.ts
+@@ -0,0 +1,123 @@
++import { createRustUsageProcess } from '../usage/rollups/rust-usage-process'
++import type { ClaudeUsageParsedSourceTurn } from './transcript-record-parser'
++
++type ClaudeRecords = {
++  turns: ClaudeUsageParsedSourceTurn[]
++  partialTailProducedTurn: boolean
++  lineCount: number
++  committedLineCount: number
++  bytesRead: number
++  parsedBytes: number
++}
++
++function isObject(value: unknown): value is Record<string, unknown> {
++  return value !== null && typeof value === 'object' && !Array.isArray(value)
++}
++
++function finite(value: unknown): number {
++  if (typeof value !== 'number' || !Number.isFinite(value)) {
++    throw new Error('Invalid Rust Claude token count.')
++  }
++  return value
++}
++
++function offset(value: unknown): number {
++  const number = finite(value)
++  if (!Number.isSafeInteger(number) || number < 0) {
++    throw new Error('Invalid Rust Claude byte or line offset.')
++  }
++  return number
++}
++
++function turn(value: unknown): ClaudeUsageParsedSourceTurn {
++  if (!Array.isArray(value) || value.length !== 11) {
++    throw new Error('Invalid Rust Claude turn tuple.')
++  }
++  const fields: unknown[] = value
++  const [
++    sessionId,
++    timestamp,
++    model,
++    cwd,
++    gitBranch,
++    dedupeKey,
++    inputTokens,
++    outputTokens,
++    cacheReadTokens,
++    cacheWriteTokens,
++    cacheWrite1hTokens
++  ] = fields
++  if (
++    typeof sessionId !== 'string' ||
++    sessionId.length === 0 ||
++    typeof timestamp !== 'string' ||
++    timestamp.length === 0 ||
++    !(model === null || typeof model === 'string') ||
++    !(cwd === null || typeof cwd === 'string') ||
++    !(gitBranch === null || typeof gitBranch === 'string') ||
++    !(dedupeKey === null || typeof dedupeKey === 'string')
++  ) {
++    throw new Error('Invalid Rust Claude turn fields.')
++  }
++  return {
++    sessionId,
++    timestamp,
++    model,
++    cwd,
++    gitBranch,
++    dedupeKey,
++    inputTokens: finite(inputTokens),
++    outputTokens: finite(outputTokens),
++    cacheReadTokens: finite(cacheReadTokens),
++    cacheWriteTokens: finite(cacheWriteTokens),
++    cacheWrite1hTokens: finite(cacheWrite1hTokens)
++  }
++}
++
++export function createRustClaudeRecords(fallbackSessionId: string) {
++  const parser = createRustUsageProcess<ClaudeRecords>({
++    args: () => ['claude-records', `--fallback-session-id=${fallbackSessionId}`],
++    label: 'tavro-rust Claude records',
++    emptyResult: () => ({
++      turns: [],
++      partialTailProducedTurn: false,
++      lineCount: 0,
++      committedLineCount: 0,
++      bytesRead: 0,
++      parsedBytes: 0
++    }),
++    decode(raw) {
++      const result: unknown = JSON.parse(raw)
++      if (
++        !isObject(result) ||
++        result.kind !== 'claudeRecords' ||
++        !Array.isArray(result.turns) ||
++        typeof result.partialTailProducedTurn !== 'boolean'
++      ) {
++        throw new Error('Invalid Rust Claude records response.')
++      }
++      const lineCount = offset(result.lineCount)
++      const committedLineCount = offset(result.committedLineCount)
++      const bytesRead = offset(result.bytesRead)
++      const parsedBytes = offset(result.parsedBytes)
++      if (
++        committedLineCount > lineCount ||
++        lineCount - committedLineCount > 1 ||
++        parsedBytes > bytesRead ||
++        (result.partialTailProducedTurn &&
++          (lineCount === committedLineCount || parsedBytes === bytesRead))
++      ) {
++        throw new Error('Invalid Rust Claude snapshot offsets.')
++      }
++      return {
++        turns: result.turns.map(turn),
++        partialTailProducedTurn: result.partialTailProducedTurn,
++        lineCount,
++        committedLineCount,
++        bytesRead,
++        parsedBytes
++      }
++    }
++  })
++  return { write: parser.write, finalize: parser.finalize, abort: parser.abort }
++}
+diff --git a/src/main/claude-usage/claude-rust-records.test.ts b/src/main/claude-usage/claude-rust-records.test.ts
+--- /dev/null
++++ b/src/main/claude-usage/claude-rust-records.test.ts
+@@ -0,0 +1,143 @@
++import { appendFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { expect, test, vi } from 'vitest'
++import { readClaudeUsageScanFile } from './transcript-record-parser'
++import { projectClaudeUsageScanFile } from './transcript-usage-projection'
++import { hasClaudeUsageResumeProjection } from './transcript-resume-projection'
++
++const timestamp = '2026-12-07T00:00:00.000Z'
++function row(input: number, read = 0, write = 0, ttl = 0): string {
++  return JSON.stringify({
++    type: 'assistant',
++    sessionId: 'session',
++    timestamp,
++    requestId: 'request',
++    message: {
++      id: 'message',
++      model: 'claude-sonnet-4-5',
++      usage: {
++        input_tokens: input,
++        output_tokens: 10,
++        cache_read_input_tokens: read,
++        cache_creation_input_tokens: write,
++        cache_creation: { ephemeral_1h_input_tokens: ttl }
++      }
++    }
++  })
++}
++
++test('real Claude parser matches the frozen old file outputs including CRLF and partial tails', async () => {
++  const fixtures = JSON.parse(
++    await readFile(
++      'native/tavro-rust/crates/tavro-usage/tests/fixtures/claude-records.json',
++      'utf8'
++    )
++  )
++  const directory = await mkdtemp(join(tmpdir(), 'tavro-claude-fixed-'))
++  try {
++    for (const fixture of fixtures.cases) {
++      const path = join(directory, 'fallback.jsonl')
++      await writeFile(path, fixture.lines.join('\r\n') + (fixture.partialTail ? '' : '\r\n'))
++      const result = await readClaudeUsageScanFile(path)
++      expect(result.turns, fixture.name).toEqual(fixture.expected.turns)
++      expect(result.processedFile.lineCount).toBe(fixture.lines.length)
++      expect(result.checkpoint !== null).toBe(fixture.checkpointAvailable)
++    }
++  } finally {
++    await rm(directory, { recursive: true, force: true })
++  }
++})
++
++test('cross-batch maxima and resumed TTL/long-context correction preserve ownership and integrity', async () => {
++  const directory = await mkdtemp(join(tmpdir(), 'tavro-claude-maxima-'))
++  const path = join(directory, 'session.jsonl')
++  const now = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-08T00:00:00Z'))
++  const project = (
++    read: Awaited<ReturnType<typeof readClaudeUsageScanFile>>,
++    previous?: Awaited<ReturnType<typeof projectClaudeUsageScanFile>>
++  ) => projectClaudeUsageScanFile(read, new Map(), () => true, previous)
++  try {
++    await writeFile(
++      path,
++      `${[
++        row(199000, 0, 20, 25),
++        ...Array.from({ length: 2050 }, () => '{"type":"user"}'),
++        row(198000, 0, 30, 5)
++      ].join('\n')}\n`
++    )
++    const firstRead = await readClaudeUsageScanFile(path)
++    expect(firstRead.turns).toHaveLength(1)
++    expect(firstRead.turns[0]).toMatchObject({
++      inputTokens: 199000,
++      cacheWriteTokens: 30,
++      cacheWrite1hTokens: 20
++    })
++    const first = await project(firstRead)
++    await appendFile(path, `${row(210000, 4, 40, 35)}\n`)
++    const resumedRead = await readClaudeUsageScanFile(path, first.parseResumeState)
++    expect(resumedRead.resumed).toBe(true)
++    const resumed = await project(resumedRead, first)
++    const full = await project(await readClaudeUsageScanFile(path))
++    expect(resumed).toEqual(full)
++    expect(resumed.sessions[0]).toMatchObject({
++      turnCount: 1,
++      totalInputTokens: 210000,
++      totalCacheReadTokens: 4,
++      totalCacheWriteTokens: 40,
++      totalCacheWrite1hTokens: 35
++    })
++    expect(resumed.dailyAggregates[0]).toMatchObject({
++      zeroCacheReadTurnCount: 0,
++      longContext: {
++        inputTokens: 210000,
++        cacheReadTokens: 4,
++        cacheWriteTokens: 40,
++        cacheWrite1hTokens: 35
++      }
++    })
++    expect(first.sessions[0].totalInputTokens).toBe(199000)
++    expect(hasClaudeUsageResumeProjection(resumed)).toBe(true)
++    const fork = join(directory, 'fork.jsonl')
++    await writeFile(fork, `${row(210000).replace('"sessionId":"session"', '"sessionId":"fork"')}\n`)
++    const copied = await projectClaudeUsageScanFile(
++      await readClaudeUsageScanFile(fork),
++      new Map(),
++      () => false
++    )
++    expect(copied.sessions).toEqual([])
++    expect(copied.hasDeferredClaims).toBe(true)
++  } finally {
++    now.mockRestore()
++    await rm(directory, { recursive: true, force: true })
++  }
++})
++
++test('tail completion and prefix replacement re-read safely; typed corruption and oversized lines fail', async () => {
++  const directory = await mkdtemp(join(tmpdir(), 'tavro-claude-tails-'))
++  const path = join(directory, 'session.jsonl')
++  try {
++    const prefix = `${JSON.stringify({ type: 'user', padding: 'x'.repeat(20000) })}\n`
++    await writeFile(path, `${prefix}${row(10)}\n{"type":"assistant"`)
++    const first = await projectClaudeUsageScanFile(
++      await readClaudeUsageScanFile(path),
++      new Map(),
++      () => true
++    )
++    expect(first.parseResumeState).not.toBeNull()
++    await appendFile(path, `${row(20).slice('{"type":"assistant"'.length)}\n`)
++    const resumed = await readClaudeUsageScanFile(path, first.parseResumeState)
++    expect(resumed.resumed).toBe(true)
++    expect(resumed.turns[0].inputTokens).toBe(20)
++    await writeFile(path, `${prefix.replace('xxx', 'yyy')}${row(30)}\n${row(40)}\n`)
++    expect((await readClaudeUsageScanFile(path, first.parseResumeState)).resumed).toBe(false)
++    await writeFile(path, `${row(10).replace('"input_tokens":10', '"input_tokens":"10"')}\n`)
++    await expect(readClaudeUsageScanFile(path)).rejects.toThrow('finite number')
++    await writeFile(path, 'x'.repeat(8 * 1024 * 1024 + 1))
++    await expect(readClaudeUsageScanFile(path)).rejects.toThrow('8 MiB')
++    await writeFile(path, '')
++    expect((await readClaudeUsageScanFile(path)).turns).toEqual([])
++  } finally {
++    await rm(directory, { recursive: true, force: true })
++  }
++})
+diff --git a/src/main/usage/rollups/rust-usage-process.ts b/src/main/usage/rollups/rust-usage-process.ts
+--- /dev/null
++++ b/src/main/usage/rollups/rust-usage-process.ts
+@@ -0,0 +1,208 @@
++import { spawnProcess } from '@tavro/process-host'
++import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
++import type { ChildProcessByStdio } from 'node:child_process'
++import { once } from 'node:events'
++import type { Readable, Writable } from 'node:stream'
++import { resolveRustRuntimePath } from '../../rust-runtime/rust-runtime-path'
++import { RustUsageOutput } from './rust-usage-output'
++import { MAX_EVENT_BYTES } from './rust-usage-frames'
++
++const USAGE_TIMEOUT_MS = 120_000
++const MAX_STDERR_BYTES = 8192
++
++export type RustUsageProcessOptions<TResult> = {
++  args: () => string[]
++  label: string
++  emptyResult: () => TResult
++  decode: (raw: string) => TResult
++  executable?: string
++  spawnProcess?: PipedProcessSpawner
++}
++
++/** One lifecycle for usage parsing and aggregation, including backpressure and cancellation. */
++export function createRustUsageProcess<TResult>(options: RustUsageProcessOptions<TResult>) {
++  let child: ChildProcessByStdio<Writable, Readable, Readable> | null = null
++  const output = new RustUsageOutput()
++  let stderr = Buffer.alloc(0)
++  let failure: Error | null = null
++  let closed = false
++  let exited = false
++  const stopped = new AbortController()
++  let donePromise: Promise<TResult> | null = null
++  let exitResolve: (() => void) | null = null
++  let exitPromise: Promise<void> | null = null
++  let timeout: ReturnType<typeof setTimeout> | null = null
++  let pendingBatch: { resolve(value: unknown): void; reject(error: Error): void } | null = null
++
++  function killChild(): void {
++    if (timeout) {
++      clearTimeout(timeout)
++      timeout = null
++    }
++    if (child && !exited && !child.killed) {
++      child.kill('SIGKILL')
++    }
++  }
++
++  function recordFailure(error: Error): void {
++    if (!failure) {
++      failure = error
++      stopped.abort(error)
++    }
++    pendingBatch?.reject(failure)
++    pendingBatch = null
++    killChild()
++  }
++
++  function receive(chunk: Buffer): void {
++    if (failure) {
++      return
++    }
++    try {
++      const result = output.receive(chunk, pendingBatch !== null, closed)
++      if (result && pendingBatch) {
++        const pending = pendingBatch
++        pendingBatch = null
++        pending.resolve(result.value)
++      }
++    } catch (error) {
++      recordFailure(error instanceof Error ? error : new Error(String(error)))
++    }
++  }
++
++  function ensureStarted(): ChildProcessByStdio<Writable, Readable, Readable> {
++    if (child) {
++      return child
++    }
++    const executable = options.executable ?? resolveRustRuntimePath()
++    const proc = (options.spawnProcess ?? spawnProcess)({
++      program: executable,
++      args: options.args(),
++      stdio: ['pipe', 'pipe', 'pipe']
++    })
++    child = proc
++    exitPromise = new Promise((resolve) => {
++      exitResolve = resolve
++    })
++    timeout = setTimeout(() => {
++      recordFailure(new Error(`${options.label} timed out.`))
++    }, USAGE_TIMEOUT_MS)
++
++    proc.once('error', (error) => recordFailure(error))
++    proc.stdout.on('error', recordFailure)
++    proc.stderr.on('error', recordFailure)
++    proc.stdin.on('error', (error) => {
++      // EPIPE after an early process failure will be surfaced via stderr/exit code.
++      if ((error as NodeJS.ErrnoException).code !== 'EPIPE') {
++        recordFailure(error)
++      }
++    })
++    proc.stdout.on('data', receive)
++    proc.stderr.on('data', (chunk: Buffer) => {
++      if (stderr.length < MAX_STDERR_BYTES) {
++        stderr = Buffer.concat([stderr, chunk.subarray(0, MAX_STDERR_BYTES - stderr.length)])
++      }
++    })
++    proc.once('close', (code, signal) => {
++      exited = true
++      if (timeout) {
++        clearTimeout(timeout)
++        timeout = null
++      }
++      if (!closed || code !== 0 || signal !== null) {
++        recordFailure(
++          new Error(
++            `${options.label} ${closed ? 'failed' : 'exited before input ended'} (${code ?? signal}): ${stderr.toString('utf8').trim()}`
++          )
++        )
++      }
++      exitResolve?.()
++    })
++    return proc
++  }
++
++  async function writeFrame(frame: string | Buffer): Promise<void> {
++    if (closed) {
++      throw new Error('Cannot add usage events after finalization or abort')
++    }
++    if (failure) {
++      throw failure
++    }
++    try {
++      if (Buffer.byteLength(frame) > MAX_EVENT_BYTES) {
++        throw new Error('Rust usage event exceeds 8 MiB.')
++      }
++      const proc = ensureStarted()
++      if (!proc.stdin.write(frame)) {
++        await once(proc.stdin, 'drain', { signal: stopped.signal })
++      }
++      if (failure) {
++        throw failure
++      }
++    } catch (error) {
++      recordFailure(error instanceof Error ? error : new Error(String(error)))
++      throw failure
++    }
++  }
++
++  async function write(frame: string | Buffer): Promise<void> {
++    if (pendingBatch) {
++      throw new Error('Cannot write usage frames while a batch is pending.')
++    }
++    await writeFrame(frame)
++  }
++
++  async function requestBatch(frames: readonly (string | Buffer)[]): Promise<unknown> {
++    if (pendingBatch || closed || failure) {
++      throw failure ?? new Error('Rust usage process is unavailable or busy.')
++    }
++    const response = new Promise<unknown>((resolve, reject) => {
++      pendingBatch = { resolve, reject }
++    })
++    const send = async (): Promise<void> => {
++      for (const frame of frames) {
++        await writeFrame(frame)
++      }
++    }
++    const [, result] = await Promise.all([send(), response])
++    return result
++  }
++
++  async function abort(): Promise<void> {
++    if (!exited) {
++      recordFailure(new Error('Rust usage aggregation aborted.'))
++    }
++    closed = true
++    await exitPromise
++    output.clear()
++    stderr = Buffer.alloc(0)
++  }
++
++  function finalize(): Promise<TResult> {
++    if (donePromise) {
++      return donePromise
++    }
++    if (pendingBatch) {
++      recordFailure(new Error('Cannot finalize Rust usage while a raw batch is pending.'))
++    }
++    closed = true
++    if (!child) {
++      donePromise = failure ? Promise.reject(failure) : Promise.resolve(options.emptyResult())
++      return donePromise
++    }
++    if (!failure) {
++      child.stdin.end()
++    }
++    donePromise = exitPromise!.then(() => {
++      if (failure) {
++        throw failure
++      }
++      const raw = output.take()
++      stderr = Buffer.alloc(0)
++      return options.decode(raw)
++    })
++    return donePromise
++  }
++
++  return { write, requestBatch, finalize, abort }
++}
+diff --git a/src/main/usage/rollups/rust-usage-aggregation.ts b/src/main/usage/rollups/rust-usage-aggregation.ts
+--- a/src/main/usage/rollups/rust-usage-aggregation.ts
++++ b/src/main/usage/rollups/rust-usage-aggregation.ts
+@@ -1,14 +1,9 @@
+-import { spawnProcess } from '@tavro/process-host'
++import { createRustUsageProcess } from './rust-usage-process'
+ import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
+-import type { ChildProcessByStdio } from 'node:child_process'
+-import { once } from 'node:events'
+-import type { Readable, Writable } from 'node:stream'
+-import { resolveRustRuntimePath } from '../../rust-runtime/rust-runtime-path'
+ import type { UsageEventAggregationResult } from './usage-event-aggregation'
+ import type { UsageAttributedEventFields } from './usage-rollup-records'
+ import type { UsageEventAttribution } from '../worktree-attribution/usage-event-attribution'
+-import { RustUsageOutput } from './rust-usage-output'
+-import { MAX_EVENT_BYTES, rawUsageBatchFrames, usageAttributionFrames } from './rust-usage-frames'
++import { rawUsageBatchFrames, usageAttributionFrames } from './rust-usage-frames'
+ 
+ export type RustUsageProvider = 'codex' | 'opencode' | 'muse'
+ export type RustUsageProjection = 'retained' | 'sessions' | 'daily'
+@@ -21,9 +16,6 @@
+   rawRecords?: boolean
+   sqliteDatabase?: string
+ }
+-
+-const USAGE_TIMEOUT_MS = 120_000
+-const MAX_STDERR_BYTES = 8192
+ 
+ function resolveHostLocale(): string {
+   try {
+@@ -57,238 +49,58 @@
+   projection: RustUsageProjection = 'retained',
+   options: RustUsageAggregationOptions = {}
+ ): RustUsageAccumulator<TEvent, TMetric> {
+-  let child: ChildProcessByStdio<Writable, Readable, Readable> | null = null
+-  const output = new RustUsageOutput()
+-  let stderr = Buffer.alloc(0)
+-  let failure: Error | null = null
+-  let closed = false
+-  let exited = false
+-  const stopped = new AbortController()
+-  let donePromise: Promise<UsageEventAggregationResult<TMetric>> | null = null
+-  let exitResolve: (() => void) | null = null
+-  let exitPromise: Promise<void> | null = null
+-  let timeout: ReturnType<typeof setTimeout> | null = null
+-  let pendingBatch: { resolve(value: unknown): void; reject(error: Error): void } | null = null
+-
+-  function killChild(): void {
+-    if (timeout) {
+-      clearTimeout(timeout)
+-      timeout = null
+-    }
+-    if (child && !exited && !child.killed) {
+-      child.kill('SIGKILL')
+-    }
+-  }
+-
+-  function recordFailure(error: Error): void {
+-    if (!failure) {
+-      failure = error
+-      stopped.abort(error)
+-    }
+-    pendingBatch?.reject(failure)
+-    pendingBatch = null
+-    killChild()
+-  }
+-
+-  function receive(chunk: Buffer): void {
+-    if (failure) {
+-      return
+-    }
+-    try {
+-      const result = output.receive(chunk, pendingBatch !== null, closed)
+-      if (result && pendingBatch) {
+-        const pending = pendingBatch
+-        pendingBatch = null
+-        pending.resolve(result.value)
+-      }
+-    } catch (error) {
+-      recordFailure(error instanceof Error ? error : new Error(String(error)))
+-    }
+-  }
+-
+-  function ensureStarted(): ChildProcessByStdio<Writable, Readable, Readable> {
+-    if (child) {
+-      return child
+-    }
+-    const executable = options.executable ?? resolveRustRuntimePath()
+-    const nowMs = options.nowMs ?? Date.now()
+-    const locale = options.locale ?? resolveHostLocale()
+-    const proc = (options.spawnProcess ?? spawnProcess)({
+-      program: executable,
+-      args: [
+-        'usage',
+-        '--input',
+-        '-',
+-        '--provider',
+-        provider,
+-        '--projection',
+-        projection,
+-        '--now-ms',
+-        String(nowMs),
+-        '--locale',
+-        locale,
+-        ...(options.rawRecords ? ['--raw-records'] : []),
+-        ...(options.sqliteDatabase ? ['--opencode-database', options.sqliteDatabase] : [])
+-      ],
+-      stdio: ['pipe', 'pipe', 'pipe']
+-    })
+-    child = proc
+-    exitPromise = new Promise((resolve) => {
+-      exitResolve = resolve
+-    })
+-    timeout = setTimeout(() => {
+-      recordFailure(new Error(`tavro-rust usage (${provider}/${projection}) timed out.`))
+-    }, USAGE_TIMEOUT_MS)
+-
+-    proc.once('error', (error) => recordFailure(error))
+-    proc.stdout.on('error', recordFailure)
+-    proc.stderr.on('error', recordFailure)
+-    proc.stdin.on('error', (error) => {
+-      // EPIPE after an early process failure will be surfaced via stderr/exit code.
+-      if ((error as NodeJS.ErrnoException).code !== 'EPIPE') {
+-        recordFailure(error)
+-      }
+-    })
+-    proc.stdout.on('data', receive)
+-    proc.stderr.on('data', (chunk: Buffer) => {
+-      if (stderr.length < MAX_STDERR_BYTES) {
+-        stderr = Buffer.concat([stderr, chunk.subarray(0, MAX_STDERR_BYTES - stderr.length)])
+-      }
+-    })
+-    proc.once('close', (code, signal) => {
+-      exited = true
+-      if (timeout) {
+-        clearTimeout(timeout)
+-        timeout = null
+-      }
+-      if (!closed || code !== 0 || signal !== null) {
+-        recordFailure(
+-          new Error(
+-            `tavro-rust usage (${provider}/${projection}) ${closed ? 'failed' : 'exited before input ended'} (${code ?? signal}): ${stderr.toString('utf8').trim()}`
+-          )
+-        )
+-      }
+-      exitResolve?.()
+-    })
+-    return proc
+-  }
+-
+-  async function writeFrame(frame: string | Buffer): Promise<void> {
+-    if (closed) {
+-      throw new Error('Cannot add usage events after finalization or abort')
+-    }
+-    if (failure) {
+-      throw failure
+-    }
+-    try {
+-      if (Buffer.byteLength(frame) > MAX_EVENT_BYTES) {
+-        throw new Error('Rust usage event exceeds 8 MiB.')
+-      }
+-      const proc = ensureStarted()
+-      if (!proc.stdin.write(frame)) {
+-        await once(proc.stdin, 'drain', { signal: stopped.signal })
+-      }
+-      if (failure) {
+-        throw failure
+-      }
+-    } catch (error) {
+-      recordFailure(error instanceof Error ? error : new Error(String(error)))
+-      throw failure
+-    }
+-  }
+-
+-  async function add(event: TEvent): Promise<void> {
+-    if (pendingBatch) {
+-      throw new Error('Cannot add usage events while a raw batch is pending.')
+-    }
+-    await writeFrame(`${JSON.stringify(event)}\n`)
+-  }
+-
+-  async function parseRawBatch(
+-    lines: readonly Buffer[],
+-    context: object,
+-    partialTail: boolean
+-  ): Promise<unknown> {
+-    if (provider === 'opencode' || !options.rawRecords || pendingBatch || closed || failure) {
+-      throw failure ?? new Error('Rust raw usage parser is unavailable or busy.')
+-    }
+-    return requestBatch(rawUsageBatchFrames(provider, lines, context, partialTail))
+-  }
+-
+-  async function requestBatch(frames: readonly (string | Buffer)[]): Promise<unknown> {
+-    const response = new Promise<unknown>((resolve, reject) => {
+-      pendingBatch = { resolve, reject }
+-    })
+-    const send = async (): Promise<void> => {
+-      for (const frame of frames) {
+-        await writeFrame(frame)
+-      }
+-    }
+-    const [, result] = await Promise.all([send(), response])
+-    return result
+-  }
+-
+-  async function nextDatabaseBatch(): Promise<unknown> {
+-    if (provider !== 'opencode' || !options.sqliteDatabase || pendingBatch || closed || failure) {
+-      throw failure ?? new Error('Rust OpenCode database reader is unavailable or busy.')
+-    }
+-    return requestBatch(['@next\n'])
+-  }
+-
+-  async function attributeRawRecords(
+-    attributions: readonly (UsageEventAttribution & { index: number })[]
+-  ): Promise<void> {
+-    if ((!options.rawRecords && !options.sqliteDatabase) || pendingBatch) {
+-      throw new Error('Rust usage attribution is unavailable or a batch is pending.')
+-    }
+-    for (const frame of usageAttributionFrames(attributions)) {
+-      await writeFrame(frame)
+-    }
+-  }
+-
+-  async function abort(): Promise<void> {
+-    if (!exited) {
+-      recordFailure(new Error('Rust usage aggregation aborted.'))
+-    }
+-    closed = true
+-    await exitPromise
+-    output.clear()
+-    stderr = Buffer.alloc(0)
+-  }
+-
+-  function finalize(): Promise<UsageEventAggregationResult<TMetric>> {
+-    if (donePromise) {
+-      return donePromise
+-    }
+-    if (pendingBatch) {
+-      recordFailure(new Error('Cannot finalize Rust usage while a raw batch is pending.'))
+-    }
+-    closed = true
+-    if (!child) {
+-      donePromise = failure
+-        ? Promise.reject(failure)
+-        : Promise.resolve({ sessions: [], dailyAggregates: [] })
+-      return donePromise
+-    }
+-    if (!failure) {
+-      child.stdin.end()
+-    }
+-    donePromise = exitPromise!.then(() => {
+-      if (failure) {
+-        throw failure
+-      }
+-      const raw = output.take()
+-      stderr = Buffer.alloc(0)
++  const process = createRustUsageProcess<UsageEventAggregationResult<TMetric>>({
++    ...options,
++    label: `tavro-rust usage (${provider}/${projection})`,
++    args: () => [
++      'usage',
++      '--input',
++      '-',
++      '--provider',
++      provider,
++      '--projection',
++      projection,
++      '--now-ms',
++      String(options.nowMs ?? Date.now()),
++      '--locale',
++      options.locale ?? resolveHostLocale(),
++      ...(options.rawRecords ? ['--raw-records'] : []),
++      ...(options.sqliteDatabase ? ['--opencode-database', options.sqliteDatabase] : [])
++    ],
++    emptyResult: () => ({ sessions: [], dailyAggregates: [] }),
++    decode(raw) {
+       const result: UsageEventAggregationResult<TMetric> | null = JSON.parse(raw)
+       if (!result || !Array.isArray(result.sessions) || !Array.isArray(result.dailyAggregates)) {
+         throw new Error('Invalid Rust usage aggregation response.')
+       }
+       return result
+-    })
+-    return donePromise
++    }
++  })
++  return {
++    add: (event) => process.write(`${JSON.stringify(event)}\n`),
++    async parseRawBatch(lines, context, partialTail) {
++      if (provider === 'opencode' || !options.rawRecords) {
++        throw new Error('Rust raw usage parser is unavailable.')
++      }
++      return process.requestBatch(rawUsageBatchFrames(provider, lines, context, partialTail))
++    },
++    async nextDatabaseBatch() {
++      if (provider !== 'opencode' || !options.sqliteDatabase) {
++        throw new Error('Rust OpenCode database reader is unavailable.')
++      }
++      return process.requestBatch(['@next\n'])
++    },
++    async attributeRawRecords(attributions) {
++      if (!options.rawRecords && !options.sqliteDatabase) {
++        throw new Error('Rust usage attribution is unavailable.')
++      }
++      for (const frame of usageAttributionFrames(attributions)) {
++        await process.write(frame)
++      }
++    },
++    finalize: process.finalize,
++    abort: process.abort
+   }
+-
+-  return { add, parseRawBatch, nextDatabaseBatch, attributeRawRecords, finalize, abort }
+ }
+ 
+ export async function aggregateUsageEventsWithRust<
+diff --git a/src/main/usage/source-input/jsonl/jsonl-line-offsets.ts b/src/main/usage/source-input/jsonl/jsonl-line-offsets.ts
+--- a/src/main/usage/source-input/jsonl/jsonl-line-offsets.ts
++++ b/src/main/usage/source-input/jsonl/jsonl-line-offsets.ts
+@@ -89,16 +89,11 @@
+   },
+   maxLineBytes = Number.POSITIVE_INFINITY
+ ): AsyncGenerator<JsonlRawLineAtOffset[]> {
+-  await reader?.prepareRead?.(startOffset)
+-  if (reader && reader.stats.size <= startOffset) {
+-    return
+-  }
+   const pending: Buffer[] = []
+   let pendingBytes = 0
+   let endOffset = startOffset
+ 
+-  for await (const chunk of readJsonlChunks(filePath, startOffset, reader)) {
+-    reader?.onChunk?.(chunk)
++  for await (const chunk of readJsonlChunksFromOffset(filePath, startOffset, reader)) {
+     const rows: JsonlRawLineAtOffset[] = []
+     let searchFrom = 0
+     for (;;) {
+@@ -142,3 +137,21 @@
+     ]
+   }
+ }
++
++export async function* readJsonlChunksFromOffset(
++  filePath: string,
++  startOffset: number,
++  reader?: Pick<JsonlFileReader, 'handle' | 'stats'> & {
++    onChunk?: JsonlFileReader['onChunk']
++    prepareRead?: JsonlFileReader['prepareRead']
++  }
++): AsyncGenerator<Buffer> {
++  await reader?.prepareRead?.(startOffset)
++  if (reader && reader.stats.size <= startOffset) {
++    return
++  }
++  for await (const chunk of readJsonlChunks(filePath, startOffset, reader)) {
++    reader?.onChunk?.(chunk)
++    yield chunk
++  }
++}
+diff --git a/native/tavro-rust/crates/tavro-cli/src/main.rs b/native/tavro-rust/crates/tavro-cli/src/main.rs
+--- a/native/tavro-rust/crates/tavro-cli/src/main.rs
++++ b/native/tavro-rust/crates/tavro-cli/src/main.rs
+@@ -21,6 +21,11 @@
+ 
+ #[derive(Subcommand)]
+ enum Command {
++    /// Decode raw Claude JSONL and merge streamed turn revisions from stdin.
++    ClaudeRecords {
++        #[arg(long)]
++        fallback_session_id: String,
++    },
+     /// Aggregate normalized usage JSONL without loading the input corpus into memory.
+     Usage {
+         #[arg(long)]
+@@ -33,6 +38,12 @@
+         now_ms: i64,
+         #[arg(long, default_value = "en-US")]
+         locale: String,
++        /// Accept bounded raw provider batches alongside attributed events on the same pipe.
++        #[arg(long)]
++        raw_records: bool,
++        /// Read an existing OpenCode database in one read-only transaction with host attribution.
++        #[arg(long, conflicts_with = "raw_records")]
++        opencode_database: Option<PathBuf>,
+     },
+     /// Display implemented capabilities and explicit migration limits.
+     Capabilities,
+@@ -91,16 +102,27 @@
+             &serde_json::json!({
+                 "name": "tavro-rust", "version": env!("CARGO_PKG_VERSION"),
+                 "desktopReplacementComplete": false,
+-                "implemented": ["usage.aggregate.codex", "usage.aggregate.opencode", "usage.aggregate.muse", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
+-                "limits": ["normalized attributed events only", "no provider raw-log scanning", "desktop integration not validated", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; no session database decoding"]
++                "implemented": ["usage.aggregate.codex", "usage.parse.codex", "usage.aggregate.opencode", "usage.read.opencode-sqlite", "usage.aggregate.muse", "usage.parse.muse", "usage.parse.claude", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
++                "limits": ["raw decoding implemented for Codex, Muse, OpenCode and Claude usage only", "desktop host, provider discovery, attribution, Claude projection and file checkpoints remain TypeScript", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; OpenCode SQLite exposes usage only"]
+             }),
+         )?,
++        Command::ClaudeRecords {
++            fallback_session_id,
++        } => {
++            let records = tavro_usage::parse_claude_records(
++                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
++                &fallback_session_id,
++            )?;
++            serde_json::to_writer(&mut stdout, &records)?;
++        }
+         Command::Usage {
+             input,
+             provider,
+             projection,
+             now_ms,
+             locale,
++            raw_records,
++            opencode_database,
+         } => {
+             let provider = match provider {
+                 ProviderArg::Codex => Provider::Codex,
+@@ -112,7 +134,34 @@
+                 ProjectionArg::Sessions => Projection::Sessions,
+                 ProjectionArg::Daily => Projection::Daily,
+             };
+-            let aggregated = if input.as_os_str() == "-" {
++            let aggregated = if let Some(database) = opencode_database {
++                if !matches!(provider, Provider::Opencode)
++                    || projection != Projection::Retained
++                    || input.as_os_str() != "-"
++                {
++                    return Err("--opencode-database requires --provider opencode --projection retained --input -".into());
++                }
++                tavro_usage::aggregate_opencode_database(
++                    &database,
++                    BufReader::with_capacity(64 * 1024, io::stdin().lock()),
++                    &mut stdout,
++                    now_ms,
++                    &locale,
++                )?
++            } else if raw_records {
++                if !matches!(provider, Provider::Codex | Provider::Muse) || input.as_os_str() != "-"
++                {
++                    return Err("--raw-records requires --provider codex|muse --input -".into());
++                }
++                tavro_usage::aggregate_raw_records(
++                    BufReader::with_capacity(64 * 1024, io::stdin().lock()),
++                    &mut stdout,
++                    provider,
++                    projection,
++                    now_ms,
++                    &locale,
++                )?
++            } else if input.as_os_str() == "-" {
+                 let events = tavro_usage::read_events(BufReader::with_capacity(
+                     64 * 1024,
+                     io::stdin().lock(),
+diff --git a/native/tavro-rust/crates/tavro-usage/src/lib.rs b/native/tavro-rust/crates/tavro-usage/src/lib.rs
+--- a/native/tavro-rust/crates/tavro-usage/src/lib.rs
++++ b/native/tavro-rust/crates/tavro-usage/src/lib.rs
+@@ -1,20 +1,40 @@
+ //! Rust port of Tavro's attributed usage rollups (Apache-2.0).
+-//! Provider log decoding and desktop lifecycle remain separate migration work.
++//! Includes Codex and Muse raw records; filesystem ownership remains with the desktop host.
+ 
+ mod aggregation;
++mod claude_json;
++mod claude_record;
++mod claude_record_input;
++mod codex_delta;
++mod codex_json;
++mod codex_record;
+ mod event;
+ mod jsonl;
+ mod metric;
++mod muse_record;
++mod opencode_record;
++mod opencode_schema;
++mod opencode_sqlite;
++mod provider_record;
++mod raw_record_input;
++mod usage_timestamp;
+ 
+ pub use aggregation::{Aggregation, Projection, aggregate};
++pub use claude_record_input::parse_claude_records;
++pub use codex_record::{CodexContext, parse_codex_record};
+ pub use event::Event;
+ pub use jsonl::read_events;
+ pub use metric::Provider;
++pub use muse_record::{MuseContext, parse_muse_record};
++pub use opencode_sqlite::aggregate_opencode_database;
++pub use raw_record_input::aggregate_raw_records;
+ 
+ use thiserror::Error;
+ 
+ #[derive(Debug, Error)]
+ pub enum UsageError {
++    #[error("OpenCode SQLite read failed: {0}")]
++    Sqlite(#[from] rusqlite::Error),
+     #[error("usage input I/O failed: {0}")]
+     Io(#[from] std::io::Error),
+     #[error("usage line {line}: {message}")]
+diff --git a/native/tavro-rust/crates/tavro-usage/src/codex_json.rs b/native/tavro-rust/crates/tavro-usage/src/codex_json.rs
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/src/codex_json.rs
+@@ -0,0 +1,84 @@
++use serde::{
++    Deserialize, Deserializer,
++    de::{MapAccess, Visitor},
++};
++use serde_json::value::RawValue;
++use std::{borrow::Cow, fmt};
++
++// Borrow nested records so unrelated transcript text is never materialized as a JSON tree.
++#[derive(Default)]
++pub(crate) struct Object<'a>(Vec<(Key<'a>, &'a RawValue)>);
++
++pub(crate) struct Key<'a>(pub(crate) Cow<'a, str>);
++
++impl<'de> Deserialize<'de> for Key<'de> {
++    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
++        struct Name;
++        impl<'de> Visitor<'de> for Name {
++            type Value = Key<'de>;
++            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++                f.write_str("a field name")
++            }
++            fn visit_borrowed_str<E>(self, value: &'de str) -> Result<Self::Value, E> {
++                Ok(Key(Cow::Borrowed(value)))
++            }
++            fn visit_str<E>(self, value: &str) -> Result<Self::Value, E> {
++                Ok(Key(Cow::Owned(value.into())))
++            }
++            fn visit_string<E>(self, value: String) -> Result<Self::Value, E> {
++                Ok(Key(Cow::Owned(value)))
++            }
++        }
++        deserializer.deserialize_str(Name)
++    }
++}
++
++impl<'a> Object<'a> {
++    pub(crate) fn get(&self, key: &str) -> Option<&&'a RawValue> {
++        self.0
++            .iter()
++            .rev()
++            .find(|(field, _)| field.0 == key)
++            .map(|(_, value)| value)
++    }
++}
++
++impl<'de> Deserialize<'de> for Object<'de> {
++    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
++        struct Fields;
++        impl<'de> Visitor<'de> for Fields {
++            type Value = Object<'de>;
++            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++                f.write_str("an object")
++            }
++            fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<Self::Value, M::Error> {
++                let mut fields = Vec::with_capacity(6);
++                while let Some(pair) = map.next_entry()? {
++                    fields.push(pair);
++                }
++                Ok(Object(fields))
++            }
++        }
++        deserializer.deserialize_map(Fields)
++    }
++}
++
++pub(crate) fn object<'a>(value: Option<&&'a RawValue>) -> Option<Object<'a>> {
++    serde_json::from_str(value?.get()).ok()
++}
++
++pub(crate) fn string(value: Option<&&RawValue>) -> Option<String> {
++    serde_json::from_str(value?.get()).ok()
++}
++
++pub(crate) fn trimmed(value: Option<&&RawValue>) -> Option<String> {
++    let value = string(value)?;
++    trim_text(&value)
++}
++
++pub(crate) fn trim_text(value: &str) -> Option<String> {
++    let text = value.trim_matches(|c: char| {
++        matches!(c, '\u{0009}'..='\u{000d}' | '\u{0020}' | '\u{00a0}' | '\u{1680}' | '\u{2000}'..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}')
++    });
++    (!text.is_empty()).then(|| text.to_owned())
++}
+diff --git a/native/tavro-rust/crates/tavro-usage/src/claude_json.rs b/native/tavro-rust/crates/tavro-usage/src/claude_json.rs
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/src/claude_json.rs
+@@ -0,0 +1,153 @@
++use crate::{UsageError, codex_json::Key};
++use serde::{
++    Deserialize, Deserializer,
++    de::{DeserializeSeed, IgnoredAny, MapAccess, SeqAccess, Visitor},
++};
++use serde_json::value::RawValue;
++use std::fmt;
++
++#[derive(Default)]
++pub(crate) struct ClaudeObject<'a> {
++    fields: [Option<&'a RawValue>; 14],
++    invalid: u8,
++}
++
++const FIELDS: [&str; 14] = [
++    "type",
++    "sessionId",
++    "timestamp",
++    "cwd",
++    "gitBranch",
++    "requestId",
++    "uuid",
++    "id",
++    "model",
++    "input_tokens",
++    "output_tokens",
++    "cache_read_input_tokens",
++    "cache_creation_input_tokens",
++    "ephemeral_1h_input_tokens",
++];
++
++#[derive(Clone, Copy)]
++enum Shape {
++    Record,
++    Message,
++    Usage,
++    Cache,
++}
++
++impl Shape {
++    fn range(self) -> std::ops::Range<usize> {
++        match self {
++            Self::Record => 0..7,
++            Self::Message => 7..9,
++            Self::Usage => 9..13,
++            Self::Cache => 13..14,
++        }
++    }
++    fn mask(self) -> u8 {
++        match self {
++            Self::Record => 1,
++            Self::Message => 2,
++            Self::Usage => 4,
++            Self::Cache => 8,
++        }
++    }
++    fn invalid(self) -> ClaudeObject<'static> {
++        ClaudeObject {
++            invalid: self.mask(),
++            ..Default::default()
++        }
++    }
++    fn child(self) -> Option<(&'static str, Self)> {
++        match self {
++            Self::Record => Some(("message", Self::Message)),
++            Self::Message => Some(("usage", Self::Usage)),
++            Self::Usage => Some(("cache_creation", Self::Cache)),
++            Self::Cache => None,
++        }
++    }
++}
++
++impl<'de> DeserializeSeed<'de> for Shape {
++    type Value = ClaudeObject<'de>;
++    fn deserialize<D: Deserializer<'de>>(self, deserializer: D) -> Result<Self::Value, D::Error> {
++        deserializer.deserialize_any(self)
++    }
++}
++
++impl<'de> Visitor<'de> for Shape {
++    type Value = ClaudeObject<'de>;
++    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        f.write_str("a Claude source value")
++    }
++    fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<Self::Value, M::Error> {
++        let mut object = ClaudeObject::default();
++        while let Some(Key(key)) = map.next_key::<Key<'de>>()? {
++            if let Some((_, child)) = self.child().filter(|(field, _)| *field == key.as_ref()) {
++                let nested = map.next_value_seed(child)?;
++                // A repeated nested object replaces its whole subtree, as JSON.parse does.
++                let subtree = child.range().start..FIELDS.len();
++                object.fields[subtree.clone()].copy_from_slice(&nested.fields[subtree]);
++                object.invalid = (object.invalid & (child.mask() - 1)) | nested.invalid;
++            } else if let Some(index) = self.range().find(|index| FIELDS[*index] == key.as_ref()) {
++                object.fields[index] = Some(map.next_value()?);
++            } else {
++                map.next_value::<IgnoredAny>()?;
++            }
++        }
++        Ok(object)
++    }
++    fn visit_unit<E>(self) -> Result<Self::Value, E> {
++        Ok(ClaudeObject::default())
++    }
++    fn visit_bool<E>(self, _: bool) -> Result<Self::Value, E> {
++        Ok(self.invalid())
++    }
++    fn visit_i64<E>(self, _: i64) -> Result<Self::Value, E> {
++        Ok(self.invalid())
++    }
++    fn visit_u64<E>(self, _: u64) -> Result<Self::Value, E> {
++        Ok(self.invalid())
++    }
++    fn visit_f64<E>(self, _: f64) -> Result<Self::Value, E> {
++        Ok(self.invalid())
++    }
++    fn visit_str<E>(self, _: &str) -> Result<Self::Value, E> {
++        Ok(self.invalid())
++    }
++    fn visit_seq<S: SeqAccess<'de>>(self, mut sequence: S) -> Result<Self::Value, S::Error> {
++        while sequence.next_element::<IgnoredAny>()?.is_some() {}
++        Ok(self.invalid())
++    }
++}
++
++impl<'de> Deserialize<'de> for ClaudeObject<'de> {
++    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
++        Shape::Record.deserialize(deserializer)
++    }
++}
++
++impl<'a> ClaudeObject<'a> {
++    pub(crate) fn get(&self, key: &str) -> Option<&&'a RawValue> {
++        FIELDS
++            .iter()
++            .position(|field| *field == key)
++            .and_then(|index| self.fields[index].as_ref())
++    }
++    pub(crate) fn child(&self, field: &str) -> Result<&Self, UsageError> {
++        let shape = match field {
++            "message" => Shape::Message,
++            "usage" => Shape::Usage,
++            "cache_creation" => Shape::Cache,
++            _ => unreachable!(),
++        };
++        if self.invalid & shape.mask() != 0 {
++            return Err(UsageError::InvalidEvent(format!(
++                "Claude {field} must be an object or null"
++            )));
++        }
++        Ok(self)
++    }
++}
+diff --git a/native/tavro-rust/crates/tavro-usage/src/claude_record.rs b/native/tavro-rust/crates/tavro-usage/src/claude_record.rs
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/src/claude_record.rs
+@@ -0,0 +1,141 @@
++//! Port of Tavro's Claude transcript parser (Apache-2.0).
++use crate::{
++    UsageError,
++    claude_json::ClaudeObject,
++    codex_json::{string, trim_text},
++};
++use serde::Serialize;
++use serde_json::value::RawValue;
++
++#[derive(Debug, Serialize)]
++#[serde(rename_all = "camelCase")]
++pub struct ClaudeTurn {
++    pub session_id: String,
++    pub timestamp: String,
++    pub model: Option<String>,
++    pub cwd: Option<String>,
++    pub git_branch: Option<String>,
++    pub dedupe_key: Option<String>,
++    pub input_tokens: f64,
++    pub output_tokens: f64,
++    pub cache_read_tokens: f64,
++    pub cache_write_tokens: f64,
++    pub cache_write_1h_tokens: f64,
++}
++
++fn present<'a>(value: Option<&&'a RawValue>) -> Option<&'a RawValue> {
++    value.copied().filter(|raw| raw.get() != "null")
++}
++
++fn text(value: Option<&&RawValue>, field: &str) -> Result<Option<String>, UsageError> {
++    present(value)
++        .map(|raw| {
++            serde_json::from_str(raw.get()).map_err(|_| {
++                UsageError::InvalidEvent(format!("Claude {field} must be a string or null"))
++            })
++        })
++        .transpose()
++}
++
++fn number(value: Option<&&RawValue>, field: &str) -> Result<f64, UsageError> {
++    let Some(raw) = present(value) else {
++        return Ok(0.0);
++    };
++    raw.get()
++        .parse::<f64>()
++        .ok()
++        .filter(|v| v.is_finite())
++        .ok_or_else(|| {
++            UsageError::InvalidEvent(format!("Claude {field} must be a finite number or null"))
++        })
++}
++
++pub(crate) fn parse_claude_record(
++    line: &[u8],
++    fallback: &str,
++) -> Result<Option<ClaudeTurn>, UsageError> {
++    if memchr::memmem::find(line, b"assistant").is_none() {
++        return Ok(None);
++    }
++    let decoded = String::from_utf8_lossy(line);
++    let Ok(record) = serde_json::from_str::<ClaudeObject<'_>>(&decoded) else {
++        return Ok(None);
++    };
++    if string(record.get("type")).as_deref() != Some("assistant") {
++        return Ok(None);
++    }
++    let session_id = text(record.get("sessionId"), "sessionId")?.unwrap_or_else(|| fallback.into());
++    let timestamp = text(record.get("timestamp"), "timestamp")?.unwrap_or_default();
++    if session_id.is_empty() || timestamp.is_empty() {
++        return Ok(None);
++    }
++    let message = record.child("message")?;
++    let usage = message.child("usage")?;
++    let input_tokens = number(usage.get("input_tokens"), "input_tokens")?;
++    let output_tokens = number(usage.get("output_tokens"), "output_tokens")?;
++    let cache_read_tokens = number(
++        usage.get("cache_read_input_tokens"),
++        "cache_read_input_tokens",
++    )?;
++    let cache_write_tokens = number(
++        usage.get("cache_creation_input_tokens"),
++        "cache_creation_input_tokens",
++    )?;
++    let cache = usage.child("cache_creation")?;
++    let cache_write_1h_tokens = number(
++        cache.get("ephemeral_1h_input_tokens"),
++        "ephemeral_1h_input_tokens",
++    )?
++    .min(cache_write_tokens);
++    let total = input_tokens + output_tokens + cache_read_tokens + cache_write_tokens;
++    if !total.is_finite() {
++        return Err(UsageError::InvalidEvent(
++            "Claude token total overflow".into(),
++        ));
++    }
++    if total <= 0.0 {
++        return Ok(None);
++    }
++    let message_id = text(message.get("id"), "message.id")?.and_then(|s| trim_text(&s));
++    let request_id = text(record.get("requestId"), "requestId")?.and_then(|s| trim_text(&s));
++    let dedupe_key = match (message_id, request_id) {
++        (Some(message), Some(request)) => Some(format!("{message}:{request}")),
++        (Some(message), None) => Some(format!("msg:{message}")),
++        _ => text(record.get("uuid"), "uuid")?
++            .and_then(|s| trim_text(&s))
++            .map(|s| format!("uuid:{s}")),
++    };
++    Ok(Some(ClaudeTurn {
++        session_id,
++        timestamp,
++        dedupe_key,
++        model: text(message.get("model"), "model")?,
++        cwd: text(record.get("cwd"), "cwd")?,
++        git_branch: text(record.get("gitBranch"), "gitBranch")?,
++        input_tokens,
++        output_tokens,
++        cache_read_tokens,
++        cache_write_tokens,
++        cache_write_1h_tokens,
++    }))
++}
++
++impl ClaudeTurn {
++    pub(crate) fn increase(&mut self, next: &Self) {
++        self.input_tokens = self.input_tokens.max(next.input_tokens);
++        self.output_tokens = self.output_tokens.max(next.output_tokens);
++        self.cache_read_tokens = self.cache_read_tokens.max(next.cache_read_tokens);
++        self.cache_write_tokens = self.cache_write_tokens.max(next.cache_write_tokens);
++        self.cache_write_1h_tokens = self.cache_write_1h_tokens.max(next.cache_write_1h_tokens);
++    }
++
++    pub(crate) fn retained_size(&self) -> usize {
++        self.session_id.len()
++            + self.timestamp.len()
++            + self.model.as_ref().map_or(0, String::len)
++            + self.cwd.as_ref().map_or(0, String::len)
++            + self.git_branch.as_ref().map_or(0, String::len)
++            + self.dedupe_key.as_ref().map_or(0, |s| s.len() * 2)
++            + 512
++    }
++}
+diff --git a/native/tavro-rust/crates/tavro-usage/src/claude_record_input.rs b/native/tavro-rust/crates/tavro-usage/src/claude_record_input.rs
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/src/claude_record_input.rs
+@@ -0,0 +1,90 @@
++use crate::{
++    UsageError,
++    claude_record::{ClaudeTurn, parse_claude_record},
++    jsonl::read_records,
++};
++use serde::{Serialize, Serializer, ser::SerializeSeq};
++use std::{collections::HashMap, io::BufRead};
++
++const MAX_RETAINED_BYTES: usize = 256 * 1024 * 1024;
++
++#[derive(Serialize)]
++#[serde(rename_all = "camelCase", tag = "kind", rename = "claudeRecords")]
++pub struct ClaudeRecords {
++    #[serde(serialize_with = "compact_turns")]
++    pub turns: Vec<ClaudeTurn>,
++    pub partial_tail_produced_turn: bool,
++    pub line_count: usize,
++    pub committed_line_count: usize,
++    pub bytes_read: usize,
++    pub parsed_bytes: usize,
++}
++
++fn compact_turns<S: Serializer>(turns: &[ClaudeTurn], serializer: S) -> Result<S::Ok, S::Error> {
++    let mut rows = serializer.serialize_seq(Some(turns.len()))?;
++    for turn in turns {
++        rows.serialize_element(&(
++            &turn.session_id,
++            &turn.timestamp,
++            &turn.model,
++            &turn.cwd,
++            &turn.git_branch,
++            &turn.dedupe_key,
++            turn.input_tokens,
++            turn.output_tokens,
++            turn.cache_read_tokens,
++            turn.cache_write_tokens,
++            turn.cache_write_1h_tokens,
++        ))?;
++    }
++    rows.end()
++}
++
++/// Keep first metadata and column-wise streaming maxima from one pinned file range.
++pub fn parse_claude_records<R: BufRead>(
++    reader: R,
++    fallback: &str,
++) -> Result<ClaudeRecords, UsageError> {
++    let mut result = ClaudeRecords {
++        turns: Vec::new(),
++        partial_tail_produced_turn: false,
++        line_count: 0,
++        committed_line_count: 0,
++        bytes_read: 0,
++        parsed_bytes: 0,
++    };
++    let mut indices = HashMap::<String, usize>::new();
++    let mut retained_bytes = 0;
++    for status in read_records(reader, |line, bytes| {
++        result.line_count = line;
++        result.bytes_read += bytes.len();
++        let turn = parse_claude_record(bytes, fallback)?;
++        if bytes.ends_with(b"\n") {
++            result.committed_line_count = line;
++            result.parsed_bytes = result.bytes_read;
++        } else {
++            result.partial_tail_produced_turn = turn.is_some();
++        }
++        if let Some(turn) = turn {
++            if let Some(index) = turn.dedupe_key.as_ref().and_then(|key| indices.get(key)) {
++                result.turns[*index].increase(&turn);
++            } else {
++                retained_bytes += turn.retained_size();
++                if retained_bytes > MAX_RETAINED_BYTES {
++                    return Err(UsageError::InvalidLine {
++                        line,
++                        message: "Claude retained turns exceed 256 MiB".into(),
++                    });
++                }
++                if let Some(key) = &turn.dedupe_key {
++                    indices.insert(key.clone(), result.turns.len());
++                }
++                result.turns.push(turn);
++            }
++        }
++        Ok(())
++    }) {
++        status?;
++    }
++    Ok(result)
++}
+diff --git a/native/tavro-rust/crates/tavro-usage/tests/claude_records.rs b/native/tavro-rust/crates/tavro-usage/tests/claude_records.rs
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/tests/claude_records.rs
+@@ -0,0 +1,60 @@
++use serde_json::Value;
++use std::io::BufReader;
++use tavro_usage::parse_claude_records;
++
++fn canonical(value: &mut Value) {
++    match value {
++        Value::Number(n) => *n = serde_json::Number::from_f64(n.as_f64().unwrap()).unwrap(),
++        Value::Array(items) => items.iter_mut().for_each(canonical),
++        Value::Object(fields) => fields.values_mut().for_each(canonical),
++        _ => {}
++    }
++}
++
++#[test]
++fn streamed_turns_match_frozen_typescript_across_read_boundaries() {
++    let fixture: Value =
++        serde_json::from_str(include_str!("fixtures/claude-records.json")).unwrap();
++    for case in fixture["cases"].as_array().unwrap() {
++        let lines = case["lines"].as_array().unwrap();
++        let mut input = lines
++            .iter()
++            .map(|v| v.as_str().unwrap())
++            .collect::<Vec<_>>()
++            .join("\r\n");
++        if case["partialTail"] == false {
++            input.push_str("\r\n");
++        }
++        for capacity in [1, 3, 64, 65536] {
++            let parsed = parse_claude_records(
++                BufReader::with_capacity(capacity, input.as_bytes()),
++                "fallback",
++            )
++            .unwrap();
++            assert_eq!(parsed.line_count, lines.len());
++            assert_eq!(parsed.bytes_read, input.len());
++            assert_eq!(parsed.parsed_bytes, input.rfind('\n').map_or(0, |n| n + 1));
++            assert_eq!(
++                parsed.committed_line_count,
++                lines.len() - usize::from(case["partialTail"] == true)
++            );
++            let mut actual = serde_json::json!({"turns":parsed.turns, "partialTailProducedTurn":parsed.partial_tail_produced_turn});
++            let mut expected = case["expected"].clone();
++            canonical(&mut actual);
++            canonical(&mut expected);
++            assert_eq!(actual, expected, "{} / capacity {capacity}", case["name"]);
++        }
++    }
++}
++
++#[test]
++fn typed_corruption_overflow_and_oversized_input_fail_without_results() {
++    for input in [
++        "{\"type\":\"assistant\",\"timestamp\":\"t\",\"message\":{\"usage\":{\"input_tokens\":\"10\"}}}\n".into(),
++        "{\"type\":\"assistant\",\"timestamp\":\"t\",\"message\":{\"usage\":{\"input_tokens\":1e308,\"output_tokens\":1e308}}}\n".into(),
++        "{\"type\":\"assistant\",\"timestamp\":\"t\",\"message\":{\"usage\":true}}\n".into(),
++        "x".repeat(8 * 1024 * 1024 + 1),
++    ] {
++        assert!(parse_claude_records(input.as_bytes(), "fallback").is_err());
++    }
++}
+diff --git a/native/tavro-rust/crates/tavro-usage/tests/fixtures/claude-records.json b/native/tavro-rust/crates/tavro-usage/tests/fixtures/claude-records.json
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/tests/fixtures/claude-records.json
+@@ -0,0 +1,500 @@
++{
++  "sourceHashes": {
++    "src/main/claude-usage/transcript-usage-projection.ts": "b275710800f7f748016ea3563eb69f60558ed09c5a137be86ae91681f321d90a",
++    "src/main/claude-usage/transcript-record-parser.ts": "20382159d5c4198a23c0e2a5f16be7403cf85236b47f4980747c2dc9e99e6d42",
++    "src/main/claude-usage/claude-model-pricing.ts": "07a27911ff01c791f1b0616e8ac458b781c36a23182c90611b16a59db8d0f34d",
++    "src/main/claude-usage/transcript-token-checkpoint.ts": "7c1a34ff6bfd23ae7141af03ba8a314023f29df1138424f05a7c206a48c33313",
++    "src/main/claude-usage/transcript-projection-integrity.ts": "a9447fd3916484b03e60993f56bf6052c122a3774a3d91b2541aaeb51bd06aef",
++    "src/main/claude-usage/claude-billable-tokens.ts": "fa457df0ea5a48970684ba2cebc192a3d63a884b02729fa3ba21cd2f5636262d",
++    "src/main/claude-usage/usage-aggregation.ts": "5f215d768b27fc7589a6734a7d8edbc368c5938b1667402a7f7cfd735fa8bb69",
++    "src/main/claude-usage/worktree-attribution.ts": "7450e5ca7d8dcb66d1f5003a3e445c29f05c1416c6cd63aeb3f5f74804bc6213",
++    "src/main/usage/source-input/jsonl/jsonl-file-snapshot.ts": "b1b8869db92c08c762160acba7570aabff25879649cb6ffa3826912ee35deffe",
++    "src/main/usage/source-input/jsonl/jsonl-file-checkpoint.ts": "b7f307564989dabaf1dfda095a26c7bd9f0683e0efcabe79a010c7b58fa1a2d4",
++    "src/main/usage/source-input/jsonl/jsonl-line-offsets.ts": "7647a939d12fda54909757164cb99abbef63678930fd38ee7805e85c4b7ef2db",
++    "src/shared/agent-usage/analytics/usage-cost-details.ts": "709b583ff3ce5e07f0a7268d2837912e4e6e0592095d17ea61e37ef7cef57e0b",
++    "src/main/usage/reporting/range-query/usage-event-window.ts": "b5ce1f8397fec53b6f88b5b382bed8ec3704ca44a7eced44a8aab6d837baef5d"
++  },
++  "cases": [
++    {
++      "name": "streamed-maxima-first-metadata",
++      "lines": [
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"requestId\":\" r \",\"cwd\":\" first \",\"gitBranch\":\" main \",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10,\"cache_creation_input_tokens\":12,\"cache_creation\":{\"ephemeral_1h_input_tokens\":30}},\"id\":\" m \"}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"fork\",\"timestamp\":\"2026-12-08T00:00:00Z\",\"requestId\":\"r\",\"cwd\":\"last\",\"gitBranch\":\"other\",\"message\":{\"model\":\"other\",\"usage\":{\"input_tokens\":7,\"output_tokens\":9,\"cache_read_input_tokens\":8,\"cache_creation_input_tokens\":15,\"cache_creation\":{\"ephemeral_1h_input_tokens\":4}},\"id\":\"m\"}}"
++      ],
++      "partialTail": false,
++      "fallbackSessionId": "fallback",
++      "checkpointAvailable": false,
++      "expected": {
++        "turns": [
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": " first ",
++            "gitBranch": " main ",
++            "dedupeKey": "m:r",
++            "inputTokens": 10,
++            "outputTokens": 9,
++            "cacheReadTokens": 8,
++            "cacheWriteTokens": 15,
++            "cacheWrite1hTokens": 12
++          }
++        ],
++        "partialTailProducedTurn": false
++      }
++    },
++    {
++      "name": "message-uuid-and-anonymous-identities",
++      "lines": [
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"uuid\":\"ignored\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10},\"id\":\" id \"}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"fork\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":20},\"id\":\"id\"}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"uuid\":\"﻿u \",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10}}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"fork\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"uuid\":\"u\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10}}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10}}}"
++      ],
++      "partialTail": false,
++      "fallbackSessionId": "fallback",
++      "checkpointAvailable": false,
++      "expected": {
++        "turns": [
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": "msg:id",
++            "inputTokens": 20,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          },
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": "uuid:u",
++            "inputTokens": 10,
++            "outputTokens": 2,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          },
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": null,
++            "inputTokens": 10,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          },
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": null,
++            "inputTokens": 10,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          }
++        ],
++        "partialTailProducedTurn": false
++      }
++    },
++    {
++      "name": "request-pairs-and-order",
++      "lines": [
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"requestId\":\"a\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10},\"id\":\"m\"}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"requestId\":\"b\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10},\"id\":\"m\"}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"requestId\":\"a\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":90},\"id\":\"m\"}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"uuid\":\"fallback\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10},\"id\":\"  \"}}"
++      ],
++      "partialTail": false,
++      "fallbackSessionId": "fallback",
++      "checkpointAvailable": false,
++      "expected": {
++        "turns": [
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": "m:a",
++            "inputTokens": 90,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          },
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": "m:b",
++            "inputTokens": 10,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          },
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": "uuid:fallback",
++            "inputTokens": 10,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          }
++        ],
++        "partialTailProducedTurn": false
++      }
++    },
++    {
++      "name": "missing-null-empty-and-unknown-metadata",
++      "lines": [
++        "{\"type\":\"assistant\",\"sessionId\":null,\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"cwd\":\"\",\"gitBranch\":\"\",\"message\":{\"model\":null,\"usage\":{\"input_tokens\":10}}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10}}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":null,\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10}}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10}}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"invalid-date\",\"message\":{\"model\":\"unknown-model\",\"usage\":{\"input_tokens\":10}}}",
++        "{\"type\":\"assistant\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10}}}"
++      ],
++      "partialTail": false,
++      "fallbackSessionId": "fallback",
++      "checkpointAvailable": false,
++      "expected": {
++        "turns": [
++          {
++            "sessionId": "fallback",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": null,
++            "cwd": "",
++            "gitBranch": "",
++            "dedupeKey": null,
++            "inputTokens": 10,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          },
++          {
++            "sessionId": "session",
++            "timestamp": "invalid-date",
++            "model": "unknown-model",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": null,
++            "inputTokens": 10,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          },
++          {
++            "sessionId": "fallback",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": null,
++            "inputTokens": 10,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          }
++        ],
++        "partialTailProducedTurn": false
++      }
++    },
++    {
++      "name": "null-and-negative-fractional-tokens",
++      "lines": [
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":null,\"output_tokens\":2.5,\"cache_read_input_tokens\":-1,\"cache_creation_input_tokens\":-0.5}}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":-10}}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":0}}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":0,\"cache_creation_input_tokens\":20,\"cache_creation\":{\"ephemeral_1h_input_tokens\":null}}}}"
++      ],
++      "partialTail": false,
++      "fallbackSessionId": "fallback",
++      "checkpointAvailable": false,
++      "expected": {
++        "turns": [
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": null,
++            "inputTokens": 0,
++            "outputTokens": 2.5,
++            "cacheReadTokens": -1,
++            "cacheWriteTokens": -0.5,
++            "cacheWrite1hTokens": -0.5
++          },
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": null,
++            "inputTokens": 0,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 20,
++            "cacheWrite1hTokens": 0
++          }
++        ],
++        "partialTailProducedTurn": false
++      }
++    },
++    {
++      "name": "ignored-malformed-and-escaped-markers",
++      "lines": [
++        "",
++        "{\"type\":\"assistant\",",
++        "{\"type\":\"user\",\"content\":\"assistant\"}",
++        "{\"type\":\"\\u0061ssistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10}}}",
++        "{\"type\":\"\\u0061ssistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"content\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10}}}"
++      ],
++      "partialTail": false,
++      "fallbackSessionId": "fallback",
++      "checkpointAvailable": false,
++      "expected": {
++        "turns": [
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": null,
++            "inputTokens": 10,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          }
++        ],
++        "partialTailProducedTurn": false
++      }
++    },
++    {
++      "name": "duplicate-json-fields-last-wins",
++      "lines": [
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"requestId\":\"r\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":4,\"input_tokens\":23},\"id\":\"m\"}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"discard\",\"sessionId\":\"kept\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10}}}"
++      ],
++      "partialTail": false,
++      "fallbackSessionId": "fallback",
++      "checkpointAvailable": false,
++      "expected": {
++        "turns": [
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": "m:r",
++            "inputTokens": 23,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          },
++          {
++            "sessionId": "kept",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": null,
++            "inputTokens": 10,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          }
++        ],
++        "partialTailProducedTurn": false
++      }
++    },
++    {
++      "name": "partial-valid-tail",
++      "partialTail": true,
++      "lines": [
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10},\"id\":\"same\"}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10,\"output_tokens\":50},\"id\":\"same\"}}"
++      ],
++      "fallbackSessionId": "fallback",
++      "checkpointAvailable": false,
++      "expected": {
++        "turns": [
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": "msg:same",
++            "inputTokens": 10,
++            "outputTokens": 50,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          }
++        ],
++        "partialTailProducedTurn": true
++      }
++    },
++    {
++      "name": "duplicate-nested-objects-replace-subtree",
++      "lines": [
++        "{\"type\":\"assistant\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"id\":\"discard\",\"model\":\"discard\",\"usage\":{\"input_tokens\":100}},\"message\":{\"usage\":{\"output_tokens\":5}}}",
++        "{\"type\":\"assistant\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":false,\"message\":{\"usage\":{\"input_tokens\":4}}}",
++        "{\"type\":\"assistant\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"usage\":{\"cache_creation_input_tokens\":50},\"usage\":{\"input_tokens\":3}}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"\\\\escaped\":\"ignored\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"\\u0069nput_tokens\":7}}}"
++      ],
++      "partialTail": false,
++      "fallbackSessionId": "fallback",
++      "checkpointAvailable": false,
++      "expected": {
++        "turns": [
++          {
++            "sessionId": "fallback",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": null,
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": null,
++            "inputTokens": 0,
++            "outputTokens": 5,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          },
++          {
++            "sessionId": "fallback",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": null,
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": null,
++            "inputTokens": 4,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          },
++          {
++            "sessionId": "fallback",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": null,
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": null,
++            "inputTokens": 3,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          },
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": null,
++            "inputTokens": 7,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          }
++        ],
++        "partialTailProducedTurn": false
++      }
++    },
++    {
++      "name": "partial-malformed-tail",
++      "partialTail": true,
++      "lines": [
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10}}}",
++        "{\"type\":\"assistant\""
++      ],
++      "fallbackSessionId": "fallback",
++      "checkpointAvailable": false,
++      "expected": {
++        "turns": [
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": null,
++            "inputTokens": 10,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          }
++        ],
++        "partialTailProducedTurn": false
++      }
++    },
++    {
++      "name": "partial-zero-tail",
++      "partialTail": true,
++      "lines": [
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":10}}}",
++        "{\"type\":\"assistant\",\"sessionId\":\"session\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"message\":{\"model\":\"claude-sonnet-4-6\",\"usage\":{\"input_tokens\":0}}}"
++      ],
++      "fallbackSessionId": "fallback",
++      "checkpointAvailable": false,
++      "expected": {
++        "turns": [
++          {
++            "sessionId": "session",
++            "timestamp": "2026-12-07T00:00:00.000Z",
++            "model": "claude-sonnet-4-6",
++            "cwd": null,
++            "gitBranch": null,
++            "dedupeKey": null,
++            "inputTokens": 10,
++            "outputTokens": 0,
++            "cacheReadTokens": 0,
++            "cacheWriteTokens": 0,
++            "cacheWrite1hTokens": 0
++          }
++        ],
++        "partialTailProducedTurn": false
++      }
++    }
++  ]
++}
+diff --git a/config/scripts/performance/rust-runtime/claude-record-bundle.mjs b/config/scripts/performance/rust-runtime/claude-record-bundle.mjs
+--- /dev/null
++++ b/config/scripts/performance/rust-runtime/claude-record-bundle.mjs
+@@ -0,0 +1,57 @@
++import { createHash } from 'node:crypto'
++import { readFileSync } from 'node:fs'
++import { basename, dirname, join, relative, resolve } from 'node:path'
++import { build } from 'esbuild'
++
++export const root = resolve(import.meta.dirname, '../../../..')
++export const evidence = join(root, 'docs/reports/assets/2026-12-08-claude-rust-parser')
++export const digest = (value) => createHash('sha256').update(value).digest('hex')
++const saved = new Set([
++  'transcript-record-parser.ts',
++  'transcript-usage-projection.ts',
++  'transcript-token-checkpoint.ts',
++  'usage-aggregation.ts'
++])
++
++export async function bundleClaude(path, baseline) {
++  const hashes = {}
++  await build({
++    stdin: {
++      contents:
++        "export * from './transcript-record-parser'; export * from './transcript-usage-projection'",
++      resolveDir: join(root, 'src/main/claude-usage'),
++      loader: 'ts'
++    },
++    outfile: path,
++    bundle: true,
++    platform: 'node',
++    format: 'cjs',
++    logLevel: 'silent',
++    external: ['electron'],
++    plugins: [
++      {
++        name: 'saved-claude-records',
++        setup(builder) {
++          builder.onLoad({ filter: /\.[cm]?[jt]sx?$/ }, ({ path: file }) => {
++            const useSaved =
++              baseline &&
++              ((dirname(file) === join(root, 'src/main/claude-usage') &&
++                saved.has(basename(file))) ||
++                file === join(root, 'src/main/usage/source-input/jsonl/jsonl-line-offsets.ts'))
++            const contents = readFileSync(
++              useSaved ? join(evidence, 'baseline-sources', `${basename(file)}.txt`) : file,
++              'utf8'
++            )
++            hashes[relative(root, file)] = digest(contents)
++            return {
++              contents,
++              loader: file.endsWith('.ts') ? 'ts' : 'js',
++              resolveDir: dirname(file)
++            }
++          })
++        }
++      }
++    ]
++  })
++  return hashes
++}
+diff --git a/config/scripts/performance/rust-runtime/claude-record-benchmark.mjs b/config/scripts/performance/rust-runtime/claude-record-benchmark.mjs
+--- /dev/null
++++ b/config/scripts/performance/rust-runtime/claude-record-benchmark.mjs
+@@ -0,0 +1,205 @@
++import assert from 'node:assert/strict'
++import {
++  closeSync,
++  mkdirSync,
++  mkdtempSync,
++  openSync,
++  readFileSync,
++  rmSync,
++  writeFileSync,
++  writeSync
++} from 'node:fs'
++import { cpus, loadavg, tmpdir } from 'node:os'
++import { dirname, join, relative, resolve } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { runProcessSync } from '@tavro/process-host'
++import { buildCounterbalancedSchedule } from '../measurement/counterbalanced-benchmark-schedule.mjs'
++import { summarizeBenchmarkSamples } from '../measurement/benchmark-sample-summary.mjs'
++import { bundleClaude, digest, evidence, root } from './claude-record-bundle.mjs'
++import { canonical } from './opencode-sqlite-bundle.mjs'
++
++const args = process.argv.slice(2)
++const nowMs = Date.parse('2026-12-08T00:00:00Z')
++function option(name, fallback) {
++  const index = args.indexOf(name)
++  if (index === -1) {
++    return fallback
++  }
++  assert.ok(args[index + 1], `Missing ${name}`)
++  return args[index + 1]
++}
++function integer(name, fallback) {
++  const value = Number(option(name, fallback))
++  assert.ok(Number.isSafeInteger(value) && value > 0, `Invalid ${name}`)
++  return value
++}
++
++async function worker() {
++  process.env.TAVRO_RUST_RUNTIME_PATH = option('--runtime')
++  process.env.TZ = 'UTC'
++  Date.now = () => nowMs
++  const parser = await import(pathToFileURL(option('--bundle')).href)
++  const started = performance.now()
++  const read = await parser.readClaudeUsageScanFile(option('--fixture'))
++  const parsed = performance.now()
++  const result = await parser.projectClaudeUsageScanFile(read, new Map(), () => true)
++  const elapsedMs = performance.now() - started
++  const parentPeakRssBytes = process.resourceUsage().maxRSS * 1024
++  const count = integer('--records', '100000') / integer('--revisions', '1')
++  assert.equal(read.turns.length, count)
++  assert.equal(result.ownedDedupeKeys.length, count)
++  assert.equal(result.sessions.length, integer('--sessions', '10000'))
++  assert.equal(
++    result.sessions.reduce((sum, session) => sum + session.turnCount, 0),
++    count
++  )
++  process.stdout.write(
++    JSON.stringify({
++      elapsedMs,
++      parseMs: parsed - started,
++      projectMs: elapsedMs - (parsed - started),
++      parentPeakRssBytes,
++      outputSha256: digest(JSON.stringify(canonical({ read, result })))
++    })
++  )
++}
++
++function fixture(path, count, sessions, revisions, textBytes, retained) {
++  const fd = openSync(path, 'wx')
++  try {
++    const timestamp = retained ? '2026-12-07T23:00:00.000Z' : '2025-01-01T00:00:00.000Z'
++    for (let index = 0; index < count; index++) {
++      const turn = index % (count / revisions)
++      const revision = Math.floor(index / (count / revisions))
++      const record = {
++        type: 'assistant',
++        sessionId: `s${turn % sessions}`,
++        requestId: `r${turn}`,
++        timestamp,
++        message: {
++          id: `m${turn}`,
++          model: 'claude-sonnet-4-6',
++          usage: {
++            input_tokens: 100 + revision,
++            output_tokens: 10 + revision,
++            cache_read_input_tokens: revision,
++            cache_creation_input_tokens: 20,
++            cache_creation: { ephemeral_1h_input_tokens: 5 + revision }
++          },
++          ...(textBytes ? { content: [{ type: 'text', text: 'x'.repeat(textBytes) }] } : {})
++        }
++      }
++      writeSync(fd, `${JSON.stringify(record)}\n`)
++    }
++  } finally {
++    closeSync(fd)
++  }
++}
++
++async function compare() {
++  const count = integer('--records', '100000')
++  const sessions = integer('--sessions', '10000')
++  const pairs = integer('--pairs', '8')
++  assert.equal(count % (sessions * 5), 0, 'records must be divisible by sessions * 5')
++  const runtime = resolve(
++    option(
++      '--runtime',
++      join(
++        root,
++        'native/tavro-rust/.build',
++        `${process.platform}-${process.arch}`,
++        process.platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust'
++      )
++    )
++  )
++  const temporary = mkdtempSync(join(tmpdir(), 'tavro-claude-benchmark-'))
++  const sourceHashes = {}
++  const bundles = {}
++  const runtimeSha256 = digest(readFileSync(runtime))
++  const startedAt = new Date().toISOString()
++  const loadStart = loadavg()
++  const rows = []
++  const scenarios = [
++    ['usage-only', 1, 0, false],
++    ['retained-10000-sessions', 1, 0, true],
++    ['streamed-revisions', 5, 0, true],
++    ['transcript-text', 1, integer('--text-bytes', '4096'), true]
++  ]
++  try {
++    for (const arm of ['baseline', 'current']) {
++      bundles[arm] = join(temporary, `${arm}.cjs`)
++      sourceHashes[arm] = await bundleClaude(bundles[arm], arm === 'baseline')
++    }
++    for (const [scenario, revisions, bytes, retained] of scenarios) {
++      const path = join(temporary, `${scenario}.jsonl`)
++      fixture(path, count, sessions, revisions, bytes, retained)
++      let expected
++      for (const [round, order] of buildCounterbalancedSchedule(
++        pairs,
++        'baseline',
++        'current'
++      ).entries()) {
++        for (const arm of order) {
++          const result = runProcessSync({
++            program: process.execPath,
++            args: [
++              import.meta.filename,
++              '--worker',
++              '--bundle',
++              bundles[arm],
++              '--runtime',
++              runtime,
++              '--fixture',
++              path,
++              '--records',
++              String(count),
++              '--sessions',
++              String(sessions),
++              '--revisions',
++              String(revisions)
++            ],
++            cwd: root,
++            env: { ...process.env, TAVRO_BACKGROUND_LAUNCH: '1' },
++            timeoutMs: 60000,
++            maxOutputBytes: 4 * 1024 * 1024
++          })
++          assert.equal(result.timedOut, false, 'Worker exceeded 60 seconds')
++          assert.equal(result.code, 0, result.stderr || result.stdout)
++          assert.equal(result.outputTruncated, false)
++          const measured = JSON.parse(result.stdout)
++          expected ??= measured.outputSha256
++          assert.equal(measured.outputSha256, expected, `Complete ${scenario} projection differs`)
++          rows.push({ scenario, round, arm, ...measured })
++        }
++      }
++    }
++    const summary = scenarios.map(([scenario]) => {
++      const entry = { scenario }
++      for (const arm of ['baseline', 'current']) {
++        const samples = rows.filter((row) => row.scenario === scenario && row.arm === arm)
++        entry[arm] = Object.fromEntries(
++          ['elapsedMs', 'parseMs', 'projectMs', 'parentPeakRssBytes'].map((key) => [
++            key,
++            summarizeBenchmarkSamples(samples.map((row) => row[key]))
++          ])
++        )
++      }
++      return entry
++    })
++    assert.equal(digest(readFileSync(runtime)), runtimeSha256, 'Runtime changed during benchmark')
++    for (const [path, hash] of Object.entries(sourceHashes.current)) {
++      assert.equal(digest(readFileSync(join(root, path))), hash, `Source changed: ${path}`)
++    }
++    const output = resolve(option('--output', join(evidence, 'benchmark.json')))
++    mkdirSync(dirname(output), { recursive: true })
++    writeFileSync(
++      output,
++      `${JSON.stringify({ startedAt, finishedAt: new Date().toISOString(), command: [process.execPath, relative(root, import.meta.filename), ...args], count, sessions, pairs, measurement: 'Pinned JSONL read, raw parsing, in-file maxima, subprocess startup/output, existing attribution/projection/checkpoint/integrity; Node parent peak RSS before hashing', excluded: 'Rust child RSS, discovery, scan worker startup and Electron renderer; synthetic data only', node: process.version, platform: process.platform, arch: process.arch, cpu: cpus()[0]?.model, loadStart, loadEnd: loadavg(), runtimeSha256, scriptSha256: digest(readFileSync(import.meta.filename)), sourceHashes, summary, rows }, null, 2)}\n`
++    )
++    process.stdout.write(`${JSON.stringify(summary, null, 2)}\nSaved ${output}\n`)
++  } finally {
++    rmSync(temporary, { recursive: true, force: true })
++  }
++}
++
++await (args.includes('--worker') ? worker() : compare())
+diff --git a/config/scripts/performance/rust-runtime/capture-claude-parser-fixtures.mjs b/config/scripts/performance/rust-runtime/capture-claude-parser-fixtures.mjs
+--- /dev/null
++++ b/config/scripts/performance/rust-runtime/capture-claude-parser-fixtures.mjs
+@@ -0,0 +1,167 @@
++import assert from 'node:assert/strict'
++import { mkdtemp, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { bundleClaude, root } from './claude-record-bundle.mjs'
++
++// Explicit fixture regeneration only; tests never rewrite their expected output.
++const timestamp = '2026-12-07T00:00:00.000Z'
++function row(fields = {}, usage = {}, message = {}) {
++  return JSON.stringify({
++    type: 'assistant',
++    sessionId: 'session',
++    timestamp,
++    ...fields,
++    message: { model: 'claude-sonnet-4-6', usage: { input_tokens: 10, ...usage }, ...message }
++  })
++}
++const cases = [
++  {
++    name: 'streamed-maxima-first-metadata',
++    lines: [
++      row(
++        { requestId: ' r ', cwd: ' first ', gitBranch: ' main ' },
++        { cache_creation_input_tokens: 12, cache_creation: { ephemeral_1h_input_tokens: 30 } },
++        { id: ' m ' }
++      ),
++      row(
++        {
++          sessionId: 'fork',
++          requestId: 'r',
++          cwd: 'last',
++          gitBranch: 'other',
++          timestamp: '2026-12-08T00:00:00Z'
++        },
++        {
++          input_tokens: 7,
++          output_tokens: 9,
++          cache_read_input_tokens: 8,
++          cache_creation_input_tokens: 15,
++          cache_creation: { ephemeral_1h_input_tokens: 4 }
++        },
++        { id: 'm', model: 'other' }
++      )
++    ]
++  },
++  {
++    name: 'message-uuid-and-anonymous-identities',
++    lines: [
++      row({ uuid: 'ignored' }, {}, { id: ' id ' }),
++      row({ sessionId: 'fork' }, { input_tokens: 20 }, { id: 'id' }),
++      row({ uuid: '\ufeffu\u00a0' }),
++      row({ uuid: 'u', sessionId: 'fork' }, { output_tokens: 2 }),
++      row(),
++      row()
++    ]
++  },
++  {
++    name: 'request-pairs-and-order',
++    lines: [
++      row({ requestId: 'a' }, {}, { id: 'm' }),
++      row({ requestId: 'b' }, {}, { id: 'm' }),
++      row({ requestId: 'a' }, { input_tokens: 90 }, { id: 'm' }),
++      row({ uuid: 'fallback' }, {}, { id: '  ' })
++    ]
++  },
++  {
++    name: 'missing-null-empty-and-unknown-metadata',
++    lines: [
++      row({ sessionId: null, cwd: '', gitBranch: '' }, {}, { model: null }),
++      row({ sessionId: '' }),
++      row({ timestamp: null }),
++      row({ timestamp: '' }),
++      row({ timestamp: 'invalid-date' }, {}, { model: 'unknown-model' }),
++      row({ sessionId: undefined })
++    ]
++  },
++  {
++    name: 'null-and-negative-fractional-tokens',
++    lines: [
++      row(
++        {},
++        {
++          input_tokens: null,
++          output_tokens: 2.5,
++          cache_read_input_tokens: -1,
++          cache_creation_input_tokens: -0.5
++        }
++      ),
++      row({}, { input_tokens: -10 }),
++      row({}, { input_tokens: 0 }),
++      row(
++        {},
++        {
++          input_tokens: 0,
++          cache_creation_input_tokens: 20,
++          cache_creation: { ephemeral_1h_input_tokens: null }
++        }
++      )
++    ]
++  },
++  {
++    name: 'ignored-malformed-and-escaped-markers',
++    lines: [
++      '',
++      '{"type":"assistant",',
++      JSON.stringify({ type: 'user', content: 'assistant' }),
++      row().replace('assistant', '\\u0061ssistant'),
++      row({ content: 'assistant' }).replace('assistant', '\\u0061ssistant')
++    ]
++  },
++  {
++    name: 'duplicate-json-fields-last-wins',
++    lines: [
++      row({ requestId: 'r' }, {}, { id: 'm' }).replace(
++        '"input_tokens":10',
++        '"input_tokens":4,"input_tokens":23'
++      ),
++      row().replace('"sessionId":"session"', '"sessionId":"discard","sessionId":"kept"')
++    ]
++  },
++  {
++    name: 'partial-valid-tail',
++    partialTail: true,
++    lines: [row({}, {}, { id: 'same' }), row({}, { output_tokens: 50 }, { id: 'same' })]
++  },
++  {
++    name: 'duplicate-nested-objects-replace-subtree',
++    lines: [
++      `{"type":"assistant","timestamp":"${timestamp}","message":{"id":"discard","model":"discard","usage":{"input_tokens":100}},"message":{"usage":{"output_tokens":5}}}`,
++      `{"type":"assistant","timestamp":"${timestamp}","message":false,"message":{"usage":{"input_tokens":4}}}`,
++      `{"type":"assistant","timestamp":"${timestamp}","message":{"usage":{"cache_creation_input_tokens":50},"usage":{"input_tokens":3}}}`,
++      row({ '\\escaped': 'ignored' }, { input_tokens: 7 }).replace(
++        '"input_tokens"',
++        '"\\u0069nput_tokens"'
++      )
++    ]
++  },
++  { name: 'partial-malformed-tail', partialTail: true, lines: [row(), '{"type":"assistant"'] },
++  { name: 'partial-zero-tail', partialTail: true, lines: [row(), row({}, { input_tokens: 0 })] }
++]
++const directory = await mkdtemp(join(tmpdir(), 'tavro-claude-capture-'))
++try {
++  const bundle = join(directory, 'baseline.cjs')
++  const sourceHashes = await bundleClaude(bundle, true)
++  const { readClaudeUsageScanFile } = await import(pathToFileURL(bundle).href)
++  for (const fixture of cases) {
++    fixture.partialTail ??= false
++    const path = join(directory, 'fallback.jsonl')
++    await writeFile(path, fixture.lines.join('\n') + (fixture.partialTail ? '' : '\n'))
++    const read = await readClaudeUsageScanFile(path)
++    fixture.fallbackSessionId = 'fallback'
++    fixture.checkpointAvailable = read.checkpoint !== null
++    await writeFile(path, fixture.lines.at(-1))
++    const tail = await readClaudeUsageScanFile(path)
++    fixture.expected = {
++      turns: read.turns,
++      partialTailProducedTurn: fixture.partialTail && tail.turns.length > 0
++    }
++    assert.equal(read.processedFile.lineCount, fixture.lines.length)
++  }
++  const path = join(root, 'native/tavro-rust/crates/tavro-usage/tests/fixtures/claude-records.json')
++  await writeFile(path, `${JSON.stringify({ sourceHashes, cases }, null, 2)}\n`)
++  process.stdout.write(`Saved ${cases.length} fixed baseline cases to ${path}\n`)
++} finally {
++  await rm(directory, { recursive: true, force: true })
++}

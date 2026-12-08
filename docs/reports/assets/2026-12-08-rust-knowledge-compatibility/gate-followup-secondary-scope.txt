@@ -1,0 +1,10 @@
+<anonymous_script>:1
+Failed to find type-aware linter executable. You may need to add the `tsrs` or `oxlint-tsgolint` package to your project?
+^
+
+SyntaxError: Unexpected token 'F', "Failed to "... is not valid JSON
+    at JSON.parse (<anonymous>)
+    at run (file:///Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-rust-knowledge-compatibility/secondary-generated-scope-check.mjs:35:45)
+    at file:///Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-rust-knowledge-compatibility/secondary-generated-scope-check.mjs:52:20
+
+Node.js v24.22.3

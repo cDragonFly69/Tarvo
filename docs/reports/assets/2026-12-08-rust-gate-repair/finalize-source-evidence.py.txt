@@ -1,0 +1,93 @@
+"""Freeze the integrated source snapshots and verify their reversible patch."""
+import difflib
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+
+root = Path.cwd()
+evidence = root / 'docs/reports/assets/2026-12-08-rust-gate-repair'
+original = {row['path']: row for row in json.loads((evidence / 'source-comparison.json').read_text())}
+initial = json.loads((evidence / 'source-paths.json').read_text())
+additional = json.loads((evidence / 'additional-source-paths.json').read_text())
+head = '4a2272d478fb2c17203dcc7d359fdafb8f7e33ea'
+new_additional = {
+    'src/main/acp/launch/acp-process-environment.ts',
+    'src/main/wsl/filesystem/wsl-guest-windows-drive-path.test.ts',
+}
+
+def sha256(value):
+    return hashlib.sha256(value).hexdigest()
+
+rows = []
+patch = []
+with tempfile.TemporaryDirectory(prefix='tavro-source-reverse-', dir='/private/tmp') as temporary:
+    check_root = Path(temporary)
+    for name in sorted(set(initial + additional)):
+        relative = Path(name)
+        if relative.is_absolute() or '..' in relative.parts:
+            raise ValueError(name)
+        if name in original:
+            origin = original[name]['baseline_origin']
+            baseline = evidence / 'baseline-sources' / (name + '.txt')
+            if baseline.exists():
+                before = baseline.read_bytes()
+            elif origin.startswith('HEAD '):
+                before = subprocess.check_output(['git', 'show', f'{head}:{name}'], cwd=root)
+                baseline = evidence / 'supplemental-baseline-sources' / (name + '.txt')
+                baseline.parent.mkdir(parents=True, exist_ok=True)
+                baseline.write_bytes(before)
+            elif origin.startswith('new file '):
+                before = b''
+            else:
+                raise RuntimeError(f'Missing original baseline: {name}')
+            if sha256(before) != original[name]['before_sha256']:
+                raise RuntimeError(f'Original baseline changed: {name}')
+        else:
+            baseline = evidence / 'additional-baseline-sources' / (name + '.txt')
+            if name in new_additional:
+                before = b''
+                origin = 'new file in asynchronous I/O repair'
+            else:
+                before = baseline.read_bytes()
+                origin = 'before asynchronous I/O repair; shared baselines after collaborator freeze'
+        source = root / name
+        after = source.read_bytes() if source.exists() else b''
+        if after:
+            snapshot = evidence / 'final-sources' / (name + '.txt')
+            snapshot.parent.mkdir(parents=True, exist_ok=True)
+            snapshot.write_bytes(after)
+            restored = check_root / name
+            restored.parent.mkdir(parents=True, exist_ok=True)
+            restored.write_bytes(after)
+        if before != after:
+            patch.extend(difflib.unified_diff(
+                before.decode().splitlines(keepends=True), after.decode().splitlines(keepends=True),
+                fromfile=f'a/{name}' if before else '/dev/null',
+                tofile=f'b/{name}' if after else '/dev/null',
+            ))
+        rows.append({
+            'path': name, 'baseline_origin': origin,
+            'before_sha256': sha256(before), 'after_sha256': sha256(after),
+            'changed': before != after,
+        })
+    patch_path = evidence / 'integrated-changes.patch.txt'
+    patch_path.write_text(''.join(patch))
+    subprocess.run(['git', 'apply', '--reverse', str(patch_path)], cwd=check_root, check=True)
+    for row in rows:
+        restored = check_root / row['path']
+        contents = restored.read_bytes() if restored.exists() else b''
+        if sha256(contents) != row['before_sha256']:
+            raise RuntimeError(f'Reverse patch mismatch: {row["path"]}')
+    for row in rows:
+        source = root / row['path']
+        contents = source.read_bytes() if source.exists() else b''
+        if sha256(contents) != row['after_sha256']:
+            raise RuntimeError(f'Source changed during snapshot: {row["path"]}')
+(evidence / 'integrated-source-comparison.json').write_text(json.dumps(rows, ensure_ascii=False, indent=2) + '\n')
+changed = [row['path'] for row in rows if row['changed']]
+(evidence / 'integrated-changed-paths.json').write_text(json.dumps(changed, indent=2) + '\n')
+result = {'source_count': len(rows), 'changed_count': len(changed), 'reverse_patch_verified': True}
+(evidence / 'source-evidence-verification.json').write_text(json.dumps(result, indent=2) + '\n')
+print(json.dumps(result, indent=2))

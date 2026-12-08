@@ -4,9 +4,9 @@ use chrono::{DateTime, SecondsFormat, Utc};
 use regex::Regex;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use yaml_rust2::scanner::{Scanner, TokenType};
 
 use crate::contract::{MAX_JS_INTEGER, js_whitespace, validate_id, validate_string_length};
+use crate::yaml_header::normalize_yaml_header;
 use crate::{KNOWLEDGE_MAX_MARKDOWN_BYTES, KnowledgeCard, Result, invalid};
 
 const KNOWN_FIELDS: &[&str] = &[
@@ -49,8 +49,7 @@ pub fn parse_knowledge_card(markdown: &str) -> Result<KnowledgeCard> {
         .captures(&text)
         .ok_or_else(|| invalid("知识卡片缺少完整的 YAML 头。"))?;
     let header = &matched[1];
-    reject_yaml_aliases(header)?;
-    let yaml: serde_yaml::Value = serde_yaml::from_str(header)?;
+    let yaml: serde_yaml::Value = serde_yaml::from_str(&normalize_yaml_header(header)?)?;
     let Value::Object(mut values) = serde_json::to_value(yaml)? else {
         return Err(invalid("知识卡片 YAML 头必须是字符串键的对象。"));
     };
@@ -149,19 +148,6 @@ fn render_importance(number: f64) -> String {
         return number.to_string();
     }
     format!("{number:e}")
-}
-
-fn reject_yaml_aliases(header: &str) -> Result<()> {
-    let mut scanner = Scanner::new(header.chars());
-    for token in scanner.by_ref() {
-        if matches!(token.1, TokenType::Alias(_)) {
-            return Err(invalid("知识卡片 YAML 头不允许别名。"));
-        }
-    }
-    if let Some(error) = scanner.get_error() {
-        return Err(invalid(format!("YAML 数据无效：{error}")));
-    }
-    Ok(())
 }
 
 pub(crate) fn parse_datetime(value: &str) -> Result<DateTime<Utc>> {

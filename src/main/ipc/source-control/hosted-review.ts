@@ -186,7 +186,9 @@ export function registerHostedReviewHandlers(store: Store, stats: StatsCollector
       admissionTier: 'interactive' as const
     }
     // Exclude Tavro-owned symlinks from local dirty checks; remote paths must never read or cache unrelated local orca.yaml files (#10451).
-    const sharedLinkPaths = getRepoSshConnectionId(repo) ? [] : getWorktreeSharedLinkPaths(repo)
+    const sharedLinkPaths = getRepoSshConnectionId(repo)
+      ? []
+      : await getWorktreeSharedLinkPaths(repo)
     const executionOptions =
       Object.keys(localGitOptions).length > 0 || sharedLinkPaths.length > 0
         ? {
@@ -229,7 +231,9 @@ export function registerHostedReviewHandlers(store: Store, stats: StatsCollector
         ...getLocalProjectGhExecOptions(store, repo),
         admissionTier: 'interactive' as const
       }
-      const sharedLinkPaths = getRepoSshConnectionId(repo) ? [] : getWorktreeSharedLinkPaths(repo)
+      const sharedLinkPaths = getRepoSshConnectionId(repo)
+        ? []
+        : await getWorktreeSharedLinkPaths(repo)
       const executionOptions = {
         ...(Object.keys(localGitOptions).length > 0
           ? { localGitExecOptions: localGitOptions }

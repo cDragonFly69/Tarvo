@@ -1,0 +1,1330 @@
+[
+  {
+    "name": "totals-resets-stale-and-last-only",
+    "initial": {
+      "sessionId": "file-session",
+      "sessionCwd": null,
+      "currentCwd": null,
+      "currentModel": null,
+      "previousTotals": null
+    },
+    "steps": [
+      {
+        "line": "{broken",
+        "event": null,
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": null
+        }
+      },
+      {
+        "line": "{}",
+        "event": null,
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": null
+        }
+      },
+      {
+        "line": "{\"type\":\"session_meta\",\"payload\":{\"id\":\" fork-session \",\"cwd\":\"﻿ /workspace/项目 　\"}}",
+        "event": null,
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "/workspace/项目",
+          "currentModel": null,
+          "previousTotals": null
+        }
+      },
+      {
+        "line": "{\"type\":\"turn_context\",\"payload\":{\"turn_id\":\"turn-a\",\"model_name\":\"gpt-test\"}}",
+        "event": null,
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "/workspace/项目",
+          "currentModel": "gpt-test",
+          "previousTotals": null,
+          "currentTurnId": "turn-a"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:00Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":100,\"cached_input_tokens\":20,\"output_tokens\":10,\"reasoning_output_tokens\":3},\"last_token_usage\":null}}}",
+        "event": {
+          "sessionId": "fork-session",
+          "timestamp": "2026-12-07T00:00:00Z",
+          "eventKey": "turn-a|100,20,10,3,110|",
+          "cwd": "/workspace/项目",
+          "model": "gpt-test",
+          "hasInferredPricing": false,
+          "inputTokens": 100,
+          "cachedInputTokens": 20,
+          "outputTokens": 10,
+          "reasoningOutputTokens": 3,
+          "totalTokens": 110,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "/workspace/项目",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 100,
+            "cachedInputTokens": 20,
+            "outputTokens": 10,
+            "reasoningOutputTokens": 3,
+            "totalTokens": 110
+          },
+          "currentTurnId": "turn-a"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:01Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":100,\"cached_input_tokens\":20,\"output_tokens\":10,\"reasoning_output_tokens\":3,\"total_tokens\":999},\"last_token_usage\":{\"input_tokens\":4,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0}}}}",
+        "event": null,
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "/workspace/项目",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 100,
+            "cachedInputTokens": 20,
+            "outputTokens": 10,
+            "reasoningOutputTokens": 3,
+            "totalTokens": 110
+          },
+          "currentTurnId": "turn-a"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:02Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":110,\"cached_input_tokens\":23,\"output_tokens\":14,\"reasoning_output_tokens\":4},\"last_token_usage\":{\"input_tokens\":10,\"cached_input_tokens\":3,\"output_tokens\":4,\"reasoning_output_tokens\":1}}}}",
+        "event": {
+          "sessionId": "fork-session",
+          "timestamp": "2026-12-07T00:00:02Z",
+          "eventKey": "turn-a|110,23,14,4,124|10,3,4,1,14",
+          "cwd": "/workspace/项目",
+          "model": "gpt-test",
+          "hasInferredPricing": false,
+          "inputTokens": 10,
+          "cachedInputTokens": 3,
+          "outputTokens": 4,
+          "reasoningOutputTokens": 1,
+          "totalTokens": 14,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "/workspace/项目",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 110,
+            "cachedInputTokens": 23,
+            "outputTokens": 14,
+            "reasoningOutputTokens": 4,
+            "totalTokens": 124
+          },
+          "currentTurnId": "turn-a"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:03Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":109,\"cached_input_tokens\":23,\"output_tokens\":14,\"reasoning_output_tokens\":4},\"last_token_usage\":{\"input_tokens\":2,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0}}}}",
+        "event": null,
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "/workspace/项目",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 110,
+            "cachedInputTokens": 23,
+            "outputTokens": 14,
+            "reasoningOutputTokens": 4,
+            "totalTokens": 124
+          },
+          "currentTurnId": "turn-a"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:04Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":40,\"cached_input_tokens\":2,\"output_tokens\":4,\"reasoning_output_tokens\":0},\"last_token_usage\":{\"input_tokens\":10,\"cached_input_tokens\":3,\"output_tokens\":4,\"reasoning_output_tokens\":1}}}}",
+        "event": {
+          "sessionId": "fork-session",
+          "timestamp": "2026-12-07T00:00:04Z",
+          "eventKey": "turn-a|40,2,4,0,44|10,3,4,1,14",
+          "cwd": "/workspace/项目",
+          "model": "gpt-test",
+          "hasInferredPricing": false,
+          "inputTokens": 10,
+          "cachedInputTokens": 3,
+          "outputTokens": 4,
+          "reasoningOutputTokens": 1,
+          "totalTokens": 14,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "/workspace/项目",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 40,
+            "cachedInputTokens": 2,
+            "outputTokens": 4,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 44
+          },
+          "currentTurnId": "turn-a"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:05Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":10,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
+        "event": null,
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "/workspace/项目",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 10,
+            "cachedInputTokens": 0,
+            "outputTokens": 0,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 10
+          },
+          "currentTurnId": "turn-a"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:06Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":16,\"cached_input_tokens\":1,\"output_tokens\":4,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
+        "event": {
+          "sessionId": "fork-session",
+          "timestamp": "2026-12-07T00:00:06Z",
+          "eventKey": "turn-a|16,1,4,0,20|",
+          "cwd": "/workspace/项目",
+          "model": "gpt-test",
+          "hasInferredPricing": false,
+          "inputTokens": 6,
+          "cachedInputTokens": 1,
+          "outputTokens": 4,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 10,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "/workspace/项目",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 16,
+            "cachedInputTokens": 1,
+            "outputTokens": 4,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 20
+          },
+          "currentTurnId": "turn-a"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:07Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":7,\"cached_input_tokens\":2,\"output_tokens\":2,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "fork-session",
+          "timestamp": "2026-12-07T00:00:07Z",
+          "eventKey": "2026-12-07T00:00:07Z||7,2,2,0,9",
+          "cwd": "/workspace/项目",
+          "model": "gpt-test",
+          "hasInferredPricing": false,
+          "inputTokens": 7,
+          "cachedInputTokens": 2,
+          "outputTokens": 2,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 9,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "/workspace/项目",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 23,
+            "cachedInputTokens": 3,
+            "outputTokens": 6,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 29
+          },
+          "currentTurnId": "turn-a"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:08Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":23,\"cached_input_tokens\":3,\"output_tokens\":6,\"reasoning_output_tokens\":0},\"last_token_usage\":{\"input_tokens\":7,\"cached_input_tokens\":2,\"output_tokens\":2,\"reasoning_output_tokens\":0}}}}",
+        "event": null,
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "/workspace/项目",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 23,
+            "cachedInputTokens": 3,
+            "outputTokens": 6,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 29
+          },
+          "currentTurnId": "turn-a"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:09Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":24,\"cached_input_tokens\":3,\"output_tokens\":6,\"reasoning_output_tokens\":0},\"last_token_usage\":{\"input_tokens\":0,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0}}}}",
+        "event": null,
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "/workspace/项目",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 23,
+            "cachedInputTokens": 3,
+            "outputTokens": 6,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 29
+          },
+          "currentTurnId": "turn-a"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:10Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":25,\"cached_input_tokens\":3,\"output_tokens\":6,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
+        "event": {
+          "sessionId": "fork-session",
+          "timestamp": "2026-12-07T00:00:10Z",
+          "eventKey": "turn-a|25,3,6,0,31|",
+          "cwd": "/workspace/项目",
+          "model": "gpt-test",
+          "hasInferredPricing": false,
+          "inputTokens": 2,
+          "cachedInputTokens": 0,
+          "outputTokens": 0,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 2,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "/workspace/项目",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 25,
+            "cachedInputTokens": 3,
+            "outputTokens": 6,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 31
+          },
+          "currentTurnId": "turn-a"
+        }
+      },
+      {
+        "line": "{\"type\":\"turn_context\",\"payload\":{\"cwd\":\"C:\\\\project\",\"model\":\" \"}}",
+        "event": null,
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "C:\\project",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 25,
+            "cachedInputTokens": 3,
+            "outputTokens": 6,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 31
+          },
+          "currentTurnId": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:11Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":272000,\"cached_input_tokens\":300000,\"output_tokens\":2,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "fork-session",
+          "timestamp": "2026-12-07T00:00:11Z",
+          "eventKey": "2026-12-07T00:00:11Z||272000,300000,2,0,272002",
+          "cwd": "C:\\project",
+          "model": "gpt-test",
+          "hasInferredPricing": false,
+          "inputTokens": 272000,
+          "cachedInputTokens": 272000,
+          "outputTokens": 2,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 272002,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "C:\\project",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 272025,
+            "cachedInputTokens": 300003,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 272033
+          },
+          "currentTurnId": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:12Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":272001,\"cached_input_tokens\":200000,\"output_tokens\":4,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "fork-session",
+          "timestamp": "2026-12-07T00:00:12Z",
+          "eventKey": "2026-12-07T00:00:12Z||272001,200000,4,0,272005",
+          "cwd": "C:\\project",
+          "model": "gpt-test",
+          "hasInferredPricing": false,
+          "inputTokens": 272001,
+          "cachedInputTokens": 200000,
+          "outputTokens": 4,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 272005,
+          "longContextInputTokens": 272001,
+          "longContextCachedInputTokens": 200000,
+          "longContextOutputTokens": 4
+        },
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "C:\\project",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 544026,
+            "cachedInputTokens": 500003,
+            "outputTokens": 12,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 544038
+          },
+          "currentTurnId": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:13Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":1000000,\"cached_input_tokens\":300000,\"output_tokens\":100,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
+        "event": null,
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "C:\\project",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 1000000,
+            "cachedInputTokens": 300000,
+            "outputTokens": 100,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 1000100
+          },
+          "currentTurnId": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"now\",\"payload\":{\"type\":\"token_count\",\"info\":null}}",
+        "event": null,
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "C:\\project",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 1000000,
+            "cachedInputTokens": 300000,
+            "outputTokens": 100,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 1000100
+          },
+          "currentTurnId": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:14Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":-2,\"cached_input_tokens\":-1,\"output_tokens\":-3,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "fork-session",
+          "timestamp": "2026-12-07T00:00:14Z",
+          "eventKey": "2026-12-07T00:00:14Z||-2,-1,-3,0,-5",
+          "cwd": "C:\\project",
+          "model": "gpt-test",
+          "hasInferredPricing": false,
+          "inputTokens": -2,
+          "cachedInputTokens": -2,
+          "outputTokens": -3,
+          "reasoningOutputTokens": 0,
+          "totalTokens": -5,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "C:\\project",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 999998,
+            "cachedInputTokens": 299999,
+            "outputTokens": 97,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 1000095
+          },
+          "currentTurnId": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:15Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":\"10\",\"cache_read_input_tokens\":5,\"output_tokens\":1}}}}",
+        "event": {
+          "sessionId": "fork-session",
+          "timestamp": "2026-12-07T00:00:15Z",
+          "eventKey": "2026-12-07T00:00:15Z||0,5,1,0,1",
+          "cwd": "C:\\project",
+          "model": "gpt-test",
+          "hasInferredPricing": false,
+          "inputTokens": 0,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 1,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "C:\\project",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 999998,
+            "cachedInputTokens": 300004,
+            "outputTokens": 98,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 1000096
+          },
+          "currentTurnId": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:16Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":6,\"cached_input_tokens\":\"2\",\"cache_read_input_tokens\":5,\"output_tokens\":1}}}}",
+        "event": {
+          "sessionId": "fork-session",
+          "timestamp": "2026-12-07T00:00:16Z",
+          "eventKey": "2026-12-07T00:00:16Z||6,0,1,0,7",
+          "cwd": "C:\\project",
+          "model": "gpt-test",
+          "hasInferredPricing": false,
+          "inputTokens": 6,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 7,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "C:\\project",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 1000004,
+            "cachedInputTokens": 300004,
+            "outputTokens": 99,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 1000103
+          },
+          "currentTurnId": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:17Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":[],\"last_token_usage\":[]}}}",
+        "event": null,
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "C:\\project",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 1000004,
+            "cachedInputTokens": 300004,
+            "outputTokens": 99,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 1000103
+          },
+          "currentTurnId": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:18Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":null}}}",
+        "event": null,
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "C:\\project",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 1000004,
+            "cachedInputTokens": 300004,
+            "outputTokens": 99,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 1000103
+          },
+          "currentTurnId": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"payload\":{\"type\":\"token_count\",\"info\":{}}}",
+        "event": null,
+        "context": {
+          "sessionId": "fork-session",
+          "sessionCwd": "/workspace/项目",
+          "currentCwd": "C:\\project",
+          "currentModel": "gpt-test",
+          "previousTotals": {
+            "inputTokens": 1000004,
+            "cachedInputTokens": 300004,
+            "outputTokens": 99,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 1000103
+          },
+          "currentTurnId": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "copied-suffix-total-only-baseline",
+    "initial": {
+      "sessionId": "file-session",
+      "sessionCwd": null,
+      "currentCwd": null,
+      "currentModel": null,
+      "previousTotals": null,
+      "totalOnlyBaselinePending": true
+    },
+    "steps": [
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"now\",\"payload\":{\"type\":\"token_count\",\"info\":null}}",
+        "event": null,
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": null,
+          "totalOnlyBaselinePending": true
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:19Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":100,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
+        "event": null,
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": {
+            "inputTokens": 100,
+            "cachedInputTokens": 0,
+            "outputTokens": 0,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 100
+          },
+          "totalOnlyBaselinePending": false
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:20Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":120,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:20Z",
+          "eventKey": "2026-12-07T00:00:20Z|120,0,0,0,120|",
+          "cwd": null,
+          "model": null,
+          "hasInferredPricing": true,
+          "inputTokens": 20,
+          "cachedInputTokens": 0,
+          "outputTokens": 0,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 20,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": {
+            "inputTokens": 120,
+            "cachedInputTokens": 0,
+            "outputTokens": 0,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 120
+          },
+          "totalOnlyBaselinePending": false
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:21Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":5,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:21Z",
+          "eventKey": "2026-12-07T00:00:21Z||5,0,0,0,5",
+          "cwd": null,
+          "model": null,
+          "hasInferredPricing": true,
+          "inputTokens": 5,
+          "cachedInputTokens": 0,
+          "outputTokens": 0,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 5,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": {
+            "inputTokens": 125,
+            "cachedInputTokens": 0,
+            "outputTokens": 0,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 125
+          },
+          "totalOnlyBaselinePending": false
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:22Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":130,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:22Z",
+          "eventKey": "2026-12-07T00:00:22Z|130,0,0,0,130|",
+          "cwd": null,
+          "model": null,
+          "hasInferredPricing": true,
+          "inputTokens": 5,
+          "cachedInputTokens": 0,
+          "outputTokens": 0,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 5,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": {
+            "inputTokens": 130,
+            "cachedInputTokens": 0,
+            "outputTokens": 0,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 130
+          },
+          "totalOnlyBaselinePending": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "model-precedence-and-trimming",
+    "initial": {
+      "sessionId": "file-session",
+      "sessionCwd": null,
+      "currentCwd": null,
+      "currentModel": null,
+      "previousTotals": null
+    },
+    "steps": [
+      {
+        "line": "{\"type\":\"turn_context\",\"payload\":{\"model\":\"context-model\",\"turn_id\":\"id\",\"cwd\":\"/a\"}}",
+        "event": null,
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": "/a",
+          "currentModel": "context-model",
+          "previousTotals": null,
+          "currentTurnId": "id"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:23Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"model\":\"nested\",\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}},\"model\":\"direct\",\"model_name\":\"other\"}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:23Z",
+          "eventKey": "2026-12-07T00:00:23Z||1,0,1,0,2",
+          "cwd": "/a",
+          "model": "direct",
+          "hasInferredPricing": false,
+          "inputTokens": 1,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 2,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": "/a",
+          "currentModel": "context-model",
+          "previousTotals": null,
+          "currentTurnId": "id"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:24Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"model\":\"nested\",\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}},\"model_name\":\"direct-name\"}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:24Z",
+          "eventKey": "2026-12-07T00:00:24Z||1,0,1,0,2",
+          "cwd": "/a",
+          "model": "direct-name",
+          "hasInferredPricing": false,
+          "inputTokens": 1,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 2,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": "/a",
+          "currentModel": "context-model",
+          "previousTotals": null,
+          "currentTurnId": "id"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:25Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"model\":\"nested\",\"model_name\":\"nested-name\",\"metadata\":{\"model\":\"nested-meta\"},\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:25Z",
+          "eventKey": "2026-12-07T00:00:25Z||1,0,1,0,2",
+          "cwd": "/a",
+          "model": "nested",
+          "hasInferredPricing": false,
+          "inputTokens": 1,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 2,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": "/a",
+          "currentModel": "context-model",
+          "previousTotals": null,
+          "currentTurnId": "id"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:26Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"model_name\":\"nested-name\",\"metadata\":{\"model\":\"nested-meta\"},\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:26Z",
+          "eventKey": "2026-12-07T00:00:26Z||1,0,1,0,2",
+          "cwd": "/a",
+          "model": "nested-name",
+          "hasInferredPricing": false,
+          "inputTokens": 1,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 2,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": "/a",
+          "currentModel": "context-model",
+          "previousTotals": null,
+          "currentTurnId": "id"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:27Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"metadata\":{\"model\":\"nested-meta\"},\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}},\"metadata\":{\"model\":\"meta\"}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:27Z",
+          "eventKey": "2026-12-07T00:00:27Z||1,0,1,0,2",
+          "cwd": "/a",
+          "model": "nested-meta",
+          "hasInferredPricing": false,
+          "inputTokens": 1,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 2,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": "/a",
+          "currentModel": "context-model",
+          "previousTotals": null,
+          "currentTurnId": "id"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:28Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}},\"metadata\":{\"model\":\" ﻿ meta  \"}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:28Z",
+          "eventKey": "2026-12-07T00:00:28Z||1,0,1,0,2",
+          "cwd": "/a",
+          "model": "meta",
+          "hasInferredPricing": false,
+          "inputTokens": 1,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 2,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": "/a",
+          "currentModel": "context-model",
+          "previousTotals": null,
+          "currentTurnId": "id"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:29Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}},\"model\":\"not-trimmed\"}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:29Z",
+          "eventKey": "2026-12-07T00:00:29Z||1,0,1,0,2",
+          "cwd": "/a",
+          "model": "not-trimmed",
+          "hasInferredPricing": false,
+          "inputTokens": 1,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 2,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": "/a",
+          "currentModel": "context-model",
+          "previousTotals": null,
+          "currentTurnId": "id"
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:30Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:30Z",
+          "eventKey": "2026-12-07T00:00:30Z||1,0,1,0,2",
+          "cwd": "/a",
+          "model": "context-model",
+          "hasInferredPricing": false,
+          "inputTokens": 1,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 2,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": "/a",
+          "currentModel": "context-model",
+          "previousTotals": null,
+          "currentTurnId": "id"
+        }
+      },
+      {
+        "line": "{\"type\":\"session_meta\",\"payload\":{}}",
+        "event": null,
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": "/a",
+          "currentModel": "context-model",
+          "previousTotals": null,
+          "currentTurnId": "id"
+        }
+      },
+      {
+        "line": "{\"type\":\"turn_context\",\"payload\":{}}",
+        "event": null,
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": "/a",
+          "currentModel": "context-model",
+          "previousTotals": null,
+          "currentTurnId": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "numeric-identity",
+    "initial": {
+      "sessionId": "file-session",
+      "sessionCwd": null,
+      "currentCwd": null,
+      "currentModel": null,
+      "previousTotals": null
+    },
+    "steps": [
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:31Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":0.000001,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:31Z",
+          "eventKey": "2026-12-07T00:00:31Z||0.000001,0,1,0,1.000001",
+          "cwd": null,
+          "model": null,
+          "hasInferredPricing": true,
+          "inputTokens": 0.000001,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 1.000001,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:32Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":1e-7,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:32Z",
+          "eventKey": "2026-12-07T00:00:32Z||1e-7,0,1,0,1.0000001",
+          "cwd": null,
+          "model": null,
+          "hasInferredPricing": true,
+          "inputTokens": 1e-7,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 1.0000001,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:33Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":100000000000000000000,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:33Z",
+          "eventKey": "2026-12-07T00:00:33Z||100000000000000000000,0,1,0,100000000000000000000",
+          "cwd": null,
+          "model": null,
+          "hasInferredPricing": true,
+          "inputTokens": 100000000000000000000,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 100000000000000000000,
+          "longContextInputTokens": 100000000000000000000,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 1
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:34Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":1e+21,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:34Z",
+          "eventKey": "2026-12-07T00:00:34Z||1e+21,0,1,0,1e+21",
+          "cwd": null,
+          "model": null,
+          "hasInferredPricing": true,
+          "inputTokens": 1e21,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 1e21,
+          "longContextInputTokens": 1e21,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 1
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:35Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":0,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:35Z",
+          "eventKey": "2026-12-07T00:00:35Z||0,0,1,0,1",
+          "cwd": null,
+          "model": null,
+          "hasInferredPricing": true,
+          "inputTokens": 0,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 1,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:36Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":-1e-7,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:36Z",
+          "eventKey": "2026-12-07T00:00:36Z||-1e-7,0,1,0,0.9999999",
+          "cwd": null,
+          "model": null,
+          "hasInferredPricing": true,
+          "inputTokens": -1e-7,
+          "cachedInputTokens": -1e-7,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 0.9999999,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:37Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":0.1,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:37Z",
+          "eventKey": "2026-12-07T00:00:37Z||0.1,0,1,0,1.1",
+          "cwd": null,
+          "model": null,
+          "hasInferredPricing": true,
+          "inputTokens": 0.1,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 1.1,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:38Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":{\"input_tokens\":9007199254740992,\"cached_input_tokens\":0,\"output_tokens\":1,\"reasoning_output_tokens\":0}}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:38Z",
+          "eventKey": "2026-12-07T00:00:38Z||9007199254740992,0,1,0,9007199254740992",
+          "cwd": null,
+          "model": null,
+          "hasInferredPricing": true,
+          "inputTokens": 9007199254740992,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 9007199254740992,
+          "longContextInputTokens": 9007199254740992,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 1
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": null
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"overflow\",\"payload\":{\"type\":\"token_count\",\"info\":{\"last_token_usage\":{\"input_tokens\":1e400,\"output_tokens\":1}}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "overflow",
+          "eventKey": "overflow||0,0,1,0,1",
+          "cwd": null,
+          "model": null,
+          "hasInferredPricing": true,
+          "inputTokens": 0,
+          "cachedInputTokens": 0,
+          "outputTokens": 1,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 1,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "empty-info-consumes-suffix-flag",
+    "initial": {
+      "sessionId": "file-session",
+      "sessionCwd": null,
+      "currentCwd": null,
+      "currentModel": null,
+      "previousTotals": null,
+      "totalOnlyBaselinePending": true
+    },
+    "steps": [
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:39Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":null,\"last_token_usage\":null}}}",
+        "event": null,
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": null,
+          "totalOnlyBaselinePending": false
+        }
+      },
+      {
+        "line": "{\"type\":\"event_msg\",\"timestamp\":\"2026-12-07T00:00:40Z\",\"payload\":{\"type\":\"token_count\",\"info\":{\"total_token_usage\":{\"input_tokens\":9,\"cached_input_tokens\":0,\"output_tokens\":0,\"reasoning_output_tokens\":0},\"last_token_usage\":null}}}",
+        "event": {
+          "sessionId": "file-session",
+          "timestamp": "2026-12-07T00:00:40Z",
+          "eventKey": "2026-12-07T00:00:40Z|9,0,0,0,9|",
+          "cwd": null,
+          "model": null,
+          "hasInferredPricing": true,
+          "inputTokens": 9,
+          "cachedInputTokens": 0,
+          "outputTokens": 0,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 9,
+          "longContextInputTokens": 0,
+          "longContextCachedInputTokens": 0,
+          "longContextOutputTokens": 0
+        },
+        "context": {
+          "sessionId": "file-session",
+          "sessionCwd": null,
+          "currentCwd": null,
+          "currentModel": null,
+          "previousTotals": {
+            "inputTokens": 9,
+            "cachedInputTokens": 0,
+            "outputTokens": 0,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 9
+          },
+          "totalOnlyBaselinePending": false
+        }
+      }
+    ]
+  }
+]

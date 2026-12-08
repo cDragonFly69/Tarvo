@@ -1,0 +1,252 @@
+$ node config/scripts/preflight/changed-checks/check-changed.mjs --base=HEAD --timeout=1
+check:changed: 1396 changed file(s) since HEAD (4a2272d478); running 54 check(s).
+
+✗ format (0.1s)
+Checking formatting...
+
+docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-binary-output.json (0ms)
+docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-collator.json (0ms)
+docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-final-v2.json (2ms)
+docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-final.json (0ms)
+docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-fixed-integers-ready.json (0ms)
+docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-integer-fast.json (1ms)
+docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-metadata-branches.json (0ms)
+docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-session-index.json (0ms)
+docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-small-blocks.json (0ms)
+docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-small-tokens.json (1ms)
+docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-token-buffer.json (0ms)
+docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-varied-v2.json (1ms)
+docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-varied.json (0ms)
+
+Format issues found in above 13 files. Run without `--check` to fix.
+Finished in 24ms on 104 files using 14 threads.
+
+✗ oxlint (1.4s)
+src/main/dsh-purge/dsh-purge-gate.ts:314:19: error anti-slop(no-reflect-get): Replace `Reflect.get` with typed property access. Parse dynamic input into a named domain type before reading it.
+src/main/dsh-purge/dsh-purge-provision.ts:91:19: error anti-slop(no-reflect-get): Replace `Reflect.get` with typed property access. Parse dynamic input into a named domain type before reading it.
+src/main/dsh-purge/dsh-purge-provision.ts:92:5: error anti-slop(no-reflect-get): Replace `Reflect.get` with typed property access. Parse dynamic input into a named domain type before reading it.
+src/main/dsh-purge/dsh-purge-provision.ts:92:17: error anti-slop(no-reflect-get): Replace `Reflect.get` with typed property access. Parse dynamic input into a named domain type before reading it.
+src/main/dsh-purge/dsh-purge-provision.ts:152:24: error anti-slop(no-reflect-get): Replace `Reflect.get` with typed property access. Parse dynamic input into a named domain type before reading it.
+src/main/dsh-purge/dsh-purge-provision.ts:153:32: error anti-slop(no-reflect-get): Replace `Reflect.get` with typed property access. Parse dynamic input into a named domain type before reading it.
+✓ agent-status-map-ratchet (2.0s)
+✓ bot-card-field-reader-ratchet (7.1s)
+
+✗ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals, tsconfig.test) (10.7s)
+src/main/startup/main-process-ready-foundation.ts(178,40): error TS2304: Cannot find name 'applyElectronProxySettings'.
+src/main/startup/main-process-ready-foundation.ts(191,3): error TS2304: Cannot find name 'installElectronProxyRequestGuard'.
+src/main/startup/main-process-ready-foundation.ts(191,36): error TS2304: Cannot find name 'session'.
+tsrs config/tsconfig.node.json exited with code 2
+✓ direct-link-open-ratchet (0.7s)
+✓ daemon-blocking-call-ratchet (1.5s)
+✓ e2e-typecheck-ratchet (3.2s)
+
+✗ changed-code quality (15.1s)
+code quality: 2 new finding(s) across 225 changed file(s).
+JS plugins: 0 new finding(s) across 225 changed file(s).
+casting code quality: 0 new finding(s) across 225 changed file(s).
+focused plugins: 0 new finding(s) across 225 changed file(s).
+type-aware code quality: 0 new finding(s) across 225 changed file(s).
+React Doctor: 0 new finding(s) across 225 changed file(s).
+design system: 0 new finding(s) across 225 changed file(s).
+ast-grep: 0 new finding(s) across 225 changed file(s).
+casting SAFETY: rationale: 0 new finding(s) across 225 changed file(s).
+::error file=src/renderer/src/components/stats/t3-code/UsageOverviewView.tsx,line=1,title=oxlint::Unused oxlint-disable directive (no problems were reported).
+src/renderer/src/components/stats/t3-code/UsageOverviewView.tsx:1 oxlint: Unused oxlint-disable directive (no problems were reported).
+::error file=src/renderer/src/components/stats/t3-code/usage-chart-geometry.ts,line=1,title=oxlint::Unused oxlint-disable directive (no problems were reported from unicorn/prefer-at).
+src/renderer/src/components/stats/t3-code/usage-chart-geometry.ts:1 oxlint: Unused oxlint-disable directive (no problems were reported from unicorn/prefer-at).
+Changed-code quality gate failed with 2 finding(s) since 4a2272d478fb.
+✓ host-list-render-ratchet (0.4s)
+✓ id-only-store-write-ratchet (0.1s)
+✓ focus-read-ratchet (2.8s)
+✓ flaky-test-pattern-ratchet (5.7s)
+✓ layout-writer-ratchets (2.6s)
+✓ legacy-relay-fence-ratchet (3.1s)
+
+✗ main-sync-fs-ratchet (6.8s)
+src/main/antigravity-usage/store.ts: 2 sync fs call(s), baseline allows 0.
+src/main/cc-switch/cc-switch-claude-settings.ts: 4 sync fs call(s), baseline allows 0.
+src/main/cc-switch/cc-switch-provider.ts: 1 sync fs call(s), baseline allows 0.
+src/main/doubao/doubao-acp-launch-spec.ts: 2 sync fs call(s), baseline allows 0.
+src/main/network/managed/claude-network-environment.ts: 5 sync fs call(s), baseline allows 0.
+src/main/network/managed/network-settings-store.ts: 4 sync fs call(s), baseline allows 0.
+src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts: 16 sync fs call(s), baseline allows 0.
+src/main/runtime/rpc/server/runtime-metadata.ts: 7 sync fs call(s), baseline allows 3.
+src/main/startup/network-compatibility/http1-compatibility-profile-state.ts: 11 sync fs call(s), baseline allows 5.
+src/main/startup/profile-startup/ready-app-identity.ts: 1 sync fs call(s), baseline allows 0.
+src/main/workbuddy/workbuddy-launch.ts: 4 sync fs call(s), baseline allows 0.
+src/main/workspace-hooks/issue-command-file.ts: 20 sync fs call(s), baseline allows 10.
+src/shared/plugins/declarative/testing/tavro-testing.ts: 3 sync fs call(s), baseline allows 1.
+src/shared/product/migrate-product-data-directory.ts: 22 sync fs call(s), baseline allows 0.
+src/shared/workspace-setup/tavro-yaml-path.ts: 4 sync fs call(s), baseline allows 0.
+Sync fs blocks the thread it runs on: Electron main (every window) or the daemon/tavrod loop (every terminal). move CPU or SQL work to a worker, utility process or backend; async is right only for real I/O waits (node:fs/promises for filesystem waits).
+A one-shot startup or shutdown use may raise the file's count in config/main-sync-fs-baseline.txt with reviewer sign-off.
+A moved or renamed file keeps its allowance: pnpm check:main-sync-fs-ratchet --prune carries its row to the new path.
+src/main/tavro-profiles/storage/profile-legacy-state-import.ts: now 1, baseline 5.
+The baseline may only shrink. Fix it: pnpm check:main-sync-fs-ratchet --prune
+
+✗ main-blocking-api-ratchet (10.6s)
+main-blocking-compression ratchet OK — 8 grandfathered blocking compression use(s).
+main-blocking-crypto ratchet OK — 3 grandfathered blocking crypto use(s).
+main-blocking-atomics ratchet OK — 4 grandfathered blocking atomics use(s).
+main-blocking-ipc ratchet OK — 11 grandfathered blocking ipc use(s).
+src/main/antigravity-usage/antigravity-database-reader.ts: 9 blocking sqlite use(s), baseline allows 0.
+src/main/antigravity-usage/journal-usage-scan.ts: 7 blocking sqlite use(s), baseline allows 0.
+src/main/antigravity-usage/store.ts: 1 blocking sqlite use(s), baseline allows 0.
+src/main/cc-switch/cc-switch-provider.ts: 7 blocking sqlite use(s), baseline allows 0.
+src/main/tavro-tools/image-studio/image-api-store.ts: 11 blocking sqlite use(s), baseline allows 0.
+src/main/tavro-tools/image-studio/image-studio-store.ts: 21 blocking sqlite use(s), baseline allows 0.
+src/main/tavro-tools/tavro-tool-db.ts: 2 blocking sqlite use(s), baseline allows 0.
+src/main/tavro-tools/translation/translation-store.ts: 19 blocking sqlite use(s), baseline allows 0.
+Move CPU or SQL work to a worker, utility process or the backend; async is right only for real I/O waits. Use asynchronous requests and replies for IPC.
+✓ max-lines-ratchet (1.1s)
+✓ memo-translate-subscription-ratchet (0.2s)
+
+✗ path-literal-ratchet (0.2s)
+::error::New path-literal entry not allowed: config/localization-coverage-allowlist.json src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts
+
+A src/... path in CI config, a workflow or an e2e file names no tracked file. Update it to the
+file's new path (a move or rename orphaned it), or drop it if the file is gone.
+With reviewer sign-off for an unavoidable exception, add the line(s) to config/path-literal-baseline.txt.
+✓ main-sync-spawn-ratchet (3.4s)
+✓ recurring-timer-ratchet (1.8s)
+✓ render-path-translate-ratchet (2.2s)
+✓ repo-host-read-ratchet (1.2s)
+✓ runtime-electron-ratchet (1.7s)
+✓ tab-map-seam-ratchet (0.2s)
+✓ terminal-parking-ownership-ratchet (0.2s)
+✓ ts-nocheck-ratchet (0.8s)
+✓ unproven-pty-retirement-ratchet (0.7s)
+✓ whole-hot-map-selector-ratchet (0.9s)
+✓ workspace-record-read-ratchet (0.5s)
+
+✗ main-blocking-helper-ratchet (23.1s)
+src/main/agent-environment/agent-environment-cache.ts: 1 blocking helper reference(s), baseline allows 0. Uses: writeSecureFileAsync (renameSync in src/shared/secure-storage/secure-file-async-write.ts).
+src/main/agent-environment/system-environment-journal.ts: 1 blocking helper reference(s), baseline allows 0. Uses: writeSecureFileAsync (renameSync in src/shared/secure-storage/secure-file-async-write.ts).
+src/main/antigravity-usage/antigravity-usage-reader.ts: 1 blocking helper reference(s), baseline allows 0. Uses: readAntigravityDatabase (SQLite in src/main/antigravity-usage/antigravity-database-reader.ts).
+src/main/antigravity-usage/store.ts: 1 blocking helper reference(s), baseline allows 0. Uses: readAntigravityUsage (SQLite in src/main/antigravity-usage/antigravity-database-reader.ts).
+src/main/cc-switch/cc-switch-claude-launch.ts: 2 blocking helper reference(s), baseline allows 0. Uses: auditClaudeLaunchSettings (readdirSync in src/main/network/managed/claude-network-environment.ts), resolveBoundCcSwitchCliRoute (SQLite in src/main/cc-switch/cc-switch-provider.ts).
+src/main/cc-switch/cc-switch-claude-settings.ts: 4 blocking helper reference(s), baseline allows 0. Uses: readClaudeLaunchSettings (openSync in src/main/network/managed/claude-network-environment.ts).
+src/main/cc-switch/cc-switch-codex-launch.ts: 1 blocking helper reference(s), baseline allows 0. Uses: resolveBoundCcSwitchCliRoute (SQLite in src/main/cc-switch/cc-switch-provider.ts).
+src/main/cc-switch/cc-switch-ipc.ts: 2 blocking helper reference(s), baseline allows 0. Uses: listCcSwitchProviders (SQLite in src/main/cc-switch/cc-switch-provider.ts), resolveCcSwitchCliRouteSelection (SQLite in src/main/cc-switch/cc-switch-provider.ts).
+src/main/cc-switch/cc-switch-provider.ts: 3 blocking helper reference(s), baseline allows 0. Uses: readDatabase (existsSync in src/main/cc-switch/cc-switch-provider.ts), resolveCcSwitchCliProvider (SQLite in src/main/cc-switch/cc-switch-provider.ts).
+src/main/cc-switch/cc-switch-session-route.ts: 4 blocking helper reference(s), baseline allows 0. Uses: resolveCcSwitchCliProvider (SQLite in src/main/cc-switch/cc-switch-provider.ts), resolveCcSwitchCliRoute (SQLite in src/main/cc-switch/cc-switch-provider.ts), resolveCcSwitchCliRouteSelection (SQLite in src/main/cc-switch/cc-switch-provider.ts).
+src/main/claude-accounts/sign-in/claude-command-process.ts: 8 blocking helper reference(s), baseline allows 7. Uses: buildWindowsHostInteractiveLoginSpawn (readFileSync in src/main/providers/shell-launch/windows/windows-interactive-login-spawn.ts), managedClaudeEnvironment (readdirSync in src/main/network/managed/claude-network-environment.ts), resolveClaudeCommand (readFileSync in src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts), resolveClaudeInvocation (existsSync in src/main/wsl/execution/wsl-executable-path.ts), resolveWslExecutablePath (existsSync in src/main/wsl/execution/wsl-executable-path.ts), withCliRuntimeOnPath (statSync in src/shared/shell/command-resolution/cli-fs-reads.ts).
+src/main/claude/child-process/claude-stream-json-launch-options.ts: 4 blocking helper reference(s), baseline allows 0. Uses: createCcSwitchClaudeSettings (mkdtempSync in src/main/cc-switch/cc-switch-claude-settings.ts), managedClaudeEnvironment (readdirSync in src/main/network/managed/claude-network-environment.ts), withCcSwitchClaudeLaunch (readdirSync in src/main/network/managed/claude-network-environment.ts), withoutRejectedClaudeApiKey (existsSync in src/main/claude/configuration/claude-global-config.ts).
+src/main/claude/claude-stream-json-connection.ts: 1 blocking helper reference(s), baseline allows 0. Uses: resolveClaudeStreamJsonLaunchOptions (readdirSync in src/main/network/managed/claude-network-environment.ts).
+src/main/codex-accounts/login/codex-login-spawn.ts: 3 blocking helper reference(s), baseline allows 0. Uses: buildWindowsHostInteractiveLoginSpawn (readFileSync in src/main/providers/shell-launch/windows/windows-interactive-login-spawn.ts), resolveCodexCommand (readFileSync in src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts), withCliRuntimeOnPath (statSync in src/shared/shell/command-resolution/cli-fs-reads.ts).
+src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts: 6 blocking helper reference(s), baseline allows 5. Uses: canonicalizeIfPresent (realpathSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts), evaluate (statSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts), readMarker (lstatSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts).
+src/main/codex/configuration/settings/codex-config-mirror.ts: 29 blocking helper reference(s), baseline allows 27. Uses: applyMeasuredRuntimeOwnedConfig (lstatSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts), applyRuntimeOwnedConfig (realpathSync in src/main/codex/configuration/shared-server/codex-daemon-socket-path-guard.ts), codexDaemonSocketPathExceedsLimit (realpathSync in src/main/codex/configuration/shared-server/codex-daemon-socket-path-guard.ts), ensureCodexDaemonSocketGuard (writeFileSync in src/main/filesystem/atomic-file-publication.ts), getCodexConfigSyncStatus (mkdirSync in src/main/codex/configuration/homes/codex-home-paths.ts), getTavroManagedCodexHomePath (mkdirSync in src/main/codex/configuration/homes/codex-home-paths.ts), mirrorSystemConfigIntoManagedCodexHome (mkdirSync in src/main/codex/configuration/settings/config-settings-promotion.ts), prepareSystemConfigForFreshRuntimeMirror (realpathSync in src/main/codex/configuration/settings/codex-config-path-reference-rewrite.ts), prepareSystemConfigForRuntimeMirror (realpathSync in src/main/codex/configuration/settings/codex-config-path-reference-rewrite.ts), promoteCodexRuntimeSettingsToSystem (mkdirSync in src/main/codex/configuration/settings/config-settings-promotion.ts), recoverInterruptedGuardedFileOperation (readFileSync in src/main/filesystem/atomic-file-publication.ts), snapshotCodexRuntimeSettingsBaseline (mkdirSync in src/main/codex/configuration/homes/codex-home-paths.ts), syncSystemConfigIntoManagedCodexHomeUnsafe (writeFileSync in src/main/filesystem/atomic-file-publication.ts), writeCodexDaemonSocketGuard (writeFileSync in src/main/filesystem/atomic-file-publication.ts), writeFileAtomicallyIfUnchanged (writeFileSync in src/main/filesystem/atomic-file-publication.ts).
+src/main/codex/configuration/settings/codex-config-runtime-owned-values.ts: 3 blocking helper reference(s), baseline allows 1. Uses: applyMeasuredRuntimeOwnedConfig (lstatSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts), codexDaemonSocketPathExceedsLimit (realpathSync in src/main/codex/configuration/shared-server/codex-daemon-socket-path-guard.ts), hasCodexManagedAccountMarker (lstatSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts).
+src/main/codex/configuration/settings/config-settings-promotion.ts: 12 blocking helper reference(s), baseline allows 11. Uses: extractOrdinaryCodexSettings (realpathSync in src/main/codex/trust/identity/codex-trust-identity.ts), getHostPromotionHomes (mkdirSync in src/main/codex/configuration/homes/codex-home-paths.ts), getTavroManagedCodexHomePath (mkdirSync in src/main/codex/configuration/homes/codex-home-paths.ts), hasCodexManagedAccountMarker (lstatSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts), migrateGuestCarryForward (writeFileSync in src/main/filesystem/atomic-file-publication.ts), promoteCodexRuntimeSettingsToSystemUnsafe (mkdirSync in src/main/codex/configuration/settings/config-settings-promotion.ts), recoverInterruptedGuardedFileOperation (readFileSync in src/main/filesystem/atomic-file-publication.ts), resolvePromotionWriteTarget (realpathSync in src/main/codex/configuration/settings/config-settings-promotion-write-target.ts), resolvesIntoWslShare (realpathSync in src/main/wsl/filesystem/wsl-share-path-resolution.ts), writeCodexSettingsBaseline (writeFileSync in src/main/filesystem/atomic-file-publication.ts), writeTomlConfigAtomically (mkdirSync in src/main/codex/configuration/toml/config-toml-atomic-write.ts).
+src/main/environment-doctor/environment-doctor-setup.ts: 1 blocking helper reference(s), baseline allows 0. Uses: getTavroYamlPath (existsSync in src/shared/workspace-setup/tavro-yaml-path.ts).
+src/main/environment-doctor/environment-doctor.ts: 1 blocking helper reference(s), baseline allows 0. Uses: checkSetup (existsSync in src/shared/workspace-setup/tavro-yaml-path.ts).
+src/main/ipc/pty/host-env/assembly.ts: 9 blocking helper reference(s), baseline allows 8. Uses: applyOpenCodeStatusPluginEnv (existsSync in src/main/pty/shell-startup/shell-startup-env.ts), applyPtyManagedNetworkEnv (readdirSync in src/main/network/managed/claude-network-environment.ts), ensureOpenCodeStartupPromptForLaunch (lstatSync in src/shared/agent-launch/plugins/opencode/opencode-installed-plugin.ts), getManagedWslCliDir (existsSync in src/main/cli/wsl/wsl-managed-cli.ts), prependTavroCliDirToChildPath (existsSync in src/main/cli/launchers/linux-terminal-tavro-cli-shim.ts), resolveCodexShellLaunchPreflightCommand (statSync in src/main/pty/shell-startup/codex-shell-launch-preflight.ts), resolvePiAgentSourceDir (existsSync in src/main/pty/shell-startup/shell-startup-env.ts).
+src/main/ipc/pty/host-env/managed-network.ts: 1 blocking helper reference(s), baseline allows 0. Uses: managedClaudeEnvironment (readdirSync in src/main/network/managed/claude-network-environment.ts).
+src/main/ipc/register-core-handlers/register-core-handlers.ts: 20 blocking helper reference(s), baseline allows 17. Uses: installProjectRuntimeGitRouter (statSync in src/main/workspaces/execution-host/project-runtime-git-router.ts), registerAiVaultSearchHandlers (existsSync in src/main/ai-vault/scan-service/session-scanner-service-spawn.ts), registerAppHandlers (existsSync in src/main/ipc/app.ts), registerCcSwitchHandlers (SQLite in src/main/cc-switch/cc-switch-provider.ts), registerCliHandlers (realpathSync in src/main/updater/linux-package/appimage-runtime-identity.ts), registerCodexAccountHandlers (readFileSync in src/main/codex/configuration/homes/codex-pane-account-registry.ts), registerDiagnosticsHandlers (mkdirSync in src/main/ipc/diagnostics.ts), registerEmulatorVideoStreamHandlers (appendFileSync in src/main/emulator/emulator-probe.ts), registerEphemeralVmHandlers (existsSync in src/shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-doctor.ts), registerNativeChatTranslationHandlers (SQLite in src/main/tavro-tools/tavro-tool-db.ts), registerNotebookHandlers (existsSync in src/main/notebook/python-environments.ts), registerNotificationHandlers (existsSync in src/main/ipc/notifications/notification-authorization-status.ts), registerPluginHandlers (existsSync in src/main/plugins/panels/guest-isolation/plugin-frame-guest-sessions.ts), registerSessionHandlers (appendFileSync in src/main/persistence/window-save-divergence.ts), registerShellHandlers (existsSync in src/main/external-editors/external-editor-launch.ts), registerTavroProfileHandlers (existsSync in src/main/tavro-profiles/profile-index-store.ts), registerTavroToolHandlers (SQLite in src/main/tavro-tools/tavro-tool-db.ts), registerTavroUninstallHandlers (readFileSync in src/main/updater/linux-package/linux-update-package-type.ts), registerWslMoveWiring (rmSync in src/main/persistence/moving-wsl-projects/terminal-state/wsl-move-slept-scrollback.ts), resolveDesktopAuthorizedPath (realpathSync in src/main/ipc/worktrees/floating-workspace-directory.ts).
+src/main/ipc/repos/project-host-setup-handlers.ts: 3 blocking helper reference(s), baseline allows 2. Uses: addLocalRepoFromPath (statSync in src/main/git/repositories/discovery/repo-detection.ts), resolveProjectHostSetupPathUpdate (statSync in src/main/git/repositories/discovery/repo-detection.ts), updateProjectHostSetupWithProvenKind (realpathSync in src/main/workspaces/catalog/folder-repo-git-conversion.ts).
+src/main/network/managed/claude-network-environment.ts: 9 blocking helper reference(s), baseline allows 0. Uses: assertClaudeSettingsUseProtectedProxy (readdirSync in src/main/network/managed/claude-network-environment.ts), auditClaudeLaunchSettings (readdirSync in src/main/network/managed/claude-network-environment.ts), checkSettingsArgument (openSync in src/main/network/managed/claude-network-environment.ts), managedSettingsFiles (readdirSync in src/main/network/managed/claude-network-environment.ts), readClaudeLaunchSettings (openSync in src/main/network/managed/claude-network-environment.ts), readSettingsFile (openSync in src/main/network/managed/claude-network-environment.ts).
+src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts: 10 blocking helper reference(s), baseline allows 0. Uses: assertSameFileContents (readFileSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts), hasProfileStateAuthorityMarker (lstatSync in src/main/persistence/profile-state/database/profile-state-authority-marker.ts), profileStateJsonExportPaths (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts), publishFileWithoutOverwrite (linkSync in src/main/filesystem/atomic-file-publication.ts), publishProfileMigrationCopy (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts), resolveLegacyProfileStateSource (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts), writeFileAtomically (writeFileSync in src/main/filesystem/atomic-file-publication.ts).
+src/main/persistence/profile-state/offline-access/profile-state-active-location.ts: 1 blocking helper reference(s), baseline allows 0. Uses: migrateLegacyProfileStateFileNames (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts).
+src/main/runtime/repositories/runtime-project-host-setup-controller.ts: 2 blocking helper reference(s), baseline allows 1. Uses: resolveProjectHostSetupPathUpdate (statSync in src/main/git/repositories/discovery/repo-detection.ts), updateProjectHostSetupWithProvenKind (realpathSync in src/main/workspaces/catalog/folder-repo-git-conversion.ts).
+src/main/startup/main-process-preflight.ts: 27 blocking helper reference(s), baseline allows 25. Uses: acquireProfileStateRuntimeAdmission (mkdirSync in src/main/persistence/profile-state/access/profile-state-access-owner.ts), applyMacPressAndHoldDefaultAtStartup (readFileSync in src/main/window/desktop-integration/macos-press-and-hold-default.ts), configureDevUserDataPath (mkdirSync in src/main/startup/configure-process.ts), configureElectronNetworkCompatibility (existsSync in src/main/startup/network-compatibility/http1-compatibility-profile-state.ts), configureLinuxDevShmUsage (statfsSync in src/main/startup/linux-runtime/linux-dev-shm-policy.ts), configurePackagedUserDataPath (mkdirSync in src/main/startup/profile-startup/ready-app-identity.ts), ensureVirtualDisplayForHeadlessServe (statSync in src/main/startup/linux-display/x-display-artifacts.ts), ensureWindowsAppDataPath (mkdirSync in src/main/startup/windows-startup/windows-app-data-path.ts), getActiveProfileStateLocation (existsSync in src/main/persistence/profile-state/offline-access/profile-state-active-location.ts), getRelocatedDaemonHost (existsSync in src/main/daemon/executable-host/windows/daemon-host-relocation.ts), hasUsableLinuxDisplay (statSync in src/main/startup/linux-display/x-display-artifacts.ts), initializeBrowserIdentityModeStore (readFileSync in src/main/browser/identity/mode/browser-identity-mode-record.ts), initializeMainProcessPreflight (mkdirSync in src/main/startup/windows-startup/windows-app-data-path.ts), installServeSupervisorDisconnectQuit (realpathSync in src/shared/remote-runtime/serve-supervisor/serve-user-data-path.ts), logSingleInstanceLockBypass (writeSync in src/main/startup/diagnostics/startup-diagnostics.ts), logSingleInstanceLockFailure (writeSync in src/main/startup/diagnostics/startup-diagnostics.ts), logStartupDiagnostic (writeSync in src/main/startup/diagnostics/startup-diagnostics.ts), maybeApplyGpuFallbackForThisLaunch (existsSync in src/main/startup/gpu-recovery/gpu-fallback-marker.ts), maybeRedirectCliLaunch (existsSync in src/main/startup/cli-launch/cli-launch-redirect.ts), migrateLegacyUserDataDirectory (mkdirSync in src/shared/product/migrate-product-data-directory.ts), patchPackagedProcessPath (existsSync in src/main/startup/configure-process.ts), recoverPendingProfileProjectMoves (rmSync in src/main/tavro-profiles/project-transfer/profile-project-move-intent.ts), runProfileStateRecoveryPreflight (writeFileSync in src/main/startup/profile-startup/profile-state-recovery-preflight.ts), startCrashpadCapture (statSync in src/main/crash-reporting/capture/appimage-crashpad-handler-exit.ts), startEventLoopStallProbe (writeSync in src/main/startup/diagnostics/startup-diagnostics.ts), startMainThreadChurnProbe (writeSync in src/main/startup/diagnostics/startup-diagnostics.ts).
+src/main/startup/network-compatibility/http1-compatibility-profile-state.ts: 15 blocking helper reference(s), baseline allows 9. Uses: hasProfileStateAuthorityMarker (lstatSync in src/main/persistence/profile-state/database/profile-state-authority-marker.ts), hasProfileStateDatabaseFiles (existsSync in src/main/persistence/profile-state/database/profile-state-storage-classification.ts), hasStateBackup (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-backup-path.ts), profileStateDatabaseBackups (readdirSync in src/main/persistence/profile-state/backup/profile-state-backup-path.ts), profileStateJsonExportPaths (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts), readActiveProfileId (existsSync in src/main/startup/network-compatibility/http1-compatibility-profile-state.ts).
+src/main/startup/profile-startup/migrate-legacy-user-data-directory.ts: 1 blocking helper reference(s), baseline allows 0. Uses: migrateLegacyUserDataDirectory (mkdirSync in src/shared/product/migrate-product-data-directory.ts).
+src/main/startup/profile-startup/ready-app-identity.ts: 1 blocking helper reference(s), baseline allows 0. Uses: migrateLegacyUserDataDirectory (mkdirSync in src/shared/product/migrate-product-data-directory.ts).
+src/main/tavro-profiles/cloud-session/profile-cloud-session-owner.ts: 22 blocking helper reference(s), baseline allows 21. Uses: clearTavroCloudSession (rmSync in src/main/tavro-profiles/cloud-session/profile-cloud-session-store.ts), commitServerReply (rmSync in src/main/tavro-profiles/cloud-session/profile-cloud-session-store.ts), flushUnsavedTavroCloudSessions (existsSync in src/shared/secure-storage/secure-file.ts), getTavroProfileListState (existsSync in src/main/tavro-profiles/profile-index-store.ts), isSameOrgAsLink (existsSync in src/main/tavro-profiles/profile-index-store.ts), linkTavroProfileToCloud (existsSync in src/main/tavro-profiles/profile-index-store.ts), loadOrCreateProfileIndex (existsSync in src/main/tavro-profiles/profile-index-store.ts), readCloudSession (existsSync in src/main/tavro-profiles/cloud-session/profile-cloud-session-store.ts), readTavroCloudSession (existsSync in src/main/tavro-profiles/cloud-session/profile-cloud-session-store.ts), relink (existsSync in src/main/tavro-profiles/profile-index-store.ts), saveTavroCloudSession (rmSync in src/main/tavro-profiles/cloud-session/profile-cloud-session-store.ts), signOutCloudSession (rmSync in src/main/tavro-profiles/cloud-session/profile-cloud-session-store.ts).
+src/main/tavro-profiles/profile-index-store.ts: 23 blocking helper reference(s), baseline allows 21. Uses: bestEffortFsyncDirectorySync (openSync in src/shared/secure-storage/secure-file.ts), copyLegacyStateToProfile (existsSync in src/main/tavro-profiles/storage/profile-legacy-state-import.ts), ensureActiveTavroProfile (existsSync in src/main/tavro-profiles/profile-index-store.ts), fsyncFileSync (openSync in src/shared/secure-storage/secure-file.ts), hasProfileStateAuthorityMarker (lstatSync in src/main/persistence/profile-state/database/profile-state-authority-marker.ts), hasStateBackup (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-backup-path.ts), hasTavroProfileStateDatabase (existsSync in src/main/persistence/profile-state/database/profile-state-storage-classification.ts), loadOrCreateProfileIndex (existsSync in src/main/tavro-profiles/profile-index-store.ts), migrateLegacyProfileStateFileNames (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts), profileStateDatabaseBackups (readdirSync in src/main/persistence/profile-state/backup/profile-state-backup-path.ts), profileStateJsonExportPaths (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts), readExistingProfileIndex (existsSync in src/main/tavro-profiles/profile-index-store.ts), readProfileIndex (readFileSync in src/main/tavro-profiles/profile-index-store.ts), readProfileIndexFile (readFileSync in src/main/tavro-profiles/profile-index-store.ts), writeProfileIndex (mkdirSync in src/main/tavro-profiles/profile-index-store.ts), writeRollingFileBackup (lstatSync in src/main/filesystem/rolling-file-backup.ts).
+src/main/tavro-profiles/storage/profile-legacy-state-import.ts: 7 blocking helper reference(s), baseline allows 3. Uses: profileStateJsonExportPaths (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts), publishProfileMigrationCopy (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts), resolveLegacyProfileStateSource (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts), resolveLegacyRootProfileStateDataFile (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts).
+src/main/tavro-tools/image-studio/codex-image-account.ts: 2 blocking helper reference(s), baseline allows 0. Uses: resolveCodexCommandForSpawn (readFileSync in src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts), withCliRuntimeOnPath (statSync in src/shared/shell/command-resolution/cli-fs-reads.ts).
+src/main/tavro-tools/tavro-tool-ipc.ts: 5 blocking helper reference(s), baseline allows 0. Uses: listCcSwitchProviders (SQLite in src/main/cc-switch/cc-switch-provider.ts), openToolDatabase (SQLite in src/main/tavro-tools/tavro-tool-db.ts), resolveCcSwitchProvider (SQLite in src/main/cc-switch/cc-switch-provider.ts).
+src/main/tavro-tools/translation/translation-ipc.ts: 3 blocking helper reference(s), baseline allows 0. Uses: listCcSwitchProviders (SQLite in src/main/cc-switch/cc-switch-provider.ts), openToolDatabase (SQLite in src/main/tavro-tools/tavro-tool-db.ts), resolveCcSwitchProvider (SQLite in src/main/cc-switch/cc-switch-provider.ts).
+src/main/tavro-tools/translation/translation-store.ts: 1 blocking helper reference(s), baseline allows 0. Uses: withProfileStateWriteTransaction (SQLite in src/main/persistence/profile-state/database/profile-state-write-transaction.ts).
+src/main/text-generation/execution/commit-message-agent-environment.ts: 4 blocking helper reference(s), baseline allows 3. Uses: managedClaudeEnvironment (readdirSync in src/main/network/managed/claude-network-environment.ts), prepareShellConfigDirEnv (existsSync in src/main/pty/shell-startup/shell-startup-env.ts), readInheritedOrShellEnvVar (existsSync in src/main/pty/shell-startup/shell-startup-env.ts), readShellStartupEnvVar (existsSync in src/main/pty/shell-startup/shell-startup-env.ts).
+src/main/workbuddy/workbuddy-acp-launch-spec.ts: 2 blocking helper reference(s), baseline allows 0. Uses: resolveWorkBuddyLaunch (readFileSync in src/main/workbuddy/workbuddy-launch.ts), workBuddyConfigDirectory (readFileSync in src/main/workbuddy/workbuddy-launch.ts).
+src/main/workbuddy/workbuddy-launch.ts: 8 blocking helper reference(s), baseline allows 0. Uses: findWorkBuddyInstallation (readFileSync in src/main/workbuddy/workbuddy-launch.ts), inspectInstallation (readFileSync in src/main/workbuddy/workbuddy-launch.ts), isFile (statSync in src/main/workbuddy/workbuddy-launch.ts).
+src/main/workspace-hooks/hooks.ts: 8 blocking helper reference(s), baseline allows 5. Uses: getEffectiveHooks (existsSync in src/main/workspace-hooks/hooks.ts), getTavroYamlPath (existsSync in src/shared/workspace-setup/tavro-yaml-path.ts), loadHooks (existsSync in src/main/workspace-hooks/hooks.ts), runWslProcess (existsSync in src/main/wsl/execution/wsl-executable-path.ts), tavroYamlPath (existsSync in src/shared/workspace-setup/tavro-yaml-path.ts), wslHookTavroCliEnv (existsSync in src/main/cli/wsl/wsl-managed-cli.ts).
+src/main/workspace-hooks/issue-command-file.ts: 6 blocking helper reference(s), baseline allows 5. Uses: ensureTavroDirIgnored (existsSync in src/main/workspace-hooks/issue-command-file.ts), getSharedIssueCommand (existsSync in src/main/workspace-hooks/hooks.ts), loadHooks (existsSync in src/main/workspace-hooks/hooks.ts), readIssueCommand (existsSync in src/main/workspace-hooks/issue-command-file.ts), writeIssueCommand (existsSync in src/main/workspace-hooks/issue-command-file.ts).
+src/main/workspace-hooks/workspace-hook-inspection.ts: 1 blocking helper reference(s), baseline allows 0. Uses: tavroYamlPath (existsSync in src/shared/workspace-setup/tavro-yaml-path.ts).
+src/main/workspaces/catalog/repo-path-update.ts: 1 blocking helper reference(s), baseline allows 0. Uses: inspectGitRepoForRegistrationAsync (statSync in src/main/git/repositories/discovery/repo-detection.ts).
+src/shared/product/migrate-product-data-directory.ts: 9 blocking helper reference(s), baseline allows 0. Uses: createLegacyPathAlias (symlinkSync in src/shared/product/migrate-product-data-directory.ts), isEmptyDirectory (lstatSync in src/shared/product/migrate-product-data-directory.ts), pointsTo (existsSync in src/shared/product/migrate-product-data-directory.ts).
+Each listed helper makes a synchronous fs, child_process or SQLite call, or calls one that does. Move CPU or SQL work to a worker, utility process or the backend; async is right only for real I/O waits. Use asynchronous requests and replies for IPC.
+If a helper itself just became blocking, fix it there: every file that calls it is charged.
+Names match file-wide: a local or parameter that reuses an imported helper's name is counted; rename it.
+A one-shot startup or shutdown call may raise the file's row in config/main-blocking-helper-baseline.txt with reviewer sign-off and a trailing "# why" note.
+A moved or renamed file keeps its allowance: node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-helper-ratchet.mjs --prune carries its row to the new path.
+src/main/codex-accounts/login/codex-login-session.ts: now 7, baseline 10.
+src/main/native-chat/agent-session-journal/history-import/journal-legacy-import.ts: now 0, baseline 3.
+src/main/native-chat/agent-session-wire/acquisition/imported-agent-session-fork-tip.ts: now 0, baseline 1.
+src/main/native-chat/agent-session-wire/acquisition/structured-agent-session-adopted-import.ts: now 0, baseline 1.
+src/main/runtime/rpc/server/runtime-metadata.ts: now 2, baseline 3.
+src/main/tavro-profiles/cloud-auth/profile-cloud-dev-service.ts: now 9, baseline 11.
+The baseline may only shrink. Fix it: node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-helper-ratchet.mjs --prune
+✓ worktree-id-composer-ratchet (0.8s)
+✓ zod-prefer-lazy-ratchet (1.4s)
+✓ acp protocol (0.0s)
+✓ bundled skill guides (0.1s)
+✓ skill bundle manifest (0.1s)
+✓ rpc params catalog (1.2s)
+✓ localization coverage (3.0s)
+✓ startup and worktree localization coverage (0.3s)
+✓ mobile localization (3.3s)
+✓ mobile localization coverage (1.4s)
+
+✗ localization catalogs (8.5s)
+Verified 28637 localization key references against en.json.
+src/renderer/src/i18n/en-runtime-required.json covers en.json: 3038 of 26184 English entries must ship in the boot bundle.
+de.json coverage: 22565/26184 translated, 3619 missing.
+Verified 22565 existing de.json entries.
+es.json coverage: 22567/26184 translated, 3617 missing.
+Verified 23024 existing es.json entries.
+fr.json coverage: 21528/26184 translated, 4656 missing.
+Verified 21962 existing fr.json entries.
+ja.json coverage: 22199/26184 translated, 3985 missing.
+Verified 22199 existing ja.json entries.
+ko.json coverage: 22885/26184 translated, 3299 missing.
+Verified 22885 existing ko.json entries.
+pt.json coverage: 22567/26184 translated, 3617 missing.
+Verified 23024 existing pt.json entries.
+ru.json coverage: 21063/26184 translated, 5121 missing.
+Verified 21925 existing ru.json entries.
+tr.json coverage: 24956/26184 translated, 1228 missing.
+Verified 24956 existing tr.json entries.
+zh-Hant.json coverage: 22351/26184 translated, 3833 missing.
+Verified 22351 existing zh-Hant.json entries.
+zh.json coverage: 25687/26184 translated, 497 missing.
+Locale catalog validation failed for zh.json.
+
+extra: components.native-chat.taskList.working
+extra: components.native-chat.taskList.collapse
+extra: sidebar.quickActions.reviewReady
+
+Fix or retire the existing target entry in a localization PR.
+✓ reliability gates (0.1s)
+✓ node runtime pin (0.2s)
+✓ test file runners (5.1s)
+✓ mobile shared dependency versions (0.3s)
+✓ readme local links (0.1s)
+✓ react-compiler-compat-ratchet (28.8s)
+✓ compiled :has() restyle scope (1.6s)
+… 62.1s elapsed; running: unit tests 60.0s, localization extraction 9.1s, import boundaries 1.3s, dead design-system classes 1.2s
+✓ dead design-system classes (2.6s)
+✓ import boundaries (7.3s)
+✓ localization extraction (20.4s)
+
+✗ unit tests (103.0s)
+[rust-runtime] building tavro-rust (darwin-arm64)...
+(node:44425) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+   Compiling tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+   Compiling tavro-rust v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-cli)
+    Finished `release` profile [optimized] target(s) in 42.64s
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |node-runtime| src/main/cc-switch/protocol/model-gemini-protocol.test.ts (4 tests | 1 failed) 24ms
+   × lists, resolves, catalogs, and bridges CC Switch gemini providers through Anthropic protocol 14ms
+
+Timed out after 1 min; pass --timeout=<minutes> to extend.
+
+✗ 10 of 54 check(s) failed in 105.1s: format, oxlint, typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals, tsconfig.test), changed-code quality, main-sync-fs-ratchet, main-blocking-api-ratchet, path-literal-ratchet, main-blocking-helper-ratchet, localization catalogs, unit tests
+[ELIFECYCLE] Command failed with exit code 1.

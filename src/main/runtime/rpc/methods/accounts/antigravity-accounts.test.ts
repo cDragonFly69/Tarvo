@@ -8,6 +8,7 @@ import {
 import { agentModelCatalogFingerprint } from '../../../../native-chat/agent-model-catalog/agent-model-catalog-fingerprint'
 import { agentModelCatalogStore as store } from '../../../../native-chat/agent-model-catalog/agent-model-catalog-store'
 import { parseAgyModelListing } from '../../../../antigravity/antigravity-model-listing'
+import { currentAgyLoginGeneration } from '../../../../antigravity/antigravity-chat-route'
 
 const agy = vi.hoisted(() => new Map<string, unknown>())
 const login = vi.hoisted(() => {
@@ -105,7 +106,7 @@ it('a switch lists again a catalog under a launch HOME sharing the login, not on
   expect(store.shouldRefresh(shellHome)).toBe(false)
   login.shared = true
   await select.handler({ target: { runtime: 'host' }, accountId: host.a }, { ...context, runtime })
-  expect(store.shouldRefresh(shellHome)).toBe(true)
+  await vi.waitFor(() => expect(store.shouldRefresh(shellHome)).toBe(true))
 })
 
 it('a switch never waits for the launch environment, and still lists its HOME again once known', async () => {
@@ -132,13 +133,13 @@ it('a switch never waits for the launch environment, and still lists its HOME ag
     { target: { runtime: 'host' }, accountId: host.b },
     { ...context, runtime }
   )
-  // Switched, reading agy's login only as the switch itself does.
-  await vi.waitFor(() => expect(host.getNative()).toBe(credential('b')))
+  // Switched, reading agy's login only as the switch itself does, without blocking on launch env.
+  await selecting
+  expect(host.getNative()).toBe(credential('b'))
   expect(vi.mocked(host.backend.read).mock.calls.length).toBe(2)
   expect(store.shouldRefresh(shellHome)).toBe(false)
   held.resolve({ HOME: '/Users/shell-home' })
-  await selecting
-  expect(store.shouldRefresh(shellHome)).toBe(true)
+  await vi.waitFor(() => expect(store.shouldRefresh(shellHome)).toBe(true))
 })
 
 it('a switch leaves a launch HOME with its own credential file alone, its listing still running', async () => {
@@ -203,4 +204,18 @@ it("a Refresh started after a switch lists the new account, even as the launch H
   login.launchStore = undefined
   expect(store.get(shellHome)?.models.map((model) => model.id)).toEqual(['gemini-5-b-high'])
   expect(probes).toBe(1)
+})
+
+it('advances agy login generation on host account switch so running chats retire stale credentials', async () => {
+  const host = await accounts()
+  agy.set('host', host.service)
+  if ('stream' in select) {
+    throw new Error('select streams')
+  }
+  const before = currentAgyLoginGeneration()
+  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, context)
+  expect(currentAgyLoginGeneration()).toBe(before + 1)
+  // Re-selecting the already active account does not churn the login generation.
+  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, context)
+  expect(currentAgyLoginGeneration()).toBe(before + 1)
 })

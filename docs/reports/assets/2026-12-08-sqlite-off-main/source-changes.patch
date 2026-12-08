@@ -1,0 +1,3733 @@
+--- a/config/build-plugins/main-build-entry-points.ts
++++ b/config/build-plugins/main-build-entry-points.ts
+@@ -45,6 +45,9 @@
+     'src/main/agent-hooks/identity/agent-identity-worker-entry.ts'
+   ),
+   'bots-db-worker-entry': resolve('src/main/bots/db-worker/bots-db-worker-entry.ts'),
++  'tavro-tool-database-worker-entry': resolve(
++    'src/main/tavro-tools/tavro-tool-database-worker-entry.ts'
++  ),
+   'orchestration-reader-entry': resolve(
+     'src/main/runtime/orchestration/db/reader-worker/orchestration-reader-entry.ts'
+   ),
+--- a/config/build-plugins/worker-thread-entry-names.ts
++++ b/config/build-plugins/worker-thread-entry-names.ts
+@@ -5,6 +5,7 @@
+   'foreign-sqlite-reader-entry',
+   'agent-identity-worker-entry',
+   'bots-db-worker-entry',
++  'tavro-tool-database-worker-entry',
+   'orchestration-reader-entry',
+   'session-search-worker-entry',
+   'journal-sql-worker-entry',
+--- a/config/main-blocking-helper-baseline.txt
++++ b/config/main-blocking-helper-baseline.txt
+@@ -1413,7 +1413,6 @@
+ 8 src/main/updater/serve-update-handoff.ts
+ 1 src/main/updater/update-install-exit-watchdog.ts
+ 3 src/main/updater/updater-events.ts
+-6 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
+ 1 src/main/warp-themes/auto-discovered-theme-files.ts
+ 6 src/main/warp-themes/discovery.ts
+ 1 src/main/warp-themes/index.ts
+--- a/config/main-blocking-worker-entries.json
++++ b/config/main-blocking-worker-entries.json
+@@ -1,4 +1,5 @@
+ {
++  "src/main/tavro-tools/tavro-tool-database-worker-entry.ts": "Dedicated worker thread; tool SQLite connections and complete write transactions stay off Electron main.",
+   "src/main/plugins/panels/plugin-source-transpile-worker-entry.ts": "Dedicated worker-thread entry; blocking work stays off Electron main.",
+   "src/main/claude/transcripts/claude-conversation-fork-worker-entry.ts": "Dedicated worker-thread entry; blocking work stays off Electron main.",
+   "src/main/speech/stt-worker.ts": "Dedicated utility/forked-process entry; speech work stays off Electron main.",
+--- a/config/main-sync-fs-baseline.txt
++++ b/config/main-sync-fs-baseline.txt
+@@ -511,7 +511,6 @@
+ 2 src/main/updater/linux-package/linux-update-package-type.ts
+ 6 src/main/updater/serve-update-handoff.ts
+ 2 src/main/usage/provider-lifecycle/usage-provider-store-lifecycle.ts
+-1 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
+ 1 src/main/warp-themes/discovery.ts
+ 1 src/main/webhooks/webhook-call-file.ts
+ 2 src/main/webhooks/webhook-host-ledger.ts
+--- /dev/null
++++ b/config/scripts/runtime-verification/tavro-tools/verify-sqlite-off-main.mjs
+@@ -0,0 +1,218 @@
++import assert from 'node:assert/strict'
++import { createHash } from 'node:crypto'
++import { createRequire } from 'node:module'
++import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { dirname, join, resolve } from 'node:path'
++import { DatabaseSync } from 'node:sqlite'
++import { setTimeout as delay } from 'node:timers/promises'
++import { build } from 'esbuild'
++
++const root = process.cwd()
++const entry = resolve(process.argv[2] ?? 'out/main/tavro-tool-database-worker-entry.js')
++const output = process.argv[3]
++const directory = await mkdtemp(join(tmpdir(), 'tavro-sqlite-isolation-'))
++const source = 'src/main/tavro-tools/'
++const schema = 'CREATE TABLE receipts(id INTEGER PRIMARY KEY, body TEXT NOT NULL)'
++
++async function fingerprint(files) {
++  return Object.fromEntries(
++    await Promise.all(
++      files.map(async (file) => [
++        file,
++        createHash('sha256')
++          .update(await readFile(file))
++          .digest('hex')
++      ])
++    )
++  )
++}
++
++async function builtWorkerFiles(file, seen = new Set()) {
++  if (seen.has(file)) {
++    return seen
++  }
++  seen.add(file)
++  const code = await readFile(file, 'utf8')
++  for (const match of code.matchAll(/require\(["'](\.[^"']+)["']\)/g)) {
++    await builtWorkerFiles(resolve(dirname(file), match[1]), seen)
++  }
++  return seen
++}
++
++let database
++let inspection
++const workers = []
++// Production workers do not keep the app alive; the standalone probe owns its lifetime.
++const keepAlive = setInterval(() => {}, 1000)
++try {
++  const client = join(directory, 'client.cjs')
++  const bundle = await build({
++    stdin: {
++      contents: `export { ToolDatabase } from './${source}tavro-tool-db';
++        export { spawnWorkerThread } from './src/main/worker-threads/worker-thread-spawn';
++        export { UsageScanWorkerClient } from './src/main/usage/scan-worker/usage-scan-worker-client';
++        export * from './${source}tavro-tool-shutdown';`,
++      resolveDir: root,
++      loader: 'ts'
++    },
++    outfile: client,
++    platform: 'node',
++    format: 'cjs',
++    bundle: true,
++    metafile: true,
++    logLevel: 'silent'
++  })
++  const {
++    ToolDatabase,
++    spawnWorkerThread,
++    UsageScanWorkerClient,
++    registerTavroToolShutdown,
++    shutdownTavroTools,
++    assertTavroToolAdmission
++  } = createRequire(import.meta.url)(client)
++  database = new ToolDatabase(directory, 'image-studio.sqlite', schema, () => {
++    const worker = spawnWorkerThread(entry, { name: 'tavro-tool-database' })
++    workers.push(worker)
++    return worker
++  })
++  await database.all('SELECT 1')
++  inspection = new DatabaseSync(join(directory, 'tavro-tools/image-studio.sqlite'))
++
++  await assert.rejects(
++    database.write([
++      { sql: 'INSERT INTO receipts VALUES (?, ?)', parameters: [-1, 'must roll back'] },
++      {
++        sql: 'UPDATE receipts SET body = ? WHERE id = ?',
++        parameters: ['missing', -2],
++        requireChanges: 1
++      }
++    ]),
++    /precondition changed/
++  )
++  assert.equal(inspection.prepare('SELECT COUNT(*) AS count FROM receipts').get().count, 0)
++  await assert.rejects(
++    database.write([
++      {
++        sql: 'INSERT INTO receipts VALUES (?, ?)',
++        parameters: [-1, new Uint8Array(64 * 1024 * 1024 + 1)]
++      }
++    ]),
++    /pending data exceeds/
++  )
++
++  // Hold a real writer lock while the parent event loop releases it and services heartbeats.
++  await database.all('PRAGMA busy_timeout = 2000')
++  inspection.exec('BEGIN IMMEDIATE')
++  const started = performance.now()
++  const writes = Array.from({ length: 65 }, (_, id) =>
++    database.write([
++      { sql: 'INSERT INTO receipts VALUES (?, ?)', parameters: [id, `receipt-${id}`] }
++    ])
++  )
++  await assert.rejects(database.all('SELECT 1'), /queue is full/)
++  let beats = 0
++  const heartbeat = setInterval(() => beats++, 5)
++  const closing = database.close()
++  let beatsBeforeUnlock
++  try {
++    await assert.rejects(database.all('SELECT 1'), /closing/)
++    await delay(100)
++    beatsBeforeUnlock = beats
++    inspection.exec('COMMIT')
++    await Promise.all(writes)
++    await closing
++  } finally {
++    clearInterval(heartbeat)
++    if (inspection.isTransaction) {
++      inspection.exec('ROLLBACK')
++    }
++  }
++  assert.ok(beatsBeforeUnlock > 0, 'The parent event loop must progress while SQLite waits')
++  const rows = inspection.prepare('SELECT * FROM receipts ORDER BY id').all()
++  assert.deepEqual(
++    rows.map(({ id, body }) => [id, body]),
++    Array.from({ length: 65 }, (_, id) => [id, `receipt-${id}`])
++  )
++  assert.ok(workers.every((worker) => worker.threadId === -1))
++
++  const missing = new UsageScanWorkerClient({
++    workerFactory: () => {
++      const worker = spawnWorkerThread(join(directory, 'missing-worker.cjs'), {
++        name: 'tavro-usage-scan'
++      })
++      workers.push(worker)
++      return worker
++    }
++  })
++  try {
++    await assert.rejects(missing.antigravity(directory, []), /Cannot find module/)
++  } finally {
++    await missing.dispose()
++  }
++  assert.ok(workers.every((worker) => worker.threadId === -1))
++
++  const releases = Promise.withResolvers()
++  const stopped = []
++  registerTavroToolShutdown('database', async () => {
++    await releases.promise
++    stopped.push('database')
++  })
++  registerTavroToolShutdown('failed-service', () => {
++    throw new Error('fixture failure')
++  })
++  const shutdown = shutdownTavroTools()
++  assert.equal(shutdownTavroTools(), shutdown)
++  assert.throws(assertTavroToolAdmission, /shutting down/)
++  releases.resolve()
++  await assert.rejects(
++    shutdown,
++    (error) => error instanceof AggregateError && error.errors.length === 1
++  )
++  assert.deepEqual(stopped, ['database'])
++
++  const result = {
++    node: process.version,
++    platform: process.platform,
++    arch: process.arch,
++    entry,
++    checks: {
++      transactionRollback: true,
++      pendingBytesRejected: true,
++      queueOverflowRejected: true,
++      writesCompletedBeforeClose: rows.length,
++      workerExited: true,
++      missingUsageWorkerRejectsAndExits: true,
++      shutdownRejectsAdmissionAndRetainsErrors: true
++    },
++    lockProbe: {
++      configuredBusyTimeoutMs: 2000,
++      releaseTimerMs: 100,
++      parentHeartbeatsBeforeUnlock: beatsBeforeUnlock,
++      elapsedMs: performance.now() - started
++    },
++    rowsSha256: createHash('sha256').update(JSON.stringify(rows)).digest('hex'),
++    builtWorkerHashes: await fingerprint([...(await builtWorkerFiles(entry))]),
++    clientSourceHashes: await fingerprint(
++      Object.keys(bundle.metafile.inputs).filter((file) => file !== '<stdin>')
++    )
++  }
++  if (output) {
++    await writeFile(output, `${JSON.stringify(result, null, 2)}\n`)
++  }
++  console.log(JSON.stringify(result, null, 2))
++} finally {
++  try {
++    if (inspection?.isTransaction) {
++      inspection.exec('ROLLBACK')
++    }
++    await database?.close()
++    inspection?.close()
++    await Promise.all(
++      workers.filter((worker) => worker.threadId !== -1).map((worker) => worker.terminate())
++    )
++    await rm(directory, { recursive: true, force: true })
++  } finally {
++    clearInterval(keepAlive)
++  }
++}
+--- /dev/null
++++ b/src/main/antigravity-usage/antigravity-usage-scanner.ts
+@@ -0,0 +1,132 @@
++import { readFile, stat } from 'node:fs/promises'
++import { basename, dirname, join } from 'node:path'
++import Database from '../sqlite/sync-database'
++import { UsageCacheSnapshotWriter } from '../usage/cache/usage-cache-snapshot-writer'
++import { AntigravityJournalUsageScan } from './journal-usage-scan'
++import { estimateAntigravityUsageCost } from './antigravity-model-pricing'
++import {
++  ANTIGRAVITY_CACHE_FILE_NAME,
++  decodeAntigravityUsageCache,
++  encodeAntigravityUsageCache,
++  makeAntigravityUsageCache
++} from './antigravity-usage-cache'
++import {
++  readAntigravityUsage,
++  resolveAntigravityConversationDirs
++} from './antigravity-usage-reader'
++import type { EnrichedAntigravityEvent } from './antigravity-usage-snapshot'
++
++export type AntigravityScanResult = {
++  journalEntries: EnrichedAntigravityEvent[]
++  externalEntries: EnrichedAntigravityEvent[]
++}
++
++export class AntigravityUsageScanner {
++  private journalEntries: EnrichedAntigravityEvent[] = []
++  private externalEntries: EnrichedAntigravityEvent[] = []
++  private journalScan = new AntigravityJournalUsageScan()
++  private journalFileIdentity: string | null = null
++  private readonly usageCache = makeAntigravityUsageCache()
++  private readonly cacheWriter: UsageCacheSnapshotWriter
++  private readonly loaded: Promise<void>
++
++  constructor(
++    private readonly userDataPath: string,
++    private readonly directories?: readonly string[]
++  ) {
++    const file = join(userDataPath, ANTIGRAVITY_CACHE_FILE_NAME)
++    this.cacheWriter = new UsageCacheSnapshotWriter('[antigravity-usage-cache]', () => file)
++    this.loaded = readFile(file, 'utf8')
++      .then((text) => {
++        for (const [canonical, entry] of decodeAntigravityUsageCache(JSON.parse(text))) {
++          this.usageCache.databases.set(canonical, entry)
++        }
++      })
++      .catch((error: NodeJS.ErrnoException) => {
++        if (error.code !== 'ENOENT') {
++          console.warn('[antigravity-usage] Rebuilding unreadable scan cache:', error.message)
++        }
++      })
++  }
++
++  async scan(): Promise<AntigravityScanResult> {
++    await this.loaded
++    await this.scanJournal()
++    await this.scanAntigravityDatabases()
++    return { journalEntries: this.journalEntries, externalEntries: this.externalEntries }
++  }
++
++  private async scanJournal(): Promise<void> {
++    const file = join(this.userDataPath, 'agent-session-domain.db')
++    const entries = new Map<string, EnrichedAntigravityEvent>()
++    const fileStat = await stat(file, { bigint: true }).catch((error: NodeJS.ErrnoException) => {
++      if (error.code === 'ENOENT') {
++        return null
++      }
++      throw error
++    })
++    if (fileStat) {
++      const identity = `${fileStat.dev}:${fileStat.ino}`
++      if (identity !== this.journalFileIdentity) {
++        this.journalScan = new AntigravityJournalUsageScan()
++        this.journalFileIdentity = identity
++      }
++      const db = new Database(file, { readonly: true, fileMustExist: true })
++      try {
++        for (const event of this.journalScan.scan(db).events) {
++          entries.set(event.id, { ...event, source: 'Tavro', reasoningTokens: 0 })
++        }
++      } finally {
++        db.close()
++      }
++    } else {
++      this.journalScan = new AntigravityJournalUsageScan()
++      this.journalFileIdentity = null
++    }
++    this.journalEntries = [...entries.values()].sort((a, b) =>
++      b.timestamp.localeCompare(a.timestamp)
++    )
++  }
++
++  private async scanAntigravityDatabases(): Promise<void> {
++    const dirs = this.directories ?? (await resolveAntigravityConversationDirs())
++    const result = await readAntigravityUsage(dirs, 0, this.usageCache)
++    const entries: EnrichedAntigravityEvent[] = []
++    for (const file of result.files) {
++      const rootSource = basename(dirname(file.root)) || 'antigravity'
++      for (const [index, record] of file.records.entries()) {
++        const { uncachedInputTokens, cachedInputTokens, cacheCreationTokens, outputTokens } =
++          record.totals
++        const totalTokens =
++          uncachedInputTokens + cachedInputTokens + cacheCreationTokens + outputTokens
++        const priced = estimateAntigravityUsageCost(record.rateModel ?? record.model, record.totals)
++        entries.push({
++          id: record.dedupeKey ?? `antigravity:${record.sessionId}:${index}`,
++          provider: 'antigravity',
++          sessionId: record.sessionId,
++          timestamp: new Date(record.timestampMs).toISOString(),
++          model: record.model || null,
++          source: rootSource,
++          inputTokens: uncachedInputTokens,
++          outputTokens,
++          cachedInputTokens,
++          cacheWriteTokens: cacheCreationTokens,
++          totalTokens,
++          costUsd: priced.costUsd,
++          reasoningTokens: record.totals.reasoningTokens,
++          ...(priced.costDetails ? { costDetails: priced.costDetails } : {})
++        })
++      }
++    }
++    this.externalEntries = entries.sort((a, b) => b.timestamp.localeCompare(a.timestamp))
++    if (this.usageCache.dirty) {
++      this.usageCache.dirty = false
++      await this.cacheWriter
++        .write(() => encodeAntigravityUsageCache(this.usageCache))
++        .catch((error: unknown) => {
++          this.usageCache.dirty = true
++          console.warn('[antigravity-usage] Could not persist scan cache:', error)
++        })
++    }
++  }
++}
+--- a/src/main/antigravity-usage/store.test.ts
++++ b/src/main/antigravity-usage/store.test.ts
+@@ -5,6 +5,10 @@
+ import Database from '../sqlite/sync-database'
+ import { AntigravityUsageStore } from './store'
+ import { AntigravityJournalUsageScan } from './journal-usage-scan'
++import { build } from 'esbuild'
++import { resolve } from 'node:path'
++import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
++import { UsageScanWorkerClient } from '../usage/scan-worker/usage-scan-worker-client'
+ 
+ function createJournalTables(db: Database.Database) {
+   db.exec(`CREATE TABLE agent_session_records(session_id TEXT, record_json TEXT);
+@@ -56,13 +60,28 @@
+     JSON.stringify({ body: { ...body, contextUsage: { used: { tokens: 999999 } } } })
+   )
+   db.close()
+-  const store = new AntigravityUsageStore({
+-    userDataPath: directory,
+-    signal: new AbortController().signal,
+-    readCatalog: async () => ({ repoIds: [], worktreesByRepo: [] }),
+-    claudeProfileDirs: async () => [],
+-    telemetry: { isEnabled: async () => false, capture: async () => false }
++  const entry = join(directory, 'usage-scan-worker.cjs')
++  await build({
++    entryPoints: [resolve('src/main/usage/scan-worker/usage-scan-worker-entry.ts')],
++    outfile: entry,
++    bundle: true,
++    platform: 'node',
++    format: 'cjs',
++    logLevel: 'silent'
+   })
++  const client = new UsageScanWorkerClient({
++    workerFactory: () => spawnWorkerThread(entry, { name: 'tavro-usage-scan' })
++  })
++  const store = new AntigravityUsageStore(
++    {
++      userDataPath: directory,
++      signal: new AbortController().signal,
++      readCatalog: async () => ({ repoIds: [], worktreesByRepo: [] }),
++      claudeProfileDirs: async () => [],
++      telemetry: { isEnabled: async () => false, capture: async () => false }
++    },
++    (path) => client.antigravity(path, [])
++  )
+   try {
+     await store.setEnabled(true)
+     const snapshot = await store.getSnapshot('tavro', '30d')
+@@ -100,6 +119,7 @@
+     expect(log.find((event) => event.id.endsWith(':missing'))?.totalTokens).toBeNull()
+   } finally {
+     await store.flush()
++    await client.dispose()
+     await rm(directory, { recursive: true, force: true })
+   }
+ })
+--- a/src/main/antigravity-usage/store.ts
++++ b/src/main/antigravity-usage/store.ts
+@@ -1,7 +1,5 @@
+-import { existsSync, statSync } from 'node:fs'
+ import { readFile } from 'node:fs/promises'
+-import { basename, dirname, join } from 'node:path'
+-import Database from '../sqlite/sync-database'
++import { join } from 'node:path'
+ import type { UsageStoreHost } from '../usage/usage-store-host'
+ import { UsageCacheSnapshotWriter } from '../usage/cache/usage-cache-snapshot-writer'
+ import type {
+@@ -10,18 +8,8 @@
+ } from '../../shared/agent-usage/analytics/codex-usage-types'
+ import type { AntigravityUsageSnapshot } from '../../shared/agent-usage/analytics/antigravity-usage-types'
+ import type { UsageLogEntry } from '../../shared/agent-usage/analytics/usage-log-types'
+-import { AntigravityJournalUsageScan } from './journal-usage-scan'
+-import { estimateAntigravityUsageCost } from './antigravity-model-pricing'
+-import {
+-  ANTIGRAVITY_CACHE_FILE_NAME,
+-  decodeAntigravityUsageCache,
+-  encodeAntigravityUsageCache,
+-  makeAntigravityUsageCache
+-} from './antigravity-usage-cache'
+-import {
+-  readAntigravityUsage,
+-  resolveAntigravityConversationDirs
+-} from './antigravity-usage-reader'
++import { scanAntigravityUsageViaWorker } from '../usage/scan-worker/usage-scan-worker-spawn'
++import type { AntigravityScanResult } from './antigravity-usage-scanner'
+ import {
+   buildAntigravityUsageSnapshot,
+   type EnrichedAntigravityEvent
+@@ -39,43 +27,30 @@
+   private lastError: string | null = null
+   private stopping = false
+   private scanPromise: Promise<void> | null = null
+-  private journalScan = new AntigravityJournalUsageScan()
+-  private journalFileIdentity: string | null = null
+-  private readonly usageCache = makeAntigravityUsageCache()
+   private readonly writer: UsageCacheSnapshotWriter
+-  private readonly cacheWriter: UsageCacheSnapshotWriter
+ 
+-  constructor(private readonly host: UsageStoreHost) {
++  constructor(
++    private readonly host: UsageStoreHost,
++    private readonly scan: (
++      path: string
++    ) => Promise<AntigravityScanResult> = scanAntigravityUsageViaWorker
++  ) {
+     const file = join(host.userDataPath, 'tavro-antigravity-usage.json')
+-    const cacheFile = join(host.userDataPath, ANTIGRAVITY_CACHE_FILE_NAME)
+     this.writer = new UsageCacheSnapshotWriter('[antigravity-usage]', () => file)
+-    this.cacheWriter = new UsageCacheSnapshotWriter('[antigravity-usage-cache]', () => cacheFile)
+-    this.loaded = Promise.all([
+-      readFile(file, 'utf8')
+-        .then((text) => {
+-          const state: unknown = JSON.parse(text)
+-          this.enabled =
+-            typeof state === 'object' &&
+-            state !== null &&
+-            'enabled' in state &&
+-            state.enabled === true
+-        })
+-        .catch((error: NodeJS.ErrnoException) => {
+-          if (error.code !== 'ENOENT') {
+-            this.lastError = error.message
+-          }
+-        }),
+-      readFile(cacheFile, 'utf8')
+-        .then((text) => {
+-          const parsed: unknown = JSON.parse(text)
+-          for (const [canonical, entry] of decodeAntigravityUsageCache(parsed)) {
+-            this.usageCache.databases.set(canonical, entry)
+-          }
+-        })
+-        .catch(() => {
+-          // Missing or corrupt cache rebuilds cleanly on next scan.
+-        })
+-    ]).then(() => undefined)
++    this.loaded = readFile(file, 'utf8')
++      .then((text) => {
++        const state: unknown = JSON.parse(text)
++        this.enabled =
++          typeof state === 'object' &&
++          state !== null &&
++          'enabled' in state &&
++          state.enabled === true
++      })
++      .catch((error: NodeJS.ErrnoException) => {
++        if (error.code !== 'ENOENT') {
++          this.lastError = error.message
++        }
++      })
+   }
+ 
+   whenLoaded(): Promise<void> {
+@@ -88,7 +63,7 @@
+     await this.scanPromise
+   }
+   async flush(): Promise<void> {
+-    await Promise.all([this.writer.flush(), this.cacheWriter.flush()])
++    await this.writer.flush()
+   }
+   getScanState(): AntigravityUsageSnapshot['scanState'] {
+     return {
+@@ -133,82 +108,15 @@
+     this.host.signal.throwIfAborted()
+     this.lastStarted = Date.now()
+     try {
+-      this.scanJournal()
+-      await this.scanAntigravityDatabases()
++      const result = await this.scan(this.host.userDataPath)
++      this.host.signal.throwIfAborted()
++      this.journalEntries = result.journalEntries
++      this.externalEntries = result.externalEntries
+       this.lastCompleted = Date.now()
+       this.lastError = null
+     } catch (error) {
+       this.lastError = error instanceof Error ? error.message : String(error)
+       throw error
+-    }
+-  }
+-
+-  private scanJournal(): void {
+-    const file = join(this.host.userDataPath, 'agent-session-domain.db')
+-    const entries = new Map<string, EnrichedAntigravityEvent>()
+-    if (existsSync(file)) {
+-      const fileStat = statSync(file, { bigint: true })
+-      const identity = `${fileStat.dev}:${fileStat.ino}`
+-      if (identity !== this.journalFileIdentity) {
+-        this.journalScan = new AntigravityJournalUsageScan()
+-        this.journalFileIdentity = identity
+-      }
+-      const db = new Database(file, { readonly: true, fileMustExist: true })
+-      try {
+-        for (const event of this.journalScan.scan(db).events) {
+-          entries.set(event.id, { ...event, source: 'Tavro', reasoningTokens: 0 })
+-        }
+-      } finally {
+-        db.close()
+-      }
+-    } else {
+-      this.journalScan = new AntigravityJournalUsageScan()
+-      this.journalFileIdentity = null
+-    }
+-    this.journalEntries = [...entries.values()].sort((a, b) =>
+-      b.timestamp.localeCompare(a.timestamp)
+-    )
+-  }
+-
+-  private async scanAntigravityDatabases(): Promise<void> {
+-    const dirs = await resolveAntigravityConversationDirs()
+-    const result = await readAntigravityUsage(dirs, 0, this.usageCache)
+-    this.host.signal.throwIfAborted()
+-    const entries: EnrichedAntigravityEvent[] = []
+-    for (const file of result.files) {
+-      const rootSource = basename(dirname(file.root)) || 'antigravity'
+-      for (const [index, record] of file.records.entries()) {
+-        const { uncachedInputTokens, cachedInputTokens, cacheCreationTokens, outputTokens } =
+-          record.totals
+-        const totalTokens =
+-          uncachedInputTokens + cachedInputTokens + cacheCreationTokens + outputTokens
+-        const priced = estimateAntigravityUsageCost(record.rateModel ?? record.model, record.totals)
+-        entries.push({
+-          id: record.dedupeKey ?? `antigravity:${record.sessionId}:${index}`,
+-          provider: 'antigravity',
+-          sessionId: record.sessionId,
+-          timestamp: new Date(record.timestampMs).toISOString(),
+-          model: record.model || null,
+-          source: rootSource,
+-          inputTokens: uncachedInputTokens,
+-          outputTokens,
+-          cachedInputTokens,
+-          cacheWriteTokens: cacheCreationTokens,
+-          totalTokens,
+-          costUsd: priced.costUsd,
+-          reasoningTokens: record.totals.reasoningTokens,
+-          ...(priced.costDetails ? { costDetails: priced.costDetails } : {})
+-        })
+-      }
+-    }
+-    this.externalEntries = entries.sort((a, b) => b.timestamp.localeCompare(a.timestamp))
+-    if (this.usageCache.dirty) {
+-      this.usageCache.dirty = false
+-      void this.cacheWriter
+-        .write(() => encodeAntigravityUsageCache(this.usageCache))
+-        .catch(() => {
+-          this.usageCache.dirty = true
+-        })
+     }
+   }
+ 
+--- a/src/main/cc-switch/cc-switch-codex-launch.ts
++++ b/src/main/cc-switch/cc-switch-codex-launch.ts
+@@ -1,7 +1,7 @@
+ import type { CcSwitchRouteBinding } from '../../shared/cc-switch/cc-switch-types'
+ import { protectedProxyEndpoint } from '../network/managed/network-desktop'
+ import { managedProxyEnvironment } from '../network/managed/proxy-environment'
+-import { resolveBoundCcSwitchCliRoute } from './cc-switch-session-route'
++import { resolveBoundCcSwitchCliRouteOffMain } from './cc-switch-route-worker-client'
+ import { ccSwitchProtocolEndpoint } from './cc-switch-protocol-bridge'
+ 
+ const AUTH_ENV = 'TAVRO_CC_SWITCH_API_KEY'
+@@ -19,7 +19,7 @@
+   ) {
+     throw new Error('Codex local-provider arguments conflict with this CC Switch API route.')
+   }
+-  const provider = resolveBoundCcSwitchCliRoute(binding)
++  const provider = await resolveBoundCcSwitchCliRouteOffMain(binding)
+   if (provider.app !== 'codex') {
+     throw new Error('The selected provider belongs to another CLI.')
+   }
+--- a/src/main/cc-switch/cc-switch-ipc.ts
++++ b/src/main/cc-switch/cc-switch-ipc.ts
+@@ -12,9 +12,11 @@
+ } from '../../shared/cc-switch/cc-switch-types'
+ import { isTrustedUIRenderer } from '../ipc/ui'
+ import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
+-import { listCcSwitchProviders } from './cc-switch-provider'
++import {
++  listCcSwitchProvidersOffMain,
++  resolveCcSwitchCliRouteSelectionOffMain
++} from './cc-switch-route-worker-client'
+ import { sameCcSwitchRouteSource, sessionCcSwitchSelection } from './cc-switch-session-policy'
+-import { resolveCcSwitchCliRouteSelection } from './cc-switch-session-route'
+ import { readCcSwitchNativeAccount, type CcSwitchAccountReaders } from './cc-switch-native-account'
+ import { readCodexConfiguredEffort } from './cc-switch-codex-config'
+ import { agentSessionAccountHomePath } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+@@ -73,7 +75,7 @@
+     if (!isCcSwitchApp(app)) {
+       throw new Error('Unknown CC Switch client.')
+     }
+-    return listCcSwitchProviders(app)
++    return listCcSwitchProvidersOffMain(app)
+   })
+   ipcMain.handle('ccSwitch:models', (event, input: unknown) => {
+     assertMainFrame(event)
+@@ -198,7 +200,7 @@
+     if (raw.route && raw.route.app !== record.provider) {
+       throw new Error('The selected CC Switch provider belongs to another CLI.')
+     }
+-    const selected = raw.route && resolveCcSwitchCliRouteSelection(raw.route)
++    const selected = raw.route && (await resolveCcSwitchCliRouteSelectionOffMain(raw.route))
+     const binding = selected?.binding ?? null
+     if (binding?.source === 'official' && !sameCcSwitchRouteSource(record.ccSwitch, binding)) {
+       await host.deps.launchAccountHome?.({ ...record, ccSwitch: binding })
+--- /dev/null
++++ b/src/main/cc-switch/cc-switch-reader-result.ts
+@@ -0,0 +1,63 @@
++import { z } from 'zod'
++import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
++import {
++  isCcSwitchRouteBinding,
++  type CcSwitchRouteBinding
++} from '../../shared/cc-switch/cc-switch-types'
++
++export const ccSwitchProvidersSchema = lazyZodSchema(() =>
++  z
++    .array(
++      z.strictObject({
++        id: z.string(),
++        name: z.string(),
++        current: z.boolean(),
++        authentication: z.enum(['api', 'official']).optional(),
++        models: z.array(
++          z.strictObject({
++            id: z.string(),
++            label: z.string(),
++            reasoningLevels: z.array(z.string()),
++            reasoningUnavailable: z.literal(true).optional(),
++            reasoningConfigured: z.literal(true).optional(),
++            configured: z.literal(true).optional()
++          })
++        ),
++        unavailableReason: z.string().optional(),
++        builtinWebSearchUnavailable: z.literal(true).optional()
++      })
++    )
++    .max(512)
++)
++
++export const ccSwitchResolvedProviderSchema = lazyZodSchema(() => {
++  const common = {
++    app: z.enum(['claude', 'codex']),
++    providerId: z.string(),
++    name: z.string(),
++    model: z.string(),
++    identity: z.string().regex(/^[a-f0-9]{64}$/),
++    endpointIdentity: z.string().regex(/^[a-f0-9]{64}$/),
++    reasoningLevels: z.array(z.string()),
++    claudeModelEnvironment: z.record(z.string(), z.string()).optional()
++  }
++  return z.discriminatedUnion('authentication', [
++    z.strictObject({ ...common, authentication: z.literal('official') }),
++    z.strictObject({
++      ...common,
++      authentication: z.literal('api'),
++      baseURL: z.url().max(2048),
++      key: z.string().min(1).max(4096),
++      bearer: z.boolean(),
++      protocol: z.enum(['anthropic', 'responses', 'chat-completions', 'gemini']),
++      customHeaders: z.record(z.string(), z.string()).optional()
++    })
++  ])
++})
++
++export const ccSwitchSelectionSchema = lazyZodSchema(() =>
++  z.strictObject({
++    name: z.string(),
++    binding: z.custom<CcSwitchRouteBinding>(isCcSwitchRouteBinding)
++  })
++)
+--- a/src/main/cc-switch/cc-switch-route-worker-client.test.ts
++++ b/src/main/cc-switch/cc-switch-route-worker-client.test.ts
+@@ -81,6 +81,14 @@
+     )
+     expect(responses).toHaveLength(4)
+     expect(JSON.stringify(responses)).not.toMatch(/fixture-worker-credential|worker\.synthetic/)
++    expect(await client.providers('codex', 'client', dbPath)).toEqual([provider])
++    const selected = await client.selection(route, dbPath)
++    expect(selected).toEqual({ name: 'Fixture provider', binding })
++    const resolved = await client.provider(route, dbPath)
++    expect(await client.bound(binding, dbPath)).toEqual(resolved)
++    await expect(
++      client.bound({ ...binding, endpointIdentity: '0'.repeat(64) }, dbPath)
++    ).rejects.toThrow('changed')
+     const catalogSource = await client.modelCatalogSource(route, dbPath)
+     expect(catalogSource).toEqual({
+       app: 'codex',
+--- a/src/main/cc-switch/cc-switch-route-worker-client.ts
++++ b/src/main/cc-switch/cc-switch-route-worker-client.ts
+@@ -1,6 +1,8 @@
+ import { z } from 'zod'
+ import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+ import type {
++  CcSwitchApp,
++  CcSwitchProvider,
+   CcSwitchModelCatalogRequest,
+   CcSwitchRoute,
+   CcSwitchRouteBinding
+@@ -18,6 +20,12 @@
+ import { WorkerThreadRequestQueue } from '../worker-threads/worker-thread-request-queue'
+ import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
+ import type { WorkerThreadFactory } from '../worker-threads/worker-thread-transport'
++import {
++  ccSwitchProvidersSchema,
++  ccSwitchResolvedProviderSchema,
++  ccSwitchSelectionSchema
++} from './cc-switch-reader-result'
++import type { ResolvedCcSwitchCliProvider, ResolvedCcSwitchProvider } from './cc-switch-provider'
+ 
+ const READ_TIMEOUT_MS = 10_000
+ const IDLE_TEARDOWN_MS = 30_000
+@@ -98,6 +106,76 @@
+     await this.queue.retired()
+   }
+ 
++  private async read(build: (id: number) => CcSwitchReaderRequest): Promise<unknown> {
++    const response = await this.queue.dispatch(build, READ_TIMEOUT_MS)
++    if (!response.ok) {
++      throw new Error(response.error)
++    }
++    return response.value
++  }
++
++  async providers(
++    app: CcSwitchApp,
++    scope: 'shared' | 'client' = 'shared',
++    dbPath?: string
++  ): Promise<CcSwitchProvider[]> {
++    return ccSwitchProvidersSchema.parse(
++      await this.read((id) => ({ id, kind: 'ccSwitchProviders', app, scope, dbPath }))
++    )
++  }
++
++  async provider(route: CcSwitchRoute, dbPath?: string): Promise<ResolvedCcSwitchProvider> {
++    const value = ccSwitchResolvedProviderSchema.parse(
++      await this.read((id) => ({ id, kind: 'ccSwitchProvider', route, dbPath }))
++    )
++    if (
++      value.authentication !== 'api' ||
++      value.app !== route.app ||
++      value.providerId !== route.providerId ||
++      value.model !== route.model
++    ) {
++      throw new Error('CC Switch reader returned a different provider.')
++    }
++    return value
++  }
++
++  async selection(
++    route: CcSwitchRoute,
++    dbPath?: string
++  ): Promise<{ name: string; binding: CcSwitchRouteBinding }> {
++    const value = ccSwitchSelectionSchema.parse(
++      await this.read((id) => ({ id, kind: 'ccSwitchSelection', route, dbPath }))
++    )
++    if (
++      value.binding.route.app !== route.app ||
++      value.binding.route.providerId !== route.providerId ||
++      value.binding.route.model !== route.model ||
++      value.binding.route.effort !== route.effort
++    ) {
++      throw new Error('CC Switch reader returned a different route.')
++    }
++    return value
++  }
++
++  async bound(
++    binding: CcSwitchRouteBinding,
++    dbPath?: string
++  ): Promise<ResolvedCcSwitchCliProvider> {
++    const value = ccSwitchResolvedProviderSchema.parse(
++      await this.read((id) => ({ id, kind: 'ccSwitchBoundRoute', binding, dbPath }))
++    )
++    if (
++      value.app !== binding.route.app ||
++      value.providerId !== binding.route.providerId ||
++      value.model !== binding.route.model ||
++      value.endpointIdentity !== binding.endpointIdentity ||
++      (value.authentication === 'official') !== (binding.source === 'official')
++    ) {
++      throw new Error('CC Switch reader returned a different bound route.')
++    }
++    return value
++  }
++
+   async modelCatalogSource(
+     source: Pick<CcSwitchModelCatalogRequest, 'app' | 'providerId'>,
+     dbPath?: string
+@@ -124,6 +202,35 @@
+ 
+ let sharedClient: CcSwitchRouteWorkerClient | undefined
+ 
++export function listCcSwitchProvidersOffMain(
++  app: CcSwitchApp,
++  scope: 'shared' | 'client' = 'shared'
++): Promise<CcSwitchProvider[]> {
++  sharedClient ??= new CcSwitchRouteWorkerClient()
++  return sharedClient.providers(app, scope)
++}
++
++export function resolveCcSwitchProviderOffMain(
++  route: CcSwitchRoute
++): Promise<ResolvedCcSwitchProvider> {
++  sharedClient ??= new CcSwitchRouteWorkerClient()
++  return sharedClient.provider(route)
++}
++
++export function resolveCcSwitchCliRouteSelectionOffMain(
++  route: CcSwitchRoute
++): Promise<{ name: string; binding: CcSwitchRouteBinding }> {
++  sharedClient ??= new CcSwitchRouteWorkerClient()
++  return sharedClient.selection(route)
++}
++
++export function resolveBoundCcSwitchCliRouteOffMain(
++  binding: CcSwitchRouteBinding
++): Promise<ResolvedCcSwitchCliProvider> {
++  sharedClient ??= new CcSwitchRouteWorkerClient()
++  return sharedClient.bound(binding)
++}
++
+ export function bindCcSwitchCliRouteOffMain(route: CcSwitchRoute): Promise<CcSwitchRouteBinding> {
+   sharedClient ??= new CcSwitchRouteWorkerClient()
+   return sharedClient.bind(route)
+--- a/src/main/cc-switch/cc-switch-session-route.ts
++++ b/src/main/cc-switch/cc-switch-session-route.ts
+@@ -25,9 +25,10 @@
+ }
+ 
+ export function resolveBoundCcSwitchCliRoute(
+-  binding: CcSwitchRouteBinding
++  binding: CcSwitchRouteBinding,
++  dbPath?: string
+ ): ResolvedCcSwitchCliProvider {
+-  const provider = resolveCcSwitchCliRoute(binding.route)
++  const provider = resolveCcSwitchCliRoute(binding.route, dbPath)
+   if (
+     provider.endpointIdentity !== binding.endpointIdentity ||
+     (provider.authentication === 'official') !== (binding.source === 'official')
+--- a/src/main/foreign-sqlite-readers/foreign-sqlite-reader-dispatch.ts
++++ b/src/main/foreign-sqlite-readers/foreign-sqlite-reader-dispatch.ts
+@@ -1,5 +1,9 @@
+-import { bindCcSwitchCliRoute } from '../cc-switch/cc-switch-session-route'
+-import { resolveCcSwitchProvider } from '../cc-switch/cc-switch-provider'
++import {
++  bindCcSwitchCliRoute,
++  resolveBoundCcSwitchCliRoute,
++  resolveCcSwitchCliRouteSelection
++} from '../cc-switch/cc-switch-session-route'
++import { listCcSwitchProviders, resolveCcSwitchProvider } from '../cc-switch/cc-switch-provider'
+ import type {
+   CcSwitchReaderRequest,
+   ForeignSqliteReaderRequest,
+@@ -25,6 +29,26 @@
+         return { id, ok: true, value: readOpenCodePromptFailure(request) }
+       case 'ccSwitchRouteBinding':
+         return { id, ok: true, value: bindCcSwitchCliRoute(request.route, request.dbPath) }
++      case 'ccSwitchProviders':
++        return {
++          id,
++          ok: true,
++          value: listCcSwitchProviders(request.app, request.dbPath, request.scope)
++        }
++      case 'ccSwitchProvider':
++        return { id, ok: true, value: resolveCcSwitchProvider(request.route, request.dbPath) }
++      case 'ccSwitchSelection':
++        return {
++          id,
++          ok: true,
++          value: resolveCcSwitchCliRouteSelection(request.route, request.dbPath)
++        }
++      case 'ccSwitchBoundRoute':
++        return {
++          id,
++          ok: true,
++          value: resolveBoundCcSwitchCliRoute(request.binding, request.dbPath)
++        }
+       case 'ccSwitchModelCatalogSource': {
+         const { app, protocol, baseURL, key, bearer, customHeaders, identity } =
+           resolveCcSwitchProvider({ ...request.source, model: 'catalog' }, request.dbPath)
+--- a/src/main/foreign-sqlite-readers/foreign-sqlite-reader-protocol.ts
++++ b/src/main/foreign-sqlite-readers/foreign-sqlite-reader-protocol.ts
+@@ -1,8 +1,10 @@
+ // Keep this Electron-free so both worker and main-process clients can import it.
+ 
+ import type {
++  CcSwitchApp,
+   CcSwitchModelCatalogRequest,
+-  CcSwitchRoute
++  CcSwitchRoute,
++  CcSwitchRouteBinding
+ } from '../../shared/cc-switch/cc-switch-types'
+ import type { OpenCodeSessionCursor } from './opencode-binder-sessions-result'
+ import type { OpenCodePromptFailureQuery } from './opencode-prompt-failure-result'
+@@ -47,7 +49,19 @@
+   dbPath?: string
+ }
+ 
+-export type CcSwitchReaderRequest = CcSwitchRouteBindingRequest | CcSwitchModelCatalogSourceRequest
++export type CcSwitchReaderRequest =
++  | CcSwitchRouteBindingRequest
++  | CcSwitchModelCatalogSourceRequest
++  | {
++      id: number
++      kind: 'ccSwitchProviders'
++      app: CcSwitchApp
++      scope: 'shared' | 'client'
++      dbPath?: string
++    }
++  | { id: number; kind: 'ccSwitchProvider'; route: CcSwitchRoute; dbPath?: string }
++  | { id: number; kind: 'ccSwitchSelection'; route: CcSwitchRoute; dbPath?: string }
++  | { id: number; kind: 'ccSwitchBoundRoute'; binding: CcSwitchRouteBinding; dbPath?: string }
+ 
+ export type ForeignSqliteReaderResponse =
+   | { id: number; ok: true; value: unknown }
+--- a/src/main/startup/quit/main-process-quit.ts
++++ b/src/main/startup/quit/main-process-quit.ts
+@@ -1,4 +1,5 @@
+ import { closeEnvironmentStore } from '../../../shared/remote-runtime/host-store/runtime-environment-store-worker-client'
++import { shutdownTavroTools } from '../../tavro-tools/tavro-tool-shutdown'
+ import { app, type Event } from 'electron'
+ import { shutdownPairedRuntimeBrowserClientHosts } from '../../browser/client-hosts/lifecycle/paired-runtime-browser-client-host-runtime'
+ import { closeAllPairedPortForwards } from '../../ports/paired-forwards/paired-port-forwards'
+@@ -138,6 +139,7 @@
+     void finishQuitTeardown({
+       teardowns: [
+         ...coreTeardowns,
++        { name: 'tavro-tools', promise: shutdownTavroTools() },
+         { name: 'code-workbench', promise: shutdownCodeServers() },
+         { name: 'install-park', promise: pendingServeSupervisorQuitCommit() }
+       ],
+--- a/src/main/tavro-tools/image-studio/image-api-store.test.ts
++++ b/src/main/tavro-tools/image-studio/image-api-store.test.ts
+@@ -5,10 +5,10 @@
+   setSecretStore,
+   _resetSecretStoreForTests
+ } from '../../../shared/secure-storage/secret-store'
+-import SyncDatabase from '../../sqlite/sync-database'
+-import { ImageApiStore } from './image-api-store'
++import { createToolDatabaseFixture } from '../tavro-tool-database.test-fixture'
++import { ImageApiStore, IMAGE_API_SCHEMA } from './image-api-store'
+ import { ImageStudio } from './image-studio'
+-import { ImageStudioStore } from './image-studio-store'
++import { ImageStudioStore, IMAGE_STUDIO_SCHEMA } from './image-studio-store'
+ import { runApiStudioImage } from './image-api-transport'
+ 
+ afterEach(_resetSecretStoreForTests)
+@@ -39,43 +39,54 @@
+   credential: { kind: 'manual' as const }
+ }
+ 
+-test('API profile round-trip seals secrets, preserves blank edits, rejects stale changes and changed destinations', () => {
++test('API profile round-trip seals secrets, preserves blank edits, rejects stale changes and changed destinations', async () => {
+   encryptedStore()
+-  const db = new SyncDatabase(':memory:')
++  const fixture = await createToolDatabaseFixture(`${IMAGE_STUDIO_SCHEMA};${IMAGE_API_SCHEMA}`)
++  const { db, inspection } = fixture
+   try {
+     const store = new ImageApiStore(db, () => {
+       throw new Error('not used')
+     })
+-    const first = store.save({ ...fields, key: 'private-fixture-credential' })
+-    expect(JSON.stringify(store.list())).not.toContain('private-fixture')
+-    const row = db.prepare('SELECT * FROM image_api_profiles').get()!
++    const first = await store.save({ ...fields, key: 'private-fixture-credential' })
++    expect(JSON.stringify(await store.list())).not.toContain('private-fixture')
++    const row = inspection.prepare('SELECT * FROM image_api_profiles').get()!
+     expect(Buffer.from(row.sealed_key as Uint8Array).includes(Buffer.from('private-fixture'))).toBe(
+       false
+     )
+-    const second = store.save({ ...first, name: 'Renamed' })
+-    expect(store.resolve(second).key).toBe('private-fixture-credential')
+-    expect(() => store.resolve(first)).toThrow('已变更')
+-    expect(() => store.save({ ...first, name: 'Stale' })).toThrow('已变更')
+-    expect(() => store.save({ ...second, baseUrl: 'https://another.example.test/v1' })).toThrow(
+-      '重新输入密钥'
++    const second = await store.save({ ...first, name: 'Renamed' })
++    expect((await store.resolve(second)).key).toBe('private-fixture-credential')
++    await expect(store.resolve(first)).rejects.toThrow('已变更')
++    await expect(store.save({ ...first, name: 'Stale' })).rejects.toThrow('已变更')
++    await expect(
++      store.save({ ...second, baseUrl: 'https://another.example.test/v1' })
++    ).rejects.toThrow('重新输入密钥')
++    await expect(store.save({ ...second, model: 'private-fixture-credential' })).rejects.toThrow(
++      '密钥字段'
+     )
+-    expect(() => store.save({ ...second, model: 'private-fixture-credential' })).toThrow('密钥字段')
+-    store.remove(second)
+-    expect(store.list()).toEqual([])
+-    expect(() => store.resolve(second)).toThrow('已删除')
++    const concurrent = await Promise.allSettled([
++      store.save({ ...second, name: 'One editor' }),
++      store.save({ ...second, name: 'Another editor' })
++    ])
++    expect(concurrent.map((result) => result.status).sort()).toEqual(['fulfilled', 'rejected'])
++    const [latest] = await store.list()
++    expect(['One editor', 'Another editor']).toContain(latest.name)
++    await store.remove(latest)
++    expect(await store.list()).toEqual([])
++    await expect(store.resolve(second)).rejects.toThrow('已删除')
+   } finally {
+-    db.close()
++    await fixture.close()
+   }
+ })
+ 
+ test('API batches freeze their source, persist bytes, and deduplicate a repeated submission', async () => {
+   encryptedStore()
+-  const db = new SyncDatabase(':memory:')
++  const fixture = await createToolDatabaseFixture(`${IMAGE_STUDIO_SCHEMA};${IMAGE_API_SCHEMA}`)
++  const { db } = fixture
+   try {
+     const apis = new ImageApiStore(db, () => {
+       throw new Error('not used')
+     })
+-    const profile = apis.save({ ...fields, key: 'private-fixture-credential' })
++    const profile = await apis.save({ ...fields, key: 'private-fixture-credential' })
+     const receipts = new ImageStudioStore(db)
+     const requests: string[] = []
+     const studio = new ImageStudio(receipts, '', {
+@@ -88,8 +99,8 @@
+       run: async () => {
+         throw new Error('not used')
+       },
+-      resolveApi: (ref) => {
+-        const config = apis.resolve(ref)
++      resolveApi: async (ref) => {
++        const config = await apis.resolve(ref)
+         return {
+           name: `${config.name} · ${config.model}`,
+           run: (prompt, signal) =>
+@@ -102,7 +113,7 @@
+                   n: 1
+                 })
+                 if (requests.length === 1) {
+-                  apis.save({
++                  await apis.save({
+                     ...profile,
+                     baseUrl: 'https://edited.example.test/v1',
+                     key: 'different-fixture-key'
+@@ -132,25 +143,28 @@
+       apiProfile: { id: profile.id, revision: profile.revision },
+       rotateOnQuota: false
+     }
+-    studio.start(input)
+-    await vi.waitFor(() => expect(receipts.get(input.id)?.state).toBe('completed'))
++    await studio.start(input)
++    await vi.waitFor(async () => expect((await receipts.get(input.id))?.state).toBe('completed'))
+     expect(requests).toEqual([
+       'https://images.example.test/v1/images/generations',
+       'https://images.example.test/v1/images/generations'
+     ])
+-    expect(studio.start(input).images).toHaveLength(2)
++    expect((await studio.start(input)).images).toHaveLength(2)
+     expect(requests).toHaveLength(2)
+-    expect(() => studio.start({ ...input, count: 3 })).toThrow('其他生图要求')
++    await expect(studio.start({ ...input, count: 3 })).rejects.toThrow('其他生图要求')
+     expect(() => imageStudioStartInput.parse({ ...input, accountIds: ['account'] })).toThrow()
+-    const image = receipts.get(input.id)!.images[0]
+-    expect(receipts.file(input.id, image.id, image.sha256).bytes.byteLength).toBe(image.bytes)
++    const image = (await receipts.get(input.id))!.images[0]
++    expect((await receipts.file(input.id, image.id, image.sha256)).bytes.byteLength).toBe(
++      image.bytes
++    )
+   } finally {
+-    db.close()
++    await fixture.close()
+   }
+ })
+ 
+-test('CC Switch references never copy keys and refuse a changed endpoint identity', () => {
+-  const db = new SyncDatabase(':memory:')
++test('CC Switch references never copy keys and refuse a changed endpoint identity', async () => {
++  const fixture = await createToolDatabaseFixture(`${IMAGE_STUDIO_SCHEMA};${IMAGE_API_SCHEMA}`)
++  const { db, inspection } = fixture
+   let identity = 'before'
+   const credential = {
+     kind: 'cc-switch' as const,
+@@ -173,12 +187,14 @@
+       endpointIdentity: identity,
+       reasoningLevels: []
+     }))
+-    const profile = store.save({ ...fields, baseUrl: '', credential })
+-    expect(db.prepare('SELECT sealed_key FROM image_api_profiles').get()?.sealed_key).toBeNull()
+-    expect(store.resolve(profile).key).toBe('ccs-fixture-key')
++    const profile = await store.save({ ...fields, baseUrl: '', credential })
++    expect(
++      inspection.prepare('SELECT sealed_key FROM image_api_profiles').get()?.sealed_key
++    ).toBeNull()
++    expect((await store.resolve(profile)).key).toBe('ccs-fixture-key')
+     identity = 'after'
+-    expect(() => store.resolve(profile)).toThrow('接口已变更')
++    await expect(store.resolve(profile)).rejects.toThrow('接口已变更')
+   } finally {
+-    db.close()
++    await fixture.close()
+   }
+ })
+--- a/src/main/tavro-tools/image-studio/image-api-store.ts
++++ b/src/main/tavro-tools/image-studio/image-api-store.ts
+@@ -9,33 +9,34 @@
+ } from '../../../shared/tavro-tools/image-api-contract'
+ import { getSecretStore } from '../../../shared/secure-storage/secret-store'
+ import type { ResolvedCcSwitchProvider } from '../../cc-switch/cc-switch-provider'
+-import type SyncDatabase from '../../sqlite/sync-database'
++import type { ToolDatabasePort } from '../tavro-tool-database-protocol'
+ import { imageApiEndpoint, type ImageApiConfig } from './image-api-transport'
+ 
+ type CcCredential = Extract<ImageApiCredential, { kind: 'cc-switch' }>
+-type ResolveCredential = (credential: CcCredential) => ResolvedCcSwitchProvider
++type ResolveCredential = (
++  credential: CcCredential
++) => ResolvedCcSwitchProvider | Promise<ResolvedCcSwitchProvider>
++
++export const IMAGE_API_SCHEMA = `CREATE TABLE IF NOT EXISTS image_api_profiles (
++  id TEXT PRIMARY KEY, profile TEXT NOT NULL, sealed_key BLOB, endpoint_identity TEXT
++)`
+ 
+ export class ImageApiStore {
+   constructor(
+-    private readonly db: SyncDatabase,
++    private readonly db: ToolDatabasePort,
+     private readonly resolveCredential: ResolveCredential
+-  ) {
+-    db.exec(`CREATE TABLE IF NOT EXISTS image_api_profiles (
+-      id TEXT PRIMARY KEY, profile TEXT NOT NULL, sealed_key BLOB, endpoint_identity TEXT
+-    )`)
++  ) {}
++
++  async list(): Promise<ImageApiProfile[]> {
++    return (await this.db.all('SELECT profile FROM image_api_profiles ORDER BY rowid')).map((row) =>
++      imageApiProfileSchema.parse(JSON.parse(String(row.profile)))
++    )
+   }
+ 
+-  list(): ImageApiProfile[] {
+-    return this.db
+-      .prepare('SELECT profile FROM image_api_profiles ORDER BY rowid')
+-      .all()
+-      .map((row) => imageApiProfileSchema.parse(JSON.parse(String(row.profile))))
+-  }
+-
+-  save(raw: ImageApiProfileInput): ImageApiProfile {
++  async save(raw: ImageApiProfileInput): Promise<ImageApiProfile> {
+     const input = imageApiProfileInput.parse(raw)
+     const { id = randomUUID(), revision, key, ...fields } = input
+-    const prior = this.db.prepare('SELECT * FROM image_api_profiles WHERE id = ?').get(id)
++    const prior = await this.db.get('SELECT * FROM image_api_profiles WHERE id = ?', [id])
+     const previous = prior && imageApiProfileSchema.parse(JSON.parse(String(prior.profile)))
+     if (input.id && (!previous || revision !== previous.revision)) {
+       throw new Error('API 配置已变更或删除，请刷新后重试。')
+@@ -48,7 +49,7 @@
+       if (key) {
+         throw new Error('引用 CC Switch 时无需另填密钥。')
+       }
+-      const resolved = this.resolveCredential(fields.credential)
++      const resolved = await this.resolveCredential(fields.credential)
+       if (resolved.protocol === 'anthropic') {
+         throw new Error('此来源为 Anthropic 接口，不能用于 Images API。')
+       }
+@@ -86,23 +87,47 @@
+       throw new Error('请将密钥只填在密钥字段。')
+     }
+     const profile = imageApiProfileSchema.parse({ ...fields, baseUrl, id, revision: randomUUID() })
+-    this.db
+-      .prepare(`INSERT INTO image_api_profiles (id, profile, sealed_key, endpoint_identity) VALUES (?, ?, ?, ?)
+-      ON CONFLICT(id) DO UPDATE SET profile = excluded.profile, sealed_key = excluded.sealed_key, endpoint_identity = excluded.endpoint_identity`)
+-      .run(id, JSON.stringify(profile), sealedKey, endpointIdentity)
++    await this.db.write([
++      prior
++        ? {
++            sql: 'UPDATE image_api_profiles SET profile = ?, sealed_key = ?, endpoint_identity = ? WHERE id = ? AND profile = ?',
++            parameters: [
++              JSON.stringify(profile),
++              sealedKey,
++              endpointIdentity,
++              id,
++              String(prior.profile)
++            ],
++            requireChanges: 1,
++            conflict: 'API 配置已变更或删除，请刷新后重试。'
++          }
++        : {
++            sql: 'INSERT INTO image_api_profiles (id, profile, sealed_key, endpoint_identity) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO NOTHING',
++            parameters: [id, JSON.stringify(profile), sealedKey, endpointIdentity],
++            requireChanges: 1,
++            conflict: 'API 配置已变更或删除，请刷新后重试。'
++          }
++    ])
+     return profile
+   }
+ 
+-  remove(ref: ImageApiProfileRef): void {
+-    this.readRow(ref)
+-    this.db.prepare('DELETE FROM image_api_profiles WHERE id = ?').run(ref.id)
++  async remove(ref: ImageApiProfileRef): Promise<void> {
++    const { row } = await this.readRow(ref)
++    await this.db.write([
++      {
++        sql: 'DELETE FROM image_api_profiles WHERE id = ? AND profile = ?',
++        parameters: [ref.id, String(row.profile)],
++        requireChanges: 1,
++        conflict: 'API 配置已变更或删除，请刷新后重试。'
++      }
++    ])
+   }
+ 
+-  resolve(ref: ImageApiProfileRef): ImageApiConfig {
+-    const { row, profile } = this.readRow(ref)
++  async resolve(ref: ImageApiProfileRef): Promise<ImageApiConfig> {
++    const { row, profile } = await this.readRow(ref)
+     let key: string
+     if (profile.credential.kind === 'cc-switch') {
+-      const resolved = this.resolveCredential(profile.credential)
++      const resolved = await this.resolveCredential(profile.credential)
+       if (
+         resolved.endpointIdentity !== row.endpoint_identity ||
+         resolved.baseURL !== profile.baseUrl
+@@ -125,8 +150,8 @@
+     }
+   }
+ 
+-  private readRow(ref: ImageApiProfileRef) {
+-    const row = this.db.prepare('SELECT * FROM image_api_profiles WHERE id = ?').get(ref.id)
++  private async readRow(ref: ImageApiProfileRef) {
++    const row = await this.db.get('SELECT * FROM image_api_profiles WHERE id = ?', [ref.id])
+     if (!row) {
+       throw new Error('所选生图 API 配置已删除。')
+     }
+--- a/src/main/tavro-tools/image-studio/image-studio-accounts.test.ts
++++ b/src/main/tavro-tools/image-studio/image-studio-accounts.test.ts
+@@ -1,10 +1,10 @@
+ import { expect, test } from 'vitest'
+ import type { CodexRateLimitAccountsState } from '../../../shared/agent-accounts/managed-account-types'
+-import SyncDatabase from '../../sqlite/sync-database'
++import { createToolDatabaseFixture } from '../tavro-tool-database.test-fixture'
+ import { readStudioAccount } from './codex-image-account'
+ import { studioCodexAccounts } from './image-studio-accounts'
+ import { ImageStudio } from './image-studio'
+-import { ImageStudioStore } from './image-studio-store'
++import { ImageStudioStore, IMAGE_STUDIO_SCHEMA } from './image-studio-store'
+ 
+ function systemState(email = 'plus@example.test'): CodexRateLimitAccountsState {
+   return {
+@@ -20,7 +20,7 @@
+   }
+ }
+ 
+-test('system login selection is tied to its identity and API keys are not subscription accounts', () => {
++test('system login selection is tied to its identity and API keys are not subscription accounts', async () => {
+   const original = systemState()
+   const [account] = studioCodexAccounts(original)
+   expect(account).toMatchObject({ email: 'plus@example.test', source: 'system' })
+@@ -42,7 +42,8 @@
+ })
+ 
+ test('a changed client login fails an old selection without dispatching to the new account', async () => {
+-  const db = new SyncDatabase(':memory:')
++  const fixture = await createToolDatabaseFixture(IMAGE_STUDIO_SCHEMA)
++  const { db } = fixture
+   let state = systemState()
+   let dispatched = false
+   try {
+@@ -61,18 +62,18 @@
+     })
+     const [selected] = await studio.accounts()
+     state = systemState('another@example.test')
+-    studio.start({
++    await studio.start({
+       id: '80e7330a-a224-4daa-91b3-04d2f27d701a',
+       accountIds: [selected.id],
+       count: 1,
+       prompt: 'image',
+       rotateOnQuota: false
+     })
+-    await expect.poll(() => studio.list()[0].state).toBe('failed')
+-    expect(studio.list()[0].attempts).toEqual([])
++    await expect.poll(async () => (await studio.list())[0].state).toBe('failed')
++    expect((await studio.list())[0].attempts).toEqual([])
+     expect(dispatched).toBe(false)
+   } finally {
+-    db.close()
++    await fixture.close()
+   }
+ })
+ 
+--- /dev/null
++++ b/src/main/tavro-tools/image-studio/image-studio-api-sources.ts
+@@ -0,0 +1,61 @@
++import type { ImageApiFormat } from '../../../shared/tavro-tools/image-api-contract'
++import type { CcSwitchRoute } from '../../../shared/cc-switch/cc-switch-types'
++import type { ResolvedCcSwitchProvider } from '../../cc-switch/cc-switch-provider'
++import type { MainHttpClient } from '../../network/http-client'
++import type { ImageApiStore } from './image-api-store'
++import { runApiStudioImage } from './image-api-transport'
++import type { ImageStudioPorts } from './image-studio-sources'
++
++export function inferDefaultImageFormat(baseUrl: string, model: string): ImageApiFormat {
++  const lowerUrl = baseUrl.toLowerCase()
++  const lowerModel = model.toLowerCase()
++  if (lowerUrl.includes('generativelanguage.googleapis.com')) {
++    return lowerModel.includes('imagen') ? 'gemini-imagen' : 'gemini-generate'
++  }
++  if (lowerModel.startsWith('gpt-image')) {
++    return 'gpt-image'
++  }
++  if (lowerModel.includes('gemini') && lowerModel.includes('image')) {
++    return 'openai-chat-image'
++  }
++  return 'openai-compatible'
++}
++
++export function createStudioApiSources(
++  apis: ImageApiStore,
++  fetch: MainHttpClient['fetch'],
++  resolveProvider: (route: CcSwitchRoute) => Promise<ResolvedCcSwitchProvider>
++): Pick<ImageStudioPorts, 'resolveApi' | 'resolveCcSwitch'> {
++  return {
++    resolveApi: async (ref, model) => {
++      const saved = await apis.resolve(ref)
++      const config = { ...saved, model: model ?? saved.model }
++      return {
++        name: `${config.name} · ${config.model}`,
++        run: (prompt, signal, options) => runApiStudioImage(fetch, config, prompt, signal, options)
++      }
++    },
++    resolveCcSwitch: async (source, model) => {
++      if (source.credential.kind !== 'cc-switch') {
++        throw new Error('不支持的 API 渠道凭据类型。')
++      }
++      const effectiveModel = model ?? source.credential.model
++      const resolved = await resolveProvider({
++        app: source.credential.app,
++        providerId: source.credential.providerId,
++        model: effectiveModel
++      })
++      const config = {
++        name: source.name,
++        model: effectiveModel,
++        format: source.format ?? inferDefaultImageFormat(resolved.baseURL, effectiveModel),
++        baseUrl: resolved.baseURL,
++        key: resolved.key
++      }
++      return {
++        name: `${config.name} · ${config.model}`,
++        run: (prompt, signal, options) => runApiStudioImage(fetch, config, prompt, signal, options)
++      }
++    }
++  }
++}
+--- a/src/main/tavro-tools/image-studio/image-studio-sources.ts
++++ b/src/main/tavro-tools/image-studio/image-studio-sources.ts
+@@ -28,8 +28,11 @@
+ }
+ 
+ export type ImageStudioPorts = {
+-  resolveApi?: (ref: ImageApiProfileRef, model?: string) => ImageSource
+-  resolveCcSwitch?: (source: StudioCcSwitchSource, model?: string) => ImageSource
++  resolveApi?: (ref: ImageApiProfileRef, model?: string) => ImageSource | Promise<ImageSource>
++  resolveCcSwitch?: (
++    source: StudioCcSwitchSource,
++    model?: string
++  ) => ImageSource | Promise<ImageSource>
+   listAccounts: () => Promise<CodexRateLimitAccountsState>
+   listAntigravityAccounts?: () => Promise<ImageStudioAccount[]>
+   probe: (account: StudioCodexAccount, cwd: string) => Promise<ImageStudioAccount>
+--- a/src/main/tavro-tools/image-studio/image-studio-store.test.ts
++++ b/src/main/tavro-tools/image-studio/image-studio-store.test.ts
+@@ -1,12 +1,13 @@
+ import { Buffer } from 'node:buffer'
+ import { expect, test, vi } from 'vitest'
+ import type { ImageStudioJob } from '../../../shared/tavro-tools/image-studio-contract'
+-import SyncDatabase from '../../sqlite/sync-database'
++import { createToolDatabaseFixture } from '../tavro-tool-database.test-fixture'
+ import { ImageStudio } from './image-studio'
+-import { ImageStudioStore } from './image-studio-store'
+-
+-test('image bytes and their receipt commit together and a later byte change fails validation', () => {
+-  const db = new SyncDatabase(':memory:')
++import { ImageStudioStore, IMAGE_STUDIO_SCHEMA } from './image-studio-store'
++
++test('image bytes and their receipt commit together and a later byte change fails validation', async () => {
++  const fixture = await createToolDatabaseFixture(IMAGE_STUDIO_SCHEMA)
++  const { db, inspection } = fixture
+   try {
+     const store = new ImageStudioStore(db)
+     const job: ImageStudioJob = {
+@@ -24,27 +25,94 @@
+       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aM/0AAAAASUVORK5CYII=',
+       'base64'
+     )
+-    store.save(job)
+-    const [receipt] = store.saveImage(
+-      { ...job, state: 'completed' },
+-      { state: 'completed', mime: 'image/png', bytes: png },
+-      'free'
++    await store.save(job)
++    inspection.exec(
++      "CREATE TRIGGER refuse_receipt BEFORE UPDATE ON image_jobs BEGIN SELECT RAISE(ABORT, 'receipt refused'); END"
++    )
++    await expect(
++      store.saveImage(
++        { ...job, state: 'completed' },
++        { state: 'completed', mime: 'image/png', bytes: png },
++        'free'
++      )
++    ).rejects.toThrow('receipt refused')
++    expect(inspection.prepare('SELECT COUNT(*) AS count FROM image_files').get()?.count).toBe(0)
++    expect((await store.get(job.id))?.state).toBe('running')
++    inspection.exec('DROP TRIGGER refuse_receipt')
++    const [receipt] = (
++      await store.saveImage(
++        { ...job, state: 'completed' },
++        { state: 'completed', mime: 'image/png', bytes: png },
++        'free'
++      )
+     ).images
+-    expect(store.get(job.id)?.state).toBe('completed')
+-    expect(Buffer.from(store.file(job.id, receipt.id, receipt.sha256).bytes)).toEqual(png)
+-    db.prepare('UPDATE image_files SET content = ? WHERE job_id = ? AND id = ?').run(
+-      Buffer.alloc(png.length),
+-      job.id,
+-      receipt.id
+-    )
+-    expect(() => store.file(job.id, receipt.id, receipt.sha256)).toThrow('与生图回执不一致')
+-  } finally {
+-    db.close()
++    expect((await store.get(job.id))?.state).toBe('completed')
++    expect(Buffer.from((await store.file(job.id, receipt.id, receipt.sha256)).bytes)).toEqual(png)
++    inspection
++      .prepare('UPDATE image_files SET content = ? WHERE job_id = ? AND id = ?')
++      .run(Buffer.alloc(png.length), job.id, receipt.id)
++    await expect(store.file(job.id, receipt.id, receipt.sha256)).rejects.toThrow('与生图回执不一致')
++  } finally {
++    await fixture.close()
++  }
++})
++
++test('concurrent duplicate submissions run once and deletion waits for the active receipt', async () => {
++  const fixture = await createToolDatabaseFixture(IMAGE_STUDIO_SCHEMA)
++  const store = new ImageStudioStore(fixture.db)
++  const started = Promise.withResolvers<void>()
++  const result = Promise.withResolvers<{ state: 'cancelled' }>()
++  let calls = 0
++  const studio = new ImageStudio(store, '', {
++    listAccounts: async () => ({ accounts: [], activeAccountId: null }),
++    probe: async () => {
++      throw new Error('unused')
++    },
++    run: async () => {
++      throw new Error('unused')
++    },
++    resolveApi: async () => ({
++      name: 'fixture',
++      run: async (_prompt, signal) => {
++        calls++
++        signal.addEventListener('abort', () => result.resolve({ state: 'cancelled' }), {
++          once: true
++        })
++        started.resolve()
++        return result.promise
++      }
++    })
++  })
++  const input = {
++    id: 'cdad35e3-4e0c-4fe6-90c3-d8ce40b97fca',
++    prompt: 'fixture',
++    count: 1,
++    accountIds: [],
++    rotateOnQuota: false,
++    apiProfile: {
++      id: '7190fc73-7e0c-45a0-a5a4-862ab4b692ea',
++      revision: 'aa049ac2-8579-4dc4-9e27-8938f8fd40e8'
++    }
++  }
++  try {
++    await Promise.all([studio.start(input), studio.start(input)])
++    await started.promise
++    await studio.deleteJob(input.id)
++    expect(calls).toBe(1)
++    expect(await store.get(input.id)).toBeUndefined()
++    expect(
++      fixture.inspection.prepare('SELECT COUNT(*) AS count FROM image_files').get()?.count
++    ).toBe(0)
++  } finally {
++    result.resolve({ state: 'cancelled' })
++    await studio.shutdown()
++    await fixture.close()
+   }
+ })
+ 
+ test('image rotation advances after definite quota exhaustion and stops at an unknown result', async () => {
+-  const db = new SyncDatabase(':memory:')
++  const fixture = await createToolDatabaseFixture(IMAGE_STUDIO_SCHEMA)
++  const { db } = fixture
+   const id = '8b9ff06a-6f92-4444-89c7-94660b9e49c1'
+   const accounts = ['first', 'second', 'third'].map((name) => ({
+     id: name,
+@@ -69,30 +137,31 @@
+         return { state: account.id === 'first' ? 'quota' : 'unconfirmed' }
+       }
+     })
+-    studio.start({
++    await studio.start({
+       id,
+       prompt: '静物',
+       count: 2,
+       accountIds: accounts.map((account) => account.id),
+       rotateOnQuota: true
+     })
+-    await vi.waitFor(() => expect(store.get(id)?.state).toBe('unconfirmed'))
++    await vi.waitFor(async () => expect((await store.get(id))?.state).toBe('unconfirmed'))
+     expect(attempts).toEqual(['first', 'second'])
+-    expect(store.get(id)?.attempts.map((attempt) => attempt.state)).toEqual([
++    expect((await store.get(id))?.attempts.map((attempt) => attempt.state)).toEqual([
+       'quota',
+       'unconfirmed'
+     ])
+-    expect(store.get(id)?.images).toEqual([])
+-    const recordedIds = store.get(id)?.attempts.map((attempt) => attempt.id)
++    expect((await store.get(id))?.images).toEqual([])
++    const recordedIds = (await store.get(id))?.attempts.map((attempt) => attempt.id)
+     expect(new Set(recordedIds).size).toBe(2)
+-    expect(store.get(id)?.attempts.map((attempt) => attempt.id)).toEqual(recordedIds)
+-  } finally {
+-    db.close()
+-  }
+-})
+-
+-test('legacy attempt identities survive reloads and receipt updates', () => {
+-  const db = new SyncDatabase(':memory:')
++    expect((await store.get(id))?.attempts.map((attempt) => attempt.id)).toEqual(recordedIds)
++  } finally {
++    await fixture.close()
++  }
++})
++
++test('legacy attempt identities survive reloads and receipt updates', async () => {
++  const fixture = await createToolDatabaseFixture(IMAGE_STUDIO_SCHEMA)
++  const { db, inspection } = fixture
+   const id = 'a64cd06a-6f92-4444-89c7-94660b9e49c1'
+   try {
+     const store = new ImageStudioStore(db)
+@@ -110,24 +179,23 @@
+         { accountName: 'same account', state: 'failed' }
+       ]
+     }
+-    db.prepare('INSERT INTO image_jobs (id, created_at, body) VALUES (?, ?, ?)').run(
+-      id,
+-      legacy.createdAt,
+-      JSON.stringify(legacy)
+-    )
+-    const recorded = store.get(id)!
++    inspection
++      .prepare('INSERT INTO image_jobs (id, created_at, body) VALUES (?, ?, ?)')
++      .run(id, legacy.createdAt, JSON.stringify(legacy))
++    const recorded = (await store.get(id))!
+     const expected = [`${id}:attempt:1`, `${id}:attempt:2`]
+     expect(recorded.attempts.map((attempt) => attempt.id)).toEqual(expected)
+-    expect(store.list()[0]?.attempts.map((attempt) => attempt.id)).toEqual(expected)
+-    store.save({ ...recorded, error: 'Recorded failure detail' })
+-    expect(store.get(id)?.attempts.map((attempt) => attempt.id)).toEqual(expected)
+-  } finally {
+-    db.close()
+-  }
+-})
+-
+-test('a persisted submission keeps its model and rejects reuse with another model', () => {
+-  const db = new SyncDatabase(':memory:')
++    expect((await store.list())[0]?.attempts.map((attempt) => attempt.id)).toEqual(expected)
++    await store.save({ ...recorded, error: 'Recorded failure detail' })
++    expect((await store.get(id))?.attempts.map((attempt) => attempt.id)).toEqual(expected)
++  } finally {
++    await fixture.close()
++  }
++})
++
++test('a persisted submission keeps its model and rejects reuse with another model', async () => {
++  const fixture = await createToolDatabaseFixture(IMAGE_STUDIO_SCHEMA)
++  const { db } = fixture
+   const input = {
+     id: 'c68af06a-6f92-4444-89c7-94660b9e49c1',
+     prompt: '静物',
+@@ -141,7 +209,7 @@
+     rotateOnQuota: false
+   }
+   try {
+-    new ImageStudioStore(db).save({
++    await new ImageStudioStore(db).save({
+       ...input,
+       createdAt: '2026-11-29T00:00:00.000Z',
+       state: 'failed',
+@@ -158,12 +226,12 @@
+         throw new Error('A persisted submission must not run again')
+       }
+     })
+-    expect(studio.list()[0]?.model).toBe('vendor/custom-image-model')
+-    expect(studio.start(input).state).toBe('failed')
+-    expect(() => studio.start({ ...input, model: 'another-image-model' })).toThrow(
++    expect((await studio.list())[0]?.model).toBe('vendor/custom-image-model')
++    expect((await studio.start(input)).state).toBe('failed')
++    await expect(studio.start({ ...input, model: 'another-image-model' })).rejects.toThrow(
+       '此提交已用于其他生图要求。'
+     )
+   } finally {
+-    db.close()
+-  }
+-})
++    await fixture.close()
++  }
++})
+--- a/src/main/tavro-tools/image-studio/image-studio-store.ts
++++ b/src/main/tavro-tools/image-studio/image-studio-store.ts
+@@ -4,50 +4,50 @@
+   type ImageStudioJob,
+   type StudioImageBytes
+ } from '../../../shared/tavro-tools/image-studio-contract'
+-import type SyncDatabase from '../../sqlite/sync-database'
++import type { ToolDatabasePort } from '../tavro-tool-database-protocol'
+ import { contentSHA256 } from '../tavro-tool-files'
+ import type { ImageRunResult } from './codex-image-run'
+ 
+ const EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' } as const
+ 
+-export class ImageStudioStore {
+-  constructor(private readonly db: SyncDatabase) {
+-    this.db.exec(`
++export const IMAGE_STUDIO_SCHEMA = `
+       CREATE TABLE IF NOT EXISTS image_jobs (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, body TEXT NOT NULL);
+       CREATE INDEX IF NOT EXISTS image_jobs_recent ON image_jobs (created_at DESC);
+       CREATE TABLE IF NOT EXISTS image_files (
+         job_id TEXT NOT NULL, id TEXT NOT NULL, content BLOB NOT NULL, PRIMARY KEY (job_id, id),
+         FOREIGN KEY (job_id) REFERENCES image_jobs(id)
+       );
+-    `)
++    `
++
++export class ImageStudioStore {
++  constructor(private readonly db: ToolDatabasePort) {}
++
++  async list(): Promise<ImageStudioJob[]> {
++    return (
++      await this.db.all('SELECT body FROM image_jobs ORDER BY created_at DESC, id DESC LIMIT 100')
++    ).map((row) => imageStudioJobSchema.parse(JSON.parse(String(row.body))))
+   }
+ 
+-  list(): ImageStudioJob[] {
+-    return this.db
+-      .prepare('SELECT body FROM image_jobs ORDER BY created_at DESC, id DESC LIMIT 100')
+-      .all()
+-      .map((row) => imageStudioJobSchema.parse(JSON.parse(String(row.body))))
+-  }
+-
+-  get(id: string): ImageStudioJob | undefined {
+-    const row = this.db.prepare('SELECT body FROM image_jobs WHERE id = ?').get(id)
++  async get(id: string): Promise<ImageStudioJob | undefined> {
++    const row = await this.db.get('SELECT body FROM image_jobs WHERE id = ?', [id])
+     return row ? imageStudioJobSchema.parse(JSON.parse(String(row.body))) : undefined
+   }
+ 
+-  save(job: ImageStudioJob): void {
+-    this.db
+-      .prepare(
+-        `INSERT INTO image_jobs (id, created_at, body) VALUES (?, ?, ?)
+-      ON CONFLICT(id) DO UPDATE SET body = excluded.body`
+-      )
+-      .run(job.id, job.createdAt, JSON.stringify(job))
++  async save(job: ImageStudioJob): Promise<void> {
++    await this.db.write([
++      {
++        sql: `INSERT INTO image_jobs (id, created_at, body) VALUES (?, ?, ?)
++      ON CONFLICT(id) DO UPDATE SET body = excluded.body`,
++        parameters: [job.id, job.createdAt, JSON.stringify(job)]
++      }
++    ])
+   }
+ 
+-  saveImage(
++  async saveImage(
+     job: ImageStudioJob,
+     image: Extract<ImageRunResult, { state: 'completed' }>,
+     accountName: string
+-  ): ImageStudioJob {
++  ): Promise<ImageStudioJob> {
+     const { mime, bytes } = image
+     const id = randomUUID()
+     const next = {
+@@ -64,29 +64,30 @@
+         }
+       ]
+     }
+-    this.db.exec('BEGIN IMMEDIATE')
+-    try {
+-      this.db
+-        .prepare('INSERT INTO image_files (job_id, id, content) VALUES (?, ?, ?)')
+-        .run(job.id, id, bytes)
+-      this.save(next)
+-      this.db.exec('COMMIT')
+-      return next
+-    } catch (error) {
+-      this.db.exec('ROLLBACK')
+-      throw error
+-    }
++    await this.db.write([
++      {
++        sql: 'INSERT INTO image_files (job_id, id, content) VALUES (?, ?, ?)',
++        parameters: [job.id, id, bytes]
++      },
++      {
++        sql: 'UPDATE image_jobs SET body = ? WHERE id = ?',
++        parameters: [JSON.stringify(next), job.id],
++        requireChanges: 1
++      }
++    ])
++    return next
+   }
+ 
+-  file(jobId: string, imageId: string, revision: string): StudioImageBytes {
+-    const image = this.get(jobId)?.images.find(
++  async file(jobId: string, imageId: string, revision: string): Promise<StudioImageBytes> {
++    const image = (await this.get(jobId))?.images.find(
+       (entry) => entry.id === imageId && entry.sha256 === revision
+     )
+     const row =
+       image &&
+-      this.db
+-        .prepare('SELECT content FROM image_files WHERE job_id = ? AND id = ?')
+-        .get(jobId, imageId)
++      (await this.db.get('SELECT content FROM image_files WHERE job_id = ? AND id = ?', [
++        jobId,
++        imageId
++      ]))
+     if (
+       !image ||
+       !(row?.content instanceof Uint8Array) ||
+@@ -98,15 +99,10 @@
+     return { mime: image.mime, bytes: row.content }
+   }
+ 
+-  removeJob(jobId: string): void {
+-    this.db.exec('BEGIN IMMEDIATE')
+-    try {
+-      this.db.prepare('DELETE FROM image_files WHERE job_id = ?').run(jobId)
+-      this.db.prepare('DELETE FROM image_jobs WHERE id = ?').run(jobId)
+-      this.db.exec('COMMIT')
+-    } catch (error) {
+-      this.db.exec('ROLLBACK')
+-      throw error
+-    }
++  async removeJob(jobId: string): Promise<void> {
++    await this.db.write([
++      { sql: 'DELETE FROM image_files WHERE job_id = ?', parameters: [jobId] },
++      { sql: 'DELETE FROM image_jobs WHERE id = ?', parameters: [jobId] }
++    ])
+   }
+ }
+--- /dev/null
++++ b/src/main/tavro-tools/image-studio/image-studio-submission.ts
+@@ -0,0 +1,40 @@
++import { isDeepStrictEqual } from 'node:util'
++import type {
++  ImageStudioJob,
++  ImageStudioStartInput
++} from '../../../shared/tavro-tools/image-studio-contract'
++
++export function assertSameStudioSubmission(
++  previous: ImageStudioJob,
++  input: Omit<ImageStudioStartInput, 'referenceImages'> & { referenceImageCount?: number }
++): void {
++  const {
++    id,
++    accountIds,
++    prompt,
++    count,
++    rotateOnQuota,
++    apiProfile,
++    ccSwitchSource,
++    model,
++    aspectRatio,
++    quality,
++    referenceImageCount
++  } = previous
++  const priorInput = {
++    id,
++    accountIds,
++    prompt,
++    count,
++    rotateOnQuota,
++    ...(apiProfile ? { apiProfile } : {}),
++    ...(ccSwitchSource ? { ccSwitchSource } : {}),
++    ...(model ? { model } : {}),
++    ...(aspectRatio ? { aspectRatio } : {}),
++    ...(quality ? { quality } : {}),
++    ...(referenceImageCount ? { referenceImageCount } : {})
++  }
++  if (!isDeepStrictEqual(priorInput, input)) {
++    throw new Error('此提交已用于其他生图要求。')
++  }
++}
+--- a/src/main/tavro-tools/image-studio/image-studio.ts
++++ b/src/main/tavro-tools/image-studio/image-studio.ts
+@@ -1,5 +1,4 @@
+ import { randomUUID } from 'node:crypto'
+-import { isDeepStrictEqual } from 'node:util'
+ import type {
+   ImageStudioAccount,
+   ImageStudioJob,
+@@ -18,6 +17,8 @@
+   type ImageStudioPorts
+ } from './image-studio-sources'
+ import type { ImageStudioStore } from './image-studio-store'
++import { assertSameStudioSubmission } from './image-studio-submission'
++import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
+ 
+ export type { ImageSource, ImageSourceRunOptions }
+ 
+@@ -27,19 +28,26 @@
+ }
+ 
+ export class ImageStudio {
+-  private active: { id: string; controller: AbortController } | undefined
++  private active: { id: string; controller: AbortController; done: Promise<void> } | undefined
+   private readonly pendingQueue: QueuedJobEntry[] = []
+   private probing: Promise<ImageStudioAccount[]> | undefined
++  private readonly commands = new Map<string, Promise<void>>()
++  private readonly ready: Promise<void>
++  private stopping = false
+ 
+   constructor(
+     private readonly store: ImageStudioStore,
+     private readonly cwd: string,
+     private readonly ports: ImageStudioPorts
+   ) {
+-    for (const job of store.list()) {
++    this.ready = this.recover()
++  }
++
++  private async recover(): Promise<void> {
++    for (const job of await this.store.list()) {
+       if (job.state === 'running' || job.state === 'queued') {
+         const state = job.state === 'running' ? 'unconfirmed' : 'cancelled'
+-        this.store.save({
++        await this.store.save({
+           ...job,
+           state,
+           attempts: job.attempts.map((attempt) =>
+@@ -54,11 +62,17 @@
+     }
+   }
+ 
+-  list(): ImageStudioJob[] {
++  async list(): Promise<ImageStudioJob[]> {
++    await this.ready
+     return this.store.list()
+   }
+ 
+-  accounts(): Promise<ImageStudioAccount[]> {
++  whenReady(): Promise<void> {
++    return this.ready
++  }
++
++  async accounts(): Promise<ImageStudioAccount[]> {
++    await this.ready
+     this.probing ??= this.probeAccounts().finally(() => {
+       this.probing = undefined
+     })
+@@ -79,8 +93,18 @@
+     return [...output, ...agyAccounts]
+   }
+ 
+-  start(raw: ImageStudioStartInput): ImageStudioJob {
++  start(raw: ImageStudioStartInput): Promise<ImageStudioJob> {
+     const input = imageStudioStartInput.parse(raw)
++    return runKeyedSerializedOperation(this.commands, input.id, async () => {
++      await this.ready
++      if (this.stopping) {
++        throw new Error('生图服务正在关闭。')
++      }
++      return this.enqueue(input)
++    })
++  }
++
++  private async enqueue(input: ImageStudioStartInput): Promise<ImageStudioJob> {
+     const { referenceImages, ...persistedFields } = input
+     const normalizedFields = {
+       ...persistedFields,
+@@ -88,37 +112,9 @@
+         ? { referenceImageCount: referenceImages.length }
+         : {})
+     }
+-    const previous = this.store.get(input.id)
++    const previous = await this.store.get(input.id)
+     if (previous) {
+-      const {
+-        id,
+-        accountIds,
+-        prompt,
+-        count,
+-        rotateOnQuota,
+-        apiProfile,
+-        ccSwitchSource,
+-        model,
+-        aspectRatio,
+-        quality,
+-        referenceImageCount
+-      } = previous
+-      const priorInput = {
+-        id,
+-        accountIds,
+-        prompt,
+-        count,
+-        rotateOnQuota,
+-        ...(apiProfile ? { apiProfile } : {}),
+-        ...(ccSwitchSource ? { ccSwitchSource } : {}),
+-        ...(model ? { model } : {}),
+-        ...(aspectRatio ? { aspectRatio } : {}),
+-        ...(quality ? { quality } : {}),
+-        ...(referenceImageCount ? { referenceImageCount } : {})
+-      }
+-      if (!isDeepStrictEqual(priorInput, normalizedFields)) {
+-        throw new Error('此提交已用于其他生图要求。')
+-      }
++      assertSameStudioSubmission(previous, normalizedFields)
+       return previous
+     }
+ 
+@@ -129,34 +125,29 @@
+       images: [],
+       attempts: []
+     }
+-    this.store.save(job)
++    await this.store.save(job)
+     this.pendingQueue.push({ job, referenceImages })
+     this.drainQueue()
+     return job
+   }
+ 
+   private drainQueue(): void {
+-    if (this.active || this.pendingQueue.length === 0) {
++    if (this.stopping || this.active || this.pendingQueue.length === 0) {
+       return
+     }
+     const next = this.pendingQueue.shift()!
+-    const current = this.store.get(next.job.id)
+-    if (!current || current.state === 'cancelled') {
+-      this.drainQueue()
+-      return
+-    }
++    const current = next.job
+     const controller = new AbortController()
+-    this.active = { id: current.id, controller }
+-    void this.run(current, controller.signal, next.referenceImages)
+-      .catch((error: unknown) => {
+-        const last = this.store.get(current.id) ?? current
++    const done = this.run(current, controller.signal, next.referenceImages)
++      .catch(async (error: unknown) => {
++        const last = (await this.store.get(current.id)) ?? current
+         const state =
+           last.state === 'running'
+             ? 'unconfirmed'
+             : controller.signal.aborted
+               ? 'cancelled'
+               : 'failed'
+-        this.store.save({
++        await this.store.save({
+           ...last,
+           state,
+           error: imageFailureDetail(error),
+@@ -172,9 +163,18 @@
+       .catch((error: unknown) => {
+         console.error('[image-studio] Could not record job status:', imageFailureDetail(error))
+       })
+-  }
+-
+-  cancel(id: string): void {
++    this.active = { id: current.id, controller, done }
++  }
++
++  cancel(id: string): Promise<void> {
++    if (this.active?.id === id) {
++      this.active.controller.abort()
++    }
++    return runKeyedSerializedOperation(this.commands, id, () => this.cancelQueued(id))
++  }
++
++  private async cancelQueued(id: string): Promise<void> {
++    await this.ready
+     if (this.active?.id === id) {
+       this.active.controller.abort()
+       return
+@@ -182,24 +182,38 @@
+     const queuedIdx = this.pendingQueue.findIndex((entry) => entry.job.id === id)
+     if (queuedIdx !== -1) {
+       this.pendingQueue.splice(queuedIdx, 1)
+-      const job = this.store.get(id)
++      const job = await this.store.get(id)
+       if (job && job.state === 'queued') {
+-        this.store.save({ ...job, state: 'cancelled' })
+-      }
+-    }
+-  }
+-
+-  deleteJob(id: string): void {
+-    this.cancel(id)
+-    this.store.removeJob(id)
+-  }
+-
+-  shutdown(): void {
+-    this.pendingQueue.length = 0
++        await this.store.save({ ...job, state: 'cancelled' })
++      }
++    }
++  }
++
++  deleteJob(id: string): Promise<void> {
++    if (this.active?.id === id) {
++      this.active.controller.abort()
++    }
++    return runKeyedSerializedOperation(this.commands, id, async () => {
++      await this.cancelQueued(id)
++      if (this.active?.id === id) {
++        await this.active.done
++      }
++      await this.store.removeJob(id)
++    })
++  }
++
++  async shutdown(): Promise<void> {
++    this.stopping = true
+     this.active?.controller.abort()
+-  }
+-
+-  file(jobId: string, imageId: string, revision: string): StudioImageBytes {
++    await this.ready
++    await Promise.all(this.commands.values())
++    for (const entry of this.pendingQueue.splice(0)) {
++      await this.store.save({ ...entry.job, state: 'cancelled' })
++    }
++    await this.active?.done
++  }
++
++  file(jobId: string, imageId: string, revision: string): Promise<StudioImageBytes> {
+     return this.store.file(jobId, imageId, revision)
+   }
+ 
+@@ -214,12 +228,12 @@
+       if (!this.ports.resolveApi) {
+         throw new Error('生图 API 服务不可用。')
+       }
+-      sources = [this.ports.resolveApi(job.apiProfile, job.model)]
++      sources = [await this.ports.resolveApi(job.apiProfile, job.model)]
+     } else if (job.ccSwitchSource) {
+       if (!this.ports.resolveCcSwitch) {
+         throw new Error('已配置 API 渠道服务不可用。')
+       }
+-      sources = [this.ports.resolveCcSwitch(job.ccSwitchSource, job.model)]
++      sources = [await this.ports.resolveCcSwitch(job.ccSwitchSource, job.model)]
+     } else {
+       sources = await resolveStudioAccountSources(this.ports, job.accountIds, job.model)
+     }
+@@ -234,7 +248,7 @@
+       let result: ImageRunResult | undefined
+       do {
+         if (signal.aborted) {
+-          this.store.save({ ...job, state: 'cancelled' })
++          await this.store.save({ ...job, state: 'cancelled' })
+           return
+         }
+         const accountName = source.name
+@@ -244,7 +258,8 @@
+           state: 'running',
+           attempts: [...job.attempts, { id: attemptId, accountName, state: 'running' }]
+         }
+-        this.store.save(job)
++        await this.store.save(job)
++        signal.throwIfAborted()
+         result = await source.run(job.prompt, signal, runOptions)
+         const detail = result.state === 'completed' ? undefined : result.detail
+         job = {
+@@ -256,23 +271,27 @@
+         }
+         if (result.state === 'completed') {
+           job = { ...job, state: job.images.length + 1 === job.count ? 'completed' : 'queued' }
+-          job = this.store.saveImage(job, result, accountName)
++          job = await this.store.saveImage(job, result, accountName)
+           if (job.state === 'completed') {
+             return
+           }
+         } else if (result.state !== 'quota') {
+-          this.store.save({ ...job, state: result.state, error: detail })
++          await this.store.save({ ...job, state: result.state, error: detail })
+           return
+         } else if (!job.rotateOnQuota || signal.aborted) {
+-          this.store.save({ ...job, state: signal.aborted ? 'cancelled' : 'paused', error: detail })
++          await this.store.save({
++            ...job,
++            state: signal.aborted ? 'cancelled' : 'paused',
++            error: detail
++          })
+           return
+         } else {
+           job = { ...job, state: 'queued' }
+-          this.store.save(job)
++          await this.store.save(job)
+         }
+       } while (result.state === 'completed')
+     }
+-    this.store.save({
++    await this.store.save({
+       ...job,
+       state: 'paused',
+       error: '所选账号的额度均已用尽，已生成的图片已保留。'
+--- /dev/null
++++ b/src/main/tavro-tools/tavro-tool-database-protocol.ts
+@@ -0,0 +1,26 @@
++import type { SQLInputValue, SQLOutputValue } from 'node:sqlite'
++
++export type ToolDatabaseRow = Record<string, SQLOutputValue>
++export type ToolDatabaseStatement = {
++  sql: string
++  parameters?: SQLInputValue[]
++  requireChanges?: number
++  conflict?: string
++}
++export type ToolDatabaseRequest = {
++  id: number
++  profileDirectory: string
++  filename: string
++  schema: string
++  operation: 'all' | 'write'
++  statements: ToolDatabaseStatement[]
++}
++export type ToolDatabaseResponse =
++  | { id: number; ok: true; rows: ToolDatabaseRow[] }
++  | { id: number; ok: false; error: string }
++
++export type ToolDatabasePort = {
++  all(sql: string, parameters?: SQLInputValue[]): Promise<ToolDatabaseRow[]>
++  get(sql: string, parameters?: SQLInputValue[]): Promise<ToolDatabaseRow | undefined>
++  write(statements: ToolDatabaseStatement[]): Promise<void>
++}
+--- /dev/null
++++ b/src/main/tavro-tools/tavro-tool-database-worker-entry.ts
+@@ -0,0 +1,115 @@
++import { parentPort } from 'node:worker_threads'
++import { chmod } from 'node:fs/promises'
++import { join } from 'node:path'
++import SyncDatabase from '../sqlite/sync-database'
++import { withProfileStateWriteTransaction } from '../persistence/profile-state/database/profile-state-write-transaction'
++import { assertRegularToolFile, privateToolDirectory } from './tavro-tool-files'
++import type { ToolDatabaseRequest, ToolDatabaseResponse } from './tavro-tool-database-protocol'
++import { installWorkerSendLedger } from '../worker-threads/worker-send-ledger'
++
++installWorkerSendLedger('tavro-tool-database')
++const opened = new Map<string, SyncDatabase>()
++const schemas = new WeakMap<SyncDatabase, Set<string>>()
++
++async function database(request: ToolDatabaseRequest): Promise<SyncDatabase> {
++  if (!['image-studio.sqlite', 'chat-translation.sqlite'].includes(request.filename)) {
++    throw new Error('Unsupported tool database.')
++  }
++  const root = await privateToolDirectory(join(request.profileDirectory, 'tavro-tools'))
++  const path = join(root, request.filename)
++  const current = opened.get(path)
++  if (current) {
++    return current
++  }
++  await Promise.all(
++    ['', '-wal', '-shm', '-journal'].map((suffix) => assertRegularToolFile(path + suffix, true))
++  )
++  const db = new SyncDatabase(path)
++  try {
++    await chmod(path, 0o600)
++    db.exec(
++      'PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA synchronous = FULL; PRAGMA trusted_schema = OFF'
++    )
++    opened.set(path, db)
++    return db
++  } catch (error) {
++    db.close()
++    throw error
++  }
++}
++
++async function handle(request: ToolDatabaseRequest): Promise<ToolDatabaseResponse> {
++  try {
++    if (request.statements.length > 64) {
++      throw new Error('Tool database batch exceeds its limit.')
++    }
++    const db = await database(request)
++    let initialized = schemas.get(db)
++    if (!initialized) {
++      initialized = new Set()
++      schemas.set(db, initialized)
++    }
++    if (!initialized.has(request.schema)) {
++      db.exec(request.schema)
++      initialized.add(request.schema)
++    }
++    if (request.operation === 'all') {
++      if (request.statements.length !== 1) {
++        throw new Error('Tool database read requires one query.')
++      }
++      const statement = request.statements[0]
++      return {
++        id: request.id,
++        ok: true,
++        rows: db.prepare(statement.sql).all(...(statement.parameters ?? []))
++      }
++    }
++    if (request.operation !== 'write') {
++      throw new Error('Unknown tool database operation.')
++    }
++    withProfileStateWriteTransaction(db, () => {
++      for (const statement of request.statements) {
++        const result = db.prepare(statement.sql).run(...(statement.parameters ?? []))
++        if (
++          statement.requireChanges !== undefined &&
++          Number(result.changes) !== statement.requireChanges
++        ) {
++          throw new Error(statement.conflict ?? 'Tool database write precondition changed.')
++        }
++      }
++    })
++    return { id: request.id, ok: true, rows: [] }
++  } catch (error) {
++    return {
++      id: request.id,
++      ok: false,
++      error: error instanceof Error ? error.message : String(error)
++    }
++  }
++}
++
++if (!parentPort) {
++  throw new Error('Tool database worker requires a parent port.')
++}
++const port = parentPort
++let tail = Promise.resolve()
++port.on('message', (request: ToolDatabaseRequest) => {
++  tail = tail.then(async () => {
++    const response = await handle(request)
++    try {
++      port.postMessage(response)
++    } catch {
++      port.postMessage({
++        id: request.id,
++        ok: false,
++        error: 'Tool database completion could not be serialized.'
++      })
++    }
++  })
++})
++port.on('close', () => {
++  for (const db of opened.values()) {
++    db.close()
++  }
++  opened.clear()
++})
+--- /dev/null
++++ b/src/main/tavro-tools/tavro-tool-database.test-fixture.ts
+@@ -0,0 +1,47 @@
++import { build } from 'esbuild'
++import { mkdtemp, rm } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join, resolve } from 'node:path'
++import SyncDatabase from '../sqlite/sync-database'
++import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
++import { ToolDatabase } from './tavro-tool-db'
++
++export async function createToolDatabaseFixture(schema: string, filename = 'image-studio.sqlite') {
++  const directory = await mkdtemp(join(tmpdir(), 'tavro-tools-worker-'))
++  const entry = join(directory, 'worker.cjs')
++  let db: ToolDatabase | undefined
++  let inspection: SyncDatabase | undefined
++  try {
++    await build({
++      entryPoints: [resolve('src/main/tavro-tools/tavro-tool-database-worker-entry.ts')],
++      outfile: entry,
++      bundle: true,
++      platform: 'node',
++      format: 'cjs',
++      logLevel: 'silent'
++    })
++    db = new ToolDatabase(directory, filename, schema, () =>
++      spawnWorkerThread(entry, { name: 'tavro-tool-database' })
++    )
++    await db.all('SELECT 1')
++    inspection = new SyncDatabase(join(directory, 'tavro-tools', filename))
++    const opened = { db, inspection }
++    return {
++      ...opened,
++      directory,
++      async close() {
++        try {
++          await opened.db.close()
++        } finally {
++          opened.inspection.close()
++          await rm(directory, { recursive: true, force: true })
++        }
++      }
++    }
++  } catch (error) {
++    await db?.close()
++    inspection?.close()
++    await rm(directory, { recursive: true, force: true })
++    throw error
++  }
++}
+--- a/src/main/tavro-tools/tavro-tool-db.ts
++++ b/src/main/tavro-tools/tavro-tool-db.ts
+@@ -1,26 +1,129 @@
+-import { chmod } from 'node:fs/promises'
+ import { join } from 'node:path'
+-import SyncDatabase from '../sqlite/sync-database'
+-import { assertRegularToolFile, privateToolDirectory } from './tavro-tool-files'
++import type { SQLInputValue } from 'node:sqlite'
++import { WorkerThreadRequestQueue } from '../worker-threads/worker-thread-request-queue'
++import {
++  currentWorkerEntryLayout,
++  resolveWorkerThreadEntryPath
++} from '../worker-threads/worker-thread-entry-path'
++import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
++import type { WorkerThreadFactory } from '../worker-threads/worker-thread-transport'
++import type {
++  ToolDatabasePort,
++  ToolDatabaseRequest,
++  ToolDatabaseResponse,
++  ToolDatabaseStatement
++} from './tavro-tool-database-protocol'
+ 
+-export async function openToolDatabase(
+-  inProfile: string,
+-  filename: string
+-): Promise<{ db: SyncDatabase; path: string; root: string }> {
+-  const root = await privateToolDirectory(join(inProfile, 'tavro-tools'))
+-  const path = join(root, filename)
+-  await Promise.all(
+-    ['', '-wal', '-shm', '-journal'].map((suffix) => assertRegularToolFile(path + suffix, true))
+-  )
+-  const db = new SyncDatabase(path)
+-  try {
+-    await chmod(path, 0o600)
+-    db.exec(
+-      'PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA synchronous = FULL; PRAGMA trusted_schema = OFF'
++const OPERATION_TIMEOUT_MS = 30_000
++const MAX_QUEUED_CALLS = 64
++const MAX_PENDING_BYTES = 64 * 1024 * 1024
++
++export class ToolDatabase implements ToolDatabasePort {
++  private readonly queue: WorkerThreadRequestQueue<ToolDatabaseRequest, ToolDatabaseResponse>
++  private pendingBytes = 0
++  private readonly pending = new Set<Promise<unknown>>()
++  private closing = false
++
++  constructor(
++    private readonly profileDirectory: string,
++    private readonly filename: string,
++    private readonly schema: string,
++    factory: WorkerThreadFactory = () =>
++      spawnWorkerThread(
++        resolveWorkerThreadEntryPath(
++          currentWorkerEntryLayout(__dirname),
++          'tavro-tool-database-worker-entry.js'
++        ),
++        { name: 'tavro-tool-database' }
++      )
++  ) {
++    this.queue = new WorkerThreadRequestQueue({
++      factory,
++      idleTeardownMs: 60_000,
++      maxConsecutiveDeaths: 2,
++      awaitRetirement: true,
++      queueCap: {
++        maxQueuedCalls: MAX_QUEUED_CALLS,
++        describeFull: () => 'Tool database queue is full.'
++      },
++      createUnavailableError: (message) => new Error(`Tool database unavailable: ${message}`),
++      describeTimeout: (ms) => `Tool database did not confirm completion within ${ms}ms.`,
++      describeExit: (code) =>
++        `Tool database worker exited (${code}); completion was not confirmed.`,
++      describeCrashLoop: (error) => `Tool database worker failed repeatedly: ${error}`,
++      onUnavailable: (error) => console.warn('[tavro-tools] Database worker unavailable:', error)
++    })
++  }
++
++  all(sql: string, parameters: SQLInputValue[] = []) {
++    return this.call('all', [{ sql, parameters }])
++  }
++
++  async get(sql: string, parameters: SQLInputValue[] = []) {
++    return (await this.all(sql, parameters))[0]
++  }
++
++  async write(statements: ToolDatabaseStatement[]): Promise<void> {
++    await this.call('write', statements)
++  }
++
++  private async call(operation: 'all' | 'write', statements: ToolDatabaseStatement[]) {
++    if (this.closing) {
++      throw new Error('Tool database is closing.')
++    }
++    const bytes = statements.reduce(
++      (total, statement) =>
++        total +
++        Buffer.byteLength(statement.sql) +
++        (statement.parameters ?? []).reduce<number>(
++          (size, value) =>
++            size +
++            (typeof value === 'string'
++              ? Buffer.byteLength(value)
++              : ArrayBuffer.isView(value)
++                ? value.byteLength
++                : 8),
++          0
++        ),
++      0
+     )
+-    return { db, path, root }
+-  } catch (error) {
+-    db.close()
+-    throw error
++    if (this.pendingBytes + bytes > MAX_PENDING_BYTES) {
++      throw new Error('Tool database pending data exceeds its limit.')
++    }
++    this.pendingBytes += bytes
++    const promise = this.queue.dispatch(
++      (id) => ({
++        id,
++        operation,
++        statements,
++        profileDirectory: this.profileDirectory,
++        filename: this.filename,
++        schema: this.schema
++      }),
++      OPERATION_TIMEOUT_MS
++    )
++    this.pending.add(promise)
++    try {
++      const response = await promise
++      if (!response.ok) {
++        throw new Error(response.error)
++      }
++      return response.rows
++    } finally {
++      this.pendingBytes -= bytes
++      this.pending.delete(promise)
++    }
++  }
++
++  async close(): Promise<void> {
++    this.closing = true
++    await Promise.allSettled(this.pending)
++    this.queue.dispose()
++    await this.queue.retired()
+   }
+ }
++
++export function openToolDatabase(inProfile: string, filename: string, schema: string) {
++  const root = join(inProfile, 'tavro-tools')
++  return { db: new ToolDatabase(inProfile, filename, schema), path: join(root, filename), root }
++}
+--- a/src/main/tavro-tools/tavro-tool-ipc.ts
++++ b/src/main/tavro-tools/tavro-tool-ipc.ts
+@@ -17,6 +17,7 @@
+ import { writeClipboardPng } from '../window/clipboard/clipboard-formats'
+ import { openToolDatabase } from './tavro-tool-db'
+ import { privateToolDirectory } from './tavro-tool-files'
++import { assertTavroToolAdmission, registerTavroToolShutdown } from './tavro-tool-shutdown'
+ import { probeStudioAccount } from './image-studio/codex-image-account'
+ import { runCodexStudioImage } from './image-studio/codex-image-run'
+ import {
+@@ -24,18 +25,23 @@
+   runAntigravityStudioImage
+ } from './image-studio/antigravity-image-run'
+ import { ImageStudio } from './image-studio/image-studio'
+-import { ImageStudioStore } from './image-studio/image-studio-store'
++import { ImageStudioStore, IMAGE_STUDIO_SCHEMA } from './image-studio/image-studio-store'
+ import { RustKnowledgeRuntime } from './knowledge/rust-knowledge-runtime'
+ import {
+   imageApiProfileInput,
+   imageApiProfileRef,
+-  type ImageApiFormat,
+   type ImageApiProviders
+ } from '../../shared/tavro-tools/image-api-contract'
+-import { ImageApiStore } from './image-studio/image-api-store'
+-import { runApiStudioImage } from './image-studio/image-api-transport'
++import { ImageApiStore, IMAGE_API_SCHEMA } from './image-studio/image-api-store'
++import {
++  createStudioApiSources,
++  inferDefaultImageFormat
++} from './image-studio/image-studio-api-sources'
+ import { getMainHttpClient } from '../network/http-client'
+-import { listCcSwitchProviders, resolveCcSwitchProvider } from '../cc-switch/cc-switch-provider'
++import {
++  listCcSwitchProvidersOffMain,
++  resolveCcSwitchProviderOffMain
++} from '../cc-switch/cc-switch-route-worker-client'
+ import {
+   autoImportLegacyKnowledgeIfEmpty,
+   discoverLegacyKnowledgeCandidates
+@@ -60,26 +66,12 @@
+   invoke: (event: IpcMainInvokeEvent, args: unknown) => unknown
+ ): void {
+   ipcMain.handle(`tavroTools:${channel}`, (event, args: unknown) => {
++    assertTavroToolAdmission()
+     if (!isTrustedUIRenderer(event.sender) || event.senderFrame !== event.sender.mainFrame) {
+       throw new Error('此工具仅在 Tavro 桌面工作区可用。')
+     }
+     return invoke(event, args)
+   })
+-}
+-
+-function inferDefaultImageFormat(baseUrl: string, model: string): ImageApiFormat {
+-  const lowerUrl = baseUrl.toLowerCase()
+-  const lowerModel = model.toLowerCase()
+-  if (lowerUrl.includes('generativelanguage.googleapis.com')) {
+-    return lowerModel.includes('imagen') ? 'gemini-imagen' : 'gemini-generate'
+-  }
+-  if (lowerModel.startsWith('gpt-image')) {
+-    return 'gpt-image'
+-  }
+-  if (lowerModel.includes('gemini') && lowerModel.includes('image')) {
+-    return 'openai-chat-image'
+-  }
+-  return 'openai-compatible'
+ }
+ 
+ export function registerTavroToolHandlers(
+@@ -88,7 +80,9 @@
+   getSettings: () => GlobalSettings
+ ): void {
+   let openingKnowledge: Promise<{ runtime: RustKnowledgeRuntime; path: string }> | undefined
+-  let openingStudio: Promise<{ studio: ImageStudio; apis: ImageApiStore }> | undefined
++  let openingStudio:
++    | Promise<{ studio: ImageStudio; apis: ImageApiStore; close: () => Promise<void> }>
++    | undefined
+   const knowledge = async (): Promise<{ runtime: RustKnowledgeRuntime; path: string }> => {
+     if (openingKnowledge) {
+       const existing = await openingKnowledge
+@@ -121,48 +115,26 @@
+     return created
+   }
+   const studio = () =>
+-    (openingStudio ??= openToolDatabase(profileDirectory, 'image-studio.sqlite')
+-      .then(({ db, root }) => {
++    (openingStudio ??= Promise.resolve(
++      openToolDatabase(
++        profileDirectory,
++        'image-studio.sqlite',
++        `${IMAGE_STUDIO_SCHEMA};${IMAGE_API_SCHEMA}`
++      )
++    )
++      .then(async ({ db, root }) => {
+         const apis = new ImageApiStore(db, ({ kind: _kind, ...route }) =>
+-          resolveCcSwitchProvider(route)
++          resolveCcSwitchProviderOffMain(route)
+         )
+-        return {
++        const opened = {
+           apis,
++          close: () => db.close(),
+           studio: new ImageStudio(new ImageStudioStore(db), root, {
+-            resolveApi: (ref, model) => {
+-              const saved = apis.resolve(ref)
+-              const config = { ...saved, model: model ?? saved.model }
+-              return {
+-                name: `${config.name} · ${config.model}`,
+-                run: (prompt, signal, options) =>
+-                  runApiStudioImage(getMainHttpClient().fetch, config, prompt, signal, options)
+-              }
+-            },
+-            resolveCcSwitch: (source, model) => {
+-              if (source.credential.kind !== 'cc-switch') {
+-                throw new Error('不支持的 API 渠道凭据类型。')
+-              }
+-              const effectiveModel = model ?? source.credential.model
+-              const resolved = resolveCcSwitchProvider({
+-                app: source.credential.app,
+-                providerId: source.credential.providerId,
+-                model: effectiveModel
+-              })
+-              const format =
+-                source.format ?? inferDefaultImageFormat(resolved.baseURL, effectiveModel)
+-              const config = {
+-                name: source.name,
+-                model: effectiveModel,
+-                format,
+-                baseUrl: resolved.baseURL,
+-                key: resolved.key
+-              }
+-              return {
+-                name: `${config.name} · ${config.model}`,
+-                run: (prompt, signal, options) =>
+-                  runApiStudioImage(getMainHttpClient().fetch, config, prompt, signal, options)
+-              }
+-            },
++            ...createStudioApiSources(
++              apis,
++              getMainHttpClient().fetch,
++              resolveCcSwitchProviderOffMain
++            ),
+             listAccounts: () => codexAccounts.listAccounts(),
+             listAntigravityAccounts: () => listAntigravityStudioAccounts(),
+             probe: (account, cwd) => probeStudioAccount(account, getSettings(), cwd),
+@@ -170,20 +142,30 @@
+             runAntigravity: (input) => runAntigravityStudioImage(input)
+           })
+         }
++        try {
++          await opened.studio.whenReady()
++          return opened
++        } catch (error) {
++          await db.close()
++          throw error
++        }
+       })
+       .catch((error: unknown) => {
+         openingStudio = undefined
+         throw error
+       }))
+-  app.on('will-quit', () => {
+-    void openingKnowledge?.then(
+-      ({ runtime }) => runtime.close(),
+-      () => {}
+-    )
+-    void openingStudio?.then(
+-      ({ studio }) => studio.shutdown(),
+-      () => {}
+-    )
++  registerTavroToolShutdown('studio', async () => {
++    const opened = await openingStudio
++    if (opened) {
++      try {
++        await opened.studio.shutdown()
++      } finally {
++        await opened.close()
++      }
++    }
++  })
++  registerTavroToolShutdown('knowledge', async () => {
++    await (await openingKnowledge)?.runtime.close()
+   })
+ 
+   handle('knowledgeSearch', async (_event, raw) =>
+@@ -229,17 +211,21 @@
+   handle('imageApiDelete', async (_event, raw) =>
+     (await studio()).apis.remove(imageApiProfileRef.parse(raw))
+   )
+-  handle('imageApiProviders', (): ImageApiProviders => {
++  handle('imageApiProviders', async (): Promise<ImageApiProviders> => {
+     const providers: ImageApiProviders['providers'] = []
+     let error: string | undefined
+     for (const app of ['codex', 'claude'] as const) {
+       try {
+-        for (const provider of listCcSwitchProviders(app, undefined, 'client')) {
++        for (const provider of await listCcSwitchProvidersOffMain(app, 'client')) {
+           const model = provider.models[0]?.id
+           if (provider.authentication !== 'api' || provider.unavailableReason || !model) {
+             continue
+           }
+-          const resolved = resolveCcSwitchProvider({ app, providerId: provider.id, model })
++          const resolved = await resolveCcSwitchProviderOffMain({
++            app,
++            providerId: provider.id,
++            model
++          })
+           if (resolved.protocol === 'anthropic') {
+             continue
+           }
+@@ -274,7 +260,7 @@
+   })
+   handle('imageCopyToClipboard', async (_event, raw) => {
+     const { jobId, imageId, revision } = imageEntry.parse(raw)
+-    const { bytes } = (await studio()).studio.file(jobId, imageId, revision)
++    const { bytes } = await (await studio()).studio.file(jobId, imageId, revision)
+     const img = nativeImage.createFromBuffer(Buffer.from(bytes))
+     if (img.isEmpty()) {
+       throw new Error('无法解码图片到剪贴板。')
+@@ -283,7 +269,7 @@
+   })
+   handle('imageRevealInFinder', async (_event, raw) => {
+     const { jobId, imageId, revision } = imageEntry.parse(raw)
+-    const { bytes, mime } = (await studio()).studio.file(jobId, imageId, revision)
++    const { bytes, mime } = await (await studio()).studio.file(jobId, imageId, revision)
+     const ext = mime === 'image/jpeg' ? 'jpg' : mime === 'image/webp' ? 'webp' : 'png'
+     const dir = join(app.getPath('downloads'), 'Tavro-Images')
+     await mkdir(dir, { recursive: true })
+--- /dev/null
++++ b/src/main/tavro-tools/tavro-tool-shutdown.ts
+@@ -0,0 +1,26 @@
++const services = new Map<string, () => Promise<void>>()
++let closing: Promise<void> | undefined
++
++export function assertTavroToolAdmission(): void {
++  if (closing) {
++    throw new Error('Tavro tools are shutting down.')
++  }
++}
++
++export function registerTavroToolShutdown(name: string, stop: () => Promise<void>): void {
++  assertTavroToolAdmission()
++  services.set(name, stop)
++}
++
++export function shutdownTavroTools(): Promise<void> {
++  closing ??= Promise.resolve().then(async () => {
++    const results = await Promise.allSettled([...services.values()].map(async (stop) => stop()))
++    const errors = results
++      .filter((result) => result.status === 'rejected')
++      .map((result) => result.reason)
++    if (errors.length) {
++      throw new AggregateError(errors, 'Tavro tools could not confirm shutdown.')
++    }
++  })
++  return closing
++}
+--- a/src/main/tavro-tools/translation/chat-translation-service.test.ts
++++ b/src/main/tavro-tools/translation/chat-translation-service.test.ts
+@@ -4,9 +4,9 @@
+   agentSessionSendFields,
+   structuredAgentSessionSendBody
+ } from '../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+-import SyncDatabase from '../../sqlite/sync-database'
++import { createToolDatabaseFixture } from '../tavro-tool-database.test-fixture'
+ import { ChatTranslationService } from './chat-translation-service'
+-import { TranslationStore } from './translation-store'
++import { TranslationStore, TRANSLATION_SCHEMA } from './translation-store'
+ 
+ const original = '请检查 `git status`、[文件](./README.md) 和 [Image](tavro-image:fixture-1)。'
+ const translated = 'Check `git status`, [文件](./README.md) and [Image](tavro-image:fixture-1).'
+@@ -30,11 +30,12 @@
+ }
+ 
+ test('stream interruptions and changed placeholders cannot become a sendable or cached translation', async () => {
+-  const db = new SyncDatabase(':memory:')
++  const fixture = await createToolDatabaseFixture(TRANSLATION_SCHEMA, 'chat-translation.sqlite')
++  const { db } = fixture
+   try {
+     const store = new TranslationStore(db)
+-    store.setFlags({ outgoing: true, incoming: false })
+-    store.setSource({
++    await store.setFlags({ outgoing: true, incoming: false })
++    await store.setSource({
+       kind: 'cc-switch',
+       app: 'codex',
+       id: 'isolated-fixture',
+@@ -92,11 +93,11 @@
+     expect(calls).toBe(3)
+     expect(progress.every((text) => !text.includes('⟦'))).toBe(true)
+   } finally {
+-    db.close()
++    await fixture.close()
+   }
+ })
+ 
+-test('translation original is part of the send receipt but does not change provider echo identity', () => {
++test('translation original is part of the send receipt but does not change provider echo identity', async () => {
+   const plain = structuredAgentSessionSendBody(translated, [])
+   const sent = structuredAgentSessionSendBody(translated, [], [], original)
+   expect(agentSessionSendFields({ body: sent }).body.translationOriginal).toBe(original)
+@@ -105,3 +106,76 @@
+     agentSessionSendBodyFingerprint('session', plain)
+   )
+ })
++
++test('queued translation cancellation preserves earlier settings and shutdown drains active work', async () => {
++  const fixture = await createToolDatabaseFixture(TRANSLATION_SCHEMA, 'chat-translation.sqlite')
++  const store = new TranslationStore(fixture.db)
++  const resolving = Promise.withResolvers<void>()
++  const releaseSource = Promise.withResolvers<void>()
++  const fetching = Promise.withResolvers<void>()
++  const releaseFetch = Promise.withResolvers<void>()
++  let signal: AbortSignal | null | undefined
++  let resolutions = 0
++  const service = new ChatTranslationService(store, {
++    resolveCcSwitch: async () => {
++      if (++resolutions === 1) {
++        resolving.resolve()
++        await releaseSource.promise
++      }
++      return {
++        key: 'fixture',
++        baseUrl: 'https://api.deepseek.com',
++        protocol: 'deepseek',
++        model: 'fixture'
++      }
++    },
++    fetch: async (_url, init) => {
++      signal = init?.signal
++      fetching.resolve()
++      await releaseFetch.promise
++      signal?.throwIfAborted()
++      throw new Error('Cancelled fetch must not finish successfully')
++    }
++  })
++  try {
++    await Promise.all([service.setFlag('outgoing', true), service.setFlag('incoming', true)])
++    expect(await store.flags()).toEqual({ outgoing: true, incoming: true })
++    const source = {
++      kind: 'cc-switch' as const,
++      app: 'codex' as const,
++      id: 'fixture',
++      model: 'fixture'
++    }
++    const selection = service.selectSource(source)
++    await resolving.promise
++    const request = {
++      id: 'queued',
++      text: original,
++      direction: 'outgoing' as const,
++      progress: () => {}
++    }
++    const cancelled = expect(service.translate(request)).rejects.toThrow('翻译已取消')
++    service.cancel(request.id)
++    releaseSource.resolve()
++    await selection
++    await cancelled
++    expect((await store.state()).source).toEqual(source)
++    expect(resolutions).toBe(1)
++    const active = expect(service.translate({ ...request, id: 'active' })).rejects.toThrow(
++      '正在关闭'
++    )
++    await fetching.promise
++    const closing = service.shutdown()
++    expect(signal?.aborted).toBe(true)
++    await expect(service.setFlag('outgoing', false)).rejects.toThrow('正在关闭')
++    await expect(service.selectSource(null)).rejects.toThrow('正在关闭')
++    releaseFetch.resolve()
++    await active
++    await closing
++  } finally {
++    releaseSource.resolve()
++    releaseFetch.resolve()
++    await service.shutdown()
++    await fixture.close()
++  }
++})
+--- a/src/main/tavro-tools/translation/chat-translation-service.ts
++++ b/src/main/tavro-tools/translation/chat-translation-service.ts
+@@ -14,6 +14,7 @@
+ } from '../../../shared/tavro-tools/chat-translation-text'
+ import type { MainHttpClient } from '../../network/http-client'
+ import type { TranslationStore } from './translation-store'
++import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
+ import {
+   resolveTranslationProvider,
+   translateWithProvider,
+@@ -22,7 +23,12 @@
+ 
+ const TRANSLATION_TIMEOUT_MS = 180_000
+ const MAX_ACTIVE_TRANSLATIONS = 3
+-type Running = { direction: keyof TranslationFlags; controller: AbortController }
++type Running = {
++  direction: keyof TranslationFlags
++  controller: AbortController
++  admitted: boolean
++  done: Promise<void>
++}
+ type TranslationRequest = {
+   id: string
+   text: string
+@@ -32,6 +38,8 @@
+ 
+ export class ChatTranslationService {
+   private readonly active = new Map<string, Running>()
++  private readonly configuration = new Map<string, Promise<void>>()
++  private stopping = false
+ 
+   constructor(
+     readonly storage: TranslationStore,
+@@ -39,55 +47,119 @@
+       fetch: MainHttpClient['fetch']
+       resolveCcSwitch: (
+         source: Extract<TranslationSource, { kind: 'cc-switch' }>
+-      ) => TranslationProviderConfig
++      ) => TranslationProviderConfig | Promise<TranslationProviderConfig>
+     }
+   ) {}
+ 
+-  saveProfile(input: TranslationProfileInput): void {
+-    this.assertIdle()
+-    this.storage.saveProfile(input)
+-  }
+-
+-  selectSource(source: TranslationSource | null): void {
+-    this.assertIdle()
+-    if (source) {
+-      this.provider(source)
+-    }
+-    this.storage.setSource(source)
+-  }
+-
+-  setFlags(flags: TranslationFlags): void {
+-    this.storage.setFlags(flags)
++  saveProfile(input: TranslationProfileInput): Promise<void> {
++    return runKeyedSerializedOperation(this.configuration, 'settings', async () => {
++      this.assertIdle()
++      await this.storage.saveProfile(input)
++    })
++  }
++
++  selectSource(source: TranslationSource | null): Promise<void> {
++    return runKeyedSerializedOperation(this.configuration, 'settings', async () => {
++      this.assertIdle()
++      if (source) {
++        await this.provider(source)
++      }
++      await this.storage.setSource(source)
++    })
++  }
++
++  async setFlags(flags: TranslationFlags): Promise<void> {
++    await runKeyedSerializedOperation(this.configuration, 'settings', async () => {
++      this.assertRunning()
++      for (const task of this.active.values()) {
++        if (task.admitted && !flags[task.direction]) {
++          task.controller.abort(new Error('翻译已关闭。'))
++        }
++      }
++      await this.storage.setFlags(flags)
++    })
++  }
++
++  setFlag(direction: keyof TranslationFlags, enabled: boolean): Promise<void> {
++    return runKeyedSerializedOperation(this.configuration, 'settings', async () => {
++      this.assertRunning()
++      for (const task of this.active.values()) {
++        if (task.admitted && task.direction === direction && !enabled) {
++          task.controller.abort(new Error('翻译已关闭。'))
++        }
++      }
++      await this.storage.setFlags({ ...(await this.storage.flags()), [direction]: enabled })
++    })
++  }
++
++  async shutdown(): Promise<void> {
++    this.stopping = true
+     for (const task of this.active.values()) {
+-      if (!flags[task.direction]) {
+-        task.controller.abort(new Error('翻译已关闭。'))
+-      }
+-    }
++      task.controller.abort(new Error('翻译服务正在关闭。'))
++    }
++    await Promise.all([
++      ...this.configuration.values(),
++      ...[...this.active.values()].map((task) => task.done)
++    ])
+   }
+ 
+   cancel(id: string): void {
+     this.active.get(id)?.controller.abort(new Error('翻译已取消。'))
+   }
+ 
+-  async translate({
+-    id,
+-    text,
+-    direction,
+-    progress
+-  }: TranslationRequest): Promise<TranslationResult> {
++  async translate(request: TranslationRequest): Promise<TranslationResult> {
++    this.assertRunning()
++    const { id, direction } = request
++    if (this.active.has(id) || this.active.size >= MAX_ACTIVE_TRANSLATIONS) {
++      throw new Error('有翻译正在处理，请稍后重试。')
++    }
++    const done = Promise.withResolvers<void>()
++    const task: Running = {
++      direction,
++      controller: new AbortController(),
++      admitted: false,
++      done: done.promise
++    }
++    this.active.set(id, task)
++    try {
++      return await this.translateRequest(request, task)
++    } finally {
++      this.active.delete(id)
++      done.resolve()
++    }
++  }
++
++  private async translateRequest(
++    { text, direction, progress }: TranslationRequest,
++    task: Running
++  ): Promise<TranslationResult> {
+     const from = direction === 'outgoing' ? 'zh-CN' : 'en'
+     const to = direction === 'outgoing' ? 'en' : 'zh-CN'
+-    if (!this.storage.flags()[direction] || !needsTranslation(text, from, to)) {
++    if (!needsTranslation(text, from, to)) {
+       return { state: 'skipped' }
+     }
+-    const source = this.storage.source()
+-    if (!source) {
+-      throw new Error('请在聊天设置中选择翻译 API。')
+-    }
+-    if (this.active.has(id) || this.active.size >= MAX_ACTIVE_TRANSLATIONS) {
+-      throw new Error('有翻译正在处理，请稍后重试。')
+-    }
+-    const config = this.provider(source)
++    const { controller } = task
++    const admitted = await runKeyedSerializedOperation(this.configuration, 'settings', async () => {
++      this.assertRunning()
++      controller.signal.throwIfAborted()
++      const state = await this.storage.state()
++      controller.signal.throwIfAborted()
++      if (!state[direction]) {
++        return null
++      }
++      if (!state.source) {
++        throw new Error('请在聊天设置中选择翻译 API。')
++      }
++      const config = await this.provider(state.source)
++      controller.signal.throwIfAborted()
++      task.admitted = true
++      return { source: state.source, config }
++    })
++    if (!admitted) {
++      return { state: 'skipped' }
++    }
++    const { source, config } = admitted
++    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(TRANSLATION_TIMEOUT_MS)])
+     const cacheKey = createHash('sha256')
+       .update(
+         JSON.stringify([
+@@ -103,44 +175,46 @@
+         ])
+       )
+       .digest('hex')
+-    const cached = this.storage.getCached(cacheKey)
++    const cached = await this.storage.getCached(cacheKey)
++    signal.throwIfAborted()
+     if (cached !== undefined) {
+       return { state: 'translated', text: cached }
+     }
+-    const controller = new AbortController()
+-    this.active.set(id, { direction, controller })
+-    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(TRANSLATION_TIMEOUT_MS)])
+-    try {
+-      const protectedSpans = protectTranslation(text).values
+-      const result = await translateWithProvider(
+-        this.ports.fetch,
+-        config,
+-        translationPrompt(text, from, to),
+-        signal,
+-        (partial) => {
+-          progress(restorePartialTranslation(partial, protectedSpans))
+-        }
+-      )
+-      signal.throwIfAborted()
+-      const translated = restoreTranslation(result, protectedSpans)
+-      this.storage.cache(cacheKey, translated)
+-      return { state: 'translated', text: translated }
+-    } finally {
+-      this.active.delete(id)
++    const protectedSpans = protectTranslation(text).values
++    const result = await translateWithProvider(
++      this.ports.fetch,
++      config,
++      translationPrompt(text, from, to),
++      signal,
++      (partial) => {
++        progress(restorePartialTranslation(partial, protectedSpans))
++      }
++    )
++    signal.throwIfAborted()
++    const translated = restoreTranslation(result, protectedSpans)
++    await this.storage.cache(cacheKey, translated)
++    signal.throwIfAborted()
++    return { state: 'translated', text: translated }
++  }
++
++  private assertRunning(): void {
++    if (this.stopping) {
++      throw new Error('翻译服务正在关闭。')
+     }
+   }
+ 
+   private assertIdle(): void {
+-    if (this.active.size) {
++    this.assertRunning()
++    if ([...this.active.values()].some((task) => task.admitted)) {
+       throw new Error('翻译正在进行，结束后可更换 API。')
+     }
+   }
+ 
+-  private provider(source: TranslationSource) {
++  private async provider(source: TranslationSource) {
+     return resolveTranslationProvider(
+       source.kind === 'profile'
+-        ? this.storage.readProfile(source.id)
+-        : this.ports.resolveCcSwitch(source)
++        ? await this.storage.readProfile(source.id)
++        : await this.ports.resolveCcSwitch(source)
+     )
+   }
+ }
+--- a/src/main/tavro-tools/translation/translation-ipc.ts
++++ b/src/main/tavro-tools/translation/translation-ipc.ts
+@@ -11,14 +11,18 @@
+   type TranslationProviderOption,
+   type TranslationResult
+ } from '../../../shared/tavro-tools/chat-translation-contract'
+-import { listCcSwitchProviders, resolveCcSwitchProvider } from '../../cc-switch/cc-switch-provider'
++import {
++  listCcSwitchProvidersOffMain,
++  resolveCcSwitchProviderOffMain
++} from '../../cc-switch/cc-switch-route-worker-client'
+ import { isTrustedUIRenderer, sendToTrustedUIRenderer } from '../../ipc/ui'
+ import { getMainHttpClient } from '../../network/http-client'
+ import { openToolDatabase } from '../tavro-tool-db'
+ import { ChatTranslationService } from './chat-translation-service'
+ import { readCompletedTranslationReply } from './translation-journal-read'
+ import { translationProtocolForCcSwitch } from './translation-cc-switch-protocol'
+-import { TranslationStore } from './translation-store'
++import { TranslationStore, TRANSLATION_SCHEMA } from './translation-store'
++import { assertTavroToolAdmission, registerTavroToolShutdown } from '../tavro-tool-shutdown'
+ 
+ const flagRequest = lazyZodSchema(() =>
+   z.strictObject({
+@@ -32,6 +36,7 @@
+   invoke: (event: IpcMainInvokeEvent, args: unknown) => unknown
+ ): void {
+   ipcMain.handle(`nativeChatTranslation:${channel}`, (event, args) => {
++    assertTavroToolAdmission()
+     if (!isTrustedUIRenderer(event.sender) || event.senderFrame !== event.sender.mainFrame) {
+       throw new Error('翻译仅在 Tavro 桌面聊天中可用。')
+     }
+@@ -41,35 +46,47 @@
+ 
+ export function registerNativeChatTranslationHandlers(profileDirectory: string): void {
+   let opening: Promise<ChatTranslationService> | undefined
++  let closeDatabase: (() => Promise<void>) | undefined
+   const service = () =>
+-    (opening ??= openToolDatabase(profileDirectory, 'chat-translation.sqlite')
+-      .then(
+-        ({ db }) =>
+-          new ChatTranslationService(new TranslationStore(db), {
+-            fetch: (url, options) => getMainHttpClient().fetch(url, options),
+-            resolveCcSwitch: (source) => {
+-              const provider = resolveCcSwitchProvider({
+-                app: source.app,
+-                providerId: source.id,
+-                model: source.model
+-              })
+-              return {
+-                baseUrl: provider.baseURL,
+-                model: provider.model,
+-                key: provider.key,
+-                protocol: translationProtocolForCcSwitch(provider.baseURL, provider.protocol),
+-                bearer: provider.bearer
+-              }
++    (opening ??= Promise.resolve(
++      openToolDatabase(profileDirectory, 'chat-translation.sqlite', TRANSLATION_SCHEMA)
++    )
++      .then(({ db }) => {
++        closeDatabase = () => db.close()
++        return new ChatTranslationService(new TranslationStore(db), {
++          fetch: (url, options) => getMainHttpClient().fetch(url, options),
++          resolveCcSwitch: async (source) => {
++            const provider = await resolveCcSwitchProviderOffMain({
++              app: source.app,
++              providerId: source.id,
++              model: source.model
++            })
++            return {
++              baseUrl: provider.baseURL,
++              model: provider.model,
++              key: provider.key,
++              protocol: translationProtocolForCcSwitch(provider.baseURL, provider.protocol),
++              bearer: provider.bearer
+             }
+-          })
+-      )
++          }
++        })
++      })
+       .catch((error: unknown) => {
+         opening = undefined
+         throw error
+       }))
+ 
+-  const publish = (translation: ChatTranslationService) => {
+-    const state = translation.storage.state()
++  registerTavroToolShutdown('translation', async () => {
++    const translation = await opening
++    try {
++      await translation?.shutdown()
++    } finally {
++      await closeDatabase?.()
++    }
++  })
++
++  const publish = async (translation: ChatTranslationService) => {
++    const state = await translation.storage.state()
+     sendToTrustedUIRenderer('nativeChatTranslation:changed', state)
+     return state
+   }
+@@ -87,12 +104,12 @@
+   handle('setFlag', async (_event, raw) => {
+     const { direction, enabled } = flagRequest.parse(raw)
+     const translation = await service()
+-    translation.setFlags({ ...translation.storage.flags(), [direction]: enabled })
++    await translation.setFlag(direction, enabled)
+     return publish(translation)
+   })
+-  handle('providers', (_event, raw): TranslationProviderOption[] => {
++  handle('providers', async (_event, raw): Promise<TranslationProviderOption[]> => {
+     const app = z.enum(['codex', 'claude']).parse(raw)
+-    return listCcSwitchProviders(app, undefined, 'client')
++    return (await listCcSwitchProvidersOffMain(app, 'client'))
+       .filter(({ authentication }) => authentication !== 'official')
+       .map(({ id, name, models, unavailableReason }) => ({
+         app,
+@@ -104,12 +121,12 @@
+   })
+   handle('saveProfile', async (_event, raw) => {
+     const translation = await service()
+-    translation.saveProfile(translationProfileInput.parse(raw))
++    await translation.saveProfile(translationProfileInput.parse(raw))
+     return publish(translation)
+   })
+   handle('selectSource', async (_event, raw) => {
+     const translation = await service()
+-    translation.selectSource(translationSource.nullable().parse(raw))
++    await translation.selectSource(translationSource.nullable().parse(raw))
+     return publish(translation)
+   })
+   handle('outgoing', async (event, raw) => {
+@@ -123,7 +140,7 @@
+   handle('incoming', async (event, raw): Promise<TranslationResult> => {
+     const input = incomingTranslationRequest.parse(raw)
+     const translation = await service()
+-    if (!translation.storage.flags().incoming) {
++    if (!(await translation.storage.flags()).incoming) {
+       return { state: 'skipped' }
+     }
+     const text = await readCompletedTranslationReply(input)
+--- a/src/main/tavro-tools/translation/translation-store.ts
++++ b/src/main/tavro-tools/translation/translation-store.ts
+@@ -12,8 +12,7 @@
+   type TranslationState
+ } from '../../../shared/tavro-tools/chat-translation-contract'
+ import { getSecretStore } from '../../../shared/secure-storage/secret-store'
+-import type SyncDatabase from '../../sqlite/sync-database'
+-import { withProfileStateWriteTransaction } from '../../persistence/profile-state/database/profile-state-write-transaction'
++import type { ToolDatabasePort, ToolDatabaseStatement } from '../tavro-tool-database-protocol'
+ import { resolveTranslationEndpoint, type TranslationProviderConfig } from './translation-transport'
+ 
+ const storedProfile = lazyZodSchema(() =>
+@@ -21,53 +20,80 @@
+ )
+ const MAX_CACHED_TRANSLATIONS = 1000
+ 
+-export class TranslationStore {
+-  constructor(private readonly db: SyncDatabase) {
+-    db.exec(`
++export const TRANSLATION_SCHEMA = `
+       CREATE TABLE IF NOT EXISTS translation_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+       CREATE TABLE IF NOT EXISTS translation_profiles (id TEXT PRIMARY KEY, profile TEXT NOT NULL, sealed_key BLOB NOT NULL);
+       CREATE TABLE IF NOT EXISTS translation_cache (key TEXT PRIMARY KEY, text TEXT NOT NULL, created_at INTEGER NOT NULL);
+-    `)
++    `
++
++const CONFIGURATION_CHANGED: ToolDatabaseStatement = {
++  sql: `INSERT INTO translation_settings (key,value) VALUES ('configuration-revision','1')
++    ON CONFLICT(key) DO UPDATE SET value = CAST(json_extract(value,'$') + 1 AS TEXT)
++    WHERE json_type(value)='integer' AND json_extract(value,'$') BETWEEN 0 AND 9007199254740990`,
++  requireChanges: 1,
++  conflict: 'Invalid translation configuration revision.'
++}
++
++function optionWrite(key: string, value: unknown): ToolDatabaseStatement {
++  return {
++    sql: `INSERT INTO translation_settings (key, value) VALUES (?, ?)
++    ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
++    parameters: [key, JSON.stringify(value)]
+   }
++}
+ 
+-  flags(): TranslationFlags {
+-    const value = this.option('flags')
++export class TranslationStore {
++  constructor(private readonly db: ToolDatabasePort) {}
++
++  async flags(): Promise<TranslationFlags> {
++    const value = await this.option('flags')
+     return value ? translationFlags.parse(value) : { outgoing: false, incoming: false }
+   }
+ 
+-  setFlags(flags: TranslationFlags): void {
+-    this.setOption('flags', flags)
++  async setFlags(flags: TranslationFlags): Promise<void> {
++    await this.db.write([optionWrite('flags', flags)])
+   }
+ 
+-  source(): TranslationSource | null {
+-    const source = this.option('source')
++  async source(): Promise<TranslationSource | null> {
++    const source = await this.option('source')
+     return source ? translationSource.parse(source) : null
+   }
+ 
+-  setSource(source: TranslationSource | null): void {
+-    this.setOption('source', source)
+-    this.configurationChanged()
++  async setSource(source: TranslationSource | null): Promise<void> {
++    await this.db.write([optionWrite('source', source), CONFIGURATION_CHANGED])
+   }
+ 
+-  state(): TranslationState {
++  async state(): Promise<TranslationState> {
++    const rows = await this.db
++      .all(`SELECT 'setting' AS kind, key, value, 0 AS position FROM translation_settings
++      UNION ALL SELECT 'profile',id,profile,rowid FROM translation_profiles ORDER BY position`)
++    const options = new Map(
++      rows
++        .filter((row) => row.kind === 'setting')
++        .map((row) => [row.key, JSON.parse(String(row.value))])
++    )
+     return {
+-      ...this.flags(),
+-      source: this.source(),
+-      revision: this.configurationRevision(),
+-      profiles: this.db
+-        .prepare('SELECT profile FROM translation_profiles ORDER BY rowid')
+-        .all()
+-        .map((row) => storedProfile.parse(JSON.parse(String(row.profile))))
++      ...translationFlags.parse(options.get('flags') ?? { outgoing: false, incoming: false }),
++      source: translationSource.nullable().parse(options.get('source') ?? null),
++      revision: z
++        .number()
++        .int()
++        .nonnegative()
++        .parse(options.get('configuration-revision') ?? 0),
++      profiles: rows
++        .filter((row) => row.kind === 'profile')
++        .map((row) => storedProfile.parse(JSON.parse(String(row.value))))
+     }
+   }
+ 
+-  saveProfile(input: TranslationProfileInput): TranslationProfile {
++  async saveProfile(input: TranslationProfileInput): Promise<TranslationProfile> {
+     resolveTranslationEndpoint(input.baseUrl, input.protocol)
+     const { id: existingId, key, activate, ...fields } = input
+     const id = existingId ?? randomUUID()
+-    const prior = this.db
+-      .prepare('SELECT sealed_key FROM translation_profiles WHERE id = ?')
+-      .get(id)
++    const prior = await this.db.get(
++      'SELECT profile, sealed_key FROM translation_profiles WHERE id = ?',
++      [id]
++    )
+     if (existingId && !prior) {
+       throw new Error('翻译 API 配置已删除，请重新创建。')
+     }
+@@ -83,23 +109,40 @@
+       throw new Error('无法读取配置密钥，请重新输入。')
+     }
+     const profile = { ...fields, id }
+-    withProfileStateWriteTransaction(this.db, () => {
+-      this.db
+-        .prepare(`INSERT INTO translation_profiles (id, profile, sealed_key) VALUES (?, ?, ?)
+-      ON CONFLICT(id) DO UPDATE SET profile = excluded.profile, sealed_key = excluded.sealed_key`)
+-        .run(id, JSON.stringify(profile), sealedKey)
+-      if (activate || !this.source()) {
+-        this.setOption('source', { kind: 'profile', id })
+-      }
+-      this.configurationChanged()
+-    })
++    await this.db.write([
++      prior
++        ? {
++            sql: 'UPDATE translation_profiles SET profile = ?, sealed_key = ? WHERE id = ? AND profile = ? AND sealed_key = ?',
++            parameters: [
++              JSON.stringify(profile),
++              sealedKey,
++              id,
++              String(prior.profile),
++              prior.sealed_key
++            ],
++            requireChanges: 1,
++            conflict: '翻译 API 配置已变更或删除，请刷新后重试。'
++          }
++        : {
++            sql: 'INSERT INTO translation_profiles (id, profile, sealed_key) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING',
++            parameters: [id, JSON.stringify(profile), sealedKey],
++            requireChanges: 1
++          },
++      {
++        sql: `INSERT INTO translation_settings (key,value) VALUES ('source',?)
++          ON CONFLICT(key) DO UPDATE SET value=excluded.value WHERE ? OR value='null'`,
++        parameters: [JSON.stringify({ kind: 'profile', id }), activate ? 1 : 0]
++      },
++      CONFIGURATION_CHANGED
++    ])
+     return profile
+   }
+ 
+-  readProfile(id: string): TranslationProviderConfig {
+-    const row = this.db
+-      .prepare('SELECT profile, sealed_key FROM translation_profiles WHERE id = ?')
+-      .get(id)
++  async readProfile(id: string): Promise<TranslationProviderConfig> {
++    const row = await this.db.get(
++      'SELECT profile, sealed_key FROM translation_profiles WHERE id = ?',
++      [id]
++    )
+     if (!(row?.sealed_key instanceof Uint8Array)) {
+       throw new Error('所选翻译 API 配置已删除。')
+     }
+@@ -107,44 +150,27 @@
+     return { ...profile, key: getSecretStore().decryptString(Buffer.from(row.sealed_key)) }
+   }
+ 
+-  getCached(key: string): string | undefined {
+-    const row = this.db.prepare('SELECT text FROM translation_cache WHERE key = ?').get(key)
++  async getCached(key: string): Promise<string | undefined> {
++    const row = await this.db.get('SELECT text FROM translation_cache WHERE key = ?', [key])
+     return typeof row?.text === 'string' ? row.text : undefined
+   }
+ 
+-  cache(key: string, text: string): void {
+-    this.db
+-      .prepare(`INSERT INTO translation_cache (key, text, created_at) VALUES (?, ?, ?)
+-      ON CONFLICT(key) DO UPDATE SET text = excluded.text, created_at = excluded.created_at`)
+-      .run(key, text, Date.now())
+-    this.db
+-      .prepare(
+-        'DELETE FROM translation_cache WHERE key IN (SELECT key FROM translation_cache ORDER BY created_at DESC, rowid DESC LIMIT -1 OFFSET ?)'
+-      )
+-      .run(MAX_CACHED_TRANSLATIONS)
++  async cache(key: string, text: string): Promise<void> {
++    await this.db.write([
++      {
++        sql: `INSERT INTO translation_cache (key, text, created_at) VALUES (?, ?, ?)
++        ON CONFLICT(key) DO UPDATE SET text = excluded.text, created_at = excluded.created_at`,
++        parameters: [key, text, Date.now()]
++      },
++      {
++        sql: 'DELETE FROM translation_cache WHERE key IN (SELECT key FROM translation_cache ORDER BY created_at DESC, rowid DESC LIMIT -1 OFFSET ?)',
++        parameters: [MAX_CACHED_TRANSLATIONS]
++      }
++    ])
+   }
+ 
+-  private option(key: string): unknown {
+-    const row = this.db.prepare('SELECT value FROM translation_settings WHERE key = ?').get(key)
++  private async option(key: string): Promise<unknown> {
++    const row = await this.db.get('SELECT value FROM translation_settings WHERE key = ?', [key])
+     return typeof row?.value === 'string' ? JSON.parse(row.value) : null
+   }
+-
+-  private configurationRevision(): number {
+-    return z
+-      .number()
+-      .int()
+-      .nonnegative()
+-      .parse(this.option('configuration-revision') ?? 0)
+-  }
+-
+-  private configurationChanged(): void {
+-    this.setOption('configuration-revision', this.configurationRevision() + 1)
+-  }
+-
+-  private setOption(key: string, value: unknown): void {
+-    this.db
+-      .prepare(`INSERT INTO translation_settings (key, value) VALUES (?, ?)
+-      ON CONFLICT(key) DO UPDATE SET value = excluded.value`)
+-      .run(key, JSON.stringify(value))
+-  }
+ }
+--- a/src/main/usage/scan-worker/usage-scan-worker-cache-cleanup.ts
++++ b/src/main/usage/scan-worker/usage-scan-worker-cache-cleanup.ts
+@@ -5,6 +5,8 @@
+ import { removeStaleDurableWriteTempFiles } from '../../filesystem/durable-file-write'
+ import type { UsageScanWorkerRequest } from './usage-scan-worker-protocol'
+ import { usageSourceCachePath } from '../cache/usage-source-cache-file'
++import { join } from 'node:path'
++import { ANTIGRAVITY_CACHE_FILE_NAME } from '../../antigravity-usage/antigravity-usage-cache'
+ 
+ export function createUsageScanWorkerTransport(
+   factory: WorkerThreadFactory
+@@ -22,9 +24,11 @@
+     unref: () => worker.unref(),
+     postMessage: (request: UsageScanWorkerRequest, transferList) => {
+       cachePaths.add(
+-        request.operation === 'scan'
+-          ? request.sourceCache.path
+-          : usageSourceCachePath(request.cacheFile)
++        request.operation === 'antigravityScan'
++          ? join(request.userDataPath, ANTIGRAVITY_CACHE_FILE_NAME)
++          : request.operation === 'scan'
++            ? request.sourceCache.path
++            : usageSourceCachePath(request.cacheFile)
+       )
+       worker.postMessage(request, transferList)
+     },
+--- a/src/main/usage/scan-worker/usage-scan-worker-client.ts
++++ b/src/main/usage/scan-worker/usage-scan-worker-client.ts
+@@ -55,6 +55,19 @@
+   /** sourceCache identifies provider records that stay on the worker. */
+   scan(body: UsageScanWorkerScanBody): Promise<UsageScanWorkerValue> {
+     return this.dispatch(body)
++  }
++
++  async antigravity(userDataPath: string, directories?: readonly string[]) {
++    const value = await this.dispatch({
++      operation: 'antigravityScan',
++      providerId: 'antigravity',
++      userDataPath,
++      directories
++    })
++    if (value.operation !== 'antigravityScan') {
++      throw new Error('Usage scan worker answered a different operation.')
++    }
++    return { journalEntries: value.journalEntries, externalEntries: value.externalEntries }
+   }
+ 
+   /** Split a cache that still carries its per-source records, so main parses only the report. */
+--- a/src/main/usage/scan-worker/usage-scan-worker-entry.ts
++++ b/src/main/usage/scan-worker/usage-scan-worker-entry.ts
+@@ -29,6 +29,7 @@
+ } from '../cache/usage-source-cache-file'
+ import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
+ import { encodeUsageScanProjection } from './usage-scan-projection-encode'
++import { AntigravityUsageScanner } from '../../antigravity-usage/antigravity-usage-scanner'
+ 
+ installWorkerSendLedger('tavro-usage-scan')
+ 
+@@ -42,6 +43,7 @@
+ 
+ // Rate-limit file progress to avoid waking main per file while keeping the no-progress deadline alive.
+ const PROGRESS_POST_INTERVAL_MS = 1_000
++let antigravity: { key: string; scanner: AntigravityUsageScanner } | undefined
+ 
+ function createProgressReporter(id: number): (count: number) => void {
+   let filesScanned = 0
+@@ -62,6 +64,20 @@
+   request: UsageScanWorkerRequest,
+   onFilesScanned: (count: number) => void
+ ): Promise<UsageScanWorkerValue> {
++  if (request.operation === 'antigravityScan') {
++    const key = JSON.stringify([request.userDataPath, request.directories])
++    if (antigravity?.key !== key) {
++      antigravity = {
++        key,
++        scanner: new AntigravityUsageScanner(request.userDataPath, request.directories)
++      }
++    }
++    return {
++      operation: 'antigravityScan',
++      providerId: 'antigravity',
++      ...(await antigravity.scanner.scan())
++    }
++  }
+   if (request.operation === 'splitCacheFile') {
+     return {
+       operation: 'splitCacheFile',
+--- a/src/main/usage/scan-worker/usage-scan-worker-protocol.ts
++++ b/src/main/usage/scan-worker/usage-scan-worker-protocol.ts
+@@ -2,6 +2,7 @@
+ import type { CodexUsageDailyAggregate, CodexUsageSession } from '../../codex-usage/types'
+ import type { OpenCodeUsageDailyAggregate, OpenCodeUsageSession } from '../../opencode-usage/types'
+ import type { MuseUsageDailyAggregate, MuseUsageSession } from '../../muse-usage/types'
++import type { AntigravityScanResult } from '../../antigravity-usage/antigravity-usage-scanner'
+ import type { UsageScanWorktreeRef } from '../provider-lifecycle/usage-provider-contract'
+ import type { UsageScanProjectionBasis, UsageScanProjectionDelta } from './usage-scan-projection'
+ import type {
+@@ -46,6 +47,12 @@
+ 
+ export type UsageScanWorkerRequestBody =
+   | UsageScanWorkerScanBody
++  | {
++      operation: 'antigravityScan'
++      providerId: 'antigravity'
++      userDataPath: string
++      directories?: readonly string[]
++    }
+   | ({ operation: 'splitCacheFile' } & UsageCacheSplitRequest)
+ 
+ export type UsageScanWorkerRequest = UsageScanWorkerRequestBody & { id: number }
+@@ -80,6 +87,7 @@
+ 
+ export type UsageScanWorkerValue =
+   | UsageScanWorkerScanValue
++  | ({ operation: 'antigravityScan'; providerId: 'antigravity' } & AntigravityScanResult)
+   | ({ operation: 'splitCacheFile' } & UsageCacheSplitResult)
+ 
+ export type UsageScanWorkerResponse =
+--- a/src/main/usage/scan-worker/usage-scan-worker-spawn.ts
++++ b/src/main/usage/scan-worker/usage-scan-worker-spawn.ts
+@@ -1,4 +1,3 @@
+-import { existsSync } from 'node:fs'
+ import type { Worker } from 'node:worker_threads'
+ import { spawnWorkerThread } from '../../worker-threads/worker-thread-spawn'
+ import {
+@@ -28,15 +27,16 @@
+ 
+ export const USAGE_SCAN_WORKER_ENTRY_FILENAME = 'usage-scan-worker-entry.js'
+ 
++export function scanAntigravityUsageViaWorker(userDataPath: string) {
++  return getSharedClient().antigravity(userDataPath)
++}
++
+ function defaultWorkerFactory(): Worker {
+   const workerPath = resolveWorkerThreadEntryPath(
+     currentWorkerEntryLayout(__dirname),
+     USAGE_SCAN_WORKER_ENTRY_FILENAME
+   )
+-  // Reject missing entries synchronously; never await a worker that cannot become ready.
+-  if (!existsSync(workerPath)) {
+-    throw new Error(`Usage scan worker entry not found: ${workerPath}`)
+-  }
++  // Worker startup errors reject through the scheduler; a separate file probe can race startup.
+   return spawnWorkerThread(workerPath, { name: 'tavro-usage-scan' })
+ }
+ 
+--- a/src/main/worker-threads/worker-thread-roles.ts
++++ b/src/main/worker-threads/worker-thread-roles.ts
+@@ -25,6 +25,7 @@
+   | 'tavro-profile-state-writer'
+   | 'tavro-row-cache-checkpoint'
+   | 'tavro-session-search'
++  | 'tavro-tool-database'
+   | 'tavro-usage-scan'
+   | 'tavro-warp-theme-parser'
+   | 'tavro-workspace-space-scan'

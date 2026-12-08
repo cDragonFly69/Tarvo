@@ -1,0 +1,21 @@
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |node-shared| src/main/dsh-purge/dsh-purge-provision.test.ts (16 tests | 2 failed) 44ms
+   ❯ downloadTarball (2)
+     × 哈希一致就落盘 5ms
+     × 哈希不一致就抛错 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node-shared| src/main/dsh-purge/dsh-purge-provision.test.ts > downloadTarball > 哈希一致就落盘
+ FAIL  |node-shared| src/main/dsh-purge/dsh-purge-provision.test.ts > downloadTarball > 哈希不一致就抛错
+Error: listen EPERM: operation not permitted 127.0.0.1
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 14 passed (16)
+   Start at  18:25:35
+   Duration  306ms (transform 43%, setup 22%, tests 20%, import 7%, worker 7%)
+

@@ -1,0 +1,51 @@
+{
+  "description": "Phase isolation, deliberately serial encode/child/decode; not production pipeline latency",
+  "runtimeSha256": "f96c83f9c2cf0ecf4f2670e1458c0e84e016f33d0c4ab5059e4571b0a16fe594",
+  "results": [
+    {
+      "round": 0,
+      "encodeMs": 49.37375,
+      "rustAndPipeMs": 79.31841699999998,
+      "decodeMs": 10.838666000000046,
+      "inputBytes": 2353493,
+      "outputBytes": 2087380,
+      "sha256": "461281a5558324bfc0ae22a7424437107fba4524df0834eb822cb4a514e01da3"
+    },
+    {
+      "round": 1,
+      "encodeMs": 34.965584000000035,
+      "rustAndPipeMs": 46.318332999999996,
+      "decodeMs": 6.4201249999999845,
+      "inputBytes": 2353493,
+      "outputBytes": 2087380,
+      "sha256": "461281a5558324bfc0ae22a7424437107fba4524df0834eb822cb4a514e01da3"
+    },
+    {
+      "round": 2,
+      "encodeMs": 31.427625000000035,
+      "rustAndPipeMs": 45.48954100000003,
+      "decodeMs": 6.061749999999961,
+      "inputBytes": 2353493,
+      "outputBytes": 2087380,
+      "sha256": "461281a5558324bfc0ae22a7424437107fba4524df0834eb822cb4a514e01da3"
+    },
+    {
+      "round": 3,
+      "encodeMs": 30.237500000000068,
+      "rustAndPipeMs": 47.027916000000005,
+      "decodeMs": 6.1782499999999345,
+      "inputBytes": 2353493,
+      "outputBytes": 2087380,
+      "sha256": "461281a5558324bfc0ae22a7424437107fba4524df0834eb822cb4a514e01da3"
+    },
+    {
+      "round": 4,
+      "encodeMs": 29.762166999999977,
+      "rustAndPipeMs": 46.028625000000034,
+      "decodeMs": 5.987833000000023,
+      "inputBytes": 2353493,
+      "outputBytes": 2087380,
+      "sha256": "461281a5558324bfc0ae22a7424437107fba4524df0834eb822cb4a514e01da3"
+    }
+  ]
+}

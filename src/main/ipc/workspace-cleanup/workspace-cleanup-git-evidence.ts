@@ -87,7 +87,7 @@ export async function readWorkspaceCleanupGitEvidence(
       blockers: ['git-status-error']
     }
   }
-  const sharedLinkPaths = getWorktreeSharedLinkPaths(repo)
+  const sharedLinkPaths = await getWorktreeSharedLinkPaths(repo)
 
   try {
     status = await withWorkspaceCleanupTimeout(

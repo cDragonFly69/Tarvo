@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 import { ChevronDown, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverArrow, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -10,6 +10,11 @@ import type {
   CcSwitchNativeAccount,
   CcSwitchProvider
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
+import {
+  resolveQuotaVisualTier,
+  useAnimatedQuotaRemaining
+} from '@/components/status-bar/usage/quota-visual-spec'
+import { NativeChatProviderQuotaFooter } from './NativeChatProviderQuotaFooter'
 import { NativeChatModelIcon } from './NativeChatModelIcon'
 import { NativeChatModelSources, type NativeChatSourceBrowse } from './NativeChatModelSources'
 import {
@@ -26,14 +31,10 @@ const QUOTA_STALE_MS = 60_000
 const BADGE_TONE_STYLES: Record<ProviderFieldQuotaTone, string> = {
   healthy: 'border-emerald-500/30 bg-emerald-500/12 text-emerald-600 dark:text-emerald-300',
   warning: 'border-amber-500/35 bg-amber-500/14 text-amber-700 dark:text-amber-300',
-  critical: 'border-destructive/40 bg-destructive/14 text-destructive',
+  critical: 'border-red-500/40 bg-red-500/14 text-red-600 dark:text-red-400',
+  depleted: 'border-border/80 bg-muted/45 text-muted-foreground/80',
+  failed: 'border-border/80 bg-muted/45 font-mono text-muted-foreground',
   neutral: 'border-border/80 bg-muted/55 text-muted-foreground'
-}
-
-const BAR_TONE_STYLES: Record<Exclude<ProviderFieldQuotaTone, 'neutral'>, string> = {
-  healthy: 'bg-gradient-to-r from-sky-400 to-emerald-400',
-  warning: 'bg-gradient-to-r from-amber-400 to-orange-500',
-  critical: 'bg-destructive'
 }
 
 export function NativeChatProviderField(props: {
@@ -53,36 +54,92 @@ export function NativeChatProviderField(props: {
     'API providers and subscription accounts configured in CC Switch.'
   )
   const quota = props.quota
+  const hasAnimatedPrimary = Boolean(
+    quota && quota.progressPercent !== null && quota.tone !== 'neutral' && quota.tone !== 'failed'
+  )
+  const primaryMotion = useAnimatedQuotaRemaining(
+    hasAnimatedPrimary ? (quota?.progressPercent ?? null) : null,
+    hasAnimatedPrimary
+  )
+  const secondaryMotion = useAnimatedQuotaRemaining(
+    hasAnimatedPrimary && quota?.secondaryPercent !== undefined ? quota.secondaryPercent : null,
+    hasAnimatedPrimary && quota?.secondaryPercent !== undefined
+  )
+
+  const livePrimary =
+    hasAnimatedPrimary && primaryMotion.value !== null
+      ? primaryMotion.value
+      : (quota?.progressPercent ?? null)
+  const liveSecondary =
+    hasAnimatedPrimary && secondaryMotion.value !== null
+      ? secondaryMotion.value
+      : (quota?.secondaryPercent ?? null)
+
+  const liveTier =
+    quota?.tone === 'failed'
+      ? 'failed'
+      : livePrimary !== null
+        ? resolveQuotaVisualTier(livePrimary, false)
+        : null
+
+  const liveTone: ProviderFieldQuotaTone =
+    quota?.tone === 'neutral' || quota?.tone === 'failed'
+      ? quota.tone
+      : liveTier === 'failed'
+        ? 'failed'
+        : liveTier === 'depleted'
+          ? 'depleted'
+          : liveTier === 'critical-dashed'
+            ? 'critical'
+            : liveTier === 'amber' || liveTier === 'low'
+              ? 'warning'
+              : (quota?.tone ?? 'healthy')
+
+  const secondaryCritical =
+    liveSecondary !== null &&
+    liveSecondary <= 20 &&
+    (livePrimary === null || liveSecondary < livePrimary)
+
+  const badgeTone: ProviderFieldQuotaTone = secondaryCritical
+    ? liveSecondary <= 0
+      ? 'depleted'
+      : 'critical'
+    : liveTone
+
+  const displayedBadge =
+    quota && secondaryCritical && quota.secondaryDuration
+      ? liveSecondary <= 0
+        ? `${quota.secondaryDuration} ${t('statusBar.quotaPopover.exhausted', 'Exhausted')}`
+        : `${quota.secondaryDuration} ${t('modelRoute.quotaLowShort', '{{percent}}% left', { percent: Math.round(liveSecondary) })}`
+      : quota && hasAnimatedPrimary && livePrimary !== null
+        ? liveTone === 'critical' || liveTone === 'depleted'
+          ? t('modelRoute.quotaLowShort', '{{percent}}% left', { percent: Math.round(livePrimary) })
+          : t('modelRoute.quotaRemainingShort', '{{percent}}% left', {
+              percent: Math.round(livePrimary)
+            })
+        : quota?.headerBadge
+
+  const barMotionClass =
+    primaryMotion.recoverKey > 0 && primaryMotion.recoverySweep > 0
+      ? 'quota-recovery-pulse'
+      : primaryMotion.breatheKey > 0
+        ? 'quota-near-depletion-breathe'
+        : undefined
+
   const quotaFooter = quota ? (
-    <div data-provider-field-quota={quota.tone} className="grid min-w-0 gap-1 px-0.5">
-      {quota.progressPercent !== null && quota.tone !== 'neutral' ? (
-        <div
-          aria-hidden
-          className="h-1 w-full overflow-hidden rounded-full bg-muted/80 dark:bg-muted/60"
-        >
-          <div
-            className={cn(
-              'h-full rounded-full transition-[width] duration-200',
-              BAR_TONE_STYLES[quota.tone]
-            )}
-            style={{ width: `${quota.progressPercent}%` }}
-          />
-        </div>
-      ) : null}
-      <div
-        className={cn(
-          'flex min-w-0 items-center justify-between gap-1.5 text-2xs leading-tight tabular-nums',
-          quota.tone === 'critical'
-            ? 'text-destructive'
-            : quota.tone === 'warning'
-              ? 'text-amber-700 dark:text-amber-300'
-              : 'text-muted-foreground'
-        )}
-      >
-        <span className="min-w-0 truncate">{quota.leftLabel}</span>
-        {quota.rightLabel ? <span className="shrink-0">{quota.rightLabel}</span> : null}
-      </div>
-    </div>
+    <NativeChatProviderQuotaFooter
+      quota={quota}
+      liveTone={liveTone}
+      liveTier={liveTier}
+      livePrimary={livePrimary}
+      liveSecondary={liveSecondary}
+      barMotionClass={barMotionClass}
+      motionKey={
+        barMotionClass
+          ? `${barMotionClass}-${primaryMotion.breatheKey}-${primaryMotion.recoverKey}`
+          : 'steady'
+      }
+    />
   ) : null
 
   return (
@@ -105,13 +162,13 @@ export function NativeChatProviderField(props: {
         </div>
         {quota ? (
           <span
-            data-provider-quota-badge={quota.tone}
+            data-provider-quota-badge={badgeTone}
             className={cn(
-              'shrink-0 rounded-full border px-1.5 py-0.25 text-2xs leading-tight font-semibold tabular-nums',
-              BADGE_TONE_STYLES[quota.tone]
+              'shrink-0 rounded-full border px-1.5 py-0.25 text-2xs leading-tight font-semibold tabular-nums transition-colors duration-200',
+              BADGE_TONE_STYLES[badgeTone]
             )}
           >
-            {quota.headerBadge}
+            {displayedBadge}
           </span>
         ) : null}
       </div>
@@ -253,23 +310,33 @@ export function NativeChatOptionProviderControl(props: {
     currentModel: props.currentModel,
     t
   })
-  useEffect(() => {
-    const active = rateLimits[effectiveApp]
-    if (!active || active.status === 'idle' || Date.now() - active.updatedAt > QUOTA_STALE_MS) {
+  const refreshOnOpen = useEffectEvent(() => {
+    const active = effectiveApp === 'dsh' ? null : rateLimits[effectiveApp]
+    if (
+      effectiveApp !== 'dsh' &&
+      (!active || active.status === 'idle' || Date.now() - active.updatedAt > QUOTA_STALE_MS)
+    ) {
       void refreshRateLimits()
     }
-    // Refresh once on popover mount when the active reading is idle or stale.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  })
+  useEffect(() => {
+    refreshOnOpen()
   }, [])
+  const iconModel =
+    props.selectedClient === 'antigravity'
+      ? 'gemini-4-neon'
+      : props.selectedClient === 'dsh'
+        ? 'deepseek-chat'
+        : props.currentModel
+  const iconLabel =
+    props.selectedClient === 'antigravity'
+      ? 'Gemini'
+      : props.selectedClient === 'dsh'
+        ? 'DeepSeek'
+        : props.modelLabel
   return (
     <NativeChatProviderField
-      icon={
-        <NativeChatModelIcon
-          model={props.selectedClient === 'antigravity' ? 'gemini-4-neon' : props.currentModel}
-          label={props.selectedClient === 'antigravity' ? 'Gemini' : props.modelLabel}
-          size={14}
-        />
-      }
+      icon={<NativeChatModelIcon model={iconModel} label={iconLabel} size={14} />}
       label={props.sourceLabel}
       accessibleName={props.accessibleName}
       disabled={false}

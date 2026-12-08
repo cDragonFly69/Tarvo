@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import type {
   ProviderRateLimits,
   UsageRateLimitFailureKind
@@ -106,19 +107,21 @@ function classifyMessage(message: string, code?: string): UsageFailure {
   return failure('usage-unavailable')
 }
 
-const errorEnvelope = z.object({
-  status: z.literal('ERROR'),
-  error: z
-    .union([
-      z.string(),
-      z.object({
-        message: z.string().optional(),
-        code: z.union([z.string(), z.number()]).optional()
-      })
-    ])
-    .optional(),
-  response: z.string().optional()
-})
+const errorEnvelope = lazyZodSchema(() =>
+  z.object({
+    status: z.literal('ERROR'),
+    error: z
+      .union([
+        z.string(),
+        z.object({
+          message: z.string().optional(),
+          code: z.union([z.string(), z.number()]).optional()
+        })
+      ])
+      .optional(),
+    response: z.string().optional()
+  })
+)
 
 export function parseAntigravityUsageError(stdout: string): UsageFailure | null {
   let value: unknown

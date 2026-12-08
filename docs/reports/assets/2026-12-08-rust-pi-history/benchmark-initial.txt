@@ -1,0 +1,44 @@
+Verified active-branch: 4 complete outputs.
+Verified compacted-branch: 4 complete outputs.
+Verified large-message-bodies: 4 complete outputs.
+[
+  {
+    "scenario": "active-branch",
+    "baseline": {
+      "medianMs": 988.3112080000001,
+      "p95Ms": 1302.8425829999999,
+      "medianNodeRssBytes": 105857024
+    },
+    "rust": {
+      "medianMs": 733.741209,
+      "p95Ms": 742.6274589999999,
+      "medianNodeRssBytes": 94552064
+    }
+  },
+  {
+    "scenario": "compacted-branch",
+    "baseline": {
+      "medianMs": 635.209375,
+      "p95Ms": 677.430792,
+      "medianNodeRssBytes": 100777984
+    },
+    "rust": {
+      "medianMs": 427.598,
+      "p95Ms": 434.778375,
+      "medianNodeRssBytes": 87572480
+    }
+  },
+  {
+    "scenario": "large-message-bodies",
+    "baseline": {
+      "medianMs": 999.8252920000001,
+      "p95Ms": 3550.3071250000003,
+      "medianNodeRssBytes": 90570752
+    },
+    "rust": {
+      "medianMs": 1053.722041,
+      "p95Ms": 2000.835167,
+      "medianNodeRssBytes": 180043776
+    }
+  }
+]

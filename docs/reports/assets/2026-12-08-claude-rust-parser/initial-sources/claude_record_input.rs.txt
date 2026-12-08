@@ -1,0 +1,110 @@
+use crate::{
+    UsageError,
+    claude_record::{ClaudeTurn, parse_claude_record},
+    jsonl::read_records,
+    raw_record_input::{Header, MAX_BATCH_BYTES},
+};
+use serde::Serialize;
+use std::{
+    collections::HashMap,
+    io::{BufRead, Write},
+};
+
+const MAX_RETAINED_BYTES: usize = 256 * 1024 * 1024;
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ClaudeRecords {
+    pub turns: Vec<ClaudeTurn>,
+    pub partial_tail_produced_turn: bool,
+}
+
+/// Keep first metadata and column-wise streaming maxima across all batches of one file read.
+pub fn parse_claude_records<R: BufRead, W: Write>(
+    reader: R,
+    mut output: W,
+    fallback: &str,
+) -> Result<ClaudeRecords, UsageError> {
+    let mut result = ClaudeRecords {
+        turns: Vec::new(),
+        partial_tail_produced_turn: false,
+    };
+    let mut indices = HashMap::<String, usize>::new();
+    let mut batch: Option<Header> = None;
+    let mut remaining = 0;
+    let mut bytes_in_batch = 0;
+    let mut retained_bytes = 0;
+    let mut tail_ended = false;
+    for status in read_records(reader, |line, bytes| {
+        let invalid = |message: &str| UsageError::InvalidLine {
+            line,
+            message: message.into(),
+        };
+        if !bytes.ends_with(b"\n") {
+            return Err(invalid("truncated Claude frame"));
+        }
+        if let Some(header) = &batch {
+            bytes_in_batch += bytes.len();
+            if bytes_in_batch > MAX_BATCH_BYTES {
+                return Err(invalid("Claude batch exceeds 8 MiB"));
+            }
+            let turn = parse_claude_record(bytes, fallback)?;
+            if header.partial_tail && remaining == 1 {
+                result.partial_tail_produced_turn = turn.is_some();
+            }
+            if let Some(turn) = turn {
+                if let Some(index) = turn.dedupe_key.as_ref().and_then(|key| indices.get(key)) {
+                    result.turns[*index].increase(&turn);
+                } else {
+                    retained_bytes += turn.retained_size();
+                    if retained_bytes > MAX_RETAINED_BYTES {
+                        return Err(invalid("Claude retained turns exceed 256 MiB"));
+                    }
+                    if let Some(key) = &turn.dedupe_key {
+                        indices.insert(key.clone(), result.turns.len());
+                    }
+                    result.turns.push(turn);
+                }
+            }
+            remaining -= 1;
+            if remaining == 0 {
+                tail_ended = header.partial_tail;
+                writeln!(
+                    output,
+                    "{{\"kind\":\"claudeBatch\",\"count\":{}}}",
+                    header.count
+                )?;
+                output.flush()?;
+                batch = None;
+            }
+        } else {
+            if tail_ended {
+                return Err(invalid("Claude input continues after a partial tail"));
+            }
+            let raw = bytes
+                .strip_prefix(b"@claude ")
+                .ok_or_else(|| invalid("expected Claude batch header"))?;
+            let header: Header =
+                serde_json::from_slice(raw).map_err(|e| UsageError::InvalidLine {
+                    line,
+                    message: e.to_string(),
+                })?;
+            header.validate(line)?;
+            if header.context != serde_json::json!({}) {
+                return Err(invalid("Claude batch context must be empty"));
+            }
+            remaining = header.count;
+            bytes_in_batch = 0;
+            batch = Some(header);
+        }
+        Ok(())
+    }) {
+        status?;
+    }
+    if batch.is_some() {
+        return Err(UsageError::InvalidEvent(
+            "Claude input ended inside a batch".into(),
+        ));
+    }
+    Ok(result)
+}

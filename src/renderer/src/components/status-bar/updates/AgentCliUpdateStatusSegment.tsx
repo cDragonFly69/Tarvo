@@ -61,7 +61,7 @@ export function AgentCliUpdateStatusSegment(): React.JSX.Element {
     async (force: boolean) => {
       setChecking(true)
       const startedAt = Date.now()
-      try {
+      return (async () => {
         await checkGroupsNow(groups, force)
         if (force) {
           const remaining = 350 - (Date.now() - startedAt)
@@ -70,9 +70,9 @@ export function AgentCliUpdateStatusSegment(): React.JSX.Element {
           }
         }
         setLastCheckedAt(Date.now())
-      } finally {
+      })().finally(() => {
         setChecking(false)
-      }
+      })
     },
     [groups]
   )

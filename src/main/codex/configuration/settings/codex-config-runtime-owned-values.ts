@@ -6,8 +6,25 @@ import {
   applyCodexSharedSqliteHome,
   readCodexSharedSqliteHome
 } from '../toml/config-toml-shared-sqlite-home'
-import { hasCodexManagedAccountMarker } from '../../../codex-accounts/managed-homes/host-codex-managed-home-ownership'
+import { readHostCodexManagedHomeMarker } from '../../../codex-accounts/managed-homes/host-codex-managed-home-ownership'
+import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { applyManagedCodexOAuthConfig } from './codex-managed-oauth-config'
+
+/** Classifies an already-authorized mirror target on the config worker; never grants access. */
+export function hasCodexManagedAccountMarker(home: string): boolean {
+  try {
+    const marker = readHostCodexManagedHomeMarker(home)
+    if (!marker.isFile || !marker.contents.trim()) {
+      throw new Error('Managed Codex home ownership marker is invalid.')
+    }
+    return true
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return false
+    }
+    throw error
+  }
+}
 
 /**
  * Values the managed home owns: never mirrored from, or promoted to, the user's own config.

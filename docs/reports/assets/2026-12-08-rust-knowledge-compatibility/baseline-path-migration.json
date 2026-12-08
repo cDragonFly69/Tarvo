@@ -1,0 +1,1372 @@
+[
+  {
+    "baseline": "config/recurring-timer-baseline.txt",
+    "from": "src/main/orca-profiles/orca-server-sign-in.ts",
+    "to": "src/main/tavro-profiles/tavro-server-sign-in.ts"
+  },
+  {
+    "baseline": "config/recurring-timer-baseline.txt",
+    "from": "src/main/orcad/browser-providers/orcad-browser-install-park.ts",
+    "to": "src/main/tavrod/browser-providers/tavrod-browser-install-park.ts"
+  },
+  {
+    "baseline": "config/recurring-timer-baseline.txt",
+    "from": "src/main/orcad/diagnostics/orcad-event-loop-watchdog.ts",
+    "to": "src/main/tavrod/diagnostics/tavrod-event-loop-watchdog.ts"
+  },
+  {
+    "baseline": "config/recurring-timer-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/managed-stop/orcad-stop-request-listener.ts",
+    "to": "src/main/tavrod/host-lifecycle/managed-stop/tavrod-stop-request-listener.ts"
+  },
+  {
+    "baseline": "config/recurring-timer-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-lock-clone-machine.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-lock-clone-machine.ts"
+  },
+  {
+    "baseline": "config/recurring-timer-baseline.txt",
+    "from": "src/main/wsl/orcad/wsl-orcad-connect-stop-fence.ts",
+    "to": "src/main/wsl/tavrod/wsl-tavrod-connect-stop-fence.ts"
+  },
+  {
+    "baseline": "config/main-sync-spawn-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-data-root-privacy.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-data-root-privacy.ts"
+  },
+  {
+    "baseline": "config/main-sync-spawn-baseline.txt",
+    "from": "src/main/orcad/native-runtime/node-pty-precondition.ts",
+    "to": "src/main/tavrod/native-runtime/node-pty-precondition.ts"
+  },
+  {
+    "baseline": "config/repo-host-read-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-transfer-payload.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-transfer-payload.ts"
+  },
+  {
+    "baseline": "config/repo-host-read-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-worktree-identity.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-worktree-identity.ts"
+  },
+  {
+    "baseline": "config/repo-host-read-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/source/catalog/orcad-source-ownership.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/source/catalog/tavrod-source-ownership.ts"
+  },
+  {
+    "baseline": "config/repo-host-read-baseline.txt",
+    "from": "src/main/ssh/targets/ssh-target-orcad-claims.ts",
+    "to": "src/main/ssh/targets/ssh-target-tavrod-claims.ts"
+  },
+  {
+    "baseline": "config/daemon-blocking-call-baseline.txt",
+    "from": "src/main/orcad/native-runtime/node-pty-precondition.ts",
+    "to": "src/main/tavrod/native-runtime/node-pty-precondition.ts"
+  },
+  {
+    "baseline": "config/legacy-relay-compat-tags-baseline.txt",
+    "from": "src/main/managed-server/migration/cutover/orcad-migration-delta-move.ts",
+    "to": "src/main/managed-server/migration/cutover/tavrod-migration-delta-move.ts"
+  },
+  {
+    "baseline": "config/legacy-relay-compat-tags-baseline.txt",
+    "from": "src/main/ssh/migration-source/orcad-migration-terminal-gate.ts",
+    "to": "src/main/ssh/migration-source/tavrod-migration-terminal-gate.ts"
+  },
+  {
+    "baseline": "config/legacy-relay-compat-tags-baseline.txt",
+    "from": "src/main/ssh/targets/ssh-target-orcad-preflight.ts",
+    "to": "src/main/ssh/targets/ssh-target-tavrod-preflight.ts"
+  },
+  {
+    "baseline": "config/flaky-test-pattern-baseline.txt",
+    "from": "src/main/orcad/artifact-slots/orcad-artifact-materializer.test.ts",
+    "to": "src/main/tavrod/artifact-slots/tavrod-artifact-materializer.test.ts"
+  },
+  {
+    "baseline": "config/flaky-test-pattern-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-stale-lock-reclaim.test.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-stale-lock-reclaim.test.ts"
+  },
+  {
+    "baseline": "config/flaky-test-pattern-baseline.txt",
+    "from": "tests/e2e/desktop/electron-fixtures/orca-app.ts",
+    "to": "tests/e2e/desktop/electron-fixtures/tavro-app.ts"
+  },
+  {
+    "baseline": "config/flaky-test-pattern-baseline.txt",
+    "from": "tests/e2e/desktop/electron-fixtures/orca-restart.ts",
+    "to": "tests/e2e/desktop/electron-fixtures/tavro-restart.ts"
+  },
+  {
+    "baseline": "config/flaky-test-pattern-baseline.txt",
+    "from": "tests/e2e/remote/paired-runtime/client-hosts/orca-serve-cli-host.ts",
+    "to": "tests/e2e/remote/paired-runtime/client-hosts/tavro-serve-cli-host.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/cli/launchers/linux-bare-orca-dispatcher.ts",
+    "to": "src/main/cli/launchers/linux-bare-tavro-dispatcher.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/cli/launchers/linux-terminal-orca-cli-shim.ts",
+    "to": "src/main/cli/launchers/linux-terminal-tavro-cli-shim.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/cli/launchers/orca-cli-child-path.ts",
+    "to": "src/main/cli/launchers/tavro-cli-child-path.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/cli/launchers/this-app-orca-cli-launcher.ts",
+    "to": "src/main/cli/launchers/this-app-tavro-cli-launcher.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/codex/structured/launch/codex-structured-orca-hooks-off.ts",
+    "to": "src/main/codex/structured/launch/codex-structured-tavro-hooks-off.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/codex/trust/hooks/codex-hook-orca-approvals.ts",
+    "to": "src/main/codex/trust/hooks/codex-hook-tavro-approvals.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/ipc/orca-uninstall.ts",
+    "to": "src/main/ipc/tavro-uninstall.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/ipc/profiles/orca-profile-org-members-handlers.ts",
+    "to": "src/main/ipc/profiles/tavro-profile-org-members-handlers.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/ipc/profiles/orca-profiles.ts",
+    "to": "src/main/ipc/profiles/tavro-profiles.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/ipc/runtime-environments/managed-orcad/managed-orcad-actions.ts",
+    "to": "src/main/ipc/runtime-environments/managed-tavrod/managed-tavrod-actions.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/ipc/runtime-environments/managed-orcad/orcad-runtime-lifecycle-handlers.ts",
+    "to": "src/main/ipc/runtime-environments/managed-tavrod/tavrod-runtime-lifecycle-handlers.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/ipc/runtime-environments/managed-orcad/runtime-environment-recipe-vm-wake.ts",
+    "to": "src/main/ipc/runtime-environments/managed-tavrod/runtime-environment-recipe-vm-wake.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/activation/orcad-activation-fence-hold.ts",
+    "to": "src/main/managed-server/activation/tavrod-activation-fence-hold.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/activation/orcad-activation-lock.ts",
+    "to": "src/main/managed-server/activation/tavrod-activation-lock.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/activation/orcad-activation-recovery.ts",
+    "to": "src/main/managed-server/activation/tavrod-activation-recovery.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/activation/orcad-exited-own-lock.ts",
+    "to": "src/main/managed-server/activation/tavrod-exited-own-lock.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/activation/orcad-held-fence-tokens.ts",
+    "to": "src/main/managed-server/activation/tavrod-held-fence-tokens.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/activation/orcad-installed-activation.ts",
+    "to": "src/main/managed-server/activation/tavrod-installed-activation.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/install/orcad-local-build-hash.ts",
+    "to": "src/main/managed-server/install/tavrod-local-build-hash.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/install/orcad-remote-decommission.ts",
+    "to": "src/main/managed-server/install/tavrod-remote-decommission.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/install/orcad-remote-deploy.ts",
+    "to": "src/main/managed-server/install/tavrod-remote-deploy.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/install/orcad-remote-install.ts",
+    "to": "src/main/managed-server/install/tavrod-remote-install.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/install/orcad-remote-rollback.ts",
+    "to": "src/main/managed-server/install/tavrod-remote-rollback.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/lifecycle/orcad-idle-restart-stop.ts",
+    "to": "src/main/managed-server/lifecycle/tavrod-idle-restart-stop.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/lifecycle/orcad-managed-auto-update.ts",
+    "to": "src/main/managed-server/lifecycle/tavrod-managed-auto-update.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/lifecycle/orcad-managed-runtime-context.ts",
+    "to": "src/main/managed-server/lifecycle/tavrod-managed-runtime-context.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/lifecycle/orcad-managed-stale-lock-reclaim.ts",
+    "to": "src/main/managed-server/lifecycle/tavrod-managed-stale-lock-reclaim.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/lifecycle/orcad-managed-tunnel-transport.ts",
+    "to": "src/main/managed-server/lifecycle/tavrod-managed-tunnel-transport.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/lifecycle/orcad-managed-wake.ts",
+    "to": "src/main/managed-server/lifecycle/tavrod-managed-wake.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/lifecycle/orcad-runtime-conversion.ts",
+    "to": "src/main/managed-server/lifecycle/tavrod-runtime-conversion.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/lifecycle/orcad-runtime-decommission.ts",
+    "to": "src/main/managed-server/lifecycle/tavrod-runtime-decommission.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/lifecycle/orcad-runtime-deployment.ts",
+    "to": "src/main/managed-server/lifecycle/tavrod-runtime-deployment.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/lifecycle/orcad-runtime-maintenance.ts",
+    "to": "src/main/managed-server/lifecycle/tavrod-runtime-maintenance.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/lifecycle/orcad-runtime-status.ts",
+    "to": "src/main/managed-server/lifecycle/tavrod-runtime-status.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/managed-server/migration/cutover/orcad-unreachable-setup-release.ts",
+    "to": "src/main/managed-server/migration/cutover/tavrod-unreachable-setup-release.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/catalog/other-profile-workspace-catalog.ts",
+    "to": "src/main/tavro-profiles/catalog/other-profile-workspace-catalog.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/catalog/profile-project-presence.ts",
+    "to": "src/main/tavro-profiles/catalog/profile-project-presence.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts",
+    "to": "src/main/tavro-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-auth/profile-cloud-auth-status.ts",
+    "to": "src/main/tavro-profiles/cloud-auth/profile-cloud-auth-status.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-auth/profile-cloud-capability-refresh.ts",
+    "to": "src/main/tavro-profiles/cloud-auth/profile-cloud-capability-refresh.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-auth/profile-cloud-code-sign-in.ts",
+    "to": "src/main/tavro-profiles/cloud-auth/profile-cloud-code-sign-in.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-auth/profile-cloud-dev-service.ts",
+    "to": "src/main/tavro-profiles/cloud-auth/profile-cloud-dev-service.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-auth/profile-cloud-index.ts",
+    "to": "src/main/tavro-profiles/cloud-auth/profile-cloud-index.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-auth/profile-cloud-service.ts",
+    "to": "src/main/tavro-profiles/cloud-auth/profile-cloud-service.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-console/cloud-console-link.ts",
+    "to": "src/main/tavro-profiles/cloud-console/cloud-console-link.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-org/profile-cloud-org-members-service.ts",
+    "to": "src/main/tavro-profiles/cloud-org/profile-cloud-org-members-service.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-org/profile-cloud-org-selection.ts",
+    "to": "src/main/tavro-profiles/cloud-org/profile-cloud-org-selection.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-session/profile-cloud-session-commit.ts",
+    "to": "src/main/tavro-profiles/cloud-session/profile-cloud-session-commit.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-session/profile-cloud-session-owner.ts",
+    "to": "src/main/tavro-profiles/cloud-session/profile-cloud-session-owner.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-session/profile-cloud-session-refresh.ts",
+    "to": "src/main/tavro-profiles/cloud-session/profile-cloud-session-refresh.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-session/profile-cloud-session-store.ts",
+    "to": "src/main/tavro-profiles/cloud-session/profile-cloud-session-store.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/orca-account-service.ts",
+    "to": "src/main/tavro-profiles/tavro-account-service.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/profile-account-user-id.ts",
+    "to": "src/main/tavro-profiles/profile-account-user-id.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/profile-index-store.ts",
+    "to": "src/main/tavro-profiles/profile-index-store.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/profile-storage-paths.ts",
+    "to": "src/main/tavro-profiles/profile-storage-paths.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-active-transfer.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-active-transfer.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-domain-move-intent.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-domain-move-intent.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-domain-state.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-domain-state.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-move-intent.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-move-intent.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-move-record.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-move-record.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-state-file.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-state-file.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-transfer-migration.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-transfer-migration.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-transfer.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-transfer.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/storage/new-profile-state.ts",
+    "to": "src/main/tavro-profiles/storage/new-profile-state.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orca-profiles/storage/profile-legacy-state-import.ts",
+    "to": "src/main/tavro-profiles/storage/profile-legacy-state-import.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/account-launch/orcad-account-services.ts",
+    "to": "src/main/tavrod/account-launch/tavrod-account-services.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/account-launch/orcad-codex-account-homes.ts",
+    "to": "src/main/tavrod/account-launch/tavrod-codex-account-homes.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/account-launch/orcad-host-account-launch-env-store.ts",
+    "to": "src/main/tavrod/account-launch/tavrod-host-account-launch-env-store.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts",
+    "to": "src/main/tavrod/account-launch/tavrod-wsl-host-claude-profile-refresh.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/artifact-slots/orcad-artifact-cache-retention.ts",
+    "to": "src/main/tavrod/artifact-slots/tavrod-artifact-cache-retention.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/artifact-slots/orcad-artifact-identity.ts",
+    "to": "src/main/tavrod/artifact-slots/tavrod-artifact-identity.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/artifact-slots/orcad-artifact-materializer.ts",
+    "to": "src/main/tavrod/artifact-slots/tavrod-artifact-materializer.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/artifact-slots/orcad-daemon-slot-pins.ts",
+    "to": "src/main/tavrod/artifact-slots/tavrod-daemon-slot-pins.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/browser-providers/electron/electron-serve-browser-process.ts",
+    "to": "src/main/tavrod/browser-providers/electron/electron-serve-browser-process.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/browser-providers/electron/electron-sidecar-profile.ts",
+    "to": "src/main/tavrod/browser-providers/electron/electron-sidecar-profile.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/browser-providers/orcad-browser-provider.ts",
+    "to": "src/main/tavrod/browser-providers/tavrod-browser-provider.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/browser-providers/orcad-browser-startup.ts",
+    "to": "src/main/tavrod/browser-providers/tavrod-browser-startup.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/browser-providers/orcad-sidecar-runtime-client.ts",
+    "to": "src/main/tavrod/browser-providers/tavrod-sidecar-runtime-client.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/credentials/orcad-plaintext-credential-migration.ts",
+    "to": "src/main/tavrod/credentials/tavrod-plaintext-credential-migration.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/credentials/orcad-secret-key-record.ts",
+    "to": "src/main/tavrod/credentials/tavrod-secret-key-record.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/credentials/orcad-secret-key-resolution.ts",
+    "to": "src/main/tavrod/credentials/tavrod-secret-key-resolution.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/credentials/orcad-secret-store-startup.ts",
+    "to": "src/main/tavrod/credentials/tavrod-secret-store-startup.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/credentials/orcad-secret-store.ts",
+    "to": "src/main/tavrod/credentials/tavrod-secret-store.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/daemon/orcad-daemon-supervision.ts",
+    "to": "src/main/tavrod/daemon/tavrod-daemon-supervision.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/diagnostics/orcad-health.ts",
+    "to": "src/main/tavrod/diagnostics/tavrod-health.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/diagnostics/orcad-observability.ts",
+    "to": "src/main/tavrod/diagnostics/tavrod-observability.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/idle-exit/orcad-idle-stop-record.ts",
+    "to": "src/main/tavrod/host-lifecycle/idle-exit/tavrod-idle-stop-record.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/idle-exit/orcad-managed-idle-exit-host.ts",
+    "to": "src/main/tavrod/host-lifecycle/idle-exit/tavrod-managed-idle-exit-host.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/managed-stop/orcad-completed-stop-receipt.ts",
+    "to": "src/main/tavrod/host-lifecycle/managed-stop/tavrod-completed-stop-receipt.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-admission.ts",
+    "to": "src/main/tavrod/host-lifecycle/managed-stop/tavrod-managed-stop-admission.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-cancellation.ts",
+    "to": "src/main/tavrod/host-lifecycle/managed-stop/tavrod-managed-stop-cancellation.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-command.ts",
+    "to": "src/main/tavrod/host-lifecycle/managed-stop/tavrod-managed-stop-command.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-completion.ts",
+    "to": "src/main/tavrod/host-lifecycle/managed-stop/tavrod-managed-stop-completion.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-decision.ts",
+    "to": "src/main/tavrod/host-lifecycle/managed-stop/tavrod-managed-stop-decision.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-request.ts",
+    "to": "src/main/tavrod/host-lifecycle/managed-stop/tavrod-managed-stop-request.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/managed-stop/orcad-stop-request-listener.ts",
+    "to": "src/main/tavrod/host-lifecycle/managed-stop/tavrod-stop-request-listener.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/orcad-lifecycle.ts",
+    "to": "src/main/tavrod/host-lifecycle/tavrod-lifecycle.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-runtime/orcad-entry.ts",
+    "to": "src/main/tavrod/host-runtime/tavrod-entry.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-runtime/orcad-host-adapters.ts",
+    "to": "src/main/tavrod/host-runtime/tavrod-host-adapters.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-runtime/orcad-runtime-rpc.ts",
+    "to": "src/main/tavrod/host-runtime/tavrod-runtime-rpc.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-runtime/orcad-session-scanner-idle.ts",
+    "to": "src/main/tavrod/host-runtime/tavrod-session-scanner-idle.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-runtime/orcad-session-search.ts",
+    "to": "src/main/tavrod/host-runtime/tavrod-session-search.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-runtime/orcad-speech-services.ts",
+    "to": "src/main/tavrod/host-runtime/tavrod-speech-services.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/host-runtime/orcad-wsl-host-login-environment.ts",
+    "to": "src/main/tavrod/host-runtime/tavrod-wsl-host-login-environment.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-data-root-privacy.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-data-root-privacy.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-instance-lock-hold.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-instance-lock-hold.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-instance-lock-reclaim.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-instance-lock-reclaim.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-instance-lock-record.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-instance-lock-record.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-instance-lock.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-instance-lock.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-lock-clone-machine.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-lock-clone-machine.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-lock-holder-locality.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-lock-holder-locality.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-process-start-time.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-process-start-time.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-stale-lock-reclaim.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-stale-lock-reclaim.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-wsl-holder-release.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-wsl-holder-release.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/launcher.ts",
+    "to": "src/main/tavrod/launcher.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/main.ts",
+    "to": "src/main/tavrod/main.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/migration/orcad-migration-destination-capabilities.ts",
+    "to": "src/main/tavrod/migration/tavrod-migration-destination-capabilities.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/migration/orcad-migration-wsl-destination.ts",
+    "to": "src/main/tavrod/migration/tavrod-migration-wsl-destination.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/native-runtime/node-pty-prebuilt-slot.ts",
+    "to": "src/main/tavrod/native-runtime/node-pty-prebuilt-slot.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/native-runtime/node-pty-precondition.ts",
+    "to": "src/main/tavrod/native-runtime/node-pty-precondition.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/native-runtime/orcad-native-preflight.ts",
+    "to": "src/main/tavrod/native-runtime/tavrod-native-preflight.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/native-runtime/orcad-runtime-native-preflight.ts",
+    "to": "src/main/tavrod/native-runtime/tavrod-runtime-native-preflight.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/orcad-connector.ts",
+    "to": "src/main/tavrod/tavrod-connector.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/profile-state/orcad-host-identity-reset.ts",
+    "to": "src/main/tavrod/profile-state/tavrod-host-identity-reset.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/profile-state/orcad-profile-state-startup.ts",
+    "to": "src/main/tavrod/profile-state/tavrod-profile-state-startup.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/runtime-launch/orcad-bundled-runtime.ts",
+    "to": "src/main/tavrod/runtime-launch/tavrod-bundled-runtime.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/runtime-launch/orcad-profile-preflight.ts",
+    "to": "src/main/tavrod/runtime-launch/tavrod-profile-preflight.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/runtime-launch/orcad-startup-qualification.ts",
+    "to": "src/main/tavrod/runtime-launch/tavrod-startup-qualification.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/runtime-launch/windows-breakaway-launcher.ts",
+    "to": "src/main/tavrod/runtime-launch/windows-breakaway-launcher.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/serve-startup/orcad-cli-launcher.ts",
+    "to": "src/main/tavrod/serve-startup/tavrod-cli-launcher.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/serve-startup/orcad-command-startup.ts",
+    "to": "src/main/tavrod/serve-startup/tavrod-command-startup.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/orcad/serve-startup/orcad-ws-port-policy.ts",
+    "to": "src/main/tavrod/serve-startup/tavrod-ws-port-policy.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-blob-install-persistence.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/blob-transfer/tavrod-migration-blob-install-persistence.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-blob-installers.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/blob-transfer/tavrod-migration-blob-installers.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-blob-staging.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/blob-transfer/tavrod-migration-blob-staging.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-staged-file.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/blob-transfer/tavrod-migration-staged-file.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/catalog-commit/orcad-staged-automation-run-history.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/catalog-commit/tavrod-staged-automation-run-history.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/cutover-journals/migration-journal-directory.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/cutover-journals/migration-journal-directory.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/cutover-journals/orcad-migration-cutover-journal.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/cutover-journals/tavrod-migration-cutover-journal.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/orcad-catalog-import.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/tavrod-catalog-import.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/source/catalog/orcad-source-export.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/source/catalog/tavrod-source-export.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/source/scrollback/orcad-source-scrollback-cleanup.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/source/scrollback/tavrod-source-scrollback-cleanup.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/source/scrollback/orcad-source-scrollback-retention.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/source/scrollback/tavrod-source-scrollback-retention.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/source/scrollback/orcad-source-scrollback-state.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/source/scrollback/tavrod-source-scrollback-state.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/source/sessions/orcad-source-workspace-session.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/source/sessions/tavrod-source-workspace-session.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-scrollback-snapshot-transfer.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-scrollback-snapshot-transfer.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-shell-history-installer.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-shell-history-installer.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-terminal-history-installer.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-terminal-history-installer.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-terminal-restore-hint-store.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-terminal-restore-hint-store.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/runtime/files/paths/orca-runtime-read-kitty-file.ts",
+    "to": "src/main/runtime/files/paths/tavro-runtime-read-kitty-file.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/runtime/orca-runtime-bots.ts",
+    "to": "src/main/runtime/tavro-runtime-bots.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/runtime/orca-runtime.ts",
+    "to": "src/main/runtime/tavro-runtime.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/runtime/orchestration/db/schema/structured-worker-orca-session-backfill.ts",
+    "to": "src/main/runtime/orchestration/db/schema/structured-worker-tavro-session-backfill.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/runtime/rpc/methods/orcad/orcad-migration.ts",
+    "to": "src/main/runtime/rpc/methods/tavrod/tavrod-migration.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/workspace-hooks/hook-orca-cli-env.ts",
+    "to": "src/main/workspace-hooks/hook-tavro-cli-env.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/wsl/orcad/wsl-orcad-active-probe.ts",
+    "to": "src/main/wsl/tavrod/wsl-tavrod-active-probe.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/wsl/orcad/wsl-orcad-connection.ts",
+    "to": "src/main/wsl/tavrod/wsl-tavrod-connection.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/wsl/orcad/wsl-orcad-deploy.ts",
+    "to": "src/main/wsl/tavrod/wsl-tavrod-deploy.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/wsl/orcad/wsl-orcad-failed-install-removal.ts",
+    "to": "src/main/wsl/tavrod/wsl-tavrod-failed-install-removal.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/wsl/orcad/wsl-orcad-host-transport.ts",
+    "to": "src/main/wsl/tavrod/wsl-tavrod-host-transport.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/wsl/orcad/wsl-orcad-instance-adoption.ts",
+    "to": "src/main/wsl/tavrod/wsl-tavrod-instance-adoption.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/wsl/orcad/wsl-orcad-liveness-wiring.ts",
+    "to": "src/main/wsl/tavrod/wsl-tavrod-liveness-wiring.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/main/wsl/orcad/wsl-orcad-pairing-repair.ts",
+    "to": "src/main/wsl/tavrod/wsl-tavrod-pairing-repair.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/shared/plugins/declarative/testing/orca-testing.ts",
+    "to": "src/shared/plugins/declarative/testing/tavro-testing.ts"
+  },
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "from": "src/shared/remote-runtime/host-store/runtime-environment-managed-orcad-operations.ts",
+    "to": "src/shared/remote-runtime/host-store/runtime-environment-managed-tavrod-operations.ts"
+  },
+  {
+    "baseline": "config/main-blocking-sqlite-baseline.txt",
+    "from": "src/main/runtime/orchestration/db/schema/structured-worker-orca-session-backfill.ts",
+    "to": "src/main/runtime/orchestration/db/schema/structured-worker-tavro-session-backfill.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/cli/launchers/linux-bare-orca-dispatcher.ts",
+    "to": "src/main/cli/launchers/linux-bare-tavro-dispatcher.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/cli/launchers/linux-terminal-orca-cli-shim.ts",
+    "to": "src/main/cli/launchers/linux-terminal-tavro-cli-shim.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/managed-server/activation/orcad-held-fence-tokens.ts",
+    "to": "src/main/managed-server/activation/tavrod-held-fence-tokens.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/managed-server/install/orcad-deployment-target.ts",
+    "to": "src/main/managed-server/install/tavrod-deployment-target.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orca-profiles/catalog/other-profile-workspace-catalog.ts",
+    "to": "src/main/tavro-profiles/catalog/other-profile-workspace-catalog.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts",
+    "to": "src/main/tavro-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-auth/profile-cloud-index.ts",
+    "to": "src/main/tavro-profiles/cloud-auth/profile-cloud-index.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orca-profiles/cloud-session/profile-cloud-session-store.ts",
+    "to": "src/main/tavro-profiles/cloud-session/profile-cloud-session-store.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orca-profiles/profile-index-store.ts",
+    "to": "src/main/tavro-profiles/profile-index-store.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-move-intent.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-move-intent.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-move-record.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-move-record.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-state-file.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-state-file.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orca-profiles/storage/new-profile-state.ts",
+    "to": "src/main/tavro-profiles/storage/new-profile-state.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orca-profiles/storage/profile-legacy-state-import.ts",
+    "to": "src/main/tavro-profiles/storage/profile-legacy-state-import.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/account-launch/orcad-host-account-launch-env-store.ts",
+    "to": "src/main/tavrod/account-launch/tavrod-host-account-launch-env-store.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/account-launch/orcad-wsl-host-claude-profile-refresh.ts",
+    "to": "src/main/tavrod/account-launch/tavrod-wsl-host-claude-profile-refresh.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/artifact-slots/orcad-artifact-identity.ts",
+    "to": "src/main/tavrod/artifact-slots/tavrod-artifact-identity.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/artifact-slots/orcad-artifact-materializer.ts",
+    "to": "src/main/tavrod/artifact-slots/tavrod-artifact-materializer.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/artifact-slots/orcad-daemon-slot-pins.ts",
+    "to": "src/main/tavrod/artifact-slots/tavrod-daemon-slot-pins.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/browser-providers/orcad-agent-browser-binary.ts",
+    "to": "src/main/tavrod/browser-providers/tavrod-agent-browser-binary.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/credentials/orcad-plaintext-credential-migration.ts",
+    "to": "src/main/tavrod/credentials/tavrod-plaintext-credential-migration.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/credentials/orcad-secret-key-record.ts",
+    "to": "src/main/tavrod/credentials/tavrod-secret-key-record.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/idle-exit/orcad-idle-stop-record.ts",
+    "to": "src/main/tavrod/host-lifecycle/idle-exit/tavrod-idle-stop-record.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/managed-stop/orcad-completed-stop-receipt.ts",
+    "to": "src/main/tavrod/host-lifecycle/managed-stop/tavrod-completed-stop-receipt.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-cancellation.ts",
+    "to": "src/main/tavrod/host-lifecycle/managed-stop/tavrod-managed-stop-cancellation.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-decision.ts",
+    "to": "src/main/tavrod/host-lifecycle/managed-stop/tavrod-managed-stop-decision.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/managed-stop/orcad-managed-stop-request.ts",
+    "to": "src/main/tavrod/host-lifecycle/managed-stop/tavrod-managed-stop-request.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/host-lifecycle/managed-stop/orcad-stop-request-listener.ts",
+    "to": "src/main/tavrod/host-lifecycle/managed-stop/tavrod-stop-request-listener.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/host-runtime/orcad-app-paths.ts",
+    "to": "src/main/tavrod/host-runtime/tavrod-app-paths.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/host-runtime/orcad-host-adapters.ts",
+    "to": "src/main/tavrod/host-runtime/tavrod-host-adapters.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-data-root-locality.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-data-root-locality.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-data-root-privacy.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-data-root-privacy.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-instance-lock-hold.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-instance-lock-hold.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-instance-lock-reclaim.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-instance-lock-reclaim.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-instance-lock.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-instance-lock.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-lock-clone-machine.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-lock-clone-machine.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-process-start-time.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-process-start-time.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-stale-lock-reclaim.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-stale-lock-reclaim.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/instance-lock/orcad-wsl-holder-release.ts",
+    "to": "src/main/tavrod/instance-lock/tavrod-wsl-holder-release.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/launcher.ts",
+    "to": "src/main/tavrod/launcher.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/native-runtime/node-pty-prebuilt-slot.ts",
+    "to": "src/main/tavrod/native-runtime/node-pty-prebuilt-slot.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/native-runtime/node-pty-precondition.ts",
+    "to": "src/main/tavrod/native-runtime/node-pty-precondition.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/profile-state/orcad-host-identity-reset.ts",
+    "to": "src/main/tavrod/profile-state/tavrod-host-identity-reset.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/runtime-launch/orcad-bundled-runtime.ts",
+    "to": "src/main/tavrod/runtime-launch/tavrod-bundled-runtime.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/runtime-launch/windows-breakaway-launcher.ts",
+    "to": "src/main/tavrod/runtime-launch/windows-breakaway-launcher.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/serve-startup/orcad-cli-launcher.ts",
+    "to": "src/main/tavrod/serve-startup/tavrod-cli-launcher.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/orcad/serve-startup/orcad-command-arguments.ts",
+    "to": "src/main/tavrod/serve-startup/tavrod-command-arguments.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-blob-installers.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/blob-transfer/tavrod-migration-blob-installers.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-blob-staging.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/blob-transfer/tavrod-migration-blob-staging.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-staged-file.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/blob-transfer/tavrod-migration-staged-file.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/cutover-journals/migration-journal-directory.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/cutover-journals/migration-journal-directory.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-scrollback-snapshot-transfer.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-scrollback-snapshot-transfer.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-shell-history-installer.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-shell-history-installer.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-terminal-history-installer.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-terminal-history-installer.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-terminal-restore-hint-store.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-terminal-restore-hint-store.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/shared/plugins/declarative/testing/orca-testing.ts",
+    "to": "src/shared/plugins/declarative/testing/tavro-testing.ts"
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "from": "src/shared/remote-runtime/orcad-distribution/orcad-build-identity.ts",
+    "to": "src/shared/remote-runtime/tavrod-distribution/tavrod-build-identity.ts"
+  },
+  {
+    "baseline": "config/zod-prefer-lazy-baseline.txt",
+    "from": "src/main/managed-server/activation/orcad-activation-transaction-schema.ts",
+    "to": "src/main/managed-server/activation/tavrod-activation-transaction-schema.ts"
+  },
+  {
+    "baseline": "config/zod-prefer-lazy-baseline.txt",
+    "from": "src/main/managed-server/migration/linking/orcad-server-folder-workspaces.ts",
+    "to": "src/main/managed-server/migration/linking/tavrod-server-folder-workspaces.ts"
+  },
+  {
+    "baseline": "config/zod-prefer-lazy-baseline.txt",
+    "from": "src/main/orcad/browser-providers/chromium/external-chromium-page-input.ts",
+    "to": "src/main/tavrod/browser-providers/chromium/external-chromium-page-input.ts"
+  },
+  {
+    "baseline": "config/zod-prefer-lazy-baseline.txt",
+    "from": "src/main/orcad/browser-providers/chromium/external-chromium-tab-registry.ts",
+    "to": "src/main/tavrod/browser-providers/chromium/external-chromium-tab-registry.ts"
+  },
+  {
+    "baseline": "config/zod-prefer-lazy-baseline.txt",
+    "from": "src/main/orcad/browser-providers/electron/electron-serve-browser-process.ts",
+    "to": "src/main/tavrod/browser-providers/electron/electron-serve-browser-process.ts"
+  },
+  {
+    "baseline": "config/zod-prefer-lazy-baseline.txt",
+    "from": "src/main/orcad/browser-providers/electron/electron-sidecar-profile.ts",
+    "to": "src/main/tavrod/browser-providers/electron/electron-sidecar-profile.ts"
+  },
+  {
+    "baseline": "config/zod-prefer-lazy-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/retained-source/orcad-migration-moved-automations.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/retained-source/tavrod-migration-moved-automations.ts"
+  },
+  {
+    "baseline": "config/zod-prefer-lazy-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/terminal-history/orcad-migration-shell-history-format.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/terminal-history/tavrod-migration-shell-history-format.ts"
+  },
+  {
+    "baseline": "config/zod-prefer-lazy-baseline.txt",
+    "from": "src/shared/orcad-migration/orcad-migration-terminal-restore-hints.ts",
+    "to": "src/shared/tavrod-migration/tavrod-migration-terminal-restore-hints.ts"
+  },
+  {
+    "baseline": "config/zod-prefer-lazy-baseline.txt",
+    "from": "src/shared/remote-runtime/orcad-distribution/orcad-profile-preflight.ts",
+    "to": "src/shared/remote-runtime/tavrod-distribution/tavrod-profile-preflight.ts"
+  },
+  {
+    "baseline": "config/zod-prefer-lazy-baseline.txt",
+    "from": "src/shared/remote-runtime/orcad-lifecycle/orcad-unexpected-exit.ts",
+    "to": "src/shared/remote-runtime/tavrod-lifecycle/tavrod-unexpected-exit.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-session-state.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-session-state.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-source-removal.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-source-removal.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-state-file.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-state-file.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-transfer-payload.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-transfer-payload.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-project-transfer.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-project-transfer.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/orca-profiles/project-transfer/profile-session-owner-transfer.ts",
+    "to": "src/main/tavro-profiles/project-transfer/profile-session-owner-transfer.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/destination/orcad-destination-client-state.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/destination/tavrod-destination-client-state.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/destination/orcad-destination-workspace-session.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/destination/tavrod-destination-workspace-session.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/destination/orcad-dormant-state-records.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/destination/tavrod-dormant-state-records.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/retained-source/orcad-migration-source-retention.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/retained-source/tavrod-migration-source-retention.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/source/clients/orcad-source-client-subtraction.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/source/clients/tavrod-source-client-subtraction.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/source/dormancy/orcad-source-dormant-state.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/source/dormancy/tavrod-source-dormant-state.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/source/scrollback/orcad-source-scrollback-state.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/source/scrollback/tavrod-source-scrollback-state.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/source/sessions/orcad-source-workspace-session-eligibility.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/source/sessions/tavrod-source-workspace-session-eligibility.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/source/sessions/orcad-source-workspace-session-layout.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/source/sessions/tavrod-source-workspace-session-layout.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/source/sessions/orcad-source-workspace-session-subtraction.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/source/sessions/tavrod-source-workspace-session-subtraction.ts"
+  },
+  {
+    "baseline": "config/main-layout-writer-baseline.txt",
+    "from": "src/main/persistence/migrating-orcad-catalog/source/sessions/orcad-source-workspace-session.ts",
+    "to": "src/main/persistence/migrating-tavrod-catalog/source/sessions/tavrod-source-workspace-session.ts"
+  },
+  {
+    "baseline": "config/legacy-relay-importers-baseline.txt",
+    "from": "src/main/ipc/runtime-environments/managed-orcad/orcad-delta-move-handlers.ts",
+    "to": "src/main/ipc/runtime-environments/managed-tavrod/tavrod-delta-move-handlers.ts"
+  },
+  {
+    "baseline": "config/legacy-relay-importers-baseline.txt",
+    "from": "src/main/managed-server/lifecycle/orcad-runtime-conversion-wiring.ts",
+    "to": "src/main/managed-server/lifecycle/tavrod-runtime-conversion-wiring.ts"
+  }
+]

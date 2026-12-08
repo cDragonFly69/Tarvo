@@ -1,0 +1,123 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running unittests src/lib.rs (native/tavro-rust/target/debug/build/tavro-knowledge/04dd3035819d6b2f/out/tavro_knowledge-04dd3035819d6b2f)
+
+running 3 tests
+test store::search_cache_tests::read_only_store_neither_creates_nor_changes_database_contents_or_mode ... ok
+test store::search_cache_tests::refresh_uses_one_snapshot_and_observes_a_commit_during_the_next_search ... ok
+test store::search_cache_tests::cached_queries_avoid_card_reads_but_cannot_hide_a_failed_external_refresh ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/credential_boundary.rs (native/tavro-rust/target/debug/build/tavro-knowledge/3e873b5c09f9c8f4/out/credential_boundary-3e873b5c09f9c8f4)
+
+running 1 test
+test saved_cards_and_original_sources_never_retain_complete_credentials ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/legacy_import.rs (native/tavro-rust/target/debug/build/tavro-knowledge/5965494063abe3be/out/legacy_import-5965494063abe3be)
+
+running 4 tests
+test index_database_import_checks_revision_identity_and_epoch_timestamps ... ok
+test lexical_traversal_is_rejected_before_reading_external_files ... ok
+test source_symlink_cannot_import_an_external_file_even_with_matching_checksum ... ok
+test workspace_import_is_atomic_idempotent_and_preserves_original_history ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/persistence.rs (native/tavro-rust/target/debug/build/tavro-knowledge/6294018520dc838a/out/persistence-6294018520dc838a)
+
+running 6 tests
+test yaml_roundtrip_preserves_extensions_and_rejects_aliases_and_duplicate_keys ... ok
+test database_and_journal_symlinks_cannot_redirect_storage ... ok
+test serialized_snippet_preserves_javascript_utf16_slice_boundary ... ok
+test card_corruption_and_source_identity_abort_saves_without_partial_history ... ok
+test persistence_cas_and_noop_preserve_original_source_and_revisions ... ok
+test persisted_search_window_keeps_total_and_rejects_corruption_before_filtering ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/scoped_files.rs (native/tavro-rust/target/debug/build/tavro-knowledge/e782c58e221700fd/out/scoped_files-e782c58e221700fd)
+
+running 2 tests
+test intermediate_symlinks_are_rejected_even_when_the_destination_is_inside_the_root ... ok
+test explicit_nested_unicode_text_is_readable_but_parent_traversal_is_not ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (native/tavro-rust/target/debug/build/tavro-rust/60eafd6b0c25f2ab/out/tavro_rust-60eafd6b0c25f2ab)
+
+running 4 tests
+test memory_sources::tests::only_explicit_files_in_selected_workspace_are_readable ... ok
+test memory_sources::tests::symlink_file_and_replaced_root_cannot_escape_the_granted_directory ... ok
+test memory_sources::tests::live_memory_reads_are_version_pinned_and_paginated_without_loss ... ok
+test memory_sources::tests::unreadable_or_oversized_sources_never_return_partial_search_success ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (native/tavro-rust/target/debug/build/tavro-usage/d8c2a6101364f241/out/tavro_usage-d8c2a6101364f241)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/claude_projection.rs (native/tavro-rust/target/debug/build/tavro-usage/3942e30ba55fa7f1/out/claude_projection-3942e30ba55fa7f1)
+
+running 2 tests
+test incomplete_or_conflicting_protocol_cannot_publish_a_projection ... ok
+test pinned_byte_boundary_preserves_tail_and_never_parses_control_as_usage ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/claude_records.rs (native/tavro-rust/target/debug/build/tavro-usage/a31989cb7968518b/out/claude_records-a31989cb7968518b)
+
+running 2 tests
+test streamed_turns_match_frozen_typescript_across_read_boundaries ... ok
+test typed_corruption_overflow_and_oversized_input_fail_without_results ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/codex_records.rs (native/tavro-rust/target/debug/build/tavro-usage/4e59cc0e4b2c43dc/out/codex_records-4e59cc0e4b2c43dc)
+
+running 2 tests
+test truncated_batches_and_reused_record_indices_cannot_return_success ... ok
+test raw_records_match_frozen_typescript_events_and_every_context_transition ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/input_boundaries.rs (native/tavro-rust/target/debug/build/tavro-usage/06c728e41bf56b93/out/input_boundaries-06c728e41bf56b93)
+
+running 2 tests
+test malformed_stream_never_returns_a_partial_success ... ok
+test unbounded_lines_are_rejected_before_parsing ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/muse_records.rs (native/tavro-rust/target/debug/build/tavro-usage/7529aaff9ee63f99/out/muse_records-7529aaff9ee63f99)
+
+running 2 tests
+test retained_frames_and_context_match_frozen_typescript_output ... ok
+test small_retained_frames_cannot_amplify_context_into_unbounded_events ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/opencode_sqlite.rs (native/tavro-rust/target/debug/build/tavro-usage/ddaf2bf15782d61d/out/opencode_sqlite-ddaf2bf15782d61d)
+
+running 2 tests
+test missing_database_is_never_created_by_usage_scan ... ok
+test sparse_generations_keep_single_metadata_columns_without_invalid_coalesce ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tavro_knowledge
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tavro_usage
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

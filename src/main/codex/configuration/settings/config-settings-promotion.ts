@@ -33,7 +33,7 @@ import {
   startCodexNativeSourceCheck
 } from './codex-native-source-check'
 import { migrateGuestCarryForward } from './codex-config-guest-carry-forward'
-import { hasCodexManagedAccountMarker } from '../../../codex-accounts/managed-homes/host-codex-managed-home-ownership'
+import { hasCodexManagedAccountMarker } from './codex-config-runtime-owned-values'
 
 export type CodexSettingsBaselineSnapshotOptions = {
   conflicts?: ReadonlyMap<string, CodexSettingsConflict>

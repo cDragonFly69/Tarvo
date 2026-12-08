@@ -1,9 +1,7 @@
-import { execFile } from 'node:child_process'
+import { runProcess } from '@tavro/process-host'
 import { connect } from 'node:net'
-import { promisify } from 'node:util'
 import { normalizeHost } from './network-policy'
 
-const execFileAsync = promisify(execFile)
 const PROBE_TIMEOUT_MS = 2_000
 const CMD_TIMEOUT_MS = 3_000
 
@@ -55,10 +53,17 @@ function parseEnvHttpProxy(): string | null {
 export async function detectSystemHttpProxy(): Promise<string | null> {
   if (process.platform === 'darwin') {
     try {
-      const { stdout } = await execFileAsync('/usr/sbin/scutil', ['--proxy'], {
-        timeout: CMD_TIMEOUT_MS
+      const result = await runProcess({
+        program: '/usr/sbin/scutil',
+        args: ['--proxy'],
+        timeoutMs: CMD_TIMEOUT_MS,
+        maxOutputBytes: 1024 * 1024,
+        killOnOutputLimit: true
       })
-      const detected = parseScutilProxyOutput(stdout)
+      if (result.code !== 0 || result.timedOut || result.outputTruncated) {
+        throw new Error('System proxy query failed.')
+      }
+      const detected = parseScutilProxyOutput(result.stdout)
       if (detected) {
         return detected
       }

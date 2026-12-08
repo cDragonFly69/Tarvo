@@ -17,7 +17,7 @@ import { getFilteredDaily, getFilteredSessions } from './claude-usage-scope-filt
 export function buildSummary(
   state: ClaudeUsagePersistedState,
   scope: ClaudeUsageScope,
-  range: ClaudeUsageRange
+  range: Exclude<ClaudeUsageRange, '24h'>
 ): ClaudeUsageSummary {
   const filteredDaily = getFilteredDaily(state, scope, range)
   const filteredSessions = getFilteredSessions(state, scope, range)
@@ -86,7 +86,7 @@ export function buildSummary(
 export function buildDaily(
   state: ClaudeUsagePersistedState,
   scope: ClaudeUsageScope,
-  range: ClaudeUsageRange
+  range: Exclude<ClaudeUsageRange, '24h'>
 ): ClaudeUsageDailyPoint[] {
   const byDay = new Map<string, ClaudeUsageDailyPoint>()
   for (const row of getFilteredDaily(state, scope, range)) {
@@ -116,7 +116,7 @@ export function buildDaily(
 export function buildBreakdown(
   state: ClaudeUsagePersistedState,
   scope: ClaudeUsageScope,
-  range: ClaudeUsageRange,
+  range: Exclude<ClaudeUsageRange, '24h'>,
   kind: ClaudeUsageBreakdownKind
 ): ClaudeUsageBreakdownRow[] {
   const rows = new Map<string, ClaudeUsageBreakdownRow>()

@@ -165,4 +165,28 @@ describe('provider-source-categories', () => {
       'ccs-gemini-neon'
     ])
   })
+
+  it('includes DeepSeek Harness native config and CC Switch DeepSeek providers in the dsh category', () => {
+    const ccsDeepSeek = makeProvider({
+      id: 'ccs-deepseek-api',
+      name: 'DeepSeek Official API',
+      models: [{ id: 'deepseek-chat', label: 'DeepSeek Chat', reasoningLevels: [] }]
+    })
+    const clients: ProviderSourceClientGroup[] = [
+      { app: 'dsh', showNative: true, providers: [] },
+      { app: 'codex', showNative: true, providers: [ccsDeepSeek] },
+      { app: 'claude', showNative: true, providers: [ccsDeepSeek] }
+    ]
+
+    const categories = buildProviderSourceCategories(clients)
+    expect(categories.find((category) => category.id === 'dsh')?.count).toBe(2)
+
+    const dshTab = filterClientGroupsForCategory(clients, 'dsh')
+    expect(
+      dshTab.map((group) => [group.app, group.showNative, group.providers.map((p) => p.id)])
+    ).toEqual([
+      ['dsh', true, []],
+      ['codex', false, ['ccs-deepseek-api']]
+    ])
+  })
 })

@@ -1,0 +1,202 @@
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 3, column 8:
+
+title: !custom hello
+       ^^^^^^^
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 3, column 8:
+
+title: !custom hello
+       ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 3, column 8:
+
+title: !custom 123
+       ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 3, column 8:
+
+title: !custom 123
+       ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 4, column 7:
+
+tags: !custom [one, two]
+      ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 4, column 7:
+
+tags: !custom [one, two]
+      ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 1, column 1:
+
+!custom
+^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 1, column 1:
+
+!custom
+^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: tag:example.test,2026:title at line 3, column 8:
+
+title: !<tag:example.test,2026:title> hello
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: tag:example.test,2026:title at line 3, column 8:
+
+title: !<tag:example.test,2026:title> hello
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: 12}
+        ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: 12}
+        ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: 12}
+        ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: 12}
+        ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: 12}
+        ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: 12}
+        ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 4, column 7:
+
+tags: !custom ["中文", "😀"]
+      ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 4, column 7:
+
+tags: !custom ["中文", "😀"]
+      ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+        ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !inner at line 12, column 25:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+                        ^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+        ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !inner at line 12, column 25:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+                        ^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+        ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !inner at line 12, column 25:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+                        ^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+        ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !inner at line 12, column 25:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+                        ^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+        ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !inner at line 12, column 25:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+                        ^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+        ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !inner at line 12, column 25:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+                        ^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: tag:yaml.org,2002:float at line 9, column 11:
+
+revision: !!float 1
+          ^^^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: tag:yaml.org,2002:int at line 9, column 11:
+
+revision: !!int 1.0
+          ^^^^^
+
+(node:35301) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 3, column 1:
+
+type: note
+!custom type: project
+^^^^^^^
+
+file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs:385
+  throw new Error(failure)
+        ^
+
+Error: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     mismatch: 'YAML 数据无效：revision: invalid value: string "001", expected an integer at line 9 column 11',
++     name: 'quoted-leading-zero'
++   },
++   {
++     mismatch: 'YAML 数据无效：revision: invalid value: string "001", expected an integer at line 9 column 11',
++     name: 'escaped-leading-zero'
++   },
++   {
++     mismatch: 'Missing expected rejection: revision-+0x1',
++     name: 'revision-+0x1'
++   },
++   {
++     mismatch: 'Missing expected rejection: revision-0b1',
++     name: 'revision-0b1'
++   },
++   {
++     mismatch: 'Missing expected rejection: revision-!!float 1',
++     name: 'revision-!!float 1'
++   }
++ ]
+- []
+
+    at file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs:342:10
+    at file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs:385:9
+
+Node.js v24.22.3

@@ -28,15 +28,16 @@ const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
 function runWindowsLogin(resolvedCommand: string): Promise<string> {
   Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' })
   resolveClaudeCommand.mockReturnValue(resolvedCommand)
-  const child = new EventEmitter()
-  spawnProcess.mockReturnValue(child)
-  const login = runClaudeCommandProcess(
+  spawnProcess.mockImplementation(() => {
+    const child = Object.assign(new EventEmitter(), { kill: vi.fn() })
+    queueMicrotask(() => child.emit('exit', 0))
+    return child
+  })
+  return runClaudeCommandProcess(
     ['auth', 'login'],
     { windowsPath: 'C:\\config', linuxPath: null, wslDistro: null },
     60_000
   )
-  child.emit('exit', 0)
-  return login
 }
 
 describe('runClaudeCommandProcess Windows interactive login', () => {

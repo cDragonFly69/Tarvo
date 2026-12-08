@@ -1,7 +1,7 @@
 import type { CcSwitchRouteBinding } from '../../shared/cc-switch/cc-switch-types'
 import { protectedProxyEndpoint } from '../network/managed/network-desktop'
 import { managedProxyEnvironment } from '../network/managed/proxy-environment'
-import { resolveBoundCcSwitchCliRoute } from './cc-switch-session-route'
+import { resolveBoundCcSwitchCliRouteOffMain } from './cc-switch-route-worker-client'
 import { ccSwitchProtocolEndpoint } from './cc-switch-protocol-bridge'
 
 const AUTH_ENV = 'TAVRO_CC_SWITCH_API_KEY'
@@ -19,7 +19,7 @@ export async function buildCcSwitchCodexLaunch(
   ) {
     throw new Error('Codex local-provider arguments conflict with this CC Switch API route.')
   }
-  const provider = resolveBoundCcSwitchCliRoute(binding)
+  const provider = await resolveBoundCcSwitchCliRouteOffMain(binding)
   if (provider.app !== 'codex') {
     throw new Error('The selected provider belongs to another CLI.')
   }

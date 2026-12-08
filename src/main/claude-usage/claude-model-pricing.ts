@@ -164,7 +164,7 @@ export function normalizeModelForPricing(model: string | null): string | null {
 
 const longContextThresholdByModel = new Map<string, number | null>()
 
-function longContextThresholdTokens(model: string | null): number | null {
+export function longContextThresholdTokens(model: string | null): number | null {
   if (model === null) {
     return null
   }

@@ -1,0 +1,4 @@
+config/scripts/runtime-verification/codex-account/verify-config-worker.mjs:134:44: error eslint(curly): Expected { after 'if' condition. help: Replace `throw error` with `{throw error}`.
+config/scripts/runtime-verification/codex-account/verify-config-worker.mjs:150:46: error eslint(curly): Expected { after 'if' condition. help: Replace `enteredRead?.resolve()` with `{enteredRead?.resolve()}`.
+config/scripts/runtime-verification/codex-account/verify-config-worker.mjs:370:15: error eslint(curly): Expected { after 'if' condition. help: Replace `await writeFile(output, JSON.stringify(result, null, 2) + '\n')` with `{await writeFile(output, JSON.stringify(result, null, 2) + '\n')}`.
+config/scripts/runtime-verification/codex-account/verify-config-worker.mjs:370:39: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.

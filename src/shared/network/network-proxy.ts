@@ -3,6 +3,25 @@ export type NetworkProxySettings = {
   httpProxyBypassRules?: string | null
 }
 
+export type ProxyRouteSource = 'manual' | 'system' | 'env' | 'local' | 'none'
+
+export type ProxyProbeCandidate = {
+  source: 'system' | 'env' | 'local'
+  endpoint: string
+}
+
+export type ProxyProbeResult = {
+  source: ProxyRouteSource
+  /** Redacted proxy URL (credentials masked) when a proxy is active or tested. */
+  endpoint: string | null
+  /** Whether TCP connect to the target proxy succeeded (null when source === 'none'). */
+  reachable: boolean | null
+  latencyMs: number | null
+  /** Auto-detected candidate when manual mode is off or when hinting an available local proxy. */
+  detectedCandidate: ProxyProbeCandidate | null
+  error?: string
+}
+
 // One English table: `message` stays English; the settings UI translates by code.
 export const PROXY_URL_FAILURE_COPY = {
   tooLong: 'Proxy URL is too long.',
@@ -139,4 +158,35 @@ export function redactProxyUrl(value: string): string {
     url.password = url.password ? '***' : ''
   }
   return formatProxyUrl(url)
+}
+
+const URL_SCHEME_PATTERN = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//
+const BARE_HOST_PORT_PATTERN = /^(?:\[[^\]]+\]|[^/\s:@]+):\d{1,5}$/
+
+/** Accepts full proxy URLs or bare `host:port` corporate proxy inputs (defaulting to `http://`). */
+export function parseManualProxyInput(value: unknown): ProxyUrlValidationResult {
+  if (typeof value !== 'string') {
+    return { ok: true, value: '' }
+  }
+  const trimmed = value.trim()
+  if (!trimmed) {
+    return { ok: true, value: '' }
+  }
+  const candidate =
+    !URL_SCHEME_PATTERN.test(trimmed) && BARE_HOST_PORT_PATTERN.test(trimmed)
+      ? `http://${trimmed}`
+      : trimmed
+  return normalizeProxyUrl(candidate)
+}
+
+export function parseProxyBypassList(value: unknown): string[] {
+  const normalized = normalizeProxyBypassRules(value)
+  if (!normalized) {
+    return []
+  }
+  return [...new Set(normalized.split(';').filter(Boolean))]
+}
+
+export function formatProxyBypassList(hosts: readonly string[]): string {
+  return [...new Set(hosts.map((host) => host.trim()).filter(Boolean))].join(';')
 }

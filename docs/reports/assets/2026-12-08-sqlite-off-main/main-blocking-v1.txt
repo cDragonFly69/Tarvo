@@ -1,0 +1,7 @@
+Complete working-tree snapshot in temporary Git index/object directory. Real index unchanged.
+Command: timeout 900 node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-api-ratchet.mjs
+main-blocking-compression ratchet OK — 8 grandfathered blocking compression use(s).
+main-blocking-crypto ratchet OK — 3 grandfathered blocking crypto use(s).
+main-blocking-atomics ratchet OK — 4 grandfathered blocking atomics use(s).
+main-blocking-sqlite ratchet OK — 703 grandfathered blocking sqlite use(s).
+main-blocking-ipc ratchet OK — 11 grandfathered blocking ipc use(s).

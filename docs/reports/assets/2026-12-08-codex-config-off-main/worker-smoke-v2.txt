@@ -1,0 +1,84 @@
+[codex-config] Config sync stalled (missing-source): /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/oauth-promotion/system/config.toml is unusable, so /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/oauth-promotion/managed keeps its last synced settings. Edits to the source will not apply until it is readable.
+[codex-config] Config sync stalled (missing-source): /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/oauth-promotion/system/config.toml is unusable, so /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/oauth-promotion/managed keeps its last synced settings. Edits to the source will not apply until it is readable.
+[codex-config] Failed to mirror system Codex config: Error: Managed Codex home ownership marker is invalid.
+    at hasCodexManagedAccountMarker (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/baseline.cjs:4080:13)
+    at applyMeasuredRuntimeOwnedConfig (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/baseline.cjs:4398:25)
+    at applyRuntimeOwnedConfig (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/baseline.cjs:4390:10)
+    at syncSystemConfigIntoManagedCodexHomeUnsafe (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/baseline.cjs:4843:32)
+    at mirrorSystemConfigIntoManagedCodexHome (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/baseline.cjs:4692:20)
+    at Object.syncSystemConfigIntoManagedCodexHome [as mirror] (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/baseline.cjs:4675:18)
+    at file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/codex-account/verify-config-worker.mjs:147:33
+[codex-config] Failed to apply the Codex daemon socket guard: Error: Managed Codex home ownership marker is invalid.
+    at hasCodexManagedAccountMarker (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/baseline.cjs:4080:13)
+    at applyMeasuredRuntimeOwnedConfig (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/baseline.cjs:4398:25)
+    at applyRuntimeOwnedConfig (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/baseline.cjs:4390:10)
+    at writeCodexDaemonSocketGuard (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/baseline.cjs:4742:19)
+    at ensureCodexDaemonSocketGuard (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/baseline.cjs:4732:7)
+    at Object.syncSystemConfigIntoManagedCodexHome [as mirror] (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/baseline.cjs:4677:5)
+    at file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/codex-account/verify-config-worker.mjs:147:33
+[codex-config] Failed to mirror system Codex config: Error: Managed Codex home ownership marker is invalid.
+    at hasCodexManagedAccountMarker (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5250:13)
+    at applyMeasuredRuntimeOwnedConfig (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5269:25)
+    at applyRuntimeOwnedConfig (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5261:10)
+    at syncSystemConfigIntoManagedCodexHomeUnsafe (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:6011:32)
+    at mirrorSystemConfigIntoManagedCodexHome (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5860:20)
+    at syncSystemConfigIntoManagedCodexHome (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5843:18)
+    at runOnce (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:7985:25)
+    at /private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:8019:56
+    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:65:14)
+    at runWithConcurrentFileEditGuard (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:149:24)
+[codex-config] Failed to apply the Codex daemon socket guard: Error: Managed Codex home ownership marker is invalid.
+    at hasCodexManagedAccountMarker (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5250:13)
+    at applyMeasuredRuntimeOwnedConfig (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5269:25)
+    at applyRuntimeOwnedConfig (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5261:10)
+    at writeCodexDaemonSocketGuard (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5910:19)
+    at ensureCodexDaemonSocketGuard (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5900:7)
+    at syncSystemConfigIntoManagedCodexHome (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5845:5)
+    at runOnce (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:7985:25)
+    at /private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:8019:56
+    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:65:14)
+    at runWithConcurrentFileEditGuard (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:149:24)
+[codex-config] Failed to mirror system Codex config: ConcurrentFileEditError: /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/concurrent/system/config.toml changed while Tavro was updating it
+    at conflict (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:137:9)
+    at checkGuardedRead (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:159:5)
+    at observeFileContent (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:251:3)
+    at readAgentStateFileSync (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:1038:5)
+    at /private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:1063:24
+    at observe (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:1057:38)
+    at observeAgentStateFile (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:1063:10)
+    at syncSystemConfigIntoManagedCodexHomeUnsafe (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5986:35)
+    at mirrorSystemConfigIntoManagedCodexHome (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5860:20)
+    at syncSystemConfigIntoManagedCodexHome (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5843:18)
+[codex-config] Failed to apply the Codex daemon socket guard: ConcurrentFileEditError: /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/concurrent/managed/config.toml changed while Tavro was updating it
+    at conflict (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:137:9)
+    at assertGuardedFileCurrent (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:169:5)
+    at writeFileAtomicallyIfUnchanged (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:750:3)
+    at writeCodexDaemonSocketGuard (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5912:5)
+    at ensureCodexDaemonSocketGuard (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5900:7)
+    at syncSystemConfigIntoManagedCodexHome (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:5845:5)
+    at runOnce (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:7985:25)
+    at /private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:8019:56
+    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:65:14)
+    at runWithConcurrentFileEditGuard (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs:149:24)
+{
+  "worker": {
+    "path": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs",
+    "sha256": "13feb97fa3e028005ca6b1a65550bfdf223fa13f9c8c19cb7cdd308a08c307f5",
+    "suppliedBuild": false
+  },
+  "invariants": {
+    "completeSnapshotsMatch": 11,
+    "externalEditPreserved": true,
+    "concurrentObservationInvalidated": true,
+    "stableObservationAdopted": true,
+    "nestedMutationLanesComplete": true,
+    "missingWorkerRejectsAfterExit": true,
+    "missingWorkerPreservesAllFiles": true,
+    "missingWorkerInvalidatesObservation": true,
+    "allWorkersExited": true
+  },
+  "readBarrier": {
+    "releaseDelayMs": 40,
+    "heartbeatsBeforeRelease": 9
+  }
+}

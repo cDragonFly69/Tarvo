@@ -1,0 +1,25 @@
+[rust-runtime] building tavro-rust (darwin-arm64)...
+   Compiling tavro-usage v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-usage)
+error[E0515]: cannot return value referencing temporary value
+   --> crates/tavro-usage/src/claude_json.rs:145:9
+    |
+139 |         let child = self.nested.as_deref().unwrap_or(&EMPTY);
+    |                                                       ----- temporary value created here
+...
+145 |         Ok(child)
+    |         ^^^^^^^^^ returns a value referencing data owned by the current function
+
+For more information about this error, try `rustc --explain E0515`.
+error: could not compile `tavro-usage` (lib) due to 1 previous error
+file:///Users/dragonfly/codeproject/Tavro/config/scripts/native-build/build-rust-runtime.mjs:139
+    throw new Error(`cargo build failed for tavro-rust (${target}) with exit ${result.status}`)
+          ^
+
+Error: cargo build failed for tavro-rust (darwin-arm64) with exit 101
+    at buildRustRuntime (file:///Users/dragonfly/codeproject/Tavro/config/scripts/native-build/build-rust-runtime.mjs:139:11)
+    at file:///Users/dragonfly/codeproject/Tavro/config/scripts/native-build/build-rust-runtime.mjs:171:15
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.3

@@ -1,0 +1,51 @@
+Command: timeout 60 node config/scripts/runtime-verification/tavro-tools/verify-sqlite-off-main.mjs out/main/tavro-tool-database-worker-entry.js docs/reports/assets/2026-12-08-sqlite-off-main/lock-smoke.json
+{
+  "node": "v24.22.3",
+  "platform": "darwin",
+  "arch": "arm64",
+  "entry": "/Users/dragonfly/codeproject/Tavro/out/main/tavro-tool-database-worker-entry.js",
+  "checks": {
+    "transactionRollback": true,
+    "pendingBytesRejected": true,
+    "queueOverflowRejected": true,
+    "writesCompletedBeforeClose": 65,
+    "workerExited": true,
+    "shutdownRejectsAdmissionAndRetainsErrors": true
+  },
+  "lockProbe": {
+    "configuredBusyTimeoutMs": 2000,
+    "releaseTimerMs": 100,
+    "parentHeartbeatsBeforeUnlock": 17,
+    "elapsedMs": 150.61375000000004
+  },
+  "rowsSha256": "dd93ccfb9069f76e8056debe330b7978f8f29b1c0b9d0d82a54f9205623e06fd",
+  "builtWorkerHashes": {
+    "/Users/dragonfly/codeproject/Tavro/out/main/tavro-tool-database-worker-entry.js": "a6035ba2d4dc1b31092a3dcdf5c6614d9b1da623a453c3d18a162a9edc52f75d",
+    "/Users/dragonfly/codeproject/Tavro/out/main/chunks/rolldown-runtime-Cj7rkB0V.js": "c04c81cc9c9cc187cc8dfb3354d82fd2453b71605c023d222eee5c24203bc438",
+    "/Users/dragonfly/codeproject/Tavro/out/main/chunks/sync-database-DNkvk2lq.js": "8eb53aae76eef4d4df533979fdb74eaa000160dac1d29b6d728aa54290728a0a",
+    "/Users/dragonfly/codeproject/Tavro/out/main/chunks/main-sync-calls-DKY6h80m.js": "bb74ef434ab4453faefac257f88fb8d193141b7f789392469a9027af7231436b",
+    "/Users/dragonfly/codeproject/Tavro/out/main/chunks/profile-state-write-transaction-Ctfh_THv.js": "79a07927032c645ba4cb9b2507b7262b3e0467404333e82853e2d7e996226e3d",
+    "/Users/dragonfly/codeproject/Tavro/out/main/chunks/storage-capacity-error-DGMpCQ4P.js": "9d7975e4a1c4ceacb8510e4961feeefd79dc421bf826084d4af0de6297c12bee",
+    "/Users/dragonfly/codeproject/Tavro/out/main/chunks/tavro-tool-files-D1uiHWhh.js": "d0e42d49252c014f5917628a18128182adaac26294064298348f4e84f4019fb3",
+    "/Users/dragonfly/codeproject/Tavro/out/main/chunks/cross-platform-path-1iwXwsn_.js": "33dcf0b3e4daa3414bbcea288b9c05813d282f9b3d9f78102d56e180c37cfbd7",
+    "/Users/dragonfly/codeproject/Tavro/out/main/chunks/wsl-paths-CSqGfFR3.js": "612fc39c574a67c71cc9374acaac0e94876bf671cb6c47acd5b138ceb90ac89b",
+    "/Users/dragonfly/codeproject/Tavro/out/main/chunks/node-bounded-file-reader-D0fpZDrK.js": "ba7715a934f8160d0da2ddb1a7facc7412fcd84797a559247e673f5e7ecdbc48",
+    "/Users/dragonfly/codeproject/Tavro/out/main/worker-threads/worker-send-ledger.js": "b708489397b492eb61faf6c4cfbb8ffa10ddced6e0c62278c65f53ba0d6d95df",
+    "/Users/dragonfly/codeproject/Tavro/out/main/worker-threads/worker-large-send-log.js": "18cf59e65f58adf7aa13e40feacfe9da3ee3dcf0f09c5a19bb1da149d02dda21",
+    "/Users/dragonfly/codeproject/Tavro/out/main/worker-threads/worker-message-shape.js": "ee4129c7cae589d50fc69a8b28ba50cffef0baa403bbd8c915695f77ba028164"
+  },
+  "clientSourceHashes": {
+    "src/shared/timers/unref-timer.ts": "cec90936c4719e1f4f08a572e91639654bc50c6f915cb9b0634f00e88cd5ed5f",
+    "src/main/worker-threads/lazy-worker-thread-host.ts": "1638a32dda0659442cfe3a05b6b8977d3c5286ad236a929ee3cf4fbeb95a4795",
+    "src/main/utility-worker-host/utility-worker-host-protocol.ts": "d12ccbf831374f3d7d9ad5bd03a4ebeb6c777b6e6508f841433a577a0b30e8e9",
+    "src/main/worker-threads/worker-thread-request-queue.ts": "497766404f73ff8954b6c1375e995ec2d9ea58046996ef30ec50398fea9d639b",
+    "src/shared/app-lifecycle/app-environment.ts": "4c81f4b8dad990d14ac69988f88b3090e80457a1699eda436123c27dca42166b",
+    "src/main/worker-threads/worker-thread-entry-path.ts": "da7820339905ae9bc3db95eb484264fa2d34dca7b7cf9d4c0151a6d66a56b30e",
+    "src/main/worker-threads/worker-large-send-log.ts": "7e6782dd736a2a43835af642a221dfd20c163da7f5b5a5bbeee1172049715e47",
+    "src/main/worker-threads/worker-message-shape.ts": "b7fc211a8aeebb50b332253929a89ca0aa326ccc8de6e3d6ce81e81c787ff2cd",
+    "src/main/worker-threads/worker-send-ledger.ts": "43caea58b3dfe342917cb75e4d415154038a0f89e5f58add5334432d29f93ed4",
+    "src/main/worker-threads/worker-thread-spawn.ts": "2889a948e53cdc59d87bccbfdbc2eaddee920c0fd0cf5c0a74fd6f214b7b03fa",
+    "src/main/tavro-tools/tavro-tool-db.ts": "ac0334e4a5104bc1a0c7c04630b1193130c5c1280447530a66411a4990111d7c",
+    "src/main/tavro-tools/tavro-tool-shutdown.ts": "c7d6413dcf3191c8d9977b935cf88510cafd1fb793347a433432b0e6d1331335"
+  }
+}

@@ -1,3 +1,4 @@
+import { encodeBase64Bytes } from '@/lib/base64-bytes'
 import { useEffect } from 'react'
 import { ChevronLeft, ChevronRight, Copy, Download, ImagePlus, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -7,15 +8,7 @@ import type {
   StudioReferenceImageInput
 } from '../../../../shared/tavro-tools/image-studio-contract'
 import { displayToolError } from './tavro-tool-error-message'
-
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = ''
-  const chunk = 0x8000
-  for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
-  }
-  return btoa(binary)
-}
+import { useTranslate } from '@/i18n/use-translate'
 
 export function ImageStudioLightbox({
   job,
@@ -32,6 +25,7 @@ export function ImageStudioLightbox({
   onClose: () => void
   onUseAsReference: (ref: StudioReferenceImageInput) => void
 }) {
+  const t = useTranslate()
   const image = job.images[index]
 
   useEffect(() => {
@@ -81,14 +75,19 @@ export function ImageStudioLightbox({
             onClick={async () => {
               try {
                 await window.api?.tavroTools?.imageCopyToClipboard(job.id, image.id, image.sha256)
-                toast.success('已复制图片到剪贴板')
+                toast.success(
+                  t(
+                    'auto.components.tavro.tools.ImageStudioLightbox.8429454df5',
+                    'Image copied to clipboard'
+                  )
+                )
               } catch (cause) {
                 toast.error(displayToolError(cause))
               }
             }}
           >
             <Copy className="size-3.5" />
-            复制
+            {t('auto.components.tavro.tools.ImageStudioLightbox.da325a1767', 'Copy')}
           </Button>
           <Button
             type="button"
@@ -101,9 +100,14 @@ export function ImageStudioLightbox({
                   onUseAsReference({
                     name: image.name,
                     mime: data.mime,
-                    dataBase64: bytesToBase64(new Uint8Array(data.bytes))
+                    dataBase64: encodeBase64Bytes(new Uint8Array(data.bytes))
                   })
-                  toast.success('已添加到参考图')
+                  toast.success(
+                    t(
+                      'auto.components.tavro.tools.ImageStudioLightbox.98673d6f73',
+                      'Added to reference images'
+                    )
+                  )
                   onClose()
                 }
               } catch (cause) {
@@ -112,13 +116,13 @@ export function ImageStudioLightbox({
             }}
           >
             <ImagePlus className="size-3.5" />
-            作参考图
+            {t('auto.components.tavro.tools.ImageStudioLightbox.7e7bf256a5', 'Use as reference')}
           </Button>
           {imageUrl ? (
             <Button asChild variant="secondary" size="sm">
               <a href={imageUrl} download={image.name}>
                 <Download className="size-3.5" />
-                下载
+                {t('auto.components.tavro.tools.ImageStudioLightbox.66e8ddc57b', 'Download')}
               </a>
             </Button>
           ) : null}

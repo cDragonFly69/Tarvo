@@ -1,0 +1,60 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts --maxWorkers=2
+(node:72550) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[rust-runtime] building tavro-rust (darwin-arm64)...
+    Finished `release` profile [optimized] target(s) in 0.23s
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |bun-shared| src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts (4 tests | 1 failed) 12ms
+   ❯ bounded transcript records (4)
+     × preserves physical byte boundaries when invalid UTF-8 expands during decoding 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |bun-shared| src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts > bounded transcript records > preserves physical byte boundaries when invalid UTF-8 expands during decoding
+AssertionError: expected [ { line: 'a\ufffd\r', …(2) }, …(2) ] to deeply equal [ { line: 'a\ufffd\r', …(2) }, …(2) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "byteLength": 4,
++     "byteLength": 6,
+      "line": "a�",
+      "terminated": true,
+    },
+    {
+-     "byteLength": 3,
++     "byteLength": 4,
+      "line": "�",
+      "terminated": true,
+    },
+    {
+-     "byteLength": 2,
++     "byteLength": 4,
+      "line": "b�",
+      "terminated": false,
+    },
+  ]
+
+ ❯ src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts:57:25
+     55|           records.push(record)
+     56|         }
+     57|         expect(records).toEqual([
+       |                         ^
+     58|           { line: 'a\ufffd\r', byteLength: 4, terminated: true },
+     59|           { line: '\ufffd', byteLength: 3, terminated: true },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  17:00:21
+   Duration  118ms (transform 43%, setup 22%, tests 16%, worker 15%, import 3%, environment 1%)
+
+[ELIFECYCLE] Test failed. See above for more details.

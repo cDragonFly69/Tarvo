@@ -1,0 +1,16 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/plugins/artifacts/plugin-manifest-file.test.ts src/main/plugins/artifacts/plugin-content-safety.test.ts config/scripts/preflight/changed-checks/check-changed-plan.test.mjs --maxWorkers=2
+(node:89234) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[rust-runtime] building tavro-rust (darwin-arm64)...
+    Finished `release` profile [optimized] target(s) in 0.20s
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+   Start at  17:15:00
+   Duration  353ms (transform 48%, tests 26%, import 18%, setup 5%, worker 3%)
+

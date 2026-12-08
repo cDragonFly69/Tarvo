@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { TavroChatDeleteMenuItem } from '@/components/agent/TavroChatDeleteMenuItem'
 import type { TavroChatDeleteTarget } from '@/lib/agent-session/chat-deletion/tavro-chat-delete'
 import { useAppStore } from '@/store'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -214,7 +215,7 @@ export default function WorktreeContextMenuView({ model }: { model: WorktreeCont
               disabled={isDeleting}
               onSelect={() => {
                 const state = useAppStore.getState()
-                for (const list of Object.values(state.worktreesByRepo)) {
+                for (const list of Object.values(selectWorktreesByRepo(state))) {
                   for (const item of list) {
                     if (item.isUnread) {
                       state.setWorkspaceUnreadByUser(item.id, false, item.hostId ?? 'local')

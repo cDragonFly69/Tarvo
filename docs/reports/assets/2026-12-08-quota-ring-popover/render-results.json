@@ -1,0 +1,130 @@
+{
+  "results": [
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:overview",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--overview.dark.png",
+      "ms": 1131,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:overview",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--overview.light.png",
+      "ms": 87,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:narrow",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--narrow.dark.png",
+      "ms": 78,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:narrow",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--narrow.light.png",
+      "ms": 84,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:english",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--english.dark.png",
+      "ms": 92,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:english",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--english.light.png",
+      "ms": 80,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:singleAccount",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--singleAccount.dark.png",
+      "ms": 76,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:singleAccount",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--singleAccount.light.png",
+      "ms": 68,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:unknown",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--unknown.dark.png",
+      "ms": 81,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:unknown",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--unknown.light.png",
+      "ms": 73,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:failed",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--failed.dark.png",
+      "ms": 81,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:failed",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--failed.light.png",
+      "ms": 81,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:cachedError",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--cachedError.dark.png",
+      "ms": 73,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:cachedError",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--cachedError.light.png",
+      "ms": 83,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:resetUnknown",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--resetUnknown.dark.png",
+      "ms": 82,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:resetUnknown",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--resetUnknown.light.png",
+      "ms": 85,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:longAccount",
+      "theme": "dark",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--longAccount.dark.png",
+      "ms": 117,
+      "pageErrors": []
+    },
+    {
+      "id": "status-bar/usage/ProviderQuotaPopoverCard:longAccount",
+      "theme": "light",
+      "path": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-quota-ring-popover/status-bar__usage__ProviderQuotaPopoverCard--longAccount.light.png",
+      "ms": 82,
+      "pageErrors": []
+    }
+  ]
+}

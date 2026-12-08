@@ -1,0 +1,2 @@
+Command: timeout 900 pnpm tc:node
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.node.json

@@ -44,6 +44,7 @@
     "test:node": "pnpm run build:packages && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && vitest run --config config/vitest.config.ts",
     "test:node-server": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/ci/unit-selection/run-node-server-tests.mjs",
     "test:code-workbench-runtime": "node --test --test-concurrency=1 scripts/code-workbench/*.test.mjs",
+    "test:macos-distribution": "node --test --test-timeout=55000 config/scripts/desktop-distribution/macos/*.test.cjs",
     "test:skill-sharing:release": "vitest run --config config/vitest.config.ts src/main/skills",
     "test:repro:remote-agent-session": "pnpm run build:cli && pnpm run build:electron-vite && node config/scripts/diagnostics/remote-agent-authority/remote-agent-session-authority-repro.mjs",
     "capture:agent-transcript": "node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/diagnostics/terminal-transcripts/capture-agent-pty-transcript.mjs",

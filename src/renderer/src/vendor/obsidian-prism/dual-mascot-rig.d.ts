@@ -31,5 +31,7 @@ export type DualMascotStageHandle = {
 
 export function mountDualMascotStage(
   hostEl: HTMLElement,
-  options?: DualMascotStageState
+  options: DualMascotStageState & {
+    installHeartbeat: (run: () => void, intervalMs: number) => () => void
+  }
 ): DualMascotStageHandle | null

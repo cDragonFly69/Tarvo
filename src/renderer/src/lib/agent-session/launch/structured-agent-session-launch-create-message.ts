@@ -65,20 +65,35 @@ export function prepareStructuredLaunchCreateMessage(
   }
   const overlay = structuredLaunchOptionOverlay(state)
   const { options: requested, selection } = structuredLaunchCreateOptions(state, overlay)
+  const ccSwitchRoute = intent.params.ccSwitchRoute
   const optionsMode: StructuredAgentSessionCreateParams['optionsMode'] =
     !intent.params.forkFrom &&
     hostTakesExplicitOptions &&
-    (overlay.model !== undefined || state.selection.explicit?.model !== undefined)
+    (overlay.model !== undefined ||
+      state.selection.explicit?.model !== undefined ||
+      ccSwitchRoute !== undefined)
       ? 'replace-model-selection'
       : undefined
-  const options =
+  const compatibleOptions =
     requested && state.selection.explicit && !optionsMode
       ? structuredLaunchCompatibleOptions(intent.agent, requested)
       : requested
+  const options = ccSwitchRoute
+    ? syncLaunchOptionsWithCcSwitchRoute(compatibleOptions, ccSwitchRoute)
+    : compatibleOptions
+  const syncedSelection =
+    ccSwitchRoute && selection !== undefined
+      ? syncLaunchOptionsWithCcSwitchRoute(selection, ccSwitchRoute)
+      : selection
   const params = {
     ...intent.params,
     ...(firstMessage
-      ? { firstMessage: { ...firstMessage, ...(selection !== undefined ? { selection } : {}) } }
+      ? {
+          firstMessage: {
+            ...firstMessage,
+            ...(syncedSelection !== undefined ? { selection: syncedSelection } : {})
+          }
+        }
       : {}),
     ...(options ? { options } : {}),
     ...(optionsMode ? { optionsMode } : {})
@@ -95,6 +110,18 @@ export function prepareStructuredLaunchCreateMessage(
   }
   intent.createPrepared = true
   notifyStructuredLaunchListeners(intent.sessionId)
+}
+
+function syncLaunchOptionsWithCcSwitchRoute(
+  options: Readonly<Record<string, string>> | undefined,
+  route: NonNullable<StructuredAgentSessionCreateParams['ccSwitchRoute']>
+): Readonly<Record<string, string>> {
+  const { effort: _omittedEffort, ...rest } = options ?? {}
+  return {
+    ...rest,
+    model: route.model,
+    ...(route.effort !== undefined ? { effort: route.effort } : {})
+  }
 }
 
 /** Hosts before options-mode may refuse an action's mode (older permission tables): the chat takes

@@ -1,0 +1,21 @@
+    Checking libc v0.2.191
+    Checking serde_json v1.0.157
+    Checking rusqlite v0.37.0
+    Checking errno v0.3.15
+    Checking getrandom v0.4.3
+    Checking rustix v1.1.6
+    Checking tavro-usage v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-usage)
+error: unnecessary `>= y + 1` or `x - 1 >=`
+  --> crates/tavro-usage/src/claude_rollups.rs:20:26
+   |
+20 |         .filter(|&value| value <= (1u64 << 53) - 1)
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^ help: change it to: `value < (1u64 << 53)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#int_plus_one
+   = note: `-D clippy::int-plus-one` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::int_plus_one)]`
+
+    Checking tempfile v3.27.0
+error: could not compile `tavro-usage` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `tavro-usage` (lib test) due to 1 previous error

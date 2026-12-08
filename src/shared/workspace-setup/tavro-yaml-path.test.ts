@@ -13,33 +13,35 @@ function createRepo(): string {
 }
 
 afterEach(() => {
-  for (const path of temporaryRoots.splice(0)) rmSync(path, { recursive: true, force: true })
+  for (const path of temporaryRoots.splice(0)) {
+    rmSync(path, { recursive: true, force: true })
+  }
 })
 
 describe('getTavroYamlPath', () => {
-  it('prefers the Tavro filename and still reads the legacy filename', () => {
+  it('prefers the Tavro filename and still reads the legacy filename', async () => {
     const repo = createRepo()
     writeFileSync(join(repo, 'orca.yaml'), 'scripts: {}\n')
-    expect(getTavroYamlPath(repo)).toBe(join(repo, 'orca.yaml'))
+    await expect(getTavroYamlPath(repo)).resolves.toBe(join(repo, 'orca.yaml'))
 
     writeFileSync(join(repo, 'tavro.yaml'), 'scripts: {}\n')
-    expect(getTavroYamlPath(repo)).toBe(join(repo, 'tavro.yaml'))
+    await expect(getTavroYamlPath(repo)).resolves.toBe(join(repo, 'tavro.yaml'))
   })
 
-  it('rejects different current and legacy project setup files', () => {
+  it('rejects different current and legacy project setup files', async () => {
     const repo = createRepo()
     writeFileSync(join(repo, 'orca.yaml'), 'scripts: {}\n')
     writeFileSync(join(repo, 'tavro.yaml'), 'environmentRecipes: []\n')
 
-    expect(() => getTavroYamlPath(repo)).toThrow('exist with different contents')
+    await expect(getTavroYamlPath(repo)).rejects.toThrow('exist with different contents')
   })
 
-  it('uses the Tavro file when both names contain identical data', () => {
+  it('uses the Tavro file when both names contain identical data', async () => {
     const repo = createRepo()
     const contents = 'scripts: {}\n'
     writeFileSync(join(repo, 'orca.yaml'), contents)
     writeFileSync(join(repo, 'tavro.yaml'), contents)
 
-    expect(getTavroYamlPath(repo)).toBe(join(repo, 'tavro.yaml'))
+    await expect(getTavroYamlPath(repo)).resolves.toBe(join(repo, 'tavro.yaml'))
   })
 })

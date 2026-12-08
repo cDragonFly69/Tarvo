@@ -29,13 +29,13 @@ export type AcpAccountBinding = {
 
 export function directoryAccountBinding(
   variable: string,
-  defaultHome: (homePath: string, launchEnv: NodeJS.ProcessEnv) => string
+  defaultHome: (homePath: string, launchEnv: NodeJS.ProcessEnv) => string | Promise<string>
 ): AcpAccountBinding {
   return {
     pin: { accountHomeVariable: variable },
     resolve: async ({ launchEnv }) => ({
       variable,
-      path: resolveStructuredEnvAccountHomePath({
+      path: await resolveStructuredEnvAccountHomePath({
         launchEnv,
         variable,
         defaultPath: (homePath) => defaultHome(homePath, launchEnv)

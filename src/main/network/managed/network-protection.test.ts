@@ -106,16 +106,18 @@ test('Claude launch drops inherited proxy aliases and rejects account or project
     expect(parent.no_proxy).toBe('*')
     const projectSettings = join(cwd, '.claude', 'settings.local.json')
     await writeFile(projectSettings, '{"env":{"No_PrOxY":"*"}}')
-    expect(() => assertClaudeSettingsUseProtectedProxy(managed, { cwd })).toThrow('proxy override')
+    await expect(assertClaudeSettingsUseProtectedProxy(managed, { cwd })).rejects.toThrow(
+      'proxy override'
+    )
     await rm(projectSettings)
     await writeFile(join(config, 'settings.json'), '{"env":{"ANTHROPIC_MODEL":"claude"}}')
-    expect(() => assertClaudeSettingsUseProtectedProxy(managed, { cwd })).not.toThrow()
-    expect(() =>
+    await expect(assertClaudeSettingsUseProtectedProxy(managed, { cwd })).resolves.toBeUndefined()
+    await expect(
       assertClaudeSettingsUseProtectedProxy(managed, {
         cwd,
         args: ['--settings={"env":{"https_proxy":"http://override.invalid"}}']
       })
-    ).toThrow('proxy override')
+    ).rejects.toThrow('proxy override')
   } finally {
     await rm(directory, { recursive: true, force: true })
   }

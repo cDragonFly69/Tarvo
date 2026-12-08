@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 // Adapted from BytePioneer-AI/codex-host, preserved in Dravion c276d0b22a8afa28490083d9a300300216298abc.
 // Modified for Dravion: native product metadata selects the account root and ACP launch.
-import { accessSync, constants, readFileSync, statSync } from 'node:fs'
+import { constants } from 'node:fs'
+import { access, readFile, stat } from 'node:fs/promises'
 import { randomBytes } from 'node:crypto'
 import { homedir } from 'node:os'
 import { posix, win32 } from 'node:path'
@@ -25,12 +26,16 @@ function pathsFor(platform: NodeJS.Platform): typeof posix {
   return platform === 'win32' ? win32 : posix
 }
 
-function isFile(path: string, executable = false): boolean {
+function isMetadataRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+async function isFile(path: string, executable = false): Promise<boolean> {
   try {
-    if (!statSync(path).isFile()) {
+    if (!(await stat(path)).isFile()) {
       return false
     }
-    accessSync(path, executable ? constants.X_OK : constants.R_OK)
+    await access(path, executable ? constants.X_OK : constants.R_OK)
     return true
   } catch {
     return false
@@ -71,10 +76,10 @@ export function workBuddyInstallCandidates({
   return []
 }
 
-function inspectInstallation(
+async function inspectInstallation(
   root: string,
   platform: NodeJS.Platform
-): WorkBuddyInstallation | null {
+): Promise<WorkBuddyInstallation | null> {
   const paths = pathsFor(platform)
   const entries =
     platform === 'darwin'
@@ -82,9 +87,14 @@ function inspectInstallation(
       : platform === 'win32'
         ? ['WorkBuddy.exe', 'WorkBuddy AI.exe', 'WorkBuddyAI.exe']
         : ['workbuddy']
-  const executable = entries
-    .map((entry) => paths.join(root, entry))
-    .find((entry) => isFile(entry, platform !== 'win32'))
+  let executable: string | undefined
+  for (const entry of entries) {
+    const candidate = paths.join(root, entry)
+    if (await isFile(candidate, platform !== 'win32')) {
+      executable = candidate
+      break
+    }
+  }
   if (!executable) {
     return null
   }
@@ -95,31 +105,35 @@ function inspectInstallation(
     'cli'
   )
   const cli = paths.join(cliRoot, 'bin', 'codebuddy')
-  if (!isFile(cli)) {
+  if (!(await isFile(cli))) {
     throw new Error('WorkBuddy installation is missing its bundled CLI')
   }
-  const product = JSON.parse(readFileSync(paths.join(cliRoot, 'product.json'), 'utf8')) as {
-    productName?: unknown
-    dataFolderName?: unknown
-  }
+  const product: unknown = JSON.parse(await readFile(paths.join(cliRoot, 'product.json'), 'utf8'))
   if (
+    !isMetadataRecord(product) ||
     typeof product.productName !== 'string' ||
     !/^WorkBuddy(?: AI)?$/.test(product.productName) ||
     (product.dataFolderName !== '.workbuddy' && product.dataFolderName !== '.workbuddy-ai')
   ) {
     throw new Error('WorkBuddy installation has an unsupported product or account directory')
   }
-  const metadata = JSON.parse(readFileSync(paths.join(cliRoot, 'package.json'), 'utf8')) as {
-    version?: unknown
-    publishConfig?: { customPackage?: { version?: unknown } }
+  const metadata: unknown = JSON.parse(await readFile(paths.join(cliRoot, 'package.json'), 'utf8'))
+  if (!isMetadataRecord(metadata)) {
+    throw new Error('WorkBuddy bundled CLI version is unavailable')
   }
-  const version = metadata.publishConfig?.customPackage?.version ?? metadata.version
+  const customPackage = isMetadataRecord(metadata.publishConfig)
+    ? metadata.publishConfig.customPackage
+    : undefined
+  const version =
+    (isMetadataRecord(customPackage) ? customPackage.version : undefined) ?? metadata.version
   if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(version)) {
     throw new Error('WorkBuddy bundled CLI version is unavailable')
   }
-  const full = isFile(paths.join(cliRoot, 'dist', 'codebuddy.js'))
-  const headless = isFile(paths.join(cliRoot, 'dist', 'codebuddy-headless.js'))
-  const lite = isFile(paths.join(cliRoot, 'dist', 'codebuddy-lite-wb.mjs'))
+  const [full, headless, lite] = await Promise.all([
+    isFile(paths.join(cliRoot, 'dist', 'codebuddy.js')),
+    isFile(paths.join(cliRoot, 'dist', 'codebuddy-headless.js')),
+    isFile(paths.join(cliRoot, 'dist', 'codebuddy-lite-wb.mjs'))
+  ])
   if (!full && !headless && !lite) {
     throw new Error('WorkBuddy installation has no runnable CLI bundle')
   }
@@ -132,12 +146,12 @@ function inspectInstallation(
   }
 }
 
-export function findWorkBuddyInstallation(
+export async function findWorkBuddyInstallation(
   input: WorkBuddyDiscoveryInput
-): WorkBuddyInstallation | null {
+): Promise<WorkBuddyInstallation | null> {
   const platform = input.platform ?? process.platform
   for (const root of workBuddyInstallCandidates(input)) {
-    const installation = inspectInstallation(root, platform)
+    const installation = await inspectInstallation(root, platform)
     if (installation) {
       return installation
     }
@@ -145,26 +159,29 @@ export function findWorkBuddyInstallation(
   return null
 }
 
-export function workBuddyConfigDirectory(homePath: string, env: NodeJS.ProcessEnv): string {
+export async function workBuddyConfigDirectory(
+  homePath: string,
+  env: NodeJS.ProcessEnv
+): Promise<string> {
   const paths = pathsFor(process.platform)
   if (env.WORKBUDDY_CONFIG_DIR?.trim()) {
     return paths.resolve(env.WORKBUDDY_CONFIG_DIR)
   }
-  const installation = findWorkBuddyInstallation({ env, homePath })
+  const installation = await findWorkBuddyInstallation({ env, homePath })
   if (!installation) {
     throw new Error('WorkBuddy is not installed; install and sign in to WorkBuddy first')
   }
   return paths.join(homePath, installation.configFolder)
 }
 
-export function resolveWorkBuddyLaunch(input: WorkBuddyDiscoveryInput): {
+export async function resolveWorkBuddyLaunch(input: WorkBuddyDiscoveryInput): Promise<{
   command: string
   prefixArgs: string[]
   env: Record<string, string>
   version: string
-} {
+}> {
   const platform = input.platform ?? process.platform
-  const installation = findWorkBuddyInstallation(input)
+  const installation = await findWorkBuddyInstallation(input)
   if (!installation) {
     throw new Error('WorkBuddy is not installed; install and sign in to WorkBuddy first')
   }

@@ -101,7 +101,7 @@ function ApiForm({
     }
     setBusy(true)
     setError(null)
-    try {
+    return (async () => {
       const next = await window.api.tavroTools!.imageApiSave({
         ...(profile ? { id: profile.id, revision: profile.revision } : {}),
         name,
@@ -116,15 +116,17 @@ function ApiForm({
         saved(next)
         close()
       }
-    } catch (cause) {
-      if (mounted.current) {
-        setError(displayToolError(cause))
-      }
-    } finally {
-      if (mounted.current) {
-        setBusy(false)
-      }
-    }
+    })()
+      .catch((cause: unknown) => {
+        if (mounted.current) {
+          setError(displayToolError(cause))
+        }
+      })
+      .finally(() => {
+        if (mounted.current) {
+          setBusy(false)
+        }
+      })
   }
   const remove = async () => {
     if (!profile || busy) {
@@ -132,21 +134,23 @@ function ApiForm({
     }
     setBusy(true)
     setError(null)
-    try {
+    return (async () => {
       await window.api.tavroTools!.imageApiDelete({ id: profile.id, revision: profile.revision })
       if (mounted.current) {
         removed()
         close()
       }
-    } catch (cause) {
-      if (mounted.current) {
-        setError(displayToolError(cause))
-      }
-    } finally {
-      if (mounted.current) {
-        setBusy(false)
-      }
-    }
+    })()
+      .catch((cause: unknown) => {
+        if (mounted.current) {
+          setError(displayToolError(cause))
+        }
+      })
+      .finally(() => {
+        if (mounted.current) {
+          setBusy(false)
+        }
+      })
   }
   const sourceValue =
     credential.kind === 'manual' ? 'manual' : `${credential.app}:${credential.providerId}`
@@ -283,15 +287,36 @@ function ApiForm({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="gpt-image">OpenAI GPT Image (/images/generations)</SelectItem>
+              <SelectItem value="gpt-image">
+                {t(
+                  'auto.components.tavro.tools.ImageApiSettings.edd30804dd',
+                  'OpenAI GPT Image (/images/generations)'
+                )}
+              </SelectItem>
               <SelectItem value="openai-compatible">
-                OpenAI 兼容接口（支持 b64_json 与 URL）
+                {t(
+                  'auto.components.tavro.tools.ImageApiSettings.8b9c15efd1',
+                  'OpenAI-compatible API (b64_json and URL)'
+                )}
               </SelectItem>
               <SelectItem value="gemini-generate">
-                Gemini 原生生图（generateContent / Nano Banana）
+                {t(
+                  'auto.components.tavro.tools.ImageApiSettings.a895f484ca',
+                  'Gemini image generation (generateContent / Nano Banana)'
+                )}
               </SelectItem>
-              <SelectItem value="gemini-imagen">Gemini Imagen（predict）</SelectItem>
-              <SelectItem value="openai-chat-image">对话多模态出图（/chat/completions）</SelectItem>
+              <SelectItem value="gemini-imagen">
+                {t(
+                  'auto.components.tavro.tools.ImageApiSettings.3b648ec932',
+                  'Gemini Imagen (predict)'
+                )}
+              </SelectItem>
+              <SelectItem value="openai-chat-image">
+                {t(
+                  'auto.components.tavro.tools.ImageApiSettings.dac8da02e4',
+                  'Chat image generation (/chat/completions)'
+                )}
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>

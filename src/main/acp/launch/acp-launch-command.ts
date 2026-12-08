@@ -28,7 +28,7 @@ import type {
 import { withAgentSystemProxyEnvironment } from '../../network/agent-system-proxy-environment'
 
 /** Prefer explicit commands, then managed releases, then complete pinned copies on PATH. */
-export function resolveAcpLaunchCommand(
+export async function resolveAcpLaunchCommand(
   spec: AcpLaunchSpec,
   env: Readonly<Record<string, string>>,
   options: {
@@ -37,7 +37,7 @@ export function resolveAcpLaunchCommand(
     homePath?: string
     dataDirectory: string | null
   }
-): StructuredAgentCommand & { version?: string; env?: Record<string, string> } {
+): Promise<StructuredAgentCommand & { version?: string; env?: Record<string, string> }> {
   const homePath = env.HOME ?? env.USERPROFILE ?? options.homePath ?? homedir()
   const pathEnv = [env.PATH ?? env.Path, ...spec.installDirectories({ env, homePath })]
     .filter((entry): entry is string => Boolean(entry))

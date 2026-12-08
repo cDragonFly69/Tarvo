@@ -23,7 +23,7 @@ import type { NativeChatAlignEdge } from '../virtualization/use-native-chat-view
 export function useNativeChatTranscriptScroll({
   scrollRef,
   contentRef,
-  followingRef: sharedFollowingRef,
+  followingRef,
   itemCount,
   isWorking,
   showsTailRow,
@@ -38,8 +38,6 @@ export function useNativeChatTranscriptScroll({
   onReturnToEnd
 }: NativeChatTranscriptScrollOptions): NativeChatTranscriptScroll {
   const [showJump, setShowJump] = useState(false)
-  const internalFollowingRef = useRef(true)
-  const followingRef = sharedFollowingRef ?? internalFollowingRef
   const previousGeometryRef = useRef<ScrollGeometry | null>(null)
   const readerReturn = useNativeChatReaderReturn(
     scrollRef,

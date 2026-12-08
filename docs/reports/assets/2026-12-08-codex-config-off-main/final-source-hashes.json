@@ -1,0 +1,23 @@
+{
+  "src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts": "1e02cd22f95791cef58f5e56280875508075af653678e328b8cb6f9632b6442b",
+  "src/main/codex/configuration/settings/codex-config-runtime-owned-values.ts": "59e9c8ca4e96ae7844020e56ec9397ade02a51aaaf5610e08f320d881864dade",
+  "src/main/codex/configuration/settings/config-settings-promotion.ts": "efa1c098de246366f8b7b7e640b0c517a34895cec8844887e33ec3e9e2255931",
+  "src/main/codex/hooks/installation/codex-hook-pass-worker.ts": "77802599a700e3ee4640ce64d28179dc1ecebd0eaea92052add63c3d4beef441",
+  "src/main/codex/configuration/settings/codex-config-mirror-off-main.ts": "fde39d5bb955d087c0cdc61dceebefe53033f5fa6fd190a310fc4362e6a8bb2b",
+  "src/main/codex-accounts/managed-homes/codex-config-mirror.ts": "7605eed32408bfd6183424e1e1760d2dc3c237ac5a556c029e5979dfbd1457cc",
+  "src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts": "3efa0919d6bc63efdc8225ca72e10b83883e909a1ec46c6fe74fa4b8a4030698",
+  "src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts": "53e55bfb7ff163303bc50b78e9359ea1cc55accfadb16aa5e66883b4b68c5979",
+  "src/main/codex-accounts/runtime-home/routing/runtime-home-service-home-routing.ts": "05bb7a811c2baa4972e19de52a4335a573d40af468e5e99e7d31ea49613a9b71",
+  "src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-config-compatibility.ts": "0b51ee119b09e373c3c39a80302ae9915e708b64731ab1193f1568dfff5002c9",
+  "src/main/codex-accounts/runtime-home/runtime-home-service-state.ts": "d35d6300ae7755ec5af74ad5ea45968da334e9c54f3ef57f6c1b9f2de41c7d7e",
+  "src/main/rate-limits/providers/codex/codex-rate-limit-wsl-home-gate.ts": "cdf30f650b45a22d3fd968b99003f0a86bf76793714554ace6c1d0b5bb36b662",
+  "src/main/codex-accounts/reset-credits/codex-reset-credit-coordinator.ts": "c25fb86dbd6ce6714d2e4954fce4b64ed3f1063bb172e453a1a9ee03bea37490",
+  "src/main/startup/pty-startup/main-process-pty-startup.ts": "b3b9ab4809512842398569dd46475c9a4e078a6490359a81b75eef49ab982f11",
+  "src/main/codex/history/resume/codex-session-resume-launch-preparation.ts": "b5236c7461690e8a11bc1c264dca412ab1980f1828aaa0372d349fa5b0a04e6a",
+  "src/main/codex/configuration/homes/codex-runtime-home-launch-preparation.ts": "ff9f02a120ccb96a7ce42fbe1cd009f0e7ca7ec809f678d74e8d2d0e7e0acf09",
+  "src/main/codex/hooks/installation/codex-hook-launch-preparation.ts": "469b975b9d69d368feef8769e4da6e14cf83c2a5c49efb841b9e047a128ffd6c",
+  "src/main/codex/hooks/installation/codex-hook-pass-off-main.ts": "9fcc1c8a4561f9521f685f8bd06163e6aa632943f90f04d56742b6a6e880ac31",
+  "config/scripts/runtime-verification/codex-account/verify-config-worker.mjs": "fa1a0b4d3bd67fce306b0ee207b9ae81418aa6f460a74212e53b4a76322d5d59",
+  "config/main-blocking-helper-baseline.txt": "e51d7673fa12a1b52dfe97be0042071ffb209c993250e212cf52eaabb0e29812",
+  "config/main-sync-fs-baseline.txt": "48a529099e2888bdf5b8d2439cf5fe1f7601aa369b7c67d0c21b504421bbcc51"
+}

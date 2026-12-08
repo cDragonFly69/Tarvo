@@ -65,7 +65,7 @@ pub struct SearchInput {
 impl SearchInput {
     pub(crate) fn validated(&self) -> Result<Self> {
         let query = self.query.trim_matches(js_whitespace).to_owned();
-        if query.encode_utf16().count() > KNOWLEDGE_MAX_QUERY_LENGTH {
+        if query.chars().count() > KNOWLEDGE_MAX_QUERY_LENGTH {
             return Err(invalid("知识查询超过 8000 字符上限。"));
         }
         if self.card_type == Some(CardType::Memory) {
@@ -248,7 +248,7 @@ pub(crate) fn validate_string_length(
     max: usize,
     field: &str,
 ) -> Result<()> {
-    let count = value.encode_utf16().count();
+    let count = value.chars().count();
     if count < min || count > max {
         return Err(invalid(format!("{field}长度必须在 {min}–{max} 之间。")));
     }

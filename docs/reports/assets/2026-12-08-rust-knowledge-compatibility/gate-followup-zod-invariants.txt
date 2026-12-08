@@ -1,0 +1,12 @@
+{
+  "fixtures": 18,
+  "comparedFunctions": [
+    "getParsedType",
+    "parsedType"
+  ],
+  "equalityAssertions": 72,
+  "originalErrorsPreserved": 4,
+  "unexpectedSourceRejected": true,
+  "sourceSha256": "bb08133b11b478c8e715038fff26ebea204d7fd5443fba31fe138b142d202efb",
+  "transformedSha256": "e0eae5c1fa0175507fe37cc597b9b1569189c3cee5991fc570cb834a1470c9ba"
+}

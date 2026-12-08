@@ -3,7 +3,7 @@ import {
   readJsonlFileSnapshot,
   type JsonlFileSnapshot
 } from '../usage/source-input/jsonl/jsonl-file-snapshot'
-import { readJsonlLinesFromOffset } from '../usage/source-input/jsonl/jsonl-line-offsets'
+import { readJsonlRawBatchesFromOffset } from '../usage/source-input/jsonl/jsonl-line-offsets'
 import {
   openJsonlFileReader,
   validateJsonlFileReader,
@@ -11,7 +11,12 @@ import {
 } from '../usage/source-input/jsonl/jsonl-file-checkpoint'
 import { attributeCodexUsageEvent } from './codex-usage-event-attribution'
 import type { UsageWorktreeResolver } from '../usage/worktree-attribution/usage-worktree-resolver'
-import { parseCodexUsageRecord, type CodexUsageParseContext } from './codex-usage-record-parser'
+import type { UsageEventAttribution } from '../usage/worktree-attribution/usage-event-attribution'
+import { parseRustCodexBatch } from './rust-codex-records'
+import {
+  batchRawUsageLines,
+  MAX_RAW_USAGE_LINE_BYTES
+} from '../usage/source-input/jsonl/rust-usage-record-batches'
 import { codexUsageAggregation, type CodexUsageMetric } from './codex-usage-aggregation'
 import { createRustUsageAccumulator } from '../usage/rollups/rust-usage-aggregation'
 import {
@@ -20,6 +25,7 @@ import {
 } from './codex-rollout-resume-state'
 import type {
   CodexUsageAttributedEvent,
+  CodexUsageParseContext,
   CodexUsageDailyAggregate,
   CodexUsageParseResumeState,
   CodexUsagePersistedFile,
@@ -123,45 +129,49 @@ export async function parseCodexUsageFile(
 
       const legacySourceSkipBytes = parseOptions.legacySourceSkipBytes ?? 0
       const startOffset = parseOptions.resume?.state.parsedBytes ?? legacySourceSkipBytes
-      const context = createParseContext(filePath, parseOptions)
+      let context = createParseContext(filePath, parseOptions)
       accumulator = createRustUsageAccumulator<
         Omit<CodexUsageAttributedEvent, 'eventKey' | 'cwd'>,
         CodexUsageMetric
-      >('codex')
+      >('codex', 'retained', { rawRecords: true })
       const ownedEventKeys = new Set<string>()
       let hasDeferredClaims = false
       let parsedBytes = startOffset
       let resumeContext = context
       let partialTailProducedEvent = false
 
-      for await (const { line, endOffset, terminated } of readJsonlLinesFromOffset(
+      const lines = readJsonlRawBatchesFromOffset(
         filePath,
         startOffset,
-        reader
-      )) {
-        if (!terminated) {
-          // The next scan rereads this tail, including its context changes.
-          resumeContext = { ...context }
+        reader,
+        MAX_RAW_USAGE_LINE_BYTES
+      )
+      for await (const rows of batchRawUsageLines(lines)) {
+        const batch = await parseRustCodexBatch(accumulator, rows, context)
+        context = batch.context
+        resumeContext = batch.tailContext ?? context
+        for (const row of rows) {
+          if (row.terminated) {
+            parsedBytes = row.endOffset
+          }
         }
-        const parsed = parseCodexUsageRecord(line, context)
-        if (terminated) {
-          parsedBytes = endOffset
-        } else if (parsed) {
-          partialTailProducedEvent = true
+        const attributions: (UsageEventAttribution & { index: number })[] = []
+        for (const parsed of batch.events) {
+          if (!rows[parsed.index].terminated) {
+            partialTailProducedEvent = true
+          }
+          // Deferred records still advance cumulative totals without retaining their copies.
+          if (parseOptions.canClaimEventKey && !parseOptions.canClaimEventKey(parsed.eventKey)) {
+            hasDeferredClaims = true
+            continue
+          }
+          ownedEventKeys.add(parsed.eventKey)
+          const attributed = attributeCodexUsageEvent(parsed, resolveWorktree)
+          if (attributed) {
+            attributions.push(attributed)
+          }
         }
-        if (!parsed) {
-          continue
-        }
-        // Deferred records still advance cumulative totals without retaining their copies.
-        if (parseOptions.canClaimEventKey && !parseOptions.canClaimEventKey(parsed.eventKey)) {
-          hasDeferredClaims = true
-          continue
-        }
-        ownedEventKeys.add(parsed.eventKey)
-        const attributed = await attributeCodexUsageEvent(parsed, resolveWorktree)
-        if (attributed) {
-          accumulator.add(attributed)
-        }
+        await accumulator.attributeRawRecords(attributions)
       }
 
       // A counted unterminated row would be counted again from the committed offset.
@@ -180,20 +190,20 @@ export async function parseCodexUsageFile(
         !(await validateJsonlFileReader(reader, parseOptions.resume?.state)) ||
         (parseOptions.resume && !resumeStateSuppressed && parseResumeState === null)
       ) {
-        accumulator.abort()
+        await accumulator.abort()
         parseOptions = { ...parseOptions, resume: undefined }
         continue
       }
 
       await reader.handle.close()
 
-      // Discarded reads cannot claim keys that would hide records in another file.
+      const appended = await accumulator.finalize()
+      // Failed reads or aggregations cannot claim keys that would hide another file's records.
       for (const eventKey of ownedEventKeys) {
         parseOptions.commitEventKey?.(eventKey)
       }
 
       const processedFile = processedFileInfo(filePath, reader.stats)
-      const appended = await accumulator.finalize()
       const previous = parseOptions.resume?.previous
       const committedKeys = previous ? new Set(previous.ownedEventKeys) : ownedEventKeys
       if (previous) {
@@ -209,7 +219,7 @@ export async function parseCodexUsageFile(
         parseResumeState
       }
     } finally {
-      accumulator?.abort()
+      await accumulator?.abort()
       await reader.handle.close()
     }
   }

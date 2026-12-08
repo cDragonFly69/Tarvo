@@ -23,13 +23,11 @@ export async function startClaudeStreamJsonSession(
     onStdout
   )
   const inbox = createClaudeUserMessageQueue()
-  const dispose = (): void => {
-    try {
-      resolved.dispose?.()
-    } catch (error) {
+  let disposal: Promise<void> | undefined
+  const dispose = (): Promise<void> =>
+    (disposal ??= (resolved.dispose?.() ?? Promise.resolve()).catch((error) => {
       console.error('[claude-stream-json] Could not remove temporary route settings', error)
-    }
-  }
+    }))
   try {
     const session = query({
       prompt: inbox.messages,
@@ -48,11 +46,13 @@ export async function startClaudeStreamJsonSession(
       session.close()
       throw new Error('the claude agent SDK returned without spawning a child')
     }
-    managed.onExit(dispose)
+    managed.onExit(() => {
+      void dispose()
+    })
     return { session, spawner, managed, child: managed.child, inbox, dispose }
   } catch (error) {
     await spawner.managed?.terminateTree()
-    dispose()
+    await dispose()
     throw error
   }
 }

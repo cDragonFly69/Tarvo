@@ -22,17 +22,11 @@ import {
   getTavroProfileDirectory,
   getTavroProfileIndexPath,
   getTavroProfileStateDatabaseFile,
-  hasTavroProfileStateDatabase,
   getProfileUserDataPath
 } from './profile-storage-paths'
-import { copyLegacyStateToProfile } from './storage/profile-legacy-state-import'
+import { prepareLegacyProfileState } from './storage/profile-legacy-state-import'
 import { supersedeCloudConnectAttempts } from './cloud-auth/profile-cloud-connect-attempts'
 import { observeActiveTeamProfile } from './cloud-auth/active-team-capabilities'
-import { profileStateJsonExportPaths } from '../persistence/profile-state/legacy-json/profile-state-export-path'
-import { hasProfileStateAuthorityMarker } from '../persistence/profile-state/database/profile-state-authority-marker'
-import { profileStateDatabaseBackups } from '../persistence/profile-state/backup/profile-state-backup-path'
-import { hasStateBackup } from '../persistence/profile-state/legacy-json/profile-state-legacy-backup-path'
-import { migrateLegacyProfileStateFileNames } from '../persistence/profile-state/legacy-json/profile-state-legacy-path-migration'
 
 export type ActiveTavroProfileState = {
   index: TavroProfileIndex
@@ -165,9 +159,10 @@ function getActiveProfile(index: TavroProfileIndex): TavroProfileSummary {
   )
 }
 
-export function ensureActiveTavroProfile(
-  userDataPath = getProfileUserDataPath()
-): ActiveTavroProfileState {
+function resolveActiveProfile(userDataPath: string): {
+  active: ActiveTavroProfileState
+  shouldWriteIndex: boolean
+} {
   const indexPath = getTavroProfileIndexPath(userDataPath)
   let index = readExistingProfileIndex(indexPath)
   let shouldWriteIndex = !existsSync(indexPath)
@@ -184,40 +179,46 @@ export function ensureActiveTavroProfile(
   }
 
   const profileDirectory = getTavroProfileDirectory(activeProfile.id, userDataPath)
-  mkdirSync(profileDirectory, { recursive: true })
-  migrateLegacyProfileStateFileNames(activeProfile.id, userDataPath)
-  const profileDatabaseFile = getTavroProfileStateDatabaseFile(activeProfile.id, userDataPath)
-  const profileDataFile = getTavroProfileDataFile(activeProfile.id, userDataPath)
-  let hasRetainedProfileStateAuthority = false
-  try {
-    hasRetainedProfileStateAuthority =
-      hasProfileStateAuthorityMarker(profileDatabaseFile) ||
-      profileStateJsonExportPaths(profileDataFile).length > 0 ||
-      profileStateDatabaseBackups(profileDatabaseFile).length > 0 ||
-      hasStateBackup(profileDataFile)
-  } catch {
-    // An unreadable profile directory must never trigger a fallback copy of legacy state.
-    hasRetainedProfileStateAuthority = true
+  return {
+    active: {
+      index,
+      profile: activeProfile,
+      dataFile: getTavroProfileDataFile(activeProfile.id, userDataPath),
+      stateDatabaseFile: getTavroProfileStateDatabaseFile(activeProfile.id, userDataPath),
+      profileDirectory
+    },
+    shouldWriteIndex
   }
-  if (
-    activeProfile.id === DEFAULT_LOCAL_TAVRO_PROFILE_ID &&
-    !hasTavroProfileStateDatabase(activeProfile.id, userDataPath) &&
-    !hasRetainedProfileStateAuthority
-  ) {
-    copyLegacyStateToProfile(userDataPath, activeProfile.id)
-  }
+}
 
+/** Identity lookup must not import or rewrite the active profile's state. */
+export function ensureActiveTavroProfile(
+  userDataPath = getProfileUserDataPath()
+): ActiveTavroProfileState {
+  const { active, shouldWriteIndex } = resolveActiveProfile(userDataPath)
   if (shouldWriteIndex) {
+    writeProfileIndex(getTavroProfileIndexPath(userDataPath), active.index)
+  }
+  return active
+}
+
+/** Prepare state only while startup admission or offline maintenance is held. */
+export async function initializeActiveTavroProfile(
+  userDataPath = getProfileUserDataPath()
+): Promise<ActiveTavroProfileState> {
+  const { active, shouldWriteIndex } = resolveActiveProfile(userDataPath)
+  const { profile } = active
+  await prepareLegacyProfileState(userDataPath, profile.id)
+
+  const indexPath = getTavroProfileIndexPath(userDataPath)
+  const index = readExistingProfileIndex(indexPath) ?? active.index
+  if (index.activeProfileId !== profile.id) {
+    throw new Error('Active profile changed during profile initialization. Retry startup.')
+  }
+  if (shouldWriteIndex && !existsSync(indexPath)) {
     writeProfileIndex(indexPath, index)
   }
-
-  return {
-    index,
-    profile: activeProfile,
-    dataFile: profileDataFile,
-    stateDatabaseFile: profileDatabaseFile,
-    profileDirectory
-  }
+  return { ...active, index, profile: getActiveProfile(index) }
 }
 
 export function isDefaultLocalTavroProfileId(profileId: string): boolean {

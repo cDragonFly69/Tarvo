@@ -17,6 +17,7 @@ import { resolveRustRuntimePath } from '../rust-runtime/rust-runtime-path'
 import { writeClipboardPng } from '../window/clipboard/clipboard-formats'
 import { openToolDatabase } from './tavro-tool-db'
 import { privateToolDirectory } from './tavro-tool-files'
+import { assertTavroToolAdmission, registerTavroToolShutdown } from './tavro-tool-shutdown'
 import { probeStudioAccount } from './image-studio/codex-image-account'
 import { runCodexStudioImage } from './image-studio/codex-image-run'
 import {
@@ -24,18 +25,23 @@ import {
   runAntigravityStudioImage
 } from './image-studio/antigravity-image-run'
 import { ImageStudio } from './image-studio/image-studio'
-import { ImageStudioStore } from './image-studio/image-studio-store'
+import { ImageStudioStore, IMAGE_STUDIO_SCHEMA } from './image-studio/image-studio-store'
 import { RustKnowledgeRuntime } from './knowledge/rust-knowledge-runtime'
 import {
   imageApiProfileInput,
   imageApiProfileRef,
-  type ImageApiFormat,
   type ImageApiProviders
 } from '../../shared/tavro-tools/image-api-contract'
-import { ImageApiStore } from './image-studio/image-api-store'
-import { runApiStudioImage } from './image-studio/image-api-transport'
+import { ImageApiStore, IMAGE_API_SCHEMA } from './image-studio/image-api-store'
+import {
+  createStudioApiSources,
+  inferDefaultImageFormat
+} from './image-studio/image-studio-api-sources'
 import { getMainHttpClient } from '../network/http-client'
-import { listCcSwitchProviders, resolveCcSwitchProvider } from '../cc-switch/cc-switch-provider'
+import {
+  listCcSwitchProvidersOffMain,
+  resolveCcSwitchProviderOffMain
+} from '../cc-switch/cc-switch-route-worker-client'
 import {
   autoImportLegacyKnowledgeIfEmpty,
   discoverLegacyKnowledgeCandidates
@@ -60,26 +66,12 @@ function handle(
   invoke: (event: IpcMainInvokeEvent, args: unknown) => unknown
 ): void {
   ipcMain.handle(`tavroTools:${channel}`, (event, args: unknown) => {
+    assertTavroToolAdmission()
     if (!isTrustedUIRenderer(event.sender) || event.senderFrame !== event.sender.mainFrame) {
       throw new Error('此工具仅在 Tavro 桌面工作区可用。')
     }
     return invoke(event, args)
   })
-}
-
-function inferDefaultImageFormat(baseUrl: string, model: string): ImageApiFormat {
-  const lowerUrl = baseUrl.toLowerCase()
-  const lowerModel = model.toLowerCase()
-  if (lowerUrl.includes('generativelanguage.googleapis.com')) {
-    return lowerModel.includes('imagen') ? 'gemini-imagen' : 'gemini-generate'
-  }
-  if (lowerModel.startsWith('gpt-image')) {
-    return 'gpt-image'
-  }
-  if (lowerModel.includes('gemini') && lowerModel.includes('image')) {
-    return 'openai-chat-image'
-  }
-  return 'openai-compatible'
 }
 
 export function registerTavroToolHandlers(
@@ -88,7 +80,9 @@ export function registerTavroToolHandlers(
   getSettings: () => GlobalSettings
 ): void {
   let openingKnowledge: Promise<{ runtime: RustKnowledgeRuntime; path: string }> | undefined
-  let openingStudio: Promise<{ studio: ImageStudio; apis: ImageApiStore }> | undefined
+  let openingStudio:
+    | Promise<{ studio: ImageStudio; apis: ImageApiStore; close: () => Promise<void> }>
+    | undefined
   const knowledge = async (): Promise<{ runtime: RustKnowledgeRuntime; path: string }> => {
     if (openingKnowledge) {
       const existing = await openingKnowledge
@@ -121,48 +115,26 @@ export function registerTavroToolHandlers(
     return created
   }
   const studio = () =>
-    (openingStudio ??= openToolDatabase(profileDirectory, 'image-studio.sqlite')
-      .then(({ db, root }) => {
+    (openingStudio ??= Promise.resolve(
+      openToolDatabase(
+        profileDirectory,
+        'image-studio.sqlite',
+        `${IMAGE_STUDIO_SCHEMA};${IMAGE_API_SCHEMA}`
+      )
+    )
+      .then(async ({ db, root }) => {
         const apis = new ImageApiStore(db, ({ kind: _kind, ...route }) =>
-          resolveCcSwitchProvider(route)
+          resolveCcSwitchProviderOffMain(route)
         )
-        return {
+        const opened = {
           apis,
+          close: () => db.close(),
           studio: new ImageStudio(new ImageStudioStore(db), root, {
-            resolveApi: (ref, model) => {
-              const saved = apis.resolve(ref)
-              const config = { ...saved, model: model ?? saved.model }
-              return {
-                name: `${config.name} · ${config.model}`,
-                run: (prompt, signal, options) =>
-                  runApiStudioImage(getMainHttpClient().fetch, config, prompt, signal, options)
-              }
-            },
-            resolveCcSwitch: (source, model) => {
-              if (source.credential.kind !== 'cc-switch') {
-                throw new Error('不支持的 API 渠道凭据类型。')
-              }
-              const effectiveModel = model ?? source.credential.model
-              const resolved = resolveCcSwitchProvider({
-                app: source.credential.app,
-                providerId: source.credential.providerId,
-                model: effectiveModel
-              })
-              const format =
-                source.format ?? inferDefaultImageFormat(resolved.baseURL, effectiveModel)
-              const config = {
-                name: source.name,
-                model: effectiveModel,
-                format,
-                baseUrl: resolved.baseURL,
-                key: resolved.key
-              }
-              return {
-                name: `${config.name} · ${config.model}`,
-                run: (prompt, signal, options) =>
-                  runApiStudioImage(getMainHttpClient().fetch, config, prompt, signal, options)
-              }
-            },
+            ...createStudioApiSources(
+              apis,
+              getMainHttpClient().fetch,
+              resolveCcSwitchProviderOffMain
+            ),
             listAccounts: () => codexAccounts.listAccounts(),
             listAntigravityAccounts: () => listAntigravityStudioAccounts(),
             probe: (account, cwd) => probeStudioAccount(account, getSettings(), cwd),
@@ -170,20 +142,30 @@ export function registerTavroToolHandlers(
             runAntigravity: (input) => runAntigravityStudioImage(input)
           })
         }
+        try {
+          await opened.studio.whenReady()
+          return opened
+        } catch (error) {
+          await db.close()
+          throw error
+        }
       })
       .catch((error: unknown) => {
         openingStudio = undefined
         throw error
       }))
-  app.on('will-quit', () => {
-    void openingKnowledge?.then(
-      ({ runtime }) => runtime.close(),
-      () => {}
-    )
-    void openingStudio?.then(
-      ({ studio }) => studio.shutdown(),
-      () => {}
-    )
+  registerTavroToolShutdown('studio', async () => {
+    const opened = await openingStudio
+    if (opened) {
+      try {
+        await opened.studio.shutdown()
+      } finally {
+        await opened.close()
+      }
+    }
+  })
+  registerTavroToolShutdown('knowledge', async () => {
+    await (await openingKnowledge)?.runtime.close()
   })
 
   handle('knowledgeSearch', async (_event, raw) =>
@@ -229,17 +211,21 @@ export function registerTavroToolHandlers(
   handle('imageApiDelete', async (_event, raw) =>
     (await studio()).apis.remove(imageApiProfileRef.parse(raw))
   )
-  handle('imageApiProviders', (): ImageApiProviders => {
+  handle('imageApiProviders', async (): Promise<ImageApiProviders> => {
     const providers: ImageApiProviders['providers'] = []
     let error: string | undefined
     for (const app of ['codex', 'claude'] as const) {
       try {
-        for (const provider of listCcSwitchProviders(app, undefined, 'client')) {
+        for (const provider of await listCcSwitchProvidersOffMain(app, 'client')) {
           const model = provider.models[0]?.id
           if (provider.authentication !== 'api' || provider.unavailableReason || !model) {
             continue
           }
-          const resolved = resolveCcSwitchProvider({ app, providerId: provider.id, model })
+          const resolved = await resolveCcSwitchProviderOffMain({
+            app,
+            providerId: provider.id,
+            model
+          })
           if (resolved.protocol === 'anthropic') {
             continue
           }
@@ -274,7 +260,7 @@ export function registerTavroToolHandlers(
   })
   handle('imageCopyToClipboard', async (_event, raw) => {
     const { jobId, imageId, revision } = imageEntry.parse(raw)
-    const { bytes } = (await studio()).studio.file(jobId, imageId, revision)
+    const { bytes } = await (await studio()).studio.file(jobId, imageId, revision)
     const img = nativeImage.createFromBuffer(Buffer.from(bytes))
     if (img.isEmpty()) {
       throw new Error('无法解码图片到剪贴板。')
@@ -283,7 +269,7 @@ export function registerTavroToolHandlers(
   })
   handle('imageRevealInFinder', async (_event, raw) => {
     const { jobId, imageId, revision } = imageEntry.parse(raw)
-    const { bytes, mime } = (await studio()).studio.file(jobId, imageId, revision)
+    const { bytes, mime } = await (await studio()).studio.file(jobId, imageId, revision)
     const ext = mime === 'image/jpeg' ? 'jpg' : mime === 'image/webp' ? 'webp' : 'png'
     const dir = join(app.getPath('downloads'), 'Tavro-Images')
     await mkdir(dir, { recursive: true })

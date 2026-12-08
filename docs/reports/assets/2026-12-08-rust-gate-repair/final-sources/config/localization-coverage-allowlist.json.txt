@@ -1,0 +1,848 @@
+[
+  {
+    "filePath": "src/renderer/src/components/settings/appearance/appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "Idioma",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/appearance/appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "Langue",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/appearance/appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "Dil",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/appearance/appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "Sprache",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/appearance/appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "언어",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/appearance/appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "言語",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/appearance/appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "語言",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/appearance/appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "语言",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/terminal/platform/terminal-advanced-platform-search.ts",
+    "kind": "object-property:keywords",
+    "text": "ghostty",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/terminal/configuration/terminal-config-import-search.ts",
+    "kind": "object-property:keywords",
+    "text": "ghostty",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/terminal/platform/terminal-advanced-platform-search.ts",
+    "kind": "object-property:keywords",
+    "text": "Ghostty",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/terminal/configuration/terminal-config-import-search.ts",
+    "kind": "object-property:keywords",
+    "text": "Ghostty",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/terminal/configuration/terminal-config-import-search.ts",
+    "kind": "object-property:keywords",
+    "text": "Kitty",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/terminal/configuration/terminal-config-import-search.ts",
+    "kind": "object-property:keywords",
+    "text": "kitty",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/terminal/configuration/terminal-config-import-search.ts",
+    "kind": "object-property:keywords",
+    "text": "kitty.conf",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/terminal/appearance/terminal-pane-appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "ghostty",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/terminal/appearance/terminal-pane-appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "Ghostty",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/onboarding/OnboardingLanguageSwitcher.tsx",
+    "kind": "jsx-text",
+    "text": "Language",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/component-fixtures/component-fixture-explorer.tsx",
+    "kind": "jsx-text",
+    "text": "Component fixtures",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/component-fixtures/component-fixture-explorer.tsx",
+    "kind": "jsx-text",
+    "text": "fixtures · files named *.fixture.tsx under src/renderer/src",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/component-fixtures/fixture-bot-picture.tsx",
+    "kind": "object-property:error",
+    "text": "unavailable",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/component-fixtures/fixture-bot-picture.tsx",
+    "kind": "object-property:error",
+    "text": "usage-limit",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/component-fixtures/fixture-bot-picture.tsx",
+    "kind": "object-property:error",
+    "text": "timed-out",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/appearance/chat/ChatFontFamilySetting.tsx",
+    "kind": "jsx-text",
+    "text": "fontFamily",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/bot-connectors.ts",
+    "kind": "object-property:label",
+    "text": "Slack",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/bot-connectors.ts",
+    "kind": "object-property:label",
+    "text": "Discord",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/bot-connectors.ts",
+    "kind": "object-property:label",
+    "text": "Google",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/bot-connectors.ts",
+    "kind": "object-property:label",
+    "text": "Linear",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/bot-connectors.ts",
+    "kind": "object-property:label",
+    "text": "GitHub",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/bots/BotMemoryList.tsx",
+    "kind": "jsx-text",
+    "text": "MEMORY.md",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/agent/launch-settings/AgentDefaultSurfacePreviews.tsx",
+    "kind": "jsx-attribute:title",
+    "text": "Claude",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Canonical agent brand in the approved Claude CLI still; preserve the exact brand."
+  },
+  {
+    "filePath": "src/renderer/src/components/agent/launch-settings/AgentDefaultSurfacePreviews.tsx",
+    "kind": "jsx-text",
+    "text": "Claude Code",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Canonical CLI product name in the approved terminal still; preserve the exact brand."
+  },
+  {
+    "filePath": "src/renderer/src/components/agent/launch-settings/AgentDefaultSurfacePreviews.tsx",
+    "kind": "jsx-text",
+    "text": "· ~/projects/acme-web",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Literal sample workspace path and CLI separator in the terminal still; paths are not translated."
+  },
+  {
+    "filePath": "src/renderer/src/components/agent/launch-settings/AgentDefaultSurfacePreviews.tsx",
+    "kind": "jsx-text",
+    "text": "&gt;",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Literal Claude CLI prompt marker in the terminal still; preserve command-line syntax."
+  },
+  {
+    "filePath": "src/renderer/src/components/agent/launch-settings/AgentDefaultSurfacePreviews.tsx",
+    "kind": "jsx-text",
+    "text": "Read",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Actual Claude CLI tool label in the terminal still; preserve the external interface text."
+  },
+  {
+    "filePath": "src/renderer/src/components/agent/launch-settings/AgentDefaultSurfacePreviews.tsx",
+    "kind": "jsx-text",
+    "text": "(src/",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Literal tool-argument path prefix in the terminal still; preserve path and CLI syntax."
+  },
+  {
+    "filePath": "src/renderer/src/components/agent/launch-settings/AgentDefaultSurfacePreviews.tsx",
+    "kind": "jsx-text",
+    "text": "⎿ Read 84 lines",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Actual Claude CLI tool-result line in the terminal still; preserve the illustrative output and line count."
+  },
+  {
+    "filePath": "src/renderer/src/components/emulator-pane/streaming/use-emulator-video-stream.ts",
+    "kind": "object-property:error",
+    "text": "This build does not support WebCodecs H.264 decoding.",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/sidebar/workspace-card/template/card-identity-parts.tsx",
+    "kind": "jsx-attribute:label",
+    "text": "sidebar",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/sidebar/workspace-card/template/card-primitives.tsx",
+    "kind": "object-property:title",
+    "text": "text-[13px] leading-5",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/languages/LanguagePickerView.tsx",
+    "kind": "jsx-text",
+    "text": "Switch back to",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/languages/LanguagePackDiscoverySummary.tsx",
+    "kind": "jsx-expression",
+    "text": "Community translation by",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/languages/LanguagePackDiscoverySummary.tsx",
+    "kind": "jsx-expression",
+    "text": "Community translation.",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/languages/LanguagePackDiscoverySummary.tsx",
+    "kind": "jsx-text",
+    "text": "Switch back to",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-create-offer-view.ts",
+    "kind": "object-property:label",
+    "text": "watches",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-create-offer-view.ts",
+    "kind": "object-property:label",
+    "text": "does",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-create-offer-view.ts",
+    "kind": "object-property:label",
+    "text": "reports",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-create-offer-view.ts",
+    "kind": "object-property:label",
+    "text": "willPropose",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-create-offer-view.ts",
+    "kind": "object-property:label",
+    "text": "takesOver",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-create-offer-view.ts",
+    "kind": "object-property:label",
+    "text": "template",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-mcp-apps.ts",
+    "kind": "object-property:label",
+    "text": "Datadog site",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-mcp-apps.ts",
+    "kind": "object-property:label",
+    "text": "GitLab address (optional)",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-mcp-apps.ts",
+    "kind": "object-property:label",
+    "text": "Intercom region",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-mcp-apps.ts",
+    "kind": "object-property:placeholder",
+    "text": "gitlab.example.com",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-sidebar-view.ts",
+    "kind": "object-property:label",
+    "text": "Manual",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-sidebar-view.ts",
+    "kind": "object-property:description",
+    "text": "Drag bots to arrange them. New bots go on top.",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-sidebar-view.ts",
+    "kind": "object-property:label",
+    "text": "Agent Activity",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-sidebar-view.ts",
+    "kind": "object-property:description",
+    "text": "Bots that need you, then most recent activity.",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-sidebar-view.ts",
+    "kind": "object-property:label",
+    "text": "Recent",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-sidebar-view.ts",
+    "kind": "object-property:label",
+    "text": "Name",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/webhook-card-view.ts",
+    "kind": "object-property:title",
+    "text": "Webhook",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/bot-connector-offer.ts",
+    "reason": "Agent-facing: the RPC result the bot reads after offering a card."
+  },
+  {
+    "filePath": "src/shared/bots/bot-connectors-view.ts",
+    "reason": "CLI and agent text for tavro bot connectors."
+  },
+  {
+    "filePath": "src/shared/bots/bot-work-list.ts",
+    "reason": "CLI and agent text."
+  },
+  {
+    "filePath": "src/shared/bots/bot-item-ask.ts",
+    "reason": "Agent mail for item asks."
+  },
+  {
+    "filePath": "src/shared/bots/bot-item-ask-advice.ts",
+    "reason": "Agent mail for item asks."
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts",
+    "kind": "object-property:keywords",
+    "text": "pet",
+    "dynamic": false,
+    "count": 2,
+    "reason": "Language-independent search aliases remain searchable in every UI language; localized titles and descriptions are indexed separately."
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts",
+    "kind": "object-property:keywords",
+    "text": "pets",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Language-independent search aliases remain searchable in every UI language; localized titles and descriptions are indexed separately."
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts",
+    "kind": "object-property:keywords",
+    "text": "mascot",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Language-independent search aliases remain searchable in every UI language; localized titles and descriptions are indexed separately."
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts",
+    "kind": "object-property:keywords",
+    "text": "pixel",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Language-independent search aliases remain searchable in every UI language; localized titles and descriptions are indexed separately."
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts",
+    "kind": "object-property:keywords",
+    "text": "宠物",
+    "dynamic": false,
+    "count": 2,
+    "reason": "Language-independent search aliases remain searchable in every UI language; localized titles and descriptions are indexed separately."
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts",
+    "kind": "object-property:keywords",
+    "text": "小宠物",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Language-independent search aliases remain searchable in every UI language; localized titles and descriptions are indexed separately."
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts",
+    "kind": "object-property:keywords",
+    "text": "count",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Language-independent search aliases remain searchable in every UI language; localized titles and descriptions are indexed separately."
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts",
+    "kind": "object-property:keywords",
+    "text": "数量",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Language-independent search aliases remain searchable in every UI language; localized titles and descriptions are indexed separately."
+  },
+  {
+    "filePath": "src/renderer/src/components/tavro-tools/ImageApiSettings.tsx",
+    "kind": "jsx-text",
+    "text": "CC Switch ·",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Product or provider name; retain the brand spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/tavro-tools/ImageStudioSourcePicker.tsx",
+    "kind": "jsx-text",
+    "text": "Antigravity · Gemini / Imagen",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Product or provider name; retain the brand spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.tsx",
+    "kind": "jsx-text",
+    "text": "tok/s",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Technical token-count unit and numeric timestamp; no language-dependent prose."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx",
+    "kind": "jsx-text",
+    "text": "DSH Purge",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Product or provider name; retain the brand spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/host-access/NativeChatDailyHeatmap.tsx",
+    "kind": "jsx-expression",
+    "text": "tok",
+    "dynamic": true,
+    "count": 1,
+    "reason": "Technical token-count unit and numeric timestamp; no language-dependent prose."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/host-access/NativeChatDailyHeatmap.tsx",
+    "kind": "jsx-expression",
+    "text": "0 tok",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Technical token-count unit and numeric timestamp; no language-dependent prose."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/host-access/NativeChatDailyHeatmap.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "tok",
+    "dynamic": true,
+    "count": 1,
+    "reason": "Technical token-count unit and numeric timestamp; no language-dependent prose."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/host-access/NativeChatDailyHeatmap.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "· 0 tok",
+    "dynamic": true,
+    "count": 1,
+    "reason": "Technical token-count unit and numeric timestamp; no language-dependent prose."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts",
+    "kind": "object-property:label",
+    "text": "ULTRA",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts",
+    "kind": "object-property:label",
+    "text": "MAX 20×",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts",
+    "kind": "object-property:label",
+    "text": "MAX 5×",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts",
+    "kind": "object-property:label",
+    "text": "MAX",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts",
+    "kind": "object-property:label",
+    "text": "ENT",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts",
+    "kind": "object-property:label",
+    "text": "TEAM",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts",
+    "kind": "object-property:label",
+    "text": "PRO",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts",
+    "kind": "object-property:label",
+    "text": "PLUS",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts",
+    "kind": "object-property:label",
+    "text": "FREE",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx",
+    "kind": "jsx-text",
+    "text": "Tavro Desktop",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Product or provider name; retain the brand spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx",
+    "kind": "jsx-text",
+    "text": "Tavro",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Product or provider name; retain the brand spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-providers.ts",
+    "kind": "object-property:label",
+    "text": "Codex",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-providers.ts",
+    "kind": "object-property:label",
+    "text": "Claude Code",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-providers.ts",
+    "kind": "object-property:label",
+    "text": "Grok Build",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-providers.ts",
+    "kind": "object-property:label",
+    "text": "Cursor",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-providers.ts",
+    "kind": "object-property:label",
+    "text": "OpenCode",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-providers.ts",
+    "kind": "object-property:label",
+    "text": "Antigravity",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-providers.ts",
+    "kind": "object-property:label",
+    "text": "Pi",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-providers.ts",
+    "kind": "object-property:label",
+    "text": "Muse Code",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-modal-options.ts",
+    "kind": "object-property:label",
+    "text": "Past 24 hours",
+    "dynamic": false,
+    "count": 1,
+    "reason": "These are source-message identifiers. Every T3UsageModal consumer renders them through useUsageMessages (gt)."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-modal-options.ts",
+    "kind": "object-property:label",
+    "text": "7 days",
+    "dynamic": false,
+    "count": 1,
+    "reason": "These are source-message identifiers. Every T3UsageModal consumer renders them through useUsageMessages (gt)."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-modal-options.ts",
+    "kind": "object-property:label",
+    "text": "30 days",
+    "dynamic": false,
+    "count": 1,
+    "reason": "These are source-message identifiers. Every T3UsageModal consumer renders them through useUsageMessages (gt)."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-modal-options.ts",
+    "kind": "object-property:label",
+    "text": "90 days",
+    "dynamic": false,
+    "count": 1,
+    "reason": "These are source-message identifiers. Every T3UsageModal consumer renders them through useUsageMessages (gt)."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-modal-options.ts",
+    "kind": "object-property:label",
+    "text": "Cost",
+    "dynamic": false,
+    "count": 1,
+    "reason": "These are source-message identifiers. Every T3UsageModal consumer renders them through useUsageMessages (gt)."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-modal-options.ts",
+    "kind": "object-property:label",
+    "text": "Tokens",
+    "dynamic": false,
+    "count": 1,
+    "reason": "These are source-message identifiers. Every T3UsageModal consumer renders them through useUsageMessages (gt)."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-modal-options.ts",
+    "kind": "object-property:label",
+    "text": "Limits",
+    "dynamic": false,
+    "count": 1,
+    "reason": "These are source-message identifiers. Every T3UsageModal consumer renders them through useUsageMessages (gt)."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-modal-options.ts",
+    "kind": "object-property:label",
+    "text": "Usage log",
+    "dynamic": false,
+    "count": 1,
+    "reason": "These are source-message identifiers. Every T3UsageModal consumer renders them through useUsageMessages (gt)."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/AntigravityUsageNotice.tsx",
+    "kind": "jsx-text",
+    "text": "Antigravity",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Product or provider name; retain the brand spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/usage-provider-normalization.ts",
+    "kind": "object-property:label",
+    "text": "Antigravity",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/vendor/obsidian-prism/dual-mascot-rig.js",
+    "kind": "object-property:label",
+    "text": "Gemini Cat",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/vendor/obsidian-prism/dual-mascot-rig.js",
+    "kind": "object-property:label",
+    "text": "Claude Clawd",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/vendor/obsidian-prism/dual-mascot-rig.js",
+    "kind": "object-property:label",
+    "text": "GPT Dragon",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/vendor/obsidian-prism/dual-mascot-rig.js",
+    "kind": "object-property:label",
+    "text": "DeepSeek Whale",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  }
+]

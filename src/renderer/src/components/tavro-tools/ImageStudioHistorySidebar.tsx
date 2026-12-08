@@ -3,7 +3,8 @@ import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ImageStudioJob } from '../../../../shared/tavro-tools/image-studio-contract'
-import { isImageJobActive, useStudioImageUrl } from './ImageStudioResults'
+import { isImageJobActive } from './ImageStudioResults'
+import { useStudioImageUrl } from './use-studio-image-url'
 import { imageJobLabel } from './tavro-tool-labels'
 
 function HistoryRow({
@@ -54,7 +55,10 @@ function HistoryRow({
       {!isImageJobActive(job) ? (
         <button
           type="button"
-          title="删除批次"
+          title={t(
+            'auto.components.tavro.tools.ImageStudioHistorySidebar.4fe384565c',
+            'Delete batch'
+          )}
           onClick={onDelete}
           className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/15 hover:text-destructive group-hover:opacity-100"
         >
@@ -82,6 +86,7 @@ export function ImageStudioHistorySidebar({
   onSelectJob: (id: string) => void
   onDeleteJob: (id: string) => void
 }) {
+  const t = useTranslate()
   return (
     <aside className="flex w-64 shrink-0 flex-col border-r border-border/60 bg-sidebar">
       <div className="p-2.5">
@@ -90,7 +95,10 @@ export function ImageStudioHistorySidebar({
           <Input
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="搜索历史提示词…"
+            placeholder={t(
+              'auto.components.tavro.tools.ImageStudioHistorySidebar.e77d18bbb4',
+              'Search previous prompts…'
+            )}
             className="h-8 pl-8 text-xs"
           />
         </div>
@@ -98,7 +106,15 @@ export function ImageStudioHistorySidebar({
       <div className="scrollbar-sleek flex-1 space-y-1 overflow-y-auto px-2 pb-3">
         {jobs.length === 0 ? (
           <p className="px-2 py-6 text-center text-xs text-muted-foreground">
-            {totalCount > 0 ? '没有匹配的历史记录' : '暂无生图记录'}
+            {totalCount > 0
+              ? t(
+                  'auto.components.tavro.tools.ImageStudioHistorySidebar.d3a60e1b4e',
+                  'No matching history'
+                )
+              : t(
+                  'auto.components.tavro.tools.ImageStudioHistorySidebar.0d5c5f21fc',
+                  'No image generation history'
+                )}
           </p>
         ) : (
           jobs.map((item) => (

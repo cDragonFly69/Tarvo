@@ -1,0 +1,23 @@
+{
+  "checks": [
+    {
+      "name": "oxlint",
+      "exitCode": 0,
+      "files": 11,
+      "output": ""
+    },
+    {
+      "name": "design-system",
+      "exitCode": 0,
+      "files": 9,
+      "output": ""
+    },
+    {
+      "name": "format",
+      "exitCode": 0,
+      "files": 17,
+      "output": "Checking formatting...\n\nAll matched files use the correct format.\nFinished in 8ms on 17 files using 14 threads.\n"
+    }
+  ],
+  "allPassed": true
+}

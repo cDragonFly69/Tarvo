@@ -1,0 +1,6 @@
+    Checking bitflags v2.13.2
+    Checking rusqlite v0.37.0
+    Checking tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+    Checking tavro-usage v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-usage)
+    Checking tavro-rust v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.13s

@@ -83,13 +83,25 @@ export function AgentCliUpdateCenterBody(props: {
                 : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
             )}
           >
-            {totalUpdates > 0 ? `${totalUpdates} 项可更新` : '均已最新'}
+            {totalUpdates > 0
+              ? t(
+                  'auto.components.status.bar.updates.AgentCliUpdateCenterBody.319c6e9155',
+                  '{{value0}} updates available',
+                  { value0: totalUpdates }
+                )
+              : t(
+                  'auto.components.status.bar.updates.AgentCliUpdateCenterBody.a693f89572',
+                  'Everything is up to date'
+                )}
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           {startableCount > 1 ? (
             <Button type="button" variant="default" size="xs" onClick={props.onUpdateAll}>
-              全部更新
+              {t(
+                'auto.components.status.bar.updates.AgentCliUpdateCenterBody.f792bff3ed',
+                'Update all'
+              )}
             </Button>
           ) : null}
           <Button
@@ -100,7 +112,15 @@ export function AgentCliUpdateCenterBody(props: {
             onClick={props.onCheckNow}
           >
             <RefreshCw className={cn('size-3', props.checking && 'animate-spin')} />
-            {props.checking ? '检查中…' : '检查更新'}
+            {props.checking
+              ? t(
+                  'auto.components.status.bar.updates.AgentCliUpdateCenterBody.4c6f353e60',
+                  'Checking…'
+                )
+              : t(
+                  'auto.components.status.bar.updates.AgentCliUpdateCenterBody.2be051a035',
+                  'Check for updates'
+                )}
           </Button>
         </div>
       </div>
@@ -108,44 +128,80 @@ export function AgentCliUpdateCenterBody(props: {
       <div className="max-h-[62vh] space-y-3 overflow-y-auto px-3 py-3 scrollbar-sleek">
         <section className="space-y-1.5">
           <div className="flex items-center justify-between px-1 text-3xs font-semibold text-muted-foreground">
-            <span>应用本体</span>
+            <span>
+              {t(
+                'auto.components.status.bar.updates.AgentCliUpdateCenterBody.a27fc9f89a',
+                'Application'
+              )}
+            </span>
             <span>Tavro Desktop</span>
           </div>
-          <div className="flex items-center gap-2.5 rounded-lg border border-border/70 bg-card/70 px-2.5 py-2">
-            <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary/12 text-xs font-bold text-primary">
-              T
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-medium text-foreground">Tavro</div>
-              <div className="truncate font-mono text-2xs text-muted-foreground tabular-nums">
-                {shortAppVersion(props.appVersion)}
+          <div className="rounded-lg border border-border/70 bg-card/70 px-2.5 py-2">
+            <div className="flex items-center gap-2.5">
+              <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary/12 text-xs font-bold text-primary">
+                T
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-xs font-medium text-foreground">Tavro</div>
+                <div className="truncate font-mono text-2xs text-muted-foreground tabular-nums">
+                  {shortAppVersion(props.appVersion)}
+                </div>
               </div>
+              {props.updateStatus.state === 'available' ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  onClick={props.onDownloadAppUpdate}
+                >
+                  <Download className="size-3" />v{props.updateStatus.version}
+                </Button>
+              ) : props.updateStatus.state === 'downloading' ? (
+                <span className="inline-flex items-center gap-1 text-2xs font-medium text-primary tabular-nums">
+                  <Loader2 className="size-3 animate-spin" />
+                  {Math.round(props.updateStatus.percent)}%
+                </span>
+              ) : props.updateStatus.state === 'downloaded' ? (
+                <Button
+                  type="button"
+                  variant="default"
+                  size="xs"
+                  onClick={props.onInstallAppUpdate}
+                >
+                  {t(
+                    'auto.components.status.bar.updates.AgentCliUpdateCenterBody.16b11dd16b',
+                    'Restart to update'
+                  )}
+                </Button>
+              ) : (
+                <span className="shrink-0 rounded-full bg-emerald-500/12 px-2 py-0.5 text-3xs font-medium text-emerald-600 dark:text-emerald-400">
+                  {t(
+                    'auto.components.status.bar.updates.AgentCliUpdateCenterBody.1ae45fd351',
+                    'Up to date'
+                  )}
+                </span>
+              )}
             </div>
-            {props.updateStatus.state === 'available' ? (
-              <Button type="button" variant="outline" size="xs" onClick={props.onDownloadAppUpdate}>
-                <Download className="size-3" />v{props.updateStatus.version}
-              </Button>
-            ) : props.updateStatus.state === 'downloading' ? (
-              <span className="inline-flex items-center gap-1 text-2xs text-muted-foreground tabular-nums">
-                <Loader2 className="size-3 animate-spin" />
-                {Math.round(props.updateStatus.percent)}%
-              </span>
-            ) : props.updateStatus.state === 'downloaded' ? (
-              <Button type="button" variant="default" size="xs" onClick={props.onInstallAppUpdate}>
-                重启更新
-              </Button>
-            ) : (
-              <span className="shrink-0 rounded-full bg-emerald-500/12 px-2 py-0.5 text-3xs font-medium text-emerald-600 dark:text-emerald-400">
-                最新
-              </span>
-            )}
+            {props.updateStatus.state === 'downloading' ? (
+              <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted/80">
+                <div
+                  className="h-full rounded-full bg-primary transition-[width] duration-200"
+                  style={{ width: `${Math.max(4, Math.round(props.updateStatus.percent))}%` }}
+                />
+              </div>
+            ) : null}
           </div>
         </section>
 
         {rows.length > 0 ? (
           <section className="space-y-1.5">
             <div className="flex items-center justify-between px-1 text-3xs font-semibold text-muted-foreground">
-              <span>可更新的 CLI</span>
+              <span>
+                {t(
+                  'auto.components.status.bar.updates.AgentCliUpdateCenterBody.82b6752a6b',
+                  'CLI updates available'
+                )}
+              </span>
               <span className="tabular-nums">{rows.length} 项</span>
             </div>
             <div className="rounded-lg border border-border/70 bg-card/70">
@@ -160,7 +216,12 @@ export function AgentCliUpdateCenterBody(props: {
 
         <section className="space-y-1.5">
           <div className="flex items-center justify-between px-1 text-3xs font-semibold text-muted-foreground">
-            <span>已安装 · 最新版本</span>
+            <span>
+              {t(
+                'auto.components.status.bar.updates.AgentCliUpdateCenterBody.86605cd6a6',
+                'Installed · Up to date'
+              )}
+            </span>
             {upToDateInstalled.length > 0 ? (
               <span className="tabular-nums">{upToDateInstalled.length} 项</span>
             ) : null}
@@ -168,7 +229,12 @@ export function AgentCliUpdateCenterBody(props: {
           {props.checking && props.installed.length === 0 ? (
             <div className="flex items-center gap-2 rounded-lg border border-border/70 bg-muted/30 px-3 py-2.5 text-2xs text-muted-foreground">
               <Loader2 className="size-3.5 shrink-0 animate-spin" />
-              <span>正在检测本机已安装的 Claude / Codex / Antigravity 等 CLI 版本…</span>
+              <span>
+                {t(
+                  'auto.components.status.bar.updates.AgentCliUpdateCenterBody.8f2d9b62a5',
+                  'Checking installed Claude, Codex, Antigravity, and other CLI versions…'
+                )}
+              </span>
             </div>
           ) : upToDateInstalled.length > 0 ? (
             <div className="divide-y divide-border/60 rounded-lg border border-border/70 bg-card/70">
@@ -195,7 +261,10 @@ export function AgentCliUpdateCenterBody(props: {
                     </div>
                   </div>
                   <span className="shrink-0 rounded-full bg-emerald-500/12 px-2 py-0.5 text-3xs font-medium text-emerald-600 dark:text-emerald-400">
-                    最新
+                    {t(
+                      'auto.components.status.bar.updates.AgentCliUpdateCenterBody.1ae45fd351',
+                      'Up to date'
+                    )}
                   </span>
                 </div>
               ))}
@@ -203,7 +272,12 @@ export function AgentCliUpdateCenterBody(props: {
           ) : (
             <div className="flex items-center gap-2 rounded-lg border border-border/70 bg-muted/30 px-3 py-2.5 text-2xs text-muted-foreground">
               <CheckCircle2 className="size-3.5 shrink-0 text-emerald-500" />
-              <span>当前已安装的 Agent CLI 均为最新版本。</span>
+              <span>
+                {t(
+                  'auto.components.status.bar.updates.AgentCliUpdateCenterBody.da0e590bdd',
+                  'All installed agent CLIs are up to date.'
+                )}
+              </span>
             </div>
           )}
         </section>
@@ -212,15 +286,27 @@ export function AgentCliUpdateCenterBody(props: {
       <div className="flex items-center justify-between gap-2 border-t border-border/70 bg-muted/25 px-3.5 py-2 text-2xs text-muted-foreground">
         <span className="truncate tabular-nums">
           {props.lastCheckedAt
-            ? `上次检查 ${formatCheckTime(props.lastCheckedAt)}`
-            : '点击右上角可随时刷新'}
+            ? t(
+                'auto.components.status.bar.updates.AgentCliUpdateCenterBody.39ae6791b5',
+                'Last checked {{value0}}',
+                { value0: formatCheckTime(props.lastCheckedAt) }
+              )
+            : t(
+                'auto.components.status.bar.updates.AgentCliUpdateCenterBody.bf3759c71a',
+                'Refresh using the button in the upper right'
+              )}
         </span>
         <button
           type="button"
           onClick={props.onOpenSettings}
           className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
-          <span>设置中查看</span>
+          <span>
+            {t(
+              'auto.components.status.bar.updates.AgentCliUpdateCenterBody.2e3c14e281',
+              'View in settings'
+            )}
+          </span>
           <ChevronRight className="size-3" />
         </button>
       </div>

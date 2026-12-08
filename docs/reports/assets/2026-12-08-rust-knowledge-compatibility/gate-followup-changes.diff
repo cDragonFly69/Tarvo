@@ -1,0 +1,218 @@
+--- before/config/scripts/preflight/changed-checks/check-changed-code-quality.mjs
++++ after/config/scripts/preflight/changed-checks/check-changed-code-quality.mjs
+@@ -11,7 +11,8 @@
+ import {
+   JS_PLUGINS_CONFIG,
+   JS_PLUGIN_DISABLE_PATTERN,
+-  SECONDARY_SCAN_DISABLE_PATTERN
++  SECONDARY_SCAN_DISABLE_PATTERN,
++  secondaryGeneratedBundleIgnoreArgs
+ } from './secondary-scan-directive-pattern.mjs'
+ 
+ const SOURCE_FILE_PATTERN = /\.(?:[cm]?[jt]sx?)$/
+@@ -544,7 +545,9 @@
+ 
+ function runOxlintScan(root, scan, files) {
+   const { command, prefixArgs } = resolveOxlintInvocation(root)
+-  const result = spawnSync(command, [...prefixArgs, ...scan.args, '--format', 'json', ...files], {
++  const ignoreArgs = scan.args.includes('--config') ? secondaryGeneratedBundleIgnoreArgs(root) : []
++  const args = [...prefixArgs, ...scan.args, ...ignoreArgs, '--format', 'json', ...files]
++  const result = spawnSync(command, args, {
+     cwd: root,
+     encoding: 'utf8',
+     maxBuffer: 128 * 1024 * 1024,
+--- before/config/scripts/preflight/changed-checks/secondary-scan-directive-pattern.mjs
++++ after/config/scripts/preflight/changed-checks/secondary-scan-directive-pattern.mjs
+@@ -1,4 +1,13 @@
+ import { readFileSync } from 'node:fs'
++import path from 'node:path'
++
++/** Secondary config files cannot use parent-relative ignores; CLI patterns resolve at root. */
++export function secondaryGeneratedBundleIgnoreArgs(root) {
++  const config = JSON.parse(readFileSync(path.join(root, '.oxlintrc.json'), 'utf8'))
++  return (config.ignorePatterns ?? []).flatMap((pattern) =>
++    pattern === 'resources/plugins/declarative/*.mjs' ? ['--ignore-pattern', pattern] : []
++  )
++}
+ 
+ export const JS_PLUGINS_CONFIG = 'config/oxlint-js-plugins.json'
+ // The root scan no longer loads these plugins, so their suppressions belong to the JS plugins scan.
+--- before/src/main/runtime/rpc/server/runtime-metadata.ts
++++ after/src/main/runtime/rpc/server/runtime-metadata.ts
+@@ -24,7 +24,8 @@
+     ...getLegacyRuntimeMetadataPaths(userDataPath)
+   ]) {
+     try {
+-      return JSON.parse(await readFile(candidate, 'utf-8')) as RuntimeMetadata
++      const metadata: RuntimeMetadata = JSON.parse(await readFile(candidate, 'utf-8'))
++      return metadata
+     } catch (error) {
+       if (!isMissingFile(error)) {
+         throw error
+@@ -51,7 +52,7 @@
+   ]) {
+     let metadata: RuntimeMetadata
+     try {
+-      metadata = JSON.parse(readFileSync(candidate, 'utf-8')) as RuntimeMetadata
++      metadata = JSON.parse(readFileSync(candidate, 'utf-8'))
+     } catch (error) {
+       if (isMissingFile(error)) {
+         continue
+--- before/src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts
++++ after/src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts
+@@ -11,9 +11,13 @@
+ import { publishProfileCopy } from './profile-state-migration-steps'
+ import { prepareLegacyProfileState } from '../../../tavro-profiles/storage/profile-legacy-state-import'
+ 
+-const injection = vi.hoisted(() => ({
++const injection = vi.hoisted<{
++  noSync: boolean
++  beforeLink: (() => void) | undefined
++  failCopy: boolean
++}>(() => ({
+   noSync: false,
+-  beforeLink: undefined as (() => void) | undefined,
++  beforeLink: undefined,
+   failCopy: false
+ }))
+ 
+--- before/docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-audit.mjs
++++ after/docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-audit.mjs
+@@ -54,7 +54,7 @@
+ await mkdir(dirname(output), { recursive: true })
+ await writeFile(
+   output,
+-  JSON.stringify(
++  `${JSON.stringify(
+     {
+       scope:
+         'Ten profile source entries and imported sources only. No baseline writes; not a full gate. Raw counts do not reclassify worker-only callers.',
+@@ -63,11 +63,17 @@
+     },
+     null,
+     2
+-  ) + '\n'
++  )}\n`
+ )
+ console.log(
+   JSON.stringify(
+-    results.map(({ reaches, sourceSha256, ...counts }) => counts),
++    results.map(({ file, sync, syncBaseline, helpers, helperBaseline }) => ({
++      file,
++      sync,
++      syncBaseline,
++      helpers,
++      helperBaseline
++    })),
+     null,
+     2
+   )
+--- before/docs/reports/assets/2026-12-08-rust-knowledge-compatibility/secondary-generated-scope-check.mjs
++++ after/docs/reports/assets/2026-12-08-rust-knowledge-compatibility/secondary-generated-scope-check.mjs
+@@ -0,0 +1,106 @@
++import assert from 'node:assert/strict'
++import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { spawnSync } from 'node:child_process'
++import { OXLINT_SCANS } from '../../../../config/scripts/preflight/changed-checks/check-changed-code-quality.mjs'
++import { secondaryGeneratedBundleIgnoreArgs } from '../../../../config/scripts/preflight/changed-checks/secondary-scan-directive-pattern.mjs'
++import { resolveOxlintInvocation } from '../../../../config/scripts/tool-invocation/oxlint-cli-invocation.mjs'
++
++const repository = process.cwd()
++const root = await mkdtemp(join(tmpdir(), 'tavro-secondary-scope-'))
++const rule = 'resources/plugins/declarative/*.mjs'
++const { command, prefixArgs } = resolveOxlintInvocation(repository)
++const config = 'config/oxlint-code-quality-type-aware.json'
++const generated = 'resources/plugins/declarative/probe.mjs'
++const handwritten = 'src/handwritten.mjs'
++const source = `export function classify(value) {
++  switch (typeof value) { case 'number': return 'number' }
++  return 'other'
++}
++`
++const records = []
++
++function run(args, files, cwd) {
++  const result = spawnSync(command, [...prefixArgs, ...args, '--format', 'json', ...files], {
++    cwd,
++    encoding: 'utf8',
++    timeout: 60_000,
++    windowsHide: true,
++    maxBuffer: 4 * 1024 * 1024
++  })
++  if (result.error) {
++    throw result.error
++  }
++  return { exitCode: result.status, ...JSON.parse(result.stdout) }
++}
++
++try {
++  await symlink(join(repository, 'node_modules'), join(root, 'node_modules'), 'junction')
++  for (const file of [generated, handwritten]) {
++    await mkdir(join(root, file, '..'), { recursive: true })
++    await writeFile(join(root, file), source)
++  }
++  await mkdir(join(root, 'config'))
++  await writeFile(join(root, config), await readFile(config))
++  await writeFile(join(root, '.oxlintrc.json'), JSON.stringify({ ignorePatterns: [rule] }))
++  assert.deepEqual(secondaryGeneratedBundleIgnoreArgs(repository), ['--ignore-pattern', rule])
++  assert.deepEqual(secondaryGeneratedBundleIgnoreArgs(root), ['--ignore-pattern', rule])
++  for (const [phase, extra] of [
++    ['before', []],
++    ['after', secondaryGeneratedBundleIgnoreArgs(root)]
++  ]) {
++    const output = run(
++      ['--type-aware', '--config', config, ...extra],
++      [generated, handwritten],
++      root
++    )
++    assert.equal(output.exitCode, 1)
++    assert.deepEqual(
++      output.diagnostics.map((item) => item.filename).sort(),
++      phase === 'before' ? [generated, handwritten].sort() : [handwritten]
++    )
++    assert.ok(
++      output.diagnostics.every((item) => item.code === 'typescript(switch-exhaustiveness-check)')
++    )
++    records.push({ phase, ...output })
++  }
++  await writeFile(join(root, '.oxlintrc.json'), JSON.stringify({ ignorePatterns: [] }))
++  assert.deepEqual(secondaryGeneratedBundleIgnoreArgs(root), [])
++  const files = [
++    'resources/plugins/declarative/tavro-testing.mjs',
++    'src/shared/plugins/declarative/testing/tavro-testing.ts',
++    'src/main/runtime/rpc/server/runtime-metadata.ts',
++    'src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts',
++    'config/scripts/preflight/changed-checks/check-changed-code-quality.mjs',
++    'config/scripts/preflight/changed-checks/secondary-scan-directive-pattern.mjs',
++    'docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-audit.mjs',
++    'docs/reports/assets/2026-12-08-rust-knowledge-compatibility/secondary-generated-scope-check.mjs'
++  ]
++  for (const scan of OXLINT_SCANS.filter(
++    (item) => item.label === 'type-aware code quality' || item.label === 'casting code quality'
++  )) {
++    const result = run(
++      [...scan.args, ...secondaryGeneratedBundleIgnoreArgs(repository)],
++      files,
++      repository
++    )
++    assert.equal(result.exitCode, 0, JSON.stringify(result))
++    assert.deepEqual(result.diagnostics, [])
++    records.push({ phase: `targeted ${scan.label}`, ...result })
++  }
++  console.log(
++    JSON.stringify(
++      {
++        rootRule: rule,
++        handwrittenFailureStillDetected: true,
++        removingRootExclusionRemovesSecondaryExclusion: true,
++        records
++      },
++      null,
++      2
++    )
++  )
++} finally {
++  await rm(root, { recursive: true, force: true })
++}

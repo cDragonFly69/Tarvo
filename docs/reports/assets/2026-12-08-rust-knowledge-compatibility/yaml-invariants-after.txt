@@ -1,0 +1,23 @@
+   Compiling tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.90s
+     Running tests/yaml_compatibility.rs (/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/036245a4f6daa67a/out/yaml_compatibility-036245a4f6daa67a)
+
+running 2 tests
+test unicode_length_uses_the_legacy_schema_code_point_limit ... ok
+test local_tags_preserve_legacy_scalar_values_without_erasing_duplicate_keys ... FAILED
+
+failures:
+
+---- local_tags_preserve_legacy_scalar_values_without_erasing_duplicate_keys stdout ----
+
+thread 'local_tags_preserve_legacy_scalar_values_without_erasing_duplicate_keys' (156958221) panicked at crates/tavro-knowledge/tests/yaml_compatibility.rs:10:61:
+called `Result::unwrap()` on an `Err` value: Json(Error("invalid type: map, expected a string", line: 0, column: 0))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    local_tags_preserve_legacy_scalar_values_without_erasing_duplicate_keys
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p tavro-knowledge --test yaml_compatibility`

@@ -1,4 +1,6 @@
-import { spawn, type ChildProcessByStdio } from 'node:child_process'
+import { spawnProcess } from '@tavro/process-host'
+import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
+import type { ChildProcessByStdio } from 'node:child_process'
 import { isAbsolute } from 'node:path'
 import type { Readable, Writable } from 'node:stream'
 import type {
@@ -60,16 +62,19 @@ export class RustKnowledgeRuntime {
   private readonly exited: Promise<void>
   private stderr: Buffer = Buffer.alloc(0)
 
-  constructor(options: { executable: string; database: string; spawnProcess?: typeof spawn }) {
+  constructor(options: {
+    executable: string
+    database: string
+    spawnProcess?: PipedProcessSpawner
+  }) {
     if (!isAbsolute(options.executable) || !isAbsolute(options.database)) {
       throw new Error('Rust executable and knowledge database must have absolute paths.')
     }
-    const spawnProcess = options.spawnProcess ?? spawn
-    this.child = spawnProcess(options.executable, ['serve', '--database', options.database], {
-      stdio: ['pipe', 'pipe', 'pipe'],
-      shell: false,
-      windowsHide: true
-    }) as ChildProcessByStdio<Writable, Readable, Readable>
+    this.child = (options.spawnProcess ?? spawnProcess)({
+      program: options.executable,
+      args: ['serve', '--database', options.database],
+      stdio: ['pipe', 'pipe', 'pipe']
+    })
 
     this.exited = new Promise((resolve) => {
       this.child.once('close', () => resolve())

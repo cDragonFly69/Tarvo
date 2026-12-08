@@ -20,7 +20,10 @@ export const LINKED_MANAGED_HOME_MARKER = '.tavro-managed-home-linked'
 
 // The linked marker is read second: a share pass renames the first into it, never back, so a
 // rename landing between the two reads still finds one of them.
-function readMarker(home: string): { isFile: boolean; contents: string } {
+export function readHostCodexManagedHomeMarker(home: string): {
+  isFile: boolean
+  contents: string
+} {
   for (const name of [MANAGED_HOME_MARKER, LINKED_MANAGED_HOME_MARKER]) {
     const path = join(home, name)
     try {
@@ -33,22 +36,6 @@ function readMarker(home: string): { isFile: boolean; contents: string } {
     }
   }
   throw new Error('unreachable')
-}
-
-/** Classifies an already-authorized mirror target; this does not authorize access to a home. */
-export function hasCodexManagedAccountMarker(home: string): boolean {
-  try {
-    const marker = readMarker(home)
-    if (!marker.isFile || !marker.contents.trim()) {
-      throw new Error('Managed Codex home ownership marker is invalid.')
-    }
-    return true
-  } catch (error) {
-    if (isDefinitiveAbsence(error)) {
-      return false
-    }
-    throw error
-  }
 }
 
 /** Only `untrusted` may clear selection; `indeterminate` must refuse use without erasing state. */
@@ -170,7 +157,7 @@ function evaluate({
   let markerIsRegularFile: boolean
   let markerContents: string
   try {
-    const marker = readMarker(canonicalCandidate)
+    const marker = readHostCodexManagedHomeMarker(canonicalCandidate)
     markerIsRegularFile = marker.isFile
     markerContents = marker.contents
   } catch (error) {

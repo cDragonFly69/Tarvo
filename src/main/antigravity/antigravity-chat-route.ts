@@ -41,6 +41,11 @@ export function savedChatAuthUsesAgyLogin(value: unknown): boolean {
 let lastAgySignIn: AntigravityAgySignIn | null = null
 let agyLoginGeneration = 0
 
+/** Monotonic generation incremented on every Antigravity account switch or sign-in change. */
+export function currentAgyLoginGeneration(): number {
+  return agyLoginGeneration
+}
+
 /** agy's login changed (a sign-in, an account switch): checks already under way are stale. */
 export function noteAgyLoginChanged(): void {
   agyLoginGeneration += 1

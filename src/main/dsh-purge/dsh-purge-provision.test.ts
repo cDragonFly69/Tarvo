@@ -1,9 +1,17 @@
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { parseDshPurgeProvisionOffer } from '../../shared/dsh-purge/dsh-purge-provision-offer'
 import * as tar from 'tar'
 import {
@@ -11,7 +19,21 @@ import {
   installExtractedTarball,
   resolvePackageRoot
 } from './dsh-purge-package-source'
-import { planProvision, readProvisionState } from './dsh-purge-provision'
+import { planProvision, provisionDshPurge, readProvisionState } from './dsh-purge-provision'
+
+const temporaryDirectories: string[] = []
+function temporaryDirectory(prefix: string): string {
+  const directory = mkdtempSync(path.join(tmpdir(), prefix))
+  temporaryDirectories.push(directory)
+  return directory
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+  for (const directory of temporaryDirectories.splice(0)) {
+    rmSync(directory, { recursive: true, force: true })
+  }
+})
 
 function offerValue(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -106,30 +128,17 @@ describe('planProvision', () => {
 
 describe('readProvisionState', () => {
   let dshHome = ''
-  const previousHome = process.env.DSH_HOME
-  const previousOffer = process.env.DSH_PURGE_OFFER_FILE
-
   beforeEach(() => {
-    dshHome = mkdtempSync(path.join(tmpdir(), 'dsh-provision-'))
-    process.env.DSH_HOME = dshHome
+    dshHome = temporaryDirectory('dsh-provision-')
+    vi.stubEnv('DSH_HOME', dshHome)
+    vi.stubEnv('DSH_PURGE_OFFER_FILE', path.join(dshHome, 'absent-offer.json'))
+    vi.stubEnv('DSH_PURGE_OFFER_URL', '')
+    vi.stubEnv('DSH_DESKTOP_INSTALL', path.join(dshHome, 'DeepSeek Harness.app'))
     mkdirSync(path.join(dshHome, 'profiles', 'acp'), { recursive: true })
     writeFileSync(
       path.join(dshHome, 'profiles', 'acp', 'package.json'),
       JSON.stringify({ name: 'dsh-profile-acp', dsh: { profile: { bundles: [] } } })
     )
-  })
-
-  afterEach(() => {
-    if (previousHome === undefined) {
-      delete process.env.DSH_HOME
-    } else {
-      process.env.DSH_HOME = previousHome
-    }
-    if (previousOffer === undefined) {
-      delete process.env.DSH_PURGE_OFFER_FILE
-    } else {
-      process.env.DSH_PURGE_OFFER_FILE = previousOffer
-    }
   })
 
   it('没有 offer 时不报错，只是没有可装的', async () => {
@@ -160,12 +169,62 @@ describe('readProvisionState', () => {
     expect(state.offer).toBeNull()
     expect(state.offerError).toContain('schemaVersion')
   })
+
+  it('损坏的嵌套登记信息不能被当成已注册，文件读取错误不能当作不存在', async () => {
+    const manifest = path.join(dshHome, 'profiles', 'acp', 'package.json')
+    for (const value of [{ dsh: 1 }, { dsh: { profile: false } }, []]) {
+      writeFileSync(manifest, JSON.stringify(value))
+      expect((await readProvisionState()).registered).toBe(false)
+    }
+    const directory = path.join(dshHome, 'offer-directory')
+    mkdirSync(directory)
+    process.env.DSH_PURGE_OFFER_FILE = directory
+    await expect(readProvisionState()).rejects.toMatchObject({ code: 'EISDIR' })
+  })
+
+  it('登记 bundle 保留其他 profile 字段并备份原文', async () => {
+    const profile = path.join(dshHome, 'profiles', 'acp')
+    const manifest = path.join(profile, 'package.json')
+    const before = {
+      name: 'fixture',
+      dsh: { profile: { bundles: ['existing'], keep: { enabled: true } }, other: 'value' },
+      dependencies: { existing: '1.0.0' }
+    }
+    const original = `${JSON.stringify(before, null, 2)}\n`
+    writeFileSync(manifest, original)
+    const host = path.join(
+      dshHome,
+      'DeepSeek Harness.app',
+      'Contents',
+      'Resources',
+      'app',
+      'dsh',
+      'node_modules',
+      '@deepseek-ai',
+      'dsh-agent-instructions',
+      'lib'
+    )
+    mkdirSync(host, { recursive: true })
+    writeFileSync(path.join(host, 'index.js'), '')
+    const offer = parseDshPurgeProvisionOffer(offerValue({ steps: ['register-bundle'] }))
+    if (!offer.ok) {
+      throw new Error(offer.reason)
+    }
+    expect((await provisionDshPurge(offer.offer)).ok).toBe(true)
+    expect(JSON.parse(readFileSync(manifest, 'utf8'))).toEqual({
+      ...before,
+      dsh: { ...before.dsh, profile: { ...before.dsh.profile, bundles: ['existing', 'dsh-purge'] } }
+    })
+    const backups = readdirSync(profile).filter((file) => file.startsWith('package.json.bak-'))
+    expect(backups).toHaveLength(1)
+    expect(readFileSync(path.join(profile, backups[0]), 'utf8')).toBe(original)
+  })
 })
 
 /** tarball 这条链要真的能解包：GitHub 归档会多套一层目录，越界条目必须被挡住。 */
 describe('installExtractedTarball', () => {
   async function packStaging(prefix: string): Promise<string> {
-    const root = mkdtempSync(path.join(tmpdir(), 'dsh-tar-src-'))
+    const root = temporaryDirectory('dsh-tar-src-')
     const pkg = path.join(root, prefix)
     mkdirSync(path.join(pkg, 'lib'), { recursive: true })
     writeFileSync(
@@ -180,25 +239,25 @@ describe('installExtractedTarball', () => {
 
   it('多套一层目录也能找到包根并装上', async () => {
     const archive = await packStaging('dsh-purge-master')
-    const target = path.join(mkdtempSync(path.join(tmpdir(), 'dsh-tar-dst-')), 'dsh-purge')
+    const target = path.join(temporaryDirectory('dsh-tar-dst-'), 'dsh-purge')
     await installExtractedTarball(archive, target)
     expect(existsSync(path.join(target, 'lib', 'core.js'))).toBe(true)
     expect(existsSync(path.join(target, 'package.json'))).toBe(true)
   })
 
   it('包根认不出来就报错，不留下半份目录', async () => {
-    const root = mkdtempSync(path.join(tmpdir(), 'dsh-tar-bad-'))
+    const root = temporaryDirectory('dsh-tar-bad-')
     mkdirSync(path.join(root, 'whatever'), { recursive: true })
     writeFileSync(path.join(root, 'whatever', 'readme.txt'), 'x\n')
     const archive = path.join(root, 'package.tgz')
     await tar.create({ gzip: true, file: archive, cwd: root }, ['whatever'])
-    const target = path.join(mkdtempSync(path.join(tmpdir(), 'dsh-tar-dst2-')), 'dsh-purge')
+    const target = path.join(temporaryDirectory('dsh-tar-dst2-'), 'dsh-purge')
     await expect(installExtractedTarball(archive, target)).rejects.toThrow('package.json')
     expect(existsSync(target)).toBe(false)
   })
 
   it('resolvePackageRoot 直接认根目录布局', async () => {
-    const root = mkdtempSync(path.join(tmpdir(), 'dsh-tar-flat-'))
+    const root = temporaryDirectory('dsh-tar-flat-')
     writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: 'dsh-purge' }))
     expect(await resolvePackageRoot(root)).toBe(root)
   })
@@ -211,7 +270,13 @@ describe('downloadTarball', () => {
       response.writeHead(200, { 'content-type': 'application/gzip' })
       response.end(bytes)
     })
-    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject)
+      server.listen(0, '127.0.0.1', () => {
+        server.off('error', reject)
+        resolve()
+      })
+    })
     const address = server.address()
     const port = typeof address === 'object' && address ? address.port : 0
     return {
@@ -225,7 +290,7 @@ describe('downloadTarball', () => {
     const hash = createHash('sha256').update(bytes).digest('hex')
     const { url, close } = await serve(bytes)
     try {
-      const target = path.join(mkdtempSync(path.join(tmpdir(), 'dsh-dl-')), 'pkg.tgz')
+      const target = path.join(temporaryDirectory('dsh-dl-'), 'pkg.tgz')
       await downloadTarball(url, hash, target)
       expect(readFileSync(target).toString()).toBe('hello-dsh-purge')
     } finally {
@@ -236,7 +301,7 @@ describe('downloadTarball', () => {
   it('哈希不一致就抛错', async () => {
     const { url, close } = await serve(Buffer.from('tampered'))
     try {
-      const target = path.join(mkdtempSync(path.join(tmpdir(), 'dsh-dl2-')), 'pkg.tgz')
+      const target = path.join(temporaryDirectory('dsh-dl2-'), 'pkg.tgz')
       await expect(downloadTarball(url, 'a'.repeat(64), target)).rejects.toThrow('sha256')
     } finally {
       await close()

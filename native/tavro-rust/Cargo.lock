@@ -1228,6 +1228,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tavro-history"
+version = "0.1.0"
+dependencies = [
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "tavro-knowledge"
 version = "0.1.0"
 dependencies = [
@@ -1255,6 +1265,7 @@ dependencies = [
  "rmcp",
  "serde",
  "serde_json",
+ "tavro-history",
  "tavro-knowledge",
  "tavro-usage",
  "tempfile",
@@ -1268,6 +1279,8 @@ dependencies = [
  "chrono",
  "icu_collator",
  "icu_locale",
+ "memchr",
+ "rusqlite",
  "serde",
  "serde_json",
  "tempfile",

@@ -7,6 +7,20 @@ export const PLUGIN_MANIFEST_FILENAMES = [
 
 type PluginManifestFilename = (typeof PLUGIN_MANIFEST_FILENAMES)[number]
 
+export async function selectPluginManifestFilenameAsync(
+  has: (name: PluginManifestFilename) => boolean,
+  read: (name: PluginManifestFilename) => Promise<Uint8Array>
+): Promise<PluginManifestFilename | null> {
+  const [current, legacy] = PLUGIN_MANIFEST_FILENAMES
+  if (!has(current) || !has(legacy)) {
+    return selectPluginManifestFilename(has)
+  }
+  const [currentBytes, legacyBytes] = await Promise.all([read(current), read(legacy)])
+  return selectPluginManifestFilename(has, (name) =>
+    name === current ? currentBytes : legacyBytes
+  )
+}
+
 export function selectPluginManifestFilename(
   has: (name: PluginManifestFilename) => boolean,
   read?: (name: PluginManifestFilename) => Uint8Array

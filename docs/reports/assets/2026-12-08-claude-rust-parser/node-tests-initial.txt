@@ -1,0 +1,41 @@
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |node-shared| src/main/claude-usage/claude-rust-records.test.ts (3 tests | 1 failed) 195ms
+   × cross-batch maxima and resumed TTL/long-context correction preserve ownership and integrity 24ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node-shared| src/main/claude-usage/claude-rust-records.test.ts > cross-batch maxima and resumed TTL/long-context correction preserve ownership and integrity
+AssertionError: expected { day: '2026-12-07', …(12) } to match object { zeroCacheReadTurnCount: +0, …(1) }
+(12 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "longContext": {
+-     "cacheReadTokens": 4,
+-     "cacheWrite1hTokens": 35,
+-     "cacheWriteTokens": 40,
+-     "inputTokens": 210000,
+-   },
+    "zeroCacheReadTurnCount": 0,
+  }
+
+ ❯ src/main/claude-usage/claude-rust-records.test.ts:90:40
+     88|       totalCacheWrite1hTokens: 35
+     89|     })
+     90|     expect(resumed.dailyAggregates[0]).toMatchObject({
+       |                                        ^
+     91|       zeroCacheReadTurnCount: 0,
+     92|       longContext: {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 29 passed (30)
+   Start at  14:42:12
+   Duration  1.60s (tests 46%, transform 38%, setup 8%, import 6%, worker 2%)
+

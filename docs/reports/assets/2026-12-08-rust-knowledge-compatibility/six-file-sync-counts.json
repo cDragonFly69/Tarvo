@@ -1,0 +1,41 @@
+{
+  "scope": "Six assigned files only; no baseline mutation; not a whole-repository gate",
+  "results": [
+    {
+      "file": "src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts",
+      "count": 16,
+      "baseline": 0,
+      "withinBaseline": false
+    },
+    {
+      "file": "src/main/startup/network-compatibility/http1-compatibility-profile-state.ts",
+      "count": 11,
+      "baseline": 5,
+      "withinBaseline": false
+    },
+    {
+      "file": "src/main/startup/profile-startup/ready-app-identity.ts",
+      "count": 1,
+      "baseline": 0,
+      "withinBaseline": false
+    },
+    {
+      "file": "src/shared/product/migrate-product-data-directory.ts",
+      "count": 22,
+      "baseline": 0,
+      "withinBaseline": false
+    },
+    {
+      "file": "src/main/runtime/rpc/server/runtime-metadata.ts",
+      "count": 2,
+      "baseline": 3,
+      "withinBaseline": true
+    },
+    {
+      "file": "src/shared/plugins/declarative/testing/tavro-testing.ts",
+      "count": 1,
+      "baseline": 1,
+      "withinBaseline": true
+    }
+  ]
+}

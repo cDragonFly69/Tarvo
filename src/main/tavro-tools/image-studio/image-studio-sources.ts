@@ -28,8 +28,11 @@ export type ImageSource = {
 }
 
 export type ImageStudioPorts = {
-  resolveApi?: (ref: ImageApiProfileRef, model?: string) => ImageSource
-  resolveCcSwitch?: (source: StudioCcSwitchSource, model?: string) => ImageSource
+  resolveApi?: (ref: ImageApiProfileRef, model?: string) => ImageSource | Promise<ImageSource>
+  resolveCcSwitch?: (
+    source: StudioCcSwitchSource,
+    model?: string
+  ) => ImageSource | Promise<ImageSource>
   listAccounts: () => Promise<CodexRateLimitAccountsState>
   listAntigravityAccounts?: () => Promise<ImageStudioAccount[]>
   probe: (account: StudioCodexAccount, cwd: string) => Promise<ImageStudioAccount>

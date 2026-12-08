@@ -1,0 +1,3 @@
+$ node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-sync-fs-ratchet.mjs --prune
+fatal: Not a valid object name origin/main
+main-sync-fs baseline pruned to 1977.

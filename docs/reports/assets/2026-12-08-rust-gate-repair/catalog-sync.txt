@@ -1,0 +1,8 @@
+Added 77 missing localization key(s) to en.json.
+Verified 28609 localization key references against en.json.
+de.json coverage: 22588/26349 translated, 3761 missing.
+Locale catalog validation failed for de.json.
+
+interpolation mismatch: components.native-chat.usageRecovery.reserveTitle
+
+Fix or retire the existing target entry in a localization PR.

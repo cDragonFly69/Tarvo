@@ -1,0 +1,8 @@
+{
+  "sourceMatchesValidatedSnapshot": true,
+  "beforeAndAfterHashesVerified": true,
+  "reportLinksChecked": 15,
+  "reportLinksValid": true,
+  "checkLogsPresent": true,
+  "testsRerunDuringPackaging": false
+}

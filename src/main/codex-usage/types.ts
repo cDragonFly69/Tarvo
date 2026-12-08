@@ -1,4 +1,20 @@
-import type { CodexUsageRawUsage } from './codex-usage-token-delta'
+export type CodexUsageRawUsage = {
+  inputTokens: number
+  cachedInputTokens: number
+  outputTokens: number
+  reasoningOutputTokens: number
+  totalTokens: number
+}
+
+export type CodexUsageParseContext = {
+  sessionId: string
+  sessionCwd: string | null
+  currentCwd: string | null
+  currentModel: string | null
+  currentTurnId?: string | null
+  previousTotals: CodexUsageRawUsage | null
+  totalOnlyBaselinePending?: boolean
+}
 
 /** Store long-context subsets as counts so pricing changes can reprice history without rescanning. */
 export type CodexLongContextTokens = {

@@ -1,9 +1,16 @@
-import { readFileSync, realpathSync, statSync } from 'node:fs'
-import { resolveRealPathSync } from '../../../../shared/file-access/real-path-sync'
+import type { Stats } from 'node:fs'
 import { dirname, isAbsolute, join, relative } from 'node:path'
 import { normalizeRuntimePathSeparators } from '../../../../shared/file-access/cross-platform-path'
 import { resolveGitMetadataPath } from '../../../../shared/git/metadata/git-metadata-path'
 import { parseGitdirMarkerPayload } from '../../../../shared/git/metadata/gitdir-marker-payload'
+import {
+  gitRepoNativeRealpath,
+  gitRepoRead,
+  gitRepoRealpath,
+  gitRepoStat,
+  runGitRepoCommandsSync,
+  type GitRepoCommands
+} from './repo-detection-command'
 
 export type GitMarkerScanResult =
   | { status: 'valid'; rootPath: string }
@@ -11,32 +18,36 @@ export type GitMarkerScanResult =
 
 /** Filesystem fallback for genuine Git metadata when git cannot answer cleanly. */
 export function scanGitMarkerSync(path: string): GitMarkerScanResult {
-  const realPath = resolveRealPathSync(path)
+  return runGitRepoCommandsSync(scanGitMarkerCommands(path))
+}
+
+export function* scanGitMarkerCommands(path: string): GitRepoCommands<GitMarkerScanResult> {
+  const realPath = yield* gitRepoRealpath(path)
   if (realPath && realPath !== path) {
-    const lexicalScan = scanGitMarkerAncestorsSync(path)
-    const realPathScan = scanGitMarkerAncestorsSync(realPath)
+    const lexicalScan = yield* scanGitMarkerAncestors(path)
+    const realPathScan = yield* scanGitMarkerAncestors(realPath)
     if (
       lexicalScan.status === 'valid' &&
       realPathScan.status === 'valid' &&
-      pathsReferToSameEntry(lexicalScan.rootPath, realPathScan.rootPath)
+      (yield* pathsReferToSameEntry(lexicalScan.rootPath, realPathScan.rootPath))
     ) {
       // Why: preserve lexical spellings, but let a cross-repo symlink bind to its real target.
       return lexicalScan
     }
     return realPathScan
   }
-  return scanGitMarkerAncestorsSync(path)
+  return yield* scanGitMarkerAncestors(path)
 }
 
-function scanGitMarkerAncestorsSync(path: string): GitMarkerScanResult {
+function* scanGitMarkerAncestors(path: string): GitRepoCommands<GitMarkerScanResult> {
   for (const candidate of ancestorDirectories(path)) {
-    if (!isInsideDotGitMarker(candidate, path)) {
-      const worktreeMarker = scanWorktreeMarkerSync(candidate)
+    if (!(yield* isInsideDotGitMarker(candidate, path))) {
+      const worktreeMarker = yield* scanWorktreeMarker(candidate)
       if (worktreeMarker.status !== 'absent') {
         return worktreeMarker
       }
     }
-    if (hasValidBareRepoMarkerSync(candidate)) {
+    if (yield* hasValidBareRepoMarker(candidate)) {
       return { status: 'valid', rootPath: candidate }
     }
   }
@@ -56,7 +67,7 @@ function ancestorDirectories(path: string): string[] {
   }
 }
 
-function isInsideDotGitMarker(rootPath: string, targetPath: string): boolean {
+function* isInsideDotGitMarker(rootPath: string, targetPath: string): GitRepoCommands<boolean> {
   const relativePath = relative(rootPath, targetPath)
   if (!relativePath || relativePath.startsWith('..') || isAbsolute(relativePath)) {
     return false
@@ -68,18 +79,18 @@ function isInsideDotGitMarker(rootPath: string, targetPath: string): boolean {
   if (firstSegment.toLowerCase() !== '.git') {
     return false
   }
-  return pathsReferToSameEntry(join(rootPath, firstSegment), join(rootPath, '.git'))
+  return yield* pathsReferToSameEntry(join(rootPath, firstSegment), join(rootPath, '.git'))
 }
 
-function pathsReferToSameEntry(leftPath: string, rightPath: string): boolean {
+function* pathsReferToSameEntry(leftPath: string, rightPath: string): GitRepoCommands<boolean> {
   try {
-    const leftStat = statSync(leftPath)
-    const rightStat = statSync(rightPath)
+    const leftStat = yield* gitRepoStat(leftPath)
+    const rightStat = yield* gitRepoStat(rightPath)
     if (leftStat.ino !== 0 && leftStat.dev === rightStat.dev && leftStat.ino === rightStat.ino) {
       return true
     }
-    const leftRealPath = normalizeRuntimePathSeparators(realpathSync.native(leftPath))
-    const rightRealPath = normalizeRuntimePathSeparators(realpathSync.native(rightPath))
+    const leftRealPath = normalizeRuntimePathSeparators(yield* gitRepoNativeRealpath(leftPath))
+    const rightRealPath = normalizeRuntimePathSeparators(yield* gitRepoNativeRealpath(rightPath))
     return process.platform === 'win32'
       ? leftRealPath.toLowerCase() === rightRealPath.toLowerCase()
       : leftRealPath === rightRealPath
@@ -88,28 +99,28 @@ function pathsReferToSameEntry(leftPath: string, rightPath: string): boolean {
   }
 }
 
-function scanWorktreeMarkerSync(worktreePath: string): GitMarkerScanResult {
+function* scanWorktreeMarker(worktreePath: string): GitRepoCommands<GitMarkerScanResult> {
   const dotGit = join(worktreePath, '.git')
-  let marker: ReturnType<typeof statSync>
+  let marker: Stats
   try {
-    marker = statSync(dotGit)
+    marker = yield* gitRepoStat(dotGit)
   } catch {
     return { status: 'absent' }
   }
 
   if (marker.isDirectory()) {
-    return hasValidGitDirectorySync(dotGit)
+    return (yield* hasValidGitDirectory(dotGit))
       ? { status: 'valid', rootPath: worktreePath }
       : { status: 'invalid' }
   }
   if (marker.isFile()) {
     let gitDir: string | null
     try {
-      gitDir = parseGitdirFile(worktreePath, readFileSync(dotGit, 'utf8'))
+      gitDir = parseGitdirFile(worktreePath, yield* gitRepoRead(dotGit))
     } catch {
       return { status: 'invalid' }
     }
-    return gitDir !== null && hasValidGitDirectorySync(gitDir)
+    return gitDir !== null && (yield* hasValidGitDirectory(gitDir))
       ? { status: 'valid', rootPath: worktreePath }
       : { status: 'invalid' }
   }
@@ -121,44 +132,47 @@ function parseGitdirFile(basePath: string, content: string): string | null {
   return payload === null ? null : resolveGitMetadataPath(basePath, payload)
 }
 
-function hasValidGitDirectorySync(gitDir: string): boolean {
-  return hasValidCommonGitDirectorySync(gitDir) || hasValidLinkedWorktreeGitDirectorySync(gitDir)
+function* hasValidGitDirectory(gitDir: string): GitRepoCommands<boolean> {
+  return (
+    (yield* hasValidCommonGitDirectory(gitDir)) ||
+    (yield* hasValidLinkedWorktreeGitDirectory(gitDir))
+  )
 }
 
-function hasValidCommonGitDirectorySync(gitDir: string): boolean {
+function* hasValidCommonGitDirectory(gitDir: string): GitRepoCommands<boolean> {
   try {
     return (
-      statSync(join(gitDir, 'HEAD')).isFile() &&
-      statSync(join(gitDir, 'objects')).isDirectory() &&
-      statSync(join(gitDir, 'refs')).isDirectory()
+      (yield* gitRepoStat(join(gitDir, 'HEAD'))).isFile() &&
+      (yield* gitRepoStat(join(gitDir, 'objects'))).isDirectory() &&
+      (yield* gitRepoStat(join(gitDir, 'refs'))).isDirectory()
     )
   } catch {
     return false
   }
 }
 
-function hasValidLinkedWorktreeGitDirectorySync(gitDir: string): boolean {
+function* hasValidLinkedWorktreeGitDirectory(gitDir: string): GitRepoCommands<boolean> {
   try {
-    if (!statSync(join(gitDir, 'HEAD')).isFile() || !statSync(join(gitDir, 'commondir')).isFile()) {
+    if (
+      !(yield* gitRepoStat(join(gitDir, 'HEAD'))).isFile() ||
+      !(yield* gitRepoStat(join(gitDir, 'commondir'))).isFile()
+    ) {
       return false
     }
-    const commonDir = resolveGitMetadataPath(
-      gitDir,
-      readFileSync(join(gitDir, 'commondir'), 'utf8')
-    )
-    return commonDir !== null && hasValidCommonGitDirectorySync(commonDir)
+    const commonDir = resolveGitMetadataPath(gitDir, yield* gitRepoRead(join(gitDir, 'commondir')))
+    return commonDir !== null && (yield* hasValidCommonGitDirectory(commonDir))
   } catch {
     return false
   }
 }
 
-function hasValidBareRepoMarkerSync(path: string): boolean {
-  return hasValidCommonGitDirectorySync(path) && !gitConfigDeclaresNonBare(path)
+function* hasValidBareRepoMarker(path: string): GitRepoCommands<boolean> {
+  return (yield* hasValidCommonGitDirectory(path)) && !(yield* gitConfigDeclaresNonBare(path))
 }
 
-function gitConfigDeclaresNonBare(gitDir: string): boolean {
+function* gitConfigDeclaresNonBare(gitDir: string): GitRepoCommands<boolean> {
   try {
-    const config = readFileSync(join(gitDir, 'config'), 'utf8')
+    const config = yield* gitRepoRead(join(gitDir, 'config'))
     let inCoreSection = false
     for (const line of config.split(/\r?\n/)) {
       const section = line.match(/^\s*\[([^\]]+)\]/)

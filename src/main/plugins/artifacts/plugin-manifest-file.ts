@@ -1,14 +1,22 @@
-import { createReadStream, readFileSync } from 'node:fs'
 import { lstat } from 'node:fs/promises'
 import { join } from 'node:path'
+import { readNodeFileWithinLimit } from '../../../shared/file-content/node-bounded-file-reader'
 import {
   PLUGIN_MANIFEST_FILENAME,
   PLUGIN_MANIFEST_FILENAMES,
-  selectPluginManifestFilename
+  selectPluginManifestFilenameAsync
 } from '../../../shared/plugins/manifest/plugin-manifest-filenames'
 
 // Bound startup/preview metadata reads independently of artifact payload sizes.
 export const PLUGIN_MANIFEST_MAX_BYTES = 1024 * 1024
+
+export async function readPluginManifestBytes(rootDir: string, name: string): Promise<Buffer> {
+  return (
+    await readNodeFileWithinLimit(join(rootDir, name), PLUGIN_MANIFEST_MAX_BYTES, {
+      regularFileOnly: true
+    })
+  ).buffer
+}
 
 export async function readPluginManifestText(rootDir: string): Promise<string> {
   const metadata = new Map(
@@ -26,26 +34,19 @@ export async function readPluginManifestText(rootDir: string): Promise<string> {
     )
   )
   for (const [name, file] of metadata) {
-    if (file && !file.isFile()) throw new Error(`${name} is not a regular file`)
+    if (file && !file.isFile()) {
+      throw new Error(`${name} is not a regular file`)
+    }
     if (file && file.size > PLUGIN_MANIFEST_MAX_BYTES) {
       throw new Error(`${name} exceeds ${PLUGIN_MANIFEST_MAX_BYTES} bytes`)
     }
   }
-  const file = selectPluginManifestFilename(
+  const file = await selectPluginManifestFilenameAsync(
     (name) => Boolean(metadata.get(name)),
-    (name) => readFileSync(join(rootDir, name))
+    (name) => readPluginManifestBytes(rootDir, name)
   )
-  if (!file) throw new Error(`missing ${PLUGIN_MANIFEST_FILENAME}`)
-  const chunks: Buffer[] = []
-  let totalBytes = 0
-  const stream = createReadStream(join(rootDir, file))
-  for await (const chunk of stream) {
-    const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
-    totalBytes += bytes.byteLength
-    if (totalBytes > PLUGIN_MANIFEST_MAX_BYTES) {
-      throw new Error(`${file} exceeds ${PLUGIN_MANIFEST_MAX_BYTES} bytes`)
-    }
-    chunks.push(bytes)
+  if (!file) {
+    throw new Error(`missing ${PLUGIN_MANIFEST_FILENAME}`)
   }
-  return Buffer.concat(chunks, totalBytes).toString('utf8')
+  return (await readPluginManifestBytes(rootDir, file)).toString('utf8')
 }

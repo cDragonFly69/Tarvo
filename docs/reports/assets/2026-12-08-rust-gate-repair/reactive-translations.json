@@ -1,0 +1,20 @@
+{
+  "calls": 111,
+  "helpersThreaded": 1,
+  "helperCallSites": 1,
+  "skipped": [],
+  "files": [
+    "src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx",
+    "src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx",
+    "src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx",
+    "src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx",
+    "src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx",
+    "src/renderer/src/components/tavro-tools/ImageApiSettings.tsx",
+    "src/renderer/src/components/tavro-tools/ImageStudioComposer.tsx",
+    "src/renderer/src/components/tavro-tools/ImageStudioHistorySidebar.tsx",
+    "src/renderer/src/components/tavro-tools/ImageStudioLightbox.tsx",
+    "src/renderer/src/components/tavro-tools/ImageStudioPage.tsx",
+    "src/renderer/src/components/tavro-tools/ImageStudioResults.tsx",
+    "src/renderer/src/components/tavro-tools/ImageStudioSourcePicker.tsx"
+  ]
+}

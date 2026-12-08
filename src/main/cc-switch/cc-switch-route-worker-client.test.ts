@@ -81,6 +81,14 @@ test('binds CC Switch routes on a real reader worker without exposing credential
     )
     expect(responses).toHaveLength(4)
     expect(JSON.stringify(responses)).not.toMatch(/fixture-worker-credential|worker\.synthetic/)
+    expect(await client.providers('codex', 'client', dbPath)).toEqual([provider])
+    const selected = await client.selection(route, dbPath)
+    expect(selected).toEqual({ name: 'Fixture provider', binding })
+    const resolved = await client.provider(route, dbPath)
+    expect(await client.bound(binding, dbPath)).toEqual(resolved)
+    await expect(
+      client.bound({ ...binding, endpointIdentity: '0'.repeat(64) }, dbPath)
+    ).rejects.toThrow('changed')
     const catalogSource = await client.modelCatalogSource(route, dbPath)
     expect(catalogSource).toEqual({
       app: 'codex',

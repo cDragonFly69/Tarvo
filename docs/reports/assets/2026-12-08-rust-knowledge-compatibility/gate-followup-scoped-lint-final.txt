@@ -1,0 +1,1 @@
+config/scripts/preflight/changed-checks/check-changed-code-quality.mjs:664:2: error eslint(max-lines): File has too many lines (601). help: Maximum allowed is 600.

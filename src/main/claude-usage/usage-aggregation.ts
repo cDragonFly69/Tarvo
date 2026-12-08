@@ -1,242 +1,94 @@
-import type {
-  ClaudeUsageAttributedTurn,
-  ClaudeUsageDailyAggregate,
-  ClaudeUsageLocationBreakdown,
-  ClaudeUsageSession
-} from './types'
-import { addLongContext } from './claude-billable-tokens'
-import { longContextTurnTokens } from './claude-model-pricing'
+import type { ClaudeUsageAttributedTurn, ClaudeUsageLocationBreakdown } from './types'
+import { longContextThresholdTokens } from './claude-model-pricing'
 import { retainUsageEvent } from '../usage/reporting/range-query/usage-event-window'
+import { claudeTurnFrame } from './claude-rollup-frames'
+import { ClaudeMergeFrames } from './claude-merge-frames'
+import {
+  runClaudeRollups,
+  type ClaudeRollups,
+  type ClaudeReportRollups
+} from './rust-claude-rollups'
 
-export function mergeClaudeSessions(
-  target: Map<string, ClaudeUsageSession>,
-  sessions: ClaudeUsageSession[]
-): void {
-  for (const session of sessions) {
-    const existing = target.get(session.sessionId)
-    if (!existing) {
-      const copy = structuredClone(session)
-      if (copy.usageEvents) {
-        copy.usageEvents = copy.usageEvents.filter((event) => retainUsageEvent(event.timestamp))
+export async function mergeClaudeUsageFiles(
+  files: Iterable<ClaudeRollups>
+): Promise<ClaudeRollups> {
+  const retained = new Map<string, ClaudeUsageAttributedTurn[]>()
+  const now = Date.now()
+  function* frames(): Generator<Buffer> {
+    const encoded = new ClaudeMergeFrames()
+    for (const file of files) {
+      for (const session of file.sessions) {
+        const usageEvents = session.usageEvents
+        if (usageEvents) {
+          let events = retained.get(session.sessionId)
+          if (!events) {
+            events = []
+            retained.set(session.sessionId, events)
+          }
+          for (const event of usageEvents) {
+            if (retainUsageEvent(event.timestamp, now)) {
+              events.push({ ...event })
+            }
+          }
+        }
+        encoded.session(session)
+        if (encoded.hasFrames) {
+          yield* encoded.drain()
+        }
       }
-      target.set(session.sessionId, copy)
-      continue
-    }
-
-    if (session.firstTimestamp < existing.firstTimestamp) {
-      existing.firstTimestamp = session.firstTimestamp
-    }
-    if (session.lastTimestamp > existing.lastTimestamp) {
-      existing.lastTimestamp = session.lastTimestamp
-      existing.lastCwd = session.lastCwd
-      existing.lastGitBranch = session.lastGitBranch
-    }
-    existing.model = session.model ?? existing.model
-    existing.turnCount += session.turnCount
-    if (session.usageEvents) {
-      existing.usageEvents = [...(existing.usageEvents ?? []), ...session.usageEvents].filter(
-        (event) => retainUsageEvent(event.timestamp)
-      )
-    }
-    existing.totalInputTokens += session.totalInputTokens
-    existing.totalOutputTokens += session.totalOutputTokens
-    existing.totalCacheReadTokens += session.totalCacheReadTokens
-    existing.totalCacheWriteTokens += session.totalCacheWriteTokens
-    existing.totalCacheWrite1hTokens += session.totalCacheWrite1hTokens
-
-    for (const location of session.locationBreakdown) {
-      const existingLocation =
-        existing.locationBreakdown.find((entry) => entry.locationKey === location.locationKey) ??
-        null
-      if (existingLocation) {
-        existingLocation.turnCount += location.turnCount
-        existingLocation.inputTokens += location.inputTokens
-        existingLocation.outputTokens += location.outputTokens
-        existingLocation.cacheReadTokens += location.cacheReadTokens
-        existingLocation.cacheWriteTokens += location.cacheWriteTokens
-        existingLocation.cacheWrite1hTokens += location.cacheWrite1hTokens
-        addLongContext(existingLocation, location.longContext)
-      } else {
-        existing.locationBreakdown.push({ ...location })
+      for (const daily of file.dailyAggregates) {
+        encoded.daily(daily)
+        if (encoded.hasFrames) {
+          yield* encoded.drain()
+        }
       }
     }
+    yield* encoded.finish()
   }
-}
-
-export function mergeClaudeDailyAggregates(
-  target: Map<string, ClaudeUsageDailyAggregate>,
-  dailyAggregates: ClaudeUsageDailyAggregate[]
-): void {
-  for (const aggregate of dailyAggregates) {
-    const key = [aggregate.day, aggregate.model ?? 'unknown', aggregate.projectKey].join('::')
-    const existing = target.get(key)
-    if (!existing) {
-      target.set(key, { ...aggregate })
-      continue
-    }
-    existing.turnCount += aggregate.turnCount
-    existing.zeroCacheReadTurnCount += aggregate.zeroCacheReadTurnCount
-    existing.inputTokens += aggregate.inputTokens
-    existing.outputTokens += aggregate.outputTokens
-    existing.cacheReadTokens += aggregate.cacheReadTokens
-    existing.cacheWriteTokens += aggregate.cacheWriteTokens
-    existing.cacheWrite1hTokens += aggregate.cacheWrite1hTokens
-    addLongContext(existing, aggregate.longContext)
-  }
-}
-
-export function finalizeClaudeSessions(
-  sessionsById: Map<string, ClaudeUsageSession>
-): ClaudeUsageSession[] {
-  for (const session of sessionsById.values()) {
-    session.locationBreakdown.sort((left, right) => {
-      const leftTotal = left.inputTokens + left.outputTokens
-      const rightTotal = right.inputTokens + right.outputTokens
-      return rightTotal - leftTotal
-    })
-    const primaryLocation = session.locationBreakdown[0] ?? null
-    if (primaryLocation) {
-      session.primaryRepoId = primaryLocation.repoId
-      session.primaryWorktreeId = primaryLocation.worktreeId
+  const result = await runClaudeRollups(frames(), 'sessions', true)
+  for (const session of result.sessions) {
+    const events = retained.get(session.sessionId)
+    if (events) {
+      session.usageEvents = events
     }
   }
-
-  return [...sessionsById.values()].sort((left, right) =>
-    right.lastTimestamp.localeCompare(left.lastTimestamp)
-  )
+  return { sessions: result.sessions, dailyAggregates: result.dailyAggregates }
 }
 
-export function aggregateClaudeUsage(
+export async function aggregateClaudeUsage(
   turns: Iterable<ClaudeUsageAttributedTurn>,
   projection: 'retained' | 'sessions' | 'daily' = 'retained',
-  dayFor: (turn: ClaudeUsageAttributedTurn) => string = (turn) => turn.day
-): {
-  sessions: ClaudeUsageSession[]
-  dailyAggregates: ClaudeUsageDailyAggregate[]
-} {
-  const sessionsById = new Map<string, ClaudeUsageSession>()
-  const dailyByKey = new Map<string, ClaudeUsageDailyAggregate>()
-
-  for (const turn of turns) {
-    const longContext = longContextTurnTokens(turn.model, turn)
-    foldDaily(turn, longContext)
-    if (projection === 'daily') {
-      continue
-    }
-    const existingSession = sessionsById.get(turn.sessionId)
-    if (!existingSession) {
-      sessionsById.set(turn.sessionId, {
-        sessionId: turn.sessionId,
-        firstTimestamp: turn.timestamp,
-        lastTimestamp: turn.timestamp,
-        model: turn.model,
-        lastCwd: turn.cwd,
-        lastGitBranch: turn.gitBranch,
-        primaryWorktreeId: turn.worktreeId,
-        primaryRepoId: turn.repoId,
-        turnCount: 0,
-        totalInputTokens: 0,
-        totalOutputTokens: 0,
-        totalCacheReadTokens: 0,
-        totalCacheWriteTokens: 0,
-        totalCacheWrite1hTokens: 0,
-        locationBreakdown: []
-      })
-    }
-
-    const session = sessionsById.get(turn.sessionId)!
-    if (projection === 'retained' && retainUsageEvent(turn.timestamp)) {
-      ;(session.usageEvents ??= []).push({ ...turn })
-    }
-    if (turn.timestamp < session.firstTimestamp) {
-      session.firstTimestamp = turn.timestamp
-    }
-    if (turn.timestamp > session.lastTimestamp) {
-      session.lastTimestamp = turn.timestamp
-      session.lastCwd = turn.cwd
-      session.lastGitBranch = turn.gitBranch
-    }
-    session.model = turn.model ?? session.model
-    session.turnCount++
-    session.totalInputTokens += turn.inputTokens
-    session.totalOutputTokens += turn.outputTokens
-    session.totalCacheReadTokens += turn.cacheReadTokens
-    session.totalCacheWriteTokens += turn.cacheWriteTokens
-    session.totalCacheWrite1hTokens += turn.cacheWrite1hTokens
-
-    const location =
-      session.locationBreakdown.find((entry) => entry.locationKey === turn.projectKey) ?? null
-    if (location) {
-      location.turnCount++
-      location.inputTokens += turn.inputTokens
-      location.outputTokens += turn.outputTokens
-      location.cacheReadTokens += turn.cacheReadTokens
-      location.cacheWriteTokens += turn.cacheWriteTokens
-      location.cacheWrite1hTokens += turn.cacheWrite1hTokens
-      addLongContext(location, longContext)
-    } else {
-      session.locationBreakdown.push({
-        locationKey: turn.projectKey,
-        projectLabel: turn.projectLabel,
-        repoId: turn.repoId,
-        worktreeId: turn.worktreeId,
-        turnCount: 1,
-        inputTokens: turn.inputTokens,
-        outputTokens: turn.outputTokens,
-        cacheReadTokens: turn.cacheReadTokens,
-        cacheWriteTokens: turn.cacheWriteTokens,
-        cacheWrite1hTokens: turn.cacheWrite1hTokens,
-        ...(longContext && { longContext })
-      })
-    }
-  }
-
-  function foldDaily(
-    turn: ClaudeUsageAttributedTurn,
-    longContext: ReturnType<typeof longContextTurnTokens>
-  ): void {
-    const day = dayFor(turn)
-    const dailyKey = [day, turn.model ?? 'unknown', turn.projectKey].join('::')
-    const existingDaily = dailyByKey.get(dailyKey)
-    if (existingDaily) {
-      existingDaily.turnCount++
-      if (turn.cacheReadTokens === 0) {
-        existingDaily.zeroCacheReadTurnCount++
+  dayFor: (turn: ClaudeUsageAttributedTurn) => string = (turn) => turn.day,
+  hourFor?: (turn: ClaudeUsageAttributedTurn) => string
+): Promise<ClaudeReportRollups> {
+  const now = Date.now()
+  const retained = new Map<string, ClaudeUsageAttributedTurn[]>()
+  function* frames(): Generator<object> {
+    for (const turn of turns) {
+      if (projection === 'retained' && retainUsageEvent(turn.timestamp, now)) {
+        const events = retained.get(turn.sessionId)
+        if (events) {
+          events.push({ ...turn })
+        } else {
+          retained.set(turn.sessionId, [{ ...turn }])
+        }
       }
-      existingDaily.inputTokens += turn.inputTokens
-      existingDaily.outputTokens += turn.outputTokens
-      existingDaily.cacheReadTokens += turn.cacheReadTokens
-      existingDaily.cacheWriteTokens += turn.cacheWriteTokens
-      existingDaily.cacheWrite1hTokens += turn.cacheWrite1hTokens
-      addLongContext(existingDaily, longContext)
-    } else {
-      dailyByKey.set(dailyKey, {
-        day,
-        model: turn.model,
-        projectKey: turn.projectKey,
-        projectLabel: turn.projectLabel,
-        repoId: turn.repoId,
-        worktreeId: turn.worktreeId,
-        turnCount: 1,
-        zeroCacheReadTurnCount: turn.cacheReadTokens === 0 ? 1 : 0,
-        inputTokens: turn.inputTokens,
-        outputTokens: turn.outputTokens,
-        cacheReadTokens: turn.cacheReadTokens,
-        cacheWriteTokens: turn.cacheWriteTokens,
-        cacheWrite1hTokens: turn.cacheWrite1hTokens,
-        ...(longContext && { longContext })
-      })
+      yield claudeTurnFrame(
+        turn,
+        longContextThresholdTokens(turn.model),
+        dayFor(turn),
+        hourFor?.(turn) ?? null
+      )
     }
   }
-
-  return {
-    sessions: finalizeClaudeSessions(sessionsById),
-    dailyAggregates: [...dailyByKey.values()].sort((left, right) =>
-      left.day === right.day
-        ? left.projectLabel.localeCompare(right.projectLabel)
-        : left.day.localeCompare(right.day)
-    )
+  const result = await runClaudeRollups(frames(), projection)
+  for (const session of result.sessions) {
+    const events = retained.get(session.sessionId)
+    if (events) {
+      session.usageEvents = events
+    }
   }
+  return result
 }
 
 export function getSessionProjectLabel(locationBreakdown: ClaudeUsageLocationBreakdown[]): string {

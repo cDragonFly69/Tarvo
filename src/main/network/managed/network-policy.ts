@@ -147,3 +147,16 @@ export function safeNetworkError(error: unknown): string {
   // Transport errors may carry credentials or a full URL.
   return 'Connection failed. Check the upstream proxy and retry.'
 }
+
+export function validateNetworkTarget(host: string, port: number): void {
+  if (
+    !host ||
+    host.length > 253 ||
+    !Number.isInteger(port) ||
+    port < 1 ||
+    port > 65535 ||
+    /[\s\\/@?#]/.test(host)
+  ) {
+    throw new Error('Invalid connection target.')
+  }
+}

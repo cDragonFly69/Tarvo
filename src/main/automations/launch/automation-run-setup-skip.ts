@@ -22,7 +22,7 @@ export async function automationRunSetupSkip(
     const worktree = await runtime.showManagedWorktree(`id:${workspaceId}`)
     const mismatch = checkCreatedWorktreeSetupTrust(
       repo,
-      loadHooks(worktree.path),
+      await loadHooks(worktree.path),
       automation.setupDecision,
       { approvedSetupHash: automation.setupTrustHash }
     )

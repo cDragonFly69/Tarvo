@@ -72,9 +72,9 @@ describe('buildWindowsHostInteractiveLoginSpawn', () => {
 
     expect(spawn.stdio).toBe('ignore')
     expect(spawn.windowsHide).toBe(true)
-    expect(spawn.getTerminationPid()).toBeNull()
+    expect(await spawn.getTerminationPid()).toBeNull()
     writeFileSync(pidFilePath, '2468')
-    expect(spawn.getTerminationPid()).toBe(2468)
+    expect(await spawn.getTerminationPid()).toBe(2468)
     await spawn.cleanup()
     expect(existsSync(pidFilePath)).toBe(false)
   })
@@ -100,7 +100,7 @@ describe('buildWindowsHostInteractiveLoginSpawn', () => {
     )
     try {
       const pendingPid = spawn.waitForTerminationPid()
-      expect(spawn.getTerminationPid()).toBeNull()
+      expect(await spawn.getTerminationPid()).toBeNull()
 
       await vi.advanceTimersByTimeAsync(100)
       const pidFilePath = relayFilePathFromSpawnArgs(spawn.args, 'PID')

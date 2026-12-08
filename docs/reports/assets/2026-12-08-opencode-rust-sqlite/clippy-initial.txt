@@ -1,0 +1,17 @@
+    Checking tavro-usage v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-usage)
+error: usage of `bool::then` in `filter_map`
+  --> crates/tavro-usage/src/opencode_schema.rs:49:46
+   |
+49 |           let refs = tables.iter().enumerate().filter_map(|(offset, table)| {
+   |  ______________________________________________^
+50 | |             self.column(table, name).then(|| format!("{}.{}", if offset == 0 { "t".into() } else { format!("o{}", index + offset) ...
+51 | |         }).collect::<Vec<_>>();
+   | |__________^ help: use `filter` then `map` instead: `filter(|&(offset, table)| self.column(table, name)).map(|(offset, table)| format!("{}.{}", if offset == 0 { "t".into() } else { format!("o{}", index + offset) }, name))`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#filter_map_bool_then
+   = note: `-D clippy::filter-map-bool-then` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::filter_map_bool_then)]`
+
+error: could not compile `tavro-usage` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `tavro-usage` (lib) due to 1 previous error

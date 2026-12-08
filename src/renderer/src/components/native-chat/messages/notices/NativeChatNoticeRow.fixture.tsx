@@ -2,7 +2,11 @@ import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { i18n } from '../../../../i18n/i18n'
 import { agentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../../../shared/agent-session/failures/agent-session-failure-words'
-import type { NativeChatTextBlock } from '../../../../../../shared/native-chat/native-chat-types'
+import type {
+  NativeChatMessage,
+  NativeChatTextBlock
+} from '../../../../../../shared/native-chat/native-chat-types'
+import { nativeChatEventPlan } from '../../../../../../shared/native-chat/transcript/events/native-chat-event-plan'
 import { NativeChatNoticeRow } from './NativeChatNoticeRow'
 import {
   AGENT_SESSION_MODEL_SELECTION_PRESENTATION,
@@ -156,4 +160,116 @@ export const modelSelectionsNarrow = defineFixture({
   width: 340,
   interact: () => i18n.changeLanguage('zh').then(() => {}),
   render: () => <ModelSelections />
+})
+
+function DeferredModelSelectionDemo(): React.JSX.Element {
+  const medium: AgentSessionModelSelection = {
+    model: 'gemini-4-carbon',
+    effort: 'medium',
+    source: 'client'
+  }
+  const high: AgentSessionModelSelection = {
+    model: 'gemini-4-carbon',
+    effort: 'high',
+    source: 'client'
+  }
+  const makeNotice = (id: string, selection: AgentSessionModelSelection): NativeChatMessage => ({
+    id,
+    role: 'system',
+    source: 'transcript',
+    timestamp: 1000,
+    blocks: [
+      {
+        type: 'text',
+        presentation: AGENT_SESSION_MODEL_SELECTION_PRESENTATION,
+        modelSelection: selection,
+        text: agentSessionModelSelectionText(selection)
+      }
+    ]
+  })
+  const baseRows: NativeChatMessage[] = [
+    {
+      id: 'u1',
+      role: 'user',
+      source: 'transcript',
+      timestamp: 1000,
+      blocks: [{ type: 'text', text: '先检查当前会话的状态。' }]
+    },
+    {
+      id: 'a1',
+      role: 'assistant',
+      source: 'transcript',
+      timestamp: 1001,
+      blocks: [{ type: 'text', text: '状态正常，可以继续下一步操作。' }]
+    },
+    makeNotice('m-med', medium),
+    makeNotice('m-high', high)
+  ]
+  const unsentPlan = nativeChatEventPlan(baseRows, {
+    turnKeys: ['u1', 'u1', undefined, undefined],
+    workers: []
+  }).filter((row) => row.mergedInto === undefined)
+
+  const sentPlan = nativeChatEventPlan(
+    [
+      ...baseRows,
+      {
+        id: 'u2',
+        role: 'user',
+        source: 'transcript',
+        timestamp: 1002,
+        blocks: [{ type: 'text', text: '现在按高思考等级执行重构方案。' }]
+      }
+    ],
+    {
+      turnKeys: ['u1', 'u1', undefined, undefined, 'u2'],
+      workers: []
+    }
+  ).filter((row) => row.mergedInto === undefined)
+
+  const renderRows = (rows: readonly NativeChatMessage[]) =>
+    rows.map((row) => {
+      const block = row.blocks[0]
+      if (!block || block.type !== 'text') {
+        return null
+      }
+      if (row.role === 'system') {
+        return <NativeChatNoticeRow key={row.id} block={block} />
+      }
+      return (
+        <div
+          key={row.id}
+          className={
+            row.role === 'user'
+              ? 'ml-auto max-w-[82%] rounded-2xl bg-secondary px-3.5 py-2 text-sm text-foreground'
+              : 'text-sm text-chat-foreground'
+          }
+        >
+          {block.text}
+        </div>
+      )
+    })
+
+  return (
+    <div className="native-chat-appearance grid gap-4 bg-chat-pane p-4">
+      <div className="space-y-2.5 rounded-xl border border-border/70 bg-background/60 p-3.5">
+        <div className="text-xs font-medium text-muted-foreground">
+          仅切换模型与等级、尚未发送消息（时间线不出现模型提示条）
+        </div>
+        {renderRows(unsentPlan)}
+      </div>
+      <div className="space-y-2.5 rounded-xl border border-border/70 bg-background/60 p-3.5">
+        <div className="text-xs font-medium text-muted-foreground">
+          连续切换 Medium → High 后实际发出消息（仅显示最终生效的一条）
+        </div>
+        {renderRows(sentPlan)}
+      </div>
+    </div>
+  )
+}
+
+export const deferredModelSelectionTranscript = defineFixture({
+  width: 680,
+  interact: () => i18n.changeLanguage('zh').then(() => {}),
+  render: () => <DeferredModelSelectionDemo />
 })

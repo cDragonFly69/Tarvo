@@ -1,0 +1,25 @@
+Removed 2 unreferenced key(s) from the mobile catalogs.
+Added 7 missing localization key(s) to en.json.
+Verified 7389 localization key references against en.json.
+de.json coverage: 4710/6961 translated, 2251 missing.
+Verified 4714 existing de.json entries.
+es.json coverage: 4548/6961 translated, 2413 missing.
+Verified 4678 existing es.json entries.
+fr.json coverage: 4945/6961 translated, 2016 missing.
+Verified 5096 existing fr.json entries.
+ja.json coverage: 4941/6961 translated, 2020 missing.
+Verified 4941 existing ja.json entries.
+ko.json coverage: 5854/6961 translated, 1107 missing.
+Verified 5854 existing ko.json entries.
+pt.json coverage: 5067/6961 translated, 1894 missing.
+Verified 5222 existing pt.json entries.
+ru.json coverage: 6830/6961 translated, 131 missing.
+Verified 7182 existing ru.json entries.
+tr.json coverage: 6851/6961 translated, 110 missing.
+Verified 6855 existing tr.json entries.
+zh-Hant.json coverage: 5189/6961 translated, 1772 missing.
+Verified 5189 existing zh-Hant.json entries.
+zh.json coverage: 6655/6961 translated, 306 missing.
+Verified 6655 existing zh.json entries.
+Wrote 1004 of 6961 English entries to mobile/src/i18n/en-runtime-required.json.
+Mobile localization verified: 7389 call sites, 6961 English entries.

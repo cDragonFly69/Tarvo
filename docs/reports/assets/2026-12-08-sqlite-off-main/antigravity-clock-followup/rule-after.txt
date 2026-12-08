@@ -1,0 +1,1 @@
+{"path":"src/main/antigravity-usage/store.test.ts","flakyFindings":0,"wallClockFixtureReads":0,"fakeTimers":false}

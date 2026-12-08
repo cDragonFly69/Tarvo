@@ -1,0 +1,1 @@
+src/main/git/repositories/discovery/repo-detection.test.ts:12:48: error typescript(consistent-type-imports): `import()` type annotations are forbidden. help: Replace `import()` type annotations with a regular type import. For example, change `type T = import('module').Type` to `import type { Type } from 'module'; type T = Type`.

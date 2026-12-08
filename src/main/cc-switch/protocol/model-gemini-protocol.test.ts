@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -81,6 +82,93 @@ test('writes Gemini generateContent request with sanitized tool schema and coale
       temperature: 0.2,
       thinkingConfig: { includeThoughts: true }
     }
+  })
+})
+
+test('resolves local $defs/$ref cycles, nullable unions, and non-string enums for Gemini tool schemas', () => {
+  const payload = writeModelRequest(
+    {
+      model: 'gemini-4-neon',
+      stream: true,
+      messages: [{ role: 'user', content: [{ type: 'text', text: 'Run tool' }] }],
+      tools: [
+        {
+          name: 'complex_tool',
+          description: 'Codex/MCP style schema',
+          parameters: {
+            $schema: 'https://json-schema.org/draft/2020-12/schema',
+            type: 'object',
+            $defs: {
+              Node: {
+                type: 'object',
+                properties: {
+                  label: { type: 'string', pattern: '^[a-z]+$', format: 'uri' },
+                  next: { anyOf: [{ $ref: '#/$defs/Node' }, { type: 'null' }] }
+                },
+                required: ['label', 'missing_field']
+              }
+            },
+            properties: {
+              root: { anyOf: [{ $ref: '#/$defs/Node' }, { type: 'null' }] },
+              mode: { oneOf: [{ type: 'string', enum: ['fast', 'deep'] }, { type: 'null' }] },
+              version: { type: 'integer', enum: [1, 2, 3], exclusiveMinimum: 0 },
+              merged: {
+                allOf: [
+                  { type: 'object', properties: { a: { type: 'string' } }, required: ['a'] },
+                  { type: 'object', properties: { b: { type: 'boolean' } }, required: ['b'] }
+                ]
+              }
+            },
+            required: ['root', 'version']
+          }
+        }
+      ]
+    },
+    'gemini'
+  )
+
+  const tools = payload.tools
+  expect(Array.isArray(tools)).toBe(true)
+  assert(Array.isArray(tools))
+  const params: unknown = tools[0].functionDeclarations[0].parameters
+  const serialized = JSON.stringify(params)
+  expect(serialized).not.toContain('"$ref"')
+  expect(serialized).not.toContain('"$defs"')
+  expect(serialized).not.toContain('"oneOf"')
+  expect(serialized).not.toContain('"allOf"')
+  expect(serialized).not.toContain('"pattern"')
+  expect(serialized).not.toContain('"exclusiveMinimum"')
+  expect(serialized).not.toContain('"uri"')
+  expect(params).toEqual({
+    type: 'object',
+    properties: {
+      root: {
+        type: 'object',
+        nullable: true,
+        properties: {
+          label: { type: 'string' },
+          next: { type: 'object', nullable: true }
+        },
+        required: ['label']
+      },
+      mode: {
+        type: 'string',
+        enum: ['fast', 'deep'],
+        nullable: true
+      },
+      version: {
+        type: 'integer'
+      },
+      merged: {
+        type: 'object',
+        properties: {
+          a: { type: 'string' },
+          b: { type: 'boolean' }
+        },
+        required: ['a', 'b']
+      }
+    },
+    required: ['root', 'version']
   })
 })
 

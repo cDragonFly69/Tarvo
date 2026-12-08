@@ -1,0 +1,3 @@
+Pruned config/focus-setting-read-baseline.txt to 782 read(s).
+Focus-read ratchet OK — 782 read(s).
+fatal: Not a valid object name origin/main

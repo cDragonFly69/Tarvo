@@ -1,6 +1,6 @@
 import { createProfileStateStoreForStartup } from '../../persistence/profile-state/startup/profile-state-startup-authority'
 import type { ProfileStateStoreFactoryResult } from '../../persistence/profile-state/startup/profile-state-store-factory'
-import { ensureActiveTavroProfile } from '../../tavro-profiles/profile-index-store'
+import { initializeActiveTavroProfile } from '../../tavro-profiles/profile-index-store'
 import { initializeTeamCapabilities } from '../../tavro-profiles/cloud-auth/initialize-team-capabilities'
 import { initTavroProfilePaths } from '../../tavro-profiles/profile-storage-paths'
 import { initSshHostKeyStoreFile } from '../../ssh/host-keys/ssh-host-key-store'
@@ -34,7 +34,7 @@ export async function createTavrodProfileStateStartup(
   userDataPath: string
 ): Promise<TavrodProfileStateStartup> {
   initTavroProfilePaths()
-  const profile = ensureActiveTavroProfile(userDataPath)
+  const profile = await initializeActiveTavroProfile(userDataPath)
   await initializeTeamCapabilities(userDataPath, profile.profile)
   // Real persistence avoids falsely empty RPCs; headless authority keeps automations owned by this host.
   const result = await createProfileStateStoreForStartup({

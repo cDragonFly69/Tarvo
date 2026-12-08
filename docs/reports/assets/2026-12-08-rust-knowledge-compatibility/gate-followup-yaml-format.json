@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "file": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/compatibility-final-2/yaml-baseline.json",
+      "beforeSha256": "e0f4201fc5a7e5d6ba7e620e821919d9593d06ed6ddcebf543208f651cdeba9a",
+      "afterSha256": "4ae726addfa146864c956e8a537ff957f78a345ccdeebc13ea5d2a32f9640cb2",
+      "jsonValuesEqual": true
+    },
+    {
+      "file": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/compatibility-final/yaml-baseline.json",
+      "beforeSha256": "92e96cb74c50e41a098e1d2d22b2278198be2373b054902d8abcac7b0da9ab6f",
+      "afterSha256": "1e5d97b67689c942048345b43f549f54eb52192fd2bfb4715c1d0b1de2f7f5c2",
+      "jsonValuesEqual": true
+    },
+    {
+      "file": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/compatibility-git-objects/yaml-baseline.json",
+      "beforeSha256": "7762dd20ee33b353e0a70feb4e62e049545f33a5b8475daf1be752bdf493d577",
+      "afterSha256": "5e20aa59f902d435c01df71617dc141d8a78530678d01ad275d66f22bd7e3d2a",
+      "jsonValuesEqual": true
+    },
+    {
+      "file": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/legacy-paths-before-build/yaml-baseline.json",
+      "beforeSha256": "8117a7572e89cd98701b299c0afbb13d7e099b609151a997ad8b8d9837abe7d8",
+      "afterSha256": "ab099ac95150852521e09e41fd3f5235d4e9c11cb6762be8baeed91812cdd556",
+      "jsonValuesEqual": true
+    }
+  ],
+  "comparison": "Deep JSON equality, floats parsed with Decimal; exact original bytes retained under gate-followup-before."
+}

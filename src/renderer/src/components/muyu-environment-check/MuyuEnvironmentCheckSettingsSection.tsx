@@ -12,27 +12,27 @@ export function MuyuEnvironmentCheckSettingsSection(): React.JSX.Element {
   return (
     <SettingsGroup
       id="advanced-environment-check"
-      title={t('muyu.environmentCheck.title', '环境检测')}
+      title={t('muyu.environmentCheck.title', 'Environment check')}
       description={t(
         'muyu.environmentCheck.description',
-        '检测代理 IP 所在地、电脑定位服务、时区、电脑位置信息、系统语言与匿名 AI 接口连通性。'
+        "Checks the proxy IP location, this computer's location services, time zone, region, system language and anonymous AI endpoint connectivity."
       )}
       action={
         <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-          {t('muyu.environmentCheck.recheck', '重新检测')}
+          {t('muyu.environmentCheck.recheck', 'Check again')}
         </Button>
       }
     >
       <div className="py-2 text-xs text-muted-foreground">
         {t(
           'muyu.environmentCheck.summary.warningBody',
-          '部分检测项未通过，请点击“一键修复”或按下方指引调整。'
+          'Some checks did not pass. Use One-click fix or follow the guidance below.'
         )}
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{t('muyu.environmentCheck.title', '环境检测')}</DialogTitle>
+            <DialogTitle>{t('muyu.environmentCheck.title', 'Environment check')}</DialogTitle>
           </DialogHeader>
           <MuyuEnvironmentCheckPanel onClose={() => setOpen(false)} />
         </DialogContent>

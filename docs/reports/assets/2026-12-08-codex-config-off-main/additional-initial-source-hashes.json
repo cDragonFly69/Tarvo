@@ -1,0 +1,7 @@
+{
+  "src/main/rate-limits/providers/codex/codex-rate-limit-wsl-home-gate.ts": "b0df67b3298ac7900715e2d9936d793106eb138c5d697367c24e8babf36e76d9",
+  "src/main/codex-accounts/reset-credits/codex-reset-credit-coordinator.ts": "20813f9f6877fe646153a93469a32eafdeb1b7222c936650b9d311d448b14ad4",
+  "src/main/startup/pty-startup/main-process-pty-startup.ts": "e643f7055c0786233ede4a9920abd0ab942cdbc494c947af25b65eea81b02dc2",
+  "config/main-blocking-helper-baseline.txt": "9e4ad800477a975cae9e025c2f75e126438affd05a754ed84829403b139a213d",
+  "config/main-sync-fs-baseline.txt": "3eae5bce4d41ef9ec0b1925d9833f3c51c54721aaeed78710037b7191412cfd2"
+}

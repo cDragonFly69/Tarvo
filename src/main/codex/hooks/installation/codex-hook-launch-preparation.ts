@@ -26,7 +26,7 @@ import type { CodexSettingsPromotionHomes } from '../../configuration/settings/c
 
 export type CodexLaunchConfigPreparation = {
   /** Mirrors now, once; later calls return the first result or rethrow its error. */
-  run: () => boolean
+  run: () => Promise<boolean>
   complete: () => void
   /** The owed mirror as data for the Codex trust worker, or null once it has run. */
   pendingMirror: () => CodexSettingsPromotionHomes | null
@@ -89,7 +89,7 @@ export class CodexHookLaunchPreparation {
       if (reuseKey) {
         this.completedLaunchPrep.delete(reuseKey)
       }
-      configPreparation.run()
+      await configPreparation.run()
       return dedupeInFlightRun(
         this.launchPrepInFlight,
         launchPrepKey(launchesCodex ? 'codex-launch' : 'install', runtimeHomePath),
@@ -201,7 +201,7 @@ export class CodexHookLaunchPreparation {
     const key = `${launchPrepKey('refresh', homePath)}${configPreparation ? '\0config' : ''}`
     if (configPreparation && readKnownCodexHookAnswer()?.kind !== 'hashes') {
       this.completedLaunchPrep.delete(key)
-      configPreparation.run()
+      await configPreparation.run()
       const status = await this.refreshRuntimeUserHooksForLaunchPrep(homePath, getStatus)
       configPreparation.complete()
       return status

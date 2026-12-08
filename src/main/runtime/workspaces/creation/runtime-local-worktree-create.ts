@@ -103,7 +103,7 @@ async function performRuntimeLocalWorktreeCreate<T>(
   const worktreeGitOptions = getLocalProjectWorktreeGitOptions(store, repo)
   args.timing.recordExecutionHost(localWorktreeCreateExecutionHost(gitExecOptions))
   // Resolve ask setup before Git work; checking after add formerly orphaned refused worktrees.
-  if (getEffectiveHooks(repo)?.scripts.setup) {
+  if ((await getEffectiveHooks(repo))?.scripts.setup) {
     try {
       shouldRunSetupForCreate(repo, resolveRuntimeSetupDecision(request))
     } catch (error) {

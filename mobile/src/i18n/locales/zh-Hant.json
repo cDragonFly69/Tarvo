@@ -3446,10 +3446,8 @@
     "aboutScreen": {
       "openLinkFailed": "無法開啟連結，請再試一次。",
       "socialProfile": "上游專案的 X 帳號",
-      "sourceCode": "上游專案原始碼",
       "tagline": "助開發者發揮 100 倍效率的開源代理程式 IDE",
-      "title": "關於",
-      "website": "上游專案網站"
+      "title": "關於"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "無法檢查",

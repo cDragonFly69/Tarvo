@@ -139,7 +139,7 @@ export async function removeOrphanOrFolderWorktree({
     !archive.runHooks &&
     isRepoOnCatalogHost(repo) &&
     !(await blockedWslDistroForPath(repo.path)) &&
-    Boolean(getEffectiveHooks(repo)?.scripts.archive)
+    Boolean((await getEffectiveHooks(repo))?.scripts.archive)
   // Use the resolved SSH owner, including executionHostId-only rows; runtime-nested targets belong to that environment's namespace.
   const folderHost = parseExecutionHostId(removalHostId)
   const folderConnectionId = folderHost?.kind === 'ssh' ? folderHost.targetId : null

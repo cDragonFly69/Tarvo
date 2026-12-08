@@ -1,4 +1,4 @@
-import { Check, Layers } from 'lucide-react'
+import { Check, Crown, Layers } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
@@ -15,15 +15,42 @@ import { getCcSwitchSourceStatusKey, PROVIDER_STATUS_STYLES } from './t3-provide
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 import {
   formatProviderRateLimitsQuotaLines,
-  formatProviderSourceQuotaNumbers,
   type ProviderSourceQuotaLine
 } from './provider-source-account-quota'
+import {
+  buildProviderSourceModelWindowGroups,
+  buildProviderSourceWindowRings,
+  describeProviderSourceFailure,
+  formatProviderSourceResetSubtitle,
+  partitionAndSortProviderSources,
+  resolveProviderTierBadge,
+  type ProviderSourceQuotaDisplayMode,
+  type ProviderTierBadge
+} from './provider-source-account-presentation'
+import { ProviderSourceQuotaDisplay } from './NativeChatModelSourceQuota'
 
-const QUOTA_NUMBER_TONE_CLASS = {
-  healthy: 'text-emerald-600 dark:text-emerald-400',
-  warning: 'text-amber-600 dark:text-amber-400',
-  urgent: 'text-red-600 dark:text-red-400'
-} as const
+const TIER_BADGE_CLASSES: Record<ProviderTierBadge['variant'], string> = {
+  ultra: 'border-amber-600/35 text-amber-700 dark:border-amber-400/35 dark:text-amber-300',
+  pro: 'border-border text-muted-foreground',
+  plus: 'border-teal-600/35 text-teal-700 dark:border-emerald-400/35 dark:text-emerald-300',
+  team: 'border-sky-600/35 text-sky-700 dark:border-sky-400/35 dark:text-sky-300',
+  free: 'border-border/80 font-medium text-muted-foreground'
+}
+
+function ProviderTierPill({ badge }: { badge: ProviderTierBadge }): React.JSX.Element {
+  return (
+    <span
+      data-provider-tier={badge.variant}
+      className={cn(
+        'inline-flex shrink-0 items-center gap-0.5 rounded-[5px] border bg-transparent px-1.5 py-[2px] text-3xs leading-none font-semibold tracking-wider',
+        TIER_BADGE_CLASSES[badge.variant]
+      )}
+    >
+      {badge.variant === 'ultra' ? <Crown aria-hidden className="size-2.5 stroke-[2.1]" /> : null}
+      <span>{badge.label}</span>
+    </span>
+  )
+}
 
 export function NativeChatModelSourceList(props: {
   heading: string
@@ -33,7 +60,10 @@ export function NativeChatModelSourceList(props: {
   nativeAccount?: CcSwitchNativeAccount
   rateLimitsFor?: (provider?: CcSwitchProvider) => ProviderRateLimits | null
   quotaLinesFor?: (provider?: CcSwitchProvider) => readonly ProviderSourceQuotaLine[]
+  quotaDisplayMode?: ProviderSourceQuotaDisplayMode
+  onToggleQuotaDisplayMode?: () => void
   onManageAccount?: () => void
+  onRetryRefresh?: () => void
   selectedId?: string | null
   currentId?: string | null
   disabled: boolean
@@ -41,6 +71,7 @@ export function NativeChatModelSourceList(props: {
   onChoose: (source?: CcSwitchProvider) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const quotaMode: ProviderSourceQuotaDisplayMode = props.quotaDisplayMode ?? 'windows'
   const account = props.nativeAccount
   const accountLabel = account
     ? account.kind === 'account' && account.email
@@ -58,28 +89,35 @@ export function NativeChatModelSourceList(props: {
         <TavroProfileAvatar
           name={provider.name}
           avatarUrl={provider.avatarUrl}
-          className="size-6"
+          className="size-7"
         />
       )
     }
     if (!provider) {
       return props.app ? (
-        <NativeChatBrandIcon brand={clientModelBrand(props.app)} size={18} />
+        <NativeChatBrandIcon brand={clientModelBrand(props.app)} size={20} />
       ) : (
         <Layers className="size-4 text-muted-foreground" />
       )
     }
     const brand = detectCcsProviderBrand(provider)
     if (brand !== 'other') {
-      return <NativeChatBrandIcon brand={brand} size={18} />
+      return <NativeChatBrandIcon brand={brand} size={20} />
     }
     if (props.app === 'antigravity') {
-      return <NativeChatBrandIcon brand="google" size={18} />
+      return <NativeChatBrandIcon brand="google" size={20} />
     }
     return <Layers className="size-4 text-muted-foreground" />
   }
 
-  const row = (provider?: CcSwitchProvider) => {
+  const { healthy, failed } = partitionAndSortProviderSources(props.providers, {
+    currentId: props.currentId,
+    rateLimitsFor: props.rateLimitsFor,
+    quotaLinesFor: props.quotaLinesFor,
+    t
+  })
+
+  const row = (provider?: CcSwitchProvider, isFailedRow = false) => {
     const id = provider?.id
     const selected = props.selectedId === id
     const current = props.currentId === id
@@ -100,71 +138,112 @@ export function NativeChatModelSourceList(props: {
             : statusKey === 'neutral'
               ? t('modelRoute.unknownAccount', 'Account not identified')
               : t('modelRoute.providerAvailable', 'Available')
-    const subtitle = provider?.subscription
-      ? t('modelRoute.subscription', 'Subscription account')
-      : !provider
-        ? accountLabel
-        : null
     const quotaLines = props.quotaLinesFor
       ? props.quotaLinesFor(provider)
       : formatProviderRateLimitsQuotaLines(rateLimits, t)
-    const quotaNumbers = props.quotaLinesFor
-      ? quotaLines
-          .flat()
-          .slice(0, 2)
-          .map((item) => ({
-            remainingPercent: item.remainingPercent,
-            tone:
-              item.remainingPercent <= 15
-                ? ('urgent' as const)
-                : item.remainingPercent <= 35
-                  ? ('warning' as const)
-                  : ('healthy' as const),
-            label: item.label
-          }))
-      : formatProviderSourceQuotaNumbers(rateLimits, t)
+    const windowRings = buildProviderSourceWindowRings(rateLimits, quotaLines, t)
+    const modelGroups = buildProviderSourceModelWindowGroups(rateLimits, quotaLines, t)
+    const tierBadge = resolveProviderTierBadge(rateLimits?.planType ?? provider?.planType)
+    const failure = describeProviderSourceFailure(rateLimits, provider?.unavailableReason, t)
+    const resetSubtitle = formatProviderSourceResetSubtitle(rateLimits, windowRings, t)
+    const subtitle = failure
+      ? null
+      : (resetSubtitle ??
+        (provider?.subscription
+          ? t('modelRoute.subscription', 'Subscription account')
+          : !provider
+            ? accountLabel
+            : null))
     const quotaTooltip = quotaLines
       .map((line) => line.map((item) => `${item.label} ${item.remainingPercent}%`).join(' · '))
       .join('\n')
     const modelCount = provider?.models.length ?? 0
+
     return (
       <button
         key={id ?? 'native'}
         type="button"
         className={cn(
-          'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-left transition-all disabled:pointer-events-none disabled:opacity-50',
+          'flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-all disabled:pointer-events-none disabled:opacity-50',
           selected
             ? 'border-foreground/25 bg-accent/80 shadow-xs'
-            : 'border-transparent hover:bg-accent/55'
+            : 'border-transparent hover:bg-accent/55',
+          isFailedRow && 'opacity-85'
         )}
         data-current={selected || undefined}
+        data-failed-account={isFailedRow || undefined}
         aria-pressed={selected}
         disabled={props.disabled || Boolean(props.blockUnavailable && unavailable)}
         onClick={() => props.onChoose(provider)}
       >
-        <span className="grid size-6 shrink-0 place-items-center">{iconFor(provider)}</span>
+        <span className="relative grid size-7 shrink-0 place-items-center">
+          {iconFor(provider)}
+          {current ? (
+            <span
+              aria-hidden
+              className="absolute -right-0.5 -bottom-0.5 grid size-3.5 place-items-center rounded-full border-2 border-popover bg-status-success text-white"
+            >
+              <Check className="size-2 stroke-[3]" />
+            </span>
+          ) : null}
+        </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm leading-tight font-medium text-foreground">
-            {provider?.name ?? t('modelRoute.nativeSource', 'Client configuration')}
+          <span className="flex items-center gap-1.5">
+            <span className="truncate text-sm leading-tight font-medium text-foreground">
+              {provider?.name ?? t('modelRoute.nativeSource', 'Client configuration')}
+            </span>
+            {tierBadge ? <ProviderTierPill badge={tierBadge} /> : null}
           </span>
-          {subtitle && (
+          {failure ? (
+            <span
+              data-provider-failure-reason=""
+              className="mt-0.5 flex items-center gap-1 truncate text-2xs leading-tight text-destructive"
+              title={rateLimits?.error ?? failure.reason}
+            >
+              <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-destructive" />
+              <span className="truncate">{failure.reason}</span>
+            </span>
+          ) : subtitle ? (
             <span className="mt-0.5 block truncate text-2xs leading-tight text-muted-foreground">
               {subtitle}
             </span>
-          )}
+          ) : null}
         </span>
-        {quotaNumbers.length > 0 ? (
+        {windowRings.length > 0 ? (
+          <ProviderSourceQuotaDisplay
+            mode={quotaMode}
+            windowRings={windowRings}
+            modelGroups={modelGroups}
+            tooltip={quotaTooltip}
+          />
+        ) : failure ? (
           <span
-            data-provider-source-quota-numbers=""
-            title={quotaTooltip || undefined}
-            className="inline-flex shrink-0 items-center gap-1 text-xs font-medium tabular-nums"
+            role="button"
+            tabIndex={0}
+            className="shrink-0 rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-2xs font-semibold text-destructive hover:bg-destructive/15"
+            onClick={(event) => {
+              event.stopPropagation()
+              if (failure.action === 'reauth') {
+                props.onManageAccount?.()
+              } else {
+                props.onRetryRefresh?.()
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault()
+                event.stopPropagation()
+                if (failure.action === 'reauth') {
+                  props.onManageAccount?.()
+                } else {
+                  props.onRetryRefresh?.()
+                }
+              }
+            }}
           >
-            {quotaNumbers.map((item, idx) => (
-              <span key={item.label} className="inline-flex items-center gap-1">
-                {idx > 0 ? <span className="text-muted-foreground/50">/</span> : null}
-                <span className={QUOTA_NUMBER_TONE_CLASS[item.tone]}>{item.remainingPercent}%</span>
-              </span>
-            ))}
+            {failure.action === 'reauth'
+              ? t('modelRoute.reauthAction', '去认证')
+              : t('modelRoute.retryAction', '重试')}
           </span>
         ) : (
           <span
@@ -172,7 +251,6 @@ export function NativeChatModelSourceList(props: {
               'inline-flex shrink-0 items-center gap-1.5 text-xs',
               statusKey === 'error' ? 'text-destructive' : 'text-muted-foreground'
             )}
-            title={statusKey === 'error' ? (rateLimits?.error ?? undefined) : undefined}
           >
             <span
               aria-hidden
@@ -181,9 +259,7 @@ export function NativeChatModelSourceList(props: {
             <span>{statusText}</span>
           </span>
         )}
-        {current ? (
-          <Check className="size-4 shrink-0 text-foreground" />
-        ) : modelCount > 0 ? (
+        {windowRings.length === 0 && !failure && !current && modelCount > 0 ? (
           <span className="shrink-0 rounded-full border border-border/70 bg-muted/60 px-2 py-0.5 text-2xs leading-tight text-muted-foreground">
             {t('modelRoute.modelCount', '{{count}} models', { count: modelCount })}
           </span>
@@ -191,15 +267,52 @@ export function NativeChatModelSourceList(props: {
       </button>
     )
   }
+
+  const hasQuotaSorted = healthy.some((provider) => {
+    const reading = props.rateLimitsFor ? props.rateLimitsFor(provider) : null
+    return buildProviderSourceWindowRings(reading, undefined, t).length > 0
+  })
+
   return (
     <div role="group" aria-label={props.heading} className="space-y-1">
-      <div className="px-2 pt-1 text-2xs font-semibold tracking-wide text-muted-foreground/80">
-        {props.heading}
+      <div className="flex items-center justify-between gap-2 px-2 pt-1">
+        <span className="text-2xs font-semibold tracking-wide text-muted-foreground/80">
+          {props.heading}
+        </span>
+        {hasQuotaSorted ? (
+          props.onToggleQuotaDisplayMode ? (
+            <button
+              type="button"
+              data-quota-view-toggle={quotaMode}
+              onClick={props.onToggleQuotaDisplayMode}
+              className="cursor-pointer rounded-full border border-border/70 bg-muted/60 px-2 py-0.5 text-3xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              {quotaMode === 'windows'
+                ? t('modelRoute.quotaModeWindowsToggle', '5h / 7d rings · Switch')
+                : t('modelRoute.quotaModeModelsToggle', 'Per-model 5h/7d · Switch')}
+            </button>
+          ) : (
+            <span className="rounded-full bg-muted/70 px-1.5 py-0.5 text-3xs text-muted-foreground">
+              {quotaMode === 'windows'
+                ? t('modelRoute.quotaModeWindowsShort', '5h / 7d')
+                : t('modelRoute.quotaModeModelsShort', 'Per-model 5h/7d')}
+            </span>
+          )
+        ) : null}
       </div>
       <div className="space-y-0.5">
         {props.showNative && row()}
-        {props.providers.map(row)}
+        {healthy.map((provider) => row(provider, false))}
       </div>
+      {failed.length > 0 ? (
+        <div className="mt-1.5 space-y-0.5 border-t border-dashed border-border/80 pt-1.5">
+          <div className="flex items-center justify-between px-2 pb-0.5 text-2xs font-medium text-muted-foreground/80">
+            <span>{t('modelRoute.failedAccountsHeading', '需处理 / 异常账号')}</span>
+            <span>{failed.length}</span>
+          </div>
+          {failed.map((provider) => row(provider, true))}
+        </div>
+      ) : null}
     </div>
   )
 }

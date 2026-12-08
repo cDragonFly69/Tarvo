@@ -1,4 +1,5 @@
 import type { NativeChatSession } from '../../../../../../shared/native-chat/native-chat-types'
+import { isNativeChatModelSelectionRow } from '../../../../../../shared/native-chat/transcript/notices/native-chat-model-selection-rows'
 import type { StructuredAgentSessionLaunchLifecycle } from '@/lib/agent-session/launch/structured-agent-session-launch-registry'
 
 /** Ready renders the transcript; isWorking adds live activity. Other variants replace the pane. */
@@ -22,7 +23,10 @@ export function selectNativeChatViewState(
   if (error && !readRetries) {
     return error
   }
-  if (session.messages.length > 0) {
+  const hasVisibleTranscriptHistory = session.messages.some(
+    (message) => !isNativeChatModelSelectionRow(message)
+  )
+  if (hasVisibleTranscriptHistory) {
     return { kind: 'ready', isWorking: session.status === 'working' }
   }
   if (error) {

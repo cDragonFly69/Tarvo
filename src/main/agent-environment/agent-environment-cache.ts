@@ -7,7 +7,7 @@ import {
 } from '../../shared/agent-environment/agent-environment-types'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { readNodeFileWithinLimit } from '../../shared/file-content/node-bounded-file-reader'
-import { writeSecureFileAsync } from '../../shared/secure-storage/secure-file-async-write'
+import { stageCredentialFile } from '../credentials/credential-file-io'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { withFileTransactionLock } from '../filesystem/file-transaction-lock'
 import {
@@ -134,8 +134,10 @@ export class AgentEnvironmentCache {
   async write(agent: AgentEnvironmentAgent, value: CachedAgentEnvironment): Promise<void> {
     await assertSystemEnvironmentStorage(this.path(agent))
     const envelope = { ...cachedReport.parse(value), host: await this.hostFingerprint() }
-    const written = await writeSecureFileAsync(this.path(agent), JSON.stringify(envelope), {
-      durable: true
+    const written = await stageCredentialFile(this.path(agent), JSON.stringify(envelope), {
+      durable: true,
+      createDirectory: true,
+      requirePrivateWindowsFile: true
     })
     if (!written) {
       throw new Error('Could not securely save the environment check.')

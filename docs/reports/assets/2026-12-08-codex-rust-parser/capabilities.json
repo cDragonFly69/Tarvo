@@ -1,0 +1,25 @@
+{
+  "name": "tavro-rust",
+  "version": "0.1.0",
+  "desktopReplacementComplete": false,
+  "implemented": [
+    "usage.aggregate.codex",
+    "usage.parse.codex",
+    "usage.aggregate.opencode",
+    "usage.aggregate.muse",
+    "knowledge.search",
+    "knowledge.read",
+    "knowledge.save",
+    "knowledge.source",
+    "knowledge.revision",
+    "knowledge.import",
+    "mcp.stdio",
+    "memory.explicit-text-read"
+  ],
+  "limits": [
+    "raw decoding implemented for Codex only",
+    "desktop host, provider discovery, attribution and file checkpoints remain TypeScript",
+    "MCP knowledge search covers the recent 60 cards",
+    "external memories require an explicit workspace and text-file allowlist; no session database decoding"
+  ]
+}

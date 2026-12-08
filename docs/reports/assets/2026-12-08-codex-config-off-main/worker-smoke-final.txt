@@ -1,0 +1,84 @@
+[codex-config] Config sync stalled (missing-source): /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/oauth-promotion/system/config.toml is unusable, so /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/oauth-promotion/managed keeps its last synced settings. Edits to the source will not apply until it is readable.
+[codex-config] Config sync stalled (missing-source): /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/oauth-promotion/system/config.toml is unusable, so /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/oauth-promotion/managed keeps its last synced settings. Edits to the source will not apply until it is readable.
+[codex-config] Failed to mirror system Codex config: Error: Managed Codex home ownership marker is invalid.
+    at hasCodexManagedAccountMarker (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/baseline.cjs:4080:13)
+    at applyMeasuredRuntimeOwnedConfig (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/baseline.cjs:4398:25)
+    at applyRuntimeOwnedConfig (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/baseline.cjs:4390:10)
+    at syncSystemConfigIntoManagedCodexHomeUnsafe (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/baseline.cjs:4843:32)
+    at mirrorSystemConfigIntoManagedCodexHome (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/baseline.cjs:4692:20)
+    at Object.syncSystemConfigIntoManagedCodexHome [as mirror] (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/baseline.cjs:4675:18)
+    at file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/codex-account/verify-config-worker.mjs:217:33
+[codex-config] Failed to apply the Codex daemon socket guard: Error: Managed Codex home ownership marker is invalid.
+    at hasCodexManagedAccountMarker (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/baseline.cjs:4080:13)
+    at applyMeasuredRuntimeOwnedConfig (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/baseline.cjs:4398:25)
+    at applyRuntimeOwnedConfig (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/baseline.cjs:4390:10)
+    at writeCodexDaemonSocketGuard (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/baseline.cjs:4742:19)
+    at ensureCodexDaemonSocketGuard (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/baseline.cjs:4732:7)
+    at Object.syncSystemConfigIntoManagedCodexHome [as mirror] (/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/baseline.cjs:4677:5)
+    at file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/codex-account/verify-config-worker.mjs:217:33
+[codex-config] Failed to mirror system Codex config: Error: Managed Codex home ownership marker is invalid.
+    at Ye (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:26:75)
+    at G (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:26:246)
+    at Xe (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:26:204)
+    at At (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:4540)
+    at Tt (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:2229)
+    at Y (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:2043)
+    at Kt (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:10262)
+    at /Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:10839
+    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:65:14)
+    at Object.ee (/Users/dragonfly/codeproject/Tavro/out/main/chunks/atomic-file-publication-CuFgfRL2.js:2:783)
+[codex-config] Failed to apply the Codex daemon socket guard: Error: Managed Codex home ownership marker is invalid.
+    at Ye (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:26:75)
+    at G (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:26:246)
+    at Xe (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:26:204)
+    at Dt (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:3082)
+    at Et (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:2931)
+    at Y (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:2063)
+    at Kt (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:10262)
+    at /Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:10839
+    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:65:14)
+    at Object.ee (/Users/dragonfly/codeproject/Tavro/out/main/chunks/atomic-file-publication-CuFgfRL2.js:2:783)
+[codex-config] Failed to mirror system Codex config: u [ConcurrentFileEditError]: /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/concurrent/system/config.toml changed while Tavro was updating it
+    at d (/Users/dragonfly/codeproject/Tavro/out/main/chunks/atomic-file-publication-CuFgfRL2.js:2:562)
+    at f (/Users/dragonfly/codeproject/Tavro/out/main/chunks/atomic-file-publication-CuFgfRL2.js:2:891)
+    at Object.y (/Users/dragonfly/codeproject/Tavro/out/main/chunks/atomic-file-publication-CuFgfRL2.js:2:1698)
+    at y (/Users/dragonfly/codeproject/Tavro/out/main/chunks/codex-home-paths-_HeAE74W.js:2:1349)
+    at /Users/dragonfly/codeproject/Tavro/out/main/chunks/codex-home-paths-_HeAE74W.js:2:1642
+    at x (/Users/dragonfly/codeproject/Tavro/out/main/chunks/codex-home-paths-_HeAE74W.js:2:1539)
+    at Object.S (/Users/dragonfly/codeproject/Tavro/out/main/chunks/codex-home-paths-_HeAE74W.js:2:1636)
+    at At (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:4078)
+    at Tt (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:2229)
+    at Y (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:2043)
+[codex-config] Failed to apply the Codex daemon socket guard: u [ConcurrentFileEditError]: /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-x26CIQ/concurrent/managed/config.toml changed while Tavro was updating it
+    at d (/Users/dragonfly/codeproject/Tavro/out/main/chunks/atomic-file-publication-CuFgfRL2.js:2:562)
+    at p (/Users/dragonfly/codeproject/Tavro/out/main/chunks/atomic-file-publication-CuFgfRL2.js:2:1007)
+    at Object.W (/Users/dragonfly/codeproject/Tavro/out/main/chunks/atomic-file-publication-CuFgfRL2.js:2:5218)
+    at Dt (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:3111)
+    at Et (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:2931)
+    at Y (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:2063)
+    at Kt (/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:10262)
+    at /Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js:32:10839
+    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:65:14)
+    at Object.ee (/Users/dragonfly/codeproject/Tavro/out/main/chunks/atomic-file-publication-CuFgfRL2.js:2:783)
+{
+  "worker": {
+    "path": "/Users/dragonfly/codeproject/Tavro/out/main/codex-project-trust-worker-entry.js",
+    "sha256": "7b8ce303f5cadf1504f7b4ccc9981e929466503d30a97885c361597a7e5d6852",
+    "suppliedBuild": true
+  },
+  "invariants": {
+    "completeSnapshotsMatch": 11,
+    "externalEditPreserved": true,
+    "concurrentObservationInvalidated": true,
+    "stableObservationAdopted": true,
+    "nestedMutationLanesComplete": true,
+    "missingWorkerRejectsAfterExit": true,
+    "missingWorkerPreservesAllFiles": true,
+    "missingWorkerInvalidatesObservation": true,
+    "allWorkersExited": true
+  },
+  "readBarrier": {
+    "releaseDelayMs": 40,
+    "heartbeatsBeforeRelease": 13
+  }
+}

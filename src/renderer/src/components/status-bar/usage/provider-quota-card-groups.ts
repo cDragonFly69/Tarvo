@@ -103,16 +103,16 @@ function resolveBucketWindowLabel(
 ): string {
   const lower = rawSuffix.toLowerCase()
   if (lower.includes('five hour') || lower.includes('5h') || lower.includes('5-hour')) {
-    return t('modelRoute.quotaFiveHour', '5小时')
+    return t('modelRoute.quotaFiveHour', '5h')
   }
   if (lower.includes('weekly') || lower.includes('7d')) {
-    return t('modelRoute.quotaWeekly', '每周')
+    return t('modelRoute.quotaWeekly', 'Weekly')
   }
   if (window.windowMinutes > 0 && window.windowMinutes < WEEKLY_WINDOW_MINUTES) {
     return formatWindowLabel(window.windowMinutes)
   }
   if (window.windowMinutes >= WEEKLY_WINDOW_MINUTES) {
-    return t('modelRoute.quotaWeekly', '每周')
+    return t('modelRoute.quotaWeekly', 'Weekly')
   }
   return rawSuffix.trim() || formatWindowLabel(window.windowMinutes)
 }
@@ -142,13 +142,13 @@ function sectionMetricLabel(section: UsageWindowSection, t: Translate): string {
   switch (section.kind) {
     case 'session':
       if (section.window && section.window.windowMinutes === 300) {
-        return t('modelRoute.quotaFiveHour', '5小时')
+        return t('modelRoute.quotaFiveHour', '5h')
       }
       return section.window && section.window.windowMinutes > 0
         ? formatWindowLabel(section.window.windowMinutes)
         : t('auto.components.status.bar.tooltip.94038ad2fa', 'Session')
     case 'weekly':
-      return t('modelRoute.quotaWeekly', '每周')
+      return t('modelRoute.quotaWeekly', 'Weekly')
     case 'fableWeekly':
       return t('auto.components.status.bar.tooltip.fableWeekly', 'Fable weekly')
     case 'monthly':

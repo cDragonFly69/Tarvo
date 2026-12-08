@@ -44,16 +44,16 @@ function modelRouteChatSource(sourceSessionId: string) {
 /** A separate empty conversation owns the chosen route; the source keeps its history and draft. */
 export async function openModelRouteChat(
   sourceSessionId: string,
-  app: CcSwitchApp | 'antigravity',
+  app: CcSwitchApp | 'antigravity' | 'dsh',
   route: CcSwitchRoute | null,
   model: string,
   effort?: string
 ): Promise<void> {
-  const isAntigravity = app === 'antigravity'
+  const isDirectClient = app === 'antigravity' || app === 'dsh'
   if (
-    (!isAntigravity && !isCcSwitchApp(app)) ||
+    (!isDirectClient && !isCcSwitchApp(app)) ||
     !isCcSwitchModelId(model) ||
-    (isAntigravity && route !== null) ||
+    (isDirectClient && route !== null) ||
     (route !== null && (!isCcSwitchRoute(route) || route.app !== app || route.model !== model))
   ) {
     throw new Error('The selected model route does not match the new chat.')
@@ -71,6 +71,7 @@ export async function openModelRouteChat(
       current.groupId === source.groupId
     )
   }
+  const launchEffort = route ? route.effort : effort
   const result = launchAgentInNewTabWithOutcome({
     requestId: createNonSecureContextUuid(),
     requestedSurface: 'chat',
@@ -81,7 +82,7 @@ export async function openModelRouteChat(
     agent: app,
     sessionOptions: {
       model,
-      ...((effort ?? route?.effort) ? { effort: effort ?? route?.effort } : {})
+      ...(launchEffort ? { effort: launchEffort } : {})
     },
     ...(route ? { ccSwitchRoute: { ...route } } : {}),
     beforeSurfaceOpen: sourceUnchanged,

@@ -12,9 +12,11 @@ import {
 } from '../../shared/cc-switch/cc-switch-types'
 import { isTrustedUIRenderer } from '../ipc/ui'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { listCcSwitchProviders } from './cc-switch-provider'
+import {
+  listCcSwitchProvidersOffMain,
+  resolveCcSwitchCliRouteSelectionOffMain
+} from './cc-switch-route-worker-client'
 import { sameCcSwitchRouteSource, sessionCcSwitchSelection } from './cc-switch-session-policy'
-import { resolveCcSwitchCliRouteSelection } from './cc-switch-session-route'
 import { readCcSwitchNativeAccount, type CcSwitchAccountReaders } from './cc-switch-native-account'
 import { readCodexConfiguredEffort } from './cc-switch-codex-config'
 import { agentSessionAccountHomePath } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
@@ -73,7 +75,7 @@ export function registerCcSwitchHandlers(
     if (!isCcSwitchApp(app)) {
       throw new Error('Unknown CC Switch client.')
     }
-    return listCcSwitchProviders(app)
+    return listCcSwitchProvidersOffMain(app)
   })
   ipcMain.handle('ccSwitch:models', (event, input: unknown) => {
     assertMainFrame(event)
@@ -198,7 +200,7 @@ export function registerCcSwitchHandlers(
     if (raw.route && raw.route.app !== record.provider) {
       throw new Error('The selected CC Switch provider belongs to another CLI.')
     }
-    const selected = raw.route && resolveCcSwitchCliRouteSelection(raw.route)
+    const selected = raw.route && (await resolveCcSwitchCliRouteSelectionOffMain(raw.route))
     const binding = selected?.binding ?? null
     if (binding?.source === 'official' && !sameCcSwitchRouteSource(record.ccSwitch, binding)) {
       await host.deps.launchAccountHome?.({ ...record, ccSwitch: binding })

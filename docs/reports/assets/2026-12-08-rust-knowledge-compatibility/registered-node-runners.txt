@@ -1,0 +1,65 @@
+✔ browser and desktop finish a PKCE login across restarts with state, origin, single-use and logout enforcement (46.171084ms)
+✔ host claims require browser consent, the matching origin and host verifier; deny and cancel end the request (9.474333ms)
+✔ provider cancellation and unverified accounts settle the originating desktop flow with no Tavro code (2.766166ms)
+✔ a hosted invitation or bookmarked sign-in proves identity without issuing a desktop grant (1.725583ms)
+✔ sharing and the console prove their own service identity before receiving the signed-in profile (4.617834ms)
+✔ cloud token signing stays disabled until the service and a valid signing key are configured (6.682458ms)
+✔ relay tokens bind the public host key fingerprint, profile, organization and dedicated audience (10.523292ms)
+✔ Ed25519 proof covers the signed fields and account; expired or replayed proofs cannot mint (8.91975ms)
+✔ replacing a registered host key requires recent upstream sign-in regardless of exchange, refresh, or additional profiles (7.457959ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/dragonfly/codeproject/Tavro/cloud/apps/relay/src/authentication/stale-if-error-jwks.js' imported from /Users/dragonfly/codeproject/Tavro/cloud/apps/relay/src/authentication/relay-token-verifier.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/dragonfly/codeproject/Tavro/cloud/apps/relay/src/authentication/stale-if-error-jwks.js'
+}
+
+Node.js v24.22.3
+✖ cloud/apps/auth/test/consumer-interop.test.mjs (147.912417ms)
+✔ production rejects unsafe origins, ephemeral storage and incomplete cloud credentials before opening a database (2.867666ms)
+✔ each desktop code binds every PKCE exchange field and one verified upstream account (4.013042ms)
+✔ identity updates remove stale membership and preserve existing data on invalid upstream input (1.087167ms)
+✔ creating an independent profile requires both current tokens from the same family (1.1525ms)
+✔ rotation survives a lost response and restart; replay revokes only its family and secrets are hashed at rest (11.607209ms)
+✔ server approval is bound to a request, actual identity, and claim token; only one poll issues a PKCE code (2.001625ms)
+✔ a closed, denied, or expired server request cannot authorize a host (0.955333ms)
+✔ browser grants survive restart and only the intended handler can redeem each ticket once (6.682167ms)
+✔ a matching current or rotated token pair signs out after access expiry without affecting other sessions (1.328583ms)
+✔ upstream revocation invalidates console grants, refresh families, unclaimed approvals, and desktop codes only for that account (1.341834ms)
+✔ WorkOS pagination, org/user scope and effective roles determine the account organization summary (12.831667ms)
+✔ the roster includes only active members and scoped pending invitations and never exposes acceptance tokens (0.94ms)
+✔ admins only manage regular members and invitations inside their organization; custom/peer/owner roles stay protected (5.010208ms)
+✔ concurrent owner removals serialize and the party removed by the first write cannot act as an owner (0.37775ms)
+✔ the Tavro bundle ID preserves the legacy macOS executable UUID per architecture (0.613333ms)
+✔ Electron can resolve every Helper using the stable bundle name while display names stay Tavro (81.56125ms)
+✔ ordinary same-name bundles keep their original Helper layout (7.864625ms)
+✔ a malformed bundle fails instead of shipping a missing Helper (8.167041ms)
+✔ localizes every shipped macOS language without changing the encryption identity (72.263917ms)
+✔ every Tavro macOS release channel enables release signing policy (0.638334ms)
+✔ unrecognized, disabled, and unrecognized build flags do not enable release policy (0.132125ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 30
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 182.882917
+
+✖ failing tests:
+
+test at cloud/apps/auth/test/consumer-interop.test.mjs:1:1
+✖ cloud/apps/auth/test/consumer-interop.test.mjs (147.912417ms)
+  'test failed'

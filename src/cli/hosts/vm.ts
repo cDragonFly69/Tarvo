@@ -29,7 +29,7 @@ export const VM_HANDLERS: Record<string, CommandHandler> = {
     const shouldProvision = flags.get('provision') === true || flags.get('connect') === true
     const result = shouldProvision
       ? await doctorRecipeWithProvision(repoPath, recipeId)
-      : doctorRecipe(repoPath, recipeId)
+      : await doctorRecipe(repoPath, recipeId)
     if (json) {
       console.log(JSON.stringify(result, null, 2))
     } else {
@@ -41,8 +41,8 @@ export const VM_HANDLERS: Record<string, CommandHandler> = {
   }
 }
 
-function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
-  const yamlPath = getTavroYamlPath(repoPath) ?? join(repoPath, TAVRO_YAML_FILENAME)
+async function doctorRecipe(repoPath: string, recipeId: string): Promise<DoctorResult> {
+  const yamlPath = (await getTavroYamlPath(repoPath)) ?? join(repoPath, TAVRO_YAML_FILENAME)
   if (!existsSync(yamlPath)) {
     return {
       recipeId,
@@ -63,7 +63,9 @@ function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
   const parseCheck: EphemeralVmRecipeDoctorCheck = {
     id: 'tavro_yaml.parse',
     status: hooks ? 'pass' : 'fail',
-    message: hooks ? `${yamlPath} parsed successfully.` : `${yamlPath} has no supported Tavro config.`,
+    message: hooks
+      ? `${yamlPath} parsed successfully.`
+      : `${yamlPath} has no supported Tavro config.`,
     ...(hooks ? {} : { remediation: 'Add an environmentRecipes entry to tavro.yaml.' })
   }
   const result = doctorEphemeralVmRecipe({
@@ -117,7 +119,7 @@ async function doctorRecipeWithProvision(
   repoPath: string,
   recipeId: string
 ): Promise<DoctorResult> {
-  const baseline = doctorRecipe(repoPath, recipeId)
+  const baseline = await doctorRecipe(repoPath, recipeId)
   if (!baseline.ok) {
     return {
       ...baseline,
@@ -133,7 +135,7 @@ async function doctorRecipeWithProvision(
     }
   }
 
-  const recipe = loadRecipe(repoPath, recipeId)
+  const recipe = await loadRecipe(repoPath, recipeId)
   if (!recipe) {
     return baseline
   }
@@ -251,8 +253,8 @@ function buildProvisionFailureRemediation(stderr: string, stdout: string): strin
     : 'Check recipe stderr and ensure stdout contains the VM recipe result JSON.'
 }
 
-function loadRecipe(repoPath: string, recipeId: string): TavroVmRecipe | null {
-  const yamlPath = getTavroYamlPath(repoPath)
+async function loadRecipe(repoPath: string, recipeId: string): Promise<TavroVmRecipe | null> {
+  const yamlPath = await getTavroYamlPath(repoPath)
   const hooks = yamlPath ? parseTavroYaml(readTextFile(yamlPath)) : null
   return hooks?.environmentRecipes?.find((entry) => entry.id === recipeId) ?? null
 }

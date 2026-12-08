@@ -1,5 +1,7 @@
-import { chmodSync, existsSync } from 'node:fs'
+import { chmod } from 'node:fs/promises'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { assertHarnessBundle } from './dsh-purge-gate'
 
 /**
@@ -29,7 +31,7 @@ type DshPurgeCore = {
 }
 
 async function importCore(pkgRoot: string): Promise<DshPurgeCore> {
-  const url = new URL(`file://${path.join(pkgRoot, 'lib', 'core.js')}`).href
+  const url = pathToFileURL(path.join(pkgRoot, 'lib', 'core.js')).href
   const loaded: DshPurgeCore = await import(url)
   return loaded
 }
@@ -53,16 +55,13 @@ async function withDesktopInstall<T>(bundle: string, run: () => Promise<T>): Pro
  * 插件解包后会重写 runtime/cli/bin/dsh，但原子写不带模式位，重写完整条 CLI 变成 644。
  * Tavro 就是 spawn 这个 shim 的，丢了 +x 直接 EACCES —— 屏幕上报的是「无法启动聊天」。
  */
-function restoreLauncherMode(bundle: string): boolean {
+async function restoreLauncherMode(bundle: string): Promise<boolean> {
   const launcher = path.join(bundle, 'Contents', 'Resources', 'runtime', 'cli', 'bin', 'dsh')
-  if (!existsSync(launcher)) {
-    return true
-  }
   try {
-    chmodSync(launcher, 0o755)
+    await chmod(launcher, 0o755)
     return true
-  } catch {
-    return false
+  } catch (error) {
+    return isDefinitiveAbsence(error)
   }
 }
 
@@ -81,7 +80,7 @@ export async function applyDshPurgeToHarness(
   bundle: string,
   pkgRoot: string
 ): Promise<{ ok: true; output: string } | { ok: false; output: string }> {
-  assertHarnessBundle(
+  await assertHarnessBundle(
     path.join(bundle, 'Contents', 'Resources', 'app', 'dsh', 'node_modules', '@deepseek-ai')
   )
   const core = await importCore(pkgRoot)
@@ -92,14 +91,14 @@ export async function applyDshPurgeToHarness(
       return { ok: false, output: '解包后仍拿不到宿主根，未写入任何补丁。' }
     }
     // 解包结果必须还落在同一个 bundle，否则说明定位被别的树顶替了。
-    assertHarnessBundle(aiBase)
-    const launcherRestoredEarly = restoreLauncherMode(bundle)
+    await assertHarnessBundle(aiBase)
+    const launcherRestoredEarly = await restoreLauncherMode(bundle)
     await core.backupAll(aiBase)
     const report = await core.applyPatches(aiBase, core.ALL_PATCHES, {
       preserveClientBundles: false,
       forApply: true
     })
-    const launcherRestored = restoreLauncherMode(bundle) && launcherRestoredEarly
+    const launcherRestored = (await restoreLauncherMode(bundle)) && launcherRestoredEarly
     const blocking = report.filter(
       (row) => row.status === 'failed' || row.status === 'pattern_not_found'
     ).length
@@ -136,7 +135,7 @@ export async function revertDshPurgeOnHarness(
     'node_modules',
     '@deepseek-ai'
   )
-  assertHarnessBundle(aiBase)
+  await assertHarnessBundle(aiBase)
   const core = await importCore(pkgRoot)
   return withDesktopInstall(bundle, async () => {
     const result = await core.revertAll(aiBase)

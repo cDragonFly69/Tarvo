@@ -7,7 +7,7 @@ import {
   resolveTavroManagedCodexHomePath,
   syncSystemCodexResourcesIntoManagedHome
 } from '../../../codex/configuration/homes/codex-home-paths'
-import { syncSystemConfigIntoManagedCodexHome } from '../../../codex/configuration/settings/codex-config-mirror'
+import { syncSystemConfigIntoManagedCodexHomeOffMain } from '../../../codex/configuration/settings/codex-config-mirror-off-main'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { normalizeCodexRuntimeSelection } from '../../account-management/runtime-selection'
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
@@ -37,36 +37,42 @@ export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeRouting {
   }
 
   /** Prepare the launch home without waiting for background history bridging. */
-  prepareForCodexLaunch(
+  async prepareForCodexLaunch(
     target?: CodexAccountSelectionTarget,
     launchEnv?: NodeJS.ProcessEnv,
     options?: CodexHomeLaunchOptions
-  ): string | null {
+  ): Promise<string | null> {
     if (target?.runtime === 'wsl') {
-      const wslTarget = this.resolveWslDefaultTarget(target)
-      const homePath = this.getWslCodexHomePathForSelection(wslTarget)
-      this.startLegacyWslAuthDrain(wslTarget)
-      // No caller prepares a WSL launch synchronously; the async path awaits this sync.
-      void this.syncWslConfigAndGlobalInstructionsForLaunch(wslTarget, homePath)
-      void this.prepareWslAccountHistory(wslTarget, homePath)
+      return this.prepareForCodexLaunchAsync(target, launchEnv, options)
+    }
+    let expectedAccountId = normalizeCodexRuntimeSelection(this.store.getSettings()).host
+    const preparedHome = (homePath: string | null): string | null => {
+      if (normalizeCodexRuntimeSelection(this.store.getSettings()).host !== expectedAccountId) {
+        throw new ManagedCodexHomeTemporarilyUnavailableError(
+          'The selected Codex account changed during configuration preparation. Retry the launch.'
+        )
+      }
       return homePath
     }
     const selfContainedAccount = this.getSelfContainedManagedHostAccount()
     if (selfContainedAccount) {
-      const perAccountHome = this.prepareSelfContainedManagedHomeForLaunch(
+      const perAccountHome = await this.prepareSelfContainedManagedHomeForLaunch(
         selfContainedAccount,
         options?.unavailableManagedHomePath,
         options?.deferConfigSync
       )
       if (perAccountHome) {
-        return perAccountHome
+        return preparedHome(perAccountHome)
       }
+      // Only the proven-invalid account above may have been cleared while preparing.
+      expectedAccountId = null
+      preparedHome(null)
     }
     if (this.isHostSystemDefaultRealHomeSelected(launchEnv)) {
       // Null leaves CODEX_HOME uninjected; refresh the retired mirror only for retained panes.
       this.copyMirrorLoginIntoEmptySystemHome()
-      this.reconcileLegacySharedHomeForRetainedPanes()
-      return null
+      await this.reconcileLegacySharedHomeForRetainedPanes()
+      return preparedHome(null)
     }
     this.invalidateBackfillAfterManagedSystemDefaultLaunch(launchEnv)
     this.syncForCurrentSelection(target, launchEnv)
@@ -77,7 +83,7 @@ export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeRouting {
         systemHomePath: getSystemCodexHomePath()
       })
     } else {
-      syncSystemConfigIntoManagedCodexHome()
+      await syncSystemConfigIntoManagedCodexHomeOffMain()
     }
     // Keep large history scans off the launch path.
     if (
@@ -89,7 +95,7 @@ export abstract class CodexRuntimeHomeLaunch extends CodexRuntimeHomeRouting {
         resolveHostCodexSessionSourceHome(this.store.getSettings())
       )
     }
-    return this.getRuntimeHomePath()
+    return preparedHome(this.getRuntimeHomePath())
   }
 
   /** Resolve the launch home without side effects for catalog reads; null means real ~/.codex. */

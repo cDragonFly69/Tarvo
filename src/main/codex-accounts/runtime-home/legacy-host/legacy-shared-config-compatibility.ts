@@ -1,23 +1,23 @@
 import {
-  getTavroManagedCodexHomePath,
+  resolveTavroManagedCodexHomePath,
   getSystemCodexHomePath
 } from '../../../codex/configuration/homes/codex-home-paths'
-import { syncSystemConfigIntoLegacySharedCodexHome } from '../../../codex/configuration/settings/codex-config-mirror'
+import { syncSystemConfigIntoLegacySharedCodexHomeOffMain } from '../../../codex/configuration/settings/codex-config-mirror-off-main'
 
 type LegacySharedCodexConfigPaths = {
   sharedRuntimeHome: string
   systemCodexHome: string
 }
 
-export function syncLegacySharedCodexConfigForRetainedPanes(
+export async function syncLegacySharedCodexConfigForRetainedPanes(
   paths?: LegacySharedCodexConfigPaths
-): void {
+): Promise<void> {
   try {
     const resolvedPaths = paths ?? {
-      sharedRuntimeHome: getTavroManagedCodexHomePath(),
+      sharedRuntimeHome: resolveTavroManagedCodexHomePath(),
       systemCodexHome: getSystemCodexHomePath()
     }
-    syncSystemConfigIntoLegacySharedCodexHome({
+    await syncSystemConfigIntoLegacySharedCodexHomeOffMain({
       runtimeHomePath: resolvedPaths.sharedRuntimeHome,
       systemHomePath: resolvedPaths.systemCodexHome
     })

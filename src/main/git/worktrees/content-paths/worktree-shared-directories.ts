@@ -12,11 +12,13 @@ export const MAX_CONFIGURED_SHARED_DIRECTORIES_CACHE_ENTRIES = 512
 const SHARED_DIRECTORY_STAT_CONCURRENCY = 8
 const configuredSharedDirectoriesByRepoPath = new Map<
   string,
-  { directories: string[]; expiresAt: number }
+  { directories: Promise<string[]>; expiresAt: number }
 >()
 
 /** Return the cached readonly names; removal needs them before existence/ignore filtering drops shared links. */
-export function getConfiguredWorktreeSharedDirectories(repoPath: string): readonly string[] {
+export async function getConfiguredWorktreeSharedDirectories(
+  repoPath: string
+): Promise<readonly string[]> {
   const cached = configuredSharedDirectoriesByRepoPath.get(repoPath)
   const now = Date.now()
   if (cached && cached.expiresAt > now) {
@@ -24,7 +26,15 @@ export function getConfiguredWorktreeSharedDirectories(repoPath: string): readon
     configuredSharedDirectoriesByRepoPath.set(repoPath, cached)
     return cached.directories
   }
-  const configured = loadHooks(repoPath)?.worktree?.sharedDirectories ?? []
+  const configured = loadHooks(repoPath).then(
+    (hooks) => hooks?.worktree?.sharedDirectories ?? [],
+    (error: unknown) => {
+      if (configuredSharedDirectoriesByRepoPath.get(repoPath)?.directories === configured) {
+        configuredSharedDirectoriesByRepoPath.delete(repoPath)
+      }
+      throw error
+    }
+  )
   configuredSharedDirectoriesByRepoPath.set(repoPath, {
     directories: configured,
     expiresAt: now + CONFIGURED_SHARED_DIRECTORIES_CACHE_TTL_MS
@@ -42,9 +52,14 @@ export function getConfiguredWorktreeSharedDirectories(repoPath: string): readon
 }
 
 /** Configured link candidates; pair with findExistingWorktreeSymlinkPaths to preserve user-owned regular files. */
-export function getWorktreeSharedLinkPaths(repo: Pick<Repo, 'path' | 'symlinkPaths'>): string[] {
+export async function getWorktreeSharedLinkPaths(
+  repo: Pick<Repo, 'path' | 'symlinkPaths'>
+): Promise<string[]> {
   return Array.from(
-    new Set([...(repo.symlinkPaths ?? []), ...getConfiguredWorktreeSharedDirectories(repo.path)])
+    new Set([
+      ...(repo.symlinkPaths ?? []),
+      ...(await getConfiguredWorktreeSharedDirectories(repo.path))
+    ])
   )
 }
 
@@ -54,7 +69,7 @@ export async function resolveWorktreeSharedDirectories(
   options: GitRuntimeOptions = {}
 ): Promise<string[]> {
   try {
-    const configured = loadHooks(repoPath)?.worktree?.sharedDirectories ?? []
+    const configured = (await loadHooks(repoPath))?.worktree?.sharedDirectories ?? []
     if (configured.length === 0) {
       return []
     }

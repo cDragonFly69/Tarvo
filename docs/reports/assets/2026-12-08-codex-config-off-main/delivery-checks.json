@@ -1,0 +1,10 @@
+{
+  "reversePatch": true,
+  "diffWhitespace": true,
+  "initial-source-hashes.json": true,
+  "additional-initial-source-hashes.json": true,
+  "final-source-hashes.json": true,
+  "reportLinksExist": true,
+  "snapshotsIdentical": true,
+  "scopedImportAndBaselineAudit": true
+}

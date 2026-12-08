@@ -1,0 +1,46 @@
+//! Rust port of Tavro's attributed usage rollups (Apache-2.0).
+//! Includes Codex and Muse raw records; filesystem ownership remains with the desktop host.
+
+mod aggregation;
+mod claude_json;
+mod claude_record;
+mod claude_record_input;
+mod codex_delta;
+mod codex_json;
+mod codex_record;
+mod event;
+mod jsonl;
+mod metric;
+mod muse_record;
+mod opencode_record;
+mod opencode_schema;
+mod opencode_sqlite;
+mod provider_record;
+mod raw_record_input;
+mod usage_timestamp;
+
+pub use aggregation::{Aggregation, Projection, aggregate};
+pub use claude_record_input::parse_claude_records;
+pub use codex_record::{CodexContext, parse_codex_record};
+pub use event::Event;
+pub use jsonl::read_events;
+pub use metric::Provider;
+pub use muse_record::{MuseContext, parse_muse_record};
+pub use opencode_sqlite::aggregate_opencode_database;
+pub use raw_record_input::aggregate_raw_records;
+
+use thiserror::Error;
+
+#[derive(Debug, Error)]
+pub enum UsageError {
+    #[error("OpenCode SQLite read failed: {0}")]
+    Sqlite(#[from] rusqlite::Error),
+    #[error("usage input I/O failed: {0}")]
+    Io(#[from] std::io::Error),
+    #[error("usage line {line}: {message}")]
+    InvalidLine { line: usize, message: String },
+    #[error("invalid usage event: {0}")]
+    InvalidEvent(String),
+    #[error("cannot initialize Unicode ordering: {0}")]
+    Collation(String),
+}

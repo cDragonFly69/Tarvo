@@ -1,121 +1,48 @@
-import type {
-  ClaudeUsageAttributedTurn,
-  ClaudeUsageDailyAggregate,
-  ClaudeUsagePersistedFile,
-  ClaudeUsageSession,
-  ClaudeUsageTokenMaxima,
-  ClaudeUsageTokenTotals
-} from './types'
-import type { ClaudeUsageParsedSourceTurn, ClaudeUsageScanFile } from './transcript-record-parser'
+import type { ClaudeUsagePersistedFile } from './types'
+import type { ClaudeUsageScanFile } from './transcript-record-parser'
 import {
-  aggregateClaudeUsage,
-  finalizeClaudeSessions,
-  mergeClaudeDailyAggregates,
-  mergeClaudeSessions
-} from './usage-aggregation'
-import { attributeClaudeUsageTurns, type ClaudeUsageWorktreeRef } from './worktree-attribution'
-import {
-  createClaudeUsageTokenCheckpoint,
-  type ClaudeUsageTokenCorrection
-} from './transcript-token-checkpoint'
+  createClaudeUsageLocationResolver,
+  localDayFromTimestamp,
+  type ClaudeUsageWorktreeRef
+} from './worktree-attribution'
 import { buildClaudeUsageProjectionIntegrity } from './transcript-projection-integrity'
-import { addLongContext } from './claude-billable-tokens'
-import { longContextTurnTokens } from './claude-model-pricing'
+import { longContextThresholdTokens } from './claude-model-pricing'
+import { retainUsageEvent } from '../usage/reporting/range-query/usage-event-window'
+import type { RustClaudeProjectionContext } from './rust-claude-projection'
+import type { RustClaudeProjection } from './rust-claude-projection-output'
 
-/** Bump when projected rows need reparsing (v3: timestamped usage for rolling windows). */
+/** v3 remains compatible: the projection engine changed, the persisted semantics did not. */
 export const CLAUDE_USAGE_PROJECTION_VERSION = 3
 
-function maximaTotals(row: Readonly<ClaudeUsageTokenMaxima>): ClaudeUsageTokenTotals {
+function retainedSeed(
+  previous: ClaudeUsagePersistedFile | undefined,
+  now: number
+): RustClaudeProjection | null {
+  if (!previous) {
+    return null
+  }
+  const state = previous.parseResumeState
+  if (!state) {
+    throw new Error('Claude resumed projection requires a checkpoint.')
+  }
   return {
-    inputTokens: row[0],
-    outputTokens: row[1],
-    cacheReadTokens: row[2],
-    cacheWriteTokens: row[3],
-    cacheWrite1hTokens: row[4]
+    sessions: previous.sessions.map((session) =>
+      session.usageEvents
+        ? {
+            ...session,
+            usageEvents: session.usageEvents.filter((event) =>
+              retainUsageEvent(event.timestamp, now)
+            )
+          }
+        : session
+    ),
+    dailyAggregates: previous.dailyAggregates,
+    ownedDedupeKeys: previous.ownedDedupeKeys,
+    hasDeferredClaims: previous.hasDeferredClaims,
+    ownedTokenMaxima: state.ownedTokenMaxima,
+    projections: state.projections,
+    encounterOrder: state.encounterOrder
   }
-}
-
-function dailyKey(day: string, model: string | null, projectKey: string): string {
-  return [day, model ?? 'unknown', projectKey].join('::')
-}
-
-function applyTokenCorrection(
-  correction: ClaudeUsageTokenCorrection,
-  sessions: Map<string, ClaudeUsageSession>,
-  daily: Map<string, ClaudeUsageDailyAggregate>
-): void {
-  const { previous, updated, projection } = correction
-  if (!projection) {
-    return
-  }
-  const session = sessions.get(projection.sessionId)
-  const location = session?.locationBreakdown.find(
-    (entry) => entry.locationKey === projection.projectKey
-  )
-  const aggregate = daily.get(dailyKey(projection.day, projection.model, projection.projectKey))
-  if (!session || !location || !aggregate) {
-    throw new Error('Claude usage checkpoint does not match its cached projection.')
-  }
-  const event = session.usageEvents?.find((entry) => entry.dedupeKey === correction.dedupeKey)
-  if (event) {
-    Object.assign(event, maximaTotals(updated))
-  }
-  const input = updated[0] - previous[0]
-  const output = updated[1] - previous[1]
-  const read = updated[2] - previous[2]
-  const write = updated[3] - previous[3]
-  const write1h = updated[4] - previous[4]
-  session.totalInputTokens += input
-  session.totalOutputTokens += output
-  session.totalCacheReadTokens += read
-  session.totalCacheWriteTokens += write
-  session.totalCacheWrite1hTokens += write1h
-  // A growing turn can cross the long-context threshold, moving its whole share at once.
-  const previousLong = longContextTurnTokens(projection.model, maximaTotals(previous))
-  const updatedLong = longContextTurnTokens(projection.model, maximaTotals(updated))
-  for (const target of [location, aggregate]) {
-    target.inputTokens += input
-    target.outputTokens += output
-    target.cacheReadTokens += read
-    target.cacheWriteTokens += write
-    target.cacheWrite1hTokens += write1h
-    addLongContext(target, previousLong, -1)
-    addLongContext(target, updatedLong)
-  }
-  aggregate.zeroCacheReadTurnCount += Number(updated[2] === 0) - Number(previous[2] === 0)
-}
-
-function retainEncounterOrder(
-  order: Map<string, string[]>,
-  turns: ClaudeUsageAttributedTurn[]
-): void {
-  for (const turn of turns) {
-    const locations = order.get(turn.sessionId)
-    if (!locations) {
-      order.set(turn.sessionId, [turn.projectKey])
-    } else if (!locations.includes(turn.projectKey)) {
-      locations.push(turn.projectKey)
-    }
-  }
-}
-
-function restoreEncounterOrder(
-  sessions: Map<string, ClaudeUsageSession>,
-  order: Map<string, string[]>
-): Map<string, ClaudeUsageSession> {
-  const ordered = new Map<string, ClaudeUsageSession>()
-  for (const [sessionId, locations] of order) {
-    const session = sessions.get(sessionId)
-    if (!session) {
-      continue
-    }
-    const locationIndex = new Map(locations.map((key, index) => [key, index]))
-    session.locationBreakdown.sort(
-      (a, b) => (locationIndex.get(a.locationKey) ?? 0) - (locationIndex.get(b.locationKey) ?? 0)
-    )
-    ordered.set(sessionId, session)
-  }
-  return ordered
 }
 
 export async function projectClaudeUsageScanFile(
@@ -124,79 +51,59 @@ export async function projectClaudeUsageScanFile(
   claimKey: (key: string) => boolean,
   previous?: ClaudeUsagePersistedFile
 ): Promise<ClaudeUsagePersistedFile> {
-  const retained = read.resumed ? previous : undefined
-  const sessions = new Map<string, ClaudeUsageSession>()
-  const daily = new Map<string, ClaudeUsageDailyAggregate>()
-  mergeClaudeSessions(sessions, retained?.sessions ?? [])
-  mergeClaudeDailyAggregates(daily, retained?.dailyAggregates ?? [])
-  const owned = createClaudeUsageTokenCheckpoint(retained)
-  const order = new Map(
-    retained?.parseResumeState?.encounterOrder.map((entry) => [
-      entry.sessionId,
-      [...entry.projectKeys]
-    ]) ?? []
-  )
-  let hasDeferredClaims = retained?.hasDeferredClaims ?? false
-  const newTurns: ClaudeUsageParsedSourceTurn[] = []
-  for (const turn of read.turns) {
-    if (turn.dedupeKey && !claimKey(turn.dedupeKey)) {
-      hasDeferredClaims = true
-      continue
+  try {
+    const now = Date.now()
+    const retained = retainedSeed(read.resumed ? previous : undefined, now)
+    const resolveLocation = createClaudeUsageLocationResolver(worktreeLookup)
+    const locations: RustClaudeProjectionContext['locations'] = []
+    for (const cwd of read.input.cwds) {
+      const location = await resolveLocation(cwd)
+      locations.push([
+        cwd,
+        location.projectKey,
+        location.projectLabel,
+        location.repoId,
+        location.worktreeId
+      ])
     }
-    if (turn.dedupeKey && owned.find(turn.dedupeKey)) {
-      const correction = owned.increase(turn.dedupeKey, turn)
-      if (correction) {
-        applyTokenCorrection(correction, sessions, daily)
-      }
-    } else {
-      newTurns.push(turn)
+    const models = new Set([
+      ...read.input.models,
+      ...(retained?.projections.map((route) => route.model) ?? [])
+    ])
+    const result = await read.projection.project({
+      previous: retained,
+      claimed: read.input.keys.map(claimKey),
+      timestamps: read.input.timestamps.map((timestamp) => [
+        timestamp,
+        localDayFromTimestamp(timestamp),
+        retainUsageEvent(timestamp, now)
+      ]),
+      locations,
+      thresholds: [...models].map((model) => [model, longContextThresholdTokens(model)])
+    })
+    const projected: ClaudeUsagePersistedFile = {
+      ...read.processedFile,
+      sessions: result.sessions,
+      dailyAggregates: result.dailyAggregates,
+      ownedDedupeKeys: result.ownedDedupeKeys,
+      hasDeferredClaims: result.hasDeferredClaims,
+      projectionVersion: CLAUDE_USAGE_PROJECTION_VERSION,
+      parseResumeState: read.checkpoint
+        ? {
+            ...read.checkpoint,
+            lineCount: read.committedLineCount,
+            ownedTokenMaxima: result.ownedTokenMaxima,
+            projections: result.projections,
+            encounterOrder: result.encounterOrder
+          }
+        : null
     }
-  }
-  const attributed = await attributeClaudeUsageTurns(newTurns, worktreeLookup)
-  let attributedIndex = 0
-  for (const turn of newTurns) {
-    const attribution = Number.isNaN(new Date(turn.timestamp).getTime())
-      ? undefined
-      : attributed[attributedIndex++]
-    if (turn.dedupeKey) {
-      owned.append(
-        turn.dedupeKey,
-        turn,
-        attribution
-          ? {
-              sessionId: attribution.sessionId,
-              day: attribution.day,
-              model: attribution.model,
-              projectKey: attribution.projectKey
-            }
-          : null
-      )
+    if (projected.parseResumeState) {
+      projected.parseResumeState.projectionIntegrity =
+        buildClaudeUsageProjectionIntegrity(projected)
     }
+    return projected
+  } finally {
+    await read.projection.abort()
   }
-  const appended = aggregateClaudeUsage(attributed)
-  mergeClaudeSessions(sessions, appended.sessions)
-  mergeClaudeDailyAggregates(daily, appended.dailyAggregates)
-  retainEncounterOrder(order, attributed)
-  const projected: ClaudeUsagePersistedFile = {
-    ...read.processedFile,
-    sessions: finalizeClaudeSessions(restoreEncounterOrder(sessions, order)),
-    dailyAggregates: [...daily.values()].sort((a, b) =>
-      a.day === b.day ? a.projectLabel.localeCompare(b.projectLabel) : a.day.localeCompare(b.day)
-    ),
-    ownedDedupeKeys: owned.ownedDedupeKeys,
-    hasDeferredClaims,
-    projectionVersion: CLAUDE_USAGE_PROJECTION_VERSION,
-    parseResumeState: read.checkpoint
-      ? {
-          ...read.checkpoint,
-          lineCount: read.committedLineCount,
-          ...owned.finish(),
-          encounterOrder: [...order].map(([sessionId, projectKeys]) => ({ sessionId, projectKeys }))
-        }
-      : null
-  }
-  if (projected.parseResumeState) {
-    projected.parseResumeState.projectionIntegrity = buildClaudeUsageProjectionIntegrity(projected)
-  }
-  return projected
 }

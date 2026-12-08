@@ -11,14 +11,18 @@ import {
   type TranslationProviderOption,
   type TranslationResult
 } from '../../../shared/tavro-tools/chat-translation-contract'
-import { listCcSwitchProviders, resolveCcSwitchProvider } from '../../cc-switch/cc-switch-provider'
+import {
+  listCcSwitchProvidersOffMain,
+  resolveCcSwitchProviderOffMain
+} from '../../cc-switch/cc-switch-route-worker-client'
 import { isTrustedUIRenderer, sendToTrustedUIRenderer } from '../../ipc/ui'
 import { getMainHttpClient } from '../../network/http-client'
 import { openToolDatabase } from '../tavro-tool-db'
 import { ChatTranslationService } from './chat-translation-service'
 import { readCompletedTranslationReply } from './translation-journal-read'
 import { translationProtocolForCcSwitch } from './translation-cc-switch-protocol'
-import { TranslationStore } from './translation-store'
+import { TranslationStore, TRANSLATION_SCHEMA } from './translation-store'
+import { assertTavroToolAdmission, registerTavroToolShutdown } from '../tavro-tool-shutdown'
 
 const flagRequest = lazyZodSchema(() =>
   z.strictObject({
@@ -32,6 +36,7 @@ function handle(
   invoke: (event: IpcMainInvokeEvent, args: unknown) => unknown
 ): void {
   ipcMain.handle(`nativeChatTranslation:${channel}`, (event, args) => {
+    assertTavroToolAdmission()
     if (!isTrustedUIRenderer(event.sender) || event.senderFrame !== event.sender.mainFrame) {
       throw new Error('翻译仅在 Tavro 桌面聊天中可用。')
     }
@@ -41,35 +46,47 @@ function handle(
 
 export function registerNativeChatTranslationHandlers(profileDirectory: string): void {
   let opening: Promise<ChatTranslationService> | undefined
+  let closeDatabase: (() => Promise<void>) | undefined
   const service = () =>
-    (opening ??= openToolDatabase(profileDirectory, 'chat-translation.sqlite')
-      .then(
-        ({ db }) =>
-          new ChatTranslationService(new TranslationStore(db), {
-            fetch: (url, options) => getMainHttpClient().fetch(url, options),
-            resolveCcSwitch: (source) => {
-              const provider = resolveCcSwitchProvider({
-                app: source.app,
-                providerId: source.id,
-                model: source.model
-              })
-              return {
-                baseUrl: provider.baseURL,
-                model: provider.model,
-                key: provider.key,
-                protocol: translationProtocolForCcSwitch(provider.baseURL, provider.protocol),
-                bearer: provider.bearer
-              }
+    (opening ??= Promise.resolve(
+      openToolDatabase(profileDirectory, 'chat-translation.sqlite', TRANSLATION_SCHEMA)
+    )
+      .then(({ db }) => {
+        closeDatabase = () => db.close()
+        return new ChatTranslationService(new TranslationStore(db), {
+          fetch: (url, options) => getMainHttpClient().fetch(url, options),
+          resolveCcSwitch: async (source) => {
+            const provider = await resolveCcSwitchProviderOffMain({
+              app: source.app,
+              providerId: source.id,
+              model: source.model
+            })
+            return {
+              baseUrl: provider.baseURL,
+              model: provider.model,
+              key: provider.key,
+              protocol: translationProtocolForCcSwitch(provider.baseURL, provider.protocol),
+              bearer: provider.bearer
             }
-          })
-      )
+          }
+        })
+      })
       .catch((error: unknown) => {
         opening = undefined
         throw error
       }))
 
-  const publish = (translation: ChatTranslationService) => {
-    const state = translation.storage.state()
+  registerTavroToolShutdown('translation', async () => {
+    const translation = await opening
+    try {
+      await translation?.shutdown()
+    } finally {
+      await closeDatabase?.()
+    }
+  })
+
+  const publish = async (translation: ChatTranslationService) => {
+    const state = await translation.storage.state()
     sendToTrustedUIRenderer('nativeChatTranslation:changed', state)
     return state
   }
@@ -87,12 +104,12 @@ export function registerNativeChatTranslationHandlers(profileDirectory: string):
   handle('setFlag', async (_event, raw) => {
     const { direction, enabled } = flagRequest.parse(raw)
     const translation = await service()
-    translation.setFlags({ ...translation.storage.flags(), [direction]: enabled })
+    await translation.setFlag(direction, enabled)
     return publish(translation)
   })
-  handle('providers', (_event, raw): TranslationProviderOption[] => {
+  handle('providers', async (_event, raw): Promise<TranslationProviderOption[]> => {
     const app = z.enum(['codex', 'claude']).parse(raw)
-    return listCcSwitchProviders(app, undefined, 'client')
+    return (await listCcSwitchProvidersOffMain(app, 'client'))
       .filter(({ authentication }) => authentication !== 'official')
       .map(({ id, name, models, unavailableReason }) => ({
         app,
@@ -104,12 +121,12 @@ export function registerNativeChatTranslationHandlers(profileDirectory: string):
   })
   handle('saveProfile', async (_event, raw) => {
     const translation = await service()
-    translation.saveProfile(translationProfileInput.parse(raw))
+    await translation.saveProfile(translationProfileInput.parse(raw))
     return publish(translation)
   })
   handle('selectSource', async (_event, raw) => {
     const translation = await service()
-    translation.selectSource(translationSource.nullable().parse(raw))
+    await translation.selectSource(translationSource.nullable().parse(raw))
     return publish(translation)
   })
   handle('outgoing', async (event, raw) => {
@@ -123,7 +140,7 @@ export function registerNativeChatTranslationHandlers(profileDirectory: string):
   handle('incoming', async (event, raw): Promise<TranslationResult> => {
     const input = incomingTranslationRequest.parse(raw)
     const translation = await service()
-    if (!translation.storage.flags().incoming) {
+    if (!(await translation.storage.flags()).incoming) {
       return { state: 'skipped' }
     }
     const text = await readCompletedTranslationReply(input)

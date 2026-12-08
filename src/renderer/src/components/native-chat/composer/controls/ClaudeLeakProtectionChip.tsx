@@ -9,6 +9,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
 import { toast } from 'sonner'
+import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 
 type ProtectionPreset = 'auto' | 'strict'
 
@@ -35,6 +37,7 @@ function needsModeMigration(status: ManagedNetworkStatus): boolean {
 }
 
 export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
+  const t = useTranslate()
   const api = window.api?.settings?.managedNetwork
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState<ManagedNetworkStatus | null>(null)
@@ -50,15 +53,17 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
     }
     setChecking(true)
     setError(null)
-    try {
+    return (async () => {
       const [nextStatus, nextHealth] = await Promise.all([api.get(), api.healthCheck()])
       setStatus(nextStatus)
       setHealth(nextHealth)
-    } catch (cause: unknown) {
-      setError(cause instanceof Error ? cause.message : String(cause))
-    } finally {
-      setChecking(false)
-    }
+    })()
+      .catch((cause: unknown) => {
+        setError(cause instanceof Error ? cause.message : String(cause))
+      })
+      .finally(() => {
+        setChecking(false)
+      })
   }, [api])
 
   useEffect(() => {
@@ -86,7 +91,12 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
       })
       .then((next) => {
         setStatus(next)
-        toast('已恢复 Claude 代理：直连会让需要代理的来源连不上')
+        toast(
+          translate(
+            'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.bc571fbc96',
+            'Claude proxy restored: direct connections cannot reach sources that require a proxy'
+          )
+        )
       })
       .catch((cause: unknown) => {
         setError(cause instanceof Error ? cause.message : String(cause))
@@ -114,7 +124,7 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
     }
     setSaving(true)
     setError(null)
-    try {
+    return (async () => {
       const detectedUrl =
         status.settings.proxyUrl ||
         status.settings.claudeProxy.url ||
@@ -147,13 +157,15 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
       setStatus(saved)
       const nextHealth = await api.healthCheck()
       setHealth(nextHealth)
-    } catch (cause: unknown) {
-      const msg = cause instanceof Error ? cause.message : String(cause)
-      setError(msg)
-      toast.error(msg)
-    } finally {
-      setSaving(false)
-    }
+    })()
+      .catch((cause: unknown) => {
+        const msg = cause instanceof Error ? cause.message : String(cause)
+        setError(msg)
+        toast.error(msg)
+      })
+      .finally(() => {
+        setSaving(false)
+      })
   }
 
   const openNetworkSettings = (): void => {
@@ -180,7 +192,10 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
           size="xs"
           variant="secondary"
           className={cn('gap-1', proxyError ? 'text-destructive' : 'text-status-success-text')}
-          aria-label="Claude 防泄漏保护"
+          aria-label={t(
+            'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.adeb7ce41c',
+            'Claude leak protection'
+          )}
         >
           {proxyError ? (
             <ShieldAlert className="size-3.5" aria-hidden />
@@ -198,14 +213,29 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
       >
         <div className="flex items-center justify-between gap-2">
           <div>
-            <p className="font-medium text-foreground">Claude 防泄漏保护</p>
+            <p className="font-medium text-foreground">
+              {t(
+                'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.adeb7ce41c',
+                'Claude leak protection'
+              )}
+            </p>
             <p className="text-2xs text-muted-foreground">
               {health?.resolvedProxy
-                ? `上游代理：${health.resolvedProxy}`
-                : '未检测到可用上游代理（已阻断直连）'}
+                ? t(
+                    'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.8d6ef063f3',
+                    'Upstream proxy: {{value0}}',
+                    { value0: health.resolvedProxy }
+                  )
+                : t(
+                    'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.22236460a6',
+                    'No upstream proxy detected (direct connections blocked)'
+                  )}
             </p>
             <p className="mt-0.5 text-2xs text-muted-foreground/80">
-              两档都让 Claude 走代理；需要彻底直连请到 设置 → 高级 → 网络。
+              {t(
+                'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.99b5b38be7',
+                'Both modes route Claude through a proxy. For direct connections, open Settings → Advanced → Network.'
+              )}
             </p>
           </div>
           <Button
@@ -213,7 +243,10 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
             variant="ghost"
             size="icon-xs"
             disabled={checking}
-            aria-label="重新体检"
+            aria-label={t(
+              'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.4d41381170',
+              'Check again'
+            )}
             onClick={() => void load()}
           >
             <RefreshCw className={cn('size-3.5', checking && 'animate-spin')} />
@@ -246,7 +279,10 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
 
         {restartNeeded && (
           <p className="rounded-md bg-muted/60 px-2 py-1.5 text-2xs text-muted-foreground">
-            全局严格模式切换后需重启 Tavro 以更新 Chromium 进程级 DNS／QUIC 参数。
+            {t(
+              'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.4eb4621e14',
+              'Restart Tavro after changing global strict mode to update Chromium DNS and QUIC settings.'
+            )}
           </p>
         )}
 
@@ -286,7 +322,10 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
                       type="button"
                       variant="ghost"
                       size="icon-xs"
-                      aria-label="复制修复命令"
+                      aria-label={t(
+                        'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.74cf266bd6',
+                        'Copy repair command'
+                      )}
                       onClick={() => copyFix(item.id, item.fixCommand!)}
                     >
                       {copiedId === item.id ? (
@@ -303,10 +342,18 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
         )}
 
         <div className="flex items-center justify-between border-t border-border pt-2">
-          <span className="text-2xs text-muted-foreground">局域网 Kernex 自动直连</span>
+          <span className="text-2xs text-muted-foreground">
+            {t(
+              'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.269c712219',
+              'Connect directly to local Kernex'
+            )}
+          </span>
           <Button type="button" variant="ghost" size="xs" onClick={openNetworkSettings}>
             <Settings2 className="size-3.5" aria-hidden />
-            网络设置
+            {t(
+              'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.656471851f',
+              'Network settings'
+            )}
           </Button>
         </div>
       </PopoverContent>

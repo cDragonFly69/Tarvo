@@ -1,0 +1,1321 @@
+diff --git a/src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts b/src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts
+--- a/src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts
++++ b/src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts
+@@ -20,7 +20,10 @@
+ 
+ // The linked marker is read second: a share pass renames the first into it, never back, so a
+ // rename landing between the two reads still finds one of them.
+-function readMarker(home: string): { isFile: boolean; contents: string } {
++export function readHostCodexManagedHomeMarker(home: string): {
++  isFile: boolean
++  contents: string
++} {
+   for (const name of [MANAGED_HOME_MARKER, LINKED_MANAGED_HOME_MARKER]) {
+     const path = join(home, name)
+     try {
+@@ -35,22 +38,6 @@
+   throw new Error('unreachable')
+ }
+ 
+-/** Classifies an already-authorized mirror target; this does not authorize access to a home. */
+-export function hasCodexManagedAccountMarker(home: string): boolean {
+-  try {
+-    const marker = readMarker(home)
+-    if (!marker.isFile || !marker.contents.trim()) {
+-      throw new Error('Managed Codex home ownership marker is invalid.')
+-    }
+-    return true
+-  } catch (error) {
+-    if (isDefinitiveAbsence(error)) {
+-      return false
+-    }
+-    throw error
+-  }
+-}
+-
+ /** Only `untrusted` may clear selection; `indeterminate` must refuse use without erasing state. */
+ export type HostCodexManagedHomeVerdict =
+   | { kind: 'owned'; homePath: string }
+@@ -170,7 +157,7 @@
+   let markerIsRegularFile: boolean
+   let markerContents: string
+   try {
+-    const marker = readMarker(canonicalCandidate)
++    const marker = readHostCodexManagedHomeMarker(canonicalCandidate)
+     markerIsRegularFile = marker.isFile
+     markerContents = marker.contents
+   } catch (error) {
+diff --git a/src/main/codex/configuration/settings/codex-config-runtime-owned-values.ts b/src/main/codex/configuration/settings/codex-config-runtime-owned-values.ts
+--- a/src/main/codex/configuration/settings/codex-config-runtime-owned-values.ts
++++ b/src/main/codex/configuration/settings/codex-config-runtime-owned-values.ts
+@@ -6,8 +6,25 @@
+   applyCodexSharedSqliteHome,
+   readCodexSharedSqliteHome
+ } from '../toml/config-toml-shared-sqlite-home'
+-import { hasCodexManagedAccountMarker } from '../../../codex-accounts/managed-homes/host-codex-managed-home-ownership'
++import { readHostCodexManagedHomeMarker } from '../../../codex-accounts/managed-homes/host-codex-managed-home-ownership'
++import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
+ import { applyManagedCodexOAuthConfig } from './codex-managed-oauth-config'
++
++/** Classifies an already-authorized mirror target on the config worker; never grants access. */
++export function hasCodexManagedAccountMarker(home: string): boolean {
++  try {
++    const marker = readHostCodexManagedHomeMarker(home)
++    if (!marker.isFile || !marker.contents.trim()) {
++      throw new Error('Managed Codex home ownership marker is invalid.')
++    }
++    return true
++  } catch (error) {
++    if (isDefinitiveAbsence(error)) {
++      return false
++    }
++    throw error
++  }
++}
+ 
+ /**
+  * Values the managed home owns: never mirrored from, or promoted to, the user's own config.
+diff --git a/src/main/codex/configuration/settings/config-settings-promotion.ts b/src/main/codex/configuration/settings/config-settings-promotion.ts
+--- a/src/main/codex/configuration/settings/config-settings-promotion.ts
++++ b/src/main/codex/configuration/settings/config-settings-promotion.ts
+@@ -33,7 +33,7 @@
+   startCodexNativeSourceCheck
+ } from './codex-native-source-check'
+ import { migrateGuestCarryForward } from './codex-config-guest-carry-forward'
+-import { hasCodexManagedAccountMarker } from '../../../codex-accounts/managed-homes/host-codex-managed-home-ownership'
++import { hasCodexManagedAccountMarker } from './codex-config-runtime-owned-values'
+ 
+ export type CodexSettingsBaselineSnapshotOptions = {
+   conflicts?: ReadonlyMap<string, CodexSettingsConflict>
+diff --git a/src/main/codex/hooks/installation/codex-hook-pass-worker.ts b/src/main/codex/hooks/installation/codex-hook-pass-worker.ts
+--- a/src/main/codex/hooks/installation/codex-hook-pass-worker.ts
++++ b/src/main/codex/hooks/installation/codex-hook-pass-worker.ts
+@@ -8,7 +8,11 @@
+ import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
+ import { getCodexSettingsBaselinePath } from '../../configuration/settings/config-settings-baseline'
+ import type { CodexSettingsPromotionHomes } from '../../configuration/settings/config-settings-promotion'
+-import { syncSystemConfigIntoManagedCodexHome } from '../../configuration/settings/codex-config-mirror'
++import {
++  ensureCodexDaemonSocketGuard,
++  syncSystemConfigIntoLegacySharedCodexHome,
++  syncSystemConfigIntoManagedCodexHome
++} from '../../configuration/settings/codex-config-mirror'
+ import type { CodexHookHashes } from '../../trust/hooks/codex-hook-trust-derivation'
+ import { getProvenancePath } from '../../trust/hooks/hook-trust-promotion'
+ import { getConfigPath } from '../definitions/codex-hook-definition'
+@@ -23,8 +27,10 @@
+   | { mode: 'install'; runtimeHomePath: string; hashes: CodexHookHashes }
+   | { mode: 'refresh'; runtimeHomePath: string }
+   | { mode: 'strip'; runtimeHomePath: string; codexHashes: CodexHookHashes[] }
+-  /** Recovery after a worker death: only the owed config mirror; the hook pass is never replayed. */
++  /** Config-only preparation, including recovery after a worker death. */
+   | { mode: 'mirror'; runtimeHomePath: string }
++  | { mode: 'legacyMirror'; runtimeHomePath: string; systemHomePath: string }
++  | { mode: 'daemonGuard'; runtimeHomePath: string }
+ 
+ export type CodexHookPassWorkerRequest = CodexHookPassRequest & {
+   /** The launch's owed config mirror, run first as the main thread used to. */
+@@ -52,10 +58,14 @@
+ }
+ 
+ function guardedPaths(request: CodexHookPassWorkerRequest): string[] {
+-  const homes = new Set([request.runtimeHomePath, getSystemCodexHomePath()])
++  const homes = new Set([request.runtimeHomePath])
+   if (request.configMirror) {
+     homes.add(request.configMirror.runtimeHomePath)
+     homes.add(request.configMirror.systemHomePath)
++  } else if (request.mode === 'legacyMirror') {
++    homes.add(request.systemHomePath)
++  } else if (request.mode !== 'daemonGuard' && request.mode !== 'mirror') {
++    homes.add(getSystemCodexHomePath())
+   }
+   const paths: string[] = []
+   for (const home of homes) {
+@@ -95,6 +105,12 @@
+       return writeCodexOffStripEffects(request.runtimeHomePath, request.codexHashes)
+     case 'mirror':
+       return { kind: 'written', complete: false }
++    case 'legacyMirror':
++      syncSystemConfigIntoLegacySharedCodexHome(request)
++      return { kind: 'written', complete: true }
++    case 'daemonGuard':
++      ensureCodexDaemonSocketGuard(request.runtimeHomePath)
++      return { kind: 'written', complete: true }
+   }
+ }
+ 
+@@ -112,8 +128,8 @@
+     }
+   }
+   return {
+-    // A mirror stopped by the conflict is left owed, so main runs it once rather than failing the launch.
+-    config: last.config && 'value' in last.config ? last.config : undefined,
++    // Exhausted retries must never make a conflicted mirror reusable.
++    config: request.configMirror ? { value: false } : undefined,
+     effects: {
+       kind: 'status',
+       status: {
+diff --git a/src/main/codex/configuration/settings/codex-config-mirror-off-main.ts b/src/main/codex/configuration/settings/codex-config-mirror-off-main.ts
+--- /dev/null
++++ b/src/main/codex/configuration/settings/codex-config-mirror-off-main.ts
+@@ -0,0 +1,80 @@
++import { join } from 'node:path'
++import {
++  adoptFileObservation,
++  captureFileObservation
++} from '../../../filesystem/file-content-observation'
++import { runExclusivelyForCodexTrustConfig } from '../../trust/toml/codex-trust-config-mutation-queue'
++import { runCodexHookPassOnTrustWorker } from '../../trust/project-trust/codex-project-trust-worker-client'
++import type { CodexHookPassRequest } from '../../hooks/installation/codex-hook-pass-worker'
++import { getSystemCodexHomePath, resolveTavroManagedCodexHomePath } from '../homes/codex-home-paths'
++import type { CodexSettingsPromotionHomes } from './config-settings-promotion'
++
++function defaultHomes(): CodexSettingsPromotionHomes {
++  return {
++    runtimeHomePath: resolveTavroManagedCodexHomePath(),
++    systemHomePath: getSystemCodexHomePath()
++  }
++}
++
++async function runConfigPass(
++  pass: CodexHookPassRequest,
++  systemHomePath: string,
++  configMirror: CodexSettingsPromotionHomes | null
++): Promise<boolean> {
++  // Reentrant lanes keep launch preparation's runtime-before-system ownership across awaits.
++  return runExclusivelyForCodexTrustConfig(join(pass.runtimeHomePath, 'config.toml'), () =>
++    runExclusivelyForCodexTrustConfig(join(systemHomePath, 'config.toml'), async () => {
++      let result
++      try {
++        result = await runCodexHookPassOnTrustWorker({
++          ...pass,
++          configMirror,
++          observation: captureFileObservation()
++        })
++      } catch (error) {
++        adoptFileObservation({ matches: false, files: [] })
++        throw error
++      }
++      adoptFileObservation(result.observation ?? { matches: false, files: [] })
++      if (result.config && 'error' in result.config) {
++        throw result.config.error
++      }
++      if (result.effectsError) {
++        throw result.effectsError
++      }
++      if (result.effects?.kind === 'status') {
++        throw new Error(result.effects.status.detail ?? 'Codex config preparation failed')
++      }
++      if (pass.mode === 'mirror') {
++        if (!result.config) {
++          throw new Error('Codex config worker returned no mirror result')
++        }
++        return result.config.value
++      }
++      if (result.effects?.kind !== 'written') {
++        throw new Error('Codex config worker returned no preparation result')
++      }
++      return result.effects.complete
++    })
++  )
++}
++
++export function syncSystemConfigIntoManagedCodexHomeOffMain(
++  homes: CodexSettingsPromotionHomes = defaultHomes()
++): Promise<boolean> {
++  return runConfigPass(
++    { mode: 'mirror', runtimeHomePath: homes.runtimeHomePath },
++    homes.systemHomePath,
++    homes
++  )
++}
++
++export async function syncSystemConfigIntoLegacySharedCodexHomeOffMain(
++  homes: CodexSettingsPromotionHomes = defaultHomes()
++): Promise<void> {
++  await runConfigPass({ mode: 'legacyMirror', ...homes }, homes.systemHomePath, null)
++}
++
++export async function ensureCodexDaemonSocketGuardOffMain(runtimeHomePath: string): Promise<void> {
++  await runConfigPass({ mode: 'daemonGuard', runtimeHomePath }, getSystemCodexHomePath(), null)
++}
+diff --git a/src/main/codex-accounts/managed-homes/codex-config-mirror.ts b/src/main/codex-accounts/managed-homes/codex-config-mirror.ts
+--- a/src/main/codex-accounts/managed-homes/codex-config-mirror.ts
++++ b/src/main/codex-accounts/managed-homes/codex-config-mirror.ts
+@@ -1,13 +1,14 @@
+-import { existsSync, readFileSync } from 'node:fs'
++import { readFileSync } from 'node:fs'
++import { stat } from 'node:fs/promises'
+ import { homedir } from 'node:os'
+ import { join } from 'node:path'
+ import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+ import { createIntegrationStateFileCache } from '../../credentials/integration-state-file-cache'
+ import { parseWslUncPath, toLinuxPath } from '../../../shared/file-access/wsl-paths'
+ import {
+-  ensureCodexDaemonSocketGuard,
+-  syncSystemConfigIntoManagedCodexHome
+-} from '../../codex/configuration/settings/codex-config-mirror'
++  ensureCodexDaemonSocketGuardOffMain,
++  syncSystemConfigIntoManagedCodexHomeOffMain
++} from '../../codex/configuration/settings/codex-config-mirror-off-main'
+ import { readCodexTopLevelModelProvider } from '../../codex/structured/launch/codex-model-provider-config'
+ import type { Store } from '../../persistence/loading-store/store'
+ import type { CodexManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
+@@ -87,14 +88,7 @@
+         }
+         continue
+       }
+-      try {
+-        const synced = this.syncIntoManagedHome(account.managedHomePath, account.id)
+-        if (synced) {
+-          pending.push(synced.catch(warn))
+-        }
+-      } catch (error) {
+-        warn(error)
+-      }
++      pending.push(this.syncIntoManagedHome(account.managedHomePath, account.id).catch(warn))
+     }
+     for (const { distro, accounts } of wslHomes.values()) {
+       pending.push(this.syncWslHomes(distro, accounts, { forLaunch: false }).catch(warn))
+@@ -102,11 +96,10 @@
+     await Promise.all(pending)
+   }
+ 
+-  /** Synchronous for a home whose ownership check is; otherwise the promise of its sync. */
+-  private syncIntoManagedHome(
++  private async syncIntoManagedHome(
+     managedHomePath: string,
+     expectedAccountId?: string
+-  ): Promise<void> | undefined {
++  ): Promise<void> {
+     const distro = parseWslUncPath(managedHomePath)?.distro
+     if (distro) {
+       // Registration is a user act, so it may start the distro.
+@@ -114,21 +107,19 @@
+         forLaunch: true
+       })
+     }
+-    if (!existsSync(join(homedir(), '.codex', 'config.toml'))) {
+-      return thenWith(
+-        this.assertManagedHomePath(managedHomePath, expectedAccountId),
+-        ensureCodexDaemonSocketGuard
+-      )
++    const runtimeHomePath = await this.assertManagedHomePath(managedHomePath, expectedAccountId)
++    const systemHomePath = join(homedir(), '.codex')
++    try {
++      await stat(join(systemHomePath, 'config.toml'))
++    } catch (error) {
++      if (!isDefinitiveAbsence(error)) {
++        throw error
++      }
++      await ensureCodexDaemonSocketGuardOffMain(runtimeHomePath)
++      return
+     }
+     // Refresh ordinary settings without replacing approvals owned by this runtime home.
+-    return thenWith(
+-      this.assertManagedHomePath(managedHomePath, expectedAccountId),
+-      (runtimeHomePath) =>
+-        syncSystemConfigIntoManagedCodexHome({
+-          runtimeHomePath,
+-          systemHomePath: join(homedir(), '.codex')
+-        })
+-    )
++    await syncSystemConfigIntoManagedCodexHomeOffMain({ runtimeHomePath, systemHomePath })
+   }
+ 
+   /** The distro's helper syncs every listed home against its ~/.codex in one run. */
+@@ -188,17 +179,3 @@
+   const markerIndex = linuxManagedHome.indexOf(WSL_MANAGED_ROOT_MARKER)
+   return markerIndex === -1 ? null : `${linuxManagedHome.slice(0, markerIndex)}/.codex`
+ }
+-
+-/** Runs `apply` now on a plain value, or once the promise settles. */
+-function thenWith(
+-  value: string | Promise<string>,
+-  apply: (resolved: string) => unknown
+-): Promise<void> | undefined {
+-  if (typeof value === 'string') {
+-    apply(value)
+-    return undefined
+-  }
+-  return value.then((resolved) => {
+-    apply(resolved)
+-  })
+-}
+diff --git a/src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts b/src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts
+--- a/src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts
++++ b/src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts
+@@ -5,7 +5,7 @@
+   syncSystemCodexResourcesIntoManagedHome,
+   getSystemCodexHomePath
+ } from '../../../codex/configuration/homes/codex-home-paths'
+-import { syncSystemConfigIntoManagedCodexHome } from '../../../codex/configuration/settings/codex-config-mirror'
++import { syncSystemConfigIntoManagedCodexHomeOffMain } from '../../../codex/configuration/settings/codex-config-mirror-off-main'
+ import { CodexAccountHistoryPasses } from '../../../codex/history/shared-store/codex-account-history-passes'
+ import { isCodexHistorySharedAcrossAccounts } from './codex-history-sharing'
+ import { resolveHostCodexSessionSourceHome } from '../../../codex/history/rollouts/codex-session-source-home'
+@@ -101,11 +101,11 @@
+     return homes
+   }
+ 
+-  protected prepareSelfContainedManagedHomeForLaunch(
++  protected async prepareSelfContainedManagedHomeForLaunch(
+     account: CodexManagedAccount,
+     unavailableManagedHomePath?: string,
+     deferConfigSync?: CodexHomeLaunchOptions['deferConfigSync']
+-  ): string | null {
++  ): Promise<string | null> {
+     const resolved = this.resolveSelfContainedManagedHome(account)
+     if (resolved.kind === 'indeterminate') {
+       // Refuse launch without switching accounts behind a UI that still shows this selection.
+@@ -141,7 +141,7 @@
+     if (deferConfigSync) {
+       deferConfigSync(mirrorHomes)
+     } else {
+-      syncSystemConfigIntoManagedCodexHome(mirrorHomes)
++      await syncSystemConfigIntoManagedCodexHomeOffMain(mirrorHomes)
+     }
+     return perAccountHome
+   }
+diff --git a/src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts b/src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts
+--- a/src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts
++++ b/src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts
+@@ -7,7 +7,7 @@
+   resolveTavroManagedCodexHomePath,
+   syncSystemCodexResourcesIntoManagedHome
+ } from '../../../codex/configuration/homes/codex-home-paths'
+-import { syncSystemConfigIntoManagedCodexHome } from '../../../codex/configuration/settings/codex-config-mirror'
++import { syncSystemConfigIntoManagedCodexHomeOffMain } from '../../../codex/configuration/settings/codex-config-mirror-off-main'
+ import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+ import { normalizeCodexRuntimeSelection } from '../../account-management/runtime-selection'
+ import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
+@@ -37,36 +37,42 @@
+   }
+ 
+   /** Prepare the launch home without waiting for background history bridging. */
+-  prepareForCodexLaunch(
++  async prepareForCodexLaunch(
+     target?: CodexAccountSelectionTarget,
+     launchEnv?: NodeJS.ProcessEnv,
+     options?: CodexHomeLaunchOptions
+-  ): string | null {
++  ): Promise<string | null> {
+     if (target?.runtime === 'wsl') {
+-      const wslTarget = this.resolveWslDefaultTarget(target)
+-      const homePath = this.getWslCodexHomePathForSelection(wslTarget)
+-      this.startLegacyWslAuthDrain(wslTarget)
+-      // No caller prepares a WSL launch synchronously; the async path awaits this sync.
+-      void this.syncWslConfigAndGlobalInstructionsForLaunch(wslTarget, homePath)
+-      void this.prepareWslAccountHistory(wslTarget, homePath)
++      return this.prepareForCodexLaunchAsync(target, launchEnv, options)
++    }
++    let expectedAccountId = normalizeCodexRuntimeSelection(this.store.getSettings()).host
++    const preparedHome = (homePath: string | null): string | null => {
++      if (normalizeCodexRuntimeSelection(this.store.getSettings()).host !== expectedAccountId) {
++        throw new ManagedCodexHomeTemporarilyUnavailableError(
++          'The selected Codex account changed during configuration preparation. Retry the launch.'
++        )
++      }
+       return homePath
+     }
+     const selfContainedAccount = this.getSelfContainedManagedHostAccount()
+     if (selfContainedAccount) {
+-      const perAccountHome = this.prepareSelfContainedManagedHomeForLaunch(
++      const perAccountHome = await this.prepareSelfContainedManagedHomeForLaunch(
+         selfContainedAccount,
+         options?.unavailableManagedHomePath,
+         options?.deferConfigSync
+       )
+       if (perAccountHome) {
+-        return perAccountHome
+-      }
++        return preparedHome(perAccountHome)
++      }
++      // Only the proven-invalid account above may have been cleared while preparing.
++      expectedAccountId = null
++      preparedHome(null)
+     }
+     if (this.isHostSystemDefaultRealHomeSelected(launchEnv)) {
+       // Null leaves CODEX_HOME uninjected; refresh the retired mirror only for retained panes.
+       this.copyMirrorLoginIntoEmptySystemHome()
+-      this.reconcileLegacySharedHomeForRetainedPanes()
+-      return null
++      await this.reconcileLegacySharedHomeForRetainedPanes()
++      return preparedHome(null)
+     }
+     this.invalidateBackfillAfterManagedSystemDefaultLaunch(launchEnv)
+     this.syncForCurrentSelection(target, launchEnv)
+@@ -77,7 +83,7 @@
+         systemHomePath: getSystemCodexHomePath()
+       })
+     } else {
+-      syncSystemConfigIntoManagedCodexHome()
++      await syncSystemConfigIntoManagedCodexHomeOffMain()
+     }
+     // Keep large history scans off the launch path.
+     if (
+@@ -89,7 +95,7 @@
+         resolveHostCodexSessionSourceHome(this.store.getSettings())
+       )
+     }
+-    return this.getRuntimeHomePath()
++    return preparedHome(this.getRuntimeHomePath())
+   }
+ 
+   /** Resolve the launch home without side effects for catalog reads; null means real ~/.codex. */
+diff --git a/src/main/codex-accounts/runtime-home/routing/runtime-home-service-home-routing.ts b/src/main/codex-accounts/runtime-home/routing/runtime-home-service-home-routing.ts
+--- a/src/main/codex-accounts/runtime-home/routing/runtime-home-service-home-routing.ts
++++ b/src/main/codex-accounts/runtime-home/routing/runtime-home-service-home-routing.ts
+@@ -13,7 +13,7 @@
+   resolveTavroManagedCodexHomePath,
+   syncSystemCodexResourcesIntoManagedHome
+ } from '../../../codex/configuration/homes/codex-home-paths'
+-import { syncSystemConfigIntoManagedCodexHome } from '../../../codex/configuration/settings/codex-config-mirror'
++import { syncSystemConfigIntoManagedCodexHomeOffMain } from '../../../codex/configuration/settings/codex-config-mirror-off-main'
+ import { syncWslCodexConfigInDistro } from '../../../codex/configuration/settings/wsl-codex-config-sync'
+ import { codexHookService } from '../../../codex/hooks/installation/hook-service'
+ import { normalizeCodexRuntimeSelection } from '../../account-management/runtime-selection'
+@@ -122,12 +122,12 @@
+     )
+   }
+ 
+-  reconcileLegacySharedHomeForRetainedPanes(): void {
++  async reconcileLegacySharedHomeForRetainedPanes(): Promise<void> {
+     if (!this.isHostSystemDefaultRealHomeSelected() || !hasRecordedLegacySharedCodexPane()) {
+       return
+     }
+     this.syncLegacySharedSystemDefaultAuthForRetainedPanes()
+-    syncLegacySharedCodexConfigForRetainedPanes()
++    await syncLegacySharedCodexConfigForRetainedPanes()
+   }
+ 
+   // A null system baseline allows one mirror-login import; recording the baseline ends eligibility.
+@@ -241,10 +241,10 @@
+   }
+ 
+   // A skipped poll needs a distinct result: null routes the fetcher to system default (#STA-4422).
+-  prepareForRateLimitFetch(
++  async prepareForRateLimitFetch(
+     target?: CodexAccountSelectionTarget,
+     pinnedWslDistro?: string
+-  ): CodexRateLimitHomeResolution {
++  ): Promise<CodexRateLimitHomeResolution> {
+     if (target?.runtime === 'wsl') {
+       return this.getPreparedWslRateLimitHome(target, pinnedWslDistro)
+     }
+@@ -272,7 +272,11 @@
+       // Pin the native home so nested Tavro cannot inherit a managed-home OAuth conflict (#5370).
+       return { kind: 'ready', codexHomePath: getSystemCodexHomePath() }
+     }
+-    this.syncMirrorForReadOnlyAppServer()
++    const expectedAccountId = normalizeCodexRuntimeSelection(this.store.getSettings()).host
++    await this.syncMirrorForReadOnlyAppServer()
++    if (normalizeCodexRuntimeSelection(this.store.getSettings()).host !== expectedAccountId) {
++      return { kind: 'skip' }
++    }
+     return { kind: 'ready', codexHomePath: this.getRuntimeHomePath() }
+   }
+ 
+@@ -292,13 +296,13 @@
+     syncSystemCodexResourcesIntoManagedHome()
+     // Launch preparation already mirrored these exact files; repeating it costs a full TOML merge.
+     if (!(await codexHookService.isConfigPreparationCurrent(mirrorHome))) {
+-      syncSystemConfigIntoManagedCodexHome()
+-    }
+-  }
+-
+-  private syncMirrorForReadOnlyAppServer(launchEnv?: NodeJS.ProcessEnv): void {
++      await syncSystemConfigIntoManagedCodexHomeOffMain()
++    }
++  }
++
++  private async syncMirrorForReadOnlyAppServer(launchEnv?: NodeJS.ProcessEnv): Promise<void> {
+     this.syncForCurrentSelection(undefined, launchEnv)
+     syncSystemCodexResourcesIntoManagedHome()
+-    syncSystemConfigIntoManagedCodexHome()
++    await syncSystemConfigIntoManagedCodexHomeOffMain()
+   }
+ }
+diff --git a/src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-config-compatibility.ts b/src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-config-compatibility.ts
+--- a/src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-config-compatibility.ts
++++ b/src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-config-compatibility.ts
+@@ -1,23 +1,23 @@
+ import {
+-  getTavroManagedCodexHomePath,
++  resolveTavroManagedCodexHomePath,
+   getSystemCodexHomePath
+ } from '../../../codex/configuration/homes/codex-home-paths'
+-import { syncSystemConfigIntoLegacySharedCodexHome } from '../../../codex/configuration/settings/codex-config-mirror'
++import { syncSystemConfigIntoLegacySharedCodexHomeOffMain } from '../../../codex/configuration/settings/codex-config-mirror-off-main'
+ 
+ type LegacySharedCodexConfigPaths = {
+   sharedRuntimeHome: string
+   systemCodexHome: string
+ }
+ 
+-export function syncLegacySharedCodexConfigForRetainedPanes(
++export async function syncLegacySharedCodexConfigForRetainedPanes(
+   paths?: LegacySharedCodexConfigPaths
+-): void {
++): Promise<void> {
+   try {
+     const resolvedPaths = paths ?? {
+-      sharedRuntimeHome: getTavroManagedCodexHomePath(),
++      sharedRuntimeHome: resolveTavroManagedCodexHomePath(),
+       systemCodexHome: getSystemCodexHomePath()
+     }
+-    syncSystemConfigIntoLegacySharedCodexHome({
++    await syncSystemConfigIntoLegacySharedCodexHomeOffMain({
+       runtimeHomePath: resolvedPaths.sharedRuntimeHome,
+       systemHomePath: resolvedPaths.systemCodexHome
+     })
+diff --git a/src/main/codex-accounts/runtime-home/runtime-home-service-state.ts b/src/main/codex-accounts/runtime-home/runtime-home-service-state.ts
+--- a/src/main/codex-accounts/runtime-home/runtime-home-service-state.ts
++++ b/src/main/codex-accounts/runtime-home/runtime-home-service-state.ts
+@@ -39,7 +39,7 @@
+     target?: CodexAccountSelectionTarget,
+     launchEnv?: NodeJS.ProcessEnv,
+     options?: CodexHomeLaunchOptions
+-  ): string | null
++  ): Promise<string | null>
+   abstract prepareForCodexLaunchAsync(
+     target?: CodexAccountSelectionTarget,
+     launchEnv?: NodeJS.ProcessEnv,
+@@ -62,7 +62,7 @@
+   protected abstract prepareSelfContainedManagedHomeForLaunch(
+     account: CodexManagedAccount,
+     unavailableManagedHomePath?: string
+-  ): string | null
++  ): Promise<string | null>
+   protected abstract syncSelfContainedManagedSelection(account: CodexManagedAccount): void
+   protected abstract resolveSelfContainedManagedHome(
+     account: CodexManagedAccount
+@@ -90,7 +90,7 @@
+   ): { kind: 'ready'; homePath: string } | { kind: 'skip' }
+   abstract getRetainedHostCodexHookHomePaths(ptyIds: readonly string[]): string[]
+   abstract isHostSystemDefaultRealHomeSelected(launchEnv?: NodeJS.ProcessEnv): boolean
+-  abstract reconcileLegacySharedHomeForRetainedPanes(): void
++  abstract reconcileLegacySharedHomeForRetainedPanes(): Promise<void>
+   abstract syncActiveWslSelectionsBeforeRestart(): Promise<void>
+ 
+   protected abstract getWslSystemCodexHomePath(
+@@ -105,7 +105,7 @@
+   abstract prepareForRateLimitFetch(
+     target?: CodexAccountSelectionTarget,
+     pinnedWslDistro?: string
+-  ): CodexRateLimitHomeResolution
++  ): Promise<CodexRateLimitHomeResolution>
+   abstract syncForCurrentSelection(
+     target?: CodexAccountSelectionTarget,
+     launchEnv?: NodeJS.ProcessEnv
+diff --git a/src/main/rate-limits/providers/codex/codex-rate-limit-wsl-home-gate.ts b/src/main/rate-limits/providers/codex/codex-rate-limit-wsl-home-gate.ts
+--- a/src/main/rate-limits/providers/codex/codex-rate-limit-wsl-home-gate.ts
++++ b/src/main/rate-limits/providers/codex/codex-rate-limit-wsl-home-gate.ts
+@@ -8,7 +8,7 @@
+   prepareForRateLimitFetch: (
+     target?: CodexAccountSelectionTarget,
+     pinnedWslDistro?: string
+-  ) => CodexRateLimitHomeResolution
++  ) => CodexRateLimitHomeResolution | Promise<CodexRateLimitHomeResolution>
+ }
+ 
+ type WslHomeGateDeps = {
+@@ -44,7 +44,7 @@
+   if (!distro || !(await deps.isRunning(distro))) {
+     return { kind: 'skip' }
+   }
+-  const resolution = source.prepareForRateLimitFetch(target, distro)
++  const resolution = await source.prepareForRateLimitFetch(target, distro)
+   const home = resolution.kind === 'ready' && resolution.codexHomePath
+   const homeDistro = home ? parseWslUncPath(home)?.distro : undefined
+   // A home in another distro would boot that one: it was never read.
+diff --git a/src/main/codex-accounts/reset-credits/codex-reset-credit-coordinator.ts b/src/main/codex-accounts/reset-credits/codex-reset-credit-coordinator.ts
+--- a/src/main/codex-accounts/reset-credits/codex-reset-credit-coordinator.ts
++++ b/src/main/codex-accounts/reset-credits/codex-reset-credit-coordinator.ts
+@@ -153,7 +153,10 @@
+       if (this.ledger.hasPendingForTarget(target)) {
+         throw new Error('A previous reset attempt for this target still has an unknown outcome.')
+       }
+-      const homeResolution = this.dependencies.runtimeHome.prepareForRateLimitFetch(target)
++      const homeResolution = await this.dependencies.runtimeHome.prepareForRateLimitFetch(target)
++      if (getSelectedCodexAccountIdForTarget(this.dependencies.store.getSettings(), target)) {
++        throw new Error('The selected Codex account changed before reset.')
++      }
+       // A skipped home cannot authorize spending a credit against system default (#STA-4422).
+       if (homeResolution.kind === 'skip') {
+         throw new ManagedCodexHomeTemporarilyUnavailableError()
+diff --git a/src/main/startup/pty-startup/main-process-pty-startup.ts b/src/main/startup/pty-startup/main-process-pty-startup.ts
+--- a/src/main/startup/pty-startup/main-process-pty-startup.ts
++++ b/src/main/startup/pty-startup/main-process-pty-startup.ts
+@@ -158,7 +158,7 @@
+         }
+       }
+       // Retained shells may invoke Codex as soon as the startup gate opens.
+-      state.core.codexRuntimeHome?.reconcileLegacySharedHomeForRetainedPanes()
++      await state.core.codexRuntimeHome?.reconcileLegacySharedHomeForRetainedPanes()
+       logStartupMilestone('startup-service-done', { service: 'daemon-pty-provider' })
+     },
+     // Restored PTYs need live TAVRO_AGENT_HOOK_* endpoint state before reconnecting.
+diff --git a/src/main/codex/history/resume/codex-session-resume-launch-preparation.ts b/src/main/codex/history/resume/codex-session-resume-launch-preparation.ts
+--- a/src/main/codex/history/resume/codex-session-resume-launch-preparation.ts
++++ b/src/main/codex/history/resume/codex-session-resume-launch-preparation.ts
+@@ -13,7 +13,7 @@
+ import { ManagedCodexHomeTemporarilyUnavailableError } from '../../../codex-accounts/managed-homes/host-codex-managed-home-ownership'
+ import { codexHookService } from '../../hooks/installation/hook-service'
+ import { reconcileCodexHooksForLaunch } from '../../hooks/reconciliation/codex-hook-reconcile'
+-import { ensureCodexDaemonSocketGuard } from '../../configuration/settings/codex-config-mirror'
++import { ensureCodexDaemonSocketGuardOffMain } from '../../configuration/settings/codex-config-mirror-off-main'
+ import { isAgentStatusHooksEnabledForAgent } from '../../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
+ import {
+   getTavroManagedCodexHomePath,
+@@ -52,7 +52,7 @@
+     if (!isSystemHome) {
+       await deps.getRuntimeHome()?.prepareAccountHistoryForPinnedHome(home)
+       // Hook repair may skip or fail before its config mirror applies the guard.
+-      ensureCodexDaemonSocketGuard(home)
++      await ensureCodexDaemonSocketGuardOffMain(home)
+     }
+   }
+ 
+diff --git a/src/main/codex/configuration/homes/codex-runtime-home-launch-preparation.ts b/src/main/codex/configuration/homes/codex-runtime-home-launch-preparation.ts
+--- a/src/main/codex/configuration/homes/codex-runtime-home-launch-preparation.ts
++++ b/src/main/codex/configuration/homes/codex-runtime-home-launch-preparation.ts
+@@ -9,7 +9,7 @@
+ import { grantCodexSandboxReadOnManagedHome } from './codex-windows-sandbox-read-grant'
+ import type { CodexLaunchConfigPreparation } from '../../hooks/installation/codex-hook-launch-preparation'
+ import type { CodexSettingsPromotionHomes } from '../settings/config-settings-promotion'
+-import { syncSystemConfigIntoManagedCodexHome } from '../settings/codex-config-mirror'
++import { syncSystemConfigIntoManagedCodexHomeOffMain } from '../settings/codex-config-mirror-off-main'
+ 
+ export function createCodexRuntimeHomeLaunchPreparation(deps: {
+   getRuntimeHome: () => Pick<CodexRuntimeHomeService, 'prepareForCodexLaunchAsync'> | null
+@@ -27,21 +27,23 @@
+     let mirrorHomes: CodexSettingsPromotionHomes | undefined
+     let configComplete = false
+     let configResult: { value: boolean } | { error: unknown } | undefined
++    let configInFlight: Promise<{ value: boolean } | { error: unknown }> | undefined
+     const configPreparation: CodexLaunchConfigPreparation = {
+       pendingMirror: () => (mirrorHomes && !configResult ? mirrorHomes : null),
+       settle: (result) => {
+         configResult ??= result
+       },
+-      run: () => {
++      run: async () => {
+         if (!mirrorHomes) {
+           return true
+         }
+         if (!configResult) {
+-          try {
+-            configResult = { value: syncSystemConfigIntoManagedCodexHome(mirrorHomes) }
+-          } catch (error) {
+-            configResult = { error }
+-          }
++          configInFlight ??= syncSystemConfigIntoManagedCodexHomeOffMain(mirrorHomes).then(
++            (value) => ({ value }),
++            (error: unknown) => ({ error })
++          )
++          const result = await configInFlight
++          configResult ??= result
+         }
+         if ('error' in configResult) {
+           throw configResult.error
+@@ -106,7 +108,7 @@
+         )
+       }
+       if (!configComplete) {
+-        configPreparation.run()
++        await configPreparation.run()
+       }
+       if (runtimeHomePath !== null && target?.runtime !== 'wsl') {
+         await grantCodexSandboxReadOnManagedHome(runtimeHomePath)
+@@ -114,7 +116,7 @@
+       return runtimeHomePath
+     } finally {
+       if (!configComplete) {
+-        configPreparation.run()
++        await configPreparation.run()
+       }
+     }
+   }
+diff --git a/src/main/codex/hooks/installation/codex-hook-launch-preparation.ts b/src/main/codex/hooks/installation/codex-hook-launch-preparation.ts
+--- a/src/main/codex/hooks/installation/codex-hook-launch-preparation.ts
++++ b/src/main/codex/hooks/installation/codex-hook-launch-preparation.ts
+@@ -26,7 +26,7 @@
+ 
+ export type CodexLaunchConfigPreparation = {
+   /** Mirrors now, once; later calls return the first result or rethrow its error. */
+-  run: () => boolean
++  run: () => Promise<boolean>
+   complete: () => void
+   /** The owed mirror as data for the Codex trust worker, or null once it has run. */
+   pendingMirror: () => CodexSettingsPromotionHomes | null
+@@ -89,7 +89,7 @@
+       if (reuseKey) {
+         this.completedLaunchPrep.delete(reuseKey)
+       }
+-      configPreparation.run()
++      await configPreparation.run()
+       return dedupeInFlightRun(
+         this.launchPrepInFlight,
+         launchPrepKey(launchesCodex ? 'codex-launch' : 'install', runtimeHomePath),
+@@ -201,7 +201,7 @@
+     const key = `${launchPrepKey('refresh', homePath)}${configPreparation ? '\0config' : ''}`
+     if (configPreparation && readKnownCodexHookAnswer()?.kind !== 'hashes') {
+       this.completedLaunchPrep.delete(key)
+-      configPreparation.run()
++      await configPreparation.run()
+       const status = await this.refreshRuntimeUserHooksForLaunchPrep(homePath, getStatus)
+       configPreparation.complete()
+       return status
+diff --git a/src/main/codex/hooks/installation/codex-hook-pass-off-main.ts b/src/main/codex/hooks/installation/codex-hook-pass-off-main.ts
+--- a/src/main/codex/hooks/installation/codex-hook-pass-off-main.ts
++++ b/src/main/codex/hooks/installation/codex-hook-pass-off-main.ts
+@@ -34,7 +34,7 @@
+     configPreparation?.settle(result.config)
+   }
+   // Settled above, so this only returns the mirror's result or rethrows its error.
+-  const configComplete = configPreparation?.run() ?? true
++  const configComplete = (await configPreparation?.run()) ?? true
+   if (result.effectsError) {
+     throw result.effectsError
+   }
+@@ -52,8 +52,8 @@
+ 
+ /**
+  * The worker died or timed out and has exited. Off cleanup and the owed config mirror are retried
+- * once, guarded, on a fresh worker; the hook pass itself is never replayed. Only if that also fails
+- * do they run on main, as they did before the pass moved off it.
++ * once, guarded, on a fresh worker; the hook pass itself is never replayed. An owed config mirror
++ * fails the launch if recovery fails. The existing local Off cleanup remains authoritative.
+  */
+ async function recoverAfterWorkerFailure(
+   request: CodexHookPassRequest,
+@@ -80,14 +80,19 @@
+       observation: null
+     })
+   } catch (error) {
+-    console.warn('[codex-hook-service] hook pass recovery worker failed; finishing on main', error)
++    console.warn('[codex-hook-service] hook pass recovery worker failed', error)
++    if (configMirror) {
++      configPreparation?.settle({
++        error: new Error('Codex config recovery worker failed', { cause: error })
++      })
++    }
+   }
+   if (recovered) {
+     if (recovered.config) {
+       configPreparation?.settle(recovered.config)
+     }
+     // Settled above, so this only returns the mirror's result or rethrows its error.
+-    configPreparation?.run()
++    await configPreparation?.run()
+     if (request.mode !== 'strip') {
+       return unavailable
+     }
+@@ -99,10 +104,11 @@
+   if (request.mode === 'strip') {
+     // Why: Off stays authoritative even with no worker. Strip only: the user-hook rebuild stays
+     // on the worker, so approvals may sit in shifted slots until the next launch's refresh.
+-    return stripCodexManagedHookEffects(request.runtimeHomePath, request.codexHashes)
++    const effects = stripCodexManagedHookEffects(request.runtimeHomePath, request.codexHashes)
++    await configPreparation?.run()
++    return effects
+   }
+-  // Why: Codex still needs its mirrored config; the hook pass itself is never rerun on main.
+-  configPreparation?.run()
++  await configPreparation?.run()
+   return unavailable
+ }
+ 
+diff --git a/config/scripts/runtime-verification/codex-account/verify-config-worker.mjs b/config/scripts/runtime-verification/codex-account/verify-config-worker.mjs
+--- /dev/null
++++ b/config/scripts/runtime-verification/codex-account/verify-config-worker.mjs
+@@ -0,0 +1,404 @@
++import assert from 'node:assert/strict'
++import { createHash } from 'node:crypto'
++import { createRequire } from 'node:module'
++import {
++  lstat,
++  mkdir,
++  mkdtemp,
++  readFile,
++  readdir,
++  readlink,
++  rm,
++  symlink,
++  writeFile
++} from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { dirname, join, relative, resolve } from 'node:path'
++import { setTimeout as delay } from 'node:timers/promises'
++import { setEnvironmentData } from 'node:worker_threads'
++import { build } from 'esbuild'
++import { parse } from 'smol-toml'
++
++const root = process.cwd()
++const output = process.argv[2]
++const suppliedWorker = process.argv[3] && resolve(process.argv[3])
++const directory = await mkdtemp(join(tmpdir(), 'tavro-codex-config-'))
++const initial = resolve('docs/reports/assets/2026-12-08-codex-config-off-main/initial-sources')
++const settings = 'src/main/codex/configuration/settings/'
++const source =
++  'model = "fixture-original"\nmodel_provider="custom"\nforced_login_method="api"\ncli_auth_credentials_store="keyring"\nopenai_base_url="https://fixture.invalid/v1"\n'
++const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
++const require = createRequire(import.meta.url)
++const workers = []
++const keepAlive = setInterval(() => {}, 1000)
++let heartbeat
++
++async function snapshot(path) {
++  const files = {}
++  async function visit(current) {
++    for (const entry of (await readdir(current)).sort()) {
++      const file = join(current, entry)
++      const stat = await lstat(file)
++      if (stat.isSymbolicLink()) {
++        files[relative(path, file)] = { link: await readlink(file) }
++      } else if (stat.isDirectory()) {
++        await visit(file)
++      } else {
++        files[relative(path, file)] = {
++          contents: await readFile(file, 'utf8'),
++          mode: stat.mode & 0o777
++        }
++      }
++    }
++  }
++  await visit(path)
++  return files
++}
++
++async function homesAt(path, marker = true) {
++  const homes = { runtimeHomePath: join(path, 'managed'), systemHomePath: join(path, 'system') }
++  await mkdir(homes.runtimeHomePath, { recursive: true })
++  await mkdir(homes.systemHomePath, { recursive: true })
++  await writeFile(join(homes.systemHomePath, 'config.toml'), source)
++  if (marker) {
++    await writeFile(join(homes.runtimeHomePath, '.tavro-managed-home-linked'), 'fixture-account\n')
++  }
++  return homes
++}
++
++async function stopWorkers() {
++  await Promise.all(
++    workers.filter((worker) => worker.threadId !== -1).map((worker) => worker.terminate())
++  )
++  assert.ok(workers.every((worker) => worker.threadId === -1))
++}
++
++async function bundle(contents, outfile, plugins = []) {
++  return build({
++    stdin: { contents, resolveDir: root, loader: 'ts' },
++    outfile,
++    platform: 'node',
++    format: 'cjs',
++    bundle: true,
++    metafile: true,
++    logLevel: 'silent',
++    plugins
++  })
++}
++
++async function builtWorkerFiles(file, files = {}) {
++  if (files[file]) {
++    return files
++  }
++  const code = await readFile(file, 'utf8')
++  files[file] = digest(code)
++  for (const match of code.matchAll(/require\(["'](\.[^"']+)["']\)/g)) {
++    await builtWorkerFiles(resolve(dirname(file), match[1]), files)
++  }
++  return files
++}
++
++try {
++  const workerEntry = suppliedWorker ?? join(directory, 'worker-real.cjs')
++  if (!suppliedWorker) {
++    await build({
++      entryPoints: [
++        resolve('src/main/codex/trust/project-trust/codex-project-trust-worker-entry.ts')
++      ],
++      outfile: workerEntry,
++      platform: 'node',
++      format: 'cjs',
++      bundle: true,
++      logLevel: 'silent'
++    })
++  }
++  const workerAlias = join(directory, 'codex-project-trust-worker-entry.js')
++  await symlink(workerEntry, workerAlias)
++  const clientFile = join(directory, 'client.cjs')
++  const clientBuild = await bundle(
++    `
++    export * from './${settings}codex-config-mirror-off-main';
++    export { observeWorkerThreads } from './src/main/worker-threads/worker-thread-spawn';
++    export { withFileContentObservation } from './src/main/filesystem/file-content-observation';
++    export { runExclusivelyForCodexTrustConfig } from './src/main/codex/trust/toml/codex-trust-config-mutation-queue';
++  `,
++    clientFile
++  )
++  const baselineFile = join(directory, 'baseline.cjs')
++  const baselineOverrides = []
++  const baselineBuild = await bundle(
++    `
++    export * from './${settings}codex-config-mirror';
++    export { isCodexNativeSourceCheckPending } from './${settings}codex-native-source-check';
++  `,
++    baselineFile,
++    [
++      {
++        name: 'frozen-config-source',
++        setup(builder) {
++          builder.onLoad({ filter: /\.ts$/ }, async ({ path }) => {
++            const original = join(initial, `${relative(root, path)}.txt`)
++            try {
++              const contents = await readFile(original, 'utf8')
++              baselineOverrides.push({ path: relative(root, path), sha256: digest(contents) })
++              return { contents, loader: 'ts', resolveDir: dirname(path) }
++            } catch (error) {
++              if (error.code !== 'ENOENT') {
++                throw error
++              }
++              return undefined
++            }
++          })
++        }
++      }
++    ]
++  )
++  const client = require(clientFile)
++  const baseline = require(baselineFile)
++  let enteredRead
++  client.observeWorkerThreads({
++    beforeSpawn() {},
++    spawned(worker) {
++      workers.push(worker)
++      worker.on('message', (message) => {
++        if (message.probe === 'config-read') {
++          enteredRead?.resolve()
++        }
++      })
++    }
++  })
++  const adapters = [
++    {
++      mirror: baseline.syncSystemConfigIntoManagedCodexHome,
++      legacy: baseline.syncSystemConfigIntoLegacySharedCodexHome,
++      guard: baseline.ensureCodexDaemonSocketGuard
++    },
++    {
++      mirror: client.syncSystemConfigIntoManagedCodexHomeOffMain,
++      legacy: client.syncSystemConfigIntoLegacySharedCodexHomeOffMain,
++      guard: client.ensureCodexDaemonSocketGuardOffMain
++    }
++  ]
++  const comparisons = []
++  for (const scenario of [
++    'oauth-promotion',
++    'system-default',
++    'legacy-one-way',
++    'daemon-guard',
++    'invalid-marker'
++  ]) {
++    const caseRoot = join(directory, scenario)
++    const arms = []
++    for (const [arm, api] of adapters.entries()) {
++      await rm(caseRoot, { recursive: true, force: true })
++      const homes = await homesAt(
++        caseRoot,
++        scenario !== 'system-default' && scenario !== 'legacy-one-way'
++      )
++      const runtimeFile = join(homes.runtimeHomePath, 'config.toml')
++      const systemFile = join(homes.systemHomePath, 'config.toml')
++      const baselinePath = join(homes.runtimeHomePath, '.tavro-config-settings-baseline.json')
++      const captures = []
++      const capture = async (value) => {
++        if (arm === 0) {
++          const deadline = Date.now() + 5000
++          while (baseline.isCodexNativeSourceCheckPending(homes.runtimeHomePath)) {
++            assert.ok(Date.now() < deadline, 'Baseline source confirmation must finish')
++            await delay(5)
++          }
++        }
++        captures.push({ value: value ?? null, files: await snapshot(caseRoot) })
++      }
++      if (scenario === 'daemon-guard') {
++        await capture(await api.guard(homes.runtimeHomePath))
++        assert.equal(parse(await readFile(runtimeFile, 'utf8')).features.daemon_auto_start, false)
++      } else if (scenario === 'invalid-marker') {
++        await mkdir(join(homes.runtimeHomePath, '.tavro-managed-home'))
++        await capture(await api.mirror(homes))
++        assert.equal(captures[0].value, false)
++        assert.equal(await readFile(systemFile, 'utf8'), source)
++        assert.equal(captures[0].files['managed/config.toml'], undefined)
++      } else {
++        await capture(await api.mirror(homes))
++        assert.equal(captures[0].value, true)
++        const first = await readFile(runtimeFile, 'utf8')
++        assert.equal(
++          parse(first).model_provider,
++          scenario === 'oauth-promotion' ? 'openai' : 'custom'
++        )
++        assert.equal(await readFile(systemFile, 'utf8'), source)
++        await capture(await api.mirror(homes))
++        assert.equal(await readFile(runtimeFile, 'utf8'), first)
++        if (scenario === 'oauth-promotion') {
++          await writeFile(runtimeFile, first.replace('fixture-original', 'fixture-edited'))
++          await capture(await api.mirror(homes))
++          assert.equal(
++            await readFile(systemFile, 'utf8'),
++            source.replace('fixture-original', 'fixture-edited')
++          )
++          await rm(systemFile)
++          const before = await readFile(runtimeFile, 'utf8')
++          await capture(await api.mirror(homes))
++          assert.equal(await readFile(runtimeFile, 'utf8'), before)
++          assert.equal(captures.at(-1).files['system/config.toml'], undefined)
++        } else if (scenario === 'legacy-one-way') {
++          const previousBaseline = await readFile(baselinePath, 'utf8')
++          await writeFile(runtimeFile, first.replace('fixture-original', 'retired-pane-edit'))
++          await writeFile(systemFile, source.replace('fixture-original', 'live-system-edit'))
++          await capture(await api.legacy(homes))
++          assert.equal(parse(await readFile(runtimeFile, 'utf8')).model, 'live-system-edit')
++          assert.equal(
++            await readFile(systemFile, 'utf8'),
++            source.replace('fixture-original', 'live-system-edit')
++          )
++          assert.equal(await readFile(baselinePath, 'utf8'), previousBaseline)
++        }
++      }
++      arms.push(captures)
++      await stopWorkers()
++    }
++    assert.deepEqual(
++      arms[1],
++      arms[0],
++      `${scenario}: complete output must match the frozen implementation`
++    )
++    comparisons.push({
++      scenario,
++      snapshots: arms[0],
++      baselineSha256: digest(JSON.stringify(arms[0])),
++      workerSha256: digest(JSON.stringify(arms[1]))
++    })
++  }
++
++  const homes = await homesAt(join(directory, 'concurrent'))
++  const systemFile = join(homes.systemHomePath, 'config.toml')
++  const runtimeFile = join(homes.runtimeHomePath, 'config.toml')
++  const barrier = new Int32Array(new SharedArrayBuffer(8))
++  barrier[1] = 1
++  setEnvironmentData('tavro-config-read-probe', { buffer: barrier.buffer, path: systemFile })
++  await rm(workerAlias)
++  // Only pauses one real read; its bytes and every write still come from the production worker.
++  await writeFile(
++    workerAlias,
++    `
++    const fs = require('node:fs');
++    const { getEnvironmentData, parentPort } = require('node:worker_threads');
++    const probe = getEnvironmentData('tavro-config-read-probe');
++    const state = new Int32Array(probe.buffer);
++    const read = fs.readFileSync;
++    fs.readFileSync = function(path, ...options) {
++      const bytes = read.call(this, path, ...options);
++      if (String(path) === probe.path && Atomics.compareExchange(state, 1, 1, 0) === 1) {
++        parentPort.postMessage({ probe: 'config-read' });
++        if (Atomics.wait(state, 0, 0, 5000) === 'timed-out') throw new Error('Config probe release timed out');
++      }
++      return bytes;
++    };
++    require(${JSON.stringify(workerEntry)});
++  `
++  )
++  enteredRead = Promise.withResolvers()
++  let beats = 0
++  heartbeat = setInterval(() => beats++, 5)
++  const observed = client.withFileContentObservation(
++    [{ digest: digest(source), aliases: [systemFile] }],
++    new Map(),
++    () => client.syncSystemConfigIntoManagedCodexHomeOffMain(homes)
++  )
++  await Promise.race([
++    enteredRead.promise,
++    delay(5000).then(() => {
++      throw new Error('Worker did not reach read barrier')
++    })
++  ])
++  beats = 0
++  await writeFile(systemFile, source.replace('fixture-original', 'external-edit'))
++  await delay(40)
++  const beatsBeforeRelease = beats
++  Atomics.store(barrier, 0, 1)
++  Atomics.notify(barrier, 0)
++  const observation = await observed
++  clearInterval(heartbeat)
++  heartbeat = undefined
++  assert.ok(beatsBeforeRelease > 0)
++  assert.equal(observation.matches, false)
++  assert.equal(observation.value, true)
++  assert.equal(parse(await readFile(runtimeFile, 'utf8')).model, 'external-edit')
++  assert.equal(parse(await readFile(systemFile, 'utf8')).model, 'external-edit')
++
++  const stable = await client.runExclusivelyForCodexTrustConfig(runtimeFile, () =>
++    client.runExclusivelyForCodexTrustConfig(systemFile, async () =>
++      client.withFileContentObservation(
++        [{ digest: digest(await readFile(systemFile)), aliases: [systemFile] }],
++        new Map(),
++        () => client.syncSystemConfigIntoManagedCodexHomeOffMain(homes)
++      )
++    )
++  )
++  assert.deepEqual(stable, { value: true, matches: true })
++  await stopWorkers()
++  setEnvironmentData('tavro-config-read-probe', undefined)
++  await rm(workerAlias)
++  const beforeFailure = await snapshot(join(directory, 'concurrent'))
++  const failedObservation = await client.withFileContentObservation(
++    [{ digest: digest(await readFile(systemFile)), aliases: [systemFile] }],
++    new Map(),
++    async () => {
++      await assert.rejects(
++        client.syncSystemConfigIntoManagedCodexHomeOffMain(homes),
++        /Cannot find module/
++      )
++      assert.ok(workers.every((worker) => worker.threadId === -1))
++      return 'refused'
++    }
++  )
++  assert.deepEqual(failedObservation, { value: 'refused', matches: false })
++  assert.deepEqual(await snapshot(join(directory, 'concurrent')), beforeFailure)
++  const result = {
++    node: process.version,
++    platform: process.platform,
++    arch: process.arch,
++    worker: {
++      path: workerEntry,
++      sha256: digest(await readFile(workerEntry)),
++      suppliedBuild: Boolean(suppliedWorker)
++    },
++    builtWorkerFiles: await builtWorkerFiles(workerEntry),
++    comparisons,
++    invariants: {
++      completeSnapshotsMatch: comparisons.reduce((count, item) => count + item.snapshots.length, 0),
++      externalEditPreserved: true,
++      concurrentObservationInvalidated: true,
++      stableObservationAdopted: true,
++      nestedMutationLanesComplete: true,
++      missingWorkerRejectsAfterExit: true,
++      missingWorkerPreservesAllFiles: true,
++      missingWorkerInvalidatesObservation: true,
++      allWorkersExited: true
++    },
++    readBarrier: { releaseDelayMs: 40, heartbeatsBeforeRelease: beatsBeforeRelease },
++    baselineOverrides: baselineOverrides.sort((a, b) => a.path.localeCompare(b.path)),
++    bundledSources: [
++      ...new Set([
++        ...Object.keys(clientBuild.metafile.inputs),
++        ...Object.keys(baselineBuild.metafile.inputs)
++      ])
++    ].sort()
++  }
++  if (output) {
++    await writeFile(output, `${JSON.stringify(result, null, 2)}\n`)
++  }
++  console.log(
++    JSON.stringify(
++      { worker: result.worker, invariants: result.invariants, readBarrier: result.readBarrier },
++      null,
++      2
++    )
++  )
++} finally {
++  clearInterval(heartbeat)
++  setEnvironmentData('tavro-config-read-probe', undefined)
++  await stopWorkers()
++  clearInterval(keepAlive)
++  await rm(directory, { recursive: true, force: true })
++}
+diff --git a/config/main-blocking-helper-baseline.txt b/config/main-blocking-helper-baseline.txt
+--- a/config/main-blocking-helper-baseline.txt
++++ b/config/main-blocking-helper-baseline.txt
+@@ -241,7 +241,6 @@
+ 1 src/main/codex-accounts/legacy-wsl-auth-drain/legacy-wsl-runtime-auth-drain-script-harness.ts
+ 4 src/main/codex-accounts/legacy-wsl-auth-drain/legacy-wsl-runtime-auth-drain.ts
+ 10 src/main/codex-accounts/login/codex-login-session.ts
+-2 src/main/codex-accounts/managed-homes/codex-config-mirror.ts
+ 7 src/main/codex-accounts/managed-homes/codex-managed-home-lifecycle.ts
+ 4 src/main/codex-accounts/managed-homes/codex-managed-home-path.ts
+ 2 src/main/codex-accounts/managed-homes/guest-codex-account-homes.ts
+@@ -250,11 +249,10 @@
+ 1 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-auth-provenance.ts
+ 4 src/main/codex-accounts/runtime-home/credentials/runtime-home-service-auth-sync.ts
+ 19 src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-auth-migration.ts
+-2 src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-config-compatibility.ts
+ 2 src/main/codex-accounts/runtime-home/legacy-host/runtime-home-service-legacy-migration.ts
+-9 src/main/codex-accounts/runtime-home/routing/runtime-home-service-home-routing.ts # Codex launch prep from #43365 already merged; unblocks main, async follow-up owed
+-9 src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts
+-8 src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts
++6 src/main/codex-accounts/runtime-home/routing/runtime-home-service-home-routing.ts
++8 src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts
++7 src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts
+ 1 src/main/codex-accounts/runtime-home/runtime-home-service-paths.ts
+ 1 src/main/codex-accounts/runtime-home/runtime-home-service-sync.ts
+ 1 src/main/codex-accounts/runtime-home/wsl/runtime-home-service-wsl.ts
+@@ -274,25 +272,16 @@
+ 3 src/main/codex/configuration/homes/codex-managed-home-rules.ts
+ 12 src/main/codex/configuration/homes/codex-pane-account-registry.ts
+ 3 src/main/codex/configuration/homes/codex-real-home-path.ts
+-2 src/main/codex/configuration/homes/codex-runtime-home-launch-preparation.ts # +1: the deferred config mirror now runs here from data (it was a closure built in runtime-home-service-*); main runs it only when the trust worker did not
++1 src/main/codex/configuration/homes/codex-runtime-home-launch-preparation.ts
+ 1 src/main/codex/configuration/homes/codex-stale-pane-accounts.ts
+ 9 src/main/codex/configuration/homes/codex-windows-sandbox-read-grant.ts
+-2 src/main/codex/configuration/settings/codex-config-guest-carry-forward.ts # writeFileAtomicallyIfUnchanged, writeCodexSettingsBaseline: one-time migration of kept values per WSL home, run by the guest helper inside the distro
+-1 src/main/codex/configuration/settings/codex-config-mirror-merge.ts
+-3 src/main/codex/configuration/settings/codex-config-mirror-source.ts # moved from codex-config-mirror.ts with the system-config preparation helpers; no new calls
+-27 src/main/codex/configuration/settings/codex-config-mirror.ts
+-2 src/main/codex/configuration/settings/codex-config-path-reference-rewrite.ts
+-1 src/main/codex/configuration/settings/codex-config-runtime-owned-values.ts
+-1 src/main/codex/configuration/settings/codex-native-source-check.ts # retireCodexNativeSourceMark, only after the background ~/.codex check finds it now leads into a WSL distro (never on clean passes)
+ 5 src/main/codex/configuration/settings/config-settings-baseline.ts # same one sync write, now temp file plus rename so a cut-off write keeps the old baseline; +2 retireCodexNativeSourceMark: one baseline read plus a compare-and-swap write, only after a background check finds a trusted native ~/.codex now leads into a WSL distro
+-11 src/main/codex/configuration/settings/config-settings-promotion.ts # +1 resolvesIntoWslShare: realpath.native of a drive root only on Windows for a drive-letter target in a write-back or held-back pass (#45247); +1 recoverInterruptedGuardedFileOperation of the baseline, only when it reads absent (fresh home, or a quit while retiring the native mark); +1 migrateGuestCarryForward, which writes only once per WSL home whose baseline still holds kept values from a one-way build (runs inside the distro)
+ 1 src/main/codex/configuration/settings/config-sync-stall.ts
+ 1 src/main/codex/configuration/shared-server/codex-daemon-socket-path-guard.ts
+ 1 src/main/codex/configuration/shared-server/codex-shared-server-fix.ts
+ 3 src/main/codex/configuration/shared-server/codex-shared-server-pane.ts
+ 2 src/main/codex/configuration/shared-server/codex-shared-server-probe.ts
+ 8 src/main/codex/configuration/toml/config-toml-atomic-write.ts # compare-before-publish re-read of config.toml so a save made after Orca read it is never overwritten (moved here from the worker-only trust transaction); +1 resolvesIntoWslShare only with refuseWslTarget (promotion write-back), realpath.native only for a Windows drive-letter target (#45247)
+-4 src/main/codex/configuration/toml/config-toml-runtime-owned-sections.ts
+ 9 src/main/codex/history/backfill/codex-session-backfill-marker.ts
+ 6 src/main/codex/history/backfill/codex-session-backfill.ts
+ 3 src/main/codex/history/backfill/desktop-codex-session-migration.ts
+@@ -308,7 +297,7 @@
+ 3 src/main/codex/history/resume/codex-ai-vault-session-resume.ts
+ 2 src/main/codex/history/resume/codex-legacy-session-resume.ts
+ 6 src/main/codex/history/resume/codex-session-resume-home.ts
+-4 src/main/codex/history/resume/codex-session-resume-launch-preparation.ts
++3 src/main/codex/history/resume/codex-session-resume-launch-preparation.ts
+ 1 src/main/codex/history/resume/codex-session-resume-preparation.ts
+ 1 src/main/codex/history/rollouts/codex-session-file-listing.ts
+ 2 src/main/codex/history/rollouts/codex-session-link.ts
+diff --git a/config/main-sync-fs-baseline.txt b/config/main-sync-fs-baseline.txt
+--- a/config/main-sync-fs-baseline.txt
++++ b/config/main-sync-fs-baseline.txt
+@@ -112,7 +112,7 @@
+ 36 src/main/codex-accounts/legacy-wsl-auth-drain/legacy-wsl-runtime-auth-drain-script-harness.ts
+ 6 src/main/codex-accounts/legacy-wsl-auth-drain/legacy-wsl-runtime-auth-drain-script-interference-shims.ts
+ 1 src/main/codex-accounts/login/codex-login-auth-snapshot.ts
+-2 src/main/codex-accounts/managed-homes/codex-config-mirror.ts
++1 src/main/codex-accounts/managed-homes/codex-config-mirror.ts
+ 5 src/main/codex-accounts/managed-homes/codex-managed-home-lifecycle.ts
+ 6 src/main/codex-accounts/managed-homes/codex-managed-home-path.ts
+ 1 src/main/codex-accounts/managed-homes/guest-codex-account-homes.ts
+@@ -132,9 +132,7 @@
+ 8 src/main/codex/configuration/homes/codex-managed-home-rules.ts
+ 5 src/main/codex/configuration/homes/codex-pane-account-registry.ts
+ 5 src/main/codex/configuration/homes/codex-windows-sandbox-read-grant.ts
+-1 src/main/codex/configuration/settings/codex-config-path-reference-rewrite.ts
+ 3 src/main/codex/configuration/settings/config-settings-promotion-write-target.ts # +1 realpathSync of the nearest existing folder, only when config.toml is absent or unresolvable (per promotion pass with edits to write back or values held back), so a host ~/.codex linked into a WSL distro is detected before any write (#45247)
+-2 src/main/codex/configuration/settings/config-settings-promotion.ts
+ 1 src/main/codex/configuration/shared-server/codex-daemon-socket-path-guard.ts
+ 7 src/main/codex/configuration/toml/config-toml-atomic-write.ts # compare-before-publish re-read of config.toml so a save made after Orca read it is never overwritten (moved here from the worker-only trust transaction)
+ 4 src/main/codex/history/backfill/codex-session-backfill-marker.ts

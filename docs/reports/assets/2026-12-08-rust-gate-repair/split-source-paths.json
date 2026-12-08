@@ -1,0 +1,18 @@
+[
+  "src/main/network/managed/network-service.ts",
+  "src/main/startup/main-process-ready-foundation.ts",
+  "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+  "src/renderer/src/components/right-sidebar/RightSidebar.tsx",
+  "src/renderer/src/components/sidebar/index.tsx",
+  "src/renderer/src/components/stats/t3-code/UsageOverviewView.tsx",
+  "src/renderer/src/components/stats/t3-code/UsageProviderChart.tsx",
+  "src/main/network/managed/network-policy.ts",
+  "src/renderer/src/components/stats/t3-code/UsageProviderMark.tsx",
+  "src/main/startup/main-process-ready-network.ts",
+  "src/renderer/src/components/sidebar/SidebarModalLayer.tsx",
+  "src/renderer/src/components/right-sidebar/activity-bar/use-right-sidebar-vault-focus.ts",
+  "src/renderer/src/components/native-chat/messages/notices/use-structured-session-failure-notices.ts",
+  "src/renderer/src/components/stats/t3-code/usage-chart-geometry.ts",
+  "src/renderer/src/components/stats/t3-code/usage-loading-style.ts",
+  "src/renderer/src/components/stats/t3-code/UsageOverviewBreakdown.tsx"
+]

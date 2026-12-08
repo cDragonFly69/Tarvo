@@ -1,5 +1,77 @@
 # 源码来源登记
 
+## 2026-12-08 Codex 配置主线程隔离
+
+复用同仓 Codex trust worker、WorkerThreadRequestQueue、配置 mutation queue、文件观察和原 CAS／原子发布；同步镜像、设置回写与账号 OAuth 算法保持在同一核心，WSL 复用原 guest helper。没有导入外部源码、新增依赖或另建配置权威，原许可保留。
+
+旧源码及补充入口／基线在 [Codex 配置报告](reports/2026-12-08-codex-config-off-main.md)的 assets 冻结。对照程序实际加载其中 35 份源码，完整输出与构建 worker 比较；夹具、标记与网址均为合成数据。读取屏障只暂停真实读取，不模拟业务读写结果；完整差分、来源哈希和初始失败均保留。
+
+## 2026-12-08 SQLite 主线程隔离
+
+复用同仓 WorkerThreadRequestQueue、UsageScanRequestScheduler、foreign SQLite reader、SyncDatabase、withProfileStateWriteTransaction、SecretStore 与既有退出期限；不新建调度权威，不复制密钥存储或使用 Promise 包装主线程同步 SQL。Antigravity 解析／定价与 CC Switch 路由保持原算法，图片回执与翻译配置保持原数据库格式。
+
+未导入外部源码或增加依赖，仓库与原模块许可保留。104 份初始源码及哈希、退出入口的 Git HEAD 补充基线、失效基线删除前快照与最终差分见 [SQLite 报告](reports/2026-12-08-sqlite-off-main.md)及其 assets。全部验证采用临时合成数据库／凭据，不含真实用户数据；本机既有 worker 与事务实现是此次复用来源。
+
+## 2026-12-08 Rust 迁移整仓门禁修复
+
+本轮按职责拆分既有网络启动、侧栏、会话提示和用量组件，复用仓内 `window-visibility-interval.ts`、`base64-bytes.ts`、翻译提取与响应式翻译 codemod。没有引入外部源码或新依赖，也没有复制价格、子进程生命周期或可见性调度规则。
+
+后续门禁修复复用同仓 `resolveCliCommandAsync`、`withCliRuntimeOnPathAsync`、`runKeyedSerializedOperation`、`stageCredentialFile`、CC Switch reader worker 和原有有界读取器；WSL 两种入口共享同一查找规则，工作区与网络审计只替换真实文件等待。插件旧新最低版本冲突、云组织切换和账号取消保持原不变量。补充修改前源码与差分进入报告的 `additional-baseline-sources`，不包含真实账号、设置或凭据。
+
+用量图表几何、明细和标记继续保留 T3 Code 固定提交及 MIT 来源标注；宠物保持 obsidian-prism 原来源。本轮图表拆分前后完整输出、可见性生命周期和组件截图使用合成数据。修改前源码、修改清单和失败修复过程见[门禁报告](reports/2026-12-08-rust-gate-repair.md)及同名证据目录。
+
+## 2026-12-08 Claude 跨文件与报表聚合迁入 Rust
+
+同日性能优化复用同仓聚合器、Buffer/DataView、Rust 标准 I/O 和既有进程生命周期；二进制编解码由已冻结字段契约推导，没有新增依赖或导入远端源码。借用已有聚合规则处理精确 token 和排序，未保留 TS 数值聚合 fallback。上一批 26 份源码原样冻结，补充三份既有行模型/生命周期来源及四个新模块，形成 33 份最终源码与可反向验证差分；补充来源与前阶段哈希核对见 [性能报告](reports/2026-12-08-claude-rollup-performance.md)及其 assets。Apache-2.0 和原有依赖许可证保持，所有夹具均为合成数据。
+
+本轮复用同仓 `claude_rollups.rs`、旧 `usage-aggregation.ts`、范围过滤/小时桶和 `UsageSnapshotCache`；扩展现有 `createRustUsageProcess` 调用，没有复制进程管理、价格或缓存权威。新输入/输出 tuple 适配器由本仓数据结构直接推导，无外部源码及新依赖。21 份迁移前依赖与受影响入口已冻结在 [2.5b.1 基线](reports/assets/2026-12-08-claude-rust-rollups/baseline.json) 对应的源码目录；14 组合并及 4 组查询完整期望来自冻结生产实现，未根据新结果修改期望。
+
+Apache-2.0 及已有依赖许可保持。小时桶计算抽取自既有 `usage-event-window.ts`，沿用其 T3 Code 来源标注。基准、测试全部使用合成数据，不读取真实用户用量；本轮没有抓取或导入远端源码。原始失败、协议缩小过程和纯累计量回退见 [交付报告](reports/2026-12-08-claude-rust-rollups.md)。
+
+## 2026-12-08 Pi 历史活动分支迁入 Rust
+
+同日恢复边界修复复用原 `transcript-stream-lines.ts` 分行器，并参考仓内 `jsonl-line-offsets.ts` 的原字节计数语义；解码和大小限制保持原入口。没有导入外部代码或新增依赖，原许可保留；修改前源码、损坏字节回归及独立基准见 [4.3a 报告](reports/2026-12-08-rust-history-byte-integrity.md)。
+
+移植本仓 `journal-pi-active-branch.ts` 的临时 SQLite 索引、父链遍历与压缩选择规则，继续使用原 OMP/Pi 内容解码、来源校验和 journal 持久身份。迁移前四份源码与 SHA-256 保存在 [基线目录](reports/assets/2026-12-08-rust-pi-history/baseline-sources/) 和 [指纹](reports/assets/2026-12-08-rust-pi-history/baseline-sha256.json)。生产删除旧 TS 索引算法，不保留双实现开关。
+
+新 `tavro-history` crate 复用工作区已锁定的 `rusqlite 0.37.0`、`serde`、`serde_json` 和 `thiserror`；没有引入新依赖版本或外部源码。借用字段与原始 JSON 的处理参考仓内用量解析器；JavaScript 孤立 UTF-16 经原 SQLite 字符串绑定后的语义，用已安装 serde_json 的 `deserialize_bytes` API 和冻结旧输出验证。公共 GitHub 搜索未取得可用结果，未声称核实远端 Pi 格式。工作区 Apache-2.0 及原依赖许可证继续保留，证据全部使用合成记录。
+
+## 2026-12-08 Claude 文件聚合与增量投影迁入 Rust
+
+移植本仓 `transcript-usage-projection.ts`、`transcript-token-checkpoint.ts` 与 `usage-aggregation.ts` 的文件投影规则，复用已锁定 ICU 排序器、选择字段解析器、JSONL 文件快照及共享子进程生命周期。基于 `4a2272d478fb2c17203dcc7d359fdafb8f7e33ea` 加本聊天 2.1–2.5a 改动，39 份宿主依赖源码及摘要保存在 [基线目录](reports/assets/2026-12-08-claude-rust-projection/baseline-sources/) 和 `baseline.json`。
+
+新增 `claude_projection*.rs`、`claude_rollups.rs` 保留工作区 Apache-2.0 许可；没有新增依赖版本或外部源码。`serde_json` 启用已有 `float_roundtrip` 特性，固定结果验证增量状态中的小数 token 不发生额外舍入。价格/别名/模型阈值仍使用原 `claude-model-pricing.ts`，未复制价格表。本机搜索复用仓内实现；公共 GitHub/serde_json 页面查询未返回可用内容，没有把外部搜索结果当作验证依据。所有夹具、基准和证据仅含合成数据。
+
+## 2026-12-08 Claude 原始记录与流式去重迁入 Rust
+
+移植本仓 `src/main/claude-usage/transcript-record-parser.ts` 的解析、五类 token 最大值和首次元数据规则，原解析器、投影、检查点与聚合源码保存在 [基线目录](reports/assets/2026-12-08-claude-rust-parser/baseline-sources/)。基于 `4a2272d478fb2c17203dcc7d359fdafb8f7e33ea` 加本聊天 2.1–2.4 的既有改动；生产删除旧原始解析与无调用入口，复用原归属、价格表、快照和增量投影。
+
+`claude_record.rs`、`claude_record_input.rs`、`claude_json.rs` 保留 Apache-2.0 许可，沿用已锁定的 `serde_json`、`memchr` 与仓内借用字段名实现，无新依赖版本。通用子进程管理从现有用量桥接抽出，原始字节读取复用相同文件句柄和校验。检索本机及 GitHub 未找到适合替代本仓语义的新增实现，未复制外部源码。样本与基准全部合成，不读取或保存用户会话、凭据和数据库。
+
+## 2026-12-08 OpenCode 用量 SQLite 读取迁入 Rust
+
+移植本仓 `src/main/opencode-usage/` 的 schema 查询、行解析、会话累计量和小时明细合并规则，复用现有 Rust 聚合与有界子进程通道。迁移前五份源码保存在 [基线目录](reports/assets/2026-12-08-opencode-rust-sqlite/baseline-sources/)，基于 `4a2272d478fb2c17203dcc7d359fdafb8f7e33ea` 加本聊天既有流式改动。新模块位于 `native/tavro-rust/crates/tavro-usage/src/opencode_*.rs`，旧生产 TS 查询/解析器已删除。
+
+本机源码检索命中仓内实现；GitHub 定向检索未取得可复用结果，没有导入外部源码。直接复用知识模块已锁定的 `rusqlite 0.37.0`（MIT，A 类，来源 rusqlite/rusqlite），启用相同 `bundled` 特性，没有新增包版本。工作区 Apache-2.0、依赖许可与 NOTICE 继续保留。仅保存合成 SQL、固定输出和验证证据，不复制用户数据库、日志或凭据。
+
+## 2026-12-08 Muse 原始用量解析迁入 Rust
+
+移植本仓 `src/main/muse-usage/muse-usage-record-parser.ts` 与 `src/shared/agent-hook-listener/providers/muse/muse-session-log.ts` 的既有规则，复用 2.2 的借用 JSON 字段、有界原始读取、子进程生命周期和聚合器；批次协议归一到 `raw_record_input.rs`。基于 `4a2272d478fb2c17203dcc7d359fdafb8f7e33ea` 加本聊天 2.1/2.2 的未提交工作，迁移前解析器/扫描器保存在 [基线目录](reports/assets/2026-12-08-muse-rust-parser/baseline-sources/)。
+
+`muse_record.rs`、`provider_record.rs` 与协议胶水沿用原来源声明及 Rust 工作区 Apache-2.0 许可。没有复制新外部源码或增加依赖；仍使用已锁定的 `serde_json`、`chrono` 与 `memchr`。固定样本和全部性能输入均由脚本合成，不含用户日志、数据库或凭据；来源、兼容边界和验证见 [Muse 报告](reports/2026-12-08-muse-rust-parser.md)。
+
+## 2026-12-08 Codex 原始用量解析迁入 Rust
+
+本轮移植本仓库 `src/main/codex-usage/codex-usage-record-parser.ts`、`codex-usage-token-delta.ts` 的规则，复用现有 `tavro-usage` 有界 JSONL reader、聚合器、`@tavro/process-host`、文件快照与检查点。基于 `4a2272d478fb2c17203dcc7d359fdafb8f7e33ea` 加本聊天上一轮未提交的管道/去重修复；迁移前的解析器与读取器保存在报告同目录的 `baseline-sources/*.ts.txt` 中。
+
+移植代码放入 `native/tavro-rust/crates/tavro-usage/src/codex_*.rs`，沿用仓库及 Rust 工作区的 Apache-2.0 许可。检索本机既有实现并尝试 GitHub 定向搜索，未复制外部代码。`serde_json/raw_value` 已由知识模块使用；将锁文件中既有 `memchr 2.8.4`（Unlicense OR MIT，A 类，来源 BurntSushi/memchr）增加为用量 crate 的直接依赖，复用有界 JSONL 分行，不改变包版本或另抄实现。只保存合成日志及测试/测量证据，没有复制真实会话、账号、数据库或环境配置。验证与测量见 [报告](reports/2026-12-08-codex-rust-parser.md)。
+
+## 2026-12-08 Rust 运行边界与用量流式扫描
+
+本轮在主仓库现有代码上重构，未新增第三方依赖或复制外部源码。复用 `src/packages/process-host/` 的跨平台进程启动、`src/main/text-generation/prompts/source-control-prompt-producer.ts` 的排空/退出处理思路，以及 `config/scripts/performance/measurement/` 的交替顺序和样本汇总。生产解析、SQL 和去重规则均沿用原 Tavro 实现。
+
+变更位于 `src/main/usage/rollups/rust-usage-aggregation.ts`、三类用量扫描器和知识运行时适配器。测量脚本从固定 Git 基线读取旧桥接代码，双方调用同一个 Rust 二进制并比较完整输出哈希；输入为合成事件，不包含用户日志、凭据或数据库。基线、源码哈希、命令和原始样本见 [本轮报告](reports/2026-12-08-rust-runtime-streaming.md)。
+
 <a id="agent-addons-20261207"></a>
 
 ## 2026-12-07 agy-fast 工具与 Gemini 前端设计技能
@@ -2075,3 +2147,13 @@ Code 自动释放审计读取本机固定 code-server 4.146.0／VS Code 1.146.0 
 协议参考核对 Google OpenID Connect 的 `picture` 字段及官方 `google-gemini/gemini-cli` 的 OAuth userinfo 使用方式，仅作资料参考，未复制外部源码、图片或新增依赖。截图头像是本地合成 SVG；真实账号验证只保存脱敏结果，不导入凭据、完整头像地址或用户图片。
 
 同日按用户要求恢复额度外圈品牌显示，直接复用 `src/renderer/src/components/status-bar/usage/provider-usage-panel.tsx` 的 `ProviderIcon`，保留原有 Gemini 与 OpenAI 素材，删除圆环接收账号头像的路径。悬浮验证扩展既有 fixture，未新增外部素材、源码或依赖。[显示调整报告](reports/2026-12-06-quota-provider-icons.md)
+
+### 2026-12-08 额度环弹层二级导航
+
+直接复用本仓库的 `provider-quota-card-groups`、额度账号投影、倒计时、头像与品牌图标，账号操作沿用 `ProviderQuotaRingRail` 的现有回调。紧凑额度行替换旧 `ProviderQuotaMetricsGrid`，界面使用仓内 Tabs、Select、Button、Popover，并为已确认设计增加显式可选变体，默认外观不变。未导入外部源码、素材或依赖。
+
+参考仅为用户提供的截图和已确认额度环草图；验证使用现有 component-fixtures 与 Playwright，数据和邮箱均为合成样例。实现差异、截图和可复查脚本见[交付报告](reports/2026-12-08-quota-ring-popover.md)。
+
+### 2026-12-08 知识读取快照与兼容验证
+
+生产修复复用 `native/tavro-rust/crates/tavro-knowledge/src/store.rs` 的搜索读事务与显式回滚，不新增存储或依赖。验证延续本仓库 RUST-02 的知识对照脚本和真实 SQLite authorizer 用法；旧生产基线固定为 Git `972794430564d141f0a714001d9f06db35613d0b`，12 份实际打包源码与 SHA-256 随[报告](reports/2026-12-08-knowledge-snapshot-compatibility.md)保存。沿用 crate 的 Apache-2.0 许可证和既有 NOTICE，没有导入新的外部项目、凭据、用户数据或数据库。

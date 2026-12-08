@@ -305,7 +305,7 @@ describe('provider-source-account-quota', () => {
     })
     expect(formatProviderSourceQuotaNumbers(reading, zhT)).toEqual([
       { label: 'Gemini 5小时', remainingPercent: 73, tone: 'healthy' },
-      { label: 'Gemini 每周', remainingPercent: 40, tone: 'healthy' }
+      { label: 'Gemini 每周', remainingPercent: 40, tone: 'warning' }
     ])
   })
 })

@@ -1,0 +1,126 @@
+[
+  {
+    "baseline": "config/main-blocking-helper-baseline.txt",
+    "values": [
+      {
+        "file": "src/main/codex-accounts/managed-homes/codex-config-mirror.ts",
+        "before": 2,
+        "after": 0,
+        "actual": 0
+      },
+      {
+        "file": "src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-config-compatibility.ts",
+        "before": 2,
+        "after": 0,
+        "actual": 0
+      },
+      {
+        "file": "src/main/codex-accounts/runtime-home/routing/runtime-home-service-home-routing.ts",
+        "before": 9,
+        "after": 6,
+        "actual": 6
+      },
+      {
+        "file": "src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts",
+        "before": 9,
+        "after": 8,
+        "actual": 8
+      },
+      {
+        "file": "src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts",
+        "before": 8,
+        "after": 7,
+        "actual": 7
+      },
+      {
+        "file": "src/main/codex/configuration/homes/codex-runtime-home-launch-preparation.ts",
+        "before": 2,
+        "after": 1,
+        "actual": 1
+      },
+      {
+        "file": "src/main/codex/configuration/settings/codex-config-guest-carry-forward.ts",
+        "before": 2,
+        "after": 0,
+        "actual": 0
+      },
+      {
+        "file": "src/main/codex/configuration/settings/codex-config-mirror-merge.ts",
+        "before": 1,
+        "after": 0,
+        "actual": 0
+      },
+      {
+        "file": "src/main/codex/configuration/settings/codex-config-mirror-source.ts",
+        "before": 3,
+        "after": 0,
+        "actual": 0
+      },
+      {
+        "file": "src/main/codex/configuration/settings/codex-config-mirror.ts",
+        "before": 27,
+        "after": 0,
+        "actual": 0
+      },
+      {
+        "file": "src/main/codex/configuration/settings/codex-config-path-reference-rewrite.ts",
+        "before": 2,
+        "after": 0,
+        "actual": 0
+      },
+      {
+        "file": "src/main/codex/configuration/settings/codex-config-runtime-owned-values.ts",
+        "before": 1,
+        "after": 0,
+        "actual": 0
+      },
+      {
+        "file": "src/main/codex/configuration/settings/codex-native-source-check.ts",
+        "before": 1,
+        "after": 0,
+        "actual": 0
+      },
+      {
+        "file": "src/main/codex/configuration/settings/config-settings-promotion.ts",
+        "before": 11,
+        "after": 0,
+        "actual": 0
+      },
+      {
+        "file": "src/main/codex/configuration/toml/config-toml-runtime-owned-sections.ts",
+        "before": 4,
+        "after": 0,
+        "actual": 0
+      },
+      {
+        "file": "src/main/codex/history/resume/codex-session-resume-launch-preparation.ts",
+        "before": 4,
+        "after": 3,
+        "actual": 3
+      }
+    ]
+  },
+  {
+    "baseline": "config/main-sync-fs-baseline.txt",
+    "values": [
+      {
+        "file": "src/main/codex-accounts/managed-homes/codex-config-mirror.ts",
+        "before": 2,
+        "after": 1,
+        "actual": 1
+      },
+      {
+        "file": "src/main/codex/configuration/settings/codex-config-path-reference-rewrite.ts",
+        "before": 1,
+        "after": 0,
+        "actual": 0
+      },
+      {
+        "file": "src/main/codex/configuration/settings/config-settings-promotion.ts",
+        "before": 2,
+        "after": 0,
+        "actual": 0
+      }
+    ]
+  }
+]

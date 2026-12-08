@@ -1,4 +1,13 @@
 import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
+/** Secondary config files cannot use parent-relative ignores; CLI patterns resolve at root. */
+export function secondaryGeneratedBundleIgnoreArgs(root) {
+  const config = JSON.parse(readFileSync(path.join(root, '.oxlintrc.json'), 'utf8'))
+  return (config.ignorePatterns ?? []).flatMap((pattern) =>
+    pattern === 'resources/plugins/declarative/*.mjs' ? ['--ignore-pattern', pattern] : []
+  )
+}
 
 export const JS_PLUGINS_CONFIG = 'config/oxlint-js-plugins.json'
 // The root scan no longer loads these plugins, so their suppressions belong to the JS plugins scan.

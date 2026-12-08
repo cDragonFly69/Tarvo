@@ -112,7 +112,10 @@ export function ImageStudioSourcePicker(props: {
             size="sm"
             role="combobox"
             aria-expanded={open}
-            aria-label="选择生图来源"
+            aria-label={t(
+              'auto.components.tavro.tools.ImageStudioSourcePicker.10cda37582',
+              'Select image source'
+            )}
             className="h-8 gap-1.5 rounded-lg border border-border/70 bg-secondary/40 px-2.5 text-xs font-medium text-foreground hover:bg-accent"
           >
             {source?.kind === 'api' || source?.kind === 'cc-switch' ? (
@@ -133,9 +136,19 @@ export function ImageStudioSourcePicker(props: {
           className="w-[min(25rem,calc(100vw-2rem))] p-0"
         >
           <Command>
-            <CommandInput placeholder="搜索账号、已配置渠道或自定义 API…" />
+            <CommandInput
+              placeholder={t(
+                'auto.components.tavro.tools.ImageStudioSourcePicker.bdb7337396',
+                'Search accounts, configured providers, or custom APIs…'
+              )}
+            />
             <CommandList className="max-h-[min(26rem,55vh)]">
-              <CommandEmpty>没有匹配的生图来源。</CommandEmpty>
+              <CommandEmpty>
+                {t(
+                  'auto.components.tavro.tools.ImageStudioSourcePicker.9be4bb9e7d',
+                  'No matching image sources.'
+                )}
+              </CommandEmpty>
 
               <CommandGroup heading="Codex 账号（支持多选轮换）">
                 {props.accountsError ? (
@@ -145,12 +158,18 @@ export function ImageStudioSourcePicker(props: {
                 ) : null}
                 {props.accountsLoading ? (
                   <p role="status" className="px-2 py-1.5 text-xs text-muted-foreground">
-                    正在检测账号状态…
+                    {t(
+                      'auto.components.tavro.tools.ImageStudioSourcePicker.920107896a',
+                      'Checking account status…'
+                    )}
                   </p>
                 ) : null}
                 {!props.accountsLoading && codexAccounts.length === 0 ? (
                   <p className="px-2 py-1.5 text-xs text-muted-foreground">
-                    暂无可用本机 Codex 账号。
+                    {t(
+                      'auto.components.tavro.tools.ImageStudioSourcePicker.dc496cbf3e',
+                      'No local Codex accounts available.'
+                    )}
                   </p>
                 ) : null}
                 {codexAccounts.map((account) => (
@@ -293,7 +312,11 @@ export function ImageStudioSourcePicker(props: {
                       </span>
                       <button
                         type="button"
-                        aria-label={`编辑 ${profile.name}`}
+                        aria-label={t(
+                          'auto.components.tavro.tools.ImageStudioSourcePicker.ac305d7ab8',
+                          'Edit {{value0}}',
+                          { value0: profile.name }
+                        )}
                         onClick={(event) => {
                           event.stopPropagation()
                           setOpen(false)
@@ -315,15 +338,30 @@ export function ImageStudioSourcePicker(props: {
                   }}
                 >
                   <Plus className="size-4" />
-                  <span className="text-xs">添加自定义生图 API…</span>
+                  <span className="text-xs">
+                    {t(
+                      'auto.components.tavro.tools.ImageStudioSourcePicker.2ad1c1403f',
+                      'Add custom image API…'
+                    )}
+                  </span>
                 </CommandItem>
                 <CommandItem value="action:refresh" onSelect={refresh}>
                   <RotateCw className="size-4" />
-                  <span className="text-xs">刷新账号与渠道列表</span>
+                  <span className="text-xs">
+                    {t(
+                      'auto.components.tavro.tools.ImageStudioSourcePicker.60d52a9de6',
+                      'Refresh accounts and providers'
+                    )}
+                  </span>
                 </CommandItem>
                 <CommandItem value="action:manage-accounts" onSelect={openAccounts}>
                   <Settings2 className="size-4" />
-                  <span className="text-xs">管理 Tavro 账号…</span>
+                  <span className="text-xs">
+                    {t(
+                      'auto.components.tavro.tools.ImageStudioSourcePicker.3b3d3faada',
+                      'Manage Tavro accounts…'
+                    )}
+                  </span>
                 </CommandItem>
               </CommandGroup>
             </CommandList>

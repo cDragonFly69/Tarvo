@@ -8,7 +8,11 @@ import {
 import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
 import { getCodexSettingsBaselinePath } from '../../configuration/settings/config-settings-baseline'
 import type { CodexSettingsPromotionHomes } from '../../configuration/settings/config-settings-promotion'
-import { syncSystemConfigIntoManagedCodexHome } from '../../configuration/settings/codex-config-mirror'
+import {
+  ensureCodexDaemonSocketGuard,
+  syncSystemConfigIntoLegacySharedCodexHome,
+  syncSystemConfigIntoManagedCodexHome
+} from '../../configuration/settings/codex-config-mirror'
 import type { CodexHookHashes } from '../../trust/hooks/codex-hook-trust-derivation'
 import { getProvenancePath } from '../../trust/hooks/hook-trust-promotion'
 import { getConfigPath } from '../definitions/codex-hook-definition'
@@ -23,8 +27,10 @@ export type CodexHookPassRequest =
   | { mode: 'install'; runtimeHomePath: string; hashes: CodexHookHashes }
   | { mode: 'refresh'; runtimeHomePath: string }
   | { mode: 'strip'; runtimeHomePath: string; codexHashes: CodexHookHashes[] }
-  /** Recovery after a worker death: only the owed config mirror; the hook pass is never replayed. */
+  /** Config-only preparation, including recovery after a worker death. */
   | { mode: 'mirror'; runtimeHomePath: string }
+  | { mode: 'legacyMirror'; runtimeHomePath: string; systemHomePath: string }
+  | { mode: 'daemonGuard'; runtimeHomePath: string }
 
 export type CodexHookPassWorkerRequest = CodexHookPassRequest & {
   /** The launch's owed config mirror, run first as the main thread used to. */
@@ -52,10 +58,14 @@ export function toTransportedError(error: unknown): TransportedError {
 }
 
 function guardedPaths(request: CodexHookPassWorkerRequest): string[] {
-  const homes = new Set([request.runtimeHomePath, getSystemCodexHomePath()])
+  const homes = new Set([request.runtimeHomePath])
   if (request.configMirror) {
     homes.add(request.configMirror.runtimeHomePath)
     homes.add(request.configMirror.systemHomePath)
+  } else if (request.mode === 'legacyMirror') {
+    homes.add(request.systemHomePath)
+  } else if (request.mode !== 'daemonGuard' && request.mode !== 'mirror') {
+    homes.add(getSystemCodexHomePath())
   }
   const paths: string[] = []
   for (const home of homes) {
@@ -95,6 +105,12 @@ function writeEffects(request: CodexHookPassWorkerRequest): CodexHookPassEffects
       return writeCodexOffStripEffects(request.runtimeHomePath, request.codexHashes)
     case 'mirror':
       return { kind: 'written', complete: false }
+    case 'legacyMirror':
+      syncSystemConfigIntoLegacySharedCodexHome(request)
+      return { kind: 'written', complete: true }
+    case 'daemonGuard':
+      ensureCodexDaemonSocketGuard(request.runtimeHomePath)
+      return { kind: 'written', complete: true }
   }
 }
 
@@ -112,8 +128,8 @@ function runGuarded(request: CodexHookPassWorkerRequest): CodexHookPassWorkerRes
     }
   }
   return {
-    // A mirror stopped by the conflict is left owed, so main runs it once rather than failing the launch.
-    config: last.config && 'value' in last.config ? last.config : undefined,
+    // Exhausted retries must never make a conflicted mirror reusable.
+    config: request.configMirror ? { value: false } : undefined,
     effects: {
       kind: 'status',
       status: {

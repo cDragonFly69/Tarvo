@@ -41,3 +41,9 @@
 对 SHA-256、revision CAS、存储格式和失败行为的修改需要重新运行真实 SQLite 不变量测试，并进行父工作区的新旧实现对照。
 
 2026-12-07 的路径边界修复移除了本 crate 的 Unicode 归一化依赖：授权范围使用实际 canonical 路径、逐级符号链接检查与文件身份，不把外观等价的目录名当成同一目录。Windows/Linux 实机证据仍未取得。
+
+2026-12-08 的读取快照修复复用本 crate 的搜索事务和 `finish_transaction`，不新增存储或依赖。并发回归复用 `store/search_cache_tests.rs` 的真实 SQLite authorizer 定位方法。`config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs` 延续 RUST-02 的 `compare-knowledge.mjs` 对照流程，从本仓库 Git `972794430564d141f0a714001d9f06db35613d0b` 提取旧生产实现；12 份实际参与打包的源码及 SHA-256 随 [本轮报告](../../../../docs/reports/2026-12-08-knowledge-snapshot-compatibility.md) 保存。没有复制新的外部项目源码。
+
+2026-12-08 的 YAML 标量修复在 `src/yaml_header.rs` 复用已安装的 `yaml` 2.9.1 core schema 正则规则，来源为 `dist/schema/core/{int,float,bool}.js` 与 `dist/schema/common/null.js`。该包使用 ISC 许可，完整版权与许可保存在 `LICENSE.yaml`；原文件、版本和 SHA-256 保存在 [知识兼容证据](../../../../docs/reports/assets/2026-12-08-rust-knowledge-compatibility/yaml-scalar-source.json)。scanner 和 serde_yaml 继续负责结构、重复键与非法语法校验，不另建 YAML 解析器。
+
+上文所述的 Orca 许可证缺口在 2026-12-08 补齐：仓库根 `LICENSE.orca` 来自上游固定提交 `dc171e6797e40e66eca047dc355ec43eefae716c`，Git blob 为 `fbf46fc17dacb1f65e03e2b6290eb53ba94b149d`；恢复过程见 [知识兼容报告](../../../../docs/reports/2026-12-08-rust-knowledge-compatibility.md)。

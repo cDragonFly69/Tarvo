@@ -1,0 +1,1 @@
+Restored production bundler; regenerated resources/plugins/declarative/tavro-testing.mjs. Other three bundles unchanged.

@@ -1,0 +1,18 @@
+{
+  "workBuddyComparisons": 16,
+  "settingsChecks": [
+    "route overrides preserve permissions and unrelated environment",
+    "input file unchanged",
+    "private file and directory modes",
+    "awaited and repeatable disposal",
+    "ambiguous overrides rejected",
+    "oversized settings rejected"
+  ],
+  "guestCommandChecks": [
+    "native command wins over Windows mount",
+    "Windows-only command refused",
+    "native-only command preserved",
+    "absent command preserved for explicit launch error",
+    "cancellation during async login preparation prevents spawn"
+  ]
+}

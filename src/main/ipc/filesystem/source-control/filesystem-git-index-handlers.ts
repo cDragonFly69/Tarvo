@@ -153,7 +153,7 @@ export function registerFilesystemGitIndexHandlers(context: FilesystemHandlerCon
         await stageWorktreeChanges(worktreePath, scope, {
           ...gitOptions,
           admissionTier: 'interactive',
-          sharedLinkPaths: repo ? getWorktreeSharedLinkPaths(repo) : []
+          sharedLinkPaths: repo ? await getWorktreeSharedLinkPaths(repo) : []
         })
         return
       }

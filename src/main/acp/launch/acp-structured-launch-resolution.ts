@@ -50,17 +50,9 @@ import { noteManagedServerUse } from '../../node-runtime/managed-runtime-release
 import type { AcpInstructionsLaunch } from './acp-instructions'
 import { acpInstructionsWithVisuals, visualsByInstructions } from './acp-visuals-instructions'
 import { withAcpToolFreeFolder } from '../session/acp-tool-free-run'
-import { withoutCallerIdentity } from '../../runtime/agent-session/environment/structured-session-child-env'
 import { withAgentSystemProxyEnvironment } from '../../network/agent-system-proxy-environment'
 
-/** The environment a launch's process gets; see `AcpLaunchSpec.sharedToolProcess`. */
-export function acpProcessEnvironment(
-  launch: Pick<AcpStructuredLaunch, 'spec' | 'env' | 'envToDelete'>
-): { env: Record<string, string>; envToDelete: string[] } {
-  return launch.spec.sharedToolProcess
-    ? withoutCallerIdentity(launch.env, launch.envToDelete)
-    : { env: launch.env, envToDelete: launch.envToDelete }
-}
+export { acpProcessEnvironment } from './acp-process-environment'
 
 export type AcpStructuredLaunch = StructuredAgentCommand & {
   spec: AcpLaunchSpec
@@ -174,7 +166,8 @@ async function readAcpLaunchInvocation(
   Object.assign(env, spec.env)
   Object.assign(env, await withAgentSystemProxyEnvironment(spec.agent, env, deps))
   assertStructuredAgentResolutionCurrent(deps.operation)
-  const invocation = resolveAcpLaunchCommand(spec, env, { ...deps, commandSettings })
+  const invocation = await resolveAcpLaunchCommand(spec, env, { ...deps, commandSettings })
+  assertStructuredAgentResolutionCurrent(deps.operation)
   return {
     ...invocation,
     env: { ...env, ...invocation.env },
@@ -245,8 +238,12 @@ export function acpStructuredLaunchPart(
           version: launchedVersion
         })) ?? [])
     // An agent that ignores a session's servers gets none of the host list's; a bot's own are noted off.
-    const named = { env, cwd, also: ownServers.map((one) => one.name), hostOff: !!spec.botToolsOff }
-    const tools = await deliverHostMcpServersBesideConfig(basis, spec.agent, named)
+    const tools = await deliverHostMcpServersBesideConfig(basis, spec.agent, {
+      env,
+      cwd,
+      also: ownServers.map((one) => one.name),
+      hostOff: !!spec.botToolsOff
+    })
     // Why a bot's tools are off for this agent; its chat starts without them and is told so.
     const toolsOff = tools.servers.length > 0 ? spec.botToolsOff : undefined
     const own = await basis.instructions(

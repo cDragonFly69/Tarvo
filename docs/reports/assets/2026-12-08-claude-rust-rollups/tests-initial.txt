@@ -1,0 +1,250 @@
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |node-shared| src/main/claude-usage/claude-rust-rollups.test.ts (3 tests | 1 failed) 740ms
+   × preserves frozen retained, session and hour-bucket aggregation including fractional TTL shares 31ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node-shared| src/main/claude-usage/claude-rust-rollups.test.ts > preserves frozen retained, session and hour-bucket aggregation including fractional TTL shares
+AssertionError: expected { sessions: [], …(1) } to deeply equal { sessions: [], …(1) }
+
+- Expected
++ Received
+
+@@ -15,22 +15,22 @@
+        "worktreeId": null,
+        "zeroCacheReadTurnCount": 0,
+      },
+      {
+        "cacheReadTokens": 0,
+-       "cacheWrite1hTokens": 20,
+-       "cacheWriteTokens": 40,
++       "cacheWrite1hTokens": 10,
++       "cacheWriteTokens": 20,
+        "day": "hour-0",
+-       "inputTokens": 10,
++       "inputTokens": 5,
+        "model": "claude-sonnet-4-5",
+-       "outputTokens": 0.4,
++       "outputTokens": 0.2,
+        "projectKey": "cwd:/synthetic/z",
+        "projectLabel": "synthetic/z",
+        "repoId": null,
+-       "turnCount": 4,
++       "turnCount": 2,
+        "worktreeId": null,
+-       "zeroCacheReadTurnCount": 4,
++       "zeroCacheReadTurnCount": 2,
+      },
+      {
+        "cacheReadTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheWriteTokens": 0,
+@@ -60,51 +60,51 @@
+        "worktreeId": null,
+        "zeroCacheReadTurnCount": 1,
+      },
+      {
+        "cacheReadTokens": 0,
+-       "cacheWrite1hTokens": 10,
+-       "cacheWriteTokens": 20,
++       "cacheWrite1hTokens": 5,
++       "cacheWriteTokens": 10,
+        "day": "hour-0",
+-       "inputTokens": 0.4,
++       "inputTokens": 0.2,
+        "model": "claude-sonnet-4-5",
+-       "outputTokens": 0.2,
++       "outputTokens": 0.1,
+        "projectKey": "unscoped",
+        "projectLabel": "Unknown location",
+        "repoId": null,
+-       "turnCount": 2,
++       "turnCount": 1,
+        "worktreeId": null,
+-       "zeroCacheReadTurnCount": 2,
++       "zeroCacheReadTurnCount": 1,
+      },
+      {
+        "cacheReadTokens": 0,
+-       "cacheWrite1hTokens": 30,
+-       "cacheWriteTokens": 60,
++       "cacheWrite1hTokens": 45,
++       "cacheWriteTokens": 90,
+        "day": "hour-0",
+-       "inputTokens": 440001,
++       "inputTokens": 629001.4,
+        "longContext": {
+          "cacheReadTokens": 0,
+          "cacheWrite1hTokens": 10,
+          "cacheWriteTokens": 20,
+-         "inputTokens": 440000,
++         "inputTokens": 430000,
+          "outputTokens": 0.2,
+        },
+        "model": "claude-sonnet-4-5",
+-       "outputTokens": 0.6,
++       "outputTokens": 0.8999999999999999,
+        "projectKey": "worktree:w",
+        "projectLabel": "中文 é",
+        "repoId": "r",
+-       "turnCount": 6,
++       "turnCount": 9,
+        "worktreeId": "w",
+-       "zeroCacheReadTurnCount": 6,
++       "zeroCacheReadTurnCount": 9,
+      },
+      {
+        "cacheReadTokens": 0,
+        "cacheWrite1hTokens": 20,
+        "cacheWriteTokens": 40,
+        "day": "hour-1",
+-       "inputTokens": 8.8,
++       "inputTokens": 9.4,
+        "model": "claude-sonnet-4-5",
+        "outputTokens": 0.4,
+        "projectKey": "cwd:/synthetic/z",
+        "projectLabel": "synthetic/z",
+        "repoId": null,
+@@ -142,29 +142,36 @@
+        "worktreeId": null,
+        "zeroCacheReadTurnCount": 1,
+      },
+      {
+        "cacheReadTokens": 0,
+-       "cacheWrite1hTokens": 20,
+-       "cacheWriteTokens": 40,
++       "cacheWrite1hTokens": 15,
++       "cacheWriteTokens": 30,
+        "day": "hour-1",
+-       "inputTokens": 0.8,
++       "inputTokens": 0.6000000000000001,
+        "model": "claude-sonnet-4-5",
+-       "outputTokens": 0.4,
++       "outputTokens": 0.30000000000000004,
+        "projectKey": "unscoped",
+        "projectLabel": "Unknown location",
+        "repoId": null,
+-       "turnCount": 4,
++       "turnCount": 3,
+        "worktreeId": null,
+-       "zeroCacheReadTurnCount": 4,
++       "zeroCacheReadTurnCount": 3,
+      },
+      {
+        "cacheReadTokens": 0,
+        "cacheWrite1hTokens": 30,
+        "cacheWriteTokens": 60,
+        "day": "hour-1",
+-       "inputTokens": 1.4000000000000001,
++       "inputTokens": 220001.2,
++       "longContext": {
++         "cacheReadTokens": 0,
++         "cacheWrite1hTokens": 5,
++         "cacheWriteTokens": 10,
++         "inputTokens": 220000,
++         "outputTokens": 0.1,
++       },
+        "model": "claude-sonnet-4-5",
+        "outputTokens": 0.6,
+        "projectKey": "worktree:w",
+        "projectLabel": "中文 é",
+        "repoId": "r",
+@@ -172,10 +179,25 @@
+        "worktreeId": "w",
+        "zeroCacheReadTurnCount": 6,
+      },
+      {
+        "cacheReadTokens": 0,
++       "cacheWrite1hTokens": 10,
++       "cacheWriteTokens": 20,
++       "day": "hour-2",
++       "inputTokens": 4.4,
++       "model": "claude-sonnet-4-5",
++       "outputTokens": 0.2,
++       "projectKey": "cwd:/synthetic/z",
++       "projectLabel": "synthetic/z",
++       "repoId": null,
++       "turnCount": 2,
++       "worktreeId": null,
++       "zeroCacheReadTurnCount": 2,
++     },
++     {
++       "cacheReadTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheWriteTokens": 20,
+        "day": "hour-2",
+        "inputTokens": 120,
+        "model": "claude-sonnet-4-6",
+@@ -202,28 +224,43 @@
+        "worktreeId": null,
+        "zeroCacheReadTurnCount": 2,
+      },
+      {
+        "cacheReadTokens": 0,
+-       "cacheWrite1hTokens": 60,
+-       "cacheWriteTokens": 120,
++       "cacheWrite1hTokens": 10,
++       "cacheWriteTokens": 20,
++       "day": "hour-2",
++       "inputTokens": 0.4,
++       "model": "claude-sonnet-4-5",
++       "outputTokens": 0.2,
++       "projectKey": "unscoped",
++       "projectLabel": "Unknown location",
++       "repoId": null,
++       "turnCount": 2,
++       "worktreeId": null,
++       "zeroCacheReadTurnCount": 2,
++     },
++     {
++       "cacheReadTokens": 0,
++       "cacheWrite1hTokens": 45,
++       "cacheWriteTokens": 90,
+        "day": "hour-2",
+-       "inputTokens": 818001.7999999999,
++       "inputTokens": 409001.5999999999,
+        "longContext": {
+          "cacheReadTokens": 0,
+-         "cacheWrite1hTokens": 10,
+-         "cacheWriteTokens": 20,
+-         "inputTokens": 420000,
+-         "outputTokens": 0.2,
++         "cacheWrite1hTokens": 5,
++         "cacheWriteTokens": 10,
++         "inputTokens": 210000,
++         "outputTokens": 0.1,
+        },
+        "model": "claude-sonnet-4-5",
+-       "outputTokens": 1.2,
++       "outputTokens": 0.8999999999999999,
+        "projectKey": "worktree:w",
+        "projectLabel": "中文 é",
+        "repoId": "r",
+-       "turnCount": 12,
++       "turnCount": 9,
+        "worktreeId": "w",
+-       "zeroCacheReadTurnCount": 12,
++       "zeroCacheReadTurnCount": 9,
+      },
+    ],
+    "sessions": [],
+  }
+
+ ❯ src/main/claude-usage/claude-rust-rollups.test.ts:35:84
+     33|     const result = await aggregateClaudeUsage(item.turns, item.project…
+     34|       item.days ? (turn) => item.days![item.turns.indexOf(turn)] : und…
+     35|     expect({ sessions: result.sessions, dailyAggregates: result.dailyA…
+       |                                                                                    ^
+     36|   }
+     37| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 4 passed (5)
+   Start at  16:16:41
+   Duration  1.11s (transform 45%, tests 39%, import 9%, setup 5%, worker 2%)
+

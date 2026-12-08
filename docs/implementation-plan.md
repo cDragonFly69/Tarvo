@@ -1,5 +1,11 @@
 # 实施计划
 
+2026-12-08 完成分派的 Codex 配置四项 helper 阻塞修复：复用已有 trust worker，配置核心从 main 导入图移除，专项、真实 worker 完整文件对照与 Electron 构建通过。没有提高基线或勾选 1.5／2.5b.2／2.5c；统一 gate 与后续 Rust 用量迁移仍待完成。范围、验证命令与限制见 [Codex 配置报告](reports/2026-12-08-codex-config-off-main.md)。
+
+2026-12-08 完成 Rust 迁移伴随的 SQLite 主线程隔离：Antigravity、CC Switch、生图／翻译采用真实 worker，专项与构建通过，原八文件 SQLite 增量归零。其他域同步 I/O 及统一门禁仍在修复，不新增 Rust 功能域完成勾选；本聊天继续已分派的 Codex 配置边界。交付与未完成范围见 [SQLite 隔离报告](reports/2026-12-08-sqlite-off-main.md)。
+
+2026-12-08 Rust 全功能重构按 [RUST-03](milestones/RUST-03.md) 的十个功能域依次推进。Claude 原始解析、文件投影、跨文件合并、受保护缓存重建及异步范围聚合已接入；累计量改用有界二进制后从明显回退降至接近持平，但变化 token 最终中位仍慢约 0.4%、p95 回退，2.5b.2 不能勾选。Antigravity 等 provider 及整链缓存仍待迁移，价格表继续由宿主管理。完整应用及整仓门禁尚未通过，最新结果见 [Claude 性能记录](reports/2026-12-08-claude-rollup-performance.md)，此前各批证据继续保留。
+
 2026-12-02 实施增量：按 [ADR-083](decisions.md#adr-083) 完成 [UA0–UA4](milestones/UA-unified-agent-workspace.md) 核心源码开发与本地构建验证。统一「新建智能体」入口、四模式路由、纯本地草稿首条发送按需建树、回合完成自动转「待审查」、宿主侧子工作区本地 Git 合并与可配置自动合并规则门控均已落地，11 项单测与真实 Git 回归、10 张浅深色组件截图及 Electron 生产构建通过；签名安装包与远程主机实机验收待后续执行，详见[交付报告](reports/2026-12-02-unified-agent-workspace-impl.md)。
 
 2026-11-27 桌面最终按 [OT 阶段](milestones/OT-desktop.md)收敛：保留 Orca 整体 UI 与原生功能，只迁入同步翻译、知识库、生图、网络查看、DNS 保护、Claude 代理及模型控件。源码统一移到仓库根，T3 时间线和旧员工协作系统不再迁入；验证与清理见[本轮报告](reports/2026-11-27-orca-migration.md)。
@@ -38,13 +44,13 @@ DSH0–DSH3 均仍有退出条件未完成。经典开发流水线、完整 R92 
 
 桌面 Pi 现在由 macOS Seatbelt 包住整个进程及其子命令，沙箱在 Pi 启动前绑定；无法建立边界时直接拒绝执行。可写轮只允许写工作区、artifact 和隔离的 Pi 配置/session 根，只读轮连工作区写入也被内核拒绝。`bash` 与文件工具共享这条边界。
 
-| 阶段 | 内容 | 当前状态 | 证据 |
-| --- | --- | --- | --- |
-| P0 基线复核 | Pi 1.5.2、工具事件、现有测试与全仓检查 | 已完成 | 原生 931 项通过；`npm run verify` 47 个文件、549 项通过 |
-| P1 真实模型验收 | CC Switch 当前配置、只读回答、两轮 session、真实写文件 | 已完成 | [桌面真实模型证据](reports/assets/2026-11-12-pi-superagent/ccswitch-real-model.json)：对话、续接、5 秒写文件和安装版回复均通过 |
-| P2 容器复验 | 1.5.2 镜像写文件、取消、回收；真实外部模型 | 已完成 | [容器真实模型证据](reports/assets/2026-11-12-pi-superagent/ccswitch-container-real.json)：写文件成功、取消 2.114 秒、容器回收；Docker 默认运行时，gVisor 待平台联调 |
-| P3 越界用例 | 工作区外写入、只读写文件、密钥落盘 | 已完成 | `PiSandboxTests`、只读工具参数测试、真实 Pi 测试密钥扫描 |
-| P4 收口 | 固定事件夹具、阶段记录、报告 | 已完成 | [Pi 1.5.2 事件夹具](fixtures/pi-1.5.2-tool-events.jsonl)，SHA-256 `5ef8855b59c66b5e2a9a4712d6ce144386b8a4a4b723148192486e2be3829926` |
+| 阶段            | 内容                                                   | 当前状态 | 证据                                                                                                                                                                |
+| --------------- | ------------------------------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0 基线复核     | Pi 1.5.2、工具事件、现有测试与全仓检查                 | 已完成   | 原生 931 项通过；`npm run verify` 47 个文件、549 项通过                                                                                                             |
+| P1 真实模型验收 | CC Switch 当前配置、只读回答、两轮 session、真实写文件 | 已完成   | [桌面真实模型证据](reports/assets/2026-11-12-pi-superagent/ccswitch-real-model.json)：对话、续接、5 秒写文件和安装版回复均通过                                      |
+| P2 容器复验     | 1.5.2 镜像写文件、取消、回收；真实外部模型             | 已完成   | [容器真实模型证据](reports/assets/2026-11-12-pi-superagent/ccswitch-container-real.json)：写文件成功、取消 2.114 秒、容器回收；Docker 默认运行时，gVisor 待平台联调 |
+| P3 越界用例     | 工作区外写入、只读写文件、密钥落盘                     | 已完成   | `PiSandboxTests`、只读工具参数测试、真实 Pi 测试密钥扫描                                                                                                            |
+| P4 收口         | 固定事件夹具、阶段记录、报告                           | 已完成   | [Pi 1.5.2 事件夹具](fixtures/pi-1.5.2-tool-events.jsonl)，SHA-256 `5ef8855b59c66b5e2a9a4712d6ce144386b8a4a4b723148192486e2be3829926`                                |
 
 P1 和 P2 不再依赖用户另配一份 Pi Key。`CCSwitchConfiguration.swift` 只读打开 `~/.cc-switch/cc-switch.db`，选取 `app_type=codex AND is_current=1`，并把密钥限制在本次子进程环境；Pi 的 `models.json` 只保存环境变量引用。连接页和实际模型调用使用同一份解析结果，手动模式仍可用原地址与 Keychain 覆盖。
 
@@ -74,20 +80,20 @@ R81 最新 155 项原生定向回归通过，Codex 真实快测 6/6 首轮独立
 
 DSH 是当前首版执行主线。M1–M8、E、U 与 A2.1 的历史范围和完成记录继续保留，尚未完成能力按 [DSH 范围映射](milestones/DSH-local-first.md#2-范围与原阶段衔接)承接。
 
-| 周 | 里程碑 | 平台 | 内容 | 退出条件 | 状态 |
-| --- | --- | --- | --- | --- | --- |
-| 2026-11-14 追加 | [DSH0–DSH5 本地首版](milestones/DSH-local-first.md) | 共用前端、本地宿主、可选个人服务器 | DSH 源码二开、兼容迁移、长期员工与个人部署 | 每阶段真实链路、权限／用量／恢复证据齐全，平台分别验收 | 11 月 17 日新业务权威、迁移、原前端与 DSH 调用已有证据；完整十五域、协作、服务器与最终发布未完成 |
-| 2026-11-14 追加 | [FT1–FT6 借鉴功能](milestones/FT-reuse-features.md) | 桌面与按需模块 | 执行器事实、规格验收、阶段资料、生命周期、视频 Pack 与多端 | 功能按真实入口验收，保留失败和不支持范围 | 两项兼容修复已验；完整功能按 DSH 衔接推进 |
-| 1 | **M1 内核骨架**（[文档](milestones/M1-kernel.md)） | ③ | 单仓、契约、状态机、审批策略、TaskWorkflow、边界检查 | `npm run verify` 通过 | **已完成**（compose 移到 M2） |
-| 2–3 | **M2 运行时 + 基础设施**（[文档](milestones/M2-runtime.md)） | ③ | compose（core profile）、Runtime Host（ACP）、Docker + gVisor 沙箱、Pi Agent 镜像、RunEvent 落库（Postgres + RLS） | 真实 Agent 在沙箱中完成写文件任务；取消在 5 秒内生效；沙箱回收 | **已完成**（`614be7b`） |
-| 4 | [M3 模型网关 + 工具网关](milestones/M3-gateways.md) | ②④ | new-api 服务账号与 Run 短期令牌；Tool Gateway、独立 runner、Squid；`research` Pack 与证据校验 | 真实调研完成；模型/工具预算、越权、出网拒绝有证据；长期凭据隔离；资源回收 | **已完成**（2026-10-28） |
-| 5–6 | M4 管理平台改造 | ① | 改造 A（多租户）、B（RS256 + JWKS）、C（Agent 平台页面骨架）；Dravion API 用 JWKS 验签；SeaweedFS 产物 | 跨租户越权测试（API / RLS / S3）全部失败；scaffold 原有测试通过 | 已验收，见 M4 完成记录 |
-| 7–8 | M5 总 Agent + 写操作 | ③④ | orchestration MCP、子工作流、AutomationWorkflow、Schedules、审批 UI；`wechat-mp`、`xiaohongshu`（Steel 实时画面登录）、`rea` Pack | “调研 → 写稿 → 审批 → 定时发布”全链路（测试账号）；REA 的 execute 类工具未经审批不执行 | 进行中；5.1–5.3 已完成，完整业务闭环以 M5 记录为准 |
-| 9–10 | M6 用户工作台 | ① | 已有任务／审批／用户操作页面保留；新用户能力转入原生桌面 | 原有已验收路径保持，新能力见 D／E | 用户网页冻结（ADR-029） |
-| 11 | M7 代码 Agent + 凭据模式 | ②③ | Codex / Claude Code profile；BYO Key 专属渠道；订阅模式（私有化开关） | 三种凭据模式各跑通一次；SaaS 配置下订阅模式不可用 | 未开始 |
-| 原第 12 周 | M8 旧平台交付 | 全部 | 保留 compose 全量平台、备份、OTel、架构验收清单 | 旧平台按原清单；个人首版另按 DSH5 | 未开始；全量平台部署不再是个人首版依赖 |
-| 2026-11-10 追加 | [U 统一桌面客户端](milestones/U-universal-desktop.md) | Mac、Windows | 共用原前端、平台宿主适配、Dravion 功能与品牌头像 | 契约、窗口与构建分别留证，明确两端能力差异 | 两端目录包完成，Mac 隔离验收通过；Windows 实机未验收 |
-| 2026-11-11 追加 | A2.1 开放式基础设施 P0 | 全部 | 实际代码审计、依赖图、Contract Inventory、Core／Host 边界、十项下一阶段任务 | 审计器可重跑，文档路径与符号可复核，现有 verify 不退步 | P0 方案与审计已落地；Phase 1–5 未开始 |
+| 周              | 里程碑                                                       | 平台                               | 内容                                                                                                                              | 退出条件                                                                               | 状态                                                                                             |
+| --------------- | ------------------------------------------------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 2026-11-14 追加 | [DSH0–DSH5 本地首版](milestones/DSH-local-first.md)          | 共用前端、本地宿主、可选个人服务器 | DSH 源码二开、兼容迁移、长期员工与个人部署                                                                                        | 每阶段真实链路、权限／用量／恢复证据齐全，平台分别验收                                 | 11 月 17 日新业务权威、迁移、原前端与 DSH 调用已有证据；完整十五域、协作、服务器与最终发布未完成 |
+| 2026-11-14 追加 | [FT1–FT6 借鉴功能](milestones/FT-reuse-features.md)          | 桌面与按需模块                     | 执行器事实、规格验收、阶段资料、生命周期、视频 Pack 与多端                                                                        | 功能按真实入口验收，保留失败和不支持范围                                               | 两项兼容修复已验；完整功能按 DSH 衔接推进                                                        |
+| 1               | **M1 内核骨架**（[文档](milestones/M1-kernel.md)）           | ③                                  | 单仓、契约、状态机、审批策略、TaskWorkflow、边界检查                                                                              | `npm run verify` 通过                                                                  | **已完成**（compose 移到 M2）                                                                    |
+| 2–3             | **M2 运行时 + 基础设施**（[文档](milestones/M2-runtime.md)） | ③                                  | compose（core profile）、Runtime Host（ACP）、Docker + gVisor 沙箱、Pi Agent 镜像、RunEvent 落库（Postgres + RLS）                | 真实 Agent 在沙箱中完成写文件任务；取消在 5 秒内生效；沙箱回收                         | **已完成**（`614be7b`）                                                                          |
+| 4               | [M3 模型网关 + 工具网关](milestones/M3-gateways.md)          | ②④                                 | new-api 服务账号与 Run 短期令牌；Tool Gateway、独立 runner、Squid；`research` Pack 与证据校验                                     | 真实调研完成；模型/工具预算、越权、出网拒绝有证据；长期凭据隔离；资源回收              | **已完成**（2026-10-28）                                                                         |
+| 5–6             | M4 管理平台改造                                              | ①                                  | 改造 A（多租户）、B（RS256 + JWKS）、C（Agent 平台页面骨架）；Dravion API 用 JWKS 验签；SeaweedFS 产物                            | 跨租户越权测试（API / RLS / S3）全部失败；scaffold 原有测试通过                        | 已验收，见 M4 完成记录                                                                           |
+| 7–8             | M5 总 Agent + 写操作                                         | ③④                                 | orchestration MCP、子工作流、AutomationWorkflow、Schedules、审批 UI；`wechat-mp`、`xiaohongshu`（Steel 实时画面登录）、`rea` Pack | “调研 → 写稿 → 审批 → 定时发布”全链路（测试账号）；REA 的 execute 类工具未经审批不执行 | 进行中；5.1–5.3 已完成，完整业务闭环以 M5 记录为准                                               |
+| 9–10            | M6 用户工作台                                                | ①                                  | 已有任务／审批／用户操作页面保留；新用户能力转入原生桌面                                                                          | 原有已验收路径保持，新能力见 D／E                                                      | 用户网页冻结（ADR-029）                                                                          |
+| 11              | M7 代码 Agent + 凭据模式                                     | ②③                                 | Codex / Claude Code profile；BYO Key 专属渠道；订阅模式（私有化开关）                                                             | 三种凭据模式各跑通一次；SaaS 配置下订阅模式不可用                                      | 未开始                                                                                           |
+| 原第 12 周      | M8 旧平台交付                                                | 全部                               | 保留 compose 全量平台、备份、OTel、架构验收清单                                                                                   | 旧平台按原清单；个人首版另按 DSH5                                                      | 未开始；全量平台部署不再是个人首版依赖                                                           |
+| 2026-11-10 追加 | [U 统一桌面客户端](milestones/U-universal-desktop.md)        | Mac、Windows                       | 共用原前端、平台宿主适配、Dravion 功能与品牌头像                                                                                  | 契约、窗口与构建分别留证，明确两端能力差异                                             | 两端目录包完成，Mac 隔离验收通过；Windows 实机未验收                                             |
+| 2026-11-11 追加 | A2.1 开放式基础设施 P0                                       | 全部                               | 实际代码审计、依赖图、Contract Inventory、Core／Host 边界、十项下一阶段任务                                                       | 审计器可重跑，文档路径与符号可复核，现有 verify 不退步                                 | P0 方案与审计已落地；Phase 1–5 未开始                                                            |
 
 ## U 统一桌面客户端（R82，2026-11-11）
 
@@ -99,15 +105,15 @@ U5 已归档两端目录包、签名和哈希、Mac 开发与打包窗口复验�
 
 ## M1 完成记录（2026-10-28）
 
-| # | 任务 | 证据 |
-| --- | --- | --- |
-| 1.1 | 单仓脚手架（npm workspaces、TS 7、vitest） | `npm run verify` 通过 |
-| 1.2 | 契约（TaskSpec、RunEvent、RunOutcome、Verification、PackManifest、ToolEffect、AgentProfile、CredentialMode） | `packages/contracts/test` 8 个测试 |
-| 1.3 | 状态机 | `packages/core/test/task-state.test.ts`（穷举 11×11 迁移） |
-| 1.4 | 审批策略合并 | `packages/core/test/approval-policy.test.ts` |
-| 1.5 | TaskWorkflow | `apps/orchestrator/test/task-workflow.test.ts`：12 个场景（成功、准入拒绝、校验重试、partial、Run 失败、审批通过 / 拒绝 / 超时、用户操作完成 / 超时、运行中取消、审批中取消） |
-| 1.6 | compose core | **移到 M2**（v1.1 组件调整后再写） |
-| 1.7 | 边界检查 | `scripts/check-boundaries.mjs`，已纳入 `verify` |
+| #   | 任务                                                                                                         | 证据                                                                                                                                                                          |
+| --- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1 | 单仓脚手架（npm workspaces、TS 7、vitest）                                                                   | `npm run verify` 通过                                                                                                                                                         |
+| 1.2 | 契约（TaskSpec、RunEvent、RunOutcome、Verification、PackManifest、ToolEffect、AgentProfile、CredentialMode） | `packages/contracts/test` 8 个测试                                                                                                                                            |
+| 1.3 | 状态机                                                                                                       | `packages/core/test/task-state.test.ts`（穷举 11×11 迁移）                                                                                                                    |
+| 1.4 | 审批策略合并                                                                                                 | `packages/core/test/approval-policy.test.ts`                                                                                                                                  |
+| 1.5 | TaskWorkflow                                                                                                 | `apps/orchestrator/test/task-workflow.test.ts`：12 个场景（成功、准入拒绝、校验重试、partial、Run 失败、审批通过 / 拒绝 / 超时、用户操作完成 / 超时、运行中取消、审批中取消） |
+| 1.6 | compose core                                                                                                 | **移到 M2**（v1.1 组件调整后再写）                                                                                                                                            |
+| 1.7 | 边界检查                                                                                                     | `scripts/check-boundaries.mjs`，已纳入 `verify`                                                                                                                               |
 
 ## 源码导入（2026-10-28，按 ADR-023）
 
@@ -115,15 +121,15 @@ scaffold-master → `platforms/admin`；new-api → `platforms/model-gateway`；
 
 ## M2 实现索引（已完成）
 
-| # | 任务 | 位置 | 验收 |
-| --- | --- | --- | --- |
-| 2.1 | `infra/compose.yaml` core profile：Postgres（Dravion / Temporal）、Temporal + UI；new-api 在 M3 使用独立 MySQL 库 | `infra/` | `docker compose --profile core up` 后健康检查通过 |
-| 2.2 | `packages/db`：迁移（tasks、runs、run_events、approvals、artifacts、usage_records）+ RLS | `packages/db` | RLS 测试：工作区 A 读不到工作区 B 的数据 |
-| 2.3 | `packages/sandbox`：SandboxProvider（Docker；优先 runsc；降级需显式配置） | `packages/sandbox` | 创建 / 执行 / 销毁测试；超时强制销毁 |
-| 2.4 | `apps/runtime-host`：ACP 客户端（官方 TS SDK），映射 `session/update` → RunEvent | `apps/runtime-host` | 用一个最小 ACP 测试 Agent 跑契约测试 |
-| 2.5 | `agents/pi`：Pi Agent 镜像 | `agents/` | 真实 Pi 在沙箱中完成写文件任务（需要模型 Key） |
-| 2.6 | `runAgent` Activity 实现，接入 TaskWorkflow | `apps/orchestrator` | 端到端：提交任务 → completed，事件完整 |
-| 2.7 | 许可边界检查：C/D/E 类代码不得出现在 `apps/`、`packages/`、`third_party/` | `scripts/` | 纳入 `verify` |
+| #   | 任务                                                                                                              | 位置                | 验收                                              |
+| --- | ----------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------- |
+| 2.1 | `infra/compose.yaml` core profile：Postgres（Dravion / Temporal）、Temporal + UI；new-api 在 M3 使用独立 MySQL 库 | `infra/`            | `docker compose --profile core up` 后健康检查通过 |
+| 2.2 | `packages/db`：迁移（tasks、runs、run_events、approvals、artifacts、usage_records）+ RLS                          | `packages/db`       | RLS 测试：工作区 A 读不到工作区 B 的数据          |
+| 2.3 | `packages/sandbox`：SandboxProvider（Docker；优先 runsc；降级需显式配置）                                         | `packages/sandbox`  | 创建 / 执行 / 销毁测试；超时强制销毁              |
+| 2.4 | `apps/runtime-host`：ACP 客户端（官方 TS SDK），映射 `session/update` → RunEvent                                  | `apps/runtime-host` | 用一个最小 ACP 测试 Agent 跑契约测试              |
+| 2.5 | `agents/pi`：Pi Agent 镜像                                                                                        | `agents/`           | 真实 Pi 在沙箱中完成写文件任务（需要模型 Key）    |
+| 2.6 | `runAgent` Activity 实现，接入 TaskWorkflow                                                                       | `apps/orchestrator` | 端到端：提交任务 → completed，事件完整            |
+| 2.7 | 许可边界检查：C/D/E 类代码不得出现在 `apps/`、`packages/`、`third_party/`                                         | `scripts/`          | 纳入 `verify`                                     |
 
 ## M3 完成记录（2026-10-28）
 
@@ -149,32 +155,32 @@ scaffold-master → `platforms/admin`；new-api → `platforms/model-gateway`；
 
 上文 D1 部分保留 2026-10-30 的交付快照。后续 D5 服务端设备／租约与 D6 桌面运行器首版已完成，详见 [2026-10-31 记录](/Users/dragonfly/codeproject/Dravion/docs/milestones/D-desktop-client.md)；Pack、产物上传、设备可用时段／管理与完整部署联调仍待做，归入 E7，不把临时 Postgres 契约联调等同完整生产验收。
 
-| 阶段 | 内容 | 状态 |
-| --- | --- | --- |
-| E0 | 旧功能基线、v2 契约、三种完成策略、来源／授权与抽取边界 | 需求与方案已写入；待实现 |
-| E1 | 长期员工、独立线程／记忆、原生执行器能力 | 待实现 |
-| E2 | 持久群聊、规则路由、邮箱、原子移交、分支回执 | 待实现 |
-| E3 | 文件 manifest、OpenCode 证据、Lancer 快照／Diff／报告 | 待实现 |
-| E4 | 版本化工作流、后台宿主、Routine、审批／定时／webhook／人工阶段门 | 待实现 |
-| E5 | 工作树、终端／开发预览、PR／CI 与集成后验收 | 待实现 |
-| E6 | Goose Recipe、MCP 统一配置、扩展视图与富产物 | 待实现 |
-| E7 | 本机／远程／容器后端与 D6 完整链路 | 待实现 |
-| E8 | 数据迁移、原有功能回归、全场景、签名交付与来源清单 | 待实现 |
+| 阶段 | 内容                                                             | 状态                     |
+| ---- | ---------------------------------------------------------------- | ------------------------ |
+| E0   | 旧功能基线、v2 契约、三种完成策略、来源／授权与抽取边界          | 需求与方案已写入；待实现 |
+| E1   | 长期员工、独立线程／记忆、原生执行器能力                         | 待实现                   |
+| E2   | 持久群聊、规则路由、邮箱、原子移交、分支回执                     | 待实现                   |
+| E3   | 文件 manifest、OpenCode 证据、Lancer 快照／Diff／报告            | 待实现                   |
+| E4   | 版本化工作流、后台宿主、Routine、审批／定时／webhook／人工阶段门 | 待实现                   |
+| E5   | 工作树、终端／开发预览、PR／CI 与集成后验收                      | 待实现                   |
+| E6   | Goose Recipe、MCP 统一配置、扩展视图与富产物                     | 待实现                   |
+| E7   | 本机／远程／容器后端与 D6 完整链路                               | 待实现                   |
+| E8   | 数据迁移、原有功能回归、全场景、签名交付与来源清单               | 待实现                   |
 
 所有来源均已纳入，阶段排序不代表降为可选；业务依赖、任务编号和退出条件以 E 文档为详细计划，前端落点与保留验收由下列 FE 子计划细化。旧任务保持 verified，新 Routine／普通对话默认 turn，新委派分支默认 receipt，实施后通过策略矩阵验证。
 
 ## 2026-11-01 前端子计划（原界面保持不变）
 
-| 阶段 | 内容 | 对应 E 阶段 | 状态 |
-| --- | --- | --- | --- |
-| FE0 | 现有界面基线、来源边界、共享投影与跨窗口契约 | E0 | 文档已纳入；截图、契约实现待做 |
-| FE1 | 独立原生工作台、菜单入口、窗口与资源生命周期 | E0、E1 | 待实现 |
-| FE2 | 员工私聊、常驻群、待处理与协作通知 | E1、E2 | 待实现 |
-| FE3 | 分支、报告、文件交接、快照 Diff、审查与完成显示 | E2、E3、E5 | 待实现 |
-| FE4 | 后台工作、触发设置、可视化画布、版本／运行记录、人工阶段交接 | E4 | 待实现 |
-| FE5 | 任务看板、代码工作区、模板、MCP、运行位置和扩展视图 | E5、E6、E7 | 待实现 |
-| FE6 | 真实事件、命令、后台与多端联调，失败恢复 | E1–E7 | 待实现 |
-| FE7 | FK01–FK08 保留验收、UI-AC01–UI-AC30、签名打包与回退 | E8 | 待实现 |
+| 阶段 | 内容                                                         | 对应 E 阶段 | 状态                           |
+| ---- | ------------------------------------------------------------ | ----------- | ------------------------------ |
+| FE0  | 现有界面基线、来源边界、共享投影与跨窗口契约                 | E0          | 文档已纳入；截图、契约实现待做 |
+| FE1  | 独立原生工作台、菜单入口、窗口与资源生命周期                 | E0、E1      | 待实现                         |
+| FE2  | 员工私聊、常驻群、待处理与协作通知                           | E1、E2      | 待实现                         |
+| FE3  | 分支、报告、文件交接、快照 Diff、审查与完成显示              | E2、E3、E5  | 待实现                         |
+| FE4  | 后台工作、触发设置、可视化画布、版本／运行记录、人工阶段交接 | E4          | 待实现                         |
+| FE5  | 任务看板、代码工作区、模板、MCP、运行位置和扩展视图          | E5、E6、E7  | 待实现                         |
+| FE6  | 真实事件、命令、后台与多端联调，失败恢复                     | E1–E7       | 待实现                         |
+| FE7  | FK01–FK08 保留验收、UI-AC01–UI-AC30、签名打包与回退          | E8          | 待实现                         |
 
 FE 是 E 的前端子计划，不另算一套业务状态或放宽 E 的完成条件。完整能力为 UI01–UI17；原页面截图／交互、未打开工作台时的资源开销、双窗口一致性均须有证据，不能以新页面可展示代替原界面保留验收。
 

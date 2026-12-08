@@ -1,0 +1,491 @@
+{
+  "node": "v24.22.3",
+  "platform": "darwin",
+  "arch": "arm64",
+  "worker": {
+    "path": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-codex-config-yf7qVN/worker-real.cjs",
+    "sha256": "13feb97fa3e028005ca6b1a65550bfdf223fa13f9c8c19cb7cdd308a08c307f5",
+    "suppliedBuild": false
+  },
+  "comparisons": [
+    {
+      "scenario": "oauth-promotion",
+      "snapshots": [
+        {
+          "value": true,
+          "files": {
+            "managed/.tavro-config-settings-baseline.json": {
+              "contents": "{\n  \"version\": 3,\n  \"settings\": {\n    \"model\": \"\\\"fixture-original\\\"\",\n    \"model_reasoning_effort\": null,\n    \"approval_policy\": null,\n    \"sandbox_mode\": null,\n    \"tui.status_line\": null,\n    \"tui.status_line_use_colors\": null,\n    \"tui.terminal_title\": null,\n    \"tui.theme\": null,\n    \"features.daemon_auto_start\": null\n  },\n  \"mcpServers\": [],\n  \"nativeSource\": true\n}\n",
+              "mode": 384
+            },
+            "managed/.tavro-managed-home-linked": {
+              "contents": "fixture-account\n",
+              "mode": 420
+            },
+            "managed/config.toml": {
+              "contents": "model_provider = \"openai\"\ncli_auth_credentials_store = \"file\"\nmodel = \"fixture-original\"\n\n[features]\ndaemon_auto_start = false # tavro: CODEX_HOME too long for the daemon socket\n",
+              "mode": 384
+            },
+            "system/config.toml": {
+              "contents": "model = \"fixture-original\"\nmodel_provider=\"custom\"\nforced_login_method=\"api\"\ncli_auth_credentials_store=\"keyring\"\nopenai_base_url=\"https://fixture.invalid/v1\"\n",
+              "mode": 420
+            }
+          }
+        },
+        {
+          "value": true,
+          "files": {
+            "managed/.tavro-config-settings-baseline.json": {
+              "contents": "{\n  \"version\": 3,\n  \"settings\": {\n    \"model\": \"\\\"fixture-original\\\"\",\n    \"model_reasoning_effort\": null,\n    \"approval_policy\": null,\n    \"sandbox_mode\": null,\n    \"tui.status_line\": null,\n    \"tui.status_line_use_colors\": null,\n    \"tui.terminal_title\": null,\n    \"tui.theme\": null,\n    \"features.daemon_auto_start\": null\n  },\n  \"mcpServers\": [],\n  \"nativeSource\": true\n}\n",
+              "mode": 384
+            },
+            "managed/.tavro-managed-home-linked": {
+              "contents": "fixture-account\n",
+              "mode": 420
+            },
+            "managed/config.toml": {
+              "contents": "model_provider = \"openai\"\ncli_auth_credentials_store = \"file\"\nmodel = \"fixture-original\"\n\n[features]\ndaemon_auto_start = false # tavro: CODEX_HOME too long for the daemon socket\n",
+              "mode": 384
+            },
+            "system/config.toml": {
+              "contents": "model = \"fixture-original\"\nmodel_provider=\"custom\"\nforced_login_method=\"api\"\ncli_auth_credentials_store=\"keyring\"\nopenai_base_url=\"https://fixture.invalid/v1\"\n",
+              "mode": 420
+            }
+          }
+        },
+        {
+          "value": true,
+          "files": {
+            "managed/.tavro-config-settings-baseline.json": {
+              "contents": "{\n  \"version\": 3,\n  \"settings\": {\n    \"model\": \"\\\"fixture-edited\\\"\",\n    \"model_reasoning_effort\": null,\n    \"approval_policy\": null,\n    \"sandbox_mode\": null,\n    \"tui.status_line\": null,\n    \"tui.status_line_use_colors\": null,\n    \"tui.terminal_title\": null,\n    \"tui.theme\": null,\n    \"features.daemon_auto_start\": null\n  },\n  \"mcpServers\": [],\n  \"nativeSource\": true\n}\n",
+              "mode": 384
+            },
+            "managed/.tavro-managed-home-linked": {
+              "contents": "fixture-account\n",
+              "mode": 420
+            },
+            "managed/config.toml": {
+              "contents": "model_provider = \"openai\"\ncli_auth_credentials_store = \"file\"\nmodel = \"fixture-edited\"\n\n[features]\ndaemon_auto_start = false # tavro: CODEX_HOME too long for the daemon socket\n",
+              "mode": 384
+            },
+            "system/config.toml": {
+              "contents": "model = \"fixture-edited\"\nmodel_provider=\"custom\"\nforced_login_method=\"api\"\ncli_auth_credentials_store=\"keyring\"\nopenai_base_url=\"https://fixture.invalid/v1\"\n",
+              "mode": 420
+            }
+          }
+        },
+        {
+          "value": true,
+          "files": {
+            "managed/.tavro-config-settings-baseline.json": {
+              "contents": "{\n  \"version\": 3,\n  \"settings\": {\n    \"model\": \"\\\"fixture-edited\\\"\",\n    \"model_reasoning_effort\": null,\n    \"approval_policy\": null,\n    \"sandbox_mode\": null,\n    \"tui.status_line\": null,\n    \"tui.status_line_use_colors\": null,\n    \"tui.terminal_title\": null,\n    \"tui.theme\": null,\n    \"features.daemon_auto_start\": null\n  },\n  \"mcpServers\": [],\n  \"nativeSource\": true\n}\n",
+              "mode": 384
+            },
+            "managed/.tavro-managed-home-linked": {
+              "contents": "fixture-account\n",
+              "mode": 420
+            },
+            "managed/config.toml": {
+              "contents": "model_provider = \"openai\"\ncli_auth_credentials_store = \"file\"\nmodel = \"fixture-edited\"\n\n[features]\ndaemon_auto_start = false # tavro: CODEX_HOME too long for the daemon socket\n",
+              "mode": 384
+            }
+          }
+        }
+      ],
+      "baselineSha256": "18945854fa05ff873b19ac97c5d6f0716c6747635cf32fbc337164736b35fd6c",
+      "workerSha256": "18945854fa05ff873b19ac97c5d6f0716c6747635cf32fbc337164736b35fd6c"
+    },
+    {
+      "scenario": "system-default",
+      "snapshots": [
+        {
+          "value": true,
+          "files": {
+            "managed/.tavro-config-settings-baseline.json": {
+              "contents": "{\n  \"version\": 3,\n  \"settings\": {\n    \"model\": \"\\\"fixture-original\\\"\",\n    \"model_reasoning_effort\": null,\n    \"approval_policy\": null,\n    \"sandbox_mode\": null,\n    \"tui.status_line\": null,\n    \"tui.status_line_use_colors\": null,\n    \"tui.terminal_title\": null,\n    \"tui.theme\": null,\n    \"features.daemon_auto_start\": null\n  },\n  \"mcpServers\": [],\n  \"nativeSource\": true\n}\n",
+              "mode": 384
+            },
+            "managed/config.toml": {
+              "contents": "model = \"fixture-original\"\nmodel_provider=\"custom\"\nforced_login_method=\"api\"\ncli_auth_credentials_store=\"keyring\"\nopenai_base_url=\"https://fixture.invalid/v1\"\n\n[features]\ndaemon_auto_start = false # tavro: CODEX_HOME too long for the daemon socket\n",
+              "mode": 384
+            },
+            "system/config.toml": {
+              "contents": "model = \"fixture-original\"\nmodel_provider=\"custom\"\nforced_login_method=\"api\"\ncli_auth_credentials_store=\"keyring\"\nopenai_base_url=\"https://fixture.invalid/v1\"\n",
+              "mode": 420
+            }
+          }
+        },
+        {
+          "value": true,
+          "files": {
+            "managed/.tavro-config-settings-baseline.json": {
+              "contents": "{\n  \"version\": 3,\n  \"settings\": {\n    \"model\": \"\\\"fixture-original\\\"\",\n    \"model_reasoning_effort\": null,\n    \"approval_policy\": null,\n    \"sandbox_mode\": null,\n    \"tui.status_line\": null,\n    \"tui.status_line_use_colors\": null,\n    \"tui.terminal_title\": null,\n    \"tui.theme\": null,\n    \"features.daemon_auto_start\": null\n  },\n  \"mcpServers\": [],\n  \"nativeSource\": true\n}\n",
+              "mode": 384
+            },
+            "managed/config.toml": {
+              "contents": "model = \"fixture-original\"\nmodel_provider=\"custom\"\nforced_login_method=\"api\"\ncli_auth_credentials_store=\"keyring\"\nopenai_base_url=\"https://fixture.invalid/v1\"\n\n[features]\ndaemon_auto_start = false # tavro: CODEX_HOME too long for the daemon socket\n",
+              "mode": 384
+            },
+            "system/config.toml": {
+              "contents": "model = \"fixture-original\"\nmodel_provider=\"custom\"\nforced_login_method=\"api\"\ncli_auth_credentials_store=\"keyring\"\nopenai_base_url=\"https://fixture.invalid/v1\"\n",
+              "mode": 420
+            }
+          }
+        }
+      ],
+      "baselineSha256": "3c6c20007b3e9ebe6ab2874de35854c0ac59813d54bcbbda7da3c6abc4a2b056",
+      "workerSha256": "3c6c20007b3e9ebe6ab2874de35854c0ac59813d54bcbbda7da3c6abc4a2b056"
+    },
+    {
+      "scenario": "legacy-one-way",
+      "snapshots": [
+        {
+          "value": true,
+          "files": {
+            "managed/.tavro-config-settings-baseline.json": {
+              "contents": "{\n  \"version\": 3,\n  \"settings\": {\n    \"model\": \"\\\"fixture-original\\\"\",\n    \"model_reasoning_effort\": null,\n    \"approval_policy\": null,\n    \"sandbox_mode\": null,\n    \"tui.status_line\": null,\n    \"tui.status_line_use_colors\": null,\n    \"tui.terminal_title\": null,\n    \"tui.theme\": null,\n    \"features.daemon_auto_start\": null\n  },\n  \"mcpServers\": [],\n  \"nativeSource\": true\n}\n",
+              "mode": 384
+            },
+            "managed/config.toml": {
+              "contents": "model = \"fixture-original\"\nmodel_provider=\"custom\"\nforced_login_method=\"api\"\ncli_auth_credentials_store=\"keyring\"\nopenai_base_url=\"https://fixture.invalid/v1\"\n\n[features]\ndaemon_auto_start = false # tavro: CODEX_HOME too long for the daemon socket\n",
+              "mode": 384
+            },
+            "system/config.toml": {
+              "contents": "model = \"fixture-original\"\nmodel_provider=\"custom\"\nforced_login_method=\"api\"\ncli_auth_credentials_store=\"keyring\"\nopenai_base_url=\"https://fixture.invalid/v1\"\n",
+              "mode": 420
+            }
+          }
+        },
+        {
+          "value": true,
+          "files": {
+            "managed/.tavro-config-settings-baseline.json": {
+              "contents": "{\n  \"version\": 3,\n  \"settings\": {\n    \"model\": \"\\\"fixture-original\\\"\",\n    \"model_reasoning_effort\": null,\n    \"approval_policy\": null,\n    \"sandbox_mode\": null,\n    \"tui.status_line\": null,\n    \"tui.status_line_use_colors\": null,\n    \"tui.terminal_title\": null,\n    \"tui.theme\": null,\n    \"features.daemon_auto_start\": null\n  },\n  \"mcpServers\": [],\n  \"nativeSource\": true\n}\n",
+              "mode": 384
+            },
+            "managed/config.toml": {
+              "contents": "model = \"fixture-original\"\nmodel_provider=\"custom\"\nforced_login_method=\"api\"\ncli_auth_credentials_store=\"keyring\"\nopenai_base_url=\"https://fixture.invalid/v1\"\n\n[features]\ndaemon_auto_start = false # tavro: CODEX_HOME too long for the daemon socket\n",
+              "mode": 384
+            },
+            "system/config.toml": {
+              "contents": "model = \"fixture-original\"\nmodel_provider=\"custom\"\nforced_login_method=\"api\"\ncli_auth_credentials_store=\"keyring\"\nopenai_base_url=\"https://fixture.invalid/v1\"\n",
+              "mode": 420
+            }
+          }
+        },
+        {
+          "value": null,
+          "files": {
+            "managed/.tavro-config-settings-baseline.json": {
+              "contents": "{\n  \"version\": 3,\n  \"settings\": {\n    \"model\": \"\\\"fixture-original\\\"\",\n    \"model_reasoning_effort\": null,\n    \"approval_policy\": null,\n    \"sandbox_mode\": null,\n    \"tui.status_line\": null,\n    \"tui.status_line_use_colors\": null,\n    \"tui.terminal_title\": null,\n    \"tui.theme\": null,\n    \"features.daemon_auto_start\": null\n  },\n  \"mcpServers\": [],\n  \"nativeSource\": true\n}\n",
+              "mode": 384
+            },
+            "managed/config.toml": {
+              "contents": "model = \"live-system-edit\"\nmodel_provider=\"custom\"\nforced_login_method=\"api\"\ncli_auth_credentials_store=\"keyring\"\nopenai_base_url=\"https://fixture.invalid/v1\"\n\n[features]\ndaemon_auto_start = false # tavro: CODEX_HOME too long for the daemon socket\n",
+              "mode": 384
+            },
+            "system/config.toml": {
+              "contents": "model = \"live-system-edit\"\nmodel_provider=\"custom\"\nforced_login_method=\"api\"\ncli_auth_credentials_store=\"keyring\"\nopenai_base_url=\"https://fixture.invalid/v1\"\n",
+              "mode": 420
+            }
+          }
+        }
+      ],
+      "baselineSha256": "d0c7d60431f7cb459a752fd3610ee12cafd09cf6028772ed9c2dcc6ea6479c4c",
+      "workerSha256": "d0c7d60431f7cb459a752fd3610ee12cafd09cf6028772ed9c2dcc6ea6479c4c"
+    },
+    {
+      "scenario": "daemon-guard",
+      "snapshots": [
+        {
+          "value": null,
+          "files": {
+            "managed/.tavro-managed-home-linked": {
+              "contents": "fixture-account\n",
+              "mode": 420
+            },
+            "managed/config.toml": {
+              "contents": "model_provider = \"openai\"\ncli_auth_credentials_store = \"file\"\n\n[features]\ndaemon_auto_start = false # tavro: CODEX_HOME too long for the daemon socket\n",
+              "mode": 384
+            },
+            "system/config.toml": {
+              "contents": "model = \"fixture-original\"\nmodel_provider=\"custom\"\nforced_login_method=\"api\"\ncli_auth_credentials_store=\"keyring\"\nopenai_base_url=\"https://fixture.invalid/v1\"\n",
+              "mode": 420
+            }
+          }
+        }
+      ],
+      "baselineSha256": "1fb20382669d6ebb0a83fb42df259037c20c7da6903d41ce47ad45c852071b65",
+      "workerSha256": "1fb20382669d6ebb0a83fb42df259037c20c7da6903d41ce47ad45c852071b65"
+    },
+    {
+      "scenario": "invalid-marker",
+      "snapshots": [
+        {
+          "value": false,
+          "files": {
+            "managed/.tavro-managed-home-linked": {
+              "contents": "fixture-account\n",
+              "mode": 420
+            },
+            "system/config.toml": {
+              "contents": "model = \"fixture-original\"\nmodel_provider=\"custom\"\nforced_login_method=\"api\"\ncli_auth_credentials_store=\"keyring\"\nopenai_base_url=\"https://fixture.invalid/v1\"\n",
+              "mode": 420
+            }
+          }
+        }
+      ],
+      "baselineSha256": "8364c2afbf1dc0dd1f97351418f6d0352b110b6850f63595b049324a52356bc5",
+      "workerSha256": "8364c2afbf1dc0dd1f97351418f6d0352b110b6850f63595b049324a52356bc5"
+    }
+  ],
+  "invariants": {
+    "completeSnapshotsMatch": 11,
+    "externalEditPreserved": true,
+    "concurrentObservationInvalidated": true,
+    "stableObservationAdopted": true,
+    "nestedMutationLanesComplete": true,
+    "missingWorkerRejectsAfterExit": true,
+    "missingWorkerPreservesAllFiles": true,
+    "missingWorkerInvalidatesObservation": true,
+    "allWorkersExited": true
+  },
+  "readBarrier": {
+    "releaseDelayMs": 40,
+    "heartbeatsBeforeRelease": 9
+  },
+  "baselineOverrides": [
+    {
+      "path": "src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts",
+      "sha256": "9c6b6c8a99e6c9d3d611201f7d0e0b76f9899eedc57beaabb484935c401f8a91"
+    },
+    {
+      "path": "src/main/codex/configuration/agent-state-file-reader.ts",
+      "sha256": "631d9bd9c7bafccdb5e654befb5a6f4160a47d08a81c20cc29ccadd1357006d5"
+    },
+    {
+      "path": "src/main/codex/configuration/codex-path-observation.ts",
+      "sha256": "00b7db106c9fda23c08f0fde779896f8aabe3b1752ec20e40baa62380d43535c"
+    },
+    {
+      "path": "src/main/codex/configuration/homes/codex-home-paths.ts",
+      "sha256": "9ec5cb18242a373e5de4347761cbe7ebb95524991d4afd334f63660be1993f5c"
+    },
+    {
+      "path": "src/main/codex/configuration/homes/codex-managed-home-resource-copy-marker.ts",
+      "sha256": "816fb3dacd59d7c0078134e7a5fbbf5419b6856ff30d760c74eeb09b2779ce3e"
+    },
+    {
+      "path": "src/main/codex/configuration/homes/codex-managed-home-rules.ts",
+      "sha256": "9b8b23024bbe7d1d7b43365e871589dcfab9dc9a15bffa2f1d3f0e4252a5b25b"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/codex-config-guest-carry-forward.ts",
+      "sha256": "cde6f2a7e0173ca889611f6d543cca40f50187d4c44085ca9174ec0c557a50f3"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/codex-config-mirror-merge.ts",
+      "sha256": "34276cd19d7157d2718a4e943d365628a670d7c9203ca9b3c40fab43f972abf5"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/codex-config-mirror-source.ts",
+      "sha256": "cd74df697e3ca149fecd5467de77eaa4b428a2ad0441800c91f4af3adb608ef6"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/codex-config-mirror.ts",
+      "sha256": "3f4225ad8b10401a9335cdecf983c6684ee0ca5c63880e9e987091bc844b6993"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/codex-config-path-reference-rewrite.ts",
+      "sha256": "5527fdac442f2f95210f5a11af155ce83a9d165f77e327fbc81d15829d013f2f"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/codex-config-runtime-owned-values.ts",
+      "sha256": "26b9ced0c97bfed02e083675fc167175ccdc3d86886b0e8161be4f65a291849e"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/codex-config-settings-preservation.ts",
+      "sha256": "a778497abf8d77eea79753d0831b9b77d64794064aade0f8d1087193f362f971"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/codex-config-settings-removal.ts",
+      "sha256": "80e5b0a0b7b810008c1d5a5b517df396b2ebf6334fd3113ffe299d65def8408f"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/codex-config-settings-upsert.ts",
+      "sha256": "551ec99628ae7b1b39b5b432630be7f24769f10ab985f106efb0c266d511ccb8"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/codex-managed-oauth-config.ts",
+      "sha256": "b5c308bb5215d2e5e9c8737e531ef3e871608d36dc0dc1bd3e3b6300bdc0d7dd"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/codex-native-source-check.ts",
+      "sha256": "d4d56e2f8fc3c2bcc97dd5784f9b62c650f62b8dfc27603d19cf0452c8fa227c"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/config-plugin-registration-promotion.ts",
+      "sha256": "907defc3d1d51caa13021229ea2fdfd4de2293c803bd25ac2e174feed27be092"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/config-settings-baseline.ts",
+      "sha256": "2bb702a1088f7fda93eb109cbb6676846dc4c4bb99050ed5b3588d8458d1236b"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/config-settings-conflict-resolution.ts",
+      "sha256": "06b41d44183ffd4e8846a7aa269c8198d54be427e2cdb2a8a974bfe7391d337f"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/config-settings-promotion-changes.ts",
+      "sha256": "0d30145b1fd1d49bfc2d8d3f3c9d0f66621ba09b9c28fe5b62670ed301da7e2c"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/config-settings-promotion-write-target.ts",
+      "sha256": "7a6a4168c8af48ed09ea29b6b1e6c4b691877ae0653049fcdf2e2edb5742ca0f"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/config-settings-promotion.ts",
+      "sha256": "02505a23130fd46f993d869e4bf90f4493dae1f1868d01297bdb21cfb963d0c7"
+    },
+    {
+      "path": "src/main/codex/configuration/settings/config-sync-stall.ts",
+      "sha256": "aca40386b08c0fc225306fab4b3eb3442a5008cd67a537d39d59aeae44bb2ad1"
+    },
+    {
+      "path": "src/main/codex/configuration/shared-server/codex-daemon-socket-path-guard.ts",
+      "sha256": "d2806b5f31a218fbeea1c8af13fc89649b756376d9c303dc2b0b434f4ee18585"
+    },
+    {
+      "path": "src/main/codex/configuration/toml/config-toml-atomic-write.ts",
+      "sha256": "3fe39f933d5571334472a0adceab14ea92ea9f2e4d6bb97f81cfc28d142f7464"
+    },
+    {
+      "path": "src/main/codex/configuration/toml/config-toml-deprecated-hook-flag.ts",
+      "sha256": "2d07f050cea6a5e87bdf3f7c0fcec07742a94a522f1284e6c243ec672e6b7137"
+    },
+    {
+      "path": "src/main/codex/configuration/toml/config-toml-key-path.ts",
+      "sha256": "fa0d3aa62c2754d5d364cb70ce2c5a5eab15b85943ee7bceacb7126b21bf47c6"
+    },
+    {
+      "path": "src/main/codex/configuration/toml/config-toml-line-scan.ts",
+      "sha256": "cb2da81e8dfd4ee79af687e2b4e5a999144aa09f0718feb6b7f6b385386a194b"
+    },
+    {
+      "path": "src/main/codex/configuration/toml/config-toml-mcp-servers.ts",
+      "sha256": "153f6996f0abdab0d0df44c3edcce0ae20acf2750a92b7dd6d12652342596069"
+    },
+    {
+      "path": "src/main/codex/configuration/toml/config-toml-plugin-registration-tables.ts",
+      "sha256": "ebad46d89e5cabff332cf41290da07e7b377759715ea143a9d4edf2653dfc3ff"
+    },
+    {
+      "path": "src/main/codex/configuration/toml/config-toml-promoted-setting-values.ts",
+      "sha256": "474b6967b356d8599d16a30f6a4cb004dfe5585f7b952b16beef04d749f86ae1"
+    },
+    {
+      "path": "src/main/codex/configuration/toml/config-toml-runtime-owned-sections.ts",
+      "sha256": "be8bc5e03d17ad3e233997d564c311d5133f83de2a1cd8ff35672c98407419a6"
+    },
+    {
+      "path": "src/main/codex/configuration/toml/config-toml-shared-sqlite-home.ts",
+      "sha256": "e75bceda3561107f615c5fd6641b9f662414dc30766b1a4638f140d19066d233"
+    },
+    {
+      "path": "src/main/codex/configuration/toml/config-toml-syntax.ts",
+      "sha256": "659f14bfb6c39fd1881941844c3eaafe0daa7d408afedb321a7ee1055c9ab944"
+    }
+  ],
+  "bundledSources": [
+    "../../Library/pnpm/store/v11/links/@/smol-toml/1.9.1/fa94d276f4c30d74115397fc2102813ef003ba4d93c033087bab3ff43914644f/node_modules/smol-toml/dist/date.js",
+    "../../Library/pnpm/store/v11/links/@/smol-toml/1.9.1/fa94d276f4c30d74115397fc2102813ef003ba4d93c033087bab3ff43914644f/node_modules/smol-toml/dist/error.js",
+    "../../Library/pnpm/store/v11/links/@/smol-toml/1.9.1/fa94d276f4c30d74115397fc2102813ef003ba4d93c033087bab3ff43914644f/node_modules/smol-toml/dist/extract.js",
+    "../../Library/pnpm/store/v11/links/@/smol-toml/1.9.1/fa94d276f4c30d74115397fc2102813ef003ba4d93c033087bab3ff43914644f/node_modules/smol-toml/dist/index.js",
+    "../../Library/pnpm/store/v11/links/@/smol-toml/1.9.1/fa94d276f4c30d74115397fc2102813ef003ba4d93c033087bab3ff43914644f/node_modules/smol-toml/dist/parse.js",
+    "../../Library/pnpm/store/v11/links/@/smol-toml/1.9.1/fa94d276f4c30d74115397fc2102813ef003ba4d93c033087bab3ff43914644f/node_modules/smol-toml/dist/primitive.js",
+    "../../Library/pnpm/store/v11/links/@/smol-toml/1.9.1/fa94d276f4c30d74115397fc2102813ef003ba4d93c033087bab3ff43914644f/node_modules/smol-toml/dist/stringify.js",
+    "../../Library/pnpm/store/v11/links/@/smol-toml/1.9.1/fa94d276f4c30d74115397fc2102813ef003ba4d93c033087bab3ff43914644f/node_modules/smol-toml/dist/struct.js",
+    "../../Library/pnpm/store/v11/links/@/smol-toml/1.9.1/fa94d276f4c30d74115397fc2102813ef003ba4d93c033087bab3ff43914644f/node_modules/smol-toml/dist/util.js",
+    "<stdin>",
+    "src/main/agent-hooks/installation/configuration/hooks-json-read.ts",
+    "src/main/agent-hooks/installation/configuration/loadable-toml.ts",
+    "src/main/agent-launch/trust/agent-trust-ownership-ledger.ts",
+    "src/main/agent-launch/trust/antigravity-workspace-trust-ownership.ts",
+    "src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts",
+    "src/main/codex/configuration/agent-state-file-reader.ts",
+    "src/main/codex/configuration/codex-path-observation.ts",
+    "src/main/codex/configuration/homes/codex-home-paths.ts",
+    "src/main/codex/configuration/homes/codex-managed-home-resource-copy-marker.ts",
+    "src/main/codex/configuration/homes/codex-managed-home-rules.ts",
+    "src/main/codex/configuration/settings/codex-config-guest-carry-forward.ts",
+    "src/main/codex/configuration/settings/codex-config-mirror-merge.ts",
+    "src/main/codex/configuration/settings/codex-config-mirror-off-main.ts",
+    "src/main/codex/configuration/settings/codex-config-mirror-source.ts",
+    "src/main/codex/configuration/settings/codex-config-mirror.ts",
+    "src/main/codex/configuration/settings/codex-config-path-reference-rewrite.ts",
+    "src/main/codex/configuration/settings/codex-config-runtime-owned-values.ts",
+    "src/main/codex/configuration/settings/codex-config-settings-preservation.ts",
+    "src/main/codex/configuration/settings/codex-config-settings-removal.ts",
+    "src/main/codex/configuration/settings/codex-config-settings-upsert.ts",
+    "src/main/codex/configuration/settings/codex-managed-oauth-config.ts",
+    "src/main/codex/configuration/settings/codex-native-source-check.ts",
+    "src/main/codex/configuration/settings/config-plugin-registration-promotion.ts",
+    "src/main/codex/configuration/settings/config-settings-baseline.ts",
+    "src/main/codex/configuration/settings/config-settings-conflict-resolution.ts",
+    "src/main/codex/configuration/settings/config-settings-promotion-changes.ts",
+    "src/main/codex/configuration/settings/config-settings-promotion-write-target.ts",
+    "src/main/codex/configuration/settings/config-settings-promotion.ts",
+    "src/main/codex/configuration/settings/config-sync-stall.ts",
+    "src/main/codex/configuration/shared-server/codex-daemon-socket-path-guard.ts",
+    "src/main/codex/configuration/toml/config-toml-atomic-write.ts",
+    "src/main/codex/configuration/toml/config-toml-deprecated-hook-flag.ts",
+    "src/main/codex/configuration/toml/config-toml-key-path.ts",
+    "src/main/codex/configuration/toml/config-toml-line-scan.ts",
+    "src/main/codex/configuration/toml/config-toml-mcp-servers.ts",
+    "src/main/codex/configuration/toml/config-toml-plugin-registration-tables.ts",
+    "src/main/codex/configuration/toml/config-toml-promoted-setting-values.ts",
+    "src/main/codex/configuration/toml/config-toml-runtime-owned-sections.ts",
+    "src/main/codex/configuration/toml/config-toml-shared-sqlite-home.ts",
+    "src/main/codex/configuration/toml/config-toml-syntax.ts",
+    "src/main/codex/trust/identity/codex-trust-identity.ts",
+    "src/main/codex/trust/project-trust/codex-project-trust-worker-client.ts",
+    "src/main/codex/trust/project-trust/codex-project-trust-worker-spawn.ts",
+    "src/main/codex/trust/toml/codex-trust-config-mutation-queue.ts",
+    "src/main/codex/trust/toml/config-toml-hook-trust-blocks.ts",
+    "src/main/codex/trust/toml/config-toml-hook-trust-edit.ts",
+    "src/main/codex/trust/toml/config-toml-hook-trust-read.ts",
+    "src/main/codex/trust/toml/config-toml-project-duplicate-repair.ts",
+    "src/main/codex/trust/toml/config-toml-project-trust-level.ts",
+    "src/main/codex/trust/toml/config-toml-project-trust.ts",
+    "src/main/codex/trust/toml/config-toml-trust.ts",
+    "src/main/filesystem/atomic-file-publication.ts",
+    "src/main/filesystem/concurrent-file-edit-guard.ts",
+    "src/main/filesystem/file-content-observation.ts",
+    "src/main/filesystem/file-identity-key.ts",
+    "src/main/filesystem/hard-link-unsupported-error.ts",
+    "src/main/filesystem/permission-errors.ts",
+    "src/main/filesystem/rolling-file-backup.ts",
+    "src/main/utility-worker-host/utility-worker-host-protocol.ts",
+    "src/main/windows/windows-directory-acl.ts",
+    "src/main/worker-threads/lazy-worker-thread-host.ts",
+    "src/main/worker-threads/worker-large-send-log.ts",
+    "src/main/worker-threads/worker-message-shape.ts",
+    "src/main/worker-threads/worker-send-ledger.ts",
+    "src/main/worker-threads/worker-thread-entry-path.ts",
+    "src/main/worker-threads/worker-thread-request-queue.ts",
+    "src/main/worker-threads/worker-thread-spawn.ts",
+    "src/main/wsl/filesystem/wsl-share-path-resolution.ts",
+    "src/shared/app-lifecycle/app-environment.ts",
+    "src/shared/errors/definitive-filesystem-absence.ts",
+    "src/shared/file-access/cross-platform-path.ts",
+    "src/shared/file-access/wsl-paths.ts",
+    "src/shared/file-content/node-bounded-file-reader.ts",
+    "src/shared/file-content/node-file-content-equality.ts",
+    "src/shared/file-write/windows-retry-file-operations.ts",
+    "src/shared/json-stream/json-text-structure-limit.ts",
+    "src/shared/network/unix-socket-path-limit.ts",
+    "src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts",
+    "src/shared/secure-storage/windows-security-addon.ts",
+    "src/shared/timers/unref-timer.ts"
+  ]
+}

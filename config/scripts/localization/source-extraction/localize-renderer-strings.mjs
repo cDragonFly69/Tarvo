@@ -154,7 +154,13 @@ function uniqueCandidates(candidates) {
   return unique
 }
 
-function applyReplacements(filePath, sourceText, candidates, catalog) {
+export function applyReplacements(
+  filePath,
+  sourceText,
+  candidates,
+  catalog,
+  fallbacks = new Map()
+) {
   const sourceFile = ts.createSourceFile(
     filePath,
     sourceText,
@@ -173,8 +179,12 @@ function applyReplacements(filePath, sourceText, candidates, catalog) {
   let nextSource = sourceText
   for (const { candidate, translation } of replacements) {
     const key = keyForCandidate(candidate)
-    setCatalogValue(catalog, key, translation.fallback)
-    const edit = editForCandidate(candidate, key, translation, sourceFile)
+    const localized = {
+      ...translation,
+      fallback: fallbacks.get(translation.fallback) ?? translation.fallback
+    }
+    setCatalogValue(catalog, key, localized.fallback)
+    const edit = editForCandidate(candidate, key, localized, sourceFile)
     nextSource = `${nextSource.slice(0, edit.start)}${edit.text}${nextSource.slice(edit.end)}`
   }
 

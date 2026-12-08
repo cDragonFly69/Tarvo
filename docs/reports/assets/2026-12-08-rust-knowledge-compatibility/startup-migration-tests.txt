@@ -1,0 +1,55 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/startup/profile-startup/migrate-legacy-user-data-directory.test.ts src/main/startup/profile-startup/ready-app-identity.test.ts src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.test.ts --maxWorkers=2
+(node:1180) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |bun-shared| src/main/startup/profile-startup/migrate-legacy-user-data-directory.test.ts (6 tests | 2 failed) 12ms
+   ❯ migrateLegacyUserDataDirectory (6)
+     × moves data into an empty directory created by an earlier Electron lookup 3ms
+     × is idempotent after the legacy alias is created 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |bun-shared| src/main/startup/profile-startup/migrate-legacy-user-data-directory.test.ts > migrateLegacyUserDataDirectory > moves data into an empty directory created by an earlier Electron lookup
+Error: Could not preserve the legacy data paths beside /private/tmp/ovx1/tavro-user-data-migration-7atvVa/Tavro.
+ ❯ migrateLegacyUserDataDirectory src/shared/product/migrate-product-data-directory.ts:125:11
+    123|       }
+    124|     }
+    125|     throw new Error(`Could not preserve the legacy data paths beside $…
+       |           ^
+    126|   }
+    127|   return target
+ ❯ src/main/startup/profile-startup/migrate-legacy-user-data-directory.test.ts:50:26
+
+Caused by: Error: EEXIST: file already exists, symlink '/private/tmp/ovx1/tavro-user-data-migration-7atvVa/Tavro' -> '/private/tmp/ovx1/tavro-user-data-migration-7atvVa/tavro'
+ ❯ createLegacyPathAlias src/shared/product/migrate-product-data-directory.ts:31:3
+ ❯ migrateLegacyUserDataDirectory src/shared/product/migrate-product-data-directory.ts:102:7
+ ❯ src/main/startup/profile-startup/migrate-legacy-user-data-directory.test.ts:50:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EEXIST', path: '/private/tmp/ovx1/tavro-user-data-migration-7atvVa/Tavro', dest: '/private/tmp/ovx1/tavro-user-data-migration-7atvVa/tavro', syscall: 'symlink', errno: -17 }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |bun-shared| src/main/startup/profile-startup/migrate-legacy-user-data-directory.test.ts > migrateLegacyUserDataDirectory > is idempotent after the legacy alias is created
+Error: Cannot migrate Tavro data because both /private/tmp/ovx1/tavro-user-data-migration-A8ibPD/Tavro and legacy data at /private/tmp/ovx1/tavro-user-data-migration-A8ibPD/tavro exist. No files were moved.
+ ❯ migrateLegacyUserDataDirectory src/shared/product/migrate-product-data-directory.ts:67:11
+     65|   const hasTarget = existsSync(target)
+     66|   if (hasTarget && !isEmptyDirectory(target) && dataSources.length > 0…
+     67|     throw new Error(
+       |           ^
+     68|       `Cannot migrate Tavro data because both ${target} and legacy dat…
+     69|     )
+ ❯ src/main/startup/profile-startup/migrate-legacy-user-data-directory.test.ts:134:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 14 passed (16)
+   Start at  18:57:09
+   Duration  154ms (transform 49%, setup 20%, tests 14%, import 10%, worker 7%)
+
+[ELIFECYCLE] Test failed. See above for more details.

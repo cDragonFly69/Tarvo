@@ -16,6 +16,8 @@ export const settingsApi = {
     save: (state: ManagedNetworkState) =>
       ipcRenderer.invoke('settings:managed-network:save', state),
     healthCheck: () => ipcRenderer.invoke('settings:managed-network:health-check'),
+    probeProxy: (input?: { candidateUrl?: string }) =>
+      ipcRenderer.invoke('settings:managed-network:probe-proxy', input),
     connections: (scope: NetworkScope) =>
       ipcRenderer.invoke('settings:managed-network:connections', scope)
   },

@@ -25,6 +25,7 @@ export type WorkerThreadRole =
   | 'tavro-profile-state-writer'
   | 'tavro-row-cache-checkpoint'
   | 'tavro-session-search'
+  | 'tavro-tool-database'
   | 'tavro-usage-scan'
   | 'tavro-warp-theme-parser'
   | 'tavro-workspace-space-scan'

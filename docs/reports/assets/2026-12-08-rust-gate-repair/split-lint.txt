@@ -1,0 +1,2 @@
+src/renderer/src/components/stats/t3-code/UsageOverviewView.tsx:12:1: error typescript(no-import-type-side-effects): TypeScript will only remove the inline type specifiers which will leave behind a side effect import at runtime. help: Convert this to a top-level type qualifier to properly remove the entire import.
+src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx:414:2: error eslint(max-lines): File has too many lines (406). help: Maximum allowed is 400.

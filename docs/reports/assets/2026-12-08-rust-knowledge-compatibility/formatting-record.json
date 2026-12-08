@@ -1,0 +1,296 @@
+[
+  {
+    "file": "config/scripts/ci/unit-selection/check-test-file-runners.mjs",
+    "before": "8edc007c51a6fa416f8b96a690a53e4f2ec48c580dfd9bf8fa5d0d7f10f2dca3",
+    "after": "d8e2123b461cf98e5efc32b2daee733e8698a23c29c9bf4c971bfed9ef6d190c",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs",
+    "before": "7ad0456cdfcfef421611df9cb8cad02ad30ae09819ca8375f8bbbe55bbe62169",
+    "after": "94d837f345f83b3ac210b5d30134913dea4696c903eb906492b3be55dab50f18",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "docs/reports/2026-12-08-quota-ui-proposal.md",
+    "before": "5c920c123d0c9c802e79cb8fd7c65169665cc953011900baea16380647e798f9",
+    "after": "0f7debf09de50cf1a402896def79862aae87f5682df166eb842273c6216b243e",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-binary.json",
+    "before": "77da46de727bfa6f25448232d515680c10886535fc405bfca0220b2989ed18e2",
+    "after": "7327b91a03179c9ef262f587f5aba5a1dd46469d0f3d3624d1a0693b524c7335",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-early-start.json",
+    "before": "8d04ea7a940adc660d843b02b78b9ef663f7b00c7ae62cacf5247d1ebe8bcbe6",
+    "after": "4c90be4fe0d604bd7f2ae438898167d26269b04bb97d469150856db2b295da6e",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-indexed.json",
+    "before": "f864f34ed7a303a334f72df22bf080dace2562e9c59f7a3ad70c18fd5544ed50",
+    "after": "14ca278a638cc6861a1c985ab2eb34ebfd21d721fd817399dbc59639cf9ecfa5",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-metadata.json",
+    "before": "460f653133ea9edf75dbb009c01c8824270545ce4069ebb19c2143ba256ab0f3",
+    "after": "ef198d45340f9de091948c121d4d2e9d2bff2a94d44bfcd852bfd69926714c4b",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-references.json",
+    "before": "8f06644155c1546fe6f0844fe5b0e91a6a8d9fca096b4ddd106a0fffabca5f90",
+    "after": "55d51b4305eb2e25ad4a6b3e42703ac7f6d79053c6a469e43f566a373d7263b6",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rust-parser/benchmark-compact.json",
+    "before": "20ef8e5ce6c8d6d331c73a21e9019aff68fc796e8cd2cd3d7d69a121e4f6ec40",
+    "after": "f3bc9ee2628acdc01e27fbb866b52881bd87e835a681dcbfa29f6d2125099b4a",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rust-parser/benchmark-final.json",
+    "before": "0182b3d41abd4492ed146fe6f9a637af6d8e0fd2c7abaaa343b1cbf9668655bc",
+    "after": "b64b81d312a9bb33f087689bf526460b6b70acd21ca83287ea944f7219d3c38f",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rust-parser/benchmark-initial.json",
+    "before": "b880dd7aff82a8b7241eed85981069e4aee7c0ce1887a714e4a616d3a57b853d",
+    "after": "88b9401e90ea8b4f58aae92bd4b9b48b2b03e9621cccf6095ecd13fef34cf146",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rust-parser/benchmark-smoke.json",
+    "before": "3ac86f4728dea839e7c033f20de7fbb0c0809cfc9cbcafc4c0fc0da237ddc807",
+    "after": "92a17d6dbde400693577575f9e648024325b98db7588611d3ee47edafe293da9",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rust-parser/benchmark-stream.json",
+    "before": "f0eeb61d410f0dd9a8de9698ba460a34f7361779ef8313284cdc0c36dc6e9ac3",
+    "after": "71cab4b0ad9a79ab2afe16b7354123b3a3965b5fb2b83c8319f13fab636ed91b",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rust-projection/benchmark-final.json",
+    "before": "9dd917df18fa4bfa8414d55ea4805ef042adee3f9384799d043294b43aeef543",
+    "after": "580b3aa058f5d7e50eaca55505b84aa5fd0fcf30e5e154b9a6d8bae0d395e7de",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rust-projection/benchmark-initial.json",
+    "before": "c7f722d28e4390286b08f4499ee02ff27ece17b13399a0d8cd32fec5aff999e8",
+    "after": "042b62098c506eb122fbd3b0d32d24cdcb3c3906129bf84b53afc3c29ce23970",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rust-projection/benchmark-smoke.json",
+    "before": "9410db6fb265536f9c3cff541baa0923d0b3e50ac0d961d05cdcdf3eb6b35648",
+    "after": "95e50c5a3f4f83838f0ce7c04c132e5aafb8281c07a0b8a25de8e76d7a8cf983",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rust-projection/capabilities.json",
+    "before": "4f35a6077671a0c4dc65f73dd10f9a6f5307c7c9ee7f410109deebf5077e6a02",
+    "after": "3216a8ea2ac8bfe8b3509c367c034d210d3ad30b936d390f4e14ba7e44928731",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rust-rollups/benchmark-compact-input.json",
+    "before": "2c0e920beed6c19e2a162ec3617f64d09c730af00421f7e42d1801571fc3d06c",
+    "after": "109517a5a48af643181eec2391585f94c0b3b23e989ed7f98387c7bd60b89c64",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rust-rollups/benchmark-compact-output.json",
+    "before": "a1db7272dfae3a73a4192e57e2ee21d098101becbc005c7ff60bbe0ab3a000a1",
+    "after": "d2c69366f9ecb0cc2568290f7c7f2d4481bf59b3ef34169f530c41a311729c57",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rust-rollups/benchmark-final.json",
+    "before": "b25edb2f6e7e99b8328250f49f6bb87ebcc1bce25d2e88be8fb3a8fdc7e598ff",
+    "after": "0611a697e2babeb3c17ccd191b23cec1acf101dfa40854cf1b69070eb91b0f61",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rust-rollups/benchmark-initial.json",
+    "before": "61da834486396359f983f1bb2ffd0b58f0108d4321547df124955b5cbc112f57",
+    "after": "9d3760514f0ffa41e88ff23df50f00295606826c470cd79b206f95e64014d76e",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-claude-rust-rollups/fixture-initial.json",
+    "before": "ef73b1755536b6878e8cf8a6284177eacaf51cab3bce7de0d462b5219d181139",
+    "after": "8c1b199c93a72e06394cc1353ca14ce096c01089dc82c1b41ebcfd6da0d3b2b7",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-knowledge-snapshot-compatibility/verification.json",
+    "before": "d673221eee7ea8f8982d20fce7030bed4b356dbb51c602f3b786544ba9115d59",
+    "after": "b4f85431884ee970780d6bb3895a36caee207a49ed6d09d0fc3f020d3e11ae55",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-knowledge-snapshot-compatibility/yaml-baseline.json",
+    "before": "241513749451f282e8d3b9d7fb4d5763071270d5d49a1b6b0e2bc52229be64ca",
+    "after": "c072a2c2c684d676ebca80040a02397a532e982a95e6dfa6e7be6d9a98a81e1a",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-quota-ui-proposal/tavro-quota-preview.html",
+    "before": "6e0144da76357e651acb5cc6d6f23c94f3bbc7399330238b44bb7c66d5182af5",
+    "after": "dba4c4e049d0e73626d206cb82f175d58900171164a1f3c290db2064b0724912",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/yaml-after/yaml-baseline.json",
+    "before": "57f6e9640d0c2f95746d269505766495360312397f1a9fff76886280db32fb4c",
+    "after": "b083fa27e11238703e24a72cde02d56dd22293eb3c5784c17dd00c957963c635",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/yaml-before/yaml-baseline.json",
+    "before": "63b5733ac4095158e83684c1bb30e4dd6150d8701068f8130dd4e26f4495417c",
+    "after": "26db72964ed8c5d79dd4a34273751477da4b6501d5c3d2b212a3b827b817a405",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/yaml-expanded/yaml-baseline.json",
+    "before": "015a2d2dd2661d2bf39d1ae7c60e800b17f545631e00e0abe28ea839bb58f95b",
+    "after": "a284f2862d12eaa76f13d9b267d5bf1ba848211df6f7e0bf4eba5df37e6a4bc4",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "native/tavro-rust/crates/tavro-usage/tests/fixtures/claude-projection.json",
+    "before": "c69e8845657e06680344bfaba9aee54d74590decb40709f0eae2d8c4d287701b",
+    "after": "f4cc4b86077678e8fcd937dc7ab56466a5688e57e7972dd09ed6fc49f93a1000",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "native/tavro-rust/crates/tavro-usage/tests/fixtures/claude-rollups.json",
+    "before": "ec9d46d56866c44b752fede0d9b540128855144c60a3e18e70dd7059a76b5482",
+    "after": "8e99a2f94dd0186c713a2d56058391bd1e697ed7f8c5f6084748b67b1f0a1f28",
+    "jsonValueEqual": true
+  },
+  {
+    "file": "src/main/codex-usage/rust-codex-records.ts",
+    "before": "3e217ea05ae0dcfa5a59701557720be6b28d046b212379130589d7fd3132595b",
+    "after": "39251e23bd30ee6520aa39178daa88c65f70eb54f50b847efb9ce1e03bb038ba",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/main/network/managed/claude-leak-health.ts",
+    "before": "35b6d1b6635a8cee2dcbadf3702e0020d81ea1ba746179db50a57e049dfeeebd",
+    "after": "3a98015516c8054f7be85b3adcb00aeee9e2b6a39a844542731412128833da21",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/main/network/managed/system-proxy-probe.ts",
+    "before": "9b70664877794fbe832aa00f2c98edf8bbc5168fc4baa5feb4341492e1b7030e",
+    "after": "08b2608a112d84a6bbcf28ea885d896413a4ee012557f70995cf511d4c3d63cb",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/main/plugins/artifacts/plugin-manifest-file.ts",
+    "before": "1a685b7d0f3269bc89279ba5003769c5197f96db4697398fa46f252c19077a2c",
+    "after": "92ceb2270eaa9d75073f5864d5d652179ee2580ccf065b7f363f22d96b9a8e23",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/main/rate-limits/providers/antigravity/antigravity-usage-failure.ts",
+    "before": "0fc6681e8808ba518ed5854b1e1b9150c1107cc61c624f718eef31cf3f26d156",
+    "after": "23564dc10f435a361b55ff7f864feeb1f1d3dc8a65a453617e9ecf3717fb9b66",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/main/rate-limits/providers/antigravity/antigravity-usage-response.ts",
+    "before": "6ea6001cdfc9133cbbe25495ce8816cf40f5aee2f087431c511e638ef4d54ca7",
+    "after": "8420b59f453d5ead2400a1c09220a89457e6cf77ea20be31e607923999834ecc",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/main/tavro-tools/image-studio/antigravity-image-run.ts",
+    "before": "4d454d965101d95cbf705d288d85007d1bb6108647bec5898e69e89f9e3f709f",
+    "after": "ba1f0c2039db6627733914589583237fac5fdb4a08842e4f124ed6cc08bea407",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/main/usage/rollups/rust-usage-aggregation.ts",
+    "before": "a9dd45316cdf639ad69232f595991511334608dfb30601741e3ff649d9dd71d2",
+    "after": "49134fa6cc59bddc72543d949aaaa72158815b7d396c0e6f5f4779305ac35b65",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/renderer/src/components/agent-cli-update/use-local-agent-cli-update-check.ts",
+    "before": "abb2fb81bd4e7a1559d57bc990d5cc676ae4607af4e520dc1c2a2a71acbda037",
+    "after": "0d9ab9d2ca225f8503dc6dc404f6b597ecefed3ce48c17039a10966e3999a81b",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx",
+    "before": "b2ba809075b972574226b246573a5363666d23cde0fe95e892861073964778ea",
+    "after": "7526eeb9ff2af0161fe31a6d78dfe90d9e877cef54c1f215a44eff168ec7b58d",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx",
+    "before": "7f36c9d57bd07b6f379aaaa1c45e1647bc70ea9022d90eef75481ea1e90a669d",
+    "after": "b91998f3af2075b2f7a3fabaee71bd34dcd29aafb2011d4542dfe1d68aeb150a",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/renderer/src/components/native-chat/composer/controls/NativeChatComposerMascot.tsx",
+    "before": "651d589e4cbaff6e1874d2aa502d9c4abe221023d43c1c83d806c0acdc6ce2d1",
+    "after": "866650947f7194cf18c46fa7f8471ddc52b066dab655d1dd6e96949d21f7f6d4",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/renderer/src/components/right-sidebar/RightSidebar.tsx",
+    "before": "2f7f41ed1c8e128ff07da4fc087efd1597004d6f109fe3b5532deaa027d175ec",
+    "after": "6b6b3ef1814c1fb801970917c48d2d7e530f5b3502d2cc41aeecc76dfa29e3f7",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/renderer/src/components/tavro-tools/ImageApiSettings.tsx",
+    "before": "6a40f75a5118cbc31c81776f78b252a71f25ff1a6ce283166bbdbbdcbf527f1f",
+    "after": "060e36ff79ed481fe3a84b1e3c27b3f42183d007ce653b992477578d4b7d1e6a",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/renderer/src/components/tavro-tools/ImageStudioPage.tsx",
+    "before": "5b5b40efbea67ad01a7494beb8c1a4561f2a734f13a81ee15480718dc637634e",
+    "after": "f0e47f126139faf129959f085850ff32d9970a3bcb417565101a279a3d62361d",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/renderer/src/components/tavro-tools/KnowledgePage.tsx",
+    "before": "38c01f6fd1daf3116cd9b437469330ba54dfe32742ca0083557847103682c5c4",
+    "after": "8f1134f5aac493ac40ce3b2ef35fde3c31801d1f358430b7108122f02d116da1",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/renderer/src/components/tavro-tools/KnowledgeReading.tsx",
+    "before": "b3770bb93148f3159a735b9a34ca523fe4c7d6f92530fbdfb4a0d61eda0a943c",
+    "after": "8300222a06431aed351245279d989039a82ffc757ae46e1e79052ecbc5e6d04c",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/shared/plugins/catalog/plugin-catalog-release.ts",
+    "before": "4a23de3444c1df5500a5e3ec65ebad06c4b783977338050e63e5e5cafcc58ffc",
+    "after": "6d1a9e63dc18fa306728072dbae13fb9c575b99f3d6b6925cb7d52c4902b8ed2",
+    "jsonValueEqual": null
+  },
+  {
+    "file": "src/shared/plugins/manifest/plugin-manifest-filenames.ts",
+    "before": "05f39a7a03d9fa975d90cd4f4dd41eb025ed103ff58de6d7002c53949b044f86",
+    "after": "fecf321e778d833b7fbe5449077420dc1d4bd4bc6976fbb955f596b0ad7cd77a",
+    "jsonValueEqual": null
+  }
+]

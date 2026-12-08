@@ -1,0 +1,47 @@
+{
+  "src/main/antigravity-usage/antigravity-database-reader.ts": {
+    "guarded": false,
+    "sqlite": 0,
+    "syncFs": 0
+  },
+  "src/main/antigravity-usage/journal-usage-scan.ts": {
+    "guarded": false,
+    "sqlite": 0,
+    "syncFs": 0
+  },
+  "src/main/antigravity-usage/store.ts": {
+    "guarded": true,
+    "sqlite": 0,
+    "syncFs": 0
+  },
+  "src/main/cc-switch/cc-switch-provider.ts": {
+    "guarded": false,
+    "sqlite": 0,
+    "syncFs": 0
+  },
+  "src/main/tavro-tools/image-studio/image-api-store.ts": {
+    "guarded": true,
+    "sqlite": 0,
+    "syncFs": 0
+  },
+  "src/main/tavro-tools/image-studio/image-studio-store.ts": {
+    "guarded": true,
+    "sqlite": 0,
+    "syncFs": 0
+  },
+  "src/main/tavro-tools/tavro-tool-db.ts": {
+    "guarded": true,
+    "sqlite": 0,
+    "syncFs": 0
+  },
+  "src/main/tavro-tools/translation/translation-store.ts": {
+    "guarded": true,
+    "sqlite": 0,
+    "syncFs": 0
+  },
+  "src/main/usage/scan-worker/usage-scan-worker-spawn.ts": {
+    "guarded": true,
+    "sqlite": 0,
+    "syncFs": 0
+  }
+}

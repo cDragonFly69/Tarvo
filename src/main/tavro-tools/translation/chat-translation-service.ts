@@ -14,6 +14,7 @@ import {
 } from '../../../shared/tavro-tools/chat-translation-text'
 import type { MainHttpClient } from '../../network/http-client'
 import type { TranslationStore } from './translation-store'
+import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
 import {
   resolveTranslationProvider,
   translateWithProvider,
@@ -22,7 +23,12 @@ import {
 
 const TRANSLATION_TIMEOUT_MS = 180_000
 const MAX_ACTIVE_TRANSLATIONS = 3
-type Running = { direction: keyof TranslationFlags; controller: AbortController }
+type Running = {
+  direction: keyof TranslationFlags
+  controller: AbortController
+  admitted: boolean
+  done: Promise<void>
+}
 type TranslationRequest = {
   id: string
   text: string
@@ -32,6 +38,8 @@ type TranslationRequest = {
 
 export class ChatTranslationService {
   private readonly active = new Map<string, Running>()
+  private readonly configuration = new Map<string, Promise<void>>()
+  private stopping = false
 
   constructor(
     readonly storage: TranslationStore,
@@ -39,55 +47,119 @@ export class ChatTranslationService {
       fetch: MainHttpClient['fetch']
       resolveCcSwitch: (
         source: Extract<TranslationSource, { kind: 'cc-switch' }>
-      ) => TranslationProviderConfig
+      ) => TranslationProviderConfig | Promise<TranslationProviderConfig>
     }
   ) {}
 
-  saveProfile(input: TranslationProfileInput): void {
-    this.assertIdle()
-    this.storage.saveProfile(input)
+  saveProfile(input: TranslationProfileInput): Promise<void> {
+    return runKeyedSerializedOperation(this.configuration, 'settings', async () => {
+      this.assertIdle()
+      await this.storage.saveProfile(input)
+    })
   }
 
-  selectSource(source: TranslationSource | null): void {
-    this.assertIdle()
-    if (source) {
-      this.provider(source)
-    }
-    this.storage.setSource(source)
-  }
-
-  setFlags(flags: TranslationFlags): void {
-    this.storage.setFlags(flags)
-    for (const task of this.active.values()) {
-      if (!flags[task.direction]) {
-        task.controller.abort(new Error('翻译已关闭。'))
+  selectSource(source: TranslationSource | null): Promise<void> {
+    return runKeyedSerializedOperation(this.configuration, 'settings', async () => {
+      this.assertIdle()
+      if (source) {
+        await this.provider(source)
       }
+      await this.storage.setSource(source)
+    })
+  }
+
+  async setFlags(flags: TranslationFlags): Promise<void> {
+    await runKeyedSerializedOperation(this.configuration, 'settings', async () => {
+      this.assertRunning()
+      for (const task of this.active.values()) {
+        if (task.admitted && !flags[task.direction]) {
+          task.controller.abort(new Error('翻译已关闭。'))
+        }
+      }
+      await this.storage.setFlags(flags)
+    })
+  }
+
+  setFlag(direction: keyof TranslationFlags, enabled: boolean): Promise<void> {
+    return runKeyedSerializedOperation(this.configuration, 'settings', async () => {
+      this.assertRunning()
+      for (const task of this.active.values()) {
+        if (task.admitted && task.direction === direction && !enabled) {
+          task.controller.abort(new Error('翻译已关闭。'))
+        }
+      }
+      await this.storage.setFlags({ ...(await this.storage.flags()), [direction]: enabled })
+    })
+  }
+
+  async shutdown(): Promise<void> {
+    this.stopping = true
+    for (const task of this.active.values()) {
+      task.controller.abort(new Error('翻译服务正在关闭。'))
     }
+    await Promise.all([
+      ...this.configuration.values(),
+      ...[...this.active.values()].map((task) => task.done)
+    ])
   }
 
   cancel(id: string): void {
     this.active.get(id)?.controller.abort(new Error('翻译已取消。'))
   }
 
-  async translate({
-    id,
-    text,
-    direction,
-    progress
-  }: TranslationRequest): Promise<TranslationResult> {
-    const from = direction === 'outgoing' ? 'zh-CN' : 'en'
-    const to = direction === 'outgoing' ? 'en' : 'zh-CN'
-    if (!this.storage.flags()[direction] || !needsTranslation(text, from, to)) {
-      return { state: 'skipped' }
-    }
-    const source = this.storage.source()
-    if (!source) {
-      throw new Error('请在聊天设置中选择翻译 API。')
-    }
+  async translate(request: TranslationRequest): Promise<TranslationResult> {
+    this.assertRunning()
+    const { id, direction } = request
     if (this.active.has(id) || this.active.size >= MAX_ACTIVE_TRANSLATIONS) {
       throw new Error('有翻译正在处理，请稍后重试。')
     }
-    const config = this.provider(source)
+    const done = Promise.withResolvers<void>()
+    const task: Running = {
+      direction,
+      controller: new AbortController(),
+      admitted: false,
+      done: done.promise
+    }
+    this.active.set(id, task)
+    try {
+      return await this.translateRequest(request, task)
+    } finally {
+      this.active.delete(id)
+      done.resolve()
+    }
+  }
+
+  private async translateRequest(
+    { text, direction, progress }: TranslationRequest,
+    task: Running
+  ): Promise<TranslationResult> {
+    const from = direction === 'outgoing' ? 'zh-CN' : 'en'
+    const to = direction === 'outgoing' ? 'en' : 'zh-CN'
+    if (!needsTranslation(text, from, to)) {
+      return { state: 'skipped' }
+    }
+    const { controller } = task
+    const admitted = await runKeyedSerializedOperation(this.configuration, 'settings', async () => {
+      this.assertRunning()
+      controller.signal.throwIfAborted()
+      const state = await this.storage.state()
+      controller.signal.throwIfAborted()
+      if (!state[direction]) {
+        return null
+      }
+      if (!state.source) {
+        throw new Error('请在聊天设置中选择翻译 API。')
+      }
+      const config = await this.provider(state.source)
+      controller.signal.throwIfAborted()
+      task.admitted = true
+      return { source: state.source, config }
+    })
+    if (!admitted) {
+      return { state: 'skipped' }
+    }
+    const { source, config } = admitted
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(TRANSLATION_TIMEOUT_MS)])
     const cacheKey = createHash('sha256')
       .update(
         JSON.stringify([
@@ -103,44 +175,46 @@ export class ChatTranslationService {
         ])
       )
       .digest('hex')
-    const cached = this.storage.getCached(cacheKey)
+    const cached = await this.storage.getCached(cacheKey)
+    signal.throwIfAborted()
     if (cached !== undefined) {
       return { state: 'translated', text: cached }
     }
-    const controller = new AbortController()
-    this.active.set(id, { direction, controller })
-    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(TRANSLATION_TIMEOUT_MS)])
-    try {
-      const protectedSpans = protectTranslation(text).values
-      const result = await translateWithProvider(
-        this.ports.fetch,
-        config,
-        translationPrompt(text, from, to),
-        signal,
-        (partial) => {
-          progress(restorePartialTranslation(partial, protectedSpans))
-        }
-      )
-      signal.throwIfAborted()
-      const translated = restoreTranslation(result, protectedSpans)
-      this.storage.cache(cacheKey, translated)
-      return { state: 'translated', text: translated }
-    } finally {
-      this.active.delete(id)
+    const protectedSpans = protectTranslation(text).values
+    const result = await translateWithProvider(
+      this.ports.fetch,
+      config,
+      translationPrompt(text, from, to),
+      signal,
+      (partial) => {
+        progress(restorePartialTranslation(partial, protectedSpans))
+      }
+    )
+    signal.throwIfAborted()
+    const translated = restoreTranslation(result, protectedSpans)
+    await this.storage.cache(cacheKey, translated)
+    signal.throwIfAborted()
+    return { state: 'translated', text: translated }
+  }
+
+  private assertRunning(): void {
+    if (this.stopping) {
+      throw new Error('翻译服务正在关闭。')
     }
   }
 
   private assertIdle(): void {
-    if (this.active.size) {
+    this.assertRunning()
+    if ([...this.active.values()].some((task) => task.admitted)) {
       throw new Error('翻译正在进行，结束后可更换 API。')
     }
   }
 
-  private provider(source: TranslationSource) {
+  private async provider(source: TranslationSource) {
     return resolveTranslationProvider(
       source.kind === 'profile'
-        ? this.storage.readProfile(source.id)
-        : this.ports.resolveCcSwitch(source)
+        ? await this.storage.readProfile(source.id)
+        : await this.ports.resolveCcSwitch(source)
     )
   }
 }

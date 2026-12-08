@@ -1,0 +1,9 @@
+{
+  "files": [
+    "src/cli/profiles/profile-state-recovery-admission.test.ts",
+    "src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts",
+    "src/main/persistence/profile-state/recovery/profile-state-recovery-required.ts"
+  ],
+  "source": "HEAD (these files were unmodified in the initial status inventory)",
+  "head": "4a2272d478fb2c17203dcc7d359fdafb8f7e33ea"
+}

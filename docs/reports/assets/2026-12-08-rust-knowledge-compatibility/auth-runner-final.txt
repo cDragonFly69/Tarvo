@@ -1,0 +1,32 @@
+✔ browser and desktop finish a PKCE login across restarts with state, origin, single-use and logout enforcement (44.189917ms)
+✔ host claims require browser consent, the matching origin and host verifier; deny and cancel end the request (9.146208ms)
+✔ provider cancellation and unverified accounts settle the originating desktop flow with no Tavro code (2.328875ms)
+✔ a hosted invitation or bookmarked sign-in proves identity without issuing a desktop grant (1.734125ms)
+✔ sharing and the console prove their own service identity before receiving the signed-in profile (3.610041ms)
+✔ cloud token signing stays disabled until the service and a valid signing key are configured (11.626792ms)
+✔ relay tokens bind the public host key fingerprint, profile, organization and dedicated audience (9.767875ms)
+✔ Ed25519 proof covers the signed fields and account; expired or replayed proofs cannot mint (6.3645ms)
+✔ replacing a registered host key requires recent upstream sign-in regardless of exchange, refresh, or additional profiles (4.818167ms)
+✔ the desktop host proof and the shipped relay/wake verifiers interoperate with the auth issuer (12.07725ms)
+✔ production rejects unsafe origins, ephemeral storage and incomplete cloud credentials before opening a database (2.839625ms)
+✔ each desktop code binds every PKCE exchange field and one verified upstream account (8.943542ms)
+✔ identity updates remove stale membership and preserve existing data on invalid upstream input (1.167834ms)
+✔ creating an independent profile requires both current tokens from the same family (1.383791ms)
+✔ rotation survives a lost response and restart; replay revokes only its family and secrets are hashed at rest (14.772792ms)
+✔ server approval is bound to a request, actual identity, and claim token; only one poll issues a PKCE code (2.451917ms)
+✔ a closed, denied, or expired server request cannot authorize a host (0.955917ms)
+✔ browser grants survive restart and only the intended handler can redeem each ticket once (5.8075ms)
+✔ a matching current or rotated token pair signs out after access expiry without affecting other sessions (1.797167ms)
+✔ upstream revocation invalidates console grants, refresh families, unclaimed approvals, and desktop codes only for that account (1.508417ms)
+✔ WorkOS pagination, org/user scope and effective roles determine the account organization summary (21.850916ms)
+✔ the roster includes only active members and scoped pending invitations and never exposes acceptance tokens (1.220792ms)
+✔ admins only manage regular members and invitations inside their organization; custom/peer/owner roles stay protected (4.6005ms)
+✔ concurrent owner removals serialize and the party removed by the first write cannot act as an owner (0.460875ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 563.921291

@@ -1,0 +1,14 @@
+{
+  "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-audit.mjs": "534880ce965e87fd09b024bed4e589946cbef2b9a67d7501dd7a637f68a65816",
+  "src/main/runtime/rpc/server/runtime-metadata.ts": "6d0b08f6015764b73d55d34fd4c304b2192394d43a0943613065d2e1921f0a99",
+  "src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts": "bd805e878476dc74fa604388d8adbb6fe54f850dee8c9708b3fe8d2edd637596",
+  "resources/plugins/declarative/tavro-testing.mjs": "2de64e05ead13f1ec32319c33bdad51d6c2fd71a1af2a5e2a33077dbea9dbe51",
+  "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/compatibility-final-2/yaml-baseline.json": "e0f4201fc5a7e5d6ba7e620e821919d9593d06ed6ddcebf543208f651cdeba9a",
+  "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/compatibility-final/yaml-baseline.json": "92e96cb74c50e41a098e1d2d22b2278198be2373b054902d8abcac7b0da9ab6f",
+  "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/compatibility-git-objects/yaml-baseline.json": "7762dd20ee33b353e0a70feb4e62e049545f33a5b8475daf1be752bdf493d577",
+  "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/legacy-paths-before-build/yaml-baseline.json": "8117a7572e89cd98701b299c0afbb13d7e099b609151a997ad8b8d9837abe7d8",
+  "config/scripts/plugin-build/declarative-runtime/build-plugin-declarative-runtime.mjs": "b1465d38493c7598943d1534599267c998b2ec32b76d396aff91b5337101dd18",
+  "config/oxlint-code-quality-type-aware.json": "7848ea51f3b5ac106df4bee86049fe5ca9677252392415ff3b094a22858757fd",
+  "config/scripts/preflight/changed-checks/check-changed-code-quality.mjs": "905b79bf221df0786228eabaee8ab5d4002e7904a69d291200a17b69259eefdb",
+  "config/scripts/preflight/changed-checks/secondary-scan-directive-pattern.mjs": "fb014524c9a40da1cd22aae7fd488979c07fb6298c5e34e6b56f471ed93b7642"
+}

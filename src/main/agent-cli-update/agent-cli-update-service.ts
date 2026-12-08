@@ -4,7 +4,6 @@ import { homedir } from 'node:os'
 import {
   isAgentCliUpdateAgent,
   LEGACY_AGENT_CLI_UPDATE_AGENTS,
-  type AgentCliInstallSource,
   type AgentCliInventoryEntry,
   type AgentCliUpdate,
   type AgentCliUpdateAgent,
@@ -13,8 +12,6 @@ import {
 } from '../../shared/agent-launch/installation/agent-cli-update'
 import { compareAppVersions } from '../../shared/app-lifecycle/identity/app-version'
 import { isTuiAgentEnabled } from '../../shared/agent-launch/catalog/tui-agent-selection'
-import { readAgentCliVersion } from '../agent-launch/preflight/agent-cli-version-probe'
-import { agentModelCatalogInputStamp } from '../native-chat/agent-model-catalog/agent-model-catalog-input-stamp'
 import { agentModelCatalogStore } from '../native-chat/agent-model-catalog/agent-model-catalog-store'
 import {
   findOwnAgentCli,
@@ -26,19 +23,21 @@ import { readModelsNeedingCliUpdate } from './agent-cli-model-requirements'
 import { agentCliUpdateDefinition, type AgentCliUpdatePlan } from './agent-cli-update-agents'
 import { checkThroughGate, updateThroughGate } from './agent-cli-update-gate'
 import { runAgentCliUpdater, type UpdaterRun } from './agent-cli-updater-process'
-import { PrioritySemaphore } from '../../shared/concurrency/priority-semaphore'
-
-// An unread version (e.g. a slow first start) is asked again after this, not on every check.
-const UNREAD_RETRY_MS = 10 * 60_000
-// Each --version starts a full CLI runtime (often Node); a dozen at once spikes memory and CPU.
-const versionReads = new PrioritySemaphore(3)
+import { runDirectAntigravityUpdate } from './agent-cli-antigravity-update'
+import {
+  detectAgentCliInstallSource,
+  emitAgentCliUpdateProgress
+} from './agent-cli-update-progress'
+import {
+  invalidateCachedAgentCliVersion,
+  readCachedAgentCliVersion
+} from './agent-cli-version-cache'
 
 type CheckedAgentCli = {
   update: AgentCliUpdate | null
   installed: AgentCliInventoryEntry | null
 }
 
-const versions = new Map<string, { stamp: string; version: string | null; at: number }>()
 const checks = new Map<AgentCliUpdateAgent, Promise<CheckedAgentCli>>()
 const runs = new Map<AgentCliUpdateAgent, Promise<AgentCliUpdateRunResult>>()
 const finishedListeners = new Set<(agent: AgentCliUpdateAgent) => void>()
@@ -47,47 +46,6 @@ const answering = new Set<{
   agents: readonly AgentCliUpdateAgent[]
   updated: Set<AgentCliUpdateAgent>
 }>()
-
-/**
- * Runs --version only when the installed file changed, or when an unread version (any version with
- * `recheck`) is due again. A failed recheck keeps the version it last read.
- */
-async function installedVersion(
-  agent: AgentCliUpdateAgent,
-  cli: OwnAgentCli,
-  recheck = false
-): Promise<string | null> {
-  const input = {
-    program: cli.program,
-    prefixArgs: cli.version.prefixArgs,
-    cwd: homedir(),
-    env: cli.version.env
-  }
-  const stamp = await agentModelCatalogInputStamp({
-    command: cli.program,
-    cwd: input.cwd,
-    env: cli.env
-  })
-  const { parseVersion } = agentCliUpdateDefinition(agent)
-  const known = versions.get(cli.program)
-  const unchanged = known?.stamp === stamp
-  if (unchanged && ((known.version && !recheck) || Date.now() - known.at < UNREAD_RETRY_MS)) {
-    return known.version
-  }
-  const release = await versionReads.acquire(0)
-  let read: Awaited<ReturnType<typeof readAgentCliVersion>>
-  try {
-    read = parseVersion
-      ? await readAgentCliVersion(input, parseVersion)
-      : await readAgentCliVersion(input)
-  } finally {
-    release()
-  }
-  // Hermes' --version can outlast the probe while it checks for updates itself.
-  const version = read.version ?? (unchanged ? known.version : null)
-  versions.set(cli.program, { stamp, version, at: Date.now() })
-  return version
-}
 
 function updatePlan(agent: AgentCliUpdateAgent, cli: OwnAgentCli, version: string) {
   return agentCliUpdateDefinition(agent).plan(version, cli.realPath)
@@ -101,23 +59,6 @@ function latestRelease(agent: AgentCliUpdateAgent, installed: string): Promise<s
   return latestAgentCliRelease(agentCliUpdateDefinition(agent).latest(installed))
 }
 
-function detectInstallSource(realPath: string): AgentCliInstallSource {
-  const normalized = realPath.replaceAll('\\', '/')
-  if (/\/node_modules\//i.test(normalized)) {
-    return 'npm'
-  }
-  if (/\/(Caskroom|Cellar)\//i.test(normalized)) {
-    return 'homebrew'
-  }
-  if (/Microsoft\/WinGet\/Packages\//i.test(normalized)) {
-    return 'winget'
-  }
-  if (/\/(\.local\/bin|\.claude|\.gemini|Applications)\//i.test(normalized)) {
-    return 'native'
-  }
-  return 'other'
-}
-
 async function readAgentCliEntry(
   agent: AgentCliUpdateAgent,
   settings: AgentCliUpdateSettings
@@ -126,19 +67,19 @@ async function readAgentCliEntry(
   if (!cli) {
     return { update: null, installed: null }
   }
-  let version = await installedVersion(agent, cli, false)
+  let version = await readCachedAgentCliVersion(agent, cli, false)
   let latest = version ? await latestRelease(agent, version) : null
   let isBehind = Boolean(version && latest && compareAppVersions(version, latest) < 0)
   // A launcher that runs a copy updated elsewhere only looks behind until its version is read again.
   if (isBehind && agentCliUpdateDefinition(agent).updatesOutsideLauncher) {
-    version = await installedVersion(agent, cli, true)
+    version = await readCachedAgentCliVersion(agent, cli, true)
     latest = version ? await latestRelease(agent, version) : null
     isBehind = Boolean(version && latest && compareAppVersions(version, latest) < 0)
   }
   if (!version) {
     return { update: null, installed: null }
   }
-  const installSource = detectInstallSource(cli.realPath)
+  const installSource = detectAgentCliInstallSource(cli.realPath)
   if (!isBehind || !latest) {
     return {
       update: null,
@@ -260,31 +201,56 @@ async function updateAgentCli(
   if (!cli) {
     return { ok: false, output: `No ${agent} command of your own was found on this computer.` }
   }
-  const version = await installedVersion(agent, cli)
+  const version = await readCachedAgentCliVersion(agent, cli)
   // An unread version compares equal to every gate, so the agent's own update still runs.
   const plan = updatePlan(agent, cli, version ?? '')
   if (!plan.runnable) {
     return { ok: false, output: `Run this to update:\n${plan.command}` }
   }
   const command = planCommand(cli, plan)
-  let result: UpdaterRun
-  try {
-    result = await runAgentCliUpdater({
-      program: cli.program,
-      args: plan.args,
-      cwd: homedir(),
-      env: cli.env
-    })
-  } catch (error) {
-    return { ok: false, output: error instanceof Error ? error.message : String(error), command }
+  const reportProgress = (
+    percent: number,
+    stage?: 'checking' | 'downloading' | 'verifying' | 'installing'
+  ): void => emitAgentCliUpdateProgress({ agent, percent, ...(stage ? { stage } : {}) })
+  reportProgress(5, 'checking')
+  let result: UpdaterRun | null = null
+  if (agent === 'antigravity') {
+    const direct = await runDirectAntigravityUpdate(cli.realPath, reportProgress)
+    if (direct.kind === 'failed') {
+      return { ok: false, output: direct.output, command }
+    }
+    if (direct.kind === 'ok') {
+      result = {
+        code: 0,
+        signal: null,
+        stdout: '',
+        stderr: '',
+        timedOut: false,
+        stoppedBecause: null
+      }
+    }
   }
+  if (!result) {
+    try {
+      result = await runAgentCliUpdater({
+        program: cli.program,
+        args: plan.args,
+        cwd: homedir(),
+        env: cli.env,
+        onProgress: reportProgress
+      })
+    } catch (error) {
+      return { ok: false, output: error instanceof Error ? error.message : String(error), command }
+    }
+  }
+  reportProgress(98, 'verifying')
   // New chats and the model list read the replaced binary.
   agentModelCatalogStore.expireLaunchScopes((catalogAgent) => catalogAgent === agent)
   // The update may move the binary or leave its launcher untouched, so the CLI a new chat finds is read anew.
   const updated = (await findOwnAgentCli(agent, settings).catch(() => null)) ?? cli
-  versions.delete(cli.program)
-  versions.delete(updated.program)
-  const after = await installedVersion(agent, updated)
+  invalidateCachedAgentCliVersion(cli.program)
+  invalidateCachedAgentCliVersion(updated.program)
+  const after = await readCachedAgentCliVersion(agent, updated)
   const output = [result.stdout, result.stderr, result.stoppedBecause ?? '']
     .map((text) => text.trim())
     .filter(Boolean)
@@ -296,6 +262,9 @@ async function updateAgentCli(
     after && latest
       ? compareAppVersions(after, latest) >= 0
       : result.code === 0 && result.stoppedBecause === null
+  if (current) {
+    reportProgress(100, 'verifying')
+  }
   return current ? { ok: true } : { ok: false, output, command }
 }
 

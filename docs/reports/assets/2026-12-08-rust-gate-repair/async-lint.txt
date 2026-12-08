@@ -1,0 +1,5 @@
+src/shared/workspace-setup/tavro-yaml-path.ts:23:19: error eslint(curly): Expected { after 'if' condition. help: Replace `return currentPath` with `{return currentPath}`.
+src/main/claude-accounts/sign-in/claude-command-process.ts:75:13: error eslint(no-unused-vars): Variable 'linuxPath' is declared but never used. Unused variables should start with a '_'. help: Consider removing this declaration.
+src/main/claude-accounts/sign-in/claude-command-process.ts:75:24: error eslint(no-unused-vars): Variable 'wslDistro' is declared but never used. Unused variables should start with a '_'. help: Consider removing this declaration.
+src/main/claude-accounts/sign-in/claude-command-process.ts:75:35: error eslint(no-unused-vars): Variable 'windowsPath' is declared but never used. Unused variables should start with a '_'. help: Consider removing this declaration.
+src/main/acp/launch/acp-structured-launch-resolution.ts:342:2: error eslint(max-lines): File has too many lines (301). help: Maximum allowed is 300.

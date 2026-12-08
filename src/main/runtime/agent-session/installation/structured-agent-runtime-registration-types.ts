@@ -97,12 +97,18 @@ export type StructuredAgentModelCatalogContext = {
   environment: StructuredAgentAdapterContext['environment']
 }
 
+type StructuredAgentProgramResolution = {
+  command: string
+  prefixArgs: string[]
+  env: Record<string, string>
+}
+
 export type StructuredAgentLaunchCheck = {
   /** The binary and env a launch from `env` runs; throws the launch's own pre-spawn refusal. */
   resolveLaunch: (
     env: Record<string, string>,
     commandSettings: StructuredAgentCommandSettings
-  ) => { command: string; prefixArgs: string[]; env: Record<string, string> }
+  ) => StructuredAgentProgramResolution | Promise<StructuredAgentProgramResolution>
   /** The ascending releases that binary's `--version` must reach; see `agentCliMinimumVersion`. */
   minimumVersions: readonly string[]
   /** Arguments before `--version`. */

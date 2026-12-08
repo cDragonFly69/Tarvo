@@ -1,0 +1,32 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'model = "fixture-edited"\n' +
+- 'model="fixture-edited"\n' +
+    'model_provider="custom"\n' +
+    'forced_login_method="api"\n' +
+    'cli_auth_credentials_store="keyring"\n' +
+    'openai_base_url="https://fixture.invalid/v1"\n'
+
+    at file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/codex-account/verify-config-worker.mjs:162:18 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'model = "fixture-edited"\n' +
+    'model_provider="custom"\n' +
+    'forced_login_method="api"\n' +
+    'cli_auth_credentials_store="keyring"\n' +
+    'openai_base_url="https://fixture.invalid/v1"\n',
+  expected: 'model="fixture-edited"\n' +
+    'model_provider="custom"\n' +
+    'forced_login_method="api"\n' +
+    'cli_auth_credentials_store="keyring"\n' +
+    'openai_base_url="https://fixture.invalid/v1"\n',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

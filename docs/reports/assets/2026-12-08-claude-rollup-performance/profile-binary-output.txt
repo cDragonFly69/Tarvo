@@ -1,0 +1,52 @@
+[
+  {
+    "round": 0,
+    "encodeMs": 44.02600000000001,
+    "rustAndPipeMs": 37.196500000000015,
+    "decodeMs": 6.240792000000056,
+    "inputBytes": 1196525,
+    "outputBytes": 1570713,
+    "diagnostics": "",
+    "sha256": "461281a5558324bfc0ae22a7424437107fba4524df0834eb822cb4a514e01da3"
+  },
+  {
+    "round": 1,
+    "encodeMs": 34.96362499999998,
+    "rustAndPipeMs": 20.600374999999985,
+    "decodeMs": 3.444084000000089,
+    "inputBytes": 1196525,
+    "outputBytes": 1570713,
+    "diagnostics": "",
+    "sha256": "461281a5558324bfc0ae22a7424437107fba4524df0834eb822cb4a514e01da3"
+  },
+  {
+    "round": 2,
+    "encodeMs": 50.73254199999997,
+    "rustAndPipeMs": 23.56091600000002,
+    "decodeMs": 3.245999999999981,
+    "inputBytes": 1196525,
+    "outputBytes": 1570713,
+    "diagnostics": "",
+    "sha256": "461281a5558324bfc0ae22a7424437107fba4524df0834eb822cb4a514e01da3"
+  },
+  {
+    "round": 3,
+    "encodeMs": 26.946416999999997,
+    "rustAndPipeMs": 25.136166000000003,
+    "decodeMs": 2.071542000000022,
+    "inputBytes": 1196525,
+    "outputBytes": 1570713,
+    "diagnostics": "",
+    "sha256": "461281a5558324bfc0ae22a7424437107fba4524df0834eb822cb4a514e01da3"
+  },
+  {
+    "round": 4,
+    "encodeMs": 30.9921250000001,
+    "rustAndPipeMs": 21.975207999999952,
+    "decodeMs": 1.9909169999999676,
+    "inputBytes": 1196525,
+    "outputBytes": 1570713,
+    "diagnostics": "",
+    "sha256": "461281a5558324bfc0ae22a7424437107fba4524df0834eb822cb4a514e01da3"
+  }
+]

@@ -126,6 +126,39 @@ it('imports a compressed ancestor with a large Codex compaction record', async (
   })
 })
 
+it.each(['plain', 'compressed'] as const)(
+  'validates original prefix bytes in a %s ancestor containing invalid UTF-8',
+  async (format) => {
+    const parent = await writeCodexHistoryFixture(root, PARENT, ['sky'])
+    const raw = await readFile(parent.filePath)
+    for (let start = raw.indexOf('sky'); start !== -1; start = raw.indexOf('sky', start + 3)) {
+      raw[start + 1] = 0xff
+    }
+    if (format === 'compressed') {
+      await writeFile(`${parent.filePath}.zst`, zstdCompressSync(raw))
+      await rm(parent.filePath)
+    } else {
+      await writeFile(parent.filePath, raw)
+    }
+    const child = await writeCodexHistoryFixture(root, CHILD, ['ice'], parent.position)
+    const result = await prepareLegacyTranscriptImport(request(child.filePath))
+    expect(result.ok && result.items.map((item) => item.body)).toMatchObject([
+      { blocks: [{ text: 's\ufffdy' }] },
+      { blocks: [{ text: 's\ufffdy answer' }] },
+      { blocks: [{ text: 'ice' }] },
+      { blocks: [{ text: 'ice answer' }] }
+    ])
+    await writeCodexHistoryFixture(root, CHILD, ['ice'], {
+      ...parent.position,
+      end_byte_offset: parent.position.end_byte_offset - 1
+    })
+    expect(await prepareLegacyTranscriptImport(request(child.filePath))).toMatchObject({
+      ok: false,
+      error: 'The conversation history ordinal or byte boundary is invalid.'
+    })
+  }
+)
+
 it('revises an inherited turn without inheriting segment proof (source-derived contract)', async () => {
   const source = await recordedCodexRollout('b')
   const parentId = '01a1b0e1-8937-7ba1-87e4-501016bc5f8b'

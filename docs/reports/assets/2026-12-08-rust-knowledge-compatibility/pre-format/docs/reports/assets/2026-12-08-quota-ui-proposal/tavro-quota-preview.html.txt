@@ -1,0 +1,357 @@
+<style>
+  #tavro-quota-preview {
+    --q-bg: light-dark(#fff, #0a0a0a);
+    --q-fg: light-dark(#0a0a0a, #f0f0f0);
+    --q-surface: light-dark(#fff, #171717);
+    --q-soft: light-dark(#f5f5f5, #262626);
+    --q-muted: light-dark(#696969, #acacac);
+    --q-line: light-dark(#e5e5e5, rgb(255 255 255 / 0.07));
+    --q-hover: light-dark(#f5f5f5, #404040);
+    --q-primary: light-dark(#171717, #e5e5e5);
+    --q-on-primary: light-dark(#fafafa, #171717);
+    --q-ring: light-dark(#a1a1a1, #737373);
+    --q-good: light-dark(#059669, #34d399);
+    --q-warn: light-dark(#d97706, #fbbf24);
+    --q-low: light-dark(#dc2626, #f87171);
+    --q-radius: 10px;
+    --q-pad: 20px;
+    font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--q-fg);
+    width: 100%;
+  }
+  #tavro-quota-preview * { box-sizing: border-box; }
+  #tavro-quota-preview [hidden] { display: none !important; }
+  #tavro-quota-preview button, #tavro-quota-preview select { font: inherit; }
+  #tavro-quota-preview button { color: inherit; border: 0; background: transparent; }
+  #tavro-quota-preview button:focus-visible, #tavro-quota-preview summary:focus-visible {
+    outline: 2px solid var(--q-ring); outline-offset: 3px;
+  }
+  #tavro-quota-preview h2, #tavro-quota-preview h3, #tavro-quota-preview p { margin: 0; }
+  #tavro-quota-preview .q-window { background: var(--q-bg); border: 1px solid var(--q-line); border-radius: 14px; overflow: clip; }
+  #tavro-quota-preview .q-topbar { min-height: 48px; padding: 10px 18px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--q-line); }
+  #tavro-quota-preview .q-wordmark { font-size: 15px; font-weight: 600; letter-spacing: -.5px; }
+  #tavro-quota-preview .q-topbar small { color: var(--q-muted); font-size: 12px; }
+  #tavro-quota-preview .q-topbar .q-example { margin-left: auto; padding-right: 82px; }
+  #tavro-quota-preview .q-body { display: grid; grid-template-columns: 64px minmax(0, 1fr); }
+  #tavro-quota-preview .q-rail { border-right: 1px solid var(--q-line); padding: 18px 8px; display: flex; flex-direction: column; gap: 16px; background: var(--q-soft); align-items: center; }
+  #tavro-quota-preview .q-rail-item { position: relative; width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; }
+  #tavro-quota-preview .q-rail-item:hover, #tavro-quota-preview .q-rail-item[aria-pressed='true'] { background: var(--q-bg); }
+  #tavro-quota-preview .q-rail-item[aria-pressed='true']::before { content: ''; width: 3px; height: 16px; background: var(--q-fg); position: absolute; left: -8px; border-radius: 2px; }
+  #tavro-quota-preview .q-rail-meter { position: absolute; inset: 4px; width: 36px; height: 36px; transform: rotate(-90deg); }
+  #tavro-quota-preview .q-rail-letter { font-weight: 600; font-size: 12px; }
+  #tavro-quota-preview .q-rail-count { position: absolute; right: 0; bottom: -5px; font-size: 11px; font-weight: 600; color: var(--q-good); }
+  #tavro-quota-preview .q-rail-divider { width: 24px; border-top: 1px solid var(--q-line); }
+  #tavro-quota-preview .q-rail-label { color: var(--q-muted); font-size: 11px; }
+  #tavro-quota-preview .q-stage { padding: 24px; display: grid; grid-template-columns: minmax(0, 430px) minmax(230px, 1fr); gap: 24px; align-items: start; background: var(--q-soft); }
+  #tavro-quota-preview .q-panel { background: var(--q-surface); border: 1px solid var(--q-line); border-radius: 14px; overflow: clip; }
+  #tavro-quota-preview .q-panel-header { padding: 14px var(--q-pad); display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--q-line); }
+  #tavro-quota-preview .q-panel-header h2 { font-size: 14px; font-weight: 600; flex: 1; }
+  #tavro-quota-preview .q-icon { display: inline-flex; width: 16px; height: 16px; align-items: center; justify-content: center; }
+  #tavro-quota-preview .q-icon-button { width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--q-muted); }
+  #tavro-quota-preview .q-icon-button:hover { background: var(--q-hover); color: var(--q-fg); }
+  #tavro-quota-preview .q-header-state { color: var(--q-muted); font-size: 12px; white-space: nowrap; }
+  #tavro-quota-preview .q-identity { padding: 18px var(--q-pad) 16px; display: flex; align-items: center; gap: 10px; }
+  #tavro-quota-preview .q-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--q-soft); color: var(--q-fg); display: grid; place-items: center; font-size: 12px; flex-shrink: 0; }
+  #tavro-quota-preview .q-identity-text { min-width: 0; flex: 1; }
+  #tavro-quota-preview .q-identity-name { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; }
+  #tavro-quota-preview .q-email { font-size: 12px; color: var(--q-muted); overflow-wrap: anywhere; }
+  #tavro-quota-preview .q-plan { font-size: 11px; padding: 1px 6px; border-radius: 6px; background: var(--q-soft); color: var(--q-muted); font-weight: 400; }
+  #tavro-quota-preview .q-current { font-size: 11px; color: var(--q-muted); white-space: nowrap; }
+  #tavro-quota-preview .q-pool-tabs { margin: 0 var(--q-pad); display: flex; border-bottom: 1px solid var(--q-line); gap: 20px; }
+  #tavro-quota-preview .q-pool-tab { padding: 8px 0 10px; position: relative; font-size: 13px; color: var(--q-muted); }
+  #tavro-quota-preview .q-pool-tab[aria-selected='true'] { color: var(--q-fg); font-weight: 500; }
+  #tavro-quota-preview .q-pool-tab[aria-selected='true']::after { position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: var(--q-fg); content: ''; }
+  #tavro-quota-preview .q-metrics { padding: 0 var(--q-pad); }
+  #tavro-quota-preview .q-metric { padding: 18px 0; }
+  #tavro-quota-preview .q-metric + .q-metric { border-top: 1px solid var(--q-line); }
+  #tavro-quota-preview .q-metric-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  #tavro-quota-preview .q-metric-name { font-size: 13px; font-weight: 500; }
+  #tavro-quota-preview .q-window-label { display: inline-block; margin-left: 6px; color: var(--q-muted); font-size: 11px; font-weight: 400; }
+  #tavro-quota-preview .q-number { font-size: 30px; font-weight: 500; line-height: 1.1; letter-spacing: -1px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #tavro-quota-preview .q-number small { font-size: 12px; letter-spacing: normal; color: var(--q-muted); font-weight: 400; margin-left: 4px; }
+  #tavro-quota-preview .q-track { height: 6px; background: var(--q-soft); border-radius: 3px; margin-top: 12px; overflow: hidden; }
+  #tavro-quota-preview .q-fill { width: var(--q-value); height: 100%; background: var(--q-tone); border-radius: inherit; transition: width 460ms ease, background-color 250ms ease; }
+  #tavro-quota-preview .q-fill[data-critical='true'] { background: repeating-linear-gradient(90deg, var(--q-tone), var(--q-tone) 4px, transparent 4px, transparent 7px); }
+  #tavro-quota-preview .q-track[data-unknown='true'] { background: repeating-linear-gradient(90deg, var(--q-line), var(--q-line) 5px, transparent 5px, transparent 9px); }
+  #tavro-quota-preview .q-reset { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; color: var(--q-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #tavro-quota-preview .q-warning { margin: 0 var(--q-pad) 16px; padding: 10px 12px; background: color-mix(in srgb, var(--q-low) 6%, var(--q-surface)); color: var(--q-fg); border-radius: 8px; font-size: 12px; display: flex; gap: 8px; align-items: start; }
+  #tavro-quota-preview .q-warning .q-icon { color: var(--q-low); flex-shrink: 0; margin-top: 1px; }
+  #tavro-quota-preview .q-accounts-heading { padding: 12px var(--q-pad) 8px; border-top: 1px solid var(--q-line); display: flex; justify-content: space-between; color: var(--q-muted); font-size: 12px; }
+  #tavro-quota-preview .q-accounts-heading strong { font-weight: 500; color: var(--q-fg); }
+  #tavro-quota-preview .q-account { margin: 0 8px; padding: 4px 12px; border-radius: 8px; }
+  #tavro-quota-preview .q-account + .q-account { border-top: 1px solid var(--q-line); border-radius: 0; }
+  #tavro-quota-preview .q-account-head { display: flex; align-items: center; gap: 10px; min-height: 60px; }
+  #tavro-quota-preview .q-account-toggle { display: flex; gap: 9px; flex: 1; align-items: center; min-width: 0; text-align: left; padding: 6px 0; }
+  #tavro-quota-preview .q-account-toggle .q-avatar { width: 28px; height: 28px; font-size: 11px; }
+  #tavro-quota-preview .q-account-name { font-size: 13px; font-weight: 500; }
+  #tavro-quota-preview .q-account-sub { font-size: 11px; color: var(--q-muted); font-variant-numeric: tabular-nums; }
+  #tavro-quota-preview .q-account-sub span + span { margin-left: 8px; }
+  #tavro-quota-preview .q-switch { padding: 6px 11px; border-radius: 8px; font-size: 12px; border: 1px solid var(--q-line); white-space: nowrap; }
+  #tavro-quota-preview .q-switch:hover { background: var(--q-hover); }
+  #tavro-quota-preview .q-switch[data-recommended='true'] { background: var(--q-primary); color: var(--q-on-primary); border-color: var(--q-primary); }
+  #tavro-quota-preview button:disabled { opacity: .5; cursor: default; }
+  #tavro-quota-preview .q-expanded { padding: 0 0 12px 37px; font-size: 12px; color: var(--q-muted); }
+  #tavro-quota-preview .q-expanded-line { display: flex; justify-content: space-between; gap: 10px; padding-top: 5px; }
+  #tavro-quota-preview .q-footer { padding: 12px var(--q-pad); margin-top: 10px; border-top: 1px solid var(--q-line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--q-muted); }
+  #tavro-quota-preview .q-footer-status { display: flex; align-items: center; gap: 5px; }
+  #tavro-quota-preview .q-context { min-width: 0; padding-top: 8px; }
+  #tavro-quota-preview .q-context-label { display: flex; gap: 7px; align-items: center; font-size: 12px; color: var(--q-muted); margin-bottom: 14px; }
+  #tavro-quota-preview .q-model-control { border: 1px solid var(--q-line); border-radius: 14px; background: var(--q-surface); overflow: clip; }
+  #tavro-quota-preview .q-model-row { padding: 16px; display: flex; align-items: center; gap: 9px; border-bottom: 1px solid var(--q-line); }
+  #tavro-quota-preview .q-model-title { font-size: 14px; font-weight: 500; flex: 1; }
+  #tavro-quota-preview .q-provider-mini { padding: 16px; }
+  #tavro-quota-preview .q-mini-heading { font-size: 12px; color: var(--q-muted); display: flex; justify-content: space-between; margin-bottom: 10px; }
+  #tavro-quota-preview .q-mini-select { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--q-line); background: var(--q-soft); padding: 9px 10px; border-radius: 8px; font-size: 13px; }
+  #tavro-quota-preview .q-mini-windows { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 13px; }
+  #tavro-quota-preview .q-mini-values { display: flex; justify-content: space-between; font-size: 12px; font-variant-numeric: tabular-nums; }
+  #tavro-quota-preview .q-mini-values span { color: var(--q-muted); }
+  #tavro-quota-preview .q-mini-windows .q-track { height: 3px; margin-top: 7px; }
+  #tavro-quota-preview .q-mini-reset { color: var(--q-muted); font-size: 11px; margin-top: 6px; white-space: nowrap; }
+  #tavro-quota-preview .q-mini-accounts { border-top: 1px solid var(--q-line); padding: 8px 10px; }
+  #tavro-quota-preview .q-mini-account { width: 100%; padding: 8px 6px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; border-radius: 6px; }
+  #tavro-quota-preview .q-mini-account:hover { background: var(--q-hover); }
+  #tavro-quota-preview .q-model-footer { padding: 12px 16px; font-size: 12px; display: flex; justify-content: space-between; border-top: 1px solid var(--q-line); color: var(--q-muted); }
+  #tavro-quota-preview .q-model-footer strong { color: var(--q-fg); font-weight: 500; }
+  #tavro-quota-preview .q-host { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--q-line); display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--q-muted); }
+  #tavro-quota-preview .q-state-note { margin-top: 12px; font-size: 12px; color: var(--q-muted); min-height: 36px; }
+  #tavro-quota-preview .q-panel.q-highlight { outline: 2px solid var(--q-ring); outline-offset: 3px; }
+  #tavro-quota-preview[data-density='compact'] { --q-pad: 16px; }
+  #tavro-quota-preview[data-density='compact'] .q-metric { padding: 13px 0; }
+  #tavro-quota-preview[data-density='compact'] .q-number { font-size: 24px; }
+  #tavro-quota-preview[data-density='compact'] .q-account-head { min-height: 52px; }
+  @media (max-width: 760px) {
+    #tavro-quota-preview .q-stage { grid-template-columns: minmax(0, 1fr); padding: 16px; gap: 20px; }
+    #tavro-quota-preview .q-context { padding-top: 0; }
+    #tavro-quota-preview .q-host { margin-top: 12px; }
+  }
+  @media (max-width: 430px) {
+    #tavro-quota-preview { --q-pad: 14px; }
+    #tavro-quota-preview .q-body { grid-template-columns: minmax(0, 1fr); }
+    #tavro-quota-preview .q-rail { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--q-line); padding: 8px 14px; gap: 12px; }
+    #tavro-quota-preview .q-rail-item[aria-pressed='true']::before { left: 14px; bottom: -9px; height: 3px; width: 16px; }
+    #tavro-quota-preview .q-rail-label { margin-left: auto; }
+    #tavro-quota-preview .q-rail-divider { display: none; }
+    #tavro-quota-preview .q-stage { padding: 12px; }
+    #tavro-quota-preview .q-topbar { padding: 10px 14px; gap: 8px; flex-wrap: wrap; }
+    #tavro-quota-preview .q-topbar .q-example { padding-right: 0; }
+    #tavro-quota-preview .q-number { font-size: 24px; }
+    #tavro-quota-preview .q-account { padding-inline: 6px; }
+    #tavro-quota-preview .q-switch { padding-inline: 8px; }
+    #tavro-quota-preview .q-account-head { gap: 6px; }
+  }
+  @media (pointer: coarse) {
+    #tavro-quota-preview .q-icon-button, #tavro-quota-preview .q-switch, #tavro-quota-preview .q-pool-tab, #tavro-quota-preview .q-mini-account { min-height: 44px; }
+    #tavro-quota-preview .q-icon-button { min-width: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #tavro-quota-preview *, #tavro-quota-preview *::before, #tavro-quota-preview *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+<div id="tavro-quota-preview" aria-label="Tavro 额度界面交互预览">
+  <div class="q-window">
+    <div class="q-topbar"><span class="q-wordmark">Tavro</span><small>/</small><span>模型与额度</span><small class="q-example">交互预览 · 示例数据</small></div>
+    <div class="q-body">
+      <nav class="q-rail" aria-label="提供商额度">
+        <button class="q-rail-item cursor-interaction" data-provider="codex" aria-label="查看 Codex 额度" aria-pressed="false"><span class="q-rail-letter">C</span></button>
+        <button class="q-rail-item cursor-interaction" data-provider="claude" aria-label="查看 Claude 额度" aria-pressed="false"><span class="q-rail-letter">A</span></button>
+        <button class="q-rail-item cursor-interaction" data-provider="gemini" aria-label="查看 Antigravity 额度" aria-pressed="true"><span class="q-rail-letter">G</span></button>
+        <span class="q-rail-divider"></span><span class="q-rail-label">额度</span>
+      </nav>
+      <div class="q-stage">
+        <section class="q-panel" aria-label="账号额度详情">
+          <header class="q-panel-header"><i class="q-icon" data-lucide="chart-no-axes-combined" aria-hidden="true"></i><h2 id="q-provider-name">Antigravity</h2><span class="q-header-state">账号额度</span><button class="q-icon-button cursor-interaction" id="q-refresh" aria-label="刷新示例额度"><i class="q-icon" data-lucide="refresh-cw" aria-hidden="true"></i></button></header>
+          <div id="q-identity" class="q-identity"></div>
+          <div id="q-pools" class="q-pool-tabs" role="tablist" aria-label="查看模型池"></div>
+          <div id="q-metrics" class="q-metrics" role="tabpanel" aria-label="模型池额度"></div>
+          <div id="q-warning" class="q-warning" hidden></div>
+          <div class="q-accounts-heading"><strong>其他账号</strong><span id="q-account-count"></span></div>
+          <div id="q-accounts"></div>
+          <footer class="q-footer"><span id="q-updated" class="q-footer-status">示例 · 30 秒前更新</span><span>剩余比例 · 独立额度窗口</span></footer>
+        </section>
+        <aside class="q-context" aria-label="模型菜单中的额度摘要">
+          <div class="q-context-label"><i class="q-icon" data-lucide="sliders-horizontal" aria-hidden="true"></i><span>模型菜单</span></div>
+          <div class="q-model-control">
+            <div class="q-model-row"><i class="q-icon" data-lucide="sparkles" aria-hidden="true"></i><span id="q-model-name" class="q-model-title">Gemini</span><span class="q-plan">订阅</span></div>
+            <div class="q-provider-mini">
+              <div class="q-mini-heading"><span>提供商账号</span><span id="q-mini-status">额度充足</span></div>
+              <button id="q-mini-picker" class="q-mini-select cursor-interaction" aria-expanded="false" aria-controls="q-mini-accounts"></button>
+              <div id="q-mini-windows" class="q-mini-windows"></div>
+            </div>
+            <div id="q-mini-accounts" class="q-mini-accounts" hidden></div>
+            <div class="q-model-footer"><span>思考等级</span><strong>Max</strong></div>
+          </div>
+          <div class="q-host"><i class="q-icon" data-lucide="monitor" aria-hidden="true"></i><span>本机 · 同一账号读数</span></div>
+          <div id="q-announcement" class="q-state-note" aria-live="polite">演示切换只影响此预览。</div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('tavro-quota-preview');
+  const el = (id) => root.querySelector('#' + id);
+  const providerData = {
+    gemini: { label: 'Antigravity', model: 'Gemini', letter: 'G', pools: ['Gemini', 'Claude / GPT'], accounts: [
+      { id: 'work', name: '工作账号', email: 'work@example.com', plan: 'Pro', values: [[63, 82], [38, 70]], resets: ['2h 18m', '3d 6h'] },
+      { id: 'backup', name: '备用账号', email: 'backup@example.com', plan: 'Pro', values: [[92, 78], [85, 90]], resets: ['4h 12m', '5d 2h'] },
+      { id: 'personal', name: '个人账号', email: 'personal@example.com', plan: 'Free', values: [[0, 46], [null, null]], resets: ['42m', '1d 8h'] }
+    ] },
+    codex: { label: 'Codex', model: 'GPT', letter: 'C', pools: ['GPT'], accounts: [
+      { id: 'work', name: '工作账号', email: 'work@example.com', plan: 'Plus', values: [[48, 67]], resets: ['1h 36m', '4d 2h'] },
+      { id: 'backup', name: '备用账号', email: 'backup@example.com', plan: 'Pro', values: [[91, 88]], resets: ['3h 20m', '6d 1h'] }
+    ] },
+    claude: { label: 'Claude', model: 'Claude', letter: 'A', pools: ['全部模型'], accounts: [
+      { id: 'work', name: '工作账号', email: 'work@example.com', plan: 'Max', values: [[8, 54]], resets: ['38m', '2d 7h'] },
+      { id: 'backup', name: '备用账号', email: 'backup@example.com', plan: 'Pro', values: [[76, 90]], resets: ['4h 10m', '5d 3h'] }
+    ] }
+  };
+  const design = { density: 'comfortable', scenario: 'normal', showReset: true };
+  const state = { provider: 'gemini', pool: 0, active: { gemini: 'work', codex: 'work', claude: 'work' }, expanded: new Set(), picker: false, busy: false, refreshed: false };
+  const percent = (value) => value === null ? '—' : value + '%';
+  const tone = (value) => value === null || value === 0 ? 'var(--q-muted)' : value <= 30 ? 'var(--q-low)' : value <= 60 ? 'var(--q-warn)' : 'var(--q-good)';
+  const valuesFor = (account, pool = state.pool, provider = state.provider) => {
+    const original = account.values[pool] || account.values[0];
+    if (account.id !== 'work' || provider !== state.provider) return original;
+    if (design.scenario === 'low') return [8, original[1]];
+    if (design.scenario === 'empty') return [0, original[1]];
+    if (design.scenario === 'unknown') return [null, null];
+    return original;
+  };
+  const knownAvailable = (account, pool = state.pool, provider = state.provider) => {
+    const values = valuesFor(account, pool, provider);
+    if (provider === state.provider && account.id === 'work' && design.scenario === 'stale') return false;
+    return values.every(value => value !== null && value > 0);
+  };
+  const track = (value) => `<div class="q-track" data-unknown="${value === null}" role="meter" aria-label="${value === null ? '额度未获取' : '剩余 ' + value + '%'}" ${value === null ? '' : 'aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + value + '"'}><div class="q-fill" data-critical="${value > 0 && value <= 15}" style="--q-value:${value === null ? 0 : value}%;--q-tone:${tone(value)}"></div></div>`;
+  const resetLine = (account, index, value) => value === null ? '恢复时间未知' : account.resets[index] + ' 后恢复';
+  const icons = () => { if (globalThis.lucide) globalThis.lucide.createIcons({ attrs: { width: 16, height: 16 } }); };
+  function save() {
+    if (window.openai && window.openai.setWidgetState) {
+      window.openai.setWidgetState({ modelContent: { design: '分层额度面板', provider: state.provider, account: state.active[state.provider], scenario: design.scenario, density: design.density }, privateContent: { active: state.active, pool: state.pool, showReset: design.showReset } }).catch(() => {});
+    }
+  }
+  function restore(saved) {
+    if (!saved || !saved.modelContent) return;
+    const model = saved.modelContent;
+    if (providerData[model.provider]) state.provider = model.provider;
+    if (['normal', 'low', 'empty', 'unknown', 'stale'].includes(model.scenario)) design.scenario = model.scenario;
+    if (['comfortable', 'compact'].includes(model.density)) design.density = model.density;
+    const privateState = saved.privateContent || {};
+    for (const key of Object.keys(providerData)) {
+      const candidate = privateState.active && privateState.active[key];
+      if (providerData[key].accounts.some(account => account.id === candidate)) state.active[key] = candidate;
+    }
+    if (Number.isInteger(privateState.pool) && privateState.pool >= 0 && privateState.pool < providerData[state.provider].pools.length) state.pool = privateState.pool;
+    if (typeof privateState.showReset === 'boolean') design.showReset = privateState.showReset;
+  }
+  function render() {
+    const data = providerData[state.provider];
+    const active = data.accounts.find(account => account.id === state.active[state.provider]);
+    const values = valuesFor(active);
+    const stale = design.scenario === 'stale' && active.id === 'work';
+    const unknown = values.some(value => value === null);
+    const minimum = unknown ? null : Math.min(...values);
+    const available = data.accounts.filter(account => knownAvailable(account));
+    const other = data.accounts.filter(account => account.id !== active.id);
+    const best = other.filter(account => knownAvailable(account)).sort((a,b) => Math.min(...valuesFor(b)) - Math.min(...valuesFor(a)))[0];
+    root.dataset.density = design.density;
+    el('q-provider-name').textContent = data.label;
+    el('q-model-name').textContent = state.pool && state.provider === 'gemini' ? 'Claude / GPT' : data.model;
+    el('q-identity').innerHTML = `<span class="q-avatar">${active.name[0]}</span><div class="q-identity-text"><div class="q-identity-name">${active.name}<span class="q-plan">${active.plan}</span></div><div class="q-email">${active.email}</div></div><span class="q-current">当前使用</span>`;
+    el('q-pools').hidden = data.pools.length < 2;
+    el('q-pools').innerHTML = data.pools.map((pool, index) => `<button id="q-pool-${index}" class="q-pool-tab cursor-interaction" role="tab" aria-selected="${index === state.pool}" aria-controls="q-metrics" data-pool="${index}">${pool}</button>`).join('');
+    el('q-metrics').setAttribute('aria-labelledby', 'q-pool-' + state.pool);
+    el('q-metrics').innerHTML = values.map((value, index) => `<div class="q-metric"><div class="q-metric-top"><span class="q-metric-name">${index ? '每周额度' : '短期额度'}<span class="q-window-label">${index ? '7d' : '5h'}</span></span><span class="q-number">${value === null ? '—' : value}<small>${value === null ? '未获取' : '% 剩余'}</small></span></div>${track(value)}${design.showReset ? `<div class="q-reset"><span>${resetLine(active, index, value)}</span><span>${value === null ? '等待读数' : stale ? '上次读数' : value === 0 ? '已耗尽' : value <= 15 ? '额度偏低' : '已用 ' + (100 - value) + '%'}</span></div>` : ''}</div>`).join('');
+    const warning = stale ? '刷新失败，保留上次读数。重新获取后再判断可用额度。' : unknown ? '额度尚未获取，不能据此判断账号可用性。' : minimum === 0 ? '当前模型池额度已耗尽，可切换账号继续。' : minimum <= 15 ? '短期额度偏低，可选择额度更充足的账号。' : '';
+    el('q-warning').hidden = !warning;
+    el('q-warning').innerHTML = `<i class="q-icon" data-lucide="circle-alert" aria-hidden="true"></i><span>${warning}</span>`;
+    el('q-account-count').textContent = `${available.length} / ${data.accounts.length} 个账号可用`;
+    el('q-accounts').innerHTML = other.map(account => {
+      const pair = valuesFor(account);
+      const isKnown = pair.every(value => value !== null);
+      const usable = knownAvailable(account);
+      const expanded = state.expanded.has(account.id);
+      const recommended = best && best.id === account.id && (minimum === null || minimum <= 15 || stale);
+      return `<div class="q-account"><div class="q-account-head"><button class="q-account-toggle cursor-interaction" data-expand="${account.id}" aria-expanded="${expanded}" aria-controls="q-details-${account.id}" aria-label="${expanded ? '收起' : '展开'}${account.name}详情"><span class="q-avatar">${account.name[0]}</span><span><span class="q-account-name">${account.name}</span><span class="q-account-sub" style="display:block"><span>5h ${percent(pair[0])}</span><span>7d ${percent(pair[1])}</span></span></span><i class="q-icon" data-lucide="${expanded ? 'chevron-down' : 'chevron-right'}" aria-hidden="true"></i></button><button class="q-switch cursor-interaction" data-switch="${account.id}" data-recommended="${Boolean(recommended)}" aria-label="切换到${account.name}" ${!usable || state.busy ? 'disabled' : ''}>${usable ? recommended ? '推荐切换' : '切换' : isKnown ? '已耗尽' : '未获取'}</button></div><div id="q-details-${account.id}" class="q-expanded" ${expanded ? '' : 'hidden'}><div>${account.email} · ${account.plan}</div>${pair.map((value,index) => `<div class="q-expanded-line"><span>${index ? '7d' : '5h'} 剩余 ${percent(value)}</span><span>${resetLine(account,index,value)}</span></div>`).join('')}</div></div>`;
+    }).join('');
+    el('q-updated').textContent = state.busy ? '正在刷新示例…' : stale ? '示例 · 刷新失败，显示旧数据' : design.scenario === 'unknown' && active.id === 'work' ? '示例 · 尚未获取' : state.refreshed ? '示例 · 刚刚更新' : '示例 · 30 秒前更新';
+    el('q-refresh').disabled = state.busy;
+    el('q-mini-status').textContent = stale ? '读数待刷新' : unknown ? '未获取' : minimum === 0 ? '额度耗尽' : minimum <= 15 ? '额度偏低' : '剩余 ' + minimum + '%';
+    el('q-mini-picker').innerHTML = `<span>${active.name} <span class="q-plan">${active.plan}</span></span><i class="q-icon" data-lucide="chevron-down" aria-hidden="true"></i>`;
+    el('q-mini-picker').setAttribute('aria-expanded', String(state.picker));
+    el('q-mini-windows').innerHTML = values.map((value,index) => `<div><div class="q-mini-values"><span>${index ? '7d' : '5h'}</span><strong style="font-weight:500">${percent(value)}</strong></div>${track(value)}${design.showReset ? `<div class="q-mini-reset">${value === null ? '恢复时间未知' : active.resets[index] + ' 恢复'}</div>` : ''}</div>`).join('');
+    el('q-mini-accounts').hidden = !state.picker;
+    el('q-mini-accounts').innerHTML = data.accounts.map(account => {
+      const pair = valuesFor(account);
+      const label = pair.some(value => value === null) ? '未获取' : percent(Math.min(...pair)) + ' 最低剩余';
+      return `<button class="q-mini-account cursor-interaction" data-switch="${account.id}" ${!knownAvailable(account) || state.busy ? 'disabled' : ''}><span>${account.name}</span><span>${account.id === active.id ? '当前' : label}</span></button>`;
+    }).join('');
+    root.querySelectorAll('[data-provider]').forEach(button => {
+      const key = button.dataset.provider;
+      const provider = providerData[key];
+      const account = provider.accounts.find(candidate => candidate.id === state.active[key]);
+      const pool = key === state.provider ? state.pool : 0;
+      const pair = valuesFor(account, pool, key);
+      const value = pair.some(item => item === null) ? null : Math.min(...pair);
+      const count = provider.accounts.filter(candidate => knownAvailable(candidate, pool, key)).length;
+      button.setAttribute('aria-pressed', String(key === state.provider));
+      button.innerHTML = `<svg class="q-rail-meter" viewBox="0 0 36 36" role="img" aria-label="${provider.label} ${value === null ? '额度未获取' : '最低剩余 ' + value + '%'}"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--q-line)" stroke-width="2" ${value === null ? 'stroke-dasharray="3 3"' : ''}/><circle cx="18" cy="18" r="15" fill="none" stroke="${tone(value)}" stroke-width="2" pathLength="100" stroke-dasharray="${value === null ? 0 : value} 100" stroke-linecap="round"/></svg><span class="q-rail-letter">${provider.letter}</span><span class="q-rail-count" aria-label="${count} 个账号可用">${count}</span>`;
+    });
+    icons();
+  }
+  root.addEventListener('click', async (event) => {
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+    if (button.dataset.provider) {
+      state.provider = button.dataset.provider; state.pool = 0; state.expanded.clear(); state.picker = false;
+      el('q-announcement').textContent = `正在预览 ${providerData[state.provider].label} 的示例额度。`;
+    } else if (button.dataset.pool !== undefined) {
+      state.pool = Number(button.dataset.pool); state.expanded.clear();
+      el('q-announcement').textContent = `当前查看 ${providerData[state.provider].pools[state.pool]} 模型池。`;
+    } else if (button.dataset.expand) {
+      state.expanded.has(button.dataset.expand) ? state.expanded.delete(button.dataset.expand) : state.expanded.add(button.dataset.expand);
+    } else if (button.dataset.switch) {
+      state.active[state.provider] = button.dataset.switch; state.picker = false; state.expanded.clear();
+      const account = providerData[state.provider].accounts.find(item => item.id === button.dataset.switch);
+      el('q-announcement').textContent = `预览已切换到${account.name}；后续消息使用此账号。`;
+    } else if (button.id === 'q-mini-picker') {
+      state.picker = !state.picker;
+    } else if (button.id === 'q-refresh') {
+      state.busy = true; render();
+      await new Promise(resolve => setTimeout(resolve, 600));
+      state.busy = false; state.refreshed = true;
+      if (design.scenario === 'unknown' || design.scenario === 'stale') design.scenario = 'normal';
+      el('q-announcement').textContent = '示例额度已刷新。';
+    }
+    const focusId = button.id;
+    const focusExpand = button.dataset.expand;
+    render(); save();
+    if (focusId && el(focusId)) el(focusId).focus({ preventScroll: true });
+    else if (focusExpand) root.querySelector(`[data-expand="${focusExpand}"]`)?.focus({ preventScroll: true });
+  });
+  root.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && state.picker) { state.picker = false; render(); el('q-mini-picker').focus(); }
+    const currentTab = event.target.closest('[data-pool]');
+    if (currentTab && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+      event.preventDefault(); const length = providerData[state.provider].pools.length;
+      state.pool = event.key === 'Home' ? 0 : event.key === 'End' ? length - 1 : (state.pool + (event.key === 'ArrowRight' ? 1 : -1) + length) % length;
+      render(); el('q-pool-' + state.pool).focus(); save();
+    }
+  });
+  restore(window.openai && window.openai.widgetState);
+  render();
+  window.addEventListener('openai:set_globals', (event) => {
+    const saved = event.detail && event.detail.globals && event.detail.globals.widgetState;
+    if (saved) { restore(saved); render(); }
+  });
+  if (globalThis.Tweak) {
+    const tweak = new Tweak({ container: root, onChange: () => { state.active[state.provider] = 'work'; state.refreshed = false; render(); save(); } });
+    tweak.addSelect(design, 'scenario', { label: '额度状态', options: [{ label: '正常', value: 'normal' }, { label: '低额度', value: 'low' }, { label: '已耗尽', value: 'empty' }, { label: '尚未获取', value: 'unknown' }, { label: '刷新失败（保留旧读数）', value: 'stale' }] });
+    tweak.addSelect(design, 'density', { label: '面板密度', options: [{ label: '舒展', value: 'comfortable' }, { label: '紧凑', value: 'compact' }] });
+    tweak.addToggle(design, 'showReset', { label: '显示恢复时间' });
+  }
+})();
+</script>
