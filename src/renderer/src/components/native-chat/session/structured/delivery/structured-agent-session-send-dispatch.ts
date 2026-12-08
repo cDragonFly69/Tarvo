@@ -1,4 +1,5 @@
 import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { awaitPendingAntigravityAccountSwitch } from '../../options/controls/antigravity-account-switch-gate'
 import { attemptStructuredAgentSessionSend } from './structured-agent-session-send-attempt'
 import {
   findStructuredAgentSessionPendingSend,
@@ -16,6 +17,7 @@ import {
 } from './structured-agent-session-send-runtime'
 
 async function attempt(entry: StructuredAgentSessionPendingSend): Promise<void> {
+  await awaitPendingAntigravityAccountSwitch()
   const runtime = runtimes.get(entry.clientMessageId)
   if (!runtime) {
     return

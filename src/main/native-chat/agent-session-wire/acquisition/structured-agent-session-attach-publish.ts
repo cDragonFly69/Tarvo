@@ -9,6 +9,7 @@ import type { AttachedOwner } from './structured-agent-session-attach-flow'
 import type { StructuredAgentSessionAttachContext } from './structured-agent-session-attach-context'
 import type { StructuredAgentSessionProviderChild } from '../host/structured-agent-session-host-types'
 import type { DeferredStructuredAgentSessionEventSink } from '../journal-ingress/structured-agent-session-event-sink'
+import { currentAgyLoginGeneration } from '../../../antigravity/antigravity-chat-route'
 import { indexProviderChild } from '../host/structured-agent-session-provider-child'
 import { noteStructuredAgentSessionProviderStarted } from '../startup/structured-agent-session-provider-started'
 import type { StructuredAgentSessionStartupAttempt } from '../startup/structured-agent-session-startup-attempt-contract'
@@ -85,6 +86,11 @@ export async function publishAttachedChild(
     owner === 'acquired' ? attempt.startup?.permissionMode : current?.permissionMode
   const accountHome = owner === 'acquired' ? bound.accountHome : current?.accountHome
   const startedFor = owner === 'acquired' ? input.startedFor : current?.startedFor
+  const agyLoginGeneration =
+    owner === 'acquired' &&
+    context.deps.store.getConversation(sessionId)?.provider === 'antigravity'
+      ? currentAgyLoginGeneration()
+      : current?.agyLoginGeneration
   const child =
     owner === 'acquired'
       ? {
@@ -96,7 +102,8 @@ export async function publishAttachedChild(
           exitObservation: eventSink.exitObservation,
           ...(startedFor === undefined ? {} : { startedFor }),
           ...(permissionMode === undefined ? {} : { permissionMode }),
-          ...(accountHome === undefined ? {} : { accountHome })
+          ...(accountHome === undefined ? {} : { accountHome }),
+          ...(agyLoginGeneration === undefined ? {} : { agyLoginGeneration })
         }
       : owner === 'kept' && current
         ? current

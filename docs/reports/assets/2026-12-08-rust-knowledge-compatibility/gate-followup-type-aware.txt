@@ -1,0 +1,7 @@
+{ "diagnostics": [{"message": "Switch is not exhaustive. Cases not matched: \"bigint\" | \"boolean\" | \"function\" | \"string\" | \"symbol\" | \"undefined\"","code": "typescript(switch-exhaustiveness-check)","severity": "error","url": "https://oxc.rs/docs/guide/usage/linter/rules/typescript/switch-exhaustiveness-check.html","filename": "resources/plugins/declarative/tavro-testing.mjs","labels": [{"span": {"offset": 22535,"length": 1,"line": 26,"column": 21295}}]}],
+              "number_of_files": 7,
+              "number_of_rules": 9,
+              "threads_count": 14,
+              "start_time": 0.816179041
+            }
+            

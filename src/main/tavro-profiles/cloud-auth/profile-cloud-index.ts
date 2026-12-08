@@ -103,7 +103,8 @@ export function createCloudLinkedTavroProfileRecord(
 export function linkTavroProfileToCloud(
   profileId: string,
   cloud: TavroProfileCloudSummary,
-  userDataPath: string
+  userDataPath: string,
+  options: { onOrgChanged?: () => void } = {}
 ): TavroProfileListState {
   const index = loadOrCreateProfileIndex(userDataPath)
   const currentProfile = index.profiles.find((profile) => profile.id === profileId)
@@ -143,6 +144,9 @@ export function linkTavroProfileToCloud(
   if (cloudIdentityChanged || cleanupNeedsCommit) {
     commitArtifactCloudCleanup(profileId, userDataPath, cloud)
     completeArtifactCloudCleanupIfCommitted(profileId, userDataPath, cloud)
+  }
+  if ((currentProfile.cloud?.activeOrgId ?? '') !== (cloud.activeOrgId ?? '')) {
+    options.onOrgChanged?.()
   }
   return {
     activeProfileId: nextIndex.activeProfileId,

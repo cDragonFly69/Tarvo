@@ -17,6 +17,23 @@ const TEST_FILE_NAME = /\.(?:test|spec|e2e|bench)\.[cm]?[jt]sx?$/
 // Mirror literals must appear in runner sources; list manual rows each run so their lack of CI remains visible.
 const NON_UNIT_TEST_RUNNERS = [
   {
+    name: 'cloud auth (node:test)',
+    include: ['cloud/apps/auth/test/*.test.mjs'],
+    sources: ['cloud/apps/auth/package.json'],
+    mirrors: [
+      'node --import tsx --conditions=tavro-source --test --test-timeout=55000 test/*.test.mjs'
+    ]
+  },
+  {
+    name: 'macOS distribution (pnpm test:macos-distribution)',
+    manual: true,
+    include: ['config/scripts/desktop-distribution/macos/*.test.cjs'],
+    sources: ['package.json'],
+    mirrors: [
+      'node --test --test-timeout=55000 config/scripts/desktop-distribution/macos/*.test.cjs'
+    ]
+  },
+  {
     name: 'Playwright e2e',
     include: ['tests/e2e/**/*.spec.ts'],
     sources: ['tests/playwright.config.ts'],

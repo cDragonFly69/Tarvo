@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-08",
+  "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1 --maxWorkers=2",
+  "exitCode": 1,
+  "checksStarted": false,
+  "reason": "Failed to switch pnpm to v12.18.0; spawnSync pnpm ENOEXEC",
+  "node": "v26.12.1",
+  "requiredNode24Located": false,
+  "prototypeBrowserChecksPassed": 20,
+  "productionCodeChanged": false
+}

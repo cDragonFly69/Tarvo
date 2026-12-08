@@ -3095,10 +3095,8 @@
     "aboutScreen": {
       "openLinkFailed": "No se pudo abrir el enlace. Vuelve a intentarlo.",
       "socialProfile": "Proyecto original en X",
-      "sourceCode": "Código fuente original",
       "tagline": "IDE de código abierto con agentes para creadores 100x",
-      "title": "Acerca de",
-      "website": "Web del proyecto original"
+      "title": "Acerca de"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "No se pudo comprobar",
@@ -5027,7 +5025,6 @@
     }
   },
   "bots": {
-    "section": {},
     "link": {
       "pairTitle": "Vincular un ordenador",
       "pairRequired": "Para abrir este enlace, vincula este teléfono con un ordenador y vuelve a abrir el enlace.",

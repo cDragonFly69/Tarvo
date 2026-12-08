@@ -156,7 +156,7 @@ export async function prepareLocalCommitMessageAgentEnv(
       const env = preparation ? applyClaudeEnvPatch(base, preparation.envPatch) : base
       return {
         ok: true,
-        env: managedClaudeEnvironment(env, { cwd, remote: target?.runtime === 'wsl' })
+        env: await managedClaudeEnvironment(env, { cwd, remote: target?.runtime === 'wsl' })
       }
     }
   } catch (error) {

@@ -10,7 +10,12 @@ import {
 } from '../../transcript-history/codex/codex-local-history'
 
 export async function readLegacyImportTranscript(
-  input: { filePath: string; codex: boolean; roots?: readonly string[] },
+  input: {
+    filePath: string
+    codex: boolean
+    roots?: readonly string[]
+    drain?: () => Promise<void>
+  },
   visit: (line: string, fallbackId: string, recordId?: string, selected?: boolean) => null,
   visitRecord?: (record: CodexHistoryRecord) => void
 ): Promise<{ consumedBytes: number }> {
@@ -29,7 +34,9 @@ export async function readLegacyImportTranscript(
         0,
         visit,
         true,
-        16 * 1024 * 1024
+        16 * 1024 * 1024,
+        false,
+        input.drain
       )
 }
 

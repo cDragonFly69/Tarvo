@@ -1,0 +1,96 @@
+{
+  "rootRule": "resources/plugins/declarative/*.mjs",
+  "handwrittenFailureStillDetected": true,
+  "removingRootExclusionRemovesSecondaryExclusion": true,
+  "records": [
+    {
+      "phase": "before",
+      "exitCode": 1,
+      "diagnostics": [
+        {
+          "message": "Switch is not exhaustive. Cases not matched: \"bigint\" | \"boolean\" | \"function\" | \"object\" | \"string\" | \"symbol\" | \"undefined\"",
+          "code": "typescript(switch-exhaustiveness-check)",
+          "severity": "error",
+          "url": "https://oxc.rs/docs/guide/usage/linter/rules/typescript/switch-exhaustiveness-check.html",
+          "filename": "resources/plugins/declarative/probe.mjs",
+          "labels": [
+            {
+              "span": {
+                "offset": 44,
+                "length": 12,
+                "line": 2,
+                "column": 11
+              }
+            }
+          ]
+        },
+        {
+          "message": "Switch is not exhaustive. Cases not matched: \"bigint\" | \"boolean\" | \"function\" | \"object\" | \"string\" | \"symbol\" | \"undefined\"",
+          "code": "typescript(switch-exhaustiveness-check)",
+          "severity": "error",
+          "url": "https://oxc.rs/docs/guide/usage/linter/rules/typescript/switch-exhaustiveness-check.html",
+          "filename": "src/handwritten.mjs",
+          "labels": [
+            {
+              "span": {
+                "offset": 44,
+                "length": 12,
+                "line": 2,
+                "column": 11
+              }
+            }
+          ]
+        }
+      ],
+      "number_of_files": 2,
+      "number_of_rules": 9,
+      "threads_count": 14,
+      "start_time": 0.133306333
+    },
+    {
+      "phase": "after",
+      "exitCode": 1,
+      "diagnostics": [
+        {
+          "message": "Switch is not exhaustive. Cases not matched: \"bigint\" | \"boolean\" | \"function\" | \"object\" | \"string\" | \"symbol\" | \"undefined\"",
+          "code": "typescript(switch-exhaustiveness-check)",
+          "severity": "error",
+          "url": "https://oxc.rs/docs/guide/usage/linter/rules/typescript/switch-exhaustiveness-check.html",
+          "filename": "src/handwritten.mjs",
+          "labels": [
+            {
+              "span": {
+                "offset": 44,
+                "length": 12,
+                "line": 2,
+                "column": 11
+              }
+            }
+          ]
+        }
+      ],
+      "number_of_files": 1,
+      "number_of_rules": 9,
+      "threads_count": 14,
+      "start_time": 0.076233334
+    },
+    {
+      "phase": "targeted casting code quality",
+      "exitCode": 0,
+      "diagnostics": [],
+      "number_of_files": 7,
+      "number_of_rules": 1,
+      "threads_count": 14,
+      "start_time": 0.00500075
+    },
+    {
+      "phase": "targeted type-aware code quality",
+      "exitCode": 0,
+      "diagnostics": [],
+      "number_of_files": 7,
+      "number_of_rules": 9,
+      "threads_count": 14,
+      "start_time": 0.744946167
+    }
+  ]
+}

@@ -58,21 +58,21 @@ export default function AboutScreen({
       <SettingsSection first separatorInset={LIST_LEADING_INSET}>
         <ListRow
           key="website"
-          title={t('settings.aboutScreen.website', 'Website')}
+          title={t('settings.aboutScreen.appWebsite', 'Website')}
           leading={<Globe size={18} color={colors.textSecondary} />}
-          accessibilityLabel={t('settings.aboutScreen.website', 'Upstream project website')}
+          accessibilityLabel={t('settings.aboutScreen.upstreamWebsite', 'Upstream project website')}
           onPress={() => openLink('https://orca.dev')}
         />
         <ListRow
           key="source"
-          title={t('settings.aboutScreen.sourceCode', 'Source code')}
+          title={t('settings.aboutScreen.appSourceCode', 'Source code')}
           leading={<GithubIcon size={18} />}
-          accessibilityLabel={t('settings.aboutScreen.sourceCode', 'Upstream source code')}
+          accessibilityLabel={t('settings.aboutScreen.upstreamSourceCode', 'Upstream source code')}
           onPress={() => openLink('https://github.com/stablyai/orca')}
         />
         <ListRow
           key="social"
-          title="Tavro on X"
+          title={t('settings.aboutScreen.tavroOnX', 'Tavro on X')}
           leading={<XIcon size={18} />}
           accessibilityLabel={t('settings.aboutScreen.socialProfile', 'Upstream project on X')}
           onPress={() => openLink('https://x.com/tavro_build')}

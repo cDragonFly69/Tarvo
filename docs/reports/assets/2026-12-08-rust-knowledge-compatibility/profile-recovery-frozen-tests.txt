@@ -1,0 +1,28 @@
+failed to load config from /private/tmp/tavro-profile-discovery-before.config.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Startup Error ⎯⎯⎯⎯⎯⎯⎯⎯
+Error: Build failed with 1 error:
+
+[31m[UNRESOLVED_IMPORT] [0mCould not resolve '/Users/dragonfly/codeproject/Tavro/node_modules/vitest/config' in ../../../../private/tmp/tavro-profile-discovery-before.config.ts
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m ../../../../private/tmp/tavro-profile-discovery-before.config.ts:3:29 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m3 │[0m [38;5;249mi[0m[38;5;249mm[0m[38;5;249mp[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mt[0m[38;5;249m [0m[38;5;249m{[0m[38;5;249m [0m[38;5;249mm[0m[38;5;249me[0m[38;5;249mr[0m[38;5;249mg[0m[38;5;249me[0m[38;5;249mC[0m[38;5;249mo[0m[38;5;249mn[0m[38;5;249mf[0m[38;5;249mi[0m[38;5;249mg[0m[38;5;249m [0m[38;5;249m}[0m[38;5;249m [0m[38;5;249mf[0m[38;5;249mr[0m[38;5;249mo[0m[38;5;249mm[0m[38;5;249m [0m'/Users/dragonfly/codeproject/Tavro/node_modules/vitest/config'
+ [38;5;240m  │[0m                             ───────────────────────────────┬───────────────────────────────  
+ [38;5;240m  │[0m                                                            ╰───────────────────────────────── Module not found.
+[38;5;246m───╯[0m
+
+    at aggregateBindingErrorsIntoJsError (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/rolldown/1.2.16/5fc6476e104cb24096ba1fbfbd901d3dc08a828d3709fff378b0f8510889fa8b/node_modules/rolldown/dist/shared/error-BJ9uQLIS.mjs:50:18)
+    at unwrapBindingResult (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/rolldown/1.2.16/5fc6476e104cb24096ba1fbfbd901d3dc08a828d3709fff378b0f8510889fa8b/node_modules/rolldown/dist/shared/error-BJ9uQLIS.mjs:20:128)
+    at #build (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/rolldown/1.2.16/5fc6476e104cb24096ba1fbfbd901d3dc08a828d3709fff378b0f8510889fa8b/node_modules/rolldown/dist/shared/rolldown-DWd2aEL4.mjs:146:34)
+    at async bundleConfigFile (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/vite/8.3.6/08ac55d5f8908f2670e35facb249a8ba26cbb641c30bbbd4e9180a553f388064/node_modules/vite/dist/node/chunks/node.js:38097:12)
+    at async bundleAndLoadConfigFile (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/vite/8.3.6/08ac55d5f8908f2670e35facb249a8ba26cbb641c30bbbd4e9180a553f388064/node_modules/vite/dist/node/chunks/node.js:37993:18)
+    at async loadConfigFromFile (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/vite/8.3.6/08ac55d5f8908f2670e35facb249a8ba26cbb641c30bbbd4e9180a553f388064/node_modules/vite/dist/node/chunks/node.js:37954:42)
+    at async resolveConfig (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/vite/8.3.6/08ac55d5f8908f2670e35facb249a8ba26cbb641c30bbbd4e9180a553f388064/node_modules/vite/dist/node/chunks/node.js:37555:22)
+    at async resolveConfig (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/590871d57078e51cc5f381b54e1f491bc69263a7f278478e872f245d64dea727/node_modules/vitest/dist/chunks/index.Di8au7q4.js:9300:25)
+    at async createVitest (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/590871d57078e51cc5f381b54e1f491bc69263a7f278478e872f245d64dea727/node_modules/vitest/dist/chunks/cli-api.COfZo8lK.js:13938:17)
+    at async prepareVitest (file:///Users/dragonfly/Library/pnpm/store/v11/links/@/vitest/5.1.0/590871d57078e51cc5f381b54e1f491bc69263a7f278478e872f245d64dea727/node_modules/vitest/dist/chunks/cli-api.COfZo8lK.js:14625:14) {
+  errors: [Getter/Setter]
+}
+
+
+

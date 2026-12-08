@@ -11,7 +11,7 @@ import '../../orchestration/db/messages/mailbox-routing-page'
 import '../../orchestration/db/dispatch-row-writer'
 import '../../orchestration/db/attempt-outcome-projection'
 
-import { readRuntimeMetadata } from './runtime-metadata'
+import { readRuntimeMetadataAsync } from './runtime-metadata'
 import { TavroRuntimeRpcServer } from './runtime-rpc'
 import { sendRequest } from './runtime-rpc-test-harness'
 import { STATUS_METHODS } from '../methods/host-management/status'
@@ -74,7 +74,7 @@ describe('TavroRuntimeRpcServer', () => {
 
     await server.start()
 
-    const metadata = readRuntimeMetadata(userDataPath)
+    const metadata = await readRuntimeMetadataAsync(userDataPath)
     const response = await sendRequest(metadata!.transports[0]!.endpoint, {
       id: 'req_1',
       authToken: 'wrong',

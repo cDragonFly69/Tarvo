@@ -4019,10 +4019,8 @@
     "aboutScreen": {
       "openLinkFailed": "Bağlantı açılamadı. Yeniden deneyin.",
       "socialProfile": "Kaynak projenin X hesabı",
-      "sourceCode": "Kaynak projenin kodu",
       "tagline": "100 kat daha üretken geliştiriciler için açık kaynaklı ajan IDE'si",
-      "title": "Hakkında",
-      "website": "Kaynak projenin web sitesi"
+      "title": "Hakkında"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "Kontrol edilemedi",

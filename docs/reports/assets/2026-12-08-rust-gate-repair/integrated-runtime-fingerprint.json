@@ -1,0 +1,8 @@
+{
+  "target": "darwin-arm64",
+  "runtime": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+  "expectedSourceFingerprint": "807e2535cf2be27b42871501e096eac4e59a62532b20ecdee3da5a4390a7a01c",
+  "builtSourceFingerprint": "807e2535cf2be27b42871501e096eac4e59a62532b20ecdee3da5a4390a7a01c",
+  "sourceFingerprintMatches": true,
+  "binarySha256": "f22147b59c0b4583dcdae92dec9541f2f1271aa716a00b194f36cf35d3c0d3ba"
+}

@@ -3522,10 +3522,8 @@
     "aboutScreen": {
       "openLinkFailed": "リンクを開けませんでした。再試行してください。",
       "socialProfile": "上流プロジェクトの X",
-      "sourceCode": "上流のソースコード",
       "tagline": "100 倍の生産性を目指す開発者向けのオープンソース Agent IDE",
-      "title": "Tavro について",
-      "website": "上流プロジェクトのサイト"
+      "title": "Tavro について"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "確認できませんでした",
@@ -5481,7 +5479,6 @@
     }
   },
   "bots": {
-    "section": {},
     "link": {
       "pairTitle": "コンピュータをペアリング",
       "pairRequired": "このリンクを開くには、このスマートフォンをコンピュータとペアリングしてから、もう一度リンクを開いてください。",

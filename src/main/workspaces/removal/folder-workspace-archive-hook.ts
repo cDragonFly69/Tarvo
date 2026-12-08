@@ -25,7 +25,7 @@ export async function gateFolderWorkspaceRemovalOnArchiveHook(args: {
   if (!args.runArchive || !isRepoOnCatalogHost(repo)) {
     return undefined
   }
-  const hooks = getEffectiveHooks(repo)
+  const hooks = await getEffectiveHooks(repo)
   if (!hooks?.scripts.archive) {
     return undefined
   }

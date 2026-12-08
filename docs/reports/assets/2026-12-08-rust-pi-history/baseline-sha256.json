@@ -1,0 +1,6 @@
+{
+  "src/main/native-chat/agent-session-journal/history-import/journal-pi-active-branch.ts": "05be67fe0135f1a1926dcecab984f18e411a2dd55b718257f115e5c25e978f20",
+  "src/main/native-chat/agent-session-journal/history-import/journal-legacy-import.ts": "f19f10b0be3c4a9913859553819fefe526b26f0f3c7977cd279bc266524b654a",
+  "src/main/native-chat/agent-session-journal/history-import/journal-legacy-transcript-stream.ts": "703a3a7604a282ce9a6f2927f58bf2729475520e23c5f01b9d54917d1f1ee5dd",
+  "src/main/native-chat/transcript-streaming/transcript-stream-lines.ts": "ab54aed237ea2a83fa7afcfe38dbf4954a92a8b39d1ae6454d66c7eb43359ff2"
+}

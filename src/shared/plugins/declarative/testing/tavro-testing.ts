@@ -4,9 +4,12 @@
  * resources/plugins/declarative/tavro-testing.mjs, which imports the runtime from its own folder so
  * the panel and the kit share one `tavro` module.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { selectPluginManifestFilename } from '../../manifest/plugin-manifest-filenames'
+import {
+  PLUGIN_MANIFEST_FILENAMES,
+  selectPluginManifestFilename
+} from '../../manifest/plugin-manifest-filenames'
 import { createMockHost, type MockHost, type MockHostOptions } from './testing-host'
 import { mountPanel, type MountOptions } from './testing-panel'
 import {
@@ -36,18 +39,29 @@ export type { TestElement, TestQuery, TreeSnapshot } from './testing-tree'
 /** The nearest plugin manifest, from the working directory up; null when there is none. */
 function nearestManifest(): Record<string, unknown> | null {
   for (let dir = process.cwd(); ; dir = dirname(dir)) {
-    try {
-      const filename = selectPluginManifestFilename(
-        (name) => existsSync(join(dir, name)),
-        (name) => readFileSync(join(dir, name))
-      )
-      if (!filename) throw new Error('No plugin manifest')
-      const manifest: unknown = JSON.parse(readFileSync(join(dir, filename), 'utf8'))
-      return isRecord(manifest) ? manifest : null
-    } catch {
-      if (dirname(dir) === dir) {
-        return null
+    const candidates = new Map<string, Buffer>()
+    for (const name of PLUGIN_MANIFEST_FILENAMES) {
+      try {
+        candidates.set(name, readFileSync(join(dir, name)))
+      } catch (error) {
+        if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {
+          throw error
+        }
       }
+    }
+    const filename = selectPluginManifestFilename(
+      (name) => candidates.has(name),
+      (name) => candidates.get(name)!
+    )
+    if (filename) {
+      const manifest: unknown = JSON.parse(candidates.get(filename)!.toString('utf8'))
+      if (!isRecord(manifest)) {
+        throw new Error(`Plugin manifest ${join(dir, filename)} must be an object`)
+      }
+      return manifest
+    }
+    if (dirname(dir) === dir) {
+      return null
     }
   }
 }

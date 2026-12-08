@@ -1,0 +1,189 @@
+{
+  "passed": true,
+  "baselineRef": "972794430564d141f0a714001d9f06db35613d0b",
+  "sourceHashes": {},
+  "runtimeSha256": "91d943e5e76a8e3a5b2827e7d09682d957ac248d378ed8eba5dba2dccf7cf03c",
+  "checks": [
+    {
+      "operation": "search",
+      "query": "",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "知识",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "知识",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "知识",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "project",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "project",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "project",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "résumé",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "résumé",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "résumé",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "body project",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "body project",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "body project",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "not-present",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "not-present",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "not-present",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "　知识　",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "　知识　",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "　知识　",
+      "type": "project"
+    },
+    {
+      "operation": "read-source-history",
+      "id": "card-000"
+    },
+    {
+      "operation": "read-source-history",
+      "id": "card-032"
+    },
+    {
+      "operation": "read-source-history",
+      "id": "card-064"
+    },
+    {
+      "operation": "Rust write read by original TypeScript store"
+    },
+    {
+      "operation": "TypeScript write read by Rust with cache invalidation"
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "ordinary",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "BOM-CRLF",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "block-title",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "explicit-string",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-escape",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unknown-field",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "duplicate-key",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "alias",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "null-title",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "nonfinite-importance",
+      "accepted": false
+    }
+  ],
+  "failure": null,
+  "syntheticDataOnly": true,
+  "node": "v24.22.3",
+  "dependencies": {
+    "yaml": "2.9.1",
+    "zod": "4.6.7",
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "chartComparisons": 60,
+  "targetBoundaries": 17,
+  "heartbeat": [
+    {
+      "name": "awake",
+      "liveIntervals": 1,
+      "installed": 1,
+      "stopped": 0,
+      "cadence": 100
+    },
+    {
+      "name": "hidden",
+      "liveIntervals": 0,
+      "installed": 1,
+      "stopped": 1,
+      "cadence": 0
+    },
+    {
+      "name": "visible again",
+      "liveIntervals": 1,
+      "installed": 2,
+      "stopped": 1,
+      "cadence": 100
+    },
+    {
+      "name": "parked",
+      "liveIntervals": 0,
+      "installed": 2,
+      "stopped": 2,
+      "cadence": 0
+    },
+    {
+      "name": "resumed",
+      "liveIntervals": 1,
+      "installed": 3,
+      "stopped": 2,
+      "cadence": 100
+    },
+    {
+      "name": "disposed",
+      "liveIntervals": 0,
+      "installed": 3,
+      "stopped": 3,
+      "cadence": 0
+    },
+    {
+      "name": "visibility after dispose",
+      "liveIntervals": 0,
+      "installed": 3,
+      "stopped": 3,
+      "cadence": 0
+    },
+    {
+      "name": "mounted hidden",
+      "liveIntervals": 0,
+      "installed": 3,
+      "stopped": 3,
+      "cadence": 0
+    },
+    {
+      "name": "hidden mount made visible",
+      "liveIntervals": 1,
+      "installed": 4,
+      "stopped": 3,
+      "cadence": 100
+    },
+    {
+      "name": "disposed twice",
+      "liveIntervals": 0,
+      "installed": 4,
+      "stopped": 4,
+      "cadence": 0
+    }
+  ],
+  "browserErrors": []
+}

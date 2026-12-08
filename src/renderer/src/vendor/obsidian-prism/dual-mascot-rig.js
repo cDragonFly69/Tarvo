@@ -1682,6 +1682,9 @@
   }
 
   function mountDualMascotStage(hostEl, options = {}) {
+    if (!isFn(options.installHeartbeat)) {
+      throw new TypeError('A visibility-aware heartbeat scheduler is required.')
+    }
     if (!hostEl) return null
     const doc = hostEl.ownerDocument
     const win = doc?.defaultView || (typeof window !== 'undefined' ? window : null)
@@ -2014,7 +2017,7 @@
     let pauseTimer = 0
     let theaterTimer = 0
     let theaterCursor = 0
-    let tickTimer = null
+    let stopHeartbeat = null
     let currentTickMs = 0
     let lastMiniDisplay = null
     const rim = { on: false, x: -9999, s: 0, t: 'default', d: true }
@@ -5647,14 +5650,13 @@
       } else if (!theaterTimer) scheduleTheater()
       if (isVramSleepState()) reclaimStageVram()
       if (targetMs === currentTickMs) return
-      if (tickTimer !== null) {
-        clearInterval(tickTimer)
-        tickTimer = null
+      if (stopHeartbeat !== null) {
+        stopHeartbeat()
+        stopHeartbeat = null
       }
       currentTickMs = targetMs
       if (targetMs > 0) {
-        tickTimer = setInterval(onHeartbeat, targetMs)
-        if (tickTimer && isFn(tickTimer.unref)) tickTimer.unref()
+        stopHeartbeat = options.installHeartbeat(onHeartbeat, targetMs)
       }
     }
     function wakeUp() {
@@ -6824,9 +6826,9 @@
             e.rot = 0
           }
         syncMascotDragRootAttr()
-        if (tickTimer !== null) {
-          clearInterval(tickTimer)
-          tickTimer = null
+        if (stopHeartbeat !== null) {
+          stopHeartbeat()
+          stopHeartbeat = null
         }
         currentTickMs = 0
         for (const id of [dragRafId, typeRaf, resizeRaf])

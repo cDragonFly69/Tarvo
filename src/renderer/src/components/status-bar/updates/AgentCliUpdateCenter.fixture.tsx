@@ -79,6 +79,50 @@ export const withUpdates = defineFixture({
   )
 })
 
+export const downloadingProgress = defineFixture({
+  width: 400,
+  setup: () => setRendererUiLanguage('zh'),
+  render: () => (
+    <div className="bg-background p-4">
+      <div className="w-[360px] overflow-hidden rounded-xl border border-border bg-popover shadow-xl">
+        <AgentCliUpdateCenterBody
+          appVersion="1.4.217-local.1796662672863.50dc3fbd6856"
+          updateStatus={{ state: 'downloading', version: '1.4.218', percent: 64 }}
+          groups={[
+            {
+              hostKey: '',
+              label: null,
+              rows: [
+                {
+                  hostKey: '',
+                  agent: 'antigravity',
+                  update: {
+                    agent: 'antigravity',
+                    installedVersion: '1.5.25',
+                    latestVersion: '1.5.26',
+                    command: 'agy update',
+                    runnable: true
+                  },
+                  run: { phase: 'running', percent: 48, stage: 'downloading' }
+                }
+              ]
+            }
+          ]}
+          installed={SAMPLE_INSTALLED}
+          checking={false}
+          lastCheckedAt={new Date('2026-12-09T00:06:43+08:00').getTime()}
+          onCheckNow={() => {}}
+          onUpdateRow={() => {}}
+          onUpdateAll={() => {}}
+          onDownloadAppUpdate={() => {}}
+          onInstallAppUpdate={() => {}}
+          onOpenSettings={() => {}}
+        />
+      </div>
+    </div>
+  )
+})
+
 export const allCurrent = defineFixture({
   width: 400,
   setup: () => setRendererUiLanguage('zh'),

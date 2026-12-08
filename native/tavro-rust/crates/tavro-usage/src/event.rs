@@ -105,6 +105,20 @@ pub struct Event {
 
 impl Event {
     pub fn validate(&self) -> Result<(), UsageError> {
+        if ![
+            self.input_tokens,
+            self.cached_input_tokens,
+            self.output_tokens,
+            self.reasoning_output_tokens,
+            self.total_tokens,
+        ]
+        .into_iter()
+        .all(f64::is_finite)
+        {
+            return Err(UsageError::InvalidEvent(
+                "token counts must be finite".into(),
+            ));
+        }
         if let Some(precision) = &self.time_precision
             && precision != "event"
             && precision != "session"

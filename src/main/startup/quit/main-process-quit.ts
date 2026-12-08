@@ -1,4 +1,5 @@
 import { closeEnvironmentStore } from '../../../shared/remote-runtime/host-store/runtime-environment-store-worker-client'
+import { shutdownTavroTools } from '../../tavro-tools/tavro-tool-shutdown'
 import { app, type Event } from 'electron'
 import { shutdownPairedRuntimeBrowserClientHosts } from '../../browser/client-hosts/lifecycle/paired-runtime-browser-client-host-runtime'
 import { closeAllPairedPortForwards } from '../../ports/paired-forwards/paired-port-forwards'
@@ -138,6 +139,7 @@ function installWillQuitHandler(): void {
     void finishQuitTeardown({
       teardowns: [
         ...coreTeardowns,
+        { name: 'tavro-tools', promise: shutdownTavroTools() },
         { name: 'code-workbench', promise: shutdownCodeServers() },
         { name: 'install-park', promise: pendingServeSupervisorQuitCommit() }
       ],

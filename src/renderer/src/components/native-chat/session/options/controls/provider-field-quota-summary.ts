@@ -10,7 +10,6 @@ import type {
   CcSwitchNativeAccount,
   CcSwitchProvider
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
-import { nativeChatModelBrand } from './native-chat-model-brand'
 import {
   formatProviderRateLimitsQuotaLines,
   isRateLimitRefreshFailedWithoutQuota
@@ -20,12 +19,21 @@ import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 const FIVE_HOUR_MINUTES = 300
 const WEEKLY_MINUTES = 60 * 24 * 7
 
-export type ProviderFieldQuotaTone = 'healthy' | 'warning' | 'critical' | 'neutral'
+export type ProviderFieldQuotaTone =
+  | 'healthy'
+  | 'warning'
+  | 'critical'
+  | 'depleted'
+  | 'failed'
+  | 'neutral'
 
 export type ProviderFieldQuotaSummary = {
   tone: ProviderFieldQuotaTone
   headerBadge: string
   progressPercent: number | null
+  primaryDuration?: string
+  secondaryDuration?: string
+  secondaryPercent?: number
   leftLabel: string
   rightLabel?: string
   tooltipLines: readonly string[]
@@ -43,28 +51,31 @@ function remainingOf(window: Pick<RateLimitWindow, 'usedPercent'>): number {
   return Math.max(0, Math.min(100, Math.round(100 - clampUsedPercent(window.usedPercent))))
 }
 
-function toneForPercent(percent: number): 'healthy' | 'warning' | 'critical' {
-  if (percent <= 5) {
+function toneForPercent(percent: number): 'healthy' | 'warning' | 'critical' | 'depleted' {
+  if (percent <= 0) {
+    return 'depleted'
+  }
+  if (percent <= 15) {
     return 'critical'
   }
-  if (percent <= 20) {
+  if (percent <= 60) {
     return 'warning'
   }
   return 'healthy'
 }
 
-function durationLabelOf(windowMinutes: number, t: Translate): string {
+function compactDurationLabel(windowMinutes: number): string {
   if (windowMinutes === FIVE_HOUR_MINUTES) {
-    return t('modelRoute.quotaFiveHour', '5h')
+    return '5h'
   }
   if (windowMinutes === WEEKLY_MINUTES) {
-    return t('modelRoute.quotaWeekly', 'Weekly')
+    return '7d'
   }
   if (windowMinutes >= 60 && windowMinutes % 60 === 0) {
     const hours = windowMinutes / 60
     return hours >= 24 && hours % 24 === 0 ? `${hours / 24}d` : `${hours}h`
   }
-  return `${windowMinutes}m`
+  return `${windowMinutes}min`
 }
 
 export function formatQuotaResetCountdown(
@@ -84,17 +95,14 @@ export function formatQuotaResetCountdown(
   } else if (diffMinutes >= 60) {
     const hours = Math.floor(diffMinutes / 60)
     const mins = diffMinutes % 60
-    duration = mins > 0 ? `${hours}h${mins}m` : `${hours}h`
+    duration = mins > 0 ? `${hours}h${mins}min` : `${hours}h`
   } else {
-    duration = `${diffMinutes}m`
+    duration = `${diffMinutes}min`
   }
   return t('modelRoute.quotaResetsIn', 'resets {{duration}}', { duration })
 }
 
-function parseAntigravityCandidates(
-  buckets: readonly RateLimitBucket[],
-  t: Translate
-): WindowCandidate[] {
+function parseAntigravityCandidates(buckets: readonly RateLimitBucket[]): WindowCandidate[] {
   return buckets.map((bucket) => {
     const [rawGroup, rawSuffix] = bucket.name.split('·').map((part) => part.trim())
     const normalized = (rawGroup || bucket.name).toLowerCase()
@@ -107,10 +115,10 @@ function parseAntigravityCandidates(
     const shortGroupLabel = isGemini ? 'Gemini' : isClaudeGpt ? 'Claude' : groupLabel
     const durationLabel =
       rawSuffix?.toLowerCase() === 'weekly'
-        ? t('modelRoute.quotaWeekly', 'Weekly')
+        ? '7d'
         : rawSuffix?.toLowerCase() === '5h'
-          ? t('modelRoute.quotaFiveHour', '5h')
-          : durationLabelOf(bucket.windowMinutes, t)
+          ? '5h'
+          : compactDurationLabel(bucket.windowMinutes)
     return {
       groupLabel,
       shortGroupLabel,
@@ -123,12 +131,13 @@ function parseAntigravityCandidates(
 
 function headerBadgeFor(
   percent: number,
-  tone: 'healthy' | 'warning' | 'critical',
+  tone: 'healthy' | 'warning' | 'critical' | 'depleted',
   t: Translate
 ): string {
-  return tone === 'healthy'
-    ? t('modelRoute.quotaRemainingShort', '{{percent}}% left', { percent })
-    : t('modelRoute.quotaLowShort', '{{percent}}% left', { percent })
+  if (tone === 'critical' || tone === 'depleted') {
+    return t('modelRoute.quotaLowShort', '{{percent}}% left', { percent })
+  }
+  return t('modelRoute.quotaRemainingShort', '{{percent}}% left', { percent })
 }
 
 export function buildProviderFieldQuotaSummary(args: {
@@ -140,7 +149,7 @@ export function buildProviderFieldQuotaSummary(args: {
   now?: number
   t?: Translate
 }): ProviderFieldQuotaSummary | null {
-  const { provider, nativeAccount, reading, currentModel, now = Date.now(), t = translate } = args
+  const { provider, nativeAccount, reading, now = Date.now(), t = translate } = args
 
   const isApiRoute =
     (provider !== undefined && !provider.subscription && provider.authentication === 'api') ||
@@ -172,10 +181,11 @@ export function buildProviderFieldQuotaSummary(args: {
   if (isRateLimitRefreshFailedWithoutQuota(reading)) {
     const label = t('modelRoute.providerRefreshFailed', 'Refresh failed')
     return {
-      tone: 'warning',
-      headerBadge: label,
+      tone: 'failed',
+      headerBadge: '--',
       progressPercent: null,
-      leftLabel: label,
+      leftLabel: '5h --',
+      rightLabel: '7d --',
       tooltipLines: [reading?.error || label]
     }
   }
@@ -189,40 +199,38 @@ export function buildProviderFieldQuotaSummary(args: {
   )
 
   if (reading.provider === 'antigravity' && reading.buckets && reading.buckets.length > 0) {
-    const candidates = parseAntigravityCandidates(reading.buckets, t)
-    const modelBrand = nativeChatModelBrand(currentModel)
-    const preferredGroup =
-      modelBrand === 'anthropic' || modelBrand === 'openai' ? 'Claude/GPT' : 'Gemini'
-    const primaryGroupItems = candidates.filter((item) => item.groupLabel === preferredGroup)
-    const activeGroup = primaryGroupItems.length > 0 ? primaryGroupItems : candidates
+    const candidates = parseAntigravityCandidates(reading.buckets)
+    const geminiGroup = candidates.filter((item) => item.groupLabel === 'Gemini')
+    const activeGroup = geminiGroup.length > 0 ? geminiGroup : candidates
     const primary =
       activeGroup.find((item) => item.window.windowMinutes <= FIVE_HOUR_MINUTES) ?? activeGroup[0]
     if (!primary) {
       return null
     }
-    const secondaryOtherGroup =
-      candidates.find(
-        (item) =>
-          item.groupLabel !== primary.groupLabel && item.window.windowMinutes <= FIVE_HOUR_MINUTES
-      ) ?? candidates.find((item) => item.groupLabel !== primary.groupLabel)
-    const secondarySameGroup = activeGroup.find((item) => item !== primary)
+    const secondary =
+      activeGroup.find((item) => item !== primary && item.window.windowMinutes >= WEEKLY_MINUTES) ??
+      activeGroup.find((item) => item !== primary)
 
     const tone = toneForPercent(primary.remainingPercent)
     const resetText = formatQuotaResetCountdown(primary.window.resetsAt, now, t)
-    const rightLabel =
-      tone !== 'healthy' && resetText
+    const rightLabel = secondary
+      ? `${secondary.durationLabel} ${secondary.remainingPercent}%`
+      : tone !== 'healthy'
         ? resetText
-        : secondaryOtherGroup
-          ? `${secondaryOtherGroup.shortGroupLabel} ${secondaryOtherGroup.remainingPercent}%`
-          : secondarySameGroup
-            ? `${secondarySameGroup.durationLabel} ${secondarySameGroup.remainingPercent}%`
-            : resetText
+        : undefined
 
     return {
       tone,
       headerBadge: headerBadgeFor(primary.remainingPercent, tone, t),
       progressPercent: primary.remainingPercent,
-      leftLabel: `${primary.shortGroupLabel} ${primary.durationLabel} ${primary.remainingPercent}%`,
+      primaryDuration: primary.durationLabel,
+      ...(secondary
+        ? {
+            secondaryDuration: secondary.durationLabel,
+            secondaryPercent: secondary.remainingPercent
+          }
+        : {}),
+      leftLabel: `${primary.durationLabel} ${primary.remainingPercent}%`,
       ...(rightLabel ? { rightLabel } : {}),
       tooltipLines:
         resetText && !tooltipLines.some((line) => line.includes(resetText))
@@ -234,14 +242,14 @@ export function buildProviderFieldQuotaSummary(args: {
   const windows: WindowCandidate[] = []
   if (reading.session) {
     windows.push({
-      durationLabel: durationLabelOf(reading.session.windowMinutes, t),
+      durationLabel: compactDurationLabel(reading.session.windowMinutes),
       remainingPercent: remainingOf(reading.session),
       window: reading.session
     })
   }
   if (reading.weekly) {
     windows.push({
-      durationLabel: durationLabelOf(reading.weekly.windowMinutes, t),
+      durationLabel: compactDurationLabel(reading.weekly.windowMinutes),
       remainingPercent: remainingOf(reading.weekly),
       window: reading.weekly
     })
@@ -249,7 +257,7 @@ export function buildProviderFieldQuotaSummary(args: {
   if (windows.length === 0 && reading.buckets && reading.buckets.length > 0) {
     for (const bucket of reading.buckets) {
       windows.push({
-        durationLabel: bucket.name,
+        durationLabel: compactDurationLabel(bucket.windowMinutes),
         remainingPercent: remainingOf(bucket),
         window: bucket
       })
@@ -262,17 +270,21 @@ export function buildProviderFieldQuotaSummary(args: {
   const secondary = windows[1]
   const tone = toneForPercent(primary.remainingPercent)
   const resetText = formatQuotaResetCountdown(primary.window.resetsAt, now, t)
-  const rightLabel =
-    tone !== 'healthy' && resetText
-      ? resetText
-      : secondary
-        ? `${secondary.durationLabel} ${secondary.remainingPercent}%`
-        : resetText
+  const rightLabel = secondary
+    ? `${secondary.durationLabel} ${secondary.remainingPercent}%`
+    : resetText
 
   return {
     tone,
     headerBadge: headerBadgeFor(primary.remainingPercent, tone, t),
     progressPercent: primary.remainingPercent,
+    primaryDuration: primary.durationLabel,
+    ...(secondary
+      ? {
+          secondaryDuration: secondary.durationLabel,
+          secondaryPercent: secondary.remainingPercent
+        }
+      : {}),
     leftLabel: `${primary.durationLabel} ${primary.remainingPercent}%`,
     ...(rightLabel ? { rightLabel } : {}),
     tooltipLines:

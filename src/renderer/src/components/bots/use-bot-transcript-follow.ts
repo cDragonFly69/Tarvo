@@ -32,6 +32,7 @@ export function useBotTranscriptFollow({
 }) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+  const followingRef = useRef(true)
   const [marks] = useState(createProgrammaticScrollMarks)
   const scrollTo = useCallback(
     (offset: number) => {
@@ -49,6 +50,7 @@ export function useBotTranscriptFollow({
   const scroll = useNativeChatTranscriptScroll({
     scrollRef,
     contentRef,
+    followingRef,
     ...input,
     showsTailRow: false,
     alignToViewportTop: useCallback(

@@ -1,5 +1,9 @@
-import { bindCcSwitchCliRoute } from '../cc-switch/cc-switch-session-route'
-import { resolveCcSwitchProvider } from '../cc-switch/cc-switch-provider'
+import {
+  bindCcSwitchCliRoute,
+  resolveBoundCcSwitchCliRoute,
+  resolveCcSwitchCliRouteSelection
+} from '../cc-switch/cc-switch-session-route'
+import { listCcSwitchProviders, resolveCcSwitchProvider } from '../cc-switch/cc-switch-provider'
 import type {
   CcSwitchReaderRequest,
   ForeignSqliteReaderRequest,
@@ -25,6 +29,26 @@ export function handleForeignSqliteReaderRequest(
         return { id, ok: true, value: readOpenCodePromptFailure(request) }
       case 'ccSwitchRouteBinding':
         return { id, ok: true, value: bindCcSwitchCliRoute(request.route, request.dbPath) }
+      case 'ccSwitchProviders':
+        return {
+          id,
+          ok: true,
+          value: listCcSwitchProviders(request.app, request.dbPath, request.scope)
+        }
+      case 'ccSwitchProvider':
+        return { id, ok: true, value: resolveCcSwitchProvider(request.route, request.dbPath) }
+      case 'ccSwitchSelection':
+        return {
+          id,
+          ok: true,
+          value: resolveCcSwitchCliRouteSelection(request.route, request.dbPath)
+        }
+      case 'ccSwitchBoundRoute':
+        return {
+          id,
+          ok: true,
+          value: resolveBoundCcSwitchCliRoute(request.binding, request.dbPath)
+        }
       case 'ccSwitchModelCatalogSource': {
         const { app, protocol, baseURL, key, bearer, customHeaders, identity } =
           resolveCcSwitchProvider({ ...request.source, model: 'catalog' }, request.dbPath)

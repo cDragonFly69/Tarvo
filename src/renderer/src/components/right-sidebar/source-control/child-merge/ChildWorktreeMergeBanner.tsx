@@ -41,6 +41,7 @@ import {
   useChildWorktreeAutoMergeEvaluation,
   useChildWorktreeAutoMergeRule
 } from '@/lib/workspace/review/child-worktree-auto-merge-settings'
+import { useTranslate } from '@/i18n/use-translate'
 
 export type ChildWorktreeMergeBannerViewProps = {
   parentName: string
@@ -76,6 +77,7 @@ export function ChildWorktreeMergeBannerView({
   onMerge,
   onUpdateAutoMergeRule
 }: ChildWorktreeMergeBannerViewProps): React.JSX.Element {
+  const t = useTranslate()
   const isInReview = workspaceStatus === 'in-review'
   const isCompleted = workspaceStatus === 'completed'
   const canMerge = Boolean(preflight?.ok && preflight.commitsAhead > 0 && !merging)
@@ -88,15 +90,26 @@ export function ChildWorktreeMergeBannerView({
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1.5">
           <GitMerge className="size-3.5 shrink-0 text-muted-foreground" />
-          <span className="truncate font-medium text-foreground">子工作区审查</span>
+          <span className="truncate font-medium text-foreground">
+            {t(
+              'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.b4bbcfb55f',
+              'Child workspace review'
+            )}
+          </span>
           {isInReview ? (
             <Badge variant="secondary" className="text-2xs font-normal">
-              待审查
+              {t(
+                'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.8fe82af53e',
+                'Awaiting review'
+              )}
             </Badge>
           ) : isCompleted ? (
             <Badge variant="outline" className="gap-1 text-2xs font-normal text-muted-foreground">
               <CheckCircle2 className="size-3" />
-              已完成
+              {t(
+                'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.d05678459c',
+                'Completed'
+              )}
             </Badge>
           ) : null}
         </div>
@@ -105,7 +118,10 @@ export function ChildWorktreeMergeBannerView({
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label="刷新合并预检"
+            aria-label={t(
+              'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.9d69ed25fc',
+              'Refresh merge checks'
+            )}
             disabled={inspecting || merging}
             onClick={onRefreshPreflight}
           >
@@ -115,15 +131,31 @@ export function ChildWorktreeMergeBannerView({
             <PopoverTrigger asChild>
               <Button type="button" variant="ghost" size="xs" className="h-6 px-1.5 text-2xs">
                 <SlidersHorizontal className="size-3" />
-                {autoMergeRule.enabled ? '自动合并已开' : '自动合并规则'}
+                {autoMergeRule.enabled
+                  ? t(
+                      'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.3b3653540a',
+                      'Auto-merge enabled'
+                    )
+                  : t(
+                      'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.f504c8ee23',
+                      'Auto-merge rules'
+                    )}
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-72 space-y-3 p-3 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <div className="font-medium text-foreground">子工作区自动合并</div>
+                  <div className="font-medium text-foreground">
+                    {t(
+                      'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.d5e1429e49',
+                      'Auto-merge child workspace'
+                    )}
+                  </div>
                   <div className="text-2xs text-muted-foreground">
-                    仅在完成且全部门控通过时合并回父工作区
+                    {t(
+                      'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.09c238bed9',
+                      'Merge into the parent workspace when complete and all checks pass'
+                    )}
                   </div>
                 </div>
                 <Switch
@@ -132,7 +164,12 @@ export function ChildWorktreeMergeBannerView({
                 />
               </div>
               <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
-                <span className="text-2xs text-muted-foreground">要求验证测试通过</span>
+                <span className="text-2xs text-muted-foreground">
+                  {t(
+                    'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.a55f88c57a',
+                    'Require validation tests to pass'
+                  )}
+                </span>
                 <Switch
                   checked={autoMergeRule.requireVerificationPass}
                   onCheckedChange={(requireVerificationPass) =>
@@ -141,7 +178,12 @@ export function ChildWorktreeMergeBannerView({
                 />
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-2xs text-muted-foreground">要求父子工作树干净</span>
+                <span className="text-2xs text-muted-foreground">
+                  {t(
+                    'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.b21a85af1a',
+                    'Require clean parent and child worktrees'
+                  )}
+                </span>
                 <Switch
                   checked={autoMergeRule.requireCleanParent && autoMergeRule.requireCleanChild}
                   onCheckedChange={(clean) =>
@@ -156,12 +198,25 @@ export function ChildWorktreeMergeBannerView({
 
       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-2xs text-muted-foreground">
         <span className="truncate">
-          目标父工作区：<span className="font-medium text-foreground">{parentName}</span>
+          {t(
+            'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.ccf8ac9f59',
+            'Parent workspace:'
+          )}
+          <span className="font-medium text-foreground">{parentName}</span>
         </span>
         {parentBranch ? <span className="truncate font-mono">({parentBranch})</span> : null}
         {preflight ? (
           <span className="ml-auto tabular-nums">
-            {preflight.commitsAhead > 0 ? `领先 ${preflight.commitsAhead} 个提交` : '暂无新提交'}
+            {preflight.commitsAhead > 0
+              ? t(
+                  'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.b44fcaaac2',
+                  'Ahead by {{value0}} commits',
+                  { value0: preflight.commitsAhead }
+                )
+              : t(
+                  'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.641058fd38',
+                  'No new commits'
+                )}
           </span>
         ) : null}
       </div>
@@ -176,9 +231,24 @@ export function ChildWorktreeMergeBannerView({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="merge">普通合并</SelectItem>
-            <SelectItem value="ff-only">仅快进</SelectItem>
-            <SelectItem value="squash">压缩合并</SelectItem>
+            <SelectItem value="merge">
+              {t(
+                'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.9ac8ba8703',
+                'Merge'
+              )}
+            </SelectItem>
+            <SelectItem value="ff-only">
+              {t(
+                'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.238b35a5c8',
+                'Fast-forward only'
+              )}
+            </SelectItem>
+            <SelectItem value="squash">
+              {t(
+                'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.7e8dcc373a',
+                'Squash merge'
+              )}
+            </SelectItem>
           </SelectContent>
         </Select>
         <Button
@@ -190,7 +260,10 @@ export function ChildWorktreeMergeBannerView({
           onClick={onMerge}
         >
           {merging ? <Loader2 className="size-3 animate-spin" /> : <GitMerge className="size-3" />}
-          合并回父工作区
+          {t(
+            'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.004efb6fb2',
+            'Merge into parent workspace'
+          )}
         </Button>
       </div>
 
@@ -216,6 +289,7 @@ export function ChildWorktreeMergeBanner({
   worktreeId: string
   onMerged?: () => void
 }): React.JSX.Element | null {
+  const t = useTranslate()
   const worktreesByRepo = useAppStore((s) => selectWorktreesByRepo(s))
   const lineage = useAppStore((s) => s.worktreeLineageById[worktreeId])
   const repos = useAppStore((s) => s.repos)
@@ -240,7 +314,7 @@ export function ChildWorktreeMergeBanner({
       return
     }
     setInspecting(true)
-    try {
+    return (async () => {
       const hostId = getWorktreeExecutionHostId(childWorktree, repo)
       const result = await inspectRuntimeChildWorktreeMerge({
         hostId,
@@ -249,9 +323,9 @@ export function ChildWorktreeMergeBanner({
         connectionId: repo?.connectionId ?? undefined
       })
       setPreflight(result)
-    } finally {
+    })().finally(() => {
       setInspecting(false)
-    }
+    })
   }, [childWorktree, parentWorktree, repo])
 
   useEffect(() => {
@@ -265,7 +339,7 @@ export function ChildWorktreeMergeBanner({
   const handleMerge = async (): Promise<void> => {
     setMerging(true)
     setMergeError(null)
-    try {
+    return (async () => {
       const hostId = getWorktreeExecutionHostId(childWorktree, repo)
       const result = await mergeRuntimeChildWorktree({
         hostId,
@@ -281,7 +355,13 @@ export function ChildWorktreeMergeBanner({
           lastMergedCommit: result.mergedCommit
         })
         await updateWorktreeMeta(worktreeId, { workspaceStatus: 'completed' })
-        toast.success(`已合并到父工作区 ${parentWorktree.displayName}`)
+        toast.success(
+          t(
+            'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.dd754782a1',
+            'Merged into parent workspace {{value0}}',
+            { value0: parentWorktree.displayName }
+          )
+        )
         onMerged?.()
         await refreshPreflight()
       } else {
@@ -290,11 +370,18 @@ export function ChildWorktreeMergeBanner({
           blockedReasons: result.blockedReasons ?? ['merge-conflict'],
           lastError: result.error
         })
-        toast.error(result.conflicted ? '合并产生冲突，请在父工作区处理冲突' : result.error)
+        toast.error(
+          result.conflicted
+            ? t(
+                'auto.components.right.sidebar.source.control.child.merge.ChildWorktreeMergeBanner.3db1966c0e',
+                'Merge conflicts must be resolved in the parent workspace'
+              )
+            : result.error
+        )
       }
-    } finally {
+    })().finally(() => {
       setMerging(false)
-    }
+    })
   }
 
   const visibleBlockedReasons: ChildMergeBlockReason[] = [

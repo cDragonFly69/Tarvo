@@ -108,7 +108,7 @@ export function registerEphemeralVmHandlers(store: Store, pluginService?: Plugin
       return doctorEphemeralVmRecipe({
         repoPath: repo.repo.path,
         recipeId: args.recipeId,
-        recipes: listRecipes(store, args.repoId, pluginRecipes).recipes,
+        recipes: (await listRecipes(store, args.repoId, pluginRecipes)).recipes,
         localExecutionSupported: true
       })
     }
@@ -133,7 +133,7 @@ export function registerEphemeralVmHandlers(store: Store, pluginService?: Plugin
       if (!repo.ok) {
         return provisionFailure(repo.failure)
       }
-      const recipe = resolveRecipeForRepo(
+      const recipe = await resolveRecipeForRepo(
         repo.repo.path,
         args.recipeId,
         await getApprovedPluginVmRecipes(pluginService)

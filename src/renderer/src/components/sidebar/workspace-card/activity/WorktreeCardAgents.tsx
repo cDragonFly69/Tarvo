@@ -128,7 +128,6 @@ function WorktreeCardAgentsBody({
       toggleIdle,
       now
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- compact dependency array mirrors object fields above
     [
       worktreeId,
       agentActivityDisplayMode,

@@ -5,6 +5,11 @@ import type {
 const HOUR_MS = 60 * 60 * 1000
 const RETAINED_HOURS = 48
 
+export function usageHourBucket(timestamp: string, start: number): string {
+  const index = Math.floor((Date.parse(timestamp) - start) / HOUR_MS)
+  return new Date(start + index * HOUR_MS).toISOString()
+}
+
 export function retainUsageEvent(timestamp: string, now = Date.now()): boolean {
   const time = Date.parse(timestamp)
   return Number.isFinite(time) && time >= now - RETAINED_HOURS * HOUR_MS
@@ -58,8 +63,7 @@ export function usageHourlyPoints<
     hours.push(new Date(cursor).toISOString())
   }
   const dayFor = (event: TEvent): string => {
-    const index = Math.floor((Date.parse(event.timestamp) - start) / HOUR_MS)
-    return hours[index] ?? new Date(start + index * HOUR_MS).toISOString()
+    return usageHourBucket(event.timestamp, start)
   }
   const points = new Map(aggregate(events, dayFor).map(({ day, ...point }) => [day, point]))
   const result: UsageHourlyPoint<TPoint>[] = []

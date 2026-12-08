@@ -1,0 +1,123 @@
+import { createRustUsageProcess } from '../usage/rollups/rust-usage-process'
+import type { ClaudeUsageParsedSourceTurn } from './transcript-record-parser'
+
+type ClaudeRecords = {
+  turns: ClaudeUsageParsedSourceTurn[]
+  partialTailProducedTurn: boolean
+  lineCount: number
+  committedLineCount: number
+  bytesRead: number
+  parsedBytes: number
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function finite(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error('Invalid Rust Claude token count.')
+  }
+  return value
+}
+
+function offset(value: unknown): number {
+  const number = finite(value)
+  if (!Number.isSafeInteger(number) || number < 0) {
+    throw new Error('Invalid Rust Claude byte or line offset.')
+  }
+  return number
+}
+
+function turn(value: unknown): ClaudeUsageParsedSourceTurn {
+  if (!Array.isArray(value) || value.length !== 11) {
+    throw new Error('Invalid Rust Claude turn tuple.')
+  }
+  const fields: unknown[] = value
+  const [
+    sessionId,
+    timestamp,
+    model,
+    cwd,
+    gitBranch,
+    dedupeKey,
+    inputTokens,
+    outputTokens,
+    cacheReadTokens,
+    cacheWriteTokens,
+    cacheWrite1hTokens
+  ] = fields
+  if (
+    typeof sessionId !== 'string' ||
+    sessionId.length === 0 ||
+    typeof timestamp !== 'string' ||
+    timestamp.length === 0 ||
+    !(model === null || typeof model === 'string') ||
+    !(cwd === null || typeof cwd === 'string') ||
+    !(gitBranch === null || typeof gitBranch === 'string') ||
+    !(dedupeKey === null || typeof dedupeKey === 'string')
+  ) {
+    throw new Error('Invalid Rust Claude turn fields.')
+  }
+  return {
+    sessionId,
+    timestamp,
+    model,
+    cwd,
+    gitBranch,
+    dedupeKey,
+    inputTokens: finite(inputTokens),
+    outputTokens: finite(outputTokens),
+    cacheReadTokens: finite(cacheReadTokens),
+    cacheWriteTokens: finite(cacheWriteTokens),
+    cacheWrite1hTokens: finite(cacheWrite1hTokens)
+  }
+}
+
+export function createRustClaudeRecords(fallbackSessionId: string) {
+  const parser = createRustUsageProcess<ClaudeRecords>({
+    args: () => ['claude-records', `--fallback-session-id=${fallbackSessionId}`],
+    label: 'tavro-rust Claude records',
+    emptyResult: () => ({
+      turns: [],
+      partialTailProducedTurn: false,
+      lineCount: 0,
+      committedLineCount: 0,
+      bytesRead: 0,
+      parsedBytes: 0
+    }),
+    decode(raw) {
+      const result: unknown = JSON.parse(raw)
+      if (
+        !isObject(result) ||
+        result.kind !== 'claudeRecords' ||
+        !Array.isArray(result.turns) ||
+        typeof result.partialTailProducedTurn !== 'boolean'
+      ) {
+        throw new Error('Invalid Rust Claude records response.')
+      }
+      const lineCount = offset(result.lineCount)
+      const committedLineCount = offset(result.committedLineCount)
+      const bytesRead = offset(result.bytesRead)
+      const parsedBytes = offset(result.parsedBytes)
+      if (
+        committedLineCount > lineCount ||
+        lineCount - committedLineCount > 1 ||
+        parsedBytes > bytesRead ||
+        (result.partialTailProducedTurn &&
+          (lineCount === committedLineCount || parsedBytes === bytesRead))
+      ) {
+        throw new Error('Invalid Rust Claude snapshot offsets.')
+      }
+      return {
+        turns: result.turns.map(turn),
+        partialTailProducedTurn: result.partialTailProducedTurn,
+        lineCount,
+        committedLineCount,
+        bytesRead,
+        parsedBytes
+      }
+    }
+  })
+  return { write: parser.write, finalize: parser.finalize, abort: parser.abort }
+}

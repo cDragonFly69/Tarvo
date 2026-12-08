@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import {
   nativeChatShowsPixelCompanion,
@@ -6,9 +6,9 @@ import {
   type NativeChatPixelCompanionCount
 } from '../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { useAppStore } from '@/store/index'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import * as dualMascotRigModule from '@/vendor/obsidian-prism/dual-mascot-rig.js'
 import type { DualMascotStageHandle } from '@/vendor/obsidian-prism/dual-mascot-rig.js'
-import './native-chat-composer-mascot.css'
 
 type DualMascotMountFn = typeof dualMascotRigModule.mountDualMascotStage
 
@@ -130,20 +130,11 @@ export function NativeChatComposerMascot({
     return () => observer.disconnect()
   }, [enabled, awaitingQuestion])
 
-  // Mount and dispose the Obsidian Prism dual-mascot rig.
-  useEffect(() => {
-    const host = stageRef.current
-    if (!enabled || !host) {
-      rigRef.current?.dispose()
-      rigRef.current = null
-      return
-    }
-
+  const mountCurrentStage = useEffectEvent((host: HTMLDivElement) => {
     const mountStage = resolveMountDualMascotStage()
-    if (!mountStage) {
-      return
-    }
-    const rig = mountStage(host, {
+    return mountStage?.(host, {
+      installHeartbeat: (run, intervalMs) =>
+        installWindowVisibilityInterval({ run, intervalMs, runOnVisible: () => {} }),
       camp,
       mascot: mascotSpec,
       streaming: isWorking,
@@ -154,15 +145,25 @@ export function NativeChatComposerMascot({
       quadEnabled: false,
       reducedMotion: prefersReducedMotion()
     })
-    rigRef.current = rig
+  })
+
+  // Mount and dispose the Obsidian Prism dual-mascot rig.
+  useEffect(() => {
+    const host = stageRef.current
+    if (!enabled || !host) {
+      rigRef.current?.dispose()
+      rigRef.current = null
+      return
+    }
+
+    const rig = mountCurrentStage(host)
+    rigRef.current = rig ?? null
 
     return () => {
       rig?.dispose()
       rigRef.current = null
       host.textContent = ''
     }
-    // Re-mount only when enabled changes; live state updates flow through rig.setState.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled])
 
   // Push reactive state updates into the live rig.
@@ -213,8 +214,7 @@ export function NativeChatComposerMascot({
       rigRef.current?.onUserType?.('?')
     }
     triggerQuestion()
-    const interval = window.setInterval(triggerQuestion, 2600)
-    return () => window.clearInterval(interval)
+    return installWindowVisibilityInterval({ run: triggerQuestion, intervalMs: 2600 })
   }, [isQuestionActive])
 
   if (!enabled) {

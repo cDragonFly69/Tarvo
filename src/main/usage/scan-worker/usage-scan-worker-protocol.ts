@@ -2,6 +2,7 @@ import type { ClaudeUsageDailyAggregate, ClaudeUsageSession } from '../../claude
 import type { CodexUsageDailyAggregate, CodexUsageSession } from '../../codex-usage/types'
 import type { OpenCodeUsageDailyAggregate, OpenCodeUsageSession } from '../../opencode-usage/types'
 import type { MuseUsageDailyAggregate, MuseUsageSession } from '../../muse-usage/types'
+import type { AntigravityScanResult } from '../../antigravity-usage/antigravity-usage-scanner'
 import type { UsageScanWorktreeRef } from '../provider-lifecycle/usage-provider-contract'
 import type { UsageScanProjectionBasis, UsageScanProjectionDelta } from './usage-scan-projection'
 import type {
@@ -46,6 +47,12 @@ export type UsageScanWorkerScanBody = (
 
 export type UsageScanWorkerRequestBody =
   | UsageScanWorkerScanBody
+  | {
+      operation: 'antigravityScan'
+      providerId: 'antigravity'
+      userDataPath: string
+      directories?: readonly string[]
+    }
   | ({ operation: 'splitCacheFile' } & UsageCacheSplitRequest)
 
 export type UsageScanWorkerRequest = UsageScanWorkerRequestBody & { id: number }
@@ -80,6 +87,7 @@ export type UsageScanWorkerScanValue = (
 
 export type UsageScanWorkerValue =
   | UsageScanWorkerScanValue
+  | ({ operation: 'antigravityScan'; providerId: 'antigravity' } & AntigravityScanResult)
   | ({ operation: 'splitCacheFile' } & UsageCacheSplitResult)
 
 export type UsageScanWorkerResponse =

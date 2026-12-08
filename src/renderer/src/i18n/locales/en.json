@@ -116,16 +116,7 @@
       "antigravityMissing": "{{count}} Antigravity records have no reported token consumption.",
       "unpricedUsage": "Costs were not reported. Switch to tokens to view measured consumption."
     },
-    "breakdown": "Breakdown",
-    "byDay": "Usage breakdown by day",
-    "cacheHit": "Cache hit",
-    "cacheRead": "Cache read",
-    "cacheWrite": "Cache write",
     "configure": "Configure",
-    "dailyCost": "Daily cost",
-    "dailyCostByProvider": "Daily cost by provider",
-    "dailyTokensByProvider": "Daily processed tokens by provider",
-    "day": "Day",
     "knownSubtotal": "{{amount}} (known)",
     "limitBarAria": "{{label}}: {{remaining}}% left",
     "limitBarAriaReset": "{{label}}: {{remaining}}% left, resets in {{in}}",
@@ -136,10 +127,7 @@
     "limitsEmpty": "No active provider rate limits reported yet. Sign in to a provider to monitor live quota windows.",
     "limitsWeekly": "Weekly",
     "manageProviders": "Manage agent providers",
-    "metricLimits": "Limits",
     "modalDescription": "Combined cost, token usage, and live provider quota limits.",
-    "noActivity": "No activity in this window.",
-    "noDailyPrices": "Daily prices are unavailable for this selection.",
     "noLimitsForProvider": "No quota windows reported for this account.",
     "openModalButton": "Full view",
     "openOverview": "Open usage overview",
@@ -148,13 +136,6 @@
     "paceOn": "On pace with the window",
     "paceUnder": "Under pace: headroom left for the rest of the window",
     "percentLeft": "{{remaining}}% left",
-    "processedTokens": "Processed tokens",
-    "providerCostShare": "{{share}} of cost · {{tokens}} tokens",
-    "providerTokenShare": "{{share}} of tokens · {{cost}}",
-    "share": "Share",
-    "tokensByType": "Tokens by type",
-    "total": "Total",
-    "totals": "Totals",
     "unpriced": "Unpriced"
   },
   "t3Providers": {
@@ -417,21 +398,12 @@
   "tavroTools": {
     "knowledge": "Knowledge",
     "imageStudio": "Image studio",
-    "tools": "Tools",
     "image": {
-      "chooseSource": "Choose an account or API",
       "sourceUnavailable": "Selected source unavailable",
-      "searchSources": "Search accounts and APIs…",
-      "noSources": "No matching sources.",
-      "sourceAccounts": "Accounts",
-      "addSource": "Add or manage",
-      "addAccountAction": "Add account…",
       "chooseModel": "Choose model",
       "defaultModel": "Source default model",
       "modelHint": "Select any model or enter its ID. Image support depends on the selected source.",
-      "batchModel": "Model: {{model}}",
       "api": {
-        "generationSource": "Generation source",
         "add": "Add API",
         "edit": "Edit API",
         "description": "Use your provider or Kernex pool API key and an image model.",
@@ -445,42 +417,13 @@
         "keepKey": "Leave blank to keep the saved key. Re-enter it when changing the address.",
         "ccHint": "The address and key come from CC Switch. Enter the image model supported by that provider.",
         "format": "Image API format",
-        "compatible": "OpenAI compatible (base64)",
         "model": "Image model ID",
         "deleteHint": "Remove this API configuration? Generated images and history will be kept.",
         "confirmDelete": "Confirm removal",
         "remove": "Remove API",
         "saving": "Saving…",
-        "save": "Save API",
-        "choose": "Add or select an image API.",
-        "changed": "The saved API changed. Select it again to review the current configuration."
+        "save": "Save API"
       },
-      "selectedAccounts": "{{count}} accounts selected",
-      "recheck": "Check again",
-      "checkingPlans": "Checking accounts and plans…",
-      "addAccount": "Sign in to Codex, or add an account in Tavro.",
-      "systemAccount": "Current client sign-in",
-      "managedAccount": "Added account",
-      "manageAccounts": "Manage accounts",
-      "batches": "Image batches",
-      "empty": "Generated images will appear here.",
-      "loading": "Loading image batches…",
-      "prompt": "Image description",
-      "promptPlaceholder": "Describe the image you want, including the aspect ratio if needed.",
-      "count": "Number of images",
-      "imageCount": "{{count}} images",
-      "rotateOnQuota": "Use the next account when quota is exhausted",
-      "submitting": "Submitting",
-      "generate": "Generate",
-      "desktopOnly": "Image studio requires the Tavro desktop app and local Codex.",
-      "loadingPreview": "Loading image…",
-      "decodeError": "The image could not be decoded.",
-      "download": "Download",
-      "stopping": "Waiting for stop confirmation",
-      "progress": "{{completed}} / {{total}} images",
-      "stop": "Stop",
-      "batchImages": "Images in this batch",
-      "attempts": "Generation attempts",
       "queued": "Waiting to start",
       "running": "Generating",
       "completed": "Completed",
@@ -533,11 +476,9 @@
     }
   },
   "modelRoute": {
-    "builtinWebSearchUnavailable": "This source supports local and MCP tools. Codex built-in web search is unavailable.",
     "gemini": "Gemini",
     "loadingProviderModels": "Fetching provider models…",
     "retryProviderModels": "Retry model catalog",
-    "chooseSource": "Choose source",
     "newChatUnavailable": "A new chat cannot be started from this model menu.",
     "routeUnavailable": "This chat cannot change its model source.",
     "modelUnavailable": "Models cannot be changed in this chat.",
@@ -549,7 +490,6 @@
     "catalogStorageFailed": "The local model catalog could not be read or saved. Retry to load it from the official source.",
     "catalogNetworkFailed": "The official model catalog could not be reached. Check your connection or enter a model ID.",
     "officialCatalog": "Official model catalog",
-    "callsVia": "Calls via {{provider}}",
     "customWhileOffline": "You can still enter a model ID in search and use your selected API provider.",
     "useModelId": "Use model ID: {{model}}",
     "sources": "API providers and subscriptions",
@@ -557,22 +497,14 @@
     "claudeClient": "Claude Code",
     "codexClient": "Codex",
     "clients": "AI clients",
-    "newChatNotice": "This selection opens a new chat in this project. The current chat and draft are kept.",
-    "useInNewChat": "Use {{model}} in a new chat",
     "openai": "GPT · OpenAI",
     "anthropic": "Claude · Anthropic",
-    "zhipu": "Zhipu · GLM",
-    "qwen": "Qwen",
     "effortFaster": "Faster",
     "effortSmarter": "Smarter",
-    "recommendedEffort": "Recommended",
     "effortHelp": "About thinking levels",
     "effortHelpNote": "Higher thinking levels can take longer.",
-    "pickModelToAdjustEffort": "Select a model to adjust its thinking level.",
     "provider": "Provider",
     "providerHelp": "API providers and subscription accounts configured in CC Switch.",
-    "chooseBrandSource": "Choose a source for this provider",
-    "xai": "xAI",
     "allBrands": "All AI providers",
     "otherBrands": "Other AI providers",
     "catalogLabel": "Models and API providers",
@@ -581,7 +513,6 @@
     "apiKeyAccount": "API key configuration",
     "signedOutAccount": "Not signed in",
     "unknownAccount": "Account not identified",
-    "manageAccount": "Choose account…",
     "busySource": "Finish or stop the current work and queued messages before changing the API provider.",
     "refreshSources": "Refresh model sources",
     "chooseProvider": "Choose an API provider",
@@ -595,18 +526,14 @@
     "defaultEffort": "Default",
     "reasoning": "Reasoning level",
     "noEffort": "This provider has no adjustable reasoning level",
-    "effortCatalogUnavailable": "Could not verify this model’s reasoning levels: {{error}}",
     "effortLevelsNotDeclared": "This model’s catalog does not declare adjustable reasoning levels.",
     "effortModelNotListed": "This model is not in the selected provider’s catalog.",
     "noFast": "This model has no adjustable fast mode",
     "searchPlaceholder": "Search models, providers, or capabilities…",
     "latestBadge": "Latest",
-    "thinkingTitle": "Thinking Level (Thinking)",
     "selectProvider": "Select Provider",
     "sourceCategories": "Provider categories",
-    "sourceCategoryAccounts": "Accounts",
     "sourceCategoryAccountsFull": "Signed-in & subscription accounts",
-    "sourceCategoryCcsOther": "CCS API",
     "sourceCategoryCcsOtherFull": "Other CC Switch API providers",
     "manageProviders": "Manage providers",
     "providerAvailable": "Available",
@@ -632,7 +559,25 @@
     },
     "addProvider": "Add provider or sign in",
     "addProviderShort": "Add",
-    "addProviderOrAccount": "Add provider or sign in"
+    "addProviderOrAccount": "Add provider or sign in",
+    "reauthAction": "去认证",
+    "retryAction": "重试",
+    "failedAccountsHeading": "需处理 / 异常账号",
+    "antigravityClient": "Gemini · Antigravity",
+    "ccSwitchGeminiGroup": "CC Switch · Gemini",
+    "quotaWeeklyShort": "周",
+    "quotaDepletedReset": "{{tag}} 5h 已耗尽 · {{reset}}",
+    "quotaResetHint": "5h 重置 {{reset}}",
+    "failureNeedsAuth": "登录凭证已失效，需重新认证",
+    "failureGeneric": "额度刷新失败，点击重试",
+    "quotaRingAction": "查看或固定额度面板",
+    "recommendedSwitch": "建议切换",
+    "quotaModeWindowsToggle": "5h / 7d rings · Switch",
+    "quotaModeModelsToggle": "Per-model 5h/7d · Switch",
+    "quotaModeWindowsShort": "5h / 7d",
+    "quotaModeModelsShort": "Per-model 5h/7d",
+    "quotaFamilyGemini": "Gemini",
+    "quotaFamilyClaude": "Claude"
   },
   "ccSwitchAccounts": {
     "title": "CC Switch",
@@ -1009,8 +954,6 @@
       "all": "All",
       "unread": "Unread",
       "active": "Active",
-      "activeAndReview": "Active & Review",
-      "emptyTitle": "No active or review-ready tasks right now",
       "emptyUnread": "No unread conversations right now",
       "emptyActive": "No active or pending tasks right now",
       "showAll": "Show all projects"
@@ -1019,15 +962,22 @@
       "markAllRead": "Mark All Read"
     },
     "sessionStatus": {
-      "working": "Working",
-      "monitoring": "Monitoring",
-      "confirm": "Confirm",
-      "input": "Input",
-      "done": "Done",
-      "failed": "Failed",
-      "unconfirmed": "Check",
       "unread": "Unread",
       "draft": "Draft"
+    },
+    "quickActions": {
+      "childBranchTag": "Child",
+      "unpin": "Unpin",
+      "pin": "Pin",
+      "addAgent": "Add collaborator or branch",
+      "joinWorkspace": "Add collaborator to workspace",
+      "joinWorkspaceDesc": "Share current code and branch",
+      "childWorktree": "Try another approach in child branch",
+      "childWorktreeDesc": "Isolated worktree, review and merge when ready",
+      "newIndependentTask": "Start independent task (draft)",
+      "newIndependentTaskDesc": "Creates branch and worktree on first send",
+      "currentWorkspaceChat": "New session in current workspace",
+      "currentWorkspaceChatDesc": "Share current code and branch"
     }
   },
   "app": {
@@ -1467,6 +1417,37 @@
     "refreshingDetails": "Refreshing check details…"
   },
   "settings": {
+    "agentProxy": {
+      "groupTitle": "Network proxy",
+      "groupDescription": "Configure a corporate or local proxy for AI agents, Tavro requests, and local terminals.",
+      "checking": "Checking proxy route…",
+      "recheck": "Recheck",
+      "routeManual": "Using manual proxy: {{address}}",
+      "routeUnreachable": "{{address}} did not respond. Check the host, port, and proxy server.",
+      "routeSystem": "Using system proxy: {{address}}",
+      "routeEnv": "Using environment proxy: {{address}}",
+      "routeLocal": "Using local proxy app: {{address}}",
+      "routeDirect": "Direct connection (no proxy detected)",
+      "reachableLatency": "Proxy reachable · {{ms}} ms",
+      "modeLabel": "Connection mode",
+      "modeAuto": "Automatic",
+      "modeManual": "Manual proxy",
+      "modeAutoHint": "Automatically uses system proxy settings and inherited proxy environment variables.",
+      "modeManualHint": "Enter a corporate intranet or local proxy address. Applies to all coding agents and new terminals.",
+      "proxyUrlLabel": "Proxy address",
+      "proxyUrlPlaceholder": "http://proxy.corp.local:8080 or socks5://127.0.0.1:7890",
+      "proxyUrlHint": "Supports http, https, socks4, socks5, optional user:pass@ credentials, or bare host:port.",
+      "fillDetected": "Use detected ({{address}})",
+      "testButton": "Test",
+      "applyButton": "Use proxy",
+      "testReachable": "Connected to {{address}} ({{ms}} ms).",
+      "testUnreachable": "{{address}} did not respond{{reason}}.",
+      "bypassLabel": "Direct hosts (bypass proxy)",
+      "bypassHint": "These hosts connect directly without going through the proxy (NO_PROXY).",
+      "bypassPlaceholder": "localhost, 127.0.0.1, *.corp.local",
+      "addBypass": "Add",
+      "removeBypass": "Remove {{host}}"
+    },
     "managedNetwork": {
       "panelTitle": "Network",
       "routeUnknownShort": "Unknown",
@@ -1544,7 +1525,10 @@
       "routeBlocked": "Blocked",
       "failed": "Failed",
       "noRemote": "No fixed remote address",
-      "firstObserved": "First observed"
+      "firstObserved": "First observed",
+      "auto": "Auto-protect Claude sessions (recommended)",
+      "claudeUrlOptional": "Claude proxy override (optional)",
+      "autoProxyExample": "Leave blank to auto-detect system proxy (e.g. http://127.0.0.1:7890)"
     },
     "chat": {
       "permissionsAgentsLink": "Settings → Agents",
@@ -3232,7 +3216,8 @@
             "b8a1618172": "Pull request detail generation is unavailable in the web client.",
             "e57c82d276": "Commit message model discovery is unavailable in the web client.",
             "9fc90740b6": "Commit message generation is unavailable in the web client.",
-            "fb290366b2": "Unavailable on web."
+            "fb290366b2": "Unavailable on web.",
+            "childMergeUnsupported": "Child worktree merge requires a desktop or updated remote host."
           }
         },
         "runtime": {
@@ -3976,7 +3961,10 @@
         "creatingWorktree": "Creating worktree…",
         "fetchingBaseBranch": "Fetching base branch…",
         "checkingVmEnvironment": "Checking VM environment…",
-        "vmChecksFailed": "Environment checks failed"
+        "vmChecksFailed": "Environment checks failed",
+        "draftSharedWorkspace": "草稿 · 共用已有工作区",
+        "draftChildWorktree": "草稿 · 发送时创建子工作区",
+        "draftOnDemand": "草稿 · 发送时创建分支和工作树"
       },
       "duplicatePairedServers": {
         "ambiguousSameServer": "{{value0}} and {{value1}} are the same server paired twice. Remove one in Settings > Remote Tavro Servers."
@@ -4174,6 +4162,11 @@
         "mergeRequest": "Merge request",
         "linkedIssue": "Linked issue",
         "listeningPort": "Listening port"
+      },
+      "draftAgentSession": {
+        "missingTargetWorkspace": "Selected workspace is no longer available.",
+        "missingParentWorkspace": "Parent workspace is unavailable. Pick another parent or switch to an independent task.",
+        "invalidParentWorkspace": "Parent workspace cannot be branched from right now."
       }
     },
     "hooks": {
@@ -5428,13 +5421,10 @@
         "f58b5c57a6": "New:",
         "ec8fe71cfc": "Update",
         "44324ef542": "Release notes",
-        "fdd4a364fa": "Sessions won't be interrupted.",
         "05ad78a6d1": "Tavro v{{value0}} is ready.",
         "318d3b4bc7": "Dismiss update",
-        "9abc59f814": "Update Available",
         "aad383aecc": "Release notes",
         "b1d867f4fb": "Your terminal sessions won't be interrupted during the update.",
-        "09a55c39b5": "Installing...",
         "ea2a41adbe": "You're on the latest version.",
         "ba5ffc949c": "Checking for updates...",
         "2c2d3e03ca": "Try Again",
@@ -5459,7 +5449,6 @@
         "37d45c9ec1": "Choose Another Build",
         "7f1a4c9e02": "Your system package manager installed Tavro, so update it from there — Tavro cannot install this release itself.",
         "compatibilityModeFailed": "Could not enable compatibility mode. {{message}}",
-        "moreSinceLastUpdate": "+{{count}} more since your last update",
         "downloadingPercent": "Downloading... {{percent}}%",
         "restartToInstallFailed": "Could not restart to install the update.",
         "http1RetryAvailable": "Tavro can retry through HTTP/1.1 compatibility mode.",
@@ -5963,14 +5952,16 @@
           "PendingNativeChatCreation": {
             "sendBlockedFailed": "Retry creating the worktree to send",
             "sendBlockedHeld": "Sends when the worktree is ready",
-            "openingChat": "Opening chat…"
+            "openingChat": "Opening chat…",
+            "draftTitle": "新建智能体草稿"
           },
           "WorktreeSetupSteps": {
             "prepare": "Prepare workspace",
             "fetch": "Fetch base branch",
             "create": "Create worktree",
             "setup": "Set up workspace",
-            "startAgent": "Start {{agent}}"
+            "startAgent": "Start {{agent}}",
+            "returnToDraft": "返回草稿修改"
           },
           "VmBuildSheet": {
             "checks": "Check environment",
@@ -5983,6 +5974,37 @@
             "provision": "Provision VM",
             "retryChecks": "Retry checks",
             "title": "Building your VM"
+          },
+          "draft": {
+            "agent": {
+              "mode": {
+                "meta": {
+                  "39c155af74": "Develop independently from the parent workspace, then review and merge",
+                  "882ca8456d": "Independent child workspace",
+                  "a47a561ebb": "Add an agent to the selected workspace",
+                  "ecacbe00d8": "Join task collaboration",
+                  "d552058cf1": "Draft the task first; create a folder workspace on the first send",
+                  "7661dd6823": "Draft the task first; create a branch and worktree on the first send",
+                  "f5622d17b9": "Start independent task",
+                  "e0311dc3b4": "Open a chat in the current workspace, sharing its folder",
+                  "cb91c57e43": "Open a chat in the current workspace, sharing its code and branch",
+                  "d8dd0baf93": "Continue current task"
+                }
+              }
+            }
+          },
+          "DraftAgentLaunchBar": {
+            "title": "新建智能体",
+            "folderMode": "文件夹项目",
+            "advanced": "高级选项",
+            "modeGroup": "代码使用方式",
+            "agent": "智能体",
+            "targetWorkspace": "工作区",
+            "parentWorkspace": "父工作区",
+            "sharedHint": "不新建分支",
+            "childHint": "发送时建子工作树，空草稿不留残余",
+            "lazyHint": "发送时按需创建，空草稿不留分支",
+            "openNow": "直接进入会话"
           }
         }
       },
@@ -7112,7 +7134,10 @@
             "notYetUpdated": "Not yet updated",
             "rateLimitResetsAvailable_one": "{{count}} rate-limit reset available",
             "rateLimitResetsAvailable_other": "{{count}} rate-limit resets available",
-            "unsupportedOwner": "Usage unavailable for {{server}}"
+            "unsupportedOwner": "Usage unavailable for {{server}}",
+            "fableWeekly": "Fable weekly",
+            "monthly": "Monthly",
+            "plan": "Plan"
           },
           "SshTargetStatusRow": {
             "sshHost": "SSH Host"
@@ -7329,6 +7354,25 @@
           "UsageDisplayToggle": {
             "showRemaining": "Show remaining usage",
             "showUsed": "Show used usage"
+          },
+          "updates": {
+            "AgentCliUpdateCenterBody": {
+              "2e3c14e281": "View in settings",
+              "bf3759c71a": "Refresh using the button in the upper right",
+              "39ae6791b5": "Last checked {{value0}}",
+              "da0e590bdd": "All installed agent CLIs are up to date.",
+              "1ae45fd351": "Up to date",
+              "8f2d9b62a5": "Checking installed Claude, Codex, Antigravity, and other CLI versions…",
+              "86605cd6a6": "Installed · Up to date",
+              "82b6752a6b": "CLI updates available",
+              "16b11dd16b": "Restart to update",
+              "a27fc9f89a": "Application",
+              "2be051a035": "Check for updates",
+              "4c6f353e60": "Checking…",
+              "f792bff3ed": "Update all",
+              "a693f89572": "Everything is up to date",
+              "319c6e9155": "{{value0}} updates available"
+            }
           }
         }
       },
@@ -7535,16 +7579,7 @@
           "rangeDays": "Last {{days}} days",
           "mixedFilters": "Mixed filters",
           "mixedFiltersDescription": "Providers use different scopes or date ranges. Choose shared filters to compare them.",
-          "metricFilter": "Usage metric",
-          "metricCost": "Cost",
-          "metricTokens": "Tokens",
-          "apiEstimate": "API price estimate",
-          "dailyTokensTitle": "Daily tokens",
           "trendRecent90Days": "Last 90 days shown",
-          "newInput": "New input",
-          "outputTokens": "Output",
-          "modelColumn": "Model",
-          "inferredPricing": "Inferred pricing",
           "sessionCount_one": "{{formatted}} session",
           "sessionCount_other": "{{formatted}} sessions"
         },
@@ -8433,7 +8468,8 @@
           "af21e953d1": "Cancel worktree creation",
           "188f6922a0": "Cancel",
           "creatingWorkspace": "Creating workspace…",
-          "creationFailed": "Creation failed"
+          "creationFailed": "Creation failed",
+          "draftAgentTitle": "新建智能体草稿"
         },
         "ProjectGroupDeleteDialog": {
           "ca65b78f78": "Cancel",
@@ -8881,7 +8917,6 @@
           "4d7b73658c": "Rename group",
           "79465e9034": "Group actions for {{value0}}",
           "bfbedc547b": "Worktrees",
-          "bb85cd86ba": "Create workspace for {{value0}}",
           "bd37a57ac8": "Create workspace for {{value0}}",
           "b667b59632": "Some projects could not be removed from Tavro",
           "groupDeleteFailed": "Failed to delete group",
@@ -8913,7 +8948,8 @@
           "hostVmSetupFailed": "Setup failed",
           "hostVmSuspended": "Suspended",
           "hostVmWaking": "Waking…",
-          "hostVmProvisioning": "Provisioning…"
+          "hostVmProvisioning": "Provisioning…",
+          "newAgentForProject": "New agent for {{value0}}"
         },
         "WorktreeMetaDialog": {
           "3db0a2a593": "Cancel",
@@ -11296,7 +11332,6 @@
           "7118953f14": "Enable agents to control any app on your computer.",
           "475980f53d": "Coordinate multiple coding agents through Tavro.",
           "00c3a7950d": "Orchestration",
-          "21f09426ea": "Optional. Tavro works with your existing provider logins; add accounts only if you want Tavro to help switch between them.",
           "ec1ba547f7": "Manage AI agents, set a default, and customize commands.",
           "8afa676615": "Agents",
           "c7ad095d96": "Loading settings...",
@@ -11322,7 +11357,6 @@
           "022effa46f": "Remote Tavro servers",
           "d09b9d8f00": "Git & source control",
           "3eac6fb97f": "Dev tools",
-          "4198aae333": "AI provider accounts",
           "3f3e11cb5d": "Computer use",
           "084f34826d": "Stats & usage",
           "c2bb9fc528": "Floating workspace",
@@ -11955,7 +11989,8 @@
             "4518496456": "Active Codex account",
             "be3a748ebb": "Claude accounts",
             "9b6ce52c36": "MiniMax usage"
-          }
+          },
+          "systemDefault": "System Default"
         },
         "advanced": {
           "search": {
@@ -17145,6 +17180,31 @@
                   "1ea9ba37aa": "Pick an agent in Settings -> Git -> Source Control AI."
                 },
                 "completeMergeFailed": "Complete merge failed"
+              },
+              "child": {
+                "merge": {
+                  "ChildWorktreeMergeBanner": {
+                    "3db1966c0e": "Merge conflicts must be resolved in the parent workspace",
+                    "dd754782a1": "Merged into parent workspace {{value0}}",
+                    "004efb6fb2": "Merge into parent workspace",
+                    "7e8dcc373a": "Squash merge",
+                    "238b35a5c8": "Fast-forward only",
+                    "9ac8ba8703": "Merge",
+                    "641058fd38": "No new commits",
+                    "b44fcaaac2": "Ahead by {{value0}} commits",
+                    "ccf8ac9f59": "Parent workspace:",
+                    "b21a85af1a": "Require clean parent and child worktrees",
+                    "a55f88c57a": "Require validation tests to pass",
+                    "09c238bed9": "Merge into the parent workspace when complete and all checks pass",
+                    "d5e1429e49": "Auto-merge child workspace",
+                    "f504c8ee23": "Auto-merge rules",
+                    "3b3653540a": "Auto-merge enabled",
+                    "9d69ed25fc": "Refresh merge checks",
+                    "d05678459c": "Completed",
+                    "8fe82af53e": "Awaiting review",
+                    "b4bbcfb55f": "Child workspace review"
+                  }
+                }
               }
             }
           },
@@ -21150,6 +21210,80 @@
               "action": "Sign out"
             }
           }
+        },
+        "tools": {
+          "ImageStudioLightbox": {
+            "66e8ddc57b": "Download",
+            "7e7bf256a5": "Use as reference",
+            "98673d6f73": "Added to reference images",
+            "da325a1767": "Copy",
+            "8429454df5": "Image copied to clipboard"
+          },
+          "ImageStudioResults": {
+            "c2ecc6dd02": "Execution history ({{value0}} calls)",
+            "224e0488a8": "Generating images…",
+            "2748e26ad9": "Queued, waiting for the previous batch…",
+            "57d6e4e522": "Delete this batch",
+            "5d95a75032": "Stop",
+            "79f3d588db": "Reuse prompt",
+            "1b0ff88e04": "Reference images: {{value0}}",
+            "0501b9d24a": "HD",
+            "51459413b8": "Stopping…",
+            "7a83e8158a": "Download image",
+            "0c2b60a798": "Show in file manager",
+            "865c1b8adc": "Refine using this reference image",
+            "50896be291": "Copy image",
+            "5049a70b56": "Enlarge image",
+            "5d082728d6": "Loading image…",
+            "8d7d0e2ac8": "Added to reference images",
+            "74fc009369": "Image copied to clipboard"
+          },
+          "ImageApiSettings": {
+            "dac8da02e4": "Chat image generation (/chat/completions)",
+            "3b648ec932": "Gemini Imagen (predict)",
+            "a895f484ca": "Gemini image generation (generateContent / Nano Banana)",
+            "8b9c15efd1": "OpenAI-compatible API (b64_json and URL)",
+            "edd30804dd": "OpenAI GPT Image (/images/generations)"
+          },
+          "ImageStudioPage": {
+            "52533002a3": "Use Codex and Antigravity accounts, configured API providers, or custom APIs. Drop or paste reference images and queue batches in the background.",
+            "53f69c42aa": "Create your first image",
+            "bad8522ba0": "Add up to {{value0}} reference images",
+            "473a6753d8": "Prompt and settings restored",
+            "d8f1dd9a26": "New creation",
+            "57114d85c8": "Queue running",
+            "5f9b5124af": "Image studio",
+            "275fef142c": "Back",
+            "5aae71d31b": "Image generation batch deleted"
+          },
+          "ImageStudioComposer": {
+            "f7afeae658": "Generate",
+            "2a8ba9c483": "Add to queue",
+            "b6a94357f7": "Submitting…",
+            "ed0e0f40a8": "Rotate accounts at quota limit",
+            "03becce29f": "Standard quality",
+            "15a8295ef3": "High definition",
+            "bb9c8a2706": "Default model",
+            "e9db15bb9c": "Upload reference images (up to 4)",
+            "58e65ba7f1": "Describe your image; drop or paste reference images…"
+          },
+          "ImageStudioHistorySidebar": {
+            "0d5c5f21fc": "No image generation history",
+            "d3a60e1b4e": "No matching history",
+            "e77d18bbb4": "Search previous prompts…",
+            "4fe384565c": "Delete batch"
+          },
+          "ImageStudioSourcePicker": {
+            "3b3d3faada": "Manage Tavro accounts…",
+            "60d52a9de6": "Refresh accounts and providers",
+            "2ad1c1403f": "Add custom image API…",
+            "ac305d7ab8": "Edit {{value0}}",
+            "dc496cbf3e": "No local Codex accounts available.",
+            "920107896a": "Checking account status…",
+            "9be4bb9e7d": "No matching image sources.",
+            "bdb7337396": "Search accounts, configured providers, or custom APIs…",
+            "10cda37582": "Select image source"
+          }
         }
       },
       "linear-issue-attribute-filter-dropdowns": {
@@ -21399,6 +21533,39 @@
             "failed": "Chat could not be started.",
             "unknown": "Chat connection could not be confirmed.",
             "retry": "Retry"
+          },
+          "composer": {
+            "controls": {
+              "ClaudeLeakProtectionChip": {
+                "656471851f": "Network settings",
+                "269c712219": "Connect directly to local Kernex",
+                "74cf266bd6": "Copy repair command",
+                "4eb4621e14": "Restart Tavro after changing global strict mode to update Chromium DNS and QUIC settings.",
+                "4d41381170": "Check again",
+                "99b5b38be7": "Both modes route Claude through a proxy. For direct connections, open Settings → Advanced → Network.",
+                "22236460a6": "No upstream proxy detected (direct connections blocked)",
+                "8d6ef063f3": "Upstream proxy: {{value0}}",
+                "adeb7ce41c": "Claude leak protection",
+                "bc571fbc96": "Claude proxy restored: direct connections cannot reach sources that require a proxy"
+              },
+              "DshPurgeChip": {
+                "6c1fe82f71": "View detailed logs",
+                "bb05ebd8f2": "View detailed logs ({{value0}} entries)",
+                "ec2d65457d": "Hide detailed paths",
+                "9d6ab45576": "Check plugins",
+                "c8960d95c3": "Failed",
+                "4419d50b00": "Healthy"
+              }
+            }
+          },
+          "session": {
+            "options": {
+              "controls": {
+                "NativeChatSessionOptionPickers": {
+                  "6d8f2314d7": "Model"
+                }
+              }
+            }
           }
         }
       },
@@ -21813,6 +21980,9 @@
       },
       "runtimeGitWorkingTreeClient": {
         "resolveConflictNeedsNewerHost": "Resolving conflicts needs a newer Tavro on this host. Update Tavro on that host."
+      },
+      "childWorktreeMerge": {
+        "hostUnsupported": "Merging a child workspace requires a local host or an updated remote Tavro host."
       }
     },
     "ssh": {
@@ -22256,14 +22426,6 @@
         "inProgress": "In progress",
         "pending": "Pending",
         "empty": "No tasks",
-        "added": "Added {{task}}",
-        "removed": "Removed {{task}}",
-        "started": "Started {{task}}",
-        "finished": "Completed {{task}}",
-        "reset": "Marked pending: {{task}}",
-        "updated": "Updated {{task}}",
-        "unchanged": "Tasks unchanged",
-        "showAll": "Full task list",
         "progress_one": "{{completed}} of {{count}} task completed",
         "progress_other": "{{completed}} of {{count}} tasks completed",
         "progress": "{{completed}} of {{total}} tasks completed"
@@ -22760,49 +22922,6 @@
           }
         }
       },
-      "stop": "Stop the agent",
-      "composerMascot": {
-        "ariaLabel": "Interact with agent companion",
-        "pokeHint": "Click to say hi",
-        "listeningHint": "Listening…",
-        "workingHint": "Thinking hard…",
-        "codex": {
-          "0": "White Dragon standing by. What are we building?",
-          "1": "Paste a stack trace and I will trace the root cause.",
-          "2": "Type @ to pull files straight into context.",
-          "3": "Poke me again and I will write extra unit tests!"
-        },
-        "claude": {
-          "0": "Fox is ready to untangle architecture with you.",
-          "1": "Need a careful review or refactor? Say the word.",
-          "2": "Try / to open slash commands right from here.",
-          "3": "Headpat received! Fully charged."
-        },
-        "gemini": {
-          "0": "Starlight sprite is awake. Drop your ideas!",
-          "1": "Drag a screenshot in to inspect UI details together.",
-          "2": "Cross-file reasoning is my favorite warm-up.",
-          "3": "Starlight charged — ready to launch!"
-        },
-        "deepseek": {
-          "0": "Blue Whale surfaced. Deep reasoning ready.",
-          "1": "Bring on tricky algorithms or stubborn bugs.",
-          "2": "Deep breath — let us break it down step by step.",
-          "3": "Splash! Ready for a productive run."
-        },
-        "copilot": {
-          "0": "Co-pilot on deck, ready for takeoff.",
-          "1": "Use @ to mention files or / for commands.",
-          "2": "Stuck anywhere? Ask away.",
-          "3": "Copy that! Full power."
-        },
-        "prism": {
-          "0": "Prism buddy is ready whenever you are.",
-          "1": "Use @ to reference files or / for commands.",
-          "2": "Drop logs, code, or screenshots here.",
-          "3": "Boop received! Energy at 100%."
-        }
-      },
       "copyMessage": {
         "copied": "Copied",
         "copy": "Copy message"
@@ -22863,13 +22982,11 @@
         "title": "Question",
         "previous": "Previous question",
         "nextQuestion": "Next question",
-        "back": "Back",
         "skipAndSubmit": "Skip and submit",
         "replyBelow": "Reply in the box below",
         "awaitingReply": "Agent is waiting for your reply",
         "stepLabel": "{{value0}}, {{value1}} of {{value2}}: {{value3}}",
         "acceptRecommended": "Use recommended",
-        "noteLabel": "Note",
         "notePlaceholder": "Optional: add a note to your selected option…",
         "noteAttached": "Selected option + note",
         "preview": "Preview",
@@ -23497,17 +23614,11 @@
         "automatic": "Auto-continue on recovery",
         "manual": "Continue manually",
         "continueExplanation": "Check usage and continue where the task stopped.",
-        "waiting": "Continues only after available usage is confirmed. You can switch to manual at any time.",
-        "manualHint": "The task stays paused. Continue after usage recovers, or switch API or model first.",
         "reserveTitle": "{{agent}} quota below 1%, paused",
         "reserveSessionTitle": "{{agent}} 5-hour quota below 1%, paused",
         "reserveWeeklyTitle": "{{agent}} weekly quota below 1%, paused",
-        "reserveExpectedReset": "Quota protection active · Resets around {{time}}",
-        "reserveTriggerReason": "Quota protection active to avoid exhausting remaining usage",
-        "switchModel": "Switch API or model",
         "pausedTitle": "Paused at usage limit",
-        "expectedReset": "Resets around {{time}}",
-        "confirmRecovery": "Available usage must be confirmed before continuing"
+        "expectedReset": "Resets around {{time}}"
       },
       "usageLimitAutoContinue": {
         "changeFailed": "Couldn't change automatic continuation. Try again.",
@@ -23974,7 +24085,6 @@
         "orcasAgy": "Tavro's agy",
         "orcasAgyVersion": "Tavro's agy · v{{version}}",
         "runsOn": "Runs on: {{program}}",
-        "keepsOwnLogin": "This chat keeps agy's own Google login. New chats use {{method}}.",
         "apiKeyEnvironment": "From your environment",
         "foundGcloud": "Your gcloud login also works.",
         "foundKey": "Your Gemini API key also works.",
@@ -24073,6 +24183,9 @@
         "sampleCall": "Sample call",
         "sampleNote": "Starts a real run",
         "send": "Send"
+      },
+      "usageLimit": {
+        "resetsAt": "Resets {{time}}"
       }
     },
     "tab": {
@@ -25458,7 +25571,10 @@
           "stopAgentSentence": "Stop agent",
           "stopAndClose": "Stop and close"
         }
-      }
+      },
+      "ghosttyThemeQuickSwitch": "Ghostty 终端主题",
+      "ghosttyDarkMode": "深色",
+      "ghosttyLightMode": "浅色"
     },
     "crash": {
       "report": {
@@ -27158,7 +27274,13 @@
       "deadline": "Restart by {{deadline}}. Tavro saves your sessions before restarting.",
       "download": "Open downloads"
     },
-    "remoteUpdateBusy": "This server is already updating. Check again once it finishes."
+    "remoteUpdateBusy": "This server is already updating. Check again once it finishes.",
+    "postUpdate": {
+      "title": "已更新至 v{{version}}",
+      "loading": "正在加载本次更新内容…",
+      "viewReleaseNotesShort": "发布说明",
+      "close": "开始使用"
+    }
   },
   "jira": {
     "connect": {
@@ -32322,7 +32444,6 @@
     "failedDescription": "Tavro ran <code>{{command}}</code> on <strong>{{host}}</strong> to update your {{product}} from <strong>{{installedVersion}}</strong> to <strong>{{latestVersion}}</strong>, and it failed.",
     "failedDescriptionNoCommand": "Tavro couldn't update your {{product}} on <strong>{{host}}</strong>.",
     "cardLabel": "Agent CLI updates",
-    "cardLater": "Later",
     "toastUpdating_one": "Updating {{current}} of {{count}} CLI",
     "toastUpdating_other": "Updating {{current}} of {{count}} CLIs",
     "toastDone_one": "{{count}} CLI updated",
@@ -32336,7 +32457,15 @@
     "toastFailedCount_one": "{{count}} update failed",
     "toastFailedCount_other": "{{count}} updates failed",
     "toastClose": "Close",
-    "queued": "Queued"
+    "queued": "Queued",
+    "copyUpdateCommand": "Copy update command",
+    "antigravityProduct": "Antigravity CLI",
+    "centerTitle": "更新中心",
+    "checkTooltip": "Check Agent CLI updates (Claude / Codex)",
+    "stageChecking": "Checking",
+    "stageDownloading": "Downloading",
+    "stageVerifying": "Verifying",
+    "stageInstalling": "Installing"
   },
   "backgroundWorkerPaused": {
     "title": "Some background work paused after crashing repeatedly",
@@ -32377,6 +32506,18 @@
     "pet": {
       "hide": "Hide Tavro Pet",
       "show": "Show Tavro Pet"
+    },
+    "updates": {
+      "checking": "正在检查更新…",
+      "check": "检查更新",
+      "cliCenter": "CLI 版本与更新",
+      "installingTitle": "正在安装更新并重启…",
+      "downloadingTitle": "正在下载 v{{version}} ({{percent}}%)",
+      "readyHint": "点击立即安装并重启 Tavro",
+      "availableHint": "点击下载并自动安装重启",
+      "installFailed": "自动安装更新失败，请点击重试",
+      "downloadFailed": "开始下载更新失败",
+      "upToDate": "当前已是最新版本"
     }
   },
   "chats": {
@@ -32429,6 +32570,26 @@
     }
   },
   "statusBar": {
+    "quotaPopover": {
+      "overview": "Overview",
+      "modelPools": "Quota pools",
+      "quota": "Quota",
+      "remaining": "Remaining",
+      "remainingPercent": "{{percent}}% remaining",
+      "lowQuota": "Low quota",
+      "exhausted": "Exhausted",
+      "resetUnknown": "Reset time unavailable",
+      "account": "Account",
+      "currentAccount": "Currently in use",
+      "viewingAccount": "Viewing only",
+      "switching": "Switching…",
+      "availableAccounts": "{{count}} available",
+      "close": "Close quota panel",
+      "allLoggedInAccounts": "Signed-in accounts",
+      "windowPairShort": "5h / 7d",
+      "fiveHourShort": "5h",
+      "weeklyShort": "7d"
+    },
     "usage": {
       "alternateAccountsTooltip": "{{count}} other accounts available (up to {{percent}}% remaining) — click to switch",
       "alternateAccountsHint": "{{count}} other accounts available (up to {{percent}}%)",
@@ -32441,11 +32602,9 @@
     "environmentCheck": {
       "title": "Environment check",
       "description": "Checks the proxy IP location, this computer's location services, time zone, region, system language and anonymous AI endpoint connectivity.",
-      "mainlandChina": "Mainland China",
       "unavailableValue": "Unavailable",
       "recheck": "Check again",
       "checking": "Checking this computer's environment…",
-      "checkingStep": "Checking {{current}}/{{total}} · {{item}}…",
       "routeManual": "Manual proxy {{address}}",
       "routeSystem": "System proxy {{address}}",
       "routeLocal": "Local proxy {{address}}",
@@ -32473,7 +32632,6 @@
         "aiRegionBlocked": "Some AI endpoints block the current proxy IP's region.",
         "aiUnreachable": "This network path cannot reach some AI endpoints.",
         "aiDnsLeak": "AI endpoint requests leak DNS: the resolver region differs from the proxy IP region.",
-        "aiDnsLeakMainland": "AI endpoint requests leak DNS: resolution comes from mainland China. Fix your proxy's DNS settings before using AI services.",
         "mismatch": "Does not match the proxy IP location.",
         "dnsMismatch": "DNS egress region differs from the proxy IP region. Route DNS and the proxy through the same region.",
         "rotatingIp": "Different exit IPs appeared across consecutive connections. Rotating or load-balanced proxies raise AI account risk.",
@@ -32482,33 +32640,15 @@
         "frequentIpChange": "The exit IP changed frequently recently. Pin a single static node for stable AI access."
       },
       "badge": {
-        "checking": "Checking…",
         "mainlandChina": "Mainland China",
-        "noProxy": "No proxy",
-        "regionBlocked": "Region blocked",
-        "datacenterIp": "Datacenter IP",
-        "clockSkew": "Clock skew",
-        "externalDesktop": "External client",
-        "aiConnectedCount": "{{passed}}/{{total}} reachable",
         "mismatch": "Mismatch",
         "unavailable": "Unavailable",
-        "enabled": "On",
-        "disabled": "Off",
-        "normal": "OK",
-        "matched": "Matched",
-        "dnsMismatch": "DNS mismatch",
-        "dnsLeak": "DNS leak",
-        "noDnsLeak": "No leak"
+        "normal": "OK"
       },
       "aiStatus": {
         "reachable": "Reachable",
         "regionBlocked": "Region blocked",
         "unreachable": "Unreachable"
-      },
-      "dnsMode": {
-        "muyuDoh": "App secure DNS",
-        "proxyApp": "Proxy app DNS",
-        "direct": "Local network DNS"
       },
       "state": {
         "enabled": "Location services are on",
@@ -32516,8 +32656,7 @@
       },
       "detail": {
         "compare": "Local: {{local}} · Proxy IP: {{ip}}",
-        "aiAnonymous": "Anonymous connectivity probe · no user credentials or account data",
-        "aiDnsObserved": "{{base}} · DNS: {{dns}}"
+        "aiAnonymous": "Anonymous connectivity probe · no user credentials or account data"
       },
       "summary": {
         "mainlandChinaTitle": "Mainland China signals detected",

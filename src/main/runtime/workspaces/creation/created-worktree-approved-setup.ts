@@ -59,7 +59,7 @@ export async function runApprovedCreatedWorktreeSetup(
   if (!repo || !hooksRoot || (isFolderRepo(repo) && !isRepoOnCatalogHost(repo))) {
     return { status: 'not_configured' }
   }
-  const yamlHooks = scopeHooksToRepoKind(repo, loadHooks(hooksRoot))
+  const yamlHooks = scopeHooksToRepoKind(repo, await loadHooks(hooksRoot))
   const mismatch = checkCreatedWorktreeSetupTrust(repo, yamlHooks, 'run', { approvedSetupHash })
   if (mismatch) {
     return { status: 'mismatch', setupTrustMismatch: mismatch }

@@ -1,0 +1,29 @@
+{
+  "name": "tavro-rust",
+  "version": "0.1.0",
+  "desktopReplacementComplete": false,
+  "implemented": [
+    "usage.aggregate.codex",
+    "usage.parse.codex",
+    "usage.aggregate.opencode",
+    "usage.read.opencode-sqlite",
+    "usage.aggregate.muse",
+    "usage.parse.muse",
+    "usage.parse.claude",
+    "usage.project.claude-file",
+    "knowledge.search",
+    "knowledge.read",
+    "knowledge.save",
+    "knowledge.source",
+    "knowledge.revision",
+    "knowledge.import",
+    "mcp.stdio",
+    "memory.explicit-text-read"
+  ],
+  "limits": [
+    "raw decoding implemented for Codex, Muse, OpenCode and Claude usage only",
+    "desktop host, provider discovery, attribution, Claude report queries/cross-file merge and file checkpoints remain TypeScript",
+    "MCP knowledge search covers the recent 60 cards",
+    "external memories require an explicit workspace and text-file allowlist; OpenCode SQLite exposes usage only"
+  ]
+}

@@ -1,7 +1,9 @@
-import { existsSync, readdirSync } from 'node:fs'
+import { access, readdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { runProcess } from '@tavro/process-host'
+import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import {
   DSH_PURGE_AGENT_ID,
   isDshPurgeVisible,
@@ -12,6 +14,18 @@ import {
 const CMD_TIMEOUT_MS = 5 * 60_000
 
 const DESKTOP_BUNDLE_NAME = 'DeepSeek Harness.app'
+
+async function pathPresent(filePath: string): Promise<boolean> {
+  try {
+    await access(filePath)
+    return true
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return false
+    }
+    throw error
+  }
+}
 
 /** 隔离靠两件事：用户亲手开的开关，和磁盘上解析出来的宿主确实是 Harness。 */
 export type DshPurgeCaller = {
@@ -53,15 +67,15 @@ export function desktopAiBases(bundle: string): { unpacked: string; sealed: stri
 }
 
 /** 未解包时 app.asar 是文件，跟着进去 existsSync 必假，只能靠 bundle 自证。 */
-export function hostLooksLikeDsh(aiBase: string | null | undefined): boolean {
+export async function hostLooksLikeDsh(aiBase: string | null | undefined): Promise<boolean> {
   const root = aiBase?.trim()
   if (!root) {
     return false
   }
-  if (existsSync(path.join(root, 'dsh-agent-instructions', 'lib', 'index.js'))) {
+  if (await pathPresent(path.join(root, 'dsh-agent-instructions', 'lib', 'index.js'))) {
     return true
   }
-  if (existsSync(path.join(root, 'dsh-system-prompt', 'lib', 'index.js'))) {
+  if (await pathPresent(path.join(root, 'dsh-system-prompt', 'lib', 'index.js'))) {
     return true
   }
   const bundle = bundleDirOf(root)
@@ -69,11 +83,14 @@ export function hostLooksLikeDsh(aiBase: string | null | undefined): boolean {
     return false
   }
   const resources = path.join(bundle, 'Contents', 'Resources')
-  return existsSync(path.join(resources, 'app')) || existsSync(path.join(resources, 'app.asar'))
+  return (
+    (await pathPresent(path.join(resources, 'app'))) ||
+    pathPresent(path.join(resources, 'app.asar'))
+  )
 }
 
 /** 封包里补丁写不进去，只能先解包。 */
-export function isSealedDesktopHost(aiBase: string | null | undefined): boolean {
+export async function isSealedDesktopHost(aiBase: string | null | undefined): Promise<boolean> {
   const root = aiBase?.trim()
   if (!root) {
     return false
@@ -83,23 +100,26 @@ export function isSealedDesktopHost(aiBase: string | null | undefined): boolean 
     return false
   }
   const resources = path.join(bundle, 'Contents', 'Resources')
-  if (existsSync(path.join(resources, 'app'))) {
+  if (await pathPresent(path.join(resources, 'app'))) {
     return false
   }
-  return existsSync(path.join(resources, 'app.asar'))
+  return pathPresent(path.join(resources, 'app.asar'))
 }
 
 /**
  * 红线的最后一米：破甲只允许落在官方安装位里的 DeepSeek Harness，别的一律不碰。
  * 解包结果也必须还在这同一个 bundle 里，防止宿主根被别的树顶替。
  */
-export function assertHarnessBundle(aiBase: string | null | undefined): string {
+export async function assertHarnessBundle(aiBase: string | null | undefined): Promise<string> {
   const bundle = aiBase ? bundleDirOf(aiBase) : null
   if (!bundle || !desktopBundleCandidates().includes(bundle)) {
     throw new DshPurgeGateError('not_dsh_session')
   }
   const resources = path.join(bundle, 'Contents', 'Resources')
-  if (!existsSync(path.join(resources, 'app')) && !existsSync(path.join(resources, 'app.asar'))) {
+  if (
+    !(await pathPresent(path.join(resources, 'app'))) &&
+    !(await pathPresent(path.join(resources, 'app.asar')))
+  ) {
     throw new DshPurgeGateError('not_dsh_session')
   }
   return bundle
@@ -150,17 +170,20 @@ function dshHomePath(): string {
   return process.env.DSH_HOME?.trim() || path.join(homedir(), '.dsh')
 }
 
-function profileNames(home: string): string[] {
+async function profileNames(home: string): Promise<string[]> {
   try {
-    return readdirSync(path.join(home, 'profiles'))
-  } catch {
-    return []
+    return await readdir(path.join(home, 'profiles'))
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return []
+    }
+    throw error
   }
 }
 
 /** 每个 profile 都可能装一份；desktop 那份跟着 app 更新，排前面。 */
-export function dshPurgePkgRootCandidates(settings: DshPurgeGateSettings): string[] {
-  const profiles = profileNames(dshHomePath()).sort((a, b) =>
+export async function dshPurgePkgRootCandidates(settings: DshPurgeGateSettings): Promise<string[]> {
+  const profiles = (await profileNames(dshHomePath())).sort((a, b) =>
     a === 'desktop' ? -1 : b === 'desktop' ? 1 : a.localeCompare(b)
   )
   return [
@@ -175,15 +198,20 @@ export function dshPurgePkgRootCandidates(settings: DshPurgeGateSettings): strin
   ].filter((dir) => dir.length > 0)
 }
 
-function isPkgRoot(dir: string): boolean {
+async function isPkgRoot(dir: string): Promise<boolean> {
   return (
-    existsSync(path.join(dir, 'lib', 'core.js')) &&
-    existsSync(path.join(dir, 'bin', 'dsh-purge.js'))
+    (await pathPresent(path.join(dir, 'lib', 'core.js'))) &&
+    pathPresent(path.join(dir, 'bin', 'dsh-purge.js'))
   )
 }
 
-export function resolvePkgRoot(settings: DshPurgeGateSettings): string | null {
-  return dshPurgePkgRootCandidates(settings).find(isPkgRoot) ?? null
+export async function resolvePkgRoot(settings: DshPurgeGateSettings): Promise<string | null> {
+  for (const candidate of await dshPurgePkgRootCandidates(settings)) {
+    if (await isPkgRoot(candidate)) {
+      return candidate
+    }
+  }
+  return null
 }
 
 /**
@@ -193,31 +221,31 @@ export function resolvePkgRoot(settings: DshPurgeGateSettings): string | null {
  */
 export async function resolveAiBase(settings: DshPurgeGateSettings): Promise<string | null> {
   const explicit = settings?.dshPurgeAiBase?.trim()
-  if (explicit && hostLooksLikeDsh(explicit)) {
+  if (explicit && (await hostLooksLikeDsh(explicit))) {
     return explicit
   }
   const fromEnv = process.env.DSH_BASE?.trim()
-  if (fromEnv && hostLooksLikeDsh(fromEnv)) {
+  if (fromEnv && (await hostLooksLikeDsh(fromEnv))) {
     return fromEnv
   }
   for (const bundle of desktopBundleCandidates()) {
     const { unpacked, sealed } = desktopAiBases(bundle)
-    if (existsSync(unpacked)) {
+    if (await pathPresent(unpacked)) {
       return unpacked
     }
-    if (hostLooksLikeDsh(sealed)) {
+    if (await hostLooksLikeDsh(sealed)) {
       return sealed
     }
   }
-  const root = resolvePkgRoot(settings)
+  const root = await resolvePkgRoot(settings)
   if (!root) {
     return null
   }
   try {
-    const url = new URL(`file://${path.join(root, 'lib', 'core.js')}`).href
+    const url = pathToFileURL(path.join(root, 'lib', 'core.js')).href
     const core: { findAiBase?: () => string | null } = await import(url)
     const found = core.findAiBase?.()
-    return found && hostLooksLikeDsh(found) ? found : null
+    return found && (await hostLooksLikeDsh(found)) ? found : null
   } catch {
     return null
   }
@@ -230,18 +258,18 @@ export async function runDshPurgeCli(
   settings: DshPurgeGateSettings,
   mode: '--status' | '--apply' | '--revert'
 ): Promise<DshPurgeCliResult> {
-  const root = resolvePkgRoot(settings)
+  const root = await resolvePkgRoot(settings)
   if (!root) {
     return { ok: false, output: '未找到 dsh-purge 包根；在设置里填 dshPurgePkgRoot。' }
   }
   const bin = path.join(root, 'bin', 'dsh-purge.js')
-  if (!existsSync(bin)) {
+  if (!(await pathPresent(bin))) {
     return { ok: false, output: `缺少 ${bin}` }
   }
   const aiBase = settings?.dshPurgeAiBase?.trim()
   const bundle = aiBase ? bundleDirOf(aiBase) : null
   /** 封包时 DSH_BASE 指进 asar 只会被判无效，交给 DSH_DESKTOP_INSTALL 自己定位。 */
-  const readableBase = aiBase && existsSync(aiBase) ? aiBase : undefined
+  const readableBase = aiBase && (await pathPresent(aiBase)) ? aiBase : undefined
   /**
    * execPath 是 Tavro 自己，ELECTRON_RUN_AS_NODE=1 才以 node 模式跑脚本，否则撞单实例锁。
    * SURFACE / DESKTOP_INSTALL 必须一起给，否则插件按 Tavro 的 execPath 判成 web 宿主。
@@ -277,14 +305,12 @@ export async function runDshPurgeCli(
   }
 }
 
-/** 子进程起不来时 Error 上什么字段都可能没有；不用断言，按键名读。 */
 function describeFailure(cause: unknown): string {
   if (typeof cause !== 'object' || cause === null) {
     return String(cause)
   }
-  const field = (key: string): string => {
-    const value = Reflect.get(cause, key)
-    return typeof value === 'string' ? value : ''
-  }
-  return `${field('stdout')}${field('stderr')}${field('message')}`.trim()
+  const stdout = 'stdout' in cause && typeof cause.stdout === 'string' ? cause.stdout : ''
+  const stderr = 'stderr' in cause && typeof cause.stderr === 'string' ? cause.stderr : ''
+  const message = 'message' in cause && typeof cause.message === 'string' ? cause.message : ''
+  return `${stdout}${stderr}${message}`.trim()
 }

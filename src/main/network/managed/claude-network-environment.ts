@@ -1,4 +1,5 @@
-import { closeSync, constants, fstatSync, openSync, readSync, readdirSync } from 'node:fs'
+import { constants } from 'node:fs'
+import { open, readdir, type FileHandle } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
@@ -28,10 +29,10 @@ type ClaudeSettingsAudit = (
 ) => void
 
 /** Auth/account routing runs first, so network policy checks the configuration Claude will actually use. */
-export function managedClaudeEnvironment<T extends NodeJS.ProcessEnv>(
+export async function managedClaudeEnvironment<T extends NodeJS.ProcessEnv>(
   parent: T,
   launch: ClaudeNetworkLaunch = {}
-): T {
+): Promise<T> {
   const proxy = managedClaudeProxy()
   if (!proxy) {
     return parent
@@ -42,16 +43,16 @@ export function managedClaudeEnvironment<T extends NodeJS.ProcessEnv>(
     )
   }
   if (proxy.strict) {
-    assertClaudeSettingsUseProtectedProxy(parent, launch)
+    await assertClaudeSettingsUseProtectedProxy(parent, launch)
   }
   return managedProxyEnvironment(parent, proxy.endpoint)
 }
 
-export function assertClaudeSettingsUseProtectedProxy(
+export async function assertClaudeSettingsUseProtectedProxy(
   env: NodeJS.ProcessEnv,
   launch: ClaudeNetworkLaunch
-): void {
-  auditClaudeLaunchSettings(
+): Promise<void> {
+  await auditClaudeLaunchSettings(
     env,
     launch,
     (_settings, configuredEnv) => {
@@ -63,12 +64,12 @@ export function assertClaudeSettingsUseProtectedProxy(
   )
 }
 
-export function auditClaudeLaunchSettings(
+export async function auditClaudeLaunchSettings(
   env: NodeJS.ProcessEnv,
   launch: ClaudeNetworkLaunch,
   audit: ClaudeSettingsAudit,
   isOverrideKey?: (key: string) => boolean
-): void {
+): Promise<void> {
   const cwd = launch.cwd ?? process.cwd()
   const home = env.HOME || env.USERPROFILE || homedir()
   const configDir = resolve(cwd, env.CLAUDE_CONFIG_DIR || join(home, '.claude'))
@@ -91,14 +92,14 @@ export function auditClaudeLaunchSettings(
         ? '/etc/claude-code'
         : join(process.env.ProgramFiles || 'C:\\Program Files', 'ClaudeCode')
   paths.set(join(systemDir, 'managed-settings.json'), 'managed')
-  for (const path of managedSettingsFiles(join(systemDir, 'managed-settings.d'))) {
+  for (const path of await managedSettingsFiles(join(systemDir, 'managed-settings.d'))) {
     paths.set(path, 'managed')
   }
   for (const [path, source] of paths) {
-    checkSettings(readSettingsFile(path, true), audit, source)
+    checkSettings(await readSettingsFile(path, true), audit, source)
   }
   if (typeof launch.settings === 'string') {
-    checkSettingsArgument(launch.settings, cwd, audit)
+    await checkSettingsArgument(launch.settings, cwd, audit)
   } else {
     checkSettings(launch.settings, audit, 'flag')
   }
@@ -125,18 +126,18 @@ export function auditClaudeLaunchSettings(
       break
     }
     if (argument === '--settings' && args[index + 1]) {
-      checkSettingsArgument(args[index + 1]!, cwd, audit)
+      await checkSettingsArgument(args[index + 1]!, cwd, audit)
     }
     if (argument.startsWith('--settings=')) {
-      checkSettingsArgument(argument.slice('--settings='.length), cwd, audit)
+      await checkSettingsArgument(argument.slice('--settings='.length), cwd, audit)
     }
   }
 }
 
-function managedSettingsFiles(directory: string): string[] {
+async function managedSettingsFiles(directory: string): Promise<string[]> {
   let names: string[]
   try {
-    names = readdirSync(directory).filter((name) => name.endsWith('.json'))
+    names = (await readdir(directory)).filter((name) => name.endsWith('.json'))
   } catch (error) {
     if (errnoCodeOrUnknown(error) === 'ENOENT') {
       return []
@@ -149,24 +150,31 @@ function managedSettingsFiles(directory: string): string[] {
   return names.map((name) => join(directory, name))
 }
 
-function checkSettingsArgument(raw: string, cwd: string, audit: ClaudeSettingsAudit): void {
-  checkSettings(readClaudeLaunchSettings(raw, cwd), audit, 'flag')
+async function checkSettingsArgument(
+  raw: string,
+  cwd: string,
+  audit: ClaudeSettingsAudit
+): Promise<void> {
+  checkSettings(await readClaudeLaunchSettings(raw, cwd), audit, 'flag')
 }
 
-export function readClaudeLaunchSettings(raw: string, cwd: string): Record<string, unknown> {
+export async function readClaudeLaunchSettings(
+  raw: string,
+  cwd: string
+): Promise<Record<string, unknown>> {
   const settings = raw.trimStart().startsWith('{')
     ? parseSettings(raw)
-    : readSettingsFile(resolve(cwd, raw), false)
+    : await readSettingsFile(resolve(cwd, raw), false)
   if (!isSettingsObject(settings)) {
     throw settingsError()
   }
   return settings
 }
 
-function readSettingsFile(path: string, optional: boolean): unknown {
-  let descriptor: number
+async function readSettingsFile(path: string, optional: boolean): Promise<unknown> {
+  let descriptor: FileHandle
   try {
-    descriptor = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK)
+    descriptor = await open(path, constants.O_RDONLY | constants.O_NONBLOCK)
   } catch (error) {
     if (optional && errnoCodeOrUnknown(error) === 'ENOENT') {
       return undefined
@@ -174,18 +182,18 @@ function readSettingsFile(path: string, optional: boolean): unknown {
     throw settingsError()
   }
   try {
-    const info = fstatSync(descriptor)
+    const info = await descriptor.stat()
     if (!info.isFile() || info.size > MAX_SETTINGS_BYTES) {
       throw settingsError()
     }
     const buffer = Buffer.alloc(info.size + 1)
-    const size = readSync(descriptor, buffer, 0, buffer.length, 0)
+    const { bytesRead: size } = await descriptor.read(buffer, 0, buffer.length, 0)
     if (size !== info.size) {
       throw settingsError()
     }
     return parseSettings(buffer.toString('utf8', 0, size))
   } finally {
-    closeSync(descriptor)
+    await descriptor.close()
   }
 }
 

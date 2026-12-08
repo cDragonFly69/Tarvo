@@ -1,0 +1,107 @@
+[
+  {
+    "scenario": "merge-usage-only",
+    "baseline": {
+      "elapsedMs": {
+        "samples": 4,
+        "medianMs": 39.4,
+        "p95Ms": 40.1,
+        "minMs": 38.8,
+        "maxMs": 40.1
+      },
+      "parentPeakRssBytes": {
+        "samples": 4,
+        "medianMs": 268525568,
+        "p95Ms": 270712832,
+        "minMs": 266338304,
+        "maxMs": 270712832
+      }
+    },
+    "current": {
+      "elapsedMs": {
+        "samples": 4,
+        "medianMs": 41.2,
+        "p95Ms": 375.7,
+        "minMs": 39.6,
+        "maxMs": 375.7
+      },
+      "parentPeakRssBytes": {
+        "samples": 4,
+        "medianMs": 269950976,
+        "p95Ms": 270172160,
+        "minMs": 269565952,
+        "maxMs": 270172160
+      }
+    }
+  },
+  {
+    "scenario": "merge-retained",
+    "baseline": {
+      "elapsedMs": {
+        "samples": 4,
+        "medianMs": 168,
+        "p95Ms": 195.8,
+        "minMs": 138.2,
+        "maxMs": 195.8
+      },
+      "parentPeakRssBytes": {
+        "samples": 4,
+        "medianMs": 450240512,
+        "p95Ms": 450461696,
+        "minMs": 449921024,
+        "maxMs": 450461696
+      }
+    },
+    "current": {
+      "elapsedMs": {
+        "samples": 4,
+        "medianMs": 68.5,
+        "p95Ms": 70.1,
+        "minMs": 66,
+        "maxMs": 70.1
+      },
+      "parentPeakRssBytes": {
+        "samples": 4,
+        "medianMs": 423763968,
+        "p95Ms": 424345600,
+        "minMs": 422920192,
+        "maxMs": 424345600
+      }
+    }
+  },
+  {
+    "scenario": "report-window",
+    "baseline": {
+      "elapsedMs": {
+        "samples": 4,
+        "medianMs": 171.1,
+        "p95Ms": 172.1,
+        "minMs": 165.9,
+        "maxMs": 172.1
+      },
+      "parentPeakRssBytes": {
+        "samples": 4,
+        "medianMs": 404725760,
+        "p95Ms": 404815872,
+        "minMs": 404668416,
+        "maxMs": 404815872
+      }
+    },
+    "current": {
+      "elapsedMs": {
+        "samples": 4,
+        "medianMs": 126.4,
+        "p95Ms": 127,
+        "minMs": 125.3,
+        "maxMs": 127
+      },
+      "parentPeakRssBytes": {
+        "samples": 4,
+        "medianMs": 401072128,
+        "p95Ms": 401719296,
+        "minMs": 400310272,
+        "maxMs": 401719296
+      }
+    }
+  }
+]

@@ -1,0 +1,23 @@
+[
+  "src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts",
+  "src/main/codex/configuration/settings/codex-config-runtime-owned-values.ts",
+  "src/main/codex/configuration/settings/config-settings-promotion.ts",
+  "src/main/codex/hooks/installation/codex-hook-pass-worker.ts",
+  "src/main/codex/configuration/settings/codex-config-mirror-off-main.ts",
+  "src/main/codex-accounts/managed-homes/codex-config-mirror.ts",
+  "src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts",
+  "src/main/codex-accounts/runtime-home/routing/runtime-home-service-launch.ts",
+  "src/main/codex-accounts/runtime-home/routing/runtime-home-service-home-routing.ts",
+  "src/main/codex-accounts/runtime-home/legacy-host/legacy-shared-config-compatibility.ts",
+  "src/main/codex-accounts/runtime-home/runtime-home-service-state.ts",
+  "src/main/rate-limits/providers/codex/codex-rate-limit-wsl-home-gate.ts",
+  "src/main/codex-accounts/reset-credits/codex-reset-credit-coordinator.ts",
+  "src/main/startup/pty-startup/main-process-pty-startup.ts",
+  "src/main/codex/history/resume/codex-session-resume-launch-preparation.ts",
+  "src/main/codex/configuration/homes/codex-runtime-home-launch-preparation.ts",
+  "src/main/codex/hooks/installation/codex-hook-launch-preparation.ts",
+  "src/main/codex/hooks/installation/codex-hook-pass-off-main.ts",
+  "config/scripts/runtime-verification/codex-account/verify-config-worker.mjs",
+  "config/main-blocking-helper-baseline.txt",
+  "config/main-sync-fs-baseline.txt"
+]

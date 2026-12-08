@@ -1,0 +1,26 @@
+{
+  "modelSelectorFilesChecked": 65,
+  "modelSelectorFilesChangedSinceTaskStart": [
+    "src/renderer/src/components/native-chat/session/options/controls/use-antigravity-provider-sources.ts",
+    "src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPopover.tsx",
+    "src/renderer/src/components/native-chat/session/options/controls/use-native-chat-model-browser.ts"
+  ],
+  "modelSelectorWrittenByThisTask": false,
+  "scopeNote": "Other work in this shared working tree changed model-selector files during the task. This task did not write or revert them. UI primitive additions are opt-in variants; their defaults are preserved.",
+  "implementationFiles": {
+    "src/renderer/src/components/status-bar/usage/ProviderQuotaPopoverCard.tsx": "e0f9ab250c916cabbc99ac6baab84844fe9e50efa2f191a4c68b1e571cacebbb",
+    "src/renderer/src/components/status-bar/usage/ProviderQuotaMetricRows.tsx": "b88e5df6c91088ed6fa5867d7b4200f31c9a06bf2c5d5cb7e45def7ebc489203",
+    "src/renderer/src/components/status-bar/usage/ProviderQuotaAccountControls.tsx": "d4d7868eefba01cd1441de7a0d197c0bb655df116ae705cdc5bb49b064dd3f35",
+    "src/renderer/src/components/status-bar/usage/ProviderQuotaRingItem.tsx": "50e6834143b7862bd2e49f8a01c4b82c829f090518837320609c3bc3f18601a4",
+    "src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.tsx": "46dad80b117e537d7a4b78035cb0133adcabbb24b928ee582cdb53d24959ddc6",
+    "src/renderer/src/components/status-bar/usage/ProviderQuotaPopoverCard.fixture.tsx": "a4c1067cd4485134f785fc1db90659d104aaa5718996e9562accf71ab37b3142",
+    "src/renderer/src/components/status-bar/usage/provider-quota-card-groups.ts": "3393787ed61f2b503c946c20ef78afca12328ad727726b795858948367d0cf4e",
+    "src/renderer/src/components/ui/tabs.tsx": "580d957113427826c4e1df2043d1c249144b21b73015b65de7d7ddddbc7d8948",
+    "src/renderer/src/components/ui/select.tsx": "aa3a0fa9e28147e12f380d4246d4ee3f58ef2ddd4e71651234662d439b1471a9",
+    "src/renderer/src/components/ui/popover.tsx": "dafe663fc0c4061a278d217d1402dec37df907a163dbd242cff2a2769293c446",
+    "src/renderer/src/i18n/locales/en.json": "fc42b7644d69517dbf9e2cdfccf2b78f8753454323f78fdc97b31142dba4c86e",
+    "src/renderer/src/i18n/locales/zh.json": "ab72157ff821043589265b2c51331c4a75508e6416cdc2f47d2788c448caabb7"
+  },
+  "deletedFiles": ["src/renderer/src/components/status-bar/usage/ProviderQuotaMetricsGrid.tsx"],
+  "fixtureServiceCleaned": true
+}

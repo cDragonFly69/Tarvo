@@ -1,4 +1,3 @@
-/* oxlint-disable max-lines -- Keep structured session composer and transcript wiring together. */
 import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
 import {
   NativeChatCrewContext,
@@ -11,10 +10,8 @@ import { useRef } from 'react'
 import { structuredAgentSessionPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import { useStructuredChatLiveSession } from './session/structured/use-structured-chat-live-session'
 import { NativeChatStructuredPromptCard } from './prompts/NativeChatStructuredPromptCard'
+import { NativeChatStructuredHistoryPlaceholder } from './host-access/NativeChatStructuredHistoryPlaceholder'
 import { NativeChatComposer } from './composer/NativeChatComposer'
-import { NativeChatEmptyState } from './host-access/NativeChatEmptyState'
-import { NativeChatEmptyPane } from './host-access/NativeChatEmptyPane'
-import { NativeChatLoadingCue } from './host-access/NativeChatLoadingCue'
 import { NativeChatSubagentTranscripts } from './subagents/NativeChatSubagentTranscripts'
 import { NativeChatSubagentSheetLayer } from './subagents/NativeChatSubagentSheetLayer'
 import { useStructuredNativeChatSubagents } from './subagents/use-structured-native-chat-subagents'
@@ -40,6 +37,7 @@ import {
   useNativeChatSlackMirror
 } from './slack-mirror/native-chat-slack-mirror'
 import { useStructuredAgentSession } from './session/structured/use-structured-agent-session'
+import { useStructuredSessionFailureNotices } from './messages/notices/use-structured-session-failure-notices'
 import { useNativeChatImageRuntimeContext } from './media/images/native-chat-image-runtime-context'
 import { useStructuredNativeChatPaneCommands } from './pane/actions/use-structured-native-chat-pane-commands'
 import { useNativeChatSurface } from './use-native-chat-surface'
@@ -68,15 +66,11 @@ import { useNativeChatStructuredComposerTransport } from '@/components/native-ch
 import { NativeChatStructuredComposerTabStrips } from '@/components/native-chat/pane/actions/NativeChatStructuredComposerTabStrips'
 import { nativeChatPaneHeader } from '@/components/native-chat/pane/actions/NativeChatPaneHeader'
 import { NativeChatWorkerAutoCloseBanner } from '@/components/native-chat/worker-lifetime/NativeChatWorkerAutoCloseBanner'
-import { structuredAgentSessionReadFailureNotice } from '@/components/native-chat/messages/notices/structured-agent-session-read-failure-notice'
-import { useStructuredAgentSessionDeliveryNotices } from '@/components/native-chat/session/structured/delivery/use-structured-agent-session-delivery-notices'
-import { dispatchWasWithdrawn } from '../../../../shared/agent-session/requests/structured-agent-session-dispatch-rejection'
 import { useNativeChatHostOutage } from '@/components/native-chat/host-access/use-native-chat-host-outage'
 import { useNativeChatHostOutageNotice } from '@/components/native-chat/host-access/use-native-chat-host-outage-notice'
 import { useBotForWorkspace } from '@/components/bots/bot-workspace'
 import { BotServerOutageCard } from '@/components/bots/BotServerOutageCard'
 import { useNativeChatHostSendGate } from '@/components/native-chat/host-access/use-native-chat-host-send-gate'
-import { useStructuredAgentSessionStartFailureFacts } from '@/components/native-chat/messages/notices/use-structured-agent-session-start-failure-facts'
 import { pendingPromptsAllUnanswerableHere } from '../../../../shared/agent-session/requests/prompts/agent-session-approval-subject'
 import { NativeChatHostSetupContext } from '@/components/native-chat/host-access/native-chat-host-setup'
 import type { NativeChatComposerHandle } from './composer/native-chat-composer-types'
@@ -130,27 +124,13 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const submits = useSubmitReveal(controller, provisionalLaunch.retry, hostHeld, focusComposer)
   const workerApprovalParty = nativeChatWorkerApprovalParty(props)
   const promptResponse = useStructuredPromptResponseHold(submits.respond)
-  const needsFailureFacts =
-    submits.queuedMessages.cards.some((card) => card.state === 'returned') ||
-    controller.submissions.some(
-      (submission) => submission.dispatchState === 'rejected' && !dispatchWasWithdrawn(submission)
-    )
-  const startFailures = useStructuredAgentSessionStartFailureFacts(
-    controller.journalItems,
-    needsFailureFacts || props.agent === 'claude'
-  )
-  const deliveryNotices = useStructuredAgentSessionDeliveryNotices({
-    pending: controller.pending,
-    submissions: controller.submissions,
-    journalItems: controller.journalItems,
-    startFailures,
-    agentName: agentLabel
+  const { startFailures, deliveryNotices, readFailure } = useStructuredSessionFailureNotices({
+    controller,
+    submits,
+    agent: props.agent,
+    agentLabel,
+    hostOutage
   })
-  // A lost contact is the host notice's to say; the read adds only a refusal the host sent.
-  const readFailure =
-    controller.status === 'error' && !(hostOutage && !controller.readRefusal)
-      ? structuredAgentSessionReadFailureNotice(controller.readRefusal)
-      : null
   const viewState = selectNativeChatViewState(session, { readRetries: readFailure?.final !== true })
   const imageRuntimeContext = useNativeChatImageRuntimeContext(props.tabId)
   const handOff = useNativeChatHandOff({
@@ -276,16 +256,11 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   clearing={controller.contextClear.clearing && viewState.kind !== 'error'}
                   overlay={findBar}
                 >
-                  {viewState.kind === 'loading' || (viewState.kind === 'error' && !readFailure) ? (
-                    historyPhase !== 'unread' && <NativeChatLoadingCue />
-                  ) : viewState.kind === 'error' ? (
-                    <NativeChatEmptyState
-                      kind="error"
-                      retrying={!readFailure?.final}
-                      {...(readFailure?.named ? { headline: readFailure.text } : {})}
-                    />
-                  ) : viewState.kind === 'empty' ? (
-                    <NativeChatEmptyPane
+                  {viewState.kind !== 'ready' ? (
+                    <NativeChatStructuredHistoryPlaceholder
+                      state={viewState.kind}
+                      historyPhase={historyPhase}
+                      readFailure={readFailure}
                       slot={install.slot}
                       agent={props.agent}
                       tabId={props.tabId}

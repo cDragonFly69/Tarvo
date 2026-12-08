@@ -11,6 +11,8 @@ import type { NativeChatOptionPickerRequest } from './native-chat-option-picker-
 import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
 import { useNativeChatCcSwitch } from './use-native-chat-cc-switch'
 import { NativeChatSessionOptionPopover } from './NativeChatSessionOptionPopover'
+import { translate } from '@/i18n/i18n'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
 
 export type NativeChatSessionOptionPickersProps = {
   surface: SessionOptionsSurface | null
@@ -24,10 +26,16 @@ export type NativeChatSessionOptionPickersProps = {
   focusComposer?: () => void
 }
 
-function fallbackAgentModelDescriptor(agent: string): SessionOptionDescriptor {
+function fallbackAgentModelDescriptor(
+  agent: string,
+  t: Translate = translate
+): SessionOptionDescriptor {
   return {
     id: 'model',
-    label: 'Model',
+    label: t(
+      'auto.components.native.chat.session.options.controls.NativeChatSessionOptionPickers.6d8f2314d7',
+      'Model'
+    ),
     category: 'model',
     transport: 'agent-session',
     valueSource: 'unknown',
@@ -79,6 +87,7 @@ function NativeChatSessionOptionPickersInner({
   pickerRequest,
   focusComposer
 }: NativeChatSessionOptionPickersProps): React.JSX.Element | null {
+  const t = useTranslate()
   useUiLanguageRevision()
   const ccSwitch = useNativeChatCcSwitch(localSessionId, agent)
   const [pending, setPending] = useState<ReadonlyMap<string, PendingPick>>(() => new Map())
@@ -86,7 +95,7 @@ function NativeChatSessionOptionPickersInner({
   useEffect(() => pickerRequest?.consume(), [pickerRequest])
   const reportedModel =
     snapshot.find((descriptor) => descriptor.category === 'model') ??
-    (!hideWhenEmpty && agent ? fallbackAgentModelDescriptor(agent) : undefined)
+    (!hideWhenEmpty && agent ? fallbackAgentModelDescriptor(agent, t) : undefined)
   if (!surface || !reportedModel) {
     return null
   }

@@ -4,50 +4,50 @@ import {
   type ImageStudioJob,
   type StudioImageBytes
 } from '../../../shared/tavro-tools/image-studio-contract'
-import type SyncDatabase from '../../sqlite/sync-database'
+import type { ToolDatabasePort } from '../tavro-tool-database-protocol'
 import { contentSHA256 } from '../tavro-tool-files'
 import type { ImageRunResult } from './codex-image-run'
 
 const EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' } as const
 
-export class ImageStudioStore {
-  constructor(private readonly db: SyncDatabase) {
-    this.db.exec(`
+export const IMAGE_STUDIO_SCHEMA = `
       CREATE TABLE IF NOT EXISTS image_jobs (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, body TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS image_jobs_recent ON image_jobs (created_at DESC);
       CREATE TABLE IF NOT EXISTS image_files (
         job_id TEXT NOT NULL, id TEXT NOT NULL, content BLOB NOT NULL, PRIMARY KEY (job_id, id),
         FOREIGN KEY (job_id) REFERENCES image_jobs(id)
       );
-    `)
+    `
+
+export class ImageStudioStore {
+  constructor(private readonly db: ToolDatabasePort) {}
+
+  async list(): Promise<ImageStudioJob[]> {
+    return (
+      await this.db.all('SELECT body FROM image_jobs ORDER BY created_at DESC, id DESC LIMIT 100')
+    ).map((row) => imageStudioJobSchema.parse(JSON.parse(String(row.body))))
   }
 
-  list(): ImageStudioJob[] {
-    return this.db
-      .prepare('SELECT body FROM image_jobs ORDER BY created_at DESC, id DESC LIMIT 100')
-      .all()
-      .map((row) => imageStudioJobSchema.parse(JSON.parse(String(row.body))))
-  }
-
-  get(id: string): ImageStudioJob | undefined {
-    const row = this.db.prepare('SELECT body FROM image_jobs WHERE id = ?').get(id)
+  async get(id: string): Promise<ImageStudioJob | undefined> {
+    const row = await this.db.get('SELECT body FROM image_jobs WHERE id = ?', [id])
     return row ? imageStudioJobSchema.parse(JSON.parse(String(row.body))) : undefined
   }
 
-  save(job: ImageStudioJob): void {
-    this.db
-      .prepare(
-        `INSERT INTO image_jobs (id, created_at, body) VALUES (?, ?, ?)
-      ON CONFLICT(id) DO UPDATE SET body = excluded.body`
-      )
-      .run(job.id, job.createdAt, JSON.stringify(job))
+  async save(job: ImageStudioJob): Promise<void> {
+    await this.db.write([
+      {
+        sql: `INSERT INTO image_jobs (id, created_at, body) VALUES (?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET body = excluded.body`,
+        parameters: [job.id, job.createdAt, JSON.stringify(job)]
+      }
+    ])
   }
 
-  saveImage(
+  async saveImage(
     job: ImageStudioJob,
     image: Extract<ImageRunResult, { state: 'completed' }>,
     accountName: string
-  ): ImageStudioJob {
+  ): Promise<ImageStudioJob> {
     const { mime, bytes } = image
     const id = randomUUID()
     const next = {
@@ -64,29 +64,30 @@ export class ImageStudioStore {
         }
       ]
     }
-    this.db.exec('BEGIN IMMEDIATE')
-    try {
-      this.db
-        .prepare('INSERT INTO image_files (job_id, id, content) VALUES (?, ?, ?)')
-        .run(job.id, id, bytes)
-      this.save(next)
-      this.db.exec('COMMIT')
-      return next
-    } catch (error) {
-      this.db.exec('ROLLBACK')
-      throw error
-    }
+    await this.db.write([
+      {
+        sql: 'INSERT INTO image_files (job_id, id, content) VALUES (?, ?, ?)',
+        parameters: [job.id, id, bytes]
+      },
+      {
+        sql: 'UPDATE image_jobs SET body = ? WHERE id = ?',
+        parameters: [JSON.stringify(next), job.id],
+        requireChanges: 1
+      }
+    ])
+    return next
   }
 
-  file(jobId: string, imageId: string, revision: string): StudioImageBytes {
-    const image = this.get(jobId)?.images.find(
+  async file(jobId: string, imageId: string, revision: string): Promise<StudioImageBytes> {
+    const image = (await this.get(jobId))?.images.find(
       (entry) => entry.id === imageId && entry.sha256 === revision
     )
     const row =
       image &&
-      this.db
-        .prepare('SELECT content FROM image_files WHERE job_id = ? AND id = ?')
-        .get(jobId, imageId)
+      (await this.db.get('SELECT content FROM image_files WHERE job_id = ? AND id = ?', [
+        jobId,
+        imageId
+      ]))
     if (
       !image ||
       !(row?.content instanceof Uint8Array) ||
@@ -98,15 +99,10 @@ export class ImageStudioStore {
     return { mime: image.mime, bytes: row.content }
   }
 
-  removeJob(jobId: string): void {
-    this.db.exec('BEGIN IMMEDIATE')
-    try {
-      this.db.prepare('DELETE FROM image_files WHERE job_id = ?').run(jobId)
-      this.db.prepare('DELETE FROM image_jobs WHERE id = ?').run(jobId)
-      this.db.exec('COMMIT')
-    } catch (error) {
-      this.db.exec('ROLLBACK')
-      throw error
-    }
+  async removeJob(jobId: string): Promise<void> {
+    await this.db.write([
+      { sql: 'DELETE FROM image_files WHERE job_id = ?', parameters: [jobId] },
+      { sql: 'DELETE FROM image_jobs WHERE id = ?', parameters: [jobId] }
+    ])
   }
 }

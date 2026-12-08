@@ -1,0 +1,27 @@
+    Checking bitflags v2.13.2
+    Checking libc v0.2.191
+    Checking cfg-if v1.0.5
+    Checking serde_json v1.0.157
+    Checking fastrand v2.5.0
+    Checking once_cell v1.21.4
+    Checking rusqlite v0.37.0
+    Checking errno v0.3.15
+    Checking getrandom v0.4.3
+    Checking rustix v1.1.6
+    Checking tavro-history v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-history)
+error: called `unwrap` on `kept_index` after checking its variant with `is_some`
+   --> crates/tavro-history/src/pi_branch.rs:114:29
+    |
+111 |         let kept_id: Option<String> = if legacy && kept_index.is_some() {
+    |                                                    -------------------- the check is happening here
+...
+114 |                 .query_row([kept_index.unwrap()], |row| row.get(0))
+    |                             ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: try using `if let` or `match`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unnecessary_unwrap
+    = note: `-D clippy::unnecessary-unwrap` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unnecessary_unwrap)]`
+
+error: could not compile `tavro-history` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

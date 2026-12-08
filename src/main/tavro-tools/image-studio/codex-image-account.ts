@@ -3,7 +3,8 @@ import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { processEnvWithoutAgentSession } from '../../../shared/agent-launch/startup/parent-agent-session-env'
 import type { ImageStudioAccount } from '../../../shared/tavro-tools/image-studio-contract'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { resolveCodexCommandForSpawn, withCliRuntimeOnPath } from '../../codex-cli/command'
+import { resolveCodexCommandForSpawn } from '../../codex-cli/command'
+import { withCliRuntimeOnPathAsync } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import {
   openCodexAppServerConnection,
   type CodexAppServerLaunch
@@ -64,7 +65,10 @@ export async function prepareStudioCodexLaunch(
   const command = await resolveCodexCommandForSpawn()
   const env = Object.fromEntries(
     Object.entries(
-      withCliRuntimeOnPath(command, { ...processEnvWithoutAgentSession(), CODEX_HOME: home })
+      await withCliRuntimeOnPathAsync(command, {
+        ...processEnvWithoutAgentSession(),
+        CODEX_HOME: home
+      })
     ).filter((entry): entry is [string, string] => entry[1] !== undefined)
   )
   return {

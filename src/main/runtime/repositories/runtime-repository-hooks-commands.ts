@@ -9,9 +9,12 @@ import { readFile } from 'node:fs/promises'
 import type { WorkspaceHookOwner } from '../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { TavroHooks } from '../../../shared/workspace-setup/tavro-yaml-hook-types'
-import { getEffectiveHooks, loadHooks } from '../../workspace-hooks/hooks'
+import { loadHooks } from '../../workspace-hooks/hooks'
 import { inspectWorkspaceHooks } from '../../workspace-hooks/workspace-hook-inspection'
-import { getEffectiveSetupRunPolicy } from '../../workspace-hooks/effective-hook-config'
+import {
+  getEffectiveHooksFromConfig,
+  getEffectiveSetupRunPolicy
+} from '../../workspace-hooks/effective-hook-config'
 import { resolveHookCommandSourcePolicy } from '../../../shared/workspace-setup/hooks/hook-command-source-policy'
 import {
   getSetupConfig,
@@ -52,16 +55,17 @@ export class RuntimeRepositoryHooksCommands<TRepo extends WorkspaceHookOwner = R
         source: null
       }
     }
-    const yamlPath = getTavroYamlPath(repo.path)
+    const yamlPath = await getTavroYamlPath(repo.path)
     const hasFile = yamlPath !== null
-    const hooks = getEffectiveHooks(repo)
+    const yamlHooks = await loadHooks(repo.path)
+    const hooks = getEffectiveHooksFromConfig(repo, yamlHooks)
     // A create's setup prompt shows the project YAML of the ref it checks out; unreadable falls back to the checkout.
     const created = options.createSource
       ? await this.deps.readCreateSourceHooks(repo, options.createSource)
       : undefined
     const sharedHooks = created
       ? created.hooks
-      : scopeHooksToRepoKind(repo, hasFile ? loadHooks(repo.path) : null)
+      : scopeHooksToRepoKind(repo, hasFile ? yamlHooks : null)
     const setupConfig = getSetupConfig(repo, sharedHooks)
     return {
       hasHooksFile: hasFile,

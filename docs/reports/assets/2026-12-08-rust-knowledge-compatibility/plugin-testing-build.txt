@@ -1,0 +1,4 @@
+wrote resources/plugins/declarative/tavro-runtime.mjs
+wrote resources/plugins/declarative/tavro-testing.mjs
+wrote resources/plugins/declarative/tavro-test-hooks.mjs
+wrote resources/plugins/declarative/tavro-test-register.mjs

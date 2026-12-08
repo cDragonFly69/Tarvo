@@ -1,6 +1,9 @@
 // .tavro/issue-command is local; tavro.yaml supplies the tracked project default.
-import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync, renameSync } from 'node:fs'
+import { readFile, mkdir, writeFile, rm, rename } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
+import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
+import { fileIdentityKey } from '../filesystem/file-identity-key'
 import { loadHooks } from './hooks'
 import type { GitRuntimeOptions } from '../git/command-runner/git-runtime-options'
 import { checkIgnoredPaths } from '../git/source-control/ignores/check-ignored-paths'
@@ -16,13 +19,14 @@ type IssueCommandGitOptions = GitRuntimeOptions | (() => GitRuntimeOptions)
 const TAVRO_DIR = '.tavro'
 const LEGACY_TAVRO_DIR = '.orca'
 const ISSUE_COMMAND_FILENAME = 'issue-command'
+const issueCommandOperations = new Map<string, Promise<void>>()
 
 export function getIssueCommandFilePath(repoPath: string): string {
   return join(repoPath, TAVRO_DIR, ISSUE_COMMAND_FILENAME)
 }
 
-export function getSharedIssueCommand(repoPath: string): string | null {
-  return loadHooks(repoPath)?.issueCommand?.trim() || null
+export async function getSharedIssueCommand(repoPath: string): Promise<string | null> {
+  return (await loadHooks(repoPath))?.issueCommand?.trim() || null
 }
 
 export type ResolvedIssueCommand = {
@@ -35,33 +39,19 @@ export type ResolvedIssueCommand = {
   localUntracked?: true
 }
 
-export function readIssueCommand(repoPath: string): ResolvedIssueCommand {
+export function readIssueCommand(repoPath: string): Promise<ResolvedIssueCommand> {
+  return runKeyedSerializedOperation(issueCommandOperations, fileIdentityKey(repoPath), () =>
+    readIssueCommandState(repoPath)
+  )
+}
+
+async function readIssueCommandState(repoPath: string): Promise<ResolvedIssueCommand> {
   const filePath = getIssueCommandFilePath(repoPath)
   const legacyFilePath = getLegacyIssueCommandFilePath(repoPath)
-  const currentExists = existsSync(filePath)
-  const legacyExists = existsSync(legacyFilePath)
-  if (currentExists && legacyExists) {
-    const current = readFileSync(filePath, 'utf-8').trim()
-    const legacy = readFileSync(legacyFilePath, 'utf-8').trim()
-    if (current !== legacy) {
-      throw new Error(
-        `Both ${filePath} and legacy ${legacyFilePath} exist with different contents. Keep one local issue command.`
-      )
-    }
-  }
-  const localFilePath = currentExists ? filePath : legacyExists ? legacyFilePath : filePath
-  let localContent: string | null = null
-
-  if (currentExists || legacyExists) {
-    try {
-      const content = readFileSync(localFilePath, 'utf-8').trim()
-      localContent = content || null
-    } catch {
-      localContent = null
-    }
-  }
-
-  const sharedContent = getSharedIssueCommand(repoPath)
+  const { current, legacy } = await readLocalIssueCommands(repoPath)
+  const localFilePath = current !== null ? filePath : legacy !== null ? legacyFilePath : filePath
+  const localContent = (current ?? legacy)?.trim() || null
+  const sharedContent = await getSharedIssueCommand(repoPath)
   const effectiveContent = localContent ?? sharedContent
 
   return {
@@ -71,6 +61,32 @@ export function readIssueCommand(repoPath: string): ResolvedIssueCommand {
     localFilePath,
     source: localContent ? 'local' : sharedContent ? 'shared' : 'none'
   }
+}
+
+async function readOptionalTextFile(path: string): Promise<string | null> {
+  try {
+    return await readFile(path, 'utf8')
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return null
+    }
+    throw error
+  }
+}
+
+async function readLocalIssueCommands(repoPath: string) {
+  const filePath = getIssueCommandFilePath(repoPath)
+  const legacyPath = getLegacyIssueCommandFilePath(repoPath)
+  const [current, legacy] = await Promise.all([
+    readOptionalTextFile(filePath),
+    readOptionalTextFile(legacyPath)
+  ])
+  if (current !== null && legacy !== null && current.trim() !== legacy.trim()) {
+    throw new Error(
+      `Both ${filePath} and legacy ${legacyPath} exist with different contents. Keep one local issue command.`
+    )
+  }
+  return { current, legacy }
 }
 
 /**
@@ -86,7 +102,7 @@ export async function readIssueCommandUnlessWslStopped(
     return await guardWslUncPathAccess(
       repoPath,
       async () => {
-        const result = readIssueCommand(repoPath)
+        const result = await readIssueCommand(repoPath)
         // Only launches gate on trust, so Settings renders skip the Git spawn.
         if (
           result.source === 'local' &&
@@ -150,52 +166,54 @@ function gitWslDistro(gitOptions: IssueCommandGitOptions): string | undefined {
 }
 
 /** Empty content removes the local override so the shared project command applies. */
-export async function writeIssueCommand(
+export function writeIssueCommand(
   repoPath: string,
   content: string,
   options: IssueCommandGitOptions = {}
+): Promise<void> {
+  return runKeyedSerializedOperation(issueCommandOperations, fileIdentityKey(repoPath), () =>
+    writeIssueCommandState(repoPath, content, options)
+  )
+}
+
+async function writeIssueCommandState(
+  repoPath: string,
+  content: string,
+  options: IssueCommandGitOptions
 ): Promise<void> {
   const filePath = getIssueCommandFilePath(repoPath)
   const trimmed = content.trim()
 
   try {
     const legacyPath = getLegacyIssueCommandFilePath(repoPath)
-    const hasCurrent = existsSync(filePath)
-    const hasLegacy = existsSync(legacyPath)
+    const { current, legacy } = await readLocalIssueCommands(repoPath)
+    const hasCurrent = current !== null
+    const hasLegacy = legacy !== null
     if (hasCurrent && hasLegacy) {
-      readIssueCommand(repoPath)
       if (!(await isIssueCommandUntracked(repoPath, options, LEGACY_TAVRO_DIR))) {
         throw new Error(`Refusing to replace tracked legacy issue command ${legacyPath}.`)
       }
-      rmSync(legacyPath)
+      await rm(legacyPath)
     } else if (!hasCurrent && hasLegacy) {
       if (!(await isIssueCommandUntracked(repoPath, options, LEGACY_TAVRO_DIR))) {
         throw new Error(`Refusing to move tracked legacy issue command ${legacyPath}.`)
       }
       const tavroDir = join(repoPath, TAVRO_DIR)
-      mkdirSync(tavroDir, { recursive: true })
-      renameSync(legacyPath, filePath)
+      await mkdir(tavroDir, { recursive: true })
+      await rename(legacyPath, filePath)
     }
 
     if (!trimmed) {
-      rmSync(filePath, { force: true })
-      if (existsSync(legacyPath)) {
-        if (!(await isIssueCommandUntracked(repoPath, options, LEGACY_TAVRO_DIR))) {
-          throw new Error(`Refusing to remove tracked legacy issue command ${legacyPath}.`)
-        }
-        rmSync(legacyPath)
-      }
+      await rm(filePath, { force: true })
       return
     }
 
     const tavroDir = join(repoPath, TAVRO_DIR)
-    if (!existsSync(tavroDir)) {
-      mkdirSync(tavroDir, { recursive: true })
-    }
+    await mkdir(tavroDir, { recursive: true })
     if (!(await isIssueCommandIgnoredByGit(repoPath, options))) {
-      ensureTavroDirIgnored(repoPath)
+      await ensureTavroDirIgnored(repoPath)
     }
-    writeFileSync(filePath, `${trimmed}\n`, 'utf-8')
+    await writeFile(filePath, `${trimmed}\n`, 'utf-8')
   } catch (err) {
     console.error('[hooks] Failed to write issue command:', err)
     throw err
@@ -244,19 +262,15 @@ async function isIssueCommandIgnoredByGit(
   }
 }
 
-function ensureTavroDirIgnored(repoPath: string): void {
+async function ensureTavroDirIgnored(repoPath: string): Promise<void> {
   const gitignorePath = join(repoPath, '.gitignore')
   try {
-    if (existsSync(gitignorePath)) {
-      const content = readFileSync(gitignorePath, 'utf-8')
-      if (/^\.tavro\/?$/m.test(content)) {
-        return
-      }
-      const separator = content.endsWith('\n') ? '' : '\n'
-      writeFileSync(gitignorePath, `${content}${separator}.tavro\n`, 'utf-8')
-    } else {
-      writeFileSync(gitignorePath, '.tavro\n', 'utf-8')
+    const content = (await readOptionalTextFile(gitignorePath)) ?? ''
+    if (/^\.tavro\/?$/m.test(content)) {
+      return
     }
+    const separator = !content || content.endsWith('\n') ? '' : '\n'
+    await writeFile(gitignorePath, `${content}${separator}.tavro\n`, 'utf-8')
   } catch {
     console.warn('[hooks] Could not update .gitignore to exclude .tavro')
   }

@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-08",
+  "capturedAt": "2026-12-08T13:38:00.637760+00:00",
+  "head": "4a2272d478fb2c17203dcc7d359fdafb8f7e33ea",
+  "branch": "tavro-main",
+  "sourceSha256": {
+    "src/cli/agents/agent-hooks.ts": "4f82b29301e982aee4a58446379c2a644414382de9e176e5ebd490bf41f229ed",
+    "src/cli/profiles/profile-state-recovery-admission.test.ts": "d8e62cca2f5928f31f71b78e0e14beb39ee62e2e46ce805d457ed9de8b4aefd0",
+    "src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.test.ts": "91097d45f7b7fd67169a5d28422419971a5e5132afae08b8ad9be0876d85052c",
+    "src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts": "6f667f9a2d0e9338bf7db706d076ccd098b29fdde3ca46deb97db09eecd1c0b3",
+    "src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts": "bd805e878476dc74fa604388d8adbb6fe54f850dee8c9708b3fe8d2edd637596",
+    "src/main/persistence/profile-state/legacy-json/profile-state-migration-steps.ts": "96a0960886f32b5989d1098134156a0ff8cf6b1c96d0c85a86aa354bd38eb210",
+    "src/main/persistence/profile-state/offline-access/profile-state-active-location.test.ts": "aa4398c59ead66c3ab1ecf3d9a9afd6d23679beb0a602aa503554a5de1394a12",
+    "src/main/persistence/profile-state/offline-access/profile-state-active-location.ts": "89eedeb7a6c26fbdc1f1a4b5cbe9ffb0345da926d0b4b2cc07fbfe4f67af613c",
+    "src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts": "af738f9c489f4337033f0dff8f251e85ed8899b75edd19ab1153486253a7914a",
+    "src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts": "8ccd1862cda274f861178d4117aa9f0c1970e1867404c5f5c5c2952fe433891d",
+    "src/main/persistence/profile-state/recovery/profile-state-recovery-required.ts": "caa14dbecb961dae75f1df137246f8a56693ee30891c6345f7f22b83639b3125",
+    "src/main/persistence/profile-state/startup/profile-state-startup-recovery-dialog.ts": "0b9e0ac557f08648561daa2a74df6790b327478b524deee0c7e83262d741dd0f",
+    "src/main/startup/main-process-ready-foundation.ts": "c443917d97f4b46300c202b41dd7b6dd72460b7700e98c89c3a77e9cf8e51c4f",
+    "src/main/tavro-profiles/profile-index-store.test.ts": "acda7a68f24a68ed6987dce1b4fec140399e9f38f789a2063af9175f4ad50fbd",
+    "src/main/tavro-profiles/profile-index-store.ts": "c21b87f5c0f035d42ed3956b5a55517e4facca471642af60a5db75f3d64b53f4",
+    "src/main/tavro-profiles/storage/profile-legacy-state-import.ts": "2f176c947cc95e802598a98e3f1f7167d73806b74497ed8e2b01cd0d78390924",
+    "src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts": "6c423c78ed3589aa9142c14fa3dbf68d9ba56fc61aad81c8d76a890af02fdb7b",
+    "src/main/tavrod/profile-state/serve-profile-ssh-targets.ts": "31165e09e80bda2f9b609c85399f4f85e08f2d0d50b1313d91cd3651b0ce3ac4",
+    "src/main/tavrod/profile-state/tavrod-profile-state-startup.ts": "bb5d26e86e13d6f9b42bdb425a448ee7370e33a90fb33a7167c36b860ab11649",
+    "src/main/windows/windows-directory-acl.ts": "729b718109fa9b0b1db113756c5943b5ab4308ff7471bbf7dc425166421ad3ee"
+  },
+  "dependencySha256": {
+    "src/shared/secure-storage/windows-security-addon.ts": "73e62347556830bd7df30ddf59376ff0f7878b1728524c5b1de2efe1bbfc4566",
+    "src/shared/file-write/windows-retry-file-operations.ts": "e138b7f6675289a74c56b7835264a1368f9fd81d692ba4ed08467bf4d5c22033",
+    "src/main/filesystem/durable-file-write.ts": "d7aeab1409f7dc8605aceafbcc6ecf8f428129bb4805b53842c8ea44ab03f422",
+    "src/main/filesystem/permission-errors.ts": "083da8764b7d6cde9e682a101be527dbb2efe8cfea1a225aeee42d7ca9e913f3",
+    "src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts": "342abc817bdd6dffdc4b2abd47a6ca8b3348ec07550bb795de4eadb352c02dd1",
+    "src/main/persistence/profile-state/database/profile-state-authority-marker.ts": "be036b9bcb34417d31ec04e2f6c0550a0d2f13aabc6529608813abe8f3822b31",
+    "src/main/persistence/profile-state/backup/profile-state-backup-path.ts": "d4900df176868d549d14fdce2afc197e2522009f99971ac6746b56e99b446317"
+  },
+  "beforeSources": {
+    "src/cli/agents/agent-hooks.ts": {
+      "source": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-before/src/cli/agents/agent-hooks.ts.txt",
+      "sha256": "5ffb28d6b4cc22233ad4266ea037bc4de58769e14198e159a5fec00b34d05bb7"
+    },
+    "src/cli/profiles/profile-state-recovery-admission.test.ts": {
+      "source": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-before/src/cli/profiles/profile-state-recovery-admission.test.ts.txt",
+      "sha256": "37aed94afbccb8aad5b2eb1a7ef20bcac68a6728f925e9cbb663c8f3e9906176"
+    },
+    "src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.test.ts": {
+      "source": "4a2272d478fb2c17203dcc7d359fdafb8f7e33ea:src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.test.ts",
+      "sha256": "76bf0e4be08fef6dc44c7a0864d6e7a6a5d2026132b2117f9868d68d3c5bb70b"
+    },
+    "src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts": {
+      "source": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-before/src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts.txt",
+      "sha256": "3f5cef654cd5189e8c02998af5ff4ee8db419e502f76b5f5167695daa3c75f7f"
+    },
+    "src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts": {
+      "source": "new file in this batch",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/main/persistence/profile-state/legacy-json/profile-state-migration-steps.ts": {
+      "source": "new file in this batch",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/main/persistence/profile-state/offline-access/profile-state-active-location.test.ts": {
+      "source": "new file in this batch",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/main/persistence/profile-state/offline-access/profile-state-active-location.ts": {
+      "source": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-before/src/main/persistence/profile-state/offline-access/profile-state-active-location.ts.txt",
+      "sha256": "33bbc1b58404b17f38bd389233fc6520bfe3c4aebeb598bac212f4fe6e1b3a04"
+    },
+    "src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts": {
+      "source": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-before/src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts.txt",
+      "sha256": "48e60d827ea1beb631d3d8e77a336fce3a844caab94c8bee7a7bb6eebcbb9d36"
+    },
+    "src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts": {
+      "source": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-before/src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts.txt",
+      "sha256": "f8137ff2babe69df1e099bea6bb9fe3edd7fa628dc1f37426fdb95a7a5b628ba"
+    },
+    "src/main/persistence/profile-state/recovery/profile-state-recovery-required.ts": {
+      "source": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-before/src/main/persistence/profile-state/recovery/profile-state-recovery-required.ts.txt",
+      "sha256": "61399eba6f23f0881bd498b23501010cb46a8445f872eafe7f67592b52918482"
+    },
+    "src/main/persistence/profile-state/startup/profile-state-startup-recovery-dialog.ts": {
+      "source": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-before/src/main/persistence/profile-state/startup/profile-state-startup-recovery-dialog.ts.txt",
+      "sha256": "090070b55374b3e103a65ebf411a51112e8eeab4f435e3896e4c42a49414b84d"
+    },
+    "src/main/startup/main-process-ready-foundation.ts": {
+      "source": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-before/src/main/startup/main-process-ready-foundation.ts.txt",
+      "sha256": "9607c849d0e31edb83d5f5791c1d860ecf185eb9edec5f632cf66d15c72afb0b"
+    },
+    "src/main/tavro-profiles/profile-index-store.test.ts": {
+      "source": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-before/src/main/tavro-profiles/profile-index-store.test.ts.txt",
+      "sha256": "7279bcc100814a2ad26b8608d13728e4aaceb0fb793f1c6edb98080529f5a4c7"
+    },
+    "src/main/tavro-profiles/profile-index-store.ts": {
+      "source": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-before/src/main/tavro-profiles/profile-index-store.ts.txt",
+      "sha256": "ea67a4cda07e1fdd78340589cc22c49a28edead9eb02726141439450f4fe441c"
+    },
+    "src/main/tavro-profiles/storage/profile-legacy-state-import.ts": {
+      "source": "4a2272d478fb2c17203dcc7d359fdafb8f7e33ea:src/main/tavro-profiles/storage/profile-legacy-state-import.ts",
+      "sha256": "df961c4ca78f4caa3822882e742fdfff447633ddcc1b3d2d6f8f933b906fb69e"
+    },
+    "src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts": {
+      "source": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-before/src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts.txt",
+      "sha256": "6676bdb0e4977bec536aee087204d4be3cdfebe7c11dd04a35466934884d3488"
+    },
+    "src/main/tavrod/profile-state/serve-profile-ssh-targets.ts": {
+      "source": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-before/src/main/tavrod/profile-state/serve-profile-ssh-targets.ts.txt",
+      "sha256": "7346e76bffee17d3d68d7faae3991e35d18348c059deb5d162d8bb1fbf7892b0"
+    },
+    "src/main/tavrod/profile-state/tavrod-profile-state-startup.ts": {
+      "source": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-before/src/main/tavrod/profile-state/tavrod-profile-state-startup.ts.txt",
+      "sha256": "7f398539bcc2566836b26e5fd3b56ae66517ccff0df48952462789cd5a52bf16"
+    },
+    "src/main/windows/windows-directory-acl.ts": {
+      "source": "4a2272d478fb2c17203dcc7d359fdafb8f7e33ea:src/main/windows/windows-directory-acl.ts",
+      "sha256": "daaeb998c4554dfd7aebf1071ded066f3b809d2ea171614ccd351acb7f1f3cdc"
+    }
+  },
+  "snapshotNote": "Final batch sources. Prior foundation/network edits were already in the frozen workspace and are preserved. Supplemental initially clean sources use HEAD; the diff covers discovery plus async migration, not all repository changes.",
+  "tests": {
+    "files": 7,
+    "passed": 62,
+    "exitCode": 0,
+    "log": "profile-migration-async-acl-tests.txt"
+  },
+  "checks": {
+    "typeAwareLint": {
+      "exitCode": 0,
+      "log": "profile-migration-async-acl-lint.txt"
+    },
+    "format": {
+      "exitCode": 0,
+      "log": "profile-migration-async-format-final.txt"
+    },
+    "typecheckNodeBeforeFinalAclCall": {
+      "exitCode": 0,
+      "log": "profile-migration-async-types-node-final.txt"
+    },
+    "typecheckCliBeforeFinalAclCall": {
+      "exitCode": 0,
+      "log": "profile-migration-async-types-cli-final.txt"
+    },
+    "counts": "profile-migration-async-counts-final.json"
+  },
+  "fullGateRerun": false,
+  "sharedBaselinesChangedByThisBatch": false,
+  "limitations": [
+    "The identity index and explicit recovery/read adapters remain synchronous.",
+    "Runtime guard tests cover macOS synthetic files, not Windows ACL execution or Windows/Linux packaging.",
+    "Windows addon cold require/native SID resolution still exists; using the existing async loader removes the synchronous filesystem path-validation fallback.",
+    "Final integrated product build and all five typecheck scopes are owned by the coordinating chat."
+  ]
+}

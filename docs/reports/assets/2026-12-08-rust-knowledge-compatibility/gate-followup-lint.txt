@@ -1,0 +1,2 @@
+docs/reports/assets/2026-12-08-rust-knowledge-compatibility/plugin-zod-switch-check.mjs:34:4: error unicorn(prefer-number-properties): Use `Number.NaN` instead of the global `NaN` help: Replace it with `Number.NaN`
+config/scripts/plugin-build/declarative-runtime/build-plugin-declarative-runtime.mjs:70:9: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.

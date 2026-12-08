@@ -7,6 +7,7 @@ mod legacy;
 mod query;
 mod redaction;
 mod store;
+mod yaml_header;
 
 pub use card::{content_sha256, parse_knowledge_card, render_knowledge_card};
 pub use contract::*;

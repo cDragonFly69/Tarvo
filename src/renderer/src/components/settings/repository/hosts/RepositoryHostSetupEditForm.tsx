@@ -51,14 +51,14 @@ export function RepositoryHostSetupEditForm({
       return
     }
     setIsPickingFolder(true)
-    try {
+    return (async () => {
       const picked = await window.api.repos.pickFolder()
       if (picked) {
         setPathValue(picked)
       }
-    } finally {
+    })().finally(() => {
       setIsPickingFolder(false)
-    }
+    })
   }
 
   const handleSubmit = async (): Promise<void> => {
@@ -73,7 +73,7 @@ export function RepositoryHostSetupEditForm({
       updates.path = trimmedPath
     }
     setIsSaving(true)
-    try {
+    return (async () => {
       const result = await onSave({
         setupId: setup.id,
         hostId: setup.hostId,
@@ -82,9 +82,9 @@ export function RepositoryHostSetupEditForm({
       if (result) {
         onClose()
       }
-    } finally {
+    })().finally(() => {
       setIsSaving(false)
-    }
+    })
   }
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {

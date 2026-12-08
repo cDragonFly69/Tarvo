@@ -6,12 +6,15 @@ const base = {
   commit: '0123456789012345678901234567890123456789',
   contentHash: 'a'.repeat(64),
   execution: 'data',
-  minimumTavro: '1.2.3'
+  minimumOrca: '1.2.3'
 }
 
 describe('legacy marketplace engine floors', () => {
-  it('maps minimumTavro to the current release type', () => {
+  it('maps minimumOrca to the current release type', () => {
     expect(pluginCatalogReleaseReadSchema.parse(base)).toMatchObject({ minimumTavro: '1.2.3' })
+    expect(pluginCatalogReleaseReadSchema.parse({ ...base, minimumTavro: '1.2.3' })).toMatchObject({
+      minimumTavro: '1.2.3'
+    })
   })
 
   it('rejects conflicting current and legacy release floors', () => {

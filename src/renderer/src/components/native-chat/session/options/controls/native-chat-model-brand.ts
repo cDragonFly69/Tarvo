@@ -117,12 +117,15 @@ export function nativeChatModelBrand(model?: string, label?: string): NativeChat
   return 'other'
 }
 
-export function clientModelBrand(app: CcSwitchApp | 'antigravity'): NativeChatModelBrand {
+export function clientModelBrand(app: CcSwitchApp | 'antigravity' | 'dsh'): NativeChatModelBrand {
   if (app === 'claude') {
     return 'anthropic'
   }
   if (app === 'antigravity') {
     return 'google'
+  }
+  if (app === 'dsh') {
+    return 'deepseek'
   }
   return 'openai'
 }
@@ -140,6 +143,9 @@ export function agentModelBrand(agent?: string): NativeChatModelBrand {
   }
   if (normalized === 'antigravity' || normalized === 'gemini') {
     return 'google'
+  }
+  if (normalized === 'dsh') {
+    return 'deepseek'
   }
   if (normalized === 'grok') {
     return 'xai'

@@ -1,0 +1,10 @@
+{
+  "markerOwnershipBackToBaseline": true,
+  "configCoreOnlyOffMain": true,
+  "asyncEntryHasNoBlockingHelpers": true,
+  "usageSpawnNoBlockingFs": true,
+  "usageSpawnNoBlockingHelpers": true,
+  "mirrorDependenciesOnlyOffMain": true,
+  "config/main-blocking-helper-baseline.txt": true,
+  "config/main-sync-fs-baseline.txt": true
+}

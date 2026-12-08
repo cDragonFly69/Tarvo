@@ -1,0 +1,23 @@
+node:internal/child_process:1191
+    result.error = new ErrnoException(result.error, 'spawnSync ' + options.file);
+                   ^
+
+Error: spawnSync /Users/dragonfly/codeproject/Tavro/native/tavro-rust/target/release/tavro-rust EPIPE
+    at Object.spawnSync (node:internal/child_process:1191:20)
+    at spawnSync (node:child_process:929:24)
+    at /Users/dragonfly/codeproject/Tavro/src/packages/process-host/dist/native-process-spawn.js:160:101
+    at launch (/Users/dragonfly/codeproject/Tavro/src/packages/process-host/dist/native-process-spawn.js:103:20)
+    at runNativeSync (/Users/dragonfly/codeproject/Tavro/src/packages/process-host/dist/native-process-spawn.js:120:18)
+    at spawnNativeProcessSync (/Users/dragonfly/codeproject/Tavro/src/packages/process-host/dist/native-process-spawn.js:160:12)
+    at runResolvedProcessSync (/Users/dragonfly/codeproject/Tavro/src/packages/process-host/dist/run-process-sync.js:14:70)
+    at runProcessSync (/Users/dragonfly/codeproject/Tavro/src/packages/process-host/dist/run-process-sync.js:11:12)
+    at file:///Users/dragonfly/codeproject/Tavro/config/scripts/performance/rust-runtime/claude-rollup-profile.mjs:82:20
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  errno: -32,
+  code: 'EPIPE',
+  syscall: 'spawnSync /Users/dragonfly/codeproject/Tavro/native/tavro-rust/target/release/tavro-rust',
+  path: '/Users/dragonfly/codeproject/Tavro/native/tavro-rust/target/release/tavro-rust',
+  spawnargs: [ 'claude-rollups', '--merge', '--locale=en-US' ]
+}
+
+Node.js v24.22.3

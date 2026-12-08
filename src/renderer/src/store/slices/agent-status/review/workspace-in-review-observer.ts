@@ -34,7 +34,7 @@ function hasActiveAgentsInWorktree(
   worktreeId: string,
   ignorePaneKey?: string
 ): boolean {
-  for (const [paneKey, entry] of Object.entries(state.agentStatusByPaneKey)) {
+  for (const [paneKey, entry] of state.agentStatusByPaneKey.entries()) {
     if (paneKey === ignorePaneKey || !entry || !ACTIVE_AGENT_STATES.has(entry.state)) {
       continue
     }
@@ -155,8 +155,8 @@ export function installWorkspaceInReviewObserver(store: StoreObserverHost): void
     if (state.agentStatusByPaneKey === previous.agentStatusByPaneKey) {
       return
     }
-    for (const [paneKey, nextEntry] of Object.entries(state.agentStatusByPaneKey)) {
-      const prevEntry = previous.agentStatusByPaneKey[paneKey]
+    for (const [paneKey, nextEntry] of state.agentStatusByPaneKey.entries()) {
+      const prevEntry = previous.agentStatusByPaneKey.get(paneKey)
       if (
         !nextEntry ||
         prevEntry?.state !== 'working' ||

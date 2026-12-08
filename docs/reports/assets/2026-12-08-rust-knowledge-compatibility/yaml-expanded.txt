@@ -1,0 +1,98 @@
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 3, column 8:
+
+title: !custom hello
+       ^^^^^^^
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 3, column 8:
+
+title: !custom hello
+       ^^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 3, column 8:
+
+title: !custom 123
+       ^^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 3, column 8:
+
+title: !custom 123
+       ^^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 4, column 7:
+
+tags: !custom [one, two]
+      ^^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 4, column 7:
+
+tags: !custom [one, two]
+      ^^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 1, column 1:
+
+!custom
+^^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 1, column 1:
+
+!custom
+^^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: tag:example.test,2026:title at line 3, column 8:
+
+title: !<tag:example.test,2026:title> hello
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: tag:example.test,2026:title at line 3, column 8:
+
+title: !<tag:example.test,2026:title> hello
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: 12}
+        ^^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: 12}
+        ^^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 4, column 7:
+
+tags: !custom ["中文", "😀"]
+      ^^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 4, column 7:
+
+tags: !custom ["中文", "😀"]
+      ^^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+        ^^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !inner at line 12, column 25:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+                        ^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 12, column 9:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+        ^^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !inner at line 12, column 25:
+
+vendor: !custom {value: !inner 012, text: ! 123}
+                        ^^^^^^
+
+(node:83722) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !custom at line 3, column 1:
+
+type: note
+!custom type: project
+^^^^^^^
+
+{"passed":true,"cases":58}

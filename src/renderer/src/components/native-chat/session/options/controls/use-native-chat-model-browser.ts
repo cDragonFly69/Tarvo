@@ -101,7 +101,7 @@ export function useNativeChatModelBrowser(
   )
   const currentBrand = nativeChatModelBrand(currentModel)
   const catalogApp: CcSwitchApp | undefined =
-    selectedClient === 'antigravity' ? undefined : selectedClient
+    selectedClient === 'antigravity' || selectedClient === 'dsh' ? undefined : selectedClient
   const catalog = useOfficialModelCatalog(
     catalogApp,
     browse?.brand ??
@@ -181,28 +181,40 @@ export function useNativeChatModelBrowser(
   ) => {
     if (target.app === 'antigravity') {
       if (currentClient === 'antigravity') {
-        await antigravityCatalog.selectAccount(target.providerId)
         setBrowse(null)
+        void antigravityCatalog.selectAccount(target.providerId).catch(() => undefined)
         return true
       }
       setBrowse({ ...target, brand: 'google' })
       return false
     }
-    if (target.app === control.app && currentModel && control.selection?.canChange) {
+    if (target.app === 'dsh') {
+      if (currentClient === 'dsh') {
+        setBrowse(null)
+        return true
+      }
+      setBrowse({ ...target, brand: 'deepseek' })
+      return false
+    }
+    if (target.app === control.app && control.selection?.canChange) {
       const provider = control.providers.find((entry) => entry.id === target.providerId)
-      // When switching to a provider whose configured catalog excludes the current model (e.g. Codex -> Gemini), pick its configured model.
+      // When switching to a provider whose configured catalog excludes the current model (or when no model is picked yet), pick its configured model.
       const nextModel =
-        provider &&
-        provider.models.length > 0 &&
-        !provider.models.some((entry) => entry.id === currentModel)
-          ? (provider.models.find((entry) => entry.configured)?.id ?? provider.models[0].id)
+        provider && provider.models.length > 0
+          ? currentModel && provider.models.some((entry) => entry.id === currentModel)
+            ? currentModel
+            : (provider.models.find((entry) => entry.configured)?.id ?? provider.models[0]?.id)
           : currentModel
-      await control.select(
-        provider ? routeFor(nextModel, provider, target.app) : null,
-        provider ? undefined : nextModel
-      )
-      setBrowse(null)
-      return true
+      if (nextModel) {
+        setBrowse(null)
+        void control
+          .select(
+            provider ? routeFor(nextModel, provider, target.app) : null,
+            provider ? undefined : nextModel
+          )
+          .catch(() => undefined)
+        return true
+      }
     }
     setBrowse(target)
     return false
@@ -210,13 +222,19 @@ export function useNativeChatModelBrowser(
   const startSelectedChat = async (
     value: string,
     supplier: CcSwitchProvider | undefined,
-    routeFor: (model: string, provider: CcSwitchProvider, app: CcSwitchApp) => CcSwitchRoute,
+    routeFor: (
+      model: string,
+      provider: CcSwitchProvider,
+      app: CcSwitchApp,
+      requestedEffort?: string
+    ) => CcSwitchRoute,
     effort?: string
   ) => {
     if (!selectedClient) {
       return
     }
     const isAgy = selectedClient === 'antigravity'
+    const isDirectClient = isAgy || selectedClient === 'dsh'
     const agyId = isAgy
       ? antigravityAccountIdFromProviderId(
           supplier?.id ?? browse?.providerId ?? antigravityCatalog.activeProviderId
@@ -224,7 +242,7 @@ export function useNativeChatModelBrowser(
       : undefined
     await control.startChat(
       selectedClient,
-      supplier && !isAgy ? routeFor(value, supplier, selectedClient) : null,
+      supplier && !isDirectClient ? routeFor(value, supplier, selectedClient, effort) : null,
       value,
       agyId,
       effort
@@ -239,11 +257,13 @@ export function useNativeChatModelBrowser(
   const providers =
     selectedClient === 'antigravity'
       ? antigravityCatalog.providers
-      : selectedClient === 'codex' && needsCodexCatalog
-        ? codexCatalog.providers
-        : selectedClient === control.app
-          ? control.providers
-          : alternateCatalog.providers
+      : selectedClient === 'dsh'
+        ? []
+        : selectedClient === 'codex' && needsCodexCatalog
+          ? codexCatalog.providers
+          : selectedClient === control.app
+            ? control.providers
+            : alternateCatalog.providers
   return {
     browse,
     setBrowse,

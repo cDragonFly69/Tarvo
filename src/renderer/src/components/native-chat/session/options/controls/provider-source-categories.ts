@@ -141,7 +141,9 @@ export function buildProviderSourceCategories(
 
   for (const client of clients) {
     const extraGoogleCcs = client.app === 'antigravity' ? googleCcsCount : 0
-    const count = (client.showNative ? 1 : 0) + client.providers.length + extraGoogleCcs
+    const extraDeepSeekCcs = client.app === 'dsh' ? (ccsBrandCounts.get('deepseek') ?? 0) : 0
+    const count =
+      (client.showNative ? 1 : 0) + client.providers.length + extraGoogleCcs + extraDeepSeekCcs
     if (count > 0) {
       categories.push({
         id: client.app,
@@ -230,6 +232,21 @@ export function filterClientGroupsForCategory(
       (provider) => detectCcsProviderBrand(provider) === 'google'
     )
     return [...nativeGroups, ...ccsGoogleGroups]
+  }
+
+  if (categoryId === 'dsh') {
+    const nativeGroups = clients
+      .filter((client) => client.app === 'dsh')
+      .map((client) => ({
+        ...client,
+        providers: sortProvidersAccountsFirst(client.providers)
+      }))
+      .filter((client) => client.showNative || client.providers.length > 0)
+    const ccsDeepSeekGroups = deduplicateSharedCcsGroups(
+      clients.filter((client) => client.app !== 'dsh'),
+      (provider) => detectCcsProviderBrand(provider) === 'deepseek'
+    )
+    return [...nativeGroups, ...ccsDeepSeekGroups]
   }
 
   if (categoryId === 'codex' || categoryId === 'claude') {

@@ -1,0 +1,19 @@
+{
+  "src/main/claude-usage/transcript-record-parser.ts": "docs/reports/assets/2026-12-08-claude-rust-parser/baseline-sources/transcript-record-parser.ts.txt",
+  "src/main/claude-usage/rust-claude-records.ts": "new file",
+  "src/main/claude-usage/claude-rust-records.test.ts": "new file",
+  "src/main/usage/rollups/rust-usage-process.ts": "new file",
+  "src/main/usage/rollups/rust-usage-aggregation.ts": "docs/reports/assets/2026-12-08-claude-rust-parser/baseline-sources/rust-usage-aggregation.ts.txt",
+  "src/main/usage/source-input/jsonl/jsonl-line-offsets.ts": "docs/reports/assets/2026-12-08-claude-rust-parser/baseline-sources/jsonl-line-offsets.ts.txt",
+  "native/tavro-rust/crates/tavro-cli/src/main.rs": "HEAD",
+  "native/tavro-rust/crates/tavro-usage/src/lib.rs": "HEAD",
+  "native/tavro-rust/crates/tavro-usage/src/codex_json.rs": "new file",
+  "native/tavro-rust/crates/tavro-usage/src/claude_json.rs": "new file",
+  "native/tavro-rust/crates/tavro-usage/src/claude_record.rs": "new file",
+  "native/tavro-rust/crates/tavro-usage/src/claude_record_input.rs": "new file",
+  "native/tavro-rust/crates/tavro-usage/tests/claude_records.rs": "new file",
+  "native/tavro-rust/crates/tavro-usage/tests/fixtures/claude-records.json": "new file",
+  "config/scripts/performance/rust-runtime/claude-record-bundle.mjs": "new file",
+  "config/scripts/performance/rust-runtime/claude-record-benchmark.mjs": "new file",
+  "config/scripts/performance/rust-runtime/capture-claude-parser-fixtures.mjs": "new file"
+}

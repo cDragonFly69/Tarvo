@@ -1,0 +1,533 @@
+{
+  "platform": "darwin",
+  "cases": [
+    {
+      "format": "workspace",
+      "name": "unicode-forward",
+      "accepted": true,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        }
+      ]
+    },
+    {
+      "format": "workspace",
+      "name": "unicode-backslash",
+      "accepted": true,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        }
+      ]
+    },
+    {
+      "format": "workspace",
+      "name": "unicode-normalization",
+      "accepted": true,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        }
+      ]
+    },
+    {
+      "format": "workspace",
+      "name": "space-and-url-chars",
+      "accepted": true,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        }
+      ]
+    },
+    {
+      "format": "workspace",
+      "name": "parent-traversal",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        }
+      ]
+    },
+    {
+      "format": "workspace",
+      "name": "backslash-traversal",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        }
+      ]
+    },
+    {
+      "format": "workspace",
+      "name": "dot-component",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        }
+      ]
+    },
+    {
+      "format": "workspace",
+      "name": "empty-component",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        }
+      ]
+    },
+    {
+      "format": "workspace",
+      "name": "absolute-path",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        }
+      ]
+    },
+    {
+      "format": "workspace",
+      "name": "missing-file",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "ENOENT: no such file or directory, realpath '/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-knowledge-compatibility-mfvCwS/path-cases/workspace/missing-file/knowledge/local/absent.md'"
+        },
+        {
+          "status": "rejected",
+          "error": "文件操作失败：No such file or directory (os error 2)"
+        }
+      ]
+    },
+    {
+      "format": "workspace",
+      "name": "directory-file",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "doc_preview_path_unauthorized"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径或生成时间无法核实：授权路径必须由真实目录和普通文件组成。"
+        }
+      ]
+    },
+    {
+      "format": "workspace",
+      "name": "source-checksum",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "知识原始来源与 SHA-256 不一致。"
+        },
+        {
+          "status": "rejected",
+          "error": "知识原始来源与 SHA-256 不一致。"
+        }
+      ]
+    },
+    {
+      "format": "workspace",
+      "name": "inside-file-link",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "文件路径或生成时间无法核实。"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径或生成时间无法核实：授权路径必须由真实目录和普通文件组成。"
+        }
+      ]
+    },
+    {
+      "format": "workspace",
+      "name": "inside-directory-link",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "文件路径或生成时间无法核实。"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径或生成时间无法核实：授权路径必须由真实目录和普通文件组成。"
+        }
+      ]
+    },
+    {
+      "format": "workspace",
+      "name": "outside-file-link",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "doc_preview_path_unauthorized"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径或生成时间无法核实：授权路径必须由真实目录和普通文件组成。"
+        }
+      ]
+    },
+    {
+      "format": "index",
+      "name": "unicode-forward",
+      "accepted": true,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        }
+      ]
+    },
+    {
+      "format": "index",
+      "name": "unicode-backslash",
+      "accepted": true,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        }
+      ]
+    },
+    {
+      "format": "index",
+      "name": "unicode-normalization",
+      "accepted": true,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        }
+      ]
+    },
+    {
+      "format": "index",
+      "name": "space-and-url-chars",
+      "accepted": true,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "imported": 2,
+            "alreadyPresent": 0
+          }
+        }
+      ]
+    },
+    {
+      "format": "index",
+      "name": "parent-traversal",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        }
+      ]
+    },
+    {
+      "format": "index",
+      "name": "backslash-traversal",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        }
+      ]
+    },
+    {
+      "format": "index",
+      "name": "dot-component",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        }
+      ]
+    },
+    {
+      "format": "index",
+      "name": "empty-component",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        }
+      ]
+    },
+    {
+      "format": "index",
+      "name": "absolute-path",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径超出授权目录。"
+        }
+      ]
+    },
+    {
+      "format": "index",
+      "name": "missing-file",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "ENOENT: no such file or directory, realpath '/private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-knowledge-compatibility-mfvCwS/path-cases/index/missing-file/knowledge/local/absent.md'"
+        },
+        {
+          "status": "rejected",
+          "error": "文件操作失败：No such file or directory (os error 2)"
+        }
+      ]
+    },
+    {
+      "format": "index",
+      "name": "directory-file",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "doc_preview_path_unauthorized"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径或生成时间无法核实：授权路径必须由真实目录和普通文件组成。"
+        }
+      ]
+    },
+    {
+      "format": "index",
+      "name": "source-checksum",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "知识原始来源与 SHA-256 不一致。"
+        },
+        {
+          "status": "rejected",
+          "error": "知识原始来源与 SHA-256 不一致。"
+        }
+      ]
+    },
+    {
+      "format": "index",
+      "name": "inside-file-link",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "文件路径或生成时间无法核实。"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径或生成时间无法核实：授权路径必须由真实目录和普通文件组成。"
+        }
+      ]
+    },
+    {
+      "format": "index",
+      "name": "inside-directory-link",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "文件路径或生成时间无法核实。"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径或生成时间无法核实：授权路径必须由真实目录和普通文件组成。"
+        }
+      ]
+    },
+    {
+      "format": "index",
+      "name": "outside-file-link",
+      "accepted": false,
+      "passed": true,
+      "outcomes": [
+        {
+          "status": "rejected",
+          "error": "doc_preview_path_unauthorized"
+        },
+        {
+          "status": "rejected",
+          "error": "文件路径或生成时间无法核实：授权路径必须由真实目录和普通文件组成。"
+        }
+      ]
+    }
+  ]
+}

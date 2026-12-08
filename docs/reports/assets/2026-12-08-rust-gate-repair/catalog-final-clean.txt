@@ -1,0 +1,22 @@
+Verified 28637 localization key references against en.json.
+src/renderer/src/i18n/en-runtime-required.json covers en.json: 3038 of 26184 English entries must ship in the boot bundle.
+de.json coverage: 22565/26184 translated, 3619 missing.
+Verified 22565 existing de.json entries.
+es.json coverage: 22567/26184 translated, 3617 missing.
+Verified 23024 existing es.json entries.
+fr.json coverage: 21528/26184 translated, 4656 missing.
+Verified 21962 existing fr.json entries.
+ja.json coverage: 22199/26184 translated, 3985 missing.
+Verified 22199 existing ja.json entries.
+ko.json coverage: 22885/26184 translated, 3299 missing.
+Verified 22885 existing ko.json entries.
+pt.json coverage: 22567/26184 translated, 3617 missing.
+Verified 23024 existing pt.json entries.
+ru.json coverage: 21063/26184 translated, 5121 missing.
+Verified 21925 existing ru.json entries.
+tr.json coverage: 24956/26184 translated, 1228 missing.
+Verified 24956 existing tr.json entries.
+zh-Hant.json coverage: 22351/26184 translated, 3833 missing.
+Verified 22351 existing zh-Hant.json entries.
+zh.json coverage: 25687/26184 translated, 497 missing.
+Verified 25687 existing zh.json entries.

@@ -1,0 +1,131 @@
+import { assertRustClaudeDaily, assertRustClaudeRollups } from './rust-claude-projection-output'
+import type { ClaudeReportRollups } from './rust-claude-rollups'
+
+function tuple(value: unknown, length: number): unknown[] {
+  if (!Array.isArray(value) || value.length !== length) {
+    throw new Error('Invalid Rust Claude rollup tuple.')
+  }
+  return value
+}
+
+function rows(value: unknown): unknown[] {
+  if (!Array.isArray(value)) {
+    throw new Error('Invalid Rust Claude rollup rows.')
+  }
+  return value
+}
+
+function tokens(value: unknown) {
+  const [inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, cacheWrite1hTokens] = tuple(
+    value,
+    5
+  )
+  return { inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, cacheWrite1hTokens }
+}
+
+function longContext(value: unknown) {
+  return value === null ? {} : { longContext: tokens(value) }
+}
+
+function location(value: unknown) {
+  const [locationKey, projectLabel, repoId, worktreeId, turnCount, counts, long] = tuple(value, 7)
+  return {
+    locationKey,
+    projectLabel,
+    repoId,
+    worktreeId,
+    turnCount,
+    ...tokens(counts),
+    ...longContext(long)
+  }
+}
+
+function session(value: unknown) {
+  const [
+    sessionId,
+    firstTimestamp,
+    lastTimestamp,
+    model,
+    lastCwd,
+    lastGitBranch,
+    primaryWorktreeId,
+    primaryRepoId,
+    turnCount,
+    counts,
+    locations
+  ] = tuple(value, 11)
+  const [
+    totalInputTokens,
+    totalOutputTokens,
+    totalCacheReadTokens,
+    totalCacheWriteTokens,
+    totalCacheWrite1hTokens
+  ] = tuple(counts, 5)
+  return {
+    sessionId,
+    firstTimestamp,
+    lastTimestamp,
+    model,
+    lastCwd,
+    lastGitBranch,
+    primaryWorktreeId,
+    primaryRepoId,
+    turnCount,
+    totalInputTokens,
+    totalOutputTokens,
+    totalCacheReadTokens,
+    totalCacheWriteTokens,
+    totalCacheWrite1hTokens,
+    locationBreakdown: rows(locations).map(location)
+  }
+}
+
+function daily(value: unknown) {
+  return rows(value).map((row) => {
+    const [
+      day,
+      model,
+      projectKey,
+      projectLabel,
+      repoId,
+      worktreeId,
+      turnCount,
+      zeroCacheReadTurnCount,
+      counts,
+      long
+    ] = tuple(row, 10)
+    return {
+      day,
+      model,
+      projectKey,
+      projectLabel,
+      repoId,
+      worktreeId,
+      turnCount,
+      zeroCacheReadTurnCount,
+      ...tokens(counts),
+      ...longContext(long)
+    }
+  })
+}
+
+export function decodeRustClaudeRollups(raw: string): ClaudeReportRollups {
+  const value: unknown = JSON.parse(raw)
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    !('sessions' in value) ||
+    !('dailyAggregates' in value) ||
+    !('hourlyAggregates' in value)
+  ) {
+    throw new Error('Invalid Rust Claude rollup response.')
+  }
+  const result = {
+    sessions: rows(value.sessions).map(session),
+    dailyAggregates: daily(value.dailyAggregates)
+  }
+  assertRustClaudeRollups(result)
+  const hourlyAggregates = daily(value.hourlyAggregates)
+  assertRustClaudeDaily(hourlyAggregates)
+  return { ...result, hourlyAggregates }
+}

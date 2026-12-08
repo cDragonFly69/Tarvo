@@ -1,0 +1,63 @@
+{
+  "output": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-codex-rust-parser/benchmark-final.json",
+  "summary": [
+    {
+      "scenario": "usage-only",
+      "baseline": {
+        "samples": 8,
+        "medianMs": 497.3,
+        "p95Ms": 542.9,
+        "minMs": 486.4,
+        "maxMs": 542.9,
+        "parentPeakRssBytes": {
+          "median": 276152320,
+          "p95": 277250048,
+          "min": 274972672,
+          "max": 277250048
+        }
+      },
+      "current": {
+        "samples": 8,
+        "medianMs": 526,
+        "p95Ms": 593.1,
+        "minMs": 511.3,
+        "maxMs": 593.1,
+        "parentPeakRssBytes": {
+          "median": 301645824,
+          "p95": 311508992,
+          "min": 297009152,
+          "max": 311508992
+        }
+      }
+    },
+    {
+      "scenario": "transcript-text",
+      "baseline": {
+        "samples": 8,
+        "medianMs": 870.1,
+        "p95Ms": 885.7,
+        "minMs": 858.7,
+        "maxMs": 885.7,
+        "parentPeakRssBytes": {
+          "median": 306454528,
+          "p95": 313950208,
+          "min": 301383680,
+          "max": 313950208
+        }
+      },
+      "current": {
+        "samples": 8,
+        "medianMs": 973.2,
+        "p95Ms": 1000.9,
+        "minMs": 950,
+        "maxMs": 1000.9,
+        "parentPeakRssBytes": {
+          "median": 294772736,
+          "p95": 313999360,
+          "min": 285966336,
+          "max": 313999360
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1778 @@
+--- before/src/renderer/src/components/status-bar/usage/ProviderQuotaPopoverCard.tsx
++++ after/src/renderer/src/components/status-bar/usage/ProviderQuotaPopoverCard.tsx
+@@ -1,406 +1,175 @@
+ import React, { useState } from 'react'
+-import { ChevronDown, ChevronRight, RefreshCw } from 'lucide-react'
++import { ChevronRight, RefreshCw, X } from 'lucide-react'
++import { Button } from '@/components/ui/button'
++import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+ import { cn } from '@/lib/class-names'
+-import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
+-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
++import { useTranslate } from '@/i18n/use-translate'
+ import { recomputeOn } from '@/lib/recompute-on'
+ import {
+   getProviderDisplayName,
+-  getUsageWindowSections,
+-  hasUsageData
++  getUsageWindowSections
+ } from '../../../../../shared/agent-usage/display/usage-provider-windows'
+-import { getProviderUsageStatusLabel } from '../../../../../shared/agent-usage/status-copy/usage-error-copy'
+ import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+ import {
+   countAvailableQuotaAccounts,
+   hasAnySettledQuotaAccount,
+   type ProviderQuotaAccountEntry
+ } from './provider-quota-ring-accounts'
++import { selectRecommendedSwitchAccountId } from './provider-quota-card-groups'
++import { ProviderQuotaMetricRows } from './ProviderQuotaMetricRows'
+ import {
+-  buildAccountGroupSummaries,
+-  formatAccountIdentity,
+-  selectRecommendedSwitchAccountId
+-} from './provider-quota-card-groups'
+-import { ProviderQuotaMetricsGrid } from './ProviderQuotaMetricsGrid'
++  ProviderQuotaAccountPicker,
++  ProviderQuotaBackupAccount
++} from './ProviderQuotaAccountControls'
+ import { formatTimeAgo, ProviderIcon } from './provider-usage-panel'
+-import type { UsageHealthTone } from './usage-health-tone'
+-import { formatPlanLabel } from './usage-roster-formatting'
+ import { useResetCountdownClock } from './useResetCountdownClock'
+-import { formatResetsInCaption } from './usage-reset-caption'
+-
+-const SUMMARY_TONE_CLASS: Record<UsageHealthTone, string> = {
+-  healthy: 'text-emerald-600 dark:text-emerald-400',
+-  warning: 'text-amber-600 dark:text-amber-400',
+-  urgent: 'text-red-600 dark:text-red-400'
+-}
+-
+-function planBadgeClass(label: string): string {
+-  const lower = label.toLowerCase()
+-  if (lower.includes('ultra') || lower.includes('max')) {
+-    return 'border-purple-500/30 bg-purple-500/12 text-purple-700 dark:text-purple-300'
+-  }
+-  if (lower.includes('pro') || lower.includes('plus') || lower.includes('team')) {
+-    return 'border-sky-500/30 bg-sky-500/12 text-sky-700 dark:text-sky-300'
+-  }
+-  return 'border-border/80 bg-secondary/80 text-muted-foreground'
+-}
+-
+-function PlanBadge({ label }: { label: string }): React.JSX.Element {
+-  return (
+-    <span
+-      className={cn(
+-        'inline-flex shrink-0 items-center rounded-full border px-1.5 py-px text-[9.5px] font-semibold leading-tight tracking-[0.01em]',
+-        planBadgeClass(label)
+-      )}
+-    >
+-      {label}
+-    </span>
+-  )
+-}
+-
+-function compactResetText(caption: string | null): string | null {
+-  if (!caption) {
+-    return null
+-  }
+-  return caption
+-    .replace(/后重置$/, '')
+-    .replace(/^Resets in\s+/i, '')
+-    .replace(/\s+/g, '')
+-}
+-
+-function groupDotClass(label: string): string {
+-  const lower = label.toLowerCase()
+-  if (lower.includes('gemini')) {
+-    return 'bg-sky-500 dark:bg-sky-400'
+-  }
+-  if (lower.includes('claude') || lower.includes('gpt')) {
+-    return 'bg-amber-500 dark:bg-amber-400'
+-  }
+-  return 'bg-muted-foreground/60'
+-}
+-
+-function InactiveAccountRow({
+-  account,
+-  providerId,
+-  recommended,
+-  expanded,
+-  now,
+-  onToggle,
+-  onSwitch
+-}: {
+-  account: ProviderQuotaAccountEntry
+-  providerId: ProviderRateLimits['provider']
+-  recommended: boolean
+-  expanded: boolean
+-  now: number
+-  onToggle: () => void
+-  onSwitch?: (provider: ProviderRateLimits['provider'], accountId: string) => void
+-}): React.JSX.Element {
+-  const t = useTranslate()
+-  const intlLocale = useIntlLocale()
+-  const identity = formatAccountIdentity(account, account.id)
+-  const plan = formatPlanLabel(account.planType ?? account.rateLimits.planType, providerId)
+-  const summaries = hasUsageData(account.rateLimits)
+-    ? buildAccountGroupSummaries(account.rateLimits, t)
+-    : []
+-
+-  return (
+-    <div
+-      className={cn(
+-        'transition-colors',
+-        recommended && 'border-l-2 border-l-emerald-500 bg-emerald-500/[0.04]'
+-      )}
+-    >
+-      <div
+-        role="button"
+-        tabIndex={0}
+-        aria-expanded={expanded}
+-        onClick={onToggle}
+-        onKeyDown={(event) => {
+-          if (event.key === 'Enter' || event.key === ' ') {
+-            event.preventDefault()
+-            onToggle()
+-          }
+-        }}
+-        className={cn(
+-          'cursor-pointer space-y-1.5 py-2.5 pr-3.5 outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+-          recommended ? 'pl-3' : 'pl-3.5'
+-        )}
+-      >
+-        <div className="flex items-center gap-2">
+-          <TavroProfileAvatar
+-            name={identity.label}
+-            avatarUrl={account.avatarUrl}
+-            className={cn('size-6 shrink-0 text-[11px] font-semibold', identity.avatarClass)}
+-          />
+-          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+-            <span
+-              title={identity.label}
+-              className="truncate text-[12px] font-medium text-foreground"
+-            >
+-              {identity.label}
+-            </span>
+-            {plan ? <PlanBadge label={plan} /> : null}
+-          </div>
+-
+-          <div className="flex shrink-0 items-center gap-1">
+-            {account.canSwitch && onSwitch ? (
+-              <button
+-                type="button"
+-                onClick={(event) => {
+-                  event.stopPropagation()
+-                  onSwitch(providerId, account.id)
+-                }}
+-                className={cn(
+-                  'cursor-pointer rounded-md px-2 py-0.5 text-3xs font-medium transition-colors',
+-                  recommended
+-                    ? 'bg-foreground text-background hover:opacity-90'
+-                    : 'border border-border/80 bg-background text-foreground/85 hover:bg-accent'
+-                )}
+-              >
+-                {recommended
+-                  ? t('modelRoute.recommendedSwitchShort', '推荐')
+-                  : t('modelRoute.switchAccount', '切换')}
+-              </button>
+-            ) : null}
+-            {expanded ? (
+-              <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
+-            ) : (
+-              <ChevronRight aria-hidden className="size-3.5 text-muted-foreground/70" />
+-            )}
+-          </div>
+-        </div>
+-
+-        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 pl-8 text-3xs leading-tight tabular-nums">
+-          {summaries.length > 0 ? (
+-            summaries.map((item) => {
+-              const reset =
+-                item.remainingPercent < 100
+-                  ? compactResetText(formatResetsInCaption(item.resetsAt, now, intlLocale, t))
+-                  : null
+-              return (
+-                <span
+-                  key={item.id}
+-                  title={item.fullLabel}
+-                  className="inline-flex items-center gap-1 whitespace-nowrap"
+-                >
+-                  <span
+-                    aria-hidden
+-                    className={cn('size-1.5 rounded-full', groupDotClass(item.shortLabel))}
+-                  />
+-                  <span className="text-muted-foreground">{item.shortLabel}</span>
+-                  <span className={cn('font-semibold', SUMMARY_TONE_CLASS[item.tone])}>
+-                    {item.remainingPercent}%
+-                  </span>
+-                  {reset ? <span className="text-muted-foreground/80">· {reset}</span> : null}
+-                </span>
+-              )
+-            })
+-          ) : account.rateLimits.status === 'fetching' ? (
+-            <span className="text-3xs text-muted-foreground">
+-              {t('t3Providers.refreshing', '正在刷新…')}
+-            </span>
+-          ) : (
+-            <span className="text-3xs text-muted-foreground">
+-              {getProviderUsageStatusLabel(account.rateLimits, t)}
+-            </span>
+-          )}
+-        </div>
+-      </div>
+-
+-      <div
+-        className={cn(
+-          'grid transition-[grid-template-rows] duration-180 ease-out',
+-          expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+-        )}
+-      >
+-        <div className="min-h-0 overflow-hidden">
+-          {expanded ? (
+-            <div className="border-t border-border/50 bg-muted/20 px-3.5 py-2.5">
+-              <ProviderQuotaMetricsGrid limits={account.rateLimits} now={now} />
+-            </div>
+-          ) : null}
+-        </div>
+-      </div>
+-    </div>
+-  )
+-}
+ 
+ export function ProviderQuotaPopoverCard({
+   provider,
+   accounts,
+   isRefreshing,
++  isSwitchingAccount = false,
+   onRefresh,
++  onClose,
+   onManageProvider,
+   onSwitchAccount
+ }: {
+   provider: ProviderRateLimits
+   accounts: readonly ProviderQuotaAccountEntry[]
+   isRefreshing: boolean
++  isSwitchingAccount?: boolean
+   onRefresh?: () => void
++  onClose?: () => void
+   onManageProvider?: (provider: ProviderRateLimits['provider']) => void
+   onSwitchAccount?: (provider: ProviderRateLimits['provider'], accountId: string) => void
+ }): React.JSX.Element {
+   const t = useTranslate()
+-  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(() => new Set())
+-
+-  const resetTimes = accounts.flatMap((account) =>
+-    getUsageWindowSections(account.rateLimits).map((section) => section.window?.resetsAt)
++  const [viewedAccountId, setViewedAccountId] = useState<string | null>(null)
++  const activeAccount = accounts.find((account) => account.isActive) ?? accounts[0]
++  const viewedAccount = accounts.find((account) => account.id === viewedAccountId) ?? activeAccount
++  const limits = viewedAccount?.rateLimits ?? provider
++  const now = useResetCountdownClock(
++    getUsageWindowSections(limits).map((section) => section.window?.resetsAt)
+   )
+-  const now = useResetCountdownClock(resetTimes)
+-
+   const name = getProviderDisplayName(provider.provider)
+-  const activeAccount = accounts.find((account) => account.isActive) ?? accounts[0]
+-  const otherAccounts = accounts.filter((account) => account !== activeAccount)
+-  const hasMultipleAccounts = accounts.length > 1
+-  const availableAccountsCount = countAvailableQuotaAccounts(accounts)
+-  const showAvailableCount = hasMultipleAccounts && hasAnySettledQuotaAccount(accounts)
+-  const recommendedId = selectRecommendedSwitchAccountId(accounts)
+-
+-  const latestUpdatedAt = Math.max(
+-    provider.updatedAt,
+-    ...accounts.map((account) => account.rateLimits.updatedAt)
++  const availableCount = countAvailableQuotaAccounts(accounts)
++  const showAvailableCount = accounts.length > 1 && hasAnySettledQuotaAccount(accounts)
++  const recommendedId = selectRecommendedSwitchAccountId(
++    accounts.filter((account) => account.isActive || account.rateLimits.status === 'ok')
+   )
++  const backupAccount =
++    viewedAccount && !viewedAccount.isActive
++      ? viewedAccount
++      : (accounts.find((account) => account.id === recommendedId) ??
++        accounts.find((account) => !account.isActive && account.canSwitch) ??
++        accounts.find((account) => account !== activeAccount))
+   const updatedLabel =
+-    isRefreshing || (activeAccount?.rateLimits.status === 'fetching' && !latestUpdatedAt)
+-      ? t('t3Providers.refreshing', '正在刷新…')
+-      : latestUpdatedAt > 0
++    isRefreshing || limits.status === 'fetching'
++      ? t('t3Providers.refreshing', 'Refreshing…')
++      : limits.updatedAt > 0
+         ? t('auto.components.status.bar.tooltip.updatedAgo', 'Updated {{time}}', {
+-            time: recomputeOn([now], () => formatTimeAgo(latestUpdatedAt, t))
++            time: recomputeOn([now], () => formatTimeAgo(limits.updatedAt, t))
+           })
+         : t('auto.components.status.bar.tooltip.notYetUpdated', 'Not yet updated')
+-
+-  const activeIdentity = activeAccount ? formatAccountIdentity(activeAccount, name) : null
+-  const activePlan = activeAccount
+-    ? formatPlanLabel(
+-        activeAccount.planType ?? activeAccount.rateLimits.planType,
+-        provider.provider
+-      )
+-    : null
+-
+-  const toggleExpanded = (accountId: string): void => {
+-    setExpandedIds((prev) => {
+-      const next = new Set(prev)
+-      if (next.has(accountId)) {
+-        next.delete(accountId)
+-      } else {
+-        next.add(accountId)
+-      }
+-      return next
+-    })
+-  }
++  const refreshLabel = t('auto.components.status.bar.StatusBar.c8857b40f7', 'Refresh usage data')
++  const closeLabel = t('statusBar.quotaPopover.close', 'Close quota panel')
+ 
+   return (
+-    <div className="w-full text-xs">
+-      <div className="flex items-center justify-between gap-2 border-b border-border/70 px-3.5 py-2.5">
+-        <div className="flex min-w-0 items-center gap-2">
+-          <span className="flex size-6 shrink-0 items-center justify-center rounded-md border border-border/70 bg-secondary/70">
+-            <ProviderIcon provider={provider.provider} size={13} />
+-          </span>
+-          <span className="truncate text-[13px] font-semibold tracking-tight text-foreground">
+-            {name}
+-          </span>
++    <div
++      data-provider-quota-card={provider.provider}
++      aria-busy={isSwitchingAccount}
++      className="w-full min-w-0 text-xs text-popover-foreground"
++    >
++      <div className="flex items-center justify-between gap-2 px-4 py-3">
++        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
++          <ProviderIcon provider={provider.provider} size={16} />
++          <span className="text-sm font-semibold">{name}</span>
+           {showAvailableCount ? (
+             <span
+-              data-available-account-count={availableAccountsCount}
+-              className={cn(
+-                'inline-flex shrink-0 items-center text-3xs font-semibold tabular-nums',
+-                availableAccountsCount <= 0
+-                  ? 'text-muted-foreground/75'
+-                  : availableAccountsCount === 1
+-                    ? 'text-amber-500 dark:text-amber-400'
+-                    : 'text-emerald-600 dark:text-emerald-400'
+-              )}
++              data-available-account-count={availableCount}
++              className="shrink-0 text-2xs tabular-nums text-muted-foreground"
+             >
+-              {availableAccountsCount}
++              {t('statusBar.quotaPopover.availableAccounts', '{{count}} available', {
++                count: availableCount
++              })}
+             </span>
+           ) : null}
+         </div>
+-        {onRefresh ? (
+-          <button
+-            type="button"
+-            disabled={isRefreshing}
+-            onClick={onRefresh}
+-            aria-label={t('auto.components.status.bar.StatusBar.c8857b40f7', 'Refresh usage data')}
+-            title={t('auto.components.status.bar.StatusBar.c8857b40f7', 'Refresh usage data')}
+-            className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
++        <div className="flex shrink-0 items-center gap-0.5">
++          {onRefresh ? (
++            <Tooltip>
++              <TooltipTrigger asChild>
++                <Button
++                  variant="ghost-muted"
++                  size="icon-sm"
++                  disabled={isRefreshing}
++                  onClick={onRefresh}
++                  aria-label={refreshLabel}
++                >
++                  <RefreshCw
++                    aria-hidden="true"
++                    className={cn(
++                      'size-4',
++                      isRefreshing && 'animate-spin motion-reduce:animate-none'
++                    )}
++                  />
++                </Button>
++              </TooltipTrigger>
++              <TooltipContent>{refreshLabel}</TooltipContent>
++            </Tooltip>
++          ) : null}
++          {onClose ? (
++            <Tooltip>
++              <TooltipTrigger asChild>
++                <Button
++                  variant="ghost-muted"
++                  size="icon-sm"
++                  onClick={onClose}
++                  aria-label={closeLabel}
++                >
++                  <X aria-hidden="true" className="size-4" />
++                </Button>
++              </TooltipTrigger>
++              <TooltipContent>{closeLabel}</TooltipContent>
++            </Tooltip>
++          ) : null}
++        </div>
++      </div>
++      {viewedAccount ? (
++        <ProviderQuotaAccountPicker
++          accounts={accounts}
++          account={viewedAccount}
++          isSwitching={isSwitchingAccount}
++          onViewAccount={(id) => setViewedAccountId(id === activeAccount?.id ? null : id)}
++        />
++      ) : null}
++      <ProviderQuotaMetricRows
++        key={viewedAccount?.id ?? provider.provider}
++        limits={limits}
++        now={now}
++      />
++      {backupAccount ? (
++        <ProviderQuotaBackupAccount
++          account={backupAccount}
++          recommended={backupAccount.id === recommendedId}
++          isSwitching={isSwitchingAccount}
++          onSwitch={
++            onSwitchAccount ? () => onSwitchAccount(provider.provider, backupAccount.id) : undefined
++          }
++        />
++      ) : null}
++      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-border px-4 py-2 text-2xs text-muted-foreground">
++        <span role="status">{updatedLabel}</span>
++        {onManageProvider ? (
++          <Button
++            variant="ghost-muted"
++            size="toolbar"
++            className="-mr-2"
++            onClick={() => onManageProvider(provider.provider)}
+           >
+-            <RefreshCw aria-hidden className={cn('size-3.5', isRefreshing && 'animate-spin')} />
+-          </button>
+-        ) : null}
+-      </div>
+-
+-      {activeAccount && activeIdentity ? (
+-        <div className="space-y-3 px-3.5 py-3">
+-          {hasMultipleAccounts || activeAccount.label.trim().length > 0 ? (
+-            <div className="flex items-center gap-2">
+-              <TavroProfileAvatar
+-                name={activeIdentity.label}
+-                avatarUrl={activeAccount.avatarUrl}
+-                className={cn(
+-                  'size-6 shrink-0 text-[11px] font-semibold',
+-                  activeIdentity.avatarClass,
+-                  hasMultipleAccounts &&
+-                    'ring-1 ring-emerald-500/70 ring-offset-1 ring-offset-popover'
+-                )}
+-              />
+-              <div className="flex min-w-0 flex-1 items-center gap-1.5">
+-                <span
+-                  title={activeIdentity.label}
+-                  className="truncate text-[12px] font-semibold tracking-tight text-foreground"
+-                >
+-                  {activeIdentity.label}
+-                </span>
+-                {activePlan ? <PlanBadge label={activePlan} /> : null}
+-              </div>
+-              {hasMultipleAccounts ? (
+-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/12 px-2 py-0.5 text-3xs font-medium text-emerald-600 dark:text-emerald-400">
+-                  <span aria-hidden className="size-1.5 rounded-full bg-emerald-500" />
+-                  {t('modelRoute.activeAccountBadgeShort', '当前')}
+-                </span>
+-              ) : null}
+-            </div>
+-          ) : null}
+-          <ProviderQuotaMetricsGrid limits={activeAccount.rateLimits} now={now} />
+-        </div>
+-      ) : null}
+-
+-      {otherAccounts.length > 0 ? (
+-        <div>
+-          <div className="flex items-center justify-between border-y border-border/60 bg-muted/25 px-3.5 py-1.5 text-3xs text-muted-foreground">
+-            <span className="font-medium">
+-              {t('modelRoute.otherAccountsHint', '其他账号（点击展开详情）')}
+-            </span>
+-            <span className="tabular-nums">{otherAccounts.length}</span>
+-          </div>
+-          <div className="divide-y divide-border/60">
+-            {otherAccounts.map((account) => (
+-              <InactiveAccountRow
+-                key={account.id}
+-                account={account}
+-                providerId={provider.provider}
+-                recommended={account.id === recommendedId}
+-                expanded={expandedIds.has(account.id)}
+-                now={now}
+-                onToggle={() => toggleExpanded(account.id)}
+-                onSwitch={onSwitchAccount}
+-              />
+-            ))}
+-          </div>
+-        </div>
+-      ) : null}
+-
+-      <div className="flex items-center justify-between border-t border-border/70 bg-muted/20 px-3.5 py-2 text-2xs text-muted-foreground">
+-        <span className="truncate">{updatedLabel}</span>
+-        {onManageProvider ? (
+-          <button
+-            type="button"
+-            onClick={() => onManageProvider(provider.provider)}
+-            className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 font-medium text-muted-foreground transition-colors hover:text-foreground"
+-          >
+-            {t('modelRoute.manageProviders', '管理提供商')}
+-            <ChevronRight aria-hidden className="size-3.5" />
+-          </button>
++            {t('modelRoute.manageProviders', 'Manage providers')}
++            <ChevronRight aria-hidden="true" className="size-3.5" />
++          </Button>
+         ) : null}
+       </div>
+     </div>
+--- before/src/renderer/src/components/status-bar/usage/ProviderQuotaMetricRows.tsx
++++ after/src/renderer/src/components/status-bar/usage/ProviderQuotaMetricRows.tsx
+@@ -0,0 +1,214 @@
++import React, { useState } from 'react'
++import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
++import { cn } from '@/lib/class-names'
++import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
++import { hasUsageData } from '../../../../../shared/agent-usage/display/usage-provider-windows'
++import {
++  getProviderUsageErrorMessage,
++  getProviderUsageStatusLabel
++} from '../../../../../shared/agent-usage/status-copy/usage-error-copy'
++import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
++import {
++  buildQuotaCardGroups,
++  type QuotaCardGroup,
++  type QuotaCardMetric
++} from './provider-quota-card-groups'
++import {
++  buildBoundedArcDashArray,
++  resolveQuotaVisualTier,
++  type QuotaVisualTier
++} from './quota-visual-spec'
++import { formatResetsInCaption } from './usage-reset-caption'
++
++const TIER_TEXT: Record<QuotaVisualTier, string> = {
++  green: 'text-status-success',
++  amber: 'text-status-warning-text',
++  low: 'text-destructive',
++  'critical-dashed': 'text-destructive',
++  depleted: 'text-muted-foreground',
++  failed: 'text-muted-foreground'
++}
++
++function MetricRow({ metric, now }: { metric: QuotaCardMetric; now: number }): React.JSX.Element {
++  const t = useTranslate()
++  const locale = useIntlLocale()
++  const tier = resolveQuotaVisualTier(metric.remainingPercent)
++  const isLow = tier === 'low' || tier === 'critical-dashed'
++  const isDepleted = tier === 'depleted'
++  const resetCaption = formatResetsInCaption(metric.resetsAt, now, locale, t)
++
++  return (
++    <div
++      data-quota-metric={metric.key}
++      data-quota-tier={tier}
++      className={cn(
++        'flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5',
++        (isLow || isDepleted) && 'bg-destructive/5'
++      )}
++    >
++      <div className="min-w-0 flex-1">
++        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium">
++          <span title={metric.rawLabel}>{metric.label}</span>
++          {isLow || isDepleted ? (
++            <span className="text-2xs text-destructive">
++              {isDepleted
++                ? t('statusBar.quotaPopover.exhausted', 'Exhausted')
++                : t('statusBar.quotaPopover.lowQuota', 'Low quota')}
++            </span>
++          ) : null}
++        </div>
++        <div
++          data-quota-metric-reset=""
++          className="mt-0.5 text-2xs tabular-nums text-muted-foreground"
++        >
++          {resetCaption ?? t('statusBar.quotaPopover.resetUnknown', 'Reset time unavailable')}
++        </div>
++      </div>
++      <div
++        aria-label={t('statusBar.quotaPopover.remainingPercent', '{{percent}}% remaining', {
++          percent: metric.remainingPercent
++        })}
++        className={cn(
++          'flex shrink-0 items-center gap-2 text-sm font-semibold tabular-nums',
++          TIER_TEXT[tier]
++        )}
++      >
++        <span>{metric.remainingPercent}%</span>
++        <svg
++          aria-hidden="true"
++          viewBox="0 0 24 24"
++          className="size-6 -rotate-90"
++          fill="none"
++          strokeWidth="2.5"
++        >
++          <circle cx="12" cy="12" r="9" className="stroke-border" />
++          {metric.remainingPercent > 0 ? (
++            <circle
++              cx="12"
++              cy="12"
++              r="9"
++              pathLength="100"
++              stroke="currentColor"
++              strokeLinecap={tier === 'critical-dashed' ? 'butt' : 'round'}
++              strokeDasharray={
++                tier === 'critical-dashed'
++                  ? buildBoundedArcDashArray(metric.remainingPercent, 100, 3, 2)
++                  : '100 100'
++              }
++              strokeDashoffset={tier === 'critical-dashed' ? 0 : 100 - metric.remainingPercent}
++              className="transition-[stroke-dashoffset] duration-300 motion-reduce:transition-none"
++            />
++          ) : null}
++        </svg>
++      </div>
++    </div>
++  )
++}
++
++function MetricGroups({
++  groups,
++  now
++}: {
++  groups: readonly QuotaCardGroup[]
++  now: number
++}): React.JSX.Element {
++  const t = useTranslate()
++  return (
++    <div className="space-y-4 px-4 py-3">
++      {groups.map((group) => (
++        <section key={group.id} data-quota-model-group={group.id} className="space-y-1">
++          <div className="flex items-baseline justify-between gap-2 px-3 pb-1">
++            <span className="min-w-0 text-xs font-semibold">
++              {group.title ?? t('statusBar.quotaPopover.quota', 'Quota')}
++            </span>
++            <span className="shrink-0 text-2xs text-muted-foreground">
++              {t('statusBar.quotaPopover.remaining', 'Remaining')}
++            </span>
++          </div>
++          {group.metrics.map((metric) => (
++            <MetricRow key={metric.key} metric={metric} now={now} />
++          ))}
++        </section>
++      ))}
++    </div>
++  )
++}
++
++export function ProviderQuotaMetricRows({
++  limits,
++  now
++}: {
++  limits: ProviderRateLimits
++  now: number
++}): React.JSX.Element {
++  const t = useTranslate()
++  const [selectedGroup, setSelectedGroup] = useState('overview')
++  const groups = buildQuotaCardGroups(limits, t)
++
++  if (!hasUsageData(limits)) {
++    const statusLabel =
++      limits.status === 'fetching'
++        ? t('t3Providers.refreshing', 'Refreshing…')
++        : getProviderUsageStatusLabel(limits, t)
++    const message = limits.status === 'fetching' ? null : getProviderUsageErrorMessage(limits, t)
++    return (
++      <div role="status" className="space-y-1 px-4 py-5 text-xs" title={limits.error ?? undefined}>
++        <div className="font-medium">{statusLabel}</div>
++        {message && message !== statusLabel ? (
++          <div className="text-muted-foreground">{message}</div>
++        ) : null}
++      </div>
++    )
++  }
++
++  const tabs = [
++    { id: 'overview', title: t('statusBar.quotaPopover.overview', 'Overview'), groups },
++    ...groups.map((group) => ({
++      id: group.id,
++      title: group.title ?? t('statusBar.quotaPopover.quota', 'Quota'),
++      groups: [group]
++    }))
++  ]
++  const selectedTab = tabs.some((tab) => tab.id === selectedGroup) ? selectedGroup : 'overview'
++
++  return (
++    <div>
++      {groups.length > 1 ? (
++        <Tabs value={selectedTab} onValueChange={setSelectedGroup} spacing="none">
++          <div className="overflow-x-auto border-b border-border px-4 scrollbar-sleek">
++            <TabsList
++              variant="line"
++              size="compact-line"
++              aria-label={t('statusBar.quotaPopover.modelPools', 'Quota pools')}
++            >
++              {tabs.map((tab) => (
++                <TabsTrigger key={tab.id} value={tab.id}>
++                  {tab.title}
++                </TabsTrigger>
++              ))}
++            </TabsList>
++          </div>
++          {tabs.map((tab) => (
++            <TabsContent key={tab.id} value={tab.id}>
++              <MetricGroups groups={tab.groups} now={now} />
++            </TabsContent>
++          ))}
++        </Tabs>
++      ) : (
++        <MetricGroups groups={groups} now={now} />
++      )}
++      {limits.status === 'error' ? (
++        <div
++          role="status"
++          className="px-4 pb-3 text-2xs text-muted-foreground"
++          title={limits.error ?? undefined}
++        >
++          {t(
++            'auto.components.status.bar.tooltip.a9a318b7a3',
++            'Refresh failed — showing cached data'
++          )}
++        </div>
++      ) : null}
++    </div>
++  )
++}
+--- before/src/renderer/src/components/status-bar/usage/ProviderQuotaMetricsGrid.tsx
++++ after/src/renderer/src/components/status-bar/usage/ProviderQuotaMetricsGrid.tsx
+@@ -1,199 +0,0 @@
+-import React from 'react'
+-import { cn } from '@/lib/class-names'
+-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+-import { hasUsageData } from '../../../../../shared/agent-usage/display/usage-provider-windows'
+-import {
+-  getProviderUsageErrorMessage,
+-  getProviderUsageStatusLabel
+-} from '../../../../../shared/agent-usage/status-copy/usage-error-copy'
+-import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+-import {
+-  buildQuotaCardGroups,
+-  type QuotaCardGroup,
+-  type QuotaCardMetric
+-} from './provider-quota-card-groups'
+-import { usageBarClass, type UsageHealthTone } from './usage-health-tone'
+-import { formatResetsInCaption } from './usage-reset-caption'
+-
+-const VALUE_TONE_CLASS: Record<UsageHealthTone, string> = {
+-  healthy: 'text-foreground',
+-  warning: 'text-amber-600 dark:text-amber-400',
+-  urgent: 'text-red-600 dark:text-red-400'
+-}
+-
+-function modelGroupAccentDotClass(title: string): string {
+-  const lower = title.toLowerCase()
+-  if (lower.includes('gemini')) {
+-    return 'bg-sky-500 dark:bg-sky-400'
+-  }
+-  if (lower.includes('claude') || lower.includes('gpt')) {
+-    return 'bg-amber-500 dark:bg-amber-400'
+-  }
+-  if (lower.includes('pro')) {
+-    return 'bg-violet-500 dark:bg-violet-400'
+-  }
+-  if (lower.includes('flash')) {
+-    return 'bg-teal-500 dark:bg-teal-400'
+-  }
+-  return 'bg-foreground/50'
+-}
+-
+-function MetricCell({
+-  metric,
+-  now,
+-  intlLocale,
+-  t
+-}: {
+-  metric: QuotaCardMetric
+-  now: number
+-  intlLocale: string
+-  t: ReturnType<typeof useTranslate>
+-}): React.JSX.Element {
+-  const resetCaption = formatResetsInCaption(metric.resetsAt, now, intlLocale, t)
+-  const isDepleted = metric.remainingPercent <= 0
+-
+-  return (
+-    <div
+-      title={metric.rawLabel}
+-      className={cn('min-w-0 px-3 py-2 transition-colors', isDepleted && 'bg-red-500/[0.04]')}
+-    >
+-      <div className="flex items-baseline justify-between gap-2">
+-        <span className="truncate text-3xs font-medium text-muted-foreground">{metric.label}</span>
+-        <span
+-          className={cn(
+-            'text-[18px] font-semibold leading-none tracking-tight tabular-nums',
+-            VALUE_TONE_CLASS[metric.tone]
+-          )}
+-        >
+-          {metric.remainingPercent}
+-          <span className="ml-0.5 text-3xs font-medium text-muted-foreground">%</span>
+-        </span>
+-      </div>
+-
+-      <div
+-        aria-hidden
+-        className={cn(
+-          'mt-2 h-[3px] w-full overflow-hidden rounded-full',
+-          isDepleted ? 'bg-red-500/20' : 'bg-border/65'
+-        )}
+-      >
+-        {!isDepleted ? (
+-          <div
+-            className={cn(
+-              'h-full rounded-full transition-all duration-300',
+-              usageBarClass(metric.usedPercent, 'health')
+-            )}
+-            style={{ width: `${metric.remainingPercent}%` }}
+-          />
+-        ) : null}
+-      </div>
+-
+-      {resetCaption ? (
+-        <div
+-          data-quota-metric-reset=""
+-          className={cn(
+-            'mt-1.5 truncate text-3xs leading-tight tabular-nums',
+-            metric.tone === 'urgent' ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'
+-          )}
+-        >
+-          {resetCaption}
+-        </div>
+-      ) : null}
+-    </div>
+-  )
+-}
+-
+-export function ProviderQuotaMetricsGrid({
+-  limits,
+-  now
+-}: {
+-  limits: ProviderRateLimits
+-  now: number
+-}): React.JSX.Element {
+-  const t = useTranslate()
+-  const intlLocale = useIntlLocale()
+-
+-  if (!hasUsageData(limits)) {
+-    if (limits.status === 'fetching') {
+-      return (
+-        <div className="py-2 text-2xs text-muted-foreground">
+-          {t('t3Providers.refreshing', '正在刷新…')}
+-        </div>
+-      )
+-    }
+-    const statusLabel = getProviderUsageStatusLabel(limits, t)
+-    const message = getProviderUsageErrorMessage(limits, t)
+-    return (
+-      <div className="space-y-0.5 py-1 text-2xs" title={limits.error ?? undefined}>
+-        <div className="font-medium text-foreground/85">{statusLabel}</div>
+-        {message && message !== statusLabel ? (
+-          <div className="text-muted-foreground">{message}</div>
+-        ) : null}
+-      </div>
+-    )
+-  }
+-
+-  const groups: QuotaCardGroup[] = buildQuotaCardGroups(limits, t)
+-
+-  return (
+-    <div className="space-y-2.5">
+-      {groups.map((group) => {
+-        const hasUrgent = group.metrics.some((m) => m.tone === 'urgent')
+-        const isTwoCol = group.metrics.length > 1
+-        const ledger = (
+-          <div
+-            className={cn(
+-              'grid overflow-hidden rounded-lg border border-border/70 bg-muted/[0.22]',
+-              isTwoCol ? 'grid-cols-2 divide-x divide-border/60' : 'grid-cols-1'
+-            )}
+-          >
+-            {group.metrics.map((metric) => (
+-              <MetricCell
+-                key={metric.key}
+-                metric={metric}
+-                now={now}
+-                intlLocale={intlLocale}
+-                t={t}
+-              />
+-            ))}
+-          </div>
+-        )
+-
+-        if (!group.title) {
+-          return <div key={group.id}>{ledger}</div>
+-        }
+-
+-        return (
+-          <div key={group.id} data-quota-model-group={group.id} className="space-y-1.5">
+-            <div className="flex items-center justify-between gap-2 px-0.5">
+-              <span className="inline-flex min-w-0 items-center gap-1.5 text-2xs font-semibold tracking-tight text-foreground/85">
+-                <span
+-                  aria-hidden
+-                  className={cn(
+-                    'size-1.5 shrink-0 rounded-full',
+-                    modelGroupAccentDotClass(group.title)
+-                  )}
+-                />
+-                <span className="truncate">{group.title}</span>
+-              </span>
+-              {hasUrgent ? (
+-                <span className="shrink-0 rounded-full bg-red-500/12 px-1.5 py-px text-3xs font-medium text-red-600 dark:text-red-400">
+-                  {t('modelRoute.quotaDepletedShort', '额度紧张')}
+-                </span>
+-              ) : null}
+-            </div>
+-            {ledger}
+-          </div>
+-        )
+-      })}
+-      {limits.status === 'error' ? (
+-        <div className="text-3xs text-muted-foreground" title={limits.error ?? undefined}>
+-          {t(
+-            'auto.components.status.bar.tooltip.a9a318b7a3',
+-            'Refresh failed — showing cached data'
+-          )}
+-        </div>
+-      ) : null}
+-    </div>
+-  )
+-}
+--- before/src/renderer/src/components/status-bar/usage/ProviderQuotaAccountControls.tsx
++++ after/src/renderer/src/components/status-bar/usage/ProviderQuotaAccountControls.tsx
+@@ -0,0 +1,200 @@
++import React from 'react'
++import { Loader2 } from 'lucide-react'
++import { Button } from '@/components/ui/button'
++import {
++  Select,
++  SelectContent,
++  SelectItem,
++  SelectTrigger,
++  SelectValue
++} from '@/components/ui/select'
++import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
++import { useTranslate } from '@/i18n/use-translate'
++import { hasUsageData } from '../../../../../shared/agent-usage/display/usage-provider-windows'
++import { getProviderUsageStatusLabel } from '../../../../../shared/agent-usage/status-copy/usage-error-copy'
++import type { ProviderQuotaAccountEntry } from './provider-quota-ring-accounts'
++import { buildAccountGroupSummaries, formatAccountIdentity } from './provider-quota-card-groups'
++import { formatPlanLabel } from './usage-roster-formatting'
++
++function AccountIdentity({
++  account,
++  switching
++}: {
++  account: ProviderQuotaAccountEntry
++  switching: boolean
++}): React.JSX.Element {
++  const t = useTranslate()
++  const identity = formatAccountIdentity(account, t('statusBar.quotaPopover.account', 'Account'))
++  const plan = formatPlanLabel(
++    account.planType ?? account.rateLimits.planType,
++    account.rateLimits.provider
++  )
++  return (
++    <span className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
++      <TavroProfileAvatar
++        name={identity.label}
++        avatarUrl={account.avatarUrl}
++        className="size-8 shrink-0 bg-secondary text-xs text-secondary-foreground"
++      />
++      <span className="min-w-0 flex-1">
++        <span className="block truncate text-xs font-medium" title={identity.label}>
++          {identity.label}
++        </span>
++        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs text-muted-foreground">
++          {plan ? (
++            <span className="rounded border border-border px-1.5 text-3xs">{plan}</span>
++          ) : null}
++          <span>
++            {switching
++              ? t('statusBar.quotaPopover.switching', 'Switching…')
++              : account.isActive
++                ? t('statusBar.quotaPopover.currentAccount', 'Currently in use')
++                : t('statusBar.quotaPopover.viewingAccount', 'Viewing only')}
++          </span>
++        </span>
++      </span>
++    </span>
++  )
++}
++
++export function ProviderQuotaAccountPicker({
++  accounts,
++  account,
++  isSwitching,
++  onViewAccount
++}: {
++  accounts: readonly ProviderQuotaAccountEntry[]
++  account: ProviderQuotaAccountEntry
++  isSwitching: boolean
++  onViewAccount: (accountId: string) => void
++}): React.JSX.Element {
++  const t = useTranslate()
++  const identity = <AccountIdentity account={account} switching={isSwitching} />
++  if (accounts.length < 2) {
++    return <div className="mx-4 mb-3 flex rounded-lg bg-muted/50 p-2.5">{identity}</div>
++  }
++  return (
++    <div className="px-4 pb-3">
++      <Select value={account.id} onValueChange={onViewAccount}>
++        <SelectTrigger
++          aria-label={t('statusBar.quotaPopover.viewAccount', 'Choose an account to view')}
++          appearance="account"
++          className="w-full min-w-0"
++        >
++          <SelectValue className="min-w-0 flex-1">{identity}</SelectValue>
++        </SelectTrigger>
++        <SelectContent position="popper" align="start" className="max-w-[calc(100vw-24px)]">
++          {accounts.map((entry) => {
++            const label = formatAccountIdentity(
++              entry,
++              t('statusBar.quotaPopover.account', 'Account')
++            ).label
++            return (
++              <SelectItem
++                key={entry.id}
++                value={entry.id}
++                textValue={label}
++                density="compact"
++                description={
++                  entry.isActive
++                    ? t('statusBar.quotaPopover.currentAccount', 'Currently in use')
++                    : undefined
++                }
++              >
++                <span className="block max-w-64 truncate" title={label}>
++                  {label}
++                </span>
++              </SelectItem>
++            )
++          })}
++        </SelectContent>
++      </Select>
++    </div>
++  )
++}
++
++export function ProviderQuotaBackupAccount({
++  account,
++  recommended,
++  isSwitching,
++  onSwitch
++}: {
++  account: ProviderQuotaAccountEntry
++  recommended: boolean
++  isSwitching: boolean
++  onSwitch?: () => void
++}): React.JSX.Element {
++  const t = useTranslate()
++  const identity = formatAccountIdentity(account, t('statusBar.quotaPopover.account', 'Account'))
++  const summaries = hasUsageData(account.rateLimits)
++    ? buildAccountGroupSummaries(account.rateLimits, t)
++    : []
++  return (
++    <div
++      data-quota-backup-account={account.id}
++      className="flex flex-wrap items-center gap-3 border-t border-border px-4 py-3"
++    >
++      <div className="min-w-0 flex-1 basis-40 space-y-1">
++        <div className="flex items-center gap-2 text-xs font-medium">
++          <span>{t('statusBar.quotaPopover.backupAccount', 'Backup account')}</span>
++          {recommended ? (
++            <span className="text-2xs text-status-success">
++              {t('statusBar.quotaPopover.recommended', 'Recommended')}
++            </span>
++          ) : null}
++        </div>
++        <div className="truncate text-xs" title={identity.label}>
++          {identity.label}
++        </div>
++        <div className="space-y-0.5 text-2xs tabular-nums text-muted-foreground">
++          {summaries.length > 0 ? (
++            summaries.map((summary) => (
++              <div key={summary.id}>
++                {summary.fullLabel} ·{' '}
++                {t('statusBar.quotaPopover.remainingPercent', '{{percent}}% remaining', {
++                  percent: summary.remainingPercent
++                })}
++              </div>
++            ))
++          ) : (
++            <div>
++              {account.rateLimits.status === 'fetching'
++                ? t('t3Providers.refreshing', 'Refreshing…')
++                : getProviderUsageStatusLabel(account.rateLimits, t)}
++            </div>
++          )}
++          {summaries.length > 0 && account.rateLimits.status === 'error' ? (
++            <div>
++              {t(
++                'auto.components.status.bar.tooltip.a9a318b7a3',
++                'Refresh failed — showing cached data'
++              )}
++            </div>
++          ) : null}
++        </div>
++      </div>
++      {account.canSwitch && onSwitch ? (
++        <Button
++          size="toolbar"
++          variant={recommended ? 'default' : 'outline'}
++          disabled={isSwitching}
++          onClick={onSwitch}
++        >
++          {isSwitching ? (
++            <Loader2
++              aria-hidden="true"
++              className="size-3.5 animate-spin motion-reduce:animate-none"
++            />
++          ) : null}
++          {isSwitching
++            ? t('statusBar.quotaPopover.switching', 'Switching…')
++            : t('statusBar.quotaPopover.switchAccount', 'Switch account')}
++        </Button>
++      ) : (
++        <span className="text-2xs text-muted-foreground">
++          {t('statusBar.quotaPopover.viewOnly', 'View only')}
++        </span>
++      )}
++    </div>
++  )
++}
+--- before/src/renderer/src/components/status-bar/usage/ProviderQuotaRingItem.tsx
++++ after/src/renderer/src/components/status-bar/usage/ProviderQuotaRingItem.tsx
+@@ -27,6 +27,7 @@
+   ringSize,
+   triggerSizeClass,
+   isRefreshing,
++  isSwitchingAccount = false,
+   onRefresh,
+   onManageProvider,
+   onHoverOpen,
+@@ -38,6 +39,7 @@
+   ringSize: number
+   triggerSizeClass: string
+   isRefreshing: boolean
++  isSwitchingAccount?: boolean
+   onRefresh?: () => void
+   onManageProvider?: (provider: ProviderRateLimits['provider']) => void
+   onHoverOpen?: (provider: ProviderRateLimits['provider']) => void
+@@ -50,6 +52,7 @@
+   const popoverContentRef = useRef<HTMLDivElement | null>(null)
+   const openTimerRef = useRef<number | null>(null)
+   const closeTimerRef = useRef<number | null>(null)
++  const restoreTriggerFocusRef = useRef(false)
+ 
+   const clearTimers = useCallback(() => {
+     if (openTimerRef.current !== null) {
+@@ -63,6 +66,12 @@
+   }, [])
+ 
+   useEffect(() => clearTimers, [clearTimers])
++
++  const focusPopover = useCallback(() => {
++    const content = popoverContentRef.current
++    const accountPicker = content?.querySelector<HTMLButtonElement>('[role="combobox"]')
++    ;(accountPicker ?? content)?.focus()
++  }, [])
+ 
+   const handlePointerEnter = useCallback(() => {
+     if (closeTimerRef.current !== null) {
+@@ -101,12 +110,16 @@
+         setPinned(false)
+         setOpen(false)
+       } else {
++        restoreTriggerFocusRef.current = true
+         setPinned(true)
+         setOpen(true)
+         onHoverOpen?.(provider.provider)
++        if (event.detail === 0) {
++          window.requestAnimationFrame(focusPopover)
++        }
+       }
+     },
+-    [clearTimers, pinned, onHoverOpen, provider.provider]
++    [clearTimers, pinned, onHoverOpen, provider.provider, focusPopover]
+   )
+ 
+   const handleOpenChange = useCallback(
+@@ -119,6 +132,12 @@
+     },
+     [clearTimers]
+   )
++
++  const pinPopover = useCallback(() => {
++    clearTimers()
++    restoreTriggerFocusRef.current = true
++    setPinned(true)
++  }, [clearTimers])
+ 
+   const activeAccount = accounts.find((account) => account.isActive) ?? accounts[0]
+   const displayedLimits = activeAccount?.rateLimits ?? provider
+@@ -154,10 +173,10 @@
+     availableAccountCount <= 0
+       ? 'text-muted-foreground/75'
+       : hasRecommendedSwitch
+-        ? 'text-emerald-500 dark:text-emerald-400'
++        ? 'text-status-success'
+         : availableAccountCount === 1
+-          ? 'text-amber-500 dark:text-amber-400'
+-          : 'text-emerald-600 dark:text-emerald-400'
++          ? 'text-status-warning-text'
++          : 'text-status-success'
+ 
+   return (
+     <Popover open={open} onOpenChange={handleOpenChange}>
+@@ -205,6 +224,8 @@
+       </PopoverTrigger>
+       <PopoverContent
+         ref={popoverContentRef}
++        tone="quota"
++        aria-label={`${name} · ${t('statusBar.quotaPopover.quota', 'Quota')}`}
+         side={side}
+         align="start"
+         alignOffset={side === 'right' ? (totalAccounts > 1 ? -220 : -48) : 0}
+@@ -212,15 +233,37 @@
+         sideOffset={10}
+         onPointerEnter={handlePointerEnter}
+         onPointerLeave={handlePointerLeave}
+-        onOpenAutoFocus={(event) => event.preventDefault()}
+-        style={lockedMaxHeight ? { maxHeight: `${lockedMaxHeight}px` } : undefined}
+-        className="max-h-[78vh] w-[368px] overflow-y-auto rounded-xl p-0 text-xs scrollbar-sleek"
++        onPointerDownCapture={pinPopover}
++        onFocusCapture={pinPopover}
++        onOpenAutoFocus={(event) => {
++          event.preventDefault()
++          if (pinned) {
++            focusPopover()
++          }
++        }}
++        onCloseAutoFocus={(event) => {
++          // Hover previews must not move focus away from the editor when they disappear.
++          if (!restoreTriggerFocusRef.current) {
++            event.preventDefault()
++          }
++          restoreTriggerFocusRef.current = false
++        }}
++        style={
++          lockedMaxHeight
++            ? {
++                maxHeight: `min(78vh, ${lockedMaxHeight}px, var(--radix-popover-content-available-height))`
++              }
++            : undefined
++        }
++        className="max-h-[min(78vh,var(--radix-popover-content-available-height))] w-[400px] max-w-[calc(100vw-24px)]"
+       >
+         <ProviderQuotaPopoverCard
+           provider={provider}
+           accounts={accounts}
+           isRefreshing={isRefreshing}
++          isSwitchingAccount={isSwitchingAccount}
+           onRefresh={onRefresh}
++          onClose={() => handleOpenChange(false)}
+           onManageProvider={onManageProvider}
+           onSwitchAccount={onSwitchAccount}
+         />
+--- before/src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.tsx
++++ after/src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.tsx
+@@ -27,6 +27,7 @@
+   accountsByProvider,
+   orientation = 'vertical',
+   isRefreshing = false,
++  isSwitchingAccount = false,
+   onRefresh,
+   onManageProvider,
+   onHoverOpen,
+@@ -36,6 +37,7 @@
+   accountsByProvider?: Partial<Record<ProviderRateLimits['provider'], ProviderQuotaAccountEntry[]>>
+   orientation?: 'vertical' | 'horizontal'
+   isRefreshing?: boolean
++  isSwitchingAccount?: boolean
+   onRefresh?: () => void
+   onManageProvider?: (provider: ProviderRateLimits['provider']) => void
+   onHoverOpen?: (provider: ProviderRateLimits['provider']) => void
+@@ -68,6 +70,7 @@
+             ringSize={ringSize}
+             triggerSizeClass={triggerSizeClass}
+             isRefreshing={isRefreshing}
++            isSwitchingAccount={isSwitchingAccount}
+             onRefresh={onRefresh}
+             onManageProvider={onManageProvider}
+             onHoverOpen={onHoverOpen}
+@@ -230,6 +233,7 @@
+       accountsByProvider={accountsByProvider}
+       orientation={orientation}
+       isRefreshing={controller.isRefreshing}
++      isSwitchingAccount={switchingProvider !== null}
+       onRefresh={() => {
+         if (hasAntigravity) {
+           loadAntigravityAccounts()
+--- before/src/renderer/src/components/status-bar/usage/ProviderQuotaPopoverCard.fixture.tsx
++++ after/src/renderer/src/components/status-bar/usage/ProviderQuotaPopoverCard.fixture.tsx
+@@ -0,0 +1,239 @@
++import { useState } from 'react'
++import { defineFixture } from '@/component-fixtures/component-fixture'
++import { setRendererUiLanguage } from '@/i18n/i18n'
++import { Button } from '@/components/ui/button'
++import { getDefaultSettings } from '../../../../../shared/tavro-profiles/constants'
++import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
++import type { ProviderQuotaAccountEntry } from './provider-quota-ring-accounts'
++import { ProviderQuotaPopoverCard } from './ProviderQuotaPopoverCard'
++import { ProviderQuotaRingRailView } from './ProviderQuotaRingRail'
++import { quotaFixtureNow, sampleQuotaProviders } from './provider-quota-ring-fixture-data'
++
++const antigravity: ProviderRateLimits = {
++  ...sampleQuotaProviders[2]!,
++  updatedAt: quotaFixtureNow - 30_000,
++  buckets: sampleQuotaProviders[2]!.buckets!.map((bucket, index) => ({
++    ...bucket,
++    usedPercent: [96, 55, 0, 32][index]!
++  }))
++}
++const accounts: ProviderQuotaAccountEntry[] = [
++  {
++    id: 'work',
++    label: 'work@example.invalid',
++    planType: 'Google AI Pro',
++    isActive: true,
++    canSwitch: true,
++    rateLimits: antigravity
++  },
++  {
++    id: 'backup',
++    label: 'backup@example.invalid',
++    planType: 'Google AI Ultra',
++    isActive: false,
++    canSwitch: true,
++    rateLimits: {
++      ...antigravity,
++      buckets: antigravity.buckets!.map((bucket) => ({ ...bucket, usedPercent: 8 }))
++    }
++  },
++  {
++    id: 'readonly',
++    label: 'readonly@example.invalid',
++    isActive: false,
++    canSwitch: false,
++    rateLimits: { ...antigravity, status: 'unavailable', buckets: undefined }
++  }
++]
++
++function cardFixture(
++  limits = antigravity,
++  width = 432,
++  language: 'zh' | 'en' = 'zh',
++  entries = accounts
++) {
++  return defineFixture({
++    width,
++    store: { settings: { ...getDefaultSettings('/fixture'), uiLanguage: language } },
++    setup: () => setRendererUiLanguage(language),
++    render: () => (
++      <div className="bg-background p-4">
++        <div className="overflow-hidden rounded-xl border border-border bg-popover">
++          <ProviderQuotaPopoverCard
++            provider={limits}
++            accounts={entries}
++            isRefreshing={false}
++            onRefresh={() => {}}
++            onClose={() => {}}
++            onSwitchAccount={() => {}}
++            onManageProvider={() => {}}
++          />
++        </div>
++      </div>
++    )
++  })
++}
++
++export const overview = cardFixture()
++export const narrow = cardFixture(antigravity, 320)
++export const english = cardFixture(antigravity, 432, 'en')
++export const cachedError = cardFixture(
++  antigravity,
++  432,
++  'zh',
++  accounts.map((account) => ({
++    ...account,
++    rateLimits: {
++      ...account.rateLimits,
++      status: 'error',
++      error: 'Quota service unreachable',
++      usageMetadata: { failureKind: 'network' }
++    }
++  }))
++)
++export const unknown = cardFixture(antigravity, 432, 'zh', [
++  {
++    ...accounts[0]!,
++    rateLimits: { ...antigravity, buckets: undefined, status: 'fetching', updatedAt: 0 }
++  }
++])
++export const failed = cardFixture(antigravity, 432, 'zh', [
++  {
++    ...accounts[0]!,
++    rateLimits: {
++      ...antigravity,
++      buckets: undefined,
++      status: 'error',
++      error: 'Quota service unreachable',
++      usageMetadata: { failureKind: 'network' }
++    }
++  }
++])
++export const resetUnknown = cardFixture(antigravity, 432, 'zh', [
++  {
++    ...accounts[0]!,
++    rateLimits: {
++      ...antigravity,
++      buckets: antigravity.buckets!.map((bucket) => ({
++        ...bucket,
++        resetsAt: null,
++        usedPercent: 100
++      }))
++    }
++  }
++])
++export const singleAccount = cardFixture(sampleQuotaProviders[0]!, 432, 'zh', [
++  {
++    id: 'codex',
++    label: 'personal@example.invalid',
++    isActive: true,
++    rateLimits: sampleQuotaProviders[0]!
++  }
++])
++export const longAccount = cardFixture(
++  antigravity,
++  320,
++  'zh',
++  accounts.map((account) => ({
++    ...account,
++    label: `${account.id}-with-an-extremely-long-account-name@example.invalid`
++  }))
++)
++
++function InteractiveRail({ narrow = false }: { narrow?: boolean }) {
++  const [entries, setEntries] = useState(accounts)
++  const [switchId, setSwitchId] = useState<string | null>(null)
++  const [switchCount, setSwitchCount] = useState(0)
++  const [refreshCount, setRefreshCount] = useState(0)
++  const [manageCount, setManageCount] = useState(0)
++  return (
++    <div
++      data-quota-fixture=""
++      data-switch-count={switchCount}
++      data-refresh-count={refreshCount}
++      data-manage-count={manageCount}
++      className="flex h-[820px] flex-col justify-between bg-background p-4"
++    >
++      <div className="flex flex-wrap gap-2 text-xs">
++        <Button
++          size="sm"
++          variant="outline"
++          data-fixture-action="success"
++          onClick={() => {
++            setEntries((current) =>
++              current.map((account) => ({ ...account, isActive: account.id === switchId }))
++            )
++            setSwitchId(null)
++          }}
++        >
++          确认切换回执
++        </Button>
++        <Button
++          size="sm"
++          variant="outline"
++          data-fixture-action="failure"
++          onClick={() => setSwitchId(null)}
++        >
++          失败回执
++        </Button>
++        <Button
++          size="sm"
++          variant="outline"
++          data-fixture-action="remove"
++          onClick={() =>
++            setEntries((current) => current.filter((account) => account.id !== 'backup'))
++          }
++        >
++          移除备用账号
++        </Button>
++        <Button
++          size="sm"
++          variant="outline"
++          data-fixture-action="single-pool"
++          onClick={() =>
++            setEntries((current) =>
++              current.map((account) => ({
++                ...account,
++                rateLimits: {
++                  ...account.rateLimits,
++                  buckets: account.rateLimits.buckets?.filter((bucket) =>
++                    bucket.name.startsWith('Gemini')
++                  )
++                }
++              }))
++            )
++          }
++        >
++          更新为单模型池
++        </Button>
++      </div>
++      <div className={narrow ? 'flex justify-center' : ''}>
++        <ProviderQuotaRingRailView
++          providers={[antigravity]}
++          accountsByProvider={{ antigravity: entries }}
++          orientation={narrow ? 'horizontal' : 'vertical'}
++          isSwitchingAccount={switchId !== null}
++          onRefresh={() => setRefreshCount((count) => count + 1)}
++          onManageProvider={() => setManageCount((count) => count + 1)}
++          onSwitchAccount={(_provider, id) => {
++            setSwitchId(id)
++            setSwitchCount((count) => count + 1)
++          }}
++        />
++      </div>
++    </div>
++  )
++}
++
++export const interaction = defineFixture({
++  width: 720,
++  store: { settings: { ...getDefaultSettings('/fixture'), uiLanguage: 'zh' } },
++  setup: () => setRendererUiLanguage('zh'),
++  render: () => <InteractiveRail />
++})
++export const narrowInteraction = defineFixture({
++  width: 320,
++  store: { settings: { ...getDefaultSettings('/fixture'), uiLanguage: 'zh' } },
++  setup: () => setRendererUiLanguage('zh'),
++  render: () => <InteractiveRail narrow />
++})
+--- before/src/renderer/src/components/status-bar/usage/provider-quota-card-groups.ts
++++ after/src/renderer/src/components/status-bar/usage/provider-quota-card-groups.ts
+@@ -103,16 +103,16 @@
+ ): string {
+   const lower = rawSuffix.toLowerCase()
+   if (lower.includes('five hour') || lower.includes('5h') || lower.includes('5-hour')) {
+-    return t('modelRoute.quotaFiveHour', '5小时')
++    return t('modelRoute.quotaFiveHour', '5h')
+   }
+   if (lower.includes('weekly') || lower.includes('7d')) {
+-    return t('modelRoute.quotaWeekly', '每周')
++    return t('modelRoute.quotaWeekly', 'Weekly')
+   }
+   if (window.windowMinutes > 0 && window.windowMinutes < WEEKLY_WINDOW_MINUTES) {
+     return formatWindowLabel(window.windowMinutes)
+   }
+   if (window.windowMinutes >= WEEKLY_WINDOW_MINUTES) {
+-    return t('modelRoute.quotaWeekly', '每周')
++    return t('modelRoute.quotaWeekly', 'Weekly')
+   }
+   return rawSuffix.trim() || formatWindowLabel(window.windowMinutes)
+ }
+@@ -142,13 +142,13 @@
+   switch (section.kind) {
+     case 'session':
+       if (section.window && section.window.windowMinutes === 300) {
+-        return t('modelRoute.quotaFiveHour', '5小时')
++        return t('modelRoute.quotaFiveHour', '5h')
+       }
+       return section.window && section.window.windowMinutes > 0
+         ? formatWindowLabel(section.window.windowMinutes)
+         : t('auto.components.status.bar.tooltip.94038ad2fa', 'Session')
+     case 'weekly':
+-      return t('modelRoute.quotaWeekly', '每周')
++      return t('modelRoute.quotaWeekly', 'Weekly')
+     case 'fableWeekly':
+       return t('auto.components.status.bar.tooltip.fableWeekly', 'Fable weekly')
+     case 'monthly':
+--- before/src/renderer/src/components/ui/tabs.tsx
++++ after/src/renderer/src/components/ui/tabs.tsx
+@@ -11,7 +11,7 @@
+   orientation = 'horizontal',
+   spacing = 'default',
+   ...props
+-}: React.ComponentProps<typeof TabsPrimitive.Root> & { spacing?: 'default' | 'relaxed' }) {
++}: React.ComponentProps<typeof TabsPrimitive.Root> & { spacing?: 'default' | 'relaxed' | 'none' }) {
+   return (
+     <TabsPrimitive.Root
+       data-slot="tabs"
+@@ -19,7 +19,7 @@
+       orientation={orientation}
+       className={cn(
+         'group/tabs flex data-[orientation=horizontal]:flex-col',
+-        spacing === 'relaxed' ? 'gap-5' : 'gap-2',
++        spacing === 'none' ? 'gap-0' : spacing === 'relaxed' ? 'gap-5' : 'gap-2',
+         className
+       )}
+       {...props}
+@@ -39,6 +39,8 @@
+       size: {
+         default: 'group-data-[orientation=horizontal]/tabs:h-9',
+         sm: 'group-data-[orientation=horizontal]/tabs:h-7',
++        'compact-line':
++          'group-data-[orientation=horizontal]/tabs:h-9 min-w-max justify-start gap-3 p-0',
+         wrap: 'group-data-[orientation=horizontal]/tabs:h-auto w-full flex-wrap justify-start gap-2 p-0'
+       }
+     },
+@@ -74,6 +76,7 @@
+         "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 group-data-[variant=default]/tabs-list:data-[state=active]:shadow-sm group-data-[variant=line]/tabs-list:data-[state=active]:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+         'group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent',
+         'group-data-[size=sm]/tabs-list:gap-1 group-data-[size=sm]/tabs-list:text-xs',
++        'group-data-[size=compact-line]/tabs-list:flex-none group-data-[size=compact-line]/tabs-list:px-1 group-data-[size=compact-line]/tabs-list:text-xs group-data-[size=compact-line]/tabs-list:after:bottom-0 group-data-[size=compact-line]/tabs-list:motion-reduce:transition-none',
+         'group-data-[variant=tiles]/tabs-list:h-11 group-data-[variant=tiles]/tabs-list:flex-none group-data-[variant=tiles]/tabs-list:gap-2 group-data-[variant=tiles]/tabs-list:border-border group-data-[variant=tiles]/tabs-list:px-3 group-data-[variant=tiles]/tabs-list:after:hidden group-data-[variant=tiles]/tabs-list:data-[state=active]:border-foreground/40 group-data-[variant=tiles]/tabs-list:data-[state=active]:bg-accent dark:group-data-[variant=tiles]/tabs-list:data-[state=active]:border-foreground/40 dark:group-data-[variant=tiles]/tabs-list:data-[state=active]:bg-accent',
+         'data-[state=active]:bg-background data-[state=active]:text-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 dark:data-[state=active]:text-foreground',
+         'after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100',
+--- before/src/renderer/src/components/ui/select.tsx
++++ after/src/renderer/src/components/ui/select.tsx
+@@ -42,18 +42,24 @@
+ 
+ const selectTriggerVariants = cva('', {
+   variants: {
++    appearance: {
++      default: '',
++      account:
++        'rounded-lg border-transparent bg-muted/50 p-2.5 shadow-none data-[size=default]:h-auto dark:bg-muted/50'
++    },
+     density: {
+       default: '',
+       compact: 'text-xs'
+     }
+   },
+-  defaultVariants: { density: 'default' }
++  defaultVariants: { density: 'default', appearance: 'default' }
+ })
+ 
+ function SelectTrigger({
+   className,
+   size = 'default',
+   density,
++  appearance,
+   children,
+   ...props
+ }: React.ComponentProps<typeof SelectPrimitive.Trigger> &
+@@ -67,7 +73,7 @@
+       className={cn(
+         "flex w-fit items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[placeholder]:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
+         size === 'xs' && 'h-7 gap-1 px-2 py-0 text-xs',
+-        selectTriggerVariants({ density }),
++        selectTriggerVariants({ density, appearance }),
+         className
+       )}
+       {...props}
+@@ -130,16 +136,19 @@
+   className,
+   children,
+   description,
++  density = 'default',
+   ...props
+ }: React.ComponentProps<typeof SelectPrimitive.Item> & {
+   /** A muted second line shown only in the list, never in the trigger. */
+   description?: React.ReactNode
++  density?: 'default' | 'compact'
+ }) {
+   return (
+     <SelectPrimitive.Item
+       data-slot="select-item"
+       className={cn(
+         "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
++        density === 'compact' && 'text-xs',
+         className
+       )}
+       {...props}
+--- before/src/renderer/src/components/ui/popover.tsx
++++ after/src/renderer/src/components/ui/popover.tsx
+@@ -23,12 +23,16 @@
+   | 'model-picker'
+   | 'source-picker'
+   | 'effort-slider'
++  | 'quota'
++
++const floatingPopoverSurface =
++  'overflow-hidden rounded-md border border-black/14 bg-floating-surface text-popover-foreground shadow-[0_16px_36px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-2xl dark:border-white/14 dark:shadow-[0_20px_44px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.04)]'
+ 
+ const popoverToneVariants = cva('', {
+   variants: {
+     tone: {
+-      default:
+-        'overflow-hidden rounded-md border border-black/14 bg-floating-surface text-popover-foreground shadow-[0_16px_36px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-2xl dark:border-white/14 dark:shadow-[0_20px_44px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.04)]',
++      default: floatingPopoverSurface,
++      quota: cn(floatingPopoverSurface, 'overflow-y-auto rounded-xl p-0 text-xs scrollbar-sleek'),
+       // The callout arrow sits outside the box.
+       inverted:
+         'overflow-visible rounded-lg bg-foreground p-2.5 text-xs text-background shadow-floating',
+--- before/src/renderer/src/i18n/locales/en.json
++++ after/src/renderer/src/i18n/locales/en.json
+@@ -32429,6 +32429,27 @@
+     }
+   },
+   "statusBar": {
++    "quotaPopover": {
++      "overview": "Overview",
++      "modelPools": "Quota pools",
++      "quota": "Quota",
++      "remaining": "Remaining",
++      "remainingPercent": "{{percent}}% remaining",
++      "lowQuota": "Low quota",
++      "exhausted": "Exhausted",
++      "resetUnknown": "Reset time unavailable",
++      "account": "Account",
++      "currentAccount": "Currently in use",
++      "viewingAccount": "Viewing only",
++      "viewAccount": "Choose an account to view",
++      "backupAccount": "Backup account",
++      "recommended": "Recommended",
++      "switchAccount": "Switch account",
++      "switching": "Switching…",
++      "viewOnly": "View only",
++      "availableAccounts": "{{count}} available",
++      "close": "Close quota panel"
++    },
+     "usage": {
+       "alternateAccountsTooltip": "{{count}} other accounts available (up to {{percent}}% remaining) — click to switch",
+       "alternateAccountsHint": "{{count}} other accounts available (up to {{percent}}%)",
+--- before/src/renderer/src/i18n/locales/zh.json
++++ after/src/renderer/src/i18n/locales/zh.json
+@@ -32010,6 +32010,27 @@
+     }
+   },
+   "statusBar": {
++    "quotaPopover": {
++      "overview": "总览",
++      "modelPools": "额度模型池",
++      "quota": "额度",
++      "remaining": "剩余",
++      "remainingPercent": "剩余 {{percent}}%",
++      "lowQuota": "低额度",
++      "exhausted": "已耗尽",
++      "resetUnknown": "重置时间未知",
++      "account": "账号",
++      "currentAccount": "当前使用",
++      "viewingAccount": "仅查看此账号",
++      "viewAccount": "选择查看的账号",
++      "backupAccount": "备用账号",
++      "recommended": "建议切换",
++      "switchAccount": "切换账号",
++      "switching": "正在切换…",
++      "viewOnly": "仅可查看",
++      "availableAccounts": "{{count}} 个可用",
++      "close": "关闭额度面板"
++    },
+     "usage": {
+       "alternateAccountsTooltip": "另有 {{count}} 个账号可用（最高剩余 {{percent}}%），点击切换",
+       "alternateAccountsHint": "当前账号已用完，另有 {{count}} 个账号可用（最高 {{percent}}%）",

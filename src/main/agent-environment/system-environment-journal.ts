@@ -4,10 +4,8 @@ import { lstat, mkdir, open, unlink } from 'node:fs/promises'
 import { dirname, isAbsolute, join, parse, resolve } from 'node:path'
 import { homedir } from 'node:os'
 import type { SystemEnvironmentRestore } from '../../shared/agent-environment/agent-environment-types'
-import {
-  bestEffortFsyncDirectory,
-  writeSecureFileAsync
-} from '../../shared/secure-storage/secure-file-async-write'
+import { bestEffortFsyncDirectory } from '../../shared/secure-storage/secure-file-async-write'
+import { stageCredentialFile } from '../credentials/credential-file-io'
 import { withManagedHookInstallLock } from '../agent-hooks/installation/locking/managed-hook-install-lock'
 import { readManagedHookHostIdentity } from '../agent-hooks/installation/locking/managed-hook-owner-identity'
 import { readLocalFileBounded } from '../filesystem/local-file-io/local-regular-file-read'
@@ -242,8 +240,10 @@ export class SystemEnvironmentJournal {
     const parsed = parseSystemEnvironmentRestore(record)
     await this.assertOwnership()
     const envelope = { version: 1, host: this.host, record: parsed }
-    const written = await writeSecureFileAsync(this.path, JSON.stringify(envelope), {
-      durable: true
+    const written = await stageCredentialFile(this.path, JSON.stringify(envelope), {
+      durable: true,
+      createDirectory: true,
+      requirePrivateWindowsFile: true
     })
     if (!written) {
       throw new Error('Could not securely save the system environment restore record')

@@ -6,6 +6,7 @@ import type {
   StructuredAgentSessionHostDeps,
   StructuredAgentSessionHostSession
 } from '../host/structured-agent-session-host-types'
+import { currentAgyLoginGeneration } from '../../../antigravity/antigravity-chat-route'
 import { retireOutgrownStructuredAgentSessionChild } from '../recovery/structured-agent-session-outgrown-child'
 import { readJournalSqlWorkAnswerOnce } from '../../agent-session-journal/journal-sql-work-answer'
 import { captureHostStructuredAgentSessionWork } from '../observations/structured-agent-session-read-work'
@@ -67,6 +68,9 @@ export function createStructuredAgentSessionOutgrownRetirement(input: {
         const record = deps.store.getRecord(sessionId)
         return record ? ((await deps.launchAccountHome?.(record, 'identity')) ?? null) : null
       },
+      launchLoginChanged: () =>
+        session?.child?.agyLoginGeneration !== undefined &&
+        session.child.agyLoginGeneration !== currentAgyLoginGeneration(),
       ...(launchTools ? { launchToolsChanged: () => launchTools.changed(sessionId) } : {}),
       logger: deps.logger,
       ...(committed && session

@@ -282,7 +282,7 @@ export async function openClaudeStreamJsonConnection(
         })
       }
       startup.finish()
-      dispose()
+      await dispose()
       return true
     })()
     return closePromise

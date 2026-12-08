@@ -1,0 +1,7 @@
+Command: timeout 60 node config/scripts/runtime-verification/tavro-tools/verify-sqlite-off-main.mjs out/main/tavro-tool-database-worker-entry.js docs/reports/assets/2026-12-08-sqlite-off-main/lock-smoke.json
+Warning: Detected unsettled top-level await at file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/tavro-tools/verify-sqlite-off-main.mjs:61
+  await database.all('SELECT 1')
+  ^
+
+
+

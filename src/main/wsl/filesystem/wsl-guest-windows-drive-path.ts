@@ -1,7 +1,9 @@
 // WSL-host tavrod must ignore Windows CLI shims; identify mounts by type because the automount root is configurable.
 import { existsSync, readFileSync } from 'node:fs'
+import { access, readFile } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
 import { resolveCliCommand } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
+import { resolveCliCommandAsync } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 
 const WINDOWS_DRIVE_MOUNT_TYPES = new Set(['drvfs', '9p', 'virtiofs'])
 
@@ -14,7 +16,13 @@ const WINDOWS_COPY_VERDICT_TTL_MS = 30_000
 // Launch envs can vary PATH; bound what a long-lived host keeps.
 const WINDOWS_COPY_VERDICT_LIMIT = 32
 type WindowsCopyVerdict = { windowsOnly: boolean; checkedAt: number }
-let windowsCopyVerdicts = new WeakMap<typeof resolveCliCommand, Map<string, WindowsCopyVerdict>>()
+type CommandOptions = NonNullable<Parameters<typeof resolveCliCommand>[1]>
+type CommandResolver = (command: string, options: CommandOptions) => string | Promise<string>
+const windowsCopyVerdicts = new WeakMap<CommandResolver, Map<string, WindowsCopyVerdict>>()
+
+function hasWslGuestEnvironment(env: NodeJS.ProcessEnv): boolean {
+  return Boolean(env.WSL_DISTRO_NAME?.trim() || env.WSL_INTEROP?.trim())
+}
 
 export function isWslGuestProcess(
   env: NodeJS.ProcessEnv = process.env,
@@ -24,7 +32,7 @@ export function isWslGuestProcess(
   if (platform !== 'linux') {
     return false
   }
-  return Boolean(env.WSL_DISTRO_NAME?.trim() || env.WSL_INTEROP?.trim()) || interopRegistered()
+  return hasWslGuestEnvironment(env) || interopRegistered()
 }
 
 export function isWslHostTavrodProcess(
@@ -85,10 +93,41 @@ export function readGuestWindowsDriveMounts(): readonly string[] {
   return mounts
 }
 
+export async function readGuestWindowsDriveMountsAsync(): Promise<readonly string[]> {
+  if (cachedGuestMounts) {
+    return cachedGuestMounts
+  }
+  const isWslHost =
+    process.platform === 'linux' &&
+    process.env[TAVROD_WSL_HOST_ENV] === '1' &&
+    (hasWslGuestEnvironment(process.env) ||
+      (await access('/proc/sys/fs/binfmt_misc/WSLInterop').then(
+        () => true,
+        () => false
+      )))
+  let mounts: string[] = []
+  if (isWslHost) {
+    try {
+      mounts = parseWindowsDriveMountPoints(await readFile('/proc/mounts', 'utf8'))
+    } catch {
+      // Match synchronous discovery: an unreadable mount table cannot prove a Windows-only copy.
+    }
+  }
+  cachedGuestMounts = mounts
+  return mounts
+}
+
 /** Keep CLI launches consistent with detection by removing Windows drive PATH entries only in WSL-host tavrod. */
 export function guestNativePathEnv(
   pathEnv: string | null | undefined,
   mounts: readonly string[] = readGuestWindowsDriveMounts()
+): string | null | undefined {
+  return filterGuestNativePathEnv(pathEnv, mounts)
+}
+
+function filterGuestNativePathEnv(
+  pathEnv: string | null | undefined,
+  mounts: readonly string[]
 ): string | null | undefined {
   if (mounts.length === 0) {
     return pathEnv
@@ -115,29 +154,53 @@ export function guestNativeSpawnEnv(
  */
 export function resolveGuestNativeProgram(
   command: string,
-  options: NonNullable<Parameters<typeof resolveCliCommand>[1]>,
+  options: CommandOptions,
   resolve: typeof resolveCliCommand = resolveCliCommand,
   mounts: readonly string[] = readGuestWindowsDriveMounts()
 ): string | null {
-  if (mounts.length === 0) {
-    return resolve(command, options)
+  const lookup = guestNativeProgramLookup(command, options, resolve, mounts)
+  let step = lookup.next()
+  while (!step.done) {
+    step = lookup.next(resolve(command, step.value))
   }
-  const native = resolve(command, {
+  return step.value
+}
+
+export async function resolveGuestNativeProgramAsync(
+  command: string,
+  options: CommandOptions,
+  resolve: (command: string, options: CommandOptions) => Promise<string> = resolveCliCommandAsync,
+  mounts?: readonly string[]
+): Promise<string | null> {
+  const lookup = guestNativeProgramLookup(
+    command,
+    options,
+    resolve,
+    mounts ?? (await readGuestWindowsDriveMountsAsync())
+  )
+  let step = lookup.next()
+  while (!step.done) {
+    step = lookup.next(await resolve(command, step.value))
+  }
+  return step.value
+}
+
+function* guestNativeProgramLookup(
+  command: string,
+  options: CommandOptions,
+  resolver: CommandResolver,
+  mounts: readonly string[]
+): Generator<CommandOptions, string | null, string> {
+  if (mounts.length === 0) {
+    return yield options
+  }
+  const native = yield {
     ...options,
-    pathEnv: guestNativePathEnv(options.pathEnv, mounts)
-  })
+    pathEnv: filterGuestNativePathEnv(options.pathEnv, mounts)
+  }
   if (isAbsolute(native)) {
     return native
   }
-  return hasWindowsDriveCopy(command, options, resolve, mounts) ? null : native
-}
-
-function hasWindowsDriveCopy(
-  command: string,
-  options: NonNullable<Parameters<typeof resolveCliCommand>[1]>,
-  resolve: typeof resolveCliCommand,
-  mounts: readonly string[]
-): boolean {
   const key = [
     command,
     options.pathEnv ?? process.env.PATH ?? '',
@@ -145,20 +208,20 @@ function hasWindowsDriveCopy(
     options.platform ?? '',
     mounts.join(':')
   ].join('\0')
-  let verdicts = windowsCopyVerdicts.get(resolve)
+  let verdicts = windowsCopyVerdicts.get(resolver)
   if (!verdicts) {
     verdicts = new Map()
-    windowsCopyVerdicts.set(resolve, verdicts)
+    windowsCopyVerdicts.set(resolver, verdicts)
   }
   const now = Date.now()
   const known = verdicts.get(key)
   if (known && now - known.checkedAt < WINDOWS_COPY_VERDICT_TTL_MS) {
-    return known.windowsOnly
+    return known.windowsOnly ? null : native
   }
-  const windowsOnly = isAbsolute(resolve(command, options))
+  const windowsOnly = isAbsolute(yield options)
   if (verdicts.size >= WINDOWS_COPY_VERDICT_LIMIT) {
     verdicts.clear()
   }
   verdicts.set(key, { windowsOnly, checkedAt: now })
-  return windowsOnly
+  return windowsOnly ? null : native
 }

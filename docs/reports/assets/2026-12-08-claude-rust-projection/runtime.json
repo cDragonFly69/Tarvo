@@ -1,0 +1,5 @@
+{
+  "runtime": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+  "sha256": "4fdc496581f2b86a00511ed81894d1e9927280d673077ce48c9abf6899ac5d2c",
+  "rustTests": 32
+}

@@ -66,12 +66,12 @@ function relink(
   userDataPath: string,
   cloud: TavroProfileCloudSummary
 ): TavroProfileListState {
-  const orgChanged = !isSameOrgAsLink(profileId, userDataPath, cloud)
-  const list = linkTavroProfileToCloud(profileId, cloud, userDataPath)
-  if (orgChanged) {
-    owner.linkVersion++
-  }
-  return list
+  return linkTavroProfileToCloud(profileId, cloud, userDataPath, {
+    // Use the writer's previous index instead of synchronously reading the same file twice.
+    onOrgChanged: () => {
+      owner.linkVersion++
+    }
+  })
 }
 
 export function readCloudSession(

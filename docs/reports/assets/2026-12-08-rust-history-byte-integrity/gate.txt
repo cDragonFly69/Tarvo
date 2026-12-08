@@ -1,0 +1,780 @@
+$ node config/scripts/preflight/changed-checks/check-changed.mjs --base=HEAD --timeout=1
+check:changed: 1027 changed file(s) since HEAD (4a2272d478); running 54 check(s).
+
+✗ format (0.1s)
+Checking formatting...
+
+config/scripts/ci/unit-selection/check-test-file-runners.mjs (0ms)
+config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs (0ms)
+docs/reports/2026-12-08-quota-ui-proposal.md (0ms)
+docs/reports/2026-12-08-rust-history-byte-integrity.md (0ms)
+docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-binary.json (0ms)
+docs/reports/assets/2026-12-08-claude-rollup-performance/benchmark-references.json (2ms)
+docs/reports/assets/2026-12-08-claude-rust-parser/benchmark-compact.json (0ms)
+docs/reports/assets/2026-12-08-claude-rust-parser/benchmark-final.json (3ms)
+docs/reports/assets/2026-12-08-claude-rust-parser/benchmark-initial.json (0ms)
+docs/reports/assets/2026-12-08-claude-rust-parser/benchmark-smoke.json (1ms)
+docs/reports/assets/2026-12-08-claude-rust-parser/benchmark-stream.json (1ms)
+docs/reports/assets/2026-12-08-claude-rust-projection/benchmark-final.json (0ms)
+docs/reports/assets/2026-12-08-claude-rust-projection/benchmark-initial.json (0ms)
+docs/reports/assets/2026-12-08-claude-rust-projection/benchmark-smoke.json (2ms)
+docs/reports/assets/2026-12-08-claude-rust-projection/capabilities.json (0ms)
+
+Format issues found in above 15 files. Run without `--check` to fix.
+Finished in 18ms on 77 files using 14 threads.
+
+✗ oxlint (0.3s)
+src/main/plugins/artifacts/plugin-manifest-file.ts:35:33: error eslint(curly): Expected { after 'if' condition. help: Replace `throw new Error(`${name} is not a regular file`)` with `{throw new Error(`${name} is not a regular file`)}`.
+src/main/plugins/artifacts/plugin-manifest-file.ts:44:14: error eslint(curly): Expected { after 'if' condition. help: Replace `throw new Error(`missing ${PLUGIN_MANIFEST_FILENAME}`)` with `{throw new Error(`missing ${PLUGIN_MANIFEST_FILENAME}`)}`.
+src/renderer/src/components/ui/effort-slider.tsx:74:17: error eslint(curly): Expected { after 'if' condition. help: Replace `latestPreview.current = null` with `{latestPreview.current = null}`.
+✓ agent-status-map-ratchet (1.8s)
+✓ bot-card-field-reader-ratchet (6.3s)
+
+✗ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals, tsconfig.test) (9.7s)
+src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts(50,21): error TS2345: Argument of type 'Buffer<ArrayBuffer>' is not assignable to parameter of type 'never'.
+src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts(55,24): error TS2345: Argument of type 'TranscriptLine' is not assignable to parameter of type 'never'.
+src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts(78,20): error TS2345: Argument of type 'TranscriptLine' is not assignable to parameter of type 'never'.
+tsrs config/tsconfig.node.json exited with code 2
+✓ daemon-blocking-call-ratchet (1.5s)
+✓ direct-link-open-ratchet (0.4s)
+
+✗ changed-code quality (11.6s)
+code quality: 1 new finding(s) across 164 changed file(s).
+JS plugins: 0 new finding(s) across 164 changed file(s).
+casting code quality: 0 new finding(s) across 164 changed file(s).
+focused plugins: 0 new finding(s) across 164 changed file(s).
+type-aware code quality: 0 new finding(s) across 164 changed file(s).
+React Doctor: 0 new finding(s) across 164 changed file(s).
+design system: 0 new finding(s) across 164 changed file(s).
+ast-grep: 3 new finding(s) across 164 changed file(s).
+casting SAFETY: rationale: 0 new finding(s) across 164 changed file(s).
+::error file=src/renderer/src/components/ui/effort-slider.tsx,line=74,title=eslint(curly)::Expected { after 'if' condition.
+src/renderer/src/components/ui/effort-slider.tsx:74 eslint(curly): Expected { after 'if' condition.
+::error file=src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx,line=90,title=ast-grep(native-chat-no-arbitrary-font-size-tsx)::Use a chat type step (text-sm, text-xs, text-2xs, text-3xs, text-chat-code), not an arbitrary size. See docs/styleguide/native-chat.md.
+src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx:90 ast-grep(native-chat-no-arbitrary-font-size-tsx): Use a chat type step (text-sm, text-xs, text-2xs, text-3xs, text-chat-code), not an arbitrary size. See docs/styleguide/native-chat.md.
+::error file=src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx,line=96,title=ast-grep(native-chat-no-arbitrary-font-size-tsx)::Use a chat type step (text-sm, text-xs, text-2xs, text-3xs, text-chat-code), not an arbitrary size. See docs/styleguide/native-chat.md.
+src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx:96 ast-grep(native-chat-no-arbitrary-font-size-tsx): Use a chat type step (text-sm, text-xs, text-2xs, text-3xs, text-chat-code), not an arbitrary size. See docs/styleguide/native-chat.md.
+::error file=src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx,line=341,title=ast-grep(native-chat-no-arbitrary-font-size-tsx)::Use a chat type step (text-sm, text-xs, text-2xs, text-3xs, text-chat-code), not an arbitrary size. See docs/styleguide/native-chat.md.
+src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx:341 ast-grep(native-chat-no-arbitrary-font-size-tsx): Use a chat type step (text-sm, text-xs, text-2xs, text-3xs, text-chat-code), not an arbitrary size. See docs/styleguide/native-chat.md.
+Changed-code quality gate failed with 4 finding(s) since 4a2272d478fb.
+✓ e2e-typecheck-ratchet (3.3s)
+✓ host-list-render-ratchet (0.4s)
+✓ id-only-store-write-ratchet (0.1s)
+
+✗ focus-read-ratchet (3.6s)
+::error file=src/renderer/src/components/status-bar/StatusBarSurface.tsx::0 focus read(s), baseline still allows 1. Run: pnpm check:focus-read-ratchet --prune
+::error file=src/renderer/src/components/status-bar/composition/use-status-bar-controller.ts::0 focus read(s), baseline still allows 1. Run: pnpm check:focus-read-ratchet --prune
+::error file=src/renderer/src/components/status-bar/usage/usage-provider-settings-target.ts::0 focus read(s), baseline still allows 1. Run: pnpm check:focus-read-ratchet --prune
+✓ flaky-test-pattern-ratchet (5.5s)
+✓ layout-writer-ratchets (2.7s)
+✓ legacy-relay-fence-ratchet (4.6s)
+
+✗ main-sync-fs-ratchet (9.9s)
+src/main/antigravity-usage/store.ts: 2 sync fs call(s), baseline allows 0.
+src/main/cc-switch/cc-switch-claude-settings.ts: 4 sync fs call(s), baseline allows 0.
+src/main/cc-switch/cc-switch-provider.ts: 1 sync fs call(s), baseline allows 0.
+src/main/doubao/doubao-acp-launch-spec.ts: 2 sync fs call(s), baseline allows 0.
+src/main/dsh-purge/dsh-purge-gate.ts: 14 sync fs call(s), baseline allows 0.
+src/main/dsh-purge/dsh-purge-host-apply.ts: 2 sync fs call(s), baseline allows 0.
+src/main/network/managed/claude-network-environment.ts: 5 sync fs call(s), baseline allows 0.
+src/main/network/managed/network-settings-store.ts: 4 sync fs call(s), baseline allows 0.
+src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts: 16 sync fs call(s), baseline allows 0.
+src/main/runtime/rpc/server/runtime-metadata.ts: 7 sync fs call(s), baseline allows 3.
+src/main/startup/network-compatibility/http1-compatibility-profile-state.ts: 11 sync fs call(s), baseline allows 5.
+src/main/startup/profile-startup/ready-app-identity.ts: 1 sync fs call(s), baseline allows 0.
+src/main/workbuddy/workbuddy-launch.ts: 4 sync fs call(s), baseline allows 0.
+src/main/workspace-hooks/issue-command-file.ts: 20 sync fs call(s), baseline allows 10.
+src/shared/plugins/declarative/testing/tavro-testing.ts: 3 sync fs call(s), baseline allows 1.
+src/shared/product/migrate-product-data-directory.ts: 22 sync fs call(s), baseline allows 0.
+src/shared/workspace-setup/tavro-yaml-path.ts: 4 sync fs call(s), baseline allows 0.
+Sync fs blocks the thread it runs on: Electron main (every window) or the daemon/tavrod loop (every terminal). move CPU or SQL work to a worker, utility process or backend; async is right only for real I/O waits (node:fs/promises for filesystem waits).
+A one-shot startup or shutdown use may raise the file's count in config/main-sync-fs-baseline.txt with reviewer sign-off.
+A moved or renamed file keeps its allowance: pnpm check:main-sync-fs-ratchet --prune carries its row to the new path.
+src/main/tavro-profiles/storage/profile-legacy-state-import.ts: now 1, baseline 5.
+The baseline may only shrink. Fix it: pnpm check:main-sync-fs-ratchet --prune
+
+✗ main-blocking-api-ratchet (15.3s)
+main-blocking-compression ratchet OK — 8 grandfathered blocking compression use(s).
+main-blocking-crypto ratchet OK — 3 grandfathered blocking crypto use(s).
+main-blocking-atomics ratchet OK — 4 grandfathered blocking atomics use(s).
+main-blocking-ipc ratchet OK — 11 grandfathered blocking ipc use(s).
+src/main/antigravity-usage/antigravity-database-reader.ts: 9 blocking sqlite use(s), baseline allows 0.
+src/main/antigravity-usage/journal-usage-scan.ts: 7 blocking sqlite use(s), baseline allows 0.
+src/main/antigravity-usage/store.ts: 1 blocking sqlite use(s), baseline allows 0.
+src/main/cc-switch/cc-switch-provider.ts: 7 blocking sqlite use(s), baseline allows 0.
+src/main/tavro-tools/image-studio/image-api-store.ts: 11 blocking sqlite use(s), baseline allows 0.
+src/main/tavro-tools/image-studio/image-studio-store.ts: 21 blocking sqlite use(s), baseline allows 0.
+src/main/tavro-tools/tavro-tool-db.ts: 2 blocking sqlite use(s), baseline allows 0.
+src/main/tavro-tools/translation/translation-store.ts: 19 blocking sqlite use(s), baseline allows 0.
+Move CPU or SQL work to a worker, utility process or the backend; async is right only for real I/O waits. Use asynchronous requests and replies for IPC.
+
+✗ max-lines-ratchet (5.3s)
+::error::New max-lines entry not allowed: inline src/main/network/managed/network-service.ts
+::error::New max-lines entry not allowed: inline src/main/startup/main-process-ready-foundation.ts
+::error::New max-lines entry not allowed: inline src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx
+::error::New max-lines entry not allowed: inline src/renderer/src/components/right-sidebar/RightSidebar.tsx
+::error::New max-lines entry not allowed: inline src/renderer/src/components/sidebar/index.tsx
+::error::New max-lines entry not allowed: inline src/renderer/src/components/stats/t3-code/UsageOverviewView.tsx
+::error::New max-lines entry not allowed: inline src/renderer/src/components/stats/t3-code/UsageProviderChart.tsx
+
+An `inline` entry added an eslint/oxlint-disable max-lines comment; a `mobile-config` entry
+added a per-file max-lines bump in mobile/.oxlintrc.json. Tavro caps file size (300
+.ts/.mts/.cts / 400 .tsx / 600 .mjs / 800 test — non-blank, non-comment lines).
+Fix it: SPLIT the file into focused modules — do NOT suppress the rule.
+With reviewer sign-off for an unavoidable exception, add the line(s) to config/max-lines-baseline.txt.
+✓ memo-translate-subscription-ratchet (0.2s)
+✓ path-literal-ratchet (0.2s)
+✓ main-sync-spawn-ratchet (7.5s)
+
+✗ unit tests (38.4s)
+[rust-runtime] building tavro-rust (darwin-arm64)...
+(node:84421) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    Finished `release` profile [optimized] target(s) in 0.94s
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |node-runtime| src/main/cc-switch/protocol/model-gemini-protocol.test.ts (4 tests | 1 failed) 25ms
+   × lists, resolves, catalogs, and bridges CC Switch gemini providers through Anthropic protocol 15ms
+
+ Test Files  1 failed | 18 passed (19)
+      Tests  1 failed | 85 passed (86)
+   Start at  17:13:33
+   Duration  30.56s (transform 51%, tests 33%, import 15%, setup 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node-runtime| src/main/cc-switch/protocol/model-gemini-protocol.test.ts > lists, resolves, catalogs, and bridges CC Switch gemini providers through Anthropic protocol
+Error: listen EPERM: operation not permitted 127.0.0.1
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+✗ recurring-timer-ratchet (2.5s)
+src/renderer/src/vendor/obsidian-prism/dual-mascot-rig.js: 1 setInterval call(s), baseline allows 0.
+A fixed-cadence interval keeps working when nothing changes, the window is hidden or its dependency keeps failing.
+Prefer a push signal; otherwise use installWindowVisibilityInterval (renderer) or a timer that backs off and stops when idle.
+Rewriting it as a self-rescheduling setTimeout at the same fixed cadence is the same bug; review will treat it so.
+An interval whose cadence is the feature (a clock, a heartbeat with a stop) may raise the file's count in config/recurring-timer-baseline.txt with reviewer sign-off.
+✓ render-path-translate-ratchet (1.5s)
+✓ repo-host-read-ratchet (1.4s)
+✓ tab-map-seam-ratchet (0.3s)
+✓ terminal-parking-ownership-ratchet (0.4s)
+✓ runtime-electron-ratchet (1.9s)
+
+✗ main-blocking-helper-ratchet (25.9s)
+src/main/agent-environment/agent-environment-cache.ts: 1 blocking helper reference(s), baseline allows 0. Uses: writeSecureFileAsync (renameSync in src/shared/secure-storage/secure-file-async-write.ts).
+src/main/agent-environment/system-environment-journal.ts: 1 blocking helper reference(s), baseline allows 0. Uses: writeSecureFileAsync (renameSync in src/shared/secure-storage/secure-file-async-write.ts).
+src/main/antigravity-usage/antigravity-usage-reader.ts: 1 blocking helper reference(s), baseline allows 0. Uses: readAntigravityDatabase (SQLite in src/main/antigravity-usage/antigravity-database-reader.ts).
+src/main/antigravity-usage/store.ts: 1 blocking helper reference(s), baseline allows 0. Uses: readAntigravityUsage (SQLite in src/main/antigravity-usage/antigravity-database-reader.ts).
+src/main/cc-switch/cc-switch-claude-launch.ts: 2 blocking helper reference(s), baseline allows 0. Uses: auditClaudeLaunchSettings (readdirSync in src/main/network/managed/claude-network-environment.ts), resolveBoundCcSwitchCliRoute (SQLite in src/main/cc-switch/cc-switch-provider.ts).
+src/main/cc-switch/cc-switch-claude-settings.ts: 4 blocking helper reference(s), baseline allows 0. Uses: readClaudeLaunchSettings (openSync in src/main/network/managed/claude-network-environment.ts).
+src/main/cc-switch/cc-switch-codex-launch.ts: 1 blocking helper reference(s), baseline allows 0. Uses: resolveBoundCcSwitchCliRoute (SQLite in src/main/cc-switch/cc-switch-provider.ts).
+src/main/cc-switch/cc-switch-ipc.ts: 2 blocking helper reference(s), baseline allows 0. Uses: listCcSwitchProviders (SQLite in src/main/cc-switch/cc-switch-provider.ts), resolveCcSwitchCliRouteSelection (SQLite in src/main/cc-switch/cc-switch-provider.ts).
+src/main/cc-switch/cc-switch-provider.ts: 3 blocking helper reference(s), baseline allows 0. Uses: readDatabase (existsSync in src/main/cc-switch/cc-switch-provider.ts), resolveCcSwitchCliProvider (SQLite in src/main/cc-switch/cc-switch-provider.ts).
+src/main/cc-switch/cc-switch-session-route.ts: 4 blocking helper reference(s), baseline allows 0. Uses: resolveCcSwitchCliProvider (SQLite in src/main/cc-switch/cc-switch-provider.ts), resolveCcSwitchCliRoute (SQLite in src/main/cc-switch/cc-switch-provider.ts), resolveCcSwitchCliRouteSelection (SQLite in src/main/cc-switch/cc-switch-provider.ts).
+src/main/claude-accounts/sign-in/claude-command-process.ts: 8 blocking helper reference(s), baseline allows 7. Uses: buildWindowsHostInteractiveLoginSpawn (readFileSync in src/main/providers/shell-launch/windows/windows-interactive-login-spawn.ts), managedClaudeEnvironment (readdirSync in src/main/network/managed/claude-network-environment.ts), resolveClaudeCommand (readFileSync in src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts), resolveClaudeInvocation (existsSync in src/main/wsl/execution/wsl-executable-path.ts), resolveWslExecutablePath (existsSync in src/main/wsl/execution/wsl-executable-path.ts), withCliRuntimeOnPath (statSync in src/shared/shell/command-resolution/cli-fs-reads.ts).
+src/main/claude/child-process/claude-stream-json-launch-options.ts: 4 blocking helper reference(s), baseline allows 0. Uses: createCcSwitchClaudeSettings (mkdtempSync in src/main/cc-switch/cc-switch-claude-settings.ts), managedClaudeEnvironment (readdirSync in src/main/network/managed/claude-network-environment.ts), withCcSwitchClaudeLaunch (readdirSync in src/main/network/managed/claude-network-environment.ts), withoutRejectedClaudeApiKey (existsSync in src/main/claude/configuration/claude-global-config.ts).
+src/main/claude/claude-stream-json-connection.ts: 1 blocking helper reference(s), baseline allows 0. Uses: resolveClaudeStreamJsonLaunchOptions (readdirSync in src/main/network/managed/claude-network-environment.ts).
+src/main/codex-accounts/login/codex-login-spawn.ts: 3 blocking helper reference(s), baseline allows 0. Uses: buildWindowsHostInteractiveLoginSpawn (readFileSync in src/main/providers/shell-launch/windows/windows-interactive-login-spawn.ts), resolveCodexCommand (readFileSync in src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts), withCliRuntimeOnPath (statSync in src/shared/shell/command-resolution/cli-fs-reads.ts).
+src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts: 6 blocking helper reference(s), baseline allows 5. Uses: canonicalizeIfPresent (realpathSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts), evaluate (statSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts), readMarker (lstatSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts).
+src/main/codex/configuration/settings/codex-config-mirror.ts: 29 blocking helper reference(s), baseline allows 27. Uses: applyMeasuredRuntimeOwnedConfig (lstatSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts), applyRuntimeOwnedConfig (realpathSync in src/main/codex/configuration/shared-server/codex-daemon-socket-path-guard.ts), codexDaemonSocketPathExceedsLimit (realpathSync in src/main/codex/configuration/shared-server/codex-daemon-socket-path-guard.ts), ensureCodexDaemonSocketGuard (writeFileSync in src/main/filesystem/atomic-file-publication.ts), getCodexConfigSyncStatus (mkdirSync in src/main/codex/configuration/homes/codex-home-paths.ts), getTavroManagedCodexHomePath (mkdirSync in src/main/codex/configuration/homes/codex-home-paths.ts), mirrorSystemConfigIntoManagedCodexHome (mkdirSync in src/main/codex/configuration/settings/config-settings-promotion.ts), prepareSystemConfigForFreshRuntimeMirror (realpathSync in src/main/codex/configuration/settings/codex-config-path-reference-rewrite.ts), prepareSystemConfigForRuntimeMirror (realpathSync in src/main/codex/configuration/settings/codex-config-path-reference-rewrite.ts), promoteCodexRuntimeSettingsToSystem (mkdirSync in src/main/codex/configuration/settings/config-settings-promotion.ts), recoverInterruptedGuardedFileOperation (readFileSync in src/main/filesystem/atomic-file-publication.ts), snapshotCodexRuntimeSettingsBaseline (mkdirSync in src/main/codex/configuration/homes/codex-home-paths.ts), syncSystemConfigIntoManagedCodexHomeUnsafe (writeFileSync in src/main/filesystem/atomic-file-publication.ts), writeCodexDaemonSocketGuard (writeFileSync in src/main/filesystem/atomic-file-publication.ts), writeFileAtomicallyIfUnchanged (writeFileSync in src/main/filesystem/atomic-file-publication.ts).
+src/main/codex/configuration/settings/codex-config-runtime-owned-values.ts: 3 blocking helper reference(s), baseline allows 1. Uses: applyMeasuredRuntimeOwnedConfig (lstatSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts), codexDaemonSocketPathExceedsLimit (realpathSync in src/main/codex/configuration/shared-server/codex-daemon-socket-path-guard.ts), hasCodexManagedAccountMarker (lstatSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts).
+src/main/codex/configuration/settings/config-settings-promotion.ts: 12 blocking helper reference(s), baseline allows 11. Uses: extractOrdinaryCodexSettings (realpathSync in src/main/codex/trust/identity/codex-trust-identity.ts), getHostPromotionHomes (mkdirSync in src/main/codex/configuration/homes/codex-home-paths.ts), getTavroManagedCodexHomePath (mkdirSync in src/main/codex/configuration/homes/codex-home-paths.ts), hasCodexManagedAccountMarker (lstatSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts), migrateGuestCarryForward (writeFileSync in src/main/filesystem/atomic-file-publication.ts), promoteCodexRuntimeSettingsToSystemUnsafe (mkdirSync in src/main/codex/configuration/settings/config-settings-promotion.ts), recoverInterruptedGuardedFileOperation (readFileSync in src/main/filesystem/atomic-file-publication.ts), resolvePromotionWriteTarget (realpathSync in src/main/codex/configuration/settings/config-settings-promotion-write-target.ts), resolvesIntoWslShare (realpathSync in src/main/wsl/filesystem/wsl-share-path-resolution.ts), writeCodexSettingsBaseline (writeFileSync in src/main/filesystem/atomic-file-publication.ts), writeTomlConfigAtomically (mkdirSync in src/main/codex/configuration/toml/config-toml-atomic-write.ts).
+src/main/dsh-purge/dsh-purge-gate.ts: 9 blocking helper reference(s), baseline allows 0. Uses: dshPurgePkgRootCandidates (readdirSync in src/main/dsh-purge/dsh-purge-gate.ts), hostLooksLikeDsh (existsSync in src/main/dsh-purge/dsh-purge-gate.ts), isPkgRoot (existsSync in src/main/dsh-purge/dsh-purge-gate.ts), profileNames (readdirSync in src/main/dsh-purge/dsh-purge-gate.ts), resolvePkgRoot (readdirSync in src/main/dsh-purge/dsh-purge-gate.ts).
+src/main/dsh-purge/dsh-purge-host-apply.ts: 5 blocking helper reference(s), baseline allows 0. Uses: assertHarnessBundle (existsSync in src/main/dsh-purge/dsh-purge-gate.ts), restoreLauncherMode (existsSync in src/main/dsh-purge/dsh-purge-host-apply.ts).
+src/main/dsh-purge/dsh-purge-ipc.ts: 12 blocking helper reference(s), baseline allows 0. Uses: applyDshPurgeToHarness (existsSync in src/main/dsh-purge/dsh-purge-host-apply.ts), assertHarnessBundle (existsSync in src/main/dsh-purge/dsh-purge-gate.ts), gate (existsSync in src/main/dsh-purge/dsh-purge-gate.ts), provisionDshPurge (existsSync in src/main/dsh-purge/dsh-purge-gate.ts), register (existsSync in src/main/dsh-purge/dsh-purge-gate.ts), resolveAiBase (existsSync in src/main/dsh-purge/dsh-purge-gate.ts), resolvePkgRoot (readdirSync in src/main/dsh-purge/dsh-purge-gate.ts), revertDshPurgeOnHarness (existsSync in src/main/dsh-purge/dsh-purge-gate.ts), run (existsSync in src/main/dsh-purge/dsh-purge-gate.ts), runDshPurgeCli (existsSync in src/main/dsh-purge/dsh-purge-gate.ts).
+src/main/dsh-purge/dsh-purge-provision.ts: 3 blocking helper reference(s), baseline allows 0. Uses: applyDshPurgeToHarness (existsSync in src/main/dsh-purge/dsh-purge-host-apply.ts), assertHarnessBundle (existsSync in src/main/dsh-purge/dsh-purge-gate.ts), resolvePkgRoot (readdirSync in src/main/dsh-purge/dsh-purge-gate.ts).
+src/main/environment-doctor/environment-doctor-setup.ts: 1 blocking helper reference(s), baseline allows 0. Uses: getTavroYamlPath (existsSync in src/shared/workspace-setup/tavro-yaml-path.ts).
+src/main/environment-doctor/environment-doctor.ts: 1 blocking helper reference(s), baseline allows 0. Uses: checkSetup (existsSync in src/shared/workspace-setup/tavro-yaml-path.ts).
+src/main/ipc/pty/host-env/assembly.ts: 9 blocking helper reference(s), baseline allows 8. Uses: applyOpenCodeStatusPluginEnv (existsSync in src/main/pty/shell-startup/shell-startup-env.ts), applyPtyManagedNetworkEnv (readdirSync in src/main/network/managed/claude-network-environment.ts), ensureOpenCodeStartupPromptForLaunch (lstatSync in src/shared/agent-launch/plugins/opencode/opencode-installed-plugin.ts), getManagedWslCliDir (existsSync in src/main/cli/wsl/wsl-managed-cli.ts), prependTavroCliDirToChildPath (existsSync in src/main/cli/launchers/linux-terminal-tavro-cli-shim.ts), resolveCodexShellLaunchPreflightCommand (statSync in src/main/pty/shell-startup/codex-shell-launch-preflight.ts), resolvePiAgentSourceDir (existsSync in src/main/pty/shell-startup/shell-startup-env.ts).
+src/main/ipc/pty/host-env/managed-network.ts: 1 blocking helper reference(s), baseline allows 0. Uses: managedClaudeEnvironment (readdirSync in src/main/network/managed/claude-network-environment.ts).
+src/main/ipc/register-core-handlers/register-core-handlers.ts: 20 blocking helper reference(s), baseline allows 17. Uses: installProjectRuntimeGitRouter (statSync in src/main/workspaces/execution-host/project-runtime-git-router.ts), registerAiVaultSearchHandlers (existsSync in src/main/ai-vault/scan-service/session-scanner-service-spawn.ts), registerAppHandlers (existsSync in src/main/ipc/app.ts), registerCcSwitchHandlers (SQLite in src/main/cc-switch/cc-switch-provider.ts), registerCliHandlers (realpathSync in src/main/updater/linux-package/appimage-runtime-identity.ts), registerCodexAccountHandlers (readFileSync in src/main/codex/configuration/homes/codex-pane-account-registry.ts), registerDiagnosticsHandlers (mkdirSync in src/main/ipc/diagnostics.ts), registerEmulatorVideoStreamHandlers (appendFileSync in src/main/emulator/emulator-probe.ts), registerEphemeralVmHandlers (existsSync in src/shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-doctor.ts), registerNativeChatTranslationHandlers (SQLite in src/main/tavro-tools/tavro-tool-db.ts), registerNotebookHandlers (existsSync in src/main/notebook/python-environments.ts), registerNotificationHandlers (existsSync in src/main/ipc/notifications/notification-authorization-status.ts), registerPluginHandlers (existsSync in src/main/plugins/panels/guest-isolation/plugin-frame-guest-sessions.ts), registerSessionHandlers (appendFileSync in src/main/persistence/window-save-divergence.ts), registerShellHandlers (existsSync in src/main/external-editors/external-editor-launch.ts), registerTavroProfileHandlers (existsSync in src/main/tavro-profiles/profile-index-store.ts), registerTavroToolHandlers (SQLite in src/main/tavro-tools/tavro-tool-db.ts), registerTavroUninstallHandlers (readFileSync in src/main/updater/linux-package/linux-update-package-type.ts), registerWslMoveWiring (rmSync in src/main/persistence/moving-wsl-projects/terminal-state/wsl-move-slept-scrollback.ts), resolveDesktopAuthorizedPath (realpathSync in src/main/ipc/worktrees/floating-workspace-directory.ts).
+src/main/ipc/register-core-handlers/runtime-host-handler-registration.ts: 2 blocking helper reference(s), baseline allows 1. Uses: registerDshPurgeHandlers (existsSync in src/main/dsh-purge/dsh-purge-gate.ts), registerWslHostHandlers (existsSync in src/main/wsl/host-lifecycle/wsl-orphan-holder-release.ts).
+src/main/ipc/repos/project-host-setup-handlers.ts: 3 blocking helper reference(s), baseline allows 2. Uses: addLocalRepoFromPath (statSync in src/main/git/repositories/discovery/repo-detection.ts), resolveProjectHostSetupPathUpdate (statSync in src/main/git/repositories/discovery/repo-detection.ts), updateProjectHostSetupWithProvenKind (realpathSync in src/main/workspaces/catalog/folder-repo-git-conversion.ts).
+src/main/network/managed/claude-network-environment.ts: 9 blocking helper reference(s), baseline allows 0. Uses: assertClaudeSettingsUseProtectedProxy (readdirSync in src/main/network/managed/claude-network-environment.ts), auditClaudeLaunchSettings (readdirSync in src/main/network/managed/claude-network-environment.ts), checkSettingsArgument (openSync in src/main/network/managed/claude-network-environment.ts), managedSettingsFiles (readdirSync in src/main/network/managed/claude-network-environment.ts), readClaudeLaunchSettings (openSync in src/main/network/managed/claude-network-environment.ts), readSettingsFile (openSync in src/main/network/managed/claude-network-environment.ts).
+src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts: 10 blocking helper reference(s), baseline allows 0. Uses: assertSameFileContents (readFileSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts), hasProfileStateAuthorityMarker (lstatSync in src/main/persistence/profile-state/database/profile-state-authority-marker.ts), profileStateJsonExportPaths (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts), publishFileWithoutOverwrite (linkSync in src/main/filesystem/atomic-file-publication.ts), publishProfileMigrationCopy (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts), resolveLegacyProfileStateSource (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts), writeFileAtomically (writeFileSync in src/main/filesystem/atomic-file-publication.ts).
+src/main/persistence/profile-state/offline-access/profile-state-active-location.ts: 1 blocking helper reference(s), baseline allows 0. Uses: migrateLegacyProfileStateFileNames (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts).
+src/main/rate-limits/providers/antigravity/antigravity-saved-account-usage.ts: 1 blocking helper reference(s), baseline allows 0. Uses: fetchAntigravityRateLimits (mkdirSync in src/main/lib/hidden-probe-cwd.ts).
+src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts: 1 blocking helper reference(s), baseline allows 0. Uses: resolveHiddenProbeCwd (mkdirSync in src/main/lib/hidden-probe-cwd.ts).
+src/main/rate-limits/service/service-antigravity-usage.ts: 1 blocking helper reference(s), baseline allows 0. Uses: fetchAntigravityRateLimits (mkdirSync in src/main/lib/hidden-probe-cwd.ts).
+src/main/runtime/repositories/runtime-project-host-setup-controller.ts: 2 blocking helper reference(s), baseline allows 1. Uses: resolveProjectHostSetupPathUpdate (statSync in src/main/git/repositories/discovery/repo-detection.ts), updateProjectHostSetupWithProvenKind (realpathSync in src/main/workspaces/catalog/folder-repo-git-conversion.ts).
+src/main/startup/main-process-preflight.ts: 27 blocking helper reference(s), baseline allows 25. Uses: acquireProfileStateRuntimeAdmission (mkdirSync in src/main/persistence/profile-state/access/profile-state-access-owner.ts), applyMacPressAndHoldDefaultAtStartup (readFileSync in src/main/window/desktop-integration/macos-press-and-hold-default.ts), configureDevUserDataPath (mkdirSync in src/main/startup/configure-process.ts), configureElectronNetworkCompatibility (existsSync in src/main/startup/network-compatibility/http1-compatibility-profile-state.ts), configureLinuxDevShmUsage (statfsSync in src/main/startup/linux-runtime/linux-dev-shm-policy.ts), configurePackagedUserDataPath (mkdirSync in src/main/startup/profile-startup/ready-app-identity.ts), ensureVirtualDisplayForHeadlessServe (statSync in src/main/startup/linux-display/x-display-artifacts.ts), ensureWindowsAppDataPath (mkdirSync in src/main/startup/windows-startup/windows-app-data-path.ts), getActiveProfileStateLocation (existsSync in src/main/persistence/profile-state/offline-access/profile-state-active-location.ts), getRelocatedDaemonHost (existsSync in src/main/daemon/executable-host/windows/daemon-host-relocation.ts), hasUsableLinuxDisplay (statSync in src/main/startup/linux-display/x-display-artifacts.ts), initializeBrowserIdentityModeStore (readFileSync in src/main/browser/identity/mode/browser-identity-mode-record.ts), initializeMainProcessPreflight (mkdirSync in src/main/startup/windows-startup/windows-app-data-path.ts), installServeSupervisorDisconnectQuit (realpathSync in src/shared/remote-runtime/serve-supervisor/serve-user-data-path.ts), logSingleInstanceLockBypass (writeSync in src/main/startup/diagnostics/startup-diagnostics.ts), logSingleInstanceLockFailure (writeSync in src/main/startup/diagnostics/startup-diagnostics.ts), logStartupDiagnostic (writeSync in src/main/startup/diagnostics/startup-diagnostics.ts), maybeApplyGpuFallbackForThisLaunch (existsSync in src/main/startup/gpu-recovery/gpu-fallback-marker.ts), maybeRedirectCliLaunch (existsSync in src/main/startup/cli-launch/cli-launch-redirect.ts), migrateLegacyUserDataDirectory (mkdirSync in src/shared/product/migrate-product-data-directory.ts), patchPackagedProcessPath (existsSync in src/main/startup/configure-process.ts), recoverPendingProfileProjectMoves (rmSync in src/main/tavro-profiles/project-transfer/profile-project-move-intent.ts), runProfileStateRecoveryPreflight (writeFileSync in src/main/startup/profile-startup/profile-state-recovery-preflight.ts), startCrashpadCapture (statSync in src/main/crash-reporting/capture/appimage-crashpad-handler-exit.ts), startEventLoopStallProbe (writeSync in src/main/startup/diagnostics/startup-diagnostics.ts), startMainThreadChurnProbe (writeSync in src/main/startup/diagnostics/startup-diagnostics.ts).
+src/main/startup/network-compatibility/http1-compatibility-profile-state.ts: 15 blocking helper reference(s), baseline allows 9. Uses: hasProfileStateAuthorityMarker (lstatSync in src/main/persistence/profile-state/database/profile-state-authority-marker.ts), hasProfileStateDatabaseFiles (existsSync in src/main/persistence/profile-state/database/profile-state-storage-classification.ts), hasStateBackup (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-backup-path.ts), profileStateDatabaseBackups (readdirSync in src/main/persistence/profile-state/backup/profile-state-backup-path.ts), profileStateJsonExportPaths (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts), readActiveProfileId (existsSync in src/main/startup/network-compatibility/http1-compatibility-profile-state.ts).
+src/main/startup/profile-startup/migrate-legacy-user-data-directory.ts: 1 blocking helper reference(s), baseline allows 0. Uses: migrateLegacyUserDataDirectory (mkdirSync in src/shared/product/migrate-product-data-directory.ts).
+src/main/startup/profile-startup/ready-app-identity.ts: 1 blocking helper reference(s), baseline allows 0. Uses: migrateLegacyUserDataDirectory (mkdirSync in src/shared/product/migrate-product-data-directory.ts).
+src/main/tavro-profiles/cloud-session/profile-cloud-session-owner.ts: 22 blocking helper reference(s), baseline allows 21. Uses: clearTavroCloudSession (rmSync in src/main/tavro-profiles/cloud-session/profile-cloud-session-store.ts), commitServerReply (rmSync in src/main/tavro-profiles/cloud-session/profile-cloud-session-store.ts), flushUnsavedTavroCloudSessions (existsSync in src/shared/secure-storage/secure-file.ts), getTavroProfileListState (existsSync in src/main/tavro-profiles/profile-index-store.ts), isSameOrgAsLink (existsSync in src/main/tavro-profiles/profile-index-store.ts), linkTavroProfileToCloud (existsSync in src/main/tavro-profiles/profile-index-store.ts), loadOrCreateProfileIndex (existsSync in src/main/tavro-profiles/profile-index-store.ts), readCloudSession (existsSync in src/main/tavro-profiles/cloud-session/profile-cloud-session-store.ts), readTavroCloudSession (existsSync in src/main/tavro-profiles/cloud-session/profile-cloud-session-store.ts), relink (existsSync in src/main/tavro-profiles/profile-index-store.ts), saveTavroCloudSession (rmSync in src/main/tavro-profiles/cloud-session/profile-cloud-session-store.ts), signOutCloudSession (rmSync in src/main/tavro-profiles/cloud-session/profile-cloud-session-store.ts).
+src/main/tavro-profiles/profile-index-store.ts: 23 blocking helper reference(s), baseline allows 21. Uses: bestEffortFsyncDirectorySync (openSync in src/shared/secure-storage/secure-file.ts), copyLegacyStateToProfile (existsSync in src/main/tavro-profiles/storage/profile-legacy-state-import.ts), ensureActiveTavroProfile (existsSync in src/main/tavro-profiles/profile-index-store.ts), fsyncFileSync (openSync in src/shared/secure-storage/secure-file.ts), hasProfileStateAuthorityMarker (lstatSync in src/main/persistence/profile-state/database/profile-state-authority-marker.ts), hasStateBackup (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-backup-path.ts), hasTavroProfileStateDatabase (existsSync in src/main/persistence/profile-state/database/profile-state-storage-classification.ts), loadOrCreateProfileIndex (existsSync in src/main/tavro-profiles/profile-index-store.ts), migrateLegacyProfileStateFileNames (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts), profileStateDatabaseBackups (readdirSync in src/main/persistence/profile-state/backup/profile-state-backup-path.ts), profileStateJsonExportPaths (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts), readExistingProfileIndex (existsSync in src/main/tavro-profiles/profile-index-store.ts), readProfileIndex (readFileSync in src/main/tavro-profiles/profile-index-store.ts), readProfileIndexFile (readFileSync in src/main/tavro-profiles/profile-index-store.ts), writeProfileIndex (mkdirSync in src/main/tavro-profiles/profile-index-store.ts), writeRollingFileBackup (lstatSync in src/main/filesystem/rolling-file-backup.ts).
+src/main/tavro-profiles/storage/profile-legacy-state-import.ts: 7 blocking helper reference(s), baseline allows 3. Uses: profileStateJsonExportPaths (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts), publishProfileMigrationCopy (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts), resolveLegacyProfileStateSource (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts), resolveLegacyRootProfileStateDataFile (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts).
+src/main/tavro-tools/image-studio/codex-image-account.ts: 2 blocking helper reference(s), baseline allows 0. Uses: resolveCodexCommandForSpawn (readFileSync in src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts), withCliRuntimeOnPath (statSync in src/shared/shell/command-resolution/cli-fs-reads.ts).
+src/main/tavro-tools/tavro-tool-ipc.ts: 5 blocking helper reference(s), baseline allows 0. Uses: listCcSwitchProviders (SQLite in src/main/cc-switch/cc-switch-provider.ts), openToolDatabase (SQLite in src/main/tavro-tools/tavro-tool-db.ts), resolveCcSwitchProvider (SQLite in src/main/cc-switch/cc-switch-provider.ts).
+src/main/tavro-tools/translation/translation-ipc.ts: 3 blocking helper reference(s), baseline allows 0. Uses: listCcSwitchProviders (SQLite in src/main/cc-switch/cc-switch-provider.ts), openToolDatabase (SQLite in src/main/tavro-tools/tavro-tool-db.ts), resolveCcSwitchProvider (SQLite in src/main/cc-switch/cc-switch-provider.ts).
+src/main/tavro-tools/translation/translation-store.ts: 1 blocking helper reference(s), baseline allows 0. Uses: withProfileStateWriteTransaction (SQLite in src/main/persistence/profile-state/database/profile-state-write-transaction.ts).
+src/main/text-generation/execution/commit-message-agent-environment.ts: 4 blocking helper reference(s), baseline allows 3. Uses: managedClaudeEnvironment (readdirSync in src/main/network/managed/claude-network-environment.ts), prepareShellConfigDirEnv (existsSync in src/main/pty/shell-startup/shell-startup-env.ts), readInheritedOrShellEnvVar (existsSync in src/main/pty/shell-startup/shell-startup-env.ts), readShellStartupEnvVar (existsSync in src/main/pty/shell-startup/shell-startup-env.ts).
+src/main/workbuddy/workbuddy-acp-launch-spec.ts: 2 blocking helper reference(s), baseline allows 0. Uses: resolveWorkBuddyLaunch (readFileSync in src/main/workbuddy/workbuddy-launch.ts), workBuddyConfigDirectory (readFileSync in src/main/workbuddy/workbuddy-launch.ts).
+src/main/workbuddy/workbuddy-launch.ts: 8 blocking helper reference(s), baseline allows 0. Uses: findWorkBuddyInstallation (readFileSync in src/main/workbuddy/workbuddy-launch.ts), inspectInstallation (readFileSync in src/main/workbuddy/workbuddy-launch.ts), isFile (statSync in src/main/workbuddy/workbuddy-launch.ts).
+src/main/workspace-hooks/hooks.ts: 8 blocking helper reference(s), baseline allows 5. Uses: getEffectiveHooks (existsSync in src/main/workspace-hooks/hooks.ts), getTavroYamlPath (existsSync in src/shared/workspace-setup/tavro-yaml-path.ts), loadHooks (existsSync in src/main/workspace-hooks/hooks.ts), runWslProcess (existsSync in src/main/wsl/execution/wsl-executable-path.ts), tavroYamlPath (existsSync in src/shared/workspace-setup/tavro-yaml-path.ts), wslHookTavroCliEnv (existsSync in src/main/cli/wsl/wsl-managed-cli.ts).
+src/main/workspace-hooks/issue-command-file.ts: 6 blocking helper reference(s), baseline allows 5. Uses: ensureTavroDirIgnored (existsSync in src/main/workspace-hooks/issue-command-file.ts), getSharedIssueCommand (existsSync in src/main/workspace-hooks/hooks.ts), loadHooks (existsSync in src/main/workspace-hooks/hooks.ts), readIssueCommand (existsSync in src/main/workspace-hooks/issue-command-file.ts), writeIssueCommand (existsSync in src/main/workspace-hooks/issue-command-file.ts).
+src/main/workspace-hooks/workspace-hook-inspection.ts: 1 blocking helper reference(s), baseline allows 0. Uses: tavroYamlPath (existsSync in src/shared/workspace-setup/tavro-yaml-path.ts).
+src/main/workspaces/catalog/repo-path-update.ts: 1 blocking helper reference(s), baseline allows 0. Uses: inspectGitRepoForRegistrationAsync (statSync in src/main/git/repositories/discovery/repo-detection.ts).
+src/shared/product/migrate-product-data-directory.ts: 9 blocking helper reference(s), baseline allows 0. Uses: createLegacyPathAlias (symlinkSync in src/shared/product/migrate-product-data-directory.ts), isEmptyDirectory (lstatSync in src/shared/product/migrate-product-data-directory.ts), pointsTo (existsSync in src/shared/product/migrate-product-data-directory.ts).
+Each listed helper makes a synchronous fs, child_process or SQLite call, or calls one that does. Move CPU or SQL work to a worker, utility process or the backend; async is right only for real I/O waits. Use asynchronous requests and replies for IPC.
+If a helper itself just became blocking, fix it there: every file that calls it is charged.
+Names match file-wide: a local or parameter that reuses an imported helper's name is counted; rename it.
+A one-shot startup or shutdown call may raise the file's row in config/main-blocking-helper-baseline.txt with reviewer sign-off and a trailing "# why" note.
+A moved or renamed file keeps its allowance: node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-helper-ratchet.mjs --prune carries its row to the new path.
+src/main/codex-accounts/login/codex-login-session.ts: now 7, baseline 10.
+src/main/native-chat/agent-session-journal/history-import/journal-legacy-import.ts: now 0, baseline 3.
+src/main/native-chat/agent-session-wire/acquisition/imported-agent-session-fork-tip.ts: now 0, baseline 1.
+src/main/native-chat/agent-session-wire/acquisition/structured-agent-session-adopted-import.ts: now 0, baseline 1.
+src/main/runtime/rpc/server/runtime-metadata.ts: now 2, baseline 3.
+src/main/tavro-profiles/cloud-auth/profile-cloud-dev-service.ts: now 9, baseline 11.
+The baseline may only shrink. Fix it: node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-helper-ratchet.mjs --prune
+✓ whole-hot-map-selector-ratchet (0.9s)
+✓ ts-nocheck-ratchet (1.6s)
+✓ unproven-pty-retirement-ratchet (1.6s)
+✓ workspace-record-read-ratchet (0.6s)
+✓ worktree-id-composer-ratchet (1.3s)
+✓ acp protocol (0.0s)
+✓ bundled skill guides (0.1s)
+✓ skill bundle manifest (0.1s)
+✓ zod-prefer-lazy-ratchet (1.6s)
+✓ rpc params catalog (1.5s)
+✓ startup and worktree localization coverage (0.3s)
+
+✗ localization coverage (3.1s)
+New unlocalized UI strings were found.
+Localize them or add a reviewed exclusion to the localization allowlist.
+
+src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts:23:11 object-property:keywords: "pet"
+src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts:24:11 object-property:keywords: "pets"
+src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts:25:11 object-property:keywords: "mascot"
+src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts:26:11 object-property:keywords: "pixel"
+src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts:27:11 object-property:keywords: "宠物"
+src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts:28:11 object-property:keywords: "小宠物"
+src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts:41:11 object-property:keywords: "pet"
+src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts:42:11 object-property:keywords: "count"
+src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts:46:11 object-property:keywords: "宠物"
+src/renderer/src/components/settings/chat/chat-pixel-companion-search.ts:47:11 object-property:keywords: "数量"
+src/renderer/src/components/tavro-tools/ImageStudioLightbox.tsx:84:31 user-visible-call: "已复制图片到剪贴板"
+src/renderer/src/components/tavro-tools/ImageStudioLightbox.tsx:91:13 jsx-text: "复制"
+src/renderer/src/components/tavro-tools/ImageStudioLightbox.tsx:106:33 user-visible-call: "已添加到参考图"
+src/renderer/src/components/tavro-tools/ImageStudioLightbox.tsx:115:13 jsx-text: "作参考图"
+src/renderer/src/components/tavro-tools/ImageStudioLightbox.tsx:121:17 jsx-text: "下载"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:104:21 user-visible-call: "已复制图片到剪贴板"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:130:21 user-visible-call: "已添加到参考图"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:167:13 jsx-text: "正在加载图片…"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:178:21 jsx-attribute:title: "放大查看"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:186:21 jsx-attribute:title: "复制图片"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:198:21 jsx-attribute:title: "作为参考图继续微调"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:206:21 jsx-attribute:title: "在访达中显示"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:215:21 jsx-attribute:title: "下载图片"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:255:33 jsx-expression: "正在停止…"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:272:13 jsx-text: "高清"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:277:13 jsx-text: "参考图 ×"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:290:13 jsx-text: "复用提示词"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:302:15 jsx-text: "停止"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:309:21 jsx-attribute:title: "删除此批次"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:360:37 jsx-expression: "已进入队列，等待前一批次完成…"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:360:57 jsx-expression: "正在生成图片，请稍候…"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:367:13 jsx-text: "执行记录（"
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:367:40 jsx-text: "次调用）"
+src/renderer/src/components/tavro-tools/ImageApiSettings.tsx:212:19 jsx-text: "CC Switch ·"
+src/renderer/src/components/tavro-tools/ImageApiSettings.tsx:286:45 jsx-text: "OpenAI GPT Image (/images/generations)"
+src/renderer/src/components/tavro-tools/ImageApiSettings.tsx:288:17 jsx-text: "OpenAI 兼容接口（支持 b64_json 与 URL）"
+src/renderer/src/components/tavro-tools/ImageApiSettings.tsx:291:17 jsx-text: "Gemini 原生生图（generateContent / Nano Banana）"
+src/renderer/src/components/tavro-tools/ImageApiSettings.tsx:293:49 jsx-text: "Gemini Imagen（predict）"
+src/renderer/src/components/tavro-tools/ImageApiSettings.tsx:294:53 jsx-text: "对话多模态出图（/chat/completions）"
+src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:226:18 user-visible-call: "最多添加"
+src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:226:18 user-visible-call: "张参考图"
+src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:289:21 user-visible-call: "已删除该生图批次"
+src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:299:90 jsx-attribute:title: "返回"
+src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:303:51 jsx-text: "生图工作台"
+src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:306:15 jsx-text: "队列运行中"
+src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:321:11 jsx-text: "新建创作"
+src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:358:33 user-visible-call: "已填入提示词与参数"
+src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:363:32 user-visible-call: "最多添加"
+src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:363:32 user-visible-call: "张参考图"
+src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:374:57 jsx-text: "开始你的图片创作"
+src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:376:19 jsx-text: "支持 Codex 多账号、Antigravity 多账号、所有已配置 API 渠道及自定义接口；支持拖拽或粘贴参考图、多批次后台排队。"
+src/renderer/src/components/tavro-tools/ImageStudioComposer.tsx:138:23 jsx-attribute:placeholder: "描述你想生成的画面（支持拖拽或 Cmd+V 粘贴参考图，Cmd+Enter 立即加入队列）…"
+src/renderer/src/components/tavro-tools/ImageStudioComposer.tsx:160:19 jsx-attribute:title: "上传参考图（最多 4 张）"
+src/renderer/src/components/tavro-tools/ImageStudioComposer.tsx:187:40 jsx-attribute:placeholder: "默认模型"
+src/renderer/src/components/tavro-tools/ImageStudioComposer.tsx:190:47 jsx-text: "默认模型"
+src/renderer/src/components/tavro-tools/ImageStudioComposer.tsx:231:33 jsx-expression: "高清 HD"
+src/renderer/src/components/tavro-tools/ImageStudioComposer.tsx:231:43 jsx-expression: "标准画质"
+src/renderer/src/components/tavro-tools/ImageStudioComposer.tsx:258:21 jsx-text: "限额自动轮换"
+src/renderer/src/components/tavro-tools/ImageStudioComposer.tsx:269:27 jsx-expression: "提交中…"
+src/renderer/src/components/tavro-tools/ImageStudioComposer.tsx:269:46 jsx-expression: "加入队列"
+src/renderer/src/components/tavro-tools/ImageStudioComposer.tsx:269:55 jsx-expression: "生成"
+src/renderer/src/components/tavro-tools/ImageStudioHistorySidebar.tsx:57:17 jsx-attribute:title: "删除批次"
+src/renderer/src/components/tavro-tools/ImageStudioHistorySidebar.tsx:93:25 jsx-attribute:placeholder: "搜索历史提示词…"
+src/renderer/src/components/tavro-tools/ImageStudioHistorySidebar.tsx:101:31 jsx-expression: "没有匹配的历史记录"
+src/renderer/src/components/tavro-tools/ImageStudioHistorySidebar.tsx:101:45 jsx-expression: "暂无生图记录"
+src/renderer/src/components/tavro-tools/ImageStudioSourcePicker.tsx:115:24 jsx-attribute:aria-label: "选择生图来源"
+src/renderer/src/components/tavro-tools/ImageStudioSourcePicker.tsx:136:39 jsx-attribute:placeholder: "搜索账号、已配置渠道或自定义 API…"
+src/renderer/src/components/tavro-tools/ImageStudioSourcePicker.tsx:138:29 jsx-text: "没有匹配的生图来源。"
+src/renderer/src/components/tavro-tools/ImageStudioSourcePicker.tsx:148:21 jsx-text: "正在检测账号状态…"
+src/renderer/src/components/tavro-tools/ImageStudioSourcePicker.tsx:153:21 jsx-text: "暂无可用本机 Codex 账号。"
+src/renderer/src/components/tavro-tools/ImageStudioSourcePicker.tsx:199:29 jsx-text: "Antigravity · Gemini / Imagen"
+src/renderer/src/components/tavro-tools/ImageStudioSourcePicker.tsx:296:37 jsx-attribute:aria-label: "编辑"
+src/renderer/src/components/tavro-tools/ImageStudioSourcePicker.tsx:318:45 jsx-text: "添加自定义生图 API…"
+src/renderer/src/components/tavro-tools/ImageStudioSourcePicker.tsx:322:45 jsx-text: "刷新账号与渠道列表"
+src/renderer/src/components/tavro-tools/ImageStudioSourcePicker.tsx:326:45 jsx-text: "管理 Tavro 账号…"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:91:66 jsx-text: "子工作区审查"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:94:15 jsx-text: "待审查"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:99:15 jsx-text: "已完成"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:108:24 jsx-attribute:aria-label: "刷新合并预检"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:118:42 jsx-expression: "自动合并已开"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:118:53 jsx-expression: "自动合并规则"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:124:64 jsx-text: "子工作区自动合并"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:126:21 jsx-text: "仅在完成且全部门控通过时合并回父工作区"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:135:66 jsx-text: "要求验证测试通过"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:144:66 jsx-text: "要求父子工作树干净"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:159:11 jsx-text: "目标父工作区："
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:164:43 jsx-expression: "领先"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:164:43 jsx-expression: "个提交"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:164:80 jsx-expression: "暂无新提交"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:179:39 jsx-text: "普通合并"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:180:41 jsx-text: "仅快进"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:181:40 jsx-text: "压缩合并"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:193:11 jsx-text: "合并回父工作区"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:284:23 user-visible-call: "已合并到父工作区"
+src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:293:41 user-visible-call: "合并产生冲突，请在父工作区处理冲突"
+src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.tsx:276:57 jsx-text: "tok/s"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:89:15 user-visible-call: "已恢复 Claude 代理：直连会让需要代理的来源连不上"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:183:22 jsx-attribute:aria-label: "Claude 防泄漏保护"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:201:56 jsx-text: "Claude 防泄漏保护"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:204:19 jsx-expression: "上游代理："
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:205:19 jsx-expression: "未检测到可用上游代理（已阻断直连）"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:208:15 jsx-text: "两档都让 Claude 走代理；需要彻底直连请到 设置 → 高级 → 网络。"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:216:24 jsx-attribute:aria-label: "重新体检"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:249:13 jsx-text: "全局严格模式切换后需重启 Tavro 以更新 Chromium 进程级 DNS／QUIC 参数。"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:289:34 jsx-attribute:aria-label: "复制修复命令"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:306:60 jsx-text: "局域网 Kernex 自动直连"
+src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:309:13 jsx-text: "网络设置"
+src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx:176:73 jsx-text: "DSH Purge"
+src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx:185:36 jsx-expression: "正常"
+src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx:185:43 jsx-expression: "失败"
+src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx:281:76 jsx-text: "检测插件"
+src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx:306:31 jsx-expression: "收起详细路径"
+src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx:307:31 jsx-expression: "查看详细日志"
+src/renderer/src/components/native-chat/host-access/NativeChatDailyHeatmap.tsx:198:42 jsx-expression: "tok"
+src/renderer/src/components/native-chat/host-access/NativeChatDailyHeatmap.tsx:198:92 jsx-expression: "0 tok"
+src/renderer/src/components/native-chat/host-access/NativeChatDailyHeatmap.tsx:263:21 jsx-attribute:aria-label: "tok"
+src/renderer/src/components/native-chat/host-access/NativeChatDailyHeatmap.tsx:264:21 jsx-attribute:aria-label: "· 0 tok"
+src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx:30:12 object-property:label: "Model"
+src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts:73:21 object-property:label: "ULTRA"
+src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts:76:21 object-property:label: "MAX 20×"
+src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts:79:21 object-property:label: "MAX 5×"
+src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts:82:21 object-property:label: "MAX"
+src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts:85:21 object-property:label: "ENT"
+src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts:88:21 object-property:label: "TEAM"
+src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts:91:21 object-property:label: "PRO"
+src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts:94:21 object-property:label: "PLUS"
+src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts:97:21 object-property:label: "FREE"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:86:33 jsx-expression: "项可更新"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:86:58 jsx-expression: "均已最新"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:92:15 jsx-text: "全部更新"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:103:31 jsx-expression: "检查中…"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:103:40 jsx-expression: "检查更新"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:111:19 jsx-text: "应用本体"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:112:19 jsx-text: "Tavro Desktop"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:119:77 jsx-text: "Tavro"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:135:17 jsx-text: "重启更新"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:139:17 jsx-text: "最新"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:148:21 jsx-text: "可更新的 CLI"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:163:19 jsx-text: "已安装 · 最新版本"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:171:21 jsx-text: "正在检测本机已安装的 Claude / Codex / Antigravity 等 CLI 版本…"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:198:21 jsx-text: "最新"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:206:21 jsx-text: "当前已安装的 Agent CLI 均为最新版本。"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:215:15 jsx-expression: "上次检查"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:216:15 jsx-expression: "点击右上角可随时刷新"
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:223:17 jsx-text: "设置中查看"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:15:12 object-property:label: "Codex"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:20:12 object-property:label: "Claude Code"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:25:12 object-property:label: "Grok Build"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:29:20 object-property:label: "Cursor"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:31:12 object-property:label: "OpenCode"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:36:12 object-property:label: "Antigravity"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:41:12 object-property:label: "Pi"
+src/renderer/src/components/stats/t3-code/usage-providers.ts:46:12 object-property:label: "Muse Code"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:2:26 object-property:label: "Past 24 hours"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:3:25 object-property:label: "7 days"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:4:26 object-property:label: "30 days"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:5:26 object-property:label: "90 days"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:8:27 object-property:label: "Cost"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:9:29 object-property:label: "Tokens"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:10:29 object-property:label: "Limits"
+src/renderer/src/components/stats/t3-code/usage-modal-options.ts:11:26 object-property:label: "Usage log"
+src/renderer/src/components/stats/AntigravityUsageNotice.tsx:30:85 jsx-text: "Antigravity"
+src/renderer/src/components/stats/usage-provider-normalization.ts:15:12 object-property:label: "Antigravity"
+src/renderer/src/components/worktree-creation/draft-agent-mode-meta.ts:20:16 object-property:title: "继续当前任务"
+src/renderer/src/components/worktree-creation/draft-agent-mode-meta.ts:29:16 object-property:title: "开始独立任务"
+src/renderer/src/components/worktree-creation/draft-agent-mode-meta.ts:38:16 object-property:title: "加入任务协作"
+src/renderer/src/components/worktree-creation/draft-agent-mode-meta.ts:45:16 object-property:title: "独立子工作区"
+src/renderer/src/vendor/obsidian-prism/dual-mascot-rig.js:1826:39 object-property:label: "Gemini Cat"
+src/renderer/src/vendor/obsidian-prism/dual-mascot-rig.js:1827:41 object-property:label: "Claude Clawd"
+src/renderer/src/vendor/obsidian-prism/dual-mascot-rig.js:1828:42 object-property:label: "GPT Dragon"
+src/renderer/src/vendor/obsidian-prism/dual-mascot-rig.js:1829:41 object-property:label: "DeepSeek Whale"
+
+✗ mobile localization (2.9s)
+mobile/src/i18n/en-runtime-required.json covers en.json: 1006 of 6956 English entries must ship in the boot bundle.
+Localization keys are missing from mobile/src/i18n/locales/en.json.
+
+mobile/src/settings/about-screen.tsx:63:33 settings.aboutScreen.upstreamWebsite
+mobile/src/settings/about-screen.tsx:70:33 settings.aboutScreen.upstreamSourceCode
+mobile/src/settings/about-screen.tsx:75:20 settings.aboutScreen.tavroOnX
+src/shared/agent-usage/status-copy/usage-error-copy.ts:141:16 accounts.antigravity.usageEligibilityLabel
+src/shared/agent-usage/status-copy/usage-error-copy.ts:260:9 accounts.antigravity.usageEligibilityMessage
+
+Run `pnpm run sync:mobile-localization` to add keys with string fallbacks.
+Inline fallbacks differ from mobile en.json. The catalog value is what renders: update en.json and every locale, or use a new key.
+  settings.aboutScreen.website
+    en.json: "Upstream project website"
+    source:  "Website"
+  settings.aboutScreen.sourceCode
+    en.json: "Upstream source code"
+    source:  "Source code"
+✓ mobile localization coverage (1.5s)
+✓ reliability gates (0.1s)
+✓ node runtime pin (0.2s)
+
+✗ localization catalogs (7.5s)
+Localization keys are missing from src/renderer/src/i18n/locales/en.json.
+
+src/renderer/src/web/preload-api/git/web-git-child-merge-api.ts:28:9 auto.web.web.preload.api.childMergeUnsupported
+src/renderer/src/runtime/source-control/git/child-worktree-merge-client.ts:54:9 auto.runtime.childWorktreeMerge.hostUnsupported
+src/renderer/src/components/sidebar/worktree-list/rows/PendingWorktreeRow.tsx:88:19 auto.components.sidebar.PendingWorktreeRow.draftAgentTitle
+src/renderer/src/components/sidebar/worktree-list/rows/repo-header-project-actions.tsx:233:5 auto.components.sidebar.WorktreeList.newAgentForProject
+src/renderer/src/components/sidebar/worktree-list/rows/repo-header-project-actions.tsx:277:20 sidebar.quickActions.newIndependentTask
+src/renderer/src/components/sidebar/worktree-list/rows/repo-header-project-actions.tsx:281:19 sidebar.quickActions.newIndependentTaskDesc
+src/renderer/src/components/sidebar/worktree-list/rows/repo-header-project-actions.tsx:301:20 sidebar.quickActions.currentWorkspaceChat
+src/renderer/src/components/sidebar/worktree-list/rows/repo-header-project-actions.tsx:305:19 sidebar.quickActions.currentWorkspaceChatDesc
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentBrandAvatar.tsx:39:16 sidebar.quickActions.childBranchTag
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:78:9 sidebar.quickActions.unpin
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:79:9 sidebar.quickActions.pin
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:113:29 sidebar.quickActions.addAgent
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:114:24 sidebar.quickActions.addAgent
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:131:24 sidebar.quickActions.joinWorkspace
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:134:24 sidebar.quickActions.joinWorkspaceDesc
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:148:23 sidebar.quickActions.childWorktree
+src/renderer/src/components/sidebar/workspace-card/activity/CompactAgentRowQuickActions.tsx:154:23 sidebar.quickActions.childWorktreeDesc
+src/renderer/src/components/app-rail/AppRailUpdateButton.tsx:41:9 appRail.updates.installingTitle
+src/renderer/src/components/app-rail/AppRailUpdateButton.tsx:43:11 appRail.updates.downloadingTitle
+src/renderer/src/components/app-rail/AppRailUpdateButton.tsx:48:13 appRail.updates.readyHint
+src/renderer/src/components/app-rail/AppRailUpdateButton.tsx:51:15 appRail.updates.availableHint
+src/renderer/src/components/app-rail/AppRailUpdateButton.tsx:74:17 appRail.updates.installFailed
+src/renderer/src/components/app-rail/AppRailUpdateButton.tsx:75:17 appRail.updates.downloadFailed
+src/renderer/src/components/app-rail/AppRailAccountMenu.tsx:308:21 appRail.updates.checking
+src/renderer/src/components/app-rail/AppRailAccountMenu.tsx:309:21 appRail.updates.check
+src/renderer/src/components/app-rail/AppRailAccountMenu.tsx:320:18 appRail.updates.cliCenter
+src/renderer/src/components/settings/advanced/network/ManagedNetworkSettingsSection.tsx:205:20 settings.managedNetwork.auto
+src/renderer/src/components/settings/advanced/network/ManagedNetworkSettingsSection.tsx:229:21 settings.managedNetwork.claudeUrlOptional
+src/renderer/src/components/settings/advanced/network/ManagedNetworkSettingsSection.tsx:237:23 settings.managedNetwork.autoProxyExample
+src/renderer/src/components/terminal-pane/titles/TerminalGhosttyThemeButton.tsx:106:19 components.terminal.ghosttyThemeQuickSwitch
+src/renderer/src/components/terminal-pane/titles/TerminalGhosttyThemeButton.tsx:149:18 components.terminal.ghosttyDarkMode
+src/renderer/src/components/terminal-pane/titles/TerminalGhosttyThemeButton.tsx:162:18 components.terminal.ghosttyLightMode
+src/renderer/src/components/agent-cli-update/AgentCliUpdateButton.tsx:58:16 agentCliUpdate.copyUpdateCommand
+src/renderer/src/components/agent-cli-update/agent-cli-product-name.ts:17:16 agentCliUpdate.antigravityProduct
+src/renderer/src/components/maintenance/update-card/PostUpdateChangelogDialog.tsx:194:20 updates.postUpdate.title
+src/renderer/src/components/maintenance/update-card/PostUpdateChangelogDialog.tsx:206:16 updates.postUpdate.title
+src/renderer/src/components/maintenance/update-card/PostUpdateChangelogDialog.tsx:215:22 updates.postUpdate.loading
+src/renderer/src/components/maintenance/update-card/PostUpdateChangelogDialog.tsx:254:22 updates.postUpdate.viewReleaseNotesShort
+src/renderer/src/components/maintenance/update-card/PostUpdateChangelogDialog.tsx:258:16 updates.postUpdate.close
+src/renderer/src/components/native-chat/usage/quota-reserve-composer-notice.ts:44:14 components.native-chat.usageLimit.resetsAt
+src/renderer/src/components/native-chat/session/options/controls/provider-source-failure-reason.ts:93:19 modelRoute.failureNeedsAuth
+src/renderer/src/components/native-chat/session/options/controls/provider-source-failure-reason.ts:99:22 modelRoute.failureGeneric
+src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSources.tsx:162:13 modelRoute.ccSwitchGeminiGroup
+src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSources.tsx:168:19 modelRoute.antigravityClient
+src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx:292:19 modelRoute.reauthAction
+src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx:293:19 modelRoute.retryAction
+src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx:331:16 modelRoute.sortedByFiveHourQuota
+src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceList.tsx:342:22 modelRoute.failedAccountsHeading
+src/renderer/src/components/native-chat/session/options/controls/NativeChatModelSourceNav.tsx:22:15 modelRoute.antigravityClient
+src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts:154:13 modelRoute.quotaWeeklyShort
+src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts:194:14 modelRoute.quotaDepletedReset
+src/renderer/src/components/native-chat/session/options/controls/provider-source-account-presentation.ts:199:12 modelRoute.quotaResetHint
+src/renderer/src/components/status-bar/usage/ProviderQuotaRingItem.tsx:188:38 modelRoute.quotaRingAction
+src/renderer/src/components/status-bar/usage/ProviderQuotaRingItem.tsx:213:42 modelRoute.recommendedSwitch
+src/renderer/src/components/status-bar/usage/ProviderQuotaRingRail.tsx:138:32 auto.components.settings.accounts.systemDefault
+src/renderer/src/components/status-bar/usage/provider-quota-card-groups.ts:153:16 auto.components.status.bar.tooltip.fableWeekly
+src/renderer/src/components/status-bar/usage/provider-quota-card-groups.ts:155:16 auto.components.status.bar.tooltip.monthly
+src/renderer/src/components/status-bar/usage/provider-quota-card-groups.ts:157:16 auto.components.status.bar.tooltip.plan
+src/renderer/src/components/status-bar/updates/AgentCliUpdateStatusSegment.tsx:110:24 agentCliUpdate.checkTooltip
+src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx:76:16 agentCliUpdate.centerTitle
+src/renderer/src/components/worktree-creation/WorktreeSetupSteps.tsx:111:19 auto.components.worktree.creation.WorktreeSetupSteps.returnToDraft
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:96:18 auto.components.worktree.creation.DraftAgentLaunchBar.title
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:104:19 auto.components.worktree.creation.DraftAgentLaunchBar.folderMode
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:119:18 auto.components.worktree.creation.DraftAgentLaunchBar.advanced
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:127:13 auto.components.worktree.creation.DraftAgentLaunchBar.modeGroup
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:173:18 auto.components.worktree.creation.DraftAgentLaunchBar.agent
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:193:19 auto.components.worktree.creation.DraftAgentLaunchBar.targetWorkspace
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:228:19 auto.components.worktree.creation.DraftAgentLaunchBar.parentWorkspace
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:260:21 auto.components.worktree.creation.DraftAgentLaunchBar.sharedHint
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:265:23 auto.components.worktree.creation.DraftAgentLaunchBar.childHint
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:269:23 auto.components.worktree.creation.DraftAgentLaunchBar.lazyHint
+src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx:280:20 auto.components.worktree.creation.DraftAgentLaunchBar.openNow
+src/renderer/src/components/worktree-creation/PendingNativeChatCreation.tsx:219:17 auto.components.worktree.creation.PendingNativeChatCreation.draftTitle
+src/renderer/src/hooks/ipc-events/native-app/updater-status-ipc-bridge.ts:36:31 appRail.updates.upToDate
+src/renderer/src/lib/workspace/creation/pending-worktree-creation.ts:310:16 auto.lib.pendingWorktreeCreation.draftSharedWorkspace
+src/renderer/src/lib/workspace/creation/pending-worktree-creation.ts:313:16 auto.lib.pendingWorktreeCreation.draftChildWorktree
+src/renderer/src/lib/workspace/creation/pending-worktree-creation.ts:315:14 auto.lib.pendingWorktreeCreation.draftOnDemand
+src/renderer/src/lib/workspace/creation/draft-agent-session-submit.ts:52:9 auto.lib.draftAgentSession.missingTargetWorkspace
+src/renderer/src/lib/workspace/creation/draft-agent-session-submit.ts:131:11 auto.lib.draftAgentSession.missingParentWorkspace
+src/renderer/src/lib/workspace/creation/draft-agent-session-submit.ts:145:11 auto.lib.draftAgentSession.invalidParentWorkspace
+
+Run `pnpm run sync:localization-catalog` to add keys with string fallbacks.
+src/renderer/src/i18n/en-runtime-required.json no longer covers en.json.
+
+Entries i18next cannot rebuild from a call site default, but that are not shipped:
+  auto.components.UpdateCard.09a55c39b5
+  bots.apps.line.agy-fast
+  components.native-chat.antigravityAuth.keepsOwnLogin
+  components.native-chat.composerMascot.ariaLabel
+  components.native-chat.composerMascot.claude.0
+  components.native-chat.composerMascot.claude.1
+  components.native-chat.composerMascot.claude.2
+  components.native-chat.composerMascot.claude.3
+  components.native-chat.composerMascot.codex.0
+  components.native-chat.composerMascot.codex.1
+  components.native-chat.composerMascot.codex.2
+  components.native-chat.composerMascot.codex.3
+  components.native-chat.composerMascot.copilot.0
+  components.native-chat.composerMascot.copilot.1
+  components.native-chat.composerMascot.copilot.2
+  components.native-chat.composerMascot.copilot.3
+  components.native-chat.composerMascot.deepseek.0
+  components.native-chat.composerMascot.deepseek.1
+  components.native-chat.composerMascot.deepseek.2
+  components.native-chat.composerMascot.deepseek.3
+  ...and 187 more
+
+Run `pnpm run sync:localization-runtime-catalog` to regenerate it.
+src/shared/plugins/languages/protected-copy-keys.json is stale: security dialogs, destructive confirmations, or @protected-copy files changed their translation keys. Run `pnpm run sync:localization-protected-copy`.
+✓ mobile shared dependency versions (0.3s)
+
+✗ readme local links (0.1s)
+README local link check failed with 9 broken link(s):
+- README.md: LICENSE.orca -> LICENSE.orca is not tracked
+- docs/readme/README.es.md: ../site/public/docs/orca-design-mode.gif -> docs/site/public/docs/orca-design-mode.gif is not tracked
+- docs/readme/README.fr.md: ../site/public/docs/orca-design-mode.gif -> docs/site/public/docs/orca-design-mode.gif is not tracked
+- docs/readme/README.ja.md: ../site/public/docs/orca-design-mode.gif -> docs/site/public/docs/orca-design-mode.gif is not tracked
+- docs/readme/README.ko.md: ../site/public/docs/orca-design-mode.gif -> docs/site/public/docs/orca-design-mode.gif is not tracked
+- docs/readme/README.pt.md: ../site/public/docs/orca-design-mode.gif -> docs/site/public/docs/orca-design-mode.gif is not tracked
+- docs/readme/README.ru.md: ../site/public/docs/orca-design-mode.gif -> docs/site/public/docs/orca-design-mode.gif is not tracked
+- docs/readme/README.tr.md: ../site/public/docs/orca-design-mode.gif -> docs/site/public/docs/orca-design-mode.gif is not tracked
+- docs/readme/README.zh-CN.md: ../site/public/docs/orca-design-mode.gif -> docs/site/public/docs/orca-design-mode.gif is not tracked
+✓ compiled :has() restyle scope (1.6s)
+✓ test file runners (4.3s)
+✓ dead design-system classes (2.5s)
+… 61.5s elapsed; running: react-compiler-compat-ratchet 23.4s, localization extraction 11.3s, import boundaries 5.7s
+✓ import boundaries (8.5s)
+
+✗ react-compiler-compat-ratchet (29.1s)
+::error::src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckStartup.tsx: 1 bailout(s), baseline allows 0.
+  src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckStartup.tsx:19 `try`/`finally` without `catch` is not supported by React Compiler
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:59 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx:154 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx: 1 bailout(s), baseline allows 0.
+  src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx:130 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRows.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRows.tsx:238 Cannot access refs during render
+    Fix: Read the ref in an effect or event handler, or keep the value in state.
+  src/renderer/src/components/native-chat/queue/NativeChatQueuedMessageRows.tsx:238 Cannot access refs during render
+    Fix: Read the ref in an effect or event handler, or keep the value in state.
+::error::src/renderer/src/components/native-chat/usage/NativeChatInterruptedContinue.tsx: 1 bailout(s), baseline allows 0.
+  src/renderer/src/components/native-chat/usage/NativeChatInterruptedContinue.tsx:267 Cannot access refs during render
+    Fix: Read the ref in an effect or event handler, or keep the value in state.
+::error::src/renderer/src/components/native-chat/viewport/scroll/use-native-chat-transcript-scroll.ts: 9 bailout(s), baseline allows 0.
+  src/renderer/src/components/native-chat/viewport/scroll/use-native-chat-transcript-scroll.ts:76 This value cannot be modified
+    Fix: Copy before changing it; never mutate props, state, hook results or values after render.
+  src/renderer/src/components/native-chat/viewport/scroll/use-native-chat-transcript-scroll.ts:125 This value cannot be modified
+    Fix: Copy before changing it; never mutate props, state, hook results or values after render.
+  src/renderer/src/components/native-chat/viewport/scroll/use-native-chat-transcript-scroll.ts:165 This value cannot be modified
+    Fix: Copy before changing it; never mutate props, state, hook results or values after render.
+  src/renderer/src/components/native-chat/viewport/scroll/use-native-chat-transcript-scroll.ts:177 This value cannot be modified
+    Fix: Copy before changing it; never mutate props, state, hook results or values after render.
+  src/renderer/src/components/native-chat/viewport/scroll/use-native-chat-transcript-scroll.ts:207 This value cannot be modified
+    Fix: Copy before changing it; never mutate props, state, hook results or values after render.
+  src/renderer/src/components/native-chat/viewport/scroll/use-native-chat-transcript-scroll.ts:76 Cannot modify local variables after render completes
+    Fix: Copy before changing it; never mutate props, state, hook results or values after render.
+  src/renderer/src/components/native-chat/viewport/scroll/use-native-chat-transcript-scroll.ts:125 Cannot modify local variables after render completes
+    Fix: Copy before changing it; never mutate props, state, hook results or values after render.
+  src/renderer/src/components/native-chat/viewport/scroll/use-native-chat-transcript-scroll.ts:165 Cannot modify local variables after render completes
+    Fix: Copy before changing it; never mutate props, state, hook results or values after render.
+  src/renderer/src/components/native-chat/viewport/scroll/use-native-chat-transcript-scroll.ts:207 Cannot modify local variables after render completes
+    Fix: Copy before changing it; never mutate props, state, hook results or values after render.
+::error::src/renderer/src/components/right-sidebar/RightSidebar.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/right-sidebar/RightSidebar.tsx:212 Cannot access refs during render
+    Fix: Read the ref in an effect or event handler, or keep the value in state.
+  src/renderer/src/components/right-sidebar/RightSidebar.tsx:214 Cannot access refs during render
+    Fix: Read the ref in an effect or event handler, or keep the value in state.
+::error::src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:243 `try`/`finally` without `catch` is not supported by React Compiler
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx:268 `try`/`finally` without `catch` is not supported by React Compiler
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/settings/repository/hosts/RepositoryHostSetupEditForm.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/settings/repository/hosts/RepositoryHostSetupEditForm.tsx:54 `try`/`finally` without `catch` is not supported by React Compiler
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/settings/repository/hosts/RepositoryHostSetupEditForm.tsx:76 `try`/`finally` without `catch` is not supported by React Compiler
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/sidebar/workspace-card/activity/WorktreeCardAgents.tsx: 1 bailout(s), baseline allows 0.
+  src/renderer/src/components/sidebar/workspace-card/activity/WorktreeCardAgents.tsx:131 React rule suppression prevents optimization
+    Fix: Remove the react-hooks lint suppression and satisfy the rule.
+::error::src/renderer/src/components/status-bar/updates/AgentCliUpdateStatusSegment.tsx: 1 bailout(s), baseline allows 0.
+  src/renderer/src/components/status-bar/updates/AgentCliUpdateStatusSegment.tsx:64 `try`/`finally` without `catch` is not supported by React Compiler
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/tavro-tools/ImageApiSettings.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/tavro-tools/ImageApiSettings.tsx:123 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/tavro-tools/ImageApiSettings.tsx:145 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/tavro-tools/ImageStudioPage.tsx: 4 bailout(s), baseline allows 0.
+  src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:141 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:163 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:272 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:114 Existing memoization could not be preserved
+    Fix: Make the useMemo/useCallback deps list exactly what the callback reads.
+::error::src/renderer/src/components/tavro-tools/KnowledgePage.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/tavro-tools/KnowledgePage.tsx:121 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/tavro-tools/KnowledgePage.tsx:152 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+::error::src/renderer/src/components/tavro-tools/KnowledgeReading.tsx: 2 bailout(s), baseline allows 0.
+  src/renderer/src/components/tavro-tools/KnowledgeReading.tsx:69 (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
+    Fix: Move the try/finally into a module-level function the component calls.
+  src/renderer/src/components/tavro-tools/KnowledgeReading.tsx:58 (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+    Fix: Fix or isolate the pattern so the function compiles.
+
+react-compiler-compat ratchet failed (11146 files, 28.9s).
+
+✗ localization extraction (20.8s)
+Extracted 25127 keys; 1130 dynamic defaults are report-only, 1103 existing English entries are not statically referenced (165 named nowhere in source), and 60 inline defaults differ from en.json.
+Extracted keys missing from en.json:
+  agentCliUpdate.antigravityProduct
+  agentCliUpdate.centerTitle
+  agentCliUpdate.checkTooltip
+  agentCliUpdate.copyUpdateCommand
+  appRail.updates.availableHint
+  appRail.updates.check
+  appRail.updates.checking
+  appRail.updates.cliCenter
+  appRail.updates.downloadFailed
+  appRail.updates.downloadingTitle
+  appRail.updates.installFailed
+  appRail.updates.installingTitle
+  appRail.updates.readyHint
+  appRail.updates.upToDate
+  auto.components.settings.accounts.systemDefault
+  auto.components.sidebar.PendingWorktreeRow.draftAgentTitle
+  auto.components.sidebar.WorktreeList.newAgentForProject
+  auto.components.status.bar.tooltip.fableWeekly
+  auto.components.status.bar.tooltip.monthly
+  auto.components.status.bar.tooltip.plan
+  ...and 57 more
+Extracted defaults with incompatible placeholders:
+  muyu.environmentCheck.guide.aiRegionBlocked
+  muyu.environmentCheck.guide.aiUnreachable
+  muyu.environmentCheck.guide.languageAuto
+  muyu.environmentCheck.guide.languageWinTarget
+  muyu.environmentCheck.guide.regionAuto
+  muyu.environmentCheck.guide.timezoneAuto
+Inline defaults differ from en.json. The catalog value is what renders, so editing a fallback alone changes nothing.
+Set the en.json value to the new copy and update every locale catalog to match, or move the new copy to a new key.
+  muyu.environmentCheck.aiStatus.reachable
+    en.json: "Reachable"
+    source:  "正常"
+  muyu.environmentCheck.aiStatus.regionBlocked
+    en.json: "Region blocked"
+    source:  "地区受限"
+  muyu.environmentCheck.aiStatus.unreachable
+    en.json: "Unreachable"
+    source:  "不可达"
+  muyu.environmentCheck.badge.mainlandChina
+    en.json: "Mainland China"
+    source:  "中国大陆告警"
+  muyu.environmentCheck.badge.mismatch
+    en.json: "Mismatch"
+    source:  "不一致"
+  muyu.environmentCheck.badge.normal
+    en.json: "OK"
+    source:  "正常"
+  muyu.environmentCheck.badge.unavailable
+    en.json: "Unavailable"
+    source:  "无法获取"
+  muyu.environmentCheck.checking
+    en.json: "Checking this computer's environment…"
+    source:  "正在检测本机环境…"
+  muyu.environmentCheck.description
+    en.json: "Checks the proxy IP location, this computer's location services, time zone, region, system language and anonymous AI endpoint connectivity."
+    source:  "检测代理 IP 所在地、电脑定位服务、时区、电脑位置信息、系统语言与匿名 AI 接口连通性。"
+  muyu.environmentCheck.detail.aiAnonymous
+    en.json: "Anonymous connectivity probe · no user credentials or account data"
+    source:  "匿名连通性探测 · 不携带任何用户凭证或账号信息"
+  muyu.environmentCheck.detail.compare
+    en.json: "Local: {{local}} · Proxy IP: {{ip}}"
+    source:  "本机：{{local}} · 代理 IP：{{ip}}"
+  muyu.environmentCheck.fixCancelled
+    en.json: "Administrator approval was cancelled, so the time zone was not changed. Use One-click fix again or change it in System Settings."
+    source:  "已取消管理员授权，未能自动修改系统时区。请再次点击“一键修复”或前往系统设置手动修改。"
+  muyu.environmentCheck.fixing
+    en.json: "Fixing…"
+    source:  "正在修复…"
+  muyu.environmentCheck.guide.aiDnsLeak
+    en.json: "DNS for AI endpoints is resolved from a different or restricted region. Route the proxy's default node and DNS through the same supported non-mainland node (or enable global mode / disable local DNS fallback), then check again."
+    source:  "muyu.environmentCheck.guide.aiDnsLeak"
+  muyu.environmentCheck.guide.aiRegionBlocked
+    en.json: "{{providers}} block the current proxy IP region. Switch the node to a supported region (United States, Singapore, Japan…), then check again."
+    source:  "muyu.environmentCheck.guide.aiRegionBlocked"
+  muyu.environmentCheck.guide.aiUnreachable
+    en.json: "This network path cannot reach {{providers}}. Check that the proxy node works or change the proxy in network settings, then check again."
+    source:  "muyu.environmentCheck.guide.aiUnreachable"
+  muyu.environmentCheck.guide.clockSkew
+    en.json: "Open Date & Time settings and enable automatic network time (NTP), then check again."
+    source:  "muyu.environmentCheck.guide.clockSkew"
+  muyu.environmentCheck.guide.dnsUnavailable
+    en.json: "The DNS egress region could not be measured (the lookup service may be down). Check the proxy connection and check again."
+    source:  "muyu.environmentCheck.guide.dnsUnavailable"
+  muyu.environmentCheck.guide.externalClaudeDesktop
+    en.json: "Quit the standalone official Claude desktop client while using this app, so its background requests cannot bypass the proxy and shift the exit IP."
+    source:  "muyu.environmentCheck.guide.externalClaudeDesktop"
+  muyu.environmentCheck.guide.ipStabilityCountryJump
+    en.json: "Stay on a fixed node in one region while using AI services. After switching to a stable node you can reset the IP stability history in network settings."
+    source:  "muyu.environmentCheck.guide.ipStabilityCountryJump"
+  ...and 40 more
+Catalog keys no source references. Delete them from every locale catalog and config/scripts/locale-*-overrides.*, then run `pnpm sync:localization-runtime-catalog`:
+  t3Usage.breakdown
+  t3Usage.byDay
+  t3Usage.cacheHit
+  t3Usage.cacheRead
+  t3Usage.cacheWrite
+  t3Usage.dailyCost
+  t3Usage.dailyCostByProvider
+  t3Usage.dailyTokensByProvider
+  t3Usage.day
+  t3Usage.metricLimits
+  t3Usage.noActivity
+  t3Usage.noDailyPrices
+  t3Usage.processedTokens
+  t3Usage.providerCostShare
+  t3Usage.providerTokenShare
+  t3Usage.share
+  t3Usage.tokensByType
+  t3Usage.total
+  t3Usage.totals
+  tavroTools.tools
+  ...and 145 more
+
+✗ 17 of 54 check(s) failed in 71.0s: format, oxlint, typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals, tsconfig.test), changed-code quality, focus-read-ratchet, main-sync-fs-ratchet, main-blocking-api-ratchet, max-lines-ratchet, unit tests, recurring-timer-ratchet, main-blocking-helper-ratchet, localization coverage, mobile localization, localization catalogs, readme local links, react-compiler-compat-ratchet, localization extraction
+[ELIFECYCLE] Command failed with exit code 1.

@@ -10,7 +10,7 @@ import { getFilteredSessions } from './claude-usage-scope-filters'
 export function buildRecentSessions(
   state: ClaudeUsagePersistedState,
   scope: ClaudeUsageScope,
-  range: ClaudeUsageRange,
+  range: Exclude<ClaudeUsageRange, '24h'>,
   limit = 12
 ): ClaudeUsageSessionRow[] {
   return getFilteredSessions(state, scope, range)

@@ -58,7 +58,7 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
   const { request, repo, worktreePath, settings } = args
   let warning = args.warning
   let setup: CreateWorktreeResult['setup']
-  const yamlHooks = scopeHooksToRepoKind(repo, loadHooks(worktreePath))
+  const yamlHooks = scopeHooksToRepoKind(repo, await loadHooks(worktreePath))
   // One parse feeds both the trust check and the runner, so approved bytes are the bytes that run.
   const hooks = getEffectiveHooksFromConfig(repo, yamlHooks)
   const effectiveDecision = resolveRuntimeSetupDecision(request)

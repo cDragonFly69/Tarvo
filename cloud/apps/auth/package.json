@@ -8,7 +8,7 @@
     "check:config": "node src/check-deployment.mjs",
     "check:health": "node src/healthcheck.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "test": "node --test --test-timeout=55000 test/*.test.mjs"
+    "test": "node --import tsx --conditions=tavro-source --test --test-timeout=55000 test/*.test.mjs"
   },
   "dependencies": {
     "@hono/node-server": "2.1.6",

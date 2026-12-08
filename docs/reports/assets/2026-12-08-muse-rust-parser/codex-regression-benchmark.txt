@@ -1,0 +1,63 @@
+{
+  "output": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-muse-rust-parser/codex-regression-benchmark.json",
+  "summary": [
+    {
+      "scenario": "usage-only",
+      "baseline": {
+        "samples": 8,
+        "medianMs": 603,
+        "p95Ms": 718.2,
+        "minMs": 576.9,
+        "maxMs": 718.2,
+        "parentPeakRssBytes": {
+          "median": 276078592,
+          "p95": 277725184,
+          "min": 274939904,
+          "max": 277725184
+        }
+      },
+      "current": {
+        "samples": 8,
+        "medianMs": 543.8,
+        "p95Ms": 550.4,
+        "minMs": 533.4,
+        "maxMs": 550.4,
+        "parentPeakRssBytes": {
+          "median": 304758784,
+          "p95": 316440576,
+          "min": 296960000,
+          "max": 316440576
+        }
+      }
+    },
+    {
+      "scenario": "transcript-text",
+      "baseline": {
+        "samples": 8,
+        "medianMs": 976.6,
+        "p95Ms": 1237,
+        "minMs": 922.5,
+        "maxMs": 1237,
+        "parentPeakRssBytes": {
+          "median": 308412416,
+          "p95": 311607296,
+          "min": 301563904,
+          "max": 311607296
+        }
+      },
+      "current": {
+        "samples": 8,
+        "medianMs": 986.4,
+        "p95Ms": 1034.9,
+        "minMs": 943,
+        "maxMs": 1034.9,
+        "parentPeakRssBytes": {
+          "median": 313491456,
+          "p95": 326598656,
+          "min": 286146560,
+          "max": 326598656
+        }
+      }
+    }
+  ]
+}

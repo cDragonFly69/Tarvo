@@ -114,18 +114,22 @@ async function runCodexLoginProcess(
   // Stock WSL distros may lack a browser opener.
   const openAuthUrl = wslInfo ? (dependencies.openWslAuthUrl ?? null) : null
 
+  const spawnConfig = wslInfo
+    ? {
+        command: dependencies.wslCommand,
+        args: buildWslCodexLoginArgs(wslInfo.distro, wslInfo.linuxPath, {
+          tavroOpensSignInLink: openAuthUrl !== null
+        }),
+        env: codexOAuthLoginEnvironment(process.env),
+        codexCommand: 'codex',
+        interactiveLogin: null
+      }
+    : await createHostCodexLoginSpawn(managedHomePath, deviceAuth !== null)
+  if (cancellation.isCancelled()) {
+    await spawnConfig.interactiveLogin?.cleanup()
+    throw new Error(CODEX_LOGIN_CANCELLED_MESSAGE)
+  }
   await new Promise<void>((resolvePromise, rejectPromise) => {
-    const spawnConfig = wslInfo
-      ? {
-          command: dependencies.wslCommand,
-          args: buildWslCodexLoginArgs(wslInfo.distro, wslInfo.linuxPath, {
-            tavroOpensSignInLink: openAuthUrl !== null
-          }),
-          env: codexOAuthLoginEnvironment(process.env),
-          codexCommand: 'codex',
-          interactiveLogin: null
-        }
-      : createHostCodexLoginSpawn(managedHomePath, deviceAuth !== null)
     const child = dependencies.spawn({
       command: spawnConfig.command,
       args: spawnConfig.args,

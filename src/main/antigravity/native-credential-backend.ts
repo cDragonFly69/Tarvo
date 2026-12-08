@@ -72,22 +72,16 @@ export function createAntigravityHostCredentialBackend(home: string): Antigravit
   return {
     read,
     async write(contents, expected) {
-      if ((await read())?.contents !== (expected ?? undefined)) {
-        throw new Error(CONFLICT)
-      }
-      const native = await keyring.read()
       if (await markerPresent(marker)) {
         throw new Error(CONFLICT)
       }
-      if (native) {
-        if (native.contents !== expected) {
-          throw new Error(CONFLICT)
-        }
-        await keyring.write(contents)
-      } else {
-        await file.write(contents, expected)
+      const native = await keyring.read()
+      const currentContents = native?.contents ?? (await file.read())?.contents
+      if (currentContents !== (expected ?? undefined)) {
+        throw new Error(CONFLICT)
       }
-      if ((await read())?.contents !== contents) {
+      await (native ? keyring.write(contents) : file.write(contents, expected))
+      if (await markerPresent(marker)) {
         throw new Error(CONFLICT)
       }
     }

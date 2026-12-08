@@ -1,0 +1,56 @@
+{
+  "description": "Phase isolation, deliberately serial encode/child/decode; not production pipeline latency",
+  "runtimeSha256": "14ccbc9f50b11cd841485d254a2462710cbc759c9726155c88bbea9c446dc85e",
+  "results": [
+    {
+      "round": 0,
+      "encodeMs": 29.71787500000005,
+      "rustAndPipeMs": 600.377416,
+      "decodeMs": 11.621041999999989,
+      "inputBytes": 1196525,
+      "outputBytes": 1417582,
+      "diagnostics": "merge_ms=12.053958 sort_ms=1.126375\n",
+      "sha256": "461281a5558324bfc0ae22a7424437107fba4524df0834eb822cb4a514e01da3"
+    },
+    {
+      "round": 1,
+      "encodeMs": 28.529957999999965,
+      "rustAndPipeMs": 24.338167,
+      "decodeMs": 6.223583000000076,
+      "inputBytes": 1196525,
+      "outputBytes": 1417582,
+      "diagnostics": "merge_ms=12.220208 sort_ms=1.035\n",
+      "sha256": "461281a5558324bfc0ae22a7424437107fba4524df0834eb822cb4a514e01da3"
+    },
+    {
+      "round": 2,
+      "encodeMs": 24.973541999999952,
+      "rustAndPipeMs": 23.4642080000001,
+      "decodeMs": 6.129416999999876,
+      "inputBytes": 1196525,
+      "outputBytes": 1417582,
+      "diagnostics": "merge_ms=11.791540999999999 sort_ms=0.8514590000000001\n",
+      "sha256": "461281a5558324bfc0ae22a7424437107fba4524df0834eb822cb4a514e01da3"
+    },
+    {
+      "round": 3,
+      "encodeMs": 22.851417000000083,
+      "rustAndPipeMs": 61.25479199999995,
+      "decodeMs": 5.895790999999917,
+      "inputBytes": 1196525,
+      "outputBytes": 1417582,
+      "diagnostics": "merge_ms=14.694333 sort_ms=2.960042\n",
+      "sha256": "461281a5558324bfc0ae22a7424437107fba4524df0834eb822cb4a514e01da3"
+    },
+    {
+      "round": 4,
+      "encodeMs": 24.523542000000134,
+      "rustAndPipeMs": 23.299999999999955,
+      "decodeMs": 5.663999999999987,
+      "inputBytes": 1196525,
+      "outputBytes": 1417582,
+      "diagnostics": "merge_ms=11.56575 sort_ms=0.9888340000000001\n",
+      "sha256": "461281a5558324bfc0ae22a7424437107fba4524df0834eb822cb4a514e01da3"
+    }
+  ]
+}

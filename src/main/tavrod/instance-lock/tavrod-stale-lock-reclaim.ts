@@ -19,7 +19,7 @@ import { readTavrodProcessIncarnation } from './tavrod-process-start-time'
 import { hasErrorCode } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import { resolveUserDataPath } from '../host-runtime/tavrod-app-paths'
 import { profileStateAccessMachineIdentity } from '../../persistence/profile-state/access/profile-state-access-identity'
-import { readRuntimeMetadata } from '../../runtime/rpc/server/runtime-metadata'
+import { readRuntimeMetadataAsync } from '../../runtime/rpc/server/runtime-metadata'
 import {
   RUNTIME_SOCKET_NAME_REGEX,
   runtimeSocketDirs
@@ -209,7 +209,7 @@ async function checkStaleLock(
 async function holderEndpoints(dataRoot: string, pid: number): Promise<string[] | null> {
   const endpoints = new Set<string>()
   try {
-    const metadata = readRuntimeMetadata(dataRoot)
+    const metadata = await readRuntimeMetadataAsync(dataRoot)
     if (metadata?.pid === pid) {
       for (const transport of metadata.transports ?? []) {
         endpoints.add(transport.endpoint)

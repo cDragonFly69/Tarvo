@@ -7,6 +7,7 @@ import type { AutomationRunNotStartedRow } from '../../../agent-journal-tavro-ca
 import type { OrchestrationSessionWorker } from '../../../orchestration-session-workers'
 import { agentMessageSessionWorker } from '../../../agent-session/view/messages/agent-message-dispatch'
 import { rowDrawsNothing } from '../../../bots/bot-item-note-runs'
+import { hiddenNativeChatModelSelectionRows } from '../notices/native-chat-model-selection-rows'
 import { nativeChatTurnBarRows } from '../turns/native-chat-turn-grouping'
 
 export type NativeChatEventPlanInput = {
@@ -77,6 +78,7 @@ export function nativeChatEventPlan<T extends readonly NativeChatMessage[]>(
       lastRowByTurn.set(turnKey, index)
     }
   })
+  const hiddenModelSelections = hiddenNativeChatModelSelectionRows(messages, { turnKeys, quiet })
   const runs: number[][] = []
   let run: number[] = []
   let subject: string | null = null
@@ -94,7 +96,7 @@ export function nativeChatEventPlan<T extends readonly NativeChatMessage[]>(
     if (barHere && bar.above) {
       settle()
     }
-    if (!quiet?.rows.has(index) && !rowDrawsNothing(message)) {
+    if (!quiet?.rows.has(index) && !hiddenModelSelections.has(index) && !rowDrawsNothing(message)) {
       const about = eventSubject(message, workers)
       if (about === null || about !== subject) {
         settle()
@@ -118,7 +120,7 @@ export function nativeChatEventPlan<T extends readonly NativeChatMessage[]>(
     }
   })
   settle()
-  if (runs.length === 0) {
+  if (runs.length === 0 && hiddenModelSelections.size === 0) {
     return messages
   }
   const out: NativeChatMessage[] = [...messages]
@@ -130,6 +132,9 @@ export function nativeChatEventPlan<T extends readonly NativeChatMessage[]>(
     for (const index of indexes.slice(0, -1)) {
       out[index] = { ...messages[index]!, mergedInto: survivor.id }
     }
+  }
+  for (const [index, targetId] of hiddenModelSelections) {
+    out[index] = { ...out[index]!, mergedInto: targetId }
   }
   return out
 }

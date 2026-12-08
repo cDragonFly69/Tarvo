@@ -1,0 +1,10 @@
+{
+  "baseline": "git HEAD for quit integration (diff contains only the tool shutdown import and teardown entry)",
+  "head": "4a2272d478fb2c17203dcc7d359fdafb8f7e33ea",
+  "sources": {
+    "src/main/startup/quit/main-process-quit.ts": "a2b27727dcb3a9fc40955002dec3c4f958b3873d4be10f7eb38e816af9a0e0ec",
+    "config/main-sync-fs-baseline.txt": "a0299324b179958208b4c92bb9ee0dd6efe6bf0c27b235296e53c7d7f4c72ba0",
+    "config/main-blocking-helper-baseline.txt": "2098ce1ab96b9a75af8900f44b6d8393a9f20a0f88a2507166ca48a16a4dad50"
+  },
+  "baselineRows": "Two shared ratchet files captured immediately before removing only usage-scan-worker-spawn allowances; other rows belong to coordinated work."
+}

@@ -15,6 +15,7 @@ import type { UsageStoreHost } from '../usage/usage-store-host'
 import {
   createUsageTimeWindow,
   usageEventsInWindow,
+  usageHourBucket,
   usageHourlyPoints
 } from '../usage/reporting/range-query/usage-event-window'
 import { withUsageModelSeries } from '../usage/reporting/range-query/usage-model-series'
@@ -25,7 +26,11 @@ import {
 import type { UsageTimeWindow } from '../../shared/agent-usage/analytics/usage-hourly-types'
 import { getFilteredDaily } from './claude-usage-scope-filters'
 import { aggregateClaudeUsage } from './usage-aggregation'
-import type { ClaudeUsageAttributedTurn, ClaudeUsagePersistedState } from './types'
+import type {
+  ClaudeUsageAttributedTurn,
+  ClaudeUsageDailyAggregate,
+  ClaudeUsagePersistedState
+} from './types'
 import {
   scanClaudeUsageFilesViaWorker,
   splitUsageCacheFileViaWorker
@@ -117,56 +122,59 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
     })
   }
 
-  getSnapshot(
+  async getSnapshot(
     scope: ClaudeUsageScope,
     range: ClaudeUsageRange,
     recentSessionLimit = 10,
     untilTime?: string
-  ): ClaudeUsageSnapshot {
+  ): Promise<ClaudeUsageSnapshot> {
     const window = range === '24h' ? createUsageTimeWindow(untilTime) : undefined
-    const snapshot = this.snapshots.read(
-      this.state,
+    const state = { ...this.state }
+    const snapshot = await this.snapshots.readAsync(
+      state,
       usageSnapshotKey(scope, range, recentSessionLimit, window),
-      () => this.buildSnapshot(scope, range, recentSessionLimit, window)
+      () => this.buildSnapshot(state, scope, range, recentSessionLimit, window)
     )
     return { ...snapshot, scanState: this.getScanState() }
   }
 
-  private buildSnapshot(
+  private async buildSnapshot(
+    source: ClaudeUsagePersistedState,
     scope: ClaudeUsageScope,
     range: ClaudeUsageRange,
     recentSessionLimit: number,
     window: UsageTimeWindow | undefined
-  ): ClaudeUsageSnapshot {
-    const events = window ? usageEventsInWindow(this.state.sessions, scope, window) : []
-    const state = window
-      ? { ...this.state, ...aggregateClaudeUsage(events, 'sessions') }
-      : this.state
-    const queryRange = window ? 'all' : range
+  ): Promise<ClaudeUsageSnapshot> {
+    const events = window ? usageEventsInWindow(source.sessions, scope, window) : []
+    const start = window ? Date.parse(window.sinceTime) : 0
+    const projected = window
+      ? await aggregateClaudeUsage(events, 'sessions', undefined, (event) =>
+          usageHourBucket(event.timestamp, start)
+        )
+      : undefined
+    const state = projected
+      ? { ...source, sessions: projected.sessions, dailyAggregates: projected.dailyAggregates }
+      : source
+    const queryRange = range === '24h' ? 'all' : range
     const buildHourly = window
-      ? (selected: ClaudeUsageAttributedTurn[]) =>
-          usageHourlyPoints(
-            selected,
+      ? (selected: ClaudeUsageDailyAggregate[]) =>
+          usageHourlyPoints<ClaudeUsageAttributedTurn, ClaudeUsageDailyPoint>(
+            [],
             window,
-            (hourlyEvents, dayFor) =>
-              buildDaily(
-                { ...state, ...aggregateClaudeUsage(hourlyEvents, 'daily', dayFor) },
-                'all',
-                'all'
-              ),
+            () => buildDaily({ ...state, dailyAggregates: selected }, 'all', 'all'),
             EMPTY_HOUR
           )
       : undefined
     return {
       window,
-      hourly: buildHourly?.(events),
+      hourly: buildHourly?.(projected?.hourlyAggregates ?? []),
       scanState: this.getScanState(),
       summary: { ...buildSummary(state, scope, queryRange), range },
       daily: buildDaily(state, scope, queryRange),
       modelBreakdown: withUsageModelSeries(
         buildBreakdown(state, scope, queryRange, 'model'),
         getFilteredDaily(state, scope, queryRange),
-        events,
+        projected?.hourlyAggregates ?? [],
         (dailyAggregates) => buildDaily({ ...state, dailyAggregates }, 'all', 'all'),
         buildHourly
       ),
@@ -177,7 +185,7 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
 
   async getSummary(scope: ClaudeUsageScope, range: ClaudeUsageRange): Promise<ClaudeUsageSummary> {
     await this.refresh(false)
-    return buildSummary(this.state, scope, range)
+    return (await this.getSnapshot(scope, range)).summary
   }
 
   async getDaily(
@@ -185,7 +193,7 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
     range: ClaudeUsageRange
   ): Promise<ClaudeUsageDailyPoint[]> {
     await this.refresh(false)
-    return buildDaily(this.state, scope, range)
+    return (await this.getSnapshot(scope, range)).daily
   }
 
   async getBreakdown(
@@ -194,7 +202,10 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
     kind: ClaudeUsageBreakdownKind
   ): Promise<ClaudeUsageBreakdownRow[]> {
     await this.refresh(false)
-    return buildBreakdown(this.state, scope, range, kind)
+    const snapshot = await this.getSnapshot(scope, range)
+    return kind === 'model'
+      ? snapshot.modelBreakdown.map(({ daily: _daily, hourly: _hourly, ...row }) => row)
+      : snapshot.projectBreakdown
   }
 
   async getRecentSessions(
@@ -203,7 +214,7 @@ export class ClaudeUsageStore extends UsageProviderStoreLifecycle<
     limit = 12
   ): Promise<ClaudeUsageSessionRow[]> {
     await this.refresh(false)
-    return buildRecentSessions(this.state, scope, range, limit)
+    return (await this.getSnapshot(scope, range, limit)).recentSessions
   }
 
   async getAutomationRunUsage(input: AutomationUsageLookupInput): Promise<AutomationRunUsage> {

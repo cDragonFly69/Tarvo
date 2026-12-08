@@ -1,6 +1,7 @@
 import { app, ipcMain, type IpcMainInvokeEvent } from 'electron'
 import { isTrustedUIRenderer } from '../../ipc/ui'
 import { getManagedNetwork } from './network-desktop'
+import { probeConfiguredProxy } from './proxy-probe-service'
 import { SystemNetworkMonitor } from './system-network'
 
 function assertTrustedWindow(event: IpcMainInvokeEvent): void {
@@ -23,6 +24,10 @@ export function registerManagedNetworkSettingsHandlers(): void {
   ipcMain.handle('settings:managed-network:health-check', (event) => {
     assertTrustedWindow(event)
     return getManagedNetwork().healthCheck()
+  })
+  ipcMain.handle('settings:managed-network:probe-proxy', (event, input?: unknown) => {
+    assertTrustedWindow(event)
+    return probeConfiguredProxy(input)
   })
   ipcMain.handle('settings:managed-network:connections', (event, scope: unknown) => {
     assertTrustedWindow(event)

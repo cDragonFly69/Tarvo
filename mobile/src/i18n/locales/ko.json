@@ -3649,10 +3649,8 @@
     "aboutScreen": {
       "openLinkFailed": "링크를 열지 못했습니다. 다시 시도하세요.",
       "socialProfile": "업스트림 프로젝트의 X",
-      "sourceCode": "업스트림 소스 코드",
       "tagline": "100배의 성과를 내는 개발자를 위한 오픈 소스 에이전트 IDE",
-      "title": "정보",
-      "website": "업스트림 프로젝트 웹사이트"
+      "title": "정보"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "확인 실패",

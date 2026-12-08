@@ -1,0 +1,12 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "../../../../config/vitest.config" without a file extension (docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-frozen.config.mts:4:27). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+
+ Test Files  2 passed (2)
+      Tests  2 passed | 20 skipped (22)
+   Start at  20:16:51
+   Duration  936ms (transform 70%, import 13%, tests 12%, setup 3%, worker 1%)
+

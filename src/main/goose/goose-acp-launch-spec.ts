@@ -21,7 +21,7 @@ const GOOSE_ACCOUNT: AcpAccountBinding = {
   pin: { accountHomeVariable: 'GOOSE_PATH_ROOT' },
   resolve: async ({ launchEnv }) => ({
     variable: 'GOOSE_PATH_ROOT',
-    path: resolveStructuredEnvAccountHomePath({
+    path: await resolveStructuredEnvAccountHomePath({
       launchEnv,
       variable: 'GOOSE_PATH_ROOT',
       defaultPath: (homePath) => join(homePath, '.config', 'goose')

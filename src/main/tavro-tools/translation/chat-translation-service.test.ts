@@ -4,9 +4,9 @@ import {
   agentSessionSendFields,
   structuredAgentSessionSendBody
 } from '../../../shared/agent-session/requests/structured-agent-session-send-mutation'
-import SyncDatabase from '../../sqlite/sync-database'
+import { createToolDatabaseFixture } from '../tavro-tool-database.test-fixture'
 import { ChatTranslationService } from './chat-translation-service'
-import { TranslationStore } from './translation-store'
+import { TranslationStore, TRANSLATION_SCHEMA } from './translation-store'
 
 const original = '请检查 `git status`、[文件](./README.md) 和 [Image](tavro-image:fixture-1)。'
 const translated = 'Check `git status`, [文件](./README.md) and [Image](tavro-image:fixture-1).'
@@ -30,11 +30,12 @@ function response(chunks: string[]): Response {
 }
 
 test('stream interruptions and changed placeholders cannot become a sendable or cached translation', async () => {
-  const db = new SyncDatabase(':memory:')
+  const fixture = await createToolDatabaseFixture(TRANSLATION_SCHEMA, 'chat-translation.sqlite')
+  const { db } = fixture
   try {
     const store = new TranslationStore(db)
-    store.setFlags({ outgoing: true, incoming: false })
-    store.setSource({
+    await store.setFlags({ outgoing: true, incoming: false })
+    await store.setSource({
       kind: 'cc-switch',
       app: 'codex',
       id: 'isolated-fixture',
@@ -92,11 +93,11 @@ test('stream interruptions and changed placeholders cannot become a sendable or 
     expect(calls).toBe(3)
     expect(progress.every((text) => !text.includes('⟦'))).toBe(true)
   } finally {
-    db.close()
+    await fixture.close()
   }
 })
 
-test('translation original is part of the send receipt but does not change provider echo identity', () => {
+test('translation original is part of the send receipt but does not change provider echo identity', async () => {
   const plain = structuredAgentSessionSendBody(translated, [])
   const sent = structuredAgentSessionSendBody(translated, [], [], original)
   expect(agentSessionSendFields({ body: sent }).body.translationOriginal).toBe(original)
@@ -104,4 +105,77 @@ test('translation original is part of the send receipt but does not change provi
   expect(agentSessionSendBodyFingerprint('session', sent)).toBe(
     agentSessionSendBodyFingerprint('session', plain)
   )
+})
+
+test('queued translation cancellation preserves earlier settings and shutdown drains active work', async () => {
+  const fixture = await createToolDatabaseFixture(TRANSLATION_SCHEMA, 'chat-translation.sqlite')
+  const store = new TranslationStore(fixture.db)
+  const resolving = Promise.withResolvers<void>()
+  const releaseSource = Promise.withResolvers<void>()
+  const fetching = Promise.withResolvers<void>()
+  const releaseFetch = Promise.withResolvers<void>()
+  let signal: AbortSignal | null | undefined
+  let resolutions = 0
+  const service = new ChatTranslationService(store, {
+    resolveCcSwitch: async () => {
+      if (++resolutions === 1) {
+        resolving.resolve()
+        await releaseSource.promise
+      }
+      return {
+        key: 'fixture',
+        baseUrl: 'https://api.deepseek.com',
+        protocol: 'deepseek',
+        model: 'fixture'
+      }
+    },
+    fetch: async (_url, init) => {
+      signal = init?.signal
+      fetching.resolve()
+      await releaseFetch.promise
+      signal?.throwIfAborted()
+      throw new Error('Cancelled fetch must not finish successfully')
+    }
+  })
+  try {
+    await Promise.all([service.setFlag('outgoing', true), service.setFlag('incoming', true)])
+    expect(await store.flags()).toEqual({ outgoing: true, incoming: true })
+    const source = {
+      kind: 'cc-switch' as const,
+      app: 'codex' as const,
+      id: 'fixture',
+      model: 'fixture'
+    }
+    const selection = service.selectSource(source)
+    await resolving.promise
+    const request = {
+      id: 'queued',
+      text: original,
+      direction: 'outgoing' as const,
+      progress: () => {}
+    }
+    const cancelled = expect(service.translate(request)).rejects.toThrow('翻译已取消')
+    service.cancel(request.id)
+    releaseSource.resolve()
+    await selection
+    await cancelled
+    expect((await store.state()).source).toEqual(source)
+    expect(resolutions).toBe(1)
+    const active = expect(service.translate({ ...request, id: 'active' })).rejects.toThrow(
+      '正在关闭'
+    )
+    await fetching.promise
+    const closing = service.shutdown()
+    expect(signal?.aborted).toBe(true)
+    await expect(service.setFlag('outgoing', false)).rejects.toThrow('正在关闭')
+    await expect(service.selectSource(null)).rejects.toThrow('正在关闭')
+    releaseFetch.resolve()
+    await active
+    await closing
+  } finally {
+    releaseSource.resolve()
+    releaseFetch.resolve()
+    await service.shutdown()
+    await fixture.close()
+  }
 })

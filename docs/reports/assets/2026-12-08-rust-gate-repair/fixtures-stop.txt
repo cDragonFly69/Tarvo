@@ -1,0 +1,2 @@
+$ node config/scripts/component-fixtures/fixtures-shot.mjs --stop
+Fixture server stopped.

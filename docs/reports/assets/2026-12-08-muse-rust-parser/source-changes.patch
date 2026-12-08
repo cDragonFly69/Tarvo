@@ -1,0 +1,2649 @@
+diff --git a/native/tavro-rust/crates/tavro-cli/src/main.rs b/native/tavro-rust/crates/tavro-cli/src/main.rs
+index 9344fda2b..2a65c8d0f 100644
+--- a/native/tavro-rust/crates/tavro-cli/src/main.rs
++++ b/native/tavro-rust/crates/tavro-cli/src/main.rs
+@@ -33,6 +33,9 @@ enum Command {
+         now_ms: i64,
+         #[arg(long, default_value = "en-US")]
+         locale: String,
++        /// Accept bounded raw provider batches alongside attributed events on the same pipe.
++        #[arg(long)]
++        raw_records: bool,
+     },
+     /// Display implemented capabilities and explicit migration limits.
+     Capabilities,
+@@ -91,8 +94,8 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
+             &serde_json::json!({
+                 "name": "tavro-rust", "version": env!("CARGO_PKG_VERSION"),
+                 "desktopReplacementComplete": false,
+-                "implemented": ["usage.aggregate.codex", "usage.aggregate.opencode", "usage.aggregate.muse", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
+-                "limits": ["normalized attributed events only", "no provider raw-log scanning", "desktop integration not validated", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; no session database decoding"]
++                "implemented": ["usage.aggregate.codex", "usage.parse.codex", "usage.aggregate.opencode", "usage.aggregate.muse", "usage.parse.muse", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
++                "limits": ["raw decoding implemented for Codex and Muse only", "desktop host, provider discovery, attribution and file checkpoints remain TypeScript", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; no session database decoding"]
+             }),
+         )?,
+         Command::Usage {
+@@ -101,6 +104,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
+             projection,
+             now_ms,
+             locale,
++            raw_records,
+         } => {
+             let provider = match provider {
+                 ProviderArg::Codex => Provider::Codex,
+@@ -112,7 +116,20 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
+                 ProjectionArg::Sessions => Projection::Sessions,
+                 ProjectionArg::Daily => Projection::Daily,
+             };
+-            let aggregated = if input.as_os_str() == "-" {
++            let aggregated = if raw_records {
++                if !matches!(provider, Provider::Codex | Provider::Muse) || input.as_os_str() != "-"
++                {
++                    return Err("--raw-records requires --provider codex|muse --input -".into());
++                }
++                tavro_usage::aggregate_raw_records(
++                    BufReader::with_capacity(64 * 1024, io::stdin().lock()),
++                    &mut stdout,
++                    provider,
++                    projection,
++                    now_ms,
++                    &locale,
++                )?
++            } else if input.as_os_str() == "-" {
+                 let events = tavro_usage::read_events(BufReader::with_capacity(
+                     64 * 1024,
+                     io::stdin().lock(),
+diff --git a/native/tavro-rust/crates/tavro-usage/src/event.rs b/native/tavro-rust/crates/tavro-usage/src/event.rs
+index f3fed86c7..361390c5f 100644
+--- a/native/tavro-rust/crates/tavro-usage/src/event.rs
++++ b/native/tavro-rust/crates/tavro-usage/src/event.rs
+@@ -105,6 +105,20 @@ pub struct Event {
+ 
+ impl Event {
+     pub fn validate(&self) -> Result<(), UsageError> {
++        if ![
++            self.input_tokens,
++            self.cached_input_tokens,
++            self.output_tokens,
++            self.reasoning_output_tokens,
++            self.total_tokens,
++        ]
++        .into_iter()
++        .all(f64::is_finite)
++        {
++            return Err(UsageError::InvalidEvent(
++                "token counts must be finite".into(),
++            ));
++        }
+         if let Some(precision) = &self.time_precision
+             && precision != "event"
+             && precision != "session"
+diff --git a/native/tavro-rust/crates/tavro-usage/src/lib.rs b/native/tavro-rust/crates/tavro-usage/src/lib.rs
+index 8a5d353fd..bf6811520 100644
+--- a/native/tavro-rust/crates/tavro-usage/src/lib.rs
++++ b/native/tavro-rust/crates/tavro-usage/src/lib.rs
+@@ -1,15 +1,24 @@
+ //! Rust port of Tavro's attributed usage rollups (Apache-2.0).
+-//! Provider log decoding and desktop lifecycle remain separate migration work.
++//! Includes Codex and Muse raw records; filesystem ownership remains with the desktop host.
+ 
+ mod aggregation;
++mod codex_delta;
++mod codex_json;
++mod codex_record;
+ mod event;
+ mod jsonl;
+ mod metric;
++mod muse_record;
++mod provider_record;
++mod raw_record_input;
+ 
+ pub use aggregation::{Aggregation, Projection, aggregate};
++pub use codex_record::{CodexContext, parse_codex_record};
+ pub use event::Event;
+ pub use jsonl::read_events;
+ pub use metric::Provider;
++pub use muse_record::{MuseContext, parse_muse_record};
++pub use raw_record_input::aggregate_raw_records;
+ 
+ use thiserror::Error;
+ 
+diff --git a/src/main/muse-usage/muse-usage-record-parser.ts b/src/main/muse-usage/muse-usage-record-parser.ts
+deleted file mode 100644
+index 5003e7749..000000000
+--- a/src/main/muse-usage/muse-usage-record-parser.ts
++++ /dev/null
+@@ -1,138 +0,0 @@
+-import {
+-  type JsonRecord,
+-  record
+-} from '../../shared/agent-hook-listener/providers/codex/codex-rollout-jsonl-format'
+-import { unwrapMuseLogRecords } from '../../shared/agent-hook-listener/providers/muse/muse-session-log'
+-import { ensureNumber } from '../usage/source-input/usage-record-coercion'
+-import { extractString } from '../../shared/text/trimmed-string'
+-import type { MuseUsageParsedEvent } from './types'
+-
+-export type MuseUsageParseContext = {
+-  sessionId: string
+-  cwd: string | null
+-  /** Some model_completed records omit the configured model. */
+-  currentModel: string | null
+-}
+-
+-// Skip large tool/model payloads that cannot contain usage or attribution context.
+-const LINE_MARKERS = [
+-  'model_completed',
+-  'runtime.session.metadata',
+-  'runtime.session.route_facts',
+-  'run.model.configured',
+-  'runtime.model_reconfigure.completed'
+-]
+-
+-function lineMayMatter(line: string): boolean {
+-  return LINE_MARKERS.some((marker) => line.includes(marker))
+-}
+-
+-// recorded_at is microseconds since epoch.
+-function recordedAtIso(value: unknown): string | null {
+-  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+-    return null
+-  }
+-  const date = new Date(Math.floor(value / 1000))
+-  return Number.isNaN(date.getTime()) ? null : date.toISOString()
+-}
+-
+-function applyContextRecord(entry: JsonRecord, context: MuseUsageParseContext): void {
+-  const inner = record(record(entry.payload)?.record)
+-  if (!inner) {
+-    return
+-  }
+-  switch (entry.payload_type) {
+-    case 'runtime.session.metadata':
+-      context.cwd = extractString(inner.workspace_root) ?? context.cwd
+-      context.currentModel ??= extractString(inner.model_id)
+-      break
+-    case 'runtime.session.route_facts':
+-      context.cwd ??= extractString(inner.cwd)
+-      break
+-    case 'run.model.configured':
+-      context.currentModel = extractString(inner.model_id) ?? context.currentModel
+-      break
+-    case 'runtime.model_reconfigure.completed':
+-      context.currentModel =
+-        extractString(record(inner.effective)?.model_id) ?? context.currentModel
+-      break
+-    default:
+-      break
+-  }
+-}
+-
+-function toUsageEvent(
+-  entry: JsonRecord,
+-  context: MuseUsageParseContext
+-): MuseUsageParsedEvent | null {
+-  if (entry.payload_type !== 'runtime.session') {
+-    return null
+-  }
+-  const event = record(record(entry.payload)?.event)
+-  if (event?.kind !== 'model_completed') {
+-    return null
+-  }
+-  const usage = record(event.usage)
+-  const timestamp = recordedAtIso(entry.recorded_at)
+-  if (!usage || !timestamp) {
+-    return null
+-  }
+-  const inputTokens = ensureNumber(usage.input_tokens)
+-  const outputTokens = ensureNumber(usage.output_tokens)
+-  // Cached/reasoning tokens are subsets; clamp malformed records to avoid negative derived counts.
+-  const cachedInputTokens = Math.min(
+-    ensureNumber(usage.cached_tokens) || ensureNumber(usage.cache_read_tokens),
+-    inputTokens
+-  )
+-  const reasoningOutputTokens = Math.min(ensureNumber(usage.reasoning_tokens), outputTokens)
+-  const totalTokens = inputTokens + outputTokens
+-  if (totalTokens === 0) {
+-    return null
+-  }
+-  return {
+-    sessionId: context.sessionId,
+-    timestamp,
+-    // Content keys deduplicate fork copies even when record IDs change.
+-    eventKey: [
+-      String(entry.recorded_at),
+-      inputTokens,
+-      cachedInputTokens,
+-      outputTokens,
+-      reasoningOutputTokens
+-    ].join(':'),
+-    model: extractString(event.model) ?? context.currentModel,
+-    cwd: context.cwd,
+-    inputTokens,
+-    cachedInputTokens,
+-    outputTokens,
+-    reasoningOutputTokens,
+-    totalTokens
+-  }
+-}
+-
+-export function parseMuseUsageLine(
+-  line: string,
+-  context: MuseUsageParseContext
+-): MuseUsageParsedEvent[] {
+-  if (!lineMayMatter(line)) {
+-    return []
+-  }
+-  let parsed: JsonRecord | undefined
+-  try {
+-    parsed = record(JSON.parse(line))
+-  } catch {
+-    return []
+-  }
+-  if (!parsed) {
+-    return []
+-  }
+-  const events: MuseUsageParsedEvent[] = []
+-  for (const entry of unwrapMuseLogRecords(parsed)) {
+-    applyContextRecord(entry, context)
+-    const event = toUsageEvent(entry, context)
+-    if (event) {
+-      events.push(event)
+-    }
+-  }
+-  return events
+-}
+diff --git a/src/main/muse-usage/scanner.ts b/src/main/muse-usage/scanner.ts
+index bb9136fa1..0f8c30c29 100644
+--- a/src/main/muse-usage/scanner.ts
++++ b/src/main/muse-usage/scanner.ts
+@@ -1,17 +1,25 @@
+ import { stat } from 'node:fs/promises'
+-import { attributeUsageEvent } from '../usage/worktree-attribution/usage-event-attribution'
++import {
++  attributeUsageEvent,
++  type UsageEventAttribution
++} from '../usage/worktree-attribution/usage-event-attribution'
+ import { museUsageAggregation } from './muse-usage-aggregation'
+-import { aggregateUsageEventsWithRust } from '../usage/rollups/rust-usage-aggregation'
+-import { readJsonlLinesFromOffset } from '../usage/source-input/jsonl/jsonl-line-offsets'
++import { createRustUsageAccumulator } from '../usage/rollups/rust-usage-aggregation'
++import { readJsonlRawBatchesFromOffset } from '../usage/source-input/jsonl/jsonl-line-offsets'
++import {
++  batchRawUsageLines,
++  MAX_RAW_USAGE_LINE_BYTES
++} from '../usage/source-input/jsonl/rust-usage-record-batches'
++import { decodeMuseRawBatch } from './rust-muse-records'
+ import type { UsageScanWorktreeRef } from '../usage/provider-lifecycle/usage-provider-contract'
+ import {
+   createUsageWorktreeResolver,
+   type UsageWorktreeResolver
+ } from '../usage/worktree-attribution/usage-worktree-resolver'
+ import { listMuseSessionLogFiles, type MuseSessionLogRef } from './muse-session-log-discovery'
+-import { parseMuseUsageLine, type MuseUsageParseContext } from './muse-usage-record-parser'
+ import type {
+   MuseUsageAttributedEvent,
++  MuseUsageParseContext,
+   MuseUsageDailyAggregate,
+   MuseUsageMetric,
+   MuseUsagePersistedFile,
+@@ -20,6 +28,8 @@ import type {
+ } from './types'
+ 
+ const YIELD_EVERY_FILES = 10
++// Retained frames can expand each input line into many events.
++const RAW_BATCH_TARGET_BYTES = 128 * 1024
+ 
+ type MuseSessionLogInfo = MuseSessionLogRef & MuseUsageProcessedFile
+ 
+@@ -48,45 +58,63 @@ async function statSessionLog(ref: MuseSessionLogRef): Promise<MuseSessionLogInf
+ export async function parseMuseUsageFile(
+   input: MuseUsageFileParseInput
+ ): Promise<MuseUsagePersistedFile> {
+-  const context: MuseUsageParseContext = {
++  let context: MuseUsageParseContext = {
+     sessionId: input.sessionId,
+     cwd: input.inheritedCwd,
+     currentModel: null
+   }
+-  const events: MuseUsageAttributedEvent[] = []
+   const ownedEventKeys = new Set<string>()
+-  const occurrencesByContentKey = new Map<string, number>()
+   let hasDeferredClaims = false
+-  // A later size change reparses incomplete JSON tail lines.
+-  for await (const { line } of readJsonlLinesFromOffset(input.info.path, 0)) {
+-    for (const parsed of parseMuseUsageLine(line, context)) {
+-      // Ordinals distinguish identical records within one log while preserving fork-copy deduplication.
+-      const occurrence = occurrencesByContentKey.get(parsed.eventKey) ?? 0
+-      occurrencesByContentKey.set(parsed.eventKey, occurrence + 1)
+-      const eventKey = `${parsed.eventKey}#${occurrence}`
+-      if (!input.claimEventKey(eventKey)) {
+-        hasDeferredClaims = true
+-        continue
+-      }
+-      ownedEventKeys.add(eventKey)
+-      const attributed = attributeUsageEvent(parsed, input.resolveWorktree)
+-      if (attributed) {
+-        events.push(attributed)
++  const accumulator = createRustUsageAccumulator<MuseUsageAttributedEvent, MuseUsageMetric>(
++    'muse',
++    'retained',
++    { rawRecords: true }
++  )
++  try {
++    const lines = readJsonlRawBatchesFromOffset(
++      input.info.path,
++      0,
++      undefined,
++      MAX_RAW_USAGE_LINE_BYTES
++    )
++    for await (const rows of batchRawUsageLines(lines, RAW_BATCH_TARGET_BYTES)) {
++      const partialTail = !rows.at(-1)!.terminated
++      const batch = decodeMuseRawBatch(
++        await accumulator.parseRawBatch(
++          rows.map((row) => row.raw),
++          context,
++          partialTail
++        ),
++        rows.length,
++        partialTail
++      )
++      context = batch.context
++      const attributions: (UsageEventAttribution & { index: number })[] = []
++      for (const parsed of batch.events) {
++        if (!input.claimEventKey(parsed.eventKey)) {
++          hasDeferredClaims = true
++          continue
++        }
++        ownedEventKeys.add(parsed.eventKey)
++        const attributed = attributeUsageEvent(parsed, input.resolveWorktree)
++        if (attributed) {
++          attributions.push(attributed)
++        }
+       }
++      await accumulator.attributeRawRecords(attributions)
+     }
+-  }
+-  return {
+-    path: input.info.path,
+-    mtimeMs: input.info.mtimeMs,
+-    size: input.info.size,
+-    ...(await aggregateUsageEventsWithRust<MuseUsageAttributedEvent, MuseUsageMetric>(
+-      'muse',
+-      events
+-    )),
+-    ownedEventKeys: [...ownedEventKeys],
+-    hasDeferredClaims,
+-    sessionCwd: context.cwd,
+-    inheritedCwd: input.inheritedCwd
++    return {
++      path: input.info.path,
++      mtimeMs: input.info.mtimeMs,
++      size: input.info.size,
++      ...(await accumulator.finalize()),
++      ownedEventKeys: [...ownedEventKeys],
++      hasDeferredClaims,
++      sessionCwd: context.cwd,
++      inheritedCwd: input.inheritedCwd
++    }
++  } finally {
++    await accumulator.abort()
+   }
+ }
+ 
+@@ -183,8 +211,22 @@ export async function scanMuseUsageFiles(
+             claimEventKey: claimFor(log.path)
+           })
+         )
+-      } catch {
+-        // Retry vanished or unreadable logs on the next scan.
++      } catch (error) {
++        // Failed files cannot own events and suppress a readable copy in the same scan.
++        for (const [key, owner] of eventOwnerByKey) {
++          if (owner === log.path) {
++            eventOwnerByKey.delete(key)
++          }
++        }
++        if (
++          !(
++            error instanceof Error &&
++            'code' in error &&
++            (error.code === 'ENOENT' || error.code === 'EACCES' || error.code === 'EPERM')
++          )
++        ) {
++          throw error
++        }
+       }
+       onFilesScanned?.(1)
+       parsedCount++
+diff --git a/src/main/muse-usage/types.ts b/src/main/muse-usage/types.ts
+index dac2a88bd..1044c2b2c 100644
+--- a/src/main/muse-usage/types.ts
++++ b/src/main/muse-usage/types.ts
+@@ -6,6 +6,12 @@ import type {
+   UsageSession
+ } from '../usage/rollups/usage-rollup-records'
+ 
++export type MuseUsageParseContext = {
++  sessionId: string
++  cwd: string | null
++  currentModel: string | null
++}
++
+ // Muse supplies no prices for rollups.
+ export type MuseUsageMetric = Record<never, never>
+ 
+diff --git a/src/main/usage/rollups/rust-usage-aggregation.ts b/src/main/usage/rollups/rust-usage-aggregation.ts
+index 66a5c9055..e61c5e015 100644
+--- a/src/main/usage/rollups/rust-usage-aggregation.ts
++++ b/src/main/usage/rollups/rust-usage-aggregation.ts
+@@ -1,8 +1,13 @@
+-import { spawn, type ChildProcessByStdio } from 'node:child_process'
++import { spawnProcess } from '@tavro/process-host'
++import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
++import type { ChildProcessByStdio } from 'node:child_process'
++import { once } from 'node:events'
+ import type { Readable, Writable } from 'node:stream'
+ import { resolveRustRuntimePath } from '../../rust-runtime/rust-runtime-path'
+ import type { UsageEventAggregationResult } from './usage-event-aggregation'
+ import type { UsageAttributedEventFields } from './usage-rollup-records'
++import type { UsageEventAttribution } from '../worktree-attribution/usage-event-attribution'
++import { RustUsageOutput } from './rust-usage-output'
+ 
+ export type RustUsageProvider = 'codex' | 'opencode' | 'muse'
+ export type RustUsageProjection = 'retained' | 'sessions' | 'daily'
+@@ -11,10 +16,13 @@ export type RustUsageAggregationOptions = {
+   nowMs?: number
+   locale?: string
+   executable?: string
++  spawnProcess?: PipedProcessSpawner
++  rawRecords?: boolean
+ }
+ 
+ const USAGE_TIMEOUT_MS = 120_000
+-const MAX_OUTPUT_BYTES = 256 * 1024 * 1024
++const MAX_EVENT_BYTES = 8 * 1024 * 1024
++const MAX_STDERR_BYTES = 8192
+ 
+ function resolveHostLocale(): string {
+   try {
+@@ -29,9 +37,13 @@ export type RustUsageAccumulator<
+   TEvent extends UsageAttributedEventFields,
+   TMetric extends object
+ > = {
+-  add(event: TEvent): void
++  add(event: TEvent): Promise<void>
++  parseRawBatch(lines: readonly Buffer[], context: object, partialTail: boolean): Promise<unknown>
++  attributeRawRecords(
++    attributions: readonly (UsageEventAttribution & { index: number })[]
++  ): Promise<void>
+   finalize(): Promise<UsageEventAggregationResult<TMetric>>
+-  abort(): void
++  abort(): Promise<void>
+ }
+ 
+ /** Streams normalized events to `tavro-rust usage --input -` without buffering the corpus in JS. */
+@@ -44,22 +56,24 @@ export function createRustUsageAccumulator<
+   options: RustUsageAggregationOptions = {}
+ ): RustUsageAccumulator<TEvent, TMetric> {
+   let child: ChildProcessByStdio<Writable, Readable, Readable> | null = null
+-  let stdoutChunks: Buffer[] = []
+-  let stdoutBytes = 0
+-  let stderrChunks: Buffer[] = []
++  const output = new RustUsageOutput()
++  let stderr = Buffer.alloc(0)
+   let failure: Error | null = null
+   let closed = false
++  let exited = false
++  const stopped = new AbortController()
+   let donePromise: Promise<UsageEventAggregationResult<TMetric>> | null = null
+-  let exitResolve: ((code: number | null, signal: NodeJS.Signals | null) => void) | null = null
+-  let exitPromise: Promise<{ code: number | null; signal: NodeJS.Signals | null }> | null = null
++  let exitResolve: (() => void) | null = null
++  let exitPromise: Promise<void> | null = null
+   let timeout: ReturnType<typeof setTimeout> | null = null
++  let pendingBatch: { resolve(value: unknown): void; reject(error: Error): void } | null = null
+ 
+   function killChild(): void {
+     if (timeout) {
+       clearTimeout(timeout)
+       timeout = null
+     }
+-    if (child && !child.killed) {
++    if (child && !exited && !child.killed) {
+       child.kill('SIGKILL')
+     }
+   }
+@@ -67,10 +81,29 @@ export function createRustUsageAccumulator<
+   function recordFailure(error: Error): void {
+     if (!failure) {
+       failure = error
++      stopped.abort(error)
+     }
++    pendingBatch?.reject(failure)
++    pendingBatch = null
+     killChild()
+   }
+ 
++  function receive(chunk: Buffer): void {
++    if (failure) {
++      return
++    }
++    try {
++      const result = output.receive(chunk, pendingBatch !== null, closed)
++      if (result && pendingBatch) {
++        const pending = pendingBatch
++        pendingBatch = null
++        pending.resolve(result.value)
++      }
++    } catch (error) {
++      recordFailure(error instanceof Error ? error : new Error(String(error)))
++    }
++  }
++
+   function ensureStarted(): ChildProcessByStdio<Writable, Readable, Readable> {
+     if (child) {
+       return child
+@@ -78,9 +111,9 @@ export function createRustUsageAccumulator<
+     const executable = options.executable ?? resolveRustRuntimePath()
+     const nowMs = options.nowMs ?? Date.now()
+     const locale = options.locale ?? resolveHostLocale()
+-    const proc = spawn(
+-      executable,
+-      [
++    const proc = (options.spawnProcess ?? spawnProcess)({
++      program: executable,
++      args: [
+         'usage',
+         '--input',
+         '-',
+@@ -91,104 +124,178 @@ export function createRustUsageAccumulator<
+         '--now-ms',
+         String(nowMs),
+         '--locale',
+-        locale
++        locale,
++        ...(options.rawRecords ? ['--raw-records'] : [])
+       ],
+-      {
+-        stdio: ['pipe', 'pipe', 'pipe'],
+-        shell: false,
+-        windowsHide: true
+-      }
+-    ) as ChildProcessByStdio<Writable, Readable, Readable>
++      stdio: ['pipe', 'pipe', 'pipe']
++    })
+     child = proc
+     exitPromise = new Promise((resolve) => {
+-      exitResolve = (code, signal) => resolve({ code, signal })
++      exitResolve = resolve
+     })
+     timeout = setTimeout(() => {
+       recordFailure(new Error(`tavro-rust usage (${provider}/${projection}) timed out.`))
+     }, USAGE_TIMEOUT_MS)
+ 
+     proc.once('error', (error) => recordFailure(error))
++    proc.stdout.on('error', recordFailure)
++    proc.stderr.on('error', recordFailure)
+     proc.stdin.on('error', (error) => {
+       // EPIPE after an early process failure will be surfaced via stderr/exit code.
+       if ((error as NodeJS.ErrnoException).code !== 'EPIPE') {
+         recordFailure(error)
+       }
+     })
+-    proc.stdout.on('data', (chunk: Buffer) => {
+-      stdoutBytes += chunk.length
+-      if (stdoutBytes > MAX_OUTPUT_BYTES) {
+-        recordFailure(new Error(`tavro-rust usage (${provider}) output exceeded 256 MiB.`))
+-        return
+-      }
+-      stdoutChunks.push(chunk)
+-    })
++    proc.stdout.on('data', receive)
+     proc.stderr.on('data', (chunk: Buffer) => {
+-      if (stderrChunks.reduce((sum, item) => sum + item.length, 0) < 8192) {
+-        stderrChunks.push(chunk)
++      if (stderr.length < MAX_STDERR_BYTES) {
++        stderr = Buffer.concat([stderr, chunk.subarray(0, MAX_STDERR_BYTES - stderr.length)])
+       }
+     })
+     proc.once('close', (code, signal) => {
++      exited = true
+       if (timeout) {
+         clearTimeout(timeout)
+         timeout = null
+       }
+-      exitResolve?.(code, signal)
++      if (!closed || code !== 0 || signal !== null) {
++        recordFailure(
++          new Error(
++            `tavro-rust usage (${provider}/${projection}) ${closed ? 'failed' : 'exited before input ended'} (${code ?? signal}): ${stderr.toString('utf8').trim()}`
++          )
++        )
++      }
++      exitResolve?.()
+     })
+     return proc
+   }
+ 
+-  function add(event: TEvent): void {
++  async function writeFrame(frame: string | Buffer): Promise<void> {
+     if (closed) {
+       throw new Error('Cannot add usage events after finalization or abort')
+     }
+     if (failure) {
+-      return
++      throw failure
++    }
++    try {
++      if (Buffer.byteLength(frame) > MAX_EVENT_BYTES) {
++        throw new Error('Rust usage event exceeds 8 MiB.')
++      }
++      const proc = ensureStarted()
++      if (!proc.stdin.write(frame)) {
++        await once(proc.stdin, 'drain', { signal: stopped.signal })
++      }
++      if (failure) {
++        throw failure
++      }
++    } catch (error) {
++      recordFailure(error instanceof Error ? error : new Error(String(error)))
++      throw failure
+     }
+-    const proc = ensureStarted()
+-    proc.stdin.write(`${JSON.stringify(event)}\n`)
+   }
+ 
+-  function abort(): void {
+-    if (closed) {
+-      return
++  async function add(event: TEvent): Promise<void> {
++    if (pendingBatch) {
++      throw new Error('Cannot add usage events while a raw batch is pending.')
++    }
++    await writeFrame(`${JSON.stringify(event)}\n`)
++  }
++
++  async function parseRawBatch(
++    lines: readonly Buffer[],
++    context: object,
++    partialTail: boolean
++  ): Promise<unknown> {
++    if (provider === 'opencode' || !options.rawRecords || pendingBatch || closed || failure) {
++      throw failure ?? new Error('Rust raw usage parser is unavailable or busy.')
++    }
++    if (lines.length === 0 || lines.length > 2048 || lines.some((line) => line.includes(10))) {
++      throw new Error('Rust usage batch requires 1..2048 JSONL rows without embedded newlines.')
++    }
++    const header = `@${provider} ${JSON.stringify({ context, count: lines.length, partialTail })}\n`
++    const newline = Buffer.from('\n')
++    const body = Buffer.concat(lines.flatMap((line) => [line, newline]))
++    if (Buffer.byteLength(header) > MAX_EVENT_BYTES || Buffer.byteLength(body) > MAX_EVENT_BYTES) {
++      throw new Error('Rust usage batch exceeds 8 MiB.')
++    }
++    const response = new Promise<unknown>((resolve, reject) => {
++      pendingBatch = { resolve, reject }
++    })
++    const send = async (): Promise<void> => {
++      await writeFrame(header)
++      await writeFrame(body)
++    }
++    const [, result] = await Promise.all([send(), response])
++    return result
++  }
++
++  async function attributeRawRecords(
++    attributions: readonly (UsageEventAttribution & { index: number })[]
++  ): Promise<void> {
++    if (provider === 'opencode' || !options.rawRecords || pendingBatch) {
++      throw new Error('Rust usage attribution is unavailable or a batch is pending.')
++    }
++    let frames: string[] = []
++    let bytes = 0
++    for (const { index, day, projectKey, projectLabel, repoId, worktreeId } of attributions) {
++      const frame = `@attribute ${JSON.stringify({ index, day, projectKey, projectLabel, repoId, worktreeId })}\n`
++      const size = Buffer.byteLength(frame)
++      if (bytes > 0 && bytes + size > MAX_EVENT_BYTES) {
++        await writeFrame(frames.join(''))
++        frames = []
++        bytes = 0
++      }
++      frames.push(frame)
++      bytes += size
++    }
++    if (frames.length > 0) {
++      await writeFrame(frames.join(''))
++    }
++  }
++
++  async function abort(): Promise<void> {
++    if (!exited) {
++      recordFailure(new Error('Rust usage aggregation aborted.'))
+     }
+     closed = true
+-    killChild()
+-    stdoutChunks = []
+-    stderrChunks = []
++    await exitPromise
++    output.clear()
++    stderr = Buffer.alloc(0)
+   }
+ 
+   function finalize(): Promise<UsageEventAggregationResult<TMetric>> {
+     if (donePromise) {
+       return donePromise
+     }
++    if (pendingBatch) {
++      recordFailure(new Error('Cannot finalize Rust usage while a raw batch is pending.'))
++    }
+     closed = true
+     if (!child) {
+-      donePromise = Promise.resolve({ sessions: [], dailyAggregates: [] })
++      donePromise = failure
++        ? Promise.reject(failure)
++        : Promise.resolve({ sessions: [], dailyAggregates: [] })
+       return donePromise
+     }
+-    const proc = child
+-    const waitExit = exitPromise!
+-    proc.stdin.end()
+-    donePromise = waitExit.then(({ code, signal }) => {
++    if (!failure) {
++      child.stdin.end()
++    }
++    donePromise = exitPromise!.then(() => {
+       if (failure) {
+         throw failure
+       }
+-      if (code !== 0 || signal !== null) {
+-        const stderr = Buffer.concat(stderrChunks).toString('utf8').trim()
+-        throw new Error(
+-          `tavro-rust usage (${provider}/${projection}) failed (${code ?? signal}): ${stderr}`
+-        )
++      const raw = output.take()
++      stderr = Buffer.alloc(0)
++      const result: UsageEventAggregationResult<TMetric> | null = JSON.parse(raw)
++      if (!result || !Array.isArray(result.sessions) || !Array.isArray(result.dailyAggregates)) {
++        throw new Error('Invalid Rust usage aggregation response.')
+       }
+-      const raw = Buffer.concat(stdoutChunks, stdoutBytes).toString('utf8')
+-      stdoutChunks = []
+-      stderrChunks = []
+-      return JSON.parse(raw) as UsageEventAggregationResult<TMetric>
++      return result
+     })
+     return donePromise
+   }
+ 
+-  return { add, finalize, abort }
++  return { add, parseRawBatch, attributeRawRecords, finalize, abort }
+ }
+ 
+ export async function aggregateUsageEventsWithRust<
+@@ -196,18 +303,18 @@ export async function aggregateUsageEventsWithRust<
+   TMetric extends object
+ >(
+   provider: RustUsageProvider,
+-  events: Iterable<TEvent>,
++  events: Iterable<TEvent> | AsyncIterable<TEvent>,
+   projection: RustUsageProjection = 'retained',
+   options: RustUsageAggregationOptions = {}
+ ): Promise<UsageEventAggregationResult<TMetric>> {
+   const accumulator = createRustUsageAccumulator<TEvent, TMetric>(provider, projection, options)
+   try {
+-    for (const event of events) {
+-      accumulator.add(event)
++    for await (const event of events) {
++      await accumulator.add(event)
+     }
+     return await accumulator.finalize()
+   } catch (error) {
+-    accumulator.abort()
++    await accumulator.abort()
+     throw error
+   }
+ }
+diff --git a/native/tavro-rust/crates/tavro-usage/src/muse_record.rs b/native/tavro-rust/crates/tavro-usage/src/muse_record.rs
+new file mode 100644
+index 000000000..e3606a15f
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/src/muse_record.rs
+@@ -0,0 +1,182 @@
++use crate::{
++    UsageError,
++    codex_delta::{RawUsage, js_number},
++    codex_json::{Object, object, string, trimmed},
++    provider_record::{MAX_PARSED_EVENT_BYTES, ParsedUsageEvent},
++};
++use chrono::{DateTime, Datelike, SecondsFormat, Utc};
++use serde::{Deserialize, Serialize};
++use serde_json::value::RawValue;
++
++const LINE_MARKERS: [&[u8]; 5] = [
++    b"model_completed",
++    b"runtime.session.metadata",
++    b"runtime.session.route_facts",
++    b"run.model.configured",
++    b"runtime.model_reconfigure.completed",
++];
++const MAX_JS_DATE_MILLIS: f64 = 8_640_000_000_000_000.0;
++const FIRST_EXTENDED_YEAR_MILLIS: i64 = 253_402_300_800_000;
++const GREGORIAN_CYCLE_MILLIS: i64 = 146_097 * 86_400_000;
++const YEAR_2000_MILLIS: i64 = 946_684_800_000;
++
++#[derive(Debug, Clone, Deserialize, Serialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub struct MuseContext {
++    pub session_id: String,
++    pub cwd: Option<String>,
++    pub current_model: Option<String>,
++}
++
++fn number(value: Option<&&RawValue>) -> f64 {
++    value
++        .and_then(|v| v.get().parse::<f64>().ok())
++        .filter(|n| n.is_finite())
++        .unwrap_or(0.0)
++}
++
++fn recorded_at_iso(value: f64) -> Option<String> {
++    let millis = (value / 1000.0).floor();
++    if value <= 0.0 || !value.is_finite() || millis > MAX_JS_DATE_MILLIS {
++        return None;
++    }
++    let millis = millis as i64;
++    if millis < FIRST_EXTENDED_YEAR_MILLIS {
++        return Some(
++            DateTime::<Utc>::from_timestamp_millis(millis)?
++                .to_rfc3339_opts(SecondsFormat::Millis, true),
++        );
++    }
++    // Gregorian cycles preserve dates beyond chrono's range up to the JavaScript Date limit.
++    let cycles = (millis - YEAR_2000_MILLIS).div_euclid(GREGORIAN_CYCLE_MILLIS);
++    let date = DateTime::<Utc>::from_timestamp_millis(millis - cycles * GREGORIAN_CYCLE_MILLIS)?;
++    Some(format!(
++        "+{:06}{}",
++        i64::from(date.year()) + cycles * 400,
++        date.format("-%m-%dT%H:%M:%S%.3fZ")
++    ))
++}
++
++fn parse_entry(entry: &Object<'_>, context: &mut MuseContext) -> Option<ParsedUsageEvent> {
++    let kind = string(entry.get("payload_type"))?;
++    let payload = object(entry.get("payload"))?;
++    if let Some(record) = object(payload.get("record")) {
++        match kind.as_str() {
++            "runtime.session.metadata" => {
++                context.cwd = trimmed(record.get("workspace_root")).or_else(|| context.cwd.clone());
++                if context.current_model.is_none() {
++                    context.current_model = trimmed(record.get("model_id"));
++                }
++            }
++            "runtime.session.route_facts" if context.cwd.is_none() => {
++                context.cwd = trimmed(record.get("cwd"))
++            }
++            "run.model.configured" => {
++                context.current_model =
++                    trimmed(record.get("model_id")).or_else(|| context.current_model.clone())
++            }
++            "runtime.model_reconfigure.completed" => {
++                if let Some(effective) = object(record.get("effective")) {
++                    context.current_model = trimmed(effective.get("model_id"))
++                        .or_else(|| context.current_model.clone());
++                }
++            }
++            _ => {}
++        }
++    }
++    if kind != "runtime.session" {
++        return None;
++    }
++    let event = object(payload.get("event"))?;
++    if string(event.get("kind")).as_deref() != Some("model_completed") {
++        return None;
++    }
++    let usage = object(event.get("usage"))?;
++    let recorded_at = number(entry.get("recorded_at"));
++    let timestamp = recorded_at_iso(recorded_at)?;
++    let input = number(usage.get("input_tokens"));
++    let output = number(usage.get("output_tokens"));
++    let cached = number(usage.get("cached_tokens"));
++    let cached = if cached == 0.0 {
++        number(usage.get("cache_read_tokens"))
++    } else {
++        cached
++    }
++    .min(input);
++    let reasoning = number(usage.get("reasoning_tokens")).min(output);
++    if input + output == 0.0 {
++        return None;
++    }
++    Some(ParsedUsageEvent {
++        session_id: context.session_id.clone(),
++        timestamp,
++        event_key: [recorded_at, input, cached, output, reasoning]
++            .map(js_number)
++            .join(":"),
++        cwd: context.cwd.clone(),
++        model: trimmed(event.get("model")).or_else(|| context.current_model.clone()),
++        tokens: RawUsage {
++            input_tokens: input,
++            cached_input_tokens: cached,
++            output_tokens: output,
++            reasoning_output_tokens: reasoning,
++            total_tokens: input + output,
++        },
++        codex: None,
++    })
++}
++
++pub fn parse_muse_record(
++    line: &[u8],
++    context: &mut MuseContext,
++) -> Result<Vec<ParsedUsageEvent>, UsageError> {
++    if !LINE_MARKERS
++        .iter()
++        .any(|marker| memchr::memmem::find(line, marker).is_some())
++    {
++        return Ok(Vec::new());
++    }
++    let decoded = String::from_utf8_lossy(line);
++    let Ok(entry) = serde_json::from_str::<Object<'_>>(&decoded) else {
++        return Ok(Vec::new());
++    };
++    let children = entry
++        .get("children")
++        .and_then(|v| serde_json::from_str::<Vec<&RawValue>>(v.get()).ok());
++    let Some(children) = children else {
++        return Ok(parse_entry(&entry, context).into_iter().collect());
++    };
++    let mut events = Vec::new();
++    let mut retained_bytes = 0;
++    for child in children {
++        let Some(child) = object(Some(&child)) else {
++            continue;
++        };
++        let Some(raw) = child.get("record_json") else {
++            continue;
++        };
++        let text;
++        let raw = if raw.get().starts_with('"') {
++            let Some(value) = string(Some(raw)) else {
++                continue;
++            };
++            text = value;
++            &text
++        } else {
++            raw.get()
++        };
++        let Ok(entry) = serde_json::from_str::<Object<'_>>(raw) else {
++            continue;
++        };
++        if let Some(event) = parse_entry(&entry, context) {
++            retained_bytes += event.retained_size();
++            if retained_bytes > MAX_PARSED_EVENT_BYTES {
++                return Err(UsageError::InvalidEvent(
++                    "Muse retained frame exceeds the 16 MiB decoded-event limit".into(),
++                ));
++            }
++            events.push(event);
++        }
++    }
++    Ok(events)
++}
+diff --git a/native/tavro-rust/crates/tavro-usage/src/provider_record.rs b/native/tavro-rust/crates/tavro-usage/src/provider_record.rs
+new file mode 100644
+index 000000000..19207d41e
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/src/provider_record.rs
+@@ -0,0 +1,84 @@
++use crate::{Event, codex_delta::RawUsage, event::RawField};
++use serde::{Deserialize, Serialize};
++
++pub(crate) const MAX_PARSED_EVENT_BYTES: usize = 16 * 1024 * 1024;
++const EVENT_FIELDS_OVERHEAD: usize = 512;
++
++#[derive(Debug, Serialize)]
++#[serde(rename_all = "camelCase")]
++pub struct CodexPricing {
++    pub has_inferred_pricing: bool,
++    pub long_context_input_tokens: f64,
++    pub long_context_cached_input_tokens: f64,
++    pub long_context_output_tokens: f64,
++}
++
++#[derive(Debug, Serialize)]
++#[serde(rename_all = "camelCase")]
++pub struct ParsedUsageEvent {
++    pub session_id: String,
++    pub timestamp: String,
++    pub event_key: String,
++    pub cwd: Option<String>,
++    pub model: Option<String>,
++    #[serde(flatten)]
++    pub tokens: RawUsage,
++    #[serde(flatten)]
++    pub codex: Option<CodexPricing>,
++}
++
++#[derive(Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub(crate) struct Attribution {
++    pub index: usize,
++    day: String,
++    project_key: String,
++    project_label: String,
++    repo_id: Option<String>,
++    worktree_id: Option<String>,
++}
++
++impl ParsedUsageEvent {
++    pub(crate) fn retained_size(&self) -> usize {
++        self.session_id.len()
++            + self.timestamp.len()
++            + self.event_key.len()
++            + self.cwd.as_ref().map_or(0, String::len)
++            + self.model.as_ref().map_or(0, String::len)
++            + EVENT_FIELDS_OVERHEAD
++    }
++
++    pub(crate) fn attribute(self, attribution: Attribution) -> Event {
++        let pricing = self.codex;
++        Event {
++            session_id: self.session_id,
++            timestamp: self.timestamp,
++            model: self.model,
++            day: attribution.day,
++            project_key: attribution.project_key,
++            project_label: attribution.project_label,
++            repo_id: attribution.repo_id,
++            worktree_id: attribution.worktree_id,
++            input_tokens: self.tokens.input_tokens,
++            cached_input_tokens: self.tokens.cached_input_tokens,
++            output_tokens: self.tokens.output_tokens,
++            reasoning_output_tokens: self.tokens.reasoning_output_tokens,
++            total_tokens: self.tokens.total_tokens,
++            time_precision: None,
++            has_inferred_pricing: pricing.as_ref().map_or(RawField::Missing, |p| {
++                RawField::Bool(p.has_inferred_pricing)
++            }),
++            long_context_input_tokens: pricing.as_ref().map_or(RawField::Missing, |p| {
++                RawField::Number(p.long_context_input_tokens)
++            }),
++            long_context_cached_input_tokens: pricing.as_ref().map_or(RawField::Missing, |p| {
++                RawField::Number(p.long_context_cached_input_tokens)
++            }),
++            long_context_output_tokens: pricing.as_ref().map_or(RawField::Missing, |p| {
++                RawField::Number(p.long_context_output_tokens)
++            }),
++            estimated_cost_usd: RawField::Missing,
++            cache_write_input_tokens: RawField::Missing,
++        }
++    }
++}
+diff --git a/native/tavro-rust/crates/tavro-usage/src/raw_record_input.rs b/native/tavro-rust/crates/tavro-usage/src/raw_record_input.rs
+new file mode 100644
+index 000000000..108377a4d
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/src/raw_record_input.rs
+@@ -0,0 +1,200 @@
++use crate::{
++    Aggregation, Event, Projection, Provider, UsageError, aggregate,
++    codex_record::{CodexContext, parse_codex_record},
++    jsonl::read_records,
++    muse_record::{MuseContext, parse_muse_record},
++    provider_record::{Attribution, MAX_PARSED_EVENT_BYTES, ParsedUsageEvent},
++};
++use serde::{Deserialize, Serialize};
++use std::{
++    collections::HashMap,
++    io::{BufRead, Write},
++};
++
++const MAX_BATCH_LINES: usize = 2048;
++const MAX_BATCH_BYTES: usize = 8 * 1024 * 1024;
++
++#[derive(Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++struct Header {
++    context: serde_json::Value,
++    count: usize,
++    partial_tail: bool,
++}
++
++#[derive(Serialize)]
++#[serde(rename_all = "camelCase")]
++struct ParsedRow {
++    index: usize,
++    #[serde(skip_serializing_if = "Option::is_none")]
++    line_index: Option<usize>,
++    event_key: String,
++    timestamp: String,
++    cwd: Option<String>,
++}
++
++#[derive(Clone, Serialize)]
++#[serde(untagged)]
++enum Context {
++    Codex(CodexContext),
++    Muse(MuseContext),
++}
++
++#[derive(Serialize)]
++#[serde(rename_all = "camelCase")]
++struct Batch {
++    kind: &'static str,
++    context: Context,
++    tail_context: Option<Context>,
++    events: Vec<ParsedRow>,
++    #[serde(skip)]
++    header_count: usize,
++    #[serde(skip)]
++    partial_tail: bool,
++    #[serde(skip)]
++    count: usize,
++    #[serde(skip)]
++    input_bytes: usize,
++    #[serde(skip)]
++    result_bytes: usize,
++}
++
++struct Decoder<W> {
++    output: W,
++    batch: Option<Batch>,
++    parsed: Vec<Option<ParsedUsageEvent>>,
++    provider: Provider,
++    occurrences: HashMap<String, usize>,
++}
++
++impl<W: Write> Decoder<W> {
++    fn parse(&mut self, line: usize, bytes: &[u8]) -> Result<Option<Event>, UsageError> {
++        let invalid = |message: String| UsageError::InvalidLine { line, message };
++        if let Some(batch) = &mut self.batch {
++            if !bytes.ends_with(b"\n") {
++                return Err(invalid("truncated provider batch frame".into()));
++            }
++            batch.input_bytes += bytes.len();
++            if batch.input_bytes > MAX_BATCH_BYTES {
++                return Err(invalid("provider batch exceeds 8 MiB".into()));
++            }
++            if batch.partial_tail && batch.count + 1 == batch.header_count {
++                batch.tail_context = Some(batch.context.clone());
++            }
++            let is_muse = matches!(self.provider, Provider::Muse);
++            let events = match &mut batch.context {
++                Context::Codex(context) => parse_codex_record(bytes, context).into_iter().collect(),
++                Context::Muse(context) => parse_muse_record(bytes, context)?,
++            };
++            if events.is_empty() && !is_muse {
++                self.parsed.push(None);
++            }
++            for mut event in events {
++                if is_muse {
++                    let occurrence = self.occurrences.entry(event.event_key.clone()).or_default();
++                    event.event_key = format!("{}#{occurrence}", event.event_key);
++                    *occurrence += 1;
++                }
++                batch.result_bytes += event.retained_size();
++                if batch.result_bytes > MAX_PARSED_EVENT_BYTES {
++                    return Err(invalid("provider batch result exceeds 16 MiB".into()));
++                }
++                batch.events.push(ParsedRow {
++                    index: self.parsed.len(),
++                    line_index: is_muse.then_some(batch.count),
++                    event_key: event.event_key.clone(),
++                    timestamp: event.timestamp.clone(),
++                    cwd: event.cwd.clone(),
++                });
++                self.parsed.push(Some(event));
++            }
++            batch.count += 1;
++            if batch.count == batch.header_count {
++                serde_json::to_writer(&mut self.output, batch)
++                    .map_err(|e| invalid(e.to_string()))?;
++                writeln!(self.output)?;
++                self.output.flush()?;
++                self.batch = None;
++            }
++            return Ok(None);
++        }
++        let prefix = match self.provider {
++            Provider::Codex => b"@codex ".as_slice(),
++            Provider::Muse => b"@muse ".as_slice(),
++            _ => return Err(invalid("provider has no raw parser".into())),
++        };
++        if let Some(header) = bytes.strip_prefix(prefix) {
++            let header: Header =
++                serde_json::from_slice(header).map_err(|e| invalid(e.to_string()))?;
++            if header.count == 0 || header.count > MAX_BATCH_LINES {
++                return Err(invalid("provider batch requires 1..2048 rows".into()));
++            }
++            let context = match self.provider {
++                Provider::Codex => Context::Codex(
++                    serde_json::from_value(header.context).map_err(|e| invalid(e.to_string()))?,
++                ),
++                Provider::Muse => Context::Muse(
++                    serde_json::from_value(header.context).map_err(|e| invalid(e.to_string()))?,
++                ),
++                _ => unreachable!(),
++            };
++            self.parsed.clear();
++            self.batch = Some(Batch {
++                kind: if matches!(self.provider, Provider::Muse) {
++                    "museBatch"
++                } else {
++                    "codexBatch"
++                },
++                context,
++                tail_context: None,
++                events: Vec::new(),
++                header_count: header.count,
++                partial_tail: header.partial_tail,
++                count: 0,
++                input_bytes: 0,
++                result_bytes: 0,
++            });
++            return Ok(None);
++        }
++        if let Some(raw) = bytes.strip_prefix(b"@attribute ") {
++            let attribution: Attribution =
++                serde_json::from_slice(raw).map_err(|e| invalid(e.to_string()))?;
++            let event = self
++                .parsed
++                .get_mut(attribution.index)
++                .and_then(Option::take)
++                .ok_or_else(|| invalid("unknown or already attributed provider record".into()))?;
++            return Ok(Some(event.attribute(attribution)));
++        }
++        let event: Event = serde_json::from_slice(bytes).map_err(|e| invalid(e.to_string()))?;
++        event.validate()?;
++        Ok(Some(event))
++    }
++}
++
++/// Raw batches and attributed events share the same process and aggregation state.
++pub fn aggregate_raw_records<R: BufRead, W: Write>(
++    reader: R,
++    output: W,
++    provider: Provider,
++    projection: Projection,
++    now_ms: i64,
++    locale: &str,
++) -> Result<Aggregation, UsageError> {
++    let mut decoder = Decoder {
++        output,
++        batch: None,
++        parsed: Vec::new(),
++        provider,
++        occurrences: HashMap::new(),
++    };
++    let events = read_records(reader, |line, bytes| decoder.parse(line, bytes))
++        .filter_map(Result::transpose);
++    let result = aggregate(events, provider, projection, now_ms, locale)?;
++    if decoder.batch.is_some() {
++        return Err(UsageError::InvalidEvent(
++            "provider input ended inside a batch".into(),
++        ));
++    }
++    Ok(result)
++}
+diff --git a/native/tavro-rust/crates/tavro-usage/tests/muse_records.rs b/native/tavro-rust/crates/tavro-usage/tests/muse_records.rs
+new file mode 100644
+index 000000000..23f60f620
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/tests/muse_records.rs
+@@ -0,0 +1,58 @@
++use serde_json::Value;
++use tavro_usage::{MuseContext, parse_muse_record};
++
++fn compare(actual: &Value, expected: &Value, path: &str) {
++    match (actual, expected) {
++        (Value::Number(a), Value::Number(b)) => assert_eq!(a.as_f64(), b.as_f64(), "{path}"),
++        (Value::Object(a), Value::Object(b)) => {
++            assert_eq!(a.len(), b.len(), "{path}");
++            for (key, value) in b {
++                compare(&a[key], value, &format!("{path}.{key}"));
++            }
++        }
++        (Value::Array(a), Value::Array(b)) => {
++            assert_eq!(a.len(), b.len(), "{path}");
++            for (index, (a, b)) in a.iter().zip(b).enumerate() {
++                compare(a, b, &format!("{path}[{index}]"));
++            }
++        }
++        _ => assert_eq!(actual, expected, "{path}"),
++    }
++}
++
++#[test]
++fn retained_frames_and_context_match_frozen_typescript_output() {
++    let fixture: Value = serde_json::from_str(include_str!("fixtures/muse-records.json")).unwrap();
++    let mut context: MuseContext = serde_json::from_value(fixture["initial"].clone()).unwrap();
++    for (index, step) in fixture["steps"].as_array().unwrap().iter().enumerate() {
++        let events =
++            parse_muse_record(step["line"].as_str().unwrap().as_bytes(), &mut context).unwrap();
++        compare(
++            &serde_json::to_value(events).unwrap(),
++            &step["events"],
++            &format!("step {index}"),
++        );
++        compare(
++            &serde_json::to_value(&context).unwrap(),
++            &step["context"],
++            &format!("context {index}"),
++        );
++    }
++}
++
++#[test]
++fn small_retained_frames_cannot_amplify_context_into_unbounded_events() {
++    let mut context = MuseContext {
++        session_id: "synthetic".into(),
++        cwd: None,
++        current_model: Some("x".repeat(8192)),
++    };
++    let child = serde_json::json!({"record_json": {
++        "payload_type":"runtime.session", "recorded_at":1796601600000000_i64,
++        "payload":{"event":{"kind":"model_completed","usage":{"input_tokens":1}}}
++    }});
++    let frame = serde_json::to_vec(&serde_json::json!({"children":vec![child; 2100]})).unwrap();
++    assert!(frame.len() < 1024 * 1024);
++    let error = parse_muse_record(&frame, &mut context).unwrap_err();
++    assert!(error.to_string().contains("16 MiB decoded-event limit"));
++}
+diff --git a/native/tavro-rust/crates/tavro-usage/tests/fixtures/muse-records.json b/native/tavro-rust/crates/tavro-usage/tests/fixtures/muse-records.json
+new file mode 100644
+index 000000000..bd1015d2b
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-usage/tests/fixtures/muse-records.json
+@@ -0,0 +1,544 @@
++{
++  "initial": {
++    "sessionId": "synthetic-muse",
++    "cwd": null,
++    "currentModel": null
++  },
++  "steps": [
++    {
++      "line": "{broken model_completed",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": null,
++        "currentModel": null
++      }
++    },
++    {
++      "line": "null",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": null,
++        "currentModel": null
++      }
++    },
++    {
++      "line": "[]",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": null,
++        "currentModel": null
++      }
++    },
++    {
++      "line": "{}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": null,
++        "currentModel": null
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session.route_facts\",\"payload\":{\"record\":{\"cwd\":\" /fallback \"}}}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/fallback",
++        "currentModel": null
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session.metadata\",\"payload\":{\"record\":{\"workspace_root\":\"﻿ /主项目 　\",\"model_id\":\" model-a \"}}}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-a"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "2026-12-07T00:00:00.000Z",
++          "eventKey": "1796601600000123:10:0:2:0",
++          "model": "model-a",
++          "cwd": "/主项目",
++          "inputTokens": 10,
++          "cachedInputTokens": 0,
++          "outputTokens": 2,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 12
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-a"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session.metadata\",\"payload\":{\"record\":{\"model_id\":\"ignored\"}}}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-a"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "2026-12-07T00:00:00.000Z",
++          "eventKey": "1796601600000123:10:0:2:0",
++          "model": "model-a",
++          "cwd": "/主项目",
++          "inputTokens": 10,
++          "cachedInputTokens": 0,
++          "outputTokens": 2,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 12
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-a"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"run.model.configured\",\"payload\":{\"record\":{\"model_id\":\"model-b\"}}}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-b"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "2026-12-07T00:00:00.000Z",
++          "eventKey": "1796601600000123:10:0:2:0",
++          "model": "model-b",
++          "cwd": "/主项目",
++          "inputTokens": 10,
++          "cachedInputTokens": 0,
++          "outputTokens": 2,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 12
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-b"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.model_reconfigure.completed\",\"payload\":{\"record\":{\"effective\":{\"model_id\":\"model-c\"}}}}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-c"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"cached_tokens\":50,\"output_tokens\":2,\"reasoning_tokens\":8},\"model\":\" override \"}}}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "2026-12-07T00:00:00.000Z",
++          "eventKey": "1796601600000123:10:10:2:2",
++          "model": "override",
++          "cwd": "/主项目",
++          "inputTokens": 10,
++          "cachedInputTokens": 10,
++          "outputTokens": 2,
++          "reasoningOutputTokens": 2,
++          "totalTokens": 12
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-c"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"cached_tokens\":0,\"cache_read_tokens\":3,\"output_tokens\":2,\"reasoning_tokens\":1}}}}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "2026-12-07T00:00:00.000Z",
++          "eventKey": "1796601600000123:10:3:2:1",
++          "model": "model-c",
++          "cwd": "/主项目",
++          "inputTokens": 10,
++          "cachedInputTokens": 3,
++          "outputTokens": 2,
++          "reasoningOutputTokens": 1,
++          "totalTokens": 12
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-c"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"cached_tokens\":\"4\",\"cache_read_tokens\":2,\"output_tokens\":2}}}}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "2026-12-07T00:00:00.000Z",
++          "eventKey": "1796601600000123:10:2:2:0",
++          "model": "model-c",
++          "cwd": "/主项目",
++          "inputTokens": 10,
++          "cachedInputTokens": 2,
++          "outputTokens": 2,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 12
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-c"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":-10,\"cached_tokens\":-3,\"output_tokens\":-2,\"reasoning_tokens\":-1}}}}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "2026-12-07T00:00:00.000Z",
++          "eventKey": "1796601600000123:-10:-10:-2:-2",
++          "model": "model-c",
++          "cwd": "/主项目",
++          "inputTokens": -10,
++          "cachedInputTokens": -10,
++          "outputTokens": -2,
++          "reasoningOutputTokens": -2,
++          "totalTokens": -12
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-c"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":0,\"output_tokens\":0}}}}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-c"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":0,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{}}}}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-c"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":-1,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{}}}}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-c"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":\"123\",\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{}}}}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-c"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":999,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":1}}}}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "1970-01-01T00:00:00.000Z",
++          "eventKey": "999:1:0:0:0",
++          "model": "model-c",
++          "cwd": "/主项目",
++          "inputTokens": 1,
++          "cachedInputTokens": 0,
++          "outputTokens": 0,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 1
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-c"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":253402300800000000,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":1}}}}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "+010000-01-01T00:00:00.000Z",
++          "eventKey": "253402300800000000:1:0:0:0",
++          "model": "model-c",
++          "cwd": "/主项目",
++          "inputTokens": 1,
++          "cachedInputTokens": 0,
++          "outputTokens": 0,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 1
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-c"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":8640000000000000000,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":1}}}}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "+275760-09-13T00:00:00.000Z",
++          "eventKey": "8640000000000000000:1:0:0:0",
++          "model": "model-c",
++          "cwd": "/主项目",
++          "inputTokens": 1,
++          "cachedInputTokens": 0,
++          "outputTokens": 0,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 1
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-c"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":8639999999999998000,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":1}}}}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "+275760-09-12T23:59:59.998Z",
++          "eventKey": "8639999999999998000:1:0:0:0",
++          "model": "model-c",
++          "cwd": "/主项目",
++          "inputTokens": 1,
++          "cachedInputTokens": 0,
++          "outputTokens": 0,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 1
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-c"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":8640000000000002000,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":1}}}}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-c"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":1e+308,\"output_tokens\":1e+308}}}}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "2026-12-07T00:00:00.000Z",
++          "eventKey": "1796601600000123:1e+308:0:1e+308:0",
++          "model": "model-c",
++          "cwd": "/主项目",
++          "inputTokens": 1e308,
++          "cachedInputTokens": 0,
++          "outputTokens": 1e308,
++          "reasoningOutputTokens": 0,
++          "totalTokens": null
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "model-c"
++      }
++    },
++    {
++      "line": "{\"children\":[{\"record_json\":\"{\\\"payload_type\\\":\\\"run.model.configured\\\",\\\"payload\\\":{\\\"record\\\":{\\\"model_id\\\":\\\"wrapped\\\"}}}\"},{\"record_json\":\"{\\\"payload_type\\\":\\\"runtime.session\\\",\\\"recorded_at\\\":1796601600000123,\\\"payload\\\":{\\\"event\\\":{\\\"kind\\\":\\\"model_completed\\\",\\\"usage\\\":{\\\"input_tokens\\\":10,\\\"output_tokens\\\":2}}}}\"},{\"record_json\":{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}}},{\"record_json\":\"{bad}\"},{},{\"record_json\":\"null\"}]}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "2026-12-07T00:00:00.000Z",
++          "eventKey": "1796601600000123:10:0:2:0",
++          "model": "wrapped",
++          "cwd": "/主项目",
++          "inputTokens": 10,
++          "cachedInputTokens": 0,
++          "outputTokens": 2,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 12
++        },
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "2026-12-07T00:00:00.000Z",
++          "eventKey": "1796601600000123:10:0:2:0",
++          "model": "wrapped",
++          "cwd": "/主项目",
++          "inputTokens": 10,
++          "cachedInputTokens": 0,
++          "outputTokens": 2,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 12
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "wrapped"
++      }
++    },
++    {
++      "line": "{\"children\":[{\"record_json\":{\"children\":[{\"record_json\":{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}}}]}}]}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "wrapped"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}},\"children\":[]}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "wrapped"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}},\"children\":\"not-array\"}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "2026-12-07T00:00:00.000Z",
++          "eventKey": "1796601600000123:10:0:2:0",
++          "model": "wrapped",
++          "cwd": "/主项目",
++          "inputTokens": 10,
++          "cachedInputTokens": 0,
++          "outputTokens": 2,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 12
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "wrapped"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session.metadata\",\"payload\":{\"record\":null}}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "wrapped"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_\\u0063ompleted\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "wrapped"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1e400,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}}",
++      "events": [],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "wrapped"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":1e400,\"output_tokens\":2}}}}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "2026-12-07T00:00:00.000Z",
++          "eventKey": "1796601600000123:0:0:2:0",
++          "model": "wrapped",
++          "cwd": "/主项目",
++          "inputTokens": 0,
++          "cachedInputTokens": 0,
++          "outputTokens": 2,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 2
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "wrapped"
++      }
++    },
++    {
++      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":999,\"input_tokens\":10,\"output_tokens\":2}}}}",
++      "events": [
++        {
++          "sessionId": "synthetic-muse",
++          "timestamp": "2026-12-07T00:00:00.000Z",
++          "eventKey": "1796601600000123:10:0:2:0",
++          "model": "wrapped",
++          "cwd": "/主项目",
++          "inputTokens": 10,
++          "cachedInputTokens": 0,
++          "outputTokens": 2,
++          "reasoningOutputTokens": 0,
++          "totalTokens": 12
++        }
++      ],
++      "context": {
++        "sessionId": "synthetic-muse",
++        "cwd": "/主项目",
++        "currentModel": "wrapped"
++      }
++    }
++  ]
++}
+diff --git a/src/main/muse-usage/rust-muse-records.ts b/src/main/muse-usage/rust-muse-records.ts
+new file mode 100644
+index 000000000..4ad40f7cc
+--- /dev/null
++++ b/src/main/muse-usage/rust-muse-records.ts
+@@ -0,0 +1,73 @@
++import type { MuseUsageParseContext } from './types'
++
++export type MuseRawBatch = {
++  kind: 'museBatch'
++  context: MuseUsageParseContext
++  tailContext: MuseUsageParseContext | null
++  events: {
++    index: number
++    lineIndex: number
++    eventKey: string
++    timestamp: string
++    cwd: string | null
++  }[]
++}
++
++function isObject(value: unknown): value is Record<string, unknown> {
++  return value !== null && typeof value === 'object' && !Array.isArray(value)
++}
++
++function isContext(value: unknown): value is MuseUsageParseContext {
++  return (
++    isObject(value) &&
++    typeof value.sessionId === 'string' &&
++    (value.cwd === null || typeof value.cwd === 'string') &&
++    (value.currentModel === null || typeof value.currentModel === 'string')
++  )
++}
++
++export function decodeMuseRawBatch(
++  value: unknown,
++  count: number,
++  partialTail: boolean
++): MuseRawBatch {
++  if (
++    !isObject(value) ||
++    value.kind !== 'museBatch' ||
++    !isContext(value.context) ||
++    !Array.isArray(value.events) ||
++    (value.tailContext !== null && !isContext(value.tailContext)) ||
++    (partialTail ? value.tailContext === null : value.tailContext !== null)
++  ) {
++    throw new Error('Invalid Rust Muse batch context.')
++  }
++  let previousLine = -1
++  const events: MuseRawBatch['events'] = []
++  for (const row of value.events) {
++    if (
++      !isObject(row) ||
++      row.index !== events.length ||
++      typeof row.lineIndex !== 'number' ||
++      !Number.isInteger(row.lineIndex) ||
++      row.lineIndex < 0 ||
++      row.lineIndex < previousLine ||
++      row.lineIndex >= count ||
++      typeof row.eventKey !== 'string' ||
++      row.eventKey.length === 0 ||
++      typeof row.timestamp !== 'string' ||
++      row.timestamp.length === 0 ||
++      (row.cwd !== null && typeof row.cwd !== 'string')
++    ) {
++      throw new Error('Invalid Rust Muse record identity or ordering.')
++    }
++    events.push({
++      index: events.length,
++      lineIndex: row.lineIndex,
++      eventKey: row.eventKey,
++      timestamp: row.timestamp,
++      cwd: row.cwd
++    })
++    previousLine = row.lineIndex
++  }
++  return { kind: 'museBatch', context: value.context, tailContext: value.tailContext, events }
++}
+diff --git a/src/main/muse-usage/muse-rust-records.test.ts b/src/main/muse-usage/muse-rust-records.test.ts
+new file mode 100644
+index 000000000..80c60f44a
+--- /dev/null
++++ b/src/main/muse-usage/muse-rust-records.test.ts
+@@ -0,0 +1,104 @@
++import { readFile } from 'node:fs/promises'
++import { join } from 'node:path'
++import { expect, test } from 'vitest'
++import {
++  aggregateUsageEventsWithRust,
++  createRustUsageAccumulator
++} from '../usage/rollups/rust-usage-aggregation'
++import { attributeUsageEvent } from '../usage/worktree-attribution/usage-event-attribution'
++import { decodeMuseRawBatch } from './rust-muse-records'
++import type { MuseUsageAttributedEvent, MuseUsageParseContext, MuseUsageParsedEvent } from './types'
++
++test('real raw batches preserve frozen identities, contexts and the complete normalized projection', async () => {
++  const fixture: {
++    initial: MuseUsageParseContext
++    steps: { line: string; context: MuseUsageParseContext; events: MuseUsageParsedEvent[] }[]
++  } = JSON.parse(
++    await readFile(
++      join(process.cwd(), 'native/tavro-rust/crates/tavro-usage/tests/fixtures/muse-records.json'),
++      'utf8'
++    )
++  )
++  const options = { nowMs: Date.parse('2026-12-08T00:00:00Z'), locale: 'en-US' }
++  const accumulator = createRustUsageAccumulator('muse', 'retained', {
++    ...options,
++    rawRecords: true
++  })
++  const occurrences = new Map<string, number>()
++  const expected: MuseUsageAttributedEvent[] = []
++  let context = fixture.initial
++  try {
++    for (const step of fixture.steps) {
++      const batch = decodeMuseRawBatch(
++        await accumulator.parseRawBatch([Buffer.from(step.line)], context, false),
++        1,
++        false
++      )
++      expect(batch.context).toEqual(step.context)
++      context = batch.context
++      expect(batch.events).toEqual(
++        step.events.map((event, index) => {
++          const occurrence = occurrences.get(event.eventKey) ?? 0
++          occurrences.set(event.eventKey, occurrence + 1)
++          return {
++            index,
++            lineIndex: 0,
++            timestamp: event.timestamp,
++            cwd: event.cwd,
++            eventKey: `${event.eventKey}#${occurrence}`
++          }
++        })
++      )
++      for (const [index, event] of step.events.entries()) {
++        // Overflow is a separate failure case; it must never enter a successful projection.
++        if (!Number.isFinite(event.totalTokens)) {
++          continue
++        }
++        const attributed = attributeUsageEvent(event, () => null)
++        if (attributed) {
++          expected.push(attributed)
++          await accumulator.attributeRawRecords([{ ...attributed, index }])
++        }
++      }
++    }
++    expect(await accumulator.finalize()).toEqual(
++      await aggregateUsageEventsWithRust('muse', expected, 'retained', options)
++    )
++  } finally {
++    await accumulator.abort()
++  }
++})
++
++test('raw token overflow fails the process instead of returning null totals', async () => {
++  const accumulator = createRustUsageAccumulator('muse', 'retained', { rawRecords: true })
++  try {
++    const batch = decodeMuseRawBatch(
++      await accumulator.parseRawBatch(
++        [
++          Buffer.from(
++            JSON.stringify({
++              recorded_at: 1796601600000000,
++              payload_type: 'runtime.session',
++              payload: {
++                event: {
++                  kind: 'model_completed',
++                  usage: { input_tokens: 1e308, output_tokens: 1e308 }
++                }
++              }
++            })
++          )
++        ],
++        { sessionId: 'overflow', cwd: null, currentModel: null },
++        false
++      ),
++      1,
++      false
++    )
++    const attributed = attributeUsageEvent(batch.events[0], () => null)
++    expect(attributed).not.toBeNull()
++    await accumulator.attributeRawRecords([attributed!])
++    await expect(accumulator.finalize()).rejects.toThrow('token counts must be finite')
++  } finally {
++    await accumulator.abort()
++  }
++})
+diff --git a/src/main/muse-usage/scanner-deduplication.test.ts b/src/main/muse-usage/scanner-deduplication.test.ts
+new file mode 100644
+index 000000000..62001bf3a
+--- /dev/null
++++ b/src/main/muse-usage/scanner-deduplication.test.ts
+@@ -0,0 +1,147 @@
++import { mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { expect, test, vi } from 'vitest'
++import { parseMuseUsageFile, scanMuseUsageFiles } from './scanner'
++
++function usage(inputTokens = 10, timestamp = 1796601600000000) {
++  return {
++    recorded_at: timestamp,
++    payload_type: 'runtime.session',
++    payload: {
++      event: { kind: 'model_completed', usage: { input_tokens: inputTokens, output_tokens: 2 } }
++    }
++  }
++}
++
++test('streamed Muse records preserve occurrence identities, fork claims and partial tails', async () => {
++  const directory = await mkdtemp(join(tmpdir(), 'tavro-muse-stream-'))
++  const path = join(directory, 'session.jsonl')
++  const now = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-08T00:00:00Z'))
++  try {
++    const record = JSON.stringify(usage())
++    await writeFile(path, `${`${record}\n`.repeat(2050)}{"model_completed":`)
++    const stats = await stat(path)
++    const input = {
++      info: { path, mtimeMs: stats.mtimeMs, size: stats.size },
++      sessionId: 'muse-session',
++      inheritedCwd: directory,
++      resolveWorktree: () => null
++    }
++    const claimed = new Set<string>()
++    const claimEventKey = (key: string): boolean => {
++      if (claimed.has(key)) {
++        return false
++      }
++      claimed.add(key)
++      return true
++    }
++    const first = await parseMuseUsageFile({ ...input, claimEventKey })
++    expect(first.ownedEventKeys).toHaveLength(2050)
++    expect(first.ownedEventKeys[0]).toBe('1796601600000000:10:0:2:0#0')
++    expect(first.ownedEventKeys.at(-1)).toBe('1796601600000000:10:0:2:0#2049')
++    expect(first.sessions).toHaveLength(1)
++    expect(first.sessions[0]).toMatchObject({
++      eventCount: 2050,
++      totalInputTokens: 20500,
++      totalTokens: 24600
++    })
++    expect(first.hasDeferredClaims).toBe(false)
++    const duplicate = await parseMuseUsageFile({ ...input, claimEventKey })
++    expect(duplicate.sessions).toEqual([])
++    expect(duplicate.ownedEventKeys).toEqual([])
++    expect(duplicate.hasDeferredClaims).toBe(true)
++  } finally {
++    now.mockRestore()
++    await rm(directory, { recursive: true, force: true })
++  }
++})
++
++test('retained children preserve context order and subagents inherit workspace changes', async () => {
++  const directory = await mkdtemp(join(tmpdir(), 'tavro-muse-tree-'))
++  const parent = join(directory, '2026', '12', '07', 'session')
++  const child = join(parent, 'subagent', 'child')
++  const now = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-08T00:00:00Z'))
++  const metadata = (workspace: string) => ({
++    payload_type: 'runtime.session.metadata',
++    payload: { record: { workspace_root: workspace, model_id: 'model-a' } }
++  })
++  try {
++    await mkdir(child, { recursive: true })
++    const retained = {
++      children: [
++        { record_json: metadata('/workspace/first') },
++        { record_json: JSON.stringify(usage(10)) },
++        {
++          record_json: {
++            payload_type: 'run.model.configured',
++            payload: { record: { model_id: 'model-b' } }
++          }
++        },
++        { record_json: usage(20) }
++      ]
++    }
++    await writeFile(join(parent, 'session.jsonl'), `${JSON.stringify(retained)}\n`)
++    await writeFile(join(child, 'session.jsonl'), `${JSON.stringify(usage(5))}\n`)
++    const first = await scanMuseUsageFiles([], [], undefined, directory)
++    expect(first.sessions).toHaveLength(1)
++    expect(first.sessions[0]).toMatchObject({
++      eventCount: 3,
++      totalInputTokens: 35,
++      totalTokens: 41
++    })
++    expect(first.processedFiles[0].sessions[0].usageEvents!.map((event) => event.model)).toEqual([
++      'model-a',
++      'model-b'
++    ])
++    expect(first.processedFiles[1].inheritedCwd).toBe('/workspace/first')
++    expect(first.processedFiles[1].sessions[0].usageEvents![0].projectKey).toBe(
++      'cwd:/workspace/first'
++    )
++    await writeFile(
++      join(parent, 'session.jsonl'),
++      `${JSON.stringify(metadata('/workspace/changed'))}\n`
++    )
++    const changed = await scanMuseUsageFiles([], first.processedFiles, undefined, directory)
++    expect(changed.sessions[0]).toMatchObject({ eventCount: 1, totalTokens: 7 })
++    expect(changed.processedFiles[1].inheritedCwd).toBe('/workspace/changed')
++    expect(changed.processedFiles[1].sessions[0].usageEvents![0].projectKey).toBe(
++      'cwd:/workspace/changed'
++    )
++  } finally {
++    now.mockRestore()
++    await rm(directory, { recursive: true, force: true })
++  }
++})
++
++test('a deleted owner releases fork claims and a failed raw scan never returns partial success', async () => {
++  const directory = await mkdtemp(join(tmpdir(), 'tavro-muse-owner-'))
++  const first = join(directory, '2026', '12', '07', 'a')
++  const second = join(directory, '2026', '12', '07', 'b')
++  try {
++    await mkdir(first, { recursive: true })
++    await mkdir(second)
++    const body = `${JSON.stringify(usage())}\n`
++    await writeFile(join(first, 'session.jsonl'), body)
++    await writeFile(join(second, 'session.jsonl'), body)
++    const original = await scanMuseUsageFiles([], [], undefined, directory)
++    expect(original.sessions).toHaveLength(1)
++    expect(original.sessions[0].sessionId).toBe('a')
++    expect(original.processedFiles[1].hasDeferredClaims).toBe(true)
++    await rm(first, { recursive: true })
++    const reclaimed = await scanMuseUsageFiles([], original.processedFiles, undefined, directory)
++    expect(reclaimed.sessions[0]).toMatchObject({ sessionId: 'b', eventCount: 1, totalTokens: 12 })
++    await writeFile(
++      join(second, 'session.jsonl'),
++      `${body.repeat(2050)}${'x'.repeat(8 * 1024 * 1024 + 1)}`
++    )
++    await expect(
++      scanMuseUsageFiles([], reclaimed.processedFiles, undefined, directory)
++    ).rejects.toThrow('limit')
++    await writeFile(join(second, 'session.jsonl'), body)
++    const repaired = await scanMuseUsageFiles([], reclaimed.processedFiles, undefined, directory)
++    expect(repaired.sessions[0]).toMatchObject({ sessionId: 'b', eventCount: 1, totalTokens: 12 })
++  } finally {
++    await rm(directory, { recursive: true, force: true })
++  }
++})
+diff --git a/src/main/usage/source-input/jsonl/rust-usage-record-batches.ts b/src/main/usage/source-input/jsonl/rust-usage-record-batches.ts
+new file mode 100644
+index 000000000..0d0482c11
+--- /dev/null
++++ b/src/main/usage/source-input/jsonl/rust-usage-record-batches.ts
+@@ -0,0 +1,31 @@
++import type { JsonlRawLineAtOffset } from './jsonl-line-offsets'
++
++const MAX_BATCH_LINES = 2048
++const BATCH_TARGET_BYTES = 2 * 1024 * 1024
++export const MAX_RAW_USAGE_LINE_BYTES = 8 * 1024 * 1024
++
++export async function* batchRawUsageLines(
++  lines: AsyncIterable<JsonlRawLineAtOffset[]>,
++  targetBytes = BATCH_TARGET_BYTES
++): AsyncGenerator<JsonlRawLineAtOffset[]> {
++  let batch: JsonlRawLineAtOffset[] = []
++  let bytes = 0
++  for await (const rows of lines) {
++    for (const row of rows) {
++      const size = row.raw.length + 1
++      if (size > MAX_RAW_USAGE_LINE_BYTES) {
++        throw new Error('Raw usage JSONL row exceeds 8 MiB.')
++      }
++      if (batch.length > 0 && (batch.length >= MAX_BATCH_LINES || bytes + size > targetBytes)) {
++        yield batch
++        batch = []
++        bytes = 0
++      }
++      batch.push(row)
++      bytes += size
++    }
++  }
++  if (batch.length > 0) {
++    yield batch
++  }
++}
+diff --git a/config/scripts/performance/rust-runtime/raw-usage-parser-benchmark.mjs b/config/scripts/performance/rust-runtime/raw-usage-parser-benchmark.mjs
+new file mode 100644
+index 000000000..f45653706
+--- /dev/null
++++ b/config/scripts/performance/rust-runtime/raw-usage-parser-benchmark.mjs
+@@ -0,0 +1,362 @@
++import assert from 'node:assert/strict'
++import { createHash } from 'node:crypto'
++import {
++  appendFileSync,
++  mkdirSync,
++  mkdtempSync,
++  readFileSync,
++  rmSync,
++  statSync,
++  writeFileSync
++} from 'node:fs'
++import { cpus, loadavg, tmpdir } from 'node:os'
++import { basename, dirname, join, relative, resolve } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { runProcessSync } from '@tavro/process-host'
++import { buildCounterbalancedSchedule } from '../measurement/counterbalanced-benchmark-schedule.mjs'
++import { summarizeBenchmarkSamples } from '../measurement/benchmark-sample-summary.mjs'
++
++const root = resolve(import.meta.dirname, '../../../..')
++const args = process.argv.slice(2)
++const provider = option('--provider', 'codex')
++assert.ok(['codex', 'muse'].includes(provider), 'Unsupported raw provider')
++const entry =
++  provider === 'muse'
++    ? 'src/main/muse-usage/scanner.ts'
++    : 'src/main/codex-usage/codex-rollout-file-parse.ts'
++const baselineNames = new Set(
++  provider === 'muse'
++    ? ['scanner.ts', 'muse-usage-record-parser.ts']
++    : [
++        'codex-rollout-file-parse.ts',
++        'codex-usage-record-parser.ts',
++        'codex-usage-token-delta.ts',
++        'jsonl-line-offsets.ts'
++      ]
++)
++const digest = (value) => createHash('sha256').update(value).digest('hex')
++const nowMs = Date.parse('2026-12-08T00:00:00Z')
++
++function option(name, fallback) {
++  const index = args.indexOf(name)
++  if (index === -1) {
++    return fallback
++  }
++  assert.ok(args[index + 1], `Missing ${name}`)
++  return args[index + 1]
++}
++
++function countOption(name, fallback) {
++  const count = Number(option(name, fallback))
++  assert.ok(Number.isSafeInteger(count) && count > 0, `Invalid ${name}`)
++  return count
++}
++
++function canonical(value) {
++  if (Array.isArray(value)) {
++    return value.map(canonical)
++  }
++  if (value && typeof value === 'object') {
++    return Object.fromEntries(
++      Object.keys(value)
++        .sort()
++        .map((key) => [key, canonical(value[key])])
++    )
++  }
++  return value
++}
++
++function execute(command, commandArgs) {
++  const result = runProcessSync({
++    program: command,
++    args: commandArgs,
++    cwd: root,
++    env: { ...process.env, TAVRO_BACKGROUND_LAUNCH: '1' },
++    timeoutMs: 60_000,
++    maxOutputBytes: 4 * 1024 * 1024
++  })
++  assert.equal(result.timedOut, false, 'Worker exceeded 60 seconds')
++  assert.equal(result.code, 0, result.stderr || result.stdout)
++  assert.equal(result.outputTruncated, false)
++  return result.stdout
++}
++
++async function worker() {
++  process.env.TAVRO_RUST_RUNTIME_PATH = option('--runtime')
++  Date.now = () => nowMs
++  const parser = await import(pathToFileURL(option('--bundle')).href)
++  let claimed = 0
++  const started = performance.now()
++  const path = option('--fixture')
++  const result =
++    provider === 'muse'
++      ? await parser.parseMuseUsageFile({
++          info: { path, mtimeMs: statSync(path).mtimeMs, size: statSync(path).size },
++          sessionId: 'synthetic-session',
++          inheritedCwd: null,
++          resolveWorktree: () => null,
++          claimEventKey: () => {
++            claimed++
++            return true
++          }
++        })
++      : await parser.parseCodexUsageFile(path, () => null, { commitEventKey: () => claimed++ })
++  const elapsedMs = performance.now() - started
++  const parentPeakRssBytes = process.resourceUsage().maxRSS * 1024
++  const count = countOption('--events', '20000')
++  assert.equal(claimed, count)
++  assert.equal(result.sessions.length, 1)
++  assert.equal(result.sessions[0].eventCount, count)
++  assert.equal(result.sessions[0].totalTokens, count * 110)
++  if (provider === 'codex') {
++    assert.equal(result.parseResumeState?.previousTotals.inputTokens, count * 100)
++  } else {
++    assert.equal(result.ownedEventKeys.length, count)
++  }
++  const output = JSON.stringify(canonical(result))
++  process.stdout.write(
++    JSON.stringify({ elapsedMs, parentPeakRssBytes, outputSha256: digest(output) })
++  )
++}
++
++function fixture(path, count, textBytes, retained = false) {
++  writeFileSync(
++    path,
++    `${JSON.stringify(
++      provider === 'muse'
++        ? {
++            payload_type: 'runtime.session.metadata',
++            payload: {
++              record: { workspace_root: 'benchmark/workspace', model_id: 'synthetic-model' }
++            }
++          }
++        : {
++            type: 'session_meta',
++            payload: { id: 'synthetic-session', cwd: 'benchmark/workspace' }
++          }
++    )}\n`
++  )
++  let batch = ''
++  for (let index = 0; index < count; index++) {
++    if (textBytes) {
++      batch += `${JSON.stringify({
++        type: 'response_item',
++        payload: { type: 'function_call_output', output: 'x'.repeat(textBytes) }
++      })}\n`
++    }
++    const record =
++      provider === 'muse'
++        ? {
++            payload_type: 'runtime.session',
++            recorded_at: (nowMs - 3600000 + Math.floor(index / 2)) * 1000,
++            payload: {
++              event: { kind: 'model_completed', usage: { input_tokens: 100, output_tokens: 10 } }
++            }
++          }
++        : {
++            type: 'event_msg',
++            timestamp: new Date(nowMs - 3600000 + index).toISOString(),
++            payload: {
++              type: 'token_count',
++              info: {
++                model: 'synthetic-model',
++                total_token_usage: {
++                  input_tokens: (index + 1) * 100,
++                  output_tokens: (index + 1) * 10
++                },
++                last_token_usage: { input_tokens: 100, output_tokens: 10 }
++              }
++            }
++          }
++    if (retained) {
++      batch += index % 4 === 0 ? '{"children":[' : ','
++      batch += JSON.stringify({ record_json: index % 2 === 0 ? JSON.stringify(record) : record })
++      if (index % 4 === 3 || index === count - 1) {
++        batch += ']}\n'
++      }
++    } else {
++      batch += `${JSON.stringify(record)}\n`
++    }
++    if (batch.length > 1024 * 1024) {
++      appendFileSync(path, batch)
++      batch = ''
++    }
++  }
++  if (batch) {
++    appendFileSync(path, batch)
++  }
++}
++
++async function compare() {
++  const { build } = await import('esbuild')
++  const count = countOption('--events', '20000')
++  const pairs = countOption('--pairs', '6')
++  const textBytes = countOption('--text-bytes', '4096')
++  const schedule = buildCounterbalancedSchedule(pairs, 'baseline', 'current')
++  const runtime = resolve(
++    option(
++      '--runtime',
++      join(
++        root,
++        'native/tavro-rust/.build',
++        `${process.platform}-${process.arch}`,
++        process.platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust'
++      )
++    )
++  )
++  const baselineDirectory = resolve(
++    option(
++      '--baseline-dir',
++      `docs/reports/assets/2026-12-08-${provider}-rust-parser/baseline-sources`
++    )
++  )
++  const runtimeSha256 = digest(readFileSync(runtime))
++  const temporary = mkdtempSync(join(tmpdir(), `tavro-${provider}-raw-`))
++  const sourceHashes = { baseline: {}, current: {} }
++  const bundles = {}
++  const rows = []
++  const startedAt = new Date().toISOString()
++  const loadStart = loadavg()
++  try {
++    for (const arm of ['baseline', 'current']) {
++      const outfile = join(temporary, `${arm}.cjs`)
++      await build({
++        entryPoints: [join(root, entry)],
++        outfile,
++        bundle: true,
++        platform: 'node',
++        target: 'node24',
++        format: 'cjs',
++        external: ['electron'],
++        logLevel: 'silent',
++        plugins: [
++          {
++            name: 'pinned-provider-baseline',
++            setup(builder) {
++              builder.onResolve(
++                { filter: /(?:codex|muse)-usage-(record-parser|token-delta)$/ },
++                (input) =>
++                  arm === 'baseline'
++                    ? { path: resolve(input.resolveDir, `${input.path}.ts`) }
++                    : undefined
++              )
++              builder.onLoad({ filter: /\.[cm]?[jt]sx?$/ }, ({ path }) => {
++                const source = relative(root, path)
++                if (!source.startsWith('src/')) {
++                  return undefined
++                }
++                const contents =
++                  arm === 'baseline' && baselineNames.has(basename(path))
++                    ? readFileSync(join(baselineDirectory, `${basename(path)}.txt`), 'utf8')
++                    : readFileSync(path, 'utf8')
++                sourceHashes[arm][source] = digest(contents)
++                return { contents, loader: 'ts', resolveDir: dirname(path) }
++              })
++            }
++          }
++        ]
++      })
++      bundles[arm] = outfile
++    }
++    const scenarios = [
++      ['usage-only', 0],
++      ['transcript-text', textBytes],
++      ...(provider === 'muse' ? [['retained-frames', 0]] : [])
++    ]
++    for (const [scenario, bytes] of scenarios) {
++      const path = join(temporary, `${scenario}.jsonl`)
++      fixture(path, count, bytes, scenario === 'retained-frames')
++      let expectedHash
++      for (const [round, order] of schedule.entries()) {
++        for (const arm of order) {
++          const measured = JSON.parse(
++            execute(process.execPath, [
++              import.meta.filename,
++              '--worker',
++              '--provider',
++              provider,
++              '--bundle',
++              bundles[arm],
++              '--events',
++              String(count),
++              '--fixture',
++              path,
++              '--runtime',
++              runtime
++            ])
++          )
++          expectedHash ??= measured.outputSha256
++          assert.equal(
++            measured.outputSha256,
++            expectedHash,
++            'Complete projection/checkpoint differs'
++          )
++          rows.push({ scenario, round, arm, ...measured })
++        }
++      }
++    }
++    const summary = scenarios.map(([scenario]) => {
++      const entry = { scenario }
++      for (const arm of ['baseline', 'current']) {
++        const samples = rows.filter((row) => row.scenario === scenario && row.arm === arm)
++        const rss = summarizeBenchmarkSamples(samples.map((row) => row.parentPeakRssBytes))
++        entry[arm] = {
++          ...summarizeBenchmarkSamples(samples.map((row) => row.elapsedMs)),
++          parentPeakRssBytes: {
++            median: rss.medianMs,
++            p95: rss.p95Ms,
++            min: rss.minMs,
++            max: rss.maxMs
++          }
++        }
++      }
++      return entry
++    })
++    assert.equal(digest(readFileSync(runtime)), runtimeSha256, 'Runtime changed during benchmark')
++    for (const [path, hash] of Object.entries(sourceHashes.current)) {
++      assert.equal(digest(readFileSync(join(root, path))), hash, `Source changed: ${path}`)
++    }
++    const output = resolve(
++      option('--output', `docs/reports/assets/2026-12-08-${provider}-rust-parser/benchmark.json`)
++    )
++    mkdirSync(dirname(output), { recursive: true })
++    writeFileSync(
++      output,
++      `${JSON.stringify(
++        {
++          startedAt,
++          finishedAt: new Date().toISOString(),
++          command: [process.execPath, relative(root, import.meta.filename), ...args],
++          count,
++          provider,
++          pairs,
++          textBytes,
++          measurement:
++            'File read, raw decoding, claims, attribution, Rust aggregation and result decoding; Codex also validates a pinned checkpoint; Node parent RSS before hashing',
++          excluded:
++            'Rust child RSS, directory discovery, worker startup and Electron renderer; synthetic data only',
++          node: process.version,
++          platform: process.platform,
++          arch: process.arch,
++          cpu: cpus()[0]?.model,
++          loadStart,
++          loadEnd: loadavg(),
++          runtimeSha256,
++          scriptSha256: digest(readFileSync(import.meta.filename)),
++          sourceHashes,
++          schedule,
++          fullOutputEquivalent: true,
++          summary,
++          rows
++        },
++        null,
++        2
++      )}\n`
++    )
++    process.stdout.write(`${JSON.stringify({ output, summary }, null, 2)}\n`)
++  } finally {
++    rmSync(temporary, { recursive: true, force: true })
++  }
++}
++
++await (args.includes('--worker') ? worker() : compare())

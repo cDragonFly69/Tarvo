@@ -71,11 +71,16 @@ impl Totals {
         self.total += event.total_tokens;
     }
 
-    fn serialize_fields<M: SerializeMap>(
-        self,
-        map: &mut M,
-        session: bool,
-    ) -> Result<(), M::Error> {
+    fn fold(&mut self, other: Self) {
+        self.count += other.count;
+        self.input += other.input;
+        self.cached += other.cached;
+        self.output += other.output;
+        self.reasoning += other.reasoning;
+        self.total += other.total;
+    }
+
+    fn serialize_fields<M: SerializeMap>(self, map: &mut M, session: bool) -> Result<(), M::Error> {
         map.serialize_entry("eventCount", &self.count)?;
         if session {
             map.serialize_entry("totalInputTokens", &self.input)?;
@@ -204,6 +209,7 @@ struct Session {
     first_timestamp: StrId,
     last_timestamp: StrId,
     hourly_unavailable: bool,
+    hourly_reconciled: bool,
     totals: Totals,
     metric: Metric,
     locations: SmallBuckets<StrId, LocationBucket>,
@@ -219,6 +225,7 @@ impl Session {
             first_timestamp: timestamp,
             last_timestamp: timestamp,
             hourly_unavailable: false,
+            hourly_reconciled: false,
             totals: Totals::default(),
             metric: provider.empty(),
             locations: SmallBuckets::new(),
@@ -382,14 +389,14 @@ impl Serialize for WithInterner<'_, Session> {
         let location = &session.locations.rows[0];
         let model = &session.models.rows[0];
         let session_id = self.interner.get(session.id);
-        let extra = usize::from(session.hourly_unavailable)
-            + usize::from(!session.retained.is_empty());
+        let extra = usize::from(session.hourly_unavailable || session.hourly_reconciled)
+            + usize::from(!session.retained.is_empty() || session.hourly_reconciled);
         let mut map = serializer.serialize_map(Some(18 + session.metric.field_count() + extra))?;
         map.serialize_entry("sessionId", session_id)?;
         map.serialize_entry("firstTimestamp", self.interner.get(session.first_timestamp))?;
         map.serialize_entry("lastTimestamp", self.interner.get(session.last_timestamp))?;
-        if session.hourly_unavailable {
-            map.serialize_entry("hourlyUnavailable", &true)?;
+        if session.hourly_unavailable || session.hourly_reconciled {
+            map.serialize_entry("hourlyUnavailable", &session.hourly_unavailable)?;
         }
         session.totals.serialize_fields(&mut map, true)?;
         session.metric.serialize_fields(&mut map)?;
@@ -433,7 +440,7 @@ impl Serialize for WithInterner<'_, Session> {
                 items: &session.location_models.rows,
             },
         )?;
-        if !session.retained.is_empty() {
+        if !session.retained.is_empty() || session.hourly_reconciled {
             map.serialize_entry(
                 "usageEvents",
                 &RetainedSeqView {
@@ -468,7 +475,6 @@ impl Serialize for Aggregation {
     }
 }
 
-/// Receives already attributed events, preserving the existing provider accounting.
 /// The host supplies its locale to match JavaScript's localeCompare ordering.
 pub fn aggregate(
     events: impl IntoIterator<Item = Result<Event, UsageError>>,
@@ -477,22 +483,92 @@ pub fn aggregate(
     now_ms: i64,
     locale: &str,
 ) -> Result<Aggregation, UsageError> {
-    let collator = create_collator(locale)?;
-    let mut interner = StringInterner::default();
-    let unknown_model_key = interner.intern("unknown");
-    let unknown_model_label = interner.intern("Unknown model");
-    let retention_cutoff_ms = now_ms.saturating_sub(RETENTION_MS);
-
-    let mut sessions = Vec::<Session>::new();
-    let mut session_index = HashMap::<StrId, usize>::new();
-    let mut daily = Vec::<DailyBucket>::new();
-    let mut daily_index = HashMap::<(StrId, StrId, StrId), usize>::new();
-
-    let mut cached_ts_id: Option<StrId> = None;
-    let mut cached_ts_retained = false;
-
+    let mut accumulator = Accumulator::new(provider, projection, now_ms, locale)?;
     for event in events {
-        let event = event?;
+        accumulator.add::<false>(event?)?;
+    }
+    Ok(accumulator.finish())
+}
+
+pub(crate) struct Accumulator {
+    provider: Provider,
+    projection: Projection,
+    collator: CollatorBorrowed<'static>,
+    interner: StringInterner,
+    unknown_model_key: StrId,
+    unknown_model_label: StrId,
+    retention_cutoff_ms: i64,
+    sessions: Vec<Session>,
+    session_index: HashMap<StrId, usize>,
+    daily: Vec<DailyBucket>,
+    daily_index: HashMap<(StrId, StrId, StrId), usize>,
+    additional_daily: Vec<DailyBucket>,
+    additional_daily_index: HashMap<(StrId, StrId, StrId), usize>,
+    message_coverage: HashMap<StrId, (Totals, Metric)>,
+    cached_ts_id: Option<StrId>,
+    cached_ts_retained: bool,
+}
+
+impl Accumulator {
+    pub(crate) fn new(
+        provider: Provider,
+        projection: Projection,
+        now_ms: i64,
+        locale: &str,
+    ) -> Result<Self, UsageError> {
+        let mut interner = StringInterner::default();
+        let unknown_model_key = interner.intern("unknown");
+        let unknown_model_label = interner.intern("Unknown model");
+        Ok(Self {
+            provider,
+            projection,
+            interner,
+            unknown_model_key,
+            unknown_model_label,
+            collator: create_collator(locale)?,
+            retention_cutoff_ms: now_ms.saturating_sub(RETENTION_MS),
+            sessions: Vec::new(),
+            session_index: HashMap::new(),
+            daily: Vec::new(),
+            daily_index: HashMap::new(),
+            additional_daily: Vec::new(),
+            additional_daily_index: HashMap::new(),
+            message_coverage: HashMap::new(),
+            cached_ts_id: None,
+            cached_ts_retained: false,
+        })
+    }
+
+    pub(crate) fn has_sessions(&self) -> bool {
+        !self.sessions.is_empty()
+    }
+
+    pub(crate) fn reconcile_hourly_messages(&mut self) {
+        for session in &mut self.sessions {
+            session.hourly_reconciled = session.hourly_unavailable;
+        }
+    }
+
+    #[inline(always)]
+    pub(crate) fn add<const MESSAGES: bool>(&mut self, event: Event) -> Result<(), UsageError> {
+        let Self {
+            provider,
+            projection,
+            interner,
+            unknown_model_key,
+            unknown_model_label,
+            retention_cutoff_ms,
+            sessions,
+            session_index,
+            daily,
+            daily_index,
+            additional_daily,
+            additional_daily_index,
+            message_coverage,
+            cached_ts_id,
+            cached_ts_retained,
+            ..
+        } = self;
         event.validate()?;
         let metric = provider.metric(&event)?;
 
@@ -503,36 +579,49 @@ pub fn aggregate(
                 let id = interner.intern(model);
                 (Some(id), id, id)
             }
-            None => (None, unknown_model_key, unknown_model_label),
+            None => (None, *unknown_model_key, *unknown_model_label),
         };
 
-        let daily_key = (day_id, model_key_id, project_key_id);
-        if let Some(&index) = daily_index.get(&daily_key) {
-            let row = &mut daily[index];
-            row.totals.add(&event);
-            row.metric.fold(&metric);
-        } else {
-            let project_label_id = interner.intern(&event.project_label);
-            let repo_id = interner.intern_opt(event.repo_id.as_deref());
-            let worktree_id = interner.intern_opt(event.worktree_id.as_deref());
-            let mut totals = Totals::default();
-            totals.add(&event);
-            let index = daily.len();
-            daily.push(DailyBucket {
-                day: day_id,
-                model: model_opt_id,
-                project_key: project_key_id,
-                project_label: project_label_id,
-                repo_id,
-                worktree_id,
-                totals,
-                metric,
-            });
-            daily_index.insert(daily_key, index);
+        let supplement = MESSAGES
+            && interner
+                .lookup
+                .get(event.session_id.as_str())
+                .and_then(|id| session_index.get(id))
+                .is_some_and(|index| sessions[*index].hourly_unavailable);
+        if !supplement {
+            let (daily, daily_index) = if MESSAGES {
+                (additional_daily, additional_daily_index)
+            } else {
+                (daily, daily_index)
+            };
+            let daily_key = (day_id, model_key_id, project_key_id);
+            if let Some(&index) = daily_index.get(&daily_key) {
+                let row = &mut daily[index];
+                row.totals.add(&event);
+                row.metric.fold(&metric);
+            } else {
+                let project_label_id = interner.intern(&event.project_label);
+                let repo_id = interner.intern_opt(event.repo_id.as_deref());
+                let worktree_id = interner.intern_opt(event.worktree_id.as_deref());
+                let mut totals = Totals::default();
+                totals.add(&event);
+                let index = daily.len();
+                daily.push(DailyBucket {
+                    day: day_id,
+                    model: model_opt_id,
+                    project_key: project_key_id,
+                    project_label: project_label_id,
+                    repo_id,
+                    worktree_id,
+                    totals,
+                    metric,
+                });
+                daily_index.insert(daily_key, index);
+            }
         }
 
-        if projection == Projection::Daily {
-            continue;
+        if *projection == Projection::Daily {
+            return Ok(());
         }
 
         let session_id = interner.intern(&event.session_id);
@@ -545,7 +634,7 @@ pub fn aggregate(
             index
         } else {
             let index = sessions.len();
-            sessions.push(Session::new(session_id, timestamp_id, provider));
+            sessions.push(Session::new(session_id, timestamp_id, *provider));
             session_index.insert(session_id, index);
             index
         };
@@ -554,14 +643,14 @@ pub fn aggregate(
         let is_session_precision = event.time_precision.as_deref() == Some("session");
         session.hourly_unavailable |= is_session_precision;
 
-        if projection == Projection::Retained && !is_session_precision {
-            let retained_ok = if cached_ts_id == Some(timestamp_id) {
-                cached_ts_retained
+        if *projection == Projection::Retained && !is_session_precision {
+            let retained_ok = if *cached_ts_id == Some(timestamp_id) {
+                *cached_ts_retained
             } else {
                 let ok = chrono::DateTime::parse_from_rfc3339(&event.timestamp)
-                    .is_ok_and(|time| time.timestamp_millis() >= retention_cutoff_ms);
-                cached_ts_id = Some(timestamp_id);
-                cached_ts_retained = ok;
+                    .is_ok_and(|time| time.timestamp_millis() >= *retention_cutoff_ms);
+                *cached_ts_id = Some(timestamp_id);
+                *cached_ts_retained = ok;
                 ok
             };
             if retained_ok {
@@ -581,6 +670,15 @@ pub fn aggregate(
                     metric,
                 });
             }
+        }
+
+        if supplement {
+            let coverage = message_coverage
+                .entry(session_id)
+                .or_insert_with(|| (Totals::default(), provider.empty()));
+            coverage.0.add(&event);
+            coverage.1.fold(&metric);
+            return Ok(());
         }
 
         if timestamp_id != session.first_timestamp
@@ -658,44 +756,95 @@ pub fn aggregate(
                 row.metric.fold(&metric);
             },
         );
+        Ok(())
     }
 
-    for session in &mut sessions {
-        session.finish();
-    }
-    sessions.sort_by(|left, right| {
-        if right.last_timestamp == left.last_timestamp {
-            Ordering::Equal
-        } else {
-            collator.compare(
-                interner.get(right.last_timestamp),
-                interner.get(left.last_timestamp),
-            )
+    pub(crate) fn finish(self) -> Aggregation {
+        let Self {
+            interner,
+            mut sessions,
+            mut daily,
+            mut daily_index,
+            mut additional_daily,
+            unknown_model_key,
+            collator,
+            message_coverage,
+            ..
+        } = self;
+        for session in &mut sessions {
+            if let Some((messages, metric)) = message_coverage.get(&session.id) {
+                session.hourly_unavailable = messages.total < session.totals.total
+                    || messages.input < session.totals.input
+                    || messages.cached < session.totals.cached
+                    || messages.output < session.totals.output
+                    || messages.reasoning < session.totals.reasoning
+                    || metric.cache_written() < session.metric.cache_written();
+            }
+            session.finish();
         }
-    });
-    daily.sort_by(|left, right| {
-        if left.day == right.day {
-            if left.project_label == right.project_label {
+        sessions.sort_by(|left, right| {
+            if right.last_timestamp == left.last_timestamp {
                 Ordering::Equal
             } else {
                 collator.compare(
-                    interner.get(left.project_label),
-                    interner.get(right.project_label),
+                    interner.get(right.last_timestamp),
+                    interner.get(left.last_timestamp),
                 )
             }
-        } else {
-            collator.compare(interner.get(left.day), interner.get(right.day))
+        });
+        let compare_daily = |left: &DailyBucket, right: &DailyBucket| {
+            if left.day == right.day {
+                if left.project_label == right.project_label {
+                    Ordering::Equal
+                } else {
+                    collator.compare(
+                        interner.get(left.project_label),
+                        interner.get(right.project_label),
+                    )
+                }
+            } else {
+                collator.compare(interner.get(left.day), interner.get(right.day))
+            }
+        };
+        if !additional_daily.is_empty() {
+            daily.sort_by(&compare_daily);
+            additional_daily.sort_by(&compare_daily);
+            daily_index.clear();
+            for (index, row) in daily.iter().enumerate() {
+                daily_index.insert(
+                    (
+                        row.day,
+                        row.model.unwrap_or(unknown_model_key),
+                        row.project_key,
+                    ),
+                    index,
+                );
+            }
+            for row in additional_daily {
+                let key = (
+                    row.day,
+                    row.model.unwrap_or(unknown_model_key),
+                    row.project_key,
+                );
+                if let Some(&index) = daily_index.get(&key) {
+                    daily[index].totals.fold(row.totals);
+                    daily[index].metric.fold(&row.metric);
+                } else {
+                    daily_index.insert(key, daily.len());
+                    daily.push(row);
+                }
+            }
         }
-    });
+        daily.sort_by(compare_daily);
 
-    Ok(Aggregation {
-        interner,
-        sessions,
-        daily_aggregates: daily,
-    })
+        Aggregation {
+            interner,
+            sessions,
+            daily_aggregates: daily,
+        }
+    }
 }
-
-fn create_collator(locale: &str) -> Result<CollatorBorrowed<'static>, UsageError> {
+pub(crate) fn create_collator(locale: &str) -> Result<CollatorBorrowed<'static>, UsageError> {
     let locale: icu_locale::Locale = locale
         .parse()
         .map_err(|error| UsageError::Collation(format!("{error}")))?;

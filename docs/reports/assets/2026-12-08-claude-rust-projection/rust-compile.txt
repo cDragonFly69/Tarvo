@@ -1,0 +1,20 @@
+   Compiling serde_json v1.0.157
+   Compiling tavro-usage v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-usage)
+   Compiling tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+   Compiling schemars v1.2.3
+   Compiling rmcp v3.12.1
+   Compiling tavro-rust v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.96s
+  Executable unittests src/lib.rs (native/tavro-rust/target/debug/build/tavro-knowledge/04dd3035819d6b2f/out/tavro_knowledge-04dd3035819d6b2f)
+  Executable tests/credential_boundary.rs (native/tavro-rust/target/debug/build/tavro-knowledge/3e873b5c09f9c8f4/out/credential_boundary-3e873b5c09f9c8f4)
+  Executable tests/legacy_import.rs (native/tavro-rust/target/debug/build/tavro-knowledge/5965494063abe3be/out/legacy_import-5965494063abe3be)
+  Executable tests/persistence.rs (native/tavro-rust/target/debug/build/tavro-knowledge/6294018520dc838a/out/persistence-6294018520dc838a)
+  Executable tests/scoped_files.rs (native/tavro-rust/target/debug/build/tavro-knowledge/e782c58e221700fd/out/scoped_files-e782c58e221700fd)
+  Executable unittests src/main.rs (native/tavro-rust/target/debug/build/tavro-rust/60eafd6b0c25f2ab/out/tavro_rust-60eafd6b0c25f2ab)
+  Executable unittests src/lib.rs (native/tavro-rust/target/debug/build/tavro-usage/d8c2a6101364f241/out/tavro_usage-d8c2a6101364f241)
+  Executable tests/claude_projection.rs (native/tavro-rust/target/debug/build/tavro-usage/3942e30ba55fa7f1/out/claude_projection-3942e30ba55fa7f1)
+  Executable tests/claude_records.rs (native/tavro-rust/target/debug/build/tavro-usage/a31989cb7968518b/out/claude_records-a31989cb7968518b)
+  Executable tests/codex_records.rs (native/tavro-rust/target/debug/build/tavro-usage/4e59cc0e4b2c43dc/out/codex_records-4e59cc0e4b2c43dc)
+  Executable tests/input_boundaries.rs (native/tavro-rust/target/debug/build/tavro-usage/06c728e41bf56b93/out/input_boundaries-06c728e41bf56b93)
+  Executable tests/muse_records.rs (native/tavro-rust/target/debug/build/tavro-usage/7529aaff9ee63f99/out/muse_records-7529aaff9ee63f99)
+  Executable tests/opencode_sqlite.rs (native/tavro-rust/target/debug/build/tavro-usage/ddaf2bf15782d61d/out/opencode_sqlite-ddaf2bf15782d61d)

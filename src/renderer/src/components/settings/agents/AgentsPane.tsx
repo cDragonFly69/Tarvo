@@ -30,6 +30,7 @@ import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentWorkspaceTrustSetting } from './behavior/AgentWorkspaceTrustSetting'
+import { AgentNetworkProxySection } from './network/AgentNetworkProxySection'
 
 type AgentSettingProps = {
   settings: GlobalSettings
@@ -116,6 +117,9 @@ export function AgentsPane({
           <AgentAwakeSetting settings={settings} updateSettings={updateSettings} />
         ) : null}
       </SettingsGroup>
+      {!isPairedWebClientWindow() ? (
+        <AgentNetworkProxySection settings={settings} updateSettings={updateSettings} />
+      ) : null}
       <AgentCacheTimerSection settings={settings} updateSettings={updateSettings} />
     </div>
   )

@@ -1,0 +1,10 @@
+Command: timeout 60 pnpm exec vitest run --config config/vitest.config.ts src/main/tavro-tools/image-studio/image-api-store.test.ts src/main/tavro-tools/image-studio/image-studio-store.test.ts src/main/tavro-tools/image-studio/image-studio-accounts.test.ts src/main/tavro-tools/translation/chat-translation-service.test.ts src/main/antigravity-usage/store.test.ts src/main/cc-switch/cc-switch-route-worker-client.test.ts --maxWorkers=2
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+
+ Test Files  6 passed (6)
+      Tests  17 passed (17)
+   Start at  19:19:22
+   Duration  1.46s (transform 53%, tests 30%, import 13%, setup 3%, worker 1%)
+

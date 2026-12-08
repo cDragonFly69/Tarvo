@@ -117,6 +117,9 @@ export type StructuredAgentSessionProviderChild = StructuredAgentSessionProvider
   readonly permissionMode?: AgentChatPermissionChoice
   /** The account home it was launched under, in memory only; absent when its adapter reports none. */
   readonly accountHome?: AgentSessionAccountHome
+  /** Antigravity login generation captured when this child launched; detects Keychain account switches
+   *  even though all Antigravity accounts share the same `~/.gemini` accountHome. */
+  readonly agyLoginGeneration?: number
   /** The launch source that may publish observations for this child. */
   readonly catalogSource?: AgentModelCatalogSource
   /** Read adapter-held sends at each decision. */

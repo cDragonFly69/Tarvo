@@ -1,0 +1,84 @@
+{
+  "source": "src/main/antigravity-usage/store.test.ts",
+  "sha256": "b67e93804f0874813e9ff574087ebe08d6ecae91df0f26ced2ce2bde31e63a6b",
+  "source_snapshot": "docs/reports/assets/2026-12-08-sqlite-off-main/antigravity-clock-followup",
+  "verification": {
+    "date": "2026-12-08",
+    "scope": "Antigravity store.test.ts deterministic time fixtures; targeted unified-gate follow-up",
+    "source": {
+      "path": "src/main/antigravity-usage/store.test.ts",
+      "beforeSha256": "32370404e88e7836dbc0d956035803b00e8b78df2ddcaf9378e371cecc6ee439",
+      "afterSha256": "b67e93804f0874813e9ff574087ebe08d6ecae91df0f26ced2ce2bde31e63a6b",
+      "beforeSnapshot": "store.test.before.ts.txt",
+      "afterSnapshot": "store.test.after.ts.txt",
+      "diff": "store.test.diff.txt"
+    },
+    "timeFixtures": {
+      "completedAt": "2026-12-07T12:00:00.000Z",
+      "snapshotUntilTime": "2026-12-08T00:00:00.000Z",
+      "snapshotWindow": "24h",
+      "usageLogClock": "Date.now spy in the test host, restored in finally",
+      "fakeTimers": false,
+      "realWorkerAndSqlite": true,
+      "originalAggregateExpectationsPreserved": true
+    },
+    "checks": [
+      {
+        "name": "targeted tests",
+        "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/antigravity-usage/store.test.ts --maxWorkers=2",
+        "exitCode": 0,
+        "filesPassed": 1,
+        "testsPassed": 2,
+        "log": "tests.txt",
+        "counting": "Revalidation of two existing tests from the original 23-test delivery, not two additional tests."
+      },
+      {
+        "name": "structural test rules",
+        "module": "config/scripts/static-analysis/structural-scan/ast-grep-scan.mjs",
+        "export": "scanAstGrep",
+        "paths": ["src/main/antigravity-usage/store.test.ts"],
+        "beforeFilter": "^test-no-wall-clock",
+        "beforeFindings": 2,
+        "afterFilter": "^test-",
+        "afterFindings": 0,
+        "additionalSourceChecks": [
+          "No Date.now() fixture reads",
+          "No new Date() fixture reads",
+          "No useFakeTimers"
+        ],
+        "exitCode": 0,
+        "beforeLog": "rule-before.txt",
+        "afterLog": "rule-after.txt",
+        "originalGateDiagnostic": "gate-diagnostic.txt"
+      },
+      {
+        "name": "targeted lint",
+        "command": "timeout 60 pnpm exec oxlint src/main/antigravity-usage/store.test.ts",
+        "exitCode": 0,
+        "log": "lint.txt"
+      },
+      {
+        "name": "targeted source format",
+        "command": "timeout 60 pnpm exec oxfmt --write src/main/antigravity-usage/store.test.ts",
+        "exitCode": 0,
+        "log": "format.txt"
+      },
+      {
+        "name": "source diff whitespace",
+        "command": "git diff --check -- src/main/antigravity-usage/store.test.ts",
+        "exitCode": 0
+      }
+    ],
+    "limits": {
+      "productionCodeChanged": false,
+      "rustOrSharedEntrypointsChanged": false,
+      "baselinesRaised": false,
+      "typecheckOrBuildRerun": false,
+      "fullGateRerun": false,
+      "performanceRemeasured": false,
+      "fullGateOwner": "coordinating chat",
+      "unfinished": ["Unified gate acceptance", "Claude 2.5b.2", "Antigravity Rust 2.5c"]
+    }
+  },
+  "counting": "Revalidation of the two existing tests; do not add to original 23."
+}

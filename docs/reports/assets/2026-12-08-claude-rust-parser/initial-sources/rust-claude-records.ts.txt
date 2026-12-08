@@ -1,0 +1,64 @@
+import { createRustUsageProcess } from '../usage/rollups/rust-usage-process'
+import { rawUsageBatchFrames } from '../usage/rollups/rust-usage-frames'
+import type { ClaudeUsageParsedSourceTurn } from './transcript-record-parser'
+
+type ClaudeRecords = {
+  turns: ClaudeUsageParsedSourceTurn[]
+  partialTailProducedTurn: boolean
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function isTurn(value: unknown): value is ClaudeUsageParsedSourceTurn {
+  return (
+    isObject(value) &&
+    typeof value.sessionId === 'string' &&
+    value.sessionId.length > 0 &&
+    typeof value.timestamp === 'string' &&
+    value.timestamp.length > 0 &&
+    ['model', 'cwd', 'gitBranch', 'dedupeKey'].every(
+      (key) => value[key] === null || typeof value[key] === 'string'
+    ) &&
+    [
+      'inputTokens',
+      'outputTokens',
+      'cacheReadTokens',
+      'cacheWriteTokens',
+      'cacheWrite1hTokens'
+    ].every((key) => typeof value[key] === 'number' && Number.isFinite(value[key]))
+  )
+}
+
+export function createRustClaudeRecords(fallbackSessionId: string) {
+  const parser = createRustUsageProcess<ClaudeRecords>({
+    args: () => ['claude-records', '--fallback-session-id', fallbackSessionId],
+    label: 'tavro-rust Claude records',
+    emptyResult: () => ({ turns: [], partialTailProducedTurn: false }),
+    decode(raw) {
+      const result: unknown = JSON.parse(raw)
+      if (
+        !isObject(result) ||
+        !Array.isArray(result.turns) ||
+        typeof result.partialTailProducedTurn !== 'boolean' ||
+        !result.turns.every(isTurn)
+      ) {
+        throw new Error('Invalid Rust Claude records response.')
+      }
+      return { turns: result.turns, partialTailProducedTurn: result.partialTailProducedTurn }
+    }
+  })
+  return {
+    async parseBatch(lines: readonly Buffer[], partialTail: boolean): Promise<void> {
+      const result = await parser.requestBatch(
+        rawUsageBatchFrames('claude', lines, {}, partialTail)
+      )
+      if (!isObject(result) || result.kind !== 'claudeBatch' || result.count !== lines.length) {
+        throw new Error('Invalid Rust Claude batch acknowledgement.')
+      }
+    },
+    finalize: parser.finalize,
+    abort: parser.abort
+  }
+}

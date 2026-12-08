@@ -1,0 +1,35 @@
+import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
+
+// Zod 4.6.7, colinhacks/zod, MIT; the testing bundle retains its full license.
+const SOURCE_SHA256 = 'bb08133b11b478c8e715038fff26ebea204d7fd5443fba31fe138b142d202efb'
+
+export function normalizeZodTypeofSwitches(source) {
+  if (createHash('sha256').update(source).digest('hex') !== SOURCE_SHA256) {
+    throw new Error('Zod util source changed; review the bundled typeof switch corrections')
+  }
+  const start = source.indexOf('export function parsedType(data) {')
+  const end = source.indexOf('export function issue(', start)
+  // esbuild lifts a default return back out of the partial switch when minifying.
+  const parsedType = source
+    .slice(start, end)
+    .replace('    switch (t) {\n        case "number": {', '    if (t === "number") {')
+    .replace('        }\n        case "object": {', '    }\n    if (t === "object") {')
+    .replace('        }\n    }\n    return t;', '    }\n    return t;')
+  const prefix = source
+    .slice(0, start)
+    .replace('        default:\n            throw new Error(`Unknown data type: ${t}`);\n', '')
+  return `${prefix}${parsedType}${source.slice(end)}`
+}
+
+export const zodTypeofSwitches = {
+  name: 'zod-typeof-switches',
+  setup(builder) {
+    builder.onLoad({ filter: /[\\/]zod[\\/]v4[\\/]core[\\/]util\.js$/ }, async ({ path }) => ({
+      contents: normalizeZodTypeofSwitches(await readFile(path, 'utf8')),
+      loader: 'js',
+      resolveDir: dirname(path)
+    }))
+  }
+}

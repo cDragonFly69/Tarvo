@@ -1,34 +1,35 @@
-import { randomUUID } from 'node:crypto'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { copyFile, link, mkdir, readFile, rm, stat } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import {
-  getLegacyTavroProfileDataFile,
   getLegacyTavroRootProfileDataFile,
-  getTavroProfileDataFile,
-  getTavroProfileStateDatabaseFile,
   getTavroRootProfileDataFile
 } from '../../../../shared/tavro-profiles/profile-state-storage-paths'
 import {
-  profileStateJsonExportPath,
-  profileStateJsonExportPaths
+  profileStateJsonExportPaths,
+  profileStateJsonExportPathsAsync
 } from './profile-state-export-path'
 import {
   publishFileWithoutOverwrite,
   writeFileAtomically
 } from '../../../filesystem/atomic-file-publication'
-import { hasProfileStateAuthorityMarker } from '../database/profile-state-authority-marker'
+import { durableWriteTempPath, writeFileDurable } from '../../../filesystem/durable-file-write'
+import { isPermissionError } from '../../../filesystem/permission-errors'
+import { grantDirAclAsync } from '../../../windows/windows-directory-acl'
 import {
-  profileStateLegacyBackupPath,
-  PROFILE_STATE_LEGACY_BACKUP_COUNT
-} from './profile-state-legacy-backup-path'
+  hasProfileStateAuthorityMarker,
+  hasProfileStateAuthorityMarkerAsync
+} from '../database/profile-state-authority-marker'
+import {
+  migrateProfileStateNames,
+  resolveProfileMigrationSource,
+  type ProfileMigrationResult,
+  type ProfileMigrationStep,
+  type ProfileMigrationSteps
+} from './profile-state-migration-steps'
 
 export function resolveLegacyProfileStateSource(currentPath: string, legacyPath: string): string {
-  if (existsSync(currentPath) && existsSync(legacyPath)) {
-    if (!readFileSync(currentPath).equals(readFileSync(legacyPath))) {
-      throw new Error(`Both ${currentPath} and legacy ${legacyPath} exist with different contents.`)
-    }
-  }
-  return existsSync(currentPath) || !existsSync(legacyPath) ? currentPath : legacyPath
+  return runProfileMigrationSync(resolveProfileMigrationSource(currentPath, legacyPath))
 }
 
 export function resolveLegacyRootProfileStateDataFile(userDataPath: string): string {
@@ -38,70 +39,127 @@ export function resolveLegacyRootProfileStateDataFile(userDataPath: string): str
   )
 }
 
-/** Copies old JSON and recovery artifacts to Tavro names without removing or replacing either source. */
+/** The synchronous entry is retained for recovery preflight before Electron ready. */
 export function migrateLegacyProfileStateFileNames(profileId: string, userDataPath: string): void {
-  const dataFile = getTavroProfileDataFile(profileId, userDataPath)
-  const legacyDataFile = getLegacyTavroProfileDataFile(profileId, userDataPath)
-  const migrationMarker = `${dataFile}.name-migrated`
-  if (existsSync(migrationMarker)) {
-    return
-  }
-  const hasDatabaseAuthority = hasProfileStateAuthorityMarker(
-    getTavroProfileStateDatabaseFile(profileId, userDataPath)
-  )
-  const legacyExports = profileStateJsonExportPaths(legacyDataFile)
-  const legacyBackups = Array.from({ length: PROFILE_STATE_LEGACY_BACKUP_COUNT }, (_, index) =>
-    profileStateLegacyBackupPath(legacyDataFile, index)
-  ).filter(existsSync)
-  const hasLegacyArtifacts =
-    existsSync(legacyDataFile) || legacyExports.length > 0 || legacyBackups.length > 0
-  if (!hasLegacyArtifacts) {
-    return
-  }
+  runProfileMigrationSync(migrateProfileStateNames(profileId, userDataPath))
+}
 
-  if (!hasDatabaseAuthority) {
-    publishProfileMigrationCopy(legacyDataFile, dataFile)
+export async function migrateLegacyProfileStateFileNamesAsync(
+  profileId: string,
+  userDataPath: string
+): Promise<void> {
+  await runProfileMigration(migrateProfileStateNames(profileId, userDataPath))
+}
+
+export async function runProfileMigration<T>(steps: ProfileMigrationSteps<T>): Promise<T> {
+  let step = steps.next()
+  while (!step.done) {
+    try {
+      step = steps.next(await executeAsyncStep(step.value))
+    } catch (error) {
+      step = steps.throw(error)
+    }
   }
-  for (const legacyBackup of legacyBackups) {
-    const index = Number(legacyBackup.slice(legacyDataFile.length + '.bak.'.length))
-    publishProfileMigrationCopy(legacyBackup, profileStateLegacyBackupPath(dataFile, index))
+  return step.value
+}
+
+function runProfileMigrationSync<T>(steps: ProfileMigrationSteps<T>): T {
+  let step = steps.next()
+  while (!step.done) {
+    try {
+      step = steps.next(executeSyncStep(step.value))
+    } catch (error) {
+      step = steps.throw(error)
+    }
   }
-  for (const legacyExport of legacyExports) {
-    const match = /\.sqlite-export\.(\d+)\.json$/.exec(legacyExport)
-    if (match) {
-      publishProfileMigrationCopy(
-        legacyExport,
-        profileStateJsonExportPath(dataFile, Number(match[1]))
+  return step.value
+}
+
+function executeSyncStep(step: ProfileMigrationStep): ProfileMigrationResult {
+  switch (step.kind) {
+    case 'exists':
+      return statSync(step.path, { throwIfNoEntry: false }) !== undefined
+    case 'read':
+      return readFileSync(step.path)
+    case 'exports':
+      return profileStateJsonExportPaths(step.path)
+    case 'authority':
+      return hasProfileStateAuthorityMarker(step.path)
+    case 'mkdir':
+      mkdirSync(step.path, { recursive: true, mode: 0o700 })
+      return
+    case 'remove':
+      rmSync(step.path, { force: true })
+      return
+    case 'marker':
+      writeFileAtomically(step.path, '1\n', { mode: 0o600 })
+      return
+    case 'copy':
+      copyFileSync(step.source, step.target)
+      return
+    case 'publish':
+      return publishFileWithoutOverwrite(step.source, step.target)
+  }
+}
+
+async function executeAsyncStep(step: ProfileMigrationStep): Promise<ProfileMigrationResult> {
+  switch (step.kind) {
+    case 'exists':
+      try {
+        await stat(step.path)
+        return true
+      } catch (error) {
+        if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+          return false
+        }
+        throw error
+      }
+    case 'read':
+      return readFile(step.path)
+    case 'exports':
+      return profileStateJsonExportPathsAsync(step.path)
+    case 'authority':
+      return hasProfileStateAuthorityMarkerAsync(step.path)
+    case 'mkdir':
+      await mkdir(step.path, { recursive: true, mode: 0o700 })
+      return
+    case 'remove':
+      await rm(step.path, { force: true })
+      return
+    case 'copy':
+      await copyFile(step.source, step.target)
+      return
+    case 'marker':
+      await withDirectoryPermissionRepair(step.path, () =>
+        writeFileDurable(durableWriteTempPath(step.path), step.path, '1\n', 0o600)
       )
-    }
+      return
+    case 'publish':
+      return withDirectoryPermissionRepair(step.target, async () => {
+        try {
+          await link(step.source, step.target)
+          return true
+        } catch (error) {
+          if (error instanceof Error && 'code' in error && error.code === 'EEXIST') {
+            return false
+          }
+          throw error
+        }
+      })
   }
-  // Recovery can replace the canonical JSON with a newer revision; the old file stays archived.
-  writeFileAtomically(migrationMarker, '1\n', { mode: 0o600 })
 }
 
-export function publishProfileMigrationCopy(source: string, target: string): void {
-  if (!existsSync(source)) {
-    return
-  }
-  if (existsSync(target)) {
-    assertSameFileContents(source, target)
-    return
-  }
-  mkdirSync(dirname(target), { recursive: true, mode: 0o700 })
-  const temporary = `${target}.migration.${process.pid}.${randomUUID()}.tmp`
+async function withDirectoryPermissionRepair<T>(
+  path: string,
+  operation: () => Promise<T>
+): Promise<T> {
   try {
-    copyFileSync(source, temporary)
-    // Never replace a concurrently created target; use the filesystem's supported atomic strategy.
-    if (!publishFileWithoutOverwrite(temporary, target)) {
-      assertSameFileContents(source, target)
+    return await operation()
+  } catch (error) {
+    if (process.platform !== 'win32' || !isPermissionError(error)) {
+      throw error
     }
-  } finally {
-    rmSync(temporary, { force: true })
-  }
-}
-
-function assertSameFileContents(source: string, target: string): void {
-  if (!readFileSync(source).equals(readFileSync(target))) {
-    throw new Error(`Both ${target} and its legacy source ${source} exist with different contents.`)
+    await grantDirAclAsync(dirname(path))
+    return operation()
   }
 }

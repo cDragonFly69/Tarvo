@@ -1,5 +1,23 @@
 # Dravion 架构：DSH 演进与 v1.2 平台基线
 
+2026-12-08 Codex 配置隔离：主线程的启动、额度、账号镜像、保留终端和恢复入口等待已有 trust worker 执行配置镜像／设置回写／daemon guard。同步 CAS 和文件并发保护留在 worker，跨线程继承观察结果，锁保持 runtime 在 system 之前；配置恢复失败不回主线程执行镜像。WSL 继续使用原 guest helper，原账号归属及其他历史同步 I/O 保留。真实线程对照和范围限制见 [报告](reports/2026-12-08-codex-config-off-main.md)，本批不增加 Rust 功能域完成项。
+
+2026-12-08 主线程 SQLite 隔离：Antigravity 的 journal／外部库与扫描缓存归已有 usage worker；CC Switch 只读解析归已有 foreign reader。生图／翻译的原 SQLite 连接、schema 与整批写事务归工具 worker，复用有界 WorkerThreadRequestQueue、条件更新及原 SecretStore，持久格式不变。退出拒新请求并等待取消／写入排空，接入既有 teardown 期限。此批属于运行边界修复，不代表 Antigravity 已迁入 Rust；验证和限制见 [报告](reports/2026-12-08-sqlite-off-main.md)。
+
+2026-12-08 Claude 跨文件/报表增量：扫描末尾和受保护旧缓存重建通过 `claude-rollups --merge` 复用 Rust 文件聚合器；24 小时范围查询改为异步，同一进程生成会话、每日和小时桶，宿主继续保留日期解释、费用和展示层。累计量采用有界 TCM 二进制传输，TCO 返回字符串引用与精确数值；保留事件留在宿主，持久格式不变。异步缓存隔离扫描代际，失败不缓存；生命周期只扩展二进制解码，Pi 等继续复用原字符串路径。纯累计量已接近旧实现，但扩展输入与尾延迟仍未验收，见 [性能报告](reports/2026-12-08-claude-rollup-performance.md)；[首批功能记录](reports/2026-12-08-claude-rust-rollups.md)保留。
+
+2026-12-08 Pi 历史增量：临时 SQLite 树索引、活动父链、最近 compaction 的保留范围和分页选择迁入 `tavro-history`，通过 `pi-history` 调用。宿主继续验证来源、解码正文、生成持久身份及写入 journal；块级排空和取消复用现有 Rust 子进程生命周期。分页最多 256 行、目标 128 KiB，单条上限 16 MiB；临时索引随连接关闭移除。完整结果对照、实际调用链基准及内存限制见 [Pi 历史报告](reports/2026-12-08-rust-pi-history.md)。这只完成会话域的一个子项。
+
+2026-12-08 Claude 文件投影增量：原始解析、文件内修订去重、会话/每日聚合、增量 token 修正、长上下文份额和检查点最大值在同一 Rust 进程完成。`claude-projection` 先消费指定快照字节数，宿主仅回写认领结果、日期/路径归属及唯一价格表给出的阈值；最终返回聚合与紧凑保留事件。宿主继续负责文件校验、所有权和完整性哈希；持久投影仍为 v3。共享生命周期回收全部并发读取进程，失败不返回部分投影。范围和证据见 [Claude 文件投影报告](reports/2026-12-08-claude-rust-projection.md)，该阶段尚未迁移的跨文件合并与报表查询已由上方记录接续。
+
+2026-12-08 OpenCode 增量：只读 SQLite 连接、schema 合并、两代消息去重、行解析及累计量/明细聚合均在同一个 Rust 进程内完成。整次读取使用同一事务快照，宿主通过有界身份批次回写会话认领与工作区归属；数据库发现、缓存指纹仍在宿主。生产旧 TS 查询/解析器已删除，真实 SQLite 与扫描基准见 [OpenCode 报告](reports/2026-12-08-opencode-rust-sqlite.md)。
+
+2026-12-08 Muse 增量：Muse 原始解析和跨批 occurrence 身份已进入 `tavro-usage`，与 Codex 共用有界 `--raw-records` 协议。归属和文件缓存仍在宿主，旧生产解析器已删除。专项通过；纯用量提速，保留子记录接近持平，尾延迟未全面改善，详见 [Muse 报告](reports/2026-12-08-muse-rust-parser.md)。OpenCode 原始 SQLite 读取按 RUST-03 2.4 继续实施。
+
+2026-12-08 Codex 增量：原始用量记录解析、累计差分与事件身份生成已进入 `tavro-usage`。宿主通过有界原始字节批次发送记录，Rust 保留本批 token 数据并接收归属回写，然后使用同一进程聚合。文件快照、去重占用和持久检查点仍由原 TypeScript 入口管理；旧生产解析器已删除。两个合成文件扫描场景的中位耗时减少 6.1% 和 4.7%，内存/尾延迟及完整应用性能未全面达标，见 [迁移报告](reports/2026-12-08-codex-rust-parser.md)。
+
+2026-12-08 Rust 增量：`native/tavro-rust/` 已由 Electron 的知识库和用量入口调用，完整宿主仍为 Electron/TypeScript。用量跨进程输入采用逐条等待背压的异步契约，取消等待子进程关闭；Codex 在聚合成功后提交去重占用，Muse/OpenCode 从日志或 SQLite 游标逐条生成事件。全功能迁移顺序见 [RUST-03](milestones/RUST-03.md)，专项验证与整仓门禁限制见 [本轮报告](reports/2026-12-08-rust-runtime-streaming.md)。
+
 2026-12-05 本机 Code 每个项目 profile 保存首次实际监听的回环端口，同一项目重开沿用该 origin。信任及撤销仍由 Code 原生浏览器持久化存储负责；Tavro 只保存地址，不复制授权记录。端口冲突和损坏状态明确失败，初次并发启动以不覆盖的原子发布选定地址，认证与窗口所有权保持原边界。[实现与验证](reports/2026-12-05-code-workspace-trust.md)
 
 2026-12-01 Agent 环境检测接入现有执行主机 RPC，能力标识为 `agent.environment.v1`。只读检测使用 workspace 权限，配置和还原要求 host-admin；前端只能提交 Agent 和服务端报告／恢复记录 ID，不能提交任意命令、路径或设置。聊天与设置共用同一面板，远端不回退到本机。

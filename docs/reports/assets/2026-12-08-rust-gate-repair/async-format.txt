@@ -1,0 +1,3 @@
+Finished in 14ms on 69 files using 14 threads.
+
+exit=0

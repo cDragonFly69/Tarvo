@@ -1,32 +1,35 @@
 // Adapted from Pulse, Copyright (c) 2026 qunqin24, Apache-2.0.
 import { z } from 'zod'
+import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import type {
   ProviderRateLimits,
   RateLimitBucket
 } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 
-const usageReply = z.object({
-  status: z.literal('SUCCESS'),
-  command: z.object({
-    name: z.literal('usage'),
-    data: z.object({
-      groups: z.array(
-        z.object({
-          name: z.string().trim().min(1),
-          buckets: z.array(
-            z.object({
-              id: z.string().min(1),
-              name: z.string().trim().min(1).optional(),
-              window: z.string(),
-              remaining_fraction: z.number().finite(),
-              reset_time: z.string().datetime({ offset: true }).nullable().optional()
-            })
-          )
-        })
-      )
+const usageReply = lazyZodSchema(() =>
+  z.object({
+    status: z.literal('SUCCESS'),
+    command: z.object({
+      name: z.literal('usage'),
+      data: z.object({
+        groups: z.array(
+          z.object({
+            name: z.string().trim().min(1),
+            buckets: z.array(
+              z.object({
+                id: z.string().min(1),
+                name: z.string().trim().min(1).optional(),
+                window: z.string(),
+                remaining_fraction: z.number().finite(),
+                reset_time: z.string().datetime({ offset: true }).nullable().optional()
+              })
+            )
+          })
+        )
+      })
     })
   })
-})
+)
 
 function windowMinutes(window: string): number | null {
   const normalized = window.toLowerCase()

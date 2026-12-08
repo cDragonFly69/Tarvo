@@ -1,0 +1,16 @@
+Verified large-message-bodies: 6 complete outputs.
+[
+  {
+    "scenario": "large-message-bodies",
+    "baseline": {
+      "medianMs": 917.788458,
+      "p95Ms": 949.2555420000001,
+      "medianNodeRssBytes": 98123776
+    },
+    "rust": {
+      "medianMs": 720.390792,
+      "p95Ms": 728.37125,
+      "medianNodeRssBytes": 115818496
+    }
+  }
+]

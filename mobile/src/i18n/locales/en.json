@@ -24,10 +24,13 @@
     "aboutScreen": {
       "title": "About",
       "tagline": "Open-source agent IDE for 100x builders",
-      "website": "Upstream project website",
-      "sourceCode": "Upstream source code",
       "socialProfile": "Upstream project on X",
-      "openLinkFailed": "Could not open the link. Try again."
+      "openLinkFailed": "Could not open the link. Try again.",
+      "appWebsite": "Website",
+      "upstreamWebsite": "Upstream project website",
+      "appSourceCode": "Source code",
+      "upstreamSourceCode": "Upstream source code",
+      "tavroOnX": "Tavro on X"
     },
     "appUpdateSettingsRows": {
       "checking": "Checking…",
@@ -432,6 +435,10 @@
     },
     "usage": {
       "percentLeft": "{{value}}% left"
+    },
+    "antigravity": {
+      "usageEligibilityLabel": "Account verification required",
+      "usageEligibilityMessage": "Google requires Antigravity eligibility verification for this account. Open Antigravity to complete verification, or choose another eligible account, then refresh quota."
     }
   },
   "agentHistory": {

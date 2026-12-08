@@ -6,6 +6,12 @@ import type {
   UsageSession
 } from '../usage/rollups/usage-rollup-records'
 
+export type MuseUsageParseContext = {
+  sessionId: string
+  cwd: string | null
+  currentModel: string | null
+}
+
 // Muse supplies no prices for rollups.
 export type MuseUsageMetric = Record<never, never>
 

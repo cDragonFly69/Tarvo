@@ -1,0 +1,255 @@
+[
+  {
+    "scenario": "usage-only",
+    "baseline": {
+      "elapsedMs": {
+        "samples": 8,
+        "medianMs": 343.3,
+        "p95Ms": 353.1,
+        "minMs": 321.4,
+        "maxMs": 353.1
+      },
+      "parseMs": {
+        "samples": 8,
+        "medianMs": 167.2,
+        "p95Ms": 173,
+        "minMs": 152.5,
+        "maxMs": 173
+      },
+      "projectMs": {
+        "samples": 8,
+        "medianMs": 175.3,
+        "p95Ms": 181.2,
+        "minMs": 164.5,
+        "maxMs": 181.2
+      },
+      "parentPeakRssBytes": {
+        "samples": 8,
+        "medianMs": 304578560,
+        "p95Ms": 313638912,
+        "minMs": 302874624,
+        "maxMs": 313638912
+      }
+    },
+    "current": {
+      "elapsedMs": {
+        "samples": 8,
+        "medianMs": 346.3,
+        "p95Ms": 373.2,
+        "minMs": 325.7,
+        "maxMs": 373.2
+      },
+      "parseMs": {
+        "samples": 8,
+        "medianMs": 160,
+        "p95Ms": 161.5,
+        "minMs": 155.1,
+        "maxMs": 161.5
+      },
+      "projectMs": {
+        "samples": 8,
+        "medianMs": 185.6,
+        "p95Ms": 216.1,
+        "minMs": 170.7,
+        "maxMs": 216.1
+      },
+      "parentPeakRssBytes": {
+        "samples": 8,
+        "medianMs": 329637888,
+        "p95Ms": 330416128,
+        "minMs": 298565632,
+        "maxMs": 330416128
+      }
+    }
+  },
+  {
+    "scenario": "retained-10000-sessions",
+    "baseline": {
+      "elapsedMs": {
+        "samples": 8,
+        "medianMs": 477.9,
+        "p95Ms": 514.2,
+        "minMs": 470.7,
+        "maxMs": 514.2
+      },
+      "parseMs": {
+        "samples": 8,
+        "medianMs": 155.5,
+        "p95Ms": 167.4,
+        "minMs": 153.3,
+        "maxMs": 167.4
+      },
+      "projectMs": {
+        "samples": 8,
+        "medianMs": 320.5,
+        "p95Ms": 347.7,
+        "minMs": 316.3,
+        "maxMs": 347.7
+      },
+      "parentPeakRssBytes": {
+        "samples": 8,
+        "medianMs": 374112256,
+        "p95Ms": 378437632,
+        "minMs": 356515840,
+        "maxMs": 378437632
+      }
+    },
+    "current": {
+      "elapsedMs": {
+        "samples": 8,
+        "medianMs": 486.7,
+        "p95Ms": 531.3,
+        "minMs": 479.4,
+        "maxMs": 531.3
+      },
+      "parseMs": {
+        "samples": 8,
+        "medianMs": 159.1,
+        "p95Ms": 162.5,
+        "minMs": 157,
+        "maxMs": 162.5
+      },
+      "projectMs": {
+        "samples": 8,
+        "medianMs": 328.3,
+        "p95Ms": 368.8,
+        "minMs": 321.8,
+        "maxMs": 368.8
+      },
+      "parentPeakRssBytes": {
+        "samples": 8,
+        "medianMs": 400080896,
+        "p95Ms": 407846912,
+        "minMs": 399491072,
+        "maxMs": 407846912
+      }
+    }
+  },
+  {
+    "scenario": "streamed-revisions",
+    "baseline": {
+      "elapsedMs": {
+        "samples": 8,
+        "medianMs": 255.5,
+        "p95Ms": 276,
+        "minMs": 249.9,
+        "maxMs": 276
+      },
+      "parseMs": {
+        "samples": 8,
+        "medianMs": 146.6,
+        "p95Ms": 164.1,
+        "minMs": 144.8,
+        "maxMs": 164.1
+      },
+      "projectMs": {
+        "samples": 8,
+        "medianMs": 108.1,
+        "p95Ms": 112.4,
+        "minMs": 103.9,
+        "maxMs": 112.4
+      },
+      "parentPeakRssBytes": {
+        "samples": 8,
+        "medianMs": 242769920,
+        "p95Ms": 245022720,
+        "minMs": 235487232,
+        "maxMs": 245022720
+      }
+    },
+    "current": {
+      "elapsedMs": {
+        "samples": 8,
+        "medianMs": 222.4,
+        "p95Ms": 228.2,
+        "minMs": 217.3,
+        "maxMs": 228.2
+      },
+      "parseMs": {
+        "samples": 8,
+        "medianMs": 111,
+        "p95Ms": 114.8,
+        "minMs": 109,
+        "maxMs": 114.8
+      },
+      "projectMs": {
+        "samples": 8,
+        "medianMs": 109.9,
+        "p95Ms": 113.4,
+        "minMs": 107.5,
+        "maxMs": 113.4
+      },
+      "parentPeakRssBytes": {
+        "samples": 8,
+        "medianMs": 205201408,
+        "p95Ms": 206471168,
+        "minMs": 204931072,
+        "maxMs": 206471168
+      }
+    }
+  },
+  {
+    "scenario": "transcript-text",
+    "baseline": {
+      "elapsedMs": {
+        "samples": 8,
+        "medianMs": 728.6,
+        "p95Ms": 777.2,
+        "minMs": 712.7,
+        "maxMs": 777.2
+      },
+      "parseMs": {
+        "samples": 8,
+        "medianMs": 390.5,
+        "p95Ms": 426.1,
+        "minMs": 381.5,
+        "maxMs": 426.1
+      },
+      "projectMs": {
+        "samples": 8,
+        "medianMs": 341.1,
+        "p95Ms": 352.8,
+        "minMs": 319.9,
+        "maxMs": 352.8
+      },
+      "parentPeakRssBytes": {
+        "samples": 8,
+        "medianMs": 401137664,
+        "p95Ms": 411713536,
+        "minMs": 381304832,
+        "maxMs": 411713536
+      }
+    },
+    "current": {
+      "elapsedMs": {
+        "samples": 8,
+        "medianMs": 678.7,
+        "p95Ms": 694.8,
+        "minMs": 671.6,
+        "maxMs": 694.8
+      },
+      "parseMs": {
+        "samples": 8,
+        "medianMs": 343.4,
+        "p95Ms": 363,
+        "minMs": 327,
+        "maxMs": 363
+      },
+      "projectMs": {
+        "samples": 8,
+        "medianMs": 335,
+        "p95Ms": 353,
+        "minMs": 325.9,
+        "maxMs": 353
+      },
+      "parentPeakRssBytes": {
+        "samples": 8,
+        "medianMs": 408903680,
+        "p95Ms": 411287552,
+        "minMs": 405602304,
+        "maxMs": 411287552
+      }
+    }
+  }
+]
+Saved /Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-claude-rust-parser/benchmark-final.json

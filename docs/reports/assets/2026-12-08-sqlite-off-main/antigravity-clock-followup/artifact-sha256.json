@@ -1,0 +1,56 @@
+{
+  "report": {
+    "path": "docs/reports/2026-12-08-sqlite-off-main.md",
+    "sha256": "812e718fb97a5eff04668c67a23ab21a45c82399bf4d02b503f3a42ffb2d6836"
+  },
+  "artifacts": [
+    {
+      "path": "artifact-check.txt",
+      "sha256": "22979ed9568db19861e5284472bf58caaec299a79e896963cdbf23d5f3103009"
+    },
+    {
+      "path": "format.txt",
+      "sha256": "dd170a18ea21a3877fe3b1d8ee1fd9cb84680e23971edbfa803c0d3116181671"
+    },
+    {
+      "path": "gate-diagnostic.txt",
+      "sha256": "51cca4bb68d286c8e34fb33db1ad7e4552bd2adc03943c7af6ef5fd1b41c3a80"
+    },
+    {
+      "path": "lint.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "report-format.txt",
+      "sha256": "b6f6bd378ed28ce96ad1309edc73c1682fb90450919021e3afaa84540c37ade4"
+    },
+    {
+      "path": "rule-after.txt",
+      "sha256": "324ebcb11b05a7a1454dfaad95dce166f359ed95eebf197c79ff780c7a44d1a2"
+    },
+    {
+      "path": "rule-before.txt",
+      "sha256": "85514fcfca7c80a0fd0155a4cfb820bba3988d7fa150c51f52332388cd4d525b"
+    },
+    {
+      "path": "store.test.after.ts.txt",
+      "sha256": "b67e93804f0874813e9ff574087ebe08d6ecae91df0f26ced2ce2bde31e63a6b"
+    },
+    {
+      "path": "store.test.before.ts.txt",
+      "sha256": "32370404e88e7836dbc0d956035803b00e8b78df2ddcaf9378e371cecc6ee439"
+    },
+    {
+      "path": "store.test.diff.txt",
+      "sha256": "9bc3c11c40d63d7c9ea3d68fcbf97f857a359ab82d06e2df820f69306760bcbc"
+    },
+    {
+      "path": "tests.txt",
+      "sha256": "f21d38ec12e9356c6f1b2707d4f9d3536eaacf055fee17eeb96e6df74b7e8c50"
+    },
+    {
+      "path": "verification.json",
+      "sha256": "edc9fabfdd9195fd0b5bf5ce2bf568757f6d2c414a73d5c907a1658c79177002"
+    }
+  ]
+}

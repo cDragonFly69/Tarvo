@@ -1,0 +1,2 @@
+src/shared/product/migrate-product-data-directory.ts:109:67: error eslint(curly): Expected { after 'if' condition. help: Replace `unlinkSync(alias)` with `{unlinkSync(alias)}`.
+src/shared/product/migrate-product-data-directory.ts:111:48: error eslint(curly): Expected { after 'for-of'. help: Replace `mkdirSync(emptyPath, { recursive: true })` with `{mkdirSync(emptyPath, { recursive: true })}`.

@@ -3,8 +3,6 @@ import type {
   ClaudeUsageScope
 } from '../../shared/agent-usage/analytics/claude-usage-types'
 import type { ClaudeUsagePersistedState } from './types'
-import { aggregateClaudeUsage } from './usage-aggregation'
-import { usageEventsInWindow } from '../usage/reporting/range-query/usage-event-window'
 import {
   getLocalUsageDay,
   getUsageRangeCutoff
@@ -13,11 +11,8 @@ import {
 export function getFilteredDaily(
   state: ClaudeUsagePersistedState,
   scope: ClaudeUsageScope,
-  range: ClaudeUsageRange
+  range: Exclude<ClaudeUsageRange, '24h'>
 ) {
-  if (range === '24h') {
-    return aggregateClaudeUsage(usageEventsInWindow(state.sessions, scope), 'daily').dailyAggregates
-  }
   const cutoff = getUsageRangeCutoff(range)
   return state.dailyAggregates.filter((entry) => {
     if (cutoff && entry.day < cutoff) {
@@ -33,11 +28,8 @@ export function getFilteredDaily(
 export function getFilteredSessions(
   state: ClaudeUsagePersistedState,
   scope: ClaudeUsageScope,
-  range: ClaudeUsageRange
+  range: Exclude<ClaudeUsageRange, '24h'>
 ) {
-  if (range === '24h') {
-    return aggregateClaudeUsage(usageEventsInWindow(state.sessions, scope), 'sessions').sessions
-  }
   const cutoff = getUsageRangeCutoff(range)
   return state.sessions.filter((session) => {
     // Match daily aggregates using local calendar days to avoid UTC boundary mismatches.

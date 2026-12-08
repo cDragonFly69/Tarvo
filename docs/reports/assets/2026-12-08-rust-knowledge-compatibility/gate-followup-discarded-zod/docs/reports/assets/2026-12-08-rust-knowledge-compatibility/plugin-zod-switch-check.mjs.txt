@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import { build } from 'esbuild'
+import {
+  normalizeZodTypeofSwitches,
+  zodTypeofSwitches
+} from '../../../../config/scripts/plugin-build/declarative-runtime/zod-typeof-switches.mjs'
+
+const sourceUrl = new URL('./util.js', import.meta.resolve('zod/v4/core'))
+const source = await readFile(sourceUrl, 'utf8')
+const original = await import(sourceUrl.href)
+const built = await build({
+  entryPoints: [fileURLToPath(sourceUrl)],
+  bundle: true,
+  format: 'esm',
+  platform: 'node',
+  target: 'node20',
+  minify: true,
+  plugins: [zodTypeofSwitches],
+  write: false,
+  logLevel: 'silent'
+})
+const generated = built.outputFiles[0].text
+const patched = await import(
+  `data:text/javascript;base64,${Buffer.from(generated).toString('base64')}`
+)
+class CustomValue {}
+const fixtures = [
+  [undefined, 'undefined', 'undefined'],
+  ['text', 'string', 'string'],
+  [1, 'number', 'number'],
+  [Number.NaN, 'nan', 'nan'],
+  [false, 'boolean', 'boolean'],
+  [() => {}, 'function', 'function'],
+  [1n, 'bigint', 'bigint'],
+  [Symbol('fixture'), 'symbol', 'symbol'],
+  [null, 'null', 'null'],
+  [[], 'array', 'array'],
+  [{}, 'object', 'object'],
+  [Object.create(null), 'object', 'object'],
+  [new Map(), 'map', 'Map'],
+  [new Set(), 'set', 'Set'],
+  [new Date(0), 'date', 'Date'],
+  [new File(['fixture'], 'test.txt'), 'file', 'File'],
+  [Promise.resolve(), 'promise', 'Promise'],
+  [new CustomValue(), 'object', 'CustomValue']
+]
+for (const [value, parsed, named] of fixtures) {
+  for (const module of [original, patched]) {
+    assert.equal(module.getParsedType(value), parsed)
+    assert.equal(module.parsedType(value), named)
+  }
+}
+const failedRead = new Error('synthetic property access failure')
+const inaccessible = new Proxy(
+  {},
+  {
+    get() {
+      throw failedRead
+    },
+    getPrototypeOf() {
+      throw failedRead
+    }
+  }
+)
+for (const module of [original, patched]) {
+  assert.throws(
+    () => module.getParsedType(inaccessible),
+    (error) => error === failedRead
+  )
+  assert.throws(
+    () => module.parsedType(inaccessible),
+    (error) => error === failedRead
+  )
+}
+assert.throws(() => normalizeZodTypeofSwitches(`${source}\n`), /Zod util source changed/)
+console.log(
+  JSON.stringify(
+    {
+      fixtures: fixtures.length,
+      comparedFunctions: ['getParsedType', 'parsedType'],
+      equalityAssertions: fixtures.length * 4,
+      originalErrorsPreserved: 4,
+      unexpectedSourceRejected: true,
+      sourceSha256: createHash('sha256').update(source).digest('hex'),
+      transformedSha256: createHash('sha256')
+        .update(normalizeZodTypeofSwitches(source))
+        .digest('hex')
+    },
+    null,
+    2
+  )
+)

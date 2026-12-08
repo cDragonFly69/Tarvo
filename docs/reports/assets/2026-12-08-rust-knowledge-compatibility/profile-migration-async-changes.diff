@@ -1,0 +1,1637 @@
+--- before/src/cli/agents/agent-hooks.ts
++++ after/src/cli/agents/agent-hooks.ts
+@@ -41,13 +41,20 @@
+   const { resolveAgentHookSettingsPath } =
+     await import('../../main/persistence/profile-state/offline-access/profile-state-offline-settings.js')
+   return resolveAgentHookSettingsPath(
+-    (await getProfileStateLocation()) ?? (await legacyProfileStateLocation())
++    (await getProfileStateReadLocation()) ?? (await legacyProfileStateLocation())
+   )
+ }
+ 
+ async function getProfileStateLocation(): Promise<ProfileStateOfflineLocation | undefined> {
+   const { getActiveProfileStateLocation } = await import('../profiles/profile-state-location.js')
+   return getActiveProfileStateLocation()
++}
++
++async function getProfileStateReadLocation(): Promise<ProfileStateOfflineLocation | undefined> {
++  const location = await getProfileStateLocation()
++  const { resolveProfileStateReadLocation } =
++    await import('../../main/persistence/profile-state/offline-access/profile-state-active-location.js')
++  return location && resolveProfileStateReadLocation(location, getDefaultUserDataPath())
+ }
+ 
+ async function readHookSettingsFromDisk(): Promise<
+@@ -69,7 +76,7 @@
+   const { readAgentHookSettingsFromProfileState } =
+     await import('../../main/persistence/profile-state/offline-access/profile-state-offline-settings.js')
+   return readAgentHookSettingsFromProfileState(
+-    (await getProfileStateLocation()) ?? (await legacyProfileStateLocation())
++    (await getProfileStateReadLocation()) ?? (await legacyProfileStateLocation())
+   )
+ }
+ 
+@@ -108,14 +115,18 @@
+     }
+     // Validate retained recovery evidence and source bytes before creating the index.
+     readAgentHookSettingsFromProfileState(legacy)
+-    const { ensureActiveTavroProfile } =
++    const { initializeActiveTavroProfile } =
+       await import('../../main/tavro-profiles/profile-index-store.js')
+-    const profile = ensureActiveTavroProfile(getDefaultUserDataPath())
++    const profile = await initializeActiveTavroProfile(getDefaultUserDataPath())
+     location = {
+       dataFile: profile.dataFile,
+       databaseFile: profile.stateDatabaseFile,
+       profileId: profile.profile.id
+     }
++  } else {
++    const { migrateLegacyProfileStateFileNamesAsync } =
++      await import('../../main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.js')
++    await migrateLegacyProfileStateFileNamesAsync(location.profileId, getDefaultUserDataPath())
+   }
+   return updateAgentHookSettingsFromProfileState(location, enabled)
+ }
+@@ -141,7 +152,7 @@
+     return null
+   }
+   const response = await client.call<{
+-    settings: Pick<GlobalSettings, 'agentStatusHooksEnabled'>
++    settings: Partial<Pick<GlobalSettings, 'agentStatusHooksEnabled'>>
+   }>('settings.get')
+   return response.result.settings.agentStatusHooksEnabled !== false
+ }
+--- before/src/cli/profiles/profile-state-recovery-admission.test.ts
++++ after/src/cli/profiles/profile-state-recovery-admission.test.ts
+@@ -98,7 +98,7 @@
+     JSON.stringify({ activeProfileId: profileId, profiles: [{ id: profileId }] })
+   )
+   const databasePath = join(directory, 'profile-state.db')
+-  const dataFile = join(directory, 'orca-data.json')
++  const dataFile = join(directory, 'tavro-data.json')
+   const backupId = createProfileStateDatabaseBackupId()
+   const backupPath = profileStateDatabaseBackupPath(databasePath, backupId)
+   const source = openProfileStateDatabase(databasePath, profileId)
+@@ -166,9 +166,9 @@
+     }
+     const archived = join(profile.directory, quarantine)
+     expect(readFileSync(join(archived, 'profile-state.db'))).toEqual(original)
+-    expect(readFileSync(join(archived, 'orca-data.json'), 'utf8')).toBe(staleJson)
++    expect(readFileSync(join(archived, 'tavro-data.json'), 'utf8')).toBe(staleJson)
+     expect(
+-      JSON.parse(readFileSync(join(archived, 'orca-data.json.sqlite-export.2.json'), 'utf8'))
++      JSON.parse(readFileSync(join(archived, 'tavro-data.json.sqlite-export.2.json'), 'utf8'))
+     ).toEqual(liveState)
+     acquireProfileStateRuntimeAdmission(profile.root).release()
+   })
+@@ -218,7 +218,7 @@
+         for (let revision = 1; revision <= 5; revision++) {
+           expect(
+             readFileSync(
+-              join(profile.directory, archive, `orca-data.json.sqlite-export.${revision}.json`),
++              join(profile.directory, archive, `tavro-data.json.sqlite-export.${revision}.json`),
+               'utf8'
+             )
+           ).toBe(retained[revision - 1].content)
+--- before/src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.test.ts
++++ after/src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.test.ts
+@@ -1,9 +1,19 @@
+ import { afterEach, describe, expect, it } from 'vitest'
+-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
++import {
++  existsSync,
++  mkdirSync,
++  mkdtempSync,
++  readdirSync,
++  readFileSync,
++  writeFileSync
++} from 'node:fs'
+ import { join } from 'node:path'
+ import { tmpdir } from 'node:os'
+ import { removeTreeSync } from '../../../../shared/file-write/windows-transient-lock-removal'
+-import { migrateLegacyProfileStateFileNames } from './profile-state-legacy-path-migration'
++import {
++  migrateLegacyProfileStateFileNames,
++  migrateLegacyProfileStateFileNamesAsync
++} from './profile-state-legacy-path-migration'
+ 
+ const roots: string[] = []
+ 
+@@ -21,8 +31,14 @@
+   }
+ })
+ 
+-describe('profile state filename migration', () => {
+-  it('archives divergent JSON copies once SQLite authority exists', () => {
++describe.each<{
++  name: string
++  migrate: (profileId: string, userDataPath: string) => void | Promise<void>
++}>([
++  { name: 'sync recovery', migrate: migrateLegacyProfileStateFileNames },
++  { name: 'async startup', migrate: migrateLegacyProfileStateFileNamesAsync }
++])('profile state filename migration ($name)', ({ migrate }) => {
++  it('archives divergent JSON copies once SQLite authority exists', async () => {
+     const { userDataPath, profileDirectory } = createProfile()
+     const currentFile = join(profileDirectory, 'tavro-data.json')
+     const legacyFile = join(profileDirectory, 'orca-data.json')
+@@ -30,22 +46,47 @@
+     writeFileSync(legacyFile, '{"theme":"before-restore"}')
+     writeFileSync(join(profileDirectory, 'profile-state.db.authority'), 'sqlite\n')
+ 
+-    migrateLegacyProfileStateFileNames('work-profile', userDataPath)
++    await migrate('work-profile', userDataPath)
+     writeFileSync(currentFile, '{"theme":"next-sqlite-export"}')
+-    expect(() => migrateLegacyProfileStateFileNames('work-profile', userDataPath)).not.toThrow()
++    await migrate('work-profile', userDataPath)
+ 
+     expect(readFileSync(currentFile, 'utf-8')).toBe('{"theme":"next-sqlite-export"}')
+     expect(readFileSync(legacyFile, 'utf-8')).toBe('{"theme":"before-restore"}')
+     expect(existsSync(`${currentFile}.name-migrated`)).toBe(true)
+   })
+ 
+-  it('refuses divergent copies before database authority is established', () => {
++  it('refuses divergent copies before database authority is established', async () => {
+     const { userDataPath, profileDirectory } = createProfile()
+     writeFileSync(join(profileDirectory, 'tavro-data.json'), '{"theme":"current"}')
+     writeFileSync(join(profileDirectory, 'orca-data.json'), '{"theme":"legacy"}')
+ 
+-    expect(() => migrateLegacyProfileStateFileNames('work-profile', userDataPath)).toThrow(
++    await expect((async () => migrate('work-profile', userDataPath))()).rejects.toThrow(
+       'exist with different contents'
+     )
++    expect(existsSync(join(profileDirectory, 'tavro-data.json.name-migrated'))).toBe(false)
++  })
++
++  it('copies all recovery artifacts, preserves old bytes and leaves no staging files', async () => {
++    const { userDataPath, profileDirectory } = createProfile()
++    const legacy = join(profileDirectory, 'orca-data.json')
++    const current = join(profileDirectory, 'tavro-data.json')
++    writeFileSync(legacy, '{"settings":{"theme":"dark"}}')
++    for (let index = 0; index < 5; index++) {
++      writeFileSync(`${legacy}.bak.${index}`, `backup-${index}`)
++    }
++    writeFileSync(`${legacy}.sqlite-export.7.json`, 'export-seven')
++
++    await migrate('work-profile', userDataPath)
++    await migrate('work-profile', userDataPath)
++
++    expect(readFileSync(current, 'utf8')).toBe('{"settings":{"theme":"dark"}}')
++    expect(readFileSync(legacy, 'utf8')).toBe('{"settings":{"theme":"dark"}}')
++    for (let index = 0; index < 5; index++) {
++      expect(readFileSync(`${current}.bak.${index}`, 'utf8')).toBe(`backup-${index}`)
++      expect(readFileSync(`${legacy}.bak.${index}`, 'utf8')).toBe(`backup-${index}`)
++    }
++    expect(readFileSync(`${current}.sqlite-export.7.json`, 'utf8')).toBe('export-seven')
++    expect(readFileSync(`${legacy}.sqlite-export.7.json`, 'utf8')).toBe('export-seven')
++    expect(readdirSync(profileDirectory).some((entry) => entry.endsWith('.tmp'))).toBe(false)
+   })
+ })
+--- before/src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts
++++ after/src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts
+@@ -1,34 +1,35 @@
+-import { randomUUID } from 'node:crypto'
+-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
++import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs'
++import { copyFile, link, mkdir, readFile, rm, stat } from 'node:fs/promises'
+ import { dirname } from 'node:path'
+ import {
+-  getLegacyTavroProfileDataFile,
+   getLegacyTavroRootProfileDataFile,
+-  getTavroProfileDataFile,
+-  getTavroProfileStateDatabaseFile,
+   getTavroRootProfileDataFile
+ } from '../../../../shared/tavro-profiles/profile-state-storage-paths'
+ import {
+-  profileStateJsonExportPath,
+-  profileStateJsonExportPaths
++  profileStateJsonExportPaths,
++  profileStateJsonExportPathsAsync
+ } from './profile-state-export-path'
+ import {
+   publishFileWithoutOverwrite,
+   writeFileAtomically
+ } from '../../../filesystem/atomic-file-publication'
+-import { hasProfileStateAuthorityMarker } from '../database/profile-state-authority-marker'
++import { durableWriteTempPath, writeFileDurable } from '../../../filesystem/durable-file-write'
++import { isPermissionError } from '../../../filesystem/permission-errors'
++import { grantDirAclAsync } from '../../../windows/windows-directory-acl'
+ import {
+-  profileStateLegacyBackupPath,
+-  PROFILE_STATE_LEGACY_BACKUP_COUNT
+-} from './profile-state-legacy-backup-path'
++  hasProfileStateAuthorityMarker,
++  hasProfileStateAuthorityMarkerAsync
++} from '../database/profile-state-authority-marker'
++import {
++  migrateProfileStateNames,
++  resolveProfileMigrationSource,
++  type ProfileMigrationResult,
++  type ProfileMigrationStep,
++  type ProfileMigrationSteps
++} from './profile-state-migration-steps'
+ 
+ export function resolveLegacyProfileStateSource(currentPath: string, legacyPath: string): string {
+-  if (existsSync(currentPath) && existsSync(legacyPath)) {
+-    if (!readFileSync(currentPath).equals(readFileSync(legacyPath))) {
+-      throw new Error(`Both ${currentPath} and legacy ${legacyPath} exist with different contents.`)
+-    }
+-  }
+-  return existsSync(currentPath) || !existsSync(legacyPath) ? currentPath : legacyPath
++  return runProfileMigrationSync(resolveProfileMigrationSource(currentPath, legacyPath))
+ }
+ 
+ export function resolveLegacyRootProfileStateDataFile(userDataPath: string): string {
+@@ -38,70 +39,127 @@
+   )
+ }
+ 
+-/** Copies old JSON and recovery artifacts to Tavro names without removing or replacing either source. */
++/** The synchronous entry is retained for recovery preflight before Electron ready. */
+ export function migrateLegacyProfileStateFileNames(profileId: string, userDataPath: string): void {
+-  const dataFile = getTavroProfileDataFile(profileId, userDataPath)
+-  const legacyDataFile = getLegacyTavroProfileDataFile(profileId, userDataPath)
+-  const migrationMarker = `${dataFile}.name-migrated`
+-  if (existsSync(migrationMarker)) {
+-    return
+-  }
+-  const hasDatabaseAuthority = hasProfileStateAuthorityMarker(
+-    getTavroProfileStateDatabaseFile(profileId, userDataPath)
+-  )
+-  const legacyExports = profileStateJsonExportPaths(legacyDataFile)
+-  const legacyBackups = Array.from({ length: PROFILE_STATE_LEGACY_BACKUP_COUNT }, (_, index) =>
+-    profileStateLegacyBackupPath(legacyDataFile, index)
+-  ).filter(existsSync)
+-  const hasLegacyArtifacts =
+-    existsSync(legacyDataFile) || legacyExports.length > 0 || legacyBackups.length > 0
+-  if (!hasLegacyArtifacts) {
+-    return
+-  }
++  runProfileMigrationSync(migrateProfileStateNames(profileId, userDataPath))
++}
+ 
+-  if (!hasDatabaseAuthority) {
+-    publishProfileMigrationCopy(legacyDataFile, dataFile)
+-  }
+-  for (const legacyBackup of legacyBackups) {
+-    const index = Number(legacyBackup.slice(legacyDataFile.length + '.bak.'.length))
+-    publishProfileMigrationCopy(legacyBackup, profileStateLegacyBackupPath(dataFile, index))
+-  }
+-  for (const legacyExport of legacyExports) {
+-    const match = /\.sqlite-export\.(\d+)\.json$/.exec(legacyExport)
+-    if (match) {
+-      publishProfileMigrationCopy(
+-        legacyExport,
+-        profileStateJsonExportPath(dataFile, Number(match[1]))
+-      )
++export async function migrateLegacyProfileStateFileNamesAsync(
++  profileId: string,
++  userDataPath: string
++): Promise<void> {
++  await runProfileMigration(migrateProfileStateNames(profileId, userDataPath))
++}
++
++export async function runProfileMigration<T>(steps: ProfileMigrationSteps<T>): Promise<T> {
++  let step = steps.next()
++  while (!step.done) {
++    try {
++      step = steps.next(await executeAsyncStep(step.value))
++    } catch (error) {
++      step = steps.throw(error)
+     }
+   }
+-  // Recovery can replace the canonical JSON with a newer revision; the old file stays archived.
+-  writeFileAtomically(migrationMarker, '1\n', { mode: 0o600 })
++  return step.value
+ }
+ 
+-export function publishProfileMigrationCopy(source: string, target: string): void {
+-  if (!existsSync(source)) {
+-    return
++function runProfileMigrationSync<T>(steps: ProfileMigrationSteps<T>): T {
++  let step = steps.next()
++  while (!step.done) {
++    try {
++      step = steps.next(executeSyncStep(step.value))
++    } catch (error) {
++      step = steps.throw(error)
++    }
+   }
+-  if (existsSync(target)) {
+-    assertSameFileContents(source, target)
+-    return
+-  }
+-  mkdirSync(dirname(target), { recursive: true, mode: 0o700 })
+-  const temporary = `${target}.migration.${process.pid}.${randomUUID()}.tmp`
+-  try {
+-    copyFileSync(source, temporary)
+-    // Never replace a concurrently created target; use the filesystem's supported atomic strategy.
+-    if (!publishFileWithoutOverwrite(temporary, target)) {
+-      assertSameFileContents(source, target)
+-    }
+-  } finally {
+-    rmSync(temporary, { force: true })
++  return step.value
++}
++
++function executeSyncStep(step: ProfileMigrationStep): ProfileMigrationResult {
++  switch (step.kind) {
++    case 'exists':
++      return statSync(step.path, { throwIfNoEntry: false }) !== undefined
++    case 'read':
++      return readFileSync(step.path)
++    case 'exports':
++      return profileStateJsonExportPaths(step.path)
++    case 'authority':
++      return hasProfileStateAuthorityMarker(step.path)
++    case 'mkdir':
++      mkdirSync(step.path, { recursive: true, mode: 0o700 })
++      return
++    case 'remove':
++      rmSync(step.path, { force: true })
++      return
++    case 'marker':
++      writeFileAtomically(step.path, '1\n', { mode: 0o600 })
++      return
++    case 'copy':
++      copyFileSync(step.source, step.target)
++      return
++    case 'publish':
++      return publishFileWithoutOverwrite(step.source, step.target)
+   }
+ }
+ 
+-function assertSameFileContents(source: string, target: string): void {
+-  if (!readFileSync(source).equals(readFileSync(target))) {
+-    throw new Error(`Both ${target} and its legacy source ${source} exist with different contents.`)
++async function executeAsyncStep(step: ProfileMigrationStep): Promise<ProfileMigrationResult> {
++  switch (step.kind) {
++    case 'exists':
++      try {
++        await stat(step.path)
++        return true
++      } catch (error) {
++        if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
++          return false
++        }
++        throw error
++      }
++    case 'read':
++      return readFile(step.path)
++    case 'exports':
++      return profileStateJsonExportPathsAsync(step.path)
++    case 'authority':
++      return hasProfileStateAuthorityMarkerAsync(step.path)
++    case 'mkdir':
++      await mkdir(step.path, { recursive: true, mode: 0o700 })
++      return
++    case 'remove':
++      await rm(step.path, { force: true })
++      return
++    case 'copy':
++      await copyFile(step.source, step.target)
++      return
++    case 'marker':
++      await withDirectoryPermissionRepair(step.path, () =>
++        writeFileDurable(durableWriteTempPath(step.path), step.path, '1\n', 0o600)
++      )
++      return
++    case 'publish':
++      return withDirectoryPermissionRepair(step.target, async () => {
++        try {
++          await link(step.source, step.target)
++          return true
++        } catch (error) {
++          if (error instanceof Error && 'code' in error && error.code === 'EEXIST') {
++            return false
++          }
++          throw error
++        }
++      })
+   }
+ }
++
++async function withDirectoryPermissionRepair<T>(
++  path: string,
++  operation: () => Promise<T>
++): Promise<T> {
++  try {
++    return await operation()
++  } catch (error) {
++    if (process.platform !== 'win32' || !isPermissionError(error)) {
++      throw error
++    }
++    await grantDirAclAsync(dirname(path))
++    return operation()
++  }
++}
+--- before/src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts
++++ after/src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts
+@@ -0,0 +1,134 @@
++import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
++import type * as NodeFs from 'node:fs'
++import type * as PromisesFs from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { afterEach, beforeEach, expect, it, vi } from 'vitest'
++import {
++  migrateLegacyProfileStateFileNamesAsync,
++  runProfileMigration
++} from './profile-state-legacy-path-migration'
++import { publishProfileCopy } from './profile-state-migration-steps'
++import { prepareLegacyProfileState } from '../../../tavro-profiles/storage/profile-legacy-state-import'
++
++const injection = vi.hoisted(() => ({
++  noSync: false,
++  beforeLink: undefined as (() => void) | undefined,
++  failCopy: false
++}))
++
++vi.mock('node:fs', async () => {
++  const actual = await vi.importActual<typeof NodeFs>('node:fs')
++  const guarded = Object.fromEntries(
++    Object.entries(actual).map(([name, value]) => [
++      name,
++      typeof value === 'function' && name.endsWith('Sync')
++        ? (...args: unknown[]) => {
++            if (injection.noSync) {
++              throw new Error(`Unexpected synchronous filesystem call: ${name}`)
++            }
++            return Reflect.apply(value, actual, args)
++          }
++        : value
++    ])
++  )
++  return guarded
++})
++
++vi.mock('node:fs/promises', async () => {
++  const actual = await vi.importActual<typeof PromisesFs>('node:fs/promises')
++  return {
++    ...actual,
++    link: async (...args: Parameters<typeof actual.link>) => {
++      injection.beforeLink?.()
++      return actual.link(...args)
++    },
++    copyFile: async (...args: Parameters<typeof actual.copyFile>) => {
++      if (injection.failCopy) {
++        throw Object.assign(new Error('injected copy permission error'), { code: 'EACCES' })
++      }
++      return actual.copyFile(...args)
++    }
++  }
++})
++
++let root = ''
++beforeEach(() => {
++  root = mkdtempSync(join(tmpdir(), 'tavro-profile-publication-'))
++})
++afterEach(() => {
++  injection.noSync = false
++  injection.beforeLink = undefined
++  injection.failCopy = false
++  rmSync(root, { recursive: true, force: true })
++})
++
++it('migrates real state and retained artifacts without synchronous filesystem calls', async () => {
++  const directory = join(root, 'profiles', 'work-profile')
++  mkdirSync(directory, { recursive: true })
++  const legacy = join(directory, 'orca-data.json')
++  writeFileSync(legacy, '{"preserved":true}')
++  writeFileSync(`${legacy}.bak.0`, 'backup')
++  writeFileSync(`${legacy}.sqlite-export.2.json`, 'export')
++  injection.noSync = true
++  try {
++    await migrateLegacyProfileStateFileNamesAsync('work-profile', root)
++  } finally {
++    injection.noSync = false
++  }
++
++  expect(readFileSync(join(directory, 'tavro-data.json'), 'utf8')).toBe('{"preserved":true}')
++  expect(readFileSync(join(directory, 'tavro-data.json.bak.0'), 'utf8')).toBe('backup')
++  expect(readFileSync(join(directory, 'tavro-data.json.sqlite-export.2.json'), 'utf8')).toBe(
++    'export'
++  )
++  expect(readFileSync(legacy, 'utf8')).toBe('{"preserved":true}')
++})
++
++it('never replaces a target created after copying and removes only its own temporary file', async () => {
++  const source = join(root, 'old.json')
++  const target = join(root, 'current.json')
++  writeFileSync(source, 'old source')
++  injection.beforeLink = () => writeFileSync(target, 'concurrent writer')
++
++  await expect(runProfileMigration(publishProfileCopy(source, target))).rejects.toThrow(
++    'exist with different contents'
++  )
++
++  expect(readFileSync(source, 'utf8')).toBe('old source')
++  expect(readFileSync(target, 'utf8')).toBe('concurrent writer')
++  expect(readdirSync(root).sort()).toEqual(['current.json', 'old.json'])
++})
++
++it('imports root state and recovery artifacts with no synchronous filesystem access', async () => {
++  const legacy = join(root, 'orca-data.json')
++  writeFileSync(legacy, '{"root":true}')
++  writeFileSync(`${legacy}.bak.0`, 'root backup')
++  writeFileSync(`${legacy}.sqlite-export.2.json`, 'root export')
++  injection.noSync = true
++  try {
++    await prepareLegacyProfileState(root, 'local-default')
++  } finally {
++    injection.noSync = false
++  }
++  const current = join(root, 'profiles', 'local-default', 'tavro-data.json')
++  expect(readFileSync(current, 'utf8')).toBe('{"root":true}')
++  expect(readFileSync(`${current}.bak.0`, 'utf8')).toBe('root backup')
++  expect(readFileSync(`${current}.sqlite-export.2.json`, 'utf8')).toBe('root export')
++  expect(readFileSync(legacy, 'utf8')).toBe('{"root":true}')
++})
++
++it('surfaces copy permission errors without publishing completion or deleting the source', async () => {
++  const directory = join(root, 'profiles', 'work-profile')
++  mkdirSync(directory, { recursive: true })
++  const legacy = join(directory, 'orca-data.json')
++  writeFileSync(legacy, 'source')
++  injection.failCopy = true
++
++  await expect(migrateLegacyProfileStateFileNamesAsync('work-profile', root)).rejects.toThrow(
++    'injected copy permission error'
++  )
++
++  expect(readFileSync(legacy, 'utf8')).toBe('source')
++  expect(readdirSync(directory)).toEqual(['orca-data.json'])
++})
+--- before/src/main/persistence/profile-state/legacy-json/profile-state-migration-steps.ts
++++ after/src/main/persistence/profile-state/legacy-json/profile-state-migration-steps.ts
+@@ -0,0 +1,135 @@
++import { randomUUID } from 'node:crypto'
++import { dirname } from 'node:path'
++import {
++  getLegacyTavroProfileDataFile,
++  getTavroProfileDataFile,
++  getTavroProfileStateDatabaseFile
++} from '../../../../shared/tavro-profiles/profile-state-storage-paths'
++import { profileStateJsonExportPath } from './profile-state-export-path'
++import {
++  profileStateLegacyBackupPath,
++  PROFILE_STATE_LEGACY_BACKUP_COUNT
++} from './profile-state-legacy-backup-path'
++
++export type ProfileMigrationStep =
++  | {
++      kind: 'exists' | 'read' | 'exports' | 'authority' | 'mkdir' | 'remove' | 'marker'
++      path: string
++    }
++  | { kind: 'copy' | 'publish'; source: string; target: string }
++export type ProfileMigrationResult = boolean | Buffer | readonly string[] | undefined
++export type ProfileMigrationSteps<T> = Generator<ProfileMigrationStep, T, ProfileMigrationResult>
++
++export function* profileMigrationExists(path: string): ProfileMigrationSteps<boolean> {
++  return yield* booleanStep({ kind: 'exists', path })
++}
++
++export function* profileMigrationExports(path: string): ProfileMigrationSteps<readonly string[]> {
++  const result = yield { kind: 'exports', path }
++  if (!Array.isArray(result)) {
++    throw new TypeError('Expected profile export paths')
++  }
++  return result
++}
++
++function* booleanStep(step: ProfileMigrationStep): ProfileMigrationSteps<boolean> {
++  const result = yield step
++  if (typeof result !== 'boolean') {
++    throw new TypeError(`Expected boolean result for profile migration ${step.kind}`)
++  }
++  return result
++}
++
++function* readBytes(path: string): ProfileMigrationSteps<Buffer> {
++  const result = yield { kind: 'read', path }
++  if (!Buffer.isBuffer(result)) {
++    throw new TypeError('Expected profile migration file bytes')
++  }
++  return result
++}
++
++export function* resolveProfileMigrationSource(
++  currentPath: string,
++  legacyPath: string
++): ProfileMigrationSteps<string> {
++  const currentExists = yield* profileMigrationExists(currentPath)
++  const legacyExists = yield* profileMigrationExists(legacyPath)
++  if (currentExists && legacyExists) {
++    yield* assertSameFileContents(legacyPath, currentPath)
++  }
++  return currentExists || !legacyExists ? currentPath : legacyPath
++}
++
++/** Both execution modes use the same authority, conflict and recovery decisions. */
++export function* migrateProfileStateNames(
++  profileId: string,
++  userDataPath: string
++): ProfileMigrationSteps<void> {
++  const dataFile = getTavroProfileDataFile(profileId, userDataPath)
++  const legacyDataFile = getLegacyTavroProfileDataFile(profileId, userDataPath)
++  const migrationMarker = `${dataFile}.name-migrated`
++  if (yield* profileMigrationExists(migrationMarker)) {
++    return
++  }
++  const hasDatabaseAuthority = yield* booleanStep({
++    kind: 'authority',
++    path: getTavroProfileStateDatabaseFile(profileId, userDataPath)
++  })
++  const legacyExports = yield* profileMigrationExports(legacyDataFile)
++  const legacyBackups: { path: string; index: number }[] = []
++  for (let index = 0; index < PROFILE_STATE_LEGACY_BACKUP_COUNT; index++) {
++    const path = profileStateLegacyBackupPath(legacyDataFile, index)
++    if (yield* profileMigrationExists(path)) {
++      legacyBackups.push({ path, index })
++    }
++  }
++  if (
++    !(yield* profileMigrationExists(legacyDataFile)) &&
++    legacyExports.length === 0 &&
++    legacyBackups.length === 0
++  ) {
++    return
++  }
++  if (!hasDatabaseAuthority) {
++    yield* publishProfileCopy(legacyDataFile, dataFile)
++  }
++  for (const { path, index } of legacyBackups) {
++    yield* publishProfileCopy(path, profileStateLegacyBackupPath(dataFile, index))
++  }
++  for (const legacyExport of legacyExports) {
++    const match = /\.sqlite-export\.(\d+)\.json$/.exec(legacyExport)
++    if (match) {
++      yield* publishProfileCopy(
++        legacyExport,
++        profileStateJsonExportPath(dataFile, Number(match[1]))
++      )
++    }
++  }
++  yield { kind: 'marker', path: migrationMarker }
++}
++
++export function* publishProfileCopy(source: string, target: string): ProfileMigrationSteps<void> {
++  if (!(yield* profileMigrationExists(source))) {
++    return
++  }
++  if (yield* profileMigrationExists(target)) {
++    yield* assertSameFileContents(source, target)
++    return
++  }
++  yield { kind: 'mkdir', path: dirname(target) }
++  const temporary = `${target}.migration.${process.pid}.${randomUUID()}.tmp`
++  try {
++    yield { kind: 'copy', source, target: temporary }
++    if (!(yield* booleanStep({ kind: 'publish', source: temporary, target }))) {
++      yield* assertSameFileContents(source, target)
++    }
++  } finally {
++    yield { kind: 'remove', path: temporary }
++  }
++}
++
++function* assertSameFileContents(source: string, target: string): ProfileMigrationSteps<void> {
++  if (!(yield* readBytes(source)).equals(yield* readBytes(target))) {
++    throw new Error(`Both ${target} and its legacy source ${source} exist with different contents.`)
++  }
++}
+--- before/src/main/persistence/profile-state/offline-access/profile-state-active-location.test.ts
++++ after/src/main/persistence/profile-state/offline-access/profile-state-active-location.test.ts
+@@ -0,0 +1,168 @@
++import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { afterEach, beforeEach, describe, expect, it } from 'vitest'
++import {
++  getActiveProfileStateLocation,
++  resolveProfileStateReadLocation
++} from './profile-state-active-location'
++import { readAgentHookSettingsFromProfileState } from './profile-state-offline-settings'
++import {
++  getProfileStateExports,
++  rollbackProfileState
++} from '../recovery/profile-state-recovery-command'
++import { acquireProfileStateMaintenance } from '../access/profile-state-access'
++
++let root = ''
++let directory = ''
++const profileId = 'legacy-profile'
++
++beforeEach(() => {
++  root = mkdtempSync(join(tmpdir(), 'tavro-read-only-profile-'))
++  directory = join(root, 'profiles', profileId)
++  mkdirSync(directory, { recursive: true })
++  writeFileSync(
++    join(root, 'tavro-profile-index.json'),
++    JSON.stringify({ activeProfileId: profileId, profiles: [{ id: profileId }] })
++  )
++})
++
++afterEach(() => rmSync(root, { recursive: true, force: true }))
++
++function readLocation() {
++  const location = getActiveProfileStateLocation(root)
++  if (!location) {
++    throw new Error('Expected the fixture profile')
++  }
++  return resolveProfileStateReadLocation(location, root)
++}
++
++describe('read-only legacy profile discovery', () => {
++  it('reads old hook settings without creating canonical state', () => {
++    const legacy = join(directory, 'orca-data.json')
++    const raw = '{"settings":{"agentStatusHooksEnabled":false,"disabledTuiAgents":[]}}'
++    writeFileSync(legacy, raw)
++
++    expect(readAgentHookSettingsFromProfileState(readLocation())).toEqual({
++      agentStatusHooksEnabled: false,
++      disabledTuiAgents: []
++    })
++    expect(readdirSync(directory)).toEqual(['orca-data.json'])
++    expect(readFileSync(legacy, 'utf8')).toBe(raw)
++  })
++
++  it.each(['tavro-data.json', 'orca-data.json'])(
++    'keeps recovery evidence under %s authoritative while reading the other name',
++    (evidenceName) => {
++      const source = evidenceName === 'tavro-data.json' ? 'orca-data.json' : 'tavro-data.json'
++      writeFileSync(join(directory, source), '{"settings":{}}')
++      const retained = join(directory, `${evidenceName}.sqlite-export.2.json`)
++      writeFileSync(retained, '{"settings":{"agentStatusHooksEnabled":false}}')
++      const before = readdirSync(directory).sort()
++
++      expect(() => readAgentHookSettingsFromProfileState(readLocation())).toThrow(
++        'retained backup or JSON export'
++      )
++      expect(getProfileStateExports(root).exportPaths).toEqual([retained])
++      expect(readdirSync(directory).sort()).toEqual(before)
++    }
++  )
++
++  it('rejects missing primary state with only legacy backups instead of returning default hooks', () => {
++    writeFileSync(join(directory, 'orca-data.json.bak.0'), '{"settings":{}}')
++
++    expect(() => readAgentHookSettingsFromProfileState(readLocation())).toThrow('backups remain')
++    expect(readdirSync(directory)).toEqual(['orca-data.json.bak.0'])
++  })
++
++  it('lists old exports without migration and rejects conflicting copies', () => {
++    const legacy = join(directory, 'orca-data.json.sqlite-export.4.json')
++    const current = join(directory, 'tavro-data.json.sqlite-export.4.json')
++    writeFileSync(legacy, '{"revision":4}')
++    writeFileSync(join(directory, 'tavro-data.json.sqlite-export.2.json'), '{"revision":2}')
++
++    expect(getProfileStateExports(root).exportPaths).toEqual([
++      legacy,
++      join(directory, 'tavro-data.json.sqlite-export.2.json')
++    ])
++    writeFileSync(current, '{"revision":4}')
++    expect(getProfileStateExports(root).exportPaths).toEqual([
++      current,
++      join(directory, 'tavro-data.json.sqlite-export.2.json')
++    ])
++    writeFileSync(current, '{"revision":"different"}')
++    expect(() => getProfileStateExports(root)).toThrow('exist with different contents')
++    expect(readFileSync(legacy, 'utf8')).toBe('{"revision":4}')
++    expect(readFileSync(current, 'utf8')).toBe('{"revision":"different"}')
++  })
++
++  it('requires a live maintenance owner before copying legacy files for rollback', () => {
++    writeFileSync(join(directory, 'orca-data.json'), '{"settings":{}}')
++    const maintenance = acquireProfileStateMaintenance(root)
++    maintenance.release()
++
++    expect(() => rollbackProfileState(root, { kind: 'json', revision: 1 }, maintenance)).toThrow()
++    expect(readdirSync(directory)).toEqual(['orca-data.json'])
++  })
++
++  it('restores a legacy export into the canonical path under maintenance and preserves its source', () => {
++    const legacy = join(directory, 'orca-data.json')
++    const retained = `${legacy}.sqlite-export.3.json`
++    const original = '{"settings":{"agentStatusHooksEnabled":true}}'
++    const restored = '{"settings":{"agentStatusHooksEnabled":false},"extension":{"kept":true}}'
++    writeFileSync(legacy, original)
++    writeFileSync(retained, restored)
++    expect(getProfileStateExports(root).exportPaths).toEqual([retained])
++    const maintenance = acquireProfileStateMaintenance(root)
++    try {
++      const result = rollbackProfileState(root, { kind: 'json', revision: 3 }, maintenance)
++      expect(result.restoredPath).toBe(join(directory, 'tavro-data.json'))
++      expect(readFileSync(result.restoredPath, 'utf8')).toBe(restored)
++      expect(readFileSync(join(result.quarantineDirectory, 'tavro-data.json'), 'utf8')).toBe(
++        original
++      )
++      expect(getProfileStateExports(root).exportPaths).toEqual([])
++    } finally {
++      maintenance.release()
++    }
++    expect(readFileSync(legacy, 'utf8')).toBe(original)
++    expect(readFileSync(retained, 'utf8')).toBe(restored)
++    expect(readAgentHookSettingsFromProfileState(readLocation()).agentStatusHooksEnabled).toBe(
++      false
++    )
++  })
++
++  it('uses the backup index without repairing it during location lookup', () => {
++    const primary = join(root, 'tavro-profile-index.json')
++    const backup = readFileSync(primary, 'utf8')
++    writeFileSync(`${primary}.bak`, backup)
++    writeFileSync(primary, '{broken')
++
++    expect(getActiveProfileStateLocation(root)?.profileId).toBe(profileId)
++    expect(readFileSync(primary, 'utf8')).toBe('{broken')
++    expect(readFileSync(`${primary}.bak`, 'utf8')).toBe(backup)
++    rmSync(`${primary}.bak`)
++    expect(() => getActiveProfileStateLocation(root)).toThrow('Could not resolve')
++    rmSync(primary)
++    expect(getActiveProfileStateLocation(root)).toBeUndefined()
++  })
++
++  it('honors migration completion and database authority without reviving archived JSON', () => {
++    const current = join(directory, 'tavro-data.json')
++    writeFileSync(
++      join(directory, 'orca-data.json'),
++      '{"settings":{"agentStatusHooksEnabled":false}}'
++    )
++    writeFileSync(join(directory, 'profile-state.db.authority'), 'sqlite\n')
++    expect(readLocation().dataFile).toBe(current)
++    expect(() => readAgentHookSettingsFromProfileState(readLocation())).toThrow(
++      'retained backup or JSON export'
++    )
++    rmSync(join(directory, 'profile-state.db.authority'))
++    writeFileSync(current, '{"settings":{"agentStatusHooksEnabled":true}}')
++    writeFileSync(`${current}.name-migrated`, '1\n')
++
++    expect(readAgentHookSettingsFromProfileState(readLocation()).agentStatusHooksEnabled).toBe(true)
++    expect(readFileSync(join(directory, 'orca-data.json'), 'utf8')).toContain('false')
++  })
++})
+--- before/src/main/persistence/profile-state/offline-access/profile-state-active-location.ts
++++ after/src/main/persistence/profile-state/offline-access/profile-state-active-location.ts
+@@ -2,26 +2,30 @@
+ import { join } from 'node:path'
+ import {
+   getTavroProfileDataFile,
++  getLegacyTavroProfileDataFile,
+   getTavroProfileStateDatabaseFile
+ } from '../../../../shared/tavro-profiles/profile-state-storage-paths'
+ import type { ProfileStateOfflineLocation } from './profile-state-offline-settings'
+ import { ProfileStateRecoveryCommandError } from '../../../../shared/tavro-profiles/profile-state-recovery-command'
+-import { migrateLegacyProfileStateFileNames } from '../legacy-json/profile-state-legacy-path-migration'
++import { resolveLegacyProfileStateSource } from '../legacy-json/profile-state-legacy-path-migration'
++import { hasProfileStateAuthorityMarker } from '../database/profile-state-authority-marker'
+ 
+ export function getActiveProfileStateLocation(
+   userDataPath: string,
+   selectedProfileId?: string
+ ): ProfileStateOfflineLocation | undefined {
+   const indexPath = join(userDataPath, 'tavro-profile-index.json')
+-  const candidates = [indexPath, `${indexPath}.bak`].filter(existsSync)
+-  if (candidates.length === 0) {
+-    return undefined
+-  }
++  let foundIndex = false
++  const candidates = [indexPath, `${indexPath}.bak`]
+   for (const candidate of candidates) {
+     let parsed: unknown
+     try {
+       parsed = JSON.parse(readFileSync(candidate, 'utf-8'))
+-    } catch {
++      foundIndex = true
++    } catch (error) {
++      if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {
++        foundIndex = true
++      }
+       // Try the index backup before failing closed.
+       continue
+     }
+@@ -36,12 +40,14 @@
+     ) {
+       continue
+     }
+-    migrateLegacyProfileStateFileNames(profileId, userDataPath)
+     return {
+       dataFile: getTavroProfileDataFile(profileId, userDataPath),
+       databaseFile: getTavroProfileStateDatabaseFile(profileId, userDataPath),
+       profileId
+     }
++  }
++  if (!foundIndex) {
++    return undefined
+   }
+   throw new ProfileStateRecoveryCommandError(
+     'runtime_error',
+@@ -49,6 +55,24 @@
+   )
+ }
+ 
++/** Read old names in place; maintenance and writes always use the canonical location above. */
++export function resolveProfileStateReadLocation(
++  location: ProfileStateOfflineLocation,
++  userDataPath: string
++): ProfileStateOfflineLocation {
++  if (existsSync(`${location.dataFile}.name-migrated`)) {
++    return location
++  }
++  const legacyDataFile = getLegacyTavroProfileDataFile(location.profileId, userDataPath)
++  return {
++    ...location,
++    dataFile: hasProfileStateAuthorityMarker(location.databaseFile)
++      ? location.dataFile
++      : resolveLegacyProfileStateSource(location.dataFile, legacyDataFile),
++    recoveryDataFiles: [location.dataFile, legacyDataFile]
++  }
++}
++
+ function isRecord(value: unknown): value is Record<string, unknown> {
+   return typeof value === 'object' && value !== null && !Array.isArray(value)
+ }
+--- before/src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts
++++ after/src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts
+@@ -24,6 +24,8 @@
+   dataFile: string
+   databaseFile: string
+   profileId: string
++  /** Before filename migration, retained authority evidence may use either name. */
++  recoveryDataFiles?: readonly string[]
+ }
+ 
+ export type AgentHookSettings = Pick<
+--- before/src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts
++++ after/src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts
+@@ -5,7 +5,14 @@
+   type ProfileStateExportsResult,
+   type ProfileStateRollbackResult
+ } from '../../../../shared/tavro-profiles/profile-state-recovery-command'
+-import { getActiveProfileStateLocation } from '../offline-access/profile-state-active-location'
++import {
++  getActiveProfileStateLocation,
++  resolveProfileStateReadLocation
++} from '../offline-access/profile-state-active-location'
++import {
++  migrateLegacyProfileStateFileNames,
++  resolveLegacyProfileStateSource
++} from '../legacy-json/profile-state-legacy-path-migration'
+ import {
+   profileStateJsonExportPath,
+   profileStateJsonExportPaths
+@@ -38,6 +45,7 @@
+   writeHttp1CompatibilityMarker
+ } from '../../../startup/network-compatibility/http1-compatibility-marker'
+ 
++/** List old exports in place; only maintenance may publish canonical copies. */
+ export function getProfileStateExports(
+   userDataPath: string,
+   profileId?: string
+@@ -49,11 +57,18 @@
+       'No active profile is available for recovery.'
+     )
+   }
++  const readable = resolveProfileStateReadLocation(location, userDataPath)
++  const exports = new Map<number, string>()
++  for (const dataFile of readable.recoveryDataFiles ?? [location.dataFile]) {
++    for (const path of profileStateJsonExportPaths(dataFile)) {
++      const suffix = path.slice(dataFile.length)
++      const revision = Number(suffix.slice('.sqlite-export.'.length, -'.json'.length))
++      exports.set(revision, resolveLegacyProfileStateSource(`${location.dataFile}${suffix}`, path))
++    }
++  }
+   return {
+-    profileId: location.profileId,
+-    dataFile: location.dataFile,
+-    databaseFile: location.databaseFile,
+-    exportPaths: profileStateJsonExportPaths(location.dataFile),
++    ...location,
++    exportPaths: [...exports].sort(([left], [right]) => right - left).map(([, path]) => path),
+     backups: profileStateDatabaseBackups(location.databaseFile)
+   }
+ }
+@@ -65,17 +80,23 @@
+   profileId?: string
+ ): ProfileStateRollbackResult {
+   let result = getProfileStateExports(userDataPath, profileId)
++  assertProfileStateMaintenance(maintenance, {
++    ...result,
++    databasePath: result.databaseFile
++  })
+   if (profileHasPendingProjectMove(result.profileId, userDataPath)) {
+     throw new ProfileStateRecoveryCommandError(
+       'runtime_error',
+       'This profile has a pending project move. Resolve the move with both profiles preserved before restoring a single profile.'
+     )
+   }
++  migrateLegacyProfileStateFileNames(result.profileId, userDataPath)
++  result = getProfileStateExports(userDataPath, profileId)
+   if (selector.kind === 'sqlite') {
+     return restoreDatabaseBackup(userDataPath, result, selector.backupId, maintenance)
+   }
+   if (selector.kind === 'current-sqlite') {
+-    return adoptCurrentDatabase(userDataPath, result, maintenance)
++    return adoptCurrentDatabase(userDataPath, result)
+   }
+   if (selector.kind === 'repair') {
+     const repaired = repairProfileStateSections({
+@@ -97,7 +118,7 @@
+   }
+   const revision =
+     selector.kind === 'latest-json'
+-      ? exportLatestProfileStateJson(result, maintenance)
++      ? exportLatestProfileStateJson(result)
+       : selector.kind === 'json'
+         ? selector.revision
+         : null
+@@ -132,15 +153,7 @@
+   }
+ }
+ 
+-function exportLatestProfileStateJson(
+-  profile: ProfileStateExportsResult,
+-  maintenance: ProfileStateMaintenance
+-): number {
+-  assertProfileStateMaintenance(maintenance, {
+-    profileId: profile.profileId,
+-    dataFile: profile.dataFile,
+-    databasePath: profile.databaseFile
+-  })
++function exportLatestProfileStateJson(profile: ProfileStateExportsResult): number {
+   const opened = openProfileStateDatabaseReadOnly(profile.databaseFile, profile.profileId)
+   try {
+     const revision = writeVersionedProfileStateExport(
+@@ -196,10 +209,8 @@
+ /** Keep SQLite authoritative by replacing diverged legacy JSON with its accepted export. */
+ function adoptCurrentDatabase(
+   userDataPath: string,
+-  result: ProfileStateExportsResult,
+-  maintenance: ProfileStateMaintenance
++  result: ProfileStateExportsResult
+ ): ProfileStateRollbackResult {
+-  maintenance.assertProfile(result.profileId, result.dataFile, result.databaseFile)
+   const authority = new ProfileStateSqliteAuthority(result.databaseFile, result.profileId)
+   try {
+     // Validate first so unreadable authority leaves both copies untouched.
+--- before/src/main/persistence/profile-state/recovery/profile-state-recovery-required.ts
++++ after/src/main/persistence/profile-state/recovery/profile-state-recovery-required.ts
+@@ -10,6 +10,7 @@
+   dataFile: string
+   databaseFile: string
+   profileId: string
++  recoveryDataFiles?: readonly string[]
+ }
+ 
+ export class ProfileStateAuthorityBootstrapError extends Error {
+@@ -28,7 +29,10 @@
+ /** Never establish a new authority over evidence that the primary was lost. */
+ export function assertProfileStateCanInitialize(options: ProfileStateRecoveryLocation): void {
+   assertNoRetainedProfileStateExports(options)
+-  if (!existsSync(options.dataFile) && hasStateBackup(options.dataFile)) {
++  if (
++    !existsSync(options.dataFile) &&
++    (options.recoveryDataFiles ?? [options.dataFile]).some(hasStateBackup)
++  ) {
+     throw new ProfileStateAuthorityBootstrapError(
+       `Legacy profile JSON is missing while its .bak.0–.bak.4 backups remain. Stop Tavro and restore a selected backup to ${options.dataFile} before reopening.`
+     )
+@@ -65,7 +69,9 @@
+     }
+     // Directory permission errors must not hide typed recovery guidance or canonical paths.
+     try {
+-      this.exportPaths = profileStateJsonExportPaths(options.dataFile)
++      this.exportPaths = (options.recoveryDataFiles ?? [options.dataFile]).flatMap((path) =>
++        profileStateJsonExportPaths(path)
++      )
+     } catch {
+       this.exportPaths = []
+     }
+@@ -83,7 +89,9 @@
+   try {
+     hasRetainedEvidence =
+       hasProfileStateAuthorityMarker(options.databaseFile) ||
+-      profileStateJsonExportPaths(options.dataFile).length > 0 ||
++      (options.recoveryDataFiles ?? [options.dataFile]).some(
++        (path) => profileStateJsonExportPaths(path).length > 0
++      ) ||
+       profileStateDatabaseBackups(options.databaseFile).length > 0
+   } catch {
+     throw new ProfileStateRecoveryRequiredError(
+--- before/src/main/persistence/profile-state/startup/profile-state-startup-recovery-dialog.ts
++++ after/src/main/persistence/profile-state/startup/profile-state-startup-recovery-dialog.ts
+@@ -1,6 +1,9 @@
+ import { statSync } from 'node:fs'
+ import type { MessageBoxOptions, MessageBoxReturnValue } from 'electron'
+-import { getActiveProfileStateLocation } from '../offline-access/profile-state-active-location'
++import {
++  getActiveProfileStateLocation,
++  resolveProfileStateReadLocation
++} from '../offline-access/profile-state-active-location'
+ import { profileStateDatabaseFiles } from '../database/profile-state-storage-classification'
+ import type { ProfileStateRepairSection } from '../recovery/profile-state-section-repair'
+ import {
+@@ -90,7 +93,7 @@
+       .filter((time) => time !== undefined)
+     const sqliteSavedAt =
+       sqliteTimes.length === 0 ? undefined : new Date(Math.max(...sqliteTimes.map(Number)))
+-    const jsonSavedAt = modifiedAt(location.dataFile)
++    const jsonSavedAt = modifiedAt(resolveProfileStateReadLocation(location, userDataPath).dataFile)
+     return {
+       ...(sqliteSavedAt === undefined ? {} : { sqliteSavedAt }),
+       ...(jsonSavedAt === undefined ? {} : { jsonSavedAt })
+--- before/src/main/startup/main-process-ready-foundation.ts
++++ after/src/main/startup/main-process-ready-foundation.ts
+@@ -13,7 +13,7 @@
+   browserManager
+ } from '../browser/guest-lifecycle/manager/browser-manager'
+ import { browserSiteDisplayController } from '../browser/site-settings/display/browser-site-display-controller'
+-import { ensureActiveTavroProfile } from '../tavro-profiles/profile-index-store'
++import { initializeActiveTavroProfile } from '../tavro-profiles/profile-index-store'
+ import { initializeTeamCapabilities } from '../tavro-profiles/cloud-auth/initialize-team-capabilities'
+ import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
+ import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+@@ -127,7 +127,7 @@
+   state.managedWslCliStartupBarrierReady = createWslCliReconciliationStartupBarrier(
+     state.managedWslCliReconciliationReady
+   )
+-  const profile = ensureActiveTavroProfile()
++  const profile = await initializeActiveTavroProfile()
+   state.activeTavroProfile = profile
+   await initializeTeamCapabilities(getProfileUserDataPath(), profile.profile)
+   // Read durable browser hosting ID before window argv stamps it or renderer and lease ownership diverge.
+--- before/src/main/tavro-profiles/profile-index-store.test.ts
++++ after/src/main/tavro-profiles/profile-index-store.test.ts
+@@ -73,8 +73,8 @@
+     }
+     writeFileSync(join(testState.dir, 'tavro-profile-index.json'), JSON.stringify(index), 'utf-8')
+ 
+-    const { ensureActiveTavroProfile } = await loadProfileIndexStore()
+-    const activeProfile = ensureActiveTavroProfile()
++    const { initializeActiveTavroProfile } = await loadProfileIndexStore()
++    const activeProfile = await initializeActiveTavroProfile()
+ 
+     expect(activeProfile.profile.id).toBe(profileId)
+     expect(activeProfile.dataFile).toBe(join(profileDirectory, 'tavro-data.json'))
+@@ -89,9 +89,8 @@
+     writeFileSync(join(profileDirectory, 'tavro-data.json'), JSON.stringify({ theme: 'light' }))
+     writeFileSync(join(profileDirectory, 'orca-data.json'), JSON.stringify({ theme: 'dark' }))
+ 
+-    const { migrateLegacyProfileStateFileNames } = await import(
+-      '../persistence/profile-state/legacy-json/profile-state-legacy-path-migration'
+-    )
++    const { migrateLegacyProfileStateFileNames } =
++      await import('../persistence/profile-state/legacy-json/profile-state-legacy-path-migration')
+ 
+     expect(() => migrateLegacyProfileStateFileNames('work-profile', testState.dir)).toThrow(
+       'exist with different contents'
+@@ -110,9 +109,8 @@
+     writeFileSync(legacyBackup, '{"theme":"light"}')
+     writeFileSync(legacyExport, '{"theme":"classic"}')
+ 
+-    const { migrateLegacyProfileStateFileNames } = await import(
+-      '../persistence/profile-state/legacy-json/profile-state-legacy-path-migration'
+-    )
++    const { migrateLegacyProfileStateFileNames } =
++      await import('../persistence/profile-state/legacy-json/profile-state-legacy-path-migration')
+     migrateLegacyProfileStateFileNames('work-profile', testState.dir)
+ 
+     expect(readJson(join(profileDirectory, 'tavro-data.json'))).toEqual({ theme: 'dark' })
+@@ -141,8 +139,8 @@
+     )
+     database.db.close()
+ 
+-    const { ensureActiveTavroProfile } = await loadProfileIndexStore()
+-    const activeProfile = ensureActiveTavroProfile()
++    const { initializeActiveTavroProfile } = await loadProfileIndexStore()
++    const activeProfile = await initializeActiveTavroProfile()
+ 
+     expect(activeProfile.stateDatabaseFile).toBe(join(profileDirectory, 'profile-state.db'))
+     expect(existsSync(activeProfile.dataFile)).toBe(false)
+@@ -156,8 +154,8 @@
+     writeFileSync(`${rootDataFile}.bak.0`, JSON.stringify({ settings: { theme: 'light' } }))
+     writeFileSync(rootExportFile, JSON.stringify({ settings: { theme: 'classic' } }))
+ 
+-    const { ensureActiveTavroProfile } = await loadProfileIndexStore()
+-    const profile = ensureActiveTavroProfile()
++    const { initializeActiveTavroProfile } = await loadProfileIndexStore()
++    const profile = await initializeActiveTavroProfile()
+ 
+     expect(readJson(profile.dataFile)).toEqual({ settings: { theme: 'dark' } })
+     expect(readFileSync(`${profile.dataFile}.bak.0`, 'utf-8')).toBe(
+@@ -178,9 +176,9 @@
+     writeFileSync(join(testState.dir, 'tavro-data.json'), JSON.stringify({ theme: 'dark' }))
+     writeFileSync(join(testState.dir, 'orca-data.json'), JSON.stringify({ theme: 'light' }))
+ 
+-    const { ensureActiveTavroProfile } = await loadProfileIndexStore()
+-
+-    expect(() => ensureActiveTavroProfile()).toThrow('exist with different contents')
++    const { initializeActiveTavroProfile } = await loadProfileIndexStore()
++
++    await expect(initializeActiveTavroProfile()).rejects.toThrow('exist with different contents')
+     expect(
+       existsSync(join(testState.dir, 'profiles', DEFAULT_LOCAL_TAVRO_PROFILE_ID, 'tavro-data.json'))
+     ).toBe(false)
+@@ -207,8 +205,8 @@
+       'utf-8'
+     )
+ 
+-    const { ensureActiveTavroProfile } = await loadProfileIndexStore()
+-    const activeProfile = ensureActiveTavroProfile()
++    const { initializeActiveTavroProfile } = await loadProfileIndexStore()
++    const activeProfile = await initializeActiveTavroProfile()
+ 
+     expect(existsSync(activeProfile.dataFile)).toBe(false)
+     expect(readFileSync(join(testState.dir, 'orca-data.json'), 'utf-8')).toContain('legacy')
+@@ -223,6 +221,44 @@
+     setActiveTavroProfile(created.profile.id)
+ 
+     expect(attempts.isCloudConnectAttemptSuperseded(attempt)).toBe(true)
++  })
++
++  it('does not import legacy state while discovering profile identity', async () => {
++    const store = await loadProfileIndexStore()
++    const rootDataFile = join(testState.dir, 'orca-data.json')
++    const legacy = '{"settings":{"theme":"legacy"}}'
++    writeFileSync(rootDataFile, legacy)
++
++    const active = store.ensureActiveTavroProfile()
++
++    expect(existsSync(active.dataFile)).toBe(false)
++    expect(existsSync(active.profileDirectory)).toBe(false)
++    expect(readFileSync(rootDataFile, 'utf8')).toBe(legacy)
++    expect(store.getTavroProfileListState().activeProfileId).toBe(active.profile.id)
++    expect(existsSync(active.profileDirectory)).toBe(false)
++
++    const initialized = await store.initializeActiveTavroProfile()
++    expect(readFileSync(initialized.dataFile, 'utf8')).toBe(legacy)
++    const nextLegacy = '{"settings":{"theme":"changed-in-older-build"}}'
++    writeFileSync(rootDataFile, nextLegacy)
++    expect(store.ensureActiveTavroProfile().profile.id).toBe(active.profile.id)
++    expect(readFileSync(initialized.dataFile, 'utf8')).toBe(legacy)
++    expect(readFileSync(rootDataFile, 'utf8')).toBe(nextLegacy)
++  })
++
++  it('rejects an active-profile switch during async preparation without overwriting the new index', async () => {
++    const store = await loadProfileIndexStore()
++    store.ensureActiveTavroProfile()
++    const preparing = store.initializeActiveTavroProfile()
++    const created = store.createLocalTavroProfile({ name: 'Next profile' })
++    store.setActiveTavroProfile(created.profile.id)
++
++    await expect(preparing).rejects.toThrow('Active profile changed during profile initialization')
++
++    expect(store.ensureActiveTavroProfile().profile.id).toBe(created.profile.id)
++    expect(readJson(join(testState.dir, 'tavro-profile-index.json'))).toMatchObject({
++      activeProfileId: created.profile.id
++    })
+   })
+ 
+   const posixIt = process.platform === 'win32' ? it.skip : it
+--- before/src/main/tavro-profiles/profile-index-store.ts
++++ after/src/main/tavro-profiles/profile-index-store.ts
+@@ -22,17 +22,11 @@
+   getTavroProfileDirectory,
+   getTavroProfileIndexPath,
+   getTavroProfileStateDatabaseFile,
+-  hasTavroProfileStateDatabase,
+   getProfileUserDataPath
+ } from './profile-storage-paths'
+-import { copyLegacyStateToProfile } from './storage/profile-legacy-state-import'
++import { prepareLegacyProfileState } from './storage/profile-legacy-state-import'
+ import { supersedeCloudConnectAttempts } from './cloud-auth/profile-cloud-connect-attempts'
+ import { observeActiveTeamProfile } from './cloud-auth/active-team-capabilities'
+-import { profileStateJsonExportPaths } from '../persistence/profile-state/legacy-json/profile-state-export-path'
+-import { hasProfileStateAuthorityMarker } from '../persistence/profile-state/database/profile-state-authority-marker'
+-import { profileStateDatabaseBackups } from '../persistence/profile-state/backup/profile-state-backup-path'
+-import { hasStateBackup } from '../persistence/profile-state/legacy-json/profile-state-legacy-backup-path'
+-import { migrateLegacyProfileStateFileNames } from '../persistence/profile-state/legacy-json/profile-state-legacy-path-migration'
+ 
+ export type ActiveTavroProfileState = {
+   index: TavroProfileIndex
+@@ -165,9 +159,10 @@
+   )
+ }
+ 
+-export function ensureActiveTavroProfile(
+-  userDataPath = getProfileUserDataPath()
+-): ActiveTavroProfileState {
++function resolveActiveProfile(userDataPath: string): {
++  active: ActiveTavroProfileState
++  shouldWriteIndex: boolean
++} {
+   const indexPath = getTavroProfileIndexPath(userDataPath)
+   let index = readExistingProfileIndex(indexPath)
+   let shouldWriteIndex = !existsSync(indexPath)
+@@ -184,40 +179,46 @@
+   }
+ 
+   const profileDirectory = getTavroProfileDirectory(activeProfile.id, userDataPath)
+-  mkdirSync(profileDirectory, { recursive: true })
+-  migrateLegacyProfileStateFileNames(activeProfile.id, userDataPath)
+-  const profileDatabaseFile = getTavroProfileStateDatabaseFile(activeProfile.id, userDataPath)
+-  const profileDataFile = getTavroProfileDataFile(activeProfile.id, userDataPath)
+-  let hasRetainedProfileStateAuthority = false
+-  try {
+-    hasRetainedProfileStateAuthority =
+-      hasProfileStateAuthorityMarker(profileDatabaseFile) ||
+-      profileStateJsonExportPaths(profileDataFile).length > 0 ||
+-      profileStateDatabaseBackups(profileDatabaseFile).length > 0 ||
+-      hasStateBackup(profileDataFile)
+-  } catch {
+-    // An unreadable profile directory must never trigger a fallback copy of legacy state.
+-    hasRetainedProfileStateAuthority = true
+-  }
+-  if (
+-    activeProfile.id === DEFAULT_LOCAL_TAVRO_PROFILE_ID &&
+-    !hasTavroProfileStateDatabase(activeProfile.id, userDataPath) &&
+-    !hasRetainedProfileStateAuthority
+-  ) {
+-    copyLegacyStateToProfile(userDataPath, activeProfile.id)
+-  }
+-
++  return {
++    active: {
++      index,
++      profile: activeProfile,
++      dataFile: getTavroProfileDataFile(activeProfile.id, userDataPath),
++      stateDatabaseFile: getTavroProfileStateDatabaseFile(activeProfile.id, userDataPath),
++      profileDirectory
++    },
++    shouldWriteIndex
++  }
++}
++
++/** Identity lookup must not import or rewrite the active profile's state. */
++export function ensureActiveTavroProfile(
++  userDataPath = getProfileUserDataPath()
++): ActiveTavroProfileState {
++  const { active, shouldWriteIndex } = resolveActiveProfile(userDataPath)
+   if (shouldWriteIndex) {
++    writeProfileIndex(getTavroProfileIndexPath(userDataPath), active.index)
++  }
++  return active
++}
++
++/** Prepare state only while startup admission or offline maintenance is held. */
++export async function initializeActiveTavroProfile(
++  userDataPath = getProfileUserDataPath()
++): Promise<ActiveTavroProfileState> {
++  const { active, shouldWriteIndex } = resolveActiveProfile(userDataPath)
++  const { profile } = active
++  await prepareLegacyProfileState(userDataPath, profile.id)
++
++  const indexPath = getTavroProfileIndexPath(userDataPath)
++  const index = readExistingProfileIndex(indexPath) ?? active.index
++  if (index.activeProfileId !== profile.id) {
++    throw new Error('Active profile changed during profile initialization. Retry startup.')
++  }
++  if (shouldWriteIndex && !existsSync(indexPath)) {
+     writeProfileIndex(indexPath, index)
+   }
+-
+-  return {
+-    index,
+-    profile: activeProfile,
+-    dataFile: profileDataFile,
+-    stateDatabaseFile: profileDatabaseFile,
+-    profileDirectory
+-  }
++  return { ...active, index, profile: getActiveProfile(index) }
+ }
+ 
+ export function isDefaultLocalTavroProfileId(profileId: string): boolean {
+--- before/src/main/tavro-profiles/storage/profile-legacy-state-import.ts
++++ after/src/main/tavro-profiles/storage/profile-legacy-state-import.ts
+@@ -1,4 +1,4 @@
+-import { existsSync } from 'node:fs'
++import { mkdir } from 'node:fs/promises'
+ import {
+   getLegacyTavroRootProfileDataFile,
+   getTavroRootProfileDataFile
+@@ -6,6 +6,8 @@
+ import {
+   getTavroProfileBrowserSessionMetaFile,
+   getTavroProfileDataFile,
++  getTavroProfileDirectory,
++  getTavroProfileStateDatabaseFile,
+   LEGACY_BACKUP_COUNT,
+   legacyBackupPath,
+   legacyBrowserSessionMetaPath,
+@@ -13,40 +15,83 @@
+ } from '../profile-storage-paths'
+ import {
+   profileStateJsonExportPath,
+-  profileStateJsonExportPaths
++  profileStateJsonExportPathsAsync
+ } from '../../persistence/profile-state/legacy-json/profile-state-export-path'
+ import {
+-  publishProfileMigrationCopy,
+-  resolveLegacyProfileStateSource,
+-  resolveLegacyRootProfileStateDataFile
++  runProfileMigration,
++  migrateLegacyProfileStateFileNamesAsync
+ } from '../../persistence/profile-state/legacy-json/profile-state-legacy-path-migration'
++import { DEFAULT_LOCAL_TAVRO_PROFILE_ID } from '../../../shared/tavro-profiles/tavro-profiles'
++import { hasProfileStateAuthorityMarkerAsync } from '../../persistence/profile-state/database/profile-state-authority-marker'
++import { profileStateDatabaseBackupsAsync } from '../../persistence/profile-state/backup/profile-state-backup-path'
++import { profileStateDatabaseFiles } from '../../persistence/profile-state/database/profile-state-storage-classification'
++import {
++  profileMigrationExists,
++  profileMigrationExports,
++  publishProfileCopy,
++  resolveProfileMigrationSource,
++  type ProfileMigrationSteps
++} from '../../persistence/profile-state/legacy-json/profile-state-migration-steps'
+ 
+-export function copyLegacyStateToProfile(userDataPath: string, profileId: string): void {
++export async function prepareLegacyProfileState(
++  userDataPath: string,
++  profileId: string
++): Promise<void> {
++  await mkdir(getTavroProfileDirectory(profileId, userDataPath), { recursive: true })
++  await migrateLegacyProfileStateFileNamesAsync(profileId, userDataPath)
++  if (profileId !== DEFAULT_LOCAL_TAVRO_PROFILE_ID) {
++    return
++  }
++  const dataFile = getTavroProfileDataFile(profileId, userDataPath)
++  const databaseFile = getTavroProfileStateDatabaseFile(profileId, userDataPath)
++  const authorityFiles = [
++    ...profileStateDatabaseFiles(databaseFile),
++    ...Array.from({ length: LEGACY_BACKUP_COUNT }, (_, index) => profileBackupPath(dataFile, index))
++  ]
++  if (
++    (await hasProfileStateAuthorityMarkerAsync(databaseFile)) ||
++    (await profileStateJsonExportPathsAsync(dataFile)).length > 0 ||
++    (await profileStateDatabaseBackupsAsync(databaseFile)).length > 0 ||
++    (
++      await Promise.all(
++        authorityFiles.map((path) => runProfileMigration(profileMigrationExists(path)))
++      )
++    ).some(Boolean)
++  ) {
++    return
++  }
++  await runProfileMigration(copyLegacyState(userDataPath, profileId))
++}
++
++function* copyLegacyState(userDataPath: string, profileId: string): ProfileMigrationSteps<void> {
+   const profileDataFile = getTavroProfileDataFile(profileId, userDataPath)
+-  const legacyRootDataFile = existsSync(profileDataFile)
++  const legacyRootDataFile = (yield* profileMigrationExists(profileDataFile))
+     ? null
+-    : resolveLegacyRootProfileStateDataFile(userDataPath)
++    : yield* resolveProfileMigrationSource(
++        getTavroRootProfileDataFile(userDataPath),
++        getLegacyTavroRootProfileDataFile(userDataPath)
++      )
+   for (const rootDataFile of [
+     getTavroRootProfileDataFile(userDataPath),
+     getLegacyTavroRootProfileDataFile(userDataPath)
+   ]) {
+-    for (const rootExport of profileStateJsonExportPaths(rootDataFile)) {
++    for (const rootExport of yield* profileMigrationExports(rootDataFile)) {
+       const match = /\.sqlite-export\.(\d+)\.json$/.exec(rootExport)
+       if (match) {
+-        publishProfileMigrationCopy(
++        yield* publishProfileCopy(
+           rootExport,
+           profileStateJsonExportPath(profileDataFile, Number(match[1]))
+         )
+       }
+     }
+   }
+-  publishProfileMigrationCopy(
++  yield* publishProfileCopy(
+     legacyBrowserSessionMetaPath(userDataPath),
+     getTavroProfileBrowserSessionMetaFile(profileId, userDataPath)
+   )
+   for (let i = 0; i < LEGACY_BACKUP_COUNT; i++) {
+-    publishProfileMigrationCopy(
+-      resolveLegacyProfileStateSource(
++    yield* publishProfileCopy(
++      yield* resolveProfileMigrationSource(
+         `${getTavroRootProfileDataFile(userDataPath)}.bak.${i}`,
+         legacyBackupPath(userDataPath, i)
+       ),
+@@ -54,6 +99,6 @@
+     )
+   }
+   if (legacyRootDataFile) {
+-    publishProfileMigrationCopy(legacyRootDataFile, profileDataFile)
++    yield* publishProfileCopy(legacyRootDataFile, profileDataFile)
+   }
+ }
+--- before/src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts
++++ after/src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts
+@@ -1,8 +1,9 @@
+ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
++import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+ import { join } from 'node:path'
+ import { tmpdir } from 'node:os'
+ import { serveProfileHasSshTargets } from './serve-profile-ssh-targets'
++import { getActiveProfileStateLocation } from '../../persistence/profile-state/offline-access/profile-state-active-location'
+ 
+ let userDataPath = ''
+ 
+@@ -31,8 +32,34 @@
+       JSON.stringify({ sshTargets: [{ id: 'host' }] })
+     )
+ 
+-    expect(() => serveProfileHasSshTargets(userDataPath)).toThrow(
+-      'exist with different contents'
++    expect(() => serveProfileHasSshTargets(userDataPath)).toThrow('exist with different contents')
++  })
++
++  it('discovers and reads an indexed legacy profile without migrating any files', () => {
++    const profileId = 'work-profile'
++    const profileDirectory = join(userDataPath, 'profiles', profileId)
++    mkdirSync(profileDirectory, { recursive: true })
++    writeFileSync(
++      join(userDataPath, 'tavro-profile-index.json'),
++      JSON.stringify({ activeProfileId: profileId, profiles: [{ id: profileId }] })
+     )
++    const legacy = join(profileDirectory, 'orca-data.json')
++    const contents = JSON.stringify({ sshTargets: [{ id: 'host' }] })
++    writeFileSync(legacy, contents)
++    writeFileSync(`${legacy}.bak.0`, 'backup')
++    writeFileSync(`${legacy}.sqlite-export.2.json`, 'retained export')
++    const entries = readdirSync(profileDirectory).sort()
++
++    expect(getActiveProfileStateLocation(userDataPath)).toEqual({
++      profileId,
++      dataFile: join(profileDirectory, 'tavro-data.json'),
++      databaseFile: join(profileDirectory, 'profile-state.db')
++    })
++    expect(readdirSync(profileDirectory).sort()).toEqual(entries)
++    expect(serveProfileHasSshTargets(userDataPath)).toBe(true)
++    expect(readdirSync(profileDirectory).sort()).toEqual(entries)
++    expect(readFileSync(legacy, 'utf8')).toBe(contents)
++    expect(readFileSync(`${legacy}.bak.0`, 'utf8')).toBe('backup')
++    expect(readFileSync(`${legacy}.sqlite-export.2.json`, 'utf8')).toBe('retained export')
+   })
+ })
+--- before/src/main/tavrod/profile-state/serve-profile-ssh-targets.ts
++++ after/src/main/tavrod/profile-state/serve-profile-ssh-targets.ts
+@@ -2,7 +2,10 @@
+ import { join } from 'node:path'
+ import { DEFAULT_LOCAL_TAVRO_PROFILE_ID } from '../../../shared/tavro-profiles/tavro-profiles'
+ import { PROFILE_STATE_DATABASE_FILE_NAME } from '../../../shared/tavro-profiles/profile-state-storage-paths'
+-import { getActiveProfileStateLocation } from '../../persistence/profile-state/offline-access/profile-state-active-location'
++import {
++  getActiveProfileStateLocation,
++  resolveProfileStateReadLocation
++} from '../../persistence/profile-state/offline-access/profile-state-active-location'
+ import { readProfileStateDomain } from '../../persistence/profile-state/documents/profile-state-domain-reader'
+ import { classifyProfileStateStorage } from '../../persistence/profile-state/database/profile-state-storage-classification'
+ import { resolveLegacyRootProfileStateDataFile } from '../../persistence/profile-state/legacy-json/profile-state-legacy-path-migration'
+@@ -10,8 +13,10 @@
+ /** Inspect SSH targets without creating, locking or migrating state owned by the next serve host. */
+ export function serveProfileHasSshTargets(userDataPath: string): boolean {
+   // Before profile indexes existed, state lived at the legacy root paths.
+-  const location =
+-    getActiveProfileStateLocation(userDataPath) ?? legacyProfileStateLocation(userDataPath)
++  const active = getActiveProfileStateLocation(userDataPath)
++  const location = active
++    ? resolveProfileStateReadLocation(active, userDataPath)
++    : legacyProfileStateLocation(userDataPath)
+   const storage = classifyProfileStateStorage(location.dataFile, location.databaseFile)
+   if (storage === 'neither') {
+     return false
+--- before/src/main/tavrod/profile-state/tavrod-profile-state-startup.ts
++++ after/src/main/tavrod/profile-state/tavrod-profile-state-startup.ts
+@@ -1,6 +1,6 @@
+ import { createProfileStateStoreForStartup } from '../../persistence/profile-state/startup/profile-state-startup-authority'
+ import type { ProfileStateStoreFactoryResult } from '../../persistence/profile-state/startup/profile-state-store-factory'
+-import { ensureActiveTavroProfile } from '../../tavro-profiles/profile-index-store'
++import { initializeActiveTavroProfile } from '../../tavro-profiles/profile-index-store'
+ import { initializeTeamCapabilities } from '../../tavro-profiles/cloud-auth/initialize-team-capabilities'
+ import { initTavroProfilePaths } from '../../tavro-profiles/profile-storage-paths'
+ import { initSshHostKeyStoreFile } from '../../ssh/host-keys/ssh-host-key-store'
+@@ -34,7 +34,7 @@
+   userDataPath: string
+ ): Promise<TavrodProfileStateStartup> {
+   initTavroProfilePaths()
+-  const profile = ensureActiveTavroProfile(userDataPath)
++  const profile = await initializeActiveTavroProfile(userDataPath)
+   await initializeTeamCapabilities(userDataPath, profile.profile)
+   // Real persistence avoids falsely empty RPCs; headless authority keeps automations owned by this host.
+   const result = await createProfileStateStoreForStartup({
+--- before/src/main/windows/windows-directory-acl.ts
++++ after/src/main/windows/windows-directory-acl.ts
+@@ -1,5 +1,6 @@
+ import {
+   loadWindowsSecurity,
++  loadWindowsSecurityAsync,
+   WINDOWS_FILE_ALL_ACCESS
+ } from '../../shared/secure-storage/windows-security-addon'
+ 
+@@ -20,7 +21,7 @@
+ 
+ /** Run the subtree grant on the thread pool. */
+ export async function grantDirAclAsync(dirPath: string): Promise<void> {
+-  const security = loadWindowsSecurity()
++  const security = await loadWindowsSecurityAsync()
+   if (!('error' in security)) {
+     await security.addon.grantAccessAsync(
+       dirPath,

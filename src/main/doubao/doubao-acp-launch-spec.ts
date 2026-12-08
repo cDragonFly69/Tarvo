@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { DOUBAO_CURRENT_MODEL } from '../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-doubao'
@@ -18,10 +18,22 @@ export const DOUBAO_LAUNCH_SPEC: AcpLaunchSpec = {
   agent: 'doubao',
   command: 'dravion-doubao-acp',
   supportedPlatforms: ['darwin'],
-  resolveCommand: () => {
+  resolveCommand: async () => {
     const app = getAppEnvironment()
     const paths = doubaoLaunchPaths(app.getAppPath(), app.isPackaged())
-    if (process.platform !== 'darwin' || !existsSync(paths.entry) || !existsSync(paths.helper)) {
+    const available =
+      process.platform === 'darwin' &&
+      (
+        await Promise.all(
+          [paths.entry, paths.helper].map((path) =>
+            access(path).then(
+              () => true,
+              () => false
+            )
+          )
+        )
+      ).every(Boolean)
+    if (!available) {
       return { command: 'dravion-doubao-acp', prefixArgs: [] }
     }
     return {

@@ -1,0 +1,78 @@
+//! Claude cross-file totals and report windows reuse the file projection's rollups.
+use crate::{
+    Projection, UsageError,
+    claude_projection_rows::{AttributedTurn, invalid},
+    claude_rollup_frames::{DailyFrame, Frame, SessionFrame},
+    claude_rollups::Rollups,
+    jsonl::read_records,
+};
+use serde::Serialize;
+use std::io::BufRead;
+
+const MAX_INPUT_BYTES: usize = 256 * 1024 * 1024;
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ClaudeAggregation {
+    sessions: Vec<SessionFrame>,
+    daily_aggregates: Vec<DailyFrame>,
+    hourly_aggregates: Vec<DailyFrame>,
+}
+
+pub fn aggregate_claude_input(
+    reader: impl BufRead,
+    projection: Projection,
+    merge: bool,
+    locale: &str,
+) -> Result<ClaudeAggregation, UsageError> {
+    let mut totals = Rollups::default();
+    let mut hourly = Rollups::default();
+    let mut input_bytes = 0usize;
+    for frame in read_records(reader, |line, bytes| {
+        input_bytes = input_bytes.saturating_add(bytes.len());
+        if input_bytes > MAX_INPUT_BYTES {
+            return Err(invalid("rollup input exceeds 256 MiB"));
+        }
+        if !bytes.ends_with(b"\n") {
+            return Err(invalid("truncated rollup frame"));
+        }
+        serde_json::from_slice::<Frame>(bytes).map_err(|error| UsageError::InvalidLine {
+            line,
+            message: error.to_string(),
+        })
+    }) {
+        match frame? {
+            Frame::Session(session) if merge => {
+                totals.merge_session(session.into())?;
+            }
+            Frame::Daily(daily) if merge => totals.merge_day(daily.into())?,
+            Frame::Turn(event, threshold, day, hour) if !merge => {
+                let mut event: AttributedTurn = event.into();
+                if threshold.is_some_and(|v| !v.is_finite() || v < 0.0) {
+                    return Err(invalid("invalid model threshold"));
+                }
+                if let Some(hour) = hour {
+                    let day = std::mem::replace(&mut event.day, hour);
+                    hourly.add_daily(&event, threshold)?;
+                    event.day = day;
+                }
+                if let Some(day) = day {
+                    event.day = day;
+                }
+                if projection == Projection::Daily {
+                    totals.add_daily(&event, threshold)?;
+                } else {
+                    totals.add(event, false, threshold)?;
+                }
+            }
+            _ => return Err(invalid("rollup frame does not match operation")),
+        }
+    }
+    totals.sort(locale)?;
+    hourly.sort(locale)?;
+    Ok(ClaudeAggregation {
+        sessions: totals.sessions.into_iter().map(Into::into).collect(),
+        daily_aggregates: totals.daily.into_iter().map(Into::into).collect(),
+        hourly_aggregates: hourly.daily.into_iter().map(Into::into).collect(),
+    })
+}

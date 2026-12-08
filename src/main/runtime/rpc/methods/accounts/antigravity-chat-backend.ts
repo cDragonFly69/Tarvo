@@ -106,7 +106,7 @@ export async function withAntigravityChatBackend(
 
 /** A running `agy acp` may keep the login it started with, so idle chats on agy stop and resume on
  *  the newly selected account at their next send; busy ones keep their turn (#43375). */
-export function restartIdleAgyChats(target: AntigravityAccountTarget): void {
+export async function restartIdleAgyChats(target: AntigravityAccountTarget): Promise<void> {
   if (target.runtime !== 'host') {
     return
   }
@@ -116,14 +116,16 @@ export function restartIdleAgyChats(target: AntigravityAccountTarget): void {
   if (!host) {
     return
   }
-  for (const id of host.loadedSessionIds()) {
-    const home =
-      host.sessionAgent(id) === 'antigravity' ? host.childAccountHome(id, true) : undefined
-    // Tavro's homes use agy's Google login too (Enterprise, the retired server's chats).
-    if (home && (isAntigravityHostAccountHome(home) || isAntigravityAgyTavroAccountHome(home))) {
-      void host.releaseIdleSession(id, true).catch((error: unknown) => {
-        console.warn('[antigravity] an idle chat kept the previous account:', error)
-      })
-    }
-  }
+  await Promise.all(
+    host.loadedSessionIds().map(async (id) => {
+      const home =
+        host.sessionAgent(id) === 'antigravity' ? host.childAccountHome(id, true) : undefined
+      // Tavro's homes use agy's Google login too (Enterprise, the retired server's chats).
+      if (home && (isAntigravityHostAccountHome(home) || isAntigravityAgyTavroAccountHome(home))) {
+        await host.releaseIdleSession(id, true).catch((error: unknown) => {
+          console.warn('[antigravity] an idle chat kept the previous account:', error)
+        })
+      }
+    })
+  )
 }

@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "date": "2026-12-08",
+  "scope": "standalone model picker mockup, synthetic accounts and quota",
+  "checks": [
+    "Gemini accounts sorted by five-hour remaining quota",
+    "three model-family entries visible",
+    "weekly ring is secondary in size",
+    "membership displayed beside account",
+    "failed accounts remain below exhausted accounts",
+    "failures have clear visible reasons and no fake zero quota",
+    "Claude view changes quota sorting",
+    "Claude / GPT shared pool is disclosed",
+    "shared GPT pool preserves corresponding quota order",
+    "account reveals model choices",
+    "selection updates composer account and model",
+    "selection closes picker and restores trigger focus",
+    "reopen retains selected account",
+    "exhausted quota remains visible with disabled model choices",
+    "Escape first closes expanded models",
+    "failure remedies expand",
+    "provider navigation changes account and model scope",
+    "Claude provider shows its own accounts and membership",
+    "dark mode uses dark surface",
+    "no overflow at content width 520",
+    "no overflow at content width 320",
+    "expanded models fit narrow screen",
+    "no browser runtime errors"
+  ],
+  "errors": [],
+  "sourcePath": "/Users/dragonfly/.codex/visualizations/2026/12/08/01a253b0-6d44-7460-927c-4e458374c73f/model-picker-quota-sketch.html"
+}

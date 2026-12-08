@@ -27,7 +27,7 @@ const zhT = ((key: string, fallback?: string, options?: Record<string, unknown>)
 }) as NonNullable<Parameters<typeof buildProviderFieldQuotaSummary>[0]['t']>
 
 describe('provider-field-quota-summary', () => {
-  it('prioritizes the matching Antigravity pool for the current model and shows the secondary pool', () => {
+  it('shows only Gemini 5h and 7d in compact English for Antigravity and keeps other pools in tooltip', () => {
     const reading: ProviderRateLimits = {
       provider: 'antigravity',
       status: 'ok',
@@ -44,8 +44,15 @@ describe('provider-field-quota-summary', () => {
           resetDescription: null
         },
         {
-          name: 'Claude and GPT models · 5h',
+          name: 'Gemini Models · Weekly',
           usedPercent: 18,
+          windowMinutes: 10080,
+          resetsAt: null,
+          resetDescription: null
+        },
+        {
+          name: 'Claude and GPT models · 5h',
+          usedPercent: 0,
           windowMinutes: 300,
           resetsAt: null,
           resetDescription: null
@@ -63,9 +70,12 @@ describe('provider-field-quota-summary', () => {
       tone: 'healthy',
       headerBadge: '剩 63%',
       progressPercent: 63,
-      leftLabel: 'Gemini 5小时 63%',
-      rightLabel: 'Claude 82%',
-      tooltipLines: ['Gemini 5小时 63%', 'Claude/GPT 5小时 82%']
+      primaryDuration: '5h',
+      secondaryDuration: '7d',
+      secondaryPercent: 82,
+      leftLabel: '5h 63%',
+      rightLabel: '7d 82%',
+      tooltipLines: ['Gemini 5小时 63% · Gemini 每周 82%', 'Claude/GPT 5小时 100%']
     })
 
     const claudeSummary = buildProviderFieldQuotaSummary({
@@ -74,16 +84,10 @@ describe('provider-field-quota-summary', () => {
       currentModel: 'claude-sonnet-5',
       t: zhT
     })
-    expect(claudeSummary).toMatchObject({
-      tone: 'healthy',
-      headerBadge: '剩 82%',
-      progressPercent: 82,
-      leftLabel: 'Claude 5小时 82%',
-      rightLabel: 'Gemini 63%'
-    })
+    expect(claudeSummary).toEqual(geminiSummary)
   })
 
-  it('switches to warning/critical tone and surfaces reset countdown when primary quota is low', () => {
+  it('uses compact English 5h/7d labels for Codex/Claude and keeps reset countdown in tooltip', () => {
     const now = 1_700_000_000_000
     const reading: ProviderRateLimits = {
       provider: 'codex',
@@ -104,7 +108,8 @@ describe('provider-field-quota-summary', () => {
       error: null
     }
 
-    expect(formatQuotaResetCountdown(now + 100 * 60_000, now, zhT)).toBe('1h40m重置')
+    expect(formatQuotaResetCountdown(now + 100 * 60_000, now, zhT)).toBe('1h40min重置')
+    expect(formatQuotaResetCountdown(now + 5 * 60_000, now, zhT)).toBe('5min重置')
 
     const summary = buildProviderFieldQuotaSummary({
       app: 'codex',
@@ -113,12 +118,53 @@ describe('provider-field-quota-summary', () => {
       t: zhT
     })
     expect(summary).toEqual({
-      tone: 'warning',
+      tone: 'critical',
       headerBadge: '仅剩 12%',
       progressPercent: 12,
-      leftLabel: '5小时 12%',
-      rightLabel: '1h40m重置',
-      tooltipLines: ['5小时 12% · 每周 74%', '1h40m重置']
+      primaryDuration: '5h',
+      secondaryDuration: '7d',
+      secondaryPercent: 74,
+      leftLabel: '5h 12%',
+      rightLabel: '7d 74%',
+      tooltipLines: ['5小时 12% · 每周 74%', '1h40min重置']
+    })
+  })
+
+  it('distinguishes 0% depleted grey from refresh-failed -- grey dashed state', () => {
+    const depletedSummary = buildProviderFieldQuotaSummary({
+      app: 'codex',
+      reading: {
+        provider: 'codex',
+        status: 'ok',
+        session: { usedPercent: 100, windowMinutes: 300, resetsAt: null, resetDescription: null },
+        weekly: { usedPercent: 60, windowMinutes: 10080, resetsAt: null, resetDescription: null },
+        updatedAt: 1,
+        error: null
+      },
+      t: zhT
+    })
+    expect(depletedSummary?.tone).toBe('depleted')
+    expect(depletedSummary?.headerBadge).toBe('仅剩 0%')
+
+    const failedSummary = buildProviderFieldQuotaSummary({
+      app: 'codex',
+      reading: {
+        provider: 'codex',
+        status: 'error',
+        session: null,
+        weekly: null,
+        updatedAt: 1,
+        error: 'Network timeout'
+      },
+      t: zhT
+    })
+    expect(failedSummary).toEqual({
+      tone: 'failed',
+      headerBadge: '--',
+      progressPercent: null,
+      leftLabel: '5h --',
+      rightLabel: '7d --',
+      tooltipLines: ['Network timeout']
     })
   })
 

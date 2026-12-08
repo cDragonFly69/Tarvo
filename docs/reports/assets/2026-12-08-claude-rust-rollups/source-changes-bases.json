@@ -1,0 +1,106 @@
+{
+  "native/tavro-rust/crates/tavro-usage/src/claude_aggregation.rs": {
+    "source": "new file",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native/tavro-rust/crates/tavro-usage/src/claude_rollup_frames.rs": {
+    "source": "new file",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native/tavro-rust/crates/tavro-usage/src/claude_rollups.rs": {
+    "source": "frozen pre-change 2.5b.1 source",
+    "sha256": "fb04e042e5db14682883e24dfb86a6654eb0cc5b1b0adf41577e68c8c52aa449"
+  },
+  "native/tavro-rust/crates/tavro-usage/src/lib.rs": {
+    "source": "frozen pre-change 2.5b.1 source",
+    "sha256": "6a5ce94ee46f98141de54023547d2b210a1f5fcd8c4e07481b9dc66adb110725"
+  },
+  "native/tavro-rust/crates/tavro-usage/tests/claude_rollups.rs": {
+    "source": "new file",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native/tavro-rust/crates/tavro-usage/tests/fixtures/claude-rollups.json": {
+    "source": "new file",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native/tavro-rust/crates/tavro-cli/src/main.rs": {
+    "source": "Git HEAD (includes preceding uncommitted stage changes where applicable)",
+    "sha256": "8687c6e09e8215b840b9964e85042ab2c2fe49190a0e31329d38577635e3a7db"
+  },
+  "src/main/claude-usage/usage-aggregation.ts": {
+    "source": "frozen pre-change 2.5b.1 source",
+    "sha256": "5f215d768b27fc7589a6734a7d8edbc368c5938b1667402a7f7cfd735fa8bb69"
+  },
+  "src/main/claude-usage/rust-claude-rollups.ts": {
+    "source": "new file",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "src/main/claude-usage/rust-claude-rollup-output.ts": {
+    "source": "new file",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "src/main/claude-usage/claude-rollup-frames.ts": {
+    "source": "new file",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "src/main/claude-usage/rust-claude-projection-output.ts": {
+    "source": "frozen pre-change 2.5b.1 source",
+    "sha256": "8ecd56bf8c30ee4ed6a7db1b68fd0ca0b2cf88d7893c8741b114b99e8c9fbc7c"
+  },
+  "src/main/claude-usage/persisted-projection-validation.ts": {
+    "source": "frozen pre-change 2.5b.1 source",
+    "sha256": "2499cfe50dd642606248535ea7812c5b9399953d60b8620bd198286475d1669a"
+  },
+  "src/main/claude-usage/scanner.ts": {
+    "source": "frozen pre-change 2.5b.1 source",
+    "sha256": "2af6b279175ab2f710d470bea06ad90fe22a434be6f0a9e783aa18759a3f427c"
+  },
+  "src/main/claude-usage/claude-usage-scope-filters.ts": {
+    "source": "frozen pre-change 2.5b.1 source",
+    "sha256": "779283dfd7389efef7afe5efc6f2e0440b6023250b2f308869976a0ffacce39d"
+  },
+  "src/main/claude-usage/claude-usage-report-aggregation.ts": {
+    "source": "frozen pre-change 2.5b.1 source",
+    "sha256": "daaec97fe8e968eb63bb37742655ca6fcc5110505cbdc869e876759df6293210"
+  },
+  "src/main/claude-usage/claude-usage-session-rows.ts": {
+    "source": "frozen pre-change 2.5b.1 source",
+    "sha256": "9997973da08f75ee9758d2cc682a5e8d3573c926dcd5895ad63563879fb7be4d"
+  },
+  "src/main/claude-usage/store.ts": {
+    "source": "frozen pre-change 2.5b.1 source",
+    "sha256": "50b763bfb48cb3b6d200c787daeb60878eb1b0f031e4a9edd1a56a3dde889ad1"
+  },
+  "src/main/claude-usage/claude-rust-rollups.test.ts": {
+    "source": "new file",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "src/main/usage/reporting/range-query/usage-event-window.ts": {
+    "source": "frozen pre-change 2.5b.1 source",
+    "sha256": "b5ce1f8397fec53b6f88b5b382bed8ec3704ca44a7eced44a8aab6d837baef5d"
+  },
+  "src/main/usage/reporting/range-query/usage-snapshot-cache.ts": {
+    "source": "Git HEAD (includes preceding uncommitted stage changes where applicable)",
+    "sha256": "874494b926c98c2f6930740aacffb6ed725d7344e50ffd0f359c3a524d79544d"
+  },
+  "src/main/usage/reporting/range-query/usage-snapshot-cache.test.ts": {
+    "source": "Git HEAD (includes preceding uncommitted stage changes where applicable)",
+    "sha256": "1f242a0c10ef454f5d83e456df725688eac8fdb3bd986de81007392984058690"
+  },
+  "src/main/usage/reporting/range-query/usage-window-accounting.test.ts": {
+    "source": "Git HEAD (includes preceding uncommitted stage changes where applicable)",
+    "sha256": "268663b43d906c57ad63d89f8009a6e90bd4af67d8f30908a9d3f11660567b53"
+  },
+  "config/scripts/performance/rust-runtime/claude-rollup-bundle.mjs": {
+    "source": "new file",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "config/scripts/performance/rust-runtime/claude-rollup-benchmark.mjs": {
+    "source": "new file",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "config/scripts/performance/rust-runtime/capture-claude-rollup-fixtures.mjs": {
+    "source": "new file",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

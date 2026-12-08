@@ -1,0 +1,3 @@
+docs/reports/assets/2026-12-08-rust-knowledge-compatibility/secondary-generated-scope-check.mjs:34:21: error eslint(curly): Expected { after 'if' condition. help: Replace `throw result.error` with `{throw result.error}`.
+config/scripts/preflight/changed-checks/check-changed-code-quality.mjs:671:2: error eslint(max-lines): File has too many lines (606). help: Maximum allowed is 600.
+config/scripts/preflight/changed-checks/check-changed-code-quality.mjs:550:6: warning unicorn(prefer-array-flat-map): Prefer a single `.flatMap(…)` over `.filter(…).flatMap(…)`. help: Replace `.filter(…).flatMap(…)` with a single `.flatMap(…)`.

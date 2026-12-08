@@ -1,0 +1,1 @@
+src/cli/agents/agent-hooks.ts:157:10: error typescript(no-unnecessary-boolean-literal-compare): This expression unnecessarily compares a boolean value to a boolean instead of negating it.

@@ -307,3 +307,10 @@ export function selectRingRotationAccounts(
   })
   return inUse.length > 1 ? inUse : [active]
 }
+
+export {
+  countAvailableQuotaAccounts,
+  hasAnySettledQuotaAccount,
+  hasSettledQuotaAccountReading,
+  isQuotaAccountAvailable
+} from './provider-quota-account-availability'

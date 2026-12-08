@@ -1,0 +1,2 @@
+$ node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-helper-ratchet.mjs --prune
+main-blocking-helper baseline pruned to 5770.

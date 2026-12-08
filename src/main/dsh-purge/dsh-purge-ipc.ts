@@ -49,11 +49,11 @@ async function gate(settings: GlobalSettings): Promise<GateOpen | GateClosed> {
   const aiBase = await resolveAiBase(settings)
   let bundle: string
   try {
-    bundle = assertHarnessBundle(aiBase)
+    bundle = await assertHarnessBundle(aiBase)
   } catch {
     return { allowed: false, code: 'not_dsh_session', message: '宿主不是 DeepSeek Harness。' }
   }
-  const pkgRoot = resolvePkgRoot(settings)
+  const pkgRoot = await resolvePkgRoot(settings)
   if (!pkgRoot) {
     return { allowed: false, code: 'cli_failed', message: '未找到 dsh-purge 包根。' }
   }

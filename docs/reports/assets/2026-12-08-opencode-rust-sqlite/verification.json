@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-08",
+  "branch": "tavro-main",
+  "baseCommit": "4a2272d478fb2c17203dcc7d359fdafb8f7e33ea",
+  "scope": "RUST-03 2.4 OpenCode SQLite raw usage read, deduplication, snapshot and aggregation; full application refactor incomplete",
+  "rustTests": {
+    "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 cargo test --manifest-path native/tavro-rust/Cargo.toml --workspace --locked --offline",
+    "exitCode": 0,
+    "passed": 28,
+    "log": "rust-tests-final.txt",
+    "compiledSeparately": "rust-compile-final.txt"
+  },
+  "nodeTests": {
+    "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/opencode-usage/opencode-rust-sqlite.test.ts src/main/opencode-usage/rolling-message-usage.test.ts src/main/usage/rollups/rust-usage-aggregation.test.ts src/main/usage/rollups/rust-usage-lifecycle.test.ts src/main/codex-usage/codex-rust-resume.test.ts src/main/muse-usage/muse-rust-records.test.ts src/main/muse-usage/scanner-deduplication.test.ts --maxWorkers=2",
+    "exitCode": 0,
+    "passed": 23,
+    "files": 7,
+    "log": "node-tests-final.txt"
+  },
+  "clippy": {
+    "command": "timeout 900 cargo clippy --manifest-path native/tavro-rust/Cargo.toml --workspace --all-targets --locked --offline -- -D warnings",
+    "exitCode": 0,
+    "log": "clippy-final.txt"
+  },
+  "build": {
+    "command": "timeout 900 pnpm build:rust-runtime",
+    "exitCode": 0,
+    "log": "build-final.txt",
+    "runtimeSha256": "e3872ec2cd00ce24760f72ec2ca6a941d34804a0056a3d1a91d2159297ac755a"
+  },
+  "gate": {
+    "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1",
+    "status": "failed",
+    "log": "gate-completion.txt",
+    "exitCode": 1,
+    "failed": 25,
+    "total": 42,
+    "typecheckPassed": true,
+    "ownDiagnosticsFixed": true,
+    "selectedTestsPassed": 82,
+    "selectedTestsFailed": 1,
+    "previousLog": "gate-final.txt",
+    "remaining": "Other UI/report changes, legacy path ratchets, import/localization rules; Gemini protocol listen EPERM"
+  },
+  "benchmarks": {
+    "initialDatabase": "benchmark-final.json",
+    "finalDatabase": "benchmark-verified.json",
+    "finalCoreRegression": "core-regression-specialized.json",
+    "coreBaselineCommit": "4a2272d478fb2c17203dcc7d359fdafb8f7e33ea",
+    "coreBaselineBuildCommand": "CARGO_TARGET_DIR=/private/tmp/tavro-opencode-core-baseline-e9pzur_d/target timeout 900 cargo build --manifest-path /private/tmp/tavro-opencode-core-baseline-e9pzur_d/native/tavro-rust/Cargo.toml --release --locked --offline",
+    "coreBaselineBuildLog": "core-baseline-build.txt",
+    "coreIncludesEarlierStageChanges": true,
+    "noUniversalSpeedupClaim": true,
+    "nodeRssOnly": true,
+    "exitCode": 0,
+    "samplesPerRun": 48,
+    "databaseFullOutputEquivalent": true,
+    "coreFullOutputEquivalent": true,
+    "typeOnlyFixEvidence": "type-only-fix.json"
+  },
+  "intentionalBoundaryChanges": [
+    "one explicit SQLite read transaction",
+    "8 MiB raw row and 16 MiB parsed event maximum",
+    "single-column metadata no longer emits invalid COALESCE"
+  ],
+  "sourceHashes": {
+    "native/tavro-rust/crates/tavro-usage/src/aggregation.rs": "c6bdcf02894f1cd55b6228ddd4807d7c2ef2325d10f0d902a9f44c245aee154a",
+    "native/tavro-rust/crates/tavro-usage/src/codex_delta.rs": "cad909cbb91ce02607c76c97b597fa83fa5628a7009e1a8c4bca448fc67d14aa",
+    "native/tavro-rust/crates/tavro-usage/src/codex_json.rs": "f23f9c613e08f0faedb7b4b87b184e303581931530d73520cbd9f0fab1f0c072",
+    "native/tavro-rust/crates/tavro-usage/src/codex_record.rs": "71002c127e6ba48bcb2d597f413496529dfb865cb0ac00e5521f59efa73108bc",
+    "native/tavro-rust/crates/tavro-usage/src/event.rs": "e963d9bfe4e9b383b67f941b3211a2b77545199cb169132ad582e82dd424a935",
+    "native/tavro-rust/crates/tavro-usage/src/jsonl.rs": "cd34c9300784e51b6f02241f6d35f2261cfbe6bd48c2d27483a397896112fb56",
+    "native/tavro-rust/crates/tavro-usage/src/lib.rs": "a00e9f4914a7b521236cd1ab25e7d3b404a253576d53eea441ef6ade80a97594",
+    "native/tavro-rust/crates/tavro-usage/src/metric.rs": "95a4d6de0d273da4f0389af08cd6d4dfb6490503ca710ca4b8be5c069e0f0180",
+    "native/tavro-rust/crates/tavro-usage/src/muse_record.rs": "6fe53b32a9207ac6f1fdd152f141631b3e8d0a0a22bdf64270646ea2252e6882",
+    "native/tavro-rust/crates/tavro-usage/src/opencode_record.rs": "3002f220e571909118ac2b07af008a2e685474c9571418b6f1a70ecdde829090",
+    "native/tavro-rust/crates/tavro-usage/src/opencode_schema.rs": "80ff6548ca367c0eb6e31d70c496fcfc743188ef644d97a7190954f1fc3a03c0",
+    "native/tavro-rust/crates/tavro-usage/src/opencode_sqlite.rs": "d69ed9925755cbd309c0541c3aa094531f3dbbcacabb72bad60c227b4025f728",
+    "native/tavro-rust/crates/tavro-usage/src/provider_record.rs": "4a852fa64419f7cc66e95e9992898fb164c3fa5057b9bb5a229787860dd16fa7",
+    "native/tavro-rust/crates/tavro-usage/src/raw_record_input.rs": "a320a9b743586d2e47f754d7ec7d2326c3a4a2ce240b8ffa93984f148ac09dd5",
+    "native/tavro-rust/crates/tavro-usage/src/usage_timestamp.rs": "004647278dcde3a86a613869aa4016ae05ff0f1e3ca33788a82ffb3c0c84e4bb",
+    "native/tavro-rust/Cargo.toml": "f82ee679205f6718fe5120317708320d7357126718d483c50e907a5c3153c0b2",
+    "native/tavro-rust/Cargo.lock": "05b049a3d1f7be0633fab87decc486df923eddf47ca5f172ddbb058296244869",
+    "native/tavro-rust/crates/tavro-usage/Cargo.toml": "1ee425e4b4fb3340203b2a4ff3d4ba7e2f1ed1036dd59cbfe168235188aa7006",
+    "native/tavro-rust/crates/tavro-cli/src/main.rs": "64dcfad72f17bbb8bd5d5470c1aaa7bed1452b7adc946efcc5e788314614d8b8",
+    "native/tavro-rust/crates/tavro-usage/tests/opencode_sqlite.rs": "5b8d0256c1d0723da902596c2fc43a6142f210c4ccdd79434f1315148aca8940",
+    "native/tavro-rust/crates/tavro-usage/tests/fixtures/opencode-sqlite.json": "be795da5d81e7056e70483d4715d08b64304c108041fc90d262101a5055b29a3",
+    "src/main/opencode-usage/scanner.ts": "05ce214d677980d9e942fd8a6f23d36d88458577ee009bc1958801956ab2e03a",
+    "src/main/opencode-usage/rust-opencode-database.ts": "5ae28d0c8809b79fac17cae79558b7157920a6e71f630ef65767e7014815c2b7",
+    "src/main/opencode-usage/opencode-rust-sqlite.test.ts": "975f0e61e2e1980d000c2039c151fe2bba1f42088c35526eba4b071bc75a2eed",
+    "src/main/usage/rollups/rust-usage-aggregation.ts": "c52077ebe0bf8ab3a84f62da3c659b0c1f48c0733a10f577195a72acd5cc6330",
+    "src/main/usage/rollups/rust-usage-frames.ts": "e1aacee2f89a99591c2c874a57c26ce18b68e20a44ac2c63b6df16154b8bd6ac",
+    "config/scripts/performance/rust-runtime/opencode-sqlite-benchmark.mjs": "851a759ef2092d8dd4bd8c804b0dbdbffed0dea46771b9829977fbf983117208",
+    "config/scripts/performance/rust-runtime/opencode-sqlite-bundle.mjs": "54d178260b1e12dff524697690f6582b686df8dbb47de7011819d0fcd4c04388",
+    "config/scripts/performance/rust-runtime/capture-opencode-sqlite-fixtures.mjs": "dc340c1cda6e608f9fa686c1b2dcaf3f0a173b780d8b518ec5f577230655cdd0",
+    "config/scripts/performance/rust-runtime/rust-usage-pipe-benchmark.mjs": "7787b4ece72546006f1084e159cd1c2367a672e6cbab36d1bbfe6076c90fca89"
+  },
+  "baselineHashes": {
+    "opencode-usage-row-parsing.ts.txt": "5caec7b7243fa2bd60ac130df937fc4136457d4929f37efc7ade5fdbf9cae03d",
+    "opencode-usage-row-queries.ts.txt": "f65a19403f8e2c03dc8d245744950828a090f0a5b6857b21f90fd8cc70f3b33e",
+    "opencode-usage-worktree-attribution.ts.txt": "6cc399d95681bbe917937250ef3def010129fc3e2d6f7081625e72ab75c048e8",
+    "scanner.ts.txt": "5f134484b9dee22c545dc5042174932b2e8ac582ce958113e9585cc8c792cfc6",
+    "schema-helpers.ts.txt": "49e648ed72503e654166160be395df4bf969e7ca683d1a254b328f0d87f06a07"
+  },
+  "committed": false,
+  "pushed": false,
+  "installed": false,
+  "newChats": 0
+}

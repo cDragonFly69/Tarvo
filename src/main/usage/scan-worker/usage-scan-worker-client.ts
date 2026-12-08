@@ -57,6 +57,19 @@ export class UsageScanWorkerClient {
     return this.dispatch(body)
   }
 
+  async antigravity(userDataPath: string, directories?: readonly string[]) {
+    const value = await this.dispatch({
+      operation: 'antigravityScan',
+      providerId: 'antigravity',
+      userDataPath,
+      directories
+    })
+    if (value.operation !== 'antigravityScan') {
+      throw new Error('Usage scan worker answered a different operation.')
+    }
+    return { journalEntries: value.journalEntries, externalEntries: value.externalEntries }
+  }
+
   /** Split a cache that still carries its per-source records, so main parses only the report. */
   async splitCacheFile(request: UsageCacheSplitRequest): Promise<UsageCacheSplitResult> {
     const value = await this.dispatch({ operation: 'splitCacheFile', ...request })

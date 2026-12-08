@@ -1,0 +1,1 @@
+Extracted 25246 keys; 1129 dynamic defaults are report-only, 938 existing English entries are not statically referenced (0 named nowhere in source), and 0 inline defaults differ from en.json.

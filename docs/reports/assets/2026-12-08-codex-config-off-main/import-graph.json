@@ -1,0 +1,84 @@
+{
+  "src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts": {
+    "mainReachable": true,
+    "helpers": 5,
+    "reaches": [
+      "canonicalizeIfPresent (realpathSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts)",
+      "evaluate (statSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts)",
+      "readHostCodexManagedHomeMarker (lstatSync in src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.ts)"
+    ],
+    "syncFs": 6
+  },
+  "src/main/codex/configuration/settings/codex-config-runtime-owned-values.ts": {
+    "mainReachable": false,
+    "helpers": 0,
+    "reaches": [],
+    "syncFs": 0
+  },
+  "src/main/codex/configuration/settings/codex-config-mirror.ts": {
+    "mainReachable": false,
+    "helpers": 0,
+    "reaches": [],
+    "syncFs": 0
+  },
+  "src/main/codex/configuration/settings/config-settings-promotion.ts": {
+    "mainReachable": false,
+    "helpers": 0,
+    "reaches": [],
+    "syncFs": 0
+  },
+  "src/main/codex/configuration/settings/codex-config-mirror-off-main.ts": {
+    "mainReachable": true,
+    "helpers": 0,
+    "reaches": [],
+    "syncFs": 0
+  },
+  "src/main/antigravity-usage/store.ts": {
+    "mainReachable": true,
+    "helpers": 0,
+    "reaches": [],
+    "syncFs": 0
+  },
+  "src/main/usage/scan-worker/usage-scan-worker-spawn.ts": {
+    "mainReachable": true,
+    "helpers": 0,
+    "reaches": [],
+    "syncFs": 0
+  },
+  "src/main/codex/configuration/settings/codex-config-guest-carry-forward.ts": {
+    "mainReachable": false,
+    "helpers": 0,
+    "reaches": [],
+    "syncFs": 0
+  },
+  "src/main/codex/configuration/settings/codex-config-mirror-merge.ts": {
+    "mainReachable": false,
+    "helpers": 0,
+    "reaches": [],
+    "syncFs": 0
+  },
+  "src/main/codex/configuration/settings/codex-config-mirror-source.ts": {
+    "mainReachable": false,
+    "helpers": 0,
+    "reaches": [],
+    "syncFs": 0
+  },
+  "src/main/codex/configuration/settings/codex-config-path-reference-rewrite.ts": {
+    "mainReachable": false,
+    "helpers": 0,
+    "reaches": [],
+    "syncFs": 0
+  },
+  "src/main/codex/configuration/settings/codex-native-source-check.ts": {
+    "mainReachable": false,
+    "helpers": 0,
+    "reaches": [],
+    "syncFs": 0
+  },
+  "src/main/codex/configuration/toml/config-toml-runtime-owned-sections.ts": {
+    "mainReachable": false,
+    "helpers": 0,
+    "reaches": [],
+    "syncFs": 0
+  }
+}

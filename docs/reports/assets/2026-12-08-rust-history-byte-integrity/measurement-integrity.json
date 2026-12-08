@@ -1,0 +1,24 @@
+{
+  "changedBenchmarkInputs": [
+    "src/main/native-chat/transcript-streaming/transcript-stream-lines.ts"
+  ],
+  "runtimeSha256": "83328a3eb249a42b5306d98c5575f0cd6683eb8b1fbf8804e526c7a8291885f4",
+  "verifiedOutputs": [
+    {
+      "scenario": "active-branch",
+      "samples": 16,
+      "outputSha256": "50336786ca785c828efc0d1d13a7ef8afc7cfbbe74d825d1b94075332453fbd7"
+    },
+    {
+      "scenario": "compacted-branch",
+      "samples": 16,
+      "outputSha256": "496bddfdc2fc8837a6a681abff64f34efd3e5e00b03cbbd9c3d8414c42820b04"
+    },
+    {
+      "scenario": "large-message-bodies",
+      "samples": 16,
+      "outputSha256": "445630bc209418d89346a797f2bc451b3999a8ca532a4bf46bc7454f47e827fe"
+    }
+  ],
+  "scope": "Only framer differs; runtime and remaining bundled sources match. Node parent RSS only."
+}

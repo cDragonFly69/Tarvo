@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { callAntigravityAccounts } from '@/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client'
+import { trackAntigravityAccountSwitch } from './antigravity-account-switch-gate'
 import { forgetHostModelCatalogSnapshots } from '@/runtime/native-chat/model-catalogs/host-model-catalog-snapshots'
 import { readModelMenuCatalog } from '@/runtime/native-chat/model-catalogs/model-menu-catalog-read'
 import type { AntigravityAccountState } from '../../../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
@@ -12,7 +13,7 @@ import type {
   CcSwitchProvider
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 
-export type ModelRouteClientApp = CcSwitchApp | 'antigravity'
+export type ModelRouteClientApp = CcSwitchApp | 'antigravity' | 'dsh'
 
 export const ANTIGRAVITY_ACCOUNT_PREFIX = 'antigravity-account:'
 
@@ -45,6 +46,7 @@ export function buildAntigravityProviders(state: AntigravityAccountState | null)
     id: `${ANTIGRAVITY_ACCOUNT_PREFIX}${account.id}`,
     name: account.email?.trim() || account.subject?.trim() || 'Google Account',
     ...(account.avatarUrl !== undefined ? { avatarUrl: account.avatarUrl } : {}),
+    ...(account.planType !== undefined ? { planType: account.planType } : {}),
     current: account.id === activeId,
     authentication: 'official',
     subscription: true,
@@ -56,6 +58,7 @@ export function buildAntigravityProviders(state: AntigravityAccountState | null)
       id: `${ANTIGRAVITY_ACCOUNT_PREFIX}current`,
       name: current.email?.trim() || current.subject?.trim() || 'Google Account',
       ...(current.avatarUrl !== undefined ? { avatarUrl: current.avatarUrl } : {}),
+      ...(current.planType !== undefined ? { planType: current.planType } : {}),
       current: true,
       authentication: 'official',
       subscription: true,
@@ -81,13 +84,18 @@ export function useAntigravityProviderSources(enabled: boolean) {
   const [models, setModels] = useState<AgentSessionModelOption[]>([])
   const [modelsLoading, setModelsLoading] = useState(false)
   const [modelsError, setModelsError] = useState<CcSwitchCatalogError | null>(null)
-  const [revision, setRevision] = useState(0)
+  const [accountsRevision, setAccountsRevision] = useState(0)
+  const [modelsRevision, setModelsRevision] = useState(0)
   const hasStateRef = useRef(false)
   const hasModelsRef = useRef(false)
+  const selectRevisionRef = useRef(0)
 
-  const refresh = useCallback(() => {
-    forgetHostModelCatalogSnapshots({ kind: 'local' }, ['antigravity'])
-    setRevision((value) => value + 1)
+  const refresh = useCallback((forceModels = true) => {
+    setAccountsRevision((value) => value + 1)
+    if (forceModels) {
+      forgetHostModelCatalogSnapshots({ kind: 'local' }, ['antigravity'])
+      setModelsRevision((value) => value + 1)
+    }
   }, [])
 
   useEffect(() => {
@@ -95,12 +103,8 @@ export function useAntigravityProviderSources(enabled: boolean) {
       return
     }
     let disposed = false
-    const controller = new AbortController()
     if (!hasStateRef.current) {
       setLoading(true)
-    }
-    if (!hasModelsRef.current) {
-      setModelsLoading(true)
     }
     void callAntigravityAccounts({ kind: 'local' }, { runtime: 'host' }, 'List')
       .then((next) => {
@@ -120,6 +124,20 @@ export function useAntigravityProviderSources(enabled: boolean) {
           setLoading(false)
         }
       })
+    return () => {
+      disposed = true
+    }
+  }, [enabled, accountsRevision])
+
+  useEffect(() => {
+    if (!enabled) {
+      return
+    }
+    let disposed = false
+    const controller = new AbortController()
+    if (!hasModelsRef.current) {
+      setModelsLoading(true)
+    }
     void readModelMenuCatalog(
       { target: { kind: 'local' }, agent: 'antigravity' },
       true,
@@ -150,23 +168,60 @@ export function useAntigravityProviderSources(enabled: boolean) {
       disposed = true
       controller.abort()
     }
-  }, [enabled, revision])
+  }, [enabled, modelsRevision])
 
   const selectAccount = useCallback(async (providerId?: string) => {
     const accountId = antigravityAccountIdFromProviderId(providerId)
     if (!accountId) {
       return
     }
-    const next = await callAntigravityAccounts(
-      { kind: 'local' },
-      { runtime: 'host' },
-      'Select',
-      accountId
-    )
-    setState(next)
+    const requestRevision = ++selectRevisionRef.current
+    let previousState: AntigravityAccountState | null = null
+    setState((current) => {
+      previousState = current
+      if (!current) {
+        return current
+      }
+      const targetAccount = current.accounts.find((entry) => entry.id === accountId)
+      return {
+        ...current,
+        selectedAccountId: accountId,
+        activeAccountId: accountId,
+        ...(targetAccount
+          ? {
+              currentAccount: {
+                email: targetAccount.email,
+                subject: targetAccount.subject,
+                avatarUrl: targetAccount.avatarUrl,
+                authMethod: targetAccount.authMethod,
+                identityKnown: Boolean(targetAccount.email || targetAccount.subject)
+              }
+            }
+          : {})
+      }
+    })
     setError(null)
-    forgetHostModelCatalogSnapshots({ kind: 'local' }, ['antigravity'])
-    setRevision((value) => value + 1)
+    try {
+      const next = await trackAntigravityAccountSwitch(
+        callAntigravityAccounts({ kind: 'local' }, { runtime: 'host' }, 'Select', accountId)
+      )
+      if (requestRevision !== selectRevisionRef.current) {
+        return
+      }
+      setState(next)
+      setError(null)
+      forgetHostModelCatalogSnapshots({ kind: 'local' }, ['antigravity'])
+      setModelsRevision((value) => value + 1)
+    } catch (cause: unknown) {
+      if (requestRevision !== selectRevisionRef.current) {
+        return
+      }
+      if (previousState) {
+        setState(previousState)
+      }
+      setError(cause instanceof Error ? cause.message : String(cause))
+      throw cause
+    }
   }, [])
 
   /**

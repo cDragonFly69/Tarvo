@@ -1,10 +1,17 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import Database from '../sqlite/sync-database'
 import { AntigravityUsageStore } from './store'
 import { AntigravityJournalUsageScan } from './journal-usage-scan'
+import { build } from 'esbuild'
+import { resolve } from 'node:path'
+import { spawnWorkerThread } from '../worker-threads/worker-thread-spawn'
+import { UsageScanWorkerClient } from '../usage/scan-worker/usage-scan-worker-client'
+
+const COMPLETED_AT = Date.parse('2026-12-07T12:00:00.000Z')
+const UNTIL_TIME = '2026-12-08T00:00:00.000Z'
 
 function createJournalTables(db: Database.Database) {
   db.exec(`CREATE TABLE agent_session_records(session_id TEXT, record_json TEXT);
@@ -22,7 +29,7 @@ it('projects latest durable turn revisions once and keeps missing accounting nul
     JSON.stringify({ provider: 'antigravity' })
   )
   const add = db.prepare('INSERT INTO journal_items VALUES (?, ?, ?, ?, ?, ?)')
-  const body = { kind: 'turn', state: 'completed', completedAt: Date.now() }
+  const body = { kind: 'turn', state: 'completed', completedAt: COMPLETED_AT }
   const tokens = {
     inputTokens: 100,
     cacheReadInputTokens: 20,
@@ -56,16 +63,32 @@ it('projects latest durable turn revisions once and keeps missing accounting nul
     JSON.stringify({ body: { ...body, contextUsage: { used: { tokens: 999999 } } } })
   )
   db.close()
-  const store = new AntigravityUsageStore({
-    userDataPath: directory,
-    signal: new AbortController().signal,
-    readCatalog: async () => ({ repoIds: [], worktreesByRepo: [] }),
-    claudeProfileDirs: async () => [],
-    telemetry: { isEnabled: async () => false, capture: async () => false }
+  const entry = join(directory, 'usage-scan-worker.cjs')
+  await build({
+    entryPoints: [resolve('src/main/usage/scan-worker/usage-scan-worker-entry.ts')],
+    outfile: entry,
+    bundle: true,
+    platform: 'node',
+    format: 'cjs',
+    logLevel: 'silent'
   })
+  const client = new UsageScanWorkerClient({
+    workerFactory: () => spawnWorkerThread(entry, { name: 'tavro-usage-scan' })
+  })
+  const store = new AntigravityUsageStore(
+    {
+      userDataPath: directory,
+      signal: new AbortController().signal,
+      readCatalog: async () => ({ repoIds: [], worktreesByRepo: [] }),
+      claudeProfileDirs: async () => [],
+      telemetry: { isEnabled: async () => false, capture: async () => false }
+    },
+    (path) => client.antigravity(path, [])
+  )
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.parse(UNTIL_TIME))
   try {
     await store.setEnabled(true)
-    const snapshot = await store.getSnapshot('tavro', '30d')
+    const snapshot = await store.getSnapshot('tavro', '24h', 10, UNTIL_TIME)
     expect(snapshot.summary).toMatchObject({
       events: 2,
       sessions: 1,
@@ -94,12 +117,14 @@ it('projects latest durable turn revisions once and keeps missing accounting nul
       totalTokens: 135
     })
     await store.refresh(true)
-    expect((await store.getSnapshot('tavro', '30d')).summary.totalTokens).toBe(135)
+    expect((await store.getSnapshot('tavro', '24h', 10, UNTIL_TIME)).summary.totalTokens).toBe(135)
     const log = await store.getUsageLog('tavro')
     expect(log).toHaveLength(2)
     expect(log.find((event) => event.id.endsWith(':missing'))?.totalTokens).toBeNull()
   } finally {
+    clock.mockRestore()
     await store.flush()
+    await client.dispose()
     await rm(directory, { recursive: true, force: true })
   }
 })
@@ -112,7 +137,7 @@ it('reuses unchanged session projections, reloads revised epochs and removes del
       body: {
         kind: 'turn',
         state: 'completed',
-        completedAt: Date.now(),
+        completedAt: COMPLETED_AT,
         tokenUsage: {
           scope: 'turn',
           tokens: {

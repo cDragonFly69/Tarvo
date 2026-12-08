@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DEFAULT_LOCAL_TAVRO_PROFILE_ID } from '../../../shared/tavro-profiles/tavro-profiles'
 import { PROFILE_STATE_DATABASE_FILE_NAME } from '../../../shared/tavro-profiles/profile-state-storage-paths'
-import { getActiveProfileStateLocation } from '../../persistence/profile-state/offline-access/profile-state-active-location'
+import {
+  getActiveProfileStateLocation,
+  resolveProfileStateReadLocation
+} from '../../persistence/profile-state/offline-access/profile-state-active-location'
 import { readProfileStateDomain } from '../../persistence/profile-state/documents/profile-state-domain-reader'
 import { classifyProfileStateStorage } from '../../persistence/profile-state/database/profile-state-storage-classification'
 import { resolveLegacyRootProfileStateDataFile } from '../../persistence/profile-state/legacy-json/profile-state-legacy-path-migration'
@@ -10,8 +13,10 @@ import { resolveLegacyRootProfileStateDataFile } from '../../persistence/profile
 /** Inspect SSH targets without creating, locking or migrating state owned by the next serve host. */
 export function serveProfileHasSshTargets(userDataPath: string): boolean {
   // Before profile indexes existed, state lived at the legacy root paths.
-  const location =
-    getActiveProfileStateLocation(userDataPath) ?? legacyProfileStateLocation(userDataPath)
+  const active = getActiveProfileStateLocation(userDataPath)
+  const location = active
+    ? resolveProfileStateReadLocation(active, userDataPath)
+    : legacyProfileStateLocation(userDataPath)
   const storage = classifyProfileStateStorage(location.dataFile, location.databaseFile)
   if (storage === 'neither') {
     return false

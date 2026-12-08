@@ -24,6 +24,13 @@ import type {
   McpServer
 } from '../generated/acp-protocol.generated'
 
+export type AcpResolvedCommand = {
+  command: string
+  prefixArgs: string[]
+  env?: Record<string, string>
+  version?: string
+}
+
 export type AcpLaunchSpec = {
   agent: TuiAgent
   command: string
@@ -32,7 +39,7 @@ export type AcpLaunchSpec = {
     env: Readonly<Record<string, string>>
     homePath: string
     dataDirectory: string | null
-  }): { command: string; prefixArgs: string[]; env?: Record<string, string>; version?: string }
+  }): AcpResolvedCommand | Promise<AcpResolvedCommand>
   supportedPlatforms?: readonly NodeJS.Platform[]
   /** The terminal agent's Command setting may name a different program than this chat server. */
   ignoreAgentCommandSetting?: true

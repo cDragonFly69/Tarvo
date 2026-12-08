@@ -1,0 +1,146 @@
+$ node config/scripts/preflight/changed-checks/check-changed.mjs --base=HEAD --timeout=1
+check:changed: 2498 changed file(s) since HEAD (4a2272d478); running 54 check(s).
+
+✗ format (0.8s)
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 21ms on 116 files using 14 threads.
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 15ms on 33 files using 14 threads.
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 15ms on 36 files using 14 threads.
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 32ms on 21 files using 14 threads.
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 25ms on 15 files using 14 threads.
+Checking formatting...
+
+docs/reports/assets/2026-12-08-rust-knowledge-compatibility/compatibility-final-2/yaml-baseline.json (0ms)
+docs/reports/assets/2026-12-08-rust-knowledge-compatibility/compatibility-final/yaml-baseline.json (0ms)
+docs/reports/assets/2026-12-08-rust-knowledge-compatibility/compatibility-git-objects/yaml-baseline.json (1ms)
+docs/reports/assets/2026-12-08-rust-knowledge-compatibility/legacy-paths-before-build/yaml-baseline.json (1ms)
+
+Format issues found in above 4 files. Run without `--check` to fix.
+Finished in 18ms on 29 files using 14 threads.
+
+✗ oxlint (0.4s)
+docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-audit.mjs:70:20: error eslint(no-unused-vars): Parameter 'reaches' is declared but never used. Unused parameters should start with a '_'. help: Consider removing this parameter.
+docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-audit.mjs:70:29: error eslint(no-unused-vars): Parameter 'sourceSha256' is declared but never used. Unused parameters should start with a '_'. help: Consider removing this parameter.
+docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-audit.mjs:57:3: error eslint(prefer-template): Unexpected string concatenation. help: Use template literals instead of string concatenation.
+✓ agent-status-map-ratchet (2.7s)
+✓ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals, tsconfig.test) (6.8s)
+✓ daemon-blocking-call-ratchet (0.8s)
+✓ bot-card-field-reader-ratchet (4.2s)
+✓ direct-link-open-ratchet (0.5s)
+✓ e2e-typecheck-ratchet (2.8s)
+✓ focus-read-ratchet (2.5s)
+✓ host-list-render-ratchet (0.3s)
+✓ id-only-store-write-ratchet (0.1s)
+
+✗ flaky-test-pattern-ratchet (8.4s)
+test-no-wall-clock:src/main/antigravity-usage/store.test.ts: 2 flaky-test finding(s), baseline allows 0.
+Wait on the condition (expect.poll, vi.waitFor, locator assertions) instead of sleeping or
+polling, use fake timers or fixed timestamps instead of the wall clock, put
+`// quarantine: #<issue> <reason>` above a skip, and a reason comment above a timeout bump.
+A deliberate exception takes `// ast-grep-ignore: <rule-id> -- <reason>` above the line.
+✓ layout-writer-ratchets (3.2s)
+
+✗ changed-code quality (18.0s)
+code quality: 3 new finding(s) across 390 changed file(s).
+JS plugins: 0 new finding(s) across 390 changed file(s).
+casting code quality: 4 new finding(s) across 390 changed file(s).
+focused plugins: 0 new finding(s) across 390 changed file(s).
+type-aware code quality: 3 new finding(s) across 390 changed file(s).
+React Doctor: 0 new finding(s) across 390 changed file(s).
+design system: 0 new finding(s) across 390 changed file(s).
+ast-grep: 0 new finding(s) across 390 changed file(s).
+casting SAFETY: rationale: 0 new finding(s) across 390 changed file(s).
+::error file=docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-audit.mjs,line=70,title=eslint(no-unused-vars)::Parameter 'reaches' is declared but never used. Unused parameters should start with a '_'.
+docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-audit.mjs:70 eslint(no-unused-vars): Parameter 'reaches' is declared but never used. Unused parameters should start with a '_'.
+::error file=docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-audit.mjs,line=70,title=eslint(no-unused-vars)::Parameter 'sourceSha256' is declared but never used. Unused parameters should start with a '_'.
+docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-audit.mjs:70 eslint(no-unused-vars): Parameter 'sourceSha256' is declared but never used. Unused parameters should start with a '_'.
+::error file=docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-audit.mjs,line=57,title=eslint(prefer-template)::Unexpected string concatenation.
+docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-audit.mjs:57 eslint(prefer-template): Unexpected string concatenation.
+::error file=src/main/workbuddy/workbuddy-launch.ts,line=107,title=typescript(consistent-type-assertions)::Do not use any type assertions. Use a type annotation, `satisfies`, or a type guard instead (`as const` is allowed). If a cast is unavoidable, put `// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: <why this cast is sound>` on the line above it.
+src/main/workbuddy/workbuddy-launch.ts:107 typescript(consistent-type-assertions): Do not use any type assertions. Use a type annotation, `satisfies`, or a type guard instead (`as const` is allowed). If a cast is unavoidable, put `// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: <why this cast is sound>` on the line above it.
+::error file=src/main/workbuddy/workbuddy-launch.ts,line=118,title=typescript(consistent-type-assertions)::Do not use any type assertions. Use a type annotation, `satisfies`, or a type guard instead (`as const` is allowed). If a cast is unavoidable, put `// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: <why this cast is sound>` on the line above it.
+src/main/workbuddy/workbuddy-launch.ts:118 typescript(consistent-type-assertions): Do not use any type assertions. Use a type annotation, `satisfies`, or a type guard instead (`as const` is allowed). If a cast is unavoidable, put `// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: <why this cast is sound>` on the line above it.
+::error file=src/main/runtime/rpc/server/runtime-metadata.ts,line=27,title=typescript(consistent-type-assertions)::Do not use any type assertions. Use a type annotation, `satisfies`, or a type guard instead (`as const` is allowed). If a cast is unavoidable, put `// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: <why this cast is sound>` on the line above it.
+src/main/runtime/rpc/server/runtime-metadata.ts:27 typescript(consistent-type-assertions): Do not use any type assertions. Use a type annotation, `satisfies`, or a type guard instead (`as const` is allowed). If a cast is unavoidable, put `// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: <why this cast is sound>` on the line above it.
+::error file=src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts,line=16,title=typescript(consistent-type-assertions)::Do not use any type assertions. Use a type annotation, `satisfies`, or a type guard instead (`as const` is allowed). If a cast is unavoidable, put `// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: <why this cast is sound>` on the line above it.
+src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts:16 typescript(consistent-type-assertions): Do not use any type assertions. Use a type annotation, `satisfies`, or a type guard instead (`as const` is allowed). If a cast is unavoidable, put `// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: <why this cast is sound>` on the line above it.
+::error file=resources/plugins/declarative/tavro-testing.mjs,line=3,title=typescript(switch-exhaustiveness-check)::The switch statement is exhaustive, so the default case is unnecessary.
+resources/plugins/declarative/tavro-testing.mjs:3 typescript(switch-exhaustiveness-check): The switch statement is exhaustive, so the default case is unnecessary.
+::error file=resources/plugins/declarative/tavro-testing.mjs,line=3,title=typescript(restrict-template-expressions)::Invalid type used in template literal expression.
+resources/plugins/declarative/tavro-testing.mjs:3 typescript(restrict-template-expressions): Invalid type used in template literal expression.
+::error file=resources/plugins/declarative/tavro-testing.mjs,line=3,title=typescript(switch-exhaustiveness-check)::Switch is not exhaustive. Cases not matched: "bigint" | "boolean" | "function" | "string" | "symbol" | "undefined"
+resources/plugins/declarative/tavro-testing.mjs:3 typescript(switch-exhaustiveness-check): Switch is not exhaustive. Cases not matched: "bigint" | "boolean" | "function" | "string" | "symbol" | "undefined"
+Changed-code quality gate failed with 10 finding(s) since 4a2272d478fb.
+✓ legacy-relay-fence-ratchet (3.1s)
+✓ main-sync-fs-ratchet (6.5s)
+✓ main-blocking-api-ratchet (10.1s)
+✓ max-lines-ratchet (1.0s)
+✓ memo-translate-subscription-ratchet (0.1s)
+✓ path-literal-ratchet (0.2s)
+✓ main-sync-spawn-ratchet (3.1s)
+✓ recurring-timer-ratchet (0.9s)
+✓ render-path-translate-ratchet (1.2s)
+✓ repo-host-read-ratchet (1.0s)
+✓ runtime-electron-ratchet (1.6s)
+✓ tab-map-seam-ratchet (0.2s)
+✓ terminal-parking-ownership-ratchet (0.2s)
+✓ ts-nocheck-ratchet (0.8s)
+✓ unproven-pty-retirement-ratchet (0.7s)
+✓ whole-hot-map-selector-ratchet (0.8s)
+✓ workspace-record-read-ratchet (0.5s)
+✓ main-blocking-helper-ratchet (19.6s)
+✓ worktree-id-composer-ratchet (0.8s)
+✓ zod-prefer-lazy-ratchet (1.2s)
+✓ acp protocol (0.0s)
+✓ bundled skill guides (0.1s)
+✓ skill bundle manifest (0.1s)
+✓ rpc params catalog (1.1s)
+✓ localization coverage (2.4s)
+✓ startup and worktree localization coverage (0.3s)
+✓ mobile localization (2.8s)
+✓ mobile localization coverage (1.1s)
+✓ localization catalogs (7.3s)
+✓ reliability gates (0.1s)
+✓ node runtime pin (0.2s)
+✓ test file runners (3.9s)
+✓ mobile shared dependency versions (0.3s)
+✓ readme local links (0.1s)
+✓ compiled :has() restyle scope (1.4s)
+✓ react-compiler-compat-ratchet (26.5s)
+✓ dead design-system classes (2.0s)
+✓ import boundaries (6.7s)
+… 62.1s elapsed; running: unit tests 60.0s, localization extraction 14.1s
+
+✗ unit tests (60.3s)
+(node:55199) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |node-runtime| src/main/cc-switch/protocol/model-gemini-protocol.test.ts (4 tests | 1 failed) 20ms
+   × lists, resolves, catalogs, and bridges CC Switch gemini providers through Anthropic protocol 12ms
+ ❯ |bun-shared| src/main/agent-environment/agent-environment-service.test.ts (3 tests | 2 failed) 41ms
+   × reports and recovery survive service restarts without network access, even with a damaged report 24ms
+   × a saved lookup failure survives restart without blocking restoration of existing settings 5ms
+
+Timed out after 1 min; pass --timeout=<minutes> to extend.
+✓ localization extraction (16.5s)
+
+✗ 5 of 54 check(s) failed in 64.5s: format, oxlint, flaky-test-pattern-ratchet, changed-code quality, unit tests
+[ELIFECYCLE] Command failed with exit code 1.

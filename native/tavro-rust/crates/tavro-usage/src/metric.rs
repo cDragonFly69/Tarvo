@@ -104,6 +104,13 @@ impl Provider {
 }
 
 impl Metric {
+    pub(crate) fn cache_written(self) -> f64 {
+        match self {
+            Self::Opencode { written, .. } => written,
+            _ => 0.0,
+        }
+    }
+
     pub(crate) fn field_count(self) -> usize {
         match self {
             Self::Codex { .. } => 4,

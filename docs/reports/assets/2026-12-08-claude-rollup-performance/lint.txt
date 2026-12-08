@@ -1,0 +1,5 @@
+src/main/claude-usage/claude-merge-codec.test.ts:96:23: error unicorn(prefer-negative-index): Prefer negative index over `.length - index` when possible. help: Replace length expression with negative index
+src/main/claude-usage/claude-merge-codec.test.ts:125:5: error eslint(curly): Expected { after 'for-of'. help: Replace `integer(index)` with `{integer(index)}`.
+src/main/claude-usage/claude-merge-codec.test.ts:126:50: error eslint(curly): Expected { after 'for-of'. help: Replace `number(value)` with `{number(value)}`.
+src/main/claude-usage/claude-merge-codec.test.ts:128:55: error eslint(curly): Expected { after 'for-of'. help: Replace `integer(index)` with `{integer(index)}`.
+src/main/claude-usage/claude-merge-codec.test.ts:129:50: error eslint(curly): Expected { after 'for-of'. help: Replace `number(value)` with `{number(value)}`.

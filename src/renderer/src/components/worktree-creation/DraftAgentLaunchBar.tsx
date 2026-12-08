@@ -82,7 +82,7 @@ export function DraftAgentLaunchBarView({
   onOpenAdvanced
 }: DraftAgentLaunchBarViewProps): React.JSX.Element {
   const t = useTranslate()
-  const activeMeta = getDraftAgentModeMeta(codeMode, repoIsGit)
+  const activeMeta = getDraftAgentModeMeta(codeMode, repoIsGit, t)
   const selectedTarget = workspaces.find((item) => item.id === targetWorktreeId) ?? workspaces[0]
   const selectedParent = workspaces.find((item) => item.id === parentWorktreeId) ?? workspaces[0]
   const usesExistingWorkspace = codeMode === 'current-workspace' || codeMode === 'join-workspace'
@@ -130,7 +130,7 @@ export function DraftAgentLaunchBarView({
           className="grid grid-cols-1 gap-1.5 sm:grid-cols-2"
         >
           {availableModes.map((mode) => {
-            const meta = getDraftAgentModeMeta(mode, repoIsGit)
+            const meta = getDraftAgentModeMeta(mode, repoIsGit, t)
             const Icon = meta.icon
             const selected = mode === codeMode
             return (

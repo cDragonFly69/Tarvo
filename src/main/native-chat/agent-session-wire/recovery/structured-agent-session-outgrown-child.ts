@@ -104,6 +104,7 @@ export async function retireOutgrownStructuredAgentSessionChild(
     }
     launchPermission?: () => Promise<AgentChatPermissionChoice | null>
     launchAccountHome?: () => Promise<AgentSessionAccountHome | null>
+    launchLoginChanged?: () => boolean
     launchToolsChanged?: () => Promise<boolean>
     /** The send about to be handed over; a new model pick may need the requested approval mode. */
     next?: AgentJournalSubmission
@@ -145,6 +146,7 @@ export async function retireOutgrownStructuredAgentSessionChild(
   if (
     !(
       (child.phase !== 'starting' && !child.close && facts.signedOut) ||
+      (child.phase !== 'starting' && !child.close && deps.launchLoginChanged?.() === true) ||
       picksNewLaunchModel(facts.nextMessage, deps.next, deps.requiresModelTransitionRestart) ||
       (await launchedWithOtherPermissionMode(
         session.child,

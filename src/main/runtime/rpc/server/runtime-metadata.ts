@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import {
   getLegacyRuntimeMetadataPaths,
@@ -15,54 +15,28 @@ export function writeRuntimeMetadata(userDataPath: string, metadata: RuntimeMeta
   }
 }
 
-export function readRuntimeMetadata(userDataPath: string): RuntimeMetadata | null {
-  const metadataPath = getRuntimeMetadataPath(userDataPath)
-  for (const candidate of [metadataPath, ...getLegacyRuntimeMetadataPaths(userDataPath)]) {
-    if (existsSync(candidate)) {
-      return JSON.parse(readFileSync(candidate, 'utf-8')) as RuntimeMetadata
+/** Only an absent current file permits discovery through a legacy filename. */
+export async function readRuntimeMetadataAsync(
+  userDataPath: string
+): Promise<RuntimeMetadata | null> {
+  for (const candidate of [
+    getRuntimeMetadataPath(userDataPath),
+    ...getLegacyRuntimeMetadataPaths(userDataPath)
+  ]) {
+    try {
+      const metadata: RuntimeMetadata = JSON.parse(await readFile(candidate, 'utf-8'))
+      return metadata
+    } catch (error) {
+      if (!isMissingFile(error)) {
+        throw error
+      }
     }
   }
   return null
 }
 
-/** Off-thread twin of {@link readRuntimeMetadata} for pollers; a missing file is not an error. */
-export async function readRuntimeMetadataAsync(
-  userDataPath: string
-): Promise<RuntimeMetadata | null> {
-  let raw: string | undefined
-  try {
-    let missingError: unknown
-    for (const candidate of [
-      getRuntimeMetadataPath(userDataPath),
-      ...getLegacyRuntimeMetadataPaths(userDataPath)
-    ]) {
-      try {
-        raw = await readFile(candidate, 'utf-8')
-        break
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-          throw error
-        }
-        missingError = error
-      }
-    }
-    if (raw === undefined) {
-      throw missingError
-    }
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return null
-    }
-    throw error
-  }
-  return JSON.parse(raw) as RuntimeMetadata
-}
-
-export function clearRuntimeMetadata(userDataPath: string): void {
-  rmSync(getRuntimeMetadataPath(userDataPath), { force: true })
-  for (const legacyPath of getLegacyRuntimeMetadataPaths(userDataPath)) {
-    rmSync(legacyPath, { force: true })
-  }
+function isMissingFile(error: unknown): boolean {
+  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
 }
 
 /** Clear only matching startup pid/runtimeId so old-process teardown cannot erase updater handoff metadata.
@@ -76,8 +50,15 @@ export function clearRuntimeMetadataIfOwned(
     getRuntimeMetadataPath(userDataPath),
     ...getLegacyRuntimeMetadataPaths(userDataPath)
   ]) {
-    if (!existsSync(candidate)) continue
-    const metadata = JSON.parse(readFileSync(candidate, 'utf-8')) as RuntimeMetadata
+    let metadata: RuntimeMetadata
+    try {
+      metadata = JSON.parse(readFileSync(candidate, 'utf-8'))
+    } catch (error) {
+      if (isMissingFile(error)) {
+        continue
+      }
+      throw error
+    }
     if (metadata.pid === ownedPid && metadata.runtimeId === ownedRuntimeId) {
       rmSync(candidate, { force: true })
     }

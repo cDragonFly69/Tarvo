@@ -11,11 +11,7 @@ import {
   type ClaudeUsageScanFile
 } from './transcript-record-parser'
 import { buildWorktreeLookup, type ClaudeUsageWorktreeRef } from './worktree-attribution'
-import {
-  finalizeClaudeSessions,
-  mergeClaudeDailyAggregates,
-  mergeClaudeSessions
-} from './usage-aggregation'
+import { mergeClaudeUsageFiles } from './usage-aggregation'
 import {
   CLAUDE_USAGE_PROJECTION_VERSION,
   projectClaudeUsageScanFile
@@ -162,11 +158,27 @@ export async function scanClaudeUsageFiles(
   const checkpointDue = createUsageScanCheckpointClock()
   for (let index = 0; index < changed.length; index += FILE_SCAN_BATCH_SIZE) {
     const batch = changed.slice(index, index + FILE_SCAN_BATCH_SIZE)
-    const reads = await Promise.all(
+    const reads = await Promise.allSettled(
       batch.map((path) => readClaudeUsageScanFile(path, plans.get(path)?.resume))
     )
-    for (const [offset, path] of batch.entries()) {
-      await publishRead(path, reads[offset], plans.get(path)?.previous)
+    try {
+      for (const result of reads) {
+        if (result.status === 'rejected') {
+          throw result.reason
+        }
+      }
+      for (const [offset, path] of batch.entries()) {
+        const result = reads[offset]
+        if (result.status === 'fulfilled') {
+          await publishRead(path, result.value, plans.get(path)?.previous)
+        }
+      }
+    } finally {
+      await Promise.all(
+        reads.flatMap((result) =>
+          result.status === 'fulfilled' ? [result.value.projection.abort()] : []
+        )
+      )
     }
     onFilesScanned?.(batch.length)
     // A pending reclaim must finish first: a checkpoint would erase the lost owner that triggers it.
@@ -193,21 +205,14 @@ export async function scanClaudeUsageFiles(
     }
   }
   const processedFiles: ClaudeUsagePersistedFile[] = []
-  const sessionsById = new Map<string, ClaudeUsageSession>()
-  const dailyByKey = new Map<string, ClaudeUsageDailyAggregate>()
   for (const path of files) {
     const processed = projections.get(path)
     if (processed) {
       processedFiles.push(processed)
-      mergeClaudeSessions(sessionsById, processed.sessions)
-      mergeClaudeDailyAggregates(dailyByKey, processed.dailyAggregates)
     }
   }
   return {
     processedFiles,
-    sessions: finalizeClaudeSessions(sessionsById),
-    dailyAggregates: [...dailyByKey.values()].sort((a, b) =>
-      a.day === b.day ? a.projectLabel.localeCompare(b.projectLabel) : a.day.localeCompare(b.day)
-    )
+    ...(await mergeClaudeUsageFiles(processedFiles))
   }
 }

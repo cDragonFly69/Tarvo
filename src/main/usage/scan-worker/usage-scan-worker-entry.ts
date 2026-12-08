@@ -29,6 +29,7 @@ import {
 } from '../cache/usage-source-cache-file'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
 import { encodeUsageScanProjection } from './usage-scan-projection-encode'
+import { AntigravityUsageScanner } from '../../antigravity-usage/antigravity-usage-scanner'
 
 installWorkerSendLedger('tavro-usage-scan')
 
@@ -42,6 +43,7 @@ const port = parentPort
 
 // Rate-limit file progress to avoid waking main per file while keeping the no-progress deadline alive.
 const PROGRESS_POST_INTERVAL_MS = 1_000
+let antigravity: { key: string; scanner: AntigravityUsageScanner } | undefined
 
 function createProgressReporter(id: number): (count: number) => void {
   let filesScanned = 0
@@ -62,6 +64,20 @@ async function runRequest(
   request: UsageScanWorkerRequest,
   onFilesScanned: (count: number) => void
 ): Promise<UsageScanWorkerValue> {
+  if (request.operation === 'antigravityScan') {
+    const key = JSON.stringify([request.userDataPath, request.directories])
+    if (antigravity?.key !== key) {
+      antigravity = {
+        key,
+        scanner: new AntigravityUsageScanner(request.userDataPath, request.directories)
+      }
+    }
+    return {
+      operation: 'antigravityScan',
+      providerId: 'antigravity',
+      ...(await antigravity.scanner.scan())
+    }
+  }
   if (request.operation === 'splitCacheFile') {
     return {
       operation: 'splitCacheFile',

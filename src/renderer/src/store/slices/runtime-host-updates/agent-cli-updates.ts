@@ -1,4 +1,5 @@
 import type { StateCreator } from 'zustand'
+import { toast } from 'sonner'
 import type { AppState } from '../../types'
 import { runtimeStatusSubscriptionsFor } from '../runtime-status/views/runtime-status-subscriptions'
 import {
@@ -15,6 +16,7 @@ import { withTimeout } from '../../../../../shared/concurrency/promise-timeout-f
 import { PrioritySemaphore } from '../../../../../shared/concurrency/priority-semaphore'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-subscribe'
+import { sameAgentCliInstalled, sameAgentCliUpdates } from './agent-cli-update-equality'
 
 // Above the host's ten-minute updater limit plus its waits before and after; a later answer still settles the row.
 const RUN_TIMEOUT_MS = 12 * 60_000
@@ -29,7 +31,7 @@ const CHECK_TIMEOUT_MS = 2 * 60_000
 export type AgentCliUpdateRun =
   /** Waiting for one of the host's few update slots. */
   | { phase: 'queued' }
-  | { phase: 'running' }
+  | { phase: 'running'; percent?: number; stage?: string }
   | {
       phase: 'failed'
       /** Capped by the host, so the failure dialog can show all of it. */
@@ -65,43 +67,6 @@ const UPDATES_AT_ONCE = 3
 let followsLocal = false
 // Hosts with a re-check already waiting on an answer in flight; more finished updates join it.
 const rechecking = new Set<string>()
-
-function sameUpdates(a: readonly AgentCliUpdate[], b: readonly AgentCliUpdate[]): boolean {
-  return (
-    a.length === b.length &&
-    a.every((update, index) => {
-      const other = b[index]
-      return (
-        other?.agent === update.agent &&
-        other.installedVersion === update.installedVersion &&
-        other.latestVersion === update.latestVersion &&
-        other.command === update.command &&
-        other.runnable === update.runnable &&
-        JSON.stringify(other.models ?? []) === JSON.stringify(update.models ?? [])
-      )
-    })
-  )
-}
-
-function sameInstalled(
-  a: readonly AgentCliInventoryEntry[],
-  b: readonly AgentCliInventoryEntry[]
-): boolean {
-  return (
-    a.length === b.length &&
-    a.every((entry, index) => {
-      const other = b[index]
-      return (
-        other?.agent === entry.agent &&
-        other.installedVersion === entry.installedVersion &&
-        other.latestVersion === entry.latestVersion &&
-        other.updateAvailable === entry.updateAvailable &&
-        other.installSource === entry.installSource &&
-        other.program === entry.program
-      )
-    })
-  )
-}
 
 export type AgentCliUpdatesSlice = {
   agentCliUpdates: ReadonlyMap<string, AgentCliUpdateHost>
@@ -186,9 +151,27 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
     }
     subscribeRuntimeRpc(LOCAL_TARGET, 'agentCliUpdate.subscribe', null, {
       onEvent: (result) => {
-        if (typeof result === 'object' && result !== null && 'agent' in result && result.agent) {
-          get().recheckAgentCliUpdates(LOCAL_TARGET)
+        if (
+          typeof result !== 'object' ||
+          result === null ||
+          !('agent' in result) ||
+          !result.agent
+        ) {
+          return
         }
+        if ('type' in result && result.type === 'progress' && 'percent' in result) {
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: agentCliUpdate.subscribe progress events carry a validated AgentCliUpdateAgent id.
+          const agent = result.agent as AgentCliUpdateAgent
+          const percent = typeof result.percent === 'number' ? result.percent : undefined
+          const stage =
+            'stage' in result && typeof result.stage === 'string' ? result.stage : undefined
+          const currentRun = get().agentCliUpdates.get('')?.runs[agent]
+          if (currentRun?.phase === 'running' && percent !== undefined) {
+            writeRun('', agent, { phase: 'running', percent, ...(stage ? { stage } : {}) })
+          }
+          return
+        }
+        get().recheckAgentCliUpdates(LOCAL_TARGET)
       },
       onError: lose,
       onClose: lose
@@ -223,9 +206,10 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
         .then(({ updates, installed }) => {
           const existing = get().agentCliUpdates.get(key)
           const nextInstalled = installed ?? existing?.installed
-          const updatesChanged = !sameUpdates(existing?.updates ?? [], updates)
+          const updatesChanged = !sameAgentCliUpdates(existing?.updates ?? [], updates)
           const installedChanged =
-            nextInstalled !== undefined && !sameInstalled(existing?.installed ?? [], nextInstalled)
+            nextInstalled !== undefined &&
+            !sameAgentCliInstalled(existing?.installed ?? [], nextInstalled)
           // An unchanged answer leaves the store alone, so the status bar doesn't re-render.
           if (current() && (updatesChanged || installedChanged)) {
             writeHost(key, (host) => ({
@@ -298,7 +282,7 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
       }
       writeRun(key, agent, { phase: 'queued' })
       const release = await updateSlots(key).acquire(0)
-      writeRun(key, agent, { phase: 'running' })
+      writeRun(key, agent, { phase: 'running', percent: 5, stage: 'checking' })
       const timedOut: AgentCliUpdateRunResult = {
         ok: false,
         output: `The update did not finish within ${RUN_TIMEOUT_MS / 60_000} minutes.`
@@ -315,6 +299,11 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
       // Local calls ignore timeoutMs, so an updater that never exits would leave the row running for good.
       const result = await withTimeout(call, RUN_TIMEOUT_MS, timedOut).finally(release)
       const settled = settleRun(key, agent, result)
+      if (result.ok) {
+        toast.success(`${agent} CLI 更新成功`)
+      } else {
+        toast.error(`${agent} CLI 更新失败`)
+      }
       if (result === timedOut && settled) {
         // A late answer still decides the row, unless a newer run has replaced it.
         void call.then((late) => {

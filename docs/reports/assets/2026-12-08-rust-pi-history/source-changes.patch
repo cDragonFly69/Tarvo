@@ -1,0 +1,2628 @@
+diff --git a/config/main-blocking-sqlite-baseline.txt b/config/main-blocking-sqlite-baseline.txt
+index dd5c97fe0..c89c1ae05 100644
+--- a/config/main-blocking-sqlite-baseline.txt
++++ b/config/main-blocking-sqlite-baseline.txt
+@@ -26,7 +26,6 @@
+ 1 src/main/native-chat/agent-session-journal/database/journal-submission-window-indexes.ts # worker-only: creates the operation-window send indexes (IF NOT EXISTS, one-shot at store open) on the journal SQL worker
+ 5 src/main/native-chat/agent-session-journal/database/journal-text-tail-schema.ts
+ 12 src/main/native-chat/agent-session-journal/durable-rows/journal-row-table.ts
+-18 src/main/native-chat/agent-session-journal/history-import/journal-pi-active-branch.ts
+ 6 src/main/native-chat/agent-session-journal/journal-domain-import-discard.ts
+ 12 src/main/native-chat/agent-session-journal/journal-domain-maintenance.ts
+ 20 src/main/native-chat/agent-session-journal/journal-forgotten-chats.ts
+diff --git a/config/scripts/performance/rust-runtime/pi-history-bundle.mjs b/config/scripts/performance/rust-runtime/pi-history-bundle.mjs
+new file mode 100644
+index 000000000..52be87b4d
+--- /dev/null
++++ b/config/scripts/performance/rust-runtime/pi-history-bundle.mjs
+@@ -0,0 +1,53 @@
++import { createHash } from 'node:crypto'
++import { readFileSync } from 'node:fs'
++import { dirname, join, relative, resolve } from 'node:path'
++import { build } from 'esbuild'
++
++export const root = resolve(import.meta.dirname, '../../../..')
++export const evidence = join(root, 'docs/reports/assets/2026-12-08-rust-pi-history')
++export const digest = (value) => createHash('sha256').update(value).digest('hex')
++const collector =
++  'src/main/native-chat/agent-session-journal/history-import/journal-pi-active-branch.ts'
++
++export async function bundlePiHistory(outfile, baseline, stream = false) {
++  const hashes = {}
++  await build({
++    entryPoints: [join(root, collector)],
++    outfile,
++    bundle: true,
++    platform: 'node',
++    format: 'cjs',
++    logLevel: 'silent',
++    external: ['electron'],
++    plugins: [
++      {
++        name: 'pi-history-baseline',
++        setup(builder) {
++          builder.onLoad({ filter: /\.[cm]?[jt]sx?$/ }, ({ path }) => {
++            const name = relative(root, path)
++            const frozen =
++              name === collector ||
++              name === 'src/main/native-chat/transcript-streaming/transcript-stream-lines.ts'
++            let contents = readFileSync(
++              baseline && frozen
++                ? join(evidence, `baseline-sources/${name.split('/').at(-1)}.txt`)
++                : path,
++              'utf8'
++            )
++            hashes[name] = digest(contents)
++            if (stream && name === collector) {
++              contents +=
++                '\nexport { decodeTranscriptStream } from "../../transcript-streaming/transcript-stream-lines"\n'
++            }
++            return {
++              contents,
++              loader: path.endsWith('.ts') ? 'ts' : 'js',
++              resolveDir: dirname(path)
++            }
++          })
++        }
++      }
++    ]
++  })
++  return hashes
++}
+diff --git a/config/scripts/performance/rust-runtime/capture-pi-history-fixtures.mjs b/config/scripts/performance/rust-runtime/capture-pi-history-fixtures.mjs
+new file mode 100644
+index 000000000..b81eca002
+--- /dev/null
++++ b/config/scripts/performance/rust-runtime/capture-pi-history-fixtures.mjs
+@@ -0,0 +1,171 @@
++import { mkdtemp, rm, mkdir, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { bundlePiHistory, root } from './pi-history-bundle.mjs'
++
++const time = '2026-12-08T00:00:00.000Z'
++const header = (version = 3) => JSON.stringify({ type: 'session', version, id: 'fixture' })
++const message = (id, parentId, text = id, role = 'user') =>
++  JSON.stringify({
++    type: 'message',
++    id,
++    parentId,
++    timestamp: time,
++    message: { role, content: [{ type: 'text', text }] }
++  })
++const summary = (id, parentId, firstKeptEntryId) =>
++  JSON.stringify({
++    type: 'compaction',
++    id,
++    parentId,
++    firstKeptEntryId,
++    summary: '已压缩',
++    timestamp: time
++  })
++const cases = [
++  {
++    name: 'unpaired-surrogate-identities-use-original-sqlite-semantics',
++    lines: [header(), message('\ud800', null), message('leaf', '\ud800')]
++  },
++  {
++    name: 'replacement-and-surrogate-identities-collide',
++    lines: [header(), message('\ud800', null), message('\ufffd', null)]
++  },
++  {
++    name: 'unpaired-unknown-key-and-deep-body',
++    lines: [
++      header(),
++      message('leaf', null).replace(
++        '"id":',
++        `"\\ud800":0,"deep":${'['.repeat(200)}0${']'.repeat(200)},"id":`
++      )
++    ]
++  },
++  {
++    name: 'active-branch-excludes-siblings',
++    lines: [header(), message('a', null), message('side', 'a'), message('leaf', 'a')]
++  },
++  {
++    name: 'compaction-keeps-required-history',
++    lines: [
++      header(),
++      message('a', null),
++      message('b', 'a'),
++      message('side', 'b'),
++      summary('cut', 'b', 'b'),
++      message('leaf', 'cut')
++    ]
++  },
++  {
++    name: 'latest-compaction-wins',
++    lines: [
++      header(),
++      message('a', null),
++      summary('cut1', 'a', 'a'),
++      message('b', 'cut1'),
++      summary('cut2', 'b', 'b'),
++      message('leaf', 'cut2')
++    ]
++  },
++  {
++    name: 'v1-indexes-include-headers-exclude-malformed',
++    lines: [
++      header(1),
++      message('ignored', null, 'first'),
++      '{broken',
++      message('ignored', null, 'kept'),
++      JSON.stringify({ type: 'compaction', firstKeptEntryIndex: 2, summary: 'compact-v1' }),
++      message('ignored', null, 'after')
++    ]
++  },
++  {
++    name: 'v1-unresolved-kept-index',
++    lines: [
++      header(1),
++      message('a', null),
++      JSON.stringify({ type: 'compaction', firstKeptEntryIndex: 1.5, summary: 'summary' }),
++      message('b', null)
++    ]
++  },
++  { name: 'missing-parent-retains-child', lines: [header(), message('leaf', 'absent')] },
++  {
++    name: 'unicode-summaries-and-system-suppression',
++    lines: [
++      header(),
++      message('用户🧭', null, '中文😀'),
++      message('hidden', '用户🧭', 'system', 'system'),
++      JSON.stringify({
++        type: 'branch_summary',
++        id: 'leaf',
++        parentId: 'hidden',
++        summary: '分支👩‍💻',
++        timestamp: time
++      })
++    ]
++  },
++  {
++    name: 'duplicate-keys-last-wins',
++    lines: [header(), message('a', null).replace('"id":"a"', '"id":"discard","id":"a"')]
++  },
++  {
++    name: 'escaped-keys-and-javascript-json-body',
++    lines: [
++      header(),
++      message('a', null, '\ud800')
++        .replace('"id":"a"', '"i\\u0064":"a"')
++        .replace('"message":', '"unused":1e400,"message":')
++    ]
++  },
++  {
++    name: 'infinite-version-and-unresolved-index',
++    lines: [header().replace('"version":3', '"version":1e400'), message('a', null)]
++  },
++  {
++    name: 'metadata-and-invalid-lines',
++    lines: [
++      header(),
++      '',
++      '[]',
++      'null',
++      '{broken',
++      JSON.stringify({ type: 'model_change', id: 'meta', parentId: null }),
++      message('leaf', 'meta')
++    ]
++  },
++  { name: 'duplicate-identity-refused', lines: [header(), message('a', null), message('a', null)] },
++  { name: 'cycle-refused', lines: [header(), message('a', 'b'), message('b', 'a')] },
++  {
++    name: 'missing-parent-field-refused',
++    lines: [header(), JSON.stringify({ type: 'message', id: 'a' })]
++  }
++]
++
++const directory = await mkdtemp(join(tmpdir(), 'tavro-pi-capture-'))
++try {
++  const bundle = join(directory, 'baseline.cjs')
++  const sourceHashes = await bundlePiHistory(bundle, true)
++  const { createPiTranscriptCollector } = await import(pathToFileURL(bundle).href)
++  for (const fixture of cases) {
++    const collector = createPiTranscriptCollector(
++      (message, identity) => ({ message, identity }),
++      (line, index) => ({ line, index })
++    )
++    const expected = []
++    try {
++      fixture.lines.forEach((line, index) => collector.record(line, `fixture:${index}`, index))
++      await collector.project((item) => expected.push(item))
++      fixture.expected = expected
++    } catch (error) {
++      fixture.error = error.message
++    } finally {
++      collector.close()
++    }
++  }
++  const output = join(root, 'native/tavro-rust/crates/tavro-history/tests/fixtures/pi-history.json')
++  await mkdir(join(output, '..'), { recursive: true })
++  await writeFile(output, `${JSON.stringify({ sourceHashes, cases }, null, 2)}\n`)
++  process.stdout.write(`Saved ${cases.length} original Pi history results.\n`)
++} finally {
++  await rm(directory, { recursive: true, force: true })
++}
+diff --git a/config/scripts/performance/rust-runtime/pi-history-benchmark.mjs b/config/scripts/performance/rust-runtime/pi-history-benchmark.mjs
+new file mode 100644
+index 000000000..6daf84f92
+--- /dev/null
++++ b/config/scripts/performance/rust-runtime/pi-history-benchmark.mjs
+@@ -0,0 +1,175 @@
++import { execFile } from 'node:child_process'
++import { promisify } from 'node:util'
++import { createWriteStream } from 'node:fs'
++import { once } from 'node:events'
++import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { bundlePiHistory, digest, evidence, root } from './pi-history-bundle.mjs'
++
++const run = promisify(execFile)
++const rounds = Number(process.env.PI_BENCH_ROUNDS ?? 8)
++if (!Number.isInteger(rounds) || rounds < 2) {
++  throw new Error('PI_BENCH_ROUNDS must be at least 2')
++}
++const runtime = process.env.TAVRO_RUST_RUNTIME_PATH
++if (!runtime) {
++  throw new Error('Set TAVRO_RUST_RUNTIME_PATH to the release runtime')
++}
++const directory = await mkdtemp(join(tmpdir(), 'tavro-pi-benchmark-'))
++const scenarios = [
++  { name: 'active-branch', records: 100_000, bodyBytes: 64, compaction: false },
++  { name: 'compacted-branch', records: 100_000, bodyBytes: 64, compaction: true },
++  { name: 'large-message-bodies', records: 20_000, bodyBytes: 4096, compaction: false }
++].filter(
++  (scenario) => !process.env.PI_BENCH_SCENARIO || scenario.name === process.env.PI_BENCH_SCENARIO
++)
++if (scenarios.length === 0) {
++  throw new Error('Unknown PI_BENCH_SCENARIO')
++}
++const percentile = (values, p) =>
++  [...values].sort((a, b) => a - b)[Math.ceil(values.length * p) - 1]
++const median = (values) => {
++  const sorted = [...values].sort((a, b) => a - b)
++  const middle = Math.floor(sorted.length / 2)
++  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
++}
++try {
++  const bundles = { baseline: join(directory, 'baseline.cjs'), rust: join(directory, 'rust.cjs') }
++  const sourceHashes = {}
++  for (const version of ['baseline', 'rust']) {
++    sourceHashes[version] = await bundlePiHistory(bundles[version], version === 'baseline', true)
++  }
++  const samples = []
++  for (const scenario of scenarios) {
++    const filePath = join(directory, `${scenario.name}.jsonl`)
++    const stream = createWriteStream(filePath)
++    const write = async (record) => {
++      if (!stream.write(`${JSON.stringify(record)}\n`)) {
++        await once(stream, 'drain')
++      }
++    }
++    try {
++      await write({ type: 'session', version: 3 })
++      for (let index = 0; index < scenario.records; index++) {
++        await write({
++          type: 'message',
++          id: `m${index}`,
++          parentId: index === 0 ? null : `m${index - 1}`,
++          timestamp: '2026-12-08T00:00:00.000Z',
++          message: {
++            role: index % 2 ? 'assistant' : 'user',
++            content: [{ type: 'text', text: 'x'.repeat(scenario.bodyBytes) }]
++          }
++        })
++        if (index % 5 === 0) {
++          await write({
++            type: 'message',
++            id: `side${index}`,
++            parentId: `m${index}`,
++            message: { role: 'user', content: 'excluded' }
++          })
++        }
++      }
++      if (scenario.compaction) {
++        await write({
++          type: 'compaction',
++          id: 'cut',
++          parentId: `m${scenario.records - 1}`,
++          firstKeptEntryId: `m${scenario.records - 1000}`,
++          summary: 'Synthetic summary'
++        })
++        await write({
++          type: 'message',
++          id: 'leaf',
++          parentId: 'cut',
++          message: { role: 'user', content: 'after' }
++        })
++      }
++      stream.end()
++      await once(stream, 'finish')
++    } finally {
++      stream.destroy()
++    }
++    let expected
++    for (let round = -1; round < rounds; round++) {
++      const order = round % 2 === 0 ? ['baseline', 'rust'] : ['rust', 'baseline']
++      for (const version of order) {
++        const { stdout } = await run(
++          process.execPath,
++          [
++            join(root, 'config/scripts/performance/rust-runtime/pi-history-benchmark-worker.mjs'),
++            bundles[version],
++            filePath
++          ],
++          {
++            env: { ...process.env, TAVRO_BACKGROUND_LAUNCH: '1' },
++            timeout: 60_000,
++            maxBuffer: 1024 * 1024
++          }
++        )
++        const sample = JSON.parse(stdout)
++        const signature = JSON.stringify([
++          sample.records,
++          sample.messages,
++          sample.consumedBytes,
++          sample.sha256
++        ])
++        expected ??= signature
++        if (signature !== expected) {
++          throw new Error(`Full result differs: ${scenario.name}/${version}/${round}`)
++        }
++        if (round >= 0) {
++          samples.push({ scenario: scenario.name, version, round, ...sample })
++        }
++      }
++    }
++    process.stdout.write(`Verified ${scenario.name}: ${rounds * 2} complete outputs.\n`)
++  }
++  const summary = scenarios.map(({ name }) => ({
++    scenario: name,
++    ...Object.fromEntries(
++      ['baseline', 'rust'].map((version) => {
++        const rows = samples.filter(
++          (sample) => sample.scenario === name && sample.version === version
++        )
++        return [
++          version,
++          {
++            medianMs: median(rows.map((row) => row.milliseconds)),
++            p95Ms: percentile(
++              rows.map((row) => row.milliseconds),
++              0.95
++            ),
++            medianNodeRssBytes: median(rows.map((row) => row.nodeMaxRssBytes))
++          }
++        ]
++      })
++    )
++  }))
++  const output = process.env.PI_BENCH_OUTPUT ?? join(evidence, 'benchmark.json')
++  await writeFile(
++    output,
++    `${JSON.stringify(
++      {
++        measuredAt: new Date().toISOString(),
++        node: process.version,
++        platform: process.platform,
++        arch: process.arch,
++        runtimeSha256: digest(await readFile(runtime)),
++        scope:
++          'File read, branch indexing, selection, existing message decoding, complete output hashing; excludes journal persistence and desktop UI. RSS measures Node parent only.',
++        rounds,
++        scenarios,
++        sourceHashes,
++        summary,
++        samples
++      },
++      null,
++      2
++    )}\n`
++  )
++  process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`)
++} finally {
++  await rm(directory, { recursive: true, force: true })
++}
+diff --git a/config/scripts/performance/rust-runtime/pi-history-benchmark-worker.mjs b/config/scripts/performance/rust-runtime/pi-history-benchmark-worker.mjs
+new file mode 100644
+index 000000000..4c4729d13
+--- /dev/null
++++ b/config/scripts/performance/rust-runtime/pi-history-benchmark-worker.mjs
+@@ -0,0 +1,49 @@
++import { createReadStream } from 'node:fs'
++import { createHash } from 'node:crypto'
++import { pathToFileURL } from 'node:url'
++import { performance } from 'node:perf_hooks'
++
++const [bundle, filePath] = process.argv.slice(2)
++const { createPiTranscriptCollector, decodeTranscriptStream } = await import(
++  pathToFileURL(bundle).href
++)
++const hash = createHash('sha256')
++let records = 0
++let messages = 0
++const started = performance.now()
++const collector = createPiTranscriptCollector(
++  (message, identity) => ({ message, identity }),
++  (line, index) => ({ line, index })
++)
++try {
++  const read = await decodeTranscriptStream(
++    createReadStream(filePath),
++    'benchmark.jsonl',
++    0,
++    (line, fallbackId) => {
++      collector.record(line, fallbackId, records++)
++      return null
++    },
++    true,
++    16 * 1024 * 1024,
++    false,
++    collector.drain
++  )
++  await collector.project((item) => {
++    hash.update(JSON.stringify(item))
++    messages++
++  })
++  await collector.close()
++  process.stdout.write(
++    `${JSON.stringify({
++      milliseconds: performance.now() - started,
++      nodeMaxRssBytes: process.resourceUsage().maxRSS * 1024,
++      records,
++      messages,
++      consumedBytes: read.consumedBytes,
++      sha256: hash.digest('hex')
++    })}\n`
++  )
++} finally {
++  await collector.close()
++}
+diff --git a/src/main/native-chat/agent-session-journal/history-import/rust-pi-history.ts b/src/main/native-chat/agent-session-journal/history-import/rust-pi-history.ts
+new file mode 100644
+index 000000000..a962d9f2a
+--- /dev/null
++++ b/src/main/native-chat/agent-session-journal/history-import/rust-pi-history.ts
+@@ -0,0 +1,142 @@
++import { createRustUsageProcess } from '../../../usage/rollups/rust-usage-process'
++import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
++
++const MAX_RECORD_BYTES = 16 * 1024 * 1024
++const MAX_ID_BYTES = 64 * 1024
++const MAX_QUEUED_BYTES = 2 * MAX_RECORD_BYTES
++const WRITE_CHUNK_BYTES = 64 * 1024
++const MAX_PAGE_ROWS = 256
++
++type PiHistoryEntry = { line: string; fallbackId: string; lineIndex: number }
++type PiHistoryPage = { entries: PiHistoryEntry[]; done: boolean }
++
++function decodePage(value: unknown): PiHistoryPage {
++  if (
++    !value ||
++    typeof value !== 'object' ||
++    !('kind' in value) ||
++    value.kind !== 'piHistoryPage' ||
++    !('done' in value) ||
++    typeof value.done !== 'boolean' ||
++    !('entries' in value) ||
++    !Array.isArray(value.entries) ||
++    value.entries.length > MAX_PAGE_ROWS
++  ) {
++    throw new Error('Invalid Rust Pi history page.')
++  }
++  const entries = value.entries.map((entry: unknown): PiHistoryEntry => {
++    if (
++      !entry ||
++      typeof entry !== 'object' ||
++      !('line' in entry) ||
++      typeof entry.line !== 'string' ||
++      !('fallbackId' in entry) ||
++      typeof entry.fallbackId !== 'string' ||
++      !('lineIndex' in entry) ||
++      typeof entry.lineIndex !== 'number' ||
++      !Number.isSafeInteger(entry.lineIndex) ||
++      entry.lineIndex < 0 ||
++      Buffer.byteLength(entry.line) > MAX_RECORD_BYTES ||
++      Buffer.byteLength(entry.fallbackId) > MAX_ID_BYTES
++    ) {
++      throw new Error('Invalid Rust Pi history entry.')
++    }
++    return { line: entry.line, fallbackId: entry.fallbackId, lineIndex: entry.lineIndex }
++  })
++  if (entries.length === 0 && !value.done) {
++    throw new Error('Rust Pi history page made no progress.')
++  }
++  return { entries, done: value.done }
++}
++
++export function createRustPiHistory(signal?: AbortSignal, spawnProcess?: PipedProcessSpawner) {
++  const runtime = createRustUsageProcess({
++    args: () => ['pi-history'],
++    label: 'tavro-rust Pi history',
++    spawnProcess,
++    emptyResult: () => {
++      throw new Error('Pi history process was not started.')
++    },
++    decode(raw) {
++      const result: unknown = JSON.parse(raw)
++      if (
++        !result ||
++        typeof result !== 'object' ||
++        !('kind' in result) ||
++        result.kind !== 'piHistoryDone'
++      ) {
++        throw new Error('Rust Pi history did not complete.')
++      }
++    }
++  })
++  let frames: Buffer[] = []
++  let queuedBytes = 0
++  let stopping: Promise<void> | null = null
++  const close = (): Promise<void> => {
++    signal?.removeEventListener('abort', onAbort)
++    frames = []
++    queuedBytes = 0
++    stopping ??= runtime.abort()
++    return stopping
++  }
++  const onAbort = (): void => {
++    void close().catch((error: unknown) =>
++      console.warn('[journal-pi-import] Rust cleanup failed:', error)
++    )
++  }
++  signal?.addEventListener('abort', onAbort, { once: true })
++
++  async function drain(): Promise<void> {
++    signal?.throwIfAborted()
++    const bytes = Buffer.concat(frames, queuedBytes)
++    frames = []
++    queuedBytes = 0
++    for (let start = 0; start < bytes.length; start += WRITE_CHUNK_BYTES) {
++      await runtime.write(bytes.subarray(start, start + WRITE_CHUNK_BYTES))
++    }
++  }
++
++  return {
++    record(line: string, fallbackId: string, lineIndex: number): void {
++      signal?.throwIfAborted()
++      if (stopping) {
++        throw new Error('Pi history is closed.')
++      }
++      const body = Buffer.from(line)
++      const id = Buffer.from(fallbackId)
++      if (
++        !Number.isSafeInteger(lineIndex) ||
++        lineIndex < 0 ||
++        body.length > MAX_RECORD_BYTES ||
++        id.length > MAX_ID_BYTES
++      ) {
++        throw new Error('Pi history record exceeds its size or identity bounds.')
++      }
++      const header = Buffer.from(`@record ${lineIndex} ${id.length} ${body.length}\n`)
++      const nextBytes = queuedBytes + header.length + id.length + body.length
++      if (nextBytes > MAX_QUEUED_BYTES) {
++        throw new Error('Pi history input must drain before queuing more records.')
++      }
++      queuedBytes = nextBytes
++      frames.push(header, id, body)
++    },
++    drain,
++    async project(visit: (entry: PiHistoryEntry) => void): Promise<void> {
++      await drain()
++      let command = '@project\n'
++      for (;;) {
++        signal?.throwIfAborted()
++        const page = decodePage(await runtime.requestBatch([command]))
++        for (const entry of page.entries) {
++          visit(entry)
++        }
++        if (page.done) {
++          break
++        }
++        command = '@next\n'
++      }
++      await runtime.finalize()
++    },
++    close
++  }
++}
+diff --git a/src/main/native-chat/agent-session-journal/history-import/journal-pi-history.test.ts b/src/main/native-chat/agent-session-journal/history-import/journal-pi-history.test.ts
+new file mode 100644
+index 000000000..b2fa70b25
+--- /dev/null
++++ b/src/main/native-chat/agent-session-journal/history-import/journal-pi-history.test.ts
+@@ -0,0 +1,195 @@
++import { spawnProcess } from '@tavro/process-host'
++import type { ChildProcessByStdio } from 'node:child_process'
++import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { Readable, type Writable } from 'node:stream'
++import { expect, test } from 'vitest'
++import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
++import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
++import { decodeTranscriptStream } from '../../transcript-streaming/transcript-stream-lines'
++import { createPiTranscriptCollector } from './journal-pi-active-branch'
++import { createRustPiHistory } from './rust-pi-history'
++import { prepareLegacyTranscriptImport } from './journal-legacy-import'
++
++test('real Pi history projection preserves frozen complete messages and source identities', async () => {
++  const fixture: {
++    cases: {
++      name: string
++      lines: string[]
++      expected?: { message: NativeChatMessage; identity: { line: string; index: number } }[]
++      error?: string
++    }[]
++  } = JSON.parse(
++    await readFile(
++      join(process.cwd(), 'native/tavro-rust/crates/tavro-history/tests/fixtures/pi-history.json'),
++      'utf8'
++    )
++  )
++  for (const item of fixture.cases) {
++    const collector = createPiTranscriptCollector(
++      (message, identity) => ({ message, identity }),
++      (line, index) => ({
++        provider: 'legacy',
++        agent: 'pi',
++        sessionId: 'fixture',
++        recordId: JSON.stringify({ line, index })
++      })
++    )
++    const actual: { message: NativeChatMessage; identity: AgentJournalItemIdentity }[] = []
++    const run = async () => {
++      for (const [index, line] of item.lines.entries()) {
++        collector.record(line, `fixture:${index}`, index)
++        await collector.drain()
++      }
++      await collector.project((value) => actual.push(value))
++    }
++    try {
++      if (item.error) {
++        await expect(run(), item.name).rejects.toThrow(item.error)
++      } else {
++        await run()
++        expect(actual, item.name).toEqual(
++          item.expected!.map(({ message, identity }) => ({
++            message,
++            identity: {
++              provider: 'legacy',
++              agent: 'pi',
++              sessionId: 'fixture',
++              recordId: JSON.stringify(identity)
++            }
++          }))
++        )
++      }
++    } finally {
++      await collector.close()
++    }
++  }
++})
++
++test('streamed history keeps byte offsets, Unicode and complete order across pages', async () => {
++  const history = createRustPiHistory()
++  const header = JSON.stringify({ type: 'session', version: 3 })
++  const lines = Array.from({ length: 600 }, (_, index) =>
++    JSON.stringify({
++      id: `行${index}`,
++      parentId: index === 0 ? null : `行${index - 1}`,
++      text: index === 255 ? '🧭'.repeat(300_000) : `正文${index}`
++    })
++  )
++  const input = Buffer.from([header, ...lines].join('\r\n'))
++  async function* chunks() {
++    for (let start = 0; start < input.length; start += 8191) {
++      yield input.subarray(start, start + 8191)
++    }
++  }
++  let lineIndex = 0
++  try {
++    const read = await decodeTranscriptStream(
++      Readable.from(chunks()),
++      'fixture.jsonl',
++      7,
++      (line, fallbackId) => {
++        history.record(line, fallbackId, lineIndex++)
++        return null
++      },
++      true,
++      16 * 1024 * 1024,
++      false,
++      history.drain
++    )
++    expect(read.consumedBytes).toBe(input.length)
++    const selected: { line: string; fallbackId: string; lineIndex: number }[] = []
++    await history.project((entry) => selected.push(entry))
++    expect(selected.map((entry) => entry.line)).toEqual(lines)
++    expect(selected.map((entry) => entry.lineIndex)).toEqual(
++      Array.from({ length: 600 }, (_, index) => index + 1)
++    )
++    expect(selected[0].fallbackId).toBe('fixture.jsonl:0000000000000039')
++    expect(Number(selected[599].fallbackId.split(':').at(-1))).toBe(
++      7 + input.length - Buffer.byteLength(lines[599])
++    )
++  } finally {
++    await history.close()
++  }
++})
++
++test('cancelling a live Pi import waits for its real child to exit', async () => {
++  const controller = new AbortController()
++  let child: ChildProcessByStdio<Writable, Readable, Readable> | undefined
++  const history = createRustPiHistory(controller.signal, (options) => {
++    child = spawnProcess(options)
++    return child
++  })
++  try {
++    history.record('{"type":"session","version":3}', 'header', 0)
++    await history.drain()
++    expect(child?.pid).toBeGreaterThan(0)
++    controller.abort(new Error('stop-import'))
++    await history.close()
++    expect(child!.exitCode !== null || child!.signalCode !== null).toBe(true)
++    await expect(history.project(() => {})).rejects.toThrow('stop-import')
++    expect(() => history.record('{}', 'later', 1)).toThrow('stop-import')
++  } finally {
++    await history.close()
++  }
++})
++
++test('oversized records and incomplete identities cannot produce successful imports', async () => {
++  const history = createRustPiHistory()
++  try {
++    expect(() => history.record('x'.repeat(16 * 1024 * 1024 + 1), 'id', 0)).toThrow('bounds')
++    history.record('{"type":"session","version":3}', 'header', 0)
++    history.record('{"id":"leaf"}', 'leaf', 1)
++    await expect(history.project(() => {})).rejects.toThrow('no valid branch identity')
++  } finally {
++    await history.close()
++  }
++})
++
++test('journal preparation admits only the matching source and imports the selected branch', async () => {
++  const directory = await mkdtemp(join(tmpdir(), 'tavro-pi-history-'))
++  const filePath = join(directory, 'fixture.jsonl')
++  const records = [
++    { type: 'session', version: 3, id: 'fixture', cwd: directory },
++    { type: 'message', id: 'a', parentId: null, message: { role: 'user', content: 'first' } },
++    {
++      type: 'message',
++      id: 'sibling',
++      parentId: 'a',
++      message: { role: 'user', content: 'excluded' }
++    },
++    { type: 'message', id: 'leaf', parentId: 'a', message: { role: 'assistant', content: 'last' } }
++  ]
++  try {
++    await writeFile(filePath, records.map((record) => JSON.stringify(record)).join('\n'))
++    const source = { providerSessionId: 'fixture', workspaceCwd: directory }
++    const result = await prepareLegacyTranscriptImport({
++      agent: 'pi',
++      sessionId: 'journal',
++      options: { filePath, source }
++    })
++    expect(result.ok && result.items.map((item) => item.body)).toEqual([
++      { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'first' }] },
++      { kind: 'message', role: 'assistant', blocks: [{ type: 'text', text: 'last' }] }
++    ])
++    expect(result.ok && result.items.map((item) => item.identity)).toEqual([
++      { provider: 'legacy', agent: 'pi', sessionId: 'journal', recordId: 'a' },
++      { provider: 'legacy', agent: 'pi', sessionId: 'journal', recordId: 'leaf' }
++    ])
++    const refused = await prepareLegacyTranscriptImport({
++      agent: 'pi',
++      sessionId: 'journal',
++      options: {
++        filePath,
++        source: { ...source, providerSessionId: 'other' }
++      }
++    })
++    expect(refused).toMatchObject({
++      ok: false,
++      error: 'The saved conversation does not match the requested provider identity.'
++    })
++  } finally {
++    await rm(directory, { recursive: true, force: true })
++  }
++})
+diff --git a/src/main/native-chat/agent-session-journal/history-import/journal-pi-active-branch.ts b/src/main/native-chat/agent-session-journal/history-import/journal-pi-active-branch.ts
+index a1bffb4a3..a4f889766 100644
+--- a/src/main/native-chat/agent-session-journal/history-import/journal-pi-active-branch.ts
++++ b/src/main/native-chat/agent-session-journal/history-import/journal-pi-active-branch.ts
+@@ -1,208 +1,29 @@
+-import { performance } from 'node:perf_hooks'
+ import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
+ import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
+ import { parseJsonObject } from '../../../ai-vault/parsing/session-json-object'
+ import { timestampMs } from '../../../ai-vault/parsing/session-record-time'
+ import { asRecord } from '../../../ai-vault/parsing/session-record-fields'
+-
+-import Database from '../../../sqlite/sync-database'
+ import { decodeOmpTranscriptLine } from '../../transcript-decoding/transcript-line-decoders-omp'
++import { createRustPiHistory } from './rust-pi-history'
+ 
+-function closePiImportDatabase(db: Database.Database | null): void {
+-  try {
+-    db?.close()
+-  } catch (error) {
+-    console.warn('[journal-pi-import] temporary database close failed:', error)
+-  }
+-}
+-
+-// Spool the full tree until the saved leaf identifies the active branch.
+ export function createPiTranscriptCollector<T>(
+   toItem: (message: NativeChatMessage, identity: AgentJournalItemIdentity) => T,
+-  identify: (line: string, lineIndex: number) => AgentJournalItemIdentity
+-): {
+-  record(line: string, fallbackId: string, lineIndex: number): void
+-  project(keep: (item: T) => void): Promise<void>
+-  close(): void
+-} {
+-  let db: Database.Database
+-  let opened: Database.Database | null = null
+-  let insert: Database.Statement
+-  let byFileIndex: Database.Statement
+-  try {
+-    opened = new Database('')
+-    db = opened
+-    db.exec(`
+-      PRAGMA journal_mode = OFF;
+-      PRAGMA synchronous = OFF;
+-      PRAGMA temp_store = FILE;
+-      PRAGMA cache_size = -4096;
+-      CREATE TABLE entries (
+-        id TEXT PRIMARY KEY,
+-        file_index INTEGER NOT NULL UNIQUE,
+-        parent_id TEXT,
+-        type TEXT,
+-        first_kept_id TEXT,
+-        raw_line TEXT NOT NULL,
+-        fallback_id TEXT NOT NULL,
+-        line_index INTEGER NOT NULL,
+-        branch_depth INTEGER
+-      );
+-      CREATE INDEX entries_branch_depth ON entries(branch_depth) WHERE branch_depth IS NOT NULL;
+-    `)
+-    insert = db.prepare(`INSERT INTO entries
+-      (id, file_index, parent_id, type, first_kept_id, raw_line, fallback_id, line_index)
+-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+-    byFileIndex = db.prepare('SELECT id FROM entries WHERE file_index = ?')
+-    db.exec('BEGIN')
+-  } catch (error) {
+-    closePiImportDatabase(opened)
+-    throw error
+-  }
+-  let fileIndex = 0
+-  let version = 1
+-  let leafId: string | null = null
+-  let closed = false
++  identify: (line: string, lineIndex: number) => AgentJournalItemIdentity,
++  signal?: AbortSignal
++) {
++  const history = createRustPiHistory(signal)
+   return {
+-    record(line, fallbackId, lineIndex) {
+-      const record = parseJsonObject(line)
+-      if (!record) {
+-        return
+-      }
+-      if (record.type === 'session') {
+-        version = typeof record.version === 'number' ? record.version : 1
+-        fileIndex += 1
+-        return
+-      }
+-      const id = version < 2 ? `#${fileIndex}` : record.id
+-      const parentId = version < 2 ? leafId : record.parentId
+-      if (typeof id !== 'string' || !(parentId === null || typeof parentId === 'string')) {
+-        throw new Error('Pi session entry has no valid branch identity')
+-      }
+-      // Pi v1 counts parsed headers/metadata but excludes malformed records from indexes.
+-      const keptByIndex =
+-        version < 2 && typeof record.firstKeptEntryIndex === 'number'
+-          ? byFileIndex.get(record.firstKeptEntryIndex)
+-          : undefined
+-      const firstKeptId =
+-        keptByIndex && typeof keptByIndex.id === 'string'
+-          ? keptByIndex.id
+-          : version < 2 && typeof record.firstKeptEntryIndex === 'number'
+-            ? null
+-            : record.firstKeptEntryId
+-      try {
+-        insert.run(
+-          id,
+-          fileIndex,
+-          parentId,
+-          typeof record.type === 'string' ? record.type : null,
+-          typeof firstKeptId === 'string' ? firstKeptId : null,
+-          line,
+-          fallbackId,
+-          lineIndex
+-        )
+-      } catch (error) {
+-        if (
+-          error instanceof Error &&
+-          error.message.includes('UNIQUE constraint failed: entries.id')
+-        ) {
+-          throw new Error('Pi session has duplicate branch identities')
+-        }
+-        throw error
+-      }
+-      leafId = id
+-      fileIndex += 1
+-      if (fileIndex % 1024 === 0) {
+-        db.exec('COMMIT; BEGIN')
+-      }
+-    },
+-    async project(keep) {
+-      db.exec('COMMIT')
+-      if (leafId === null) {
+-        return
+-      }
+-      const byId = db.prepare(
+-        'SELECT parent_id, type, first_kept_id, branch_depth FROM entries WHERE id = ?'
+-      )
+-      const mark = db.prepare('UPDATE entries SET branch_depth = ? WHERE id = ?')
+-      let currentId: string | null = leafId
+-      let depth = 0
+-      let compactionDepth: number | null = null
+-      let firstKeptId: string | null = null
+-      db.exec('BEGIN')
+-      while (currentId !== null) {
+-        const row = byId.get(currentId)
+-        if (!row) {
+-          break
+-        }
+-        if (row.branch_depth !== null) {
+-          throw new Error('Pi session branch contains a cycle')
+-        }
+-        mark.run(depth, currentId)
+-        if (compactionDepth === null && row.type === 'compaction') {
+-          compactionDepth = depth
+-          firstKeptId = typeof row.first_kept_id === 'string' ? row.first_kept_id : null
+-        }
+-        currentId = typeof row.parent_id === 'string' && row.parent_id ? row.parent_id : null
+-        depth += 1
+-        if (depth % 1024 === 0) {
+-          await new Promise<void>((resolve) => setImmediate(resolve))
+-        }
+-      }
+-      db.exec('COMMIT')
+-      const selected = db.prepare(`SELECT raw_line, fallback_id, line_index FROM entries
+-        WHERE branch_depth IS NOT NULL AND branch_depth >= ? AND branch_depth <= ?
+-        ORDER BY branch_depth DESC`)
+-      const emit = async (from: number, through: number): Promise<void> => {
+-        let processedRows = 0
+-        let processedBytes = 0
+-        let sliceStartedAt = performance.now()
+-        for (const row of selected.iterate(from, through)) {
+-          if (
+-            typeof row.raw_line !== 'string' ||
+-            typeof row.fallback_id !== 'string' ||
+-            typeof row.line_index !== 'number'
+-          ) {
+-            throw new Error('Pi session branch index is unreadable')
+-          }
+-          processedRows += 1
+-          processedBytes += Buffer.byteLength(row.raw_line, 'utf8')
+-          const message = decodePiSessionEntryLine(row.raw_line, row.fallback_id)
+-          if (message) {
+-            keep(toItem(message, identify(row.raw_line, row.line_index)))
+-          }
+-          if (
+-            processedBytes >= 1024 * 1024 ||
+-            performance.now() - sliceStartedAt >= 8 ||
+-            processedRows >= 256
+-          ) {
+-            await new Promise<void>((resolve) => setImmediate(resolve))
+-            processedRows = 0
+-            processedBytes = 0
+-            sliceStartedAt = performance.now()
+-          }
++    record: history.record,
++    drain: history.drain,
++    project(keep: (item: T) => void): Promise<void> {
++      return history.project(({ line, fallbackId, lineIndex }) => {
++        const message = decodePiSessionEntryLine(line, fallbackId)
++        if (message) {
++          keep(toItem(message, identify(line, lineIndex)))
+         }
+-      }
+-      if (compactionDepth === null) {
+-        await emit(0, depth - 1)
+-        return
+-      }
+-      await emit(compactionDepth, compactionDepth)
+-      const kept = firstKeptId === null ? undefined : byId.get(firstKeptId)
+-      if (typeof kept?.branch_depth === 'number' && kept.branch_depth > compactionDepth) {
+-        await emit(compactionDepth + 1, kept.branch_depth)
+-      }
+-      if (compactionDepth > 0) {
+-        await emit(0, compactionDepth - 1)
+-      }
++      })
+     },
+-    close() {
+-      if (closed) {
+-        return
+-      }
+-      closed = true
+-      closePiImportDatabase(db)
+-    }
++    close: history.close
+   }
+ }
+ 
+diff --git a/src/main/native-chat/agent-session-journal/history-import/journal-legacy-import.ts b/src/main/native-chat/agent-session-journal/history-import/journal-legacy-import.ts
+index 265e124df..c8ef1bce6 100644
+--- a/src/main/native-chat/agent-session-journal/history-import/journal-legacy-import.ts
++++ b/src/main/native-chat/agent-session-journal/history-import/journal-legacy-import.ts
+@@ -221,7 +221,11 @@ async function decodeReplacementItems(input: {
+   let paginated = false
+   const pi =
+     input.agent === 'pi'
+-      ? createPiTranscriptCollector(toItem, (line, lineIndex) => tracker.identify(line, lineIndex))
++      ? createPiTranscriptCollector(
++          toItem,
++          (line, lineIndex) => tracker.identify(line, lineIndex),
++          input.signal
++        )
+       : null
+   const forkTip = createImportedForkTip()
+   let lineIndex = 0
+@@ -232,7 +236,8 @@ async function decodeReplacementItems(input: {
+       {
+         filePath: input.filePath,
+         codex: input.transcriptAgent === 'codex',
+-        roots: input.codexSessionsDirs
++        roots: input.codexSessionsDirs,
++        drain: pi?.drain
+       },
+       (line, fallbackId, recordId, selected = true) => {
+         if (selected) {
+@@ -282,6 +287,6 @@ async function decodeReplacementItems(input: {
+     const sourceEmpty = consumedBytes === 0 || !conversation
+     return { items: retained.items(), sourceEmpty, forkTipItemIds: forkTip.settledItems() }
+   } finally {
+-    pi?.close()
++    await pi?.close()
+   }
+ }
+diff --git a/src/main/native-chat/agent-session-journal/history-import/journal-legacy-transcript-stream.ts b/src/main/native-chat/agent-session-journal/history-import/journal-legacy-transcript-stream.ts
+index 5ebd7eccd..e2e6eb75e 100644
+--- a/src/main/native-chat/agent-session-journal/history-import/journal-legacy-transcript-stream.ts
++++ b/src/main/native-chat/agent-session-journal/history-import/journal-legacy-transcript-stream.ts
+@@ -10,7 +10,12 @@ import {
+ } from '../../transcript-history/codex/codex-local-history'
+ 
+ export async function readLegacyImportTranscript(
+-  input: { filePath: string; codex: boolean; roots?: readonly string[] },
++  input: {
++    filePath: string
++    codex: boolean
++    roots?: readonly string[]
++    drain?: () => Promise<void>
++  },
+   visit: (line: string, fallbackId: string, recordId?: string, selected?: boolean) => null,
+   visitRecord?: (record: CodexHistoryRecord) => void
+ ): Promise<{ consumedBytes: number }> {
+@@ -29,7 +34,9 @@ export async function readLegacyImportTranscript(
+         0,
+         visit,
+         true,
+-        16 * 1024 * 1024
++        16 * 1024 * 1024,
++        false,
++        input.drain
+       )
+ }
+ 
+diff --git a/src/main/native-chat/transcript-streaming/transcript-stream-lines.ts b/src/main/native-chat/transcript-streaming/transcript-stream-lines.ts
+index 80ff0a74d..e2f6bfdac 100644
+--- a/src/main/native-chat/transcript-streaming/transcript-stream-lines.ts
++++ b/src/main/native-chat/transcript-streaming/transcript-stream-lines.ts
+@@ -13,7 +13,8 @@ export async function decodeTranscriptStream(
+   decode: TranscriptDecoder,
+   includeTrailingLine: boolean,
+   maxRecordBytes = Infinity,
+-  sourceOrder = false
++  sourceOrder = false,
++  drain?: () => Promise<void>
+ ): Promise<{ messages: NativeChatMessage[]; consumedBytes: number }> {
+   const messages: NativeChatMessage[] = []
+   let consumedBytes = 0
+@@ -26,8 +27,14 @@ export async function decodeTranscriptStream(
+   }, maxRecordBytes)
+   for await (const chunk of stream) {
+     framer.write(chunk)
++    if (drain) {
++      await drain()
++    }
+   }
+   framer.end()
++  if (drain) {
++    await drain()
++  }
+ 
+   return { messages, consumedBytes }
+ 
+diff --git a/native/tavro-rust/crates/tavro-history/Cargo.toml b/native/tavro-rust/crates/tavro-history/Cargo.toml
+new file mode 100644
+index 000000000..1e9795dd1
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-history/Cargo.toml
+@@ -0,0 +1,14 @@
++[package]
++name = "tavro-history"
++version.workspace = true
++edition.workspace = true
++rust-version.workspace = true
++license.workspace = true
++publish.workspace = true
++
++[dependencies]
++serde.workspace = true
++serde_json = { workspace = true, features = ["raw_value"] }
++thiserror.workspace = true
++rusqlite = { version = "0.37", features = ["bundled"] }
++
+diff --git a/native/tavro-rust/crates/tavro-history/tests/pi_history.rs b/native/tavro-rust/crates/tavro-history/tests/pi_history.rs
+new file mode 100644
+index 000000000..e4b6af13b
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-history/tests/pi_history.rs
+@@ -0,0 +1,174 @@
++use serde::Deserialize;
++use serde_json::{Value, json};
++use std::io::BufReader;
++use tavro_history::serve_pi_history;
++
++fn frame(line: &str, index: usize) -> String {
++    let id = format!("历史:{index}");
++    format!("@record {index} {} {}\n{id}{line}", id.len(), line.len())
++}
++
++fn project(lines: &[String], next_pages: usize, capacity: usize) -> Vec<Value> {
++    let mut input = String::new();
++    for (index, line) in lines.iter().enumerate() {
++        input.push_str(&frame(line, index));
++    }
++    input.push_str("@project\n");
++    input.push_str(&"@next\n".repeat(next_pages));
++    let mut output = Vec::new();
++    serve_pi_history(
++        BufReader::with_capacity(capacity, input.as_bytes()),
++        &mut output,
++    )
++    .unwrap();
++    let mut result: Vec<Value> = std::str::from_utf8(&output)
++        .unwrap()
++        .lines()
++        .map(|line| serde_json::from_str(line).unwrap())
++        .collect();
++    assert_eq!(result.pop().unwrap(), json!({"kind":"piHistoryDone"}));
++    assert_eq!(result.last().unwrap()["done"], true);
++    result
++}
++
++#[test]
++fn active_parent_chain_uses_latest_compaction_and_kept_ancestor() {
++    let lines: Vec<String> = [
++        json!({"type":"session", "version":3}),
++        json!({"id":"a", "parentId":null}),
++        json!({"type":"compaction", "id":"old", "parentId":"a", "firstKeptEntryId":"a"}),
++        json!({"id":"b", "parentId":"old"}),
++        json!({"id":"sibling", "parentId":"b"}),
++        json!({"type":"compaction", "id":"cut", "parentId":"b", "firstKeptEntryId":"b"}),
++        json!({"id":"leaf", "parentId":"cut"}),
++    ]
++    .into_iter()
++    .map(|value| value.to_string())
++    .collect();
++    for capacity in [1, 3, 64, 65536] {
++        let pages = project(&lines, 0, capacity);
++        let indices: Vec<_> = pages[0]["entries"]
++            .as_array()
++            .unwrap()
++            .iter()
++            .map(|row| row["lineIndex"].as_u64().unwrap())
++            .collect();
++        assert_eq!(indices, [5, 3, 6]);
++        assert_eq!(pages[0]["entries"][0]["fallbackId"], "历史:5");
++    }
++}
++
++#[test]
++fn row_and_byte_pages_do_not_skip_or_duplicate_entries() {
++    let mut lines = vec![json!({"type":"session", "version":3}).to_string()];
++    for index in 0..600 {
++        lines.push(json!({"id":index.to_string(), "parentId":if index == 0 { None } else { Some((index - 1).to_string()) }}).to_string());
++    }
++    let pages = project(&lines, 2, 65536);
++    let sizes: Vec<_> = pages
++        .iter()
++        .map(|page| page["entries"].as_array().unwrap().len())
++        .collect();
++    assert_eq!(sizes, [256, 256, 88]);
++    let indices: Vec<_> = pages
++        .iter()
++        .flat_map(|page| page["entries"].as_array().unwrap())
++        .map(|row| row["lineIndex"].as_u64().unwrap())
++        .collect();
++    assert_eq!(indices, (1..=600).collect::<Vec<_>>());
++
++    let payload = "字".repeat(25_000);
++    let lines = vec![
++        json!({"type":"session", "version":3}).to_string(),
++        json!({"id":"keep", "parentId":null, "payload":payload}).to_string(),
++        json!({"type":"compaction", "id":"cut", "parentId":"keep", "firstKeptEntryId":"keep", "summary":payload}).to_string(),
++        json!({"id":"leaf", "parentId":"cut", "payload":"x".repeat(1_100_000)}).to_string(),
++    ];
++    let pages = project(&lines, 2, 65536);
++    assert_eq!(
++        pages
++            .iter()
++            .map(|page| page["entries"].as_array().unwrap().len())
++            .collect::<Vec<_>>(),
++        [1, 1, 1]
++    );
++    assert_eq!(
++        pages
++            .iter()
++            .map(|page| page["entries"][0]["lineIndex"].as_u64().unwrap())
++            .collect::<Vec<_>>(),
++        [2, 1, 3]
++    );
++}
++
++#[test]
++fn legacy_indexes_count_parsed_headers_and_exclude_broken_json() {
++    let lines = [
++        "{\"type\":\"session\",\"version\":1}",
++        "{\"id\":\"ignored\"}",
++        "{broken",
++        "{\"id\":\"kept\"}",
++        "{\"type\":\"compaction\",\"firstKeptEntryIndex\":2}",
++        "{\"id\":\"after\"}",
++    ]
++    .map(str::to_owned);
++    let pages = project(&lines, 0, 3);
++    assert_eq!(
++        pages[0]["entries"]
++            .as_array()
++            .unwrap()
++            .iter()
++            .map(|entry| entry["lineIndex"].as_u64().unwrap())
++            .collect::<Vec<_>>(),
++        [4, 3, 5]
++    );
++}
++
++#[test]
++fn malformed_protocol_and_ambiguous_branches_fail_explicitly() {
++    #[derive(Deserialize)]
++    struct Fixture {
++        cases: Vec<Case>,
++    }
++    #[derive(Deserialize)]
++    struct Case {
++        lines: Vec<String>,
++        error: Option<String>,
++    }
++    let fixture: Fixture = serde_json::from_str(include_str!("fixtures/pi-history.json")).unwrap();
++    for case in fixture.cases.iter().filter(|case| case.error.is_some()) {
++        let mut input = String::new();
++        for (index, line) in case.lines.iter().enumerate() {
++            input.push_str(&frame(line, index));
++        }
++        input.push_str("@project\n");
++        let error = serve_pi_history(input.as_bytes(), Vec::new()).unwrap_err();
++        assert_eq!(error.to_string(), *case.error.as_ref().unwrap());
++    }
++    for input in [
++        "",
++        "@next\n",
++        "@record 0 0 4\n{}",
++        "@record 0 0 16777217\n",
++        "@record 0 65537 0\n",
++        "@record 9007199254740992 0 0\n",
++        "@project",
++        "@unknown\n",
++    ] {
++        assert!(
++            serve_pi_history(input.as_bytes(), Vec::new()).is_err(),
++            "{input}"
++        );
++    }
++}
++
++#[test]
++fn unselected_json_bodies_remain_lossless_and_keys_follow_json_parse() {
++    let line = "{\"id\":\"old\",\"i\\u0064\":\"leaf\",\"parentId\":null,\"body\":\"\\ud800\",\"unused\":1e400}";
++    let lines = [
++        "{\"type\":\"session\",\"version\":3}".to_owned(),
++        line.to_owned(),
++    ];
++    let pages = project(&lines, 0, 1);
++    assert_eq!(pages[0]["entries"][0]["line"], line);
++}
+diff --git a/native/tavro-rust/crates/tavro-history/src/lib.rs b/native/tavro-rust/crates/tavro-history/src/lib.rs
+new file mode 100644
+index 000000000..2e92970d2
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-history/src/lib.rs
+@@ -0,0 +1,17 @@
++mod pi_branch;
++mod pi_json;
++mod pi_protocol;
++
++pub use pi_protocol::serve_pi_history;
++
++#[derive(Debug, thiserror::Error)]
++pub enum HistoryError {
++    #[error("{0}")]
++    Invalid(String),
++    #[error(transparent)]
++    Sqlite(#[from] rusqlite::Error),
++    #[error(transparent)]
++    Io(#[from] std::io::Error),
++    #[error(transparent)]
++    Json(#[from] serde_json::Error),
++}
+diff --git a/native/tavro-rust/crates/tavro-history/src/pi_protocol.rs b/native/tavro-rust/crates/tavro-history/src/pi_protocol.rs
+new file mode 100644
+index 000000000..9efeca033
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-history/src/pi_protocol.rs
+@@ -0,0 +1,73 @@
++use crate::{HistoryError, pi_branch::PiBranch};
++use std::io::{BufRead, Read, Write};
++
++const MAX_HEADER_BYTES: usize = 128;
++const MAX_RECORD_BYTES: usize = 16 * 1024 * 1024;
++const MAX_ID_BYTES: usize = 64 * 1024;
++const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
++
++pub fn serve_pi_history<R: BufRead, W: Write>(
++    mut input: R,
++    mut output: W,
++) -> Result<(), HistoryError> {
++    let mut branch = PiBranch::new()?;
++    let mut header = Vec::new();
++    loop {
++        header.clear();
++        let count = input
++            .by_ref()
++            .take((MAX_HEADER_BYTES + 1) as u64)
++            .read_until(b'\n', &mut header)?;
++        if count == 0 {
++            if !branch.complete() {
++                return Err(HistoryError::Invalid(
++                    "Pi history input ended before projection completed".into(),
++                ));
++            }
++            output.write_all(b"{\"kind\":\"piHistoryDone\"}\n")?;
++            output.flush()?;
++            return Ok(());
++        }
++        if count > MAX_HEADER_BYTES || !header.ends_with(b"\n") {
++            return Err(HistoryError::Invalid(
++                "Invalid Pi history command header".into(),
++            ));
++        }
++        let command = std::str::from_utf8(&header)
++            .map_err(|_| HistoryError::Invalid("Invalid Pi history command encoding".into()))?;
++        if command == "@project\n" || command == "@next\n" {
++            if command == "@project\n" {
++                branch.project()?;
++            }
++            serde_json::to_writer(&mut output, &branch.next()?)?;
++            output.write_all(b"\n")?;
++            output.flush()?;
++            continue;
++        }
++        let fields: Vec<_> = command.trim_end_matches('\n').split(' ').collect();
++        if fields.len() != 4 || fields[0] != "@record" {
++            return Err(HistoryError::Invalid("Unknown Pi history command".into()));
++        }
++        let line_index = integer(fields[1], MAX_SAFE_INTEGER)?;
++        let id_bytes = integer(fields[2], MAX_ID_BYTES as u64)? as usize;
++        let line_bytes = integer(fields[3], MAX_RECORD_BYTES as u64)? as usize;
++        let fallback_id = text(&mut input, id_bytes)?;
++        let line = text(&mut input, line_bytes)?;
++        branch.record(&line, &fallback_id, line_index)?;
++    }
++}
++
++fn integer(value: &str, max: u64) -> Result<u64, HistoryError> {
++    value
++        .parse::<u64>()
++        .ok()
++        .filter(|number| *number <= max)
++        .ok_or_else(|| HistoryError::Invalid("Invalid Pi history length or line index".into()))
++}
++
++fn text<R: Read>(input: &mut R, length: usize) -> Result<String, HistoryError> {
++    let mut bytes = vec![0; length];
++    input.read_exact(&mut bytes)?;
++    String::from_utf8(bytes)
++        .map_err(|_| HistoryError::Invalid("Invalid Pi history record encoding".into()))
++}
+diff --git a/native/tavro-rust/crates/tavro-history/src/pi_branch.rs b/native/tavro-rust/crates/tavro-history/src/pi_branch.rs
+new file mode 100644
+index 000000000..2ccd031bf
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-history/src/pi_branch.rs
+@@ -0,0 +1,291 @@
++use crate::HistoryError;
++use crate::pi_json::SqliteText;
++use rusqlite::{Connection, OptionalExtension, params};
++use serde::Serialize;
++use serde_json::value::RawValue;
++use std::collections::{BTreeMap, VecDeque};
++
++const COMMIT_INTERVAL: i64 = 1024;
++const PAGE_ROWS: usize = 256;
++const PAGE_BYTES: usize = 128 * 1024;
++
++#[derive(Serialize)]
++#[serde(rename_all = "camelCase")]
++pub(crate) struct Entry {
++    line: String,
++    fallback_id: String,
++    line_index: u64,
++}
++
++#[derive(Serialize)]
++pub(crate) struct Page {
++    kind: &'static str,
++    entries: Vec<Entry>,
++    done: bool,
++}
++
++pub(crate) struct PiBranch {
++    db: Connection,
++    file_index: i64,
++    version: f64,
++    leaf_id: Option<String>,
++    ranges: VecDeque<(i64, i64)>,
++    projected: bool,
++}
++
++impl PiBranch {
++    pub(crate) fn new() -> Result<Self, HistoryError> {
++        // An empty SQLite filename is private temporary storage, removed when this connection closes.
++        let db = Connection::open("")?;
++        db.execute_batch(
++            "PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;
++             PRAGMA temp_store=FILE; PRAGMA cache_size=-4096;
++             CREATE TABLE entries (
++               id TEXT PRIMARY KEY, file_index INTEGER NOT NULL UNIQUE,
++               parent_id TEXT, type TEXT, first_kept_id TEXT, raw_line TEXT NOT NULL,
++               fallback_id TEXT NOT NULL, line_index INTEGER NOT NULL, branch_depth INTEGER);
++             CREATE INDEX entries_branch_depth ON entries(branch_depth)
++               WHERE branch_depth IS NOT NULL;
++             BEGIN;",
++        )?;
++        Ok(Self {
++            db,
++            file_index: 0,
++            version: 1.0,
++            leaf_id: None,
++            ranges: VecDeque::new(),
++            projected: false,
++        })
++    }
++
++    pub(crate) fn record(
++        &mut self,
++        line: &str,
++        fallback_id: &str,
++        line_index: u64,
++    ) -> Result<(), HistoryError> {
++        if self.projected {
++            return Err(HistoryError::Invalid(
++                "Pi history is already projected".into(),
++            ));
++        }
++        // Keep message bodies verbatim, including JSON strings JavaScript can decode losslessly.
++        let record: BTreeMap<SqliteText<'_>, &RawValue> = match serde_json::from_str(line) {
++            Ok(value) => value,
++            Err(_) => return Ok(()),
++        };
++        let kind = string_field(&record, "type")?;
++        if kind.as_deref() == Some("session") {
++            self.version = number_field(&record, "version").unwrap_or(1.0);
++            self.file_index += 1;
++            return Ok(());
++        }
++        let legacy = self.version < 2.0;
++        let id = if legacy {
++            format!("#{}", self.file_index)
++        } else {
++            string_field(&record, "id")?.ok_or_else(invalid_identity)?
++        };
++        let parent = if legacy {
++            self.leaf_id.clone()
++        } else {
++            let raw = record.get("parentId").ok_or_else(invalid_identity)?;
++            if raw.get() == "null" {
++                None
++            } else {
++                Some(string_field(&record, "parentId")?.ok_or_else(invalid_identity)?)
++            }
++        };
++        let kept_index = number_field(&record, "firstKeptEntryIndex");
++        let kept_id: Option<String> = if let Some(index) = kept_index.filter(|_| legacy) {
++            self.db
++                .prepare_cached("SELECT id FROM entries WHERE file_index=?")?
++                .query_row([index], |row| row.get(0))
++                .optional()?
++        } else {
++            string_field(&record, "firstKeptEntryId")?
++        };
++        let inserted = self
++            .db
++            .prepare_cached(
++                "INSERT INTO entries
++             (id,file_index,parent_id,type,first_kept_id,raw_line,fallback_id,line_index)
++             VALUES (?,?,?,?,?,?,?,?)",
++            )?
++            .execute(params![
++                id,
++                self.file_index,
++                parent,
++                kind,
++                kept_id,
++                line,
++                fallback_id,
++                line_index
++            ]);
++        if let Err(error) = inserted {
++            if error
++                .to_string()
++                .contains("UNIQUE constraint failed: entries.id")
++            {
++                return Err(HistoryError::Invalid(
++                    "Pi session has duplicate branch identities".into(),
++                ));
++            }
++            return Err(error.into());
++        }
++        self.leaf_id = Some(id);
++        self.file_index += 1;
++        if self.file_index % COMMIT_INTERVAL == 0 {
++            self.db.execute_batch("COMMIT; BEGIN;")?;
++        }
++        Ok(())
++    }
++
++    pub(crate) fn project(&mut self) -> Result<(), HistoryError> {
++        if self.projected {
++            return Err(HistoryError::Invalid(
++                "Pi history is already projected".into(),
++            ));
++        }
++        self.projected = true;
++        self.db.execute_batch("COMMIT; BEGIN;")?;
++        let mut current = self.leaf_id.clone();
++        let mut depth = 0;
++        let mut compaction = None;
++        let mut first_kept_id = None;
++        while let Some(id) = current {
++            let row = self
++                .db
++                .prepare_cached(
++                    "SELECT parent_id,type,first_kept_id,branch_depth FROM entries WHERE id=?",
++                )?
++                .query_row([&id], |row| {
++                    Ok((
++                        row.get::<_, Option<String>>(0)?,
++                        row.get::<_, Option<String>>(1)?,
++                        row.get::<_, Option<String>>(2)?,
++                        row.get::<_, Option<i64>>(3)?,
++                    ))
++                })
++                .optional()?;
++            let Some((parent, kind, kept, marked)) = row else {
++                break;
++            };
++            if marked.is_some() {
++                return Err(HistoryError::Invalid(
++                    "Pi session branch contains a cycle".into(),
++                ));
++            }
++            self.db
++                .prepare_cached("UPDATE entries SET branch_depth=? WHERE id=?")?
++                .execute(params![depth, id])?;
++            if compaction.is_none() && kind.as_deref() == Some("compaction") {
++                compaction = Some(depth);
++                first_kept_id = kept;
++            }
++            current = parent.filter(|value| !value.is_empty());
++            depth += 1;
++        }
++        self.db.execute_batch("COMMIT;")?;
++        let Some(compaction) = compaction else {
++            if depth > 0 {
++                self.ranges.push_back((0, depth - 1));
++            }
++            return Ok(());
++        };
++        self.ranges.push_back((compaction, compaction));
++        if let Some(id) = first_kept_id {
++            let kept: Option<i64> = self
++                .db
++                .prepare_cached("SELECT branch_depth FROM entries WHERE id=?")?
++                .query_row([id], |row| row.get(0))
++                .optional()?
++                .flatten();
++            if let Some(kept) = kept.filter(|kept| *kept > compaction) {
++                self.ranges.push_back((compaction + 1, kept));
++            }
++        }
++        if compaction > 0 {
++            self.ranges.push_back((0, compaction - 1));
++        }
++        Ok(())
++    }
++
++    pub(crate) fn next(&mut self) -> Result<Page, HistoryError> {
++        if !self.projected {
++            return Err(HistoryError::Invalid(
++                "Pi history has not been projected".into(),
++            ));
++        }
++        let mut entries = Vec::new();
++        let mut bytes = 0;
++        while let Some(&(from, through)) = self.ranges.front() {
++            let mut statement = self.db.prepare_cached(
++                "SELECT raw_line,fallback_id,line_index,branch_depth FROM entries
++                 WHERE branch_depth>=? AND branch_depth<=?
++                 ORDER BY branch_depth DESC LIMIT ?",
++            )?;
++            let mut rows = statement.query(params![from, through, PAGE_ROWS - entries.len()])?;
++            let mut next_through = None;
++            let mut budget_reached = false;
++            while let Some(row) = rows.next()? {
++                let entry = Entry {
++                    line: row.get(0)?,
++                    fallback_id: row.get(1)?,
++                    line_index: row.get(2)?,
++                };
++                let depth: i64 = row.get(3)?;
++                let size = entry.line.len() + entry.fallback_id.len();
++                if !entries.is_empty() && bytes + size > PAGE_BYTES {
++                    budget_reached = true;
++                    break;
++                }
++                bytes += size;
++                entries.push(entry);
++                next_through = Some(depth - 1);
++                if entries.len() == PAGE_ROWS || bytes >= PAGE_BYTES {
++                    break;
++                }
++            }
++            if let Some(next) = next_through.filter(|next| *next >= from) {
++                self.ranges.front_mut().unwrap().1 = next;
++            } else if next_through.is_some() || !budget_reached {
++                self.ranges.pop_front();
++            }
++            if budget_reached || entries.len() == PAGE_ROWS || bytes >= PAGE_BYTES {
++                break;
++            }
++        }
++        Ok(Page {
++            kind: "piHistoryPage",
++            entries,
++            done: self.ranges.is_empty(),
++        })
++    }
++
++    pub(crate) fn complete(&self) -> bool {
++        self.projected && self.ranges.is_empty()
++    }
++}
++
++fn invalid_identity() -> HistoryError {
++    HistoryError::Invalid("Pi session entry has no valid branch identity".into())
++}
++
++fn string_field(
++    record: &BTreeMap<SqliteText<'_>, &RawValue>,
++    key: &str,
++) -> Result<Option<String>, HistoryError> {
++    let Some(raw) = record.get(key).filter(|raw| raw.get().starts_with('"')) else {
++        return Ok(None);
++    };
++    Ok(Some(
++        serde_json::from_str::<SqliteText<'_>>(raw.get())?
++            .0
++            .into_owned(),
++    ))
++}
++
++fn number_field(record: &BTreeMap<SqliteText<'_>, &RawValue>, key: &str) -> Option<f64> {
++    record.get(key).and_then(|raw| raw.get().parse().ok())
++}
+diff --git a/native/tavro-rust/crates/tavro-history/src/pi_json.rs b/native/tavro-rust/crates/tavro-history/src/pi_json.rs
+new file mode 100644
+index 000000000..bc0df881e
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-history/src/pi_json.rs
+@@ -0,0 +1,60 @@
++use serde::{
++    Deserialize, Deserializer,
++    de::{Error, Visitor},
++};
++use std::{
++    borrow::{Borrow, Cow},
++    fmt,
++};
++
++#[derive(Eq, PartialEq, Ord, PartialOrd)]
++pub(crate) struct SqliteText<'a>(pub(crate) Cow<'a, str>);
++
++impl Borrow<str> for SqliteText<'_> {
++    fn borrow(&self) -> &str {
++        self.0.as_ref()
++    }
++}
++
++impl<'de> Deserialize<'de> for SqliteText<'de> {
++    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
++        struct TextVisitor;
++        impl<'de> Visitor<'de> for TextVisitor {
++            type Value = SqliteText<'de>;
++            fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
++                formatter.write_str("a JavaScript JSON string")
++            }
++            fn visit_borrowed_bytes<E: Error>(self, bytes: &'de [u8]) -> Result<Self::Value, E> {
++                sqlite_text(bytes).map(SqliteText).map_err(E::custom)
++            }
++            fn visit_bytes<E: Error>(self, bytes: &[u8]) -> Result<Self::Value, E> {
++                sqlite_text(bytes)
++                    .map(|text| SqliteText(Cow::Owned(text.into_owned())))
++                    .map_err(E::custom)
++            }
++        }
++        deserializer.deserialize_bytes(TextVisitor)
++    }
++}
++
++fn sqlite_text(bytes: &[u8]) -> Result<Cow<'_, str>, std::string::FromUtf8Error> {
++    if let Ok(text) = std::str::from_utf8(bytes) {
++        return Ok(Cow::Borrowed(text));
++    }
++    let mut normalized = bytes.to_vec();
++    let mut index = 0;
++    // Node SQLite binds each unpaired UTF-16 surrogate as one replacement code point.
++    while index + 2 < normalized.len() {
++        if normalized[index] == 0xed
++            && normalized[index + 1] >= 0xa0
++            && normalized[index + 1] <= 0xbf
++            && normalized[index + 2] & 0xc0 == 0x80
++        {
++            normalized[index..index + 3].copy_from_slice(&[0xef, 0xbf, 0xbd]);
++            index += 3;
++        } else {
++            index += 1;
++        }
++    }
++    String::from_utf8(normalized).map(Cow::Owned)
++}
+diff --git a/native/tavro-rust/crates/tavro-history/tests/fixtures/pi-history.json b/native/tavro-rust/crates/tavro-history/tests/fixtures/pi-history.json
+new file mode 100644
+index 000000000..0dda7717b
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-history/tests/fixtures/pi-history.json
+@@ -0,0 +1,804 @@
++{
++  "sourceHashes": {
++    "src/main/native-chat/agent-session-journal/history-import/journal-pi-active-branch.ts": "05be67fe0135f1a1926dcecab984f18e411a2dd55b718257f115e5c25e978f20",
++    "src/main/native-chat/transcript-decoding/transcript-line-decoders-omp.ts": "7bba59055eba414f650a1e3bae811c7bdff7ab065c8e7556c7d2c935fb0153ac",
++    "src/main/ai-vault/parsing/session-record-fields.ts": "4e11830d5c4315c2e8004fc09046b3b1d2df6b946e036311af65ababe8ca88c5",
++    "src/main/ai-vault/parsing/session-record-time.ts": "19cd52690920453a16db27a065f49adb024c8ee9dc924d6f7cf0623452bde302",
++    "src/main/sqlite/sync-database.ts": "6f026201a741cb19c687ef70f0cfd504771cf6f45fbef568d16bdeb6a9b70e80",
++    "src/main/ai-vault/parsing/session-json-object.ts": "df4e5f819a1b3f9ada2fbe85e630becf1179d703cd733cd18b931ba5f1ee5cf7",
++    "src/shared/text/trimmed-string.ts": "01a3dad7282dbc588a54dcdd4f7c8611068cc77c9acfbe50aa8a4b7e06866799",
++    "src/main/native-chat/transcript-decoding/transcript-record-blocks.ts": "707f0dd5b9b1a575389254023701d5ef24f04d05622a9107f5aff53d6d6b1bbc",
++    "src/shared/native-chat/native-chat-types.ts": "6cb08eab640bd035bc49de421df358e0e46b82d35631a03bb1aa52a37cbd8e8e",
++    "src/shared/native-chat/transcript/notices/native-chat-notice.ts": "03cae5dd6e0c11dff5e1e92fa71eb1abf9504df1b62ee6c0fca156a0e6c7481b",
++    "src/shared/file-preview/image-data-uri.ts": "0ee5658b6035bd74ae1fa430ba9daa8babae32ca17e7c13140842c5a3bc0d332",
++    "src/main/diagnostics/main-sync-calls.ts": "efcc9bb53b9284130faf037311b04dcfa6ff0fef22afe0462d2129e8663510d9",
++    "src/main/sqlite/node-sqlite-reader-api.ts": "6c8c3f004884aae9ec00ff2368b6b7ba012b8560e0ec1b232e17afc85d243ba9",
++    "src/main/sqlite/node-sqlite-statement.ts": "97ab5f6413c2a0019fd951c8bf5f6091a331cfc6637897a4cee148f439c7599b",
++    "src/shared/native-chat/transcript/notices/claude-model-fallback.ts": "034969de0b2188b91e39886eb731497b27faa99356090e7a72d55875b31d3060",
++    "src/shared/agent-hook-listener/providers/claude/transcripts/claude-tool-content.ts": "e4c1bbdb40baca60ca83d714d9544f9ac69807d42ff4b260110cc512ce58585d",
++    "src/shared/agent-session/journal/agent-session-turn-notice.ts": "8d484f3fe8ecbec0ef8a8ed0522a5101372b581acd33ea2b5c5defc897dfd876",
++    "src/shared/agent-session/options/agent-session-model-selection.ts": "8ed52da5719b8a27f5e729917af249623df5fa76126b18562b28bd07f8991afe",
++    "src/main/sqlite/sqlite-integer-reader.ts": "077368ae1b6d74ca2d668f445a9f096fad8706b78c6212436c4dc761397ca24f",
++    "src/shared/agent-session/view/agent-session-host-status-rows.ts": "2a624d1c5ef4614dd314b604f19ce138f194014963e2ebcc2e3e91e6abe9053e",
++    "src/shared/agent-session/lifecycle/stopping/agent-session-tavro-stop.ts": "6417b2230e8518345b0fce770dc27b8acc83d17ef6564455f85e38b39437617b",
++    "src/shared/native-chat/transcript/pending-sends/native-chat-stopped-before-start.ts": "716dea3a0530747861856b87bd6ffa061f65fa980f07dc95bf3f28efb52c5e1d",
++    "src/shared/agent-session/lifecycle/records/agent-session-fork.ts": "a65601f6b37c286608c940a0fccd2b95a785c55111e977343728c28ca69dba97",
++    "src/shared/agent-session/requests/approvals/codex-auto-review-denial.ts": "6a1b967e2e73b87674f883ebd40987b1645720a6ab8bcad9ef3e48ea4c120745",
++    "src/shared/file-preview/raster-image-preview-limits.ts": "ebfa7e760bd6e79af374d18ca2699dde6b5fd3ad643ff1dd55cbab07e5375a5a",
++    "src/shared/file-preview/raster-image-base64-preview.ts": "3bc0080f27b68bcce15102c5f0becaabff942f3ceb87ccc39addeee8fa2cd203",
++    "src/shared/agent-session/options/model-catalog/model-id-label.ts": "0430a896231f579adcca5c6240a7f2784ba154e8d37264a12f0ce0bba48aace3",
++    "src/shared/agent-session/conversation-context/agent-session-context-usage.ts": "65228549b42e2f2989219ca6ce60c0d58ceb5df2af7927bccabf77ed44e4ba13",
++    "src/shared/agent-status/child-work/agent-status-child-work-value-guards.ts": "3a6fc1675bf5412a7bffebafcef85a1868df57b82449f34595858adf8bd84561",
++    "src/shared/native-chat/transcript/turns/native-chat-turn-membership.ts": "94141773ccdfbbcdcfee638d5890bf350936d50fb8582b6e90be66d3309dd4a2",
++    "src/shared/agent-session/journal/agent-session-journal-item-key.ts": "190adaf02bdc0a9e7a71bab05d12fd468a035bdacd37c37a0bdaa857a5961a67",
++    "src/shared/agent-session/journal/agent-session-journal-position.ts": "ace009646f95ebf96becfe0a559186897c97fb9af6c261582ba6be7a0b352cb7",
++    "src/shared/native-chat/transcript/pending-sends/native-chat-send-order.ts": "493ef8fff7f4ba4976c3440e715396d55013a1aa938cde3831f29506ad687e8b",
++    "src/shared/file-preview/raster-image-dimensions.ts": "2b9a207c2ba437d299890ab619c61142c4b00c5ec97b5a3c5ab50ce5d7f8853a",
++    "src/shared/native-chat/transcript/turns/native-chat-live-turn-membership.ts": "33557a88a0bc0278f2f077a10aa3cb7a768f6a2dc9ea63a2f4df466dabede2f8",
++    "src/shared/native-chat/transcript/turns/native-chat-turn-row-attribution.ts": "9fa5375293ee108b89f1a2c187f7682450c9b599f5e193f26d2344b6d56fd351",
++    "src/shared/agent-session/journal/agent-session-journal-producer.ts": "1512370f6789826b7446d4d97694542f284ea6088cd3802914dff5e15d6879fe",
++    "src/shared/agent-session/requests/agent-session-queued-submission.ts": "931cdc4eee7bf3d41cbd6338ccfc1810df264be189567eb181f8e28a6b546a2f",
++    "src/shared/agent-session/lifecycle/records/agent-session-turn-record.ts": "104125799852178215e36e835c736e05e47f944ec9de8866ddb4015490c66b0d",
++    "src/shared/native-chat/transcript/turns/native-chat-turn-grouping.ts": "c2542fb1f2c9a8036c121d5d9c6adaec6f1fffe75b8281a6ae84e834cd72e607",
++    "src/shared/agent-session/requests/structured-agent-session-dispatch-rejection.ts": "d389b40e896379bf0eb51c794eaaa9251a250be2115de696c17e4557f2be5f67",
++    "src/shared/agent-session/view/structured-agent-session-live-turn.ts": "72fbc50c2be203086be173420c6b9d51b66c1ea46a3eb85f5dbe9da408beece3",
++    "src/shared/native-chat/transcript/turns/native-chat-messages-waiting-behind-live-turn.ts": "e110d8429147d276febd0e15ab115a7e2fe0081f466373c98ea4b20da68b6ef4",
++    "src/shared/agent-status/contracts/agent-status-field-normalization.ts": "2da02e135060ef43526742c2b0fcff8ca20a5068152ec503612b67e28f706ee6",
++    "src/shared/agent-session/failures/agent-session-failure.ts": "d170b3605bbc45778d9f98ad2ed8e3afda964a8e943641f40c12a405c396b6d7",
++    "src/shared/agent-session/view/revised-in-place-lists.ts": "3938a3b4461a6c35d53b7d3eae3bdd3421ff1ac4fbab80ecc43d78d03d7fe5d8",
++    "src/shared/native-chat/transcript/turns/native-chat-provider-turn-start.ts": "2ff00999f3d9e96e1fb450a782672710746e0ca793aad1a901b6985f8d840a12",
++    "src/shared/native-chat/transcript/notices/native-chat-model-selection-rows.ts": "42c6e28513b6609b04ef96dba6b9d6028e53a24b2f280e52ac47f26a3f8a854a",
++    "src/shared/agent-session/conversation-context/agent-session-context-usage-schema.ts": "b76a9a4d3280976ed269068168cb05837160e5b0b3db5f63ff8d525d328abc3c",
++    "src/shared/agent-status/lifecycle/agent-turn-outcome.ts": "c0a6d263e694bea6175adff201dc67e7da0e76c776558cb5629101c34366047b",
++    "src/shared/agent-launch/catalog/tui-agent-display-names.ts": "b804a89efe2b9ab37bc71505901ed5e3b11ac1da2229590073e9f515769ef40a",
++    "src/shared/agent-status/presentation/agent-turn-lifecycle-text.ts": "8574a6e894e94d4fb0a92f49e5d6e60bd30c0375b8260f3615c133479c19a03f",
++    "src/shared/agent-session/requests/structured-agent-session-opening-send.ts": "20f393174669b829c64abb740df171d26b90033e3d5760ab4e8ca02af8d5ae7a",
++    "src/shared/agent-session/requests/structured-agent-session-command-entry.ts": "2674531bf3e3a99305363117ff191bd768ec845be5fe6e245f66db44af773802",
++    "src/shared/agent-session/view/messages/structured-agent-session-tool-call-block.ts": "c65b7acc56567fd06110c3530844635213ba6a577db1fbc36fd461294a8a9c64",
++    "src/shared/agent-session/journal/agent-session-journal-types.ts": "70384ccde6e02f3217cf41c572ea4bc7a81f19d246601965c879cf7953de3a66",
++    "src/shared/agent-session/conversation-context/agent-session-context-clear.ts": "8095792139a57c6862b9001ed77f57bc886abba6771b60de367313f231a5554f",
++    "src/shared/bot-created-kickoff.ts": "e950f57efec55ea25ae3e3f4920644848b9c1842113a61c3e1617e713f821117",
++    "src/shared/orchestration/workers/tavro-dispatch-status-prompt.ts": "2a1f0aca84d1f5e092a3f937af7116cf9581bccd0693f8c9be6c54d81d1807a7",
++    "src/shared/native-chat/took-over-notice.ts": "896c58aac47ffce5c673cc50264ad6be4f7234ec151d524920696949446075b3",
++    "src/shared/native-chat/transcript/continuation/native-chat-auto-continue-message.ts": "9203ccb6bb8adbb7e536452cc490ced5a69f0039244d2ae3d1e1b761361d28e0",
++    "src/shared/agent-session/failures/agent-session-failure-quoted-detail.ts": "500e1571b73a46c565fc110742f5ff9e851e9868c050f3e5ffa313cd8b64a9c0",
++    "src/shared/agent-session/failures/agent-session-wire-refusals.ts": "9475348895f44f4b46ce21fc9f69883d2330b6e36e547ce2a6c364da2430047a",
++    "src/shared/collections/structural-value-equality.ts": "406a89cda37a6d3f28461dd873fbe54d920511a1de7d28cd9ee50bd64b06bd97",
++    "src/shared/agent-session/failures/agent-session-usage-limit.ts": "ac1903f9b00853262fd7f59a29d9b8c145139302723cfb65d32de6e240845fa9",
++    "src/shared/agent-session/failures/agent-session-request-timeout.ts": "32fa0325f5bdea92cf250452cb23f4c31418486c4d73b89705616065184295f5",
++    "src/shared/agent-session/failures/agent-session-failure-details.ts": "5650ffe88d6c8adf068b9e6170e839ee172fbc67c2eb769c37a55647bab1eace",
++    "src/shared/agent-session/conversation-context/agent-session-provider-context.ts": "1d3341327d28b5f03ad750051457fb64f7ab6356b9b19796d07008125cdbac65",
++    "src/shared/agent-session/failures/agent-session-argument-problem.ts": "54ec64d69101de1846c6a5d41b0f0c787ffcae49c2e298e3c3bbbfd5575cd35f",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/index.js": "32e7efd49a94a765f6d10a1a0a3c02c50c246def17c80c6f0225f85525d98505",
++    "src/shared/agent-session/journal/agent-session-journal-version.ts": "056bdd07a66adc4d5078f0553d0660707853b121d35f784719e13e7e9812ccd3",
++    "src/shared/app-lifecycle/identity/app-version.ts": "695a5a5f74e5fa09a78495154160c2f93da581b1a5ba98057f969b107e061554",
++    "src/shared/native-chat/transcript/continuation/native-chat-paused-turn.ts": "901a0513eeda5f146e0f8ecf6ec64c91ba642a583dc93ecd89d3939c232297a1",
++    "src/shared/agent-session/lifecycle/stopping/agent-session-restart-continuation.ts": "134925d242fd61e6c644d36631d7d5f2c8d6df406249a38ac9603f376bd408e5",
++    "src/shared/native-chat/transcript/continuation/native-chat-usage-limit-cut.ts": "632f155c7f34af24dd65f751a640e48afcf89aab44913a44ac7efe0e167aefce",
++    "src/shared/agent-session/failures/agent-session-legacy-refusal-fields.ts": "7a9d28961196c10ec4cf5123785d18f5a33d272a3b6ecaf0c97aa73f61534b68",
++    "src/shared/agent-session/failures/agent-session-refusal-details.ts": "21537e3152cc997e9d93cb6091b1b36fe38fda48bdcecbf7a8da59609b49d90e",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/classic/external.js": "c6b584ae70ba4e7132b2cd78c23ea4ecedc9828abf999edee312372e1fb453d6",
++    "src/shared/agent-session/lifecycle/rewind/agent-session-rewind-reasons.ts": "461ee9a5d5d8888e1d2ea6421abb56433eb9e6d9a5ee1942105d00c82e0a329f",
++    "src/shared/agent-session/journal/agent-session-journal-schemas.ts": "f8a4b8e71a4aa463d80f829b025ba6e107e7aba566c496d337536af5f544fd99",
++    "src/shared/native-chat/transcript/continuation/native-chat-tavro-stop-cut.ts": "912a554231c09e0833d6465e0cb3e827be137625323aab0c545742a256cced52",
++    "src/shared/agent-session/view/structured-agent-session-stop-note-identity.ts": "badbf4469af3e2a6cad15e2659a4c9f2d4924f969553f22c75721efb43127949",
++    "src/shared/agent-session/failures/agent-session-expired-attachments.ts": "f48eafa3b66d4881f6e7609d30306856b2591be9db8a97b567d2997a31eec119",
++    "src/shared/agent-launch/catalog/agent-cli-installation-problem.ts": "0eb668e728e17b4f73c11d4280b3b7fb9c80286abeedd2cca70873217d38ca89",
++    "src/shared/agent-launch/startup/codex-cli-installation.ts": "668de957e5cb07edde5a4af894d447a90a096002c6e36c0675f1fab00eb7ec79",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/classic/coerce.js": "fb2efe3b6eacc475c77cbb571b5fb8650d92a10f316dc869e49b722973d83c3c",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/classic/parse.js": "11941573401bbef138842c7a523dff554873343fccbf0e8b0a144259d2d703f1",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/classic/deep-partial.js": "0abffcc9838e04dc6f091229c1d522fbfd43aab9563316b52d3eb8ff2bacf26d",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/classic/in-out.js": "34370913842ff02d14a9796b11c5ec2af160bdb35a7148edc286e9a9c6fb5c17",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/classic/compat.js": "0e948b101771cc0e7b753e54b3f5b486929d3db9bd4c09d98fe4ce86271bcf7b",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/json-schema-processors.js": "b6d2aee72212c076b9cde38da6333591c76a24eb049a4ee4e7bd2b7825d8b817",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/classic/from-json-schema.js": "31dc999a26cb6928f5e99ea564d648567e85cf9aa47565198fb6186dbd6c070e",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/index.js": "7ea85250d1e7bd9459cda61f38c78757a410d561a5421bb3f08019bba79c9849",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/classic/iso.js": "deaa026b7c5302e59719f401248e7866691d8d8a892884dd2b6868b1cb7252d8",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/classic/checks.js": "7543391a9ad5e7df287bbfecaa79844d46af44c75c1de0d43a411d65795d9dd1",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/index.js": "2a0e452323aa5b75b7d7de4879289e2579b9dd2d6af291c0416ba6806ca2199d",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/classic/schemas.js": "2bf4a631a18f734a9a7ab7fc11bcf919214774d2235a312dcec0dd53d0324c32",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/classic/errors.js": "d32f7c1ef8e2c70072f6f0ec8ba7081bbc331353cc3a7cb4429e5ece91409543",
++    "src/shared/agent-session/requests/structured-agent-session-latest-request.ts": "f398a39852a1bbcdc035ef735b5031c8a8cab75812d26bf679893da60931e03c",
++    "src/shared/agent-launch/catalog/tui-agent-config.ts": "9a9d8cddb271eb601d2c1f00e23dba98a237684696f6745a2b372fb578ea77e7",
++    "src/shared/agent-session/lifecycle/stopping/agent-session-stop-row-identity.ts": "f13dda5f8cb48bf64d86fbe8eab4e444ea7878c729d2da2ff315dea1db52009b",
++    "src/shared/native-chat/attachments/native-chat-image-label.ts": "60349c67ec70514a33c99b9193d0e872cd945e65294eb8ee46985c2f9c1f4566",
++    "src/shared/agent-session/journal/agent-session-journal-approval-subject-schema.ts": "c5832df1d653ad31ca004beb777a8233acae60a02153b5fd6d3cf840c6c49454",
++    "src/shared/agent-session/options/agent-session-model-selection-schema.ts": "77c10d8e840882d3843a642dd2de00fb19235ab0bed959182dfd2b494e36c73c",
++    "src/shared/agent-session/journal/agent-session-journal-text-block-schema.ts": "bfe8b21f836f9e6783ce98c688529d10bf3e2d27ffdc2d35cbd5378aebe26dfb",
++    "src/shared/agent-session/journal/agent-session-journal-open-union.ts": "85d98bded87405c3becf83f06e3dfc541a366b0b3eef5d49fbb50d45e72f9017",
++    "src/shared/agent-session/journal/agent-session-journal-subagent-schema.ts": "e7a4c5bd32b5dab57f87002bb26b475cfe724a6fc29b077449ba8d7343e30b8d",
++    "src/shared/agent-session/failures/agent-session-failure-fact-schema.ts": "56a7c074ad3196e84d47e51bee9bb7bec6596c3ac2482e9d6e35fa85828c3eee",
++    "src/shared/agent-session/conversation-context/agent-session-turn-usage-schema.ts": "70f97be4522c8725201319caa53d4b949b13a3599ec405c7cebae6bbcbe3705f",
++    "src/shared/agent-session/journal/agent-session-journal-thread-goal-schema.ts": "769a4bc2852cc06eff9c140f006fb9c928e8e1bcac238d7a913929a8b2542cfa",
++    "src/shared/agent-session/journal/agent-session-journal-bounded-payload-schema.ts": "6aa1e393a20e0208886290658bd60e57b36a618de9e4db4afb6379677f249899",
++    "src/shared/agent-session/journal/agent-session-journal-bot-item-schemas.ts": "6b456178696372cb5e34440c8126e8122e0eb284c5ef7563c6e5ea60876f2ac4",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/visit.js": "a804062900869e09ea0b975cfa569fd3c70dc33bad7fc30b63872d451cae29f7",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/util.js": "bb08133b11b478c8e715038fff26ebea204d7fd5443fba31fe138b142d202efb",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/core.js": "c7ce485c97263e42568d16b11bb4a90133221c7e807498a9273d70f41ba16ef6",
++    "src/shared/schema/lazy-zod-schema.ts": "b03bc6eb5de8715e098b144f2ce8c213a684eaf88afb3756d1ce031b75dd932a",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/registries.js": "f04d4b2c0bc5b4ac2d6610ea34edf2e5260eade18f20976b79916dcdbeb9fa4d",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/az.js": "5bd03646b9d18b73e71356cd28937e4e6413b806bb23e14689cc88f6f65ff3a6",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/bn.js": "6d8227b52a6864465b7c52a9ef7e09d261d904ec8a619932e15dd9f9f826e8dd",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/be.js": "f969afea5d9800a71958a621658943b85a2576a2bfefdd5dea70afc4924d4af4",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/ar.js": "eec4016c2b3063ae929617d90ec609e4c425e60c97a954d3a24de0f457b6ec97",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/bg.js": "96741333a790320e05aef7286b5b709a4a7c48cfffc50fc5e6acff5b505275e9",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/da.js": "29addcd60e88422bed9ed78c6c864220a15c06b31fdb4ab7ad4f87be4098e6ae",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/es.js": "12e762b921b1e3fdb8e265d2b554de81ce9706ceb23a81527f48ae2dddf355db",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/ca.js": "67f6f38b59a6e3ee81cc5155480465331dd9a142b2471a495503a81dafba0684",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/ckb.js": "bdb9ef0cfda4009f8892585a1780fff863cd409931d6f89394c271042c131137",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/cs.js": "4ffa0e484ad1842a2c0e5c7f2dfe9160155ff5be4b95ab6e524d3a30a2210488",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/de.js": "f344eb96ba18d9db907f3f9c95897ce2590ab0cde1553c023daffbb1cb5ef6f4",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/en.js": "d5930e10d137b048b37823e168e4177947e1f696ada8419c71bb0d32da4333c0",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/el.js": "fdea833aa0a8c381d26216db1521dd7fbc4dccb6d3aa50f9a585ffb975df91eb",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/eo.js": "97797bd22319ecc3f2044da6c305f1114b851803697029ffce2b66644757da3a",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/ja.js": "2a6bbbd6dbd573687b22f35873a13cdf730c07423b4ab114e5a8b12d8777146d",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/ka.js": "baf3204123cf4246df654fd1948b6c8da6917e7a06e470aeeaf7c1eaa7003628",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/kh.js": "78c3d1991041bb8c8fc0f7c5d745aae422d4c2e4e8f30bae44f3fef4765900a8",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/km.js": "e61079f14070dfa9c7b2047eb79f5bea6d4e845f192756d103c121bbd63ee18a",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/kn.js": "884b1b68a1ca02fe9a774b8de9cbfa3486892eea36192699120f57b31f0a1f42",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/ko.js": "11fcef61a2f23e010bf0f569d71be0d49524afc97f3072cc03fdc6fe3ea2f14d",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/sv.js": "448f36996bb0d159489b34ad7d86df03e520a13e43b1c98ea2fb18d7ed4a3c95",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/ta.js": "8b6e1bc033fdaefb1acfc7edf88c9f53c3a50cc892066effdab306103e994d42",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/ota.js": "66ed8c3ce00b2e9971ed5a17f002937405d8cdfeb399ebe012db9d2317f42146",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/lt.js": "d2e67a35a3c6e7241a9eb9c5851e4b5b651ac8b23278854862e6055829946c48",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/tg.js": "9a5c9a3b18b8ccded28d66033575b22d823df17a7afa8bb9a733f31fe071462f",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/sl.js": "490ca48f8aae3aed660758b32856d49a9fc5c7e255dad220e75abaef8c35140b",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/it.js": "096b497df6c5fe7de4422482b7733e764e4b344e8d7f768a7289556687acdb82",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/ps.js": "1c15b81fcce0cdc59dbcca18df5c4ecf4e176fc3fb7668207b9ba54df43cce46",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/zh-TW.js": "01d9b119e318d8b9f1a8fa720d06424457429425a61d0730984b750e6a5edf7d",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/yo.js": "88b33f6527c1a2faaf159568330cf727c448dc468eac72142a6fb24f8714ac1e",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/vi.js": "15939adaf263e0869c602d4b34c206178a235b8bec11c8207ccd3fa50de3a141",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/th.js": "913cc4962ddf5cb54ed694d04b7008493ef401d3333b26426b32f4890712574e",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/zh-CN.js": "8fc02f2bd4d92f46b24b8d82da0ee95c962fc80c14dd7dd469500e14de08d320",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/ro.js": "54751d2866171c9c7ce1a72868dec09efa54d1b2b67401767594c5b360aca38a",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/hi.js": "c31e466c2a31dc10ba6a288e1aebf429a6e9566a26918d0240aae058693f6329",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/mk.js": "64ddd914c432ba5690d0686bff6603651ce886a891f84823d7dc766c9c980cd1",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/hr.js": "ff2bebef0761f2d6095103d58484e3b95551bc51d56770db8f161b8e0e0ec941",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/ms.js": "94faf0d306ffa2a4f95e57f3e53060d27220a639b9cb529f00d1d01b6270f045",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/ne.js": "6da69989b702ae15baa27b799b6b2b32fd011ba3980a190dd0eccfc9233083d6",
++    "src/shared/cli/tavro-cli-command-name.ts": "6e6f721b75d5f4935dd4585c53fe0aaf4795c49e2c619fc1058898ec4509d69d",
++    "src/shared/agent-launch/catalog/desktop-chat-agent-config.ts": "cbc43aa146df98b250ca09cf195a0bc65c2dffa3c3957032086735c5d2f1de77",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/ua.js": "9391169ffbc72f777a83230b6ffcc3f4cf46ab5945ec540de9ef4609dca1f4cc",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/pl.js": "b7f82cf9f747785beeec05cd31d3d7493c52bd3647598924141568f148c07222",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/ru.js": "40a019b53bd1684fd4b750db87021520dd5d710f714010c0a594e5bcf5787478",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/sk.js": "ae7c49242e70149434c9051dd00209afbd517d98ba54c13692371a5340b616da",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/nn.js": "bae9756817629db30841eb54a27ed9b3c71c2a4208314d8d070be624bd2e9359",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/nl.js": "296ced8be508c5f9e82b562049d2974882029bcd5b2ab4ade14401b33ec99909",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/pt-BR.js": "abc52db767b9dd938954776728ea7480cdcab569a5a17664f60e5a2c1d63e60b",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/pt.js": "93a820f60d571607bf34b69198f5b24617475584c0b22c0f8d160fcdef096a46",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/no.js": "f358e5586940350ee25a05db184565d23eb1c66903e182ebec812172f31cb55a",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/regexes.js": "24fc98f6fc9175e50ff29d28b040e3b4ac5650de19914d45ee27b853d367ecc6",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/is.js": "1cce1285bbf55c8a76303fea0be0fb6d39fbd0ece833137ea23a22f406ac1ae1",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/schemas.js": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/uk.js": "1e59ba41296aeb5b6142a6e5ed84712931e33e54ab0b9ae5d83faf436fc3d968",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/hy.js": "daf6d0c590d9b061759598ba9f7f97041e2874c7a58da2c64b86f152840d68fa",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/fr.js": "477345d6401d0e4f07794b1a2cff8b78953723f1fc8cfaeb6b660c19be47125a",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/fa.js": "60e7eeff4c000c85f8420168374344305d3c2110a5f91a2fb672b2a2381eeddf",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/fi.js": "1e72af4193e564cd37dce4a850dc18bc1bcd6ca280f29e9f5f8c6bbab6a2cad9",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/fr-CA.js": "a2ca0451ff943766bb6a88b392b25447462a1d3ed75c1adda5ddb0bc474bcd42",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/to-json-schema.js": "85b883eb8f05e9f060c71a39fce7df9345b566af29d5bc9c8fa477fe616a051d",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/hu.js": "9816c21ee0b3be9d973f9e033e9587a608f2d35dd1b984d415b88e03242b0189",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/gu.js": "b1921ac6b4158e6360a8da6099df8bbf2d7bce7c1cf381d5a5e47aa0c74874d2",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/tr.js": "bca07607a27f518f19877dd9c2235fada9c73eb56896f0f6e274781fab71d64e",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/ur.js": "d37ed2c93408e0a6b6e1cd290117a6f0e9d7b2c83509cd34b502e1dd94899c87",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/id.js": "e5c23bb0b6f696fa936bafd7969e64738504cf7a5be3ec04b24ae899d4912b58",
++    "src/shared/agent-session/agent-session-attachments.ts": "023dff34ea0588742a5fa93a5ae1e34f9d0307e10c975e87b68df8f5caed2320",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/he.js": "1cfff31fac19616d900d1f3febd9690ea87711e13b5be299326ebfd3f33aad4d",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/uz.js": "2cbe07635b03064ffad0bfcc98d2d570f3264b9cd3e22bbd5c160cd0343f7872",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/locales/tk.js": "445abfed18c5a9d79143b02c9cf9c171b41fb5dff8ffc2cb59b7aef7203e5a7f",
++    "src/shared/file-access/cross-platform-path.ts": "58b59f8dfc66aaf14cdaf19f22521f37c91e1f1f4e96ffcdf84f881be56931a9",
++    "src/shared/bot-quiet-result.ts": "2348dc4207bd1b719d7a54585dc2db2a6f3e288b10c2394c3a9b213938bf0c8e",
++    "src/shared/native-chat/visuals/native-chat-visual-directive.ts": "c35e2b816eac0d8fb6c075addac8f694702e8678ecf09aaaf756d2b9b11f7745",
++    "src/shared/agent-session/requests/structured-agent-session-unanswered-dispatch.ts": "98434ff21f68062f23ace85848f651adc8db1b8a02c511f68b6b002274042f33",
++    "src/shared/connector-asker-prompt.ts": "32c084b95d9fc50e941750044ba227067fe0d7bb2f3ca2638d3f18ed56d2a8e5",
++    "src/shared/agent-session/requests/structured-agent-session-assistant-prose.ts": "8484ca67790af4dd6fc3124687324c54af7e28684b2f52b49cda5e6b239a4a9a",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/errors.js": "a0c95ef2f7085b5bc2931f7b566f524b26a0360c8df741e3f87f923745cf9792",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/parse.js": "fb05b91ec260f3f484f7c00a177b6126ceb8fd1b09dc90b1200afdffd4d98efd",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/memoizer.js": "18a3188c51229d9189a5408b0b7fbc3e121b55c2b4c3c406d79cb9b77e7ad964",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/doc.js": "be4c1b1a1ad247cc70f360a572060edd7e0cea24252c3a319f33d247899c5643",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/compile.js": "53fcf24821f50ecf42492ab7101abe8a50ead8286a53567d71648fe5ca346b99",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/checks.js": "bc42543274218aa7ef72192b3218d2a4a399e53df8de240a04d9ff275096f563",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/api.js": "03ae6016abc9585e3f3481d6b8d775a95ae4ee65badbde73ca1ed953ff14c0e7",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/json-schema.js": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/versions.js": "28439030e50c35b90e1f88726297a346f5285e32e24da7ea4ce15618661d9ac1",
++    "../../Library/pnpm/store/v11/links/@/zod/4.6.7/4c9f15c99caaca8b83ba8ab68f247a75121c86fb7e498876ed36daccd0f3d3ce/node_modules/zod/v4/core/json-schema-generator.js": "beaeab6faa654e99e443b8a9f5d8a4adc08cd8226f92a0cd32477a58ecfa1807",
++    "src/shared/app-lifecycle/app-environment.ts": "4c81f4b8dad990d14ac69988f88b3090e80457a1699eda436123c27dca42166b",
++    "src/shared/connector-webhook-contract.ts": "227ab7010cd3d25f0cf8de794ecc3e2489874a419db230ab078f2c3270a79980",
++    "src/shared/connectors/slack-message-markup.ts": "94f25136fd74f75831c7c2e93e198204cb4f7f5a8996856f9039b06361b10818",
++    "src/shared/connectors/external-conversation-link.ts": "e51898945512aa8df80a32b7a460a9fc9dd5b50468e75569526e0d8861d06fc8",
++    "src/shared/file-access/wsl-paths.ts": "1de775d10ce03c92d3a302b8357659d351debbde9842029e0d0140706f0d17c0",
++    "src/shared/quoted-text-fence.ts": "5c06abfcca54bd59cf915ee5af90d9ed595b287b6c1928299912d97de8bde8fd"
++  },
++  "cases": [
++    {
++      "name": "unpaired-surrogate-identities-use-original-sqlite-semantics",
++      "lines": [
++        "{\"type\":\"session\",\"version\":3,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"id\":\"\\ud800\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"\\ud800\"}]}}",
++        "{\"type\":\"message\",\"id\":\"leaf\",\"parentId\":\"\\ud800\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"leaf\"}]}}"
++      ],
++      "expected": [
++        {
++          "message": {
++            "id": "\ud800",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "\ud800"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"\\ud800\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"\\ud800\"}]}}",
++            "index": 1
++          }
++        },
++        {
++          "message": {
++            "id": "leaf",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "leaf"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"leaf\",\"parentId\":\"\\ud800\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"leaf\"}]}}",
++            "index": 2
++          }
++        }
++      ]
++    },
++    {
++      "name": "replacement-and-surrogate-identities-collide",
++      "lines": [
++        "{\"type\":\"session\",\"version\":3,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"id\":\"\\ud800\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"\\ud800\"}]}}",
++        "{\"type\":\"message\",\"id\":\"�\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"�\"}]}}"
++      ],
++      "error": "Pi session has duplicate branch identities"
++    },
++    {
++      "name": "unpaired-unknown-key-and-deep-body",
++      "lines": [
++        "{\"type\":\"session\",\"version\":3,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"\\ud800\":0,\"deep\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"id\":\"leaf\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"leaf\"}]}}"
++      ],
++      "expected": [
++        {
++          "message": {
++            "id": "leaf",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "leaf"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"\\ud800\":0,\"deep\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"id\":\"leaf\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"leaf\"}]}}",
++            "index": 1
++          }
++        }
++      ]
++    },
++    {
++      "name": "active-branch-excludes-siblings",
++      "lines": [
++        "{\"type\":\"session\",\"version\":3,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"id\":\"a\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"}]}}",
++        "{\"type\":\"message\",\"id\":\"side\",\"parentId\":\"a\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"side\"}]}}",
++        "{\"type\":\"message\",\"id\":\"leaf\",\"parentId\":\"a\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"leaf\"}]}}"
++      ],
++      "expected": [
++        {
++          "message": {
++            "id": "a",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "a"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"a\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"}]}}",
++            "index": 1
++          }
++        },
++        {
++          "message": {
++            "id": "leaf",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "leaf"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"leaf\",\"parentId\":\"a\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"leaf\"}]}}",
++            "index": 3
++          }
++        }
++      ]
++    },
++    {
++      "name": "compaction-keeps-required-history",
++      "lines": [
++        "{\"type\":\"session\",\"version\":3,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"id\":\"a\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"}]}}",
++        "{\"type\":\"message\",\"id\":\"b\",\"parentId\":\"a\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"b\"}]}}",
++        "{\"type\":\"message\",\"id\":\"side\",\"parentId\":\"b\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"side\"}]}}",
++        "{\"type\":\"compaction\",\"id\":\"cut\",\"parentId\":\"b\",\"firstKeptEntryId\":\"b\",\"summary\":\"已压缩\",\"timestamp\":\"2026-12-08T00:00:00.000Z\"}",
++        "{\"type\":\"message\",\"id\":\"leaf\",\"parentId\":\"cut\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"leaf\"}]}}"
++      ],
++      "expected": [
++        {
++          "message": {
++            "id": "cut",
++            "role": "system",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "已压缩"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"compaction\",\"id\":\"cut\",\"parentId\":\"b\",\"firstKeptEntryId\":\"b\",\"summary\":\"已压缩\",\"timestamp\":\"2026-12-08T00:00:00.000Z\"}",
++            "index": 4
++          }
++        },
++        {
++          "message": {
++            "id": "b",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "b"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"b\",\"parentId\":\"a\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"b\"}]}}",
++            "index": 2
++          }
++        },
++        {
++          "message": {
++            "id": "leaf",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "leaf"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"leaf\",\"parentId\":\"cut\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"leaf\"}]}}",
++            "index": 5
++          }
++        }
++      ]
++    },
++    {
++      "name": "latest-compaction-wins",
++      "lines": [
++        "{\"type\":\"session\",\"version\":3,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"id\":\"a\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"}]}}",
++        "{\"type\":\"compaction\",\"id\":\"cut1\",\"parentId\":\"a\",\"firstKeptEntryId\":\"a\",\"summary\":\"已压缩\",\"timestamp\":\"2026-12-08T00:00:00.000Z\"}",
++        "{\"type\":\"message\",\"id\":\"b\",\"parentId\":\"cut1\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"b\"}]}}",
++        "{\"type\":\"compaction\",\"id\":\"cut2\",\"parentId\":\"b\",\"firstKeptEntryId\":\"b\",\"summary\":\"已压缩\",\"timestamp\":\"2026-12-08T00:00:00.000Z\"}",
++        "{\"type\":\"message\",\"id\":\"leaf\",\"parentId\":\"cut2\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"leaf\"}]}}"
++      ],
++      "expected": [
++        {
++          "message": {
++            "id": "cut2",
++            "role": "system",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "已压缩"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"compaction\",\"id\":\"cut2\",\"parentId\":\"b\",\"firstKeptEntryId\":\"b\",\"summary\":\"已压缩\",\"timestamp\":\"2026-12-08T00:00:00.000Z\"}",
++            "index": 4
++          }
++        },
++        {
++          "message": {
++            "id": "b",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "b"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"b\",\"parentId\":\"cut1\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"b\"}]}}",
++            "index": 3
++          }
++        },
++        {
++          "message": {
++            "id": "leaf",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "leaf"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"leaf\",\"parentId\":\"cut2\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"leaf\"}]}}",
++            "index": 5
++          }
++        }
++      ]
++    },
++    {
++      "name": "v1-indexes-include-headers-exclude-malformed",
++      "lines": [
++        "{\"type\":\"session\",\"version\":1,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"id\":\"ignored\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"first\"}]}}",
++        "{broken",
++        "{\"type\":\"message\",\"id\":\"ignored\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"kept\"}]}}",
++        "{\"type\":\"compaction\",\"firstKeptEntryIndex\":2,\"summary\":\"compact-v1\"}",
++        "{\"type\":\"message\",\"id\":\"ignored\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"after\"}]}}"
++      ],
++      "expected": [
++        {
++          "message": {
++            "id": "fixture:4",
++            "role": "system",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "compact-v1"
++              }
++            ],
++            "timestamp": null,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"compaction\",\"firstKeptEntryIndex\":2,\"summary\":\"compact-v1\"}",
++            "index": 4
++          }
++        },
++        {
++          "message": {
++            "id": "ignored",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "kept"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"ignored\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"kept\"}]}}",
++            "index": 3
++          }
++        },
++        {
++          "message": {
++            "id": "ignored",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "after"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"ignored\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"after\"}]}}",
++            "index": 5
++          }
++        }
++      ]
++    },
++    {
++      "name": "v1-unresolved-kept-index",
++      "lines": [
++        "{\"type\":\"session\",\"version\":1,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"id\":\"a\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"}]}}",
++        "{\"type\":\"compaction\",\"firstKeptEntryIndex\":1.5,\"summary\":\"summary\"}",
++        "{\"type\":\"message\",\"id\":\"b\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"b\"}]}}"
++      ],
++      "expected": [
++        {
++          "message": {
++            "id": "fixture:2",
++            "role": "system",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "summary"
++              }
++            ],
++            "timestamp": null,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"compaction\",\"firstKeptEntryIndex\":1.5,\"summary\":\"summary\"}",
++            "index": 2
++          }
++        },
++        {
++          "message": {
++            "id": "b",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "b"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"b\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"b\"}]}}",
++            "index": 3
++          }
++        }
++      ]
++    },
++    {
++      "name": "missing-parent-retains-child",
++      "lines": [
++        "{\"type\":\"session\",\"version\":3,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"id\":\"leaf\",\"parentId\":\"absent\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"leaf\"}]}}"
++      ],
++      "expected": [
++        {
++          "message": {
++            "id": "leaf",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "leaf"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"leaf\",\"parentId\":\"absent\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"leaf\"}]}}",
++            "index": 1
++          }
++        }
++      ]
++    },
++    {
++      "name": "unicode-summaries-and-system-suppression",
++      "lines": [
++        "{\"type\":\"session\",\"version\":3,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"id\":\"用户🧭\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"中文😀\"}]}}",
++        "{\"type\":\"message\",\"id\":\"hidden\",\"parentId\":\"用户🧭\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"system\"}]}}",
++        "{\"type\":\"branch_summary\",\"id\":\"leaf\",\"parentId\":\"hidden\",\"summary\":\"分支👩‍💻\",\"timestamp\":\"2026-12-08T00:00:00.000Z\"}"
++      ],
++      "expected": [
++        {
++          "message": {
++            "id": "用户🧭",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "中文😀"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"用户🧭\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"中文😀\"}]}}",
++            "index": 1
++          }
++        },
++        {
++          "message": {
++            "id": "leaf",
++            "role": "system",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "分支👩‍💻"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"branch_summary\",\"id\":\"leaf\",\"parentId\":\"hidden\",\"summary\":\"分支👩‍💻\",\"timestamp\":\"2026-12-08T00:00:00.000Z\"}",
++            "index": 3
++          }
++        }
++      ]
++    },
++    {
++      "name": "duplicate-keys-last-wins",
++      "lines": [
++        "{\"type\":\"session\",\"version\":3,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"id\":\"discard\",\"id\":\"a\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"}]}}"
++      ],
++      "expected": [
++        {
++          "message": {
++            "id": "a",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "a"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"discard\",\"id\":\"a\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"}]}}",
++            "index": 1
++          }
++        }
++      ]
++    },
++    {
++      "name": "escaped-keys-and-javascript-json-body",
++      "lines": [
++        "{\"type\":\"session\",\"version\":3,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"i\\u0064\":\"a\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"unused\":1e400,\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"\\ud800\"}]}}"
++      ],
++      "expected": [
++        {
++          "message": {
++            "id": "a",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "\ud800"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"i\\u0064\":\"a\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"unused\":1e400,\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"\\ud800\"}]}}",
++            "index": 1
++          }
++        }
++      ]
++    },
++    {
++      "name": "infinite-version-and-unresolved-index",
++      "lines": [
++        "{\"type\":\"session\",\"version\":1e400,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"id\":\"a\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"}]}}"
++      ],
++      "expected": [
++        {
++          "message": {
++            "id": "a",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "a"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"a\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"}]}}",
++            "index": 1
++          }
++        }
++      ]
++    },
++    {
++      "name": "metadata-and-invalid-lines",
++      "lines": [
++        "{\"type\":\"session\",\"version\":3,\"id\":\"fixture\"}",
++        "",
++        "[]",
++        "null",
++        "{broken",
++        "{\"type\":\"model_change\",\"id\":\"meta\",\"parentId\":null}",
++        "{\"type\":\"message\",\"id\":\"leaf\",\"parentId\":\"meta\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"leaf\"}]}}"
++      ],
++      "expected": [
++        {
++          "message": {
++            "id": "leaf",
++            "role": "user",
++            "blocks": [
++              {
++                "type": "text",
++                "text": "leaf"
++              }
++            ],
++            "timestamp": 1796688000000,
++            "source": "transcript"
++          },
++          "identity": {
++            "line": "{\"type\":\"message\",\"id\":\"leaf\",\"parentId\":\"meta\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"leaf\"}]}}",
++            "index": 6
++          }
++        }
++      ]
++    },
++    {
++      "name": "duplicate-identity-refused",
++      "lines": [
++        "{\"type\":\"session\",\"version\":3,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"id\":\"a\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"}]}}",
++        "{\"type\":\"message\",\"id\":\"a\",\"parentId\":null,\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"}]}}"
++      ],
++      "error": "Pi session has duplicate branch identities"
++    },
++    {
++      "name": "cycle-refused",
++      "lines": [
++        "{\"type\":\"session\",\"version\":3,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"id\":\"a\",\"parentId\":\"b\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"}]}}",
++        "{\"type\":\"message\",\"id\":\"b\",\"parentId\":\"a\",\"timestamp\":\"2026-12-08T00:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"b\"}]}}"
++      ],
++      "error": "Pi session branch contains a cycle"
++    },
++    {
++      "name": "missing-parent-field-refused",
++      "lines": [
++        "{\"type\":\"session\",\"version\":3,\"id\":\"fixture\"}",
++        "{\"type\":\"message\",\"id\":\"a\"}"
++      ],
++      "error": "Pi session entry has no valid branch identity"
++    }
++  ]
++}

@@ -1,0 +1,7 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.node.json
+src/main/claude-accounts/sign-in/claude-command-process.ts(75,11): error TS6198: All destructured elements are unused.
+src/main/runtime/rpc/methods/bots-tools.ts(93,13): error TS2339: Property 'command' does not exist on type 'Promise<StructuredAgentProgramResolution> | StructuredAgentProgramResolution'.
+src/main/runtime/rpc/methods/bots-tools.ts(93,22): error TS2339: Property 'prefixArgs' does not exist on type 'Promise<StructuredAgentProgramResolution> | StructuredAgentProgramResolution'.
+src/main/runtime/rpc/methods/bots-tools.ts(93,34): error TS2339: Property 'env' does not exist on type 'Promise<StructuredAgentProgramResolution> | StructuredAgentProgramResolution'.
+tsrs config/tsconfig.node.json exited with code 2
+[ELIFECYCLE] Command failed with exit code 1.

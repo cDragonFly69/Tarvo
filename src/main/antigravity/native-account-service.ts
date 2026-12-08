@@ -8,7 +8,8 @@ import { fetchGoogleIdentity } from './google-userinfo-identity'
 import { AntigravityRewrittenLoginIdentity } from './native-account-rewritten-login'
 import {
   AntigravityAccountProfiles,
-  applyAntigravityAccountProfiles
+  applyAntigravityAccountProfiles,
+  attachAntigravityAvatarErrors
 } from './native-account-profiles'
 import { antigravityAccountState } from './native-account-state'
 import type {
@@ -66,20 +67,17 @@ export class AntigravityAccountService {
       return this.state(snapshot)
     }
     const profiles = await this.profiles.read(snapshot.vault.accounts)
+    const preview = applyAntigravityAccountProfiles(snapshot.vault, profiles)
+    if (preview.vault === snapshot.vault) {
+      return attachAntigravityAvatarErrors(this.state(snapshot), preview.errors)
+    }
     return this.serialize(async () => {
       const latest = await this.reconcile()
       const { vault, errors } = applyAntigravityAccountProfiles(latest.vault, profiles)
       if (vault !== latest.vault) {
         await this.store.write(vault)
       }
-      const state = this.state({ ...latest, vault })
-      return {
-        ...state,
-        accounts: state.accounts.map((account) => {
-          const avatarError = errors.get(account.id)
-          return avatarError ? { ...account, avatarError } : account
-        })
-      }
+      return attachAntigravityAvatarErrors(this.state({ ...latest, vault }), errors)
     })
   }
 

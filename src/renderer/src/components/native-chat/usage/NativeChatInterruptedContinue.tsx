@@ -1,5 +1,5 @@
 import { useNativeChatUsageLimitAutoContinue } from '@/components/native-chat/usage/use-native-chat-usage-limit-auto-continue'
-import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useId, useMemo, useState } from 'react'
 import { Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -77,10 +77,6 @@ export function useNativeChatInterruptedContinuation(input: {
 }): NativeChatInterruptedContinuation {
   const t = useTranslate()
   const { target, sessionId, reportComposerError, focusComposer, transport, agent } = input
-  const latestTransport = useRef(transport)
-  useLayoutEffect(() => {
-    latestTransport.current = transport
-  }, [transport])
   const hostLabel = useStructuredAgentSessionHostLabel(target)
   const wslDistro = useAppStore((s) => wslHostDistroForTarget(target, s.runtimeEnvironments))
   const codexRateLimits = useAppStore((s) => (agent === 'codex' ? s.rateLimits.codex : null))
@@ -150,7 +146,6 @@ export function useNativeChatInterruptedContinuation(input: {
       reportComposerError(null)
       // Keeping the draft must not keep the previous send's error.
       publishStructuredAgentSessionSends(sessionId, { notice: null })
-      const transport = latestTransport.current
       const admission = transport.send(NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE, [], {
         callerKeepsText: true,
         ...(usageCapability === 'supported'
@@ -175,7 +170,15 @@ export function useNativeChatInterruptedContinuation(input: {
         }
       }
     },
-    [usageLimitTurnItemId, usageCapability, sessionId, reportComposerError, focusComposer, agent]
+    [
+      usageLimitTurnItemId,
+      usageCapability,
+      sessionId,
+      reportComposerError,
+      focusComposer,
+      agent,
+      transport
+    ]
   )
   const continueNow = useCallback((): void => {
     if (offered === null) {

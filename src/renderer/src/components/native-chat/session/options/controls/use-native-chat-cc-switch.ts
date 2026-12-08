@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useCcSwitchProviders } from '@/hooks/use-cc-switch-providers'
 import { openModelRouteChat } from '@/lib/agent-session/launch/open-model-route-chat'
+import { launchStateLifecycle } from '@/lib/agent-session/launch/structured-agent-session-launch-lifecycle'
+import {
+  getStructuredLaunchStateBySessionId,
+  subscribeStructuredAgentLaunchStatus
+} from '@/lib/agent-session/launch/structured-agent-session-launch-state-store'
 import { callAntigravityAccounts } from '@/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 import {
@@ -13,7 +18,7 @@ import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 export function useNativeChatCcSwitch(sessionId: string | undefined, agent: string | undefined) {
   const app = sessionId && isCcSwitchApp(agent) ? agent : undefined
   const currentClientApp: ModelRouteClientApp | undefined =
-    app ?? (sessionId && agent === 'antigravity' ? 'antigravity' : undefined)
+    app ?? (sessionId && (agent === 'antigravity' || agent === 'dsh') ? agent : undefined)
   const api = sessionId && app ? window.api?.ccSwitch : undefined
   const catalog = useCcSwitchProviders(app)
   const [selection, setSelection] = useState<CcSwitchSelection | null>(null)
@@ -41,6 +46,30 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
       if (writing.current) {
         return
       }
+      const launchState = getStructuredLaunchStateBySessionId(sessionId)
+      const lifecycle = launchState ? launchStateLifecycle(launchState) : null
+      if (lifecycle === 'pending') {
+        const pendingRoute = launchState?.intent.params.ccSwitchRoute ?? null
+        setSelection(
+          (prev) =>
+            prev ?? {
+              route: pendingRoute,
+              ...(pendingRoute ? { modelPicked: true as const } : {}),
+              canChange: false,
+              canChangeOptions: false
+            }
+        )
+        setSelectionError(null)
+        return
+      }
+      if (
+        lifecycle === 'failed' ||
+        lifecycle === 'visibility-unknown' ||
+        lifecycle === 'cancelled'
+      ) {
+        setSelectionError(null)
+        return
+      }
       const requestedRevision = ++revision.current
       void api
         .selection(sessionId)
@@ -52,11 +81,22 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
         })
         .catch((cause: unknown) => {
           if (!disposed && requestedRevision === revision.current) {
+            const currentLaunch = getStructuredLaunchStateBySessionId(sessionId)
+            const currentLifecycle = currentLaunch ? launchStateLifecycle(currentLaunch) : null
+            if (currentLifecycle && currentLifecycle !== 'published') {
+              setSelectionError(null)
+              return
+            }
             setSelectionError(message(cause))
           }
         })
     }
     refreshCurrent.current = read
+    const unsubscribeLaunch = subscribeStructuredAgentLaunchStatus((changed) => {
+      if (changed === null || changed.includes(sessionId)) {
+        read()
+      }
+    })
     const status = getStructuredAgentSessionStatusFeed({ kind: 'local' })
     const releaseStatus = status.activate()
     let workStamp: string | undefined
@@ -81,6 +121,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
       disposed = true
       refreshCurrent.current = () => {}
       window.removeEventListener('focus', read)
+      unsubscribeLaunch()
       unsubscribe()
       releaseStatus()
     }
@@ -97,6 +138,12 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
     writing.current = true
     revision.current++
     setBusy(true)
+    let previousSelection: CcSwitchSelection | null = null
+    setSelection((prev) => {
+      previousSelection = prev
+      return prev ? { ...prev, route } : prev
+    })
+    let succeeded = false
     return Promise.resolve()
       .then(() =>
         api.select({
@@ -110,12 +157,14 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
         if (current.current !== sessionId) {
           throw new Error('会话已经切换，请在原会话检查选择。')
         }
+        succeeded = true
         setSelection(next)
         setSelectionError(null)
       })
       .catch((cause: unknown) => {
         const error = message(cause)
         if (current.current === sessionId) {
+          setSelection(previousSelection)
           setSelectionError(error)
         }
         throw new Error(error)
@@ -123,7 +172,9 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
       .finally(() => {
         writing.current = false
         setBusy(false)
-        refreshCurrent.current()
+        if (!succeeded || route === null) {
+          refreshCurrent.current()
+        }
       })
   }
 
@@ -131,7 +182,10 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
     app,
     currentClientApp,
     available: Boolean(
-      api || (sessionId && currentClientApp === 'antigravity' && window.api?.ccSwitch)
+      api ||
+      (sessionId &&
+        (currentClientApp === 'antigravity' || currentClientApp === 'dsh') &&
+        window.api?.ccSwitch)
     ),
     providers: api ? catalog.providers : [],
     selection,
@@ -159,6 +213,10 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
           )
         }
         await openModelRouteChat(sessionId, 'antigravity', null, model, effort)
+        return
+      }
+      if (client === 'dsh') {
+        await openModelRouteChat(sessionId, 'dsh', null, model, effort)
         return
       }
       if (!api && !window.api?.ccSwitch) {

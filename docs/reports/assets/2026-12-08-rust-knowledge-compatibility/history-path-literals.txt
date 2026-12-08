@@ -1,0 +1,10 @@
+{
+  "file": "config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs",
+  "paths": [
+    {
+      "literal": "src/main/tavro-tools/knowledge/rust-knowledge-runtime.ts",
+      "isImport": false
+    }
+  ],
+  "failures": []
+}

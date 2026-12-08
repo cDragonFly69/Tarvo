@@ -34,7 +34,6 @@ import { WorkspacePageContainer } from './WorkspacePageContainer'
 import { PROVIDER_ORDER, PROVIDER_PRESENTATION } from './usage-providers'
 import type { UsageProviderKind } from './usage-view-types'
 import { useUsageMessages } from './usage-messages'
-import './usage-surfaces.css'
 import {
   USAGE_WINDOW_OPTIONS as WINDOWS,
   USAGE_METRIC_OPTIONS as METRICS

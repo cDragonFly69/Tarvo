@@ -195,6 +195,7 @@ function QueuedMessagePresentation({
   if (!renderer) {
     throw new Error('Queued message renderer is missing')
   }
+  const { setActivatorNodeRef, attributes, listeners } = sortable
   const movable = card.hold !== 'sending'
   const label = t('components.native-chat.queuedMessages.reorderMessage', 'Reorder message')
   const index = queueOrderIds.indexOf(card.messageId)
@@ -233,10 +234,10 @@ function QueuedMessagePresentation({
               type="button"
               variant="ghost"
               size="icon-xs"
-              ref={sortable.setActivatorNodeRef}
+              ref={setActivatorNodeRef}
               className="h-7 w-5 cursor-grab touch-none active:cursor-grabbing"
-              {...sortable.attributes}
-              {...sortable.listeners}
+              {...attributes}
+              {...listeners}
               aria-label={label}
               aria-keyshortcuts="ArrowUp ArrowDown"
               aria-disabled={pending}

@@ -1,0 +1,434 @@
+[
+  {
+    "path": "src/main/network/managed/network-service.ts",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "3aa1a526e89312a7cac34832535071386db73aa61d423af74596f13f5330deb5",
+    "after_sha256": "c3ae5587a08d7feb75d1b6e174ef06b6c63bd44ead76a3f368247be4e4b1d4de"
+  },
+  {
+    "path": "src/main/startup/main-process-ready-foundation.ts",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "8972dc76f61297da0c3cb9adbaf209ce2028debca29a9c26afe1f82e2f5d3e33",
+    "after_sha256": "9607c849d0e31edb83d5f5791c1d860ecf185eb9edec5f632cf66d15c72afb0b"
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "9d30897cc679642210e94870bea7d55c8ab3e6b3b855379c454fc3f446f44bd4",
+    "after_sha256": "b446699f8c31304caaa8ba6bb0c5d14ad89ead31d8865c2292e4f5409247413f"
+  },
+  {
+    "path": "src/renderer/src/components/right-sidebar/RightSidebar.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "6b6b3ef1814c1fb801970917c48d2d7e530f5b3502d2cc41aeecc76dfa29e3f7",
+    "after_sha256": "0b81f12cf9c411b310f6faf01d47ad1aed9d6b86b794a7f3b514693d774f8228"
+  },
+  {
+    "path": "src/renderer/src/components/sidebar/index.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "3eca3fb25071cf43350e55ec19d77c493bc6e31322f7d491cdcba06784aa3ce2",
+    "after_sha256": "64841809db03326897b5c1b03f1e74cc4bb4625da6ecb5a35ea35e717c639d5f"
+  },
+  {
+    "path": "src/renderer/src/components/stats/t3-code/UsageOverviewView.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "9417a768ab2f48d4df1de06e73aec463165ab0589180f76512eadd66e440bb3e",
+    "after_sha256": "6760b748fcbaa78aab76cf394a14298f8110a6a1c6c1f4e5c585b76a8ca1988d"
+  },
+  {
+    "path": "src/renderer/src/components/stats/t3-code/UsageProviderChart.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "6d12bb1e5a11d2769d32939e3e811522032e485358198cc454632eb791a581f2",
+    "after_sha256": "fba339d2e4a2f9b8fb5324f0733fad40c86235d46b934688593bb9432eaab496"
+  },
+  {
+    "path": "src/main/network/managed/network-policy.ts",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "af98825770af874daabf988129ce821e90cb0e8538f0eac1ca9ca1bf1a472d6e",
+    "after_sha256": "2d269bbe7d2f7facefed27287c760a6cd01674118b8df2202c0db3858748e5b8"
+  },
+  {
+    "path": "src/renderer/src/components/stats/t3-code/UsageProviderMark.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "3485c07dcfdabd98793e4abd422b29410784ae44028d2cf6ba3d121ebcb9779c",
+    "after_sha256": "4c3051341b4af33bd2d6eadef3d9832cd9a9956b43f3c7c318d393042a9df1c7"
+  },
+  {
+    "path": "src/main/startup/main-process-ready-network.ts",
+    "baseline_origin": "new file extracted during this repair",
+    "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "after_sha256": "e7113eada2ed6258c9213150235c6a046e35a531e8a4ea60efd40a1906815367"
+  },
+  {
+    "path": "src/renderer/src/components/sidebar/SidebarModalLayer.tsx",
+    "baseline_origin": "new file extracted during this repair",
+    "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "after_sha256": "59abee979f0ac5ccada9805746834a64651e68313da5a5de1b132a4a3b336100"
+  },
+  {
+    "path": "src/renderer/src/components/right-sidebar/activity-bar/use-right-sidebar-vault-focus.ts",
+    "baseline_origin": "new file extracted during this repair",
+    "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "after_sha256": "5afdf3ade574b54df5d383bdca6f947dfe11e949eb4c7904a7e79d42c3672d6a"
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/messages/notices/use-structured-session-failure-notices.ts",
+    "baseline_origin": "new file extracted during this repair",
+    "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "after_sha256": "b1f4b086abb7dbf1d6f38825439450ba935b05d1db9570695e0e2f1164ca279a"
+  },
+  {
+    "path": "src/renderer/src/components/stats/t3-code/usage-chart-geometry.ts",
+    "baseline_origin": "new file extracted during this repair",
+    "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "after_sha256": "ad89289181cad921d99b2ca2039c6d07049a886b6648ad586ba560c3dc9d28a7"
+  },
+  {
+    "path": "src/renderer/src/components/stats/t3-code/usage-loading-style.ts",
+    "baseline_origin": "new file extracted during this repair",
+    "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "after_sha256": "75db6e52895898cb9df854a5c63594dd921a414a1b3196b71110c20cd23f37a8"
+  },
+  {
+    "path": "src/renderer/src/components/stats/t3-code/UsageOverviewBreakdown.tsx",
+    "baseline_origin": "new file extracted during this repair",
+    "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "after_sha256": "00833b5eeb16da92536912db31d34a8ddc459e2b1a3128764176239eab9e3b3b"
+  },
+  {
+    "path": "src/renderer/src/components/tavro-tools/ImageStudioLightbox.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "ddb76afabafd126e103badfebda5a63f90a92288d71788a4a4517ea77a4f52eb",
+    "after_sha256": "00c0b2e364e6c2e6becab2fc1332a5c38e983caac7aa7bca9fe03e42f3336d5d"
+  },
+  {
+    "path": "src/renderer/src/components/tavro-tools/ImageStudioResults.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "1352dc844ced1181e8d26d438bb2e3da9c1b48bd2e5eb738b29f74ff913a257d",
+    "after_sha256": "6739c4f974a18f06ad9c8b063e13a11c4146f501cd64359875e4a46c5495b171"
+  },
+  {
+    "path": "src/renderer/src/components/tavro-tools/ImageApiSettings.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "060e36ff79ed481fe3a84b1e3c27b3f42183d007ce653b992477578d4b7d1e6a",
+    "after_sha256": "15599933e6e08d479e816d37a93ebbf70fce24018aa30e8e3f86a6f015f1dbc8"
+  },
+  {
+    "path": "src/renderer/src/components/tavro-tools/ImageStudioPage.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "f0e47f126139faf129959f085850ff32d9970a3bcb417565101a279a3d62361d",
+    "after_sha256": "55a9127d238ef8e1044ff47f2fdd14eb103e13b3d16c2f6cd1bbf8386e2b68fe"
+  },
+  {
+    "path": "src/renderer/src/components/tavro-tools/ImageStudioComposer.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "3513cb693bad0892a68b54274f988a102144c330afb11cccc86c5582369ea231",
+    "after_sha256": "00576e1dc93b57faa73f968693a0beecf0d9d026377272b4216f6dfd4287d325"
+  },
+  {
+    "path": "src/renderer/src/components/tavro-tools/ImageStudioHistorySidebar.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "66023e4f8385c4c5e5ec5e99553d29d0d45bf20c39baa234e42cc404ad82b0dd",
+    "after_sha256": "00db649a6896d609ed3102eace2ad7438d3ad4218035963a983adcb072820f9c"
+  },
+  {
+    "path": "src/renderer/src/components/tavro-tools/ImageStudioSourcePicker.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "8816853de928443855e6350d43f49b9ca2bde1d8f98a37328233ac63b9c19317",
+    "after_sha256": "e57eb45f695d482d5fbaf9613d39e3e0c23523cb021967054d208e7a6e706edc"
+  },
+  {
+    "path": "src/renderer/src/components/right-sidebar/source-control/child-merge/ChildWorktreeMergeBanner.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "a4375287c46992f6ee46cfa6efb6efd3b27203d2c177e8366090b3ff70dc71d0",
+    "after_sha256": "0a044f77b21007278e68f34df303520aaedb89c3d0dabc9ebbc70661b4008bfc"
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/composer/controls/ClaudeLeakProtectionChip.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "7526eeb9ff2af0161fe31a6d78dfe90d9e877cef54c1f215a44eff168ec7b58d",
+    "after_sha256": "e523cfb15e1f52ef485849880543c43921652389d5e080633b64f69746afd5b6"
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/composer/controls/DshPurgeChip.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "b91998f3af2075b2f7a3fabaee71bd34dcd29aafb2011d4542dfe1d68aeb150a",
+    "after_sha256": "d213a2f90245ec1f06396e7f68dc149d9a098d9139a04efce74ae77c7ea92a7e"
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/session/options/controls/NativeChatSessionOptionPickers.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "dfabfd636be649893059b094b177f15c6b9da12831a52b739ada97f59a34a9e8",
+    "after_sha256": "036a0b666edc6e663fc70f766e326733d38561b1428e55056422c1a2c2aa391c"
+  },
+  {
+    "path": "src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "79d85b72fb26b9597bbba799038c0b161085c13aaf92db5ba76057d5b17eecc9",
+    "after_sha256": "cd641aa73a07f3ebd38c2d3b23213e94a877597b3637e96a0c39815a74fe954a"
+  },
+  {
+    "path": "src/renderer/src/components/worktree-creation/draft-agent-mode-meta.ts",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "bc5efcbe3d21aab81912505382b4f50de03f38fe00e0c72a44aa2721cf58f7b2",
+    "after_sha256": "b875af6c0d2ed498805e0a40d2aa561625e6458e170d4933101080a1e48773bb"
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/en.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "fc42b7644d69517dbf9e2cdfccf2b78f8753454323f78fdc97b31142dba4c86e",
+    "after_sha256": "41eeb3b9106771221ecaadffe65a3db6fd23aa48de796463b1b9318ed87b3c88"
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/zh.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "ab72157ff821043589265b2c51331c4a75508e6416cdc2f47d2788c448caabb7",
+    "after_sha256": "252ea87cf2f19ca1eee8bb492a0d0fad6710c57bf155ffba879ed7c44d51edf9"
+  },
+  {
+    "path": "config/localization-coverage-allowlist.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "b22ba6dbd9c7f0f24e22d374be553cf6f9b4246e347815279e3ced31e15866e4",
+    "after_sha256": "4459edb5846729243523537afcbb6d9b4593fe62960ba5d504e579cda28d743c"
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/host-access/NativeChatStructuredHistoryPlaceholder.tsx",
+    "baseline_origin": "new file extracted during this repair",
+    "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "after_sha256": "dcf658ab3325b1f83e8cdb31398dd4364ece6073c050423cb9b547057a684f72"
+  },
+  {
+    "path": "src/renderer/src/components/native-chat/composer/controls/NativeChatComposerMascot.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "866650947f7194cf18c46fa7f8471ddc52b066dab655d1dd6e96949d21f7f6d4",
+    "after_sha256": "dc403f00baaabfb348ebdd85e968755b461fc8cb8589213746172a30d8e22b7a"
+  },
+  {
+    "path": "src/renderer/src/vendor/obsidian-prism/dual-mascot-rig.d.ts",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "64192e6a6186793887dee2974f1f7d547cac97e64747765f07dd25eeca26fd14",
+    "after_sha256": "7e4081a66d89066e1ef91860294cbe0512ef4de816a621c83daf340f5936e297"
+  },
+  {
+    "path": "config/scripts/localization/source-extraction/localize-renderer-strings.mjs",
+    "baseline_origin": "HEAD (unchanged before this repair)",
+    "before_sha256": "0b0341f9bac8362b55cf3c97f7149160ad9065b8241ba1a4f95a8e71fbbd583b",
+    "after_sha256": "e6d6f97346b3e76b5f8b9ad1359443129badac3b1ae1db823e924c125bced026"
+  },
+  {
+    "path": "src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckPanel.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "d4eaa9eae5b7d39079930b4723903716243e3d20cd50bfa5c6cdf4a337851959",
+    "after_sha256": "c0771ec4d5072e7b692f50905e7926ca47be8b2557ab4a86fdcd5feb275a1e14"
+  },
+  {
+    "path": "src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckSettingsSection.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "065326f77059a6615c4735527fa8ac71aac45c31a35602bf2ed293fd1b180dba",
+    "after_sha256": "7c2373c975a1ca8dfb5adf997d7a9d3f9474d6f62c313e4440031739b91c1f68"
+  },
+  {
+    "path": "src/renderer/src/components/muyu-environment-check/MuyuEnvironmentCheckStartup.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "b1b48c22b01434d2560ca77c1f9e24cdaeedd8e00428e71d4dbf1bc34774b765",
+    "after_sha256": "833a660d733b9bef71f6707d078d977dfac8dcf27bd977b2140a85f9fcf6e21f"
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/de.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "98981f3853f25c0f85c8dd9fa066ca8d97c808668fa9e2e212cc4e7aea2676b7",
+    "after_sha256": "49d0738d83550e2a4a8cf8af7c02ef06655639b561a5e19467b4104adee50ee3"
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/es.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "222e0300927b8e09ca5be2d5eaafc998318444a09d89e17d872c0553888322bc",
+    "after_sha256": "aae8e04cb1894e622215e6f919e625c946bcbcbbf6f5a0f34fdb57ebd23bbf52"
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/fr.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "081da24a020fea055a971b7b322b3e7985aa3f732cda5f81caa429e91603a713",
+    "after_sha256": "484a1c8fdf2b2d2c0a521f3e8b673b4a8413df73aa8fb075022889cc278bf343"
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/ja.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "527c4504fa7c4890a80a5fa4c67ad58361b41ed134b94a2319b73cfff15259ef",
+    "after_sha256": "6fe377897931ae134ba5c5363b4bd77e74a2298d4899385ae55ba0cb1b92de31"
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/ko.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "7695ba86a9f01de4e78fc962fed272c8829327d3248e2cd0b03deab5fd9fc5e1",
+    "after_sha256": "29f4e1c0f1acdfe38dba2b9c66a5e34908d1a77ba2c9b565ea42ce0173d3393a"
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/pt.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "e23dd30cf496b6fe4eb3f39c37d21e322d75fd49412bc9580b119eb2c71ded72",
+    "after_sha256": "d076f563c572a5b704ad5339e44ac4a985d9e725a586c1353ffd4069f38cddbe"
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/ru.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "8f6871ef531a32e2c7cb28af0d5a5f818d44b86ca040f095a01178bcbf8dec69",
+    "after_sha256": "3326817b945edec0178becba7a0f5c04825d1b6d657ef6e5d0bb1430a1325919"
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/tr.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "83da1380ab20fc3e57e5fd856c651130a164e77165be1c8026258097e19f9aeb",
+    "after_sha256": "37972ca7ac11f1a95989b58792ea52fd3630471f6134f318ed26bf6dacdddc28"
+  },
+  {
+    "path": "src/renderer/src/i18n/locales/zh-Hant.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "e34a3a62e675350b8c39dd7567d3727ec52bc8869821632360c39f2fe97392c0",
+    "after_sha256": "f2b24e310d53d69cf066fcea4d9929f8a4187ae72c65dbfb4b824538fe70f604"
+  },
+  {
+    "path": "mobile/src/settings/about-screen.tsx",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "2d62ef0beacf6a6cd1573c9f313e85d83f2cfb7b0549dfb71799c4bf1979063c",
+    "after_sha256": "ce84e32afb6fb6477cd35e8baf734eac8d8c75261dd509036f89f80c953676a7"
+  },
+  {
+    "path": "src/renderer/src/components/tavro-tools/use-studio-image-url.ts",
+    "baseline_origin": "new file extracted during this repair",
+    "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "after_sha256": "e0f86cd165ed0ff69ee0c880b14754841e70cab0921f2570a521d3776080a2e8"
+  },
+  {
+    "path": "src/renderer/src/components/tavro-tools/image-studio-reference-images.ts",
+    "baseline_origin": "new file extracted during this repair",
+    "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "after_sha256": "789f8e35f6275497cfcc56ad9fef36c8b4f4ce5ac4f1359c5b745cbd5a1a0bab"
+  },
+  {
+    "path": "src/renderer/src/components/tavro-tools/image-studio-model-options.ts",
+    "baseline_origin": "new file extracted during this repair",
+    "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "after_sha256": "e4e343e4eb549154f709f6201f7f7f840b9e7b875ae1328a07d8e94958ecd5f2"
+  },
+  {
+    "path": "src/renderer/src/components/muyu-environment-check/environment-check-guidance.ts",
+    "baseline_origin": "new file extracted during this repair",
+    "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "after_sha256": "fbba823ea27d8d73bb7ac5bca0999f6c6f91420c7493f89e47fb7bed29d4e8b5"
+  },
+  {
+    "path": "src/renderer/src/components/worktree-creation/DraftAgentLaunchBar.tsx",
+    "baseline_origin": "HEAD (unchanged before this repair)",
+    "before_sha256": "59c8c706d21ebbddd54f6a21e219ac44fc607c7b7aecb7d91622b330d02477d3",
+    "after_sha256": "cb04b41a5ec8284b72cf1ebcc9e7c1e7d745c50a0c038f75cf3ca58876461bea"
+  },
+  {
+    "path": "src/renderer/src/components/tavro-tools/image-studio-job-search.ts",
+    "baseline_origin": "new file extracted during this repair",
+    "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "after_sha256": "770fdd223cecb3edb3183f0b11b0d9b58deb995c5d464b8e89dd8c1fdd6feec2"
+  },
+  {
+    "path": "src/renderer/src/vendor/obsidian-prism/dual-mascot-rig.js",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "dfa1d94148b1478dedafc7c56a33888e93f5678c40e7f703f6662a5e65e2b240",
+    "after_sha256": "b064ed989d5f498769f7bd005309f3c0fb79aed852b371305c1b48fd57f9a8a0"
+  },
+  {
+    "path": "config/focus-setting-read-baseline.txt",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "7db93fe68c483f3e95d8b0f420a4cf15642712ad01b944171aa2df4ffa0675ba",
+    "after_sha256": "7d1d130065be50c0f2bcf2e7563c5a6a8f7138c4bf4bfa2d666232373b49169b"
+  },
+  {
+    "path": "config/scripts/locale-catalog/locale-ja-phrase-fixes.mjs",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "e98aeeed152809b7f16c658e88c8a35e52a3c6a9bc234565c7ff259eee1202e6",
+    "after_sha256": "fa8d82fbf5216464354c7e7b48171352e915f9bd55afccd0b1eef078964980d4"
+  },
+  {
+    "path": "src/renderer/src/i18n/en-runtime-required.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "e443e222925a430cbad46c1af94da7ce740aeb9631da57b0d896e1119f296891",
+    "after_sha256": "7abaa06824a468269d5a67cd18b7ffd0a6c6396ea50707014d9d8e91945cc2be"
+  },
+  {
+    "path": "src/shared/plugins/languages/protected-copy-keys.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "59a388f46247210aa966363bf259136098b649bf9eef182e5c5bb18a16d5a348",
+    "after_sha256": "35742f5c7a754481f8a94e0334b0af089af844af312caec041d49ed65d704361"
+  },
+  {
+    "path": "mobile/src/i18n/en-runtime-required.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "6e208d7fa51870333946b9e63e440b873ffd447701b59dcb8f57462c4739e5ac",
+    "after_sha256": "9f3dc19b35a3568028d3472d960f7698f3e7203e1342a72a1eb36e5cc63f45a8"
+  },
+  {
+    "path": "mobile/src/i18n/locales/de.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "c1bb276a7621a9802cae7350053ed0cd3fe05b1ef8e5ac0a2a2be0f2cc20bd6e",
+    "after_sha256": "17527b4a4c3c7a475eda8f4470413a481b406c1da013bc4c18df9524b83a76a6"
+  },
+  {
+    "path": "mobile/src/i18n/locales/en.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "b073561c0ddf78e5b58d59dd52003d3f1a3085315d80ecf3223b176a2126f828",
+    "after_sha256": "d26327e6b6e47582fabb21c96a75d4dfa64f4ac7049312c574cfdcc5f4e13581"
+  },
+  {
+    "path": "mobile/src/i18n/locales/es.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "2dba341cca90201885fd4217c0468374f749167a9e3f96d1a4e652feeae7ec4d",
+    "after_sha256": "70b74fa14bf473b0f2500b027444fade2e1165e2eb4a9ab17c3b4f77133f4077"
+  },
+  {
+    "path": "mobile/src/i18n/locales/fr.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "4a755d51fcbb77524406117563da4b7f5c15ef0a991909408129b339730d22c2",
+    "after_sha256": "88ee345bb0a23c295907938c6a43b32844f390e622ea7f97c988e90e739b830c"
+  },
+  {
+    "path": "mobile/src/i18n/locales/ja.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "def43291e7d79a9d3c454e9193f43f64e7092bc8d541c6de59fbc5b4af098cf3",
+    "after_sha256": "8d24a4cefde7acc517cbbb3404f59faffb2c0fbe49f4d363046182cbe17c7acb"
+  },
+  {
+    "path": "mobile/src/i18n/locales/ko.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "8ea7e16da6f0192007c3e476be40c734837d11ce92be9afdfee4ab74a610b970",
+    "after_sha256": "21bbbae385df1caad9248e2f80c4d0a4e89ec6aadcc851b764976594bafa2bb8"
+  },
+  {
+    "path": "mobile/src/i18n/locales/pt.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "436aa715640360fa0400df124bdfa51b623b978ca76aa56c30575d449b8225e6",
+    "after_sha256": "ce4f49c7e8c3f9c945c5ff7777044498513d41a19912a13e428a194d768ec991"
+  },
+  {
+    "path": "mobile/src/i18n/locales/ru.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "1b6a86f720df6ff3082adc9bd94df5d407b86dd2b79170f109300e416251a67a",
+    "after_sha256": "c5f884e3a72f784d6de0ef043a50a637477d067a4f13de0fdcec24425f066580"
+  },
+  {
+    "path": "mobile/src/i18n/locales/tr.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "0e0d497934c972b0654984225f21bcb6908e2a6b95407a3e9bf3fb3a7c73d424",
+    "after_sha256": "653fec7e0cb28bf4723f4ed7a8657d6cee5ca21cd845c7d2c0d9499c297c3d7d"
+  },
+  {
+    "path": "mobile/src/i18n/locales/zh-Hant.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "bbb170f45e348b8a9ce718dee8c766b8ae16c73a361c6bcbceea33b73bba01b5",
+    "after_sha256": "ed9d47493cc14553ce7c7e4f8ae8f89232873320ffb27dc8a6a9a5f6cdb4ffda"
+  },
+  {
+    "path": "mobile/src/i18n/locales/zh.json",
+    "baseline_origin": "before this gate repair",
+    "before_sha256": "e1cb6e12d020e78b0de0c3182274bda0f703ece2ac89831d58aab6e6b00957a6",
+    "after_sha256": "ac1cbdb44ba10436baf4008b9c7fe98942a46e213369c559ebdc7a699b0aeffc"
+  }
+]

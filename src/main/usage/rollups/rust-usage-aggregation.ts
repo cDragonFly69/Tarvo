@@ -1,8 +1,13 @@
-import { spawn, type ChildProcessByStdio } from 'node:child_process'
-import type { Readable, Writable } from 'node:stream'
-import { resolveRustRuntimePath } from '../../rust-runtime/rust-runtime-path'
+import { createRustUsageProcess } from './rust-usage-process'
+import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
 import type { UsageEventAggregationResult } from './usage-event-aggregation'
 import type { UsageAttributedEventFields } from './usage-rollup-records'
+import type { UsageEventAttribution } from '../worktree-attribution/usage-event-attribution'
+import {
+  rawUsageBatchFrames,
+  usageAttributionFrames,
+  type RawUsageParseContext
+} from './rust-usage-frames'
 
 export type RustUsageProvider = 'codex' | 'opencode' | 'muse'
 export type RustUsageProjection = 'retained' | 'sessions' | 'daily'
@@ -11,10 +16,10 @@ export type RustUsageAggregationOptions = {
   nowMs?: number
   locale?: string
   executable?: string
+  spawnProcess?: PipedProcessSpawner
+  rawRecords?: boolean
+  sqliteDatabase?: string
 }
-
-const USAGE_TIMEOUT_MS = 120_000
-const MAX_OUTPUT_BYTES = 256 * 1024 * 1024
 
 function resolveHostLocale(): string {
   try {
@@ -29,9 +34,18 @@ export type RustUsageAccumulator<
   TEvent extends UsageAttributedEventFields,
   TMetric extends object
 > = {
-  add(event: TEvent): void
+  add(event: TEvent): Promise<void>
+  parseRawBatch(
+    lines: readonly Buffer[],
+    context: RawUsageParseContext,
+    partialTail: boolean
+  ): Promise<unknown>
+  nextDatabaseBatch(): Promise<unknown>
+  attributeRawRecords(
+    attributions: readonly (UsageEventAttribution & { index: number })[]
+  ): Promise<void>
   finalize(): Promise<UsageEventAggregationResult<TMetric>>
-  abort(): void
+  abort(): Promise<void>
 }
 
 /** Streams normalized events to `tavro-rust usage --input -` without buffering the corpus in JS. */
@@ -43,152 +57,58 @@ export function createRustUsageAccumulator<
   projection: RustUsageProjection = 'retained',
   options: RustUsageAggregationOptions = {}
 ): RustUsageAccumulator<TEvent, TMetric> {
-  let child: ChildProcessByStdio<Writable, Readable, Readable> | null = null
-  let stdoutChunks: Buffer[] = []
-  let stdoutBytes = 0
-  let stderrChunks: Buffer[] = []
-  let failure: Error | null = null
-  let closed = false
-  let donePromise: Promise<UsageEventAggregationResult<TMetric>> | null = null
-  let exitResolve: ((code: number | null, signal: NodeJS.Signals | null) => void) | null = null
-  let exitPromise: Promise<{ code: number | null; signal: NodeJS.Signals | null }> | null = null
-  let timeout: ReturnType<typeof setTimeout> | null = null
-
-  function killChild(): void {
-    if (timeout) {
-      clearTimeout(timeout)
-      timeout = null
+  const process = createRustUsageProcess<UsageEventAggregationResult<TMetric>>({
+    ...options,
+    label: `tavro-rust usage (${provider}/${projection})`,
+    args: () => [
+      'usage',
+      '--input',
+      '-',
+      '--provider',
+      provider,
+      '--projection',
+      projection,
+      '--now-ms',
+      String(options.nowMs ?? Date.now()),
+      '--locale',
+      options.locale ?? resolveHostLocale(),
+      ...(options.rawRecords ? ['--raw-records'] : []),
+      ...(options.sqliteDatabase ? ['--opencode-database', options.sqliteDatabase] : [])
+    ],
+    emptyResult: () => ({ sessions: [], dailyAggregates: [] }),
+    decode(raw) {
+      const result: UsageEventAggregationResult<TMetric> | null = JSON.parse(raw)
+      if (!result || !Array.isArray(result.sessions) || !Array.isArray(result.dailyAggregates)) {
+        throw new Error('Invalid Rust usage aggregation response.')
+      }
+      return result
     }
-    if (child && !child.killed) {
-      child.kill('SIGKILL')
-    }
+  })
+  return {
+    add: (event) => process.write(`${JSON.stringify(event)}\n`),
+    async parseRawBatch(lines, context, partialTail) {
+      if (provider === 'opencode' || !options.rawRecords) {
+        throw new Error('Rust raw usage parser is unavailable.')
+      }
+      return process.requestBatch(rawUsageBatchFrames(provider, lines, context, partialTail))
+    },
+    async nextDatabaseBatch() {
+      if (provider !== 'opencode' || !options.sqliteDatabase) {
+        throw new Error('Rust OpenCode database reader is unavailable.')
+      }
+      return process.requestBatch(['@next\n'])
+    },
+    async attributeRawRecords(attributions) {
+      if (!options.rawRecords && !options.sqliteDatabase) {
+        throw new Error('Rust usage attribution is unavailable.')
+      }
+      for (const frame of usageAttributionFrames(attributions)) {
+        await process.write(frame)
+      }
+    },
+    finalize: process.finalize,
+    abort: process.abort
   }
-
-  function recordFailure(error: Error): void {
-    if (!failure) {
-      failure = error
-    }
-    killChild()
-  }
-
-  function ensureStarted(): ChildProcessByStdio<Writable, Readable, Readable> {
-    if (child) {
-      return child
-    }
-    const executable = options.executable ?? resolveRustRuntimePath()
-    const nowMs = options.nowMs ?? Date.now()
-    const locale = options.locale ?? resolveHostLocale()
-    const proc = spawn(
-      executable,
-      [
-        'usage',
-        '--input',
-        '-',
-        '--provider',
-        provider,
-        '--projection',
-        projection,
-        '--now-ms',
-        String(nowMs),
-        '--locale',
-        locale
-      ],
-      {
-        stdio: ['pipe', 'pipe', 'pipe'],
-        shell: false,
-        windowsHide: true
-      }
-    ) as ChildProcessByStdio<Writable, Readable, Readable>
-    child = proc
-    exitPromise = new Promise((resolve) => {
-      exitResolve = (code, signal) => resolve({ code, signal })
-    })
-    timeout = setTimeout(() => {
-      recordFailure(new Error(`tavro-rust usage (${provider}/${projection}) timed out.`))
-    }, USAGE_TIMEOUT_MS)
-
-    proc.once('error', (error) => recordFailure(error))
-    proc.stdin.on('error', (error) => {
-      // EPIPE after an early process failure will be surfaced via stderr/exit code.
-      if ((error as NodeJS.ErrnoException).code !== 'EPIPE') {
-        recordFailure(error)
-      }
-    })
-    proc.stdout.on('data', (chunk: Buffer) => {
-      stdoutBytes += chunk.length
-      if (stdoutBytes > MAX_OUTPUT_BYTES) {
-        recordFailure(new Error(`tavro-rust usage (${provider}) output exceeded 256 MiB.`))
-        return
-      }
-      stdoutChunks.push(chunk)
-    })
-    proc.stderr.on('data', (chunk: Buffer) => {
-      if (stderrChunks.reduce((sum, item) => sum + item.length, 0) < 8192) {
-        stderrChunks.push(chunk)
-      }
-    })
-    proc.once('close', (code, signal) => {
-      if (timeout) {
-        clearTimeout(timeout)
-        timeout = null
-      }
-      exitResolve?.(code, signal)
-    })
-    return proc
-  }
-
-  function add(event: TEvent): void {
-    if (closed) {
-      throw new Error('Cannot add usage events after finalization or abort')
-    }
-    if (failure) {
-      return
-    }
-    const proc = ensureStarted()
-    proc.stdin.write(`${JSON.stringify(event)}\n`)
-  }
-
-  function abort(): void {
-    if (closed) {
-      return
-    }
-    closed = true
-    killChild()
-    stdoutChunks = []
-    stderrChunks = []
-  }
-
-  function finalize(): Promise<UsageEventAggregationResult<TMetric>> {
-    if (donePromise) {
-      return donePromise
-    }
-    closed = true
-    if (!child) {
-      donePromise = Promise.resolve({ sessions: [], dailyAggregates: [] })
-      return donePromise
-    }
-    const proc = child
-    const waitExit = exitPromise!
-    proc.stdin.end()
-    donePromise = waitExit.then(({ code, signal }) => {
-      if (failure) {
-        throw failure
-      }
-      if (code !== 0 || signal !== null) {
-        const stderr = Buffer.concat(stderrChunks).toString('utf8').trim()
-        throw new Error(
-          `tavro-rust usage (${provider}/${projection}) failed (${code ?? signal}): ${stderr}`
-        )
-      }
-      const raw = Buffer.concat(stdoutChunks, stdoutBytes).toString('utf8')
-      stdoutChunks = []
-      stderrChunks = []
-      return JSON.parse(raw) as UsageEventAggregationResult<TMetric>
-    })
-    return donePromise
-  }
-
-  return { add, finalize, abort }
 }
 
 export async function aggregateUsageEventsWithRust<
@@ -196,18 +116,18 @@ export async function aggregateUsageEventsWithRust<
   TMetric extends object
 >(
   provider: RustUsageProvider,
-  events: Iterable<TEvent>,
+  events: Iterable<TEvent> | AsyncIterable<TEvent>,
   projection: RustUsageProjection = 'retained',
   options: RustUsageAggregationOptions = {}
 ): Promise<UsageEventAggregationResult<TMetric>> {
   const accumulator = createRustUsageAccumulator<TEvent, TMetric>(provider, projection, options)
   try {
-    for (const event of events) {
-      accumulator.add(event)
+    for await (const event of events) {
+      await accumulator.add(event)
     }
     return await accumulator.finalize()
   } catch (error) {
-    accumulator.abort()
+    await accumulator.abort()
     throw error
   }
 }

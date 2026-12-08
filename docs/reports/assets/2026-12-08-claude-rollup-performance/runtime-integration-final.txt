@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+
+ Test Files  3 passed (3)
+      Tests  12 passed (12)
+   Start at  18:33:26
+   Duration  2.10s (transform 68%, import 16%, tests 12%, setup 3%, worker 1%)
+

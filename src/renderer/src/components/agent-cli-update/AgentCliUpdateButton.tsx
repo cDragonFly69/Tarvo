@@ -55,7 +55,7 @@ export function AgentCliUpdateButton({
             onClick={() => void copyAgentCliUpdateCommand(update.command, t)}
           >
             <Copy className="size-3" />
-            {t('agentCliUpdate.copyCommand', 'Copy update command')}
+            {t('agentCliUpdate.copyUpdateCommand', 'Copy update command')}
           </Button>
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={4}>

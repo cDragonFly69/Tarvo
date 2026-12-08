@@ -114,16 +114,7 @@
       "antigravityMissing": "{{count}} 条 Antigravity 记录未上报 Token 消耗。",
       "unpricedUsage": "费用未上报，请切换到 Token 查看已测量的消耗。"
     },
-    "breakdown": "用量明细",
-    "byDay": "按天查看用量明细",
-    "cacheHit": "缓存命中率",
-    "cacheRead": "缓存读取",
-    "cacheWrite": "缓存写入",
     "configure": "配置",
-    "dailyCost": "每日费用",
-    "dailyCostByProvider": "各提供方每日费用",
-    "dailyTokensByProvider": "各提供方每日处理的 Token",
-    "day": "日期",
     "knownSubtotal": "{{amount}}（已知小计）",
     "limitBarAria": "{{label}}：剩余 {{remaining}}%",
     "limitBarAriaReset": "{{label}}：剩余 {{remaining}}%，{{in}} 后重置",
@@ -134,10 +125,7 @@
     "limitsEmpty": "暂未读取到提供方配额限制。登录提供方后即可实时查看配额窗口。",
     "limitsWeekly": "每周",
     "manageProviders": "管理智能体提供方",
-    "metricLimits": "限制",
     "modalDescription": "综合查看费用估算、Token 消耗与各提供方实时配额限制。",
-    "noActivity": "此时间段内没有用量记录。",
-    "noDailyPrices": "此筛选范围内没有可用的每日费用。",
     "noLimitsForProvider": "此账号暂未上报配额窗口。",
     "openModalButton": "弹窗总览",
     "openOverview": "打开用量总览",
@@ -146,13 +134,6 @@
     "paceOn": "消耗平稳：与当前时间窗口进度一致",
     "paceUnder": "余量充足：低于当前时间窗口消耗速率",
     "percentLeft": "剩余 {{remaining}}%",
-    "processedTokens": "已处理 Token",
-    "providerCostShare": "占已知费用的 {{share}} · {{tokens}} Token",
-    "providerTokenShare": "占 Token 的 {{share}} · {{cost}}",
-    "share": "占比",
-    "tokensByType": "Token 构成",
-    "total": "合计",
-    "totals": "总计",
     "unpriced": "未定价"
   },
   "t3Providers": {
@@ -415,23 +396,14 @@
   "tavroTools": {
     "knowledge": "知识库",
     "imageStudio": "生图区",
-    "tools": "工具",
     "backToWorkspace": "返回工作区",
     "cancel": "取消",
     "image": {
-      "chooseSource": "选择账号或 API",
       "sourceUnavailable": "所选来源不可用",
-      "searchSources": "搜索账号和 API…",
-      "noSources": "没有匹配的来源。",
-      "sourceAccounts": "账号",
-      "addSource": "添加与管理",
-      "addAccountAction": "添加账号…",
       "chooseModel": "选择模型",
       "defaultModel": "来源默认模型",
       "modelHint": "可选择任意模型或输入模型 ID，是否支持生图由所选来源决定。",
-      "batchModel": "模型：{{model}}",
       "api": {
-        "generationSource": "生成来源",
         "add": "添加 API",
         "edit": "编辑 API",
         "description": "填写 API 提供商或 Kernex 号池的密钥，选择支持生图的模型。",
@@ -445,15 +417,12 @@
         "keepKey": "留空保留已保存的密钥。更换地址时需要重新输入。",
         "ccHint": "地址和密钥使用 CC Switch 配置。请填写该服务商支持的生图模型。",
         "format": "图片接口格式",
-        "compatible": "OpenAI 兼容（base64）",
         "model": "生图模型 ID",
         "deleteHint": "确认移除此 API 配置？已生成的图片与历史会保留。",
         "confirmDelete": "确认移除",
         "remove": "移除 API",
         "saving": "正在保存…",
-        "save": "保存 API",
-        "choose": "添加或选择一个生图 API。",
-        "changed": "API 配置已变更，请重新选择并确认当前配置。"
+        "save": "保存 API"
       },
       "queued": "等待启动",
       "running": "生成中",
@@ -461,33 +430,7 @@
       "paused": "额度用尽",
       "failed": "失败",
       "cancelled": "已停止",
-      "unconfirmed": "结果待核实",
-      "desktopOnly": "生图区需要 Tavro 桌面端与本机 Codex。",
-      "loadingPreview": "正在读取图片…",
-      "decodeError": "图片无法解码。",
-      "download": "下载",
-      "stopping": "等待停止回执",
-      "progress": "{{completed}} / {{total}} 张",
-      "stop": "停止",
-      "batchImages": "本批次图片",
-      "attempts": "调用记录",
-      "selectedAccounts": "已选 {{count}} 个账号",
-      "recheck": "重新检测",
-      "checkingPlans": "正在检查账号与套餐…",
-      "addAccount": "在 Codex 客户端登录，或在 Tavro 添加账号。",
-      "systemAccount": "客户端当前登录",
-      "managedAccount": "已添加账号",
-      "manageAccounts": "管理账号",
-      "batches": "生图批次",
-      "empty": "生成的图片会显示在这里。",
-      "loading": "正在读取生图批次…",
-      "prompt": "图片描述",
-      "promptPlaceholder": "描述想生成的图片，可在描述中指定画幅。",
-      "count": "生成张数",
-      "imageCount": "{{count}} 张",
-      "rotateOnQuota": "额度用尽时使用下一账号",
-      "submitting": "提交中",
-      "generate": "生成"
+      "unconfirmed": "结果待核实"
     },
     "knowledgeTypes": {
       "concept": "概念",
@@ -531,11 +474,9 @@
     }
   },
   "modelRoute": {
-    "builtinWebSearchUnavailable": "此来源支持本地与 MCP 工具；Codex 内置联网搜索不可用。",
     "gemini": "Gemini",
     "loadingProviderModels": "正在获取供应商模型…",
     "retryProviderModels": "重新获取模型",
-    "chooseSource": "选择来源",
     "newChatUnavailable": "当前无法从此模型菜单创建新会话。",
     "routeUnavailable": "当前会话无法修改模型来源。",
     "modelUnavailable": "当前会话无法更换型号。",
@@ -547,7 +488,6 @@
     "catalogStorageFailed": "本地型号目录读写失败，可重试从官方加载。",
     "catalogNetworkFailed": "暂时无法连接官方型号目录，请检查网络或直接输入型号 ID。",
     "officialCatalog": "官方型号目录",
-    "callsVia": "通过 {{provider}} 调用",
     "customWhileOffline": "仍可在搜索框输入型号 ID，通过已选供应商调用。",
     "useModelId": "使用模型 ID：{{model}}",
     "sources": "API 供应商与订阅账号",
@@ -555,22 +495,14 @@
     "claudeClient": "Claude Code",
     "codexClient": "Codex",
     "clients": "AI 客户端",
-    "newChatNotice": "此选择将在当前项目中新建会话，原会话和草稿会保留。",
-    "useInNewChat": "在新会话中使用 {{model}}",
     "openai": "GPT · OpenAI",
     "anthropic": "Claude · Anthropic",
-    "zhipu": "智谱 · GLM",
-    "qwen": "通义千问",
     "effortFaster": "更快",
     "effortSmarter": "更深入",
-    "recommendedEffort": "推荐",
     "effortHelp": "关于思考等级",
     "effortHelpNote": "较高的思考等级会给模型更多推理时间。",
-    "pickModelToAdjustEffort": "选择型号后可调整思考等级。",
     "provider": "提供商",
     "providerHelp": "CC Switch 中配置的 API 供应商与订阅账号。",
-    "chooseBrandSource": "选择该厂商的来源",
-    "xai": "xAI",
     "allBrands": "全部 AI 提供商",
     "otherBrands": "其他 AI 提供商",
     "catalogLabel": "模型和 API 供应商",
@@ -579,7 +511,6 @@
     "apiKeyAccount": "API 密钥配置",
     "signedOutAccount": "尚未登录",
     "unknownAccount": "未识别到账号",
-    "manageAccount": "选择账号…",
     "busySource": "当前工作和排队消息结束或停止后，可更换 API 供应商。",
     "refreshSources": "刷新模型来源",
     "chooseProvider": "选择 API 供应商",
@@ -593,18 +524,14 @@
     "defaultEffort": "默认",
     "reasoning": "思考等级",
     "noEffort": "此来源未提供可调的推理等级",
-    "effortCatalogUnavailable": "无法核实此型号的思考等级：{{error}}",
     "effortLevelsNotDeclared": "此型号的目录没有声明可调节的思考等级。",
     "effortModelNotListed": "所选供应商的目录中没有此型号。",
     "noFast": "当前模型未提供可调的快速模式",
     "searchPlaceholder": "搜索模型、提供商或能力…",
     "latestBadge": "最新",
-    "thinkingTitle": "思考等级（Thinking）",
     "selectProvider": "选择提供商",
     "sourceCategories": "提供商分类",
-    "sourceCategoryAccounts": "账号",
     "sourceCategoryAccountsFull": "登录与订阅账号",
-    "sourceCategoryCcsOther": "CCS API",
     "sourceCategoryCcsOtherFull": "CC Switch 其他 API 提供商",
     "manageProviders": "管理提供商",
     "providerAvailable": "可用",
@@ -630,7 +557,13 @@
     },
     "addProvider": "添加提供商或登录账号",
     "addProviderShort": "添加",
-    "addProviderOrAccount": "添加提供商或登录账号"
+    "addProviderOrAccount": "添加提供商或登录账号",
+    "quotaModeWindowsToggle": "5h / 7d 双环 · 切换",
+    "quotaModeModelsToggle": "分模型 5h/7d · 切换",
+    "quotaModeWindowsShort": "5h / 7d",
+    "quotaModeModelsShort": "分模型 5h/7d",
+    "quotaFamilyGemini": "Gemini",
+    "quotaFamilyClaude": "Claude"
   },
   "ccSwitchAccounts": {
     "title": "CC Switch",
@@ -719,6 +652,37 @@
     "refreshingDetails": "正在刷新检查详情…"
   },
   "settings": {
+    "agentProxy": {
+      "groupTitle": "网络代理",
+      "groupDescription": "为公司内网或本地代理配置统一代理地址，自动应用于所有编程代理、Tavro 网络请求与新终端。",
+      "checking": "正在检测代理状态…",
+      "recheck": "重新检测",
+      "routeManual": "通过手动代理：{{address}}",
+      "routeUnreachable": "{{address}} 没有代理应答，请检查主机、端口并确认代理服务可用。",
+      "routeSystem": "通过系统代理：{{address}}",
+      "routeEnv": "通过环境变量代理：{{address}}",
+      "routeLocal": "通过本机代理软件：{{address}}",
+      "routeDirect": "当前直连（未检测到系统或本机代理）",
+      "reachableLatency": "代理连通正常 · {{ms}} ms",
+      "modeLabel": "连接方式",
+      "modeAuto": "自动检测",
+      "modeManual": "手动代理",
+      "modeAutoHint": "自动使用系统代理设置及继承的代理环境变量。",
+      "modeManualHint": "输入公司内网或本地代理地址，保存后立即对所有编程代理和新开终端生效。",
+      "proxyUrlLabel": "代理地址",
+      "proxyUrlPlaceholder": "http://proxy.corp.local:8080 或 socks5://127.0.0.1:7890",
+      "proxyUrlHint": "支持 http、https、socks4、socks5、可选 user:pass@ 鉴权，或直接填写 IP:端口。",
+      "fillDetected": "填入检测到的代理（{{address}}）",
+      "testButton": "测试连接",
+      "applyButton": "使用此代理",
+      "testReachable": "已连通 {{address}}（{{ms}} ms）。",
+      "testUnreachable": "{{address}} 无代理应答{{reason}}。",
+      "bypassLabel": "直连地址（不走代理）",
+      "bypassHint": "这些地址直接连接，不经过代理（NO_PROXY）。",
+      "bypassPlaceholder": "localhost, 127.0.0.1, *.corp.local",
+      "addBypass": "添加",
+      "removeBypass": "删除 {{host}}"
+    },
     "managedNetwork": {
       "panelTitle": "网络",
       "routeUnknownShort": "未知",
@@ -4640,13 +4604,10 @@
         "f58b5c57a6": "新的：",
         "ec8fe71cfc": "更新",
         "44324ef542": "发行说明",
-        "fdd4a364fa": "会话不会被中断",
         "05ad78a6d1": "Tavro v{{value0}} 已准备就绪",
         "318d3b4bc7": "关闭更新",
-        "9abc59f814": "可用更新",
         "aad383aecc": "发行说明",
         "b1d867f4fb": "更新期间您的终端会话不会中断",
-        "09a55c39b5": "正在安装...",
         "ea2a41adbe": "您使用的是最新版本",
         "ba5ffc949c": "正在检查更新...",
         "2c2d3e03ca": "重试",
@@ -4671,7 +4632,6 @@
         "37d45c9ec1": "选择其他构建",
         "7f1a4c9e02": "Tavro 由系统包管理器安装，请通过该包管理器更新——Tavro 无法自行安装此版本",
         "compatibilityModeFailed": "无法启用兼容模式。{{message}}",
-        "moreSinceLastUpdate": "自上次更新以来另有 +{{count}} 个版本",
         "downloadingPercent": "下载中... {{percent}}%",
         "restartToInstallFailed": "无法重启以安装更新",
         "http1RetryAvailable": "Tavro 可以通过 HTTP/1.1 兼容模式重试",
@@ -5189,6 +5149,24 @@
             "provision": "预配虚拟机",
             "retryChecks": "重试检查",
             "title": "正在构建虚拟机"
+          },
+          "draft": {
+            "agent": {
+              "mode": {
+                "meta": {
+                  "39c155af74": "从父工作区拉出独立方案，完成后审查并合并",
+                  "882ca8456d": "独立子工作区",
+                  "a47a561ebb": "把新智能体加入选定的已有工作区",
+                  "ecacbe00d8": "加入任务协作",
+                  "d552058cf1": "先写需求草稿，首次发送时创建文件夹工作区",
+                  "7661dd6823": "先写需求草稿，首次发送时创建新分支和工作树",
+                  "f5622d17b9": "开始独立任务",
+                  "e0311dc3b4": "在当前工作区开新会话，共用当前目录内容",
+                  "cb91c57e43": "在当前工作区开新会话，共用代码和分支",
+                  "d8dd0baf93": "继续当前任务"
+                }
+              }
+            }
           }
         }
       },
@@ -6499,6 +6477,25 @@
           "UsageDisplayToggle": {
             "showRemaining": "显示剩余用量",
             "showUsed": "显示已用用量"
+          },
+          "updates": {
+            "AgentCliUpdateCenterBody": {
+              "2e3c14e281": "设置中查看",
+              "bf3759c71a": "点击右上角可随时刷新",
+              "39ae6791b5": "上次检查 {{value0}}",
+              "da0e590bdd": "当前已安装的 Agent CLI 均为最新版本。",
+              "1ae45fd351": "最新",
+              "8f2d9b62a5": "正在检测本机已安装的 Claude / Codex / Antigravity 等 CLI 版本…",
+              "86605cd6a6": "已安装 · 最新版本",
+              "82b6752a6b": "可更新的 CLI",
+              "16b11dd16b": "重启更新",
+              "a27fc9f89a": "应用本体",
+              "2be051a035": "检查更新",
+              "4c6f353e60": "检查中…",
+              "f792bff3ed": "全部更新",
+              "a693f89572": "均已最新",
+              "319c6e9155": "{{value0}} 项可更新"
+            }
           }
         }
       },
@@ -6705,16 +6702,7 @@
           "rangeDays": "最近 {{days}} 天",
           "mixedFilters": "筛选范围不一致",
           "mixedFiltersDescription": "各提供商的范围或时间不同。选择相同的筛选条件后才能对比。",
-          "metricFilter": "用量指标",
-          "metricCost": "费用",
-          "metricTokens": "Token",
-          "apiEstimate": "按 API 价格估算",
-          "dailyTokensTitle": "每日 Token",
           "trendRecent90Days": "图表显示最近 90 天",
-          "newInput": "新增输入",
-          "outputTokens": "输出",
-          "modelColumn": "模型",
-          "inferredPricing": "推断价格",
           "sessionCount_other": "{{formatted}} 个会话"
         },
         "share": {
@@ -7958,7 +7946,6 @@
           "4d7b73658c": "重命名组",
           "79465e9034": "{{value0}} 的分组操作",
           "bfbedc547b": "工作树",
-          "bb85cd86ba": "为 {{value0}} 创建工作区",
           "bd37a57ac8": "为 {{value0}} 创建工作区",
           "b667b59632": "部分项目无法从 Tavro 中移除",
           "groupDeleteFailed": "删除分组失败",
@@ -10340,7 +10327,6 @@
           "7118953f14": "让代理控制本机应用",
           "475980f53d": "通过 Tavro 协调多个编码代理",
           "00c3a7950d": "编排",
-          "21f09426ea": "Tavro 可直接使用你现有的提供商登录，需要在账户间切换时再添加账户",
           "ec1ba547f7": "管理代理、默认项与命令",
           "8afa676615": "代理",
           "c7ad095d96": "正在加载设置...",
@@ -10366,7 +10352,6 @@
           "022effa46f": "远程 Tavro 服务器",
           "d09b9d8f00": "Git 和源代码控制",
           "3eac6fb97f": "开发工具",
-          "4198aae333": "AI 提供商账户",
           "3f3e11cb5d": "计算机控制",
           "084f34826d": "统计和使用情况",
           "c2bb9fc528": "浮动工作区",
@@ -16227,6 +16212,31 @@
                   "1ea9ba37aa": "在设置 -> Git -> 源代码管理 AI 中选择代理"
                 },
                 "completeMergeFailed": "无法完成合并"
+              },
+              "child": {
+                "merge": {
+                  "ChildWorktreeMergeBanner": {
+                    "3db1966c0e": "合并产生冲突，请在父工作区处理冲突",
+                    "dd754782a1": "已合并到父工作区 {{value0}}",
+                    "004efb6fb2": "合并回父工作区",
+                    "7e8dcc373a": "压缩合并",
+                    "238b35a5c8": "仅快进",
+                    "9ac8ba8703": "普通合并",
+                    "641058fd38": "暂无新提交",
+                    "b44fcaaac2": "领先 {{value0}} 个提交",
+                    "ccf8ac9f59": "目标父工作区：",
+                    "b21a85af1a": "要求父子工作树干净",
+                    "a55f88c57a": "要求验证测试通过",
+                    "09c238bed9": "仅在完成且全部门控通过时合并回父工作区",
+                    "d5e1429e49": "子工作区自动合并",
+                    "f504c8ee23": "自动合并规则",
+                    "3b3653540a": "自动合并已开",
+                    "9d69ed25fc": "刷新合并预检",
+                    "d05678459c": "已完成",
+                    "8fe82af53e": "待审查",
+                    "b4bbcfb55f": "子工作区审查"
+                  }
+                }
               }
             }
           },
@@ -20165,6 +20175,80 @@
               "action": "退出登录"
             }
           }
+        },
+        "tools": {
+          "ImageStudioLightbox": {
+            "66e8ddc57b": "下载",
+            "7e7bf256a5": "作参考图",
+            "98673d6f73": "已添加到参考图",
+            "da325a1767": "复制",
+            "8429454df5": "已复制图片到剪贴板"
+          },
+          "ImageStudioResults": {
+            "c2ecc6dd02": "执行记录（{{value0}} 次调用）",
+            "224e0488a8": "正在生成图片，请稍候…",
+            "2748e26ad9": "已进入队列，等待前一批次完成…",
+            "57d6e4e522": "删除此批次",
+            "5d95a75032": "停止",
+            "79f3d588db": "复用提示词",
+            "1b0ff88e04": "参考图 ×{{value0}}",
+            "0501b9d24a": "高清",
+            "51459413b8": "正在停止…",
+            "7a83e8158a": "下载图片",
+            "0c2b60a798": "在访达中显示",
+            "865c1b8adc": "作为参考图继续微调",
+            "50896be291": "复制图片",
+            "5049a70b56": "放大查看",
+            "5d082728d6": "正在加载图片…",
+            "8d7d0e2ac8": "已添加到参考图",
+            "74fc009369": "已复制图片到剪贴板"
+          },
+          "ImageApiSettings": {
+            "dac8da02e4": "对话多模态出图（/chat/completions）",
+            "3b648ec932": "Gemini Imagen（predict）",
+            "a895f484ca": "Gemini 原生生图（generateContent / Nano Banana）",
+            "8b9c15efd1": "OpenAI 兼容接口（支持 b64_json 与 URL）",
+            "edd30804dd": "OpenAI GPT Image (/images/generations)"
+          },
+          "ImageStudioPage": {
+            "52533002a3": "支持 Codex 多账号、Antigravity 多账号、所有已配置 API 渠道及自定义接口；支持拖拽或粘贴参考图、多批次后台排队。",
+            "53f69c42aa": "开始你的图片创作",
+            "bad8522ba0": "最多添加 {{value0}} 张参考图",
+            "473a6753d8": "已填入提示词与参数",
+            "d8f1dd9a26": "新建创作",
+            "57114d85c8": "队列运行中",
+            "5f9b5124af": "生图工作台",
+            "275fef142c": "返回",
+            "5aae71d31b": "已删除该生图批次"
+          },
+          "ImageStudioComposer": {
+            "f7afeae658": "生成",
+            "2a8ba9c483": "加入队列",
+            "b6a94357f7": "提交中…",
+            "ed0e0f40a8": "限额自动轮换",
+            "03becce29f": "标准画质",
+            "15a8295ef3": "高清 HD",
+            "bb9c8a2706": "默认模型",
+            "e9db15bb9c": "上传参考图（最多 4 张）",
+            "58e65ba7f1": "描述你想生成的画面（支持拖拽或 Cmd+V 粘贴参考图，Cmd+Enter 立即加入队列）…"
+          },
+          "ImageStudioHistorySidebar": {
+            "0d5c5f21fc": "暂无生图记录",
+            "d3a60e1b4e": "没有匹配的历史记录",
+            "e77d18bbb4": "搜索历史提示词…",
+            "4fe384565c": "删除批次"
+          },
+          "ImageStudioSourcePicker": {
+            "3b3d3faada": "管理 Tavro 账号…",
+            "60d52a9de6": "刷新账号与渠道列表",
+            "2ad1c1403f": "添加自定义生图 API…",
+            "ac305d7ab8": "编辑 {{value0}}",
+            "dc496cbf3e": "暂无可用本机 Codex 账号。",
+            "920107896a": "正在检测账号状态…",
+            "9be4bb9e7d": "没有匹配的生图来源。",
+            "bdb7337396": "搜索账号、已配置渠道或自定义 API…",
+            "10cda37582": "选择生图来源"
+          }
         }
       },
       "linear-issue-attribute-filter-dropdowns": {
@@ -20438,6 +20522,39 @@
             "failed": "无法启动聊天",
             "unknown": "无法确认聊天连接",
             "retry": "重试"
+          },
+          "composer": {
+            "controls": {
+              "ClaudeLeakProtectionChip": {
+                "656471851f": "网络设置",
+                "269c712219": "局域网 Kernex 自动直连",
+                "74cf266bd6": "复制修复命令",
+                "4eb4621e14": "全局严格模式切换后需重启 Tavro 以更新 Chromium 进程级 DNS／QUIC 参数。",
+                "4d41381170": "重新体检",
+                "99b5b38be7": "两档都让 Claude 走代理；需要彻底直连请到 设置 → 高级 → 网络。",
+                "22236460a6": "未检测到可用上游代理（已阻断直连）",
+                "8d6ef063f3": "上游代理：{{value0}}",
+                "adeb7ce41c": "Claude 防泄漏保护",
+                "bc571fbc96": "已恢复 Claude 代理：直连会让需要代理的来源连不上"
+              },
+              "DshPurgeChip": {
+                "6c1fe82f71": "查看详细日志",
+                "bb05ebd8f2": "查看详细日志（{{value0}} 项）",
+                "ec2d65457d": "收起详细路径",
+                "9d6ab45576": "检测插件",
+                "c8960d95c3": "失败",
+                "4419d50b00": "正常"
+              }
+            }
+          },
+          "session": {
+            "options": {
+              "controls": {
+                "NativeChatSessionOptionPickers": {
+                  "6d8f2314d7": "Model"
+                }
+              }
+            }
           }
         }
       },
@@ -21479,49 +21596,6 @@
           }
         }
       },
-      "stop": "停止代理",
-      "composerMascot": {
-        "ariaLabel": "与智能体像素伙伴互动",
-        "pokeHint": "戳我打个招呼",
-        "listeningHint": "我在听…",
-        "workingHint": "正在认真思考…",
-        "codex": {
-          "0": "白龙待命，今天攻克哪个难题？",
-          "1": "粘贴报错堆栈，我来顺藤摸瓜",
-          "2": "输入 @ 可以直接引用文件哦",
-          "3": "再戳我，我就多给你补两组单测！"
-        },
-        "claude": {
-          "0": "赤狐在线，随时陪你梳理架构",
-          "1": "需要代码审查或重构？交给我",
-          "2": "试试输入 / 调起常用快捷命令",
-          "3": "摸头收到！状态已充满电"
-        },
-        "gemini": {
-          "0": "星灵已点亮，想法尽管抛过来",
-          "1": "拖入截图也能帮你看界面细节哦",
-          "2": "跨文件推理可是我的拿手好戏",
-          "3": "星光充能完成，准备出发！"
-        },
-        "deepseek": {
-          "0": "蓝鲸浮出水面，深度推理就绪",
-          "1": "复杂算法或疑难 Bug，尽管交给我",
-          "2": "深呼吸，我们一步步拆解问题",
-          "3": "喷个小水花，今天也要高效写码！"
-        },
-        "copilot": {
-          "0": "领航员就位，随时起飞",
-          "1": "输入 @ 引用文件，/ 调起命令",
-          "2": "有任何卡壳的地方都可以问我",
-          "3": "收到互动！能量满格"
-        },
-        "prism": {
-          "0": "棱镜伙伴待命，开始新对话吧",
-          "1": "输入 @ 引用文件，/ 调起命令",
-          "2": "日志、代码或截图都可以直接丢给我",
-          "3": "收到互动！能量已充满"
-        }
-      },
       "copyMessage": {
         "copied": "已复制",
         "copy": "复制消息"
@@ -21575,13 +21649,11 @@
         "title": "问题",
         "previous": "上一个问题",
         "nextQuestion": "下一个问题",
-        "back": "返回",
         "skipAndSubmit": "跳过并提交",
         "replyBelow": "直接在下方输入框回复",
         "awaitingReply": "Agent 在等你回复",
         "stepLabel": "{{value0}}，第 {{value1}} 个，共 {{value2}} 个：{{value3}}",
         "acceptRecommended": "一键采纳推荐",
-        "noteLabel": "附言",
         "notePlaceholder": "可选：给已选方案补充一句说明…",
         "noteAttached": "已选方案 + 补充说明",
         "preview": "预览",
@@ -21663,20 +21735,10 @@
       "launchPromptNotDelivered": "未送达 — 请检查终端",
       "taskList": {
         "title": "任务",
-        "working": "处理中…",
-        "collapse": "收起任务列表",
         "completed": "已完成",
         "inProgress": "进行中",
         "pending": "待处理",
         "empty": "暂无任务",
-        "added": "已添加 {{task}}",
-        "removed": "已移除 {{task}}",
-        "started": "已开始 {{task}}",
-        "finished": "已完成 {{task}}",
-        "reset": "已标记为待处理：{{task}}",
-        "updated": "已更新 {{task}}",
-        "unchanged": "任务未变更",
-        "showAll": "完整任务列表",
         "progress_other": "已完成 {{completed}}/{{count}} 项任务",
         "progress": "已完成 {{completed}} / {{total}} 个任务"
       },
@@ -22249,17 +22311,11 @@
         "automatic": "恢复后自动继续",
         "manual": "手动继续",
         "continueExplanation": "检查额度并从任务暂停处继续。",
-        "waiting": "确认额度恢复后自动继续，可随时切回手动。",
-        "manualHint": "任务保持暂停，恢复后可手动继续，或先切换 API / 模型。",
         "reserveTitle": "{{agent}} 额度不足 1%，已暂停",
         "reserveSessionTitle": "{{agent}} 5 小时额度不足 1%，已暂停",
         "reserveWeeklyTitle": "{{agent}} 每周额度不足 1%，已暂停",
-        "reserveExpectedReset": "额度保护触发 · 预计 {{time}} 重置",
-        "reserveTriggerReason": "额度保护触发 · 避免耗尽剩余额度",
-        "switchModel": "切换 API 或模型",
         "pausedTitle": "额度不足，任务已暂停",
-        "expectedReset": "预计 {{time}} 重置",
-        "confirmRecovery": "继续前需要确认可用额度"
+        "expectedReset": "预计 {{time}} 重置"
       },
       "usageLimitAutoContinue": {
         "changeFailed": "无法更改自动继续设置，请重试。",
@@ -22830,7 +22886,6 @@
         "orcasAgy": "Tavro 自带的 agy",
         "orcasAgyVersion": "Tavro 自带的 agy · v{{version}}",
         "runsOn": "运行于：{{program}}",
-        "keepsOwnLogin": "此聊天沿用 agy 自带的 Google 登录，新聊天将使用 {{method}}",
         "apiKeyEnvironment": "来自你的环境变量",
         "foundGcloud": "你的 gcloud 登录也可以使用",
         "foundKey": "你的 Gemini API 密钥也可以使用",
@@ -24902,8 +24957,6 @@
       "all": "全部",
       "unread": "未读",
       "active": "进行中",
-      "activeAndReview": "进行中 / 待审",
-      "emptyTitle": "暂无进行中或待审查的任务",
       "emptyUnread": "暂无未读会话",
       "emptyActive": "暂无进行中或待审批的任务",
       "showAll": "查看全部项目"
@@ -24923,7 +24976,6 @@
       "newIndependentTaskDesc": "首次发送时再创建分支和工作树",
       "currentWorkspaceChat": "在当前工作区开新会话",
       "currentWorkspaceChatDesc": "共用当前目录和分支继续讨论",
-      "reviewReady": "待审",
       "childBranchTag": "子工作区"
     },
     "worktreeCardsUpdateNotice": {
@@ -25123,13 +25175,6 @@
       "unreadTab": "未读标签页"
     },
     "sessionStatus": {
-      "working": "进行中",
-      "monitoring": "监控中",
-      "confirm": "待确认",
-      "input": "待输入",
-      "done": "已完成",
-      "failed": "失败",
-      "unconfirmed": "待核实",
       "unread": "未读",
       "draft": "草稿"
     }
@@ -31908,7 +31953,6 @@
     "failedDescription": "Tavro 在 <strong>{{host}}</strong> 上运行了 <code>{{command}}</code>，以将你的 {{product}} 从 <strong>{{installedVersion}}</strong> 更新到 <strong>{{latestVersion}}</strong>，但运行失败",
     "failedDescriptionNoCommand": "Tavro 无法更新你在 <strong>{{host}}</strong> 上的 {{product}}",
     "cardLabel": "智能体 CLI 更新",
-    "cardLater": "稍后",
     "copied": "已复制",
     "hideList": "收起列表",
     "manualSection": "需手动更新",
@@ -31919,7 +31963,11 @@
     "toastFailedCount_other": "{{count}} 个更新失败",
     "toastRetry": "重试 {{failed}} 个",
     "toastUpdate": "更新 {{total}} 个",
-    "toastUpdating_other": "正在更新第 {{current}} 个，共 {{count}} 个 CLI"
+    "toastUpdating_other": "正在更新第 {{current}} 个，共 {{count}} 个 CLI",
+    "stageChecking": "检查中",
+    "stageDownloading": "下载中",
+    "stageVerifying": "校验中",
+    "stageInstalling": "安装中"
   },
   "backgroundWorkerPaused": {
     "title": "部分后台任务因反复崩溃已暂停",
@@ -32010,6 +32058,26 @@
     }
   },
   "statusBar": {
+    "quotaPopover": {
+      "overview": "总览",
+      "modelPools": "额度模型池",
+      "quota": "额度",
+      "remaining": "剩余",
+      "remainingPercent": "剩余 {{percent}}%",
+      "lowQuota": "低额度",
+      "exhausted": "已耗尽",
+      "resetUnknown": "重置时间未知",
+      "account": "账号",
+      "currentAccount": "当前使用",
+      "viewingAccount": "仅查看此账号",
+      "switching": "正在切换…",
+      "availableAccounts": "{{count}} 个可用",
+      "close": "关闭额度面板",
+      "allLoggedInAccounts": "已登录账号",
+      "windowPairShort": "5h / 7d",
+      "fiveHourShort": "5h",
+      "weeklyShort": "7d"
+    },
     "usage": {
       "alternateAccountsTooltip": "另有 {{count}} 个账号可用（最高剩余 {{percent}}%），点击切换",
       "alternateAccountsHint": "当前账号已用完，另有 {{count}} 个账号可用（最高 {{percent}}%）",
@@ -32022,11 +32090,9 @@
     "environmentCheck": {
       "title": "环境检测",
       "description": "检测代理 IP 所在地、电脑定位服务、时区、电脑位置信息、系统语言与匿名 AI 接口连通性。",
-      "mainlandChina": "中国大陆",
       "unavailableValue": "无法获取",
       "recheck": "重新检测",
       "checking": "正在检测本机环境…",
-      "checkingStep": "正在检测 {{current}}/{{total}} · {{item}}…",
       "routeManual": "手动代理 {{address}}",
       "routeSystem": "系统代理 {{address}}",
       "routeLocal": "本机代理 {{address}}",
@@ -32054,7 +32120,6 @@
         "aiRegionBlocked": "部分 AI 接口限制当前代理 IP 所在地区访问。",
         "aiUnreachable": "当前网络线路无法连通部分 AI 接口。",
         "aiDnsLeak": "AI 接口访问存在 DNS 泄漏：DNS 解析地区与代理 IP 地区不一致。",
-        "aiDnsLeakMainland": "AI 接口访问存在 DNS 泄漏：DNS 解析从中国大陆发出，请先修复代理的 DNS 设置后再使用 AI 服务。",
         "mismatch": "与代理 IP 所在地不一致。",
         "dnsMismatch": "DNS 出口地区与代理 IP 地区不一致，请将 DNS 与代理统一到同一地区节点。",
         "rotatingIp": "连续连接出现了不同的出口 IP。轮换或负载均衡代理会增加 AI 账号风控风险。",
@@ -32063,33 +32128,15 @@
         "frequentIpChange": "近期出口 IP 变动较为频繁，建议固定到单一静态节点以保持 AI 稳定访问。"
       },
       "badge": {
-        "checking": "检测中…",
         "mainlandChina": "中国大陆告警",
-        "noProxy": "未连接代理",
-        "regionBlocked": "地区受限",
-        "datacenterIp": "机房 IP",
-        "clockSkew": "时钟偏差",
-        "externalDesktop": "外部客户端",
-        "aiConnectedCount": "已连通 {{passed}}/{{total}}",
         "mismatch": "不一致",
         "unavailable": "无法获取",
-        "enabled": "已开启",
-        "disabled": "已关闭",
-        "normal": "正常",
-        "matched": "一致",
-        "dnsMismatch": "DNS 不一致",
-        "dnsLeak": "DNS 泄漏",
-        "noDnsLeak": "无泄漏"
+        "normal": "正常"
       },
       "aiStatus": {
         "reachable": "正常",
         "regionBlocked": "地区受限",
         "unreachable": "不可达"
-      },
-      "dnsMode": {
-        "muyuDoh": "Muyu 安全 DNS",
-        "proxyApp": "代理软件 DNS",
-        "direct": "本地网络 DNS"
       },
       "state": {
         "enabled": "本机已开启定位服务",
@@ -32097,8 +32144,7 @@
       },
       "detail": {
         "compare": "本机：{{local}} · 代理 IP：{{ip}}",
-        "aiAnonymous": "匿名连通性探测 · 不携带任何用户凭证或账号信息",
-        "aiDnsObserved": "{{base}} · DNS：{{dns}}"
+        "aiAnonymous": "匿名连通性探测 · 不携带任何用户凭证或账号信息"
       },
       "summary": {
         "mainlandChinaTitle": "检测到中国大陆信息",

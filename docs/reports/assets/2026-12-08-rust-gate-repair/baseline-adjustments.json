@@ -1,0 +1,463 @@
+{
+  "config/main-sync-fs-baseline.txt": {
+    "before_total": 1963,
+    "after_total": 1977,
+    "removed": 24,
+    "reviewed_startup_additions": 38,
+    "changes": [
+      {
+        "path": "src/main/claude/configuration/claude-global-config.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/codex/configuration/settings/config-settings-promotion-write-target.ts",
+        "before": 3,
+        "after": 0
+      },
+      {
+        "path": "src/main/network/managed/network-settings-store.ts",
+        "before": 0,
+        "after": 4
+      },
+      {
+        "path": "src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts",
+        "before": 0,
+        "after": 5
+      },
+      {
+        "path": "src/main/providers/shell-launch/windows/windows-interactive-login-spawn.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/runtime/rpc/server/runtime-metadata.ts",
+        "before": 3,
+        "after": 2
+      },
+      {
+        "path": "src/main/startup/network-compatibility/http1-compatibility-profile-state.ts",
+        "before": 5,
+        "after": 11
+      },
+      {
+        "path": "src/main/startup/profile-startup/ready-app-identity.ts",
+        "before": 0,
+        "after": 1
+      },
+      {
+        "path": "src/main/tavro-profiles/storage/profile-legacy-state-import.ts",
+        "before": 5,
+        "after": 0
+      },
+      {
+        "path": "src/main/workspace-hooks/hooks.ts",
+        "before": 3,
+        "after": 0
+      },
+      {
+        "path": "src/main/workspace-hooks/issue-command-file.ts",
+        "before": 10,
+        "after": 0
+      },
+      {
+        "path": "src/shared/product/migrate-product-data-directory.ts",
+        "before": 0,
+        "after": 22
+      }
+    ]
+  },
+  "config/main-blocking-helper-baseline.txt": {
+    "before_total": 5854,
+    "after_total": 5770,
+    "removed": 118,
+    "reviewed_startup_additions": 34,
+    "changes": [
+      {
+        "path": "src/main/agent-hooks/installation/scripts/managed-hook-script-refresh.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/automations/launch/automation-run-setup-skip.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/automations/runtime-automation-service.ts",
+        "before": 2,
+        "after": 0
+      },
+      {
+        "path": "src/main/claude-accounts/sign-in/claude-command-process.ts",
+        "before": 7,
+        "after": 6
+      },
+      {
+        "path": "src/main/claude-usage/store.ts",
+        "before": 2,
+        "after": 0
+      },
+      {
+        "path": "src/main/claude/configuration/claude-in-chrome-default.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/claude/configuration/claude-rejected-api-key.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/claude/structured/launch/claude-structured-launch-resolution.ts",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "src/main/codex-accounts/login/codex-login-session.ts",
+        "before": 10,
+        "after": 6
+      },
+      {
+        "path": "src/main/codex-cli/command.ts",
+        "before": 10,
+        "after": 9
+      },
+      {
+        "path": "src/main/codex-usage/codex-usage-provider.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/codex-usage/store.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/codex/trust/hooks/codex-hook-hash-lookup.ts",
+        "before": 14,
+        "after": 13
+      },
+      {
+        "path": "src/main/crash-reporting/reports/crash-report-store.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/git/worktrees/content-paths/worktree-shared-directories.ts",
+        "before": 3,
+        "after": 0
+      },
+      {
+        "path": "src/main/ipc/ephemeral-vm/ephemeral-vm-recipe-context.ts",
+        "before": 6,
+        "after": 1
+      },
+      {
+        "path": "src/main/ipc/ephemeral-vm/ephemeral-vm.ts",
+        "before": 11,
+        "after": 7
+      },
+      {
+        "path": "src/main/ipc/filesystem/source-control/filesystem-git-index-handlers.ts",
+        "before": 8,
+        "after": 7
+      },
+      {
+        "path": "src/main/ipc/filesystem/source-control/filesystem-git-status-handlers.ts",
+        "before": 6,
+        "after": 5
+      },
+      {
+        "path": "src/main/ipc/hooks/register-worktree-hook-file-handlers.ts",
+        "before": 2,
+        "after": 0
+      },
+      {
+        "path": "src/main/ipc/source-control/hosted-review.ts",
+        "before": 5,
+        "after": 3
+      },
+      {
+        "path": "src/main/ipc/workspace-cleanup/workspace-cleanup-git-evidence.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/ipc/worktrees.ts",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "src/main/ipc/worktrees/create/register-worktree-create-handlers.ts",
+        "before": 3,
+        "after": 2
+      },
+      {
+        "path": "src/main/ipc/worktrees/removal/execute-worktree-removal.ts",
+        "before": 2,
+        "after": 0
+      },
+      {
+        "path": "src/main/ipc/worktrees/removal/register-worktree-removal-handlers.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/ipc/worktrees/removal/remove-folder-workspace.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/ipc/worktrees/removal/remove-registered-local-worktree.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/ipc/worktrees/worktree-remote.ts",
+        "before": 6,
+        "after": 3
+      },
+      {
+        "path": "src/main/muse-usage/muse-usage-provider.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/muse-usage/store.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/native-chat/agent-session-journal/history-import/journal-legacy-import.ts",
+        "before": 3,
+        "after": 0
+      },
+      {
+        "path": "src/main/native-chat/agent-session-wire/acquisition/imported-agent-session-fork-tip.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/native-chat/agent-session-wire/acquisition/structured-agent-session-adopted-import.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/opencode-usage/opencode-usage-provider.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/opencode-usage/store.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts",
+        "before": 0,
+        "after": 8
+      },
+      {
+        "path": "src/main/persistence/profile-state/offline-access/profile-state-active-location.ts",
+        "before": 0,
+        "after": 2
+      },
+      {
+        "path": "src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts",
+        "before": 36,
+        "after": 40
+      },
+      {
+        "path": "src/main/persistence/profile-state/startup/profile-state-startup-recovery-dialog.ts",
+        "before": 3,
+        "after": 4
+      },
+      {
+        "path": "src/main/providers/shell-launch/windows/windows-interactive-login-spawn.ts",
+        "before": 4,
+        "after": 0
+      },
+      {
+        "path": "src/main/runtime/integrations/git/runtime-git-command-target.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/runtime/repositories/folder-workspace-deletion.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/runtime/repositories/runtime-repository-hooks-commands.ts",
+        "before": 3,
+        "after": 0
+      },
+      {
+        "path": "src/main/runtime/repositories/runtime-repository-issue-command.ts",
+        "before": 2,
+        "after": 0
+      },
+      {
+        "path": "src/main/runtime/rpc/methods/workspaces/worktree.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/runtime/rpc/server/runtime-metadata.ts",
+        "before": 3,
+        "after": 2
+      },
+      {
+        "path": "src/main/runtime/workspaces/archive/runtime-workspace-archive.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/runtime/workspaces/creation/created-worktree-approved-setup.ts",
+        "before": 3,
+        "after": 2
+      },
+      {
+        "path": "src/main/runtime/workspaces/creation/runtime-folder-worktree-setup.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/runtime/workspaces/creation/runtime-group-folder-setup.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/runtime/workspaces/creation/runtime-local-worktree-create.ts",
+        "before": 2,
+        "after": 0
+      },
+      {
+        "path": "src/main/runtime/workspaces/creation/runtime-local-worktree-materialization.ts",
+        "before": 1,
+        "after": 0
+      },
+      {
+        "path": "src/main/runtime/workspaces/creation/runtime-local-worktree-setup.ts",
+        "before": 4,
+        "after": 2
+      },
+      {
+        "path": "src/main/runtime/workspaces/creation/workspace-creation.ts",
+        "before": 2,
+        "after": 0
+      },
+      {
+        "path": "src/main/runtime/workspaces/removal/runtime-registered-local-worktree-removal.ts",
+        "before": 4,
+        "after": 0
+      },
+      {
+        "path": "src/main/runtime/workspaces/removal/workspace-registration-removal.ts",
+        "before": 2,
+        "after": 0
+      },
+      {
+        "path": "src/main/runtime/workspaces/removal/workspace-removal.ts",
+        "before": 2,
+        "after": 0
+      },
+      {
+        "path": "src/main/startup/main-process-preflight.ts",
+        "before": 25,
+        "after": 27
+      },
+      {
+        "path": "src/main/startup/network-compatibility/http1-compatibility-profile-state.ts",
+        "before": 9,
+        "after": 15
+      },
+      {
+        "path": "src/main/startup/profile-startup/migrate-legacy-user-data-directory.ts",
+        "before": 0,
+        "after": 1
+      },
+      {
+        "path": "src/main/startup/profile-startup/ready-app-identity.ts",
+        "before": 0,
+        "after": 1
+      },
+      {
+        "path": "src/main/startup/windows-startup/windows-user-data-acl.ts",
+        "before": 6,
+        "after": 5
+      },
+      {
+        "path": "src/main/tavro-profiles/cloud-auth/profile-cloud-dev-service.ts",
+        "before": 11,
+        "after": 9
+      },
+      {
+        "path": "src/main/tavro-profiles/cloud-session/profile-cloud-session-owner.ts",
+        "before": 21,
+        "after": 19
+      },
+      {
+        "path": "src/main/tavro-profiles/profile-index-store.ts",
+        "before": 21,
+        "after": 20
+      },
+      {
+        "path": "src/main/tavro-profiles/storage/profile-legacy-state-import.ts",
+        "before": 3,
+        "after": 0
+      },
+      {
+        "path": "src/main/tavrod/browser-providers/electron/electron-serve-browser-process.ts",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "src/main/tavrod/instance-lock/tavrod-stale-lock-reclaim.ts",
+        "before": 14,
+        "after": 13
+      },
+      {
+        "path": "src/main/windows/windows-directory-acl.ts",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "src/main/workspace-hooks/hooks.ts",
+        "before": 5,
+        "after": 2
+      },
+      {
+        "path": "src/main/workspace-hooks/issue-command-file.ts",
+        "before": 5,
+        "after": 0
+      },
+      {
+        "path": "src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts",
+        "before": 4,
+        "after": 0
+      },
+      {
+        "path": "src/main/workspaces/cleanup/workspace-cleanup-runner.ts",
+        "before": 2,
+        "after": 0
+      },
+      {
+        "path": "src/main/workspaces/removal/folder-workspace-archive-hook.ts",
+        "before": 2,
+        "after": 0
+      },
+      {
+        "path": "src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts",
+        "before": 8,
+        "after": 7
+      },
+      {
+        "path": "src/shared/product/migrate-product-data-directory.ts",
+        "before": 0,
+        "after": 9
+      }
+    ]
+  }
+}

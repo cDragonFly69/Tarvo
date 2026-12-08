@@ -1,0 +1,84 @@
+[
+  {
+    "scenario": "messages-only",
+    "baseline": {
+      "samples": 8,
+      "medianMs": 872.2,
+      "p95Ms": 984.7,
+      "minMs": 838.4,
+      "maxMs": 984.7,
+      "parentPeakRssBytes": {
+        "median": 319422464,
+        "min": 318717952,
+        "max": 320815104
+      }
+    },
+    "current": {
+      "samples": 8,
+      "medianMs": 605.8,
+      "p95Ms": 638.3,
+      "minMs": 596.1,
+      "maxMs": 638.3,
+      "parentPeakRssBytes": {
+        "median": 314023936,
+        "min": 313786368,
+        "max": 314327040
+      }
+    }
+  },
+  {
+    "scenario": "totals-and-messages",
+    "baseline": {
+      "samples": 8,
+      "medianMs": 1037.8,
+      "p95Ms": 1070.8,
+      "minMs": 1007.8,
+      "maxMs": 1070.8,
+      "parentPeakRssBytes": {
+        "median": 379658240,
+        "min": 371671040,
+        "max": 431734784
+      }
+    },
+    "current": {
+      "samples": 8,
+      "medianMs": 638.3,
+      "p95Ms": 661.7,
+      "minMs": 629.7,
+      "maxMs": 661.7,
+      "parentPeakRssBytes": {
+        "median": 312909824,
+        "min": 312737792,
+        "max": 313049088
+      }
+    }
+  },
+  {
+    "scenario": "transcript-text",
+    "baseline": {
+      "samples": 8,
+      "medianMs": 2081.2,
+      "p95Ms": 2467.9,
+      "minMs": 2008.3,
+      "maxMs": 2467.9,
+      "parentPeakRssBytes": {
+        "median": 322142208,
+        "min": 321912832,
+        "max": 322797568
+      }
+    },
+    "current": {
+      "samples": 8,
+      "medianMs": 1671.2,
+      "p95Ms": 1719,
+      "minMs": 1571.7,
+      "maxMs": 1719,
+      "parentPeakRssBytes": {
+        "median": 314146816,
+        "min": 313999360,
+        "max": 314523648
+      }
+    }
+  }
+]
+Saved /Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-opencode-rust-sqlite/benchmark-verified.json

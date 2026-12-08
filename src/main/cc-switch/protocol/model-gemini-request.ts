@@ -7,47 +7,7 @@ import {
   type ModelRequest
 } from './model-protocol-types'
 import { modelToolDescription } from './model-tools'
-
-const UNSUPPORTED_SCHEMA_KEYS = new Set([
-  '$schema',
-  '$id',
-  '$defs',
-  'definitions',
-  'additionalProperties',
-  'default',
-  'title',
-  'examples',
-  'const'
-])
-
-function sanitizeGeminiSchema(value: unknown, depth = 0): unknown {
-  if (depth > 32 || value === null || typeof value !== 'object') {
-    return value
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => sanitizeGeminiSchema(item, depth + 1))
-  }
-  const source = value as JsonObject
-  const result: JsonObject = {}
-  for (const [key, entry] of Object.entries(source)) {
-    if (UNSUPPORTED_SCHEMA_KEYS.has(key) || entry === undefined) {
-      continue
-    }
-    if (key === 'type' && Array.isArray(entry)) {
-      const types = entry.filter((item): item is string => typeof item === 'string')
-      const nonNull = types.filter((item) => item !== 'null')
-      if (nonNull.length > 0) {
-        result.type = nonNull[0]
-      }
-      if (types.includes('null')) {
-        result.nullable = true
-      }
-      continue
-    }
-    result[key] = sanitizeGeminiSchema(entry, depth + 1)
-  }
-  return result
-}
+import { sanitizeGeminiSchema } from './model-gemini-schema'
 
 function geminiPart(part: ModelContent): JsonObject {
   if (part.type === 'text') {

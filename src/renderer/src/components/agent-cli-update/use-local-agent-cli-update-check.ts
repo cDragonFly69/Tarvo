@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useAppStore } from '@/store/index'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 
 const LOCAL_TARGET = { kind: 'local' } as const
 // Defer background CLI update probes past initial launch so they do not spike startup memory/CPU.
@@ -10,15 +11,19 @@ const PERIODIC_CHECK_INTERVAL_MS = 60 * 60_000
 export function useLocalAgentCliUpdateCheck(): void {
   const checkAgentCliUpdates = useAppStore((s) => s.checkAgentCliUpdates)
   useEffect(() => {
+    let stop: (() => void) | undefined
     const timer = window.setTimeout(() => {
-      void checkAgentCliUpdates(LOCAL_TARGET)
+      stop = installWindowVisibilityInterval({
+        run: () => {
+          void checkAgentCliUpdates(LOCAL_TARGET)
+        },
+        intervalMs: PERIODIC_CHECK_INTERVAL_MS,
+        slowWhileUnfocused: true
+      })
     }, STARTUP_CHECK_DELAY_MS)
-    const interval = window.setInterval(() => {
-      void checkAgentCliUpdates(LOCAL_TARGET)
-    }, PERIODIC_CHECK_INTERVAL_MS)
     return () => {
       window.clearTimeout(timer)
-      window.clearInterval(interval)
+      stop?.()
     }
   }, [checkAgentCliUpdates])
 }

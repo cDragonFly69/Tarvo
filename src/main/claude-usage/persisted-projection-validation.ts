@@ -1,17 +1,8 @@
-import type {
-  ClaudeUsageDailyAggregate,
-  ClaudeUsagePersistedFile,
-  ClaudeUsagePersistedState,
-  ClaudeUsageSession
-} from './types'
+import type { ClaudeUsagePersistedFile, ClaudeUsagePersistedState } from './types'
 import { iterateClaudeUsageResumeProjection } from './transcript-resume-projection'
 import { decodeClaudeUsagePersistedFile } from './persisted-token-columns'
 import { yieldToEventLoop } from '../../shared/concurrency/event-loop-yield'
-import {
-  finalizeClaudeSessions,
-  mergeClaudeDailyAggregates,
-  mergeClaudeSessions
-} from './usage-aggregation'
+import { mergeClaudeUsageFiles } from './usage-aggregation'
 
 export type ClaudeUsageValidatedSources = {
   processedFiles: ClaudeUsagePersistedFile[]
@@ -133,65 +124,26 @@ export function normalizeClaudeUsageSourceFiles(
   }
 }
 
-function* validateSavedProjections(
-  state: ClaudeUsagePersistedState
-): Generator<void, ClaudeUsagePersistedState> {
-  if (!requiresValidation(state)) {
-    return state
-  }
-  const { processedFiles, invalidated } = yield* iterateClaudeUsageSourceValidation(
-    state.processedFiles
-  )
-  if (invalidated) {
-    return invalidateSavedProjections(state, processedFiles)
-  }
-  const sessions = new Map<string, ClaudeUsageSession>()
-  const daily = new Map<string, ClaudeUsageDailyAggregate>()
-  for (const [index, file] of processedFiles.entries()) {
-    mergeClaudeSessions(sessions, file.sessions)
-    mergeClaudeDailyAggregates(daily, file.dailyAggregates)
-    if ((index + 1) % 4 === 0) {
-      yield
-    }
-  }
-  return {
-    ...state,
-    processedFiles,
-    sessions: finalizeClaudeSessions(sessions),
-    dailyAggregates: [...daily.values()].sort((a, b) =>
-      a.day === b.day ? a.projectLabel.localeCompare(b.projectLabel) : a.day.localeCompare(b.day)
-    ),
-    scanState: state.scanState
-  }
-}
-
-export function validatePersistedClaudeUsageProjections(
-  state: ClaudeUsagePersistedState
-): ClaudeUsagePersistedState {
-  try {
-    const iterator = validateSavedProjections(state)
-    while (true) {
-      const next = iterator.next()
-      if (next.done) {
-        return next.value
-      }
-    }
-  } catch {
-    // Malformed cache records must not reset the user's tracking preference.
-    return invalidateSavedProjections(state, [])
-  }
-}
-
 async function initializeSavedProjections(
   state: ClaudeUsagePersistedState
 ): Promise<ClaudeUsagePersistedState> {
   await yieldToEventLoop()
   try {
-    const iterator = validateSavedProjections(state)
+    const iterator = iterateClaudeUsageSourceValidation(state.processedFiles)
     while (true) {
       const next = iterator.next()
       if (next.done) {
-        return next.value
+        const { processedFiles, invalidated } = next.value
+        if (invalidated) {
+          return invalidateSavedProjections(state, processedFiles)
+        }
+        try {
+          return { ...state, processedFiles, ...(await mergeClaudeUsageFiles(processedFiles)) }
+        } catch (error) {
+          const invalid = invalidateSavedProjections(state, processedFiles)
+          invalid.scanState.lastScanError = `Saved usage totals could not be rebuilt: ${error instanceof Error ? error.message : String(error)}`
+          return invalid
+        }
       }
       await yieldToEventLoop()
     }

@@ -1,0 +1,318 @@
+{
+  "startedAt": "2026-12-08T04:42:58.337Z",
+  "finishedAt": "2026-12-08T04:43:13.953Z",
+  "command": [
+    "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/node/bin/node",
+    "config/scripts/performance/rust-runtime/codex-raw-parser-benchmark.mjs",
+    "--events",
+    "100000",
+    "--pairs",
+    "4",
+    "--output",
+    "docs/reports/assets/2026-12-08-codex-rust-parser/benchmark-memchr.json"
+  ],
+  "count": 100000,
+  "pairs": 4,
+  "textBytes": 4096,
+  "measurement": "Pinned file read, raw decoding, claims, attribution, Rust aggregation, checkpoint validation and result decoding; Node parent RSS before hashing",
+  "excluded": "Rust child RSS, directory discovery, worker startup and Electron renderer; synthetic data only",
+  "node": "v24.22.3",
+  "platform": "darwin",
+  "arch": "arm64",
+  "cpu": "Apple M4 Max",
+  "loadStart": [4.35986328125, 5.607421875, 6.10498046875],
+  "loadEnd": [4.2734375, 5.52783203125, 6.0673828125],
+  "runtimeSha256": "a7f65e0687c4f215c6777f8735efb36381efe7470560d4e4aa5927798eaeefe1",
+  "scriptSha256": "2bed382cfbc27ab079ac62a77c24b2662969d62a10cb5f71a90fb282dcb3fa83",
+  "sourceHashes": {
+    "baseline": {
+      "src/main/codex-usage/codex-rollout-file-parse.ts": "df2fab2c3c815b650d64c97eb47e95de0ed43820ae50f67ac762d9a1be032329",
+      "src/main/usage/source-input/jsonl/jsonl-file-snapshot.ts": "b1b8869db92c08c762160acba7570aabff25879649cb6ffa3826912ee35deffe",
+      "src/main/codex-usage/codex-rollout-resume-state.ts": "cd52199af66769dadd074dab4939ccf214df4f24d1ee4a4a11ce9f5015489a51",
+      "src/main/usage/source-input/jsonl/jsonl-file-checkpoint.ts": "b7f307564989dabaf1dfda095a26c7bd9f0683e0efcabe79a010c7b58fa1a2d4",
+      "src/main/codex-usage/codex-usage-aggregation.ts": "99168a05810c33bfc70b31bd02ceced87f52c0db0feb96e83d20635126dfbe7d",
+      "src/main/usage/source-input/jsonl/jsonl-line-offsets.ts": "4ba9611f932450702d58b7face3f482cd161d2c5004b96698616adc5e9c743d5",
+      "src/main/codex-usage/codex-usage-event-attribution.ts": "c21281f82b8426be1d1bb10e5dbb6c63421f8815ff0cfcd42e5c4d78aa0bb13b",
+      "src/main/usage/rollups/rust-usage-aggregation.ts": "b75b2020334c6dd5fc422f0d18d31b15375508eac717ecf817a463560c4e7c38",
+      "src/main/codex-usage/codex-usage-record-parser.ts": "86ac8c9ddbbadab279c25be6ca1e5b8ef5e69eb3dc006ddfbd57885105ea4b41",
+      "src/main/usage/rollups/usage-event-aggregation.ts": "8e12cd8ff89ff4e737c629b1b8c5c271d936aece871411143e13d3545424e39b",
+      "src/main/usage/worktree-attribution/usage-event-attribution.ts": "4a28cb83a8d033242ea8ee186ddd87dc9d706c422d3de0cad7eded8bab1f067e",
+      "src/shared/text/trimmed-string.ts": "01a3dad7282dbc588a54dcdd4f7c8611068cc77c9acfbe50aa8a4b7e06866799",
+      "src/main/codex-usage/codex-usage-token-delta.ts": "3918efe3321ef2f266652adc7c61d8d9e174febf9c9a20a4d7050339c5c1ce9c",
+      "src/main/codex-usage/codex-model-pricing.ts": "eea4d744c25ef3fadcfef722eeb6f65bc3ad23fa9391e88f45f8f68dcfd55dd8",
+      "src/packages/process-host/dist/run-process.js": "32523fb17130fea97d570a45e0fe9d7be26feedc6f7bb1dc1bcb5eb7e4fc4dc0",
+      "src/main/usage/worktree-attribution/usage-path-comparison.ts": "07be51caa36e43962fac4cb66c1e0bfd4700f58aeb76eae32cc524fff88625d8",
+      "src/main/rust-runtime/rust-runtime-path.ts": "125a9aacffea1beb310bcae199a2afd77b5a453aedddded8b99d63c9590246dd",
+      "src/main/usage/reporting/range-query/usage-calendar-range.ts": "7586476c17c84b6e86d650ac3e0b2e479bc1a614bebbaf11106b7c642e229526",
+      "src/main/usage/rollups/usage-session-breakdown-index.ts": "51725b3480ed078506beeec3105bd95402836e10478bd681cdff95fed080f81d",
+      "src/main/usage/rollups/usage-daily-event-rollup.ts": "f03c2792388c0be7470750f55e392aa1521bc8ec26161a57dbb90f0a3091af25",
+      "src/main/usage/rollups/usage-rollup-merge.ts": "b21c9d1a860382fe74b591be5105ee7f32c5fe333d47c6b27e7a7c7b542ceab5",
+      "src/main/usage/rollups/retained-usage-event.ts": "9024379a6d330455082782639ec7f84ad1b0393fd60fa7b81114f6a34a75f990",
+      "src/main/usage/rollups/rust-usage-output.ts": "d2b5df208ae3e2d788f8ee681647da7909f8c1a077e000db98f0e8ab2f281eae",
+      "src/main/usage/rollups/usage-rollup-records.ts": "2475ee3591331a090371786885814c26c6b2246d88f67b05925c43d482a6dd18",
+      "src/main/usage/source-input/usage-record-coercion.ts": "8518ed31eee1baeb4a5dae78b7c55cd2438152792d5410bd8d3c4a2ce3672378",
+      "src/shared/app-lifecycle/app-environment.ts": "4c81f4b8dad990d14ac69988f88b3090e80457a1699eda436123c27dca42166b",
+      "src/packages/process-host/dist/spawn-process.js": "662b014dcfd638afe0a0624d18a5ce66e63ae362644103683adef88b02c6c1b3",
+      "src/packages/process-host/dist/posix-group-termination.js": "960fdf4277253a0da733dd6e8c97b35e1b9a3082cdcfd9576486745af465f844",
+      "src/packages/process-host/dist/bounded-output-sink.js": "3b6224971865ade59115c07ea10e309fe1148ea3968789dfd43d42d6dcda92fe",
+      "src/packages/process-host/dist/child-termination-reporter.js": "b30ee470e55c028df3f8288dab75ee874b9e438faaedcb3391c4fb5ce275e22d",
+      "src/packages/process-host/dist/process-spec.js": "28902623696b6f79b98f00414024177e872d997e1ff982b9f67ed0c7ec26699b",
+      "src/packages/process-host/dist/process-tree-termination.js": "1ed2144731a9e2581c68ce345158ab7e6bbad60432321004f2e7571e3b9ee0b5",
+      "src/packages/process-host/dist/windows-tree-kill.js": "a0a39f24816162e65476472927a967bb58be399b681118638418c54286b07c9e",
+      "src/packages/process-host/dist/run-process-sync.js": "a708ba1c49822998c6a5ceac1fe4bd0eb176386d821a51c1370abef6d56aa0fb",
+      "src/main/usage/reporting/range-query/usage-event-window.ts": "b5ce1f8397fec53b6f88b5b382bed8ec3704ca44a7eced44a8aab6d837baef5d",
+      "src/packages/process-host/dist/native-process-spawn.js": "9b93744fc2812c1af2c6d3cf5d8aab59cbc79a5961c659adc64b5eedee19d355",
+      "src/packages/process-host/dist/spawn-observer.js": "80102c1c35f984a4418745915017a927644f4cd1e706d7249fb95d7059b2768e",
+      "src/packages/process-host/dist/spawn-resolution.js": "dfe528ea2a027eb29ef7ef6b04331e7b42bd7a8b36a32af7c155f79909581cf2",
+      "src/packages/process-host/dist/growing-byte-buffer.js": "de501c596840681fea2d3da2ecc15019f283c8ee45edd2bf379ee53e94f3c05d",
+      "src/packages/process-host/dist/windows-system-binary.js": "217bd653397d312a4897eb5f6984d27d9f640d18ec820fc54c107424a74ba88d",
+      "src/packages/process-host/dist/process-tree-kill-gate.js": "530e3d95d331ce7ac03c70cda14414bcf702be266f8c5556d37196590ee51ef1",
+      "src/packages/process-host/dist/wsl-not-installed-latch.js": "d1c060f634e6670ff3b1ecae5671d126d6c79419eb51b2a4224eeb7cee601de2",
+      "src/packages/process-host/dist/windows-cmd-shim-resolution.js": "f2f740c99052fcebcc1d874455cdf7881ad27ab6eddbd11c82d60d0c6c234e91",
+      "src/packages/process-host/dist/windows-command-line.js": "abe2f179f9f41d64948d8dd72628e363ae6ae867ff73846af631c131defd9ce7",
+      "src/packages/process-host/dist/wsl-distro-allowlist.js": "a6b93834e66844a5eac2df68ccc5de694f6f5eb673a766a14949828ab90a4f7a",
+      "src/packages/process-host/dist/native-executable-resolution.js": "9719723d1d9f5a0e172e4f29555add70bf7f0c742deb4b7e727fe2191ff8195a"
+    },
+    "current": {
+      "src/main/codex-usage/codex-rollout-file-parse.ts": "2f772476e2ec303e7d3bf06783106df560011b23856ace0d16001a1b1f2bab97",
+      "src/main/codex-usage/codex-rollout-resume-state.ts": "cd52199af66769dadd074dab4939ccf214df4f24d1ee4a4a11ce9f5015489a51",
+      "src/main/usage/source-input/jsonl/jsonl-file-checkpoint.ts": "b7f307564989dabaf1dfda095a26c7bd9f0683e0efcabe79a010c7b58fa1a2d4",
+      "src/main/codex-usage/codex-usage-event-attribution.ts": "c21281f82b8426be1d1bb10e5dbb6c63421f8815ff0cfcd42e5c4d78aa0bb13b",
+      "src/main/usage/source-input/jsonl/jsonl-file-snapshot.ts": "b1b8869db92c08c762160acba7570aabff25879649cb6ffa3826912ee35deffe",
+      "src/main/codex-usage/rust-codex-records.ts": "e4b485a1bad4561a9a153cccc21a1c4ef78510911f47952dc94a7c6dc198a4bc",
+      "src/main/codex-usage/codex-usage-aggregation.ts": "99168a05810c33bfc70b31bd02ceced87f52c0db0feb96e83d20635126dfbe7d",
+      "src/main/usage/rollups/rust-usage-aggregation.ts": "b75b2020334c6dd5fc422f0d18d31b15375508eac717ecf817a463560c4e7c38",
+      "src/main/usage/source-input/jsonl/jsonl-line-offsets.ts": "7647a939d12fda54909757164cb99abbef63678930fd38ee7805e85c4b7ef2db",
+      "src/main/usage/worktree-attribution/usage-event-attribution.ts": "4a28cb83a8d033242ea8ee186ddd87dc9d706c422d3de0cad7eded8bab1f067e",
+      "src/main/usage/rollups/usage-event-aggregation.ts": "8e12cd8ff89ff4e737c629b1b8c5c271d936aece871411143e13d3545424e39b",
+      "src/main/usage/worktree-attribution/usage-path-comparison.ts": "07be51caa36e43962fac4cb66c1e0bfd4700f58aeb76eae32cc524fff88625d8",
+      "src/main/usage/reporting/range-query/usage-calendar-range.ts": "7586476c17c84b6e86d650ac3e0b2e479bc1a614bebbaf11106b7c642e229526",
+      "src/main/usage/rollups/rust-usage-output.ts": "d2b5df208ae3e2d788f8ee681647da7909f8c1a077e000db98f0e8ab2f281eae",
+      "src/packages/process-host/dist/run-process.js": "32523fb17130fea97d570a45e0fe9d7be26feedc6f7bb1dc1bcb5eb7e4fc4dc0",
+      "src/main/rust-runtime/rust-runtime-path.ts": "125a9aacffea1beb310bcae199a2afd77b5a453aedddded8b99d63c9590246dd",
+      "src/main/usage/rollups/usage-daily-event-rollup.ts": "f03c2792388c0be7470750f55e392aa1521bc8ec26161a57dbb90f0a3091af25",
+      "src/main/usage/rollups/retained-usage-event.ts": "9024379a6d330455082782639ec7f84ad1b0393fd60fa7b81114f6a34a75f990",
+      "src/main/usage/rollups/usage-session-breakdown-index.ts": "51725b3480ed078506beeec3105bd95402836e10478bd681cdff95fed080f81d",
+      "src/main/usage/rollups/usage-rollup-merge.ts": "b21c9d1a860382fe74b591be5105ee7f32c5fe333d47c6b27e7a7c7b542ceab5",
+      "src/shared/app-lifecycle/app-environment.ts": "4c81f4b8dad990d14ac69988f88b3090e80457a1699eda436123c27dca42166b",
+      "src/main/usage/reporting/range-query/usage-event-window.ts": "b5ce1f8397fec53b6f88b5b382bed8ec3704ca44a7eced44a8aab6d837baef5d",
+      "src/main/usage/rollups/usage-rollup-records.ts": "2475ee3591331a090371786885814c26c6b2246d88f67b05925c43d482a6dd18",
+      "src/packages/process-host/dist/bounded-output-sink.js": "3b6224971865ade59115c07ea10e309fe1148ea3968789dfd43d42d6dcda92fe",
+      "src/packages/process-host/dist/posix-group-termination.js": "960fdf4277253a0da733dd6e8c97b35e1b9a3082cdcfd9576486745af465f844",
+      "src/packages/process-host/dist/child-termination-reporter.js": "b30ee470e55c028df3f8288dab75ee874b9e438faaedcb3391c4fb5ce275e22d",
+      "src/packages/process-host/dist/process-spec.js": "28902623696b6f79b98f00414024177e872d997e1ff982b9f67ed0c7ec26699b",
+      "src/packages/process-host/dist/windows-tree-kill.js": "a0a39f24816162e65476472927a967bb58be399b681118638418c54286b07c9e",
+      "src/packages/process-host/dist/run-process-sync.js": "a708ba1c49822998c6a5ceac1fe4bd0eb176386d821a51c1370abef6d56aa0fb",
+      "src/packages/process-host/dist/spawn-process.js": "662b014dcfd638afe0a0624d18a5ce66e63ae362644103683adef88b02c6c1b3",
+      "src/packages/process-host/dist/process-tree-termination.js": "1ed2144731a9e2581c68ce345158ab7e6bbad60432321004f2e7571e3b9ee0b5",
+      "src/packages/process-host/dist/growing-byte-buffer.js": "de501c596840681fea2d3da2ecc15019f283c8ee45edd2bf379ee53e94f3c05d",
+      "src/packages/process-host/dist/spawn-resolution.js": "dfe528ea2a027eb29ef7ef6b04331e7b42bd7a8b36a32af7c155f79909581cf2",
+      "src/packages/process-host/dist/spawn-observer.js": "80102c1c35f984a4418745915017a927644f4cd1e706d7249fb95d7059b2768e",
+      "src/packages/process-host/dist/native-process-spawn.js": "9b93744fc2812c1af2c6d3cf5d8aab59cbc79a5961c659adc64b5eedee19d355",
+      "src/packages/process-host/dist/windows-system-binary.js": "217bd653397d312a4897eb5f6984d27d9f640d18ec820fc54c107424a74ba88d",
+      "src/packages/process-host/dist/process-tree-kill-gate.js": "530e3d95d331ce7ac03c70cda14414bcf702be266f8c5556d37196590ee51ef1",
+      "src/packages/process-host/dist/windows-command-line.js": "abe2f179f9f41d64948d8dd72628e363ae6ae867ff73846af631c131defd9ce7",
+      "src/packages/process-host/dist/windows-cmd-shim-resolution.js": "f2f740c99052fcebcc1d874455cdf7881ad27ab6eddbd11c82d60d0c6c234e91",
+      "src/packages/process-host/dist/wsl-distro-allowlist.js": "a6b93834e66844a5eac2df68ccc5de694f6f5eb673a766a14949828ab90a4f7a",
+      "src/packages/process-host/dist/wsl-not-installed-latch.js": "d1c060f634e6670ff3b1ecae5671d126d6c79419eb51b2a4224eeb7cee601de2",
+      "src/packages/process-host/dist/native-executable-resolution.js": "9719723d1d9f5a0e172e4f29555add70bf7f0c742deb4b7e727fe2191ff8195a"
+    }
+  },
+  "schedule": [
+    ["baseline", "current"],
+    ["current", "baseline"],
+    ["baseline", "current"],
+    ["current", "baseline"]
+  ],
+  "fullOutputEquivalent": true,
+  "summary": [
+    {
+      "scenario": "usage-only",
+      "baseline": {
+        "samples": 4,
+        "medianMs": 550.9,
+        "p95Ms": 626.5,
+        "minMs": 510.5,
+        "maxMs": 626.5,
+        "parentPeakRssBytes": {
+          "median": 279044096,
+          "p95": 342818816,
+          "min": 276725760,
+          "max": 342818816
+        }
+      },
+      "current": {
+        "samples": 4,
+        "medianMs": 496,
+        "p95Ms": 503.6,
+        "minMs": 488.6,
+        "maxMs": 503.6,
+        "parentPeakRssBytes": {
+          "median": 299335680,
+          "p95": 303431680,
+          "min": 295305216,
+          "max": 303431680
+        }
+      }
+    },
+    {
+      "scenario": "transcript-text",
+      "baseline": {
+        "samples": 4,
+        "medianMs": 890.3,
+        "p95Ms": 903.3,
+        "minMs": 889,
+        "maxMs": 903.3,
+        "parentPeakRssBytes": {
+          "median": 304488448,
+          "p95": 309411840,
+          "min": 302759936,
+          "max": 309411840
+        }
+      },
+      "current": {
+        "samples": 4,
+        "medianMs": 848,
+        "p95Ms": 861.4,
+        "minMs": 836.5,
+        "maxMs": 861.4,
+        "parentPeakRssBytes": {
+          "median": 288448512,
+          "p95": 323747840,
+          "min": 275136512,
+          "max": 323747840
+        }
+      }
+    }
+  ],
+  "rows": [
+    {
+      "scenario": "usage-only",
+      "round": 0,
+      "arm": "baseline",
+      "elapsedMs": 626.50125,
+      "parentPeakRssBytes": 342818816,
+      "outputSha256": "9aa573607cdc8642b88f504ab193cdd9f2a5c1435603af02e07b174ee4469996"
+    },
+    {
+      "scenario": "usage-only",
+      "round": 0,
+      "arm": "current",
+      "elapsedMs": 498.254083,
+      "parentPeakRssBytes": 295305216,
+      "outputSha256": "9aa573607cdc8642b88f504ab193cdd9f2a5c1435603af02e07b174ee4469996"
+    },
+    {
+      "scenario": "usage-only",
+      "round": 1,
+      "arm": "current",
+      "elapsedMs": 503.57429199999996,
+      "parentPeakRssBytes": 296353792,
+      "outputSha256": "9aa573607cdc8642b88f504ab193cdd9f2a5c1435603af02e07b174ee4469996"
+    },
+    {
+      "scenario": "usage-only",
+      "round": 1,
+      "arm": "baseline",
+      "elapsedMs": 542.92875,
+      "parentPeakRssBytes": 276725760,
+      "outputSha256": "9aa573607cdc8642b88f504ab193cdd9f2a5c1435603af02e07b174ee4469996"
+    },
+    {
+      "scenario": "usage-only",
+      "round": 2,
+      "arm": "baseline",
+      "elapsedMs": 558.903375,
+      "parentPeakRssBytes": 281346048,
+      "outputSha256": "9aa573607cdc8642b88f504ab193cdd9f2a5c1435603af02e07b174ee4469996"
+    },
+    {
+      "scenario": "usage-only",
+      "round": 2,
+      "arm": "current",
+      "elapsedMs": 488.569208,
+      "parentPeakRssBytes": 303431680,
+      "outputSha256": "9aa573607cdc8642b88f504ab193cdd9f2a5c1435603af02e07b174ee4469996"
+    },
+    {
+      "scenario": "usage-only",
+      "round": 3,
+      "arm": "current",
+      "elapsedMs": 493.801291,
+      "parentPeakRssBytes": 302317568,
+      "outputSha256": "9aa573607cdc8642b88f504ab193cdd9f2a5c1435603af02e07b174ee4469996"
+    },
+    {
+      "scenario": "usage-only",
+      "round": 3,
+      "arm": "baseline",
+      "elapsedMs": 510.528292,
+      "parentPeakRssBytes": 276742144,
+      "outputSha256": "9aa573607cdc8642b88f504ab193cdd9f2a5c1435603af02e07b174ee4469996"
+    },
+    {
+      "scenario": "transcript-text",
+      "round": 0,
+      "arm": "baseline",
+      "elapsedMs": 903.2786249999999,
+      "parentPeakRssBytes": 309411840,
+      "outputSha256": "8ccf122cbc1d29808eba9a48a73bb8a1a717cdd4fb9eb61da8d8c6f15473f644"
+    },
+    {
+      "scenario": "transcript-text",
+      "round": 0,
+      "arm": "current",
+      "elapsedMs": 846.143208,
+      "parentPeakRssBytes": 275136512,
+      "outputSha256": "8ccf122cbc1d29808eba9a48a73bb8a1a717cdd4fb9eb61da8d8c6f15473f644"
+    },
+    {
+      "scenario": "transcript-text",
+      "round": 1,
+      "arm": "current",
+      "elapsedMs": 849.859375,
+      "parentPeakRssBytes": 290373632,
+      "outputSha256": "8ccf122cbc1d29808eba9a48a73bb8a1a717cdd4fb9eb61da8d8c6f15473f644"
+    },
+    {
+      "scenario": "transcript-text",
+      "round": 1,
+      "arm": "baseline",
+      "elapsedMs": 890.8667909999999,
+      "parentPeakRssBytes": 305856512,
+      "outputSha256": "8ccf122cbc1d29808eba9a48a73bb8a1a717cdd4fb9eb61da8d8c6f15473f644"
+    },
+    {
+      "scenario": "transcript-text",
+      "round": 2,
+      "arm": "baseline",
+      "elapsedMs": 889.771292,
+      "parentPeakRssBytes": 303120384,
+      "outputSha256": "8ccf122cbc1d29808eba9a48a73bb8a1a717cdd4fb9eb61da8d8c6f15473f644"
+    },
+    {
+      "scenario": "transcript-text",
+      "round": 2,
+      "arm": "current",
+      "elapsedMs": 861.42975,
+      "parentPeakRssBytes": 286523392,
+      "outputSha256": "8ccf122cbc1d29808eba9a48a73bb8a1a717cdd4fb9eb61da8d8c6f15473f644"
+    },
+    {
+      "scenario": "transcript-text",
+      "round": 3,
+      "arm": "current",
+      "elapsedMs": 836.505125,
+      "parentPeakRssBytes": 323747840,
+      "outputSha256": "8ccf122cbc1d29808eba9a48a73bb8a1a717cdd4fb9eb61da8d8c6f15473f644"
+    },
+    {
+      "scenario": "transcript-text",
+      "round": 3,
+      "arm": "baseline",
+      "elapsedMs": 889.044166,
+      "parentPeakRssBytes": 302759936,
+      "outputSha256": "8ccf122cbc1d29808eba9a48a73bb8a1a717cdd4fb9eb61da8d8c6f15473f644"
+    }
+  ]
+}

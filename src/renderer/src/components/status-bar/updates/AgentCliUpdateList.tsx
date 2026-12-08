@@ -79,6 +79,21 @@ export function copyAgentCliUpdateCommand(
   )
 }
 
+function updateStageLabel(stage: string | undefined, t: Translate): string {
+  switch (stage ?? '') {
+    case 'checking':
+      return t('agentCliUpdate.stageChecking', 'Checking')
+    case 'downloading':
+      return t('agentCliUpdate.stageDownloading', 'Downloading')
+    case 'verifying':
+      return t('agentCliUpdate.stageVerifying', 'Verifying')
+    case 'installing':
+      return t('agentCliUpdate.stageInstalling', 'Installing')
+    default:
+      return t('agentCliUpdate.updating', 'Updating…')
+  }
+}
+
 function AgentCliUpdateListRow({
   row,
   onUpdate
@@ -89,6 +104,10 @@ function AgentCliUpdateListRow({
   const t = useTranslate()
   const { update, run } = row
   const manual = update && !update.runnable ? update.command : null
+  const runningPercent =
+    run?.phase === 'running' && typeof run.percent === 'number'
+      ? Math.max(0, Math.min(100, Math.round(run.percent)))
+      : null
   return (
     <div>
       <div className="flex h-9 items-center gap-2 rounded-md pr-1 pl-2">
@@ -101,8 +120,9 @@ function AgentCliUpdateListRow({
             </span>
           ) : run?.phase === 'running' ? (
             <>
-              <span className="text-2xs text-muted-foreground">
-                {t('agentCliUpdate.updating', 'Updating…')}
+              <span className="text-2xs text-muted-foreground tabular-nums">
+                {updateStageLabel(run.stage, t)}
+                {runningPercent !== null ? ` ${runningPercent}%` : ''}
               </span>
               <Loader2 className="size-3 animate-spin text-muted-foreground" />
             </>
@@ -150,6 +170,16 @@ function AgentCliUpdateListRow({
           )}
         </span>
       </div>
+      {run?.phase === 'running' && runningPercent !== null ? (
+        <div data-cli-update-progress={runningPercent} className="px-2 pb-2">
+          <div className="h-1 w-full overflow-hidden rounded-full bg-muted/80">
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-200"
+              style={{ width: `${Math.max(4, runningPercent)}%` }}
+            />
+          </div>
+        </div>
+      ) : null}
       {manual ? (
         <p className="px-2 pb-1.5 text-2xs text-muted-foreground">
           {t('agentCliUpdate.manualHint', 'Run in a terminal:')}{' '}

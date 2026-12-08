@@ -7,6 +7,7 @@ import type {
 import type { Repo } from '../../../shared/repository/repo-types'
 import {
   getRepoExecutionHostId,
+  getRepoRoutingConnectionId,
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId
 } from '../../../shared/execution-host/execution-host'
@@ -72,7 +73,7 @@ export async function resolveProjectHostSetupPathUpdate(
 
   const hostId = getRepoExecutionHostId(repo)
   const isLocalFilesystemHost =
-    !repo.connectionId &&
+    !getRepoRoutingConnectionId(repo) &&
     (hostId === LOCAL_EXECUTION_HOST_ID ||
       (allowRuntimeHost && parseExecutionHostId(hostId)?.kind === 'runtime'))
 

@@ -48,12 +48,23 @@ export type ClaudeCommandOptions = {
   networkProxySettings?: NetworkProxySettings
 }
 
-export function runClaudeCommandProcess(
+export async function runClaudeCommandProcess(
   args: string[],
   configDir: ClaudeCommandConfig,
   timeoutMs: number,
   options?: ClaudeCommandOptions
 ): Promise<string> {
+  options?.signal?.throwIfAborted()
+  const inheritedEnv = { ...process.env }
+  stripInheritedAgentSessionEnv(inheritedEnv)
+  const networkEnv = await managedClaudeEnvironment(
+    {
+      ...inheritedEnv,
+      ...claudeLoginEnv(configDir.windowsPath, options?.browser, options?.networkProxySettings)
+    },
+    { args, remote: Boolean(configDir.linuxPath && configDir.wslDistro) }
+  )
+  options?.signal?.throwIfAborted()
   return new Promise((resolvePromise, rejectPromise) => {
     const isWindowsHostInteractiveLogin =
       process.platform === 'win32' &&
@@ -61,16 +72,6 @@ export function runClaudeCommandProcess(
       configDir.wslDistro === null &&
       args[0] === 'auth' &&
       args[1] === 'login'
-    const { linuxPath, wslDistro, windowsPath } = configDir
-    const inheritedEnv = { ...process.env }
-    stripInheritedAgentSessionEnv(inheritedEnv)
-    const networkEnv = managedClaudeEnvironment(
-      {
-        ...inheritedEnv,
-        ...claudeLoginEnv(windowsPath, options?.browser, options?.networkProxySettings)
-      },
-      { args, remote: Boolean(linuxPath && wslDistro) }
-    )
     // WSL launches never need the host binary, so resolve it lazily.
     let cachedHostClaudeCommand: string | null = null
     const hostClaudeCommand = (): string => {

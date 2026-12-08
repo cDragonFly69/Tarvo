@@ -1,0 +1,72 @@
+{
+  "scope": "Only six assigned entry files and their imported modules; no full gate or baseline changes",
+  "moduleCount": 202,
+  "results": [
+    {
+      "file": "src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts",
+      "count": 10,
+      "baseline": 0,
+      "reaches": [
+        "assertSameFileContents (readFileSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts)",
+        "hasProfileStateAuthorityMarker (lstatSync in src/main/persistence/profile-state/database/profile-state-authority-marker.ts)",
+        "profileStateJsonExportPaths (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts)",
+        "publishFileWithoutOverwrite (linkSync in src/main/filesystem/atomic-file-publication.ts)",
+        "publishProfileMigrationCopy (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts)",
+        "resolveLegacyProfileStateSource (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts)",
+        "writeFileAtomically (writeFileSync in src/main/filesystem/atomic-file-publication.ts)"
+      ],
+      "withinBaseline": false
+    },
+    {
+      "file": "src/main/startup/network-compatibility/http1-compatibility-profile-state.ts",
+      "count": 15,
+      "baseline": 9,
+      "reaches": [
+        "hasProfileStateAuthorityMarker (lstatSync in src/main/persistence/profile-state/database/profile-state-authority-marker.ts)",
+        "hasProfileStateDatabaseFiles (existsSync in src/main/persistence/profile-state/database/profile-state-storage-classification.ts)",
+        "hasStateBackup (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-legacy-backup-path.ts)",
+        "profileStateDatabaseBackups (readdirSync in src/main/persistence/profile-state/backup/profile-state-backup-path.ts)",
+        "profileStateJsonExportPaths (existsSync in src/main/persistence/profile-state/legacy-json/profile-state-export-path.ts)",
+        "readActiveProfileId (existsSync in src/main/startup/network-compatibility/http1-compatibility-profile-state.ts)"
+      ],
+      "withinBaseline": false
+    },
+    {
+      "file": "src/main/startup/profile-startup/ready-app-identity.ts",
+      "count": 1,
+      "baseline": 0,
+      "reaches": [
+        "migrateLegacyUserDataDirectory (mkdirSync in src/shared/product/migrate-product-data-directory.ts)"
+      ],
+      "withinBaseline": false
+    },
+    {
+      "file": "src/shared/product/migrate-product-data-directory.ts",
+      "count": 9,
+      "baseline": 0,
+      "reaches": [
+        "createLegacyPathAlias (symlinkSync in src/shared/product/migrate-product-data-directory.ts)",
+        "isEmptyDirectory (lstatSync in src/shared/product/migrate-product-data-directory.ts)",
+        "pointsTo (existsSync in src/shared/product/migrate-product-data-directory.ts)"
+      ],
+      "withinBaseline": false
+    },
+    {
+      "file": "src/main/runtime/rpc/server/runtime-metadata.ts",
+      "count": 2,
+      "baseline": 3,
+      "reaches": ["writeSecureJsonFile (existsSync in src/shared/secure-storage/secure-file.ts)"],
+      "withinBaseline": true
+    },
+    {
+      "file": "src/shared/plugins/declarative/testing/tavro-testing.ts",
+      "count": 4,
+      "baseline": 4,
+      "reaches": [
+        "mockHost (readFileSync in src/shared/plugins/declarative/testing/tavro-testing.ts)",
+        "nearestManifest (readFileSync in src/shared/plugins/declarative/testing/tavro-testing.ts)"
+      ],
+      "withinBaseline": true
+    }
+  ]
+}

@@ -1,5 +1,4 @@
 import { realpath } from 'node:fs/promises'
-import type { ClaudeUsageAttributedTurn, ClaudeUsageParsedTurn } from './types'
 
 export type ClaudeUsageWorktreeRef = {
   repoId: string
@@ -79,7 +78,7 @@ function getSortedWorktreeEntries(
   return sorted
 }
 
-function localDayFromTimestamp(timestamp: string): string | null {
+export function localDayFromTimestamp(timestamp: string): string | null {
   const parsed = new Date(timestamp)
   if (Number.isNaN(parsed.getTime())) {
     return null
@@ -100,30 +99,22 @@ export async function buildWorktreeLookup(
   return lookup
 }
 
-export async function attributeClaudeUsageTurns(
-  turns: ClaudeUsageParsedTurn[],
+export function createClaudeUsageLocationResolver(
   worktreeLookup: Map<string, ClaudeUsageWorktreeRef>
-): Promise<ClaudeUsageAttributedTurn[]> {
-  const attributed: ClaudeUsageAttributedTurn[] = []
+) {
   const worktreeByCwd = new Map<string, ClaudeUsageWorktreeRef | null>()
-
-  for (const turn of turns) {
-    const day = localDayFromTimestamp(turn.timestamp)
-    if (!day) {
-      continue
-    }
-
+  return async (cwd: string | null) => {
     let repoId: string | null = null
     let worktreeId: string | null = null
     let projectKey = 'unscoped'
-    let projectLabel = getDefaultProjectLabel(turn.cwd)
+    let projectLabel = getDefaultProjectLabel(cwd)
 
-    if (turn.cwd) {
-      let worktree = worktreeByCwd.get(turn.cwd)
+    if (cwd) {
+      let worktree = worktreeByCwd.get(cwd)
       if (worktree === undefined) {
-        const canonicalCwd = await canonicalizePath(turn.cwd)
+        const canonicalCwd = await canonicalizePath(cwd)
         worktree = findContainingWorktree(canonicalCwd, worktreeLookup)
-        worktreeByCwd.set(turn.cwd, worktree)
+        worktreeByCwd.set(cwd, worktree)
       }
       if (worktree) {
         repoId = worktree.repoId
@@ -131,19 +122,15 @@ export async function attributeClaudeUsageTurns(
         projectKey = `worktree:${worktreeId}`
         projectLabel = worktree.displayName
       } else {
-        projectKey = `cwd:${normalizeComparablePath(turn.cwd)}`
+        projectKey = `cwd:${normalizeComparablePath(cwd)}`
       }
     }
 
-    attributed.push({
-      ...turn,
-      day,
+    return {
       projectKey,
       projectLabel,
       repoId,
       worktreeId
-    })
+    }
   }
-
-  return attributed
 }

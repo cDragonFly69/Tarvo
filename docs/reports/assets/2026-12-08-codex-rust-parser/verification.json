@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-08",
+  "branch": "tavro-main",
+  "scope": "RUST-03 2.2 Codex raw record parsing and token deltas; full refactor remains incomplete",
+  "rustTests": {
+    "exitCode": 0,
+    "passed": 24,
+    "command": "timeout 60 cargo test --manifest-path native/tavro-rust/Cargo.toml --workspace --locked --offline",
+    "log": "rust-tests.txt",
+    "compiledSeparately": "rust-compile-tests.txt"
+  },
+  "clippy": {
+    "exitCode": 0,
+    "command": "timeout 900 cargo clippy --manifest-path native/tavro-rust/Cargo.toml --workspace --all-targets --locked --offline -- -D warnings",
+    "log": "clippy.txt"
+  },
+  "build": {
+    "exitCode": 0,
+    "command": "timeout 900 pnpm build:rust-runtime",
+    "log": "build.txt",
+    "runtimeSha256": "a7f65e0687c4f215c6777f8735efb36381efe7470560d4e4aa5927798eaeefe1"
+  },
+  "nodeTests": {
+    "exitCode": 0,
+    "files": 4,
+    "passed": 13,
+    "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/codex-usage/codex-rust-resume.test.ts src/main/usage/rollups/rust-usage-aggregation.test.ts src/main/usage/rollups/rust-usage-lifecycle.test.ts src/main/muse-usage/scanner-deduplication.test.ts --maxWorkers=2",
+    "log": "node-tests.txt"
+  },
+  "gate": {
+    "exitCode": 1,
+    "passed": 18,
+    "failed": 24,
+    "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1",
+    "logs": ["gate.txt", "gate-final.txt"],
+    "ownTypeErrorsFixed": true,
+    "typecheckPassed": true,
+    "selectedUnitTestsPassed": true,
+    "remaining": "Other UI/report changes, legacy path ratchets, localization and import baselines; see full log"
+  },
+  "benchmark": {
+    "exitCode": 0,
+    "scenarios": 2,
+    "eventsPerScenario": 100000,
+    "samples": 32,
+    "equivalent": true,
+    "sourceAndRuntimeFingerprintRechecked": true,
+    "report": "benchmark-final.json"
+  },
+  "sourceHashes": {
+    "native/tavro-rust/crates/tavro-usage/src/codex_json.rs": "a47c4fb7b94b4e3812c017e7a0b5970eb805dd41fb6c43747c5012bfbc281cfe",
+    "native/tavro-rust/crates/tavro-usage/src/codex_input.rs": "1a1b9563802db087413061b28a80da5ceb0a02913d182fdf6963ec03422d5b60",
+    "native/tavro-rust/crates/tavro-usage/src/codex_delta.rs": "d7052aaf81d64dbcd82a226ea6c58de9aa94be76566e39a76815c2814ede3630",
+    "native/tavro-rust/crates/tavro-usage/src/codex_record.rs": "a96cb00cb80aadca7421e4b1322d900190a80f52d95b00d1f847d74be71db74d",
+    "native/tavro-rust/crates/tavro-usage/tests/codex_records.rs": "86f44817c56dfe4500afe675060f80311c74292749f6f997b22cbb0be7aa3f19",
+    "native/tavro-rust/crates/tavro-usage/tests/fixtures/codex-records.json": "2a2842dadd9b39f2b068c94dc2f94b318701874aa8728c72c07d6d814a091b3d",
+    "native/tavro-rust/Cargo.lock": "5d6f8d46ab11f134448857166344f734325b3ccf26233a9632a097bb1e814592",
+    "native/tavro-rust/crates/tavro-usage/Cargo.toml": "943f8cf214afb98c98d3ebead026e2879061357825c9ac40f6590582c982ecba",
+    "native/tavro-rust/crates/tavro-usage/src/jsonl.rs": "cd34c9300784e51b6f02241f6d35f2261cfbe6bd48c2d27483a397896112fb56",
+    "native/tavro-rust/crates/tavro-usage/src/lib.rs": "633f8a12b07dbd4fe1b9e5785a1f77fcad9d706cf4acd86b62671da86b092965",
+    "native/tavro-rust/crates/tavro-cli/src/main.rs": "e75a3cdb58096f411ec19cc24c7ce3a36bfb28772eb838c10307eff53970e296",
+    "src/main/codex-usage/types.ts": "654abf10e54c8993e3c331337ae6a4708691ec46ce8dd2446611692b87bdb6c5",
+    "src/main/codex-usage/codex-rollout-file-parse.ts": "2f772476e2ec303e7d3bf06783106df560011b23856ace0d16001a1b1f2bab97",
+    "src/main/codex-usage/codex-rollout-resume-state.ts": "cd52199af66769dadd074dab4939ccf214df4f24d1ee4a4a11ce9f5015489a51",
+    "src/main/codex-usage/codex-usage-event-attribution.ts": "c21281f82b8426be1d1bb10e5dbb6c63421f8815ff0cfcd42e5c4d78aa0bb13b",
+    "src/main/codex-usage/rust-codex-records.ts": "e4b485a1bad4561a9a153cccc21a1c4ef78510911f47952dc94a7c6dc198a4bc",
+    "src/main/codex-usage/codex-rust-resume.test.ts": "77bc111cc3b5835519ded8d8f025bcf4bb7a22fef21218efd3a06afa853750a9",
+    "src/main/usage/rollups/rust-usage-aggregation.ts": "b75b2020334c6dd5fc422f0d18d31b15375508eac717ecf817a463560c4e7c38",
+    "src/main/usage/rollups/rust-usage-output.ts": "d2b5df208ae3e2d788f8ee681647da7909f8c1a077e000db98f0e8ab2f281eae",
+    "src/main/usage/rollups/rust-usage-lifecycle.test.ts": "f1f41966cd6b3e2df066762bcfeb79716380714d69fd207024a8e72597986120",
+    "src/main/usage/source-input/jsonl/jsonl-line-offsets.ts": "7647a939d12fda54909757164cb99abbef63678930fd38ee7805e85c4b7ef2db",
+    "config/scripts/performance/rust-runtime/codex-raw-parser-benchmark.mjs": "2bed382cfbc27ab079ac62a77c24b2662969d62a10cb5f71a90fb282dcb3fa83",
+    "config/scripts/performance/rust-runtime/capture-codex-parser-fixtures.mjs": "49840359b630477c449de6b895d0edd79f5911ff2aff8f924bb62b11e13d6bc8"
+  },
+  "baselineHashes": {
+    "jsonl-line-offsets.ts.txt": "4ba9611f932450702d58b7face3f482cd161d2c5004b96698616adc5e9c743d5",
+    "codex-rollout-file-parse.ts.txt": "df2fab2c3c815b650d64c97eb47e95de0ed43820ae50f67ac762d9a1be032329",
+    "codex-usage-token-delta.ts.txt": "3918efe3321ef2f266652adc7c61d8d9e174febf9c9a20a4d7050339c5c1ce9c",
+    "codex-usage-record-parser.ts.txt": "86ac8c9ddbbadab279c25be6ca1e5b8ef5e69eb3dc006ddfbd57885105ea4b41"
+  },
+  "newChats": 0,
+  "committed": false,
+  "pushed": false,
+  "installed": false
+}

@@ -1,0 +1,65 @@
+{
+  "output": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-opencode-rust-sqlite/core-regression-specialized.json",
+  "summary": [
+    {
+      "projection": "sessions",
+      "sessions": 100,
+      "baseline": {
+        "samples": 8,
+        "medianMs": 156.9,
+        "p95Ms": 200.4,
+        "minMs": 141.8,
+        "maxMs": 200.4,
+        "medianParentPeakRssBytes": 66953216
+      },
+      "current": {
+        "samples": 8,
+        "medianMs": 163,
+        "p95Ms": 233.2,
+        "minMs": 147.7,
+        "maxMs": 233.2,
+        "medianParentPeakRssBytes": 66863104
+      }
+    },
+    {
+      "projection": "retained",
+      "sessions": 100,
+      "baseline": {
+        "samples": 8,
+        "medianMs": 243.9,
+        "p95Ms": 258.2,
+        "minMs": 226.9,
+        "maxMs": 258.2,
+        "medianParentPeakRssBytes": 195158016
+      },
+      "current": {
+        "samples": 8,
+        "medianMs": 245.6,
+        "p95Ms": 278.4,
+        "minMs": 234.6,
+        "maxMs": 278.4,
+        "medianParentPeakRssBytes": 194510848
+      }
+    },
+    {
+      "projection": "sessions",
+      "sessions": 10000,
+      "baseline": {
+        "samples": 8,
+        "medianMs": 213,
+        "p95Ms": 220.6,
+        "minMs": 202.1,
+        "maxMs": 220.6,
+        "medianParentPeakRssBytes": 135905280
+      },
+      "current": {
+        "samples": 8,
+        "medianMs": 215.7,
+        "p95Ms": 227.5,
+        "minMs": 202.2,
+        "maxMs": 227.5,
+        "medianParentPeakRssBytes": 138960896
+      }
+    }
+  ]
+}

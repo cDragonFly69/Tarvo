@@ -1266,10 +1266,6 @@
     }
   },
   "settings": {
-    "aboutScreen": {
-      "sourceCode": "Upstream source code",
-      "website": "Upstream project website"
-    },
     "appUpdateSettingsRows": {
       "lastCheckedDays_one": "Last checked {{count}}d ago",
       "lastCheckedDays_other": "Last checked {{count}}d ago",

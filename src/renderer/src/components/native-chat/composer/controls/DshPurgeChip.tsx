@@ -115,21 +115,23 @@ export function DshPurgeChip({ agent }: { agent?: string }): React.JSX.Element |
         return
       }
       setBusy(action)
-      try {
+      return (async () => {
         setResult(await api[action]())
         setDetailsOpen(false)
         if (action === 'install') {
           await refreshState()
         }
-      } catch (cause: unknown) {
-        setResult({
-          ok: false,
-          code: 'cli_failed',
-          message: cause instanceof Error ? cause.message : String(cause)
+      })()
+        .catch((cause: unknown) => {
+          setResult({
+            ok: false,
+            code: 'cli_failed',
+            message: cause instanceof Error ? cause.message : String(cause)
+          })
         })
-      } finally {
-        setBusy(null)
-      }
+        .finally(() => {
+          setBusy(null)
+        })
     },
     [refreshState, t]
   )
@@ -182,7 +184,15 @@ export function DshPurgeChip({ agent }: { agent?: string }): React.JSX.Element |
                           : 'rounded-full bg-destructive/15 px-1.5 py-0.5 text-3xs font-medium text-destructive'
                       }
                     >
-                      {result.ok ? '正常' : '失败'}
+                      {result.ok
+                        ? t(
+                            'auto.components.native.chat.composer.controls.DshPurgeChip.4419d50b00',
+                            'Healthy'
+                          )
+                        : t(
+                            'auto.components.native.chat.composer.controls.DshPurgeChip.c8960d95c3',
+                            'Failed'
+                          )}
                     </span>
                   ) : null}
                 </div>
@@ -278,7 +288,12 @@ export function DshPurgeChip({ agent }: { agent?: string }): React.JSX.Element |
                       ))}
                       {parsed.plugins.length > 0 ? (
                         <div className="flex items-baseline justify-between gap-2">
-                          <span className="shrink-0 text-muted-foreground">检测插件</span>
+                          <span className="shrink-0 text-muted-foreground">
+                            {t(
+                              'auto.components.native.chat.composer.controls.DshPurgeChip.9d6ab45576',
+                              'Check plugins'
+                            )}
+                          </span>
                           <span className="font-mono text-foreground">
                             {parsed.plugins.length} 项
                           </span>
@@ -303,8 +318,20 @@ export function DshPurgeChip({ agent }: { agent?: string }): React.JSX.Element |
                         )}
                         <span>
                           {detailsOpen
-                            ? '收起详细路径'
-                            : `查看详细日志${parsed.plugins.length > 0 ? `（${parsed.plugins.length} 项）` : ''}`}
+                            ? t(
+                                'auto.components.native.chat.composer.controls.DshPurgeChip.ec2d65457d',
+                                'Hide detailed paths'
+                              )
+                            : parsed.plugins.length > 0
+                              ? t(
+                                  'auto.components.native.chat.composer.controls.DshPurgeChip.bb05ebd8f2',
+                                  'View detailed logs ({{value0}} entries)',
+                                  { value0: parsed.plugins.length }
+                                )
+                              : t(
+                                  'auto.components.native.chat.composer.controls.DshPurgeChip.6c1fe82f71',
+                                  'View detailed logs'
+                                )}
                         </span>
                       </button>
                       {detailsOpen ? (

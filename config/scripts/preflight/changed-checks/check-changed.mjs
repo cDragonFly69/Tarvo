@@ -24,7 +24,7 @@ import { resolveOxcCliInvocation } from '../../tool-invocation/oxc-cli-invocatio
 const OUTPUT_TAIL_LINES = 200
 const HEARTBEAT_MS = 60_000
 const DEFAULT_STEP_TIMEOUT_MINUTES = 30
-// Windows caps a command line near 32K characters; past this, lint the whole tree instead.
+// Leave room for CLI flags under Windows' 32K command-line limit.
 const MAX_PATH_ARGUMENT_CHARS = 24_000
 // Concurrent agents each run this gate; automatic Vitest sizing per run overloaded shared hosts.
 const DEFAULT_VITEST_MAX_WORKERS = '2'
@@ -118,14 +118,13 @@ function fitsCommandLine(files) {
   return files.reduce((total, file) => total + file.length + 1, 0) <= MAX_PATH_ARGUMENT_CHARS
 }
 
-function chunkForCommandLine(files) {
+function chunkForCommandLine(files, maxFiles = MAX_EXPLICIT_TEST_FILES_PER_STEP) {
   const chunks = [[]]
   let length = 0
   for (const file of files) {
     if (
       chunks.at(-1).length > 0 &&
-      (chunks.at(-1).length >= MAX_EXPLICIT_TEST_FILES_PER_STEP ||
-        length + file.length + 1 > MAX_PATH_ARGUMENT_CHARS)
+      (chunks.at(-1).length >= maxFiles || length + file.length + 1 > MAX_PATH_ARGUMENT_CHARS)
     ) {
       chunks.push([])
       length = 0
@@ -264,44 +263,47 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
     if (existing.length > 0) {
       tasks.push({
         name: 'format',
-        steps: [
+        steps: chunkForCommandLine(existing, Infinity).map((chunk) =>
           step(oxfmt.command, [
             ...oxfmt.prefixArgs,
             '--check',
             '--no-error-on-unmatched-pattern',
-            ...(fitsCommandLine(existing) ? existing : ['.'])
+            ...chunk
           ])
-        ]
+        )
       })
     }
     const lintable = existing.filter((file) => LINTABLE.test(file))
     if (lintable.length > 0) {
-      const wholeTree = !fitsCommandLine(lintable)
       const antiSlop = lintable.filter((file) =>
         ANTI_SLOP_ROOTS.some((root) => file.startsWith(root))
       )
       tasks.push({
         name: 'oxlint',
         steps: [
-          step(oxlint.command, [
-            ...oxlint.prefixArgs,
-            '--quiet',
-            '--no-error-on-unmatched-pattern',
-            ...(wholeTree ? [] : lintable)
-          ]),
+          ...chunkForCommandLine(lintable, Infinity).map((chunk) =>
+            step(oxlint.command, [
+              ...oxlint.prefixArgs,
+              '--quiet',
+              '--no-error-on-unmatched-pattern',
+              ...chunk
+            ])
+          ),
           ...(antiSlop.length > 0
             ? [
                 step(node, [
                   'config/scripts/static-analysis/oxlint-contracts/sync-anti-slop-plugin.mjs'
                 ]),
-                step(bun(), [
-                  '--smol',
-                  ...oxlint.prefixArgs,
-                  '--config',
-                  'config/oxlint-anti-slop.json',
-                  '--deny-warnings',
-                  ...(wholeTree ? ANTI_SLOP_ROOTS : antiSlop)
-                ])
+                ...chunkForCommandLine(antiSlop, Infinity).map((chunk) =>
+                  step(bun(), [
+                    '--smol',
+                    ...oxlint.prefixArgs,
+                    '--config',
+                    'config/oxlint-anti-slop.json',
+                    '--deny-warnings',
+                    ...chunk
+                  ])
+                )
               ]
             : [])
         ]

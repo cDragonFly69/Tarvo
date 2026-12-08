@@ -11,7 +11,8 @@ import { createExistingTypeAssertionMatcher } from '../../static-analysis/type-a
 import {
   JS_PLUGINS_CONFIG,
   JS_PLUGIN_DISABLE_PATTERN,
-  SECONDARY_SCAN_DISABLE_PATTERN
+  SECONDARY_SCAN_DISABLE_PATTERN,
+  secondaryGeneratedBundleIgnoreArgs
 } from './secondary-scan-directive-pattern.mjs'
 
 const SOURCE_FILE_PATTERN = /\.(?:[cm]?[jt]sx?)$/
@@ -544,7 +545,9 @@ function isSuppressedDiagnostic(diagnostic, root) {
 
 function runOxlintScan(root, scan, files) {
   const { command, prefixArgs } = resolveOxlintInvocation(root)
-  const result = spawnSync(command, [...prefixArgs, ...scan.args, '--format', 'json', ...files], {
+  const ignoreArgs = scan.args.includes('--config') ? secondaryGeneratedBundleIgnoreArgs(root) : []
+  const args = [...prefixArgs, ...scan.args, ...ignoreArgs, '--format', 'json', ...files]
+  const result = spawnSync(command, args, {
     cwd: root,
     encoding: 'utf8',
     maxBuffer: 128 * 1024 * 1024,

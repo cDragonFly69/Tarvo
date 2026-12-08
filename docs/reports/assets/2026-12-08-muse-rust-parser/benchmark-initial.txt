@@ -1,0 +1,92 @@
+{
+  "output": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-muse-rust-parser/benchmark-final.json",
+  "summary": [
+    {
+      "scenario": "usage-only",
+      "baseline": {
+        "samples": 8,
+        "medianMs": 509.6,
+        "p95Ms": 608.2,
+        "minMs": 489.3,
+        "maxMs": 608.2,
+        "parentPeakRssBytes": {
+          "median": 243548160,
+          "p95": 255033344,
+          "min": 238321664,
+          "max": 255033344
+        }
+      },
+      "current": {
+        "samples": 8,
+        "medianMs": 390.1,
+        "p95Ms": 458.5,
+        "minMs": 381.1,
+        "maxMs": 458.5,
+        "parentPeakRssBytes": {
+          "median": 260587520,
+          "p95": 268566528,
+          "min": 252379136,
+          "max": 268566528
+        }
+      }
+    },
+    {
+      "scenario": "transcript-text",
+      "baseline": {
+        "samples": 8,
+        "medianMs": 739,
+        "p95Ms": 768,
+        "minMs": 721.2,
+        "maxMs": 768,
+        "parentPeakRssBytes": {
+          "median": 261013504,
+          "p95": 273924096,
+          "min": 241221632,
+          "max": 273924096
+        }
+      },
+      "current": {
+        "samples": 8,
+        "medianMs": 664.8,
+        "p95Ms": 700.3,
+        "minMs": 639.3,
+        "maxMs": 700.3,
+        "parentPeakRssBytes": {
+          "median": 265019392,
+          "p95": 303382528,
+          "min": 255098880,
+          "max": 303382528
+        }
+      }
+    },
+    {
+      "scenario": "retained-frames",
+      "baseline": {
+        "samples": 8,
+        "medianMs": 501.9,
+        "p95Ms": 513.8,
+        "minMs": 491.3,
+        "maxMs": 513.8,
+        "parentPeakRssBytes": {
+          "median": 239476736,
+          "p95": 252477440,
+          "min": 237699072,
+          "max": 252477440
+        }
+      },
+      "current": {
+        "samples": 8,
+        "medianMs": 515.1,
+        "p95Ms": 536.6,
+        "minMs": 509.5,
+        "maxMs": 536.6,
+        "parentPeakRssBytes": {
+          "median": 289538048,
+          "p95": 306806784,
+          "min": 272171008,
+          "max": 306806784
+        }
+      }
+    }
+  ]
+}

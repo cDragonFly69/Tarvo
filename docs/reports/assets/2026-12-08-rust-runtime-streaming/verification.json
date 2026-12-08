@@ -1,0 +1,24 @@
+{
+  "localLinksChecked": 34,
+  "brokenLinks": 0,
+  "finalBenchmarkSourceAndRuntimeMatch": true,
+  "benchmarkSamples": 48,
+  "fullOutputEquivalent": true,
+  "rustTests": 22,
+  "nodeTests": 12,
+  "typecheck": "passed in gate-final.log",
+  "scopedLintExitCode": 0,
+  "repositoryGate": "24 of 42 checks failed; see gate-final.log",
+  "sourceSha256": {
+    "src/main/usage/rollups/rust-usage-aggregation.ts": "db2c3239039f1ce29a5bbe7473ad7985b592e892113814e5bacc149cc2baed38",
+    "src/main/usage/rollups/rust-usage-lifecycle.test.ts": "082e50bb2ba5d9f442f710a39dc881890b346c764d53317ec18b8397b198f3e1",
+    "src/main/codex-usage/codex-rollout-file-parse.ts": "df2fab2c3c815b650d64c97eb47e95de0ed43820ae50f67ac762d9a1be032329",
+    "src/main/muse-usage/scanner.ts": "00acf351e0adffb82d41dda89c5a8b3291e64854145115139725819bfcb6fcfe",
+    "src/main/muse-usage/scanner-deduplication.test.ts": "4cae9dcf2eff12a310ad52310bec9962c10f0440b30dce73c52c2d91daa40216",
+    "src/main/opencode-usage/scanner.ts": "5f134484b9dee22c545dc5042174932b2e8ac582ce958113e9585cc8c792cfc6",
+    "src/main/opencode-usage/opencode-usage-row-queries.ts": "f65a19403f8e2c03dc8d245744950828a090f0a5b6857b21f90fd8cc70f3b33e",
+    "src/main/tavro-tools/knowledge/rust-knowledge-runtime.ts": "e4701a5c88964a8e61fe63578678cf806575ffdde9ddad82012ac5cc84232d46",
+    "native/tavro-rust/crates/tavro-cli/src/main.rs": "4b82072208548bfeb783a6a5c01f4c364d47f56289cf6352d00b5722d53888f1",
+    "config/scripts/performance/rust-runtime/rust-usage-pipe-benchmark.mjs": "7faf5101014a447f19a625eb2ba0e187fc3696b9c055749e72794a0eb567a062"
+  }
+}

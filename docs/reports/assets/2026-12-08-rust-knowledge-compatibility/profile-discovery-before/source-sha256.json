@@ -1,0 +1,16 @@
+{
+  "src/main/tavro-profiles/profile-index-store.ts": "ea67a4cda07e1fdd78340589cc22c49a28edead9eb02726141439450f4fe441c",
+  "src/main/tavro-profiles/profile-index-store.test.ts": "7279bcc100814a2ad26b8608d13728e4aaceb0fb793f1c6edb98080529f5a4c7",
+  "src/main/persistence/profile-state/offline-access/profile-state-active-location.ts": "33bbc1b58404b17f38bd389233fc6520bfe3c4aebeb598bac212f4fe6e1b3a04",
+  "src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts": "3f5cef654cd5189e8c02998af5ff4ee8db419e502f76b5f5167695daa3c75f7f",
+  "src/main/persistence/profile-state/recovery/profile-state-recovery-command.ts": "f8137ff2babe69df1e099bea6bb9fe3edd7fa628dc1f37426fdb95a7a5b628ba",
+  "src/main/persistence/profile-state/startup/profile-state-startup-recovery-dialog.ts": "090070b55374b3e103a65ebf411a51112e8eeab4f435e3896e4c42a49414b84d",
+  "src/main/tavrod/profile-state/serve-profile-ssh-targets.ts": "7346e76bffee17d3d68d7faae3991e35d18348c059deb5d162d8bb1fbf7892b0",
+  "src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts": "6676bdb0e4977bec536aee087204d4be3cdfebe7c11dd04a35466934884d3488",
+  "src/main/tavrod/profile-state/tavrod-profile-state-startup.ts": "7f398539bcc2566836b26e5fd3b56ae66517ccff0df48952462789cd5a52bf16",
+  "src/cli/agents/agent-hooks.ts": "5ffb28d6b4cc22233ad4266ea037bc4de58769e14198e159a5fec00b34d05bb7",
+  "src/main/startup/main-process-ready-foundation.ts": "9607c849d0e31edb83d5f5791c1d860ecf185eb9edec5f632cf66d15c72afb0b",
+  "src/cli/profiles/profile-state-recovery-admission.test.ts": "37aed94afbccb8aad5b2eb1a7ef20bcac68a6728f925e9cbb663c8f3e9906176",
+  "src/main/persistence/profile-state/offline-access/profile-state-offline-settings.ts": "48e60d827ea1beb631d3d8e77a336fce3a844caab94c8bee7a7bb6eebcbb9d36",
+  "src/main/persistence/profile-state/recovery/profile-state-recovery-required.ts": "61399eba6f23f0881bd498b23501010cb46a8445f872eafe7f67592b52918482"
+}

@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict'
+import { readFile, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { createRequire } from 'node:module'
+import { build } from 'esbuild'
+import ts from 'typescript-api'
+import { chromium } from 'playwright'
+
+const root = process.cwd()
+const evidence = path.join(root, 'docs/reports/assets/2026-12-08-rust-gate-repair')
+const chartDir = path.join(root, 'src/renderer/src/components/stats/t3-code')
+const require = createRequire(path.join(root, 'package.json'))
+const results = { chartComparisons: 0, targetBoundaries: 0, heartbeat: [] }
+
+async function loadModule(source, resolveDir) {
+  const built = await build({
+    stdin: { contents: source, loader: 'ts', resolveDir },
+    bundle: true, platform: 'node', format: 'cjs', packages: 'external', write: false,
+    logLevel: 'silent'
+  })
+  const module = { exports: {} }
+  new Function('require', 'module', 'exports', built.outputFiles[0].text)(require, module, module.exports)
+  return module.exports
+}
+
+const before = await readFile(path.join(evidence, 'baseline-sources/src/renderer/src/components/stats/t3-code/UsageProviderChart.tsx.txt'), 'utf8')
+const current = await readFile(path.join(chartDir, 'usage-chart-geometry.ts'), 'utf8')
+const names = new Set([
+  'VIEW_WIDTH', 'VIEW_HEIGHT', 'TICK_COUNT', 'PLOT_TOP', 'PLACEHOLDER_TICKS',
+  'valueFor', 'buildPeriodColumns', 'monotoneTangents', 'smoothCurve', 'curvePath',
+  'areaPath', 'niceScale', 'chartScale', 'valueToY', 'buildChart'
+])
+const previousAst = ts.createSourceFile('before.tsx', before, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+const previousNodes = previousAst.statements.filter((node) =>
+  (ts.isFunctionDeclaration(node) && names.has(node.name?.text)) ||
+  (ts.isVariableStatement(node) && node.declarationList.declarations.some((item) => names.has(item.name.getText(previousAst))))
+)
+assert.equal(previousNodes.length, names.size)
+const previousSource = "import { PROVIDER_ORDER } from './usage-providers';\n" +
+  previousNodes.map((node) => node.getText(previousAst)).join('\n') +
+  '\nexport { buildChart, valueToY };'
+const oldChart = await loadModule(previousSource, chartDir)
+const newChart = await loadModule(current, chartDir)
+const providers = ['codex', 'claude', 'grok', 'cursor', 'opencode', 'antigravity', 'pi', 'muse']
+for (const length of [0, 1, 2, 31, 365]) {
+  const periods = Array.from({ length }, (_, i) => `period-${i}`)
+  for (const shape of ['empty', 'varying', 'spike']) {
+    const byPeriod = new Map(periods.filter((_, i) => shape !== 'empty' && i % 7 !== 3).map((period, i) => [period, {
+      byProvider: new Map(providers.map((provider, slot) => {
+        const totalTokens = shape === 'spike' ? (i === 1 ? 2 ** 40 : 0) : (i * 37 + slot * 997) % 20003
+        return [provider, { totalTokens, costUsd: totalTokens / 131071 }]
+      }))
+    }]))
+    for (const metric of ['tokens', 'cost']) {
+      for (const loading of [new Set(), new Set(['claude', 'antigravity'])]) {
+        assert.deepEqual(newChart.buildChart(periods, byPeriod, metric, providers, loading),
+          oldChart.buildChart(periods, byPeriod, metric, providers, loading))
+        results.chartComparisons++
+      }
+    }
+  }
+}
+
+const policyPath = path.join(root, 'src/main/network/managed/network-policy.ts')
+const policy = await loadModule(await readFile(policyPath, 'utf8'), path.dirname(policyPath))
+for (const [host, port, accepted] of [
+  ['localhost', 1, true], ['127.0.0.1', 65535, true], ['::1', 443, true],
+  ['example.test', 443, true], ['', 443, false], ['x'.repeat(254), 443, false],
+  ['example.test', 0, false], ['example.test', 65536, false], ['example.test', 1.5, false],
+  ['example.test', NaN, false], ['example.test', Infinity, false],
+  ...[' ', '\\', '/', '@', '?', '#'].map((char) => [`bad${char}host`, 443, false])
+]) {
+  if (accepted) assert.doesNotThrow(() => policy.validateNetworkTarget(host, port))
+  else assert.throws(() => policy.validateNetworkTarget(host, port), /Invalid connection target/)
+  results.targetBoundaries++
+}
+
+const visibilityBundle = await build({
+  entryPoints: [path.join(root, 'src/renderer/src/lib/window-activity/window-visibility-interval.ts')],
+  tsconfig: path.join(root, 'config/tsconfig.web.json'),
+  bundle: true, format: 'iife', globalName: 'VisibilityIntervals', write: false, logLevel: 'silent'
+})
+const rigSource = await readFile(path.join(root, 'src/renderer/src/vendor/obsidian-prism/dual-mascot-rig.js'), 'utf8')
+const browser = await chromium.launch({ headless: true, channel: process.env.TAVRO_SMOKE_BROWSER_CHANNEL })
+try {
+  const page = await browser.newPage({ viewport: { width: 1000, height: 600 } })
+  const pageErrors = []
+  page.on('pageerror', (error) => pageErrors.push(error.message))
+  await page.setContent('<html><body><div id="stage" style="position:relative;width:640px;height:120px"></div></body></html>')
+  await page.evaluate(() => {
+    const live = new Set()
+    const start = window.setInterval.bind(window)
+    const stop = window.clearInterval.bind(window)
+    window.setInterval = (run, ms) => { const id = start(run, ms); live.add(id); return id }
+    window.clearInterval = (id) => { live.delete(id); stop(id) }
+    window.heartbeatProbe = { live, installed: 0, stopped: 0 }
+    window.setVisible = (visible) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: !visible })
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: visible ? 'visible' : 'hidden' })
+      document.dispatchEvent(new Event('visibilitychange'))
+    }
+  })
+  await page.addScriptTag({ content: visibilityBundle.outputFiles[0].text })
+  await page.addScriptTag({ content: rigSource })
+  await page.evaluate(() => {
+    window.mountRig = () => window.__agDualMascotRig.mountDualMascotStage(document.getElementById('stage'), {
+      installHeartbeat: (run, intervalMs) => {
+        window.heartbeatProbe.installed++
+        const stop = VisibilityIntervals.installWindowVisibilityInterval({ run, intervalMs, runOnVisible: () => {} })
+        return () => { window.heartbeatProbe.stopped++; stop() }
+      }
+    })
+    window.rig = window.mountRig()
+  })
+  async function verifyState(name, expectedIntervals, action) {
+    if (action) await page.evaluate(action)
+    const state = await page.evaluate(() => ({ liveIntervals: window.heartbeatProbe.live.size,
+      installed: window.heartbeatProbe.installed, stopped: window.heartbeatProbe.stopped,
+      cadence: window.rig.getLayoutSnapshot().perf.timerIntervalMs }))
+    assert.equal(state.liveIntervals, expectedIntervals, name)
+    results.heartbeat.push({ name, ...state })
+  }
+  await verifyState('awake', 1)
+  await page.waitForFunction(() => window.rig.getLayoutSnapshot().actors.some((actor) => actor.tick >= 2), undefined, { timeout: 5000 })
+  await verifyState('hidden', 0, () => window.setVisible(false))
+  await verifyState('visible again', 1, () => window.setVisible(true))
+  await verifyState('parked', 0, () => window.rig.park(true))
+  await verifyState('resumed', 1, () => window.rig.resume())
+  await verifyState('disposed', 0, () => window.rig.dispose())
+  await verifyState('visibility after dispose', 0, () => { window.setVisible(false); window.setVisible(true) })
+  await verifyState('mounted hidden', 0, () => { window.setVisible(false); window.rig = window.mountRig() })
+  await verifyState('hidden mount made visible', 1, () => window.setVisible(true))
+  await verifyState('disposed twice', 0, () => { window.rig.dispose(); window.rig.dispose() })
+  assert.deepEqual(pageErrors, [])
+  const balance = await page.evaluate(() => ({ installed: window.heartbeatProbe.installed, stopped: window.heartbeatProbe.stopped }))
+  assert.equal(balance.installed, balance.stopped)
+  results.browserErrors = pageErrors
+} finally {
+  await browser.close()
+}
+await writeFile(path.join(evidence, 'behavior-results.json'), JSON.stringify(results, null, 2) + '\n')
+console.log(JSON.stringify(results, null, 2))

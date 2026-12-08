@@ -1,0 +1,219 @@
+--- before/src/main/native-chat/transcript-streaming/transcript-stream-lines.ts
++++ after/src/main/native-chat/transcript-streaming/transcript-stream-lines.ts
+@@ -94,18 +94,24 @@
+   const decoder = new StringDecoder('utf8')
+   let pending: string[] = []
+   let pendingBytes = 0
++  let sourceBytes = 0
++  let sourceHighSurrogate = false
+   let standIn: string | undefined
+   return { write, end }
+ 
+   function write(chunk: Buffer | string): void {
+     const text = typeof chunk === 'string' ? chunk : decoder.write(chunk)
+     let lineStart = 0
++    let sourceStart = 0
+     let newlineIndex = text.indexOf('\n')
+     while (newlineIndex !== -1) {
+       let segment = text.slice(lineStart, newlineIndex + 1)
++      const sourceEnd =
++        typeof chunk === 'string' ? newlineIndex + 1 : chunk.indexOf(10, sourceStart) + 1
++      countSourceBytes(chunk, sourceStart, sourceEnd)
+       checkRecordBytes(segment.slice(0, -1))
+       if (standIn !== undefined) {
+-        emit(standIn, pendingBytes + 1, true)
++        emit(standIn, sourceBytes, true)
+         standIn = undefined
+         pending = []
+       } else {
+@@ -114,9 +120,12 @@
+           segment = pending.join('')
+           pending = []
+         }
+-        emit(segment.slice(0, -1), Buffer.byteLength(segment, 'utf8'), true)
++        emit(segment.slice(0, -1), sourceBytes, true)
+       }
+       pendingBytes = 0
++      sourceBytes = 0
++      sourceHighSurrogate = false
++      sourceStart = sourceEnd
+       lineStart = newlineIndex + 1
+       newlineIndex = text.indexOf('\n', lineStart)
+     }
+@@ -129,6 +138,25 @@
+       }
+       pending.push(segment)
+     }
++    countSourceBytes(chunk, sourceStart, chunk.length)
++  }
++
++  // Decoder replacement characters may expand corrupt bytes; bookmarks use the original bytes.
++  function countSourceBytes(chunk: Buffer | string, start: number, end: number): void {
++    if (start === end) {
++      return
++    }
++    if (typeof chunk === 'string') {
++      const segment = chunk.slice(start, end)
++      sourceBytes += Buffer.byteLength(segment, 'utf8')
++      if (sourceHighSurrogate && /^[\uDC00-\uDFFF]/.test(segment)) {
++        sourceBytes -= 2
++      }
++      sourceHighSurrogate = /[\uD800-\uDBFF]$/.test(segment)
++    } else {
++      sourceBytes += end - start
++      sourceHighSurrogate = false
++    }
+   }
+ 
+   function checkRecordBytes(segment: string): void {
+@@ -157,13 +185,13 @@
+       pending.push(tail)
+     }
+     if (standIn !== undefined) {
+-      emit(standIn, pendingBytes, false)
++      emit(standIn, sourceBytes, false)
+       standIn = undefined
+       pending = []
+       return
+     }
+     const line = pending.join('')
+-    emit(line, Buffer.byteLength(line, 'utf8'), false)
++    emit(line, sourceBytes, false)
+     pending = []
+   }
+ }
+--- before/src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts
++++ after/src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts
+@@ -41,4 +41,45 @@
+       'record exceeds 3 byte limit'
+     )
+   })
++
++  it('preserves physical byte boundaries when invalid UTF-8 expands during decoding', async () => {
++    const input = Buffer.from([0x61, 0xff, 0x0d, 0x0a, 0xf0, 0x9f, 0x0a, 0x62, 0xc3])
++    for (let width = 1; width <= input.length; width++) {
++      const chunks: Buffer[] = []
++      for (let start = 0; start < input.length; start += width) {
++        chunks.push(input.subarray(start, start + width))
++      }
++      for (const limit of [8, Infinity]) {
++        const records: { line: string; byteLength: number; terminated: boolean }[] = []
++        for await (const record of splitTranscriptStreamLines(Readable.from(chunks), limit)) {
++          records.push(record)
++        }
++        expect(records).toEqual([
++          { line: 'a\ufffd\r', byteLength: 4, terminated: true },
++          { line: '\ufffd', byteLength: 3, terminated: true },
++          { line: 'b\ufffd', byteLength: 2, terminated: false }
++        ])
++      }
++    }
++  })
++
++  it('counts original bytes when oversized corrupt records are replaced', async () => {
++    const input = Buffer.concat([
++      Buffer.from('{"big":"'),
++      Buffer.alloc(20, 0xff),
++      Buffer.from('"}\n')
++    ])
++    const records: { line: string; byteLength: number; terminated: boolean }[] = []
++    for await (const record of splitTranscriptStreamLines(
++      Readable.from([input.subarray(0, 11), input.subarray(11)]),
++      8,
++      (head) => (head.startsWith('{"big"') ? '{}' : undefined)
++    )) {
++      records.push(record)
++    }
++    expect(records).toEqual([
++      { line: '{}', byteLength: 31, terminated: true },
++      { line: '', byteLength: 0, terminated: false }
++    ])
++  })
+ })
+--- before/src/main/native-chat/agent-session-journal/history-import/journal-pi-history.test.ts
++++ after/src/main/native-chat/agent-session-journal/history-import/journal-pi-history.test.ts
+@@ -135,6 +135,42 @@
+   }
+ })
+ 
++test('Rust history keeps physical fallback offsets after invalid UTF-8 and a partial tail', async () => {
++  const input = Buffer.from([
++    123, 34, 97, 34, 58, 34, 255, 34, 125, 10, 123, 34, 98, 34, 58, 49, 125
++  ])
++  for (const includeTrailingLine of [true, false]) {
++    const history = createRustPiHistory()
++    let index = 0
++    try {
++      const read = await decodeTranscriptStream(
++        Readable.from([...input].map((byte) => Buffer.from([byte]))),
++        'raw',
++        0,
++        (line, fallbackId) => {
++          history.record(line, fallbackId, index++)
++          return null
++        },
++        includeTrailingLine,
++        16 * 1024 * 1024,
++        false,
++        history.drain
++      )
++      const entries: { line: string; fallbackId: string; lineIndex: number }[] = []
++      await history.project((entry) => entries.push(entry))
++      expect(read.consumedBytes).toBe(includeTrailingLine ? 17 : 10)
++      expect(entries).toEqual(
++        [
++          { line: '{"a":"\ufffd"}', fallbackId: 'raw:0000000000000000', lineIndex: 0 },
++          { line: '{"b":1}', fallbackId: 'raw:0000000000000010', lineIndex: 1 }
++        ].slice(0, includeTrailingLine ? 2 : 1)
++      )
++    } finally {
++      await history.close()
++    }
++  }
++})
++
+ test('oversized records and incomplete identities cannot produce successful imports', async () => {
+   const history = createRustPiHistory()
+   try {
+--- before/src/main/native-chat/agent-session-journal/history-import/journal-codex-history.test.ts
++++ after/src/main/native-chat/agent-session-journal/history-import/journal-codex-history.test.ts
+@@ -125,6 +125,39 @@
+     ]
+   })
+ })
++
++it.each(['plain', 'compressed'] as const)(
++  'validates original prefix bytes in a %s ancestor containing invalid UTF-8',
++  async (format) => {
++    const parent = await writeCodexHistoryFixture(root, PARENT, ['sky'])
++    const raw = await readFile(parent.filePath)
++    for (let start = raw.indexOf('sky'); start !== -1; start = raw.indexOf('sky', start + 3)) {
++      raw[start + 1] = 0xff
++    }
++    if (format === 'compressed') {
++      await writeFile(`${parent.filePath}.zst`, zstdCompressSync(raw))
++      await rm(parent.filePath)
++    } else {
++      await writeFile(parent.filePath, raw)
++    }
++    const child = await writeCodexHistoryFixture(root, CHILD, ['ice'], parent.position)
++    const result = await prepareLegacyTranscriptImport(request(child.filePath))
++    expect(result.ok && result.items.map((item) => item.body)).toMatchObject([
++      { blocks: [{ text: 's\ufffdy' }] },
++      { blocks: [{ text: 's\ufffdy answer' }] },
++      { blocks: [{ text: 'ice' }] },
++      { blocks: [{ text: 'ice answer' }] }
++    ])
++    await writeCodexHistoryFixture(root, CHILD, ['ice'], {
++      ...parent.position,
++      end_byte_offset: parent.position.end_byte_offset - 1
++    })
++    expect(await prepareLegacyTranscriptImport(request(child.filePath))).toMatchObject({
++      ok: false,
++      error: 'The conversation history ordinal or byte boundary is invalid.'
++    })
++  }
++)
+ 
+ it('revises an inherited turn without inheriting segment proof (source-derived contract)', async () => {
+   const source = await recordedCodexRollout('b')

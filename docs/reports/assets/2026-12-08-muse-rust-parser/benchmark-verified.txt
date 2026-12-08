@@ -1,0 +1,92 @@
+{
+  "output": "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-08-muse-rust-parser/benchmark-verified.json",
+  "summary": [
+    {
+      "scenario": "usage-only",
+      "baseline": {
+        "samples": 8,
+        "medianMs": 648,
+        "p95Ms": 831.8,
+        "minMs": 601.3,
+        "maxMs": 831.8,
+        "parentPeakRssBytes": {
+          "median": 237412352,
+          "p95": 263995392,
+          "min": 235028480,
+          "max": 263995392
+        }
+      },
+      "current": {
+        "samples": 8,
+        "medianMs": 442.9,
+        "p95Ms": 455.8,
+        "minMs": 438,
+        "maxMs": 455.8,
+        "parentPeakRssBytes": {
+          "median": 226697216,
+          "p95": 265650176,
+          "min": 224641024,
+          "max": 265650176
+        }
+      }
+    },
+    {
+      "scenario": "transcript-text",
+      "baseline": {
+        "samples": 8,
+        "medianMs": 870.9,
+        "p95Ms": 1396.8,
+        "minMs": 840.2,
+        "maxMs": 1396.8,
+        "parentPeakRssBytes": {
+          "median": 245317632,
+          "p95": 275283968,
+          "min": 238501888,
+          "max": 275283968
+        }
+      },
+      "current": {
+        "samples": 8,
+        "medianMs": 836.4,
+        "p95Ms": 4339.4,
+        "minMs": 796.6,
+        "maxMs": 4339.4,
+        "parentPeakRssBytes": {
+          "median": 234397696,
+          "p95": 263520256,
+          "min": 229195776,
+          "max": 263520256
+        }
+      }
+    },
+    {
+      "scenario": "retained-frames",
+      "baseline": {
+        "samples": 8,
+        "medianMs": 570.7,
+        "p95Ms": 616.8,
+        "minMs": 558,
+        "maxMs": 616.8,
+        "parentPeakRssBytes": {
+          "median": 244015104,
+          "p95": 255639552,
+          "min": 238419968,
+          "max": 255639552
+        }
+      },
+      "current": {
+        "samples": 8,
+        "medianMs": 572.7,
+        "p95Ms": 772.4,
+        "minMs": 559.8,
+        "maxMs": 772.4,
+        "parentPeakRssBytes": {
+          "median": 225247232,
+          "p95": 226328576,
+          "min": 224968704,
+          "max": 226328576
+        }
+      }
+    }
+  ]
+}

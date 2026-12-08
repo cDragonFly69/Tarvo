@@ -221,7 +221,11 @@ async function decodeReplacementItems(input: {
   let paginated = false
   const pi =
     input.agent === 'pi'
-      ? createPiTranscriptCollector(toItem, (line, lineIndex) => tracker.identify(line, lineIndex))
+      ? createPiTranscriptCollector(
+          toItem,
+          (line, lineIndex) => tracker.identify(line, lineIndex),
+          input.signal
+        )
       : null
   const forkTip = createImportedForkTip()
   let lineIndex = 0
@@ -232,7 +236,8 @@ async function decodeReplacementItems(input: {
       {
         filePath: input.filePath,
         codex: input.transcriptAgent === 'codex',
-        roots: input.codexSessionsDirs
+        roots: input.codexSessionsDirs,
+        drain: pi?.drain
       },
       (line, fallbackId, recordId, selected = true) => {
         if (selected) {
@@ -282,6 +287,6 @@ async function decodeReplacementItems(input: {
     const sourceEmpty = consumedBytes === 0 || !conversation
     return { items: retained.items(), sourceEmpty, forkTipItemIds: forkTip.settledItems() }
   } finally {
-    pi?.close()
+    await pi?.close()
   }
 }

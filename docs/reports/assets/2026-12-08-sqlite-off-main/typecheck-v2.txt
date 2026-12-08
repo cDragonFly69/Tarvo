@@ -1,0 +1,48 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.node.json
+src/main/automations/launch/automation-run-setup-skip.ts(25,7): error TS2741: Property 'scripts' is missing in type 'Promise<TavroHooks | null>' but required in type 'TavroHooks'.
+src/main/environment-doctor/environment-doctor-setup.ts(29,44): error TS2345: Argument of type 'Promise<string | null>' is not assignable to parameter of type 'string'.
+src/main/environment-doctor/environment-doctor-setup.ts(30,16): error TS2801: This condition will always return true since this 'Promise<string | null>' is always defined.
+src/main/git/worktrees/content-paths/worktree-shared-directories.ts(27,43): error TS2339: Property 'worktree' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/git/worktrees/content-paths/worktree-shared-directories.ts(57,45): error TS2339: Property 'worktree' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/git/worktrees/content-paths/worktree-shared-directories.ts(71,53): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/main/git/worktrees/content-paths/worktree-shared-directories.ts(84,23): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/main/ipc/ephemeral-vm/ephemeral-vm-recipe-context.ts(18,58): error TS2339: Property 'environmentRecipeDiagnostics' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/ipc/ephemeral-vm/ephemeral-vm-recipe-context.ts(29,58): error TS2339: Property 'environmentRecipeDiagnostics' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/ipc/ephemeral-vm/ephemeral-vm-recipe-context.ts(57,47): error TS2339: Property 'environmentRecipes' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/ipc/ephemeral-vm/ephemeral-vm-recipe-context.ts(58,25): error TS2339: Property 'environmentRecipeDiagnostics' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/ipc/ephemeral-vm/ephemeral-vm-recipe-context.ts(75,51): error TS2339: Property 'environmentRecipes' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/ipc/ephemeral-vm/ephemeral-vm-recipe-context.ts(76,29): error TS2339: Property 'environmentRecipeDiagnostics' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/ipc/ephemeral-vm/ephemeral-vm-recipe-context.ts(113,56): error TS2339: Property 'environmentRecipes' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/ipc/ephemeral-vm/ephemeral-vm-recipe-context.ts(125,50): error TS2339: Property 'environmentRecipes' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/ipc/ephemeral-vm/ephemeral-vm-recipe-context.ts(155,52): error TS2339: Property 'environmentRecipes' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/ipc/worktrees/removal/execute-worktree-removal.ts(164,32): error TS2339: Property 'scripts' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/ipc/worktrees/worktree-remote.ts(1197,55): error TS2339: Property 'scripts' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/ipc/worktrees/worktree-remote.ts(1828,69): error TS2741: Property 'scripts' is missing in type 'Promise<TavroHooks | null>' but required in type 'TavroHooks'.
+src/main/ipc/worktrees/worktree-remote.ts(1831,7): error TS2741: Property 'scripts' is missing in type 'Promise<TavroHooks | null>' but required in type 'TavroHooks'.
+src/main/ipc/worktrees/worktree-remote.ts(1838,43): error TS2741: Property 'scripts' is missing in type 'Promise<TavroHooks | null>' but required in type 'TavroHooks'.
+src/main/ipc/worktrees/worktree-remote.ts(1844,39): error TS2339: Property 'defaultTabs' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/ipc/worktrees/worktree-remote.ts(1845,36): error TS2339: Property 'defaultTabs' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/ipc/worktrees/worktree-remote.ts(1867,29): error TS2339: Property 'setupAgentStartupPolicy' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/runtime/repositories/runtime-repository-hooks-commands.ts(64,36): error TS2345: Argument of type 'Promise<TavroHooks | null> | null' is not assignable to parameter of type 'TavroHooks | null'.
+  Property 'scripts' is missing in type 'Promise<TavroHooks | null>' but required in type 'TavroHooks'.
+src/main/runtime/repositories/runtime-repository-hooks-commands.ts(70,35): error TS2345: Argument of type 'Promise<string | null>' is not assignable to parameter of type 'string'.
+src/main/runtime/repositories/runtime-repository-hooks-commands.ts(70,47): error TS2801: This condition will always return true since this 'Promise<import("/Users/dragonfly/codeproject/Tavro/src/shared/workspace-setup/tavro-yaml-hook-types").TavroHooks | null>' is always defined.
+src/main/runtime/workspaces/creation/created-worktree-approved-setup.ts(62,48): error TS2741: Property 'scripts' is missing in type 'Promise<TavroHooks | null>' but required in type 'TavroHooks'.
+src/main/runtime/workspaces/creation/runtime-local-worktree-create.ts(106,32): error TS2339: Property 'scripts' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/runtime/workspaces/creation/runtime-local-worktree-setup.ts(61,48): error TS2741: Property 'scripts' is missing in type 'Promise<TavroHooks | null>' but required in type 'TavroHooks'.
+src/main/runtime/workspaces/removal/runtime-registered-local-worktree-removal.ts(95,12): error TS2339: Property 'scripts' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/runtime/workspaces/removal/runtime-registered-local-worktree-removal.ts(112,21): error TS2339: Property 'scripts' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/runtime/workspaces/removal/workspace-registration-removal.ts(142,38): error TS2339: Property 'scripts' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/tavro-tools/image-studio/image-api-store.test.ts(75,15): error TS6133: 'inspection' is declared but its value is never read.
+src/main/tavro-tools/image-studio/image-studio-store.test.ts(49,15): error TS6133: 'inspection' is declared but its value is never read.
+src/main/tavro-tools/image-studio/image-studio-store.test.ts(134,15): error TS6133: 'inspection' is declared but its value is never read.
+src/main/workspace-hooks/issue-command-file.ts(25,31): error TS2339: Property 'issueCommand' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/workspace-hooks/workspace-hook-inspection.ts(67,54): error TS2345: Argument of type 'Promise<string>' is not assignable to parameter of type 'string'.
+src/main/workspace-hooks/workspace-hook-inspection.ts(74,21): error TS2345: Argument of type 'Promise<string>' is not assignable to parameter of type 'PathLike'.
+  Type 'Promise<string>' is missing the following properties from type 'Buffer<ArrayBufferLike>': slice, subarray, write, toJSON, and 105 more.
+src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts(45,40): error TS2339: Property 'scripts' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/workspaces/cleanup/workspace-cleanup-removal-step.ts(46,60): error TS2339: Property 'scripts' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/workspaces/removal/folder-workspace-archive-hook.ts(29,15): error TS2339: Property 'scripts' does not exist on type 'Promise<TavroHooks | null>'.
+src/main/workspaces/removal/folder-workspace-archive-hook.ts(38,5): error TS2741: Property 'scripts' is missing in type 'Promise<TavroHooks | null>' but required in type 'TavroHooks'.
+tsrs config/tsconfig.node.json exited with code 2
+[ELIFECYCLE] Command failed with exit code 1.

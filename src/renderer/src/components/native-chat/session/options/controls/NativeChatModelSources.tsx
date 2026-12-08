@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { ExternalLink, Plus, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -22,6 +22,17 @@ import {
   type ProviderSourceClientGroup
 } from './provider-source-categories'
 import { resolveProviderSourceRateLimits } from './provider-source-account-quota'
+import type { ProviderSourceQuotaDisplayMode } from './provider-source-account-presentation'
+
+const QUOTA_MODE_STORAGE_KEY = 'tavro:provider-source-quota-mode'
+
+function readStoredQuotaDisplayMode(): ProviderSourceQuotaDisplayMode {
+  try {
+    return window.localStorage.getItem(QUOTA_MODE_STORAGE_KEY) === 'models' ? 'models' : 'windows'
+  } catch {
+    return 'windows'
+  }
+}
 
 export type NativeChatSourceBrowse = {
   app: ModelRouteClientApp
@@ -63,8 +74,21 @@ export function NativeChatModelSources(props: {
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedCategory, setSelectedCategory] = useState<ProviderSourceCategoryId | null>(null)
+  const [quotaDisplayMode, setQuotaDisplayMode] = useState<ProviderSourceQuotaDisplayMode>(
+    readStoredQuotaDisplayMode
+  )
+  const toggleQuotaDisplayMode = (): void => {
+    const next: ProviderSourceQuotaDisplayMode =
+      quotaDisplayMode === 'windows' ? 'models' : 'windows'
+    setQuotaDisplayMode(next)
+    try {
+      window.localStorage.setItem(QUOTA_MODE_STORAGE_KEY, next)
+    } catch {
+      // Ignore storage quota / sandbox write errors.
+    }
+  }
 
-  useEffect(() => {
+  const refreshOnOpen = useEffectEvent(() => {
     void fetchInactiveClaudeAccountUsage()
     void fetchInactiveCodexAccountUsage()
     const now = Date.now()
@@ -79,8 +103,9 @@ export function NativeChatModelSources(props: {
     if (needsRefresh) {
       void refreshRateLimits()
     }
-    // Only trigger when the provider picker opens; store updates must not re-loop refreshes.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  })
+  useEffect(() => {
+    refreshOnOpen()
   }, [])
 
   const antigravityGroup: ProviderSourceClientGroup = {
@@ -90,30 +115,41 @@ export function NativeChatModelSources(props: {
     showNative: (props.antigravity?.providers.length ?? 0) === 0
   }
   const clients: ProviderSourceClientGroup[] =
-    props.currentApp === 'antigravity'
+    props.currentApp === 'dsh'
       ? [
-          antigravityGroup,
+          { app: 'dsh', providers: [], showNative: true },
           {
             app: 'codex',
             providers: props.codex?.providers ?? props.control.providers,
             showNative: true
           },
-          { app: 'claude', providers: props.alternate.providers, showNative: true }
-        ]
-      : [
-          {
-            app: props.currentApp,
-            providers: props.control.providers,
-            nativeAccount: props.control.selection?.nativeAccount,
-            showNative: true
-          },
-          {
-            app: props.currentApp === 'codex' ? 'claude' : 'codex',
-            providers: props.alternate.providers,
-            showNative: true
-          },
+          { app: 'claude', providers: props.alternate.providers, showNative: true },
           antigravityGroup
         ]
+      : props.currentApp === 'antigravity'
+        ? [
+            antigravityGroup,
+            {
+              app: 'codex',
+              providers: props.codex?.providers ?? props.control.providers,
+              showNative: true
+            },
+            { app: 'claude', providers: props.alternate.providers, showNative: true }
+          ]
+        : [
+            {
+              app: props.currentApp,
+              providers: props.control.providers,
+              nativeAccount: props.control.selection?.nativeAccount,
+              showNative: true
+            },
+            {
+              app: props.currentApp === 'codex' ? 'claude' : 'codex',
+              providers: props.alternate.providers,
+              showNative: true
+            },
+            antigravityGroup
+          ]
   const categories = buildProviderSourceCategories(clients)
   const activeCategory: ProviderSourceCategoryId =
     selectedCategory && categories.some((category) => category.id === selectedCategory)
@@ -121,13 +157,24 @@ export function NativeChatModelSources(props: {
       : defaultProviderSourceCategory(categories)
   const visibleClients = filterClientGroupsForCategory(clients, activeCategory)
   const sourceError = [props.control.error, props.alternate.error].filter(Boolean).join('\n')
+  const triggerRefresh = () => {
+    props.onRefresh()
+    setRefreshing(true)
+    void Promise.allSettled([
+      refreshRateLimits(),
+      fetchInactiveClaudeAccountUsage(),
+      fetchInactiveCodexAccountUsage()
+    ]).finally(() => setRefreshing(false))
+  }
   const group = (client: ProviderSourceClientGroup) => {
     const { app, providers, nativeAccount, showNative } = client
     const current = app === props.currentApp
     const currentId = current
       ? app === 'antigravity'
         ? props.antigravity?.activeProviderId
-        : props.control.selection?.route?.providerId
+        : app === 'dsh'
+          ? undefined
+          : props.control.selection?.route?.providerId
       : null
     const selectedId = props.selectedBrowse
       ? props.selectedBrowse.app === app
@@ -137,11 +184,15 @@ export function NativeChatModelSources(props: {
     const heading =
       activeCategory === 'antigravity' && app !== 'antigravity'
         ? t('modelRoute.ccSwitchGeminiGroup', 'CC Switch · Gemini')
-        : app === 'claude'
-          ? t('modelRoute.claudeClient', 'Claude Code')
-          : app === 'antigravity'
-            ? t('modelRoute.antigravityClient', 'Gemini · Antigravity')
-            : t('modelRoute.codexClient', 'Codex')
+        : activeCategory === 'dsh' && app !== 'dsh'
+          ? 'CC Switch · DeepSeek'
+          : app === 'claude'
+            ? t('modelRoute.claudeClient', 'Claude Code')
+            : app === 'antigravity'
+              ? t('modelRoute.antigravityClient', 'Gemini · Antigravity')
+              : app === 'dsh'
+                ? 'DeepSeek Harness'
+                : t('modelRoute.codexClient', 'Codex')
     return (
       <div key={app} data-source-client={app}>
         <NativeChatModelSourceList
@@ -153,7 +204,10 @@ export function NativeChatModelSources(props: {
           rateLimitsFor={(provider) =>
             resolveProviderSourceRateLimits({ app, provider, rateLimits, settings })
           }
+          quotaDisplayMode={quotaDisplayMode}
+          onToggleQuotaDisplayMode={toggleQuotaDisplayMode}
           onManageAccount={props.onManageAccount ? () => props.onManageAccount?.(app) : undefined}
+          onRetryRefresh={triggerRefresh}
           currentId={currentId}
           selectedId={selectedId}
           disabled={saving || props.control.busy}
@@ -208,15 +262,7 @@ export function NativeChatModelSources(props: {
             disabled={refreshing}
             aria-label={t('modelRoute.refreshSources', 'Refresh model sources')}
             className="text-muted-foreground hover:text-foreground"
-            onClick={() => {
-              props.onRefresh()
-              setRefreshing(true)
-              void Promise.allSettled([
-                refreshRateLimits(),
-                fetchInactiveClaudeAccountUsage(),
-                fetchInactiveCodexAccountUsage()
-              ]).finally(() => setRefreshing(false))
-            }}
+            onClick={triggerRefresh}
           >
             <RefreshCw aria-hidden className={cn('size-3', refreshing && 'animate-spin')} />
           </Button>

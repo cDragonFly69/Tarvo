@@ -1,6 +1,7 @@
 import type React from 'react'
 import { Folder, GitBranchPlus, GitFork, MessageSquarePlus, Users } from 'lucide-react'
 import type { AgentLaunchCodeMode } from '../../../../shared/workspace/creation/agent-launch-code-mode'
+import type { Translate } from '@/i18n/use-translate'
 
 export type DraftAgentModeMeta = {
   id: AgentLaunchCodeMode
@@ -11,39 +12,70 @@ export type DraftAgentModeMeta = {
 
 export function getDraftAgentModeMeta(
   mode: AgentLaunchCodeMode,
-  repoIsGit: boolean
+  repoIsGit: boolean,
+  t: Translate
 ): DraftAgentModeMeta {
   switch (mode) {
     case 'current-workspace':
       return {
         id: mode,
-        title: '继续当前任务',
+        title: t(
+          'auto.components.worktree.creation.draft.agent.mode.meta.d8dd0baf93',
+          'Continue current task'
+        ),
         summary: repoIsGit
-          ? '在当前工作区开新会话，共用代码和分支'
-          : '在当前工作区开新会话，共用当前目录内容',
+          ? t(
+              'auto.components.worktree.creation.draft.agent.mode.meta.cb91c57e43',
+              'Open a chat in the current workspace, sharing its code and branch'
+            )
+          : t(
+              'auto.components.worktree.creation.draft.agent.mode.meta.e0311dc3b4',
+              'Open a chat in the current workspace, sharing its folder'
+            ),
         icon: MessageSquarePlus
       }
     case 'new-independent-task':
       return {
         id: mode,
-        title: '开始独立任务',
+        title: t(
+          'auto.components.worktree.creation.draft.agent.mode.meta.f5622d17b9',
+          'Start independent task'
+        ),
         summary: repoIsGit
-          ? '先写需求草稿，首次发送时创建新分支和工作树'
-          : '先写需求草稿，首次发送时创建文件夹工作区',
+          ? t(
+              'auto.components.worktree.creation.draft.agent.mode.meta.7661dd6823',
+              'Draft the task first; create a branch and worktree on the first send'
+            )
+          : t(
+              'auto.components.worktree.creation.draft.agent.mode.meta.d552058cf1',
+              'Draft the task first; create a folder workspace on the first send'
+            ),
         icon: repoIsGit ? GitBranchPlus : Folder
       }
     case 'join-workspace':
       return {
         id: mode,
-        title: '加入任务协作',
-        summary: '把新智能体加入选定的已有工作区',
+        title: t(
+          'auto.components.worktree.creation.draft.agent.mode.meta.ecacbe00d8',
+          'Join task collaboration'
+        ),
+        summary: t(
+          'auto.components.worktree.creation.draft.agent.mode.meta.a47a561ebb',
+          'Add an agent to the selected workspace'
+        ),
         icon: Users
       }
     case 'new-child-workspace':
       return {
         id: mode,
-        title: '独立子工作区',
-        summary: '从父工作区拉出独立方案，完成后审查并合并',
+        title: t(
+          'auto.components.worktree.creation.draft.agent.mode.meta.882ca8456d',
+          'Independent child workspace'
+        ),
+        summary: t(
+          'auto.components.worktree.creation.draft.agent.mode.meta.39c155af74',
+          'Develop independently from the parent workspace, then review and merge'
+        ),
         icon: GitFork
       }
   }

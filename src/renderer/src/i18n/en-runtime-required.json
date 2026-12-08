@@ -18,7 +18,6 @@
     }
   },
   "agentCliUpdate": {
-    "cardLater": "Later",
     "heading_one": "{{count}} CLI update available",
     "heading_other": "{{count}} CLI updates available",
     "statusCount_one": "{{count}} CLI update",
@@ -126,11 +125,6 @@
         "projectsFailedToLoad_other": "{{failed}} of {{count}} projects failed to load",
         "shownCount_one": "{{count}} shown",
         "shownCount_other": "{{count}} shown"
-      },
-      "UpdateCard": {
-        "9abc59f814": "Update Available",
-        "fdd4a364fa": "Sessions won't be interrupted.",
-        "moreSinceLastUpdate": "+{{count}} more since your last update"
       },
       "WorktreeJumpPalette": {
         "itemsAvailable_one": "{{count}} item available.",
@@ -753,10 +747,8 @@
         },
         "Settings": {
           "084d8fac5b": "Privacy & Security",
-          "21f09426ea": "Optional. Tavro works with your existing provider logins; add accounts only if you want Tavro to help switch between them.",
           "23931df7e8": "Remote Hosts",
           "23c6874fdf": "AI Capabilities",
-          "4198aae333": "AI provider accounts",
           "8bd117d669": "Interface",
           "9abb9be3bc": "Set Up",
           "e1578cd4bc": "Workflows"
@@ -1007,7 +999,6 @@
           "livePorts_other": "{{count}} live ports"
         },
         "WorktreeList": {
-          "bb85cd86ba": "Create workspace for {{value0}}",
           "childCount_one": "{{count}} child",
           "childCount_other": "{{count}} children",
           "groupProjectsRemained_one": "{{remaining}} of {{count}} contained project remained after deleting the group.",
@@ -1147,15 +1138,6 @@
       },
       "stats": {
         "UsageOverviewPane": {
-          "apiEstimate": "API price estimate",
-          "dailyTokensTitle": "Daily tokens",
-          "inferredPricing": "Inferred pricing",
-          "metricCost": "Cost",
-          "metricFilter": "Usage metric",
-          "metricTokens": "Tokens",
-          "modelColumn": "Model",
-          "newInput": "New input",
-          "outputTokens": "Output",
           "sessionCount_one": "{{formatted}} session",
           "sessionCount_other": "{{formatted}} sessions"
         },
@@ -1646,6 +1628,7 @@
         "zoom": "Meetings, recordings and transcripts"
       },
       "line": {
+        "agy-fast": "Batched search, atomic edits and concurrent checks. Requires Node.js 20 or later.",
         "airtable": "Query and edit bases, tables and records",
         "atlassian": "Jira issues and Confluence pages",
         "clickup": "Manage tasks, lists and docs",
@@ -2755,16 +2738,7 @@
         "botCount_other": "{{count}} bots",
         "fileCount_one": "{{count}} file",
         "fileCount_other": "{{count}} files",
-        "placeholder": "Ask anything, @ to mention files, / for commands",
-        "dshPurge": "DSH Purge",
-        "dshPurgeToggle": "DSH Purge toggle",
-        "dshPurgeActions": "DSH Purge actions",
-        "dshPurgeDesktopOnly": "Desktop only.",
-        "dshPurgeNotInstalled": "{{name}} {{version}} is not installed",
-        "dshPurgeNoOffer": "Not installed: no install offer yet (wait for the provider, or drop ~/.dsh/dsh-purge/offer.json).",
-        "dshPurgeLicense": "License: {{license}}",
-        "dshPurgeSteps": "Steps: {{steps}}",
-        "dshPurgeInstall": "Install locally"
+        "placeholder": "Ask anything, @ to mention files, / for commands"
       },
       "composerErrors": {
         "commandTakesNoArguments": "Use /{{name}} without arguments.",
@@ -2975,10 +2949,6 @@
         "byteCount_one": "{{count}} byte",
         "byteCount_other": "{{count}} bytes"
       },
-      "question": {
-        "back": "Back",
-        "noteLabel": "Note"
-      },
       "queuedMessages": {
         "editChanged": "This message changed while you were editing. Your edit is in the chat box.",
         "editChangedNotSaved": "This message changed while you were editing. Your edit wasn't saved.",
@@ -3070,7 +3040,6 @@
         "workedFor": "Worked for {{value0}}",
         "workingFor": "Working for {{value0}}"
       },
-      "stop": "Stop the agent",
       "subagents": {
         "ran_one": "Ran {{count}} subagent",
         "ran_other": "Ran {{count}} subagents",
@@ -3407,12 +3376,6 @@
       "subagents_other": "{{count}} subagents"
     }
   },
-  "tavroTools": {
-    "image": {
-      "manageAccounts": "Manage accounts"
-    },
-    "tools": "Tools"
-  },
   "editor": {
     "pdfExport": {
       "errors": {
@@ -3506,14 +3469,50 @@
     "unhide": "Show All",
     "zoom": "Zoom"
   },
-  "modelRoute": {
-    "effortCatalogUnavailable": "Could not verify this model’s reasoning levels: {{error}}",
-    "manageAccount": "Choose account…",
-    "qwen": "Qwen",
-    "recommendedEffort": "Recommended",
-    "thinkingTitle": "Thinking Level (Thinking)",
-    "xai": "xAI",
-    "zhipu": "Zhipu · GLM"
+  "muyu": {
+    "environmentCheck": {
+      "action": {
+        "openLanguage": "Open language settings",
+        "openLocation": "Open location settings",
+        "openNetwork": "Open network settings",
+        "openRegion": "Open region settings",
+        "openTimezone": "Open date & time"
+      },
+      "item": {
+        "aiConnectivity": "AI endpoint connectivity",
+        "dnsLeak": "DNS leak check",
+        "ipStability": "IP stability",
+        "locationMatch": "Location data vs proxy IP",
+        "locationServices": "Location services",
+        "proxyIp": "Proxy IP location",
+        "systemLanguage": "System language vs IP locale",
+        "timezone": "Time zone vs proxy IP"
+      },
+      "note": {
+        "aiDnsLeak": "AI endpoint requests leak DNS: the resolver region differs from the proxy IP region.",
+        "aiRegionBlocked": "Some AI endpoints block the current proxy IP's region.",
+        "aiUnreachable": "This network path cannot reach some AI endpoints.",
+        "clockSkew": "System clock is more than five minutes off network time, which can trigger auth failures or risk controls.",
+        "countryJump": "The exit IP region changed recently. Frequent cross-region jumps raise AI account ban risk.",
+        "datacenterIp": "A datacenter IP was detected. A static residential ISP node keeps Claude accounts stable long term.",
+        "dnsMismatch": "DNS egress region differs from the proxy IP region. Route DNS and the proxy through the same region.",
+        "dualStackFlap": "Connections alternate between IPv4 and IPv6 exit addresses, which can look like rapid IP changes to AI services.",
+        "externalClaudeDesktop": "The official Claude desktop client is running outside this app, so its background traffic is not covered by this proxy.",
+        "frequentIpChange": "The exit IP changed frequently recently. Pin a single static node for stable AI access.",
+        "mainlandChina": "Mainland China signals found. Adjust these before using AI services.",
+        "mainlandChinaAndMismatch": "Mainland China signals found, and they disagree with the proxy IP.",
+        "mismatch": "Does not match the proxy IP location.",
+        "noProxy": "No proxy or VPN detected. Turn on your proxy and check again.",
+        "restrictedRegion": "This proxy region is restricted by Claude and similar AI services. Switch to a supported region.",
+        "rotatingIp": "Different exit IPs appeared across consecutive connections. Rotating or load-balanced proxies raise AI account risk."
+      },
+      "routeDirect": "Direct connection",
+      "routeLocal": "Local proxy {{address}}",
+      "routeManual": "Manual proxy {{address}}",
+      "routeNoneBlocked": "No proxy found",
+      "routeSystem": "System proxy {{address}}",
+      "routeTunnel": "VPN tunnel ({{via}})"
+    }
   },
   "perfNotices": {
     "hiddenTabs": {
@@ -3784,10 +3783,6 @@
     }
   },
   "sidebar": {
-    "activityFilter": {
-      "activeAndReview": "Active & Review",
-      "emptyTitle": "No active or review-ready tasks right now"
-    },
     "agentSummary": {
       "agentCount_one": "{{count}} agent",
       "agentCount_other": "{{count}} agents",
@@ -3856,15 +3851,6 @@
         "targetNotEmpty": "\"{{name}}\" already exists at this location and is not empty.",
         "targetNotFolder": "\"{{name}}\" already exists at this location and is not a folder."
       }
-    },
-    "sessionStatus": {
-      "confirm": "Confirm",
-      "done": "Done",
-      "failed": "Failed",
-      "input": "Input",
-      "monitoring": "Monitoring",
-      "unconfirmed": "Check",
-      "working": "Working"
     },
     "wslHosts": {
       "addErrors": {
@@ -4014,22 +4000,6 @@
     }
   },
   "t3Usage": {
-    "breakdown": "Breakdown",
-    "byDay": "Usage breakdown by day",
-    "cacheHit": "Cache hit",
-    "cacheRead": "Cache read",
-    "cacheWrite": "Cache write",
-    "dailyCost": "Daily cost",
-    "dailyCostByProvider": "Daily cost by provider",
-    "dailyTokensByProvider": "Daily processed tokens by provider",
-    "day": "Day",
-    "metricLimits": "Limits",
-    "noActivity": "No activity in this window.",
-    "noDailyPrices": "Daily prices are unavailable for this selection.",
-    "processedTokens": "Processed tokens",
-    "providerCostShare": "{{share}} of cost · {{tokens}} tokens",
-    "providerTokenShare": "{{share}} of tokens · {{cost}}",
-    "share": "Share",
     "source": {
       "30d": "30 days",
       "7d": "7 days",
@@ -4101,13 +4071,11 @@
       "unpriced": "Unpriced",
       "unpricedDetails": "Unpriced usage details",
       "unpricedNotice": "API estimate excludes {{share}} unpriced records.",
+      "unpricedUsage": "Costs were not reported. Switch to tokens to view measured consumption.",
       "unsupportedProviders": "Historical usage is not available for {{providers}} on this host.",
       "usage": "Usage",
       "usageBreakdown": "Usage breakdown"
-    },
-    "tokensByType": "Tokens by type",
-    "total": "Total",
-    "totals": "Totals"
+    }
   },
   "tabHoverCard": {
     "namingFailure": {

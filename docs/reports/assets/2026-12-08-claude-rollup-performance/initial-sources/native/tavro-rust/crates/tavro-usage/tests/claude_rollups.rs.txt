@@ -1,0 +1,31 @@
+use std::io::BufReader;
+use tavro_usage::{Projection, aggregate_claude_input};
+
+#[test]
+fn rollup_protocol_rejects_truncated_and_conflicting_frames() {
+    let valid = "{\"turn\":[[\"s\",\"2026-12-07T00:00:00Z\",null,null,null,null,\"2026-12-07\",\"p\",\"P\",null,null,[1.5,0.1,0,0,0]],null,null,null]}\n";
+    let result =
+        aggregate_claude_input(valid.as_bytes(), Projection::Sessions, false, "en-US").unwrap();
+    assert_eq!(
+        serde_json::to_value(result).unwrap()["sessions"][0][9][0],
+        1.5
+    );
+    for input in [
+        "{\"session\":[]}\n",
+        "{\"daily\":null}\n",
+        valid.trim_end(),
+        valid,
+    ] {
+        for capacity in [1, 65536] {
+            assert!(
+                aggregate_claude_input(
+                    BufReader::with_capacity(capacity, input.as_bytes()),
+                    Projection::Sessions,
+                    true,
+                    "en-US",
+                )
+                .is_err()
+            );
+        }
+    }
+}

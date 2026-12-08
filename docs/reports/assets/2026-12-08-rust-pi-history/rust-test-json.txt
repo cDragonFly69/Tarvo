@@ -1,0 +1,32 @@
+   Compiling tavro-history v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-history)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.05s
+     Running unittests src/lib.rs (/private/tmp/tavro-history-target/debug/build/tavro-history/3cb7bf260f46424e/out/tavro_history-3cb7bf260f46424e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pi_history.rs (/private/tmp/tavro-history-target/debug/build/tavro-history/8cd10958ac848173/out/pi_history-8cd10958ac848173)
+
+running 5 tests
+test malformed_protocol_and_ambiguous_branches_fail_explicitly ... FAILED
+test unselected_json_bodies_remain_lossless_and_keys_follow_json_parse ... ok
+test legacy_indexes_count_parsed_headers_and_exclude_broken_json ... ok
+test active_parent_chain_uses_latest_compaction_and_kept_ancestor ... ok
+test row_and_byte_pages_do_not_skip_or_duplicate_entries ... ok
+
+failures:
+
+---- malformed_protocol_and_ambiguous_branches_fail_explicitly stdout ----
+
+thread 'malformed_protocol_and_ambiguous_branches_fail_explicitly' (156799004) panicked at crates/tavro-history/tests/pi_history.rs:128:89:
+called `Result::unwrap()` on an `Err` value: Error("unexpected end of hex escape", line: 223, column: 26)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    malformed_protocol_and_ambiguous_branches_fail_explicitly
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+error: test failed, to rerun pass `-p tavro-history --test pi_history`

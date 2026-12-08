@@ -23,6 +23,7 @@ import type {
 } from '../../../../shared/tavro-tools/image-api-contract'
 import { ImageStudioSourcePicker } from './ImageStudioSourcePicker'
 import { useImageStudioDraft } from './image-studio-draft'
+import { useTranslate } from '@/i18n/use-translate'
 
 const COUNTS = Array.from({ length: MAX_STUDIO_IMAGES }, (_, index) => index + 1)
 const ASPECT_RATIOS: readonly StudioAspectRatio[] = ['1:1', '16:9', '9:16', '4:3', '3:2']
@@ -64,6 +65,7 @@ export function ImageStudioComposer({
   onAddReferenceFiles: (files: FileList | File[]) => Promise<void>
   onSubmit: (event?: FormEvent) => Promise<void>
 }) {
+  const t = useTranslate()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const { source, model, prompt, count, rotation, aspectRatio, quality, referenceImages } =
     useImageStudioDraft()
@@ -135,7 +137,10 @@ export function ImageStudioComposer({
             }
           }}
           maxLength={MAX_STUDIO_PROMPT_LENGTH}
-          placeholder="描述你想生成的画面（支持拖拽或 Cmd+V 粘贴参考图，Cmd+Enter 立即加入队列）…"
+          placeholder={t(
+            'auto.components.tavro.tools.ImageStudioComposer.58e65ba7f1',
+            'Describe your image; drop or paste reference images…'
+          )}
           className="min-h-[64px] max-h-40 resize-none border-0 bg-transparent p-0 text-sm shadow-none focus-visible:ring-0"
         />
 
@@ -157,7 +162,10 @@ export function ImageStudioComposer({
             type="button"
             variant="ghost"
             size="icon-sm"
-            title="上传参考图（最多 4 张）"
+            title={t(
+              'auto.components.tavro.tools.ImageStudioComposer.e9db15bb9c',
+              'Upload reference images (up to 4)'
+            )}
             onClick={() => fileInputRef.current?.click()}
             className="h-8 w-8 rounded-lg border border-border/70 bg-secondary/40"
           >
@@ -184,10 +192,17 @@ export function ImageStudioComposer({
             }
           >
             <SelectTrigger className="h-8 w-40 rounded-lg border-border/70 bg-secondary/40 text-xs">
-              <SelectValue placeholder="默认模型" />
+              <SelectValue
+                placeholder={t(
+                  'auto.components.tavro.tools.ImageStudioComposer.bb9c8a2706',
+                  'Default model'
+                )}
+              />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__default__">默认模型</SelectItem>
+              <SelectItem value="__default__">
+                {t('auto.components.tavro.tools.ImageStudioComposer.bb9c8a2706', 'Default model')}
+              </SelectItem>
               {modelChoices.map((id) => (
                 <SelectItem key={id} value={id}>
                   {id}
@@ -228,7 +243,9 @@ export function ImageStudioComposer({
                 : 'border-border/70 bg-secondary/40 text-muted-foreground hover:text-foreground'
             )}
           >
-            {quality === 'hd' ? '高清 HD' : '标准画质'}
+            {quality === 'hd'
+              ? t('auto.components.tavro.tools.ImageStudioComposer.15a8295ef3', 'High definition')
+              : t('auto.components.tavro.tools.ImageStudioComposer.03becce29f', 'Standard quality')}
           </button>
 
           <Select
@@ -255,7 +272,12 @@ export function ImageStudioComposer({
                   useImageStudioDraft.setState({ rotation: checked === true })
                 }
               />
-              <span>限额自动轮换</span>
+              <span>
+                {t(
+                  'auto.components.tavro.tools.ImageStudioComposer.ed0e0f40a8',
+                  'Rotate accounts at quota limit'
+                )}
+              </span>
             </label>
           ) : null}
 
@@ -266,7 +288,11 @@ export function ImageStudioComposer({
             className="ml-auto h-8 gap-1.5 rounded-lg px-3.5 text-xs"
           >
             <Send className="size-3.5" />
-            {submitting ? '提交中…' : working ? '加入队列' : '生成'}
+            {submitting
+              ? t('auto.components.tavro.tools.ImageStudioComposer.b6a94357f7', 'Submitting…')
+              : working
+                ? t('auto.components.tavro.tools.ImageStudioComposer.2a8ba9c483', 'Add to queue')
+                : t('auto.components.tavro.tools.ImageStudioComposer.f7afeae658', 'Generate')}
           </Button>
         </div>
       </div>

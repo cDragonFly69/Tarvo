@@ -1194,7 +1194,7 @@ async function performLocalWorktreeCreate(
   const workspaceRoot = await computeWorkspaceRootAsync(repo.path, worktreePathSettings)
 
   // Hook validation is ref-independent and can overlap required tracking-base refresh.
-  const primarySetupScript = getEffectiveHooks(repo)?.scripts.setup
+  const primarySetupScript = (await getEffectiveHooks(repo))?.scripts.setup
   if (primarySetupScript) {
     shouldRunSetupForCreate(repo, args.setupDecision)
   }
@@ -1824,7 +1824,7 @@ async function performLocalWorktreeCreate(
   let defaultTabs: CreateWorktreeResult['defaultTabs']
   let setupTrustMismatch: SetupTrustMismatch | undefined
   await timing.time('prepare_setup', async () => {
-    const createdYamlHooks = loadHooks(worktreePath)
+    const createdYamlHooks = await loadHooks(worktreePath)
     const createdEffectiveHooks = getEffectiveHooksFromConfig(repo, createdYamlHooks)
     setupTrustMismatch = checkCreatedWorktreeSetupTrust(
       repo,

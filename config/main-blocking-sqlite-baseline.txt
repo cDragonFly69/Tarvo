@@ -26,7 +26,6 @@
 1 src/main/native-chat/agent-session-journal/database/journal-submission-window-indexes.ts # worker-only: creates the operation-window send indexes (IF NOT EXISTS, one-shot at store open) on the journal SQL worker
 5 src/main/native-chat/agent-session-journal/database/journal-text-tail-schema.ts
 12 src/main/native-chat/agent-session-journal/durable-rows/journal-row-table.ts
-18 src/main/native-chat/agent-session-journal/history-import/journal-pi-active-branch.ts
 6 src/main/native-chat/agent-session-journal/journal-domain-import-discard.ts
 12 src/main/native-chat/agent-session-journal/journal-domain-maintenance.ts
 20 src/main/native-chat/agent-session-journal/journal-forgotten-chats.ts
@@ -72,7 +71,7 @@
 6 src/main/runtime/orchestration/db/reset/removed-orchestration-work-store.ts
 4 src/main/runtime/orchestration/db/runs/run-coordinator-mail-routing.ts
 15 src/main/runtime/orchestration/db/schema/orchestration-schema-version-skew.ts
-15 src/main/runtime/orchestration/db/schema/structured-worker-orca-session-backfill.ts
+15 src/main/runtime/orchestration/db/schema/structured-worker-tavro-session-backfill.ts
 5 src/main/runtime/orchestration/db/worker-dispatch/worker-dispatch-settlement.ts
 1 src/main/runtime/orchestration/db/worker-status-notice.ts
 4 src/main/runtime/orchestration/workers/lifecycle/context-only-dispatch-release.ts

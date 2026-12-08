@@ -159,7 +159,7 @@ export async function executeWorktreeRemoval(
     return removalResult ?? {}
   }
 
-  const hooks = getEffectiveHooks(repo)
+  const hooks = await getEffectiveHooks(repo)
 
   const archiveScript = hooks?.scripts.archive
 

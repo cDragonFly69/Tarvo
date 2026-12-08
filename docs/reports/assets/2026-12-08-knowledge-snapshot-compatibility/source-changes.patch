@@ -1,0 +1,484 @@
+diff --git a/native/tavro-rust/crates/tavro-knowledge/src/store.rs b/native/tavro-rust/crates/tavro-knowledge/src/store.rs
+index bdf5d64c6..0aa4461b5 100644
+--- a/native/tavro-rust/crates/tavro-knowledge/src/store.rs
++++ b/native/tavro-rust/crates/tavro-knowledge/src/store.rs
+@@ -66,9 +66,7 @@ impl KnowledgeStore {
+         let mut recent = self.recent.borrow_mut();
+         if recent.as_ref().is_none_or(|cards| cards.version != version) {
+             *recent = None;
+-            let transaction = self.db.unchecked_transaction()?;
+-            let result = read_recent_cards(&transaction);
+-            *recent = Some(finish_transaction(transaction, result)?);
++            *recent = Some(self.read_snapshot(read_recent_cards)?);
+         }
+         let recent = recent
+             .as_ref()
+@@ -80,7 +78,7 @@ impl KnowledgeStore {
+     }
+ 
+     pub fn read(&self, id: &str) -> Result<CardDetails> {
+-        read_card(&self.db, id)
++        self.read_snapshot(|db| read_card(db, id))
+     }
+ 
+     pub fn record(&self, id: &str) -> Result<KnowledgeRecord> {
+@@ -92,31 +90,7 @@ impl KnowledgeStore {
+     }
+ 
+     pub fn source(&self, card_id: &str, source_id: &str) -> Result<String> {
+-        if !self
+-            .record(card_id)?
+-            .card
+-            .sources
+-            .iter()
+-            .any(|id| id == source_id)
+-        {
+-            return Err(KnowledgeError::UnauthorizedSource);
+-        }
+-        let row: Option<(Vec<u8>, String)> = self
+-            .db
+-            .query_row(
+-                "SELECT content, sha256 FROM knowledge_sources WHERE id = ?",
+-                [source_id],
+-                |row| Ok((row.get(0)?, row.get(1)?)),
+-            )
+-            .optional()?;
+-        let Some((bytes, sha256)) = row else {
+-            return Err(KnowledgeError::SourceChecksum);
+-        };
+-        if content_sha256(&bytes) != sha256 {
+-            return Err(KnowledgeError::SourceChecksum);
+-        }
+-        let text = String::from_utf8(bytes)?;
+-        Ok(text.strip_prefix('\u{feff}').unwrap_or(&text).to_owned())
++        self.read_snapshot(|db| read_source(db, card_id, source_id))
+     }
+ 
+     pub fn revision(&self, card_id: &str, revision_id: &str) -> Result<RevisionText> {
+@@ -139,6 +113,12 @@ impl KnowledgeStore {
+         *self.recent.get_mut() = None;
+         crate::legacy::import_legacy(file.as_ref(), &mut self.db)
+     }
++
++    fn read_snapshot<T>(&self, read: impl FnOnce(&Connection) -> Result<T>) -> Result<T> {
++        let transaction = self.db.unchecked_transaction()?;
++        let result = read(&transaction);
++        finish_transaction(transaction, result)
++    }
+ }
+ 
+ fn data_version(db: &Connection) -> Result<i64> {
+@@ -201,6 +181,32 @@ fn optional_record(db: &Connection, id: &str) -> Result<Option<KnowledgeRecord>>
+     .transpose()
+ }
+ 
++fn read_source(db: &Connection, card_id: &str, source_id: &str) -> Result<String> {
++    if !record(db, card_id)?
++        .card
++        .sources
++        .iter()
++        .any(|id| id == source_id)
++    {
++        return Err(KnowledgeError::UnauthorizedSource);
++    }
++    let row: Option<(Vec<u8>, String)> = db
++        .query_row(
++            "SELECT content, sha256 FROM knowledge_sources WHERE id = ?",
++            [source_id],
++            |row| Ok((row.get(0)?, row.get(1)?)),
++        )
++        .optional()?;
++    let Some((bytes, sha256)) = row else {
++        return Err(KnowledgeError::SourceChecksum);
++    };
++    if content_sha256(&bytes) != sha256 {
++        return Err(KnowledgeError::SourceChecksum);
++    }
++    let text = String::from_utf8(bytes)?;
++    Ok(text.strip_prefix('\u{feff}').unwrap_or(&text).to_owned())
++}
++
+ fn read_card(db: &Connection, id: &str) -> Result<CardDetails> {
+     let card = record(db, id)?.card;
+     let sources = card
+@@ -396,3 +402,6 @@ pub(crate) fn finish_transaction<T>(
+ 
+ #[cfg(test)]
+ mod search_cache_tests;
++
++#[cfg(test)]
++mod read_snapshot_tests;
+diff --git a/native/tavro-rust/crates/tavro-knowledge/src/store/read_snapshot_tests.rs b/native/tavro-rust/crates/tavro-knowledge/src/store/read_snapshot_tests.rs
+new file mode 100644
+index 000000000..7deb58695
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-knowledge/src/store/read_snapshot_tests.rs
+@@ -0,0 +1,119 @@
++use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
++use rusqlite::params;
++use tempfile::TempDir;
++
++use super::{KnowledgeStore, put_card};
++use crate::{KnowledgeError, SaveInput, content_sha256, render_knowledge_card};
++
++fn save(revision: u64, body: &str) -> SaveInput {
++    SaveInput {
++        id: "card".into(),
++        expected_revision: revision,
++        title: "snapshot".into(),
++        body: body.into(),
++    }
++}
++
++#[test]
++fn details_keep_body_and_history_in_one_snapshot_during_an_external_commit() {
++    let directory = TempDir::new().unwrap();
++    let path = directory.path().join("knowledge.sqlite");
++    let mut writer = KnowledgeStore::open(&path).unwrap();
++    writer.save(&save(0, "original body")).unwrap();
++    let reader = KnowledgeStore::open_read_only(&path).unwrap();
++    let mut pending_writer = Some(writer);
++    reader.db.authorizer(Some(move |context: AuthContext<'_>| {
++        if matches!(
++            context.action,
++            AuthAction::Read {
++                table_name: "knowledge_sources",
++                ..
++            }
++        ) && let Some(mut writer) = pending_writer.take()
++        {
++            writer.save(&save(1, "committed body")).unwrap();
++        }
++        Authorization::Allow
++    }));
++
++    let original = reader.read("card").unwrap();
++    assert_eq!(original.body, "original body");
++    assert_eq!(original.summary.revision, 1);
++    assert_eq!(
++        original
++            .history
++            .iter()
++            .map(|entry| entry.revision)
++            .collect::<Vec<_>>(),
++        [1]
++    );
++    let updated = reader.read("card").unwrap();
++    assert_eq!(updated.body, "committed body");
++    assert_eq!(updated.summary.revision, 2);
++    assert_eq!(
++        updated
++            .history
++            .iter()
++            .map(|entry| entry.revision)
++            .collect::<Vec<_>>(),
++        [2, 1]
++    );
++    assert!(reader.db.is_autocommit());
++}
++
++#[test]
++fn source_authorization_and_content_use_one_snapshot_and_release_it_on_failure() {
++    let directory = TempDir::new().unwrap();
++    let path = directory.path().join("knowledge.sqlite");
++    let mut writer = KnowledgeStore::open(&path).unwrap();
++    let created = writer.save(&save(0, "original source")).unwrap();
++    let source_id = created.sources[0].id.clone();
++    let reader = KnowledgeStore::open_read_only(&path).unwrap();
++    let mut pending_writer = Some(writer);
++    reader.db.authorizer(Some(move |context: AuthContext<'_>| {
++        if matches!(
++            context.action,
++            AuthAction::Read {
++                table_name: "knowledge_sources",
++                ..
++            }
++        ) && let Some(mut writer) = pending_writer.take()
++        {
++            let mut record = writer.record("card").unwrap();
++            let source_id = record.card.sources.remove(0);
++            record.card.revision += 1;
++            record.markdown = render_knowledge_card(&record.card).unwrap();
++            record.sha256 = content_sha256(&record.markdown);
++            let transaction = writer.db.transaction().unwrap();
++            put_card(&transaction, &record).unwrap();
++            transaction
++                .execute(
++                    "UPDATE knowledge_sources SET content = ?, sha256 = ? WHERE id = ?",
++                    params![
++                        b"unrelated content".as_slice(),
++                        content_sha256("unrelated content"),
++                        source_id
++                    ],
++                )
++                .unwrap();
++            transaction.commit().unwrap();
++        }
++        Authorization::Allow
++    }));
++
++    assert_eq!(
++        reader.source("card", &source_id).unwrap(),
++        "original source"
++    );
++    assert!(matches!(
++        reader.source("card", &source_id),
++        Err(KnowledgeError::UnauthorizedSource)
++    ));
++    assert!(reader.db.is_autocommit());
++    assert_eq!(reader.read("card").unwrap().summary.revision, 2);
++    assert!(matches!(
++        reader.read("missing"),
++        Err(KnowledgeError::NotFound)
++    ));
++    assert!(reader.db.is_autocommit());
++}
+diff --git a/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs b/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs
+new file mode 100644
+index 000000000..6e335e0b9
+--- /dev/null
++++ b/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs
+@@ -0,0 +1,243 @@
++import assert from 'node:assert/strict'
++import { execFileSync } from 'node:child_process'
++import { createHash } from 'node:crypto'
++import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
++import { createRequire } from 'node:module'
++import { tmpdir } from 'node:os'
++import { dirname, join, relative, resolve, sep } from 'node:path'
++import { build } from 'esbuild'
++
++// Reuses the 2026-12-07 knowledge comparison against the pre-cutover production store.
++const baselineRef = '972794430564d141f0a714001d9f06db35613d0b'
++const root = resolve(import.meta.dirname, '../../../..')
++const executable = resolve(
++  process.argv[2] ??
++    join(
++      'native/tavro-rust/target/debug',
++      process.platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust'
++    )
++)
++const evidence = resolve(
++  process.argv[3] ?? 'docs/reports/assets/2026-12-08-knowledge-snapshot-compatibility'
++)
++const require = createRequire(import.meta.url)
++const directory = await realpath(await mkdtemp(join(tmpdir(), 'tavro-knowledge-compatibility-')))
++const checks = []
++const sourceHashes = {}
++let database
++let runtime
++let failure
++
++const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
++
++try {
++  const source = join(directory, 'baseline')
++  await mkdir(source)
++  const archive = execFileSync(
++    'git',
++    [
++      'archive',
++      baselineRef,
++      'src/main/tavro-tools/knowledge',
++      'src/main/sqlite',
++      'src/main/diagnostics/main-sync-calls.ts',
++      'src/shared/schema',
++      'src/shared/tavro-tools',
++      'src/shared/observability'
++    ],
++    { cwd: root, maxBuffer: 8 * 1024 * 1024 }
++  )
++  execFileSync('tar', ['-x', '-C', source], { input: archive })
++  const baselineBundle = join(directory, 'baseline.cjs')
++  const baseline = await build({
++    stdin: {
++      contents:
++        "export * from './src/main/tavro-tools/knowledge/knowledge-store'; export * from './src/main/tavro-tools/knowledge/knowledge-card'; export { default as SyncDatabase } from './src/main/sqlite/sync-database'",
++      resolveDir: source,
++      loader: 'ts'
++    },
++    bundle: true,
++    platform: 'node',
++    format: 'cjs',
++    outfile: baselineBundle,
++    nodePaths: [join(root, 'node_modules')],
++    metafile: true
++  })
++  for (const file of Object.keys(baseline.metafile.inputs)) {
++    const path = resolve(file)
++    if (!path.startsWith(`${source}${sep}`)) {
++      continue
++    }
++    const key = relative(source, path).split(sep).join('/')
++    const contents = await readFile(path)
++    sourceHashes[key] = digest(contents)
++    const saved = join(evidence, 'baseline-sources', `${key}.txt`)
++    await mkdir(dirname(saved), { recursive: true })
++    await writeFile(saved, contents)
++  }
++  assert.ok(sourceHashes['src/main/tavro-tools/knowledge/knowledge-store.ts'])
++  const currentBundle = join(directory, 'runtime.cjs')
++  await build({
++    entryPoints: [join(root, 'src/main/tavro-tools/knowledge/rust-knowledge-runtime.ts')],
++    bundle: true,
++    platform: 'node',
++    format: 'cjs',
++    outfile: currentBundle
++  })
++  const { KnowledgeStore, SyncDatabase, parseKnowledgeCard, renderKnowledgeCard } = require(
++    baselineBundle
++  )
++  const { RustKnowledgeRuntime } = require(currentBundle)
++  const path = join(directory, 'knowledge.sqlite')
++  database = new SyncDatabase(path)
++  database.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA trusted_schema = OFF')
++  const original = new KnowledgeStore(database)
++  for (let index = 0; index < 65; index++) {
++    original.save({
++      id: `card-${String(index).padStart(3, '0')}`,
++      expectedRevision: 0,
++      title: ['项目知识', 'Alpha project', 'Résumé'][index % 3],
++      body: index === 64 ? `${'a'.repeat(159)}😀 tail` : `正文 ${index}，知识查询 body project.`
++    })
++  }
++  runtime = new RustKnowledgeRuntime({ executable, database: path })
++  for (const query of [
++    '',
++    '知识',
++    'project',
++    'résumé',
++    'body project',
++    'not-present',
++    '　知识　'
++  ]) {
++    for (const type of [undefined, 'note', 'project']) {
++      const input = { query, ...(type ? { type } : {}) }
++      assert.deepEqual(
++        await runtime.search(input),
++        original.search(input),
++        `search ${JSON.stringify(input)}`
++      )
++      checks.push({ operation: 'search', query, type: type ?? null })
++    }
++  }
++  for (const id of ['card-000', 'card-032', 'card-064']) {
++    const expected = original.read(id)
++    assert.deepEqual(await runtime.read(id), expected)
++    for (const entry of expected.sources) {
++      assert.equal(await runtime.source(id, entry.id), original.source(id, entry.id))
++    }
++    for (const entry of expected.history) {
++      assert.deepEqual(await runtime.revision(id, entry.id), original.revision(id, entry.id))
++    }
++    checks.push({ operation: 'read-source-history', id })
++  }
++  const updated = await runtime.save({
++    id: 'card-032',
++    expectedRevision: 1,
++    title: 'Rust 修改',
++    body: '由 Rust 写入，由原实现读取。'
++  })
++  assert.deepEqual(original.read('card-032'), updated)
++  checks.push({ operation: 'Rust write read by original TypeScript store' })
++  const originalUpdate = original.save({
++    id: 'card-032',
++    expectedRevision: 2,
++    title: '原实现修改',
++    body: '由 TypeScript 写入，由 Rust 重新读取。'
++  })
++  assert.deepEqual(await runtime.read('card-032'), originalUpdate)
++  assert.deepEqual(
++    await runtime.search({ query: '重新读取' }),
++    original.search({ query: '重新读取' })
++  )
++  checks.push({ operation: 'TypeScript write read by Rust with cache invalidation' })
++
++  const card = original.record('card-000').card
++  const markdown = renderKnowledgeCard({ ...card, id: 'yaml-card', sources: [] })
++  const cases = [
++    ['ordinary', markdown],
++    ['BOM-CRLF', `\uFEFF${markdown.replaceAll('\n', '\r\n')}`],
++    ['block-title', markdown.replace(/title: .*\n/, 'title: |-\n  中文 😀\n  second line\n')],
++    ['explicit-string', markdown.replace(/title: .*\n/, 'title: !!str 123\n')],
++    ['unicode-escape', markdown.replace(/title: .*\n/, 'title: "\\u4E2D\\U0001F600"\n')],
++    ['unknown-field', markdown.replace('\n---\n', '\nvendor:\n  nested: [one, two]\n---\n')],
++    ['duplicate-key', markdown.replace('type: note', 'type: note\ntype: project')],
++    [
++      'alias',
++      markdown.replace('sources: []', 'sources: &source []').replace('links: []', 'links: *source')
++    ],
++    ['null-title', markdown.replace(/title: .*\n/, 'title: null\n')],
++    ['nonfinite-importance', markdown.replace('importance: 0.6', 'importance: .nan')]
++  ]
++  const fixtures = []
++  for (const [name, text] of cases) {
++    let expected
++    let baselineError
++    try {
++      expected = parseKnowledgeCard(text)
++    } catch (error) {
++      baselineError = error.message
++    }
++    database
++      .prepare('INSERT OR REPLACE INTO knowledge_cards VALUES (?, ?, ?, ?, ?)')
++      .run('yaml-card', 1, card.updatedAt, text, digest(text))
++    if (expected) {
++      assert.deepEqual(await runtime.read('yaml-card'), original.read('yaml-card'), name)
++    } else {
++      await assert.rejects(runtime.read('yaml-card'), undefined, name)
++    }
++    fixtures.push({
++      name,
++      markdown: text,
++      accepted: Boolean(expected),
++      card: expected ?? null,
++      baselineError: baselineError ?? null
++    })
++    checks.push({
++      operation: 'YAML persisted-card compatibility',
++      name,
++      accepted: Boolean(expected)
++    })
++  }
++  await mkdir(evidence, { recursive: true })
++  await writeFile(join(evidence, 'yaml-baseline.json'), `${JSON.stringify(fixtures, null, 2)}\n`)
++} catch (error) {
++  failure = error.stack ?? String(error)
++} finally {
++  try {
++    await runtime?.close()
++  } catch (error) {
++    failure = `${failure ?? ''}\nRuntime cleanup: ${String(error)}`
++  }
++  try {
++    database?.close()
++  } catch (error) {
++    failure = `${failure ?? ''}\nDatabase cleanup: ${String(error)}`
++  }
++  await rm(directory, { recursive: true, force: true })
++}
++await mkdir(evidence, { recursive: true })
++await writeFile(
++  join(evidence, 'knowledge-equivalence.json'),
++  `${JSON.stringify(
++    {
++      passed: !failure,
++      baselineRef,
++      sourceHashes,
++      runtimeSha256: digest(await readFile(executable)),
++      checks,
++      failure: failure ?? null,
++      syntheticDataOnly: true,
++      node: process.version,
++      dependencies: Object.fromEntries(
++        ['yaml', 'zod', 'esbuild'].map((name) => [name, require(`${name}/package.json`).version])
++      )
++    },
++    null,
++    2
++  )}\n`
++)
++if (failure) {
++  throw new Error(failure)
++}
++console.log(JSON.stringify({ passed: true, cases: checks.length }))

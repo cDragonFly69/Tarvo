@@ -20,6 +20,8 @@ function decodeLine(pieces: Buffer[]): string {
   return raw.toString('utf-8', 0, end)
 }
 
+export type JsonlRawLineAtOffset = Omit<JsonlLineAtOffset, 'line'> & { raw: Buffer }
+
 async function* readJsonlChunks(
   filePath: string,
   startOffset: number,
@@ -63,18 +65,36 @@ export async function* readJsonlLinesFromOffset(
   reader?: Pick<JsonlFileReader, 'handle' | 'stats'> & {
     onChunk?: JsonlFileReader['onChunk']
     prepareRead?: JsonlFileReader['prepareRead']
-  }
+  },
+  maxLineBytes = Number.POSITIVE_INFINITY
 ): AsyncGenerator<JsonlLineAtOffset> {
-  await reader?.prepareRead?.(startOffset)
-  if (reader && reader.stats.size <= startOffset) {
-    return
+  for await (const rows of readJsonlRawBatchesFromOffset(
+    filePath,
+    startOffset,
+    reader,
+    maxLineBytes
+  )) {
+    for (const { raw, endOffset, terminated } of rows) {
+      yield { line: decodeLine([raw]), endOffset, terminated }
+    }
   }
+}
+
+export async function* readJsonlRawBatchesFromOffset(
+  filePath: string,
+  startOffset: number,
+  reader?: Pick<JsonlFileReader, 'handle' | 'stats'> & {
+    onChunk?: JsonlFileReader['onChunk']
+    prepareRead?: JsonlFileReader['prepareRead']
+  },
+  maxLineBytes = Number.POSITIVE_INFINITY
+): AsyncGenerator<JsonlRawLineAtOffset[]> {
   const pending: Buffer[] = []
   let pendingBytes = 0
   let endOffset = startOffset
 
-  for await (const chunk of readJsonlChunks(filePath, startOffset, reader)) {
-    reader?.onChunk?.(chunk)
+  for await (const chunk of readJsonlChunksFromOffset(filePath, startOffset, reader)) {
+    const rows: JsonlRawLineAtOffset[] = []
     let searchFrom = 0
     for (;;) {
       const lineFeedIndex = chunk.indexOf(LINE_FEED, searchFrom)
@@ -84,21 +104,54 @@ export async function* readJsonlLinesFromOffset(
       const segment = chunk.subarray(searchFrom, lineFeedIndex)
       pending.push(segment)
       pendingBytes += segment.length
+      if (pendingBytes + 1 > maxLineBytes) {
+        throw new Error(`JSONL row exceeds the ${maxLineBytes} byte limit.`)
+      }
       endOffset += pendingBytes + 1
-      const line = decodeLine(pending)
+      const raw = pending.length === 1 ? pending[0] : Buffer.concat(pending)
       pending.length = 0
       pendingBytes = 0
       searchFrom = lineFeedIndex + 1
-      yield { line, endOffset, terminated: true }
+      rows.push({ raw, endOffset, terminated: true })
     }
     if (searchFrom < chunk.length) {
       const remainder = chunk.subarray(searchFrom)
       pending.push(remainder)
       pendingBytes += remainder.length
+      if (pendingBytes + 1 > maxLineBytes) {
+        throw new Error(`JSONL row exceeds the ${maxLineBytes} byte limit.`)
+      }
+    }
+    if (rows.length > 0) {
+      yield rows
     }
   }
 
   if (pendingBytes > 0) {
-    yield { line: decodeLine(pending), endOffset: endOffset + pendingBytes, terminated: false }
+    yield [
+      {
+        raw: pending.length === 1 ? pending[0] : Buffer.concat(pending),
+        endOffset: endOffset + pendingBytes,
+        terminated: false
+      }
+    ]
+  }
+}
+
+export async function* readJsonlChunksFromOffset(
+  filePath: string,
+  startOffset: number,
+  reader?: Pick<JsonlFileReader, 'handle' | 'stats'> & {
+    onChunk?: JsonlFileReader['onChunk']
+    prepareRead?: JsonlFileReader['prepareRead']
+  }
+): AsyncGenerator<Buffer> {
+  await reader?.prepareRead?.(startOffset)
+  if (reader && reader.stats.size <= startOffset) {
+    return
+  }
+  for await (const chunk of readJsonlChunks(filePath, startOffset, reader)) {
+    reader?.onChunk?.(chunk)
+    yield chunk
   }
 }

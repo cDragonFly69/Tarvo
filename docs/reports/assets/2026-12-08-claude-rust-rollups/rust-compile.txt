@@ -1,0 +1,35 @@
+   Compiling libc v0.2.191
+   Compiling serde_core v1.0.229
+   Compiling serde_json v1.0.157
+   Compiling zerofrom v0.1.8
+   Compiling rusqlite v0.37.0
+   Compiling thiserror v2.0.21
+   Compiling yoke v0.8.4
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling serde v1.0.229
+   Compiling errno v0.3.15
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.6
+   Compiling chrono v0.4.45
+   Compiling icu_provider v2.4.0
+   Compiling icu_locale_fallback v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_locale v2.4.0
+   Compiling tempfile v3.27.0
+   Compiling icu_collator v2.4.1
+   Compiling tavro-usage v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-usage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.26s
+  Executable unittests src/lib.rs (native/tavro-rust/target/debug/build/tavro-usage/6ea3325d4ec2e97f/out/tavro_usage-6ea3325d4ec2e97f)
+  Executable tests/claude_projection.rs (native/tavro-rust/target/debug/build/tavro-usage/fe82772ee69d8ec9/out/claude_projection-fe82772ee69d8ec9)
+  Executable tests/claude_records.rs (native/tavro-rust/target/debug/build/tavro-usage/6ed5a3788aa51774/out/claude_records-6ed5a3788aa51774)
+  Executable tests/claude_rollups.rs (native/tavro-rust/target/debug/build/tavro-usage/a34d4d10aa2942a2/out/claude_rollups-a34d4d10aa2942a2)
+  Executable tests/codex_records.rs (native/tavro-rust/target/debug/build/tavro-usage/f51c2ddf097f4d64/out/codex_records-f51c2ddf097f4d64)
+  Executable tests/input_boundaries.rs (native/tavro-rust/target/debug/build/tavro-usage/face9789e31159df/out/input_boundaries-face9789e31159df)
+  Executable tests/muse_records.rs (native/tavro-rust/target/debug/build/tavro-usage/ead32ce41ca706dd/out/muse_records-ead32ce41ca706dd)
+  Executable tests/opencode_sqlite.rs (native/tavro-rust/target/debug/build/tavro-usage/2bf609a5fd5595c6/out/opencode_sqlite-2bf609a5fd5595c6)

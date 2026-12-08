@@ -1,5 +1,8 @@
-import type { CodexUsageParseContext } from './codex-usage-record-parser'
-import type { CodexUsageParseResumeState, CodexUsagePersistedFile } from './types'
+import type {
+  CodexUsageParseContext,
+  CodexUsageParseResumeState,
+  CodexUsagePersistedFile
+} from './types'
 import {
   buildJsonlFileCheckpoint,
   resolveJsonlFileCheckpoint,

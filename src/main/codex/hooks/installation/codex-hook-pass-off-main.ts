@@ -34,7 +34,7 @@ export async function runCodexHookPassEffectsOffMain(
     configPreparation?.settle(result.config)
   }
   // Settled above, so this only returns the mirror's result or rethrows its error.
-  const configComplete = configPreparation?.run() ?? true
+  const configComplete = (await configPreparation?.run()) ?? true
   if (result.effectsError) {
     throw result.effectsError
   }
@@ -52,8 +52,8 @@ export async function runCodexHookPassEffectsOffMain(
 
 /**
  * The worker died or timed out and has exited. Off cleanup and the owed config mirror are retried
- * once, guarded, on a fresh worker; the hook pass itself is never replayed. Only if that also fails
- * do they run on main, as they did before the pass moved off it.
+ * once, guarded, on a fresh worker; the hook pass itself is never replayed. An owed config mirror
+ * fails the launch if recovery fails. The existing local Off cleanup remains authoritative.
  */
 async function recoverAfterWorkerFailure(
   request: CodexHookPassRequest,
@@ -80,14 +80,19 @@ async function recoverAfterWorkerFailure(
       observation: null
     })
   } catch (error) {
-    console.warn('[codex-hook-service] hook pass recovery worker failed; finishing on main', error)
+    console.warn('[codex-hook-service] hook pass recovery worker failed', error)
+    if (configMirror) {
+      configPreparation?.settle({
+        error: new Error('Codex config recovery worker failed', { cause: error })
+      })
+    }
   }
   if (recovered) {
     if (recovered.config) {
       configPreparation?.settle(recovered.config)
     }
     // Settled above, so this only returns the mirror's result or rethrows its error.
-    configPreparation?.run()
+    await configPreparation?.run()
     if (request.mode !== 'strip') {
       return unavailable
     }
@@ -99,10 +104,11 @@ async function recoverAfterWorkerFailure(
   if (request.mode === 'strip') {
     // Why: Off stays authoritative even with no worker. Strip only: the user-hook rebuild stays
     // on the worker, so approvals may sit in shifted slots until the next launch's refresh.
-    return stripCodexManagedHookEffects(request.runtimeHomePath, request.codexHashes)
+    const effects = stripCodexManagedHookEffects(request.runtimeHomePath, request.codexHashes)
+    await configPreparation?.run()
+    return effects
   }
-  // Why: Codex still needs its mirrored config; the hook pass itself is never rerun on main.
-  configPreparation?.run()
+  await configPreparation?.run()
   return unavailable
 }
 

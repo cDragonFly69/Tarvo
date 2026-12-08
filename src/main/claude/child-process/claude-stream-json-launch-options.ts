@@ -13,7 +13,7 @@ export async function resolveClaudeStreamJsonLaunchOptions(
   options: ClaudeStructuredSdkOptions
   env: Record<string, string>
   prefixArgs?: readonly string[]
-  dispose?: () => void
+  dispose?: () => Promise<void>
 }> {
   // Always scrub ambient auth; only the launch environment may pin CLAUDE_CONFIG_DIR.
   const env = await withoutRejectedClaudeApiKey(
@@ -33,11 +33,11 @@ export async function resolveClaudeStreamJsonLaunchOptions(
   const providerEnv = launch.ccSwitch
     ? await withCcSwitchClaudeLaunch(env, launch.ccSwitch, launchSettings)
     : env
-  const networkEnv = managedClaudeEnvironment(providerEnv, launchSettings)
+  const networkEnv = await managedClaudeEnvironment(providerEnv, launchSettings)
   if (!launch.ccSwitch) {
     return { options: launch.options, env: networkEnv, prefixArgs: launch.prefixArgs }
   }
-  const routeSettings = createCcSwitchClaudeSettings({
+  const routeSettings = await createCcSwitchClaudeSettings({
     env: providerEnv,
     ...launchSettings,
     official: launch.ccSwitch.source === 'official'

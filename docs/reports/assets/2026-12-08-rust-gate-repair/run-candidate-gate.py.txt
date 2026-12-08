@@ -1,0 +1,82 @@
+"""Validate the complete pending patch without changing the real Git index."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+root = Path.cwd()
+evidence = root / 'docs/reports/assets/2026-12-08-rust-gate-repair'
+command = sys.argv[1:] or ['pnpm', 'check:changed', '--base=HEAD', '--timeout=1']
+pruned_baseline = {
+    ('pnpm', 'check:main-sync-fs-ratchet', '--prune'): 'config/main-sync-fs-baseline.txt',
+    ('pnpm', 'check:main-blocking-helper-ratchet', '--prune'): 'config/main-blocking-helper-baseline.txt',
+}.get(tuple(command))
+evidence_prefix = os.environ.get('TAVRO_GATE_EVIDENCE_PREFIX', 'gate')
+if not evidence_prefix or any(char not in 'abcdefghijklmnopqrstuvwxyz0123456789-' for char in evidence_prefix):
+    raise ValueError('Evidence prefix must use lowercase letters, numbers or hyphens')
+
+def git(args, env=None):
+    return subprocess.check_output(
+        ['git', '-c', 'maintenance.auto=false', '-c', 'gc.auto=0', *args],
+        cwd=root, env=env,
+    )
+
+def digest(file):
+    return hashlib.sha256(file.read_bytes()).hexdigest() if file.is_file() else None
+
+index = Path(git(['rev-parse', '--git-path', 'index']).decode().strip())
+if not index.is_absolute():
+    index = root / index
+objects = Path(git(['rev-parse', '--git-common-dir']).decode().strip())
+if not objects.is_absolute():
+    objects = root / objects
+objects = objects.resolve() / 'objects'
+index_before = digest(index)
+
+with tempfile.TemporaryDirectory(prefix='tavro-gate-candidate-', dir='/private/tmp') as temp:
+    temporary = Path(temp)
+    (temporary / 'objects').mkdir()
+    env = dict(os.environ)
+    env.pop('TAVRO_RUST_RUNTIME_PATH', None)
+    env.update({
+        'GIT_INDEX_FILE': str(temporary / 'index'),
+        'GIT_OBJECT_DIRECTORY': str(temporary / 'objects'),
+        'GIT_ALTERNATE_OBJECT_DIRECTORIES': str(objects),
+        'PATH': str(root / '.dravion/orca-toolchain/node_modules/.bin') + os.pathsep + env['PATH'],
+        'CARGO_HOME': '/private/tmp/tavro-rust-toolchain/cargo',
+        'RUSTUP_HOME': '/private/tmp/tavro-rust-toolchain/rustup',
+        'TAVRO_BACKGROUND_LAUNCH': '1',
+        'TAVRO_CODE_QUALITY_BASE': next((arg[len('--base='):] for arg in command if arg.startswith('--base=')), 'HEAD'),
+    })
+    try:
+        print('Preparing isolated candidate index...', flush=True)
+        git(['read-tree', 'HEAD'], env)
+        git(['add', '-A', '--', '.'], env)
+        paths = git(['diff', '--cached', '--name-only', '-z', 'HEAD'], env).decode().split('\0')
+        source_hashes = {p: digest(root / p) for p in paths if p and not p.startswith('docs/reports/')}
+        metadata = {
+            'head': git(['rev-parse', 'HEAD']).decode().strip(),
+            'command': command,
+            'candidate_path_count': len([p for p in paths if p]),
+            'index_sha256_before': index_before,
+            'source_sha256': source_hashes,
+        }
+        print(f'Running {command!r}; log: {evidence_prefix}.txt', flush=True)
+        with (evidence / f'{evidence_prefix}.txt').open('w') as log:
+            outcome = subprocess.run(['timeout', '900', *command], cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT)
+        metadata['exit_code'] = outcome.returncode
+        metadata['source_changes_during_gate'] = [p for p, value in source_hashes.items() if digest(root / p) != value]
+        metadata['expected_baseline_prune'] = pruned_baseline
+    finally:
+        index_after = digest(index)
+        if index_after != index_before:
+            raise RuntimeError('The real Git index changed during verification; inspect concurrent Git activity.')
+    metadata['index_sha256_after'] = index_after
+    (evidence / f'{evidence_prefix}-candidate.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + '\n')
+    print(json.dumps({k: v for k, v in metadata.items() if k != 'source_sha256'}, ensure_ascii=False, indent=2))
+    if any(path != pruned_baseline for path in metadata['source_changes_during_gate']):
+        raise RuntimeError('Candidate sources changed while the gate was running; revalidate after edits stop.')
+    sys.exit(outcome.returncode)

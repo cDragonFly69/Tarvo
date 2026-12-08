@@ -71,9 +71,9 @@ export const antigravityDualPool = defineFixture({
         tone: 'healthy',
         headerBadge: '剩 63%',
         progressPercent: 63,
-        leftLabel: 'Gemini 5小时 63%',
-        rightLabel: 'Claude 82%',
-        tooltipLines: ['Gemini 5小时 63%', 'Claude/GPT 5小时 82%']
+        leftLabel: '5h 63%',
+        rightLabel: '7d 82%',
+        tooltipLines: ['Gemini 5h 63% · Gemini 7d 82%', 'Claude/GPT 5h 100%']
       }}
     />
   )
@@ -86,12 +86,33 @@ export const lowQuotaWarning = defineFixture({
     <FooterPreview
       label="c1762035794@gmail.com"
       quota={{
-        tone: 'warning',
+        tone: 'critical',
         headerBadge: '仅剩 12%',
         progressPercent: 12,
-        leftLabel: 'Gemini 5小时 12%',
-        rightLabel: '1h40m重置',
-        tooltipLines: ['Gemini 5小时 12%', '1h40m重置']
+        primaryDuration: '5h',
+        secondaryDuration: '7d',
+        secondaryPercent: 74,
+        leftLabel: '5h 12%',
+        rightLabel: '7d 74%',
+        tooltipLines: ['Gemini 5h 12% · Gemini 7d 74%', '1h40min重置']
+      }}
+    />
+  )
+})
+
+export const quotaFetchFailed = defineFixture({
+  width: 480,
+  store: zhStore,
+  render: () => (
+    <FooterPreview
+      label="c1762035794@gmail.com"
+      quota={{
+        tone: 'failed',
+        headerBadge: '--',
+        progressPercent: null,
+        leftLabel: '5h --',
+        rightLabel: '7d --',
+        tooltipLines: ['刷新失败']
       }}
     />
   )

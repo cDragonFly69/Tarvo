@@ -1,0 +1,23 @@
+src/main/antigravity-usage/store.ts: 2 sync fs call(s), baseline allows 0.
+src/main/cc-switch/cc-switch-claude-settings.ts: 4 sync fs call(s), baseline allows 0.
+src/main/cc-switch/cc-switch-provider.ts: 1 sync fs call(s), baseline allows 0.
+src/main/doubao/doubao-acp-launch-spec.ts: 2 sync fs call(s), baseline allows 0.
+src/main/git/repositories/discovery/repo-detection-command.ts: 4 sync fs call(s), baseline allows 0.
+src/main/network/managed/claude-network-environment.ts: 5 sync fs call(s), baseline allows 0.
+src/main/network/managed/network-settings-store.ts: 4 sync fs call(s), baseline allows 0.
+src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts: 16 sync fs call(s), baseline allows 0.
+src/main/runtime/rpc/server/runtime-metadata.ts: 7 sync fs call(s), baseline allows 3.
+src/main/startup/network-compatibility/http1-compatibility-profile-state.ts: 11 sync fs call(s), baseline allows 5.
+src/main/startup/profile-startup/ready-app-identity.ts: 1 sync fs call(s), baseline allows 0.
+src/main/workbuddy/workbuddy-launch.ts: 4 sync fs call(s), baseline allows 0.
+src/main/workspace-hooks/issue-command-file.ts: 20 sync fs call(s), baseline allows 10.
+src/shared/plugins/declarative/testing/tavro-testing.ts: 3 sync fs call(s), baseline allows 1.
+src/shared/product/migrate-product-data-directory.ts: 22 sync fs call(s), baseline allows 0.
+src/shared/workspace-setup/tavro-yaml-path.ts: 4 sync fs call(s), baseline allows 0.
+Sync fs blocks the thread it runs on: Electron main (every window) or the daemon/tavrod loop (every terminal). move CPU or SQL work to a worker, utility process or backend; async is right only for real I/O waits (node:fs/promises for filesystem waits).
+A one-shot startup or shutdown use may raise the file's count in config/main-sync-fs-baseline.txt with reviewer sign-off.
+A moved or renamed file keeps its allowance: pnpm check:main-sync-fs-ratchet --prune carries its row to the new path.
+src/main/git/repositories/discovery/repo-detection.ts: now 0, baseline 5.
+src/main/git/repositories/discovery/repo-git-marker-scan.ts: now 0, baseline 13.
+src/main/tavro-profiles/storage/profile-legacy-state-import.ts: now 1, baseline 5.
+The baseline may only shrink. Fix it: pnpm check:main-sync-fs-ratchet --prune

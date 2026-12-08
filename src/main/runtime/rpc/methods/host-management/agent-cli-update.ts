@@ -9,6 +9,7 @@ import {
   onAgentCliUpdateFinished,
   runAgentCliUpdate
 } from '../../../../agent-cli-update/agent-cli-update-service'
+import { onAgentCliUpdateProgress } from '../../../../agent-cli-update/agent-cli-update-progress'
 import { defineMethod, defineStreamingMethod } from '../../core'
 import { bindStructuredAgentSessionStream } from '../structured-sessions/subscriptions/structured-agent-session-status-stream'
 
@@ -43,11 +44,20 @@ export const AGENT_CLI_UPDATE_METHODS = [
       if (stream.isClosed()) {
         return
       }
-      dispose = onAgentCliUpdateFinished((agent) => {
+      const stopFinished = onAgentCliUpdateFinished((agent) => {
         if (!stream.isClosed()) {
           emit({ agent })
         }
       })
+      const stopProgress = onAgentCliUpdateProgress((progress) => {
+        if (!stream.isClosed()) {
+          emit({ type: 'progress', ...progress })
+        }
+      })
+      dispose = () => {
+        stopFinished()
+        stopProgress()
+      }
       // Tells the client the stream is open.
       emit({ agent: null })
     }

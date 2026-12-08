@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { encodeBase64Bytes } from '@/lib/base64-bytes'
+import { useState } from 'react'
+import { useStudioImageUrl } from './use-studio-image-url'
 import {
   Check,
   Copy,
@@ -27,60 +29,6 @@ import { imageAttemptLabel, imageJobLabel } from './tavro-tool-labels'
 export const isImageJobActive = (job: ImageStudioJob): boolean =>
   job.state === 'queued' || job.state === 'running'
 
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = ''
-  const chunk = 0x8000
-  for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
-  }
-  return btoa(binary)
-}
-
-export function useStudioImageUrl(
-  jobId: string | undefined,
-  image: StudioImageSummary | undefined
-): { url: string | null; error: string | null } {
-  const [url, setUrl] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!jobId || !image) {
-      setUrl(null)
-      setError(null)
-      return
-    }
-    let alive = true
-    let objectUrl: string | undefined
-    const api = window.api?.tavroTools
-    if (!api) {
-      setError('生图预览需要在 Tavro 桌面端使用。')
-      return
-    }
-    void api.imageFile(jobId, image.id, image.sha256).then(
-      ({ bytes, mime }) => {
-        if (alive) {
-          objectUrl = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: mime }))
-          setUrl(objectUrl)
-          setError(null)
-        }
-      },
-      (cause: unknown) => {
-        if (alive) {
-          setError(displayToolError(cause))
-        }
-      }
-    )
-    return () => {
-      alive = false
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl)
-      }
-    }
-  }, [image, jobId])
-
-  return { url, error }
-}
-
 function ImageTile({
   jobId,
   image,
@@ -94,6 +42,7 @@ function ImageTile({
   onOpenLightbox: () => void
   onUseAsReference: (ref: StudioReferenceImageInput) => void
 }) {
+  const t = useTranslate()
   const { url, error } = useStudioImageUrl(jobId, image)
   const [copied, setCopied] = useState(false)
 
@@ -101,7 +50,9 @@ function ImageTile({
     try {
       await window.api?.tavroTools?.imageCopyToClipboard(jobId, image.id, image.sha256)
       setCopied(true)
-      toast.success('已复制图片到剪贴板')
+      toast.success(
+        t('auto.components.tavro.tools.ImageStudioResults.74fc009369', 'Image copied to clipboard')
+      )
       window.setTimeout(() => setCopied(false), 1500)
     } catch (cause) {
       toast.error(displayToolError(cause))
@@ -125,9 +76,11 @@ function ImageTile({
       onUseAsReference({
         name: image.name,
         mime: data.mime,
-        dataBase64: bytesToBase64(new Uint8Array(data.bytes))
+        dataBase64: encodeBase64Bytes(new Uint8Array(data.bytes))
       })
-      toast.success('已添加到参考图')
+      toast.success(
+        t('auto.components.tavro.tools.ImageStudioResults.8d7d0e2ac8', 'Added to reference images')
+      )
     } catch (cause) {
       toast.error(displayToolError(cause))
     }
@@ -164,7 +117,7 @@ function ImageTile({
           />
         ) : (
           <div className="flex aspect-square items-center justify-center text-xs text-muted-foreground">
-            正在加载图片…
+            {t('auto.components.tavro.tools.ImageStudioResults.5d082728d6', 'Loading image…')}
           </div>
         )}
       </button>
@@ -175,7 +128,10 @@ function ImageTile({
           <div className="pointer-events-auto flex items-center gap-1">
             <button
               type="button"
-              title="放大查看"
+              title={t(
+                'auto.components.tavro.tools.ImageStudioResults.5049a70b56',
+                'Enlarge image'
+              )}
               onClick={onOpenLightbox}
               className="rounded-md bg-black/50 p-1.5 text-white/90 hover:bg-black/75"
             >
@@ -183,7 +139,7 @@ function ImageTile({
             </button>
             <button
               type="button"
-              title="复制图片"
+              title={t('auto.components.tavro.tools.ImageStudioResults.50896be291', 'Copy image')}
               onClick={() => void handleCopy()}
               className="rounded-md bg-black/50 p-1.5 text-white/90 hover:bg-black/75"
             >
@@ -195,7 +151,10 @@ function ImageTile({
             </button>
             <button
               type="button"
-              title="作为参考图继续微调"
+              title={t(
+                'auto.components.tavro.tools.ImageStudioResults.865c1b8adc',
+                'Refine using this reference image'
+              )}
               onClick={() => void handleReference()}
               className="rounded-md bg-black/50 p-1.5 text-white/90 hover:bg-black/75"
             >
@@ -203,7 +162,10 @@ function ImageTile({
             </button>
             <button
               type="button"
-              title="在访达中显示"
+              title={t(
+                'auto.components.tavro.tools.ImageStudioResults.0c2b60a798',
+                'Show in file manager'
+              )}
               onClick={() => void handleReveal()}
               className="rounded-md bg-black/50 p-1.5 text-white/90 hover:bg-black/75"
             >
@@ -212,7 +174,10 @@ function ImageTile({
             <a
               href={url}
               download={image.name}
-              title="下载图片"
+              title={t(
+                'auto.components.tavro.tools.ImageStudioResults.7a83e8158a',
+                'Download image'
+              )}
               className="rounded-md bg-black/50 p-1.5 text-white/90 hover:bg-black/75"
             >
               <Download className="size-3.5" />
@@ -252,7 +217,9 @@ export function StudioJob({
     <article className="mx-auto w-full max-w-4xl space-y-4 px-5 py-5">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={job.state === 'failed' ? 'destructive' : 'secondary'}>
-          {stopping && active ? '正在停止…' : imageJobLabel(t, job.state)}
+          {stopping && active
+            ? t('auto.components.tavro.tools.ImageStudioResults.51459413b8', 'Stopping…')
+            : imageJobLabel(t, job.state)}
         </Badge>
         <span className="text-xs tabular-nums text-muted-foreground">
           {job.images.length} / {job.count} 张
@@ -269,12 +236,16 @@ export function StudioJob({
         ) : null}
         {job.quality === 'hd' ? (
           <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[11px] font-medium text-primary">
-            高清
+            {t('auto.components.tavro.tools.ImageStudioResults.0501b9d24a', 'HD')}
           </span>
         ) : null}
         {job.referenceImageCount ? (
           <span className="rounded bg-secondary/70 px-1.5 py-0.5 text-[11px] text-muted-foreground">
-            参考图 ×{job.referenceImageCount}
+            {t(
+              'auto.components.tavro.tools.ImageStudioResults.1b0ff88e04',
+              'Reference images: {{value0}}',
+              { value0: job.referenceImageCount }
+            )}
           </span>
         ) : null}
 
@@ -287,7 +258,7 @@ export function StudioJob({
             onClick={() => onReusePrompt(job)}
           >
             <RotateCcw className="size-3.5" />
-            复用提示词
+            {t('auto.components.tavro.tools.ImageStudioResults.79f3d588db', 'Reuse prompt')}
           </Button>
           {active ? (
             <Button
@@ -299,14 +270,17 @@ export function StudioJob({
               onClick={onStop}
             >
               <Square className="size-3.5" />
-              停止
+              {t('auto.components.tavro.tools.ImageStudioResults.5d95a75032', 'Stop')}
             </Button>
           ) : (
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
-              title="删除此批次"
+              title={t(
+                'auto.components.tavro.tools.ImageStudioResults.57d6e4e522',
+                'Delete this batch'
+              )}
               onClick={onDelete}
             >
               <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
@@ -357,14 +331,23 @@ export function StudioJob({
         </div>
       ) : active ? (
         <div className="flex h-56 items-center justify-center rounded-xl border border-dashed border-border/70 bg-muted/15 text-sm text-muted-foreground">
-          {job.state === 'queued' ? '已进入队列，等待前一批次完成…' : '正在生成图片，请稍候…'}
+          {job.state === 'queued'
+            ? t(
+                'auto.components.tavro.tools.ImageStudioResults.2748e26ad9',
+                'Queued, waiting for the previous batch…'
+              )
+            : t('auto.components.tavro.tools.ImageStudioResults.224e0488a8', 'Generating images…')}
         </div>
       ) : null}
 
       {job.attempts.length > 0 ? (
         <details className="rounded-lg border border-border/50 bg-muted/15 px-3 py-2">
           <summary className="cursor-pointer text-xs text-muted-foreground">
-            执行记录（{job.attempts.length} 次调用）
+            {t(
+              'auto.components.tavro.tools.ImageStudioResults.c2ecc6dd02',
+              'Execution history ({{value0}} calls)',
+              { value0: job.attempts.length }
+            )}
           </summary>
           <ol className="mt-2 space-y-1 text-xs text-muted-foreground">
             {job.attempts.map((attempt) => (

@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "date": "2026-12-08",
+  "checks": [
+    "initial Gemini descending order",
+    "three known accounts and two unavailable accounts",
+    "0% is visible and distinct from failed requests",
+    "failed accounts appear below all known accounts",
+    "Claude / GPT order updates independently",
+    "authentication cause and remedy are readable",
+    "timeout cause and remedy are readable",
+    "account detail preserves plan and shared quota labels",
+    "detail shows both pools and periods",
+    "back preserves chosen order",
+    "close returns focus to entry ring",
+    "entry ring reopens panel",
+    "dark mode uses dark product surface",
+    "no horizontal overflow at content width 436",
+    "no horizontal overflow at content width 320",
+    "detail fits 320px width",
+    "no runtime errors"
+  ],
+  "runtimeErrors": [],
+  "sampleDataOnly": true,
+  "browser": "headless Chrome",
+  "sourcePath": "/Users/dragonfly/.codex/visualizations/2026/12/08/01a253b0-6d44-7460-927c-4e458374c73f/quota-priority-sketch.html",
+  "preview": "/private/tmp/quota-priority-preview.html"
+}

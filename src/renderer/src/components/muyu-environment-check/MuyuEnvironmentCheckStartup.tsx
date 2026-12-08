@@ -16,7 +16,7 @@ function StartupGate({ onDismiss }: { onDismiss: () => void }): React.JSX.Elemen
 
   const finish = async (action: 'confirm' | 'continue'): Promise<void> => {
     setBusy(true)
-    try {
+    return (async () => {
       if (skipNextLaunch) {
         await window.api?.environmentCheck.setSkipNextLaunch(true)
       }
@@ -24,9 +24,9 @@ function StartupGate({ onDismiss }: { onDismiss: () => void }): React.JSX.Elemen
         await window.api?.environmentCheck.confirm()
       }
       await window.api?.environmentCheck.run().catch(() => null)
-    } finally {
+    })().finally(() => {
       onDismiss()
-    }
+    })
   }
 
   return (
@@ -34,12 +34,12 @@ function StartupGate({ onDismiss }: { onDismiss: () => void }): React.JSX.Elemen
       <div className="flex max-h-[85vh] w-full max-w-2xl flex-col gap-3 rounded-lg border border-border bg-popover p-4 shadow-floating">
         <div className="space-y-1">
           <h2 className="text-base font-semibold">
-            {t('muyu.environmentCheck.title', '环境检测')}
+            {t('muyu.environmentCheck.title', 'Environment check')}
           </h2>
           <p className="text-xs text-muted-foreground">
             {t(
               'muyu.environmentCheck.modal.startupDescription',
-              '启动前置检测（确认进入前不会调用任何后端接口）。建议所有项目不含中国大陆信息且检测通过后再进入应用。'
+              'Startup pre-check (nothing calls the backend before you confirm). Enter once every item is free of mainland China signals and the checks pass.'
             )}
           </p>
         </div>
@@ -52,17 +52,17 @@ function StartupGate({ onDismiss }: { onDismiss: () => void }): React.JSX.Elemen
                   checked={skipNextLaunch}
                   onChange={(event) => setSkipNextLaunch(event.target.checked)}
                 />
-                {t('muyu.environmentCheck.modal.skipNextLaunch', '下次启动不再检测')}
+                {t('muyu.environmentCheck.modal.skipNextLaunch', 'Do not check on next launch')}
               </label>
             }
           />
         </div>
         <div className="flex items-center justify-end gap-2 border-t border-border pt-2">
           <Button variant="ghost" size="sm" disabled={busy} onClick={() => void finish('continue')}>
-            {t('muyu.environmentCheck.modal.continueAnyway', '继续进入')}
+            {t('muyu.environmentCheck.modal.continueAnyway', 'Continue anyway')}
           </Button>
           <Button size="sm" disabled={busy} onClick={() => void finish('confirm')}>
-            {t('muyu.environmentCheck.modal.enterMuyu', '确认进入')}
+            {t('muyu.environmentCheck.modal.enterMuyu', 'Enter')}
           </Button>
         </div>
       </div>

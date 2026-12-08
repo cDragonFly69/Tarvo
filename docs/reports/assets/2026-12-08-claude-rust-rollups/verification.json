@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-08",
+  "phase": "RUST-03 2.5b.2 functional integration; performance acceptance incomplete",
+  "verifiedAt": "2026-12-08T08:47:51.302877+00:00",
+  "gitHead": "4a2272d478fb2c17203dcc7d359fdafb8f7e33ea",
+  "branch": "tavro-main",
+  "platform": "darwin-arm64",
+  "node": "v24.22.3",
+  "checks": [
+    {
+      "command": "timeout 900 cargo test --manifest-path native/tavro-rust/Cargo.toml --offline --locked -p tavro-usage --no-run",
+      "exitCode": 0,
+      "log": "rust-compile.txt"
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 cargo test --manifest-path native/tavro-rust/Cargo.toml --offline --locked -p tavro-usage",
+      "exitCode": 0,
+      "log": "rust-tests-final.txt"
+    },
+    {
+      "command": "timeout 900 cargo clippy --manifest-path native/tavro-rust/Cargo.toml --offline --locked -p tavro-usage --all-targets -- -D warnings",
+      "exitCode": 0,
+      "log": "clippy-final.txt"
+    },
+    {
+      "command": "timeout 900 node config/scripts/native-build/build-rust-runtime.mjs",
+      "exitCode": 0,
+      "log": "build-final.txt"
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/claude-usage/claude-rust-rollups.test.ts src/main/usage/reporting/range-query/usage-snapshot-cache.test.ts src/main/usage/reporting/range-query/usage-window-accounting.test.ts src/main/claude-usage/claude-rust-records.test.ts src/main/claude-usage/rolling-usage-resume.test.ts src/main/claude-usage/source-cache-compression.test.ts src/main/claude-usage/worktree-change-rescan.test.ts src/main/usage/rollups/rust-usage-lifecycle.test.ts src/main/usage/rollups/rust-usage-aggregation.test.ts src/main/codex-usage/codex-rust-resume.test.ts src/main/muse-usage/muse-rust-records.test.ts src/main/muse-usage/scanner-deduplication.test.ts src/main/opencode-usage/opencode-rust-sqlite.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "log": "node-tests-final.txt"
+    },
+    {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1",
+      "exitCode": 1,
+      "log": "gate-final.txt"
+    },
+    {
+      "command": "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/node/bin/node /Users/dragonfly/codeproject/Tavro/config/scripts/performance/rust-runtime/claude-rollup-benchmark.mjs --records 100000 --sessions 10000 --pairs 8 --runtime native/tavro-rust/.build/darwin-arm64/tavro-rust --output docs/reports/assets/2026-12-08-claude-rust-rollups/benchmark-final.json",
+      "exitCode": 0,
+      "log": "benchmark-final.txt"
+    },
+    {
+      "command": "git apply --reverse --check docs/reports/assets/2026-12-08-claude-rust-rollups/source-changes.patch",
+      "exitCode": 0,
+      "log": null
+    }
+  ],
+  "rustUsageTestsPassed": 13,
+  "nodeFilesPassed": 13,
+  "nodeTestsPassed": 38,
+  "frozenMerges": 14,
+  "frozenQueries": 4,
+  "gate": {
+    "failed": 23,
+    "total": 54,
+    "typecheck": "all four projects passed",
+    "selectedTests": {
+      "passed": 81,
+      "failed": 1,
+      "failure": "Gemini loopback listen EPERM"
+    },
+    "ownSourceDiagnostics": []
+  },
+  "benchmark": {
+    "file": "benchmark-final.json",
+    "sha256": "b25edb2f6e7e99b8328250f49f6bb87ebcc1bce25d2e88be8fb3a8fdc7e598ff",
+    "samples": 48,
+    "completeOutputsMatched": true,
+    "runtimeSha256": "005fe5c3dac666f0cf76a151b34b23c94ff4b81fe634ea9dbe570697a75ed96d"
+  },
+  "limits": [
+    "Pure-total cross-file merge 37.5 to 90.8 ms; performance acceptance pending",
+    "Node parent RSS increased in all three scenarios; Rust child excluded",
+    "Synthetic in-memory rollups only; full scan, pricing UI, remote, mobile and Windows/Linux not measured",
+    "No commits, pushes or installed application replacement"
+  ],
+  "sourceHashes": {
+    "native/tavro-rust/crates/tavro-usage/src/claude_aggregation.rs": "7096a494038467f54ac6dcf0afcdedada0c754cc1ff87b45779155b945fea513",
+    "native/tavro-rust/crates/tavro-usage/src/claude_rollup_frames.rs": "c0fe419021af393a10a9c18a167bbdc941c65ffe04de10dc6c270415e8ff0695",
+    "native/tavro-rust/crates/tavro-usage/src/claude_rollups.rs": "4b4ab9948f26cda3a668b3366a2bfdd3c8923e8441b3b62e878cc91ea774f86f",
+    "native/tavro-rust/crates/tavro-usage/src/lib.rs": "3269892c996b401f60117730aab016a52f33a67fa886fbab125a3bfff8fafa9d",
+    "native/tavro-rust/crates/tavro-usage/tests/claude_rollups.rs": "d2cf0fe69439811cff67195003d042486f659d2d8c75348aeb3b70addd82fdac",
+    "native/tavro-rust/crates/tavro-usage/tests/fixtures/claude-rollups.json": "ec9d46d56866c44b752fede0d9b540128855144c60a3e18e70dd7059a76b5482",
+    "native/tavro-rust/crates/tavro-cli/src/main.rs": "a6bc3b6718b39ae226a245e561f9d8d463009f7de92b7aa71d605f0817fd529f",
+    "src/main/claude-usage/usage-aggregation.ts": "33d004e5b40ead0aff8aaebb1dc2e4f102e28e0be56a97809b1c437e2a870e22",
+    "src/main/claude-usage/rust-claude-rollups.ts": "e00b8103c85691211881b76747d72d274c86bc83640e25883197656ee9897956",
+    "src/main/claude-usage/rust-claude-rollup-output.ts": "869c48315effe760cdf13527ff6dd2deae7142d5c5475ea645d82d782c458130",
+    "src/main/claude-usage/claude-rollup-frames.ts": "e22410d557af6ac4b6110897af802535240497f51812a3fcc89f53df95b2ba48",
+    "src/main/claude-usage/rust-claude-projection-output.ts": "15aa12c8e1c16c729a43c57d58abe3ddb545963d32e3aadd92a06403cd176b2d",
+    "src/main/claude-usage/persisted-projection-validation.ts": "a7b1a832ba546e5c88ab5c289b8e1703bf3650cbb71020b7ccbf801bf3d12b84",
+    "src/main/claude-usage/scanner.ts": "92681e7cc790e77b758ba535cfa898e32fc102b8b0d4c10ef6729dc133ce6aa3",
+    "src/main/claude-usage/claude-usage-scope-filters.ts": "b9ed66a9323b6813a95c06bf247e0f090ae1d8f0f925b34b4c63a9315c60471c",
+    "src/main/claude-usage/claude-usage-report-aggregation.ts": "d7f4757a71ed26d49e0d003f44f11c87f41dc7af1654462271d4bae062bf5c33",
+    "src/main/claude-usage/claude-usage-session-rows.ts": "9dfd4578d06ccc849cd28982b45f804be25f8672ac8de2a9a05af0b7e03ff5c9",
+    "src/main/claude-usage/store.ts": "9c6cf4c58f41bd97430c8faf6d079d4e985e3cdbc98cd13c626485cf06f3aeec",
+    "src/main/claude-usage/claude-rust-rollups.test.ts": "a11b92e750d74b94b7e24a0f16a1ad6cf0c11ee6c67c44697c9032c299e45aa9",
+    "src/main/usage/reporting/range-query/usage-event-window.ts": "d6b6784eb5c494eb9af92f0855ec374ac2106d815c6de32819270da435af4766",
+    "src/main/usage/reporting/range-query/usage-snapshot-cache.ts": "d69ced25ecd950da2f72755386adfad03d47387b7d8d47c43b90bd27cdd8af54",
+    "src/main/usage/reporting/range-query/usage-snapshot-cache.test.ts": "bf7aaeda5aa56fcbde95f7a989667841ebead7987a62711cf88a0b26f229fca3",
+    "src/main/usage/reporting/range-query/usage-window-accounting.test.ts": "8b2d06871fb3c493189ff2c2985da3e420c17b9db685d845ef87acfb4988d216",
+    "config/scripts/performance/rust-runtime/claude-rollup-bundle.mjs": "21d5f7bd1fa0296a8925c6b31d986a45f028b8d9094f3bcd52016bbc709e7a94",
+    "config/scripts/performance/rust-runtime/claude-rollup-benchmark.mjs": "05536681039cd7ea96c04ecc3ad31cc31e02421991599bbfbe86af3910018a88",
+    "config/scripts/performance/rust-runtime/capture-claude-rollup-fixtures.mjs": "8566cde289859822ee2b5a1571814b50ce09357bcd1ce3b07632b76a6f46ab24"
+  },
+  "artifacts": {
+    "benchmark-final.json": "b25edb2f6e7e99b8328250f49f6bb87ebcc1bce25d2e88be8fb3a8fdc7e598ff",
+    "source-hashes.json": "649bf87803e566fd042a9513bc5e23e40d0e406717735847ccf8e8929ff64e56",
+    "rust-compile.txt": "ac588295866ce09d31731d5041d631c3bb6f8ddfcc42f72fb30f404c134908e1",
+    "benchmark-compact-input.json": "2c0e920beed6c19e2a162ec3617f64d09c730af00421f7e42d1801571fc3d06c",
+    "baseline.json": "a54d9507ccb3e0c1a0a1dd25cfc88ad15c06e8ce6f95399b304405a17c500b22",
+    "fixture-initial.json": "ef73b1755536b6878e8cf8a6284177eacaf51cab3bce7de0d462b5219d181139",
+    "gate-initial.txt": "ab71e32786828373dfb2ffd865fc80add683cafbe2037262bfc8a3c4bc4320c9",
+    "benchmark-initial.json": "61da834486396359f983f1bb2ffd0b58f0108d4321547df124955b5cbc112f57",
+    "build-compact-output.txt": "bff29c8c36166031700bb702440b2ee354d565e145da5cc6dff29ef86066cc41",
+    "clippy-final.txt": "5a29f8141653b7214f8e920cefa5733d5fb9511cc528c68c4c24d5493cd60002",
+    "rust-tests-final.txt": "1b48ec42125ccead8faa770b545531fa48ba80e7bfcdb05f94939b261b3cb6f4",
+    "source-changes-bases.json": "d4aeef82d94a43d4f7872bedcb396e01760d037c70809b462879b3605b4602f9",
+    "node-tests-final.txt": "ce855cf1c27093b180fd79fe6a393e257eb8f2f4caec6a06466390756ed7db56",
+    "types-initial.txt": "97c84be13967eebc81fb75fa8cb9bc9c5a13504cf26ff5eafcdd522a618d3f5a",
+    "benchmark-final.txt": "4ae1ecf37b81b9703601c54e0aa9cd244916d24e60c520db2f876ecf3480e8f1",
+    "clippy.txt": "16dc3e81e9a273d52de87f6100465d9c676d53b9af2f2ffc074ddf775d3942d4",
+    "build-compact.txt": "2ec0b9f55c12feee4194963989a7f1fa11e89e11981ffaa17c38b5282d0c5db0",
+    "tests-initial.txt": "19c4265b42a13dfaa050114aac75237a58bde5064f4de4e472a1cf9edae920ec",
+    "build-initial.txt": "7ce425053c92298325d6c569ed702d4779c76449f5404006867290aa8eec29a5",
+    "tests-compact.txt": "273d85f9282385691e71f0fc108a1fed1741e8c867389a8ca050c89d4c8c8afd",
+    "rust-tests.txt": "5d40990e16cb137c1814f83d19e718bb75c8b04492c902adc04e23c845cdc5c2",
+    "benchmark-compact-output.json": "a1db7272dfae3a73a4192e57e2ee21d098101becbc005c7ff60bbe0ab3a000a1",
+    "build-final.txt": "6caaece24d65598fe803f2ee784b96b06ae16902dccc07aa2b690f523e5250c6",
+    "gate-final.txt": "d15e2516012c99b4526a8e6aced6c1e6f9564b0e2515f6f49683475fe492b5db",
+    "source-changes.patch": "039d05da9707760c41f5bee7ef5c74aa7e06e30e7d59ad7375ddf495a661e491"
+  }
+}

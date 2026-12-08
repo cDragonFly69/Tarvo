@@ -24,6 +24,8 @@ export type ProfileStateOfflineLocation = {
   dataFile: string
   databaseFile: string
   profileId: string
+  /** Before filename migration, retained authority evidence may use either name. */
+  recoveryDataFiles?: readonly string[]
 }
 
 export type AgentHookSettings = Pick<

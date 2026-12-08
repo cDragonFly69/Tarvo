@@ -249,6 +249,24 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
       ...translateSearchKeyword('auto.components.settings.agents.search.checks', 'checks')
     ]
   },
+  {
+    targetSectionId: 'agents-network-proxy',
+    title: translate('settings.agentProxy.groupTitle', 'Network proxy'),
+    description: translate(
+      'settings.agentProxy.groupDescription',
+      'Configure a corporate or local proxy for AI agents, Tavro requests, and local terminals.'
+    ),
+    keywords: searchKeywords([
+      { key: 'settings.agentProxy.keywordProxy', fallback: 'proxy', englishOnly: true },
+      { key: 'settings.agentProxy.keywordHttpProxy', fallback: 'http_proxy', englishOnly: true },
+      { key: 'settings.agentProxy.keywordHttpsProxy', fallback: 'https_proxy', englishOnly: true },
+      { key: 'settings.agentProxy.keywordNoProxy', fallback: 'no_proxy', englishOnly: true },
+      { key: 'settings.agentProxy.keywordSocks5', fallback: 'socks5', englishOnly: true },
+      { key: 'settings.agentProxy.keywordIntranet', fallback: 'intranet', englishOnly: true },
+      { key: 'settings.agentProxy.keywordCorporate', fallback: 'corporate', englishOnly: true },
+      { key: 'settings.agentProxy.keywordBypass', fallback: 'bypass', englishOnly: true }
+    ])
+  },
   ...getAgentCacheTimerSearchEntries()
 ])
 

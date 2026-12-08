@@ -1,5 +1,10 @@
 [workspace]
-members = ["crates/tavro-usage", "crates/tavro-knowledge", "crates/tavro-cli"]
+members = [
+  "crates/tavro-usage",
+  "crates/tavro-knowledge",
+  "crates/tavro-history",
+  "crates/tavro-cli"
+]
 resolver = "2"
 
 [workspace.package]

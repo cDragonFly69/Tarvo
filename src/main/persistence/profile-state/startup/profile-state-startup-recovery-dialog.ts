@@ -1,6 +1,9 @@
 import { statSync } from 'node:fs'
 import type { MessageBoxOptions, MessageBoxReturnValue } from 'electron'
-import { getActiveProfileStateLocation } from '../offline-access/profile-state-active-location'
+import {
+  getActiveProfileStateLocation,
+  resolveProfileStateReadLocation
+} from '../offline-access/profile-state-active-location'
 import { profileStateDatabaseFiles } from '../database/profile-state-storage-classification'
 import type { ProfileStateRepairSection } from '../recovery/profile-state-section-repair'
 import {
@@ -90,7 +93,7 @@ export function readProfileStateCopySavedTimes(userDataPath: string): {
       .filter((time) => time !== undefined)
     const sqliteSavedAt =
       sqliteTimes.length === 0 ? undefined : new Date(Math.max(...sqliteTimes.map(Number)))
-    const jsonSavedAt = modifiedAt(location.dataFile)
+    const jsonSavedAt = modifiedAt(resolveProfileStateReadLocation(location, userDataPath).dataFile)
     return {
       ...(sqliteSavedAt === undefined ? {} : { sqliteSavedAt }),
       ...(jsonSavedAt === undefined ? {} : { jsonSavedAt })

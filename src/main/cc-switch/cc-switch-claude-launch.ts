@@ -1,6 +1,6 @@
 import type { CcSwitchRouteBinding } from '../../shared/cc-switch/cc-switch-types'
 import { auditClaudeLaunchSettings } from '../network/managed/claude-network-environment'
-import { resolveBoundCcSwitchCliRoute } from './cc-switch-session-route'
+import { resolveBoundCcSwitchCliRouteOffMain } from './cc-switch-route-worker-client'
 import { CC_SWITCH_CLAUDE_MODEL_ENV } from './cc-switch-settings'
 import { ccSwitchProtocolEndpoint } from './cc-switch-protocol-bridge'
 
@@ -27,11 +27,11 @@ export async function withCcSwitchClaudeLaunch(
   binding: CcSwitchRouteBinding,
   launch: Parameters<typeof auditClaudeLaunchSettings>[1]
 ): Promise<Record<string, string>> {
-  const provider = resolveBoundCcSwitchCliRoute(binding)
+  const provider = await resolveBoundCcSwitchCliRouteOffMain(binding)
   if (provider.app !== 'claude') {
     throw new Error('The selected provider belongs to another CLI.')
   }
-  auditClaudeLaunchSettings(env, launch, (settings, configuredEnv, source) => {
+  await auditClaudeLaunchSettings(env, launch, (settings, configuredEnv, source) => {
     if (
       source === 'managed' &&
       (settings.apiKeyHelper ||

@@ -15,7 +15,7 @@ export type EphemeralVmRecipeListResult = {
   status: 'ok' | 'error'
   repoPath: string | null
   recipes: TavroVmRecipe[]
-  diagnostics: NonNullable<ReturnType<typeof loadHooks>>['environmentRecipeDiagnostics']
+  diagnostics: NonNullable<Awaited<ReturnType<typeof loadHooks>>>['environmentRecipeDiagnostics']
   message?: string
   messageCode?: string
   messageParams?: Record<string, string | number>
@@ -26,7 +26,7 @@ export type EphemeralVmRecipeCatalogEntry = {
   repoName: string
   repoPath: string
   recipes: TavroVmRecipe[]
-  diagnostics: NonNullable<ReturnType<typeof loadHooks>>['environmentRecipeDiagnostics']
+  diagnostics: NonNullable<Awaited<ReturnType<typeof loadHooks>>>['environmentRecipeDiagnostics']
 }
 
 export type RecipeRepoResult =
@@ -38,11 +38,11 @@ export type RecipeRepoResult =
       doctor: (recipeId: string) => EphemeralVmRecipeDoctorResult
     }
 
-export function listRecipes(
+export async function listRecipes(
   store: Store,
   repoId: string,
   pluginRecipes: readonly TavroVmRecipe[] = []
-): EphemeralVmRecipeListResult {
+): Promise<EphemeralVmRecipeListResult> {
   const repo = store.getRepo(repoId)
   if (!repo || isFolderRepo(repo)) {
     return failedRecipeList(null, ephemeralVmFailure('repoNotFound', { repoId }))
@@ -50,7 +50,7 @@ export function listRecipes(
   if (repo.connectionId) {
     return failedRecipeList(repo.path, ephemeralVmFailure('remoteRepoUnsupported'))
   }
-  const hooks = loadHooks(repo.path)
+  const hooks = await loadHooks(repo.path)
   return {
     status: 'ok',
     repoPath: repo.path,
@@ -59,24 +59,29 @@ export function listRecipes(
   }
 }
 
-export function listRecipeCatalog(
+export async function listRecipeCatalog(
   store: Store,
   pluginRecipes: readonly TavroVmRecipe[] = []
-): EphemeralVmRecipeCatalogEntry[] {
-  return store
-    .getRepos()
-    .filter((repo) => isGitRepoKind(repo) && !isFolderRepo(repo) && !repo.connectionId)
-    .map((repo) => {
-      const hooks = loadHooks(repo.path)
-      return {
+): Promise<EphemeralVmRecipeCatalogEntry[]> {
+  const entries: EphemeralVmRecipeCatalogEntry[] = []
+  for (const repo of store.getRepos()) {
+    if (!isGitRepoKind(repo) || isFolderRepo(repo) || repo.connectionId) {
+      continue
+    }
+    const hooks = await loadHooks(repo.path)
+    const recipes = combineEphemeralVmRecipes(hooks?.environmentRecipes ?? [], pluginRecipes)
+    const diagnostics = hooks?.environmentRecipeDiagnostics ?? []
+    if (recipes.length > 0 || diagnostics.length > 0) {
+      entries.push({
         repoId: repo.id,
         repoName: repo.displayName,
         repoPath: repo.path,
-        recipes: combineEphemeralVmRecipes(hooks?.environmentRecipes ?? [], pluginRecipes),
-        diagnostics: hooks?.environmentRecipeDiagnostics ?? []
-      }
-    })
-    .filter((entry) => entry.recipes.length > 0 || entry.diagnostics.length > 0)
+        recipes,
+        diagnostics
+      })
+    }
+  }
+  return entries
 }
 
 export function getRecipeRepo(store: Store, repoId: string): RecipeRepoResult {
@@ -90,15 +95,15 @@ export function getRecipeRepo(store: Store, repoId: string): RecipeRepoResult {
   return { ok: true, repo }
 }
 
-export function getRuntimeRecipeContext(
+export async function getRuntimeRecipeContext(
   store: Store,
   userDataPath: string,
   runtimeId: string
-): {
+): Promise<{
   runtime: EphemeralVmRuntimeRecord
   repoPath: string
   recipe: TavroVmRecipe
-} {
+}> {
   const runtime = listEphemeralVmRuntimes(userDataPath).find((entry) => entry.id === runtimeId)
   if (!runtime) {
     throw new EphemeralVmFailureError(ephemeralVmFailure('runtimeNotFound', { runtimeId }))
@@ -110,7 +115,7 @@ export function getRuntimeRecipeContext(
     // holds the same recipe, so a different checkout later placed there can't run its scripts.
     const fallback = runtime.recipe && runtime.repoPath ? runtime.recipe : null
     if (fallback && runtime.repoPath) {
-      const sameRecipe = (loadHooks(runtime.repoPath)?.environmentRecipes ?? []).find(
+      const sameRecipe = ((await loadHooks(runtime.repoPath))?.environmentRecipes ?? []).find(
         (entry) => entry.id === fallback.id && entry.create === fallback.create
       )
       if (sameRecipe) {
@@ -122,7 +127,7 @@ export function getRuntimeRecipeContext(
       repo ? repo.failure : ephemeralVmFailure('runtimeRepoMissing', { runtimeId })
     )
   }
-  const repoRecipe = (loadHooks(repo.repo.path)?.environmentRecipes ?? []).find(
+  const repoRecipe = ((await loadHooks(repo.repo.path))?.environmentRecipes ?? []).find(
     (entry) => entry.id === runtime.recipeId
   )
   // Legacy runtimes lack snapshots; never substitute a newer same-ID plugin recipe for their repo-owned recipe.
@@ -146,15 +151,16 @@ export function getRuntimeRecipeContext(
   return { runtime, repoPath: repo.repo.path, recipe }
 }
 
-export function resolveRecipeForRepo(
+export async function resolveRecipeForRepo(
   repoPath: string,
   recipeId: string,
   pluginRecipes: readonly TavroVmRecipe[] = []
-): TavroVmRecipe | null {
+): Promise<TavroVmRecipe | null> {
   return (
-    combineEphemeralVmRecipes(loadHooks(repoPath)?.environmentRecipes ?? [], pluginRecipes).find(
-      (recipe) => recipe.id === recipeId
-    ) ?? null
+    combineEphemeralVmRecipes(
+      (await loadHooks(repoPath))?.environmentRecipes ?? [],
+      pluginRecipes
+    ).find((recipe) => recipe.id === recipeId) ?? null
   )
 }
 

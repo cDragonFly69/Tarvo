@@ -10,6 +10,7 @@ type ProfileStateRecoveryLocation = {
   dataFile: string
   databaseFile: string
   profileId: string
+  recoveryDataFiles?: readonly string[]
 }
 
 export class ProfileStateAuthorityBootstrapError extends Error {
@@ -28,7 +29,10 @@ export class ProfileStateAuthorityBootstrapError extends Error {
 /** Never establish a new authority over evidence that the primary was lost. */
 export function assertProfileStateCanInitialize(options: ProfileStateRecoveryLocation): void {
   assertNoRetainedProfileStateExports(options)
-  if (!existsSync(options.dataFile) && hasStateBackup(options.dataFile)) {
+  if (
+    !existsSync(options.dataFile) &&
+    (options.recoveryDataFiles ?? [options.dataFile]).some(hasStateBackup)
+  ) {
     throw new ProfileStateAuthorityBootstrapError(
       `Legacy profile JSON is missing while its .bak.0–.bak.4 backups remain. Stop Tavro and restore a selected backup to ${options.dataFile} before reopening.`
     )
@@ -65,7 +69,9 @@ export class ProfileStateRecoveryRequiredError extends Error {
     }
     // Directory permission errors must not hide typed recovery guidance or canonical paths.
     try {
-      this.exportPaths = profileStateJsonExportPaths(options.dataFile)
+      this.exportPaths = (options.recoveryDataFiles ?? [options.dataFile]).flatMap((path) =>
+        profileStateJsonExportPaths(path)
+      )
     } catch {
       this.exportPaths = []
     }
@@ -83,7 +89,9 @@ export function assertNoRetainedProfileStateExports(options: ProfileStateRecover
   try {
     hasRetainedEvidence =
       hasProfileStateAuthorityMarker(options.databaseFile) ||
-      profileStateJsonExportPaths(options.dataFile).length > 0 ||
+      (options.recoveryDataFiles ?? [options.dataFile]).some(
+        (path) => profileStateJsonExportPaths(path).length > 0
+      ) ||
       profileStateDatabaseBackups(options.databaseFile).length > 0
   } catch {
     throw new ProfileStateRecoveryRequiredError(

@@ -9,7 +9,7 @@ import { reconcileCodexHooksForLaunch } from '../../hooks/reconciliation/codex-h
 import { grantCodexSandboxReadOnManagedHome } from './codex-windows-sandbox-read-grant'
 import type { CodexLaunchConfigPreparation } from '../../hooks/installation/codex-hook-launch-preparation'
 import type { CodexSettingsPromotionHomes } from '../settings/config-settings-promotion'
-import { syncSystemConfigIntoManagedCodexHome } from '../settings/codex-config-mirror'
+import { syncSystemConfigIntoManagedCodexHomeOffMain } from '../settings/codex-config-mirror-off-main'
 
 export function createCodexRuntimeHomeLaunchPreparation(deps: {
   getRuntimeHome: () => Pick<CodexRuntimeHomeService, 'prepareForCodexLaunchAsync'> | null
@@ -27,21 +27,23 @@ export function createCodexRuntimeHomeLaunchPreparation(deps: {
     let mirrorHomes: CodexSettingsPromotionHomes | undefined
     let configComplete = false
     let configResult: { value: boolean } | { error: unknown } | undefined
+    let configInFlight: Promise<{ value: boolean } | { error: unknown }> | undefined
     const configPreparation: CodexLaunchConfigPreparation = {
       pendingMirror: () => (mirrorHomes && !configResult ? mirrorHomes : null),
       settle: (result) => {
         configResult ??= result
       },
-      run: () => {
+      run: async () => {
         if (!mirrorHomes) {
           return true
         }
         if (!configResult) {
-          try {
-            configResult = { value: syncSystemConfigIntoManagedCodexHome(mirrorHomes) }
-          } catch (error) {
-            configResult = { error }
-          }
+          configInFlight ??= syncSystemConfigIntoManagedCodexHomeOffMain(mirrorHomes).then(
+            (value) => ({ value }),
+            (error: unknown) => ({ error })
+          )
+          const result = await configInFlight
+          configResult ??= result
         }
         if ('error' in configResult) {
           throw configResult.error
@@ -106,7 +108,7 @@ export function createCodexRuntimeHomeLaunchPreparation(deps: {
         )
       }
       if (!configComplete) {
-        configPreparation.run()
+        await configPreparation.run()
       }
       if (runtimeHomePath !== null && target?.runtime !== 'wsl') {
         await grantCodexSandboxReadOnManagedHome(runtimeHomePath)
@@ -114,7 +116,7 @@ export function createCodexRuntimeHomeLaunchPreparation(deps: {
       return runtimeHomePath
     } finally {
       if (!configComplete) {
-        configPreparation.run()
+        await configPreparation.run()
       }
     }
   }

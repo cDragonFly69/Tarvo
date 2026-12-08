@@ -1,0 +1,62 @@
+"""Build the frozen checkout and keep command outcomes with source fingerprints."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+root = Path.cwd()
+evidence = root / 'docs/reports/assets/2026-12-08-rust-gate-repair'
+
+def source_snapshot():
+    output = subprocess.check_output(
+        ['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=root,
+    )
+    paths = sorted(set(output.decode().split('\0')))
+    return {
+        name: hashlib.sha256((root / name).read_bytes()).hexdigest()
+        for name in paths
+        if name and not name.startswith('docs/reports/') and (root / name).is_file()
+    }
+
+env = dict(os.environ)
+env.pop('TAVRO_RUST_RUNTIME_PATH', None)
+env.update({
+    'PATH': str(root / '.dravion/orca-toolchain/node_modules/.bin') + os.pathsep + env['PATH'],
+    'CARGO_HOME': '/private/tmp/tavro-rust-toolchain/cargo',
+    'RUSTUP_HOME': '/private/tmp/tavro-rust-toolchain/rustup',
+    'TAVRO_BACKGROUND_LAUNCH': '1',
+})
+before = source_snapshot()
+(evidence / 'build-final-source-sha256.json').write_text(json.dumps(before, indent=2) + '\n')
+checks = []
+for name, script, timeout_seconds in [
+    ('build-cli-final', 'build:cli', 900),
+    ('build-electron-final', 'build:electron-vite', 900),
+    ('cli-built-smoke-final', 'verify:built-skills-cli', 60),
+]:
+    command = ['timeout', str(timeout_seconds), 'pnpm', 'run', script]
+    print(f'Running {script}; log: {name}.txt', flush=True)
+    start = time.monotonic()
+    with (evidence / f'{name}.txt').open('w') as log:
+        outcome = subprocess.run(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT)
+    checks.append({
+        'command': command, 'exit_code': outcome.returncode,
+        'duration_seconds': round(time.monotonic() - start, 3), 'log': f'{name}.txt',
+    })
+    print(json.dumps(checks[-1]), flush=True)
+    if outcome.returncode:
+        break
+after = source_snapshot()
+changed = [name for name in sorted(before.keys() | after.keys()) if before.get(name) != after.get(name)]
+result = {
+    'head': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root).decode().strip(),
+    'checks': checks, 'source_count': len(before), 'source_changes_during_build': changed,
+    'source_manifest': 'build-final-source-sha256.json',
+    'passed': len(checks) == 3 and all(row['exit_code'] == 0 for row in checks) and not changed,
+}
+(evidence / 'build-final-verification.json').write_text(json.dumps(result, indent=2) + '\n')
+print(json.dumps(result, indent=2), flush=True)
+sys.exit(0 if result['passed'] else 1)

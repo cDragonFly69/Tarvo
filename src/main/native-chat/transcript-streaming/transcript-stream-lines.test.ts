@@ -41,4 +41,45 @@ describe('bounded transcript records', () => {
       'record exceeds 3 byte limit'
     )
   })
+
+  it('preserves physical byte boundaries when invalid UTF-8 expands during decoding', async () => {
+    const input = Buffer.from([0x61, 0xff, 0x0d, 0x0a, 0xf0, 0x9f, 0x0a, 0x62, 0xc3])
+    for (let width = 1; width <= input.length; width++) {
+      const chunks: Buffer[] = []
+      for (let start = 0; start < input.length; start += width) {
+        chunks.push(input.subarray(start, start + width))
+      }
+      for (const limit of [8, Infinity]) {
+        const records: { line: string; byteLength: number; terminated: boolean }[] = []
+        for await (const record of splitTranscriptStreamLines(Readable.from(chunks), limit)) {
+          records.push(record)
+        }
+        expect(records).toEqual([
+          { line: 'a\ufffd\r', byteLength: 4, terminated: true },
+          { line: '\ufffd', byteLength: 3, terminated: true },
+          { line: 'b\ufffd', byteLength: 2, terminated: false }
+        ])
+      }
+    }
+  })
+
+  it('counts original bytes when oversized corrupt records are replaced', async () => {
+    const input = Buffer.concat([
+      Buffer.from('{"big":"'),
+      Buffer.alloc(20, 0xff),
+      Buffer.from('"}\n')
+    ])
+    const records: { line: string; byteLength: number; terminated: boolean }[] = []
+    for await (const record of splitTranscriptStreamLines(
+      Readable.from([input.subarray(0, 11), input.subarray(11)]),
+      8,
+      (head) => (head.startsWith('{"big"') ? '{}' : undefined)
+    )) {
+      records.push(record)
+    }
+    expect(records).toEqual([
+      { line: '{}', byteLength: 31, terminated: true },
+      { line: '', byteLength: 0, terminated: false }
+    ])
+  })
 })

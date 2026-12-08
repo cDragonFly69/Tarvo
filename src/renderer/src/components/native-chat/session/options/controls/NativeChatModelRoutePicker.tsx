@@ -90,9 +90,10 @@ export function NativeChatModelRoutePicker(props: {
       ? undefined
       : (chosenProviderId ?? props.currentProvider)
   const provider = props.providers.find((entry) => entry.id === providerId)
-  const usesNativeCatalog = !app
+  const usesNativeCatalog = !app || app === 'dsh'
   const usesAntigravityCatalog = app === 'antigravity'
-  const ownCatalogApp: CcSwitchApp | undefined = usesAntigravityCatalog ? undefined : app
+  const ownCatalogApp: CcSwitchApp | undefined =
+    usesAntigravityCatalog || app === 'dsh' ? undefined : app
   const ownCatalog = useOfficialModelCatalog(
     props.catalog || usesAntigravityCatalog ? undefined : ownCatalogApp,
     catalogBrand

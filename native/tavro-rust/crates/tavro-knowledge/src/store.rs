@@ -66,9 +66,7 @@ impl KnowledgeStore {
         let mut recent = self.recent.borrow_mut();
         if recent.as_ref().is_none_or(|cards| cards.version != version) {
             *recent = None;
-            let transaction = self.db.unchecked_transaction()?;
-            let result = read_recent_cards(&transaction);
-            *recent = Some(finish_transaction(transaction, result)?);
+            *recent = Some(self.read_snapshot(read_recent_cards)?);
         }
         let recent = recent
             .as_ref()
@@ -80,7 +78,7 @@ impl KnowledgeStore {
     }
 
     pub fn read(&self, id: &str) -> Result<CardDetails> {
-        read_card(&self.db, id)
+        self.read_snapshot(|db| read_card(db, id))
     }
 
     pub fn record(&self, id: &str) -> Result<KnowledgeRecord> {
@@ -92,31 +90,7 @@ impl KnowledgeStore {
     }
 
     pub fn source(&self, card_id: &str, source_id: &str) -> Result<String> {
-        if !self
-            .record(card_id)?
-            .card
-            .sources
-            .iter()
-            .any(|id| id == source_id)
-        {
-            return Err(KnowledgeError::UnauthorizedSource);
-        }
-        let row: Option<(Vec<u8>, String)> = self
-            .db
-            .query_row(
-                "SELECT content, sha256 FROM knowledge_sources WHERE id = ?",
-                [source_id],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .optional()?;
-        let Some((bytes, sha256)) = row else {
-            return Err(KnowledgeError::SourceChecksum);
-        };
-        if content_sha256(&bytes) != sha256 {
-            return Err(KnowledgeError::SourceChecksum);
-        }
-        let text = String::from_utf8(bytes)?;
-        Ok(text.strip_prefix('\u{feff}').unwrap_or(&text).to_owned())
+        self.read_snapshot(|db| read_source(db, card_id, source_id))
     }
 
     pub fn revision(&self, card_id: &str, revision_id: &str) -> Result<RevisionText> {
@@ -138,6 +112,12 @@ impl KnowledgeStore {
     pub fn import_legacy(&mut self, file: impl AsRef<Path>) -> Result<ImportResult> {
         *self.recent.get_mut() = None;
         crate::legacy::import_legacy(file.as_ref(), &mut self.db)
+    }
+
+    fn read_snapshot<T>(&self, read: impl FnOnce(&Connection) -> Result<T>) -> Result<T> {
+        let transaction = self.db.unchecked_transaction()?;
+        let result = read(&transaction);
+        finish_transaction(transaction, result)
     }
 }
 
@@ -199,6 +179,32 @@ fn optional_record(db: &Connection, id: &str) -> Result<Option<KnowledgeRecord>>
     .optional()?
     .map(verified_record)
     .transpose()
+}
+
+fn read_source(db: &Connection, card_id: &str, source_id: &str) -> Result<String> {
+    if !record(db, card_id)?
+        .card
+        .sources
+        .iter()
+        .any(|id| id == source_id)
+    {
+        return Err(KnowledgeError::UnauthorizedSource);
+    }
+    let row: Option<(Vec<u8>, String)> = db
+        .query_row(
+            "SELECT content, sha256 FROM knowledge_sources WHERE id = ?",
+            [source_id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    let Some((bytes, sha256)) = row else {
+        return Err(KnowledgeError::SourceChecksum);
+    };
+    if content_sha256(&bytes) != sha256 {
+        return Err(KnowledgeError::SourceChecksum);
+    }
+    let text = String::from_utf8(bytes)?;
+    Ok(text.strip_prefix('\u{feff}').unwrap_or(&text).to_owned())
 }
 
 fn read_card(db: &Connection, id: &str) -> Result<CardDetails> {
@@ -396,3 +402,6 @@ pub(crate) fn finish_transaction<T>(
 
 #[cfg(test)]
 mod search_cache_tests;
+
+#[cfg(test)]
+mod read_snapshot_tests;

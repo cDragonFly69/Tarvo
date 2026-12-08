@@ -4,6 +4,7 @@ import type {
   WarpThemeImportSource
 } from '../../../shared/terminal-themes/terminal-custom-themes'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
+import type { ProxyProbeResult } from '../../../shared/network/network-proxy'
 import type {
   ClaudeLeakHealthReport,
   ManagedNetworkState,
@@ -21,6 +22,7 @@ export type SettingsApi = {
     get: () => Promise<ManagedNetworkStatus>
     save: (state: ManagedNetworkState) => Promise<ManagedNetworkStatus>
     healthCheck: () => Promise<ClaudeLeakHealthReport>
+    probeProxy: (input?: { candidateUrl?: string }) => Promise<ProxyProbeResult>
     connections: (scope: NetworkScope) => Promise<NetworkSnapshot>
   }
   get: () => Promise<GlobalSettings>

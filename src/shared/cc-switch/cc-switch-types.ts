@@ -22,6 +22,7 @@ export type CcSwitchProvider = {
   id: string
   name: string
   avatarUrl?: string | null
+  planType?: string | null
   current: boolean
   authentication?: 'api' | 'official'
   subscription?: true

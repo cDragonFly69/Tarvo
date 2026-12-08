@@ -1,0 +1,544 @@
+{
+  "initial": {
+    "sessionId": "synthetic-muse",
+    "cwd": null,
+    "currentModel": null
+  },
+  "steps": [
+    {
+      "line": "{broken model_completed",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": null,
+        "currentModel": null
+      }
+    },
+    {
+      "line": "null",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": null,
+        "currentModel": null
+      }
+    },
+    {
+      "line": "[]",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": null,
+        "currentModel": null
+      }
+    },
+    {
+      "line": "{}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": null,
+        "currentModel": null
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session.route_facts\",\"payload\":{\"record\":{\"cwd\":\" /fallback \"}}}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/fallback",
+        "currentModel": null
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session.metadata\",\"payload\":{\"record\":{\"workspace_root\":\"﻿ /主项目 　\",\"model_id\":\" model-a \"}}}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-a"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "eventKey": "1796601600000123:10:0:2:0",
+          "model": "model-a",
+          "cwd": "/主项目",
+          "inputTokens": 10,
+          "cachedInputTokens": 0,
+          "outputTokens": 2,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 12
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-a"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session.metadata\",\"payload\":{\"record\":{\"model_id\":\"ignored\"}}}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-a"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "eventKey": "1796601600000123:10:0:2:0",
+          "model": "model-a",
+          "cwd": "/主项目",
+          "inputTokens": 10,
+          "cachedInputTokens": 0,
+          "outputTokens": 2,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 12
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-a"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"run.model.configured\",\"payload\":{\"record\":{\"model_id\":\"model-b\"}}}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-b"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "eventKey": "1796601600000123:10:0:2:0",
+          "model": "model-b",
+          "cwd": "/主项目",
+          "inputTokens": 10,
+          "cachedInputTokens": 0,
+          "outputTokens": 2,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 12
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-b"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.model_reconfigure.completed\",\"payload\":{\"record\":{\"effective\":{\"model_id\":\"model-c\"}}}}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-c"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"cached_tokens\":50,\"output_tokens\":2,\"reasoning_tokens\":8},\"model\":\" override \"}}}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "eventKey": "1796601600000123:10:10:2:2",
+          "model": "override",
+          "cwd": "/主项目",
+          "inputTokens": 10,
+          "cachedInputTokens": 10,
+          "outputTokens": 2,
+          "reasoningOutputTokens": 2,
+          "totalTokens": 12
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-c"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"cached_tokens\":0,\"cache_read_tokens\":3,\"output_tokens\":2,\"reasoning_tokens\":1}}}}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "eventKey": "1796601600000123:10:3:2:1",
+          "model": "model-c",
+          "cwd": "/主项目",
+          "inputTokens": 10,
+          "cachedInputTokens": 3,
+          "outputTokens": 2,
+          "reasoningOutputTokens": 1,
+          "totalTokens": 12
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-c"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"cached_tokens\":\"4\",\"cache_read_tokens\":2,\"output_tokens\":2}}}}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "eventKey": "1796601600000123:10:2:2:0",
+          "model": "model-c",
+          "cwd": "/主项目",
+          "inputTokens": 10,
+          "cachedInputTokens": 2,
+          "outputTokens": 2,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 12
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-c"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":-10,\"cached_tokens\":-3,\"output_tokens\":-2,\"reasoning_tokens\":-1}}}}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "eventKey": "1796601600000123:-10:-10:-2:-2",
+          "model": "model-c",
+          "cwd": "/主项目",
+          "inputTokens": -10,
+          "cachedInputTokens": -10,
+          "outputTokens": -2,
+          "reasoningOutputTokens": -2,
+          "totalTokens": -12
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-c"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":0,\"output_tokens\":0}}}}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-c"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":0,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{}}}}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-c"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":-1,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{}}}}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-c"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":\"123\",\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{}}}}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-c"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":999,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":1}}}}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "1970-01-01T00:00:00.000Z",
+          "eventKey": "999:1:0:0:0",
+          "model": "model-c",
+          "cwd": "/主项目",
+          "inputTokens": 1,
+          "cachedInputTokens": 0,
+          "outputTokens": 0,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 1
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-c"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":253402300800000000,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":1}}}}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "+010000-01-01T00:00:00.000Z",
+          "eventKey": "253402300800000000:1:0:0:0",
+          "model": "model-c",
+          "cwd": "/主项目",
+          "inputTokens": 1,
+          "cachedInputTokens": 0,
+          "outputTokens": 0,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 1
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-c"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":8640000000000000000,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":1}}}}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "+275760-09-13T00:00:00.000Z",
+          "eventKey": "8640000000000000000:1:0:0:0",
+          "model": "model-c",
+          "cwd": "/主项目",
+          "inputTokens": 1,
+          "cachedInputTokens": 0,
+          "outputTokens": 0,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 1
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-c"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":8639999999999998000,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":1}}}}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "+275760-09-12T23:59:59.998Z",
+          "eventKey": "8639999999999998000:1:0:0:0",
+          "model": "model-c",
+          "cwd": "/主项目",
+          "inputTokens": 1,
+          "cachedInputTokens": 0,
+          "outputTokens": 0,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 1
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-c"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":8640000000000002000,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":1}}}}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-c"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":1e+308,\"output_tokens\":1e+308}}}}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "eventKey": "1796601600000123:1e+308:0:1e+308:0",
+          "model": "model-c",
+          "cwd": "/主项目",
+          "inputTokens": 1e308,
+          "cachedInputTokens": 0,
+          "outputTokens": 1e308,
+          "reasoningOutputTokens": 0,
+          "totalTokens": null
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "model-c"
+      }
+    },
+    {
+      "line": "{\"children\":[{\"record_json\":\"{\\\"payload_type\\\":\\\"run.model.configured\\\",\\\"payload\\\":{\\\"record\\\":{\\\"model_id\\\":\\\"wrapped\\\"}}}\"},{\"record_json\":\"{\\\"payload_type\\\":\\\"runtime.session\\\",\\\"recorded_at\\\":1796601600000123,\\\"payload\\\":{\\\"event\\\":{\\\"kind\\\":\\\"model_completed\\\",\\\"usage\\\":{\\\"input_tokens\\\":10,\\\"output_tokens\\\":2}}}}\"},{\"record_json\":{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}}},{\"record_json\":\"{bad}\"},{},{\"record_json\":\"null\"}]}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "eventKey": "1796601600000123:10:0:2:0",
+          "model": "wrapped",
+          "cwd": "/主项目",
+          "inputTokens": 10,
+          "cachedInputTokens": 0,
+          "outputTokens": 2,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 12
+        },
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "eventKey": "1796601600000123:10:0:2:0",
+          "model": "wrapped",
+          "cwd": "/主项目",
+          "inputTokens": 10,
+          "cachedInputTokens": 0,
+          "outputTokens": 2,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 12
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "wrapped"
+      }
+    },
+    {
+      "line": "{\"children\":[{\"record_json\":{\"children\":[{\"record_json\":{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}}}]}}]}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "wrapped"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}},\"children\":[]}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "wrapped"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}},\"children\":\"not-array\"}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "eventKey": "1796601600000123:10:0:2:0",
+          "model": "wrapped",
+          "cwd": "/主项目",
+          "inputTokens": 10,
+          "cachedInputTokens": 0,
+          "outputTokens": 2,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 12
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "wrapped"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session.metadata\",\"payload\":{\"record\":null}}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "wrapped"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_\\u0063ompleted\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "wrapped"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1e400,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}}",
+      "events": [],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "wrapped"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":1e400,\"output_tokens\":2}}}}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "eventKey": "1796601600000123:0:0:2:0",
+          "model": "wrapped",
+          "cwd": "/主项目",
+          "inputTokens": 0,
+          "cachedInputTokens": 0,
+          "outputTokens": 2,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 2
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "wrapped"
+      }
+    },
+    {
+      "line": "{\"payload_type\":\"runtime.session\",\"recorded_at\":1796601600000123,\"payload\":{\"event\":{\"kind\":\"model_completed\",\"usage\":{\"input_tokens\":999,\"input_tokens\":10,\"output_tokens\":2}}}}",
+      "events": [
+        {
+          "sessionId": "synthetic-muse",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "eventKey": "1796601600000123:10:0:2:0",
+          "model": "wrapped",
+          "cwd": "/主项目",
+          "inputTokens": 10,
+          "cachedInputTokens": 0,
+          "outputTokens": 2,
+          "reasoningOutputTokens": 0,
+          "totalTokens": 12
+        }
+      ],
+      "context": {
+        "sessionId": "synthetic-muse",
+        "cwd": "/主项目",
+        "currentModel": "wrapped"
+      }
+    }
+  ]
+}

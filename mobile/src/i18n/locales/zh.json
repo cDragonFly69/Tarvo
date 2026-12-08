@@ -3887,10 +3887,8 @@
     "aboutScreen": {
       "openLinkFailed": "无法打开链接。请重试",
       "socialProfile": "上游项目的 X 账号",
-      "sourceCode": "上游项目源码",
       "tagline": "助力开发者百倍提效的开源智能体 IDE",
-      "title": "关于",
-      "website": "上游项目网站"
+      "title": "关于"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "检查失败",

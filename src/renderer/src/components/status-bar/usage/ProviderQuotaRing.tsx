@@ -1,19 +1,20 @@
 // Adapted from Pulse (~/codeproject/api-use/Sources/Pulse/Panel/UsageRingView.swift),
 // Copyright (c) 2026 qunqin24, Apache-2.0.
-import React, { useId } from 'react'
+import React from 'react'
 import { cn } from '@/lib/class-names'
 import { clampUsedPercent } from '../../../../../shared/agent-usage/display/usage-percentage-display'
 import { WEEKLY_WINDOW_MINUTES } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { ProviderIcon } from './provider-usage-panel'
-import { getUsageHealthTone, type UsageHealthTone } from './usage-health-tone'
+export { countAvailableQuotaAccounts } from './provider-quota-account-availability'
+import {
+  buildBoundedArcDashArray,
+  clampRemainingPercent,
+  interpolateQuotaColor,
+  resolveQuotaVisualTier,
+  useAnimatedQuotaRemaining
+} from './quota-visual-spec'
 import { primarySections, type UsageSection } from './usage-headline-sections'
-
-const RING_GRADIENT_STOPS: Record<UsageHealthTone, { start: string; end: string }> = {
-  healthy: { start: '#34d399', end: '#10b981' },
-  warning: { start: '#fbbf24', end: '#f59e0b' },
-  urgent: { start: '#f87171', end: '#ef4444' }
-}
 
 const FIVE_HOUR_MINUTES = 300
 
@@ -72,24 +73,163 @@ export function selectProviderQuotaRingPair(p: ProviderRateLimits): ProviderQuot
   return { outerUsedPercent: outer, innerUsedPercent: inner, hasReading: true }
 }
 
-type RingArcGeometry = {
-  depleted: boolean
-  circumference: number
-  dashOffset: number
-  tone: UsageHealthTone
+/** True when a provider quota read failed or is unavailable with no cached windows to display. */
+export function isProviderQuotaFetchFailed(p: ProviderRateLimits): boolean {
+  if (p.status === 'unavailable') {
+    return true
+  }
+  if (p.status !== 'error') {
+    return false
+  }
+  return !selectProviderQuotaRingPair(p).hasReading
 }
 
-function ringArcDash(usedPercent: number, radius: number): RingArcGeometry {
-  const clamped = clampUsedPercent(usedPercent)
-  const circumference = 2 * Math.PI * radius
-  const depleted = clamped >= 100
-  const remainingFraction = depleted ? 0 : Math.max(0.025, (100 - clamped) / 100)
-  return {
-    depleted,
-    circumference,
-    dashOffset: circumference * (1 - remainingFraction),
-    tone: getUsageHealthTone(clamped)
+function renderQuotaRingLayer(opts: {
+  keyPrefix: string
+  center: number
+  radius: number
+  strokeWidth: number
+  remainingPercent: number | null
+  hasReading: boolean
+  isFailed: boolean
+  trackClassName: string
+  errorDashArray: string
+  redDashLength: number
+  redGapLength: number
+  recoverySweep: number
+}): React.JSX.Element {
+  const {
+    keyPrefix,
+    center,
+    radius,
+    strokeWidth,
+    remainingPercent,
+    hasReading,
+    isFailed,
+    trackClassName,
+    errorDashArray,
+    redDashLength,
+    redGapLength,
+    recoverySweep
+  } = opts
+
+  if (isFailed) {
+    return (
+      <circle
+        key={`${keyPrefix}-failed`}
+        cx={center}
+        cy={center}
+        r={radius}
+        fill="none"
+        strokeWidth={strokeWidth * 0.9}
+        strokeDasharray={errorDashArray}
+        strokeLinecap="butt"
+        className="stroke-muted-foreground/70"
+      />
+    )
   }
+
+  if (!hasReading || remainingPercent === null) {
+    return (
+      <circle
+        key={`${keyPrefix}-idle`}
+        cx={center}
+        cy={center}
+        r={radius}
+        fill="none"
+        strokeWidth={strokeWidth}
+        className={trackClassName}
+      />
+    )
+  }
+
+  const tier = resolveQuotaVisualTier(remainingPercent, false)
+  if (tier === 'depleted') {
+    return (
+      <circle
+        key={`${keyPrefix}-depleted`}
+        cx={center}
+        cy={center}
+        r={radius}
+        fill="none"
+        strokeWidth={strokeWidth}
+        className="stroke-muted-foreground/35"
+      />
+    )
+  }
+
+  const circumference = 2 * Math.PI * radius
+  const isRedDashed = tier === 'critical-dashed'
+  const minFraction = isRedDashed ? 0.048 : 0.022
+  const fraction = Math.max(minFraction, Math.min(1, remainingPercent / 100))
+  const arcLength = circumference * fraction
+  const dashOffset = circumference - arcLength
+  const color = interpolateQuotaColor(remainingPercent, false)
+  const rotation = `rotate(-90 ${center} ${center})`
+
+  const shimmerVisible = recoverySweep > 0 && recoverySweep < 1
+  const shimmerSpot = circumference * 0.16
+  const shimmerOffset = circumference - arcLength * recoverySweep
+
+  return (
+    <React.Fragment key={`${keyPrefix}-active`}>
+      <circle
+        cx={center}
+        cy={center}
+        r={radius}
+        fill="none"
+        strokeWidth={strokeWidth}
+        className={trackClassName}
+      />
+      {isRedDashed ? (
+        <circle
+          cx={center}
+          cy={center}
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth={strokeWidth}
+          strokeLinecap="butt"
+          strokeDasharray={buildBoundedArcDashArray(
+            arcLength,
+            circumference,
+            redDashLength,
+            redGapLength
+          )}
+          transform={rotation}
+        />
+      ) : (
+        <circle
+          cx={center}
+          cy={center}
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={dashOffset}
+          transform={rotation}
+          className="transition-[stroke] duration-300 ease-out"
+        />
+      )}
+      {shimmerVisible ? (
+        <circle
+          cx={center}
+          cy={center}
+          r={radius}
+          fill="none"
+          className="stroke-primary-foreground/85"
+          strokeWidth={strokeWidth * 0.68}
+          strokeLinecap="round"
+          strokeDasharray={`${shimmerSpot} ${circumference}`}
+          strokeDashoffset={shimmerOffset}
+          transform={rotation}
+          opacity={Math.sin(recoverySweep * Math.PI)}
+        />
+      ) : null}
+    </React.Fragment>
+  )
 }
 
 export function ProviderQuotaRing({
@@ -97,6 +237,7 @@ export function ProviderQuotaRing({
   outerUsedPercent,
   innerUsedPercent,
   hasReading,
+  isFailed = false,
   isFetching = false,
   size = 36,
   className
@@ -105,30 +246,58 @@ export function ProviderQuotaRing({
   outerUsedPercent: number | null
   innerUsedPercent: number | null
   hasReading: boolean
+  isFailed?: boolean
   isFetching?: boolean
   size?: number
   className?: string
 }): React.JSX.Element {
-  const gradientPrefix = useId().replace(/:/g, '')
-  // Supersampled 120x120 viewBox with bold rounded strokes and gradient fills for crisp, anti-aliased rings.
   const viewBox = 120
   const center = viewBox / 2
-  const hasInner = innerUsedPercent !== null
+  const hasInner = !isFailed && innerUsedPercent !== null
   const outerRadius = 51
   const outerStroke = 9.6
   const innerRadius = 37.5
   const innerStroke = 8.4
   const iconSize = size >= 36 ? 15 : Math.round(size * (hasInner ? 0.38 : 0.45))
 
-  const outerArc = outerUsedPercent !== null ? ringArcDash(outerUsedPercent, outerRadius) : null
-  const innerArc = innerUsedPercent !== null ? ringArcDash(innerUsedPercent, innerRadius) : null
-  const outerGradientId = `${gradientPrefix}-outer`
-  const innerGradientId = `${gradientPrefix}-inner`
+  const outerRemainingTarget =
+    hasReading && !isFailed && outerUsedPercent !== null
+      ? clampRemainingPercent(100 - clampUsedPercent(outerUsedPercent))
+      : null
+  const innerRemainingTarget =
+    hasReading && !isFailed && innerUsedPercent !== null
+      ? clampRemainingPercent(100 - clampUsedPercent(innerUsedPercent))
+      : null
+
+  const outerMotion = useAnimatedQuotaRemaining(outerRemainingTarget, hasReading && !isFailed)
+  const innerMotion = useAnimatedQuotaRemaining(innerRemainingTarget, hasReading && !isFailed)
+
+  const outerDepleted =
+    hasReading && !isFailed && outerMotion.value !== null && outerMotion.value <= 0
+  const innerDepleted =
+    hasReading && !isFailed && innerMotion.value !== null && innerMotion.value <= 0
+  const allDepleted =
+    hasReading &&
+    !isFailed &&
+    (outerDepleted || outerMotion.value === null) &&
+    (!hasInner || innerDepleted)
+
+  const breatheSeq = outerMotion.breatheKey + innerMotion.breatheKey
+  const recoverSeq = outerMotion.recoverKey + innerMotion.recoverKey
+  const motionEffectClass =
+    recoverSeq > 0 && outerMotion.recoverySweep > 0
+      ? 'quota-recovery-pulse'
+      : breatheSeq > 0
+        ? 'quota-near-depletion-breathe'
+        : undefined
 
   return (
     <span
+      key={motionEffectClass ? `${motionEffectClass}-${breatheSeq}-${recoverSeq}` : 'steady'}
+      data-quota-ring-state={isFailed ? 'failed' : allDepleted ? 'depleted' : 'normal'}
       className={cn(
         'relative inline-flex shrink-0 items-center justify-center select-none',
+        motionEffectClass,
         className
       )}
       style={{ width: size, height: size, transform: 'translateZ(0)' }}
@@ -144,103 +313,54 @@ export function ProviderQuotaRing({
           isFetching && 'animate-spin opacity-60 [animation-duration:1.4s]'
         )}
       >
-        <defs>
-          {outerArc ? (
-            <linearGradient id={outerGradientId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={RING_GRADIENT_STOPS[outerArc.tone].start} />
-              <stop offset="100%" stopColor={RING_GRADIENT_STOPS[outerArc.tone].end} />
-            </linearGradient>
-          ) : null}
-          {innerArc ? (
-            <linearGradient id={innerGradientId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={RING_GRADIENT_STOPS[innerArc.tone].start} />
-              <stop offset="100%" stopColor={RING_GRADIENT_STOPS[innerArc.tone].end} />
-            </linearGradient>
-          ) : null}
-        </defs>
-        <circle
-          cx={center}
-          cy={center}
-          r={outerRadius}
-          fill="none"
-          strokeWidth={outerStroke}
-          strokeDasharray={outerArc?.depleted ? '5.5 5.5' : undefined}
-          className={
-            outerArc?.depleted
-              ? 'stroke-red-500/40 dark:stroke-red-400/40'
-              : 'stroke-foreground/[0.11]'
-          }
-        />
-        {outerArc && !outerArc.depleted ? (
-          <circle
-            cx={center}
-            cy={center}
-            r={outerRadius}
-            fill="none"
-            stroke={`url(#${outerGradientId})`}
-            strokeWidth={outerStroke}
-            strokeLinecap="round"
-            strokeDasharray={outerArc.circumference}
-            strokeDashoffset={outerArc.dashOffset}
-            transform={`rotate(-90 ${center} ${center})`}
-            className="transition-[stroke-dashoffset] duration-300"
-          />
-        ) : outerArc?.depleted ? (
-          <circle
-            cx={center}
-            cy={center - outerRadius}
-            r={outerStroke / 2}
-            className="fill-red-500 dark:fill-red-400"
-          />
-        ) : null}
-        {hasInner ? (
-          <>
-            <circle
-              cx={center}
-              cy={center}
-              r={innerRadius}
-              fill="none"
-              strokeWidth={innerStroke}
-              strokeDasharray={innerArc?.depleted ? '5 5' : undefined}
-              className={
-                innerArc?.depleted
-                  ? 'stroke-red-500/40 dark:stroke-red-400/40'
-                  : 'stroke-foreground/[0.08]'
-              }
-            />
-            {innerArc && !innerArc.depleted ? (
-              <circle
-                cx={center}
-                cy={center}
-                r={innerRadius}
-                fill="none"
-                stroke={`url(#${innerGradientId})`}
-                strokeWidth={innerStroke}
-                strokeLinecap="round"
-                strokeDasharray={innerArc.circumference}
-                strokeDashoffset={innerArc.dashOffset}
-                transform={`rotate(-90 ${center} ${center})`}
-                className="transition-[stroke-dashoffset] duration-300"
-              />
-            ) : innerArc?.depleted ? (
-              <circle
-                cx={center}
-                cy={center - innerRadius}
-                r={innerStroke / 2}
-                className="fill-red-500 dark:fill-red-400"
-              />
-            ) : null}
-          </>
-        ) : null}
+        {renderQuotaRingLayer({
+          keyPrefix: 'outer',
+          center,
+          radius: outerRadius,
+          strokeWidth: outerStroke,
+          remainingPercent: outerMotion.value,
+          hasReading,
+          isFailed,
+          trackClassName: 'stroke-foreground/[0.11]',
+          errorDashArray: '9.5 6.5',
+          redDashLength: 5.6,
+          redGapLength: 4,
+          recoverySweep: outerMotion.recoverySweep
+        })}
+        {hasInner
+          ? renderQuotaRingLayer({
+              keyPrefix: 'inner',
+              center,
+              radius: innerRadius,
+              strokeWidth: innerStroke,
+              remainingPercent: innerMotion.value,
+              hasReading,
+              isFailed: false,
+              trackClassName: 'stroke-foreground/[0.08]',
+              errorDashArray: '8.5 6',
+              redDashLength: 4.6,
+              redGapLength: 3.4,
+              recoverySweep: innerMotion.recoverySweep
+            })
+          : null}
       </svg>
-      <span
-        className={cn(
-          'pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity',
-          !hasReading && 'opacity-40'
-        )}
-      >
-        <ProviderIcon provider={provider} size={iconSize} />
-      </span>
+      {isFailed ? (
+        <span
+          data-quota-ring-failed-mark
+          className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-[10px] leading-none font-bold tracking-tight text-muted-foreground"
+        >
+          --
+        </span>
+      ) : (
+        <span
+          className={cn(
+            'pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity',
+            (!hasReading || allDepleted) && 'opacity-40 grayscale'
+          )}
+        >
+          <ProviderIcon provider={provider} size={iconSize} />
+        </span>
+      )}
     </span>
   )
 }

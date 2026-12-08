@@ -1,0 +1,219 @@
+import { app, ipcMain, type IpcMainInvokeEvent } from 'electron'
+import { join } from 'node:path'
+import type { ClaudeRateLimitAccountsState } from '../../shared/agent-accounts/managed-account-types'
+import { subscriptionProviders } from '../../shared/cc-switch/cc-switch-subscriptions'
+import { bundledOfficialModelCatalogs } from '../../shared/cc-switch/cc-switch-official-catalog-snapshot'
+import { isAgentSessionId } from '../../shared/agent-session/lifecycle/agent-session-record'
+import {
+  isCcSwitchApp,
+  isCcSwitchRoute,
+  isCcSwitchProviderId,
+  isCcSwitchModelId
+} from '../../shared/cc-switch/cc-switch-types'
+import { isTrustedUIRenderer } from '../ipc/ui'
+import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import {
+  listCcSwitchProvidersOffMain,
+  resolveCcSwitchCliRouteSelectionOffMain
+} from './cc-switch-route-worker-client'
+import { sameCcSwitchRouteSource, sessionCcSwitchSelection } from './cc-switch-session-policy'
+import { readCcSwitchNativeAccount, type CcSwitchAccountReaders } from './cc-switch-native-account'
+import { readCodexConfiguredEffort } from './cc-switch-codex-config'
+import { agentSessionAccountHomePath } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { changeCcSwitchSessionRoute } from './cc-switch-session-selection'
+import { createCcSwitchModelCatalog } from './cc-switch-model-catalog'
+import { createCcSwitchOfficialPublicCatalog } from './cc-switch-official-catalog-cache'
+import { createOfficialCatalogFileStore } from './cc-switch-official-catalog-file'
+
+function assertMainFrame(event: IpcMainInvokeEvent): void {
+  if (!isTrustedUIRenderer(event.sender) || event.senderFrame !== event.sender.mainFrame) {
+    throw new Error('CC Switch is available from the main Tavro window.')
+  }
+}
+
+function localStore(sessionId: unknown) {
+  if (!isAgentSessionId(sessionId)) {
+    throw new Error('Invalid chat identifier.')
+  }
+  const host = getStructuredAgentSessionHost()
+  const store = host?.deps.store
+  const record = store?.getRecord(sessionId)
+  if (!host || !store || !record) {
+    throw new Error('This chat is unavailable on the local Tavro host.')
+  }
+  return { host, store, record }
+}
+
+export function registerCcSwitchHandlers(
+  settings: Pick<CcSwitchAccountReaders, 'getSettings'>,
+  accountService: { listAccounts: CcSwitchAccountReaders['readCodexAccounts'] },
+  claudeAccounts: { listAccounts: () => ClaudeRateLimitAccountsState }
+): void {
+  const modelCatalog = createCcSwitchModelCatalog()
+  const officialCatalog = createCcSwitchOfficialPublicCatalog({
+    initialCatalog: (brand) => bundledOfficialModelCatalogs[brand],
+    persistence: createOfficialCatalogFileStore(
+      join(app.getPath('userData'), 'official-model-catalogs')
+    )
+  })
+  const accounts: CcSwitchAccountReaders = {
+    getSettings: () => settings.getSettings(),
+    readCodexAccounts: () => accountService.listAccounts()
+  }
+  ipcMain.handle('ccSwitch:accounts', async (event, app: unknown) => {
+    assertMainFrame(event)
+    if (!isCcSwitchApp(app)) {
+      throw new Error('Unknown subscription client.')
+    }
+    return subscriptionProviders(
+      app,
+      app === 'codex' ? await accountService.listAccounts() : claudeAccounts.listAccounts()
+    )
+  })
+  ipcMain.handle('ccSwitch:list', (event, app: unknown) => {
+    assertMainFrame(event)
+    if (!isCcSwitchApp(app)) {
+      throw new Error('Unknown CC Switch client.')
+    }
+    return listCcSwitchProvidersOffMain(app)
+  })
+  ipcMain.handle('ccSwitch:models', (event, input: unknown) => {
+    assertMainFrame(event)
+    if (
+      !input ||
+      typeof input !== 'object' ||
+      !('app' in input) ||
+      !isCcSwitchApp(input.app) ||
+      !('providerId' in input) ||
+      !isCcSwitchProviderId(input.providerId) ||
+      !input.providerId.startsWith('ccs-') ||
+      ('refresh' in input && typeof input.refresh !== 'boolean') ||
+      Object.keys(input).some((key) => !['app', 'providerId', 'refresh'].includes(key))
+    ) {
+      throw new Error('Invalid model catalog source.')
+    }
+    return modelCatalog({
+      app: input.app,
+      providerId: input.providerId,
+      refresh: 'refresh' in input && input.refresh === true
+    })
+  })
+  ipcMain.handle('ccSwitch:officialModels', (event, input: unknown) => {
+    assertMainFrame(event)
+    if (
+      !input ||
+      typeof input !== 'object' ||
+      !('app' in input) ||
+      !isCcSwitchApp(input.app) ||
+      ('brand' in input &&
+        (typeof input.brand !== 'string' || !/^[a-z][a-z0-9-]{0,31}$/.test(input.brand))) ||
+      ('refresh' in input && typeof input.refresh !== 'boolean') ||
+      ('cachedOnly' in input && typeof input.cachedOnly !== 'boolean') ||
+      Object.keys(input).some((key) => !['app', 'brand', 'refresh', 'cachedOnly'].includes(key))
+    ) {
+      throw new Error('Invalid official model catalog request.')
+    }
+    return officialCatalog({
+      app: input.app,
+      ...('brand' in input && typeof input.brand === 'string' ? { brand: input.brand } : {}),
+      refresh: 'refresh' in input && input.refresh === true,
+      cachedOnly: 'cachedOnly' in input && input.cachedOnly === true
+    })
+  })
+  ipcMain.handle('ccSwitch:selection', async (event, sessionId: unknown) => {
+    assertMainFrame(event)
+    const { host, store, record } = localStore(sessionId)
+    if (store.readOnly) {
+      return {
+        route: record.ccSwitch?.route ?? null,
+        canChange: false,
+        canChangeOptions: false,
+        reason: 'This chat store is read-only.'
+      }
+    }
+    const available = sessionCcSwitchSelection(record, false)
+    if (!available.canChange) {
+      return available
+    }
+    const session = await host.conversation(record.sessionId)
+    return host.serialize(record.sessionId, async () => {
+      const current = store.requireWritableRecord(record.sessionId)
+      const selection = sessionCcSwitchSelection(
+        current,
+        !(await host.launchChanges().canChange(record.sessionId))
+      )
+      if (current.provider !== 'codex') {
+        return selection
+      }
+      const liveHome = session.child?.accountHome
+      if (current.ccSwitch && current.ccSwitch.source !== 'official') {
+        const defaultEffort = readCodexConfiguredEffort(
+          agentSessionAccountHomePath(liveHome ?? current.accountHome)
+        )
+        return defaultEffort ? { ...selection, defaultEffort } : selection
+      }
+      const home = agentSessionAccountHomePath(
+        liveHome ?? (await host.deps.launchAccountHome?.(current)) ?? current.accountHome
+      )
+      const defaultEffort = readCodexConfiguredEffort(home)
+      return home
+        ? {
+            ...selection,
+            ...(defaultEffort ? { defaultEffort } : {}),
+            nativeAccount: await readCcSwitchNativeAccount(
+              home,
+              liveHome ? 'running' : 'next-turn',
+              accounts
+            )
+          }
+        : defaultEffort
+          ? { ...selection, defaultEffort }
+          : selection
+    })
+  })
+  ipcMain.handle('ccSwitch:select', async (event, raw: unknown) => {
+    assertMainFrame(event)
+    if (
+      !raw ||
+      typeof raw !== 'object' ||
+      !('sessionId' in raw) ||
+      !('route' in raw) ||
+      (raw.route !== null && !isCcSwitchRoute(raw.route)) ||
+      ('modelPicked' in raw &&
+        (raw.modelPicked !== true ||
+          (!raw.route && !('nativeModel' in raw && isCcSwitchModelId(raw.nativeModel))))) ||
+      ('nativeModel' in raw &&
+        raw.nativeModel !== undefined &&
+        (raw.route !== null || !isCcSwitchModelId(raw.nativeModel)))
+    ) {
+      throw new Error('Invalid CC Switch route.')
+    }
+    const { host, store, record } = localStore(raw.sessionId)
+    if (store.readOnly) {
+      throw new Error('This chat store is read-only.')
+    }
+    const { sessionId } = record
+    const availability = sessionCcSwitchSelection(record, false)
+    if (!availability.canChange) {
+      throw new Error(availability.reason)
+    }
+    if (raw.route && raw.route.app !== record.provider) {
+      throw new Error('The selected CC Switch provider belongs to another CLI.')
+    }
+    const selected = raw.route && (await resolveCcSwitchCliRouteSelectionOffMain(raw.route))
+    const binding = selected?.binding ?? null
+    if (binding?.source === 'official' && !sameCcSwitchRouteSource(record.ccSwitch, binding)) {
+      await host.deps.launchAccountHome?.({ ...record, ccSwitch: binding })
+    }
+    const nativeModel =
+      'nativeModel' in raw && typeof raw.nativeModel === 'string' ? raw.nativeModel : undefined
+    return changeCcSwitchSessionRoute(
+      host,
+      sessionId,
+      binding,
+      nativeModel,
+      'modelPicked' in raw && raw.modelPicked === true ? true : undefined,
+      selected?.name
+    )
+  })
+}

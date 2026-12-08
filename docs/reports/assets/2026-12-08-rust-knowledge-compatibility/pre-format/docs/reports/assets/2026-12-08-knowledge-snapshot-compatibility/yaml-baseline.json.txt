@@ -1,0 +1,159 @@
+[
+  {
+    "name": "ordinary",
+    "markdown": "---\nid: yaml-card\ntype: note\ntitle: \"项目知识\"\ntags: []\nsources: []\nlinks: []\nimportance: 0.6\ncreatedBy: \"user\"\nrevision: 1\ncreatedAt: \"2026-12-08T08:21:00.594Z\"\nupdatedAt: \"2026-12-08T08:21:00.594Z\"\n---\n正文 0，知识查询 body project.\n",
+    "accepted": true,
+    "card": {
+      "id": "yaml-card",
+      "type": "note",
+      "title": "项目知识",
+      "body": "正文 0，知识查询 body project.",
+      "tags": [],
+      "sources": [],
+      "links": [],
+      "importance": 0.6,
+      "createdBy": "user",
+      "revision": 1,
+      "createdAt": "2026-12-08T08:21:00.594Z",
+      "updatedAt": "2026-12-08T08:21:00.594Z",
+      "extra": []
+    },
+    "baselineError": null
+  },
+  {
+    "name": "BOM-CRLF",
+    "markdown": "﻿---\r\nid: yaml-card\r\ntype: note\r\ntitle: \"项目知识\"\r\ntags: []\r\nsources: []\r\nlinks: []\r\nimportance: 0.6\r\ncreatedBy: \"user\"\r\nrevision: 1\r\ncreatedAt: \"2026-12-08T08:21:00.594Z\"\r\nupdatedAt: \"2026-12-08T08:21:00.594Z\"\r\n---\r\n正文 0，知识查询 body project.\r\n",
+    "accepted": true,
+    "card": {
+      "id": "yaml-card",
+      "type": "note",
+      "title": "项目知识",
+      "body": "正文 0，知识查询 body project.",
+      "tags": [],
+      "sources": [],
+      "links": [],
+      "importance": 0.6,
+      "createdBy": "user",
+      "revision": 1,
+      "createdAt": "2026-12-08T08:21:00.594Z",
+      "updatedAt": "2026-12-08T08:21:00.594Z",
+      "extra": []
+    },
+    "baselineError": null
+  },
+  {
+    "name": "block-title",
+    "markdown": "---\nid: yaml-card\ntype: note\ntitle: |-\n  中文 😀\n  second line\ntags: []\nsources: []\nlinks: []\nimportance: 0.6\ncreatedBy: \"user\"\nrevision: 1\ncreatedAt: \"2026-12-08T08:21:00.594Z\"\nupdatedAt: \"2026-12-08T08:21:00.594Z\"\n---\n正文 0，知识查询 body project.\n",
+    "accepted": true,
+    "card": {
+      "id": "yaml-card",
+      "type": "note",
+      "title": "中文 😀\nsecond line",
+      "body": "正文 0，知识查询 body project.",
+      "tags": [],
+      "sources": [],
+      "links": [],
+      "importance": 0.6,
+      "createdBy": "user",
+      "revision": 1,
+      "createdAt": "2026-12-08T08:21:00.594Z",
+      "updatedAt": "2026-12-08T08:21:00.594Z",
+      "extra": []
+    },
+    "baselineError": null
+  },
+  {
+    "name": "explicit-string",
+    "markdown": "---\nid: yaml-card\ntype: note\ntitle: !!str 123\ntags: []\nsources: []\nlinks: []\nimportance: 0.6\ncreatedBy: \"user\"\nrevision: 1\ncreatedAt: \"2026-12-08T08:21:00.594Z\"\nupdatedAt: \"2026-12-08T08:21:00.594Z\"\n---\n正文 0，知识查询 body project.\n",
+    "accepted": true,
+    "card": {
+      "id": "yaml-card",
+      "type": "note",
+      "title": "123",
+      "body": "正文 0，知识查询 body project.",
+      "tags": [],
+      "sources": [],
+      "links": [],
+      "importance": 0.6,
+      "createdBy": "user",
+      "revision": 1,
+      "createdAt": "2026-12-08T08:21:00.594Z",
+      "updatedAt": "2026-12-08T08:21:00.594Z",
+      "extra": []
+    },
+    "baselineError": null
+  },
+  {
+    "name": "unicode-escape",
+    "markdown": "---\nid: yaml-card\ntype: note\ntitle: \"\\u4E2D\\U0001F600\"\ntags: []\nsources: []\nlinks: []\nimportance: 0.6\ncreatedBy: \"user\"\nrevision: 1\ncreatedAt: \"2026-12-08T08:21:00.594Z\"\nupdatedAt: \"2026-12-08T08:21:00.594Z\"\n---\n正文 0，知识查询 body project.\n",
+    "accepted": true,
+    "card": {
+      "id": "yaml-card",
+      "type": "note",
+      "title": "中😀",
+      "body": "正文 0，知识查询 body project.",
+      "tags": [],
+      "sources": [],
+      "links": [],
+      "importance": 0.6,
+      "createdBy": "user",
+      "revision": 1,
+      "createdAt": "2026-12-08T08:21:00.594Z",
+      "updatedAt": "2026-12-08T08:21:00.594Z",
+      "extra": []
+    },
+    "baselineError": null
+  },
+  {
+    "name": "unknown-field",
+    "markdown": "---\nid: yaml-card\ntype: note\ntitle: \"项目知识\"\ntags: []\nsources: []\nlinks: []\nimportance: 0.6\ncreatedBy: \"user\"\nrevision: 1\ncreatedAt: \"2026-12-08T08:21:00.594Z\"\nupdatedAt: \"2026-12-08T08:21:00.594Z\"\nvendor:\n  nested: [one, two]\n---\n正文 0，知识查询 body project.\n",
+    "accepted": true,
+    "card": {
+      "id": "yaml-card",
+      "type": "note",
+      "title": "项目知识",
+      "body": "正文 0，知识查询 body project.",
+      "tags": [],
+      "sources": [],
+      "links": [],
+      "importance": 0.6,
+      "createdBy": "user",
+      "revision": 1,
+      "createdAt": "2026-12-08T08:21:00.594Z",
+      "updatedAt": "2026-12-08T08:21:00.594Z",
+      "extra": [
+        "vendor:",
+        "  nested: [one, two]"
+      ]
+    },
+    "baselineError": null
+  },
+  {
+    "name": "duplicate-key",
+    "markdown": "---\nid: yaml-card\ntype: note\ntype: project\ntitle: \"项目知识\"\ntags: []\nsources: []\nlinks: []\nimportance: 0.6\ncreatedBy: \"user\"\nrevision: 1\ncreatedAt: \"2026-12-08T08:21:00.594Z\"\nupdatedAt: \"2026-12-08T08:21:00.594Z\"\n---\n正文 0，知识查询 body project.\n",
+    "accepted": false,
+    "card": null,
+    "baselineError": "Map keys must be unique at line 3, column 1:\n\ntype: note\ntype: project\n^\n"
+  },
+  {
+    "name": "alias",
+    "markdown": "---\nid: yaml-card\ntype: note\ntitle: \"项目知识\"\ntags: []\nsources: &source []\nlinks: *source\nimportance: 0.6\ncreatedBy: \"user\"\nrevision: 1\ncreatedAt: \"2026-12-08T08:21:00.594Z\"\nupdatedAt: \"2026-12-08T08:21:00.594Z\"\n---\n正文 0，知识查询 body project.\n",
+    "accepted": false,
+    "card": null,
+    "baselineError": "Alias resolution is disabled"
+  },
+  {
+    "name": "null-title",
+    "markdown": "---\nid: yaml-card\ntype: note\ntitle: null\ntags: []\nsources: []\nlinks: []\nimportance: 0.6\ncreatedBy: \"user\"\nrevision: 1\ncreatedAt: \"2026-12-08T08:21:00.594Z\"\nupdatedAt: \"2026-12-08T08:21:00.594Z\"\n---\n正文 0，知识查询 body project.\n",
+    "accepted": false,
+    "card": null,
+    "baselineError": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"title\"\n    ],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+  },
+  {
+    "name": "nonfinite-importance",
+    "markdown": "---\nid: yaml-card\ntype: note\ntitle: \"项目知识\"\ntags: []\nsources: []\nlinks: []\nimportance: .nan\ncreatedBy: \"user\"\nrevision: 1\ncreatedAt: \"2026-12-08T08:21:00.594Z\"\nupdatedAt: \"2026-12-08T08:21:00.594Z\"\n---\n正文 0，知识查询 body project.\n",
+    "accepted": false,
+    "card": null,
+    "baselineError": "[\n  {\n    \"expected\": \"number\",\n    \"code\": \"invalid_type\",\n    \"received\": \"NaN\",\n    \"path\": [\n      \"importance\"\n    ],\n    \"message\": \"Invalid input: expected number, received NaN\"\n  }\n]"
+  }
+]

@@ -1,0 +1,3203 @@
+{
+  "nowMs": 1796688000000,
+  "timezone": "UTC",
+  "sourceHashes": {
+    "src/main/opencode-usage/scanner.ts": "5f134484b9dee22c545dc5042174932b2e8ac582ce958113e9585cc8c792cfc6",
+    "src/main/opencode-usage/opencode-usage-worktree-attribution.ts": "6cc399d95681bbe917937250ef3def010129fc3e2d6f7081625e72ab75c048e8",
+    "src/main/opencode-usage/opencode-usage-aggregation.ts": "68cba8f88ffb69821bf57b2193082d068c048c446797a3d602bcc0a4479ee385",
+    "src/main/opencode-usage/opencode-usage-row-parsing.ts": "5caec7b7243fa2bd60ac130df937fc4136457d4929f37efc7ade5fdbf9cae03d",
+    "src/main/opencode-usage/opencode-usage-row-queries.ts": "f65a19403f8e2c03dc8d245744950828a090f0a5b6857b21f90fd8cc70f3b33e",
+    "src/main/usage/reporting/range-query/usage-event-window.ts": "b5ce1f8397fec53b6f88b5b382bed8ec3704ca44a7eced44a8aab6d837baef5d",
+    "src/shared/concurrency/event-loop-yield.ts": "7ec005580342bf49b82c5eadfa5eb606dce97aba8382252a5695ddc92549bdf9",
+    "src/main/opencode-usage/opencode-database-discovery.ts": "9912027810610b9c8667e8bbbc98e6857add0d8947d79755a562b5aa5e3eb35f",
+    "src/main/usage/worktree-attribution/usage-worktree-resolver.ts": "add2168d9653ceeb8afdb1eb3aee9c1bf1d9ddaf678b96b8bb48a7671846f54f",
+    "src/main/sqlite/sync-database.ts": "6f026201a741cb19c687ef70f0cfd504771cf6f45fbef568d16bdeb6a9b70e80",
+    "src/main/usage/rollups/rust-usage-aggregation.ts": "ef01e0f37680c3bbd0d5ce338e61165eaf7a0fd17d8a5636ab3d1ed3544165a1",
+    "src/main/usage/rollups/estimated-usage-cost.ts": "20a36022e9aa83b53176ff9e398b8b18cb0c009fc36b76d3580ff2b71d9c82ad",
+    "src/main/usage/rollups/usage-event-aggregation.ts": "8e12cd8ff89ff4e737c629b1b8c5c271d936aece871411143e13d3545424e39b",
+    "src/main/usage/worktree-attribution/usage-path-comparison.ts": "07be51caa36e43962fac4cb66c1e0bfd4700f58aeb76eae32cc524fff88625d8",
+    "src/main/usage/source-input/usage-record-coercion.ts": "8518ed31eee1baeb4a5dae78b7c55cd2438152792d5410bd8d3c4a2ce3672378",
+    "src/shared/text/trimmed-string.ts": "01a3dad7282dbc588a54dcdd4f7c8611068cc77c9acfbe50aa8a4b7e06866799",
+    "src/main/opencode/accounts/opencode-data-directory.ts": "d7104c286675154fed654641df99165eb9ec1207312d41751a1c30b7a3c6dd99",
+    "src/main/native-chat/transcript-filesystem/wsl-transcript-fs-access.ts": "72b7e7ceac6e326d5cecd32bce1c498c1307d783c1de8a2ae45882c5e2c3cacd",
+    "src/main/native-chat/transcript-filesystem/wsl-transcript-fs-error.ts": "f5e7bec901840f5843c90d76411acf65ae527921d3dc0b63e82668a209e4094e",
+    "src/main/opencode-usage/schema-helpers.ts": "49e648ed72503e654166160be395df4bf969e7ca683d1a254b328f0d87f06a07",
+    "src/main/usage/rollups/usage-daily-event-rollup.ts": "f03c2792388c0be7470750f55e392aa1521bc8ec26161a57dbb90f0a3091af25",
+    "src/main/usage/rollups/usage-rollup-merge.ts": "b21c9d1a860382fe74b591be5105ee7f32c5fe333d47c6b27e7a7c7b542ceab5",
+    "src/main/usage/rollups/retained-usage-event.ts": "9024379a6d330455082782639ec7f84ad1b0393fd60fa7b81114f6a34a75f990",
+    "src/main/usage/rollups/usage-session-breakdown-index.ts": "51725b3480ed078506beeec3105bd95402836e10478bd681cdff95fed080f81d",
+    "src/main/usage/worktree-attribution/usage-worktree-canonicalizer.ts": "e51327110f987ed246c51a17c7e380dc3a69b91c20e872cd7c94ac06bc025fc1",
+    "src/main/git/worktrees/catalog/worktree-path-comparison.ts": "336d7d592e877851e8beba8f61dcb02470c775623a6c08ffa07e5cb50a47631a",
+    "src/main/diagnostics/main-sync-calls.ts": "efcc9bb53b9284130faf037311b04dcfa6ff0fef22afe0462d2129e8663510d9",
+    "src/main/sqlite/node-sqlite-statement.ts": "97ab5f6413c2a0019fd951c8bf5f6091a331cfc6637897a4cee148f439c7599b",
+    "src/main/usage/rollups/rust-usage-output.ts": "d2b5df208ae3e2d788f8ee681647da7909f8c1a077e000db98f0e8ab2f281eae",
+    "src/packages/process-host/dist/run-process.js": "32523fb17130fea97d570a45e0fe9d7be26feedc6f7bb1dc1bcb5eb7e4fc4dc0",
+    "src/main/rust-runtime/rust-runtime-path.ts": "125a9aacffea1beb310bcae199a2afd77b5a453aedddded8b99d63c9590246dd",
+    "src/main/sqlite/node-sqlite-reader-api.ts": "6c8c3f004884aae9ec00ff2368b6b7ba012b8560e0ec1b232e17afc85d243ba9",
+    "src/main/usage/rollups/usage-rollup-records.ts": "2475ee3591331a090371786885814c26c6b2246d88f67b05925c43d482a6dd18",
+    "src/shared/ai-vault/scanning/ai-vault-scan-issue-copy.ts": "14c3f3dceaae10cef8b71856846350937387a1f57d5b7d93c5f427ad814afaf9",
+    "src/main/git/command-runner/host-routing/wsl-path-translation.ts": "36d676ff1d710ffaa005d64f39f3b4b53d41949c7d22795bfa659f330e9b8134",
+    "src/shared/file-access/wsl-paths.ts": "1de775d10ce03c92d3a302b8357659d351debbde9842029e0d0140706f0d17c0",
+    "src/shared/file-access/cross-platform-path.ts": "58b59f8dfc66aaf14cdaf19f22521f37c91e1f1f4e96ffcdf84f881be56931a9",
+    "src/main/native-chat/transcript-filesystem/ssh-transcript-path.ts": "a1dc2dbbe7d2b922627a756783c11e4e305869b91e141c6e3d5c4455c0a5f8aa",
+    "src/main/native-chat/transcript-filesystem/wsl-transcript-fs-gate.ts": "7d881b9b93c4e236d018eff248fa7da363ca79d7b618559d478103967947a53a",
+    "src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-dispatch.ts": "ce6d559da40e7d97f9dd944fcdb2c2d0dd037c2cdbd0cf0e782fee1d6a42daf2",
+    "src/main/native-chat/transcript-filesystem/wsl-transcript-fs-route.ts": "189a1fc63c127971b83b357ec12b2424389d4dbba63cb2c8d2d74706763a387b",
+    "src/main/native-chat/transcript-filesystem/wsl-transcript-running-admission.ts": "7189d1a33a9c5b5497e12a610793c95bb8c3743842231a3f5cd9a778d5e876cf",
+    "src/main/native-chat/transcript-filesystem/ssh-transcript-fs-access.ts": "049f00467f81ad5942390d397d1d681ba993d21e19061397b66fc59e16f461bf",
+    "src/main/sqlite/sqlite-integer-reader.ts": "077368ae1b6d74ca2d668f445a9f096fad8706b78c6212436c4dc761397ca24f",
+    "src/shared/concurrency/abort-signal-reason.ts": "bc5519d948c4b1d8c3199cd4c5f3710aaaa1d7f171b40fd26b4ddd96e080d476",
+    "src/shared/app-lifecycle/app-environment.ts": "4c81f4b8dad990d14ac69988f88b3090e80457a1699eda436123c27dca42166b",
+    "src/packages/process-host/dist/run-process-sync.js": "a708ba1c49822998c6a5ceac1fe4bd0eb176386d821a51c1370abef6d56aa0fb",
+    "src/packages/process-host/dist/spawn-process.js": "662b014dcfd638afe0a0624d18a5ce66e63ae362644103683adef88b02c6c1b3",
+    "src/packages/process-host/dist/bounded-output-sink.js": "3b6224971865ade59115c07ea10e309fe1148ea3968789dfd43d42d6dcda92fe",
+    "src/packages/process-host/dist/child-termination-reporter.js": "b30ee470e55c028df3f8288dab75ee874b9e438faaedcb3391c4fb5ce275e22d",
+    "src/packages/process-host/dist/windows-tree-kill.js": "a0a39f24816162e65476472927a967bb58be399b681118638418c54286b07c9e",
+    "src/packages/process-host/dist/process-spec.js": "28902623696b6f79b98f00414024177e872d997e1ff982b9f67ed0c7ec26699b",
+    "src/packages/process-host/dist/posix-group-termination.js": "960fdf4277253a0da733dd6e8c97b35e1b9a3082cdcfd9576486745af465f844",
+    "src/packages/process-host/dist/process-tree-termination.js": "1ed2144731a9e2581c68ce345158ab7e6bbad60432321004f2e7571e3b9ee0b5",
+    "src/main/wsl/filesystem/unc-path-access.ts": "5f64ef30cb2c5aa2a1f5ef5f6813c2e74ea4202fc5228809617325404557b2c5",
+    "src/main/wsl/filesystem/wsl-automount-root.ts": "b2c959cde127c22b3ce42b3491dbd9fde5a41457012f329fc66cef334a3c0915",
+    "src/main/providers/ssh-host-not-served-error.ts": "2918b515f5c14a086f6159e21fe566133b263d87f1ae16125d8e1c085a822463",
+    "src/shared/agent-hook-listener/transport/wsl-hook-relay-contract.ts": "8c2482846f677a17ec0742a426c1178c975717ef449984a7e12f47d2fd627670",
+    "src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-client.ts": "d358a541ecb3f61c6fd655d27c8b8bf1b28e13050ea289dca947c0d7d34d1733",
+    "src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-protocol.ts": "a414d6563da6f295fb567f41deec58c899b6a1aaf3446cc975830d4ea31017ad",
+    "src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-handle-owner.ts": "d93b275d0d95530ef304903a60f4fdc24465431cd282451735e9256900d0a6c9",
+    "src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-decode.ts": "87a03f224bb6fb3953eb990b1e32308839b23e3fa35de92273eb199f9b11eb4d",
+    "src/packages/process-host/dist/spawn-resolution.js": "dfe528ea2a027eb29ef7ef6b04331e7b42bd7a8b36a32af7c155f79909581cf2",
+    "src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-spawn.ts": "484596896012d70a7912bd63f7b1a6296294e8b95696cb0585e3a3c00a20162c",
+    "src/packages/process-host/dist/spawn-observer.js": "80102c1c35f984a4418745915017a927644f4cd1e706d7249fb95d7059b2768e",
+    "src/main/wsl/filesystem/wsl-unc-access-gate.ts": "32ebf7d2d524e90697301e1de3e423e88cfb5a3e669758e4c7f14778bd596e9a",
+    "src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-operations.ts": "8a19e1c2acd6454c81e866483e335861e2713b73b602b083c06bec619431e3a8",
+    "src/packages/process-host/dist/growing-byte-buffer.js": "de501c596840681fea2d3da2ecc15019f283c8ee45edd2bf379ee53e94f3c05d",
+    "src/main/native-chat/transcript-filesystem/wsl-transcript-fs-route-quarantine.ts": "8b5e7a27846432785771a03d955e2fa697f6398313c1f55578971ce156de148c",
+    "src/shared/concurrency/promise-settlement-waiters.ts": "b6d345316a03af279750791688628a526dfad5c11753e86c6a6fd386c6482264",
+    "src/packages/process-host/dist/native-process-spawn.js": "9b93744fc2812c1af2c6d3cf5d8aab59cbc79a5961c659adc64b5eedee19d355",
+    "src/packages/process-host/dist/windows-system-binary.js": "217bd653397d312a4897eb5f6984d27d9f640d18ec820fc54c107424a74ba88d",
+    "src/main/wsl/execution/wsl-executable-path.ts": "0b662defc638e95a8c7827db3b38d9d5ea51f7c78ed29f97fc006dce777190cf",
+    "src/main/wsl/discovery/wsl-background-distro-gate.ts": "d3b5624606729283017b17621c76499bd049613a462333b83f709ba4b95d6733",
+    "src/shared/shell/launch/posix-stdout-fence.ts": "967434e91c45ac9124c867f90645c44c448775ea0b0cd01a9239b4f35df9393e",
+    "src/main/wsl/execution/wsl-interop-spawn-directory.ts": "ed5f4542753dda0eade01e4212b73c84a71df56c5c66f413cdb7b48c9593739b",
+    "src/main/wsl/discovery/wsl-running-distro-cache.ts": "d5e5f683bec2d8a8e5116a9f128d520525c59c9527a1380b336b5b28a51ab9e3",
+    "src/shared/shell/wsl/wsl-login-shell-command.ts": "614152b1ee4ec4e6cbad5604857630593657773b2ae0ef7e2a67134832153449",
+    "src/main/wsl/execution/wsl-exe-process.ts": "cabccaf765640cc650d2e9f67722b8856473c66af4e76423e7ccafe2196e4942",
+    "src/main/wsl/filesystem/wsl-directory-probe-command.ts": "3c5cb2f55e22482164a53f966450e918eb12f278b93d6a7de802003b0fbf3c4e",
+    "src/packages/process-host/dist/process-tree-kill-gate.js": "530e3d95d331ce7ac03c70cda14414bcf702be266f8c5556d37196590ee51ef1",
+    "src/packages/process-host/dist/wsl-not-installed-latch.js": "d1c060f634e6670ff3b1ecae5671d126d6c79419eb51b2a4224eeb7cee601de2",
+    "src/packages/process-host/dist/windows-command-line.js": "abe2f179f9f41d64948d8dd72628e363ae6ae867ff73846af631c131defd9ce7",
+    "src/packages/process-host/dist/windows-cmd-shim-resolution.js": "f2f740c99052fcebcc1d874455cdf7881ad27ab6eddbd11c82d60d0c6c234e91",
+    "src/packages/process-host/dist/wsl-distro-allowlist.js": "a6b93834e66844a5eac2df68ccc5de694f6f5eb673a766a14949828ab90a4f7a",
+    "src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-send.ts": "c420e9e398353435f3d35555bb46f070a47142c19b24a866de8a9e432a2cf6ef",
+    "src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-lane-pool.ts": "3a2a0caad25eed876d3a66c97716f2c92f7205ca9e3d14c64a7ede0768d0267c",
+    "src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-slot.ts": "5c7aa87531af5b0fcb68db32da8a3a3ca60540ca9fef90fc590b9085bf07fae3",
+    "src/main/ai-vault/scan-service/session-scanner-service-env.ts": "f71ca4d03372e7fd0404f9c189e36ced5be4c31cfa72c9dc904c925373494e22",
+    "src/shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal.ts": "ca9c18166e79460cdc7d3054b0ae57a3883ade2513a646f0652752b8fb882ccc",
+    "src/main/wsl/discovery/wsl-user-act-scope.ts": "f5dcbd44b50599660995605763fc448878dc5e221fac713585714b475bcaf7df",
+    "src/packages/process-host/dist/native-executable-resolution.js": "9719723d1d9f5a0e172e4f29555add70bf7f0c742deb4b7e727fe2191ff8195a",
+    "src/shared/shell/launch/shell-argument-quoting.ts": "60110186e46128ca3ee50d6cbb09011cb37b76f1c312b856f30234b006fbd8a4",
+    "src/shared/shell/launch/agents/claude-shell-function.ts": "30b6db9ca9b4e05c5d81ccbc09ea7049da3ff58d8833c4685098cbeb83ac6320",
+    "src/shared/shell/launch/agents/codex-shell-function.ts": "f40b65fea9a135c84a93e6bc8b8ade4bee2c2e7d94b402a043b9022f221b3fa5",
+    "src/shared/shell/fish-cwd-report.ts": "274018afc916037218120741ba4c9fa8fbe8b6a6593b349e42f72cf01beeca9d",
+    "src/main/wsl/discovery/wsl-distro-retry.ts": "d5711a29eb67bd49d9c512a5f35743921045b703ba27275cdcdc0d5aaf64e4be",
+    "src/main/wsl/discovery/wsl-default-distro.ts": "47cfce4c5d7cde91eee7453e0047f407630e4e9210ae7b6ceefbc26883cefb79",
+    "src/main/wsl/discovery/distro-catalog.ts": "d3fad8c218ce17a92fb6a436911b6717f34fc29c3a264bf4768da737a7a6cfff",
+    "src/main/wsl/discovery/wsl-distro-registry-id.ts": "4f2422c5bc75c304da62a932d764ac68d720ed7a560cdac4b9cd70abb5485065",
+    "src/shared/network/network-proxy.ts": "8927db91c94bb436fc635fd7b7d928dc3bf9960e98d21f37c7f6a95d6be87ef0",
+    "src/shared/terminal/images/terminal-image-protocol.ts": "c8724bd5423887f994925db9493ddfb5f7d467648ea44bd165355b04b756b2cb",
+    "src/shared/agent-hook-listener/providers/claude/claude-hook-plugin.ts": "cf9a97f14d73d7325a824e274cc22dbce1ce7c08abdc5650e861480cefb15f36",
+    "src/shared/clipboard/remote-viewer-clipboard-env.ts": "dff0ab6bdb20ef9ced0f8bd99936b5734267789baed5b692f9e3c7229fbf5ec5",
+    "src/main/wsl/discovery/wsl-installation.ts": "9c6ddd1b49e051236085af23c9ab6a1f6f0a20b117f234df1a9397b859c2874c",
+    "src/main/wsl/discovery/wsl-home-cache.ts": "99c681025a1bbf34dd347d0b0474bb112bcc9d16e4ecc2b826700d85ef320be5",
+    "src/main/wsl/discovery/wsl-registered-distro-fallback.ts": "b748c5b3f5239954580820f635e8f71d338779b25fa1585cfe073b5436e3afca",
+    "src/main/wsl/discovery/wsl-discovery-change.ts": "442b93c7366aa8dbe0f7e675292caa29a2c9bd52399102f2d937b6ccc61cb90e",
+    "src/main/wsl/discovery/wsl-distro-list-output.ts": "27f772c9dc451757f4397a4e47ca9c9e28c4067e50a41ceef846013ff43db7bc",
+    "src/main/wsl/discovery/wsl-availability.ts": "5440d21460c8d24f58497a5a17fc8226779167b08feab3f8fecc07b1631ebfba",
+    "src/main/wsl/discovery/wsl-console-running-distros.ts": "3514f48cd36d3ef3ec741616a4e5a62561d015f87686584bb0a2bd88cdb6d225",
+    "src/main/windows/windows-native-registry.ts": "99bdd521d5fd2f04394ff6e23c957f7765e1571c7b507d2a7b3766a6e48b3053",
+    "src/shared/terminal/protocol/escape/ansi-escape-sequences.ts": "b561e209903d4d45a6afc6ceb3c12547708960d24ac697a9e3447d5b51c0d81d",
+    "src/shared/text/own-retained-string.ts": "b00f60c35f0da5016c3bdfa3e6a0a10db43931f5a52c7411a135b110d943f811",
+    "src/shared/text/owned-utf16-suffix.ts": "1ca0bb35dfff2d9f3c02caee3d05b0e0c97378df71c878622acf703524d2c475"
+  },
+  "runtimeSha256": "f8f8732a67e61ef1e1f5f53e0cf0275152eec77f54b8f0af5c827bb3ebc28612",
+  "cases": [
+    {
+      "name": "migrated-totals-and-hourly-coverage",
+      "statements": [
+        {
+          "sql": "CREATE TABLE session (id TEXT PRIMARY KEY, time_created INTEGER, time_updated INTEGER, project_id TEXT, directory TEXT, title TEXT, model TEXT, cost REAL, tokens_input REAL, tokens_output REAL, tokens_reasoning REAL, tokens_cache_read REAL, tokens_cache_write REAL)",
+          "params": []
+        },
+        {
+          "sql": "CREATE TABLE session_v2 (id TEXT PRIMARY KEY, time_created INTEGER, time_updated INTEGER, project_id TEXT, directory TEXT, title TEXT, model TEXT, cost REAL, tokens_input REAL, tokens_output REAL, tokens_reasoning REAL, tokens_cache_read REAL, tokens_cache_write REAL)",
+          "params": []
+        },
+        {
+          "sql": "CREATE TABLE session_message (id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, time_updated INTEGER, data TEXT, type TEXT)",
+          "params": []
+        },
+        {
+          "sql": "CREATE TABLE message (id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, time_updated INTEGER, data TEXT)",
+          "params": []
+        },
+        {
+          "sql": "INSERT INTO session VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "complete",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"providerID\":\"provider\",\"modelID\":\"session-model\"}",
+            null,
+            50,
+            0,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "complete",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"providerID\":\"provider\",\"modelID\":\"session-model\"}",
+            0,
+            10,
+            4,
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "totals-only",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"providerID\":\"provider\",\"modelID\":\"session-model\"}",
+            1,
+            100,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "partial",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"providerID\":\"provider\",\"modelID\":\"session-model\"}",
+            1,
+            40,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "pending",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"providerID\":\"provider\",\"modelID\":\"session-model\"}",
+            null,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "sql": "INSERT INTO session VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "legacy-only",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"providerID\":\"provider\",\"modelID\":\"session-model\"}",
+            1,
+            5,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?)",
+          "params": [
+            "complete-new",
+            "complete",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":50,\"output\":4,\"reasoning\":0,\"cache\":{\"read\":2,\"write\":2}},\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}",
+            "assistant"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "duplicate",
+            "complete",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":999,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?)",
+          "params": [
+            "partial",
+            "partial",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":3,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}",
+            "assistant"
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?)",
+          "params": [
+            "pending",
+            "pending",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":7,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":null,\"modelID\":\"message-model\"}",
+            "assistant"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "legacy-only",
+            "legacy-only",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":5,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}"
+          ]
+        }
+      ],
+      "expected": {
+        "sessions": [
+          {
+            "sessionId": "complete",
+            "firstTimestamp": "2026-12-07T23:00:00.000Z",
+            "lastTimestamp": "2026-12-07T23:00:00.000Z",
+            "hourlyUnavailable": false,
+            "eventCount": 1,
+            "totalInputTokens": 54,
+            "totalCachedInputTokens": 4,
+            "totalOutputTokens": 4,
+            "totalReasoningOutputTokens": 0,
+            "totalTokens": 58,
+            "estimatedCostUsd": 0,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 2,
+            "primaryProjectLabel": "synthetic/repo",
+            "hasMixedLocations": false,
+            "primaryWorktreeId": null,
+            "primaryRepoId": null,
+            "primaryModel": "provider/session-model",
+            "hasMixedModels": false,
+            "locationBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "eventCount": 1,
+                "inputTokens": 54,
+                "cachedInputTokens": 4,
+                "outputTokens": 4,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 58,
+                "estimatedCostUsd": 0,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 2
+              }
+            ],
+            "modelBreakdown": [
+              {
+                "modelKey": "provider/session-model",
+                "modelLabel": "provider/session-model",
+                "eventCount": 1,
+                "inputTokens": 54,
+                "cachedInputTokens": 4,
+                "outputTokens": 4,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 58,
+                "estimatedCostUsd": 0,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 2
+              }
+            ],
+            "locationModelBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "provider/session-model",
+                "modelLabel": "provider/session-model",
+                "eventCount": 1,
+                "inputTokens": 54,
+                "cachedInputTokens": 4,
+                "outputTokens": 4,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 58,
+                "estimatedCostUsd": 0,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 2
+              }
+            ],
+            "usageEvents": [
+              {
+                "sessionId": "complete",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 54,
+                "cachedInputTokens": 4,
+                "outputTokens": 4,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 58,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 2
+              }
+            ]
+          },
+          {
+            "sessionId": "legacy-only",
+            "firstTimestamp": "2026-12-07T23:00:00.000Z",
+            "lastTimestamp": "2026-12-07T23:00:00.000Z",
+            "hourlyUnavailable": false,
+            "eventCount": 1,
+            "totalInputTokens": 5,
+            "totalCachedInputTokens": 0,
+            "totalOutputTokens": 0,
+            "totalReasoningOutputTokens": 0,
+            "totalTokens": 5,
+            "estimatedCostUsd": 1,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 0,
+            "primaryProjectLabel": "synthetic/repo",
+            "hasMixedLocations": false,
+            "primaryWorktreeId": null,
+            "primaryRepoId": null,
+            "primaryModel": "provider/session-model",
+            "hasMixedModels": false,
+            "locationBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "eventCount": 1,
+                "inputTokens": 5,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 5,
+                "estimatedCostUsd": 1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "modelBreakdown": [
+              {
+                "modelKey": "provider/session-model",
+                "modelLabel": "provider/session-model",
+                "eventCount": 1,
+                "inputTokens": 5,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 5,
+                "estimatedCostUsd": 1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "locationModelBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "provider/session-model",
+                "modelLabel": "provider/session-model",
+                "eventCount": 1,
+                "inputTokens": 5,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 5,
+                "estimatedCostUsd": 1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "usageEvents": [
+              {
+                "sessionId": "legacy-only",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 12,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 15,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ]
+          },
+          {
+            "sessionId": "partial",
+            "firstTimestamp": "2026-12-07T23:00:00.000Z",
+            "lastTimestamp": "2026-12-07T23:00:00.000Z",
+            "hourlyUnavailable": true,
+            "eventCount": 1,
+            "totalInputTokens": 40,
+            "totalCachedInputTokens": 0,
+            "totalOutputTokens": 0,
+            "totalReasoningOutputTokens": 0,
+            "totalTokens": 40,
+            "estimatedCostUsd": 1,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 0,
+            "primaryProjectLabel": "synthetic/repo",
+            "hasMixedLocations": false,
+            "primaryWorktreeId": null,
+            "primaryRepoId": null,
+            "primaryModel": "provider/session-model",
+            "hasMixedModels": false,
+            "locationBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "eventCount": 1,
+                "inputTokens": 40,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 40,
+                "estimatedCostUsd": 1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "modelBreakdown": [
+              {
+                "modelKey": "provider/session-model",
+                "modelLabel": "provider/session-model",
+                "eventCount": 1,
+                "inputTokens": 40,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 40,
+                "estimatedCostUsd": 1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "locationModelBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "provider/session-model",
+                "modelLabel": "provider/session-model",
+                "eventCount": 1,
+                "inputTokens": 40,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 40,
+                "estimatedCostUsd": 1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "usageEvents": [
+              {
+                "sessionId": "partial",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 10,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 13,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ]
+          },
+          {
+            "sessionId": "totals-only",
+            "firstTimestamp": "2026-12-07T23:00:00.000Z",
+            "lastTimestamp": "2026-12-07T23:00:00.000Z",
+            "hourlyUnavailable": true,
+            "eventCount": 1,
+            "totalInputTokens": 100,
+            "totalCachedInputTokens": 0,
+            "totalOutputTokens": 0,
+            "totalReasoningOutputTokens": 0,
+            "totalTokens": 100,
+            "estimatedCostUsd": 1,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 0,
+            "primaryProjectLabel": "synthetic/repo",
+            "hasMixedLocations": false,
+            "primaryWorktreeId": null,
+            "primaryRepoId": null,
+            "primaryModel": "provider/session-model",
+            "hasMixedModels": false,
+            "locationBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "eventCount": 1,
+                "inputTokens": 100,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 100,
+                "estimatedCostUsd": 1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "modelBreakdown": [
+              {
+                "modelKey": "provider/session-model",
+                "modelLabel": "provider/session-model",
+                "eventCount": 1,
+                "inputTokens": 100,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 100,
+                "estimatedCostUsd": 1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "locationModelBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "provider/session-model",
+                "modelLabel": "provider/session-model",
+                "eventCount": 1,
+                "inputTokens": 100,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 100,
+                "estimatedCostUsd": 1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "usageEvents": []
+          },
+          {
+            "sessionId": "pending",
+            "firstTimestamp": "2026-12-07T23:00:00.000Z",
+            "lastTimestamp": "2026-12-07T23:00:00.000Z",
+            "eventCount": 1,
+            "totalInputTokens": 14,
+            "totalCachedInputTokens": 7,
+            "totalOutputTokens": 2,
+            "totalReasoningOutputTokens": 1,
+            "totalTokens": 17,
+            "estimatedCostUsd": null,
+            "hasUnpricedUsage": true,
+            "cacheWriteInputTokens": 4,
+            "primaryProjectLabel": "synthetic/repo",
+            "hasMixedLocations": false,
+            "primaryWorktreeId": null,
+            "primaryRepoId": null,
+            "primaryModel": "message-model",
+            "hasMixedModels": false,
+            "locationBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "eventCount": 1,
+                "inputTokens": 14,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 17,
+                "estimatedCostUsd": null,
+                "hasUnpricedUsage": true,
+                "cacheWriteInputTokens": 4
+              }
+            ],
+            "modelBreakdown": [
+              {
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 1,
+                "inputTokens": 14,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 17,
+                "estimatedCostUsd": null,
+                "hasUnpricedUsage": true,
+                "cacheWriteInputTokens": 4
+              }
+            ],
+            "locationModelBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 1,
+                "inputTokens": 14,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 17,
+                "estimatedCostUsd": null,
+                "hasUnpricedUsage": true,
+                "cacheWriteInputTokens": 4
+              }
+            ],
+            "usageEvents": [
+              {
+                "sessionId": "pending",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 14,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 17,
+                "estimatedCostUsd": null,
+                "hasUnpricedUsage": true,
+                "cacheWriteInputTokens": 4
+              }
+            ]
+          }
+        ],
+        "dailyAggregates": [
+          {
+            "day": "2026-12-07",
+            "model": "provider/session-model",
+            "projectKey": "cwd:/synthetic/repo",
+            "projectLabel": "synthetic/repo",
+            "repoId": null,
+            "worktreeId": null,
+            "eventCount": 4,
+            "inputTokens": 199,
+            "cachedInputTokens": 4,
+            "outputTokens": 4,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 203,
+            "estimatedCostUsd": 3,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 2
+          },
+          {
+            "day": "2026-12-07",
+            "model": "message-model",
+            "projectKey": "cwd:/synthetic/repo",
+            "projectLabel": "synthetic/repo",
+            "repoId": null,
+            "worktreeId": null,
+            "eventCount": 1,
+            "inputTokens": 14,
+            "cachedInputTokens": 7,
+            "outputTokens": 2,
+            "reasoningOutputTokens": 1,
+            "totalTokens": 17,
+            "estimatedCostUsd": null,
+            "hasUnpricedUsage": true,
+            "cacheWriteInputTokens": 4
+          }
+        ],
+        "ownedSessionIds": ["complete", "legacy-only", "partial", "totals-only", "pending"],
+        "hasDeferredClaims": false
+      }
+    },
+    {
+      "name": "deferred-live-totals-stop-before-messages",
+      "statements": [
+        {
+          "sql": "CREATE TABLE session (id TEXT PRIMARY KEY, time_created INTEGER, time_updated INTEGER, project_id TEXT, directory TEXT, title TEXT, model TEXT, cost REAL, tokens_input REAL, tokens_output REAL, tokens_reasoning REAL, tokens_cache_read REAL, tokens_cache_write REAL)",
+          "params": []
+        },
+        {
+          "sql": "CREATE TABLE session_v2 (id TEXT PRIMARY KEY, time_created INTEGER, time_updated INTEGER, project_id TEXT, directory TEXT, title TEXT, model TEXT, cost REAL, tokens_input REAL, tokens_output REAL, tokens_reasoning REAL, tokens_cache_read REAL, tokens_cache_write REAL)",
+          "params": []
+        },
+        {
+          "sql": "CREATE TABLE session_message (id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, time_updated INTEGER, data TEXT, type TEXT)",
+          "params": []
+        },
+        {
+          "sql": "CREATE TABLE message (id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, time_updated INTEGER, data TEXT)",
+          "params": []
+        },
+        {
+          "sql": "INSERT INTO session VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "complete",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"providerID\":\"provider\",\"modelID\":\"session-model\"}",
+            null,
+            50,
+            0,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "complete",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"providerID\":\"provider\",\"modelID\":\"session-model\"}",
+            0,
+            10,
+            4,
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "totals-only",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"providerID\":\"provider\",\"modelID\":\"session-model\"}",
+            1,
+            100,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "partial",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"providerID\":\"provider\",\"modelID\":\"session-model\"}",
+            1,
+            40,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "pending",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"providerID\":\"provider\",\"modelID\":\"session-model\"}",
+            null,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "sql": "INSERT INTO session VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "legacy-only",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"providerID\":\"provider\",\"modelID\":\"session-model\"}",
+            1,
+            5,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?)",
+          "params": [
+            "complete-new",
+            "complete",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":50,\"output\":4,\"reasoning\":0,\"cache\":{\"read\":2,\"write\":2}},\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}",
+            "assistant"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "duplicate",
+            "complete",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":999,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?)",
+          "params": [
+            "partial",
+            "partial",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":3,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}",
+            "assistant"
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?)",
+          "params": [
+            "pending",
+            "pending",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":7,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":null,\"modelID\":\"message-model\"}",
+            "assistant"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "legacy-only",
+            "legacy-only",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":5,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}"
+          ]
+        }
+      ],
+      "denied": ["complete", "totals-only", "partial", "legacy-only"],
+      "expected": {
+        "sessions": [],
+        "dailyAggregates": [],
+        "ownedSessionIds": [],
+        "hasDeferredClaims": true
+      }
+    },
+    {
+      "name": "legacy-nested-records-and-numbers",
+      "statements": [
+        {
+          "sql": "CREATE TABLE session (id TEXT PRIMARY KEY, time_created INTEGER, time_updated INTEGER, project_id TEXT, directory TEXT, title TEXT, model TEXT)",
+          "params": []
+        },
+        {
+          "sql": "CREATE TABLE message (id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, time_updated INTEGER, data TEXT)",
+          "params": []
+        },
+        {
+          "sql": "INSERT INTO session VALUES (?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "legacy",
+            1796684400000,
+            1796684400000,
+            null,
+            "/synthetic/default",
+            "",
+            "{\"providerID\":\"p\",\"id\":\"session-fallback\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m-00",
+            "legacy",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":10,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m-01",
+            "legacy",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":-1,\"output\":0,\"total\":2},\"time\":{\"completed\":1796684400000},\"cost\":-1,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m-02",
+            "legacy",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":\"{\\\"input\\\":0.1,\\\"output\\\":0.2,\\\"cache\\\":\\\"{\\\\\\\"read\\\\\\\":0.3,\\\\\\\"write\\\\\\\":0.4}\\\"}\",\"time\":\"{\\\"completed\\\":1796601600.123}\",\"cost\":\"2\",\"modelID\":null,\"path\":\"{\\\"cwd\\\":\\\"  C:\\\\\\\\synthetic\\\\\\\\repo  \\\"}\",\"model\":\"{\\\"providerID\\\":\\\"x\\\",\\\"id\\\":\\\"nested\\\"}\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m-03",
+            "legacy",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":\"30\",\"total\":1},\"time\":{\"completed\":1796684400000},\"cost\":0,\"modelID\":\" ﻿ \",\"providerId\":\" vendor \",\"modelId\":\" fallback \"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m-04",
+            "legacy",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":253402300800000},\"cost\":0.1,\"modelID\":null,\"model\":[]}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m-05",
+            "legacy",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":8640000000000000},\"cost\":0.1,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m-06",
+            "legacy",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":-1,\"created\":0},\"cost\":0.1,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m-07",
+            "legacy",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":null,\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m-08",
+            "legacy",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":[],\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": ["m-09", "legacy", 1796684400000, 1796684400000, "null"]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m-10",
+            "legacy",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":1,\"reasoning\":10,\"total\":100},\"time\":{\"completed\":1796601600000.999},\"cost\":null,\"modelID\":\"message-model\"}"
+          ]
+        }
+      ],
+      "expected": {
+        "sessions": [
+          {
+            "sessionId": "legacy",
+            "firstTimestamp": "+010000-01-01T00:00:00.000Z",
+            "lastTimestamp": "2026-12-07T23:00:00.000Z",
+            "eventCount": 8,
+            "totalInputTokens": 41.8,
+            "totalCachedInputTokens": 28.7,
+            "totalOutputTokens": 8.2,
+            "totalReasoningOutputTokens": 14,
+            "totalTokens": 157,
+            "estimatedCostUsd": 0.4,
+            "hasUnpricedUsage": true,
+            "cacheWriteInputTokens": 16.4,
+            "primaryProjectLabel": "Multiple locations",
+            "hasMixedLocations": true,
+            "primaryWorktreeId": null,
+            "primaryRepoId": null,
+            "primaryModel": "Mixed models",
+            "hasMixedModels": true,
+            "locationBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/default",
+                "projectLabel": "synthetic/default",
+                "repoId": null,
+                "worktreeId": null,
+                "eventCount": 7,
+                "inputTokens": 41,
+                "cachedInputTokens": 28,
+                "outputTokens": 8,
+                "reasoningOutputTokens": 14,
+                "totalTokens": 156,
+                "estimatedCostUsd": 0.4,
+                "hasUnpricedUsage": true,
+                "cacheWriteInputTokens": 16
+              },
+              {
+                "locationKey": "cwd:c:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "eventCount": 1,
+                "inputTokens": 0.7999999999999999,
+                "cachedInputTokens": 0.7,
+                "outputTokens": 0.2,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 1,
+                "estimatedCostUsd": null,
+                "hasUnpricedUsage": true,
+                "cacheWriteInputTokens": 0.4
+              }
+            ],
+            "modelBreakdown": [
+              {
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 5,
+                "inputTokens": 33,
+                "cachedInputTokens": 21,
+                "outputTokens": 6,
+                "reasoningOutputTokens": 13,
+                "totalTokens": 144,
+                "estimatedCostUsd": 0.30000000000000004,
+                "hasUnpricedUsage": true,
+                "cacheWriteInputTokens": 12
+              },
+              {
+                "modelKey": "p/session-fallback",
+                "modelLabel": "p/session-fallback",
+                "eventCount": 1,
+                "inputTokens": 8,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 11,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "modelKey": "x/nested",
+                "modelLabel": "x/nested",
+                "eventCount": 1,
+                "inputTokens": 0.7999999999999999,
+                "cachedInputTokens": 0.7,
+                "outputTokens": 0.2,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 1,
+                "estimatedCostUsd": null,
+                "hasUnpricedUsage": true,
+                "cacheWriteInputTokens": 0.4
+              },
+              {
+                "modelKey": "vendor/fallback",
+                "modelLabel": "vendor/fallback",
+                "eventCount": 1,
+                "inputTokens": 0,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 1,
+                "estimatedCostUsd": 0,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "locationModelBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/default",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 5,
+                "inputTokens": 33,
+                "cachedInputTokens": 21,
+                "outputTokens": 6,
+                "reasoningOutputTokens": 13,
+                "totalTokens": 144,
+                "estimatedCostUsd": 0.30000000000000004,
+                "hasUnpricedUsage": true,
+                "cacheWriteInputTokens": 12
+              },
+              {
+                "locationKey": "cwd:c:/synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "x/nested",
+                "modelLabel": "x/nested",
+                "eventCount": 1,
+                "inputTokens": 0.7999999999999999,
+                "cachedInputTokens": 0.7,
+                "outputTokens": 0.2,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 1,
+                "estimatedCostUsd": null,
+                "hasUnpricedUsage": true,
+                "cacheWriteInputTokens": 0.4
+              },
+              {
+                "locationKey": "cwd:/synthetic/default",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "vendor/fallback",
+                "modelLabel": "vendor/fallback",
+                "eventCount": 1,
+                "inputTokens": 0,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 1,
+                "estimatedCostUsd": 0,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              },
+              {
+                "locationKey": "cwd:/synthetic/default",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "p/session-fallback",
+                "modelLabel": "p/session-fallback",
+                "eventCount": 1,
+                "inputTokens": 8,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 11,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ],
+            "usageEvents": [
+              {
+                "sessionId": "legacy",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/default",
+                "projectLabel": "synthetic/default",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 17,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 20,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "legacy",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/default",
+                "projectLabel": "synthetic/default",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": -1,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 2,
+                "estimatedCostUsd": null,
+                "hasUnpricedUsage": true,
+                "cacheWriteInputTokens": 0
+              },
+              {
+                "sessionId": "legacy",
+                "timestamp": "2026-12-07T00:00:00.123Z",
+                "model": "x/nested",
+                "day": "2026-12-07",
+                "projectKey": "cwd:c:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 0.7999999999999999,
+                "cachedInputTokens": 0.7,
+                "outputTokens": 0.2,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 1,
+                "estimatedCostUsd": null,
+                "hasUnpricedUsage": true,
+                "cacheWriteInputTokens": 0.4
+              },
+              {
+                "sessionId": "legacy",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "vendor/fallback",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/default",
+                "projectLabel": "synthetic/default",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 0,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 1,
+                "estimatedCostUsd": 0,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              },
+              {
+                "sessionId": "legacy",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/default",
+                "projectLabel": "synthetic/default",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 8,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 11,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "legacy",
+                "timestamp": "2026-12-07T00:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/default",
+                "projectLabel": "synthetic/default",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 1,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 10,
+                "totalTokens": 100,
+                "estimatedCostUsd": null,
+                "hasUnpricedUsage": true,
+                "cacheWriteInputTokens": 0
+              }
+            ]
+          }
+        ],
+        "dailyAggregates": [
+          {
+            "day": "10000-01-01",
+            "model": "p/session-fallback",
+            "projectKey": "cwd:/synthetic/default",
+            "projectLabel": "synthetic/default",
+            "repoId": null,
+            "worktreeId": null,
+            "eventCount": 1,
+            "inputTokens": 8,
+            "cachedInputTokens": 7,
+            "outputTokens": 2,
+            "reasoningOutputTokens": 1,
+            "totalTokens": 11,
+            "estimatedCostUsd": 0.1,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 4
+          },
+          {
+            "day": "2026-12-07",
+            "model": "message-model",
+            "projectKey": "cwd:/synthetic/default",
+            "projectLabel": "synthetic/default",
+            "repoId": null,
+            "worktreeId": null,
+            "eventCount": 4,
+            "inputTokens": 25,
+            "cachedInputTokens": 14,
+            "outputTokens": 4,
+            "reasoningOutputTokens": 12,
+            "totalTokens": 133,
+            "estimatedCostUsd": 0.2,
+            "hasUnpricedUsage": true,
+            "cacheWriteInputTokens": 8
+          },
+          {
+            "day": "2026-12-07",
+            "model": "vendor/fallback",
+            "projectKey": "cwd:/synthetic/default",
+            "projectLabel": "synthetic/default",
+            "repoId": null,
+            "worktreeId": null,
+            "eventCount": 1,
+            "inputTokens": 0,
+            "cachedInputTokens": 0,
+            "outputTokens": 0,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 1,
+            "estimatedCostUsd": 0,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 0
+          },
+          {
+            "day": "2026-12-07",
+            "model": "x/nested",
+            "projectKey": "cwd:c:/synthetic/repo",
+            "projectLabel": "synthetic/repo",
+            "repoId": null,
+            "worktreeId": null,
+            "eventCount": 1,
+            "inputTokens": 0.7999999999999999,
+            "cachedInputTokens": 0.7,
+            "outputTokens": 0.2,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 1,
+            "estimatedCostUsd": null,
+            "hasUnpricedUsage": true,
+            "cacheWriteInputTokens": 0.4
+          },
+          {
+            "day": "275760-09-13",
+            "model": "message-model",
+            "projectKey": "cwd:/synthetic/default",
+            "projectLabel": "synthetic/default",
+            "repoId": null,
+            "worktreeId": null,
+            "eventCount": 1,
+            "inputTokens": 8,
+            "cachedInputTokens": 7,
+            "outputTokens": 2,
+            "reasoningOutputTokens": 1,
+            "totalTokens": 11,
+            "estimatedCostUsd": 0.1,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 4
+          }
+        ],
+        "ownedSessionIds": ["legacy"],
+        "hasDeferredClaims": false
+      }
+    },
+    {
+      "name": "v2-without-totals-keeps-legacy-columns",
+      "statements": [
+        {
+          "sql": "CREATE TABLE session (id TEXT PRIMARY KEY, time_created INTEGER, time_updated INTEGER, project_id TEXT, directory TEXT, title TEXT, model TEXT, cost REAL, tokens_input REAL, tokens_output REAL, tokens_reasoning REAL, tokens_cache_read REAL, tokens_cache_write REAL)",
+          "params": []
+        },
+        {
+          "sql": "CREATE TABLE session_v2 (id TEXT PRIMARY KEY, time_created INTEGER, time_updated INTEGER, project_id TEXT, directory TEXT, title TEXT, model TEXT)",
+          "params": []
+        },
+        {
+          "sql": "INSERT INTO session VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "shared",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"providerID\":\"provider\",\"modelID\":\"session-model\"}",
+            1,
+            50,
+            0,
+            0,
+            5,
+            0
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?)",
+          "params": ["shared", 1796684400000, 1796684400000, null, "/synthetic/live", null, null]
+        }
+      ],
+      "expected": {
+        "sessions": [
+          {
+            "sessionId": "shared",
+            "firstTimestamp": "2026-12-07T23:00:00.000Z",
+            "lastTimestamp": "2026-12-07T23:00:00.000Z",
+            "hourlyUnavailable": true,
+            "eventCount": 1,
+            "totalInputTokens": 55,
+            "totalCachedInputTokens": 5,
+            "totalOutputTokens": 0,
+            "totalReasoningOutputTokens": 0,
+            "totalTokens": 55,
+            "estimatedCostUsd": 1,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 0,
+            "primaryProjectLabel": "synthetic/live",
+            "hasMixedLocations": false,
+            "primaryWorktreeId": null,
+            "primaryRepoId": null,
+            "primaryModel": "provider/session-model",
+            "hasMixedModels": false,
+            "locationBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/live",
+                "projectLabel": "synthetic/live",
+                "repoId": null,
+                "worktreeId": null,
+                "eventCount": 1,
+                "inputTokens": 55,
+                "cachedInputTokens": 5,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 55,
+                "estimatedCostUsd": 1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "modelBreakdown": [
+              {
+                "modelKey": "provider/session-model",
+                "modelLabel": "provider/session-model",
+                "eventCount": 1,
+                "inputTokens": 55,
+                "cachedInputTokens": 5,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 55,
+                "estimatedCostUsd": 1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "locationModelBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/live",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "provider/session-model",
+                "modelLabel": "provider/session-model",
+                "eventCount": 1,
+                "inputTokens": 55,
+                "cachedInputTokens": 5,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 55,
+                "estimatedCostUsd": 1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "usageEvents": []
+          }
+        ],
+        "dailyAggregates": [
+          {
+            "day": "2026-12-07",
+            "model": "provider/session-model",
+            "projectKey": "cwd:/synthetic/live",
+            "projectLabel": "synthetic/live",
+            "repoId": null,
+            "worktreeId": null,
+            "eventCount": 1,
+            "inputTokens": 55,
+            "cachedInputTokens": 5,
+            "outputTokens": 0,
+            "reasoningOutputTokens": 0,
+            "totalTokens": 55,
+            "estimatedCostUsd": 1,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 0
+          }
+        ],
+        "ownedSessionIds": ["shared"],
+        "hasDeferredClaims": false
+      }
+    },
+    {
+      "name": "modern-invalid-row-still-owns-session",
+      "statements": [
+        {
+          "sql": "CREATE TABLE session (id TEXT PRIMARY KEY, time_created INTEGER, time_updated INTEGER)",
+          "params": []
+        },
+        {
+          "sql": "CREATE TABLE session_message (id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, time_updated INTEGER, data TEXT, type TEXT)",
+          "params": []
+        },
+        {
+          "sql": "CREATE TABLE message (id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, time_updated INTEGER, data TEXT)",
+          "params": []
+        },
+        {
+          "sql": "INSERT INTO session VALUES (?, ?, ?)",
+          "params": ["invalid", 1796684400000, 1796684400000]
+        },
+        {
+          "sql": "INSERT INTO session VALUES (?, ?, ?)",
+          "params": ["valid", 1796684400000, 1796684400000]
+        },
+        {
+          "sql": "INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?)",
+          "params": [
+            "invalid",
+            "invalid",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":null,\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}",
+            "assistant"
+          ]
+        },
+        {
+          "sql": "INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?)",
+          "params": [
+            "valid",
+            "valid",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}",
+            "assistant"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "must-not-count",
+            "invalid",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":999,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}"
+          ]
+        }
+      ],
+      "expected": {
+        "sessions": [
+          {
+            "sessionId": "valid",
+            "firstTimestamp": "2026-12-07T23:00:00.000Z",
+            "lastTimestamp": "2026-12-07T23:00:00.000Z",
+            "eventCount": 1,
+            "totalInputTokens": 8,
+            "totalCachedInputTokens": 7,
+            "totalOutputTokens": 2,
+            "totalReasoningOutputTokens": 1,
+            "totalTokens": 11,
+            "estimatedCostUsd": 0.1,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 4,
+            "primaryProjectLabel": "Unknown location",
+            "hasMixedLocations": false,
+            "primaryWorktreeId": null,
+            "primaryRepoId": null,
+            "primaryModel": "message-model",
+            "hasMixedModels": false,
+            "locationBreakdown": [
+              {
+                "locationKey": "unscoped",
+                "projectLabel": "Unknown location",
+                "repoId": null,
+                "worktreeId": null,
+                "eventCount": 1,
+                "inputTokens": 8,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 11,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ],
+            "modelBreakdown": [
+              {
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 1,
+                "inputTokens": 8,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 11,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ],
+            "locationModelBreakdown": [
+              {
+                "locationKey": "unscoped",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 1,
+                "inputTokens": 8,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 11,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ],
+            "usageEvents": [
+              {
+                "sessionId": "valid",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "unscoped",
+                "projectLabel": "Unknown location",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 8,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 11,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ]
+          }
+        ],
+        "dailyAggregates": [
+          {
+            "day": "2026-12-07",
+            "model": "message-model",
+            "projectKey": "unscoped",
+            "projectLabel": "Unknown location",
+            "repoId": null,
+            "worktreeId": null,
+            "eventCount": 1,
+            "inputTokens": 8,
+            "cachedInputTokens": 7,
+            "outputTokens": 2,
+            "reasoningOutputTokens": 1,
+            "totalTokens": 11,
+            "estimatedCostUsd": 0.1,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 4
+          }
+        ],
+        "ownedSessionIds": ["valid"],
+        "hasDeferredClaims": false
+      }
+    },
+    {
+      "name": "modern-without-type-falls-back-per-session",
+      "statements": [
+        {
+          "sql": "CREATE TABLE session_v2 (id TEXT PRIMARY KEY, time_created INTEGER, time_updated INTEGER)",
+          "params": []
+        },
+        {
+          "sql": "CREATE TABLE session_message (id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, time_updated INTEGER, data TEXT)",
+          "params": []
+        },
+        {
+          "sql": "CREATE TABLE message (id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, time_updated INTEGER, data TEXT)",
+          "params": []
+        },
+        {
+          "sql": "INSERT INTO session_v2 VALUES (?, ?, ?)",
+          "params": ["modern", 1796684400000, 1796684400000]
+        },
+        {
+          "sql": "INSERT INTO session_v2 VALUES (?, ?, ?)",
+          "params": ["legacy", 1796684400000, 1796684400000]
+        },
+        {
+          "sql": "INSERT INTO session_message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m",
+            "modern",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":10,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "duplicate",
+            "modern",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":999,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "l",
+            "legacy",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":2,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.1,\"modelID\":\"message-model\"}"
+          ]
+        }
+      ],
+      "expected": {
+        "sessions": [
+          {
+            "sessionId": "modern",
+            "firstTimestamp": "2026-12-07T23:00:00.000Z",
+            "lastTimestamp": "2026-12-07T23:00:00.000Z",
+            "eventCount": 1,
+            "totalInputTokens": 17,
+            "totalCachedInputTokens": 7,
+            "totalOutputTokens": 2,
+            "totalReasoningOutputTokens": 1,
+            "totalTokens": 20,
+            "estimatedCostUsd": 0.1,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 4,
+            "primaryProjectLabel": "Unknown location",
+            "hasMixedLocations": false,
+            "primaryWorktreeId": null,
+            "primaryRepoId": null,
+            "primaryModel": "message-model",
+            "hasMixedModels": false,
+            "locationBreakdown": [
+              {
+                "locationKey": "unscoped",
+                "projectLabel": "Unknown location",
+                "repoId": null,
+                "worktreeId": null,
+                "eventCount": 1,
+                "inputTokens": 17,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 20,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ],
+            "modelBreakdown": [
+              {
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 1,
+                "inputTokens": 17,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 20,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ],
+            "locationModelBreakdown": [
+              {
+                "locationKey": "unscoped",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 1,
+                "inputTokens": 17,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 20,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ],
+            "usageEvents": [
+              {
+                "sessionId": "modern",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "unscoped",
+                "projectLabel": "Unknown location",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 17,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 20,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ]
+          },
+          {
+            "sessionId": "legacy",
+            "firstTimestamp": "2026-12-07T23:00:00.000Z",
+            "lastTimestamp": "2026-12-07T23:00:00.000Z",
+            "eventCount": 1,
+            "totalInputTokens": 9,
+            "totalCachedInputTokens": 7,
+            "totalOutputTokens": 2,
+            "totalReasoningOutputTokens": 1,
+            "totalTokens": 12,
+            "estimatedCostUsd": 0.1,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 4,
+            "primaryProjectLabel": "Unknown location",
+            "hasMixedLocations": false,
+            "primaryWorktreeId": null,
+            "primaryRepoId": null,
+            "primaryModel": "message-model",
+            "hasMixedModels": false,
+            "locationBreakdown": [
+              {
+                "locationKey": "unscoped",
+                "projectLabel": "Unknown location",
+                "repoId": null,
+                "worktreeId": null,
+                "eventCount": 1,
+                "inputTokens": 9,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 12,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ],
+            "modelBreakdown": [
+              {
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 1,
+                "inputTokens": 9,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 12,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ],
+            "locationModelBreakdown": [
+              {
+                "locationKey": "unscoped",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 1,
+                "inputTokens": 9,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 12,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ],
+            "usageEvents": [
+              {
+                "sessionId": "legacy",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "unscoped",
+                "projectLabel": "Unknown location",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 9,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 12,
+                "estimatedCostUsd": 0.1,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ]
+          }
+        ],
+        "dailyAggregates": [
+          {
+            "day": "2026-12-07",
+            "model": "message-model",
+            "projectKey": "unscoped",
+            "projectLabel": "Unknown location",
+            "repoId": null,
+            "worktreeId": null,
+            "eventCount": 2,
+            "inputTokens": 26,
+            "cachedInputTokens": 14,
+            "outputTokens": 4,
+            "reasoningOutputTokens": 2,
+            "totalTokens": 32,
+            "estimatedCostUsd": 0.2,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 8
+          }
+        ],
+        "ownedSessionIds": ["modern", "legacy"],
+        "hasDeferredClaims": false
+      }
+    },
+    {
+      "name": "additional-daily-cost-grouping",
+      "statements": [
+        {
+          "sql": "CREATE TABLE session (id TEXT PRIMARY KEY, time_created INTEGER, time_updated INTEGER, project_id TEXT, directory TEXT, title TEXT, model TEXT, cost REAL, tokens_input REAL, tokens_output REAL, tokens_reasoning REAL, tokens_cache_read REAL, tokens_cache_write REAL)",
+          "params": []
+        },
+        {
+          "sql": "CREATE TABLE message (id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, time_updated INTEGER, data TEXT)",
+          "params": []
+        },
+        {
+          "sql": "INSERT INTO session VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "total",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"modelID\":\"message-model\"}",
+            10000000000,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "sql": "INSERT INTO session VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "pending-a",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"modelID\":\"message-model\"}",
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "sql": "INSERT INTO session VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "params": [
+            "pending-b",
+            1796684399000,
+            1796684400000,
+            "project",
+            "/synthetic/repo",
+            "",
+            "{\"modelID\":\"message-model\"}",
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m00",
+            "pending-b",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m01",
+            "pending-a",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m02",
+            "pending-b",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m03",
+            "pending-a",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m04",
+            "pending-b",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m05",
+            "pending-a",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m06",
+            "pending-b",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m07",
+            "pending-a",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m08",
+            "pending-b",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m09",
+            "pending-a",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m10",
+            "pending-b",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m11",
+            "pending-a",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m12",
+            "pending-b",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m13",
+            "pending-a",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m14",
+            "pending-b",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m15",
+            "pending-a",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m16",
+            "pending-b",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m17",
+            "pending-a",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m18",
+            "pending-b",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m19",
+            "pending-a",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m20",
+            "pending-b",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m21",
+            "pending-a",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m22",
+            "pending-b",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m23",
+            "pending-a",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m24",
+            "pending-b",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m25",
+            "pending-a",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m26",
+            "pending-b",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m27",
+            "pending-a",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m28",
+            "pending-b",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        },
+        {
+          "sql": "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+          "params": [
+            "m29",
+            "pending-a",
+            1796684400000,
+            1796684400000,
+            "{\"role\":\"assistant\",\"tokens\":{\"input\":0.1,\"output\":2,\"reasoning\":1,\"cache\":{\"read\":3,\"write\":4}},\"time\":{\"completed\":1796684400000},\"cost\":0.01,\"modelID\":\"message-model\"}"
+          ]
+        }
+      ],
+      "expected": {
+        "sessions": [
+          {
+            "sessionId": "total",
+            "firstTimestamp": "2026-12-07T23:00:00.000Z",
+            "lastTimestamp": "2026-12-07T23:00:00.000Z",
+            "hourlyUnavailable": true,
+            "eventCount": 1,
+            "totalInputTokens": 1,
+            "totalCachedInputTokens": 0,
+            "totalOutputTokens": 0,
+            "totalReasoningOutputTokens": 0,
+            "totalTokens": 1,
+            "estimatedCostUsd": 10000000000,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 0,
+            "primaryProjectLabel": "synthetic/repo",
+            "hasMixedLocations": false,
+            "primaryWorktreeId": null,
+            "primaryRepoId": null,
+            "primaryModel": "message-model",
+            "hasMixedModels": false,
+            "locationBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "eventCount": 1,
+                "inputTokens": 1,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 1,
+                "estimatedCostUsd": 10000000000,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "modelBreakdown": [
+              {
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 1,
+                "inputTokens": 1,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 1,
+                "estimatedCostUsd": 10000000000,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "locationModelBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 1,
+                "inputTokens": 1,
+                "cachedInputTokens": 0,
+                "outputTokens": 0,
+                "reasoningOutputTokens": 0,
+                "totalTokens": 1,
+                "estimatedCostUsd": 10000000000,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 0
+              }
+            ],
+            "usageEvents": []
+          },
+          {
+            "sessionId": "pending-b",
+            "firstTimestamp": "2026-12-07T23:00:00.000Z",
+            "lastTimestamp": "2026-12-07T23:00:00.000Z",
+            "eventCount": 15,
+            "totalInputTokens": 106.49999999999997,
+            "totalCachedInputTokens": 105,
+            "totalOutputTokens": 30,
+            "totalReasoningOutputTokens": 15,
+            "totalTokens": 151.49999999999997,
+            "estimatedCostUsd": 0.15,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 60,
+            "primaryProjectLabel": "synthetic/repo",
+            "hasMixedLocations": false,
+            "primaryWorktreeId": null,
+            "primaryRepoId": null,
+            "primaryModel": "message-model",
+            "hasMixedModels": false,
+            "locationBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "eventCount": 15,
+                "inputTokens": 106.49999999999997,
+                "cachedInputTokens": 105,
+                "outputTokens": 30,
+                "reasoningOutputTokens": 15,
+                "totalTokens": 151.49999999999997,
+                "estimatedCostUsd": 0.15,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 60
+              }
+            ],
+            "modelBreakdown": [
+              {
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 15,
+                "inputTokens": 106.49999999999997,
+                "cachedInputTokens": 105,
+                "outputTokens": 30,
+                "reasoningOutputTokens": 15,
+                "totalTokens": 151.49999999999997,
+                "estimatedCostUsd": 0.15,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 60
+              }
+            ],
+            "locationModelBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 15,
+                "inputTokens": 106.49999999999997,
+                "cachedInputTokens": 105,
+                "outputTokens": 30,
+                "reasoningOutputTokens": 15,
+                "totalTokens": 151.49999999999997,
+                "estimatedCostUsd": 0.15,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 60
+              }
+            ],
+            "usageEvents": [
+              {
+                "sessionId": "pending-b",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-b",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-b",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-b",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-b",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-b",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-b",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-b",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-b",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-b",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-b",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-b",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-b",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-b",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-b",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ]
+          },
+          {
+            "sessionId": "pending-a",
+            "firstTimestamp": "2026-12-07T23:00:00.000Z",
+            "lastTimestamp": "2026-12-07T23:00:00.000Z",
+            "eventCount": 15,
+            "totalInputTokens": 106.49999999999997,
+            "totalCachedInputTokens": 105,
+            "totalOutputTokens": 30,
+            "totalReasoningOutputTokens": 15,
+            "totalTokens": 151.49999999999997,
+            "estimatedCostUsd": 0.15,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 60,
+            "primaryProjectLabel": "synthetic/repo",
+            "hasMixedLocations": false,
+            "primaryWorktreeId": null,
+            "primaryRepoId": null,
+            "primaryModel": "message-model",
+            "hasMixedModels": false,
+            "locationBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "eventCount": 15,
+                "inputTokens": 106.49999999999997,
+                "cachedInputTokens": 105,
+                "outputTokens": 30,
+                "reasoningOutputTokens": 15,
+                "totalTokens": 151.49999999999997,
+                "estimatedCostUsd": 0.15,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 60
+              }
+            ],
+            "modelBreakdown": [
+              {
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 15,
+                "inputTokens": 106.49999999999997,
+                "cachedInputTokens": 105,
+                "outputTokens": 30,
+                "reasoningOutputTokens": 15,
+                "totalTokens": 151.49999999999997,
+                "estimatedCostUsd": 0.15,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 60
+              }
+            ],
+            "locationModelBreakdown": [
+              {
+                "locationKey": "cwd:/synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "modelKey": "message-model",
+                "modelLabel": "message-model",
+                "eventCount": 15,
+                "inputTokens": 106.49999999999997,
+                "cachedInputTokens": 105,
+                "outputTokens": 30,
+                "reasoningOutputTokens": 15,
+                "totalTokens": 151.49999999999997,
+                "estimatedCostUsd": 0.15,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 60
+              }
+            ],
+            "usageEvents": [
+              {
+                "sessionId": "pending-a",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-a",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-a",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-a",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-a",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-a",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-a",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-a",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-a",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-a",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-a",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-a",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-a",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-a",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              },
+              {
+                "sessionId": "pending-a",
+                "timestamp": "2026-12-07T23:00:00.000Z",
+                "model": "message-model",
+                "day": "2026-12-07",
+                "projectKey": "cwd:/synthetic/repo",
+                "projectLabel": "synthetic/repo",
+                "repoId": null,
+                "worktreeId": null,
+                "inputTokens": 7.1,
+                "cachedInputTokens": 7,
+                "outputTokens": 2,
+                "reasoningOutputTokens": 1,
+                "totalTokens": 10.1,
+                "estimatedCostUsd": 0.01,
+                "hasUnpricedUsage": false,
+                "cacheWriteInputTokens": 4
+              }
+            ]
+          }
+        ],
+        "dailyAggregates": [
+          {
+            "day": "2026-12-07",
+            "model": "message-model",
+            "projectKey": "cwd:/synthetic/repo",
+            "projectLabel": "synthetic/repo",
+            "repoId": null,
+            "worktreeId": null,
+            "eventCount": 31,
+            "inputTokens": 213.9999999999999,
+            "cachedInputTokens": 210,
+            "outputTokens": 60,
+            "reasoningOutputTokens": 30,
+            "totalTokens": 304,
+            "estimatedCostUsd": 10000000000.3,
+            "hasUnpricedUsage": false,
+            "cacheWriteInputTokens": 120
+          }
+        ],
+        "ownedSessionIds": ["total", "pending-b", "pending-a"],
+        "hasDeferredClaims": false
+      }
+    },
+    {
+      "name": "empty-unrelated-database",
+      "statements": [
+        {
+          "sql": "CREATE TABLE unrelated (id TEXT)",
+          "params": []
+        }
+      ],
+      "expected": {
+        "sessions": [],
+        "dailyAggregates": [],
+        "ownedSessionIds": [],
+        "hasDeferredClaims": false
+      }
+    }
+  ]
+}

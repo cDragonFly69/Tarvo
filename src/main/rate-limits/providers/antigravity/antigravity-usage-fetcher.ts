@@ -8,7 +8,7 @@ import type {
   ProviderRateLimits,
   UsageRateLimitFailureKind
 } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import { resolveHiddenProbeCwd } from '../../../lib/hidden-probe-cwd'
+import { resolveHiddenProbeCwdAsync } from '../../../lib/hidden-probe-cwd'
 import { parseAntigravityUsageStdout } from './antigravity-usage-response'
 import {
   antigravityFailureReading,
@@ -53,7 +53,7 @@ export type FetchAntigravityRateLimitsOptions = {
   launch: AntigravityUsageLaunch
   signal: AbortSignal
   runCommand?: typeof runProcess
-  resolveCwd?: () => string
+  resolveCwd?: () => string | Promise<string>
   platform?: NodeJS.Platform
   now?: () => number
 }
@@ -116,7 +116,7 @@ export async function fetchAntigravityRateLimits(
     const spec = {
       program: launch.command,
       env,
-      cwd: (options.resolveCwd ?? resolveHiddenProbeCwd)(),
+      cwd: await (options.resolveCwd ?? resolveHiddenProbeCwdAsync)(),
       signal,
       killOnOutputLimit: true
     }

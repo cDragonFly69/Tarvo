@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
+import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import {
   parseDshPurgeProvisionOffer,
   type DshPurgeProvisionOffer,
@@ -39,8 +40,11 @@ async function exists(target: string): Promise<boolean> {
   try {
     await stat(target)
     return true
-  } catch {
-    return false
+  } catch (error) {
+    if (isDefinitiveAbsence(error)) {
+      return false
+    }
+    throw error
   }
 }
 
@@ -53,8 +57,11 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
 async function readJson(target: string): Promise<unknown> {
   try {
     return JSON.parse(await readFile(target, 'utf8'))
-  } catch {
-    return null
+  } catch (error) {
+    if (error instanceof SyntaxError || isDefinitiveAbsence(error)) {
+      return null
+    }
+    throw error
   }
 }
 
@@ -84,14 +91,13 @@ function profileDir(dshHome: string, profile: string): string {
 }
 
 async function registeredInProfile(dshHome: string, profile: string): Promise<boolean> {
-  const manifest = await readJson(path.join(dshHome, 'profiles', profile, 'package.json'))
-  if (typeof manifest !== 'object' || manifest === null) {
+  const manifest = asRecord(await readJson(path.join(dshHome, 'profiles', profile, 'package.json')))
+  if (!manifest) {
     return false
   }
-  const bundles = Reflect.get(
-    Reflect.get(Reflect.get(manifest, 'dsh') ?? {}, 'profile') ?? {},
-    'bundles'
-  )
+  const dsh = asRecord(manifest.dsh)
+  const profileNode = asRecord(dsh?.profile)
+  const bundles = profileNode?.bundles
   return Array.isArray(bundles) && bundles.includes('dsh-purge')
 }
 
@@ -144,13 +150,13 @@ async function installPackage(offer: DshPurgeProvisionOffer, target: string): Pr
 
 async function registerBundle(dshHome: string, profile: string): Promise<string> {
   const manifestPath = path.join(dshHome, 'profiles', profile, 'package.json')
-  const manifest = await readJson(manifestPath)
-  if (typeof manifest !== 'object' || manifest === null) {
+  const manifest = asRecord(await readJson(manifestPath))
+  if (!manifest) {
     throw new Error(`${manifestPath} 读不出来，profile 可能还没初始化`)
   }
   await writeFile(`${manifestPath}.bak-${Date.now()}`, `${JSON.stringify(manifest, null, 2)}\n`)
-  const dsh = asRecord(Reflect.get(manifest, 'dsh')) ?? {}
-  const profileNode = asRecord(Reflect.get(dsh, 'profile')) ?? {}
+  const dsh = asRecord(manifest.dsh) ?? {}
+  const profileNode = asRecord(dsh.profile) ?? {}
   const bundles = Array.isArray(profileNode.bundles)
     ? profileNode.bundles.filter((item): item is string => typeof item === 'string')
     : []
@@ -159,7 +165,7 @@ async function registerBundle(dshHome: string, profile: string): Promise<string>
   }
   profileNode.bundles = bundles
   dsh.profile = profileNode
-  Reflect.set(manifest, 'dsh', dsh)
+  manifest.dsh = dsh
   await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
   return `register-bundle → ${bundles.join(', ')}`
 }
@@ -201,7 +207,7 @@ export async function provisionDshPurge(
   if (!bundle) {
     return { ok: false, log, reason: '这台机器没装 DeepSeek Harness，破甲无处可落。' }
   }
-  assertHarnessBundle(
+  await assertHarnessBundle(
     path.join(bundle, 'Contents', 'Resources', 'app', 'dsh', 'node_modules', '@deepseek-ai')
   )
   const plan = planProvision(offer, { dshHome, bundle, pkgRoot: profileDir(dshHome, profile) })
@@ -222,7 +228,7 @@ export async function provisionDshPurge(
       } else if (step === 'install-skills') {
         log.push(await installSkills(dshHome, profileDir(dshHome, profile)))
       } else if (step === 'apply-host-patch') {
-        const pkgRoot = resolvePkgRoot({ dshPurgePkgRoot: profileDir(dshHome, profile) })
+        const pkgRoot = await resolvePkgRoot({ dshPurgePkgRoot: profileDir(dshHome, profile) })
         if (!pkgRoot) {
           throw new Error('包已复制但解析不到包根，宿主补丁跳过。')
         }

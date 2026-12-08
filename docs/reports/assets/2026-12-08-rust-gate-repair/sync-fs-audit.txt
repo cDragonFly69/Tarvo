@@ -1,0 +1,16 @@
+$ node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-sync-fs-ratchet.mjs
+src/main/network/managed/network-settings-store.ts: 4 sync fs call(s), baseline allows 0.
+src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts: 16 sync fs call(s), baseline allows 0.
+src/main/persistence/profile-state/offline-access/profile-state-active-location.ts: 3 sync fs call(s), baseline allows 2.
+src/main/startup/network-compatibility/http1-compatibility-profile-state.ts: 11 sync fs call(s), baseline allows 5.
+src/main/startup/profile-startup/ready-app-identity.ts: 1 sync fs call(s), baseline allows 0.
+src/shared/product/migrate-product-data-directory.ts: 22 sync fs call(s), baseline allows 0.
+Sync fs blocks the thread it runs on: Electron main (every window) or the daemon/tavrod loop (every terminal). move CPU or SQL work to a worker, utility process or backend; async is right only for real I/O waits (node:fs/promises for filesystem waits).
+A one-shot startup or shutdown use may raise the file's count in config/main-sync-fs-baseline.txt with reviewer sign-off.
+A moved or renamed file keeps its allowance: pnpm check:main-sync-fs-ratchet --prune carries its row to the new path.
+src/main/runtime/rpc/server/runtime-metadata.ts: now 2, baseline 3.
+src/main/tavro-profiles/storage/profile-legacy-state-import.ts: now 1, baseline 5.
+src/main/workspace-hooks/hooks.ts: now 0, baseline 3.
+src/main/workspace-hooks/issue-command-file.ts: now 0, baseline 10.
+The baseline may only shrink. Fix it: pnpm check:main-sync-fs-ratchet --prune
+[ELIFECYCLE] Command failed with exit code 1.

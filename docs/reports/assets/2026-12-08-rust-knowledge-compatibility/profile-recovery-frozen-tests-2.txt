@@ -1,0 +1,66 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../private/tmp/tavro-profile-discovery-before.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |node-shared| src/cli/profiles/profile-state-recovery-admission.test.ts (6 tests | 2 failed) 823ms
+   ❯ offline recovery excludes runtime admission (6)
+     × exports the latest SQLite revision through CLI before handing authority to an older build 155ms
+     × preserves all prior exports before archival (failure: false) 142ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node-shared| src/cli/profiles/profile-state-recovery-admission.test.ts > offline recovery excludes runtime admission > exports the latest SQLite revision through CLI before handing authority to an older build
+AssertionError: expected { settings: { …(3) }, …(2) } to deeply equal { settings: { …(2) }, …(2) }
+
+- Expected
++ Received
+
+  {
+    "extension": {
+      "unknown": [
+        null,
+        "�",
+-       "live",
++       "backup",
+      ],
+    },
+    "opaque": null,
+    "settings": {
+-     "httpProxyUrl": "sealed:live",
+-     "theme": "runtime-before-restore",
++     "electronHttp1CompatibilityMode": true,
++     "httpProxyUrl": "sealed:backup",
++     "theme": "restored",
+    },
+  }
+
+ ❯ src/cli/profiles/profile-state-recovery-admission.test.ts:156:64
+    154|     await rollback(profile, 'latest-json')
+    155|
+    156|     expect(JSON.parse(readFileSync(profile.dataFile, 'utf8'))).toEqual…
+       |                                                                ^
+    157|     expect(existsSync(profile.databasePath)).toBe(false)
+    158|     expect(existsSync(profile.backupPath)).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node-shared| src/cli/profiles/profile-state-recovery-admission.test.ts > offline recovery excludes runtime admission > preserves all prior exports before archival (failure: false)
+Error: ENOENT: no such file or directory, open '/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-recovery-admission-PpjjaD/profiles/admission-recovery/profile-state-corrupt-1796731132621-d77651d0-aed7-42e0-b126-970d16a999b9/orca-data.json.sqlite-export.1.json'
+ ❯ src/cli/profiles/profile-state-recovery-admission.test.ts:220:13
+    218|         for (let revision = 1; revision <= 5; revision++) {
+    219|           expect(
+    220|             readFileSync(
+       |             ^
+    221|               join(profile.directory, archive, `orca-data.json.sqlite-…
+    222|               'utf8'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  19:58:51
+   Duration  1.52s (tests 57%, transform 33%, import 6%, setup 3%, worker 1%)
+

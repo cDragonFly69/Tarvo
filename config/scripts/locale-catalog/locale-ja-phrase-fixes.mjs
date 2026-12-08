@@ -12,8 +12,7 @@ const RELOCALIZED_GENERIC_TERMS = [
   ['[Tt]erminals?', 'ターミナル', 'terminal'],
   ['[Cc]ommits?', 'コミット', 'commit'],
   ['[Rr]epos?', 'リポジトリ', 'repo'],
-  // Agent stays Latin in ja; this only normalizes the case.
-  ['[Aa]gents?', 'Agent', 'agent'],
+  ['[Aa]gents?', 'エージェント', 'agent'],
   ['[Ww]orktrees?', 'ワークツリー', 'worktree']
 ].flatMap(([latin, katakana, whenEnIncludes]) => [
   {
@@ -37,16 +36,9 @@ const RELOCALIZED_GENERIC_TERMS = [
 
 export const JA_PHRASE_FIXES = [
   ...RELOCALIZED_GENERIC_TERMS,
-  {
-    pattern: /エージェント/g,
-    replacement: 'Agent',
-    whenEnIncludes: 'agent',
-    // Skills filters and metadata are Japanese UI labels, not agent product prose.
-    skipKeyPrefixes: ['auto.components.skills.', 'components.native-chat.tool.row.subagent']
-  },
   { pattern: /解雇/g, replacement: '閉じる', whenEnIncludes: 'Dismiss' },
   { pattern: /却下/g, replacement: '閉じる', whenEnIncludes: 'Dismiss' },
-  { pattern: /代理人/g, replacement: 'Agent', whenEnIncludes: 'agent' },
+  { pattern: /代理人/g, replacement: 'エージェント', whenEnIncludes: 'agent' },
   { pattern: /支店/g, replacement: 'ブランチ', whenEnIncludes: 'ranch' },
   { pattern: /港(?!口)/g, replacement: 'ポート', whenEnIncludes: 'ort' },
   { pattern: /会議/g, replacement: 'セッション', whenEnIncludes: 'session' },

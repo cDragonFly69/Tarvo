@@ -5,10 +5,10 @@ import {
   setSecretStore,
   _resetSecretStoreForTests
 } from '../../../shared/secure-storage/secret-store'
-import SyncDatabase from '../../sqlite/sync-database'
-import { ImageApiStore } from './image-api-store'
+import { createToolDatabaseFixture } from '../tavro-tool-database.test-fixture'
+import { ImageApiStore, IMAGE_API_SCHEMA } from './image-api-store'
 import { ImageStudio } from './image-studio'
-import { ImageStudioStore } from './image-studio-store'
+import { ImageStudioStore, IMAGE_STUDIO_SCHEMA } from './image-studio-store'
 import { runApiStudioImage } from './image-api-transport'
 
 afterEach(_resetSecretStoreForTests)
@@ -39,43 +39,54 @@ const fields = {
   credential: { kind: 'manual' as const }
 }
 
-test('API profile round-trip seals secrets, preserves blank edits, rejects stale changes and changed destinations', () => {
+test('API profile round-trip seals secrets, preserves blank edits, rejects stale changes and changed destinations', async () => {
   encryptedStore()
-  const db = new SyncDatabase(':memory:')
+  const fixture = await createToolDatabaseFixture(`${IMAGE_STUDIO_SCHEMA};${IMAGE_API_SCHEMA}`)
+  const { db, inspection } = fixture
   try {
     const store = new ImageApiStore(db, () => {
       throw new Error('not used')
     })
-    const first = store.save({ ...fields, key: 'private-fixture-credential' })
-    expect(JSON.stringify(store.list())).not.toContain('private-fixture')
-    const row = db.prepare('SELECT * FROM image_api_profiles').get()!
+    const first = await store.save({ ...fields, key: 'private-fixture-credential' })
+    expect(JSON.stringify(await store.list())).not.toContain('private-fixture')
+    const row = inspection.prepare('SELECT * FROM image_api_profiles').get()!
     expect(Buffer.from(row.sealed_key as Uint8Array).includes(Buffer.from('private-fixture'))).toBe(
       false
     )
-    const second = store.save({ ...first, name: 'Renamed' })
-    expect(store.resolve(second).key).toBe('private-fixture-credential')
-    expect(() => store.resolve(first)).toThrow('已变更')
-    expect(() => store.save({ ...first, name: 'Stale' })).toThrow('已变更')
-    expect(() => store.save({ ...second, baseUrl: 'https://another.example.test/v1' })).toThrow(
-      '重新输入密钥'
+    const second = await store.save({ ...first, name: 'Renamed' })
+    expect((await store.resolve(second)).key).toBe('private-fixture-credential')
+    await expect(store.resolve(first)).rejects.toThrow('已变更')
+    await expect(store.save({ ...first, name: 'Stale' })).rejects.toThrow('已变更')
+    await expect(
+      store.save({ ...second, baseUrl: 'https://another.example.test/v1' })
+    ).rejects.toThrow('重新输入密钥')
+    await expect(store.save({ ...second, model: 'private-fixture-credential' })).rejects.toThrow(
+      '密钥字段'
     )
-    expect(() => store.save({ ...second, model: 'private-fixture-credential' })).toThrow('密钥字段')
-    store.remove(second)
-    expect(store.list()).toEqual([])
-    expect(() => store.resolve(second)).toThrow('已删除')
+    const concurrent = await Promise.allSettled([
+      store.save({ ...second, name: 'One editor' }),
+      store.save({ ...second, name: 'Another editor' })
+    ])
+    expect(concurrent.map((result) => result.status).sort()).toEqual(['fulfilled', 'rejected'])
+    const [latest] = await store.list()
+    expect(['One editor', 'Another editor']).toContain(latest.name)
+    await store.remove(latest)
+    expect(await store.list()).toEqual([])
+    await expect(store.resolve(second)).rejects.toThrow('已删除')
   } finally {
-    db.close()
+    await fixture.close()
   }
 })
 
 test('API batches freeze their source, persist bytes, and deduplicate a repeated submission', async () => {
   encryptedStore()
-  const db = new SyncDatabase(':memory:')
+  const fixture = await createToolDatabaseFixture(`${IMAGE_STUDIO_SCHEMA};${IMAGE_API_SCHEMA}`)
+  const { db } = fixture
   try {
     const apis = new ImageApiStore(db, () => {
       throw new Error('not used')
     })
-    const profile = apis.save({ ...fields, key: 'private-fixture-credential' })
+    const profile = await apis.save({ ...fields, key: 'private-fixture-credential' })
     const receipts = new ImageStudioStore(db)
     const requests: string[] = []
     const studio = new ImageStudio(receipts, '', {
@@ -88,8 +99,8 @@ test('API batches freeze their source, persist bytes, and deduplicate a repeated
       run: async () => {
         throw new Error('not used')
       },
-      resolveApi: (ref) => {
-        const config = apis.resolve(ref)
+      resolveApi: async (ref) => {
+        const config = await apis.resolve(ref)
         return {
           name: `${config.name} · ${config.model}`,
           run: (prompt, signal) =>
@@ -102,7 +113,7 @@ test('API batches freeze their source, persist bytes, and deduplicate a repeated
                   n: 1
                 })
                 if (requests.length === 1) {
-                  apis.save({
+                  await apis.save({
                     ...profile,
                     baseUrl: 'https://edited.example.test/v1',
                     key: 'different-fixture-key'
@@ -132,25 +143,28 @@ test('API batches freeze their source, persist bytes, and deduplicate a repeated
       apiProfile: { id: profile.id, revision: profile.revision },
       rotateOnQuota: false
     }
-    studio.start(input)
-    await vi.waitFor(() => expect(receipts.get(input.id)?.state).toBe('completed'))
+    await studio.start(input)
+    await vi.waitFor(async () => expect((await receipts.get(input.id))?.state).toBe('completed'))
     expect(requests).toEqual([
       'https://images.example.test/v1/images/generations',
       'https://images.example.test/v1/images/generations'
     ])
-    expect(studio.start(input).images).toHaveLength(2)
+    expect((await studio.start(input)).images).toHaveLength(2)
     expect(requests).toHaveLength(2)
-    expect(() => studio.start({ ...input, count: 3 })).toThrow('其他生图要求')
+    await expect(studio.start({ ...input, count: 3 })).rejects.toThrow('其他生图要求')
     expect(() => imageStudioStartInput.parse({ ...input, accountIds: ['account'] })).toThrow()
-    const image = receipts.get(input.id)!.images[0]
-    expect(receipts.file(input.id, image.id, image.sha256).bytes.byteLength).toBe(image.bytes)
+    const image = (await receipts.get(input.id))!.images[0]
+    expect((await receipts.file(input.id, image.id, image.sha256)).bytes.byteLength).toBe(
+      image.bytes
+    )
   } finally {
-    db.close()
+    await fixture.close()
   }
 })
 
-test('CC Switch references never copy keys and refuse a changed endpoint identity', () => {
-  const db = new SyncDatabase(':memory:')
+test('CC Switch references never copy keys and refuse a changed endpoint identity', async () => {
+  const fixture = await createToolDatabaseFixture(`${IMAGE_STUDIO_SCHEMA};${IMAGE_API_SCHEMA}`)
+  const { db, inspection } = fixture
   let identity = 'before'
   const credential = {
     kind: 'cc-switch' as const,
@@ -173,12 +187,14 @@ test('CC Switch references never copy keys and refuse a changed endpoint identit
       endpointIdentity: identity,
       reasoningLevels: []
     }))
-    const profile = store.save({ ...fields, baseUrl: '', credential })
-    expect(db.prepare('SELECT sealed_key FROM image_api_profiles').get()?.sealed_key).toBeNull()
-    expect(store.resolve(profile).key).toBe('ccs-fixture-key')
+    const profile = await store.save({ ...fields, baseUrl: '', credential })
+    expect(
+      inspection.prepare('SELECT sealed_key FROM image_api_profiles').get()?.sealed_key
+    ).toBeNull()
+    expect((await store.resolve(profile)).key).toBe('ccs-fixture-key')
     identity = 'after'
-    expect(() => store.resolve(profile)).toThrow('接口已变更')
+    await expect(store.resolve(profile)).rejects.toThrow('接口已变更')
   } finally {
-    db.close()
+    await fixture.close()
   }
 })

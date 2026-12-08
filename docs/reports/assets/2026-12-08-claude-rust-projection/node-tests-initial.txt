@@ -1,0 +1,44 @@
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |node-shared| src/main/claude-usage/claude-rust-records.test.ts (3 tests | 1 failed) 316ms
+   × Rust file projections match frozen production output across raw records and incremental corrections 217ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node-shared| src/main/claude-usage/claude-rust-records.test.ts > Rust file projections match frozen production output across raw records and incremental corrections
+AssertionError: resumed-corrections-and-stable-order: expected { sessions: [ { …(16) }, …(2) ], …(5) } to deeply equal { sessions: [ { …(16) }, …(2) ], …(5) }
+
+- Expected
++ Received
+
+@@ -178,11 +178,11 @@
+      {
+        "cacheReadTokens": 0,
+        "cacheWrite1hTokens": 20,
+        "cacheWriteTokens": 40,
+        "day": "2026-12-07",
+-       "inputTokens": 220000.59999999998,
++       "inputTokens": 220000.6,
+        "longContext": {
+          "cacheReadTokens": 0,
+          "cacheWrite1hTokens": 5,
+          "cacheWriteTokens": 10,
+          "inputTokens": 220000,
+
+ ❯ src/main/claude-usage/claude-rust-records.test.ts:72:11
+     70|           },
+     71|           fixture.name
+     72|         ).toEqual(fixture.expected[index])
+       |           ^
+     73|         if (state) expect(hasClaudeUsageResumeProjection(previous)).to…
+     74|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 8 passed (9)
+   Start at  15:28:06
+   Duration  964ms (transform 50%, tests 30%, import 13%, setup 6%, worker 2%)
+

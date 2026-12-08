@@ -1,5 +1,4 @@
-import { existsSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { access, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { resolveClaudeGlobalConfigFile } from './claude-folder-trust-file'
 import { isRecord } from '../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
@@ -10,12 +9,16 @@ export async function readClaudeGlobalConfig(
   platform: NodeJS.Platform = process.platform
 ): Promise<Record<string, unknown> | null> {
   const style = platform === 'win32' ? 'win32' : 'posix'
-  const configFile = resolveClaudeGlobalConfigFile({
+  const location = {
     env,
     homeDir: (style === 'win32' ? env.USERPROFILE : env.HOME) || homedir(),
-    style,
-    exists: existsSync
-  })
+    style
+  } as const
+  const legacyFile = resolveClaudeGlobalConfigFile({ ...location, exists: () => true })
+  const configFile = await access(legacyFile).then(
+    () => legacyFile,
+    () => resolveClaudeGlobalConfigFile({ ...location, exists: () => false })
+  )
   try {
     const parsed: unknown = JSON.parse(await readFile(configFile, 'utf8'))
     return isRecord(parsed) ? parsed : null

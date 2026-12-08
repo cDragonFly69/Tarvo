@@ -1,0 +1,7 @@
+{
+  "markerOwnershipBackToBaseline": true,
+  "configCoreOnlyOffMain": true,
+  "asyncEntryHasNoBlockingHelpers": true,
+  "usageSpawnNoBlockingFs": true,
+  "usageSpawnNoBlockingHelpers": true
+}

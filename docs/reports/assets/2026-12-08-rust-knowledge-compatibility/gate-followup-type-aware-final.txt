@@ -1,0 +1,7 @@
+{ "diagnostics": [],
+              "number_of_files": 7,
+              "number_of_rules": 9,
+              "threads_count": 14,
+              "start_time": 0.683686917
+            }
+            

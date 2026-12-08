@@ -1,0 +1,38 @@
+[
+  {
+    "ruleId": "test-no-wall-clock",
+    "file": "src/main/antigravity-usage/store.test.ts",
+    "range": {
+      "byteOffset": {
+        "start": 1550,
+        "end": 1560
+      },
+      "start": {
+        "line": 28,
+        "column": 64
+      },
+      "end": {
+        "line": 28,
+        "column": 74
+      }
+    }
+  },
+  {
+    "ruleId": "test-no-wall-clock",
+    "file": "src/main/antigravity-usage/store.test.ts",
+    "range": {
+      "byteOffset": {
+        "start": 4559,
+        "end": 4569
+      },
+      "start": {
+        "line": 134,
+        "column": 21
+      },
+      "end": {
+        "line": 134,
+        "column": 31
+      }
+    }
+  }
+]

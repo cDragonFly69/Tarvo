@@ -47,7 +47,7 @@ export async function removeRegisteredLocalWorktree(
   hasLocalWorktreeGitOptions: boolean,
   deleteBranch: boolean
 ): Promise<RemoveWorktreeResult> {
-  const linkedPaths = getWorktreeSharedLinkPaths(repo)
+  const linkedPaths = await getWorktreeSharedLinkPaths(repo)
   const {
     refreshed: refreshedRegisteredWorktree,
     guard,

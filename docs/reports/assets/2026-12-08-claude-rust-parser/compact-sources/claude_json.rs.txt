@@ -1,0 +1,147 @@
+use crate::{UsageError, codex_json::Key};
+use serde::{
+    Deserialize, Deserializer,
+    de::{DeserializeSeed, IgnoredAny, MapAccess, SeqAccess, Visitor},
+};
+use serde_json::value::RawValue;
+use std::fmt;
+
+#[derive(Default)]
+pub(crate) struct ClaudeObject<'a> {
+    fields: Vec<(&'static str, &'a RawValue)>,
+    nested: Option<Box<ClaudeObject<'a>>>,
+    invalid: bool,
+}
+
+#[derive(Clone, Copy)]
+enum Shape {
+    Record,
+    Message,
+    Usage,
+    Cache,
+}
+
+impl Shape {
+    fn fields(self) -> &'static [&'static str] {
+        match self {
+            Self::Record => &[
+                "type",
+                "sessionId",
+                "timestamp",
+                "cwd",
+                "gitBranch",
+                "requestId",
+                "uuid",
+            ],
+            Self::Message => &["id", "model"],
+            Self::Usage => &[
+                "input_tokens",
+                "output_tokens",
+                "cache_read_input_tokens",
+                "cache_creation_input_tokens",
+            ],
+            Self::Cache => &["ephemeral_1h_input_tokens"],
+        }
+    }
+    fn child(self) -> Option<(&'static str, Self)> {
+        match self {
+            Self::Record => Some(("message", Self::Message)),
+            Self::Message => Some(("usage", Self::Usage)),
+            Self::Usage => Some(("cache_creation", Self::Cache)),
+            Self::Cache => None,
+        }
+    }
+}
+
+impl<'de> DeserializeSeed<'de> for Shape {
+    type Value = ClaudeObject<'de>;
+    fn deserialize<D: Deserializer<'de>>(self, deserializer: D) -> Result<Self::Value, D::Error> {
+        deserializer.deserialize_any(self)
+    }
+}
+
+impl<'de> Visitor<'de> for Shape {
+    type Value = ClaudeObject<'de>;
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("a Claude source value")
+    }
+    fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<Self::Value, M::Error> {
+        let mut object = ClaudeObject {
+            fields: Vec::with_capacity(self.fields().len()),
+            ..Default::default()
+        };
+        while let Some(Key(key)) = map.next_key::<Key<'de>>()? {
+            if let Some((_, child)) = self.child().filter(|(field, _)| *field == key.as_ref()) {
+                object.nested = Some(Box::new(map.next_value_seed(child)?));
+            } else if let Some(field) = self.fields().iter().find(|field| **field == key.as_ref()) {
+                let value = map.next_value()?;
+                if let Some((_, previous)) = object.fields.iter_mut().find(|(key, _)| key == field)
+                {
+                    *previous = value;
+                } else {
+                    object.fields.push((field, value));
+                }
+            } else {
+                map.next_value::<IgnoredAny>()?;
+            }
+        }
+        Ok(object)
+    }
+    fn visit_unit<E>(self) -> Result<Self::Value, E> {
+        Ok(ClaudeObject::default())
+    }
+    fn visit_bool<E>(self, _: bool) -> Result<Self::Value, E> {
+        Ok(ClaudeObject::invalid())
+    }
+    fn visit_i64<E>(self, _: i64) -> Result<Self::Value, E> {
+        Ok(ClaudeObject::invalid())
+    }
+    fn visit_u64<E>(self, _: u64) -> Result<Self::Value, E> {
+        Ok(ClaudeObject::invalid())
+    }
+    fn visit_f64<E>(self, _: f64) -> Result<Self::Value, E> {
+        Ok(ClaudeObject::invalid())
+    }
+    fn visit_str<E>(self, _: &str) -> Result<Self::Value, E> {
+        Ok(ClaudeObject::invalid())
+    }
+    fn visit_seq<S: SeqAccess<'de>>(self, mut sequence: S) -> Result<Self::Value, S::Error> {
+        while sequence.next_element::<IgnoredAny>()?.is_some() {}
+        Ok(ClaudeObject::invalid())
+    }
+}
+
+impl<'de> Deserialize<'de> for ClaudeObject<'de> {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        Shape::Record.deserialize(deserializer)
+    }
+}
+
+impl<'a> ClaudeObject<'a> {
+    fn invalid() -> Self {
+        Self {
+            invalid: true,
+            ..Default::default()
+        }
+    }
+    pub(crate) fn get(&self, key: &str) -> Option<&&'a RawValue> {
+        self.fields
+            .iter()
+            .find(|(field, _)| *field == key)
+            .map(|(_, value)| value)
+    }
+    pub(crate) fn child(&self, field: &str) -> Result<&Self, UsageError> {
+        static EMPTY: ClaudeObject<'static> = ClaudeObject {
+            fields: Vec::new(),
+            nested: None,
+            invalid: false,
+        };
+        let child = self.nested.as_deref().unwrap_or(&EMPTY);
+        if child.invalid {
+            return Err(UsageError::InvalidEvent(format!(
+                "Claude {field} must be an object or null"
+            )));
+        }
+        Ok(child)
+    }
+}

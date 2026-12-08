@@ -1,0 +1,4 @@
+[rust-runtime] building tavro-rust (darwin-arm64)...
+   Compiling tavro-rust v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-cli)
+    Finished `release` profile [optimized] target(s) in 26.10s
+[rust-runtime] ready: /Users/dragonfly/codeproject/Tavro/native/tavro-rust/.build/darwin-arm64/tavro-rust

@@ -1,7 +1,6 @@
 import { yieldToEventLoop } from '../../shared/concurrency/event-loop-yield'
-import Database from '../sqlite/sync-database'
-import { openCodeUsageAggregation, type OpenCodeUsageMetric } from './opencode-usage-aggregation'
-import { aggregateUsageEventsWithRust } from '../usage/rollups/rust-usage-aggregation'
+import { openCodeUsageAggregation } from './opencode-usage-aggregation'
+import { readOpenCodeDatabaseWithRust } from './rust-opencode-database'
 import {
   createUsageWorktreeResolver,
   type UsageWorktreeResolver
@@ -11,15 +10,8 @@ import {
   getProcessedDatabaseInfo,
   listOpenCodeDatabases
 } from './opencode-database-discovery'
-import { parseOpenCodeUsageRow } from './opencode-usage-row-parsing'
-import { selectUsageRows } from './opencode-usage-row-queries'
-import { retainUsageEvent } from '../usage/reporting/range-query/usage-event-window'
-import {
-  attributeOpenCodeUsageEvent,
-  type OpenCodeUsageWorktreeRef
-} from './opencode-usage-worktree-attribution'
+import type { UsageScanWorktreeRef } from '../usage/provider-lifecycle/usage-provider-contract'
 import type {
-  OpenCodeUsageAttributedEvent,
   OpenCodeUsageDailyAggregate,
   OpenCodeUsagePersistedDatabase,
   OpenCodeUsageSession
@@ -36,113 +28,14 @@ export async function parseOpenCodeUsageDatabase(
   options: { claimSession?: (sessionId: string) => boolean } = {}
 ): Promise<OpenCodeUsagePersistedDatabase> {
   const processedDatabase = await getProcessedDatabaseInfo(dbPath)
-  const db = new Database(dbPath, { readonly: true, fileMustExist: true })
-  try {
-    db.pragma('query_only = ON')
-    const events: OpenCodeUsageAttributedEvent[] = []
-    const claimedBySessionId = new Map<string, boolean>()
-    let hasDeferredClaims = false
-    for (const row of selectUsageRows(db)) {
-      const parsed = parseOpenCodeUsageRow(row)
-      if (!parsed) {
-        continue
-      }
-      // Sibling backups duplicate sessions; count each from one owner.
-      let owned = claimedBySessionId.get(parsed.sessionId)
-      if (owned === undefined) {
-        owned = options.claimSession ? options.claimSession(parsed.sessionId) : true
-        claimedBySessionId.set(parsed.sessionId, owned)
-      }
-      if (!owned) {
-        hasDeferredClaims = true
-        continue
-      }
-      const attributed = await attributeOpenCodeUsageEvent(parsed, resolveWorktree)
-      if (attributed) {
-        events.push(attributed)
-      }
-    }
-    const projection = await aggregateUsageEventsWithRust<
-      OpenCodeUsageAttributedEvent,
-      OpenCodeUsageMetric
-    >('opencode', events)
-    if (events.some((event) => event.timePrecision === 'session')) {
-      const messageEvents: OpenCodeUsageAttributedEvent[] = []
-      for (const row of selectUsageRows(db, true)) {
-        const parsed = parseOpenCodeUsageRow(row)
-        if (!parsed) {
-          continue
-        }
-        let owned = claimedBySessionId.get(parsed.sessionId)
-        if (owned === undefined) {
-          owned = options.claimSession ? options.claimSession(parsed.sessionId) : true
-          claimedBySessionId.set(parsed.sessionId, owned)
-        }
-        if (!owned) {
-          hasDeferredClaims = true
-          continue
-        }
-        const attributed = await attributeOpenCodeUsageEvent(parsed, resolveWorktree)
-        if (attributed) {
-          messageEvents.push(attributed)
-        }
-      }
-      const messagesProjection = await aggregateUsageEventsWithRust<
-        OpenCodeUsageAttributedEvent,
-        OpenCodeUsageMetric
-      >('opencode', messageEvents)
-      const bySession = new Map(
-        messagesProjection.sessions.map((session) => [session.sessionId, session])
-      )
-      const totalSessionIds = new Set(projection.sessions.map((session) => session.sessionId))
-      for (const session of projection.sessions) {
-        if (!session.hourlyUnavailable) {
-          continue
-        }
-        const messages = bySession.get(session.sessionId)
-        session.usageEvents =
-          messages?.usageEvents?.filter((event) => retainUsageEvent(event.timestamp)) ?? []
-        session.hourlyUnavailable =
-          !messages ||
-          messages.totalTokens < session.totalTokens ||
-          messages.totalInputTokens < session.totalInputTokens ||
-          messages.totalCachedInputTokens < session.totalCachedInputTokens ||
-          (messages.cacheWriteInputTokens ?? 0) < (session.cacheWriteInputTokens ?? 0) ||
-          messages.totalOutputTokens < session.totalOutputTokens ||
-          messages.totalReasoningOutputTokens < session.totalReasoningOutputTokens
-      }
-      // Some generations write messages before committing session totals.
-      const additionalEvents = messageEvents.filter(
-        (event) => !totalSessionIds.has(event.sessionId)
-      )
-      const additional = await aggregateUsageEventsWithRust<
-        OpenCodeUsageAttributedEvent,
-        OpenCodeUsageMetric
-      >('opencode', additionalEvents)
-      projection.sessions.push(...additional.sessions)
-      const dailyByKey = new Map<string, OpenCodeUsageDailyAggregate>()
-      openCodeUsageAggregation.mergeDailyAggregates(dailyByKey, projection.dailyAggregates)
-      openCodeUsageAggregation.mergeDailyAggregates(dailyByKey, additional.dailyAggregates)
-      projection.dailyAggregates = openCodeUsageAggregation.sortDailyAggregates(dailyByKey)
-      projection.sessions.sort((left, right) =>
-        right.lastTimestamp.localeCompare(left.lastTimestamp)
-      )
-    }
-    return {
-      ...processedDatabase,
-      ...projection,
-      ownedSessionIds: [...claimedBySessionId.entries()]
-        .filter(([, owned]) => owned)
-        .map(([sessionId]) => sessionId),
-      hasDeferredClaims
-    }
-  } finally {
-    db.close()
+  return {
+    ...processedDatabase,
+    ...(await readOpenCodeDatabaseWithRust(dbPath, resolveWorktree, options.claimSession))
   }
 }
 
 export async function scanOpenCodeUsageDatabases(
-  worktrees: OpenCodeUsageWorktreeRef[],
+  worktrees: UsageScanWorktreeRef[],
   previousProcessedDatabases: OpenCodeUsagePersistedDatabase[],
   onFilesScanned?: (count: number) => void
 ): Promise<{

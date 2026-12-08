@@ -1,0 +1,64 @@
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+root = Path.cwd()
+assets = root / 'docs/reports/assets/2026-12-08-sqlite-off-main'
+script = r'''
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { writeFile } from 'node:fs/promises';
+const moduleAt = async relative => import(pathToFileURL(resolve(relative)));
+const base = 'config/scripts/static-analysis/';
+const { readEventLoopSources } = await moduleAt(base + 'process-boundaries/main-blocking-import-graph.mjs');
+const blocking = await moduleAt(base + 'ratchets/runtime-lifecycle/check-main-blocking-api-ratchet.mjs');
+const fs = await moduleAt(base + 'ratchets/runtime-lifecycle/check-main-sync-fs-ratchet.mjs');
+const helpers = await moduleAt(base + 'ratchets/runtime-lifecycle/check-main-blocking-helper-ratchet.mjs');
+const root = process.cwd();
+const sources = await readEventLoopSources(root);
+const sqlite = blocking.countBlockingApis(sources).get('sqlite');
+const files = [
+  'antigravity-usage/antigravity-database-reader.ts',
+  'antigravity-usage/journal-usage-scan.ts',
+  'antigravity-usage/store.ts',
+  'cc-switch/cc-switch-provider.ts',
+  'tavro-tools/image-studio/image-api-store.ts',
+  'tavro-tools/image-studio/image-studio-store.ts',
+  'tavro-tools/tavro-tool-db.ts',
+  'tavro-tools/translation/translation-store.ts',
+  'usage/scan-worker/usage-scan-worker-spawn.ts'
+].map(file => 'src/main/' + file);
+const proof = Object.fromEntries(files.map(file => [file, {
+  guarded: sources.has(file), sqlite: sqlite.get(file) ?? 0,
+  syncFs: sources.has(file) ? fs.countSyncFsCalls(file, sources.get(file)) : 0
+}]));
+await writeFile(resolve('docs/reports/assets/2026-12-08-sqlite-off-main/import-graph.json'), JSON.stringify(proof, null, 2) + '\n');
+const results = {};
+for (const [name, check] of [['main-blocking', blocking], ['main-sync-fs', fs], ['main-blocking-helper', helpers]]) {
+  console.log('\nCHECK ' + name);
+  results[name] = await check.main(root, undefined, sources);
+}
+await writeFile(resolve('docs/reports/assets/2026-12-08-sqlite-off-main/snapshot-checks.json'), JSON.stringify(results, null, 2) + '\n');
+process.exitCode = Object.values(results).some(code => code !== 0) ? 1 : 0;
+'''
+with tempfile.TemporaryDirectory(prefix='tavro-sqlite-index-', dir='/private/tmp') as tmp:
+    env = {**os.environ, 'GIT_INDEX_FILE': tmp + '/index',
+           'GIT_OBJECT_DIRECTORY': tmp + '/objects',
+           'GIT_ALTERNATE_OBJECT_DIRECTORIES': str(root / '.git/objects')}
+    Path(env['GIT_OBJECT_DIRECTORY']).mkdir()
+    for args in [['git', 'read-tree', 'HEAD'], ['git', 'add', '-A']]:
+        prepared = subprocess.run(args, env=env, capture_output=True, text=True)
+        if prepared.returncode:
+            (assets / 'snapshot-preparation-failed.txt').write_text(
+                'Command: ' + ' '.join(args) + '\n' + prepared.stdout + prepared.stderr)
+            print(prepared.stdout + prepared.stderr)
+            raise SystemExit(prepared.returncode)
+    result = subprocess.run(['timeout', '900', 'node', '--input-type=module', '-e', script],
+                            env=env, capture_output=True, text=True)
+    (assets / 'snapshot-checks.txt').write_text(
+        'Complete working tree in temporary Git index/object directory; real index untouched.\n'
+        + result.stdout + result.stderr)
+    print(result.stdout + result.stderr)
+    raise SystemExit(result.returncode)

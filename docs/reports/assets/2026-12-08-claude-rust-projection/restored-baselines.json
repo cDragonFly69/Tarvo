@@ -1,0 +1,30 @@
+{
+  "native/tavro-rust/crates/tavro-cli/src/main.rs": {
+    "sha256": "60a489e54c404ca9ec5f25733b6a57c8daa6426fad87a5485a3da93448ccee15",
+    "basis": "reconstructed from verified 2.5a patch and exact Git base"
+  },
+  "native/tavro-rust/crates/tavro-usage/src/lib.rs": {
+    "sha256": "74cbbfe067243ab43042c18581687babc6fe82f7dfb78bfc496cc1481b546f0d",
+    "basis": "reconstructed from verified 2.5a patch and exact Git base"
+  },
+  "native/tavro-rust/crates/tavro-usage/src/claude_record.rs": {
+    "sha256": "50950603a5043b98f1cf6de5ca88035ff5b90b04b91a13da3284d05b539cbd77",
+    "basis": "reconstructed from verified 2.5a patch and exact Git base"
+  },
+  "src/main/claude-usage/claude-rust-records.test.ts": {
+    "sha256": "b39f02fd661b0b637a6c35635dc1c40598a634091593d5f96c53927470cc2ed3",
+    "basis": "reconstructed from verified 2.5a patch and exact Git base"
+  },
+  "native/tavro-rust/crates/tavro-usage/Cargo.toml": {
+    "sha256": "1ee425e4b4fb3340203b2a4ff3d4ba7e2f1ed1036dd59cbfe168235188aa7006",
+    "basis": "reconstructed single visibility/feature change, SHA-256 verified against 2.5a final source"
+  },
+  "native/tavro-rust/crates/tavro-usage/src/aggregation.rs": {
+    "sha256": "c6bdcf02894f1cd55b6228ddd4807d7c2ef2325d10f0d902a9f44c245aee154a",
+    "basis": "reconstructed single visibility/feature change, SHA-256 verified against 2.5a final source"
+  },
+  "src/main/claude-usage/scanner.ts": {
+    "sha256": "43ec1022381efb0afeba8e2dae5e5ebd1e0e662b1c095003831feb203437828e",
+    "basis": "Git HEAD; scanner.ts was clean in initial working-tree inventory"
+  }
+}

@@ -1,0 +1,8 @@
+$ pnpm run build:packages && node config/scripts/cli-build/build-cli.mjs && pnpm run prepare:cli-output
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs
+✓ No type errors in 5,140 files [610.27ms]
+$ node config/scripts/cli-build/verify-cli-bin.mjs --fix-executable --fix-package-json && node config/scripts/development/setup/install-dev-cli.mjs
+[cli-bin] verified out/cli/index.js (14100 bytes)
+ln: /usr/local/bin/tavro-dev: Operation not permitted
+[tavro-dev] Could not create /usr/local/bin/tavro-dev (permission denied). Run once with:
+  sudo ln -s /Users/dragonfly/codeproject/Tavro/config/scripts/development/launch/tavro-dev.mjs /usr/local/bin/tavro-dev

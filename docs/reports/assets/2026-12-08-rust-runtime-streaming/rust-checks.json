@@ -1,0 +1,32 @@
+[
+  {
+    "step": "rust-compile-tests",
+    "exitCode": 0,
+    "seconds": 1.59,
+    "timeoutSeconds": 900,
+    "args": ["test", "--workspace", "--locked", "--offline", "--no-run"]
+  },
+  {
+    "step": "rust-tests",
+    "exitCode": 0,
+    "seconds": 1.509,
+    "timeoutSeconds": 60,
+    "args": ["test", "--workspace", "--locked", "--offline"]
+  },
+  {
+    "step": "rust-clippy",
+    "exitCode": 0,
+    "seconds": 5.338,
+    "timeoutSeconds": 900,
+    "args": [
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--locked",
+      "--offline",
+      "--",
+      "-D",
+      "warnings"
+    ]
+  }
+]

@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict'
+import { mkdtemp, mkdir, writeFile, readFile, chmod, stat, rm, access } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { createRequire } from 'node:module'
+import { build } from 'esbuild'
+
+const root = process.cwd()
+const evidence = path.join(root, 'docs/reports/assets/2026-12-08-rust-gate-repair')
+const require = createRequire(path.join(root, 'package.json'))
+const directory = await mkdtemp(path.join(tmpdir(), 'tavro-async-launch-'))
+const results = { workBuddyComparisons: 0, settingsChecks: [], guestCommandChecks: [] }
+
+async function loadModule(sourcePath, original = false) {
+  const source = await readFile(original
+    ? path.join(evidence, 'additional-baseline-sources', `${sourcePath}.txt`)
+    : path.join(root, sourcePath), 'utf8')
+  const built = await build({
+    stdin: { contents: source, loader: 'ts', resolveDir: path.dirname(path.join(root, sourcePath)) },
+    bundle: true, platform: 'node', format: 'cjs', packages: 'external', write: false,
+    logLevel: 'silent'
+  })
+  const module = { exports: {} }
+  new Function('require', 'module', 'exports', '__dirname', '__filename', built.outputFiles[0].text)(
+    require, module, module.exports, root, path.join(root, 'async-launch-smoke.cjs')
+  )
+  return module.exports
+}
+
+function launchWithoutRandomPassword(launch) {
+  assert.match(launch.env.CODEBUDDY_GATEWAY_PASSWORD, /^[A-Za-z0-9_-]{43}$/)
+  return { ...launch, env: { ...launch.env, CODEBUDDY_GATEWAY_PASSWORD: '<generated>' } }
+}
+
+try {
+  const previous = await loadModule('src/main/workbuddy/workbuddy-launch.ts', true)
+  const current = await loadModule('src/main/workbuddy/workbuddy-launch.ts')
+  for (const platform of ['darwin', 'linux']) {
+    const application = path.join(directory, platform, 'WorkBuddy.app')
+    const executable = platform === 'darwin'
+      ? path.join(application, 'Contents/MacOS/Electron') : path.join(application, 'workbuddy')
+    const cliRoot = path.join(application, platform === 'darwin' ? 'Contents/Resources' : 'resources', 'app.asar.unpacked/cli')
+    await Promise.all([mkdir(path.dirname(executable), { recursive: true }), mkdir(path.join(cliRoot, 'bin'), { recursive: true }), mkdir(path.join(cliRoot, 'dist'), { recursive: true })])
+    await writeFile(executable, '#!/bin/sh\nexit 0\n'); await chmod(executable, 0o700)
+    await writeFile(path.join(cliRoot, 'bin/codebuddy'), '# synthetic CLI\n')
+    await writeFile(path.join(cliRoot, 'product.json'), JSON.stringify({ productName: 'WorkBuddy AI', dataFolderName: '.workbuddy-ai' }))
+    await writeFile(path.join(cliRoot, 'package.json'), JSON.stringify({ version: '1.2.3', publishConfig: { customPackage: { version: '1.2.4-fixture' } } }))
+    const input = { env: { HOME: directory, WORKBUDDY_APP_PATH: application }, platform, homePath: directory }
+    for (const bundle of ['codebuddy.js', 'codebuddy-headless.js', 'codebuddy-lite-wb.mjs']) {
+      const bundlePath = path.join(cliRoot, 'dist', bundle)
+      await writeFile(bundlePath, '// synthetic bundle\n')
+      assert.deepEqual(await current.findWorkBuddyInstallation(input), previous.findWorkBuddyInstallation(input))
+      assert.deepEqual(launchWithoutRandomPassword(await current.resolveWorkBuddyLaunch(input)), launchWithoutRandomPassword(previous.resolveWorkBuddyLaunch(input)))
+      results.workBuddyComparisons += 2
+      await rm(bundlePath)
+    }
+    for (const implementation of [previous, current]) {
+      await assert.rejects(async () => implementation.resolveWorkBuddyLaunch(input), /no runnable CLI bundle/)
+    }
+    results.workBuddyComparisons++
+    await writeFile(path.join(cliRoot, 'product.json'), JSON.stringify({ productName: 'Untrusted', dataFolderName: '../outside' }))
+    for (const implementation of [previous, current]) {
+      await assert.rejects(async () => implementation.resolveWorkBuddyLaunch(input), /unsupported product/)
+    }
+    results.workBuddyComparisons++
+  }
+
+  const settings = await loadModule('src/main/cc-switch/cc-switch-claude-settings.ts')
+  const inputPath = path.join(directory, 'launch-settings.json')
+  const original = { permissions: { allow: ['Read'] }, env: { HTTPS_PROXY: 'http://127.0.0.1:9100', ANTHROPIC_API_KEY: 'old-fixture' } }
+  await writeFile(inputPath, JSON.stringify(original))
+  const scoped = await settings.createCcSwitchClaudeSettings({
+    env: { ANTHROPIC_API_KEY: 'new-fixture', ANTHROPIC_MODEL: 'fixture-model' },
+    cwd: directory, settings: inputPath, official: false
+  })
+  try {
+    const actual = JSON.parse(await readFile(scoped.path, 'utf8'))
+    assert.deepEqual(actual.permissions, original.permissions)
+    assert.equal(actual.env.ANTHROPIC_API_KEY, 'new-fixture')
+    assert.equal(actual.env.HTTPS_PROXY, original.env.HTTPS_PROXY)
+    assert.equal(actual.forceLoginMethod, 'console')
+    assert.equal(actual.apiKeyHelper, '')
+    assert.equal(actual.model, 'fixture-model')
+    assert.deepEqual(JSON.parse(await readFile(inputPath, 'utf8')), original)
+    if (process.platform !== 'win32') {
+      assert.equal((await stat(scoped.path)).mode & 0o777, 0o600)
+      assert.equal((await stat(path.dirname(scoped.path))).mode & 0o777, 0o700)
+    }
+    results.settingsChecks.push('route overrides preserve permissions and unrelated environment', 'input file unchanged', 'private file and directory modes')
+  } finally {
+    await scoped.dispose()
+  }
+  await assert.rejects(access(path.dirname(scoped.path)), { code: 'ENOENT' })
+  await scoped.dispose()
+  results.settingsChecks.push('awaited and repeatable disposal')
+  await assert.rejects(settings.createCcSwitchClaudeSettings({ env: {}, cwd: directory, settings: inputPath, args: ['--settings', inputPath], official: true }), /Multiple Claude/)
+  const oversized = path.join(directory, 'oversized-settings.json')
+  await writeFile(oversized, ' '.repeat(1024 * 1024 + 1))
+  await assert.rejects(settings.createCcSwitchClaudeSettings({ env: {}, cwd: directory, settings: oversized, official: true }), /could not be checked/)
+  results.settingsChecks.push('ambiguous overrides rejected', 'oversized settings rejected')
+
+  const commands = await loadModule('src/main/wsl/filesystem/wsl-guest-windows-drive-path.ts')
+  const nativeBin = path.join(directory, 'native/bin')
+  const windowsBin = path.join(directory, 'windows/bin')
+  const nativeProgram = path.join(nativeBin, 'tavro-command-fixture')
+  const windowsProgram = path.join(windowsBin, 'tavro-command-fixture')
+  for (const program of [nativeProgram, windowsProgram]) {
+    await mkdir(path.dirname(program), { recursive: true })
+    await writeFile(program, '#!/bin/sh\nexit 0\n'); await chmod(program, 0o700)
+  }
+  const mounts = [path.join(directory, 'windows')]
+  const lookup = (pathEnv, command = 'tavro-command-fixture') => commands.resolveGuestNativeProgramAsync(command, { pathEnv, homePath: directory, platform: 'linux' }, undefined, mounts)
+  assert.equal(await lookup([windowsBin, nativeBin].join(':')), nativeProgram)
+  assert.equal(await lookup(windowsBin), null)
+  assert.equal(await lookup(nativeBin), nativeProgram)
+  assert.equal(await lookup(nativeBin, 'tavro-missing-fixture'), 'tavro-missing-fixture')
+  results.guestCommandChecks.push('native command wins over Windows mount', 'Windows-only command refused', 'native-only command preserved', 'absent command preserved for explicit launch error')
+  const login = await loadModule('src/main/codex-accounts/login/codex-login-session.ts')
+  const originalPath = process.env.PATH
+  process.env.PATH = nativeBin
+  let cancel
+  let spawned = false
+  try {
+    await writeFile(path.join(nativeBin, 'codex'), '#!/bin/sh\nexit 0\n')
+    await chmod(path.join(nativeBin, 'codex'), 0o700)
+    const pending = login.runCodexLoginSession(directory, {
+      wslCommand: 'unused', setCancel: (callback) => { cancel = callback },
+      spawn: () => { spawned = true; throw new Error('Cancelled login must not spawn') },
+      killProcessTree: () => { throw new Error('No process was started') },
+      onAuthUrl: () => { throw new Error('Cancelled login must not open a browser') }
+    })
+    assert.equal(cancel(), true)
+    await assert.rejects(pending, /cancelled/i)
+    assert.equal(spawned, false)
+    results.guestCommandChecks.push('cancellation during async login preparation prevents spawn')
+  } finally {
+    if (originalPath === undefined) delete process.env.PATH
+    else process.env.PATH = originalPath
+  }
+  await writeFile(path.join(evidence, 'async-launch-results.json'), JSON.stringify(results, null, 2) + '\n')
+  console.log(JSON.stringify(results, null, 2))
+} finally {
+  await rm(directory, { recursive: true, force: true })
+}

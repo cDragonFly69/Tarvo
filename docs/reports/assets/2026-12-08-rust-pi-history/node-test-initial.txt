@@ -1,0 +1,20 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/native-chat/agent-session-journal/history-import/journal-pi-history.test.ts src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts src/main/usage/rollups/rust-usage-lifecycle.test.ts --maxWorkers=2
+(node:6001) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[rust-runtime] building tavro-rust (darwin-arm64)...
+   Compiling tavro-history v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-history)
+   Compiling tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+   Compiling tavro-usage v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-usage)
+   Compiling tavro-rust v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-cli)
+    Finished `release` profile [optimized] target(s) in 30.29s
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+   Start at  16:14:17
+   Duration  966ms (tests 66%, transform 18%, import 7%, setup 6%, worker 2%)
+

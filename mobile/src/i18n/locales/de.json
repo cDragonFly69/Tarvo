@@ -3524,10 +3524,8 @@
     "aboutScreen": {
       "openLinkFailed": "Der Link konnte nicht geöffnet werden. Erneut versuchen.",
       "socialProfile": "Ursprungsprojekt auf X",
-      "sourceCode": "Quellcode des Ursprungsprojekts",
       "tagline": "Open-Source-Agenten-IDE für 100-mal produktivere Entwickler",
-      "title": "Über Tavro",
-      "website": "Website des Ursprungsprojekts"
+      "title": "Über Tavro"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "Prüfung fehlgeschlagen",
@@ -5206,7 +5204,6 @@
     }
   },
   "bots": {
-    "section": {},
     "link": {
       "pairTitle": "Computer koppeln",
       "pairRequired": "Kopple dieses Telefon mit einem Computer, um diesen Link zu öffnen, und öffne den Link dann erneut.",

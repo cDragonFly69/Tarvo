@@ -1,0 +1,10 @@
+file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs:302
+  throw new Error(failure)
+        ^
+
+Error: AssertionError [ERR_ASSERTION]: Missing expected exception.
+    at file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs:172:10
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs:302:9
+
+Node.js v24.22.3

@@ -1,0 +1,94 @@
+import type {
+  ClaudeUsageAttributedTurn,
+  ClaudeUsageDailyAggregate,
+  ClaudeUsageSession,
+  ClaudeUsageTokenTotals
+} from './types'
+
+export function claudeTokenFrame(v: ClaudeUsageTokenTotals): number[] {
+  return [
+    v.inputTokens,
+    v.outputTokens,
+    v.cacheReadTokens,
+    v.cacheWriteTokens,
+    v.cacheWrite1hTokens
+  ]
+}
+
+export function claudeSessionFrame(v: ClaudeUsageSession): object {
+  return {
+    session: [
+      v.sessionId,
+      v.firstTimestamp,
+      v.lastTimestamp,
+      v.model,
+      v.lastCwd,
+      v.lastGitBranch,
+      v.primaryWorktreeId,
+      v.primaryRepoId,
+      v.turnCount,
+      [
+        v.totalInputTokens,
+        v.totalOutputTokens,
+        v.totalCacheReadTokens,
+        v.totalCacheWriteTokens,
+        v.totalCacheWrite1hTokens
+      ],
+      v.locationBreakdown.map((l) => [
+        l.locationKey,
+        l.projectLabel,
+        l.repoId,
+        l.worktreeId,
+        l.turnCount,
+        claudeTokenFrame(l),
+        l.longContext ? claudeTokenFrame(l.longContext) : null
+      ])
+    ]
+  }
+}
+
+export function claudeDailyFrame(v: ClaudeUsageDailyAggregate): object {
+  return {
+    daily: [
+      v.day,
+      v.model,
+      v.projectKey,
+      v.projectLabel,
+      v.repoId,
+      v.worktreeId,
+      v.turnCount,
+      v.zeroCacheReadTurnCount,
+      claudeTokenFrame(v),
+      v.longContext ? claudeTokenFrame(v.longContext) : null
+    ]
+  }
+}
+
+export function claudeTurnFrame(
+  v: ClaudeUsageAttributedTurn,
+  threshold: number | null,
+  day: string,
+  hour: string | null
+): object {
+  return {
+    turn: [
+      [
+        v.sessionId,
+        v.timestamp,
+        v.model,
+        v.cwd,
+        v.gitBranch,
+        v.dedupeKey ?? null,
+        v.day,
+        v.projectKey,
+        v.projectLabel,
+        v.repoId,
+        v.worktreeId,
+        claudeTokenFrame(v)
+      ],
+      threshold,
+      day === v.day ? null : day,
+      hour
+    ]
+  }
+}

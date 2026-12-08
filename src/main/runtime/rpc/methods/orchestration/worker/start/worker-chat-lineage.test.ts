@@ -5,6 +5,10 @@ import {
   decideWorkerStartMode,
   downgradeWorkerStartModeForHost
 } from '../../structured-workers/orchestration-worker-start-mode'
+import {
+  isTuiAgent,
+  TUI_AGENT_CONFIG
+} from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { BotItemsStore } from '../../../../../../bots/bot-items-store'
 import {
   lineageModeForResolvedAgent,
@@ -23,7 +27,9 @@ describe('a chat-lineage worker start', () => {
       expect(decideWorkerStartMode({ params: { agent }, settings, chatLineage: true }).mode).toBe(
         'structured'
       )
-      expect(decideWorkerStartMode({ params: { agent }, settings }).mode).toBe('terminal')
+      expect(decideWorkerStartMode({ params: { agent }, settings }).mode).toBe(
+        isTuiAgent(agent) && TUI_AGENT_CONFIG[agent].chatOnly ? 'structured' : 'terminal'
+      )
     }
   })
 

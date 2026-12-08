@@ -13,7 +13,7 @@ import {
   resolveTavroManagedCodexHomePath,
   syncSystemCodexResourcesIntoManagedHome
 } from '../../../codex/configuration/homes/codex-home-paths'
-import { syncSystemConfigIntoManagedCodexHome } from '../../../codex/configuration/settings/codex-config-mirror'
+import { syncSystemConfigIntoManagedCodexHomeOffMain } from '../../../codex/configuration/settings/codex-config-mirror-off-main'
 import { syncWslCodexConfigInDistro } from '../../../codex/configuration/settings/wsl-codex-config-sync'
 import { codexHookService } from '../../../codex/hooks/installation/hook-service'
 import { normalizeCodexRuntimeSelection } from '../../account-management/runtime-selection'
@@ -122,12 +122,12 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
     )
   }
 
-  reconcileLegacySharedHomeForRetainedPanes(): void {
+  async reconcileLegacySharedHomeForRetainedPanes(): Promise<void> {
     if (!this.isHostSystemDefaultRealHomeSelected() || !hasRecordedLegacySharedCodexPane()) {
       return
     }
     this.syncLegacySharedSystemDefaultAuthForRetainedPanes()
-    syncLegacySharedCodexConfigForRetainedPanes()
+    await syncLegacySharedCodexConfigForRetainedPanes()
   }
 
   // A null system baseline allows one mirror-login import; recording the baseline ends eligibility.
@@ -241,10 +241,10 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
   }
 
   // A skipped poll needs a distinct result: null routes the fetcher to system default (#STA-4422).
-  prepareForRateLimitFetch(
+  async prepareForRateLimitFetch(
     target?: CodexAccountSelectionTarget,
     pinnedWslDistro?: string
-  ): CodexRateLimitHomeResolution {
+  ): Promise<CodexRateLimitHomeResolution> {
     if (target?.runtime === 'wsl') {
       return this.getPreparedWslRateLimitHome(target, pinnedWslDistro)
     }
@@ -272,7 +272,11 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
       // Pin the native home so nested Tavro cannot inherit a managed-home OAuth conflict (#5370).
       return { kind: 'ready', codexHomePath: getSystemCodexHomePath() }
     }
-    this.syncMirrorForReadOnlyAppServer()
+    const expectedAccountId = normalizeCodexRuntimeSelection(this.store.getSettings()).host
+    await this.syncMirrorForReadOnlyAppServer()
+    if (normalizeCodexRuntimeSelection(this.store.getSettings()).host !== expectedAccountId) {
+      return { kind: 'skip' }
+    }
     return { kind: 'ready', codexHomePath: this.getRuntimeHomePath() }
   }
 
@@ -292,13 +296,13 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
     syncSystemCodexResourcesIntoManagedHome()
     // Launch preparation already mirrored these exact files; repeating it costs a full TOML merge.
     if (!(await codexHookService.isConfigPreparationCurrent(mirrorHome))) {
-      syncSystemConfigIntoManagedCodexHome()
+      await syncSystemConfigIntoManagedCodexHomeOffMain()
     }
   }
 
-  private syncMirrorForReadOnlyAppServer(launchEnv?: NodeJS.ProcessEnv): void {
+  private async syncMirrorForReadOnlyAppServer(launchEnv?: NodeJS.ProcessEnv): Promise<void> {
     this.syncForCurrentSelection(undefined, launchEnv)
     syncSystemCodexResourcesIntoManagedHome()
-    syncSystemConfigIntoManagedCodexHome()
+    await syncSystemConfigIntoManagedCodexHomeOffMain()
   }
 }

@@ -327,6 +327,6 @@ export async function buildPtyHostEnv(
   if (!opts.isWsl) {
     ensureOpenCodeStartupPromptForLaunch(baseEnv)
   }
-  applyPtyManagedNetworkEnv(baseEnv, opts, launchCommandHint)
+  await applyPtyManagedNetworkEnv(baseEnv, opts, launchCommandHint)
   return withAgentSystemProxyEnvironment(opts.launchAgent, baseEnv, { command: launchCommandHint })
 }

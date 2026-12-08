@@ -69,8 +69,12 @@ export function EffortSlider({
   }
   if (locked && preview !== null) {
     setPreview(null)
-    latestPreview.current = null
   }
+  useEffect(() => {
+    if (locked) {
+      latestPreview.current = null
+    }
+  }, [locked])
   useEffect(() => {
     if (!pendingCommit) {
       return

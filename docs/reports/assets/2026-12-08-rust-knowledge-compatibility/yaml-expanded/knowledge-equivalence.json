@@ -1,0 +1,312 @@
+{
+  "passed": true,
+  "baselineRef": "972794430564d141f0a714001d9f06db35613d0b",
+  "sourceHashes": {
+    "src/shared/schema/lazy-zod-schema.ts": "b03bc6eb5de8715e098b144f2ce8c213a684eaf88afb3756d1ce031b75dd932a",
+    "src/shared/tavro-tools/knowledge-contract.ts": "6db0c94bb6013bb6c47a1dc9197ccbc55edfc3f7895828a36f65a8b610c09cbe",
+    "src/shared/observability/credential-assignment-redaction.ts": "bd1d893a6c7a6bac146e514971a28b293b166711a6be35fabd2fc5cf66a5c3a2",
+    "src/shared/observability/redactor.ts": "494880c02aed99936f1db08f88a3143cbfcda05652edf6013b35312792668a26",
+    "src/main/tavro-tools/knowledge/knowledge-card.ts": "d3f36f40edfc69cce131ddd807743bcf542ea8728daa6aacfe0a9fcaff59eb81",
+    "src/main/tavro-tools/knowledge/knowledge-query.ts": "e40f3e864719f28474f0668d1cdd47953c53259a0e877e090707154e557372d4",
+    "src/main/tavro-tools/knowledge/knowledge-store.ts": "571d421d17e650b08d80f3f58d661739eecf8fc8b5a4503f055423ce64a2d480",
+    "src/main/sqlite/node-sqlite-reader-api.ts": "6c8c3f004884aae9ec00ff2368b6b7ba012b8560e0ec1b232e17afc85d243ba9",
+    "src/main/sqlite/sqlite-integer-reader.ts": "077368ae1b6d74ca2d668f445a9f096fad8706b78c6212436c4dc761397ca24f",
+    "src/main/diagnostics/main-sync-calls.ts": "efcc9bb53b9284130faf037311b04dcfa6ff0fef22afe0462d2129e8663510d9",
+    "src/main/sqlite/node-sqlite-statement.ts": "97ab5f6413c2a0019fd951c8bf5f6091a331cfc6637897a4cee148f439c7599b",
+    "src/main/sqlite/sync-database.ts": "6f026201a741cb19c687ef70f0cfd504771cf6f45fbef568d16bdeb6a9b70e80"
+  },
+  "runtimeSha256": "65e6c50953d985648d8abe62ff565c0ebe0e288bdaf21734a736b4cfe4bf1a65",
+  "checks": [
+    {
+      "operation": "search",
+      "query": "",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "知识",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "知识",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "知识",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "project",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "project",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "project",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "résumé",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "résumé",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "résumé",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "body project",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "body project",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "body project",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "not-present",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "not-present",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "not-present",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "　知识　",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "　知识　",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "　知识　",
+      "type": "project"
+    },
+    {
+      "operation": "read-source-history",
+      "id": "card-000"
+    },
+    {
+      "operation": "read-source-history",
+      "id": "card-032"
+    },
+    {
+      "operation": "read-source-history",
+      "id": "card-064"
+    },
+    {
+      "operation": "Rust write read by original TypeScript store"
+    },
+    {
+      "operation": "TypeScript write read by Rust with cache invalidation"
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "ordinary",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "BOM-CRLF",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "block-title",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "explicit-string",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "local-tag-string",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "local-tag-number",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "local-tag-sequence",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "local-tag-root",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "uri-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "nonspecific-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tagged-extension",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "decimal-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "exponent-revision",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "octal-revision",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "hex-revision",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-combining",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-title-500",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-title-501",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-title-limit",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-title-over-limit",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-before-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "nested-tags",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "signed-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tagged-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "string-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "duplicate-tagged-key",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-escape",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unknown-field",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "duplicate-key",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "alias",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "null-title",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "nonfinite-importance",
+      "accepted": false
+    }
+  ],
+  "failure": null,
+  "syntheticDataOnly": true,
+  "node": "v24.22.3",
+  "dependencies": {
+    "yaml": "2.9.1",
+    "zod": "4.6.7",
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,15 @@
+2026-12-08 automatic approval review records
+
+The first secure-launch retry and several earlier attempts were not executed:
+Rejected("The automatic permission approval review did not finish before its deadline. Do not assume the action is unsafe based on the timeout alone. You may retry once, or ask the user for guidance or explicit approval.")
+
+The next authorized secure-launch retry executed successfully: two files, 20 tests,
+exit 0. See secure-launch-async-retry.txt. No mock process identity was installed.
+
+The initial integrated-gate execution and its one retry received the same review
+timeout before command creation. No integrated-gate.txt was produced by those
+attempts. The safer sandbox execution did run; see integrated-gate-sandbox.txt and
+its candidate metadata. It retained the sandbox-related test failures and timeout.
+
+An approval timeout describes the review service outcome; it is not evidence that
+the requested local verification is unsafe, that it ran, or that its tests failed.

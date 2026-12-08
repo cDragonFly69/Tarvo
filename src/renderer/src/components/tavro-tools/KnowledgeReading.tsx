@@ -52,7 +52,7 @@ export function KnowledgeReading({
     }
     setError(null)
     setPending(true)
-    try {
+    return (async () => {
       const api = window.api.tavroTools
       if (!api) {
         throw new Error(
@@ -64,11 +64,13 @@ export function KnowledgeReading({
           ? await api.knowledgeSource(card.id, id)
           : await api.knowledgeRevision(card.id, id)
       setEntry({ id, text: typeof text === 'string' ? text : (text.after ?? text.before ?? '') })
-    } catch (cause) {
-      setError(displayToolError(cause))
-    } finally {
-      setPending(false)
-    }
+    })()
+      .catch((cause: unknown) => {
+        setError(displayToolError(cause))
+      })
+      .finally(() => {
+        setPending(false)
+      })
   }
   return (
     <article className="mx-auto w-full max-w-3xl space-y-6 px-5 py-6 @2xl:px-8">

@@ -1,0 +1,2 @@
+src/renderer/src/components/tavro-tools/ImageStudioResults.tsx:429:2: error eslint(max-lines): File has too many lines (409). help: Maximum allowed is 400.
+src/renderer/src/components/tavro-tools/ImageStudioPage.tsx:458:52: error eslint(max-lines): File has too many lines (434). help: Maximum allowed is 400.

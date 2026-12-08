@@ -9,11 +9,11 @@ import {
 import { isClaudeLaunchCommand } from './fresh-spawn-routing'
 import type { BuildPtyHostEnvOptions } from './types'
 
-export function applyPtyManagedNetworkEnv(
+export async function applyPtyManagedNetworkEnv(
   baseEnv: Record<string, string>,
   opts: BuildPtyHostEnvOptions,
   launchCommandHint: string | undefined
-): void {
+): Promise<void> {
   const launchesClaude =
     opts.launchAgent === 'claude' || (!opts.launchAgent && isClaudeLaunchCommand(launchCommandHint))
   delete baseEnv[MANAGED_CLAUDE_PROXY_ENV]
@@ -22,7 +22,7 @@ export function applyPtyManagedNetworkEnv(
       ? protectedProxyEndpoint('executor')
       : undefined
   const networkEnv = launchesClaude
-    ? managedClaudeEnvironment(baseEnv, {
+    ? await managedClaudeEnvironment(baseEnv, {
         cwd: opts.cwd,
         remote: opts.isWsl,
         terminalCommand: launchCommandHint,

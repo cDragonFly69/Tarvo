@@ -100,8 +100,10 @@ function antigravityTavroHomeCatalogFingerprints(): string[] {
 
 /** What agy's own login served: the model lists taken with it, the chats running on it, and the
  *  checks that vouched for it. The catalog of the HOME chats launch with goes once that is known. */
-function forgetAgyLogin(runtime: TavroRuntimeService): void {
-  noteAgyLoginChanged()
+function forgetAgyLogin(runtime: TavroRuntimeService, alreadyNoted = false): Promise<void> {
+  if (!alreadyNoted) {
+    noteAgyLoginChanged()
+  }
   void runtime
     .getUsageRateLimits()
     ?.refreshForAntigravityAccountChange()
@@ -124,7 +126,7 @@ function forgetAgyLogin(runtime: TavroRuntimeService): void {
       before
     )
   })
-  restartIdleAgyChats({ runtime: 'host' })
+  return restartIdleAgyChats({ runtime: 'host' })
 }
 
 /** The caller a sign-in belongs to, as its transport proved it; one it can't name gets none. */
@@ -165,13 +167,21 @@ export const ANTIGRAVITY_ACCOUNT_METHODS = [
     handler: async ({ target, accountId }, ctx) => {
       const service = await getAntigravityAccountService(target)
       let switched = false
-      const state = await service.selectAccount(accountId, () => (switched = true))
+      const state = await service.selectAccount(accountId, () => {
+        switched = true
+        // Advance login generation under selectAccount's serialization lock before any launch can proceed.
+        if (target.runtime === 'host') {
+          noteAgyLoginChanged()
+        }
+      })
       // Chats run only on the host's agy; what they listed belongs to the previous account.
       if (target.runtime === 'host' && switched) {
-        forgetAgyLogin(ctx.runtime)
-      } else {
-        restartIdleAgyChats(target)
+        await forgetAgyLogin(ctx.runtime, true)
+        // Warm agy's sign-in status asynchronously instead of blocking account switch for up to 1.5s.
+        readAgySignInInBackground(ctx.runtime)
+        return state
       }
+      await restartIdleAgyChats(target)
       return withAntigravityChatBackend(ctx.runtime, target, state)
     }
   }),

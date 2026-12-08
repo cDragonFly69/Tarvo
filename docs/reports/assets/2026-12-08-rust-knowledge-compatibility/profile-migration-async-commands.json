@@ -1,0 +1,45 @@
+{
+  "environment": {
+    "PATH": "$PWD/.dravion/orca-toolchain/node_modules/.bin:$PATH",
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "node": "24.22.3"
+  },
+  "checks": [
+    {
+      "command": "timeout 60 pnpm test src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.test.ts src/main/tavro-profiles/profile-index-store.test.ts src/main/persistence/profile-state/offline-access/profile-state-active-location.test.ts src/cli/profiles/profile-state-recovery-admission.test.ts src/main/tavrod/profile-state/serve-profile-ssh-targets.test.ts src/main/tavro-profiles/cloud-session/profile-cloud-session-commit.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "log": "profile-migration-async-acl-tests.txt",
+      "files": 7,
+      "passed": 62
+    },
+    {
+      "command": "timeout 60 node docs/reports/assets/2026-12-08-rust-knowledge-compatibility/profile-discovery-audit.mjs <output.json>",
+      "exitCode": 0,
+      "log": "profile-migration-async-audit-final.txt",
+      "output": "profile-migration-async-counts-final.json",
+      "note": "Diagnostic report generation succeeded. Does not mean raw counts meet the baseline or constitute a full gate."
+    },
+    {
+      "command": "timeout 60 pnpm tc:node",
+      "exitCode": 0,
+      "log": "profile-migration-async-types-node-final.txt",
+      "note": "Before the final Windows ACL loader call change; collected completion from session 3010."
+    },
+    {
+      "command": "timeout 60 pnpm tc:cli",
+      "exitCode": 0,
+      "log": "profile-migration-async-types-cli-final.txt",
+      "note": "Before the final Windows ACL loader call change."
+    },
+    {
+      "command": "timeout 60 pnpm exec oxlint --type-aware src/main/windows/windows-directory-acl.ts src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts src/main/persistence/profile-state/legacy-json/profile-state-migration-steps.ts src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.test.ts src/main/tavro-profiles/storage/profile-legacy-state-import.ts src/main/tavro-profiles/profile-index-store.ts src/main/tavro-profiles/profile-index-store.test.ts src/cli/agents/agent-hooks.ts src/main/startup/main-process-ready-foundation.ts src/main/tavrod/profile-state/tavrod-profile-state-startup.ts",
+      "exitCode": 0,
+      "log": "profile-migration-async-acl-lint.txt"
+    },
+    {
+      "command": "timeout 60 pnpm exec oxfmt --check src/main/windows/windows-directory-acl.ts src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.ts src/main/persistence/profile-state/legacy-json/profile-state-migration-steps.ts src/main/persistence/profile-state/legacy-json/profile-state-migration-publication.test.ts src/main/persistence/profile-state/legacy-json/profile-state-legacy-path-migration.test.ts src/main/tavro-profiles/storage/profile-legacy-state-import.ts src/main/tavro-profiles/profile-index-store.ts src/main/tavro-profiles/profile-index-store.test.ts src/cli/agents/agent-hooks.ts src/main/startup/main-process-ready-foundation.ts src/main/tavrod/profile-state/tavrod-profile-state-startup.ts",
+      "exitCode": 0,
+      "log": "profile-migration-async-format-final.txt"
+    }
+  ]
+}

@@ -25,9 +25,10 @@ export function resolveCcSwitchCliRouteSelection(route: CcSwitchRoute, dbPath?: 
 }
 
 export function resolveBoundCcSwitchCliRoute(
-  binding: CcSwitchRouteBinding
+  binding: CcSwitchRouteBinding,
+  dbPath?: string
 ): ResolvedCcSwitchCliProvider {
-  const provider = resolveCcSwitchCliRoute(binding.route)
+  const provider = resolveCcSwitchCliRoute(binding.route, dbPath)
   if (
     provider.endpointIdentity !== binding.endpointIdentity ||
     (provider.authentication === 'official') !== (binding.source === 'official')

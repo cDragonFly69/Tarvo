@@ -1,0 +1,14 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/codex-accounts/managed-homes/host-codex-managed-home-ownership.test.ts src/main/codex/configuration/settings/codex-managed-oauth-config.test.ts src/main/codex/trust/hooks/sta-4737-unreadable-is-not-absent.test.ts src/main/codex/configuration/homes/sta-4823-shared-state-survives-a-failed-read.test.ts src/main/codex/configuration/settings/codex-config-sync-wsl-pass.test.ts src/main/codex/configuration/settings/wsl-codex-config-sync.test.ts src/main/codex/configuration/shared-server/codex-daemon-socket-path-guard.test.ts --maxWorkers=2
+(node:79872) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+
+ Test Files  7 passed (7)
+      Tests  35 passed (35)
+   Start at  20:30:00
+   Duration  488ms (transform 57%, import 17%, tests 17%, setup 7%, worker 2%)
+

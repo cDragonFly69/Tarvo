@@ -82,7 +82,7 @@ it('keeps provider, model and hourly totals in the same minute-anchored half-ope
   await Promise.all([
     writeFile(
       join(path, 'tavro-claude-usage.json'),
-      serializeClaudeUsageReport({ ...base, ...aggregateClaudeUsage(claudeEvents) })
+      serializeClaudeUsageReport({ ...base, ...(await aggregateClaudeUsage(claudeEvents)) })
     ),
     writeFile(
       join(path, 'tavro-codex-usage.json'),
@@ -112,7 +112,7 @@ it('keeps provider, model and hourly totals in the same minute-anchored half-ope
   // A moving system clock cannot change an explicitly selected snapshot window.
   vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-03T05:00:00.000Z'))
   for (const store of stores) {
-    const snapshot = store.getSnapshot('all', '24h', 1, until)
+    const snapshot = await store.getSnapshot('all', '24h', 1, until)
     expect(snapshot.window).toEqual(window)
     expect(snapshot.summary.inputTokens).toBe(30)
     expect(snapshot.summary.sessions).toBe(2)
@@ -134,10 +134,10 @@ it('keeps provider, model and hourly totals in the same minute-anchored half-ope
         row.hourly?.reduce((sum, point) => sum + point.inputTokens, 0)
       )
     ).toEqual([20, 10])
-    expect(store.getSnapshot('all', 'all').summary.inputTokens).toBe(330)
+    expect((await store.getSnapshot('all', 'all')).summary.inputTokens).toBe(330)
   }
   for (const store of [stores[0], stores[1]]) {
-    const summary = store.getSnapshot('all', '24h', 1, until).summary
+    const summary = (await store.getSnapshot('all', '24h', 1, until)).summary
     expect(summary).toMatchObject({ hasUnpricedModels: true })
     expect('costDetails' in summary && summary.costDetails?.categoryCostUsd.input).toBeGreaterThan(
       0

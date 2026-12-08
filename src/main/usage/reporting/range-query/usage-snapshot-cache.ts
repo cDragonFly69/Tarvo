@@ -24,21 +24,31 @@ export class UsageSnapshotCache<T> {
     maxBytes: MAX_TOTAL_CHARACTERS,
     sizeOf: (value) => JSON.stringify(value).length
   })
+  private readonly pending = new BoundedMap<string, Promise<T>>({ maxEntries: MAX_SNAPSHOTS })
+  private revision = 0
+
+  private select(state: {
+    sessions: readonly unknown[]
+    dailyAggregates: readonly unknown[]
+  }): void {
+    if (
+      this.sessions?.deref() !== state.sessions ||
+      this.daily?.deref() !== state.dailyAggregates
+    ) {
+      this.entries.clear()
+      this.pending.clear()
+      this.revision++
+      this.sessions = new WeakRef(state.sessions)
+      this.daily = new WeakRef(state.dailyAggregates)
+    }
+  }
 
   read(
     state: { sessions: readonly unknown[]; dailyAggregates: readonly unknown[] },
     key: string,
     project: () => T
   ): T {
-    if (
-      this.sessions?.deref() !== state.sessions ||
-      this.daily?.deref() !== state.dailyAggregates
-    ) {
-      this.entries.clear()
-      // Identity tracks scan revisions without retaining the previous full event corpus.
-      this.sessions = new WeakRef(state.sessions)
-      this.daily = new WeakRef(state.dailyAggregates)
-    }
+    this.select(state)
     const cached = this.entries.get(key)
     if (cached !== undefined) {
       return cached
@@ -46,5 +56,35 @@ export class UsageSnapshotCache<T> {
     const result = project()
     this.entries.set(key, result)
     return result
+  }
+
+  async readAsync(
+    state: { sessions: readonly unknown[]; dailyAggregates: readonly unknown[] },
+    key: string,
+    project: () => Promise<T>
+  ): Promise<T> {
+    this.select(state)
+    const cached = this.entries.get(key)
+    if (cached !== undefined) {
+      return cached
+    }
+    const pending = this.pending.get(key)
+    if (pending) {
+      return pending
+    }
+    const revision = this.revision
+    const operation = Promise.resolve().then(project)
+    this.pending.set(key, operation)
+    try {
+      const result = await operation
+      if (this.revision === revision) {
+        this.entries.set(key, result)
+      }
+      return result
+    } finally {
+      if (this.pending.get(key) === operation) {
+        this.pending.delete(key)
+      }
+    }
   }
 }

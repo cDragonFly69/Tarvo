@@ -21,6 +21,31 @@ struct Arguments {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Select the active Pi transcript branch through a bounded private stream.
+    PiHistory,
+    /// Merge Claude file totals or aggregate attributed report events.
+    ClaudeRollups {
+        #[arg(long)]
+        merge: bool,
+        #[arg(long, value_enum, default_value = "sessions")]
+        projection: ProjectionArg,
+        #[arg(long)]
+        locale: String,
+    },
+    /// Parse and project one pinned Claude file range with host ownership and attribution.
+    ClaudeProjection {
+        #[arg(long)]
+        fallback_session_id: String,
+        #[arg(long)]
+        input_bytes: u64,
+        #[arg(long)]
+        locale: String,
+    },
+    /// Decode raw Claude JSONL and merge streamed turn revisions from stdin.
+    ClaudeRecords {
+        #[arg(long)]
+        fallback_session_id: String,
+    },
     /// Aggregate normalized usage JSONL without loading the input corpus into memory.
     Usage {
         #[arg(long)]
@@ -33,6 +58,12 @@ enum Command {
         now_ms: i64,
         #[arg(long, default_value = "en-US")]
         locale: String,
+        /// Accept bounded raw provider batches alongside attributed events on the same pipe.
+        #[arg(long)]
+        raw_records: bool,
+        /// Read an existing OpenCode database in one read-only transaction with host attribution.
+        #[arg(long, conflicts_with = "raw_records")]
+        opencode_database: Option<PathBuf>,
     },
     /// Display implemented capabilities and explicit migration limits.
     Capabilities,
@@ -91,16 +122,65 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
             &serde_json::json!({
                 "name": "tavro-rust", "version": env!("CARGO_PKG_VERSION"),
                 "desktopReplacementComplete": false,
-                "implemented": ["usage.aggregate.codex", "usage.aggregate.opencode", "usage.aggregate.muse", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
-                "limits": ["normalized attributed events only", "no provider raw-log scanning", "desktop integration not validated", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; no session database decoding"]
+                "implemented": ["usage.aggregate.codex", "usage.parse.codex", "usage.aggregate.opencode", "usage.read.opencode-sqlite", "usage.aggregate.muse", "usage.parse.muse", "usage.parse.claude", "usage.project.claude-file", "usage.rollups.claude", "history.pi-active-branch", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
+                "limits": ["raw decoding implemented for Codex, Muse, OpenCode and Claude usage only", "desktop host, provider discovery, attribution, pricing, retained event routing and file checkpoints remain TypeScript", "Claude rollup benchmarks cover synthetic in-memory inputs only; full scans and Rust child RSS are unmeasured", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; OpenCode SQLite exposes usage only"]
             }),
         )?,
+        Command::PiHistory => {
+            return Ok(tavro_history::serve_pi_history(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::ClaudeRecords {
+            fallback_session_id,
+        } => {
+            let records = tavro_usage::parse_claude_records(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &fallback_session_id,
+            )?;
+            serde_json::to_writer(&mut stdout, &records)?;
+        }
+        Command::ClaudeRollups {
+            merge,
+            projection,
+            locale,
+        } => {
+            let projection = match projection {
+                ProjectionArg::Retained => Projection::Retained,
+                ProjectionArg::Sessions => Projection::Sessions,
+                ProjectionArg::Daily => Projection::Daily,
+            };
+            let result = tavro_usage::aggregate_claude_input(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                projection,
+                merge,
+                &locale,
+            )?;
+            result.write(&mut stdout)?;
+        }
+        Command::ClaudeProjection {
+            fallback_session_id,
+            input_bytes,
+            locale,
+        } => {
+            let projection = tavro_usage::project_claude_input(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+                input_bytes,
+                &fallback_session_id,
+                &locale,
+            )?;
+            serde_json::to_writer(&mut stdout, &projection)?;
+        }
         Command::Usage {
             input,
             provider,
             projection,
             now_ms,
             locale,
+            raw_records,
+            opencode_database,
         } => {
             let provider = match provider {
                 ProviderArg::Codex => Provider::Codex,
@@ -112,7 +192,34 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 ProjectionArg::Sessions => Projection::Sessions,
                 ProjectionArg::Daily => Projection::Daily,
             };
-            let aggregated = if input.as_os_str() == "-" {
+            let aggregated = if let Some(database) = opencode_database {
+                if !matches!(provider, Provider::Opencode)
+                    || projection != Projection::Retained
+                    || input.as_os_str() != "-"
+                {
+                    return Err("--opencode-database requires --provider opencode --projection retained --input -".into());
+                }
+                tavro_usage::aggregate_opencode_database(
+                    &database,
+                    BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                    &mut stdout,
+                    now_ms,
+                    &locale,
+                )?
+            } else if raw_records {
+                if !matches!(provider, Provider::Codex | Provider::Muse) || input.as_os_str() != "-"
+                {
+                    return Err("--raw-records requires --provider codex|muse --input -".into());
+                }
+                tavro_usage::aggregate_raw_records(
+                    BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                    &mut stdout,
+                    provider,
+                    projection,
+                    now_ms,
+                    &locale,
+                )?
+            } else if input.as_os_str() == "-" {
                 let events = tavro_usage::read_events(BufReader::with_capacity(
                     64 * 1024,
                     io::stdin().lock(),

@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-08",
+  "head": "4a2272d478fb2c17203dcc7d359fdafb8f7e33ea",
+  "branch": "tavro-main",
+  "scope": "RUST-03 1.5 SQLite event-loop isolation; not an Antigravity Rust migration",
+  "completed": [
+    "8 original offending modules now have zero main-thread SQLite calls",
+    "Antigravity existing worker reuse",
+    "CC Switch existing readonly worker reuse",
+    "tool SQLite worker transaction and queue boundaries",
+    "concurrency/cancellation/shutdown fixes",
+    "standalone reproducible built-worker probe"
+  ],
+  "incomplete": [
+    "RUST-03 1.5 complete unified gate",
+    "2.5b.2 Claude cumulative-only performance acceptance",
+    "2.5c Antigravity Rust migration",
+    "Windows/Linux/remote and desktop E2E",
+    "throughput and total RSS benchmark"
+  ],
+  "checks": {
+    "tests": {
+      "command": "See tests-final.txt",
+      "exitCode": 0,
+      "files": 10,
+      "tests": 23,
+      "timeoutSeconds": 60
+    },
+    "typecheck": {
+      "command": "timeout 900 pnpm tc:node",
+      "exitCode": 0,
+      "log": "typecheck-v3.txt"
+    },
+    "lint": {
+      "command": "See lint-final.txt",
+      "exitCode": 0
+    },
+    "format": {
+      "command": "See format-final.txt",
+      "exitCode": 0
+    },
+    "build": {
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm run build:electron-vite",
+      "exitCode": 0,
+      "log": "build-final.txt",
+      "warning": "node:crypto externalized for browser compatibility in existing agent-hook-relay"
+    },
+    "lockSmoke": {
+      "command": "See lock-smoke-final.txt",
+      "exitCode": 0,
+      "result": "lock-smoke-final.json",
+      "scope": "Built worker + source-bundled production client; temporary synthetic SQLite, no external API"
+    },
+    "mainBlocking": {
+      "command": "python3 docs/reports/assets/2026-12-08-sqlite-off-main/check-snapshot.py.txt",
+      "mainBlockingExitCode": 0,
+      "allChecksExitCode": 1,
+      "logs": ["snapshot-checks.txt", "snapshot-checks.json", "import-graph.json"],
+      "note": "fs/helper failures outside owned SQLite sources and stale allowances; afterwards only spawn fs=1/helper=6 rows were removed"
+    }
+  },
+  "sources": {
+    "initial": "initial-source-hashes.json",
+    "supplemental": "supplemental-source-hashes.json",
+    "final": "final-source-hashes.json",
+    "patch": "source-changes.patch",
+    "frozenFinalFiles": 43
+  },
+  "sharedFiles": [
+    "config/build-plugins/main-build-entry-points.ts",
+    "config/build-plugins/worker-thread-entry-names.ts",
+    "config/main-blocking-worker-entries.json",
+    "src/main/startup/quit/main-process-quit.ts",
+    "src/main/worker-threads/worker-thread-roles.ts",
+    "config/main-sync-fs-baseline.txt",
+    "config/main-blocking-helper-baseline.txt"
+  ],
+  "limits": {
+    "maxQueuedRequests": 64,
+    "maxPendingSqlAndParameterBytes": 67108864,
+    "activeRequestTimeoutMs": 30000,
+    "idleWorkerTeardownMs": 60000,
+    "queuedTimeExcludedFromOperationDeadline": true,
+    "shutdown": "existing app quit deadline still applies",
+    "memory": "No total RSS or throughput claim; worker isolates retain memory and copy messages",
+    "platform": "macOS arm64 Node v24.22.3"
+  },
+  "failuresRetained": [
+    "tests-initial.txt",
+    "typecheck-initial.txt",
+    "typecheck-v2.txt",
+    "lint-initial.txt",
+    "lint-v2.txt",
+    "lint-v4.txt",
+    "lock-smoke-initial.txt"
+  ],
+  "notes": [
+    "Initial snapshot preparation once returned git add exit 128 without captured stderr; exact fresh retry succeeded, using temporary index/object directory only.",
+    "No full gate repeated in this chat; coordinated gate pending.",
+    "Final two baseline rows removed only after graph proved zero.",
+    "Initial and source fixture credentials are synthetic.",
+    "No commits, pushes, Rust CLI/Cargo edits or installed app replacement."
+  ]
+}
