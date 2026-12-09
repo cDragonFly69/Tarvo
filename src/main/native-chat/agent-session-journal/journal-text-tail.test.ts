@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import Database from '../../sqlite/sync-database'
+import { agentJournalItemKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import { message, messageFixture, target } from './journal-sql-message.test-fixture'
 import {
   readJournalDomainClientForms,
@@ -19,7 +20,7 @@ vi.mock('./journal-text-tail-writes', () => ({
   }
 }))
 
-const ITEM = 'orca:assistant'
+const ITEM = agentJournalItemKey(message('').identity)
 const dirs: string[] = []
 afterEach(() => {
   switches.writes = true
@@ -140,8 +141,8 @@ it('saves only appended text, reads it whole, and folds at the size bound, a rew
   expect(
     db
       .prepare(`SELECT json_extract(payload_json,'$.body.blocks[0].text') AS text FROM journal_items
-        WHERE item_id='orca:turn-reply'`)
-      .get()!.text
+        WHERE item_id=?`)
+      .get(agentJournalItemKey(reply('').identity))!.text
   ).toBe(replyText)
   expect(readText(db).detail).toEqual([{ type: 'text', text }])
   db.close()
