@@ -91,7 +91,7 @@ export function NativeChatModelRoutePicker(props: {
       : (chosenProviderId ?? props.currentProvider)
   const provider = props.providers.find((entry) => entry.id === providerId)
   const usesNativeCatalog = !app || app === 'dsh'
-  const usesAntigravityCatalog = app === 'antigravity'
+  const usesAntigravityCatalog = app === 'antigravity' && provider?.authentication !== 'api'
   const ownCatalogApp: CcSwitchApp | undefined =
     usesAntigravityCatalog || app === 'dsh' ? undefined : app
   const ownCatalog = useOfficialModelCatalog(

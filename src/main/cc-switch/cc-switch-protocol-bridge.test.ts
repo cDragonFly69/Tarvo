@@ -138,3 +138,71 @@ it('refuses credential redirects and aborts upstream when the native client disc
   await response.body?.cancel().catch(() => undefined)
   await disconnected.promise
 })
+
+it('forwards native Gemini requests for Antigravity with custom headers and real API key', async () => {
+  let receivedUrl = ''
+  let receivedHeaders: Record<string, string | string[] | undefined> = {}
+  let receivedBody = ''
+  const upstream = await listen(
+    createServer(async (request, response) => {
+      receivedUrl = request.url ?? ''
+      receivedHeaders = request.headers
+      for await (const chunk of request) {
+        receivedBody += chunk
+      }
+      response.writeHead(200, { 'content-type': 'text/event-stream' })
+      response.end(
+        'data: {"candidates":[{"content":{"role":"model","parts":[{"text":"ANTIGRAVITY_OK"}]}}]}\n\n'
+      )
+    })
+  )
+  const bridge = new CcSwitchProtocolBridge()
+  bridges.push(bridge)
+  await bridge.start()
+  const endpoint = bridge.register({
+    authentication: 'api',
+    app: 'antigravity',
+    providerId: 'ccs-gemini-fixture',
+    name: 'gemini-4-neon',
+    baseURL: upstream,
+    model: 'gemini-4-neon',
+    protocol: 'gemini',
+    key: 'real-gemini-api-key',
+    bearer: false,
+    customHeaders: { originator: 'gemini_cli_test' },
+    identity: 'a'.repeat(64),
+    endpointIdentity: 'b'.repeat(64),
+    reasoningLevels: ['low', 'high']
+  })
+  const payload = JSON.stringify({
+    contents: [{ role: 'user', parts: [{ text: 'ping' }] }]
+  })
+  const unauth = await fetch(
+    `${endpoint.baseURL}/v1beta/models/gemini-4-neon:streamGenerateContent?alt=sse`,
+    {
+      method: 'POST',
+      headers: { 'x-goog-api-key': 'wrong-token', 'content-type': 'application/json' },
+      body: payload
+    }
+  )
+  expect(unauth.status).toBe(401)
+
+  const ok = await fetch(
+    `${endpoint.baseURL}/v1beta/models/gemini-4-neon:streamGenerateContent?alt=sse`,
+    {
+      method: 'POST',
+      headers: {
+        'x-goog-api-key': endpoint.key,
+        'content-type': 'application/json',
+        accept: 'text/event-stream'
+      },
+      body: payload
+    }
+  )
+  expect(ok.status).toBe(200)
+  expect(await ok.text()).toContain('ANTIGRAVITY_OK')
+  expect(receivedUrl).toBe('/v1beta/models/gemini-4-neon:streamGenerateContent?alt=sse')
+  expect(receivedHeaders['x-goog-api-key']).toBe('real-gemini-api-key')
+  expect(receivedHeaders.originator).toBe('gemini_cli_test')
+  expect(receivedBody).toBe(payload)
+})

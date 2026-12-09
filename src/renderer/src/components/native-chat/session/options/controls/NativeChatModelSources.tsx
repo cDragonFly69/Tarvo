@@ -171,7 +171,7 @@ export function NativeChatModelSources(props: {
     const current = app === props.currentApp
     const currentId = current
       ? app === 'antigravity'
-        ? props.antigravity?.activeProviderId
+        ? (props.control.selection?.route?.providerId ?? props.antigravity?.activeProviderId)
         : app === 'dsh'
           ? undefined
           : props.control.selection?.route?.providerId

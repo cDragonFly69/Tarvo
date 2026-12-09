@@ -289,3 +289,73 @@ test('official logins stay selectable without becoming API credentials and custo
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test('Antigravity lists and resolves only Gemini API providers from CC Switch', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'tavro-cc-switch-agy-'))
+  const path = join(root, 'cc-switch.db')
+  try {
+    const database = new SyncDatabase(path)
+    database.exec(`CREATE TABLE providers (
+      id TEXT, app_type TEXT, name TEXT, is_current INTEGER, sort_index INTEGER,
+      created_at INTEGER, settings_config TEXT, category TEXT, PRIMARY KEY(id, app_type)
+    )`)
+    const insert = database.prepare(
+      'INSERT INTO providers(id, app_type, name, is_current, sort_index, created_at, settings_config, category) VALUES(?,?,?,?,?,?,?,?)'
+    )
+    insert.run(
+      'cc-gemini-neon',
+      'gemini',
+      'gemini-4-neon',
+      1,
+      0,
+      1,
+      JSON.stringify({
+        env: {
+          GOOGLE_GEMINI_BASE_URL: 'https://gemini.synthetic.invalid',
+          GEMINI_API_KEY: 'fixture-gemini-key',
+          GEMINI_MODEL: 'gemini-4-neon',
+          GEMINI_CLI_CUSTOM_HEADERS: 'originator: gemini_cli'
+        }
+      }),
+      'third_party'
+    )
+    insert.run(
+      'codex-api',
+      'codex',
+      'Codex API',
+      0,
+      1,
+      2,
+      JSON.stringify({
+        auth: { OPENAI_API_KEY: 'fixture-codex-key' },
+        config:
+          'model = "gpt-5.4"\n[model_providers.custom]\nbase_url = "https://codex.synthetic.invalid/v1"\nwire_api = "responses"\n'
+      }),
+      'third_party'
+    )
+    database.close()
+
+    const providers = listCcSwitchProviders('antigravity', path)
+    expect(providers).toHaveLength(1)
+    expect(providers[0]?.name).toBe('gemini-4-neon')
+    expect(providers[0]?.authentication).toBe('api')
+    expect(providers[0]?.current).toBe(true)
+
+    const resolved = resolveCcSwitchProvider(
+      { app: 'antigravity', providerId: providers[0]!.id, model: 'gemini-4-neon' },
+      path
+    )
+    expect(resolved.protocol).toBe('gemini')
+    expect(resolved.customHeaders).toEqual({ originator: 'gemini_cli' })
+    expect(resolved.baseURL).toBe('https://gemini.synthetic.invalid')
+
+    expect(() =>
+      resolveCcSwitchCliProvider(
+        { app: 'antigravity', providerId: 'account:system', model: 'gemini-4-neon' },
+        path
+      )
+    ).toThrow('native Antigravity accounts')
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})

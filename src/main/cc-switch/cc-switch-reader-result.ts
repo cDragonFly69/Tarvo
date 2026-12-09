@@ -32,7 +32,7 @@ export const ccSwitchProvidersSchema = lazyZodSchema(() =>
 
 export const ccSwitchResolvedProviderSchema = lazyZodSchema(() => {
   const common = {
-    app: z.enum(['claude', 'codex']),
+    app: z.enum(['claude', 'codex', 'antigravity']),
     providerId: z.string(),
     name: z.string(),
     model: z.string(),

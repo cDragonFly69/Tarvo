@@ -93,3 +93,38 @@ it('keeps a GEMINI_API_KEY the shell exports when no key is saved', async () => 
   expect(env.GEMINI_API_KEY).toBe('shell-key')
   expect(env).not.toHaveProperty('AGY_ADC_AUTH')
 })
+
+it('overrides antigravity auth to gemini-api-key and injects bridge env when ccSwitchRoute is bound', async () => {
+  const dataDirectory = folder()
+  const invocation = await resolveAcpLaunchInvocation(
+    ANTIGRAVITY_LAUNCH_SPEC,
+    antigravityAgyTavroAccountHome(dataDirectory),
+    {
+      resolveEnvironment: async () => ({ PATH: '/usr/bin', HOME: folder() }),
+      resolveCommandSettings: () => ({ antigravityChatAuth: { method: 'oauth-personal' } }),
+      resolveCommand: () => '/opt/agy/bin/agy',
+      inheritedEnv: {},
+      dataDirectory,
+      ccSwitchRoute: {
+        route: {
+          app: 'antigravity',
+          providerId: `ccs-${'a'.repeat(64)}`,
+          model: 'gemini-4-neon'
+        },
+        endpointIdentity: 'b'.repeat(64)
+      },
+      buildCcSwitchAntigravityLaunch: async () => ({
+        env: {
+          GEMINI_API_KEY: 'bridge-ephemeral-token',
+          GOOGLE_GEMINI_BASE_URL: 'http://127.0.0.1:43210/bridge/deadbeef'
+        }
+      })
+    }
+  )
+  expect(invocation.antigravityChatAuth).toEqual({ method: 'gemini-api-key' })
+  expect(invocation.env.GEMINI_API_KEY).toBe('bridge-ephemeral-token')
+  expect(invocation.env.GOOGLE_GEMINI_BASE_URL).toBe('http://127.0.0.1:43210/bridge/deadbeef')
+  await expect(
+    invocation.spec.account.prepare?.(invocation.env, invocation.antigravityChatAuth)
+  ).resolves.toBeUndefined()
+})

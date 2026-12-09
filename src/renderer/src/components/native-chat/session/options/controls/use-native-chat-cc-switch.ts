@@ -18,7 +18,7 @@ import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 export function useNativeChatCcSwitch(sessionId: string | undefined, agent: string | undefined) {
   const app = sessionId && isCcSwitchApp(agent) ? agent : undefined
   const currentClientApp: ModelRouteClientApp | undefined =
-    app ?? (sessionId && (agent === 'antigravity' || agent === 'dsh') ? agent : undefined)
+    app ?? (sessionId && agent === 'dsh' ? agent : undefined)
   const api = sessionId && app ? window.api?.ccSwitch : undefined
   const catalog = useCcSwitchProviders(app)
   const [selection, setSelection] = useState<CcSwitchSelection | null>(null)
@@ -204,6 +204,10 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
         throw new Error('当前会话暂时不能创建新的模型会话。')
       }
       if (client === 'antigravity') {
+        if (route) {
+          await openModelRouteChat(sessionId, 'antigravity', route, model, effort)
+          return
+        }
         if (antigravityAccountId) {
           await callAntigravityAccounts(
             { kind: 'local' },

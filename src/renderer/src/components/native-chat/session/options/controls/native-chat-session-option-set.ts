@@ -9,6 +9,7 @@ import type {
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
 import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
+import { ANTIGRAVITY_ACCOUNT_PREFIX } from './use-antigravity-provider-sources'
 
 export function setNativeChatSessionOption(args: {
   descriptor: SessionOptionDescriptor
@@ -74,22 +75,27 @@ export async function selectNativeChatModelOption(args: {
     onPickModel,
     notePick
   } = args
-  const sameModel = value === currentModel && supplier?.id === route?.providerId
+  const ccSwitchSupplier = supplier?.id.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX)
+    ? undefined
+    : supplier
+  const sameModel = value === currentModel && ccSwitchSupplier?.id === route?.providerId
   if (!sourceOnly && sameModel && !picked && route && model.settable) {
     await onPickModel(value)
     ccSwitch.refresh()
     notePick()
     return
   }
-  const sameProvider = Boolean(supplier && route && supplier.id === route.providerId)
+  const sameProvider = Boolean(
+    ccSwitchSupplier && route && ccSwitchSupplier.id === route.providerId
+  )
   const canPick =
-    supplier || route
+    ccSwitchSupplier || route
       ? ccSwitch.selection?.canChange || (sameProvider && ccSwitch.selection?.canChangeOptions)
       : model.settable
   const explicitPick = !sourceOnly && canPick ? true : undefined
   if (!sameModel || (explicitPick && !picked)) {
-    await (supplier && ccSwitch.app
-      ? ccSwitch.select(routeFor(value, supplier, ccSwitch.app), undefined, explicitPick)
+    await (ccSwitchSupplier && ccSwitch.app
+      ? ccSwitch.select(routeFor(value, ccSwitchSupplier, ccSwitch.app), undefined, explicitPick)
       : route
         ? ccSwitch.select(null, value, explicitPick)
         : onPickModel(value))

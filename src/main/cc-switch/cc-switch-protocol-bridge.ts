@@ -18,6 +18,8 @@ import {
   type ModelProtocol
 } from './protocol/model-protocol-types'
 
+import { forwardGeminiNativeRequest } from './cc-switch-gemini-passthrough'
+
 const MAX_REQUEST_BYTES = 32 * 1024 * 1024
 const MAX_ERROR_BYTES = 64 * 1024
 const MAX_BRIDGE_ROUTES = 512
@@ -25,7 +27,10 @@ const MODEL_REQUEST_TIMEOUT_MS = 10 * 60_000
 type Route = { provider: ResolvedCcSwitchProvider; token: string; protocol: ModelProtocol }
 
 function nativeProtocol(provider: ResolvedCcSwitchProvider): ModelProtocol {
-  return provider.app === 'claude' ? 'anthropic' : 'responses'
+  if (provider.app === 'claude') {
+    return 'anthropic'
+  }
+  return provider.app === 'antigravity' ? 'gemini' : 'responses'
 }
 
 function apiEndpoint(provider: ResolvedCcSwitchProvider, model: string): string {
@@ -44,7 +49,7 @@ function apiEndpoint(provider: ResolvedCcSwitchProvider, model: string): string 
   return `${provider.baseURL}${version}${suffix}`
 }
 
-async function requestBody(request: IncomingMessage): Promise<Record<string, unknown>> {
+async function rawRequestBody(request: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = []
   let bytes = 0
   for await (const value of request) {
@@ -55,7 +60,11 @@ async function requestBody(request: IncomingMessage): Promise<Record<string, unk
     }
     chunks.push(chunk)
   }
-  const text = Buffer.concat(chunks).toString('utf8')
+  return Buffer.concat(chunks)
+}
+
+async function requestBody(request: IncomingMessage): Promise<Record<string, unknown>> {
+  const text = (await rawRequestBody(request)).toString('utf8')
   assertJsonTextStructureWithinLimits(text, { structuralTokens: 1_000_000, nestingDepth: 128 })
   try {
     return protocolObject(JSON.parse(text))
@@ -136,11 +145,16 @@ export class CcSwitchProtocolBridge {
     request.once('aborted', () => abort.abort())
     let route: Route | undefined
     try {
-      const match = /^\/bridge\/([a-f0-9]{64})\/v1\/([^?]*)(?:\?[^#]*)?$/.exec(request.url ?? '')
-      route = match ? this.routes.get(match[1]!) : undefined
+      const rawUrl = request.url ?? ''
+      const queryIndex = rawUrl.indexOf('?')
+      const pathname = queryIndex !== -1 ? rawUrl.slice(0, queryIndex) : rawUrl
+      const search = queryIndex !== -1 ? rawUrl.slice(queryIndex) : ''
+      const bridgeMatch = /^\/bridge\/([a-f0-9]{64})(\/.*)$/.exec(pathname)
+      route = bridgeMatch ? this.routes.get(bridgeMatch[1]!) : undefined
       const authorization = Buffer.from(
         request.headers.authorization?.replace(/^Bearer /, '') ??
           request.headers['x-api-key']?.toString() ??
+          request.headers['x-goog-api-key']?.toString() ??
           ''
       )
       const expected = Buffer.from(route?.token ?? '')
@@ -153,12 +167,30 @@ export class CcSwitchProtocolBridge {
       ) {
         throw new ModelProtocolError('Model route authentication failed.', 401)
       }
+      const routePath = bridgeMatch![2]!
+      if (route.protocol === 'gemini') {
+        const rawBody = request.method === 'POST' ? await rawRequestBody(request) : undefined
+        await forwardGeminiNativeRequest({
+          request,
+          response,
+          routePath,
+          search,
+          provider: route.provider,
+          routeToken: route.token,
+          rawBody,
+          http: this.http(),
+          abort: abort.signal,
+          timeoutMs: MODEL_REQUEST_TIMEOUT_MS
+        })
+        return
+      }
+      const match = /^\/v1\/([^?]*)$/.exec(routePath)
       const operation = route.protocol === 'anthropic' ? 'messages' : 'responses'
       const native = route.protocol === route.provider.protocol
       const nativeAuxiliary =
         native &&
-        match?.[2] === `${operation}/${operation === 'messages' ? 'count_tokens' : 'compact'}`
-      if (request.method !== 'POST' || (match?.[2] !== operation && !nativeAuxiliary)) {
+        match?.[1] === `${operation}/${operation === 'messages' ? 'count_tokens' : 'compact'}`
+      if (request.method !== 'POST' || (match?.[1] !== operation && !nativeAuxiliary)) {
         throw new ModelProtocolError(
           'This model API operation is not supported by the selected protocol.',
           404

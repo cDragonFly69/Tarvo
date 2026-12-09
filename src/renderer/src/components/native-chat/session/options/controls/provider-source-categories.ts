@@ -108,6 +108,18 @@ export function buildProviderSourceCategories(
   const ccsBrandCounts = new Map<NativeChatModelBrand, number>()
   let ccsOtherCount = 0
 
+  const antigravityCcsIds = new Set<string>()
+  for (const client of clients) {
+    if (client.app !== 'antigravity') {
+      continue
+    }
+    for (const provider of client.providers) {
+      if (!isOfficialOrSubscriptionProvider(provider)) {
+        antigravityCcsIds.add(provider.id)
+      }
+    }
+  }
+
   for (const client of clients) {
     const clientNative = client.showNative ? 1 : 0
     totalCount += clientNative
@@ -126,7 +138,9 @@ export function buildProviderSourceCategories(
       totalCount += 1
       const brand = detectCcsProviderBrand(provider)
       if (brand === 'google') {
-        googleCcsCount += 1
+        if (!antigravityCcsIds.has(provider.id)) {
+          googleCcsCount += 1
+        }
       } else if (!CORE_CLIENT_BRANDS.has(brand) && brand !== 'other') {
         ccsBrandCounts.set(brand, (ccsBrandCounts.get(brand) ?? 0) + 1)
       } else if (brand === 'other') {
@@ -219,17 +233,24 @@ export function filterClientGroupsForCategory(
   }
 
   if (categoryId === 'antigravity') {
+    const antigravityIds = new Set<string>()
     const nativeGroups = clients
       .filter((client) => client.app === 'antigravity')
-      .map((client) => ({
-        ...client,
-        providers: sortProvidersAccountsFirst(client.providers)
-      }))
+      .map((client) => {
+        for (const provider of client.providers) {
+          antigravityIds.add(provider.id)
+        }
+        return {
+          ...client,
+          providers: sortProvidersAccountsFirst(client.providers)
+        }
+      })
       .filter((client) => client.showNative || client.providers.length > 0)
-    // Surface CC Switch Gemini API providers inside the Gemini/Antigravity tab while preserving their CC Switch client route.
+    // Surface any remaining CC Switch Gemini API providers not already directly bound to Antigravity.
     const ccsGoogleGroups = deduplicateSharedCcsGroups(
       clients.filter((client) => client.app !== 'antigravity'),
-      (provider) => detectCcsProviderBrand(provider) === 'google'
+      (provider) =>
+        !antigravityIds.has(provider.id) && detectCcsProviderBrand(provider) === 'google'
     )
     return [...nativeGroups, ...ccsGoogleGroups]
   }

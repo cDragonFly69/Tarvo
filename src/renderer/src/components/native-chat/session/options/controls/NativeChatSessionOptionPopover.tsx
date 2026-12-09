@@ -283,7 +283,9 @@ export function NativeChatSessionOptionPopover(
     })
   const { selectedSource } = browser
   const activeProviderId =
-    currentClientApp === 'antigravity' ? antigravityCatalog.activeProviderId : route?.providerId
+    currentClientApp === 'antigravity'
+      ? (route?.providerId ?? antigravityCatalog.activeProviderId)
+      : route?.providerId
   const sourceBusy =
     !browsingCurrent && selectedSource.loading && selectedSource.providers.length === 0
   const modelPicker = (

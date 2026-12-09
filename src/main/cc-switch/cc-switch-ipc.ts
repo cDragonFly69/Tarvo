@@ -65,6 +65,9 @@ export function registerCcSwitchHandlers(
     if (!isCcSwitchApp(app)) {
       throw new Error('Unknown subscription client.')
     }
+    if (app === 'antigravity') {
+      return []
+    }
     return subscriptionProviders(
       app,
       app === 'codex' ? await accountService.listAccounts() : claudeAccounts.listAccounts()
