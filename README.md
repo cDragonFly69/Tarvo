@@ -43,6 +43,6 @@ npm run verify 自动选取迁移模块的直接影响测试，并执行完整�
 
 ## 文档与许可
 
-[功能保留清单](docs/design/2026-11-27-desktop-retention.md)、[OT 阶段](docs/milestones/OT-desktop.md)、[R97 需求](docs/requirements.md#r97)和[ADR-076](docs/decisions.md#adr-076)描述当前范围。[Orca 上游说明](README.orca.md)保留原功能和开发资料。
+[功能保留清单](docs/design/2026-11-27-desktop-retention.md)、[OT 阶段](docs/milestones/OT-desktop.md)、[R97 需求](docs/requirements.md#r97)和[ADR-076](docs/decisions.md#adr-076)描述当前范围。
 
 Orca 源码固定在 dc171e6797e40e66eca047dc355ec43eefae716c，保留 [MIT 许可](LICENSE.orca)。Tavro 新增及迁入代码保留 [Apache-2.0](LICENSE)，第三方包与资源继续遵循各自许可。来源和清理登记见[源码来源](docs/source-provenance.md)。
