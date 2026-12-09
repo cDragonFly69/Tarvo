@@ -31,17 +31,19 @@ export async function codexForkHistory(input: {
   await readCodexLocalHistory({
     filePath: input.path,
     roots: input.roots,
+    signal: input.signal,
+    mode: 'fork',
     visitRecord: ({ record, selected }) => {
       if (selected && record?.type === 'session_meta') {
         referenceBacked = asRecord(record.payload)?.history_base != null
       }
     },
-    visit: (line, fallbackId, selectedSegment, recordId) => {
+    visit: (line, fallbackId, selectedSegment, recordId, visitLineIndex) => {
       if (input.inheritedOnly && referenceBacked && selectedSegment) {
         return
       }
       input.signal?.throwIfAborted()
-      const tracked = tracker.identify(line, lineIndex++)
+      const tracked = tracker.identify(line, visitLineIndex ?? lineIndex++)
       const raw = parseJsonObject(line)
       const payload = asRecord(raw?.payload)
       if (

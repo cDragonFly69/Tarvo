@@ -1,0 +1,125 @@
+{
+  "task": "RUST-03 Domain 5 split design and 5.1 Quick-Open workspace path search migration to Rust",
+  "date": "2026-12-09",
+  "branch": "dragonfly/rust-5-files-agy",
+  "baseCommit": "98700fab8",
+  "platform": "darwin-arm64",
+  "toolchain": {
+    "node": "v26.12.1",
+    "pnpm": "12.18.0",
+    "cargo": "1.100.1",
+    "rustc": "1.100.1"
+  },
+  "runtime": {
+    "path": "native/tavro-rust/target/release/tavro-rust",
+    "sha256": "86a51759250f7c901764c65ad5f92273bfb1b8c8d172f7a47f1bbdfe0d07a4dc"
+  },
+  "evidence": {
+    "report": "docs/reports/2026-12-09-rust-domain5-workspace-files.md",
+    "benchmark": "docs/reports/assets/2026-12-09-rust-domain5-workspace-files/benchmark.json",
+    "baselineSource": "docs/reports/assets/2026-12-09-rust-domain5-workspace-files/baseline-sources/filesystem-search-file-paths.ts"
+  },
+  "checks": [
+    {
+      "name": "rust-clippy",
+      "command": "cargo clippy --manifest-path native/tavro-rust/Cargo.toml --offline --locked --workspace --all-targets -j 2 -- -D warnings",
+      "exitCode": 0
+    },
+    {
+      "name": "rust-workspace-tests",
+      "command": "cargo test --manifest-path native/tavro-rust/Cargo.toml --offline --locked --workspace -j 2 -- --test-threads=2",
+      "exitCode": 0,
+      "passed": 64,
+      "failed": 0,
+      "breakdown": {
+        "tavro-workspace": 7,
+        "tavro-knowledge": 28,
+        "tavro-usage": 19,
+        "tavro-history": 5,
+        "tavro-cli": 5
+      }
+    },
+    {
+      "name": "rust-release-build",
+      "command": "cargo build --manifest-path native/tavro-rust/Cargo.toml --offline --locked --release -p tavro-rust -j 2",
+      "exitCode": 0
+    },
+    {
+      "name": "node-vitest-workspace-search",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 TAVRO_RUST_RUNTIME_PATH=\"$PWD/native/tavro-rust/target/release/tavro-rust\" pnpm test src/main/ipc/filesystem/search/filesystem-search-file-paths.test.ts src/shared/quick-open/quick-open-filter.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "filesPassed": 2,
+      "testsPassed": 9
+    },
+    {
+      "name": "benchmark-old-vs-new",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 ./node_modules/.bin/tsx config/scripts/performance/rust-runtime/workspace-path-search-benchmark.mjs \"$PWD/native/tavro-rust/target/release/tavro-rust\" \"$PWD/docs/reports/assets/2026-12-09-rust-domain5-workspace-files\" 8",
+      "exitCode": 0,
+      "rounds": 8,
+      "samplesTotal": 64,
+      "allHashesConsistent": true,
+      "summary": {
+        "repo-real-rg-camel": {
+          "legacyMedianMs": 134.5,
+          "legacyP95Ms": 276.816,
+          "rustMedianMs": 104.225,
+          "rustP95Ms": 165.347,
+          "deltaPct": -22.51,
+          "outputHash": "bd73515f7170"
+        },
+        "repo-real-rg-multi-term": {
+          "legacyMedianMs": 99.177,
+          "legacyP95Ms": 116.49,
+          "rustMedianMs": 84.739,
+          "rustP95Ms": 101.057,
+          "deltaPct": -14.56,
+          "outputHash": "5be2ccc8ceb2"
+        },
+        "synthetic-50k-ranker-stream": {
+          "legacyMedianMs": 78.607,
+          "legacyP95Ms": 112.129,
+          "rustMedianMs": 26.596,
+          "rustP95Ms": 31.293,
+          "deltaPct": -66.17,
+          "outputHash": "5ecde6965fea"
+        },
+        "temp-2k-files-real-rg": {
+          "legacyMedianMs": 13.552,
+          "legacyP95Ms": 29.946,
+          "rustMedianMs": 25.258,
+          "rustP95Ms": 37.403,
+          "deltaPct": 86.39,
+          "outputHash": "a1165d298726"
+        }
+      }
+    },
+    {
+      "name": "typecheck-node",
+      "command": "pnpm tc:node",
+      "exitCode": 0
+    },
+    {
+      "name": "oxfmt-oxlint-touched",
+      "command": "oxfmt --write ... && oxlint ...",
+      "exitCode": 0
+    },
+    {
+      "name": "check-changed-head",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 TAVRO_RUST_RUNTIME_PATH=\"$PWD/native/tavro-rust/target/release/tavro-rust\" timeout 900 pnpm check:changed --base=HEAD",
+      "exitCode": 1,
+      "checksPassed": 37,
+      "checksTotal": 39,
+      "touchedFileFindings": 0,
+      "preExistingFailures": [
+        "main-sync-fs-ratchet: src/main/cc-switch/cc-switch-cliproxy-auth-sync.ts (untouched)",
+        "main-blocking-helper-ratchet: src/main/cc-switch/* referencing cc-switch-cliproxy-auth-sync.ts (untouched)"
+      ],
+      "baselineReduction": "config/main-blocking-helper-baseline.txt: src/main/ipc/filesystem/search/filesystem-search-file-paths.ts reduced from 2 to 1"
+    }
+  ],
+  "checklistUpdated": {
+    "file": "docs/milestones/RUST-03.md",
+    "checked": ["5.1"],
+    "notChecked": ["1.5", "3.3", "4.2", "4.3", "5.2", "5.3", "5.4", "5.5"]
+  }
+}

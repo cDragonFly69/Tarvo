@@ -15,17 +15,25 @@ export async function readLegacyImportTranscript(
     codex: boolean
     roots?: readonly string[]
     drain?: () => Promise<void>
+    signal?: AbortSignal
   },
-  visit: (line: string, fallbackId: string, recordId?: string, selected?: boolean) => null,
+  visit: (
+    line: string,
+    fallbackId: string,
+    recordId?: string,
+    selected?: boolean,
+    lineIndex?: number
+  ) => null,
   visitRecord?: (record: CodexHistoryRecord) => void
 ): Promise<{ consumedBytes: number }> {
   return input.codex
     ? {
         consumedBytes: await readCodexLocalHistory({
           ...input,
+          mode: 'import',
           visitRecord,
-          visit: (line, fallbackId, selected, recordId) =>
-            visit(line, fallbackId, recordId, selected)
+          visit: (line, fallbackId, selected, recordId, lineIndex) =>
+            visit(line, fallbackId, recordId, selected, lineIndex)
         })
       }
     : decodeTranscriptStream(

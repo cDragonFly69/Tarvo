@@ -1,0 +1,626 @@
+{
+  "date": "2026-12-09",
+  "platform": "darwin-arm64",
+  "nodeVersion": "v26.12.1",
+  "runtimePath": "/Users/dragonfly/tavro/workspaces/Tavro/rust-5-files-agy/native/tavro-rust/target/release/tavro-rust",
+  "rounds": 8,
+  "rssLimitation": "Measurements record Node parent process RSS only; Rust child process peak RSS and full desktop application RSS are not measured here.",
+  "scenarios": [
+    {
+      "name": "repo-real-rg-camel",
+      "mode": "real-rg-repo-scan",
+      "query": "quick-open-filter",
+      "limit": 50,
+      "rounds": 8,
+      "hashConsistent": true,
+      "outputHash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8",
+      "legacyMedianMs": 134.5,
+      "legacyP95Ms": 276.816,
+      "rustMedianMs": 104.225,
+      "rustP95Ms": 165.347,
+      "deltaPct": -22.51,
+      "legacySamples": [
+        {
+          "round": 1,
+          "ms": 143.208,
+          "nodeRssBytes": 70229864,
+          "nodeRssDeltaBytes": 14763688,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        },
+        {
+          "round": 2,
+          "ms": 139.957,
+          "nodeRssBytes": 70606744,
+          "nodeRssDeltaBytes": 327728,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        },
+        {
+          "round": 3,
+          "ms": 276.816,
+          "nodeRssBytes": 70655896,
+          "nodeRssDeltaBytes": 49152,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        },
+        {
+          "round": 4,
+          "ms": 122.766,
+          "nodeRssBytes": 70803424,
+          "nodeRssDeltaBytes": 131144,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        },
+        {
+          "round": 5,
+          "ms": 180.316,
+          "nodeRssBytes": 70819808,
+          "nodeRssDeltaBytes": 16384,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        },
+        {
+          "round": 6,
+          "ms": 129.042,
+          "nodeRssBytes": 71262176,
+          "nodeRssDeltaBytes": 409600,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        },
+        {
+          "round": 7,
+          "ms": 113.395,
+          "nodeRssBytes": 71278560,
+          "nodeRssDeltaBytes": 16384,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        },
+        {
+          "round": 8,
+          "ms": 102.585,
+          "nodeRssBytes": 71294944,
+          "nodeRssDeltaBytes": 16384,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        }
+      ],
+      "rustSamples": [
+        {
+          "round": 1,
+          "ms": 110.056,
+          "nodeRssBytes": 70279016,
+          "nodeRssDeltaBytes": 32768,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        },
+        {
+          "round": 2,
+          "ms": 92.525,
+          "nodeRssBytes": 70279016,
+          "nodeRssDeltaBytes": 0,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        },
+        {
+          "round": 3,
+          "ms": 115.131,
+          "nodeRssBytes": 70655896,
+          "nodeRssDeltaBytes": 0,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        },
+        {
+          "round": 4,
+          "ms": 78.85,
+          "nodeRssBytes": 70672280,
+          "nodeRssDeltaBytes": 16384,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        },
+        {
+          "round": 5,
+          "ms": 103.165,
+          "nodeRssBytes": 70852576,
+          "nodeRssDeltaBytes": 32768,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        },
+        {
+          "round": 6,
+          "ms": 165.347,
+          "nodeRssBytes": 70852576,
+          "nodeRssDeltaBytes": 0,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        },
+        {
+          "round": 7,
+          "ms": 85.008,
+          "nodeRssBytes": 71278560,
+          "nodeRssDeltaBytes": 0,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        },
+        {
+          "round": 8,
+          "ms": 105.285,
+          "nodeRssBytes": 71278560,
+          "nodeRssDeltaBytes": 0,
+          "totalCount": 4,
+          "returned": 4,
+          "hash": "bd73515f71701899e67cb845c8325dcc8aefde3860cd26f0ee582f625db7e0a8"
+        }
+      ]
+    },
+    {
+      "name": "repo-real-rg-multi-term",
+      "mode": "real-rg-repo-scan",
+      "query": "workspace path search",
+      "limit": 50,
+      "rounds": 8,
+      "hashConsistent": true,
+      "outputHash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb",
+      "legacyMedianMs": 99.177,
+      "legacyP95Ms": 116.49,
+      "rustMedianMs": 84.739,
+      "rustP95Ms": 101.057,
+      "deltaPct": -14.56,
+      "legacySamples": [
+        {
+          "round": 1,
+          "ms": 97.429,
+          "nodeRssBytes": 71442400,
+          "nodeRssDeltaBytes": 131072,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        },
+        {
+          "round": 2,
+          "ms": 97.375,
+          "nodeRssBytes": 71507936,
+          "nodeRssDeltaBytes": 32768,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        },
+        {
+          "round": 3,
+          "ms": 100.924,
+          "nodeRssBytes": 71671824,
+          "nodeRssDeltaBytes": 163888,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        },
+        {
+          "round": 4,
+          "ms": 93.344,
+          "nodeRssBytes": 71737360,
+          "nodeRssDeltaBytes": 49152,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        },
+        {
+          "round": 5,
+          "ms": 116.49,
+          "nodeRssBytes": 78570400,
+          "nodeRssDeltaBytes": 6833040,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        },
+        {
+          "round": 6,
+          "ms": 94.432,
+          "nodeRssBytes": 88221920,
+          "nodeRssDeltaBytes": 9585936,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        },
+        {
+          "round": 7,
+          "ms": 111.925,
+          "nodeRssBytes": 89270664,
+          "nodeRssDeltaBytes": 1048744,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        },
+        {
+          "round": 8,
+          "ms": 101.707,
+          "nodeRssBytes": 89434504,
+          "nodeRssDeltaBytes": 163840,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        }
+      ],
+      "rustSamples": [
+        {
+          "round": 1,
+          "ms": 93.426,
+          "nodeRssBytes": 71458784,
+          "nodeRssDeltaBytes": 16384,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        },
+        {
+          "round": 2,
+          "ms": 101.057,
+          "nodeRssBytes": 71458784,
+          "nodeRssDeltaBytes": 0,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        },
+        {
+          "round": 3,
+          "ms": 83.342,
+          "nodeRssBytes": 71688208,
+          "nodeRssDeltaBytes": 16384,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        },
+        {
+          "round": 4,
+          "ms": 74.788,
+          "nodeRssBytes": 71688208,
+          "nodeRssDeltaBytes": 0,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        },
+        {
+          "round": 5,
+          "ms": 85.821,
+          "nodeRssBytes": 78635984,
+          "nodeRssDeltaBytes": 16384,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        },
+        {
+          "round": 6,
+          "ms": 83.658,
+          "nodeRssBytes": 78635984,
+          "nodeRssDeltaBytes": 0,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        },
+        {
+          "round": 7,
+          "ms": 68.452,
+          "nodeRssBytes": 89270664,
+          "nodeRssDeltaBytes": 0,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        },
+        {
+          "round": 8,
+          "ms": 90.768,
+          "nodeRssBytes": 89270664,
+          "nodeRssDeltaBytes": 0,
+          "totalCount": 408,
+          "returned": 50,
+          "hash": "5be2ccc8ceb21e2002b4fde4b4b16009cca4c86a8288999786900d0d50c5fbeb"
+        }
+      ]
+    },
+    {
+      "name": "synthetic-50k-ranker-stream",
+      "mode": "stdin-50k-paths",
+      "query": "feature-item handler",
+      "limit": 50,
+      "rounds": 8,
+      "hashConsistent": true,
+      "outputHash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24",
+      "legacyMedianMs": 78.607,
+      "legacyP95Ms": 112.129,
+      "rustMedianMs": 26.596,
+      "rustP95Ms": 31.293,
+      "deltaPct": -66.17,
+      "legacySamples": [
+        {
+          "round": 1,
+          "ms": 112.129,
+          "nodeRssBytes": 141853256,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        },
+        {
+          "round": 2,
+          "ms": 70.516,
+          "nodeRssBytes": 142262856,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        },
+        {
+          "round": 3,
+          "ms": 79.578,
+          "nodeRssBytes": 150800000,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        },
+        {
+          "round": 4,
+          "ms": 78.437,
+          "nodeRssBytes": 150800000,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        },
+        {
+          "round": 5,
+          "ms": 76.648,
+          "nodeRssBytes": 150800000,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        },
+        {
+          "round": 6,
+          "ms": 77.936,
+          "nodeRssBytes": 150816384,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        },
+        {
+          "round": 7,
+          "ms": 80.575,
+          "nodeRssBytes": 150832768,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        },
+        {
+          "round": 8,
+          "ms": 78.777,
+          "nodeRssBytes": 150865536,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        }
+      ],
+      "rustSamples": [
+        {
+          "round": 1,
+          "ms": 25.338,
+          "nodeRssBytes": 141853256,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        },
+        {
+          "round": 2,
+          "ms": 26.746,
+          "nodeRssBytes": 141853256,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        },
+        {
+          "round": 3,
+          "ms": 28.175,
+          "nodeRssBytes": 150800000,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        },
+        {
+          "round": 4,
+          "ms": 26.445,
+          "nodeRssBytes": 150800000,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        },
+        {
+          "round": 5,
+          "ms": 25.777,
+          "nodeRssBytes": 150800000,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        },
+        {
+          "round": 6,
+          "ms": 26.827,
+          "nodeRssBytes": 150800000,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        },
+        {
+          "round": 7,
+          "ms": 31.293,
+          "nodeRssBytes": 150832768,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        },
+        {
+          "round": 8,
+          "ms": 25.913,
+          "nodeRssBytes": 150865536,
+          "totalCount": 5664,
+          "returned": 50,
+          "hash": "5ecde6965fea668c2668d3abf62fbb6d561a17f789b036dfab8fa0e290aa7c24"
+        }
+      ]
+    },
+    {
+      "name": "temp-2k-files-real-rg",
+      "mode": "real-rg-temp-2k",
+      "query": "workspace-file 12",
+      "limit": 50,
+      "rounds": 8,
+      "hashConsistent": true,
+      "outputHash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6",
+      "legacyMedianMs": 13.552,
+      "legacyP95Ms": 29.946,
+      "rustMedianMs": 25.258,
+      "rustP95Ms": 37.403,
+      "deltaPct": 86.39,
+      "legacySamples": [
+        {
+          "round": 1,
+          "ms": 29.946,
+          "nodeRssBytes": 151078528,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        },
+        {
+          "round": 2,
+          "ms": 13.815,
+          "nodeRssBytes": 151078528,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        },
+        {
+          "round": 3,
+          "ms": 24.483,
+          "nodeRssBytes": 151078528,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        },
+        {
+          "round": 4,
+          "ms": 19.875,
+          "nodeRssBytes": 151078528,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        },
+        {
+          "round": 5,
+          "ms": 12.098,
+          "nodeRssBytes": 151078528,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        },
+        {
+          "round": 6,
+          "ms": 10.42,
+          "nodeRssBytes": 151078528,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        },
+        {
+          "round": 7,
+          "ms": 10.301,
+          "nodeRssBytes": 151094912,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        },
+        {
+          "round": 8,
+          "ms": 13.288,
+          "nodeRssBytes": 151094912,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        }
+      ],
+      "rustSamples": [
+        {
+          "round": 1,
+          "ms": 20.68,
+          "nodeRssBytes": 151078528,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        },
+        {
+          "round": 2,
+          "ms": 34.134,
+          "nodeRssBytes": 151078528,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        },
+        {
+          "round": 3,
+          "ms": 26.736,
+          "nodeRssBytes": 151078528,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        },
+        {
+          "round": 4,
+          "ms": 25.105,
+          "nodeRssBytes": 151078528,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        },
+        {
+          "round": 5,
+          "ms": 18.456,
+          "nodeRssBytes": 151078528,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        },
+        {
+          "round": 6,
+          "ms": 25.412,
+          "nodeRssBytes": 151078528,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        },
+        {
+          "round": 7,
+          "ms": 20.602,
+          "nodeRssBytes": 151094912,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        },
+        {
+          "round": 8,
+          "ms": 37.403,
+          "nodeRssBytes": 151094912,
+          "totalCount": 299,
+          "returned": 50,
+          "hash": "a1165d298726150c65755295b195a7d3c74335567ffae64db149b39468e6ddf6"
+        }
+      ]
+    }
+  ]
+}

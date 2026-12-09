@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-09",
+  "scope": "RUST-03 4.2a (Codex session history reconstruction, physical prefix validation, and paginated/visible filtering in tavro-history)",
+  "rustBinary": {
+    "target": "darwin-arm64 release",
+    "path": "native/tavro-rust/target/release/tavro-rust",
+    "sha256": "553ec027f5ab4e2dd8faff2f93e25b6a60767062d1968fd73b81f764b6b117b1"
+  },
+  "baselineSources": {
+    "codex-local-history.ts": "2774eb247c8ebbafe64c5fee1e2c2121fa7275b2b441a9631a1d9eb2f02efb93",
+    "transcript-line-decoders-codex.ts": "230752efe2ab20783d6d5591937d924696bd3e16708c5805fd63868c788c1cc5",
+    "transcript-stream-lines.ts": "6e3c47197beddbf1104453984dafd7a9516d2c5fbbfff4cbf08c5d617a498b1c"
+  },
+  "checks": {
+    "cargoTestWorkspace": {
+      "command": "cargo test --manifest-path native/tavro-rust/Cargo.toml --locked --workspace",
+      "passed": true,
+      "tavroHistoryTests": 10
+    },
+    "cargoClippyWorkspace": {
+      "command": "cargo clippy --manifest-path native/tavro-rust/Cargo.toml --locked --workspace --all-targets -- -D warnings",
+      "passed": true
+    },
+    "cargoBuildRelease": {
+      "command": "cargo build --release --manifest-path native/tavro-rust/Cargo.toml --locked -p tavro-rust",
+      "passed": true
+    },
+    "nodeTests": {
+      "files": [
+        "src/main/native-chat/agent-session-journal/history-import/journal-codex-history.test.ts",
+        "src/main/native-chat/transcript-history/codex/rust-codex-history.test.ts",
+        "src/main/codex/history/bridges/codex-legacy-session-copy.test.ts",
+        "src/main/native-chat/agent-session-journal/history-import/journal-pi-history.test.ts",
+        "src/main/native-chat/transcript-streaming/transcript-stream-lines.test.ts",
+        "src/main/usage/rollups/rust-usage-lifecycle.test.ts"
+      ],
+      "passed": true,
+      "totalTests": 62
+    },
+    "typecheckNode": {
+      "command": "pnpm tc:node",
+      "passed": true
+    },
+    "formatAndLintChanged": {
+      "command": "pnpm exec oxfmt --write <changed> && pnpm exec oxlint <changed>",
+      "passed": true
+    },
+    "checkChanged": {
+      "command": "pnpm check:changed --base=HEAD",
+      "passedChecks": 26,
+      "totalChecks": 28,
+      "newDiagnosticsOnChangedFiles": 0,
+      "preExistingUnrelatedFailures": [
+        "main-sync-fs-ratchet: src/main/cc-switch/cc-switch-cliproxy-auth-sync.ts (pre-existing on HEAD, outside Domain 4)",
+        "main-blocking-helper-ratchet: src/main/cc-switch/* referencing cc-switch-cliproxy-auth-sync.ts (pre-existing on HEAD, outside Domain 4)"
+      ]
+    }
+  },
+  "benchmark": {
+    "artifact": "docs/reports/assets/2026-12-09-rust-session-history-42/benchmark-final.json",
+    "rounds": 8,
+    "totalSamples": 48,
+    "allDigestsMatched": true,
+    "summary": {
+      "paginated-heavy-noise": {
+        "baselineMedianMs": 178.32,
+        "rustMedianMs": 142.04,
+        "deltaPct": -20.3,
+        "baselineP95Ms": 198.68,
+        "rustP95Ms": 167.69,
+        "baselineNodeRssMiB": 138.8,
+        "rustNodeRssMiB": 150.5,
+        "nodeRssDeltaPct": 8.5
+      },
+      "paginated-lineage-3seg": {
+        "baselineMedianMs": 203.13,
+        "rustMedianMs": 181.86,
+        "deltaPct": -10.5,
+        "baselineP95Ms": 273.99,
+        "rustP95Ms": 223.79,
+        "baselineNodeRssMiB": 147.6,
+        "rustNodeRssMiB": 151.8,
+        "nodeRssDeltaPct": 2.8
+      },
+      "legacy-large-bodies": {
+        "baselineMedianMs": 86.96,
+        "rustMedianMs": 115.9,
+        "deltaPct": 33.3,
+        "baselineP95Ms": 92.52,
+        "rustP95Ms": 120.91,
+        "baselineNodeRssMiB": 128.7,
+        "rustNodeRssMiB": 123.5,
+        "nodeRssDeltaPct": -4.1
+      }
+    }
+  },
+  "rust03Checklist": {
+    "checked": ["4.2a"],
+    "unchecked": ["4.2", "4.2b", "4.2c", "4.3", "1.5"]
+  }
+}
