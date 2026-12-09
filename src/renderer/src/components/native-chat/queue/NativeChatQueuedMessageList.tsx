@@ -182,15 +182,17 @@ export function NativeChatQueuedMessageList({
     }
     setExpanded(!expanded)
   }
+  const hasQueueContent = cards.length > 0 || Boolean(pause)
   return (
     <div
       ref={regionRef}
       aria-live="polite"
       data-native-chat-queue=""
+      data-has-items={hasQueueContent ? '' : undefined}
       data-user-open={userOpen || undefined}
       data-editing={editing || undefined}
       data-list-focus={listFocused || undefined}
-      className="relative shrink-0"
+      className="relative z-30 shrink-0"
     >
       {/* One chat-spacing unit, measured so row caps and the short-pane test scale with the chat's text size. */}
       <span ref={unitRef} aria-hidden className="pointer-events-none absolute h-1 w-0" />

@@ -24,7 +24,8 @@ import {
 export function useNativeChatModelBrowser(
   control: NativeChatCcSwitchControl,
   open: boolean,
-  currentModel?: string
+  currentModel?: string,
+  onAntigravityAccountSelected?: () => void
 ) {
   const [browse, setBrowse] = useState<NativeChatSourceBrowse | null>(null)
   const currentClient = control.currentClientApp ?? control.app
@@ -152,7 +153,12 @@ export function useNativeChatModelBrowser(
         if (control.selection?.route && control.selection.canChange) {
           void control.select(null).catch(() => undefined)
         }
-        void antigravityCatalog.selectAccount(target.providerId).catch(() => undefined)
+        void antigravityCatalog
+          .selectAccount(target.providerId)
+          .then(() => {
+            onAntigravityAccountSelected?.()
+          })
+          .catch(() => undefined)
         return true
       }
       if (

@@ -119,7 +119,7 @@ export class StructuredAgentSessionIdleSweep {
   async release(sessionId: string, anyway = false): Promise<void> {
     const window = (): 0 | null => (anyway ? 0 : this.releaseWindow(sessionId))
     if (!this.deps.isDisposed() && window() === 0) {
-      await this.sweepSession(sessionId, 0, window)
+      await this.sweepSession(sessionId, 0, window, anyway)
     }
   }
 
@@ -135,10 +135,17 @@ export class StructuredAgentSessionIdleSweep {
   private async sweepSession(
     sessionId: string,
     agentIdleMs: number | null,
-    release?: () => 0 | null
+    release?: () => 0 | null,
+    ignoreOpenDispatch = false
   ): Promise<void> {
     const unconfirmed = await this.deps.serialize(sessionId, () =>
-      this.tickUnderSerialize(sessionId, release ? release() : agentIdleMs, null, !!release)
+      this.tickUnderSerialize(
+        sessionId,
+        release ? release() : agentIdleMs,
+        null,
+        !!release,
+        ignoreOpenDispatch
+      )
     )
     if (!unconfirmed) {
       return
@@ -154,7 +161,8 @@ export class StructuredAgentSessionIdleSweep {
           sessionId,
           release ? release() : this.idleWindow(),
           unconfirmed,
-          !!release
+          !!release,
+          ignoreOpenDispatch
         )
       } else if (this.deps.sessions.get(sessionId)?.child === unconfirmed) {
         this.deps.sessions.touch(sessionId)
@@ -167,7 +175,8 @@ export class StructuredAgentSessionIdleSweep {
     sessionId: string,
     agentIdleMs: number | null,
     confirmed: RunningChild | null,
-    releasing = false
+    releasing = false,
+    ignoreOpenDispatch = false
   ): Promise<RunningChild | null> {
     const session = this.deps.sessions.get(sessionId)
     if (!session || this.deps.isDisposed()) {
@@ -181,7 +190,7 @@ export class StructuredAgentSessionIdleSweep {
     if (
       session.child &&
       session.child.phase !== 'starting' &&
-      (await this.owesWork(sessionId, session))
+      (await this.owesWork(sessionId, session, ignoreOpenDispatch))
     ) {
       this.deps.sessions.touch(sessionId)
       return null
@@ -209,7 +218,10 @@ export class StructuredAgentSessionIdleSweep {
       }
       await this.deps.stopAgent(sessionId)
     }
-    await this.deps.closeConversation(sessionId)
+    // An open bot dispatch survives child restart, so explicit account-switch release keeps its handle open.
+    if (!ignoreOpenDispatch || !this.deps.hasOpenDispatch(sessionId)) {
+      await this.deps.closeConversation(sessionId)
+    }
     return null
   }
 
@@ -225,14 +237,16 @@ export class StructuredAgentSessionIdleSweep {
   /** Without a child, leftover turns/prompts are history and cannot retain the handle. */
   private async owesWork(
     sessionId: string,
-    session: StructuredAgentSessionHostSession
+    session: StructuredAgentSessionHostSession,
+    ignoreOpenDispatch = false
   ): Promise<boolean> {
     return (
       (await this.queuedOrDelivering(sessionId, session)) ||
       structuredAgentSessionChildHasOpenWork(
         {
           childWorkOpen: () => this.deps.childWorkOpen(sessionId),
-          hasOpenDispatch: () => this.deps.hasOpenDispatch(sessionId),
+          hasOpenDispatch: () =>
+            ignoreOpenDispatch ? false : this.deps.hasOpenDispatch(sessionId),
           providerHoldsDispatch: () => this.deps.providerHoldsDispatch(sessionId)
         },
         await readHostStructuredAgentSessionWork(this.deps, sessionId, { kind: 'child-work' })

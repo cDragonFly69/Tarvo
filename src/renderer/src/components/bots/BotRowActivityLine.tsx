@@ -252,6 +252,9 @@ export function BotRowLineText({
   if (line?.kind === 'replying' && line.place) {
     return <ReplyingAtLabel place={line.place} />
   }
+  if (line?.kind === 'needYouElsewhere') {
+    return <span className="font-medium text-agent-question-text">{lineText(t, line, now)}</span>
+  }
   return <>{line ? lineText(t, line, now) : (fallback ?? '')}</>
 }
 

@@ -131,6 +131,7 @@ export const CARD_IDENTITY_PARTS = {
         repo={card.repo}
         card={card}
         hasHoverDetails={props.hasHoverDetails === true}
+        compact={card.compactLine}
       />
     ) : null
   ),
@@ -171,6 +172,7 @@ export const CARD_IDENTITY_PARTS = {
     <WorktreeCardDeleteQuickAction
       onPointerDown={card.stopQuickActionPointerPropagation}
       onClick={card.handleWorkspaceQuickAction}
+      compact={card.compactLine}
     />
   )),
   MetaRepoBadge: part(['hasHoverDetails'], (props, _children, card) =>

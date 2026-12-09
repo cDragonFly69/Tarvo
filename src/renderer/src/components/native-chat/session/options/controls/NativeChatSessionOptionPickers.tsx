@@ -9,6 +9,7 @@ import type {
 } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import type { NativeChatOptionPickerRequest } from './native-chat-option-picker-request'
 import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
+import { awaitPendingAntigravityAccountSwitch } from './antigravity-account-switch-gate'
 import { useNativeChatCcSwitch } from './use-native-chat-cc-switch'
 import { NativeChatSessionOptionPopover } from './NativeChatSessionOptionPopover'
 import { translate } from '@/i18n/i18n'
@@ -125,6 +126,9 @@ function NativeChatSessionOptionPickersInner({
         onPickModel={async (value) => {
           markPending(model.id)({ id: model.id, value })
           try {
+            if (agent === 'antigravity') {
+              await awaitPendingAntigravityAccountSwitch()
+            }
             return await surface.setOption(model.id, value)
           } finally {
             markPending(model.id)(null)
@@ -140,7 +144,12 @@ function NativeChatSessionOptionPickersInner({
           runSessionOptionSurfaceCall(
             { id: descriptor.id, value },
             markPending(descriptor.id),
-            () => surface.setOption(descriptor.id, value)
+            async () => {
+              if (agent === 'antigravity') {
+                await awaitPendingAntigravityAccountSwitch()
+              }
+              return surface.setOption(descriptor.id, value)
+            }
           )
         }
         onAction={(descriptor) =>

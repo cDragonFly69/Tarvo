@@ -229,7 +229,7 @@
         "props": {
           "grow": true,
           "gap": "md",
-          "inset": "=place.compactLine ? 'start' : 'none'",
+          "inset": "none",
           "overflow": "=vars.inlineAgents || links.count > 1 ? 'visible' : 'clip'"
         },
         "children": [

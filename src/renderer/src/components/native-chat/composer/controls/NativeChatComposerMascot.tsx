@@ -26,6 +26,7 @@ function resolveMountDualMascotStage(): DualMascotMountFn | undefined {
 
 const PET_COUNT_ORDER: readonly NativeChatPixelCompanionCount[] = [5, 2, 1]
 const QUESTION_CARD_SELECTOR = '[data-native-chat-question-card]'
+const QUEUE_ITEMS_SELECTOR = '[data-native-chat-queue][data-has-items]'
 
 function resolveMascotSpec(count: NativeChatPixelCompanionCount): string {
   if (count === 1) {
@@ -90,6 +91,7 @@ export function NativeChatComposerMascot({
   const prevDraftRef = useRef(draft)
 
   const [domQuestionOpen, setDomQuestionOpen] = useState(false)
+  const [domQueueOpen, setDomQueueOpen] = useState(false)
 
   const isQuestionActive = awaitingQuestion || domQuestionOpen
   const camp = resolveMascotCamp(agent)
@@ -110,23 +112,34 @@ export function NativeChatComposerMascot({
     return () => observer.disconnect()
   }, [enabled])
 
-  // Detect question cards in the nearest chat dock as a fallback when awaitingQuestion is not passed.
+  // Track question cards and queued message trays in the nearest chat dock so the mascot yields cleanly when queued messages sit above the composer.
   useEffect(() => {
-    if (!enabled || awaitingQuestion) {
+    if (!enabled) {
       setDomQuestionOpen(false)
+      setDomQueueOpen(false)
       return
     }
     const stage = stageRef.current
     const dock = stage?.closest('[data-native-chat-dock]')
     if (!dock) {
+      setDomQuestionOpen(false)
+      setDomQueueOpen(false)
       return
     }
     const sync = (): void => {
-      setDomQuestionOpen(dock.querySelector(QUESTION_CARD_SELECTOR) !== null)
+      setDomQueueOpen(dock.querySelector(QUEUE_ITEMS_SELECTOR) !== null)
+      setDomQuestionOpen(
+        awaitingQuestion ? false : dock.querySelector(QUESTION_CARD_SELECTOR) !== null
+      )
     }
     sync()
     const observer = new MutationObserver(sync)
-    observer.observe(dock, { childList: true, subtree: true })
+    observer.observe(dock, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-has-items']
+    })
     return () => observer.disconnect()
   }, [enabled, awaitingQuestion])
 
@@ -140,7 +153,7 @@ export function NativeChatComposerMascot({
       streaming: isWorking,
       streamTier: 2,
       hasError: false,
-      yieldMode: 'none',
+      yieldMode: domQueueOpen ? 'peek' : 'none',
       miniPileEnabled: petCount === 5,
       quadEnabled: false,
       reducedMotion: prefersReducedMotion()
@@ -178,12 +191,12 @@ export function NativeChatComposerMascot({
       streaming: isWorking,
       streamTier: 2,
       hasError: false,
-      yieldMode: 'none',
+      yieldMode: domQueueOpen ? 'peek' : 'none',
       miniPileEnabled: petCount === 5,
       quadEnabled: false,
       reducedMotion: prefersReducedMotion()
     })
-  }, [camp, mascotSpec, petCount, isWorking])
+  }, [camp, mascotSpec, petCount, isWorking, domQueueOpen])
 
   // Notify send when a turn begins.
   useEffect(() => {
@@ -225,6 +238,7 @@ export function NativeChatComposerMascot({
     <div
       ref={stageRef}
       data-composer-mascot=""
+      data-yielded-for-queue={domQueueOpen ? '' : undefined}
       onContextMenu={(event) => {
         event.preventDefault()
         const nextCount =

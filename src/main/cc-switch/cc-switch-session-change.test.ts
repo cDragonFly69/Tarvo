@@ -346,3 +346,84 @@ test('provider work arriving during the idle check keeps the old process and rou
   expect(child?.close).toBeUndefined()
   expect(current.store.getRecord(SESSION)?.ccSwitch).toBeUndefined()
 })
+
+test('an idle worker with an open bot dispatch can switch API providers between turns', async () => {
+  rig = await createQueuedMessageTestRig({
+    restartable: true,
+    hostDeps: { hasOpenDispatch: () => true }
+  })
+  const current = rig
+  await eventually(() => {
+    expect(current.host.collaboratorsForTests().sessions.get(SESSION)?.child?.phase).toBe('ready')
+  })
+  await current.settleAccepted(await current.workingSend(), 'first')
+  await eventually(() => {
+    expect(current.host.collaboratorsForTests().conversationDelivery.loop.isRunning(SESSION)).toBe(
+      false
+    )
+  })
+  expect(await current.host.launchChanges().canChange(SESSION)).toBe(true)
+  const changed = await select(current, binding('codex'))
+  expect(changed.ccSwitch).toEqual(binding('codex'))
+  expect(current.host.collaboratorsForTests().sessions.get(SESSION)?.child).toBeNull()
+})
+
+test('an idle worker with an open bot dispatch releases its child on forced account-switch release while keeping its handle', async () => {
+  rig = await createQueuedMessageTestRig({
+    restartable: true,
+    hostDeps: { hasOpenDispatch: () => true }
+  })
+  const current = rig
+  await eventually(() => {
+    expect(current.host.collaboratorsForTests().sessions.get(SESSION)?.child?.phase).toBe('ready')
+  })
+  await current.settleAccepted(await current.workingSend(), 'first')
+  await eventually(() => {
+    expect(current.host.collaboratorsForTests().conversationDelivery.loop.isRunning(SESSION)).toBe(
+      false
+    )
+  })
+  await current.host.releaseIdleSession(SESSION, false)
+  expect(current.host.collaboratorsForTests().sessions.get(SESSION)?.child).not.toBeNull()
+
+  await current.host.releaseIdleSession(SESSION, true)
+  const session = current.host.collaboratorsForTests().sessions.get(SESSION)
+  expect(session).toBeDefined()
+  expect(session?.child).toBeNull()
+})
+
+test('an idle worker with an open bot dispatch retires an outgrown account child before the next send', async () => {
+  let accountHome: { variable: string; path: string } = {
+    variable: 'CODEX_HOME',
+    path: '/tmp/account-a'
+  }
+  rig = await createQueuedMessageTestRig({
+    restartable: true,
+    acquiredAccountHome: () => accountHome,
+    hostDeps: {
+      hasOpenDispatch: () => true,
+      launchAccountHome: async () => accountHome
+    }
+  })
+  const current = rig
+  await eventually(() => {
+    expect(current.host.collaboratorsForTests().sessions.get(SESSION)?.child?.phase).toBe('ready')
+  })
+  await current.settleAccepted(await current.workingSend(), 'first')
+  await eventually(() => {
+    expect(current.host.collaboratorsForTests().conversationDelivery.loop.isRunning(SESSION)).toBe(
+      false
+    )
+  })
+  const beforeChild = current.host.collaboratorsForTests().sessions.get(SESSION)?.child
+  expect(beforeChild?.accountHome).toEqual({ variable: 'CODEX_HOME', path: '/tmp/account-a' })
+  accountHome = { variable: 'CODEX_HOME', path: '/tmp/account-b' }
+
+  const { id, result } = current.send('continue on new account')
+  expect(await result).toMatchObject({ ok: true })
+  await eventually(async () => expect((await current.submission(id))?.handedOverAt).toBeDefined())
+  const afterChild = current.host.collaboratorsForTests().sessions.get(SESSION)?.child
+  expect(afterChild).not.toBeNull()
+  expect(afterChild).not.toBe(beforeChild)
+  expect(afterChild?.accountHome).toEqual({ variable: 'CODEX_HOME', path: '/tmp/account-b' })
+})

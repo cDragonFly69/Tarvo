@@ -47,7 +47,11 @@ export function createStructuredAgentSessionOutgrownRetirement(input: {
           fence: session.child.fence,
           executionOptions: submission.options
         }) === true,
-      work: input.retainedWork(sessionId, continuingId),
+      work: {
+        ...input.retainedWork(sessionId, continuingId),
+        // An open bot dispatch survives child restart and must not pin an idle worker to an outgrown account/login.
+        hasOpenDispatch: () => false
+      },
       launchPermission: async () => {
         const record = deps.store.getRecord(sessionId)
         return (

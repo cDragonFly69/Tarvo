@@ -51,7 +51,9 @@ export function NativeChatSessionOptionPopover(
   const route = ccSwitch.selection?.route
   const nativeValue = model.kind.type === 'select' ? model.kind.currentValue : undefined
   const currentModel = route?.model ?? model.fallbackModel ?? nativeValue
-  const browser = useNativeChatModelBrowser(ccSwitch, view !== null, currentModel)
+  const browser = useNativeChatModelBrowser(ccSwitch, view !== null, currentModel, () => {
+    props.onDemandModels?.(true)
+  })
   const {
     browse: sourceBrowse,
     setBrowse: setSourceBrowse,

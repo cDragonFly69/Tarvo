@@ -109,3 +109,17 @@ html[data-ag-cs-theme='light'] .ag-cs-dual-stage .ag-v2-mascot-actor::after {
     display: none;
   }
 }
+
+/* Yield the composer roof mascot while queued messages sit above the composer so queue actions stay unobstructed. */
+[data-native-chat-dock]:has([data-native-chat-queue][data-has-items]) .ag-cs-dual-stage,
+.ag-cs-dual-stage[data-yielded-for-queue] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+
+[data-native-chat-dock]:has([data-native-chat-queue][data-has-items]) .ag-v2-mascot-actor,
+.ag-cs-dual-stage[data-yielded-for-queue] .ag-v2-mascot-actor {
+  pointer-events: none !important;
+}

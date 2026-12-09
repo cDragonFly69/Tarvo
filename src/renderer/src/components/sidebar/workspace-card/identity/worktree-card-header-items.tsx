@@ -15,11 +15,13 @@ import { formatSparseDirectoryPreview } from '../controller/worktree-card-model'
 export function WorktreeCardRepoChip({
   repo,
   card,
-  hasHoverDetails = false
+  hasHoverDetails = false,
+  compact = false
 }: {
   repo: Repo
   card?: IdentityBadgeProps['card']
   hasHoverDetails?: boolean
+  compact?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const hover = card ? identityIndicatorHoverHandlers({ card, hasHoverDetails }) : null
@@ -55,9 +57,12 @@ export function WorktreeCardRepoChip({
           }
         }}
         onFocus={hover?.onFocus}
-        className="icon-control inline-flex size-4 shrink-0 items-center justify-center rounded-[4px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className={cn(
+          'icon-control inline-flex size-4 shrink-0 items-center justify-center rounded-[4px] outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          compact && '[--icon-control-target:1.25rem]'
+        )}
       >
-        <RepoMark repo={repo} className="size-5" />
+        <RepoMark repo={repo} className={compact ? 'size-4' : 'size-5'} />
       </button>
     </ProjectPeekPopover>
   )
@@ -276,10 +281,12 @@ export function WorktreeCardSparseBadge({
 
 export function WorktreeCardDeleteQuickAction({
   onPointerDown,
-  onClick
+  onClick,
+  compact = false
 }: {
   onPointerDown: React.PointerEventHandler<HTMLButtonElement>
   onClick: React.MouseEventHandler<HTMLButtonElement>
+  compact?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -291,8 +298,9 @@ export function WorktreeCardDeleteQuickAction({
           onPointerDown={onPointerDown}
           onClick={onClick}
           className={cn(
-            'icon-control inline-flex size-4 items-center justify-center rounded bg-transparent opacity-0 transition-colors transition-opacity',
-            'group-hover/worktree-card:opacity-100 group-focus-within/worktree-card:opacity-100 focus-visible:opacity-100',
+            'icon-control inline-flex size-4 items-center justify-center rounded bg-transparent opacity-0 pointer-events-none transition-[color,opacity]',
+            compact && '[--icon-control-target:1.25rem]',
+            'group-hover/worktree-card:pointer-events-auto group-hover/worktree-card:opacity-100 group-focus-within/worktree-card:pointer-events-auto group-focus-within/worktree-card:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100',
             'text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10 focus-visible:text-destructive'
           )}
           aria-label={t('auto.components.sidebar.WorktreeCard.6f09f58541', 'Delete workspace')}
