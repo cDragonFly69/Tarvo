@@ -173,6 +173,7 @@ export function collectConfiguredBrands(input: {
   alternateApp: CcSwitchApp
   alternateProviders: readonly CcSwitchProvider[]
   antigravityProviders: readonly CcSwitchProvider[]
+  antigravityModels?: readonly { id: string; label?: string }[]
 }): Set<NativeChatModelBrand> {
   const brands = new Set<NativeChatModelBrand>()
   if (input.currentApp) {
@@ -189,6 +190,12 @@ export function collectConfiguredBrands(input: {
   }
   if (input.antigravityProviders.length > 0) {
     brands.add('google')
+    for (const model of input.antigravityModels ?? []) {
+      const modelBrand = nativeChatModelBrand(model.id, model.label)
+      if (modelBrand !== 'other') {
+        brands.add(modelBrand)
+      }
+    }
   }
   for (const provider of [...input.providers, ...input.alternateProviders]) {
     const nameBrand = nativeChatModelBrand(provider.name)

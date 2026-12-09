@@ -1,6 +1,6 @@
 import type { CcSwitchApp, CcSwitchModel } from '../../shared/cc-switch/cc-switch-types'
 import { isCcSwitchEffort, isCcSwitchModelId } from '../../shared/cc-switch/cc-switch-types'
-import { loopbackHost } from '../network/managed/network-policy'
+import { loopbackHost, privateLanHost } from '../network/managed/network-policy'
 import { readCcSwitchCodexConfig } from './cc-switch-codex-config'
 import { parseCcSwitchCustomHeaders } from './cc-switch-custom-headers'
 import { getAgentSessionOptionLaunchCatalog } from '../../shared/agent-session/options/agent-session-option-catalog'
@@ -58,9 +58,10 @@ function endpoint(value: unknown, protocol: CcSwitchProtocol): string {
     url.hash ||
     /\/(?:chat\/completions|responses|messages)\/?$/.test(url.pathname) ||
     /:(?:stream)?generateContent\/?$/.test(url.pathname) ||
-    (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopbackHost(url.hostname)))
+    (url.protocol !== 'https:' &&
+      !(url.protocol === 'http:' && (loopbackHost(url.hostname) || privateLanHost(url.hostname))))
   ) {
-    throw new Error('This provider needs an HTTPS API address or a local HTTP endpoint.')
+    throw new Error('This provider needs an HTTPS API address or a local/private HTTP endpoint.')
   }
   // Claude appends /v1 itself; CCS may store the versioned API address.
   if (protocol === 'anthropic') {

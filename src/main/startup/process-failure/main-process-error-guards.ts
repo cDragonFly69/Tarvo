@@ -141,6 +141,12 @@ function isBenignNativePtyFault(error: unknown): boolean {
   }
 }
 
+const TRANSIENT_SOCKET_ERROR_CODES = new Set([
+  'ECONNRESET',
+  'ECONNABORTED',
+  'ERR_STREAM_PREMATURE_CLOSE'
+])
+
 // Stays installed for good: Electron's default handler shows a modal that blocks main until someone clicks OK.
 export function installUncaughtExceptionQuitGuard(
   quit: () => void = quitAfterFatalException
@@ -150,6 +156,12 @@ export function installUncaughtExceptionQuitGuard(
     const errorCode = readErrorProperty(error, 'code')
     // A local PTY that died under us is not a main-process fault (same rule as the daemon and tavrod).
     if (errorCode === 'EIO' || errorCode === 'EPIPE' || isBenignNativePtyFault(error)) {
+      return
+    }
+    // An abrupt upstream or local proxy socket reset (e.g. ECONNRESET from an incompatible gateway)
+    // should surface as a request/session failure instead of terminating the Electron main process.
+    if (typeof errorCode === 'string' && TRANSIENT_SOCKET_ERROR_CODES.has(errorCode)) {
+      recordFatalMainProcessError('main_unhandled_rejection', error)
       return
     }
     // Faults during teardown (or while recording) are expected once main is broken; quit once.

@@ -75,9 +75,10 @@ export async function selectNativeChatModelOption(args: {
     onPickModel,
     notePick
   } = args
-  const ccSwitchSupplier = supplier?.id.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX)
-    ? undefined
-    : supplier
+  const ccSwitchSupplier =
+    supplier?.id.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX) && ccSwitch.app === 'antigravity'
+      ? undefined
+      : supplier
   const sameModel = value === currentModel && ccSwitchSupplier?.id === route?.providerId
   if (!sourceOnly && sameModel && !picked && route && model.settable) {
     await onPickModel(value)

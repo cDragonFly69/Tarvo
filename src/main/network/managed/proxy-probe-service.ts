@@ -11,7 +11,7 @@ import { readNetworkProxySettings } from '../../browser/network/execution-routes
 import { normalizeHost } from './network-policy'
 import { detectSystemHttpProxy } from './system-proxy-probe'
 
-const DEFAULT_PROBE_TIMEOUT_MS = 2_000
+const DEFAULT_PROBE_TIMEOUT_MS = 5_000
 const LOCAL_CANDIDATE_TIMEOUT_MS = 350
 const COMMON_LOCAL_PROXY_ENDPOINTS = [
   'http://127.0.0.1:7890',

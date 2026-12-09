@@ -39,7 +39,12 @@ export function loopbackHost(host: string): boolean {
 
 export function privateLanHost(host: string): boolean {
   const name = normalizeHost(host)
-  if (name.endsWith('.local')) {
+  if (
+    name.endsWith('.local') ||
+    name.endsWith('.internal') ||
+    name.endsWith('.lan') ||
+    name.endsWith('.home.arpa')
+  ) {
     return true
   }
   const family = isIP(name)
@@ -51,6 +56,7 @@ export function privateLanHost(host: string): boolean {
     const [a, b] = parts
     return (
       a === 10 ||
+      (a === 100 && b! >= 64 && b! <= 127) ||
       (a === 172 && b! >= 16 && b! <= 31) ||
       (a === 192 && b === 168) ||
       (a === 169 && b === 254)
@@ -59,7 +65,7 @@ export function privateLanHost(host: string): boolean {
   if (family === 6) {
     return name.startsWith('fc') || name.startsWith('fd') || name.startsWith('fe80:')
   }
-  return false
+  return Boolean(name && !name.includes('.') && /^[a-z0-9-]+$/.test(name))
 }
 
 export function hostMatches(host: string, rules: readonly string[]): boolean {

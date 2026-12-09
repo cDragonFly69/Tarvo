@@ -90,6 +90,7 @@ export class CcSwitchProtocolBridge {
     this.server.maxConnections = 64
     this.server.requestTimeout = MODEL_REQUEST_TIMEOUT_MS
     this.server.headersTimeout = 15_000
+    this.server.on('clientError', (_error, socket) => socket.destroy())
     this.server.listen(0, '127.0.0.1')
     await once(this.server, 'listening')
     const address = this.server.address()
@@ -143,6 +144,8 @@ export class CcSwitchProtocolBridge {
       }
     })
     request.once('aborted', () => abort.abort())
+    request.on('error', () => abort.abort())
+    response.on('error', () => abort.abort())
     let route: Route | undefined
     try {
       const rawUrl = request.url ?? ''

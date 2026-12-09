@@ -1,6 +1,8 @@
+import { antigravityGatewayAccountId } from '../../shared/cc-switch/cc-switch-subscriptions'
 import type { CcSwitchRouteBinding } from '../../shared/cc-switch/cc-switch-types'
 import { protectedProxyEndpoint } from '../network/managed/network-desktop'
 import { managedProxyEnvironment } from '../network/managed/proxy-environment'
+import { ensureAntigravityGatewayEndpoint, withLoopbackNoProxy } from './cc-switch-cliproxy-gateway'
 import { resolveBoundCcSwitchCliRouteOffMain } from './cc-switch-route-worker-client'
 import { ccSwitchProtocolEndpoint } from './cc-switch-protocol-bridge'
 
@@ -19,26 +21,37 @@ export async function buildCcSwitchCodexLaunch(
   ) {
     throw new Error('Codex local-provider arguments conflict with this CC Switch API route.')
   }
-  const provider = await resolveBoundCcSwitchCliRouteOffMain(binding)
-  if (provider.app !== 'codex') {
+  if (binding.route.app !== 'codex') {
     throw new Error('The selected provider belongs to another CLI.')
   }
-  const api =
-    provider.authentication === 'api' ? await ccSwitchProtocolEndpoint(provider) : undefined
+  const isAntigravityGateway = Boolean(antigravityGatewayAccountId(binding.route.providerId))
+  const provider = isAntigravityGateway ? null : await resolveBoundCcSwitchCliRouteOffMain(binding)
+  if (provider && provider.app !== 'codex') {
+    throw new Error('The selected provider belongs to another CLI.')
+  }
+  const gateway = isAntigravityGateway ? await ensureAntigravityGatewayEndpoint(binding) : undefined
+  const api = gateway
+    ? { baseURL: gateway.baseURL, key: gateway.apiKey }
+    : provider?.authentication === 'api'
+      ? await ccSwitchProtocolEndpoint(provider)
+      : undefined
+  const isOfficial = !isAntigravityGateway && provider?.authentication === 'official'
+  const model = gateway ? gateway.routedModel : provider!.model
+  const disableWebSearch =
+    isAntigravityGateway ||
+    (provider?.authentication === 'api' && provider.protocol !== 'responses')
   const args = [
     '-c',
-    `model_provider=${JSON.stringify(provider.authentication === 'official' ? 'openai' : CC_SWITCH_CODEX_PROVIDER_ID)}`,
-    ...(provider.authentication === 'official'
+    `model_provider=${JSON.stringify(isOfficial ? 'openai' : CC_SWITCH_CODEX_PROVIDER_ID)}`,
+    ...(isOfficial
       ? ['-c', 'forced_login_method="chatgpt"']
       : [
           '-c',
           `model_providers.${CC_SWITCH_CODEX_PROVIDER_ID}={ name="CC Switch", base_url=${JSON.stringify(api!.baseURL)}, wire_api="responses", env_key="${AUTH_ENV}", requires_openai_auth=false }`
         ]),
     '-c',
-    `model=${JSON.stringify(provider.model)}`,
-    ...(provider.authentication === 'api' && provider.protocol !== 'responses'
-      ? ['-c', 'web_search="disabled"']
-      : [])
+    `model=${JSON.stringify(model)}`,
+    ...(disableWebSearch ? ['-c', 'web_search="disabled"'] : [])
   ]
   if (binding.route.effort) {
     args.push('-c', `model_reasoning_effort=${JSON.stringify(binding.route.effort)}`)
@@ -49,12 +62,13 @@ export async function buildCcSwitchCodexLaunch(
     )
   )
   const endpoint = protectedProxyEndpoint('executor')
+  const finalEnv = {
+    ...(endpoint ? managedProxyEnvironment(env, endpoint) : env),
+    ...(api ? { [AUTH_ENV]: api.key } : {})
+  }
   return {
-    env: {
-      ...(endpoint ? managedProxyEnvironment(env, endpoint) : env),
-      ...(api ? { [AUTH_ENV]: api.key } : {})
-    },
+    env: isAntigravityGateway ? withLoopbackNoProxy(finalEnv) : finalEnv,
     args,
-    modelProvider: provider.authentication === 'official' ? 'openai' : CC_SWITCH_CODEX_PROVIDER_ID
+    modelProvider: isOfficial ? 'openai' : CC_SWITCH_CODEX_PROVIDER_ID
   }
 }

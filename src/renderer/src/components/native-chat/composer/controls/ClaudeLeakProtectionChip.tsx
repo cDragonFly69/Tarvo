@@ -30,10 +30,9 @@ function presetFromStatus(status: ManagedNetworkStatus): ProtectionPreset {
   return status.settings.strictProxy ? 'strict' : 'auto'
 }
 
-/** 旧配置可能停在 inherit/direct：那是会断网的死状态，需要迁回 auto。 */
+/** 旧配置可能停在 inherit：需要迁回 auto；用户显式在设置里选 direct（如纯内网无代理）则保留。 */
 function needsModeMigration(status: ManagedNetworkStatus): boolean {
-  const mode = status.settings.claudeProxy.mode
-  return mode === 'inherit' || mode === 'direct'
+  return status.settings.claudeProxy.mode === 'inherit'
 }
 
 export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
@@ -182,7 +181,14 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
     })
   }
 
-  const label = proxyError ? '代理离线' : preset === 'strict' ? '全局防泄漏' : '防泄漏已开'
+  const isDirectMode = status?.settings.claudeProxy.mode === 'direct'
+  const label = isDirectMode
+    ? '直连模式'
+    : proxyError
+      ? '代理离线'
+      : preset === 'strict'
+        ? '全局防泄漏'
+        : '防泄漏已开'
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -190,19 +196,20 @@ export function ClaudeLeakProtectionChip(): React.JSX.Element | null {
         <Button
           type="button"
           size="xs"
-          variant="secondary"
-          className={cn('gap-1', proxyError ? 'text-destructive' : 'text-status-success-text')}
+          variant={isDirectMode ? 'ghost-muted' : proxyError ? 'ghost-destructive' : 'secondary'}
           aria-label={t(
             'auto.components.native.chat.composer.controls.ClaudeLeakProtectionChip.adeb7ce41c',
             'Claude leak protection'
           )}
         >
-          {proxyError ? (
-            <ShieldAlert className="size-3.5" aria-hidden />
-          ) : (
-            <ShieldCheck className="size-3.5" aria-hidden />
-          )}
-          <span>{label}</span>
+          <span className="inline-flex items-center gap-1">
+            {proxyError && !isDirectMode ? (
+              <ShieldAlert className="size-3.5" aria-hidden />
+            ) : (
+              <ShieldCheck className="size-3.5" aria-hidden />
+            )}
+            <span>{label}</span>
+          </span>
         </Button>
       </PopoverTrigger>
       <PopoverContent

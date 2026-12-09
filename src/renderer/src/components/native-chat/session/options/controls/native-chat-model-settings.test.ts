@@ -57,6 +57,30 @@ describe('routedReasoningChoices', () => {
     )
     expect(choices).toEqual([])
   })
+
+  it('merges official lower reasoning tiers when a provider catalog only declares upper tiers like xhigh/max', () => {
+    const choices = routedReasoningChoices(
+      'gpt-6.2-astra',
+      {
+        id: 'gpt-6.2-astra',
+        label: 'gpt-6.2-astra',
+        reasoningLevels: ['xhigh', 'max'],
+        reasoningConfigured: true
+      },
+      nativeModel,
+      undefined,
+      false,
+      false
+    )
+    expect(choices.map((choice) => choice.value)).toEqual([
+      'none',
+      'low',
+      'medium',
+      'high',
+      'xhigh',
+      'max'
+    ])
+  })
 })
 
 describe('nativeChatModelSettings', () => {

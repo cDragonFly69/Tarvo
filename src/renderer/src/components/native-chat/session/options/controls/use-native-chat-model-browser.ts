@@ -12,11 +12,12 @@ import {
   clientModelBrand,
   collectConfiguredBrands,
   nativeChatModelBrand,
-  providerMatchesBrand,
   type NativeChatModelBrand
 } from './native-chat-model-brand'
+import { resolveBrandBrowseTarget } from './native-chat-brand-browse'
 import {
   antigravityAccountIdFromProviderId,
+  ANTIGRAVITY_ACCOUNT_PREFIX,
   useAntigravityProviderSources
 } from './use-antigravity-provider-sources'
 
@@ -72,7 +73,8 @@ export function useNativeChatModelBrowser(
         providers: activeProviders,
         alternateApp,
         alternateProviders: alternateCatalog.providers,
-        antigravityProviders: mergedAntigravityProviders
+        antigravityProviders: mergedAntigravityProviders,
+        antigravityModels: antigravityCatalog.modelCatalog.models
       }),
     [
       currentClient,
@@ -80,7 +82,8 @@ export function useNativeChatModelBrowser(
       activeProviders,
       alternateApp,
       alternateCatalog.providers,
-      mergedAntigravityProviders
+      mergedAntigravityProviders,
+      antigravityCatalog.modelCatalog.models
     ]
   )
   const currentBrand = nativeChatModelBrand(currentModel)
@@ -100,58 +103,23 @@ export function useNativeChatModelBrowser(
   const browseBrand = (brand: NativeChatModelBrand) => {
     const primaryApp: CcSwitchApp =
       control.app === 'claude' || control.app === 'codex' ? control.app : 'codex'
-    if (brand === 'google' && mergedAntigravityProviders.length > 0) {
-      const preferredId =
-        browse?.app === 'antigravity'
-          ? browse.providerId
-          : currentClient === 'antigravity'
-            ? (control.selection?.route?.providerId ?? antigravityCatalog.activeProviderId)
-            : (antigravityCatalog.activeProviderId ?? mergedAntigravityProviders[0]?.id)
-      setBrowse({
-        app: 'antigravity',
-        providerId: preferredId,
-        brand: 'google'
+    setBrowse(
+      resolveBrandBrowseTarget({
+        brand,
+        currentClient,
+        currentBrand,
+        primaryApp,
+        alternateApp,
+        browse,
+        routeProviderId: control.selection?.route?.providerId,
+        activeProviders,
+        alternateProviders: alternateCatalog.providers,
+        antigravityProviders: antigravityCatalog.providers,
+        mergedAntigravityProviders,
+        antigravityActiveProviderId: antigravityCatalog.activeProviderId,
+        antigravityModels: antigravityCatalog.modelCatalog.models
       })
-      return
-    }
-    const currentProviderId =
-      browse && browse.app === primaryApp ? browse.providerId : control.selection?.route?.providerId
-    const currentProvider = activeProviders.find((entry) => entry.id === currentProviderId)
-    if (currentProvider && providerMatchesBrand(currentProvider, brand)) {
-      setBrowse({ app: primaryApp, providerId: currentProvider.id, brand })
-      return
-    }
-    const browsedAlternateProvider =
-      browse && browse.app === alternateApp
-        ? alternateCatalog.providers.find((entry) => entry.id === browse.providerId)
-        : undefined
-    if (browsedAlternateProvider && providerMatchesBrand(browsedAlternateProvider, brand)) {
-      setBrowse({ app: alternateApp, providerId: browsedAlternateProvider.id, brand })
-      return
-    }
-    const primaryMatch = activeProviders.find((entry) => providerMatchesBrand(entry, brand))
-    if (primaryMatch) {
-      setBrowse({ app: primaryApp, providerId: primaryMatch.id, brand })
-      return
-    }
-    const alternateMatch = alternateCatalog.providers.find((entry) =>
-      providerMatchesBrand(entry, brand)
     )
-    if (alternateMatch) {
-      setBrowse({ app: alternateApp, providerId: alternateMatch.id, brand })
-      return
-    }
-    if (!currentClient && brand === currentBrand) {
-      setBrowse(null)
-      return
-    }
-    const fallbackApp: CcSwitchApp =
-      brand === clientModelBrand(alternateApp) ? alternateApp : primaryApp
-    setBrowse({
-      app: fallbackApp,
-      providerId: fallbackApp === primaryApp ? currentProviderId : undefined,
-      brand
-    })
   }
   const selectSource = async (
     target: NativeChatSourceBrowse,
@@ -186,6 +154,17 @@ export function useNativeChatModelBrowser(
         }
         void antigravityCatalog.selectAccount(target.providerId).catch(() => undefined)
         return true
+      }
+      if (
+        (currentClient === 'claude' || currentClient === 'codex') &&
+        target.providerId?.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX)
+      ) {
+        setBrowse({
+          app: currentClient,
+          providerId: target.providerId,
+          brand: currentClient === 'claude' ? 'anthropic' : 'google'
+        })
+        return false
       }
       setBrowse({ ...target, brand: 'google' })
       return false
@@ -260,16 +239,30 @@ export function useNativeChatModelBrowser(
       : selectedClient === 'codex' && needsCodexCatalog
         ? codexCatalog
         : alternateCatalog
-  const providers =
-    selectedClient === 'antigravity'
-      ? mergedAntigravityProviders
-      : selectedClient === 'dsh'
-        ? []
-        : selectedClient === 'codex' && needsCodexCatalog
-          ? codexCatalog.providers
-          : selectedClient === control.app
-            ? control.providers
-            : alternateCatalog.providers
+  const providers = useMemo(() => {
+    const baseProviders =
+      selectedClient === 'antigravity'
+        ? mergedAntigravityProviders
+        : selectedClient === 'dsh'
+          ? []
+          : selectedClient === 'codex' && needsCodexCatalog
+            ? codexCatalog.providers
+            : selectedClient === control.app
+              ? control.providers
+              : alternateCatalog.providers
+    return selectedClient === 'claude' || selectedClient === 'codex'
+      ? [...baseProviders, ...antigravityCatalog.providers]
+      : baseProviders
+  }, [
+    selectedClient,
+    mergedAntigravityProviders,
+    needsCodexCatalog,
+    codexCatalog.providers,
+    control.app,
+    control.providers,
+    alternateCatalog.providers,
+    antigravityCatalog.providers
+  ])
   return {
     browse,
     setBrowse,

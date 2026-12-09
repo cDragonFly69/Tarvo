@@ -164,7 +164,19 @@ export function routedReasoningChoices(
       sourceModel.reasoningUnavailable ||
       sourceModel.reasoningConfigured)
   ) {
-    return sourceModel.reasoningLevels.map((value) => ({ value, label: value }))
+    if (sourceModel.reasoningUnavailable || sourceModel.reasoningLevels.length === 0) {
+      return []
+    }
+    const declared = sourceModel.reasoningLevels
+    const hasLowerStandardTier = declared.some((level) =>
+      ['none', 'off', 'minimal', 'low', 'medium', 'high'].includes(level.toLowerCase())
+    )
+    const officialSpec = hasLowerStandardTier ? null : resolveOfficialModelReasoningLevels(modelId)
+    const merged =
+      officialSpec && !officialSpec.unavailable
+        ? [...new Set([...officialSpec.levels, ...declared])]
+        : declared
+    return merged.map((value) => ({ value, label: value }))
   }
   const officialSpec = resolveOfficialModelReasoningLevels(modelId)
   if (officialSpec) {
