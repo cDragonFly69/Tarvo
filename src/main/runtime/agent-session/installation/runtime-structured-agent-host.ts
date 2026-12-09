@@ -1,3 +1,4 @@
+import { codexQuotaSnapshotFromRateLimits } from '../../../codex/structured/catalog/codex-quota-reserve-seed'
 import { ensureStructuredAgentModelCatalogOwner } from '../model-catalog/structured-agent-model-catalog-wiring'
 import type { StructuredAgentModelCatalogDeps } from './structured-agent-runtime-registration-types'
 import { resolveStructuredCodexAccountKind } from '../environment/structured-agent-account-home'
@@ -43,7 +44,22 @@ export abstract class RuntimeStructuredAgentHost extends TavroRuntimeWithStartTu
   private projectContextService: ProjectContextService | undefined
 
   protected structuredAgentSessionDependencies() {
-    return { ...this.structuredAgentCatalogDependencies(), projectContext: this.projectContext() }
+    return {
+      ...this.structuredAgentCatalogDependencies(),
+      projectContext: this.projectContext(),
+      readCodexCachedQuotaSnapshot: (codexHome: string) => {
+        const rateLimits = this.accounts.usageRateLimits()
+        if (!rateLimits) {
+          return null
+        }
+        return codexQuotaSnapshotFromRateLimits(
+          rateLimits.cachedCodexUsageForHome(
+            codexHome,
+            this.requireStore().getSettings().codexManagedAccounts
+          )
+        )
+      }
+    }
   }
 
   projectContext() {

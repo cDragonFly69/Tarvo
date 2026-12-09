@@ -206,3 +206,51 @@ it('forwards native Gemini requests for Antigravity with custom headers and real
   expect(receivedHeaders.originator).toBe('gemini_cli_test')
   expect(receivedBody).toBe(payload)
 })
+
+it('preserves Codex official client headers on native responses passthrough', async () => {
+  let receivedHeaders: Record<string, string | string[] | undefined> = {}
+  const upstream = await listen(
+    createServer(async (request, response) => {
+      receivedHeaders = request.headers
+      for await (const _chunk of request) {
+        // drain
+      }
+      response.writeHead(200, { 'content-type': 'text/event-stream' })
+      response.end('data: {"type":"response.completed"}\n\n')
+    })
+  )
+  const bridge = new CcSwitchProtocolBridge()
+  bridges.push(bridge)
+  await bridge.start()
+  const endpoint = bridge.register({
+    authentication: 'api',
+    app: 'codex',
+    providerId: 'ccs-codex-fixture',
+    name: 'xsj-1000',
+    baseURL: upstream,
+    model: 'gpt-6-astra',
+    protocol: 'responses',
+    key: 'real-codex-key',
+    bearer: true,
+    identity: 'c'.repeat(64),
+    endpointIdentity: 'd'.repeat(64),
+    reasoningLevels: ['low', 'medium', 'high', 'xhigh', 'max']
+  })
+  const ok = await fetch(`${endpoint.baseURL}/responses`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${endpoint.key}`,
+      'content-type': 'application/json',
+      'user-agent': 'codex_cli_rs/0.174.0',
+      originator: 'codex_cli_rs',
+      'openai-beta': 'responses=experimental'
+    },
+    body: JSON.stringify({ model: 'gpt-6-astra', input: 'hi' })
+  })
+  expect(ok.status).toBe(200)
+  await ok.text()
+  expect(receivedHeaders.authorization).toBe('Bearer real-codex-key')
+  expect(receivedHeaders['user-agent']).toBe('codex_cli_rs/0.174.0')
+  expect(receivedHeaders.originator).toBe('codex_cli_rs')
+  expect(receivedHeaders['openai-beta']).toBe('responses=experimental')
+})

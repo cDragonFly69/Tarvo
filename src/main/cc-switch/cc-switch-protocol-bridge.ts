@@ -19,6 +19,7 @@ import {
 } from './protocol/model-protocol-types'
 
 import { forwardGeminiNativeRequest } from './cc-switch-gemini-passthrough'
+import { bridgeApiEndpoint, buildBridgeUpstreamHeaders } from './cc-switch-protocol-headers'
 
 const MAX_REQUEST_BYTES = 32 * 1024 * 1024
 const MAX_ERROR_BYTES = 64 * 1024
@@ -31,22 +32,6 @@ function nativeProtocol(provider: ResolvedCcSwitchProvider): ModelProtocol {
     return 'anthropic'
   }
   return provider.app === 'antigravity' ? 'gemini' : 'responses'
-}
-
-function apiEndpoint(provider: ResolvedCcSwitchProvider, model: string): string {
-  const base = new URL(provider.baseURL)
-  if (provider.protocol === 'gemini') {
-    const version = /\/v1(?:alpha|beta)?\/?$/.test(base.pathname) ? '' : '/v1beta'
-    return `${provider.baseURL}${version}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`
-  }
-  const version = provider.protocol === 'anthropic' || base.pathname === '/' ? '/v1' : ''
-  const suffix =
-    provider.protocol === 'anthropic'
-      ? '/messages'
-      : provider.protocol === 'responses'
-        ? '/responses'
-        : '/chat/completions'
-  return `${provider.baseURL}${version}${suffix}`
 }
 
 async function rawRequestBody(request: IncomingMessage): Promise<Buffer> {
@@ -204,23 +189,7 @@ export class CcSwitchProtocolBridge {
         throw new ModelProtocolError('Invalid selected model ID.')
       }
       const provider = route.provider
-      const headers: Record<string, string> =
-        provider.protocol === 'anthropic'
-          ? {
-              ...(provider.bearer
-                ? { Authorization: `Bearer ${provider.key}` }
-                : { 'x-api-key': provider.key }),
-              'anthropic-version': '2023-06-01'
-            }
-          : provider.protocol === 'gemini'
-            ? {
-                ...provider.customHeaders,
-                'x-goog-api-key': provider.key
-              }
-            : { Authorization: `Bearer ${provider.key}` }
-      if (native && typeof request.headers['anthropic-beta'] === 'string') {
-        headers['anthropic-beta'] = request.headers['anthropic-beta']
-      }
+      const headers = buildBridgeUpstreamHeaders(provider, route.protocol, native, request.headers)
       const replay = native
         ? undefined
         : await this.replay.prepare(provider, body.model, body, route.protocol)
@@ -232,7 +201,7 @@ export class CcSwitchProtocolBridge {
       const suffix = nativeAuxiliary
         ? `/${operation === 'messages' ? 'count_tokens' : 'compact'}`
         : ''
-      const upstream = await send(`${apiEndpoint(provider, body.model)}${suffix}`, {
+      const upstream = await send(`${bridgeApiEndpoint(provider, body.model)}${suffix}`, {
         method: 'POST',
         redirect: 'error',
         signal: AbortSignal.any([abort.signal, AbortSignal.timeout(MODEL_REQUEST_TIMEOUT_MS)]),

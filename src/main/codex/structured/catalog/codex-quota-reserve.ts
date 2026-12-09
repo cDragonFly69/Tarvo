@@ -198,6 +198,14 @@ export class CodexQuotaReserve {
   shouldWaitForPrepare(): boolean {
     return this.reserveFailure() !== null || !this.checkFailed
   }
+  isAccountVerified = (): boolean => this.subscription !== undefined
+  lastCheckedAt = (): number | undefined => this.checkedAt
+  observeSeed(snapshot: CodexRateLimitWindowsSnapshot): boolean {
+    const previousCheckedAt = this.checkedAt
+    const updated = this.observe({ rateLimits: snapshot }, false)
+    this.checkedAt = previousCheckedAt
+    return updated
+  }
 
   async prepare(): Promise<void> {
     const now = this.now()
