@@ -228,3 +228,37 @@ test('auto-discovers legacy RelayNative workspace on empty Rust store and handle
     await rm(root, { force: true, recursive: true })
   }
 })
+
+test('rejects lone UTF-16 surrogates without terminating the persistent Rust runtime', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'tavro-knowledge-surrogate-'))
+  const runtime = new RustKnowledgeRuntime({
+    executable: resolveRustRuntimePath(),
+    database: join(root, 'knowledge.sqlite')
+  })
+  try {
+    await expect(runtime.search({ query: '\uD800' })).rejects.toThrow('孤立 UTF-16 代理项')
+    expect(runtime.isAlive()).toBe(true)
+
+    await expect(
+      runtime.save({
+        id: 'kc_lone',
+        expectedRevision: 0,
+        title: 'bad\uDFFFtitle',
+        body: 'body'
+      })
+    ).rejects.toThrow('孤立 UTF-16 代理项')
+    expect(runtime.isAlive()).toBe(true)
+
+    const saved = await runtime.save({
+      id: 'kc_ok',
+      expectedRevision: 0,
+      title: '正常标题 😀',
+      body: '包含有效代理对的正文 😀'
+    })
+    expect(saved.revision).toBe(1)
+    expect((await runtime.search({ query: '😀' })).total).toBe(1)
+  } finally {
+    await runtime.close()
+    await rm(root, { force: true, recursive: true })
+  }
+})

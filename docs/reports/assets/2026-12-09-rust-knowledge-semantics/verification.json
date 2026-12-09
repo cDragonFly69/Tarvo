@@ -1,0 +1,81 @@
+{
+  "task": "RUST-03 3.2 knowledge full YAML tags, special numbers, lone UTF-16, and cross-platform path semantics",
+  "date": "2026-12-09",
+  "branch": "dragonfly/rust-32-knowledge-semantics",
+  "baseCommit": "1d0461818",
+  "baselineRef": "972794430564d141f0a714001d9f06db35613d0b",
+  "platform": "darwin-arm64",
+  "toolchain": {
+    "node": "v24.22.3",
+    "pnpm": "12.18.0",
+    "cargo": "1.100.1"
+  },
+  "runtime": {
+    "path": "native/tavro-rust/target/release/tavro-rust",
+    "sha256": "0ddcf8e7bb9b7d581e878f2a5b4c62ce14c490f9778b9d8ab9ea63591749a1b0"
+  },
+  "evidence": {
+    "equivalence": "docs/reports/assets/2026-12-09-rust-knowledge-semantics/knowledge-equivalence.json",
+    "yamlBaseline": "docs/reports/assets/2026-12-09-rust-knowledge-semantics/yaml-baseline.json",
+    "legacyPaths": "docs/reports/assets/2026-12-09-rust-knowledge-semantics/legacy-paths.json",
+    "baselineSourcesDir": "docs/reports/assets/2026-12-09-rust-knowledge-semantics/baseline-sources"
+  },
+  "checks": [
+    {
+      "name": "rust-workspace-tests",
+      "command": "timeout 180 cargo test --manifest-path native/tavro-rust/Cargo.toml --offline --locked --workspace -j 2 -- --test-threads=2",
+      "exitCode": 0,
+      "passed": 53,
+      "failed": 0,
+      "breakdown": {
+        "tavro-knowledge": 28,
+        "tavro-cli": 1,
+        "tavro-history": 5,
+        "tavro-usage": 19
+      }
+    },
+    {
+      "name": "rust-clippy",
+      "command": "timeout 180 cargo clippy --manifest-path native/tavro-rust/Cargo.toml --offline --locked --workspace --all-targets -j 2 -- -D warnings",
+      "exitCode": 0
+    },
+    {
+      "name": "rust-release-build",
+      "command": "timeout 180 cargo build --manifest-path native/tavro-rust/Cargo.toml --offline --locked --release -p tavro-rust -j 2",
+      "exitCode": 0
+    },
+    {
+      "name": "node-rust-bidirectional-parity",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 120 node --no-warnings config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs native/tavro-rust/target/release/tavro-rust docs/reports/assets/2026-12-09-rust-knowledge-semantics",
+      "exitCode": 0,
+      "casesPassed": 196
+    },
+    {
+      "name": "node-vitest-knowledge",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 TAVRO_RUST_RUNTIME_PATH=\"$PWD/native/tavro-rust/target/release/tavro-rust\" timeout 60 pnpm test src/main/tavro-tools/knowledge/legacy-knowledge-import.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "filesPassed": 1,
+      "testsPassed": 3
+    },
+    {
+      "name": "typecheck-node",
+      "command": "timeout 120 pnpm tc:node",
+      "exitCode": 0
+    },
+    {
+      "name": "oxfmt-oxlint-touched",
+      "command": "pnpm exec oxfmt --write ... && pnpm exec oxlint ...",
+      "exitCode": 0
+    },
+    {
+      "name": "check-changed-head",
+      "command": "timeout 900 pnpm check:changed --base=HEAD",
+      "exitCode": 0
+    }
+  ],
+  "checklistUpdated": {
+    "file": "docs/milestones/RUST-03.md",
+    "checked": ["3.2"],
+    "notChecked": ["1.5", "2.5", "2.5d", "3.3"]
+  }
+}

@@ -38,11 +38,59 @@ export async function verifyLegacyPaths({
       physical: 'notes #100%/card.md',
       accepted: true
     },
+    {
+      name: 'mixed-slashes',
+      path: 'notes\\sub/card.md',
+      physical: 'notes/sub/card.md',
+      accepted: true
+    },
+    {
+      name: 'case-mismatch',
+      path: 'notes/card.md',
+      physical: 'notes/Card.md',
+      accepted: false
+    },
     { name: 'parent-traversal', path: '../outside.md', physical: 'safe.md', accepted: false },
     { name: 'backslash-traversal', path: '..\\outside.md', physical: 'safe.md', accepted: false },
+    {
+      name: 'mid-traversal',
+      path: 'notes/../notes/card.md',
+      physical: 'notes/card.md',
+      accepted: false
+    },
     { name: 'dot-component', path: './safe.md', physical: 'safe.md', accepted: false },
     { name: 'empty-component', path: 'notes//card.md', physical: 'notes/card.md', accepted: false },
+    { name: 'trailing-slash', path: 'notes/', physical: 'notes/card.md', accepted: false },
+    { name: 'nul-byte', path: 'safe\0.md', physical: 'safe.md', accepted: false },
     { name: 'absolute-path', path: '/outside.md', physical: 'safe.md', accepted: false },
+    {
+      name: 'unc-backslash',
+      path: '\\\\server\\share\\card.md',
+      physical: 'safe.md',
+      accepted: false
+    },
+    { name: 'unc-slash', path: '//server/share/card.md', physical: 'safe.md', accepted: false },
+    {
+      name: 'windows-drive-backslash',
+      path: 'C:\\outside.md',
+      physical: 'C:/outside.md',
+      accepted: false,
+      rustExplicitRejectOnPosix: true
+    },
+    {
+      name: 'windows-drive-slash',
+      path: 'C:/outside.md',
+      physical: 'C:/outside.md',
+      accepted: false,
+      rustExplicitRejectOnPosix: true
+    },
+    {
+      name: 'windows-drive-relative',
+      path: 'C:outside.md',
+      physical: 'C:outside.md',
+      accepted: false,
+      rustExplicitRejectOnPosix: true
+    },
     { name: 'missing-file', path: 'absent.md', physical: 'safe.md', accepted: false },
     { name: 'directory-file', path: 'notes', physical: 'notes/card.md', accepted: false },
     {
@@ -199,12 +247,15 @@ export async function verifyLegacyPaths({
             ? { value: outcome.value }
             : { error: outcome.reason.message })
         }))
-        assert.equal(
-          outcomes[0].status,
-          accepted ? 'fulfilled' : 'rejected',
-          `${format}/${fixture.name}: old`
-        )
-        assert.equal(outcomes[1].status, outcomes[0].status, `${format}/${fixture.name}: Rust`)
+        const expectedOldStatus =
+          fixture.rustExplicitRejectOnPosix && process.platform !== 'win32'
+            ? 'fulfilled'
+            : accepted
+              ? 'fulfilled'
+              : 'rejected'
+        const expectedRustStatus = accepted ? 'fulfilled' : 'rejected'
+        assert.equal(outcomes[0].status, expectedOldStatus, `${format}/${fixture.name}: old`)
+        assert.equal(outcomes[1].status, expectedRustStatus, `${format}/${fixture.name}: Rust`)
         if (accepted) {
           assert.deepEqual(outcomes[1].value, { imported: 2, alreadyPresent: 0 })
           assert.deepEqual(outcomes[1].value, outcomes[0].value)
@@ -215,7 +266,9 @@ export async function verifyLegacyPaths({
             alreadyPresent: 2
           })
         } else {
-          assert.equal(old.search({ query: '' }).total, 0, 'old import rolls back the first card')
+          if (expectedOldStatus === 'rejected') {
+            assert.equal(old.search({ query: '' }).total, 0, 'old import rolls back the first card')
+          }
           assert.equal(
             (await runtime.search({ query: '' })).total,
             0,
