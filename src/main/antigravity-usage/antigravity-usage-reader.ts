@@ -6,13 +6,11 @@
 import { lstat, readdir, realpath, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
-import { readAntigravityDatabase } from './antigravity-database-reader'
-import type {
-  AntigravityDatabaseData,
-  AntigravityUsageCache,
-  AntigravityUsageFile
-} from './antigravity-usage-cache'
-import { resolveAntigravityCandidates } from './antigravity-usage-dedupe'
+import type { AntigravityUsageCache, AntigravityUsageFile } from './antigravity-usage-cache'
+import {
+  resolveAntigravityDatabasesWithRust,
+  type AntigravityExternalInputItem
+} from './rust-antigravity-usage'
 
 const STAT_CONCURRENCY = 32
 
@@ -127,7 +125,8 @@ async function listDirectoryEntries(directory: string): Promise<ListedEntry[] | 
 export async function readAntigravityUsage(
   conversationsDirectories: readonly string[],
   sinceMs: number,
-  cache?: AntigravityUsageCache
+  cache?: AntigravityUsageCache,
+  signal?: AbortSignal
 ): Promise<{
   readonly files: readonly AntigravityUsageFile[]
   readonly errors: readonly string[]
@@ -205,9 +204,10 @@ export async function readAntigravityUsage(
 
   let allCacheHit = cache?.resolved?.rootsKey === rootsKey
   const signatureParts: string[] = []
-  const pending: { root: string; path: string; data: NonNullable<AntigravityDatabaseData> }[] = []
+  const rustItems: AntigravityExternalInputItem[] = []
+  const stattedByIndex = new Map<number, StattedDb>()
 
-  for (const item of statted) {
+  for (const [index, item] of statted.entries()) {
     if (item.fingerprint === null) {
       errors.push(item.path)
       allCacheHit = false
@@ -217,32 +217,32 @@ export async function readAntigravityUsage(
       continue
     }
     const cached = cache?.databases.get(item.canonical)
-    let data: AntigravityDatabaseData
     if (cached?.fingerprint === item.fingerprint) {
-      data = cached.data
+      signatureParts.push(`${item.root}\0${item.canonical}\0${item.fingerprint}`)
+      if (cached.data !== null) {
+        rustItems.push({
+          kind: 'cached',
+          index,
+          root: item.root,
+          path: item.path,
+          data: cached.data
+        })
+      }
     } else {
       allCacheHit = false
-      try {
-        data = readAntigravityDatabase(item.path, basename(item.path, '.db'), item.mtimeMs)
-      } catch {
-        errors.push(item.path)
-        if (cache?.databases.delete(item.canonical)) {
-          cache.dirty = true
-        }
-        continue
-      }
-      if (cache !== undefined) {
-        cache.databases.set(item.canonical, { fingerprint: item.fingerprint, data })
-        cache.dirty = true
-      }
-    }
-    signatureParts.push(`${item.root}\0${item.canonical}\0${item.fingerprint}`)
-    if (data !== null) {
-      pending.push({ root: item.root, path: item.path, data })
+      stattedByIndex.set(index, item)
+      rustItems.push({
+        kind: 'read',
+        index,
+        root: item.root,
+        path: item.path,
+        sessionId: basename(item.path, '.db'),
+        fallbackTimestamp: item.mtimeMs,
+        returnCacheData: cache !== undefined
+      })
     }
   }
 
-  const signature = `${errors.join('\0')}\u0001${signatureParts.join('\u0002')}`
   const filterSince = (files: readonly AntigravityUsageFile[]): readonly AntigravityUsageFile[] =>
     sinceMs <= 0
       ? files
@@ -252,18 +252,58 @@ export async function readAntigravityUsage(
           records: file.records.filter((record) => record.timestampMs >= sinceMs)
         }))
 
-  if (allCacheHit && cache?.resolved !== undefined && cache.resolved.signature === signature) {
-    cache.resolved = { ...cache.resolved, rootsKey, existingDirs }
-    return {
-      files: filterSince(cache.resolved.files),
-      errors: cache.resolved.errors,
-      existingDirs
+  if (allCacheHit && cache?.resolved !== undefined) {
+    const signature = `${errors.join('\0')}\u0001${signatureParts.join('\u0002')}`
+    if (cache.resolved.signature === signature) {
+      cache.resolved = { ...cache.resolved, rootsKey, existingDirs }
+      return {
+        files: filterSince(cache.resolved.files),
+        errors: cache.resolved.errors,
+        existingDirs
+      }
     }
   }
 
-  const allFiles = resolveAntigravityCandidates(pending)
-  if (cache !== undefined) {
-    cache.resolved = { rootsKey, signature, files: allFiles, errors: [...errors], existingDirs }
+  const rustResult = await resolveAntigravityDatabasesWithRust(rustItems, { signal })
+  const readOutcomeByIndex = new Map(
+    rustResult.readResults.map((outcome) => [outcome.index, outcome])
+  )
+
+  const finalErrors: string[] = []
+  const finalSignatureParts: string[] = []
+  for (const [index, item] of statted.entries()) {
+    if (item.fingerprint === null) {
+      finalErrors.push(item.path)
+      continue
+    }
+    if (stattedByIndex.has(index)) {
+      const outcome = readOutcomeByIndex.get(index)
+      if (!outcome || !outcome.ok) {
+        finalErrors.push(item.path)
+        if (cache?.databases.delete(item.canonical)) {
+          cache.dirty = true
+        }
+        continue
+      }
+      if (cache !== undefined) {
+        cache.databases.set(item.canonical, {
+          fingerprint: item.fingerprint,
+          data: outcome.data ?? null
+        })
+        cache.dirty = true
+      }
+    }
+    finalSignatureParts.push(`${item.root}\0${item.canonical}\0${item.fingerprint}`)
   }
-  return { files: filterSince(allFiles), errors, existingDirs }
+
+  const allErrors = [
+    ...errors.slice(0, errors.length - statted.filter((s) => s.fingerprint === null).length),
+    ...finalErrors
+  ]
+  const signature = `${allErrors.join('\0')}\u0001${finalSignatureParts.join('\u0002')}`
+  const allFiles = rustResult.files
+  if (cache !== undefined) {
+    cache.resolved = { rootsKey, signature, files: allFiles, errors: [...allErrors], existingDirs }
+  }
+  return { files: filterSince(allFiles), errors: allErrors, existingDirs }
 }

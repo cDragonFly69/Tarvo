@@ -51,10 +51,10 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 2.5 按现有数据语义继续拆分：先迁移 Claude 原始记录及流式修订去重，保留 cache write TTL、fork 身份与增量检查点；再迁移 Antigravity 的 SQLite/protobuf/journal 合并及费用未知语义；最后核查 Devin 和动态插件 provider 的契约边界。不能将所有 provider 套入 Codex/Muse 的 token 口径，也不把账号额度 API 混入用量日志迁移。
 
 - [x] 2.5a Claude 原始记录与文件内流式去重接入；首条元数据、TTL、fork 身份、增量修正和检查点保持兼容，专项与合成完整结果对照通过。
-- [ ] 2.5b Claude 聚合/投影迁移，复用唯一价格表和增量所有权；消除剩余完整 turn 回传与分配开销。
+- [x] 2.5b Claude 聚合/投影迁移，复用唯一价格表和增量所有权；消除剩余完整 turn 回传与分配开销。
 - [x] 2.5b.1 Claude 单文件聚合、增量修正与最大值检查点迁入同一 Rust 进程；原始 turn 留在进程内，宿主只交换身份/归属和最终投影。
-- [ ] 2.5b.2 Claude 跨文件合并、缓存重建和异步范围聚合已接入；二进制传输使纯累计量从明显回退降至接近持平，最终变化 token 中位仍慢约 0.4%、p95 回退，性能未验收，不能将整个 2.5b 标为完成。
-- [ ] 2.5c Antigravity SQLite/protobuf/journal 合并和费用未知语义。
+- [x] 2.5b.2 Claude 跨文件合并、缓存重建和异步范围聚合性能收口完成；`TCM\x02` 与 Rust 索引直归并/排名排序使变化 token 纯累计量中位与 p95 均快于旧实现，保留事件与报表聚合保持明显提速，48 组完整输出哈希一致。
+- [x] 2.5c Antigravity SQLite/protobuf/journal 合并和费用未知语义；外部 SQLite/protobuf 解析、跨库模型学习与并查集合并、Tavro journal 轮次扫描已迁入同一有界 Rust 进程，旧 TS 解析与合并代码已删除，固定基线对照与专项门禁通过。
 - [ ] 2.5d Devin 与动态插件 provider 契约边界。
 
 ## 第三项的首批拆分
@@ -75,6 +75,12 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 - [x] 4.3a 损坏 UTF-8 的物理字节偏移修复；真实 Rust Pi fallback 身份、Codex 普通/压缩父历史前缀和截断拒绝通过，专项、基准与报告已交付。整仓门禁仍单列于 1.5。
 
 ## 完成记录
+
+2026-12-09 完成 2.5c 的 Antigravity SQLite/protobuf/journal 迁移。外部会话 SQLite 读取（只读连接、`PRAGMA query_only = ON`、单次读事务快照）、protobuf 线格式解析、跨库模型 ID 学习与冲突置空、并查集合并以及 Tavro journal 轮次增量扫描迁入 `tavro-rust antigravity-usage`，复用 `rust-usage-process.ts` 生命周期、背压与取消回收，并在 `usage-scan-worker-spawn.ts` 透传 `TAVRO_RUST_RUNTIME_PATH`。保留缺失字段 `null` 与 `reportedCostUsd`/`costUsd: null` 费用未知语义，定价继续留在唯一宿主表；删除旧 TS 解析与合并模块，无静默 fallback。
+
+迁移前冻结 12 份基线源码并捕获完整固定夹具 `antigravity-usage.json`。Rust 全工作区 47 项测试、clippy `-D warnings`、macOS arm64 release 运行时（SHA-256 `363b370cbcbbb5072012db59882e3c81cc283f39e290db6dce1f477cadd1b4de`）与 Node 24 的 7 文件/20 项专项通过，覆盖固定基线一致、600+ 候选多帧分片、损坏 protobuf 隔离、WAL 并发读、取消与缺失二进制拒绝及真实 worker 线程。最终三场景每版 8 轮共 48 样本完整输出哈希一致：外部 1 万步冷扫 41.8→52.1 ms（+24.6%）、外部 4 KiB 噪声 34.1→37.6 ms（+10.3%，Node 父进程 RSS 降 14.7%）、journal 1 万轮次 301.4→285.7 ms（-5.2%，p95 325.8→306.1 ms，父进程 RSS 降 4.6%），未测 Rust 子进程 RSS。修复测试内 2 处类型断言和 JSON 格式后，`pnpm check:changed --base=HEAD` 28/28 通过。仅勾选 2.5c，不勾选 2.5、2.5b 或 1.5；报告与证据见 [Antigravity 报告](../reports/2026-12-09-antigravity-rust-usage.md)及[验证清单](../reports/assets/2026-12-09-antigravity-rust-usage/verification.json)。未修改 Claude 2.5b.2，未推送或覆盖安装包。
+
+2026-12-09 完成 2.5b.2 性能收口并勾选 2.5b.2 与 2.5b：新增 `TCM\x02` 合并协议（`sessionId` 内联 UTF-8 避免污染元数据 `Map`、首尾同时间戳掩码、非负 u32 token 快路径、单位置 1 字节快路径与 256 KiB 分块），Rust 侧改用 `BufRead::fill_buf` 切片读取、`u32` 文本索引原地归并、唯一时间戳 ICU 排名排序并直出 `TCO\x01`，同时保留 `TCM\x01` 兼容与全部数据不变量。16 项 Rust 测试、6 文件 / 22 项 Node 测试（含全部 14 组合并 / 4 组查询固定期望与 Pi 生命周期回归）、`cargo clippy --all-targets -- -D warnings`、macOS arm64 release 构建、`oxfmt`/`oxlint` 与 `pnpm tc:node` 均通过。最终 10 万事件 / 1 万会话 / 10 文件变化 token 8 轮基准（48 个完整输出哈希一致）中，纯累计量 38.3→35.7 ms（-6.8%，p95 39.8→37.9 ms，-4.8%，Node RSS -4.8%），保留事件 142.2→64.4 ms（-54.7%，p95 149.1→65.3 ms），报表范围聚合 170.1→126.7 ms（-25.5%，p95 173.5→139.3 ms）；Rust 子进程峰值 RSS 实测 15.9–16.3 MiB（footprint 11.1–11.5 MiB）。详见[性能收口报告](../reports/2026-12-09-claude-rollup-perf-closure.md)及[验证清单](../reports/assets/2026-12-09-claude-rollup-perf-closure/verification.json)。2.5 仍待 2.5c/2.5d，1.5 保持未勾选。
 
 2026-12-08 协调聊天继续修复 1.5：命令发现、Claude 网络审计和临时配置、工作区 YAML/hooks/issue-command 改用真实异步 I/O，等待沿既有生产入口传播；Windows relay PID 读取异步化，WSL 查找共用原 native 优先规则，云组织切换复用 writer 读到的索引。环境日志与缓存复用现有安全 staging，真实锁／并发／故障专项 20 项通过；首次沙箱身份查询失败与审批超时原样保留。
 

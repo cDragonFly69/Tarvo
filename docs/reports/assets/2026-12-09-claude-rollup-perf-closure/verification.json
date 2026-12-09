@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-09",
+  "scope": "RUST-03 2.5b.2 Claude cross-file rollup performance closure",
+  "requirement": "RUST-REQ-012",
+  "branch": "dragonfly/rust-25b2-claude-perf",
+  "runtime": {
+    "path": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+    "sha256": "80fb2d586fcb5963e4e3266e63681197ceddb975fa73912c8ee42fa93da8d1a6"
+  },
+  "sourceSha256": {
+    "src/main/claude-usage/claude-merge-frames.ts": "5f9776d9233a75d882e84c010eb5e8829d444e5591dc38089bfbbbf62db32ea8",
+    "src/main/claude-usage/rust-claude-rollup-output.ts": "f71c3883b95e99507924ea1429372c8811f08d5e1a4c6e3b1ad4dd616a2d74e6",
+    "src/main/claude-usage/claude-merge-codec.test.ts": "1aebe804e820f4fa25b1518db86c293056d862b5dfdd938f400dc10103ef86eb",
+    "native/tavro-rust/crates/tavro-usage/src/claude_merge_input.rs": "fda0bb200b1719ab64869c5e063fe16a58491280f57f66180b0ea9f25ddb7ba8",
+    "native/tavro-rust/crates/tavro-usage/src/claude_aggregation.rs": "7b04e8efcc23577b579201c0e897d8e7daab44e9bdfaf4c2a437f7a0d5d5f898",
+    "native/tavro-rust/crates/tavro-usage/tests/claude_rollups.rs": "ad92173711835682b56365a00888f0dcbaa44d04c29d9c2731ad8554f050c2d5",
+    "native/tavro-rust/README.md": "0ad7479406f01c61d84155d25580e6827bdc1ceeb6ea4df3f2025bb09258a025"
+  },
+  "checks": [
+    {
+      "name": "rust-release-build",
+      "command": "timeout 900 node config/scripts/native-build/build-rust-runtime.mjs",
+      "exitCode": 0
+    },
+    {
+      "name": "cargo-clippy",
+      "command": "timeout 120 cargo clippy --manifest-path native/tavro-rust/Cargo.toml --offline --locked --all-targets -- -D warnings",
+      "exitCode": 0,
+      "log": "clippy.txt"
+    },
+    {
+      "name": "cargo-test-tavro-usage",
+      "command": "timeout 60 cargo test --manifest-path native/tavro-rust/Cargo.toml --offline --locked -p tavro-usage",
+      "exitCode": 0,
+      "passed": 16,
+      "log": "rust-tests.txt"
+    },
+    {
+      "name": "oxfmt-oxlint-tc-node",
+      "command": "pnpm exec oxfmt --write ... && pnpm exec oxlint ... && timeout 120 pnpm tc:node",
+      "exitCode": 0
+    },
+    {
+      "name": "vitest-claude-rollups-and-lifecycle",
+      "command": "timeout 60 node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/claude-usage/claude-merge-codec.test.ts src/main/claude-usage/claude-rust-rollups.test.ts src/main/claude-usage/claude-rust-records.test.ts src/main/usage/rollups/rust-usage-lifecycle.test.ts src/main/usage/reporting/range-query/usage-window-accounting.test.ts src/main/usage/reporting/range-query/usage-snapshot-cache.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "files": 6,
+      "passed": 22,
+      "log": "node-tests.txt"
+    }
+  ],
+  "benchmarks": {
+    "before": "benchmark-before.json",
+    "trials": ["benchmark-opt1.json", "benchmark-varied-alloc-trial.json"],
+    "variedFinal": "benchmark-varied-final.json",
+    "fixedFinal": "benchmark-fixed-final.json",
+    "rustChildRss": "rust-child-rss.txt",
+    "variedFinalSummary": {
+      "mergeUsageOnly": {
+        "baselineMedianMs": 38.3,
+        "currentMedianMs": 35.7,
+        "medianDeltaPct": -6.8,
+        "baselineP95Ms": 39.8,
+        "currentP95Ms": 37.9,
+        "p95DeltaPct": -4.8,
+        "baselineRssBytes": 270213120,
+        "currentRssBytes": 257220608,
+        "rssDeltaPct": -4.8
+      },
+      "mergeRetained": {
+        "baselineMedianMs": 142.2,
+        "currentMedianMs": 64.4,
+        "medianDeltaPct": -54.7,
+        "baselineP95Ms": 149.1,
+        "currentP95Ms": 65.3,
+        "p95DeltaPct": -56.2,
+        "baselineRssBytes": 449888256,
+        "currentRssBytes": 416325632,
+        "rssDeltaPct": -7.5
+      },
+      "reportWindow": {
+        "baselineMedianMs": 170.1,
+        "currentMedianMs": 126.7,
+        "medianDeltaPct": -25.5,
+        "baselineP95Ms": 173.5,
+        "currentP95Ms": 139.3,
+        "p95DeltaPct": -19.7,
+        "baselineRssBytes": 404676608,
+        "currentRssBytes": 401235968,
+        "rssDeltaPct": -0.9
+      },
+      "rustChildMergeUsageOnly": {
+        "encodedInputBytes": 3295087,
+        "chunks": 15,
+        "maxRssBytes": [17104896, 16711680, 16629760],
+        "peakFootprintBytes": [12108304, 11715088, 11633168]
+      }
+    }
+  }
+}
