@@ -126,7 +126,7 @@ export function NativeChatSessionOptionPopover(
   const browsedProvider = sourceBrowse
     ? browser.providers.find((entry) => entry.id === sourceBrowse.providerId)
     : currentClientApp === 'antigravity'
-      ? activeAntigravity
+      ? (provider ?? activeAntigravity)
       : provider
   const sourceLabel = browsedProvider?.name ?? t('modelRoute.nativeSource', 'Client configuration')
   const sourceName = nativeChatPickerAccessibleName(

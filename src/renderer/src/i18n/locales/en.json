@@ -27121,6 +27121,7 @@
       "unconfirmed": "Couldn’t confirm",
       "done": "Done",
       "inactive": "Inactive",
+      "needsActionShort": "Needs action",
       "unreadLabel": "{{status}} · Unread"
     },
     "reviewStatus": {

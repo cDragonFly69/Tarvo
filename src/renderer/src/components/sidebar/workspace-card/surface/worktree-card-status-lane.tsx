@@ -44,6 +44,7 @@ export function WorktreeCardStatusLane({
         prDisplay={card.statusLaneReview}
         reviewChecks={card.reviewChecks.total > 0 ? card.reviewChecks : undefined}
         newCardStyle={card.newCardStyle}
+        compactLine={card.compactLine}
         hasBranchIdentity={Boolean(card.branchIdentityDisplay)}
         reviewStale={reviewStale}
       />

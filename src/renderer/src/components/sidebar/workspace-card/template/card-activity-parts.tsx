@@ -4,6 +4,7 @@ import type { WorktreeCardController } from '../controller/use-worktree-card-con
 import WorktreeCardAgents from '../activity/WorktreeCardAgents'
 import { WorktreeCardLineAgents } from '../activity/worktree-card-line-agents'
 import { WorktreeCardLineAgentMore } from '../activity/worktree-card-line-agent-more'
+import { WorktreeCardLineAttentionBadge } from '../activity/worktree-card-line-attention-badge'
 import {
   renderWorktreeCardIndicators,
   WorktreeCardIdentityHover,
@@ -66,6 +67,9 @@ export const CARD_ACTIVITY_PARTS = {
   )),
   LineAgentMore: part([], (_props, _children, card) => (
     <WorktreeCardLineAgentMore worktreeId={card.worktree.id} />
+  )),
+  LineAttentionBadge: part([], (_props, _children, card) => (
+    <WorktreeCardLineAttentionBadge worktreeId={card.worktree.id} />
   )),
   RemoteBranchConflict: part([], (_props, _children, { remoteBranchConflict }) =>
     remoteBranchConflict ? (
