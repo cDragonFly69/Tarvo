@@ -134,6 +134,10 @@ export class AutomationRunCompletionWatcher {
       }
       observation = { status: 'dispatch_failed', error: describeObservationError(error) }
     }
+    // A snapshot read can finish after this watcher loses the run.
+    if (controller.signal.aborted) {
+      return
+    }
     try {
       await this.finalize(run, observation)
     } catch (error) {

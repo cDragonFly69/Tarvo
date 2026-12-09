@@ -1,0 +1,87 @@
+{
+  "requirement": "RUST-REQ-012 / RUST-03 Domain 8, stale terminal observation after scheduler stop",
+  "owner": "tool8_permission_contract",
+  "model": "GPT-6.2 Astra",
+  "effort": "max",
+  "base": "69fe12c0fb5337f49ee0c1c100725227ae704f6c",
+  "baseTree": "7013e4dcf324c00e294ba86a0ad8cc4a8a55f4fa",
+  "checkedAtUTC": "2026-12-09T14:18:50.165373+00:00",
+  "node": "v24.22.3",
+  "vitest": "5.1.0",
+  "configuration": "config/vitest.config.ts; one worker; Node 24",
+  "files": {
+    "observer": "src/main/automations/observation/run-completion-watcher.ts",
+    "beforeObserverSha256": "e7812d335488ab0f9c4af7e8416aad425ff3bc2e492bffe35b82b4736415e770",
+    "afterObserverSha256": "f26a9d8d378b8926fe34638e0dcf87f24dcf775f28e55b2b9fdaa9e804858aa7",
+    "regression": "src/main/automations/observation/automation-shutdown-receipt.test.ts",
+    "regressionSha256": "7ee5514e3374faaad98d6faad7eca65edba0f43ccd87379eaa582e3fb0476d1d"
+  },
+  "before": {
+    "passed": 2,
+    "failed": 1,
+    "cases": [
+      {
+        "case": "leaves an accepted run recoverable when its terminal snapshot arrives after stop",
+        "status": "failed"
+      },
+      {
+        "case": "records the terminal result when the same snapshot arrives under a live scheduler",
+        "status": "passed"
+      },
+      {
+        "case": "does not replace a final receipt with an older terminal observation",
+        "status": "passed"
+      }
+    ],
+    "symptom": "SQLite receipt changes from dispatched to dispatch_failed after service.stop() aborted the pending observer"
+  },
+  "after": {
+    "passed": 7,
+    "failed": 0,
+    "cases": [
+      {
+        "case": "leaves an accepted run recoverable when its terminal snapshot arrives after stop",
+        "status": "passed"
+      },
+      {
+        "case": "records the terminal result when the same snapshot arrives under a live scheduler",
+        "status": "passed"
+      },
+      {
+        "case": "does not replace a final receipt with an older terminal observation",
+        "status": "passed"
+      },
+      {
+        "case": "AutomationRunCompletionWatcher across a Tavro quit leaves a run watched at quit for the next start, which completes it from the agent done",
+        "status": "passed"
+      },
+      {
+        "case": "AutomationRunCompletionWatcher across a Tavro quit leaves a run watched when the native update install closes the window long before will-quit",
+        "status": "passed"
+      },
+      {
+        "case": "AutomationRunCompletionWatcher across a Tavro quit fails a run whose wait broke with no quit under way",
+        "status": "passed"
+      },
+      {
+        "case": "AutomationRunCompletionWatcher restart with a chat run settles dispatched chat runs from their chat, whether it already finished or finishes later",
+        "status": "passed"
+      }
+    ],
+    "scopedLint": 0,
+    "scopedFormat": 0
+  },
+  "verified": [
+    "real AutomationService.runNow and stop, production terminal observer and SQLite",
+    "a late resolved snapshot cannot alter the admitted receipt after cancellation",
+    "an active observer still writes a terminal result",
+    "an already-final receipt stays unchanged"
+  ],
+  "notCovered": [
+    "real terminal or subprocess",
+    "Electron shutdown or relaunch",
+    "remote or cross-platform",
+    "whole repository gate",
+    "performance"
+  ]
+}
