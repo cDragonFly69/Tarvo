@@ -7,7 +7,9 @@ import type {
   CcSwitchRoute,
   CcSwitchRouteBinding
 } from '../../shared/cc-switch/cc-switch-types'
+import { antigravityGatewayAccountId } from '../../shared/cc-switch/cc-switch-subscriptions'
 import { isCcSwitchRouteBinding } from '../../shared/cc-switch/cc-switch-types'
+import { resolveAntigravityGatewaySelection } from './cc-switch-cliproxy-gateway'
 import { FOREIGN_SQLITE_READER_ENTRY_FILENAME } from '../foreign-sqlite-readers/foreign-sqlite-reader-entry-path'
 import type {
   CcSwitchReaderRequest,
@@ -33,7 +35,7 @@ const MAX_QUEUED_READS = 8
 const MAX_CONSECUTIVE_DEATHS = 2
 const catalogSourceSchema = lazyZodSchema(() =>
   z.strictObject({
-    app: z.enum(['claude', 'codex']),
+    app: z.enum(['claude', 'codex', 'antigravity']),
     protocol: z.enum(['anthropic', 'responses', 'chat-completions', 'gemini']),
     baseURL: z.url().max(2048),
     key: z.string().min(1).max(4096),
@@ -220,6 +222,9 @@ export function resolveCcSwitchProviderOffMain(
 export function resolveCcSwitchCliRouteSelectionOffMain(
   route: CcSwitchRoute
 ): Promise<{ name: string; binding: CcSwitchRouteBinding }> {
+  if (antigravityGatewayAccountId(route.providerId)) {
+    return resolveAntigravityGatewaySelection(route)
+  }
   sharedClient ??= new CcSwitchRouteWorkerClient()
   return sharedClient.selection(route)
 }
@@ -232,6 +237,9 @@ export function resolveBoundCcSwitchCliRouteOffMain(
 }
 
 export function bindCcSwitchCliRouteOffMain(route: CcSwitchRoute): Promise<CcSwitchRouteBinding> {
+  if (antigravityGatewayAccountId(route.providerId)) {
+    return resolveAntigravityGatewaySelection(route).then((selected) => selected.binding)
+  }
   sharedClient ??= new CcSwitchRouteWorkerClient()
   return sharedClient.bind(route)
 }

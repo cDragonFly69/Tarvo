@@ -125,9 +125,11 @@ pub fn render_knowledge_card(card: &KnowledgeCard) -> Result<String> {
         format!("updatedAt: {}", serde_json::to_string(&card.updated_at)?),
     ]);
     if let Some(memory) = &card.personal_memory {
+        let mut normalized = Value::Object(memory.clone());
+        normalize_json_negative_zero(&mut normalized);
         lines.push(format!(
             "personalMemory: {}",
-            serde_json::to_string(&serde_json::to_string(memory)?)?
+            serde_json::to_string(&serde_json::to_string(&normalized)?)?
         ));
     }
     lines.extend(card.extra.iter().cloned());
@@ -138,6 +140,25 @@ pub fn render_knowledge_card(card: &KnowledgeCard) -> Result<String> {
         format!("{}\n", card.body)
     });
     Ok(lines.join("\n"))
+}
+
+fn normalize_json_negative_zero(value: &mut Value) {
+    match value {
+        Value::Number(number) if number.as_f64() == Some(0.0) && number.as_f64().is_some_and(f64::is_sign_negative) => {
+            *value = Value::Number(0.into());
+        }
+        Value::Array(items) => {
+            for item in items {
+                normalize_json_negative_zero(item);
+            }
+        }
+        Value::Object(map) => {
+            for entry in map.values_mut() {
+                normalize_json_negative_zero(entry);
+            }
+        }
+        _ => {}
+    }
 }
 
 fn render_importance(number: f64) -> String {

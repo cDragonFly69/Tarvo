@@ -44,16 +44,16 @@ function modelRouteChatSource(sourceSessionId: string) {
 /** A separate empty conversation owns the chosen route; the source keeps its history and draft. */
 export async function openModelRouteChat(
   sourceSessionId: string,
-  app: CcSwitchApp | 'antigravity' | 'dsh',
+  app: CcSwitchApp | 'dsh',
   route: CcSwitchRoute | null,
   model: string,
   effort?: string
 ): Promise<void> {
-  const isDirectClient = app === 'antigravity' || app === 'dsh'
+  const isDirectOnlyClient = app === 'dsh'
   if (
-    (!isDirectClient && !isCcSwitchApp(app)) ||
+    (!isDirectOnlyClient && !isCcSwitchApp(app)) ||
     !isCcSwitchModelId(model) ||
-    (isDirectClient && route !== null) ||
+    (isDirectOnlyClient && route !== null) ||
     (route !== null && (!isCcSwitchRoute(route) || route.app !== app || route.model !== model))
   ) {
     throw new Error('The selected model route does not match the new chat.')

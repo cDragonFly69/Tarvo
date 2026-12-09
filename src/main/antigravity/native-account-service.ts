@@ -11,6 +11,11 @@ import {
   applyAntigravityAccountProfiles,
   attachAntigravityAvatarErrors
 } from './native-account-profiles'
+import {
+  extractAntigravityGatewayCredentials,
+  matchesAntigravityAccount,
+  type AntigravityGatewayOAuthCredential
+} from './native-account-gateway-credentials'
 import { antigravityAccountState } from './native-account-state'
 import type {
   AntigravityAccountStore,
@@ -22,25 +27,6 @@ export type AntigravityCredentialBackend = {
   parse?(contents: string): AntigravityNativeCredential
   read(): Promise<AntigravityNativeCredential | null>
   write(contents: string, expected: string | null): Promise<void>
-}
-
-function matches(
-  account: StoredAntigravityAccount,
-  current: AntigravityNativeCredential,
-  parseCredential = parseAntigravityNativeCredential
-): boolean {
-  if (current.identity && account.subject) {
-    return account.subject === current.identity.subject && account.authMethod === current.authMethod
-  }
-  // agy's token refresh stores no id_token but keeps the grant's refresh token.
-  if (
-    current.refreshToken &&
-    account.authMethod === current.authMethod &&
-    parseCredential(account.credentials).refreshToken === current.refreshToken
-  ) {
-    return true
-  }
-  return account.credentials === current.contents
 }
 
 export class AntigravityAccountService {
@@ -252,7 +238,7 @@ export class AntigravityAccountService {
     account: StoredAntigravityAccount,
     current: AntigravityNativeCredential
   ): boolean {
-    return matches(account, current, this.backend.parse)
+    return matchesAntigravityAccount(account, current, this.backend.parse)
   }
 
   private async reconcile(selectedId?: string) {
@@ -308,6 +294,17 @@ export class AntigravityAccountService {
       ? vault.accounts.find((entry) => this.matches(entry, current))
       : undefined
     return antigravityAccountState(vault, current, active)
+  }
+
+  /** Main-process only: returns decrypted OAuth tokens for local CLIProxyAPI gateway sync. */
+  async readGatewayOAuthCredentials(): Promise<AntigravityGatewayOAuthCredential[]> {
+    const { vault, current } = await this.serialize(() => this.reconcile())
+    return extractAntigravityGatewayCredentials(
+      vault,
+      current,
+      (account, login) => this.matches(account, login),
+      this.backend.parse
+    )
   }
 
   private serialize<T>(operation: () => Promise<T>): Promise<T> {

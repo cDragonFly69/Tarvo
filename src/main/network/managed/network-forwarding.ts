@@ -51,6 +51,14 @@ export async function tunnelManagedConnection(
   head: Buffer
 ) {
   let active: ManagedConnection | undefined
+  const onEarlyClientError = (error: unknown) => {
+    if (active) {
+      owner.finish(active, error)
+      active.upstream?.destroy()
+    }
+    client.destroy()
+  }
+  client.on('error', onEarlyClientError)
   try {
     const target = /^(\[[a-fA-F0-9:.]+\]|[^:\s\\/@?#]+):(\d+)$/.exec(request.url ?? '')
     if (!target) {
@@ -70,8 +78,9 @@ export async function tunnelManagedConnection(
       client.destroy()
       upstream.destroy()
     }
-    client.once('error', finish)
-    upstream.once('error', finish)
+    client.off('error', onEarlyClientError)
+    client.on('error', finish)
+    upstream.on('error', finish)
     client.once('close', () => finish())
     upstream.once('close', () => finish())
     client.write('HTTP/1.1 200 Connection Established\r\n\r\n')
@@ -158,18 +167,28 @@ export async function forwardManagedHttp(
       agent.destroy()
       upstream.destroy()
     }
+    wire.on('error', (error) => {
+      finish(error)
+      if (!response.headersSent) {
+        response.writeHead(502).end()
+      } else {
+        response.destroy()
+      }
+    })
+    request.on('error', (error) => finish(error))
+    response.on('error', (error) => finish(error))
     outgoing.once('response', (answer) => {
       const reply = Object.fromEntries(
         Object.entries(answer.headers).filter(([name]) => !HOP_HEADERS.has(name))
       )
       response.writeHead(answer.statusCode ?? 502, reply)
-      answer.once('error', (error) => {
+      answer.on('error', (error) => {
         finish(error)
         response.destroy()
       })
       answer.pipe(response)
     })
-    outgoing.once('error', (error) => {
+    outgoing.on('error', (error) => {
       finish(error)
       if (!response.headersSent) {
         response.writeHead(502).end()
@@ -202,6 +221,14 @@ export async function upgradeManagedWebSocket(
   head: Buffer
 ) {
   let active: ManagedConnection | undefined
+  const onEarlyClientError = (error: unknown) => {
+    if (active) {
+      owner.finish(active, error)
+      active.upstream?.destroy()
+    }
+    client.destroy()
+  }
+  client.on('error', onEarlyClientError)
   try {
     const target = new URL(request.url ?? '')
     if (!['http:', 'ws:'].includes(target.protocol) || target.username || target.password) {
@@ -221,8 +248,9 @@ export async function upgradeManagedWebSocket(
       client.destroy()
       upstream.destroy()
     }
-    client.once('error', finish)
-    upstream.once('error', finish)
+    client.off('error', onEarlyClientError)
+    client.on('error', finish)
+    upstream.on('error', finish)
     client.once('close', () => finish())
     upstream.once('close', () => finish())
     const headers = Object.entries(request.headers)

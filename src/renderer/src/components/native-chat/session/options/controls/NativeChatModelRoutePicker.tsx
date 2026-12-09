@@ -22,6 +22,7 @@ import {
 } from './native-chat-model-brand'
 import { NativeChatModelSourceList } from './NativeChatModelSourceList'
 import type { NativeChatSourceBrowse } from './NativeChatModelSources'
+import { antigravityGatewayAccountId } from '../../../../../../../shared/cc-switch/cc-switch-subscriptions'
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 import { useOfficialModelCatalog } from '@/hooks/use-cc-switch-model-catalog'
 import { NativeChatModelRouteSidebar } from './NativeChatModelRouteSidebar'
@@ -91,7 +92,11 @@ export function NativeChatModelRoutePicker(props: {
       : (chosenProviderId ?? props.currentProvider)
   const provider = props.providers.find((entry) => entry.id === providerId)
   const usesNativeCatalog = !app || app === 'dsh'
-  const usesAntigravityCatalog = app === 'antigravity'
+  const isAntigravitySubscription = Boolean(
+    provider && antigravityGatewayAccountId(provider.id) !== undefined
+  )
+  const usesAntigravityCatalog =
+    (app === 'antigravity' && provider?.authentication !== 'api') || isAntigravitySubscription
   const ownCatalogApp: CcSwitchApp | undefined =
     usesAntigravityCatalog || app === 'dsh' ? undefined : app
   const ownCatalog = useOfficialModelCatalog(
@@ -108,7 +113,7 @@ export function NativeChatModelRoutePicker(props: {
     }
   }
   const antigravityChoices: SessionOptionSelectChoice[] =
-    props.choices.length > 0
+    app === 'antigravity' && props.choices.length > 0
       ? [...props.choices]
       : (props.antigravityModels?.models.map((entry) => ({
           value: entry.id,
@@ -150,12 +155,14 @@ export function NativeChatModelRoutePicker(props: {
   const sameCurrentProvider = Boolean(provider && provider.id === props.currentProvider)
   const canSelect = requiresNewChat
     ? Boolean(props.onStartChat)
-    : usesAntigravityCatalog
-      ? props.canUseNative
-      : provider
-        ? props.canChangeRoute ||
-          (sameCurrentProvider && props.canChangeCurrentRouteOptions === true)
-        : props.canUseNative
+    : isAntigravitySubscription && app !== 'antigravity'
+      ? props.canChangeRoute || (sameCurrentProvider && props.canChangeCurrentRouteOptions === true)
+      : usesAntigravityCatalog
+        ? props.canUseNative
+        : provider
+          ? props.canChangeRoute ||
+            (sameCurrentProvider && props.canChangeCurrentRouteOptions === true)
+          : props.canUseNative
   const busy = saving || props.busy
   const reason = requiresNewChat
     ? t('modelRoute.newChatUnavailable', 'A new chat cannot be started from this model menu.')
@@ -301,7 +308,9 @@ export function NativeChatModelRoutePicker(props: {
               fillHeight
               density="default"
               currentValue={
-                currentClient && (providerId === props.currentProvider || usesAntigravityCatalog)
+                currentClient &&
+                (providerId === props.currentProvider ||
+                  (usesAntigravityCatalog && app === 'antigravity'))
                   ? props.currentValue
                   : undefined
               }

@@ -1,0 +1,1046 @@
+{
+  "passed": true,
+  "baselineRef": "972794430564d141f0a714001d9f06db35613d0b",
+  "sourceHashes": {
+    "src/main/sqlite/sync-database.ts": "6f026201a741cb19c687ef70f0cfd504771cf6f45fbef568d16bdeb6a9b70e80",
+    "src/main/tavro-tools/knowledge/knowledge-card.ts": "d3f36f40edfc69cce131ddd807743bcf542ea8728daa6aacfe0a9fcaff59eb81",
+    "src/main/tavro-tools/knowledge/legacy-knowledge-import.ts": "46da895aec98d8b1c9f7840b48175f22c55f40dafae3e761a3a3a2024c92ba30",
+    "src/main/tavro-tools/knowledge/knowledge-store.ts": "571d421d17e650b08d80f3f58d661739eecf8fc8b5a4503f055423ce64a2d480",
+    "src/shared/tavro-tools/knowledge-contract.ts": "6db0c94bb6013bb6c47a1dc9197ccbc55edfc3f7895828a36f65a8b610c09cbe",
+    "src/main/sqlite/node-sqlite-reader-api.ts": "6c8c3f004884aae9ec00ff2368b6b7ba012b8560e0ec1b232e17afc85d243ba9",
+    "src/main/diagnostics/main-sync-calls.ts": "efcc9bb53b9284130faf037311b04dcfa6ff0fef22afe0462d2129e8663510d9",
+    "src/main/sqlite/node-sqlite-statement.ts": "97ab5f6413c2a0019fd951c8bf5f6091a331cfc6637897a4cee148f439c7599b",
+    "src/shared/schema/lazy-zod-schema.ts": "b03bc6eb5de8715e098b144f2ce8c213a684eaf88afb3756d1ce031b75dd932a",
+    "src/main/tavro-tools/knowledge/knowledge-query.ts": "e40f3e864719f28474f0668d1cdd47953c53259a0e877e090707154e557372d4",
+    "src/shared/observability/redactor.ts": "494880c02aed99936f1db08f88a3143cbfcda05652edf6013b35312792668a26",
+    "src/main/tavro-tools/tavro-tool-files.ts": "e27f8e885e55ebc5b434c52459a1fe59fe6a9aaaadd8b97280b34fc7ee5cc4c5",
+    "src/main/sqlite/sqlite-integer-reader.ts": "077368ae1b6d74ca2d668f445a9f096fad8706b78c6212436c4dc761397ca24f",
+    "src/shared/observability/credential-assignment-redaction.ts": "bd1d893a6c7a6bac146e514971a28b293b166711a6be35fabd2fc5cf66a5c3a2",
+    "src/shared/file-content/node-bounded-file-reader.ts": "116c053ee92aa5b41911e6008bcebdd1874f5636b1632f9d2335712db8d28b95",
+    "src/shared/document-preview/doc-preview-file-access.ts": "a2edfac6fa32f475e9677c031aa45aa98a4b167d0648401b6bffd91c9dc0063a",
+    "src/shared/file-access/cross-platform-path.ts": "58b59f8dfc66aaf14cdaf19f22521f37c91e1f1f4e96ffcdf84f881be56931a9",
+    "src/shared/file-access/wsl-paths.ts": "1de775d10ce03c92d3a302b8357659d351debbde9842029e0d0140706f0d17c0",
+    "src/shared/file-preview/binary-buffer.ts": "453982bd2114556693a8f0b2d8ab2c48047ed8d688deb9b988a1bad12ee2b338",
+    "src/shared/file-preview/media-mime-types.ts": "c7046e750a34ef4a2cd38cd5ad935e38e2adcc31e63fbd065a809f9e70b4c22a",
+    "src/shared/file-preview/font-file-extensions.ts": "595aa4b93a387d0f3f6865fad065716cedda9786712e5a9860d8ac5fdfb536db",
+    "src/shared/file-preview/image-mime-types.ts": "8460080a80e2a09fd64466faee1b87df4d8e4803e33bc2f9dd8b3b031a54d536"
+  },
+  "runtimeSha256": "0ddcf8e7bb9b7d581e878f2a5b4c62ce14c490f9778b9d8ab9ea63591749a1b0",
+  "checks": [
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "unicode-forward",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "unicode-backslash",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "unicode-normalization",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "space-and-url-chars",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "mixed-slashes",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "case-mismatch",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "parent-traversal",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "backslash-traversal",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "mid-traversal",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "dot-component",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "empty-component",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "trailing-slash",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "nul-byte",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "absolute-path",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "unc-backslash",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "unc-slash",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "windows-drive-backslash",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "windows-drive-slash",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "windows-drive-relative",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "missing-file",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "directory-file",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "source-checksum",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "inside-file-link",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "inside-directory-link",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "outside-file-link",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "unicode-forward",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "unicode-backslash",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "unicode-normalization",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "space-and-url-chars",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "mixed-slashes",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "case-mismatch",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "parent-traversal",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "backslash-traversal",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "mid-traversal",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "dot-component",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "empty-component",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "trailing-slash",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "nul-byte",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "absolute-path",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "unc-backslash",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "unc-slash",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "windows-drive-backslash",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "windows-drive-slash",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "windows-drive-relative",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "missing-file",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "directory-file",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "source-checksum",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "inside-file-link",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "inside-directory-link",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "outside-file-link",
+      "accepted": false
+    },
+    {
+      "operation": "search",
+      "query": "",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "知识",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "知识",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "知识",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "project",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "project",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "project",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "résumé",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "résumé",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "résumé",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "body project",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "body project",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "body project",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "not-present",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "not-present",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "not-present",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "　知识　",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "　知识　",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "　知识　",
+      "type": "project"
+    },
+    {
+      "operation": "read-source-history",
+      "id": "card-000"
+    },
+    {
+      "operation": "read-source-history",
+      "id": "card-032"
+    },
+    {
+      "operation": "read-source-history",
+      "id": "card-064"
+    },
+    {
+      "operation": "Rust write read by original TypeScript store"
+    },
+    {
+      "operation": "TypeScript write read by Rust with cache invalidation"
+    },
+    {
+      "operation": "Unicode 1000-code-point save bidirectional compatibility"
+    },
+    {
+      "operation": "Unicode overlong save rejected without persistence changes"
+    },
+    {
+      "operation": "Unicode 8000-code-point search compatibility"
+    },
+    {
+      "operation": "Unicode overlong search rejected"
+    },
+    {
+      "operation": "RPC lone UTF-16 surrogate rejected without crash",
+      "label": "search-lone-high"
+    },
+    {
+      "operation": "RPC lone UTF-16 surrogate rejected without crash",
+      "label": "search-lone-low"
+    },
+    {
+      "operation": "RPC lone UTF-16 surrogate rejected without crash",
+      "label": "save-lone-title"
+    },
+    {
+      "operation": "RPC lone UTF-16 surrogate rejected without crash",
+      "label": "save-lone-body"
+    },
+    {
+      "operation": "RPC lone UTF-16 surrogate rejected without crash",
+      "label": "read-lone-id"
+    },
+    {
+      "operation": "RPC lone UTF-16 surrogate rejected without crash",
+      "label": "import-lone-path"
+    },
+    {
+      "operation": "runtime healthy after lone UTF-16 rejections"
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "ordinary",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "BOM-CRLF",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "block-title",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "explicit-string",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "local-tag-string",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "local-tag-number",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "local-tag-sequence",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "local-tag-root",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "uri-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "nonspecific-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tagged-extension",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "decimal-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "exponent-revision",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "octal-revision",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "hex-revision",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-combining",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-title-500",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-title-501",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-title-limit",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-title-over-limit",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-before-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "nested-tags",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "signed-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tagged-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "quoted-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "escaped-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "string-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-+0x1",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-0b1",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-0_1",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-1.0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-01e0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-1_000",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-!!float 1",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-!!int 1.0",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "importance-.6",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "importance-+.6",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "importance-00.6",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "importance-6e-1",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "importance-.inf",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "importance--.Inf",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "importance-!!str 0.6",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "title-YES",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "title-on",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "title-true",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "title-2026-12-08",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "title-!!str true",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "memory-nested-numbers",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "duplicate-tagged-key",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-escape",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unknown-field",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "duplicate-key",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "alias",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "null-title",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "nonfinite-importance",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-str-uri",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-int-uri",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-float-uri",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-bool-in-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-null-in-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-seq-explicit",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-map-explicit",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-timestamp-createdAt",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-timestamp-title",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-binary-title",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-set-memory",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-omap-memory",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-str-on-seq",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-map-on-scalar",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-seq-on-scalar",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-directive-custom",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-unknown-double-bang",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "anchor-no-alias-scalar",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "anchor-with-tag-before",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "anchor-with-tag-after",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "anchor-with-int-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "merge-key-literal",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "merge-key-in-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "doc-end-marker",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "multi-doc-in-header",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "block-literal-keep",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "block-folded-indent",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "block-literal-int-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "block-folded-int-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "block-literal-float-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-neg-zero-importance",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-neg-zero-float-importance",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-neg-zero-revision",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-neg-zero-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-max-safe-rev",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-unsafe-rev",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-huge-rev-u64",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-huge-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-overflow-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-nan-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-octal-hex-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-sci-importance-small",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-sci-importance-mid",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-sci-importance-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-quoted-vs-plain",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-quoted-revision",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-quoted-importance",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-double-bom",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-bare-cr-body",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-nfc-nfd-title",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-non-ascii-key",
+      "accepted": true
+    },
+    {
+      "operation": "YAML explicit safe rejection boundary",
+      "name": "tag-timestamp-memory-rejected",
+      "accepted": false
+    },
+    {
+      "operation": "YAML explicit safe rejection boundary",
+      "name": "tag-binary-memory-rejected",
+      "accepted": false
+    },
+    {
+      "operation": "YAML explicit safe rejection boundary",
+      "name": "unicode-lone-surrogate-yaml-rejected",
+      "accepted": false
+    }
+  ],
+  "failure": null,
+  "syntheticDataOnly": true,
+  "node": "v24.22.3",
+  "dependencies": {
+    "yaml": "2.9.1",
+    "zod": "4.6.7",
+    "esbuild": "0.28.2"
+  }
+}

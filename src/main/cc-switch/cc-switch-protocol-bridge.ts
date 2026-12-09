@@ -18,6 +18,9 @@ import {
   type ModelProtocol
 } from './protocol/model-protocol-types'
 
+import { forwardGeminiNativeRequest } from './cc-switch-gemini-passthrough'
+import { bridgeApiEndpoint, buildBridgeUpstreamHeaders } from './cc-switch-protocol-headers'
+
 const MAX_REQUEST_BYTES = 32 * 1024 * 1024
 const MAX_ERROR_BYTES = 64 * 1024
 const MAX_BRIDGE_ROUTES = 512
@@ -25,26 +28,13 @@ const MODEL_REQUEST_TIMEOUT_MS = 10 * 60_000
 type Route = { provider: ResolvedCcSwitchProvider; token: string; protocol: ModelProtocol }
 
 function nativeProtocol(provider: ResolvedCcSwitchProvider): ModelProtocol {
-  return provider.app === 'claude' ? 'anthropic' : 'responses'
-}
-
-function apiEndpoint(provider: ResolvedCcSwitchProvider, model: string): string {
-  const base = new URL(provider.baseURL)
-  if (provider.protocol === 'gemini') {
-    const version = /\/v1(?:alpha|beta)?\/?$/.test(base.pathname) ? '' : '/v1beta'
-    return `${provider.baseURL}${version}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`
+  if (provider.app === 'claude') {
+    return 'anthropic'
   }
-  const version = provider.protocol === 'anthropic' || base.pathname === '/' ? '/v1' : ''
-  const suffix =
-    provider.protocol === 'anthropic'
-      ? '/messages'
-      : provider.protocol === 'responses'
-        ? '/responses'
-        : '/chat/completions'
-  return `${provider.baseURL}${version}${suffix}`
+  return provider.app === 'antigravity' ? 'gemini' : 'responses'
 }
 
-async function requestBody(request: IncomingMessage): Promise<Record<string, unknown>> {
+async function rawRequestBody(request: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = []
   let bytes = 0
   for await (const value of request) {
@@ -55,7 +45,11 @@ async function requestBody(request: IncomingMessage): Promise<Record<string, unk
     }
     chunks.push(chunk)
   }
-  const text = Buffer.concat(chunks).toString('utf8')
+  return Buffer.concat(chunks)
+}
+
+async function requestBody(request: IncomingMessage): Promise<Record<string, unknown>> {
+  const text = (await rawRequestBody(request)).toString('utf8')
   assertJsonTextStructureWithinLimits(text, { structuralTokens: 1_000_000, nestingDepth: 128 })
   try {
     return protocolObject(JSON.parse(text))
@@ -81,6 +75,7 @@ export class CcSwitchProtocolBridge {
     this.server.maxConnections = 64
     this.server.requestTimeout = MODEL_REQUEST_TIMEOUT_MS
     this.server.headersTimeout = 15_000
+    this.server.on('clientError', (_error, socket) => socket.destroy())
     this.server.listen(0, '127.0.0.1')
     await once(this.server, 'listening')
     const address = this.server.address()
@@ -134,13 +129,20 @@ export class CcSwitchProtocolBridge {
       }
     })
     request.once('aborted', () => abort.abort())
+    request.on('error', () => abort.abort())
+    response.on('error', () => abort.abort())
     let route: Route | undefined
     try {
-      const match = /^\/bridge\/([a-f0-9]{64})\/v1\/([^?]*)(?:\?[^#]*)?$/.exec(request.url ?? '')
-      route = match ? this.routes.get(match[1]!) : undefined
+      const rawUrl = request.url ?? ''
+      const queryIndex = rawUrl.indexOf('?')
+      const pathname = queryIndex !== -1 ? rawUrl.slice(0, queryIndex) : rawUrl
+      const search = queryIndex !== -1 ? rawUrl.slice(queryIndex) : ''
+      const bridgeMatch = /^\/bridge\/([a-f0-9]{64})(\/.*)$/.exec(pathname)
+      route = bridgeMatch ? this.routes.get(bridgeMatch[1]!) : undefined
       const authorization = Buffer.from(
         request.headers.authorization?.replace(/^Bearer /, '') ??
           request.headers['x-api-key']?.toString() ??
+          request.headers['x-goog-api-key']?.toString() ??
           ''
       )
       const expected = Buffer.from(route?.token ?? '')
@@ -153,12 +155,30 @@ export class CcSwitchProtocolBridge {
       ) {
         throw new ModelProtocolError('Model route authentication failed.', 401)
       }
+      const routePath = bridgeMatch![2]!
+      if (route.protocol === 'gemini') {
+        const rawBody = request.method === 'POST' ? await rawRequestBody(request) : undefined
+        await forwardGeminiNativeRequest({
+          request,
+          response,
+          routePath,
+          search,
+          provider: route.provider,
+          routeToken: route.token,
+          rawBody,
+          http: this.http(),
+          abort: abort.signal,
+          timeoutMs: MODEL_REQUEST_TIMEOUT_MS
+        })
+        return
+      }
+      const match = /^\/v1\/([^?]*)$/.exec(routePath)
       const operation = route.protocol === 'anthropic' ? 'messages' : 'responses'
       const native = route.protocol === route.provider.protocol
       const nativeAuxiliary =
         native &&
-        match?.[2] === `${operation}/${operation === 'messages' ? 'count_tokens' : 'compact'}`
-      if (request.method !== 'POST' || (match?.[2] !== operation && !nativeAuxiliary)) {
+        match?.[1] === `${operation}/${operation === 'messages' ? 'count_tokens' : 'compact'}`
+      if (request.method !== 'POST' || (match?.[1] !== operation && !nativeAuxiliary)) {
         throw new ModelProtocolError(
           'This model API operation is not supported by the selected protocol.',
           404
@@ -169,23 +189,7 @@ export class CcSwitchProtocolBridge {
         throw new ModelProtocolError('Invalid selected model ID.')
       }
       const provider = route.provider
-      const headers: Record<string, string> =
-        provider.protocol === 'anthropic'
-          ? {
-              ...(provider.bearer
-                ? { Authorization: `Bearer ${provider.key}` }
-                : { 'x-api-key': provider.key }),
-              'anthropic-version': '2023-06-01'
-            }
-          : provider.protocol === 'gemini'
-            ? {
-                ...provider.customHeaders,
-                'x-goog-api-key': provider.key
-              }
-            : { Authorization: `Bearer ${provider.key}` }
-      if (native && typeof request.headers['anthropic-beta'] === 'string') {
-        headers['anthropic-beta'] = request.headers['anthropic-beta']
-      }
+      const headers = buildBridgeUpstreamHeaders(provider, route.protocol, native, request.headers)
       const replay = native
         ? undefined
         : await this.replay.prepare(provider, body.model, body, route.protocol)
@@ -197,7 +201,7 @@ export class CcSwitchProtocolBridge {
       const suffix = nativeAuxiliary
         ? `/${operation === 'messages' ? 'count_tokens' : 'compact'}`
         : ''
-      const upstream = await send(`${apiEndpoint(provider, body.model)}${suffix}`, {
+      const upstream = await send(`${bridgeApiEndpoint(provider, body.model)}${suffix}`, {
         method: 'POST',
         redirect: 'error',
         signal: AbortSignal.any([abort.signal, AbortSignal.timeout(MODEL_REQUEST_TIMEOUT_MS)]),

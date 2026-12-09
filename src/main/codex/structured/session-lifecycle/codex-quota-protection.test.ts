@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { describe, expect, it } from 'vitest'
 import { CodexQuotaProtection } from './codex-quota-protection'
+import { codexQuotaSnapshotFromRateLimits } from '../catalog/codex-quota-reserve-seed'
 import type { CodexSession } from './codex-structured-session-state'
 import { CodexPromptRegistry } from '../prompts/codex-prompt-registry'
 import { createCodexDispatchEchoes } from '../turns/codex-structured-dispatch-echo'
@@ -235,5 +236,65 @@ describe('quota pause ownership', () => {
     expect(await protection.prepare('official')).toBeNull()
     expect(official.state.goal).toBe('paused')
     expect(official.state.running.size).toBe(0)
+  })
+
+  it('blocks a fresh bot session on the same official account using remembered or cached 1% quota even when live RPC fails', async () => {
+    let now = 1_700_000_000_000
+    const first = provider('account-bot', { used: 99 })
+    const sessions = new Map([['first', first.session]])
+    const protection = new CodexQuotaProtection(sessions, { now: () => now })
+    await protection.prepare('first')
+    first.session.ended = true
+    sessions.delete('first')
+
+    const botFromMemory = provider('account-bot', { used: 99 })
+    botFromMemory.session.connection.request = async () => {
+      throw new Error('slow or unavailable live quota rpc')
+    }
+    sessions.set('bot-memory', botFromMemory.session)
+    const remembered = await protection.prepare('bot-memory')
+    expect(remembered?.rejection.kind).toBe('usageReserveReached')
+
+    const cachedSnapshot = codexQuotaSnapshotFromRateLimits({
+      provider: 'codex',
+      status: 'ok',
+      updatedAt: now,
+      session: {
+        usedPercent: 99,
+        windowMinutes: 300,
+        resetsAt: now + 3_600_000,
+        resetDescription: null
+      },
+      weekly: null,
+      monthly: null,
+      buckets: [],
+      extraUsage: null,
+      error: null
+    })
+    const botFromCache = provider('account-cached', { used: 10 })
+    const live = { fail: true }
+    const origRequest = botFromCache.session.connection.request
+    botFromCache.session.connection.request = async (method, params, options) => {
+      if (live.fail) {
+        throw new Error('rpc timeout')
+      }
+      return origRequest(method, params, options)
+    }
+    const cachedProtection = new CodexQuotaProtection(
+      new Map([['bot-cache', botFromCache.session]]),
+      {
+        now: () => now,
+        readCachedQuotaSnapshot: () => cachedSnapshot
+      }
+    )
+    expect((await cachedProtection.prepare('bot-cache'))?.rejection.kind).toBe(
+      'usageReserveReached'
+    )
+
+    // Once live RPC confirms quota recovered, a stale cached reading must not re-lock the session.
+    now += 10_000
+    live.fail = false
+    expect(await cachedProtection.prepare('bot-cache')).toBeNull()
+    expect(await cachedProtection.prepare('bot-cache')).toBeNull()
   })
 })

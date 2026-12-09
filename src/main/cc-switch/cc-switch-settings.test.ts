@@ -7,7 +7,10 @@ it('parses versioned Claude API addresses without changing the gateway prefix or
     ['https://provider.invalid/v1/', 'https://provider.invalid'],
     ['https://provider.invalid/proxy/v1/', 'https://provider.invalid/proxy'],
     ['https://provider.invalid/proxy', 'https://provider.invalid/proxy'],
-    ['http://127.0.0.1:1234/v1', 'http://127.0.0.1:1234']
+    ['http://127.0.0.1:1234/v1', 'http://127.0.0.1:1234'],
+    ['http://10.200.1.26:3000/v1', 'http://10.200.1.26:3000'],
+    ['http://192.168.1.20:3000', 'http://192.168.1.20:3000'],
+    ['http://gateway.internal:3000/v1', 'http://gateway.internal:3000']
   ]) {
     const input = JSON.stringify({
       env: { ANTHROPIC_BASE_URL: configured, ANTHROPIC_AUTH_TOKEN: 'synthetic-credential' }

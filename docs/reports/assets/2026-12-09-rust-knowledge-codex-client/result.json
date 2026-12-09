@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "client": "codex-cli 0.175.0",
+  "transport": "Codex app-server to Tavro MCP via stdio",
+  "modelTurns": 0,
+  "network": "OS-denied",
+  "searchMatches": 1,
+  "revision": 1,
+  "verifiedPages": 2,
+  "staleRevisionRejected": true,
+  "rustSha256": "86a1078bd62893b03d31a00d961334bea0dec4479d2e9a4066e7f34cdd6f1b24",
+  "codexBinarySha256": "6cfdeff82cf52e5495ccb87d4a319c212f8e1f547c80eb085fba5845598a28b8",
+  "rustBinarySha256": "86a1078bd62893b03d31a00d961334bea0dec4479d2e9a4066e7f34cdd6f1b24",
+  "macOSVersion": "27.2.1",
+  "arch": "arm64",
+  "scriptSha256": "0514309f3ebf72d5ce5d0cf7706568dcd00da37a3374d555481a77ff7787e373",
+  "gitHeadAtRun": "45921ea1b5c01c02c7657ee806d1e25f23fae2d9",
+  "gitState": "Includes uncommitted local Rust build; use runtime hash to identify tested artifact.",
+  "scope": "macOS Codex native client, standard input/output, synthetic SQLite search/read pagination/revision only. No LLM turn, desktop UI, remote/mobile, or other client is claimed."
+}

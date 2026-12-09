@@ -88,6 +88,78 @@ it('preserves wide counts, UTF-8 across blocks, changing text references and tok
   expect(original.locationBreakdown[0].inputTokens).toBe(1.5)
 })
 
+it('preserves exact u32, large integer, fractional tokens and timestamp transitions across files', async () => {
+  const s1: ClaudeUsageSession = {
+    sessionId: 's-ascii',
+    firstTimestamp: '2026-12-07T01:00:00Z',
+    lastTimestamp: '2026-12-07T01:00:00Z',
+    model: 'claude-sonnet-4-5',
+    lastCwd: '/repo',
+    lastGitBranch: 'main',
+    primaryWorktreeId: null,
+    primaryRepoId: null,
+    turnCount: 2,
+    totalInputTokens: 100,
+    totalOutputTokens: 20,
+    totalCacheReadTokens: 0,
+    totalCacheWriteTokens: 5,
+    totalCacheWrite1hTokens: 1,
+    locationBreakdown: [
+      {
+        locationKey: 'p0',
+        projectLabel: 'Project 0',
+        repoId: null,
+        worktreeId: null,
+        turnCount: 2,
+        inputTokens: 100,
+        outputTokens: 20,
+        cacheReadTokens: 0,
+        cacheWriteTokens: 5,
+        cacheWrite1hTokens: 1
+      }
+    ]
+  }
+  const s2: ClaudeUsageSession = {
+    ...s1,
+    firstTimestamp: '2026-12-07T00:00:00Z',
+    lastTimestamp: '2026-12-07T02:00:00Z',
+    model: 'claude-sonnet-4-6',
+    lastGitBranch: 'feat',
+    turnCount: 1,
+    totalInputTokens: 4294967296.5,
+    totalOutputTokens: 10,
+    totalCacheReadTokens: 0,
+    totalCacheWriteTokens: 0,
+    totalCacheWrite1hTokens: 0,
+    locationBreakdown: [
+      {
+        ...s1.locationBreakdown[0],
+        turnCount: 1,
+        inputTokens: 4294967296.5,
+        outputTokens: 10,
+        cacheReadTokens: 0,
+        cacheWriteTokens: 0,
+        cacheWrite1hTokens: 0
+      }
+    ]
+  }
+  const result = await mergeClaudeUsageFiles([
+    { sessions: [s1], dailyAggregates: [] },
+    { sessions: [s2], dailyAggregates: [] }
+  ])
+  expect(result.sessions).toHaveLength(1)
+  expect(result.sessions[0]).toMatchObject({
+    sessionId: 's-ascii',
+    firstTimestamp: '2026-12-07T00:00:00Z',
+    lastTimestamp: '2026-12-07T02:00:00Z',
+    model: 'claude-sonnet-4-6',
+    lastGitBranch: 'feat',
+    turnCount: 3,
+    totalInputTokens: 4294967396.5,
+    totalOutputTokens: 30
+  })
+})
+
 it('rejects unfinished input and unpaired UTF-16 without a partial merge', async () => {
   const encoder = new ClaudeMergeFrames()
   encoder.session(session())

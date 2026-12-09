@@ -34,6 +34,7 @@ import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/
 import type { CodexSandboxPolicy } from '../launch/codex-structured-sandbox-policy'
 import type { StructuredAgentSessionEventSink } from '../../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
 import type { CodexQuotaReserve } from '../catalog/codex-quota-reserve'
+import type { CodexCachedQuotaSnapshot } from '../catalog/codex-quota-reserve-seed'
 
 export type CodexStructuredLaunch = CodexBotLaunchOptions & {
   prefixArgs?: readonly string[]
@@ -138,6 +139,8 @@ export type CodexStructuredSessionAdapterDeps = {
     verifiedOnly?: boolean
   ) => ReturnType<AgentModelCatalogStore['get']>
   demandModelCatalog?: (sessionId: string, legacy?: boolean) => Promise<unknown>
+  /** Host-polled cached Codex quota snapshot for a `CODEX_HOME`, used to seed new sessions immediately. */
+  readCachedQuotaSnapshot?: (codexHome: string) => CodexCachedQuotaSnapshot | null
   /** The host's Suggested prompts setting; off means no `thread/sample` requests. */
   promptSuggestions?: () => boolean
 }

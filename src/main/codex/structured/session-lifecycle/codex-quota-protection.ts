@@ -1,5 +1,6 @@
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { CodexQuotaReserve } from '../catalog/codex-quota-reserve'
+import type { CodexCachedQuotaSnapshot } from '../catalog/codex-quota-reserve-seed'
 import type { CodexRateLimitWindowsSnapshot } from '../../../rate-limits/providers/codex/codex-rate-limit-window-classification'
 import {
   cancelCodexStructuredTurn,
@@ -18,18 +19,22 @@ import type {
 } from './codex-structured-session-state'
 import { codexDispatchRejection } from '../turns/codex-structured-turn-end-settlement'
 
-/** Never stall a user send or Continue longer than this waiting on remote quota verification. */
+/** Never stall a warm session longer than this waiting on remote quota verification. */
 const PREPARE_WAIT_BUDGET_MS = 500
+/** Fresh sessions with no prior account verification wait longer before failing open. */
+const COLD_PREPARE_WAIT_BUDGET_MS = 2_500
 
 export class CodexQuotaProtection {
   private readonly stopping = new WeakMap<CodexSession, Promise<void>>()
   private readonly recheck = new WeakSet<CodexSession>()
+  private readonly knownSnapshotByHome = new Map<string, CodexCachedQuotaSnapshot>()
+  private readonly lastSeededAt = new WeakMap<CodexSession, number>()
 
   constructor(
     private readonly sessions: Map<string, CodexSession>,
     private readonly deps: Pick<
       CodexStructuredSessionAdapterDeps,
-      'now' | 'logger' | 'requestTimeoutMs'
+      'now' | 'logger' | 'requestTimeoutMs' | 'readCachedQuotaSnapshot'
     >
   ) {}
 
@@ -47,23 +52,51 @@ export class CodexQuotaProtection {
     return session.quotaReserve
   }
 
+  private seedFromCache(session: CodexSession, reserve: CodexQuotaReserve): void {
+    if (!session.codexHome) {
+      return
+    }
+    const remembered =
+      this.knownSnapshotByHome.get(normalizeRuntimePathForComparison(session.codexHome)) ?? null
+    const cached = this.deps.readCachedQuotaSnapshot?.(session.codexHome) ?? null
+    const latest =
+      remembered && cached
+        ? remembered.observedAt >= cached.observedAt
+          ? remembered
+          : cached
+        : (remembered ?? cached)
+    const newestApplied = Math.max(
+      this.lastSeededAt.get(session) ?? Number.NEGATIVE_INFINITY,
+      reserve.lastCheckedAt() ?? Number.NEGATIVE_INFINITY
+    )
+    if (latest && latest.observedAt > newestApplied && reserve.observeSeed(latest.snapshot)) {
+      this.lastSeededAt.set(session, latest.observedAt)
+    }
+  }
+
   async prepare(id: string) {
     const session = this.sessions.get(id)
     if (!session || session.ended) {
       return null
     }
     const reserve = this.reserveFor(id, session)
+    if (reserve) {
+      this.seedFromCache(session, reserve)
+    }
     try {
       await this.stopping.get(session)
       if (reserve) {
         const waitForPrepare = reserve.shouldWaitForPrepare()
+        const waitBudgetMs = reserve.isAccountVerified()
+          ? PREPARE_WAIT_BUDGET_MS
+          : COLD_PREPARE_WAIT_BUDGET_MS
         const pending = reserve.prepare()
         // Keep background quota refresh errors observed if the budget expires before it settles.
         void pending.catch(() => undefined)
         if (waitForPrepare) {
           let timer: ReturnType<typeof setTimeout> | undefined
           const budget = new Promise<void>((resolve) => {
-            timer = setTimeout(resolve, PREPARE_WAIT_BUDGET_MS)
+            timer = setTimeout(resolve, waitBudgetMs)
             timer.unref?.()
           })
           try {
@@ -119,6 +152,9 @@ export class CodexQuotaProtection {
   observe(id: string, session: CodexSession, method: string, params: unknown): void {
     const reserve = this.reserveFor(id, session)
     if (method === 'account/updated') {
+      if (session.codexHome) {
+        this.knownSnapshotByHome.delete(normalizeRuntimePathForComparison(session.codexHome))
+      }
       reserve?.invalidateAccount()
     }
     if (method === 'account/rateLimits/updated') {
@@ -141,6 +177,12 @@ export class CodexQuotaProtection {
       return
     }
     const home = source.codexHome && normalizeRuntimePathForComparison(source.codexHome)
+    if (home) {
+      this.knownSnapshotByHome.set(home, {
+        snapshot,
+        observedAt: this.deps.now?.() ?? Date.now()
+      })
+    }
     for (const [targetId, target] of this.sessions) {
       if (
         target.ended ||

@@ -1,0 +1,108 @@
+{
+  "task": "RUST-03 2.5d Devin/plugin contract boundary and 2.6 end-to-end equivalence and scale benchmark",
+  "date": "2026-12-09",
+  "branch": "dragonfly/rust-25d-26-usage-closure",
+  "baseCommit": "1d0461818",
+  "platform": "darwin-arm64",
+  "toolchain": {
+    "node": "v26.12.1",
+    "pnpm": "12.18.0",
+    "cargo": "1.100.1"
+  },
+  "runtime": {
+    "path": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+    "sha256": "9f02d21b4a276835a24353d2f0ce288099919b36b3361f12b0f8ffc31b2f0564"
+  },
+  "checks": [
+    {
+      "name": "rust-release-build",
+      "command": "timeout 300 node config/scripts/native-build/build-rust-runtime.mjs",
+      "exitCode": 0
+    },
+    {
+      "name": "rust-clippy",
+      "command": "timeout 120 cargo clippy --manifest-path native/tavro-rust/Cargo.toml --workspace --all-targets --locked --offline -- -D warnings",
+      "exitCode": 0,
+      "log": "docs/reports/assets/2026-12-09-rust-usage-domain2-closure/clippy-final.txt"
+    },
+    {
+      "name": "rust-workspace-tests",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 cargo test --manifest-path native/tavro-rust/Cargo.toml --workspace --locked --offline",
+      "exitCode": 0,
+      "passed": 50,
+      "failed": 0,
+      "log": "docs/reports/assets/2026-12-09-rust-usage-domain2-closure/rust-tests-final.txt"
+    },
+    {
+      "name": "node-domain2-tests",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 90 node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/usage/provider-lifecycle/usage-provider-contract-boundary.test.ts src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts src/main/usage/cache/usage-source-cache-file.test.ts src/main/usage/provider-lifecycle/usage-refresh-persistence.test.ts src/main/usage/rollups/rust-usage-lifecycle.test.ts src/main/usage/rollups/rust-usage-aggregation.test.ts src/main/usage/scan-worker/usage-scan-projection.test.ts src/main/usage/worktree-attribution/usage-attribution-invalidation.test.ts src/main/antigravity-usage/antigravity-rust-usage.test.ts src/main/antigravity-usage/store.test.ts src/main/claude-usage/claude-rust-records.test.ts src/main/claude-usage/claude-rust-rollups.test.ts src/main/codex-usage/codex-rust-resume.test.ts src/main/muse-usage/muse-rust-records.test.ts src/main/opencode-usage/opencode-rust-sqlite.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "filesPassed": 15,
+      "testsPassed": 50,
+      "log": "docs/reports/assets/2026-12-09-rust-usage-domain2-closure/node-tests-final.txt"
+    },
+    {
+      "name": "typecheck-node",
+      "command": "timeout 120 pnpm tc:node",
+      "exitCode": 0,
+      "log": "docs/reports/assets/2026-12-09-rust-usage-domain2-closure/tc-node-final.txt"
+    },
+    {
+      "name": "oxlint-touched",
+      "command": "pnpm exec oxlint src/main/usage/provider-lifecycle/usage-provider-contract.ts src/main/usage/provider-lifecycle/usage-provider-contract-boundary.test.ts src/main/usage/scan-worker/usage-scan-worker-entry.ts src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts config/scripts/performance/rust-runtime/usage-domain2-e2e-benchmark.mjs config/scripts/performance/rust-runtime/usage-domain2-e2e-fixtures.mjs",
+      "exitCode": 0,
+      "log": "docs/reports/assets/2026-12-09-rust-usage-domain2-closure/lint-final.txt"
+    },
+    {
+      "name": "benchmark-three-layer",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 300 node config/scripts/performance/rust-runtime/usage-domain2-e2e-benchmark.mjs --rounds 8 --output docs/reports/assets/2026-12-09-rust-usage-domain2-closure/benchmark-final.json",
+      "exitCode": 0,
+      "rounds": 8,
+      "coldMatchesWarmHash": true,
+      "rawSamples": "docs/reports/assets/2026-12-09-rust-usage-domain2-closure/benchmark-final.json",
+      "summary": {
+        "core-rust-codex-10k": {
+          "layer": "core",
+          "medianMs": 20.8,
+          "p95Ms": 35.8,
+          "rustChildPeakRssMiB": 11.6,
+          "outputSha256": "0d63f013fffdbbf1df0c9534b390351cfcaf0e4a37eab02efe372222d5c6bcea"
+        },
+        "ipc-node-to-rust-10k": {
+          "layer": "cross-process-ipc",
+          "medianMs": 69.4,
+          "p95Ms": 73.2,
+          "parentPeakRssMiB": 93.5,
+          "outputSha256": "5af17b161f02806afa0d01891d137f6d47b8e549c6902262007caad67d5d61bb"
+        },
+        "e2e-worker-cold-5-providers": {
+          "layer": "full-scan-worker-e2e",
+          "medianMs": 221.9,
+          "p95Ms": 242.2,
+          "parentPeakRssMiB": 120.2,
+          "outputSha256": "dc762a5fdae45646e4de19555dbb7257c7e69cefafde7b04e94075a3c23dadee"
+        },
+        "e2e-worker-warm-5-providers": {
+          "layer": "full-scan-worker-e2e",
+          "medianMs": 98.9,
+          "p95Ms": 106.2,
+          "parentPeakRssMiB": 147.1,
+          "outputSha256": "dc762a5fdae45646e4de19555dbb7257c7e69cefafde7b04e94075a3c23dadee"
+        },
+        "e2e-worker-incremental-append": {
+          "layer": "full-scan-worker-e2e",
+          "medianMs": 125.6,
+          "p95Ms": 132.1,
+          "parentPeakRssMiB": 149.8,
+          "outputSha256": "6eefd416019579b7b74436a5da537cd16d194a685fdbc28fdac5c2152489f530"
+        }
+      }
+    },
+    {
+      "name": "check-changed-gate",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 300 pnpm check:changed --base=HEAD",
+      "exitCode": 0,
+      "log": "docs/reports/assets/2026-12-09-rust-usage-domain2-closure/gate-final.txt"
+    }
+  ]
+}

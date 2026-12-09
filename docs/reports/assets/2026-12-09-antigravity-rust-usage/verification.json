@@ -1,0 +1,101 @@
+{
+  "task": "RUST-03 2.5c Antigravity SQLite/protobuf/journal Rust migration",
+  "date": "2026-12-09",
+  "branch": "dragonfly/rust-25c-antigravity",
+  "baseCommit": "55359c77152b",
+  "platform": "darwin-arm64",
+  "toolchain": {
+    "node": "v24.22.3",
+    "pnpm": "12.18.0",
+    "cargo": "1.100.1"
+  },
+  "runtime": {
+    "path": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+    "sha256": "363b370cbcbbb5072012db59882e3c81cc283f39e290db6dce1f477cadd1b4de"
+  },
+  "fixtures": {
+    "baselineSourcesDir": "docs/reports/assets/2026-12-09-antigravity-rust-usage/baseline-sources",
+    "frozenFixture": "native/tavro-rust/crates/tavro-usage/tests/fixtures/antigravity-usage.json"
+  },
+  "checks": [
+    {
+      "name": "rust-release-build",
+      "command": "timeout 300 pnpm build:rust-runtime",
+      "exitCode": 0
+    },
+    {
+      "name": "rust-clippy",
+      "command": "timeout 120 cargo clippy --manifest-path native/tavro-rust/Cargo.toml --workspace --all-targets --locked --offline -- -D warnings",
+      "exitCode": 0,
+      "log": "docs/reports/assets/2026-12-09-antigravity-rust-usage/clippy-final.txt"
+    },
+    {
+      "name": "rust-workspace-tests",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 cargo test --manifest-path native/tavro-rust/Cargo.toml --workspace --locked --offline",
+      "exitCode": 0,
+      "passed": 47,
+      "failed": 0,
+      "log": "docs/reports/assets/2026-12-09-antigravity-rust-usage/rust-tests-final.txt"
+    },
+    {
+      "name": "node-antigravity-and-lifecycle-tests",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/antigravity-usage/antigravity-rust-usage.test.ts src/main/antigravity-usage/antigravity-usage-reader.test.ts src/main/antigravity-usage/journal-usage-event.test.ts src/main/antigravity-usage/store.test.ts src/main/usage/rollups/rust-usage-lifecycle.test.ts src/main/usage/rollups/rust-usage-aggregation.test.ts src/main/acp/timeline/acp-turn-usage.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "filesPassed": 7,
+      "testsPassed": 20,
+      "log": "docs/reports/assets/2026-12-09-antigravity-rust-usage/node-tests-final.txt"
+    },
+    {
+      "name": "typecheck-node",
+      "command": "timeout 120 pnpm tc:node",
+      "exitCode": 0,
+      "log": "docs/reports/assets/2026-12-09-antigravity-rust-usage/tc-node-final.txt"
+    },
+    {
+      "name": "oxlint-touched",
+      "command": "pnpm exec oxlint ...",
+      "exitCode": 0,
+      "log": "docs/reports/assets/2026-12-09-antigravity-rust-usage/lint-final.txt"
+    },
+    {
+      "name": "benchmark",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 300 node config/scripts/performance/rust-runtime/antigravity-usage-benchmark.mjs --pairs 8 --output docs/reports/assets/2026-12-09-antigravity-rust-usage/benchmark-final.json",
+      "exitCode": 0,
+      "allHashesMatch": true,
+      "samplesPerScenario": 16,
+      "rawSamples": "docs/reports/assets/2026-12-09-antigravity-rust-usage/benchmark-final.json",
+      "summary": {
+        "external-10k-steps-20-dbs": {
+          "baselineMedianMs": 41.8,
+          "currentMedianMs": 52.1,
+          "medianDeltaPct": 24.64,
+          "baselineP95Ms": 42.2,
+          "currentP95Ms": 54.5,
+          "outputSha256": "2acabece5f3b488d88b3ba34ca8e6b2ffe26763a107935346b4d9772c24e057b"
+        },
+        "external-5k-steps-4kib-noise": {
+          "baselineMedianMs": 34.1,
+          "currentMedianMs": 37.6,
+          "medianDeltaPct": 10.26,
+          "baselineP95Ms": 35.0,
+          "currentP95Ms": 38.1,
+          "outputSha256": "664bcebd42fd10b7dc03444770c50a9c93a42112b1bf8f846046e5cd18a8c486"
+        },
+        "journal-10k-turns-500-sessions": {
+          "baselineMedianMs": 301.4,
+          "currentMedianMs": 285.7,
+          "medianDeltaPct": -5.21,
+          "baselineP95Ms": 325.8,
+          "currentP95Ms": 306.1,
+          "outputSha256": "be86e1ffab665a47092c61e8d6db645c5297d7a8aaf59509a854c67a67659e29"
+        }
+      }
+    },
+    {
+      "name": "check-changed-gate",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 300 pnpm check:changed --base=HEAD",
+      "exitCode": 0,
+      "log": "docs/reports/assets/2026-12-09-antigravity-rust-usage/gate-final.txt"
+    }
+  ]
+}

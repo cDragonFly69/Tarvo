@@ -169,15 +169,20 @@ export function NativeChatModelSources(props: {
   const group = (client: ProviderSourceClientGroup) => {
     const { app, providers, nativeAccount, showNative } = client
     const current = app === props.currentApp
+    const routeProviderId = props.control.selection?.route?.providerId
     const currentId = current
       ? app === 'antigravity'
-        ? props.antigravity?.activeProviderId
+        ? (routeProviderId ?? props.antigravity?.activeProviderId)
         : app === 'dsh'
           ? undefined
-          : props.control.selection?.route?.providerId
-      : null
+          : routeProviderId
+      : app === 'antigravity' && routeProviderId?.startsWith('antigravity-account:')
+        ? routeProviderId
+        : null
     const selectedId = props.selectedBrowse
-      ? props.selectedBrowse.app === app
+      ? props.selectedBrowse.app === app ||
+        (app === 'antigravity' &&
+          props.selectedBrowse.providerId?.startsWith('antigravity-account:'))
         ? props.selectedBrowse.providerId
         : null
       : currentId

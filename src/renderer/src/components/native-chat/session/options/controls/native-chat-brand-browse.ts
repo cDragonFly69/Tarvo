@@ -1,0 +1,110 @@
+import type {
+  CcSwitchApp,
+  CcSwitchProvider
+} from '../../../../../../../shared/cc-switch/cc-switch-types'
+import type { NativeChatSourceBrowse } from './NativeChatModelSources'
+import {
+  clientModelBrand,
+  nativeChatModelBrand,
+  providerMatchesBrand,
+  type NativeChatModelBrand
+} from './native-chat-model-brand'
+import {
+  ANTIGRAVITY_ACCOUNT_PREFIX,
+  type ModelRouteClientApp
+} from './use-antigravity-provider-sources'
+
+export function resolveBrandBrowseTarget(input: {
+  brand: NativeChatModelBrand
+  currentClient?: ModelRouteClientApp
+  currentBrand: NativeChatModelBrand
+  primaryApp: CcSwitchApp
+  alternateApp: CcSwitchApp
+  browse: NativeChatSourceBrowse | null
+  routeProviderId?: string
+  activeProviders: readonly CcSwitchProvider[]
+  alternateProviders: readonly CcSwitchProvider[]
+  antigravityProviders: readonly CcSwitchProvider[]
+  mergedAntigravityProviders: readonly CcSwitchProvider[]
+  antigravityActiveProviderId?: string
+  antigravityModels: readonly { id: string; label?: string }[]
+}): NativeChatSourceBrowse | null {
+  const {
+    brand,
+    currentClient,
+    currentBrand,
+    primaryApp,
+    alternateApp,
+    browse,
+    routeProviderId,
+    activeProviders,
+    alternateProviders,
+    antigravityProviders,
+    mergedAntigravityProviders,
+    antigravityActiveProviderId,
+    antigravityModels
+  } = input
+  const antigravityCarriesBrand =
+    antigravityProviders.length > 0 &&
+    (brand === 'google' ||
+      antigravityModels.some((entry) => nativeChatModelBrand(entry.id, entry.label) === brand))
+  const activeRouteProviderId = browse?.providerId ?? routeProviderId
+  if (activeRouteProviderId?.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX) && antigravityCarriesBrand) {
+    return {
+      app: currentClient === 'claude' || currentClient === 'codex' ? currentClient : 'antigravity',
+      providerId: activeRouteProviderId,
+      brand
+    }
+  }
+  if (brand === 'google' && mergedAntigravityProviders.length > 0) {
+    const preferredId =
+      browse?.app === 'antigravity'
+        ? browse.providerId
+        : currentClient === 'antigravity'
+          ? (routeProviderId ?? antigravityActiveProviderId)
+          : (antigravityActiveProviderId ?? mergedAntigravityProviders[0]?.id)
+    return {
+      app: currentClient === 'codex' ? 'codex' : 'antigravity',
+      providerId: preferredId,
+      brand: 'google'
+    }
+  }
+  const currentProviderId =
+    browse && browse.app === primaryApp ? browse.providerId : routeProviderId
+  const currentProvider = activeProviders.find((entry) => entry.id === currentProviderId)
+  if (currentProvider && providerMatchesBrand(currentProvider, brand)) {
+    return { app: primaryApp, providerId: currentProvider.id, brand }
+  }
+  const browsedAlternateProvider =
+    browse && browse.app === alternateApp
+      ? alternateProviders.find((entry) => entry.id === browse.providerId)
+      : undefined
+  if (browsedAlternateProvider && providerMatchesBrand(browsedAlternateProvider, brand)) {
+    return { app: alternateApp, providerId: browsedAlternateProvider.id, brand }
+  }
+  const primaryMatch = activeProviders.find((entry) => providerMatchesBrand(entry, brand))
+  if (primaryMatch) {
+    return { app: primaryApp, providerId: primaryMatch.id, brand }
+  }
+  const alternateMatch = alternateProviders.find((entry) => providerMatchesBrand(entry, brand))
+  if (alternateMatch) {
+    return { app: alternateApp, providerId: alternateMatch.id, brand }
+  }
+  if (antigravityCarriesBrand) {
+    return {
+      app: currentClient === 'claude' || currentClient === 'codex' ? currentClient : 'antigravity',
+      providerId: antigravityActiveProviderId ?? antigravityProviders[0]?.id,
+      brand
+    }
+  }
+  if (!currentClient && brand === currentBrand) {
+    return null
+  }
+  const fallbackApp: CcSwitchApp =
+    brand === clientModelBrand(alternateApp) ? alternateApp : primaryApp
+  return {
+    app: fallbackApp,
+    providerId: fallbackApp === primaryApp ? currentProviderId : undefined,
+    brand
+  }
+}

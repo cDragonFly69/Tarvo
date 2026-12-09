@@ -10,56 +10,30 @@ import type {
 import { isCcSwitchApp, isCcSwitchRoute } from '../../shared/cc-switch/cc-switch-types'
 import SyncDatabase from '../sqlite/sync-database'
 import type { SqliteRow } from '../sqlite/sqlite-statement'
-import {
-  parseCcSwitchSettings,
-  type CcSwitchProtocol,
-  type CcSwitchSourceApp
-} from './cc-switch-settings'
+import { parseCcSwitchSettings, type CcSwitchSourceApp } from './cc-switch-settings'
+import type {
+  ResolvedCcSwitchCliProvider,
+  ResolvedCcSwitchOfficialProvider,
+  ResolvedCcSwitchProvider
+} from './cc-switch-provider-types'
 import { subscriptionAccountId } from '../../shared/cc-switch/cc-switch-subscriptions'
+
+export type {
+  ResolvedCcSwitchCliProvider,
+  ResolvedCcSwitchOfficialProvider,
+  ResolvedCcSwitchProvider
+}
 
 const MAX_PROVIDERS = 512
 const MAX_SETTINGS_BYTES = 2 * 1024 * 1024
 const SQLITE_READ_TIMEOUT_MS = 200
-
-export type ResolvedCcSwitchProvider = {
-  authentication: 'api'
-  app: CcSwitchApp
-  providerId: string
-  name: string
-  baseURL: string
-  model: string
-  protocol: CcSwitchProtocol
-  key: string
-  bearer: boolean
-  customHeaders?: Record<string, string>
-  identity: string
-  endpointIdentity: string
-  reasoningLevels: string[]
-  claudeModelEnvironment?: Record<string, string>
-}
-
-export type ResolvedCcSwitchOfficialProvider = Pick<
-  ResolvedCcSwitchProvider,
-  | 'app'
-  | 'providerId'
-  | 'name'
-  | 'model'
-  | 'identity'
-  | 'endpointIdentity'
-  | 'reasoningLevels'
-  | 'claudeModelEnvironment'
-> & { authentication: 'official' }
-
-export type ResolvedCcSwitchCliProvider =
-  | ResolvedCcSwitchProvider
-  | ResolvedCcSwitchOfficialProvider
 
 function hash(value: string): string {
   return createHash('sha256').update(value).digest('hex')
 }
 
 function isCcSwitchSourceApp(value: unknown): value is CcSwitchSourceApp {
-  return isCcSwitchApp(value) || value === 'gemini'
+  return value === 'claude' || value === 'codex' || value === 'gemini'
 }
 
 function routeId(app: CcSwitchSourceApp, id: string): string {
@@ -121,7 +95,8 @@ function providerProjection(app: CcSwitchApp, row: SqliteRow): CcSwitchProvider 
   const safe: CcSwitchProvider = {
     id: routeId(sourceApp, row.id),
     name: providerName(row.name),
-    current: sourceApp === app && row.is_current === 1,
+    current:
+      (app === 'antigravity' ? sourceApp === 'gemini' : sourceApp === app) && row.is_current === 1,
     models: []
   }
   try {
@@ -130,11 +105,17 @@ function providerProjection(app: CcSwitchApp, row: SqliteRow): CcSwitchProvider 
     }
     const parsed = parseCcSwitchSettings(sourceApp, row.settings_config, row.category)
     if (parsed.authentication === 'official') {
+      if (app === 'antigravity') {
+        return undefined
+      }
       return sourceApp === app
         ? { ...safe, authentication: 'official', models: parsed.models }
         : undefined
     }
     const configured = parsed.configuration()
+    if (app === 'antigravity' && configured.protocol !== 'gemini') {
+      return undefined
+    }
     safe.authentication = 'api'
     if (app === 'codex' && configured.protocol !== 'responses') {
       safe.builtinWebSearchUnavailable = true
@@ -145,6 +126,9 @@ function providerProjection(app: CcSwitchApp, row: SqliteRow): CcSwitchProvider 
     )
     return safe
   } catch (error) {
+    if (app === 'antigravity' && sourceApp !== 'gemini') {
+      return undefined
+    }
     return {
       ...safe,
       unavailableReason:
@@ -163,6 +147,8 @@ export function listCcSwitchProviders(
   }
   return readDatabase(path, (db) => {
     const output: CcSwitchProvider[] = []
+    const queryApp = app === 'antigravity' ? 'gemini' : app
+    const queryScope = app === 'antigravity' ? 'client' : scope
     const rows = db
       .prepare(`
       SELECT id, app_type, name, is_current, category,
@@ -173,7 +159,7 @@ export function listCcSwitchProviders(
       ORDER BY (app_type = ?) DESC, is_current DESC, sort_index, created_at, id
       LIMIT ?
     `)
-      .iterate(MAX_SETTINGS_BYTES, scope, app, app, MAX_PROVIDERS + 1)
+      .iterate(MAX_SETTINGS_BYTES, queryScope, queryApp, queryApp, MAX_PROVIDERS + 1)
     let count = 0
     for (const row of rows) {
       if (count === MAX_PROVIDERS) {
@@ -212,6 +198,9 @@ export function resolveCcSwitchCliProvider(
   }
   const { app, providerId, model } = request
   if (subscriptionAccountId(providerId) !== undefined) {
+    if (app === 'antigravity') {
+      throw new CcSwitchSelectionError('Antigravity subscriptions use native Antigravity accounts.')
+    }
     return {
       app,
       providerId,
@@ -277,6 +266,9 @@ export function resolveCcSwitchCliProvider(
         }
       }
       const configuration = parsed.configuration()
+      if (app === 'antigravity' && configuration.protocol !== 'gemini') {
+        throw new Error('Antigravity only supports Gemini API providers from CC Switch.')
+      }
       if (exposesKey(model, configuration.key)) {
         throw new Error('The selected model is absent from this provider’s configuration.')
       }

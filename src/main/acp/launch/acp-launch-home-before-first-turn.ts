@@ -20,6 +20,7 @@ export async function homeBeforeFirstTurn(
 ): Promise<AgentSessionAccountHome | null> {
   const backend = agentSpec.hostBackend
   if (
+    record.ccSwitch ||
     !backend?.followsSelectionBeforeFirstTurn ||
     record.providerHandleChain.length > 0 ||
     !backend.pins(record.accountHome)

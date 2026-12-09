@@ -1,12 +1,13 @@
 //! Claude cross-file totals and report windows reuse the file projection's rollups.
 use crate::{
     Projection, UsageError,
+    claude_merge_input::IndexedMergeRollups,
     claude_projection_rows::{AttributedTurn, invalid},
     claude_rollup_frames::{DailyFrame, Frame, SessionFrame},
     claude_rollups::Rollups,
     jsonl::read_records,
 };
-use serde::Serialize;
+use serde::{Serialize, Serializer};
 use std::{
     collections::HashMap,
     io::{BufRead, Write},
@@ -16,42 +17,101 @@ const MAX_INPUT_BYTES: usize = 256 * 1024 * 1024;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ClaudeAggregation<T = String> {
+struct StandardAggregation<T = String> {
     sessions: Vec<SessionFrame<T>>,
     daily_aggregates: Vec<DailyFrame<T>>,
     hourly_aggregates: Vec<DailyFrame<T>>,
+}
+
+pub struct ClaudeAggregation(ClaudeAggregationInner);
+
+enum ClaudeAggregationInner {
+    Standard {
+        sessions: Vec<SessionFrame<String>>,
+        daily_aggregates: Vec<DailyFrame<String>>,
+        hourly_aggregates: Vec<DailyFrame<String>>,
+    },
+    Merged(IndexedMergeRollups),
+}
+
+impl Serialize for ClaudeAggregation {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match &self.0 {
+            ClaudeAggregationInner::Standard {
+                sessions,
+                daily_aggregates,
+                hourly_aggregates,
+            } => {
+                #[derive(Serialize)]
+                #[serde(rename_all = "camelCase")]
+                struct Ref<'a> {
+                    sessions: &'a [SessionFrame<String>],
+                    daily_aggregates: &'a [DailyFrame<String>],
+                    hourly_aggregates: &'a [DailyFrame<String>],
+                }
+                Ref {
+                    sessions,
+                    daily_aggregates,
+                    hourly_aggregates,
+                }
+                .serialize(serializer)
+            }
+            ClaudeAggregationInner::Merged(merged) => {
+                let (sessions, daily_aggregates) = merged.to_frames();
+                StandardAggregation {
+                    sessions,
+                    daily_aggregates,
+                    hourly_aggregates: Vec::new(),
+                }
+                .serialize(serializer)
+            }
+        }
+    }
 }
 
 #[derive(Serialize)]
 struct IndexedRows {
     texts: Vec<String>,
     #[serde(flatten)]
-    rows: ClaudeAggregation<usize>,
+    rows: StandardAggregation<usize>,
 }
 
 impl ClaudeAggregation {
     pub fn write(self, output: &mut impl Write) -> Result<(), UsageError> {
-        let value = indexed(self);
-        let texts =
-            serde_json::to_vec(&value.texts).map_err(|error| invalid(&error.to_string()))?;
-        output.write_all(b"TCO\x01")?;
-        output.write_all(&(texts.len() as u32).to_le_bytes())?;
-        output.write_all(&texts)?;
-        output.write_all(&(value.rows.sessions.len() as u32).to_le_bytes())?;
-        for row in &value.rows.sessions {
-            row.write(output)?;
-        }
-        for rows in [&value.rows.daily_aggregates, &value.rows.hourly_aggregates] {
-            output.write_all(&(rows.len() as u32).to_le_bytes())?;
-            for row in rows {
-                row.write(output)?;
+        match self.0 {
+            ClaudeAggregationInner::Merged(merged) => merged.write_tco(output),
+            ClaudeAggregationInner::Standard {
+                sessions,
+                daily_aggregates,
+                hourly_aggregates,
+            } => {
+                let value = indexed(StandardAggregation {
+                    sessions,
+                    daily_aggregates,
+                    hourly_aggregates,
+                });
+                let texts = serde_json::to_vec(&value.texts)
+                    .map_err(|error| invalid(&error.to_string()))?;
+                output.write_all(b"TCO\x01")?;
+                output.write_all(&(texts.len() as u32).to_le_bytes())?;
+                output.write_all(&texts)?;
+                output.write_all(&(value.rows.sessions.len() as u32).to_le_bytes())?;
+                for row in &value.rows.sessions {
+                    row.write(output)?;
+                }
+                for rows in [&value.rows.daily_aggregates, &value.rows.hourly_aggregates] {
+                    output.write_all(&(rows.len() as u32).to_le_bytes())?;
+                    for row in rows {
+                        row.write(output)?;
+                    }
+                }
+                Ok(())
             }
         }
-        Ok(())
     }
 }
 
-fn indexed(rows: ClaudeAggregation) -> IndexedRows {
+fn indexed(rows: StandardAggregation) -> IndexedRows {
     let mut texts = Vec::new();
     let mut indexes = HashMap::new();
     let mut text = |value: String| {
@@ -63,7 +123,7 @@ fn indexed(rows: ClaudeAggregation) -> IndexedRows {
         indexes.insert(value, index);
         index
     };
-    let rows = ClaudeAggregation {
+    let rows = StandardAggregation {
         sessions: rows
             .sessions
             .into_iter()
@@ -92,11 +152,7 @@ pub fn aggregate_claude_input(
     if merge {
         let mut totals = crate::claude_merge_input::merge_input(reader)?;
         totals.sort(locale)?;
-        return Ok(ClaudeAggregation {
-            sessions: totals.sessions.into_iter().map(Into::into).collect(),
-            daily_aggregates: totals.daily.into_iter().map(Into::into).collect(),
-            hourly_aggregates: Vec::new(),
-        });
+        return Ok(ClaudeAggregation(ClaudeAggregationInner::Merged(totals)));
     }
     let mut totals = Rollups::default();
     let mut hourly = Rollups::default();
@@ -138,9 +194,9 @@ pub fn aggregate_claude_input(
     }
     totals.sort(locale)?;
     hourly.sort(locale)?;
-    Ok(ClaudeAggregation {
+    Ok(ClaudeAggregation(ClaudeAggregationInner::Standard {
         sessions: totals.sessions.into_iter().map(Into::into).collect(),
         daily_aggregates: totals.daily.into_iter().map(Into::into).collect(),
         hourly_aggregates: hourly.daily.into_iter().map(Into::into).collect(),
-    })
+    }))
 }

@@ -1,0 +1,104 @@
+{
+  "external-10k-steps-20-dbs": {
+    "baselineElapsedMs": {
+      "samples": 8,
+      "medianMs": 41.8,
+      "p95Ms": 42.2,
+      "minMs": 41.4,
+      "maxMs": 42.2
+    },
+    "currentElapsedMs": {
+      "samples": 8,
+      "medianMs": 52.1,
+      "p95Ms": 54.5,
+      "minMs": 51.3,
+      "maxMs": 54.5
+    },
+    "medianDeltaPct": 24.64,
+    "p95DeltaPct": 29.15,
+    "baselineParentRssBytes": {
+      "samples": 8,
+      "medianMs": 96886784,
+      "p95Ms": 97370112,
+      "minMs": 96649216,
+      "maxMs": 97370112
+    },
+    "currentParentRssBytes": {
+      "samples": 8,
+      "medianMs": 105152512,
+      "p95Ms": 105463808,
+      "minMs": 105037824,
+      "maxMs": 105463808
+    },
+    "outputSha256": "2acabece5f3b488d88b3ba34ca8e6b2ffe26763a107935346b4d9772c24e057b",
+    "allHashesMatch": true
+  },
+  "external-5k-steps-4kib-noise": {
+    "baselineElapsedMs": {
+      "samples": 8,
+      "medianMs": 34.1,
+      "p95Ms": 35,
+      "minMs": 33.4,
+      "maxMs": 35
+    },
+    "currentElapsedMs": {
+      "samples": 8,
+      "medianMs": 37.6,
+      "p95Ms": 38.1,
+      "minMs": 36.2,
+      "maxMs": 38.1
+    },
+    "medianDeltaPct": 10.26,
+    "p95DeltaPct": 8.86,
+    "baselineParentRssBytes": {
+      "samples": 8,
+      "medianMs": 98451456,
+      "p95Ms": 98680832,
+      "minMs": 98041856,
+      "maxMs": 98680832
+    },
+    "currentParentRssBytes": {
+      "samples": 8,
+      "medianMs": 83951616,
+      "p95Ms": 84262912,
+      "minMs": 83689472,
+      "maxMs": 84262912
+    },
+    "outputSha256": "664bcebd42fd10b7dc03444770c50a9c93a42112b1bf8f846046e5cd18a8c486",
+    "allHashesMatch": true
+  },
+  "journal-10k-turns-500-sessions": {
+    "baselineElapsedMs": {
+      "samples": 8,
+      "medianMs": 301.4,
+      "p95Ms": 325.8,
+      "minMs": 292.8,
+      "maxMs": 325.8
+    },
+    "currentElapsedMs": {
+      "samples": 8,
+      "medianMs": 285.7,
+      "p95Ms": 306.1,
+      "minMs": 282.4,
+      "maxMs": 306.1
+    },
+    "medianDeltaPct": -5.21,
+    "p95DeltaPct": -6.05,
+    "baselineParentRssBytes": {
+      "samples": 8,
+      "medianMs": 78954496,
+      "p95Ms": 79069184,
+      "minMs": 78708736,
+      "maxMs": 79069184
+    },
+    "currentParentRssBytes": {
+      "samples": 8,
+      "medianMs": 75350016,
+      "p95Ms": 75759616,
+      "minMs": 74170368,
+      "maxMs": 75759616
+    },
+    "outputSha256": "be86e1ffab665a47092c61e8d6db645c5297d7a8aaf59509a854c67a67659e29",
+    "allHashesMatch": true
+  }
+}

@@ -12,18 +12,18 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 
 先完善已经投入生产的边界，再逐个迁移功能域。每个域拆分为可验证的小项，上一项通过后进入下一项；只有实际完成的子项勾选，未实现部分保持待办。
 
-| 顺序 | 功能域         | 验收标准                                                                                            | 当前状态                         |
-| ---- | -------------- | --------------------------------------------------------------------------------------------------- | -------------------------------- |
-| 1    | Rust 运行边界  | 有界写入、错误传播、取消回收、跨平台启动、当前能力文档与真实协议检查                                | 实现与专项通过，整仓门禁未通过   |
-| 2    | 用量全链路     | 原始日志/数据库解析、去重归属、增量检查点、所有现有 provider 与旧实现完整对照；扫描到 UI 的延迟/RSS | 四类原始解析已接入，其余待办     |
-| 3    | 知识与文本记忆 | YAML/Unicode/路径兼容、旧库双向读写、CAS/事务、真实 MCP 客户端与各平台文件语义                      | 读取快照与专项通过，其余验收待办 |
-| 4    | 会话数据       | journal、历史、修订、索引、搜索、恢复及损坏输入处理；保留持久格式和所有权                           | Pi 历史分支已接入，其余待办      |
-| 5    | 文件与工作区   | 文件访问/监听/搜索、目录工作区、Git/工作树，保留路径、权限和远程边界                                | 待办                             |
-| 6    | 执行运行时     | PTY、子进程树、重启恢复、暂停/继续/取消、崩溃回收；不丢会话与输出                                   | 待办                             |
-| 7    | 模型与账号     | provider 协议/流式终态、模型选项、凭据存储、登录/切号与额度；不复制凭据权威                         | 待办                             |
-| 8    | 工具与自动化   | 工具权限、MCP、插件、Bots、任务执行、调度和恢复；不新增第二套调度权威                               | 待办                             |
-| 9    | 远程与移动端   | 执行主机隔离、SSH/WSL、断线重连、移动/Web 协议及完整现有功能                                        | 待办                             |
-| 10   | 桌面与发布     | UI/窗口/Chromium/Code 嵌入、系统集成、更新/安装、三平台包与全应用基准                               | 待办                             |
+| 顺序 | 功能域         | 验收标准                                                                                            | 当前状态                          |
+| ---- | -------------- | --------------------------------------------------------------------------------------------------- | --------------------------------- |
+| 1    | Rust 运行边界  | 有界写入、错误传播、取消回收、跨平台启动、当前能力文档与真实协议检查                                | 实现与专项通过，整仓门禁未通过    |
+| 2    | 用量全链路     | 原始日志/数据库解析、去重归属、增量检查点、所有现有 provider 与旧实现完整对照；扫描到 UI 的延迟/RSS | 全链路已收口（2.1–2.6 全部达标）  |
+| 3    | 知识与文本记忆 | YAML/Unicode/路径兼容、旧库双向读写、CAS/事务、真实 MCP 客户端与各平台文件语义                      | 快照与 3.2 语义验收通过，3.3 待办 |
+| 4    | 会话数据       | journal、历史、修订、索引、搜索、恢复及损坏输入处理；保留持久格式和所有权                           | Pi 历史分支已接入，其余待办       |
+| 5    | 文件与工作区   | 文件访问/监听/搜索、目录工作区、Git/工作树，保留路径、权限和远程边界                                | 待办                              |
+| 6    | 执行运行时     | PTY、子进程树、重启恢复、暂停/继续/取消、崩溃回收；不丢会话与输出                                   | 待办                              |
+| 7    | 模型与账号     | provider 协议/流式终态、模型选项、凭据存储、登录/切号与额度；不复制凭据权威                         | 待办                              |
+| 8    | 工具与自动化   | 工具权限、MCP、插件、Bots、任务执行、调度和恢复；不新增第二套调度权威                               | 待办                              |
+| 9    | 远程与移动端   | 执行主机隔离、SSH/WSL、断线重连、移动/Web 协议及完整现有功能                                        | 待办                              |
+| 10   | 桌面与发布     | UI/窗口/Chromium/Code 嵌入、系统集成、更新/安装、三平台包与全应用基准                               | 待办                              |
 
 “待办”包含实现和验收，不因编译通过而改为完成。桌面宿主选型以浏览器、Code、PTY 和现有交互完整兼容为前提；选择技术前先做隔离验证，不能通过删除功能满足迁移进度。
 
@@ -45,24 +45,24 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 - [x] 2.2 Codex 原始记录解析和累计 token 差分；生产切换、去重/尾行/检查点兼容及合成扫描基准完成，整仓门禁单列于 1.5。
 - [x] 2.3 Muse 原始记录解析；保留内容重复的 occurrence 身份和跨文件归属，生产切换与专项验证完成，性能限制单列报告。
 - [x] 2.4 OpenCode SQLite 读取与消息/会话去重；同一只读快照、两代 schema 合并、原始行解析、有界归属回写和单进程聚合已接入，真实 SQLite 对照与扫描基准通过。完整门禁及性能限制单列报告。
-- [ ] 2.5 Claude/Antigravity 等其余已有 provider，保留缺失字段和费用未知语义。
-- [ ] 2.6 目录发现、归属、增量缓存与 worker；端到端等价与规模基准。
+- [x] 2.5 Claude/Antigravity 等其余已有 provider，保留缺失字段和费用未知语义。
+- [x] 2.6 目录发现、归属、增量缓存与 worker；端到端等价与规模基准。
 
 2.5 按现有数据语义继续拆分：先迁移 Claude 原始记录及流式修订去重，保留 cache write TTL、fork 身份与增量检查点；再迁移 Antigravity 的 SQLite/protobuf/journal 合并及费用未知语义；最后核查 Devin 和动态插件 provider 的契约边界。不能将所有 provider 套入 Codex/Muse 的 token 口径，也不把账号额度 API 混入用量日志迁移。
 
 - [x] 2.5a Claude 原始记录与文件内流式去重接入；首条元数据、TTL、fork 身份、增量修正和检查点保持兼容，专项与合成完整结果对照通过。
-- [ ] 2.5b Claude 聚合/投影迁移，复用唯一价格表和增量所有权；消除剩余完整 turn 回传与分配开销。
+- [x] 2.5b Claude 聚合/投影迁移，复用唯一价格表和增量所有权；消除剩余完整 turn 回传与分配开销。
 - [x] 2.5b.1 Claude 单文件聚合、增量修正与最大值检查点迁入同一 Rust 进程；原始 turn 留在进程内，宿主只交换身份/归属和最终投影。
-- [ ] 2.5b.2 Claude 跨文件合并、缓存重建和异步范围聚合已接入；二进制传输使纯累计量从明显回退降至接近持平，最终变化 token 中位仍慢约 0.4%、p95 回退，性能未验收，不能将整个 2.5b 标为完成。
-- [ ] 2.5c Antigravity SQLite/protobuf/journal 合并和费用未知语义。
-- [ ] 2.5d Devin 与动态插件 provider 契约边界。
+- [x] 2.5b.2 Claude 跨文件合并、缓存重建和异步范围聚合性能收口完成；`TCM\x02` 与 Rust 索引直归并/排名排序使变化 token 纯累计量中位与 p95 均快于旧实现，保留事件与报表聚合保持明显提速，48 组完整输出哈希一致。
+- [x] 2.5c Antigravity SQLite/protobuf/journal 合并和费用未知语义；外部 SQLite/protobuf 解析、跨库模型学习与并查集合并、Tavro journal 轮次扫描已迁入同一有界 Rust 进程，旧 TS 解析与合并代码已删除，固定基线对照与专项门禁通过。
+- [x] 2.5d Devin 与动态插件 provider 契约边界。
 
 ## 第三项的首批拆分
 
 先修复多次 SQLite 查询之间的版本一致性，再继续扩大格式与客户端覆盖。常见格式对照通过不代表 YAML、所有 Unicode 输入或各平台文件语义已经完整兼容。
 
 - [x] 3.1 详情的正文、来源元数据与修订历史共用读事务；来源授权与正文读取保持同一快照，成功及失败后释放事务。真实双连接回归和旧生产实现双向读写专项通过。
-- [ ] 3.2 完整 YAML 标签、特殊数值、孤立 UTF-16 输入和各平台路径语义验收；本轮仅验证 10 种常见及拒绝输入。
+- [x] 3.2 完整 YAML 标签、特殊数值、孤立 UTF-16 输入和各平台路径语义验收；已完成旧生产对照修复、196 组真实子进程双向矩阵与 53 项 Rust 全工作区单测。
 - [ ] 3.3 Claude、Codex、Antigravity 真实客户端接入，以及远程、移动端和 Windows/Linux 实机验收。
 
 ## 第四项的首批拆分
@@ -75,6 +75,20 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 - [x] 4.3a 损坏 UTF-8 的物理字节偏移修复；真实 Rust Pi fallback 身份、Codex 普通/压缩父历史前缀和截断拒绝通过，专项、基准与报告已交付。整仓门禁仍单列于 1.5。
 
 ## 完成记录
+
+2026-12-09 完成 3.2 的知识与文本记忆完整语义验收（完整 YAML 标签、特殊数值、孤立 UTF-16 输入与各平台路径语义）。对照固定在 Git `972794430564d141f0a714001d9f06db35613d0b` 的旧生产实现，修复了四类边界差异：在 `yaml_header.rs` 支持带引号与块/折叠标量的显式核心标签（`!!null ""`、`!!bool "true"`、`!!int |-`、`!!int >-`、`!!float |-`）、明确拒绝非 JSON 的 YAML 1.1 扩展标签（`!!timestamp`/`!!binary`/`!!set`/`!!omap`/`!!pairs`）、按 IEEE 754 `f64` 语义规范化超 `u64::MAX` 整数与 `1e309` 溢出浮点；在 `card.rs` 渲染 `personalMemory` 前将 `-0.0` 归一化为 `0` 以匹配 `JSON.stringify`；在 `rust-knowledge-runtime.ts` 发送前以 `isWellFormed()` 拦截孤立 UTF-16 代理项，避免旧实现中 `serde_json` 返回 `id: null` 导致常驻 Rust 进程被 `SIGKILL`；在 `file_access.rs` 跨平台拒绝 Windows 盘符前缀并加入 NFC 与平台大小写敏感度一致的 `normalize_path_for_comparison`（修复 macOS APFS 上大小写不匹配路径被误放行的问题）。
+
+Rust 全工作区 53 项测试（含 `tavro-knowledge` 28 项、`tavro-cli` 1 项）、`cargo clippy --workspace --all-targets -- -D warnings`、macOS arm64 release 构建（SHA-256 `0ddcf8e7bb9b7d581e878f2a5b4c62ce14c490f9778b9d8ab9ea63591749a1b0`）、196 组真实子进程双向对照矩阵、`legacy-knowledge-import.test.ts`（3/3）、`pnpm tc:node`、`oxfmt`/`oxlint` 与 `pnpm check:changed --base=HEAD` 全部通过。仅勾选 3.2，不勾选 3.3、2.5 或 1.5；未触碰域 2 用量代码，未推送或覆盖安装包。详见[语义验收报告](../reports/2026-12-09-rust-knowledge-semantics.md)及[验证清单](../reports/assets/2026-12-09-rust-knowledge-semantics/verification.json)。
+
+2026-12-09 完成域 2 收尾（2.5d 与 2.6）并勾选 2.5d、2.5 与 2.6。2.5d 明确 Devin 与动态插件（`plugin:${string}`）留在宿主契约边界（`UsageProvider` + `UsageProviderStoreLifecycle`），新增 `isPluginUsageProviderId`/`isHostOnlyUsageProviderId` 显式区分宿主专用 provider 与内置 worker 协议；验证缺失 token `null`、费用未知 `costUsd: null`/`hasUnpricedUsage: true`、共享工作树归属与 sidecar 局部失效、错误保留旧投影与取消回收，以及 `tavro-rust usage --provider` 对 `devin`/`plugin:*` 的 CLI 边界 fail-closed 拒绝。2.6 通过真实 worker 线程与真实 `tavro-rust` 二进制完成五大内置 provider（Claude、Codex、OpenCode、Muse、Antigravity）并发冷扫、热缓存命中与增量投影等价、文件追加增量与空缓存冷扫字节级等价、工作树改名局部重归属、损坏 sidecar/JSONL 隔离、独占 `splitCacheFile` 迁移、缺失二进制拒绝及调度器回收验证。
+
+Rust 全工作区 50 项测试、clippy `-D warnings`、macOS arm64 release 构建（SHA-256 `9f02d21b4a276835a24353d2f0ce288099919b36b3361f12b0f8ffc31b2f0564`）、Node 15 文件 / 50 项专项、`pnpm tc:node`、`oxfmt`/`oxlint` 及 `pnpm check:changed --base=HEAD` 全部通过。三层 8 轮（共 40 样本）规模基准全部哈希一致：核心层 1 万事件中位 20.8 ms（p95 35.8 ms，Rust 子进程峰值 RSS 11.6 MiB），跨进程 IPC 1 万事件 69.4 ms（p95 73.2 ms，Node 父进程 RSS 93.5 MiB），完整五 provider 扫描链路冷扫 221.9 ms（p95 242.2 ms，Node+Worker RSS 120.2 MiB）、热缓存 98.9 ms（-55.4%，p95 106.2 ms，输出哈希与冷扫完全一致）、4 文件增量追加 125.6 ms（-43.4%，p95 132.1 ms）。详见 [域 2 收尾报告](../reports/2026-12-09-rust-usage-domain2-closure.md) 与 [验证清单](../reports/assets/2026-12-09-rust-usage-domain2-closure/verification.json)。1.5 及域 3–10 保持未勾选，未触碰知识库代码，未推送或覆盖安装包。
+
+2026-12-09 完成 2.5c 的 Antigravity SQLite/protobuf/journal 迁移。外部会话 SQLite 读取（只读连接、`PRAGMA query_only = ON`、单次读事务快照）、protobuf 线格式解析、跨库模型 ID 学习与冲突置空、并查集合并以及 Tavro journal 轮次增量扫描迁入 `tavro-rust antigravity-usage`，复用 `rust-usage-process.ts` 生命周期、背压与取消回收，并在 `usage-scan-worker-spawn.ts` 透传 `TAVRO_RUST_RUNTIME_PATH`。保留缺失字段 `null` 与 `reportedCostUsd`/`costUsd: null` 费用未知语义，定价继续留在唯一宿主表；删除旧 TS 解析与合并模块，无静默 fallback。
+
+迁移前冻结 12 份基线源码并捕获完整固定夹具 `antigravity-usage.json`。Rust 全工作区 47 项测试、clippy `-D warnings`、macOS arm64 release 运行时（SHA-256 `363b370cbcbbb5072012db59882e3c81cc283f39e290db6dce1f477cadd1b4de`）与 Node 24 的 7 文件/20 项专项通过，覆盖固定基线一致、600+ 候选多帧分片、损坏 protobuf 隔离、WAL 并发读、取消与缺失二进制拒绝及真实 worker 线程。最终三场景每版 8 轮共 48 样本完整输出哈希一致：外部 1 万步冷扫 41.8→52.1 ms（+24.6%）、外部 4 KiB 噪声 34.1→37.6 ms（+10.3%，Node 父进程 RSS 降 14.7%）、journal 1 万轮次 301.4→285.7 ms（-5.2%，p95 325.8→306.1 ms，父进程 RSS 降 4.6%），未测 Rust 子进程 RSS。修复测试内 2 处类型断言和 JSON 格式后，`pnpm check:changed --base=HEAD` 28/28 通过。仅勾选 2.5c，不勾选 2.5、2.5b 或 1.5；报告与证据见 [Antigravity 报告](../reports/2026-12-09-antigravity-rust-usage.md)及[验证清单](../reports/assets/2026-12-09-antigravity-rust-usage/verification.json)。未修改 Claude 2.5b.2，未推送或覆盖安装包。
+
+2026-12-09 完成 2.5b.2 性能收口并勾选 2.5b.2 与 2.5b：新增 `TCM\x02` 合并协议（`sessionId` 内联 UTF-8 避免污染元数据 `Map`、首尾同时间戳掩码、非负 u32 token 快路径、单位置 1 字节快路径与 256 KiB 分块），Rust 侧改用 `BufRead::fill_buf` 切片读取、`u32` 文本索引原地归并、唯一时间戳 ICU 排名排序并直出 `TCO\x01`，同时保留 `TCM\x01` 兼容与全部数据不变量。16 项 Rust 测试、6 文件 / 22 项 Node 测试（含全部 14 组合并 / 4 组查询固定期望与 Pi 生命周期回归）、`cargo clippy --all-targets -- -D warnings`、macOS arm64 release 构建、`oxfmt`/`oxlint` 与 `pnpm tc:node` 均通过。最终 10 万事件 / 1 万会话 / 10 文件变化 token 8 轮基准（48 个完整输出哈希一致）中，纯累计量 38.3→35.7 ms（-6.8%，p95 39.8→37.9 ms，-4.8%，Node RSS -4.8%），保留事件 142.2→64.4 ms（-54.7%，p95 149.1→65.3 ms），报表范围聚合 170.1→126.7 ms（-25.5%，p95 173.5→139.3 ms）；Rust 子进程峰值 RSS 实测 15.9–16.3 MiB（footprint 11.1–11.5 MiB）。详见[性能收口报告](../reports/2026-12-09-claude-rollup-perf-closure.md)及[验证清单](../reports/assets/2026-12-09-claude-rollup-perf-closure/verification.json)。2.5 仍待 2.5c/2.5d，1.5 保持未勾选。
 
 2026-12-08 协调聊天继续修复 1.5：命令发现、Claude 网络审计和临时配置、工作区 YAML/hooks/issue-command 改用真实异步 I/O，等待沿既有生产入口传播；Windows relay PID 读取异步化，WSL 查找共用原 native 优先规则，云组织切换复用 writer 读到的索引。环境日志与缓存复用现有安全 staging，真实锁／并发／故障专项 20 项通过；首次沙箱身份查询失败与审批超时原样保留。
 

@@ -9,6 +9,12 @@ export function subscriptionAccountId(providerId: string): string | undefined {
   return /^account:[A-Za-z0-9_-]{1,128}$/.test(providerId) ? providerId.slice(8) : undefined
 }
 
+export function antigravityGatewayAccountId(providerId: string): string | undefined {
+  return /^antigravity-account:[A-Za-z0-9_-]{1,128}$/.test(providerId)
+    ? providerId.slice('antigravity-account:'.length)
+    : undefined
+}
+
 export function subscriptionProviders(
   app: CcSwitchApp,
   state: ClaudeRateLimitAccountsState | CodexRateLimitAccountsState

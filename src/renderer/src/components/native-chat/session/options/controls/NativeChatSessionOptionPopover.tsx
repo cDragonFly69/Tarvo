@@ -67,8 +67,10 @@ export function NativeChatSessionOptionPopover(
   const canBrowseSources = ccSwitch.available || isDirectClient
   const editingCurrentSource =
     browsingCurrent && (!sourceBrowse || sourceBrowse.providerId === route?.providerId)
-  const provider = ccSwitch.providers.find((entry) => entry.id === route?.providerId)
   const antigravityProviders = antigravityCatalog.providers
+  const provider =
+    ccSwitch.providers.find((entry) => entry.id === route?.providerId) ??
+    antigravityProviders.find((entry) => entry.id === route?.providerId)
   const activeAntigravity = antigravityProviders.find((e) => e.current) ?? antigravityProviders[0]
   const antigravityAccountLabel =
     currentClientApp === 'antigravity' ? activeAntigravity?.name : undefined
@@ -283,7 +285,9 @@ export function NativeChatSessionOptionPopover(
     })
   const { selectedSource } = browser
   const activeProviderId =
-    currentClientApp === 'antigravity' ? antigravityCatalog.activeProviderId : route?.providerId
+    currentClientApp === 'antigravity'
+      ? (route?.providerId ?? antigravityCatalog.activeProviderId)
+      : route?.providerId
   const sourceBusy =
     !browsingCurrent && selectedSource.loading && selectedSource.providers.length === 0
   const modelPicker = (

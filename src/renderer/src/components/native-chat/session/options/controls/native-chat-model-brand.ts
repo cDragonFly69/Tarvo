@@ -1,5 +1,8 @@
 import type { Translate } from '@/i18n/use-translate'
-import type { CcSwitchApp } from '../../../../../../../shared/cc-switch/cc-switch-types'
+import type {
+  CcSwitchApp,
+  CcSwitchProvider
+} from '../../../../../../../shared/cc-switch/cc-switch-types'
 
 export const CORE_MODEL_BRANDS = ['openai', 'anthropic', 'google', 'deepseek', 'zhipu'] as const
 export const MODEL_BRAND_ORDER = [
@@ -151,4 +154,60 @@ export function agentModelBrand(agent?: string): NativeChatModelBrand {
     return 'xai'
   }
   return nativeChatModelBrand(normalized)
+}
+
+export function providerMatchesBrand(
+  provider: CcSwitchProvider,
+  brand: NativeChatModelBrand
+): boolean {
+  if (nativeChatModelBrand(provider.name) === brand) {
+    return true
+  }
+  return provider.models.some((model) => nativeChatModelBrand(model.id, model.label) === brand)
+}
+
+export function collectConfiguredBrands(input: {
+  currentApp?: CcSwitchApp | 'dsh'
+  currentModel?: string
+  providers: readonly CcSwitchProvider[]
+  alternateApp: CcSwitchApp
+  alternateProviders: readonly CcSwitchProvider[]
+  antigravityProviders: readonly CcSwitchProvider[]
+  antigravityModels?: readonly { id: string; label?: string }[]
+}): Set<NativeChatModelBrand> {
+  const brands = new Set<NativeChatModelBrand>()
+  if (input.currentApp) {
+    brands.add(clientModelBrand(input.currentApp))
+  }
+  if (input.currentModel) {
+    const modelBrand = nativeChatModelBrand(input.currentModel)
+    if (modelBrand !== 'other') {
+      brands.add(modelBrand)
+    }
+  }
+  if (input.alternateProviders.length > 0) {
+    brands.add(clientModelBrand(input.alternateApp))
+  }
+  if (input.antigravityProviders.length > 0) {
+    brands.add('google')
+    for (const model of input.antigravityModels ?? []) {
+      const modelBrand = nativeChatModelBrand(model.id, model.label)
+      if (modelBrand !== 'other') {
+        brands.add(modelBrand)
+      }
+    }
+  }
+  for (const provider of [...input.providers, ...input.alternateProviders]) {
+    const nameBrand = nativeChatModelBrand(provider.name)
+    if (nameBrand !== 'other') {
+      brands.add(nameBrand)
+    }
+    for (const model of provider.models) {
+      const modelBrand = nativeChatModelBrand(model.id, model.label)
+      if (modelBrand !== 'other') {
+        brands.add(modelBrand)
+      }
+    }
+  }
+  return brands
 }

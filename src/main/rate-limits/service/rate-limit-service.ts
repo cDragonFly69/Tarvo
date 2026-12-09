@@ -27,7 +27,11 @@ import {
   normalizeClaudeAccountSelectionTarget
 } from '../../claude-accounts/selection/runtime-selection'
 import type { InactiveClaudeAccount } from '../providers/claude/claude-managed-account-usage'
-import type { RateLimitState } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
+import type {
+  ProviderRateLimits,
+  RateLimitState
+} from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { NetworkProxySettings } from '../../../shared/network/network-proxy'
 
 export class RateLimitService extends RateLimitServiceTargetUsageRead {
@@ -206,6 +210,37 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
     this.detachWindowListeners?.()
     this.detachWindowListeners = null
     this.mainWindow = null
+  }
+
+  cachedCodexUsageForHome(
+    codexHome: string,
+    managedAccounts?: readonly {
+      id: string
+      managedHomePath: string
+      managedHomeRuntime?: 'host' | 'wsl'
+    }[]
+  ): ProviderRateLimits | null {
+    const normalized = normalizeRuntimePathForComparison(codexHome)
+    const active = this.usageReadingAccounts.codex
+    if (
+      active &&
+      normalizeRuntimePathForComparison(active.home) === normalized &&
+      this.state.codex?.status === 'ok'
+    ) {
+      return this.state.codex
+    }
+    for (const account of managedAccounts ?? []) {
+      if (
+        (account.managedHomeRuntime ?? 'host') === 'host' &&
+        normalizeRuntimePathForComparison(account.managedHomePath) === normalized
+      ) {
+        const cached = this.inactiveCodexCache.get(account.id)
+        if (cached?.status === 'ok') {
+          return cached
+        }
+      }
+    }
+    return null
   }
 
   async getState(): Promise<RateLimitState> {

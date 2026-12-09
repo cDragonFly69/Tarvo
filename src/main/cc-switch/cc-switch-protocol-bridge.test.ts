@@ -138,3 +138,119 @@ it('refuses credential redirects and aborts upstream when the native client disc
   await response.body?.cancel().catch(() => undefined)
   await disconnected.promise
 })
+
+it('forwards native Gemini requests for Antigravity with custom headers and real API key', async () => {
+  let receivedUrl = ''
+  let receivedHeaders: Record<string, string | string[] | undefined> = {}
+  let receivedBody = ''
+  const upstream = await listen(
+    createServer(async (request, response) => {
+      receivedUrl = request.url ?? ''
+      receivedHeaders = request.headers
+      for await (const chunk of request) {
+        receivedBody += chunk
+      }
+      response.writeHead(200, { 'content-type': 'text/event-stream' })
+      response.end(
+        'data: {"candidates":[{"content":{"role":"model","parts":[{"text":"ANTIGRAVITY_OK"}]}}]}\n\n'
+      )
+    })
+  )
+  const bridge = new CcSwitchProtocolBridge()
+  bridges.push(bridge)
+  await bridge.start()
+  const endpoint = bridge.register({
+    authentication: 'api',
+    app: 'antigravity',
+    providerId: 'ccs-gemini-fixture',
+    name: 'gemini-4-neon',
+    baseURL: upstream,
+    model: 'gemini-4-neon',
+    protocol: 'gemini',
+    key: 'real-gemini-api-key',
+    bearer: false,
+    customHeaders: { originator: 'gemini_cli_test' },
+    identity: 'a'.repeat(64),
+    endpointIdentity: 'b'.repeat(64),
+    reasoningLevels: ['low', 'high']
+  })
+  const payload = JSON.stringify({
+    contents: [{ role: 'user', parts: [{ text: 'ping' }] }]
+  })
+  const unauth = await fetch(
+    `${endpoint.baseURL}/v1beta/models/gemini-4-neon:streamGenerateContent?alt=sse`,
+    {
+      method: 'POST',
+      headers: { 'x-goog-api-key': 'wrong-token', 'content-type': 'application/json' },
+      body: payload
+    }
+  )
+  expect(unauth.status).toBe(401)
+
+  const ok = await fetch(
+    `${endpoint.baseURL}/v1beta/models/gemini-4-neon:streamGenerateContent?alt=sse`,
+    {
+      method: 'POST',
+      headers: {
+        'x-goog-api-key': endpoint.key,
+        'content-type': 'application/json',
+        accept: 'text/event-stream'
+      },
+      body: payload
+    }
+  )
+  expect(ok.status).toBe(200)
+  expect(await ok.text()).toContain('ANTIGRAVITY_OK')
+  expect(receivedUrl).toBe('/v1beta/models/gemini-4-neon:streamGenerateContent?alt=sse')
+  expect(receivedHeaders['x-goog-api-key']).toBe('real-gemini-api-key')
+  expect(receivedHeaders.originator).toBe('gemini_cli_test')
+  expect(receivedBody).toBe(payload)
+})
+
+it('preserves Codex official client headers on native responses passthrough', async () => {
+  let receivedHeaders: Record<string, string | string[] | undefined> = {}
+  const upstream = await listen(
+    createServer(async (request, response) => {
+      receivedHeaders = request.headers
+      for await (const _chunk of request) {
+        // drain
+      }
+      response.writeHead(200, { 'content-type': 'text/event-stream' })
+      response.end('data: {"type":"response.completed"}\n\n')
+    })
+  )
+  const bridge = new CcSwitchProtocolBridge()
+  bridges.push(bridge)
+  await bridge.start()
+  const endpoint = bridge.register({
+    authentication: 'api',
+    app: 'codex',
+    providerId: 'ccs-codex-fixture',
+    name: 'xsj-1000',
+    baseURL: upstream,
+    model: 'gpt-6-astra',
+    protocol: 'responses',
+    key: 'real-codex-key',
+    bearer: true,
+    identity: 'c'.repeat(64),
+    endpointIdentity: 'd'.repeat(64),
+    reasoningLevels: ['low', 'medium', 'high', 'xhigh', 'max']
+  })
+  const ok = await fetch(`${endpoint.baseURL}/responses`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${endpoint.key}`,
+      'content-type': 'application/json',
+      'user-agent': 'codex_cli_rs/0.174.0',
+      originator: 'codex_cli_rs',
+      'openai-beta': 'responses=experimental'
+    },
+    body: JSON.stringify({ model: 'gpt-6-astra', input: 'hi' })
+  })
+  expect(ok.status).toBe(200)
+  await ok.text()
+  expect(receivedHeaders.authorization).toBe('Bearer real-codex-key')
+  expect(receivedHeaders['user-agent']).toBe('codex_cli_rs/0.174.0')
+  expect(receivedHeaders.originator).toBe('codex_cli_rs')
+  expect(receivedHeaders['openai-beta']).toBe('responses=experimental')
+})

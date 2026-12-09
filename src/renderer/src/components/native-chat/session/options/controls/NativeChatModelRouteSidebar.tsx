@@ -31,7 +31,7 @@ export function NativeChatModelRouteSidebar(props: {
   const fixed = new Set<NativeChatModelBrand>(CORE_MODEL_BRANDS)
   const scrollableBrands: Brand[] = MODEL_BRAND_ORDER.filter((id) =>
     props.compact
-      ? props.available.has(id)
+      ? fixed.has(id) || props.available.has(id)
       : fixed.has(id) || id === 'other' || props.available.has(id)
   )
   const allBrands: Brand[] = props.includeAll ? [...scrollableBrands, 'all'] : scrollableBrands

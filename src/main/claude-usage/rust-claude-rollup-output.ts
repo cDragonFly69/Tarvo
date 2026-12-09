@@ -96,7 +96,8 @@ class RollupOutput {
   ): T {
     const marker = this.bytes[this.advance(1)]
     if (marker === 1) {
-      return { ...row, longContext: this.tokens() }
+      row.longContext = this.tokens()
+      return row
     } else if (marker !== 0) {
       throw new Error('Invalid Rust Claude rollup long-context marker.')
     }

@@ -255,6 +255,13 @@ function resolveDisplayedProvider(props: {
     return pool.find((entry) => entry.id === sourceBrowse.providerId)
   }
   if (effectiveApp === 'antigravity') {
+    const routeId = control.selection?.route?.providerId
+    if (routeId) {
+      const routed = antigravity.providers.find((entry) => entry.id === routeId)
+      if (routed) {
+        return routed
+      }
+    }
     return antigravity.providers.find((entry) => entry.current) ?? antigravity.providers[0]
   }
   const routeId = control.selection?.route?.providerId

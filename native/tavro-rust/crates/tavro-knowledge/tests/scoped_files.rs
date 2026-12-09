@@ -28,6 +28,67 @@ fn intermediate_symlinks_are_rejected_even_when_the_destination_is_inside_the_ro
     assert!(read_scoped_file(&root, "alias/MEMORY.md", 64).is_err());
 }
 
+#[test]
+fn windows_drive_unc_and_traversal_paths_are_rejected_on_all_platforms() {
+    let temporary = tempfile::tempdir().unwrap();
+    let root = temporary.path().canonicalize().unwrap();
+    fs::create_dir_all(root.join("notes/sub")).unwrap();
+    fs::write(root.join("notes/sub/card.md"), "ok").unwrap();
+    // Mixed slashes normalize and succeed
+    assert_eq!(
+        read_scoped_file(&root, r"notes\sub/card.md", 64).unwrap(),
+        b"ok"
+    );
+    // Windows drive-qualified, UNC, traversal, empty, and NUL paths are always rejected
+    for rejected in [
+        r"C:\outside.md",
+        "C:/outside.md",
+        "C:outside.md",
+        r"\\server\share\card.md",
+        "//server/share/card.md",
+        r"\\?\C:\outside.md",
+        "../outside.md",
+        r"..\outside.md",
+        "./notes/sub/card.md",
+        "notes//sub/card.md",
+        "notes/",
+        "notes/sub/card\0.md",
+    ] {
+        assert!(
+            read_scoped_file(&root, rejected, 64).is_err(),
+            "{rejected} must be rejected"
+        );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn case_mismatch_is_rejected_and_symlinked_root_alias_still_validates_inner_boundary() {
+    use std::os::unix::fs::symlink;
+
+    let temporary = tempfile::tempdir().unwrap();
+    let real_root = temporary.path().join("real-root");
+    fs::create_dir_all(real_root.join("notes")).unwrap();
+    fs::write(real_root.join("notes/Card.md"), "cased").unwrap();
+
+    // Case mismatch must be rejected even on case-insensitive macOS APFS
+    assert!(read_scoped_file(&real_root, "notes/card.md", 64).is_err());
+    assert_eq!(
+        read_scoped_file(&real_root, "notes/Card.md", 64).unwrap(),
+        b"cased"
+    );
+
+    // Symlinked root alias canonicalizes boundary, reads real inner files, and still rejects inner symlinks
+    let root_alias = temporary.path().join("root-alias");
+    symlink(&real_root, &root_alias).unwrap();
+    assert_eq!(
+        read_scoped_file(&root_alias, "notes/Card.md", 64).unwrap(),
+        b"cased"
+    );
+    symlink(real_root.join("notes/Card.md"), real_root.join("notes/Link.md")).unwrap();
+    assert!(read_scoped_file(&root_alias, "notes/Link.md", 64).is_err());
+}
+
 #[cfg(target_os = "linux")]
 #[test]
 fn unicode_equivalent_directory_names_cannot_expand_the_granted_root() {

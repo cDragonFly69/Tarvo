@@ -51,11 +51,17 @@ export function installTavrodProcessErrorGuards(
 
   const onUncaughtException = (error: unknown): void => {
     const code = readCode(error)
-    // Broken stdio also rejects log writes; report it once.
-    if (code === 'EPIPE' || code === 'EIO') {
+    // Broken stdio or abrupt peer socket resets must not terminate the host daemon.
+    if (
+      code === 'EPIPE' ||
+      code === 'EIO' ||
+      code === 'ECONNRESET' ||
+      code === 'ECONNABORTED' ||
+      code === 'ERR_STREAM_PREMATURE_CLOSE'
+    ) {
       if (!stdioPipeErrorLogged) {
         stdioPipeErrorLogged = true
-        safeLog(`[tavrod] ignoring ${code} from a closed output pipe; continuing:`, error)
+        safeLog(`[tavrod] ignoring ${code} from a closed pipe/socket; continuing:`, error)
       }
       return
     }

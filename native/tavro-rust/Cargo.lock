@@ -1252,6 +1252,7 @@ dependencies = [
  "sha2 0.10.9",
  "tempfile",
  "thiserror",
+ "unicode-normalization",
  "uuid",
  "yaml-rust2",
 ]

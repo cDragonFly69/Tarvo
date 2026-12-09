@@ -10,6 +10,15 @@ export type UsageProviderId =
   | 'muse'
   | `plugin:${string}`
 
+export function isPluginUsageProviderId(id: string): id is `plugin:${string}` {
+  return id.startsWith('plugin:') && id.length > 'plugin:'.length
+}
+
+/** Devin and dynamic plugins stay at the host contract boundary rather than bundled Rust/worker protocols. */
+export function isHostOnlyUsageProviderId(id: UsageProviderId): boolean {
+  return id === 'devin' || isPluginUsageProviderId(id)
+}
+
 /** Unlike UsageWorktreeRef, scan attribution also needs repoId. */
 export type UsageScanWorktreeRef = {
   repoId: string

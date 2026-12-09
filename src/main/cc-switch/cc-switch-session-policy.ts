@@ -40,7 +40,7 @@ export function sessionCcSwitchSelection(
       ...current,
       canChange: false,
       canChangeOptions: false,
-      reason: 'CC Switch is available in local Claude and Codex chats.'
+      reason: 'CC Switch is available in local Claude, Codex, and Antigravity chats.'
     }
   }
   if (record.lease.unreconciled) {

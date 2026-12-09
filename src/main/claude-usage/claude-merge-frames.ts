@@ -1,15 +1,31 @@
 import type {
   ClaudeUsageDailyAggregate,
+  ClaudeUsageLocationBreakdown,
   ClaudeUsageSession,
-  ClaudeUsageTokenTotals,
-  ClaudeUsageLocationBreakdown
+  ClaudeUsageTokenTotals
 } from './types'
 
-const BLOCK_BYTES = 64 * 1024
-const FIRST_BLOCK_BYTES = 1024
+const BLOCK_BYTES = 256 * 1024
+const FIRST_BLOCK_BYTES = 16 * 1024
 const MAX_TEXT_BYTES = 8 * 1024 * 1024
 const MAX_INPUT_BYTES = 256 * 1024 * 1024
 const NEW_TEXT = 0xffffffff
+
+const isPositiveU32 = (v: number): boolean => v === v >>> 0 && (v !== 0 || 1 / v > 0)
+const sameNumber = (a: number, b: number): boolean =>
+  a === b ? a !== 0 || 1 / a === 1 / b : Number.isNaN(a) && Number.isNaN(b)
+
+function locationMatchesSession(l: ClaudeUsageLocationBreakdown, s: ClaudeUsageSession): boolean {
+  return (
+    !l.longContext &&
+    sameNumber(l.turnCount, s.turnCount) &&
+    sameNumber(l.inputTokens, s.totalInputTokens) &&
+    sameNumber(l.outputTokens, s.totalOutputTokens) &&
+    sameNumber(l.cacheReadTokens, s.totalCacheReadTokens) &&
+    sameNumber(l.cacheWriteTokens, s.totalCacheWriteTokens) &&
+    sameNumber(l.cacheWrite1hTokens, s.totalCacheWrite1hTokens)
+  )
+}
 
 export class ClaudeMergeFrames {
   private block = Buffer.allocUnsafe(FIRST_BLOCK_BYTES)
@@ -20,7 +36,7 @@ export class ClaudeMergeFrames {
   private ready: Buffer[] = []
   private started = false
   private previousTokens: number[] | undefined
-  private readonly sessionTexts: (string | null)[] = []
+  private readonly sessionTexts: (string | null | undefined)[] = []
   private readonly locations = new Map<
     string,
     { id: number; label: string; repo: string | null; worktree: string | null }
@@ -28,12 +44,11 @@ export class ClaudeMergeFrames {
   private locationCount = 0
 
   private start(): void {
-    if (this.started) {
-      return
+    if (!this.started) {
+      this.started = true
+      this.ready.push(Buffer.from([0x54, 0x43, 0x4d, 2]))
+      this.emittedBytes = 4
     }
-    this.started = true
-    this.ready.push(Buffer.from([0x54, 0x43, 0x4d, 1]))
-    this.emittedBytes = 4
   }
 
   private reserve(size: number): void {
@@ -57,15 +72,6 @@ export class ClaudeMergeFrames {
 
   private integer(value: number): void {
     this.reserve(5)
-    if (value < 128) {
-      this.block[this.offset++] = value
-      return
-    }
-    if (value < 16384) {
-      this.block[this.offset++] = (value & 127) | 128
-      this.block[this.offset++] = value >>> 7
-      return
-    }
     let remaining = value
     let offset = this.offset
     while (remaining >= 128) {
@@ -76,24 +82,56 @@ export class ClaudeMergeFrames {
     this.offset = offset
   }
 
-  private number(value: number): void {
-    this.reserve(8)
-    this.view.setFloat64(this.offset, value, true)
-    this.offset += 8
-  }
-
   private count(value: number): void {
-    if (value === value >>> 0 && value !== NEW_TEXT) {
+    if (isPositiveU32(value) && value !== NEW_TEXT) {
       this.integer(value)
     } else {
       this.integer(NEW_TEXT)
-      this.number(value)
+      this.reserve(8)
+      this.view.setFloat64(this.offset, value, true)
+      this.offset += 8
     }
+  }
+
+  private writeValidatedUtf8(value: string): void {
+    if (!value.isWellFormed()) {
+      throw new Error('Claude merge text contains an unpaired surrogate.')
+    }
+    const size = Buffer.byteLength(value)
+    if (size > MAX_TEXT_BYTES) {
+      throw new Error('Claude merge text exceeds 8 MiB.')
+    }
+    this.integer(size)
+    this.reserve(size)
+    this.block.write(value, this.offset, size, 'utf8')
+    this.offset += size
+  }
+
+  private rawText(value: string): void {
+    const len = value.length
+    if (len < 128) {
+      this.reserve(len + 1)
+      const start = this.offset + 1
+      let i = 0
+      for (; i < len; i++) {
+        const code = value.charCodeAt(i)
+        if (code >= 128) {
+          break
+        }
+        this.block[start + i] = code
+      }
+      if (i === len) {
+        this.block[this.offset] = len
+        this.offset = start + len
+        return
+      }
+    }
+    this.writeValidatedUtf8(value)
   }
 
   private text(value: string | null): void {
     if (value === null) {
-      this.integer(0)
+      this.byte(0)
       return
     }
     const existing = this.texts.get(value)
@@ -101,66 +139,62 @@ export class ClaudeMergeFrames {
       this.integer(existing)
       return
     }
-    const size = Buffer.byteLength(value)
-    if (!value.isWellFormed()) {
-      throw new Error('Claude merge text contains an unpaired surrogate.')
-    }
-    if (size > MAX_TEXT_BYTES) {
-      throw new Error('Claude merge text exceeds 8 MiB.')
-    }
-    this.texts.set(value, this.texts.size + 1)
     this.integer(NEW_TEXT)
-    this.integer(size)
-    this.reserve(size)
-    this.block.write(value, this.offset, size, 'utf8')
-    this.offset += size
+    this.writeValidatedUtf8(value)
+    this.texts.set(value, this.texts.size + 1)
   }
 
-  private tokens(value: ClaudeUsageTokenTotals): void {
+  private tokens(v: ClaudeUsageTokenTotals): void {
     this.tokenValues(
-      value.inputTokens,
-      value.outputTokens,
-      value.cacheReadTokens,
-      value.cacheWriteTokens,
-      value.cacheWrite1hTokens
+      v.inputTokens,
+      v.outputTokens,
+      v.cacheReadTokens,
+      v.cacheWriteTokens,
+      v.cacheWrite1hTokens
     )
   }
 
-  private tokenValues(
-    input: number,
-    output: number,
-    read: number,
-    write: number,
-    write1h: number
-  ): void {
-    const previous = this.previousTokens
+  private tokenValues(a: number, b: number, c: number, d: number, e: number): void {
+    const prev = this.previousTokens
     if (
-      previous &&
-      Object.is(previous[0], input) &&
-      Object.is(previous[1], output) &&
-      Object.is(previous[2], read) &&
-      Object.is(previous[3], write) &&
-      Object.is(previous[4], write1h)
+      prev &&
+      sameNumber(prev[0], a) &&
+      sameNumber(prev[1], b) &&
+      sameNumber(prev[2], c) &&
+      sameNumber(prev[3], d) &&
+      sameNumber(prev[4], e)
     ) {
       this.byte(0)
       return
     }
-    this.byte(1)
-    this.reserve(40)
-    this.view.setFloat64(this.offset, input, true)
-    this.view.setFloat64(this.offset + 8, output, true)
-    this.view.setFloat64(this.offset + 16, read, true)
-    this.view.setFloat64(this.offset + 24, write, true)
-    this.view.setFloat64(this.offset + 32, write1h, true)
-    this.offset += 40
-    if (previous) {
-      previous[0] = input
-      previous[1] = output
-      previous[2] = read
-      previous[3] = write
-      previous[4] = write1h
+    const vals = prev ?? (this.previousTokens = [0, 0, 0, 0, 0])
+    vals[0] = a
+    vals[1] = b
+    vals[2] = c
+    vals[3] = d
+    vals[4] = e
+    const asU32 =
+      isPositiveU32(a) &&
+      isPositiveU32(b) &&
+      isPositiveU32(c) &&
+      isPositiveU32(d) &&
+      isPositiveU32(e)
+    this.reserve(asU32 ? 21 : 41)
+    this.block[this.offset++] = asU32 ? 2 : 1
+    if (asU32) {
+      this.view.setUint32(this.offset, a, true)
+      this.view.setUint32(this.offset + 4, b, true)
+      this.view.setUint32(this.offset + 8, c, true)
+      this.view.setUint32(this.offset + 12, d, true)
+      this.view.setUint32(this.offset + 16, e, true)
+      this.offset += 20
     } else {
-      this.previousTokens = [input, output, read, write, write1h]
+      this.view.setFloat64(this.offset, a, true)
+      this.view.setFloat64(this.offset + 8, b, true)
+      this.view.setFloat64(this.offset + 16, c, true)
+      this.view.setFloat64(this.offset + 24, d, true)
+      this.view.setFloat64(this.offset + 32, e, true)
+      this.offset += 40
     }
   }
 
@@ -191,7 +225,7 @@ export class ClaudeMergeFrames {
       this.integer(existing.id)
       return
     }
-    this.integer(0)
+    this.byte(0)
     this.text(value.locationKey)
     this.text(value.projectLabel)
     this.text(value.repoId)
@@ -207,13 +241,19 @@ export class ClaudeMergeFrames {
   session(value: ClaudeUsageSession): void {
     this.start()
     this.byte(1)
+    this.rawText(value.sessionId)
     this.reserve(1)
-    const maskBlock = this.block,
-      maskOffset = this.offset++
+    const maskBlock = this.block
+    const maskOffset = this.offset++
+    const sameTs = value.firstTimestamp === value.lastTimestamp
+    let mask = (sameTs ? 1 : 0) | this.sessionText(1, value.firstTimestamp)
+    if (sameTs) {
+      this.sessionTexts[2] = value.firstTimestamp
+    } else {
+      mask |= this.sessionText(2, value.lastTimestamp)
+    }
     maskBlock[maskOffset] =
-      this.sessionText(0, value.sessionId) |
-      this.sessionText(1, value.firstTimestamp) |
-      this.sessionText(2, value.lastTimestamp) |
+      mask |
       this.sessionText(3, value.model) |
       this.sessionText(4, value.lastCwd) |
       this.sessionText(5, value.lastGitBranch) |
@@ -227,12 +267,18 @@ export class ClaudeMergeFrames {
       value.totalCacheWriteTokens,
       value.totalCacheWrite1hTokens
     )
-    this.integer(value.locationBreakdown.length)
-    for (const location of value.locationBreakdown) {
+    const locs = value.locationBreakdown
+    this.integer(locs.length)
+    for (const location of locs) {
       this.locationMetadata(location)
-      this.count(location.turnCount)
-      this.tokens(location)
-      this.long(location.longContext)
+      if (locs.length === 1 && locationMatchesSession(location, value)) {
+        this.byte(0)
+      } else {
+        this.byte(1)
+        this.count(location.turnCount)
+        this.tokens(location)
+        this.long(location.longContext)
+      }
     }
   }
 
