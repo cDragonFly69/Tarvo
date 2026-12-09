@@ -14,6 +14,7 @@ import {
   formatProviderRateLimitsQuotaLines,
   isRateLimitRefreshFailedWithoutQuota
 } from './provider-source-account-quota'
+import { resolveAntigravityQuotaFamily } from './provider-source-quota-views'
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 
 const FIVE_HOUR_MINUTES = 300
@@ -34,6 +35,7 @@ export type ProviderFieldQuotaSummary = {
   primaryDuration?: string
   secondaryDuration?: string
   secondaryPercent?: number
+  poolLabel?: string
   leftLabel: string
   rightLabel?: string
   tooltipLines: readonly string[]
@@ -149,7 +151,7 @@ export function buildProviderFieldQuotaSummary(args: {
   now?: number
   t?: Translate
 }): ProviderFieldQuotaSummary | null {
-  const { provider, nativeAccount, reading, now = Date.now(), t = translate } = args
+  const { provider, nativeAccount, reading, currentModel, now = Date.now(), t = translate } = args
 
   const isApiRoute =
     (provider !== undefined && !provider.subscription && provider.authentication === 'api') ||
@@ -200,8 +202,13 @@ export function buildProviderFieldQuotaSummary(args: {
 
   if (reading.provider === 'antigravity' && reading.buckets && reading.buckets.length > 0) {
     const candidates = parseAntigravityCandidates(reading.buckets)
-    const geminiGroup = candidates.filter((item) => item.groupLabel === 'Gemini')
-    const activeGroup = geminiGroup.length > 0 ? geminiGroup : candidates
+    const preferredFamily = resolveAntigravityQuotaFamily(currentModel)
+    const targetGroupLabel = preferredFamily === 'claude' ? 'Claude/GPT' : 'Gemini'
+    const matchedGroup = candidates.filter((item) => item.groupLabel === targetGroupLabel)
+    const activeGroup = matchedGroup.length > 0 ? matchedGroup : candidates
+    const distinctGroups = new Set(candidates.map((item) => item.groupLabel).filter(Boolean))
+    const poolLabel =
+      distinctGroups.size > 1 ? (activeGroup[0]?.shortGroupLabel ?? targetGroupLabel) : undefined
     const primary =
       activeGroup.find((item) => item.window.windowMinutes <= FIVE_HOUR_MINUTES) ?? activeGroup[0]
     if (!primary) {
@@ -224,6 +231,7 @@ export function buildProviderFieldQuotaSummary(args: {
       headerBadge: headerBadgeFor(primary.remainingPercent, tone, t),
       progressPercent: primary.remainingPercent,
       primaryDuration: primary.durationLabel,
+      ...(poolLabel ? { poolLabel } : {}),
       ...(secondary
         ? {
             secondaryDuration: secondary.durationLabel,

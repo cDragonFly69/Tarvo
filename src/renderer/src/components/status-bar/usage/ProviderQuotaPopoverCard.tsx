@@ -16,6 +16,7 @@ import {
   type ProviderQuotaAccountEntry
 } from './provider-quota-ring-accounts'
 import { ProviderQuotaMetricRows } from './ProviderQuotaMetricRows'
+import { buildQuotaCardGroups } from './provider-quota-card-groups'
 import {
   ProviderQuotaAccountsOverviewList,
   ProviderQuotaAccountSummaryHeader
@@ -43,9 +44,17 @@ export function ProviderQuotaPopoverCard({
 }): React.JSX.Element {
   const t = useTranslate()
   const [viewedAccountId, setViewedAccountId] = useState<string | null>(null)
+  const [selectedGroup, setSelectedGroup] = useState('overview')
   const activeAccount = accounts.find((account) => account.isActive) ?? accounts[0]
   const viewedAccount = accounts.find((account) => account.id === viewedAccountId) ?? activeAccount
   const limits = viewedAccount?.rateLimits ?? provider
+  const quotaGroups = buildQuotaCardGroups(limits, t)
+  const matchedGroup =
+    selectedGroup !== 'overview'
+      ? quotaGroups.find((group) => group.id === selectedGroup)
+      : undefined
+  const overviewPoolGroup = matchedGroup?.id
+  const overviewPoolLabel = matchedGroup?.title ?? undefined
   const now = useResetCountdownClock(
     getUsageWindowSections(limits).map((section) => section.window?.resetsAt)
   )
@@ -131,11 +140,15 @@ export function ProviderQuotaPopoverCard({
         key={viewedAccount?.id ?? provider.provider}
         limits={limits}
         now={now}
+        selectedGroup={selectedGroup}
+        onSelectedGroupChange={setSelectedGroup}
       />
       {accounts.length > 1 && viewedAccount ? (
         <ProviderQuotaAccountsOverviewList
           accounts={accounts}
           viewedAccountId={viewedAccount.id}
+          preferredGroupId={overviewPoolGroup}
+          poolLabel={overviewPoolLabel}
           onViewAccount={(id) => setViewedAccountId(id === activeAccount?.id ? null : id)}
         />
       ) : null}

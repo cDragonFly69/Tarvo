@@ -27,7 +27,7 @@ const zhT = ((key: string, fallback?: string, options?: Record<string, unknown>)
 }) as NonNullable<Parameters<typeof buildProviderFieldQuotaSummary>[0]['t']>
 
 describe('provider-field-quota-summary', () => {
-  it('shows only Gemini 5h and 7d in compact English for Antigravity and keeps other pools in tooltip', () => {
+  it('matches the active Antigravity quota pool to currentModel while keeping all pools in tooltip', () => {
     const reading: ProviderRateLimits = {
       provider: 'antigravity',
       status: 'ok',
@@ -52,8 +52,15 @@ describe('provider-field-quota-summary', () => {
         },
         {
           name: 'Claude and GPT models · 5h',
-          usedPercent: 0,
+          usedPercent: 55,
           windowMinutes: 300,
+          resetsAt: null,
+          resetDescription: null
+        },
+        {
+          name: 'Claude and GPT models · Weekly',
+          usedPercent: 28,
+          windowMinutes: 10080,
           resetsAt: null,
           resetDescription: null
         }
@@ -70,12 +77,16 @@ describe('provider-field-quota-summary', () => {
       tone: 'healthy',
       headerBadge: '剩 63%',
       progressPercent: 63,
+      poolLabel: 'Gemini',
       primaryDuration: '5h',
       secondaryDuration: '7d',
       secondaryPercent: 82,
       leftLabel: '5h 63%',
       rightLabel: '7d 82%',
-      tooltipLines: ['Gemini 5小时 63% · Gemini 每周 82%', 'Claude/GPT 5小时 100%']
+      tooltipLines: [
+        'Gemini 5小时 63% · Gemini 每周 82%',
+        'Claude/GPT 5小时 45% · Claude/GPT 每周 72%'
+      ]
     })
 
     const claudeSummary = buildProviderFieldQuotaSummary({
@@ -84,7 +95,21 @@ describe('provider-field-quota-summary', () => {
       currentModel: 'claude-sonnet-5',
       t: zhT
     })
-    expect(claudeSummary).toEqual(geminiSummary)
+    expect(claudeSummary).toEqual({
+      tone: 'warning',
+      headerBadge: '剩 45%',
+      progressPercent: 45,
+      poolLabel: 'Claude',
+      primaryDuration: '5h',
+      secondaryDuration: '7d',
+      secondaryPercent: 72,
+      leftLabel: '5h 45%',
+      rightLabel: '7d 72%',
+      tooltipLines: [
+        'Gemini 5小时 63% · Gemini 每周 82%',
+        'Claude/GPT 5小时 45% · Claude/GPT 每周 72%'
+      ]
+    })
   })
 
   it('uses compact English 5h/7d labels for Codex/Claude and keeps reset countdown in tooltip', () => {

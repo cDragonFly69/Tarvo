@@ -17,6 +17,33 @@ import {
 } from './provider-source-account-presentation'
 
 export type ProviderSourceQuotaDisplayMode = 'windows' | 'models'
+export type AntigravityQuotaFamily = 'gemini' | 'claude'
+
+/** Infer which Antigravity quota pool applies to a given model id (Claude/GPT vs Gemini). */
+export function resolveAntigravityQuotaFamily(modelId: string | undefined): AntigravityQuotaFamily {
+  if (!modelId) {
+    return 'gemini'
+  }
+  const lower = modelId.trim().toLowerCase()
+  if (lower.includes('claude') || lower.includes('gpt') || /(?:^|\/)o[134](?:-|$)/.test(lower)) {
+    return 'claude'
+  }
+  return 'gemini'
+}
+
+export function hasMultipleAntigravityQuotaPools(
+  reading: ProviderRateLimits | null | undefined
+): boolean {
+  if (!reading || reading.provider !== 'antigravity' || !reading.buckets?.length) {
+    return false
+  }
+  const hasGemini = reading.buckets.some((bucket) => bucket.name.toLowerCase().includes('gemini'))
+  const hasClaude = reading.buckets.some((bucket) => {
+    const lower = bucket.name.toLowerCase()
+    return lower.includes('claude') || lower.includes('gpt')
+  })
+  return hasGemini && hasClaude
+}
 
 export type ProviderSourceModelWindowGroup = {
   group: string | null
@@ -72,18 +99,22 @@ function pickAntigravityGroupWeekly(
   )
 }
 
-/** Build 5h + 7d dual rings for the primary pool (Gemini on Antigravity; session/weekly on Codex & Claude). */
+/** Build 5h + 7d dual rings for the active pool (model-matched pool on Antigravity; session/weekly on Codex & Claude). */
 export function buildProviderSourceWindowRings(
   reading: ProviderRateLimits | null | undefined,
   quotaLines?: readonly ProviderSourceQuotaLine[],
-  t: Translate = translate
+  t: Translate = translate,
+  preferredFamily: AntigravityQuotaFamily = 'gemini'
 ): ProviderSourceQuotaRing[] {
   if (reading && reading.status !== 'unavailable') {
     if (reading.provider === 'antigravity' && reading.buckets && reading.buckets.length > 0) {
-      const hasGemini = reading.buckets.some((bucket) =>
-        bucket.name.toLowerCase().includes('gemini')
+      const wantsClaude = preferredFamily === 'claude'
+      const matchesPreferred = (name: string) =>
+        wantsClaude ? name.includes('claude') || name.includes('gpt') : name.includes('gemini')
+      const hasPreferred = reading.buckets.some((bucket) =>
+        matchesPreferred(bucket.name.toLowerCase())
       )
-      const matcher = hasGemini ? (name: string) => name.includes('gemini') : () => true
+      const matcher = hasPreferred ? matchesPreferred : () => true
       const fiveHour = pickAntigravityGroup5h(reading.buckets, matcher)
       const weekly = pickAntigravityGroupWeekly(reading.buckets, matcher)
       const rings: ProviderSourceQuotaRing[] = []

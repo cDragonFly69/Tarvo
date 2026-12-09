@@ -136,13 +136,19 @@ function MetricGroups({
 
 export function ProviderQuotaMetricRows({
   limits,
-  now
+  now,
+  selectedGroup: controlledGroup,
+  onSelectedGroupChange
 }: {
   limits: ProviderRateLimits
   now: number
+  selectedGroup?: string
+  onSelectedGroupChange?: (group: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const [selectedGroup, setSelectedGroup] = useState('overview')
+  const [uncontrolledGroup, setUncontrolledGroup] = useState('overview')
+  const selectedGroup = controlledGroup ?? uncontrolledGroup
+  const setSelectedGroup = onSelectedGroupChange ?? setUncontrolledGroup
   const groups = buildQuotaCardGroups(limits, t)
 
   if (!hasUsageData(limits)) {

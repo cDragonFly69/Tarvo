@@ -3,7 +3,10 @@ import {
   isCcSwitchEffort,
   type CcSwitchModel
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
-import { orderEffortLevels } from '../../../../../../../shared/agent-session/options/view/effort-level-order'
+import {
+  effortLevelRank,
+  orderEffortLevels
+} from '../../../../../../../shared/agent-session/options/view/effort-level-order'
 import { resolveOfficialModelReasoningLevels } from '../../../../../../../shared/cc-switch/official-model-reasoning-levels'
 import type {
   SessionOptionDescriptor,
@@ -18,6 +21,7 @@ import { isNativeChatSpeedOption } from './NativeChatSessionSpeedButton'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
 
 const FALLBACK_API_REASONING_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'] as const
+export const UNDECLARED_OFFICIAL_TIER = 'Official vendor tier; this provider does not declare it'
 
 export function isEffortOption(option: SessionOptionDescriptor): boolean {
   return option.id === 'effort' || option.category === 'thought_level'
@@ -157,7 +161,7 @@ export function routedReasoningChoices(
   nativeEffort: SessionOptionDescriptor | undefined,
   allowNativeEffortFallback = true,
   catalogUnavailableFallback = false
-) {
+): SessionOptionSelectChoice[] {
   if (
     sourceModel &&
     (sourceModel.reasoningLevels.length ||
@@ -168,15 +172,27 @@ export function routedReasoningChoices(
       return []
     }
     const declared = sourceModel.reasoningLevels
-    const hasLowerStandardTier = declared.some((level) =>
-      ['none', 'off', 'minimal', 'low', 'medium', 'high'].includes(level.toLowerCase())
+    const officialSpec = resolveOfficialModelReasoningLevels(modelId)
+    if (!officialSpec || officialSpec.unavailable) {
+      return declared.map((value) => ({ value, label: value }))
+    }
+    const declaredRanks = declared.flatMap((level) => effortLevelRank(level) ?? [])
+    const hasLowerStandardTier = declaredRanks.some((rank) => rank <= 4)
+    const topDeclared = Math.max(-1, ...declaredRanks)
+    // A relay listing only lower tiers usually just omits the vendor's upper ones; offer them, marked.
+    const officialExtras = officialSpec.levels.filter((level) =>
+      hasLowerStandardTier ? (effortLevelRank(level) ?? -1) > topDeclared : true
     )
-    const officialSpec = hasLowerStandardTier ? null : resolveOfficialModelReasoningLevels(modelId)
-    const merged =
-      officialSpec && !officialSpec.unavailable
-        ? [...new Set([...officialSpec.levels, ...declared])]
-        : declared
-    return merged.map((value) => ({ value, label: value }))
+    return orderEffortLevels([
+      ...declared.map((value) => ({ value, label: value })),
+      ...officialExtras
+        .filter((level) => !declared.includes(level))
+        .map((value) => ({
+          value,
+          label: value,
+          ...(hasLowerStandardTier ? { description: UNDECLARED_OFFICIAL_TIER } : {})
+        }))
+    ])
   }
   const officialSpec = resolveOfficialModelReasoningLevels(modelId)
   if (officialSpec) {

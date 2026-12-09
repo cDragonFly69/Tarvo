@@ -165,6 +165,16 @@ export function useNativeChatModelBrowser(
         (currentClient === 'claude' || currentClient === 'codex') &&
         target.providerId?.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX)
       ) {
+        const agyProvider = antigravityCatalog.providers.find(
+          (entry) => entry.id === target.providerId
+        )
+        if (agyProvider && currentModel && control.selection?.canChange) {
+          setBrowse(null)
+          void control
+            .select(routeFor(currentModel, agyProvider, currentClient))
+            .catch(() => undefined)
+          return true
+        }
         setBrowse({
           app: currentClient,
           providerId: target.providerId,

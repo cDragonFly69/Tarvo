@@ -85,6 +85,9 @@ export function NativeChatProviderQuotaFooter({
       <div className="flex min-w-0 items-center justify-between gap-1.5 text-2xs leading-tight tabular-nums text-muted-foreground transition-colors duration-200">
         {quota.primaryDuration && livePrimary !== null ? (
           <span className="min-w-0 truncate">
+            {quota.poolLabel ? (
+              <span className="font-medium text-foreground">{quota.poolLabel} · </span>
+            ) : null}
             <span>{quota.primaryDuration} </span>
             <span className={quotaWindowPercentToneClass(livePrimary)}>
               {Math.round(livePrimary)}%

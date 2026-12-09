@@ -358,6 +358,7 @@ export function NativeChatOptionProviderControl(props: {
         codex={props.codex}
         antigravity={props.antigravity}
         currentApp={props.currentApp}
+        currentModel={props.currentModel}
         selectedBrowse={props.sourceBrowse}
         brand={
           props.sourceBrowse?.brand ??

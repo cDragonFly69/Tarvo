@@ -55,7 +55,10 @@ export function quotaPercentToneClass(remainingPercent: number): string {
   return 'text-status-success'
 }
 
-export function extractAccountWindowPercents(limits: ProviderRateLimits): {
+export function extractAccountWindowPercents(
+  limits: ProviderRateLimits,
+  preferredGroupId?: string
+): {
   fiveHour: number | null
   weekly: number | null
 } {
@@ -63,8 +66,15 @@ export function extractAccountWindowPercents(limits: ProviderRateLimits): {
     return { fiveHour: null, weekly: null }
   }
   if (limits.provider === 'antigravity' && limits.buckets && limits.buckets.length > 0) {
-    const gemini = limits.buckets.filter((bucket) => bucket.name.toLowerCase().includes('gemini'))
-    const pool = gemini.length > 0 ? gemini : limits.buckets
+    const normalizedGroup = preferredGroupId?.toLowerCase() ?? ''
+    const wantsClaude = normalizedGroup.includes('claude') || normalizedGroup.includes('gpt')
+    const matched = limits.buckets.filter((bucket) => {
+      const lower = bucket.name.toLowerCase()
+      return wantsClaude
+        ? lower.includes('claude') || lower.includes('gpt')
+        : lower.includes('gemini')
+    })
+    const pool = matched.length > 0 ? matched : limits.buckets
     const fiveHourBucket =
       pool.find(
         (bucket) =>
@@ -140,13 +150,18 @@ export function ProviderQuotaAccountSummaryHeader({
 export function ProviderQuotaAccountsOverviewList({
   accounts,
   viewedAccountId,
+  preferredGroupId,
+  poolLabel,
   onViewAccount
 }: {
   accounts: readonly ProviderQuotaAccountEntry[]
   viewedAccountId: string
+  preferredGroupId?: string
+  poolLabel?: string
   onViewAccount: (accountId: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const windowPair = t('statusBar.quotaPopover.windowPairShort', '5h / 7d')
   return (
     <div data-quota-accounts-overview="" className="border-t border-border">
       <div className="flex items-center justify-between bg-muted/25 px-4 py-1.5 text-3xs text-muted-foreground">
@@ -154,7 +169,7 @@ export function ProviderQuotaAccountsOverviewList({
           {t('statusBar.quotaPopover.allLoggedInAccounts', 'Signed-in accounts')}
         </span>
         <span className="tabular-nums">
-          {t('statusBar.quotaPopover.windowPairShort', '5h / 7d')}
+          {poolLabel ? `${poolLabel} · ${windowPair}` : windowPair}
         </span>
       </div>
       <div className="divide-y divide-border/60">
@@ -164,7 +179,10 @@ export function ProviderQuotaAccountsOverviewList({
             t('statusBar.quotaPopover.account', 'Account')
           )
           const tierBadge = resolveProviderTierBadge(entry.planType ?? entry.rateLimits.planType)
-          const { fiveHour, weekly } = extractAccountWindowPercents(entry.rateLimits)
+          const { fiveHour, weekly } = extractAccountWindowPercents(
+            entry.rateLimits,
+            preferredGroupId
+          )
           const isViewed = entry.id === viewedAccountId
           const hasQuota = fiveHour !== null || weekly !== null
           return (

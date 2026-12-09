@@ -27,6 +27,10 @@ import {
   type ProviderSourceQuotaDisplayMode,
   type ProviderTierBadge
 } from './provider-source-account-presentation'
+import {
+  hasMultipleAntigravityQuotaPools,
+  type AntigravityQuotaFamily
+} from './provider-source-quota-views'
 import { ProviderSourceQuotaDisplay } from './NativeChatModelSourceQuota'
 
 const TIER_BADGE_CLASSES: Record<ProviderTierBadge['variant'], string> = {
@@ -62,6 +66,8 @@ export function NativeChatModelSourceList(props: {
   quotaLinesFor?: (provider?: CcSwitchProvider) => readonly ProviderSourceQuotaLine[]
   quotaDisplayMode?: ProviderSourceQuotaDisplayMode
   onToggleQuotaDisplayMode?: () => void
+  preferredQuotaFamily?: AntigravityQuotaFamily
+  onSelectQuotaFamily?: (family: AntigravityQuotaFamily) => void
   onManageAccount?: () => void
   onRetryRefresh?: () => void
   selectedId?: string | null
@@ -141,7 +147,12 @@ export function NativeChatModelSourceList(props: {
     const quotaLines = props.quotaLinesFor
       ? props.quotaLinesFor(provider)
       : formatProviderRateLimitsQuotaLines(rateLimits, t)
-    const windowRings = buildProviderSourceWindowRings(rateLimits, quotaLines, t)
+    const windowRings = buildProviderSourceWindowRings(
+      rateLimits,
+      quotaLines,
+      t,
+      props.preferredQuotaFamily
+    )
     const modelGroups = buildProviderSourceModelWindowGroups(rateLimits, quotaLines, t)
     const tierBadge = resolveProviderTierBadge(rateLimits?.planType ?? provider?.planType)
     const failure = describeProviderSourceFailure(rateLimits, provider?.unavailableReason, t)
@@ -270,8 +281,14 @@ export function NativeChatModelSourceList(props: {
 
   const hasQuotaSorted = healthy.some((provider) => {
     const reading = props.rateLimitsFor ? props.rateLimitsFor(provider) : null
-    return buildProviderSourceWindowRings(reading, undefined, t).length > 0
+    return (
+      buildProviderSourceWindowRings(reading, undefined, t, props.preferredQuotaFamily).length > 0
+    )
   })
+  const hasMultiPool = healthy.some((provider) =>
+    hasMultipleAntigravityQuotaPools(props.rateLimitsFor ? props.rateLimitsFor(provider) : null)
+  )
+  const activePool: AntigravityQuotaFamily = props.preferredQuotaFamily ?? 'gemini'
 
   return (
     <div role="group" aria-label={props.heading} className="space-y-1">
@@ -280,22 +297,42 @@ export function NativeChatModelSourceList(props: {
           {props.heading}
         </span>
         {hasQuotaSorted ? (
-          props.onToggleQuotaDisplayMode ? (
-            <button
-              type="button"
-              data-quota-view-toggle={quotaMode}
-              onClick={props.onToggleQuotaDisplayMode}
-              className="cursor-pointer rounded-full border border-border/70 bg-muted/60 px-2 py-0.5 text-3xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          hasMultiPool && props.onSelectQuotaFamily ? (
+            <div
+              role="group"
+              aria-label={t('statusBar.quotaPopover.modelPools', 'Quota pools')}
+              data-quota-pool-toggle={activePool}
+              className="inline-flex items-center rounded-full border border-border/70 bg-muted/60 p-0.5 text-3xs"
             >
-              {quotaMode === 'windows'
-                ? t('modelRoute.quotaModeWindowsToggle', '5h / 7d rings · Switch')
-                : t('modelRoute.quotaModeModelsToggle', 'Per-model 5h/7d · Switch')}
-            </button>
+              {(
+                [
+                  { id: 'gemini', label: t('modelRoute.quotaFamilyGemini', 'Gemini') },
+                  { id: 'claude', label: t('modelRoute.quotaFamilyClaude', 'Claude') }
+                ] as const
+              ).map((option) => {
+                const selected = activePool === option.id
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={selected}
+                    data-quota-pool-option={option.id}
+                    onClick={() => props.onSelectQuotaFamily?.(option.id)}
+                    className={cn(
+                      'cursor-pointer rounded-full px-2 py-0.5 font-medium transition-colors',
+                      selected
+                        ? 'bg-background text-foreground shadow-2xs'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                )
+              })}
+            </div>
           ) : (
             <span className="rounded-full bg-muted/70 px-1.5 py-0.5 text-3xs text-muted-foreground">
-              {quotaMode === 'windows'
-                ? t('modelRoute.quotaModeWindowsShort', '5h / 7d')
-                : t('modelRoute.quotaModeModelsShort', 'Per-model 5h/7d')}
+              {t('modelRoute.quotaModeWindowsShort', '5h / 7d')}
             </span>
           )
         ) : null}

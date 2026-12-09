@@ -50,7 +50,10 @@ export function resolveOfficialModelReasoningLevels(
   if (/^claude-3-(?:5-haiku|haiku|5-sonnet|opus|sonnet)/.test(id)) {
     return { levels: [], unavailable: true }
   }
-  if (/^claude-opus-(?:4[.-][6-9]|[5-9])|^claude-(?:4[.-][6-9]|[5-9](?:\.[0-9]+)?)-opus/.test(id)) {
+  if (/^claude-(?:opus|sonnet)-[5-9]|^claude-[5-9](?:[.-][0-9]+)?-(?:opus|sonnet)/.test(id)) {
+    return { levels: ['low', 'medium', 'high', 'xhigh', 'max'] }
+  }
+  if (/^claude-opus-4[.-][6-9]|^claude-4[.-][6-9]-opus/.test(id)) {
     return { levels: ['low', 'medium', 'high', 'max'] }
   }
   if (/^claude-haiku-4[.-]5|^claude-4[.-]5-haiku/.test(id)) {
@@ -68,10 +71,17 @@ export function resolveOfficialModelReasoningLevels(
   if (/^gemini-.*image|^gemini-2\.0|^gemini-1\.5/.test(id)) {
     return { levels: [], unavailable: true }
   }
-  if (/^gemini-(?:2\.5|3|4)[0-9.-]*-flash/.test(id)) {
+  // Gemini 4 drops `minimal`; only flagship tiers offer `xhigh`.
+  if (/^gemini-4[0-9.-]*-(?:hydrogen|neon)/.test(id)) {
+    return { levels: ['low', 'medium', 'high', 'xhigh'] }
+  }
+  if (id.startsWith('gemini-4')) {
+    return { levels: ['low', 'medium', 'high'] }
+  }
+  if (/^gemini-(?:2\.5|3)[0-9.-]*-flash/.test(id)) {
     return { levels: ['minimal', 'low', 'medium', 'high'] }
   }
-  if (/^gemini-(?:2\.5|3|4)/.test(id)) {
+  if (/^gemini-(?:2\.5|3)/.test(id)) {
     return { levels: ['low', 'medium', 'high'] }
   }
 
@@ -84,7 +94,10 @@ export function resolveOfficialModelReasoningLevels(
   }
 
   // Zhipu GLM
-  if (/^glm-(?:4\.[5-9]|[5-9])/.test(id)) {
+  if (/^glm-[5-9]/.test(id)) {
+    return { levels: ['low', 'high', 'max'] }
+  }
+  if (/^glm-4\.[5-9]/.test(id)) {
     return { levels: ['off', 'high'] }
   }
 

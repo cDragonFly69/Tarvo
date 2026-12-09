@@ -10,7 +10,9 @@ const EFFORT_RANK: ReadonlyMap<string, number> = new Map([
   ['ultra', 7]
 ])
 
-const effortRank = (value: string): number | undefined => EFFORT_RANK.get(value.toLowerCase())
+export const effortLevelRank = (value: string): number | undefined =>
+  EFFORT_RANK.get(value.toLowerCase())
+const effortRank = effortLevelRank
 
 /** Display order only: agents may report levels highest-first. Unranked entries (Default, Auto,
  *  unknown levels) keep their slots; a known level appended to a listing moves to its rank. */

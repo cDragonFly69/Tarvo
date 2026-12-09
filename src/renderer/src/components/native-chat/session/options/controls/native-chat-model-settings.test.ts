@@ -81,6 +81,28 @@ describe('routedReasoningChoices', () => {
       'max'
     ])
   })
+
+  it('offers official upper tiers a relay omits, marked as undeclared, without adding lower ones', () => {
+    const choices = routedReasoningChoices(
+      'claude-opus-5-5',
+      {
+        id: 'claude-opus-5-5',
+        label: 'claude-opus-5-5',
+        reasoningLevels: ['medium', 'high'],
+        reasoningConfigured: true
+      },
+      nativeModel,
+      undefined,
+      false,
+      false
+    )
+    expect(choices.map((choice) => [choice.value, Boolean(choice.description)])).toEqual([
+      ['medium', false],
+      ['high', false],
+      ['xhigh', true],
+      ['max', true]
+    ])
+  })
 })
 
 describe('nativeChatModelSettings', () => {
@@ -140,7 +162,7 @@ describe('nativeChatModelSettings', () => {
     expect(result.effort?.settable).toBe(true)
     expect(
       result.effort?.kind.type === 'select' ? result.effort.kind.choices.map((c) => c.value) : []
-    ).toEqual(['low', 'medium', 'high'])
+    ).toEqual(['low', 'medium', 'high', 'xhigh'])
   })
 
   it('uses Codex configured defaultEffort instead of fabricating medium on an unpicked route', () => {

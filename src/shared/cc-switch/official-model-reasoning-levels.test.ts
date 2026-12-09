@@ -31,7 +31,16 @@ describe('official-model-reasoning-levels vendor adaptation', () => {
       levels: ['minimal', 'low', 'medium', 'high']
     })
     expect(resolveOfficialModelReasoningLevels('gemini-4-neon')).toEqual({
+      levels: ['low', 'medium', 'high', 'xhigh']
+    })
+    expect(resolveOfficialModelReasoningLevels('gemini-4-carbon')).toEqual({
       levels: ['low', 'medium', 'high']
+    })
+    expect(resolveOfficialModelReasoningLevels('claude-sonnet-5-5')).toEqual({
+      levels: ['low', 'medium', 'high', 'xhigh', 'max']
+    })
+    expect(resolveOfficialModelReasoningLevels('glm-5.3')).toEqual({
+      levels: ['low', 'high', 'max']
     })
     expect(resolveOfficialModelReasoningLevels('gemini-3.1-flash-image')).toEqual({
       levels: [],
@@ -58,7 +67,7 @@ describe('official-model-reasoning-levels vendor adaptation', () => {
 
   it('normalizes provider prefixes and leaves unknown custom models undeclared', () => {
     expect(resolveOfficialModelReasoningLevels('anthropic/claude-opus-5')).toEqual({
-      levels: ['low', 'medium', 'high', 'max']
+      levels: ['low', 'medium', 'high', 'xhigh', 'max']
     })
     expect(resolveOfficialModelReasoningLevels('us.anthropic.claude-opus-4-6-v1:0')).toEqual({
       levels: ['low', 'medium', 'high', 'max']

@@ -1,4 +1,5 @@
 import { getAgentSessionOptionLaunchCatalog } from '../../../../../../../shared/agent-session/options/agent-session-option-catalog'
+import { effortLevelRank } from '../../../../../../../shared/agent-session/options/view/effort-level-order'
 import { routedReasoningChoices } from './native-chat-model-settings'
 import type {
   SessionOptionSelectChoice,
@@ -25,16 +26,37 @@ export function nativeChatModelRoute(
     provider.authentication === 'api' && !configuredModel?.reasoningConfigured
       ? undefined
       : (officialModel ?? configuredModel)
-  const allowEffort =
-    isCcSwitchEffort(effort) &&
-    routedReasoningChoices(
-      model,
-      sourceModel,
-      descriptor,
-      options.find((option) => option.id === 'effort'),
-      provider.authentication !== 'api'
-    ).some((choice) => choice.value === effort)
-  return { app, providerId: provider.id, model, ...(allowEffort ? { effort } : {}) }
+  const allowedEfforts = isCcSwitchEffort(effort)
+    ? routedReasoningChoices(
+        model,
+        sourceModel,
+        descriptor,
+        options.find((option) => option.id === 'effort'),
+        provider.authentication !== 'api'
+      )
+    : []
+  let resolvedEffort: string | undefined
+  if (isCcSwitchEffort(effort) && allowedEfforts.length > 0) {
+    if (allowedEfforts.some((choice) => choice.value === effort)) {
+      resolvedEffort = effort
+    } else {
+      const requestedRank = effortLevelRank(effort)
+      if (requestedRank !== undefined) {
+        const rankedAllowed = allowedEfforts
+          .map((choice) => ({ value: choice.value, rank: effortLevelRank(choice.value) }))
+          .filter((entry): entry is { value: string; rank: number } => entry.rank !== undefined)
+          .sort((a, b) => a.rank - b.rank)
+        const steppedDown = rankedAllowed.toReversed().find((entry) => entry.rank <= requestedRank)
+        resolvedEffort = steppedDown?.value ?? rankedAllowed[0]?.value
+      }
+    }
+  }
+  return {
+    app,
+    providerId: provider.id,
+    model,
+    ...(resolvedEffort ? { effort: resolvedEffort } : {})
+  }
 }
 
 export function nativeChatRouteModelChoices(

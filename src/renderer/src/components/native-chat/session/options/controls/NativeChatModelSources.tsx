@@ -22,17 +22,10 @@ import {
   type ProviderSourceClientGroup
 } from './provider-source-categories'
 import { resolveProviderSourceRateLimits } from './provider-source-account-quota'
-import type { ProviderSourceQuotaDisplayMode } from './provider-source-account-presentation'
-
-const QUOTA_MODE_STORAGE_KEY = 'tavro:provider-source-quota-mode'
-
-function readStoredQuotaDisplayMode(): ProviderSourceQuotaDisplayMode {
-  try {
-    return window.localStorage.getItem(QUOTA_MODE_STORAGE_KEY) === 'models' ? 'models' : 'windows'
-  } catch {
-    return 'windows'
-  }
-}
+import {
+  resolveAntigravityQuotaFamily,
+  type AntigravityQuotaFamily
+} from './provider-source-quota-views'
 
 export type NativeChatSourceBrowse = {
   app: ModelRouteClientApp
@@ -53,6 +46,7 @@ export function NativeChatModelSources(props: {
     error: string | null
   }
   currentApp: ModelRouteClientApp
+  currentModel?: string
   selectedBrowse?: NativeChatSourceBrowse | null
   reason?: string | null
   onBrowse: (target: NativeChatSourceBrowse) => Promise<void>
@@ -74,19 +68,15 @@ export function NativeChatModelSources(props: {
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedCategory, setSelectedCategory] = useState<ProviderSourceCategoryId | null>(null)
-  const [quotaDisplayMode, setQuotaDisplayMode] = useState<ProviderSourceQuotaDisplayMode>(
-    readStoredQuotaDisplayMode
-  )
-  const toggleQuotaDisplayMode = (): void => {
-    const next: ProviderSourceQuotaDisplayMode =
-      quotaDisplayMode === 'windows' ? 'models' : 'windows'
-    setQuotaDisplayMode(next)
-    try {
-      window.localStorage.setItem(QUOTA_MODE_STORAGE_KEY, next)
-    } catch {
-      // Ignore storage quota / sandbox write errors.
-    }
-  }
+  const [poolOverride, setPoolOverride] = useState<{
+    model: string | undefined
+    pool: AntigravityQuotaFamily
+  } | null>(null)
+  const defaultAntigravityPool = resolveAntigravityQuotaFamily(props.currentModel)
+  const activeAntigravityPool =
+    poolOverride && poolOverride.model === props.currentModel
+      ? poolOverride.pool
+      : defaultAntigravityPool
 
   const refreshOnOpen = useEffectEvent(() => {
     void fetchInactiveClaudeAccountUsage()
@@ -209,8 +199,13 @@ export function NativeChatModelSources(props: {
           rateLimitsFor={(provider) =>
             resolveProviderSourceRateLimits({ app, provider, rateLimits, settings })
           }
-          quotaDisplayMode={quotaDisplayMode}
-          onToggleQuotaDisplayMode={toggleQuotaDisplayMode}
+          quotaDisplayMode="windows"
+          preferredQuotaFamily={app === 'antigravity' ? activeAntigravityPool : undefined}
+          onSelectQuotaFamily={
+            app === 'antigravity'
+              ? (pool) => setPoolOverride({ model: props.currentModel, pool })
+              : undefined
+          }
           onManageAccount={props.onManageAccount ? () => props.onManageAccount?.(app) : undefined}
           onRetryRefresh={triggerRefresh}
           currentId={currentId}
