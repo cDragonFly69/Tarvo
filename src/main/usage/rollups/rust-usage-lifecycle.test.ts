@@ -185,8 +185,8 @@ function blockedPeer(diagnostic = '', exitCode = 19, batch = false) {
     [
       "process.on('message', message => {",
       "  if (message !== 'report') return;",
-      '  const diagnostic = ' + JSON.stringify(diagnostic) + ';',
-      '  process.exitCode = ' + exitCode + ';',
+      `  const diagnostic = ${JSON.stringify(diagnostic)};`,
+      `  process.exitCode = ${exitCode};`,
       '  if (diagnostic) process.stderr.write(diagnostic, () => process.disconnect());',
       '  else process.disconnect();',
       '});',
