@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { structuredAgentSessionCreateParams } from '../../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import { structuredAgentSessionPayloadFingerprint } from '../../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
+import type { CcSwitchRoute } from '../../../../../../shared/cc-switch/cc-switch-types'
 import { CreateIntentParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-params'
 import { structuredAgentSessionCreateIntentFingerprint } from './structured-agent-session-create-intent'
 import { resolveStructuredAgentSessionCreateRoute } from './structured-agent-session-create-route'
@@ -12,13 +13,26 @@ const route = {
   effort: 'high'
 }
 
-function create(ccSwitchRoute?: typeof route) {
+const resolved = {
+  agent: 'codex',
+  location: {
+    executionHostId: 'local' as const,
+    wslDistro: null,
+    workspaceId: 'workspace',
+    workspaceKind: 'folder' as const
+  }
+}
+
+function create(
+  ccSwitchRoute?: CcSwitchRoute,
+  options: Readonly<Record<string, string>> = { model: 'custom-model', effort: 'high' }
+) {
   return structuredAgentSessionCreateParams({
     sessionId: 'model-route-chat',
     worktree: 'id:workspace',
     agent: 'codex',
     optionsMode: 'replace-model-selection',
-    options: { model: 'custom-model', effort: 'high' },
+    options,
     ...(ccSwitchRoute ? { ccSwitchRoute } : {}),
     randomUuid: () => '00000000-0000-0000-0000-000000000001',
     now: 1800000000000
@@ -65,17 +79,43 @@ it('fingerprints the credential-free create route and rejects route or source su
   )
 })
 
+it.each([
+  {
+    label: 'without effort',
+    model: 'gemini-4-neon',
+    effort: undefined,
+    providerDigit: 'c',
+    endpointDigit: 'd'
+  },
+  {
+    label: 'with supported effort',
+    model: 'gpt-5.4',
+    effort: 'high',
+    providerDigit: 'e',
+    endpointDigit: 'f'
+  }
+])('binds a routed API launch $label', async ({ model, effort, providerDigit, endpointDigit }) => {
+  const options = { model, ...(effort === undefined ? {} : { effort }) }
+  const ccSwitchRoute = {
+    app: 'codex' as const,
+    providerId: `ccs-${providerDigit.repeat(64)}`,
+    ...options
+  }
+  const params = { ...create(ccSwitchRoute, options), atRest: true }
+  const endpointIdentity = endpointDigit.repeat(64)
+  await expect(
+    resolveStructuredAgentSessionCreateRoute(
+      params,
+      resolved,
+      params.options,
+      false,
+      async (selectedRoute) => ({ route: selectedRoute, endpointIdentity })
+    )
+  ).resolves.toEqual({ route: ccSwitchRoute, endpointIdentity })
+})
+
 it('binds only fresh local creates and lets the durable ledger replay without reopening the provider', async () => {
   const params = { ...create(route), atRest: true }
-  const resolved = {
-    agent: 'codex',
-    location: {
-      executionHostId: 'local' as const,
-      wslDistro: null,
-      workspaceId: 'workspace',
-      workspaceKind: 'folder' as const
-    }
-  }
   const unavailable = async (): Promise<never> => {
     throw new Error('provider-unavailable')
   }
