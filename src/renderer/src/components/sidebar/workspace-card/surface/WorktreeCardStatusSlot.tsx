@@ -51,6 +51,7 @@ type WorktreeCardStatusSlotProps = {
   prDisplay?: WorktreeCardPrDisplay | null
   reviewChecks?: WorkspaceReviewChecksSummary
   newCardStyle?: boolean
+  compactLine?: boolean
   hasBranchIdentity?: boolean
   branchIdentityLabel?: string
   /** The review status is the last known one (its WSL host is off). */
@@ -59,6 +60,12 @@ type WorktreeCardStatusSlotProps = {
 }
 
 const QUIET_REVIEW_REPLACEABLE_STATUSES = new Set<WorktreeStatus>(['active', 'done', 'inactive'])
+const QUIET_COMPACT_LINE_STATUSES = new Set<WorktreeStatus>([
+  'active',
+  'done',
+  'inactive',
+  'interrupted'
+])
 // Missing provider state cannot prove no review exists; label only the branch identity.
 function getDefaultBranchIdentityLabel(t: Translate = translate): string {
   return t('auto.components.sidebar.WorktreeCardStatusSlot.branchIdentity', 'Branch')
@@ -143,6 +150,7 @@ export function WorktreeCardStatusSlot({
   prDisplay = null,
   reviewChecks,
   newCardStyle = false,
+  compactLine = false,
   hasBranchIdentity = false,
   branchIdentityLabel,
   reviewStale = false,
@@ -256,6 +264,9 @@ export function WorktreeCardStatusSlot({
   )
 
   const unreadActionEnabled = showUnreadAction && !newCardStyle
+  // Quiet settled bot worker lines stay visually silent once read so only active/unread/attention rows stand out.
+  const hideQuietStatus = compactLine && !vmState && QUIET_COMPACT_LINE_STATUSES.has(status)
+  const showSlotStatus = showStatus && !hideQuietStatus
 
   if (!showStatus && !unreadActionEnabled) {
     return null
@@ -276,6 +287,9 @@ export function WorktreeCardStatusSlot({
   }
 
   if (!unreadActionEnabled) {
+    if (hideQuietStatus && !isUnread) {
+      return <span className={cn('inline-flex size-4 shrink-0', className)} aria-hidden="true" />
+    }
     return overlayNewCardUnreadStatus(passiveStatus, showNewCardUnreadAlert)
   }
 
@@ -288,7 +302,7 @@ export function WorktreeCardStatusSlot({
   const showsUnreadBell =
     isUnread && !(showStatus && !vmState && (status === 'working' || status === 'permission'))
   const tooltip =
-    showStatus && !showsUnreadBell ? `${statusTooltipLabel} · ${unreadTooltip}` : unreadTooltip
+    showSlotStatus && !showsUnreadBell ? `${statusTooltipLabel} · ${unreadTooltip}` : unreadTooltip
 
   return (
     <>
@@ -331,7 +345,7 @@ export function WorktreeCardStatusSlot({
               )
             ) : showsUnreadBell ? (
               <FilledBellIcon className="size-[13px] text-unread-bell drop-shadow-sm" />
-            ) : showStatus ? (
+            ) : showSlotStatus ? (
               <>
                 {vmState ? (
                   <span className="inline-flex transition-opacity group-hover/unread:opacity-0 group-focus-within/unread:opacity-0">

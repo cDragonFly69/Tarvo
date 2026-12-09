@@ -26644,15 +26644,16 @@
       "updateRuntimeSafely": "更新远程运行时以安全地更改工作区关联"
     },
     "activity": {
-      "active": "当前",
+      "active": "空闲",
       "working": "工作中",
       "monitoring": "监控后台任务",
       "failed": "失败的",
       "interrupted": "已中断",
       "unconfirmed": "无法确认",
       "done": "完成",
-      "inactive": "未生效",
+      "inactive": "已休眠",
       "permission": "需要授权",
+      "needsActionShort": "待确认",
       "unreadLabel": "{{status}} · 未读"
     },
     "reviewStatus": {

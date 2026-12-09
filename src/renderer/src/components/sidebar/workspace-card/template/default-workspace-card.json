@@ -101,9 +101,10 @@
                 },
                 {
                   "el": "Row",
-                  "when": "vars.titleIndicators || vars.lineRepo || vars.newStyle",
+                  "when": "vars.titleIndicators || vars.lineRepo || vars.newStyle || place.compactLine",
                   "props": { "push": true, "keep": true, "align": "center", "gap": "sm" },
                   "children": [
+                    { "el": "LineAttentionBadge", "when": "place.compactLine" },
                     {
                       "el": "Row",
                       "when": "vars.titleIndicators",
