@@ -6,6 +6,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, posix, resolve } from 'node:path'
 import { build } from 'esbuild'
+import { verifyKnowledgeWriterIds } from './knowledge-id-host-roundtrip.mjs'
 import { verifyLegacyPaths } from './verify-legacy-paths.mjs'
 
 // Reuses the 2026-12-07 knowledge comparison against the pre-cutover production store.
@@ -32,6 +33,7 @@ const evidence = resolve(
 )
 const require = createRequire(import.meta.url)
 const directory = await realpath(await mkdtemp(join(tmpdir(), 'tavro-knowledge-compatibility-')))
+const writerIdsOnly = process.argv[4] === '--writer-ids-only'
 const checks = []
 const sourceHashes = {}
 let database
@@ -40,7 +42,7 @@ let failure
 
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
 
-try {
+async function verifyCompatibility() {
   const baselineFiles = new Set(
     execFileSync('git', ['ls-tree', '-r', '--name-only', baselineRef, '--', 'src', 'packages'], {
       cwd: root,
@@ -117,18 +119,21 @@ try {
     knowledgeSaveInput
   } = require(baselineBundle)
   const { RustKnowledgeRuntime } = require(currentBundle)
-  await verifyLegacyPaths({
+  const verifyInput = {
     directory,
-    evidence,
     executable,
     RustKnowledgeRuntime,
     KnowledgeStore,
     SyncDatabase,
     parseKnowledgeCard,
     renderKnowledgeCard,
-    importLegacyKnowledge,
     checks
-  })
+  }
+  await verifyKnowledgeWriterIds(verifyInput)
+  if (writerIdsOnly) {
+    return
+  }
+  await verifyLegacyPaths({ ...verifyInput, evidence, importLegacyKnowledge })
   const path = join(directory, 'knowledge.sqlite')
   database = new SyncDatabase(path)
   database.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA trusted_schema = OFF')
@@ -559,6 +564,10 @@ try {
       .map((fixture) => ({ name: fixture.name, mismatch: fixture.mismatch })),
     []
   )
+}
+
+try {
+  await verifyCompatibility()
 } catch (error) {
   failure = error.stack ?? String(error)
 } finally {
@@ -580,6 +589,7 @@ await writeFile(
   `${JSON.stringify(
     {
       passed: !failure,
+      suite: writerIdsOnly ? 'writer-ids-only' : 'full',
       baselineRef,
       sourceHashes,
       runtimeSha256: digest(await readFile(executable)),
