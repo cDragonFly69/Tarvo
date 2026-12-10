@@ -32,7 +32,8 @@ export type AntigravityCredentialBackend = {
 export class AntigravityAccountService {
   private mutation: Promise<unknown> = Promise.resolve()
   private readonly rewrittenLogins = new AntigravityRewrittenLoginIdentity(
-    () => this.lookupIdentity
+    () => this.lookupIdentity,
+    () => this.now()
   )
   private readonly profiles = new AntigravityAccountProfiles(
     (contents) => (this.backend.parse ?? parseAntigravityNativeCredential)(contents),
