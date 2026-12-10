@@ -126,7 +126,7 @@ function activateSyntheticSuccessor(template: IPty) {
       worktreeWslContext: undefined,
       preferredWslContext: undefined,
       launchWslContext: undefined,
-      shellPath: cwd + '/sh',
+      shellPath: `${cwd}/sh`,
       shellArgs: [],
       effectiveCwd: cwd,
       validationCwd: cwd,
