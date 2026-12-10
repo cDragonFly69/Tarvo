@@ -172,7 +172,11 @@ async function resolveConfigLocations(
     return null
   }
   const { home, xdgConfigHome } = gitHomeDirectories()
+  const dotGitPath = path.join(hostWorktreePath, '.git')
   const candidates = [
+    // A linked checkout can keep the same cwd while its metadata pointers change.
+    ...(gitDir === dotGitPath ? [] : [dotGitPath]),
+    path.join(gitDir, 'commondir'),
     path.join(commonDir, 'config'),
     path.join(gitDir, 'config.worktree'),
     ...(process.env.GIT_CONFIG_GLOBAL
