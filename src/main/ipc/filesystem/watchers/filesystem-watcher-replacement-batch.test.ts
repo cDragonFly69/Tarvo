@@ -40,6 +40,21 @@ const cases: { name: string; inputs: WatcherEvent['type'][]; outputs: WatcherEve
     outputs: ['delete', 'create']
   },
   {
+    name: 'an existing path updated immediately after replacement',
+    inputs: ['delete', 'create', 'update'],
+    outputs: ['delete', 'create']
+  },
+  {
+    name: 'an updated replacement removed within the window',
+    inputs: ['delete', 'create', 'update', 'delete'],
+    outputs: ['delete']
+  },
+  {
+    name: 'an ordinary update without replacement',
+    inputs: ['update'],
+    outputs: ['update']
+  },
+  {
     name: 'an existing path replaced twice',
     inputs: ['delete', 'create', 'delete', 'create'],
     outputs: ['delete', 'create']

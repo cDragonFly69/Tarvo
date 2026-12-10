@@ -46,6 +46,10 @@ function coalesceEvents(
       if (prev.type === 'delete' && evt.type === 'create') {
         deleteBeforeCreate.add(p)
       }
+      // Updating the replacement does not undo removal of the original path.
+      if (evt.type === 'update' && deleteBeforeCreate.has(p)) {
+        continue
+      }
       // Only a newly created path vanishes entirely. Removing a replacement still deletes the original.
       if (prev.type === 'create' && evt.type === 'delete' && !deleteBeforeCreate.has(p)) {
         lastByPath.delete(p)
@@ -55,8 +59,8 @@ function coalesceEvents(
 
     lastByPath.set(p, { type: evt.type, index: i })
 
-    // Later events can supersede delete→create; do not retain its stale delete.
-    if (evt.type !== 'create' && deleteBeforeCreate.has(p)) {
+    // Removing the replacement leaves a single delete for the original path.
+    if (evt.type === 'delete') {
       deleteBeforeCreate.delete(p)
     }
   }
