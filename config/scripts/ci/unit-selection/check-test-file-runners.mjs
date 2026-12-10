@@ -40,6 +40,14 @@ const NON_UNIT_TEST_RUNNERS = [
     mirrors: ["testDir: './e2e'", "testMatch: '**/*.spec.ts'"]
   },
   {
+    name: 'Rust usage desktop (tests/playwright.rust-usage.config.ts)',
+    // This specialized runner requires prebuilt Electron and Rust artifacts.
+    manual: true,
+    include: ['tests/e2e/desktop/electron-runtime/rust-usage-log.e2e.ts'],
+    sources: ['tests/playwright.rust-usage.config.ts'],
+    mirrors: ["testDir: './e2e/desktop/electron-runtime'", "testMatch: 'rust-usage-log.e2e.ts'"]
+  },
+  {
     name: 'component fixtures Playwright',
     include: ['tests/component-fixtures/**/*.spec.ts'],
     sources: ['tests/component-fixtures/playwright.config.ts'],

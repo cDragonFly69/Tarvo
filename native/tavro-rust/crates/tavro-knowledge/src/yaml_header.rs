@@ -29,6 +29,15 @@ fn core_scalar(kind: &str, value: &str) -> bool {
     }
 }
 
+/// The production reader treats non-core plain scalars such as 0b1 and -0x10 as strings.
+/// Keep their existing bytes, even at the Markdown size limit.
+pub(crate) fn yaml_id_requires_quotes(id: &str) -> bool {
+    id == "-"
+        || ["int", "float", "bool", "null"]
+            .iter()
+            .any(|kind| core_scalar(kind, id))
+}
+
 fn scalar_kind(handle: &str, suffix: &str) -> Option<String> {
     let kind = if handle == "!!" {
         suffix

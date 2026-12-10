@@ -57,7 +57,7 @@ export async function readHostFilesStamp(
 ): Promise<WorktreeDiffStamp | null> {
   const capturedAtMs = Date.now()
   try {
-    const components = await Promise.all(filePaths.map(readWorkingTreeComponent))
+    const components = await Promise.all(filePaths.map(readFileIdentityStampComponent))
     return {
       value: JSON.stringify([filePaths, ...components.map((component) => component.text)]),
       newestTimestampMs: Math.max(
@@ -89,15 +89,15 @@ async function readStamp(
     const gitDir = await resolveGitDir(hostWorktreePath, options)
     const [head, index, gitmodules, ...workingTree] = await Promise.all([
       readHeadComponent(gitDir),
-      // Keep index stamps even when only stat metadata changed: dropping them would make staging invisible.
-      readFileStampComponent(path.join(gitDir, 'index')),
+      // Staging may replace blob IDs at the same index size and mtime; include inode and ctime.
+      readFileIdentityStampComponent(path.join(gitDir, 'index')),
       readFileStampComponent(path.join(hostWorktreePath, '.gitmodules')),
       ...(workingTreePaths.length > 0
         ? workingTreePaths.map((filePath) =>
-            readWorkingTreeComponent(path.join(hostWorktreePath, filePath))
+            readFileIdentityStampComponent(path.join(hostWorktreePath, filePath))
           )
         : [Promise.resolve(ABSENT)]),
-      ...hostFilePaths.map(readWorkingTreeComponent)
+      ...hostFilePaths.map(readFileIdentityStampComponent)
     ])
     if (!head) {
       return null
@@ -193,7 +193,7 @@ export async function readFileStampComponent(filePath: string): Promise<StampCom
   }
 }
 
-async function readWorkingTreeComponent(filePath: string): Promise<StampComponent> {
+async function readFileIdentityStampComponent(filePath: string): Promise<StampComponent> {
   try {
     const stats = await stat(filePath)
     // Inodes detect atomic replacement, but zero/unstable network-redirector values cannot improve the stamp.

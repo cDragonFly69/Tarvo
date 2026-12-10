@@ -109,9 +109,13 @@ export class ModelGeminiStream {
     return output
   }
 
-  done(): ModelDelta[] {
+  done(input: 'sse' | 'complete-json' = 'sse'): ModelDelta[] {
     if (this.completed) {
       throw new ModelProtocolError('Duplicate Gemini stream completion.', 502)
+    }
+    // A closed SSE body may be truncated; only an explicit reason proves the candidate ended.
+    if (input === 'sse' && this.finishReason == null) {
+      throw new ModelProtocolError('The Gemini model stream ended without a finish reason.', 502)
     }
     this.completed = true
     const stop: ModelFinish =
@@ -124,5 +128,5 @@ export class ModelGeminiStream {
 
 export function readGeminiResponse(row: JsonObject): ModelDelta[] {
   const stream = new ModelGeminiStream()
-  return [...stream.consume(row), ...stream.done()]
+  return [...stream.consume(row), ...stream.done('complete-json')]
 }

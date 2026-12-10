@@ -6,7 +6,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use crate::contract::{MAX_JS_INTEGER, js_whitespace, validate_id, validate_string_length};
-use crate::yaml_header::normalize_yaml_header;
+use crate::yaml_header::{normalize_yaml_header, yaml_id_requires_quotes};
 use crate::{KNOWLEDGE_MAX_MARKDOWN_BYTES, KnowledgeCard, Result, invalid};
 
 const KNOWN_FIELDS: &[&str] = &[
@@ -105,9 +105,15 @@ pub(crate) fn validate_card(card: &KnowledgeCard) -> Result<()> {
 pub fn render_knowledge_card(card: &KnowledgeCard) -> Result<String> {
     validate_card(card)?;
     let kind = serde_json::to_string(&card.card_type)?;
+    // Keep ordinary IDs byte-for-byte compatible with the old writer at the file size limit.
+    let id = if yaml_id_requires_quotes(&card.id) {
+        serde_json::to_string(&card.id)?
+    } else {
+        card.id.clone()
+    };
     let mut lines = vec![
         "---".into(),
-        format!("id: {}", card.id),
+        format!("id: {id}"),
         format!("type: {}", kind.trim_matches('"')),
         format!("title: {}", serde_json::to_string(&card.title)?),
         format!("tags: {}", serde_json::to_string(&card.tags)?),

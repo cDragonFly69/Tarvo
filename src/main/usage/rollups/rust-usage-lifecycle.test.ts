@@ -2,8 +2,9 @@ import { spawnProcess } from '@tavro/process-host'
 import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { once } from 'node:events'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { aggregateUsageEventsWithRust, createRustUsageAccumulator } from './rust-usage-aggregation'
+import { createRustUsageProcess } from './rust-usage-process'
 
 const EVENT = {
   sessionId: 'session',
@@ -178,3 +179,116 @@ test('an aborted empty stream and an oversized event cannot become successful em
   ).rejects.toThrow('exceeds 8 MiB')
   await expect(oversized.finalize()).rejects.toThrow('exceeds 8 MiB')
 })
+
+function blockedPeer(diagnostic = '', exitCode = 19, batch = false) {
+  const peer = controlledProcess(
+    [
+      "process.on('message', message => {",
+      "  if (message !== 'report') return;",
+      `  const diagnostic = ${JSON.stringify(diagnostic)};`,
+      `  process.exitCode = ${exitCode};`,
+      '  if (diagnostic) process.stderr.write(diagnostic, () => process.disconnect());',
+      '  else process.disconnect();',
+      '});',
+      "process.send('ready');"
+    ].join('\n')
+  )
+  const runtime = createRustUsageProcess({
+    args: () => [],
+    label: 'controlled Rust usage',
+    executable: process.execPath,
+    spawnProcess: peer.spawn,
+    emptyResult: () => '',
+    decode: (raw) => raw
+  })
+  const frame = Buffer.alloc(2 * 1024 * 1024)
+  const result = (batch ? runtime.requestBatch([frame]) : runtime.write(frame)).then(
+    () => null,
+    (error: unknown) => error
+  )
+  return { started: peer.started, runtime, result }
+}
+
+async function breakBlockedInput(child: ChildProcessWithoutNullStreams): Promise<void> {
+  await once(child, 'message')
+  expect(child.stdin.writableNeedDrain).toBe(true)
+  const broken = once(child.stdin, 'error')
+  // Inject only the errno on a saturated real stream; the child owns stderr and its exit status.
+  child.stdin.destroy(Object.assign(new Error('write EPIPE'), { code: 'EPIPE' }))
+  await expect(broken).resolves.toEqual([expect.objectContaining({ code: 'EPIPE' })])
+  await new Promise<void>((resolve) => setImmediate(resolve))
+}
+
+const BROKEN_PIPE = { code: 'EPIPE', message: 'write EPIPE' }
+
+test.each([
+  {
+    label: 'keeps the parser diagnostic',
+    diagnostic: 'Pi session has duplicate branch identities',
+    exitCode: 19,
+    batch: true,
+    expected: {
+      message:
+        'controlled Rust usage exited before input ended (19): Pi session has duplicate branch identities'
+    }
+  },
+  {
+    label: 'keeps EPIPE when a failed child is silent',
+    diagnostic: '',
+    exitCode: 19,
+    batch: false,
+    expected: BROKEN_PIPE
+  },
+  {
+    label: 'does not accept truncated input after a successful exit',
+    diagnostic: '',
+    exitCode: 0,
+    batch: false,
+    expected: BROKEN_PIPE
+  }
+])('a broken stdin pipe $label', async ({ diagnostic, exitCode, batch, expected }) => {
+  const { runtime, result, started } = blockedPeer(diagnostic, exitCode, batch)
+  const child = await started
+  const closed = once(child, 'close')
+  try {
+    await breakBlockedInput(child)
+    child.send('report', () => {})
+    expect(await result).toMatchObject(expected)
+    await expect(closed).resolves.toEqual([exitCode, null])
+    await expect(runtime.finalize()).rejects.toMatchObject(expected)
+  } finally {
+    await runtime.abort()
+  }
+})
+
+test.each(['stalled', 'abort', 'absolute timeout'] as const)(
+  'keeps bounded child cleanup through a %s drain',
+  async (mode) => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const { runtime, result, started } = blockedPeer()
+    const child = await started
+    const closed = once(child, 'close')
+    try {
+      if (mode === 'absolute timeout') {
+        await once(child, 'message')
+        expect(child.stdin.writableNeedDrain).toBe(true)
+        await vi.advanceTimersByTimeAsync(120_000)
+        expect(await result).toMatchObject({ message: 'controlled Rust usage timed out.' })
+      } else {
+        await breakBlockedInput(child)
+        expect(child.killed).toBe(false)
+        if (mode === 'abort') {
+          await runtime.abort()
+          expect(await result).toMatchObject({ message: 'Rust usage aggregation aborted.' })
+        } else {
+          await vi.advanceTimersByTimeAsync(2_000)
+          expect(await result).toMatchObject(BROKEN_PIPE)
+        }
+      }
+      await expect(closed).resolves.toEqual([null, 'SIGKILL'])
+    } finally {
+      await runtime.abort()
+      vi.useRealTimers()
+    }
+  }
+)

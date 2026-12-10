@@ -27,6 +27,7 @@ const DELAY_LOOKUP_BUDGET_MS = 15_000
 const RETRY_AFTER_MAX_MS = 60 * 60_000
 
 type ReleasePage = { perPage: number; page: number }
+type ReleasePlatform = { platform: NodeJS.Platform; arch: NodeJS.Architecture }
 
 function getReleasesApiUrl(repo: string, { perPage, page }: ReleasePage): string {
   return `https://api.github.com/repos/${repo}/releases?per_page=${perPage}&page=${page}`
@@ -132,7 +133,7 @@ function readAssetNames(assets: unknown): string[] {
 function parseReleaseEntry(
   entry: GitHubReleaseEntry,
   repo: string,
-  platform: NodeJS.Platform
+  { platform, arch }: ReleasePlatform
 ): ReleaseBuild | null {
   if (typeof entry.tag_name !== 'string' || entry.draft === true) {
     return null
@@ -145,7 +146,7 @@ function parseReleaseEntry(
   }
   // Platform release legs publish independently; offer only artifacts that actually exist.
   const assetNames = readAssetNames(entry.assets)
-  if (!hasInstallableArtifactForPlatform(platform, assetNames)) {
+  if (!hasInstallableArtifactForPlatform(platform, assetNames, arch)) {
     return null
   }
   const installerAsset = findInstallerAssetName(platform, assetNames)
@@ -169,7 +170,7 @@ function parseReleaseEntry(
 // REST exposes older builds the short Atom feed omits; use only for explicit picker requests and update-delay gaps.
 async function fetchReleaseBuildsPage(
   channel: ReleaseChannel,
-  platform: NodeJS.Platform,
+  platform: ReleasePlatform,
   page: ReleasePage,
   budget?: AbortSignal
 ): Promise<{ builds: ReleaseBuild[]; isLastPage: boolean }> {
@@ -210,26 +211,32 @@ async function fetchReleaseBuildsPage(
 
 export async function listReleaseBuilds(
   channel: ReleaseChannel,
-  platform: NodeJS.Platform = process.platform
+  platform: NodeJS.Platform = process.platform,
+  arch: NodeJS.Architecture = process.arch
 ): Promise<ReleaseBuild[]> {
-  const { builds } = await fetchReleaseBuildsPage(channel, platform, {
-    perPage: MAX_LISTED_BUILDS,
-    page: 1
-  })
+  const { builds } = await fetchReleaseBuildsPage(
+    channel,
+    { platform, arch },
+    {
+      perPage: MAX_LISTED_BUILDS,
+      page: 1
+    }
+  )
   return sortReleaseBuildsNewestFirst(builds.filter((build) => build.channel === channel))
 }
 
 /** Main-repo (stable and rc) builds, newest first, paged until `hasEnough` or the picker's reach. */
 export async function listMainRepoReleaseBuildsUntil(
   hasEnough: (builds: ReleaseBuild[]) => boolean,
-  platform: NodeJS.Platform = process.platform
+  platform: NodeJS.Platform = process.platform,
+  arch: NodeJS.Architecture = process.arch
 ): Promise<ReleaseBuild[]> {
   const builds: ReleaseBuild[] = []
   const budget = AbortSignal.timeout(DELAY_LOOKUP_BUDGET_MS)
   for (let page = 1; page * DELAY_LOOKUP_PAGE_SIZE <= MAX_LISTED_BUILDS; page++) {
     const result = await fetchReleaseBuildsPage(
       'stable',
-      platform,
+      { platform, arch },
       { perPage: DELAY_LOOKUP_PAGE_SIZE, page },
       budget
     )

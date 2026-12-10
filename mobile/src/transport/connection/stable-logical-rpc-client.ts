@@ -290,14 +290,20 @@ export function createStableLogicalRpcClient(
     session: RpcClient,
     subscriptionGeneration: number
   ): void {
+    function deliver(result: unknown): void {
+      const ownsWire = generation === subscriptionGeneration && session === activeSession
+      if (ownsWire && !closed && !suspended && !record.cancelled) {
+        record.listener(result)
+      }
+    }
     record.disposePhysical = session.subscribe(
       record.method,
       record.params,
-      (result) => {
-        if (!closed && !record.cancelled && generation === subscriptionGeneration) {
-          record.listener(result)
-        }
-      },
+      // A failed direct replay can end synchronously, before its replacing wire owns this stream.
+      (result) =>
+        subscriptionGeneration > generation
+          ? queueMicrotask(() => deliver(result))
+          : deliver(result),
       record.options
     )
   }

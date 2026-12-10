@@ -1,4 +1,5 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { setSpawnObserver } from '@tavro/process-host/spawn-observer'
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test, vi } from 'vitest'
@@ -48,7 +49,8 @@ test('real SQLite generations preserve frozen full projections and session claim
         ...example.expected,
         path,
         size: result.size,
-        mtimeMs: result.mtimeMs
+        mtimeMs: result.mtimeMs,
+        walFingerprint: null
       })
       expect(await readFile(path), example.name).toEqual(before)
     }
@@ -202,6 +204,96 @@ test('live databases reclaim backup ownership and backups reclaim deleted owners
     expect(third.sessions.map((session) => session.totalTokens)).toEqual([10])
     expect(third.processedDatabases[0].ownedSessionIds).toEqual(['shared'])
   } finally {
+    vi.unstubAllEnvs()
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
+test('invalidates a cached projection for WAL-only commits and records a stable signature', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'tavro-opencode-wal-usage-'))
+  const path = join(directory, 'opencode', 'opencode.db')
+  vi.stubEnv('XDG_DATA_HOME', directory)
+  vi.stubEnv('OPENCODE_DB', '')
+  let writer: Database | undefined
+  try {
+    writeOpenCodeUsageDatabase(path, {
+      generation: 'v2-only',
+      v2Sessions: [{ id: 'synthetic-wal', directory, tokensInput: 10 }]
+    })
+    writer = new Database(path)
+    writer.exec('PRAGMA journal_mode = WAL; PRAGMA wal_autocheckpoint = 0;')
+    writer.exec('PRAGMA wal_checkpoint(TRUNCATE)')
+    const next = async (previous: OpenCodeUsagePersistedDatabase[] = []) => {
+      let parsed = 0
+      const projection = await scanOpenCodeUsageDatabases(
+        [],
+        previous,
+        (count) => (parsed += count)
+      )
+      return { ...projection, parsed }
+    }
+    const initial = await next()
+    expect(initial.sessions[0].totalTokens).toBe(10)
+    expect(initial.processedDatabases[0].walFingerprint).toBeNull()
+    expect((await next(initial.processedDatabases)).parsed).toBe(0)
+    const [{ walFingerprint: _unknownWal, ...legacyClean }] = initial.processedDatabases
+    expect((await next([legacyClean])).parsed).toBe(1)
+    const main = await stat(path)
+    const update = writer.prepare(
+      "UPDATE session_v2 SET tokens_input = ? WHERE id = 'synthetic-wal'"
+    )
+    update.run(20)
+    const created = await next(initial.processedDatabases)
+    expect(created.sessions[0].totalTokens).toBe(20)
+    expect(created.parsed).toBe(1)
+    expect(created.processedDatabases[0].walFingerprint).toEqual(expect.any(String))
+    update.run(30)
+    const changed = await next(created.processedDatabases)
+    expect(changed.sessions[0].totalTokens).toBe(30)
+    expect(changed.parsed).toBe(1)
+    expect(changed.processedDatabases[0].walFingerprint).not.toBe(
+      created.processedDatabases[0].walFingerprint
+    )
+    const sameMain = await stat(path)
+    expect([sameMain.size, sameMain.mtimeMs]).toEqual([main.size, main.mtimeMs])
+    expect((await next(changed.processedDatabases)).parsed).toBe(0)
+
+    const [{ walFingerprint: _legacyMissing, ...legacy }] = changed.processedDatabases
+    expect((await next([legacy])).parsed).toBe(1)
+
+    // A normal commit after the initial file check must prevent this scan from publishing.
+    let committedDuringScan = false
+    setSpawnObserver((_program, args) => {
+      const pathFlag = args.indexOf('--opencode-database')
+      if (
+        !committedDuringScan &&
+        args[0] === 'usage' &&
+        pathFlag !== -1 &&
+        args[pathFlag + 1] === path
+      ) {
+        update.run(40)
+        committedDuringScan = true
+      }
+    })
+    try {
+      await expect(next()).rejects.toThrow('OpenCode usage database changed while scanning.')
+    } finally {
+      setSpawnObserver(null)
+    }
+    expect(committedDuringScan).toBe(true)
+    const recovered = await next(changed.processedDatabases)
+    expect(recovered.sessions[0].totalTokens).toBe(40)
+
+    writer.exec('PRAGMA wal_checkpoint(TRUNCATE)')
+    writer.close()
+    writer = undefined
+    const checkpointed = await next(recovered.processedDatabases)
+    expect(checkpointed.sessions[0].totalTokens).toBe(40)
+    expect(checkpointed.parsed).toBe(1)
+    expect(checkpointed.processedDatabases[0].walFingerprint).toBeNull()
+    expect((await next(checkpointed.processedDatabases)).parsed).toBe(0)
+  } finally {
+    writer?.close()
     vi.unstubAllEnvs()
     await rm(directory, { recursive: true, force: true })
   }
