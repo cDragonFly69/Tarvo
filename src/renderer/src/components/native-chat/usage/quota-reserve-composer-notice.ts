@@ -2,6 +2,7 @@ import { toast } from 'sonner'
 import type { Translate } from '@/i18n/use-translate'
 import type { NativeChatComposerNotice } from '@/components/native-chat/composer/controls/native-chat-composer-notice'
 import type { NativeChatUsageLimitAutoContinueState } from '@/components/native-chat/usage/native-chat-usage-limit-auto-continue-setting'
+import { formatResetsInCaption } from '@/components/status-bar/usage/usage-reset-caption'
 import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import { AGENT_SESSION_QUOTA_PROTECTION_COPY } from '../../../../../shared/agent-session/failures/agent-session-quota-protection-copy'
 import { formatUsageLimitResetClock } from '../../../../../shared/agent-session/failures/agent-session-usage-limit'
@@ -22,27 +23,44 @@ export function isWindowAtQuotaReserve(
 export function buildQuotaReserveComposerNotice(args: {
   agent: AgentType
   reserveResetsAt: number | undefined
+  now?: number
+  intlLocale?: string
   usageLimitAutoContinue: NativeChatUsageLimitAutoContinueState | null
   canContinue: boolean
   onContinue: () => void
   t: Translate
 }): NativeChatComposerNotice {
-  const { agent, reserveResetsAt, usageLimitAutoContinue, canContinue, onContinue, t } = args
+  const {
+    agent,
+    reserveResetsAt,
+    now = Date.now(),
+    intlLocale = 'en',
+    usageLimitAutoContinue,
+    canContinue,
+    onContinue,
+    t
+  } = args
   const baseText = t(
     'components.native-chat.failureWords.usageReserveReached',
     AGENT_SESSION_QUOTA_PROTECTION_COPY.usageReserveReached,
     { agent: formatAgentTypeLabel(agent) }
   )
-  const resetClock =
+  const hasResetAt =
     reserveResetsAt !== undefined && Number.isFinite(reserveResetsAt) && reserveResetsAt > 0
-      ? formatUsageLimitResetClock(reserveResetsAt)
-      : null
+  const resetClock = hasResetAt ? formatUsageLimitResetClock(reserveResetsAt) : null
+  const countdownCaption = hasResetAt
+    ? formatResetsInCaption(reserveResetsAt, now, intlLocale, t)
+    : null
   const autoOn =
     usageLimitAutoContinue?.kind === 'scheduled' || usageLimitAutoContinue?.kind === 'waiting'
   const autoOff = usageLimitAutoContinue?.kind === 'off'
-  const resetSuffix = resetClock
-    ? ` (${t('components.native-chat.usageLimit.resetsAt', 'Resets {{time}}', { time: resetClock })})`
-    : ''
+  const resetParts = [
+    countdownCaption,
+    resetClock
+      ? t('components.native-chat.usageLimit.resetsAt', 'Resets {{time}}', { time: resetClock })
+      : null
+  ].filter(Boolean)
+  const resetSuffix = resetParts.length > 0 ? ` (${resetParts.join(' · ')})` : ''
   const autoOffSuffix = autoOff
     ? ` · ${t(
         'components.native-chat.usageLimitActions.wontAutoContinueShort',

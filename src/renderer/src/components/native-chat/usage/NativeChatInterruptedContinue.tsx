@@ -3,7 +3,8 @@ import { useCallback, useId, useMemo, useState } from 'react'
 import { Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { useResetCountdownClock } from '@/components/status-bar/usage/useResetCountdownClock'
 
 import { wslHostDistroForTarget } from '@/runtime/provider-accounts/ownership/wsl-host-account-owner'
 import { useAppStore } from '@/store/index'
@@ -264,12 +265,16 @@ export function useNativeChatInterruptedContinuation(input: {
       : isWindowAtQuotaReserve(codexRateLimits?.weekly)
         ? (codexRateLimits?.weekly?.resetsAt ?? undefined)
         : undefined)
+  const intlLocale = useIntlLocale()
+  const countdownNow = useResetCountdownClock(pausedByQuotaReserve ? [reserveResetsAt] : [])
   const quotaReserveNotice = useMemo<NativeChatComposerNotice | null>(
     () =>
       pausedByQuotaReserve
         ? buildQuotaReserveComposerNotice({
             agent,
             reserveResetsAt,
+            now: countdownNow,
+            intlLocale,
             usageLimitAutoContinue,
             canContinue: usageLimitTurnItemId !== null && usageCapability !== 'unknown',
             onContinue: () => continueUsageLimit(false),
@@ -281,6 +286,8 @@ export function useNativeChatInterruptedContinuation(input: {
       t,
       agent,
       reserveResetsAt,
+      countdownNow,
+      intlLocale,
       usageLimitAutoContinue,
       usageLimitTurnItemId,
       usageCapability,
