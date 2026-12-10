@@ -86,6 +86,10 @@ export class AntigravityUsageScanner {
   private async scanAntigravityDatabases(): Promise<void> {
     const dirs = this.directories ?? (await resolveAntigravityConversationDirs())
     const result = await readAntigravityUsage(dirs, 0, this.usageCache)
+    // A partial read must not replace the last verified report or its persisted source cache.
+    if (result.errors.length > 0) {
+      throw new Error('Antigravity usage scan incomplete: unable to read all sources')
+    }
     const entries: EnrichedAntigravityEvent[] = []
     for (const file of result.files) {
       const rootSource = basename(dirname(file.root)) || 'antigravity'
