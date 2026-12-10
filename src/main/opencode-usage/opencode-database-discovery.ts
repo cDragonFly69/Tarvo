@@ -1,6 +1,8 @@
 import { stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
+import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import {
+  wslGatedLstat,
   wslGatedReaddir,
   wslGatedStat
 } from '../native-chat/transcript-filesystem/wsl-transcript-fs-access'
@@ -98,6 +100,24 @@ export function compareOpenCodeClaimPriority(left: string, right: string): numbe
   return left < right ? -1 : left > right ? 1 : 0
 }
 
+async function openCodeWalFingerprint(dbPath: string): Promise<string | null> {
+  // Only inspect the SQLite sidecar for an already discovered database; do not follow symlinks.
+  const wal = await wslGatedLstat(`${dbPath}-wal`, 'scan').catch((error: unknown) => {
+    if (isDefinitiveAbsence(error)) {
+      return null
+    }
+    throw error
+  })
+  if (!wal) {
+    return null
+  }
+  if (!wal.isFile()) {
+    throw new Error('OpenCode usage WAL is not a regular file.')
+  }
+  // SQLite readers can create an empty WAL without changing any rows.
+  return wal.size === 0 ? null : `${wal.dev}:${wal.ino}:${wal.size}:${wal.mtimeMs}:${wal.ctimeMs}`
+}
+
 export async function getProcessedDatabaseInfo(
   dbPath: string
 ): Promise<OpenCodeUsageProcessedDatabase> {
@@ -105,6 +125,7 @@ export async function getProcessedDatabaseInfo(
   return {
     path: dbPath,
     mtimeMs: dbStat.mtimeMs,
-    size: dbStat.size
+    size: dbStat.size,
+    walFingerprint: await openCodeWalFingerprint(dbPath)
   }
 }

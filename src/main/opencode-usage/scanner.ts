@@ -14,6 +14,7 @@ import type { UsageScanWorktreeRef } from '../usage/provider-lifecycle/usage-pro
 import type {
   OpenCodeUsageDailyAggregate,
   OpenCodeUsagePersistedDatabase,
+  OpenCodeUsageProcessedDatabase,
   OpenCodeUsageSession
 } from './types'
 
@@ -21,6 +22,17 @@ const YIELD_EVERY_DATABASES = 2
 
 const { finalizeSessions, mergeSessions, mergeDailyAggregates, sortDailyAggregates } =
   openCodeUsageAggregation
+
+function matchesDatabaseState(
+  previous: OpenCodeUsageProcessedDatabase,
+  current: OpenCodeUsageProcessedDatabase
+): boolean {
+  return (
+    previous.mtimeMs === current.mtimeMs &&
+    previous.size === current.size &&
+    previous.walFingerprint === current.walFingerprint
+  )
+}
 
 export async function parseOpenCodeUsageDatabase(
   dbPath: string,
@@ -68,8 +80,8 @@ export async function scanOpenCodeUsageDatabases(
     const canReuse =
       !mustReclaimDeferred &&
       previous &&
-      previous.mtimeMs === databaseInfo.mtimeMs &&
-      previous.size === databaseInfo.size &&
+      // Legacy entries have no WAL signature; read them once to record a known state.
+      matchesDatabaseState(previous, databaseInfo) &&
       Array.isArray(previous.ownedSessionIds) &&
       typeof previous.hasDeferredClaims === 'boolean' &&
       previous.dailyAggregates.every((row) => typeof row.hasUnpricedUsage === 'boolean')
@@ -123,6 +135,11 @@ export async function scanOpenCodeUsageDatabases(
         return true
       }
     })
+    // The low-level reader may return a consistent older snapshot. This scan must not publish
+    // that snapshot as a reusable cache entry if the source changed in the meantime.
+    if (!matchesDatabaseState(processed, await getProcessedDatabaseInfo(dbPath))) {
+      throw new Error('OpenCode usage database changed while scanning. Refresh to retry.')
+    }
     parsedByPath.set(dbPath, processed)
 
     onFilesScanned?.(1)
