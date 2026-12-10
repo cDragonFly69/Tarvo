@@ -1,15 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  Download,
-  Loader2,
-  LogIn,
-  LogOut,
-  RefreshCw,
-  Settings,
-  TriangleAlert,
-  UserRound
-} from 'lucide-react'
-import { toast } from 'sonner'
+import React, { useMemo, useRef, useState } from 'react'
+import { Loader2, LogIn, LogOut, Settings, TriangleAlert, UserRound } from 'lucide-react'
 import { AgentEnvironmentSheet } from '@/components/agent-environment/AgentEnvironmentSheet'
 import { useAppStore } from '@/store/index'
 import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
@@ -123,31 +113,6 @@ export function AppRailAccountMenu({
   const [environmentOpen, setEnvironmentOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [checkPending, setCheckPending] = useState(false)
-  const checkingFromMenuRef = useRef(false)
-  const updateStatus = useAppStore((s) => s.updateStatus)
-  const isCheckingUpdates = checkPending || updateStatus.state === 'checking'
-  useEffect(() => {
-    if (!checkingFromMenuRef.current || checkPending || updateStatus.state === 'checking') {
-      return
-    }
-    checkingFromMenuRef.current = false
-    setMenuOpen(false)
-  }, [checkPending, updateStatus.state])
-  const handleCheckForUpdates = (): void => {
-    if (isCheckingUpdates) {
-      return
-    }
-    checkingFromMenuRef.current = true
-    setCheckPending(true)
-    void window.api.updater
-      .check()
-      .catch((error: unknown) => {
-        checkingFromMenuRef.current = false
-        toast.error(error instanceof Error ? error.message : String(error))
-      })
-      .finally(() => setCheckPending(false))
-  }
 
   const settingsLabel = t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')
   const label = t('appRail.account', 'Account')
@@ -184,8 +149,6 @@ export function AppRailAccountMenu({
           setMenuOpen(open)
           if (open) {
             viewAtOpenRef.current = useAppStore.getState().activeView
-          } else {
-            checkingFromMenuRef.current = false
           }
         }}
       >
@@ -293,32 +256,6 @@ export function AppRailAccountMenu({
           <DropdownMenuItem onSelect={() => setEnvironmentOpen(true)}>
             <TriangleAlert className="size-3.5 text-status-warning-text" />
             {t('agentEnvironment.open', 'Environment check')}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            disabled={isCheckingUpdates}
-            onSelect={(event) => {
-              event.preventDefault()
-              handleCheckForUpdates()
-            }}
-          >
-            <RefreshCw className={isCheckingUpdates ? 'size-3.5 animate-spin' : 'size-3.5'} />
-            <span className="flex-1 truncate">
-              {isCheckingUpdates
-                ? t('appRail.updates.checking', '正在检查更新…')
-                : t('appRail.updates.check', '检查更新')}
-            </span>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => {
-              setMenuOpen(false)
-              useAppStore.getState().setAgentCliUpdateCenterOpen(true)
-            }}
-          >
-            <Download className="size-3.5" />
-            <span className="flex-1 truncate">
-              {t('appRail.updates.cliCenter', 'CLI 版本与更新')}
-            </span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {help.items}

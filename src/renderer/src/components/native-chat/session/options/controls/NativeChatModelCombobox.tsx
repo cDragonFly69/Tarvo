@@ -192,7 +192,10 @@ export function NativeChatModelCombobox({
         }
         label={label}
         subtitle={brandBrowser ? subtitle : undefined}
-        description={description ?? (source && label !== choice.value ? choice.value : undefined)}
+        description={
+          description ??
+          (label !== choice.value && (source || Boolean(brandBrowser)) ? choice.value : undefined)
+        }
       />
     )
   }

@@ -52,6 +52,11 @@ it('retains the difference between configured, unsupported and unreported model 
   })
 
   const { models } = parseCcSwitchSettings('claude', settings)
+  expect(models.map((model) => model.id)).toEqual([
+    'configured-effort',
+    'unsupported-effort',
+    'unknown-effort'
+  ])
   expect(models.find((model) => model.id === 'configured-effort')).toMatchObject({
     reasoningLevels: ['low', 'high', 'max'],
     reasoningConfigured: true

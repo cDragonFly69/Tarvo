@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button'
 
 export function NativeChatActionButton({
   primary = false,
+  compact = false,
   label,
   children,
   href,
@@ -9,6 +10,7 @@ export function NativeChatActionButton({
   onClick
 }: {
   primary?: boolean
+  compact?: boolean
   label?: string
   children?: React.ReactNode
   href?: string
@@ -16,12 +18,13 @@ export function NativeChatActionButton({
   onClick: () => void
 }): React.JSX.Element {
   const content = children ?? label
+  const useLargePrimary = primary && !compact
   return (
     <Button
       type={href ? undefined : 'button'}
       variant={primary ? 'default' : 'outline'}
-      size={primary ? 'lg' : 'xs'}
-      className={primary ? 'h-auto min-h-10 max-w-full whitespace-normal' : undefined}
+      size={useLargePrimary ? 'lg' : 'xs'}
+      className={useLargePrimary ? 'h-auto min-h-10 max-w-full whitespace-normal' : undefined}
       asChild={Boolean(href)}
       disabled={disabled}
       onClick={(event) => {

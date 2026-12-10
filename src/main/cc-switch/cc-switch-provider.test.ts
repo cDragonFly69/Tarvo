@@ -244,7 +244,12 @@ test('official logins stay selectable without becoming API credentials and custo
       const official = officials[0]!
       expect(official.name).toBe(app === 'claude' ? 'Claude Official' : 'OpenAI Official')
       expect(official.unavailableReason).toBeUndefined()
-      expect(official.models.length).toBeGreaterThan(0)
+      if (app === 'codex') {
+        expect(official.models.length).toBeGreaterThan(0)
+      } else {
+        // Official Claude omits unversioned CLI aliases so the picker lists concrete versioned models.
+        expect(official.models).toEqual([])
+      }
       expect(official.models.some((model) => model.configured)).toBe(false)
       const request = { app, providerId: official.id, model: app === 'claude' ? 'opus' : 'gpt-5.5' }
       const resolved = resolveCcSwitchCliProvider(request, path)

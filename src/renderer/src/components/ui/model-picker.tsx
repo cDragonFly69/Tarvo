@@ -154,7 +154,12 @@ export function ModelPickerItem({
       <CommandItem {...props} selection="model-brand" aria-current={current || undefined}>
         <div className="flex w-full min-w-0 items-center gap-3">
           {icon ? <span className="grid size-7 shrink-0 place-items-center">{icon}</span> : null}
-          <span className="flex min-w-0 shrink-0 flex-col gap-0.5 sm:max-w-36">
+          <span
+            className={cn(
+              'flex min-w-0 flex-col gap-0.5',
+              description ? 'shrink-0 sm:max-w-44' : 'flex-1'
+            )}
+          >
             <span
               className="truncate text-sm leading-5 font-semibold tracking-tight"
               translate="no"

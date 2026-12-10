@@ -84,7 +84,8 @@ function modelsFrom(
   configured: unknown[]
 ): CcSwitchModel[] {
   const models = new Map<string, CcSwitchModel>()
-  for (const model of app === 'gemini'
+  // Claude's launch catalog only has unversioned CLI aliases (opus/sonnet/haiku/fable); seeding them would hide concrete official/provider models.
+  for (const model of app === 'gemini' || app === 'claude'
     ? []
     : (getAgentSessionOptionLaunchCatalog(app)?.models ?? [])) {
     const effort = model.options.find((option) => option.id === 'effort')
