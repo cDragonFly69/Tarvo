@@ -1,6 +1,7 @@
 import type * as pty from 'node-pty'
 import { PhysicalExitTracker } from '../../../shared/process-observation/physical-exit-tracker'
 import { killWithDescendantSweep } from '../../pty/process-retirement/pty-descendant-termination'
+import type { DescendantTreeVerdict } from '../../pty/process-retirement/pty-descendant-exit-verification'
 import { terminateShutdownDescendants } from '../../daemon/sessions/terminal-descendant-shutdown'
 import {
   forceKillPosixPtyProcessGroups,
@@ -32,6 +33,18 @@ import {
 export const LOCAL_PTY_PHYSICAL_EXIT_TIMEOUT_MS = 8_000
 export const LOCAL_PTY_GRACEFUL_FORCE_TIMEOUT_MS = 5_000
 export const LOCAL_PTY_FORCE_KILL_RETRY_MS = 250
+
+export class LocalPtyDescendantShutdownIncompleteError extends Error {
+  readonly code = 'LOCAL_PTY_DESCENDANT_SHUTDOWN_INCOMPLETE'
+
+  constructor(
+    id: string,
+    readonly verdict: Exclude<DescendantTreeVerdict, 'exited'>
+  ) {
+    super(`PTY "${id}" descendant shutdown is ${verdict}`)
+    this.name = 'LocalPtyDescendantShutdownIncompleteError'
+  }
+}
 
 export function createPtyPhysicalExit(id: string): void {
   ptyPhysicalExits.set(id, new PhysicalExitTracker())
@@ -206,8 +219,17 @@ async function shutdownTrackedPty(
     await killWithDescendantSweep(proc.pid, signalRoot, {
       ownsRoot: () => ptyProcesses.get(id) === proc,
       terminateOwnedTree: () => terminatePtyJob(proc),
-      terminateDescendants: (snapshot) =>
-        terminateShutdownDescendants(snapshot, ptyReportsChildExitStatus.get(id) === false),
+      terminateDescendants: (snapshot) => {
+        // An empty projection without a proven root is not proof of an empty process tree.
+        const verification =
+          snapshot.root || snapshot.descendants.length > 0
+            ? terminateShutdownDescendants(snapshot, ptyReportsChildExitStatus.get(id) === false)
+            : Promise.resolve<DescendantTreeVerdict>('unverifiable')
+        operation.descendantVerification = verification
+        // A graceful close may not await this; an immediate joiner still reads the original outcome.
+        void verification.catch(() => {})
+        return verification
+      },
       // Group SIGKILL must wait out the SIGTERM grace so agents can run exit hooks (Claude SessionEnd).
       awaitEscalation: () => operation.immediate
     })
@@ -217,41 +239,68 @@ async function shutdownTrackedPty(
   await waitForPtyPhysicalExit(id, physicalExit)
 }
 
+async function awaitLocalPtyShutdown(
+  id: string,
+  operation: PtyShutdownOperation,
+  immediate: boolean
+): Promise<void> {
+  await operation.promise
+  if (immediate && process.platform !== 'win32') {
+    // A root exit does not certify descendants when an existing operation supplied no verification.
+    const verification = operation.descendantVerification
+    const verdict = verification ? await verification : 'unverifiable'
+    if (verdict !== 'exited') {
+      throw new LocalPtyDescendantShutdownIncompleteError(id, verdict)
+    }
+  }
+}
+
+function forgetPtyShutdownWhenSettled(id: string, operation: PtyShutdownOperation): void {
+  const forget = (): void => {
+    if (ptyShutdownOperations.get(id) === operation) {
+      ptyShutdownOperations.delete(id)
+    }
+  }
+  void operation.promise.then(() => {
+    // A strict request after a graceful root exit can still join its pending proof.
+    if (operation.descendantVerification) {
+      void operation.descendantVerification.then(forget, forget)
+    } else {
+      forget()
+    }
+  }, forget)
+}
+
 export async function shutdownLocalPty(
   id: string,
   opts: { immediate?: boolean; keepHistory?: boolean }
 ): Promise<void> {
   cancelPendingLocalPtySpawns(id)
+  const proc = ptyProcesses.get(id)
   const pending = ptyShutdownOperations.get(id)
-  if (pending) {
-    if (opts.immediate === true) {
+  const immediate = opts.immediate === true
+  if (pending && (!proc || proc === pending.proc)) {
+    if (immediate) {
       pending.immediate = true
-      if (pending.rootSignalled && ptyProcesses.get(id) === pending.proc) {
+      if (pending.rootSignalled && proc === pending.proc) {
         requestTrackedPtyShutdown(id, pending.proc, true)
       }
     }
-    await pending.promise
-    return
+    return awaitLocalPtyShutdown(id, pending, immediate)
   }
-  const proc = ptyProcesses.get(id)
   if (!proc) {
     return
   }
   const entry: PtyShutdownOperation = {
     promise: Promise.resolve(),
-    immediate: opts.immediate === true,
+    immediate,
     rootSignalled: false,
     proc
   }
   entry.promise = shutdownTrackedPty(id, proc, entry)
   ptyShutdownOperations.set(id, entry)
-  try {
-    await entry.promise
-  } finally {
-    if (ptyShutdownOperations.get(id) === entry) {
-      ptyShutdownOperations.delete(id)
-    }
-  }
+  forgetPtyShutdownWhenSettled(id, entry)
+  return awaitLocalPtyShutdown(id, entry, immediate)
 }
 
 export function killOrphanedLocalPtys(currentGeneration: number): { id: string }[] {

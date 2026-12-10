@@ -4,11 +4,14 @@ import type { PhysicalExitTracker } from '../../../shared/process-observation/ph
 import type { PtyStartupIngress } from '../../../shared/terminal/pty/ingress/pty-startup-ingress'
 import type { IPtyProvider } from '../pty/provider-contract'
 import type { PtyDataEvent } from '../pty/events'
+import type { DescendantTreeVerdict } from '../../pty/process-retirement/pty-descendant-exit-verification'
 import { getSpawnedShellName, normalizeLocalCallerSessionId } from './local-pty-launch-context'
 import { mintPtySessionId } from '../../daemon/sessions/pty-session-id'
 
 export type PtyShutdownOperation = {
+  /** Root-handle completion; spawn waits here, not on the request's descendant verdict. */
   promise: Promise<void>
+  descendantVerification?: Promise<DescendantTreeVerdict>
   immediate: boolean
   rootSignalled: boolean
   proc: pty.IPty
