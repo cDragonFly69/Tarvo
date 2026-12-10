@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
+import { MAX_FILE_RANGE_READ_BYTES } from '../../../../../shared/file-content/file-range-read'
 import { readRuntimeFileContent } from './runtime-file-read-client'
 import {
+  readRuntimeFileBytes,
+  REMOTE_FILE_CHANGED_DURING_READ_MESSAGE
+} from './runtime-paged-file-read'
+import {
+  fsReadFile,
+  fsReadFileChunk,
+  fsStat,
   installRuntimeFileClientEnvironment,
   runtimeEnvironmentCall,
   type RuntimeRpcRequest
@@ -156,4 +164,36 @@ describe('remote reads larger than one RPC reply', () => {
       'Remote file read returned an invalid chunk'
     )
   })
+})
+
+it('rejects mixed local pages when size and mtime match but ctime has changed', async () => {
+  const filePath = '/workspace/fixture.bin'
+  const firstPage = Buffer.alloc(MAX_FILE_RANGE_READ_BYTES, 65)
+  const stat = { size: firstPage.length + 1, isDirectory: false, mtime: 10 }
+  const prefix = {
+    contentBase64: firstPage.toString('base64'),
+    bytesRead: firstPage.length,
+    eof: false
+  }
+  fsStat
+    .mockResolvedValueOnce({ ...stat, ctime: 20 })
+    .mockResolvedValueOnce({ ...stat, ctime: 20 })
+    .mockResolvedValueOnce({ ...stat, ctime: 30 })
+    .mockResolvedValueOnce({ ...stat, ctime: 31 })
+  fsReadFileChunk
+    .mockResolvedValueOnce(prefix)
+    .mockResolvedValueOnce({ contentBase64: 'QQ==', bytesRead: 1, eof: true })
+    .mockResolvedValueOnce(prefix)
+    .mockResolvedValueOnce({ contentBase64: 'Qg==', bytesRead: 1, eof: true })
+
+  const read = () => readRuntimeFileBytes({ target: { kind: 'local' }, filePath }, stat.size)
+  const stable = await read()
+  expect(
+    stable.kind === 'ok' && Buffer.from(stable.bytes).equals(Buffer.alloc(stat.size, 65))
+  ).toBe(true)
+  await expect(read()).rejects.toThrow(REMOTE_FILE_CHANGED_DURING_READ_MESSAGE)
+  expect(fsStat).toHaveBeenCalledTimes(4)
+  expect(fsReadFileChunk).toHaveBeenCalledTimes(4)
+  expect(fsReadFile).not.toHaveBeenCalled()
+  expect(runtimeEnvironmentCall).not.toHaveBeenCalled()
 })
