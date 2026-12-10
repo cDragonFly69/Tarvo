@@ -1,42 +1,18 @@
 import { LazyWorkerThreadHost } from './lazy-worker-thread-host'
-import type { WorkerThreadFactory } from './worker-thread-transport'
 import { UTILITY_WORKER_HOST_PAUSED } from '../utility-worker-host/utility-worker-host-protocol'
+import type {
+  OwnerFailures,
+  PendingCall,
+  WorkerThreadRequestOwner,
+  WorkerThreadRequestQueueOptions
+} from './worker-thread-request-queue-types'
+
+export type {
+  WorkerThreadRequestOwner,
+  WorkerThreadRequestQueueOptions
+} from './worker-thread-request-queue-types'
 
 /** Serialize worker calls; failures must never move their work onto the main thread. */
-
-export type WorkerThreadRequestQueueOptions<TRequest> = {
-  factory: WorkerThreadFactory
-  idleTeardownMs: number
-  /** Consecutive deaths after which the remaining queue is failed rather than respawned. */
-  maxConsecutiveDeaths: number
-  /** Omit for an unbounded queue. */
-  queueCap?: { maxQueuedCalls: number; describeFull: (request: TRequest) => string }
-  /** Progress messages restart the active call deadline without settling it. */
-  isProgress?: (message: { id: number }) => boolean
-  createUnavailableError: (message: string) => Error
-  describeTimeout: (timeoutMs: number) => string
-  describeExit: (code: number) => string
-  describeCrashLoop: (lastError: string) => string
-  /** Called only on the first spawn failure. */
-  onUnavailable: (error: unknown) => void
-  /** Refuse new work until the terminated worker exits; native calls can delay its exit. */
-  awaitRetirement?: boolean
-}
-
-export type WorkerThreadRequestOwner = { readonly signal: AbortSignal }
-
-type OwnerFailures = { consecutiveDeaths: number; refused: Error | null }
-
-type PendingCall<TRequest, TResponse> = {
-  request: TRequest
-  timeoutMs: number
-  resolve: (value: TResponse) => void
-  reject: (error: Error) => void
-  timer: NodeJS.Timeout | null
-  signal?: AbortSignal
-  owner?: WorkerThreadRequestOwner
-  cleanupAbort: () => void
-}
 
 export class WorkerThreadRequestQueue<
   TRequest extends { id: number },
@@ -48,6 +24,8 @@ export class WorkerThreadRequestQueue<
   private readonly ownerFailures = new WeakMap<WorkerThreadRequestOwner, OwnerFailures>()
   private nextId = 1
   private disposed = false
+  private retirementWait: Promise<void> | null = null
+  private retirementTimer: NodeJS.Timeout | null = null
   private readonly host: LazyWorkerThreadHost<TResponse>
 
   constructor(private readonly options: WorkerThreadRequestQueueOptions<TRequest>) {
@@ -122,6 +100,7 @@ export class WorkerThreadRequestQueue<
 
   dispose(): void {
     this.disposed = true
+    this.clearRetirementTimer()
     this.host.destroy()
     const pending = this.active ? [this.active, ...this.queue] : this.queue
     this.queue = []
@@ -153,9 +132,15 @@ export class WorkerThreadRequestQueue<
       }
     }
     if (this.queue.length === 0) {
+      this.clearRetirementTimer()
       this.host.scheduleIdleTeardown()
       return
     }
+    if (this.host.isRetiring) {
+      this.waitForRetirement(this.queue[0]!.timeoutMs)
+      return
+    }
+    this.clearRetirementTimer()
     const worker = this.host.ensure()
     if (!worker) {
       this.failQueuedAsUnavailable()
@@ -289,10 +274,51 @@ export class WorkerThreadRequestQueue<
     run()
   }
 
+  private waitForRetirement(timeoutMs: number): void {
+    if (!this.retirementTimer) {
+      this.retirementTimer = setTimeout(() => {
+        this.retirementTimer = null
+        if (!this.disposed && this.host.isRetiring && this.queue.length > 0) {
+          this.failQueuedAsUnavailable()
+        }
+      }, timeoutMs)
+      this.retirementTimer.unref?.()
+    }
+    if (this.retirementWait) {
+      return
+    }
+    const done = (failed: boolean): void => {
+      if (this.retirementWait === wait) {
+        this.retirementWait = null
+      }
+      this.clearRetirementTimer()
+      if (!this.disposed) {
+        if (failed && this.queue.length > 0) {
+          this.failQueuedAsUnavailable()
+        } else if (!failed) {
+          this.pump()
+        }
+      }
+    }
+    const wait = this.host.retired().then(
+      () => done(false),
+      () => done(true)
+    )
+    this.retirementWait = wait
+  }
+
+  private clearRetirementTimer(): void {
+    if (this.retirementTimer) {
+      clearTimeout(this.retirementTimer)
+      this.retirementTimer = null
+    }
+  }
+
   private afterSettle(): void {
     if (this.queue.length > 0) {
       this.pump()
     } else {
+      this.clearRetirementTimer()
       this.host.scheduleIdleTeardown()
     }
   }

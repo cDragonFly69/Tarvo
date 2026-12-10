@@ -146,7 +146,9 @@ export function NativeChatModelSources(props: {
       ? selectedCategory
       : defaultProviderSourceCategory(categories)
   const visibleClients = filterClientGroupsForCategory(clients, activeCategory)
-  const sourceError = [props.control.error, props.alternate.error].filter(Boolean).join('\n')
+  const sourceError = [
+    ...new Set([props.control.error, props.alternate.error].filter(Boolean))
+  ].join('\n')
   const triggerRefresh = () => {
     props.onRefresh()
     setRefreshing(true)
