@@ -59,7 +59,11 @@ describe('runAgentCliUpdate', () => {
       found = '/new/bin/claude'
     }
 
-    expect(await runAgentCliUpdate('claude', {})).toEqual({ ok: true })
+    expect(await runAgentCliUpdate('claude', {})).toMatchObject({
+      ok: true,
+      installedVersion: '2.0.0',
+      latestVersion: '2.0.0'
+    })
   })
 
   it('answers checks asked before and during an update with the updated version', async () => {
@@ -84,7 +88,7 @@ describe('runAgentCliUpdate', () => {
     const during = checkAgentCliUpdates({}, ['claude'])
     answerLookup()
 
-    expect(await run).toEqual({ ok: true })
+    expect(await run).toMatchObject({ ok: true, installedVersion: '2.0.0', latestVersion: '2.0.0' })
     expect(await before).toEqual([])
     expect(await during).toEqual([])
   })
@@ -97,6 +101,59 @@ describe('runAgentCliUpdate', () => {
     onDisk.set('/b/bin/opencode', '2.0.0')
     runProcess.mockResolvedValue({ code: 1, stdout: '', stderr: 'unsupported', timedOut: false })
 
-    expect(await runAgentCliUpdate('opencode', {})).toEqual({ ok: true })
+    expect(await runAgentCliUpdate('opencode', {})).toMatchObject({
+      ok: true,
+      installedVersion: '2.0.0',
+      latestVersion: '2.0.0'
+    })
+  })
+
+  it('reports success when a clean update advances the version even if the registry lags behind latest', async () => {
+    onDisk = new Map([['/bin/codex', '0.175.0']])
+    found = '/bin/codex'
+    latestAgentCliRelease.mockResolvedValue('0.177.0')
+    update = () => onDisk.set('/bin/codex', '0.176.0')
+
+    expect(await runAgentCliUpdate('codex', {})).toEqual({
+      ok: true,
+      installedVersion: '0.176.0',
+      latestVersion: '0.177.0',
+      registryBehindLatest: true
+    })
+  })
+
+  it('reports success when a clean updater confirms success even if the registry lags behind latest', async () => {
+    onDisk = new Map([['/bin/codex', '0.176.0']])
+    found = '/bin/codex'
+    latestAgentCliRelease.mockResolvedValue('0.177.0')
+    runProcess.mockResolvedValue({
+      code: 0,
+      stdout:
+        'Updating Codex via `npm install -g @openai/codex`...\n\nchanged 2 packages in 3s\n\n🎉 Update ran successfully! Please restart Codex.\n',
+      stderr: '',
+      timedOut: false
+    })
+
+    expect(await runAgentCliUpdate('codex', {})).toEqual({
+      ok: true,
+      installedVersion: '0.176.0',
+      latestVersion: '0.177.0',
+      registryBehindLatest: true,
+      restartRequired: true
+    })
+  })
+
+  it('still fails when a clean exit neither upgrades nor confirms success while behind latest', async () => {
+    onDisk = new Map([['/bin/codex', '0.175.0']])
+    found = '/bin/codex'
+    latestAgentCliRelease.mockResolvedValue('0.177.0')
+    runProcess.mockResolvedValue({
+      code: 0,
+      stdout: 'Run `brew upgrade codex` to update.\n',
+      stderr: '',
+      timedOut: false
+    })
+
+    expect(await runAgentCliUpdate('codex', {})).toMatchObject({ ok: false })
   })
 })

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertCircle, Download, Loader2 } from 'lucide-react'
+import { AlertCircle, CircleArrowUp, Loader2, RotateCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -13,8 +13,10 @@ export function AppRailUpdateCenterButton(): React.JSX.Element | null {
   const t = useTranslate()
   const [open, setOpen] = useState(false)
   const state = useAgentCliUpdateCenterState(open)
+  const needsRestart =
+    state.restartRequiredAgents.length > 0 || state.updateStatus.state === 'downloaded'
 
-  if (!open && state.totalUpdateCount === 0 && !state.busy && !state.failed) {
+  if (!open && state.totalUpdateCount === 0 && !state.busy && !state.failed && !needsRestart) {
     return null
   }
 
@@ -22,14 +24,18 @@ export function AppRailUpdateCenterButton(): React.JSX.Element | null {
     ? t('agentCliUpdate.statusUpdatingTooltip', 'Agent CLI updates are running')
     : state.failed
       ? t('agentCliUpdate.statusFailedTooltip', 'Open to see what went wrong')
-      : t('agentCliUpdate.statusTooltip', 'Newer agent CLI versions are out')
+      : needsRestart
+        ? t('agentCliUpdate.restartRequiredTitle', '需要重启以应用 CLI 更新')
+        : t('agentCliUpdate.statusTooltip', 'Newer agent CLI versions are out')
 
   const icon = state.busy ? (
-    <Loader2 className="size-5 animate-spin text-muted-foreground" aria-hidden />
+    <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-hidden />
   ) : state.failed ? (
-    <AlertCircle className="size-5 text-destructive" aria-hidden />
+    <AlertCircle className="size-4 text-destructive" aria-hidden />
+  ) : needsRestart ? (
+    <RotateCw className="size-4 text-primary" aria-hidden />
   ) : (
-    <Download className="size-5 text-primary" aria-hidden />
+    <CircleArrowUp className="size-4 text-primary" aria-hidden />
   )
 
   return (
@@ -40,17 +46,17 @@ export function AppRailUpdateCenterButton(): React.JSX.Element | null {
             <Button
               type="button"
               variant="app-rail"
-              size="icon-navigation"
+              size="icon-xs"
               aria-label={tooltip}
               data-app-rail-update-center=""
               data-update-count={state.totalUpdateCount}
-              className="relative"
+              className="relative rounded-lg"
             >
               {icon}
               {!state.busy && !state.failed && state.totalUpdateCount > 0 ? (
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute top-0.5 right-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-1 text-3xs leading-none font-semibold text-primary-foreground tabular-nums"
+                  className="pointer-events-none absolute -top-0.5 -right-0.5 flex h-3 min-w-3 items-center justify-center rounded-full bg-primary px-0.5 text-[9px] leading-none font-semibold text-primary-foreground tabular-nums"
                 >
                   {state.totalUpdateCount}
                 </span>
@@ -73,6 +79,7 @@ export function AppRailUpdateCenterButton(): React.JSX.Element | null {
           updateStatus={state.updateStatus}
           groups={state.groups}
           installed={state.installed}
+          restartRequiredAgents={state.restartRequiredAgents}
           checking={state.checking}
           lastCheckedAt={state.lastCheckedAt}
           onCheckNow={() => void state.handleCheckNow(true)}
@@ -80,6 +87,7 @@ export function AppRailUpdateCenterButton(): React.JSX.Element | null {
           onUpdateAll={state.handleUpdateAll}
           onDownloadAppUpdate={state.handleDownloadAppUpdate}
           onInstallAppUpdate={state.handleInstallAppUpdate}
+          onRestartApp={state.handleRestartApp}
           onOpenSettings={() => {
             setOpen(false)
             const store = useAppStore.getState()

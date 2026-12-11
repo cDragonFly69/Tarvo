@@ -25,6 +25,8 @@ export function AgentCliUpdateToast({
   onClose,
   onUpdate,
   onRetry,
+  restartRequired = false,
+  onRestart,
   onKeyDown
 }: {
   view: AgentCliUpdateToastView
@@ -45,6 +47,8 @@ export function AgentCliUpdateToast({
   onClose: () => void
   onUpdate: () => void
   onRetry: () => void
+  restartRequired?: boolean
+  onRestart?: () => void
   onKeyDown?: (event: React.KeyboardEvent) => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -134,8 +138,12 @@ export function AgentCliUpdateToast({
               <Button type="button" size="sm" onClick={onRetry}>
                 {t('agentCliUpdate.toastRetry', 'Retry {{failed}}', { failed })}
               </Button>
+            ) : view === 'done' && restartRequired && onRestart ? (
+              <Button type="button" size="sm" onClick={onRestart}>
+                {t('agentCliUpdate.restartNow', '立即重启')}
+              </Button>
             ) : null}
-            {view !== 'done' ? (
+            {view !== 'done' || restartRequired ? (
               <Button
                 type="button"
                 variant="ghost"

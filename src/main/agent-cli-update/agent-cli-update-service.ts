@@ -23,6 +23,7 @@ import { readModelsNeedingCliUpdate } from './agent-cli-model-requirements'
 import { agentCliUpdateDefinition, type AgentCliUpdatePlan } from './agent-cli-update-agents'
 import { checkThroughGate, updateThroughGate } from './agent-cli-update-gate'
 import { runAgentCliUpdater, type UpdaterRun } from './agent-cli-updater-process'
+import { evaluateAgentCliUpdateOutcome } from './agent-cli-update-outcome'
 import { runDirectAntigravityUpdate } from './agent-cli-antigravity-update'
 import {
   detectAgentCliInstallSource,
@@ -256,16 +257,19 @@ async function updateAgentCli(
     .filter(Boolean)
     .join('\n')
   const latest = after ? await latestRelease(agent, after) : null
-  // The version decides when readable: a failed run that leaves the CLI at the latest release is done
-  // (e.g. a wrapper around a desktop app's CLI), and a clean exit still behind it (e.g. Homebrew) is not.
-  const current =
-    after && latest
-      ? compareAppVersions(after, latest) >= 0
-      : result.code === 0 && result.stoppedBecause === null
-  if (current) {
+  const outcome = evaluateAgentCliUpdateOutcome({
+    before: version,
+    after,
+    latest,
+    code: result.code,
+    stoppedBecause: result.stoppedBecause,
+    output,
+    command
+  })
+  if (outcome.ok) {
     reportProgress(100, 'verifying')
   }
-  return current ? { ok: true } : { ok: false, output, command }
+  return outcome
 }
 
 /** Joins an update of `agent` already running on this host. */

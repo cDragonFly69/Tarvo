@@ -71,6 +71,7 @@ export function AgentCliUpdateStatusSegment(): React.JSX.Element {
           updateStatus={state.updateStatus}
           groups={state.groups}
           installed={state.installed}
+          restartRequiredAgents={state.restartRequiredAgents}
           checking={state.checking}
           lastCheckedAt={state.lastCheckedAt}
           onCheckNow={() => void state.handleCheckNow(true)}
@@ -78,6 +79,7 @@ export function AgentCliUpdateStatusSegment(): React.JSX.Element {
           onUpdateAll={state.handleUpdateAll}
           onDownloadAppUpdate={state.handleDownloadAppUpdate}
           onInstallAppUpdate={state.handleInstallAppUpdate}
+          onRestartApp={state.handleRestartApp}
           onOpenSettings={() => {
             setOpen(false)
             const store = useAppStore.getState()

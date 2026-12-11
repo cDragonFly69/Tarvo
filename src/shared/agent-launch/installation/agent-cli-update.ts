@@ -71,6 +71,12 @@ export type AgentCliUpdateCheckResult = {
 }
 
 export type AgentCliUpdateRunResult =
-  | { ok: true }
+  | {
+      ok: true
+      installedVersion?: string | null
+      latestVersion?: string | null
+      registryBehindLatest?: boolean
+      restartRequired?: boolean
+    }
   /** `command` is set once Tavro ran one; absent when nothing ran or the host predates it. */
   | { ok: false; output: string; command?: string }

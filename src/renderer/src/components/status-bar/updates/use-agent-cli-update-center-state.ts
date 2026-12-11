@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import { agentCliUpdateHostTarget } from '@/store/slices/runtime-host-updates/agent-cli-updates'
 import { useAgentCliUpdateGroups } from '@/components/agent-cli-update/use-agent-cli-update-groups'
+import type { AgentCliUpdateAgent } from '../../../../../shared/agent-launch/installation/agent-cli-update'
 import {
   agentCliUpdateBusy,
   agentCliUpdateStartable,
@@ -10,6 +11,7 @@ import {
 } from './AgentCliUpdateList'
 
 const LOCAL_TARGET = { kind: 'local' } as const
+const EMPTY_RESTART_AGENTS: readonly AgentCliUpdateAgent[] = []
 
 // A CLI the user updated in a terminal clears once its host is asked again.
 async function checkGroupsNow(
@@ -29,6 +31,9 @@ export function useAgentCliUpdateCenterState(open: boolean) {
   const groups = useAgentCliUpdateGroups()
   const updateStatus = useAppStore((s) => s.updateStatus)
   const localInstalled = useAppStore((s) => s.agentCliUpdates.get('')?.installed)
+  const restartRequiredAgents = useAppStore(
+    (s) => s.agentCliUpdates.get('')?.restartRequiredAgents ?? EMPTY_RESTART_AGENTS
+  )
   const [checking, setChecking] = useState(false)
   const [lastCheckedAt, setLastCheckedAt] = useState<number | null>(null)
   const [appVersion, setAppVersion] = useState<string | null>(null)
@@ -106,12 +111,17 @@ export function useAgentCliUpdateCenterState(open: boolean) {
     void window.api?.updater?.quitAndInstall?.()
   }
 
+  const handleRestartApp = (): void => {
+    void window.api?.app?.relaunch?.()
+  }
+
   return {
     appVersion,
     updateStatus,
     groups,
     rows,
     installed: localInstalled ?? [],
+    restartRequiredAgents,
     checking,
     lastCheckedAt,
     busy,
@@ -124,6 +134,7 @@ export function useAgentCliUpdateCenterState(open: boolean) {
     handleUpdateRow: runAgentCliUpdateRow,
     handleUpdateAll,
     handleDownloadAppUpdate,
-    handleInstallAppUpdate
+    handleInstallAppUpdate,
+    handleRestartApp
   }
 }

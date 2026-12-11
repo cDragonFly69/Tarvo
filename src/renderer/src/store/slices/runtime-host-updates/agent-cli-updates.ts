@@ -1,5 +1,4 @@
 import type { StateCreator } from 'zustand'
-import { toast } from 'sonner'
 import type { AppState } from '../../types'
 import { runtimeStatusSubscriptionsFor } from '../runtime-status/views/runtime-status-subscriptions'
 import {
@@ -17,6 +16,7 @@ import { PrioritySemaphore } from '../../../../../shared/concurrency/priority-se
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-subscribe'
 import { sameAgentCliInstalled, sameAgentCliUpdates } from './agent-cli-update-equality'
+import { notifyAgentCliUpdateResult } from './agent-cli-update-toast-feedback'
 
 // Above the host's ten-minute updater limit plus its waits before and after; a later answer still settles the row.
 const RUN_TIMEOUT_MS = 12 * 60_000
@@ -46,6 +46,7 @@ export type AgentCliUpdateHost = {
   updates: readonly AgentCliUpdate[]
   installed?: readonly AgentCliInventoryEntry[]
   runs: Partial<Record<AgentCliUpdateAgent, AgentCliUpdateRun>>
+  restartRequiredAgents?: readonly AgentCliUpdateAgent[]
 }
 
 /** '' is this computer; otherwise the paired server's environment id. */
@@ -131,7 +132,17 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
     writeHost(key, (host) => {
       const runs = { ...host.runs }
       delete runs[agent]
-      return { updates: host.updates.filter((update) => update.agent !== agent), runs }
+      const prevRestart = host.restartRequiredAgents ?? []
+      const restartRequiredAgents =
+        result.restartRequired && !prevRestart.includes(agent)
+          ? [...prevRestart, agent]
+          : prevRestart
+      return {
+        ...host,
+        updates: host.updates.filter((update) => update.agent !== agent),
+        runs,
+        ...(restartRequiredAgents.length > 0 ? { restartRequiredAgents } : {})
+      }
     })
     return null
   }
@@ -299,11 +310,7 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
       // Local calls ignore timeoutMs, so an updater that never exits would leave the row running for good.
       const result = await withTimeout(call, RUN_TIMEOUT_MS, timedOut).finally(release)
       const settled = settleRun(key, agent, result)
-      if (result.ok) {
-        toast.success(`${agent} CLI 更新成功`)
-      } else {
-        toast.error(`${agent} CLI 更新失败`)
-      }
+      notifyAgentCliUpdateResult(target, agent, result)
       if (result === timedOut && settled) {
         // A late answer still decides the row, unless a newer run has replaced it.
         void call.then((late) => {

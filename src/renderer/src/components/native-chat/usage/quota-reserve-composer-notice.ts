@@ -1,10 +1,11 @@
+import { createElement } from 'react'
 import { toast } from 'sonner'
 import type { Translate } from '@/i18n/use-translate'
 import type { NativeChatComposerNotice } from '@/components/native-chat/composer/controls/native-chat-composer-notice'
 import type { NativeChatUsageLimitAutoContinueState } from '@/components/native-chat/usage/native-chat-usage-limit-auto-continue-setting'
+import { QuotaReserveNoticeContent } from '@/components/native-chat/usage/QuotaReserveNoticeContent'
 import { formatResetsInCaption } from '@/components/status-bar/usage/usage-reset-caption'
 import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import { AGENT_SESSION_QUOTA_PROTECTION_COPY } from '../../../../../shared/agent-session/failures/agent-session-quota-protection-copy'
 import { formatUsageLimitResetClock } from '../../../../../shared/agent-session/failures/agent-session-usage-limit'
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
 
@@ -40,10 +41,15 @@ export function buildQuotaReserveComposerNotice(args: {
     onContinue,
     t
   } = args
-  const baseText = t(
-    'components.native-chat.failureWords.usageReserveReached',
-    AGENT_SESSION_QUOTA_PROTECTION_COPY.usageReserveReached,
-    { agent: formatAgentTypeLabel(agent) }
+  const agentLabel = formatAgentTypeLabel(agent)
+  const headline = t(
+    'components.native-chat.failureWords.usageReserveHeadline',
+    '{{agent}} 已触发额度保护（剩余 ≤ 1%）',
+    { agent: agentLabel }
+  )
+  const baseSubtext = t(
+    'components.native-chat.failureWords.usageReserveSubtext',
+    '额度恢复或切换账号后可继续'
   )
   const hasResetAt =
     reserveResetsAt !== undefined && Number.isFinite(reserveResetsAt) && reserveResetsAt > 0
@@ -54,19 +60,22 @@ export function buildQuotaReserveComposerNotice(args: {
   const autoOn =
     usageLimitAutoContinue?.kind === 'scheduled' || usageLimitAutoContinue?.kind === 'waiting'
   const autoOff = usageLimitAutoContinue?.kind === 'off'
-  const resetParts = [
-    countdownCaption,
-    resetClock
-      ? t('components.native-chat.usageLimit.resetsAt', 'Resets {{time}}', { time: resetClock })
-      : null
-  ].filter(Boolean)
-  const resetSuffix = resetParts.length > 0 ? ` (${resetParts.join(' · ')})` : ''
-  const autoOffSuffix = autoOff
-    ? ` · ${t(
+  const resetLabel =
+    countdownCaption && resetClock
+      ? `${countdownCaption} · ${resetClock}`
+      : (countdownCaption ??
+        (resetClock
+          ? t('components.native-chat.usageLimit.resetsAt', 'Resets {{time}}', { time: resetClock })
+          : null))
+  const subtext = autoOff
+    ? `${baseSubtext} · ${t(
         'components.native-chat.usageLimitActions.wontAutoContinueShort',
         'Will not auto-continue after reset'
       )}`
-    : ''
+    : baseSubtext
+  const fallbackText = resetLabel
+    ? `${headline} (${resetLabel}) ${subtext}`
+    : `${headline} ${subtext}`
   const canDisableAuto = Boolean(
     usageLimitAutoContinue &&
     autoOn &&
@@ -115,7 +124,12 @@ export function buildQuotaReserveComposerNotice(args: {
   return {
     key: 'quota-reserve-pause',
     kind: 'warning',
-    text: `${baseText}${resetSuffix}${autoOffSuffix}`,
+    text: fallbackText,
+    content: createElement(QuotaReserveNoticeContent, {
+      headline,
+      resetLabel,
+      subtext
+    }),
     ...(secondaryAction ? { secondaryAction } : {}),
     ...(canContinue
       ? {

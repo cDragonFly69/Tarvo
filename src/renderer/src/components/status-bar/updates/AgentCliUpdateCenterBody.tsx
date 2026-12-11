@@ -6,7 +6,8 @@ import { cn } from '@/lib/class-names'
 import { agentCliProductName } from '@/components/agent-cli-update/agent-cli-product-name'
 import type {
   AgentCliInstallSource,
-  AgentCliInventoryEntry
+  AgentCliInventoryEntry,
+  AgentCliUpdateAgent
 } from '../../../../../shared/agent-launch/installation/agent-cli-update'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import {
@@ -50,6 +51,7 @@ export function AgentCliUpdateCenterBody(props: {
   updateStatus: UpdateStatus
   groups: readonly AgentCliUpdateGroup[]
   installed: readonly AgentCliInventoryEntry[]
+  restartRequiredAgents?: readonly AgentCliUpdateAgent[]
   checking: boolean
   lastCheckedAt: number | null
   onCheckNow: () => void
@@ -57,6 +59,7 @@ export function AgentCliUpdateCenterBody(props: {
   onUpdateAll: () => void
   onDownloadAppUpdate: () => void
   onInstallAppUpdate: () => void
+  onRestartApp?: () => void
   onOpenSettings: () => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -192,6 +195,26 @@ export function AgentCliUpdateCenterBody(props: {
             ) : null}
           </div>
         </section>
+
+        {props.restartRequiredAgents &&
+        props.restartRequiredAgents.length > 0 &&
+        props.onRestartApp ? (
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-muted/40 px-2.5 py-2">
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-xs font-medium text-foreground">
+                {t('agentCliUpdate.restartRequiredTitle', '需要重启以应用 CLI 更新')}
+              </div>
+              <div className="truncate text-2xs text-muted-foreground">
+                {props.restartRequiredAgents
+                  .map((agent) => agentCliProductName(agent, t, 'short'))
+                  .join(' · ')}
+              </div>
+            </div>
+            <Button type="button" variant="default" size="xs" onClick={props.onRestartApp}>
+              {t('agentCliUpdate.restartNow', '立即重启')}
+            </Button>
+          </div>
+        ) : null}
 
         {rows.length > 0 ? (
           <section className="space-y-1.5">

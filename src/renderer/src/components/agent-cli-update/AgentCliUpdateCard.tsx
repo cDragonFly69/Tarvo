@@ -25,6 +25,7 @@ import { openAgentCliUpdateFailure } from './agent-cli-update-failure-modal'
 import { useAgentCliUpdateGroups } from './use-agent-cli-update-groups'
 import { agentCliProductName } from './agent-cli-product-name'
 import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store/index'
 
 // Same pause as Tavro's "you're up to date" card before it leaves on its own.
 const DONE_HIDE_MS = 3000
@@ -37,6 +38,9 @@ type RunSession = { targets: readonly RunTarget[]; shownKeys: readonly string[] 
 export function AgentCliUpdateCard(): React.JSX.Element | null {
   const t = useTranslate()
   const groups = useAgentCliUpdateGroups()
+  const localRestartRequiredAgents = useAppStore(
+    (s) => s.agentCliUpdates.get('')?.restartRequiredAgents
+  )
   const prefersReducedMotion = usePrefersReducedMotion()
   const rows = useMemo(() => groups.flatMap((group) => group.rows), [groups])
   const offerKeys = useMemo(() => rows.flatMap((row) => agentCliUpdateOfferKey(row) ?? []), [rows])
@@ -129,14 +133,20 @@ export function AgentCliUpdateCard(): React.JSX.Element | null {
     []
   )
 
+  const restartRequired =
+    view === 'done' &&
+    targets.some(
+      (target) =>
+        target.hostKey === '' && (localRestartRequiredAgents?.includes(target.agent) ?? false)
+    )
   const sessionShownKeys = session?.shownKeys
   useEffect(() => {
-    if (view !== 'done' || !sessionShownKeys) {
+    if (view !== 'done' || !sessionShownKeys || restartRequired) {
       return
     }
     const timer = window.setTimeout(() => close(sessionShownKeys), DONE_HIDE_MS)
     return () => window.clearTimeout(timer)
-  }, [view, close, sessionShownKeys])
+  }, [view, close, sessionShownKeys, restartRequired])
 
   if (!visible) {
     return null
@@ -245,6 +255,8 @@ export function AgentCliUpdateCard(): React.JSX.Element | null {
         onClose={closeShown}
         onUpdate={startAll}
         onRetry={retryFailed}
+        restartRequired={restartRequired}
+        onRestart={restartRequired ? () => void window.api?.app?.relaunch?.() : undefined}
         onKeyDown={onKeyDown}
       />
     </div>
