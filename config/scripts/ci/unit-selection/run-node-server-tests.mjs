@@ -24,6 +24,8 @@ import {
   REQUIRED_TEST_INPUTS_ENV
 } from '../../node-server/qualification/node-server-test-paths.mjs'
 
+import { smokeTavrodRustRuntime } from '../../tavrod-distribution/prebuilds/tavrod-rust-runtime-smoke.mjs'
+
 const root = resolve(import.meta.dirname, '../../../..')
 const target = currentTarget()
 const artifact = process.argv.includes('--artifact')
@@ -61,6 +63,7 @@ function run(program, args) {
 }
 
 if (artifact) {
+  smokeTavrodRustRuntime(packageDir, target)
   const nonce = randomUUID()
   const result = runProcessSync({
     program: runtimePath,

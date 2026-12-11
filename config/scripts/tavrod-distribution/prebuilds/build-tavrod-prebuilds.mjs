@@ -9,7 +9,11 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import process from 'node:process'
 import { NODE_RUNTIME_PIN } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
-import { TAVROD_PROVIDER_EXEC_SLOT_FILE } from '../../../../src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts'
+import {
+  TAVROD_PROVIDER_EXEC_SLOT_FILE,
+  tavrodRustRuntimeFilename
+} from '../../../../src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts'
+import { buildRustRuntime } from '../../native-build/build-rust-runtime.mjs'
 import { buildProviderExec } from '../../native-build/posix/build-provider-exec.mjs'
 import {
   assertCompatSlotHost,
@@ -128,7 +132,7 @@ export function bindingGypForLibc(bindingGyp, libc) {
 }
 
 const GLIBC_SYMVER_GUARD =
-  '#if defined(__linux__)\n#  if defined(__x86_64__)\n#    define TAVRO_GLIBC_COMPAT_VERSION'
+  '#if defined(__linux__)\n#  if defined(__x86_64__)\n#    define ORCA_GLIBC_COMPAT_VERSION'
 
 // Guard GLIBC symbol pins: musl has no versioned GLIBC symbols and never defines __GLIBC__.
 export function ptySourceForLibc(ptySource, libc) {
@@ -261,6 +265,7 @@ async function build() {
   const providerExec = slotNeedsProviderExec(slot)
     ? [[TAVROD_PROVIDER_EXEC_SLOT_FILE, buildProviderExec({ target: slot })]]
     : []
+  const rustRuntime = buildRustRuntime({ root: ROOT, target: slot })
 
   buildJournalFileLock(
     join(buildDir, process.platform === 'win32' ? 'journal-file-lock.exe' : 'journal-file-lock')
@@ -275,7 +280,8 @@ async function build() {
       nodePtyDir: sourceDir
     }),
     ...compatAddons,
-    ...providerExec
+    ...providerExec,
+    [tavrodRustRuntimeFilename(slot), rustRuntime]
   ]) {
     if (!existsSync(source)) {
       throw new Error(`[tavrod-prebuilds] ${slot} needs ${relative}, but ${source} is missing`)

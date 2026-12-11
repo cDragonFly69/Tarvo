@@ -1,0 +1,41 @@
+Candidate: 28dafeccbe with local Tavrod Rust distribution changes.
+pnpm check:changed --base=HEAD: final code gate, 30 checks passed (36.3 s).
+git diff --check passed. Source patch applies cleanly in the primary checkout at ecdb2e69b (check only).
+macOS ARM64: prebuild smoke passed under pinned Node v24.22.3.
+macOS ARM64: staged Tavrod bin/tavro-rust executed journal-tool-output and workspace-search-paths.
+macOS ARM64: staged executable matched the prebuild manifest SHA-256
+31da9aed4bae9a39c7457d0685aba38bd6b8c7877ed9f2529391d6c669c63145.
+macOS ARM64: prebuild manifest without bin/tavro-rust correctly rejected.
+macOS ARM64: the full build and template were blocked by "Bundled file watcher readiness timed out"; the pre-change candidate has the same recorded failure.
+macOS ARM64: the packaged watcher child reported subscribe-started and subscribed, but did not deliver the create event; direct FSEvents also delivered no events in the temporary directory or home, while kqueue delivered the temporary-directory create in an isolated probe. Canonical TMPDIR did not change the bundle result. The bundled watcher backend was not changed.
+Linux ARM64 glibc 2.36: rustc 1.100.1 release binary executed journal-tool-output byte for byte.
+Linux ARM64 glibc 2.36: normal slot gate refused GLIBC_2.29, 2.30, 2.32, 2.33, 2.34 imports in the new binary; this is not a release artifact.
+Linux ARM64 release image (manylinux glibc 2.28): 4 bundled native binaries met the configured symbol floors; Rust workspace-search-paths and pinned Node v24.22.3 PTY smoke passed.
+Linux ARM64 glibc 2.28 full build: Rust Unicode search and packaged profile readiness passed. First artifact qualification exposed CLI migration creating .config during a dry-run. After the fix, the build and two qualifying distribution suites passed (13 tests).
+Linux ARM64 final standalone archive: tavro-server-linux-arm64.tar.gz, Tavrod 0.1.0+093b8e7b524b, Node 24.22.3.
+SHA-256: 92f16497316849c5915be64fb30a7bf648dd57dfc707929ec203cd2f7835a38e
+Final archive extracted and its packaged Rust returned the expected Unicode path. The packaged Node reported tavro_profile_state_ready at the expected version. CLI skills dry-run left a synthetic .orca profile intact and created neither .tavro nor .config.
+Linux ARM64 musl: native Alpine build with rustc 1.100.1 passed; staged binary returned the expected Unicode path via workspace-search-paths.
+Linux ARM64 musl: the pinned Alpine builder produced the Rust and PTY binaries after correcting the node-pty macro lookup. Its pinned Node fetch from unofficial-builds.nodejs.org failed with ECONNRESET, preventing full artifact qualification. A host curl request failed at the TLS handshake for the same file.
+Linux x64 glibc 2.17: signed glibc-static 2.17-326.el7_9.3 installed in the pinned manylinux2014 builder and libc.a was found.
+Linux x64 glibc 2.17: the emulated builder compiled the Rust runtime, objdump listed no DT_NEEDED libraries, and the artifact reported tavro-rust 0.1.0. Complete x64 Tavrod not qualified.
+Rust distribution server returned HTTP 200 for both pinned Windows MSVC host toolchains. No Windows binaries were executed.
+Windows slot validation accepted an ARM64 PE fixture and rejected an x64 PE fixture in the same ARM64 slot even with a matching SHA-256.
+Windows: native qualification has not run.
+Unified package: not produced.
+
+Continuation on the same candidate (28dafeccbe plus the recorded patch):
+The repository-pinned Node 24.22.3 ARM64 musl and x64 glibc 2.17 archives downloaded from the configured Node source without the proxy; both SHA-256 pins matched.
+Linux ARM64 musl: native Alpine CI image; four slot files staged, pinned Node PTY and packaged Unicode Rust path query passed, profile readiness returned artifact 0.1.0+7d11e929e7da. Artifact materializer and local-build compatibility passed (13 tests); builder verified a one-target desktop template (0.1.0+aa45f4b1ad9e).
+Linux ARM64 musl desktop template Rust SHA-256: b21b920090a997a47e15534d94447f495fb3a129544f9653263636243a68efc1.
+The standalone server packer intentionally supports only the two Linux glibc targets and rejects the musl target.
+Linux x64 glibc 2.17: getconf GNU_LIBC_VERSION returned glibc 2.17. The pinned Node printed v24.22.3, and the compatible Rust binary returned the sole expected path docs/Tavrod-Rust-Smoke-跨平台.md.
+macOS second probe: com.apple.fseventsd was running. The staged Parcel watcher returned {"fs-events":[],"kqueue":["create"]} for identical create probes.
+Windows runner access: the GitHub connector can read the repository, but the candidate is local. No Windows run was dispatched.
+Linux x64 glibc 2.28 (pinned manylinux image, emulated): 4 native binaries met glibc 2.28 / GLIBCXX_3.4.25; pinned Node PTY and bundled Rust search passed. The extracted standalone archive passed Unicode path search, packaged Node profile readiness and skill dry-run against a synthetic legacy profile.
+Linux x64 archive: tavro-server-linux-x64.tar.gz; Tavrod 0.1.0+699088d7f46a; SHA-256 ab8b3584b8322666c3adf3faeee43202d60c77b6e6dc0337480f047ffe000762.
+Linux x64 test environment: both node --version and CLI dry-run in independent clean homes created only .cache/rosetta. The standalone probe allowed that exact emulator directory, preserved the old .orca file, and checked no other profile writes. No production code was adapted for emulation. The targeted Vitest run exceeded the 60-second limit, so native CI test results are still missing.
+Linux x64 glibc 2.17: the full compat prebuild slot was rebuilt using build dependencies staged in the standard x64 image (the pinned pnpm executable needs glibc 2.18). All five native files passed the ABI check; slot manifest validation, pinned Node PTY spawn and packaged Rust Unicode search passed. Slot Rust SHA-256: 60f858a84f3cadd57b9c5b9028155c81a2d71031d3e99a197ab97ea8c287b749.
+Linux x64 musl: one layer of the pinned Node builder image was unavailable locally. The emulated build used the same Alpine 3.24.2 base and SHA-256 verified x64 musl Node v24.22.3. Packaged Rust Unicode search and packaged Node readiness passed. The independent dry-run probe preserved the synthetic legacy profile, allowing only the observed Rosetta cache. The single-slot desktop template passed verification, and the Rust file matched the template manifest: ef11a50962a8e617a7192adde5530a3b5e1d293b818054f09bc395b731358d12. Native CI remains outstanding.
+Isolated candidate rebased onto ecdb2e69b: pnpm check:changed --base=HEAD, Node 24.22.3 and pnpm 12.18.0, exit 1. Format, lint, all four type projects, import boundaries and unit tests passed. The four failing gates were main-sync-fs-ratchet, main-blocking-helper-ratchet, localization catalogs and localization extraction.
+Diagnostics pointed to the existing CLIProxyAPI credential sync, Rust workspace search/ripgrep callers and six stale appRail.updates/modelRoute.quotaMode catalog entries. The packaging diff did not modify the files named in these diagnostics. The earlier 30/30 result applied to the separate integrated checkout at 28dafeccb.

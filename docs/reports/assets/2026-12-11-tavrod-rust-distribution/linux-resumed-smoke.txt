@@ -1,0 +1,29 @@
+Linux x64 glibc 2.28 standalone artifact
+{"status":"ok","paths":["docs/Tavrod-Rust-Smoke-跨平台.md"],"totalCount":1,"parseablePathCount":2,"truncated":false}
+{"type":"tavro_profile_state_ready","nonce":"5da1fa45-7988-420c-9605-804db2cd5854","runtime":"node","runtimeVersion":"24.22.3","artifactVersion":"0.1.0+699088d7f46a","sqliteVersion":"3.54.1","revision":1}
+Archive passed no-write skill dry-run against a synthetic legacy profile.
+
+Linux x64 glibc 2.17 prebuild and runtime
+glibc 2.17
+v24.22.3
+{"status":"ok","paths":["docs/Tavrod-Rust-Smoke-跨平台.md"],"totalCount":1,"parseablePathCount":2,"truncated":false}
+[verify-linux-glibc-floor] OK — 5 bundled native binaries meet applicable glibc 2.17 (CentOS 7, libstdc++ GLIBCXX_3.4.19) requirements
+[tavrod-prebuilds] verified 1 slot(s): linux-x64-glibc217
+tavro-prebuild-smoke-ok node=v24.22.3 napi=10
+[linux-x64-glibc217] bundled tavro-rust verified workspace-search-paths
+
+Linux ARM64 musl prebuild and desktop template
+tavro-prebuild-smoke-ok node=v24.22.3 napi=10
+[linux-arm64-musl] bundled tavro-rust verified workspace-search-paths
+[linux-arm64-musl] bundled tavro-rust verified workspace-search-paths
+{"target":"linux-arm64-musl","type":"tavro_profile_state_ready","nonce":"8d778840-bfb5-42b3-b31d-47972df98821","runtime":"node","runtimeVersion":"24.22.3","artifactVersion":"0.1.0+7d11e929e7da","sqliteVersion":"3.54.1","revision":1}
+[verify-packaged-tavrod-template] OK — verified 1 Node targets
+[build-tavrod-template] ok — 1 targets
+
+Linux x64 musl desktop template (emulated, Alpine 3.24.2 with pinned Node)
+[linux-x64-musl] bundled tavro-rust verified workspace-search-paths
+{"target":"linux-x64-musl","type":"tavro_profile_state_ready","nonce":"3b7de48a-ee41-41e9-866e-617c8b490436","runtime":"node","runtimeVersion":"24.22.3","artifactVersion":"0.1.0+7f829f4d48ca","sqliteVersion":"3.54.1","revision":1}
+Musl CLI dry-run preserved the synthetic legacy profile; no product writes.
+[build-tavrod] ok — 0.1.0+003d6eae4d40, 18.81 MB, 11873 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
+[verify-packaged-tavrod-template] OK — verified 1 Node targets
+Manifest and file SHA-256 (targets/linux-x64-musl/bin/tavro-rust): ef11a50962a8e617a7192adde5530a3b5e1d293b818054f09bc395b731358d12

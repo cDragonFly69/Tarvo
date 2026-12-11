@@ -21,6 +21,11 @@ const RUST_TRIPLE_BY_TARGET = {
   'darwin-x64': 'x86_64-apple-darwin',
   'linux-arm64': 'aarch64-unknown-linux-gnu',
   'linux-x64': 'x86_64-unknown-linux-gnu',
+  'linux-arm64-glibc': 'aarch64-unknown-linux-gnu',
+  'linux-x64-glibc': 'x86_64-unknown-linux-gnu',
+  'linux-x64-glibc217': 'x86_64-unknown-linux-gnu',
+  'linux-arm64-musl': 'aarch64-unknown-linux-musl',
+  'linux-x64-musl': 'x86_64-unknown-linux-musl',
   'win32-arm64': 'aarch64-pc-windows-msvc',
   'win32-x64': 'x86_64-pc-windows-msvc'
 }
@@ -130,6 +135,16 @@ export function buildRustRuntime({
     args.push('--target', crossTriple)
   }
 
+  if (target === 'linux-x64-glibc217') {
+    const rustflags =
+      env.CARGO_ENCODED_RUSTFLAGS?.split('\x1f') ?? env.RUSTFLAGS?.split(/\s+/) ?? []
+    env.CARGO_ENCODED_RUSTFLAGS = [
+      ...rustflags.filter(Boolean),
+      '-C',
+      'target-feature=+crt-static'
+    ].join('\x1f')
+  }
+
   console.log(`[rust-runtime] building tavro-rust (${target})...`)
   const result = spawnSync(command, args, { cwd: crateRoot, env, stdio: 'inherit' })
   if (result.error) {
@@ -140,9 +155,10 @@ export function buildRustRuntime({
   }
 
   const binaryName = rustRuntimeBinaryName(platform)
+  const cargoTargetDir = resolve(crateRoot, env.CARGO_TARGET_DIR ?? 'target')
   const builtPath = crossTriple
-    ? join(crateRoot, 'target', crossTriple, 'release', binaryName)
-    : join(crateRoot, 'target', 'release', binaryName)
+    ? join(cargoTargetDir, crossTriple, 'release', binaryName)
+    : join(cargoTargetDir, 'release', binaryName)
   if (!existsSync(builtPath)) {
     throw new Error(`Expected built Rust binary at ${builtPath}`)
   }

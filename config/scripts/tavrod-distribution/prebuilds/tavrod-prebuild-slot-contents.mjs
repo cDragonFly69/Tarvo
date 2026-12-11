@@ -5,8 +5,14 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import {
   TAVROD_PROVIDER_EXEC_FILENAME,
-  TAVROD_PROVIDER_EXEC_SLOT_FILE
+  TAVROD_PROVIDER_EXEC_SLOT_FILE,
+  tavrodRustRuntimeFilename
 } from '../../../../src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts'
+import {
+  describePeMachine,
+  PE_MACHINE,
+  readPeMachine
+} from '../../native-build/windows/windows-pe-machine.cjs'
 
 const require = createRequire(import.meta.url)
 
@@ -29,11 +35,23 @@ export const COMPAT_SLOT_ADDONS = Object.freeze({
 })
 
 // Find native files missing compat replacements: base-target binaries require newer glibc/libstdc++ than the compat host.
-export function findCompatAddonGaps(targetFilenames, compatSources) {
+export function findCompatAddonGaps(targetFilenames, compatSources, compat) {
+  const executables = tavrodSlotExecutables(compat)
   return targetFilenames.filter(
     (file) =>
-      (file.endsWith('.node') || file === TAVROD_PROVIDER_EXEC_FILENAME) && !compatSources.has(file)
+      (file.endsWith('.node') || Object.hasOwn(executables, file)) && !compatSources.has(file)
   )
+}
+
+/** Maps shipped executables to files in the platform's own prebuild slot. */
+export function tavrodSlotExecutables(slot) {
+  const rust = tavrodRustRuntimeFilename(slot)
+  return {
+    [rust]: rust,
+    ...(slotNeedsProviderExec(slot)
+      ? { [TAVROD_PROVIDER_EXEC_FILENAME]: TAVROD_PROVIDER_EXEC_SLOT_FILE }
+      : {})
+  }
 }
 
 /** Every POSIX slot carries the provider exec helper its server launches agent CLIs through. */
@@ -210,7 +228,7 @@ export function findSlotProblems(manifest, prebuildsDir, requiredSlots) {
     }
     const required = [
       ...(isCompatSlot(slot) ? Object.keys(COMPAT_SLOT_ADDONS) : []),
-      ...(slotNeedsProviderExec(slot) ? [TAVROD_PROVIDER_EXEC_SLOT_FILE] : [])
+      ...Object.values(tavrodSlotExecutables(slot))
     ]
     for (const file of required) {
       if (!Object.hasOwn(entry.files ?? {}, file)) {
@@ -223,6 +241,13 @@ export function findSlotProblems(manifest, prebuildsDir, requiredSlots) {
         problems.push(`${slot}/${file}: missing`)
       } else if (sha256Of(path) !== expected) {
         problems.push(`${slot}/${file}: sha256 does not match the manifest`)
+      } else if (slot.startsWith('win32-') && file === tavrodRustRuntimeFilename(slot)) {
+        const machine = readPeMachine(path)
+        if (machine !== PE_MACHINE[slot.slice('win32-'.length)]) {
+          problems.push(
+            `${slot}/${file}: expected target PE architecture, got ${describePeMachine(machine)}`
+          )
+        }
       }
     }
   }
