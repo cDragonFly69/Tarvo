@@ -2,10 +2,16 @@ import { ipcMain } from 'electron'
 import {
   buildDocPreviewUrl,
   DOC_PREVIEW_AUTHORIZE_DIRECTORY_CHANNEL,
+  DOC_PREVIEW_CONVERT_OFFICE_TO_PDF_CHANNEL,
+  DOC_PREVIEW_HAS_OFFICE_PDF_CONVERTER_CHANNEL,
   DOC_PREVIEW_LINK_CLICK_CHANNEL,
   DOC_PREVIEW_MINT_GRANT_CHANNEL,
   DOC_PREVIEW_REVOKE_GRANT_CHANNEL
 } from '../../shared/document-preview/doc-preview-scheme'
+import {
+  convertOfficeFileToPdf,
+  hasOfficePdfConverter
+} from '../browser/document-preview/office-pdf-converter'
 import { browserManager } from '../browser/guest-lifecycle/manager/browser-manager'
 import { reportDocPreviewLinkClick } from '../browser/document-preview/doc-preview-guest-policy'
 import {
@@ -78,6 +84,20 @@ export function registerDocPreviewGrantHandlers(): void {
   ipcMain.handle(DOC_PREVIEW_REVOKE_GRANT_CHANNEL, (event, grantId: string): boolean =>
     isTrustedBrowserRenderer(event.sender) ? revokeDocPreviewGrant(grantId) : false
   )
+
+  ipcMain.handle(DOC_PREVIEW_HAS_OFFICE_PDF_CONVERTER_CHANNEL, (event): Promise<boolean> =>
+    isTrustedBrowserRenderer(event.sender) ? hasOfficePdfConverter() : Promise.resolve(false)
+  )
+
+  ipcMain.handle(DOC_PREVIEW_CONVERT_OFFICE_TO_PDF_CHANNEL, (event, filePath: string) => {
+    if (!isTrustedBrowserRenderer(event.sender)) {
+      throw new Error('Untrusted office preview conversion request')
+    }
+    if (typeof filePath !== 'string' || !filePath.trim()) {
+      throw new Error('Invalid office preview file path')
+    }
+    return convertOfficeFileToPdf(filePath)
+  })
 
   ipcMain.handle(
     DOC_PREVIEW_AUTHORIZE_DIRECTORY_CHANNEL,

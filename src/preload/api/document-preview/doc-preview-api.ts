@@ -21,11 +21,17 @@ export type DocPreviewGrantRequest = {
   browserPageId: string
 }
 
+export type OfficePdfConvertResult =
+  | { ok: true; base64: string }
+  | { ok: false; reason: 'no-converter' | 'unsupported' | 'too-large' | 'failed'; message: string }
+
 export type DocPreviewApi = {
   docPreview: {
     mintGrant: (request: DocPreviewGrantRequest) => Promise<{ grantId: string; url: string }>
     revokeGrant: (grantId: string) => Promise<boolean>
     authorizeDirectory: (grantId: string, relativePath: string) => Promise<boolean>
+    hasOfficePdfConverter: () => Promise<boolean>
+    convertOfficeToPdf: (filePath: string) => Promise<OfficePdfConvertResult>
     onExternalLink: (callback: (payload: DocPreviewExternalLink) => void) => () => void
     onLoadFailure: (callback: (payload: DocPreviewFailure) => void) => () => void
   }

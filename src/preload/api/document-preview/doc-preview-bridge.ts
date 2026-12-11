@@ -3,12 +3,14 @@ import {
   DOC_PREVIEW_EXTERNAL_LINK_CHANNEL,
   DOC_PREVIEW_LOAD_FAILURE_CHANNEL,
   DOC_PREVIEW_AUTHORIZE_DIRECTORY_CHANNEL,
+  DOC_PREVIEW_CONVERT_OFFICE_TO_PDF_CHANNEL,
+  DOC_PREVIEW_HAS_OFFICE_PDF_CONVERTER_CHANNEL,
   DOC_PREVIEW_MINT_GRANT_CHANNEL,
   DOC_PREVIEW_REVOKE_GRANT_CHANNEL,
   type DocPreviewFailure,
   type DocPreviewExternalLink
 } from '../../../shared/document-preview/doc-preview-scheme'
-import type { DocPreviewGrantRequest } from './doc-preview-api'
+import type { DocPreviewGrantRequest, OfficePdfConvertResult } from './doc-preview-api'
 import type { PreloadApi } from '../../api-types'
 
 export const docPreviewApi = {
@@ -18,6 +20,10 @@ export const docPreviewApi = {
     ipcRenderer.invoke(DOC_PREVIEW_REVOKE_GRANT_CHANNEL, grantId),
   authorizeDirectory: (grantId: string, relativePath: string): Promise<boolean> =>
     ipcRenderer.invoke(DOC_PREVIEW_AUTHORIZE_DIRECTORY_CHANNEL, grantId, relativePath),
+  hasOfficePdfConverter: (): Promise<boolean> =>
+    ipcRenderer.invoke(DOC_PREVIEW_HAS_OFFICE_PDF_CONVERTER_CHANNEL),
+  convertOfficeToPdf: (filePath: string): Promise<OfficePdfConvertResult> =>
+    ipcRenderer.invoke(DOC_PREVIEW_CONVERT_OFFICE_TO_PDF_CHANNEL, filePath),
   onExternalLink: (callback: (payload: DocPreviewExternalLink) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, payload: DocPreviewExternalLink): void =>
       callback(payload)
