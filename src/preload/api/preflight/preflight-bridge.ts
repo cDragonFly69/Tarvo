@@ -4,6 +4,14 @@ import type { PreloadApi } from '../../api-types'
 import type { ZCodeInteractiveCapability } from '../../../shared/agent-launch/installation/zcode-missing-tui'
 
 export const preflightApi = {
+  signInGitHub: (): Promise<'connected' | 'failed' | 'cancelled'> =>
+    ipcRenderer.invoke('preflight:signInGitHub'),
+  cancelGitHubLogin: (): Promise<void> => ipcRenderer.invoke('preflight:cancelGitHubLogin'),
+  onGitHubLoginCode: (callback: (code: string) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, code: string): void => callback(code)
+    ipcRenderer.on('preflight:githubLoginCode', listener)
+    return () => ipcRenderer.removeListener('preflight:githubLoginCode', listener)
+  },
   check: (args?: {
     force?: boolean
     wakeWslDistro?: boolean

@@ -43,6 +43,9 @@ export type PreflightRuntimeContext = {
 }
 
 export type PreflightApi = {
+  signInGitHub?: () => Promise<'connected' | 'failed' | 'cancelled'>
+  cancelGitHubLogin?: () => Promise<void>
+  onGitHubLoginCode?: (callback: (code: string) => void) => () => void
   check: (
     args?: PreflightRuntimeContext & { force?: boolean; wakeWslDistro?: boolean }
   ) => Promise<PreflightStatus>

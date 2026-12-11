@@ -13,6 +13,7 @@ import {
 import { useProviderAccountScope } from '../../provider-accounts/use-provider-host-scope'
 import { ProviderHostScopeControl } from '../../provider-accounts/ProviderHostScopeControl'
 import { usePreflightCardStatuses } from './source-control-preflight-card-status'
+import { GitHubCliSignIn } from './GitHubCliSignIn'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
@@ -146,6 +147,7 @@ export function GitHubIntegrationCard(): React.JSX.Element {
             </>
           ) : (
             <>
+              <GitHubCliSignIn onConnected={refresh} />
               <p className="text-xs text-muted-foreground">
                 {t(
                   'auto.components.settings.cli.source.control.integration.cards.2e44dda68a',
