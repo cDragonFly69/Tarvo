@@ -14,7 +14,7 @@ import {
   RipgrepLaunchFailureError,
   RipgrepUnavailableError
 } from '../../../../shared/ripgrep/ripgrep-process-availability'
-import { spawnBundledRipgrep } from '../../../ripgrep/bundled-ripgrep-spawn'
+import { prepareBundledRipgrepSpawn } from '../../../ripgrep/bundled-ripgrep-spawn'
 import { resolveRustRuntimePath } from '../../../rust-runtime/rust-runtime-path'
 import {
   MAX_RESPONSE_BYTES,
@@ -26,20 +26,28 @@ import {
   type RustWorkspacePathSearchResult
 } from './rust-workspace-path-search-protocol'
 
-export function runWslPipedRustPathSearch(
+export async function runWslPipedRustPathSearch(
   params: RustWorkspacePathSearchParams
 ): Promise<RustWorkspacePathSearchResult> {
+  const spawnRipgrep = await prepareBundledRipgrepSpawn(
+    {
+      cwd: params.authorizedRootPath,
+      wslDistro: params.wslDistro,
+      wslDistroForOutput: params.wslDistroForOutput,
+      stdio: ['ignore', 'pipe', 'pipe']
+    },
+    params.signal,
+    fileListingCancellationError
+  )
+  if (params.signal?.aborted) {
+    throw fileListingCancellationError(params.signal)
+  }
   return new Promise((resolve, reject) => {
     const executable = params.executable ?? resolveRustRuntimePath()
     const timeoutMs = params.timeoutMs ?? SEARCH_TIMEOUT_MS
     let rgChild: ChildProcess
     try {
-      rgChild = spawnBundledRipgrep(params.rgArgs, {
-        cwd: params.authorizedRootPath,
-        wslDistro: params.wslDistro,
-        wslDistroForOutput: params.wslDistroForOutput,
-        stdio: ['ignore', 'pipe', 'pipe']
-      })
+      rgChild = spawnRipgrep(params.rgArgs)
     } catch (error) {
       void classifySynchronousRipgrepSpawnFailure(error, params.authorizedRootPath).then(
         reject,

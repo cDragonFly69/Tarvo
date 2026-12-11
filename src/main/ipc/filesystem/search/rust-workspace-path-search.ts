@@ -2,7 +2,7 @@ import { spawnProcess } from '@tavro/process-host'
 import type { ChildProcessByStdio } from 'node:child_process'
 import type { Readable, Writable } from 'node:stream'
 import { fileListingCancellationError } from '../../../../shared/file-listing/file-listing-cancellation'
-import { bundledRipgrepCommand } from '../../../ripgrep/bundled-ripgrep-path'
+import { bundledRipgrepCommandAsync } from '../../../ripgrep/bundled-ripgrep-path'
 import { resolveRustRuntimePath } from '../../../rust-runtime/rust-runtime-path'
 import {
   HOST_SAFETY_TIMEOUT_MS,
@@ -33,12 +33,20 @@ export function runRustWorkspacePathSearch(
   return runLocalRustPathSearch(params)
 }
 
-function runLocalRustPathSearch(
+async function runLocalRustPathSearch(
   params: RustWorkspacePathSearchParams
 ): Promise<RustWorkspacePathSearchResult> {
+  const rgProgram =
+    params.rgProgram ??
+    (await bundledRipgrepCommandAsync({
+      signal: params.signal,
+      onAbort: fileListingCancellationError
+    }))
+  if (params.signal?.aborted) {
+    throw fileListingCancellationError(params.signal)
+  }
   return new Promise((resolve, reject) => {
     const executable = params.executable ?? resolveRustRuntimePath()
-    const rgProgram = params.rgProgram ?? bundledRipgrepCommand({ wsl: false })
     const timeoutMs = params.timeoutMs ?? SEARCH_TIMEOUT_MS
     let child: ChildProcessByStdio<Writable, Readable, Readable>
     try {

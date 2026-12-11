@@ -558,10 +558,7 @@
     "addProvider": "添加提供商或登录账号",
     "addProviderShort": "添加",
     "addProviderOrAccount": "添加提供商或登录账号",
-    "quotaModeWindowsToggle": "5h / 7d 双环 · 切换",
-    "quotaModeModelsToggle": "分模型 5h/7d · 切换",
     "quotaModeWindowsShort": "5h / 7d",
-    "quotaModeModelsShort": "分模型 5h/7d",
     "quotaFamilyGemini": "Gemini",
     "quotaFamilyClaude": "Claude"
   },

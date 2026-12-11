@@ -572,10 +572,7 @@
     "failureGeneric": "额度刷新失败，点击重试",
     "quotaRingAction": "查看或固定额度面板",
     "recommendedSwitch": "建议切换",
-    "quotaModeWindowsToggle": "5h / 7d rings · Switch",
-    "quotaModeModelsToggle": "Per-model 5h/7d · Switch",
     "quotaModeWindowsShort": "5h / 7d",
-    "quotaModeModelsShort": "Per-model 5h/7d",
     "quotaFamilyGemini": "Gemini",
     "quotaFamilyClaude": "Claude"
   },
@@ -32509,9 +32506,6 @@
       "show": "Show Tavro Pet"
     },
     "updates": {
-      "checking": "正在检查更新…",
-      "check": "检查更新",
-      "cliCenter": "CLI 版本与更新",
       "installingTitle": "正在安装更新并重启…",
       "downloadingTitle": "正在下载 v{{version}} ({{percent}}%)",
       "readyHint": "点击立即安装并重启 Tavro",

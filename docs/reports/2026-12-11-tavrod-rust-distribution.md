@@ -24,7 +24,9 @@ Linux x64 glibc 2.17 的兼容槽已在发布兼容镜像中通过检查：5 个
 
 ## 没做完什么
 
-Windows x64 和 ARM64 仍需要原生 runner。本机是 macOS ARM64，没有 Windows VM。GitHub 连接器能访问仓库；本地 GitHub CLI 未登录，分发改动留在隔离候选，远端没有这份候选可供工作流验收。
+Windows x64 和 ARM64 仍需要原生 runner。本机是 macOS ARM64，没有 Windows VM。
+
+隔离候选已修复四项门禁：CLIProxyAPI 二进制探测和 Rust 本机／WSL 路径搜索改用异步文件读取，同时移除六个无引用的翻译键。专项测试 6/6，整仓门禁 40/40。远端原生验收尚未启动：GitHub CLI 未登录，当前可用连接器没有工作流触发入口。
 
 macOS 暂存目录的 Rust 文件可运行。完整 Tavrod 构建和单平台模板均在文件监听器就绪检查超时；接入前的同一候选也有这个失败记录。复测时系统的 `fseventsd` 处于运行状态，同一个成品模块使用 FSEvents 仍未收到新建文件事件，改用 kqueue 的独立探针收到事件。
 

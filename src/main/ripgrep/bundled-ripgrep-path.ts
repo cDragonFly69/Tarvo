@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { access, realpath } from 'node:fs/promises'
 import { join } from 'node:path'
+import { abortSignalReason } from '../../shared/concurrency/abort-signal-reason'
+import { sharedPromiseSettlementWaiters } from '../../shared/concurrency/promise-settlement-waiters'
 import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { quotePosixShell } from '../../shared/shell/launch/shell-argument-quoting'
 import {
@@ -15,6 +18,7 @@ import {
 const PATH_RIPGREP_COMMAND = 'rg'
 
 const resolvedPaths = new Map<BundledRipgrepPlatform, string | null>()
+const resolvingPaths = new Map<BundledRipgrepPlatform, Promise<string | null>>()
 const contentKeys = new Map<BundledRipgrepPlatform, string | null>()
 
 function isPackagedApp(): boolean {
@@ -76,11 +80,44 @@ export function resolveBundledRipgrepPath(platform: BundledRipgrepPlatform): str
   return resolvedPaths.get(platform) ?? null
 }
 
-/** Use bundled host rg, or Linux rg for WSL; PATH fallback is dev/test only. */
-export function bundledRipgrepCommand(options: { wsl?: boolean } = {}): string {
-  const os = options.wsl ? 'linux' : process.platform
-  const platform = toBundledRipgrepPlatform(os, process.arch)
-  const resolved = platform ? resolveBundledRipgrepPath(platform) : null
+async function findBundledRipgrepPath(platform: BundledRipgrepPlatform): Promise<string | null> {
+  for (const candidate of candidatePaths(platform)) {
+    try {
+      await access(candidate)
+    } catch {
+      continue
+    }
+    return realpath(candidate).catch(() => candidate)
+  }
+  return null
+}
+
+function resolveBundledRipgrepPathAsync(platform: BundledRipgrepPlatform): Promise<string | null> {
+  if (resolvedPaths.has(platform)) {
+    return Promise.resolve(resolvedPaths.get(platform) ?? null)
+  }
+  const current = resolvingPaths.get(platform)
+  if (current) {
+    return current
+  }
+  const resolving = findBundledRipgrepPath(platform)
+    .then((found) => {
+      // A synchronous legacy caller can finish the same lookup while this one is pending.
+      if (!resolvedPaths.has(platform)) {
+        resolvedPaths.set(platform, found)
+      }
+      return resolvedPaths.get(platform) ?? null
+    })
+    .finally(() => resolvingPaths.delete(platform))
+  resolvingPaths.set(platform, resolving)
+  return resolving
+}
+
+function commandFromInstalledPath(
+  os: string,
+  platform: BundledRipgrepPlatform | null,
+  resolved: string | null
+): string {
   if (resolved) {
     return resolved
   }
@@ -89,6 +126,38 @@ export function bundledRipgrepCommand(options: { wsl?: boolean } = {}): string {
   }
   // Even unsupported/missing packaged builds must use an expected absolute path: bare rg lets Windows execute checkout-local rg.exe.
   return candidatePaths(platform ?? `${os}-${process.arch}`)[0] ?? PATH_RIPGREP_COMMAND
+}
+
+/** Use bundled host rg, or Linux rg for WSL; PATH fallback is dev/test only. */
+export function bundledRipgrepCommand(options: { wsl?: boolean } = {}): string {
+  const os = options.wsl ? 'linux' : process.platform
+  const platform = toBundledRipgrepPlatform(os, process.arch)
+  return commandFromInstalledPath(
+    os,
+    platform,
+    platform ? resolveBundledRipgrepPath(platform) : null
+  )
+}
+
+/** Renderer-facing searches must not synchronously probe the install or pnpm store on the main thread. */
+export async function bundledRipgrepCommandAsync(
+  options: { wsl?: boolean; signal?: AbortSignal; onAbort?: (signal: AbortSignal) => Error } = {}
+): Promise<string> {
+  const { signal, onAbort = abortSignalReason } = options
+  if (signal?.aborted) {
+    throw onAbort(signal)
+  }
+  const os = options.wsl ? 'linux' : process.platform
+  const platform = toBundledRipgrepPlatform(os, process.arch)
+  const pending = platform ? resolveBundledRipgrepPathAsync(platform) : Promise.resolve(null)
+  const resolved = signal
+    ? await sharedPromiseSettlementWaiters(pending).wait({
+        signal,
+        deferSettled: true,
+        createAbortError: () => onAbort(signal)
+      })
+    : await pending
+  return commandFromInstalledPath(os, platform, resolved)
 }
 
 /** Guest uname selects Linux rg architecture, which can differ from Windows Tavro; wslpath honors custom automount roots.

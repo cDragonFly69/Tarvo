@@ -1,5 +1,9 @@
 import { wslAwareSpawn } from '../git/command-runner/host-routing/wsl-aware-spawn'
-import { bundledRipgrepCommand, bundledRipgrepWslSpawnOptions } from './bundled-ripgrep-path'
+import {
+  bundledRipgrepCommand,
+  bundledRipgrepCommandAsync,
+  bundledRipgrepWslSpawnOptions
+} from './bundled-ripgrep-path'
 import { RIPGREP_MISSING_CWD_EXIT_CODE } from '../../shared/ripgrep/ripgrep-process-availability'
 
 type WslAwareSpawnOptions = Parameters<typeof wslAwareSpawn>[2]
@@ -20,8 +24,32 @@ export function spawnBundledRipgrep(
   args: string[],
   options: BundledRipgrepSpawnOptions
 ): ReturnType<typeof wslAwareSpawn> {
+  const command = bundledRipgrepCommand({ wsl: Boolean(options.wslDistroForOutput) })
+  return spawnResolvedBundledRipgrep(command, args, options)
+}
+
+export type PreparedBundledRipgrepSpawn = (args: string[]) => ReturnType<typeof wslAwareSpawn>
+
+/** Resolve the trusted install asynchronously, then spawn synchronously so callers can attach error/close listeners immediately. */
+export async function prepareBundledRipgrepSpawn(
+  options: BundledRipgrepSpawnOptions,
+  signal?: AbortSignal,
+  onAbort?: (signal: AbortSignal) => Error
+): Promise<PreparedBundledRipgrepSpawn> {
+  const command = await bundledRipgrepCommandAsync({
+    wsl: Boolean(options.wslDistroForOutput),
+    signal,
+    onAbort
+  })
+  return (args) => spawnResolvedBundledRipgrep(command, args, options)
+}
+
+function spawnResolvedBundledRipgrep(
+  command: string,
+  args: string[],
+  options: BundledRipgrepSpawnOptions
+): ReturnType<typeof wslAwareSpawn> {
   const { wslDistro, wslDistroForOutput, ...spawnOptions } = options
-  const command = bundledRipgrepCommand({ wsl: Boolean(wslDistroForOutput) })
   return wslAwareSpawn(command, args, {
     ...spawnOptions,
     ...(wslDistro ? { wslDistro } : {}),
