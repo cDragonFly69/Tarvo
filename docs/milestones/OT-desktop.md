@@ -1,5 +1,13 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+<a id="github-cli-rust-sign-in-20261211"></a>
+
+## 2026-12-11 GitHub CLI 登录入口（Rust）
+
+追溯 [R97](../requirements.md#r97-github-cli-rust-sign-in-20261211)。在设置的 GitHub 集成里启动官方 CLI 的设备授权、显示可复制设备码并跳转；Rust 管理进程及取消，Tavro 复用认证状态检查。桌面本机之外保留现有登录引导。
+
+代码已接入。macOS 上验证了 Rust 构建、官方 CLI 取码，以及隐藏桌面窗口的设备码、授权跳转和认证刷新。安装包验收另行记录。见[报告与复现脚本](../reports/2026-12-11-github-cli-rust-sign-in.md)。
+
 <a id="quota-ui-proposal-20261208"></a>
 
 ## 2026-12-08 额度界面交互设计预览

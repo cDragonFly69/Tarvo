@@ -682,6 +682,10 @@ CUA 已确认为 cua.ai 开源工具，采用官方 Cua Driver MCP；EgoLite 采
 
 本轮通过 Homebrew 安装 gh 2.105.0；议题页增加来源主机、安装入口、按 GitHub 站点生成的登录命令及详情，受影响的本机重试复用原 preflight 刷新 PATH 和认证状态。真实仓库读取仍需用户完成 gh 登录；不借用其他连接器凭据。实现与验证见[报告](reports/2026-11-29-github-cli-repair.md)及[完成记录](milestones/OT-desktop.md#github-cli-repair-20261129)。
 
+<a id="r97-github-cli-rust-sign-in-20261211"></a>
+
+2026-12-11 用户要求在 Tavro 内添加 GitHub CLI 登录入口，由 Rust 驱动官方设备授权。桌面本机的 GitHub 集成应在授权前显示可复制的设备码、打开 GitHub 授权页，并在成功后重新检查认证。凭据由官方 CLI 保存；远程主机和 WSL 保留原登录方式。见[阶段任务](milestones/OT-desktop.md#github-cli-rust-sign-in-20261211)。
+
 <a id="r97-code-command-readiness-20261129"></a>
 
 2026-11-29 用户进一步确认点击 Code 的侧栏／布局按钮会出现 `codeServer:command` 的扩展未就绪错误。所有依赖 Code 扩展的宿主按钮必须以实际连接和项目切换状态为准；未就绪时禁用，连接异常提供明确恢复，恢复后验证真实操作，保留未保存内容保护。实现与边界见[报告](reports/2026-11-29-code-command-readiness.md)。

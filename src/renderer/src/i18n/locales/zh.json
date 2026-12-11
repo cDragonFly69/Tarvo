@@ -1,4 +1,15 @@
 {
+  "githubCliLogin": {
+    "signIn": "登录 GitHub",
+    "waiting": "正在请求 GitHub 设备码…",
+    "enterCode": "在 GitHub 上输入以下设备码：",
+    "copy": "复制设备码",
+    "copied": "已复制",
+    "copyFailed": "复制失败",
+    "open": "打开 GitHub",
+    "cancel": "取消",
+    "failed": "GitHub CLI 登录未完成。请重试，或在终端运行下方命令。"
+  },
   "compactionAdvice": {
     "compact": "压缩",
     "notNow": "暂不",

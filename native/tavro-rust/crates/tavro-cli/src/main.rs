@@ -5,6 +5,7 @@ use std::{
     path::PathBuf,
 };
 use tavro_usage::{Projection, Provider};
+mod github_cli_login;
 mod mcp;
 mod memory_sources;
 mod rpc;
@@ -21,6 +22,11 @@ struct Arguments {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Start GitHub CLI device authorization. Closing stdin cancels the attempt.
+    GithubCliLogin {
+        #[arg(long)]
+        gh_executable: PathBuf,
+    },
     /// Read and merge Antigravity SQLite/protobuf usage databases or journal turns.
     AntigravityUsage,
     /// Select the active Pi transcript branch through a bounded private stream.
@@ -107,6 +113,12 @@ fn main() {
 
 fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
     match &arguments.command {
+        Command::GithubCliLogin { gh_executable } => {
+            return Ok(github_cli_login::run(
+                gh_executable,
+                &mut io::stdout().lock(),
+            )?);
+        }
         Command::Serve { database } => return rpc::serve(database),
         Command::Mcp {
             database,
@@ -242,7 +254,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
             };
             serde_json::to_writer(&mut stdout, &aggregated)?
         }
-        Command::Serve { .. } | Command::Mcp { .. } => {
+        Command::Serve { .. } | Command::Mcp { .. } | Command::GithubCliLogin { .. } => {
             unreachable!("services are handled before output serialization")
         }
     };

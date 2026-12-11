@@ -1,4 +1,15 @@
 {
+  "githubCliLogin": {
+    "signIn": "Sign in to GitHub",
+    "waiting": "Requesting a GitHub device code…",
+    "enterCode": "Enter this device code on GitHub:",
+    "copy": "Copy code",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "open": "Open GitHub",
+    "cancel": "Cancel",
+    "failed": "GitHub CLI sign-in could not finish. Try again or run the terminal command below."
+  },
   "compactionAdvice": {
     "compact": "Compact",
     "notNow": "Not now",
