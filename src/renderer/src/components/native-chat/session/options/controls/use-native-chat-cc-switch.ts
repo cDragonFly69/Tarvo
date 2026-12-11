@@ -132,7 +132,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
     nativeModel?: string,
     modelPicked?: true
   ): Promise<void> => {
-    if (!api || !sessionId || writing.current) {
+    if (!api || !sessionId || current.current !== sessionId || writing.current) {
       return Promise.reject(new Error('当前会话暂时不能修改 API 来源。'))
     }
     writing.current = true

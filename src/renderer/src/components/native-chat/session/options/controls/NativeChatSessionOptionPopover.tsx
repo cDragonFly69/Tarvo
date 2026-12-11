@@ -226,8 +226,8 @@ export function NativeChatSessionOptionPopover(
         }}
         onBrowse={async (target) => {
           setRequestedOptionId(null)
-          setSourcesOpen(false)
           await browser.selectSource(target, routeFor)
+          setSourcesOpen(false)
         }}
       />
     ) : undefined

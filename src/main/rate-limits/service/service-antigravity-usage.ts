@@ -7,8 +7,23 @@ import {
 } from '../providers/antigravity/antigravity-usage-failure'
 import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { INACTIVE_FETCH_DEBOUNCE_MS } from './service-types'
+import { forEachWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
+
+const INACTIVE_ANTIGRAVITY_CONCURRENCY = 2
 
 export abstract class RateLimitServiceAntigravityUsage extends RateLimitServiceFullCyclePreparation {
+  private antigravityRosterOrder = new Map<string, number>()
+
+  protected buildInactiveAntigravityArray() {
+    const position = (id: string): number => this.antigravityRosterOrder.get(id) ?? Infinity
+    return this.buildInactiveArray(
+      this.antigravityAccountUsageCache,
+      this.antigravityAccountsFetching
+    )
+      .filter(({ accountId }) => accountId !== this.activeAntigravityAccountId)
+      .sort((left, right) => position(left.accountId) - position(right.accountId))
+  }
+
   protected isAntigravityUsageEnabled(): boolean {
     return (
       this.antigravityUsageLaunchResolver !== null &&
@@ -120,6 +135,7 @@ export abstract class RateLimitServiceAntigravityUsage extends RateLimitServiceF
       if (!isCurrent()) {
         return
       }
+      this.antigravityRosterOrder = new Map(roster.accounts.map(({ id }, index) => [id, index]))
       const savedIds = new Set(roster.accounts.map(({ id }) => id))
       for (const id of this.antigravityAccountUsageCache.keys()) {
         if (!savedIds.has(id)) {
@@ -143,7 +159,7 @@ export abstract class RateLimitServiceAntigravityUsage extends RateLimitServiceF
         addedFetchingIds.push(id)
       }
       this.pushToRenderer()
-      for (const account of accounts) {
+      await forEachWithConcurrency(accounts, INACTIVE_ANTIGRAVITY_CONCURRENCY, async (account) => {
         if (!isCurrent()) {
           return
         }
@@ -175,7 +191,7 @@ export abstract class RateLimitServiceAntigravityUsage extends RateLimitServiceF
         )
         this.antigravityAccountsFetching.delete(account.id)
         this.pushToRenderer()
-      }
+      })
     } catch (error) {
       if (!isCurrent()) {
         return

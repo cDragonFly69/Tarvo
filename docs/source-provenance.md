@@ -2097,6 +2097,8 @@ Mistral 的官方 API／Vibe 目录未核实存在完整无凭据来源，SDK �
 
 迁为 TypeScript 官方响应校验和分组额度转换，接入 Tavro 现有进程执行、账号切换、队列及退避。版本检查确保旧 CLI 不会把 `/usage` 当生成提示；真实返回、合成解析及 UI 证据分开记录。没有导入上游应用、账号库或调度器。[交付报告](reports/2026-12-01-antigravity-quota-catalog.md)
 
+2026-12-12 将既有额度响应契约迁入 `native/tavro-rust/crates/tavro-usage/src/antigravity_quota.rs`，沿用上述版权和许可证，无新增第三方源码。账号调度继续使用 Tavro 现有服务。
+
 ### 2026-12-02 官方彩色品牌图标
 
 聊天模型选择器的左侧品牌栏与提供商下拉菜单需要展示各厂商官方彩色图标。复用 `@lobehub/icons-static-svg@1.107.0`（MIT 许可证，来源 `https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/`）中的 SVG：`deepseek-color.svg`、`qwen-color.svg`、`kimi-color.svg`、`zhipu-color.svg`、`mistral-color.svg` 拷贝至 `src/renderer/src/assets/connector-brands/`，`anthropic` 与 `xai` 的官方标志路径内联至 `NativeChatModelIcon.tsx`，Google 彩色标志直接复用仓内既有 `google.svg`。

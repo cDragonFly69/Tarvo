@@ -22,10 +22,7 @@ class UsageService extends RateLimitService {
     return createEmptyRateLimitState({
       ...this.state,
       antigravityAuthConfigured: this.antigravityAuthConfigured,
-      inactiveAntigravityAccounts: this.buildInactiveArray(
-        this.antigravityAccountUsageCache,
-        this.antigravityAccountsFetching
-      ).filter(({ accountId }) => accountId !== this.activeAntigravityAccountId)
+      inactiveAntigravityAccounts: this.buildInactiveAntigravityArray()
     })
   }
 
@@ -181,6 +178,7 @@ it('refreshes each inactive account independently, exposes loading and failure, 
   const service = new UsageService()
   const deferred = Promise.withResolvers<ProviderRateLimits>()
   const started = Promise.withResolvers<void>()
+  const otherStarted = Promise.withResolvers<void>()
   let value = 75
   service.setAntigravityUsageLaunchResolver(async () => ({
     command: process.execPath,
@@ -211,12 +209,19 @@ it('refreshes each inactive account independently, exposes loading and failure, 
           throw new Error('Token store unavailable')
         }
       },
-      { id: 'other', readUsage: async () => reading(value) }
+      {
+        id: 'other',
+        readUsage: async () => {
+          otherStarted.resolve()
+          return reading(value)
+        }
+      }
     ]
   }))
   try {
     const polling = service.poll()
     await started.promise
+    await otherStarted.promise
     expect((await service.getState()).inactiveAntigravityAccounts).toContainEqual({
       accountId: 'saved',
       rateLimits: null,

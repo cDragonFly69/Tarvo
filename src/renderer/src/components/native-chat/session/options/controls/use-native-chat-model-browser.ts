@@ -1,10 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslate } from '@/i18n/use-translate'
+import {
+  launchBrowsedModel,
+  switchCompatibleModelSource,
+  type ModelRouteBuilder
+} from './model-source-selection'
 import { useCcSwitchProviders } from '@/hooks/use-cc-switch-providers'
 import { useOfficialModelCatalog } from '@/hooks/use-cc-switch-model-catalog'
 import type {
   CcSwitchApp,
-  CcSwitchProvider,
-  CcSwitchRoute
+  CcSwitchProvider
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
 import type { NativeChatSourceBrowse } from './NativeChatModelSources'
@@ -16,7 +21,6 @@ import {
 } from './native-chat-model-brand'
 import { resolveBrandBrowseTarget } from './native-chat-brand-browse'
 import {
-  antigravityAccountIdFromProviderId,
   ANTIGRAVITY_ACCOUNT_PREFIX,
   useAntigravityProviderSources
 } from './use-antigravity-provider-sources'
@@ -27,6 +31,7 @@ export function useNativeChatModelBrowser(
   currentModel?: string
 ) {
   const [browse, setBrowse] = useState<NativeChatSourceBrowse | null>(null)
+  const t = useTranslate()
   const currentClient = control.currentClientApp ?? control.app
   const selectedClient = browse?.app ?? currentClient
   const browsingCurrent = selectedClient === currentClient
@@ -87,12 +92,22 @@ export function useNativeChatModelBrowser(
     ]
   )
   const currentBrand = nativeChatModelBrand(currentModel)
+  const selectedProviderId = browse?.providerId ?? control.selection?.route?.providerId
+  const routedAntigravity =
+    selectedClient === 'antigravity' &&
+    antigravityCcsProviders.some((entry) => entry.id === selectedProviderId)
   const catalogApp: CcSwitchApp | undefined =
-    selectedClient === 'antigravity' || selectedClient === 'dsh' ? undefined : selectedClient
+    selectedClient === 'dsh' || (selectedClient === 'antigravity' && !routedAntigravity)
+      ? undefined
+      : selectedClient
   const catalog = useOfficialModelCatalog(
     catalogApp,
-    browse?.brand ??
-      (currentBrand === 'other' && selectedClient ? clientModelBrand(selectedClient) : currentBrand)
+    routedAntigravity
+      ? 'google'
+      : (browse?.brand ??
+          (currentBrand === 'other' && selectedClient
+            ? clientModelBrand(selectedClient)
+            : currentBrand))
   )
   const { reload } = catalog
   useEffect(() => {
@@ -121,33 +136,27 @@ export function useNativeChatModelBrowser(
       })
     )
   }
-  const selectSource = async (
-    target: NativeChatSourceBrowse,
-    routeFor: (model: string, provider: CcSwitchProvider, app: CcSwitchApp) => CcSwitchRoute
-  ) => {
+  const selectSource = async (requested: NativeChatSourceBrowse, routeFor: ModelRouteBuilder) => {
+    const currentProviders =
+      currentClient === 'antigravity' ? antigravityCcsProviders : control.providers
+    const compatibleProvider =
+      currentClient && currentClient !== 'dsh'
+        ? currentProviders.find((entry) => entry.id === requested.providerId)
+        : undefined
+    if (compatibleProvider && currentClient && currentClient !== 'dsh') {
+      const switched = await switchCompatibleModelSource(
+        control,
+        currentClient,
+        compatibleProvider,
+        currentModel,
+        routeFor
+      )
+      setBrowse(switched ? null : { ...requested, app: currentClient })
+      return switched
+    }
+    const target = requested
     if (target.app === 'antigravity') {
-      const ccsProvider = antigravityCcsProviders.find((entry) => entry.id === target.providerId)
       if (currentClient === 'antigravity') {
-        if (ccsProvider) {
-          if (control.selection?.canChange) {
-            const nextModel =
-              ccsProvider.models.length > 0
-                ? currentModel && ccsProvider.models.some((entry) => entry.id === currentModel)
-                  ? currentModel
-                  : (ccsProvider.models.find((entry) => entry.configured)?.id ??
-                    ccsProvider.models[0]?.id)
-                : currentModel
-            if (nextModel) {
-              setBrowse(null)
-              void control
-                .select(routeFor(nextModel, ccsProvider, 'antigravity'))
-                .catch(() => undefined)
-              return true
-            }
-          }
-          setBrowse({ ...target, brand: 'google' })
-          return false
-        }
         setBrowse(null)
         if (control.selection?.route && control.selection.canChange) {
           void control.select(null).catch(() => undefined)
@@ -177,25 +186,10 @@ export function useNativeChatModelBrowser(
       setBrowse({ ...target, brand: 'deepseek' })
       return false
     }
-    if (target.app === control.app && control.selection?.canChange) {
-      const provider = control.providers.find((entry) => entry.id === target.providerId)
-      // When switching to a provider whose configured catalog excludes the current model (or when no model is picked yet), pick its configured model.
-      const nextModel =
-        provider && provider.models.length > 0
-          ? currentModel && provider.models.some((entry) => entry.id === currentModel)
-            ? currentModel
-            : (provider.models.find((entry) => entry.configured)?.id ?? provider.models[0]?.id)
-          : currentModel
-      if (nextModel) {
-        setBrowse(null)
-        void control
-          .select(
-            provider ? routeFor(nextModel, provider, target.app) : null,
-            provider ? undefined : nextModel
-          )
-          .catch(() => undefined)
-        return true
-      }
+    if (target.app === currentClient && !target.providerId && control.selection?.canChange) {
+      await control.select(null, currentModel)
+      setBrowse(null)
+      return true
     }
     setBrowse(target)
     return false
@@ -203,33 +197,27 @@ export function useNativeChatModelBrowser(
   const startSelectedChat = async (
     value: string,
     supplier: CcSwitchProvider | undefined,
-    routeFor: (
-      model: string,
-      provider: CcSwitchProvider,
-      app: CcSwitchApp,
-      requestedEffort?: string
-    ) => CcSwitchRoute,
+    routeFor: ModelRouteBuilder,
     effort?: string
   ) => {
     if (!selectedClient) {
       return
     }
-    const isAgy = selectedClient === 'antigravity'
-    const isDirectOnly = selectedClient === 'dsh'
-    const isAgyCcs = Boolean(isAgy && supplier && supplier.authentication === 'api')
-    const agyId =
-      isAgy && !isAgyCcs
-        ? antigravityAccountIdFromProviderId(
-            supplier?.id ?? browse?.providerId ?? antigravityCatalog.activeProviderId
-          )
-        : undefined
-    await control.startChat(
+    if (selectedClient !== currentClient && value === currentModel) {
+      throw new Error(
+        t(
+          'modelRoute.sameModelDifferentClient',
+          'This provider uses a different CLI. Choose a provider for the current CLI to keep this chat.'
+        )
+      )
+    }
+    await launchBrowsedModel(
+      control,
       selectedClient,
-      supplier && !isDirectOnly && (!isAgy || isAgyCcs)
-        ? routeFor(value, supplier, selectedClient, effort)
-        : null,
       value,
-      agyId,
+      supplier,
+      browse?.providerId ?? antigravityCatalog.activeProviderId,
+      routeFor,
       effort
     )
   }

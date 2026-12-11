@@ -220,7 +220,7 @@ export async function fetchAntigravityRateLimits(
         now()
       )
     }
-    const reading = parseAntigravityUsageStdout(result.stdout, now())
+    const reading = await parseAntigravityUsageStdout(result.stdout, now(), signal)
     return (
       reading ??
       fail('error', 'parse', 'The Antigravity CLI returned an unrecognized quota response.')

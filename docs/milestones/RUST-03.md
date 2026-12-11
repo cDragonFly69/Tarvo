@@ -76,6 +76,8 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 
 ## 完成记录
 
+2026-12-12 将 Antigravity 实时额度响应解析迁入 `tavro-rust antigravity-quota`，并为保存的账号限并发、逐个发布结果。官方 CLI 继续负责认证和查询。另为支持会话级路线的 CLI 复用同模型供应商切换规则。验证与适配范围见[交付报告](../reports/2026-12-12-quota-and-model-source-switch.md)。
+
 2026-12-09 完成 3.2 的知识与文本记忆完整语义验收（完整 YAML 标签、特殊数值、孤立 UTF-16 输入与各平台路径语义）。对照固定在 Git `972794430564d141f0a714001d9f06db35613d0b` 的旧生产实现，修复了四类边界差异：在 `yaml_header.rs` 支持带引号与块/折叠标量的显式核心标签（`!!null ""`、`!!bool "true"`、`!!int |-`、`!!int >-`、`!!float |-`）、明确拒绝非 JSON 的 YAML 1.1 扩展标签（`!!timestamp`/`!!binary`/`!!set`/`!!omap`/`!!pairs`）、按 IEEE 754 `f64` 语义规范化超 `u64::MAX` 整数与 `1e309` 溢出浮点；在 `card.rs` 渲染 `personalMemory` 前将 `-0.0` 归一化为 `0` 以匹配 `JSON.stringify`；在 `rust-knowledge-runtime.ts` 发送前以 `isWellFormed()` 拦截孤立 UTF-16 代理项，避免旧实现中 `serde_json` 返回 `id: null` 导致常驻 Rust 进程被 `SIGKILL`；在 `file_access.rs` 跨平台拒绝 Windows 盘符前缀并加入 NFC 与平台大小写敏感度一致的 `normalize_path_for_comparison`（修复 macOS APFS 上大小写不匹配路径被误放行的问题）。
 
 Rust 全工作区 53 项测试（含 `tavro-knowledge` 28 项、`tavro-cli` 1 项）、`cargo clippy --workspace --all-targets -- -D warnings`、macOS arm64 release 构建（SHA-256 `0ddcf8e7bb9b7d581e878f2a5b4c62ce14c490f9778b9d8ab9ea63591749a1b0`）、196 组真实子进程双向对照矩阵、`legacy-knowledge-import.test.ts`（3/3）、`pnpm tc:node`、`oxfmt`/`oxlint` 与 `pnpm check:changed --base=HEAD` 全部通过。仅勾选 3.2，不勾选 3.3、2.5 或 1.5；未触碰域 2 用量代码，未推送或覆盖安装包。详见[语义验收报告](../reports/2026-12-09-rust-knowledge-semantics.md)及[验证清单](../reports/assets/2026-12-09-rust-knowledge-semantics/verification.json)。

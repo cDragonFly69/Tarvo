@@ -53,8 +53,8 @@ const reply = {
 }
 
 describe('official Antigravity quota response', () => {
-  it('keeps independent model groups, converts remaining to used and ignores token usage', () => {
-    const reading = parseAntigravityUsageStdout(JSON.stringify(reply), 1234)
+  it('keeps independent model groups, converts remaining to used and ignores token usage', async () => {
+    const reading = await parseAntigravityUsageStdout(JSON.stringify(reply), 1234)
     expect(reading).toMatchObject({
       provider: 'antigravity',
       session: null,
@@ -92,15 +92,17 @@ describe('official Antigravity quota response', () => {
     expect(reading?.extraUsage).toBeUndefined()
   })
 
-  it('rejects another command or malformed structured data instead of reading rounded response text', () => {
-    expect(parseAntigravityUsageStdout(JSON.stringify({ ...reply, status: 'ERROR' }), 1)).toBeNull()
-    expect(
+  it('rejects another command or malformed structured data instead of reading rounded response text', async () => {
+    await expect(
+      parseAntigravityUsageStdout(JSON.stringify({ ...reply, status: 'ERROR' }), 1)
+    ).resolves.toBeNull()
+    await expect(
       parseAntigravityUsageStdout(
         JSON.stringify({ ...reply, command: { ...reply.command, name: 'credits' } }),
         1
       )
-    ).toBeNull()
-    expect(
+    ).resolves.toBeNull()
+    await expect(
       parseAntigravityUsageStdout(
         JSON.stringify({
           ...reply,
@@ -118,12 +120,12 @@ describe('official Antigravity quota response', () => {
         }),
         1
       )
-    ).toBeNull()
+    ).resolves.toBeNull()
   })
 
   it.each(['rolling', '__proto__'])(
     'does not invent a duration for an unknown quota window: %s',
-    (window) => {
+    async (window) => {
       const response = {
         status: 'SUCCESS',
         command: {
@@ -138,12 +140,14 @@ describe('official Antigravity quota response', () => {
           }
         }
       }
-      expect(parseAntigravityUsageStdout(JSON.stringify(response), 1)).toMatchObject({
-        status: 'unavailable',
-        session: null,
-        weekly: null,
-        buckets: []
-      })
+      await expect(parseAntigravityUsageStdout(JSON.stringify(response), 1)).resolves.toMatchObject(
+        {
+          status: 'unavailable',
+          session: null,
+          weekly: null,
+          buckets: []
+        }
+      )
     }
   )
 })

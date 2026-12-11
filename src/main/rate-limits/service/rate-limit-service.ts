@@ -268,10 +268,7 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
         this.inactiveCodexCache,
         this.inactiveCodexFetching
       ),
-      inactiveAntigravityAccounts: this.buildInactiveArray(
-        this.antigravityAccountUsageCache,
-        this.antigravityAccountsFetching
-      ).filter(({ accountId }) => accountId !== this.activeAntigravityAccountId),
+      inactiveAntigravityAccounts: this.buildInactiveAntigravityArray(),
       antigravityAccounts: []
     }
   }

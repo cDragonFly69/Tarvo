@@ -480,6 +480,7 @@
     "loadingProviderModels": "Fetching provider models…",
     "retryProviderModels": "Retry model catalog",
     "newChatUnavailable": "A new chat cannot be started from this model menu.",
+    "sameModelDifferentClient": "This provider uses a different CLI. Choose a provider for the current CLI to keep this chat.",
     "routeUnavailable": "This chat cannot change its model source.",
     "modelUnavailable": "Models cannot be changed in this chat.",
     "emptyOfficialCatalog": "No models were returned by the official catalog.",

@@ -12,6 +12,8 @@ import { NativeChatSessionOptionPopover } from './NativeChatSessionOptionPopover
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 
 const anyId = `ccs-${'a'.repeat(64)}`
+const agentRouteId = `ccs-${'b'.repeat(64)}`
+const neon = 'gemini-4-neon'
 const accountId = 'account:official-catalog-fixture'
 const providers: CcSwitchProvider[] = [
   { id: anyId, name: 'Any', authentication: 'api', current: true, models: [] },
@@ -32,6 +34,7 @@ function CatalogFixture({
   initialEffort = 'high',
   modelPicked = false,
   locked = false,
+  sources = providers,
   canChangeOptions = false
 }: {
   app?: CcSwitchApp
@@ -39,9 +42,11 @@ function CatalogFixture({
   initialEffort?: string
   modelPicked?: boolean
   locked?: boolean
+  sources?: CcSwitchProvider[]
   canChangeOptions?: boolean
 }) {
-  const initial = app === 'codex' ? 'gpt-6-astra' : 'claude-official-only'
+  const initial =
+    app === 'antigravity' ? neon : app === 'codex' ? 'gpt-6-astra' : 'claude-official-only'
   const [route, setRoute] = useState<CcSwitchRoute | null>({
     app,
     providerId,
@@ -72,7 +77,7 @@ function CatalogFixture({
           ccSwitch={{
             app,
             available: true,
-            providers,
+            providers: sources,
             busy: false,
             error: null,
             selection: {
@@ -184,6 +189,81 @@ export const narrow = defineFixture({ ...ready, width: 280 })
 export const failed = defineFixture({ ...ready, setup: () => setup({ fail: true }) })
 export const slow = defineFixture({ ...ready, setup: () => setup({ slow: true }) })
 export const claude = defineFixture({ ...ready, render: () => <CatalogFixture app="claude" /> })
+const agentRoute: CcSwitchProvider = {
+  id: agentRouteId,
+  name: 'AgentRoute',
+  authentication: 'api',
+  current: false,
+  models: [{ id: 'gemini-other', label: 'Gemini Other', reasoningLevels: [] }]
+}
+function sourceSwitchFixture(app: CcSwitchApp, model: string, group: CcSwitchApp) {
+  return defineFixture({
+    ...ready,
+    setup: () => {
+      setup()
+      const api = window.api.ccSwitch!
+      api.list = async (requested) => (requested === group ? [agentRoute] : [])
+      api.models = async ({ app: requested, providerId }) =>
+        providerId === agentRouteId && requested === app
+          ? [{ id: model, label: model, reasoningLevels: [] }]
+          : []
+    },
+    render: () => <CatalogFixture app={app} modelPicked sources={[providers[0]!, agentRoute]} />,
+    interact: async (frame) => {
+      await openCatalogPopover(frame)
+      const source = [
+        ...document.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]')
+      ].find((button) => button.textContent?.trim() === 'Any')
+      if (!source) {
+        throw new Error(
+          `Cannot find source picker: ${[...document.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim()).join(', ')}`
+        )
+      }
+      source.click()
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      const all = [
+        ...document.querySelectorAll<HTMLButtonElement>('[data-source-picker] button')
+      ].find((button) =>
+        /^(All AI providers|全部 AI 提供商)$/.test(button.getAttribute('aria-label') ?? '')
+      )
+      all?.click()
+      const findRoute = () =>
+        [...document.querySelectorAll<HTMLButtonElement>('[data-source-picker] button')].findLast(
+          (button) => button.textContent?.trim().startsWith('AgentRoute')
+        )
+      for (let attempt = 0; attempt < 30 && !findRoute(); attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+      }
+      const button = findRoute()
+      if (!button) {
+        throw new Error(
+          `Cannot find AgentRoute: ${document.querySelector('[data-source-picker]')?.textContent ?? 'picker closed'}`
+        )
+      }
+      button.click()
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const state = JSON.parse(frame.querySelector('output')?.dataset.fixtureState ?? '{}')
+        if (state.writes === 1) {
+          if (
+            state.route?.providerId !== agentRouteId ||
+            state.route.model !== model ||
+            state.route.app !== app ||
+            state.started !== null
+          ) {
+            throw new Error(`Unexpected route or new chat: ${JSON.stringify(state)}`)
+          }
+          return
+        }
+        await new Promise((resolve) => setTimeout(resolve, 50))
+      }
+      throw new Error(`Source click did not preserve ${model} in the existing ${app} chat`)
+    }
+  })
+}
+
+export const antigravitySourceSwitch = sourceSwitchFixture('antigravity', neon, 'codex')
+export const codexSourceSwitch = sourceSwitchFixture('codex', 'gpt-6-astra', 'claude')
+export const claudeSourceSwitch = sourceSwitchFixture('claude', 'claude-official-only', 'codex')
 const openCatalogPopover = async (frame: HTMLElement) => {
   frame.querySelector<HTMLButtonElement>('button[data-model-picked]')?.click()
   await new Promise((resolve) => setTimeout(resolve, 250))
