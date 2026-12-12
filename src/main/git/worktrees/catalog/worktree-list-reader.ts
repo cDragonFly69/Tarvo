@@ -12,7 +12,7 @@ import {
   isUnsupportedWorktreeListZError
 } from '../../../../shared/git/worktrees/git-worktree-command-capabilities'
 import { withLocalGitCapabilityCacheForExecution } from '../../command-runner/host-routing/git-capability-state'
-import { parseWorktreeList } from '../../../../shared/git/worktrees/git-worktree-porcelain-parser'
+import { parseWorktreeListViaRust } from '../../rust-git-runtime'
 import type { GitWorktreeExecOptions } from '../worktree-operation-options'
 import {
   WORKTREE_LIST_TIMEOUT_MS,
@@ -218,7 +218,7 @@ export async function readWorktreeList(
           )
           return normalizeMainWorktreePath(
             repoPath,
-            parseWorktreeList(stdout, { nulDelimited: true }),
+            await parseWorktreeListViaRust(stdout, true, options.signal),
             options
           )
         },
@@ -230,7 +230,7 @@ export async function readWorktreeList(
           )
           const normalized = await normalizeMainWorktreePath(
             repoPath,
-            parseWorktreeList(stdout),
+            await parseWorktreeListViaRust(stdout, false, options.signal),
             options
           )
           // Git <2.31 omits prunable fields; verify linked paths rather than trusting stale registrations.
