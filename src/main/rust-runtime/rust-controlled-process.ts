@@ -143,6 +143,7 @@ export function runControlledProcessViaRust(
         return
       }
       try {
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust runtime-run JSON schema matches ControlledProcessResult.
         finish({ ok: JSON.parse(stdoutText) as ControlledProcessResult })
       } catch (error) {
         finish({

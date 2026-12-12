@@ -25,12 +25,12 @@
 
 全部验证均使用 macOS arm64 release 二进制（SHA-256：`e4c3becfcd10e3be542e8ea83b6cfe1487de5574f25d4150af241f09c2d7b0e2`）在本地隔离工作区完成。
 
-| 验证项 | 结果 |
-| --- | --- |
-| `cargo clippy --workspace --all-targets -- -D warnings` | 通过（0 警告） |
-| `cargo test --workspace` | 通过（含 `tavro-history` 14 项：`codex_history` 6、`pi_history` 5、`opencode_history` 2、`claude_history` 1，以及 `tavro-knowledge`、`tavro-usage`、`tavro-workspace` 全通过） |
-| `cargo build --release -p tavro-rust` | 通过（`native/tavro-rust/target/release/tavro-rust`） |
-| `pnpm tc:node` | 通过（0 错误） |
-| `oxfmt --check` 与 `oxlint` | 改动 TS/MJS 文件全部通过（0 警告、0 错误） |
-| Node Vitest 真实子进程专项 | 6 文件 / 30 项全通过（`journal-codex-history.test.ts` 14、`rust-codex-history.test.ts` 4、`rust-opencode-history.test.ts` 2、`rust-claude-history.test.ts` 2、`transcript-opencode-sqlite-query.test.ts` 5、`opencode2-session-parts.test.ts` 3） |
-| `codex-history-benchmark.mjs`（4 轮） | 4 场景输出哈希 100% 一致（`paginated-heavy-noise` -19.8%、`paginated-lineage-3seg` -0.3%、`legacy-large-bodies` +27.6%、`paginated-visible-large-bodies` +3.3% / p95 287.01→205.47 ms） |
+| 验证项                                                  | 结果                                                                                                                                                                                                                                              |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cargo clippy --workspace --all-targets -- -D warnings` | 通过（0 警告）                                                                                                                                                                                                                                    |
+| `cargo test --workspace`                                | 通过（含 `tavro-history` 14 项：`codex_history` 6、`pi_history` 5、`opencode_history` 2、`claude_history` 1，以及 `tavro-knowledge`、`tavro-usage`、`tavro-workspace` 全通过）                                                                    |
+| `cargo build --release -p tavro-rust`                   | 通过（`native/tavro-rust/target/release/tavro-rust`）                                                                                                                                                                                             |
+| `pnpm tc:node`                                          | 通过（0 错误）                                                                                                                                                                                                                                    |
+| `oxfmt --check` 与 `oxlint`                             | 改动 TS/MJS 文件全部通过（0 警告、0 错误）                                                                                                                                                                                                        |
+| Node Vitest 真实子进程专项                              | 6 文件 / 30 项全通过（`journal-codex-history.test.ts` 14、`rust-codex-history.test.ts` 4、`rust-opencode-history.test.ts` 2、`rust-claude-history.test.ts` 2、`transcript-opencode-sqlite-query.test.ts` 5、`opencode2-session-parts.test.ts` 3） |
+| `codex-history-benchmark.mjs`（4 轮）                   | 4 场景输出哈希 100% 一致（`paginated-heavy-noise` -19.8%、`paginated-lineage-3seg` -0.3%、`legacy-large-bodies` +27.6%、`paginated-visible-large-bodies` +3.3% / p95 287.01→205.47 ms）                                                           |

@@ -130,31 +130,32 @@ describe('rust-git-runtime real-binary E2E and parity', () => {
     expect(worktrees[1].branch).toBe('refs/heads/feature')
 
     // Diff stamp & 2s racy-write margin on linked worktree
+    const FIXED_NOW_MS = 1_700_000_000_000
     const stampRecent = await readWorktreeDiffStamp(wtDir, 'tracked.txt', true)
     expect(stampRecent).not.toBeNull()
     expect(
       canProveUnchangedByStamp({
         value: 'x',
-        newestTimestampMs: Date.now() - 500,
-        capturedAtMs: Date.now()
+        newestTimestampMs: FIXED_NOW_MS - 500,
+        capturedAtMs: FIXED_NOW_MS
       })
     ).toBe(false)
     expect(
       canProveUnchangedByStamp({
         value: 'x',
-        newestTimestampMs: Date.now() - DIFF_STAMP_RACY_WRITE_MARGIN_MS - 10,
-        capturedAtMs: Date.now()
+        newestTimestampMs: FIXED_NOW_MS - DIFF_STAMP_RACY_WRITE_MARGIN_MS - 10,
+        capturedAtMs: FIXED_NOW_MS
       })
     ).toBe(true)
     expect(
       isDiffStampClockSkewed({
         value: 'x',
-        newestTimestampMs: Date.now() + 5_000,
-        capturedAtMs: Date.now()
+        newestTimestampMs: FIXED_NOW_MS + 5_000,
+        capturedAtMs: FIXED_NOW_MS
       })
     ).toBe(true)
 
-    const oldTime = new Date(Date.now() - 10_000)
+    const oldTime = new Date('2020-01-01T00:00:00.000Z')
     utimesSync(path.join(wtDir, 'tracked.txt'), oldTime, oldTime)
     const stampBefore = await readWorktreeDiffStamp(wtDir, 'tracked.txt', true)
     writeFileSync(path.join(wtDir, 'tracked.txt'), 'v2-in-wt\n')

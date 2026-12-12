@@ -14,6 +14,7 @@ function createFakeCatalogChild(
   const stdin = new PassThrough()
   const stdout = new PassThrough()
   const stderr = new PassThrough()
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Test double implements the ChildProcessByStdio surface consumed by RustNdjsonWorker.
   const child = new EventEmitter() as unknown as ChildProcessByStdio<Writable, Readable, Readable>
   Object.assign(child, {
     stdin,
@@ -22,6 +23,7 @@ function createFakeCatalogChild(
     killed: false,
     exitCode: null,
     kill: () => {
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Test double updates its own mutable killed flag.
       ;(child as unknown as { killed: boolean }).killed = true
       return true
     }
@@ -35,6 +37,7 @@ function createFakeCatalogChild(
       const line = buffer.slice(0, idx).trim()
       buffer = buffer.slice(idx + 1)
       if (line.length > 0) {
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Test double parses NDJSON object written by client.
         const req = JSON.parse(line) as Record<string, unknown>
         stdout.write(`${JSON.stringify(responder(req))}\n`)
       }
@@ -61,7 +64,10 @@ describe('RustWorkspaceCatalogClient', () => {
         case 'find_project_same_realpath':
           return { ok: true, matchIndex: 1 }
         case 'collapse_worktree_rows':
-          return { ok: true, worktrees: (req.worktrees as unknown[]).slice(0, 1) }
+          return {
+            ok: true,
+            worktrees: Array.isArray(req.worktrees) ? req.worktrees.slice(0, 1) : []
+          }
         default:
           return { ok: false, error: 'unexpected op' }
       }

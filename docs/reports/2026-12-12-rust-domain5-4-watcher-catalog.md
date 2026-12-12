@@ -30,14 +30,14 @@
 
 ## 4. 证据
 
-| 检查项 | 结果 | 命令与摘要 |
-| --- | --- | --- |
-| Rust Clippy | 通过（0 警告） | `cargo clippy --manifest-path native/tavro-rust/Cargo.toml --offline --locked --workspace --all-targets -j 2 -- -D warnings` |
-| Rust 全工作区单测 | 通过（0 失败） | `cargo test --manifest-path native/tavro-rust/Cargo.toml --offline --locked --workspace -j 2 -- --test-threads=2` |
-| macOS arm64 release 构建 | 通过 | `node config/scripts/native-build/build-rust-runtime.mjs --force`；产物 `native/tavro-rust/.build/darwin-arm64/tavro-rust`（SHA-256 `affbe62e6f69a2c36ce396fc5de49d73b0e7e70aa58eea54430d0909960a2d00`） |
-| Node 类型检查 | 通过 | `node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.node.json` |
-| 格式与 Lint | 通过（0 警告/错误） | `oxfmt` 与 `oxlint` 覆盖全部 11 个变更/新增 TS 文件 |
-| Vitest 专项与 E2E | 8 文件 / 22 项全通过 | 含 `rust-workspace-catalog-client.test.ts`、`rust-watcher-ops-client.test.ts`（真实 `tavro-rust` E2E）及 `filesystem-search-file-paths.test.ts`（5.1 回归） |
+| 检查项                   | 结果                 | 命令与摘要                                                                                                                                                                                               |
+| ------------------------ | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rust Clippy              | 通过（0 警告）       | `cargo clippy --manifest-path native/tavro-rust/Cargo.toml --offline --locked --workspace --all-targets -j 2 -- -D warnings`                                                                             |
+| Rust 全工作区单测        | 通过（0 失败）       | `cargo test --manifest-path native/tavro-rust/Cargo.toml --offline --locked --workspace -j 2 -- --test-threads=2`                                                                                        |
+| macOS arm64 release 构建 | 通过                 | `node config/scripts/native-build/build-rust-runtime.mjs --force`；产物 `native/tavro-rust/.build/darwin-arm64/tavro-rust`（SHA-256 `affbe62e6f69a2c36ce396fc5de49d73b0e7e70aa58eea54430d0909960a2d00`） |
+| Node 类型检查            | 通过                 | `node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.node.json`                                                                             |
+| 格式与 Lint              | 通过（0 警告/错误）  | `oxfmt` 与 `oxlint` 覆盖全部 11 个变更/新增 TS 文件                                                                                                                                                      |
+| Vitest 专项与 E2E        | 8 文件 / 22 项全通过 | 含 `rust-workspace-catalog-client.test.ts`、`rust-watcher-ops-client.test.ts`（真实 `tavro-rust` E2E）及 `filesystem-search-file-paths.test.ts`（5.1 回归）                                              |
 
 ## 5. 参考
 

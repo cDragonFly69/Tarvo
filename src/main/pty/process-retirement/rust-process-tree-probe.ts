@@ -104,6 +104,7 @@ function invokeRustProbeTree(
         return
       }
       try {
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust runtime-probe-tree JSON schema matches ProbeTreeResponse.
         const parsed = JSON.parse(stdoutText) as ProbeTreeResponse
         if (parsed.kind === 'error') {
           finish({ err: new Error(parsed.message) })

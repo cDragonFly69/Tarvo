@@ -11,7 +11,9 @@ import { hasHermesSessionViaRust, readHermesChatTranscriptViaRust } from './rust
 import { hasHermesSession, readHermesChatTranscript } from './transcript-hermes-sqlite'
 
 function mockSpawner(responseLine: string): PipedProcessSpawner {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Minimal EventEmitter/PassThrough test double implements the child-process surface used by readHermesChatTranscriptViaRust.
   return (() => {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Augments EventEmitter test double with stdio streams and kill stub.
     const child = new EventEmitter() as EventEmitter & {
       stdin: PassThrough
       stdout: PassThrough

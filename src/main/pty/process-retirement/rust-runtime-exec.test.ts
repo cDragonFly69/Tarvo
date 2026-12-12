@@ -35,7 +35,7 @@ function isPidAlive(pid: number): boolean {
     process.kill(pid, 0)
     return true
   } catch (error) {
-    return (error as NodeJS.ErrnoException).code !== 'ESRCH'
+    return !(error instanceof Error && 'code' in error && error.code === 'ESRCH')
   }
 }
 
@@ -55,6 +55,7 @@ describe.skipIf(process.platform === 'win32')('tavro-runtime real binary E2E', (
     })
     const rootPid = parent.pid!
     try {
+      // ast-grep-ignore: test-no-real-time-wait -- real OS shell needs a brief slice to fork its sleep descendant before probing ps
       await new Promise((resolve) => setTimeout(resolve, 120))
       const snapshot = await captureDescendantSnapshotViaRust(rootPid, 2_000)
       expect(snapshot).not.toBeNull()
@@ -66,6 +67,7 @@ describe.skipIf(process.platform === 'win32')('tavro-runtime real binary E2E', (
       expect(reap.signaledTerm).toBeGreaterThanOrEqual(1)
       expect(reap.groupQuiet).toBe(true)
 
+      // ast-grep-ignore: test-no-real-time-wait -- allow OS kernel to finish reaping signaled descendant PIDs
       await new Promise((resolve) => setTimeout(resolve, 50))
       for (const pid of descendantPids) {
         expect(isPidAlive(pid)).toBe(false)

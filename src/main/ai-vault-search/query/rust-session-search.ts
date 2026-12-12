@@ -93,8 +93,8 @@ export class RustSessionSearchClient {
     proc.once('error', (error) => this.fail(error))
     proc.stdout.on('error', (error) => this.fail(error))
     proc.stderr.on('error', (error) => this.fail(error))
-    proc.stdin.on('error', (error) => {
-      if ((error as NodeJS.ErrnoException).code !== 'EPIPE') {
+    proc.stdin.on('error', (error: NodeJS.ErrnoException) => {
+      if (error.code !== 'EPIPE') {
         this.fail(error)
       }
     })
@@ -198,6 +198,7 @@ export class RustSessionSearchClient {
       return raw
     }
     if (isRecord(raw.cursorError)) {
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Verified record shape; parseCursorError validates all fields.
       const cursorErr = parseCursorError(raw.cursorError as RawCursorError)
       if (cursorErr) {
         throw cursorErr

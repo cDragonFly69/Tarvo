@@ -127,6 +127,7 @@ class RustGitWorker {
   private dispatchResponseLine(line: string): void {
     let parsed: RustGitEnvelopeResponse
     try {
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust workspace-git serde envelope matches RustGitEnvelopeResponse and id is checked below.
       parsed = JSON.parse(line) as RustGitEnvelopeResponse
     } catch (error) {
       this.failAll(
@@ -199,6 +200,7 @@ class RustGitWorker {
       }
 
       this.pending.set(id, {
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Request-scoped response type T is matched by request id from Rust workspace-git.
         resolve: (value) => resolve(value as T),
         reject,
         cleanupAbort

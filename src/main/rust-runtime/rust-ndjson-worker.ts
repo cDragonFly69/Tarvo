@@ -157,6 +157,7 @@ export class RustNdjsonWorker<
       return
     }
     try {
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust NDJSON worker response matches TResponse envelope and ok flag is checked below.
       const parsed = JSON.parse(rawLine) as TResponse
       if (parsed.ok === false) {
         entry.reject(new Error(parsed.error || `Rust worker (${this.subcommand}) returned error`))
