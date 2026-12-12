@@ -1,0 +1,37 @@
+{
+  "task": "RUST-03 4.2b.1 Hermes SQLite history migration",
+  "date": "2026-12-12",
+  "branch": "cDragonFly69/rust-parallel-hydrogen",
+  "binary": {
+    "path": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+    "sha256": "f357754a6beef66460158559c5f013af5f28ca5222dd2b93affb6337f0ac2f3b"
+  },
+  "checks": [
+    {
+      "name": "cargo clippy --workspace --all-targets -- -D warnings",
+      "status": "passed"
+    },
+    {
+      "name": "cargo test --workspace",
+      "status": "passed"
+    },
+    {
+      "name": "node config/scripts/native-build/build-rust-runtime.mjs --force",
+      "status": "passed"
+    },
+    {
+      "name": "vitest rust-hermes-history.test.ts (with TAVRO_RUST_RUNTIME_PATH)",
+      "status": "passed",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "name": "pnpm tc:node",
+      "status": "passed"
+    },
+    {
+      "name": "oxlint",
+      "status": "passed"
+    }
+  ]
+}
