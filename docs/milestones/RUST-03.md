@@ -74,6 +74,7 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 - [ ] 4.2 journal 持久化、修订、索引、搜索及其余 provider 的历史重构；按边界拆分为 4.2a–4.2c 推进。
   - [x] 4.2a Codex 会话历史读取、多段物理前缀/头摘要/ordinal 校验、损坏 UTF-8 偏移与超限 compaction 替代、以及分页/可见历史筛选迁入 `tavro-history`（`tavro-rust codex-history`）；旧 TS 解析校验代码已删除，无静默 fallback，专项与 8 轮对比基准通过。
   - [ ] 4.2b 其余 provider（Claude、OMP、Grok、Antigravity、Hermes、OpenCode）会话历史读取与解码重构。
+    - [x] 4.2b.1 Hermes SQLite 会话历史读取与解码迁入 `tavro-history`（`tavro-rust hermes-history`）：本机路径通过 `rust-hermes-history.ts` 接入 `session-scanner-hermes-worker.ts`，保留 WSL guest 路由、schema 探测、`state_meta` 重置谱系与压缩链追踪、`display_order`/`message_uid` 去重、多模态与 64 KiB/24 MiB 截断语义；其余 5 家待办。
   - [ ] 4.2c journal 持久化、修订/context-epoch、索引与会话搜索（`agent-session-journal` 持久层与 `ai-vault-search` 索引/查询）。
 - [ ] 4.3 全会话恢复、损坏输入和跨平台/远程/移动端的完整验收；当前仅覆盖 Pi 与 Codex 的部分本机合成边界。
 - [x] 4.3a 损坏 UTF-8 的物理字节偏移修复；真实 Rust Pi fallback 身份、Codex 普通/压缩父历史前缀和截断拒绝通过，专项、基准与报告已交付。整仓门禁仍单列于 1.5。
@@ -89,6 +90,8 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 - [ ] 5.5 Git 状态流、输入戳与工作树生命周期（`git/source-control`、`git/worktrees`、`git/command-runner`）：保留 `GIT_OPTIONAL_LOCKS=0`、2 秒 racy-write 边界、索引锁等待、WSL/SSH 执行主机路由及写操作串行化。
 
 ## 完成记录
+
+2026-12-12 完成 `4.2b.1`（Hermes SQLite 会话历史读取与解码迁入 `tavro-history`）。新增 `hermes_sqlite.rs`、`hermes_conversations.rs`、`hermes_messages.rs`、`hermes_protocol.rs` 与 `tavro-rust hermes-history` 子命令，通过 `rust-hermes-history.ts` 接入 `session-scanner-hermes-worker.ts` 的本机路径（WSL guest 仍保留原 worker 路由），完整保留只读事务快照、多版本 schema 探测、`state_meta` 本地策略谱系与压缩链解析、`model_only` 与 `display_order`/`message_uid` 展示去重、`\u0000json:` 多模态 `image_url` 占位、64 KiB UTF-16 安全截断与 24 MiB 预算边界。Rust 全工作区测试（含 `tavro-history` 新增 2 项集成测试）、`cargo clippy --workspace --all-targets -- -D warnings`、macOS arm64 release 构建（SHA-256 `f357754a6beef66460158559c5f013af5f28ca5222dd2b93affb6337f0ac2f3b`）、`pnpm tc:node`、`oxfmt`/`oxlint` 及 `rust-hermes-history.test.ts`（3/3，含真实 `tavro-rust` 对照旧 TS 实现一致性校验）均通过。仅勾选 `4.2b.1`，`4.2b` 其余 provider、`4.2c`、`4.3` 及域 5 保持未勾选且未触碰域 5 代码。详见[Hermes 历史迁移报告](../reports/2026-12-12-rust-hermes-history-42b.md)与[验证清单](../reports/assets/2026-12-12-rust-hermes-history-42b/verification.json)。
 
 2026-12-12 两张本机合并工单完成隔离复验。用量与知识库、Codex 历史与快速打开两批合并后，修复搜索取消、同步路径查找及测试运行时选择，组合检查 39/39 通过。跨平台与完整功能验收仍按原清单推进。见[复验报告](../reports/2026-12-12-rust-integration-recheck.md)。
 

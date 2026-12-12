@@ -2,6 +2,11 @@ import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-va
 import type { SessionFileCandidate } from '../../session-scanner-types'
 import type { OpenCodeSqliteCaptureValue } from '../opencode/reader-transport/session-scanner-opencode-sqlite-worker-protocol'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
+import { openCodeWslPath } from '../opencode/reader-transport/session-scanner-opencode-wsl-client'
+import {
+  hasHermesSessionViaRust,
+  readHermesChatTranscriptViaRust
+} from '../../../native-chat/transcript-history/hermes/rust-hermes-history'
 import {
   captureForHost,
   listForHost,
@@ -31,6 +36,9 @@ export async function readHermesChatTranscriptViaWorker(
   args: { dbPath: string; sessionId: string },
   signal?: AbortSignal
 ): Promise<NativeChatMessage[] | null> {
+  if (!openCodeWslPath(args.dbPath)) {
+    return readHermesChatTranscriptViaRust(args, signal)
+  }
   const value = await readNativeChatForHost({ ...args, kind: 'hermes-history' }, signal)
   if (value !== null && !Array.isArray(value)) {
     throw new Error('Invalid Hermes transcript')
@@ -43,6 +51,9 @@ export async function hasHermesSessionViaWorker(args: {
   dbPath: string
   sessionId: string
 }): Promise<boolean> {
+  if (!openCodeWslPath(args.dbPath)) {
+    return hasHermesSessionViaRust(args)
+  }
   const value = await readNativeChatForHost({ ...args, kind: 'hermes-exists' })
   if (value === null || !('exists' in value)) {
     throw new Error('Invalid Hermes session check')
