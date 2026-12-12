@@ -78,6 +78,35 @@ describe('requestSettled', () => {
     await expect(failure).resolves.toEqual({ ok: false })
   })
 
+  it('bypasses minIntervalMs immediately for urgent requests', async () => {
+    const read = createBotHostRead<Value>(
+      'test.read',
+      (result: { n: number }, authority) => ({ n: result.n, authority }),
+      'read failed',
+      ['items', 'workers'],
+      500
+    )
+    read.subscribe(bot, () => {})
+    read.request(bot)
+    await flush()
+    expect(calls).toHaveLength(1)
+    calls[0].resolve({ n: 1 })
+    await flush()
+
+    // Non-urgent request within minIntervalMs waits on timer.
+    read.request(bot)
+    await flush()
+    expect(calls).toHaveLength(1)
+
+    // Urgent request cancels the throttle timer and runs on the next microtask.
+    read.request(bot, null, true)
+    await flush()
+    expect(calls).toHaveLength(2)
+    calls[1].resolve({ n: 2 })
+    await flush()
+    expect(read.snapshot(KEY)?.n).toBe(2)
+  })
+
   it('uses only the remaining part of an existing deadline', async () => {
     const read = makeRead()
     read.subscribe(bot, () => {})

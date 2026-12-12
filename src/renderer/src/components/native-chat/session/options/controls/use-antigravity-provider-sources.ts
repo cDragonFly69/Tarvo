@@ -77,8 +77,19 @@ export function buildAntigravityProviders(state: AntigravityAccountState | null)
   return { providers, nativeAccount }
 }
 
-export function useAntigravityProviderSources(enabled: boolean) {
-  const [state, setState] = useState<AntigravityAccountState | null>(null)
+let cachedAntigravityAccountState: AntigravityAccountState | null = null
+
+export function resetAntigravityProviderSourcesCacheForTest(): void {
+  cachedAntigravityAccountState = null
+}
+
+export function useAntigravityProviderSources(
+  accountsEnabled: boolean,
+  modelsEnabled: boolean = accountsEnabled
+) {
+  const [state, setState] = useState<AntigravityAccountState | null>(
+    () => cachedAntigravityAccountState
+  )
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [models, setModels] = useState<AgentSessionModelOption[]>([])
@@ -86,7 +97,7 @@ export function useAntigravityProviderSources(enabled: boolean) {
   const [modelsError, setModelsError] = useState<CcSwitchCatalogError | null>(null)
   const [accountsRevision, setAccountsRevision] = useState(0)
   const [modelsRevision, setModelsRevision] = useState(0)
-  const hasStateRef = useRef(false)
+  const hasStateRef = useRef(cachedAntigravityAccountState !== null)
   const hasModelsRef = useRef(false)
   const selectRevisionRef = useRef(0)
 
@@ -99,38 +110,44 @@ export function useAntigravityProviderSources(enabled: boolean) {
   }, [])
 
   useEffect(() => {
-    if (!enabled) {
+    if (!accountsEnabled) {
       return
     }
     let disposed = false
-    if (!hasStateRef.current) {
-      setLoading(true)
+    const readAccounts = () => {
+      if (!hasStateRef.current) {
+        setLoading(true)
+      }
+      void callAntigravityAccounts({ kind: 'local' }, { runtime: 'host' }, 'List')
+        .then((next) => {
+          if (!disposed) {
+            cachedAntigravityAccountState = next
+            hasStateRef.current = true
+            setState(next)
+            setError(null)
+          }
+        })
+        .catch((cause: unknown) => {
+          if (!disposed) {
+            setError(cause instanceof Error ? cause.message : String(cause))
+          }
+        })
+        .finally(() => {
+          if (!disposed) {
+            setLoading(false)
+          }
+        })
     }
-    void callAntigravityAccounts({ kind: 'local' }, { runtime: 'host' }, 'List')
-      .then((next) => {
-        if (!disposed) {
-          hasStateRef.current = true
-          setState(next)
-          setError(null)
-        }
-      })
-      .catch((cause: unknown) => {
-        if (!disposed) {
-          setError(cause instanceof Error ? cause.message : String(cause))
-        }
-      })
-      .finally(() => {
-        if (!disposed) {
-          setLoading(false)
-        }
-      })
+    readAccounts()
+    window.addEventListener('focus', readAccounts)
     return () => {
       disposed = true
+      window.removeEventListener('focus', readAccounts)
     }
-  }, [enabled, accountsRevision])
+  }, [accountsEnabled, accountsRevision])
 
   useEffect(() => {
-    if (!enabled) {
+    if (!modelsEnabled) {
       return
     }
     let disposed = false
@@ -168,7 +185,7 @@ export function useAntigravityProviderSources(enabled: boolean) {
       disposed = true
       controller.abort()
     }
-  }, [enabled, modelsRevision])
+  }, [modelsEnabled, modelsRevision])
 
   const selectAccount = useCallback(async (providerId?: string) => {
     const accountId = antigravityAccountIdFromProviderId(providerId)
@@ -208,6 +225,7 @@ export function useAntigravityProviderSources(enabled: boolean) {
       if (requestRevision !== selectRevisionRef.current) {
         return
       }
+      cachedAntigravityAccountState = next
       setState(next)
       setError(null)
       forgetHostModelCatalogSnapshots({ kind: 'local' }, ['antigravity'])

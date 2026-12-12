@@ -39,7 +39,11 @@ export function useNativeChatModelBrowser(
   const antigravityCcSwitchCatalog = useCcSwitchProviders(
     needsAntigravityCcSwitchCatalog && open ? 'antigravity' : undefined
   )
-  const antigravityCatalog = useAntigravityProviderSources(open)
+  const needsAntigravityAccounts =
+    open ||
+    currentClient === 'antigravity' ||
+    Boolean(control.selection?.route?.providerId?.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX))
+  const antigravityCatalog = useAntigravityProviderSources(needsAntigravityAccounts, open)
   const antigravityCcsProviders =
     control.app === 'antigravity' ? control.providers : antigravityCcSwitchCatalog.providers
   const mergedAntigravityProviders = useMemo(

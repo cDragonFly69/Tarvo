@@ -51,21 +51,27 @@ export type BotChangeScope = {
   /** `groupIds` as a peer's notice carried it, unread: only an open room reads it (botGroupRoomConcerned),
    *  so a reader that wants no room never walks the list. */
   receivedGroupIds?: readonly unknown[]
+  /** Owner-facing Needs you change: flush quiet windows and bypass renderer read gaps immediately. */
+  urgent?: true
 }
 
+export type BotItemChangeRef = { uid: string; ownerBotId: string; status?: string }
+
 /** The notice of these changed items, by bot; null for none. */
-export function botItemsChangeScope(
-  items: readonly { uid: string; ownerBotId: string }[]
-): BotChangeScope | null {
+export function botItemsChangeScope(items: readonly BotItemChangeRef[]): BotChangeScope | null {
   const itemUids: Record<string, string[]> = {}
-  for (const { uid, ownerBotId } of items) {
+  let urgent = false
+  for (const { uid, ownerBotId, status } of items) {
     ;(itemUids[ownerBotId] ??= []).push(uid)
+    if (status === 'needs_you') {
+      urgent = true
+    }
   }
   const botIds = Object.keys(itemUids)
   if (botIds.length === 0) {
     return null
   }
-  return { botIds, kinds: ['items'], itemUids }
+  return { botIds, kinds: ['items'], itemUids, ...(urgent ? { urgent: true as const } : {}) }
 }
 
 /** What a reader re-reads for: its bot (absent for a host-wide reader) and the kinds it shows. */
@@ -147,6 +153,7 @@ export type PendingBotChanges = {
   itemUids: Map<string, Set<string> | null>
   /** The rooms a `groups` change named; null once one named none (every room), absent before any. */
   groupIds?: Set<string> | null
+  urgent?: true
 }
 
 export function pendingBotChanges(): PendingBotChanges {
@@ -157,6 +164,9 @@ export function pendingBotChanges(): PendingBotChanges {
 export const BOT_CHANGE_ITEM_UIDS_MAX = 100
 
 export function addBotChange(pending: PendingBotChanges, scope: BotChangeScope): void {
+  if (scope.urgent) {
+    pending.urgent = true
+  }
   const kinds: readonly (BotChangeKind | typeof ANY_KIND)[] =
     scope.kinds && scope.kinds.length > 0 ? scope.kinds : [ANY_KIND]
   if (kinds.includes('groups') || kinds.includes(ANY_KIND)) {
@@ -202,7 +212,10 @@ export function botChangeNotice(pending: PendingBotChanges): BotChangeScope {
   const allScoped = entries.every(([, bots]) => bots !== null)
   const botIds = allScoped ? [...new Set(entries.flatMap(([, bots]) => [...(bots ?? [])]))] : null
   if (pending.kinds.has(ANY_KIND)) {
-    return botIds ? { botIds } : {}
+    return {
+      ...(botIds ? { botIds } : {}),
+      ...(pending.urgent ? { urgent: true as const } : {})
+    }
   }
   const groupIds = pending.kinds.has('groups') && pending.groupIds ? [...pending.groupIds] : null
   const kinds = entries.map(([kind]) => kind).filter((kind) => kind !== ANY_KIND)
@@ -223,7 +236,8 @@ export function botChangeNotice(pending: PendingBotChanges): BotChangeScope {
     ...(sameBots || scoped.length === 0 ? {} : { kindBots: Object.fromEntries(scoped) }),
     ...(named.length > 0 ? { itemUids: Object.fromEntries(named) } : {}),
     ...(pending.kinds.has('workers') ? { namesItems: true as const } : {}),
-    ...(groupIds ? { groupIds } : {})
+    ...(groupIds ? { groupIds } : {}),
+    ...(pending.urgent ? { urgent: true as const } : {})
   }
 }
 
@@ -280,13 +294,15 @@ export function readBotChangeScope(event: unknown): BotChangeScope | undefined {
       : 'receivedGroupIds' in event && Array.isArray(event.receivedGroupIds)
         ? event.receivedGroupIds
         : undefined
+  const urgent = 'urgent' in event && event.urgent === true ? (true as const) : undefined
   return botIds || kinds
     ? {
         ...(botIds ? { botIds } : {}),
         ...(kinds ? { kinds } : {}),
         ...(kindBots ? { kindBots } : {}),
         ...(needsYou ? { needsYou } : {}),
-        ...(receivedGroupIds ? { receivedGroupIds } : {})
+        ...(receivedGroupIds ? { receivedGroupIds } : {}),
+        ...(urgent ? { urgent } : {})
       }
     : undefined
 }
