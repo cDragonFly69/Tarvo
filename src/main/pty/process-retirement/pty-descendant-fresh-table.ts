@@ -1,14 +1,12 @@
-import { execFile } from 'node:child_process'
 import {
   inProcessDeadlineAllowanceMs,
   inProcessSliceMs,
   runPsInProcess
 } from '../../../shared/process-observation/darwin/libproc-process-table'
 import { parseProcessTable, type ProcessTableRow } from './pty-process-table-parser'
+import { captureProcessTableViaRust } from './rust-process-tree-probe'
 
 export const DESCENDANT_SNAPSHOT_TIMEOUT_MS = 1_000
-// Busy hosts can exceed execFile’s 1MB default; truncated output would omit descendants.
-const PS_MAX_BUFFER_BYTES = 32 * 1024 * 1024
 
 export type ProcessTableCapture = {
   rows: ProcessTableRow[]
@@ -44,17 +42,6 @@ async function readFreshProcessTableOnce(
   if (inProcess && !inProcess.timedOut) {
     return { rows: parseProcessTable(inProcess.stdout, { stat: true }), capturedAtMs }
   }
-  const options = { maxBuffer: PS_MAX_BUFFER_BYTES, timeout: timeoutMs, env }
-  return new Promise((resolve, reject) => {
-    execFile('ps', DESCENDANT_PS_ARGS, { ...options, killSignal: 'SIGKILL' }, (error, stdout) => {
-      try {
-        if (error) {
-          throw error
-        }
-        resolve({ rows: parseProcessTable(stdout, { stat: true }), capturedAtMs })
-      } catch (failure) {
-        reject(failure)
-      }
-    })
-  })
+  const rustCapture = await captureProcessTableViaRust(timeoutMs)
+  return { rows: rustCapture.rows, capturedAtMs }
 }

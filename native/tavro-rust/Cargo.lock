@@ -1260,6 +1260,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "tavro-runtime"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "libc",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "tavro-rust"
 version = "0.1.0"
 dependencies = [
@@ -1270,6 +1282,7 @@ dependencies = [
  "serde_json",
  "tavro-history",
  "tavro-knowledge",
+ "tavro-runtime",
  "tavro-usage",
  "tavro-workspace",
  "tempfile",
