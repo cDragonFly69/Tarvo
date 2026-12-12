@@ -10,7 +10,8 @@ import { errorMessage } from '../../shared/errors/error-message'
 import { resolveSessionFilePath, type ResolveSessionFileOptions } from './session-file-resolver'
 import { openTranscriptReadStream } from './transcript-filesystem/wsl-transcript-fs-access'
 import { wslTranscriptFsRefusal } from './transcript-filesystem/wsl-transcript-fs-error'
-import { decodeClaudeChatTranscriptLine } from './transcript-decoding/transcript-line-decoders-claude'
+import { streamClaudeTranscriptViaRust } from './transcript-decoding/rust-claude-history'
+import { inTranscriptFileOrder } from './transcript-streaming/transcript-file-order'
 import { decodeCodexTranscriptLine } from './transcript-decoding/transcript-line-decoders-codex'
 import { decodeGrokTranscriptLine } from './transcript-decoding/transcript-line-decoders-grok'
 import { decodeOmpTranscriptLine } from './transcript-decoding/transcript-line-decoders-omp'
@@ -58,13 +59,25 @@ export async function readNativeChatTranscript(
   try {
     const transcriptAgent = resolveNativeChatTranscriptAgent(agent)
     if (transcriptAgent === 'claude') {
-      return {
-        messages: await readTranscript(
-          filePath,
-          decodeClaudeChatTranscriptLine,
-          options.sourceOrder
-        )
-      }
+      const stream = openTranscriptReadStream(filePath, {}, 'exact')
+      const messages: NativeChatMessage[] = []
+      let latest = Number.NEGATIVE_INFINITY
+      await streamClaudeTranscriptViaRust(
+        { mode: 'chat', filePath, emitLine: false },
+        stream,
+        (event) => {
+          if (event.message) {
+            const ordered = inTranscriptFileOrder(
+              event.message,
+              latest,
+              options.sourceOrder ? event.offset : undefined
+            )
+            latest = ordered.latest
+            messages.push(ordered.message)
+          }
+        }
+      )
+      return { messages }
     }
     if (transcriptAgent === 'codex') {
       return {

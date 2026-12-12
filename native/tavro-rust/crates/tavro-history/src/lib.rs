@@ -1,11 +1,17 @@
+mod chat_types;
+mod claude_history;
 mod codex_history;
 mod codex_line;
 mod codex_protocol;
+mod opencode_blocks;
+mod opencode_history;
 mod pi_branch;
 mod pi_json;
 mod pi_protocol;
 
+pub use claude_history::serve_claude_history;
 pub use codex_protocol::serve_codex_history;
+pub use opencode_history::serve_opencode_history;
 pub use pi_protocol::serve_pi_history;
 
 #[derive(Debug, thiserror::Error)]
