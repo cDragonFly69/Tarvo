@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { realpath } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { quotePosixShell } from '../../shared/shell/launch/shell-argument-quoting'
@@ -81,14 +82,40 @@ export function bundledRipgrepCommand(options: { wsl?: boolean } = {}): string {
   const os = options.wsl ? 'linux' : process.platform
   const platform = toBundledRipgrepPlatform(os, process.arch)
   const resolved = platform ? resolveBundledRipgrepPath(platform) : null
-  if (resolved) {
-    return resolved
+  return resolved ?? missingRipgrepCommand(platform ?? `${os}-${process.arch}`)
+}
+
+export async function bundledRipgrepCommandAsync(wsl: boolean): Promise<string> {
+  const os = wsl ? 'linux' : process.platform
+  const platform = toBundledRipgrepPlatform(os, process.arch)
+  if (!platform) {
+    return missingRipgrepCommand(`${os}-${process.arch}`)
   }
+  if (!resolvedPaths.has(platform)) {
+    for (const candidate of candidatePaths(platform)) {
+      try {
+        const path = await realpath(candidate)
+        resolvedPaths.set(platform, path)
+        return path
+      } catch (error) {
+        if (
+          !(error instanceof Error && 'code' in error) ||
+          (error.code !== 'ENOENT' && error.code !== 'ENOTDIR')
+        ) {
+          throw error
+        }
+      }
+    }
+  }
+  return resolvedPaths.get(platform) ?? missingRipgrepCommand(platform)
+}
+
+function missingRipgrepCommand(platform: string): string {
   if (!isPackagedApp()) {
     return PATH_RIPGREP_COMMAND
   }
   // Even unsupported/missing packaged builds must use an expected absolute path: bare rg lets Windows execute checkout-local rg.exe.
-  return candidatePaths(platform ?? `${os}-${process.arch}`)[0] ?? PATH_RIPGREP_COMMAND
+  return candidatePaths(platform)[0] ?? PATH_RIPGREP_COMMAND
 }
 
 /** Guest uname selects Linux rg architecture, which can differ from Windows Tavro; wslpath honors custom automount roots.

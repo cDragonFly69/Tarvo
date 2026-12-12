@@ -140,9 +140,10 @@ export function buildRustRuntime({
   }
 
   const binaryName = rustRuntimeBinaryName(platform)
+  const targetDir = resolve(crateRoot, env.CARGO_TARGET_DIR ?? 'target')
   const builtPath = crossTriple
-    ? join(crateRoot, 'target', crossTriple, 'release', binaryName)
-    : join(crateRoot, 'target', 'release', binaryName)
+    ? join(targetDir, crossTriple, 'release', binaryName)
+    : join(targetDir, 'release', binaryName)
   if (!existsSync(builtPath)) {
     throw new Error(`Expected built Rust binary at ${builtPath}`)
   }

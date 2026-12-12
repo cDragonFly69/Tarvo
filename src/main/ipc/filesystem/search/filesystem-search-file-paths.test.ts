@@ -1,4 +1,4 @@
-import { chmod, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnProcess } from '@tavro/process-host'
@@ -243,7 +243,7 @@ describe('searchQuickOpenFilePaths (Rust tavro-workspace)', () => {
     const root = await makeTempDir('tavro-ws-abort-')
     const pidFile = join(root, 'slow-rg.pid')
     const fakeRg = join(root, 'fake-rg.sh')
-    await writeFile(fakeRg, `#!/bin/sh\necho $$ > "${pidFile}"\nsleep 30\n`)
+    await writeFile(fakeRg, `#!/bin/sh\necho $$ > "${pidFile}"\nexec sleep 30\n`)
     await chmod(fakeRg, 0o755)
 
     // Pre-aborted signal rejects immediately.
@@ -272,9 +272,17 @@ describe('searchQuickOpenFilePaths (Rust tavro-workspace)', () => {
       rgProgram: fakeRg,
       signal: controller.signal
     })
-    await new Promise((resolve) => setTimeout(resolve, 150))
-    controller.abort()
-    await expect(promise).rejects.toSatisfy((error: unknown) => isFileListingCancellation(error))
+    const cancelled = expect(promise).rejects.toSatisfy((error: unknown) =>
+      isFileListingCancellation(error)
+    )
+    try {
+      await expect.poll(async () => Number(await readFile(pidFile, 'utf8'))).toBeGreaterThan(0)
+    } finally {
+      controller.abort()
+      await cancelled
+    }
+    const pid = Number(await readFile(pidFile, 'utf8'))
+    expect(() => process.kill(pid, 0)).toThrow(expect.objectContaining({ code: 'ESRCH' }))
 
     // Verify the error-class mapping helper is wired (types and classes stay aligned).
     expect(new RipgrepFilenameEncodingError()).toBeInstanceOf(RipgrepFilenameError)

@@ -1,13 +1,35 @@
-import { appendFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import {
+  appendFile,
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readFile,
+  realpath,
+  rm,
+  writeFile
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { build } from 'esbuild'
-import { describe, expect, it } from 'vitest'
-import Database from '../../sqlite/sync-database'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  TS_1,
+  codexTokenLine,
+  seedAllProviders,
+  appendAllProviders
+} from './usage-scan-worker-fixture'
+import { readClaudeUsageSourceCache } from '../../claude-usage/persisted-source-cache'
+import type { CodexUsagePersistedFile } from '../../codex-usage/types'
+import type { MuseUsagePersistedFile } from '../../muse-usage/types'
+import type { OpenCodeUsagePersistedDatabase } from '../../opencode-usage/types'
+import { ANTIGRAVITY_CACHE_FILE_NAME } from '../../antigravity-usage/antigravity-usage-cache'
 import { resolveRustRuntimePath } from '../../rust-runtime/rust-runtime-path'
 import { spawnWorkerThread } from '../../worker-threads/worker-thread-spawn'
-import { writeOpenCodeUsageDatabase } from '../../opencode-usage/opencode-usage-sqlite-fixture'
-import { usageSourceCachePath, type UsageSourceCacheRef } from '../cache/usage-source-cache-file'
+import {
+  readUsageSourceCache,
+  usageSourceCachePath,
+  type UsageSourceCacheRef
+} from '../cache/usage-source-cache-file'
 import type { UsageScanWorktreeRef } from '../provider-lifecycle/usage-provider-contract'
 import { getUsageWorktreeFingerprint } from '../worktree-attribution/usage-worktree-refs'
 import {
@@ -17,24 +39,6 @@ import {
   scanOpenCodeUsageOnWorker,
   UsageScanWorkerClient
 } from './usage-scan-worker-client'
-
-const TS_1 = '2026-12-09T01:00:00.000Z'
-const TS_2 = '2026-12-09T01:05:00.000Z'
-const TS_1_MICROS = Date.parse(TS_1) * 1000
-
-function canonical(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    return value.map(canonical)
-  }
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value)
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([k, v]) => [k, canonical(v)])
-    )
-  }
-  return value
-}
 
 function fingerprintFor(worktrees: readonly UsageScanWorktreeRef[]): string {
   const byRepo = new Map<string, { worktreeId: string; path: string; displayName: string }[]>()
@@ -46,44 +50,6 @@ function fingerprintFor(worktrees: readonly UsageScanWorktreeRef[]): string {
   return getUsageWorktreeFingerprint(byRepo)
 }
 
-function claudeTurnLine(id: string, cwd: string, timestamp: string, inputTokens: number): string {
-  return JSON.stringify({
-    type: 'assistant',
-    sessionId: 'claude-e2e-1',
-    cwd,
-    timestamp,
-    message: {
-      id,
-      model: 'claude-sonnet-4-6',
-      usage: {
-        input_tokens: inputTokens,
-        output_tokens: 40,
-        cache_read_input_tokens: 10,
-        cache_creation_input_tokens: 5
-      }
-    }
-  })
-}
-
-function codexTokenLine(timestamp: string, totalInput: number, totalOutput: number): string {
-  return JSON.stringify({
-    type: 'event_msg',
-    timestamp,
-    payload: {
-      type: 'token_count',
-      info: {
-        total_token_usage: {
-          input_tokens: totalInput,
-          cached_input_tokens: 0,
-          output_tokens: totalOutput,
-          reasoning_output_tokens: 0,
-          total_tokens: totalInput + totalOutput
-        }
-      }
-    }
-  })
-}
-
 async function bundleWorkerEntry(dir: string): Promise<string> {
   const entry = join(dir, 'usage-scan-worker.cjs')
   await build({
@@ -92,293 +58,269 @@ async function bundleWorkerEntry(dir: string): Promise<string> {
     bundle: true,
     platform: 'node',
     format: 'cjs',
+    banner: {
+      js: "if (process.env.TAVRO_USAGE_TEST_HOME && require('node:os').homedir() !== process.env.TAVRO_USAGE_TEST_HOME) throw new Error('Usage fixture worker escaped its synthetic home'); Date.now = () => Date.parse('2026-12-09T02:00:00.000Z')"
+    },
     logLevel: 'silent'
   })
   return entry
 }
 
-async function seedAllProviders(fakeHome: string, wtAlpha: string) {
-  const userData = join(fakeHome, 'tavro-user-data')
-  const xdgData = join(fakeHome, '.local', 'share')
-
-  // 1. Claude transcript
-  const claudeDir = join(fakeHome, '.claude', 'projects', 'alpha')
-  await mkdir(claudeDir, { recursive: true })
-  const claudeFile = join(claudeDir, 'claude-e2e-1.jsonl')
-  await writeFile(claudeFile, `${claudeTurnLine('msg-1', wtAlpha, TS_1, 100)}\n`)
-
-  // 2. Codex rollout
-  const codexDir = join(fakeHome, '.codex', 'sessions', '2026', '12', '09')
-  await mkdir(codexDir, { recursive: true })
-  const codexFile = join(codexDir, 'rollout-e2e-1.jsonl')
-  await writeFile(
-    codexFile,
-    `${[
-      JSON.stringify({ type: 'session_meta', payload: { id: 'codex-e2e-1', cwd: wtAlpha } }),
-      JSON.stringify({
-        type: 'turn_context',
-        payload: { turn_id: 'turn-1', cwd: wtAlpha, model: 'gpt-5-codex' }
-      }),
-      codexTokenLine(TS_1, 200, 50)
-    ].join('\n')}\n`
-  )
-
-  // 3. Muse session log
-  const museDir = join(xdgData, 'muse', 'sessions', '2026', '12', '09', 'muse-e2e-1')
-  await mkdir(museDir, { recursive: true })
-  const museFile = join(museDir, 'session.jsonl')
-  await writeFile(
-    museFile,
-    `${[
-      JSON.stringify({
-        payload_type: 'runtime.session.metadata',
-        payload: { record: { workspace_root: wtAlpha, model_id: 'muse-1' } }
-      }),
-      JSON.stringify({
-        payload_type: 'runtime.session',
-        recorded_at: TS_1_MICROS,
-        payload: {
-          event: { kind: 'model_completed', usage: { input_tokens: 80, output_tokens: 20 } }
-        }
-      })
-    ].join('\n')}\n`
-  )
-
-  // 4. OpenCode SQLite database
-  const openCodeDb = join(xdgData, 'opencode', 'opencode.db')
-  writeOpenCodeUsageDatabase(openCodeDb, {
-    generation: 'v2-only',
-    worktree: wtAlpha,
-    v2Sessions: [
-      {
-        id: 'oc-e2e-1',
-        directory: wtAlpha,
-        title: 'OC E2E',
-        model: 'gpt-5',
-        cost: 0.01,
-        tokensInput: 300,
-        tokensOutput: 60,
-        tokensCacheRead: 20,
-        tokensCacheWrite: 0,
-        timeCreated: Date.parse(TS_1),
-        timeUpdated: Date.parse(TS_1)
-      }
-    ]
-  })
-
-  // 5. Antigravity journal database
-  await mkdir(userData, { recursive: true })
-  const agDb = new Database(join(userData, 'agent-session-domain.db'))
-  try {
-    agDb.exec(`
-      CREATE TABLE agent_session_records(session_id TEXT, record_json TEXT);
-      CREATE TABLE journal_chat_state(session_id TEXT, epoch TEXT, last_sequence INTEGER);
-      CREATE TABLE journal_items(session_id TEXT, item_id TEXT, revision INTEGER, kind TEXT, root INTEGER, payload_json TEXT);
-    `)
-    agDb
-      .prepare('INSERT INTO agent_session_records VALUES (?, ?)')
-      .run('ag-e2e-1', JSON.stringify({ provider: 'antigravity' }))
-    agDb.prepare('INSERT INTO journal_chat_state VALUES (?, ?, ?)').run('ag-e2e-1', 'ep-1', 1)
-    agDb.prepare('INSERT INTO journal_items VALUES (?, ?, ?, ?, ?, ?)').run(
-      'ag-e2e-1',
-      'turn-1',
-      1,
-      'turn',
-      1,
-      JSON.stringify({
-        body: {
-          kind: 'turn',
-          state: 'completed',
-          completedAt: Date.parse(TS_1),
-          tokenUsage: {
-            scope: 'turn',
-            tokens: {
-              inputTokens: 150,
-              cacheReadInputTokens: 10,
-              cacheCreationInputTokens: 0,
-              outputTokens: 30
-            }
-          }
-        }
-      })
-    )
-  } finally {
-    agDb.close()
-  }
-
-  return { userData, xdgData, claudeFile, codexFile, museFile, openCodeDb }
-}
-
 describe('2.6 usage scan-worker end-to-end equivalence, incremental cache, and recovery', () => {
-  it('runs all five providers concurrently, matches cold vs incremental/warm scans, re-attributes on worktree rename, and isolates corrupt cache/input', async () => {
+  it('preserves all five providers and persisted source state through warm, append, rename, corrupt-cache recovery, and deletion', async () => {
     const dir = await realpath(await mkdtemp(join(tmpdir(), 'tavro-usage-e2e-')))
     const fakeHome = join(dir, 'home')
     const wtAlpha = join(dir, 'repo-alpha')
     await mkdir(fakeHome, { recursive: true })
     await mkdir(wtAlpha, { recursive: true })
-
-    const { userData, xdgData, claudeFile, codexFile, openCodeDb } = await seedAllProviders(
-      fakeHome,
-      wtAlpha
-    )
+    const corpus = await seedAllProviders(fakeHome, wtAlpha)
+    const { userData, xdgData, openCodeDb, antigravityDir } = corpus
     const entry = await bundleWorkerEntry(dir)
     const workerEnv: NodeJS.ProcessEnv = {
       ...process.env,
       HOME: fakeHome,
+      USERPROFILE: fakeHome,
+      TAVRO_USAGE_TEST_HOME: fakeHome,
       XDG_DATA_HOME: xdgData,
       XDG_CONFIG_HOME: join(fakeHome, '.config'),
       TAVRO_USER_DATA_PATH: userData,
       OPENCODE_DB: openCodeDb,
       TAVRO_RUST_RUNTIME_PATH: resolveRustRuntimePath()
     }
-    const prevHome = process.env.HOME
-    process.env.HOME = fakeHome
-    const client = new UsageScanWorkerClient({
-      workerFactory: () => spawnWorkerThread(entry, { name: 'tavro-usage-scan', env: workerEnv })
-    })
-
+    const createClient = () =>
+      new UsageScanWorkerClient({
+        workerFactory: () => spawnWorkerThread(entry, { name: 'tavro-usage-scan', env: workerEnv })
+      })
+    let client = createClient()
     const worktrees: UsageScanWorktreeRef[] = [
       { repoId: 'repo-1', worktreeId: 'wt-alpha', path: wtAlpha, displayName: 'alpha' }
     ]
-    const fp1 = fingerprintFor(worktrees)
-    const cacheRef = (name: string, schemaVersion: number, fp: string): UsageSourceCacheRef => ({
-      path: join(userData, `${name}-sources.json`),
+    const cacheRef = (
+      prefix: string,
+      provider: string,
+      schemaVersion: number,
+      trees = worktrees
+    ): UsageSourceCacheRef => ({
+      path: join(userData, `${prefix}-${provider}-sources.json`),
       schemaVersion,
-      worktreeFingerprint: fp
+      worktreeFingerprint: fingerprintFor(trees)
     })
-
-    try {
-      // 1. Concurrent cold scan across all 5 providers on one shared worker.
-      const [claude1, codex1, muse1, openCode1, ag1] = await Promise.all([
+    type Reports = {
+      claude: Awaited<ReturnType<typeof scanClaudeUsageOnWorker>>
+      codex: Awaited<ReturnType<typeof scanCodexUsageOnWorker>>
+      muse: Awaited<ReturnType<typeof scanMuseUsageOnWorker>>
+      opencode: Awaited<ReturnType<typeof scanOpenCodeUsageOnWorker>>
+      antigravity: Awaited<ReturnType<UsageScanWorkerClient['antigravity']>>
+    }
+    const scan = async (
+      prefix: string,
+      trees = worktrees,
+      previous?: Reports,
+      journalHome = userData
+    ): Promise<Reports> => {
+      const [claude, codex, muse, opencode, antigravity] = await Promise.all([
         scanClaudeUsageOnWorker(
           (body) => client.scan(body.providerId === 'claude' ? { ...body, profileDirs: [] } : body),
-          worktrees,
-          cacheRef('claude', 7, fp1)
-        ),
-        scanCodexUsageOnWorker((body) => client.scan(body), worktrees, cacheRef('codex', 8, fp1)),
-        scanMuseUsageOnWorker((body) => client.scan(body), worktrees, cacheRef('muse', 3, fp1)),
-        scanOpenCodeUsageOnWorker(
-          (body) => client.scan(body),
-          worktrees,
-          cacheRef('opencode', 5, fp1)
-        ),
-        client.antigravity(userData, [])
-      ])
-
-      expect(claude1.sessions).toHaveLength(1)
-      expect(claude1.sessions[0].primaryWorktreeId).toBe('wt-alpha')
-      expect(claude1.sessions[0].totalInputTokens).toBe(100)
-
-      expect(codex1.sessions).toHaveLength(1)
-      expect(codex1.sessions[0].primaryWorktreeId).toBe('wt-alpha')
-      expect(codex1.sessions[0].totalInputTokens).toBe(200)
-
-      expect(muse1.sessions).toHaveLength(1)
-      expect(muse1.sessions[0].primaryWorktreeId).toBe('wt-alpha')
-      expect(muse1.sessions[0].totalInputTokens).toBe(80)
-
-      expect(openCode1.sessions).toHaveLength(1)
-      expect(openCode1.sessions[0].primaryWorktreeId).toBe('wt-alpha')
-      expect(openCode1.sessions[0].totalInputTokens).toBe(320)
-
-      expect(ag1.journalEntries).toHaveLength(1)
-      expect(ag1.journalEntries[0].totalTokens).toBe(190)
-
-      // 2. Warm cache hit with projectionBasis produces exact canonical equivalence.
-      const [claudeWarm, codexWarm] = await Promise.all([
-        scanClaudeUsageOnWorker(
-          (body) => client.scan(body.providerId === 'claude' ? { ...body, profileDirs: [] } : body),
-          worktrees,
-          cacheRef('claude', 7, fp1),
-          claude1
+          trees,
+          cacheRef(prefix, 'claude', 7, trees),
+          previous?.claude
         ),
         scanCodexUsageOnWorker(
           (body) => client.scan(body),
-          worktrees,
-          cacheRef('codex', 8, fp1),
-          codex1
-        )
-      ])
-      expect(canonical(claudeWarm.sessions)).toEqual(canonical(claude1.sessions))
-      expect(canonical(claudeWarm.dailyAggregates)).toEqual(canonical(claude1.dailyAggregates))
-      expect(canonical(codexWarm.sessions)).toEqual(canonical(codex1.sessions))
-      expect(canonical(codexWarm.dailyAggregates)).toEqual(canonical(codex1.dailyAggregates))
-
-      // 3. Incremental append matches a fresh cold scan with empty sidecar byte-for-byte.
-      await appendFile(claudeFile, `${claudeTurnLine('msg-2', wtAlpha, TS_2, 250)}\n`)
-      await appendFile(codexFile, `${codexTokenLine(TS_2, 500, 120)}\n`)
-
-      const [claudeInc, codexInc, claudeFresh, codexFresh] = await Promise.all([
-        scanClaudeUsageOnWorker(
-          (body) => client.scan(body.providerId === 'claude' ? { ...body, profileDirs: [] } : body),
-          worktrees,
-          cacheRef('claude', 7, fp1),
-          claudeWarm
-        ),
-        scanCodexUsageOnWorker(
-          (body) => client.scan(body),
-          worktrees,
-          cacheRef('codex', 8, fp1),
-          codexWarm
-        ),
-        scanClaudeUsageOnWorker(
-          (body) => client.scan(body.providerId === 'claude' ? { ...body, profileDirs: [] } : body),
-          worktrees,
-          cacheRef('claude-fresh', 7, fp1)
-        ),
-        scanCodexUsageOnWorker(
-          (body) => client.scan(body),
-          worktrees,
-          cacheRef('codex-fresh', 8, fp1)
-        )
-      ])
-      expect(claudeInc.sessions[0].totalInputTokens).toBe(350)
-      expect(codexInc.sessions[0].totalInputTokens).toBe(500)
-      expect(canonical(claudeInc.sessions)).toEqual(canonical(claudeFresh.sessions))
-      expect(canonical(claudeInc.dailyAggregates)).toEqual(canonical(claudeFresh.dailyAggregates))
-      expect(canonical(codexInc.sessions)).toEqual(canonical(codexFresh.sessions))
-      expect(canonical(codexInc.dailyAggregates)).toEqual(canonical(codexFresh.dailyAggregates))
-
-      // 4. Worktree displayName change invalidates affected cached sources and re-attributes.
-      const renamedWorktrees: UsageScanWorktreeRef[] = [
-        { repoId: 'repo-1', worktreeId: 'wt-alpha', path: wtAlpha, displayName: 'alpha-v2' }
-      ]
-      const fp2 = fingerprintFor(renamedWorktrees)
-      const codexRenamed = await scanCodexUsageOnWorker(
-        (body) => client.scan(body),
-        renamedWorktrees,
-        cacheRef('codex', 8, fp2),
-        codexInc
-      )
-      expect(codexRenamed.dailyAggregates[0].projectLabel).toBe('alpha-v2')
-
-      // 5. Corrupted sidecar cache + malformed JSONL line recover cleanly without blocking sibling providers.
-      await writeFile(cacheRef('codex', 8, fp2).path, '{corrupt-sidecar-json')
-      await appendFile(codexFile, '{truncated malformed json line\n')
-      const [codexRecovered, museSibling] = await Promise.all([
-        scanCodexUsageOnWorker(
-          (body) => client.scan(body),
-          renamedWorktrees,
-          cacheRef('codex', 8, fp2)
+          trees,
+          cacheRef(prefix, 'codex', 8, trees),
+          previous?.codex
         ),
         scanMuseUsageOnWorker(
           (body) => client.scan(body),
-          renamedWorktrees,
-          cacheRef('muse', 3, fp2)
-        )
+          trees,
+          cacheRef(prefix, 'muse', 3, trees),
+          previous?.muse
+        ),
+        scanOpenCodeUsageOnWorker(
+          (body) => client.scan(body),
+          trees,
+          cacheRef(prefix, 'opencode', 5, trees),
+          previous?.opencode
+        ),
+        client.antigravity(journalHome, [antigravityDir])
       ])
-      expect(codexRecovered.sessions[0].totalInputTokens).toBe(500)
-      expect(museSibling.sessions[0].totalInputTokens).toBe(80)
-    } finally {
-      if (prevHome === undefined) {
-        delete process.env.HOME
-      } else {
-        process.env.HOME = prevHome
-      }
-      await client.dispose()
-      await rm(dir, { recursive: true, force: true })
+      return { claude, codex, muse, opencode, antigravity }
     }
-  }, 30_000)
+    const sourceState = async (prefix: string, trees = worktrees, journalHome = userData) => ({
+      claude: (await readClaudeUsageSourceCache(cacheRef(prefix, 'claude', 7, trees))).sources,
+      codex: await readUsageSourceCache<CodexUsagePersistedFile>(
+        cacheRef(prefix, 'codex', 8, trees)
+      ),
+      muse: await readUsageSourceCache<MuseUsagePersistedFile>(cacheRef(prefix, 'muse', 3, trees)),
+      opencode: await readUsageSourceCache<OpenCodeUsagePersistedDatabase>(
+        cacheRef(prefix, 'opencode', 5, trees)
+      ),
+      antigravity: JSON.parse(
+        await readFile(join(journalHome, ANTIGRAVITY_CACHE_FILE_NAME), 'utf8')
+      )
+    })
+    const freshUserData = join(dir, 'fresh-user-data')
+    try {
+      vi.stubEnv('HOME', fakeHome)
+      vi.stubEnv('USERPROFILE', fakeHome)
+      const cold = await scan('live')
+      expect(cold.claude.sessions).toMatchObject([
+        { sessionId: 'claude-e2e-1', primaryWorktreeId: 'wt-alpha', totalInputTokens: 100 }
+      ])
+      expect(cold.codex.sessions).toMatchObject([
+        { sessionId: 'codex-e2e-1', primaryWorktreeId: 'wt-alpha', totalInputTokens: 200 }
+      ])
+      expect(cold.muse.sessions).toMatchObject([
+        { primaryWorktreeId: 'wt-alpha', totalInputTokens: 80, totalOutputTokens: 20 }
+      ])
+      expect(cold.opencode.sessions).toMatchObject([
+        { sessionId: 'oc-e2e-1', primaryWorktreeId: 'wt-alpha', totalInputTokens: 320 }
+      ])
+      expect(cold.antigravity.journalEntries).toMatchObject([{ totalTokens: 190 }])
+      expect(cold.antigravity.externalEntries).toMatchObject([
+        { inputTokens: 11, outputTokens: 3, totalTokens: 14, costUsd: null }
+      ])
+      const coldSources = await sourceState('live')
+      for (const sources of [
+        coldSources.claude,
+        coldSources.codex,
+        coldSources.muse,
+        coldSources.opencode
+      ]) {
+        expect(sources).toHaveLength(1)
+      }
+      expect(coldSources.claude[0].parseResumeState).toMatchObject({
+        parsedBytes: (await readFile(corpus.claudeFile)).byteLength,
+        lineCount: 2,
+        ownedTokenMaxima: [[100, 40, 10, 5, 0, 0]]
+      })
+      expect(coldSources.codex[0].parseResumeState).toMatchObject({
+        parsedBytes: (await readFile(corpus.codexFile)).byteLength,
+        previousTotals: { inputTokens: 200, outputTokens: 50, totalTokens: 250 }
+      })
+      expect(coldSources.muse[0].ownedEventKeys).toHaveLength(1)
+      expect(coldSources.opencode[0].ownedSessionIds).toEqual(['oc-e2e-1'])
+
+      const warm = await scan('live', worktrees, cold)
+      expect(warm).toEqual(cold)
+      expect(await sourceState('live')).toEqual(coldSources)
+
+      await appendAllProviders(corpus, wtAlpha)
+      const incremental = await scan('live', worktrees, warm)
+      expect(incremental.claude.sessions).toMatchObject([{ totalInputTokens: 400 }])
+      expect(incremental.codex.sessions).toMatchObject([
+        { totalInputTokens: 500, totalOutputTokens: 120 }
+      ])
+      expect(incremental.muse.sessions).toMatchObject([
+        { totalInputTokens: 200, totalOutputTokens: 50 }
+      ])
+      expect(incremental.opencode.sessions).toMatchObject([
+        { totalInputTokens: 570, totalOutputTokens: 90 }
+      ])
+      expect(incremental.antigravity.journalEntries).toMatchObject([
+        { totalTokens: 330 },
+        { totalTokens: 250 }
+      ])
+      expect(
+        incremental.antigravity.externalEntries
+          .map((event) => {
+            if (event.totalTokens === null) {
+              throw new Error('Synthetic external usage must report its token total')
+            }
+            return event.totalTokens
+          })
+          .sort((a, b) => a - b)
+      ).toEqual([14, 49])
+      await mkdir(freshUserData)
+      await copyFile(
+        join(userData, 'agent-session-domain.db'),
+        join(freshUserData, 'agent-session-domain.db')
+      )
+      expect(await scan('fresh', worktrees, undefined, freshUserData)).toEqual(incremental)
+      const incrementalSources = await sourceState('live')
+      expect(await sourceState('fresh', worktrees, freshUserData)).toEqual(incrementalSources)
+      expect(incrementalSources.claude[0].parseResumeState).toMatchObject({
+        parsedBytes: (await readFile(corpus.claudeFile)).byteLength,
+        lineCount: 4,
+        ownedTokenMaxima: [
+          [150, 40, 10, 5, 0, 0],
+          [250, 40, 10, 5, 0, 0]
+        ]
+      })
+      expect(incrementalSources.codex[0].parseResumeState).toMatchObject({
+        parsedBytes: (await readFile(corpus.codexFile)).byteLength,
+        previousTotals: { inputTokens: 500, outputTokens: 120, totalTokens: 620 }
+      })
+      expect(incrementalSources.muse[0].ownedEventKeys).toHaveLength(2)
+
+      const renamedTrees = worktrees.map((tree) => ({ ...tree, displayName: 'alpha-v2' }))
+      const renamed = await scan('live', renamedTrees, incremental)
+      for (const report of [renamed.claude, renamed.codex, renamed.muse, renamed.opencode]) {
+        expect(report.dailyAggregates[0].projectLabel).toBe('alpha-v2')
+      }
+      expect(await scan('renamed-fresh', renamedTrees, undefined, freshUserData)).toEqual(renamed)
+      expect(await sourceState('renamed-fresh', renamedTrees, freshUserData)).toEqual(
+        await sourceState('live', renamedTrees)
+      )
+
+      for (const [provider, version] of [
+        ['claude', 7],
+        ['codex', 8],
+        ['muse', 3],
+        ['opencode', 5]
+      ] as const) {
+        await writeFile(
+          cacheRef('live', provider, version, renamedTrees).path,
+          '{corrupt-sidecar-json'
+        )
+      }
+      await writeFile(join(userData, ANTIGRAVITY_CACHE_FILE_NAME), '{corrupt-antigravity-cache')
+      await appendFile(corpus.codexFile, '{truncated malformed json line\n')
+      await client.dispose()
+      client = createClient()
+      const recovered = await scan('live', renamedTrees)
+      expect(recovered).toEqual(renamed)
+      expect(await scan('recovered-fresh', renamedTrees, undefined, freshUserData)).toEqual(
+        recovered
+      )
+      expect(await sourceState('recovered-fresh', renamedTrees, freshUserData)).toEqual(
+        await sourceState('live', renamedTrees)
+      )
+
+      for (const source of [
+        corpus.claudeFile,
+        corpus.codexFile,
+        corpus.museFile,
+        corpus.openCodeDb,
+        corpus.antigravityDb,
+        join(userData, 'agent-session-domain.db')
+      ]) {
+        await rm(source)
+      }
+      const removed = await scan('live', renamedTrees, recovered)
+      for (const report of [removed.claude, removed.codex, removed.muse, removed.opencode]) {
+        expect(report.sessions).toEqual([])
+        expect(report.dailyAggregates).toEqual([])
+      }
+      expect(removed.antigravity).toEqual({ journalEntries: [], externalEntries: [] })
+      const removedSources = await sourceState('live', renamedTrees)
+      expect(removedSources).toEqual({
+        claude: [],
+        codex: [],
+        muse: [],
+        opencode: [],
+        antigravity: { version: 1, strings: [], databases: {} }
+      })
+    } finally {
+      try {
+        await client.dispose()
+      } finally {
+        vi.unstubAllEnvs()
+        await rm(dir, { recursive: true, force: true })
+      }
+    }
+  })
 
   it('migrates legacy inline cache via exclusive splitCacheFile, fails closed on missing Rust binary, and disposes cleanly', async () => {
     const dir = await realpath(await mkdtemp(join(tmpdir(), 'tavro-usage-worker-fault-')))
@@ -411,10 +353,20 @@ describe('2.6 usage scan-worker end-to-end equivalence, incremental cache, and r
       expect(split.migrated).toBe(true)
       expect(split.reportText).not.toBeNull()
       const report = JSON.parse(split.reportText!)
-      expect(report).not.toHaveProperty('processedFiles')
-      expect(report.sessions).toEqual([{ sessionId: 'legacy-1' }])
-      const sidecarExists = await readFile(usageSourceCachePath(legacyCacheFile))
-      expect(sidecarExists.byteLength).toBeGreaterThan(0)
+      expect(report).toEqual({
+        schemaVersion: 8,
+        worktreeFingerprint: '[]',
+        sessions: [{ sessionId: 'legacy-1' }],
+        dailyAggregates: [],
+        scanState: { enabled: true }
+      })
+      expect(
+        await readUsageSourceCache({
+          path: usageSourceCachePath(legacyCacheFile),
+          schemaVersion: 8,
+          worktreeFingerprint: '[]'
+        })
+      ).toEqual([{ path: '/tmp/rollout.jsonl', mtimeMs: 1, size: 10 }])
     } finally {
       await client.dispose()
     }
@@ -433,8 +385,12 @@ describe('2.6 usage scan-worker end-to-end equivalence, incremental cache, and r
     const codexDir = join(fakeHome, '.codex', 'sessions', '2026', '12', '09')
     await mkdir(codexDir, { recursive: true })
     await writeFile(join(codexDir, 'rollout-1.jsonl'), `${codexTokenLine(TS_1, 100, 10)}\n`)
-    const prevHome = process.env.HOME
-    process.env.HOME = fakeHome
+    const sourceCache: UsageSourceCacheRef = {
+      path: usageSourceCachePath(legacyCacheFile),
+      schemaVersion: 8,
+      worktreeFingerprint: '[]'
+    }
+    const cacheBeforeFailure = await readFile(sourceCache.path)
     const brokenClient = new UsageScanWorkerClient({
       workerFactory: () =>
         spawnWorkerThread(entry, {
@@ -442,27 +398,27 @@ describe('2.6 usage scan-worker end-to-end equivalence, incremental cache, and r
           env: {
             ...process.env,
             HOME: fakeHome,
+            USERPROFILE: fakeHome,
+            TAVRO_USAGE_TEST_HOME: fakeHome,
             TAVRO_USER_DATA_PATH: join(fakeHome, 'user-data'),
             TAVRO_RUST_RUNTIME_PATH: join(dir, 'nonexistent-tavro-rust')
           }
         })
     })
     try {
+      vi.stubEnv('HOME', fakeHome)
+      vi.stubEnv('USERPROFILE', fakeHome)
       await expect(
-        scanCodexUsageOnWorker((body) => brokenClient.scan(body), [], {
-          path: join(dir, 'missing-bin-sources.json'),
-          schemaVersion: 8,
-          worktreeFingerprint: '[]'
-        })
-      ).rejects.toThrow()
+        scanCodexUsageOnWorker((body) => brokenClient.scan(body), [], sourceCache)
+      ).rejects.toThrow('nonexistent-tavro-rust')
+      expect(await readFile(sourceCache.path)).toEqual(cacheBeforeFailure)
     } finally {
-      if (prevHome === undefined) {
-        delete process.env.HOME
-      } else {
-        process.env.HOME = prevHome
+      try {
+        await brokenClient.dispose()
+      } finally {
+        vi.unstubAllEnvs()
+        await rm(dir, { recursive: true, force: true })
       }
-      await brokenClient.dispose()
-      await rm(dir, { recursive: true, force: true })
     }
-  }, 30_000)
+  })
 })

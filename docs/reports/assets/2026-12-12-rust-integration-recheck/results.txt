@@ -1,0 +1,35 @@
+Isolated 1d0461818 + 018b7997c + c95f383c1 + integration fixes
+4a699989c0df6afce30f89796ae9025eb1193fbf6adc49d52aca9d5c2b741620
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.98s
+Rust 69 passed 0 failed
+{"passed":true,"cases":196}
+ Test Files  19 passed (19)
+      Tests  66 passed (66)
+Local c0050b534 with pending changes
+be0e8c547be0f0e53c41552987d0a1dc31b4387f3b67141bddd32c228f8f2df1
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.57s
+Rust 76 passed 0 failed
+{"passed":true,"cases":267}
+ Test Files  19 passed (19)
+      Tests  67 passed (67)
+✗ 11 of 44 check(s) failed in 62.2s: format, oxlint, unit tests, focus-read-ratchet, changed-code quality, localization coverage, main-blocking-helper-ratchet, localization catalogs, import boundaries, react-compiler-compat-ratchet, localization extraction
+Node test selection
+src/main/antigravity-usage/antigravity-rust-usage.test.ts
+src/main/antigravity-usage/store.test.ts
+src/main/claude-usage/claude-rust-records.test.ts
+src/main/claude-usage/claude-rust-rollups.test.ts
+src/main/codex-usage/codex-rust-resume.test.ts
+src/main/ipc/filesystem/search/filesystem-search-file-paths.test.ts
+src/main/muse-usage/muse-rust-records.test.ts
+src/main/native-chat/transcript-history/codex/rust-codex-history.test.ts
+src/main/opencode-usage/opencode-rust-sqlite.test.ts
+src/main/tavro-tools/knowledge/legacy-knowledge-import.test.ts
+src/main/usage/cache/usage-source-cache-file.test.ts
+src/main/usage/provider-lifecycle/usage-provider-contract-boundary.test.ts
+src/main/usage/provider-lifecycle/usage-refresh-persistence.test.ts
+src/main/usage/rollups/rust-usage-aggregation.test.ts
+src/main/usage/rollups/rust-usage-lifecycle.test.ts
+src/main/usage/scan-worker/usage-scan-projection.test.ts
+src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts
+src/main/usage/worktree-attribution/usage-attribution-invalidation.test.ts
+src/shared/quick-open/quick-open-filter.test.ts

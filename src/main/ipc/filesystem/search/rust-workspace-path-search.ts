@@ -2,7 +2,7 @@ import { spawnProcess } from '@tavro/process-host'
 import type { ChildProcessByStdio } from 'node:child_process'
 import type { Readable, Writable } from 'node:stream'
 import { fileListingCancellationError } from '../../../../shared/file-listing/file-listing-cancellation'
-import { bundledRipgrepCommand } from '../../../ripgrep/bundled-ripgrep-path'
+import { bundledRipgrepCommandAsync } from '../../../ripgrep/bundled-ripgrep-path'
 import { resolveRustRuntimePath } from '../../../rust-runtime/rust-runtime-path'
 import {
   HOST_SAFETY_TIMEOUT_MS,
@@ -21,24 +21,30 @@ export type {
   RustWorkspacePathSearchResult
 } from './rust-workspace-path-search-protocol'
 
-export function runRustWorkspacePathSearch(
+const CANCEL_GRACE_MS = 1_000
+
+export async function runRustWorkspacePathSearch(
   params: RustWorkspacePathSearchParams
 ): Promise<RustWorkspacePathSearchResult> {
   if (params.signal?.aborted) {
-    return Promise.reject(fileListingCancellationError(params.signal))
+    throw fileListingCancellationError(params.signal)
   }
-  if (params.wslDistro || params.wslDistroForOutput) {
-    return runWslPipedRustPathSearch(params)
+  const wsl = Boolean(params.wslDistro || params.wslDistroForOutput)
+  const command =
+    (!wsl && params.rgProgram) ||
+    (await bundledRipgrepCommandAsync(Boolean(params.wslDistroForOutput)))
+  if (params.signal?.aborted) {
+    throw fileListingCancellationError(params.signal)
   }
-  return runLocalRustPathSearch(params)
+  return wsl ? runWslPipedRustPathSearch(params, command) : runLocalRustPathSearch(params, command)
 }
 
 function runLocalRustPathSearch(
-  params: RustWorkspacePathSearchParams
+  params: RustWorkspacePathSearchParams,
+  rgProgram: string
 ): Promise<RustWorkspacePathSearchResult> {
   return new Promise((resolve, reject) => {
     const executable = params.executable ?? resolveRustRuntimePath()
-    const rgProgram = params.rgProgram ?? bundledRipgrepCommand({ wsl: false })
     const timeoutMs = params.timeoutMs ?? SEARCH_TIMEOUT_MS
     let child: ChildProcessByStdio<Writable, Readable, Readable>
     try {
@@ -84,7 +90,12 @@ function runLocalRustPathSearch(
     }
 
     const handleAbort = (): void => {
-      finish({ err: fileListingCancellationError(params.signal) })
+      // EOF lets Rust kill and reap rg before the host terminates Rust itself.
+      child.stdin.end()
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        finish({ err: fileListingCancellationError(params.signal) })
+      }, CANCEL_GRACE_MS)
     }
 
     const handleStdout = (chunk: Buffer): void => {
@@ -144,7 +155,7 @@ function runLocalRustPathSearch(
       }
     }
 
-    const timer = setTimeout(
+    let timer = setTimeout(
       () => {
         finish({ err: new Error('rg file-path search timed out') })
       },

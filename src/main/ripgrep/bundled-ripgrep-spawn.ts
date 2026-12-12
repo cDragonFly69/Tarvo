@@ -20,8 +20,16 @@ export function spawnBundledRipgrep(
   args: string[],
   options: BundledRipgrepSpawnOptions
 ): ReturnType<typeof wslAwareSpawn> {
+  const command = bundledRipgrepCommand({ wsl: Boolean(options.wslDistroForOutput) })
+  return spawnResolvedRipgrep(command, args, options)
+}
+
+export function spawnResolvedRipgrep(
+  command: string,
+  args: string[],
+  options: BundledRipgrepSpawnOptions
+): ReturnType<typeof wslAwareSpawn> {
   const { wslDistro, wslDistroForOutput, ...spawnOptions } = options
-  const command = bundledRipgrepCommand({ wsl: Boolean(wslDistroForOutput) })
   return wslAwareSpawn(command, args, {
     ...spawnOptions,
     ...(wslDistro ? { wslDistro } : {}),

@@ -14,7 +14,7 @@ import {
   RipgrepLaunchFailureError,
   RipgrepUnavailableError
 } from '../../../../shared/ripgrep/ripgrep-process-availability'
-import { spawnBundledRipgrep } from '../../../ripgrep/bundled-ripgrep-spawn'
+import { spawnResolvedRipgrep } from '../../../ripgrep/bundled-ripgrep-spawn'
 import { resolveRustRuntimePath } from '../../../rust-runtime/rust-runtime-path'
 import {
   MAX_RESPONSE_BYTES,
@@ -27,14 +27,15 @@ import {
 } from './rust-workspace-path-search-protocol'
 
 export function runWslPipedRustPathSearch(
-  params: RustWorkspacePathSearchParams
+  params: RustWorkspacePathSearchParams,
+  command: string
 ): Promise<RustWorkspacePathSearchResult> {
   return new Promise((resolve, reject) => {
     const executable = params.executable ?? resolveRustRuntimePath()
     const timeoutMs = params.timeoutMs ?? SEARCH_TIMEOUT_MS
     let rgChild: ChildProcess
     try {
-      rgChild = spawnBundledRipgrep(params.rgArgs, {
+      rgChild = spawnResolvedRipgrep(command, params.rgArgs, {
         cwd: params.authorizedRootPath,
         wslDistro: params.wslDistro,
         wslDistroForOutput: params.wslDistroForOutput,
