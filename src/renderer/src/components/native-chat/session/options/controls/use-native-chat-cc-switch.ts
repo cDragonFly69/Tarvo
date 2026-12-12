@@ -28,6 +28,8 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
   const writing = useRef(false)
   const revision = useRef(0)
   const refreshCurrent = useRef<() => void>(() => {})
+  const providersRef = useRef(catalog.providers)
+  providersRef.current = catalog.providers
   const refreshCatalog = catalog.refresh
   const refresh = useCallback(() => {
     refreshCurrent.current()
@@ -77,6 +79,14 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
           if (!disposed && requestedRevision === revision.current) {
             setSelection(next)
             setSelectionError(null)
+            const providerId = next.route?.providerId
+            if (
+              providerId &&
+              !providerId.startsWith('antigravity-account:') &&
+              !providersRef.current.some((entry) => entry.id === providerId)
+            ) {
+              refreshCatalog()
+            }
           }
         })
         .catch((cause: unknown) => {
@@ -116,6 +126,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
       }
     })
     read()
+    refreshCatalog()
     window.addEventListener('focus', read)
     return () => {
       disposed = true
@@ -125,7 +136,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
       unsubscribe()
       releaseStatus()
     }
-  }, [api, app, sessionId])
+  }, [api, app, sessionId, refreshCatalog])
 
   const select = (
     route: CcSwitchRoute | null,

@@ -28,6 +28,8 @@ export type BotChangeNoticeDeps = {
 
 export class BotChangeNotices {
   private timer: ReturnType<typeof setTimeout> | null = null
+  /** True while `timer` is holding the post-emit quiet window instead of a next-tick flush. */
+  private inQuietWindow = false
   /** The changes no notice has covered yet, each kind with its own bots. */
   private pending: PendingBotChanges | null = null
   /** The last notice still waiting on its count: notices leave in order behind it. */
@@ -43,6 +45,11 @@ export class BotChangeNotices {
     }
     this.pending ??= pendingBotChanges()
     addBotChange(this.pending, scope)
+    if (scope.urgent && this.timer && this.inQuietWindow) {
+      clearTimeout(this.timer)
+      this.timer = null
+      this.inQuietWindow = false
+    }
     if (!this.timer) {
       // The next tick, so one call's several writes go out as one notice.
       this.wait(0)
@@ -50,8 +57,10 @@ export class BotChangeNotices {
   }
 
   private wait(ms: number): void {
+    this.inQuietWindow = ms > 0
     this.timer = setTimeout(() => {
       this.timer = null
+      this.inQuietWindow = false
       const pending = this.pending
       if (pending) {
         this.pending = null
@@ -88,11 +97,18 @@ export class BotChangeNotices {
       clearTimeout(this.timer)
       this.timer = null
     }
+    this.inQuietWindow = false
     this.pending = null
   }
 }
 
-type AgentPhaseChange = { kind: string; paneKey: string; workspace: { worktreeId: string } | null }
+type AgentPhaseChange = {
+  kind: string
+  paneKey: string
+  workspace: { worktreeId: string } | null
+  to?: string
+  phase?: string
+}
 
 /** Which bot a pane works for, as the host can tell. */
 export type BotPaneFacts = {
@@ -153,8 +169,11 @@ export function followAgentPhasesForBots(
 ): () => void {
   return transitions.subscribe((change) => {
     if (change.kind !== 'observed' && facts.hasBots()) {
+      const urgent =
+        (change.kind === 'moved' && change.to === 'needs-you') ||
+        (change.kind === 'seeded' && change.phase === 'needs-you')
       for (const scope of botPhaseChangeScopes(change, facts)) {
-        notices.changed(scope)
+        notices.changed(urgent ? { ...scope, urgent: true } : scope)
       }
     }
   })

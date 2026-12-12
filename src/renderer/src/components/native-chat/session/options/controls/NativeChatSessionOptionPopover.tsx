@@ -69,11 +69,11 @@ export function NativeChatSessionOptionPopover(
   const canBrowseSources = ccSwitch.available || isDirectClient
   const editingCurrentSource =
     browsingCurrent && (!sourceBrowse || sourceBrowse.providerId === route?.providerId)
-  const antigravityProviders = antigravityCatalog.providers
   const provider =
     ccSwitch.providers.find((entry) => entry.id === route?.providerId) ??
-    antigravityProviders.find((entry) => entry.id === route?.providerId)
-  const activeAntigravity = antigravityProviders.find((e) => e.current) ?? antigravityProviders[0]
+    antigravityCatalog.providers.find((entry) => entry.id === route?.providerId)
+  const activeAntigravity =
+    antigravityCatalog.providers.find((e) => e.current) ?? antigravityCatalog.providers[0]
   const antigravityAccountLabel =
     currentClientApp === 'antigravity' ? activeAntigravity?.name : undefined
   const apiProviderRoute = Boolean(route && provider?.authentication === 'api')
@@ -93,7 +93,6 @@ export function NativeChatSessionOptionPopover(
     t
   })
   const { shownOptions, effort, speed, label: modelLabel, trigger } = modelEffort
-  const effortCatalog = modelEffort.catalog
   const canOpenModel =
     Boolean(route || ccSwitch.selection?.canChange || shownOptions.length || canBrowseSources) ||
     (model.settable &&
@@ -110,10 +109,8 @@ export function NativeChatSessionOptionPopover(
   })
   const { refresh } = ccSwitch
   useEffect(() => {
-    if (view !== null) {
-      refresh()
-    }
-  }, [view, props.isWorking, refresh])
+    refresh()
+  }, [view, props.isWorking, nativeValue, refresh])
   const [seenRequest, setSeenRequest] = useState<NativeChatOptionPickerRequest | null>(null)
   const [requestedOptionId, setRequestedOptionId] = useState<string | null>(null)
   if (props.request !== seenRequest) {
@@ -257,7 +254,7 @@ export function NativeChatSessionOptionPopover(
       error={ccSwitch.error ?? optionsReason}
       availabilityMessage={modelEffort.message}
       onRefreshCatalog={
-        effortCatalog.error && modelEffort.message ? effortCatalog.refresh : undefined
+        modelEffort.catalog.error && modelEffort.message ? modelEffort.catalog.refresh : undefined
       }
       onPendingEffort={setPendingEffort}
       onSet={set}
@@ -285,13 +282,14 @@ export function NativeChatSessionOptionPopover(
       onPickModel: props.onPickModel,
       notePick: modelFocus.notePick
     })
-  const { selectedSource } = browser
   const activeProviderId =
     currentClientApp === 'antigravity'
       ? (route?.providerId ?? antigravityCatalog.activeProviderId)
       : route?.providerId
   const sourceBusy =
-    !browsingCurrent && selectedSource.loading && selectedSource.providers.length === 0
+    !browsingCurrent &&
+    browser.selectedSource.loading &&
+    browser.selectedSource.providers.length === 0
   const modelPicker = (
     <NativeChatModelRoutePicker
       surface="models"
@@ -321,7 +319,7 @@ export function NativeChatSessionOptionPopover(
       canChangeCurrentRouteOptions={canChangeCurrentOptions}
       nativeReadOnlyReason={modelReason}
       readOnlyReason={ccSwitch.available ? sourceControls.routeReason : modelReason}
-      sourceError={browsingCurrent ? ccSwitch.error : selectedSource.error}
+      sourceError={browsingCurrent ? ccSwitch.error : browser.selectedSource.error}
       onRefresh={canBrowseSources ? refreshSources : () => props.onDemandModels?.(true)}
       busy={pendingIds.has(model.id) || ccSwitch.busy || sourceBusy}
       onStartChat={handleStartChat}
