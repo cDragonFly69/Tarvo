@@ -1,34 +1,48 @@
-import type { AiVaultSearchRequest } from '../../../shared/ai-vault/search/ai-vault-search-types'
-import type { SessionSearchHostScope } from '../session-search-service'
-import { SessionSearchWorkerClient } from './session-search-worker-client'
-import type { SearchWorkerCommand, SearchWorkerResponse } from './session-search-worker-protocol'
+import type {
+  AiVaultSearchRequest,
+  AiVaultSearchResponse
+} from '../../../shared/ai-vault/search/ai-vault-search-types'
+import { RustSessionSearchClient } from '../query/rust-session-search'
+import { SessionSearchCursorError } from '../query/session-search-page-cursor'
+import {
+  formatSessionSearchCursorError,
+  formatSessionSearchResponse,
+  type SessionSearchHostScope
+} from '../session-search-service'
 
-/** Two fixed slots count retiring native readers against capacity until their exit. */
+export type SessionSearchReaderResult = {
+  result: AiVaultSearchResponse
+}
+
+/** Two fixed slots count retiring Rust readers against capacity until their exit. */
 export class SessionSearchReaders {
-  private readonly slots = Array.from(
-    { length: 2 },
-    (): {
-      client: SessionSearchWorkerClient
-      opened: number
-      opening: Promise<void> | null
-    } => ({
-      client: new SessionSearchWorkerClient(),
-      opened: -1,
-      opening: null
-    })
-  )
+  private readonly slots: { client: RustSessionSearchClient; lane: Promise<void> }[]
   private closed = false
+
   constructor(
     private readonly path: string,
     private readonly cutoff: number | null
-  ) {}
-  query(request: AiVaultSearchRequest, scope?: SessionSearchHostScope, signal?: AbortSignal) {
-    return this.execute({ op: 'query', request, scope }, signal)
+  ) {
+    this.slots = Array.from({ length: 2 }, () => ({
+      client: new RustSessionSearchClient({
+        databasePath: this.path,
+        retentionCutoffMs: this.cutoff
+      }),
+      lane: Promise.resolve()
+    }))
   }
-  private execute(
-    command: SearchWorkerCommand,
+
+  query(
+    request: AiVaultSearchRequest,
+    scope?: SessionSearchHostScope,
     signal?: AbortSignal
-  ): Promise<SearchWorkerResponse> {
+  ): Promise<SessionSearchReaderResult> {
+    if (scope?.kind === 'unknown') {
+      return Promise.resolve({ result: { kind: 'unavailable', reason: 'scope-unknown' } })
+    }
+    if (request.cursor === '') {
+      return Promise.resolve({ result: { kind: 'malformed-cursor' } })
+    }
     const slot =
       this.slots.find((s) => !s.client.retiring && !s.client.busy) ??
       this.slots.find((s) => !s.client.retiring)
@@ -37,7 +51,7 @@ export class SessionSearchReaders {
     }
     return new Promise((resolve, reject) => {
       let finished = false
-      const finish = (error?: unknown, value?: SearchWorkerResponse) => {
+      const finish = (error?: unknown, value?: SessionSearchReaderResult) => {
         if (finished) {
           return
         }
@@ -51,37 +65,35 @@ export class SessionSearchReaders {
         }
       }
       const abort = () => {
-        // Why: send failure before termination; a native SQLite call can delay worker exit.
         finish(new Error('Could not search sessions'))
         slot.client.stop()
       }
       const timer = setTimeout(abort, 10_000)
       signal?.addEventListener('abort', abort, { once: true })
-      void (async () => {
-        if (slot.opened !== slot.client.epoch) {
-          slot.opening ??= (async () => {
-            const epoch = slot.client.epoch
-            await slot.client.request({
-              op: 'open',
-              path: this.path,
-              reader: true,
-              cutoff: this.cutoff
-            })
-            if (slot.client.epoch !== epoch) {
-              throw new Error('Could not search sessions')
+
+      slot.lane = slot.lane
+        .then(async () => {
+          if (finished || this.closed || slot.client.retiring) {
+            return
+          }
+          const scopedRequest = scope
+            ? { ...request, filters: { ...request.filters, scopePaths: scope.paths } }
+            : request
+          try {
+            const raw = await slot.client.search(scopedRequest)
+            finish(undefined, { result: formatSessionSearchResponse(raw, request) })
+          } catch (error) {
+            if (error instanceof SessionSearchCursorError) {
+              finish(undefined, { result: formatSessionSearchCursorError(error) })
+              return
             }
-            slot.opened = epoch
-          })().finally(() => {
-            slot.opening = null
-          })
-          await slot.opening
-        }
-        if (!finished) {
-          finish(undefined, await slot.client.request(command))
-        }
-      })().catch((error) => finish(error))
+            throw error
+          }
+        })
+        .catch((error) => finish(error))
     })
   }
+
   close(): Promise<void> {
     this.closed = true
     for (const slot of this.slots) {

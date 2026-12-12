@@ -1,12 +1,9 @@
 import { SessionSearchToolPurge } from '../storage/session-search-tool-purge'
 import { readIndexGeneration } from '../storage/session-search-index-generation'
 import { parentPort } from 'node:worker_threads'
-import SyncDatabase from '../../sqlite/sync-database'
 import { withSpan, setActiveSink } from '../../observability/tracer'
 import { SessionSearchStore } from '../storage/session-search-store'
 import type { SessionSearchStateCounts } from '../storage/session-search-store-types'
-import { SessionSearchEngine } from '../query/session-search-engine'
-import { createSessionSearchService } from '../session-search-service'
 import { PARTIAL_FILE_CURSOR } from '../storage/session-search-file-cursor'
 import type { SessionSearchFileWrite } from '../storage/session-search-index-writer'
 import type { TranscriptSessionIdentity } from '../../ai-vault/transcripts/session-transcript-consumers'
@@ -27,8 +24,6 @@ setActiveSink({
 
 let store: SessionSearchStore | null = null
 let toolPurge: SessionSearchToolPurge | null = null
-let reader: SyncDatabase | null = null
-let engine: SessionSearchEngine | null = null
 let dataVersion: unknown
 let counts: SessionSearchStateCounts = {
   current: 0,
@@ -123,10 +118,7 @@ function delta(path: string) {
 async function execute({ id, command: c }: SearchWorkerRequest): Promise<SearchWorkerResponse> {
   if (c.op === 'open') {
     if (c.reader) {
-      reader = new SyncDatabase(c.path, { readonly: true, fileMustExist: true })
-      engine = new SessionSearchEngine(reader, { retentionCutoffMs: c.cutoff })
-      reader.pragma('query_only = ON')
-      return { id }
+      throw new Error('Worker reader mode is retired; use RustSessionSearchClient.')
     }
     const onMessagesChanged = (n: number): void => {
       counts.messages += n
@@ -152,22 +144,7 @@ async function execute({ id, command: c }: SearchWorkerRequest): Promise<SearchW
     return { id, snapshot: snapshot(), counts, generation: readIndexGeneration(store.connection) }
   }
   if (c.op === 'query') {
-    if (!engine) {
-      throw new Error('Search reader is not open')
-    }
-    const service = createSessionSearchService({
-      engine,
-      indexer: {
-        status: () => {
-          throw new Error('Reader has no indexer')
-        },
-        reconcile: async () => undefined
-      }
-    })
-    return {
-      id,
-      result: await withSpan('aiVault.search.query', () => service.search(c.request, c.scope))
-    }
+    throw new Error('Worker query op is retired; use RustSessionSearchClient.')
   }
   if (!store) {
     throw new Error('Search writer is not open')
