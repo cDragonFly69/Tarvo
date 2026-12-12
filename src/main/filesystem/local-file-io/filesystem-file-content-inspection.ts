@@ -4,6 +4,7 @@ import {
 } from '../../../shared/file-preview/file-preview-kind'
 import { localLogFileIdentity } from '../../ai-vault/transcripts/local-log-tail-reader'
 import { BINARY_PROBE_BYTES, isBinaryBuffer } from '../../../shared/file-preview/binary-buffer'
+import { readRustLocalText } from './rust-local-file-read'
 import {
   fileTooLargeError,
   openLocalRegularFile,
@@ -53,6 +54,15 @@ export async function readLocalFileContent(
         isImage: true,
         mimeType
       }
+    }
+    if (
+      (process.platform === 'darwin' || process.platform === 'linux') &&
+      !options.imageBySignature
+    ) {
+      const bytes = await readRustLocalText(handle, sizeLimit)
+      return bytes === null
+        ? { content: '', isBinary: true }
+        : { content: bytes.toString('utf8'), isBinary: false }
     }
     // Probe large unknown binaries before allocating their whole body.
     if (

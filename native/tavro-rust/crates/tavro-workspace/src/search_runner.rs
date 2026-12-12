@@ -270,14 +270,17 @@ impl<'a> StreamContext<'a> {
                 "File listing contains a filename that is not valid UTF-8",
             )
         })?;
-        let rel_path =
-            normalize_quick_open_rg_line(raw_line, self.root_path, self.wsl_distro_for_output)
-                .map_err(|error| match error {
-                    RgLineError::WslBackslash => WorkspacePathSearchResponse::failure(
-                        FailureKind::WslBackslash,
-                        "WSL filenames containing a backslash cannot be opened through Windows paths",
-                    ),
-                })?;
+        let rel_path = normalize_quick_open_rg_line(
+            raw_line,
+            self.root_path,
+            self.wsl_distro_for_output,
+        )
+        .map_err(|error| match error {
+            RgLineError::WslBackslash => WorkspacePathSearchResponse::failure(
+                FailureKind::WslBackslash,
+                "WSL filenames containing a backslash cannot be opened through Windows paths",
+            ),
+        })?;
         let Some(rel_path) = rel_path else {
             return Ok(());
         };
@@ -493,7 +496,9 @@ fn run_rg_search<R: BufRead + Send + 'static>(
         if timeout_ms == 0 {
             return;
         }
-        if done_rx.recv_timeout(Duration::from_millis(timeout_ms)).is_err()
+        if done_rx
+            .recv_timeout(Duration::from_millis(timeout_ms))
+            .is_err()
             && !timeout_done.load(Ordering::Acquire)
         {
             let _ = timeout_reason.compare_exchange(
@@ -545,14 +550,15 @@ fn run_rg_search<R: BufRead + Send + 'static>(
         let _ = guard.kill();
     }
 
+    let exit_status = crate::wait_for_rg(|| {
+        shared_child
+            .lock()
+            .map_err(|_| io::Error::other("rg lock poisoned"))?
+            .try_wait()
+    });
     done.store(true, Ordering::Release);
     let _ = done_tx.send(());
     let _ = timeout_handle.join();
-
-    let exit_status = match shared_child.lock() {
-        Ok(mut guard) => guard.wait().ok(),
-        Err(_) => None,
-    };
 
     let reason = stop_reason.load(Ordering::Acquire);
     if reason == STOP_CANCELLED {

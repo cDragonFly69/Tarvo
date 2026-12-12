@@ -73,7 +73,10 @@ pub fn to_windows_wsl_unc_path(linux_path: &str, distro: &str) -> String {
     if linux_path == "/" {
         format!("\\\\wsl.localhost\\{distro}\\")
     } else {
-        format!("\\\\wsl.localhost\\{distro}{}", linux_path.replace('/', "\\"))
+        format!(
+            "\\\\wsl.localhost\\{distro}{}",
+            linux_path.replace('/', "\\")
+        )
     }
 }
 
@@ -230,7 +233,10 @@ pub fn should_include_quick_open_path(path: &str) -> bool {
     true
 }
 
-pub fn should_exclude_quick_open_rel_path(rel_path: &str, exclude_path_prefixes: &[String]) -> bool {
+pub fn should_exclude_quick_open_rel_path(
+    rel_path: &str,
+    exclude_path_prefixes: &[String],
+) -> bool {
     for prefix in exclude_path_prefixes {
         if rel_path == prefix {
             return true;
@@ -243,4 +249,232 @@ pub fn should_exclude_quick_open_rel_path(rel_path: &str, exclude_path_prefixes:
         }
     }
     false
+}
+
+/// Exact UTF-8 byte length of `JSON.stringify(value)` without allocating.
+pub fn json_serialized_string_bytes(value: &str) -> usize {
+    let mut total = 2; // surrounding quotes
+    for b in value.bytes() {
+        total += match b {
+            b'"' | b'\\' | 0x08 | 0x0c | b'\n' | b'\r' | b'\t' => 2,
+            0x00..=0x1f => 6, // \u00XX
+            _ => 1,
+        };
+    }
+    total
+}
+
+pub fn normalize_relative_path(path: &str, root_path: Option<&str>) -> String {
+    let win_sep = match root_path {
+        Some(root) => is_windows_absolute_path_like(root),
+        None => true,
+    };
+    let mut out = String::with_capacity(path.len());
+    let mut prev_slash = false;
+    for ch in path.chars() {
+        let is_sep = ch == '/' || (win_sep && ch == '\\');
+        if is_sep {
+            if !prev_slash && !out.is_empty() {
+                out.push('/');
+            }
+            prev_slash = true;
+        } else {
+            out.push(ch);
+            prev_slash = false;
+        }
+    }
+    out
+}
+
+fn normalize_posix_segments(input: &str, is_abs: bool) -> String {
+    let mut stack: Vec<&str> = Vec::new();
+    for seg in input.split('/') {
+        if seg.is_empty() || seg == "." {
+            continue;
+        }
+        if seg == ".." {
+            if let Some(&last) = stack.last()
+                && last != ".."
+            {
+                stack.pop();
+                continue;
+            }
+            if !is_abs {
+                stack.push("..");
+            }
+        } else {
+            stack.push(seg);
+        }
+    }
+    if is_abs {
+        format!("/{}", stack.join("/"))
+    } else if stack.is_empty() {
+        ".".to_owned()
+    } else {
+        stack.join("/")
+    }
+}
+
+fn split_win32_root(path: &str) -> (String, &str) {
+    let bytes = path.as_bytes();
+    if bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' {
+        let drive = &path[..2];
+        let rest = &path[2..];
+        let rest_trimmed = rest.trim_start_matches(['\\', '/']);
+        if rest.starts_with('\\') || rest.starts_with('/') {
+            return (format!("{drive}\\"), rest_trimmed);
+        }
+        return (drive.to_owned(), rest_trimmed);
+    }
+    if path.starts_with("\\\\") || path.starts_with("//") {
+        let after = &path[2..];
+        let mut parts = after.split(['\\', '/']).filter(|s| !s.is_empty());
+        if let (Some(server), Some(share)) = (parts.next(), parts.next()) {
+            let prefix = format!("\\\\{server}\\{share}\\");
+            // Find remainder after server + share in original string.
+            let mut idx = 2;
+            let mut found = 0;
+            let mut in_seg = false;
+            for (offset, ch) in path[2..].char_indices() {
+                let is_sep = ch == '\\' || ch == '/';
+                if !is_sep && !in_seg {
+                    in_seg = true;
+                    found += 1;
+                } else if is_sep && in_seg {
+                    in_seg = false;
+                    if found == 2 {
+                        idx = 2 + offset + ch.len_utf8();
+                        break;
+                    }
+                }
+                idx = 2 + offset + ch.len_utf8();
+            }
+            let rest = path[idx..].trim_start_matches(['\\', '/']);
+            return (prefix, rest);
+        }
+    }
+    (String::new(), path)
+}
+
+fn normalize_win32_path(root_prefix: &str, tail: &str) -> String {
+    let is_abs = !root_prefix.is_empty();
+    let mut stack: Vec<&str> = Vec::new();
+    for seg in tail.split(['\\', '/']) {
+        if seg.is_empty() || seg == "." {
+            continue;
+        }
+        if seg == ".." {
+            if let Some(&last) = stack.last()
+                && last != ".."
+            {
+                stack.pop();
+                continue;
+            }
+            if !is_abs {
+                stack.push("..");
+            }
+        } else {
+            stack.push(seg);
+        }
+    }
+    if is_abs {
+        if stack.is_empty() {
+            root_prefix.to_owned()
+        } else {
+            format!("{root_prefix}{}", stack.join("\\"))
+        }
+    } else if stack.is_empty() {
+        ".".to_owned()
+    } else {
+        stack.join("\\")
+    }
+}
+
+pub fn resolve_search_result_path(root_path: &str, reported_path: &str) -> String {
+    if is_windows_absolute_path_like(root_path) {
+        if is_windows_absolute_path_like(reported_path) {
+            return reported_path.to_owned();
+        }
+        let (prefix, root_tail) = split_win32_root(root_path);
+        let combined = if root_tail.is_empty() {
+            reported_path.to_owned()
+        } else {
+            format!("{root_tail}\\{reported_path}")
+        };
+        return normalize_win32_path(&prefix, &combined);
+    }
+    if reported_path.starts_with('/') {
+        return reported_path.to_owned();
+    }
+    let is_abs = root_path.starts_with('/');
+    let combined = format!("{root_path}/{reported_path}");
+    normalize_posix_segments(&combined, is_abs)
+}
+
+pub fn join_search_root(root_path: &str, relative_path: &str) -> String {
+    if is_windows_absolute_path_like(root_path) {
+        let (prefix, root_tail) = split_win32_root(root_path);
+        let combined = if root_tail.is_empty() {
+            relative_path.to_owned()
+        } else if relative_path.is_empty() {
+            root_tail.to_owned()
+        } else {
+            format!("{root_tail}\\{relative_path}")
+        };
+        return normalize_win32_path(&prefix, &combined);
+    }
+    let is_abs = root_path.starts_with('/');
+    let combined = if relative_path.is_empty() {
+        root_path.to_owned()
+    } else {
+        format!("{root_path}/{relative_path}")
+    };
+    normalize_posix_segments(&combined, is_abs)
+}
+
+pub fn relative_to_search_root(root_path: &str, absolute_path: &str) -> String {
+    if is_windows_absolute_path_like(root_path) {
+        let (from_prefix, from_tail) = split_win32_root(root_path);
+        let (to_prefix, to_tail) = split_win32_root(absolute_path);
+        if !from_prefix.eq_ignore_ascii_case(&to_prefix) {
+            return absolute_path.to_owned();
+        }
+        let from_norm = normalize_win32_path(&from_prefix, from_tail);
+        let to_norm = normalize_win32_path(&to_prefix, to_tail);
+        let from_segs: Vec<&str> = from_norm[from_prefix.len()..]
+            .split('\\')
+            .filter(|s| !s.is_empty())
+            .collect();
+        let to_segs: Vec<&str> = to_norm[to_prefix.len()..]
+            .split('\\')
+            .filter(|s| !s.is_empty())
+            .collect();
+        let mut common = 0;
+        while common < from_segs.len()
+            && common < to_segs.len()
+            && from_segs[common].eq_ignore_ascii_case(to_segs[common])
+        {
+            common += 1;
+        }
+        let mut out: Vec<&str> =
+            Vec::with_capacity((from_segs.len() - common) + (to_segs.len() - common));
+        out.extend(std::iter::repeat_n("..", from_segs.len() - common));
+        out.extend_from_slice(&to_segs[common..]);
+        return out.join("\\");
+    }
+
+    let from_norm = normalize_posix_segments(root_path, root_path.starts_with('/'));
+    let to_norm = normalize_posix_segments(absolute_path, absolute_path.starts_with('/'));
+    let from_segs: Vec<&str> = from_norm.split('/').filter(|s| !s.is_empty()).collect();
+    let to_segs: Vec<&str> = to_norm.split('/').filter(|s| !s.is_empty()).collect();
+    let mut common = 0;
+    while common < from_segs.len() && common < to_segs.len() && from_segs[common] == to_segs[common]
+    {
+        common += 1;
+    }
+    let mut out: Vec<&str> =
+        Vec::with_capacity((from_segs.len() - common) + (to_segs.len() - common));
+    out.extend(std::iter::repeat_n("..", from_segs.len() - common));
+    out.extend_from_slice(&to_segs[common..]);
+    out.join("/")
 }

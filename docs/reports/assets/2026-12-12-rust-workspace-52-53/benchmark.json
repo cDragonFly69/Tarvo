@@ -1,0 +1,396 @@
+{
+  "generatedAt": "2026-12-12T14:37:07.243Z",
+  "platform": "darwin-arm64",
+  "nodeVersion": "v24.22.3",
+  "rustSha256": "55c25d34b4306fe885196d1b3849a95c17c0ea2938d1eedcb559b29521be6ab0",
+  "rounds": 8,
+  "samplesTotal": 48,
+  "allHashesConsistent": true,
+  "rssLimitation": "Only Node parent process RSS is recorded; Rust child process peak RSS and full Electron memory are not measured here.",
+  "scenarios": [
+    {
+      "name": "repo-list-files-5k",
+      "rounds": 8,
+      "hashConsistent": true,
+      "legacyHashPrefix": "d8d4dc70b14e",
+      "rustHashPrefix": "d8d4dc70b14e",
+      "legacyMedianMs": 32.769,
+      "legacyP95Ms": 47.33,
+      "rustMedianMs": 40.38,
+      "rustP95Ms": 51.447,
+      "deltaPct": 23.23,
+      "legacySamples": [
+        {
+          "round": 0,
+          "durationMs": 47.33,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 99205120,
+          "parentRssAfter": 103661568
+        },
+        {
+          "round": 1,
+          "durationMs": 33.427,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 107741184,
+          "parentRssAfter": 109428736
+        },
+        {
+          "round": 2,
+          "durationMs": 35.373,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 109805568,
+          "parentRssAfter": 109985792
+        },
+        {
+          "round": 3,
+          "durationMs": 32.111,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 112476160,
+          "parentRssAfter": 112279552
+        },
+        {
+          "round": 4,
+          "durationMs": 31.085,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 112656384,
+          "parentRssAfter": 115572736
+        },
+        {
+          "round": 5,
+          "durationMs": 29.343,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 117506048,
+          "parentRssAfter": 117751808
+        },
+        {
+          "round": 6,
+          "durationMs": 27.999,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 118128640,
+          "parentRssAfter": 121356288
+        },
+        {
+          "round": 7,
+          "durationMs": 39.949,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 126091264,
+          "parentRssAfter": 125698048
+        }
+      ],
+      "rustSamples": [
+        {
+          "round": 0,
+          "durationMs": 40.262,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 104693760,
+          "parentRssAfter": 105086976
+        },
+        {
+          "round": 1,
+          "durationMs": 40.499,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 105463808,
+          "parentRssAfter": 106545152
+        },
+        {
+          "round": 2,
+          "durationMs": 43.718,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 110362624,
+          "parentRssAfter": 110755840
+        },
+        {
+          "round": 3,
+          "durationMs": 41.457,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 111132672,
+          "parentRssAfter": 111575040
+        },
+        {
+          "round": 4,
+          "durationMs": 39.53,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 115949568,
+          "parentRssAfter": 116326400
+        },
+        {
+          "round": 5,
+          "durationMs": 37.865,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 116703232,
+          "parentRssAfter": 117080064
+        },
+        {
+          "round": 6,
+          "durationMs": 51.447,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 121733120,
+          "parentRssAfter": 122814464
+        },
+        {
+          "round": 7,
+          "durationMs": 36.18,
+          "hash": "d8d4dc70b14e9b8f5b266dcad05163aaa1f4636cd29032a8ec0194b721bf7fc7",
+          "parentRssBefore": 124010496,
+          "parentRssAfter": 124944384
+        }
+      ]
+    },
+    {
+      "name": "repo-text-search-full",
+      "rounds": 8,
+      "hashConsistent": true,
+      "legacyHashPrefix": "c402ab99e5c4",
+      "rustHashPrefix": "c402ab99e5c4",
+      "legacyMedianMs": 587.789,
+      "legacyP95Ms": 705.492,
+      "rustMedianMs": 582.531,
+      "rustP95Ms": 653.739,
+      "deltaPct": -0.89,
+      "legacySamples": [
+        {
+          "round": 0,
+          "durationMs": 705.492,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 126091264,
+          "parentRssAfter": 128385024
+        },
+        {
+          "round": 1,
+          "durationMs": 556.67,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 96157696,
+          "parentRssAfter": 96567296
+        },
+        {
+          "round": 2,
+          "durationMs": 601.205,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 96567296,
+          "parentRssAfter": 96862208
+        },
+        {
+          "round": 3,
+          "durationMs": 575.349,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 96747520,
+          "parentRssAfter": 97173504
+        },
+        {
+          "round": 4,
+          "durationMs": 530.23,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 97173504,
+          "parentRssAfter": 97222656
+        },
+        {
+          "round": 5,
+          "durationMs": 603.412,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 97140736,
+          "parentRssAfter": 97583104
+        },
+        {
+          "round": 6,
+          "durationMs": 600.229,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 97583104,
+          "parentRssAfter": 97681408
+        },
+        {
+          "round": 7,
+          "durationMs": 534.387,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 97861632,
+          "parentRssAfter": 98140160
+        }
+      ],
+      "rustSamples": [
+        {
+          "round": 0,
+          "durationMs": 597.236,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 128385024,
+          "parentRssAfter": 124780544
+        },
+        {
+          "round": 1,
+          "durationMs": 610.222,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 124780544,
+          "parentRssAfter": 96157696
+        },
+        {
+          "round": 2,
+          "durationMs": 564.661,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 96862208,
+          "parentRssAfter": 96698368
+        },
+        {
+          "round": 3,
+          "durationMs": 584.283,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 96714752,
+          "parentRssAfter": 96747520
+        },
+        {
+          "round": 4,
+          "durationMs": 561.446,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 97222656,
+          "parentRssAfter": 97124352
+        },
+        {
+          "round": 5,
+          "durationMs": 580.779,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 97140736,
+          "parentRssAfter": 97124352
+        },
+        {
+          "round": 6,
+          "durationMs": 653.739,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 97681408,
+          "parentRssAfter": 97714176
+        },
+        {
+          "round": 7,
+          "durationMs": 544.604,
+          "hash": "c402ab99e5c40139b3540c3fffbdeff3ee766a784c27dc12707b9db0b71bb6ae",
+          "parentRssBefore": 97714176,
+          "parentRssAfter": 97845248
+        }
+      ]
+    },
+    {
+      "name": "repo-list-markdown",
+      "rounds": 8,
+      "hashConsistent": true,
+      "legacyHashPrefix": "cbe803183243",
+      "rustHashPrefix": "cbe803183243",
+      "legacyMedianMs": 129.874,
+      "legacyP95Ms": 144.372,
+      "rustMedianMs": 138.826,
+      "rustP95Ms": 144.717,
+      "deltaPct": 6.89,
+      "legacySamples": [
+        {
+          "round": 0,
+          "durationMs": 129.754,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 98172928,
+          "parentRssAfter": 103776256
+        },
+        {
+          "round": 1,
+          "durationMs": 127.2,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 109019136,
+          "parentRssAfter": 116146176
+        },
+        {
+          "round": 2,
+          "durationMs": 138.671,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 117080064,
+          "parentRssAfter": 117260288
+        },
+        {
+          "round": 3,
+          "durationMs": 118.25,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 120569856,
+          "parentRssAfter": 118308864
+        },
+        {
+          "round": 4,
+          "durationMs": 129.994,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 118734848,
+          "parentRssAfter": 119046144
+        },
+        {
+          "round": 5,
+          "durationMs": 144.372,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 121520128,
+          "parentRssAfter": 123142144
+        },
+        {
+          "round": 6,
+          "durationMs": 136.441,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 123797504,
+          "parentRssAfter": 120520704
+        },
+        {
+          "round": 7,
+          "durationMs": 125.629,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 122896384,
+          "parentRssAfter": 122929152
+        }
+      ],
+      "rustSamples": [
+        {
+          "round": 0,
+          "durationMs": 138.196,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 104611840,
+          "parentRssAfter": 105775104
+        },
+        {
+          "round": 1,
+          "durationMs": 141.102,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 107020288,
+          "parentRssAfter": 108167168
+        },
+        {
+          "round": 2,
+          "durationMs": 139.769,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 117686272,
+          "parentRssAfter": 118259712
+        },
+        {
+          "round": 3,
+          "durationMs": 138.233,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 119603200,
+          "parentRssAfter": 120143872
+        },
+        {
+          "round": 4,
+          "durationMs": 139.418,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 119472128,
+          "parentRssAfter": 120127488
+        },
+        {
+          "round": 5,
+          "durationMs": 127.346,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 120635392,
+          "parentRssAfter": 121094144
+        },
+        {
+          "round": 6,
+          "durationMs": 144.717,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 120946688,
+          "parentRssAfter": 121520128
+        },
+        {
+          "round": 7,
+          "durationMs": 128.637,
+          "hash": "cbe80318324323acadec4373344f766ef42fc6eb788a9b9ceed3b5db25e5835a",
+          "parentRssBefore": 121946112,
+          "parentRssAfter": 122404864
+        }
+      ]
+    }
+  ]
+}

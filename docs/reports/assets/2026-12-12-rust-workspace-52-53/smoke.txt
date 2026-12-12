@@ -1,0 +1,36 @@
+set -eu
+: "${S:?set S to a private scratch directory}"
+: "${TAVRO_RUST_RUNTIME_PATH:?set the Rust executable path}"
+export TAVRO_BACKGROUND_LAUNCH=1
+python3 - <<'PY'
+import subprocess,os,json
+for index,script in enumerate(['exec 1>&-; exec sleep 10','exit 2',r"printf './a.ts\000'; exit 2"]):
+ p=subprocess.run([os.environ['TAVRO_RUST_RUNTIME_PATH'],'workspace-list-files'],input=json.dumps({'rootPath':'/tmp','timeoutMs':150,'source':{'kind':'rg','program':'/bin/sh','primaryArgs':['-c',script],'ignoredPassArgs':[],'includeIgnored':False}})+'\n',text=True,capture_output=True,timeout=3,check=True)
+ result=json.loads(p.stdout)
+ if index==0: assert result['kind']=='timed_out'
+ if index==1: assert result['kind']=='rg_exit' and result['exitCode']==2
+ if index==2: assert result['files']==['a.ts'] and result['serializedBytes']==8
+ print(p.stdout.strip())
+PY
+timeout 60 node_modules/.bin/tsx -e '
+import {readLocalFileContent as read} from "./src/main/filesystem/local-file-io/filesystem-file-content-inspection.ts"
+import {readRustLocalText} from "./src/main/filesystem/local-file-io/rust-local-file-read.ts"
+import {open,writeFile,truncate,rename,symlink} from "node:fs/promises"
+import assert from "node:assert/strict"
+;(async()=>{
+const p=process.env.S+"/fd"+process.pid
+await writeFile(p,"你好")
+assert.deepEqual(await read(p),{content:"你好",isBinary:false})
+const h=await open(p,"r")
+try{await rename(p,p+"old");await writeFile(p,"a\0b")
+assert.equal((await readRustLocalText(h,52428800)).toString(),"你好")}finally{await h.close()}
+assert.equal((await read(p)).isBinary,true)
+await symlink(p+"old",p+"link")
+assert.equal((await read(p+"link")).content,"你好")
+await assert.rejects(read(process.env.S),/Not a regular file/)
+await truncate(p,52428801)
+await assert.rejects(read(p),/File too large/)
+const big=await open(p,"r")
+try{await assert.rejects(readRustLocalText(big,52428800),/File too large/)}finally{await big.close()}
+console.log("7 passed")
+})()'

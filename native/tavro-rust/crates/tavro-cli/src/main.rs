@@ -35,6 +35,15 @@ enum Command {
     CodexHistory,
     /// Run bounded Quick-Open file path filtering and ranking for an authorized workspace root.
     WorkspaceSearchPaths,
+    /// Run bounded workspace file listing with inventory/byte budgets and two-phase ignore priority.
+    WorkspaceListFiles,
+    /// Run bounded ripgrep JSON full-text search with match clamping and diagnostics.
+    WorkspaceSearchText,
+    /// List Markdown documents under an authorized workspace root with capacity limits.
+    WorkspaceListMarkdown,
+    /// Read a regular file from an already authorized descriptor on Unix.
+    #[cfg(unix)]
+    WorkspaceLocalRead,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -135,15 +144,47 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
     }
     let mut stdout = io::BufWriter::with_capacity(64 * 1024, io::stdout().lock());
     match arguments.command {
-        Command::Capabilities => serde_json::to_writer(
-            &mut stdout,
-            &serde_json::json!({
-                "name": "tavro-rust", "version": env!("CARGO_PKG_VERSION"),
-                "desktopReplacementComplete": false,
-                "implemented": ["usage.aggregate.codex", "usage.parse.codex", "usage.aggregate.opencode", "usage.read.opencode-sqlite", "usage.aggregate.muse", "usage.parse.muse", "usage.parse.claude", "usage.project.claude-file", "usage.rollups.claude", "usage.read.antigravity-sqlite", "usage.merge.antigravity-usage", "usage.read.antigravity-journal", "history.pi-active-branch", "history.codex-local-history", "workspace.search-paths", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
-                "limits": ["raw decoding implemented for Codex, Muse, OpenCode, Claude and Antigravity usage only", "desktop host, provider discovery, attribution, pricing, retained event routing and file checkpoints remain TypeScript", "Claude rollup benchmarks cover synthetic in-memory inputs only; full scans and Rust child RSS are unmeasured", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; OpenCode and Antigravity SQLite expose usage only"]
-            }),
-        )?,
+        Command::Capabilities => {
+            let implemented = [
+                "usage.aggregate.codex",
+                "usage.parse.codex",
+                "usage.aggregate.opencode",
+                "usage.read.opencode-sqlite",
+                "usage.aggregate.muse",
+                "usage.parse.muse",
+                "usage.parse.claude",
+                "usage.project.claude-file",
+                "usage.rollups.claude",
+                "usage.read.antigravity-sqlite",
+                "usage.merge.antigravity-usage",
+                "usage.read.antigravity-journal",
+                "history.pi-active-branch",
+                "history.codex-local-history",
+                "workspace.search-paths",
+                "workspace.list-files",
+                "workspace.search-text",
+                "workspace.list-markdown",
+                "knowledge.search",
+                "knowledge.read",
+                "knowledge.save",
+                "knowledge.source",
+                "knowledge.revision",
+                "knowledge.import",
+                "mcp.stdio",
+                "memory.explicit-text-read",
+                #[cfg(unix)]
+                "workspace.local-read",
+            ];
+            serde_json::to_writer(
+                &mut stdout,
+                &serde_json::json!({
+                    "name": "tavro-rust", "version": env!("CARGO_PKG_VERSION"),
+                    "desktopReplacementComplete": false,
+                    "implemented": implemented,
+                    "limits": ["raw decoding implemented for Codex, Muse, OpenCode, Claude and Antigravity usage only", "desktop host, provider discovery, attribution, pricing, retained event routing and file checkpoints remain TypeScript", "Claude rollup benchmarks cover synthetic in-memory inputs only; full scans and Rust child RSS are unmeasured", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; OpenCode and Antigravity SQLite expose usage only"]
+                }),
+            )?
+        }
         Command::AntigravityUsage => {
             return Ok(tavro_usage::serve_antigravity_usage(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
@@ -164,6 +205,30 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::WorkspaceSearchPaths => {
             return Ok(tavro_workspace::serve_workspace_search_paths(
+                BufReader::with_capacity(64 * 1024, io::stdin()),
+                &mut stdout,
+            )?);
+        }
+        #[cfg(unix)]
+        Command::WorkspaceLocalRead => {
+            return Ok(tavro_workspace::local_read::serve_workspace_local_read(
+                &mut stdout,
+            )?);
+        }
+        Command::WorkspaceListFiles => {
+            return Ok(tavro_workspace::serve_workspace_list_files(
+                BufReader::with_capacity(64 * 1024, io::stdin()),
+                &mut stdout,
+            )?);
+        }
+        Command::WorkspaceSearchText => {
+            return Ok(tavro_workspace::serve_workspace_search_text(
+                BufReader::with_capacity(64 * 1024, io::stdin()),
+                &mut stdout,
+            )?);
+        }
+        Command::WorkspaceListMarkdown => {
+            return Ok(tavro_workspace::serve_workspace_list_markdown(
                 BufReader::with_capacity(64 * 1024, io::stdin()),
                 &mut stdout,
             )?);
