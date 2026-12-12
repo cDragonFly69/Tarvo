@@ -12,7 +12,24 @@ import {
   terminateDescendantSnapshot
 } from './pty-descendant-termination'
 import type { ProcessTableCapture } from './pty-descendant-fresh-table'
-import type { ProcessTableRow } from './pty-process-table-parser'
+import { parseProcessTable, type ProcessTableRow } from './pty-process-table-parser'
+
+vi.mock('./rust-process-tree-probe', () => ({
+  captureProcessTableViaRust: async () =>
+    new Promise((resolve, reject) => {
+      execFileMock((error: Error | null, stdout: string) => {
+        if (error) {
+          reject(error)
+          return
+        }
+        try {
+          resolve({ rows: parseProcessTable(stdout, { stat: true }), capturedAtMs: Date.now() })
+        } catch (err) {
+          reject(err)
+        }
+      })
+    })
+}))
 import { terminateDescendantSnapshotWithVerdict } from './pty-descendant-exit-verification'
 import { excludeShellBackgroundJobs } from './pty-shell-job-preservation'
 

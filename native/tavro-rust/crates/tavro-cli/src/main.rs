@@ -54,6 +54,10 @@ enum Command {
     WorkspaceWatcherOps,
     /// Serve Git status porcelain parsing, worktree listing, diff stamps, and index-lock wait.
     WorkspaceGit,
+    /// Run a controlled subprocess in an isolated process group with bounded output and cancellation.
+    RuntimeRun,
+    /// Probe or reap a POSIX process tree or parse a process table snapshot.
+    RuntimeProbeTree,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -159,7 +163,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
             &serde_json::json!({
                 "name": "tavro-rust", "version": env!("CARGO_PKG_VERSION"),
                 "desktopReplacementComplete": false,
-                "implemented": ["usage.aggregate.codex", "usage.parse.codex", "usage.aggregate.opencode", "usage.read.opencode-sqlite", "usage.aggregate.muse", "usage.parse.muse", "usage.parse.claude", "usage.project.claude-file", "usage.rollups.claude", "usage.read.antigravity-sqlite", "usage.merge.antigravity-usage", "usage.read.antigravity-journal", "history.pi-active-branch", "history.codex-local-history", "history.hermes-sqlite-history", "history.opencode-sqlite", "history.claude-transcript", "search.session-fts5", "workspace.search-paths", "workspace.catalog-ops", "workspace.watcher-ops", "workspace.git-status-porcelain", "workspace.git-diff-stamp", "workspace.git-index-lock-wait", "workspace.git-worktree-list", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
+                "implemented": ["usage.aggregate.codex", "usage.parse.codex", "usage.aggregate.opencode", "usage.read.opencode-sqlite", "usage.aggregate.muse", "usage.parse.muse", "usage.parse.claude", "usage.project.claude-file", "usage.rollups.claude", "usage.read.antigravity-sqlite", "usage.merge.antigravity-usage", "usage.read.antigravity-journal", "history.pi-active-branch", "history.codex-local-history", "history.hermes-sqlite-history", "history.opencode-sqlite", "history.claude-transcript", "search.session-fts5", "workspace.search-paths", "workspace.catalog-ops", "workspace.watcher-ops", "workspace.git-status-porcelain", "workspace.git-diff-stamp", "workspace.git-index-lock-wait", "workspace.git-worktree-list", "runtime.controlled-process", "runtime.process-tree-probe", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
                 "limits": ["raw decoding implemented for Codex, Muse, OpenCode, Claude and Antigravity usage only", "desktop host, provider discovery, attribution, pricing, retained event routing and file checkpoints remain TypeScript", "Claude rollup benchmarks cover synthetic in-memory inputs only; full scans and Rust child RSS are unmeasured", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; OpenCode and Antigravity SQLite expose usage only"]
             }),
         )?,
@@ -230,6 +234,18 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::WorkspaceGit => {
             return Ok(tavro_workspace::serve_workspace_git(
+                BufReader::with_capacity(64 * 1024, io::stdin()),
+                &mut stdout,
+            )?);
+        }
+        Command::RuntimeRun => {
+            return Ok(tavro_runtime::serve_runtime_run(
+                BufReader::with_capacity(64 * 1024, io::stdin()),
+                &mut stdout,
+            )?);
+        }
+        Command::RuntimeProbeTree => {
+            return Ok(tavro_runtime::serve_runtime_probe_tree(
                 BufReader::with_capacity(64 * 1024, io::stdin()),
                 &mut stdout,
             )?);
