@@ -1,6 +1,5 @@
-import { stat } from 'node:fs/promises'
-import { join } from 'node:path'
 import type { BrowserWindow } from 'electron'
+import { readGitMarkerSignatureViaRust } from '../../../workspaces/catalog/rust-workspace-catalog-client'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { Store } from '../../../persistence/loading-store/store'
 import {
@@ -62,12 +61,7 @@ function hasExtraFolderWorkspaces(store: Store, repo: Repo): boolean {
 
 /** Identity of the `.git` entry, or null when there is none. */
 async function readGitMarkerSignature(repoPath: string): Promise<string | null> {
-  try {
-    const marker = await stat(join(repoPath, '.git'))
-    return `${marker.mtimeMs}:${marker.ctimeMs}:${marker.ino}`
-  } catch {
-    return null
-  }
+  return readGitMarkerSignatureViaRust(repoPath)
 }
 
 /** Hide external worktrees only when stored and Git root spellings match, or symlinked projects could lose their only workspace. */

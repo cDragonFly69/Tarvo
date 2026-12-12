@@ -85,10 +85,14 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 - [x] 5.1 Quick-Open 路径检索与有界路径过滤/排序内核（`tavro-workspace`）：替换 `filesystem-search-file-paths.ts` 中的 TS 扫描流解码、过滤与排序循环；保留 `resolveAuthorizedPath` 允许根目录授权、远程 SSH 隔离、WSL 路径路由/反斜杠拒绝、路径穿越与 64 KiB 超限拒绝、严格 UTF-8 校验、`QuickOpenPathRanker` v3 打分与 `en` 数字自然排序，以及 `AbortSignal` 双进程回收。
 - [ ] 5.2 有界文件列表与全文内容搜索（`filesystem-list-files.ts`、`bundled-ripgrep-text-search.ts`、`markdown-documents.ts`）：保留 `FileInventoryBudget`、序列化字节预算、主扫描/忽略扫描两阶段优先级、错误诊断分级与取消回收。
 - [ ] 5.3 本地文件访问、目录分类与路径安全内核（`local-file-io`、`filesystem-auth`、`filesystem-read-handlers`、`filesystem-write-handlers`）：保留单句柄常规文件校验、二进制探测、50 MiB 上限、符号链接保留/祖先探测、允许根目录/已注册工作树授权及 Windows/WSL UNC 门禁。
-- [ ] 5.4 文件监听与目录工作区编目（`watcher-process`、`workspaces/catalog`、`folder-workspace-catalog`）：保留 `@parcel/watcher` 子进程生命周期与金丝雀健康探测、网络卷回退、目录工作区一等公民语义及目录升级 Git 监听。
+- [x] 5.4 文件监听与目录工作区编目（`watcher-process`、`workspaces/catalog`、`folder-workspace-catalog`）：保留 `@parcel/watcher` 子进程生命周期与金丝雀健康探测、网络卷回退、目录工作区一等公民语义及目录升级 Git 监听。
 - [ ] 5.5 Git 状态流、输入戳与工作树生命周期（`git/source-control`、`git/worktrees`、`git/command-runner`）：保留 `GIT_OPTIONAL_LOCKS=0`、2 秒 racy-write 边界、索引锁等待、WSL/SSH 执行主机路由及写操作串行化。
 
 ## 完成记录
+
+2026-12-12 在隔离工作区分支 `cDragonFly69/rust-parallel-agy` 完成域 5 子项 `5.4`（文件监听与目录工作区编目热路径迁入 Rust）并勾选 `5.4`（`5.2`、`5.3`、`5.5` 及非域 5 保持未触碰）。在 `native/tavro-rust/crates/tavro-workspace` 新增 `catalog_ops.rs` 与 `watcher_ops.rs`，并在 `tavro-cli` 注册 `workspace-catalog-ops` 与 `workspace-watcher-ops` 持久化 NDJSON 子命令；宿主侧通过 `@tavro/process-host` 封装 `RustNdjsonWorker`（`src/main/rust-runtime/rust-ndjson-worker.ts`）、`rust-workspace-catalog-client.ts` 与 `rust-watcher-ops-client.ts`，接入 `repo-worktree-admin-fingerprint.ts`、`local-worktree-path-presence.ts`、`project-realpath-identity.ts`、`folder-repo-git-upgrade.ts`（`readGitMarkerSignature`）、`parcel-watcher-child-launch.ts` 与 `parcel-watcher-event-delivery.ts`（`prepareWatcherProcessEvents`）。完整保留 `@parcel/watcher` 子进程生命周期与金丝雀探测、网络卷回退、目录工作区 `Store` 一等公民语义及目录升级 Git 监听；缺失 Rust 二进制时显式报错，不回退旧实现。
+
+Rust 全工作区测试（含 `tavro-workspace` 新增 8 项单元测试）、`cargo clippy --workspace --all-targets -- -D warnings`、macOS arm64 release 构建（`native/tavro-rust/.build/darwin-arm64/tavro-rust`，SHA-256 `affbe62e6f69a2c36ce396fc5de49d73b0e7e70aa58eea54430d0909960a2d00`）、Vitest 8 文件 / 22 项测试（含真实 `tavro-rust` 二进制 E2E 与 `5.1` 回归）、`tsrs config/tsconfig.node.json` 与 `oxfmt`/`oxlint` 全部通过。详见[域 5.4 迁移报告](../reports/2026-12-12-rust-domain5-4-watcher-catalog.md)。
 
 2026-12-12 两张本机合并工单完成隔离复验。用量与知识库、Codex 历史与快速打开两批合并后，修复搜索取消、同步路径查找及测试运行时选择，组合检查 39/39 通过。跨平台与完整功能验收仍按原清单推进。见[复验报告](../reports/2026-12-12-rust-integration-recheck.md)。
 
