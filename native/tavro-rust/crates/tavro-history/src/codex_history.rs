@@ -298,7 +298,7 @@ fn should_emit_record(
         return true;
     }
     let Some(meta) = meta else {
-        return false;
+        return mode == CodexHistoryMode::Import && paginated;
     };
     if selected && meta.record_type.as_deref() == Some("session_meta") {
         return true;
@@ -325,13 +325,16 @@ fn should_emit_visit(
     selected: bool,
     mode: CodexHistoryMode,
 ) -> bool {
+    if mode == CodexHistoryMode::Import && paginated {
+        return selected
+            && meta
+                .and_then(|m| m.record_type.as_deref())
+                .is_some_and(|t| t == "session_meta");
+    }
     let Some(meta) = meta else {
-        return false;
+        return true;
     };
     let record_type = meta.record_type.as_deref();
-    if mode == CodexHistoryMode::Import && paginated {
-        return selected && record_type == Some("session_meta");
-    }
     if selected && record_type == Some("session_meta") {
         return true;
     }
@@ -485,13 +488,16 @@ pub(crate) fn digest_header(line: &str) -> String {
     hex
 }
 
+fn is_js_whitespace(c: char) -> bool {
+    (c.is_whitespace() && c != '\u{0085}') || c == '\u{FEFF}'
+}
+
 fn is_js_blank(line: &str) -> bool {
-    line.trim_matches(|c: char| c.is_whitespace() || c == '\u{FEFF}')
-        .is_empty()
+    line.trim_matches(is_js_whitespace).is_empty()
 }
 
 fn extract_trimmed_string(value: &str) -> Option<String> {
-    let trimmed = value.trim_matches(|c: char| c.is_whitespace() || c == '\u{FEFF}');
+    let trimmed = value.trim_matches(is_js_whitespace);
     (!trimmed.is_empty()).then(|| trimmed.to_string())
 }
 

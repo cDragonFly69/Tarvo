@@ -278,3 +278,73 @@ fn strict_boundary_errors_and_protocol_truncation_fail_closed() {
         "The conversation history source changed during import."
     );
 }
+
+#[test]
+fn preserves_trailing_u0085_in_record_ids_and_emits_unparsed_js_lines() {
+    let line0 = b"{\"type\":\"session_meta\",\"payload\":{\"history_mode\":\"paginated\"}}\n";
+    let mut hdr_in = Vec::new();
+    hdr_in.extend_from_slice(b"@header_start 0\n");
+    push_chunk(&mut hdr_in, "@header_chunk", line0);
+    let digest = run_protocol(&hdr_in).unwrap()[0]["headerDigest"]
+        .as_str()
+        .unwrap()
+        .to_string();
+
+    let mut seg_in = Vec::new();
+    let cfg = serde_json::json!({
+        "rolloutId": "seg-nel",
+        "paginated": true,
+        "startOrdinal": 0,
+        "endOrdinalExclusive": null,
+        "endByteOffset": null,
+        "headerDigest": digest,
+        "selected": true,
+        "mode": "import"
+    });
+    seg_in.extend_from_slice(format!("@segment_start {cfg}\n").as_bytes());
+    let nel_line = "{\"type\":\"event_msg\",\"payload\":{\"type\":\"item_completed\",\"item\":{\"id\":\"msg-1\\u0085\",\"type\":\"UserMessage\",\"content\":[{\"type\":\"text\",\"text\":\"hi\"}]}}}\n";
+    let surrogate_line = "{\"type\":\"event_msg\",\"payload\":{\"type\":\"item_completed\",\"item\":{\"id\":\"msg-2\",\"type\":\"UserMessage\",\"content\":[{\"type\":\"text\",\"text\":\"\\ud800\"}]}}}\n";
+    let mut body = Vec::new();
+    body.extend_from_slice(line0);
+    body.extend_from_slice(nel_line.as_bytes());
+    body.extend_from_slice(surrogate_line.as_bytes());
+    push_chunk(&mut seg_in, "@segment_chunk", &body);
+    seg_in.extend_from_slice(b"@segment_end\n");
+
+    let responses = run_protocol(&seg_in).expect("paginated nel+surrogate succeeds");
+    let events = responses[0]["events"].as_array().unwrap();
+    assert_eq!(events.len(), 3);
+    assert_eq!(events[1]["recordId"], "seg-nel:msg-1\u{0085}");
+    assert_eq!(events[1]["emitRecord"], true);
+    assert_eq!(events[2]["emitRecord"], true);
+
+    // Non-paginated line with lone surrogate must also be emitted to host decoder (not silently dropped).
+    let legacy_line = "{\"type\":\"event_msg\",\"payload\":{\"type\":\"user_message\",\"message\":\"hi\\ud800\"}}\n";
+    let mut legacy_hdr = Vec::new();
+    legacy_hdr.extend_from_slice(b"@header_start 0\n");
+    push_chunk(&mut legacy_hdr, "@header_chunk", legacy_line.as_bytes());
+    let legacy_digest = run_protocol(&legacy_hdr).unwrap()[0]["headerDigest"]
+        .as_str()
+        .unwrap()
+        .to_string();
+
+    let mut legacy_seg = Vec::new();
+    let legacy_cfg = serde_json::json!({
+        "rolloutId": "legacy-surrogate",
+        "paginated": false,
+        "startOrdinal": 0,
+        "endOrdinalExclusive": null,
+        "endByteOffset": null,
+        "headerDigest": legacy_digest,
+        "selected": true,
+        "mode": "import"
+    });
+    legacy_seg.extend_from_slice(format!("@segment_start {legacy_cfg}\n").as_bytes());
+    push_chunk(&mut legacy_seg, "@segment_chunk", legacy_line.as_bytes());
+    legacy_seg.extend_from_slice(b"@segment_end\n");
+
+    let legacy_responses = run_protocol(&legacy_seg).expect("legacy surrogate succeeds");
+    let legacy_events = legacy_responses[0]["events"].as_array().unwrap();
+    assert_eq!(legacy_events.len(), 1);
+    assert_eq!(legacy_events[0]["emitVisit"], true);
+}
