@@ -74,8 +74,10 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 - [ ] 4.2 journal 持久化、修订、索引、搜索及其余 provider 的历史重构；按边界拆分为 4.2a–4.2c 推进。
   - [x] 4.2a Codex 会话历史读取、多段物理前缀/头摘要/ordinal 校验、损坏 UTF-8 偏移与超限 compaction 替代、以及分页/可见历史筛选迁入 `tavro-history`（`tavro-rust codex-history`）；旧 TS 解析校验代码已删除，无静默 fallback，专项与 8 轮对比基准通过。
   - [ ] 4.2b 其余 provider（Claude、OMP、Grok、Antigravity、Hermes、OpenCode）会话历史读取与解码重构。
-    - [x] 4.2b.1 Hermes SQLite 会话历史读取与解码迁入 `tavro-history`（`tavro-rust hermes-history`）：本机路径通过 `rust-hermes-history.ts` 接入 `session-scanner-hermes-worker.ts`，保留 WSL guest 路由、schema 探测、`state_meta` 重置谱系与压缩链追踪、`display_order`/`message_uid` 去重、多模态与 64 KiB/24 MiB 截断语义；其余 5 家待办。
+    - [x] 4.2b.1 Hermes SQLite 会话历史读取与解码迁入 `tavro-history`（`tavro-rust hermes-history`）：本机路径通过 `rust-hermes-history.ts` 接入 `session-scanner-hermes-worker.ts`，保留 WSL guest 路由、schema 探测、`state_meta` 重置谱系与压缩链追踪、`display_order`/`message_uid` 去重、多模态与 64 KiB/24 MiB 截断语义。
+    - [x] 4.2b.2 Claude JSONL 与 OpenCode/ZCode v1/v2 SQLite 会话历史读取与解码迁入 `tavro-history`（`tavro-rust claude-history`、`tavro-rust opencode-history`），并同步修复 `4.2a` Codex 历史尾部 U+0085 裁剪与记录静默丢弃阻塞；OMP、Grok、Antigravity 3 家待办。
   - [ ] 4.2c journal 持久化、修订/context-epoch、索引与会话搜索（`agent-session-journal` 持久层与 `ai-vault-search` 索引/查询）。
+    - [x] 4.2c.1 `ai-vault-search` SQLite FTS5 查询、排序与游标内核迁入 `tavro-history`（`tavro-rust session-search`）；写入/压缩（`4.2c.2`）与 `agent-session-journal` 读写层（`4.2c.3`–`4.2c.4`）待办。
 - [ ] 4.3 全会话恢复、损坏输入和跨平台/远程/移动端的完整验收；当前仅覆盖 Pi 与 Codex 的部分本机合成边界。
 - [x] 4.3a 损坏 UTF-8 的物理字节偏移修复；真实 Rust Pi fallback 身份、Codex 普通/压缩父历史前缀和截断拒绝通过，专项、基准与报告已交付。整仓门禁仍单列于 1.5。
 
@@ -87,9 +89,15 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 - [ ] 5.2 有界文件列表与全文内容搜索（`filesystem-list-files.ts`、`bundled-ripgrep-text-search.ts`、`markdown-documents.ts`）：保留 `FileInventoryBudget`、序列化字节预算、主扫描/忽略扫描两阶段优先级、错误诊断分级与取消回收。
 - [ ] 5.3 本地文件访问、目录分类与路径安全内核（`local-file-io`、`filesystem-auth`、`filesystem-read-handlers`、`filesystem-write-handlers`）：保留单句柄常规文件校验、二进制探测、50 MiB 上限、符号链接保留/祖先探测、允许根目录/已注册工作树授权及 Windows/WSL UNC 门禁。
 - [x] 5.4 文件监听与目录工作区编目（`watcher-process`、`workspaces/catalog`、`folder-workspace-catalog`）：保留 `@parcel/watcher` 子进程生命周期与金丝雀健康探测、网络卷回退、目录工作区一等公民语义及目录升级 Git 监听。
-- [ ] 5.5 Git 状态流、输入戳与工作树生命周期（`git/source-control`、`git/worktrees`、`git/command-runner`）：保留 `GIT_OPTIONAL_LOCKS=0`、2 秒 racy-write 边界、索引锁等待、WSL/SSH 执行主机路由及写操作串行化。
+- [x] 5.5 Git 状态流、输入戳与工作树生命周期（`git/source-control`、`git/worktrees`、`git/command-runner`）：保留 `GIT_OPTIONAL_LOCKS=0`、2 秒 racy-write 边界、索引锁等待、WSL/SSH 执行主机路由及写操作串行化。
+
+## 第六项的首批拆分
+
+- [x] 6.1 隔离进程组受控执行与 POSIX 进程树探测/回收迁入新增 `tavro-runtime` crate（`tavro-rust runtime-run`、`tavro-rust runtime-probe-tree`），接入 `pty-descendant-fresh-table.ts` 并移除其直接 `child_process` 导入；`6.2`–`6.5` 待办。
 
 ## 完成记录
+
+2026-12-13 在集成工作区分支 `cDragonFly69/rust-batch-integrate-pkg` 批量合入本期全部 6 个并行 Rust 迁移分支（`5.4`、`4.2b.1`、`4.2a` 修复 + `4.2b.2`、`5.5`、`4.2c.1`、`6.1`），解决 `tavro-cli/src/main.rs`、`tavro-history/src/lib.rs`、`tavro-workspace/src/lib.rs` 与 `RUST-03.md` 的合入冲突，并修复改动代码质量门禁（22 处类型断言）、flaky-test ratchet 与过期 `process-host` 基线项。合入后 Rust 全工作区 `cargo clippy --workspace --all-targets -- -D warnings` 零告警、`cargo test --workspace` 104/104 通过，TS 侧 11 个测试文件 / 51 项测试（含真实 `tavro-rust` 二进制 E2E）、`check:code-quality:changed`（40 改动文件零告警）、`check:flaky-test-pattern-ratchet` 与 `tc:node` 全部通过。已完成 macOS `arm64` 本地签名体验版编译打包（`dist/mac-arm64/Tavro.app`、`dist/Tavro-macos-arm64.dmg`，版本 `1.4.217-local.1797093539799.e2e51e0672bb`），`codesign --verify --deep --strict` 通过，包内 `tavro-rust` 正常报告全部 35 项能力。详见[批量合入与体验版打包报告](../reports/2026-12-13-rust-batch-integrate-pkg.md)。
 
 2026-12-12 在隔离工作区分支 `cDragonFly69/rust-parallel-agy` 完成域 5 子项 `5.4`（文件监听与目录工作区编目热路径迁入 Rust）并勾选 `5.4`（`5.2`、`5.3`、`5.5` 及非域 5 保持未触碰）。在 `native/tavro-rust/crates/tavro-workspace` 新增 `catalog_ops.rs` 与 `watcher_ops.rs`，并在 `tavro-cli` 注册 `workspace-catalog-ops` 与 `workspace-watcher-ops` 持久化 NDJSON 子命令；宿主侧通过 `@tavro/process-host` 封装 `RustNdjsonWorker`（`src/main/rust-runtime/rust-ndjson-worker.ts`）、`rust-workspace-catalog-client.ts` 与 `rust-watcher-ops-client.ts`，接入 `repo-worktree-admin-fingerprint.ts`、`local-worktree-path-presence.ts`、`project-realpath-identity.ts`、`folder-repo-git-upgrade.ts`（`readGitMarkerSignature`）、`parcel-watcher-child-launch.ts` 与 `parcel-watcher-event-delivery.ts`（`prepareWatcherProcessEvents`）。完整保留 `@parcel/watcher` 子进程生命周期与金丝雀探测、网络卷回退、目录工作区 `Store` 一等公民语义及目录升级 Git 监听；缺失 Rust 二进制时显式报错，不回退旧实现。
 
