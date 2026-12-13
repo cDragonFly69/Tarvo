@@ -1,6 +1,5 @@
 import { Suspense, type JSX } from 'react'
 import type { TopLevelView } from '../../../../shared/ui-chrome/ui-chrome-types'
-import { AgentCliUpdateCard } from '../../components/agent-cli-update/AgentCliUpdateCard'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { CodexSharedSettingsNoticeCard } from '../../components/terminal-pane/provider-notices/codex-settings/CodexSharedSettingsNoticeCard'
 import { NotificationCardStack } from '../../components/notifications/NotificationCardStack'
@@ -12,11 +11,6 @@ const ChatUiHereCornerCard = lazy(() =>
     default: module.ChatUiHereCornerCard
   }))
 )
-const UpdateCard = lazy(() =>
-  import('../../components/maintenance/update-card/UpdateCard').then((module) => ({
-    default: module.UpdateCard
-  }))
-)
 const UnexpectedSignoutCard = lazy(() =>
   import('../../components/unexpected-signout/UnexpectedSignoutCard').then((module) => ({
     default: module.UnexpectedSignoutCard
@@ -26,7 +20,7 @@ const UnexpectedSignoutCard = lazy(() =>
 /** The bottom-right notification stack and every card that shares it. */
 export function AppNotificationCards({
   activeView,
-  shouldMountUpdateCard,
+  shouldMountUpdateCard: _shouldMountUpdateCard,
   chatUiHereCornerCardOpen,
   onChatUiHereCornerCardClose
 }: {
@@ -44,17 +38,7 @@ export function AppNotificationCards({
           </OverlayBoundary>
         </Suspense>
       ) : null}
-      {/* The stack reverses its DOM order, so the app update sits below the CLI notice. */}
-      {shouldMountUpdateCard ? (
-        <Suspense fallback={null}>
-          <OverlayBoundary boundaryId="overlay.update-card" resetKey={activeView}>
-            <UpdateCard />
-          </OverlayBoundary>
-        </Suspense>
-      ) : null}
-      <OverlayBoundary boundaryId="overlay.agent-cli-update-card" resetKey={activeView}>
-        <AgentCliUpdateCard />
-      </OverlayBoundary>
+      {/* App & CLI updates live in the left sidebar Update Center so nothing pops up on the right. */}
       <Suspense fallback={null}>
         <OverlayBoundary boundaryId="overlay.unexpected-signout" resetKey={activeView}>
           <UnexpectedSignoutCard />

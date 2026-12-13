@@ -6,6 +6,7 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip
 import { ScrollToCurrentWorkspaceToolbarButton } from '../worktree-list/navigation/ScrollToCurrentWorkspaceToolbarButton'
 import { SidebarSettingsHelpMenu } from './SidebarSettingsHelpMenu'
 import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
+import { AppRailUpdateCenterButton } from '@/components/app-rail/AppRailUpdateCenterButton'
 import { selectAppRailVisible } from '@/components/app-rail/app-rail-layout'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
@@ -66,7 +67,12 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
       <SidebarAccountSwitcher />
       <div className="flex items-center justify-between px-2.5 pt-0.5 pb-2">
         <div className="flex min-w-0 items-center gap-1">
-          {appRailVisible ? null : <SidebarSettingsHelpMenu />}
+          {appRailVisible ? null : (
+            <>
+              <SidebarSettingsHelpMenu />
+              <AppRailUpdateCenterButton placement="toolbar" />
+            </>
+          )}
         </div>
         <div className="flex items-center gap-1">
           <ScrollToCurrentWorkspaceToolbarButton />

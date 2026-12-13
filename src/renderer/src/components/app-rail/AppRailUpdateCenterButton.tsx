@@ -8,8 +8,13 @@ import { useTranslate } from '@/i18n/use-translate'
 import { AgentCliUpdateCenterBody } from '@/components/status-bar/updates/AgentCliUpdateCenterBody'
 import { useAgentCliUpdateCenterState } from '@/components/status-bar/updates/use-agent-cli-update-center-state'
 
-/** Left-rail mirror of the Update Center trigger; hidden until an app or CLI update is available or active. */
-export function AppRailUpdateCenterButton(): React.JSX.Element | null {
+/** Left-side Update Center trigger (rail or sidebar toolbar); hidden until an app or CLI update is available or active. */
+export function AppRailUpdateCenterButton({
+  placement = 'rail'
+}: {
+  placement?: 'rail' | 'toolbar'
+} = {}): React.JSX.Element | null {
+  const isToolbar = placement === 'toolbar'
   const t = useTranslate()
   const [open, setOpen] = useState(false)
   const state = useAgentCliUpdateCenterState(open)
@@ -45,8 +50,8 @@ export function AppRailUpdateCenterButton(): React.JSX.Element | null {
           <PopoverTrigger asChild>
             <Button
               type="button"
-              variant="app-rail"
-              size="icon-xs"
+              variant={isToolbar ? 'ghost' : 'app-rail'}
+              size={isToolbar ? 'icon-sm' : 'icon-xs'}
               aria-label={tooltip}
               data-app-rail-update-center=""
               data-update-count={state.totalUpdateCount}
@@ -64,13 +69,13 @@ export function AppRailUpdateCenterButton(): React.JSX.Element | null {
             </Button>
           </PopoverTrigger>
         </TooltipTrigger>
-        <TooltipContent side="right" sideOffset={6}>
+        <TooltipContent side={isToolbar ? 'top' : 'right'} sideOffset={isToolbar ? 4 : 6}>
           {tooltip}
         </TooltipContent>
       </Tooltip>
       <PopoverContent
-        side="right"
-        align="end"
+        side={isToolbar ? 'top' : 'right'}
+        align={isToolbar ? 'start' : 'end'}
         sideOffset={8}
         className="w-[360px] overflow-hidden rounded-xl p-0 shadow-xl"
       >
