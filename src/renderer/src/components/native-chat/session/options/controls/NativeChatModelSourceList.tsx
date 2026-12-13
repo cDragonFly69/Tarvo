@@ -110,8 +110,8 @@ export function NativeChatModelSourceList(props: {
     if (brand !== 'other') {
       return <NativeChatBrandIcon brand={brand} size={20} />
     }
-    if (props.app === 'antigravity') {
-      return <NativeChatBrandIcon brand="google" size={20} />
+    if ((provider.subscription || provider.authentication === 'official') && props.app) {
+      return <NativeChatBrandIcon brand={clientModelBrand(props.app)} size={20} />
     }
     return <Layers className="size-4 text-muted-foreground" />
   }

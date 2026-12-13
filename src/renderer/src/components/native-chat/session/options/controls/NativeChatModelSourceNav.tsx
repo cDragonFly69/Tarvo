@@ -1,5 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
-import { Layers, LayoutGrid, UserRound } from 'lucide-react'
+import { Crown, Layers, LayoutGrid } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
@@ -35,7 +35,13 @@ function categoryFullLabel(item: ProviderSourceCategoryItem, t: Translate): stri
 function categoryIcon(item: ProviderSourceCategoryItem): React.JSX.Element {
   switch (item.kind) {
     case 'accounts':
-      return <UserRound aria-hidden className="size-[15px]" strokeWidth={1.85} />
+      return (
+        <Crown
+          aria-hidden
+          className="size-[15px] fill-amber-500/25 text-amber-500 dark:fill-amber-400/25 dark:text-amber-400"
+          strokeWidth={2}
+        />
+      )
     case 'client':
       return (
         <NativeChatBrandIcon
