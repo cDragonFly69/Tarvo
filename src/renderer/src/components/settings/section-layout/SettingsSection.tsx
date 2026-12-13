@@ -65,6 +65,9 @@ export function SettingsSection({
     }
   }
 
+  const showVisibleHeader =
+    !hideHeader && Boolean(headerAction || badge || badgeAccessory || onTitleClick)
+
   return (
     <section
       id={id}
@@ -75,58 +78,61 @@ export function SettingsSection({
         className
       )}
     >
-      <div
-        hidden={hideHeader}
-        className={cn(
-          'flex items-start justify-between gap-4 pb-1',
-          fullWidthDescriptionOnNarrow &&
-            '@max-lg/settings-section:grid @max-lg/settings-section:grid-cols-[minmax(0,1fr)_auto] @max-lg/settings-section:gap-2 @max-xs/settings-section:gap-x-1'
-        )}
-      >
+      {showVisibleHeader ? (
         <div
           className={cn(
-            'min-w-0 flex-1',
-            fullWidthDescriptionOnNarrow
-              ? '@max-lg/settings-section:contents @lg/settings-section:space-y-1'
-              : 'space-y-1'
+            'flex items-start justify-between gap-4 pb-1',
+            fullWidthDescriptionOnNarrow &&
+              '@max-lg/settings-section:grid @max-lg/settings-section:grid-cols-[minmax(0,1fr)_auto] @max-lg/settings-section:gap-2 @max-xs/settings-section:gap-x-1'
           )}
         >
-          <h2
-            className={cn(
-              'flex flex-wrap items-center gap-2 text-lg font-semibold leading-tight tracking-tight text-foreground',
-              fullWidthDescriptionOnNarrow &&
-                '@max-lg/settings-section:text-base @max-xs/settings-section:text-settings-heading @max-[14rem]/settings-section:text-sm wrap-anywhere'
-            )}
-            onClick={onTitleClick}
-          >
-            {title}
-            {badge ? (
-              <span className="text-2xs font-normal text-muted-foreground">{badge}</span>
-            ) : null}
-            {badgeAccessory}
-          </h2>
-          <p
-            className={cn(
-              'max-w-2xl text-xs leading-relaxed text-muted-foreground',
-              fullWidthDescriptionOnNarrow &&
-                '@max-lg/settings-section:col-span-2 @max-lg/settings-section:row-start-2 @max-xs/settings-section:truncate @max-xs/settings-section:text-settings-detail'
-            )}
-          >
-            {description}
-          </p>
-        </div>
-        {headerAction ? (
           <div
             className={cn(
-              'shrink-0',
-              fullWidthDescriptionOnNarrow &&
-                '@max-lg/settings-section:col-start-2 @max-lg/settings-section:row-start-1'
+              'min-w-0 flex-1',
+              fullWidthDescriptionOnNarrow
+                ? '@max-lg/settings-section:contents @lg/settings-section:space-y-1'
+                : 'space-y-1'
             )}
           >
-            {headerAction}
+            <h2
+              className={cn(
+                'flex flex-wrap items-center gap-2 text-lg font-semibold leading-tight tracking-tight text-foreground',
+                fullWidthDescriptionOnNarrow &&
+                  '@max-lg/settings-section:text-base @max-xs/settings-section:text-settings-heading @max-[14rem]/settings-section:text-sm wrap-anywhere'
+              )}
+              onClick={onTitleClick}
+            >
+              {title}
+              {badge ? (
+                <span className="text-2xs font-normal text-muted-foreground">{badge}</span>
+              ) : null}
+              {badgeAccessory}
+            </h2>
+            <p
+              className={cn(
+                'max-w-2xl text-xs leading-relaxed text-muted-foreground',
+                fullWidthDescriptionOnNarrow &&
+                  '@max-lg/settings-section:col-span-2 @max-lg/settings-section:row-start-2 @max-xs/settings-section:truncate @max-xs/settings-section:text-settings-detail'
+              )}
+            >
+              {description}
+            </p>
           </div>
-        ) : null}
-      </div>
+          {headerAction ? (
+            <div
+              className={cn(
+                'shrink-0',
+                fullWidthDescriptionOnNarrow &&
+                  '@max-lg/settings-section:col-start-2 @max-lg/settings-section:row-start-1'
+              )}
+            >
+              {headerAction}
+            </div>
+          ) : null}
+        </div>
+      ) : (
+        <h2 className="sr-only">{title}</h2>
+      )}
       {/* Panes are built from SettingsGroup cards; the body draws no card of its own. */}
       <div className={cn('flex flex-col gap-8', bodyClassName)}>{children}</div>
     </section>

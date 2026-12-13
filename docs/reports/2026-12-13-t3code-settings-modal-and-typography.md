@@ -26,3 +26,11 @@
 - `vitest run src/renderer/src/app-shell/appearance/app-font-family.test.ts`：1/1 通过。
 - `npm run tc:web`：本次改动文件 0 报错（同工作树另一会话的 `repo-header-project-actions.tsx(246,7)` 报错与本改动无关）。
 - 临时拉取的 `t3code` 源码目录已删除，来源已登记至 [source-provenance.md](file:///Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/docs/source-provenance.md)。
+
+## 补充微调（1:1 复刻与底部账号区完整展示）
+
+针对实机验收反馈，补齐了以下细节：
+
+- **全局字体 `@theme` 绑定与设置页排版**：在 [main.css](file:///Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/src/renderer/src/assets/main.css) 的 Tailwind v4 `@theme` 中直接声明 `--font-sans` 与 `--font-mono`，并将 `.settings-view-shell` 的标签、说明、下拉触发器（`32px`）与行高（`padding-block: 12px`）统一为 T3 Code 的 `14px / 12px` 层次。
+- **设置弹窗 1:1 视觉细节**：[SettingsSidebar.tsx](file:///Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/src/renderer/src/components/settings/navigation/SettingsSidebar.tsx) 导航项升级为 `text-sm font-medium`、`bg-primary/12` 柔和选中态与 `stroke-[1.75]` 图标；[SettingsSidebarSearch.tsx](file:///Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/src/renderer/src/components/settings/navigation/SettingsSidebarSearch.tsx) 对齐 `text-sm` 输入与右侧快捷键 `/` 键帽回退；[SettingsHeader.tsx](file:///Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/src/renderer/src/components/settings/navigation/SettingsHeader.tsx) 面包屑对齐 `text-sm`；[SettingsSection.tsx](file:///Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/src/renderer/src/components/settings/section-layout/SettingsSection.tsx) 在无操作按钮或徽章时隐藏与面包屑重复的二级标题，页面直接以分组卡片标题开篇；[SettingsGroup.tsx](file:///Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/src/renderer/src/components/settings/section-layout/SettingsGroup.tsx) 分组标题与卡片内边距统一为 `px-4`、`text-base font-semibold`。
+- **左下角账号区完整展示**：[SidebarAccountSwitcher.tsx](file:///Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.tsx) 改为 32px（`size="md"`）头像配右侧两行布局，上行展示账号名、加粗双额度环（`size={25}`、`strokeScale={1.3}`）与切换箭头，下行完整展示邮箱地址不再截断 `@gmail.com`。

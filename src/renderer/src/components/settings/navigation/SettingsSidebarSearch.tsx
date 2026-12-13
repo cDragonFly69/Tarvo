@@ -41,7 +41,7 @@ export function SettingsSearchField({
   return (
     <div className="px-2.5 pt-2.5 pb-1.5">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground/80" />
+        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/75" />
         <Input
           ref={searchInputRef}
           autoFocus={searchAutoFocus}
@@ -55,19 +55,25 @@ export function SettingsSearchField({
           aria-expanded={expanded}
           aria-controls={expanded ? listboxId : undefined}
           aria-activedescendant={activeOptionId}
-          className="h-8 rounded-md border-transparent bg-transparent pl-8 pr-11 text-[13px] shadow-none hover:bg-worktree-sidebar-foreground/6 focus-visible:border-border/70 focus-visible:bg-background/70"
+          className="h-8 rounded-lg border-transparent bg-transparent pl-8 pr-11 text-sm shadow-none placeholder:text-muted-foreground/70 hover:bg-accent/50 focus-visible:border-border/70 focus-visible:bg-background/80"
         />
         {query === '' ? (
           <span className="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 items-center">
-            {searchShortcutCombos.map((combo) => (
-              <ShortcutKeyCombo
-                key={combo.keys.join('-')}
-                keys={combo.keys}
-                doubleTap={combo.doubleTap}
-                className="inline-flex gap-0.5"
-                separatorClassName="text-[10px] text-muted-foreground"
-              />
-            ))}
+            {searchShortcutCombos.length > 0 ? (
+              searchShortcutCombos.map((combo) => (
+                <ShortcutKeyCombo
+                  key={combo.keys.join('-')}
+                  keys={combo.keys}
+                  doubleTap={combo.doubleTap}
+                  className="inline-flex gap-0.5"
+                  separatorClassName="text-[10px] text-muted-foreground"
+                />
+              ))
+            ) : (
+              <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-border/70 bg-background/70 px-1 font-mono text-[11px] font-medium text-muted-foreground">
+                /
+              </kbd>
+            )}
           </span>
         ) : (
           <Button
@@ -165,7 +171,7 @@ export function SettingsSearchResultsList({
                   />
                 )}
                 <span className="min-w-0 flex-1">
-                  <span className="block break-words text-[13px] leading-[18px] text-worktree-sidebar-foreground">
+                  <span className="block break-words text-sm leading-5 text-worktree-sidebar-foreground">
                     <HighlightedText
                       text={result.entry.title}
                       matchRanges={getSettingsSearchTitleMatchRanges(

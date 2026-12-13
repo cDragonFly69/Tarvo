@@ -4,11 +4,11 @@ import { SettingsSubsectionHeader } from '../form-controls/SettingsFormControls'
 
 // The card's side inset. Content that must span to the card edges cancels it with the bleed
 // class; a bleeding row restores the inset on its own content with the row bleed class.
-const SETTINGS_GROUP_INSET_CLASS = 'px-5'
-export const SETTINGS_GROUP_BLEED_CLASS = '-mx-5'
-export const SETTINGS_GROUP_ROW_BLEED_CLASS = '-mx-5 px-5'
+const SETTINGS_GROUP_INSET_CLASS = 'px-4'
+export const SETTINGS_GROUP_BLEED_CLASS = '-mx-4'
+export const SETTINGS_GROUP_ROW_BLEED_CLASS = '-mx-4 px-4'
 // The one indent step for rows that sit under another row or an Advanced disclosure.
-export const SETTINGS_GROUP_NESTED_INSET_CLASS = 'pl-5'
+export const SETTINGS_GROUP_NESTED_INSET_CLASS = 'pl-4'
 
 type SettingsGroupProps = {
   title?: React.ReactNode
@@ -63,7 +63,7 @@ export function SettingsGroup({
     </div>
   )
   return (
-    <section data-settings-group="" className={cn('space-y-3', className)}>
+    <section data-settings-group="" className={cn('space-y-2.5', className)}>
       {title ? (
         <SettingsGroupHeader
           title={title}
@@ -92,7 +92,7 @@ export function SettingsGroupHeader({
   return (
     <div
       className={cn(
-        'flex items-end justify-between gap-3 px-1',
+        'flex items-end justify-between gap-3 px-4',
         wrapAction && 'flex-wrap gap-y-2',
         className
       )}
@@ -101,7 +101,7 @@ export function SettingsGroupHeader({
       <div className={cn('min-w-0 space-y-1', wrapAction && 'min-w-[min(15rem,100%)] flex-1')}>
         <h3
           data-settings-group-heading=""
-          className="text-[15px] font-semibold leading-tight tracking-tight"
+          className="text-base font-semibold leading-tight tracking-tight text-foreground"
         >
           {title}
         </h3>

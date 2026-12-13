@@ -22,7 +22,7 @@ export function SettingsHeader({
 }: SettingsHeaderProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border/70 ps-5 pe-2.5 text-[13px]">
+    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border/70 ps-5 pe-3 text-sm">
       <nav
         aria-label={t('settings.breadcrumb.label', 'Settings breadcrumb')}
         className="flex min-w-0 items-center gap-2"

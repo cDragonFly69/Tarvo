@@ -99,10 +99,10 @@ function SettingsSetupGuideNavRow({
       )}
       onClick={() => onSelect()}
       className={cn(
-        'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-worktree-sidebar-ring/50',
+        'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-worktree-sidebar-ring/50',
         setupActive
-          ? 'bg-worktree-sidebar-accent font-medium text-worktree-sidebar-accent-foreground'
-          : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground'
+          ? 'bg-primary/12 font-medium text-foreground'
+          : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
       )}
     >
       <SetupGuideProgressRing
@@ -116,7 +116,7 @@ function SettingsSetupGuideNavRow({
         )}
       />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[13px] font-medium leading-4">
+        <span className="truncate text-sm font-medium leading-5">
           {t('auto.components.settings.SettingsSidebar.6503182299', 'Onboarding checklist')}
         </span>
       </span>
@@ -208,10 +208,10 @@ export function SettingsSidebar({
     setupGuideProgress.ready && setupGuideProgress.doneCount < setupGuideProgress.total
   const navItemClassName = (isActive: boolean): string =>
     cn(
-      'flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] font-medium leading-5 outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-worktree-sidebar-ring/50',
+      'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm font-medium leading-5 outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-worktree-sidebar-ring/50',
       isActive
-        ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-        : 'text-worktree-sidebar-foreground/70 hover:bg-worktree-sidebar-foreground/6 hover:text-worktree-sidebar-foreground'
+        ? 'bg-primary/12 text-foreground'
+        : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
     )
   const installStatusLabel = (status: VisibleInstallStatus): string => {
     switch (status) {
@@ -301,7 +301,7 @@ export function SettingsSidebar({
                               className="size-4 rounded-[4px] text-3xs"
                             />
                           ) : (
-                            <Icon className="size-4 shrink-0" />
+                            <Icon className="size-4 shrink-0 stroke-[1.75]" />
                           )}
                           <span className="truncate">{section.title}</span>
                           {section.id === 'workspace-cleanup' ? (

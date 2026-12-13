@@ -82,7 +82,7 @@
 
 [data-variant='model-picker'] {
   width: auto;
-  max-width: 11.25rem;
+  max-width: 16.5rem;
   justify-content: start;
   padding-inline: 0.5rem 0.375rem;
   border: 1px solid transparent;
@@ -133,13 +133,19 @@
 }
 
 [data-variant='model-picker'] [data-model-trigger-body] {
-  width: 4.5rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 10.5rem;
+  overflow: hidden;
 }
 
 [data-variant='model-picker'] [data-model-trigger-name] {
   display: block;
   width: 100%;
   max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--font-sans);
   font-size: var(--text-3xs);
   line-height: 0.875rem;
@@ -178,7 +184,7 @@
 
 [data-model-trigger-effort] {
   flex: 0 0 auto;
-  max-width: 2.75rem;
+  max-width: 4.5rem;
 }
 
 [data-model-trigger-marquee][data-overflow='true'] {
@@ -383,13 +389,17 @@
 
 /* Not inline: the chat root rescales these, so utilities must read the variables. */
 @theme {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono:
+    ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: calc(1 / 0.6875);
   --text-3xs: 0.625rem;
   --text-3xs--line-height: calc(0.875 / 0.625);
-  --text-settings-detail: 0.78125rem;
-  --text-settings-detail--line-height: 1.35;
-  --text-settings-heading: 0.9375rem;
+  --text-settings-detail: 0.75rem;
+  --text-settings-detail--line-height: 1.5;
+  --text-settings-heading: 1rem;
   --text-settings-heading--line-height: 1.4;
   --text-chat-code: 0.75rem;
   --text-chat-code--line-height: calc(1 / 0.75);
@@ -3248,10 +3258,11 @@ html.native-shell .app-layout {
   animation: settings-shell-enter 180ms ease-out;
 }
 
-/* Shared row primitives also render outside Settings; their density stays local to this page. */
+/* Match T3 Code settingsLayout.tsx & SettingsGroup.tsx row/typography proportions. */
 .settings-view-shell > :not(aside) [data-slot='label'],
 .settings-view-shell > :not(aside) [data-source-title] {
-  font-size: var(--text-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1.4;
 }
 
@@ -3263,18 +3274,21 @@ html.native-shell .app-layout {
 .settings-view-shell > :not(aside) p[class~='text-[13px]'],
 .settings-view-shell > :not(aside) [data-source-path] {
   font-size: var(--text-settings-detail);
-  line-height: 1.35;
+  line-height: 1.5;
 }
 
 .settings-view-shell > :not(aside) [data-slot='select-trigger'],
 .settings-view-shell > :not(aside) button[role='combobox'] {
-  min-height: 36px;
-  height: 36px;
+  min-height: 32px;
+  height: 32px;
+  min-width: 10rem;
+  font-size: 0.875rem;
+  font-weight: 400;
 }
 
 .settings-view-shell > :not(aside) [data-settings-row]:not(:has([data-settings-row])) {
-  padding-block: 9px;
-  min-height: 44px;
+  padding-block: 12px;
+  min-height: 48px;
 }
 
 /* Keep account row actions aligned with adjacent icon dropdowns. */
