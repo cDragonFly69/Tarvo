@@ -11,10 +11,10 @@ import { resolveSessionFilePath, type ResolveSessionFileOptions } from './sessio
 import { openTranscriptReadStream } from './transcript-filesystem/wsl-transcript-fs-access'
 import { wslTranscriptFsRefusal } from './transcript-filesystem/wsl-transcript-fs-error'
 import { streamClaudeTranscriptViaRust } from './transcript-decoding/rust-claude-history'
+import { streamGrokTranscriptViaRust } from './transcript-decoding/rust-grok-history'
+import { streamOmpTranscriptViaRust } from './transcript-decoding/rust-omp-history'
 import { inTranscriptFileOrder } from './transcript-streaming/transcript-file-order'
 import { decodeCodexTranscriptLine } from './transcript-decoding/transcript-line-decoders-codex'
-import { decodeGrokTranscriptLine } from './transcript-decoding/transcript-line-decoders-grok'
-import { decodeOmpTranscriptLine } from './transcript-decoding/transcript-line-decoders-omp'
 import { decodeTranscriptStream } from './transcript-streaming/transcript-stream-lines'
 
 export type ReadTranscriptResult =
@@ -85,14 +85,38 @@ export async function readNativeChatTranscript(
       }
     }
     if (transcriptAgent === 'grok') {
-      return {
-        messages: await readTranscript(filePath, decodeGrokTranscriptLine, options.sourceOrder)
-      }
+      const stream = openTranscriptReadStream(filePath, {}, 'exact')
+      const messages: NativeChatMessage[] = []
+      let latest = Number.NEGATIVE_INFINITY
+      await streamGrokTranscriptViaRust({ filePath, emitLine: false }, stream, (event) => {
+        if (event.message) {
+          const ordered = inTranscriptFileOrder(
+            event.message,
+            latest,
+            options.sourceOrder ? event.offset : undefined
+          )
+          latest = ordered.latest
+          messages.push(ordered.message)
+        }
+      })
+      return { messages }
     }
     if (transcriptAgent === 'omp') {
-      return {
-        messages: await readTranscript(filePath, decodeOmpTranscriptLine, options.sourceOrder)
-      }
+      const stream = openTranscriptReadStream(filePath, {}, 'exact')
+      const messages: NativeChatMessage[] = []
+      let latest = Number.NEGATIVE_INFINITY
+      await streamOmpTranscriptViaRust({ filePath, emitLine: false }, stream, (event) => {
+        if (event.message) {
+          const ordered = inTranscriptFileOrder(
+            event.message,
+            latest,
+            options.sourceOrder ? event.offset : undefined
+          )
+          latest = ordered.latest
+          messages.push(ordered.message)
+        }
+      })
+      return { messages }
     }
     return { error: `Unsupported agent for Chat UI transcript: ${agent}` }
   } catch (err) {

@@ -1,8 +1,10 @@
+mod antigravity_history;
 mod chat_types;
 mod claude_history;
 mod codex_history;
 mod codex_line;
 mod codex_protocol;
+mod grok_history;
 mod hermes_conversations;
 mod hermes_messages;
 mod hermes_protocol;
@@ -11,11 +13,13 @@ mod journal_epoch;
 mod journal_protocol;
 mod journal_store;
 mod journal_types;
+mod omp_history;
 mod opencode_blocks;
 mod opencode_history;
 mod pi_branch;
 mod pi_json;
 mod pi_protocol;
+mod raster_image;
 mod search_cursor;
 mod search_engine;
 mod search_filter;
@@ -32,8 +36,10 @@ mod search_snippet;
 mod search_typo;
 mod search_types;
 
+pub use antigravity_history::serve_antigravity_history;
 pub use claude_history::serve_claude_history;
 pub use codex_protocol::serve_codex_history;
+pub use grok_history::serve_grok_history;
 pub use hermes_messages::{HermesChatBlock, HermesChatMessage, read_hermes_chat_transcript};
 pub use hermes_protocol::serve_hermes_history;
 pub use hermes_sqlite::has_hermes_session;
@@ -48,6 +54,7 @@ pub use journal_types::{
     JournalCursor, JournalCursorRange, JournalDamage, JournalEpochVerification, JournalResume,
     JournalRowInsertInput, JournalStoredRow,
 };
+pub use omp_history::serve_omp_history;
 pub use opencode_history::serve_opencode_history;
 pub use pi_protocol::serve_pi_history;
 pub use search_engine::SessionSearchEngine;

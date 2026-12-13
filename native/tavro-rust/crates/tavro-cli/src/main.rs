@@ -39,6 +39,12 @@ enum Command {
     OpencodeHistory,
     /// Stream and decode Claude JSONL transcript records through a bounded private stream.
     ClaudeHistory,
+    /// Stream and decode OMP JSONL transcript records through a bounded private stream.
+    OmpHistory,
+    /// Stream and decode Grok JSONL transcript records through a bounded private stream.
+    GrokHistory,
+    /// Stream and decode Antigravity JSONL transcript records through a bounded private stream.
+    AntigravityHistory,
     /// Query an existing AI Vault session-search SQLite FTS5 database over bounded JSON lines.
     SessionSearch {
         #[arg(long)]
@@ -198,6 +204,9 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "history.hermes-sqlite-history",
                 "history.opencode-sqlite",
                 "history.claude-transcript",
+                "history.omp-transcript",
+                "history.grok-transcript",
+                "history.antigravity-transcript",
                 "search.session-fts5",
                 "search.session-index-writer",
                 "search.session-index-compaction",
@@ -268,6 +277,24 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::ClaudeHistory => {
             return Ok(tavro_history::serve_claude_history(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::OmpHistory => {
+            return Ok(tavro_history::serve_omp_history(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::GrokHistory => {
+            return Ok(tavro_history::serve_grok_history(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::AntigravityHistory => {
+            return Ok(tavro_history::serve_antigravity_history(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);

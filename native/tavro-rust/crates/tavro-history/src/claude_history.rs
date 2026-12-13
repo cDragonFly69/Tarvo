@@ -375,6 +375,9 @@ pub fn decode_claude_chat_record(
         }],
         timestamp: parse_timestamp(record.get("timestamp")),
         source: "transcript",
+        model: None,
+        provider: None,
+        usage: None,
         parent_id: None,
         transcript_offset: None,
         transcript_order: None,
@@ -407,6 +410,9 @@ pub fn decode_claude_record(
             }],
             timestamp,
             source: "transcript",
+            model: None,
+            provider: None,
+            usage: None,
             parent_id,
             transcript_offset: None,
             transcript_order: None,
@@ -430,6 +436,9 @@ pub fn decode_claude_record(
             }],
             timestamp,
             source: "transcript",
+            model: None,
+            provider: None,
+            usage: None,
             parent_id,
             transcript_offset: None,
             transcript_order: None,
@@ -457,6 +466,9 @@ pub fn decode_claude_record(
             blocks: stop_blocks,
             timestamp,
             source: "transcript",
+            model: None,
+            provider: None,
+            usage: None,
             parent_id,
             transcript_offset: None,
             transcript_order: None,
@@ -498,6 +510,9 @@ pub fn decode_claude_record(
         blocks: final_blocks,
         timestamp,
         source: "transcript",
+        model: None,
+        provider: None,
+        usage: None,
         parent_id,
         transcript_offset: None,
         transcript_order: None,
@@ -573,7 +588,7 @@ fn with_edit_patch(
         .collect()
 }
 
-fn claude_content_blocks(content: Option<&Value>) -> Vec<NativeChatBlock> {
+pub(crate) fn claude_content_blocks(content: Option<&Value>) -> Vec<NativeChatBlock> {
     let Some(content) = content else {
         return Vec::new();
     };
@@ -727,7 +742,7 @@ fn content_string(value: Option<&Value>) -> Option<String> {
     (!s.trim_matches(is_js_whitespace_char).is_empty()).then(|| s.to_string())
 }
 
-fn tool_result_output(value: Option<&Value>) -> String {
+pub(crate) fn tool_result_output(value: Option<&Value>) -> String {
     let Some(value) = value else {
         return String::new();
     };
@@ -1165,7 +1180,7 @@ fn json_num_i64(val: &Value) -> Option<i64> {
         .map(|f| f as i64)
 }
 
-fn parse_timestamp(value: Option<&Value>) -> Option<i64> {
+pub(crate) fn parse_timestamp(value: Option<&Value>) -> Option<i64> {
     let val = value?;
     if let Some(s) = val.as_str() {
         return parse_iso8601_ms(s);
