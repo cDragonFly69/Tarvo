@@ -43,18 +43,22 @@ export function createRepoAddActions(
             ? runtimeTargetForOwnerEnvironment(options.runtimeEnvironmentId ?? null)
             : defaultCreationHost(get().settings)
         const displayName = options?.displayName?.trim() || undefined
+        // Snapshot before IPC so an eager repos:changed broadcast cannot falsely mark a fresh add as duplicate.
+        const reposBeforeAdd = get().repos
+        let mainAlreadyExisted: boolean | undefined
         let repo: Repo
         try {
           if (target.kind === 'local') {
-            const result = await window.api.repos.add({
+            const result = (await window.api.repos.add({
               path,
               kind,
               ...(displayName ? { displayName } : {})
-            })
+            })) as { repo: Repo; alreadyExisted?: boolean } | { error: string }
             if ('error' in result) {
               throw new Error(result.error)
             }
             repo = result.repo
+            mainAlreadyExisted = result.alreadyExisted
           } else {
             const environmentId = target.environmentId
             // Queued behind any replayed removal, so a re-add of the same project is never undone.
@@ -109,13 +113,21 @@ export function createRepoAddActions(
         }
         repo = adoptFromEndpoint(target, { kind: 'repo', row: repo })
         const repoIdentity = getRepoHostIdentity(repo)
-        const alreadyAdded = get().repos.some((r) => getRepoHostIdentity(r) === repoIdentity)
+        const alreadyAdded =
+          mainAlreadyExisted ??
+          reposBeforeAdd.some((r) => !r.hiddenAt && getRepoHostIdentity(r) === repoIdentity)
         if (alreadyAdded) {
           get().clearTavroHookTrustForRepo(repo.id)
         }
         set((s) => {
-          if (s.repos.some((r) => getRepoHostIdentity(r) === repoIdentity)) {
-            return s
+          const existingIndex = s.repos.findIndex((r) => getRepoHostIdentity(r) === repoIdentity)
+          if (existingIndex !== -1) {
+            const existing = s.repos[existingIndex]!
+            if (existing.hiddenAt === repo.hiddenAt) {
+              return s
+            }
+            const nextRepos = s.repos.map((r, index) => (index === existingIndex ? repo : r))
+            return { repos: nextRepos }
           }
           const nextRepos = [...s.repos, repo]
           const hostId = getRepoExecutionHostId(repo)

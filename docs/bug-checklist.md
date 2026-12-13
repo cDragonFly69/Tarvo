@@ -93,6 +93,18 @@
 - **重构注意事项**：
   - 侧边栏列表项右侧的悬停操作区**禁止使用无背景/无宽度的 `absolute right-0` 直接压在文字上**；优先采用 flex 流内切换让标题自动让位，或在明确不换行场景下配独立实色/渐变遮罩槽位。
 
+### BUG-008：删除/隐藏项目后重新添加同一文件夹误报「项目已添加过了」
+
+- **状态**：已修复
+- **分类**：项目管理 / IPC 竞态与隐藏状态恢复
+- **现象**：将已添加的项目移除或隐藏后，再次通过文件夹选择器重新添加该项目时，弹出「项目已添加过了」提示。
+- **根因**：
+  1. 主进程 `repos:add` 在返回 IPC 结果前就先广播了 `notifyReposChanged(mainWindow)`，渲染进程 `onReposChanged` 先把新项目写入 `get().repos`；随后 `repo-add-actions.ts` 在 IPC 返回后再用 `get().repos.some(...)` 判断是否已存在，造成竞态误判。
+  2. 主进程 `repos:add` 未透传 `alreadyExisted`，且对处于 `hiddenAt` 隐藏状态的项目重加时未自动取消隐藏。
+- **修复方案**：主进程 `repos:add` 在重加已隐藏项目时自动清除 `hiddenAt` 并明确返回 `alreadyExisted`；渲染进程在调用 IPC 前先快照 `reposBeforeAdd` 并优先使用主进程返回的 `alreadyExisted` 判定。
+- **重构注意事项**：
+  - 凡是**写操作 IPC 内部会主动广播变更事件**的场景，调用方绝对不能在 `await` 返回后再读取当前 store 来判断是否“原本就存在”，必须由后端返回显式状态或在调用前做快照。
+
 ---
 
 ## 五、Rust 迁移边界与兼容性（Rust Migration Parity）

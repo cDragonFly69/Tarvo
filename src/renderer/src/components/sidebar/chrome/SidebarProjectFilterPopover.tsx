@@ -7,23 +7,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 
-function projectMonogram(name: string): string {
-  const cleaned = name.trim()
-  if (!cleaned) {
-    return 'PR'
-  }
-  const parts = cleaned.split(/[\s_-]+/).filter(Boolean)
-  if (parts.length >= 2) {
-    return `${parts[0]!.charAt(0)}${parts[1]!.charAt(0)}`.toUpperCase()
-  }
-  if (cleaned.length >= 2) {
-    const first = cleaned.at(0) ?? ''
-    const last = cleaned.at(-1) ?? ''
-    return `${first}${last}`.toUpperCase()
-  }
-  return cleaned.toUpperCase()
-}
-
 function repoLabel(repo: Repo): string {
   if (repo.displayName?.trim()) {
     return repo.displayName.trim()
@@ -33,20 +16,7 @@ function repoLabel(repo: Repo): string {
 }
 
 function ProjectBadgeIcon({ repo }: { repo: Repo }): React.JSX.Element {
-  const repoIcon = repo.repoIcon
-  const hasCustomMark = repoIcon && !(repoIcon.type === 'lucide' && repoIcon.name === 'Folder')
-  if (hasCustomMark) {
-    return <RepoMark repo={repo} size="sm" />
-  }
-  const label = repoLabel(repo)
-  return (
-    <span
-      aria-hidden
-      className="inline-grid size-[18px] shrink-0 place-items-center rounded-[5px] bg-blue-500/15 text-[9.5px] font-bold leading-none tracking-tight text-blue-600 dark:bg-blue-400/20 dark:text-blue-300"
-    >
-      {projectMonogram(label)}
-    </span>
-  )
+  return <RepoMark repo={repo} size="sm" className="size-[18px] rounded-[5px]" />
 }
 
 function SelectedCheckBadge(): React.JSX.Element {
@@ -77,6 +47,10 @@ export function SidebarProjectFilterButton(): React.JSX.Element {
 
   const allSelected = filterRepoIds.length === 0
   const selectedRepoId = filterRepoIds.length === 1 ? filterRepoIds[0]! : null
+  const selectedRepo = useMemo(
+    () => (selectedRepoId ? (repos.find((repo) => repo.id === selectedRepoId) ?? null) : null),
+    [repos, selectedRepoId]
+  )
 
   const filteredRepos = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -112,8 +86,12 @@ export function SidebarProjectFilterButton(): React.JSX.Element {
               : 'text-worktree-sidebar-foreground/70 hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground'
           )}
         >
-          <Folder className="size-[17px]" strokeWidth={1.75} aria-hidden />
-          {!allSelected ? (
+          {selectedRepo ? (
+            <ProjectBadgeIcon repo={selectedRepo} />
+          ) : (
+            <Folder className="size-[17px]" strokeWidth={1.75} aria-hidden />
+          )}
+          {!allSelected && !selectedRepo ? (
             <span
               aria-hidden
               className="absolute right-1 top-1 size-1.5 rounded-full bg-purple-600 dark:bg-purple-400"

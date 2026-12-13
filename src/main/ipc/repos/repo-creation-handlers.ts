@@ -54,19 +54,28 @@ export function registerRepoCreationHandlers(
     async (
       _event,
       args: { path: string; kind?: 'git' | 'folder' | 'auto'; displayName?: string }
-    ): Promise<{ repo: Repo } | { error: string }> => {
+    ): Promise<{ repo: Repo; alreadyExisted?: boolean } | { error: string }> => {
       const result = await addLocalRepoFromPath(store, args.path, args.kind, args.displayName)
       if ('error' in result) {
         return result
       }
+      let repo = result.repo
+      let alreadyExisted = result.alreadyExisted
+      if (alreadyExisted && repo.hiddenAt !== undefined) {
+        repo = store.updateRepo(repo, { hiddenAt: undefined }) ?? {
+          ...repo,
+          hiddenAt: undefined
+        }
+        alreadyExisted = false
+      }
       if (result.alreadyExisted) {
-        await prepareLocalWorktreeRootForRepo(store, result.repo)
+        await prepareLocalWorktreeRootForRepo(store, repo)
       }
       invalidateAuthorizedRootsCache()
       notifyReposChanged(mainWindow)
-      enqueueMetadata([result.repo])
-      emitRepoAdded('folder_picker', result.alreadyExisted, result.repo.kind === 'git')
-      return { repo: result.repo }
+      enqueueMetadata([repo])
+      emitRepoAdded('folder_picker', alreadyExisted, repo.kind === 'git')
+      return { repo, alreadyExisted }
     }
   )
 
