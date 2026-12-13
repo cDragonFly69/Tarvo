@@ -188,7 +188,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
     let mut stdout = io::BufWriter::with_capacity(64 * 1024, io::stdout().lock());
     match arguments.command {
         Command::Capabilities => {
-            let implemented = [
+            let implemented: &[&str] = &[
                 "usage.aggregate.codex",
                 "usage.parse.codex",
                 "usage.aggregate.opencode",
