@@ -257,38 +257,33 @@ export function SidebarAccountSwitcher(): React.JSX.Element | null {
           >
             <AccountAvatar entry={currentAccount} size="md" />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="flex min-w-0 items-center justify-between gap-1.5">
-                <span className="min-w-0 truncate text-[13px] font-semibold leading-tight text-worktree-sidebar-foreground">
-                  {primaryAccountName}
-                </span>
-                <span className="flex shrink-0 items-center gap-1.5">
-                  {providers.slice(0, 2).map((provider) => {
-                    const pair = selectProviderQuotaRingPair(provider)
-                    const failed = isProviderQuotaFetchFailed(provider)
-                    return (
-                      <ProviderQuotaRing
-                        key={provider.provider}
-                        provider={provider.provider}
-                        outerUsedPercent={pair.outerUsedPercent}
-                        innerUsedPercent={pair.innerUsedPercent}
-                        hasReading={pair.hasReading}
-                        isFailed={failed}
-                        size={25}
-                        strokeScale={1.3}
-                      />
-                    )
-                  })}
-                  <ChevronsUpDown
-                    className="size-3.5 shrink-0 text-muted-foreground/80"
-                    aria-hidden
-                  />
-                </span>
+              <span className="min-w-0 truncate text-[13px] font-semibold leading-tight text-worktree-sidebar-foreground">
+                {primaryAccountName}
               </span>
               {secondaryEmail ? (
                 <span className="min-w-0 truncate text-[11px] leading-tight text-muted-foreground">
                   {secondaryEmail}
                 </span>
               ) : null}
+            </span>
+            <span className="flex shrink-0 items-center gap-1.5">
+              {providers.slice(0, 2).map((provider) => {
+                const pair = selectProviderQuotaRingPair(provider)
+                const failed = isProviderQuotaFetchFailed(provider)
+                return (
+                  <ProviderQuotaRing
+                    key={provider.provider}
+                    provider={provider.provider}
+                    outerUsedPercent={pair.outerUsedPercent}
+                    innerUsedPercent={pair.innerUsedPercent}
+                    hasReading={pair.hasReading}
+                    isFailed={failed}
+                    size={32}
+                    strokeScale={1.25}
+                  />
+                )
+              })}
+              <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground/80" aria-hidden />
             </span>
           </button>
         </PopoverTrigger>
