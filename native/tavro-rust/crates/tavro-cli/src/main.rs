@@ -85,6 +85,8 @@ enum Command {
     RuntimeRun,
     /// Probe or reap a POSIX process tree or parse a process table snapshot.
     RuntimeProbeTree,
+    /// Serve bounded PTY scrollback ring buffers and producer-pause flow control over NDJSON stdio.
+    RuntimePtyScrollback,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -224,6 +226,8 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "workspace.git-worktree-list",
                 "runtime.controlled-process",
                 "runtime.process-tree-probe",
+                "runtime.pty-scrollback",
+                "runtime.producer-pause",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -385,6 +389,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         Command::RuntimeProbeTree => {
             return Ok(tavro_runtime::serve_runtime_probe_tree(
                 BufReader::with_capacity(64 * 1024, io::stdin()),
+                &mut stdout,
+            )?);
+        }
+        Command::RuntimePtyScrollback => {
+            return Ok(tavro_runtime::serve_runtime_pty_scrollback(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);
         }
