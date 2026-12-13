@@ -9,9 +9,6 @@ import {
 import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { isGitRepoKind } from '../../../../../../shared/repository/repo-kind'
-import { RepoMark } from '@/components/repo/RepoMark'
-import { Badge } from '@/components/ui/badge'
-import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { FolderWorkspacePathStatus } from '../../../../../../shared/folder-workspaces/folder-workspace-path-status'
 import type { GroupHeaderRow } from '../../../../../../shared/sidebar-list/row-types'
@@ -109,23 +106,7 @@ export function ProjectHeaderIdentity({
   isRepoHeader: boolean
   unreadCount?: number
 }): React.JSX.Element {
-  const t = useTranslate()
   const repo = row.repo
-  const repoIcon = repo?.repoIcon
-  const showRepoMark = repoIcon && !(repoIcon.type === 'lucide' && repoIcon.name === 'Folder')
-  const repositoryLabel = nestedRepositoryParentFolderName
-    ? t('auto.components.sidebar.AddRepoCreateStep.11fd2a7db8', 'Git repository')
-    : undefined
-  const typeLabel = folderBackedProjectGroup
-    ? t('auto.components.repo.repo.icon.bed2674f9d', 'Folder')
-    : repositoryLabel
-  const parentDescription =
-    nestedRepositoryParentFolderName && repositoryLabel
-      ? t('auto.components.sidebar.AddRepoCreateStep.685b5eefe1', '{{kind}} in {{parent}}', {
-          kind: repositoryLabel,
-          parent: nestedRepositoryParentFolderName
-        })
-      : undefined
   return (
     <div
       className={cn(
@@ -163,20 +144,6 @@ export function ProjectHeaderIdentity({
               {unreadCount}
             </span>
           ) : null}
-          {repo && showRepoMark && <RepoMark repo={repo} size="md" />}
-          {typeLabel && (
-            <Badge
-              variant="projectType"
-              title={parentDescription}
-              className="max-w-1/2"
-              data-project-header-type={folderBackedProjectGroup ? 'folder' : 'repository'}
-            >
-              <span className="min-w-0 truncate" aria-hidden={parentDescription ? true : undefined}>
-                {typeLabel}
-              </span>
-              {parentDescription && <span className="sr-only">{parentDescription}</span>}
-            </Badge>
-          )}
         </div>
       </div>
       {hostContext ? <ProjectHeaderHostLabel context={hostContext} /> : null}

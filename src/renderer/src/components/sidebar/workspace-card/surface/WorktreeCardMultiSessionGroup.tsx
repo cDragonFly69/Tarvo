@@ -73,6 +73,18 @@ export function WorktreeCardMultiSessionGroup({
     />
   )
 
+  if (worktree.isMainWorktree || isFolderWorktree) {
+    return (
+      <div data-worktree-multi-session-group="" className="flex min-w-0 flex-col space-y-0.5">
+        <WorktreeCardAgents
+          worktreeId={worktree.id}
+          executionHostId={worktree.hostId}
+          sessionList
+        />
+      </div>
+    )
+  }
+
   return (
     <div data-worktree-multi-session-group="" className="flex min-w-0 flex-col">
       <div

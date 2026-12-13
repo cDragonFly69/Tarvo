@@ -995,6 +995,11 @@
     },
     "toolbar": {
       "toolsMenu": "Tools & pages"
+    },
+    "accountSwitcher": {
+      "title": "Switch Account",
+      "active": "Active",
+      "addAccount": "Add {{provider}} Account"
     }
   },
   "app": {

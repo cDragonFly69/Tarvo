@@ -25194,6 +25194,11 @@
     },
     "toolbar": {
       "toolsMenu": "工具与页面"
+    },
+    "accountSwitcher": {
+      "title": "切换账号",
+      "active": "当前使用",
+      "addAccount": "添加 {{provider}} 账号"
     }
   },
   "editor": {
