@@ -43,7 +43,7 @@ describe('model and provider initial sync without opening picker', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
-    delete (window as { api?: unknown }).api
+    Reflect.deleteProperty(window, 'api')
   })
 
   it('loads Antigravity account providers immediately when accountsEnabled is true even while picker is closed', async () => {
@@ -114,14 +114,18 @@ describe('model and provider initial sync without opening picker', () => {
           }
     )
 
-    ;(window as { api?: unknown }).api = {
-      ccSwitch: {
-        list: listMock,
-        accounts: accountsMock,
-        selection: selectionMock,
-        select: vi.fn()
+    Object.defineProperty(window, 'api', {
+      configurable: true,
+      writable: true,
+      value: {
+        ccSwitch: {
+          list: listMock,
+          accounts: accountsMock,
+          selection: selectionMock,
+          select: vi.fn()
+        }
       }
-    }
+    })
 
     const { result, rerender } = renderHook(
       ({ sessionId }: { sessionId: string }) => useNativeChatCcSwitch(sessionId, 'codex'),
