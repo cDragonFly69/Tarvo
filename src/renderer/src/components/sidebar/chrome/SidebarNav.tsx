@@ -1,5 +1,5 @@
 import React from 'react'
-import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone } from 'lucide-react'
+import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone, SquarePen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
@@ -10,7 +10,6 @@ import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { SetupGuideSidebarEntry } from '../../setup-guide/SetupGuideSidebarEntry'
-import { SidebarTaskNavButton } from './SidebarTaskNavButton'
 import { HideSidebarMenu, SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from './sidebar-nav-controls'
 import { useTranslate } from '@/i18n/use-translate'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
@@ -18,6 +17,7 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 import { useBotsEnabled } from '@/lib/bot-catalog'
 import { selectAppRailVisible } from '../../app-rail/app-rail-layout'
 import { TavroToolsSidebarEntry } from '../../tavro-tools/TavroToolsNavigation'
+import { SidebarBotsNavEntry } from '../../bots/SidebarBotsNavEntry'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
@@ -53,7 +53,7 @@ const AgentDashboardSidebarEntry = lazyWithRetry(
   () => import('../../dashboard/sidebar/AgentDashboardSidebarEntry')
 )
 
-const SidebarNav = React.memo(function SidebarNav() {
+const SidebarNav = React.memo(function SidebarNav({ onOpenBot }: { onOpenBot?: () => void }) {
   const t = useTranslate()
   const botsEnabled = useBotsEnabled()
   // Subscribe across this memo boundary; translate still handles pseudo-localization.
@@ -99,6 +99,19 @@ const SidebarNav = React.memo(function SidebarNav() {
     >
       <button
         type="button"
+        data-sidebar-new-session=""
+        onClick={() => openModal('new-workspace-composer')}
+        aria-label={t('sidebar.nav.newSession', 'New session')}
+        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground/70 transition-colors hover:bg-worktree-sidebar-foreground/8"
+      >
+        <SquarePen
+          className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
+          strokeWidth={1.75}
+        />
+        <span className="flex-1 truncate">{t('sidebar.nav.newSession', 'New session')}</span>
+      </button>
+      <button
+        type="button"
         onClick={() => openModal('worktree-palette')}
         aria-label={
           botsEnabled
@@ -108,7 +121,7 @@ const SidebarNav = React.memo(function SidebarNav() {
                 'Search worktrees and browser tabs'
               )
         }
-        className="group flex w-full items-center gap-2 rounded-md bg-worktree-sidebar-foreground/5 px-2 py-1.5 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground/60 transition-colors hover:bg-worktree-sidebar-foreground/8"
+        className="group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground/70 transition-colors hover:bg-worktree-sidebar-foreground/8"
       >
         <Search
           className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
@@ -130,8 +143,8 @@ const SidebarNav = React.memo(function SidebarNav() {
           ))}
         </span>
       </button>
+      {botsEnabled ? <SidebarBotsNavEntry onOpenBot={onOpenBot} /> : null}
       <SetupGuideSidebarEntry />
-      {appRailVisible ? null : <SidebarTaskNavButton />}
       {appRailVisible ? null : <TavroToolsSidebarEntry />}
       {showArtifactsButton && !appRailVisible ? (
         <ContextMenu>

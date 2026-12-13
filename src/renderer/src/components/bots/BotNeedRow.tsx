@@ -9,7 +9,6 @@ import { cn } from '@/lib/class-names'
 import type { BotAutomationRow } from '../../../../shared/bots/bot-automation-rows'
 import type { BotOnHost } from '@/lib/bot-hosts'
 import { openBotAutomation } from './bot-automation-open'
-import { BotItemNumberColumn } from './items/BotItemNumberColumn'
 import { BotRowHoverCard } from './BotPanelRow'
 import { BOT_ITEM_ROW_HOVER_ACTIONS } from './items/bot-item-row-hover-actions'
 import { useNeedsYouRowCommit } from './use-needs-you-focus'
@@ -50,7 +49,6 @@ export function NeedRow({
   title,
   detail,
   worker = null,
-  number = null,
   host = null,
   code = null,
   action,
@@ -107,15 +105,7 @@ export function NeedRow({
     </>
   )
   const text = <span className="block truncate text-[13px] leading-5 text-foreground">{title}</span>
-  const body =
-    number === null ? (
-      text
-    ) : (
-      <span className="flex min-w-0 items-start">
-        <BotItemNumberColumn number={number} />
-        <span className="min-w-0 flex-1">{text}</span>
-      </span>
-    )
+  const body = text
   return (
     <div
       role="listitem"

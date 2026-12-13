@@ -989,6 +989,9 @@
       "newIndependentTaskDesc": "Creates branch and worktree on first send",
       "currentWorkspaceChat": "New session in current workspace",
       "currentWorkspaceChatDesc": "Share current code and branch"
+    },
+    "nav": {
+      "newSession": "New session"
     }
   },
   "app": {
@@ -29033,7 +29036,8 @@
       "summary": "{{action}}, {{total}} bots, {{attention}} need you, {{unread}} unread, {{working}} working",
       "new": "New bot or group",
       "expandAll": "Expand all bots",
-      "collapseAll": "Collapse all bots"
+      "collapseAll": "Collapse all bots",
+      "summaryShort": "{{attention}} need you · {{working}} working"
     },
     "errors": {
       "nameTaken": "Another bot already has that name.",
@@ -32115,6 +32119,13 @@
         "expired": "The sign-in expired. Try again.",
         "couldNotSignIn": "Couldn’t sign in. Try again."
       }
+    },
+    "homeBanner": {
+      "workersSummary": "Workers status",
+      "workersHeading": "Workers ({{count}})",
+      "needsYouCount": "{{count}} need you",
+      "noWorkers": "No active worker workspaces",
+      "openPanel": "Open bot overview"
     }
   },
   "plugins": {
