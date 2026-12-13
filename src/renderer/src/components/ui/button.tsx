@@ -38,7 +38,7 @@ const buttonVariants = cva(
         'model-brand':
           'rounded-xl text-muted-foreground transition-[background-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-popover/70 hover:text-foreground aria-pressed:bg-popover aria-pressed:text-foreground aria-pressed:ring-1 aria-pressed:ring-border/60 aria-pressed:ring-inset motion-reduce:transition-none',
         'model-picker':
-          'model-picker-reference rounded-full text-chat-foreground-faint hover:text-chat-foreground-strong focus-visible:ring-0 focus-visible:underline focus-visible:underline-offset-4',
+          'model-picker-reference rounded-lg text-chat-foreground-faint hover:text-chat-foreground-strong focus-visible:ring-0 focus-visible:underline focus-visible:underline-offset-4',
         'orchestration-tab': `${outlineButtonClasses} border-(--crew-border) bg-(--crew-surface) text-card-foreground shadow-floating dark:border-(--crew-border) dark:bg-(--crew-surface) dark:hover:bg-accent dark:hover:text-accent-foreground`,
         // An outline that must read as a control on a card: its border reaches 3:1 in both themes.
         'outline-strong': `${outlineButtonClasses} border-muted-foreground/75 hover:border-muted-foreground dark:border-muted-foreground/60 dark:hover:border-muted-foreground`,

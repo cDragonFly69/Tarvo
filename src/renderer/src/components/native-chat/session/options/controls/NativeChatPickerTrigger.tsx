@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { ChevronDown, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { resolveEffortTier } from '@/components/ui/effort-tier'
-import { ModelPickerEffortMeter } from '@/components/ui/model-picker-thinking'
 import { PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -183,10 +182,7 @@ export function NativeChatPickerTrigger({
             {model ? (
               <>
                 {props.icon}
-                <span
-                  data-model-trigger-body=""
-                  className="ms-1.5 me-1.5 flex min-w-0 -translate-y-px flex-col"
-                >
+                <span data-model-trigger-body="" className="ms-1.5 flex min-w-0 flex-col gap-0.5">
                   <span className="flex min-w-0 items-baseline gap-1.5">
                     <span data-model-trigger-name="" translate="no">
                       {props.label}
@@ -196,15 +192,20 @@ export function NativeChatPickerTrigger({
                         text={model.effortLabel}
                         slot="effort"
                         effortTier={effortTier}
-                        className="shrink-0 whitespace-nowrap text-3xs font-normal leading-[0.875rem] text-muted-foreground"
+                        className="shrink-0 whitespace-nowrap font-normal text-muted-foreground"
+                      />
+                    ) : null}
+                    {model.fast ? (
+                      <Zap
+                        aria-hidden
+                        data-model-trigger-fast="on"
+                        className="size-3 shrink-0 self-center text-amber-500"
+                        strokeWidth={2.25}
                       />
                     ) : null}
                   </span>
                   {(model.sourceLabel || (!model.effortLabel && model.detail)) && (
-                    <span
-                      data-model-trigger-detail=""
-                      className="flex w-full min-w-0 items-center gap-0.5"
-                    >
+                    <span data-model-trigger-detail="" className="flex w-full min-w-0 items-center">
                       {model.sourceLabel ? (
                         <AutoMarqueeText text={model.sourceLabel} slot="source" />
                       ) : (
@@ -212,34 +213,6 @@ export function NativeChatPickerTrigger({
                       )}
                     </span>
                   )}
-                </span>
-                {model.meter && (
-                  <ModelPickerEffortMeter
-                    levels={model.meter.choices}
-                    value={model.meter.currentValue}
-                  />
-                )}
-                {model.fast !== undefined && (
-                  <span
-                    data-model-trigger-status=""
-                    className="ms-1 inline-flex h-4 w-[24px] shrink-0 items-center justify-center"
-                  >
-                    <Zap
-                      aria-hidden
-                      data-model-trigger-fast={model.fast ? 'on' : 'off'}
-                      className={cn(
-                        'size-3.5 translate-x-0.5 -translate-y-px scale-x-75 scale-y-110',
-                        !model.fast && 'opacity-50'
-                      )}
-                      strokeWidth={2.25}
-                    />
-                  </span>
-                )}
-                <span
-                  data-model-trigger-status=""
-                  className="ms-1 inline-flex h-4 shrink-0 items-center ps-1 text-muted-foreground"
-                >
-                  {chevron}
                 </span>
               </>
             ) : (
