@@ -63,12 +63,9 @@ export function BotItemHeader({
     >
       <div>
         <h2
-          title={item.title}
+          title={`${formatBotItemNumber(item.number)} ${item.title}`}
           className="line-clamp-2 break-words text-[15px] font-semibold leading-[21px] text-foreground [@media(max-height:620px)]:line-clamp-1"
         >
-          <span className="font-normal tabular-nums text-muted-foreground">
-            {formatBotItemNumber(item.number)}
-          </span>{' '}
           {item.title}
         </h2>
         <div className="flex min-w-0 items-center gap-2">
@@ -79,14 +76,10 @@ export function BotItemHeader({
             onStatus={onStatus}
             snoozing={snoozing}
           />
-          {/* The date stays whole; the chat title truncates, and a narrow pane drops it (the title's
-              number and the Chat row already say both). */}
+          {/* The date stays whole; the chat title truncates on a narrow pane. */}
           <p className="flex min-w-0 gap-1 text-xs text-muted-foreground">
             <span className="min-w-0 truncate @max-[360px]:hidden">
-              {t('bots.items.view.subWhere', 'Item {{number}} · {{chat}}', {
-                number: item.number,
-                chat: chatTitle
-              })}
+              {chatTitle}
               {Number.isNaN(new Date(item.createdAt).getTime()) ? null : ' ·'}
             </span>
             <NativeChatMessageTimestamp
