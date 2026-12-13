@@ -81,6 +81,10 @@ enum Command {
     WorkspaceWatcherOps,
     /// Serve Git status porcelain parsing, worktree listing, diff stamps, and index-lock wait.
     WorkspaceGit,
+    /// Serve workspace path authorization, containment, and symlink safety checks over NDJSON stdio.
+    WorkspaceFileAuth,
+    /// Serve bounded local file I/O, directory classification, and atomic writes over NDJSON stdio.
+    WorkspaceFileIo,
     /// Run a controlled subprocess in an isolated process group with bounded output and cancellation.
     RuntimeRun,
     /// Probe or reap a POSIX process tree or parse a process table snapshot.
@@ -377,6 +381,18 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         Command::WorkspaceGit => {
             return Ok(tavro_workspace::serve_workspace_git(
                 BufReader::with_capacity(64 * 1024, io::stdin()),
+                &mut stdout,
+            )?);
+        }
+        Command::WorkspaceFileAuth => {
+            return Ok(tavro_workspace::path_safety::serve_workspace_file_auth(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::WorkspaceFileIo => {
+            return Ok(tavro_workspace::file_io::serve_workspace_file_io(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);
         }

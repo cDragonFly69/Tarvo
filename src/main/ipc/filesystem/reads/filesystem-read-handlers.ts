@@ -1,5 +1,3 @@
-import { classifyFilesystemDirectoryEntries } from '../../../filesystem/local-file-io/filesystem-symlink-directory-entries'
-import { findSymlinkBelowRoot } from '../../../filesystem/local-file-io/filesystem-symlink-ancestor'
 import { markdownDocumentsFromRelativePaths } from '../../../../shared/file-listing/markdown-document-paths'
 import {
   capturePathExistence,
@@ -7,14 +5,13 @@ import {
   type PathExistenceResult
 } from '../../../../shared/file-access/path-existence-batch'
 import { ipcMain } from 'electron'
-import { readdir } from 'node:fs/promises'
-import { statWithoutArchiveLock } from '../../../filesystem/asar-transparent-fs'
 import type { DirEntry } from '../../../../shared/file-listing/directory-entry'
 import type { MarkdownDocument } from '../../../../shared/file-listing/file-document'
-import { sortDirEntries } from '../../../../shared/file-listing/file-name-sort'
 import { SshHostNotServedError } from '../../../providers/ssh-host-not-served-error'
 import { resolveRegisteredWorktreePath } from '../../worktrees/removal/registered-worktree-roots-cache'
 import type { LocalFileAccess } from '../../../../shared/file-access/local-file-access'
+import { getAllowedRoots } from '../access/filesystem-allowed-roots'
+import { createRustFileAuthClient } from '../access/rust-file-auth-client'
 import {
   resolveDesktopAuthorizedPath,
   resolveLocalFileRequestPath,
@@ -36,11 +33,8 @@ import {
 } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import { parseRemoteFilePreviewAddress } from '../../../../shared/file-preview/remote-file-preview-address'
 import { getAgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
-import {
-  readLocalFileContent,
-  readLocalLogSnapshot,
-  type LocalFileContent
-} from '../../../filesystem/local-file-io/filesystem-file-content-inspection'
+import type { LocalFileContent } from '../../../filesystem/local-file-io/filesystem-file-content-inspection'
+import { createRustFileIoClient } from './rust-file-io-client'
 
 export function registerFilesystemReadHandlers(context: FilesystemHandlerContext): void {
   registerFilesystemChunkReadHandler(context)
@@ -71,14 +65,15 @@ export function registerFilesystemReadHandlers(context: FilesystemHandlerContext
           async () => {
             const dirPath = await resolveLocalListRequestPath(args.dirPath, args.access, store)
             throwSite = 'readdir'
-            const entries = await readdir(windowsFsPath(dirPath), { withFileTypes: true })
-            const mapped = await classifyFilesystemDirectoryEntries(
-              args.dirPath,
-              entries,
-              args.followSymlinks ?? store.getSettings().followSymlinkedDirectories ?? false,
-              (path) => resolveLocalListRequestPath(path, args.access, store)
-            )
-            return sortDirEntries(mapped)
+            const followSymlinks =
+              args.followSymlinks ?? store.getSettings().followSymlinkedDirectories ?? false
+            const canonicalizableRoots = followSymlinks ? await getAllowedRoots(store) : []
+            return createRustFileIoClient().readDir({
+              dirPath: windowsFsPath(dirPath),
+              followSymlinks,
+              canonicalizableRoots,
+              allowAnySymlinkTarget: args.access?.kind === 'project-folder-link'
+            })
           },
           { wake: args.wakeWslDistro === true }
         )
@@ -129,11 +124,11 @@ export function registerFilesystemReadHandlers(context: FilesystemHandlerContext
           if (media) {
             return media
           }
-          return args.includeLocalLogMetadata === true
-            ? readLocalLogSnapshot(filePath)
-            : readLocalFileContent(filePath, {
-                imageBySignature: args.access?.kind === 'chat-image'
-              })
+          return createRustFileIoClient().readFile({
+            filePath,
+            includeLocalLogMetadata: args.includeLocalLogMetadata === true,
+            imageBySignature: args.access?.kind === 'chat-image'
+          })
         },
         { wake: args.wakeWslDistro === true }
       )
@@ -201,8 +196,7 @@ export function registerFilesystemReadHandlers(context: FilesystemHandlerContext
         args.filePath,
         async () => {
           const filePath = await resolveLocalFileRequestPath(args.filePath, args.access, store)
-          const stats = await statWithoutArchiveLock(windowsFsPath(filePath))
-          return { size: stats.size, isDirectory: stats.isDirectory(), mtime: stats.mtimeMs }
+          return createRustFileIoClient().stat(windowsFsPath(filePath))
         },
         { wake: args.wakeWslDistro === true }
       )
@@ -218,7 +212,7 @@ export function registerFilesystemReadHandlers(context: FilesystemHandlerContext
       guardWslUncPathAccess(args.rootPath, async () => {
         // Why the root: the walk only lstats the segments of a path lexically below it, never lists or reads.
         await resolveDesktopAuthorizedPath(args.rootPath, store)
-        return findSymlinkBelowRoot(
+        return createRustFileAuthClient().findSymlinkBelowRoot(
           args.rootPath,
           args.path,
           args.which === 'first' ? 'first' : 'deepest'
@@ -241,7 +235,7 @@ export function registerFilesystemReadHandlers(context: FilesystemHandlerContext
           capturePathExistence(async () => {
             try {
               await guardWslUncPathAccess(filePath, async () =>
-                statWithoutArchiveLock(
+                createRustFileIoClient().stat(
                   windowsFsPath(await resolveDesktopAuthorizedPath(filePath, store))
                 )
               )
@@ -269,7 +263,7 @@ export function registerFilesystemReadHandlers(context: FilesystemHandlerContext
           throw new SshHostNotServedError(args.connectionId)
         }
         await guardWslUncPathAccess(args.filePath, async () =>
-          statWithoutArchiveLock(
+          createRustFileIoClient().stat(
             windowsFsPath(await resolveLocalFileRequestPath(args.filePath, args.access, store))
           )
         )

@@ -1,4 +1,5 @@
 pub mod catalog_ops;
+pub mod file_io;
 pub mod git_cquoted;
 pub mod git_index_lock;
 pub mod git_runner;
@@ -9,6 +10,7 @@ pub mod list_files_runner;
 pub mod local_read;
 pub mod markdown_runner;
 pub mod path_policy;
+pub mod path_safety;
 pub mod quick_open_ranker;
 pub mod search_runner;
 pub mod text_search_runner;
