@@ -987,6 +987,8 @@
       "childWorktreeDesc": "Isolated worktree, review and merge when ready",
       "newIndependentTask": "Start independent task (draft)",
       "newIndependentTaskDesc": "Creates branch and worktree on first send",
+      "newMainSessionHeader": "New session in main directory",
+      "newIsolatedWorktree": "New isolated worktree...",
       "currentWorkspaceChat": "New session in current workspace",
       "currentWorkspaceChatDesc": "Share current code and branch"
     },

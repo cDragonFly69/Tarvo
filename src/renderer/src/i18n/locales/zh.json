@@ -24985,6 +24985,8 @@
       "childWorktreeDesc": "独立分支，完成后待审查合并",
       "newIndependentTask": "开始独立任务（草稿）",
       "newIndependentTaskDesc": "首次发送时再创建分支和工作树",
+      "newMainSessionHeader": "在主目录新建会话",
+      "newIsolatedWorktree": "新建隔离工作树...",
       "currentWorkspaceChat": "在当前工作区开新会话",
       "currentWorkspaceChatDesc": "共用当前目录和分支继续讨论",
       "childBranchTag": "子工作区"

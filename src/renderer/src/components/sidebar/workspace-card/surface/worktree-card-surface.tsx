@@ -22,7 +22,11 @@ import type { CompactAgentSessionMeta } from '../activity/CompactAgentRowQuickAc
 export const WORKTREE_CARD_SURFACE_CLASS_NAME =
   'relative ml-1 cursor-pointer overflow-hidden rounded-lg border border-transparent pr-1.5 outline-none select-none transition-[background-color,border-color,opacity,box-shadow] duration-200'
 
-export function WorktreeCardSurface({ card }: { card: WorktreeCardController }): React.JSX.Element {
+export function WorktreeCardSurface({
+  card
+}: {
+  card: WorktreeCardController
+}): React.JSX.Element | null {
   const {
     worktree,
     selectedWorktrees,
@@ -72,10 +76,17 @@ export function WorktreeCardSurface({ card }: { card: WorktreeCardController }):
     !card.conflictOperation &&
     !worktree.removalError &&
     !isLineageDropTarget
-  // Merge single-session workspaces into one clean row; keep multi-session workspaces as flat collapsible groups.
+  // Merge single-session workspaces into one clean row; keep multi-session workspaces as flat session lists.
   const sessionsOnly =
     progressiveEligible && roots.length === 1 && !card.lineageChildCount && !lineageChildren
   const progressiveMultiSession = progressiveEligible && roots.length > 1
+  const hideEmptyWorktreeCard =
+    progressiveEligible &&
+    roots.length === 0 &&
+    !isActiveSurface &&
+    !card.lineageChildCount &&
+    !lineageChildren &&
+    !isMultiSelected
   const isFlatProgressiveSurface = sessionsOnly || progressiveMultiSession
   const progressiveSessionMeta = useMemo<CompactAgentSessionMeta | undefined>(() => {
     if (!isFlatProgressiveSurface) {
@@ -253,6 +264,10 @@ export function WorktreeCardSurface({ card }: { card: WorktreeCardController }):
       ) : null}
     </div>
   )
+
+  if (hideEmptyWorktreeCard) {
+    return null
+  }
 
   return affiliateListMode ? (
     cardBody

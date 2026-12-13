@@ -8,6 +8,7 @@ import {
 } from '../../../../../shared/execution-host/execution-host'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import { isWorktreeRetiredByRemoval } from '../../../../../shared/worktree/removal/removal-visibility'
+import { isDefaultBranchWorkspace } from '../../../../../shared/worktree/visibility/workspace-kinds'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { pickQuickWorkspaceAgent } from '../../../../../shared/agent-launch/catalog/quick-workspace-agent-selection'
 import {
@@ -101,9 +102,13 @@ export function openDraftAgentSession(input: OpenDraftAgentSessionInput): string
       ? input.initialCodeMode
       : resolveDefaultAgentLaunchCodeMode(input.trigger, availability)
 
+  const defaultMainWorktree =
+    repoWorktrees.find((wt) => isDefaultBranchWorkspace(wt, input.repo)) ?? null
   const defaultTargetWorktree =
     repoWorktrees.find((wt) => wt.id === input.initialTargetWorktreeId) ??
+    (input.trigger === 'sidebar-project-header' ? defaultMainWorktree : null) ??
     activeWorktree ??
+    defaultMainWorktree ??
     repoWorktrees[0] ??
     null
 

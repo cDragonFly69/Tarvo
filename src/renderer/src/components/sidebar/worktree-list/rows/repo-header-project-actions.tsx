@@ -9,20 +9,26 @@ import {
   FolderInput,
   FolderTree,
   GitBranchPlus,
-  MessageSquarePlus,
-  Plus,
   // `Shapes` is lucide-react's own export name; exempted in config/oxlint-anti-slop.json.
   Shapes,
   SlidersHorizontal,
+  SquarePen,
   Trash2
 } from 'lucide-react'
-import { openDraftAgentSession } from '@/lib/workspace/creation/draft-agent-session-flow'
+import { useAppStore } from '@/store/index'
+import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
+import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
+import {
+  launchProjectDirectAgentSession,
+  resolveProjectQuickSessionAgents
+} from '@/lib/workspace/creation/project-direct-session-launch'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -227,15 +233,18 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
   const t = useTranslate()
   // Memoized: subscribe so a language change still repaints its labels.
   useTranslation()
+  const detectedAgentIds = useAppStore((s) => s.detectedAgentIds)
+  const disabledTuiAgents = useAppStore((s) => s.settings?.disabledTuiAgents)
+  const defaultTuiAgent = useAppStore((s) => s.settings?.defaultTuiAgent)
+  const quickAgents = React.useMemo(
+    () => resolveProjectQuickSessionAgents(detectedAgentIds, disabledTuiAgents, defaultTuiAgent),
+    [detectedAgentIds, disabledTuiAgents, defaultTuiAgent]
+  )
   const sshGate = useRepoSshGate(repo)
   const createState = getRepoHeaderCreateState({ repo, label, sshGate }, t)
-  const fallbackLabel = t(
-    'auto.components.sidebar.WorktreeList.newAgentForProject',
-    'New agent for {{value0}}',
-    { value0: label }
-  )
+  const fallbackLabel = t('sidebar.nav.newSession', 'New session')
   const isGitRepo = isGitRepoKind(repo)
-  if (!createState?.disabled && isGitRepo) {
+  if (!createState?.disabled) {
     return (
       <DropdownMenu modal={false}>
         <Tooltip>
@@ -253,7 +262,7 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
                 onPointerDown={handleRepoHeaderActionPointerDown}
                 onClick={(event) => event.stopPropagation()}
               >
-                <Plus className="size-3" />
+                <SquarePen className="size-3.5" />
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>
@@ -264,50 +273,40 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
         <DropdownMenuContent
           align="end"
           side="bottom"
-          className="w-56"
+          className="w-52"
+          onPointerDown={stopRepoHeaderMenuEvent}
+          onMouseDown={stopRepoHeaderMenuEvent}
           onClick={stopRepoHeaderMenuEvent}
         >
-          <DropdownMenuItem
-            data-repo-create-mode="new-independent-task"
-            onSelect={() => onCreateForRepo(repo, { pinHost })}
-          >
-            <GitBranchPlus className="size-3.5 text-muted-foreground" />
-            <span className="flex min-w-0 flex-col">
-              <span className="text-xs font-medium text-foreground">
-                {t('sidebar.quickActions.newIndependentTask', 'Start independent task (draft)')}
+          <DropdownMenuLabel className="px-2 py-1 text-2xs font-medium text-muted-foreground">
+            {t('sidebar.quickActions.newMainSessionHeader', 'New session in main directory')}
+          </DropdownMenuLabel>
+          {quickAgents.map((agent) => (
+            <DropdownMenuItem
+              key={agent}
+              data-repo-create-agent={agent}
+              onSelect={() => launchProjectDirectAgentSession({ repo, agent, pinHost })}
+            >
+              <AgentTypeIcon agentType={agent} size={14} />
+              <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
+                {formatAgentTypeLabel(agent)}
               </span>
-              <span className="text-[11px] text-muted-foreground">
-                {t(
-                  'sidebar.quickActions.newIndependentTaskDesc',
-                  'Creates branch and worktree on first send'
-                )}
-              </span>
-            </span>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            data-repo-create-mode="current-workspace"
-            onSelect={() =>
-              openDraftAgentSession({
-                repo,
-                trigger: 'sidebar-project-header',
-                initialCodeMode: 'current-workspace',
-                pinHost
-              })
-            }
-          >
-            <MessageSquarePlus className="size-3.5 text-muted-foreground" />
-            <span className="flex min-w-0 flex-col">
-              <span className="text-xs font-medium text-foreground">
-                {t('sidebar.quickActions.currentWorkspaceChat', 'New session in current workspace')}
-              </span>
-              <span className="text-[11px] text-muted-foreground">
-                {t(
-                  'sidebar.quickActions.currentWorkspaceChatDesc',
-                  'Share current code and branch'
-                )}
-              </span>
-            </span>
-          </DropdownMenuItem>
+            </DropdownMenuItem>
+          ))}
+          {isGitRepo ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                data-repo-create-mode="new-independent-task"
+                onSelect={() => onCreateForRepo(repo, { pinHost })}
+              >
+                <GitBranchPlus className="size-3.5 text-muted-foreground" />
+                <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                  {t('sidebar.quickActions.newIsolatedWorktree', 'New isolated worktree...')}
+                </span>
+              </DropdownMenuItem>
+            </>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
     )
@@ -315,49 +314,29 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        {createState?.disabled ? (
-          <span
-            className="inline-flex size-5 shrink-0 cursor-not-allowed"
-            data-repo-header-action=""
-            tabIndex={0}
-            aria-label={createState.ariaLabel}
-            onKeyDown={stopRepoHeaderKeyboardToggle}
-            onClick={(event) => event.stopPropagation()}
-            onPointerDown={handleRepoHeaderActionPointerDown}
-          >
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              className="pointer-events-none size-5 shrink-0 rounded-md text-muted-foreground transition-opacity opacity-60"
-              aria-label={createState.ariaLabel}
-              disabled
-            >
-              <Plus className="size-3" />
-            </Button>
-          </span>
-        ) : (
+        <span
+          className="inline-flex size-5 shrink-0 cursor-not-allowed"
+          data-repo-header-action=""
+          tabIndex={0}
+          aria-label={createState.ariaLabel}
+          onKeyDown={stopRepoHeaderKeyboardToggle}
+          onClick={(event) => event.stopPropagation()}
+          onPointerDown={handleRepoHeaderActionPointerDown}
+        >
           <Button
             type="button"
             variant="ghost"
             size="icon-xs"
-            className={REPO_HEADER_ACTION_BUTTON_CLASS}
-            data-repo-header-action=""
-            aria-label={createState?.ariaLabel ?? fallbackLabel}
-            onKeyDown={stopRepoHeaderKeyboardToggle}
-            onPointerDown={handleRepoHeaderActionPointerDown}
-            onClick={(event) => {
-              event.preventDefault()
-              event.stopPropagation()
-              onCreateForRepo(repo, { pinHost })
-            }}
+            className="pointer-events-none size-5 shrink-0 rounded-md text-muted-foreground transition-opacity opacity-60"
+            aria-label={createState.ariaLabel}
+            disabled
           >
-            <Plus className="size-3" />
+            <SquarePen className="size-3.5" />
           </Button>
-        )}
+        </span>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={6}>
-        {createState?.tooltip ?? fallbackLabel}
+        {createState.tooltip ?? fallbackLabel}
       </TooltipContent>
     </Tooltip>
   )
