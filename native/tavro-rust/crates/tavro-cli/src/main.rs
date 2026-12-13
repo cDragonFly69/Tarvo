@@ -39,6 +39,12 @@ enum Command {
     OpencodeHistory,
     /// Stream and decode Claude JSONL transcript records through a bounded private stream.
     ClaudeHistory,
+    /// Stream and decode OMP JSONL transcript records through a bounded private stream.
+    OmpHistory,
+    /// Stream and decode Grok JSONL transcript records through a bounded private stream.
+    GrokHistory,
+    /// Stream and decode Antigravity JSONL transcript records through a bounded private stream.
+    AntigravityHistory,
     /// Query an existing AI Vault session-search SQLite FTS5 database over bounded JSON lines.
     SessionSearch {
         #[arg(long)]
@@ -163,7 +169,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
             &serde_json::json!({
                 "name": "tavro-rust", "version": env!("CARGO_PKG_VERSION"),
                 "desktopReplacementComplete": false,
-                "implemented": ["usage.aggregate.codex", "usage.parse.codex", "usage.aggregate.opencode", "usage.read.opencode-sqlite", "usage.aggregate.muse", "usage.parse.muse", "usage.parse.claude", "usage.project.claude-file", "usage.rollups.claude", "usage.read.antigravity-sqlite", "usage.merge.antigravity-usage", "usage.read.antigravity-journal", "history.pi-active-branch", "history.codex-local-history", "history.hermes-sqlite-history", "history.opencode-sqlite", "history.claude-transcript", "search.session-fts5", "workspace.search-paths", "workspace.catalog-ops", "workspace.watcher-ops", "workspace.git-status-porcelain", "workspace.git-diff-stamp", "workspace.git-index-lock-wait", "workspace.git-worktree-list", "runtime.controlled-process", "runtime.process-tree-probe", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
+                "implemented": ["usage.aggregate.codex", "usage.parse.codex", "usage.aggregate.opencode", "usage.read.opencode-sqlite", "usage.aggregate.muse", "usage.parse.muse", "usage.parse.claude", "usage.project.claude-file", "usage.rollups.claude", "usage.read.antigravity-sqlite", "usage.merge.antigravity-usage", "usage.read.antigravity-journal", "history.pi-active-branch", "history.codex-local-history", "history.hermes-sqlite-history", "history.opencode-sqlite", "history.claude-transcript", "history.omp-transcript", "history.grok-transcript", "history.antigravity-transcript", "search.session-fts5", "workspace.search-paths", "workspace.catalog-ops", "workspace.watcher-ops", "workspace.git-status-porcelain", "workspace.git-diff-stamp", "workspace.git-index-lock-wait", "workspace.git-worktree-list", "runtime.controlled-process", "runtime.process-tree-probe", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
                 "limits": ["raw decoding implemented for Codex, Muse, OpenCode, Claude and Antigravity usage only", "desktop host, provider discovery, attribution, pricing, retained event routing and file checkpoints remain TypeScript", "Claude rollup benchmarks cover synthetic in-memory inputs only; full scans and Rust child RSS are unmeasured", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; OpenCode and Antigravity SQLite expose usage only"]
             }),
         )?,
@@ -199,6 +205,24 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::ClaudeHistory => {
             return Ok(tavro_history::serve_claude_history(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::OmpHistory => {
+            return Ok(tavro_history::serve_omp_history(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::GrokHistory => {
+            return Ok(tavro_history::serve_grok_history(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::AntigravityHistory => {
+            return Ok(tavro_history::serve_antigravity_history(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);

@@ -62,6 +62,15 @@ pub enum NativeChatBlock {
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct NativeChatTokenUsage {
+    pub input_tokens: serde_json::Number,
+    pub cache_creation_input_tokens: serde_json::Number,
+    pub cache_read_input_tokens: serde_json::Number,
+    pub output_tokens: serde_json::Number,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct NativeChatMessage {
     pub id: String,
     pub role: String,
@@ -69,11 +78,21 @@ pub struct NativeChatMessage {
     pub timestamp: Option<i64>,
     pub source: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub provider: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub usage: Option<NativeChatTokenUsage>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub parent_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transcript_offset: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transcript_order: Option<i64>,
+}
+
+pub fn transcript_fallback_id(file_path: &str, byte_offset: u64) -> String {
+    format!("{file_path}:{byte_offset:016}")
 }
 
 pub fn is_js_whitespace_char(c: char) -> bool {
