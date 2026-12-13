@@ -6,7 +6,7 @@ import {
   DEFAULT_NATIVE_CHAT_FONT_SIZE,
   resolveNativeChatAppearanceSettings
 } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
-import { DEFAULT_APP_FONT_FAMILY } from '../../../../../shared/app-lifecycle/appearance/app-font-family'
+import { isDefaultAppFontFamily } from '../../../../../shared/app-lifecycle/appearance/app-font-family'
 import { resolveConfiguredTerminalColors } from '../../../../../shared/terminal-themes/terminal-theme-selection'
 import { MATCH_TERMINAL_APP_THEME } from '../../../../../shared/plugins/appearance/plugin-theme-settings'
 import { buildFontFamily } from '../../../../../shared/styles/monospace-font-family'
@@ -53,7 +53,7 @@ export function nativeChatColumnWidthBucket(width: number | null | undefined): n
 
 /** The chat's own default face; a chosen chat or IDE font replaces it. */
 const NATIVE_CHAT_SYSTEM_FONT_FAMILY =
-  '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif'
+  '-apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif'
 
 /** Keep the prose ratio when the user changes text size. */
 function nativeChatLineHeightPx(fontSize: number): number {
@@ -70,8 +70,7 @@ function nativeChatUiFontSize(fontSize: number): number {
 export function usesNativeChatSystemFont(
   settings: Partial<GlobalSettings> | null | undefined
 ): boolean {
-  const appFont = settings?.appFontFamily?.trim() ?? ''
-  return !appFont || appFont.toLowerCase() === DEFAULT_APP_FONT_FAMILY.toLowerCase()
+  return isDefaultAppFontFamily(settings?.appFontFamily)
 }
 
 export function selectNativeChatAppearanceSettings(

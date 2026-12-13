@@ -8,6 +8,8 @@
 
 - [main.css](file:///Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/src/renderer/src/assets/main.css)：默认 `--app-font-family` / `--font-sans` 调整为 `-apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI', system-ui, sans-serif`，`--font-mono` 对齐 `ui-monospace, 'SF Mono', ...`，`body` 字距恢复为 `letter-spacing: normal`。
 - [app-font-family.ts](file:///Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/src/renderer/src/app-shell/appearance/app-font-family.ts) 与 [app-font-family.test.ts](file:///Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/src/renderer/src/app-shell/appearance/app-font-family.test.ts)：同步运行时字体回退链与单元测试。
+- [shared/app-lifecycle/appearance/app-font-family.ts](file:///Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/src/shared/app-lifecycle/appearance/app-font-family.ts)：将 `DEFAULT_APP_FONT_FAMILY` 从 `'DM Sans'` 改为 `'system-ui'`，并新增 `isDefaultAppFontFamily`，把旧配置中残留的 `'DM Sans'` / `'Geist'` 统一映射为 T3 Code 的系统优先字体栈，确保主页、侧边栏、聊天、Popout、Space 及设置页全部同步生效（用户手动指定的自定义字体不受影响）。
+- [native-chat-appearance-style.ts](file:///Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/src/renderer/src/components/native-chat/appearance/native-chat-appearance-style.ts) 与 [mobile-page.css](file:///Users/dragonfly/tavro/workspaces/Tavro/rust-main-integration/src/renderer/src/assets/mobile-page.css)：同步聊天默认字体栈与移动端页面字体声明，清除硬编码的 `'DM Sans', 'Geist'`。
 
 ## 设置页浮层弹窗与视觉层级
 

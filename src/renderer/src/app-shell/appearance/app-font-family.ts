@@ -1,6 +1,7 @@
+import { isDefaultAppFontFamily } from '../../../../shared/app-lifecycle/appearance/app-font-family'
 import { fontFamilyListBuilder } from '../../../../shared/styles/font-family-list'
 
-// Match T3 Code's native system-first sans stack so macOS renders SF Pro + PingFang SC cleanly.
+// Match T3 Code's native system-first sans stack so every page renders SF Pro + PingFang SC cleanly on macOS.
 const APP_FONT_FALLBACKS = [
   '-apple-system',
   'BlinkMacSystemFont',
@@ -10,4 +11,12 @@ const APP_FONT_FALLBACKS = [
   'sans-serif'
 ] as const
 
-export const buildAppFontFamily = fontFamilyListBuilder(APP_FONT_FALLBACKS)
+const buildCustomAppFontFamily = fontFamilyListBuilder(APP_FONT_FALLBACKS)
+const DEFAULT_APP_FONT_STACK = buildCustomAppFontFamily('')
+
+export function buildAppFontFamily(fontFamily: string | null | undefined): string {
+  if (isDefaultAppFontFamily(fontFamily)) {
+    return DEFAULT_APP_FONT_STACK
+  }
+  return buildCustomAppFontFamily(fontFamily)
+}
