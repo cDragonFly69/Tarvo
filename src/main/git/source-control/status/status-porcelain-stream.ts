@@ -2,6 +2,7 @@ import { BoundedMap } from '../../../../shared/collections/bounded-map'
 import { StatusPorcelainParser } from '../../../../shared/git/status/git-status-porcelain-parser'
 import { gitOptionalLocksDisabledEnv } from '../../command-runner/git-environment/git-process-env'
 import { gitStreamStdout } from '../../command-runner/git-stream-stdout'
+import { parsePorcelainV2ViaRust, type RustPorcelainV2Parsed } from '../../rust-git-runtime'
 import type { GetStatusOptions } from './get-status-options'
 import { listUntrackedDirectoryFiles, readUntrackedScan } from './status-untracked-directories'
 
@@ -10,6 +11,7 @@ export type StatusPorcelainRead = {
   parser: StatusPorcelainParser
   stoppedEarly: boolean
   error?: unknown
+  rawOutput?: string
 }
 
 // Keep non-ASCII paths readable instead of Git's octal escapes.
@@ -89,12 +91,21 @@ async function expandUntrackedDirectories(
   if (!filesByDirectory) {
     return null
   }
-  const exceeded = read.parser.expandUntrackedDirectories(filesByDirectory, limit)
+  const { needsRescan, parsed } = await parsePorcelainV2ViaRust(
+    read.rawOutput ?? '',
+    limit,
+    Object.fromEntries(filesByDirectory),
+    options.signal
+  )
   // A capped scan that no longer exceeds the cap cannot know the rows past Git's stop point.
-  if (read.stoppedEarly && !exceeded) {
+  if (needsRescan) {
     return null
   }
-  return { parser: read.parser, stoppedEarly: exceeded }
+  return {
+    parser: hydratePorcelainParser(parsed),
+    stoppedEarly: parsed.stoppedEarly,
+    rawOutput: read.rawOutput
+  }
 }
 
 function streamAllUntracked(
@@ -111,6 +122,20 @@ function streamAllUntracked(
   )
 }
 
+function hydratePorcelainParser(parsed: RustPorcelainV2Parsed): StatusPorcelainParser {
+  const parser = new StatusPorcelainParser()
+  Object.assign(parser.branch, parsed.branch)
+  parser.entries.push(...parsed.entries)
+  parser.ignoredPaths.push(...parsed.ignoredPaths)
+  parser.unmergedLines.push(...parsed.unmergedLines)
+  parser.statusRecords.push(...parsed.statusRecords)
+  Object.defineProperty(parser, 'statusLength', {
+    value: parsed.statusLength,
+    configurable: true
+  })
+  return parser
+}
+
 async function streamStatusPorcelain(
   args: string[],
   worktreePath: string,
@@ -118,7 +143,9 @@ async function streamStatusPorcelain(
   limit: number
 ): Promise<StatusPorcelainRead> {
   // Bound streaming status so huge unignored folders cannot exhaust process memory.
-  const parser = new StatusPorcelainParser()
+  const chunks: string[] = []
+  let lineCarry = ''
+  let nonHeaderLines = 0
   try {
     const result = await gitStreamStdout(args, {
       cwd: worktreePath,
@@ -128,13 +155,39 @@ async function streamStatusPorcelain(
       // Read-only polls must not compete with terminal Git for index.lock.
       env: gitOptionalLocksDisabledEnv(),
       signal: options.signal,
-      onStdout: (chunk) => parser.update(chunk, limit)
+      onStdout: (chunk) => {
+        chunks.push(chunk)
+        if (limit === 0) {
+          return false
+        }
+        const text = lineCarry + chunk
+        let start = 0
+        while (true) {
+          const nl = text.indexOf('\n', start)
+          if (nl === -1) {
+            break
+          }
+          if (nl > start && text.charCodeAt(start) !== 35) {
+            nonHeaderLines += 1
+            if (nonHeaderLines > limit) {
+              lineCarry = ''
+              return true
+            }
+          }
+          start = nl + 1
+        }
+        lineCarry = text.slice(start)
+        return false
+      }
     })
-    if (!result.stoppedEarly) {
-      parser.finish()
+    const rawOutput = chunks.join('')
+    const { parsed } = await parsePorcelainV2ViaRust(rawOutput, limit, undefined, options.signal)
+    return {
+      parser: hydratePorcelainParser(parsed),
+      stoppedEarly: result.stoppedEarly || parsed.stoppedEarly,
+      rawOutput
     }
-    return { parser, stoppedEarly: result.stoppedEarly }
   } catch (error) {
-    return { parser, stoppedEarly: false, error }
+    return { parser: new StatusPorcelainParser(), stoppedEarly: false, error }
   }
 }

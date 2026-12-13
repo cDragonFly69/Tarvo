@@ -1,3 +1,7 @@
+import {
+  readOpenCodeTranscriptPageViaRust,
+  readOpenCodeTranscriptSignalViaRust
+} from '../../../../native-chat/transcript-history/opencode/rust-opencode-history'
 import { aiVaultScopePathsForWslDistro } from '../../../../../shared/ai-vault/scanning/ai-vault-scope-cwd-match'
 import {
   recordSessionScanIssue,
@@ -247,6 +251,24 @@ export async function readNativeChatForHost(
   signal?: AbortSignal
 ) {
   const wsl = openCodeWslPath(request.dbPath)
+  if (!wsl && request.kind === 'native-signal') {
+    return readOpenCodeTranscriptSignalViaRust(
+      { dbPath: request.dbPath, sessionId: request.sessionId, agent: request.agent },
+      signal
+    )
+  }
+  if (!wsl && request.kind === 'native-page') {
+    return readOpenCodeTranscriptPageViaRust(
+      {
+        dbPath: request.dbPath,
+        sessionId: request.sessionId,
+        limit: request.limit ?? 300,
+        beforeMessageRowId: request.beforeMessageRowId,
+        agent: request.agent
+      },
+      signal
+    )
+  }
   const client = wsl
     ? await openCodeWslClient(wsl.distro, request.dbPath, signal)
     : await getNativeOpenCodeSqliteClient()

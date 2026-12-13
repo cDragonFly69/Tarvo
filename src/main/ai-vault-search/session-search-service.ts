@@ -4,6 +4,7 @@ import type {
   AiVaultSearchStatus
 } from '../../shared/ai-vault/search/ai-vault-search-types'
 import type { SessionSearchEngine } from './query/session-search-engine'
+import type { SessionSearchResponse } from './query/session-search-engine-types'
 import type { SessionSearchIndexer } from './indexing/session-search-indexer'
 import { SessionSearchCursorError } from './query/session-search-page-cursor'
 
@@ -19,6 +20,73 @@ export type SessionSearchService = {
   ): Promise<AiVaultSearchResponse>
   status(): Promise<AiVaultSearchStatus>
   reconcile(): Promise<void>
+}
+
+export function formatSessionSearchResponse(
+  result: SessionSearchResponse,
+  request: AiVaultSearchRequest
+): AiVaultSearchResponse {
+  return {
+    kind: 'results',
+    hits: result.hits.map(
+      ({
+        filePath,
+        codexHome,
+        source,
+        evidence,
+        resumeCommand,
+        duplicateCount: _duplicateCount,
+        ...hit
+      }) => ({
+        ...hit,
+        source: { presence: source, filePath, ...(codexHome === null ? {} : { codexHome }) },
+        evidence:
+          evidence === null
+            ? null
+            : {
+                snippet: evidence.snippet,
+                role: evidence.role,
+                timestamp: evidence.timestamp
+              },
+        ...(source === 'present' ? { resumeCommand } : {})
+      })
+    ),
+    page: result.page,
+    generation: result.generation,
+    truncated: { ...result.truncated, freshness: false },
+    durationMs: result.durationMs,
+    ...(request.debug
+      ? {
+          debug: {
+            route: result.planner.route,
+            ...(result.planner.repairedTerms
+              ? { repairedTerms: result.planner.repairedTerms }
+              : {}),
+            plannerReport: {
+              route: result.planner.route,
+              scope: result.planner.tier,
+              ...(result.planner.repairedTerms
+                ? { repairedTerms: result.planner.repairedTerms }
+                : {})
+            }
+          }
+        }
+      : {})
+  }
+}
+
+export function formatSessionSearchCursorError(
+  error: SessionSearchCursorError
+): AiVaultSearchResponse {
+  return error.rejection === 'stale-generation'
+    ? {
+        kind: 'stale-cursor',
+        generation: error.actualGeneration,
+        ...(error.expectedGeneration === undefined
+          ? {}
+          : { expectedGeneration: error.expectedGeneration })
+      }
+    : { kind: 'malformed-cursor' }
 }
 
 export function createSessionSearchService({
@@ -45,66 +113,12 @@ export function createSessionSearchService({
             ? { ...request, filters: { ...request.filters, scopePaths: hostScope.paths } }
             : request
         )
-        return {
-          kind: 'results',
-          hits: result.hits.map(
-            ({
-              filePath,
-              codexHome,
-              source,
-              evidence,
-              resumeCommand,
-              duplicateCount: _duplicateCount,
-              ...hit
-            }) => ({
-              ...hit,
-              source: { presence: source, filePath, ...(codexHome === null ? {} : { codexHome }) },
-              evidence:
-                evidence === null
-                  ? null
-                  : {
-                      snippet: evidence.snippet,
-                      role: evidence.role,
-                      timestamp: evidence.timestamp
-                    },
-              ...(source === 'present' ? { resumeCommand } : {})
-            })
-          ),
-          page: result.page,
-          generation: result.generation,
-          truncated: { ...result.truncated, freshness: false },
-          durationMs: result.durationMs,
-          ...(request.debug
-            ? {
-                debug: {
-                  route: result.planner.route,
-                  ...(result.planner.repairedTerms
-                    ? { repairedTerms: result.planner.repairedTerms }
-                    : {}),
-                  plannerReport: {
-                    route: result.planner.route,
-                    scope: result.planner.tier,
-                    ...(result.planner.repairedTerms
-                      ? { repairedTerms: result.planner.repairedTerms }
-                      : {})
-                  }
-                }
-              }
-            : {})
-        }
+        return formatSessionSearchResponse(result, request)
       } catch (error) {
         if (!(error instanceof SessionSearchCursorError)) {
           throw error
         }
-        return error.rejection === 'stale-generation'
-          ? {
-              kind: 'stale-cursor',
-              generation: error.actualGeneration,
-              ...(error.expectedGeneration === undefined
-                ? {}
-                : { expectedGeneration: error.expectedGeneration })
-            }
-          : { kind: 'malformed-cursor' }
+        return formatSessionSearchCursorError(error)
       }
     }
   }

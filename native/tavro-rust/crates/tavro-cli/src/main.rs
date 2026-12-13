@@ -33,6 +33,19 @@ enum Command {
     PiHistory,
     /// Validate and stream Codex rollout history segments through a bounded private stream.
     CodexHistory,
+    /// Read Hermes SQLite conversation history or check session existence over bounded JSON stdio.
+    HermesHistory,
+    /// Read and decode OpenCode/ZCode v1 and v2 SQLite transcript signals and pages.
+    OpencodeHistory,
+    /// Stream and decode Claude JSONL transcript records through a bounded private stream.
+    ClaudeHistory,
+    /// Query an existing AI Vault session-search SQLite FTS5 database over bounded JSON lines.
+    SessionSearch {
+        #[arg(long)]
+        database: PathBuf,
+        #[arg(long)]
+        retention_cutoff_ms: Option<f64>,
+    },
     /// Run bounded Quick-Open file path filtering and ranking for an authorized workspace root.
     WorkspaceSearchPaths,
     /// Run bounded workspace file listing with inventory/byte budgets and two-phase ignore priority.
@@ -44,6 +57,16 @@ enum Command {
     /// Read a regular file from an already authorized descriptor on Unix.
     #[cfg(unix)]
     WorkspaceLocalRead,
+    /// Serve workspace catalog and folder-upgrade filesystem operations over NDJSON stdio.
+    WorkspaceCatalogOps,
+    /// Serve watcher subscription preparation and event batch metadata/rewriting over NDJSON stdio.
+    WorkspaceWatcherOps,
+    /// Serve Git status porcelain parsing, worktree listing, diff stamps, and index-lock wait.
+    WorkspaceGit,
+    /// Run a controlled subprocess in an isolated process group with bounded output and cancellation.
+    RuntimeRun,
+    /// Probe or reap a POSIX process tree or parse a process table snapshot.
+    RuntimeProbeTree,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -160,10 +183,22 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "usage.read.antigravity-journal",
                 "history.pi-active-branch",
                 "history.codex-local-history",
+                "history.hermes-sqlite-history",
+                "history.opencode-sqlite",
+                "history.claude-transcript",
+                "search.session-fts5",
                 "workspace.search-paths",
                 "workspace.list-files",
                 "workspace.search-text",
                 "workspace.list-markdown",
+                "workspace.catalog-ops",
+                "workspace.watcher-ops",
+                "workspace.git-status-porcelain",
+                "workspace.git-diff-stamp",
+                "workspace.git-index-lock-wait",
+                "workspace.git-worktree-list",
+                "runtime.controlled-process",
+                "runtime.process-tree-probe",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -203,6 +238,35 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 &mut stdout,
             )?);
         }
+        Command::HermesHistory => {
+            return Ok(tavro_history::serve_hermes_history(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::OpencodeHistory => {
+            return Ok(tavro_history::serve_opencode_history(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::ClaudeHistory => {
+            return Ok(tavro_history::serve_claude_history(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::SessionSearch {
+            database,
+            retention_cutoff_ms,
+        } => {
+            return Ok(tavro_history::serve_session_search(
+                &database,
+                retention_cutoff_ms,
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
         Command::WorkspaceSearchPaths => {
             return Ok(tavro_workspace::serve_workspace_search_paths(
                 BufReader::with_capacity(64 * 1024, io::stdin()),
@@ -229,6 +293,36 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::WorkspaceListMarkdown => {
             return Ok(tavro_workspace::serve_workspace_list_markdown(
+                BufReader::with_capacity(64 * 1024, io::stdin()),
+                &mut stdout,
+            )?);
+        }
+        Command::WorkspaceCatalogOps => {
+            return Ok(tavro_workspace::serve_workspace_catalog_ops(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::WorkspaceWatcherOps => {
+            return Ok(tavro_workspace::serve_workspace_watcher_ops(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::WorkspaceGit => {
+            return Ok(tavro_workspace::serve_workspace_git(
+                BufReader::with_capacity(64 * 1024, io::stdin()),
+                &mut stdout,
+            )?);
+        }
+        Command::RuntimeRun => {
+            return Ok(tavro_runtime::serve_runtime_run(
+                BufReader::with_capacity(64 * 1024, io::stdin()),
+                &mut stdout,
+            )?);
+        }
+        Command::RuntimeProbeTree => {
+            return Ok(tavro_runtime::serve_runtime_probe_tree(
                 BufReader::with_capacity(64 * 1024, io::stdin()),
                 &mut stdout,
             )?);

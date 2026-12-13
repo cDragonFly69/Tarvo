@@ -74,7 +74,10 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 - [ ] 4.2 journal 持久化、修订、索引、搜索及其余 provider 的历史重构；按边界拆分为 4.2a–4.2c 推进。
   - [x] 4.2a Codex 会话历史读取、多段物理前缀/头摘要/ordinal 校验、损坏 UTF-8 偏移与超限 compaction 替代、以及分页/可见历史筛选迁入 `tavro-history`（`tavro-rust codex-history`）；旧 TS 解析校验代码已删除，无静默 fallback，专项与 8 轮对比基准通过。
   - [ ] 4.2b 其余 provider（Claude、OMP、Grok、Antigravity、Hermes、OpenCode）会话历史读取与解码重构。
+    - [x] 4.2b.1 Hermes SQLite 会话历史读取与解码迁入 `tavro-history`（`tavro-rust hermes-history`）：本机路径通过 `rust-hermes-history.ts` 接入 `session-scanner-hermes-worker.ts`，保留 WSL guest 路由、schema 探测、`state_meta` 重置谱系与压缩链追踪、`display_order`/`message_uid` 去重、多模态与 64 KiB/24 MiB 截断语义。
+    - [x] 4.2b.2 Claude JSONL 与 OpenCode/ZCode v1/v2 SQLite 会话历史读取与解码迁入 `tavro-history`（`tavro-rust claude-history`、`tavro-rust opencode-history`），并同步修复 `4.2a` Codex 历史尾部 U+0085 裁剪与记录静默丢弃阻塞；OMP、Grok、Antigravity 3 家待办。
   - [ ] 4.2c journal 持久化、修订/context-epoch、索引与会话搜索（`agent-session-journal` 持久层与 `ai-vault-search` 索引/查询）。
+    - [x] 4.2c.1 `ai-vault-search` SQLite FTS5 查询、排序与游标内核迁入 `tavro-history`（`tavro-rust session-search`）；写入/压缩（`4.2c.2`）与 `agent-session-journal` 读写层（`4.2c.3`–`4.2c.4`）待办。
 - [ ] 4.3 全会话恢复、损坏输入和跨平台/远程/移动端的完整验收；当前仅覆盖 Pi 与 Codex 的部分本机合成边界。
 - [x] 4.3a 损坏 UTF-8 的物理字节偏移修复；真实 Rust Pi fallback 身份、Codex 普通/压缩父历史前缀和截断拒绝通过，专项、基准与报告已交付。整仓门禁仍单列于 1.5。
 
@@ -85,12 +88,24 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 - [x] 5.1 Quick-Open 路径检索与有界路径过滤/排序内核（`tavro-workspace`）：替换 `filesystem-search-file-paths.ts` 中的 TS 扫描流解码、过滤与排序循环；保留 `resolveAuthorizedPath` 允许根目录授权、远程 SSH 隔离、WSL 路径路由/反斜杠拒绝、路径穿越与 64 KiB 超限拒绝、严格 UTF-8 校验、`QuickOpenPathRanker` v3 打分与 `en` 数字自然排序，以及 `AbortSignal` 双进程回收。
 - [ ] 5.2 有界文件列表与全文内容搜索（`filesystem-list-files.ts`、`bundled-ripgrep-text-search.ts`、`markdown-documents.ts`）：保留 `FileInventoryBudget`、序列化字节预算、主扫描/忽略扫描两阶段优先级、错误诊断分级与取消回收。
 - [ ] 5.3 本地文件访问、目录分类与路径安全内核（`local-file-io`、`filesystem-auth`、`filesystem-read-handlers`、`filesystem-write-handlers`）：保留单句柄常规文件校验、二进制探测、50 MiB 上限、符号链接保留/祖先探测、允许根目录/已注册工作树授权及 Windows/WSL UNC 门禁。
-- [ ] 5.4 文件监听与目录工作区编目（`watcher-process`、`workspaces/catalog`、`folder-workspace-catalog`）：保留 `@parcel/watcher` 子进程生命周期与金丝雀健康探测、网络卷回退、目录工作区一等公民语义及目录升级 Git 监听。
-- [ ] 5.5 Git 状态流、输入戳与工作树生命周期（`git/source-control`、`git/worktrees`、`git/command-runner`）：保留 `GIT_OPTIONAL_LOCKS=0`、2 秒 racy-write 边界、索引锁等待、WSL/SSH 执行主机路由及写操作串行化。
+- [x] 5.4 文件监听与目录工作区编目（`watcher-process`、`workspaces/catalog`、`folder-workspace-catalog`）：保留 `@parcel/watcher` 子进程生命周期与金丝雀健康探测、网络卷回退、目录工作区一等公民语义及目录升级 Git 监听。
+- [x] 5.5 Git 状态流、输入戳与工作树生命周期（`git/source-control`、`git/worktrees`、`git/command-runner`）：保留 `GIT_OPTIONAL_LOCKS=0`、2 秒 racy-write 边界、索引锁等待、WSL/SSH 执行主机路由及写操作串行化。
+
+## 第六项的首批拆分
+
+- [x] 6.1 隔离进程组受控执行与 POSIX 进程树探测/回收迁入新增 `tavro-runtime` crate（`tavro-rust runtime-run`、`tavro-rust runtime-probe-tree`），接入 `pty-descendant-fresh-table.ts` 并移除其直接 `child_process` 导入；`6.2`–`6.5` 待办。
 
 ## 完成记录
 
+2026-12-13 在集成工作区分支 `cDragonFly69/rust-batch-integrate-pkg` 批量合入本期全部 6 个并行 Rust 迁移分支（`5.4`、`4.2b.1`、`4.2a` 修复 + `4.2b.2`、`5.5`、`4.2c.1`、`6.1`），解决 `tavro-cli/src/main.rs`、`tavro-history/src/lib.rs`、`tavro-workspace/src/lib.rs` 与 `RUST-03.md` 的合入冲突，并修复改动代码质量门禁（22 处类型断言）、flaky-test ratchet 与过期 `process-host` 基线项。合入后 Rust 全工作区 `cargo clippy --workspace --all-targets -- -D warnings` 零告警、`cargo test --workspace` 104/104 通过，TS 侧 11 个测试文件 / 51 项测试（含真实 `tavro-rust` 二进制 E2E）、`check:code-quality:changed`（40 改动文件零告警）、`check:flaky-test-pattern-ratchet` 与 `tc:node` 全部通过。已完成 macOS `arm64` 本地签名体验版编译打包（`dist/mac-arm64/Tavro.app`、`dist/Tavro-macos-arm64.dmg`，版本 `1.4.217-local.1797093539799.e2e51e0672bb`），`codesign --verify --deep --strict` 通过，包内 `tavro-rust` 正常报告全部 35 项能力。详见[批量合入与体验版打包报告](../reports/2026-12-13-rust-batch-integrate-pkg.md)。
+
 2026-12-12 已接入 5.2 文件列表、Markdown 列表和全文搜索，以及 5.3 macOS/Linux 普通文本读取。macOS ARM64 已复验真实进程超时、取消、预算和单句柄读取。跨平台、性能与其余文件操作仍待验收，两项保持未勾选。见[验证报告](../reports/2026-12-12-rust-workspace-52-53.md)。
+
+2026-12-12 在隔离工作区分支 `cDragonFly69/rust-parallel-agy` 完成域 5 子项 `5.4`（文件监听与目录工作区编目热路径迁入 Rust）并勾选 `5.4`（`5.2`、`5.3`、`5.5` 及非域 5 保持未触碰）。在 `native/tavro-rust/crates/tavro-workspace` 新增 `catalog_ops.rs` 与 `watcher_ops.rs`，并在 `tavro-cli` 注册 `workspace-catalog-ops` 与 `workspace-watcher-ops` 持久化 NDJSON 子命令；宿主侧通过 `@tavro/process-host` 封装 `RustNdjsonWorker`（`src/main/rust-runtime/rust-ndjson-worker.ts`）、`rust-workspace-catalog-client.ts` 与 `rust-watcher-ops-client.ts`，接入 `repo-worktree-admin-fingerprint.ts`、`local-worktree-path-presence.ts`、`project-realpath-identity.ts`、`folder-repo-git-upgrade.ts`（`readGitMarkerSignature`）、`parcel-watcher-child-launch.ts` 与 `parcel-watcher-event-delivery.ts`（`prepareWatcherProcessEvents`）。完整保留 `@parcel/watcher` 子进程生命周期与金丝雀探测、网络卷回退、目录工作区 `Store` 一等公民语义及目录升级 Git 监听；缺失 Rust 二进制时显式报错，不回退旧实现。
+
+Rust 全工作区测试（含 `tavro-workspace` 新增 8 项单元测试）、`cargo clippy --workspace --all-targets -- -D warnings`、macOS arm64 release 构建（`native/tavro-rust/.build/darwin-arm64/tavro-rust`，SHA-256 `affbe62e6f69a2c36ce396fc5de49d73b0e7e70aa58eea54430d0909960a2d00`）、Vitest 8 文件 / 22 项测试（含真实 `tavro-rust` 二进制 E2E 与 `5.1` 回归）、`tsrs config/tsconfig.node.json` 与 `oxfmt`/`oxlint` 全部通过。详见[域 5.4 迁移报告](../reports/2026-12-12-rust-domain5-4-watcher-catalog.md)。
+
+2026-12-12 完成 `4.2b.1`（Hermes SQLite 会话历史读取与解码迁入 `tavro-history`）。新增 `hermes_sqlite.rs`、`hermes_conversations.rs`、`hermes_messages.rs`、`hermes_protocol.rs` 与 `tavro-rust hermes-history` 子命令，通过 `rust-hermes-history.ts` 接入 `session-scanner-hermes-worker.ts` 的本机路径（WSL guest 仍保留原 worker 路由），完整保留只读事务快照、多版本 schema 探测、`state_meta` 本地策略谱系与压缩链解析、`model_only` 与 `display_order`/`message_uid` 展示去重、`\u0000json:` 多模态 `image_url` 占位、64 KiB UTF-16 安全截断与 24 MiB 预算边界。Rust 全工作区测试（含 `tavro-history` 新增 2 项集成测试）、`cargo clippy --workspace --all-targets -- -D warnings`、macOS arm64 release 构建（SHA-256 `f357754a6beef66460158559c5f013af5f28ca5222dd2b93affb6337f0ac2f3b`）、`pnpm tc:node`、`oxfmt`/`oxlint` 及 `rust-hermes-history.test.ts`（3/3，含真实 `tavro-rust` 对照旧 TS 实现一致性校验）均通过。仅勾选 `4.2b.1`，`4.2b` 其余 provider、`4.2c`、`4.3` 及域 5 保持未勾选且未触碰域 5 代码。详见[Hermes 历史迁移报告](../reports/2026-12-12-rust-hermes-history-42b.md)与[验证清单](../reports/assets/2026-12-12-rust-hermes-history-42b/verification.json)。
 
 2026-12-12 两张本机合并工单完成隔离复验。用量与知识库、Codex 历史与快速打开两批合并后，修复搜索取消、同步路径查找及测试运行时选择，组合检查 39/39 通过。跨平台与完整功能验收仍按原清单推进。见[复验报告](../reports/2026-12-12-rust-integration-recheck.md)。
 

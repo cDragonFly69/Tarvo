@@ -1,15 +1,10 @@
-import { stat } from 'node:fs/promises'
-import { PrioritySemaphore } from '../../../../../shared/concurrency/priority-semaphore'
-import { mapWithConcurrency } from '../../../../../shared/concurrency/map-with-concurrency'
-import type { Event as ParcelWatcherEvent } from '@parcel/watcher'
+import type { Event as ParcelWatcherEvent, Event as WatcherEvent } from '@parcel/watcher'
 import { MAX_BATCHED_WATCHER_EVENTS } from '../../watchers/filesystem-watcher-event-batch'
+import { createRustWatcherOpsClient } from '../rust-watcher-ops-client'
 import type {
   WatcherProcessDeliveryOptions,
   WatcherProcessEvent
 } from '../parcel-watcher-process-protocol'
-
-const DIRECTORY_STAT_CONCURRENCY = 8
-const directoryStatSlots = new PrioritySemaphore(DIRECTORY_STAT_CONCURRENCY)
 
 // FSEvents MustScanSubDirs: events were dropped but the native stream keeps running.
 export function isParcelWatcherRescanRequiredError(error: Error): boolean {
@@ -17,44 +12,15 @@ export function isParcelWatcherRescanRequiredError(error: Error): boolean {
 }
 
 export type WatcherProcessEventDeliveryQueue = {
-  enqueue(events: readonly ParcelWatcherEvent[]): void
+  enqueue(events: readonly WatcherEvent[]): void
   /** Replace pending paths with one overflow; the subscription stays live. */
   overflow(): void
   flush(): Promise<void>
   close(): void
 }
 
-async function statWatcherEventPath(eventPath: string, signal?: AbortSignal): Promise<boolean> {
-  const release = await directoryStatSlots.acquire(0, signal)
-  try {
-    signal?.throwIfAborted()
-    return (await stat(eventPath)).isDirectory()
-  } finally {
-    release()
-  }
-}
-
-async function mapWatcherEvent(
-  event: ParcelWatcherEvent,
-  includeDirectoryMetadata: boolean,
-  signal?: AbortSignal
-): Promise<WatcherProcessEvent> {
-  signal?.throwIfAborted()
-  if (!includeDirectoryMetadata || event.type === 'delete') {
-    return { type: event.type, path: event.path }
-  }
-  let isDirectory = false
-  try {
-    isDirectory = await statWatcherEventPath(event.path, signal)
-  } catch {
-    signal?.throwIfAborted()
-    // Vanished paths still need parent invalidation; unknown metadata remains file-like.
-  }
-  return { type: event.type, path: event.path, isDirectory }
-}
-
 export async function prepareWatcherProcessEvents(
-  events: readonly ParcelWatcherEvent[],
+  events: readonly WatcherEvent[],
   delivery: WatcherProcessDeliveryOptions | undefined,
   signal?: AbortSignal
 ): Promise<WatcherProcessEvent[] | null> {
@@ -65,9 +31,13 @@ export async function prepareWatcherProcessEvents(
   if (delivery?.includeDirectoryMetadata !== true) {
     return events.map((event) => ({ type: event.type, path: event.path }))
   }
-  return mapWithConcurrency(events, DIRECTORY_STAT_CONCURRENCY, (event) =>
-    mapWatcherEvent(event, true, signal)
-  )
+  const result = await createRustWatcherOpsClient().prepareEvents({
+    events: events.map((event) => ({ type: event.type, path: event.path })),
+    includeDirectoryMetadata: true,
+    maxEventsPerBatch: delivery.maxEventsPerBatch
+  })
+  signal?.throwIfAborted()
+  return result.overflow ? null : result.events
 }
 
 /** Keep at most one active and one bounded pending batch per subscription. */

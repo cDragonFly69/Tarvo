@@ -8,9 +8,14 @@ publish.workspace = true
 
 [dependencies]
 memchr = "2.8.4"
+regex = "1"
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }
 sha2 = "0.10"
 thiserror.workspace = true
 rusqlite = { version = "0.37", features = ["bundled"] }
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+tempfile.workspace = true
 

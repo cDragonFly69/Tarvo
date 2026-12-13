@@ -90,7 +90,15 @@ async function writeLines(filePath, generator) {
   return { bytes, count }
 }
 
-function* paginatedLines(sessionId, turns, startOrdinal, historyBase, noisePerTurn, bodyBytes) {
+function* paginatedLines(
+  sessionId,
+  turns,
+  startOrdinal,
+  historyBase,
+  noisePerTurn,
+  bodyBytes,
+  visibleBodyBytes = 0
+) {
   let ordinal = startOrdinal
   yield JSON.stringify({
     timestamp: '2026-12-09T00:00:00.000Z',
@@ -104,6 +112,7 @@ function* paginatedLines(sessionId, turns, startOrdinal, historyBase, noisePerTu
     }
   })
   const pad = 'x'.repeat(bodyBytes)
+  const visiblePad = visibleBodyBytes > 0 ? ` ${'v'.repeat(visibleBodyBytes)}` : ''
   for (let t = 0; t < turns; t++) {
     const turnId = `turn-${startOrdinal}-${t}`
     const ts = new Date(Date.UTC(2026, 11, 9, 0, 0, t)).toISOString()
@@ -123,7 +132,7 @@ function* paginatedLines(sessionId, turns, startOrdinal, historyBase, noisePerTu
         item: {
           type: 'UserMessage',
           id: `u-${startOrdinal}-${t}`,
-          content: [{ type: 'text', text: `prompt ${t}` }]
+          content: [{ type: 'text', text: `prompt ${t}${visiblePad}` }]
         }
       }
     })
@@ -155,7 +164,7 @@ function* paginatedLines(sessionId, turns, startOrdinal, historyBase, noisePerTu
         item: {
           type: 'AgentMessage',
           id: `a-${startOrdinal}-${t}`,
-          content: [{ type: 'text', text: `answer ${t}` }]
+          content: [{ type: 'text', text: `answer ${t}${visiblePad}` }]
         }
       }
     })
@@ -265,6 +274,21 @@ try {
     const fp = join(acc, `rollout-2026-12-09T00-00-04-${sid}.jsonl`)
     await writeLines(fp, () => legacyLines(sid, 5000, 2048))
     scenarios.push({ name: 'legacy-large-bodies', filePath: fp, rootDir: acc, sessionId: sid })
+  }
+
+  // Scenario 4: paginated rollout with real 2 KiB visible message bodies (~12.5k lines)
+  {
+    const acc = join(workDir, 's4', 'sessions')
+    await mkdir(acc, { recursive: true })
+    const sid = '01a17c7f-6f58-7a73-b87a-a8702ff2da31'
+    const fp = join(acc, `rollout-2026-12-09T00-00-05-${sid}.jsonl`)
+    await writeLines(fp, () => paginatedLines(sid, 2500, 0, null, 0, 0, 2048))
+    scenarios.push({
+      name: 'paginated-visible-large-bodies',
+      filePath: fp,
+      rootDir: acc,
+      sessionId: sid
+    })
   }
 
   const samples = []

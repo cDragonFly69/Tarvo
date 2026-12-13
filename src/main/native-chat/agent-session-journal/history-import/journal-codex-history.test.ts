@@ -729,3 +729,53 @@ it('does not regain first-terminal proof after eviction, replay or a new task st
     5
   )
 })
+
+it('preserves trailing U+0085 in paginated recordIds and imports lone-surrogate synthetic records', async () => {
+  const nelId = 'msg-nel-\u0085'
+  const paginatedPath = join(root, `rollout-2026-12-12T00-00-00-${PARENT}.jsonl`)
+  await writeFile(
+    paginatedPath,
+    [
+      JSON.stringify({
+        type: 'session_meta',
+        payload: { id: PARENT, cwd: '/workspace', history_mode: 'paginated' }
+      }),
+      JSON.stringify({
+        timestamp: '2026-12-12T00:00:01.000Z',
+        type: 'event_msg',
+        payload: {
+          type: 'item_completed',
+          turn_id: 'turn-nel',
+          item: { type: 'UserMessage', id: nelId, content: [{ type: 'text', text: 'nel check' }] }
+        }
+      })
+    ].join('\n')
+  )
+  const paginatedResult = await prepareLegacyTranscriptImport({
+    agent: 'codex',
+    sessionId: PARENT,
+    options: { filePath: paginatedPath, codexSessionsDirs: [root] }
+  })
+  expect(paginatedResult.ok).toBe(true)
+  if (paginatedResult.ok) {
+    const userItem = paginatedResult.items.find(
+      (item) => item.body.kind === 'message' && item.body.role === 'user'
+    )
+    expect(userItem?.identity).toMatchObject({ recordId: `${PARENT}:${nelId}` })
+  }
+
+  const surrogatePath = join(root, `rollout-2026-12-12T00-00-02-${CHILD}.jsonl`)
+  await writeFile(
+    surrogatePath,
+    '{"type":"event_msg","payload":{"type":"user_message","message":"hello\\ud800"}}\n'
+  )
+  const surrogateResult = await prepareLegacyTranscriptImport({
+    agent: 'codex',
+    sessionId: CHILD,
+    options: { filePath: surrogatePath, codexSessionsDirs: [root] }
+  })
+  expect(surrogateResult.ok).toBe(true)
+  if (surrogateResult.ok) {
+    expect(surrogateResult.items).toHaveLength(1)
+  }
+})

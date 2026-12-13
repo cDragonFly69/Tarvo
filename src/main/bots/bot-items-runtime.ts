@@ -9,6 +9,7 @@ import { botItemQuestionView } from '../../shared/bots/bot-item-ask'
 import {
   botItemsChangeScope,
   type BotChangeScope,
+  type BotItemChangeRef,
   type BotNeedsYouCounts
 } from '../../shared/bots/bot-change-scope'
 import { getProfileUserDataPath } from '../tavro-profiles/profile-storage-paths'
@@ -177,14 +178,14 @@ export class BotItemsHost {
 
   /** These items changed: their bots' lists re-read just them, and one that is now In progress with
    *  a worker already stopped on its usage limit waits. */
-  changed(items: readonly Pick<BotItemRecord, 'uid' | 'ownerBotId'>[]): void {
+  changed(items: readonly BotItemChangeRef[]): void {
     this.notifyChanged(items)
     if (items.length > 0) {
       this.usageLimitWaits.recheck()
     }
   }
 
-  private notifyChanged(items: readonly Pick<BotItemRecord, 'uid' | 'ownerBotId'>[]): void {
+  private notifyChanged(items: readonly BotItemChangeRef[]): void {
     const scope = botItemsChangeScope(items)
     if (scope) {
       this.deps.notify(scope)
@@ -349,11 +350,9 @@ export class BotItemsHost {
   }
 
   private async changedItems(store: BotItemsRemote, uids: readonly string[]): Promise<void> {
-    if (uids.length === 0) {
-      return
+    if (uids.length > 0) {
+      this.changed((await store.viewRows([...new Set(uids)])).items)
     }
-    const rows = await store.viewRows([...new Set(uids)])
-    this.changed(rows.items)
   }
 }
 

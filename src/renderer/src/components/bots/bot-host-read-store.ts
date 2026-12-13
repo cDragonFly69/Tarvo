@@ -37,6 +37,8 @@ type BotReadEntry<T> = {
   landed: boolean
   /** Asked again while a read ran: one more read follows it. */
   again: boolean
+  /** An urgent change arrived: skip `minIntervalMs` for the next read. */
+  immediate: boolean
   startedAt: number
   /** What the asks since the last read began cover: some parts, or the whole. */
   parts: BotReadAsk
@@ -50,8 +52,8 @@ type BotReadEntry<T> = {
 export type BotHostRead<T> = {
   /** The kinds of change to the bot that can change this read. */
   kinds: readonly BotChangeKind[]
-  /** `parts`: only these changed (`BotHostReadOptions`); absent: read whole. */
-  request: (bot: BotRef, parts?: readonly string[] | null) => void
+  /** `parts`: only these changed (`BotHostReadOptions`); absent: read whole. `immediate`: bypass `minIntervalMs`. */
+  request: (bot: BotRef, parts?: readonly string[] | null, immediate?: boolean) => void
   /** More of the value (its next page), read at once in turn with the rest; the value it lands, or
    *  null when that read failed or the last surface closed. */
   requestMore: (bot: BotRef) => Promise<T | null>
@@ -90,8 +92,6 @@ export function createBotHostRead<T>(
   options?: BotHostReadOptions<T>
 ): BotHostRead<T> {
   const entries = new Map<string, BotReadEntry<T>>()
-  const readDefault = (bot: BotRef): Promise<{ result: never; authority: BotReadAuthority }> =>
-    callBotRpcWithAuthority<never>(bot, method, { botId: bot.id })
   // One value per bot, replaced by each read that lands.
   const lastValues = new Map<string, T>()
 
@@ -99,9 +99,8 @@ export function createBotHostRead<T>(
     const key = botRefKey(bot)
     let entry = entries.get(key)
     if (!entry) {
-      const ref = { hostId: bot.hostId, id: bot.id }
       entry = {
-        bot: ref,
+        bot: { hostId: bot.hostId, id: bot.id },
         value: lastValues.get(key) ?? null,
         failure: null,
         listeners: new Set(),
@@ -111,6 +110,7 @@ export function createBotHostRead<T>(
         inFlight: false,
         landed: false,
         again: false,
+        immediate: false,
         startedAt: 0,
         parts: null,
         more: [],
@@ -125,11 +125,12 @@ export function createBotHostRead<T>(
     entry: BotReadEntry<T>,
     waiter: BotSettledWaiter<T>,
     settled: BotReadSettled<T>
-  ): void => finishBotSettledWaiter(entry.settled, waiter, settled)
+  ) => finishBotSettledWaiter(entry.settled, waiter, settled)
 
   const read = async (key: string, entry: BotReadEntry<T>, whole: boolean): Promise<void> => {
     const current = ++entry.latest
     entry.inFlight = true
+    entry.immediate = false
     entry.startedAt = Date.now()
     // Parts only onto a good value: after a failed read, what it missed is unknown.
     const previous = entry.value
@@ -158,10 +159,8 @@ export function createBotHostRead<T>(
         // Newest last, the oldest dropped past a bound: however many bots a session opens or deletes.
         lastValues.delete(key)
         lastValues.set(key, value)
-        const bound = typeof keepLast === 'number' ? keepLast : Infinity
-        const oldest = lastValues.size > bound ? lastValues.keys().next().value : undefined
-        if (oldest !== undefined) {
-          lastValues.delete(oldest)
+        if (lastValues.size > (typeof keepLast === 'number' ? keepLast : Infinity)) {
+          lastValues.delete(lastValues.keys().next().value!)
         }
       }
       if (value !== entry.value || entry.failure || first) {
@@ -188,9 +187,10 @@ export function createBotHostRead<T>(
     try {
       const value = options
         ? await options.load(entry.bot, previous, ask, show, live, () => entry.again)
-        : await readDefault(entry.bot).then(({ result, authority }) =>
-            // A reply no one shows any more is not compared.
-            live() ? reuseEqualJson(previous, pick(result, authority)) : previous
+        : await callBotRpcWithAuthority<never>(entry.bot, method, { botId: entry.bot.id }).then(
+            ({ result, authority }) =>
+              // A reply no one shows any more is not compared.
+              live() ? reuseEqualJson(previous, pick(result, authority)) : previous
           )
       if (live()) {
         const changed = land(value)
@@ -225,17 +225,18 @@ export function createBotHostRead<T>(
       entry.inFlight = false
       if (entry.again && entries.get(key) === entry) {
         entry.again = false
-        schedule(key, entry, entry.more.length > 0)
+        schedule(key, entry, entry.more.length > 0 || entry.immediate)
       }
     }
   }
 
   // Asks from one commit's consumers, and those while a read runs, share one read.
-  const request = (bot: BotRef, named?: readonly string[] | null): void => {
+  const request = (bot: BotRef, named?: readonly string[] | null, immediate = false): void => {
     const entry = entryFor(bot)
     entry.parts = addBotReadAsk(entry.parts, options ? named : null, options?.maxParts ?? 0)
+    entry.immediate ||= immediate
     if (entry.parts) {
-      schedule(botRefKey(bot), entry)
+      schedule(botRefKey(bot), entry, immediate)
     }
   }
 
@@ -327,13 +328,9 @@ export function createBotHostRead<T>(
         if (entry.listeners.size === 0 && entries.get(key) === entry) {
           // Nothing lands after the last surface closes.
           entry.latest += 1
-          if (entry.timer) {
-            clearTimeout(entry.timer)
-          }
+          clearTimeout(entry.timer ?? undefined)
           entry.more.splice(0).forEach((tell) => tell(null))
-          for (const waiter of entry.settled) {
-            finish(entry, waiter, { ok: false })
-          }
+          entry.settled.forEach((waiter) => finish(entry, waiter, { ok: false }))
           entries.delete(key)
         }
       }
