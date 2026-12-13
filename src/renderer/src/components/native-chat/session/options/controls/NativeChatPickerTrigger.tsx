@@ -187,45 +187,26 @@ export function NativeChatPickerTrigger({
                   data-model-trigger-body=""
                   className="ms-1.5 me-1.5 flex min-w-0 -translate-y-px flex-col"
                 >
-                  <span data-model-trigger-name="" translate="no">
-                    {props.label}
+                  <span className="flex min-w-0 items-baseline gap-1.5">
+                    <span data-model-trigger-name="" translate="no">
+                      {props.label}
+                    </span>
+                    {model.effortLabel ? (
+                      <AutoMarqueeText
+                        text={model.effortLabel}
+                        slot="effort"
+                        effortTier={effortTier}
+                        className="shrink-0 whitespace-nowrap text-3xs font-normal leading-[0.875rem] text-muted-foreground"
+                      />
+                    ) : null}
                   </span>
-                  {(model.sourceLabel || model.effortLabel || model.detail) && (
+                  {(model.sourceLabel || (!model.effortLabel && model.detail)) && (
                     <span
                       data-model-trigger-detail=""
                       className="flex w-full min-w-0 items-center gap-0.5"
                     >
-                      {model.sourceLabel || model.effortLabel ? (
-                        <>
-                          {model.sourceLabel ? (
-                            <AutoMarqueeText text={model.sourceLabel} slot="source" />
-                          ) : null}
-                          {model.sourceLabel && model.effortLabel ? (
-                            <span aria-hidden className="shrink-0 opacity-60">
-                              ·
-                            </span>
-                          ) : null}
-                          {model.effortLabel ? (
-                            <AutoMarqueeText
-                              text={model.effortLabel}
-                              slot="effort"
-                              effortTier={effortTier}
-                              className={cn(
-                                'shrink-0 whitespace-nowrap',
-                                effortTier === 'low' &&
-                                  'font-medium text-sky-600 dark:text-sky-400',
-                                effortTier === 'medium' &&
-                                  'font-medium text-blue-600 dark:text-blue-400',
-                                effortTier === 'high' &&
-                                  'font-medium text-indigo-600 dark:text-indigo-400',
-                                effortTier === 'xhigh' &&
-                                  'font-medium text-lumesec/90 dark:text-lumesec-soft',
-                                effortTier === 'max' &&
-                                  'font-semibold text-lumesec dark:text-lumesec-soft'
-                              )}
-                            />
-                          ) : null}
-                        </>
+                      {model.sourceLabel ? (
+                        <AutoMarqueeText text={model.sourceLabel} slot="source" />
                       ) : (
                         <AutoMarqueeText text={model.detail} slot="detail" />
                       )}

@@ -134,8 +134,8 @@ export function renderSettingsPage(
           repoSections={view.repoNavSections}
           searchCandidates={navigation.searchCandidates}
           searchInputRef={interactions.searchInputRef}
-          // Deep-linked panes/modals own focus; plain entry focuses search.
-          searchAutoFocus={model.settingsNavigationTarget == null}
+          // Match T3 Code: do not auto-focus the search box on open (avoids stray focus border).
+          searchAutoFocus={false}
           onBack={interactions.closeSettingsPageWithPromptGuard}
           onSelectSection={actions.scrollToSection}
           onOpenSearchResult={(result) => void actions.openSettingsSearchResult(result)}
@@ -192,11 +192,9 @@ export function renderSettingsPage(
           >
             <div
               className={cn(
-                'mx-auto flex w-full flex-col gap-6 px-6 pt-5 sm:px-8',
-                view.isFocusedShortcutsPane ? 'h-full pb-6' : 'pb-20',
-                view.isFocusedSetupGuidePane || view.isWidePluginsPane
-                  ? 'max-w-5xl'
-                  : 'max-w-[760px]'
+                'mx-auto flex w-full flex-col gap-6 px-6 pt-6 sm:px-8',
+                view.isFocusedShortcutsPane ? 'h-full pb-6' : 'pb-16',
+                view.isFocusedSetupGuidePane || view.isWidePluginsPane ? 'max-w-5xl' : 'max-w-4xl'
               )}
             >
               {navigation.visibleNavSections.length === 0 ? (

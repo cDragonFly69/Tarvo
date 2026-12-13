@@ -1,5 +1,5 @@
 import type { KeyboardEvent, RefObject } from 'react'
-import { useDeferredValue, useId, useMemo, useState } from 'react'
+import { useDeferredValue, useEffect, useId, useMemo, useState } from 'react'
 import { Server } from 'lucide-react'
 import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
 import type {
@@ -18,7 +18,6 @@ import {
 } from '../setup-guide/settings-setup-guide-progress'
 
 import { useTranslate } from '@/i18n/use-translate'
-import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-sidebar-appearance'
 import { useAppStore } from '@/store/index'
 import { BotAvatar } from '../../bots/BotAvatar'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -126,7 +125,7 @@ function SettingsSetupGuideNavRow({
 
 export function SettingsSidebar({
   activeSectionId,
-  settings,
+  settings: _settings,
   generalGroups,
   repoSections,
   searchCandidates,
@@ -201,16 +200,41 @@ export function SettingsSidebar({
     }
   }
   const setupGuideProgress = useSettingsSetupGuideProgress(true)
-  const leftSidebarStyle = useMemo(() => resolveLeftSidebarStyleVariables(settings), [settings])
   const setupActive = activeSectionId === 'setup-guide'
+  // Match T3 Code: pressing `/` outside inputs focuses the settings search input.
+  useEffect(() => {
+    const handleSlashFocus = (event: globalThis.KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.key !== '/' ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      ) {
+        return
+      }
+      const target = event.target
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      ) {
+        return
+      }
+      event.preventDefault()
+      searchInputRef?.current?.focus()
+    }
+    window.addEventListener('keydown', handleSlashFocus)
+    return () => window.removeEventListener('keydown', handleSlashFocus)
+  }, [searchInputRef])
   // Hiding the app-sidebar prompt must not remove Settings’ stable checklist entry.
   const showSetupGuideTopRow =
     setupGuideProgress.ready && setupGuideProgress.doneCount < setupGuideProgress.total
   const navItemClassName = (isActive: boolean): string =>
     cn(
-      'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm font-medium leading-5 outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-worktree-sidebar-ring/50',
+      'flex h-8 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm font-medium leading-5 outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/50',
       isActive
-        ? 'bg-primary/12 text-foreground'
+        ? 'bg-primary/14 text-foreground'
         : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
     )
   const installStatusLabel = (status: VisibleInstallStatus): string => {
@@ -228,10 +252,7 @@ export function SettingsSidebar({
     'ml-auto shrink-0 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-amber-700 dark:text-amber-300'
 
   return (
-    <aside
-      className="flex w-60 shrink-0 flex-col border-r border-border/70 bg-worktree-sidebar"
-      style={leftSidebarStyle}
-    >
+    <aside className="flex w-60 shrink-0 flex-col border-r border-border/70 bg-sidebar text-sidebar-foreground">
       <SettingsSearchField
         searchInputRef={searchInputRef}
         searchAutoFocus={searchAutoFocus}
@@ -260,7 +281,7 @@ export function SettingsSidebar({
       ) : null}
 
       {!isSearching && showSetupGuideTopRow ? (
-        <div className="border-b border-worktree-sidebar-divider px-3 py-3">
+        <div className="px-2 pb-1">
           <SettingsSetupGuideNavRow
             progress={setupGuideProgress}
             setupActive={setupActive}
@@ -271,7 +292,7 @@ export function SettingsSidebar({
 
       {/* Not rendered while searching so typing never re-renders every project row. */}
       {isSearching ? null : (
-        <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek px-2.5 py-2">
+        <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek px-2 py-1.5">
           <div className="space-y-4">
             {generalGroups.map((group, groupIndex) => (
               <div key={group.id} className="space-y-1">
