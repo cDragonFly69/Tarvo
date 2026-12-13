@@ -1,9 +1,13 @@
+pub mod admission_protocol;
 pub mod controlled_process;
+pub mod crash_attribution;
 pub mod daemon_health;
 pub mod daemon_lifecycle_protocol;
 pub mod daemon_session_snapshot;
 pub mod endpoint_ownership;
+pub mod host_terminal_ledger;
 pub mod output_sink;
+pub mod process_growth_breaker;
 pub mod process_scopes;
 pub mod process_table;
 pub mod process_tree;
@@ -11,6 +15,7 @@ pub mod producer_pause;
 pub mod protocol;
 pub mod pty_scrollback;
 pub mod pty_scrollback_protocol;
+pub mod spawn_admission;
 
 pub use controlled_process::{
     ControlledProcessRequest, ControlledProcessResult, ControlledProcessState, run_controlled_process,
@@ -63,6 +68,29 @@ pub use endpoint_ownership::{
     endpoint_is_proven_dead, get_daemon_socket_bind_path, parse_daemon_pid_file,
     probe_socket_connect, publish_daemon_endpoint, read_daemon_endpoint_ownership_state,
     read_daemon_socket_identity, salvage_pid_from_corrupt_daemon_record,
+};
+pub use admission_protocol::{
+    AdmissionRequest, AdmissionResponse, AdmissionService, serve_runtime_admission,
+};
+pub use crash_attribution::{
+    AutomaticWorkRunMarkerFile, AutomaticWorkRunState, BOOT_TIME_TOLERANCE_MS, BootIdentity,
+    GROUP_KILL_COALESCE_MS, MAX_SELF_TREE_KILLS_DETAIL_LENGTH, MAX_TRACKED_SELF_KILLS,
+    SELF_TREE_KILL_LOOKAHEAD_MS, SELF_TREE_KILL_LOOKBACK_MS, SelfInitiatedTreeKill,
+    SelfInitiatedTreeKillDetails, SelfInitiatedTreeKillLog, SelfInitiatedTreeKillScope,
+    TreeKillRecordMeta, automatic_work_marker_path_for, decide_startup_automatic_work_mode,
+    is_same_boot, parse_automatic_work_run_marker, read_boot_identity,
+    write_automatic_work_marker_atomic,
+};
+pub use host_terminal_ledger::{
+    DEFAULT_MAX_HOST_TERMINALS, HostTerminalLedger, HostTerminalLedgerEntry, HostTerminalShare,
+    MAX_ADMITS, MAX_OVERRIDE_TERMINALS, OtherDaemonsShare, STALE_AFTER_MS,
+    default_host_terminal_ledger_dir, parse_host_terminal_ledger_entry, resolve_max_host_terminals,
+    same_host_terminal_share,
+};
+pub use process_growth_breaker::{
+    MAX_REPORTED_TRIPS, ProcessGrowthLimits, ProcessGrowthSample, ProcessGrowthState,
+    ProcessGrowthTrip, ProcessGrowthVerdict, ProcessRow, RisingStreak, SessionRootSpec,
+    count_descendants_by_root, evaluate_process_growth, sample_os_process_growth,
 };
 pub use process_scopes::{
     LoginSessionWatchDecision, LoginSessionWatchEvent, LoginSessionWatchTiming,

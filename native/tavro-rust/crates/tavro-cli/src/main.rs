@@ -89,6 +89,8 @@ enum Command {
     RuntimePtyScrollback,
     /// Serve daemon endpoint ownership, health checks, process scopes, and checkpoint recovery over NDJSON stdio.
     RuntimeDaemonLifecycle,
+    /// Serve runtime spawn admission, host terminal ledger, process growth breaker, and crash attribution over NDJSON stdio.
+    RuntimeAdmission,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -231,6 +233,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "runtime.pty-scrollback",
                 "runtime.producer-pause",
                 "runtime.daemon-lifecycle",
+                "runtime.admission",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -403,6 +406,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::RuntimeDaemonLifecycle => {
             return Ok(tavro_runtime::serve_runtime_daemon_lifecycle(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::RuntimeAdmission => {
+            return Ok(tavro_runtime::serve_runtime_admission(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);
