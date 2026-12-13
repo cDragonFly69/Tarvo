@@ -129,3 +129,17 @@
 - **重构注意事项**：
   - 所有从 TS 迁入 Rust 的文本解析、路径解码、SQLite/JSONL 读取模块，**必须核对 JS 与 Rust 在空白字符、UTF-8/UTF-16 代理对、边界错误时的语义等价性**。
   - 严禁静默丢弃记录或静默回退到旧实现而不留诊断痕迹。
+
+### BUG-010：`resolveAuthorizedPath` 在 worktree 二次校验中把待检查路径本身作为授权根传入，导致符号链接逃逸被放行
+
+- **状态**：已修复
+- **分类**：Rust 迁移 / 路径安全与符号链接逃逸（Domain 5.3 / 5.2）
+- **现象**：调用 `listQuickOpenFiles` 或 `searchQuickOpenFilePaths` 访问工作区根目录下指向外部目录的符号链接 `escape-link` 时，未抛出 `PATH_ACCESS_DENIED_MESSAGE`，而是直接返回了外部目录中的文件列表。
+- **根因**：`src/main/ipc/filesystem/access/filesystem-auth.ts` 在 `rustAuth.resolveAuthorizedPath`（空 `registeredWorktreeRoots`）拒绝后，通过 `isRegisteredWorktreePath(resolvedTarget, store)` 判断待检查路径词法上属于已登记仓库根目录，随后错误地将 `registeredWorktreeRoots: [resolvedTarget]`（待检查路径本身）传回 `rustAuth.resolveAuthorizedPath`，使 Rust 侧 `path_safety.rs` 把 `escape-link` 解析后的外部目标当成合法工作区根目录放行。
+- **修复方案**：
+  - 在 `src/main/ipc/worktrees/removal/registered-worktree-roots-cache.ts` 新增 `getRegisteredWorktreeRoots(store)`，返回缓存中真实登记的仓库/worktree 根目录列表。
+  - 在 `src/main/ipc/filesystem/access/filesystem-auth.ts` 中改传 `registeredWorktreeRoots: getRegisteredWorktreeRoots(store)`，由 `path_safety.rs` 对解析后的真实路径执行祖先 containment 校验。
+- **回归测试**：`src/main/ipc/filesystem/search/filesystem-files-search-52.test.ts`、`src/main/ipc/filesystem/search/filesystem-search-file-paths.test.ts`、`src/main/ipc/filesystem/reads/filesystem-file-io-53.test.ts`、`src/main/ipc/filesystem/access/`
+- **重构注意事项**：
+  - **严禁把待校验的 `targetPath` / `resolvedTarget` 直接塞进白名单或 `registeredWorktreeRoots` 列表**；权限校验输入必须严格区分“已登记可信根集合”与“待审计目标路径”。
+  - 涉及跨目录符号链接的接口（文件列表、路径搜索、内容读取）在重构路径授权逻辑后，必须复测工作区内符号链接指向工作区外目标的拒绝用例。

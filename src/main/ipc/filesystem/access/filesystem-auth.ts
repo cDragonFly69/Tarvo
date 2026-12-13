@@ -6,7 +6,7 @@ import { isDescendantOrEqualExact } from '../../../filesystem/local-file-io/file
 import { createRustFileAuthClient } from './rust-file-auth-client'
 import {
   ensureAuthorizedRootsCache,
-  isPathAllowedByCanonicalRegisteredRoot,
+  getRegisteredWorktreeRoots,
   isRegisteredWorktreePath
 } from '../../worktrees/removal/registered-worktree-roots-cache'
 
@@ -84,14 +84,10 @@ export async function resolveAuthorizedPath(
     }
   }
 
-  let isWorktree =
-    isRegisteredWorktreePath(resolvedTarget, store) ||
-    (await isPathAllowedByCanonicalRegisteredRoot(resolvedTarget, undefined, store))
+  let isWorktree = isRegisteredWorktreePath(resolvedTarget, store)
   if (!isWorktree) {
     await ensureAuthorizedRootsCache(store)
-    isWorktree =
-      isRegisteredWorktreePath(resolvedTarget, store) ||
-      (await isPathAllowedByCanonicalRegisteredRoot(resolvedTarget, undefined, store))
+    isWorktree = isRegisteredWorktreePath(resolvedTarget, store)
   }
   if (!isWorktree) {
     throw new Error(PATH_ACCESS_DENIED_MESSAGE)
@@ -101,7 +97,7 @@ export async function resolveAuthorizedPath(
     targetPath: resolvedTarget,
     canonicalizableRoots,
     exactRoots: allowedRoots.exactRoots,
-    registeredWorktreeRoots: [resolvedTarget],
+    registeredWorktreeRoots: getRegisteredWorktreeRoots(store),
     preserveSymlink: options.preserveSymlink
   })
 }
