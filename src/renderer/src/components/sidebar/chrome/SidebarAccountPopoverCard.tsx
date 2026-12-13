@@ -64,7 +64,7 @@ function AccountQuotaBars({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const locale = useIntlLocale()
-  const groups = useMemo(() => buildQuotaCardGroups(rateLimits), [rateLimits])
+  const groups = useMemo(() => buildQuotaCardGroups(rateLimits, t), [rateLimits, t])
   const metrics = useMemo(() => groups.flatMap((g) => g.metrics).slice(0, 3), [groups])
   if (metrics.length === 0) {
     return null

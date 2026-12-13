@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import {
   CircleAlert,
-  GitBranch,
   Loader2,
   MessageCircleQuestion,
   PauseCircle,
@@ -20,27 +19,13 @@ import {
 } from './compact-agent-status-presentation'
 
 export function CompactAgentBranchSubtitle({
-  branch,
-  isChildWorktree = false
+  branch: _branch,
+  isChildWorktree: _isChildWorktree = false
 }: {
   branch: string
   isChildWorktree?: boolean
-}): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <span
-      data-compact-agent-branch=""
-      className="inline-flex min-w-0 items-center gap-1 font-mono text-[11px] leading-4 text-muted-foreground/75"
-    >
-      <GitBranch className="size-2.5 shrink-0 opacity-75" aria-hidden="true" />
-      <span className="truncate">{branch}</span>
-      {isChildWorktree ? (
-        <span className="shrink-0 font-sans text-[10px] text-muted-foreground/70">
-          · {t('sidebar.quickActions.childBranchTag', 'Child')}
-        </span>
-      ) : null}
-    </span>
-  )
+}): React.JSX.Element | null {
+  return null
 }
 
 /** Model avatar represents the agent/model only; execution and unread states live on the right. */
