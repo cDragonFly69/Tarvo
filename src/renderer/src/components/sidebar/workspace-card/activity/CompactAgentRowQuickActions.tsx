@@ -37,23 +37,23 @@ export function CompactAgentRowHoverSlot({
 }): React.JSX.Element {
   const [quickMenuOpen, setQuickMenuOpen] = useState(false)
   return (
-    <span className="relative inline-flex shrink-0 items-center justify-end">
+    <span className="inline-flex shrink-0 items-center justify-end">
       <span
         className={cn(
-          'transition-opacity duration-150',
+          'inline-flex items-center',
           quickMenuOpen
-            ? 'pointer-events-none opacity-0'
-            : 'can-hover:group-hover/compact-agent-row:pointer-events-none can-hover:group-hover/compact-agent-row:opacity-0'
+            ? 'hidden'
+            : 'can-hover:group-hover/compact-agent-row:hidden group-focus-within/compact-agent-row:hidden'
         )}
       >
         {restingSlot}
       </span>
       <span
         className={cn(
-          'absolute right-0 inline-flex items-center transition-opacity duration-150',
+          'items-center',
           quickMenuOpen
-            ? 'pointer-events-auto opacity-100'
-            : 'pointer-events-none opacity-0 can-hover:group-hover/compact-agent-row:pointer-events-auto can-hover:group-hover/compact-agent-row:opacity-100 group-focus-within/compact-agent-row:pointer-events-auto group-focus-within/compact-agent-row:opacity-100'
+            ? 'inline-flex'
+            : 'hidden can-hover:group-hover/compact-agent-row:inline-flex group-focus-within/compact-agent-row:inline-flex'
         )}
       >
         <CompactAgentRowQuickActions meta={meta} onMenuOpenChange={setQuickMenuOpen} />
