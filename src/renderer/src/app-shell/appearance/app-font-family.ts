@@ -1,11 +1,12 @@
-import { DEFAULT_APP_FONT_FAMILY } from '../../../../shared/app-lifecycle/appearance/app-font-family'
 import { fontFamilyListBuilder } from '../../../../shared/styles/font-family-list'
 
+// Match T3 Code's native system-first sans stack so macOS renders SF Pro + PingFang SC cleanly.
 const APP_FONT_FALLBACKS = [
-  DEFAULT_APP_FONT_FAMILY,
   '-apple-system',
   'BlinkMacSystemFont',
+  'Inter Variable',
   'Segoe UI',
+  'system-ui',
   'sans-serif'
 ] as const
 

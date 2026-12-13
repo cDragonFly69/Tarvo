@@ -1,6 +1,6 @@
 import type { KeyboardEvent, RefObject } from 'react'
 import { useDeferredValue, useId, useMemo, useState } from 'react'
-import { ArrowLeft, Server } from 'lucide-react'
+import { Server } from 'lucide-react'
 import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
 import type {
   SettingsNavIcon,
@@ -11,7 +11,6 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 import { cn } from '@/lib/class-names'
 import { RepoIconGlyph } from '../../repo/repo-icon'
 import { RepoForkIndicator } from '../../repo/repo-fork-indicator'
-import { Button } from '../../ui/button'
 import { SetupGuideProgressRing } from '../../setup-guide/SetupGuideProgressRing'
 import {
   useSettingsSetupGuideProgress,
@@ -133,7 +132,7 @@ export function SettingsSidebar({
   searchCandidates,
   searchInputRef,
   searchAutoFocus = false,
-  onBack,
+  onBack: _onBack,
   onSelectSection,
   onOpenSearchResult
 }: SettingsSidebarProps): React.JSX.Element {
@@ -209,10 +208,10 @@ export function SettingsSidebar({
     setupGuideProgress.ready && setupGuideProgress.doneCount < setupGuideProgress.total
   const navItemClassName = (isActive: boolean): string =>
     cn(
-      'flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[13px] outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-worktree-sidebar-ring/50',
+      'flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] font-medium leading-5 outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-worktree-sidebar-ring/50',
       isActive
-        ? 'bg-worktree-sidebar-accent font-medium text-worktree-sidebar-accent-foreground ring-1 ring-worktree-sidebar-ring/25'
-        : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-accent/60 hover:text-worktree-sidebar-foreground'
+        ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
+        : 'text-worktree-sidebar-foreground/70 hover:bg-worktree-sidebar-foreground/6 hover:text-worktree-sidebar-foreground'
     )
   const installStatusLabel = (status: VisibleInstallStatus): string => {
     switch (status) {
@@ -230,22 +229,9 @@ export function SettingsSidebar({
 
   return (
     <aside
-      className="flex w-[280px] shrink-0 flex-col border-r border-worktree-sidebar-border bg-worktree-sidebar"
+      className="flex w-60 shrink-0 flex-col border-r border-border/70 bg-worktree-sidebar"
       style={leftSidebarStyle}
     >
-      {/* Same 48px height as SettingsHeader so both bottom borders meet in one line. */}
-      <div className="box-border flex h-12 shrink-0 items-center border-b border-worktree-sidebar-divider px-3">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onBack}
-          className="w-full justify-start gap-2 text-[13px] text-muted-foreground"
-        >
-          <ArrowLeft className="size-4" />
-          {t('auto.components.settings.SettingsSidebar.60f8a673a7', 'Back to app')}
-        </Button>
-      </div>
-
       <SettingsSearchField
         searchInputRef={searchInputRef}
         searchAutoFocus={searchAutoFocus}
@@ -285,14 +271,16 @@ export function SettingsSidebar({
 
       {/* Not rendered while searching so typing never re-renders every project row. */}
       {isSearching ? null : (
-        <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek px-3 py-4">
-          <div className="space-y-5">
-            {generalGroups.map((group) => (
-              <div key={group.id} className="space-y-2">
-                <p className="px-3 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                  {group.title}
-                </p>
-                <div className="space-y-1">
+        <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek px-2.5 py-2">
+          <div className="space-y-4">
+            {generalGroups.map((group, groupIndex) => (
+              <div key={group.id} className="space-y-1">
+                {groupIndex > 0 ? (
+                  <p className="px-2.5 pb-0.5 text-xs font-medium text-muted-foreground/75">
+                    {group.title}
+                  </p>
+                ) : null}
+                <div className="space-y-0.5">
                   {group.sections
                     .filter((section) => section.id !== 'setup-guide')
                     .map((section) => {
@@ -335,13 +323,13 @@ export function SettingsSidebar({
               </div>
             ))}
 
-            <div className="space-y-2">
-              <p className="px-3 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+            <div className="space-y-1">
+              <p className="px-2.5 pb-0.5 text-xs font-medium text-muted-foreground/75">
                 {t('auto.components.settings.SettingsSidebar.5c9669ff9c', 'Projects')}
               </p>
 
               {repoSections.length > 0 ? (
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                   {repoSections.map((section) => {
                     const isActive = activeSectionId === section.id
 

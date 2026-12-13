@@ -43,7 +43,7 @@ export function SettingsGroup({
       ref={bodyRef}
       data-settings-group-body=""
       // SettingsNavigationRow sets data-settings-row-hover; its hover fill replaces the rules above and below it.
-      className="-mt-px [&_[data-settings-row]:not([data-settings-group-body]_[data-settings-row]_*)]:border-t [&_[data-settings-row]:not([data-settings-group-body]_[data-settings-row]_*)]:border-t-border [&_[data-settings-row-hover]:hover]:border-t-transparent! [&_[data-settings-row-hover]:hover+[data-settings-row]]:border-t-transparent!"
+      className="-mt-px [&_[data-settings-row]:not([data-settings-group-body]_[data-settings-row]_*)]:border-t [&_[data-settings-row]:not([data-settings-group-body]_[data-settings-row]_*)]:border-t-border/50 [&_[data-settings-row-hover]:hover]:border-t-transparent! [&_[data-settings-row-hover]:hover+[data-settings-row]]:border-t-transparent!"
     >
       {children}
     </div>
@@ -54,7 +54,7 @@ export function SettingsGroup({
       data-settings-group-card=""
       className={cn(
         // Search can filter out every row; hide the empty card but keep the header and its action.
-        'overflow-hidden rounded-xl border border-border bg-card/50 shadow-xs has-[>[data-settings-group-body]:empty]:hidden',
+        'overflow-hidden rounded-xl border border-border/60 bg-card/40 shadow-xs/5 has-[>[data-settings-group-body]:empty]:hidden',
         SETTINGS_GROUP_INSET_CLASS,
         bodyClassName
       )}
@@ -99,7 +99,10 @@ export function SettingsGroupHeader({
       onClick={onClick}
     >
       <div className={cn('min-w-0 space-y-1', wrapAction && 'min-w-[min(15rem,100%)] flex-1')}>
-        <h3 data-settings-group-heading="" className="text-base font-semibold leading-tight">
+        <h3
+          data-settings-group-heading=""
+          className="text-[15px] font-semibold leading-tight tracking-tight"
+        >
           {title}
         </h3>
         {description ? (

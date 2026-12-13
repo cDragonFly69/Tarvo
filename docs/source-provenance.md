@@ -2157,3 +2157,10 @@ Code 自动释放审计读取本机固定 code-server 4.146.0／VS Code 1.146.0 
 ### 2026-12-08 知识读取快照与兼容验证
 
 生产修复复用 `native/tavro-rust/crates/tavro-knowledge/src/store.rs` 的搜索读事务与显式回滚，不新增存储或依赖。验证延续本仓库 RUST-02 的知识对照脚本和真实 SQLite authorizer 用法；旧生产基线固定为 Git `972794430564d141f0a714001d9f06db35613d0b`，12 份实际打包源码与 SHA-256 随[报告](reports/2026-12-08-knowledge-snapshot-compatibility.md)保存。沿用 crate 的 Apache-2.0 许可证和既有 NOTICE，没有导入新的外部项目、凭据、用户数据或数据库。
+
+### 2026-12-13 复用 T3 Code 设置弹窗外壳与全局字体栈
+
+从 GitHub 拉取最新 `pingdotgg/t3code@6d4264cdb8f3f19e0e4ca8f1b53cfffc1d3fb53e`（MIT 许可证，Copyright 2026 T3 Tools Inc.，许可证保留在 [LICENSE](../resources/licenses/t3-code/LICENSE)），参考并移植以下样式与交互布局至 Tavro：
+
+- `apps/web/src/index.css`（`--font-sans`、`--font-mono`）：将 Tavro 全局默认字体栈与字距（[main.css](../src/renderer/src/assets/main.css)、[app-font-family.ts](../src/renderer/src/app-shell/appearance/app-font-family.ts)）对齐为系统优先的无衬线栈 `-apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI', system-ui, sans-serif` 与 `letter-spacing: normal`。
+- `apps/web/src/components/AppRouteModal.tsx`、`apps/web/src/routes/_chat.settings.tsx`、`SettingsSidebarNav.tsx`、`SettingsGroup.tsx`、`settingsLayout.tsx`：将 Tavro 设置页外壳重构为居中浮层弹窗（模糊背景遮罩、点击外部关闭、保持底层工作区不卸载）、`w-60` 紧凑侧边栏（顶部内嵌搜索框与快捷键提示、去大写追踪分组标题）、面包屑顶栏及轻量圆角分组卡片。交付记录见[报告](reports/2026-12-13-t3code-settings-modal-and-typography.md)。

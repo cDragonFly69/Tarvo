@@ -70,7 +70,7 @@ export function SettingsSection({
       id={id}
       data-settings-section={id}
       className={cn(
-        'scroll-mt-8 space-y-6',
+        'scroll-mt-8 space-y-5',
         fullWidthDescriptionOnNarrow && '@container/settings-section',
         className
       )}
@@ -78,7 +78,7 @@ export function SettingsSection({
       <div
         hidden={hideHeader}
         className={cn(
-          'flex items-start justify-between gap-4 border-b border-border/60 pb-5',
+          'flex items-start justify-between gap-4 pb-1',
           fullWidthDescriptionOnNarrow &&
             '@max-lg/settings-section:grid @max-lg/settings-section:grid-cols-[minmax(0,1fr)_auto] @max-lg/settings-section:gap-2 @max-xs/settings-section:gap-x-1'
         )}
@@ -87,15 +87,15 @@ export function SettingsSection({
           className={cn(
             'min-w-0 flex-1',
             fullWidthDescriptionOnNarrow
-              ? '@max-lg/settings-section:contents @lg/settings-section:space-y-2'
-              : 'space-y-2'
+              ? '@max-lg/settings-section:contents @lg/settings-section:space-y-1'
+              : 'space-y-1'
           )}
         >
           <h2
             className={cn(
-              'flex flex-wrap items-center gap-2 text-2xl font-semibold leading-tight text-foreground',
+              'flex flex-wrap items-center gap-2 text-lg font-semibold leading-tight tracking-tight text-foreground',
               fullWidthDescriptionOnNarrow &&
-                '@max-lg/settings-section:text-xl @max-xs/settings-section:text-settings-heading @max-[14rem]/settings-section:text-sm wrap-anywhere'
+                '@max-lg/settings-section:text-base @max-xs/settings-section:text-settings-heading @max-[14rem]/settings-section:text-sm wrap-anywhere'
             )}
             onClick={onTitleClick}
           >
@@ -107,7 +107,7 @@ export function SettingsSection({
           </h2>
           <p
             className={cn(
-              'max-w-3xl text-sm leading-6 text-muted-foreground',
+              'max-w-2xl text-xs leading-relaxed text-muted-foreground',
               fullWidthDescriptionOnNarrow &&
                 '@max-lg/settings-section:col-span-2 @max-lg/settings-section:row-start-2 @max-xs/settings-section:truncate @max-xs/settings-section:text-settings-detail'
             )}

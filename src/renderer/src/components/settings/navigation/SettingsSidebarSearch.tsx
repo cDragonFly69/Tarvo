@@ -39,9 +39,9 @@ export function SettingsSearchField({
   const searchShortcutCombos = useShortcutKeyComboDetails('settings.search')
 
   return (
-    <div className="border-b border-worktree-sidebar-divider px-3 py-3">
+    <div className="px-2.5 pt-2.5 pb-1.5">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground/80" />
         <Input
           ref={searchInputRef}
           autoFocus={searchAutoFocus}
@@ -55,7 +55,7 @@ export function SettingsSearchField({
           aria-expanded={expanded}
           aria-controls={expanded ? listboxId : undefined}
           aria-activedescendant={activeOptionId}
-          className="bg-background/60 pl-9 pr-14 text-[13px]"
+          className="h-8 rounded-md border-transparent bg-transparent pl-8 pr-11 text-[13px] shadow-none hover:bg-worktree-sidebar-foreground/6 focus-visible:border-border/70 focus-visible:bg-background/70"
         />
         {query === '' ? (
           <span className="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 items-center">
