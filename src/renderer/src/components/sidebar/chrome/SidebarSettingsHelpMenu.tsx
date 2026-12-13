@@ -1,5 +1,6 @@
 import React from 'react'
 import {
+  BarChart3,
   BookOpen,
   CalendarClock,
   CircleHelp,
@@ -17,6 +18,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -24,7 +28,8 @@ import { useShortcutKeyDetails } from '@/lib/keyboard/useShortcutLabel'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { useTranslate } from '@/i18n/use-translate'
 import { useTavroToolDestinations } from '@/components/tavro-tools/TavroToolsNavigation'
-import { HelpMenu } from './HelpMenu'
+import { openT3UsageModal } from '@/components/stats/t3-code/T3UsageModal'
+import { useHelpMenuController } from './help-menu-controller'
 
 export function SettingsTooltipLabel(): React.JSX.Element {
   const t = useTranslate()
@@ -54,6 +59,7 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
   const openMobilePage = useAppStore((s) => s.openMobilePage)
   const openTaskPage = useAppStore((s) => s.openTaskPage)
   const toolDestinations = useTavroToolDestinations()
+  const helpController = useHelpMenuController()
 
   return (
     <div className="flex items-center gap-1">
@@ -124,7 +130,18 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
             <Smartphone className="size-4" />
             <span>{t('auto.components.sidebar.SidebarNav.1b5c41caee', 'Tavro Mobile')}</span>
           </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => openT3UsageModal('cost')}>
+            <BarChart3 className="size-4" />
+            <span>{t('t3Usage.openOverview', 'Usage overview')}</span>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <CircleHelp className="size-4" />
+              <span>{t('auto.components.sidebar.SidebarSettingsHelpMenu.2991a0106c', 'Help')}</span>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="w-52">{helpController.items}</DropdownMenuSubContent>
+          </DropdownMenuSub>
           <DropdownMenuItem onSelect={openSettingsPage}>
             <Settings className="size-4" />
             <span>
@@ -133,21 +150,6 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <HelpMenu
-        side="top"
-        align="start"
-        trigger={
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            type="button"
-            aria-label={t('auto.components.sidebar.SidebarSettingsHelpMenu.2991a0106c', 'Help')}
-            className="text-muted-foreground"
-          >
-            <CircleHelp className="size-4" />
-          </Button>
-        }
-      />
     </div>
   )
 }

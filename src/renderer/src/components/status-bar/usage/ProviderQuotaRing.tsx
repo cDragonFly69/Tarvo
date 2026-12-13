@@ -249,16 +249,19 @@ export function ProviderQuotaRing({
   isFailed?: boolean
   isFetching?: boolean
   size?: number
+  /** Multiplier for ring stroke thickness (default 1); >1 makes compact rings bolder. */
+  strokeScale?: number
   className?: string
 }): React.JSX.Element {
   const viewBox = 120
   const center = viewBox / 2
   const hasInner = !isFailed && innerUsedPercent !== null
-  const outerRadius = 51
-  const outerStroke = 9.6
-  const innerRadius = 37.5
-  const innerStroke = 8.4
-  const iconSize = size >= 36 ? 15 : Math.round(size * (hasInner ? 0.38 : 0.45))
+  const scale = strokeScale ?? 1
+  const outerStroke = 9.6 * scale
+  const innerStroke = 8.4 * scale
+  const outerRadius = scale > 1 ? 50 : 51
+  const innerRadius = scale > 1 ? 35 : 37.5
+  const iconSize = size >= 36 ? 15 : Math.round(size * (hasInner ? 0.36 : 0.44))
 
   const outerRemainingTarget =
     hasReading && !isFailed && outerUsedPercent !== null

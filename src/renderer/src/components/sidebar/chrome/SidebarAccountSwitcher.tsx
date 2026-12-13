@@ -35,6 +35,12 @@ import {
 } from '@/components/status-bar/usage/use-active-session-quota-accounts'
 import { AccountAvatar, SidebarAccountPopoverCard } from './SidebarAccountPopoverCard'
 
+function formatSidebarAccountDisplayName(label: string): string {
+  const trimmed = label.trim()
+  const atIndex = trimmed.indexOf('@')
+  return atIndex > 0 ? trimmed.slice(0, atIndex) : trimmed
+}
+
 /**
  * Antigravity-inspired bottom-left Switch Account row + popover with live per-account quota bars.
  */
@@ -227,23 +233,27 @@ export function SidebarAccountSwitcher(): React.JSX.Element | null {
       .finally(() => setSwitchingProvider(null))
   }
 
+  const fullAccountLabel = currentAccount.label || getProviderDisplayName(activeProvider)
+  const displayAccountLabel = formatSidebarAccountDisplayName(fullAccountLabel)
+
   return (
-    <div className="border-t border-worktree-sidebar-border px-2 py-1.5">
+    <div className="px-2.5 pt-2 pb-1">
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
           <button
             type="button"
             data-sidebar-account-switcher=""
+            title={fullAccountLabel}
             className={cn(
-              'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
+              'flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
               open && 'bg-worktree-sidebar-accent'
             )}
           >
             <AccountAvatar entry={currentAccount} size="sm" />
             <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-worktree-sidebar-foreground">
-              {currentAccount.label || getProviderDisplayName(activeProvider)}
+              {displayAccountLabel}
             </span>
-            <span className="flex shrink-0 items-center gap-1">
+            <span className="flex shrink-0 items-center gap-1.5">
               {providers.slice(0, 2).map((provider) => {
                 const pair = selectProviderQuotaRingPair(provider)
                 const failed = isProviderQuotaFetchFailed(provider)
@@ -255,12 +265,13 @@ export function SidebarAccountSwitcher(): React.JSX.Element | null {
                     innerUsedPercent={pair.innerUsedPercent}
                     hasReading={pair.hasReading}
                     isFailed={failed}
-                    size={20}
+                    size={26}
+                    strokeScale={1.25}
                   />
                 )
               })}
             </span>
-            <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+            <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground/80" aria-hidden />
           </button>
         </PopoverTrigger>
         <PopoverContent

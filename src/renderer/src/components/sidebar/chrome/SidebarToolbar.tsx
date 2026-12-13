@@ -1,5 +1,4 @@
 import React from 'react'
-import { BarChart3 } from 'lucide-react'
 import { WorkspaceBoardIcon } from '@/components/icons/WorkspaceBoardIcon'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -8,7 +7,6 @@ import { ScrollToCurrentWorkspaceToolbarButton } from '../worktree-list/navigati
 import { SidebarSettingsHelpMenu } from './SidebarSettingsHelpMenu'
 import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
 import { selectAppRailVisible } from '@/components/app-rail/app-rail-layout'
-import { openT3UsageModal } from '@/components/stats/t3-code/T3UsageModal'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { WorkspaceBoardMovedHint } from './WorkspaceBoardMovedHint'
@@ -64,35 +62,14 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
   }
 
   return (
-    <div className="mt-auto shrink-0">
+    <div className="mt-auto shrink-0 border-t border-worktree-sidebar-border/80">
       <SidebarAccountSwitcher />
-      <div className="flex items-center justify-between border-t border-worktree-sidebar-border px-2 py-1.5">
+      <div className="flex items-center justify-between px-2.5 pt-0.5 pb-2">
         <div className="flex min-w-0 items-center gap-1">
           {appRailVisible ? null : <SidebarSettingsHelpMenu />}
         </div>
         <div className="flex items-center gap-1">
           <ScrollToCurrentWorkspaceToolbarButton />
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                type="button"
-                data-usage-overview-trigger=""
-                aria-label={t('t3Usage.openOverview', 'Open usage overview')}
-                onClick={() => openT3UsageModal('cost')}
-                className="text-muted-foreground"
-              >
-                <BarChart3 className="size-4" aria-hidden />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={4}>
-              {t(
-                't3Usage.openOverviewTooltip',
-                'Usage analytics, cost breakdown, and quota limits'
-              )}
-            </TooltipContent>
-          </Tooltip>
           <Tooltip
             open={boardLabelOpen && !boardLabelSuppressed}
             onOpenChange={(open) =>
