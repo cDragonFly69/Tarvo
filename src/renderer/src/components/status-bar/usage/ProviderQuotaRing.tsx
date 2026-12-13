@@ -240,6 +240,7 @@ export function ProviderQuotaRing({
   isFailed = false,
   isFetching = false,
   size = 36,
+  strokeScale = 1,
   className
 }: {
   provider: ProviderRateLimits['provider']
