@@ -25191,6 +25191,9 @@
     },
     "nav": {
       "newSession": "新建会话"
+    },
+    "toolbar": {
+      "toolsMenu": "工具与页面"
     }
   },
   "editor": {

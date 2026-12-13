@@ -9,8 +9,9 @@ export const WORKSPACE_LIST_REGION_ID = 'workspace-list-region'
 
 type AppRailSettingsState = { settings: Pick<GlobalSettings, 'experimentalAppRail'> | null }
 
-export function selectAppRailVisible(state: AppRailSettingsState): boolean {
-  return state.settings?.experimentalAppRail === true
+export function selectAppRailVisible(_state: AppRailSettingsState): boolean {
+  // Single-column left sidebar: rail destinations live under the bottom Settings & Tools menu.
+  return false
 }
 
 export function selectAppRailWidth(state: AppRailSettingsState): number {

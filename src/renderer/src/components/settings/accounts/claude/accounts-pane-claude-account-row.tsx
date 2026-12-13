@@ -1,4 +1,4 @@
-import { Check, Loader2, RefreshCw, Trash2 } from 'lucide-react'
+import { Loader2, RefreshCw, Trash2 } from 'lucide-react'
 import type { ClaudeRateLimitAccountsState } from '../../../../../../shared/agent-accounts/managed-account-types'
 import { getManagedAccountPrimaryLabel } from '../../../../../../shared/agent-accounts/managed-account-display-names'
 import { translate } from '@/i18n/i18n'
@@ -79,10 +79,10 @@ export function renderClaudeAccountRow(
   return (
     <div
       key={account.id}
-      className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors ${
+      className={`flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
         isActive
-          ? 'border-blue-500/25 bg-blue-500/[0.08] dark:border-blue-400/20 dark:bg-[#1d2436]/90'
-          : 'border-border/60 bg-muted/25 hover:border-border hover:bg-accent/45'
+          ? 'border-foreground/20 bg-accent/15'
+          : 'border-border/70 hover:border-border hover:bg-accent/8'
       }`}
     >
       <div className="flex w-full items-center justify-between gap-3 max-md:flex-col max-md:items-start">
@@ -100,57 +100,42 @@ export function renderClaudeAccountRow(
             )
           }}
           disabled={isBusy || account.needsSignIn}
-          className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
+          className="flex min-w-0 flex-1 flex-col gap-0.5 text-left disabled:cursor-default"
         >
-          <span
-            aria-hidden="true"
-            className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 text-xs font-semibold text-white"
-          >
-            {accountLabel.trim().slice(0, 1).toUpperCase() || 'C'}
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-sm font-semibold tracking-tight">{accountLabel}</span>
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-sm font-medium">{accountLabel}</span>
+            <Badge
+              variant="outline"
+              className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/70"
+            >
+              {getClaudeAccountRuntimeLabel(account, accountRuntime.label)}
+            </Badge>
+            {isActive ? (
               <Badge
                 variant="outline"
-                className="h-4 shrink-0 rounded-full px-1.5 text-[10px] font-medium leading-none text-foreground/70"
+                className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/80"
               >
-                {getClaudeAccountRuntimeLabel(account, accountRuntime.label)}
+                {t('auto.components.settings.AccountsPane.e74831fb6b', 'Active')}
               </Badge>
-              {isActive ? (
-                <Badge
-                  variant="outline"
-                  className="h-5 shrink-0 rounded-full border-transparent bg-emerald-500/15 px-2 text-[11px] font-medium leading-none text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
-                >
-                  {t('auto.components.settings.AccountsPane.e74831fb6b', 'Active')}
-                </Badge>
-              ) : null}
-            </div>
-            <span className="truncate text-[11px] text-muted-foreground">
-              {joinAccountDetails(
-                account.needsSignIn
-                  ? [
-                      namedEmail,
-                      t('accounts.claude.signInRequired', 'Sign in again to use this account')
-                    ]
-                  : [
-                      account.organizationName,
-                      plan,
-                      namedEmail,
-                      formatAccountTimestamp(account.lastAuthenticatedAt, intlLocale)
-                    ]
-              )}
-            </span>
+            ) : null}
+          </div>
+          <span className="truncate text-[11px] text-muted-foreground">
+            {joinAccountDetails(
+              account.needsSignIn
+                ? [
+                    namedEmail,
+                    t('accounts.claude.signInRequired', 'Sign in again to use this account')
+                  ]
+                : [
+                    account.organizationName,
+                    plan,
+                    namedEmail,
+                    formatAccountTimestamp(account.lastAuthenticatedAt, intlLocale)
+                  ]
+            )}
           </span>
         </button>
-        <div className="flex shrink-0 items-center justify-end gap-1.5 max-md:w-full max-md:flex-wrap">
-          {isActive ? (
-            <Check
-              aria-hidden="true"
-              className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-              strokeWidth={2.25}
-            />
-          ) : null}
+        <div className="flex shrink-0 items-center justify-end gap-1 max-md:w-full max-md:flex-wrap">
           <AccountRenameButton
             t={t}
             disabled={claudeAction === `remove:${account.id}`}

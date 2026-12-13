@@ -992,6 +992,9 @@
     },
     "nav": {
       "newSession": "New session"
+    },
+    "toolbar": {
+      "toolsMenu": "Tools & pages"
     }
   },
   "app": {

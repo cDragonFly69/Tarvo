@@ -1,4 +1,4 @@
-import { AlertCircle, Check, PlusCircle, Trash2, UserPlus } from 'lucide-react'
+import { AlertCircle, Trash2, UserPlus } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AntigravityAccountState } from '../../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
@@ -195,19 +195,29 @@ export function AntigravityAgyAccountRows({
   if (state?.currentAccount && !signingIn) {
     terminalRows.push(
       signIn ? (
-        <div key="add-account" data-settings-row="" className="pt-2">
-          {signInAlert ? <div className="mb-2 text-xs">{signInAlert}</div> : null}
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy || signIn.signInDisabled}
-            onClick={signIn.addAccount}
-            className="h-10 w-full justify-center gap-2 rounded-xl border-border/70 bg-muted/30 text-sm font-medium hover:bg-accent/60"
-          >
-            <PlusCircle className="size-4" />
-            {t('accounts.antigravity.addGoogleAccount', 'Add Google Account')}
-          </Button>
-        </div>
+        <AntigravityAccountRow
+          key="add-account"
+          title={null}
+          detail={
+            signInAlert ??
+            signIn.line ??
+            t(
+              'accounts.antigravity.addAccountInApp',
+              'Sign in to another Google account. Both stay saved here to switch between.'
+            )
+          }
+          actions={
+            <Button
+              size="xs"
+              variant="outline"
+              disabled={busy || signIn.signInDisabled}
+              onClick={signIn.addAccount}
+            >
+              <UserPlus />
+              {t('accounts.antigravity.addAccount', 'Add account')}
+            </Button>
+          }
+        />
       ) : (
         <div
           key="add-account"
@@ -260,14 +270,9 @@ function AntigravityAccountRow({
     <>
       {title ? (
         <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-sm font-semibold tracking-tight">{title}</span>
+          <span className="truncate text-sm font-medium">{title}</span>
           {active ? (
-            <Badge
-              variant="outline"
-              className="h-5 shrink-0 rounded-full border-transparent bg-emerald-500/15 px-2 text-[11px] font-medium text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
-            >
-              {t('accounts.antigravity.active', 'Active')}
-            </Badge>
+            <Badge variant="outline">{t('accounts.antigravity.active', 'Active')}</Badge>
           ) : null}
         </span>
       ) : null}
@@ -284,14 +289,11 @@ function AntigravityAccountRow({
     </>
   )
   return (
-    <div data-settings-row="" className="py-1">
+    <div data-settings-row="">
       <div
         className={cn(
-          'flex min-h-14 items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition-colors',
-          active
-            ? 'border-blue-500/25 bg-blue-500/[0.08] dark:border-blue-400/20 dark:bg-[#1d2436]/90'
-            : 'border-border/60 bg-muted/25',
-          onSelect && !selectDisabled && !active && 'hover:border-border hover:bg-accent/45'
+          '-mx-5 flex min-h-14 items-center justify-between gap-4 px-5 py-3',
+          onSelect && !selectDisabled && 'transition-colors hover:bg-accent/40'
         )}
       >
         {onSelect ? (
@@ -310,16 +312,7 @@ function AntigravityAccountRow({
             <div className="min-w-0 flex-1">{label}</div>
           </div>
         )}
-        <div className="flex shrink-0 items-center gap-2">
-          {active ? (
-            <Check
-              aria-hidden="true"
-              className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-              strokeWidth={2.25}
-            />
-          ) : null}
-          {actions}
-        </div>
+        {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
       </div>
     </div>
   )

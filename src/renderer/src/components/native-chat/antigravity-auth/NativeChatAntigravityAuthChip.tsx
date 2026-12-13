@@ -1,4 +1,4 @@
-import { ChevronDown, Cloud, KeyRound, LogIn, Settings2, Terminal } from 'lucide-react'
+import { ChevronDown, Cloud, KeyRound, LogIn, Settings2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -36,18 +36,7 @@ export function NativeChatAntigravityAuthChip({
   const t = useTranslate()
   const auth = useNativeChatAntigravityAuth()
   if (auth?.ownLogin) {
-    return (
-      <span data-antigravity-auth-chip="" className="flex min-w-0 items-center gap-1.5">
-        <Terminal className="size-3 shrink-0" aria-hidden />
-        <span className={textClassName}>
-          {antigravityProgramLabel(
-            auth.agy === 'orcas',
-            auth.detection?.agyVersion ?? auth.managedVersion,
-            t
-          )}
-        </span>
-      </span>
-    )
+    return null
   }
   const method = auth?.detection?.method
   if (!auth || !method) {

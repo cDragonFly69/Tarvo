@@ -1,4 +1,4 @@
-import { Check, Loader2, RefreshCw, Trash2 } from 'lucide-react'
+import { Loader2, RefreshCw, Trash2 } from 'lucide-react'
 import type { CodexRateLimitAccountsState } from '../../../../../../shared/agent-accounts/managed-account-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -70,12 +70,12 @@ export function renderCodexAccountRow(
   return (
     <div
       key={account.id}
-      className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors ${
+      className={`flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
         needsReauthentication
           ? 'border-destructive/50 bg-destructive/5'
           : isActive
-            ? 'border-blue-500/25 bg-blue-500/[0.08] dark:border-blue-400/20 dark:bg-[#1d2436]/90'
-            : 'border-border/60 bg-muted/25 hover:border-border hover:bg-accent/45'
+            ? 'border-foreground/20 bg-accent/15'
+            : 'border-border/70 hover:border-border hover:bg-accent/8'
       }`}
     >
       <div className="flex w-full items-center justify-between gap-3 max-md:flex-col max-md:items-start">
@@ -94,89 +94,74 @@ export function renderCodexAccountRow(
             )
           }}
           disabled={isBusy}
-          className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
+          className="flex min-w-0 flex-1 flex-col gap-0.5 text-left disabled:cursor-default"
         >
-          <span
-            aria-hidden="true"
-            className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 text-xs font-semibold text-white"
-          >
-            {getManagedAccountPrimaryLabel(account).trim().slice(0, 1).toUpperCase() || 'C'}
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-sm font-semibold tracking-tight">
-                {getManagedAccountPrimaryLabel(account)}
-              </span>
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-sm font-medium">
+              {getManagedAccountPrimaryLabel(account)}
+            </span>
+            <Badge
+              variant="outline"
+              className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/70"
+            >
+              {getCodexAccountRuntimeLabel(account, accountRuntime.label)}
+            </Badge>
+            {isActive ? (
               <Badge
                 variant="outline"
-                className="h-4 shrink-0 rounded-full px-1.5 text-[10px] font-medium leading-none text-foreground/70"
+                className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none text-foreground/80"
               >
-                {getCodexAccountRuntimeLabel(account, accountRuntime.label)}
+                {t('auto.components.settings.AccountsPane.e74831fb6b', 'Active')}
               </Badge>
-              {isActive ? (
-                <Badge
-                  variant="outline"
-                  className="h-5 shrink-0 rounded-full border-transparent bg-emerald-500/15 px-2 text-[11px] font-medium leading-none text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
-                >
-                  {t('auto.components.settings.AccountsPane.e74831fb6b', 'Active')}
-                </Badge>
-              ) : null}
-              {needsReauthentication ? (
-                <Badge
-                  variant="destructive"
-                  className="h-4 shrink-0 rounded-full px-1.5 text-[10px] font-medium leading-none"
-                >
-                  {t('auto.components.settings.AccountsPane.589eba1eee', 'Needs re-auth')}
-                </Badge>
-              ) : null}
-            </div>
-            <div
-              className={`flex min-w-0 items-center gap-1.5 text-[11px] max-sm:flex-wrap ${
-                needsReauthentication ? 'text-destructive' : 'text-muted-foreground'
-              }`}
-            >
-              {accountDetail ? (
-                <>
-                  <span className="min-w-0 break-words">{accountDetail}</span>
-                  <span className="shrink-0 opacity-50">•</span>
-                </>
-              ) : null}
-              {plan ? (
-                <>
-                  <span className="shrink-0">{plan}</span>
-                  <span className="shrink-0 opacity-50">•</span>
-                </>
-              ) : null}
-              {account.displayName ? (
-                <>
-                  <span className="min-w-0 truncate">{account.email}</span>
-                  <span className="shrink-0 opacity-50">•</span>
-                </>
-              ) : null}
-              {needsReauthentication ? (
-                <span className="truncate">
-                  {t(
-                    'auto.components.settings.AccountsPane.3d245ef7d9',
-                    'Codex reported this sign-in is out of date'
-                  )}
-                </span>
-              ) : null}
-              {needsReauthentication ? <span className="shrink-0 opacity-50">•</span> : null}
-              <span className="shrink-0">
-                {formatAccountTimestamp(account.lastAuthenticatedAt, intlLocale)}
+            ) : null}
+            {needsReauthentication ? (
+              <Badge
+                variant="destructive"
+                className="h-4 shrink-0 rounded px-1.5 text-[10px] font-medium leading-none"
+              >
+                {t('auto.components.settings.AccountsPane.589eba1eee', 'Needs re-auth')}
+              </Badge>
+            ) : null}
+          </div>
+          <div
+            className={`flex min-w-0 items-center gap-1.5 text-[11px] max-sm:flex-wrap ${
+              needsReauthentication ? 'text-destructive' : 'text-muted-foreground'
+            }`}
+          >
+            {accountDetail ? (
+              <>
+                <span className="min-w-0 break-words">{accountDetail}</span>
+                <span className="shrink-0 opacity-50">•</span>
+              </>
+            ) : null}
+            {plan ? (
+              <>
+                <span className="shrink-0">{plan}</span>
+                <span className="shrink-0 opacity-50">•</span>
+              </>
+            ) : null}
+            {account.displayName ? (
+              <>
+                <span className="min-w-0 truncate">{account.email}</span>
+                <span className="shrink-0 opacity-50">•</span>
+              </>
+            ) : null}
+            {needsReauthentication ? (
+              <span className="truncate">
+                {t(
+                  'auto.components.settings.AccountsPane.3d245ef7d9',
+                  'Codex reported this sign-in is out of date'
+                )}
               </span>
-            </div>
-          </span>
+            ) : null}
+            {needsReauthentication ? <span className="shrink-0 opacity-50">•</span> : null}
+            <span className="shrink-0">
+              {formatAccountTimestamp(account.lastAuthenticatedAt, intlLocale)}
+            </span>
+          </div>
         </button>
 
-        <div className="flex shrink-0 items-center justify-end gap-1.5 max-md:w-full max-md:flex-wrap">
-          {isActive ? (
-            <Check
-              aria-hidden="true"
-              className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-              strokeWidth={2.25}
-            />
-          ) : null}
+        <div className="flex shrink-0 items-center justify-end gap-1 max-md:w-full max-md:flex-wrap">
           {/* Keep maintenance actions lighter so account selection remains primary in dense lists. */}
           <AccountRenameButton
             t={t}
