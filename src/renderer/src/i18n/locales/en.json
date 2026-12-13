@@ -1000,6 +1000,13 @@
       "title": "Switch Account",
       "active": "Active",
       "addAccount": "Add {{provider}} Account"
+    },
+    "projectPicker": {
+      "triggerLabel": "Filter by project",
+      "searchPlaceholder": "Search projects...",
+      "addProject": "Add project",
+      "allProjects": "All projects",
+      "noMatches": "No matching projects"
     }
   },
   "app": {

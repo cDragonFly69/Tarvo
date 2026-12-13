@@ -25199,6 +25199,13 @@
       "title": "切换账号",
       "active": "当前使用",
       "addAccount": "添加 {{provider}} 账号"
+    },
+    "projectPicker": {
+      "triggerLabel": "按项目筛选",
+      "searchPlaceholder": "搜索项目...",
+      "addProject": "添加项目",
+      "allProjects": "所有项目",
+      "noMatches": "没有匹配的项目"
     }
   },
   "editor": {

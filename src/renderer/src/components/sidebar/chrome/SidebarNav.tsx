@@ -2,14 +2,13 @@ import React from 'react'
 import { Search, SquarePen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/index'
-import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
-import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { SetupGuideSidebarEntry } from '../../setup-guide/SetupGuideSidebarEntry'
 import { SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from './sidebar-nav-controls'
 import { useTranslate } from '@/i18n/use-translate'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useBotsEnabled } from '@/lib/bot-catalog'
 import { SidebarBotsNavEntry } from '../../bots/SidebarBotsNavEntry'
+import { SidebarActiveProjectChip, SidebarProjectFilterButton } from './SidebarProjectFilterPopover'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
@@ -46,60 +45,55 @@ const SidebarNav = React.memo(function SidebarNav({ onOpenBot }: { onOpenBot?: (
   const botsEnabled = useBotsEnabled()
   // Subscribe across this memo boundary; translate still handles pseudo-localization.
   useTranslation()
-  const worktreePaletteShortcutCombos = useShortcutKeyComboDetails('worktree.palette')
   const openModal = useAppStore((s) => s.openModal)
+  const filterRepoIds = useAppStore((s) => s.filterRepoIds)
+
+  const handleNewSession = (): void => {
+    const repoId = filterRepoIds.length === 1 ? filterRepoIds[0] : undefined
+    openModal('new-workspace-composer', repoId ? { repoId } : undefined)
+  }
 
   return (
     <div
-      className="flex flex-col gap-0.5 px-2 pt-2 pb-1"
+      className="flex flex-col gap-1 px-2 pt-2 pb-1.5"
       data-contextual-tour-target="sidebar-navigation"
     >
-      <button
-        type="button"
-        data-sidebar-new-session=""
-        onClick={() => openModal('new-workspace-composer')}
-        aria-label={t('sidebar.nav.newSession', 'New session')}
-        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground/70 transition-colors hover:bg-worktree-sidebar-foreground/8"
-      >
-        <SquarePen
-          className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
-          strokeWidth={1.75}
-        />
-        <span className="flex-1 truncate">{t('sidebar.nav.newSession', 'New session')}</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => openModal('worktree-palette')}
-        aria-label={
-          botsEnabled
-            ? t('bots.palette.sidebarSearchLabel', 'Search bots, workspaces, and browser tabs')
-            : t(
-                'auto.components.sidebar.SidebarNav.0c3395fd32',
-                'Search worktrees and browser tabs'
-              )
-        }
-        className="group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground/70 transition-colors hover:bg-worktree-sidebar-foreground/8"
-      >
-        <Search
-          className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
-          strokeWidth={1.75}
-        />
-        <span className="flex-1">
-          {t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
-        </span>
-        <span className="pointer-events-none hidden shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex">
-          {worktreePaletteShortcutCombos.map((combo) => (
-            <ShortcutKeyCombo
-              key={combo.keys.join('-')}
-              keys={combo.keys}
-              doubleTap={combo.doubleTap}
-              className="inline-flex gap-0.5"
-              keyCapClassName="min-w-4 border-worktree-sidebar-border/80 bg-worktree-sidebar-foreground/8 px-1 py-px text-[9px] text-worktree-sidebar-foreground/55 shadow-none"
-              separatorClassName="text-[9px] text-worktree-sidebar-foreground/45"
-            />
-          ))}
-        </span>
-      </button>
+      {/* 1:1 T3 Code top bar: Search + Project Filter Popover + New Session */}
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => openModal('worktree-palette')}
+          aria-label={
+            botsEnabled
+              ? t('bots.palette.sidebarSearchLabel', 'Search bots, workspaces, and browser tabs')
+              : t(
+                  'auto.components.sidebar.SidebarNav.0c3395fd32',
+                  'Search worktrees and browser tabs'
+                )
+          }
+          className="group flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-[13.5px] font-medium tracking-tight text-worktree-sidebar-foreground/65 transition-colors hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground"
+        >
+          <Search
+            className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
+            strokeWidth={1.75}
+          />
+          <span className="truncate">
+            {t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
+          </span>
+        </button>
+        <SidebarProjectFilterButton />
+        <button
+          type="button"
+          data-sidebar-new-session=""
+          onClick={handleNewSession}
+          aria-label={t('sidebar.nav.newSession', 'New session')}
+          title={t('sidebar.nav.newSession', 'New session')}
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-worktree-sidebar-foreground/70 transition-colors hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground"
+        >
+          <SquarePen className="size-[17px]" strokeWidth={1.75} aria-hidden />
+        </button>
+      </div>
+      <SidebarActiveProjectChip />
       {botsEnabled ? <SidebarBotsNavEntry onOpenBot={onOpenBot} /> : null}
       <SetupGuideSidebarEntry />
     </div>
