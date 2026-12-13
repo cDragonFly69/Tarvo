@@ -1,0 +1,99 @@
+# Tavro Bug 清单与重构防回归检查表
+
+> **维护约定**：
+>
+> 1. 每次修复 Bug 必须按所属分类登记到本清单，写明**现象、根因、修复方案、提交/测试**。
+> 2. 每条记录必须附带**「重构注意事项」**——后续进行 Rust 迁移、主进程/渲染进程重构或分支合入前，必须对照本清单做防回归核对，避免同一类问题在新架构中复发。
+
+---
+
+## 一、消息投递与项目上下文（Delivery & Project Context）
+
+### BUG-001：项目上下文达到 4,000 条上限后发送消息无响应（`ZodError: <=4000 items`）
+
+- **状态**：已修复（`c3663bdf8`）
+- **分类**：消息投递 / 持久化上限 / 容错降级
+- **现象**：打开已有会话发送消息后一直无回应；日志 `agentSession.delivery-loop` 报错 `delivering a queued message failed` + `ZodError: Too big: expected array to have <=4000 items (path: ["entries"])`。
+- **根因**：
+  1. `ProjectContextStore` 写入新条目时未在超过 `PROJECT_CONTEXT_MAX_ENTRIES`（4,000）前执行淘汰，触发 schema 校验抛错。
+  2. `ProjectContextService` 在存储读取/校验异常时直接向上抛错，导致主消息投递队列中断。
+- **修复方案**：
+  - 在 `src/main/project-context/project-context-file.ts` 与 `project-context-store.ts` 中加入 `retainedEntries()` 满额淘汰逻辑：优先去重、再按更新时间淘汰最旧的普通条目，同时保护已排除、已人工确认及待回执引用的条目。
+  - 在 `src/main/project-context/project-context-service.ts` 与 `project-context-turn.ts` 中加入超时与异常降级，上下文不可用时跳过注入并附带 `project-memory-skipped` 状态提示，不再阻塞正常发消息。
+- **回归测试**：`src/main/project-context/project-context.test.ts`、`src/main/project-context/project-context-delivery.test.ts`
+- **重构注意事项**：
+  - 后续若将 `project-context` 迁入 Rust 或调整本地 JSON/SQLite 持久层，**必须内置容量上限淘汰（bounded retention）**，禁止无界增长触发硬校验失败。
+  - 任何**辅助增强链路**（项目上下文、检索、记忆注入等）发生异常或超时时，必须**降级跳过**，绝不能阻断核心消息发送与回复主链路。
+
+---
+
+## 二、模型选择器与账号同步（Model Picker & Account Sync）
+
+### BUG-002：Bot 调度进入会话时模型与供应商初始显示与实际不符，需点击模型选择才刷新
+
+- **状态**：已修复（`87874149d`）
+- **分类**：状态初始化 / 会话切换同步
+- **现象**：从 Bot 调度跳转进入子 Agent 会话时，底部模型/供应商显示停留在旧状态，必须手动点开模型选择器才刷新为实际账号和模型。
+- **根因**：`useAntigravityProviderSources` 延迟到弹窗打开才拉取账号；`useCcSwitchProviders` 在同一 app 内切换 `sessionId` 时未重新拉取；`NativeChatSessionOptionPopover` 仅在弹窗打开时触发 `ccSwitch.refresh()`。
+- **修复方案**：在会话进入和 `sessionId` 变化时即触发账号与 provider 同步，不再依赖弹窗打开。
+- **回归测试**：`src/renderer/src/components/native-chat/session/options/controls/use-model-provider-sync.test.ts`
+- **重构注意事项**：
+  - 重构会话头部/底部状态栏或迁入统一 store 时，**展示态数据不能只在 Popover 打开时懒加载**；切换会话必须按 `sessionId` 立即失效并刷新绑定状态。
+
+### BUG-003：模型选择器与左下角账号切换器不同步，官方账号目录未优先展示实时模型列表
+
+- **状态**：已修复（`c3663bdf8`）
+- **分类**：跨组件状态同步 / 模型目录
+- **现象**：在左下角切换账号后，会话模型选择器仍显示旧缓存账号；部分会话打开模型选择器未优先拉取当前官方账号的实时模型目录。
+- **根因**：`use-antigravity-provider-sources.ts` 使用模块级 `cachedAntigravityAccountState` 但缺少订阅通知；多分支合入时未同步最新模型路由与官方账号目录逻辑。
+- **修复方案**：
+  - 增加 `publishAntigravityAccountState` / `subscribeAntigravityAccountState`，打通 `SidebarAccountSwitcher` 与模型选择器的双向实时同步，并在切换账号时清理本地模型目录快照。
+  - 同步 `NativeChatModelRoutePicker`、`use-native-chat-model-browser` 与 `agent-model-catalog` 实时目录拉取逻辑。
+- **回归测试**：`src/main/native-chat/agent-model-catalog/agent-model-catalog-degraded-listing.test.ts`、`use-model-provider-sync.test.ts`
+- **重构注意事项**：
+  - 任何**跨入口共享的账号/额度/模型缓存**必须使用统一订阅机制或单一事实源，禁止各组件各自维护孤立 `useState` 缓存。
+  - 多分支合入时，凡涉及模型选择器或账号切换的文件，必须核对未提交基线与既有修复是否同时保留。
+
+---
+
+## 三、Bot 调度与通知延迟（Bots & Notification Latency）
+
+### BUG-004：Bot 需要用户确认（`Needs you`）提示消息前端出现延迟很慢
+
+- **状态**：已修复（`87874149d`）
+- **分类**：事件通知 / 节流与合并窗口
+- **现象**：Bot 提出需要用户确认的问题后，前端界面长时间才弹出 `Needs you` 提示卡片。
+- **根因**：主进程 `BotChangeNotices` 将紧急 `needs_you` 变更放进了 500ms 静默合并窗口，渲染进程 `BotHostRead` 又叠加了 500ms–1000ms 的 `minIntervalMs` 读取间隔。
+- **修复方案**：对 `needs_you` / 紧急待确认事件绕过静默合并窗口与最小轮询间隔，立即推送并刷新前端。
+- **回归测试**：`src/main/bots/bot-change-notices.test.ts`、`src/renderer/src/components/bots/bot-host-read-store.settled.test.ts`
+- **重构注意事项**：
+  - 后续重构事件总线或将通知调度迁入 Rust 时，**必须区分普通状态刷新与高优人工介入事件**（如 `needs_you`、权限审批、阻塞告警），高优事件一律走即时通道（fast-path），禁止进入批量防抖队列。
+
+---
+
+## 四、左侧栏与工作区 UI（Sidebar & Workspace UI）
+
+### BUG-005：侧边栏账号弹窗与项目筛选器参数/字段不匹配导致运行期报错或类型隐患
+
+- **状态**：已修复（`434d43c80`、`c3663bdf8`）
+- **分类**：前端类型契约 / 渲染稳定性
+- **现象**：点击左下角账号行触发侧边栏错误边界（`buildQuotaCardGroups(rateLimits)` 缺少翻译函数 `t`）；`ProviderQuotaRing` 传参名不匹配；`SidebarProjectFilterPopover` 读取了 `Repo` 上不存在的 `name` / `hidden` 字段。
+- **根因**：新增/拆分侧边栏组件时未对全量 Web TS 配置执行类型检查。
+- **修复方案**：补齐 `buildQuotaCardGroups(rateLimits, t)`、修正 `ProviderQuotaRing` 的 `outerUsedPercent`/`innerUsedPercent`/`hasReading`/`isFailed` 属性，使用 `repo.displayName` + 路径末段及 `repo.hiddenAt`。
+- **重构注意事项**：
+  - 每次 UI 重构或新增组件后，**必须同时运行 `tsc --noEmit -p config/tsconfig.tc.web.json` 与 `oxlint`**，不可仅依赖 Vite 打包成功（Vite/esbuild 默认不做 TS 类型检查）。
+
+---
+
+## 五、Rust 迁移边界与兼容性（Rust Migration Parity）
+
+### BUG-006：Codex 历史 Rust 解析在特殊空白与异常 JSON 记录上与 TS 行为存在偏差
+
+- **状态**：已修复（`125f41b1e`）
+- **分类**：Rust 迁移等价性 / 文本编码边界
+- **现象**：Rust `str::trim()` 会裁剪尾部 `U+0085`（NEL），与 JS `String.prototype.trim()` 行为不一致；含 lone-surrogate 或 JS-only JSON 的记录在 `parse_record_meta` 返回 `None` 时被静默丢弃。
+- **修复方案**：在 `tavro-history/src/codex_history.rs` 中实现与 JS 对齐的 `is_js_whitespace`，并避免对解析失败记录静默丢弃。
+- **回归测试**：`tavro-history` Rust 单元测试 + Vitest 4/4 分页大文本对照摘要校验。
+- **重构注意事项**：
+  - 所有从 TS 迁入 Rust 的文本解析、路径解码、SQLite/JSONL 读取模块，**必须核对 JS 与 Rust 在空白字符、UTF-8/UTF-16 代理对、边界错误时的语义等价性**。
+  - 严禁静默丢弃记录或静默回退到旧实现而不留诊断痕迹。
