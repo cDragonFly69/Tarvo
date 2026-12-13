@@ -9,7 +9,7 @@ import type {
 import { resolveCommandOnLocalPath } from '../../../ipc/command-path/command-path-resolver'
 import { hostShellEnvironment } from '../../../runtime/agent-session/environment/structured-agent-shell-environment'
 import { resolveHiddenProbeCwd } from '../../../lib/hidden-probe-cwd'
-import { parseMuseUsageStdout } from './muse-usage-response'
+import { parseMuseUsageViaRust } from '../../rust-quota-catalog-client'
 import { readMuseVersionFile, resolveMuseInstall } from './muse-install-layout'
 
 // `muse usage --json` reads the subscription allowance without a model turn (Muse 1.4.13+).
@@ -191,7 +191,7 @@ export async function fetchMuseRateLimits(
             now()
           )
     }
-    const reading = parseMuseUsageStdout(result.stdout, now())
+    const reading = await parseMuseUsageViaRust(result.stdout, now())
     if (!reading) {
       return failure(
         'error',

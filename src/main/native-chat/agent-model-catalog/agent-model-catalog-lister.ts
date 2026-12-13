@@ -14,6 +14,7 @@ import type {
 import type { AgentModelCatalogProgress } from './agent-model-catalog-discovery'
 import type { AgentModelCatalogStore } from './agent-model-catalog-store'
 import { keepsRicherAgentModelListing } from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
+import { normalizeModelCatalogViaRust } from '../../rate-limits/rust-quota-catalog-client'
 
 /** Pin listings to the spawned child's account so later selections cannot receive its results. */
 export type AgentModelCatalogSessionAccess = {
@@ -250,9 +251,17 @@ export function refreshAgentModelCatalogListing(input: {
         for (const target of targets ?? []) {
           tried.add(target)
         }
-        const success = await listModels(targets, owner, progress)
+        const rawSuccess = await listModels(targets, owner, progress)
         if (!current()) {
           return
+        }
+        const normalizedModels = await normalizeModelCatalogViaRust(rawSuccess.models)
+        if (!current()) {
+          return
+        }
+        const success: AgentModelCatalogSuccess = {
+          ...rawSuccess,
+          models: normalizedModels
         }
         deferred = undefined
         span.setAttribute('models', success.models.length)

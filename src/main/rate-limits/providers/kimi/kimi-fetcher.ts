@@ -13,7 +13,7 @@ import {
   type SharedAuthFilesystemOperation
 } from '../auth-filesystem-operation'
 import { classifyThrownUsageRequestError } from '../usage-request-failure-kind'
-import { mapKimiUsageResponse } from './kimi-usage-mapping'
+import { mapKimiUsageViaRust } from '../../rust-quota-catalog-client'
 
 const API_TIMEOUT_MS = 10_000
 const CREDENTIALS_READ_TIMEOUT_MS = 5_000
@@ -196,7 +196,10 @@ export async function fetchKimiRateLimits(options?: {
       return result('error', `Kimi usage request failed (HTTP ${res.status})`)
     }
     const data: unknown = await res.json()
-    return mapKimiUsageResponse(typeof data === 'object' && data !== null ? data : {})
+    return await mapKimiUsageViaRust(
+      typeof data === 'object' && data !== null ? data : {},
+      Date.now()
+    )
   } catch (err) {
     return result('error', err instanceof Error ? err.message : 'Kimi usage request failed', {
       failureKind: classifyThrownUsageRequestError(err)

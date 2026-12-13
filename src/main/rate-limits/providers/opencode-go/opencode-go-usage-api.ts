@@ -3,10 +3,8 @@ import { getMainHttpClient } from '../../../network/http-client'
 import { abortSignalWithTimeout } from '../../../lib/abort-signal-with-timeout'
 import { delayUnlessAborted } from '../../../../shared/concurrency/abort-aware-delay'
 import { throwIfSignalAborted } from '../../../../shared/concurrency/abort-signal-reason'
-import {
-  parseOpenCodeGoUsageApiPayload,
-  type OpenCodeGoUsageWindows
-} from './opencode-go-status-parsing'
+import type { OpenCodeGoUsageWindows } from './opencode-go-status-parsing'
+import { parseOpenCodeGoUsageViaRust } from '../../rust-quota-catalog-client'
 import { classifyThrownUsageRequestError } from '../usage-request-failure-kind'
 import type { UsageRateLimitFailureKind } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 
@@ -140,7 +138,7 @@ export async function fetchOpenCodeGoUsageWithApiKey(
   if (!response.ok) {
     return classifyFailure(response.status, body)
   }
-  const windows = parseOpenCodeGoUsageApiPayload(body)
+  const windows = await parseOpenCodeGoUsageViaRust(body)
   if (!windows) {
     // Redirected sign-in pages can arrive as successful HTML responses.
     if (response.headers.get('content-type')?.includes('text/html')) {

@@ -24,11 +24,13 @@ mod codex_record;
 mod event;
 mod jsonl;
 mod metric;
+mod model_catalog;
 mod muse_record;
 mod opencode_record;
 mod opencode_schema;
 mod opencode_sqlite;
 mod provider_record;
+mod quota_response;
 mod raw_record_input;
 mod usage_timestamp;
 
@@ -51,8 +53,19 @@ pub use codex_record::{CodexContext, parse_codex_record};
 pub use event::Event;
 pub use jsonl::read_events;
 pub use metric::Provider;
+pub use model_catalog::{
+    ConfiguredChoice, ConfiguredDefault, ModelCatalogListing, ModelOption, OptionChoice,
+    configured_catalog_choice, merged_agent_model_catalog_models, normalize_and_dedupe_models,
+};
 pub use muse_record::{MuseContext, parse_muse_record};
 pub use opencode_sqlite::aggregate_opencode_database;
+pub use quota_response::{
+    CursorCurrentPeriodUsage, CursorUsageMapping, MuseRateLimits, MuseUsageReading,
+    OpenCodeGoUsageWindows, ProviderRateLimits, RateLimitBucket, RateLimitWindow, UsageMetadata,
+    is_opencode_go_no_access, map_cursor_current_period_usage, map_cursor_legacy_request_quota,
+    map_cursor_usage_summary, map_kimi_usage_response, parse_antigravity_usage_stdout,
+    parse_muse_usage_stdout, parse_opencode_go_billing_status, parse_opencode_go_usage_payload,
+};
 pub use raw_record_input::aggregate_raw_records;
 
 use thiserror::Error;

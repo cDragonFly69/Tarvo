@@ -8,6 +8,7 @@ use tavro_usage::{Projection, Provider};
 mod github_cli_login;
 mod mcp;
 mod memory_sources;
+mod quota_and_catalog;
 mod rpc;
 
 #[derive(Parser)]
@@ -29,6 +30,8 @@ enum Command {
     },
     /// Read and merge Antigravity SQLite/protobuf usage databases or journal turns.
     AntigravityUsage,
+    /// Parse provider quota responses and normalize/merge model catalogs over NDJSON stdio.
+    QuotaAndCatalog,
     /// Select the active Pi transcript branch through a bounded private stream.
     PiHistory,
     /// Validate and stream Codex rollout history segments through a bounded private stream.
@@ -201,6 +204,8 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "usage.read.antigravity-sqlite",
                 "usage.merge.antigravity-usage",
                 "usage.read.antigravity-journal",
+                "usage.parse.quota-responses",
+                "models.normalize-catalog",
                 "history.pi-active-branch",
                 "history.codex-local-history",
                 "history.hermes-sqlite-history",
@@ -251,6 +256,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::AntigravityUsage => {
             return Ok(tavro_usage::serve_antigravity_usage(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::QuotaAndCatalog => {
+            return Ok(quota_and_catalog::serve(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);
