@@ -37,7 +37,7 @@ export function CompactAgentRowHoverSlot({
 }): React.JSX.Element {
   const [quickMenuOpen, setQuickMenuOpen] = useState(false)
   return (
-    <span className="inline-flex shrink-0 items-center justify-end">
+    <span className="inline-flex h-5 shrink-0 items-center justify-end">
       <span
         className={cn(
           'inline-flex items-center',
@@ -94,7 +94,7 @@ export function CompactAgentRowQuickActions({
           aria-label={pinLabel}
           title={pinLabel}
           data-compact-row-pin=""
-          className="size-5 rounded-md text-muted-foreground hover:bg-card hover:text-foreground"
+          className="size-5 [--icon-control-target:1.25rem] [--icon-control-glyph:0.75rem] rounded-md text-muted-foreground hover:bg-card hover:text-foreground"
           onClick={(event) => {
             event.stopPropagation()
             meta.onTogglePin?.()
@@ -113,7 +113,7 @@ export function CompactAgentRowQuickActions({
               aria-label={t('sidebar.quickActions.addAgent', 'Add collaborator or branch')}
               title={t('sidebar.quickActions.addAgent', 'Add collaborator or branch')}
               data-compact-row-add=""
-              className="size-5 rounded-md text-muted-foreground hover:bg-card hover:text-foreground"
+              className="size-5 [--icon-control-target:1.25rem] [--icon-control-glyph:0.75rem] rounded-md text-muted-foreground hover:bg-card hover:text-foreground"
               onClick={stopEvent}
             >
               <Plus className="size-3" />

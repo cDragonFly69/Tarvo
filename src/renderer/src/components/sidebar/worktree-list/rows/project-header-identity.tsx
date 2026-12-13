@@ -1,5 +1,5 @@
 import React from 'react'
-import { Folder, FolderGit2, FolderOpen, Layers } from 'lucide-react'
+import { Folder, FolderGit2, FolderOpen } from 'lucide-react'
 import { getProjectGroupExecutionHostIdForRows } from '../../../../../../shared/sidebar-list/hosts/host-filtering'
 import { relativePathInsideRoot } from '../../../../../../shared/file-access/cross-platform-path'
 import {
@@ -31,16 +31,16 @@ function ProjectLinearIcon({
   kind: ProjectLinearIconKind
   expanded?: boolean
 }): React.JSX.Element {
-  const Icon =
-    kind === 'git' ? FolderGit2 : kind === 'workspace' ? Layers : expanded ? FolderOpen : Folder
+  const Icon = expanded ? FolderOpen : kind === 'git' ? FolderGit2 : Folder
 
   return (
     <span
       aria-hidden
-      data-project-folder-emblem={
-        kind === 'workspace' ? 'group' : kind === 'git' ? 'git' : expanded ? 'open' : 'closed'
-      }
-      className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground/85 transition-colors group-hover/project-header:text-foreground/80"
+      data-project-folder-emblem={expanded ? 'open' : kind === 'git' ? 'git-closed' : 'closed'}
+      className={cn(
+        'inline-flex size-4 shrink-0 items-center justify-center transition-colors group-hover/project-header:text-foreground/80',
+        expanded ? 'text-foreground/75' : 'text-muted-foreground/85'
+      )}
     >
       <Icon className="size-4" strokeWidth={1.65} />
     </span>

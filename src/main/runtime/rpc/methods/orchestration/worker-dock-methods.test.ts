@@ -242,3 +242,44 @@ it('stops a worker once for a double-clicked and then retried dock Stop', async 
   expect(retried).toMatchObject({ state: 'stopped', alreadySettled: true })
   expect(db.getWorkerDispatch(dispatch.id)?.state).toBe('stopped')
 })
+
+it('stops a user-kept worker when the owner explicitly presses Stop in the dock', async () => {
+  const db = new OrchestrationDb(':memory:')
+  databases.push(db)
+  const task = db.createTask({ runId: 'run_legacy_local', spec: 'Kept open worker' })
+  const { dispatch } = db.createStartingWorkerDispatch({
+    creator: { kind: 'system' },
+    maxDepth: 10,
+    taskId: task.id,
+    startOptions: { agent: 'codex' }
+  })
+  db.db
+    .prepare(
+      "UPDATE dispatch_contexts SET creator_tavro_session_id = '11111111-1111-4111-8111-111111111111' WHERE id = ?"
+    )
+    .run(dispatch.id)
+  db.db
+    .prepare("UPDATE worker_dispatches SET state = 'ready' WHERE dispatch_id = ?")
+    .run(dispatch.id)
+  db.db
+    .prepare(
+      `INSERT INTO worker_terminal_resources
+         (id, origin_dispatch_id, owner_dispatch_id, prior_owner_dispatch_ids, terminal_handle,
+          pane_key, process_incarnation, ownership_state, release_state)
+       VALUES ('res_kept', ?, ?, '[]', 'term_kept', 'pane_kept', 'proc_kept', 'owned', 'not_requested')`
+    )
+    .run(dispatch.id, dispatch.id)
+  expect(db.keepWorkerTerminalOpen('pane_kept')).toBe(1)
+
+  const ctx = ownerContext(db, {
+    caller: { kind: 'desktop' }
+  })
+  const result = await ownerAction('orchestration.workerDockStop', ctx, {
+    ...ownerParams,
+    dispatch: dispatch.id,
+    requestId: 'stop-kept-1'
+  })
+
+  expect(result).toMatchObject({ state: 'stopped', alreadySettled: false })
+  expect(db.getWorkerDispatch(dispatch.id)?.state).toBe('stopped')
+})

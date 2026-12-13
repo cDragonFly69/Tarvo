@@ -21,6 +21,7 @@ import {
 } from '../../../orchestration/dock/worker-dock-activity'
 import { subscribeWorkerDock } from '../../../orchestration/dock/worker-dock-stream'
 import { stopWorkerAndHelpers } from './worker/worker-stop'
+import { isUserKeptWorkerTerminalOwner } from '../../../orchestration/db/worker-terminal/worker-terminal-user-keep'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import { isPersonCaller } from './access/worker-approval-access'
 import type { RpcContext } from '../../core'
@@ -100,6 +101,13 @@ export const ORCHESTRATION_WORKER_DOCK_METHODS = [
           'dispatch_not_found',
           'This worker is not part of this source session.'
         )
+      }
+      // The person explicitly pressed Stop in the dock, which supersedes an earlier Keep open on that worker's tab.
+      if (isUserKeptWorkerTerminalOwner(db, dispatch)) {
+        const keptResource = db.getWorkerTerminalResourceByOwner(dispatch)
+        if (keptResource?.pane_key) {
+          db.allowWorkerTerminalAutoClose(keptResource.pane_key, () => null)
+        }
       }
       // The worker-stop owner: a repeat joins the stop in flight or finds the worker settled.
       return stopWorkerAndHelpers(runtime, dispatch, orchestrationMutation)

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
-import { Bot as BotIcon } from 'lucide-react'
+import { Bot as BotIcon, CircleAlert, Loader2, MessageCircleQuestion } from 'lucide-react'
 import { cn } from '@/lib/class-names'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { openBotHomeTab, useBotHomeWorkspaces, useBots } from '@/lib/bot-catalog'
 import { useAppStore } from '@/store'
@@ -62,7 +63,43 @@ export function SidebarBotsNavEntry({ onOpenBot }: { onOpenBot?: () => void }): 
 
   const primaryBot = activeBot ?? ranked[0]?.bot ?? bots[0] ?? null
   const isActive = activeBot !== null
-  const activeCount = preview.attention + preview.working
+  const failedCount = useMemo(
+    () => facts.filter((fact) => fact.status === 'failed').length,
+    [facts]
+  )
+  const needsYouCount = useMemo(
+    () => facts.filter((fact) => fact.attention && fact.status !== 'failed').length,
+    [facts]
+  )
+  const workingCount = preview.working
+  const unreadCount = preview.unread
+  const hasLiveStatus = failedCount > 0 || needsYouCount > 0 || workingCount > 0 || unreadCount > 0
+
+  const statusTooltipLines = useMemo(() => {
+    const lines: string[] = []
+    if (needsYouCount > 0) {
+      lines.push(
+        t('bots.connectors.needYou', '{{count}} need you', {
+          count: needsYouCount,
+          defaultValue_one: '{{count}} needs you'
+        })
+      )
+    }
+    if (failedCount > 0) {
+      lines.push(
+        `${t('auto.components.AgentStateDot.failed', 'Failed')}${failedCount > 1 ? ` · ${failedCount}` : ''}`
+      )
+    }
+    if (workingCount > 0) {
+      lines.push(
+        `${t('sidebar.cardSlot.working', 'Working')}${workingCount > 1 ? ` · ${workingCount}` : ''}`
+      )
+    }
+    if (unreadCount > 0) {
+      lines.push(`${t('bots.chats.unread', 'Unread')}${unreadCount > 1 ? ` · ${unreadCount}` : ''}`)
+    }
+    return lines
+  }, [failedCount, needsYouCount, workingCount, unreadCount, t])
 
   const handleOpen = (): void => {
     if (!primaryBot) {
@@ -93,22 +130,83 @@ export function SidebarBotsNavEntry({ onOpenBot }: { onOpenBot?: () => void }): 
           strokeWidth={isActive ? 2.1 : 1.75}
         />
         <span className="flex-1 truncate">{t('bots.section.title', 'Bots')}</span>
-        {activeCount > 0 ? (
-          <span
-            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-worktree-sidebar-border/80 bg-background/80 px-1.5 py-0.5 text-[11px] font-medium leading-none tabular-nums text-muted-foreground"
-            title={t('bots.section.summaryShort', '{{attention}} need you · {{working}} working', {
-              attention: preview.attention,
-              working: preview.working
-            })}
-          >
-            {preview.attention > 0 ? (
-              <span aria-hidden className="size-1.5 rounded-full bg-agent-question" />
-            ) : null}
-            {preview.working > 0 ? (
-              <span aria-hidden className="size-1.5 rounded-full bg-agent-working" />
-            ) : null}
-            <span>{activeCount}</span>
-          </span>
+        {hasLiveStatus ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span
+                data-sidebar-bots-status=""
+                className="inline-flex shrink-0 items-center gap-1.5"
+              >
+                {unreadCount > 0 ? (
+                  <span
+                    data-sidebar-bots-unread=""
+                    className="inline-flex items-center gap-1"
+                    aria-label={t('bots.chats.unread', 'Unread')}
+                  >
+                    <span className="size-2 shrink-0 rounded-full bg-blue-600" aria-hidden="true" />
+                    {unreadCount > 1 ? (
+                      <span className="text-[11px] font-medium leading-none tabular-nums text-blue-600 dark:text-blue-400">
+                        {unreadCount}
+                      </span>
+                    ) : null}
+                  </span>
+                ) : null}
+                {workingCount > 0 ? (
+                  <span
+                    data-sidebar-bots-working=""
+                    className="inline-flex items-center gap-1"
+                    aria-label={t('sidebar.cardSlot.working', 'Working')}
+                  >
+                    <Loader2
+                      aria-hidden="true"
+                      className="size-3.5 shrink-0 text-sky-500 motion-safe:animate-spin"
+                    />
+                    {workingCount > 1 ? (
+                      <span className="text-[11px] font-medium leading-none tabular-nums text-sky-500">
+                        {workingCount}
+                      </span>
+                    ) : null}
+                  </span>
+                ) : null}
+                {needsYouCount > 0 ? (
+                  <span
+                    data-sidebar-bots-attention=""
+                    className="inline-flex items-center gap-1"
+                    aria-label={t('sidebar.cardSlot.needsYou', 'Needs you')}
+                  >
+                    <span className="relative inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-500 motion-safe:animate-pulse">
+                      <MessageCircleQuestion aria-hidden="true" className="size-3 shrink-0" />
+                    </span>
+                    {needsYouCount > 1 ? (
+                      <span className="text-[11px] font-medium leading-none tabular-nums text-amber-500">
+                        {needsYouCount}
+                      </span>
+                    ) : null}
+                  </span>
+                ) : null}
+                {failedCount > 0 ? (
+                  <span
+                    data-sidebar-bots-failed=""
+                    className="inline-flex items-center gap-1"
+                    aria-label={t('auto.components.AgentStateDot.failed', 'Failed')}
+                  >
+                    <CircleAlert
+                      aria-hidden="true"
+                      className="size-3.5 shrink-0 text-destructive"
+                    />
+                    {failedCount > 1 ? (
+                      <span className="text-[11px] font-medium leading-none tabular-nums text-destructive">
+                        {failedCount}
+                      </span>
+                    ) : null}
+                  </span>
+                ) : null}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent side="right" sideOffset={6} className="max-w-60 whitespace-pre-line">
+              {statusTooltipLines.join('\n')}
+            </TooltipContent>
+          </Tooltip>
         ) : bots.length > 0 ? (
           <span className="shrink-0 text-[11px] tabular-nums text-worktree-sidebar-foreground/45">
             {bots.length}
