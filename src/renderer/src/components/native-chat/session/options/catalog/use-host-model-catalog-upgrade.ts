@@ -13,6 +13,7 @@ import {
 import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { recordHostModelCatalogSnapshot } from '@/runtime/native-chat/model-catalogs/host-model-catalog-snapshots'
+import { subscribeModelMenuInvalidation } from '@/runtime/native-chat/model-catalogs/model-menu-invalidation'
 import {
   structuredAgentSessionHostKey,
   useStructuredAgentSessionHostCapabilityState
@@ -91,6 +92,8 @@ export function useHostModelCatalogUpgrade(args: {
   } | null>(null)
   const unavailable = verdict?.key === waitKey ? verdict.unavailable : null
   const [rereads, setRereads] = useState(0)
+  const [generation, setGeneration] = useState(0)
+  const listingKey = generation ? JSON.stringify([waitKey, generation]) : waitKey
   const recheck = useCallback(() => setRereads((count) => count + 1), [])
   const requestedRelist = useRef<string | null>(null)
   const canRelist =
@@ -102,11 +105,21 @@ export function useHostModelCatalogUpgrade(args: {
     (options?: { relist?: boolean }) => {
       if (options?.relist) {
         requestedRelist.current = waitKey
+        // A previous account's outstanding wait must never settle the new account's menu.
+        if (agent === 'codex') {
+          setGeneration((current) => current + 1)
+        }
       }
       recheck()
     },
-    [recheck, waitKey]
+    [agent, recheck, waitKey]
   )
+  useEffect(() => {
+    if (enabled && agent === 'codex') {
+      return subscribeModelMenuInvalidation(target, () => demandModelCatalog({ relist: true }))
+    }
+    return undefined
+  }, [agent, enabled, target, demandModelCatalog])
   // Rechecking a refused Command spawns a login shell, so focus and turn edges leave it to picker opens.
   const said = unavailable !== null && unavailable.reason !== 'agentCommandNotRunnable'
   const turnWhileSaid = said ? (args.turnId ?? null) : null
@@ -120,12 +133,12 @@ export function useHostModelCatalogUpgrade(args: {
     ) === 'supported'
   const selectedModel = canDiscoverEfforts ? args.selectedModel : undefined
   useEffect(() => {
-    if (!said) {
+    if (!said && !(enabled && agent === 'codex' && !unavailable)) {
       return
     }
     window.addEventListener('focus', recheck)
     return () => window.removeEventListener('focus', recheck)
-  }, [said, recheck])
+  }, [said, recheck, enabled, agent, unavailable])
   useEffect(() => {
     if (!enabled || !optionCatalog) {
       return
@@ -135,7 +148,8 @@ export function useHostModelCatalogUpgrade(args: {
     // so does the listing such a read waits on, whichever later run picks that up. Each new read decides alone.
     const readRecords = recordsNewChat.current
     const waitRecords =
-      readRecords || (recordingWait.current === waitKey && isHostModelListingWaitInFlight(waitKey))
+      readRecords ||
+      (recordingWait.current === listingKey && isHostModelListingWaitInFlight(listingKey))
     const relist = requestedRelist.current === waitKey && canRelist
     requestedRelist.current = null
     const params = {
@@ -178,9 +192,9 @@ export function useHostModelCatalogUpgrade(args: {
     }
     let leave: (() => void) | null = null
     const waitForListing = (): void => {
-      recordingWait.current = waitRecords ? waitKey : null
+      recordingWait.current = waitRecords ? listingKey : null
       leave = joinHostModelListingWait(
-        waitKey,
+        listingKey,
         () => read(true),
         (catalog) => {
           apply(
@@ -195,7 +209,7 @@ export function useHostModelCatalogUpgrade(args: {
         }
       )
     }
-    if (isHostModelListingWaitInFlight(waitKey)) {
+    if (isHostModelListingWaitInFlight(listingKey)) {
       // Register a newly chosen target with the host's shared in-flight discovery.
       if (selectedModel) {
         void read(false)
@@ -237,6 +251,7 @@ export function useHostModelCatalogUpgrade(args: {
     canRelist,
     enabled,
     fence,
+    listingKey,
     newLaunch,
     onListingLanded,
     optionCatalog,

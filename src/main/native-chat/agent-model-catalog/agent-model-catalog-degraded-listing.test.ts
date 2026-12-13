@@ -21,6 +21,36 @@ const ONLY_FULL = ['gemini-4-neon', 'gemini-4-argon', 'gpt-oss-120b-medium']
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 
+it('keeps complete Codex membership until a newer complete account listing supersedes it', () => {
+  const { clock, store, ids } = catalog()
+  const report = (values: string[], complete: boolean) =>
+    store.recordSuccess(
+      'fp',
+      'codex',
+      {
+        origin: 'probe',
+        complete,
+        models: values.map((id) => ({ id, label: id, efforts: [], isDefault: false }))
+      },
+      'discovery'
+    )
+  report(['old'], true)
+  clock.now += 15 * MINUTE
+  expect(store.probeDue('fp')).toBe(true)
+  report(['future'], false)
+  expect(ids()).toEqual(['old'])
+  expect(store.probeDue('fp')).toBe(false)
+  clock.now += MINUTE
+  expect(store.probeDue('fp')).toBe(true)
+  report(['future'], true)
+  expect(ids()).toEqual(['future'])
+  expect(store.probeDue('fp')).toBe(false)
+  store.expireAgent('codex')
+  expect(store.observation('fp')).toBeNull()
+  report(['other-account'], true)
+  expect(ids()).toEqual(['other-account'])
+})
+
 function catalog() {
   const clock = { now: 1_000_000 }
   const store = new AgentModelCatalogStore({ now: () => clock.now })

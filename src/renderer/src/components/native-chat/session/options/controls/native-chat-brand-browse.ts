@@ -49,6 +49,16 @@ export function resolveBrandBrowseTarget(input: {
     (brand === 'google' ||
       antigravityModels.some((entry) => nativeChatModelBrand(entry.id, entry.label) === brand))
   const activeRouteProviderId = browse?.providerId ?? routeProviderId
+  const currentAntigravityProvider =
+    currentClient === 'antigravity'
+      ? mergedAntigravityProviders.find((entry) => entry.id === activeRouteProviderId)
+      : undefined
+  if (
+    currentAntigravityProvider &&
+    (brand === currentBrand || providerMatchesBrand(currentAntigravityProvider, brand))
+  ) {
+    return { app: 'antigravity', providerId: currentAntigravityProvider.id, brand }
+  }
   if (activeRouteProviderId?.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX) && antigravityCarriesBrand) {
     return {
       app: currentClient === 'claude' || currentClient === 'codex' ? currentClient : 'antigravity',

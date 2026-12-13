@@ -15,12 +15,14 @@ import {
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
 import { NativeChatSessionOptionRows } from './NativeChatSessionOptionRows'
 import { NativeChatSessionSpeedButton } from './NativeChatSessionSpeedButton'
+import { nativeChatFastModeState } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-speed-tiers'
 import { buildBrowsedEffortDescriptor } from './use-native-chat-model-effort'
 
 export function NativeChatReasoningCard(props: {
   effort?: SessionOptionDescriptor
   leading?: React.ReactNode
-  trailing?: React.ReactNode
+  speedControl?: React.ReactNode
+  fastActive?: boolean
   options: readonly SessionOptionDescriptor[]
   pendingIds: ReadonlySet<string>
   compact?: boolean
@@ -67,6 +69,8 @@ export function NativeChatReasoningCard(props: {
       disabled={disabled}
       disabledReason={disabledReason}
       label={label}
+      headingStart={props.speedControl}
+      fastActive={props.fastActive}
       copy={{
         faster: t('modelRoute.effortFaster', 'Faster'),
         smarter: t('modelRoute.effortSmarter', 'Smarter'),
@@ -80,22 +84,19 @@ export function NativeChatReasoningCard(props: {
   return (
     <div className="w-full min-w-0">
       <div className="space-y-2">
-        <div
-          className={
-            props.leading || props.trailing ? 'flex min-w-0 items-stretch gap-3.5' : undefined
-          }
-        >
+        <div className={props.leading ? 'flex min-w-0 items-stretch gap-3.5' : undefined}>
           {props.leading}
           {props.leading ? <div aria-hidden className="w-px shrink-0 bg-border/70" /> : null}
           <div
             data-option-id="effort"
             className={cn(
-              (props.leading || props.trailing) && 'min-w-0 flex-1',
+              props.leading && 'min-w-0 flex-1',
               props.compact && 'flex justify-center'
             )}
           >
             {props.compact && !hasAdjustableEffort ? (
               <div className="flex min-h-12 min-w-0 items-center justify-between gap-2 px-3 py-2">
+                {props.speedControl}
                 <p
                   role={props.availabilityMessage ? 'status' : 'note'}
                   className="min-w-0 text-xs text-muted-foreground"
@@ -119,10 +120,6 @@ export function NativeChatReasoningCard(props: {
               slider
             )}
           </div>
-          {props.trailing ? <div aria-hidden className="w-px shrink-0 bg-border/70" /> : null}
-          {props.trailing ? (
-            <div className="flex shrink-0 items-center">{props.trailing}</div>
-          ) : null}
         </div>
         {props.error ? (
           <p role="alert" className="text-xs text-destructive">
@@ -181,7 +178,7 @@ export function NativeChatModelPopoverFooter(props: {
     browsedEfforts: props.browsedEfforts,
     label: t('components.native-chat.composer.thinking', 'Thinking')
   })
-  const trailing =
+  const speedControl =
     props.editingCurrentSource && props.speed ? (
       <NativeChatOptionSpeedFooter
         speed={props.speed}
@@ -192,10 +189,12 @@ export function NativeChatModelPopoverFooter(props: {
         onAction={props.onAction}
       />
     ) : undefined
+  const fastActive = props.editingCurrentSource && nativeChatFastModeState(props.speed) === true
   return (
     <NativeChatReasoningCard
       leading={props.leading}
-      trailing={trailing}
+      speedControl={speedControl}
+      fastActive={fastActive}
       effort={browsedEffort}
       compact={props.modelList}
       options={
@@ -236,7 +235,7 @@ export function NativeChatOptionSpeedFooter(props: {
   }
   const speed = props.speed
   return (
-    <div data-option-id={speed.id}>
+    <div data-option-id={speed.id} className="flex shrink-0">
       <NativeChatSessionSpeedButton
         descriptor={speed}
         presentation="footer"

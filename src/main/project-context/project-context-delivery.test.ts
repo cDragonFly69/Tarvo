@@ -74,11 +74,22 @@ it('records delivery only after journal acceptance, with the exact sent revision
     fence: 1,
     source: { kind: 'user' }
   })
+  const required = { text: 'Required host policy', instructionsKey: 'required', given: () => {} }
+  const degraded = await service
+    .withTurnContext({ plan: async () => required })
+    .plan('source-chat', message, null, { clientMessageId: 'degraded' })
+  expect(degraded?.text).toContain('Required host policy')
+  expect(degraded?.instructionsKey).toBe('required')
+  expect(degraded?.note?.kind).toBe('status')
   await expect(
-    service.withTurnContext(undefined).plan('source-chat', message, null, {
-      clientMessageId: 'blocked'
-    })
-  ).rejects.toThrow('fixture storage unavailable')
+    service
+      .withTurnContext({
+        plan: async () => {
+          throw new Error('mandatory')
+        }
+      })
+      .plan('source-chat', message, null, { clientMessageId: 'denied' })
+  ).rejects.toThrow('mandatory')
   expect(warnings.length).toBeGreaterThan(0)
   unavailable = false
   expect((await service.snapshot(scope)).entries[0]).toMatchObject({
@@ -196,9 +207,11 @@ it.each(['unknown scope', 'cached scope', 'capture validation'] as const)(
     const error = failure === 'capture validation' ? 'branch' : 'source-a workspace unavailable'
     await expect(service.flush()).rejects.toThrow(error)
     expect(warnings.some((warning) => warning.message.includes('source-a'))).toBe(true)
-    await expect(
-      turn.plan('source-a', message, null, { clientMessageId: 'blocked-source' })
-    ).rejects.toThrow(error)
+    const skipped = await turn.plan('source-a', message, null, {
+      clientMessageId: 'skipped-source'
+    })
+    expect(skipped?.note?.kind).toBe('status')
+    expect(skipped?.text).not.toContain('接口必须')
     if (failure === 'unknown scope') {
       expect((await service.snapshot(scopeA)).entries).toEqual([])
     } else {
@@ -206,9 +219,11 @@ it.each(['unknown scope', 'cached scope', 'capture validation'] as const)(
         '接口必须支持分页'
       ])
       await expect(service.snapshot(scopeA)).rejects.toThrow(error)
-      await expect(
-        turn.plan('recipient-a', message, null, { clientMessageId: 'blocked-recipient' })
-      ).rejects.toThrow(error)
+      const recipient = await turn.plan('recipient-a', message, null, {
+        clientMessageId: 'skipped-recipient'
+      })
+      expect(recipient?.note?.kind).toBe('status')
+      expect(recipient?.text).not.toContain('接口必须')
     }
 
     const beforeDisable = await store.snapshot(scopeA)

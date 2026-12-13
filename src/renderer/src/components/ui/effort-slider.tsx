@@ -28,6 +28,8 @@ export function EffortSlider({
   levels,
   value,
   label,
+  headingStart,
+  fastActive = false,
   disabled = false,
   disabledReason,
   copy = defaultCopy,
@@ -37,6 +39,8 @@ export function EffortSlider({
   levels: readonly EffortSliderLevel[]
   value: string | undefined
   label: string
+  headingStart?: React.ReactNode
+  fastActive?: boolean
   disabled?: boolean
   disabledReason?: string
   copy?: EffortSliderCopy
@@ -93,14 +97,11 @@ export function EffortSlider({
   const current = levels[active]
   const tier = resolveEffortTier(current?.value, active, levels.length)
   const lit =
-    (tier === 'max' || active === levels.length - 1) &&
+    active === levels.length - 1 &&
     levels.length > 1 &&
     current?.value !== 'default' &&
-    tier !== 'off' &&
-    tier !== 'low' &&
-    tier !== 'medium' &&
-    tier !== 'high' &&
-    tier !== 'xhigh'
+    tier !== 'off'
+  const overdrive = fastActive && lit
   const captionIndex = levels.findIndex((level) => level.value === 'default')
   // An unlisted value must still allow committing the first real stop.
   const min = confirmed === -1 && !locked ? -1 : 0
@@ -157,6 +158,7 @@ export function EffortSlider({
       ref={panel}
       data-slot="effort-slider"
       data-layout={layout}
+      data-overdrive={overdrive || undefined}
       data-disabled={(locked && pendingCommit === null) || undefined}
       className={cn(
         styles.root,
@@ -167,6 +169,7 @@ export function EffortSlider({
       )}
     >
       <div data-effort-heading className="flex min-h-5 min-w-0 items-center gap-1.5">
+        {headingStart}
         <span
           className={cn(
             'shrink-0',

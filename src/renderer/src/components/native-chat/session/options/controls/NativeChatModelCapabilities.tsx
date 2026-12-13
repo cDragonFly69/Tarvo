@@ -24,15 +24,23 @@ const fastModels = new Set([
   'deepseek-flash'
 ])
 
-function CapabilityPill({
+function CapabilityLabel({
   icon,
-  label
+  label,
+  tone = 'muted'
 }: {
   icon: React.ReactNode
   label: string
+  tone?: 'muted' | 'fast'
 }): React.JSX.Element {
   return (
-    <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-border/80 bg-muted/50 px-2 text-[11px] leading-none font-medium text-muted-foreground">
+    <span
+      className={
+        tone === 'fast'
+          ? 'inline-flex shrink-0 items-center gap-1 text-2xs leading-none text-amber-600/90 dark:text-amber-400/90'
+          : 'inline-flex shrink-0 items-center gap-1 text-2xs leading-none text-muted-foreground'
+      }
+    >
       {icon}
       <span>{label}</span>
     </span>
@@ -41,38 +49,41 @@ function CapabilityPill({
 
 export function NativeChatModelCapabilities({
   model,
+  listedFastMode,
   hasEffort
 }: {
   model: string
+  listedFastMode?: boolean
   hasEffort: boolean
 }) {
   const t = useTranslate()
   const both = imageAndReasoning.has(model)
   const reasoning = both || hasEffort
-  const fast = fastModels.has(model)
+  const fast = listedFastMode ?? fastModels.has(model)
   const image = both || imageOnly.has(model)
   return (
-    <span aria-hidden className="inline-flex shrink-0 items-center gap-1.5">
+    <span aria-hidden className="inline-flex shrink-0 items-center gap-2.5">
       {reasoning && (
-        <CapabilityPill
-          icon={<Brain className="size-3 text-foreground/75" />}
+        <CapabilityLabel
+          icon={<Brain className="size-3 text-muted-foreground" />}
           label={t('modelRoute.capability.thinking', 'Thinking')}
         />
       )}
       {fast && (
-        <CapabilityPill
-          icon={<Zap className="size-3 text-amber-600/85 dark:text-amber-400/85" />}
+        <CapabilityLabel
+          icon={<Zap className="size-3" />}
           label={t('modelRoute.capability.fast', 'Fast')}
+          tone="fast"
         />
       )}
       {!fast && (
-        <CapabilityPill
+        <CapabilityLabel
           icon={<Layers className="size-3 text-muted-foreground" />}
           label={t('modelRoute.capability.tools', 'Tools')}
         />
       )}
       {image && !reasoning && (
-        <CapabilityPill
+        <CapabilityLabel
           icon={<ImageIcon className="size-3 text-muted-foreground" />}
           label={t('components.native-chat.transcript.imageFallback', 'Image')}
         />

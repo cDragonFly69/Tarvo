@@ -52,6 +52,56 @@ afterEach(async () => {
 })
 
 describe('project context persistence and trust', () => {
+  it('recalls older matching decisions once without granting authority to repeated claims', async () => {
+    const { store } = await fixture()
+    const capture = (text: string, sequence: number, personal = true) =>
+      captureProjectContextItem(
+        { ...item(text), itemId: String(sequence), observedAt: sequence },
+        origin,
+        personal
+      )
+    await store.capture(scope, [
+      ...capture('默认使用简体中文', 1),
+      ...capture('库存查询必须支持分页', 2),
+      ...capture('库存查询必须支持分页', 3, false),
+      ...capture('可能是登录超时', 4, false),
+      ...Array.from({ length: 60 }, (_, i) => capture(`界面需要主题方案 ${i}`, i + 10)).flat()
+    ])
+    const snapshot = await store.snapshot(scope)
+    const packet = projectContextPacket(snapshot, recipient, '库存分页怎么做')
+    expect(packet.text.match(/库存查询必须支持分页/g)).toHaveLength(1)
+    expect(packet.text).toContain('默认使用简体中文')
+    expect(packet.text).not.toContain('登录超时')
+    expect(packet.packet.entries.map((row) => row.id)).toContain(snapshot.entries[1]!.id)
+    expect(packet.packet.entries.map((row) => row.id)).not.toContain(snapshot.entries[2]!.id)
+  })
+
+  it('prepares sends at capacity without losing excluded or confirmed context', async () => {
+    const { store, directory } = await fixture()
+    const [entry] = captureProjectContextItem(item('接口必须支持分页'), origin, true)
+    await store.capture(
+      scope,
+      Array.from({ length: 4000 }, (_, i) => ({
+        ...entry!,
+        id: String(i),
+        updatedAt: i
+      }))
+    )
+    await store.review(scope, '0', 1, 'exclude', 0)
+    await store.review(scope, '1', 1, 'confirm', 1)
+    await store.capture(scope, [{ ...entry!, id: 'new', updatedAt: 4000 }])
+    const reopened = new ProjectContextStore(directory)
+    const { entries } = await reopened.snapshot(scope)
+    expect(entries).toHaveLength(4000)
+    expect(entries[0]?.excluded).toBe(true)
+    expect(entries[1]?.reviewedAt).toBe(1)
+    expect(entries[2]?.id).toBe('3')
+    expect(entries.at(-1)?.id).toBe('new')
+    await expect(
+      reopened.prepare(scope, (snapshot) => projectContextPacket(snapshot, recipient))
+    ).resolves.toContain('接口必须支持分页')
+  })
+
   it('preserves exclusion through concurrent capture, restart and late receipts for older revisions', async () => {
     const { store, directory } = await fixture()
     const [entry] = captureProjectContextItem(item('接口必须支持分页'), origin, true)

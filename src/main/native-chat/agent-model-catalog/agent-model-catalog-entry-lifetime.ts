@@ -9,7 +9,10 @@ import {
   seenRowsTiebreak,
   withSeenRows
 } from './agent-model-catalog-seen-rows'
-import type { AgentModelCatalogFailures } from './agent-model-catalog-failures'
+import {
+  AGENT_MODEL_CATALOG_FAILURE_TTL_MS,
+  type AgentModelCatalogFailures
+} from './agent-model-catalog-failures'
 import type { AgentModelCatalogPersistence } from './agent-model-catalog-persistence'
 import type { createAgentModelEffortDiscovery } from './agent-model-catalog-effort-discovery'
 import {
@@ -19,6 +22,30 @@ import {
   type AgentModelCatalogSuccess,
   type AgentModelCatalogSource
 } from './agent-model-catalog-entry'
+
+const CODEX_RECHECK_MS = 15 * 60_000
+
+// A discovery deadline schedules a new read without revoking the last complete listing.
+export function catalogReadDue(
+  entry: AgentModelCatalogEntry | undefined,
+  partial: { agent: string; at: number } | undefined,
+  due: boolean,
+  now: number
+): boolean {
+  if (partial) {
+    return (
+      partial.agent === 'codex' &&
+      (now < partial.at || now - partial.at >= AGENT_MODEL_CATALOG_FAILURE_TTL_MS)
+    )
+  }
+  if (entry?.agent === 'codex' && entry.discovered) {
+    const age = now - entry.discovered.at
+    if (age < 0 || age >= CODEX_RECHECK_MS) {
+      return true
+    }
+  }
+  return !entry || agentModelCatalogEntryIsStale(entry, due, now)
+}
 
 export function agentModelCatalogEntryIsStale(
   entry: AgentModelCatalogEntry,

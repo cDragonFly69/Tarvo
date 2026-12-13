@@ -23,6 +23,11 @@ export function createStructuredAgentSessionLaunchChanges(input: {
   publish: (id: string) => void
 }) {
   const { store, sessions } = input
+  const launchChangeWork = (id: string): IdleStop['work'] => ({
+    ...input.retainedWork(id),
+    // An open bot dispatch survives child restart and must not lock an idle worker out of switching providers.
+    hasOpenDispatch: () => false
+  })
   const canChange = async (id: string): Promise<boolean> => {
     const session = sessions.get(id)
     const record = store.getRecord(id)
@@ -42,7 +47,7 @@ export function createStructuredAgentSessionLaunchChanges(input: {
     return (
       !queued.submission &&
       (await session.journal.reads.pendingSubmissions()).length === 0 &&
-      !(await structuredAgentSessionChildOwesWork(input.retainedWork(id)))
+      !(await structuredAgentSessionChildOwesWork(launchChangeWork(id)))
     )
   }
   return {
@@ -76,7 +81,7 @@ export function createStructuredAgentSessionLaunchChanges(input: {
         }
         const session = sessions.get(id)!
         await stopIdleStructuredAgentSessionChild(id, session, {
-          work: input.retainedWork(id),
+          work: launchChangeWork(id),
           committed: current,
           stopAgent: input.stopAgent,
           currentWorkOnce: () =>

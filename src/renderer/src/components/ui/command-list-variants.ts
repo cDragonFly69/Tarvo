@@ -32,10 +32,10 @@ export const commandItemVariants = cva('', {
       default: '',
       palette: 'jump-palette-item',
       'model-brand': [
-        'min-h-14 cursor-pointer rounded-xl border border-border/55 bg-card/60 px-3 py-2 transition-all duration-200 hover:border-border hover:bg-accent/55',
-        'aria-[current=true]:border-foreground/25 aria-[current=true]:bg-accent/80 aria-[current=true]:shadow-xs',
-        'data-[selected=true]:bg-card/60 aria-[current=true]:data-[selected=true]:bg-accent/80 data-[selected=true]:hover:bg-accent/55',
-        'group-data-[keyboard-browsing=true]/model-picker:data-[selected=true]:border-ring/60 group-data-[keyboard-browsing=true]/model-picker:data-[selected=true]:bg-accent/65'
+        'min-h-9 cursor-pointer rounded-lg px-2.5 py-1.5 transition-colors duration-150 hover:bg-accent/70',
+        'aria-[current=true]:bg-accent',
+        'data-[selected=true]:bg-transparent aria-[current=true]:data-[selected=true]:bg-accent data-[selected=true]:hover:bg-accent/70',
+        'group-data-[keyboard-browsing=true]/model-picker:data-[selected=true]:bg-accent/75'
       ],
       menu: 'data-[selected=true]:bg-black/8 data-[selected=true]:text-popover-foreground dark:data-[selected=true]:bg-white/14'
     },

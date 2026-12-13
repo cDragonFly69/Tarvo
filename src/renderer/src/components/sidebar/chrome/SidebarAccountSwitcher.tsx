@@ -8,6 +8,10 @@ import { useAppStore } from '@/store/index'
 import { useNow } from '@/lib/window-activity/use-now'
 import { callAntigravityAccounts } from '@/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client'
 import {
+  publishAntigravityAccountState,
+  subscribeAntigravityAccountState
+} from '@/components/native-chat/session/options/controls/use-antigravity-provider-sources'
+import {
   selectClaudeProviderAccount,
   selectCodexProviderAccount
 } from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
@@ -71,6 +75,15 @@ export function SidebarAccountSwitcher(): React.JSX.Element | null {
       loadAntigravityAccounts()
     }
   }, [hasAntigravity, activeSessionId, loadAntigravityAccounts])
+
+  useEffect(() => {
+    if (!hasAntigravity) {
+      return
+    }
+    return subscribeAntigravityAccountState((next) => {
+      setAntigravityAccounts(next)
+    })
+  }, [hasAntigravity])
 
   useEffect(() => {
     if (hasCodex && open) {
@@ -157,6 +170,7 @@ export function SidebarAccountSwitcher(): React.JSX.Element | null {
       void callAntigravityAccounts({ kind: 'local' }, { runtime: 'host' }, 'Select', accountId)
         .then((next) => {
           setAntigravityAccounts(next)
+          publishAntigravityAccountState(next, { invalidateModels: true })
           controller.handleRefresh()
         })
         .catch((cause: unknown) => {
@@ -237,9 +251,10 @@ export function SidebarAccountSwitcher(): React.JSX.Element | null {
                   <ProviderQuotaRing
                     key={provider.provider}
                     provider={provider.provider}
-                    outerRemainingPercent={pair.outer}
-                    innerRemainingPercent={pair.inner}
-                    failed={failed}
+                    outerUsedPercent={pair.outerUsedPercent}
+                    innerUsedPercent={pair.innerUsedPercent}
+                    hasReading={pair.hasReading}
+                    isFailed={failed}
                     size={20}
                   />
                 )

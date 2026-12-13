@@ -7,6 +7,9 @@ import type {
 export type SessionOptionValue = string | boolean
 
 export type SessionOptionSelectChoice = {
+  /** Exact account listing, including an empty list when no effort is adjustable. */
+  listedEfforts?: readonly string[]
+  listedFastMode?: boolean
   value: string
   label: string
   /** Text for a compact segment; `label` stays its accessible name. */

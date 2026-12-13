@@ -3,6 +3,8 @@
 import type { AgentJournalPlainStatusItem } from '../journal/agent-session-journal-types'
 
 export const AGENT_SESSION_HOST_STATUS_COPY = {
+  'project-memory-skipped':
+    'Project memory was unavailable. This message was sent without shared project context.',
   /** A repair skipped rows it could not read. */
   'history-repaired': "Part of this chat's history couldn't be loaded.",
   /** In place of an item too large for any history page. */

@@ -1,6 +1,7 @@
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../agent-launch/permissions/agent-chat-permission-mode-option-id'
 import { unlistedModelLabel } from '../../../agent-session/options/model-catalog/model-id-label'
 import { classifyAgentModels } from '../../../agent-session/options/model-catalog/legacy-agent-models'
+import { listedCodexCapabilities } from '../../../agent-session/options/model-catalog/structured-agent-session-discovered-model'
 import type {
   AgentSessionOptionCatalog,
   CatalogMidSessionApply,
@@ -237,14 +238,18 @@ export function nativeChatSessionOptionDescriptors(args: {
   // Legacy rows fold away like the launch picker's; a picker opens the section when the chat is on one.
   const { legacy, hidden } = classifyAgentModels(agent, args.legacyInventory ?? models)
   const listedIds = new Set((args.legacyInventory ?? models).map((entry) => entry.id))
-  const modelChoices = models.map(({ id, label, description }) => ({
-    value: id,
-    label,
-    ...(description ? { description } : {}),
-    ...(!listedIds.has(id) ? { unlisted: true as const } : {}),
-    ...(legacy.has(id) ? { legacy: true as const } : {}),
-    ...(hidden.has(id) && id !== model.currentId ? { hidden: true as const } : {})
-  }))
+  const modelChoices = models.map((row) => {
+    const { id, label, description } = row
+    return {
+      value: id,
+      label,
+      ...(agent === 'codex' && listedIds.has(id) ? listedCodexCapabilities(row) : {}),
+      ...(description ? { description } : {}),
+      ...(!listedIds.has(id) ? { unlisted: true as const } : {}),
+      ...(legacy.has(id) ? { legacy: true as const } : {}),
+      ...(hidden.has(id) && id !== model.currentId ? { hidden: true as const } : {})
+    }
+  })
   const modelAction = actionForApply(catalog.modelApply, model.tracked, mode, liveTransport)
   const snapshot: SessionOptionDescriptor[] = [
     {

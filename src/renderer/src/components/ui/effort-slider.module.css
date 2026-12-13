@@ -128,18 +128,33 @@
 
 .word[data-ultracode] {
   color: transparent;
+  text-shadow: none;
   background-image: linear-gradient(
     100deg,
-    var(--lumesec) 0%,
-    var(--lumesec) 38%,
+    var(--color-indigo-600) 0%,
+    var(--lumesec) 36%,
     var(--lumesec-glint) 50%,
-    var(--lumesec) 62%,
-    var(--lumesec) 100%
+    var(--lumesec) 64%,
+    var(--color-indigo-600) 100%
   );
   background-clip: text;
+  -webkit-background-clip: text;
   background-size: 260% 100%;
   background-position: 100% 0;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--lumesec) 24%, transparent));
   animation: effort-slider-shimmer 2600ms cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+:global(.dark) .word[data-ultracode] {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-indigo-300) 0%,
+    var(--lumesec-soft) 36%,
+    var(--lumesec-glint) 50%,
+    var(--lumesec-soft) 64%,
+    var(--color-indigo-300) 100%
+  );
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--lumesec) 44%, transparent));
 }
 
 .stop {
@@ -177,7 +192,7 @@
 }
 
 .track[data-ultracode] .stop {
-  opacity: 0.45;
+  opacity: 0.55;
 }
 
 .track {
@@ -190,11 +205,13 @@
 }
 
 .track[data-effort-tier='xhigh'] {
-  box-shadow: 0 0 12px -4px color-mix(in srgb, var(--lumesec) 36%, transparent);
+  box-shadow: 0 0 12px -3px color-mix(in srgb, var(--lumesec) 38%, transparent);
 }
 
 .track[data-ultracode] {
-  box-shadow: 0 0 18px -3px color-mix(in srgb, var(--lumesec) 52%, transparent);
+  box-shadow:
+    0 0 16px -2px color-mix(in srgb, var(--lumesec) 46%, transparent),
+    0 0 6px -1px color-mix(in srgb, var(--color-indigo-500) 30%, transparent);
 }
 
 .track::before {
@@ -257,29 +274,62 @@
 .track[data-effort-tier='xhigh']::before {
   background-image: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--color-indigo-500) 64%, var(--lumesec-soft)) 0%,
-    color-mix(in srgb, var(--lumesec-soft) 72%, var(--lumesec)) 100%
+    var(--color-blue-500) 0%,
+    var(--color-indigo-500) 48%,
+    var(--lumesec) 100%
   );
 }
 
 :global(.dark) .track[data-effort-tier='xhigh']::before {
   background-image: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--color-indigo-500) 56%, var(--muted)) 0%,
-    color-mix(in srgb, var(--lumesec-soft) 78%, var(--lumesec)) 100%
+    color-mix(in srgb, var(--color-blue-600) 86%, var(--muted)) 0%,
+    var(--color-indigo-500) 48%,
+    var(--lumesec) 100%
   );
 }
 
 .track[data-ultracode]::before {
+  opacity: 1;
   background-image: linear-gradient(
-    95deg,
-    var(--color-indigo-500) 0%,
-    var(--lumesec) 40%,
-    var(--color-fuchsia-500) 74%,
-    var(--lumesec-glint) 100%
+    90deg,
+    var(--color-blue-500) 0%,
+    var(--color-indigo-500) 24%,
+    var(--lumesec) 54%,
+    color-mix(in srgb, var(--lumesec-glint) 46%, var(--lumesec)) 76%,
+    var(--color-indigo-500) 100%
   );
   background-size: 220% 100%;
-  animation: effort-slider-track-shimmer 2600ms ease-in-out infinite alternate;
+  animation: effort-slider-track-shimmer 2.8s ease-in-out infinite alternate;
+}
+
+:global(.dark) .track[data-ultracode]::before {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-blue-600) 0%,
+    var(--color-indigo-500) 24%,
+    var(--lumesec) 52%,
+    color-mix(in srgb, var(--lumesec-glint) 40%, var(--lumesec-soft)) 76%,
+    var(--color-indigo-500) 100%
+  );
+}
+
+.track[data-ultracode]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgb(255 255 255 / 28%) 48%,
+    rgb(255 255 255 / 12%) 54%,
+    transparent 68%
+  );
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  animation: effort-slider-track-sweep 2.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
 }
 
 .effects {
@@ -445,6 +495,16 @@
   }
 }
 
+@keyframes effort-slider-track-sweep {
+  from {
+    background-position: 115% 0;
+  }
+  65%,
+  to {
+    background-position: -15% 0;
+  }
+}
+
 @keyframes effort-slider-ultra-enter {
   from {
     opacity: 0;
@@ -484,6 +544,87 @@
       0 1px 2px rgb(0 0 0 / 28%),
       0 0 0 1px color-mix(in srgb, var(--lumesec) 75%, transparent),
       0 0 18px 4px color-mix(in srgb, var(--lumesec) 60%, transparent);
+  }
+}
+
+/* Fast + top effort (xhigh/ultra/max) supercharged overdrive aura */
+.root[data-overdrive] .word[data-ultracode] {
+  background-image: linear-gradient(
+    90deg,
+    #f59e0b 0%,
+    var(--lumesec) 35%,
+    #fde68a 50%,
+    var(--lumesec) 65%,
+    #f59e0b 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, #f59e0b 45%, var(--lumesec)));
+  animation: effort-slider-shimmer 1.15s linear infinite;
+}
+
+.root[data-overdrive] .track[data-ultracode] {
+  box-shadow:
+    0 0 14px 1px color-mix(in srgb, #f59e0b 34%, transparent),
+    0 0 22px 2px color-mix(in srgb, var(--lumesec) 40%, transparent);
+  animation: effort-slider-overdrive-track 1.4s ease-in-out infinite;
+}
+
+.root[data-overdrive] .track[data-ultracode]::before {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-indigo-500) 0%,
+    var(--lumesec) 28%,
+    #f59e0b 56%,
+    #fde68a 72%,
+    var(--lumesec) 100%
+  );
+  background-size: 240% 100%;
+  animation: effort-slider-track-shimmer 1.5s ease-in-out infinite alternate;
+}
+
+.root[data-overdrive] .track[data-ultracode]::after {
+  background-image: linear-gradient(
+    105deg,
+    transparent 28%,
+    rgb(254 243 199 / 46%) 48%,
+    rgb(255 255 255 / 24%) 54%,
+    transparent 68%
+  );
+  animation-duration: 1.35s;
+}
+
+.root[data-overdrive] .track[data-ultracode] .knobSurface {
+  animation: effort-slider-overdrive-glow 1.1s ease-in-out infinite;
+}
+
+@keyframes effort-slider-overdrive-track {
+  0%,
+  100% {
+    filter: saturate(1.15) brightness(1.03);
+  }
+  50% {
+    filter: saturate(1.45) brightness(1.14);
+  }
+}
+
+@keyframes effort-slider-overdrive-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 28%),
+      0 0 0 1.5px color-mix(in srgb, #f59e0b 78%, var(--lumesec)),
+      0 0 14px 2px color-mix(in srgb, #f59e0b 52%, transparent),
+      0 0 24px 4px color-mix(in srgb, var(--lumesec) 48%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 28%),
+      0 0 0 2px color-mix(in srgb, #fbbf24 90%, var(--lumesec)),
+      0 0 20px 5px color-mix(in srgb, #f59e0b 70%, transparent),
+      0 0 32px 7px color-mix(in srgb, var(--lumesec) 68%, transparent);
   }
 }
 

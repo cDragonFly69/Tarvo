@@ -58,6 +58,11 @@ import { NativeChatNoticeAuthRecovery } from '../../antigravity-auth/NativeChatA
 import { NATIVE_CHAT_GOAL_CHECK_SUMMARY } from '../../../../../../shared/native-chat/transcript/turns/native-chat-thread-goal-rows'
 
 const HOST_STATUS_WORDS: Record<AgentSessionHostStatusPresentation, () => string> = {
+  'project-memory-skipped': () =>
+    translate(
+      'components.native-chat.notices.projectMemorySkipped',
+      'Project memory was unavailable. This message was sent without shared project context.'
+    ),
   'history-repaired': () =>
     translate(
       'components.native-chat.notices.historyRepaired',

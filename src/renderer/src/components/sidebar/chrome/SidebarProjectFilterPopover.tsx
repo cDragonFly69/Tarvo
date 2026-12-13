@@ -24,13 +24,21 @@ function projectMonogram(name: string): string {
   return cleaned.toUpperCase()
 }
 
+function repoLabel(repo: Repo): string {
+  if (repo.displayName?.trim()) {
+    return repo.displayName.trim()
+  }
+  const parts = repo.path.split(/[\\/]/).filter(Boolean)
+  return parts.at(-1) || repo.path
+}
+
 function ProjectBadgeIcon({ repo }: { repo: Repo }): React.JSX.Element {
   const repoIcon = repo.repoIcon
   const hasCustomMark = repoIcon && !(repoIcon.type === 'lucide' && repoIcon.name === 'Folder')
   if (hasCustomMark) {
     return <RepoMark repo={repo} size="sm" />
   }
-  const label = repo.displayName || repo.name
+  const label = repoLabel(repo)
   return (
     <span
       aria-hidden
@@ -72,12 +80,12 @@ export function SidebarProjectFilterButton(): React.JSX.Element {
 
   const filteredRepos = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const visible = repos.filter((repo) => !repo.hidden)
+    const visible = repos.filter((repo) => !repo.hiddenAt)
     if (!q) {
       return visible
     }
     return visible.filter((repo) => {
-      const name = (repo.displayName || repo.name).toLowerCase()
+      const name = repoLabel(repo).toLowerCase()
       return name.includes(q) || repo.path.toLowerCase().includes(q)
     })
   }, [repos, query])
@@ -182,7 +190,7 @@ export function SidebarProjectFilterButton(): React.JSX.Element {
         <div className="scrollbar-sleek mt-0.5 flex max-h-64 flex-col gap-0.5 overflow-y-auto">
           {filteredRepos.map((repo) => {
             const selected = selectedRepoId === repo.id
-            const label = repo.displayName || repo.name
+            const label = repoLabel(repo)
             return (
               <button
                 key={repo.id}
@@ -229,7 +237,7 @@ export function SidebarActiveProjectChip(): React.JSX.Element | null {
   if (!repo) {
     return null
   }
-  const label = repo.displayName || repo.name
+  const label = repoLabel(repo)
   return (
     <div className="flex items-center gap-1.5 rounded-lg bg-purple-500/10 px-2 py-1 text-xs font-medium text-foreground dark:bg-purple-400/15">
       <ProjectBadgeIcon repo={repo} />

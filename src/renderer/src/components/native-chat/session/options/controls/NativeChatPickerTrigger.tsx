@@ -20,7 +20,7 @@ function AutoMarqueeText({
   effortTier
 }: {
   text: string
-  slot: 'name' | 'source' | 'effort' | 'detail'
+  slot: 'source' | 'effort' | 'detail'
   className?: string
   effortTier?: string
 }): React.JSX.Element {
@@ -57,7 +57,6 @@ function AutoMarqueeText({
     <span
       ref={boxRef}
       data-model-trigger-marquee=""
-      data-model-trigger-name={slot === 'name' ? '' : undefined}
       data-model-trigger-source={slot === 'source' ? '' : undefined}
       data-model-trigger-effort={slot === 'effort' ? '' : undefined}
       data-effort-tier={slot === 'effort' ? effortTier : undefined}
@@ -159,7 +158,10 @@ export function NativeChatPickerTrigger({
             data-model-picked={model?.picked}
             aria-label={props.accessibleName}
             aria-disabled={props.disabled || undefined}
-            className={cn('group/model-trigger shrink', !model && 'max-w-40')}
+            className={cn(
+              'group/model-trigger min-w-0 max-w-full shrink',
+              model ? 'h-auto min-h-9' : 'max-w-40'
+            )}
             onClick={(event) => {
               if (props.disabled) {
                 event.preventDefault()
@@ -183,9 +185,11 @@ export function NativeChatPickerTrigger({
                 {props.icon}
                 <span
                   data-model-trigger-body=""
-                  className="ms-1.5 me-1.5 flex shrink-0 -translate-y-px flex-col overflow-hidden"
+                  className="ms-1.5 me-1.5 flex min-w-0 -translate-y-px flex-col"
                 >
-                  <AutoMarqueeText text={props.label} slot="name" />
+                  <span data-model-trigger-name="" translate="no">
+                    {props.label}
+                  </span>
                   {(model.sourceLabel || model.effortLabel || model.detail) && (
                     <span
                       data-model-trigger-detail=""
@@ -274,7 +278,7 @@ export function NativeChatPickerTrigger({
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={4}>
         <div className="space-y-0.5">
-          <div className="line-clamp-2 max-w-64 break-words">{props.tooltipLabel}</div>
+          <div className="max-w-64 wrap-anywhere whitespace-normal">{props.tooltipLabel}</div>
           {props.disabledReason ? <div>{props.disabledReason}</div> : null}
           {props.dispatched ? (
             <div>

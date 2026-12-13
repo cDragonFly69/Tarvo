@@ -19,16 +19,18 @@ export function EffortSliderLevelName({
   const [word, setWord] = useState<{
     index: number
     text: string
+    ultra: boolean
     previous: string | null
     previousUltra: boolean
     direction: number
-  }>({ index, text, previous: null, previousUltra: false, direction: 1 })
-  if (word.index !== index || word.text !== text) {
+  }>({ index, text, ultra: ultracode, previous: null, previousUltra: false, direction: 1 })
+  if (word.index !== index || word.text !== text || word.ultra !== ultracode) {
     setWord({
       index,
       text,
+      ultra: ultracode,
       previous: word.index !== index ? word.text : null,
-      previousUltra: word.index !== index && word.index > index && tier !== 'max',
+      previousUltra: word.index !== index && word.ultra,
       direction: index > word.index ? 1 : -1
     })
   }

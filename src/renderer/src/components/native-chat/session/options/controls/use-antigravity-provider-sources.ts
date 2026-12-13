@@ -78,9 +78,33 @@ export function buildAntigravityProviders(state: AntigravityAccountState | null)
 }
 
 let cachedAntigravityAccountState: AntigravityAccountState | null = null
+const antigravityAccountStateListeners = new Set<(state: AntigravityAccountState) => void>()
+
+export function publishAntigravityAccountState(
+  next: AntigravityAccountState,
+  options?: { invalidateModels?: boolean }
+): void {
+  cachedAntigravityAccountState = next
+  if (options?.invalidateModels) {
+    forgetHostModelCatalogSnapshots({ kind: 'local' }, ['antigravity'])
+  }
+  for (const listener of antigravityAccountStateListeners) {
+    listener(next)
+  }
+}
+
+export function subscribeAntigravityAccountState(
+  listener: (state: AntigravityAccountState) => void
+): () => void {
+  antigravityAccountStateListeners.add(listener)
+  return () => {
+    antigravityAccountStateListeners.delete(listener)
+  }
+}
 
 export function resetAntigravityProviderSourcesCacheForTest(): void {
   cachedAntigravityAccountState = null
+  antigravityAccountStateListeners.clear()
 }
 
 export function useAntigravityProviderSources(
@@ -140,9 +164,18 @@ export function useAntigravityProviderSources(
     }
     readAccounts()
     window.addEventListener('focus', readAccounts)
+    const unsubscribeAccountState = subscribeAntigravityAccountState((next) => {
+      if (!disposed) {
+        hasStateRef.current = true
+        setState(next)
+        setError(null)
+        setModelsRevision((value) => value + 1)
+      }
+    })
     return () => {
       disposed = true
       window.removeEventListener('focus', readAccounts)
+      unsubscribeAccountState()
     }
   }, [accountsEnabled, accountsRevision])
 
@@ -225,10 +258,9 @@ export function useAntigravityProviderSources(
       if (requestRevision !== selectRevisionRef.current) {
         return
       }
-      cachedAntigravityAccountState = next
+      publishAntigravityAccountState(next, { invalidateModels: true })
       setState(next)
       setError(null)
-      forgetHostModelCatalogSnapshots({ kind: 'local' }, ['antigravity'])
       setModelsRevision((value) => value + 1)
     } catch (cause: unknown) {
       if (requestRevision !== selectRevisionRef.current) {

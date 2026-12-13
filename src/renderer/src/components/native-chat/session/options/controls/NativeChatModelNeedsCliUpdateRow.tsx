@@ -31,7 +31,7 @@ export function NativeChatModelNeedsCliUpdateRow({
         <TooltipTrigger asChild>
           <span className="flex min-w-0 flex-1 items-center gap-2">
             <NativeChatModelIcon model={model.id} />
-            <span className="min-w-0 flex-1 truncate py-0.5 text-muted-foreground">
+            <span className="min-w-0 flex-1 wrap-anywhere whitespace-normal py-0.5 text-muted-foreground">
               {model.name}
             </span>
             {update.runnable ? (

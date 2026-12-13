@@ -3,7 +3,7 @@ import type { SessionOptionDescriptor } from '../../../../../../../shared/native
 import { getDefaultSettings } from '../../../../../../../shared/tavro-profiles/constants'
 import { NativeChatModelIcon } from './NativeChatModelIcon'
 import { NativeChatProviderField } from './NativeChatProviderField'
-import { NativeChatReasoningCard } from './NativeChatReasoningCard'
+import { NativeChatOptionSpeedFooter, NativeChatReasoningCard } from './NativeChatReasoningCard'
 import type { ProviderFieldQuotaSummary } from './provider-field-quota-summary'
 
 const effortDescriptor: SessionOptionDescriptor = {
@@ -26,6 +26,7 @@ const effortDescriptor: SessionOptionDescriptor = {
 }
 
 function FooterPreview(props: {
+  fast?: boolean
   label: string
   quota: ProviderFieldQuotaSummary
 }): React.JSX.Element {
@@ -35,6 +36,24 @@ function FooterPreview(props: {
         <NativeChatReasoningCard
           compact
           effort={effortDescriptor}
+          speedControl={
+            props.fast !== undefined && (
+              <NativeChatOptionSpeedFooter
+                speed={{
+                  id: 'fastMode',
+                  label: 'Fast',
+                  category: 'mode',
+                  transport: 'agent-session',
+                  settable: true,
+                  valueSource: 'applied',
+                  kind: { type: 'boolean', currentValue: props.fast }
+                }}
+                disabled={false}
+                onSet={() => {}}
+                onAction={() => {}}
+              />
+            )
+          }
           options={[]}
           pendingIds={new Set()}
           onSet={() => {}}
@@ -66,6 +85,7 @@ export const antigravityDualPool = defineFixture({
   store: zhStore,
   render: () => (
     <FooterPreview
+      fast
       label="c1762035794@gmail.com"
       quota={{
         tone: 'healthy',
@@ -84,6 +104,7 @@ export const lowQuotaWarning = defineFixture({
   store: zhStore,
   render: () => (
     <FooterPreview
+      fast={false}
       label="c1762035794@gmail.com"
       quota={{
         tone: 'critical',

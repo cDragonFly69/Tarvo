@@ -9,6 +9,7 @@ import {
   type ProjectContextSource
 } from '../../shared/project-context/project-context-contract'
 import type { ProjectContextCandidate } from './project-context-store'
+import { isProjectPreference } from './project-context-retrieval'
 
 export type ProjectContextOrigin = Omit<
   ProjectContextSource,
@@ -34,7 +35,10 @@ function category(text: string): ProjectContextKind | null {
   if (/不要|不能|禁止|不得|仅限|只允许|不允许|\b(never|must not|constraint)\b/i.test(text)) {
     return 'constraint'
   }
-  if (/必须|需要|要求|支持|\b(must|requirement|required|should)\b/i.test(text)) {
+  if (
+    isProjectPreference(text) ||
+    /必须|需要|要求|支持|架构决策|约定|\b(must|requirement|required|should|decision)\b/i.test(text)
+  ) {
     return 'requirement'
   }
   if (/测试|验收|\b(tests?|passed|verified)\b/i.test(text)) {

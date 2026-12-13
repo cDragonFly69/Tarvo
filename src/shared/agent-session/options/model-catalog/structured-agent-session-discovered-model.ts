@@ -8,6 +8,25 @@ import type { AgentSessionOptionsResult } from '../protocol/agent-session-option
 import type { AgentType } from '../../../agent-status/contracts/agent-status-types'
 import { usesModelSpecificAcpEfforts } from './agent-model-catalog-ownership'
 import { unlistedModelLabel } from './model-id-label'
+import { catalogEffortLevels } from '../reconciliation/structured-agent-session-effective-effort'
+
+export function listedCodexCapabilities(model: CatalogModel) {
+  if (model.declaredDefaultEffort === undefined) {
+    return {}
+  }
+  return {
+    ...(model.effortsKnown === false
+      ? {}
+      : { listedEfforts: catalogEffortLevels(model.options) ?? [] }),
+    listedFastMode: model.options.some(
+      (option) =>
+        option.id === 'fastMode' ||
+        (option.id === 'serviceTier' &&
+          option.kind.type === 'select' &&
+          option.kind.choices.some(isFastServiceTier))
+    )
+  }
+}
 
 export function structuredModelEfforts(
   model: AgentSessionOptionsResult['models'][number]
@@ -78,7 +97,7 @@ export function discoveredModel(
   const effort = effortOption(model, agent)
   const serviceTier = model.serviceTiers?.length ? serviceTierOption(model.serviceTiers) : null
   return {
-    ...(usesModelSpecificAcpEfforts(agent) && model.effortsKnown === false
+    ...((agent === 'codex' || usesModelSpecificAcpEfforts(agent)) && model.effortsKnown === false
       ? { effortsKnown: false as const }
       : {}),
     ...(model.declaredDefaultEffort !== undefined

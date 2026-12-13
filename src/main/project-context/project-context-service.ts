@@ -13,6 +13,11 @@ import type {
   ProjectContextSourceRevision
 } from './project-context-store'
 import { projectContextPacket } from './project-context-packet'
+import { withProjectMemory } from './project-context-turn'
+import { withTimeoutResult } from '../../shared/concurrency/promise-timeout-fallback'
+import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
+
+const CONTEXT_LOOKUP_MS = 500
 
 export type ProjectContextSession = { scope: ProjectContextScope; origin: ProjectContextOrigin }
 type CaptureQueue = {
@@ -214,60 +219,72 @@ export class ProjectContextService {
     void this.retry(sessionId, queue)
   }
 
-  private async plan(sessionId: string, clientMessageId: string | undefined) {
+  private async readySession(sessionId: string) {
+    const target = await this.resolveSession(sessionId)
+    if (target) {
+      const key = projectContextScopeKey(target.scope)
+      const pending = [...this.queues].filter(([id]) => this.sessionScopes.get(id) === key)
+      await Promise.all(pending.map(([, queue]) => queue.pending))
+    }
+    return target
+  }
+
+  async plan(
+    sessionId: string,
+    clientMessageId: string | undefined,
+    message?: AgentJournalMessageItem
+  ) {
     if (!clientMessageId) {
       return null
     }
-    const target = await this.resolveSession(sessionId)
+    const lookup = await withTimeoutResult(
+      this.readySession(sessionId).catch((error: unknown) => ({ error })),
+      CONTEXT_LOOKUP_MS
+    )
+    if (!lookup.ok) {
+      throw new Error('Project context lookup timed out.')
+    }
+    const target = lookup.value
+    if (target && 'error' in target) {
+      throw target.error
+    }
     if (!target) {
       return null
     }
-    const snapshot = await this.snapshot(target.scope)
-    const text = await this.deps.store.prepare(target.scope, (current) =>
-      projectContextPacket(snapshot.enabled ? current : snapshot, {
-        sessionId,
-        sessionName: target.origin.sessionName,
-        agent: target.origin.agent,
-        clientMessageId,
-        preparedAt: this.deps.now?.() ?? Date.now()
-      })
-    )
+    const key = projectContextScopeKey(target.scope)
+    const query =
+      message?.translationOriginal ??
+      message?.blocks
+        .filter((block) => block.type === 'text')
+        .map((block) => block.text)
+        .join('\n')
+    const text = await this.deps.store.prepare(target.scope, (current) => {
+      // Never inject a stale revision while a removal or edit is waiting to be saved.
+      if (
+        current.enabled &&
+        [...this.queues].some(
+          ([id, queue]) => queue.jobs.length && this.sessionScopes.get(id) === key
+        )
+      ) {
+        throw new Error('Project context has pending revisions.')
+      }
+      return projectContextPacket(
+        current,
+        {
+          sessionId,
+          sessionName: target.origin.sessionName,
+          agent: target.origin.agent,
+          clientMessageId,
+          preparedAt: this.deps.now?.() ?? Date.now()
+        },
+        query
+      )
+    })
     // A transport write is not a receipt. Only the journal's acceptance above proves reception.
     return { text, given: () => {} }
   }
 
-  withTurnContext(
-    previous: StructuredAgentSessionTurnContext | undefined
-  ): StructuredAgentSessionTurnContext {
-    const combine = async (
-      prior: Promise<Awaited<ReturnType<StructuredAgentSessionTurnContext['plan']>>>,
-      sessionId: string,
-      clientMessageId?: string
-    ) => {
-      const [existing, shared] = await Promise.all([prior, this.plan(sessionId, clientMessageId)])
-      if (!shared) {
-        return existing
-      }
-      return {
-        ...existing,
-        text: [existing?.text, shared.text].filter(Boolean).join('\n\n'),
-        given: existing?.given ?? shared.given
-      }
-    }
-    return {
-      ...previous,
-      plan: (id, message, held, delivery) =>
-        combine(
-          previous?.plan(id, message, held, delivery) ?? Promise.resolve(null),
-          id,
-          delivery?.clientMessageId
-        ),
-      launchUpdate: (id, held, delivery) =>
-        combine(
-          previous?.launchUpdate?.(id, held, delivery) ?? Promise.resolve(null),
-          id,
-          delivery?.clientMessageId
-        )
-    }
+  withTurnContext(previous: StructuredAgentSessionTurnContext | undefined) {
+    return withProjectMemory(this, previous)
   }
 }

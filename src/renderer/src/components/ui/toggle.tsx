@@ -10,6 +10,7 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: 'bg-transparent',
+        bare: 'bg-transparent text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-transparent',
         rail: 'rounded-xl bg-transparent text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring data-[pressed=true]:bg-accent data-[pressed=true]:text-accent-foreground',
         outline:
           'border border-input bg-transparent shadow-xs hover:bg-accent hover:text-accent-foreground',
@@ -24,6 +25,7 @@ const toggleVariants = cva(
       size: {
         default: 'h-9 min-w-9 px-2',
         icon: 'size-11 shrink-0 p-0',
+        'icon-compact': 'size-6 shrink-0 p-0 pointer-coarse:size-11',
         xs: 'h-8 min-w-8 px-2 text-xs pointer-coarse:min-h-11 pointer-coarse:min-w-11',
         sm: 'h-8 min-w-8 px-1.5',
         lg: 'h-10 min-w-10 px-2.5'

@@ -1,6 +1,11 @@
 import { z } from 'zod'
+import { durableMemory, memoryIdentity } from './project-context-retrieval'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import { ProjectContextSnapshotSchema } from '../../shared/project-context/project-context-contract'
+import {
+  PROJECT_CONTEXT_MAX_ENTRIES,
+  ProjectContextSnapshotSchema,
+  type ProjectContextEntry
+} from '../../shared/project-context/project-context-contract'
 
 const PacketSchema = lazyZodSchema(() =>
   z.object({
@@ -22,3 +27,43 @@ export const ProjectContextFileSchema = lazyZodSchema(() =>
 
 export type ProjectContextFile = z.infer<typeof ProjectContextFileSchema>
 export type ProjectContextPacket = z.infer<typeof PacketSchema>
+
+export function retainedEntries(
+  entries: Map<string, ProjectContextEntry>,
+  file: ProjectContextFile
+) {
+  const overflow = entries.size - PROJECT_CONTEXT_MAX_ENTRIES
+  const rows = [...entries.values()]
+  if (overflow <= 0) {
+    return rows
+  }
+  // Retain review decisions and outstanding packet references across recapture.
+  const protectedIds = new Set(file.packets.flatMap((packet) => packet.entries.map(({ id }) => id)))
+  for (const entry of file.entries) {
+    if (entry.excluded || durableMemory(entry) || entries.get(entry.id)?.excluded) {
+      protectedIds.add(entry.id)
+    }
+  }
+  // Consolidate duplicate evidence before retiring unique history.
+  const ordered = rows
+    .filter((entry) => !protectedIds.has(entry.id))
+    .sort((a, b) => a.updatedAt - b.updatedAt)
+  const latest = new Map<string, string>()
+  const duplicates: string[] = []
+  for (const entry of ordered) {
+    const key = JSON.stringify([memoryIdentity(entry), entry.status, entry.source.actor])
+    const older = latest.get(key)
+    if (older) {
+      duplicates.push(older)
+    }
+    latest.set(key, entry.id)
+  }
+  const removed = new Set(duplicates.slice(0, overflow))
+  for (const entry of ordered) {
+    if (removed.size === overflow) {
+      break
+    }
+    removed.add(entry.id)
+  }
+  return rows.filter(({ id }) => !removed.has(id))
+}

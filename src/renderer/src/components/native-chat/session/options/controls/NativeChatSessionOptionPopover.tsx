@@ -173,7 +173,7 @@ export function NativeChatSessionOptionPopover(
   const onOpenChange = (next: boolean): void => {
     if (next) {
       setSourceBrowse(null)
-      if (!ccSwitch.available || isDirectClient) {
+      if (!browser.codexAccount && (!ccSwitch.available || isDirectClient)) {
         props.onDemandModels?.(false)
       }
     }
@@ -185,7 +185,7 @@ export function NativeChatSessionOptionPopover(
     alternateCatalog.refresh()
     codexCatalog.refresh()
     antigravityCatalog.refresh(forceModels)
-    if (forceModels && isDirectClient) {
+    if (forceModels && (isDirectClient || browser.codexAccount)) {
       props.onDemandModels?.(true)
     }
   }
@@ -225,8 +225,8 @@ export function NativeChatSessionOptionPopover(
         }}
         onBrowse={async (target) => {
           setRequestedOptionId(null)
-          setSourcesOpen(false)
           await browser.selectSource(target, routeFor)
+          setSourcesOpen(false)
         }}
       />
     ) : undefined

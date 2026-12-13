@@ -17,7 +17,6 @@ import { NativeChatModelRouteSidebar } from './NativeChatModelRouteSidebar'
 import { NativeChatModelCapabilities } from './NativeChatModelCapabilities'
 import {
   modelBrandName,
-  modelBrandPublisher,
   nativeChatModelBrand,
   type NativeChatModelBrand
 } from './native-chat-model-brand'
@@ -157,12 +156,6 @@ export function NativeChatModelCombobox({
     const source =
       fromSource || (brandBrowser && sourceChoices.some((item) => item.value === choice.value))
     const description = nativeChatModelDescription(choice.value, choice.description, t)
-    const publisher = modelBrandPublisher(brandOf(choice.value), t)
-    const subtitle = publisher
-      ? current
-        ? `${publisher} · ${t('modelRoute.latestBadge', 'Latest')}`
-        : publisher
-      : undefined
     return (
       <ModelPickerItem
         key={choice.value}
@@ -180,6 +173,7 @@ export function NativeChatModelCombobox({
           brandBrowser && (
             <NativeChatModelCapabilities
               model={choice.value}
+              listedFastMode={choice.listedFastMode}
               hasEffort={brandBrowser.reasoning.has(choice.value)}
             />
           )
@@ -187,11 +181,11 @@ export function NativeChatModelCombobox({
         onSelect={() => onSelect(choice.value)}
         icon={
           brandBrowser || searching ? (
-            <NativeChatModelIcon model={choice.value} size={brandBrowser ? 22 : 14} />
+            <NativeChatModelIcon model={choice.value} size={brandBrowser ? 16 : 14} />
           ) : undefined
         }
         label={label}
-        subtitle={brandBrowser ? subtitle : undefined}
+        subtitle={undefined}
         description={
           description ??
           (label !== choice.value && (source || Boolean(brandBrowser)) ? choice.value : undefined)

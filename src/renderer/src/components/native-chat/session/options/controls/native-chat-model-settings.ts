@@ -162,6 +162,14 @@ export function routedReasoningChoices(
   allowNativeEffortFallback = true,
   catalogUnavailableFallback = false
 ): SessionOptionSelectChoice[] {
+  if (allowNativeEffortFallback && nativeModel.kind.type === 'select') {
+    const listed = nativeModel.kind.choices.find(
+      (entry) => entry.value === modelId && !entry.unlisted
+    )?.listedEfforts
+    if (listed) {
+      return listed.filter(isCcSwitchEffort).map((value) => ({ value, label: value }))
+    }
+  }
   if (
     sourceModel &&
     (sourceModel.reasoningLevels.length ||

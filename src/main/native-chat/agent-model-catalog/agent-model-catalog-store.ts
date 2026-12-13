@@ -7,6 +7,7 @@ import {
   createAgentModelCatalogSuccessWriter,
   retireAgentModelCatalogObservations,
   agentModelCatalogLaunchAgents,
+  catalogReadDue,
   agentModelCatalogEntryIsStale
 } from './agent-model-catalog-entry-lifetime'
 import { independentAgentModelCatalog } from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
@@ -194,9 +195,7 @@ export class AgentModelCatalogStore {
   /** The listings running now, for a later forgetSeenRows to tell from newer ones. */
   runningListings = (): ReadonlySet<InFlightListing> => new Set(this.refreshes.values())
 
-  expireFailure(fingerprint: string): void {
-    this.failures.expire(fingerprint)
-  }
+  expireFailure = (fingerprint: string): void => this.failures.expire(fingerprint)
 
   expireAgent(agent: string): void {
     this.retireListings(agent)
@@ -325,19 +324,18 @@ export class AgentModelCatalogStore {
     if (this.isListing(fingerprint) || this.hasActiveFailure(fingerprint)) {
       return false
     }
-    const entry = this.entries.get(fingerprint)
-    return !this.partialAttempts.has(fingerprint) && (!entry || this.isStale(entry))
-  }
-
-  /** Only probes can refresh expired unavailability, even beside a fresh live catalog. */
-  heldReasonDue(fingerprint: string): boolean {
-    return this.failures.unavailableDue(fingerprint)
+    return catalogReadDue(
+      this.entries.get(fingerprint),
+      this.partialAttempts.get(fingerprint),
+      this.dueEntries.has(fingerprint),
+      this.now()
+    )
   }
 
   probeDue(fingerprint: string): boolean {
     return (
       this.shouldRefresh(fingerprint) ||
-      (!this.isListing(fingerprint) && this.heldReasonDue(fingerprint))
+      (!this.isListing(fingerprint) && this.failures.unavailableDue(fingerprint))
     )
   }
 

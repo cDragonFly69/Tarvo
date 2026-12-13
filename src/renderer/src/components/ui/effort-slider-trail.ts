@@ -155,17 +155,17 @@ export function drawTrail(
     return
   }
   const growth = state.growing ? easeOutCubic(state.ultra) : state.ultra // shoots out, then settles
-  const { dot, accent, glint } = colors
+  const { glint } = colors
   const t = now / 1000
-  const start = thumbX - EFFORT_SLIDER_THUMB_WIDTH / 2 // the trail starts at the thumb's left edge
+  const start = thumbX // extend behind the knob so there is no hard vertical seam
   const length = width * TRAIL_LENGTH // and reaches three quarters of the track
 
-  // soft violet bloom behind the trail, strongest at the thumb
-  const bloom = context.createLinearGradient(start, 0, start - length, 0)
-  bloom.addColorStop(0, rgba(accent, 0.26 * smoothstep(0, 0.35, growth)))
-  bloom.addColorStop(1, rgba(accent, 0))
+  // soft luminous glint bloom near the knob over the vibrant gradient track
+  const bloom = context.createLinearGradient(start, 0, start - length * 0.55, 0)
+  bloom.addColorStop(0, rgba(glint, 0.24 * smoothstep(0, 0.35, growth)))
+  bloom.addColorStop(1, rgba(glint, 0))
   context.fillStyle = bloom
-  context.fillRect(Math.max(0, start - length), 0, Math.min(length, start), height)
+  context.fillRect(Math.max(0, start - length * 0.55), 0, Math.min(length * 0.55, start), height)
 
   // light pulses, travelling right to left (0 = thumb, 1 = end of trail)
   const pulses = reduced ? [] : [(t * 0.48) % 1.3, (t * 0.48 + 0.62) % 1.3]
@@ -199,32 +199,30 @@ export function drawTrail(
       continue
     }
 
-    let alpha = 0.95 - 0.68 * n
-    let tint = 1 - smoothstep(0.2, 1, n) * 0.85
-    let white = 0
+    let alpha = 0.82 - 0.62 * n
+    let white = 0.48 + (1 - n) * 0.32
 
     if (flashWindow > 0) {
       const flash = Math.exp(-(growth - threshold) / 0.05) * flashWindow
-      alpha += flash * 0.5
-      white += flash * 0.7
+      alpha += flash * 0.45
+      white += flash * 0.45
     }
     if (!reduced) {
-      alpha *= 0.66 + 0.34 * Math.sin(t * d.speed + d.phase)
+      alpha *= 0.58 + 0.42 * Math.sin(t * d.speed + d.phase)
     }
-    alpha += pulse * 0.6 + burstGlow * 0.7
-    white += pulse * 0.55 + burstGlow * 0.55
-    alpha *= appear * (1 - smoothstep(0.82, 1, n) * 0.6)
+    alpha += pulse * 0.55 + burstGlow * 0.65
+    white += pulse * 0.4 + burstGlow * 0.4
+    alpha *= appear * (1 - smoothstep(0.76, 1, n) * 0.72)
 
-    alpha = clamp(alpha, 0, 1)
-    if (alpha < 0.02) {
+    alpha = clamp(alpha, 0, 0.92)
+    if (alpha < 0.03) {
       continue
     }
-    tint = clamp(tint, 0, 1)
     white = clamp(white, 0, 1)
-    // lattice grey toward the accent along the trail, then toward the glint where it flashes (inlined: hot loop)
-    const red = (dot[0] + (accent[0] - dot[0]) * tint) * (1 - white) + glint[0] * white
-    const green = (dot[1] + (accent[1] - dot[1]) * tint) * (1 - white) + glint[1] * white
-    const blue = (dot[2] + (accent[2] - dot[2]) * tint) * (1 - white) + glint[2] * white
+    // luminous glint-to-white stardust pixels dancing over the solid vibrant gradient fill
+    const red = glint[0] + (255 - glint[0]) * white
+    const green = glint[1] + (255 - glint[1]) * white
+    const blue = glint[2] + (255 - glint[2]) * white
     context.globalAlpha = alpha
     context.fillStyle = `rgb(${red | 0},${green | 0},${blue | 0})`
     context.fillRect(d.x - DOT_SIZE / 2, d.y - DOT_SIZE / 2, DOT_SIZE, DOT_SIZE)
