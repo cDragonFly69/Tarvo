@@ -1,5 +1,10 @@
 pub mod controlled_process;
+pub mod daemon_health;
+pub mod daemon_lifecycle_protocol;
+pub mod daemon_session_snapshot;
+pub mod endpoint_ownership;
 pub mod output_sink;
+pub mod process_scopes;
 pub mod process_table;
 pub mod process_tree;
 pub mod producer_pause;
@@ -35,4 +40,34 @@ pub use pty_scrollback::{
 };
 pub use pty_scrollback_protocol::{
     PtyScrollbackRequest, PtyScrollbackResponse, PtyScrollbackService, serve_runtime_pty_scrollback,
+};
+pub use daemon_health::{
+    DEFAULT_DAEMON_PROTOCOL_VERSION, DEFAULT_HEALTH_CHECK_TIMEOUT_MS, DaemonHealth,
+    DaemonHealthCheck, DaemonHealthCoverage, ProcessLivenessVerdict, ProcessSignalEvidence,
+    TerminalDaemonLivenessReport, check_daemon_health, daemon_socket_dir_is_trusted,
+    inspect_daemon_record_process, inspect_process_liveness, inspect_process_signal,
+    parse_linux_start_ticks, pty_spawn_health_platform_coverage,
+};
+pub use daemon_lifecycle_protocol::{
+    DaemonLifecycleRequest, DaemonLifecycleResponse, DaemonLifecycleService,
+    serve_runtime_daemon_lifecycle,
+};
+pub use daemon_session_snapshot::{
+    CheckpointReadOutcome, CheckpointWriteOutcome, DEFAULT_CHECKPOINT_MAX_BYTES,
+    HARD_MAX_CHECKPOINT_BYTES, TerminalCheckpointFile, TerminalModes, decode_log_header,
+    encode_log_header, read_checkpoint, validate_checkpoint, write_checkpoint_atomic,
+};
+pub use endpoint_ownership::{
+    DEFAULT_ENDPOINT_PROBE_TIMEOUT_MS, DaemonEndpointOwnershipState, DaemonEndpointPublishOutcome,
+    DaemonSocketIdentity, ParsedDaemonPid, PtyProcessCeilingState, SocketProbeOutcome,
+    endpoint_is_proven_dead, get_daemon_socket_bind_path, parse_daemon_pid_file,
+    probe_socket_connect, publish_daemon_endpoint, read_daemon_endpoint_ownership_state,
+    read_daemon_socket_identity, salvage_pid_from_corrupt_daemon_record,
+};
+pub use process_scopes::{
+    LoginSessionWatchDecision, LoginSessionWatchEvent, LoginSessionWatchTiming,
+    MIN_PROCESS_CEILING, MacosLoginSessionWatchState, ProcessCeilingParse,
+    REQUIRED_CONSECUTIVE_REJECTIONS, cgroup_is_inside_user_manager, cgroup_path_from_proc_line,
+    check_scope_unit_ownership, daemon_scope_unit_name, parse_pty_process_ceiling,
+    terminal_slice_name,
 };
