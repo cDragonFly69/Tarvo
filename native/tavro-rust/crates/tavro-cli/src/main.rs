@@ -46,6 +46,18 @@ enum Command {
         #[arg(long)]
         retention_cutoff_ms: Option<f64>,
     },
+    /// Write, compact, and purge an AI Vault session-search SQLite FTS5 index over NDJSON stdio.
+    SessionSearchIndex {
+        #[arg(long)]
+        database: PathBuf,
+        #[arg(long)]
+        commit_chars: Option<usize>,
+    },
+    /// Read, verify context epochs, write, and retain agent session journals over NDJSON stdio.
+    SessionJournal {
+        #[arg(long)]
+        database: PathBuf,
+    },
     /// Run bounded Quick-Open file path filtering and ranking for an authorized workspace root.
     WorkspaceSearchPaths,
     /// Run bounded workspace file listing with inventory/byte budgets and two-phase ignore priority.
@@ -187,6 +199,10 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "history.opencode-sqlite",
                 "history.claude-transcript",
                 "search.session-fts5",
+                "search.session-index-writer",
+                "search.session-index-compaction",
+                "history.session-journal-read",
+                "history.session-journal-write",
                 "workspace.search-paths",
                 "workspace.list-files",
                 "workspace.search-text",
@@ -263,6 +279,24 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
             return Ok(tavro_history::serve_session_search(
                 &database,
                 retention_cutoff_ms,
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::SessionSearchIndex {
+            database,
+            commit_chars,
+        } => {
+            return Ok(tavro_history::serve_session_search_index(
+                &database,
+                commit_chars,
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::SessionJournal { database } => {
+            return Ok(tavro_history::serve_session_journal(
+                &database,
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);
