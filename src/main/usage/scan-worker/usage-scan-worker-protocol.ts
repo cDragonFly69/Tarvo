@@ -57,6 +57,11 @@ export type UsageScanWorkerRequestBody =
 
 export type UsageScanWorkerRequest = UsageScanWorkerRequestBody & { id: number }
 
+/** Control frames let the host release the worker-owned resident Rust channel before termination. */
+export type UsageScanWorkerControlMessage = { type: 'dispose-rust-multiplex' }
+export type UsageScanWorkerControlAck = { type: 'rust-multiplex-disposed' }
+export type UsageScanWorkerInboundMessage = UsageScanWorkerRequest | UsageScanWorkerControlMessage
+
 /** Scan result per provider: only the projections main reports from. */
 export type UsageScanWorkerScanValue = (
   | {

@@ -1,0 +1,117 @@
+{
+  "generatedAt": "2026-12-14T17:00:05.946Z",
+  "platform": "darwin-arm64",
+  "nodeVersion": "v26.12.1",
+  "cpuModel": "Apple M4 Max",
+  "cpuCores": 14,
+  "loadavgStart": [45.5185546875, 48.291015625, 49.7314453125],
+  "loadavgEnd": [47.23828125, 48.6015625, 49.83251953125],
+  "iterations": 200,
+  "beforeRef": "f68282fa859207d8a42295577dabb9b5b5026319",
+  "runtimePath": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
+  "runtimeSha256": "4de4a5818f564ef46f7c5888b20250bf64dd1b975a8fa473d32d3a84246eea2d",
+  "highFrequencyCalls": {
+    "workspaceFileAuth": {
+      "shortSpawnMs": {
+        "samples": 200,
+        "medianMs": 2.7,
+        "p95Ms": 3.4,
+        "minMs": 2.6,
+        "maxMs": 4.5
+      },
+      "residentMultiplexMs": {
+        "samples": 200,
+        "medianMs": 0,
+        "p95Ms": 0,
+        "minMs": 0,
+        "maxMs": 0.1
+      },
+      "shortSpawnTotals": {
+        "totalMs": 564.11,
+        "avgMs": 2.8206
+      },
+      "residentMultiplexTotals": {
+        "totalMs": 2.87,
+        "avgMs": 0.0143
+      },
+      "residentRssMb": 7.28
+    },
+    "workspaceFileIoStat": {
+      "shortSpawnMs": {
+        "samples": 200,
+        "medianMs": 2.7,
+        "p95Ms": 2.9,
+        "minMs": 2.5,
+        "maxMs": 3.6
+      },
+      "residentMultiplexMs": {
+        "samples": 200,
+        "medianMs": 0,
+        "p95Ms": 0,
+        "minMs": 0,
+        "maxMs": 0.1
+      },
+      "shortSpawnTotals": {
+        "totalMs": 545.98,
+        "avgMs": 2.7299
+      },
+      "residentMultiplexTotals": {
+        "totalMs": 3.06,
+        "avgMs": 0.0153
+      },
+      "residentRssMb": 7.39
+    }
+  },
+  "residentClients": {
+    "before": {
+      "childCount": 5,
+      "sumRssMb": 34.86,
+      "children": [
+        {
+          "command": "tavro-rust workspace-file-auth",
+          "rssMb": 6.89
+        },
+        {
+          "command": "tavro-rust workspace-file-io",
+          "rssMb": 6.92
+        },
+        {
+          "command": "tavro-rust workspace-catalog-ops",
+          "rssMb": 7.2
+        },
+        {
+          "command": "tavro-rust tools-policy-ops",
+          "rssMb": 6.89
+        },
+        {
+          "command": "tavro-rust tools-policy-ops",
+          "rssMb": 6.95
+        }
+      ],
+      "latencyMs": {
+        "samples": 200,
+        "medianMs": 0,
+        "p95Ms": 0,
+        "minMs": 0,
+        "maxMs": 0.2
+      }
+    },
+    "after": {
+      "childCount": 1,
+      "sumRssMb": 7.88,
+      "children": [
+        {
+          "command": "tavro-rust serve-multiplex",
+          "rssMb": 7.88
+        }
+      ],
+      "latencyMs": {
+        "samples": 200,
+        "medianMs": 0,
+        "p95Ms": 0,
+        "minMs": 0,
+        "maxMs": 0.2
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { RustNdjsonWorker } from '../rust-runtime/rust-ndjson-worker'
+import { RustMultiplexServiceWorker } from '../rust-runtime/rust-multiplex-client'
 import type {
   RustDispatchPreflightDecision,
   RustDispatchPreflightInput,
@@ -32,16 +32,21 @@ type AutomationExecutionResponse = {
   selection?: RustReusableRunSelection
 }
 
-let sharedWorker: RustNdjsonWorker<AutomationExecutionRequest, AutomationExecutionResponse> | null =
-  null
+let sharedWorker: RustMultiplexServiceWorker<
+  AutomationExecutionRequest,
+  AutomationExecutionResponse
+> | null = null
 
-function getAutomationExecutionWorker(): RustNdjsonWorker<
+function getAutomationExecutionWorker(): RustMultiplexServiceWorker<
   AutomationExecutionRequest,
   AutomationExecutionResponse
 > {
   if (!sharedWorker) {
-    sharedWorker = new RustNdjsonWorker<AutomationExecutionRequest, AutomationExecutionResponse>({
-      subcommand: 'tools-policy-ops'
+    sharedWorker = new RustMultiplexServiceWorker<
+      AutomationExecutionRequest,
+      AutomationExecutionResponse
+    >({
+      service: 'tools-policy-ops'
     })
   }
   return sharedWorker
@@ -49,8 +54,8 @@ function getAutomationExecutionWorker(): RustNdjsonWorker<
 
 export function createRustAutomationExecutionClient(executable?: string) {
   const worker = executable
-    ? new RustNdjsonWorker<AutomationExecutionRequest, AutomationExecutionResponse>({
-        subcommand: 'tools-policy-ops',
+    ? new RustMultiplexServiceWorker<AutomationExecutionRequest, AutomationExecutionResponse>({
+        service: 'tools-policy-ops',
         executable
       })
     : getAutomationExecutionWorker()

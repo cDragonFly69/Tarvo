@@ -15,12 +15,15 @@ import type { CodexUsagePersistedFile } from '../../codex-usage/types'
 import type { OpenCodeUsagePersistedDatabase } from '../../opencode-usage/types'
 import type { MuseUsagePersistedFile } from '../../muse-usage/types'
 import type {
+  UsageScanWorkerControlMessage,
+  UsageScanWorkerInboundMessage,
   UsageScanWorkerProgress,
   UsageScanWorkerRequest,
   UsageScanWorkerResponse,
   UsageScanWorkerScanBody,
   UsageScanWorkerValue
 } from './usage-scan-worker-protocol'
+import { disposeRustMultiplexClientGracefully } from '../../rust-runtime/rust-multiplex-client'
 import {
   readUsageSourceCache,
   splitUsageCacheFile,
@@ -197,7 +200,24 @@ async function handleRequest(request: UsageScanWorkerRequest): Promise<UsageScan
   }
 }
 
-port.on('message', (request: UsageScanWorkerRequest) => {
+function isControlMessage(
+  message: UsageScanWorkerInboundMessage
+): message is UsageScanWorkerControlMessage {
+  return 'type' in message && message.type === 'dispose-rust-multiplex'
+}
+
+port.on('message', (message: UsageScanWorkerInboundMessage) => {
+  if (isControlMessage(message)) {
+    void disposeRustMultiplexClientGracefully().finally(() => {
+      try {
+        port.postMessage({ type: 'rust-multiplex-disposed' })
+      } catch {
+        /* port already closed */
+      }
+    })
+    return
+  }
+  const request: UsageScanWorkerRequest = message
   void handleRequest(request).then((response) => {
     try {
       port.postMessage(response)

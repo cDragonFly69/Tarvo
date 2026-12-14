@@ -8,10 +8,11 @@ use crate::{
 use serde::Serialize;
 use std::{
     collections::HashSet,
-    io::{BufRead, Read, Write},
+    io::{BufRead, Cursor, Read, Write},
 };
 
 const MAX_CONTEXT_BYTES: usize = 256 * 1024 * 1024;
+const MAX_PROJECTION_INPUT_BYTES: usize = 256 * 1024 * 1024;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -77,6 +78,82 @@ fn control(reader: &mut impl BufRead) -> Result<String, UsageError> {
     .next()
     .transpose()?
     .ok_or_else(|| invalid("missing control frame"))
+}
+
+/// Streaming session used by the multiplexed resident service; the host supplies chunks and attribution.
+pub struct ClaudeProjectionSession {
+    fallback: String,
+    locale: String,
+    expected_bytes: u64,
+    raw: Vec<u8>,
+    records: Option<ClaudeRecords>,
+}
+
+impl ClaudeProjectionSession {
+    pub fn new(
+        fallback: String,
+        input_bytes: u64,
+        locale: String,
+    ) -> Result<Self, UsageError> {
+        if input_bytes > MAX_PROJECTION_INPUT_BYTES as u64 {
+            return Err(invalid("Claude projection input exceeds 256 MiB"));
+        }
+        Ok(Self {
+            fallback,
+            locale,
+            expected_bytes: input_bytes,
+            raw: Vec::new(),
+            records: None,
+        })
+    }
+
+    pub fn write(&mut self, chunk: &[u8]) -> Result<(), UsageError> {
+        if self.records.is_some() {
+            return Err(invalid("Claude projection input was already prepared"));
+        }
+        let next = self
+            .raw
+            .len()
+            .checked_add(chunk.len())
+            .ok_or_else(|| invalid("Claude projection input exceeds 256 MiB"))?;
+        if next as u64 > self.expected_bytes {
+            return Err(invalid("Claude projection input exceeds expected byte length"));
+        }
+        self.raw.extend_from_slice(chunk);
+        Ok(())
+    }
+
+    pub fn prepare(&mut self) -> Result<Vec<u8>, UsageError> {
+        if self.records.is_some() {
+            return Err(invalid("Claude projection input was already prepared"));
+        }
+        if self.raw.len() as u64 != self.expected_bytes {
+            return Err(invalid("truncated snapshot range"));
+        }
+        let records = parse_claude_records(Cursor::new(&self.raw), &self.fallback)?;
+        if records.bytes_read as u64 != self.expected_bytes {
+            return Err(invalid("truncated snapshot range"));
+        }
+        let serialized =
+            serde_json::to_vec(&input(&records)).map_err(|e| invalid(&e.to_string()))?;
+        self.records = Some(records);
+        self.raw = Vec::new();
+        Ok(serialized)
+    }
+
+    pub fn project(&mut self, context: &[u8]) -> Result<Vec<u8>, UsageError> {
+        let records = self
+            .records
+            .take()
+            .ok_or_else(|| invalid("expected @prepare before @project"))?;
+        if context.is_empty() || context.len() > MAX_CONTEXT_BYTES {
+            return Err(invalid("projection context requires 1..256 MiB bytes"));
+        }
+        let host: HostProjection =
+            serde_json::from_slice(context).map_err(|e| invalid(&e.to_string()))?;
+        let projection = project(records.turns, host, &self.locale)?;
+        serde_json::to_vec(&projection).map_err(|e| invalid(&e.to_string()))
+    }
 }
 
 /// Raw records stay in this process while the host supplies ownership and attribution.

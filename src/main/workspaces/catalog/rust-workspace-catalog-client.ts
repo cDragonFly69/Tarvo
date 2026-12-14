@@ -1,4 +1,7 @@
-import { RustNdjsonWorker } from '../../rust-runtime/rust-ndjson-worker'
+import {
+  disposeRustMultiplexClient,
+  RustMultiplexServiceWorker
+} from '../../rust-runtime/rust-multiplex-client'
 import type { GitWorktreeInfo } from '../../../shared/worktree/types'
 
 export type RustWorktreePathPresence = 'directory' | 'other' | 'missing' | 'unknown'
@@ -31,12 +34,16 @@ type CatalogResponsePayload = {
   worktrees?: GitWorktreeInfo[]
 }
 
-let sharedWorker: RustNdjsonWorker<CatalogRequestPayload, CatalogResponsePayload> | null = null
+let sharedWorker: RustMultiplexServiceWorker<CatalogRequestPayload, CatalogResponsePayload> | null =
+  null
 
-function getCatalogWorker(): RustNdjsonWorker<CatalogRequestPayload, CatalogResponsePayload> {
+function getCatalogWorker(): RustMultiplexServiceWorker<
+  CatalogRequestPayload,
+  CatalogResponsePayload
+> {
   if (!sharedWorker) {
-    sharedWorker = new RustNdjsonWorker<CatalogRequestPayload, CatalogResponsePayload>({
-      subcommand: 'workspace-catalog-ops'
+    sharedWorker = new RustMultiplexServiceWorker<CatalogRequestPayload, CatalogResponsePayload>({
+      service: 'workspace-catalog-ops'
     })
   }
   return sharedWorker
@@ -44,8 +51,8 @@ function getCatalogWorker(): RustNdjsonWorker<CatalogRequestPayload, CatalogResp
 
 export function createRustWorkspaceCatalogClient(executable?: string) {
   const worker = executable
-    ? new RustNdjsonWorker<CatalogRequestPayload, CatalogResponsePayload>({
-        subcommand: 'workspace-catalog-ops',
+    ? new RustMultiplexServiceWorker<CatalogRequestPayload, CatalogResponsePayload>({
+        service: 'workspace-catalog-ops',
         executable
       })
     : getCatalogWorker()
@@ -159,6 +166,6 @@ export async function findProjectAtSameRealPathViaRust<T extends { path: string 
 }
 
 export function disposeRustWorkspaceCatalogWorker(): void {
-  sharedWorker?.dispose()
   sharedWorker = null
+  disposeRustMultiplexClient()
 }

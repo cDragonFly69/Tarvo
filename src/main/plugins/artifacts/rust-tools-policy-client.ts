@@ -1,4 +1,4 @@
-import { RustNdjsonWorker } from '../../rust-runtime/rust-ndjson-worker'
+import { RustMultiplexServiceWorker } from '../../rust-runtime/rust-multiplex-client'
 import type {
   PluginActivationState,
   PluginConsentLists
@@ -79,12 +79,15 @@ type ToolsPolicyResponse = {
   call?: RustNormalizedAgentToolCall | null
 }
 
-let sharedWorker: RustNdjsonWorker<ToolsPolicyRequest, ToolsPolicyResponse> | null = null
+let sharedWorker: RustMultiplexServiceWorker<ToolsPolicyRequest, ToolsPolicyResponse> | null = null
 
-function getToolsPolicyWorker(): RustNdjsonWorker<ToolsPolicyRequest, ToolsPolicyResponse> {
+function getToolsPolicyWorker(): RustMultiplexServiceWorker<
+  ToolsPolicyRequest,
+  ToolsPolicyResponse
+> {
   if (!sharedWorker) {
-    sharedWorker = new RustNdjsonWorker<ToolsPolicyRequest, ToolsPolicyResponse>({
-      subcommand: 'tools-policy-ops'
+    sharedWorker = new RustMultiplexServiceWorker<ToolsPolicyRequest, ToolsPolicyResponse>({
+      service: 'tools-policy-ops'
     })
   }
   return sharedWorker
@@ -92,8 +95,8 @@ function getToolsPolicyWorker(): RustNdjsonWorker<ToolsPolicyRequest, ToolsPolic
 
 export function createRustToolsPolicyClient(executable?: string) {
   const worker = executable
-    ? new RustNdjsonWorker<ToolsPolicyRequest, ToolsPolicyResponse>({
-        subcommand: 'tools-policy-ops',
+    ? new RustMultiplexServiceWorker<ToolsPolicyRequest, ToolsPolicyResponse>({
+        service: 'tools-policy-ops',
         executable
       })
     : getToolsPolicyWorker()

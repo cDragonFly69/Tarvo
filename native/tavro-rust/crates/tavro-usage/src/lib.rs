@@ -71,7 +71,7 @@ pub use antigravity_models::{
 pub use antigravity_protocol::serve_antigravity_usage;
 pub use antigravity_sqlite::read_antigravity_database;
 pub use claude_aggregation::aggregate_claude_input;
-pub use claude_projection_input::project_claude_input;
+pub use claude_projection_input::{ClaudeProjectionSession, project_claude_input};
 pub use claude_record_input::parse_claude_records;
 pub use codex_record::{CodexContext, parse_codex_record};
 pub use error_classification::{
@@ -127,7 +127,7 @@ pub use quota_response::{
     map_cursor_usage_summary, map_kimi_usage_response, parse_antigravity_usage_stdout,
     parse_muse_usage_stdout, parse_opencode_go_billing_status, parse_opencode_go_usage_payload,
 };
-pub use raw_record_input::aggregate_raw_records;
+pub use raw_record_input::{RawUsageSession, aggregate_raw_records};
 pub use session_effective_route::{
     EffectiveAntigravityAccount, EffectiveNativeAccount, EffectiveProviderSummary,
     EffectiveRouteCandidate, EffectiveSessionOptions, SessionEffectiveRouteInput,
