@@ -19,3 +19,10 @@
 - 交互界面验证：在深色 780 像素宽组件预览中模拟从 API 供应商（`Fixture API`）依次点击切换到订阅账号（`codex-sub@example.test`）、`OpenAI Official`、切回 `Fixture API` 再切回订阅账号，全程未触发非 API 源的 `ccSwitch.models` 调用，底部按钮与提供商选择器同步更新并保留原思考等级与模型。
 
 ![从 API 源往返切换回 Codex 订阅账号后的界面状态](assets/2026-12-14-codex-source-switch-back/native-chat__session__options__controls__NativeChatSessionOptionPickers--routedOfficialRoundtrip.dark.png)
+
+## 本地打包与覆盖安装
+
+在提交 `7ae3a6000cbb` 上执行 `pnpm run build:mac` 生成 Apple Silicon 本地开发签名包 `1.4.217-local.1797257092758.7ae3a6000cbb`（签名身份 `Apple Development: 8615085084938 (AMS33SRKPH)`，与旧版一致），并通过同卷暂存原子替换覆盖安装至 `/Applications/Tavro.app`，临时目录已自动清理。
+
+- 深度签名校验：`codesign --verify --deep --strict --verbose=1 /Applications/Tavro.app` 通过。
+- 安装包内 Rust 校验：对 `/Applications/Tavro.app/Contents/MacOS/tavro-rust` 运行 [verify-route.py](assets/2026-12-14-codex-source-switch-back/verify-route.py) 与 [check.py](assets/2026-12-14-antigravity-source/check.py)，Codex 三项（`account:second`、`account:system`、API 源）与 Antigravity 三项路由检查全部通过。
