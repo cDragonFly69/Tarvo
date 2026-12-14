@@ -11,6 +11,10 @@
 - **根治侧边栏空白断层（BUG-014）**：通过 `flattenProjectItemRows` 与 `ProjectFlatSessionList.tsx` 将同一项目下多个 worktree 折叠为单一 `project-sessions` 虚拟行，并将所有非 Bot 可见会话拍平为单一连续数组（置顶优先、按活跃时间倒序、默认前 5 条 + 「展开显示」），消除空 worktree 外壳与虚拟行间距叠加。
 - **左侧极简 Bots 区与放开多 Bot 创建**：将 `SidebarBotsNavEntry.tsx` 改造为搜索框下方的轻量 `Bots` 分组，标题右侧提供 `+` 按钮直连 `NewBotDialog`（支持任意可用 Agent 与自由命名/职责）；每个 Bot 占干净的 1 行（头像、名称与单优先级状态圆点：需确认优先琥珀点、子进程运行中蓝点、空闲无点）。
 - **右侧 Bot 主舞台 3 层递进交互**：在 `src/renderer/src/components/bots/dispatches/` 中实现第 1 层主聊天内联折叠活动条（`BotInlineDispatchesBar`）、第 2 层输入框正上方「需你确认」浮条（`BotComposerNeedsYouBar`）、第 3 层顶栏右上角 `派发会话 (N)` 按钮与滑出抽屉（`BotDispatchesDrawer`）以及钻入子会话后的顶部 `返回 <Bot 名称> 主聊天` 导航条（`BotSubsessionReturnBar`），并接入 `NativeChatPaneHeader.tsx` 与 `NativeChatStructuredSession.tsx`。
+- **打通右侧既有事项详情（活动时间线 + 添加评论）与工作群阅读体验优化**：
+  - 将 `BotDispatchesDrawer` 与既有右侧「事项详情（`BotItemView`）」打通，任务卡片支持一键打开对应事项的活动与评论面板（`openBotDispatchItemDetail`），也支持点击工作者胶囊/「实时会话 ›」直接钻入工作者会话并保留顶部 `返回 <Bot> 主聊天` 导航条（同步接入 `BotItemLinkChips.tsx` 工作者胶囊）。
+  - 新增 `BotItemAcceptanceSummary.tsx` 替换 `BotItemView.tsx` 顶部默认展开的长 `description` / `doneMeans` 区域，默认折叠为单行摘要与展开按钮，把主体空间留给活动时间线与添加评论输入框。
+  - 新增 `bot-item-activity-noise.ts` 与 `BotItemActivityNoiseGroup.tsx` 接入 `BotItemActivityList.tsx`，将 `Setup failed for worker ctx_...` 等非致命底层环境脚本噪音状态事件自动折叠为单行可展开提示，避免刷屏干扰工作群协作阅读。
 
 ## 二、侧边栏空白断层根因说明
 

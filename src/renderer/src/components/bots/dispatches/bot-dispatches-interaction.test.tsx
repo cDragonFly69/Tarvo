@@ -63,6 +63,10 @@ vi.mock('../use-bot-worker-statuses', () => ({
   useBotWorkerWorkspaceStatuses: () => new Map()
 }))
 
+vi.mock('../items/use-bot-items', () => ({
+  useBotItems: () => ({ read: { items: [] } })
+}))
+
 const mockBot = {
   id: 'bot-alpha',
   name: 'Release Bot',
@@ -97,6 +101,7 @@ describe('Minimal Bot status dots & 3-layer Bot dispatches model', () => {
         id: '1',
         worktreeId: 'wt-1',
         botId: 'bot-alpha',
+        itemUid: 'item-1',
         title: 'Fix sidebar gap',
         projectName: 'Tavro',
         agentType: 'codex',
@@ -109,6 +114,7 @@ describe('Minimal Bot status dots & 3-layer Bot dispatches model', () => {
         id: '2',
         worktreeId: 'wt-2',
         botId: 'bot-alpha',
+        itemUid: 'item-2',
         title: 'Approve migration',
         projectName: 'Tavro',
         agentType: 'claude',
@@ -121,6 +127,7 @@ describe('Minimal Bot status dots & 3-layer Bot dispatches model', () => {
         id: '3',
         worktreeId: 'wt-3',
         botId: 'bot-alpha',
+        itemUid: null,
         title: 'Audit lint',
         projectName: 'Tavro',
         agentType: 'antigravity',

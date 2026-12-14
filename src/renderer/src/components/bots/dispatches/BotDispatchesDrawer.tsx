@@ -6,7 +6,17 @@ import { NativeChatWorkerAutoCloseBanner } from '../../native-chat/worker-lifeti
 import type { NativeChatStructuredViewProps } from '../../native-chat/native-chat-view-types'
 import type { NativeChatHostOutage } from '../../native-chat/host-access/use-native-chat-host-outage'
 import React from 'react'
-import { AlertTriangle, CheckCircle2, ChevronLeft, Folder, Loader2, X, Zap } from 'lucide-react'
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Folder,
+  Loader2,
+  MessageSquareText,
+  X,
+  Zap
+} from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { openBotHomeTab } from '@/lib/bot-catalog'
@@ -16,6 +26,7 @@ import { openBotHomePanelFromSidebar } from '../BotRow'
 import {
   drillIntoBotDispatch,
   getBotDrawerKey,
+  openBotDispatchItemDetail,
   setBotDispatchesDrawerOpen,
   setBotSubsessionReturnOrigin,
   toggleBotDispatchesDrawer,
@@ -91,35 +102,60 @@ function DrawerGroupSection({
       </div>
       <div className="flex flex-col gap-1">
         {entries.map((entry) => (
-          <button
+          <div
             key={entry.id}
-            type="button"
             data-bot-dispatch-drawer-item={entry.worktreeId}
-            onClick={() => drillIntoBotDispatch(bot, entry.worktreeId)}
-            className="group flex w-full flex-col gap-1 rounded-lg border border-border/60 bg-background/70 px-2.5 py-2 text-left transition-colors hover:border-border hover:bg-accent/60"
+            className="group flex w-full flex-col gap-1.5 rounded-lg border border-border/60 bg-background/70 px-2.5 py-2 text-left transition-colors hover:border-border hover:bg-accent/40"
           >
-            <div className="flex items-center gap-1.5">
-              <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
-                {entry.title}
-              </span>
-              {entry.agentType ? (
-                <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                  {formatAgentTypeLabel(entry.agentType)}
+            <button
+              type="button"
+              data-bot-dispatch-open-item={entry.worktreeId}
+              onClick={() => openBotDispatchItemDetail(bot, entry.itemUid)}
+              className="flex w-full flex-col gap-1 text-left"
+            >
+              <div className="flex items-center gap-1.5">
+                <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
+                  {entry.title}
                 </span>
-              ) : null}
+                {entry.agentType ? (
+                  <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                    {formatAgentTypeLabel(entry.agentType)}
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                {entry.projectName ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded bg-muted/70 px-1.5 py-0.5 text-[10.5px]">
+                    <Folder className="size-2.5 shrink-0" aria-hidden="true" />
+                    <span className="max-w-[110px] truncate">{entry.projectName}</span>
+                  </span>
+                ) : null}
+                {entry.summary ? (
+                  <span className="min-w-0 flex-1 truncate">{entry.summary}</span>
+                ) : null}
+              </div>
+            </button>
+            <div className="flex items-center justify-between gap-2 border-t border-border/40 pt-1 text-[11px]">
+              <button
+                type="button"
+                data-bot-dispatch-activity-link={entry.worktreeId}
+                onClick={() => openBotDispatchItemDetail(bot, entry.itemUid)}
+                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                <MessageSquareText className="size-3 shrink-0" aria-hidden="true" />
+                <span>活动与评论</span>
+              </button>
+              <button
+                type="button"
+                data-bot-dispatch-live-session={entry.worktreeId}
+                onClick={() => drillIntoBotDispatch(bot, entry.worktreeId)}
+                className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary transition-colors hover:bg-primary/20"
+              >
+                <span>实时会话</span>
+                <ChevronRight className="size-3" aria-hidden="true" />
+              </button>
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              {entry.projectName ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded bg-muted/70 px-1.5 py-0.5 text-[10.5px]">
-                  <Folder className="size-2.5 shrink-0" aria-hidden="true" />
-                  <span className="max-w-[110px] truncate">{entry.projectName}</span>
-                </span>
-              ) : null}
-              {entry.summary ? (
-                <span className="min-w-0 flex-1 truncate">{entry.summary}</span>
-              ) : null}
-            </div>
-          </button>
+          </div>
         ))}
       </div>
     </section>
@@ -152,15 +188,25 @@ export function BotDispatchesDrawer({ bot }: { bot: Bot }): React.JSX.Element | 
           <span>{t('bots.dispatches.drawerTitle', '派发会话')}</span>
           <span className="tabular-nums text-muted-foreground">({grouped.totalCount})</span>
         </div>
-        <button
-          type="button"
-          data-bot-dispatches-drawer-close=""
-          onClick={() => setBotDispatchesDrawerOpen(null)}
-          aria-label={t('common.close', '关闭')}
-          className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-        >
-          <X className="size-3.5" aria-hidden="true" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            data-bot-dispatches-open-panel=""
+            onClick={() => openBotDispatchItemDetail(bot, null)}
+            className="rounded px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            {t('bots.dispatches.openActivityPanel', '事项面板')}
+          </button>
+          <button
+            type="button"
+            data-bot-dispatches-drawer-close=""
+            onClick={() => setBotDispatchesDrawerOpen(null)}
+            aria-label={t('common.close', '关闭')}
+            className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <X className="size-3.5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3 scrollbar-sleek">

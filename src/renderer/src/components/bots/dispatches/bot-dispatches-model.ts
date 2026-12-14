@@ -5,7 +5,10 @@ import { useBots, useBotsEnabled } from '@/lib/bot-catalog'
 import { selectFolderWorkspaceOnHost } from '@/store/folder-workspaces/folder-workspace-record-index'
 import { selectFolderAncestors, botOfFolders } from '../use-worktree-bot'
 import { useBotWorkerWorkspaceStatuses, useBotWorkerWorkspaces } from '../use-bot-worker-statuses'
+import { openBotItem } from '../items/bot-item-open'
+import { useBotItems } from '../items/use-bot-items'
 import type { Bot } from '../../../../../shared/bot-types'
+import type { BotItem } from '../../../../../shared/bots/bot-items'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import type { WorktreeStatus } from '../../../../../shared/worktree/row-display/worktree-status-rollup'
@@ -18,6 +21,7 @@ export type BotDispatchEntry = {
   id: string
   worktreeId: string
   botId: string
+  itemUid: string | null
   title: string
   projectName: string | null
   agentType: string | null
@@ -207,11 +211,38 @@ export function useOwningBotForSubsession(worktreeId: string | null): Bot | null
   }, [worktreeId, bots, explicitOrigin, ancestorFolders, worktree])
 }
 
+function findItemUidForWorktree(
+  worktree: Pick<Worktree, 'id' | 'displayName' | 'branch'>,
+  items: readonly BotItem[]
+): string | null {
+  const candidates = new Set(
+    [worktree.displayName?.trim(), worktree.branch?.trim()]
+      .filter((value): value is string => Boolean(value))
+      .map((value) => value.toLowerCase())
+  )
+  for (const item of items) {
+    if (candidates.has(item.title.trim().toLowerCase())) {
+      return item.uid
+    }
+    for (const link of item.links) {
+      if (
+        link.kind === 'dispatch' &&
+        link.title &&
+        candidates.has(link.title.trim().toLowerCase())
+      ) {
+        return item.uid
+      }
+    }
+  }
+  return null
+}
+
 /**
  * Live projection of all dispatched child sessions for a given Bot, ready for Layer 1
  * (inline activity strip), Layer 2 (needs-you composer bar), and Layer 3 (dispatches drawer).
  */
 const EMPTY_WORKTREES: readonly Worktree[] = []
+const EMPTY_ITEMS: readonly BotItem[] = []
 
 export function useBotDispatches(bot: Bot | null): GroupedBotDispatches {
   const home = useAppStore((s) =>
@@ -228,6 +259,8 @@ export function useBotDispatches(bot: Bot | null): GroupedBotDispatches {
   const workspaceIds = useMemo(() => effectiveWorktrees.map((w) => w.id), [effectiveWorktrees])
   const statusById = useBotWorkerWorkspaceStatuses(workspaceIds)
   const projection = useAppStore((s) => s.agentStatusByPaneKey.projection)
+  const itemsRead = useBotItems(bot)
+  const botItems = itemsRead.read?.items ?? EMPTY_ITEMS
 
   return useMemo(() => {
     if (!bot || effectiveWorktrees.length === 0) {
@@ -258,6 +291,7 @@ export function useBotDispatches(bot: Bot | null): GroupedBotDispatches {
         id: `${worktree.hostId ?? 'local'}:${worktree.id}`,
         worktreeId: worktree.id,
         botId: bot.id,
+        itemUid: findItemUidForWorktree(worktree, botItems),
         title,
         projectName: resolveProjectName(worktree, repoById),
         agentType: leadRow?.agentType ?? null,
@@ -268,7 +302,18 @@ export function useBotDispatches(bot: Bot | null): GroupedBotDispatches {
       }
     })
     return groupBotDispatches(entries)
-  }, [bot, effectiveWorktrees, statusById, projection, repoById])
+  }, [bot, effectiveWorktrees, statusById, projection, repoById, botItems])
+}
+
+export function openBotDispatchItemDetail(bot: Bot, itemUid: string | null): void {
+  setBotDispatchesDrawerOpen(null)
+  if (itemUid) {
+    openBotItem(bot, itemUid)
+    return
+  }
+  const { setRightSidebarTab, setRightSidebarOpen } = useAppStore.getState()
+  setRightSidebarTab('bot-activity')
+  setRightSidebarOpen(true)
 }
 
 export function drillIntoBotDispatch(bot: Bot, worktreeId: string): void {

@@ -35,7 +35,7 @@ import { NativeChatLinkPeekProvider } from '../../native-chat/links/previews/nat
 import { useNativeChatLinkActions } from '../../native-chat/links/actions/use-native-chat-link-actions'
 import { BotItemActivityList } from './BotItemActivityList'
 import { useBotItemStatusNotes } from './BotItemStatusNoteDialog'
-import { BotItemClampedText } from './BotItemClampedText'
+import { BotItemAcceptanceSummary } from './BotItemAcceptanceSummary'
 import { BotItemCommentBox, type BotItemCommentBoxHandle } from './BotItemCommentBox'
 import { NativeChatSelectionQuote } from '../../native-chat/selection-quotes/NativeChatSelectionQuote'
 import { revealBotItemComment } from './bot-item-comment-reveal'
@@ -331,15 +331,13 @@ export function BotItemBody({
                         snoozing={snoozing}
                         scrollRef={scrollRef}
                       />
-                      <div ref={contentRef} className="flex flex-col gap-4 px-3.5 pt-2">
-                        {item.description ? (
-                          <BotItemClampedText
-                            text={item.description}
-                            clampClassName="max-h-[57px]"
-                            // Opening the description above the Activity must not follow it to the end.
-                            onToggle={leaveEnd}
-                          />
-                        ) : null}
+                      <div ref={contentRef} className="flex flex-col gap-3 px-3.5 pt-2">
+                        <BotItemAcceptanceSummary
+                          description={item.description}
+                          doneMeans={item.doneMeans}
+                          // Opening the description above the Activity must not follow it to the end.
+                          onToggle={leaveEnd}
+                        />
                         {item.status === 'canceled' || item.status === 'done' ? (
                           <BotItemCloseNote item={item} />
                         ) : null}
@@ -358,16 +356,6 @@ export function BotItemBody({
                               <ExternalLink className="size-3 shrink-0 text-muted-foreground" />
                             </button>
                           </dd>
-                          {item.doneMeans ? (
-                            <>
-                              <dt className="leading-[18px] text-muted-foreground">
-                                {t('bots.items.field.doneMeans', 'Done means')}
-                              </dt>
-                              <dd className="leading-[18px] text-foreground [overflow-wrap:anywhere]">
-                                {item.doneMeans}
-                              </dd>
-                            </>
-                          ) : null}
                         </dl>
                         <section className="pb-2">
                           <h3 className="mb-1.5 text-xs text-muted-foreground">
