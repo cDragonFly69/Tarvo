@@ -1,5 +1,6 @@
 import { getSystemAwakeClock, WAKE_SETTLE_MS, type AwakeClock } from '../../power/awake-clock'
 import type { Store } from '../../persistence/loading-store/store'
+import { evaluateAutomationWakeGateViaRust } from '../rust-automation-execution-client'
 
 /** How long the machine must stay awake after a wake before scheduled runs start. A dark wake
  *  (macOS maintenance or Power Nap) lasts seconds, so a run never starts inside one only to have
@@ -36,5 +37,25 @@ export class AutomationWakeGate {
     this.heldSince = null
     // Why the extra tick: an overdue tick can beat the resume event. Clamped at 0 for NTP steps back.
     return Math.max(0, Math.min(heldMs, AUTOMATION_WAKE_SETTLE_MS + tickMs))
+  }
+
+  /** Evaluates wake admission and capped grace credit via tavro-rust; fails explicitly if unavailable. */
+  async evaluateViaRust(
+    store: Pick<Store, 'listAutomations'>,
+    now: number,
+    tickMs: number
+  ): Promise<{ admitted: boolean; creditedDelayMs: number }> {
+    const hasEnabledAutomations = store.listAutomations().some((automation) => automation.enabled)
+    const systemSettled = hasEnabledAutomations ? this.settled() : true
+    const decision = await evaluateAutomationWakeGateViaRust({
+      hasEnabledAutomations,
+      systemSettled,
+      heldSince: this.heldSince,
+      now,
+      tickMs,
+      wakeSettleMs: AUTOMATION_WAKE_SETTLE_MS
+    })
+    this.heldSince = decision.nextHeldSince
+    return { admitted: decision.admitted, creditedDelayMs: decision.creditedDelayMs }
   }
 }

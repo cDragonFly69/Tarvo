@@ -8,6 +8,10 @@ import type { AutomationRunFailureCodeFields } from '../../../shared/automations
 import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
 import { RetainedRunReconciler } from './retained-run-reconciliation'
 import { isDeferredBotAutomationRun } from '../bot-automation-work-hours'
+import {
+  planRetainedRunRecoveryViaRust,
+  toRustRecoverableRunInputs
+} from '../rust-automation-execution-client'
 
 export type AutomationRunCompletionObservation = {
   status: 'completed' | 'dispatch_failed'
@@ -156,6 +160,61 @@ export class AutomationRunCompletionWatcher {
     this.reconciler.reconcile(
       runs.filter((run) => run.status === 'dispatched' || run.status === 'dispatching')
     )
+  }
+
+  /** Cross-restart recovery via tavro-rust; fails explicitly when the Rust binary is unavailable. */
+  async reconcileRetainedRunsViaRust(runs: readonly AutomationRun[]): Promise<void> {
+    if (this.disposed || runs.length === 0) {
+      return
+    }
+    const handleCache = new Map<string, string | null>()
+    const inputs = toRustRecoverableRunInputs(runs, (run) => {
+      if (run.status !== 'dispatched' && run.status !== 'dispatching') {
+        return false
+      }
+      const handle = this.observer.resolveRunTerminal(run)
+      handleCache.set(run.id, handle)
+      return Boolean(handle)
+    })
+    const plan = await planRetainedRunRecoveryViaRust(inputs)
+    if (this.disposed) {
+      return
+    }
+    const byId = new Map(runs.map((run) => [run.id, run]))
+    for (const decision of plan.strandImmediately) {
+      const run = byId.get(decision.runId)
+      if (run) {
+        void this.finalize(run, {
+          status: 'dispatch_failed',
+          error: decision.error
+        }).catch((error) => {
+          console.error('[automations] failed to reconcile stranded run:', error)
+        })
+      }
+    }
+    const pendingReattach: AutomationRun[] = []
+    for (const runId of plan.attachImmediately) {
+      const run = byId.get(runId)
+      if (!run || this.watching.has(run.id)) {
+        continue
+      }
+      const handle = handleCache.get(run.id) ?? this.observer.resolveRunTerminal(run)
+      if (handle) {
+        this.startWatch(run, handle)
+      } else {
+        pendingReattach.push(run)
+      }
+    }
+    for (const runId of plan.trackPendingReattach) {
+      const run = byId.get(runId)
+      if (run && !this.attachRetainedRun(run)) {
+        pendingReattach.push(run)
+      }
+    }
+    if (pendingReattach.length > 0) {
+      this.reconciler.trackPending(pendingReattach)
+      await this.reconciler.sweepViaRust()
+    }
   }
 
   /** Call after renderer attachment or headless PTY adoption. */

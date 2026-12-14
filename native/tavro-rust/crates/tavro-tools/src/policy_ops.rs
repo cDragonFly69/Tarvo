@@ -1,3 +1,11 @@
+use crate::automation_execution::{
+    DispatchPreflightDecision, DispatchPreflightInput, RecoverableRunInput,
+    RetainedRunRecoveryPlan, RetainedRunSweepDecision, RetainedRunSweepInput,
+    ReusableRunSelection, RunTerminalRetentionPlan, RunTerminalRetentionPlanInput,
+    SelectReusableRunInput, WakeGateEvalDecision, WakeGateEvalInput,
+    evaluate_automation_wake_gate, evaluate_dispatch_preflight, evaluate_retained_run_sweep,
+    plan_retained_run_recovery, plan_run_terminal_retention, select_reusable_automation_run,
+};
 use crate::automation_rules::{
     BotWorkHoursEvaluation, BotWorkHoursInput, DueRunWindowDecision, DueRunWindowInput,
     EventTriggerEvalInput, EventTriggerEvaluation, evaluate_bot_work_hours,
@@ -161,6 +169,29 @@ pub enum ToolsPolicyRequest {
         #[serde(default)]
         timezone: Option<String>,
     },
+    PlanRetainedRunRecovery {
+        runs: Vec<RecoverableRunInput>,
+    },
+    EvaluateRetainedRunSweep {
+        #[serde(flatten)]
+        input: RetainedRunSweepInput,
+    },
+    EvaluateAutomationWakeGate {
+        #[serde(flatten)]
+        input: WakeGateEvalInput,
+    },
+    EvaluateDispatchPreflight {
+        #[serde(flatten)]
+        input: DispatchPreflightInput,
+    },
+    PlanRunTerminalRetention {
+        #[serde(flatten)]
+        input: RunTerminalRetentionPlanInput,
+    },
+    SelectReusableAutomationRun {
+        #[serde(flatten)]
+        input: SelectReusableRunInput,
+    },
 }
 
 #[derive(Debug, Serialize)]
@@ -263,6 +294,30 @@ enum ToolsPolicyResponse {
     AutomationOccurrence {
         ok: bool,
         occurrence: Option<i64>,
+    },
+    RetainedRunRecovery {
+        ok: bool,
+        plan: RetainedRunRecoveryPlan,
+    },
+    RetainedRunSweep {
+        ok: bool,
+        decision: RetainedRunSweepDecision,
+    },
+    AutomationWakeGate {
+        ok: bool,
+        decision: WakeGateEvalDecision,
+    },
+    DispatchPreflight {
+        ok: bool,
+        decision: DispatchPreflightDecision,
+    },
+    RunTerminalRetention {
+        ok: bool,
+        plan: RunTerminalRetentionPlan,
+    },
+    ReusableAutomationRun {
+        ok: bool,
+        selection: ReusableRunSelection,
     },
     Error {
         ok: bool,
@@ -567,6 +622,45 @@ fn handle_request(request: ToolsPolicyRequest) -> ToolsPolicyResponse {
             },
             Err(error) => ToolsPolicyResponse::Error { ok: false, error },
         },
+        ToolsPolicyRequest::PlanRetainedRunRecovery { runs } => {
+            match plan_retained_run_recovery(&runs) {
+                Ok(plan) => ToolsPolicyResponse::RetainedRunRecovery { ok: true, plan },
+                Err(error) => ToolsPolicyResponse::Error { ok: false, error },
+            }
+        }
+        ToolsPolicyRequest::EvaluateRetainedRunSweep { input } => {
+            match evaluate_retained_run_sweep(&input) {
+                Ok(decision) => ToolsPolicyResponse::RetainedRunSweep { ok: true, decision },
+                Err(error) => ToolsPolicyResponse::Error { ok: false, error },
+            }
+        }
+        ToolsPolicyRequest::EvaluateAutomationWakeGate { input } => {
+            ToolsPolicyResponse::AutomationWakeGate {
+                ok: true,
+                decision: evaluate_automation_wake_gate(&input),
+            }
+        }
+        ToolsPolicyRequest::EvaluateDispatchPreflight { input } => {
+            ToolsPolicyResponse::DispatchPreflight {
+                ok: true,
+                decision: evaluate_dispatch_preflight(&input),
+            }
+        }
+        ToolsPolicyRequest::PlanRunTerminalRetention { input } => {
+            match plan_run_terminal_retention(&input) {
+                Ok(plan) => ToolsPolicyResponse::RunTerminalRetention { ok: true, plan },
+                Err(error) => ToolsPolicyResponse::Error { ok: false, error },
+            }
+        }
+        ToolsPolicyRequest::SelectReusableAutomationRun { input } => {
+            match select_reusable_automation_run(&input) {
+                Ok(selection) => ToolsPolicyResponse::ReusableAutomationRun {
+                    ok: true,
+                    selection,
+                },
+                Err(error) => ToolsPolicyResponse::Error { ok: false, error },
+            }
+        }
     }
 }
 

@@ -283,6 +283,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "tools.mcp-registry",
                 "tools.bot-projection",
                 "tools.automation-rules",
+                "tools.automation-execution",
                 "remote.execution-host-routing",
                 "remote.ssh-config",
                 "remote.ssh-include-expand",

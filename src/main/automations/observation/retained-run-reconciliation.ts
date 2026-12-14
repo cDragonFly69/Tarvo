@@ -1,4 +1,5 @@
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
+import { evaluateRetainedRunSweepViaRust } from '../rust-automation-execution-client'
 
 const RETRY_INTERVAL_MS = 2_000
 /** Allow restored panes and SSH/WSL PTYs to reattach after surface readiness. */
@@ -33,6 +34,59 @@ export class RetainedRunReconciler {
       }
     }
     this.sweep()
+  }
+
+  trackPending(runs: readonly AutomationRun[]): void {
+    if (this.disposed) {
+      return
+    }
+    for (const run of runs) {
+      this.pending.set(run.id, run)
+    }
+  }
+
+  async sweepViaRust(): Promise<void> {
+    if (this.disposed || this.pending.size === 0) {
+      this.disarm()
+      return
+    }
+    const snapshot = [...this.pending.values()]
+    const pendingRuns = snapshot.map((run) => {
+      const stillRetained = this.deps.stillRetained(run)
+      const attached = stillRetained ? this.deps.attach(run) : false
+      return {
+        id: run.id,
+        status: run.status,
+        stillRetained,
+        attached
+      }
+    })
+    const decision = await evaluateRetainedRunSweepViaRust({
+      pendingRuns,
+      surfaceReadyAt: this.surfaceReadyAt,
+      now: Date.now(),
+      surfaceSettleMs: SURFACE_SETTLE_MS
+    })
+    if (this.disposed) {
+      return
+    }
+    const byId = new Map(snapshot.map((run) => [run.id, run]))
+    for (const action of decision.actions) {
+      if (action.action === 'drop_settled' || action.action === 'drop_attached') {
+        this.pending.delete(action.runId)
+      } else if (action.action === 'strand') {
+        this.pending.delete(action.runId)
+        const run = byId.get(action.runId)
+        if (run) {
+          this.deps.strand(run)
+        }
+      }
+    }
+    if (decision.keepArmed && this.pending.size > 0) {
+      this.arm()
+    } else {
+      this.disarm()
+    }
   }
 
   markSurfaceReady(): void {
@@ -72,7 +126,11 @@ export class RetainedRunReconciler {
     if (this.timer || this.disposed) {
       return
     }
-    const timer = setInterval(() => this.sweep(), RETRY_INTERVAL_MS)
+    const timer = setInterval(() => {
+      void this.sweepViaRust().catch((error: unknown) => {
+        console.error('[automations] retained run sweep via Rust failed:', error)
+      })
+    }, RETRY_INTERVAL_MS)
     ;(timer as { unref?: () => void }).unref?.()
     this.timer = timer
   }
