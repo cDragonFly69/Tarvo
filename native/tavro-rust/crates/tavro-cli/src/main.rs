@@ -180,6 +180,9 @@ enum Command {
         #[arg(long, conflicts_with = "raw_records")]
         opencode_database: Option<PathBuf>,
     },
+    /// Serve the local CC-Switch HTTP/SSE protocol bridge data plane on 127.0.0.1.
+    #[command(name = "models-ccswitch-bridge")]
+    ModelsCcswitchBridge,
     /// Display implemented capabilities and explicit migration limits.
     Capabilities,
     /// Serve the local parent over bounded JSON lines; database selection is explicit.
@@ -238,6 +241,9 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
     }
     let mut stdout = io::BufWriter::with_capacity(64 * 1024, io::stdout().lock());
     match arguments.command {
+        Command::ModelsCcswitchBridge => {
+            return Ok(tavro_models::serve_ccswitch_bridge()?);
+        }
         Command::Capabilities => {
             let implemented: &[&str] = &[
                 "usage.aggregate.codex",
@@ -256,6 +262,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "usage.aggregate.windows",
                 "usage.schedule.refresh",
                 "models.normalize-catalog",
+                "models.ccswitch-bridge",
                 "accounts.project.metadata",
                 "accounts.project.providers",
                 "provider.protocol.normalize-model",

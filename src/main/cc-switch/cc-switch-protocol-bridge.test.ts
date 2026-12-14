@@ -1,5 +1,5 @@
 import { once } from 'node:events'
-import { createServer } from 'node:http'
+import { createServer, request as httpRequest } from 'node:http'
 import { afterEach, expect, it } from 'vitest'
 import { CcSwitchProtocolBridge } from './cc-switch-protocol-bridge'
 import type { ResolvedCcSwitchProvider } from './cc-switch-provider'
@@ -25,6 +25,21 @@ async function listen(server: ReturnType<typeof createServer>): Promise<string> 
     throw new Error('Missing fixture address')
   }
   return `http://127.0.0.1:${address.port}`
+}
+
+function rawPostStatus(
+  url: string,
+  headers: Record<string, string>,
+  body: string
+): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const request = httpRequest(url, { method: 'POST', headers }, (response) => {
+      response.resume()
+      response.on('end', () => resolve(response.statusCode ?? 0))
+    })
+    request.on('error', reject)
+    request.end(body)
+  })
 }
 
 async function route(baseURL: string) {
@@ -76,9 +91,7 @@ it('keeps provider credentials behind an authenticated loopback route and reject
     { 'x-api-key': endpoint.key, host: 'example.com' }
   ]
   for (const headers of rejectedHeaders) {
-    const response = await fetch(url, { method: 'POST', headers, body })
-    expect(response.status).toBe(401)
-    await response.text()
+    expect(await rawPostStatus(url, headers, body)).toBe(401)
   }
   expect(seen).toEqual([])
   const response = await fetch(url, {

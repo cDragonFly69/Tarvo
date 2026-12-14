@@ -1,6 +1,7 @@
 [workspace]
 members = [
   "crates/tavro-usage",
+  "crates/tavro-models",
   "crates/tavro-knowledge",
   "crates/tavro-history",
   "crates/tavro-workspace",
