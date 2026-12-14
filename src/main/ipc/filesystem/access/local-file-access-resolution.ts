@@ -253,9 +253,14 @@ export async function resolveLocalRequestPath(
   if (typeof targetPath !== 'string') {
     throw new Error(PATH_ACCESS_DENIED_MESSAGE)
   }
-  // Device names must be refused before any automatic load, even inside projects.
+  // Device names and document-resource network shares must be refused before any filesystem or worker access.
   const automaticLoad = fileAccess.kind === 'document-resource' || fileAccess.kind === 'chat-image'
-  if (automaticLoad && isRefusedAutomaticLoadPath(resolve(targetPath))) {
+  const resolvedInput = resolve(targetPath)
+  if (
+    automaticLoad &&
+    (isRefusedAutomaticLoadPath(resolvedInput) ||
+      (fileAccess.kind === 'document-resource' && isNetworkSharePath(resolvedInput)))
+  ) {
     throw new Error(PATH_ACCESS_DENIED_MESSAGE)
   }
   // The default textual root check refuses outside paths without contacting shares.

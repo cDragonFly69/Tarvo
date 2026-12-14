@@ -261,6 +261,11 @@ function refreshRegisteredWorktreeRoots(): void {
   }
 }
 
+export function getRegisteredWorktreeRoots(store: Store): string[] {
+  synchronizeOwners(store)
+  return [...registeredWorktreeRoots]
+}
+
 export function isRegisteredWorktreePath(targetPath: string, store: Store): boolean {
   synchronizeOwners(store)
   for (const root of registeredWorktreeRoots) {
