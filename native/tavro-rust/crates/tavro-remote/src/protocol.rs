@@ -6,12 +6,21 @@ use crate::{
         is_owned_ssh_target_id, is_runtime_owned_ssh_target_id, is_unresolved_owner_host_id,
         parse_execution_host_id, parse_routable_execution_host_id, resolve_worktree_execution_host,
     },
+    ssh_command_wrap::{encode_posix_printf_records, wrap_remote_command_for_posix_shell},
     ssh_config::{
         MAX_SSH_CONFIG_BYTES, RemotePathFlavor, SshConfigAliasClaims,
         assert_safe_remote_path_segment, parse_ssh_config, parse_ssh_config_alias_claims,
         quote_sftp_batch_argument, resolve_ssh_config_home_path, ssh_config_may_claim_alias,
         to_sftp_remote_path, validate_remote_home,
     },
+    ssh_host_keys::{
+        HostKeyDecisionInput, KnownHostsEntry, KnownHostsQuery, decide_host_key,
+        decode_canonical_base64, format_host_key_fingerprint, host_key_fingerprint_of,
+        match_known_hosts, order_server_host_key_algorithms, parse_known_hosts,
+        parse_known_hosts_line, read_host_key_type,
+    },
+    ssh_include::{SshIncludeExpandRequest, expand_ssh_config_includes},
+    ssh_tokens::{IdentityFileTokenContext, expand_identity_file_tokens},
     wsl_paths::{
         MAX_PROC_MOUNTS_BYTES, fold_wsl_unc_path_case_insensitive_parts, is_wsl_share_path,
         parse_windows_drive_mount_points, parse_wsl_unc_path, remap_drive_realpath_to_unc,
@@ -396,6 +405,144 @@ pub fn serve_remote_wsl_path<R: BufRead, W: Write>(
             WslPathRequest::FilterPathEnv { path_value, mounts } => {
                 let filtered = without_windows_drive_mount_dirs(&path_value, &mounts);
                 write_json_line(writer, &serde_json::json!({ "pathValue": filtered }))?;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn default_true() -> bool {
+    true
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case")]
+enum SshProtocolRequest {
+    ExpandIncludes(SshIncludeExpandRequest),
+    ExpandIdentityFileTokens {
+        value: String,
+        #[serde(flatten)]
+        context: IdentityFileTokenContext,
+    },
+    ReadHostKeyType {
+        #[serde(rename = "keyBase64")]
+        key_base64: String,
+    },
+    FormatHostKeyFingerprint {
+        #[serde(rename = "sha256Base64")]
+        sha256_base64: String,
+    },
+    HostKeyFingerprint {
+        #[serde(rename = "keyBase64")]
+        key_base64: String,
+    },
+    ParseKnownHostsLine {
+        line: String,
+    },
+    ParseKnownHosts {
+        contents: String,
+    },
+    MatchKnownHosts {
+        entries: Vec<KnownHostsEntry>,
+        query: KnownHostsQuery,
+    },
+    OrderServerHostKeyAlgorithms {
+        entries: Vec<KnownHostsEntry>,
+        host: String,
+        port: u16,
+        supported: Vec<String>,
+        #[serde(rename = "storedKeyTypes", default)]
+        stored_key_types: Vec<String>,
+        #[serde(rename = "isHostKeyAlias", default)]
+        is_host_key_alias: bool,
+    },
+    DecideHostKey {
+        input: HostKeyDecisionInput,
+    },
+    EncodePosixPrintfRecords {
+        command: String,
+    },
+    WrapPosixCommand {
+        command: String,
+        #[serde(default = "default_true")]
+        compress: bool,
+    },
+}
+
+pub fn serve_remote_ssh_protocol<R: BufRead, W: Write>(
+    mut reader: R,
+    writer: &mut W,
+) -> Result<(), Box<dyn std::error::Error>> {
+    while let Some(line) = read_bounded_line(&mut reader, MAX_REQUEST_BYTES)? {
+        if line.trim().is_empty() {
+            continue;
+        }
+        let req: SshProtocolRequest = serde_json::from_str(&line)?;
+        match req {
+            SshProtocolRequest::ExpandIncludes(include_req) => {
+                let result = expand_ssh_config_includes(&include_req);
+                write_json_line(writer, &result)?;
+            }
+            SshProtocolRequest::ExpandIdentityFileTokens { value, context } => {
+                let expanded = expand_identity_file_tokens(&value, &context)?;
+                write_json_line(writer, &serde_json::json!({ "expanded": expanded }))?;
+            }
+            SshProtocolRequest::ReadHostKeyType { key_base64 } => {
+                let key_type = decode_canonical_base64(&key_base64)
+                    .and_then(|bytes| read_host_key_type(&bytes));
+                write_json_line(writer, &serde_json::json!({ "keyType": key_type }))?;
+            }
+            SshProtocolRequest::FormatHostKeyFingerprint { sha256_base64 } => {
+                let fingerprint = format_host_key_fingerprint(&sha256_base64);
+                write_json_line(writer, &serde_json::json!({ "fingerprint": fingerprint }))?;
+            }
+            SshProtocolRequest::HostKeyFingerprint { key_base64 } => {
+                let key_bytes = decode_canonical_base64(&key_base64)
+                    .ok_or("Invalid canonical base64 host key")?;
+                let fingerprint = host_key_fingerprint_of(&key_bytes);
+                write_json_line(writer, &serde_json::json!({ "fingerprint": fingerprint }))?;
+            }
+            SshProtocolRequest::ParseKnownHostsLine { line } => {
+                let entry = parse_known_hosts_line(&line);
+                write_json_line(writer, &serde_json::json!({ "entry": entry }))?;
+            }
+            SshProtocolRequest::ParseKnownHosts { contents } => {
+                let entries = parse_known_hosts(&contents)?;
+                write_json_line(writer, &serde_json::json!({ "entries": entries }))?;
+            }
+            SshProtocolRequest::MatchKnownHosts { entries, query } => {
+                let outcome = match_known_hosts(&entries, &query);
+                write_json_line(writer, &serde_json::json!({ "outcome": outcome }))?;
+            }
+            SshProtocolRequest::OrderServerHostKeyAlgorithms {
+                entries,
+                host,
+                port,
+                supported,
+                stored_key_types,
+                is_host_key_alias,
+            } => {
+                let ordered = order_server_host_key_algorithms(
+                    &entries,
+                    &host,
+                    port,
+                    &supported,
+                    &stored_key_types,
+                    is_host_key_alias,
+                );
+                write_json_line(writer, &serde_json::json!({ "ordered": ordered }))?;
+            }
+            SshProtocolRequest::DecideHostKey { input } => {
+                let decision = decide_host_key(&input);
+                write_json_line(writer, &decision)?;
+            }
+            SshProtocolRequest::EncodePosixPrintfRecords { command } => {
+                let records = encode_posix_printf_records(&command);
+                write_json_line(writer, &serde_json::json!({ "records": records }))?;
+            }
+            SshProtocolRequest::WrapPosixCommand { command, compress } => {
+                let wrapped = wrap_remote_command_for_posix_shell(&command, compress)?;
+                write_json_line(writer, &serde_json::json!({ "wrapped": wrapped }))?;
             }
         }
     }

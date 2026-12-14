@@ -1,13 +1,17 @@
 /** Keep type-scoped matching and proposal ordering together; ordering known types first prevents alternate-type downgrade to first contact. */
-import { createHash } from 'node:crypto'
 import {
-  formatHostKeyFingerprint,
   matchKnownHosts,
   readHostKeyType,
+  toRustKnownHostsEntry,
   type KnownHostsEntry,
   type KnownHostsOutcome
 } from './ssh-known-hosts'
 import { decideHostKey, type HostKeyDecision, type HostKeyPolicy } from './ssh-host-key-decision'
+import { RustRemoteBridgeError } from '../config/rust-remote-ssh-bridge'
+import {
+  hostKeyFingerprintOfViaRust,
+  orderServerHostKeyAlgorithmsViaRust
+} from '../config/rust-remote-ssh-protocol-bridge'
 
 type TrustedHostKeyLookup = (query: {
   host: string
@@ -74,7 +78,7 @@ function readSsh2DefaultServerHostKeyAlgorithms(): string[] | null {
 }
 
 export function hostKeyFingerprintOf(key: Buffer): string {
-  return formatHostKeyFingerprint(createHash('sha256').update(key).digest('base64'))
+  return hostKeyFingerprintOfViaRust(key)
 }
 
 /** RFC 4253 prioritizes client order: promote known key types so a server cannot choose an unfamiliar type to evade mismatch. Unknown hosts retain defaults. */
@@ -87,36 +91,14 @@ export function orderServerHostKeyAlgorithms(
   storedKeyTypes: readonly string[] = [],
   isHostKeyAlias = false
 ): string[] | undefined {
-  const known = new Set<string>(storedKeyTypes)
-  for (const entry of entries) {
-    if (entry.marker === 'revoked') {
-      continue
-    }
-    // Reuse the matcher's own host logic rather than re-implementing pattern/hash matching here.
-    const outcome = matchKnownHosts([entry], {
-      host,
-      port,
-      keyType: entry.keyType,
-      key: entry.key,
-      isHostKeyAlias
-    })
-    if (outcome === 'match') {
-      known.add(entry.keyType)
-    }
-  }
-  if (known.size === 0) {
-    return undefined
-  }
-  // Promote every negotiated signature alias for ssh-rsa, not just its literal key type.
-  const preferred = supported.filter(
-    (algorithm) =>
-      known.has(algorithm) || (known.has('ssh-rsa') && algorithm.startsWith('rsa-sha2-'))
+  return orderServerHostKeyAlgorithmsViaRust(
+    entries.map(toRustKnownHostsEntry),
+    host,
+    port,
+    supported,
+    storedKeyTypes,
+    isHostKeyAlias
   )
-  if (preferred.length === 0) {
-    return undefined
-  }
-  const preferredSet = new Set(preferred)
-  return [...preferred, ...supported.filter((algorithm) => !preferredSet.has(algorithm))]
 }
 
 type VerifyCallback = (accept: boolean) => void
@@ -191,7 +173,10 @@ export function createHostKeyVerifier(
       }
       // Deny future prompt actions until their UI is implemented.
       verify(decision.action === 'accept' || decision.action === 'accept-and-remember')
-    } catch {
+    } catch (error) {
+      if (error instanceof RustRemoteBridgeError) {
+        throw error
+      }
       // Contain dependency throws and deny; ssh2 may otherwise leave handshake hanging.
       return deny(verify, 'unknown', 'The host key could not be checked.')
     }
