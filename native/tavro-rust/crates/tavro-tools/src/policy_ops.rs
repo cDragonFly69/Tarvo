@@ -1,13 +1,25 @@
 use crate::containment::{
     ArtifactKind, DeclaredArtifactSpec, resolve_path_from_real_root, validate_declared_artifacts,
 };
+use crate::manifest::{
+    HostApiCatalog, HostCallScanEntry, read_plugin_manifest_bytes, read_plugin_manifest_text,
+    validate_manifest_json_boundaries, validate_plugin_host_calls,
+};
+use crate::mcp_registry::{
+    HostEntry, McpAgentFiles, PluginMcpServer, RawBotToolEntry, SelectedCredentialRef,
+    SortedPluginServer, find_plugin_mcp_servers_needing_sort, normalize_mcp_host_list,
+    plan_plugin_mcp_sync,
+};
 use crate::plugin_policy::{PluginConsentLists, evaluate_live_plugin_activation};
 use crate::relay_policy::match_relay_tool_path;
 use crate::tool_hook::normalize_agent_tool_call;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::collections::HashMap;
 use std::io::{self, BufRead, Write};
 use std::path::Path;
+
+const MAX_REQUEST_LINE_BYTES: usize = 8 * 1024 * 1024;
 
 #[derive(Debug, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
@@ -59,6 +71,44 @@ pub enum ToolsPolicyRequest {
         #[serde(rename = "terminalId")]
         terminal_id: Option<String>,
     },
+    ReadPluginManifestBytes {
+        #[serde(rename = "rootDir")]
+        root_dir: String,
+        name: String,
+    },
+    ReadPluginManifestText {
+        #[serde(rename = "rootDir")]
+        root_dir: String,
+    },
+    ValidateManifestJsonBoundaries {
+        #[serde(rename = "rawJson")]
+        raw_json: String,
+    },
+    ValidatePluginHostCalls {
+        #[serde(rename = "rootDir")]
+        root_dir: String,
+        entries: Vec<HostCallScanEntry>,
+        #[serde(rename = "declaredEngine")]
+        declared_engine: String,
+        #[serde(rename = "hostApi")]
+        host_api: HostApiCatalog,
+    },
+    NormalizeMcpHostList {
+        entries: Vec<RawBotToolEntry>,
+        file: Value,
+    },
+    FindPluginMcpServersNeedingSort {
+        #[serde(rename = "currentEntries")]
+        current_entries: Vec<HostEntry>,
+        declared: Vec<PluginMcpServer>,
+    },
+    PlanPluginMcpSync {
+        #[serde(rename = "currentEntries")]
+        current_entries: Vec<HostEntry>,
+        declared: Vec<PluginMcpServer>,
+        held: Vec<String>,
+        sorted: HashMap<String, SortedPluginServer>,
+    },
 }
 
 #[derive(Debug, Serialize)]
@@ -90,6 +140,44 @@ enum ToolsPolicyResponse {
         ok: bool,
         call: Option<Box<crate::tool_hook::NormalizedAgentToolCall>>,
     },
+    ManifestBytes {
+        ok: bool,
+        base64: String,
+    },
+    ManifestText {
+        ok: bool,
+        filename: String,
+        text: String,
+    },
+    ManifestJsonValid {
+        ok: bool,
+        valid: bool,
+    },
+    HostCallFindings {
+        ok: bool,
+        errors: Vec<String>,
+        warnings: Vec<String>,
+    },
+    NormalizedMcpHostList {
+        ok: bool,
+        entries: Vec<HostEntry>,
+        assigned: bool,
+        #[serde(rename = "agentFiles")]
+        agent_files: McpAgentFiles,
+    },
+    ServersNeedingSort {
+        ok: bool,
+        keys: Vec<String>,
+    },
+    PluginMcpSyncPlan {
+        ok: bool,
+        #[serde(rename = "nextEntries")]
+        next_entries: Vec<HostEntry>,
+        changed: bool,
+        settled: bool,
+        #[serde(rename = "selectedCredentials")]
+        selected_credentials: Vec<SelectedCredentialRef>,
+    },
     Error {
         ok: bool,
         error: String,
@@ -102,6 +190,18 @@ pub fn serve_tools_policy_ops<R: BufRead, W: Write>(
 ) -> io::Result<()> {
     for line_result in reader.lines() {
         let line = line_result?;
+        if line.len() > MAX_REQUEST_LINE_BYTES {
+            let response = ToolsPolicyResponse::Error {
+                ok: false,
+                error: format!(
+                    "tools policy request exceeds {MAX_REQUEST_LINE_BYTES}-byte limit"
+                ),
+            };
+            serde_json::to_writer(&mut writer, &response)?;
+            writer.write_all(b"\n")?;
+            writer.flush()?;
+            continue;
+        }
         let trimmed = line.trim();
         if trimmed.is_empty() {
             continue;
@@ -216,5 +316,126 @@ fn handle_request(request: ToolsPolicyRequest) -> ToolsPolicyResponse {
             )
             .map(Box::new),
         },
+        ToolsPolicyRequest::ReadPluginManifestBytes { root_dir, name } => {
+            match read_plugin_manifest_bytes(Path::new(&root_dir), &name) {
+                Ok(bytes) => ToolsPolicyResponse::ManifestBytes {
+                    ok: true,
+                    base64: encode_base64(&bytes),
+                },
+                Err(err) => ToolsPolicyResponse::Error {
+                    ok: false,
+                    error: err.to_string(),
+                },
+            }
+        }
+        ToolsPolicyRequest::ReadPluginManifestText { root_dir } => {
+            match read_plugin_manifest_text(Path::new(&root_dir)) {
+                Ok((filename, text)) => ToolsPolicyResponse::ManifestText {
+                    ok: true,
+                    filename,
+                    text,
+                },
+                Err(err) => ToolsPolicyResponse::Error {
+                    ok: false,
+                    error: err.to_string(),
+                },
+            }
+        }
+        ToolsPolicyRequest::ValidateManifestJsonBoundaries { raw_json } => {
+            match validate_manifest_json_boundaries(&raw_json) {
+                Ok(_) => ToolsPolicyResponse::ManifestJsonValid {
+                    ok: true,
+                    valid: true,
+                },
+                Err(err) => ToolsPolicyResponse::Error {
+                    ok: false,
+                    error: err.to_string(),
+                },
+            }
+        }
+        ToolsPolicyRequest::ValidatePluginHostCalls {
+            root_dir,
+            entries,
+            declared_engine,
+            host_api,
+        } => match validate_plugin_host_calls(
+            Path::new(&root_dir),
+            &entries,
+            &declared_engine,
+            &host_api,
+        ) {
+            Ok(findings) => ToolsPolicyResponse::HostCallFindings {
+                ok: true,
+                errors: findings.errors,
+                warnings: findings.warnings,
+            },
+            Err(err) => ToolsPolicyResponse::Error {
+                ok: false,
+                error: err.to_string(),
+            },
+        },
+        ToolsPolicyRequest::NormalizeMcpHostList { entries, file } => {
+            match normalize_mcp_host_list(&entries, &file) {
+                Ok(result) => ToolsPolicyResponse::NormalizedMcpHostList {
+                    ok: true,
+                    entries: result.entries,
+                    assigned: result.assigned,
+                    agent_files: result.agent_files,
+                },
+                Err(err) => ToolsPolicyResponse::Error {
+                    ok: false,
+                    error: err.to_string(),
+                },
+            }
+        }
+        ToolsPolicyRequest::FindPluginMcpServersNeedingSort {
+            current_entries,
+            declared,
+        } => ToolsPolicyResponse::ServersNeedingSort {
+            ok: true,
+            keys: find_plugin_mcp_servers_needing_sort(&current_entries, &declared),
+        },
+        ToolsPolicyRequest::PlanPluginMcpSync {
+            current_entries,
+            declared,
+            held,
+            sorted,
+        } => match plan_plugin_mcp_sync(&current_entries, &declared, &held, &sorted) {
+            Ok(plan) => ToolsPolicyResponse::PluginMcpSyncPlan {
+                ok: true,
+                next_entries: plan.next_entries,
+                changed: plan.changed,
+                settled: plan.settled,
+                selected_credentials: plan.selected_credentials,
+            },
+            Err(err) => ToolsPolicyResponse::Error {
+                ok: false,
+                error: err.to_string(),
+            },
+        },
     }
+}
+
+fn encode_base64(input: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(input.len().div_ceil(3) * 4);
+    for chunk in input.chunks(3) {
+        let b0 = chunk[0] as u32;
+        let b1 = if chunk.len() > 1 { chunk[1] as u32 } else { 0 };
+        let b2 = if chunk.len() > 2 { chunk[2] as u32 } else { 0 };
+        let triple = (b0 << 16) | (b1 << 8) | b2;
+        out.push(TABLE[((triple >> 18) & 0x3f) as usize] as char);
+        out.push(TABLE[((triple >> 12) & 0x3f) as usize] as char);
+        if chunk.len() > 1 {
+            out.push(TABLE[((triple >> 6) & 0x3f) as usize] as char);
+        } else {
+            out.push('=');
+        }
+        if chunk.len() > 2 {
+            out.push(TABLE[(triple & 0x3f) as usize] as char);
+        } else {
+            out.push('=');
+        }
+    }
+    out
 }

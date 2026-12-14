@@ -1,4 +1,6 @@
 pub mod containment;
+pub mod manifest;
+pub mod mcp_registry;
 pub mod plugin_policy;
 pub mod policy_ops;
 pub mod relay_policy;

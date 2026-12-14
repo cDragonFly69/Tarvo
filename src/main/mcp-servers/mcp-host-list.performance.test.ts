@@ -3,8 +3,8 @@
 // own. A switch already where it's set writes nothing, and a paste of many servers is one write.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { join, resolve } from 'node:path'
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest'
 import { _resetSecretStoreForTests, setSecretStore } from '../../shared/secure-storage/secret-store'
 import { useBotToolCredentialsRoot } from '../bots/bot-tool-credentials'
 import { botToolProblems, listBotTools } from '../bots/bot-tools-host'
@@ -14,8 +14,28 @@ import { ALL_MCP_SERVER_WORKSPACES } from '../../shared/mcp-servers/mcp-servers'
 import { listMcpServers, setMcpServerAgentEnabled, setMcpServerWorkspaces } from './mcp-host-list'
 import { addMcpServers } from './mcp-host-list-add'
 
+const ORIGINAL_RUST_PATH = process.env.TAVRO_RUST_RUNTIME_PATH
 let opened = 0
 const dirs: string[] = []
+
+beforeAll(() => {
+  if (!process.env.TAVRO_RUST_RUNTIME_PATH) {
+    process.env.TAVRO_RUST_RUNTIME_PATH = resolve(
+      process.cwd(),
+      'native/tavro-rust/.build',
+      `${process.platform}-${process.arch}`,
+      process.platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust'
+    )
+  }
+})
+
+afterAll(() => {
+  if (ORIGINAL_RUST_PATH === undefined) {
+    delete process.env.TAVRO_RUST_RUNTIME_PATH
+  } else {
+    process.env.TAVRO_RUST_RUNTIME_PATH = ORIGINAL_RUST_PATH
+  }
+})
 const tempDir = (prefix: string): string => {
   const dir = mkdtempSync(join(tmpdir(), prefix))
   dirs.push(dir)

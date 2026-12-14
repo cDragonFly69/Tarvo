@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createRustToolsPolicyClient } from './rust-tools-policy-client'
+import { createRustManifestMcpClient } from './rust-manifest-mcp-client'
 
 const rustBinaryPath = resolve(
   process.cwd(),
@@ -12,7 +13,7 @@ const rustBinaryPath = resolve(
 )
 
 const tempDirs: string[] = []
-const clients: ReturnType<typeof createRustToolsPolicyClient>[] = []
+const clients: { dispose(): void }[] = []
 
 function makeTempDir(prefix: string): string {
   const dir = mkdtempSync(join(tmpdir(), prefix))
@@ -32,9 +33,12 @@ afterEach(() => {
 describe('RustToolsPolicyClient', () => {
   it('fails explicitly when tavro-rust binary is missing without silent fallback', async () => {
     const client = createRustToolsPolicyClient('/nonexistent/tavro-rust-binary')
-    clients.push(client)
+    const manifestClient = createRustManifestMcpClient('/nonexistent/tavro-rust-binary')
+    clients.push(client, manifestClient)
 
     await expect(client.matchRelayToolPath('/bot-tools/cred_123456/mcp')).rejects.toThrow()
+    await expect(manifestClient.readPluginManifestText('/tmp')).rejects.toThrow()
+    await expect(manifestClient.normalizeMcpHostList([], {})).rejects.toThrow()
   })
 
   it.runIf(existsSync(rustBinaryPath))(
@@ -130,6 +134,72 @@ describe('RustToolsPolicyClient', () => {
           callId: 'call_abc'
         }
       })
+
+      // Domain 8.2: manifest reading, boundary checks, host-call static scan, and MCP registry sync
+      const manifestClient = createRustManifestMcpClient(rustBinaryPath)
+      clients.push(manifestClient)
+
+      writeFileSync(join(pluginDir, 'tavro-plugin.json'), '{"engines":{"tavro":">=1.4.256"}}\n')
+      const manifestRead = await manifestClient.readPluginManifestText(pluginDir)
+      expect(manifestRead).toEqual({
+        filename: 'tavro-plugin.json',
+        text: '{"engines":{"tavro":">=1.4.256"}}\n'
+      })
+      expect(await manifestClient.validateManifestJsonBoundaries(manifestRead.text)).toBe(true)
+      await expect(
+        manifestClient.validateManifestJsonBoundaries('{"engines":{"tavro":"^1.0.0"}}')
+      ).rejects.toThrow('version range')
+
+      writeFileSync(
+        join(pluginDir, 'worker.js'),
+        `tavro.host.call('workspace.unknownOp');\n`,
+        'utf8'
+      )
+      const hostFindings = await manifestClient.validatePluginHostCalls({
+        rootDir: pluginDir,
+        entries: [{ file: 'worker.js', surface: 'worker' }],
+        declaredEngine: '>=1.4.256',
+        hostApi: {
+          major: 1,
+          minor: 10,
+          hasSince: '1.4.256',
+          namespaces: ['workspace'],
+          methods: {
+            'workspace.readContext': {
+              proposed: false,
+              surfaces: ['worker'],
+              releaseBySurface: { worker: '1.4.200' }
+            }
+          }
+        }
+      })
+      expect(hostFindings.errors).toHaveLength(1)
+      expect(hostFindings.errors[0]).toContain('workspace.unknownOp')
+
+      const normalized = await manifestClient.normalizeMcpHostList(
+        [{ server: { name: 'pg', command: 'npx', args: ['-y', 'pg'] }, extras: {} }],
+        { agentFiles: { cursor: true } }
+      )
+      expect(normalized.assigned).toBe(true)
+      expect(normalized.entries).toHaveLength(1)
+      expect(normalized.agentFiles).toEqual({ grok: false, cursor: true, droid: false })
+
+      const syncPlan = await manifestClient.planPluginMcpSync({
+        currentEntries: normalized.entries,
+        declared: [
+          {
+            pluginKey: 'acme.demo',
+            pluginName: 'Acme Demo',
+            server: { name: 'pg', command: 'npx', args: ['-y', 'acme-pg'] }
+          }
+        ],
+        held: [],
+        sorted: {}
+      })
+      expect(syncPlan.changed).toBe(true)
+      expect(syncPlan.settled).toBe(true)
+      expect(syncPlan.nextEntries).toHaveLength(2)
+      expect(syncPlan.nextEntries[1]?.server.name).toBe('pg-2')
     }
   )
 })
