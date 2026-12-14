@@ -13,7 +13,7 @@ import { tuiAgentDisplayName } from '../../../shared/agent-launch/catalog/tui-ag
 import type { RuntimeTerminalCreate } from '../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
-import { findReusableAutomationRun } from '../../../shared/automations/history/automation-session-reuse'
+import { selectReusableTerminalSessionViaRust } from './automation-terminal-session-reuse'
 import type { TavroRuntimeService } from '../../runtime/tavro-runtime'
 import { deliverTerminalAgentLaunchPrompt } from '../../runtime/rpc/methods/agent-launch/agent-launch-terminal-prompt'
 import { AutomationRunLaunchError, type AutomationLaunch } from './automation-launch'
@@ -212,33 +212,15 @@ async function sendToReusableSession(
 ): Promise<AutomationTerminalAgentLaunch | null> {
   const { automation, text } = request
   const worktreeId = requireWorkspaceId(automation)
-  const session = findReusableAutomationRun({
-    automationId: automation.id,
-    agentId: automation.agentId,
-    worktreeId,
-    target: {
-      hostId: getRepoExecutionHostId(request.target.repo),
-      repoId: request.target.repo.id,
-      path: request.target.repo.path
-    },
+  const session = await selectReusableTerminalSessionViaRust({
+    runtime,
+    automation,
     currentRunId: request.run.id,
     runs: request.runs,
-    agentStatusForPane: (paneKey) =>
-      runtime
-        .getAgentStatusRowsForPane(paneKey)
-        .filter((row) => !row.providerSessionOnly)
-        .toSorted((left, right) => right.receivedAt - left.receivedAt)[0],
-    liveSession: (previous) => {
-      const handle = runOwnHandle(runtime, previous)
-      const liveWorktreeId = handle ? runtime.getTerminalWorktreeIdForHandle(handle) : null
-      const liveHostId = handle
-        ? runtime.getPtyExecutionHostMetadata(runtime.getTerminalPtyIdForHandle(handle))
-            .executionHostId
-        : undefined
-      return handle && liveWorktreeId === worktreeId && liveHostId === physicalHostId
-        ? { handle, previous }
-        : null
-    }
+    target: request.target,
+    worktreeId,
+    physicalHostId,
+    runOwnHandle
   })
   if (
     !session ||

@@ -21,10 +21,11 @@ import { writeAutomationRunUsage } from './run-history/run-usage-collection'
 import type * as Launch from './launch/automation-launch'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { clearAutomationDispatchTokens } from './ownership/dispatch-tokens'
+import type { AutomationRunCompletionWatcher } from './observation/run-completion-watcher'
 import {
-  AutomationRunCompletionWatcher,
-  type AutomationRunTerminalObserver
-} from './observation/run-completion-watcher'
+  createAutomationCompletionWatcher,
+  type AutomationServiceOptions
+} from './automation-service-options'
 import { createAutomationRunWriter, type AutomationRunWriter } from './run-history/run-writer'
 import { reportAutomationScheduleDrift } from './dispatch/schedule-drift-report'
 import {
@@ -55,6 +56,7 @@ export class AutomationService {
   private readonly tickMs: number
   private timer: ReturnType<typeof setInterval> | null = null
   private evaluating = false
+  private rerunEvaluation = false
   private stopped = false
   private dispatchGeneration = 0
   private readonly claudeUsage: AutomationUsageClient | null
@@ -78,23 +80,7 @@ export class AutomationService {
   externalProbePriority: (<T>(run: () => T) => T) | null = null
   readonly wakeGate = new AutomationWakeGate()
 
-  constructor(
-    store: Store,
-    opts: {
-      tickMs?: number
-      claudeUsage?: AutomationUsageClient
-      codexUsage?: AutomationUsageClient
-      allowRemoteHostScheduling?: boolean
-      terminalLauncher?: Launch.AutomationTerminalLauncher
-      botDispatcher?: Launch.AutomationBotLauncher
-      onRunRefused?: (automation: Automation, error: string) => void
-      chatDispatcher?: Launch.AutomationLauncher
-      terminalObserver?: AutomationRunTerminalObserver
-      isHostQuitting?: () => boolean
-      onAutomationsChanged?: PublishAutomationsChanged
-      runTerminalRetention?: (service: AutomationService) => RunTerminalRetention
-    } = {}
-  ) {
+  constructor(store: Store, opts: AutomationServiceOptions<AutomationService> = {}) {
     this.store = store
     this.tickMs = opts.tickMs ?? DEFAULT_TICK_MS
     this.claudeUsage = opts.claudeUsage ?? null
@@ -106,15 +92,9 @@ export class AutomationService {
     this.chatDispatcher = opts.chatDispatcher ?? null
     this.publish = opts.onAutomationsChanged ?? null
     this.runs = createAutomationRunWriter(store, this.publish)
-    this.completionWatcher = opts.terminalObserver
-      ? new AutomationRunCompletionWatcher({
-          observer: opts.terminalObserver,
-          readRun: (automationId, runId) =>
-            this.store.listAutomationRuns(automationId).find((entry) => entry.id === runId) ?? null,
-          markDispatchResult: (result) => this.markDispatchResult(result),
-          isHostQuitting: opts.isHostQuitting
-        })
-      : null
+    this.completionWatcher = createAutomationCompletionWatcher(store, opts, (result) =>
+      this.markDispatchResult(result)
+    )
     this.runTerminalRetention = opts.runTerminalRetention?.(this) ?? null
   }
 
@@ -132,16 +112,21 @@ export class AutomationService {
       void this.evaluateDueRuns()
       void this.runTerminalRetention?.sweep()
     }, this.tickMs)
-    // Settles unclaimed pending rows before catch-up could claim one again.
-    this.completionWatcher?.reconcileRetainedRuns(this.store.listAutomationRuns())
+    const reconcile = this.completionWatcher?.reconcileRetainedRunsViaRust(
+      this.store.listAutomationRuns()
+    )
+    void reconcile?.catch((err: unknown) =>
+      console.error('[automations] startup retained run reconciliation failed:', err)
+    )
     reportAutomationScheduleDrift(this.store.listAutomations())
     if (this.availableLauncher()) {
-      void this.evaluateDueRuns()
+      void Promise.resolve(reconcile).finally(() => !this.stopped && void this.evaluateDueRuns())
     }
   }
 
   stop(): void {
     this.stopped = true
+    this.rerunEvaluation = false
     this.dispatchGeneration += 1
     this.completionWatcher?.dispose()
     clearInterval(this.timer ?? undefined)
@@ -210,9 +195,9 @@ export class AutomationService {
     }
   }
 
-  async runPrecheck(automationId: string, runId: string): Promise<AutomationPrecheckResult | null> {
-    return runAutomationRequestPrecheck(this.store, automationId, runId, (automation) =>
-      this.resolveTarget(automation)
+  runPrecheck(automationId: string, runId: string): Promise<AutomationPrecheckResult | null> {
+    return runAutomationRequestPrecheck(this.store, automationId, runId, (a) =>
+      this.resolveTarget(a)
     )
   }
 
@@ -226,11 +211,10 @@ export class AutomationService {
       return run
     }
     this.completionWatcher?.forget(run.id)
-    // Duplicate completion effects must not recalculate usage with a later attribution window.
     if (run.usage) {
       return run
     }
-    return await writeAutomationRunUsage({
+    return writeAutomationRunUsage({
       store: this.store,
       runs: this.runs,
       run,
@@ -240,19 +224,26 @@ export class AutomationService {
   }
 
   private async evaluateDueRuns(): Promise<void> {
-    // A run started in a dark wake is cut off by the next sleep.
-    if (this.evaluating || this.stopped || !this.wakeGate.admits(this.store)) {
+    if (this.stopped) {
+      return
+    }
+    if (this.evaluating) {
+      this.rerunEvaluation = true
       return
     }
     this.evaluating = true
     const generation = this.dispatchGeneration
-    if (this.availableLauncher()) {
-      this.completionWatcher?.markTerminalSurfaceReady()
-    }
     const now = Date.now()
     try {
+      const wake = await this.wakeGate.evaluateViaRust(this.store, now, this.tickMs)
+      if (!wake.admitted || this.stopped || generation !== this.dispatchGeneration) {
+        return
+      }
+      if (this.availableLauncher()) {
+        this.completionWatcher?.markTerminalSurfaceReady()
+      }
       await runDueAutomations({
-        ctx: this.triggerRunContext(this.wakeGate.takeDelayMs(now, this.tickMs)),
+        ctx: this.triggerRunContext(wake.creditedDelayMs),
         now,
         isActive: () => !this.stopped && generation === this.dispatchGeneration,
         captureTarget: (listed) =>
@@ -260,6 +251,10 @@ export class AutomationService {
       })
     } finally {
       this.evaluating = false
+      if (this.rerunEvaluation && !this.stopped && generation === this.dispatchGeneration) {
+        this.rerunEvaluation = false
+        void this.evaluateDueRuns()
+      }
     }
   }
 
@@ -293,12 +288,10 @@ export class AutomationService {
     })
   }
 
-  /** The terminal launcher, while a window graph can hold run terminals. */
   private availableLauncher(): Launch.AutomationLauncher | null {
     return this.terminalLauncher?.available() ? this.terminalLauncher.launch : null
   }
 
-  /** Serialize dispatch and retention per automation until launch, without holding the lane during agent work. */
   runInAutomationLane<T>(automationId: string, operation: () => Promise<T>): Promise<T> {
     return runKeyedSerializedOperation(this.automationLanes, automationId, operation)
   }
