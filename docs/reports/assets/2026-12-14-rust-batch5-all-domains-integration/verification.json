@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-14",
+  "branch": "cDragonFly69/rust-batch5-all-domains",
+  "baseCommit": "2ec739e58",
+  "toolchain": {
+    "cargo": "1.100.1 (3acc79c0c 2026-11-05)",
+    "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+    "node": "v26.12.1",
+    "platform": "darwin-arm64"
+  },
+  "merges": [
+    {
+      "branch": "cDragonFly69/rust-103-browser-code",
+      "mergeCommit": "2ba5594a2",
+      "conflicts": 0
+    },
+    {
+      "branch": "cDragonFly69/rust-104a-updater-verify",
+      "mergeCommit": "f3be85f05",
+      "conflicts": [
+        "native/tavro-rust/crates/tavro-cli/src/main.rs"
+      ],
+      "resolution": "保留域 10.3 DesktopBrowserPolicy/DesktopPasswordVault/DesktopCodeWorkbench 与域 10.4a DesktopUpdaterVerify 全部子命令、能力声明与 serve 分支"
+    }
+  ],
+  "gates": {
+    "clippy": {
+      "command": "cargo clippy --manifest-path native/tavro-rust/Cargo.toml --workspace --all-targets -- -D warnings",
+      "result": "passed",
+      "warnings": 0,
+      "errors": 0
+    },
+    "cargoTest": {
+      "command": "cargo test --manifest-path native/tavro-rust/Cargo.toml --workspace",
+      "result": "passed",
+      "targets": 44,
+      "passed": 359,
+      "failed": 0,
+      "tavroDesktopTests": 36
+    },
+    "releaseBuild": {
+      "command": "node config/scripts/native-build/build-rust-runtime.mjs",
+      "result": "passed",
+      "binary": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+      "sha256": "fa1fd229f1055611f0721afa141a4bcf25de6ce344e823b4658637c2db75b9d6",
+      "capabilities": {
+        "command": "tavro-rust capabilities",
+        "total": 103,
+        "unique": 103,
+        "desktop": 13,
+        "desktopList": [
+          "desktop.window-bounds",
+          "desktop.updater-policy",
+          "desktop.updater-manifest",
+          "desktop.menu-rules",
+          "desktop.tray-state",
+          "desktop.notification-policy",
+          "desktop.windows-metadata",
+          "desktop.dpapi-metadata",
+          "desktop.browser-navigation",
+          "desktop.browser-snapshot",
+          "desktop.password-vault",
+          "desktop.code-workbench",
+          "desktop.updater-verify"
+        ]
+      }
+    },
+    "tsc": {
+      "command": "./node_modules/.bin/tsc --noEmit -p config/tsconfig.node.json",
+      "result": "passed",
+      "errors": 0
+    },
+    "formatAndLint": {
+      "commands": [
+        "oxfmt --check <54 merged TS files>",
+        "oxlint <54 merged TS files>"
+      ],
+      "files": 54,
+      "warnings": 0,
+      "errors": 0
+    },
+    "vitest": {
+      "environment": {
+        "TAVRO_BACKGROUND_LAUNCH": "1",
+        "TAVRO_RUST_RUNTIME_PATH": "native/tavro-rust/.build/darwin-arm64/tavro-rust"
+      },
+      "domain10Specialized": {
+        "files": [
+          "src/main/window/presentation/desktop-domain10-1-rust.test.ts",
+          "src/main/notifications/desktop-domain10-2-rust.test.ts",
+          "src/main/browser/desktop-domain10-3-rust.test.ts",
+          "src/main/updater/desktop-domain10-4a-rust.test.ts"
+        ],
+        "testFilesPassed": 4,
+        "testsPassed": 23,
+        "testsFailed": 0
+      },
+      "domain10Directories": {
+        "scope": "src/main/{window,updater,windows,browser/guest-lifecycle,browser/agent-browser,browser/site-settings,browser-passwords,code-workbench}/*.test.ts",
+        "testFiles": 41,
+        "testFilesPassed": 39,
+        "testFilesFailed": 1,
+        "testFilesSkipped": 1,
+        "testsPassed": 167,
+        "testsFailed": 3,
+        "testsSkipped": 3,
+        "failedFile": "src/main/code-workbench/code-server-process.test.ts",
+        "failureNote": "未改动文件的 3 项真实进程信号观察测试在隔离沙箱中失败，域 10.3 分支报告已记录为改动前既有基线"
+      },
+      "crossDomainSample": {
+        "domains": ["2", "3", "4", "8", "9"],
+        "testFiles": 16,
+        "testsPassed": 62,
+        "testsFailed": 0
+      }
+    }
+  },
+  "pending": [
+    "域 10.4b macOS/Windows/Linux 三平台安装包构建与签名、真实安装包升级与 Electron 整应用进程树基线验收"
+  ]
+}

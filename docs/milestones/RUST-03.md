@@ -23,7 +23,7 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 | 7    | 模型与账号     | provider 协议/流式终态、模型选项、凭据存储、登录/切号与额度；不复制凭据权威                         | 7.1–7.5 全部完成                                             |
 | 8    | 工具与自动化   | 工具权限、MCP、插件、Bots、任务执行、调度和恢复；不新增第二套调度权威                               | 8.1–8.5 全部完成                                             |
 | 9    | 远程与移动端   | 执行主机隔离、SSH/WSL、断线重连、移动/Web 协议及完整现有功能                                        | 9.1–9.5 全部完成                                             |
-| 10   | 桌面与发布     | UI/窗口/Chromium/Code 嵌入、系统集成、更新/安装、三平台包与全应用基准                               | 待办                                                         |
+| 10   | 桌面与发布     | UI/窗口/Chromium/Code 嵌入、系统集成、更新/安装、三平台包与全应用基准                               | 10.1–10.4a 已迁入 `tavro-desktop` 并通过本机真机二进制回归；10.4b（三平台安装包构建签名、真实安装包升级与 Electron 整应用进程树基线验收）待验收，整域未完成 |
 
 “待办”包含实现和验收，不因编译通过而改为完成。桌面宿主选型以浏览器、Code、PTY 和现有交互完整兼容为前提；选择技术前先做隔离验证，不能通过删除功能满足迁移进度。
 
@@ -132,7 +132,19 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 - [x] 9.4 远程文件浏览与传输预算、SFTP 命名空间重定向、SSH 终端参数与帧协议、daemon 服务门禁与异常恢复迁入 `tavro-remote`（`remote.ssh-remote-files`、`remote.ssh-terminal-args`、`remote.ssh-frame-protocol`、`remote.ssh-daemon-recovery`）。
 - [x] 9.5 移动端/Web E2EE v2 协议、配对与访问链接校验、中继帧协议与出站内存预算迁入 `tavro-remote`（`remote.mobile-e2ee-v2`、`remote.mobile-e2ee-auth`、`remote.mobile-pairing`、`remote.mobile-relay-protocol`），完成域 9 收口。
 
+## 第十项的拆分
+
+域 10 按宿主边界拆分：Electron/Chromium/OS 原生壳层（`BrowserWindow`、`Menu`、`Tray`、`Notification`、`WebContentsView`/CDP、`safeStorage`、`code-server` 进程、`electron-updater` 下载流与 ShipIt/Squirrel/NSIS/包管理器调用）保留在原 TS/原生代码；确定性规则、解析、规范化、安全边界与校验核心迁入新增 crate `tavro-desktop`，全部缺失二进制路径显式抛错、无静默回退。本阶段不将域 10 标为完成，三平台安装包与全应用进程树基线验收单列为 10.4b。
+
+- [x] 10.1 窗口状态边界与更新清单/版本策略核心迁入 `tavro-desktop`（`desktop.window-bounds`、`desktop.updater-policy`、`desktop.updater-manifest`），覆盖多显示器可见区校验与几何钳位、持久化边界防缩水、SemVer/通道/紧急策略、YAML 更新清单与 SHA-512 校验。见[拆分设计与 10.1 报告](../reports/2026-12-14-rust-domain10-split-and-10-1.md)。
+- [x] 10.2 系统集成规则迁入 `tavro-desktop`（`desktop.menu-rules`、`desktop.tray-state`、`desktop.notification-policy`、`desktop.windows-metadata`、`desktop.dpapi-metadata`），保留 `needs_you`/`permission-required`/`access` 高优直通语义（`BUG-004`/`BUG-017`），Windows 进程/命令行/路径元数据与 DPAPI 信封校验有界解析。见[域 10.2 验收报告](../reports/2026-12-14-rust-domain10-2-system-integration.md)。
+- [x] 10.3 浏览器、密码保险库与 Code Workbench 安全边界迁入 `tavro-desktop`（`desktop.browser-navigation`、`desktop.browser-snapshot`、`desktop.password-vault`、`desktop.code-workbench`），保留导航/协议/权限/Cookie 路由、快照文本预算、Origin/eTLD+1 匹配、CSV 导入合并去重与 `code-server` Origin/Token/扩展清单校验。见[域 10.3 验收报告](../reports/2026-12-14-rust-domain10-3-browser-code.md)。
+- [x] 10.4a 自动更新下载复验、Linux 包恢复校验与三平台安装前预检迁入 `tavro-desktop`（`desktop.updater-verify`），覆盖清单/SHA-512 复验、路径穿越与符号链接逃逸拒绝、pending 缓存形状约束、恢复动作分类及 macOS/Windows/Linux 安装预检决策。见[域 10.4a 验收报告](../reports/2026-12-14-rust-domain10-4a-updater-verify.md)。
+- [ ] 10.4b macOS/Windows/Linux 三平台安装包构建与签名、真实安装包升级流程以及 Electron 整应用进程树（含 Chromium 渲染/GPU）基线验收；尚未执行，域 10 整体保持未完成。
+
 ## 完成记录
+
+2026-12-14 在隔离集成工作区分支 `cDragonFly69/rust-batch5-all-domains`（基于 `cDragonFly69/rust-batch4-domains234` `2ec739e58`）按顺序以 `--no-ff` 无损合入域 10 分支 `cDragonFly69/rust-103-browser-code` 与 `cDragonFly69/rust-104a-updater-verify`。第一次合并（`2ba5594a2`）零冲突；第二次合并（`f3be85f05`）在 `native/tavro-rust/crates/tavro-cli/src/main.rs` 出现三处注册入口冲突，均保留域 10.3 与域 10.4a 全部子命令与能力声明，`tavro-desktop/src/lib.rs` 自动合并保留全部模块与重导出。合并后 `tavro-rust capabilities` 输出 103 项唯一能力，其中 `desktop.*` 13 项（10.1 3 项、10.2 5 项、10.3 4 项、10.4a 1 项），域 1–9 既有 90 项能力无缺失。对照 `docs/bug-checklist.md` 核对 `BUG-001`–`BUG-022` 约束在集成态下保持有效，包括 `BUG-001` 有界容量、`BUG-004`/`BUG-017` `needs_you` 高优直通、`BUG-010` 路径授权根与目标隔离、`BUG-021` 缺失二进制 fail-closed 与 `BUG-022` SQLite 宽容解码。全量 6 道门禁在最终代码状态下实测：`cargo clippy --workspace --all-targets -- -D warnings` 零告警；`cargo test --workspace` 44 个测试目标 359/359 通过（含 `tavro-desktop` 36 项）；release 二进制 `native/tavro-rust/.build/darwin-arm64/tavro-rust`（SHA-256 `fa1fd229f1055611f0721afa141a4bcf25de6ce344e823b4658637c2db75b9d6`）输出 103 项唯一能力；`tsc --noEmit -p config/tsconfig.node.json` 零报错；`oxfmt --check` / `oxlint` 覆盖本批 54 个合并 TS 文件零警告零报错；真实二进制 Vitest 域 10 四个专项 4 文件 23 用例通过，域 10 目录回归 41 文件中 39 通过、1 个 Windows 专属文件跳过、未改动的 `code-server-process.test.ts` 3 项因隔离沙箱进程信号观察限制失败（分支报告已记录为改动前既有基线），跨域 2/3/4/8/9 抽样回归 16 文件 62 用例全量通过。如实保留域 10.4b 待验收，未勾选域 10 整域完成。详见[第五批合入集成验收报告](../reports/2026-12-14-rust-batch5-all-domains-integration.md)。
 
 2026-12-14 在隔离集成工作区分支 `cDragonFly69/rust-batch4-domains234`（基于 `cDragonFly69/rust-batch3-wrapup` `65447911c`）按顺序以 `--no-ff` 无损合入域 2 分支 `cDragonFly69/rust-26-usage-e2e`、域 3 分支 `cDragonFly69/rust-33-knowledge-clients` 与域 4 分支 `cDragonFly69/rust-43-history-closure`，三次合并零冲突，完成域 2（2.1–2.6）、域 3（3.1–3.3）与域 4（4.1–4.3）的统一集成与本机收口。同步在 `docs/bug-checklist.md` 登记两项真实缺陷：`BUG-021`（Muse 扫描器吞掉缺失 `tavro-rust` 的 `spawn ENOENT` 静默返回空结果）与 `BUG-022`（OpenCode 历史读取直接 `row.get::<_, String/i64>` 导致含非法 UTF-8 或 `NULL`/浮点时间戳的 SQLite 行整表崩溃），并勾选 `2.5c.1`、`2.6`、`3.2`、`3.3`、`4.3`。全量 6 道门禁均在最终代码状态下实测通过：`cargo clippy --workspace --all-targets -- -D warnings` 零告警、`cargo test --workspace` 42 个套件 323/323 全部通过、macOS arm64 release 二进制 `native/tavro-rust/.build/darwin-arm64/tavro-rust`（SHA-256 `e7b940beb1bd07bbc275bdaccf98aac1f088cc4e835cf7f49c13119b56407138`）输出 90 项唯一能力、`tsc --noEmit -p config/tsconfig.node.json` 零报错、`oxfmt --check` / `oxlint` 覆盖 7 个合并 TS 文件与 2 个基准脚本零警告零报错，以及使用真实 release 二进制运行域 2（16 文件 / 52 用例）、域 3（2 文件 / 8 用例）与域 4（12 文件 / 48 用例）全量 Vitest 回归共计 30 文件 / 108 用例全部通过。环境边界如实保留：Windows/Linux 实机文件系统、远程 SSH 主机、移动端设备与 Electron 整应用进程树（含 Chromium 渲染/GPU）未在实机覆盖，完整桌面与三平台验收归域 10；未触碰域 10 代码、主工作区或远端。详见[第四批统一合入与收口报告](../reports/2026-12-14-rust-batch4-domains234-wrapup.md)。
 
