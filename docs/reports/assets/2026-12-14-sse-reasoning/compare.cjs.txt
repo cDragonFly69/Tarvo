@@ -1,0 +1,33 @@
+const {resolve}=require('node:path')
+const assert=require('node:assert/strict')
+const roots=process.argv.slice(2)
+const {execFileSync}=require('node:child_process')
+const searches=[[],[]]
+let expected
+for(let i=-3;i<30;i++) for(const k of i%2?[0,1]:[1,0]){
+ const root=resolve(roots[k],'Contents')
+ const input=JSON.stringify({rootPath:resolve('src'),query:'nativechat',limit:100,excludePathPrefixes:[],maxPathBytes:4096,timeoutMs:5000,source:{kind:'rg',program:resolve(root,'Resources/ripgrep/darwin-arm64/rg'),args:['--files','--sort','path','--null']}})+'\n'
+ const start=performance.now()
+ const bytes=execFileSync(resolve(root,'MacOS/tavro-rust'),['workspace-search-paths'],{input,timeout:10000})
+ const elapsed=performance.now()-start
+ const result=JSON.parse(bytes)
+ assert.equal(result.status,'ok')
+ expected??=result
+ assert.deepStrictEqual(result,expected)
+ if(i>=0)searches[k].push(elapsed)
+}
+console.log('search',expected.totalCount,searches.map(t=>{t.sort((a,b)=>a-b);return [t[14],t[28]]}))
+const modules=roots.map(root=>require(resolve(root,'Contents/Resources/app.asar.unpacked/out/shared/native-chat/transcript/native-chat-transcript-projection.js')).projectNativeChatTranscript)
+for(const n of [100,500,1000]){
+ const rows=Array.from({length:n*2+1},(_,i)=>({id:'row'+i,role:i?'tool':'assistant',timestamp:i,source:'transcript',journalPosition:{sequence:i+1,index:0},blocks:[i===0?{type:'text',text:'test'}:i%2?{type:'tool-call',callId:String(i),name:'Bash',input:{command:'echo test'}}:{type:'tool-result',callId:String(i-1),output:'x'.repeat(1024)}]}))
+ const times=[[],[]]
+ const results=modules.map(f=>f(rows))
+ assert.deepStrictEqual(...results)
+ for(let i=-20;i<120;i++) for(const k of i%2?[0,1]:[1,0]){
+ const start=performance.now()
+ for(let j=0;j<5;j++) modules[k](rows)
+ const elapsed=(performance.now()-start)/5
+ if(i>=0)times[k].push(elapsed)
+ }
+ console.log(n,times.map(t=>{t.sort((a,b)=>a-b);return [t[59],t[113]]}))
+}

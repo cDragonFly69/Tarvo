@@ -13,6 +13,7 @@ import type { AgentSessionLatestTurn, AgentSessionSubscribeEvent } from '../agen
 import { readAgentJournalTurn } from '../lifecycle/records/agent-session-turn-record'
 import { isAgentSessionContextClear } from '../conversation-context/agent-session-context-clear'
 import type { NativeChatToolCallBlock } from '../../native-chat/native-chat-types'
+import { nativeChatRowRendersContent } from '../../native-chat/transcript/row-content/native-chat-row-content'
 import {
   isRunningStructuredAgentSessionToolAction,
   isStructuredAgentSessionToolAction,
@@ -232,6 +233,10 @@ export function isStructuredAgentSessionThinking({ items, latestTurn }: HostTurn
       continue
     }
     if (body?.kind === 'message') {
+      // An empty SSE reply does not displace the live reasoning disclosure.
+      if (body.role === 'assistant' && !nativeChatRowRendersContent(body.blocks)) {
+        continue
+      }
       // Ended reasoning is not current; old hosts may omit message state.
       newestContentIsReasoning =
         body.role === 'reasoning' && (body.state === undefined || body.state === 'running')

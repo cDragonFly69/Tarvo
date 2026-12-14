@@ -1,0 +1,15 @@
+const {resolve}=require('node:path')
+for(const root of ['/Applications/Tavro.app/Contents/Resources/app.asar.unpacked/out/shared',resolve('src/shared')]){
+ const ext=root.startsWith('/Applications/')?'js':'ts'
+ const {isStructuredAgentSessionThinking:thinking}=require(root+'/agent-session/view/structured-agent-session-live-turn.'+ext)
+ const {nativeChatLiveLine:line}=require(root+'/native-chat/transcript/row-content/native-chat-live-line.'+ext)
+ const latestTurn={itemId:'turn',observedAt:1,turn:{turnId:'turn',state:'running'}}
+ const row=(role,text)=>({role,id:role,blocks:[{type:'text',text}],source:'transcript',timestamp:1})
+ const thought=row('reasoning','checking')
+ const frames=[...Array.from({length:40},(_,i)=>i%2?[thought,row('assistant','')]:[thought]),[thought,row('assistant','A')]]
+ const positions=frames.map(messages=>{
+   const items=messages.map(m=>({itemId:m.id,body:{kind:'message',role:m.role,blocks:m.blocks}}))
+   return !!line({draws:true,thinking:thinking({items,latestTurn}),messages,inLiveWorkingTurn:()=>true}).reasoning
+ })
+ console.log(ext,positions.filter((v,i)=>i&&v!==positions[i-1]).length,positions.at(-1))
+}
