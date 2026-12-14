@@ -289,3 +289,88 @@ pub fn remember_antigravity_model(
         }
     }
 }
+
+/// Ordered Antigravity effort/thinking level suffixes used by `agy models` (`<family>-<level>`).
+pub const ANTIGRAVITY_EFFORT_LEVELS: &[&str] = &[
+    "none", "minimal", "low", "medium", "high", "xhigh", "max",
+];
+
+/// Splits an Antigravity leveled model ID (`<family>-<level>`) into `(family, level)`.
+/// Returns `None` if `model_id` does not end with a known effort level or has an empty family.
+pub fn split_antigravity_model_level(model_id: &str) -> Option<(&str, &str)> {
+    for &level in ANTIGRAVITY_EFFORT_LEVELS {
+        if let Some(prefix) = model_id.strip_suffix(level)
+            && let Some(family) = prefix.strip_suffix('-')
+            && !family.is_empty()
+        {
+            return Some((family, level));
+        }
+    }
+    None
+}
+
+/// Reconciles an Antigravity launch model ID with a requested `--effort` level.
+/// Mirrors `composeAntigravityLaunchModel`: when a leveled ID conflicts with `effort`,
+/// strip the level suffix back to `<family>` so `agy` does not fall back to its default model.
+pub fn compose_antigravity_launch_model(model_id: &str, effort: Option<&str>) -> String {
+    if let (Some(eff), Some((family, level))) = (effort, split_antigravity_model_level(model_id))
+        && level != eff
+    {
+        return family.to_string();
+    }
+    model_id.to_string()
+}
+
+/// Collapses `<family>-<level>` rows into a single family choice when two or more levels exist
+/// and the family ID is not itself listed directly. Mirrors `antigravityModelChoices`.
+pub fn antigravity_model_choices(models: &[(String, String)]) -> Vec<(String, String)> {
+    let ids: std::collections::HashSet<&str> = models.iter().map(|(id, _)| id.as_str()).collect();
+    let mut level_counts: BTreeMap<&str, usize> = BTreeMap::new();
+    for (model_id, _) in models {
+        if let Some((family, _)) = split_antigravity_model_level(model_id)
+            && !ids.contains(family)
+        {
+            *level_counts.entry(family).or_insert(0) += 1;
+        }
+    }
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut choices: Vec<(String, String)> = Vec::new();
+    for (model_id, name) in models {
+        if let Some((family, _)) = split_antigravity_model_level(model_id)
+            && level_counts.get(family).copied().unwrap_or(0) > 1
+        {
+            if seen.insert(family.to_string()) {
+                choices.push((family.to_string(), strip_trailing_paren_label(name)));
+            }
+        } else if seen.insert(model_id.clone()) {
+            choices.push((model_id.clone(), name.clone()));
+        }
+    }
+    choices
+}
+
+fn strip_trailing_paren_label(name: &str) -> String {
+    let Some(before_close) = name.strip_suffix(')') else {
+        return name.to_string();
+    };
+    let Some(open_pos) = before_close.rfind('(') else {
+        return name.to_string();
+    };
+    let inner = &before_close[open_pos + 1..];
+    if inner.is_empty() || inner.contains(')') {
+        return name.to_string();
+    }
+    before_close[..open_pos]
+        .trim_end_matches(char::is_whitespace)
+        .to_string()
+}
+
+/// Resolves numeric fallback IDs or human display names into canonical Antigravity model IDs.
+pub fn resolve_antigravity_model_alias(model_id: &str) -> String {
+    if let Ok(numeric_id) = model_id.parse::<u64>()
+        && let Some(fallback) = antigravity_model_id_fallback(numeric_id)
+    {
+        return fallback.to_string();
+    }
+    normalize_model_name(model_id)
+}

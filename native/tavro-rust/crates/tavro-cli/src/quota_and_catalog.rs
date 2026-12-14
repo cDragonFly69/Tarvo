@@ -2,19 +2,23 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::io::{self, BufRead, Write};
 use tavro_usage::{
-    AccountFingerprintInput, AntigravityAccountStateInput, CcSwitchNativeAccountInput,
-    ClaudeAccountMetadataInput, ClaudeLoginRef, ClaudeUsageWindowInput,
-    CodexAccountMetadataInput, CodexIdentityFields, CodexRateLimitWindowsSnapshot,
-    ConfiguredDefault, InactiveAccountScheduleInput, ModelCatalogListing, ModelOption,
-    ProviderGroupInput, ProviderRefreshInput, RateLimitWindow, SubscriptionProvidersInput,
-    classify_codex_rate_limit_windows, configured_catalog_choice, evaluate_codex_identity_match,
-    evaluate_inactive_accounts_refresh, find_sensitive_metadata_key, is_opencode_go_no_access,
-    is_same_claude_login, is_same_claude_usage_window, is_stale_claude_usage_window,
-    map_backend_rate_limit_reset_credits, map_claude_oauth_usage, map_claude_usage_window,
-    map_codex_backend_usage, map_codex_rpc_rate_limits, map_cursor_current_period_usage,
-    map_cursor_legacy_request_quota, map_cursor_usage_summary, map_kimi_usage_response,
-    merged_agent_model_catalog_models, normalize_account_fingerprint, normalize_and_dedupe_models,
-    parse_antigravity_usage_stdout, parse_claude_account_metadata, parse_codex_account_metadata,
+    AccountFingerprintInput, AntigravityAccountStateInput, CcSwitchModelPageInput,
+    CcSwitchNativeAccountInput, ClaudeAccountMetadataInput, ClaudeLoginRef, ClaudeUsageWindowInput,
+    CodexAccountMetadataInput, CodexIdentityFields, CodexModelPageInput,
+    CodexRateLimitWindowsSnapshot, ConfiguredDefault, DecodeResponseFrameInput,
+    EncodeResponseFrameInput, InactiveAccountScheduleInput, ModelCatalogListing, ModelOption,
+    ProviderGroupInput, ProviderModelIdInput, ProviderRefreshInput, ProviderRequestParamsInput,
+    RateLimitWindow, SubscriptionProvidersInput, classify_codex_rate_limit_windows,
+    configured_catalog_choice, decode_provider_response_frame, encode_provider_response_frame,
+    evaluate_codex_identity_match, evaluate_inactive_accounts_refresh, find_sensitive_metadata_key,
+    is_opencode_go_no_access, is_same_claude_login, is_same_claude_usage_window,
+    is_stale_claude_usage_window, map_backend_rate_limit_reset_credits, map_claude_oauth_usage,
+    map_claude_usage_window, map_codex_backend_usage, map_codex_rpc_rate_limits,
+    map_cursor_current_period_usage, map_cursor_legacy_request_quota, map_cursor_usage_summary,
+    map_kimi_usage_response, merged_agent_model_catalog_models, normalize_account_fingerprint,
+    normalize_and_dedupe_models, normalize_provider_model_id, normalize_provider_request_params,
+    parse_antigravity_usage_stdout, parse_cc_switch_model_catalog_page,
+    parse_claude_account_metadata, parse_codex_account_metadata, parse_codex_model_catalog_page,
     parse_minimax_usage_payload, parse_muse_usage_stdout, parse_opencode_go_billing_status,
     parse_opencode_go_usage_payload, plan_active_window_refresh, project_antigravity_account_state,
     project_cc_switch_native_account, project_provider_groups, project_subscription_providers,
@@ -164,6 +168,24 @@ enum QuotaCatalogOp {
     },
     ProjectAntigravityAccountState {
         input: AntigravityAccountStateInput,
+    },
+    NormalizeProviderModelId {
+        input: ProviderModelIdInput,
+    },
+    NormalizeProviderRequestParams {
+        input: ProviderRequestParamsInput,
+    },
+    DecodeProviderResponseFrame {
+        input: DecodeResponseFrameInput,
+    },
+    EncodeProviderResponseFrame {
+        input: EncodeResponseFrameInput,
+    },
+    ParseCodexModelCatalogPage {
+        input: CodexModelPageInput,
+    },
+    ParseCcSwitchModelCatalogPage {
+        input: CcSwitchModelPageInput,
     },
 }
 
@@ -343,6 +365,32 @@ fn handle_op(op: QuotaCatalogOp) -> Result<Value, String> {
             serde_json::to_value(project_antigravity_account_state(&input))
                 .map_err(|e| e.to_string())
         }
+        QuotaCatalogOp::NormalizeProviderModelId { input } => {
+            let result = normalize_provider_model_id(&input).map_err(|e| e.to_wire_error())?;
+            serde_json::to_value(result).map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::NormalizeProviderRequestParams { input } => {
+            let result =
+                normalize_provider_request_params(&input).map_err(|e| e.to_wire_error())?;
+            serde_json::to_value(result).map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::DecodeProviderResponseFrame { input } => {
+            let result = decode_provider_response_frame(&input).map_err(|e| e.to_wire_error())?;
+            serde_json::to_value(result).map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::EncodeProviderResponseFrame { input } => {
+            let result = encode_provider_response_frame(&input).map_err(|e| e.to_wire_error())?;
+            serde_json::to_value(result).map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::ParseCodexModelCatalogPage { input } => {
+            let result = parse_codex_model_catalog_page(&input).map_err(|e| e.to_wire_error())?;
+            serde_json::to_value(result).map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::ParseCcSwitchModelCatalogPage { input } => {
+            let result =
+                parse_cc_switch_model_catalog_page(&input).map_err(|e| e.to_wire_error())?;
+            serde_json::to_value(result).map_err(|e| e.to_string())
+        }
     }
 }
 
@@ -358,6 +406,8 @@ fn is_account_projection_op(op_name: &str) -> bool {
             | "projectSubscriptionProviders"
             | "projectProviderGroups"
             | "projectAntigravityAccountState"
+            | "normalizeProviderModelId"
+            | "normalizeProviderRequestParams"
     )
 }
 

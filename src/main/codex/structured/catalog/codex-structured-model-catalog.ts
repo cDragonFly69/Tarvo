@@ -1,4 +1,3 @@
-import type { AgentSessionOptionChoice } from '../../../../shared/agent-session/agent-session-wire'
 import type { AgentSessionModelOption } from '../../../../shared/agent-session/options/model-catalog/agent-session-model-option'
 import type { AgentSessionOptionsResult } from '../../../../shared/agent-session/options/protocol/agent-session-options-result'
 import { effectiveServiceTier } from '../../../../shared/agent-session/options/reconciliation/structured-agent-session-effective-tier'
@@ -11,83 +10,16 @@ import { structuredAgentSessionOptionModels } from '../../../native-chat/agent-s
 import {
   CODEX_DEFAULT_SERVICE_TIER,
   codexFastModeOfServiceTier,
-  codexFastModeSupport,
-  codexFastServiceTier,
-  readCodexServiceTiers
+  codexFastModeSupport
 } from './codex-structured-service-tier'
 import {
   applyCodexConfiguredLaunchDefaults,
   readCodexConfiguredLaunchDefaults
 } from '../launch/codex-configured-launch-defaults'
+import { parseCodexModelCatalogPageViaRust } from '../../../rate-limits/rust-provider-protocol-client'
 
 const MODEL_PAGE_LIMIT = 100
 const MAX_MODEL_PAGES = 20
-
-function record(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : null
-}
-
-function text(value: unknown): string | null {
-  return typeof value === 'string' && value.trim() ? value : null
-}
-
-function effortLabel(value: string): string {
-  return value === 'xhigh'
-    ? 'Extra high'
-    : value === 'minimal'
-      ? 'Minimal'
-      : `${value.charAt(0).toUpperCase()}${value.slice(1)}`
-}
-
-function effortChoice(value: unknown): AgentSessionOptionChoice | null {
-  const row = record(value)
-  const effort = text(row?.reasoningEffort)
-  if (!effort) {
-    return null
-  }
-  const description = text(row?.description)
-  return {
-    value: effort,
-    label: effortLabel(effort),
-    ...(description ? { description } : {})
-  }
-}
-
-function modelOption(value: unknown): AgentSessionModelOption | null {
-  const row = record(value)
-  if (!row) {
-    return null
-  }
-  const id = text(row.model) ?? text(row.id)
-  const label = text(row.displayName) ?? id
-  if (!id || !label || row.hidden === true) {
-    return null
-  }
-  const description = text(row.description)
-  const defaultEffort = text(row.defaultReasoningEffort)
-  const efforts = Array.isArray(row.supportedReasoningEfforts)
-    ? row.supportedReasoningEfforts
-        .map(effortChoice)
-        .filter((choice): choice is AgentSessionOptionChoice => choice !== null)
-    : []
-  const serviceTiers = readCodexServiceTiers(row)
-  return {
-    id,
-    label,
-    ...(description ? { description } : {}),
-    isDefault: row.isDefault === true,
-    ...(defaultEffort ? { defaultEffort } : {}),
-    declaredDefaultEffort: defaultEffort ?? null,
-    efforts,
-    ...(!Array.isArray(row.supportedReasoningEfforts) ||
-    efforts.length !== row.supportedReasoningEfforts.length
-      ? { effortsKnown: false as const }
-      : {}),
-    ...(serviceTiers
-      ? { serviceTiers, supportsFastMode: codexFastServiceTier({ serviceTiers }) !== undefined }
-      : {})
-  }
-}
 
 export type CodexSessionOptionCatalog = AgentSessionOptionsResult
 
@@ -105,7 +37,7 @@ export type CodexModelPages = {
   complete: boolean
 }
 
-/** Pages `model/list` (hidden rows excluded) through any transport's request. */
+/** Pages `model/list` (hidden rows excluded) through any transport's request via Rust protocol decoder. */
 export async function listCodexModelPages(
   request: (params: Record<string, unknown>) => Promise<unknown>
 ): Promise<CodexModelPages> {
@@ -114,35 +46,22 @@ export async function listCodexModelPages(
   let cursor: string | null = null
   let complete = true
   for (let page = 0; page < MAX_MODEL_PAGES; page += 1) {
-    const response = record(
-      await request({
-        limit: MODEL_PAGE_LIMIT,
-        includeHidden: false,
-        ...(cursor ? { cursor } : {})
-      })
-    )
-    if (!Array.isArray(response?.data)) {
+    const rawResponse = await request({
+      limit: MODEL_PAGE_LIMIT,
+      includeHidden: false,
+      ...(cursor ? { cursor } : {})
+    })
+    const parsedPage = await parseCodexModelCatalogPageViaRust(rawResponse)
+    if (!parsedPage.complete) {
       complete = false
     }
-    const rows = Array.isArray(response?.data) ? response.data : []
-    for (const row of rows) {
-      const parsed = modelOption(row)
-      if (!parsed && record(row)?.hidden !== true) {
-        complete = false
-      }
-      if (parsed && !seen.has(parsed.id)) {
-        seen.add(parsed.id)
-        models.push(parsed)
+    for (const model of parsedPage.models) {
+      if (!seen.has(model.id)) {
+        seen.add(model.id)
+        models.push(model)
       }
     }
-    if (
-      response?.nextCursor !== null &&
-      response?.nextCursor !== undefined &&
-      !text(response.nextCursor)
-    ) {
-      complete = false
-    }
-    cursor = text(response?.nextCursor)
+    cursor = parsedPage.nextCursor
     if (!cursor) {
       break
     }

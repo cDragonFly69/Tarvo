@@ -5,8 +5,8 @@ import { ModelAnthropicStream } from './model-anthropic-stream'
 import { ModelChatStream } from './model-chat-stream'
 import { ModelGeminiStream } from './model-gemini-stream'
 import { ModelResponsesStream } from './model-responses-stream'
-import { readFullModelResponse } from './model-response-read'
 import { assertModelResponse } from './model-response-values'
+import { decodeProviderResponseFrameViaRust } from '../../rate-limits/rust-provider-protocol-client'
 import {
   ModelProtocolError,
   protocolObject,
@@ -22,10 +22,9 @@ export async function* readModelStream(
   protocol: ModelProtocol
 ): AsyncGenerator<ModelDelta> {
   if (response.headers.get('content-type')?.includes('application/json')) {
-    yield* readFullModelResponse(
-      await readFetchResponseJsonWithinLimit(response, MAX_STREAM_BYTES),
-      protocol
-    )
+    const payload = await readFetchResponseJsonWithinLimit(response, MAX_STREAM_BYTES)
+    const decoded = await decodeProviderResponseFrameViaRust({ protocol, payload })
+    yield* decoded.deltas
     return
   }
   if (!response.body || !response.headers.get('content-type')?.includes('text/event-stream')) {

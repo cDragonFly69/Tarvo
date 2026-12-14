@@ -30,6 +30,7 @@ mod muse_record;
 mod opencode_record;
 mod opencode_schema;
 mod opencode_sqlite;
+mod provider_protocol;
 mod provider_record;
 mod quota_aggregation;
 mod quota_response;
@@ -58,8 +59,11 @@ pub use antigravity_journal::{
     parse_antigravity_journal_usage_event, scan_antigravity_journal,
 };
 pub use antigravity_models::{
-    AntigravityDatabaseData, AntigravityTokenTotals, AntigravityUsageFile, AntigravityUsageRecord,
-    UsageCandidate,
+    ANTIGRAVITY_EFFORT_LEVELS, AntigravityDatabaseData, AntigravityTokenTotals,
+    AntigravityUsageFile, AntigravityUsageRecord, UsageCandidate, antigravity_model_choices,
+    antigravity_model_id_fallback, antigravity_rate_model, compose_antigravity_launch_model,
+    is_concrete_antigravity_model, normalize_model_name, resolve_antigravity_model_alias,
+    split_antigravity_model_level,
 };
 pub use antigravity_protocol::serve_antigravity_usage;
 pub use antigravity_sqlite::read_antigravity_database;
@@ -76,6 +80,18 @@ pub use model_catalog::{
 };
 pub use muse_record::{MuseContext, parse_muse_record};
 pub use opencode_sqlite::aggregate_opencode_database;
+pub use provider_protocol::{
+    CcSwitchModelPageInput, CcSwitchModelPageOutput, CcSwitchParsedModel, CodexModelPageInput,
+    CodexModelPageOutput, DecodeResponseFrameInput, DecodedResponseFrame, EncodeResponseFrameInput,
+    EncodedResponseFrame, MAX_PROTOCOL_DELTAS, MAX_PROTOCOL_MODELS, MAX_PROTOCOL_PAYLOAD_BYTES,
+    ModelDelta, ModelReasoningReplay, ModelUsageDelta, NormalizedProviderModelId,
+    NormalizedProviderRequestParams, ProtocolCodecError, ProviderModelIdInput,
+    ProviderRequestParamsInput, STANDARD_SERVICE_TIER, ServiceTierChoiceInput,
+    decode_provider_response_frame, effective_agent_effort, effective_service_tier,
+    encode_provider_response_frame, is_fast_service_tier, normalize_provider_model_id,
+    normalize_provider_request_params, parse_cc_switch_model_catalog_page,
+    parse_codex_model_catalog_page,
+};
 pub use quota_aggregation::{
     ActiveWindowRefreshPlan, ClassifiedCodexWindows, ClaudeExtraUsageBalance,
     ClaudeOAuthUsageResult, ClaudeUsageWindowInput, CodexCreditBalance,
