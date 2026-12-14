@@ -1,9 +1,8 @@
 import { readFileSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
 import { hasControllingTty } from '../../../shared/terminal/pty/native-process/posix-controlling-terminal'
-import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
-import { runProcess, runProcessSync } from '@tavro/process-host'
+import { runProcessSync } from '@tavro/process-host'
 import type { ProcessResult } from '@tavro/process-host/process-spec'
+import { getRustProcessHostClient } from '../../rust-runtime/rust-process-host-client'
 
 const PROCESS_TABLE_TIMEOUT_MS = 1_000
 const PROCESS_TABLE_MAX_BYTES = 1024 * 1024
@@ -15,7 +14,6 @@ const ALL_PROCESS_ARGS = [
   'pid=PROCESS_ID,pgid=PROCESS_GID,tty=TERMINAL_DEVICE_NUMBER,stat=PROCESS_STATE'
 ]
 let psDialect: 'selected' | 'all' | undefined
-let dialectProbe: Promise<void> | undefined
 
 class UnsupportedPsSelectionError extends Error {}
 
@@ -51,7 +49,7 @@ export function readLinuxProcessSessionId(pid: number): number | null {
 
 export async function readLinuxProcessSessionIdAsync(pid: number): Promise<number | null> {
   try {
-    return parseLinuxProcStatSessionId(await readFile(`/proc/${pid}/stat`, 'utf8'))
+    return await getRustProcessHostClient().readLinuxSessionId(pid)
   } catch {
     return null
   }
@@ -130,33 +128,13 @@ export async function readPosixPtyProcessTable(
   rootPid: number,
   signal?: AbortSignal
 ): Promise<string> {
-  // Wait out one probe only: chaining behind each failed probe would stack their timeouts.
-  if (dialectProbe) {
-    await waitForPromiseWithSignal(dialectProbe, signal)
-  }
   signal?.throwIfAborted()
-  let releaseProbe: (() => void) | undefined
-  if (psDialect === undefined && !dialectProbe) {
-    dialectProbe = new Promise<void>((resolve) => {
-      releaseProbe = resolve
-    })
-  }
-  try {
-    const queries = processTableQueries(rootPid)
-    let next = queries.next()
-    while (!next.done) {
-      signal?.throwIfAborted()
-      const result = await runProcess({ ...processTableSpec(next.value), signal })
-      signal?.throwIfAborted()
-      next = queries.next(result)
-    }
-    return next.value
-  } finally {
-    if (releaseProbe) {
-      dialectProbe = undefined
-      releaseProbe()
-    }
-  }
+  const result = await getRustProcessHostClient().capturePtyProcessTable(
+    rootPid,
+    PROCESS_TABLE_TIMEOUT_MS,
+    signal
+  )
+  return result.rawOutput
 }
 
 export function parseProcessRows(output: string): ProcessRow[] {

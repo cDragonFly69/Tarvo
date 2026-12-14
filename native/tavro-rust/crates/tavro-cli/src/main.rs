@@ -91,6 +91,8 @@ enum Command {
     RuntimeDaemonLifecycle,
     /// Serve runtime spawn admission, host terminal ledger, process growth breaker, and crash attribution over NDJSON stdio.
     RuntimeAdmission,
+    /// Serve local process-host probing, lsof checks, and Windows tree termination over NDJSON stdio.
+    RuntimeProcessHost,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -234,6 +236,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "runtime.producer-pause",
                 "runtime.daemon-lifecycle",
                 "runtime.admission",
+                "runtime.process-host",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -412,6 +415,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::RuntimeAdmission => {
             return Ok(tavro_runtime::serve_runtime_admission(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::RuntimeProcessHost => {
+            return Ok(tavro_runtime::serve_runtime_process_host(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);

@@ -1,4 +1,4 @@
-import { runProcess } from '@tavro/process-host'
+import { getRustProcessHostClient } from '../../rust-runtime/rust-process-host-client'
 import {
   inProcessSliceMs,
   runPsInProcess
@@ -40,19 +40,20 @@ async function runPs(pid: number): Promise<string> {
     maxOutputBytes: PROCESS_TABLE_MAX_BYTES,
     callerRunsPs: true
   })
-  const result =
-    inProcess && !inProcess.timedOut
-      ? inProcess
-      : await runProcess({
-          program: 'ps',
-          args,
-          timeoutMs: PROCESS_TABLE_QUERY_TIMEOUT_MS,
-          maxOutputBytes: PROCESS_TABLE_MAX_BYTES
-        })
-  if (result.code !== 0 || result.timedOut || result.outputTruncated) {
+  if (inProcess && !inProcess.timedOut) {
+    if (inProcess.code !== 0 || inProcess.outputTruncated) {
+      throw new Error('PTY foreground group is unavailable')
+    }
+    return inProcess.stdout
+  }
+  const output = await getRustProcessHostClient().readTerminalPs(
+    args,
+    PROCESS_TABLE_QUERY_TIMEOUT_MS
+  )
+  if (output === null) {
     throw new Error('PTY foreground group is unavailable')
   }
-  return result.stdout
+  return output
 }
 
 let ownRowCache: { pid: number; row: string } | null = null
@@ -68,11 +69,6 @@ async function readOwnProcessRow(currentPid: number): Promise<string> {
 
 export function resetPosixPtyForegroundGroupOwnRowCache(): void {
   ownRowCache = null
-}
-
-/** macOS PID lists scan the whole table (~3.6s vs ~3ms for one PID), timing out into root-only delivery. */
-async function readForegroundGroupTable(rootPid: number, currentPid: number): Promise<string> {
-  return `${await runPs(rootPid)}\n${await readOwnProcessRow(currentPid)}`
 }
 
 function parseProcessRows(output: string): ProcessRow[] {
@@ -143,12 +139,14 @@ export async function signalPosixPtyForegroundGroup(
         normalizeTty(own.tty) !== normalizeTty(ptsName)
           ? masterGroup
           : null
+    } else if (deps.readProcessTable) {
+      pgid = getPosixPtyForegroundGroup(await deps.readProcessTable(), rootPid, ptsName, currentPid)
     } else {
-      pgid = getPosixPtyForegroundGroup(
-        await (deps.readProcessTable ?? (() => readForegroundGroupTable(rootPid, currentPid)))(),
+      pgid = await getRustProcessHostClient().probePtyForegroundGroup(
         rootPid,
         ptsName,
-        currentPid
+        currentPid,
+        PROCESS_TABLE_QUERY_TIMEOUT_MS
       )
     }
   } catch {

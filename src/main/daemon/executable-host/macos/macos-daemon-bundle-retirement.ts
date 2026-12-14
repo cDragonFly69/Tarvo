@@ -2,6 +2,7 @@ import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { runProcess } from '@tavro/process-host'
 import { rm } from '../../../filesystem/asar-transparent-fs'
+import { getRustProcessHostClient } from '../../../rust-runtime/rust-process-host-client'
 import { MAC_TERMINAL_HOST_BUNDLE } from './macos-daemon-bundle'
 
 const LSREGISTER =
@@ -11,27 +12,19 @@ let collectionInFlight: Promise<void> | null = null
 /** Delete only after a complete lsof scan reports no users. */
 export async function retireUnusedMacDaemonCopy(directory: string): Promise<void> {
   try {
-    const result = await runProcess({
-      program: '/usr/sbin/lsof',
-      args: ['-F', 'p', '+D', directory],
-      timeoutMs: 5_000,
-      maxOutputBytes: 8192
-    })
-    // lsof may exit 1 with live users; require empty output and a complete scan before deletion.
-    const unused =
-      result.stdout.trim() === '' &&
-      result.stderr.trim() === '' &&
-      result.code === 1 &&
-      !result.timedOut &&
-      !result.outputTruncated
-    if (!unused) {
+    const probe = await getRustProcessHostClient().probeLsofDirectory(directory, 5_000)
+    if (!probe.unused) {
       return
     }
     // Old copies retain their original bundle name when the helper is renamed.
     const parent = join(directory, 'app.noindex')
     const bundles = await readdir(parent).catch(() => [])
     for (const bundle of bundles) {
-      if (bundle !== MAC_TERMINAL_HOST_BUNDLE && bundle !== 'Tavro Agents.app' && bundle !== 'Tavro Terminal Host.app') {
+      if (
+        bundle !== MAC_TERMINAL_HOST_BUNDLE &&
+        bundle !== 'Tavro Agents.app' &&
+        bundle !== 'Tavro Terminal Host.app'
+      ) {
         continue
       }
       await runProcess({

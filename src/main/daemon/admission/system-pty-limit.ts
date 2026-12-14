@@ -1,6 +1,5 @@
-import { runProcess } from '@tavro/process-host'
-import { readNodeFileWithinLimit } from '../../../shared/file-content/node-bounded-file-reader'
 import { InFlightPromiseDedupe } from '../../../shared/concurrency/in-flight-promise-dedupe'
+import { getRustProcessHostClient } from '../../rust-runtime/rust-process-host-client'
 import { awaitDaemonValueWithinCallerDeadline } from '../launch/daemon-request-deadline'
 
 function positiveInteger(raw: string): number | null {
@@ -28,25 +27,7 @@ export function parseLinuxPtyLimit(globalRaw: string, mounts: string): number | 
 }
 
 async function probeSystemPtyLimit(): Promise<number | null> {
-  if (process.platform === 'darwin') {
-    const result = await runProcess({
-      program: '/usr/sbin/sysctl',
-      args: ['-n', 'kern.tty.ptmx_max'],
-      timeoutMs: 1_000,
-      maxOutputBytes: 1024
-    })
-    return result.code === 0 && !result.timedOut && !result.outputTruncated
-      ? positiveInteger(result.stdout)
-      : null
-  }
-  if (process.platform === 'linux') {
-    const [global, mounts] = await Promise.all([
-      readNodeFileWithinLimit('/proc/sys/kernel/pty/max', 1024),
-      readNodeFileWithinLimit('/proc/self/mounts', 1024 * 1024)
-    ])
-    return parseLinuxPtyLimit(global.buffer.toString('utf8'), mounts.buffer.toString('utf8'))
-  }
-  return null
+  return getRustProcessHostClient().probeSystemPtyLimit(1_000)
 }
 
 /** A stuck filesystem probe stays coalesced; caller deadlines never create more outstanding I/O. */

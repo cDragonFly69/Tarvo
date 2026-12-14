@@ -8,6 +8,8 @@ pub mod endpoint_ownership;
 pub mod host_terminal_ledger;
 pub mod output_sink;
 pub mod process_growth_breaker;
+pub mod process_host_ops;
+pub mod process_host_protocol;
 pub mod process_scopes;
 pub mod process_table;
 pub mod process_tree;
@@ -91,6 +93,17 @@ pub use process_growth_breaker::{
     MAX_REPORTED_TRIPS, ProcessGrowthLimits, ProcessGrowthSample, ProcessGrowthState,
     ProcessGrowthTrip, ProcessGrowthVerdict, ProcessRow, RisingStreak, SessionRootSpec,
     count_descendants_by_root, evaluate_process_growth, sample_os_process_growth,
+};
+pub use process_host_ops::{
+    LsofDirectoryOutcome, LsofSocketOutcome, LsofSocketStatus, ProcessHostState, PsDialect,
+    PtyProcessRow, TerminalProcessRow, WindowsTreeKillOutcome, capture_pty_process_table,
+    get_posix_pty_foreground_group, parse_linux_pty_limit, parse_pty_process_rows,
+    parse_shell_foreground_rows, probe_lsof_directory, probe_lsof_unix_socket,
+    probe_pty_foreground_group, probe_system_pty_limit, read_linux_session_id,
+    read_terminal_process_rows, read_terminal_ps, terminate_windows_process_tree,
+};
+pub use process_host_protocol::{
+    ProcessHostRequest, ProcessHostResponse, ProcessHostService, serve_runtime_process_host,
 };
 pub use process_scopes::{
     LoginSessionWatchDecision, LoginSessionWatchEvent, LoginSessionWatchTiming,
