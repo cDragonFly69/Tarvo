@@ -1,0 +1,2725 @@
+{
+  "label": "final-baseline",
+  "root": "/tmp/tavro-104b-baseline-final",
+  "appExe": "/Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro",
+  "mainPid": 92065,
+  "cdpPort": 61808,
+  "launch": {
+    "readyAtMs": 7820.8,
+    "didFinishLoadWallMs": 7323.4,
+    "hydrationWallMs": 7820.7,
+    "hydrationDetails": {
+      "t": 7760,
+      "rendererT": 6580,
+      "durationMs": 333
+    },
+    "milestones": [
+      {
+        "event": "before-single-instance-lock",
+        "details": {
+          "version": "1.4.217-local.1797262795269.97bb93c4d688",
+          "packaged": true,
+          "platform": "darwin",
+          "osRelease": "27.2.0",
+          "userData": "/tmp/tavro-104b-baseline-final/userdata",
+          "e2eUserData": true
+        },
+        "wallMs": 722.9
+      },
+      {
+        "event": "single-instance-lock-result",
+        "details": {
+          "acquired": true,
+          "bypassed": false,
+          "skippedForE2E": false
+        },
+        "wallMs": 724
+      },
+      {
+        "event": "app-ready",
+        "details": {
+          "t": 817
+        },
+        "wallMs": 876.5
+      },
+      {
+        "event": "persistence-load-start",
+        "details": {
+          "t": 935,
+          "fileExists": false
+        },
+        "wallMs": 994.3
+      },
+      {
+        "event": "persistence-load-done",
+        "details": {
+          "t": 936,
+          "repos": 0,
+          "workspaceSessionBytes": 383
+        },
+        "wallMs": 995.6
+      },
+      {
+        "event": "store-loaded",
+        "details": {
+          "t": 938
+        },
+        "wallMs": 997.1
+      },
+      {
+        "event": "services-initialized",
+        "details": {
+          "t": 1015
+        },
+        "wallMs": 1074
+      },
+      {
+        "event": "first-window-startup-services-start",
+        "details": {
+          "t": 1023
+        },
+        "wallMs": 1082.8
+      },
+      {
+        "event": "open-main-window-start",
+        "details": {
+          "t": 1024
+        },
+        "wallMs": 1082.9
+      },
+      {
+        "event": "window-created",
+        "details": {
+          "t": 1147
+        },
+        "wallMs": 1206.4
+      },
+      {
+        "event": "startup-service-start",
+        "details": {
+          "t": 1147,
+          "service": "daemon-pty-provider"
+        },
+        "wallMs": 1206.7
+      },
+      {
+        "event": "daemon-init-start",
+        "details": {
+          "t": 1147
+        },
+        "wallMs": 1207.5
+      },
+      {
+        "event": "startup-service-start",
+        "details": {
+          "t": 1148,
+          "service": "agent-hook-server"
+        },
+        "wallMs": 1207.5
+      },
+      {
+        "event": "i18n-ready",
+        "details": {
+          "t": 1155
+        },
+        "wallMs": 1214.2
+      },
+      {
+        "event": "load-start",
+        "details": {
+          "t": 1180
+        },
+        "wallMs": 1239.8
+      },
+      {
+        "event": "startup-service-done",
+        "details": {
+          "t": 1185,
+          "service": "agent-hook-server"
+        },
+        "wallMs": 1243.8
+      },
+      {
+        "event": "plugin-system-initialized",
+        "details": {
+          "t": 1194,
+          "durationMs": 185.79,
+          "installedPlugins": 0
+        },
+        "wallMs": 1253.8
+      },
+      {
+        "event": "event-loop-stall",
+        "details": {
+          "t": 2674,
+          "maxGapMs": 172
+        },
+        "wallMs": 2733.8
+      },
+      {
+        "event": "daemon-current-ready",
+        "details": {
+          "t": 3956
+        },
+        "wallMs": 4014.9
+      },
+      {
+        "event": "daemon-init-done",
+        "details": {
+          "t": 3961,
+          "legacyAdapters": 0
+        },
+        "wallMs": 4020.8
+      },
+      {
+        "event": "startup-service-done",
+        "details": {
+          "t": 3962,
+          "service": "daemon-pty-provider"
+        },
+        "wallMs": 4020.9
+      },
+      {
+        "event": "first-window-startup-services-ready",
+        "details": {
+          "t": 3962
+        },
+        "wallMs": 4021.4
+      },
+      {
+        "event": "local-pty-startup-ready",
+        "details": {
+          "t": 3962
+        },
+        "wallMs": 4021.4
+      },
+      {
+        "event": "event-loop-stall",
+        "details": {
+          "t": 4698,
+          "maxGapMs": 3
+        },
+        "wallMs": 4757.6
+      },
+      {
+        "event": "event-loop-stall",
+        "details": {
+          "t": 6700,
+          "maxGapMs": 3
+        },
+        "wallMs": 6759.5
+      },
+      {
+        "event": "ready-to-show",
+        "details": {
+          "t": 7128
+        },
+        "wallMs": 7187.7
+      },
+      {
+        "event": "tray-created",
+        "details": {
+          "t": 7160
+        },
+        "wallMs": 7219
+      },
+      {
+        "event": "updater-setup-done",
+        "details": {
+          "t": 7254
+        },
+        "wallMs": 7313.7
+      },
+      {
+        "event": "did-finish-load",
+        "details": {
+          "t": 7264
+        },
+        "wallMs": 7323.4
+      },
+      {
+        "event": "renderer-startup-chain-start",
+        "details": {
+          "t": 7429,
+          "rendererT": 6247
+        },
+        "wallMs": 7488.3
+      },
+      {
+        "event": "renderer-fetch-settings-done",
+        "details": {
+          "t": 7466,
+          "rendererT": 6286,
+          "durationMs": 38
+        },
+        "wallMs": 7526
+      },
+      {
+        "event": "renderer-fetch-keybindings-done",
+        "details": {
+          "t": 7485,
+          "rendererT": 6303,
+          "durationMs": 17
+        },
+        "wallMs": 7544.3
+      },
+      {
+        "event": "renderer-onboarding-get-done",
+        "details": {
+          "t": 7485,
+          "rendererT": 6303,
+          "durationMs": 17
+        },
+        "wallMs": 7544.4
+      },
+      {
+        "event": "renderer-ui-get-done",
+        "details": {
+          "t": 7485,
+          "rendererT": 6303,
+          "durationMs": 18
+        },
+        "wallMs": 7544.4
+      },
+      {
+        "event": "renderer-hydrate-persisted-ui-done",
+        "details": {
+          "t": 7486,
+          "rendererT": 6305,
+          "durationMs": 2
+        },
+        "wallMs": 7545.3
+      },
+      {
+        "event": "renderer-list-runtime-session-hosts-done",
+        "details": {
+          "t": 7506,
+          "rendererT": 6326,
+          "durationMs": 21
+        },
+        "wallMs": 7566.3
+      },
+      {
+        "event": "renderer-seed-host-repo-catalogs-done",
+        "details": {
+          "t": 7507,
+          "rendererT": 6326,
+          "durationMs": 21
+        },
+        "wallMs": 7567
+      },
+      {
+        "event": "renderer-fetch-repos-local-done",
+        "details": {
+          "t": 7678,
+          "rendererT": 6403,
+          "durationMs": 98
+        },
+        "wallMs": 7737.5
+      },
+      {
+        "event": "renderer-repo-catalog-settlement-done",
+        "details": {
+          "t": 7678,
+          "rendererT": 6403,
+          "durationMs": 0
+        },
+        "wallMs": 7737.7
+      },
+      {
+        "event": "renderer-native-chat-drafts-done",
+        "details": {
+          "t": 7678,
+          "rendererT": 6417,
+          "durationMs": 14
+        },
+        "wallMs": 7737.7
+      },
+      {
+        "event": "renderer-fetch-project-groups-local-done",
+        "details": {
+          "t": 7679,
+          "rendererT": 6498,
+          "durationMs": 95
+        },
+        "wallMs": 7738.2
+      },
+      {
+        "event": "renderer-session-get-done",
+        "details": {
+          "t": 7679,
+          "rendererT": 6498,
+          "durationMs": 95
+        },
+        "wallMs": 7739.4
+      },
+      {
+        "event": "renderer-fetch-folder-workspaces-local-done",
+        "details": {
+          "t": 7680,
+          "rendererT": 6499,
+          "durationMs": 1
+        },
+        "wallMs": 7739.4
+      },
+      {
+        "event": "renderer-git-environment-barrier-await-done",
+        "details": {
+          "t": 7681,
+          "rendererT": 6500,
+          "durationMs": 1
+        },
+        "wallMs": 7740.1
+      },
+      {
+        "event": "renderer-fetch-hydration-worktrees-done",
+        "details": {
+          "t": 7690,
+          "rendererT": 6510,
+          "durationMs": 10
+        },
+        "wallMs": 7749.7
+      },
+      {
+        "event": "renderer-repo-catalog-final-settlement-done",
+        "details": {
+          "t": 7690,
+          "rendererT": 6510,
+          "durationMs": 0
+        },
+        "wallMs": 7749.7
+      },
+      {
+        "event": "renderer-hydrate-session-stores-done",
+        "details": {
+          "t": 7695,
+          "rendererT": 6514,
+          "durationMs": 4
+        },
+        "wallMs": 7753.9
+      },
+      {
+        "event": "renderer-owner-visibility-defaults-done",
+        "details": {
+          "t": 7715,
+          "rendererT": 6533,
+          "durationMs": 18
+        },
+        "wallMs": 7774.7
+      },
+      {
+        "event": "renderer-host-worktree-refresh-done",
+        "details": {
+          "t": 7718,
+          "rendererT": 6537,
+          "durationMs": 23,
+          "hostId": "local"
+        },
+        "wallMs": 7778
+      },
+      {
+        "event": "renderer-prepare-terminal-startup-restoration-done",
+        "details": {
+          "t": 7719,
+          "rendererT": 6537,
+          "durationMs": 22
+        },
+        "wallMs": 7778.2
+      },
+      {
+        "event": "renderer-visit-timestamp-prune-done",
+        "details": {
+          "t": 7719,
+          "rendererT": 6538,
+          "durationMs": 1
+        },
+        "wallMs": 7778.7
+      },
+      {
+        "event": "renderer-ssh-reconnect-skipped",
+        "details": {
+          "t": 7719,
+          "rendererT": 6538,
+          "connectionIds": 0
+        },
+        "wallMs": 7778.7
+      },
+      {
+        "event": "renderer-fetch-browser-session-profiles-done",
+        "details": {
+          "t": 7740,
+          "rendererT": 6559,
+          "durationMs": 21
+        },
+        "wallMs": 7800.1
+      },
+      {
+        "event": "renderer-recover-legacy-worker-terminals-pre-reconnect-done",
+        "details": {
+          "t": 7740,
+          "rendererT": 6560,
+          "durationMs": 22
+        },
+        "wallMs": 7800.1
+      },
+      {
+        "event": "renderer-terminal-provider-snapshot-capabilities-done",
+        "details": {
+          "t": 7740,
+          "rendererT": 6560,
+          "durationMs": 0
+        },
+        "wallMs": 7800.1
+      },
+      {
+        "event": "renderer-reconnect-terminals-done",
+        "details": {
+          "t": 7744,
+          "rendererT": 6562,
+          "durationMs": 3
+        },
+        "wallMs": 7806.8
+      },
+      {
+        "event": "renderer-recover-legacy-worker-terminals-post-reconnect-done",
+        "details": {
+          "t": 7752,
+          "rendererT": 6572,
+          "durationMs": 10
+        },
+        "wallMs": 7811.9
+      },
+      {
+        "event": "renderer-startup-hydration-done",
+        "details": {
+          "t": 7760,
+          "rendererT": 6580,
+          "durationMs": 333
+        },
+        "wallMs": 7820.7
+      },
+      {
+        "event": "renderer-remote-catalog-refresh-done",
+        "details": {
+          "t": 7767,
+          "rendererT": 6586,
+          "durationMs": 72
+        },
+        "wallMs": 7826.7
+      },
+      {
+        "event": "renderer-workspace-catalog-refresh-done",
+        "details": {
+          "t": 7767,
+          "rendererT": 6586,
+          "durationMs": 72
+        },
+        "wallMs": 7826.7
+      },
+      {
+        "event": "event-loop-stall",
+        "details": {
+          "t": 8724,
+          "maxGapMs": 109
+        },
+        "wallMs": 8783.7
+      },
+      {
+        "event": "event-loop-stall",
+        "details": {
+          "t": 10741,
+          "maxGapMs": 2
+        },
+        "wallMs": 10800.3
+      },
+      {
+        "event": "event-loop-stall",
+        "details": {
+          "t": 12759,
+          "maxGapMs": 3
+        },
+        "wallMs": 12818.2
+      },
+      {
+        "event": "event-loop-stall",
+        "details": {
+          "t": 14761,
+          "maxGapMs": 11
+        },
+        "wallMs": 14820.5
+      },
+      {
+        "event": "event-loop-stall",
+        "details": {
+          "t": 16779,
+          "maxGapMs": 3
+        },
+        "wallMs": 16837.9
+      },
+      {
+        "event": "event-loop-stall",
+        "details": {
+          "t": 18797,
+          "maxGapMs": 5
+        },
+        "wallMs": 18856.1
+      },
+      {
+        "event": "event-loop-stall",
+        "details": {
+          "t": 20821,
+          "maxGapMs": 3
+        },
+        "wallMs": 20880.7
+      },
+      {
+        "event": "event-loop-stall",
+        "details": {
+          "t": 22824,
+          "maxGapMs": 3
+        },
+        "wallMs": 22883.2
+      },
+      {
+        "event": "event-loop-stall",
+        "details": {
+          "t": 24835,
+          "maxGapMs": 3
+        },
+        "wallMs": 24894.6
+      },
+      {
+        "event": "event-loop-stall",
+        "details": {
+          "t": 26855,
+          "maxGapMs": 3
+        },
+        "wallMs": 26914.7
+      },
+      {
+        "event": "event-loop-stall",
+        "details": {
+          "t": 28871,
+          "maxGapMs": 2
+        },
+        "wallMs": 28930.1
+      }
+    ]
+  },
+  "startup": {
+    "peak": {
+      "phase": "startup",
+      "atMs": 7676.7,
+      "totalRssMb": 842.9,
+      "byRole": {
+        "main": 339.3,
+        "terminal-daemon": 63.4,
+        "gpu": 59.7,
+        "network": 49.8,
+        "renderer": 222.4,
+        "tavro-rust": 17.1,
+        "utility": 84,
+        "helper-other": 7.1
+      },
+      "count": 12
+    },
+    "samples": [
+      {
+        "phase": "startup",
+        "atMs": 265.7,
+        "totalRssMb": 38.7,
+        "byRole": {
+          "main": 38.7
+        },
+        "count": 1
+      },
+      {
+        "phase": "startup",
+        "atMs": 454.1,
+        "totalRssMb": 149.4,
+        "byRole": {
+          "main": 149.4
+        },
+        "count": 1
+      },
+      {
+        "phase": "startup",
+        "atMs": 660.1,
+        "totalRssMb": 201.8,
+        "byRole": {
+          "main": 201.8
+        },
+        "count": 1
+      },
+      {
+        "phase": "startup",
+        "atMs": 869.9,
+        "totalRssMb": 255,
+        "byRole": {
+          "main": 252,
+          "helper-other": 3
+        },
+        "count": 2
+      },
+      {
+        "phase": "startup",
+        "atMs": 1062.5,
+        "totalRssMb": 492.4,
+        "byRole": {
+          "main": 320,
+          "gpu": 60.6,
+          "network": 47.6,
+          "renderer": 64.3
+        },
+        "count": 4
+      },
+      {
+        "phase": "startup",
+        "atMs": 1272,
+        "totalRssMb": 562,
+        "byRole": {
+          "main": 366.3,
+          "gpu": 60.8,
+          "network": 48.3,
+          "helper-other": 86.5
+        },
+        "count": 6
+      },
+      {
+        "phase": "startup",
+        "atMs": 1471.9,
+        "totalRssMb": 645.8,
+        "byRole": {
+          "main": 395.5,
+          "gpu": 66,
+          "network": 51.9,
+          "helper-other": 76.6,
+          "renderer": 40.4,
+          "tavro-rust": 15.2
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 1657.5,
+        "totalRssMb": 620.2,
+        "byRole": {
+          "main": 380.2,
+          "gpu": 66,
+          "network": 52,
+          "renderer": 40.4,
+          "tavro-rust": 15.2,
+          "helper-other": 66.4
+        },
+        "count": 10
+      },
+      {
+        "phase": "startup",
+        "atMs": 1891,
+        "totalRssMb": 562.8,
+        "byRole": {
+          "main": 382.8,
+          "gpu": 66,
+          "network": 53.1,
+          "renderer": 40.4,
+          "tavro-rust": 15.2,
+          "helper-other": 5.3
+        },
+        "count": 7
+      },
+      {
+        "phase": "startup",
+        "atMs": 2061.7,
+        "totalRssMb": 558,
+        "byRole": {
+          "main": 383,
+          "terminal-daemon": 0,
+          "gpu": 66,
+          "network": 53.3,
+          "renderer": 40.4,
+          "tavro-rust": 15.2
+        },
+        "count": 7
+      },
+      {
+        "phase": "startup",
+        "atMs": 2296,
+        "totalRssMb": 559.8,
+        "byRole": {
+          "main": 383.3,
+          "terminal-daemon": 0,
+          "gpu": 66,
+          "network": 54.8,
+          "renderer": 40.4,
+          "tavro-rust": 15.2
+        },
+        "count": 7
+      },
+      {
+        "phase": "startup",
+        "atMs": 2493.5,
+        "totalRssMb": 561.3,
+        "byRole": {
+          "main": 384.7,
+          "terminal-daemon": 0,
+          "gpu": 66.2,
+          "network": 54.8,
+          "renderer": 40.4,
+          "tavro-rust": 15.2
+        },
+        "count": 7
+      },
+      {
+        "phase": "startup",
+        "atMs": 2670.4,
+        "totalRssMb": 515.9,
+        "byRole": {
+          "main": 339.8,
+          "terminal-daemon": 0,
+          "gpu": 65.6,
+          "network": 54.8,
+          "renderer": 40.4,
+          "tavro-rust": 15.2
+        },
+        "count": 7
+      },
+      {
+        "phase": "startup",
+        "atMs": 2902.4,
+        "totalRssMb": 497.6,
+        "byRole": {
+          "main": 332.5,
+          "terminal-daemon": 0,
+          "gpu": 60,
+          "network": 49.5,
+          "renderer": 40.4,
+          "tavro-rust": 15.2
+        },
+        "count": 7
+      },
+      {
+        "phase": "startup",
+        "atMs": 3121.5,
+        "totalRssMb": 476.9,
+        "byRole": {
+          "main": 312.5,
+          "terminal-daemon": 0,
+          "gpu": 59.4,
+          "network": 49.3,
+          "renderer": 40.4,
+          "tavro-rust": 15.2
+        },
+        "count": 7
+      },
+      {
+        "phase": "startup",
+        "atMs": 3280.9,
+        "totalRssMb": 458.6,
+        "byRole": {
+          "main": 301.9,
+          "terminal-daemon": 0,
+          "gpu": 58.5,
+          "network": 49.3,
+          "renderer": 36.9,
+          "tavro-rust": 12
+        },
+        "count": 7
+      },
+      {
+        "phase": "startup",
+        "atMs": 3488.2,
+        "totalRssMb": 460,
+        "byRole": {
+          "main": 296.5,
+          "terminal-daemon": 0,
+          "gpu": 58.5,
+          "network": 49.3,
+          "renderer": 37,
+          "tavro-rust": 18.7
+        },
+        "count": 8
+      },
+      {
+        "phase": "startup",
+        "atMs": 3693.5,
+        "totalRssMb": 461.2,
+        "byRole": {
+          "main": 296.4,
+          "terminal-daemon": 1.3,
+          "gpu": 58.5,
+          "network": 49.3,
+          "renderer": 37,
+          "tavro-rust": 18.7
+        },
+        "count": 8
+      },
+      {
+        "phase": "startup",
+        "atMs": 3894.2,
+        "totalRssMb": 534,
+        "byRole": {
+          "main": 294.4,
+          "terminal-daemon": 76.3,
+          "gpu": 58.3,
+          "network": 49.2,
+          "renderer": 37,
+          "tavro-rust": 18.6
+        },
+        "count": 8
+      },
+      {
+        "phase": "startup",
+        "atMs": 4146.1,
+        "totalRssMb": 553.2,
+        "byRole": {
+          "main": 313.5,
+          "terminal-daemon": 76.5,
+          "gpu": 58.3,
+          "network": 49.1,
+          "renderer": 37,
+          "tavro-rust": 18.7
+        },
+        "count": 8
+      },
+      {
+        "phase": "startup",
+        "atMs": 4293.8,
+        "totalRssMb": 670.1,
+        "byRole": {
+          "main": 326.7,
+          "terminal-daemon": 76.5,
+          "gpu": 58.3,
+          "network": 49.3,
+          "renderer": 37,
+          "tavro-rust": 18.7,
+          "utility": 103.6
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 4491.5,
+        "totalRssMb": 674.7,
+        "byRole": {
+          "main": 326.8,
+          "terminal-daemon": 76.5,
+          "gpu": 58.3,
+          "network": 49.3,
+          "renderer": 37,
+          "tavro-rust": 18.7,
+          "utility": 108
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 4693.9,
+        "totalRssMb": 674.7,
+        "byRole": {
+          "main": 326.8,
+          "terminal-daemon": 76.5,
+          "gpu": 58.3,
+          "network": 49.3,
+          "renderer": 37,
+          "tavro-rust": 18.7,
+          "utility": 108
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 4911.7,
+        "totalRssMb": 674.7,
+        "byRole": {
+          "main": 326.8,
+          "terminal-daemon": 76.5,
+          "gpu": 58.3,
+          "network": 49.4,
+          "renderer": 36.9,
+          "tavro-rust": 18.7,
+          "utility": 108
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 5122.7,
+        "totalRssMb": 675.3,
+        "byRole": {
+          "main": 327,
+          "terminal-daemon": 76.5,
+          "gpu": 58.3,
+          "network": 49.7,
+          "renderer": 37,
+          "tavro-rust": 18.7,
+          "utility": 108
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 5301.8,
+        "totalRssMb": 675,
+        "byRole": {
+          "main": 327,
+          "terminal-daemon": 76.5,
+          "gpu": 58.3,
+          "network": 49.7,
+          "renderer": 36.6,
+          "tavro-rust": 18.7,
+          "utility": 108.3
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 5556.5,
+        "totalRssMb": 675.3,
+        "byRole": {
+          "main": 327,
+          "terminal-daemon": 76.5,
+          "gpu": 58.3,
+          "network": 49.7,
+          "renderer": 36.8,
+          "tavro-rust": 18.7,
+          "utility": 108.3
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 5701.8,
+        "totalRssMb": 660.3,
+        "byRole": {
+          "main": 324.2,
+          "terminal-daemon": 65.8,
+          "gpu": 58.3,
+          "network": 49.7,
+          "renderer": 36.9,
+          "tavro-rust": 17.1,
+          "utility": 108.3
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 5897.6,
+        "totalRssMb": 660.4,
+        "byRole": {
+          "main": 324.2,
+          "terminal-daemon": 65.8,
+          "gpu": 58.3,
+          "network": 49.7,
+          "renderer": 37,
+          "tavro-rust": 17.1,
+          "utility": 108.3
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 6120.4,
+        "totalRssMb": 658.5,
+        "byRole": {
+          "main": 321.8,
+          "terminal-daemon": 65.8,
+          "gpu": 58.3,
+          "network": 49.7,
+          "renderer": 37.4,
+          "tavro-rust": 17.1,
+          "utility": 108.3
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 6371.2,
+        "totalRssMb": 658.2,
+        "byRole": {
+          "main": 321.5,
+          "terminal-daemon": 65.8,
+          "gpu": 58.3,
+          "network": 49.7,
+          "renderer": 37.4,
+          "tavro-rust": 17.1,
+          "utility": 108.3
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 6512.5,
+        "totalRssMb": 642.7,
+        "byRole": {
+          "main": 308.9,
+          "terminal-daemon": 63.1,
+          "gpu": 58.3,
+          "network": 49.7,
+          "renderer": 37.5,
+          "tavro-rust": 17,
+          "utility": 108
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 6738.2,
+        "totalRssMb": 651,
+        "byRole": {
+          "main": 308,
+          "terminal-daemon": 63.1,
+          "gpu": 58.4,
+          "network": 49.7,
+          "renderer": 59.8,
+          "tavro-rust": 17,
+          "utility": 95
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 6910.7,
+        "totalRssMb": 644.9,
+        "byRole": {
+          "main": 307.9,
+          "terminal-daemon": 63.1,
+          "gpu": 58.4,
+          "network": 49.7,
+          "renderer": 64.5,
+          "tavro-rust": 17,
+          "utility": 84.2
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 7115.1,
+        "totalRssMb": 763.7,
+        "byRole": {
+          "main": 323.4,
+          "terminal-daemon": 63.1,
+          "gpu": 59.6,
+          "network": 49.7,
+          "renderer": 166.8,
+          "tavro-rust": 17,
+          "utility": 84
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 7319.9,
+        "totalRssMb": 812.1,
+        "byRole": {
+          "main": 329.9,
+          "terminal-daemon": 63.1,
+          "gpu": 59.7,
+          "network": 49.6,
+          "renderer": 208.7,
+          "tavro-rust": 17,
+          "utility": 84
+        },
+        "count": 9
+      },
+      {
+        "phase": "startup",
+        "atMs": 7676.7,
+        "totalRssMb": 842.9,
+        "byRole": {
+          "main": 339.3,
+          "terminal-daemon": 63.4,
+          "gpu": 59.7,
+          "network": 49.8,
+          "renderer": 222.4,
+          "tavro-rust": 17.1,
+          "utility": 84,
+          "helper-other": 7.1
+        },
+        "count": 12
+      }
+    ],
+    "snapshotAtReady": {
+      "rootAlive": true,
+      "atMs": 7901.7,
+      "totalRssMb": 979.6,
+      "byRole": {
+        "main": 346.6,
+        "terminal-daemon": 63.5,
+        "gpu": 96.6,
+        "network": 50.8,
+        "renderer": 276.6,
+        "tavro-rust": 17.1,
+        "utility": 84.1,
+        "helper-other": 44.2
+      },
+      "processes": [
+        {
+          "pid": 92065,
+          "ppid": 92063,
+          "role": "main",
+          "rssMb": 346.6,
+          "pcpu": 39.8,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro --remote-debugging-port=61808 --use-mock-keychain"
+        },
+        {
+          "pid": 92180,
+          "ppid": 92065,
+          "role": "renderer",
+          "rssMb": 276.6,
+          "pcpu": 94.3,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connec"
+        },
+        {
+          "pid": 92142,
+          "ppid": 92065,
+          "role": "gpu",
+          "rssMb": 96.6,
+          "pcpu": 28,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --gpu-preferences=WAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAKAAAAAAAAA"
+        },
+        {
+          "pid": 92351,
+          "ppid": 92065,
+          "role": "utility",
+          "rssMb": 84.1,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --standard-schemes=tavro-preview,tavro-media,tavro-jira-i"
+        },
+        {
+          "pid": 92234,
+          "ppid": 1,
+          "role": "terminal-daemon",
+          "rssMb": 63.5,
+          "pcpu": 0.1,
+          "cmd": "/tmp/tavro-104b- /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/MacOS/Tavro Agents --max-semi-space-size=4 /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/Resources/daemon/out/main/daemon-entry"
+        },
+        {
+          "pid": 92143,
+          "ppid": 92065,
+          "role": "network",
+          "rssMb": 50.8,
+          "pcpu": 0.6,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --standard-schemes=tavro-preview,tavro-media,tav"
+        },
+        {
+          "pid": 92605,
+          "ppid": 92065,
+          "role": "helper-other",
+          "rssMb": 24.3,
+          "pcpu": 0,
+          "cmd": "(gh)             (gh)"
+        },
+        {
+          "pid": 92604,
+          "ppid": 92065,
+          "role": "helper-other",
+          "rssMb": 12.8,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar.unpacked/out/main/parcel-watcher-process-entry.js"
+        },
+        {
+          "pid": 92185,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 6,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust tools-policy-ops"
+        },
+        {
+          "pid": 92182,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.9,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust tools-policy-ops"
+        },
+        {
+          "pid": 92308,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.2,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-catalog-ops"
+        },
+        {
+          "pid": 92528,
+          "ppid": 92527,
+          "role": "helper-other",
+          "rssMb": 3,
+          "pcpu": 0.2,
+          "cmd": "/usr/bin/log     /usr/bin/log stream --predicate subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\" --info --style compact"
+        },
+        {
+          "pid": 92527,
+          "ppid": 92065,
+          "role": "helper-other",
+          "rssMb": 2.4,
+          "pcpu": 0.2,
+          "cmd": "/bin/sh          /bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012k"
+        },
+        {
+          "pid": 92529,
+          "ppid": 92527,
+          "role": "helper-other",
+          "rssMb": 1.7,
+          "pcpu": 0,
+          "cmd": "/bin/sh          /bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012k"
+        }
+      ]
+    }
+  },
+  "steady": {
+    "snapshot1": {
+      "rootAlive": true,
+      "atMs": 19977.9,
+      "totalRssMb": 660.9,
+      "byRole": {
+        "main": 170.3,
+        "terminal-daemon": 48,
+        "gpu": 69,
+        "network": 46.2,
+        "renderer": 113.8,
+        "tavro-rust": 26.5,
+        "utility": 64.9,
+        "helper-other": 122.3
+      },
+      "processes": [
+        {
+          "pid": 92065,
+          "ppid": 92063,
+          "role": "main",
+          "rssMb": 170.3,
+          "pcpu": 1,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro --remote-debugging-port=61808 --use-mock-keychain"
+        },
+        {
+          "pid": 92180,
+          "ppid": 92065,
+          "role": "renderer",
+          "rssMb": 113.8,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connec"
+        },
+        {
+          "pid": 92142,
+          "ppid": 92065,
+          "role": "gpu",
+          "rssMb": 69,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --gpu-preferences=WAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAKAAAAAAAAA"
+        },
+        {
+          "pid": 92351,
+          "ppid": 92065,
+          "role": "utility",
+          "rssMb": 64.9,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --standard-schemes=tavro-preview,tavro-media,tavro-jira-i"
+        },
+        {
+          "pid": 92604,
+          "ppid": 92065,
+          "role": "helper-other",
+          "rssMb": 58.4,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar.unpacked/out/main/parcel-watcher-process-entry.js"
+        },
+        {
+          "pid": 92234,
+          "ppid": 1,
+          "role": "terminal-daemon",
+          "rssMb": 48,
+          "pcpu": 0,
+          "cmd": "/tmp/tavro-104b- /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/MacOS/Tavro Agents --max-semi-space-size=4 /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/Resources/daemon/out/main/daemon-entry"
+        },
+        {
+          "pid": 92143,
+          "ppid": 92065,
+          "role": "network",
+          "rssMb": 46.2,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --standard-schemes=tavro-preview,tavro-media,tav"
+        },
+        {
+          "pid": 94672,
+          "ppid": 94670,
+          "role": "helper-other",
+          "rssMb": 7.9,
+          "pcpu": 0.9,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+        },
+        {
+          "pid": 94671,
+          "ppid": 94669,
+          "role": "helper-other",
+          "rssMb": 7.8,
+          "pcpu": 1.3,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-plugins.git"
+        },
+        {
+          "pid": 93760,
+          "ppid": 92234,
+          "role": "helper-other",
+          "rssMb": 7.6,
+          "pcpu": 0,
+          "cmd": "/usr/bin/login   /usr/bin/login -flpq dragonfly /bin/bash --noprofile --norc -p -c export SHELL=\"$1\"; shift; exec -l -- \"$@\" tavro-tcc-login /bin/zsh /bin/zsh -l"
+        },
+        {
+          "pid": 94774,
+          "ppid": 94668,
+          "role": "helper-other",
+          "rssMb": 7.3,
+          "pcpu": 3.4,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-86Xiny/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 94668 on DragonFlydeMacBook-Pro.local"
+        },
+        {
+          "pid": 94784,
+          "ppid": 94667,
+          "role": "helper-other",
+          "rssMb": 6.9,
+          "pcpu": 1.6,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-KZxjzH/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 94667 on DragonFlydeMacBook-Pro.local"
+        },
+        {
+          "pid": 94667,
+          "ppid": 92065,
+          "role": "helper-other",
+          "rssMb": 6.6,
+          "pcpu": 0.1,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-KZxjzH/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protoc"
+        },
+        {
+          "pid": 94668,
+          "ppid": 92065,
+          "role": "helper-other",
+          "rssMb": 6.5,
+          "pcpu": 0.2,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-86Xiny/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protoc"
+        },
+        {
+          "pid": 92182,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.5,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust tools-policy-ops"
+        },
+        {
+          "pid": 92185,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.3,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust tools-policy-ops"
+        },
+        {
+          "pid": 92308,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.3,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-catalog-ops"
+        },
+        {
+          "pid": 92666,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.3,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-file-io"
+        },
+        {
+          "pid": 92656,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.1,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-file-auth"
+        },
+        {
+          "pid": 94670,
+          "ppid": 94667,
+          "role": "helper-other",
+          "rssMb": 4.4,
+          "pcpu": 0,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+        },
+        {
+          "pid": 94669,
+          "ppid": 94668,
+          "role": "helper-other",
+          "rssMb": 4.4,
+          "pcpu": 0,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-plugins.git"
+        },
+        {
+          "pid": 94238,
+          "ppid": 93760,
+          "role": "helper-other",
+          "rssMb": 1.8,
+          "pcpu": 0,
+          "cmd": "-/bin/zsh        -/bin/zsh -l"
+        },
+        {
+          "pid": 92527,
+          "ppid": 92065,
+          "role": "helper-other",
+          "rssMb": 1.2,
+          "pcpu": 0,
+          "cmd": "/bin/sh          /bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012k"
+        },
+        {
+          "pid": 92528,
+          "ppid": 92527,
+          "role": "helper-other",
+          "rssMb": 0.8,
+          "pcpu": 0,
+          "cmd": "/usr/bin/log     /usr/bin/log stream --predicate subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\" --info --style compact"
+        },
+        {
+          "pid": 92529,
+          "ppid": 92527,
+          "role": "helper-other",
+          "rssMb": 0.7,
+          "pcpu": 0,
+          "cmd": "/bin/sh          /bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012k"
+        }
+      ]
+    },
+    "snapshot2": {
+      "rootAlive": true,
+      "atMs": 24035,
+      "totalRssMb": 708,
+      "byRole": {
+        "main": 205.1,
+        "terminal-daemon": 47,
+        "gpu": 65.7,
+        "network": 48.9,
+        "renderer": 150.2,
+        "tavro-rust": 27.3,
+        "utility": 64.1,
+        "helper-other": 99.8
+      },
+      "processes": [
+        {
+          "pid": 92065,
+          "ppid": 92063,
+          "role": "main",
+          "rssMb": 205.1,
+          "pcpu": 1.6,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro --remote-debugging-port=61808 --use-mock-keychain"
+        },
+        {
+          "pid": 92180,
+          "ppid": 92065,
+          "role": "renderer",
+          "rssMb": 150.2,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connec"
+        },
+        {
+          "pid": 92142,
+          "ppid": 92065,
+          "role": "gpu",
+          "rssMb": 65.7,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --gpu-preferences=WAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAKAAAAAAAAA"
+        },
+        {
+          "pid": 92351,
+          "ppid": 92065,
+          "role": "utility",
+          "rssMb": 64.1,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --standard-schemes=tavro-preview,tavro-media,tavro-jira-i"
+        },
+        {
+          "pid": 92604,
+          "ppid": 92065,
+          "role": "helper-other",
+          "rssMb": 63,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar.unpacked/out/main/parcel-watcher-process-entry.js"
+        },
+        {
+          "pid": 92143,
+          "ppid": 92065,
+          "role": "network",
+          "rssMb": 48.9,
+          "pcpu": 0.6,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --standard-schemes=tavro-preview,tavro-media,tav"
+        },
+        {
+          "pid": 92234,
+          "ppid": 1,
+          "role": "terminal-daemon",
+          "rssMb": 47,
+          "pcpu": 0,
+          "cmd": "/tmp/tavro-104b- /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/MacOS/Tavro Agents --max-semi-space-size=4 /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/Resources/daemon/out/main/daemon-entry"
+        },
+        {
+          "pid": 94672,
+          "ppid": 94670,
+          "role": "helper-other",
+          "rssMb": 8,
+          "pcpu": 2.7,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+        },
+        {
+          "pid": 93760,
+          "ppid": 92234,
+          "role": "helper-other",
+          "rssMb": 7.6,
+          "pcpu": 0,
+          "cmd": "/usr/bin/login   /usr/bin/login -flpq dragonfly /bin/bash --noprofile --norc -p -c export SHELL=\"$1\"; shift; exec -l -- \"$@\" tavro-tcc-login /bin/zsh /bin/zsh -l"
+        },
+        {
+          "pid": 94784,
+          "ppid": 94667,
+          "role": "helper-other",
+          "rssMb": 6.3,
+          "pcpu": 10.1,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-KZxjzH/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 94667 on DragonFlydeMacBook-Pro.local"
+        },
+        {
+          "pid": 94667,
+          "ppid": 92065,
+          "role": "helper-other",
+          "rssMb": 6,
+          "pcpu": 0.7,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-KZxjzH/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protoc"
+        },
+        {
+          "pid": 92666,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.7,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-file-io"
+        },
+        {
+          "pid": 92182,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.5,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust tools-policy-ops"
+        },
+        {
+          "pid": 92656,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.5,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-file-auth"
+        },
+        {
+          "pid": 92185,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.3,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust tools-policy-ops"
+        },
+        {
+          "pid": 92308,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.3,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-catalog-ops"
+        },
+        {
+          "pid": 94670,
+          "ppid": 94667,
+          "role": "helper-other",
+          "rssMb": 4.4,
+          "pcpu": 0,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+        },
+        {
+          "pid": 94238,
+          "ppid": 93760,
+          "role": "helper-other",
+          "rssMb": 1.8,
+          "pcpu": 0,
+          "cmd": "-/bin/zsh        -/bin/zsh -l"
+        },
+        {
+          "pid": 92527,
+          "ppid": 92065,
+          "role": "helper-other",
+          "rssMb": 1.2,
+          "pcpu": 0,
+          "cmd": "/bin/sh          /bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012k"
+        },
+        {
+          "pid": 92528,
+          "ppid": 92527,
+          "role": "helper-other",
+          "rssMb": 0.8,
+          "pcpu": 0,
+          "cmd": "/usr/bin/log     /usr/bin/log stream --predicate subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\" --info --style compact"
+        },
+        {
+          "pid": 92529,
+          "ppid": 92527,
+          "role": "helper-other",
+          "rssMb": 0.7,
+          "pcpu": 0,
+          "cmd": "/bin/sh          /bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012k"
+        }
+      ]
+    },
+    "peak": {
+      "phase": "steady",
+      "atMs": 8544.1,
+      "totalRssMb": 1377.1,
+      "byRole": {
+        "main": 345.4,
+        "terminal-daemon": 68.5,
+        "gpu": 114.2,
+        "network": 49.5,
+        "renderer": 324.9,
+        "tavro-rust": 30.8,
+        "utility": 84.1,
+        "helper-other": 359.7
+      },
+      "count": 21
+    }
+  },
+  "active": {
+    "attempted": true,
+    "apiKeys": [
+      "agentAwake",
+      "agentStatus",
+      "aiVault",
+      "antigravityUsage",
+      "app",
+      "appIcon",
+      "automations",
+      "avatarGeneration",
+      "backgroundWorker",
+      "bitbucket",
+      "botChanges",
+      "browser",
+      "browserPasswords",
+      "cache",
+      "ccSwitch",
+      "claudeAccounts",
+      "claudeUsage",
+      "cli",
+      "codeServer",
+      "codexAccounts",
+      "codexConfigSync",
+      "codexUsage",
+      "computerUsePermissions",
+      "crashReports",
+      "cursorAccounts",
+      "dashboard",
+      "developerPermissions",
+      "diagnostics",
+      "docPreview",
+      "dshPurge",
+      "e2e",
+      "emulator",
+      "environmentCheck",
+      "ephemeralVm",
+      "export",
+      "feedback",
+      "folderWorkspaces",
+      "fs",
+      "gh",
+      "git",
+      "gitBash",
+      "gl",
+      "googleSetup",
+      "grokAccounts",
+      "hooks",
+      "hostedReview",
+      "jira",
+      "keybindings",
+      "legacyRelayBridge",
+      "linear",
+      "linkPreview",
+      "localhostWorktreeLabels",
+      "macosTccPrompts",
+      "memory",
+      "minimaxCredentials",
+      "mobile",
+      "museUsage",
+      "nativeChat",
+      "nativeChatTranslation",
+      "notebook",
+      "notifications",
+      "onboarding",
+      "openCodeUsage",
+      "opencodeGoCredentials",
+      "pet",
+      "plainSsh",
+      "platform",
+      "plugins",
+      "preflight",
+      "projectGroups",
+      "projects",
+      "pty",
+      "pwsh",
+      "rateLimits",
+      "repos",
+      "runtime",
+      "runtimeEnvironments",
+      "session",
+      "settings",
+      "shell",
+      "skills",
+      "slackHandOff",
+      "sparsePresets",
+      "speech",
+      "ssh",
+      "starNag",
+      "stats",
+      "tavroProfiles",
+      "tavroTools",
+      "tavroUninstall",
+      "telemetryAcknowledgeBanner",
+      "telemetryAssignBrowserExtensionsBanner",
+      "telemetryGetConsentState",
+      "telemetrySetOptIn",
+      "telemetryTrack",
+      "terminalPreview",
+      "ui",
+      "updater",
+      "workspaceCleanup",
+      "workspacePorts",
+      "workspaceSpace",
+      "worktrees",
+      "wsl",
+      "wslDriveProject",
+      "wslDriveUnc",
+      "wslMove",
+      "zcodePlanCredentials"
+    ],
+    "reposAddType": "function",
+    "reposAddResult": {
+      "repo": {
+        "id": "46722bcb-b677-4086-a945-6c02d74d17da",
+        "path": "/tmp/tavro-104b-baseline-final/workspace",
+        "displayName": "workspace",
+        "badgeColor": "#737373",
+        "addedAt": 1797263116608,
+        "kind": "folder"
+      },
+      "alreadyExisted": false
+    },
+    "documentTitle": "Tavro",
+    "steadyAfterActiveMs": 5000,
+    "quitDurationMs": 509.5,
+    "exitResult": {
+      "code": 0,
+      "signal": null,
+      "atMs": 29654.4
+    },
+    "samples": [
+      {
+        "phase": "active",
+        "atMs": 24332.9,
+        "totalRssMb": 746.3,
+        "byRole": {
+          "main": 193.9,
+          "terminal-daemon": 47,
+          "gpu": 79.1,
+          "network": 46.1,
+          "renderer": 195.3,
+          "tavro-rust": 27.5,
+          "utility": 64.1,
+          "helper-other": 93.3
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 24463.6,
+        "totalRssMb": 744.3,
+        "byRole": {
+          "main": 193.9,
+          "terminal-daemon": 47,
+          "gpu": 79.2,
+          "network": 46.1,
+          "renderer": 193.3,
+          "tavro-rust": 27.4,
+          "utility": 64.1,
+          "helper-other": 93.3
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 24664.5,
+        "totalRssMb": 745.4,
+        "byRole": {
+          "main": 193.6,
+          "terminal-daemon": 47,
+          "gpu": 79.2,
+          "network": 46.1,
+          "renderer": 194.2,
+          "tavro-rust": 27.1,
+          "utility": 64.1,
+          "helper-other": 94.2
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 24878.4,
+        "totalRssMb": 745.7,
+        "byRole": {
+          "main": 193.6,
+          "terminal-daemon": 48.3,
+          "gpu": 79.2,
+          "network": 46.1,
+          "renderer": 193.8,
+          "tavro-rust": 26.7,
+          "utility": 64.1,
+          "helper-other": 94
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 25072.2,
+        "totalRssMb": 746.2,
+        "byRole": {
+          "main": 193.6,
+          "terminal-daemon": 48.3,
+          "gpu": 79.2,
+          "network": 46.1,
+          "renderer": 193.8,
+          "tavro-rust": 26.7,
+          "utility": 64.1,
+          "helper-other": 94.6
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 25299.5,
+        "totalRssMb": 750.7,
+        "byRole": {
+          "main": 198.3,
+          "terminal-daemon": 48.3,
+          "gpu": 79.1,
+          "network": 46.1,
+          "renderer": 193.7,
+          "tavro-rust": 26.7,
+          "utility": 64.1,
+          "helper-other": 94.6
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 25472.3,
+        "totalRssMb": 750.8,
+        "byRole": {
+          "main": 198.4,
+          "terminal-daemon": 48.3,
+          "gpu": 79.2,
+          "network": 46.1,
+          "renderer": 193.7,
+          "tavro-rust": 26.7,
+          "utility": 64.1,
+          "helper-other": 94.6
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 25674,
+        "totalRssMb": 750.9,
+        "byRole": {
+          "main": 198.4,
+          "terminal-daemon": 48.3,
+          "gpu": 79.2,
+          "network": 46.1,
+          "renderer": 193.7,
+          "tavro-rust": 26.7,
+          "utility": 64.1,
+          "helper-other": 94.6
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 25890.4,
+        "totalRssMb": 750.9,
+        "byRole": {
+          "main": 198.4,
+          "terminal-daemon": 48.3,
+          "gpu": 79.2,
+          "network": 46.1,
+          "renderer": 193.7,
+          "tavro-rust": 26.7,
+          "utility": 64.1,
+          "helper-other": 94.6
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 26081.6,
+        "totalRssMb": 737.8,
+        "byRole": {
+          "main": 193,
+          "terminal-daemon": 48.3,
+          "gpu": 79.2,
+          "network": 46,
+          "renderer": 186.3,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 94.5
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 26282,
+        "totalRssMb": 737.4,
+        "byRole": {
+          "main": 193.2,
+          "terminal-daemon": 48.3,
+          "gpu": 79,
+          "network": 46,
+          "renderer": 185.9,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 94.5
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 26489.8,
+        "totalRssMb": 735.3,
+        "byRole": {
+          "main": 192.5,
+          "terminal-daemon": 48.3,
+          "gpu": 79,
+          "network": 46,
+          "renderer": 184.6,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 94.4
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 26672.7,
+        "totalRssMb": 727.8,
+        "byRole": {
+          "main": 190.9,
+          "terminal-daemon": 48.3,
+          "gpu": 78.9,
+          "network": 46,
+          "renderer": 178.7,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 94.4
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 26889.3,
+        "totalRssMb": 725.9,
+        "byRole": {
+          "main": 190.7,
+          "terminal-daemon": 48.2,
+          "gpu": 77.9,
+          "network": 46,
+          "renderer": 178,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 94.4
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 27082.4,
+        "totalRssMb": 721.9,
+        "byRole": {
+          "main": 189.8,
+          "terminal-daemon": 48.1,
+          "gpu": 77.3,
+          "network": 46,
+          "renderer": 175.7,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 94.4
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 27309.2,
+        "totalRssMb": 719.8,
+        "byRole": {
+          "main": 189,
+          "terminal-daemon": 47,
+          "gpu": 77.3,
+          "network": 46,
+          "renderer": 175.7,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 94.4
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 27483.5,
+        "totalRssMb": 715.8,
+        "byRole": {
+          "main": 185.2,
+          "terminal-daemon": 47,
+          "gpu": 77.3,
+          "network": 46,
+          "renderer": 175.6,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 94.1
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 27694,
+        "totalRssMb": 715.3,
+        "byRole": {
+          "main": 184.9,
+          "terminal-daemon": 47,
+          "gpu": 77.2,
+          "network": 46,
+          "renderer": 175.6,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 94.1
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 27899.6,
+        "totalRssMb": 717.1,
+        "byRole": {
+          "main": 185,
+          "terminal-daemon": 48.7,
+          "gpu": 77.1,
+          "network": 46,
+          "renderer": 175.6,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 94.1
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 28092.2,
+        "totalRssMb": 719.1,
+        "byRole": {
+          "main": 184.1,
+          "terminal-daemon": 48.7,
+          "gpu": 77.1,
+          "network": 46,
+          "renderer": 175.6,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 97
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 28309,
+        "totalRssMb": 719.8,
+        "byRole": {
+          "main": 184.2,
+          "terminal-daemon": 48.8,
+          "gpu": 77.1,
+          "network": 46,
+          "renderer": 175.6,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 97.6
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 28494.5,
+        "totalRssMb": 719.4,
+        "byRole": {
+          "main": 183.8,
+          "terminal-daemon": 48.8,
+          "gpu": 77.1,
+          "network": 46,
+          "renderer": 175.6,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 97.6
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 28700.6,
+        "totalRssMb": 719.5,
+        "byRole": {
+          "main": 183.8,
+          "terminal-daemon": 48.8,
+          "gpu": 77.1,
+          "network": 46,
+          "renderer": 175.6,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 97.6
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 28892.8,
+        "totalRssMb": 718.9,
+        "byRole": {
+          "main": 183.6,
+          "terminal-daemon": 48.8,
+          "gpu": 76.8,
+          "network": 46,
+          "renderer": 175.6,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 97.6
+        },
+        "count": 21
+      },
+      {
+        "phase": "active",
+        "atMs": 29113,
+        "totalRssMb": 718.2,
+        "byRole": {
+          "main": 183.6,
+          "terminal-daemon": 48.8,
+          "gpu": 76,
+          "network": 46,
+          "renderer": 175.6,
+          "tavro-rust": 26.6,
+          "utility": 64.1,
+          "helper-other": 97.7
+        },
+        "count": 21
+      }
+    ],
+    "peak": {
+      "phase": "active",
+      "atMs": 25674,
+      "totalRssMb": 750.9,
+      "byRole": {
+        "main": 198.4,
+        "terminal-daemon": 48.3,
+        "gpu": 79.2,
+        "network": 46.1,
+        "renderer": 193.7,
+        "tavro-rust": 26.7,
+        "utility": 64.1,
+        "helper-other": 94.6
+      },
+      "count": 21
+    },
+    "endSnapshot": {
+      "rootAlive": true,
+      "atMs": 29144.9,
+      "totalRssMb": 718.2,
+      "byRole": {
+        "main": 183.5,
+        "terminal-daemon": 48.8,
+        "gpu": 76,
+        "network": 46,
+        "renderer": 175.6,
+        "tavro-rust": 26.6,
+        "utility": 64.1,
+        "helper-other": 97.7
+      },
+      "processes": [
+        {
+          "pid": 92065,
+          "ppid": 92063,
+          "role": "main",
+          "rssMb": 183.5,
+          "pcpu": 1.1,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro --remote-debugging-port=61808 --use-mock-keychain"
+        },
+        {
+          "pid": 92180,
+          "ppid": 92065,
+          "role": "renderer",
+          "rssMb": 175.6,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connec"
+        },
+        {
+          "pid": 92142,
+          "ppid": 92065,
+          "role": "gpu",
+          "rssMb": 76,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --gpu-preferences=WAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAKAAAAAAAAA"
+        },
+        {
+          "pid": 92351,
+          "ppid": 92065,
+          "role": "utility",
+          "rssMb": 64.1,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --standard-schemes=tavro-preview,tavro-media,tavro-jira-i"
+        },
+        {
+          "pid": 92604,
+          "ppid": 92065,
+          "role": "helper-other",
+          "rssMb": 61.9,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar.unpacked/out/main/parcel-watcher-process-entry.js"
+        },
+        {
+          "pid": 92234,
+          "ppid": 1,
+          "role": "terminal-daemon",
+          "rssMb": 48.8,
+          "pcpu": 0,
+          "cmd": "/tmp/tavro-104b- /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/MacOS/Tavro Agents --max-semi-space-size=4 /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/Resources/daemon/out/main/daemon-entry"
+        },
+        {
+          "pid": 92143,
+          "ppid": 92065,
+          "role": "network",
+          "rssMb": 46,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --standard-schemes=tavro-preview,tavro-media,tav"
+        },
+        {
+          "pid": 93760,
+          "ppid": 92234,
+          "role": "helper-other",
+          "rssMb": 7.6,
+          "pcpu": 0,
+          "cmd": "/usr/bin/login   /usr/bin/login -flpq dragonfly /bin/bash --noprofile --norc -p -c export SHELL=\"$1\"; shift; exec -l -- \"$@\" tavro-tcc-login /bin/zsh /bin/zsh -l"
+        },
+        {
+          "pid": 94672,
+          "ppid": 94670,
+          "role": "helper-other",
+          "rssMb": 7.1,
+          "pcpu": 2.3,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+        },
+        {
+          "pid": 94784,
+          "ppid": 94667,
+          "role": "helper-other",
+          "rssMb": 7,
+          "pcpu": 4.8,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-KZxjzH/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 94667 on DragonFlydeMacBook-Pro.local"
+        },
+        {
+          "pid": 92182,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.5,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust tools-policy-ops"
+        },
+        {
+          "pid": 92308,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.4,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-catalog-ops"
+        },
+        {
+          "pid": 92185,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.3,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust tools-policy-ops"
+        },
+        {
+          "pid": 92666,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.3,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-file-io"
+        },
+        {
+          "pid": 94667,
+          "ppid": 92065,
+          "role": "helper-other",
+          "rssMb": 5.2,
+          "pcpu": 0.4,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-KZxjzH/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protoc"
+        },
+        {
+          "pid": 92656,
+          "ppid": 92065,
+          "role": "tavro-rust",
+          "rssMb": 5.1,
+          "pcpu": 0,
+          "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-file-auth"
+        },
+        {
+          "pid": 94670,
+          "ppid": 94667,
+          "role": "helper-other",
+          "rssMb": 4.4,
+          "pcpu": 0,
+          "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+        },
+        {
+          "pid": 94238,
+          "ppid": 93760,
+          "role": "helper-other",
+          "rssMb": 1.8,
+          "pcpu": 0,
+          "cmd": "-/bin/zsh        -/bin/zsh -l"
+        },
+        {
+          "pid": 92527,
+          "ppid": 92065,
+          "role": "helper-other",
+          "rssMb": 1.2,
+          "pcpu": 0,
+          "cmd": "/bin/sh          /bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012k"
+        },
+        {
+          "pid": 92528,
+          "ppid": 92527,
+          "role": "helper-other",
+          "rssMb": 0.8,
+          "pcpu": 0,
+          "cmd": "/usr/bin/log     /usr/bin/log stream --predicate subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\" --info --style compact"
+        },
+        {
+          "pid": 92529,
+          "ppid": 92527,
+          "role": "helper-other",
+          "rssMb": 0.7,
+          "pcpu": 0,
+          "cmd": "/bin/sh          /bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012k"
+        }
+      ]
+    }
+  },
+  "residualProcesses": [
+    {
+      "pid": 92234,
+      "role": "terminal-daemon",
+      "cmd": "/tmp/tavro-104b- /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/MacOS/Tavro Agents --max-semi-space-size=4 /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/Resources/daemon/out/main/daemon-entry.js --socket /tmp/tavro-104b-baseline-final/userdata/daemon/daemon-v63.sock --token /tmp/tavro-104b-baseline-final/userdata/daemon/daemon-v63.token --pid-record /tmp/tavro-104b-baseline-final/userdata/daemon/daemon-v63.pid --launch-nonce 77e67e66-8790-4963-af8d-8025b46ffc40 --entry-path /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar.unpacked/out/main/daemon-entry.js --app-version 1.4.217-local.1797262795269.97bb93c4d688 --spawner-exec-path /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/MacOS/Tavro Agents --login-session-watch --spawn-admission enforce --log-file /tmp/tavro-104b-baseline-final/userdata/logs/daemon.log",
+      "stillAlive": true
+    },
+    {
+      "pid": 93760,
+      "role": "helper-other",
+      "cmd": "/usr/bin/login   /usr/bin/login -flpq dragonfly /bin/bash --noprofile --norc -p -c export SHELL=\"$1\"; shift; exec -l -- \"$@\" tavro-tcc-login /bin/zsh /bin/zsh -l",
+      "stillAlive": true
+    },
+    {
+      "pid": 94238,
+      "role": "helper-other",
+      "cmd": "-/bin/zsh        -/bin/zsh -l",
+      "stillAlive": true
+    }
+  ],
+  "isolatedPathScanAfterQuit": [
+    {
+      "pid": 92063,
+      "ppid": 92061,
+      "rssKb": 99328,
+      "cmd": "node             node /tmp/tavro-104b-measure.mjs --exe /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro --label final-baseline --root /tmp/tavro-104b-baseline-final"
+    },
+    {
+      "pid": 92234,
+      "ppid": 1,
+      "rssKb": 61216,
+      "cmd": "/tmp/tavro-104b- /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/MacOS/Tavro Agents --max-semi-space-size=4 /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/Resources/daemon/out/main/daemon-entry"
+    }
+  ],
+  "daemonCleanup": {
+    "cleanupKilled": [
+      {
+        "pid": 92234,
+        "signal": "SIGTERM"
+      },
+      {
+        "pid": 93760,
+        "signal": "SIGTERM"
+      },
+      {
+        "pid": 94238,
+        "signal": "SIGTERM"
+      }
+    ],
+    "daemonRemainingAfterCleanup": 0,
+    "isolatedProcessesAfterCleanup": 0
+  },
+  "allSeenPids": [
+    {
+      "pid": 92065,
+      "role": "main",
+      "cmd": "(Tavro)          (Tavro)"
+    },
+    {
+      "pid": 92130,
+      "role": "helper-other",
+      "cmd": "(zsh)            (zsh)"
+    },
+    {
+      "pid": 92142,
+      "role": "gpu",
+      "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --gpu-preferences=WAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAoAAAAAAAAAAgAAAAAAAAADAAAAAEAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --shared-files --field-trial-handle=1718379636,r,9654471453221687378,16683657973325923576,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKitStreamPickerSonoma,ThrottleResizeIpc --disable-features=DirectSockets,DirectSocketsInServiceWorkers,DirectSocketsInSharedWorkers,DropInputEventsWhilePaintHolding,FedCm,IntensiveWakeUpThrottling,LocalNetworkAccessChecks,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TimeoutHangingVideoCaptureStarts,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1935764596,r,9854581324707384515,3387319201542299076,4 --trace-process-track-uuid=3190708988185955192 --seatbelt-client=35"
+    },
+    {
+      "pid": 92143,
+      "role": "network",
+      "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-data-dir=/tmp/tavro-104b-baseline-final/userdata --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch-schemes=tavro-preview,tavro-extension-api,tavro-plugin-frame --service-worker-schemes=tavro-extension-api --streaming-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame --shared-files --field-trial-handle=1718379636,r,9654471453221687378,16683657973325923576,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKitStreamPickerSonoma,ThrottleResizeIpc --disable-features=DirectSockets,DirectSocketsInServiceWorkers,DirectSocketsInSharedWorkers,DropInputEventsWhilePaintHolding,FedCm,IntensiveWakeUpThrottling,LocalNetworkAccessChecks,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TimeoutHangingVideoCaptureStarts,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1935764596,r,9854581324707384515,3387319201542299076,4 --trace-process-track-uuid=3190708989122997041 --seatbelt-client=38"
+    },
+    {
+      "pid": 92145,
+      "role": "helper-other",
+      "cmd": "(Dravion Helper  (Dravion Helper ()"
+    },
+    {
+      "pid": 92155,
+      "role": "helper-other",
+      "cmd": "(osascript)      (osascript)"
+    },
+    {
+      "pid": 92156,
+      "role": "helper-other",
+      "cmd": "<defunct>        <defunct>"
+    },
+    {
+      "pid": 92180,
+      "role": "helper-other",
+      "cmd": "(Dravion Helper  (Dravion Helper ()"
+    },
+    {
+      "pid": 92182,
+      "role": "helper-other",
+      "cmd": "<defunct>        <defunct>"
+    },
+    {
+      "pid": 92185,
+      "role": "helper-other",
+      "cmd": "<defunct>        <defunct>"
+    },
+    {
+      "pid": 92192,
+      "role": "helper-other",
+      "cmd": "(node)           (node)"
+    },
+    {
+      "pid": 92195,
+      "role": "helper-other",
+      "cmd": "/usr/bin/codesig /usr/bin/codesign --display -r- /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app"
+    },
+    {
+      "pid": 92207,
+      "role": "helper-other",
+      "cmd": "(tavro-provider- (tavro-provider-e)"
+    },
+    {
+      "pid": 92211,
+      "role": "helper-other",
+      "cmd": "/usr/bin/codesig /usr/bin/codesign --verify --strict -R =identifier \"com.stablyai.tavro\" and anchor apple generic and certificate leaf[subject.CN] = \"Apple Development: 8615085084938 (AMS33SRKPH)\" and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */ /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d.staging-92065-aMNKYh/app.noindex/Tavro Agents.app"
+    },
+    {
+      "pid": 92208,
+      "role": "helper-other",
+      "cmd": "(codex)          (codex)"
+    },
+    {
+      "pid": 92209,
+      "role": "helper-other",
+      "cmd": "(tavro-provider- (tavro-provider-e)"
+    },
+    {
+      "pid": 92234,
+      "role": "terminal-daemon",
+      "cmd": "/tmp/tavro-104b- /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/MacOS/Tavro Agents --max-semi-space-size=4 /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/Resources/daemon/out/main/daemon-entry.js --socket /tmp/tavro-104b-baseline-final/userdata/daemon/daemon-v63.sock --token /tmp/tavro-104b-baseline-final/userdata/daemon/daemon-v63.token --pid-record /tmp/tavro-104b-baseline-final/userdata/daemon/daemon-v63.pid --launch-nonce 77e67e66-8790-4963-af8d-8025b46ffc40 --entry-path /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar.unpacked/out/main/daemon-entry.js --app-version 1.4.217-local.1797262795269.97bb93c4d688 --spawner-exec-path /tmp/tavro-104b-baseline-final/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app.noindex/Tavro Agents.app/Contents/MacOS/Tavro Agents --login-session-watch --spawn-admission enforce --log-file /tmp/tavro-104b-baseline-final/userdata/logs/daemon.log"
+    },
+    {
+      "pid": 92308,
+      "role": "helper-other",
+      "cmd": "<defunct>        <defunct>"
+    },
+    {
+      "pid": 92351,
+      "role": "helper-other",
+      "cmd": "<defunct>        <defunct>"
+    },
+    {
+      "pid": 92527,
+      "role": "helper-other",
+      "cmd": "<defunct>        <defunct>"
+    },
+    {
+      "pid": 92528,
+      "role": "helper-other",
+      "cmd": "/usr/bin/log     /usr/bin/log stream --predicate subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\" --info --style compact"
+    },
+    {
+      "pid": 92529,
+      "role": "helper-other",
+      "cmd": "/bin/sh          /bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012kill \"$reader_pid\" 2>/dev/null\\012exit \"$status\" sh subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\""
+    },
+    {
+      "pid": 92604,
+      "role": "helper-other",
+      "cmd": "<defunct>        <defunct>"
+    },
+    {
+      "pid": 92605,
+      "role": "helper-other",
+      "cmd": "(gh)             (gh)"
+    },
+    {
+      "pid": 92616,
+      "role": "helper-other",
+      "cmd": "(lsof)           (lsof)"
+    },
+    {
+      "pid": 92656,
+      "role": "helper-other",
+      "cmd": "<defunct>        <defunct>"
+    },
+    {
+      "pid": 92666,
+      "role": "helper-other",
+      "cmd": "<defunct>        <defunct>"
+    },
+    {
+      "pid": 92718,
+      "role": "helper-other",
+      "cmd": "/Applications/De /Applications/DeepSeek Harness.app/Contents/Resources/../MacOS/DeepSeek Harness --expose-internals /Applications/DeepSeek Harness.app/Contents/Resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-desktop-host/lib/cli.js --version"
+    },
+    {
+      "pid": 92720,
+      "role": "helper-other",
+      "cmd": "/Applications/Wo /Applications/WorkBuddy.app/Contents/MacOS/Electron --eval if (!process.argv.includes('--version') && !process.argv.includes('-v')) {\\012\\012(() => {\\012  const env = process.env;\\012  const bootstrapEnvironment = [\\012    \"CODEBUDDY_SIDECAR_CREDENTIAL_BOOTSTRAP_SOCKET\",\\012    \"CODEBUDDY_SIDECAR_READY_SOCKET\",\\012    \"CODEBUDDY_SIDECAR_READY_TOKEN\",\\012    \"CODEBUDDY_SIDECAR_READY_SESSION_ID\",\\012  ];\\012  if (bootstrapEnvironment.some(name => env[name] !== undefined)) {\\012    if (![\"fields\", \"required\"].includes(env.WORKBUDDY_AT_REST_ENCRYPTION?.trim()) ||\\012        !bootstrapEnvironment.every(name => env[name]?.trim())) {\\012      throw Error(\"WorkBuddy credential bootstrap environment is incomplete\");\\012    }\\012    return;\\012  }\\012  const policy = env.WORKBUDDY_AT_REST_ENCRYPTION?.trim();\\012  // Preserve field encryption; never downgrade an unreadable account.\\012  if (policy && policy !== \"fields\" && policy !== \"required\") {\\012    throw Error(\"WorkBuddy requires native encrypted credential fields\");\\012  }\\012\\012  let provider;\\012  try {\\012    provider = process._linkedBinding(\"electron_browser_workbuddy_storage\");\\012  } catch {\\012    throw Error(\"WorkBuddy native credential provider is unavailable\");\\012  }\\012  const crypto = require(\"node:crypto\");\\012  const net = require(\"node:net\");\\012  const fs = require(\"node:fs\");\\012  const path = require(\"node:path\");\\012  let payload;\\012  try { payload = JSON.parse(provider.loggerGet()); }\\012  catch { throw Error(\"WorkBuddy credential key provider is unavailable\"); }\\012  let secret = payload && payload.atRestSecretKey;\\012  const decoded = typeof secret === \"string\" ? Buffer.from(secret, \"base64\") : Buffer.alloc(0);\\012  const valid = payload && payload.version === 1 && decoded.length === 32 &&\\012    decoded.toString(\"base64\") === secret && !decoded.every(byte => byte === 0);\\012  decoded.fill(0);\\012  if (!valid) throw Error(\"WorkBuddy credential key payload is unsupported\");\\012  // Match the native normalizeAtRestKeyPayload; the base64 text is hashed, not its decoded bytes.\\012  const key = crypto.createHash(\"sha256\").update(secret, \"utf8\").digest();\\012  secret = undefined;\\012  payload = undefined;\\012  // The bundled CLI changed its credential-bootstrap wire format: before 2.156\\012  // it reads bootstrap.mode and answers with a space-terminated {ok,mode}; from\\012  // 2.156 it reads bootstrap.policy and answers with a newline-terminated\\012  // {ok,policy}. The receiver accepts one connection only, so choose the format\\012  // before connecting instead of retrying.\\012  const cliEntry = process.argv[1];\\012  if (!cliEntry) throw Error(\"WorkBuddy bundled CLI entry is missing\");\\012  const metadata = JSON.parse(\\012    fs.readFileSync(path.resolve(path.dirname(cliEntry), \"..\", \"package.json\"), \"utf8\"),\\012  );\\012  const version = metadata.publishConfig?.customPackage?.version ?? metadata.version;\\012  if (typeof version !== \"string\" || !/^\\d+\\.\\d+\\.\\d+(?:[-+][\\w.-]+)?$/.test(version)) {\\012    throw Error(\"WorkBuddy bundled CLI version is unavailable\");\\012  }\\012  const [major, minor] = version.split(\".\").map(Number);\\012  const legacyBootstrap = major < 2 || (major === 2 && minor < 156);\\012  const protectionMode = legacyBootstrap ? \"required\" : \"fields\";\\012  const bootstrapField = legacyBootstrap ? \"mode\" : \"policy\";\\012  const token = crypto.randomBytes(24).toString(\"hex\");\\012  const sessionId = crypto.randomUUID();\\012  let directory;\\012  let socketPath;\\012  if (process.platform === \"win32\") {\\012    socketPath = \"\\\\\\\\.\\\\pipe\\\\codexhost-wb-\" + process.pid + \"-\" + token;\\012  } else {\\012    let root = require(\"node:os\").tmpdir();\\012    if (Buffer.byteLength(root) > 65) root = \"/tmp\";\\012    directory = fs.mkdtempSync(path.join(root, \"ch-wb-\"));\\012    fs.chmodSync(directory, 0o700);\\012    socketPath = path.join(directory, \"c\");\\012  }\\012  const cleanup = () => {\\012    clearTimeout(readyTimer);\\012    readyServer && readyServer.close();\\012    for (const connection of readyConnections) connection.destroy();\\012    if (directory) try { fs.rmSync(directory, {recursive:true,force:true}); } catch {}\\012  };\\012  const needsReady = process.argv.includes(\"--serve\");\\012  let credentialReady = false;\\012  let runtimeReady = !needsReady;\\012  let readyTimer;\\012  let readyServer;\\012  const readyConnections = new Set();\\012  const cleanupWhenReady = () => {\\012    if (!credentialReady || !runtimeReady) return;\\012    cleanup();\\012    process.removeListener(\"exit\", cleanup);\\012  };\\012  if (needsReady) {\\012    readyServer = net.createServer(connection => {\\012      readyConnections.add(connection);\\012      connection.once(\"close\", () => readyConnections.delete(connection));\\012      connection.on(\"error\", () => connection.destroy());\\012      let input = \"\";\\012      connection.on(\"data\", chunk => {\\012        input += chunk;\\012        if (input.length > 4096) return connection.destroy();\\012        if (!input.includes(\"\\n\")) return;\\012        try {\\012          const request = JSON.parse(input.slice(0, input.indexOf(\"\\n\")));\\012          const params = request.params;\\012          if (request.jsonrpc !== \"2.0\" || request.method !== \"session.ready\" ||\\012              typeof request.id !== \"string\" || params?.protocolVersion !== 1 ||\\012              params.token !== token || params.sessionId !== sessionId || params.pid !== process.pid ||\\012              !Number.isInteger(params.port) || params.port < 1 || params.port > 65535) {\\012            connection.destroy();\\012            return;\\012          }\\012          runtimeReady = true;\\012          connection.end(JSON.stringify({jsonrpc:\"2.0\",id:request.id,result:{ok:true}}) + \"\\n\", cleanupWhenReady);\\012        } catch { connection.destroy(); }\\012      });\\012    });\\012    readyServer.once(\"error\", () => {\\012      process.stderr.write(\"WorkBuddy runtime readiness listener failed\\n\");\\012      process.exit(1);\\012    });\\012    readyServer.listen(socketPath + \"-ready\");\\012    readyTimer = setTimeout(() => {\\012      process.stderr.write(\"WorkBuddy runtime readiness timed out\\n\");\\012      process.exit(1);\\012    }, 15000);\\012  }\\012  process.once(\"exit\", cleanup);\\012  Object.assign(env, {\\012    WORKBUDDY_AT_REST_ENCRYPTION: protectionMode,\\012    CODEBUDDY_SIDECAR_CREDENTIAL_BOOTSTRAP_SOCKET: socketPath,\\012    CODEBUDDY_SIDECAR_READY_SOCKET: socketPath + \"-ready\",\\012    CODEBUDDY_SIDECAR_READY_TOKEN: token,\\012    CODEBUDDY_SIDECAR_READY_SESSION_ID: sessionId,\\012  });\\012  const bootstrapPayload = {\\012    version:1,\\012    symmetricKey:{keyId:crypto.createHash(\"sha256\").update(key).digest(\"hex\").slice(0,16),keyBase64:key.toString(\"base64\")},\\012    asymmetricUnavailable:\"missing-key\",\\012  };\\012  // Legacy receivers reject the newer key name and vice versa; exactly one may\\012  // be present.\\012  bootstrapPayload[bootstrapField] = protectionMode;\\012  let message = JSON.stringify({version:1,sessionId,token,pid:process.pid,bootstrap:bootstrapPayload}) + \"\\n\";\\012  key.fill(0);\\012  let done = false;\\012  let socket;\\012  const finish = success => {\\012    if (done) return;\\012    done = true;\\012    clearTimeout(timer);\\012    socket && socket.destroy();\\012    message = \"\";\\012    credentialReady = success;\\012    if (success) cleanupWhenReady();\\012    if (!success) {\\012      process.stderr.write(\"WorkBuddy credential bootstrap failed\\n\");\\012      process.exit(1);\\012    }\\012  };\\012  const timer = setTimeout(() => finish(false), 4500);\\012  const connect = () => {\\012    if (done) return;\\012    socket = net.createConnection(socketPath);\\012    let reply = \"\";\\012    socket.once(\"connect\", () => socket.end(message, () => { message = \"\"; }));\\012    // Newer CLIs answer with a newline-terminated {ok,policy} frame; legacy\\012    // ones answer with a space-terminated {ok,mode} and close immediately.\\012    const acceptReply = raw => {\\012      const text = String(raw || \"\").trim();\\012      if (!text) return false;\\012      try {\\012        const result = JSON.parse(text);\\012        // The legacy receiver was only validated to acknowledge with ok:true;\\012        // the newer one echoes the policy it applied.\\012        if (result && result.ok === true && (legacyBootstrap || result.policy === protectionMode)) {\\012          finish(true);\\012          return true;\\012        }\\012      } catch {}\\012      return false;\\012    };\\012    socket.on(\"data\", chunk => {\\012      reply += chunk;\\012      if (reply.length > 1024) return finish(false);\\012      if (!reply.includes(\"\\n\")) return;\\012      if (!acceptReply(reply.slice(0, reply.indexOf(\"\\n\")))) finish(false);\\012    });\\012    socket.once(\"end\", () => {\\012      if (!done && (!legacyBootstrap || !acceptReply(reply))) finish(false);\\012    });\\012    socket.once(\"error\", error => {\\012      socket.destroy();\\012      if (error.code === \"ENOENT\" || error.code === \"ECONNREFUSED\") setTimeout(connect, 20);\\012      else finish(false);\\012    });\\012  };\\012  setImmediate(connect);\\012})();\\012\\012}\\012require(process.argv[1]); /Applications/WorkBuddy.app/Contents/Resources/app.asar.unpacked/cli/bin/codebuddy --version"
+    },
+    {
+      "pid": 92779,
+      "role": "helper-other",
+      "cmd": "(tavro-keyboard- (tavro-keyboard-l)"
+    },
+    {
+      "pid": 93249,
+      "role": "helper-other",
+      "cmd": "(Tavro)          (Tavro)"
+    },
+    {
+      "pid": 93364,
+      "role": "helper-other",
+      "cmd": "/Applications/De /Applications/DeepSeek Harness.app/Contents/Resources/../MacOS/DeepSeek Harness --expose-internals /Applications/DeepSeek Harness.app/Contents/Resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-desktop-host/lib/cli.js --version"
+    },
+    {
+      "pid": 93466,
+      "role": "helper-other",
+      "cmd": "/Applications/Wo /Applications/WorkBuddy.app/Contents/MacOS/Electron --eval if (!process.argv.includes('--version') && !process.argv.includes('-v')) {\\012\\012(() => {\\012  const env = process.env;\\012  const bootstrapEnvironment = [\\012    \"CODEBUDDY_SIDECAR_CREDENTIAL_BOOTSTRAP_SOCKET\",\\012    \"CODEBUDDY_SIDECAR_READY_SOCKET\",\\012    \"CODEBUDDY_SIDECAR_READY_TOKEN\",\\012    \"CODEBUDDY_SIDECAR_READY_SESSION_ID\",\\012  ];\\012  if (bootstrapEnvironment.some(name => env[name] !== undefined)) {\\012    if (![\"fields\", \"required\"].includes(env.WORKBUDDY_AT_REST_ENCRYPTION?.trim()) ||\\012        !bootstrapEnvironment.every(name => env[name]?.trim())) {\\012      throw Error(\"WorkBuddy credential bootstrap environment is incomplete\");\\012    }\\012    return;\\012  }\\012  const policy = env.WORKBUDDY_AT_REST_ENCRYPTION?.trim();\\012  // Preserve field encryption; never downgrade an unreadable account.\\012  if (policy && policy !== \"fields\" && policy !== \"required\") {\\012    throw Error(\"WorkBuddy requires native encrypted credential fields\");\\012  }\\012\\012  let provider;\\012  try {\\012    provider = process._linkedBinding(\"electron_browser_workbuddy_storage\");\\012  } catch {\\012    throw Error(\"WorkBuddy native credential provider is unavailable\");\\012  }\\012  const crypto = require(\"node:crypto\");\\012  const net = require(\"node:net\");\\012  const fs = require(\"node:fs\");\\012  const path = require(\"node:path\");\\012  let payload;\\012  try { payload = JSON.parse(provider.loggerGet()); }\\012  catch { throw Error(\"WorkBuddy credential key provider is unavailable\"); }\\012  let secret = payload && payload.atRestSecretKey;\\012  const decoded = typeof secret === \"string\" ? Buffer.from(secret, \"base64\") : Buffer.alloc(0);\\012  const valid = payload && payload.version === 1 && decoded.length === 32 &&\\012    decoded.toString(\"base64\") === secret && !decoded.every(byte => byte === 0);\\012  decoded.fill(0);\\012  if (!valid) throw Error(\"WorkBuddy credential key payload is unsupported\");\\012  // Match the native normalizeAtRestKeyPayload; the base64 text is hashed, not its decoded bytes.\\012  const key = crypto.createHash(\"sha256\").update(secret, \"utf8\").digest();\\012  secret = undefined;\\012  payload = undefined;\\012  // The bundled CLI changed its credential-bootstrap wire format: before 2.156\\012  // it reads bootstrap.mode and answers with a space-terminated {ok,mode}; from\\012  // 2.156 it reads bootstrap.policy and answers with a newline-terminated\\012  // {ok,policy}. The receiver accepts one connection only, so choose the format\\012  // before connecting instead of retrying.\\012  const cliEntry = process.argv[1];\\012  if (!cliEntry) throw Error(\"WorkBuddy bundled CLI entry is missing\");\\012  const metadata = JSON.parse(\\012    fs.readFileSync(path.resolve(path.dirname(cliEntry), \"..\", \"package.json\"), \"utf8\"),\\012  );\\012  const version = metadata.publishConfig?.customPackage?.version ?? metadata.version;\\012  if (typeof version !== \"string\" || !/^\\d+\\.\\d+\\.\\d+(?:[-+][\\w.-]+)?$/.test(version)) {\\012    throw Error(\"WorkBuddy bundled CLI version is unavailable\");\\012  }\\012  const [major, minor] = version.split(\".\").map(Number);\\012  const legacyBootstrap = major < 2 || (major === 2 && minor < 156);\\012  const protectionMode = legacyBootstrap ? \"required\" : \"fields\";\\012  const bootstrapField = legacyBootstrap ? \"mode\" : \"policy\";\\012  const token = crypto.randomBytes(24).toString(\"hex\");\\012  const sessionId = crypto.randomUUID();\\012  let directory;\\012  let socketPath;\\012  if (process.platform === \"win32\") {\\012    socketPath = \"\\\\\\\\.\\\\pipe\\\\codexhost-wb-\" + process.pid + \"-\" + token;\\012  } else {\\012    let root = require(\"node:os\").tmpdir();\\012    if (Buffer.byteLength(root) > 65) root = \"/tmp\";\\012    directory = fs.mkdtempSync(path.join(root, \"ch-wb-\"));\\012    fs.chmodSync(directory, 0o700);\\012    socketPath = path.join(directory, \"c\");\\012  }\\012  const cleanup = () => {\\012    clearTimeout(readyTimer);\\012    readyServer && readyServer.close();\\012    for (const connection of readyConnections) connection.destroy();\\012    if (directory) try { fs.rmSync(directory, {recursive:true,force:true}); } catch {}\\012  };\\012  const needsReady = process.argv.includes(\"--serve\");\\012  let credentialReady = false;\\012  let runtimeReady = !needsReady;\\012  let readyTimer;\\012  let readyServer;\\012  const readyConnections = new Set();\\012  const cleanupWhenReady = () => {\\012    if (!credentialReady || !runtimeReady) return;\\012    cleanup();\\012    process.removeListener(\"exit\", cleanup);\\012  };\\012  if (needsReady) {\\012    readyServer = net.createServer(connection => {\\012      readyConnections.add(connection);\\012      connection.once(\"close\", () => readyConnections.delete(connection));\\012      connection.on(\"error\", () => connection.destroy());\\012      let input = \"\";\\012      connection.on(\"data\", chunk => {\\012        input += chunk;\\012        if (input.length > 4096) return connection.destroy();\\012        if (!input.includes(\"\\n\")) return;\\012        try {\\012          const request = JSON.parse(input.slice(0, input.indexOf(\"\\n\")));\\012          const params = request.params;\\012          if (request.jsonrpc !== \"2.0\" || request.method !== \"session.ready\" ||\\012              typeof request.id !== \"string\" || params?.protocolVersion !== 1 ||\\012              params.token !== token || params.sessionId !== sessionId || params.pid !== process.pid ||\\012              !Number.isInteger(params.port) || params.port < 1 || params.port > 65535) {\\012            connection.destroy();\\012            return;\\012          }\\012          runtimeReady = true;\\012          connection.end(JSON.stringify({jsonrpc:\"2.0\",id:request.id,result:{ok:true}}) + \"\\n\", cleanupWhenReady);\\012        } catch { connection.destroy(); }\\012      });\\012    });\\012    readyServer.once(\"error\", () => {\\012      process.stderr.write(\"WorkBuddy runtime readiness listener failed\\n\");\\012      process.exit(1);\\012    });\\012    readyServer.listen(socketPath + \"-ready\");\\012    readyTimer = setTimeout(() => {\\012      process.stderr.write(\"WorkBuddy runtime readiness timed out\\n\");\\012      process.exit(1);\\012    }, 15000);\\012  }\\012  process.once(\"exit\", cleanup);\\012  Object.assign(env, {\\012    WORKBUDDY_AT_REST_ENCRYPTION: protectionMode,\\012    CODEBUDDY_SIDECAR_CREDENTIAL_BOOTSTRAP_SOCKET: socketPath,\\012    CODEBUDDY_SIDECAR_READY_SOCKET: socketPath + \"-ready\",\\012    CODEBUDDY_SIDECAR_READY_TOKEN: token,\\012    CODEBUDDY_SIDECAR_READY_SESSION_ID: sessionId,\\012  });\\012  const bootstrapPayload = {\\012    version:1,\\012    symmetricKey:{keyId:crypto.createHash(\"sha256\").update(key).digest(\"hex\").slice(0,16),keyBase64:key.toString(\"base64\")},\\012    asymmetricUnavailable:\"missing-key\",\\012  };\\012  // Legacy receivers reject the newer key name and vice versa; exactly one may\\012  // be present.\\012  bootstrapPayload[bootstrapField] = protectionMode;\\012  let message = JSON.stringify({version:1,sessionId,token,pid:process.pid,bootstrap:bootstrapPayload}) + \"\\n\";\\012  key.fill(0);\\012  let done = false;\\012  let socket;\\012  const finish = success => {\\012    if (done) return;\\012    done = true;\\012    clearTimeout(timer);\\012    socket && socket.destroy();\\012    message = \"\";\\012    credentialReady = success;\\012    if (success) cleanupWhenReady();\\012    if (!success) {\\012      process.stderr.write(\"WorkBuddy credential bootstrap failed\\n\");\\012      process.exit(1);\\012    }\\012  };\\012  const timer = setTimeout(() => finish(false), 4500);\\012  const connect = () => {\\012    if (done) return;\\012    socket = net.createConnection(socketPath);\\012    let reply = \"\";\\012    socket.once(\"connect\", () => socket.end(message, () => { message = \"\"; }));\\012    // Newer CLIs answer with a newline-terminated {ok,policy} frame; legacy\\012    // ones answer with a space-terminated {ok,mode} and close immediately.\\012    const acceptReply = raw => {\\012      const text = String(raw || \"\").trim();\\012      if (!text) return false;\\012      try {\\012        const result = JSON.parse(text);\\012        // The legacy receiver was only validated to acknowledge with ok:true;\\012        // the newer one echoes the policy it applied.\\012        if (result && result.ok === true && (legacyBootstrap || result.policy === protectionMode)) {\\012          finish(true);\\012          return true;\\012        }\\012      } catch {}\\012      return false;\\012    };\\012    socket.on(\"data\", chunk => {\\012      reply += chunk;\\012      if (reply.length > 1024) return finish(false);\\012      if (!reply.includes(\"\\n\")) return;\\012      if (!acceptReply(reply.slice(0, reply.indexOf(\"\\n\")))) finish(false);\\012    });\\012    socket.once(\"end\", () => {\\012      if (!done && (!legacyBootstrap || !acceptReply(reply))) finish(false);\\012    });\\012    socket.once(\"error\", error => {\\012      socket.destroy();\\012      if (error.code === \"ENOENT\" || error.code === \"ECONNREFUSED\") setTimeout(connect, 20);\\012      else finish(false);\\012    });\\012  };\\012  setImmediate(connect);\\012})();\\012\\012}\\012require(process.argv[1]); /Applications/WorkBuddy.app/Contents/Resources/app.asar.unpacked/cli/bin/codebuddy --version"
+    },
+    {
+      "pid": 93760,
+      "role": "helper-other",
+      "cmd": "/usr/bin/login   /usr/bin/login -flpq dragonfly /bin/bash --noprofile --norc -p -c export SHELL=\"$1\"; shift; exec -l -- \"$@\" tavro-tcc-login /bin/zsh /bin/zsh -l"
+    },
+    {
+      "pid": 94238,
+      "role": "helper-other",
+      "cmd": "-/bin/zsh        -/bin/zsh -l"
+    },
+    {
+      "pid": 94371,
+      "role": "helper-other",
+      "cmd": "(codesign)       (codesign)"
+    },
+    {
+      "pid": 94387,
+      "role": "helper-other",
+      "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-provider-exec --cli-input-fd7 1000 3000 one-shot stdin-end-and-sigterm -- /opt/homebrew/bin/codex login status"
+    },
+    {
+      "pid": 94394,
+      "role": "helper-other",
+      "cmd": "node             node /opt/homebrew/bin/codex login status"
+    },
+    {
+      "pid": 94398,
+      "role": "helper-other",
+      "cmd": "/Users/dragonfly /Users/dragonfly/tavro/workspaces/Tavro/rust-batch4-domains234/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-provider-exec --cli-input-fd7 1000 3000 one-shot stdin-end-and-sigterm -- /opt/homebrew/bin/codex login status"
+    },
+    {
+      "pid": 94408,
+      "role": "helper-other",
+      "cmd": "(ps)             (ps)"
+    },
+    {
+      "pid": 94667,
+      "role": "helper-other",
+      "cmd": "<defunct>        <defunct>"
+    },
+    {
+      "pid": 94668,
+      "role": "helper-other",
+      "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-86Xiny/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-plugins.git /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-86Xiny/repository"
+    },
+    {
+      "pid": 94670,
+      "role": "helper-other",
+      "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+    },
+    {
+      "pid": 94669,
+      "role": "helper-other",
+      "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-plugins.git"
+    },
+    {
+      "pid": 94672,
+      "role": "helper-other",
+      "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+    },
+    {
+      "pid": 94671,
+      "role": "helper-other",
+      "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-plugins.git"
+    },
+    {
+      "pid": 94774,
+      "role": "helper-other",
+      "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-86Xiny/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 94668 on DragonFlydeMacBook-Pro.local"
+    },
+    {
+      "pid": 94784,
+      "role": "helper-other",
+      "cmd": "/Library/Develop /Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-KZxjzH/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 94667 on DragonFlydeMacBook-Pro.local"
+    },
+    {
+      "pid": 95114,
+      "role": "helper-other",
+      "cmd": "(codex)          (codex)"
+    }
+  ]
+}

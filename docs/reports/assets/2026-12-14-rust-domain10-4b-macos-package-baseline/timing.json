@@ -1,0 +1,69 @@
+{
+  "runs": [
+    {
+      "i": 1,
+      "root": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-104b-timing-2w3w6C",
+      "milestones": {
+        "appReadyMs": 990.5,
+        "servicesInitializedMs": 1219.6,
+        "windowCreatedMs": 1364.7,
+        "readyToShowMs": 1795.2,
+        "didFinishLoadMs": 1933.6,
+        "hydrationMs": 5349.2,
+        "daemonReadyMs": 5318.3
+      },
+      "exitCode": 0,
+      "quitObserved": true,
+      "remainingAfterQuit": [
+        {
+          "pid": 89242,
+          "kind": "terminal-daemon",
+          "args": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-104b-timing-2w3w6C/userdata/daemon-host/macos/terminal-host-549ee5489d67c5dac396f49cb87178b46014951d/app."
+        }
+      ],
+      "cleanedUp": true
+    },
+    {
+      "i": 2,
+      "root": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-104b-timing-XVmO0d",
+      "milestones": {
+        "appReadyMs": 837.8,
+        "servicesInitializedMs": 1065.8,
+        "windowCreatedMs": 1210.6,
+        "readyToShowMs": 5559.6,
+        "didFinishLoadMs": 5559.8,
+        "hydrationMs": 6002,
+        "daemonReadyMs": 4110.4
+      },
+      "exitCode": 0,
+      "quitObserved": true,
+      "remainingAfterQuit": [],
+      "cleanedUp": true
+    },
+    {
+      "i": 3,
+      "root": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-104b-timing-izLjs4",
+      "milestones": {
+        "appReadyMs": 893.7,
+        "servicesInitializedMs": 1100,
+        "windowCreatedMs": 1217.7,
+        "readyToShowMs": 2424.7,
+        "didFinishLoadMs": 2424.8,
+        "hydrationMs": 4150.5,
+        "daemonReadyMs": 4124.8
+      },
+      "exitCode": 0,
+      "quitObserved": true,
+      "remainingAfterQuit": [],
+      "cleanedUp": true
+    }
+  ],
+  "medians": {
+    "appReadyMs": 893.7,
+    "windowCreatedMs": 1217.7,
+    "readyToShowMs": 2424.7,
+    "didFinishLoadMs": 2424.8,
+    "hydrationMs": 5349.2,
+    "daemonReadyMs": 4124.8
+  }
+}
