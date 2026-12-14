@@ -1,0 +1,26 @@
+Rust native file watcher verification (2026-12-15)
+Worktree: /Users/dragonfly/tavro/workspaces/Tavro/rust-perf-native-watcher
+
+1) cargo clippy --manifest-path native/tavro-rust/Cargo.toml --workspace --all-targets -- -D warnings
+   exit=0 (Finished dev profile, zero warnings)
+
+2) cargo test --manifest-path native/tavro-rust/Cargo.toml --workspace
+   exit=0 (362 passed, 0 failed across all workspace crates)
+
+3) node config/scripts/native-build/build-rust-runtime.mjs
+   exit=0
+   output: native/tavro-rust/.build/darwin-arm64/tavro-rust
+   sha256: 14308eb123219293d605930c28df409c601028b5c696ca2007f39235f0b97328
+   capabilities: 104 implemented, 104 unique, includes workspace.file-watch (previous 103 retained)
+
+4) ./node_modules/.bin/tsc --noEmit -p config/tsconfig.node.json
+   exit=0
+
+5) ./node_modules/.bin/oxfmt --check <6 changed/new TS files>
+   exit=0 (All matched files use the correct format.)
+   ./node_modules/.bin/oxlint <6 changed/new TS files>
+   exit=0
+
+6) run-vitest.mjs on 10 test files (new real-binary regression + existing watcher + domain 5 filesystem/search + plugin content safety)
+   Test Files  10 passed (10)
+   Tests       68 passed (68)
