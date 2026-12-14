@@ -5,10 +5,40 @@ import { cn } from '@/lib/class-names'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { getProviderDisplayName } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import { buildQuotaCardGroups } from '@/components/status-bar/usage/provider-quota-card-groups'
+import {
+  buildQuotaCardGroups,
+  type QuotaCardMetric
+} from '@/components/status-bar/usage/provider-quota-card-groups'
 import type { ProviderQuotaAccountEntry } from '@/components/status-bar/usage/provider-quota-ring-accounts'
 import { resolveQuotaVisualTier } from '@/components/status-bar/usage/quota-visual-spec'
 import { formatResetsInCaption } from '@/components/status-bar/usage/usage-reset-caption'
+
+function buildFlatQuotaMetrics(
+  limits: ProviderRateLimits,
+  t: ReturnType<typeof useTranslate>,
+  maxItems = 3
+): QuotaCardMetric[] {
+  const groups = buildQuotaCardGroups(limits, t)
+  const flattened = groups.flatMap((group) =>
+    group.metrics.map((metric) => ({
+      metric,
+      label: group.title ? `${group.title} · ${metric.label}` : metric.label
+    }))
+  )
+  const labelCounts = new Map<string, number>()
+  for (const item of flattened) {
+    labelCounts.set(item.label, (labelCounts.get(item.label) ?? 0) + 1)
+  }
+  return flattened.slice(0, maxItems).map((item) => {
+    const resolvedLabel =
+      (labelCounts.get(item.label) ?? 0) > 1 && item.metric.rawLabel
+        ? item.metric.rawLabel
+        : item.label
+    return resolvedLabel === item.metric.label
+      ? item.metric
+      : { ...item.metric, label: resolvedLabel }
+  })
+}
 
 function tierBarClass(remainingPercent: number | null): string {
   const tier = resolveQuotaVisualTier(remainingPercent)
@@ -64,8 +94,7 @@ function AccountQuotaBars({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const locale = useIntlLocale()
-  const groups = useMemo(() => buildQuotaCardGroups(rateLimits, t), [rateLimits, t])
-  const metrics = useMemo(() => groups.flatMap((g) => g.metrics).slice(0, 3), [groups])
+  const metrics = useMemo(() => buildFlatQuotaMetrics(rateLimits, t, 3), [rateLimits, t])
   if (metrics.length === 0) {
     return null
   }
