@@ -71,6 +71,9 @@ pub fn parse_knowledge_card(markdown: &str) -> Result<KnowledgeCard> {
         let memory = serde_json::from_str(memory)?;
         values.insert("personalMemory".into(), memory);
     }
+    if let Some(memory) = values.get_mut("personalMemory") {
+        normalize_json_numbers(memory);
+    }
     card_from_value(Value::Object(values))
 }
 
@@ -126,7 +129,7 @@ pub fn render_knowledge_card(card: &KnowledgeCard) -> Result<String> {
     ]);
     if let Some(memory) = &card.personal_memory {
         let mut normalized = Value::Object(memory.clone());
-        normalize_json_negative_zero(&mut normalized);
+        normalize_json_numbers(&mut normalized);
         lines.push(format!(
             "personalMemory: {}",
             serde_json::to_string(&serde_json::to_string(&normalized)?)?
@@ -142,19 +145,28 @@ pub fn render_knowledge_card(card: &KnowledgeCard) -> Result<String> {
     Ok(lines.join("\n"))
 }
 
-fn normalize_json_negative_zero(value: &mut Value) {
+fn normalize_json_numbers(value: &mut Value) {
     match value {
-        Value::Number(number) if number.as_f64() == Some(0.0) && number.as_f64().is_some_and(f64::is_sign_negative) => {
-            *value = Value::Number(0.into());
+        Value::Number(number) => {
+            if let Some(float) = number.as_f64() {
+                if float == 0.0 {
+                    *value = Value::Number(0.into());
+                } else if float.is_finite()
+                    && float.fract() == 0.0
+                    && float.abs() <= (MAX_JS_INTEGER + 1) as f64
+                {
+                    *value = Value::Number((float as i64).into());
+                }
+            }
         }
         Value::Array(items) => {
             for item in items {
-                normalize_json_negative_zero(item);
+                normalize_json_numbers(item);
             }
         }
         Value::Object(map) => {
             for entry in map.values_mut() {
-                normalize_json_negative_zero(entry);
+                normalize_json_numbers(entry);
             }
         }
         _ => {}

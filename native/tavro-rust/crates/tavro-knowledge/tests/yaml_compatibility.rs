@@ -210,3 +210,64 @@ fn special_numbers_huge_integers_negative_zero_and_unicode_boundaries() {
     assert!(parsed.extra.iter().any(|l| l.starts_with("中文扩展:")));
     assert!(parsed.extra.iter().any(|l| l.starts_with("café:")));
 }
+
+#[test]
+fn collection_tags_complex_keys_and_js_number_rounding_boundaries() {
+    // !!set, !!omap, !!pairs (short & full URI, in values, tags, extra, and keys) are explicitly rejected
+    for (label, input) in [
+        ("set-uri", markdown("ok").replace("\n---\n", "\npersonalMemory: !<tag:yaml.org,2002:set> {a: null}\n---\n")),
+        ("omap-uri", markdown("ok").replace("\n---\n", "\npersonalMemory: !<tag:yaml.org,2002:omap> [{a: 1}]\n---\n")),
+        ("pairs-uri", markdown("ok").replace("\n---\n", "\npersonalMemory: !<tag:yaml.org,2002:pairs> [{a: 1}]\n---\n")),
+        ("set-in-tags", markdown("ok").replace("tags: []", "tags: !!set {a: null}")),
+        ("pairs-in-extra", markdown("ok").replace("\n---\n", "\nextraPairs: !!pairs [{k: 1}]\n---\n")),
+        ("set-as-key", markdown("ok").replace("\n---\n", "\n!!set a: 1\n---\n")),
+    ] {
+        assert!(parse_knowledge_card(&input).is_err(), "{label} must be rejected");
+    }
+
+    // Complex object keys (mapping, sequence, bool, null, float) are rejected; tagged scalar keys & explicit string keys work
+    for (label, input) in [
+        ("map-key-top", markdown("ok").replace("\n---\n", "\n? {a: 1}\n: val\n---\n")),
+        ("seq-key-top", markdown("ok").replace("\n---\n", "\n? [1, 2]\n: val\n---\n")),
+        ("map-key-memory", markdown("ok").replace("\n---\n", "\npersonalMemory:\n  ? {a: 1}\n  : val\n---\n")),
+        ("seq-key-memory", markdown("ok").replace("\n---\n", "\npersonalMemory:\n  ? [1, 2]\n  : val\n---\n")),
+        ("null-key-memory", markdown("ok").replace("\n---\n", "\npersonalMemory: {null: 1}\n---\n")),
+        ("oct-dec-dup-key", markdown("ok").replace("\n---\n", "\npersonalMemory: {0o10: 1, 8: 2}\n---\n")),
+        ("hex-dec-dup-key", markdown("ok").replace("\n---\n", "\npersonalMemory: {0x10: 1, 16: 2}\n---\n")),
+    ] {
+        assert!(parse_knowledge_card(&input).is_err(), "{label} must be rejected");
+    }
+
+    let tagged_keys = markdown("ok").replace(
+        "\n---\n",
+        "\npersonalMemory: {!!str 123: \"s\", !!int \"001\": \"i\", !custom 456: \"c\", true: \"b\", 1.5: \"f\"}\n---\n",
+    );
+    let parsed_keys = parse_knowledge_card(&tagged_keys).unwrap();
+    let mem_keys = parsed_keys.personal_memory.as_ref().unwrap();
+    assert_eq!(mem_keys["123"], "s");
+    assert_eq!(mem_keys["1"], "i");
+    assert_eq!(mem_keys["456"], "c");
+    assert_eq!(mem_keys["true"], "b");
+    assert_eq!(mem_keys["1.5"], "f");
+
+    // Integers outside JS Number.MAX_SAFE_INTEGER (including hex/octal/negative) round to IEEE-754 f64 parity
+    let unsafe_ints = markdown("ok").replace(
+        "\n---\n",
+        "\npersonalMemory: {dec: 9007199254740993, neg: -9007199254740993, hex: 0x20000000000001, oct: 0o400000000000000001, pinf: +.inf, ninf: -.Inf, nan: .NaN}\n---\n",
+    );
+    let parsed_nums = parse_knowledge_card(&unsafe_ints).unwrap();
+    let mem_nums = parsed_nums.personal_memory.as_ref().unwrap();
+    assert_eq!(mem_nums["dec"].as_f64().unwrap(), 9_007_199_254_740_992.0);
+    assert_eq!(mem_nums["neg"].as_f64().unwrap(), -9_007_199_254_740_992.0);
+    assert_eq!(mem_nums["hex"].as_f64().unwrap(), 9_007_199_254_740_992.0);
+    assert_eq!(mem_nums["oct"].as_f64().unwrap(), 9_007_199_254_740_992.0);
+    assert!(mem_nums["pinf"].is_null());
+    assert!(mem_nums["ninf"].is_null());
+    assert!(mem_nums["nan"].is_null());
+
+    // Rendered JSON normalizes integral f64 (9007199254740992.0 -> 9007199254740992) just like JS JSON.stringify
+    let rendered = render_knowledge_card(&parsed_nums).unwrap();
+    assert!(rendered.contains("\\\"dec\\\":9007199254740992"));
+    assert!(!rendered.contains("9007199254740992.0"));
+    assert_eq!(parse_knowledge_card(&rendered).unwrap(), parsed_nums);
+}
