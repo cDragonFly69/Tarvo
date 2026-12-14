@@ -1,6 +1,36 @@
+pub mod menu_tray;
+pub mod notification_policy;
 pub mod updater_manifest;
 pub mod updater_policy;
 pub mod window_bounds;
+pub mod windows_metadata;
+
+pub use menu_tray::{
+    AcceleratorConflict, AcceleratorConflictResult, CheckForUpdatesAction,
+    CheckForUpdatesModifiers, MAX_ACCELERATOR_ENTRIES, MAX_TRAY_BADGE_COUNT,
+    MenuAcceleratorEntry, MenuRuleInput, MenuRuleResult, MenuTrayRequest, MenuTrayResponse,
+    TrayStateInput, TrayStateReduction, detect_accelerator_conflicts,
+    evaluate_check_for_updates_modifiers, evaluate_menu_state, handle_menu_tray_request,
+    next_default_on_appearance_value, normalize_accelerator, reduce_tray_state, serve_menu_tray,
+};
+pub use notification_policy::{
+    DEFAULT_NOTIFICATION_COOLDOWN_MS, MAX_QUIET_MINUTES_PER_DAY, MAX_RECENT_NOTIFICATION_KEYS,
+    NotificationCooldownEntry, NotificationDeliveryDecision, NotificationDeliveryEvalInput,
+    NotificationPolicyRequest, NotificationPolicyResponse, NotificationPolicySettings,
+    QuietHoursWindow, compute_desktop_away, evaluate_notification_delivery,
+    handle_notification_policy_request, is_agent_needs_input_alert, is_notification_source_enabled,
+    is_urgent_needs_you, is_windows_focus_assist_profile_active, is_within_quiet_hours,
+    parse_macos_focus_assertions, reserve_notification_cooldown, serve_notification_policy,
+};
+pub use windows_metadata::{
+    CommandLineHealthRow, CommandLineRecoveryHealth, DpapiBlobMetadata, DpapiLocalStateKeyResult,
+    DpapiUnprotectClassification, MAX_WINDOWS_PROCESS_ROWS, WindowsMetadataRequest,
+    WindowsMetadataResponse, WindowsProcessIdentityRow, WindowsProcessRow,
+    classify_dpapi_unprotect_result, evaluate_command_line_recovery_health,
+    handle_windows_metadata_request, inspect_dpapi_blob_header,
+    parse_chromium_local_state_dpapi_key, parse_windows_cim_process_rows, project_identity_rows,
+    resolve_system32_exe_path, serve_windows_metadata,
+};
 
 pub use updater_manifest::{
     ManifestFileEntry, ParsedUpdateManifest, UpdateCheckAction, UpdaterPolicyRequest,

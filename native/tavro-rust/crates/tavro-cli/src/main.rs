@@ -124,6 +124,12 @@ enum Command {
     DesktopWindowBounds,
     /// Evaluate updater release policy, semver comparison, manifest parsing, and SHA-512 verification over NDJSON stdio.
     DesktopUpdaterPolicy,
+    /// Evaluate desktop menu rules, accelerator conflicts, and tray badge/attention state over NDJSON stdio.
+    DesktopMenuTray,
+    /// Evaluate notification delivery, cooldown, quiet hours, focus suppression, and needs_you fast-path over NDJSON stdio.
+    DesktopNotificationPolicy,
+    /// Parse Windows process identity/CIM rows, command-line recovery health, System32 paths, and DPAPI metadata over NDJSON stdio.
+    DesktopWindowsMetadata,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -310,6 +316,11 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "desktop.window-bounds",
                 "desktop.updater-policy",
                 "desktop.updater-manifest",
+                "desktop.menu-rules",
+                "desktop.tray-state",
+                "desktop.notification-policy",
+                "desktop.windows-metadata",
+                "desktop.dpapi-metadata",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -577,6 +588,24 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::DesktopUpdaterPolicy => {
             return Ok(tavro_desktop::serve_updater_policy(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopMenuTray => {
+            return Ok(tavro_desktop::serve_menu_tray(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopNotificationPolicy => {
+            return Ok(tavro_desktop::serve_notification_policy(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopWindowsMetadata => {
+            return Ok(tavro_desktop::serve_windows_metadata(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);

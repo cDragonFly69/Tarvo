@@ -1,6 +1,7 @@
 import { runProcess } from '@tavro/process-host'
 import { windowsPowerShellPath } from '@tavro/process-host/windows-system-binary'
 import type { WindowsProcessRow } from './windows-process-table'
+import { rustParseWindowsCimProcessRows } from './rust-windows-metadata-client'
 
 /** CIM fallback for hosts without a usable native binding, including older relay deployments. Windows 11/1486-process measurement: 1.36s and 4.8MiB, bounded at 3s/8MiB. */
 
@@ -14,53 +15,8 @@ const POWERSHELL_PROCESS_QUERY =
   'Select-Object CommandLine,Name,ParentProcessId,ProcessId | ' +
   'ConvertTo-Json -Compress'
 
-type CimProcessRow = {
-  CommandLine?: unknown
-  Name?: unknown
-  ParentProcessId?: unknown
-  ProcessId?: unknown
-}
-
-function fieldAsString(value: unknown): string {
-  if (typeof value === 'string') {
-    return value
-  }
-  return value === null || value === undefined ? '' : String(value)
-}
-
-function fieldAsNumber(value: unknown): number {
-  if (typeof value === 'number') {
-    return value
-  }
-  return typeof value === 'string' ? Number.parseInt(value, 10) : Number.NaN
-}
-
 export function parseWindowsCimProcessRows(stdout: string): WindowsProcessRow[] | null {
-  const trimmed = stdout.trim()
-  if (!trimmed) {
-    return []
-  }
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(trimmed)
-  } catch {
-    return null
-  }
-  const items = Array.isArray(parsed) ? parsed : [parsed]
-  return items.flatMap((item) => {
-    if (!item || typeof item !== 'object') {
-      return []
-    }
-    const row = item as CimProcessRow
-    const pid = fieldAsNumber(row.ProcessId)
-    const ppid = fieldAsNumber(row.ParentProcessId)
-    if (!Number.isFinite(pid) || !Number.isFinite(ppid)) {
-      return []
-    }
-    const name = fieldAsString(row.Name)
-    // Omit unused working sets to limit an already expensive scan.
-    return [{ pid, ppid, name, command: fieldAsString(row.CommandLine) || name }]
-  })
+  return rustParseWindowsCimProcessRows(stdout)
 }
 
 /** Reject failures: an empty table would falsely prove process trees dead. */

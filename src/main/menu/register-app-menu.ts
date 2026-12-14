@@ -13,6 +13,11 @@ import { createAppMenuQuitItems, type AppMenuQuitHandlers } from './app-menu-qui
 import { createAppMenuReloadAndDevToolsItems } from './app-menu-reload-devtools-items'
 import { labeledAppMenuRole } from './labeled-app-menu-role'
 import { createAppWindowMenu } from './app-menu-window'
+import {
+  rustEvaluateCheckForUpdatesClick,
+  rustEvaluateMenuState,
+  rustNextDefaultOnAppearanceValue
+} from './rust-menu-tray-client'
 
 export type AppearanceMenuState = {
   showTasksButton: boolean
@@ -25,7 +30,7 @@ export type AppearanceMenuState = {
 export type AppearanceMenuKey = keyof AppearanceMenuState
 
 export function getNextDefaultOnAppearanceSettingValue(current: boolean | undefined): boolean {
-  return !(current !== false)
+  return rustNextDefaultOnAppearanceValue(current)
 }
 
 type RegisterAppMenuOptions = AppMenuQuitHandlers & {
@@ -68,16 +73,20 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     getKeybindings
   } = options
 
-  const isMac = process.platform === 'darwin'
+  const menuRules = rustEvaluateMenuState({
+    platform: process.platform,
+    appUpdatesEnabled: TAVRO_APP_UPDATES_ENABLED,
+    publisherServicesEnabled: TAVRO_PUBLISHER_SERVICES_ENABLED,
+    hasQuitHandler: Boolean(options.onQuit),
+    hasQuitAndStopAllSessions: Boolean(options.onQuitAndStopAllSessions)
+  })
+  const isMac = menuRules.isMac
   const appearance = getAppearanceState()
-  const shortcutLabel = (actionId: KeybindingActionId): string => {
-    const bindings = getEffectiveKeybindingsForAction(
-      actionId,
-      process.platform,
-      getKeybindings?.()
+  const shortcutLabel = (actionId: KeybindingActionId): string =>
+    formatKeybindingList(
+      getEffectiveKeybindingsForAction(actionId, process.platform, getKeybindings?.()),
+      process.platform
     )
-    return formatKeybindingList(bindings, process.platform)
-  }
 
   // Share modifier-click release-channel routing across platform-specific update menu locations.
   const checkForUpdatesClick: Electron.MenuItemConstructorOptions['click'] = (
@@ -85,20 +94,16 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     _window,
     event
   ) => {
-    const modifierClick = !event.triggeredByAccelerator
-    const localBuild = isMac && modifierClick && event.altKey === true
-    const includePerfPrerelease =
-      !localBuild && modifierClick && (isMac ? event.metaKey === true : event.ctrlKey === true)
-    const includePrerelease = !localBuild && modifierClick && event.shiftKey === true
+    const action = rustEvaluateCheckForUpdatesClick(process.platform, event)
     onCheckForUpdates({
-      includePrerelease,
-      includePerfPrerelease,
-      ...(localBuild ? { localBuild: true } : {})
+      includePrerelease: action.includePrerelease,
+      includePerfPrerelease: action.includePerfPrerelease,
+      ...(action.localBuild ? { localBuild: true } : {})
     })
   }
 
   const checkForUpdatesItem: Electron.MenuItemConstructorOptions = {
-    visible: TAVRO_APP_UPDATES_ENABLED,
+    visible: menuRules.checkForUpdatesVisible,
     label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
     click: checkForUpdatesClick
   }
@@ -117,19 +122,19 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   }
 
   const featureTourItem: Electron.MenuItemConstructorOptions = {
-    visible: TAVRO_PUBLISHER_SERVICES_ENABLED,
+    visible: menuRules.featureTourVisible,
     label: translateMain('menu.exploreTavro', 'Explore Tavro'),
     click: (_menuItem, window) => onOpenFeatureTour(window)
   }
 
   const setupGuideItem: Electron.MenuItemConstructorOptions = {
-    visible: TAVRO_PUBLISHER_SERVICES_ENABLED,
+    visible: menuRules.setupGuideVisible,
     label: translateMain('menu.gettingStarted', 'Getting Started with Tavro'),
     click: (_menuItem, window) => onOpenSetupGuide(window)
   }
 
   const crashReportItem: Electron.MenuItemConstructorOptions = {
-    visible: TAVRO_PUBLISHER_SERVICES_ENABLED,
+    visible: menuRules.crashReportVisible,
     label: translateMain('menu.reportCrash', 'Report Crash...'),
     click: (_menuItem, window) => onOpenCrashReport(window)
   }
@@ -157,9 +162,8 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   }
 
   // Keep menu hints while non-macOS Ctrl+Z/Ctrl+Y reach focused terminal or DOM controls.
-  const undoRedoOptions: Electron.MenuItemConstructorOptions = isMac
-    ? {}
-    : { registerAccelerator: false }
+  const undoRedoOptions: Electron.MenuItemConstructorOptions =
+    menuRules.registerUndoRedoAccelerators ? {} : { registerAccelerator: false }
   const editMenu: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.edit', 'Edit'),
     submenu: [

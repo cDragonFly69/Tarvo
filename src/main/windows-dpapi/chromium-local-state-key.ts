@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
-
-const DPAPI_KEY_PREFIX = Buffer.from('DPAPI', 'utf-8')
+import { rustParseChromiumLocalStateDpapiKey } from '../windows/rust-windows-metadata-client'
 
 export type ChromiumLocalStateKeyRead =
   | { status: 'ok'; wrappedKey: string }
@@ -12,21 +11,15 @@ export type ChromiumLocalStateKeyRead =
 export async function readChromiumLocalStateDpapiKey(
   localStatePath: string
 ): Promise<ChromiumLocalStateKeyRead> {
-  let encryptedKey: unknown
+  let rawJson: string
   try {
-    encryptedKey = JSON.parse(await readFile(localStatePath, 'utf-8'))?.os_crypt?.encrypted_key
+    rawJson = await readFile(localStatePath, 'utf-8')
   } catch (err) {
     return isDefinitiveAbsence(err) ? { status: 'absent' } : { status: 'unreadable' }
   }
-  if (typeof encryptedKey !== 'string') {
-    return { status: 'absent' }
+  const parsed = rustParseChromiumLocalStateDpapiKey(rawJson)
+  if (parsed.status === 'ok' && parsed.wrappedKey) {
+    return { status: 'ok', wrappedKey: parsed.wrappedKey }
   }
-  const wrapped = Buffer.from(encryptedKey, 'base64')
-  if (
-    wrapped.length <= DPAPI_KEY_PREFIX.length ||
-    !wrapped.subarray(0, DPAPI_KEY_PREFIX.length).equals(DPAPI_KEY_PREFIX)
-  ) {
-    return { status: 'absent' }
-  }
-  return { status: 'ok', wrappedKey: wrapped.subarray(DPAPI_KEY_PREFIX.length).toString('base64') }
+  return parsed.status === 'unreadable' ? { status: 'unreadable' } : { status: 'absent' }
 }

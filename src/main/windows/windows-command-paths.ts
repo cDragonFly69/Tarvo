@@ -1,13 +1,11 @@
-import { delimiter, join, win32 } from 'node:path'
+import { delimiter, join } from 'node:path'
 import { existsSync } from 'node:fs'
+import { rustResolveSystem32ExePath } from './rust-windows-metadata-client'
 
 /** Absolute path because service-launched Electron can omit System32 from PATH.
  * Blank or relative roots would resolve System32 binaries against the cwd. */
 export function getSystem32ExePath(exe: string, env: NodeJS.ProcessEnv = process.env): string {
-  const root = [env.SystemRoot, env.windir]
-    .map((value) => value?.trim())
-    .find((value) => value && /^[a-z]:[\\/]/i.test(value))
-  return win32.join(root ?? 'C:\\Windows', 'System32', exe)
+  return rustResolveSystem32ExePath(exe, env.SystemRoot, env.windir)
 }
 
 export function getRegExePath(env: NodeJS.ProcessEnv = process.env): string {

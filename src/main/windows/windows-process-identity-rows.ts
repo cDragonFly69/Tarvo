@@ -1,4 +1,5 @@
 import type { WindowsProcessIdentityRow, WindowsProcessRow } from './windows-process-table'
+import { rustProjectWindowsIdentityRows } from './rust-windows-metadata-client'
 
 export function toIdentityRow(row: {
   pid: number
@@ -20,7 +21,7 @@ const identityProjections = new WeakMap<readonly WindowsProcessRow[], WindowsPro
 export function projectIdentityRows(rows: WindowsProcessRow[]): WindowsProcessIdentityRow[] {
   let identity = identityProjections.get(rows)
   if (!identity) {
-    identity = rows.map(toIdentityRow)
+    identity = rustProjectWindowsIdentityRows(rows)
     identityProjections.set(rows, identity)
   }
   return identity
