@@ -85,16 +85,6 @@ fn merge(groups: &mut [Group], left: usize, right: usize) -> usize {
             .max(groups[b].record.totals.reasoning_tokens),
     };
 
-    let best_model = if best_model_from_source {
-        groups[b].record.model.clone()
-    } else {
-        groups[a].record.model.clone()
-    };
-    let best_model_quality = if best_model_from_source {
-        groups[b].model_quality
-    } else {
-        groups[a].model_quality
-    };
     let best_timestamp_ms = if best_time_from_source {
         groups[b].record.timestamp_ms
     } else {
@@ -105,33 +95,36 @@ fn merge(groups: &mut [Group], left: usize, right: usize) -> usize {
     } else {
         groups[a].timestamp_quality
     };
-
-    let mut base_record = if first_is_target {
-        groups[a].record.clone()
+    let best_model_quality = if best_model_from_source {
+        groups[b].model_quality
     } else {
-        groups[b].record.clone()
+        groups[a].model_quality
     };
-    base_record.model = best_model;
-    base_record.timestamp_ms = best_timestamp_ms;
-    base_record.totals = totals;
 
-    let first_owner = if first_is_target {
-        groups[a].owner
-    } else {
-        groups[b].owner
-    };
-    let first_file_index = if first_is_target {
-        groups[a].file_index
-    } else {
-        groups[b].file_index
-    };
-    let source_size = groups[b].size;
+    if !first_is_target {
+        let (left_slice, right_slice) = if a < b {
+            let (l, r) = groups.split_at_mut(b);
+            (&mut l[a], &mut r[0])
+        } else {
+            let (l, r) = groups.split_at_mut(a);
+            (&mut r[0], &mut l[b])
+        };
+        std::mem::swap(&mut left_slice.record, &mut right_slice.record);
+        if !best_model_from_source {
+            left_slice.record.model = std::mem::take(&mut right_slice.record.model);
+        }
+        left_slice.owner = right_slice.owner;
+        left_slice.file_index = right_slice.file_index;
+    } else if best_model_from_source {
+        let best_model = std::mem::take(&mut groups[b].record.model);
+        groups[a].record.model = best_model;
+    }
 
-    groups[a].record = base_record;
+    groups[a].record.timestamp_ms = best_timestamp_ms;
+    groups[a].record.totals = totals;
     groups[a].timestamp_quality = best_timestamp_quality;
     groups[a].model_quality = best_model_quality;
-    groups[a].owner = first_owner;
-    groups[a].file_index = first_file_index;
+    let source_size = groups[b].size;
     groups[a].size += source_size;
     groups[b].parent = a;
     a
@@ -156,8 +149,9 @@ pub fn resolve_antigravity_candidates(
         })
         .collect();
 
-    let mut identities: HashMap<String, usize> = HashMap::new();
-    let mut groups: Vec<Group> = Vec::new();
+    let total_candidates: usize = pending.iter().map(|item| item.data.candidates.len()).sum();
+    let mut identities: HashMap<String, usize> = HashMap::with_capacity(total_candidates);
+    let mut groups: Vec<Group> = Vec::with_capacity(total_candidates);
 
     for (file_index, item) in pending.into_iter().enumerate() {
         for candidate in item.data.candidates {

@@ -218,13 +218,21 @@ export async function scanMuseUsageFiles(
             eventOwnerByKey.delete(key)
           }
         }
-        if (
-          !(
-            error instanceof Error &&
-            'code' in error &&
-            (error.code === 'ENOENT' || error.code === 'EACCES' || error.code === 'EPERM')
-          )
-        ) {
+        const errCode = error instanceof Error && 'code' in error ? error.code : null
+        const errSyscall =
+          error instanceof Error && 'syscall' in error && typeof error.syscall === 'string'
+            ? error.syscall
+            : null
+        const errPath =
+          error instanceof Error && 'path' in error && typeof error.path === 'string'
+            ? error.path
+            : null
+        // Never swallow spawn ENOENT/EACCES/EPERM from a missing tavro-rust binary; only skip vanished log files.
+        const isVanishedLogFile =
+          (errCode === 'ENOENT' || errCode === 'EACCES' || errCode === 'EPERM') &&
+          !(errSyscall !== null && errSyscall.startsWith('spawn')) &&
+          (errPath === null || errPath === log.path)
+        if (!isVanishedLogFile) {
           throw error
         }
       }

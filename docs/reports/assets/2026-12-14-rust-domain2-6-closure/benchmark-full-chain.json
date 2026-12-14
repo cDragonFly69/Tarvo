@@ -1,0 +1,2678 @@
+{
+  "generatedAt": "2026-12-14T13:53:29.201Z",
+  "platform": "darwin-arm64",
+  "nodeVersion": "v26.12.1",
+  "cpuModel": "Apple M4 Max",
+  "cpuCores": 14,
+  "loadavgStart": [
+    40.2138671875,
+    36.60791015625,
+    43.6357421875
+  ],
+  "loadavgEnd": [
+    43.38623046875,
+    37.82666015625,
+    43.84033203125
+  ],
+  "pairs": 6,
+  "baselineRef": "a5430cad4806a9e501a24a45d9ac86838983745a",
+  "runtimePath": "/Users/dragonfly/tavro/workspaces/Tavro/rust-26-usage-e2e/native/tavro-rust/.build/darwin-arm64/tavro-rust",
+  "runtimeSha256": "2da793c72fbdaddc404df41ff38c4c969e67c965b50a054e4bae7828d9c1df06",
+  "scenarios": {
+    "full-chain-cold-5-providers": {
+      "baseline": {
+        "totalE2eMs": {
+          "samples": 6,
+          "medianMs": 216,
+          "p95Ms": 254.3,
+          "minMs": 174.4,
+          "maxMs": 254.3
+        },
+        "scanMs": {
+          "samples": 6,
+          "medianMs": 212,
+          "p95Ms": 250.1,
+          "minMs": 170.3,
+          "maxMs": 250.1
+        },
+        "providerScanMs": {
+          "claudeUsage": {
+            "samples": 6,
+            "medianMs": 162.2,
+            "p95Ms": 201.5,
+            "minMs": 127.6,
+            "maxMs": 201.5
+          },
+          "codexUsage": {
+            "samples": 6,
+            "medianMs": 193.9,
+            "p95Ms": 250,
+            "minMs": 162.6,
+            "maxMs": 250
+          },
+          "openCodeUsage": {
+            "samples": 6,
+            "medianMs": 93,
+            "p95Ms": 137.6,
+            "minMs": 87.9,
+            "maxMs": 137.6
+          },
+          "museUsage": {
+            "samples": 6,
+            "medianMs": 138.1,
+            "p95Ms": 200,
+            "minMs": 126.3,
+            "maxMs": 200
+          },
+          "antigravityUsage": {
+            "samples": 6,
+            "medianMs": 67,
+            "p95Ms": 226.3,
+            "minMs": 16.7,
+            "maxMs": 226.3
+          }
+        },
+        "ipcSnapshotMs": {
+          "samples": 6,
+          "medianMs": 3.5,
+          "p95Ms": 4,
+          "minMs": 3.4,
+          "maxMs": 4
+        },
+        "uiViewModelMs": {
+          "samples": 6,
+          "medianMs": 0.6,
+          "p95Ms": 0.8,
+          "minMs": 0.6,
+          "maxMs": 0.8
+        },
+        "parentCurrentRssMiB": {
+          "samples": 6,
+          "medianMs": 88.8,
+          "p95Ms": 92.9,
+          "minMs": 87.8,
+          "maxMs": 92.9
+        },
+        "parentPeakRssMiB": {
+          "samples": 6,
+          "medianMs": 122.2,
+          "p95Ms": 126.3,
+          "minMs": 121.1,
+          "maxMs": 126.3
+        },
+        "rustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "minMs": 0,
+          "maxMs": 0
+        },
+        "peakRustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "minMs": 0,
+          "maxMs": 0
+        },
+        "maxPeakLiveChildCount": 0,
+        "combinedTreeRssMiB": {
+          "samples": 6,
+          "medianMs": 88.8,
+          "p95Ms": 92.9,
+          "minMs": 87.8,
+          "maxMs": 92.9
+        },
+        "peakCombinedTreeRssMiB": {
+          "samples": 6,
+          "medianMs": 88.8,
+          "p95Ms": 92.9,
+          "minMs": 87.8,
+          "maxMs": 92.9
+        },
+        "maxOrphanChildCount": 0,
+        "allSnapshotHashesMatch": true,
+        "allUiHashesMatch": true,
+        "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+        "providerSnapshotHashes": {
+          "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+          "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+          "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+          "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+          "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+        },
+        "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+        "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+        "providerCacheHashes": {
+          "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "uiTotals": {
+          "totalTokens": 1304200,
+          "sessions": 150,
+          "costKnown": true,
+          "hasPartialCost": true,
+          "providerCountWithData": 5
+        },
+        "samples": [
+          {
+            "pair": 1,
+            "scanMs": 190.49891700000003,
+            "providerScanMs": {
+              "antigravityUsage": 108.6,
+              "openCodeUsage": 109,
+              "museUsage": 145.5,
+              "claudeUsage": 187.3,
+              "codexUsage": 190.4
+            },
+            "ipcSnapshotMs": 3.7022079999999846,
+            "uiViewModelMs": 0.6082499999999982,
+            "totalE2eMs": 194.80937500000002,
+            "parentCurrentRssBytes": 93284168,
+            "parentPeakRssBytes": 128303104,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 93284168,
+            "peakCombinedTreeRssBytes": 93284168,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 2,
+            "scanMs": 197.57787499999995,
+            "providerScanMs": {
+              "openCodeUsage": 93.5,
+              "antigravityUsage": 162.8,
+              "museUsage": 163.4,
+              "claudeUsage": 164.7,
+              "codexUsage": 197.5
+            },
+            "ipcSnapshotMs": 3.3866250000000377,
+            "uiViewModelMs": 0.6142089999999598,
+            "totalE2eMs": 201.57870899999995,
+            "parentCurrentRssBytes": 92415864,
+            "parentPeakRssBytes": 127352832,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 92415864,
+            "peakCombinedTreeRssBytes": 92415864,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 3,
+            "scanMs": 226.363083,
+            "providerScanMs": {
+              "openCodeUsage": 92.6,
+              "museUsage": 130.6,
+              "claudeUsage": 159.7,
+              "codexUsage": 162.6,
+              "antigravityUsage": 226.3
+            },
+            "ipcSnapshotMs": 3.468667000000039,
+            "uiViewModelMs": 0.6349999999999909,
+            "totalE2eMs": 230.46675000000002,
+            "parentCurrentRssBytes": 97380120,
+            "parentPeakRssBytes": 132399104,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 97380120,
+            "peakCombinedTreeRssBytes": 97380120,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 4,
+            "scanMs": 170.29575,
+            "providerScanMs": {
+              "antigravityUsage": 16.7,
+              "openCodeUsage": 90.8,
+              "museUsage": 126.3,
+              "claudeUsage": 127.6,
+              "codexUsage": 170.2
+            },
+            "ipcSnapshotMs": 3.4871669999999995,
+            "uiViewModelMs": 0.60612500000002,
+            "totalE2eMs": 174.38904200000002,
+            "parentCurrentRssBytes": 93005688,
+            "parentPeakRssBytes": 127926272,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 93005688,
+            "peakCombinedTreeRssBytes": 93005688,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 5,
+            "scanMs": 250.12545899999998,
+            "providerScanMs": {
+              "antigravityUsage": 25.3,
+              "openCodeUsage": 137.6,
+              "museUsage": 200,
+              "claudeUsage": 201.5,
+              "codexUsage": 250
+            },
+            "ipcSnapshotMs": 3.5138330000000337,
+            "uiViewModelMs": 0.6211250000000064,
+            "totalE2eMs": 254.26041700000002,
+            "parentCurrentRssBytes": 92071800,
+            "parentPeakRssBytes": 126992384,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 92071800,
+            "peakCombinedTreeRssBytes": 92071800,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 6,
+            "scanMs": 235.97325000000004,
+            "providerScanMs": {
+              "antigravityUsage": 19,
+              "openCodeUsage": 87.9,
+              "museUsage": 126.9,
+              "claudeUsage": 128.2,
+              "codexUsage": 235.9
+            },
+            "ipcSnapshotMs": 4.034999999999968,
+            "uiViewModelMs": 0.8113329999999905,
+            "totalE2eMs": 240.819583,
+            "parentCurrentRssBytes": 94955624,
+            "parentPeakRssBytes": 129744896,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 94955624,
+            "peakCombinedTreeRssBytes": 94955624,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          }
+        ]
+      },
+      "current": {
+        "totalE2eMs": {
+          "samples": 6,
+          "medianMs": 269.8,
+          "p95Ms": 320.4,
+          "minMs": 254,
+          "maxMs": 320.4
+        },
+        "scanMs": {
+          "samples": 6,
+          "medianMs": 265.7,
+          "p95Ms": 316.4,
+          "minMs": 249.8,
+          "maxMs": 316.4
+        },
+        "providerScanMs": {
+          "claudeUsage": {
+            "samples": 6,
+            "medianMs": 200.3,
+            "p95Ms": 252.9,
+            "minMs": 182,
+            "maxMs": 252.9
+          },
+          "codexUsage": {
+            "samples": 6,
+            "medianMs": 265.7,
+            "p95Ms": 316.3,
+            "minMs": 249.8,
+            "maxMs": 316.3
+          },
+          "openCodeUsage": {
+            "samples": 6,
+            "medianMs": 104.6,
+            "p95Ms": 166.6,
+            "minMs": 97.2,
+            "maxMs": 166.6
+          },
+          "museUsage": {
+            "samples": 6,
+            "medianMs": 199.1,
+            "p95Ms": 251.4,
+            "minMs": 146.7,
+            "maxMs": 251.4
+          },
+          "antigravityUsage": {
+            "samples": 6,
+            "medianMs": 104.6,
+            "p95Ms": 166.7,
+            "minMs": 97.3,
+            "maxMs": 166.7
+          }
+        },
+        "ipcSnapshotMs": {
+          "samples": 6,
+          "medianMs": 3.5,
+          "p95Ms": 4,
+          "minMs": 3.4,
+          "maxMs": 4
+        },
+        "uiViewModelMs": {
+          "samples": 6,
+          "medianMs": 0.6,
+          "p95Ms": 0.6,
+          "minMs": 0.6,
+          "maxMs": 0.6
+        },
+        "parentCurrentRssMiB": {
+          "samples": 6,
+          "medianMs": 90.1,
+          "p95Ms": 91.7,
+          "minMs": 89.2,
+          "maxMs": 91.7
+        },
+        "parentPeakRssMiB": {
+          "samples": 6,
+          "medianMs": 126.4,
+          "p95Ms": 128,
+          "minMs": 125.5,
+          "maxMs": 128
+        },
+        "rustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "minMs": 0,
+          "maxMs": 0
+        },
+        "peakRustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 26.4,
+          "p95Ms": 31.1,
+          "minMs": 8.2,
+          "maxMs": 31.1
+        },
+        "maxPeakLiveChildCount": 6,
+        "combinedTreeRssMiB": {
+          "samples": 6,
+          "medianMs": 90.1,
+          "p95Ms": 91.7,
+          "minMs": 89.2,
+          "maxMs": 91.7
+        },
+        "peakCombinedTreeRssMiB": {
+          "samples": 6,
+          "medianMs": 92.4,
+          "p95Ms": 101.5,
+          "minMs": 89.3,
+          "maxMs": 101.5
+        },
+        "maxOrphanChildCount": 0,
+        "allSnapshotHashesMatch": true,
+        "allUiHashesMatch": true,
+        "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+        "providerSnapshotHashes": {
+          "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+          "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+          "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+          "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+          "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+        },
+        "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+        "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+        "providerCacheHashes": {
+          "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "uiTotals": {
+          "totalTokens": 1304200,
+          "sessions": 150,
+          "costKnown": true,
+          "hasPartialCost": true,
+          "providerCountWithData": 5
+        },
+        "samples": [
+          {
+            "pair": 1,
+            "scanMs": 257.68,
+            "providerScanMs": {
+              "openCodeUsage": 105.7,
+              "antigravityUsage": 105.7,
+              "museUsage": 146.7,
+              "claudeUsage": 182,
+              "codexUsage": 257.6
+            },
+            "ipcSnapshotMs": 3.9549169999999663,
+            "uiViewModelMs": 0.6410420000000272,
+            "totalE2eMs": 262.275959,
+            "parentCurrentRssBytes": 93579032,
+            "parentPeakRssBytes": 131579904,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 31244288,
+            "peakLiveChildCount": 5,
+            "combinedTreeRssBytes": 93579032,
+            "peakCombinedTreeRssBytes": 106455608,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 2,
+            "scanMs": 271.89875,
+            "providerScanMs": {
+              "antigravityUsage": 132.8,
+              "openCodeUsage": 133.2,
+              "museUsage": 202.6,
+              "claudeUsage": 204.1,
+              "codexUsage": 271.8
+            },
+            "ipcSnapshotMs": 3.416665999999964,
+            "uiViewModelMs": 0.6117920000000368,
+            "totalE2eMs": 275.927208,
+            "parentCurrentRssBytes": 96003600,
+            "parentPeakRssBytes": 134168576,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 8552448,
+            "peakLiveChildCount": 6,
+            "combinedTreeRssBytes": 96003600,
+            "peakCombinedTreeRssBytes": 96003600,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 3,
+            "scanMs": 262.26016699999997,
+            "providerScanMs": {
+              "openCodeUsage": 97.5,
+              "antigravityUsage": 97.5,
+              "museUsage": 197.4,
+              "claudeUsage": 198.6,
+              "codexUsage": 262.2
+            },
+            "ipcSnapshotMs": 3.379332999999974,
+            "uiViewModelMs": 0.6386250000000473,
+            "totalE2eMs": 266.278125,
+            "parentCurrentRssBytes": 93677024,
+            "parentPeakRssBytes": 131907584,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 24035328,
+            "peakLiveChildCount": 5,
+            "combinedTreeRssBytes": 93677024,
+            "peakCombinedTreeRssBytes": 93677024,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 4,
+            "scanMs": 249.811917,
+            "providerScanMs": {
+              "openCodeUsage": 97.2,
+              "antigravityUsage": 97.3,
+              "museUsage": 184.5,
+              "claudeUsage": 185.7,
+              "codexUsage": 249.8
+            },
+            "ipcSnapshotMs": 3.577083000000016,
+            "uiViewModelMs": 0.6070419999999785,
+            "totalE2eMs": 253.996042,
+            "parentCurrentRssBytes": 96200448,
+            "parentPeakRssBytes": 134217728,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 31277056,
+            "peakLiveChildCount": 5,
+            "combinedTreeRssBytes": 96200448,
+            "peakCombinedTreeRssBytes": 96200448,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 5,
+            "scanMs": 316.374292,
+            "providerScanMs": {
+              "openCodeUsage": 166.6,
+              "antigravityUsage": 166.7,
+              "museUsage": 251.4,
+              "claudeUsage": 252.9,
+              "codexUsage": 316.3
+            },
+            "ipcSnapshotMs": 3.4120000000000346,
+            "uiViewModelMs": 0.6243749999999864,
+            "totalE2eMs": 320.41066700000005,
+            "parentCurrentRssBytes": 94299784,
+            "parentPeakRssBytes": 132382720,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 32636928,
+            "peakLiveChildCount": 6,
+            "combinedTreeRssBytes": 94299784,
+            "peakCombinedTreeRssBytes": 101129032,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 6,
+            "scanMs": 269.213167,
+            "providerScanMs": {
+              "openCodeUsage": 103.4,
+              "antigravityUsage": 103.5,
+              "museUsage": 200.7,
+              "claudeUsage": 202,
+              "codexUsage": 269.2
+            },
+            "ipcSnapshotMs": 3.5389999999999873,
+            "uiViewModelMs": 0.603458000000046,
+            "totalE2eMs": 273.35562500000003,
+            "parentCurrentRssBytes": 94578384,
+            "parentPeakRssBytes": 132612096,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 16138240,
+            "peakLiveChildCount": 4,
+            "combinedTreeRssBytes": 94578384,
+            "peakCombinedTreeRssBytes": 97625208,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          }
+        ]
+      },
+      "parity": {
+        "snapshotHashesMatch": true,
+        "uiViewModelHashesMatch": true,
+        "sourceCacheHashesMatch": true,
+        "providerSnapshotParity": {
+          "claude": true,
+          "codex": true,
+          "opencode": true,
+          "muse": true,
+          "antigravity": true
+        },
+        "providerCacheParity": {
+          "claude": true,
+          "codex": true,
+          "muse": true,
+          "opencode": true,
+          "antigravity": true
+        },
+        "zeroOrphansAfterStop": true
+      },
+      "deltaPct": {
+        "totalE2eMedianPct": 24.91,
+        "totalE2eP95Pct": 25.99,
+        "scanMedianPct": 25.33,
+        "ipcSnapshotMedianPct": 0,
+        "uiViewModelMedianPct": 0,
+        "combinedTreeRssMedianPct": 1.46,
+        "peakCombinedTreeRssMedianPct": 4.05
+      }
+    },
+    "full-chain-warm-5-providers": {
+      "baseline": {
+        "totalE2eMs": {
+          "samples": 6,
+          "medianMs": 121.8,
+          "p95Ms": 157.6,
+          "minMs": 102,
+          "maxMs": 157.6
+        },
+        "scanMs": {
+          "samples": 6,
+          "medianMs": 121.2,
+          "p95Ms": 155.8,
+          "minMs": 101.5,
+          "maxMs": 155.8
+        },
+        "providerScanMs": {
+          "claudeUsage": {
+            "samples": 6,
+            "medianMs": 91,
+            "p95Ms": 106.9,
+            "minMs": 67.5,
+            "maxMs": 106.9
+          },
+          "codexUsage": {
+            "samples": 6,
+            "medianMs": 121.2,
+            "p95Ms": 155.8,
+            "minMs": 101.5,
+            "maxMs": 155.8
+          },
+          "openCodeUsage": {
+            "samples": 6,
+            "medianMs": 98.7,
+            "p95Ms": 106.9,
+            "minMs": 89.3,
+            "maxMs": 106.9
+          },
+          "museUsage": {
+            "samples": 6,
+            "medianMs": 102.2,
+            "p95Ms": 117.7,
+            "minMs": 92.9,
+            "maxMs": 117.7
+          },
+          "antigravityUsage": {
+            "samples": 6,
+            "medianMs": 18.8,
+            "p95Ms": 22.7,
+            "minMs": 7.2,
+            "maxMs": 22.7
+          }
+        },
+        "ipcSnapshotMs": {
+          "samples": 6,
+          "medianMs": 0.3,
+          "p95Ms": 1,
+          "minMs": 0.2,
+          "maxMs": 1
+        },
+        "uiViewModelMs": {
+          "samples": 6,
+          "medianMs": 0.2,
+          "p95Ms": 0.8,
+          "minMs": 0.2,
+          "maxMs": 0.8
+        },
+        "parentCurrentRssMiB": {
+          "samples": 6,
+          "medianMs": 128.6,
+          "p95Ms": 135.7,
+          "minMs": 121.5,
+          "maxMs": 135.7
+        },
+        "parentPeakRssMiB": {
+          "samples": 6,
+          "medianMs": 159.6,
+          "p95Ms": 166.3,
+          "minMs": 152.8,
+          "maxMs": 166.3
+        },
+        "rustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "minMs": 0,
+          "maxMs": 0
+        },
+        "peakRustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "minMs": 0,
+          "maxMs": 0
+        },
+        "maxPeakLiveChildCount": 0,
+        "combinedTreeRssMiB": {
+          "samples": 6,
+          "medianMs": 128.6,
+          "p95Ms": 135.7,
+          "minMs": 121.5,
+          "maxMs": 135.7
+        },
+        "peakCombinedTreeRssMiB": {
+          "samples": 6,
+          "medianMs": 128.6,
+          "p95Ms": 135.7,
+          "minMs": 121.5,
+          "maxMs": 135.7
+        },
+        "maxOrphanChildCount": 0,
+        "allSnapshotHashesMatch": true,
+        "allUiHashesMatch": true,
+        "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+        "providerSnapshotHashes": {
+          "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+          "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+          "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+          "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+          "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+        },
+        "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+        "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+        "providerCacheHashes": {
+          "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "uiTotals": {
+          "totalTokens": 1304200,
+          "sessions": 150,
+          "costKnown": true,
+          "hasPartialCost": true,
+          "providerCountWithData": 5
+        },
+        "samples": [
+          {
+            "pair": 1,
+            "scanMs": 124.741667,
+            "providerScanMs": {
+              "antigravityUsage": 21.6,
+              "claudeUsage": 92.8,
+              "openCodeUsage": 92.9,
+              "museUsage": 92.9,
+              "codexUsage": 124.7
+            },
+            "ipcSnapshotMs": 0.2429159999999797,
+            "uiViewModelMs": 0.2815840000000094,
+            "totalE2eMs": 125.266167,
+            "parentCurrentRssBytes": 137868752,
+            "parentPeakRssBytes": 170328064,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 137868752,
+            "peakCombinedTreeRssBytes": 137868752,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 2,
+            "scanMs": 128.70066699999995,
+            "providerScanMs": {
+              "antigravityUsage": 7.2,
+              "claudeUsage": 95.9,
+              "openCodeUsage": 96,
+              "museUsage": 96,
+              "codexUsage": 128.7
+            },
+            "ipcSnapshotMs": 0.21187500000002046,
+            "uiViewModelMs": 0.219333000000006,
+            "totalE2eMs": 129.13187499999998,
+            "parentCurrentRssBytes": 142276576,
+            "parentPeakRssBytes": 174391296,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 142276576,
+            "peakCombinedTreeRssBytes": 142276576,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 3,
+            "scanMs": 117.74091700000002,
+            "providerScanMs": {
+              "antigravityUsage": 7.5,
+              "claudeUsage": 89.2,
+              "openCodeUsage": 89.3,
+              "museUsage": 117.7,
+              "codexUsage": 117.7
+            },
+            "ipcSnapshotMs": 0.2929579999999987,
+            "uiViewModelMs": 0.23683299999999008,
+            "totalE2eMs": 118.27070800000001,
+            "parentCurrentRssBytes": 136673104,
+            "parentPeakRssBytes": 169000960,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 136673104,
+            "peakCombinedTreeRssBytes": 136673104,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 4,
+            "scanMs": 155.82279199999994,
+            "providerScanMs": {
+              "antigravityUsage": 22.7,
+              "claudeUsage": 106.9,
+              "openCodeUsage": 106.9,
+              "museUsage": 107.2,
+              "codexUsage": 155.8
+            },
+            "ipcSnapshotMs": 0.9768750000000637,
+            "uiViewModelMs": 0.7748749999999518,
+            "totalE2eMs": 157.57454199999995,
+            "parentCurrentRssBytes": 127349744,
+            "parentPeakRssBytes": 160268288,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 127349744,
+            "peakCombinedTreeRssBytes": 127349744,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 5,
+            "scanMs": 102.919667,
+            "providerScanMs": {
+              "antigravityUsage": 20.7,
+              "claudeUsage": 67.5,
+              "openCodeUsage": 102.9,
+              "museUsage": 102.9,
+              "codexUsage": 102.9
+            },
+            "ipcSnapshotMs": 0.20687499999996817,
+            "uiViewModelMs": 0.22320799999999963,
+            "totalE2eMs": 103.34974999999997,
+            "parentCurrentRssBytes": 131659288,
+            "parentPeakRssBytes": 164052992,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 131659288,
+            "peakCombinedTreeRssBytes": 131659288,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 6,
+            "scanMs": 101.499417,
+            "providerScanMs": {
+              "antigravityUsage": 16.9,
+              "claudeUsage": 71.7,
+              "openCodeUsage": 101.4,
+              "museUsage": 101.4,
+              "codexUsage": 101.5
+            },
+            "ipcSnapshotMs": 0.2607910000000402,
+            "uiViewModelMs": 0.22183399999994435,
+            "totalE2eMs": 101.98204199999998,
+            "parentCurrentRssBytes": 132920256,
+            "parentPeakRssBytes": 165756928,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 132920256,
+            "peakCombinedTreeRssBytes": 132920256,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          }
+        ]
+      },
+      "current": {
+        "totalE2eMs": {
+          "samples": 6,
+          "medianMs": 120.3,
+          "p95Ms": 135,
+          "minMs": 92.3,
+          "maxMs": 135
+        },
+        "scanMs": {
+          "samples": 6,
+          "medianMs": 119.9,
+          "p95Ms": 134.6,
+          "minMs": 91.9,
+          "maxMs": 134.6
+        },
+        "providerScanMs": {
+          "claudeUsage": {
+            "samples": 6,
+            "medianMs": 86.3,
+            "p95Ms": 106.1,
+            "minMs": 61.5,
+            "maxMs": 106.1
+          },
+          "codexUsage": {
+            "samples": 6,
+            "medianMs": 119.9,
+            "p95Ms": 134.6,
+            "minMs": 91.8,
+            "maxMs": 134.6
+          },
+          "openCodeUsage": {
+            "samples": 6,
+            "medianMs": 93.2,
+            "p95Ms": 119.4,
+            "minMs": 84.4,
+            "maxMs": 119.4
+          },
+          "museUsage": {
+            "samples": 6,
+            "medianMs": 107,
+            "p95Ms": 134.5,
+            "minMs": 91.2,
+            "maxMs": 134.5
+          },
+          "antigravityUsage": {
+            "samples": 6,
+            "medianMs": 86.2,
+            "p95Ms": 106,
+            "minMs": 61.4,
+            "maxMs": 106
+          }
+        },
+        "ipcSnapshotMs": {
+          "samples": 6,
+          "medianMs": 0.2,
+          "p95Ms": 0.2,
+          "minMs": 0.2,
+          "maxMs": 0.2
+        },
+        "uiViewModelMs": {
+          "samples": 6,
+          "medianMs": 0.2,
+          "p95Ms": 0.2,
+          "minMs": 0.2,
+          "maxMs": 0.2
+        },
+        "parentCurrentRssMiB": {
+          "samples": 6,
+          "medianMs": 123.7,
+          "p95Ms": 133.4,
+          "minMs": 120.2,
+          "maxMs": 133.4
+        },
+        "parentPeakRssMiB": {
+          "samples": 6,
+          "medianMs": 158.6,
+          "p95Ms": 167.3,
+          "minMs": 156.3,
+          "maxMs": 167.3
+        },
+        "rustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "minMs": 0,
+          "maxMs": 0
+        },
+        "peakRustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "minMs": 0,
+          "maxMs": 0
+        },
+        "maxPeakLiveChildCount": 1,
+        "combinedTreeRssMiB": {
+          "samples": 6,
+          "medianMs": 123.7,
+          "p95Ms": 133.4,
+          "minMs": 120.2,
+          "maxMs": 133.4
+        },
+        "peakCombinedTreeRssMiB": {
+          "samples": 6,
+          "medianMs": 123.7,
+          "p95Ms": 133.4,
+          "minMs": 120.2,
+          "maxMs": 133.4
+        },
+        "maxOrphanChildCount": 0,
+        "allSnapshotHashesMatch": true,
+        "allUiHashesMatch": true,
+        "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+        "providerSnapshotHashes": {
+          "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+          "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+          "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+          "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+          "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+        },
+        "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+        "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+        "providerCacheHashes": {
+          "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "uiTotals": {
+          "totalTokens": 1304200,
+          "sessions": 150,
+          "costKnown": true,
+          "hasPartialCost": true,
+          "providerCountWithData": 5
+        },
+        "samples": [
+          {
+            "pair": 1,
+            "scanMs": 91.85179199999999,
+            "providerScanMs": {
+              "antigravityUsage": 61.4,
+              "claudeUsage": 61.5,
+              "openCodeUsage": 91.8,
+              "museUsage": 91.8,
+              "codexUsage": 91.8
+            },
+            "ipcSnapshotMs": 0.22295800000000554,
+            "uiViewModelMs": 0.21091699999999491,
+            "totalE2eMs": 92.28566699999999,
+            "parentCurrentRssBytes": 126005752,
+            "parentPeakRssBytes": 164036608,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 126005752,
+            "peakCombinedTreeRssBytes": 126005752,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 2,
+            "scanMs": 134.60112500000002,
+            "providerScanMs": {
+              "antigravityUsage": 106,
+              "claudeUsage": 106.1,
+              "openCodeUsage": 107,
+              "museUsage": 134.5,
+              "codexUsage": 134.6
+            },
+            "ipcSnapshotMs": 0.22895900000003166,
+            "uiViewModelMs": 0.2163749999999709,
+            "totalE2eMs": 135.04645900000003,
+            "parentCurrentRssBytes": 128840160,
+            "parentPeakRssBytes": 165003264,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 128840160,
+            "peakCombinedTreeRssBytes": 128840160,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 3,
+            "scanMs": 120.29237499999999,
+            "providerScanMs": {
+              "antigravityUsage": 91.1,
+              "claudeUsage": 91.2,
+              "openCodeUsage": 91.2,
+              "museUsage": 91.2,
+              "codexUsage": 120.3
+            },
+            "ipcSnapshotMs": 0.2412079999999719,
+            "uiViewModelMs": 0.216083000000026,
+            "totalE2eMs": 120.74966599999999,
+            "parentCurrentRssBytes": 139916752,
+            "parentPeakRssBytes": 175374336,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 139916752,
+            "peakCombinedTreeRssBytes": 139916752,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 4,
+            "scanMs": 119.49862499999995,
+            "providerScanMs": {
+              "antigravityUsage": 88,
+              "claudeUsage": 88.1,
+              "openCodeUsage": 119.4,
+              "museUsage": 119.4,
+              "codexUsage": 119.5
+            },
+            "ipcSnapshotMs": 0.2266660000000229,
+            "uiViewModelMs": 0.2078750000000582,
+            "totalE2eMs": 119.93316600000003,
+            "parentCurrentRssBytes": 127939352,
+            "parentPeakRssBytes": 163889152,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 127939352,
+            "peakCombinedTreeRssBytes": 127939352,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 5,
+            "scanMs": 124.502208,
+            "providerScanMs": {
+              "antigravityUsage": 84.3,
+              "claudeUsage": 84.4,
+              "openCodeUsage": 84.4,
+              "museUsage": 124.4,
+              "codexUsage": 124.5
+            },
+            "ipcSnapshotMs": 0.24112500000001091,
+            "uiViewModelMs": 0.21612499999991996,
+            "totalE2eMs": 124.95945799999993,
+            "parentCurrentRssBytes": 135312656,
+            "parentPeakRssBytes": 170934272,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 135312656,
+            "peakCombinedTreeRssBytes": 135312656,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 6,
+            "scanMs": 94.56212499999998,
+            "providerScanMs": {
+              "antigravityUsage": 63.8,
+              "claudeUsage": 63.9,
+              "openCodeUsage": 94.5,
+              "museUsage": 94.5,
+              "codexUsage": 94.6
+            },
+            "ipcSnapshotMs": 0.22587499999997362,
+            "uiViewModelMs": 0.21691600000008293,
+            "totalE2eMs": 95.00491600000004,
+            "parentCurrentRssBytes": 130479328,
+            "parentPeakRssBytes": 167706624,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 130479328,
+            "peakCombinedTreeRssBytes": 130479328,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          }
+        ]
+      },
+      "parity": {
+        "snapshotHashesMatch": true,
+        "uiViewModelHashesMatch": true,
+        "sourceCacheHashesMatch": true,
+        "providerSnapshotParity": {
+          "claude": true,
+          "codex": true,
+          "opencode": true,
+          "muse": true,
+          "antigravity": true
+        },
+        "providerCacheParity": {
+          "claude": true,
+          "codex": true,
+          "muse": true,
+          "opencode": true,
+          "antigravity": true
+        },
+        "zeroOrphansAfterStop": true
+      },
+      "deltaPct": {
+        "totalE2eMedianPct": -1.23,
+        "totalE2eP95Pct": -14.34,
+        "scanMedianPct": -1.07,
+        "ipcSnapshotMedianPct": -33.33,
+        "uiViewModelMedianPct": 0,
+        "combinedTreeRssMedianPct": -3.81,
+        "peakCombinedTreeRssMedianPct": -3.81
+      }
+    },
+    "full-chain-incremental-append": {
+      "baseline": {
+        "totalE2eMs": {
+          "samples": 6,
+          "medianMs": 312.9,
+          "p95Ms": 371.4,
+          "minMs": 211.1,
+          "maxMs": 371.4
+        },
+        "scanMs": {
+          "samples": 6,
+          "medianMs": 311.9,
+          "p95Ms": 370.5,
+          "minMs": 210.2,
+          "maxMs": 370.5
+        },
+        "providerScanMs": {
+          "claudeUsage": {
+            "samples": 6,
+            "medianMs": 211.3,
+            "p95Ms": 231.9,
+            "minMs": 193.2,
+            "maxMs": 231.9
+          },
+          "codexUsage": {
+            "samples": 6,
+            "medianMs": 217.9,
+            "p95Ms": 264,
+            "minMs": 195,
+            "maxMs": 264
+          },
+          "openCodeUsage": {
+            "samples": 6,
+            "medianMs": 181,
+            "p95Ms": 231.5,
+            "minMs": 165.3,
+            "maxMs": 231.5
+          },
+          "museUsage": {
+            "samples": 6,
+            "medianMs": 206.8,
+            "p95Ms": 231.7,
+            "minMs": 182.3,
+            "maxMs": 231.7
+          },
+          "antigravityUsage": {
+            "samples": 6,
+            "medianMs": 311.9,
+            "p95Ms": 370.5,
+            "minMs": 120.1,
+            "maxMs": 370.5
+          }
+        },
+        "ipcSnapshotMs": {
+          "samples": 6,
+          "medianMs": 0.7,
+          "p95Ms": 0.8,
+          "minMs": 0.6,
+          "maxMs": 0.8
+        },
+        "uiViewModelMs": {
+          "samples": 6,
+          "medianMs": 0.2,
+          "p95Ms": 0.2,
+          "minMs": 0.2,
+          "maxMs": 0.2
+        },
+        "parentCurrentRssMiB": {
+          "samples": 6,
+          "medianMs": 138.9,
+          "p95Ms": 145.5,
+          "minMs": 126.6,
+          "maxMs": 145.5
+        },
+        "parentPeakRssMiB": {
+          "samples": 6,
+          "medianMs": 169.6,
+          "p95Ms": 175.8,
+          "minMs": 157.8,
+          "maxMs": 175.8
+        },
+        "rustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "minMs": 0,
+          "maxMs": 0
+        },
+        "peakRustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "minMs": 0,
+          "maxMs": 0
+        },
+        "maxPeakLiveChildCount": 0,
+        "combinedTreeRssMiB": {
+          "samples": 6,
+          "medianMs": 138.9,
+          "p95Ms": 145.5,
+          "minMs": 126.6,
+          "maxMs": 145.5
+        },
+        "peakCombinedTreeRssMiB": {
+          "samples": 6,
+          "medianMs": 138.9,
+          "p95Ms": 145.5,
+          "minMs": 126.6,
+          "maxMs": 145.5
+        },
+        "maxOrphanChildCount": 0,
+        "allSnapshotHashesMatch": true,
+        "allUiHashesMatch": true,
+        "snapshotSha256": "bf9e52719bcccec4e709cc8ab6ae46eaeebe1f0c6d465ff826e116f9461273be",
+        "providerSnapshotHashes": {
+          "claude": "1e60c88a29cb7213745f21c72d5b7cb8c9871b80538b7b83dc4819502f9e091b",
+          "codex": "ed5625bdd57061b87faf3f789abed56860cb33c55f4ffa850d2428492382627b",
+          "opencode": "7b8a7d53f505066fb4f9fdb161ea6a2c782a06214084660075b1cabeff545f87",
+          "muse": "0e17e9f805a442ea00a2d9723d0cb1cbfeb7f6be029a55bc64ae72d9e6ce76a5",
+          "antigravity": "b7d32ca7c60aca58ae4299aeaa8cacb4929c1e5f26745cb5becea2ec179474cd"
+        },
+        "uiViewModelSha256": "7bd41bb4c0cd7f4100f566d2dc1b2f5a4de157e87f21e56fd742d6ad36953b34",
+        "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+        "providerCacheHashes": {
+          "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "uiTotals": {
+          "totalTokens": 1368490,
+          "sessions": 170,
+          "costKnown": true,
+          "hasPartialCost": true,
+          "providerCountWithData": 5
+        },
+        "samples": [
+          {
+            "pair": 1,
+            "scanMs": 322.850416,
+            "providerScanMs": {
+              "openCodeUsage": 188.4,
+              "museUsage": 222.3,
+              "claudeUsage": 222.6,
+              "codexUsage": 222.9,
+              "antigravityUsage": 322.8
+            },
+            "ipcSnapshotMs": 0.665834000000018,
+            "uiViewModelMs": 0.21454099999994014,
+            "totalE2eMs": 323.73079099999995,
+            "parentCurrentRssBytes": 146552968,
+            "parentPeakRssBytes": 178601984,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 146552968,
+            "peakCombinedTreeRssBytes": 146552968,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "bf9e52719bcccec4e709cc8ab6ae46eaeebe1f0c6d465ff826e116f9461273be",
+            "providerSnapshotHashes": {
+              "claude": "1e60c88a29cb7213745f21c72d5b7cb8c9871b80538b7b83dc4819502f9e091b",
+              "codex": "ed5625bdd57061b87faf3f789abed56860cb33c55f4ffa850d2428492382627b",
+              "opencode": "7b8a7d53f505066fb4f9fdb161ea6a2c782a06214084660075b1cabeff545f87",
+              "muse": "0e17e9f805a442ea00a2d9723d0cb1cbfeb7f6be029a55bc64ae72d9e6ce76a5",
+              "antigravity": "b7d32ca7c60aca58ae4299aeaa8cacb4929c1e5f26745cb5becea2ec179474cd"
+            },
+            "uiViewModelSha256": "7bd41bb4c0cd7f4100f566d2dc1b2f5a4de157e87f21e56fd742d6ad36953b34",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1368490,
+              "sessions": 170,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 2,
+            "scanMs": 212.93866700000007,
+            "providerScanMs": {
+              "openCodeUsage": 179.8,
+              "antigravityUsage": 180.8,
+              "museUsage": 212.4,
+              "claudeUsage": 212.6,
+              "codexUsage": 212.9
+            },
+            "ipcSnapshotMs": 0.6869159999999965,
+            "uiViewModelMs": 0.2137920000000122,
+            "totalE2eMs": 213.83937500000008,
+            "parentCurrentRssBytes": 132789568,
+            "parentPeakRssBytes": 165412864,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 132789568,
+            "peakCombinedTreeRssBytes": 132789568,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "bf9e52719bcccec4e709cc8ab6ae46eaeebe1f0c6d465ff826e116f9461273be",
+            "providerSnapshotHashes": {
+              "claude": "1e60c88a29cb7213745f21c72d5b7cb8c9871b80538b7b83dc4819502f9e091b",
+              "codex": "ed5625bdd57061b87faf3f789abed56860cb33c55f4ffa850d2428492382627b",
+              "opencode": "7b8a7d53f505066fb4f9fdb161ea6a2c782a06214084660075b1cabeff545f87",
+              "muse": "0e17e9f805a442ea00a2d9723d0cb1cbfeb7f6be029a55bc64ae72d9e6ce76a5",
+              "antigravity": "b7d32ca7c60aca58ae4299aeaa8cacb4929c1e5f26745cb5becea2ec179474cd"
+            },
+            "uiViewModelSha256": "7bd41bb4c0cd7f4100f566d2dc1b2f5a4de157e87f21e56fd742d6ad36953b34",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1368490,
+              "sessions": 170,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 3,
+            "scanMs": 210.21808399999998,
+            "providerScanMs": {
+              "antigravityUsage": 120.1,
+              "openCodeUsage": 182.2,
+              "museUsage": 182.3,
+              "claudeUsage": 209.9,
+              "codexUsage": 210.2
+            },
+            "ipcSnapshotMs": 0.6383749999999964,
+            "uiViewModelMs": 0.2075000000000955,
+            "totalE2eMs": 211.06395900000007,
+            "parentCurrentRssBytes": 144210128,
+            "parentPeakRssBytes": 176242688,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 144210128,
+            "peakCombinedTreeRssBytes": 144210128,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "bf9e52719bcccec4e709cc8ab6ae46eaeebe1f0c6d465ff826e116f9461273be",
+            "providerSnapshotHashes": {
+              "claude": "1e60c88a29cb7213745f21c72d5b7cb8c9871b80538b7b83dc4819502f9e091b",
+              "codex": "ed5625bdd57061b87faf3f789abed56860cb33c55f4ffa850d2428492382627b",
+              "opencode": "7b8a7d53f505066fb4f9fdb161ea6a2c782a06214084660075b1cabeff545f87",
+              "muse": "0e17e9f805a442ea00a2d9723d0cb1cbfeb7f6be029a55bc64ae72d9e6ce76a5",
+              "antigravity": "b7d32ca7c60aca58ae4299aeaa8cacb4929c1e5f26745cb5becea2ec179474cd"
+            },
+            "uiViewModelSha256": "7bd41bb4c0cd7f4100f566d2dc1b2f5a4de157e87f21e56fd742d6ad36953b34",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1368490,
+              "sessions": 170,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 4,
+            "scanMs": 302.37420800000007,
+            "providerScanMs": {
+              "openCodeUsage": 231.5,
+              "museUsage": 231.7,
+              "claudeUsage": 231.9,
+              "codexUsage": 264,
+              "antigravityUsage": 302.3
+            },
+            "ipcSnapshotMs": 0.8069999999999027,
+            "uiViewModelMs": 0.21975000000009004,
+            "totalE2eMs": 303.40095800000006,
+            "parentCurrentRssBytes": 144701192,
+            "parentPeakRssBytes": 177029120,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 144701192,
+            "peakCombinedTreeRssBytes": 144701192,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "bf9e52719bcccec4e709cc8ab6ae46eaeebe1f0c6d465ff826e116f9461273be",
+            "providerSnapshotHashes": {
+              "claude": "1e60c88a29cb7213745f21c72d5b7cb8c9871b80538b7b83dc4819502f9e091b",
+              "codex": "ed5625bdd57061b87faf3f789abed56860cb33c55f4ffa850d2428492382627b",
+              "opencode": "7b8a7d53f505066fb4f9fdb161ea6a2c782a06214084660075b1cabeff545f87",
+              "muse": "0e17e9f805a442ea00a2d9723d0cb1cbfeb7f6be029a55bc64ae72d9e6ce76a5",
+              "antigravity": "b7d32ca7c60aca58ae4299aeaa8cacb4929c1e5f26745cb5becea2ec179474cd"
+            },
+            "uiViewModelSha256": "7bd41bb4c0cd7f4100f566d2dc1b2f5a4de157e87f21e56fd742d6ad36953b34",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1368490,
+              "sessions": 170,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 5,
+            "scanMs": 321.40170900000004,
+            "providerScanMs": {
+              "openCodeUsage": 172.8,
+              "museUsage": 201.1,
+              "claudeUsage": 201.3,
+              "codexUsage": 232.3,
+              "antigravityUsage": 321.4
+            },
+            "ipcSnapshotMs": 0.7969160000000102,
+            "uiViewModelMs": 0.22937500000000455,
+            "totalE2eMs": 322.42800000000005,
+            "parentCurrentRssBytes": 152517152,
+            "parentPeakRssBytes": 184287232,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 152517152,
+            "peakCombinedTreeRssBytes": 152517152,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "bf9e52719bcccec4e709cc8ab6ae46eaeebe1f0c6d465ff826e116f9461273be",
+            "providerSnapshotHashes": {
+              "claude": "1e60c88a29cb7213745f21c72d5b7cb8c9871b80538b7b83dc4819502f9e091b",
+              "codex": "ed5625bdd57061b87faf3f789abed56860cb33c55f4ffa850d2428492382627b",
+              "opencode": "7b8a7d53f505066fb4f9fdb161ea6a2c782a06214084660075b1cabeff545f87",
+              "muse": "0e17e9f805a442ea00a2d9723d0cb1cbfeb7f6be029a55bc64ae72d9e6ce76a5",
+              "antigravity": "b7d32ca7c60aca58ae4299aeaa8cacb4929c1e5f26745cb5becea2ec179474cd"
+            },
+            "uiViewModelSha256": "7bd41bb4c0cd7f4100f566d2dc1b2f5a4de157e87f21e56fd742d6ad36953b34",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1368490,
+              "sessions": 170,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 6,
+            "scanMs": 370.50083300000006,
+            "providerScanMs": {
+              "openCodeUsage": 165.3,
+              "museUsage": 193.1,
+              "claudeUsage": 193.2,
+              "codexUsage": 195,
+              "antigravityUsage": 370.5
+            },
+            "ipcSnapshotMs": 0.6649999999999636,
+            "uiViewModelMs": 0.20420899999999165,
+            "totalE2eMs": 371.370042,
+            "parentCurrentRssBytes": 151714240,
+            "parentPeakRssBytes": 183566336,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 151714240,
+            "peakCombinedTreeRssBytes": 151714240,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "bf9e52719bcccec4e709cc8ab6ae46eaeebe1f0c6d465ff826e116f9461273be",
+            "providerSnapshotHashes": {
+              "claude": "1e60c88a29cb7213745f21c72d5b7cb8c9871b80538b7b83dc4819502f9e091b",
+              "codex": "ed5625bdd57061b87faf3f789abed56860cb33c55f4ffa850d2428492382627b",
+              "opencode": "7b8a7d53f505066fb4f9fdb161ea6a2c782a06214084660075b1cabeff545f87",
+              "muse": "0e17e9f805a442ea00a2d9723d0cb1cbfeb7f6be029a55bc64ae72d9e6ce76a5",
+              "antigravity": "b7d32ca7c60aca58ae4299aeaa8cacb4929c1e5f26745cb5becea2ec179474cd"
+            },
+            "uiViewModelSha256": "7bd41bb4c0cd7f4100f566d2dc1b2f5a4de157e87f21e56fd742d6ad36953b34",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1368490,
+              "sessions": 170,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          }
+        ]
+      },
+      "current": {
+        "totalE2eMs": {
+          "samples": 6,
+          "medianMs": 197.5,
+          "p95Ms": 246.2,
+          "minMs": 148.5,
+          "maxMs": 246.2
+        },
+        "scanMs": {
+          "samples": 6,
+          "medianMs": 196.6,
+          "p95Ms": 245.1,
+          "minMs": 147.6,
+          "maxMs": 245.1
+        },
+        "providerScanMs": {
+          "claudeUsage": {
+            "samples": 6,
+            "medianMs": 177.8,
+            "p95Ms": 214.8,
+            "minMs": 117.9,
+            "maxMs": 214.8
+          },
+          "codexUsage": {
+            "samples": 6,
+            "medianMs": 196.6,
+            "p95Ms": 245.1,
+            "minMs": 147.5,
+            "maxMs": 245.1
+          },
+          "openCodeUsage": {
+            "samples": 6,
+            "medianMs": 145.5,
+            "p95Ms": 184.7,
+            "minMs": 87.5,
+            "maxMs": 184.7
+          },
+          "museUsage": {
+            "samples": 6,
+            "medianMs": 159.4,
+            "p95Ms": 214.6,
+            "minMs": 118,
+            "maxMs": 214.6
+          },
+          "antigravityUsage": {
+            "samples": 6,
+            "medianMs": 145.5,
+            "p95Ms": 184.8,
+            "minMs": 87.5,
+            "maxMs": 184.8
+          }
+        },
+        "ipcSnapshotMs": {
+          "samples": 6,
+          "medianMs": 0.7,
+          "p95Ms": 0.7,
+          "minMs": 0.7,
+          "maxMs": 0.7
+        },
+        "uiViewModelMs": {
+          "samples": 6,
+          "medianMs": 0.2,
+          "p95Ms": 0.3,
+          "minMs": 0.1,
+          "maxMs": 0.3
+        },
+        "parentCurrentRssMiB": {
+          "samples": 6,
+          "medianMs": 128.5,
+          "p95Ms": 131.5,
+          "minMs": 119.7,
+          "maxMs": 131.5
+        },
+        "parentPeakRssMiB": {
+          "samples": 6,
+          "medianMs": 163.5,
+          "p95Ms": 166.3,
+          "minMs": 155.2,
+          "maxMs": 166.3
+        },
+        "rustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "minMs": 0,
+          "maxMs": 0
+        },
+        "peakRustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 8.7,
+          "p95Ms": 16.4,
+          "minMs": 5.5,
+          "maxMs": 16.4
+        },
+        "maxPeakLiveChildCount": 3,
+        "combinedTreeRssMiB": {
+          "samples": 6,
+          "medianMs": 128.5,
+          "p95Ms": 131.5,
+          "minMs": 119.7,
+          "maxMs": 131.5
+        },
+        "peakCombinedTreeRssMiB": {
+          "samples": 6,
+          "medianMs": 134.8,
+          "p95Ms": 143.9,
+          "minMs": 124.4,
+          "maxMs": 143.9
+        },
+        "maxOrphanChildCount": 0,
+        "allSnapshotHashesMatch": true,
+        "allUiHashesMatch": true,
+        "snapshotSha256": "bf9e52719bcccec4e709cc8ab6ae46eaeebe1f0c6d465ff826e116f9461273be",
+        "providerSnapshotHashes": {
+          "claude": "1e60c88a29cb7213745f21c72d5b7cb8c9871b80538b7b83dc4819502f9e091b",
+          "codex": "ed5625bdd57061b87faf3f789abed56860cb33c55f4ffa850d2428492382627b",
+          "opencode": "7b8a7d53f505066fb4f9fdb161ea6a2c782a06214084660075b1cabeff545f87",
+          "muse": "0e17e9f805a442ea00a2d9723d0cb1cbfeb7f6be029a55bc64ae72d9e6ce76a5",
+          "antigravity": "b7d32ca7c60aca58ae4299aeaa8cacb4929c1e5f26745cb5becea2ec179474cd"
+        },
+        "uiViewModelSha256": "7bd41bb4c0cd7f4100f566d2dc1b2f5a4de157e87f21e56fd742d6ad36953b34",
+        "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+        "providerCacheHashes": {
+          "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "uiTotals": {
+          "totalTokens": 1368490,
+          "sessions": 170,
+          "costKnown": true,
+          "hasPartialCost": true,
+          "providerCountWithData": 5
+        },
+        "samples": [
+          {
+            "pair": 1,
+            "scanMs": 243.97141699999997,
+            "providerScanMs": {
+              "openCodeUsage": 181.4,
+              "antigravityUsage": 181.4,
+              "museUsage": 212.2,
+              "claudeUsage": 212.4,
+              "codexUsage": 244
+            },
+            "ipcSnapshotMs": 0.6640830000000051,
+            "uiViewModelMs": 0.20462500000007822,
+            "totalE2eMs": 244.84012500000006,
+            "parentCurrentRssBytes": 128381312,
+            "parentPeakRssBytes": 165740544,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 5718016,
+            "peakLiveChildCount": 2,
+            "combinedTreeRssBytes": 128381312,
+            "peakCombinedTreeRssBytes": 130478368,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "bf9e52719bcccec4e709cc8ab6ae46eaeebe1f0c6d465ff826e116f9461273be",
+            "providerSnapshotHashes": {
+              "claude": "1e60c88a29cb7213745f21c72d5b7cb8c9871b80538b7b83dc4819502f9e091b",
+              "codex": "ed5625bdd57061b87faf3f789abed56860cb33c55f4ffa850d2428492382627b",
+              "opencode": "7b8a7d53f505066fb4f9fdb161ea6a2c782a06214084660075b1cabeff545f87",
+              "muse": "0e17e9f805a442ea00a2d9723d0cb1cbfeb7f6be029a55bc64ae72d9e6ce76a5",
+              "antigravity": "b7d32ca7c60aca58ae4299aeaa8cacb4929c1e5f26745cb5becea2ec179474cd"
+            },
+            "uiViewModelSha256": "7bd41bb4c0cd7f4100f566d2dc1b2f5a4de157e87f21e56fd742d6ad36953b34",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1368490,
+              "sessions": 170,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 2,
+            "scanMs": 147.551917,
+            "providerScanMs": {
+              "openCodeUsage": 87.5,
+              "antigravityUsage": 87.5,
+              "claudeUsage": 117.9,
+              "museUsage": 118,
+              "codexUsage": 147.5
+            },
+            "ipcSnapshotMs": 0.7031670000000076,
+            "uiViewModelMs": 0.21316600000000108,
+            "totalE2eMs": 148.46825,
+            "parentCurrentRssBytes": 137426600,
+            "parentPeakRssBytes": 174063616,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 17170432,
+            "peakLiveChildCount": 3,
+            "combinedTreeRssBytes": 137426600,
+            "peakCombinedTreeRssBytes": 150844928,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "bf9e52719bcccec4e709cc8ab6ae46eaeebe1f0c6d465ff826e116f9461273be",
+            "providerSnapshotHashes": {
+              "claude": "1e60c88a29cb7213745f21c72d5b7cb8c9871b80538b7b83dc4819502f9e091b",
+              "codex": "ed5625bdd57061b87faf3f789abed56860cb33c55f4ffa850d2428492382627b",
+              "opencode": "7b8a7d53f505066fb4f9fdb161ea6a2c782a06214084660075b1cabeff545f87",
+              "muse": "0e17e9f805a442ea00a2d9723d0cb1cbfeb7f6be029a55bc64ae72d9e6ce76a5",
+              "antigravity": "b7d32ca7c60aca58ae4299aeaa8cacb4929c1e5f26745cb5becea2ec179474cd"
+            },
+            "uiViewModelSha256": "7bd41bb4c0cd7f4100f566d2dc1b2f5a4de157e87f21e56fd742d6ad36953b34",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1368490,
+              "sessions": 170,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 3,
+            "scanMs": 245.1495,
+            "providerScanMs": {
+              "openCodeUsage": 184.7,
+              "antigravityUsage": 184.8,
+              "museUsage": 214.6,
+              "claudeUsage": 214.8,
+              "codexUsage": 245.1
+            },
+            "ipcSnapshotMs": 0.6774169999999913,
+            "uiViewModelMs": 0.34216700000001765,
+            "totalE2eMs": 246.169084,
+            "parentCurrentRssBytes": 134362576,
+            "parentPeakRssBytes": 170950656,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 9945088,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 134362576,
+            "peakCombinedTreeRssBytes": 140604592,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "bf9e52719bcccec4e709cc8ab6ae46eaeebe1f0c6d465ff826e116f9461273be",
+            "providerSnapshotHashes": {
+              "claude": "1e60c88a29cb7213745f21c72d5b7cb8c9871b80538b7b83dc4819502f9e091b",
+              "codex": "ed5625bdd57061b87faf3f789abed56860cb33c55f4ffa850d2428492382627b",
+              "opencode": "7b8a7d53f505066fb4f9fdb161ea6a2c782a06214084660075b1cabeff545f87",
+              "muse": "0e17e9f805a442ea00a2d9723d0cb1cbfeb7f6be029a55bc64ae72d9e6ce76a5",
+              "antigravity": "b7d32ca7c60aca58ae4299aeaa8cacb4929c1e5f26745cb5becea2ec179474cd"
+            },
+            "uiViewModelSha256": "7bd41bb4c0cd7f4100f566d2dc1b2f5a4de157e87f21e56fd742d6ad36953b34",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1368490,
+              "sessions": 170,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 4,
+            "scanMs": 205.12979199999995,
+            "providerScanMs": {
+              "openCodeUsage": 168,
+              "antigravityUsage": 168.1,
+              "museUsage": 168.2,
+              "claudeUsage": 204.8,
+              "codexUsage": 205.1
+            },
+            "ipcSnapshotMs": 0.6891250000001037,
+            "uiViewModelMs": 0.21974999999997635,
+            "totalE2eMs": 206.03866700000003,
+            "parentCurrentRssBytes": 135197872,
+            "parentPeakRssBytes": 171999232,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 8306688,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 135197872,
+            "peakCombinedTreeRssBytes": 143045760,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "bf9e52719bcccec4e709cc8ab6ae46eaeebe1f0c6d465ff826e116f9461273be",
+            "providerSnapshotHashes": {
+              "claude": "1e60c88a29cb7213745f21c72d5b7cb8c9871b80538b7b83dc4819502f9e091b",
+              "codex": "ed5625bdd57061b87faf3f789abed56860cb33c55f4ffa850d2428492382627b",
+              "opencode": "7b8a7d53f505066fb4f9fdb161ea6a2c782a06214084660075b1cabeff545f87",
+              "muse": "0e17e9f805a442ea00a2d9723d0cb1cbfeb7f6be029a55bc64ae72d9e6ce76a5",
+              "antigravity": "b7d32ca7c60aca58ae4299aeaa8cacb4929c1e5f26745cb5becea2ec179474cd"
+            },
+            "uiViewModelSha256": "7bd41bb4c0cd7f4100f566d2dc1b2f5a4de157e87f21e56fd742d6ad36953b34",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1368490,
+              "sessions": 170,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 5,
+            "scanMs": 188.125042,
+            "providerScanMs": {
+              "antigravityUsage": 122.9,
+              "openCodeUsage": 123,
+              "museUsage": 150.6,
+              "claudeUsage": 150.8,
+              "codexUsage": 188.1
+            },
+            "ipcSnapshotMs": 0.692792000000054,
+            "uiViewModelMs": 0.2222079999999096,
+            "totalE2eMs": 189.04004199999997,
+            "parentCurrentRssBytes": 125481440,
+            "parentPeakRssBytes": 162758656,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 15351808,
+            "peakLiveChildCount": 2,
+            "combinedTreeRssBytes": 125481440,
+            "peakCombinedTreeRssBytes": 138424608,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "bf9e52719bcccec4e709cc8ab6ae46eaeebe1f0c6d465ff826e116f9461273be",
+            "providerSnapshotHashes": {
+              "claude": "1e60c88a29cb7213745f21c72d5b7cb8c9871b80538b7b83dc4819502f9e091b",
+              "codex": "ed5625bdd57061b87faf3f789abed56860cb33c55f4ffa850d2428492382627b",
+              "opencode": "7b8a7d53f505066fb4f9fdb161ea6a2c782a06214084660075b1cabeff545f87",
+              "muse": "0e17e9f805a442ea00a2d9723d0cb1cbfeb7f6be029a55bc64ae72d9e6ce76a5",
+              "antigravity": "b7d32ca7c60aca58ae4299aeaa8cacb4929c1e5f26745cb5becea2ec179474cd"
+            },
+            "uiViewModelSha256": "7bd41bb4c0cd7f4100f566d2dc1b2f5a4de157e87f21e56fd742d6ad36953b34",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1368490,
+              "sessions": 170,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 6,
+            "scanMs": 148.78370800000005,
+            "providerScanMs": {
+              "openCodeUsage": 118.9,
+              "antigravityUsage": 118.9,
+              "museUsage": 148.2,
+              "claudeUsage": 148.4,
+              "codexUsage": 148.8
+            },
+            "ipcSnapshotMs": 0.7215419999999995,
+            "uiViewModelMs": 0.1349159999999756,
+            "totalE2eMs": 149.64016600000002,
+            "parentCurrentRssBytes": 137934432,
+            "parentPeakRssBytes": 174424064,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 8290304,
+            "peakLiveChildCount": 2,
+            "combinedTreeRssBytes": 137934432,
+            "peakCombinedTreeRssBytes": 142177288,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "bf9e52719bcccec4e709cc8ab6ae46eaeebe1f0c6d465ff826e116f9461273be",
+            "providerSnapshotHashes": {
+              "claude": "1e60c88a29cb7213745f21c72d5b7cb8c9871b80538b7b83dc4819502f9e091b",
+              "codex": "ed5625bdd57061b87faf3f789abed56860cb33c55f4ffa850d2428492382627b",
+              "opencode": "7b8a7d53f505066fb4f9fdb161ea6a2c782a06214084660075b1cabeff545f87",
+              "muse": "0e17e9f805a442ea00a2d9723d0cb1cbfeb7f6be029a55bc64ae72d9e6ce76a5",
+              "antigravity": "b7d32ca7c60aca58ae4299aeaa8cacb4929c1e5f26745cb5becea2ec179474cd"
+            },
+            "uiViewModelSha256": "7bd41bb4c0cd7f4100f566d2dc1b2f5a4de157e87f21e56fd742d6ad36953b34",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1368490,
+              "sessions": 170,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          }
+        ]
+      },
+      "parity": {
+        "snapshotHashesMatch": true,
+        "uiViewModelHashesMatch": true,
+        "sourceCacheHashesMatch": true,
+        "providerSnapshotParity": {
+          "claude": true,
+          "codex": true,
+          "opencode": true,
+          "muse": true,
+          "antigravity": true
+        },
+        "providerCacheParity": {
+          "claude": true,
+          "codex": true,
+          "muse": true,
+          "opencode": true,
+          "antigravity": true
+        },
+        "zeroOrphansAfterStop": true
+      },
+      "deltaPct": {
+        "totalE2eMedianPct": -36.88,
+        "totalE2eP95Pct": -33.71,
+        "scanMedianPct": -36.97,
+        "ipcSnapshotMedianPct": 0,
+        "uiViewModelMedianPct": 0,
+        "combinedTreeRssMedianPct": -7.49,
+        "peakCombinedTreeRssMedianPct": -2.95
+      }
+    }
+  }
+}
