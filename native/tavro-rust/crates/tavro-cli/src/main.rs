@@ -120,6 +120,10 @@ enum Command {
     RemoteMobileBridge,
     /// Parse WSL UNC paths, drive-mount remapping, and /proc/mounts filtering over bounded JSON lines.
     RemoteWslPath,
+    /// Validate, clamp, and resolve desktop window bounds across displays over NDJSON stdio.
+    DesktopWindowBounds,
+    /// Evaluate updater release policy, semver comparison, manifest parsing, and SHA-512 verification over NDJSON stdio.
+    DesktopUpdaterPolicy,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -303,6 +307,9 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "remote.mobile-pairing",
                 "remote.mobile-relay-protocol",
                 "remote.wsl-paths",
+                "desktop.window-bounds",
+                "desktop.updater-policy",
+                "desktop.updater-manifest",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -561,6 +568,18 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             );
+        }
+        Command::DesktopWindowBounds => {
+            return Ok(tavro_desktop::serve_window_bounds(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopUpdaterPolicy => {
+            return Ok(tavro_desktop::serve_updater_policy(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
         }
         Command::RemoteWslPath => {
             return tavro_remote::serve_remote_wsl_path(

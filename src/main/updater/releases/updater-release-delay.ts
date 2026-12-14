@@ -1,7 +1,7 @@
-import { compareVersions } from './updater-fallback'
 import { updateDelayDaysToMs } from '../../../shared/updater/update-delay'
 import type { DelayedUpdate } from '../../../shared/updater/update-status-types'
 import { AUTO_UPDATE_CHECK_INTERVAL_MS } from '../lifecycle/updater-state'
+import { rustApplyReleaseDelay, rustIsReleaseOldEnough } from '../rust-updater-policy-client'
 
 // Absorbs clock skew between this host and GitHub's feed timestamps.
 const DELAYED_UPDATE_CLEAR_BUFFER_MS = 5 * 60 * 1000
@@ -24,7 +24,7 @@ export type ReleaseDelayResult = {
 
 // Unknown dates fail closed: a delay exists to avoid unvetted releases.
 export function isReleaseOldEnough(entry: DatedReleaseTag, cutoff: number): boolean {
-  return entry.releasedAt !== null && entry.releasedAt <= cutoff
+  return rustIsReleaseOldEnough(entry, cutoff)
 }
 
 export function applyReleaseDelay(
@@ -34,19 +34,13 @@ export function applyReleaseDelay(
   minReleaseAgeMs: number,
   now: number
 ): { eligible: DatedReleaseTag[]; releaseDelay: ReleaseDelayResult } {
-  const cutoff = now - minReleaseAgeMs
-  const isOldEnough = (entry: DatedReleaseTag): boolean => isReleaseOldEnough(entry, cutoff)
-  const held = candidates.find(
-    (entry) => compareVersions(entry.version, currentVersion) > 0 && !isOldEnough(entry)
-  )
+  const result = rustApplyReleaseDelay(candidates, allTags, currentVersion, minReleaseAgeMs, now)
+  const eligibleTagSet = new Set(result.eligibleTags)
   return {
-    eligible: candidates.filter(isOldEnough),
+    eligible: result.eligible,
     releaseDelay: {
-      heldRelease: held ?? null,
-      isTagOldEnough: (tag) => {
-        const entry = allTags.find((candidate) => candidate.tag === tag)
-        return entry !== undefined && isOldEnough(entry)
-      }
+      heldRelease: result.heldRelease,
+      isTagOldEnough: (tag) => eligibleTagSet.has(tag)
     }
   }
 }
