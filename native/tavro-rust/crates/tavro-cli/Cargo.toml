@@ -14,6 +14,7 @@ tavro-workspace = { path = "../tavro-workspace" }
 tavro-runtime = { path = "../tavro-runtime" }
 tavro-tools = { path = "../tavro-tools" }
 tavro-remote = { path = "../tavro-remote" }
+tavro-desktop = { path = "../tavro-desktop" }
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true

@@ -1229,6 +1229,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "tavro-desktop"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "sha2 0.10.9",
+ "tempfile",
+]
+
+[[package]]
 name = "tavro-history"
 version = "0.1.0"
 dependencies = [
@@ -1295,6 +1306,7 @@ dependencies = [
  "rmcp",
  "serde",
  "serde_json",
+ "tavro-desktop",
  "tavro-history",
  "tavro-knowledge",
  "tavro-remote",

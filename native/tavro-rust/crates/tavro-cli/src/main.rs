@@ -120,6 +120,22 @@ enum Command {
     RemoteMobileBridge,
     /// Parse WSL UNC paths, drive-mount remapping, and /proc/mounts filtering over bounded JSON lines.
     RemoteWslPath,
+    /// Validate, clamp, and resolve desktop window bounds across displays over NDJSON stdio.
+    DesktopWindowBounds,
+    /// Evaluate updater release policy, semver comparison, manifest parsing, and SHA-512 verification over NDJSON stdio.
+    DesktopUpdaterPolicy,
+    /// Evaluate desktop menu rules, accelerator conflicts, and tray badge/attention state over NDJSON stdio.
+    DesktopMenuTray,
+    /// Evaluate notification delivery, cooldown, quiet hours, focus suppression, and needs_you fast-path over NDJSON stdio.
+    DesktopNotificationPolicy,
+    /// Parse Windows process identity/CIM rows, command-line recovery health, System32 paths, and DPAPI metadata over NDJSON stdio.
+    DesktopWindowsMetadata,
+    /// Evaluate browser navigation/external-app/popup/permission/cookie/snapshot policies over NDJSON stdio.
+    DesktopBrowserPolicy,
+    /// Evaluate browser password origin matching, CSV import, merge planning, save decision, and vault validation over NDJSON stdio.
+    DesktopPasswordVault,
+    /// Evaluate Code Workbench origin/port/auth/workspace/command/extension manifest policies over NDJSON stdio.
+    DesktopCodeWorkbench,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -303,6 +319,18 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "remote.mobile-pairing",
                 "remote.mobile-relay-protocol",
                 "remote.wsl-paths",
+                "desktop.window-bounds",
+                "desktop.updater-policy",
+                "desktop.updater-manifest",
+                "desktop.menu-rules",
+                "desktop.tray-state",
+                "desktop.notification-policy",
+                "desktop.windows-metadata",
+                "desktop.dpapi-metadata",
+                "desktop.browser-navigation",
+                "desktop.browser-snapshot",
+                "desktop.password-vault",
+                "desktop.code-workbench",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -561,6 +589,54 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             );
+        }
+        Command::DesktopWindowBounds => {
+            return Ok(tavro_desktop::serve_window_bounds(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopUpdaterPolicy => {
+            return Ok(tavro_desktop::serve_updater_policy(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopMenuTray => {
+            return Ok(tavro_desktop::serve_menu_tray(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopNotificationPolicy => {
+            return Ok(tavro_desktop::serve_notification_policy(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopWindowsMetadata => {
+            return Ok(tavro_desktop::serve_windows_metadata(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopBrowserPolicy => {
+            return Ok(tavro_desktop::serve_browser_policy(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopPasswordVault => {
+            return Ok(tavro_desktop::serve_password_vault(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopCodeWorkbench => {
+            return Ok(tavro_desktop::serve_code_workbench(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
         }
         Command::RemoteWslPath => {
             return tavro_remote::serve_remote_wsl_path(

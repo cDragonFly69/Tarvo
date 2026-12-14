@@ -6,6 +6,7 @@ import { deferAppKitSceneMutation } from '../window/desktop-integration/appkit-s
 import { createAppIconImage } from '../window/desktop-integration/app-icon'
 import { translateMain } from '../i18n/main-i18n'
 import { quitAndStopAllSessionsMenuText } from '../menu/app-menu-quit-item'
+import { rustReduceTrayState, type TrayStateReduction } from '../menu/rust-menu-tray-client'
 import { composeTrayAttentionIcon, tintTrayTemplateForAttention } from './tray-attention-icon'
 import { stampTrayDevBadge } from './tray-dev-badge'
 
@@ -43,12 +44,22 @@ let devIndicator: { label: string | null } | null = null
 
 let nativeThemeUpdatedListener: (() => void) | null = null
 
+function currentTrayState(): TrayStateReduction {
+  return rustReduceTrayState({
+    platform: process.platform,
+    isDevInstance: devIndicator !== null,
+    devInstanceLabel: devIndicator?.label ?? null,
+    publisherServicesEnabled: TAVRO_PUBLISHER_SERVICES_ENABLED,
+    hasQuitAndStopAllSessions: Boolean(trayOptions?.onQuitAndStopAllSessions),
+    attentionActive,
+    activityWaitingLabel: translateMain('tray.activityWaiting', 'Tavro - activity waiting'),
+    activityWaitingSuffix: translateMain('tray.activityWaitingSuffix', 'activity waiting')
+  })
+}
+
 // Per-worktree tooltips distinguish concurrent dev instances.
 function baseTooltip(): string {
-  if (!devIndicator) {
-    return 'Tavro'
-  }
-  return devIndicator.label ? `Tavro DEV (${devIndicator.label})` : 'Tavro DEV'
+  return currentTrayState().baseTooltip
 }
 
 // Downscale the app image for Windows' 16px notification-area slot.
@@ -79,11 +90,7 @@ function applyTrayImage(): void {
         }
         attentionImage.setTemplateImage(false)
         tray.setImage(attentionImage)
-        tray.setToolTip(
-          devIndicator
-            ? `${baseTooltip()} - ${translateMain('tray.activityWaitingSuffix', 'activity waiting')}`
-            : translateMain('tray.activityWaiting', 'Tavro - activity waiting')
-        )
+        tray.setToolTip(currentTrayState().tooltip)
         return
       } catch (error) {
         // Native theme/bell callbacks are not guarded; image failures must fall back rather than escape into main.
@@ -199,7 +206,15 @@ function safeMenuAction(action: () => void): () => void {
 
 /** Create at most one Windows/macOS tray; Linux has none. */
 export function createSystemTray(opts: SystemTrayOptions): Tray | null {
-  if (process.platform !== 'win32' && process.platform !== 'darwin') {
+  const initialState = rustReduceTrayState({
+    platform: process.platform,
+    isDevInstance: opts.isDevInstance,
+    devInstanceLabel: opts.devInstanceLabel,
+    publisherServicesEnabled: TAVRO_PUBLISHER_SERVICES_ENABLED,
+    hasQuitAndStopAllSessions: Boolean(opts.onQuitAndStopAllSessions),
+    attentionActive
+  })
+  if (!initialState.traySupported) {
     return null
   }
   if (tray && !tray.isDestroyed()) {

@@ -1,12 +1,14 @@
 import { isDeepStrictEqual } from 'node:util'
 import type { TavroCloudTeamPolicy } from '../../../shared/tavro-profiles/tavro-cloud-team-policy'
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
-import { compareVersions, isPrereleaseVersion, isValidVersion } from './updater-fallback'
+import type { ReleaseChannel } from '../../../shared/updater/release-channel'
 import {
-  getVersionChannel,
-  normalizeTagToVersion,
-  type ReleaseChannel
-} from '../../../shared/updater/release-channel'
+  rustApplyEmergencyUpdateFloor,
+  rustReleaseSelectionPolicy,
+  rustRequiredMinimumVersion,
+  rustRequiresTeamRelease,
+  rustTeamAllowsUpdate
+} from '../rust-updater-policy-client'
 
 export type TeamUpdatePolicy = Pick<
   TavroCloudTeamPolicy,
@@ -58,30 +60,15 @@ export function applyEmergencyUpdateFloor(
   minimum: string | null,
   currentVersion: string
 ): TeamUpdatePolicy | undefined {
-  if (!team?.orgIds.length || !minimum || !isValidVersion(currentVersion)) {
-    return team
-  }
-  const channel = getVersionChannel(minimum)
-  if ((channel !== 'stable' && channel !== 'rc') || compareVersions(currentVersion, minimum) >= 0) {
-    return team
-  }
-  return {
-    orgIds: team.orgIds,
-    updateChannel: channel,
-    updateDelayDays: 0,
-    minimumVersion: minimum,
-    emergency: true
-  }
+  const result = rustApplyEmergencyUpdateFloor(team, minimum, currentVersion)
+  return team && result && isDeepStrictEqual(result, team) ? team : result
 }
 
 export function requiredMinimumVersion(
   policy: TeamUpdatePolicy | undefined,
   currentVersion: string
 ): string | undefined {
-  const minimum = policy?.minimumVersion
-  return minimum && isValidVersion(currentVersion) && compareVersions(currentVersion, minimum) < 0
-    ? minimum
-    : undefined
+  return rustRequiredMinimumVersion(policy, currentVersion)
 }
 
 export function requiresTeamRelease(
@@ -89,10 +76,7 @@ export function requiresTeamRelease(
   currentVersion: string,
   version: string
 ): boolean {
-  const minimum = requiredMinimumVersion(policy, currentVersion)
-  return (minimum || policy?.forceUpdates === true) && compareVersions(version, currentVersion) > 0
-    ? !minimum || compareVersions(version, minimum) >= 0
-    : false
+  return rustRequiresTeamRelease(policy, currentVersion, version)
 }
 
 export function teamAllowsUpdate(
@@ -101,12 +85,7 @@ export function teamAllowsUpdate(
   version: string,
   routineRelease: boolean
 ): boolean {
-  return (
-    !managesUpdates(policy) ||
-    (routineRelease &&
-      sameTeamUpdatePolicy(approval?.policy, policy) &&
-      approval?.tags.some((tag) => normalizeTagToVersion(tag) === version) === true)
-  )
+  return rustTeamAllowsUpdate(policy, approval, version, routineRelease)
 }
 
 export function releaseSelectionPolicy({
@@ -131,39 +110,19 @@ export function releaseSelectionPolicy({
   delayDays: number
   minimumVersion?: string
 } {
-  const isPerfCheck = variant === 'perf' && !managesUpdates(team)
-  const minimumVersion = requiredMinimumVersion(team, version)
-  const forced = team?.forceUpdates === true
-  const usesMemberDelay = forced
-    ? team.forceUsesMemberDelay === true || team.forceUpdateDelayDays === undefined
-    : team?.updateDelayDays === undefined && !isPerfCheck && (!ignoreDelay || !!minimumVersion)
-  let memberDelay = 0
-  if (usesMemberDelay) {
-    try {
-      memberDelay = getUpdateDelayDays?.() ?? 0
-    } catch {
-      // A settings read failure must not block updates entirely.
-    }
+  let memberDelayDays = 0
+  try {
+    memberDelayDays = getUpdateDelayDays?.() ?? 0
+  } catch {
+    // A settings read failure must not block updates entirely.
   }
-  let delayDays = memberDelay
-  if (forced) {
-    const forceDelay = team.forceUpdateDelayDays
-    delayDays = usesMemberDelay
-      ? Math.min(memberDelay, forceDelay ?? memberDelay)
-      : (forceDelay ?? 0)
-  } else if (team?.updateDelayDays !== undefined) {
-    delayDays = Math.min(team.updateDelayDays, 30)
-  }
-  return {
-    isPerfCheck,
-    includePrerelease:
-      team?.updateChannel !== undefined
-        ? team.updateChannel === 'rc'
-        : isPerfCheck ||
-          includePrerelease ||
-          isPrereleaseVersion(version) ||
-          ((forced || minimumVersion !== undefined) && memberChannel === 'rc'),
-    delayDays,
-    ...(minimumVersion ? { minimumVersion } : {})
-  }
+  return rustReleaseSelectionPolicy({
+    team,
+    variant,
+    version,
+    includePrerelease,
+    memberChannel,
+    ignoreDelay,
+    memberDelayDays
+  })
 }

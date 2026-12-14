@@ -1,27 +1,13 @@
 import { request } from 'node:http'
 import type { Cookies } from 'electron'
+import { rustParseCodeAuthCookie } from './rust-code-workbench-client'
 
 const LOGIN_TIMEOUT_MS = 10_000
 
 export type CodeAuthCookie = { name: string; value: string }
 
 export function parseCodeAuthCookie(headers: readonly string[]): CodeAuthCookie {
-  for (const header of headers) {
-    if (!/;\s*httponly(?:;|$)/i.test(header)) {
-      continue
-    }
-    const pair = header.split(';', 1)[0]
-    const at = pair.indexOf('=')
-    if (at <= 0) {
-      continue
-    }
-    const name = pair.slice(0, at)
-    const value = pair.slice(at + 1)
-    if (/^[\w-]+$/.test(name) && value && !/[\r\n\0]/.test(value)) {
-      return { name, value }
-    }
-  }
-  throw new Error('The local Code server did not issue an authenticated session cookie.')
+  return rustParseCodeAuthCookie(headers)
 }
 
 export function loginCodeServer(

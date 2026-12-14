@@ -1,5 +1,8 @@
 import { net } from 'electron'
-import { parse } from 'yaml'
+import {
+  rustGetPlatformManifestName,
+  rustParseUpdateManifest
+} from '../rust-updater-manifest-client'
 
 const RELEASES_DOWNLOAD_BASE = 'https://github.com/cDragonFly69/Tarvo/releases/download'
 export const FETCH_TIMEOUT_MS = 5000
@@ -9,14 +12,7 @@ export function getReleaseDownloadUrl(tag: string): string {
 }
 
 function getPlatformManifestName(): string {
-  if (process.platform === 'darwin') {
-    return 'latest-mac.yml'
-  }
-  if (process.platform === 'linux') {
-    // Match electron-updater getChannelFilePrefix(): non-x64 Linux appends -${arch}.
-    return process.arch === 'x64' ? 'latest-linux.yml' : `latest-linux-${process.arch}.yml`
-  }
-  return 'latest.yml'
+  return rustGetPlatformManifestName(process.platform, process.arch)
 }
 
 function getReleaseManifestUrl(tag: string): string {
@@ -27,28 +23,8 @@ function getReleaseAssetUrl(tag: string, assetName: string): string {
   return `${getReleaseDownloadUrl(tag)}/${encodeURIComponent(assetName)}`
 }
 
-type ManifestAssetEntry = {
-  url?: unknown
-  path?: unknown
-}
-
 function getManifestAssetNames(manifestText: string): string[] {
-  const parsed = parse(manifestText) as {
-    files?: ManifestAssetEntry[]
-    path?: unknown
-  } | null
-
-  const names = new Set<string>()
-  for (const file of Array.isArray(parsed?.files) ? parsed.files : []) {
-    const value = typeof file.url === 'string' ? file.url : file.path
-    if (typeof value === 'string' && value.trim()) {
-      names.add(value.trim())
-    }
-  }
-  if (typeof parsed?.path === 'string' && parsed.path.trim()) {
-    names.add(parsed.path.trim())
-  }
-  return [...names]
+  return rustParseUpdateManifest(manifestText).assetNames
 }
 
 type ReleaseReadiness = 'ready' | 'not-ready' | 'unavailable'
