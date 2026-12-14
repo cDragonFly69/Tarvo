@@ -1,14 +1,13 @@
 import { realpath, realpathSync } from 'node:fs'
 import { promisify } from 'node:util'
-import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
+import { isWslSharePathViaRust } from './rust-remote-wsl-bridge'
 
-const EXTENDED_UNC_PREFIX = /^[\\/]{2}\?[\\/]UNC[\\/]/i
 const EXTENDED_DRIVE_PREFIX = /^[\\/]{2}\?[\\/](?=[A-Za-z]:)/
 const DRIVE_PATH = /^([A-Za-z]):(?:[\\/]|$)/
 
 /** True when a path names a WSL share, including Windows' `\\?\UNC\wsl.localhost\...` spelling. */
 export function isWslSharePath(path: string): boolean {
-  return parseWslUncPath(path.replace(EXTENDED_UNC_PREFIX, '\\\\')) !== null
+  return isWslSharePathViaRust(path)
 }
 
 /** Also true for a drive letter mapped to a distro share (`net use W: \\wsl.localhost\Ubuntu`). */

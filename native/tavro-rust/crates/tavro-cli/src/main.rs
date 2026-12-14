@@ -87,6 +87,12 @@ enum Command {
     RuntimeProbeTree,
     /// Serve bounded PTY scrollback ring buffers and producer-pause flow control over NDJSON stdio.
     RuntimePtyScrollback,
+    /// Parse execution-host IDs and resolve worktree execution-host ownership over bounded JSON lines.
+    RemoteRouting,
+    /// Parse OpenSSH config, alias claims, home/ProgramData paths, and SFTP path guards over bounded JSON lines.
+    RemoteSshConfig,
+    /// Parse WSL UNC paths, drive-mount remapping, and /proc/mounts filtering over bounded JSON lines.
+    RemoteWslPath,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -228,6 +234,9 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "runtime.process-tree-probe",
                 "runtime.pty-scrollback",
                 "runtime.producer-pause",
+                "remote.execution-host-routing",
+                "remote.ssh-config",
+                "remote.wsl-paths",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -397,6 +406,24 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);
+        }
+        Command::RemoteRouting => {
+            return tavro_remote::serve_remote_routing(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
+        }
+        Command::RemoteSshConfig => {
+            return tavro_remote::serve_remote_ssh_config(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
+        }
+        Command::RemoteWslPath => {
+            return tavro_remote::serve_remote_wsl_path(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
         }
         Command::ClaudeRecords {
             fallback_session_id,

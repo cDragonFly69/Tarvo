@@ -4,8 +4,10 @@ import { access, readFile } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
 import { resolveCliCommand } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
 import { resolveCliCommandAsync } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
-
-const WINDOWS_DRIVE_MOUNT_TYPES = new Set(['drvfs', '9p', 'virtiofs'])
+import {
+  parseWindowsDriveMountPointsViaRust,
+  withoutWindowsDriveMountDirsViaRust
+} from './rust-remote-wsl-bridge'
 
 import { TAVROD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/tavrod-server-launch-env'
 
@@ -43,24 +45,8 @@ export function isWslHostTavrodProcess(
   return env[TAVROD_WSL_HOST_ENV] === '1' && isWslGuestProcess(env, platform, interopRegistered)
 }
 
-/** Decode /proc/mounts octal escapes, including whitespace and backslashes. */
-function decodeMountField(field: string): string {
-  return field.replace(/\\([0-7]{3})/g, (_match, octal: string) =>
-    String.fromCharCode(Number.parseInt(octal, 8))
-  )
-}
-
 export function parseWindowsDriveMountPoints(procMounts: string): string[] {
-  const mounts: string[] = []
-  for (const line of procMounts.split('\n')) {
-    const [, mountPoint, type] = line.trim().split(/\s+/)
-    const decoded = mountPoint ? decodeMountField(mountPoint).replace(/\/+$/, '') : ''
-    // Root would match every PATH entry and cannot be a Windows drive mount.
-    if (decoded && type && WINDOWS_DRIVE_MOUNT_TYPES.has(type)) {
-      mounts.push(decoded)
-    }
-  }
-  return mounts
+  return parseWindowsDriveMountPointsViaRust(procMounts)
 }
 
 export function isUnderWindowsDriveMount(dir: string, mounts: readonly string[]): boolean {
@@ -71,10 +57,7 @@ export function withoutWindowsDriveMountDirs(pathValue: string, mounts: readonly
   if (mounts.length === 0) {
     return pathValue
   }
-  return pathValue
-    .split(':')
-    .filter((dir) => !isUnderWindowsDriveMount(dir.replace(/\/+$/, ''), mounts))
-    .join(':')
+  return withoutWindowsDriveMountDirsViaRust(pathValue, mounts)
 }
 
 export function readGuestWindowsDriveMounts(): readonly string[] {

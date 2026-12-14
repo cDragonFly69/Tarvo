@@ -1,51 +1,16 @@
 import { existsSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { normalizeSshConfigAlias } from '../../../shared/remote-runtime/ssh/ssh-config-alias'
 import { expandSshConfigIncludes } from './ssh-config-include-expander'
 import { parseSshConfigAliasClaims, type SshConfigAliasClaims } from './ssh-config-parser'
+import { RustRemoteBridgeError, sshConfigMayClaimAliasViaRust } from './rust-remote-ssh-bridge'
 
 /** False alone proves the alias is unclaimed and permits override; unreadable config, Match blocks, negations and possible matches must return true. */
 export function sshConfigMayClaimAlias(
   alias: string,
   claims: SshConfigAliasClaims | null
 ): boolean {
-  const normalizedAlias = normalizeSshConfigAlias(alias)
-  if (!normalizedAlias || claims === null) {
-    return true
-  }
-  // Unmodeled Match criteria may route this alias; retain uncertainty.
-  if (claims.hasMatchBlock) {
-    return true
-  }
-  return claims.hostPatternGroups.some((patterns) =>
-    // Negated groups may still route other aliases; never call the whole group unclaimed.
-    patterns.some((pattern) => pattern.startsWith('!'))
-      ? true
-      : patterns.some(
-          (pattern) =>
-            !isCatchAllHostPattern(pattern) && matchesHostPattern(pattern, normalizedAlias)
-        )
-  )
-}
-
-/** Bare catch-alls prove no alias-specific claim. */
-function isCatchAllHostPattern(pattern: string): boolean {
-  return pattern.length > 0 && /^\*+$/.test(pattern)
-}
-
-function matchesHostPattern(pattern: string, normalizedAlias: string): boolean {
-  let expression = ''
-  for (const character of normalizeSshConfigAlias(pattern)) {
-    if (character === '*') {
-      expression += '.*'
-    } else if (character === '?') {
-      expression += '.'
-    } else {
-      expression += character.replace(/[.+^${}()|[\]\\]/, '\\$&')
-    }
-  }
-  return new RegExp(`^${expression}$`).test(normalizedAlias)
+  return sshConfigMayClaimAliasViaRust(alias, claims)
 }
 
 // Bound staleness of Includes without re-expanding them for every remote command.
@@ -70,7 +35,10 @@ function loadUserSshConfigAliasClaims(): SshConfigAliasClaims | null {
     const claims = parseSshConfigAliasClaims(expandSshConfigIncludes(configPath))
     cachedClaims = { key, readAt: now, claims }
     return claims
-  } catch {
+  } catch (error) {
+    if (error instanceof RustRemoteBridgeError) {
+      throw error
+    }
     return null
   }
 }
