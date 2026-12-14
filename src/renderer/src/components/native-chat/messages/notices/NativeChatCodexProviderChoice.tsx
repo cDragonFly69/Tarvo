@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { useTranslate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { useNativeChatUsageLimitActions } from '../../usage/NativeChatUsageLimitActions'
 
 export function NativeChatCodexProviderChoice({
