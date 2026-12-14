@@ -28,6 +28,8 @@ export type StructuredAgentSessionRideAlong = {
    *  context again, so it never gets what its start already gave it. */
   claim: (fence: number, turnScope: AgentJournalTurnScope) => Promise<void>
   outgoing: (sent: AgentJournalMessageItem) => AgentJournalMessageItem
+  /** Out-of-band developer context for adapters that keep project context out of user input. */
+  developerInstructions: () => string | undefined
   /** The agent took the turn: the host's context is given, and its row is written. */
   taken: (fence: number) => Promise<void>
 }
@@ -35,7 +37,7 @@ export type StructuredAgentSessionRideAlong = {
 // Synchronous to the pending write: a yield before it lets the loop hand over a settled send again.
 export function structuredAgentSessionRideAlong(
   ctx: Pick<AgentSessionHandoverContext, 'sessionId' | 'journal' | 'turnContext'> &
-    Partial<Pick<AgentSessionHandoverContext, 'record' | 'recordRanOptions'>>,
+    Partial<Pick<AgentSessionHandoverContext, 'adapter' | 'record' | 'recordRanOptions'>>,
   submission: AgentJournalSubmission,
   body: AgentJournalMessageItem
 ): StructuredAgentSessionRideAlong {
@@ -69,6 +71,12 @@ export function structuredAgentSessionRideAlong(
   /** The provider context the plan was read against; its receipt lands only in that one. */
   let context: string | null = null
   let held: string | null | undefined
+  const usesDeveloperChannel = (): boolean => {
+    const record = ctx.record?.()
+    return (
+      ctx.adapter?.supportsTurnDeveloperInstructions?.(ctx.sessionId, record?.provider) ?? false
+    )
+  }
   return {
     claim: async (fence, scope) => {
       const record = ctx.record?.()
@@ -87,7 +95,9 @@ export function structuredAgentSessionRideAlong(
     },
     outgoing: (sent) => {
       // A plan may only vouch for what the launch gave, with nothing to say.
-      const text = plan?.text || null
+      const text = usesDeveloperChannel()
+        ? plan?.text || null
+        : [plan?.text, plan?.developerContext].filter(Boolean).join('\n\n') || null
       const own =
         carried || !text
           ? withRideAlong(sent, [...(text ? [text] : []), ...automationResultsRideAlong(results)])
@@ -99,6 +109,8 @@ export function structuredAgentSessionRideAlong(
         ? withRideAlong(own, [mentions])
         : { ...own, blocks: [{ type: 'text' as const, text: mentions }, ...own.blocks] }
     },
+    developerInstructions: () =>
+      usesDeveloperChannel() ? plan?.developerContext || undefined : undefined,
     taken: async (fence) => {
       const writeReceipt = ctx.recordRanOptions?.instructions
       if (!plan) {

@@ -146,6 +146,8 @@ export type CodexStructuredSessionAdapterDeps = {
 }
 
 export type CodexSession = Pick<CodexBotLaunchOptions, 'readOnly'> & {
+  /** Launch-time developer instructions so per-turn project context appends without clobbering them. */
+  baseDeveloperInstructions?: string
   quotaReserve?: CodexQuotaReserve
   events?: StructuredAgentSessionEventSink
   account?: AgentSessionAccountKind

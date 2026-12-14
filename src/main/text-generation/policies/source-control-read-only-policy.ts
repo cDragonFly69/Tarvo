@@ -71,7 +71,9 @@ function dshPolicy(
   const patch = JSON.stringify([
     { id: 'tools', config: { mode: 'native' } },
     {
-      insert: [{ id: 'tavro-text-read-policy', name: `${TEXT_TASK_DIRECTORY}/text-task-policy.mjs` }]
+      insert: [
+        { id: 'tavro-text-read-policy', name: `${TEXT_TASK_DIRECTORY}/text-task-policy.mjs` }
+      ]
     },
     { id: 'headless-runner', inject: ['headlessStartup', 'tavroTextReadPolicy'] }
   ])
@@ -161,9 +163,16 @@ export function prepareSourceControlReadOnlyPlan(input: {
     ])
     const servers = z.array(z.looseObject({ name: z.string() })).parse(JSON.parse(raw.stdout))
     const entries = servers.map((server) => `${JSON.stringify(server.name)}={enabled=false}`)
+    const hasEphemeral = generationOptionTokens(plan.args).includes('--ephemeral')
     return {
       ...plan,
-      args: [...plan.args, ...codexExclusions, '-c', `mcp_servers={${entries.join(',')}}`]
+      args: [
+        ...plan.args,
+        ...(hasEphemeral ? [] : ['--ephemeral']),
+        ...codexExclusions,
+        '-c',
+        `mcp_servers={${entries.join(',')}}`
+      ]
     }
   }
 }

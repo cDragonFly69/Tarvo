@@ -94,6 +94,8 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
 
   supportsLocation = supportsCodexStructuredLocation
 
+  supportsTurnDeveloperInstructions = (): boolean => true
+
   readCommands: NonNullable<SessionAdapter['readCommands']> = (sessionId) =>
     this.sessions.get(sessionId)?.skillReport?.read()
 

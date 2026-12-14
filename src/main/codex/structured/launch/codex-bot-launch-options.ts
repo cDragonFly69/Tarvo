@@ -6,6 +6,8 @@ export type CodexBotLaunchOptions = {
   developerInstructions?: string
   /** A bot's look-around or tidy-up: the host answers its approvals by this mode. */
   readOnly?: ReadOnlySessionMode
+  /** Run without persisting rollout files to ~/.codex/sessions/ (internal/background runs). */
+  ephemeral?: boolean
   /** Read-only sessions' config: MCP servers, plugins and web search off. */
   threadConfig?: Record<string, unknown>
   /** The bot's linked-skills folder, an extra root Codex rereads as Tavro updates it;

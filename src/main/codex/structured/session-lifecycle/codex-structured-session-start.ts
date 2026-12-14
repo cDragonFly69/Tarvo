@@ -204,6 +204,9 @@ export async function openCodexStructuredSession(
   const catalogAccess = codexAcquireCatalogAccess(deps, launch, sessionId)
   const session: CodexSession = {
     ...(launch.readOnly ? { readOnly: launch.readOnly } : {}),
+    ...(launch.developerInstructions
+      ? { baseDeveloperInstructions: launch.developerInstructions }
+      : {}),
     events: input.events,
     account: start.account,
     authentication: launch.authentication,

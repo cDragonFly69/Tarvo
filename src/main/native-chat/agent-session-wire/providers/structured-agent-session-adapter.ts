@@ -202,6 +202,8 @@ export type StructuredAgentSessionAdapter = AdapterControls & {
   supportsCreate?(location: AgentSessionExecutionLocation, agent: string): boolean
   /** Keep runtime/location support in adapter data for remote enablement. */
   supportsLocation?(location: AgentSessionExecutionLocation): boolean
+  /** True when the provider accepts per-turn developer instructions out of band from user input. */
+  supportsTurnDeveloperInstructions?(sessionId: string, agent?: string): boolean
   /** Spawn once per reservation; use its token/fence because the store rejects mismatched handles. */
   acquire(input: StructuredAgentSessionAcquireInput): Promise<AgentSessionAcquisition>
   /** Reap failed acquisitions; true proves child exit, root-only proof throws AgentSessionAcquisitionRootExitObservedError. */
@@ -212,6 +214,10 @@ export type StructuredAgentSessionAdapter = AdapterControls & {
     sessionId: string
     clientMessageId: string
     body: AgentJournalMessageItem
+    /** Out-of-band developer/system context (e.g. Tavro project context) for adapters supporting it. */
+    developerInstructions?: string
+    /** Reads the latest claimed developer instructions after fresh-turn preparation. */
+    readDeveloperInstructions?: () => string | undefined
     /** Apply immutable submission choices only to this dispatch. */
     executionOptions?: AgentSessionExecutionOptions
     /** Abort only before provider write, preserving the original signal reason so the host knows it was unwritten. */

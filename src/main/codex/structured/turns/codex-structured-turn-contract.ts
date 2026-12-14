@@ -9,6 +9,7 @@ import type { CodexDispatchEchoes } from './codex-structured-dispatch-echo'
 import type { CodexTurnOpenWaits } from './codex-structured-turn-open-wait'
 
 export type CodexTurnHost = {
+  baseDeveloperInstructions?: string
   quotaReserve?: CodexSession['quotaReserve']
   account?: AgentSessionAccountKind
   skillReport?: Pick<CodexSkillReport, 'hasSkillPath'>
@@ -31,6 +32,8 @@ export type CodexTurnHost = {
 export type CodexTurnInput = {
   clientMessageId: string
   body: AgentJournalMessageItem
+  developerInstructions?: string
+  readDeveloperInstructions?: () => string | undefined
   requestedAt?: number
   turnOptions?: Readonly<Record<string, string>>
   executionOptions?: AgentSessionExecutionOptions

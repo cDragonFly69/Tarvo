@@ -25,6 +25,22 @@
   - 后续若将 `project-context` 迁入 Rust 或调整本地 JSON/SQLite 持久层，**必须内置容量上限淘汰（bounded retention）**，禁止无界增长触发硬校验失败。
   - 任何**辅助增强链路**（项目上下文、检索、记忆注入等）发生异常或超时时，必须**降级跳过**，绝不能阻断核心消息发送与回复主链路。
 
+### BUG-018：Codex 后台辅助会话写入 `~/.codex/sessions/` 且 `Tavro project context —` 污染官方 Codex App 侧边栏标题
+
+- **状态**：已修复
+- **分类**：消息投递 / 项目上下文注入通道 / Codex 无痕会话隔离
+- **现象**：在官方 Codex App 侧边栏中出现大量以 `Tavro project context — reference data from this project on this execution host...` 为首句/标题的会话，同时 Bot 内部只读巡检与整理（`look-around` / `reply-only`）等后台辅助调用也会在 `~/.codex/sessions/` 中落盘形成噪音会话。
+- **根因**：
+  1. `withProjectMemory`（`src/main/project-context/project-context-turn.ts`）将 `projectContextPacket()` 生成的 `Tavro project context — ...` 文本直接拼入 `StructuredAgentSessionTurnContextPlan.text`，经 `structuredAgentSessionRideAlong` 注入用户消息 `blocks` 开头，再由 `startCodexTurn` 放入 `turn/start` 的可见 `input` 首段；Codex 将该首段 `user_message` 写入 rollout 并索引为 `thread.preview`（官方 Codex App 侧边栏标题）。
+  2. `codex-structured-launch-resolution.ts` 与 `codex-structured-thread-open.ts` 对 Bot 后台只读会话（`basis.readOnly`: `look-around` / `reply-only`）未启用 Codex 原生无痕参数 `ephemeral: true`；`source-control-read-only-policy.ts` 也未对自定义 Codex 文本生成计划强制兜底 `--ephemeral`。
+- **修复方案**：
+  - **内部/后台 Codex 调用全隔离**：在 `CodexBotLaunchOptions` 与 `openCodexThread` 新增 `ephemeral?: boolean`，对 `basis.readOnly` 后台会话自动启用 `thread/start { ephemeral: true }`（省略 `threadSource: 'user'` 并在无 rollout 重启时安全重建无痕线程）；在 `prepareSourceControlReadOnlyPlan` 对 Codex 文本生成计划强制兜底 `--ephemeral`；新增 `src/main/codex/configuration/homes/codex-ephemeral-home.ts` 提供仅只读复用 `auth.json` 与 `config.toml` 的临时隔离 `CODEX_HOME` 辅助函数，确保内部调用零落盘到 `~/.codex/sessions/`。
+  - **正常用户 Codex 会话保持互通且消除标题污染**：在 `StructuredAgentSessionTurnContextPlan` 新增 `developerContext`，由 `withProjectMemory` 写入项目上下文；在 `StructuredAgentSessionAdapter` 与 `StructuredAgentSessionAdapterRouter` 新增 `supportsTurnDeveloperInstructions`，`CodexStructuredSessionAdapter` 声明支持该能力；`structuredAgentSessionRideAlong` 对支持开发者指令通道的适配器不再将 `developerContext` 拼入可见 `user` 文本，而是经 `dispatch` 透传至 `startCodexTurn`，与 `baseDeveloperInstructions` 合并写入 `collaborationMode.settings.developer_instructions`。其他不支持该通道的适配器保持原有内联回退行为不变。
+- **回归测试**：`src/main/codex/structured/turns/codex-project-context-isolation.test.ts`、`src/main/project-context/project-context-delivery.test.ts`、`src/main/codex/structured/threads/codex-route-thread-open.test.ts`（28/28 通过，并经真实 `codex-cli 0.177.4` `app-server` 实测 `ephemeral: true` 零落盘与正常会话 `thread/list.preview` 仅为真实用户提问）
+- **重构注意事项**：
+  - 凡是**非用户主动发起的 Codex 后台/辅助调用**（巡检、整理、标题生成、摘要、工具探活等），必须启用 `ephemeral: true` / `--ephemeral` 或使用 `createIsolatedCodexHome`，严禁写入用户的 `~/.codex/sessions/`。
+  - 向 Codex 正常用户会话注入 `Tavro project context` 等宿主参考数据时，**严禁拼入 `turn/start.input` 的可见 `user` 文本块**，必须通过 `developerInstructions` / `collaborationMode.settings.developer_instructions` 通道传递，并保留 `baseDeveloperInstructions` 不被覆盖。
+
 ---
 
 ## 二、模型选择器与账号同步（Model Picker & Account Sync）
