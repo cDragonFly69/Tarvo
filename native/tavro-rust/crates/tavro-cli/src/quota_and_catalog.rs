@@ -2,16 +2,22 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::io::{self, BufRead, Write};
 use tavro_usage::{
-    ClaudeUsageWindowInput, CodexRateLimitWindowsSnapshot, ConfiguredDefault,
-    InactiveAccountScheduleInput, ModelCatalogListing, ModelOption, ProviderRefreshInput,
-    RateLimitWindow, classify_codex_rate_limit_windows, configured_catalog_choice,
-    evaluate_inactive_accounts_refresh, is_opencode_go_no_access, is_same_claude_usage_window,
-    is_stale_claude_usage_window, map_backend_rate_limit_reset_credits, map_claude_oauth_usage,
-    map_claude_usage_window, map_codex_backend_usage, map_codex_rpc_rate_limits,
-    map_cursor_current_period_usage, map_cursor_legacy_request_quota, map_cursor_usage_summary,
-    map_kimi_usage_response, merged_agent_model_catalog_models, normalize_and_dedupe_models,
-    parse_antigravity_usage_stdout, parse_minimax_usage_payload, parse_muse_usage_stdout,
-    parse_opencode_go_billing_status, parse_opencode_go_usage_payload, plan_active_window_refresh,
+    AccountFingerprintInput, AntigravityAccountStateInput, CcSwitchNativeAccountInput,
+    ClaudeAccountMetadataInput, ClaudeLoginRef, ClaudeUsageWindowInput,
+    CodexAccountMetadataInput, CodexIdentityFields, CodexRateLimitWindowsSnapshot,
+    ConfiguredDefault, InactiveAccountScheduleInput, ModelCatalogListing, ModelOption,
+    ProviderGroupInput, ProviderRefreshInput, RateLimitWindow, SubscriptionProvidersInput,
+    classify_codex_rate_limit_windows, configured_catalog_choice, evaluate_codex_identity_match,
+    evaluate_inactive_accounts_refresh, find_sensitive_metadata_key, is_opencode_go_no_access,
+    is_same_claude_login, is_same_claude_usage_window, is_stale_claude_usage_window,
+    map_backend_rate_limit_reset_credits, map_claude_oauth_usage, map_claude_usage_window,
+    map_codex_backend_usage, map_codex_rpc_rate_limits, map_cursor_current_period_usage,
+    map_cursor_legacy_request_quota, map_cursor_usage_summary, map_kimi_usage_response,
+    merged_agent_model_catalog_models, normalize_account_fingerprint, normalize_and_dedupe_models,
+    parse_antigravity_usage_stdout, parse_claude_account_metadata, parse_codex_account_metadata,
+    parse_minimax_usage_payload, parse_muse_usage_stdout, parse_opencode_go_billing_status,
+    parse_opencode_go_usage_payload, plan_active_window_refresh, project_antigravity_account_state,
+    project_cc_switch_native_account, project_provider_groups, project_subscription_providers,
     redact_minimax_secret,
 };
 
@@ -129,6 +135,35 @@ enum QuotaCatalogOp {
         force: bool,
         #[serde(rename = "nowMs")]
         now_ms: i64,
+    },
+    NormalizeAccountFingerprint {
+        input: AccountFingerprintInput,
+    },
+    ParseCodexAccountMetadata {
+        input: CodexAccountMetadataInput,
+    },
+    ParseClaudeAccountMetadata {
+        input: ClaudeAccountMetadataInput,
+    },
+    EvaluateCodexIdentityMatch {
+        selected: CodexIdentityFields,
+        runtime: CodexIdentityFields,
+    },
+    IsSameClaudeLogin {
+        left: ClaudeLoginRef,
+        right: ClaudeLoginRef,
+    },
+    ProjectCcSwitchNativeAccount {
+        input: CcSwitchNativeAccountInput,
+    },
+    ProjectSubscriptionProviders {
+        input: SubscriptionProvidersInput,
+    },
+    ProjectProviderGroups {
+        groups: Vec<ProviderGroupInput>,
+    },
+    ProjectAntigravityAccountState {
+        input: AntigravityAccountStateInput,
     },
 }
 
@@ -278,7 +313,52 @@ fn handle_op(op: QuotaCatalogOp) -> Result<Value, String> {
             now_ms,
         ))
         .map_err(|e| e.to_string()),
+        QuotaCatalogOp::NormalizeAccountFingerprint { input } => {
+            serde_json::to_value(normalize_account_fingerprint(&input)).map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::ParseCodexAccountMetadata { input } => {
+            serde_json::to_value(parse_codex_account_metadata(&input)).map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::ParseClaudeAccountMetadata { input } => {
+            serde_json::to_value(parse_claude_account_metadata(&input)).map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::EvaluateCodexIdentityMatch { selected, runtime } => {
+            serde_json::to_value(evaluate_codex_identity_match(&selected, &runtime))
+                .map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::IsSameClaudeLogin { left, right } => {
+            Ok(Value::Bool(is_same_claude_login(&left, &right)))
+        }
+        QuotaCatalogOp::ProjectCcSwitchNativeAccount { input } => {
+            serde_json::to_value(project_cc_switch_native_account(&input))
+                .map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::ProjectSubscriptionProviders { input } => {
+            serde_json::to_value(project_subscription_providers(&input)).map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::ProjectProviderGroups { groups } => {
+            serde_json::to_value(project_provider_groups(&groups)).map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::ProjectAntigravityAccountState { input } => {
+            serde_json::to_value(project_antigravity_account_state(&input))
+                .map_err(|e| e.to_string())
+        }
     }
+}
+
+fn is_account_projection_op(op_name: &str) -> bool {
+    matches!(
+        op_name,
+        "normalizeAccountFingerprint"
+            | "parseCodexAccountMetadata"
+            | "parseClaudeAccountMetadata"
+            | "evaluateCodexIdentityMatch"
+            | "isSameClaudeLogin"
+            | "projectCcSwitchNativeAccount"
+            | "projectSubscriptionProviders"
+            | "projectProviderGroups"
+            | "projectAntigravityAccountState"
+    )
 }
 
 pub fn serve<R: BufRead, W: Write>(mut reader: R, writer: &mut W) -> io::Result<()> {
@@ -294,6 +374,26 @@ pub fn serve<R: BufRead, W: Write>(mut reader: R, writer: &mut W) -> io::Result<
         let trimmed = line.trim_end_matches(['\r', '\n']);
         if trimmed.is_empty() {
             continue;
+        }
+        let raw_value = serde_json::from_str::<Value>(trimmed);
+        if let Ok(ref value) = raw_value {
+            let op_name = value.get("op").and_then(|v| v.as_str()).unwrap_or("");
+            if is_account_projection_op(op_name) && find_sensitive_metadata_key(value).is_some() {
+                let id = value.get("id").and_then(|id| id.as_u64()).unwrap_or(0);
+                let resp: ResponseEnvelope<Value> = ResponseEnvelope {
+                    id,
+                    ok: false,
+                    result: None,
+                    error: Some(
+                        "sensitive credential field rejected in account projection metadata"
+                            .to_string(),
+                    ),
+                };
+                serde_json::to_writer(&mut *writer, &resp)?;
+                writer.write_all(b"\n")?;
+                writer.flush()?;
+                continue;
+            }
         }
         match serde_json::from_str::<RequestEnvelope>(trimmed) {
             Ok(req) => {

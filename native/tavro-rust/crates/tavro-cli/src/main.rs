@@ -208,6 +208,8 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "usage.aggregate.windows",
                 "usage.schedule.refresh",
                 "models.normalize-catalog",
+                "accounts.project.metadata",
+                "accounts.project.providers",
                 "history.pi-active-branch",
                 "history.codex-local-history",
                 "history.hermes-sqlite-history",

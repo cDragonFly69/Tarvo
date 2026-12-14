@@ -1,6 +1,7 @@
 //! Rust port of Tavro's attributed usage rollups (Apache-2.0).
 //! Includes Codex and Muse raw records; filesystem ownership remains with the desktop host.
 
+mod account_projection;
 mod aggregation;
 mod antigravity_dedupe;
 mod antigravity_journal;
@@ -35,6 +36,21 @@ mod quota_response;
 mod raw_record_input;
 mod usage_timestamp;
 
+pub use account_projection::{
+    AccountFingerprint, AccountFingerprintInput, AntigravityAccountStateInput,
+    AntigravityAccountStateProjection, AntigravityCurrentAccountMetaInput,
+    AntigravityProjectedAccountSummary, AntigravityProjectedCurrentAccount,
+    AntigravityStoredAccountMetaInput, CcSwitchManagedAccountRef, CcSwitchNativeAccountInput,
+    CcSwitchNativeAccountProjection, ClaudeAccountMetadata, ClaudeAccountMetadataInput,
+    ClaudeLoginRef, CodexAccountMetadata, CodexAccountMetadataInput, CodexIdentityFields,
+    CodexIdentityMatchResult, CodexSystemDefaultRef, ManagedSubscriptionAccountInput,
+    ProjectedProviderItem, ProviderGroupInput, ProviderGroupProjection,
+    SubscriptionProvidersInput, codex_plan_workspace_label, evaluate_codex_identity_match,
+    find_sensitive_metadata_key, is_same_claude_login, is_sensitive_metadata_key,
+    normalize_account_fingerprint, parse_claude_account_metadata, parse_codex_account_metadata,
+    project_antigravity_account_state, project_cc_switch_native_account, project_provider_groups,
+    project_subscription_providers,
+};
 pub use aggregation::{Aggregation, Projection, aggregate};
 pub use antigravity_dedupe::{PendingAntigravityDatabase, resolve_antigravity_candidates};
 pub use antigravity_journal::{
