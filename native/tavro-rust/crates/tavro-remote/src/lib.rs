@@ -1,6 +1,9 @@
 pub mod execution_host;
+pub mod mobile_e2ee;
+pub mod mobile_pairing_relay;
 pub mod protocol;
 pub mod protocol_bridge;
+pub mod protocol_mobile;
 pub mod protocol_scheduler;
 pub mod ssh_command_wrap;
 pub mod ssh_config;
@@ -27,10 +30,35 @@ pub use execution_host::{
     parse_execution_host_id, parse_routable_execution_host_id, resolve_worktree_execution_host,
     to_runtime_execution_host_id, to_ssh_execution_host_id,
 };
+pub use mobile_e2ee::{
+    DesktopMobileE2EEV2SessionState, E2EEDirection, E2EEPayloadKind,
+    MAX_MOBILE_E2EE_V2_TEXT_FRAME_BASE64_CHARACTERS, MOBILE_E2EE_V2_PROTOCOL,
+    MOBILE_E2EE_V2_TRANSCRIPT_DOMAIN, MobileE2EEAuthFailureDescription, MobileE2EEV2Capabilities,
+    MobileE2EEV2Context, MobileE2EEV2Hello, MobileE2EEV2KeySchedule, MobileE2EEV2Ready,
+    MobileE2EEV2Selection, UnpairedDeviceAuthThrottleState, ValidatedMobileE2EEV2Handshake,
+    classify_e2ee_auth, derive_mobile_e2ee_v2_key_schedule, describe_mobile_e2ee_auth_failure,
+    encode_device_proof_message, encode_mobile_e2ee_v2_transcript, hkdf_sha256, hmac_sha256,
+    is_device_proof_b64, nacl_box_before, nacl_secretbox_open, nacl_secretbox_seal,
+    open_mobile_e2ee_v2_frame, sanitize_device_label, seal_mobile_e2ee_v2_frame,
+    validate_mobile_e2ee_v2_handshake, x25519, x25519_public_key,
+};
+pub use mobile_pairing_relay::{
+    COMPRESSED_FRAME_HEADER_BYTES, COMPRESSED_FRAME_KIND, COMPRESSED_FRAME_MIN_BYTES,
+    MOBILE_E2EE_PROCESS_MAX_BUFFERED_BYTES, MOBILE_E2EE_PROCESS_MAX_QUEUED_BYTES,
+    MOBILE_E2EE_PROCESS_MAX_QUEUED_FRAMES, MOBILE_E2EE_PROCESS_MAX_SOCKET_SOURCES,
+    MobileE2EEOutboundBudgetState, PAIRING_OFFER_VERSION, ParsedCompressedFrameHeader,
+    RELAY_FRAME_DECODER_MAX_RETAINED_BYTES, RELAY_HEADER_LENGTH, RELAY_MAX_MESSAGE_SIZE,
+    RelayDecodedFrame, RelayDecoderFeedResult, RelayFrameDecoderState, RemotePairingEndpointKind,
+    classify_remote_pairing_hostname, encode_compressed_frame_header, encode_pairing_offer,
+    normalize_pairing_base64, parse_host_access_link, parse_pairing_code,
+    read_compressed_frame_header, validate_pairing_offer, validate_relay_moved,
+    validate_relay_phone_hello, verify_remote_pairing_runtime_status,
+};
 pub use protocol::{
     serve_remote_routing, serve_remote_ssh_config, serve_remote_ssh_protocol, serve_remote_wsl_path,
 };
 pub use protocol_bridge::{MAX_BRIDGE_SESSIONS, serve_remote_ssh_bridge};
+pub use protocol_mobile::{MAX_MOBILE_BRIDGE_SESSIONS, serve_remote_mobile_bridge};
 pub use protocol_scheduler::{MAX_SCHEDULER_SESSIONS, serve_remote_ssh_scheduler};
 pub use ssh_daemon_recovery::{
     HostServerStatusEvaluation, HostServerStatusInput, HostServerUpdateOnConnectInput,

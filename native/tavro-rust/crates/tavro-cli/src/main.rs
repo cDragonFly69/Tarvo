@@ -116,6 +116,8 @@ enum Command {
     RemoteSshScheduler,
     /// Persistent NDJSON stdio service for remote files, terminal args, frame codec, and daemon recovery
     RemoteSshBridge,
+    /// Persistent NDJSON stdio service for mobile/web E2EE v2, pairing offers, relay protocol, and outbound budget
+    RemoteMobileBridge,
     /// Parse WSL UNC paths, drive-mount remapping, and /proc/mounts filtering over bounded JSON lines.
     RemoteWslPath,
     /// Merge Claude file totals or aggregate attributed report events.
@@ -295,6 +297,10 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "remote.ssh-terminal-args",
                 "remote.ssh-frame-protocol",
                 "remote.ssh-daemon-recovery",
+                "remote.mobile-e2ee-v2",
+                "remote.mobile-e2ee-auth",
+                "remote.mobile-pairing",
+                "remote.mobile-relay-protocol",
                 "remote.wsl-paths",
                 "knowledge.search",
                 "knowledge.read",
@@ -545,6 +551,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::RemoteSshBridge => {
             return tavro_remote::serve_remote_ssh_bridge(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
+        }
+        Command::RemoteMobileBridge => {
+            return tavro_remote::serve_remote_mobile_bridge(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             );

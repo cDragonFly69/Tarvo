@@ -1,18 +1,14 @@
-import nacl from 'tweetnacl'
-import {
-  encodeMobileE2EEV2Transcript,
-  validateMobileE2EEV2Handshake,
-  type MobileE2EETransport,
-  type MobileE2EEV2Hello,
-  type MobileE2EEV2Ready
+import { randomBytes as nodeRandomBytes } from 'node:crypto'
+import type {
+  MobileE2EETransport,
+  MobileE2EEV2Ready
 } from '../../../../../shared/remote-runtime/e2ee/mobile-e2ee-v2-contract'
-import {
-  openMobileE2EEV2Frame,
-  sealMobileE2EEV2Frame
-} from '../../../../../shared/remote-runtime/e2ee/mobile-e2ee-v2-framing'
-import { deriveSharedKey } from '../../../../../shared/remote-runtime/e2ee/node/e2ee-crypto'
-import { deriveMobileE2EEV2KeySchedule } from '../../../../../shared/remote-runtime/e2ee/node/mobile-e2ee-v2-node-key-schedule'
 import { REMOTE_RUNTIME_MAX_OUTBOUND_JSON_BYTES } from '../../../../../shared/remote-runtime/remote-runtime-memory-limits'
+import {
+  createMobileE2EEV2SessionViaRust,
+  openMobileE2EEV2FrameViaRust,
+  sealMobileE2EEV2FrameViaRust
+} from '../rust-mobile-remote-bridge'
 
 const MOBILE_E2EE_V2_FRAME_OVERHEAD_BYTES = 82
 export const MAX_MOBILE_E2EE_V2_TEXT_FRAME_BASE64_CHARACTERS =
@@ -22,6 +18,8 @@ export type DesktopMobileE2EEV2Context = {
   transport: MobileE2EETransport
   relayHostId?: string
 }
+
+let nextRustSessionSeq = 1
 
 export class DesktopMobileE2EEV2Session {
   private inboundCounter = 0n
@@ -41,38 +39,24 @@ export class DesktopMobileE2EEV2Session {
     expectedContext: DesktopMobileE2EEV2Context
     randomBytes?: (length: number) => Uint8Array
   }): DesktopMobileE2EEV2Session | null {
-    if (!hasExpectedContext(args.hello, args.expectedContext)) {
-      return null
-    }
-    const hello = args.hello as MobileE2EEV2Hello
-    const serverKeys = nacl.box.keyPair.fromSecretKey(args.serverSecretKey)
-    const randomBytes = args.randomBytes ?? ((length: number) => nacl.randomBytes(length))
-    const ready: MobileE2EEV2Ready = {
-      type: 'e2ee_ready',
-      v: 2,
-      desktopPublicKeyB64: Buffer.from(serverKeys.publicKey).toString('base64'),
-      clientNonceB64: hello.clientNonceB64,
-      desktopNonceB64: Buffer.from(randomBytes(32)).toString('base64'),
-      selection: { framing: 2, payloadKinds: ['text', 'binary'] },
-      context: hello.context
-    }
-    const handshake = validateMobileE2EEV2Handshake(hello, ready)
-    if (!handshake) {
-      return null
-    }
-    const sharedSecret = deriveSharedKey(args.serverSecretKey, handshake.clientPublicKey)
-    const schedule = deriveMobileE2EEV2KeySchedule({
-      sharedSecret,
-      transcript: encodeMobileE2EEV2Transcript(handshake),
-      clientNonce: handshake.clientNonce,
-      desktopNonce: handshake.desktopNonce
+    const desktopNonce = (args.randomBytes ?? ((length: number) => nodeRandomBytes(length)))(32)
+    const created = createMobileE2EEV2SessionViaRust({
+      sessionId: `v2-${nextRustSessionSeq++}`,
+      hello: args.hello,
+      serverSecretKey: args.serverSecretKey,
+      expectedTransport: args.expectedContext.transport,
+      expectedRelayHostId: args.expectedContext.relayHostId,
+      desktopNonce
     })
+    if (!created.ok) {
+      return null
+    }
     return new DesktopMobileE2EEV2Session(
-      ready,
-      Buffer.from(schedule.transcriptHash).toString('base64'),
-      schedule.mobileToDesktopKey,
-      schedule.desktopToMobileKey,
-      schedule.sessionId
+      created.ready,
+      created.transcriptHashB64,
+      Buffer.from(created.mobileToDesktopKeyB64, 'base64'),
+      Buffer.from(created.desktopToMobileKeyB64, 'base64'),
+      Buffer.from(created.derivedSessionIdB64, 'base64')
     )
   }
 
@@ -98,7 +82,7 @@ export class DesktopMobileE2EEV2Session {
   }
 
   private open(frame: Uint8Array, payloadKind: 'text' | 'binary'): Uint8Array | null {
-    const plaintext = openMobileE2EEV2Frame({
+    const plaintext = openMobileE2EEV2FrameViaRust({
       frame,
       key: this.mobileToDesktopKey,
       sessionId: this.sessionId,
@@ -113,7 +97,7 @@ export class DesktopMobileE2EEV2Session {
   }
 
   private seal(plaintext: Uint8Array, payloadKind: 'text' | 'binary'): Uint8Array {
-    const frame = sealMobileE2EEV2Frame({
+    const frame = sealMobileE2EEV2FrameViaRust({
       payload: plaintext,
       key: this.desktopToMobileKey,
       sessionId: this.sessionId,
@@ -124,23 +108,6 @@ export class DesktopMobileE2EEV2Session {
     this.outboundCounter++
     return frame
   }
-}
-
-function hasExpectedContext(
-  hello: unknown,
-  expected: DesktopMobileE2EEV2Context
-): hello is MobileE2EEV2Hello {
-  if (typeof hello !== 'object' || hello === null || !('context' in hello)) {
-    return false
-  }
-  const context = (hello as { context?: unknown }).context
-  if (typeof context !== 'object' || context === null) {
-    return false
-  }
-  const candidate = context as { transport?: unknown; relayHostId?: unknown }
-  return (
-    candidate.transport === expected.transport && candidate.relayHostId === expected.relayHostId
-  )
 }
 
 function decodeCanonicalBase64(value: string, maxEncodedCharacters: number): Uint8Array | null {
