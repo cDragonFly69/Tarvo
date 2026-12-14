@@ -206,6 +206,8 @@ const FAILURE_SENTENCES = {
   modelNotSelected: (context, _fact, _surface, say) => say('modelNotSelected', agent(say, context)),
   providerUnavailable: namingAgent('providerUnavailable'),
   providerSafetyStopped: namingAgent('providerSafetyStopped'),
+  codexOfficialClientRequired: (_context, _fact, _surface, say) =>
+    say('codexOfficialClientRequired'),
   providerResponseFailed: quotingForAgent('providerResponseFailed', 'providerResponseFailedQuoted'),
   providerRejected: quotingForAgent('providerRejected', 'providerRejectedQuoted'),
   pluginInputRequired: (context, fact, _surface, say) =>

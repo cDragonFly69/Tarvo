@@ -30,7 +30,7 @@ import type { NativeChatFileLinkContext } from '@/components/native-chat/links/a
 export type UsageLimitActions = {
   account: ReactNode
   handOff?: () => void
-  switchModel?: () => void
+  switchModel?: (target?: 'providers') => void
   disabled: boolean
   /** Hand off is gathering the chat's context. */
   preparing: boolean
@@ -56,7 +56,7 @@ export function NativeChatUsageLimitActionsProvider({
     canSwitchAccount: boolean | undefined
     epoch?: string | null
   }
-  switchModel?: () => void
+  switchModel?: UsageLimitActions['switchModel']
   children: ReactNode
 }): React.JSX.Element {
   const loading = !recovery.readCurrent
@@ -203,7 +203,11 @@ export function NativeChatUsageLimitActionsProvider({
       account,
       disabled,
       preparing: handOffPreparing,
-      ...(active && pane.isVisible && switchModel ? { switchModel } : {}),
+      ...(pane.isVisible &&
+      switchModel &&
+      (active || (pane.agent === 'codex' && pane.target.kind === 'local' && window.api?.ccSwitch))
+        ? { switchModel }
+        : {}),
       ...(canHandOff || (loading && isTuiAgent(pane.agent))
         ? {
             handOff: () => {
@@ -221,6 +225,7 @@ export function NativeChatUsageLimitActionsProvider({
       loading,
       openHandOff,
       pane.agent,
+      pane.target.kind,
       pane.isVisible,
       switchModel
     ]

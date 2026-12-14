@@ -117,6 +117,7 @@ export function NativeChatSessionOptionPopover(
     setSeenRequest(props.request)
     if (props.request && canOpenModel) {
       setSourceBrowse(null)
+      setSourcesOpen(props.request.target === 'providers' && canBrowseSources)
       setView('models')
       setRequestedOptionId(props.request.id === model.id ? null : props.request.id)
     }
@@ -283,9 +284,8 @@ export function NativeChatSessionOptionPopover(
       notePick: modelFocus.notePick
     })
   const activeProviderId =
-    currentClientApp === 'antigravity'
-      ? (route?.providerId ?? antigravityCatalog.activeProviderId)
-      : route?.providerId
+    route?.providerId ??
+    (currentClientApp === 'antigravity' ? antigravityCatalog.activeProviderId : undefined)
   const sourceBusy =
     !browsingCurrent &&
     browser.selectedSource.loading &&
@@ -365,7 +365,9 @@ export function NativeChatSessionOptionPopover(
         )}
         onEscapeKeyDown={preventModelSearchEscape}
         onOpenAutoFocus={(event) => {
-          focusNativeChatPicker(event, requestedOptionId)
+          void (sourcesOpen
+            ? event.preventDefault()
+            : focusNativeChatPicker(event, requestedOptionId))
           setRequestedOptionId(null)
         }}
         onInteractOutside={(event) => {

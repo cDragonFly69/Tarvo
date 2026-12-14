@@ -87,13 +87,17 @@ export class CodexTurnFailures {
     errorPayload: unknown,
     threadId: string
   ): CodexJournalTranslationAdmission {
-    const translated = unhandledProviderFrameJournalItem('codex', kind, payload, undefined, {
-      reportsFailure: true
-    })
+    const failure = this.failure(errorPayload, threadId, this.deps.account?.())
+    // The diagnostic already contains the refusal. The raw frame repeats it with a local route URL.
+    const translated: UnhandledProviderFrameJournalItem | null =
+      failure.kind === 'codexOfficialClientRequired'
+        ? { classification: 'error-surface', body: { kind: 'status', tone: 'error', text: '' } }
+        : unhandledProviderFrameJournalItem('codex', kind, payload, undefined, {
+            reportsFailure: true
+          })
     if (!translated) {
       return CODEX_JOURNAL_ADMITTED
     }
-    const failure = this.failure(errorPayload, threadId, this.deps.account?.())
     const admission = this.deps.append(threadId, payload, {
       ...translated,
       body: {

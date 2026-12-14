@@ -21245,7 +21245,8 @@
         "cliTooOld": "{{host}} üzerindeki {{agent}} CLI sürümü {{installedVersion}}. Sohbetler için {{minimumVersion}} veya daha yeni bir sürüm gerekiyor.",
         "antigravitySystemNotSignedIn": "Antigravity’de oturum açık değil. Bu sohbetin çalıştığı bilgisayarda `agy` komutuyla oturum açıp mesajınızı tekrar gönderin.",
         "claudeEffortInvalid": "Claude'un çaba düzeyi geçersiz; low, medium, high, xhigh veya max seçip yeniden gönderin.",
-        "unconfirmed": "Gönderilip gönderilmediği doğrulanamadı. Yeniden gönderilmedi."
+        "unconfirmed": "Gönderilip gönderilmediği doğrulanamadı. Yeniden gönderilmedi.",
+        "codexOfficialClientRequired": "Bu hesap yalnızca resmi Codex istemcilerine izin veriyor (HTTP 403). Bu sohbette başka bir sağlayıcı seçin veya resmi Codex istemcisini kullanın."
       },
       "writeNotice": {
         "notDoneReadHistory": "Bu sohbetin geçmişi yüklenemedi.",

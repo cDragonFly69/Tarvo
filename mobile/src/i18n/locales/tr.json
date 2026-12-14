@@ -3351,7 +3351,8 @@
       "forkOriginalLatestOnly": "{{agent}} asıl sohbette yalnızca son yanıtı dallandırabilir. Asıl sohbeti açın ve son yanıt tamamlandıktan sonra onu dallandırın.",
       "forkOriginalLatestOnlyNamed": "{{agent}} “{{detail}}” sohbetinde yalnızca son yanıtı dallandırabilir. O sohbeti açın ve son yanıt tamamlandıktan sonra onu dallandırın.",
       "antigravitySystemNotSignedIn": "Antigravity’de oturum açık değil. Bu sohbetin çalıştığı bilgisayarda `agy` komutuyla oturum açıp mesajınızı tekrar gönderin.",
-      "unconfirmed": "Gönderilip gönderilmediği doğrulanamadı. Yeniden gönderilmedi."
+      "unconfirmed": "Gönderilip gönderilmediği doğrulanamadı. Yeniden gönderilmedi.",
+      "codexOfficialClientRequired": "Bu hesap yalnızca resmi Codex istemcilerine izin veriyor (HTTP 403). Bu sohbette başka bir sağlayıcı seçin veya resmi Codex istemcisini kullanın."
     },
     "fileReader": {
       "copyReviewNotes": "İnceleme notlarını kopyala",

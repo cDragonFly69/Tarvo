@@ -189,3 +189,27 @@
 - **重构注意事项**：
   - 任何新增或迁入 Rust 的 `codex app-server` JSON-RPC `initialize` 入口，**严禁将 `clientInfo.name` 设为 `tavro` / `tavro_desktop` 等自定义标识**，必须统一复用 `tavro-runtime::codex_startup::default_initialize_params()` 或 `CODEX_OFFICIAL_CLIENT_INFO`（`codex_cli_rs`）。
   - 协议桥接（如 `cc-switch-protocol-headers.ts`）透传 `originator` / `user-agent` 仅能保证不丢头，无法修复下游 `codex app-server` 在握手阶段已写入的非官方身份；源头握手与桥接透传必须同时受回归测试保护。
+
+### BUG-013：CC-Switch 本地协议桥接在原生 Responses 透传时丢弃 Codex 0.177+ 官方客户端请求头并触发 403 重试风暴
+
+- **状态**：已修复
+- **分类**：协议桥接 / 原生头透传 / 403 防重试风暴与切源恢复体验
+- **现象**：即使 `codex app-server` 在 `initialize` 阶段已发出官方标识 `codex_cli_rs`（BUG-012），经 Tavro 本地 CC-Switch 桥接（`http://127.0.0.1:<port>/bridge/<id>/v1/responses`）访问严格校验官方客户端的上游时仍可能返回 HTTP 403（`This account only allows Codex official clients`）；且当上游真实返回该 403 时，Codex CLI 会重复重试 6 次，并在会话气泡中暴露本地 `127.0.0.1` 桥接地址与尾部 `event: response.failed` 噪音。另外从报错行点击「选择提供商」打开模型菜单时，搜索框自动聚焦会立即把提供商列表顶掉关闭。
+- **根因**：
+  1. `src/main/cc-switch/cc-switch-protocol-headers.ts` 的 `NATIVE_PASSTHROUGH_HEADERS.responses` 仅硬编码了 6 个旧请求头（含下划线 `session_id`），在 `codex 0.177.4` 实际发出的 11 个官方客户端请求头中丢弃了 8 个：`session-id`（连字符）、`thread-id`、`x-client-request-id`、`x-codex-exclude`、`x-codex-exclude-stream-fields`、`x-codex-turn-metadata`、`x-codex-window-id`、`x-openai-internal-codex-responses-lite`。
+  2. `src/main/cc-switch/cc-switch-protocol-bridge.ts` 在同协议原生透传（`native === true`）时仍对请求体执行 `JSON.parse` 后重新 `JSON.stringify`，且强制覆写 `content-type` / `accept`，未能按原始请求体与头原样透传。
+  3. 桥接层未对同一 `(pathname, model, thread_id, turn_id)` 的明确 403 官方客户端拒绝做短路缓存，也未清洗上游附带的 `event: response.failed` 噪音；通知行与重试行将原始诊断与本地桥接 URL 直接暴露给用户。
+  4. `NativeChatSessionOptionPopover.tsx` 在 `onOpenAutoFocus` 中无条件聚焦搜索框，导致通过 `switchModel('providers')` 预设 `sourcesOpen = true` 打开时，焦点转移触发提供商弹窗立刻关闭。
+- **修复方案**：
+  - 在 `src/main/cc-switch/cc-switch-protocol-headers.ts` 扩展 `responses` 原生透传白名单，新增 `session-id`、`thread-id`、`conversation_id`、`x-client-request-id`、`x-responsesapi-include-timing-metrics` 并对 `x-codex-*` / `x-openai-*` 前缀全量透传，同时严格保持鉴权头由桥接层独占、阻断 `cookie`/`host` 等敏感/逐跳头。
+  - 在 `src/main/cc-switch/cc-switch-protocol-bridge.ts` 中对原生透传保留原始 UTF-8 请求体与 `content-type`/`accept`；新增 `BoundedMap`（上限 128）按 `sha256([pathname, model, thread_id, turn_id])` 缓存明确 403 官方客户端拒绝，将同一回合的 CLI 重试短路为单次上游请求并清洗尾部 SSE 噪音。
+  - 新增 `src/shared/agent-session/failures/codex-client-restriction.ts` 与 `codexOfficialClientRequired` 失败类型，更新 `codex-authentication-failure.ts`、`codex-turn-failures.ts`、`codex-provider-retry-row.ts`、`structured-agent-session-status-block.ts` 及桌面/移动端文案与 22 份 i18n 语言文件，屏蔽本地桥接 URL 与原始 SSE 帧。
+  - 在 `NativeChatNoticeRow.tsx`、`NativeChatUsageLimitActions.tsx`、`native-chat-option-picker-request.ts`、`use-native-chat-option-picker.ts` 与 `NativeChatSessionOptionPopover.tsx` 补齐「选择提供商」快捷恢复按钮，并在 `sourcesOpen` 为真时在 `onOpenAutoFocus` 中调用 `event.preventDefault()`，普通打开模型菜单保持原有聚焦行为。
+- **回归测试**：
+  - `src/main/cc-switch/cc-switch-protocol-bridge.test.ts`（验证 11 个 Codex 0.177.4 官方头与原始请求体完整透传、敏感头隔离、以及同回合 403 拒绝短路仅命中上游 1 次且新回合可穿透）
+  - `src/main/codex/structured/journal/codex-structured-journal-items.test.ts`（验证 403 失败行去重、不泄露 `127.0.0.1` / `response.failed` 及旧错误行读时升级）
+  - 真实 `codex app-server` + `tavro-rust` + `CcSwitchProtocolBridge` 本地端到端对照验证（受限源 6 次重试仅 1 次到上游；切源到严格校验官方头的模拟上游后同线程恢复并返回 `TAVRO_OK`）
+- **重构注意事项**：
+  - 协议桥接在同协议原生透传时，**严禁仅维护静态短白名单而丢弃 `x-codex-*` / `x-openai-*` / `session-id` 等客户端演进头**，也不要在无需转换时重新序列化请求体。
+  - 针对上游明确 403 拒绝的短路缓存必须使用有界容器（`BoundedMap`）并绑定 `(pathname, model, thread_id, turn_id)`，既防重试风暴，又不阻塞用户切源或发起新回合。
+  - 模型菜单由外部恢复入口预设打开提供商子弹窗（`sourcesOpen = true`）时，禁止搜索框 `onOpenAutoFocus` 抢夺焦点导致子弹窗被关闭。

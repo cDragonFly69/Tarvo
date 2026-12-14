@@ -5,6 +5,8 @@ import {
 import { AGENT_SESSION_TURN_NOTICE_PRESENTATION } from '../journal/agent-session-turn-notice'
 import { readAgentSessionModelSelection } from '../options/agent-session-model-selection'
 import { readWholeAgentSessionFailureFact } from '../failures/agent-session-failure'
+import { agentSessionFailureWords } from '../failures/agent-session-failure-words'
+import { codexClientRestriction } from '../failures/codex-client-restriction'
 import type { AgentJournalStatusItem } from '../journal/agent-session-journal-types'
 import type { AgentJournalTurnScope } from '../journal/agent-session-journal-turn-scope'
 import { readAgentSessionTavroStop } from '../lifecycle/stopping/agent-session-tavro-stop'
@@ -31,6 +33,21 @@ export function structuredAgentSessionStatusBlock(
   itemId?: string
 ): NativeChatTextBlock {
   const failure = readWholeAgentSessionFailureFact(body.failure)
+  // Upgrade old Codex error rows at read time without rewriting the journal.
+  if (
+    failure?.kind === 'providerResponseFailed' &&
+    body.providerFrame?.provider === 'codex' &&
+    failure.detail?.text.startsWith('unexpected status 403 ')
+  ) {
+    const restriction = codexClientRestriction(403, failure.detail.text, failure.account)
+    if (restriction) {
+      return {
+        type: 'text',
+        tone: 'error',
+        ...agentSessionFailureWords(restriction, { surface: 'row', agentName: 'Codex' })
+      }
+    }
+  }
   const modelSelection = readAgentSessionModelSelection(body.modelSelection)
   const tavroStop = readAgentSessionTavroStop(body.tavroStop)
   const automationResult = automationResultNoteOf(body)

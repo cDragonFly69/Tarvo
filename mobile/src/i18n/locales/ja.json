@@ -2855,7 +2855,8 @@
       "waitForBackgroundTasks": "バックグラウンドタスクが終わるまでお待ちください。",
       "waitForStart": "Agent の起動が終わるまでお待ちください。",
       "writeFailed": "Tavro はこのメッセージを Agent に渡せなかったため、送信されませんでした。",
-      "pluginInputRequired": "{{agent}} は「{{plugin}}」プラグインがターミナルペインで入力を待っているため停止しました。チャットセッションでプラグインを無効にするか、{{agent}} のターミナルでタスクを実行してください。"
+      "pluginInputRequired": "{{agent}} は「{{plugin}}」プラグインがターミナルペインで入力を待っているため停止しました。チャットセッションでプラグインを無効にするか、{{agent}} のターミナルでタスクを実行してください。",
+      "codexOfficialClientRequired": "このアカウントでは Codex の公式クライアントのみ使用できます（HTTP 403）。このチャットで別のプロバイダーを選ぶか、公式クライアントを使用してください。"
     },
     "fileReader": {
       "copyReviewNotes": "レビューメモをコピー",

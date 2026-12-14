@@ -28,6 +28,7 @@ import {
   type NativeChatNoticeTone
 } from '../../../../../../shared/native-chat/transcript/notices/native-chat-notice'
 import { useNativeChatTavroStopView } from './native-chat-tavro-stop-context'
+import { NativeChatCodexProviderChoice } from './NativeChatCodexProviderChoice'
 import { NativeChatInterruptedContinueButton } from '../../usage/NativeChatInterruptedContinue'
 import { nativeChatTavroStopRowText } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-tavro-stop-words'
 import { sayNativeChatTavroStopTranslated } from './native-chat-tavro-stop-words-text'
@@ -90,12 +91,10 @@ const BOT_CONTEXT_WORDS: Record<BotContextChange, () => string> = {
   memory: () => translate('components.native-chat.botContext.memory', BOT_CONTEXT_NOTE_COPY.memory)
 }
 
-function toneClass(tone: NativeChatNoticeTone): string {
-  return tone === 'warning'
-    ? 'text-chat-warning'
-    : tone === 'error'
-      ? 'text-destructive'
-      : 'text-chat-foreground-faint'
+const TONE_CLASS: Record<NativeChatNoticeTone, string> = {
+  warning: 'text-chat-warning',
+  error: 'text-destructive',
+  notice: 'text-chat-foreground-faint'
 }
 
 export function NativeChatNoticeRow({
@@ -274,6 +273,7 @@ export function NativeChatNoticeRow({
       'modelUnavailable',
       'providerUnavailable',
       'providerSafetyStopped',
+      'codexOfficialClientRequired',
       'providerResponseFailed'
     ].includes(failure.kind)
       ? (['row', 'rejection'] as const).find(
@@ -365,18 +365,19 @@ export function NativeChatNoticeRow({
       className={cn(
         'space-y-2 text-sm text-chat-foreground',
         Icon && !resolved && 'rounded-md border border-border bg-muted/20 p-3',
-        tone && toneClass(resolved ? 'notice' : tone)
+        tone && TONE_CLASS[resolved ? 'notice' : tone]
       )}
     >
       <div className="flex items-start gap-2">
         {Icon ? <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : null}
         <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">{text}</p>
-        {continueOffered ? (
+        {continueOffered && (
           <NativeChatInterruptedContinueButton onContinue={tavroStopView.continueNow} />
-        ) : null}
+        )}
       </div>
+      <NativeChatCodexProviderChoice failureKind={failure?.kind} />
       <NativeChatSetupButton failureKind={block.failure?.kind} rowId={messageId} />
-      {resolved ? null : <NativeChatNoticeAuthRecovery block={block} agentName={agentName} />}
+      {!resolved && <NativeChatNoticeAuthRecovery block={block} agentName={agentName} />}
       {details}
     </div>
   )

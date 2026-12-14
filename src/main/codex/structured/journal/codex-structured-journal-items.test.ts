@@ -4,6 +4,67 @@ import type { AgentJournalStatusItem } from '../../../../shared/agent-session/jo
 import { CODEX_JOURNAL_ADMITTED } from './codex-structured-journal-contracts'
 import { createCodexJournalTranslator } from './codex-structured-journal-translation'
 import { CodexTurnFailures } from './codex-turn-failures'
+import { structuredAgentSessionStatusBlock } from '../../../../shared/agent-session/view/structured-agent-session-status-block'
+import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
+import { agentSessionFailureWords } from '../../../../shared/agent-session/failures/agent-session-failure-words'
+
+const restricted =
+  'unexpected status 403 Forbidden: Model API returned HTTP 403: ' +
+  '{"error":{"message":"This account only allows Codex official clients","type":"forbidden_error"}}' +
+  'event: response.failed\ndata: {"type":"response.failed"}\n, url: http://127.0.0.1:1234/bridge/fixture/v1/responses'
+
+it('keeps one actionable Codex client refusal without persisting the bridge URL or the trailing event', () => {
+  const rows: AgentJournalStatusItem[] = []
+  const failures = new CodexTurnFailures({
+    activeTurn: () => 'turn',
+    authentication: () => 'api',
+    append: (_thread, _payload, frame) => {
+      rows.push(frame.body)
+      return CODEX_JOURNAL_ADMITTED
+    }
+  })
+  const error = {
+    message: restricted,
+    codexErrorInfo: { httpConnectionFailed: { httpStatusCode: 403 } }
+  }
+  const payload = { threadId: 'thread', turnId: 'turn', error, willRetry: false }
+  failures.appendTerminal('notification:error', payload, payload, 'thread')
+  failures.appendCompletion({ turn: { id: 'turn', status: 'failed', error } }, 'thread', () => {})
+  expect(rows).toHaveLength(1)
+  expect(rows[0]?.failure).toMatchObject({
+    kind: 'codexOfficialClientRequired',
+    detail: { text: 'HTTP 403: This account only allows Codex official clients' }
+  })
+  expect(JSON.stringify(rows)).not.toMatch(/127\.0\.0\.1|response\.failed/)
+})
+
+it('recovers the restriction from an old Codex error row without changing other provider diagnostics', () => {
+  const row = {
+    kind: 'status' as const,
+    tone: 'error' as const,
+    ...agentSessionFailureWords(
+      agentSessionFailureFact('providerResponseFailed', {
+        detail: { text: restricted, audience: 'person' }
+      }),
+      { agentName: 'Codex', surface: 'row' }
+    ),
+    providerFrame: {
+      provider: 'codex' as const,
+      kind: 'notification:error',
+      payload: {
+        head: restricted,
+        byteLength: restricted.length,
+        truncated: false,
+        digest: 'fixture'
+      }
+    }
+  }
+  const block = structuredAgentSessionStatusBlock(row)
+  expect(block.failure?.kind).toBe('codexOfficialClientRequired')
+  expect(JSON.stringify(block)).not.toMatch(/127\.0\.0\.1|response\.failed/)
+  const other = { ...row, providerFrame: { ...row.providerFrame, provider: 'claude' as const } }
+  expect(structuredAgentSessionStatusBlock(other).failure).toEqual(row.failure)
+})
 
 it('keeps a reply whose item id a provider reuses in a later turn as its own row', () => {
   const rows = new Map<string, unknown>()
