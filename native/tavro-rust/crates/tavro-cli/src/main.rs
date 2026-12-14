@@ -130,6 +130,8 @@ enum Command {
     DesktopNotificationPolicy,
     /// Parse Windows process identity/CIM rows, command-line recovery health, System32 paths, and DPAPI metadata over NDJSON stdio.
     DesktopWindowsMetadata,
+    /// Verify downloaded update artifacts, Linux package recovery, and three-platform install preflight over NDJSON stdio.
+    DesktopUpdaterVerify,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -321,6 +323,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "desktop.notification-policy",
                 "desktop.windows-metadata",
                 "desktop.dpapi-metadata",
+                "desktop.updater-verify",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -606,6 +609,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::DesktopWindowsMetadata => {
             return Ok(tavro_desktop::serve_windows_metadata(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopUpdaterVerify => {
+            return Ok(tavro_desktop::serve_updater_verify(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);

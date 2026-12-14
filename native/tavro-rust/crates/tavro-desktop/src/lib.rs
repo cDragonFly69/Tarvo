@@ -2,6 +2,7 @@ pub mod menu_tray;
 pub mod notification_policy;
 pub mod updater_manifest;
 pub mod updater_policy;
+pub mod updater_verify;
 pub mod window_bounds;
 pub mod windows_metadata;
 
@@ -38,6 +39,16 @@ pub use updater_manifest::{
     get_manifest_asset_names, handle_updater_policy_request, is_valid_sha512_base64,
     parse_update_manifest, resolve_expected_sha512, serve_updater_policy,
     verify_file_sha512_base64,
+};
+pub use updater_verify::{
+    ArtifactRecoveryAction, ArtifactVerifyFailureKind, DEFAULT_MAX_DOWNLOAD_VERIFY_BYTES,
+    InstallPreflightDecision, InstallPreflightInput, InstallPreflightPlatform,
+    InstallPreflightReason, InstallPreflightResult, InstallRecoveryAction,
+    LinuxPackageUnavailableReason, MAX_DOWNLOAD_VERIFY_BYTES_LIMIT,
+    MAX_UPDATER_VERIFY_FILES, MAX_UPDATER_VERIFY_MANIFEST_BYTES, MAX_UPDATER_VERIFY_PATH_BYTES,
+    MAX_UPDATER_VERIFY_WARNINGS, UpdaterVerifyRequest, UpdaterVerifyResponse,
+    WindowsInstallDirectoryStatus, evaluate_install_preflight, handle_updater_verify_request,
+    serve_updater_verify,
 };
 pub use updater_policy::{
     AUTO_UPDATE_CHECK_INTERVAL_MS, ApplyReleaseDelayResult, DatedReleaseTag, MAIN_RELEASE_REPO,

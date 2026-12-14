@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { win32 } from 'node:path'
 
 const UNINSTALLER_NAME = 'Uninstall Tavro.exe'
@@ -40,19 +40,39 @@ function isDedicatedTavroInstallDirectory(directory: string): boolean {
   }
 }
 
+export type WindowsInstallDirectoryStatus =
+  | 'dedicated'
+  | 'not-dedicated'
+  | 'contains-whitespace'
+  | 'missing'
+  | 'not-applicable'
+
+export function inspectWindowsUpdateInstallDirectory(
+  platform: NodeJS.Platform,
+  exePath: string
+): { directory?: string; status: WindowsInstallDirectoryStatus } {
+  if (platform !== 'win32') {
+    return { status: 'not-applicable' }
+  }
+  const installDirectory = win32.dirname(exePath)
+  if (/\s/.test(installDirectory)) {
+    return { directory: installDirectory, status: 'contains-whitespace' }
+  }
+  if (!existsSync(installDirectory)) {
+    return { directory: installDirectory, status: 'missing' }
+  }
+  if (!isDedicatedTavroInstallDirectory(installDirectory)) {
+    return { directory: installDirectory, status: 'not-dedicated' }
+  }
+  return { directory: installDirectory, status: 'dedicated' }
+}
+
 // NSIS updates install to the registry's InstallLocation, which a moved install leaves pointing at the
 // default per-user folder; returns the running folder to pass as /D= so the update replaces the copy the user runs.
 export function resolveWindowsUpdateInstallDirectory(
   platform: NodeJS.Platform,
   exePath: string
 ): string | undefined {
-  if (platform !== 'win32') {
-    return undefined
-  }
-  const installDirectory = win32.dirname(exePath)
-  // spawn quotes a spaced arg as "/D=...", and NSIS keeps the trailing quote in INSTDIR, breaking the update.
-  if (/\s/.test(installDirectory) || !isDedicatedTavroInstallDirectory(installDirectory)) {
-    return undefined
-  }
-  return installDirectory
+  const inspection = inspectWindowsUpdateInstallDirectory(platform, exePath)
+  return inspection.status === 'dedicated' ? inspection.directory : undefined
 }
