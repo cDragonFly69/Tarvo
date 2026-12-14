@@ -1,0 +1,538 @@
+{
+  "config": {
+    "concurrency": 48,
+    "warmupRuns": 1,
+    "hostProcessesPerMode": 3,
+    "measuredRunsPerMode": 6
+  },
+  "modes": {
+    "legacy": {
+      "samples": [
+        {
+          "mode": "legacy",
+          "wallMs": 410.56770900000004,
+          "throughputMBps": 146.6427352439106,
+          "ttfbMeanMs": 15.6545216875,
+          "ttfbP50Ms": 15.348417000000001,
+          "ttfbP95Ms": 15.672875000000001,
+          "ttfbMaxMs": 29.425417000000003,
+          "totalMeanMs": 390.75737504166665,
+          "chunksPerRequestMin": 80,
+          "bytesTotal": 63131376,
+          "eventLoopMeanMs": 1.1643273846153845,
+          "eventLoopP99Ms": 2.074623,
+          "eventLoopMaxMs": 2.738175,
+          "eventLoopUtilization": 0.2158820889296834,
+          "eventLoopActiveMs": 108.00421695040893,
+          "eventLoopIdleMs": 392.288408,
+          "cpuUserMs": 161.171,
+          "cpuSystemMs": 36.693,
+          "rssStartMB": 146.99291229248047,
+          "rssPeakMB": 147.33663940429688,
+          "rssDeltaMB": 0.34372711181640625
+        },
+        {
+          "mode": "legacy",
+          "wallMs": 401.87483299999997,
+          "throughputMBps": 149.81473560098735,
+          "ttfbMeanMs": 16.690899312500008,
+          "ttfbP50Ms": 16.39575,
+          "ttfbP95Ms": 17.067708,
+          "ttfbMaxMs": 30.638958000000002,
+          "totalMeanMs": 379.64247306249996,
+          "chunksPerRequestMin": 80,
+          "bytesTotal": 63131376,
+          "eventLoopMeanMs": 1.1570748235294117,
+          "eventLoopP99Ms": 2.010111,
+          "eventLoopMaxMs": 2.463743,
+          "eventLoopUtilization": 0.226281956849719,
+          "eventLoopActiveMs": 111.53803478237921,
+          "eventLoopIdleMs": 381.37813199999994,
+          "cpuUserMs": 161.386,
+          "cpuSystemMs": 37.5,
+          "rssStartMB": 146.4928436279297,
+          "rssPeakMB": 146.5865936279297,
+          "rssDeltaMB": 0.09375
+        },
+        {
+          "mode": "legacy",
+          "wallMs": 401.466416,
+          "throughputMBps": 149.96714407759063,
+          "ttfbMeanMs": 19.99761452083333,
+          "ttfbP50Ms": 19.582124999999998,
+          "ttfbP95Ms": 20.302083000000003,
+          "ttfbMaxMs": 38.469125000000005,
+          "totalMeanMs": 375.2366657500001,
+          "chunksPerRequestMin": 80,
+          "bytesTotal": 63131376,
+          "eventLoopMeanMs": 1.1250314285714287,
+          "eventLoopP99Ms": 2.101247,
+          "eventLoopMaxMs": 3.006463,
+          "eventLoopUtilization": 0.27520095764377794,
+          "eventLoopActiveMs": 139.74670240054326,
+          "eventLoopIdleMs": 368.05204799999996,
+          "cpuUserMs": 206.623,
+          "cpuSystemMs": 42.242,
+          "rssStartMB": 160.14918518066406,
+          "rssPeakMB": 160.49288940429688,
+          "rssDeltaMB": 0.3437042236328125
+        },
+        {
+          "mode": "legacy",
+          "wallMs": 432.690791,
+          "throughputMBps": 139.14502712535415,
+          "ttfbMeanMs": 17.249234437499993,
+          "ttfbP50Ms": 16.948500000000003,
+          "ttfbP95Ms": 17.156875000000003,
+          "ttfbMaxMs": 32.758540999999994,
+          "totalMeanMs": 411.2014966041666,
+          "chunksPerRequestMin": 80,
+          "bytesTotal": 63131376,
+          "eventLoopMeanMs": 1.2827554009661835,
+          "eventLoopP99Ms": 4.829183,
+          "eventLoopMaxMs": 14.565375,
+          "eventLoopUtilization": 0.4764572971203246,
+          "eventLoopActiveMs": 254.24829401943964,
+          "eventLoopIdleMs": 279.37412200000006,
+          "cpuUserMs": 201.636,
+          "cpuSystemMs": 49.607,
+          "rssStartMB": 159.7897186279297,
+          "rssPeakMB": 159.9147186279297,
+          "rssDeltaMB": 0.125
+        },
+        {
+          "mode": "legacy",
+          "wallMs": 587.446666,
+          "throughputMBps": 102.48891573517915,
+          "ttfbMeanMs": 25.182538229166664,
+          "ttfbP50Ms": 21.68383399999999,
+          "ttfbP95Ms": 31.536292000000003,
+          "ttfbMaxMs": 53.13199999999999,
+          "totalMeanMs": 542.3218471458333,
+          "chunksPerRequestMin": 74,
+          "bytesTotal": 63131376,
+          "eventLoopMeanMs": 1.901751826506024,
+          "eventLoopP99Ms": 11.296767,
+          "eventLoopMaxMs": 21.823487,
+          "eventLoopUtilization": 0.649039545928368,
+          "eventLoopActiveMs": 512.9864159198914,
+          "eventLoopIdleMs": 277.391334,
+          "cpuUserMs": 234.634,
+          "cpuSystemMs": 57.006,
+          "rssStartMB": 151.63349151611328,
+          "rssPeakMB": 155.27411651611328,
+          "rssDeltaMB": 3.640625
+        },
+        {
+          "mode": "legacy",
+          "wallMs": 630.62425,
+          "throughputMBps": 95.47170418927902,
+          "ttfbMeanMs": 66.2276240625,
+          "ttfbP50Ms": 65.9845,
+          "ttfbP95Ms": 74.16179100000002,
+          "ttfbMaxMs": 178.329,
+          "totalMeanMs": 497.3475581666665,
+          "chunksPerRequestMin": 73,
+          "bytesTotal": 63131376,
+          "eventLoopMeanMs": 1.6989723526881721,
+          "eventLoopP99Ms": 8.724479,
+          "eventLoopMaxMs": 22.691839,
+          "eventLoopUtilization": 0.5476847993524545,
+          "eventLoopActiveMs": 439.33029091989124,
+          "eventLoopIdleMs": 362.8287090000001,
+          "cpuUserMs": 182.254,
+          "cpuSystemMs": 51.769,
+          "rssStartMB": 154.1646270751953,
+          "rssPeakMB": 155.0240478515625,
+          "rssDeltaMB": 0.8594207763671875
+        }
+      ],
+      "summary": {
+        "wallMs": {
+          "mean": 477.4451108333333,
+          "median": 421.62925,
+          "min": 401.466416,
+          "max": 630.62425
+        },
+        "throughputMBps": {
+          "mean": 130.58837699538347,
+          "median": 142.8938811846324,
+          "min": 95.47170418927902,
+          "max": 149.96714407759063
+        },
+        "ttfbMeanMs": {
+          "mean": 26.833738708333332,
+          "median": 18.623424479166662,
+          "min": 15.6545216875,
+          "max": 66.2276240625
+        },
+        "ttfbP50Ms": {
+          "mean": 25.990520999999998,
+          "median": 18.2653125,
+          "min": 15.348417000000001,
+          "max": 65.9845
+        },
+        "ttfbP95Ms": {
+          "mean": 29.31627066666667,
+          "median": 18.729479000000005,
+          "min": 15.672875000000001,
+          "max": 74.16179100000002
+        },
+        "ttfbMaxMs": {
+          "mean": 60.45884016666667,
+          "median": 35.613833,
+          "min": 29.425417000000003,
+          "max": 178.329
+        },
+        "totalMeanMs": {
+          "mean": 432.75123596180555,
+          "median": 400.9794358229166,
+          "min": 375.2366657500001,
+          "max": 542.3218471458333
+        },
+        "chunksPerRequestMin": {
+          "mean": 77.83333333333333,
+          "median": 80,
+          "min": 73,
+          "max": 80
+        },
+        "bytesTotal": {
+          "mean": 63131376,
+          "median": 63131376,
+          "min": 63131376,
+          "max": 63131376
+        },
+        "eventLoopMeanMs": {
+          "mean": 1.3883188694794342,
+          "median": 1.2235413927907839,
+          "min": 1.1250314285714287,
+          "max": 1.901751826506024
+        },
+        "eventLoopP99Ms": {
+          "mean": 5.172734999999999,
+          "median": 3.4652149999999997,
+          "min": 2.010111,
+          "max": 11.296767
+        },
+        "eventLoopMaxMs": {
+          "mean": 11.214847,
+          "median": 8.785919,
+          "min": 2.463743,
+          "max": 22.691839
+        },
+        "eventLoopUtilization": {
+          "mean": 0.3984244409707212,
+          "median": 0.37582912738205126,
+          "min": 0.2158820889296834,
+          "max": 0.649039545928368
+        },
+        "eventLoopActiveMs": {
+          "mean": 260.9756591654256,
+          "median": 196.99749820999145,
+          "min": 108.00421695040893,
+          "max": 512.9864159198914
+        },
+        "eventLoopIdleMs": {
+          "mean": 343.55212550000005,
+          "median": 365.44037850000007,
+          "min": 277.391334,
+          "max": 392.288408
+        },
+        "cpuUserMs": {
+          "mean": 191.284,
+          "median": 191.945,
+          "min": 161.171,
+          "max": 234.634
+        },
+        "cpuSystemMs": {
+          "mean": 45.80283333333333,
+          "median": 45.924499999999995,
+          "min": 36.693,
+          "max": 57.006
+        },
+        "rssStartMB": {
+          "mean": 153.20379638671875,
+          "median": 152.8990592956543,
+          "min": 146.4928436279297,
+          "max": 160.14918518066406
+        },
+        "rssPeakMB": {
+          "mean": 154.10483423868814,
+          "median": 155.1490821838379,
+          "min": 146.5865936279297,
+          "max": 160.49288940429688
+        },
+        "rssDeltaMB": {
+          "mean": 0.901037851969401,
+          "median": 0.3437156677246094,
+          "min": 0.09375,
+          "max": 3.640625
+        }
+      }
+    },
+    "rust": {
+      "samples": [
+        {
+          "mode": "rust",
+          "wallMs": 395.93058299999996,
+          "throughputMBps": 152.06395877376804,
+          "ttfbMeanMs": 14.934085833333336,
+          "ttfbP50Ms": 14.700665999999998,
+          "ttfbP95Ms": 15.040916000000003,
+          "ttfbMaxMs": 29.091083,
+          "totalMeanMs": 378.2329816666666,
+          "chunksPerRequestMin": 80,
+          "bytesTotal": 63131376,
+          "eventLoopMeanMs": 1.1431448094117647,
+          "eventLoopP99Ms": 1.661951,
+          "eventLoopMaxMs": 2.715647,
+          "eventLoopUtilization": 0.03372077342921372,
+          "eventLoopActiveMs": 16.404418618530258,
+          "eventLoopIdleMs": 470.073706,
+          "cpuUserMs": 3.24,
+          "cpuSystemMs": 2.716,
+          "rssStartMB": 51.490966796875,
+          "rssPeakMB": 51.490966796875,
+          "rssDeltaMB": 0
+        },
+        {
+          "mode": "rust",
+          "wallMs": 383.199958,
+          "throughputMBps": 157.11581014992163,
+          "ttfbMeanMs": 15.035862020833335,
+          "ttfbP50Ms": 14.572833000000003,
+          "ttfbP95Ms": 15.050584000000004,
+          "ttfbMaxMs": 29.272958,
+          "totalMeanMs": 365.2002908541668,
+          "chunksPerRequestMin": 80,
+          "bytesTotal": 63131376,
+          "eventLoopMeanMs": 1.1310927194244602,
+          "eventLoopP99Ms": 1.476607,
+          "eventLoopMaxMs": 2.115583,
+          "eventLoopUtilization": 0.03069361449985911,
+          "eventLoopActiveMs": 14.528585831970304,
+          "eventLoopIdleMs": 458.8137059999999,
+          "cpuUserMs": 2.605,
+          "cpuSystemMs": 2.558,
+          "rssStartMB": 51.490966796875,
+          "rssPeakMB": 51.522216796875,
+          "rssDeltaMB": 0.03125
+        },
+        {
+          "mode": "rust",
+          "wallMs": 379.309875,
+          "throughputMBps": 158.7271405749348,
+          "ttfbMeanMs": 16.159671833333327,
+          "ttfbP50Ms": 15.819459000000002,
+          "ttfbP95Ms": 16.402167000000006,
+          "ttfbMaxMs": 33.262874999999994,
+          "totalMeanMs": 357.955470375,
+          "chunksPerRequestMin": 80,
+          "bytesTotal": 63131376,
+          "eventLoopMeanMs": 1.1558859952718676,
+          "eventLoopP99Ms": 1.688575,
+          "eventLoopMaxMs": 3.012607,
+          "eventLoopUtilization": 0.03340071397446081,
+          "eventLoopActiveMs": 16.357532061035158,
+          "eventLoopIdleMs": 473.378468,
+          "cpuUserMs": 4.427,
+          "cpuSystemMs": 3.945,
+          "rssStartMB": 53.02226257324219,
+          "rssPeakMB": 53.02226257324219,
+          "rssDeltaMB": 0
+        },
+        {
+          "mode": "rust",
+          "wallMs": 395.88883400000003,
+          "throughputMBps": 152.07999488711505,
+          "ttfbMeanMs": 19.927579895833336,
+          "ttfbP50Ms": 19.643875,
+          "ttfbP95Ms": 20.437875000000005,
+          "ttfbMaxMs": 35.038917,
+          "totalMeanMs": 375.89127,
+          "chunksPerRequestMin": 80,
+          "bytesTotal": 63131376,
+          "eventLoopMeanMs": 1.132803539170507,
+          "eventLoopP99Ms": 1.505279,
+          "eventLoopMaxMs": 2.699263,
+          "eventLoopUtilization": 0.030777400624645495,
+          "eventLoopActiveMs": 15.183956247589094,
+          "eventLoopIdleMs": 478.163628,
+          "cpuUserMs": 3.585,
+          "cpuSystemMs": 3.789,
+          "rssStartMB": 53.02226257324219,
+          "rssPeakMB": 53.02226257324219,
+          "rssDeltaMB": 0
+        },
+        {
+          "mode": "rust",
+          "wallMs": 437.6795,
+          "throughputMBps": 137.5590400066394,
+          "ttfbMeanMs": 27.02168660416667,
+          "ttfbP50Ms": 24.634083999999994,
+          "ttfbP95Ms": 35.225416,
+          "ttfbMaxMs": 61.689207999999994,
+          "totalMeanMs": 397.95028472916664,
+          "chunksPerRequestMin": 80,
+          "bytesTotal": 63131376,
+          "eventLoopMeanMs": 1.3441474713216957,
+          "eventLoopP99Ms": 5.033983,
+          "eventLoopMaxMs": 7.221247,
+          "eventLoopUtilization": 0.14981970760762384,
+          "eventLoopActiveMs": 80.95158330880736,
+          "eventLoopIdleMs": 459.375084,
+          "cpuUserMs": 5.262,
+          "cpuSystemMs": 4.131,
+          "rssStartMB": 51.600250244140625,
+          "rssPeakMB": 51.615875244140625,
+          "rssDeltaMB": 0.015625
+        },
+        {
+          "mode": "rust",
+          "wallMs": 407.362334,
+          "throughputMBps": 147.79660961630768,
+          "ttfbMeanMs": 23.616601520833324,
+          "ttfbP50Ms": 23.309832999999998,
+          "ttfbP95Ms": 23.909791999999996,
+          "ttfbMaxMs": 42.680458,
+          "totalMeanMs": 380.8741822708334,
+          "chunksPerRequestMin": 80,
+          "bytesTotal": 63131376,
+          "eventLoopMeanMs": 1.2544425667447305,
+          "eventLoopP99Ms": 3.530751,
+          "eventLoopMaxMs": 5.685247,
+          "eventLoopUtilization": 0.09915162347001562,
+          "eventLoopActiveMs": 53.184459843597324,
+          "eventLoopIdleMs": 483.2107900000001,
+          "cpuUserMs": 4.483,
+          "cpuSystemMs": 4.09,
+          "rssStartMB": 50.115875244140625,
+          "rssPeakMB": 50.131500244140625,
+          "rssDeltaMB": 0.015625
+        }
+      ],
+      "summary": {
+        "wallMs": {
+          "mean": 399.89518066666665,
+          "median": 395.90970849999997,
+          "min": 379.309875,
+          "max": 437.6795
+        },
+        "throughputMBps": {
+          "mean": 150.89042566811443,
+          "median": 152.07197683044154,
+          "min": 137.5590400066394,
+          "max": 158.7271405749348
+        },
+        "ttfbMeanMs": {
+          "mean": 19.449247951388887,
+          "median": 18.043625864583333,
+          "min": 14.934085833333336,
+          "max": 27.02168660416667
+        },
+        "ttfbP50Ms": {
+          "mean": 18.780124999999998,
+          "median": 17.731667,
+          "min": 14.572833000000003,
+          "max": 24.634083999999994
+        },
+        "ttfbP95Ms": {
+          "mean": 21.011125000000003,
+          "median": 18.420021000000006,
+          "min": 15.040916000000003,
+          "max": 35.225416
+        },
+        "ttfbMaxMs": {
+          "mean": 38.50591649999999,
+          "median": 34.150895999999996,
+          "min": 29.091083,
+          "max": 61.689207999999994
+        },
+        "totalMeanMs": {
+          "mean": 376.0174133159722,
+          "median": 377.0621258333333,
+          "min": 357.955470375,
+          "max": 397.95028472916664
+        },
+        "chunksPerRequestMin": {
+          "mean": 80,
+          "median": 80,
+          "min": 80,
+          "max": 80
+        },
+        "bytesTotal": {
+          "mean": 63131376,
+          "median": 63131376,
+          "min": 63131376,
+          "max": 63131376
+        },
+        "eventLoopMeanMs": {
+          "mean": 1.1935861835575043,
+          "median": 1.1495154023418162,
+          "min": 1.1310927194244602,
+          "max": 1.3441474713216957
+        },
+        "eventLoopP99Ms": {
+          "mean": 2.482857666666667,
+          "median": 1.675263,
+          "min": 1.476607,
+          "max": 5.033983
+        },
+        "eventLoopMaxMs": {
+          "mean": 3.908265666666667,
+          "median": 2.864127,
+          "min": 2.115583,
+          "max": 7.221247
+        },
+        "eventLoopUtilization": {
+          "mean": 0.06292730560096976,
+          "median": 0.033560743701837266,
+          "min": 0.03069361449985911,
+          "max": 0.14981970760762384
+        },
+        "eventLoopActiveMs": {
+          "mean": 32.76842265192158,
+          "median": 16.380975339782708,
+          "min": 14.528585831970304,
+          "max": 80.95158330880736
+        },
+        "eventLoopIdleMs": {
+          "mean": 470.5025636666667,
+          "median": 471.726087,
+          "min": 458.8137059999999,
+          "max": 483.2107900000001
+        },
+        "cpuUserMs": {
+          "mean": 3.933666666666667,
+          "median": 4.006,
+          "min": 2.605,
+          "max": 5.262
+        },
+        "cpuSystemMs": {
+          "mean": 3.5381666666666667,
+          "median": 3.867,
+          "min": 2.558,
+          "max": 4.131
+        },
+        "rssStartMB": {
+          "mean": 51.7904307047526,
+          "median": 51.54560852050781,
+          "min": 50.115875244140625,
+          "max": 53.02226257324219
+        },
+        "rssPeakMB": {
+          "mean": 51.80084737141927,
+          "median": 51.56904602050781,
+          "min": 50.131500244140625,
+          "max": 53.02226257324219
+        },
+        "rssDeltaMB": {
+          "mean": 0.010416666666666666,
+          "median": 0.0078125,
+          "min": 0,
+          "max": 0.03125
+        }
+      }
+    }
+  }
+}

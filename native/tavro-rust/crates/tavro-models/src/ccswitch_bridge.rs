@@ -1,0 +1,1433 @@
+use bytes::Bytes;
+use futures_util::stream;
+use http_body_util::{
+    BodyExt, Full, Limited, StreamBody,
+    combinators::UnsyncBoxBody,
+};
+use hyper::body::{Frame, Incoming};
+use hyper::header::{HeaderName, HeaderValue};
+use hyper::server::conn::http1;
+use hyper::service::service_fn;
+use hyper::{Method, Request, Response, StatusCode};
+use hyper_util::rt::{TokioIo, TokioTimer};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
+use std::convert::Infallible;
+use std::io::{self, Write};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+use tokio::io::{AsyncBufReadExt, BufReader};
+use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::{Notify, Semaphore, watch};
+use tokio::task::JoinSet;
+
+const MAX_REQUEST_BYTES: usize = 32 * 1024 * 1024;
+const MAX_ERROR_BYTES: usize = 64 * 1024;
+const MAX_NATIVE_RESPONSE_BYTES: usize = 32 * 1024 * 1024;
+const MAX_BRIDGE_ROUTES: usize = 512;
+const MAX_DENIED_TURNS: usize = 128;
+const MAX_CONNECTIONS: usize = 64;
+const MODEL_REQUEST_TIMEOUT_MS: u64 = 10 * 60_000;
+const CODEX_OFFICIAL_CLIENTS_ONLY: &str = "This account only allows Codex official clients";
+const ANTHROPIC_PASSTHROUGH_HEADERS: [&str; 4] =
+    ["user-agent", "anthropic-beta", "x-app", "anthropic-version"];
+const RESPONSES_PASSTHROUGH_HEADERS: [&str; 10] = [
+    "user-agent",
+    "originator",
+    "openai-beta",
+    "version",
+    "session_id",
+    "session-id",
+    "thread-id",
+    "conversation_id",
+    "x-client-request-id",
+    "x-responsesapi-include-timing-metrics",
+];
+
+type ResBody = UnsyncBoxBody<Bytes, io::Error>;
+
+#[derive(Debug, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct RouteConfig {
+    id: String,
+    token: String,
+    mode: String,
+    protocol: String,
+    route_protocol: String,
+    #[serde(default, rename = "baseURL")]
+    base_url: Option<String>,
+    #[serde(default)]
+    key: Option<String>,
+    #[serde(default)]
+    bearer: bool,
+    #[serde(default)]
+    custom_headers: BTreeMap<String, String>,
+    #[serde(default, rename = "delegateBaseURL")]
+    delegate_base_url: Option<String>,
+    #[serde(default)]
+    delegate_secret: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(tag = "type", rename_all = "kebab-case")]
+enum ControlCommand {
+    Register { route: Box<RouteConfig> },
+    Close,
+}
+
+struct BoundedTurns {
+    entries: VecDeque<String>,
+    seen: HashSet<String>,
+}
+
+impl BoundedTurns {
+    fn new() -> Self {
+        Self {
+            entries: VecDeque::with_capacity(MAX_DENIED_TURNS),
+            seen: HashSet::with_capacity(MAX_DENIED_TURNS),
+        }
+    }
+
+    fn contains(&self, key: &str) -> bool {
+        self.seen.contains(key)
+    }
+
+    fn insert(&mut self, key: String) {
+        if self.seen.contains(&key) {
+            return;
+        }
+        while self.entries.len() >= MAX_DENIED_TURNS {
+            if let Some(oldest) = self.entries.pop_front() {
+                self.seen.remove(&oldest);
+            }
+        }
+        self.entries.push_back(key.clone());
+        self.seen.insert(key);
+    }
+}
+
+struct BridgeState {
+    routes: Mutex<HashMap<String, Arc<RouteConfig>>>,
+    route_notify: Notify,
+    denied_turns: Mutex<BoundedTurns>,
+    client: reqwest::Client,
+    expected_host: String,
+}
+
+struct ProtocolFailure {
+    status: StatusCode,
+    message: String,
+}
+
+fn full_body(data: impl Into<Bytes>) -> ResBody {
+    Full::new(data.into())
+        .map_err(|never| match never {})
+        .boxed_unsync()
+}
+
+fn stream_body(
+    body: impl futures_util::Stream<Item = Result<Frame<Bytes>, io::Error>> + Send + 'static,
+) -> ResBody {
+    StreamBody::new(body).boxed_unsync()
+}
+
+fn error_payload(route_protocol: &str, message: &str) -> Value {
+    if route_protocol == "responses" {
+        json!({
+            "type": "error",
+            "code": "model_protocol_error",
+            "message": message,
+            "error": { "type": "api_error", "message": message }
+        })
+    } else {
+        json!({
+            "type": "error",
+            "error": { "type": "api_error", "message": message }
+        })
+    }
+}
+
+fn error_response(route_protocol: &str, status: StatusCode, message: String) -> Response<ResBody> {
+    let payload = error_payload(route_protocol, &message);
+    let body = serde_json::to_vec(&payload).unwrap_or_else(|_| b"{}".to_vec());
+    Response::builder()
+        .status(status)
+        .header("content-type", "application/json")
+        .body(full_body(body))
+        .unwrap_or_else(|_| Response::new(full_body(Bytes::new())))
+}
+
+fn error_frame(route_protocol: &str, message: &str) -> Bytes {
+    let payload = error_payload(route_protocol, message);
+    let serialized = serde_json::to_string(&payload).unwrap_or_else(|_| "{}".to_string());
+    Bytes::from(format!("event: error\ndata: {serialized}\n\n"))
+}
+
+fn redact(text: &str, route: &RouteConfig) -> String {
+    let mut output = text.to_string();
+    if let Some(key) = route.key.as_ref().filter(|key| !key.is_empty()) {
+        output = output.replace(key, "[redacted]");
+    }
+    if !route.token.is_empty() {
+        output = output.replace(&route.token, "[redacted]");
+    }
+    output
+}
+
+fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
+    if left.len() != right.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (a, b) in left.iter().zip(right.iter()) {
+        diff |= a ^ b;
+    }
+    diff == 0
+}
+
+fn header_string(headers: &hyper::HeaderMap, name: &str) -> Option<String> {
+    headers
+        .get(name)
+        .and_then(|value| value.to_str().ok())
+        .map(ToString::to_string)
+}
+
+fn hex_encode(bytes: &[u8]) -> String {
+    let mut output = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        output.push_str(&format!("{byte:02x}"));
+    }
+    output
+}
+
+fn is_lower_hex_64(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+fn is_cc_switch_model_id(value: &Value) -> bool {
+    let Some(text) = value.as_str() else {
+        return false;
+    };
+    let utf16_len = text.encode_utf16().count();
+    utf16_len > 0
+        && utf16_len <= 512
+        && text.trim() == text
+        && !text.contains("://")
+        && !text.chars().any(|ch| ch.is_control())
+}
+
+fn assert_json_structure_within_limits(text: &str) -> Result<(), String> {
+    let mut tokens = 0usize;
+    let mut depth = 0usize;
+    let mut in_string = false;
+    let mut escaped = false;
+    for ch in text.chars() {
+        if in_string {
+            if escaped {
+                escaped = false;
+                continue;
+            }
+            if ch == '\\' {
+                escaped = true;
+            } else if ch == '"' {
+                in_string = false;
+            }
+            continue;
+        }
+        match ch {
+            '"' => in_string = true,
+            '{' | '[' => {
+                depth += 1;
+                tokens += 1;
+                if depth > 128 {
+                    return Err("JSON nesting exceeds 128 levels".to_string());
+                }
+                if tokens > 1_000_000 {
+                    return Err("JSON structure exceeds 1000000 tokens".to_string());
+                }
+            }
+            '}' | ']' => {
+                depth = depth.saturating_sub(1);
+                tokens += 1;
+                if tokens > 1_000_000 {
+                    return Err("JSON structure exceeds 1000000 tokens".to_string());
+                }
+            }
+            ',' | ':' => {
+                tokens += 1;
+                if tokens > 1_000_000 {
+                    return Err("JSON structure exceeds 1000000 tokens".to_string());
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
+fn parse_body_model(body: &[u8]) -> Result<(Value, String), ProtocolFailure> {
+    let text = std::str::from_utf8(body).map_err(|_| ProtocolFailure {
+        status: StatusCode::BAD_REQUEST,
+        message: "Invalid model request JSON.".to_string(),
+    })?;
+    if let Err(message) = assert_json_structure_within_limits(text) {
+        return Err(ProtocolFailure {
+            status: StatusCode::BAD_GATEWAY,
+            message,
+        });
+    }
+    let parsed: Value = serde_json::from_str(text).map_err(|_| ProtocolFailure {
+        status: StatusCode::BAD_REQUEST,
+        message: "Invalid model request JSON.".to_string(),
+    })?;
+    if !parsed.is_object() {
+        return Err(ProtocolFailure {
+            status: StatusCode::BAD_REQUEST,
+            message: "Invalid model request JSON.".to_string(),
+        });
+    }
+    let model = parsed.get("model").cloned().unwrap_or(Value::Null);
+    if !is_cc_switch_model_id(&model) {
+        return Err(ProtocolFailure {
+            status: StatusCode::BAD_REQUEST,
+            message: "Invalid selected model ID.".to_string(),
+        });
+    }
+    Ok((
+        parsed,
+        model.as_str().unwrap_or_default().to_string(),
+    ))
+}
+
+fn codex_turn_key(
+    headers: &hyper::HeaderMap,
+    pathname: &str,
+    model: &str,
+) -> Option<String> {
+    let metadata = headers.get("x-codex-turn-metadata")?.to_str().ok()?;
+    let parsed: Value = serde_json::from_str(metadata).ok()?;
+    let object = parsed.as_object()?;
+    let thread = object.get("thread_id")?.as_str()?;
+    let turn = object.get("turn_id")?.as_str()?;
+    if thread.trim().is_empty() || turn.trim().is_empty() {
+        return None;
+    }
+    let encoded =
+        serde_json::to_string(&[pathname, model, thread, turn]).ok()?;
+    let digest = Sha256::digest(encoded.as_bytes());
+    Some(hex_encode(&digest))
+}
+
+fn is_responses_passthrough(name: &str) -> bool {
+    name.starts_with("x-codex-") || name.starts_with("x-openai-")
+}
+
+fn build_bridge_upstream_headers(
+    route: &RouteConfig,
+    native: bool,
+    request_headers: &hyper::HeaderMap,
+    content_type: Option<&str>,
+    accept: Option<&str>,
+) -> hyper::HeaderMap {
+    let mut headers = hyper::HeaderMap::new();
+    for (name, value) in &route.custom_headers {
+        if let (Ok(name), Ok(value)) = (
+            HeaderName::from_bytes(name.as_bytes()),
+            HeaderValue::from_str(value),
+        ) {
+            headers.insert(name, value);
+        }
+    }
+    let key = route.key.as_deref().unwrap_or_default();
+    match route.protocol.as_str() {
+        "anthropic" => {
+            if route.bearer {
+                if let Ok(value) = HeaderValue::from_str(&format!("Bearer {key}")) {
+                    headers.insert(hyper::header::AUTHORIZATION, value);
+                }
+            } else if let Ok(value) = HeaderValue::from_str(key) {
+                headers.insert(HeaderName::from_static("x-api-key"), value);
+            }
+            headers.insert(
+                HeaderName::from_static("anthropic-version"),
+                HeaderValue::from_static("2023-06-01"),
+            );
+        }
+        "gemini" => {
+            if let Ok(value) = HeaderValue::from_str(key) {
+                headers.insert(HeaderName::from_static("x-goog-api-key"), value);
+            }
+        }
+        _ => {
+            if let Ok(value) = HeaderValue::from_str(&format!("Bearer {key}")) {
+                headers.insert(hyper::header::AUTHORIZATION, value);
+            }
+        }
+    }
+    if native && (route.route_protocol == "anthropic" || route.route_protocol == "responses") {
+        let names: &[&str] = if route.route_protocol == "anthropic" {
+            &ANTHROPIC_PASSTHROUGH_HEADERS
+        } else {
+            &RESPONSES_PASSTHROUGH_HEADERS
+        };
+        for name in names {
+            let Some(value) = header_string(request_headers, name).filter(|v| !v.trim().is_empty())
+            else {
+                continue;
+            };
+            if let (Ok(header_name), Ok(header_value)) = (
+                HeaderName::from_bytes(name.as_bytes()),
+                HeaderValue::from_str(&value),
+            ) {
+                headers.insert(header_name, header_value);
+            }
+        }
+        if route.route_protocol == "responses" {
+            for (name, value) in request_headers.iter() {
+                let lower = name.as_str().to_ascii_lowercase();
+                if !is_responses_passthrough(&lower) {
+                    continue;
+                }
+                let Ok(text) = value.to_str() else { continue };
+                if text.trim().is_empty() {
+                    continue;
+                }
+                headers.insert(name.clone(), value.clone());
+            }
+        }
+    }
+    let content_type = content_type
+        .filter(|v| !v.trim().is_empty())
+        .unwrap_or("application/json");
+    if let Ok(value) = HeaderValue::from_str(content_type) {
+        headers.insert(hyper::header::CONTENT_TYPE, value);
+    }
+    let accept = accept
+        .filter(|v| !v.trim().is_empty())
+        .unwrap_or("text/event-stream");
+    if let Ok(value) = HeaderValue::from_str(accept) {
+        headers.insert(hyper::header::ACCEPT, value);
+    }
+    headers
+}
+
+fn bridge_api_endpoint(route: &RouteConfig, model: &str) -> Result<reqwest::Url, String> {
+    let base_url = route
+        .base_url
+        .as_deref()
+        .ok_or_else(|| "Model provider base URL is missing.".to_string())?;
+    let parsed = reqwest::Url::parse(base_url).map_err(|error| error.to_string())?;
+    let pathname = parsed.path();
+    if route.protocol == "gemini" {
+        let has_version = pathname.ends_with("/v1")
+            || pathname.ends_with("/v1/")
+            || pathname.ends_with("/v1alpha")
+            || pathname.ends_with("/v1alpha/")
+            || pathname.ends_with("/v1beta")
+            || pathname.ends_with("/v1beta/");
+        let version = if has_version { "" } else { "/v1beta" };
+        let url = format!(
+            "{}{}/models/{}:streamGenerateContent?alt=sse",
+            base_url,
+            version,
+            url_encode_component(model)
+        );
+        return reqwest::Url::parse(&url).map_err(|error| error.to_string());
+    }
+    let version = if route.protocol == "anthropic" || pathname == "/" {
+        "/v1"
+    } else {
+        ""
+    };
+    let suffix = match route.protocol.as_str() {
+        "anthropic" => "/messages",
+        "responses" => "/responses",
+        _ => "/chat/completions",
+    };
+    reqwest::Url::parse(&format!("{base_url}{version}{suffix}")).map_err(|error| error.to_string())
+}
+
+fn url_encode_component(value: &str) -> String {
+    let mut output = String::new();
+    for byte in value.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
+            output.push(byte as char);
+        } else {
+            output.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    output
+}
+
+fn gemini_native_endpoint(route: &RouteConfig, upstream_path: &str) -> Result<String, String> {
+    let base_url = route
+        .base_url
+        .as_deref()
+        .ok_or_else(|| "Model provider base URL is missing.".to_string())?;
+    let parsed = reqwest::Url::parse(base_url).map_err(|error| error.to_string())?;
+    let base_without_slash = base_url.trim_end_matches('/');
+    let normalized = if upstream_path.starts_with('/') {
+        upstream_path.to_string()
+    } else {
+        format!("/{upstream_path}")
+    };
+    let pathname = parsed.path();
+    let has_version = pathname.ends_with("/v1")
+        || pathname.ends_with("/v1/")
+        || pathname.ends_with("/v1alpha")
+        || pathname.ends_with("/v1alpha/")
+        || pathname.ends_with("/v1beta")
+        || pathname.ends_with("/v1beta/");
+    if has_version {
+        let stripped = ["/v1beta", "/v1alpha", "/v1"]
+            .iter()
+            .find_map(|prefix| {
+                if normalized == *prefix {
+                    Some(String::new())
+                } else {
+                    normalized
+                        .strip_prefix(&format!("{prefix}/"))
+                        .map(|rest| format!("/{rest}"))
+                }
+            })
+            .unwrap_or(normalized);
+        Ok(format!("{base_without_slash}{stripped}"))
+    } else {
+        Ok(format!("{base_without_slash}{normalized}"))
+    }
+}
+
+async fn read_request_body(body: Incoming) -> Result<Bytes, ProtocolFailure> {
+    match Limited::new(body, MAX_REQUEST_BYTES).collect().await {
+        Ok(collected) => Ok(collected.to_bytes()),
+        Err(_) => Err(ProtocolFailure {
+            status: StatusCode::PAYLOAD_TOO_LARGE,
+            message: "Model request is too large.".to_string(),
+        }),
+    }
+}
+
+async fn read_response_error_body(
+    response: &mut reqwest::Response,
+) -> Result<String, ProtocolFailure> {
+    if let Some(length) = response.content_length()
+        && length > MAX_ERROR_BYTES as u64
+    {
+        return Err(ProtocolFailure {
+            status: StatusCode::BAD_GATEWAY,
+            message: format!("Response body exceeds {MAX_ERROR_BYTES} byte limit"),
+        });
+    }
+    let mut output = Vec::new();
+    loop {
+        match response.chunk().await {
+            Ok(Some(chunk)) => {
+                if output.len() + chunk.len() > MAX_ERROR_BYTES {
+                    return Err(ProtocolFailure {
+                        status: StatusCode::BAD_GATEWAY,
+                        message: format!("Response body exceeds {MAX_ERROR_BYTES} byte limit"),
+                    });
+                }
+                output.extend_from_slice(&chunk);
+            }
+            Ok(None) => break,
+            Err(error) => {
+                return Err(ProtocolFailure {
+                    status: StatusCode::BAD_GATEWAY,
+                    message: error.to_string(),
+                });
+            }
+        }
+    }
+    Ok(String::from_utf8_lossy(&output).to_string())
+}
+
+fn native_response_stream(
+    upstream: reqwest::Response,
+    route: &RouteConfig,
+    deadline: Instant,
+) -> ResBody {
+    let route_protocol = route.route_protocol.clone();
+    let route_key = route.key.clone().unwrap_or_default();
+    let route_token = route.token.clone();
+    let body_stream = stream::unfold(
+        (upstream, 0usize, false),
+        move |(mut upstream, mut bytes, done)| {
+            let route_protocol = route_protocol.clone();
+            let route_key = route_key.clone();
+            let route_token = route_token.clone();
+            async move {
+                if done {
+                    return None;
+                }
+                let next = tokio::time::timeout_at(deadline.into(), upstream.chunk()).await;
+                match next {
+                    Err(_) => {
+                        let payload = error_frame(
+                            &route_protocol,
+                            "The model API request timed out.",
+                        );
+                        Some((Ok(Frame::data(payload)), (upstream, bytes, true)))
+                    }
+                    Ok(Err(error)) => {
+                        let mut message = format!("The model API stream failed: {error}");
+                        if !route_key.is_empty() {
+                            message = message.replace(&route_key, "[redacted]");
+                        }
+                        if !route_token.is_empty() {
+                            message = message.replace(&route_token, "[redacted]");
+                        }
+                        let payload = error_frame(&route_protocol, &message);
+                        Some((Ok(Frame::data(payload)), (upstream, bytes, true)))
+                    }
+                    Ok(Ok(None)) => None,
+                    Ok(Ok(Some(chunk))) => {
+                        bytes += chunk.len();
+                        if bytes > MAX_NATIVE_RESPONSE_BYTES {
+                            let payload = error_frame(
+                                &route_protocol,
+                                "The model API response exceeded its size limit.",
+                            );
+                            return Some((Ok(Frame::data(payload)), (upstream, bytes, true)));
+                        }
+                        let frame = Frame::data(chunk);
+                        Some((Ok(frame), (upstream, bytes, false)))
+                    }
+                }
+            }
+        },
+    );
+    stream_body(body_stream)
+}
+
+async fn relay_stream(upstream: reqwest::Response, deadline: Instant) -> ResBody {
+    let body_stream = stream::unfold(
+        (upstream, false),
+        move |(mut upstream, done)| async move {
+            if done {
+                return None;
+            }
+            let next = tokio::time::timeout_at(deadline.into(), upstream.chunk()).await;
+            match next {
+                Err(_) | Ok(Ok(None)) => None,
+                Ok(Ok(Some(chunk))) => Some((Ok(Frame::data(chunk)), (upstream, false))),
+                Ok(Err(error)) => Some((
+                    Err(io::Error::other(error.to_string())),
+                    (upstream, true),
+                )),
+            }
+        },
+    );
+    stream_body(body_stream)
+}
+
+struct BridgeStateHandle {
+    state: Arc<BridgeState>,
+}
+
+impl BridgeStateHandle {
+    async fn route_for(&self, id: &str) -> Option<Arc<RouteConfig>> {
+        if let Some(route) = self.state.routes.lock().unwrap().get(id).cloned() {
+            return Some(route);
+        }
+        let notified = self.state.route_notify.notified();
+        tokio::pin!(notified);
+        notified.as_mut().enable();
+        if let Some(route) = self.state.routes.lock().unwrap().get(id).cloned() {
+            return Some(route);
+        }
+        let _ = tokio::time::timeout(Duration::from_millis(500), notified).await;
+        self.state.routes.lock().unwrap().get(id).cloned()
+    }
+
+    async fn handle(self, request: Request<Incoming>) -> Response<ResBody> {
+        let method = request.method().clone();
+        let uri = request.uri().clone();
+        let pathname = uri.path().to_string();
+        let raw_query = uri.query().map(|q| format!("?{q}")).unwrap_or_default();
+        let request_headers = request.headers().clone();
+
+        let Some((route_id, route_path)) = split_bridge_path(&pathname)
+            .map(|(id, path)| (id.to_string(), path.to_string()))
+        else {
+            return error_response("", StatusCode::UNAUTHORIZED, "Model route authentication failed.".to_string());
+        };
+        let Some(route) = self.route_for(&route_id).await else {
+            return error_response("", StatusCode::UNAUTHORIZED, "Model route authentication failed.".to_string());
+        };
+
+        let authorization = auth_token(&request_headers);
+        let host_ok = header_string(&request_headers, "host")
+            .map(|host| host == self.state.expected_host)
+            .unwrap_or(false);
+        let origin_present = request_headers
+            .get("origin")
+            .and_then(|value| value.to_str().ok())
+            .map(|value| !value.is_empty())
+            .unwrap_or(false);
+        if origin_present
+            || !host_ok
+            || !constant_time_eq(authorization.as_bytes(), route.token.as_bytes())
+        {
+            return error_response(
+                &route.route_protocol,
+                StatusCode::UNAUTHORIZED,
+                "Model route authentication failed.".to_string(),
+            );
+        }
+
+        if route.mode == "delegate" {
+            return self
+                .handle_delegate(request, &route, &pathname, &raw_query)
+                .await;
+        }
+        self.handle_native(
+            request,
+            route,
+            method,
+            pathname,
+            route_path,
+            &raw_query,
+            request_headers,
+        )
+        .await
+    }
+
+    async fn handle_delegate(
+        self,
+        request: Request<Incoming>,
+        route: &Arc<RouteConfig>,
+        pathname: &str,
+        raw_query: &str,
+    ) -> Response<ResBody> {
+        let (parts, body) = request.into_parts();
+        let method = parts.method;
+        let headers = parts.headers;
+        let Some(base) = route.delegate_base_url.as_deref() else {
+            return error_response(
+                &route.route_protocol,
+                StatusCode::BAD_GATEWAY,
+                "Model bridge delegate endpoint is missing.".to_string(),
+            );
+        };
+        let Some(secret) = route.delegate_secret.as_deref() else {
+            return error_response(
+                &route.route_protocol,
+                StatusCode::BAD_GATEWAY,
+                "Model bridge delegate secret is missing.".to_string(),
+            );
+        };
+        let body = match read_request_body(body).await {
+            Ok(body) => body,
+            Err(error) => {
+                return error_response(&route.route_protocol, error.status, error.message);
+            }
+        };
+        let url = format!("{}{}{}", base.trim_end_matches('/'), pathname, raw_query);
+        let mut outbound = hyper::HeaderMap::new();
+        for (name, value) in headers.iter() {
+            let lower = name.as_str().to_ascii_lowercase();
+            if matches!(
+                lower.as_str(),
+                "host" | "connection" | "content-length" | "transfer-encoding" | "upgrade"
+            ) {
+                continue;
+            }
+            outbound.insert(name.clone(), value.clone());
+        }
+        if let Ok(value) = HeaderValue::from_str(secret) {
+            outbound.insert(HeaderName::from_static("x-tavro-bridge-internal"), value);
+        }
+        let deadline = Instant::now() + Duration::from_millis(MODEL_REQUEST_TIMEOUT_MS);
+        let request_builder = self
+            .state
+            .client
+            .request(method, &url)
+            .headers(outbound)
+            .body(body);
+        let upstream = tokio::time::timeout_at(deadline.into(), request_builder.send()).await;
+        let upstream = match upstream {
+            Err(_) => {
+                return error_response(
+                    &route.route_protocol,
+                    StatusCode::GATEWAY_TIMEOUT,
+                    "The model conversion service timed out.".to_string(),
+                );
+            }
+            Ok(Err(error)) => {
+                return error_response(
+                    &route.route_protocol,
+                    StatusCode::BAD_GATEWAY,
+                    redact(&format!("Model conversion service failed: {error}"), route),
+                );
+            }
+            Ok(Ok(response)) => response,
+        };
+        let status = upstream.status();
+        let content_type = upstream
+            .headers()
+            .get("content-type")
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or("application/json")
+            .to_string();
+        let cache_control = upstream
+            .headers()
+            .get("cache-control")
+            .and_then(|value| value.to_str().ok())
+            .map(ToString::to_string);
+        let stream = relay_stream(upstream, deadline).await;
+        let mut builder = Response::builder().status(status);
+        builder = builder.header("content-type", content_type);
+        if let Some(cache_control) = cache_control {
+            builder = builder.header("cache-control", cache_control);
+        }
+        builder
+            .body(stream)
+            .unwrap_or_else(|_| error_response(&route.route_protocol, StatusCode::BAD_GATEWAY, "Invalid response.".to_string()))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    async fn handle_native(
+        self,
+        request: Request<Incoming>,
+        route: Arc<RouteConfig>,
+        method: Method,
+        pathname: String,
+        route_path: String,
+        raw_query: &str,
+        request_headers: hyper::HeaderMap,
+    ) -> Response<ResBody> {
+        let (_parts, body) = request.into_parts();
+        if route.route_protocol == "gemini" {
+            return self
+                .handle_gemini(route, method, route_path, raw_query, request_headers, body)
+                .await;
+        }
+        let result = self
+            .handle_native_protocol(
+                route.clone(),
+                method,
+                pathname,
+                route_path,
+                request_headers,
+                body,
+            )
+            .await;
+        match result {
+            Ok(response) => response,
+            Err(error) => error_response(
+                &route.route_protocol,
+                error.status,
+                redact(&error.message, &route),
+            ),
+        }
+    }
+
+    async fn handle_gemini(
+        self,
+        route: Arc<RouteConfig>,
+        method: Method,
+        route_path: String,
+        raw_query: &str,
+        request_headers: hyper::HeaderMap,
+        body: Incoming,
+    ) -> Response<ResBody> {
+        let failure = |status: StatusCode, message: String| {
+            error_response(&route.route_protocol, status, redact(&message, &route))
+        };
+        if route.protocol != "gemini" {
+            return failure(
+                StatusCode::BAD_REQUEST,
+                "Antigravity bridge only forwards native Gemini API providers.".to_string(),
+            );
+        }
+        if !(method == Method::POST || method == Method::GET)
+            || !gemini_route_supported(&route_path)
+        {
+            return failure(
+                StatusCode::NOT_FOUND,
+                "This model API operation is not supported by the selected protocol.".to_string(),
+            );
+        }
+        let raw_body = if method == Method::POST {
+            match read_request_body(body).await {
+                Ok(bytes) => Some(bytes),
+                Err(error) => return failure(error.status, error.message),
+            }
+        } else {
+            None
+        };
+        let upstream_url = match gemini_native_endpoint(&route, &route_path) {
+            Ok(url) => format!("{url}{raw_query}"),
+            Err(message) => return failure(StatusCode::BAD_REQUEST, message),
+        };
+        let mut headers = hyper::HeaderMap::new();
+        for (name, value) in &route.custom_headers {
+            if let (Ok(name), Ok(value)) = (
+                HeaderName::from_bytes(name.as_bytes()),
+                HeaderValue::from_str(value),
+            ) {
+                headers.insert(name, value);
+            }
+        }
+        if let Ok(value) = HeaderValue::from_str(route.key.as_deref().unwrap_or_default()) {
+            headers.insert(HeaderName::from_static("x-goog-api-key"), value);
+        }
+        if let Some(content_type) = header_string(&request_headers, "content-type") {
+            if let Ok(value) = HeaderValue::from_str(&content_type) {
+                headers.insert(hyper::header::CONTENT_TYPE, value);
+            }
+        } else if method == Method::POST {
+            headers.insert(
+                hyper::header::CONTENT_TYPE,
+                HeaderValue::from_static("application/json"),
+            );
+        }
+        if let Some(accept) = header_string(&request_headers, "accept")
+            && let Ok(value) = HeaderValue::from_str(&accept)
+        {
+            headers.insert(hyper::header::ACCEPT, value);
+        }
+        let deadline = Instant::now() + Duration::from_millis(MODEL_REQUEST_TIMEOUT_MS);
+        let request_builder = self
+            .state
+            .client
+            .request(method, &upstream_url)
+            .headers(headers)
+            .body(raw_body.unwrap_or_default());
+        let upstream = match tokio::time::timeout_at(deadline.into(), request_builder.send()).await
+        {
+            Err(_) => {
+                return failure(
+                    StatusCode::GATEWAY_TIMEOUT,
+                    "The model API request timed out.".to_string(),
+                );
+            }
+            Ok(Err(error)) => {
+                return failure(StatusCode::BAD_GATEWAY, error.to_string());
+            }
+            Ok(Ok(response)) => response,
+        };
+        let status = upstream.status();
+        if status.is_redirection() {
+            return failure(
+                StatusCode::BAD_GATEWAY,
+                "Model API redirects are not allowed.".to_string(),
+            );
+        }
+        if !status.is_success() {
+            let mut upstream = upstream;
+            let detail = match read_response_error_body(&mut upstream).await {
+                Ok(detail) => detail,
+                Err(error) => return failure(error.status, error.message),
+            };
+            let body_text = redact(&detail, &route);
+            return Response::builder()
+                .status(status)
+                .header(
+                    "content-type",
+                    upstream
+                        .headers()
+                        .get("content-type")
+                        .and_then(|value| value.to_str().ok())
+                        .unwrap_or("application/json"),
+                )
+                .header("cache-control", "no-store")
+                .body(full_body(body_text))
+                .unwrap_or_else(|_| {
+                    failure(StatusCode::BAD_GATEWAY, "Invalid response.".to_string())
+                });
+        }
+        let content_type = upstream
+            .headers()
+            .get("content-type")
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or("application/json")
+            .to_string();
+        let stream = native_response_stream(upstream, &route, deadline);
+        Response::builder()
+            .status(StatusCode::OK)
+            .header("content-type", content_type)
+            .header("cache-control", "no-store")
+            .body(stream)
+            .unwrap_or_else(|_| {
+                failure(StatusCode::BAD_GATEWAY, "Invalid response.".to_string())
+            })
+    }
+
+    async fn handle_native_protocol(
+        self,
+        route: Arc<RouteConfig>,
+        method: Method,
+        pathname: String,
+        route_path: String,
+        request_headers: hyper::HeaderMap,
+        body: Incoming,
+    ) -> Result<Response<ResBody>, ProtocolFailure> {
+        let unmatched = || ProtocolFailure {
+            status: StatusCode::NOT_FOUND,
+            message: "This model API operation is not supported by the selected protocol."
+                .to_string(),
+        };
+        let Some(operation_path) = route_path.strip_prefix("/v1/") else {
+            return Err(unmatched());
+        };
+        if operation_path.contains('?') {
+            return Err(unmatched());
+        }
+        let operation = if route.route_protocol == "anthropic" {
+            "messages"
+        } else {
+            "responses"
+        };
+        let native = route.route_protocol == route.protocol;
+        let auxiliary_suffix = if operation == "messages" {
+            "count_tokens"
+        } else {
+            "compact"
+        };
+        let native_auxiliary = native
+            && operation_path == format!("{operation}/{auxiliary_suffix}");
+        if method != Method::POST || (operation_path != operation && !native_auxiliary) {
+            return Err(unmatched());
+        }
+        let raw_body = read_request_body(body).await?;
+        let (_parsed, model) = parse_body_model(&raw_body)?;
+        let turn_key = if route.route_protocol == "responses" {
+            codex_turn_key(&request_headers, &pathname, &model)
+        } else {
+            None
+        };
+        if let Some(key) = turn_key.as_deref()
+            && self.state.denied_turns.lock().unwrap().contains(key)
+        {
+            return Err(ProtocolFailure {
+                status: StatusCode::FORBIDDEN,
+                message: CODEX_OFFICIAL_CLIENTS_ONLY.to_string(),
+            });
+        }
+        let content_type = if native {
+            header_string(&request_headers, "content-type")
+        } else {
+            None
+        };
+        let accept = if native {
+            header_string(&request_headers, "accept")
+        } else {
+            None
+        };
+        let headers = build_bridge_upstream_headers(
+            &route,
+            native,
+            &request_headers,
+            content_type.as_deref(),
+            accept.as_deref(),
+        );
+        let endpoint = bridge_api_endpoint(&route, &model)
+            .map_err(|message| ProtocolFailure {
+                status: StatusCode::BAD_REQUEST,
+                message,
+            })?;
+        let suffix = if native_auxiliary {
+            format!("/{}", if operation == "messages" { "count_tokens" } else { "compact" })
+        } else {
+            String::new()
+        };
+        let upstream_url = format!("{endpoint}{suffix}");
+        let deadline = Instant::now() + Duration::from_millis(MODEL_REQUEST_TIMEOUT_MS);
+        let request_builder = self
+            .state
+            .client
+            .post(&upstream_url)
+            .headers(headers)
+            .body(raw_body);
+        let upstream = match tokio::time::timeout_at(deadline.into(), request_builder.send()).await
+        {
+            Err(_) => {
+                return Err(ProtocolFailure {
+                    status: StatusCode::GATEWAY_TIMEOUT,
+                    message: "The model API request timed out.".to_string(),
+                });
+            }
+            Ok(Err(error)) => {
+                return Err(ProtocolFailure {
+                    status: StatusCode::BAD_GATEWAY,
+                    message: error.to_string(),
+                });
+            }
+            Ok(Ok(response)) => response,
+        };
+        let status = upstream.status();
+        if status.is_redirection() {
+            return Err(ProtocolFailure {
+                status: StatusCode::BAD_GATEWAY,
+                message: "Model API redirects are not allowed.".to_string(),
+            });
+        }
+        if !status.is_success() {
+            let mut upstream = upstream;
+            let detail = read_response_error_body(&mut upstream).await?;
+            if route.route_protocol == "responses"
+                && status == StatusCode::FORBIDDEN
+                && detail.contains(CODEX_OFFICIAL_CLIENTS_ONLY)
+            {
+                if let Some(key) = turn_key {
+                    self.state.denied_turns.lock().unwrap().insert(key);
+                }
+                return Err(ProtocolFailure {
+                    status,
+                    message: CODEX_OFFICIAL_CLIENTS_ONLY.to_string(),
+                });
+            }
+            return Err(ProtocolFailure {
+                status,
+                message: format!("Model API returned HTTP {}: {detail}", status.as_u16()),
+            });
+        }
+        let content_type = upstream
+            .headers()
+            .get("content-type")
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or("application/json")
+            .to_string();
+        let stream = native_response_stream(upstream, &route, deadline);
+        Response::builder()
+            .status(status)
+            .header("content-type", content_type)
+            .header("cache-control", "no-store")
+            .body(stream)
+            .map_err(|_| ProtocolFailure {
+                status: StatusCode::BAD_GATEWAY,
+                message: "Invalid response.".to_string(),
+            })
+    }
+}
+
+fn split_bridge_path(pathname: &str) -> Option<(&str, &str)> {
+    let rest = pathname.strip_prefix("/bridge/")?;
+    if rest.len() < 66 {
+        return None;
+    }
+    let (id, suffix) = rest.split_at(64);
+    if !is_lower_hex_64(id) || !suffix.starts_with('/') {
+        return None;
+    }
+    Some((id, suffix))
+}
+
+fn auth_token(headers: &hyper::HeaderMap) -> String {
+    if let Some(value) = header_string(headers, "authorization") {
+        return value.strip_prefix("Bearer ").unwrap_or(&value).to_string();
+    }
+    if let Some(value) = header_string(headers, "x-api-key") {
+        return value;
+    }
+    if let Some(value) = header_string(headers, "x-goog-api-key") {
+        return value;
+    }
+    String::new()
+}
+
+fn gemini_route_supported(route_path: &str) -> bool {
+    let stripped = if let Some(rest) = route_path.strip_prefix("/v1beta/") {
+        rest
+    } else if let Some(rest) = route_path.strip_prefix("/v1alpha/") {
+        rest
+    } else if let Some(rest) = route_path.strip_prefix("/v1/") {
+        rest
+    } else if let Some(rest) = route_path.strip_prefix('/') {
+        rest
+    } else {
+        return false;
+    };
+    stripped == "models" || stripped.starts_with("models/")
+}
+
+fn register_route(state: &Arc<BridgeState>, route: RouteConfig) {
+    let mut routes = state.routes.lock().unwrap();
+    if !routes.contains_key(&route.id) && routes.len() >= MAX_BRIDGE_ROUTES {
+        return;
+    }
+    routes.insert(route.id.clone(), Arc::new(route));
+    drop(routes);
+    state.route_notify.notify_waiters();
+}
+
+async fn serve_connection(
+    stream: TcpStream,
+    state: Arc<BridgeState>,
+    shutdown: watch::Receiver<bool>,
+) {
+    let service = service_fn(move |request: Request<Incoming>| {
+        let handle = BridgeStateHandle {
+            state: state.clone(),
+        };
+        async move { Ok::<_, Infallible>(handle.handle(request).await) }
+    });
+    let mut builder = http1::Builder::new();
+    builder
+        .keep_alive(true)
+        .header_read_timeout(Some(Duration::from_secs(15)))
+        .timer(TokioTimer::new());
+    let connection = builder.serve_connection(TokioIo::new(stream), service);
+    tokio::pin!(connection);
+    let mut shutdown = shutdown;
+    tokio::select! {
+        result = &mut connection => {
+            if let Err(_error) = result {
+                // Connection errors end only this client stream.
+            }
+        }
+        _ = shutdown.changed() => {}
+    }
+}
+
+async fn serve_accept_loop(
+    listener: TcpListener,
+    state: Arc<BridgeState>,
+    mut shutdown: watch::Receiver<bool>,
+) {
+    let permits = Arc::new(Semaphore::new(MAX_CONNECTIONS));
+    let mut connections = JoinSet::new();
+    loop {
+        tokio::select! {
+            _ = shutdown.changed() => {
+                if *shutdown.borrow() {
+                    break;
+                }
+            }
+            joined = connections.join_next(), if !connections.is_empty() => {
+                drop(joined);
+            }
+            accepted = listener.accept() => {
+                match accepted {
+                    Ok((stream, _peer)) => {
+                        let Ok(permit) = permits.clone().try_acquire_owned() else {
+                            drop(stream);
+                            continue;
+                        };
+                        let state = state.clone();
+                        let shutdown_rx = shutdown.clone();
+                        connections.spawn(async move {
+                            let _permit = permit;
+                            serve_connection(stream, state, shutdown_rx).await;
+                        });
+                    }
+                    Err(_) => {
+                        tokio::time::sleep(Duration::from_millis(10)).await;
+                    }
+                }
+            }
+        }
+    }
+    connections.abort_all();
+    while connections.join_next().await.is_some() {}
+}
+
+fn emit_ready(port: u16) -> io::Result<()> {
+    let mut stdout = io::stdout().lock();
+    writeln!(stdout, "{}", json!({"type": "ready", "port": port}))?;
+    stdout.flush()
+}
+
+/// Loopback HTTP/SSE protocol bridge data plane launched by the desktop host.
+pub fn serve_ccswitch_bridge() -> io::Result<()> {
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()?;
+    runtime.block_on(run_bridge())
+}
+
+async fn run_bridge() -> io::Result<()> {
+    let listener = TcpListener::bind(("127.0.0.1", 0)).await?;
+    let port = listener.local_addr()?.port();
+    let expected_host = format!("127.0.0.1:{port}");
+    let client = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .connect_timeout(Duration::from_secs(15))
+        .build()
+        .map_err(io::Error::other)?;
+    let state = Arc::new(BridgeState {
+        routes: Mutex::new(HashMap::new()),
+        route_notify: Notify::new(),
+        denied_turns: Mutex::new(BoundedTurns::new()),
+        client,
+        expected_host,
+    });
+    let (shutdown_tx, shutdown_rx) = watch::channel(false);
+    emit_ready(port)?;
+
+    let stdin_state = state.clone();
+    let stdin_shutdown = shutdown_tx.clone();
+    tokio::spawn(async move {
+        let reader = BufReader::new(tokio::io::stdin());
+        let mut lines = reader.lines();
+        loop {
+            match lines.next_line().await {
+                Ok(Some(line)) => {
+                    let trimmed = line.trim();
+                    if trimmed.is_empty() {
+                        continue;
+                    }
+                    match serde_json::from_str::<ControlCommand>(trimmed) {
+                        Ok(ControlCommand::Register { route }) => {
+                            register_route(&stdin_state, *route);
+                        }
+                        Ok(ControlCommand::Close) => {
+                            let _ = stdin_shutdown.send(true);
+                            break;
+                        }
+                        Err(_) => {
+                            let _ = writeln!(
+                                std::io::stderr(),
+                                "tavro-rust models-ccswitch-bridge rejected a control frame"
+                            );
+                        }
+                    }
+                }
+                Ok(None) | Err(_) => {
+                    let _ = stdin_shutdown.send(true);
+                    break;
+                }
+            }
+        }
+    });
+
+    #[cfg(unix)]
+    {
+        let parent_shutdown = shutdown_tx.clone();
+        let initial_parent = unsafe { libc::getppid() };
+        tokio::spawn(async move {
+            let mut interval = tokio::time::interval(Duration::from_millis(500));
+            loop {
+                interval.tick().await;
+                let current_parent = unsafe { libc::getppid() };
+                if current_parent != initial_parent || current_parent <= 1 {
+                    let _ = parent_shutdown.send(true);
+                    break;
+                }
+                if *parent_shutdown.borrow() {
+                    break;
+                }
+            }
+        });
+    }
+
+    serve_accept_loop(listener, state, shutdown_rx).await;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn test_route() -> RouteConfig {
+        RouteConfig {
+            id: "a".repeat(64),
+            token: "b".repeat(64),
+            mode: "native".to_string(),
+            protocol: "responses".to_string(),
+            route_protocol: "responses".to_string(),
+            base_url: Some("https://example.invalid/v1".to_string()),
+            key: Some("secret-key".to_string()),
+            bearer: true,
+            custom_headers: BTreeMap::new(),
+            delegate_base_url: None,
+            delegate_secret: None,
+        }
+    }
+
+    #[test]
+    fn bridge_path_requires_64_hex_route_and_suffix() {
+        let id = "a".repeat(64);
+        let path = format!("/bridge/{id}/v1/responses");
+        let (parsed_id, suffix) = split_bridge_path(&path).expect("valid bridge path");
+        assert_eq!(parsed_id, id);
+        assert_eq!(suffix, "/v1/responses");
+        assert!(split_bridge_path(&format!("/bridge/{id}")).is_none());
+        assert!(split_bridge_path("/bridge/nothex/v1/responses").is_none());
+    }
+
+    #[test]
+    fn turn_key_is_stable_for_same_turn_and_differs_for_new_turn() {
+        let mut headers = hyper::HeaderMap::new();
+        headers.insert(
+            HeaderName::from_static("x-codex-turn-metadata"),
+            HeaderValue::from_str(r#"{"thread_id":"t","turn_id":"u"}"#).unwrap(),
+        );
+        let first = codex_turn_key(&headers, "/bridge/x/v1/responses", "model").unwrap();
+        let again = codex_turn_key(&headers, "/bridge/x/v1/responses", "model").unwrap();
+        assert_eq!(first, again);
+        headers.insert(
+            HeaderName::from_static("x-codex-turn-metadata"),
+            HeaderValue::from_str(r#"{"thread_id":"t","turn_id":"u2"}"#).unwrap(),
+        );
+        let next = codex_turn_key(&headers, "/bridge/x/v1/responses", "model").unwrap();
+        assert_ne!(first, next);
+    }
+
+    #[test]
+    fn bounded_turns_evicts_oldest_past_capacity() {
+        let mut turns = BoundedTurns::new();
+        for index in 0..MAX_DENIED_TURNS {
+            turns.insert(format!("turn-{index}"));
+        }
+        turns.insert("turn-new".to_string());
+        assert!(!turns.contains("turn-0"));
+        assert!(turns.contains("turn-1"));
+        assert!(turns.contains("turn-new"));
+    }
+
+    #[test]
+    fn redaction_removes_provider_key_and_route_token() {
+        let route = test_route();
+        let text = format!("key=secret-key token={}", route.token);
+        let redacted = redact(&text, &route);
+        assert!(!redacted.contains("secret-key"));
+        assert!(!redacted.contains(&route.token));
+        assert!(redacted.contains("[redacted]"));
+    }
+
+    #[test]
+    fn native_headers_preserve_codex_official_headers_and_drop_cookie() {
+        let route = test_route();
+        let mut incoming = hyper::HeaderMap::new();
+        incoming.insert("session-id", HeaderValue::from_static("session-1"));
+        incoming.insert("thread-id", HeaderValue::from_static("thread-1"));
+        incoming.insert("x-codex-window-id", HeaderValue::from_static("window:0"));
+        incoming.insert("x-openai-internal", HeaderValue::from_static("true"));
+        incoming.insert("cookie", HeaderValue::from_static("secret=1"));
+        incoming.insert("host", HeaderValue::from_static("evil.example"));
+        let headers = build_bridge_upstream_headers(
+            &route,
+            true,
+            &incoming,
+            Some("application/json"),
+            Some("text/event-stream"),
+        );
+        assert_eq!(
+            headers.get("session-id").and_then(|v| v.to_str().ok()),
+            Some("session-1")
+        );
+        assert_eq!(
+            headers.get("thread-id").and_then(|v| v.to_str().ok()),
+            Some("thread-1")
+        );
+        assert_eq!(
+            headers.get("x-codex-window-id").and_then(|v| v.to_str().ok()),
+            Some("window:0")
+        );
+        assert_eq!(
+            headers.get("x-openai-internal").and_then(|v| v.to_str().ok()),
+            Some("true")
+        );
+        assert_eq!(
+            headers.get("authorization").and_then(|v| v.to_str().ok()),
+            Some("Bearer secret-key")
+        );
+        assert!(headers.get("cookie").is_none());
+        assert!(headers.get("host").is_none());
+    }
+}

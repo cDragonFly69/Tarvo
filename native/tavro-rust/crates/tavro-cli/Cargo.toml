@@ -8,6 +8,7 @@ publish.workspace = true
 
 [dependencies]
 tavro-usage = { path = "../tavro-usage" }
+tavro-models = { path = "../tavro-models" }
 tavro-knowledge = { path = "../tavro-knowledge" }
 tavro-history = { path = "../tavro-history" }
 tavro-workspace = { path = "../tavro-workspace" }
