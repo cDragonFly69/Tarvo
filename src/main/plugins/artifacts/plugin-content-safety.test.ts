@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs'
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { join, resolve } from 'node:path'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { disposeWatcherProcess } from '../../ipc/filesystem/watcher-process/parcel-watcher-process'
 import {
   pluginManifestSchema,
@@ -14,7 +14,27 @@ import {
 } from './plugin-artifact-validation'
 import { hashPluginTree } from './plugin-content-hash'
 
+const ORIGINAL_RUST_PATH = process.env.TAVRO_RUST_RUNTIME_PATH
 const roots: string[] = []
+
+beforeAll(() => {
+  if (!process.env.TAVRO_RUST_RUNTIME_PATH) {
+    process.env.TAVRO_RUST_RUNTIME_PATH = resolve(
+      process.cwd(),
+      'native/tavro-rust/.build',
+      `${process.platform}-${process.arch}`,
+      process.platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust'
+    )
+  }
+})
+
+afterAll(() => {
+  if (ORIGINAL_RUST_PATH === undefined) {
+    delete process.env.TAVRO_RUST_RUNTIME_PATH
+  } else {
+    process.env.TAVRO_RUST_RUNTIME_PATH = ORIGINAL_RUST_PATH
+  }
+})
 
 async function tempRoot(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), 'tavro-plugin-content-test-'))

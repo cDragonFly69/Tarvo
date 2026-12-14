@@ -12,6 +12,7 @@ tavro-knowledge = { path = "../tavro-knowledge" }
 tavro-history = { path = "../tavro-history" }
 tavro-workspace = { path = "../tavro-workspace" }
 tavro-runtime = { path = "../tavro-runtime" }
+tavro-tools = { path = "../tavro-tools" }
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true

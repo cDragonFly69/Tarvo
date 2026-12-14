@@ -1,7 +1,8 @@
 import { createReadStream } from 'node:fs'
-import { realpath, stat } from 'node:fs/promises'
+import { realpath } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathInsidePluginRoot } from '../../../shared/plugins/artifacts/plugin-root-containment'
+import { resolveContainedArtifactViaRust } from './rust-tools-policy-client'
 
 /** Reads plugin files by their real path, refusing any that a symlink takes outside the plugin.
  *  Free of manifest code so the plain-Node check bundle can share it. */
@@ -49,26 +50,18 @@ export function isInsidePluginRoot(rootReal: string, artifactReal: string): bool
   return pathInsidePluginRoot(rootReal, artifactReal) !== null
 }
 
-export async function resolvePathFromRealRoot(
+export function resolvePathFromRealRoot(
   rootDir: string,
   rootReal: string,
   relativePath: string,
   kind: 'file' | 'directory',
   maxBytes?: number
 ): Promise<string> {
-  const artifactReal = await realpath(resolve(rootDir, ...relativePath.split(/[\\/]/)))
-  if (!isInsidePluginRoot(rootReal, artifactReal)) {
-    throw new Error('resolves outside the plugin directory')
-  }
-  const artifactStat = await stat(artifactReal)
-  if (kind === 'file' && !artifactStat.isFile()) {
-    throw new Error('is not a regular file')
-  }
-  if (kind === 'directory' && !artifactStat.isDirectory()) {
-    throw new Error('is not a directory')
-  }
-  if (kind === 'file' && maxBytes !== undefined && artifactStat.size > maxBytes) {
-    throw new Error(`exceeds the ${maxBytes}-byte artifact limit`)
-  }
-  return artifactReal
+  return resolveContainedArtifactViaRust({
+    rootDir,
+    rootReal,
+    relativePath,
+    kind,
+    maxBytes
+  })
 }
