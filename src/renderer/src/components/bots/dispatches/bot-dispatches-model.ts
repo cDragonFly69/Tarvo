@@ -45,7 +45,7 @@ export function classifyDispatchBucket(
   if (status === 'permission' || status === 'unconfirmed' || status === 'failed') {
     return 'needs-you'
   }
-  if (status === 'working' || status === 'monitoring' || status === 'active') {
+  if (status === 'working' || status === 'monitoring') {
     return 'running'
   }
   return 'completed'
@@ -71,7 +71,7 @@ export function groupBotDispatches(entries: readonly BotDispatchEntry[]): Groupe
     running,
     needsYou,
     completed,
-    activeCount: running.length + needsYou.length,
+    activeCount: running.length,
     totalCount: sorted.length
   }
 }

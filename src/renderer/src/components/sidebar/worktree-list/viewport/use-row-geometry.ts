@@ -61,13 +61,21 @@ export function useWorktreeRowGeometry(args: {
         if (first === undefined || last === undefined) {
           return
         }
+        const firstFrame = projection.frames[first]
+        if (!firstFrame) {
+          return
+        }
         let trailing = 0
-        let parent = projection.frames[first].parent
+        let parent = firstFrame.parent
         while (parent !== null) {
-          if (projection.frames[parent].end === last) {
+          const parentFrame = projection.frames[parent]
+          if (!parentFrame) {
+            break
+          }
+          if (parentFrame.end === last) {
             trailing += 7
           }
-          parent = projection.frames[parent].parent
+          parent = parentFrame.parent
         }
         const range = {
           group: group.key,

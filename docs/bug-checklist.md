@@ -202,6 +202,25 @@
   - 虚拟列表（`@tanstack/react-virtual`）中**严禁在子组件 `return null` 来“隐藏”行**，否则外层虚拟行槽位、估算高度与 `frame.after` 间距仍会参与布局并累积成空白断层；必须先在行投影 ViewModel 层完成过滤或拍平后再交给虚拟列表渲染。
   - 项目会话列表后续若调整排序、分页或迁移投影逻辑，必须保持“每项目单一连续会话容器”不变量，禁止重新引入按 worktree 拆分的多层外壳与额外底边距。
 
+### BUG-019：侧边栏拍平项目会话行后 `useWorktreeRowGeometry` 数组越界崩溃，以及顶栏「派发会话」将历史空闲工作者误计为进行中
+
+- **状态**：已修复
+- **分类**：侧边栏虚拟列表行投影一致性 / Bot 派发状态计数
+- **现象**：
+  1. 启动 `Tavro.app` 后左侧整个工作区列表立即落入 `sidebar.worktrees` ErrorBoundary，显示「工作区列表出现错误 — 活动工作区保持打开状态，重试列表或切换视图」（日志报错 `TypeError: Cannot read properties of undefined (reading 'parent')`）。
+  2. 右侧 Bot 主舞台顶栏显示 `⚡ 派发会话 (29/43)` 与内联条 `正在执行任务… 29/43 进行中`，而当时没有任何工作者正在运行。
+- **根因**：
+  1. `VirtualizedWorktreeViewport.tsx` 引入 `renderRows = useFlattenedViewportRows(rows, groupBy)` 后，`useLineageRowProjection` 与 `useWorktreeListVirtualizer` 均基于拍平后的 `renderRows`（更短）构建 `projection.frames`，但紧随其后的 `useWorktreeRowGeometry` 与 `useWorktreeDragSession` 仍传入未拍平的原始 `rows`（更长）；当 `rows` 中 `item` 索引大于等于 `projection.frames.length` 时，`use-row-geometry.ts` 直接读取 `projection.frames[first].parent` 触发运行时 `TypeError`；同时 `worktree-drag-units.ts` 与 `drag/groups.ts` 也未兼容 `ProjectSessionsRow`（导致 `tc:web` 报错且传入 `renderRows` 时会落空访问 `row.worktree.hostId`）。
+  2. `bot-dispatches-model.ts` 中的 `classifyDispatchBucket` 将 `WorktreeStatus === 'active'`（仅表示工作区存在已打开的终端或空闲会话，并非正在运行）归类为 `'running'`，且 `groupBotDispatches` 把 `needsYou` 一并计入 `activeCount`，导致历史空闲工作者全部被统计为「进行中」并展示虚假的「正在执行任务…」。
+- **修复方案**：
+  - `VirtualizedWorktreeViewport.tsx` 将 `renderRows` 统一传入 `useWorktreeRowGeometry` 与 `useWorktreeDragSession`，保持 `renderRows`、`projection.frames` 与虚拟化测量索引 1:1 对齐；
+  - `worktree-drag-units.ts`、`drag/groups.ts` 与 `drag/use-session.ts` 完整支持 `RenderRow`（含 `type: 'project-sessions'` 跳过分支），并在 `use-row-geometry.ts` 补齐 `projection.frames` 边界保护，消除 `tc:web` 类型错误；
+  - `bot-dispatches-model.ts` 移除 `classifyDispatchBucket` 对 `'active'` 的误判（仅 `'working' | 'monitoring'` 归入 `'running'`），`activeCount` 严格统计真正运行中的 `running.length`；`BotInlineDispatchesBar.tsx` 在无运行中任务时展示待确认数量或「N 个子任务」，不再展示虚假的「正在执行任务…」。
+- **回归测试**：`src/renderer/src/components/sidebar/worktree-list/viewport/VirtualizedWorktreeViewport.mount.test.tsx`（在 `RecoverableRenderErrorBoundary` 内真实挂载多项目、多 worktree、置顶、空项目、活跃/孤儿 Bot 与 `SidebarBotsNavEntry`，切换 `groupBy` 与折叠状态断言零异常）、`src/renderer/src/components/bots/dispatches/bot-dispatches-interaction.test.tsx`（验证 29 个 `'active'` + 14 个 `'done'` 工作者显示 `(43)` 与 `43 个子任务` 且不含 `进行中` / `正在执行任务`）
+- **重构注意事项**：
+  - 凡是在 `VirtualizedWorktreeViewport` 中对 `rows` 做派生转换（如拍平为 `renderRows`）时，**所有依赖 `projection.frames` 或虚拟行下标的 Hook（布局几何、拖拽会话、测量同步）必须统一消费同一份 `renderRows`**，并保持 `tc:web` 零类型错误。
+  - 统计 Bot 工作者「运行中」状态时，必须复用 `countLiveBotWorkspaces` 语义（仅 `'working' | 'monitoring'`），**禁止把 `'active'`（有打开终端/空闲会话）当作运行中**。
+
 ---
 
 ## 五、Rust 迁移边界与兼容性（Rust Migration Parity）

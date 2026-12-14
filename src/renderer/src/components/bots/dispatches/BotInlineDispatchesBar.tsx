@@ -92,9 +92,13 @@ export function BotInlineDispatchesBar({ bot }: { bot: Bot }): React.JSX.Element
                       active: grouped.activeCount,
                       total: grouped.totalCount
                     })
-                  : t('bots.dispatches.inlineTotalCount', '{{total}} 个子任务', {
-                      total: grouped.totalCount
-                    })}
+                  : grouped.needsYou.length > 0
+                    ? t('bots.dispatches.inlineNeedsYouCount', '{{count}} 项待确认', {
+                        count: grouped.needsYou.length
+                      })
+                    : t('bots.dispatches.inlineTotalCount', '{{total}} 个子任务', {
+                        total: grouped.totalCount
+                      })}
               </span>
             ) : null}
           </button>
