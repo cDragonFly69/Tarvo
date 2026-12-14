@@ -84,7 +84,7 @@ let runningGateway: Promise<RunningGateway> | undefined
 let quitRegistered = false
 
 async function startGateway(): Promise<RunningGateway> {
-  const binary = findCliProxyApiBinary()
+  const binary = await findCliProxyApiBinary()
   if (!binary) {
     throw new Error(
       'CLIProxyAPI binary was not found. Build ~/codeproject/CLIProxyAPI/cli-proxy-api or set TAVRO_CLIPROXY_API_BIN.'

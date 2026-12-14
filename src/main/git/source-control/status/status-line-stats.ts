@@ -1,5 +1,8 @@
 import type { GitStatusEntry } from '../../../../shared/git/status/git-status-types'
-import { collectGitStatusLineStatInputs } from '../../../../shared/git/status/git-status-line-stat-inputs'
+import {
+  collectGitStatusLineStatInputs,
+  type GitStatusSimilarity
+} from '../../../../shared/git/status/git-status-line-stat-inputs'
 import {
   applyLineStats,
   collectUntrackedAdditions,
@@ -19,10 +22,16 @@ import { readStampedGitConfig, type StampedGitConfig } from '../input-stamps/sta
 import { addGitattributesStampPaths } from '../input-stamps/gitattributes-stamp-paths'
 import { readWorktreePathsDiffStamp } from '../input-stamps/worktree-diff-stamp'
 
+const NUMSTAT_SIMILARITY_FLAG: Record<GitStatusSimilarity, string> = {
+  none: '--no-renames',
+  rename: '-M',
+  copy: '-C'
+}
+
 async function runNumstat(
   worktreePath: string,
   cached: boolean,
-  detectRenames: boolean,
+  similarity: GitStatusSimilarity,
   options: GitRuntimeOptions = {}
 ): Promise<Map<string, GitLineStats> | null> {
   try {
@@ -36,7 +45,7 @@ async function runNumstat(
         '-z',
         ...(cached ? ['--cached'] : []),
         '--numstat',
-        detectRenames ? '-M' : '--no-renames'
+        NUMSTAT_SIMILARITY_FLAG[similarity]
       ],
       {
         ...gitReadOptionsForWorktree(worktreePath, options),
@@ -94,7 +103,7 @@ function numstatStampPaths(entries: readonly GitStatusEntry[], cached: boolean):
 async function readNumstatThroughSettledCache(
   worktreePath: string,
   cached: boolean,
-  detectRenames: boolean,
+  similarity: GitStatusSimilarity,
   entries: readonly GitStatusEntry[],
   configRead: Promise<StampedGitConfig | null>,
   options: GitRuntimeOptions
@@ -104,18 +113,18 @@ async function readNumstatThroughSettledCache(
   // Null config means reuse is off or Git reads config and attributes the host cannot stamp (WSL).
   const config = stampPaths ? await configRead : null
   if (!stampPaths || !config) {
-    return runNumstat(worktreePath, cached, detectRenames, options)
+    return runNumstat(worktreePath, cached, similarity, options)
   }
   const stamp = await readWorktreePathsDiffStamp(worktreePath, stampPaths, options, [
     ...config.files,
     ...config.attributeFiles
   ])
-  const readKey = JSON.stringify([worktreePath, cached, detectRenames])
+  const readKey = JSON.stringify([worktreePath, cached, similarity])
   const reused = settledNumstatCache.get(readKey, stamp)
   if (reused) {
     return reused
   }
-  const stats = await runNumstat(worktreePath, cached, detectRenames, options)
+  const stats = await runNumstat(worktreePath, cached, similarity, options)
   if (stats) {
     settledNumstatCache.set(readKey, stamp, stats, readGeneration)
   }
@@ -131,7 +140,7 @@ export async function attachLineStats(
   if (entries.length === 0) {
     return true
   }
-  const { hasStaged, hasUnstaged, hasStagedRenames, hasUnstagedRenames, untrackedPaths } =
+  const { hasStaged, hasUnstaged, stagedSimilarity, unstagedSimilarity, untrackedPaths } =
     collectGitStatusLineStatInputs(entries)
   const emptyStats = new Map<string, GitLineStats>()
   // One config read serves both passes.
@@ -139,13 +148,13 @@ export async function attachLineStats(
     (hasStaged || hasUnstaged) && isNumstatReuseEnabled()
       ? readStampedGitConfig(worktreePath, options)
       : Promise.resolve(null)
-  // Approximates status's rename policy: -M only for areas where status reported a rename.
+  // A copied row needs -C (which includes renames); otherwise numstat counts the whole target as an addition.
   const [stagedStats, unstagedStats, untrackedStats] = await Promise.all([
     hasStaged
       ? readNumstatThroughSettledCache(
           worktreePath,
           true,
-          hasStagedRenames,
+          stagedSimilarity,
           entries,
           configRead,
           options
@@ -155,7 +164,7 @@ export async function attachLineStats(
       ? readNumstatThroughSettledCache(
           worktreePath,
           false,
-          hasUnstagedRenames,
+          unstagedSimilarity,
           entries,
           configRead,
           options

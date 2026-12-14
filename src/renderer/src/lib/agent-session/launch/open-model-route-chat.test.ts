@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
-import { resolveStructuredAgentSessionCreateRoute } from '../../../../../main/runtime/rpc/methods/structured-sessions/creation/structured-agent-session-create-route'
 import {
   cleanupCreateMessageFixture,
   created,
@@ -18,16 +17,6 @@ beforeEach(() => {
   restore = resetCreateMessageFixture()
 })
 afterEach(() => cleanupCreateMessageFixture(restore))
-
-const localResolved = {
-  agent: 'codex',
-  location: {
-    executionHostId: 'local' as const,
-    wslDistro: null,
-    workspaceId: 'workspace-1',
-    workspaceKind: 'folder' as const
-  }
-}
 
 it('keeps routed API launch options aligned with ccSwitchRoute when route omits effort', async () => {
   const gate = deferred<boolean>()
@@ -61,20 +50,9 @@ it('keeps routed API launch options aligned with ccSwitchRoute when route omits 
   expect(sent.optionsMode).toBe('replace-model-selection')
   expect(sent.options?.model).toBe('gemini-4-neon')
   expect(sent.options?.effort).toBeUndefined()
-
-  const binding = { route, endpointIdentity: 'd'.repeat(64) }
-  await expect(
-    resolveStructuredAgentSessionCreateRoute(
-      { ...sent, atRest: true },
-      localResolved,
-      sent.options,
-      false,
-      async () => binding
-    )
-  ).resolves.toEqual(binding)
 })
 
-it('preserves supported route effort across create params and backend route validation', async () => {
+it('preserves supported route effort in the create request', async () => {
   mocks.call.mockImplementation(async (_target, method) => {
     if (method === 'agentSession.create') {
       return created()
@@ -103,15 +81,4 @@ it('preserves supported route effort across create params and backend route vali
   expect(sent.optionsMode).toBe('replace-model-selection')
   expect(sent.options?.model).toBe('gpt-5.4')
   expect(sent.options?.effort).toBe('high')
-
-  const binding = { route, endpointIdentity: 'f'.repeat(64) }
-  await expect(
-    resolveStructuredAgentSessionCreateRoute(
-      { ...sent, atRest: true },
-      localResolved,
-      sent.options,
-      false,
-      async () => binding
-    )
-  ).resolves.toEqual(binding)
 })

@@ -2,6 +2,8 @@ export type OpenCodeUsageProcessedDatabase = {
   path: string
   mtimeMs: number
   size: number
+  /** Missing on legacy cache entries; null records that there is no non-empty WAL. */
+  walFingerprint?: string | null
 }
 
 export type OpenCodeUsageLocationBreakdown = {

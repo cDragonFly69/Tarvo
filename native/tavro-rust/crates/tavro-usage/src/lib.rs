@@ -69,6 +69,8 @@ pub use antigravity_models::{
     split_antigravity_model_level,
 };
 pub use antigravity_protocol::serve_antigravity_usage;
+mod antigravity_quota;
+pub use antigravity_quota::parse_antigravity_quota;
 pub use antigravity_sqlite::read_antigravity_database;
 pub use claude_aggregation::aggregate_claude_input;
 pub use claude_projection_input::project_claude_input;

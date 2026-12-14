@@ -159,7 +159,8 @@ async function prepareOpenCodeImport(input: {
   }
   const read = await readOpenCodeNativeChatTranscriptFull(
     input.sessionId,
-    dbPath ? { resolveDbPath: async () => dbPath } : {}
+    dbPath ? { resolveDbPath: async () => dbPath } : {},
+    input.options?.signal
   )
   if ('error' in read) {
     return { ok: false, error: read.error }

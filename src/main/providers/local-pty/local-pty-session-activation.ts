@@ -38,6 +38,7 @@ import {
   ptyProcesses,
   ptyReportsChildExitStatus,
   ptyShellPath,
+  ptyShutdownOperations,
   ptyTerminalHandle,
   ptyTerminationMode,
   ptyWorktreeId,
@@ -67,6 +68,11 @@ export function activateLocalPtySession(args: {
   createPtyPhysicalExit(id)
   ptyReportsChildExitStatus.set(id, args.reportsChildExitStatus)
   ptyProcesses.set(id, proc)
+  // A same-id successor retires the old lookup, not proof already held by its waiters.
+  const pendingShutdown = ptyShutdownOperations.get(id)
+  if (pendingShutdown && pendingShutdown.proc !== proc) {
+    ptyShutdownOperations.delete(id)
+  }
   ptyInitialCwd.set(id, plan.cwd)
   if (spawnedWslDistro !== undefined) {
     ptyWslDistroById.set(id, spawnedWslDistro)

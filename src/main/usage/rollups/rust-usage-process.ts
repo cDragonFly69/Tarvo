@@ -9,6 +9,7 @@ import { MAX_EVENT_BYTES } from './rust-usage-frames'
 
 const USAGE_TIMEOUT_MS = 120_000
 const MAX_STDERR_BYTES = 8192
+const BROKEN_PIPE_EXIT_GRACE_MS = 1_000
 
 export type RustUsageProcessOptions<TResult> = {
   args: () => string[]
@@ -20,6 +21,10 @@ export type RustUsageProcessOptions<TResult> = {
   | { decode: (raw: string) => TResult; decodeBytes?: never }
   | { decode?: never; decodeBytes: (raw: Buffer) => TResult }
 )
+
+function isBrokenPipe(error: Error): boolean {
+  return (error as NodeJS.ErrnoException).code === 'EPIPE'
+}
 
 /** One lifecycle for usage parsing and aggregation, including backpressure and cancellation. */
 export function createRustUsageProcess<TResult>(options: RustUsageProcessOptions<TResult>) {
@@ -34,12 +39,18 @@ export function createRustUsageProcess<TResult>(options: RustUsageProcessOptions
   let exitResolve: (() => void) | null = null
   let exitPromise: Promise<void> | null = null
   let timeout: ReturnType<typeof setTimeout> | null = null
+  let brokenPipe: Error | null = null
+  let brokenPipeTimeout: ReturnType<typeof setTimeout> | null = null
   let pendingBatch: { resolve(value: unknown): void; reject(error: Error): void } | null = null
 
   function killChild(): void {
     if (timeout) {
       clearTimeout(timeout)
       timeout = null
+    }
+    if (brokenPipeTimeout) {
+      clearTimeout(brokenPipeTimeout)
+      brokenPipeTimeout = null
     }
     if (child && !exited && !child.killed) {
       child.kill('SIGKILL')
@@ -54,6 +65,22 @@ export function createRustUsageProcess<TResult>(options: RustUsageProcessOptions
     pendingBatch?.reject(failure)
     pendingBatch = null
     killChild()
+  }
+
+  function rememberBrokenPipe(error: Error): void {
+    if (!failure && !exited && !brokenPipe) {
+      // A failed write can beat the child's final stderr. Give its close event a bounded window.
+      brokenPipe = error
+      brokenPipeTimeout = setTimeout(() => recordFailure(error), BROKEN_PIPE_EXIT_GRACE_MS)
+    }
+  }
+
+  async function rejectAfterBrokenPipe(error: Error): Promise<never> {
+    // Cancellation or either timeout can still settle the write if close never arrives.
+    if (!failure) {
+      await once(stopped.signal, 'abort')
+    }
+    throw failure ?? error
   }
 
   function receive(chunk: Buffer): void {
@@ -94,8 +121,9 @@ export function createRustUsageProcess<TResult>(options: RustUsageProcessOptions
     proc.stdout.on('error', recordFailure)
     proc.stderr.on('error', recordFailure)
     proc.stdin.on('error', (error) => {
-      // EPIPE after an early process failure will be surfaced via stderr/exit code.
-      if ((error as NodeJS.ErrnoException).code !== 'EPIPE') {
+      if (isBrokenPipe(error)) {
+        rememberBrokenPipe(error)
+      } else {
         recordFailure(error)
       }
     })
@@ -111,10 +139,14 @@ export function createRustUsageProcess<TResult>(options: RustUsageProcessOptions
         clearTimeout(timeout)
         timeout = null
       }
-      if (!closed || code !== 0 || signal !== null) {
+      const failed = code !== 0 || signal !== null
+      const diagnostic = stderr.toString('utf8').trim()
+      if (brokenPipe && (!failed || !diagnostic)) {
+        recordFailure(brokenPipe)
+      } else if (!closed || failed) {
         recordFailure(
           new Error(
-            `${options.label} ${closed ? 'failed' : 'exited before input ended'} (${code ?? signal}): ${stderr.toString('utf8').trim()}`
+            `${options.label} ${closed ? 'failed' : 'exited before input ended'} (${code ?? signal}): ${diagnostic}`
           )
         )
       }
@@ -130,6 +162,9 @@ export function createRustUsageProcess<TResult>(options: RustUsageProcessOptions
     if (failure) {
       throw failure
     }
+    if (brokenPipe) {
+      return rejectAfterBrokenPipe(brokenPipe)
+    }
     try {
       if (Buffer.byteLength(frame) > MAX_EVENT_BYTES) {
         throw new Error('Rust usage event exceeds 8 MiB.')
@@ -142,7 +177,12 @@ export function createRustUsageProcess<TResult>(options: RustUsageProcessOptions
         throw failure
       }
     } catch (error) {
-      recordFailure(error instanceof Error ? error : new Error(String(error)))
+      const sendError = error instanceof Error ? error : new Error(String(error))
+      if (isBrokenPipe(sendError) && child && !exited) {
+        rememberBrokenPipe(sendError)
+        return rejectAfterBrokenPipe(sendError)
+      }
+      recordFailure(sendError)
       throw failure
     }
   }
@@ -192,7 +232,7 @@ export function createRustUsageProcess<TResult>(options: RustUsageProcessOptions
       donePromise = failure ? Promise.reject(failure) : Promise.resolve(options.emptyResult())
       return donePromise
     }
-    if (!failure) {
+    if (!failure && !brokenPipe) {
       child.stdin.end()
     }
     donePromise = exitPromise!.then(() => {

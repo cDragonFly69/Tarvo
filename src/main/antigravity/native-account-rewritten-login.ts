@@ -5,17 +5,24 @@ import type {
 import type { StoredAntigravityAccount } from './native-account-store'
 
 type LookupIdentity = (accessToken: string) => Promise<AntigravityCredentialIdentity>
+type CachedLookup = {
+  accessToken: string
+  identity: Promise<AntigravityCredentialIdentity | null>
+  retryAt: number | null
+}
+
+const FAILED_IDENTITY_RETRY_MS = 30_000
 
 /** agy can rewrite its login with a new refresh token and no id_token (e.g. after a long run), so
  *  no saved snapshot matches it; Google's userinfo names the account so the snapshot can follow. */
 export class AntigravityRewrittenLoginIdentity {
-  // One lookup per access token, so repeated reads of an unsaved login stay offline.
-  private last: {
-    accessToken: string
-    identity: Promise<AntigravityCredentialIdentity | null>
-  } | null = null
+  // Keep verified claims and coalesce concurrent lookups for this token.
+  private last: CachedLookup | null = null
 
-  constructor(private readonly lookup: () => LookupIdentity) {}
+  constructor(
+    private readonly lookup: () => LookupIdentity,
+    private readonly now: () => number
+  ) {}
 
   async identify(
     current: AntigravityNativeCredential | null,
@@ -30,13 +37,25 @@ export class AntigravityRewrittenLoginIdentity {
     ) {
       return current
     }
-    if (this.last?.accessToken !== current.accessToken) {
-      this.last = {
+    let attempt = this.last
+    if (
+      !attempt ||
+      attempt.accessToken !== current.accessToken ||
+      (attempt.retryAt !== null && this.now() >= attempt.retryAt)
+    ) {
+      const next: CachedLookup = {
         accessToken: current.accessToken,
-        identity: this.lookup()(current.accessToken).catch(() => null)
+        // Retry on the next eligible read, not on a timer or during this call.
+        identity: this.lookup()(current.accessToken).catch(() => {
+          next.retryAt = this.now() + FAILED_IDENTITY_RETRY_MS
+          return null
+        }),
+        retryAt: null
       }
+      this.last = next
+      attempt = next
     }
-    const identity = await this.last.identity
+    const identity = await attempt.identity
     return identity ? { ...current, identity } : current
   }
 }

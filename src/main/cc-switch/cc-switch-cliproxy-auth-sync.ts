@@ -1,11 +1,11 @@
 // Syncs Tavro Antigravity OAuth credentials and config.yaml for the managed local CLIProxyAPI gateway.
 
 import { createHash } from 'node:crypto'
-import { existsSync } from 'node:fs'
 import { chmod, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import type { CcSwitchApp } from '../../shared/cc-switch/cc-switch-types'
+import { isRunnableCommandAsync } from '../../shared/shell/command-resolution/cli-fs-reads'
 
 export type AntigravityGatewayCredential = {
   id: string
@@ -27,12 +27,12 @@ export function antigravityGatewayIdentity(app: CcSwitchApp, accountId: string):
     .digest('hex')
 }
 
-export function findCliProxyApiBinary(
+export async function findCliProxyApiBinary(
   env: NodeJS.ProcessEnv = process.env,
   home: string = homedir()
-): string | null {
+): Promise<string | null> {
   const fromEnv = env.TAVRO_CLIPROXY_API_BIN?.trim()
-  if (fromEnv && existsSync(fromEnv)) {
+  if (fromEnv && (await isRunnableCommandAsync(process.platform, fromEnv))) {
     return fromEnv
   }
   const binaryNames =
@@ -40,14 +40,14 @@ export function findCliProxyApiBinary(
       ? ['cli-proxy-api.exe', 'cliproxyapi.exe']
       : ['cli-proxy-api', 'cliproxyapi']
   const localRepoBinary = join(home, 'codeproject', 'CLIProxyAPI', binaryNames[0]!)
-  if (existsSync(localRepoBinary)) {
+  if (await isRunnableCommandAsync(process.platform, localRepoBinary)) {
     return localRepoBinary
   }
   const pathDirs = (env.PATH ?? '').split(delimiter).filter(Boolean)
   for (const dir of pathDirs) {
     for (const name of binaryNames) {
       const candidate = join(dir, name)
-      if (existsSync(candidate)) {
+      if (await isRunnableCommandAsync(process.platform, candidate)) {
         return candidate
       }
     }

@@ -1,4 +1,3 @@
-import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -18,6 +17,7 @@ import '../../../../../orchestration/db/messages/mailbox-routing-page'
 import '../../../../../orchestration/db/dispatch-row-writer'
 import '../../../../../orchestration/db/attempt-outcome-projection'
 import { reconcileRequestedWorkerTerminalReleases } from '../../../../../orchestration/terminal-authority/release/worker-terminal-release-reconciliation'
+import { RuntimeMachineName } from '../../../../../hosts/platform-probe/runtime-machine-name'
 import type { TavroRuntimeService } from '../../../../../tavro-runtime'
 import { LocalPtyProvider } from '../../../../../../providers/local-pty/local-pty-provider'
 import { exitListeners } from '../../../../../../providers/local-pty/local-pty-provider-state'
@@ -71,7 +71,20 @@ describe('worker release once the exact process is proven exited', () => {
   let fixture: WorkerReleaseFixture
 
   function setup(): void {
-    fixture = createWorkerReleaseFixture()
+    // Worker exit proofs do not need the actual computer name during runtime construction.
+    const hostname = vi.spyOn(os, 'hostname').mockReturnValue('tavro-worker-release-fixture')
+    try {
+      const machineNameProbe = vi
+        .spyOn(RuntimeMachineName.prototype, 'start')
+        .mockReturnValue(undefined)
+      try {
+        fixture = createWorkerReleaseFixture()
+      } finally {
+        machineNameProbe.mockRestore()
+      }
+    } finally {
+      hostname.mockRestore()
+    }
     ;({ db, runtime, activeRunId } = fixture)
     dbOpen = true
   }
@@ -407,6 +420,38 @@ describe('worker release once the exact process is proven exited', () => {
       return () => mayUnaskedDaemonRunSessions(runtimeDir, asked)
     }
 
+    const exitedFixtureOwnerPid = 42_057
+
+    function stubAbsentLegacyOwnerProbe() {
+      return vi.spyOn(process, 'kill').mockImplementation((pid, signal) => {
+        if (pid !== exitedFixtureOwnerPid || signal !== 0) {
+          throw new Error('Unexpected process probe outside the worker-release fixture')
+        }
+        throw Object.assign(new Error('Synthetic legacy daemon owner has exited'), {
+          code: 'ESRCH'
+        })
+      })
+    }
+
+    async function withExitedLegacyRecordFixture(
+      check: (
+        runtimeDir: string,
+        pidProbe: ReturnType<typeof stubAbsentLegacyOwnerProbe>
+      ) => Promise<void>
+    ): Promise<void> {
+      const pidProbe = stubAbsentLegacyOwnerProbe()
+      try {
+        const runtimeDir = mkdtempSync(path.join(os.tmpdir(), 'tavro-legacy-discovery-'))
+        try {
+          await check(runtimeDir, pidProbe)
+        } finally {
+          rmSync(runtimeDir, { recursive: true, force: true })
+        }
+      } finally {
+        pidProbe.mockRestore()
+      }
+    }
+
     async function stoppedWorkerFromBeforeTheSweep(
       prepare?: (resourceId: string, dispatchId: string) => void
     ): Promise<string> {
@@ -495,12 +540,12 @@ describe('worker release once the exact process is proven exited', () => {
       'keeps a release pending when discovery keeps a torn older-daemon record (pid then %j) it cannot rule out',
       async (tail) => {
         setup()
-        const runtimeDir = mkdtempSync(path.join(os.tmpdir(), 'tavro-legacy-discovery-'))
-        try {
-          // A torn record whose integer prefix names an exited process, and no socket: that ESRCH would
-          // speak for another process, so discovery keeps the record and the proof stays declined.
-          const exitedPid = spawnSync(process.execPath, ['-e', '']).pid
-          writeFileSync(path.join(runtimeDir, 'daemon-v5.pid'), `{"pid": ${exitedPid}${tail}`)
+        await withExitedLegacyRecordFixture(async (runtimeDir, pidProbe) => {
+          // A torn prefix cannot identify the owner, even if probing that prefix would return ESRCH.
+          writeFileSync(
+            path.join(runtimeDir, 'daemon-v5.pid'),
+            `{"pid": ${exitedFixtureOwnerPid}${tail}`
+          )
           const guard = await discoverLegacyDaemons(runtimeDir)
           expect(existsSync(path.join(runtimeDir, 'daemon-v5.pid'))).toBe(true)
           serveLocalDaemon(twoGenerationDaemon(otherGeneration, otherGeneration), guard)
@@ -517,18 +562,18 @@ describe('worker release once the exact process is proven exited', () => {
             call('orchestration.workerRelease', { dispatch: dispatchId })
           ).resolves.toMatchObject({ state: 'release_unknown', processAction: 'none' })
           expect(db.getWorkerTerminalResourceByOwner(dispatchId)?.ownership_state).toBe('owned')
-        } finally {
-          rmSync(runtimeDir, { recursive: true, force: true })
-        }
+          expect(pidProbe).not.toHaveBeenCalled()
+        })
       }
     )
 
     it('releases once discovery removes an older record whose daemon has exited', async () => {
       setup()
-      const runtimeDir = mkdtempSync(path.join(os.tmpdir(), 'tavro-legacy-discovery-'))
-      try {
-        const exitedPid = spawnSync(process.execPath, ['-e', '']).pid
-        writeFileSync(path.join(runtimeDir, 'daemon-v5.pid'), JSON.stringify({ pid: exitedPid }))
+      await withExitedLegacyRecordFixture(async (runtimeDir, pidProbe) => {
+        writeFileSync(
+          path.join(runtimeDir, 'daemon-v5.pid'),
+          JSON.stringify({ pid: exitedFixtureOwnerPid })
+        )
         const guard = await discoverLegacyDaemons(runtimeDir)
         expect(existsSync(path.join(runtimeDir, 'daemon-v5.pid'))).toBe(false)
         serveLocalDaemon(twoGenerationDaemon(otherGeneration, otherGeneration), guard)
@@ -538,9 +583,8 @@ describe('worker release once the exact process is proven exited', () => {
         await expect(
           call('orchestration.workerRelease', { dispatch: dispatchId })
         ).resolves.toMatchObject({ state: 'released' })
-      } finally {
-        rmSync(runtimeDir, { recursive: true, force: true })
-      }
+        expect(pidProbe).toHaveBeenCalledExactlyOnceWith(exitedFixtureOwnerPid, 0)
+      })
     })
 
     it('sweeps a stopped worker to its saved transcript, which released worker-read still reads', async () => {

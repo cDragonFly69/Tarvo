@@ -46,17 +46,21 @@ function coalesceEvents(
       if (prev.type === 'delete' && evt.type === 'create') {
         deleteBeforeCreate.add(p)
       }
-      if (prev.type === 'create' && evt.type === 'delete') {
+      // Updating the replacement does not undo removal of the original path.
+      if (evt.type === 'update' && deleteBeforeCreate.has(p)) {
+        continue
+      }
+      // Only a newly created path vanishes entirely. Removing a replacement still deletes the original.
+      if (prev.type === 'create' && evt.type === 'delete' && !deleteBeforeCreate.has(p)) {
         lastByPath.delete(p)
-        deleteBeforeCreate.delete(p)
         continue
       }
     }
 
     lastByPath.set(p, { type: evt.type, index: i })
 
-    // Later events can supersede delete→create; do not retain its stale delete.
-    if (evt.type !== 'create' && deleteBeforeCreate.has(p)) {
+    // Removing the replacement leaves a single delete for the original path.
+    if (evt.type === 'delete') {
       deleteBeforeCreate.delete(p)
     }
   }
@@ -266,7 +270,10 @@ export async function createLocalWatcher(
           errorCleanedUp = true
           cleanedUpError = err
           const wasInstalled = watcherLifecycleState.watchedRoots.get(rootKey) === root
-          watcherLifecycleState.watchedRoots.delete(rootKey)
+          if (wasInstalled) {
+            // A retired subscription can report its terminal error after a replacement attaches.
+            watcherLifecycleState.watchedRoots.delete(rootKey)
+          }
           // Why installed only: an error during subscribe rejects the install, which owns its retry.
           if (wasInstalled && isWatcherCrashFuseFailure(err)) {
             onCrashFuseFailure?.(root.listeners)

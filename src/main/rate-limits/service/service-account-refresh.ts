@@ -17,7 +17,16 @@ import type {
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 
 export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceInactiveAccounts {
-  async refresh(): Promise<RateLimitState> {
+  private manualRefresh: Promise<RateLimitState> | undefined
+
+  refresh(): Promise<RateLimitState> {
+    this.manualRefresh ??= this.runManualRefresh().finally(() => {
+      this.manualRefresh = undefined
+    })
+    return this.manualRefresh
+  }
+
+  private async runManualRefresh(): Promise<RateLimitState> {
     // User refresh must bypass recent poll/focus throttles and include inactive managed accounts.
     this.lastInactiveClaudeFetchAt = 0
     this.lastInactiveCodexFetchAt = 0

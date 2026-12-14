@@ -114,6 +114,66 @@ describe('model stream terminal state', () => {
     ).rejects.toThrow('unfinished content')
   })
 
+  it.each([undefined, 'FINISH_REASON_UNSPECIFIED'])(
+    'rejects truncated Gemini SSE with finish reason %s without emitting a finish',
+    async (finishReason) => {
+      const response = stream([
+        {
+          candidates: [
+            {
+              content: { parts: [{ text: '半条回复' }] },
+              ...(finishReason === undefined ? {} : { finishReason })
+            }
+          ]
+        },
+        { usageMetadata: { promptTokenCount: 6, candidatesTokenCount: 1 } }
+      ])
+      const observed: ModelDelta[] = []
+      const consume = async () => {
+        for await (const delta of readModelStream(response, 'gemini')) {
+          observed.push(delta)
+        }
+      }
+      await expect(consume()).rejects.toMatchObject({
+        status: 502,
+        message: 'The Gemini model stream ended without a finish reason.'
+      })
+      expect(observed).toEqual([
+        { kind: 'text', text: '半条回复' },
+        { kind: 'usage', usage: { input: 6, output: 1, cached: 0 } }
+      ])
+    }
+  )
+
+  it('accepts an explicit Gemini stop followed by a separate usage event', async () => {
+    const response = stream([
+      {
+        candidates: [
+          {
+            content: { parts: [{ text: '完整回复' }] },
+            finishReason: 'STOP'
+          }
+        ]
+      },
+      { usageMetadata: { promptTokenCount: 6, candidatesTokenCount: 3 } }
+    ])
+    expect(await collect(response, 'gemini')).toEqual([
+      { kind: 'text', text: '完整回复' },
+      { kind: 'usage', usage: { input: 6, output: 3, cached: 0 } },
+      { kind: 'finish', reason: 'stop' }
+    ])
+  })
+
+  it('keeps the complete Gemini JSON response fallback when no finish reason is present', async () => {
+    const response = Response.json({
+      candidates: [{ content: { parts: [{ text: '完整 JSON' }] } }]
+    })
+    expect(await collect(response, 'gemini')).toEqual([
+      { kind: 'text', text: '完整 JSON' },
+      { kind: 'finish', reason: 'stop' }
+    ])
+  })
+
   it('maps explicit output limits and propagates upstream failure', async () => {
     expect(
       await collect(

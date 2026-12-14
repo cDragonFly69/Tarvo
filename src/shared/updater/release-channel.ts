@@ -186,21 +186,27 @@ export function getReleaseNotesUrlForVersion(version: string | null): string {
 /** Require each platform’s updater manifest: missing/in-progress platform legs must not offer picker entries whose downloads 404. */
 const PLATFORM_UPDATE_MANIFESTS: Partial<Record<NodeJS.Platform, readonly string[]>> = {
   darwin: ['latest-mac.yml'],
-  win32: ['latest.yml'],
-  // Both, because one release carries x64 and arm64 and either makes it installable.
-  linux: ['latest-linux.yml', 'latest-linux-arm64.yml']
+  win32: ['latest.yml']
 }
 
-export function getUpdateManifestNamesForPlatform(platform: NodeJS.Platform): readonly string[] {
+export function getUpdateManifestNamesForPlatform(
+  platform: NodeJS.Platform,
+  arch: NodeJS.Architecture
+): readonly string[] {
+  if (platform === 'linux') {
+    // Linux architecture legs publish separately. Match the updater's current-arch manifest.
+    return [arch === 'x64' ? 'latest-linux.yml' : `latest-linux-${arch}.yml`]
+  }
   return PLATFORM_UPDATE_MANIFESTS[platform] ?? []
 }
 
 /** True when the release carries an artifact this platform's updater can install. */
 export function hasInstallableArtifactForPlatform(
   platform: NodeJS.Platform,
-  assetNames: readonly string[]
+  assetNames: readonly string[],
+  arch: NodeJS.Architecture
 ): boolean {
-  const manifests = getUpdateManifestNamesForPlatform(platform)
+  const manifests = getUpdateManifestNamesForPlatform(platform, arch)
   // Unknown platforms should fail with a download explanation rather than an empty picker.
   if (manifests.length === 0) {
     return true
