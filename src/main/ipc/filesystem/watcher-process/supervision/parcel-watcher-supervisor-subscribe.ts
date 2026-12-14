@@ -114,7 +114,7 @@ export function subscribeThroughWatcherSupervisor({
   if (!existsSync(entryPath)) {
     return Promise.reject(
       new WatcherProcessFailure(
-        `watcher process entry is missing: ${entryPath}`,
+        `Rust watcher binary is missing: ${entryPath}`,
         'supervisor',
         'entry_missing'
       )

@@ -1,5 +1,6 @@
 pub mod catalog_ops;
 pub mod file_io;
+pub mod file_watch;
 pub mod git_cquoted;
 pub mod git_index_lock;
 pub mod git_runner;
@@ -35,6 +36,7 @@ pub use catalog_ops::{
     find_project_same_realpath, probe_worktree_paths, read_git_marker_signature,
     read_repo_worktree_admin_fingerprint, serve_workspace_catalog_ops,
 };
+pub use file_watch::{MAX_FILE_WATCH_SUBSCRIPTIONS, serve_workspace_file_watch};
 pub use git_runner::serve_workspace_git;
 pub use list_files_runner::{
     ListFilesFailureKind, ListFilesSource, WorkspaceListFilesRequest, WorkspaceListFilesResponse,

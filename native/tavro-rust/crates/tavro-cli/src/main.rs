@@ -84,6 +84,8 @@ enum Command {
     WorkspaceCatalogOps,
     /// Serve watcher subscription preparation and event batch metadata/rewriting over NDJSON stdio.
     WorkspaceWatcherOps,
+    /// Watch workspace roots with bounded native file-watch subscriptions over NDJSON stdio.
+    WorkspaceFileWatch,
     /// Serve Git status porcelain parsing, worktree listing, diff stamps, and index-lock wait.
     WorkspaceGit,
     /// Serve workspace path authorization, containment, and symlink safety checks over NDJSON stdio.
@@ -292,6 +294,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "workspace.list-markdown",
                 "workspace.catalog-ops",
                 "workspace.watcher-ops",
+                "workspace.file-watch",
                 "workspace.git-status-porcelain",
                 "workspace.git-diff-stamp",
                 "workspace.git-index-lock-wait",
@@ -502,6 +505,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         Command::WorkspaceWatcherOps => {
             return Ok(tavro_workspace::serve_workspace_watcher_ops(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::WorkspaceFileWatch => {
+            return Ok(tavro_workspace::serve_workspace_file_watch(
+                BufReader::with_capacity(64 * 1024, io::stdin()),
                 &mut stdout,
             )?);
         }

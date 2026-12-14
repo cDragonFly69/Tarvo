@@ -1,4 +1,4 @@
-import { fork, type ChildProcess } from 'node:child_process'
+import type { ChildProcess } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import {
   createWatcherCanaryDirectory,
@@ -7,7 +7,7 @@ import {
 import { reserveWatcherChild, WatcherChildCapacityError } from './parcel-watcher-child-registry'
 import { registerWatcherChildPhysicalExit } from './parcel-watcher-child-termination'
 import type { WatcherToHostMessage } from '../parcel-watcher-process-protocol'
-import { resolveRustRuntimePath } from '../../../../rust-runtime/rust-runtime-path'
+import { spawnRustWatcherChild } from './rust-watcher-child-transport'
 
 export type LaunchedWatcherChild = {
   child: ChildProcess
@@ -29,21 +29,11 @@ export function launchWatcherChild(
   const canaryDir = currentCanaryDir ?? createWatcherCanaryDirectory()
   let child: ChildProcess
   try {
-    child = fork(entryPath, [], {
-      stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
-      env: {
-        ...process.env,
-        ELECTRON_RUN_AS_NODE: '1',
-        TAVRO_RUST_RUNTIME_PATH:
-          process.env.TAVRO_RUST_RUNTIME_PATH?.trim() || resolveRustRuntimePath(),
-        ...(canaryDir ? { TAVRO_WATCHER_CANARY_DIR: canaryDir } : {})
-      },
-      ...(process.platform === 'win32' ? { windowsHide: true } : {})
-    })
+    child = spawnRustWatcherChild(entryPath, canaryDir)
   } catch (error) {
     releaseReservation()
     removeWatcherCanaryDirectory(canaryDir)
-    console.error('[parcel-watcher-process] failed to fork watcher process:', error)
+    console.error('[parcel-watcher-process] failed to spawn Rust watcher process:', error)
     return null
   }
   const faultHarnessPidFile = process.env.TAVRO_WATCHER_CHILD_PID_FILE

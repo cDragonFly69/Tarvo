@@ -74,7 +74,7 @@ export class WatcherProcessSupervisor {
         hooks,
         shutdownRequested: this.shutdown.requested,
         entryPath: this.options.entryPath ?? getWatcherProcessEntryPath(),
-        useInProcessVitestFallback: this.options.useInProcessVitestFallback ?? true,
+        useInProcessVitestFallback: this.options.useInProcessVitestFallback ?? false,
         allocateId: () => this.nextSubscriptionId++,
         records: this.records,
         pendingUnsubscribes: this.pendingUnsubscribes,

@@ -1784,6 +1784,7 @@ dependencies = [
  "icu_locale",
  "libc",
  "memchr",
+ "regex",
  "serde",
  "serde_json",
  "sha2 0.10.9",
