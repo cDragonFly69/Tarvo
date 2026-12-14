@@ -12,6 +12,10 @@ import {
   serveInstallRefusalMessage
 } from '../lifecycle/serve-supervisor-install-park'
 import { UpdaterPackageRecovery } from '../linux-package/updater-package-recovery'
+import {
+  describeInstallPreflightBlock,
+  evaluateHostInstallPreflight
+} from '../lifecycle/updater-install-preflight'
 import type { UpdateInstallTrigger } from '../lifecycle/updater-state'
 import type { TeamUpdateRestartInstallContext } from '../lifecycle/team-update-restart'
 
@@ -113,6 +117,45 @@ export abstract class UpdaterMacInstallPreflight extends UpdaterPackageRecovery 
         pids: park.pids.slice(0, 10).join(', '),
         count: park.pids.length,
         reason: park.reason
+      })
+      return false
+    }
+
+    let preflight
+    try {
+      preflight = evaluateHostInstallPreflight({
+        platform: 'darwin',
+        installPath: process.execPath,
+        version: pendingVersion,
+        blockingInstanceCount: 0
+      })
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error)
+      this.resetQuitForUpdateState()
+      this.sendToMainWindow('updater:quitAndInstallAborted')
+      this.sendInstallFailureStatus({
+        state: 'error',
+        version: pendingVersion,
+        retryAction: 'install',
+        message: `Could not verify this update before installing: ${detail}`
+      })
+      recordUpdaterLifecycle('macos_install_preflight_unavailable', {
+        errorType: error instanceof Error ? error.name : typeof error
+      })
+      return false
+    }
+    if (!preflight.allowed) {
+      this.resetQuitForUpdateState()
+      this.sendToMainWindow('updater:quitAndInstallAborted')
+      this.sendInstallFailureStatus({
+        state: 'error',
+        version: pendingVersion,
+        retryAction: 'install',
+        message: describeInstallPreflightBlock(preflight)
+      })
+      recordUpdaterLifecycle('macos_install_preflight_blocked', {
+        reason: preflight.reason,
+        recoveryAction: preflight.recoveryAction
       })
       return false
     }

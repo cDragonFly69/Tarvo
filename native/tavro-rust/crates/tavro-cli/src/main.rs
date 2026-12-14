@@ -136,6 +136,8 @@ enum Command {
     DesktopPasswordVault,
     /// Evaluate Code Workbench origin/port/auth/workspace/command/extension manifest policies over NDJSON stdio.
     DesktopCodeWorkbench,
+    /// Verify downloaded update artifacts, Linux package recovery, and three-platform install preflight over NDJSON stdio.
+    DesktopUpdaterVerify,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -331,6 +333,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "desktop.browser-snapshot",
                 "desktop.password-vault",
                 "desktop.code-workbench",
+                "desktop.updater-verify",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -634,6 +637,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::DesktopCodeWorkbench => {
             return Ok(tavro_desktop::serve_code_workbench(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopUpdaterVerify => {
+            return Ok(tavro_desktop::serve_updater_verify(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);

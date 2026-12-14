@@ -224,7 +224,7 @@ fn percent_decode(input: &str) -> Option<String> {
     String::from_utf8(out).ok()
 }
 
-fn extract_url_pathname(raw_url: &str) -> Option<String> {
+pub(crate) fn extract_url_pathname(raw_url: &str) -> Option<String> {
     let without_query = raw_url.split(['?', '#']).next().unwrap_or(raw_url);
     let path_part = if let Some(idx) = without_query.find("://") {
         let rest = &without_query[idx + 3..];

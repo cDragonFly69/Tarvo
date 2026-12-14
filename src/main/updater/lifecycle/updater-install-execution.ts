@@ -15,6 +15,7 @@ import { updaterCodedMessage } from '../../../shared/updater/updater-failure-cop
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import { requestServeUpdateHandoff, failServeUpdateHandoff } from '../serve-update-handoff'
 import { UpdaterMacInstallPreflight } from '../mac-install/updater-mac-install-preflight'
+import { evaluateNonMacInstallPreflight } from './updater-install-preflight'
 import { prepareThisProcessShipItStaging } from '../mac-install/shipit-leftover-recovery'
 import { MAC_DEFERRED_STAGING_TIMEOUT_MS, type UpdateInstallTrigger } from './updater-state'
 import { requiresTeamRelease } from '../releases/updater-release-policy'
@@ -75,6 +76,14 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
     }
     if (!canProceed()) {
       return
+    }
+    if (process.platform !== 'darwin') {
+      const preflightFailure = evaluateNonMacInstallPreflight(pendingVersion)
+      if (preflightFailure) {
+        this.sendToMainWindow('updater:quitAndInstallAborted')
+        this.sendInstallFailureStatus(preflightFailure)
+        return
+      }
     }
     this.finishActiveUpdateCheckAttempt()
     this.clearBackgroundCheckLaunchPending()
