@@ -7,7 +7,8 @@ import {
 } from '../../../../shared/source-control/ai/generation/commit-message-agent-output'
 import { withMacTailscaleDnsHint } from '../../../network/macos-tailscale-dns-diagnostic'
 import { redactString } from '../../../../shared/observability/redactor'
-import { mapCodexRpcRateLimits, type RpcRateLimitsResponse } from './codex-rpc-rate-limit-mapper'
+import type { RpcRateLimitsResponse } from './codex-rpc-rate-limit-mapper'
+import { mapCodexRpcRateLimitsViaRust } from '../../rust-quota-aggregation-client'
 import { classifyCodexRpcErrorFailureKind } from './codex-rpc-failure-kind'
 import type { CodexRateLimitFetchOptions } from './codex-rate-limit-fetch-options'
 import { abortedCodexRateLimitResult } from './codex-rate-limit-fetch-result'
@@ -60,7 +61,7 @@ function buildRpcMessage(id: number, method: string, params?: unknown): string {
 export function readCodexRateLimitsViaRpc(
   options: CodexRpcRateLimitProbeOptions
 ): Promise<ProviderRateLimits> {
-  return new Promise<ProviderRateLimits>((resolve) => {
+  return new Promise<ProviderRateLimits>((resolve, reject) => {
     const { child, codexCommand, fetchOptions } = options
     let buffer = ''
     let stderr = ''
@@ -210,23 +211,54 @@ export function readCodexRateLimitsViaRpc(
             continue
           }
           if (message.error) {
-            const failureKind = classifyCodexRpcErrorFailureKind(message.error.message)
-            settle(
-              {
-                provider: 'codex',
-                session: null,
-                weekly: null,
-                updatedAt: Date.now(),
-                error: withMacTailscaleDnsHint(message.error.message, stderr),
-                status: 'error',
-                ...(failureKind ? { usageMetadata: { failureKind } } : {})
+            const errorMessage = message.error.message
+            resolved = true
+            cleanupListeners()
+            void classifyCodexRpcErrorFailureKind(errorMessage).then(
+              (failureKind) => {
+                const payload: ProviderRateLimits = {
+                  provider: 'codex',
+                  session: null,
+                  weekly: null,
+                  updatedAt: Date.now(),
+                  error: withMacTailscaleDnsHint(errorMessage, stderr),
+                  status: 'error',
+                  ...(failureKind ? { usageMetadata: { failureKind } } : {})
+                }
+                void options.terminate().then(
+                  () => resolve(payload),
+                  () => resolve(payload)
+                )
               },
-              { kill: true }
+              (error: unknown) => {
+                const failure = error instanceof Error ? error : new Error(String(error))
+                void options.terminate().then(
+                  () => reject(failure),
+                  () => reject(failure)
+                )
+              }
             )
             return
           }
           // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the shared mapper reads only optional fields from the Codex rate-limit reply.
-          settle(mapCodexRpcRateLimits(message.result as RpcRateLimitsResponse), { kill: true })
+          const rawResult = message.result as RpcRateLimitsResponse
+          resolved = true
+          cleanupListeners()
+          void mapCodexRpcRateLimitsViaRust(rawResult, Date.now()).then(
+            (mapped) => {
+              void options.terminate().then(
+                () => resolve(mapped),
+                () => resolve(mapped)
+              )
+            },
+            (error: unknown) => {
+              const failure = error instanceof Error ? error : new Error(String(error))
+              void options.terminate().then(
+                () => reject(failure),
+                () => reject(failure)
+              )
+            }
+          )
         } catch {
           // Non-JSON output from the RPC server is not part of the protocol stream.
         }

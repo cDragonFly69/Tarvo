@@ -14,10 +14,9 @@ import { cursorSessionCookie, isCursorSessionTokenExpired } from './cursor-sessi
 import {
   mapCursorCurrentPeriodUsage,
   type CursorCurrentPeriodUsage,
-  mapCursorLegacyRequestQuota,
-  mapCursorUsageSummary,
-  parseCursorUsageSummary
+  mapCursorLegacyRequestQuota
 } from './cursor-usage-mapping'
+import { mapCursorUsageSummaryViaRust } from '../../rust-quota-catalog-client'
 import { CURSOR_ON_DEMAND_BUCKET_NAME } from '../../../../shared/agent-usage/rate-limits/cursor-usage-buckets'
 import { parseUsageRetryAfterMs } from '../usage-retry-after'
 
@@ -233,7 +232,7 @@ export async function fetchCursorRateLimits(
     if (outcome.kind === 'result') {
       return outcome.result
     }
-    const mapped = mapCursorUsageSummary(parseCursorUsageSummary(outcome.data))
+    const mapped = await mapCursorUsageSummaryViaRust(outcome.data)
 
     const unified = mapped.planType?.startsWith('unified_') === true
     const planPools = mapped.buckets.filter(

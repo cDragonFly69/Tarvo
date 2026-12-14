@@ -16,6 +16,7 @@ import { resolveClaudeGlobalConfigFile } from '../../claude/configuration/claude
 import { execSecurityCommand } from '../../macos-keychain/generic-password'
 import { describeClaudeProfile, readClaudeProfileObject } from '../profiles/claude-profile-paths'
 import { claudeConfigDirSpellings, claudeKeychainService } from '../runtime-auth/keychain'
+import { parseClaudeAccountMetadataViaRust } from '../../rate-limits/rust-account-projection-client'
 
 export type ClaudeFolderLogin = {
   email: string
@@ -180,15 +181,34 @@ async function readObservedLogin(
 }
 
 async function readStateLogin(stateFile: string): Promise<ClaudeFolderLogin | null> {
+  let state: unknown
   try {
-    const state: unknown = JSON.parse(await readFile(stateFile, 'utf8'))
-    if (state && typeof state === 'object' && !Array.isArray(state)) {
-      return claudeStateLogin(Object.fromEntries(Object.entries(state)))
-    }
+    state = JSON.parse(await readFile(stateFile, 'utf8'))
   } catch {
     // Treat unreadable state as signed out.
+    return null
   }
-  return null
+  if (!state || typeof state !== 'object' || Array.isArray(state)) {
+    return null
+  }
+  const oauth = (state as Record<string, unknown>).oauthAccount
+  if (!oauth || typeof oauth !== 'object' || Array.isArray(oauth)) {
+    return null
+  }
+  const account = oauth as Record<string, unknown>
+  const parsed = await parseClaudeAccountMetadataViaRust({
+    emailAddress: typeof account.emailAddress === 'string' ? account.emailAddress : null,
+    organizationUuid:
+      typeof account.organizationUuid === 'string' ? account.organizationUuid : null,
+    organizationName: typeof account.organizationName === 'string' ? account.organizationName : null
+  })
+  return parsed
+    ? {
+        email: parsed.email,
+        organizationUuid: parsed.organizationUuid,
+        organizationName: parsed.organizationName
+      }
+    : null
 }
 
 /** Removes current profiles only; legacy `claude-accounts/` folders stay untouched. */

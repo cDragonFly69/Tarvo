@@ -16,10 +16,17 @@ export class OAuthUsageError extends Error {
 export class ClaudeUsageRequestError extends Error {
   readonly failureKind: 'network' | 'parse'
 
-  constructor(cause: unknown) {
+  constructor(cause: unknown, failureKind: 'network' | 'parse') {
     super(cause instanceof Error ? cause.message : String(cause), { cause })
-    this.failureKind = classifyThrownUsageRequestError(cause)
+    this.failureKind = failureKind
   }
+}
+
+export async function createClaudeUsageRequestError(
+  cause: unknown
+): Promise<ClaudeUsageRequestError> {
+  const failureKind = await classifyThrownUsageRequestError(cause)
+  return new ClaudeUsageRequestError(cause, failureKind)
 }
 
 export async function createOAuthUsageError(res: Response): Promise<OAuthUsageError> {

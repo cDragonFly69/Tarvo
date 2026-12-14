@@ -9,7 +9,7 @@ import type {
   UsageRateLimitFailureKind
 } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { resolveHiddenProbeCwdAsync } from '../../../lib/hidden-probe-cwd'
-import { parseAntigravityUsageStdout } from './antigravity-usage-response'
+import { parseAntigravityUsageViaRust } from '../../rust-quota-catalog-client'
 import {
   antigravityFailureReading,
   describeAntigravityProcessFailure,
@@ -220,7 +220,7 @@ export async function fetchAntigravityRateLimits(
         now()
       )
     }
-    const reading = parseAntigravityUsageStdout(result.stdout, now())
+    const reading = await parseAntigravityUsageViaRust(result.stdout, now())
     return (
       reading ??
       fail('error', 'parse', 'The Antigravity CLI returned an unrecognized quota response.')

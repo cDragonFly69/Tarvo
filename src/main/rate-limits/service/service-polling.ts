@@ -11,6 +11,7 @@ import {
   type ActiveWindowRefreshPlan
 } from './service-types'
 import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { planActiveWindowRefreshViaRust } from '../rust-quota-aggregation-client'
 
 export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue {
   setPollingInterval(ms: number): void {
@@ -199,11 +200,24 @@ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue
     }
   }
 
+  protected async getActiveWindowRefreshPlanViaRust(now: number): Promise<ActiveWindowRefreshPlan> {
+    const inputs = this.getActiveProviderState().map(({ provider, limits }) => ({
+      provider,
+      status: limits?.status ?? null,
+      checkedAtMs: limits ? this.providerCheckedAt(provider, limits) : null,
+      retryAtMs: limits?.usageMetadata?.retryAtMs ?? null,
+      failureKind: limits?.usageMetadata?.failureKind ?? null,
+      failureStreak: this.activeFailureStreakByProvider[provider],
+      lastFailureRetryAtMs: this.lastActiveFailureRetryAtByProvider[provider]
+    }))
+    return planActiveWindowRefreshViaRust(inputs, now)
+  }
+
   protected async refreshIfWatched(): Promise<void> {
     if (!this.shouldBackgroundPoll()) {
       return
     }
-    const plan = this.getActiveWindowRefreshPlan(Date.now())
+    const plan = await this.getActiveWindowRefreshPlanViaRust(Date.now())
     await this.runActiveWindowRefreshPlan(plan)
   }
 }

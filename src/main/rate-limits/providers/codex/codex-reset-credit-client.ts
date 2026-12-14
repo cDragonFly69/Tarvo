@@ -10,6 +10,7 @@ import {
   type CodexBackendRequest
 } from './codex-backend-auth'
 import type { CodexRateLimitFetchOptions } from './codex-rate-limit-fetch-options'
+import { mapCodexBackendResetCreditsViaRust } from '../../rust-quota-aggregation-client'
 
 const REDEEM_BACKEND_TIMEOUT_MS = 30_000
 
@@ -156,7 +157,7 @@ async function fetchBackendRateLimitResetCredits(
     return null
   }
   const payload = (await response.json()) as BackendRateLimitResetCreditsResponse
-  return mapBackendRateLimitResetCredits(payload) ?? null
+  return await mapCodexBackendResetCreditsViaRust(payload)
 }
 
 export async function supplementCodexRateLimitResetCredits(

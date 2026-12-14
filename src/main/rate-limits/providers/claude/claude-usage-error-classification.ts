@@ -1,4 +1,5 @@
 import type { UsageRateLimitFailureKind } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { classifyClaudeOAuthUsageErrorViaRust } from '../../rust-stream-errors-client'
 import { ClaudeUsageRequestError, OAuthUsageError } from './claude-oauth-usage-error'
 
 export type ClaudeUsageErrorClassification = {
@@ -8,54 +9,27 @@ export type ClaudeUsageErrorClassification = {
   terminal: boolean
 }
 
-export function classifyClaudeOAuthUsageError(error: unknown): ClaudeUsageErrorClassification {
-  if (error instanceof OAuthUsageError) {
-    if (error.status === 429) {
-      return terminal('rate-limited')
-    }
-    if (error.status === 401) {
-      return recoverableAuth('stale-token')
-    }
-    if (error.status === 403) {
-      return error.message.includes('user:profile')
-        ? terminal('missing-scope')
-        : recoverableAuth('stale-token')
-    }
-    if (error.status >= 500) {
-      return fallbackOnly('server')
-    }
-    return terminal('usage-unavailable')
-  }
-
-  if (error instanceof ClaudeUsageRequestError) {
-    return fallbackOnly(error.failureKind)
-  }
-  return fallbackOnly('unknown')
-}
-
-function recoverableAuth(failureKind: UsageRateLimitFailureKind): ClaudeUsageErrorClassification {
+export async function classifyClaudeOAuthUsageError(
+  error: unknown
+): Promise<ClaudeUsageErrorClassification> {
+  const input =
+    error instanceof OAuthUsageError
+      ? { kind: 'oauth' as const, status: error.status, message: error.message }
+      : error instanceof ClaudeUsageRequestError
+        ? {
+            kind: 'request' as const,
+            message: error.message,
+            requestFailureKind: error.failureKind
+          }
+        : {
+            kind: 'unknown' as const,
+            message: error instanceof Error ? error.message : String(error)
+          }
+  const classified = await classifyClaudeOAuthUsageErrorViaRust(input)
   return {
-    failureKind,
-    shouldAttemptCliFallback: true,
-    shouldAttemptDelegatedRefresh: true,
-    terminal: false
-  }
-}
-
-function fallbackOnly(failureKind: UsageRateLimitFailureKind): ClaudeUsageErrorClassification {
-  return {
-    failureKind,
-    shouldAttemptCliFallback: true,
-    shouldAttemptDelegatedRefresh: false,
-    terminal: false
-  }
-}
-
-function terminal(failureKind: UsageRateLimitFailureKind): ClaudeUsageErrorClassification {
-  return {
-    failureKind,
-    shouldAttemptCliFallback: false,
-    shouldAttemptDelegatedRefresh: false,
-    terminal: true
+    failureKind: classified.failureKind,
+    shouldAttemptCliFallback: classified.shouldAttemptCliFallback,
+    shouldAttemptDelegatedRefresh: classified.shouldAttemptDelegatedRefresh,
+    terminal: classified.terminal
   }
 }

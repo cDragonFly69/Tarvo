@@ -1,17 +1,10 @@
 import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { logMiniMaxFetchFailure, type MiniMaxFetchResponse } from './minimax-request-context'
+import { makeMiniMaxError, type MiniMaxModelList } from './minimax-fetcher-data'
 import {
-  logMiniMaxFetchFailure,
-  redactMiniMaxSecret,
-  type MiniMaxFetchResponse
-} from './minimax-request-context'
-import {
-  makeMiniMaxError,
-  parseMiniMaxModels,
-  parseMiniMaxUsageItem,
-  selectMiniMaxSnapshot,
-  type MiniMaxModelList,
-  type MiniMaxUsageSnapshot
-} from './minimax-fetcher-data'
+  parseMiniMaxUsagePayloadViaRust,
+  redactMiniMaxSecretViaRust
+} from '../../rust-quota-aggregation-client'
 
 export type MiniMaxUsageResponse = {
   base_resp?: {
@@ -29,9 +22,6 @@ export type MiniMaxUsageResponse = {
     weekly_boost_permille?: unknown
   }[]
 }
-
-// Expired MiniMax credentials return HTTP 200 with payload status_code 1004.
-const MINIMAX_UNAUTHENTICATED_STATUS_CODE = 1004
 
 function makeMiniMaxExpiredCredentialError(fetchResult: MiniMaxFetchResponse): ProviderRateLimits {
   const usesApiKey = fetchResult.transport === 'api-key'
@@ -65,32 +55,6 @@ function handleMiniMaxHttpError(fetchResult: MiniMaxFetchResponse): ProviderRate
   return null
 }
 
-function handleMiniMaxPayloadError(
-  fetchResult: MiniMaxFetchResponse,
-  payload: MiniMaxUsageResponse
-): ProviderRateLimits | null {
-  const statusCode = payload.base_resp?.status_code
-  if (statusCode === undefined || statusCode === 0) {
-    return null
-  }
-  logMiniMaxFetchFailure({
-    transport: fetchResult.transport,
-    responseStatus: fetchResult.response.status,
-    statusCode,
-    statusMsg: payload.base_resp?.status_msg,
-    cookieNames: fetchResult.cookieNames,
-    requestHeaderNames: fetchResult.requestHeaderNames
-  })
-  if (statusCode === MINIMAX_UNAUTHENTICATED_STATUS_CODE) {
-    return makeMiniMaxExpiredCredentialError(fetchResult)
-  }
-  const message =
-    typeof payload.base_resp?.status_msg === 'string'
-      ? payload.base_resp.status_msg
-      : 'MiniMax returned an error'
-  return makeMiniMaxError(redactMiniMaxSecret(message), 'usage-unavailable')
-}
-
 export async function parseMiniMaxUsageResponse(
   fetchResult: MiniMaxFetchResponse,
   models: MiniMaxModelList
@@ -99,40 +63,30 @@ export async function parseMiniMaxUsageResponse(
   if (httpError) {
     return httpError
   }
-  let payload: MiniMaxUsageResponse
+  let bodyText: string
   try {
-    const value: unknown = await fetchResult.response.json()
-    if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      return makeMiniMaxError('Invalid MiniMax usage response', 'parse')
-    }
-    payload = value
+    bodyText = await fetchResult.response.text()
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Invalid MiniMax usage response'
-    return makeMiniMaxError(redactMiniMaxSecret(message), 'parse')
+    return makeMiniMaxError(await redactMiniMaxSecretViaRust(message), 'parse')
   }
-  const payloadError = handleMiniMaxPayloadError(fetchResult, payload)
-  if (payloadError) {
-    return payloadError
+  const parsed = await parseMiniMaxUsagePayloadViaRust(
+    bodyText,
+    fetchResult.transport,
+    models,
+    Date.now()
+  )
+  if (
+    parsed.status === 'error' &&
+    (parsed.usageMetadata?.failureKind === 'stale-token' ||
+      parsed.usageMetadata?.failureKind === 'usage-unavailable')
+  ) {
+    logMiniMaxFetchFailure({
+      transport: fetchResult.transport,
+      responseStatus: fetchResult.response.status,
+      cookieNames: fetchResult.cookieNames,
+      requestHeaderNames: fetchResult.requestHeaderNames
+    })
   }
-  // Non-array model_remains must become a parse failure, not a thrown .map/network error.
-  const rawItems = Array.isArray(payload.model_remains) ? payload.model_remains : []
-  const snapshots = rawItems
-    .map(parseMiniMaxUsageItem)
-    .filter((snapshot): snapshot is MiniMaxUsageSnapshot => snapshot !== null)
-  const selected = selectMiniMaxSnapshot(snapshots, parseMiniMaxModels(models))
-  if (!selected) {
-    return makeMiniMaxError(
-      'MiniMax usage data for the configured model was not found',
-      'usage-unavailable'
-    )
-  }
-  return {
-    provider: 'minimax',
-    session: selected.session,
-    weekly: selected.weekly,
-    updatedAt: Date.now(),
-    error: null,
-    status: 'ok',
-    usageMetadata: { source: 'web' }
-  }
+  return parsed
 }
