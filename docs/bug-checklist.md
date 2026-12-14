@@ -129,3 +129,30 @@
 - **重构注意事项**：
   - 所有从 TS 迁入 Rust 的文本解析、路径解码、SQLite/JSONL 读取模块，**必须核对 JS 与 Rust 在空白字符、UTF-8/UTF-16 代理对、边界错误时的语义等价性**。
   - 严禁静默丢弃记录或静默回退到旧实现而不留诊断痕迹。
+
+---
+
+## 六、Agent 启动与协议握手（Agent Startup & RPC Handshake）
+
+### BUG-010：新建 GPT（Codex）会话首次发消息报错 `Codex took too long to start (no response to config/read after 3s).`
+
+- **状态**：已修复（Rust 重构落地 `tavro-runtime::codex_startup` + `runtime-codex-startup`）
+- **分类**：Agent 启动握手 / `config/read` 冷启动超时 / JSON-RPC 帧过滤与分层诊断
+- **现象**：新建 GPT（Codex）会话并发送首条消息时，启动失败并报错 `Codex couldn't start. ... Codex took too long to start (no response to config/read after 3s).`。
+- **根因**：
+  1. `codexConfiguredThreadProvider`（`src/main/codex/structured/threads/codex-configured-thread-provider.ts`）直接复用了面向非关键模型列表的 `CODEX_CONFIG_READ_TIMEOUT_MS = 3_000`，并用 `Math.min(timeoutMs ?? 3_000, 3_000)` 强制将新建线程阻塞路径上的 `config/read` 截断为 3 秒，忽略了调用方传入的宿主启动预算（`null` 或更大超时）。
+  2. 新建 Codex 会话默认开启 `preferHttp`（`httpProvider: 'dravion_openai_https'`）；此前 `writableRootsConfig` 的前置 `config/read` 仅有 2 秒预算，冷启动时一旦超时导致 `prepared.configuredDefaults` 为空，随后 `openCodexThread` 触发第二次 `config/read` 并在 3 秒硬上限处被误杀，中断整个会话启动。
+  3. Codex app-server 启动握手与 `config/read` 此前完全由 TS 侧分散处理，缺乏统一的冷启动超时规划、3 秒慢启动告警（继续等待而非误杀）、非 JSON 启动噪音行与 BOM 帧过滤、敏感凭据脱敏以及「冷启动慢 / 进程异常退出 / 协议错误 / 真超时」的分层诊断。
+- **修复方案**：
+  - 在 Rust `native/tavro-rust/crates/tavro-runtime` 新增 `codex_startup` 与 `codex_startup_protocol` 模块，在 `tavro-cli` 暴露 `runtime-codex-startup` 子命令并注册 `runtime.codex-startup` capability：
+    - 冷启动 `config/read` 默认预算提升至 `15_000ms`（热启动 `8_000ms`），尊重显式调用方超时而不再截断至 3 秒；3 秒仅作为非致命 `cold_start_slow` 慢启动告警阈值，继续等待完成。
+    - 实现 `classify_stdout_line`（跳过 ANSI/日志/纯文本启动噪音行、剥离 UTF-8 BOM、对 `Bearer`/`sk-`/密钥字段脱敏）、`parse_config_read_response`、`diagnose_startup_failure`（精确区分 `cold_start_slow` / `process_exited` / `protocol_error` / `genuine_timeout` / `spawn_failed`）及独立进程组 `run_codex_startup_probe`。
+  - 新增 `src/main/codex/app-server/rust-codex-startup-client.ts`，经 `@tavro/process-host` 调用 `tavro-rust runtime-codex-startup`，缺失 `tavro-rust` 二进制时显式抛出 `CodexRustStartupUnavailableError`（不静默回退）。
+  - 将 `codex-app-server-handshake.ts`、`codex-configured-thread-provider.ts`、`codex-configured-launch-defaults.ts` 接入 Rust 启动规划/解析/诊断，并将 `codex-structured-skill-roots.ts` 的 `config/read` 预算放宽至 `8_000ms` 以减少冷启动重复读配置。
+- **回归测试**：
+  - Rust 单测：`native/tavro-rust/crates/tavro-runtime/src/codex_startup.rs`、`codex_startup_protocol.rs`（覆盖冷启动慢响应、噪音行混入与脱敏、进程异常退出、真超时）
+  - Vitest 真实二进制 E2E 与回归测试：`src/main/codex/app-server/codex-startup-rust.test.ts`、`src/main/codex/structured/threads/codex-route-thread-open.test.ts`
+- **重构注意事项**：
+  - **严禁将非关键 UI 列表的短超时常量（如 2s–3s）直接复用到会话启动阻塞链路**，更不可用 `Math.min(..., 3_000)` 覆盖宿主启动预算。
+  - 任何 Agent 启动阶段的 stdout 帧解析必须容忍非 JSON 启动噪音行与 UTF-8 BOM，且诊断日志与错误摘要必须先经过凭据脱敏，严禁将明文 token 写入 Rust 缓存或日志。
+  - 所有迁入 `tavro-rust` 的运行时能力必须在二进制缺失时显式失败，禁止静默降级回旧 TS 实现。

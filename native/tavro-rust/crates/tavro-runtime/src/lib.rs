@@ -1,3 +1,5 @@
+pub mod codex_startup;
+pub mod codex_startup_protocol;
 pub mod controlled_process;
 pub mod output_sink;
 pub mod process_table;
@@ -7,6 +9,19 @@ pub mod protocol;
 pub mod pty_scrollback;
 pub mod pty_scrollback_protocol;
 
+pub use codex_startup::{
+    CodexConfiguredLaunchDefaults, CodexStartupProbeRequest, CodexStartupProbeResult,
+    DEFAULT_CONFIG_READ_COLD_START_TIMEOUT_MS, DEFAULT_CONFIG_READ_WARM_TIMEOUT_MS,
+    DEFAULT_INITIALIZE_TIMEOUT_MS, DEFAULT_SLOW_WARNING_THRESHOLD_MS, NoiseKind, ParsedConfigRead,
+    ProbeStatus, StartupDiagnostic, StartupDiagnosticKind, StartupFailureInput, StartupPhase,
+    StartupPlan, StdoutLineClassification, classify_stdout_line, default_initialize_params,
+    diagnose_startup_failure, parse_config_read_response, plan_codex_startup,
+    redact_diagnostic_text, run_codex_startup_probe,
+};
+pub use codex_startup_protocol::{
+    CodexStartupRequest, CodexStartupResponse, handle_codex_startup_request,
+    serve_runtime_codex_startup,
+};
 pub use controlled_process::{
     ControlledProcessRequest, ControlledProcessResult, ControlledProcessState, run_controlled_process,
 };
