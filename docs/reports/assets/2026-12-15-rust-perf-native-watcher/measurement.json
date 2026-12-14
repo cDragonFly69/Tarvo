@@ -1,11 +1,11 @@
 {
-  "measuredAt": "2026-12-14T16:34:41.494Z",
+  "measuredAt": "2026-12-14T16:50:21.374Z",
   "host": {
     "platform": "darwin",
     "arch": "arm64",
     "node": "v26.12.1",
     "rustBinary": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-native-watcher/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-    "rustBinarySha256": "14308eb123219293d605930c28df409c601028b5c696ca2007f39235f0b97328",
+    "rustBinarySha256": "aa56061ef0e505e68a97ca9e08fd5e9a68411130e1f011bed326e1cd8540348c",
     "baselineRuntime": "Electron RUN_AS_NODE fork of bundled parcel-watcher-process-entry.ts (esbuild cjs, @parcel/watcher external)",
     "workspaceShape": "15 dirs x 20 files + seed + 150 ignored node_modules files + 60 ignored .git files",
     "activeWorkload": "400 files created in workspace active-storm during 2.5s RSS sampling window",
@@ -13,45 +13,45 @@
   },
   "hostFileWatchProbe": {
     "nodeFsWatchDeliveredWithin600ms": false,
-    "fseventsdProcess": "534 13756192 103.6 34-01:37:13 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd"
+    "fseventsdProcess": "534 13483232  64.2 34-01:52:52 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd"
   },
   "baseline": {
     "summary": {
       "coldSpawnToSubscribedMs": {
         "count": 3,
-        "min": 116,
-        "median": 122.44,
-        "max": 346.34
+        "min": 95.31,
+        "median": 99.06,
+        "max": 1537.9
       },
       "coldSendToSubscribedMs": {
         "count": 3,
-        "min": 115.34,
-        "median": 121.87,
-        "max": 343.75
+        "min": 94.5,
+        "median": 98.45,
+        "max": 1535.51
       },
       "warmSendToSubscribedMs": {
         "count": 3,
-        "min": 49.1,
-        "median": 190.71,
-        "max": 198.04
+        "min": 41.23,
+        "median": 134.57,
+        "max": 160.45
       },
       "steadyRssMedianMb": {
         "count": 3,
-        "min": 55.92,
-        "median": 57.11,
-        "max": 63.63
+        "min": 63.52,
+        "median": 63.59,
+        "max": 63.73
       },
       "activeRssMedianMb": {
         "count": 3,
-        "min": 55.92,
-        "median": 56.11,
-        "max": 59.97
+        "min": 62.155,
+        "median": 63.52,
+        "max": 63.59
       },
       "activeRssMaxMb": {
         "count": 3,
-        "min": 55.92,
-        "median": 56.53,
-        "max": 63.63
+        "min": 63.52,
+        "median": 63.59,
+        "max": 63.73
       },
       "eventCreateLatencyMs": {
         "count": 0,
@@ -65,22 +65,44 @@
         "median": null,
         "max": null
       },
-      "totalEvents": 0,
+      "totalEvents": 457,
       "orphans": 0
     },
     "runs": [
       {
-        "coldSpawnToSubscribedMs": 346.34,
-        "coldSendToSubscribedMs": 343.75,
-        "warmSendToSubscribedMs": 198.04,
-        "steadyRssMb": [57.11, 57.11, 57.11, 57.11, 57.11, 57.11],
-        "steadyRssMedianMb": 57.11,
+        "coldSpawnToSubscribedMs": 1537.9,
+        "coldSendToSubscribedMs": 1535.51,
+        "warmSendToSubscribedMs": 41.23,
+        "steadyRssMb": [63.73, 63.73, 63.73, 63.73, 63.73, 63.73],
+        "steadyRssMedianMb": 63.73,
         "activeRssSamples": [
-          56.11, 56.11, 56.11, 56.11, 56.11, 56.11, 56.11, 56.11, 56.11, 56.11, 56.11, 56.11, 56.11,
-          56.11, 56.11, 56.11, 56.11, 56.11, 56.53, 56.53, 56.53, 56.53, 56.53, 56.53, 56.53
+          63.73, 63.73, 63.73, 63.73, 63.73, 63.73, 63.73, 63.73, 63.73, 63.73, 63.69, 60.84, 60.84,
+          60.84, 60.84, 60.84, 60.84, 60.84, 60.84, 60.84, 62.17, 62.22, 62.14, 61.52, 61.52, 61.52
         ],
-        "activeRssMedianMb": 56.11,
-        "activeRssMaxMb": 56.53,
+        "activeRssMedianMb": 62.155,
+        "activeRssMaxMb": 63.73,
+        "eventsDeliveredDuringRun": 457,
+        "latency": {
+          "trials": 5,
+          "delivered": 0,
+          "createMs": [],
+          "updateMs": []
+        },
+        "orphanAfterKill": false,
+        "stderrTail": ""
+      },
+      {
+        "coldSpawnToSubscribedMs": 99.06,
+        "coldSendToSubscribedMs": 98.45,
+        "warmSendToSubscribedMs": 134.57,
+        "steadyRssMb": [63.59, 63.59, 63.59, 63.59, 63.59, 63.59],
+        "steadyRssMedianMb": 63.59,
+        "activeRssSamples": [
+          63.59, 63.59, 63.59, 63.59, 63.59, 63.59, 63.59, 63.59, 63.59, 63.59, 63.59, 63.59, 63.59,
+          63.59, 63.59, 63.59, 63.59, 63.59, 63.59, 63.59, 63.59, 63.59, 63.59, 63.59, 63.58
+        ],
+        "activeRssMedianMb": 63.59,
+        "activeRssMaxMb": 63.59,
         "eventsDeliveredDuringRun": 0,
         "latency": {
           "trials": 5,
@@ -92,39 +114,17 @@
         "stderrTail": ""
       },
       {
-        "coldSpawnToSubscribedMs": 116,
-        "coldSendToSubscribedMs": 115.34,
-        "warmSendToSubscribedMs": 49.1,
-        "steadyRssMb": [63.63, 63.63, 63.63, 63.63, 63.63, 63.63],
-        "steadyRssMedianMb": 63.63,
+        "coldSpawnToSubscribedMs": 95.31,
+        "coldSendToSubscribedMs": 94.5,
+        "warmSendToSubscribedMs": 160.45,
+        "steadyRssMb": [63.52, 63.52, 63.52, 63.52, 63.52, 63.52],
+        "steadyRssMedianMb": 63.52,
         "activeRssSamples": [
-          63.63, 63.63, 63.63, 63.63, 63.63, 63.63, 63.63, 63.63, 62.41, 59.97, 59.97, 59.97, 59.97,
-          59.97, 49.42, 49.42, 49.42, 49.42, 49.42, 49.42, 49.42, 49.42, 49.42, 49.44, 49.44
+          63.52, 63.52, 63.52, 63.52, 63.52, 63.52, 63.52, 63.52, 63.52, 63.52, 63.52, 63.52, 63.52,
+          63.52, 63.52, 63.52, 63.52, 63.52, 63.52, 63.52, 63.52, 63.52, 63.52, 63.52, 63.52, 63.52
         ],
-        "activeRssMedianMb": 59.97,
-        "activeRssMaxMb": 63.63,
-        "eventsDeliveredDuringRun": 0,
-        "latency": {
-          "trials": 5,
-          "delivered": 0,
-          "createMs": [],
-          "updateMs": []
-        },
-        "orphanAfterKill": false,
-        "stderrTail": ""
-      },
-      {
-        "coldSpawnToSubscribedMs": 122.44,
-        "coldSendToSubscribedMs": 121.87,
-        "warmSendToSubscribedMs": 190.71,
-        "steadyRssMb": [55.92, 55.92, 55.92, 55.92, 55.92, 55.92],
-        "steadyRssMedianMb": 55.92,
-        "activeRssSamples": [
-          55.92, 55.92, 55.92, 55.92, 55.92, 55.92, 55.92, 55.92, 55.92, 55.92, 55.92, 55.92, 55.92,
-          55.92, 55.92, 55.92, 55.92, 55.92, 55.92, 55.92, 55.92, 55.92, 55.92, 55.92, 55.92
-        ],
-        "activeRssMedianMb": 55.92,
-        "activeRssMaxMb": 55.92,
+        "activeRssMedianMb": 63.52,
+        "activeRssMaxMb": 63.52,
         "eventsDeliveredDuringRun": 0,
         "latency": {
           "trials": 5,
@@ -141,118 +141,118 @@
     "summary": {
       "coldSpawnToSubscribedMs": {
         "count": 3,
-        "min": 9.02,
-        "median": 10.74,
-        "max": 181.97
+        "min": 8.63,
+        "median": 9.63,
+        "max": 58.58
       },
       "coldSendToSubscribedMs": {
         "count": 3,
-        "min": 8.38,
-        "median": 9.75,
-        "max": 180.91
+        "min": 8.15,
+        "median": 9.14,
+        "max": 57.61
       },
       "warmSendToSubscribedMs": {
         "count": 3,
-        "min": 4.52,
-        "median": 4.61,
-        "max": 5.02
+        "min": 4.04,
+        "median": 4.09,
+        "max": 5.22
       },
       "steadyRssMedianMb": {
         "count": 3,
-        "min": 9.27,
-        "median": 9.39,
-        "max": 9.41
+        "min": 9.2,
+        "median": 9.3,
+        "max": 9.34
       },
       "activeRssMedianMb": {
         "count": 3,
-        "min": 7.5,
-        "median": 9.28,
-        "max": 10.09
+        "min": 10.19,
+        "median": 10.19,
+        "max": 10.36
       },
       "activeRssMaxMb": {
         "count": 3,
-        "min": 10.09,
-        "median": 10.16,
-        "max": 10.28
+        "min": 10.19,
+        "median": 10.19,
+        "max": 10.36
       },
       "eventCreateLatencyMs": {
         "count": 24,
-        "min": 20.52,
-        "median": 22.78,
-        "max": 27.69
+        "min": 20.74,
+        "median": 22.87,
+        "max": 27.61
       },
       "eventUpdateLatencyMs": {
         "count": 12,
-        "min": 20.25,
-        "median": 21.28,
-        "max": 26.79
+        "min": 20.3,
+        "median": 24.39,
+        "max": 26.51
       },
       "totalEvents": 1239,
       "orphans": 0
     },
     "runs": [
       {
-        "coldSpawnToSubscribedMs": 181.97,
-        "coldSendToSubscribedMs": 180.91,
-        "warmSendToSubscribedMs": 5.02,
-        "steadyRssMb": [9.41, 9.41, 9.41, 9.41, 9.41, 9.41],
-        "steadyRssMedianMb": 9.41,
+        "coldSpawnToSubscribedMs": 58.58,
+        "coldSendToSubscribedMs": 57.61,
+        "warmSendToSubscribedMs": 4.04,
+        "steadyRssMb": [9.3, 9.3, 9.3, 9.3, 9.3, 9.3],
+        "steadyRssMedianMb": 9.3,
         "activeRssSamples": [
-          10.16, 10.16, 10.16, 10.16, 7.7, 7.5, 7.5, 7.5, 7.5, 7.5, 7.5, 7.5, 7.5, 7.5, 7.5, 7.5,
-          6.92, 6.92, 6.92, 6.92, 6.83, 6.83, 6.83, 6.83, 6.83, 6.83
+          10.36, 10.36, 10.36, 10.36, 10.36, 10.36, 10.36, 10.36, 10.36, 10.36, 10.36, 10.36, 10.36,
+          10.36, 10.36, 10.36, 10.36, 10.36, 10.36, 10.36, 10.36, 10.36, 10.36, 10.36, 10.36
         ],
-        "activeRssMedianMb": 7.5,
-        "activeRssMaxMb": 10.16,
+        "activeRssMedianMb": 10.36,
+        "activeRssMaxMb": 10.36,
         "eventsDeliveredDuringRun": 413,
         "latency": {
           "trials": 12,
           "delivered": 12,
-          "createMs": [22.98, 22.97, 22.88, 20.59, 26.39, 20.75, 20.93, 21.09],
-          "updateMs": [22.23, 20.48, 26.79, 20.34]
+          "createMs": [25, 21.76, 26.14, 27.61, 21.63, 25.76, 21.74, 25],
+          "updateMs": [24.48, 22.55, 24.58, 24.42]
         },
         "orphanAfterExit": false,
         "stderrTail": ""
       },
       {
-        "coldSpawnToSubscribedMs": 10.74,
-        "coldSendToSubscribedMs": 9.75,
-        "warmSendToSubscribedMs": 4.61,
-        "steadyRssMb": [9.39, 9.39, 9.39, 9.39, 9.39, 9.39],
-        "steadyRssMedianMb": 9.39,
+        "coldSpawnToSubscribedMs": 9.63,
+        "coldSendToSubscribedMs": 9.14,
+        "warmSendToSubscribedMs": 5.22,
+        "steadyRssMb": [9.2, 9.2, 9.2, 9.2, 9.2, 9.2],
+        "steadyRssMedianMb": 9.2,
         "activeRssSamples": [
-          10.28, 10.28, 10.28, 10.28, 10.28, 10.28, 10.28, 9.28, 9.28, 9.28, 9.28, 9.28, 9.28, 9.28,
-          9.28, 9.28, 9.28, 9.28, 9.28, 9.28, 9.28, 9.28, 9.28, 9.28, 9.28, 9.28
+          10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19,
+          10.19, 10.19, 10.19, 10.19, 8.53, 8.53, 8.53, 8.53, 8.53, 8.53, 8.47, 8.47
         ],
-        "activeRssMedianMb": 9.28,
-        "activeRssMaxMb": 10.28,
+        "activeRssMedianMb": 10.19,
+        "activeRssMaxMb": 10.19,
         "eventsDeliveredDuringRun": 413,
         "latency": {
           "trials": 12,
           "delivered": 12,
-          "createMs": [24.32, 27.62, 21.04, 25.31, 21.69, 20.74, 27.56, 21.42],
-          "updateMs": [21.32, 21.24, 20.37, 26.77]
+          "createMs": [22.04, 21.33, 22.15, 26.71, 23.21, 24.05, 21.66, 26.11],
+          "updateMs": [25.54, 26.51, 25.2, 24.36]
         },
         "orphanAfterExit": false,
         "stderrTail": ""
       },
       {
-        "coldSpawnToSubscribedMs": 9.02,
-        "coldSendToSubscribedMs": 8.38,
-        "warmSendToSubscribedMs": 4.52,
-        "steadyRssMb": [9.27, 9.27, 9.27, 9.27, 9.27, 9.27],
-        "steadyRssMedianMb": 9.27,
+        "coldSpawnToSubscribedMs": 8.63,
+        "coldSendToSubscribedMs": 8.15,
+        "warmSendToSubscribedMs": 4.09,
+        "steadyRssMb": [9.34, 9.34, 9.34, 9.34, 9.34, 9.34],
+        "steadyRssMedianMb": 9.34,
         "activeRssSamples": [
-          10.09, 10.09, 10.09, 10.09, 10.09, 10.09, 10.09, 10.09, 10.09, 10.09, 10.09, 10.09, 10.09,
-          9.95, 9.94, 8.47, 8.47, 8.47, 8.47, 8.47, 8.47, 8.47, 8.47, 8.47, 8.47
+          10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19,
+          10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19, 10.19
         ],
-        "activeRssMedianMb": 10.09,
-        "activeRssMaxMb": 10.09,
+        "activeRssMedianMb": 10.19,
+        "activeRssMaxMb": 10.19,
         "eventsDeliveredDuringRun": 413,
         "latency": {
           "trials": 12,
           "delivered": 12,
-          "createMs": [22.68, 26.5, 26.84, 24.27, 20.83, 27.69, 20.52, 20.58],
-          "updateMs": [26.56, 22.71, 20.25, 20.78]
+          "createMs": [22.89, 22.78, 22.87, 22.88, 20.74, 22.87, 22.12, 22.82],
+          "updateMs": [22.16, 20.33, 20.3, 21.4]
         },
         "orphanAfterExit": false,
         "stderrTail": ""

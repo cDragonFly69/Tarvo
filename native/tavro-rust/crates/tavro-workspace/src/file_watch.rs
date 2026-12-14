@@ -6,10 +6,10 @@ use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io::{self, BufRead, Write};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError, SyncSender, TrySendError};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -17,15 +17,18 @@ pub const MAX_FILE_WATCH_SUBSCRIPTIONS: usize = 64;
 const EVENT_QUEUE_CAPACITY: usize = 1024;
 const DEFAULT_MAX_PENDING_EVENTS: usize = 5_000;
 const MAX_PENDING_EVENTS_HARD: usize = 20_000;
+const MAX_GLOBAL_WATCH_FDS: usize = 16_384;
+const MAX_SUBSCRIPTION_WATCH_FDS: usize = 4_096;
+const FD_BUDGET_RESERVE: usize = 512;
 const DEBOUNCE_WINDOW: Duration = Duration::from_millis(20);
 const OVERFLOW_COALESCE_WINDOW: Duration = Duration::from_millis(200);
 const LOOP_TICK: Duration = Duration::from_millis(5);
 const SHALLOW_POLL_INTERVAL: Duration = Duration::from_millis(50);
-#[cfg(not(target_os = "macos"))]
+#[cfg(any(not(target_os = "macos"), test))]
 const SNAPSHOT_POLL_INTERVAL: Duration = Duration::from_millis(100);
 const CANARY_INTERVAL: Duration = Duration::from_secs(10);
 const CANARY_TIMEOUT: Duration = Duration::from_secs(5);
-#[cfg(not(target_os = "macos"))]
+#[cfg(any(not(target_os = "macos"), test))]
 const MAX_SNAPSHOT_ENTRIES: usize = 100_000;
 
 #[derive(Debug, Deserialize)]
@@ -127,11 +130,27 @@ struct IgnoreRules {
     globs: Vec<Regex>,
 }
 
+fn strip_verbatim_prefix(path: PathBuf) -> PathBuf {
+    #[cfg(windows)]
+    {
+        let text = path.to_string_lossy();
+        if let Some(stripped) = text.strip_prefix(r"\\?\") {
+            return PathBuf::from(stripped);
+        }
+    }
+    path
+}
+
+fn normalize_ignore_path(path: PathBuf) -> PathBuf {
+    match fs::canonicalize(&path) {
+        Ok(canonical) => strip_verbatim_prefix(canonical),
+        Err(_) => path,
+    }
+}
+
 impl IgnoreRules {
-    fn new(
-        root: &str,
-        opts: &WatcherSubscribeOptions,
-    ) -> Result<Self, String> {
+    fn new(root: &str, opts: &WatcherSubscribeOptions) -> Result<Self, String> {
+        let root_path = normalize_ignore_path(PathBuf::from(root));
         let mut names = HashSet::new();
         let mut ignore_paths = Vec::new();
         for value in opts.ignore.as_deref().unwrap_or(&[]) {
@@ -140,15 +159,28 @@ impl IgnoreRules {
                 continue;
             }
             if Path::new(trimmed).is_absolute() || trimmed.contains('/') || trimmed.contains('\\') {
-                ignore_paths.push(PathBuf::from(trimmed));
+                let raw = PathBuf::from(trimmed);
+                let full = if raw.is_absolute() {
+                    raw
+                } else {
+                    root_path.join(raw)
+                };
+                ignore_paths.push(normalize_ignore_path(full));
             } else {
                 names.insert(trimmed.to_string());
             }
         }
         for value in opts.ignore_paths.as_deref().unwrap_or(&[]) {
-            if !value.is_empty() {
-                ignore_paths.push(PathBuf::from(value));
+            if value.is_empty() {
+                continue;
             }
+            let raw = PathBuf::from(value);
+            let full = if raw.is_absolute() {
+                raw
+            } else {
+                root_path.join(raw)
+            };
+            ignore_paths.push(normalize_ignore_path(full));
         }
         let mut globs = Vec::new();
         for pattern in opts.ignore_globs.as_deref().unwrap_or(&[]) {
@@ -157,7 +189,7 @@ impl IgnoreRules {
             globs.push(compiled);
         }
         Ok(Self {
-            root: PathBuf::from(root),
+            root: root_path,
             names,
             ignore_paths,
             globs,
@@ -194,6 +226,123 @@ impl IgnoreRules {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct FdBudgetLimits {
+    global: usize,
+    per_subscription: usize,
+}
+
+impl FdBudgetLimits {
+    fn from_rlimit(soft_limit: u64, current_open_fds: usize) -> Self {
+        let reserved = (FD_BUDGET_RESERVE.saturating_add(current_open_fds)) as u64;
+        let usable = soft_limit
+            .saturating_sub(reserved)
+            .min(usize::MAX as u64) as usize;
+        let global = usable.min(MAX_GLOBAL_WATCH_FDS);
+        let per_subscription = if global == 0 {
+            0
+        } else if global < 64 {
+            global
+        } else {
+            (global / 4)
+                .clamp(64, MAX_SUBSCRIPTION_WATCH_FDS)
+                .min(global)
+        };
+        Self {
+            global,
+            per_subscription,
+        }
+    }
+
+    fn detect() -> Self {
+        #[cfg(unix)]
+        {
+            let mut limit = libc::rlimit {
+                rlim_cur: 0,
+                rlim_max: 0,
+            };
+            #[allow(clippy::unnecessary_cast)]
+            let soft = if unsafe { libc::getrlimit(libc::RLIMIT_NOFILE, &mut limit) } == 0 {
+                limit.rlim_cur as u64
+            } else {
+                (MAX_GLOBAL_WATCH_FDS + FD_BUDGET_RESERVE) as u64
+            };
+            Self::from_rlimit(soft, count_open_fds())
+        }
+        #[cfg(not(unix))]
+        {
+            Self {
+                global: MAX_GLOBAL_WATCH_FDS,
+                per_subscription: MAX_SUBSCRIPTION_WATCH_FDS,
+            }
+        }
+    }
+}
+
+#[cfg(unix)]
+fn count_open_fds() -> usize {
+    for directory in ["/dev/fd", "/proc/self/fd"] {
+        if let Ok(entries) = fs::read_dir(directory) {
+            return entries.count().saturating_sub(1);
+        }
+    }
+    0
+}
+
+#[derive(Debug, Default)]
+struct FdBudgetState {
+    used: usize,
+    peak: usize,
+}
+
+#[derive(Debug)]
+struct FdBudget {
+    limits: FdBudgetLimits,
+    state: Mutex<FdBudgetState>,
+}
+
+impl FdBudget {
+    fn new(limits: FdBudgetLimits) -> Self {
+        Self {
+            limits,
+            state: Mutex::new(FdBudgetState::default()),
+        }
+    }
+
+    fn try_acquire(&self, subscription_fds: &mut usize) -> bool {
+        if *subscription_fds >= self.limits.per_subscription {
+            return false;
+        }
+        let mut state = self.state.lock().unwrap_or_else(|error| error.into_inner());
+        if state.used >= self.limits.global {
+            return false;
+        }
+        state.used += 1;
+        state.peak = state.peak.max(state.used);
+        *subscription_fds += 1;
+        true
+    }
+
+    fn release(&self, subscription_fds: &mut usize) {
+        if *subscription_fds == 0 {
+            return;
+        }
+        *subscription_fds -= 1;
+        let mut state = self.state.lock().unwrap_or_else(|error| error.into_inner());
+        state.used = state.used.saturating_sub(1);
+    }
+
+    #[cfg(test)]
+    fn used_global(&self) -> usize {
+        self.state.lock().unwrap_or_else(|error| error.into_inner()).used
+    }
+
+    #[cfg(test)]
+    fn peak_used(&self) -> usize {
+        self.state.lock().unwrap_or_else(|error| error.into_inner()).peak
+    }
+}
+
 #[derive(Debug, Clone)]
 enum BackendEventKind {
     Create,
@@ -226,7 +375,7 @@ struct FileStamp {
 
 impl FileStamp {
     fn read(path: &Path) -> Option<Self> {
-        let metadata = fs::metadata(path).ok()?;
+        let metadata = fs::symlink_metadata(path).ok()?;
         #[cfg(unix)]
         {
             use std::os::unix::fs::MetadataExt;
@@ -261,17 +410,18 @@ impl RecursiveWatcher {
         root: &Path,
         ignore: Option<Arc<IgnoreRules>>,
         emit: EmitEvents,
+        budget: Arc<FdBudget>,
     ) -> Result<Self, String> {
         #[cfg(target_os = "macos")]
         {
             Ok(Self {
-                _inner: kqueue_backend::KqueueWatcher::start(root, ignore, emit)?,
+                _inner: kqueue_backend::KqueueWatcher::start(root, ignore, emit, budget)?,
             })
         }
         #[cfg(not(target_os = "macos"))]
         {
             Ok(Self {
-                _inner: snapshot_backend::SnapshotWatcher::start(root, ignore, emit)?,
+                _inner: snapshot_backend::SnapshotWatcher::start(root, ignore, emit, budget)?,
             })
         }
     }
@@ -290,30 +440,12 @@ impl ShallowWatcher {
         emit_events: EmitEvents,
     ) -> Result<Self, String> {
         let root_path = PathBuf::from(watch_root);
-        let root_metadata = fs::metadata(&root_path)
+        let root_metadata = fs::symlink_metadata(&root_path)
             .map_err(|error| format!("cannot access watcher root {requested_dir}: {error}"))?;
-        if !root_metadata.is_dir() {
+        if !root_metadata.file_type().is_dir() {
             return Err(format!("Shallow watcher root is not a directory: {requested_dir}"));
         }
-        let mut targets = Vec::new();
-        let mut seen = HashSet::new();
-        for relative in include {
-            let mut path = root_path.clone();
-            let mut had_segment = false;
-            for segment in relative
-                .split(['/', '\\'])
-                .filter(|segment| !segment.is_empty())
-            {
-                path.push(segment);
-                had_segment = true;
-            }
-            if had_segment {
-                let key = path.to_string_lossy().into_owned();
-                if seen.insert(key) {
-                    targets.push(path);
-                }
-            }
-        }
+        let targets = resolve_shallow_targets(&root_path, requested_dir, include)?;
         let mut stamps: Vec<Option<FileStamp>> = targets
             .iter()
             .map(|target| FileStamp::read(target))
@@ -326,8 +458,8 @@ impl ShallowWatcher {
                     Ok(()) | Err(RecvTimeoutError::Disconnected) => break,
                     Err(RecvTimeoutError::Timeout) => {}
                 }
-                let root_missing = match fs::metadata(&watch_root_owned) {
-                    Ok(metadata) => !metadata.is_dir(),
+                let root_missing = match fs::symlink_metadata(&watch_root_owned) {
+                    Ok(metadata) => !metadata.file_type().is_dir(),
                     Err(_) => true,
                 };
                 if root_missing {
@@ -362,6 +494,93 @@ impl ShallowWatcher {
             join: Some(join),
         })
     }
+}
+
+fn resolve_shallow_targets(
+    watch_root: &Path,
+    requested_dir: &str,
+    include: &[String],
+) -> Result<Vec<PathBuf>, String> {
+    let root_canonical = fs::canonicalize(watch_root)
+        .map_err(|error| format!("cannot access watcher root {requested_dir}: {error}"))?;
+    let mut targets = Vec::new();
+    let mut seen = HashSet::new();
+    for relative in include {
+        let Some(path) = resolve_shallow_include(watch_root, &root_canonical, relative)? else {
+            continue;
+        };
+        let key = path.to_string_lossy().into_owned();
+        if seen.insert(key) {
+            targets.push(path);
+        }
+    }
+    Ok(targets)
+}
+
+fn resolve_shallow_include(
+    root: &Path,
+    root_canonical: &Path,
+    relative: &str,
+) -> Result<Option<PathBuf>, String> {
+    if relative.starts_with('/')
+        || relative.starts_with('\\')
+        || Path::new(relative).is_absolute()
+    {
+        return Err(format!("shallow include must be relative: {relative}"));
+    }
+    let mut segments = Vec::new();
+    for segment in relative.split(['/', '\\']) {
+        if segment.is_empty() || segment == "." {
+            continue;
+        }
+        if segment == ".." {
+            return Err(format!(
+                "shallow include contains parent directory traversal: {relative}"
+            ));
+        }
+        if Path::new(segment)
+            .components()
+            .any(|component| !matches!(component, Component::Normal(_)))
+        {
+            return Err(format!(
+                "shallow include contains invalid path segment: {relative}"
+            ));
+        }
+        segments.push(segment);
+    }
+    if segments.is_empty() {
+        return Ok(None);
+    }
+    if let Some(first) = segments.first()
+        && first.len() >= 2
+        && first.as_bytes()[1] == b':'
+    {
+        return Err(format!("shallow include contains drive prefix: {relative}"));
+    }
+    let mut path = root.to_path_buf();
+    let mut prefix = root.to_path_buf();
+    for segment in segments {
+        path.push(segment);
+        prefix.push(segment);
+        match fs::symlink_metadata(&prefix) {
+            Ok(_) => {
+                let canonical = fs::canonicalize(&prefix)
+                    .map_err(|error| format!("cannot resolve shallow include {relative}: {error}"))?;
+                if !canonical.starts_with(root_canonical) {
+                    return Err(format!(
+                        "shallow include escapes watcher root: {relative}"
+                    ));
+                }
+            }
+            Err(error) if error.kind() == io::ErrorKind::NotFound => break,
+            Err(error) => {
+                return Err(format!(
+                    "cannot inspect shallow include {relative}: {error}"
+                ));
+            }
+        }
+    }
+    Ok(Some(path))
 }
 
 impl Drop for ShallowWatcher {
@@ -418,6 +637,17 @@ impl PendingBatch {
         }
     }
 
+    fn max_order_entries(&self) -> usize {
+        self.limit.saturating_mul(2).max(64)
+    }
+
+    fn compact_order(&mut self) {
+        let events = &self.events;
+        let mut seen = HashSet::new();
+        self.order
+            .retain(|key| events.contains_key(key) && seen.insert(key.clone()));
+    }
+
     fn push(&mut self, event: RawWatchEvent, now: Instant) {
         if self.overflowed {
             return;
@@ -438,12 +668,32 @@ impl PendingBatch {
             if self.first_at.is_none() {
                 self.first_at = Some(now);
             }
+            if self.order.len() >= self.max_order_entries() {
+                self.compact_order();
+                if self.order.len() >= self.max_order_entries() {
+                    self.mark_overflow();
+                    return;
+                }
+            }
             self.order.push(event.path.clone());
             self.events.insert(event.path.clone(), event);
         }
         if self.events.len() > self.limit {
             self.mark_overflow();
         }
+    }
+
+    fn take_ordered_events(&mut self) -> Vec<RawWatchEvent> {
+        self.first_at = None;
+        let order = std::mem::take(&mut self.order);
+        let mut events = std::mem::take(&mut self.events);
+        let mut ordered = Vec::with_capacity(order.len());
+        for key in order {
+            if let Some(event) = events.remove(&key) {
+                ordered.push(event);
+            }
+        }
+        ordered
     }
 
     fn mark_overflow(&mut self) {
@@ -489,15 +739,10 @@ impl Subscription {
     }
 
     fn prepare_wire_events(&mut self) -> Vec<WireEvent> {
-        let order = std::mem::take(&mut self.pending.order);
-        let events = std::mem::take(&mut self.pending.events);
-        self.pending.first_at = None;
+        let ordered = self.pending.take_ordered_events();
         let include_directory_metadata = self.delivery.include_directory_metadata;
-        let mut wire = Vec::with_capacity(order.len());
-        for key in order {
-            let Some(event) = events.get(&key) else {
-                continue;
-            };
+        let mut wire = Vec::with_capacity(ordered.len());
+        for event in ordered {
             let path = self.rewriter.rewrite(&event.path);
             let is_directory = if include_directory_metadata {
                 if matches!(event.kind, WireKind::Delete) {
@@ -541,6 +786,7 @@ struct CanaryState {
 
 struct FileWatchService {
     tx: SyncSender<ServiceInput>,
+    fd_budget: Arc<FdBudget>,
     subscriptions: HashMap<u64, Subscription>,
     canary: Option<CanaryState>,
     shutdown: bool,
@@ -548,9 +794,11 @@ struct FileWatchService {
 
 impl FileWatchService {
     fn new(tx: SyncSender<ServiceInput>) -> Self {
-        let canary = start_canary(tx.clone());
+        let fd_budget = Arc::new(FdBudget::new(FdBudgetLimits::detect()));
+        let canary = start_canary(tx.clone(), Arc::clone(&fd_budget));
         Self {
             tx,
+            fd_budget,
             subscriptions: HashMap::new(),
             canary,
             shutdown: false,
@@ -680,7 +928,12 @@ impl FileWatchService {
             Some(Arc::clone(&ignore)),
             Arc::clone(&flags),
         );
-        let watcher = RecursiveWatcher::start(Path::new(&watch_root), Some(ignore), emit)?;
+        let watcher = RecursiveWatcher::start(
+            Path::new(&watch_root),
+            Some(ignore),
+            emit,
+            Arc::clone(&self.fd_budget),
+        )?;
         Ok(Subscription {
             rewriter,
             delivery,
@@ -910,7 +1163,7 @@ fn event_emitter(
     })
 }
 
-fn start_canary(tx: SyncSender<ServiceInput>) -> Option<CanaryState> {
+fn start_canary(tx: SyncSender<ServiceInput>, fd_budget: Arc<FdBudget>) -> Option<CanaryState> {
     let (dir, owned_dir) = match std::env::var("TAVRO_WATCHER_CANARY_DIR") {
         Ok(value) if !value.trim().is_empty() => (PathBuf::from(value), false),
         _ => (
@@ -928,7 +1181,7 @@ fn start_canary(tx: SyncSender<ServiceInput>) -> Option<CanaryState> {
     let emit: EmitEvents = Arc::new(move |_events| {
         let _ = tx.try_send(ServiceInput::CanaryActivity);
     });
-    let watcher = match RecursiveWatcher::start(&dir, None, emit) {
+    let watcher = match RecursiveWatcher::start(&dir, None, emit, fd_budget) {
         Ok(watcher) => watcher,
         Err(error) => {
             eprintln!("[tavro-rust file-watch] canary unavailable: {error}");
@@ -1068,7 +1321,7 @@ fn canonical_watch_root(canonical: &Path, platform: &str) -> String {
 
 #[cfg(target_os = "macos")]
 mod kqueue_backend {
-    use super::{BackendEvent, BackendEventKind, EmitEvents, IgnoreRules};
+    use super::{BackendEvent, BackendEventKind, EmitEvents, FdBudget, IgnoreRules};
     use std::collections::{HashMap, HashSet};
     use std::ffi::{CString, OsString};
     use std::fs;
@@ -1123,6 +1376,9 @@ mod kqueue_backend {
         wake_read: RawFd,
         root: PathBuf,
         ignore: Option<Arc<IgnoreRules>>,
+        budget: Arc<FdBudget>,
+        subscription_fds: usize,
+        budget_blocked: bool,
         dirs: HashMap<PathBuf, DirWatch>,
         dirs_by_fd: HashMap<RawFd, PathBuf>,
         files: HashMap<PathBuf, FileWatch>,
@@ -1140,6 +1396,16 @@ mod kqueue_backend {
             root: &Path,
             ignore: Option<Arc<IgnoreRules>>,
             emit: EmitEvents,
+            budget: Arc<FdBudget>,
+        ) -> Result<Self, String> {
+            Self::start_with_budget(root, ignore, emit, budget)
+        }
+
+        fn start_with_budget(
+            root: &Path,
+            ignore: Option<Arc<IgnoreRules>>,
+            emit: EmitEvents,
+            budget: Arc<FdBudget>,
         ) -> Result<Self, String> {
             let kq = unsafe { libc::kqueue() };
             if kq < 0 {
@@ -1179,6 +1445,9 @@ mod kqueue_backend {
                 wake_read,
                 root: root.to_path_buf(),
                 ignore,
+                budget,
+                subscription_fds: 0,
+                budget_blocked: false,
                 dirs: HashMap::new(),
                 dirs_by_fd: HashMap::new(),
                 files: HashMap::new(),
@@ -1189,6 +1458,16 @@ mod kqueue_backend {
                 state.cleanup();
                 unsafe { libc::close(wake_write) };
                 return Err(error);
+            }
+            let initial_degraded = initial_events
+                .iter()
+                .any(|event| matches!(event.kind, BackendEventKind::Rescan));
+            if initial_degraded {
+                emit(vec![BackendEvent {
+                    path: root.to_string_lossy().into_owned(),
+                    kind: BackendEventKind::Rescan,
+                    is_dir: None,
+                }]);
             }
             let stop = Arc::new(AtomicBool::new(false));
             let thread_stop = Arc::clone(&stop);
@@ -1237,6 +1516,10 @@ mod kqueue_backend {
         }
     }
 
+    fn is_fd_exhaustion(error: &io::Error) -> bool {
+        matches!(error.raw_os_error(), Some(code) if code == libc::EMFILE || code == libc::ENFILE)
+    }
+
     fn identity(metadata: &fs::Metadata) -> EntryIdentity {
         let file_type = metadata.file_type();
         let kind = if file_type.is_dir() {
@@ -1275,12 +1558,42 @@ mod kqueue_backend {
             }
         }
 
-        fn close_fd(&self, fd: RawFd) {
+        fn close_raw_fd(&self, fd: RawFd) {
             if fd >= 0 {
                 unsafe {
                     libc::close(fd);
                 }
             }
+        }
+
+        fn close_watched_fd(&mut self, fd: RawFd) {
+            self.close_raw_fd(fd);
+            self.budget.release(&mut self.subscription_fds);
+            if self.budget_blocked {
+                self.budget_blocked = false;
+            }
+        }
+
+        fn report_budget_blocked(&mut self, events: &mut Vec<BackendEvent>, reason: &str) {
+            if self.budget_blocked {
+                return;
+            }
+            self.budget_blocked = true;
+            eprintln!("[tavro-rust file-watch] {reason}; emitting overflow refresh");
+            events.push(BackendEvent {
+                path: self.root.to_string_lossy().into_owned(),
+                kind: BackendEventKind::Rescan,
+                is_dir: None,
+            });
+        }
+
+        fn report_watch_error(&mut self, events: &mut Vec<BackendEvent>, reason: String) {
+            eprintln!("[tavro-rust file-watch] {reason}; emitting overflow refresh");
+            events.push(BackendEvent {
+                path: self.root.to_string_lossy().into_owned(),
+                kind: BackendEventKind::Rescan,
+                is_dir: None,
+            });
         }
 
         fn is_ignored(&self, path: &Path) -> bool {
@@ -1290,7 +1603,10 @@ mod kqueue_backend {
             false
         }
 
-        fn read_entries(&self, directory: &Path) -> io::Result<Vec<(OsString, PathBuf, EntryIdentity)>> {
+        fn read_entries(
+            &self,
+            directory: &Path,
+        ) -> io::Result<Vec<(OsString, PathBuf, EntryIdentity)>> {
             let mut entries = Vec::new();
             for entry in fs::read_dir(directory)? {
                 let Ok(entry) = entry else {
@@ -1308,19 +1624,39 @@ mod kqueue_backend {
             Ok(entries)
         }
 
-        fn add_file_watch(&mut self, path: &Path) {
-            if self.files.contains_key(path) {
+        fn add_file_watch(&mut self, path: &Path, events: &mut Vec<BackendEvent>) {
+            if self.files.contains_key(path) || self.budget_blocked {
                 return;
             }
-            let Ok(fd) = open_event_fd(path, false) else {
-                return;
-            };
-            if let Err(error) = self.register_fd(fd, FILE_FFLAGS) {
-                eprintln!(
-                    "[tavro-rust file-watch] failed to watch {}: {error}",
+            if !self.budget.try_acquire(&mut self.subscription_fds) {
+                let reason = format!(
+                    "watcher fd budget exhausted before watching file {}",
                     path.display()
                 );
-                self.close_fd(fd);
+                self.report_budget_blocked(events, &reason);
+                return;
+            }
+            let fd = match open_event_fd(path, false) {
+                Ok(fd) => fd,
+                Err(error) => {
+                    self.budget.release(&mut self.subscription_fds);
+                    let reason = format!("failed to watch file {}: {error}", path.display());
+                    if is_fd_exhaustion(&error) {
+                        self.report_budget_blocked(events, &reason);
+                    } else {
+                        self.report_watch_error(events, reason);
+                    }
+                    return;
+                }
+            };
+            if let Err(error) = self.register_fd(fd, FILE_FFLAGS) {
+                self.close_watched_fd(fd);
+                let reason = format!("failed to watch file {}: {error}", path.display());
+                if is_fd_exhaustion(&error) {
+                    self.report_budget_blocked(events, &reason);
+                } else {
+                    self.report_watch_error(events, reason);
+                }
                 return;
             }
             self.files.insert(path.to_path_buf(), FileWatch { fd });
@@ -1330,7 +1666,7 @@ mod kqueue_backend {
         fn remove_file_watch(&mut self, path: &Path) {
             if let Some(watch) = self.files.remove(path) {
                 self.files_by_fd.remove(&watch.fd);
-                self.close_fd(watch.fd);
+                self.close_watched_fd(watch.fd);
             }
         }
 
@@ -1343,20 +1679,61 @@ mod kqueue_backend {
             if self.dirs.contains_key(directory) {
                 return Ok(());
             }
-            let fd = open_event_fd(directory, true).map_err(|error| {
-                format!(
-                    "failed to open watcher root {}: {error}",
-                    directory.display()
-                )
-            })?;
-            if let Err(error) = self.register_fd(fd, DIR_FFLAGS) {
-                self.close_fd(fd);
+            if self.budget_blocked {
                 return Err(format!(
-                    "failed to watch directory {}: {error}",
+                    "watcher fd budget exhausted before watching directory {}",
                     directory.display()
                 ));
             }
-            let entries = self.read_entries(directory).unwrap_or_default();
+            if !self.budget.try_acquire(&mut self.subscription_fds) {
+                let message = format!(
+                    "watcher fd budget exhausted before watching directory {}",
+                    directory.display()
+                );
+                self.report_budget_blocked(events, &message);
+                return Err(message);
+            }
+            let fd = match open_event_fd(directory, true) {
+                Ok(fd) => fd,
+                Err(error) => {
+                    self.budget.release(&mut self.subscription_fds);
+                    let message = format!(
+                        "failed to open watcher directory {}: {error}",
+                        directory.display()
+                    );
+                    if is_fd_exhaustion(&error) {
+                        self.report_budget_blocked(events, &message);
+                    } else {
+                        self.report_watch_error(events, message.clone());
+                    }
+                    return Err(message);
+                }
+            };
+            if let Err(error) = self.register_fd(fd, DIR_FFLAGS) {
+                self.close_watched_fd(fd);
+                let message = format!(
+                    "failed to watch directory {}: {error}",
+                    directory.display()
+                );
+                if is_fd_exhaustion(&error) {
+                    self.report_budget_blocked(events, &message);
+                } else {
+                    self.report_watch_error(events, message.clone());
+                }
+                return Err(message);
+            }
+            let entries = match self.read_entries(directory) {
+                Ok(entries) => entries,
+                Err(error) => {
+                    self.close_watched_fd(fd);
+                    let message = format!(
+                        "failed to read directory {}: {error}",
+                        directory.display()
+                    );
+                    self.report_watch_error(events, message.clone());
+                    return Err(message);
+                }
+            };
             let mut snapshot = HashMap::with_capacity(entries.len());
             for (name, path, entry_identity) in entries {
                 snapshot.insert(name, entry_identity);
@@ -1371,14 +1748,11 @@ mod kqueue_backend {
                     KIND_DIR => {
                         let _ = self.add_dir_recursive(&path, emit_create, events);
                     }
-                    KIND_FILE => self.add_file_watch(&path),
+                    KIND_FILE => self.add_file_watch(&path, events),
                     _ => {}
                 }
             }
-            self.dirs.insert(
-                directory.to_path_buf(),
-                DirWatch { fd, snapshot },
-            );
+            self.dirs.insert(directory.to_path_buf(), DirWatch { fd, snapshot });
             self.dirs_by_fd.insert(fd, directory.to_path_buf());
             Ok(())
         }
@@ -1393,7 +1767,7 @@ mod kqueue_backend {
             for path in dir_paths {
                 if let Some(watch) = self.dirs.remove(&path) {
                     self.dirs_by_fd.remove(&watch.fd);
-                    self.close_fd(watch.fd);
+                    self.close_watched_fd(watch.fd);
                 }
             }
             let file_paths: Vec<PathBuf> = self
@@ -1444,7 +1818,7 @@ mod kqueue_backend {
                             KIND_DIR => {
                                 let _ = self.add_dir_recursive(&path, true, events);
                             }
-                            KIND_FILE => self.add_file_watch(&path),
+                            KIND_FILE => self.add_file_watch(&path, events),
                             _ => {}
                         }
                     }
@@ -1476,7 +1850,7 @@ mod kqueue_backend {
                         } else if previous.kind == KIND_FILE {
                             self.remove_file_watch(&path);
                             if entry_identity.kind == KIND_FILE {
-                                self.add_file_watch(&path);
+                                self.add_file_watch(&path, events);
                             }
                         }
                     }
@@ -1553,7 +1927,9 @@ mod kqueue_backend {
                     let fd = event.ident as RawFd;
                     let flags = event.fflags;
                     if let Some(dir_path) = self.dirs_by_fd.get(&fd).cloned() {
-                        if flags & (libc::NOTE_DELETE | libc::NOTE_REVOKE) != 0 && dir_path == self.root {
+                        if flags & (libc::NOTE_DELETE | libc::NOTE_REVOKE) != 0
+                            && dir_path == self.root
+                        {
                             root_changed = true;
                         }
                         if dirty_seen.insert(dir_path.clone()) {
@@ -1603,22 +1979,89 @@ mod kqueue_backend {
             let dir_fds: Vec<RawFd> = self.dirs_by_fd.drain().map(|(fd, _)| fd).collect();
             self.dirs.clear();
             for fd in dir_fds {
-                self.close_fd(fd);
+                self.close_watched_fd(fd);
             }
             let file_fds: Vec<RawFd> = self.files_by_fd.drain().map(|(fd, _)| fd).collect();
             self.files.clear();
             for fd in file_fds {
-                self.close_fd(fd);
+                self.close_watched_fd(fd);
             }
-            self.close_fd(self.wake_read);
+            self.close_raw_fd(self.wake_read);
             self.wake_read = -1;
-            self.close_fd(self.kq);
+            self.close_raw_fd(self.kq);
             self.kq = -1;
+        }
+    }
+
+    impl Drop for KqueueState {
+        fn drop(&mut self) {
+            self.cleanup();
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::super::FdBudgetLimits;
+        use super::*;
+        use std::sync::mpsc;
+        use std::time::Duration;
+        use tempfile::TempDir;
+
+        #[test]
+        fn kqueue_fd_budget_stops_watching_and_reports_overflow() {
+            let dir = TempDir::new().unwrap();
+            for index in 0..8 {
+                fs::write(dir.path().join(format!("f{index}.txt")), "x").unwrap();
+            }
+            let (tx, rx) = mpsc::channel();
+            let emit: EmitEvents = Arc::new(move |events| {
+                let _ = tx.send(events);
+            });
+            let budget = Arc::new(FdBudget::new(FdBudgetLimits {
+                global: 5,
+                per_subscription: 5,
+            }));
+            let watcher =
+                KqueueWatcher::start_with_budget(dir.path(), None, emit, Arc::clone(&budget))
+                    .unwrap();
+            let batch = rx
+                .recv_timeout(Duration::from_secs(2))
+                .expect("budget overflow event");
+            assert!(
+                batch
+                    .iter()
+                    .any(|event| matches!(event.kind, BackendEventKind::Rescan))
+            );
+            assert!(budget.peak_used() <= 5);
+            assert!(budget.used_global() > 0);
+            drop(watcher);
+            assert_eq!(budget.used_global(), 0);
+        }
+
+        #[test]
+        fn fd_exhaustion_errors_are_classified_explicitly() {
+            assert!(is_fd_exhaustion(&io::Error::from_raw_os_error(libc::EMFILE)));
+            assert!(is_fd_exhaustion(&io::Error::from_raw_os_error(libc::ENFILE)));
+            assert!(!is_fd_exhaustion(&io::Error::from_raw_os_error(libc::EACCES)));
+        }
+
+        #[test]
+        fn kqueue_rejects_start_when_global_budget_is_zero() {
+            let dir = TempDir::new().unwrap();
+            let emit: EmitEvents = Arc::new(|_| {});
+            let budget = Arc::new(FdBudget::new(FdBudgetLimits {
+                global: 0,
+                per_subscription: 0,
+            }));
+            let error = KqueueWatcher::start_with_budget(dir.path(), None, emit, budget)
+                .map(|_| ())
+                .expect_err("zero budget must fail explicitly");
+            assert!(error.contains("budget"), "unexpected error: {error}");
         }
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(any(not(target_os = "macos"), test))]
 mod snapshot_backend {
     use super::{
         BackendEvent, BackendEventKind, EmitEvents, FileStamp, IgnoreRules, MAX_SNAPSHOT_ENTRIES,
@@ -1641,16 +2084,21 @@ mod snapshot_backend {
             root: &Path,
             ignore: Option<Arc<IgnoreRules>>,
             emit: EmitEvents,
+            _budget: Arc<super::FdBudget>,
         ) -> Result<Self, String> {
-            if !fs::metadata(root).map(|m| m.is_dir()).unwrap_or(false) {
+            if !fs::symlink_metadata(root)
+                .map(|metadata| metadata.file_type().is_dir())
+                .unwrap_or(false)
+            {
                 return Err(format!(
                     "watcher root is not a directory: {}",
                     root.display()
                 ));
             }
+            let root = root.to_path_buf();
             let mut initial = HashMap::new();
             let root_text = root.to_string_lossy().into_owned();
-            if !collect_snapshot(root, ignore.as_deref(), &mut initial) {
+            if !collect_snapshot(&root, ignore.as_deref(), &mut initial) {
                 return Err("watcher snapshot exceeded the entry limit".to_string());
             }
             let (stop_tx, stop_rx) = mpsc::channel::<()>();
@@ -1661,7 +2109,10 @@ mod snapshot_backend {
                         Ok(()) | Err(RecvTimeoutError::Disconnected) => break,
                         Err(RecvTimeoutError::Timeout) => {}
                     }
-                    if !fs::metadata(root).map(|m| m.is_dir()).unwrap_or(false) {
+                    if !fs::symlink_metadata(&root)
+                        .map(|metadata| metadata.file_type().is_dir())
+                        .unwrap_or(false)
+                    {
                         emit(vec![BackendEvent {
                             path: root_text.clone(),
                             kind: BackendEventKind::RootChanged,
@@ -1670,7 +2121,7 @@ mod snapshot_backend {
                         break;
                     }
                     let mut next = HashMap::new();
-                    if !collect_snapshot(root, ignore.as_deref(), &mut next) {
+                    if !collect_snapshot(&root, ignore.as_deref(), &mut next) {
                         emit(vec![BackendEvent {
                             path: root_text.clone(),
                             kind: BackendEventKind::Rescan,
@@ -1759,11 +2210,74 @@ mod snapshot_backend {
         }
         true
     }
+
+    #[cfg(test)]
+    mod tests {
+        use super::super::{FdBudget, FdBudgetLimits};
+        use super::*;
+        use std::time::{Duration, Instant};
+        use tempfile::TempDir;
+
+        #[test]
+        fn snapshot_does_not_follow_symlinked_directories() {
+            let dir = TempDir::new().unwrap();
+            let outside = TempDir::new().unwrap();
+            fs::write(outside.path().join("secret.txt"), "secret").unwrap();
+            fs::write(dir.path().join("regular.txt"), "regular").unwrap();
+            #[cfg(unix)]
+            {
+                std::os::unix::fs::symlink(outside.path(), dir.path().join("escape")).unwrap();
+                std::os::unix::fs::symlink(dir.path(), dir.path().join("loop")).unwrap();
+            }
+            let mut snapshot = HashMap::new();
+            assert!(collect_snapshot(dir.path(), None, &mut snapshot));
+            let key = |name: &str| directory_key(dir.path(), name);
+            assert!(snapshot.contains_key(&key("regular.txt")));
+            assert!(!snapshot.keys().any(|path| path.contains("secret.txt")));
+            #[cfg(unix)]
+            {
+                assert_eq!(snapshot.get(&key("escape")).map(|stamp| stamp.is_dir), Some(false));
+                assert_eq!(snapshot.get(&key("loop")).map(|stamp| stamp.is_dir), Some(false));
+            }
+        }
+
+        fn directory_key(root: &Path, name: &str) -> String {
+            root.join(name).to_string_lossy().into_owned()
+        }
+
+        #[test]
+        fn snapshot_watcher_reports_changes_and_stops() {
+            let dir = TempDir::new().unwrap();
+            let (tx, rx) = mpsc::channel();
+            let emit: EmitEvents = Arc::new(move |events| {
+                let _ = tx.send(events);
+            });
+            let budget = Arc::new(FdBudget::new(FdBudgetLimits::detect()));
+            let watcher = SnapshotWatcher::start(dir.path(), None, emit, budget).unwrap();
+            fs::write(dir.path().join("new.txt"), "x").unwrap();
+            let deadline = Instant::now() + Duration::from_secs(2);
+            let mut found = false;
+            while Instant::now() < deadline {
+                if let Ok(events) = rx.recv_timeout(Duration::from_millis(50))
+                    && events.iter().any(|event| {
+                        matches!(event.kind, BackendEventKind::Create)
+                            && event.path.ends_with("new.txt")
+                    })
+                {
+                    found = true;
+                    break;
+                }
+            }
+            assert!(found, "snapshot watcher did not report created file");
+            drop(watcher);
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tempfile::TempDir;
 
     #[test]
     fn ignore_rules_match_names_paths_and_regexes() {
@@ -1841,5 +2355,180 @@ mod tests {
         );
         assert!(!batch.is_due(start));
         assert!(batch.is_due(start + DEBOUNCE_WINDOW));
+    }
+
+    #[test]
+    fn ignore_rules_canonicalize_alias_and_relative_slash_paths() {
+        let dir = TempDir::new().unwrap();
+        let non_canonical_root = dir.path().to_path_buf();
+        let canonical_root = fs::canonicalize(&non_canonical_root).unwrap();
+        fs::create_dir_all(canonical_root.join("generated/cache")).unwrap();
+        let alias_dir = non_canonical_root.join("alias-private");
+        fs::create_dir_all(&alias_dir).unwrap();
+        let opts = WatcherSubscribeOptions {
+            ignore: Some(vec!["generated/cache".to_string()]),
+            ignore_paths: Some(vec![alias_dir.to_string_lossy().into_owned()]),
+            ..Default::default()
+        };
+        let rules =
+            IgnoreRules::new(&canonical_root.to_string_lossy(), &opts).unwrap();
+        let ignored_rel = canonical_root.join("generated/cache/file.ts");
+        assert!(rules.is_ignored(&ignored_rel.to_string_lossy()));
+        let nested_rel = canonical_root.join("other/generated/cache/file.ts");
+        assert!(!rules.is_ignored(&nested_rel.to_string_lossy()));
+        let ignored_alias = canonical_root.join("alias-private/secret.txt");
+        assert!(rules.is_ignored(&ignored_alias.to_string_lossy()));
+    }
+
+    #[test]
+    fn shallow_include_rejects_traversal_absolute_and_symlink_escape() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        fs::create_dir_all(root.join("sub")).unwrap();
+        fs::write(root.join("sub/head"), "ref").unwrap();
+        let targets = resolve_shallow_targets(
+            root,
+            "requested",
+            &[
+                "sub/head".to_string(),
+                "missing.txt".to_string(),
+                ".".to_string(),
+                String::new(),
+            ],
+        )
+        .unwrap();
+        assert_eq!(targets.len(), 2);
+        assert!(targets.iter().all(|target| target.starts_with(root)));
+        for bad in [
+            "../outside",
+            "/etc/passwd",
+            "sub/../../outside",
+            "..\\outside",
+            "C:\\Windows",
+        ] {
+            assert!(
+                resolve_shallow_targets(root, "requested", &[bad.to_string()]).is_err(),
+                "expected traversal rejection for {bad}"
+            );
+        }
+        #[cfg(unix)]
+        {
+            let outside = TempDir::new().unwrap();
+            fs::write(outside.path().join("secret.txt"), "secret").unwrap();
+            std::os::unix::fs::symlink(outside.path(), root.join("link")).unwrap();
+            let error = resolve_shallow_targets(
+                root,
+                "requested",
+                &["link/secret.txt".to_string()],
+            )
+            .expect_err("symlink escape must be rejected");
+            assert!(error.contains("escapes"), "unexpected error: {error}");
+            let emit: EmitEvents = Arc::new(|_| {});
+            let start_error = ShallowWatcher::start(
+                &root.to_string_lossy(),
+                "requested",
+                &["../outside".to_string()],
+                emit,
+            )
+            .map(|_| ())
+            .expect_err("traversal include must fail subscribe");
+            assert!(start_error.contains("traversal"), "unexpected error: {start_error}");
+        }
+    }
+
+    #[test]
+    fn pending_batch_bounds_order_and_deduplicates_events() {
+        let now = Instant::now();
+        let mut batch = PendingBatch::new(Some(3));
+        for _ in 0..500 {
+            batch.push(
+                RawWatchEvent {
+                    path: "/r/a".to_string(),
+                    kind: WireKind::Create,
+                    is_dir_hint: Some(false),
+                },
+                now,
+            );
+            batch.push(
+                RawWatchEvent {
+                    path: "/r/a".to_string(),
+                    kind: WireKind::Delete,
+                    is_dir_hint: None,
+                },
+                now,
+            );
+            assert!(batch.order.len() <= batch.max_order_entries());
+        }
+        assert!(batch.order.len() <= batch.max_order_entries());
+        batch.push(
+            RawWatchEvent {
+                path: "/r/a".to_string(),
+                kind: WireKind::Create,
+                is_dir_hint: Some(false),
+            },
+            now,
+        );
+        let ordered = batch.take_ordered_events();
+        assert_eq!(ordered.len(), 1);
+        assert_eq!(ordered[0].path, "/r/a");
+        assert_eq!(ordered[0].kind, WireKind::Create);
+        assert!(batch.order.is_empty());
+        assert!(batch.events.is_empty());
+
+        let mut ordered_batch = PendingBatch::new(Some(3));
+        for index in 0..3 {
+            ordered_batch.push(
+                RawWatchEvent {
+                    path: format!("/r/{index}"),
+                    kind: WireKind::Update,
+                    is_dir_hint: None,
+                },
+                now,
+            );
+        }
+        let events = ordered_batch.take_ordered_events();
+        assert_eq!(
+            events.iter().map(|event| event.path.as_str()).collect::<Vec<_>>(),
+            vec!["/r/0", "/r/1", "/r/2"]
+        );
+    }
+
+    #[test]
+    fn fd_budget_reserves_rlimit_and_enforces_limits() {
+        let derived = FdBudgetLimits::from_rlimit(4096, 100);
+        assert_eq!(
+            derived.global,
+            (4096 - FD_BUDGET_RESERVE - 100).min(MAX_GLOBAL_WATCH_FDS)
+        );
+        assert!(derived.per_subscription >= 64);
+        assert!(derived.per_subscription <= derived.global);
+        let tiny = FdBudgetLimits::from_rlimit(64, 0);
+        assert_eq!(tiny.global, 0);
+        assert_eq!(tiny.per_subscription, 0);
+
+        let budget = FdBudget::new(FdBudgetLimits {
+            global: 4,
+            per_subscription: 3,
+        });
+        let mut first = 0;
+        assert!(budget.try_acquire(&mut first));
+        assert!(budget.try_acquire(&mut first));
+        assert!(budget.try_acquire(&mut first));
+        assert!(!budget.try_acquire(&mut first));
+        let mut second = 0;
+        assert!(budget.try_acquire(&mut second));
+        assert!(!budget.try_acquire(&mut second));
+        assert_eq!(budget.peak_used(), 4);
+        assert_eq!(budget.used_global(), 4);
+        budget.release(&mut first);
+        assert_eq!(budget.used_global(), 3);
+        assert!(budget.try_acquire(&mut second));
+        assert_eq!(budget.used_global(), 4);
+        budget.release(&mut first);
+        budget.release(&mut first);
+        budget.release(&mut second);
+        budget.release(&mut second);
+        budget.release(&mut second);
+        assert_eq!(budget.used_global(), 0);
     }
 }
