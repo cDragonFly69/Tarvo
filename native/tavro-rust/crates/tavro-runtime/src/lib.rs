@@ -10,6 +10,7 @@ pub mod pty_scrollback;
 pub mod pty_scrollback_protocol;
 
 pub use codex_startup::{
+    CODEX_OFFICIAL_CLIENT_NAME, CODEX_OFFICIAL_CLIENT_TITLE, CODEX_OFFICIAL_CLIENT_VERSION,
     CodexConfiguredLaunchDefaults, CodexStartupProbeRequest, CodexStartupProbeResult,
     DEFAULT_CONFIG_READ_COLD_START_TIMEOUT_MS, DEFAULT_CONFIG_READ_WARM_TIMEOUT_MS,
     DEFAULT_INITIALIZE_TIMEOUT_MS, DEFAULT_SLOW_WARNING_THRESHOLD_MS, NoiseKind, ParsedConfigRead,

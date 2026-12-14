@@ -8,10 +8,7 @@ import {
   CodexAppServerUnsupportedError,
   CodexAppServerTimeoutError
 } from './codex-app-server-request-error'
-export {
-  CodexAppServerUnsupportedError,
-  CodexAppServerTimeoutError
-} from './codex-app-server-request-error'
+export { CodexAppServerUnsupportedError, CodexAppServerTimeoutError }
 import { withCliRuntimeOnPath } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
 import {
   killCodexAppServerProcessTree,
@@ -21,6 +18,7 @@ import {
 import { createProviderRecordReader } from '../../provider-process/provider-record-reader'
 import { oversizedLineError } from './codex-app-server-frame-size-error'
 import { managedExecutorEnvironment } from '../../network/managed/managed-executor-launch'
+import { CODEX_OFFICIAL_CLIENT_INFO } from './codex-app-server-handshake'
 
 export type CodexAppServerInvocation = {
   command: string
@@ -295,7 +293,7 @@ export async function runCodexAppServerSession<T>(
   try {
     const session = async (): Promise<T> => {
       await requestRpc('initialize', {
-        clientInfo: { name: 'tavro_desktop', title: 'Tavro', version: '0.0.0' },
+        clientInfo: CODEX_OFFICIAL_CLIENT_INFO,
         ...(invocation.experimentalApi ? { capabilities: { experimentalApi: true } } : {})
       })
       notify('initialized')

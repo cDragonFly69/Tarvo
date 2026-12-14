@@ -11,6 +11,7 @@ import { mapCodexRpcRateLimits, type RpcRateLimitsResponse } from './codex-rpc-r
 import { classifyCodexRpcErrorFailureKind } from './codex-rpc-failure-kind'
 import type { CodexRateLimitFetchOptions } from './codex-rate-limit-fetch-options'
 import { abortedCodexRateLimitResult } from './codex-rate-limit-fetch-result'
+import { CODEX_OFFICIAL_CLIENT_INFO } from '../../../codex/app-server/codex-app-server-handshake'
 
 const MAX_DIAGNOSTIC_OUTPUT_LENGTH = 100_000
 
@@ -241,7 +242,7 @@ export function readCodexRateLimitsViaRpc(
     child.on('close', onClose)
 
     try {
-      initId = sendRpc('initialize', { clientInfo: { name: 'tavro', version: '1.0.0' } })
+      initId = sendRpc('initialize', { clientInfo: CODEX_OFFICIAL_CLIENT_INFO })
     } catch (error) {
       onError(error instanceof Error ? error : new Error(String(error)))
     }

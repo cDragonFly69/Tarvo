@@ -7,6 +7,10 @@ import {
   readCodexConfiguredLaunchDefaults
 } from '../structured/launch/codex-configured-launch-defaults'
 import {
+  CODEX_OFFICIAL_CLIENT_INFO,
+  initializeCodexAppServerConnection
+} from './codex-app-server-handshake'
+import {
   CodexRustStartupUnavailableError,
   classifyCodexStdoutLineViaRust,
   diagnoseCodexStartupFailureViaRust,
@@ -44,6 +48,55 @@ describe('tavro-rust runtime-codex-startup E2E & regression', () => {
       phase: 'config_read'
     })
     expect(planExplicit.effectiveTimeoutMs).toBe(25_000)
+  })
+
+  it('uses official codex_cli_rs clientInfo across Rust plan, handshake, and wire probe', async () => {
+    const plan = await planCodexStartupViaRust({
+      callerTimeoutMs: 15_000,
+      isColdStart: true,
+      phase: 'initialize'
+    })
+    expect(plan.initializeParams.clientInfo).toEqual(CODEX_OFFICIAL_CLIENT_INFO)
+    expect((plan.initializeParams.clientInfo as { name?: string }).name).toBe('codex_cli_rs')
+
+    const request = vi.fn(async () => ({ userAgent: 'codex_cli_rs/0.177.4' }))
+    const notify = vi.fn()
+    await initializeCodexAppServerConnection(
+      {
+        request,
+        notify,
+        closed: false
+      } as unknown as Parameters<typeof initializeCodexAppServerConnection>[0],
+      15_000
+    )
+    expect(request).toHaveBeenCalledWith(
+      'initialize',
+      expect.objectContaining({
+        clientInfo: expect.objectContaining({ name: 'codex_cli_rs' })
+      }),
+      expect.objectContaining({ timeoutMs: 15_000 })
+    )
+    expect(notify).toHaveBeenCalledWith('initialized')
+
+    const officialCheckScript = [
+      'read line1',
+      'case "$line1" in',
+      '  *\'"name":"codex_cli_rs"\'*)',
+      '    echo \'{"id":1,"result":{"userAgent":"codex_cli_rs/0.177.4"}}\'',
+      '    ;;',
+      '  *)',
+      '    echo \'{"id":1,"error":{"code":-32000,"message":"This account only allows Codex official clients"}}\'',
+      '    ;;',
+      'esac',
+      'sleep 1'
+    ].join('\n')
+    const probe = await probeCodexStartupViaRust({
+      program: '/bin/sh',
+      args: ['-c', officialCheckScript],
+      initializeTimeoutMs: 5_000,
+      readConfig: false
+    })
+    expect(probe.status).toBe('ready')
   })
 
   it('succeeds when simulated cold-start config/read takes >3s and filters startup noise', async () => {

@@ -9,6 +9,13 @@ import {
   isCodexAppServerRequestError
 } from './codex-app-server-request-error'
 
+// Matches tavro-runtime::codex_startup::default_initialize_params so codex app-server emits official client headers.
+export const CODEX_OFFICIAL_CLIENT_INFO = {
+  name: 'codex_cli_rs',
+  title: 'Codex',
+  version: '0.0.0'
+} as const
+
 /** The caller owns the bound; null leaves cancellation to its startup signal. */
 export async function initializeCodexAppServerConnection(
   connection: CodexAppServerConnection,

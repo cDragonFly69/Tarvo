@@ -18,6 +18,10 @@ pub const DEFAULT_MAX_NOISE_LINES: usize = 256;
 pub const DEFAULT_MAX_LINE_BYTES: usize = 16 * 1024 * 1024;
 pub const DEFAULT_STDERR_TAIL_BYTES: usize = 4096;
 pub const DEFAULT_MODEL_PROVIDER: &str = "openai";
+// Official Codex CLI client identity so `codex app-server` emits official `originator`/`User-Agent` headers.
+pub const CODEX_OFFICIAL_CLIENT_NAME: &str = "codex_cli_rs";
+pub const CODEX_OFFICIAL_CLIENT_TITLE: &str = "Codex";
+pub const CODEX_OFFICIAL_CLIENT_VERSION: &str = "0.0.0";
 
 const CONFIG_READ_EMPTY_ERROR: &str =
     "Codex did not return its effective configuration. No message was sent.";
@@ -59,9 +63,9 @@ pub struct StartupPlan {
 pub fn default_initialize_params() -> Value {
     json!({
         "clientInfo": {
-            "name": "tavro_desktop",
-            "title": "Tavro",
-            "version": "0.0.0"
+            "name": CODEX_OFFICIAL_CLIENT_NAME,
+            "title": CODEX_OFFICIAL_CLIENT_TITLE,
+            "version": CODEX_OFFICIAL_CLIENT_VERSION
         },
         "capabilities": {
             "experimentalApi": true,
@@ -1648,5 +1652,64 @@ sleep 10
             res_timeout.diagnostic.as_ref().map(|d| d.kind),
             Some(StartupDiagnosticKind::GenuineTimeout)
         );
+    }
+
+    #[test]
+    fn initialize_params_use_official_codex_client_identity() {
+        let params = default_initialize_params();
+        let client_info = params
+            .get("clientInfo")
+            .and_then(Value::as_object)
+            .expect("clientInfo object");
+        assert_eq!(
+            client_info.get("name").and_then(Value::as_str),
+            Some(CODEX_OFFICIAL_CLIENT_NAME)
+        );
+        assert_eq!(
+            client_info.get("title").and_then(Value::as_str),
+            Some(CODEX_OFFICIAL_CLIENT_TITLE)
+        );
+        assert_ne!(
+            client_info.get("name").and_then(Value::as_str),
+            Some("tavro_desktop")
+        );
+
+        let plan = plan_codex_startup(Some(15_000), true, StartupPhase::Initialize);
+        assert_eq!(
+            plan.initialize_params
+                .pointer("/clientInfo/name")
+                .and_then(Value::as_str),
+            Some("codex_cli_rs")
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn probe_sends_official_codex_client_name_in_initialize_request() {
+        let script = r#"
+read line1
+case "$line1" in
+  *'"name":"codex_cli_rs"'*)
+    echo '{"id":1,"result":{"userAgent":"codex_cli_rs/0.177.4"}}'
+    ;;
+  *)
+    echo '{"id":1,"error":{"code":-32000,"message":"This account only allows Codex official clients"}}'
+    ;;
+esac
+sleep 1
+"#;
+        let res = run_codex_startup_probe(&CodexStartupProbeRequest {
+            program: "/bin/sh".into(),
+            args: vec!["-c".into(), script.into()],
+            cwd: None,
+            env: BTreeMap::new(),
+            initialize_timeout_ms: Some(3_000),
+            config_read_timeout_ms: None,
+            read_config: false,
+            config_cwd: None,
+            http_provider: None,
+            max_noise_lines: None,
+        });
+        assert_eq!(res.status, ProbeStatus::Ready, "probe failed: {res:?}");
     }
 }

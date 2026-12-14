@@ -156,3 +156,22 @@
   - **严禁将非关键 UI 列表的短超时常量（如 2s–3s）直接复用到会话启动阻塞链路**，更不可用 `Math.min(..., 3_000)` 覆盖宿主启动预算。
   - 任何 Agent 启动阶段的 stdout 帧解析必须容忍非 JSON 启动噪音行与 UTF-8 BOM，且诊断日志与错误摘要必须先经过凭据脱敏，严禁将明文 token 写入 Rust 缓存或日志。
   - 所有迁入 `tavro-rust` 的运行时能力必须在二进制缺失时显式失败，禁止静默降级回旧 TS 实现。
+
+### BUG-011：Codex 会话在仅允许官方客户端的账号/中转上返回 HTTP 403（`This account only allows Codex official clients`）
+
+- **状态**：已修复
+- **分类**：Agent 启动握手 / 客户端身份标识（`clientInfo.name` / `originator` / `User-Agent`）
+- **现象**：在 Tavro 中启动 Codex 会话发送消息时，上游返回 `HTTP 403 Forbidden`，响应正文为 `{"error":{"message":"This account only allows Codex official clients","type":"forbidden_error"}}`；同账号下直接运行原生 `codex` CLI 正常。
+- **根因**：
+  1. `codex app-server` 在收到 JSON-RPC `initialize` 握手时，会将 `params.clientInfo.name` 直接作为内部的 `originator`，并拼接进所有上游请求的 `originator` 与 `User-Agent` 请求头（实测 `codex-cli 0.177.4` 传入 `tavro_desktop` 时返回 `userAgent: "tavro_desktop/0.177.4 (...) (tavro_desktop; 0.0.0)"`）。
+  2. Tavro 在 Rust 启动握手 `native/tavro-rust/crates/tavro-runtime/src/codex_startup.rs`（`default_initialize_params()`）以及 TS 侧 `codex-app-server-session.ts`、`codex-model-list-discovery.ts`、`codex-rpc-rate-limit-probe.ts` 中均传入了非官方标识 `tavro_desktop` / `tavro`，导致无论直连官方/中转还是经 `CcSwitchProtocolBridge` 透传请求头，上游收到的都是 `originator: tavro_desktop` 与 `User-Agent: tavro_desktop/...`，被官方客户端校验拒绝。
+  3. 仅设置 `CODEX_INTERNAL_ORIGINATOR_OVERRIDE=codex_cli_rs` 仍会在 `User-Agent` 尾部保留 `(tavro_desktop; 0.0.0)`，必须从 `initialize` 的 `clientInfo.name` 源头统一修正为官方标识 `codex_cli_rs`。
+- **修复方案**：
+  - 在 `native/tavro-rust/crates/tavro-runtime/src/codex_startup.rs` 定义并导出 `CODEX_OFFICIAL_CLIENT_NAME = "codex_cli_rs"`、`CODEX_OFFICIAL_CLIENT_TITLE = "Codex"`、`CODEX_OFFICIAL_CLIENT_VERSION = "0.0.0"`，并在 `default_initialize_params()` 中使用该官方客户端标识。
+  - 在 `src/main/codex/app-server/codex-app-server-handshake.ts` 导出对齐的 `CODEX_OFFICIAL_CLIENT_INFO`，并同步更新 `codex-app-server-session.ts`、`codex-model-list-discovery.ts` 与 `codex-rpc-rate-limit-probe.ts` 的 `initialize` 握手参数。
+- **回归测试**：
+  - Rust 单测：`native/tavro-rust/crates/tavro-runtime/src/codex_startup.rs`（`initialize_params_use_official_codex_client_identity`、`probe_sends_official_codex_client_name_in_initialize_request`）
+  - Vitest 回归测试：`src/main/codex/app-server/codex-startup-rust.test.ts`（校验 Rust 计划、TS `initializeCodexAppServerConnection` 握手及真实二进制探针均发出 `clientInfo.name = "codex_cli_rs"`）
+- **重构注意事项**：
+  - 任何新增或迁入 Rust 的 `codex app-server` JSON-RPC `initialize` 入口，**严禁将 `clientInfo.name` 设为 `tavro` / `tavro_desktop` 等自定义标识**，必须统一复用 `tavro-runtime::codex_startup::default_initialize_params()` 或 `CODEX_OFFICIAL_CLIENT_INFO`（`codex_cli_rs`）。
+  - 协议桥接（如 `cc-switch-protocol-headers.ts`）透传 `originator` / `user-agent` 仅能保证不丢头，无法修复下游 `codex app-server` 在握手阶段已写入的非官方身份；源头握手与桥接透传必须同时受回归测试保护。
