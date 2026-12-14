@@ -1,77 +1,58 @@
+import {
+  createInitialMuxSchedulerState,
+  muxClearViaRust,
+  muxEnqueueViaRust,
+  muxSelectViaRust,
+  type RustMuxLaneLimits,
+  type RustMuxSchedulerState
+} from '../config/rust-remote-ssh-scheduler-bridge'
 import type { MultiplexerWriterLane } from './ssh-multiplexer-transport-writer'
 
-const CONTROL_WRITES_BEFORE_ORDINARY = 4
-
-type LaneQueue<T> = {
-  entries: (T | undefined)[]
-  head: number
-}
-
-function createLaneQueue<T>(): LaneQueue<T> {
-  return { entries: [], head: 0 }
-}
-
-function hasEntries<T>(queue: LaneQueue<T>): boolean {
-  return queue.head < queue.entries.length
-}
-
-function shift<T>(queue: LaneQueue<T>): T | undefined {
-  const entry = queue.entries[queue.head]
-  if (entry === undefined) {
-    return undefined
-  }
-  queue.entries[queue.head] = undefined
-  queue.head += 1
-  if (
-    queue.head === queue.entries.length ||
-    (queue.head >= 1024 && queue.head * 2 >= queue.entries.length)
-  ) {
-    queue.entries = queue.entries.slice(queue.head)
-    queue.head = 0
-  }
-  return entry
-}
-
-function clear<T>(queue: LaneQueue<T>): T[] {
-  const entries = queue.entries.slice(queue.head).filter((entry): entry is T => entry !== undefined)
-  queue.entries.length = 0
-  queue.head = 0
-  return entries
-}
-
 export class SshMultiplexerWriterLaneScheduler<T extends object> {
-  private readonly ordinary = createLaneQueue<T>()
-  private readonly control = createLaneQueue<T>()
-  private readonly liveness = createLaneQueue<T>()
-  private controlWritesSinceOrdinary = 0
+  private state: RustMuxSchedulerState = createInitialMuxSchedulerState()
+  private readonly entriesById = new Map<number, T>()
+  private nextEntryId = 1
 
-  enqueue(entry: T, lane: MultiplexerWriterLane): void {
-    this[lane].entries.push(entry)
+  constructor(
+    private readonly limits?: RustMuxLaneLimits,
+    private readonly executable?: string
+  ) {}
+
+  enqueue(entry: T, lane: MultiplexerWriterLane, bytes = 0): void {
+    const id = this.nextEntryId
+    const result = muxEnqueueViaRust(this.state, id, lane, bytes, this.limits, this.executable)
+    if (!result.admitted) {
+      throw new Error(
+        result.reason ?? `Multiplexer ${lane} write queue exceeded its bounded capacity`
+      )
+    }
+    this.nextEntryId = id + 1
+    this.state = result.state
+    this.entriesById.set(id, entry)
   }
 
   select(): T | undefined {
-    const liveness = shift(this.liveness)
-    if (liveness) {
-      return liveness
+    const result = muxSelectViaRust(this.state, this.limits, this.executable)
+    this.state = result.state
+    if (result.selectedId === null) {
+      return undefined
     }
-    if (
-      hasEntries(this.control) &&
-      (!hasEntries(this.ordinary) ||
-        this.controlWritesSinceOrdinary < CONTROL_WRITES_BEFORE_ORDINARY)
-    ) {
-      this.controlWritesSinceOrdinary += 1
-      return shift(this.control)
-    }
-    const ordinary = shift(this.ordinary)
-    if (ordinary) {
-      this.controlWritesSinceOrdinary = 0
-      return ordinary
-    }
-    return shift(this.control)
+    const entry = this.entriesById.get(result.selectedId)
+    this.entriesById.delete(result.selectedId)
+    return entry
   }
 
   clear(): T[] {
-    this.controlWritesSinceOrdinary = 0
-    return [...clear(this.liveness), ...clear(this.control), ...clear(this.ordinary)]
+    const result = muxClearViaRust(this.state, this.executable)
+    this.state = result.state
+    const cleared: T[] = []
+    for (const id of result.clearedIds) {
+      const entry = this.entriesById.get(id)
+      if (entry !== undefined) {
+        cleared.push(entry)
+      }
+    }
+    this.entriesById.clear()
+    return cleared
   }
 }

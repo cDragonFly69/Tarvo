@@ -9,9 +9,7 @@ import { isCancelledConnectAttemptError } from './ssh-connect-attempt-cancellati
 import { SshReconnectLadder } from './ssh-reconnect-ladder'
 import { isSshUserDisconnected } from '../ssh-user-disconnect'
 import { isSshHostHeldAsleep } from '../ssh-host-sleep-hold'
-
-// Coalesce resume/online signals: a fresh handshake belongs to the first signal, not the stale pre-sleep route.
-const STALE_BACKGROUND_ATTEMPT_MS = 5_000
+import { shouldRetryAfterNetworkReturnViaRust } from '../../config/rust-remote-ssh-scheduler-bridge'
 
 /** What the reconnect ladder reads from its connection; getters so each read sees the live state. */
 export type SshConnectionReconnectHost = {
@@ -65,18 +63,15 @@ export class SshConnectionReconnector {
 
   /** Restart spent/backoff/pre-wake attempts with a fresh budget; failures while asleep or in dark wake do not prove current unreachability. */
   retryAfterNetworkReturn(nowMs: number): boolean {
-    if (!this.mayRedial() || this.host.isAwaitingCredential()) {
-      return false
-    }
-    const status = this.host.status()
-    const startedAt = this.backgroundAttemptStartedAtMs
-    const stalled =
-      status === 'reconnection-failed' ||
-      (status === 'reconnecting' && this.reconnectTimer !== null) ||
-      (status === 'connecting' &&
-        startedAt !== null &&
-        nowMs - startedAt >= STALE_BACKGROUND_ATTEMPT_MS)
-    if (!stalled) {
+    const shouldRetry = shouldRetryAfterNetworkReturnViaRust({
+      status: this.host.status(),
+      hasReconnectTimer: this.reconnectTimer !== null,
+      backgroundAttemptStartedAtMs: this.backgroundAttemptStartedAtMs,
+      nowMs,
+      mayRedial: this.mayRedial(),
+      awaitingCredential: this.host.isAwaitingCredential()
+    })
+    if (!shouldRetry) {
       return false
     }
     void this.restartReconnect()

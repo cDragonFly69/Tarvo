@@ -67,7 +67,11 @@ function resolveRemoteRustExecutable(): string {
 }
 
 export function invokeRemoteSubcommandSync<T>(
-  subcommand: 'remote-routing' | 'remote-ssh-config' | 'remote-ssh-protocol',
+  subcommand:
+    | 'remote-routing'
+    | 'remote-ssh-config'
+    | 'remote-ssh-protocol'
+    | 'remote-ssh-scheduler',
   payload: Record<string, unknown>,
   executable = resolveRemoteRustExecutable()
 ): T {
@@ -107,7 +111,11 @@ export function invokeRemoteSubcommandSync<T>(
 }
 
 async function invokeRemoteSubcommandAsync<T>(
-  subcommand: 'remote-routing' | 'remote-ssh-config' | 'remote-ssh-protocol',
+  subcommand:
+    | 'remote-routing'
+    | 'remote-ssh-config'
+    | 'remote-ssh-protocol'
+    | 'remote-ssh-scheduler',
   payload: Record<string, unknown>,
   executable = resolveRemoteRustExecutable()
 ): Promise<T> {

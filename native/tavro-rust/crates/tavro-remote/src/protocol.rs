@@ -31,9 +31,12 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::io::{self, BufRead, Write};
 
-const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
+pub(crate) const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
 
-fn read_bounded_line<R: BufRead>(reader: &mut R, max_bytes: usize) -> io::Result<Option<String>> {
+pub(crate) fn read_bounded_line<R: BufRead>(
+    reader: &mut R,
+    max_bytes: usize,
+) -> io::Result<Option<String>> {
     let mut buf = Vec::new();
     loop {
         let available = reader.fill_buf()?;
@@ -75,7 +78,10 @@ fn read_bounded_line<R: BufRead>(reader: &mut R, max_bytes: usize) -> io::Result
     })
 }
 
-fn write_json_line<W: Write, T: Serialize>(writer: &mut W, value: &T) -> io::Result<()> {
+pub(crate) fn write_json_line<W: Write, T: Serialize>(
+    writer: &mut W,
+    value: &T,
+) -> io::Result<()> {
     serde_json::to_writer(&mut *writer, value)
         .map_err(|err| io::Error::new(io::ErrorKind::InvalidData, err))?;
     writer.write_all(b"\n")?;

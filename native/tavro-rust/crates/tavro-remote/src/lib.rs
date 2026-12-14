@@ -1,9 +1,14 @@
 pub mod execution_host;
 pub mod protocol;
+pub mod protocol_scheduler;
 pub mod ssh_command_wrap;
 pub mod ssh_config;
 pub mod ssh_host_keys;
+pub mod ssh_host_sleep_hold;
 pub mod ssh_include;
+pub mod ssh_mux_scheduler;
+pub mod ssh_reconnect_errors;
+pub mod ssh_reconnect_ladder;
 pub mod ssh_tokens;
 pub mod text;
 pub mod wsl_paths;
@@ -20,6 +25,26 @@ pub use execution_host::{
 };
 pub use protocol::{
     serve_remote_routing, serve_remote_ssh_config, serve_remote_ssh_protocol, serve_remote_wsl_path,
+};
+pub use protocol_scheduler::{MAX_SCHEDULER_SESSIONS, serve_remote_ssh_scheduler};
+pub use ssh_host_sleep_hold::{
+    DEFAULT_WAKE_SUPPRESSION_WINDOW_MS, SSH_HOST_ASLEEP_ERROR_CODE, STALE_BACKGROUND_ATTEMPT_MS,
+    SleepHoldPhase, SshHostAsleepErrorPayload, SshHostSleepHoldEvaluation, SshHostSleepHoldState,
+    evaluate_host_sleep_hold, format_ssh_host_asleep_error, should_retry_after_network_return,
+};
+pub use ssh_mux_scheduler::{
+    CONTROL_QUEUE_MAX_FRAMES, CONTROL_WRITES_BEFORE_ORDINARY, HARD_MAX_TOTAL_BYTES,
+    HARD_MAX_TOTAL_FRAMES, MULTIPLEXER_CONTROL_RESERVE_BYTES, MULTIPLEXER_ORDINARY_QUEUE_MAX_BYTES,
+    MultiplexerWriterLane, MuxAdmissionResult, MuxClearResult, MuxLaneLimits, MuxQueueItem,
+    MuxSchedulerState, MuxSelectResult, ORDINARY_QUEUE_MAX_FRAMES, check_mux_admission,
+};
+pub use ssh_reconnect_errors::{
+    MAX_ERROR_MESSAGE_BYTES, SshErrorClassification, SshErrorInput, classify_ssh_error,
+};
+pub use ssh_reconnect_ladder::{
+    CONNECT_TIMEOUT_MS, FLAP_DELAY_CAP_MS, MIN_SSH_RELAY_GRACE_PERIOD_SECONDS,
+    RECONNECT_BACKOFF_MS, RELAY_REESTABLISH_BUDGET_MS, STABLE_CONNECTION_MS, SshReconnectDecision,
+    SshReconnectLadderState, compute_flap_delay_cap_ms,
 };
 pub use ssh_command_wrap::{
     MAX_REMOTE_COMMAND_BYTES, POSIX_PRINTF_RECORD_MAX_BYTES,
