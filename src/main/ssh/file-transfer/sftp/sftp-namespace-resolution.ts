@@ -1,12 +1,14 @@
 // Map differing shell/SFTP namespaces, such as Synology /var/services/homes/alice vs /homes/alice. See docs/ssh-relay-sftp-namespace.md.
 
 import type { SFTPWrapper } from 'ssh2'
-import {
-  assertSafeRemotePathSegment,
-  isWindowsRemoteHost
-} from '../../remote-host/ssh-remote-platform'
+import { isWindowsRemoteHost } from '../../remote-host/ssh-remote-platform'
 import type { RemoteHostPlatform } from '../../remote-host/ssh-remote-platform'
 import { redactRelayInstallMarkerTokens } from '../../../managed-server/install/remote-install-marker'
+import {
+  decideSftpNamespaceRedirectViaRust,
+  normalizeSftpStartPathViaRust,
+  validateSftpNamespaceMappingViaRust
+} from '../../config/rust-remote-ssh-files-bridge'
 
 export type SftpNamespacePathMapping = {
   homeRelativeNamespaceRoot: string
@@ -22,81 +24,6 @@ type MarkerProbe =
   | { kind: 'present' }
   | { kind: 'absent' }
   | { kind: 'inconclusive'; detail: string }
-
-function hasNulOrLineBreak(value: string): boolean {
-  return value.includes('\0') || value.includes('\r') || value.includes('\n')
-}
-
-function assertAbsolutePosixPath(label: string, value: string): void {
-  if (!value.startsWith('/') || hasNulOrLineBreak(value)) {
-    throw new Error(
-      `SFTP namespace ${label} must be an absolute POSIX path: ${JSON.stringify(redactRelayInstallMarkerTokens(value))}`
-    )
-  }
-  // Same segment hygiene as REALPATH start paths — empty/`.`/`..` are programming errors.
-  if (value === '/') {
-    return
-  }
-  for (const segment of value.slice(1).split('/')) {
-    assertSafeRemotePathSegment(segment, 'posix')
-  }
-}
-
-function assertHomeRelativePosixPath(label: string, value: string): void {
-  if (!value || value.startsWith('/') || hasNulOrLineBreak(value)) {
-    throw new Error(
-      `SFTP namespace ${label} must be a relative POSIX path: ${JSON.stringify(redactRelayInstallMarkerTokens(value))}`
-    )
-  }
-  for (const segment of value.split('/')) {
-    assertSafeRemotePathSegment(segment, 'posix')
-  }
-}
-
-function assertMappingIdentity(shellAbsolutePath: string, mapping: SftpNamespacePathMapping): void {
-  if (!shellAbsolutePath.endsWith(`/${mapping.homeRelativePath}`)) {
-    throw new Error('SFTP namespace transfer paths must share one home-relative suffix')
-  }
-
-  const probeSegments = mapping.homeRelativeProbePath.split('/')
-  const markerFileName = probeSegments.at(-1)
-  const shellMarkerFileName = mapping.shellProbePath.slice(
-    mapping.shellProbePath.lastIndexOf('/') + 1
-  )
-  if (!markerFileName || shellMarkerFileName !== markerFileName) {
-    throw new Error('SFTP namespace marker paths must share one marker basename')
-  }
-  const shellNamespacePrefix = shellAbsolutePath.slice(0, -mapping.homeRelativePath.length)
-  if (mapping.shellProbePath !== `${shellNamespacePrefix}${mapping.homeRelativeProbePath}`) {
-    throw new Error('SFTP namespace transfer and marker must share one shell namespace prefix')
-  }
-
-  const namespaceRoot = mapping.homeRelativeNamespaceRoot
-  if (
-    (mapping.homeRelativePath !== namespaceRoot &&
-      !mapping.homeRelativePath.startsWith(`${namespaceRoot}/`)) ||
-    !mapping.homeRelativeProbePath.startsWith(`${namespaceRoot}/`)
-  ) {
-    throw new Error('SFTP namespace transfer and marker must be inside one namespace root')
-  }
-}
-
-function normalizeSftpStartPath(value: unknown): string | null {
-  if (typeof value !== 'string' || !value.startsWith('/') || hasNulOrLineBreak(value)) {
-    return null
-  }
-  if (value === '/') {
-    return value
-  }
-  const normalized = value.replace(/\/+$/, '')
-  if (!normalized.startsWith('/')) {
-    return null
-  }
-  const segments = normalized.slice(1).split('/')
-  return segments.some((segment) => !segment || segment === '.' || segment === '..')
-    ? null
-    : normalized
-}
 
 function joinSftpStartPath(startPath: string, homeRelativePath: string): string {
   return `${startPath.replace(/\/+$/, '')}/${homeRelativePath}`
@@ -148,12 +75,12 @@ export async function resolveSftpTransferPath(
   shellAbsolutePath: string,
   mapping: SftpNamespacePathMapping
 ): Promise<string> {
-  assertAbsolutePosixPath('transfer path', shellAbsolutePath)
-  assertAbsolutePosixPath('marker path', mapping.shellProbePath)
-  assertHomeRelativePosixPath('relative namespace root', mapping.homeRelativeNamespaceRoot)
-  assertHomeRelativePosixPath('relative transfer path', mapping.homeRelativePath)
-  assertHomeRelativePosixPath('relative marker path', mapping.homeRelativeProbePath)
-  assertMappingIdentity(shellAbsolutePath, mapping)
+  const validation = await validateSftpNamespaceMappingViaRust(shellAbsolutePath, mapping)
+  if (!validation.valid) {
+    throw new Error(
+      redactRelayInstallMarkerTokens(validation.error || 'Invalid SFTP namespace mapping')
+    )
+  }
 
   let reportedStartPath: unknown
   try {
@@ -166,7 +93,8 @@ export async function resolveSftpTransferPath(
     )
     return shellAbsolutePath
   }
-  const startPath = normalizeSftpStartPath(reportedStartPath)
+  const rawStart = typeof reportedStartPath === 'string' ? reportedStartPath : null
+  const startPath = await normalizeSftpStartPathViaRust(rawStart)
   if (!startPath) {
     logRetainedShellPath('REALPATH', 'unusable start directory', shellAbsolutePath)
     return shellAbsolutePath
@@ -178,27 +106,37 @@ export async function resolveSftpTransferPath(
   }
 
   const shellMarker = await probeMarkerPath(sftp, mapping.shellProbePath)
-  if (shellMarker.kind !== 'absent') {
-    if (shellMarker.kind === 'inconclusive') {
-      logRetainedShellPath('LSTAT', shellMarker.detail, shellAbsolutePath)
-    }
-    return shellAbsolutePath
-  }
+  const candidateMarker =
+    shellMarker.kind === 'absent'
+      ? await probeMarkerPath(sftp, joinSftpStartPath(startPath, mapping.homeRelativeProbePath))
+      : undefined
 
-  const candidateMarker = await probeMarkerPath(
-    sftp,
-    joinSftpStartPath(startPath, mapping.homeRelativeProbePath)
-  )
-  if (candidateMarker.kind === 'present') {
-    console.log(
-      `[ssh-relay] SFTP namespace differs; transfer path: ${redactRelayInstallMarkerTokens(candidatePath)}`
+  const evaluated = await decideSftpNamespaceRedirectViaRust({
+    shellAbsolutePath,
+    reportedStartPath: rawStart,
+    mapping,
+    shellMarker,
+    candidateMarker
+  })
+  if (!evaluated.valid || !evaluated.decision) {
+    throw new Error(
+      redactRelayInstallMarkerTokens(evaluated.error || 'Invalid SFTP namespace decision')
     )
-    return candidatePath
   }
-  if (candidateMarker.kind === 'inconclusive') {
-    logRetainedShellPath('LSTAT', candidateMarker.detail, shellAbsolutePath)
+  if (evaluated.decision.action === 'redirect') {
+    console.log(
+      `[ssh-relay] SFTP namespace differs; transfer path: ${redactRelayInstallMarkerTokens(evaluated.decision.path)}`
+    )
+    return evaluated.decision.path
   }
-  return shellAbsolutePath
+  if (evaluated.decision.inconclusiveOperation && evaluated.decision.inconclusiveDetail) {
+    logRetainedShellPath(
+      evaluated.decision.inconclusiveOperation,
+      evaluated.decision.inconclusiveDetail,
+      shellAbsolutePath
+    )
+  }
+  return evaluated.decision.path
 }
 
 type SftpTransferPathOptions = {

@@ -1,14 +1,18 @@
 pub mod execution_host;
 pub mod protocol;
+pub mod protocol_bridge;
 pub mod protocol_scheduler;
 pub mod ssh_command_wrap;
 pub mod ssh_config;
+pub mod ssh_daemon_recovery;
 pub mod ssh_host_keys;
 pub mod ssh_host_sleep_hold;
 pub mod ssh_include;
 pub mod ssh_mux_scheduler;
 pub mod ssh_reconnect_errors;
 pub mod ssh_reconnect_ladder;
+pub mod ssh_remote_files;
+pub mod ssh_terminal_bridge;
 pub mod ssh_tokens;
 pub mod text;
 pub mod wsl_paths;
@@ -26,7 +30,39 @@ pub use execution_host::{
 pub use protocol::{
     serve_remote_routing, serve_remote_ssh_config, serve_remote_ssh_protocol, serve_remote_wsl_path,
 };
+pub use protocol_bridge::{MAX_BRIDGE_SESSIONS, serve_remote_ssh_bridge};
 pub use protocol_scheduler::{MAX_SCHEDULER_SESSIONS, serve_remote_ssh_scheduler};
+pub use ssh_daemon_recovery::{
+    HostServerStatusEvaluation, HostServerStatusInput, HostServerUpdateOnConnectInput,
+    MANAGED_TAVROD_FENCED_DETAIL, MANAGED_TAVROD_NOT_ACTIVATED_DETAIL, MAX_FAILURE_DETAIL_CHARS,
+    MAX_SETUP_FAILURE_CHAIN_DEPTH, ManagedRouteDecision, NodeDownloadBlocked,
+    RUNTIME_RPC_QUEUE_OVERLOAD_CODE, RUNTIME_RPC_QUEUE_OVERLOAD_MESSAGE_FRAGMENT,
+    RemoteRuntimeErrorClassification, SetupFailureCauseNode, SetupFailureClassification,
+    TavrodManagedServing, bounded_detail, classify_remote_runtime_recovery_error,
+    classify_setup_failure, evaluate_host_server_status, evaluate_managed_result_after_update,
+    evaluate_unserved_managed_result,
+};
+pub use ssh_remote_files::{
+    DIRECTORY_TRANSFER_CAPACITY_ERROR_CODE, DIRECTORY_TRANSFER_CAPACITY_ERROR_MESSAGE,
+    DirectoryTransferBudgetRecordResult, DirectoryTransferBudgetState, MAX_BROWSE_ENTRIES,
+    MAX_BROWSE_OUTPUT_BYTES, POSIX_COMMAND_NOT_FOUND_EXIT, RemoteBrowseParseOutput,
+    RemoteDirEntry, SftpMarkerProbe, SftpNamespaceDecision, SftpNamespacePathMapping,
+    TRANSFER_PLAN_MAX_DEPTH, TRANSFER_PLAN_MAX_ENTRIES, TRANSFER_PLAN_MAX_PATH_BYTES,
+    TRANSFER_PLAN_MAX_RETAINED_BYTES, build_posix_browse_command, build_windows_browse_script,
+    compare_file_names_natural, decide_sftp_namespace_redirect, is_posix_command_not_found,
+    join_sftp_start_path, normalize_sftp_start_path, normalize_windows_drive_path,
+    parse_remote_browse_output, powershell_path_expression, quote_powershell_literal,
+    shell_escape_browse_path, sort_remote_dir_entries, validate_sftp_namespace_mapping,
+};
+pub use ssh_terminal_bridge::{
+    DecodeBinaryFramesResult, DecodedBinaryFrame, HEADER_LENGTH, MAX_DECODE_FRAMES_PER_CALL,
+    MAX_MESSAGE_SIZE, MESSAGE_TYPE_KEEPALIVE, MESSAGE_TYPE_REGULAR, SshTargetArgsInput,
+    SystemSshBuildArgsOptions, SystemSshLoopbackRouteArgs, SystemSshResolvedConfigInput,
+    build_forward_process_ssh_args, build_plain_ssh_terminal_args,
+    build_ssh_target_destination_args, build_system_ssh_args, decode_binary_frames,
+    encode_binary_frame, has_user_configured_control_master, is_open_ssh_config_backed_target,
+    should_disable_tavro_control_master, validate_json_rpc_payload,
+};
 pub use ssh_host_sleep_hold::{
     DEFAULT_WAKE_SUPPRESSION_WINDOW_MS, SSH_HOST_ASLEEP_ERROR_CODE, STALE_BACKGROUND_ATTEMPT_MS,
     SleepHoldPhase, SshHostAsleepErrorPayload, SshHostSleepHoldEvaluation, SshHostSleepHoldState,

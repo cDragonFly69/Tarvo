@@ -114,6 +114,8 @@ enum Command {
     RemoteSshProtocol,
     /// Run deterministic SSH reconnect ladder, error classification, host sleep-hold, and multiplexer lane scheduler over bounded NDJSON stdio.
     RemoteSshScheduler,
+    /// Persistent NDJSON stdio service for remote files, terminal args, frame codec, and daemon recovery
+    RemoteSshBridge,
     /// Parse WSL UNC paths, drive-mount remapping, and /proc/mounts filtering over bounded JSON lines.
     RemoteWslPath,
     /// Merge Claude file totals or aggregate attributed report events.
@@ -289,6 +291,10 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "remote.ssh-reconnect-errors",
                 "remote.ssh-host-sleep-hold",
                 "remote.ssh-mux-scheduler",
+                "remote.ssh-remote-files",
+                "remote.ssh-terminal-args",
+                "remote.ssh-frame-protocol",
+                "remote.ssh-daemon-recovery",
                 "remote.wsl-paths",
                 "knowledge.search",
                 "knowledge.read",
@@ -533,6 +539,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::RemoteSshScheduler => {
             return tavro_remote::serve_remote_ssh_scheduler(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
+        }
+        Command::RemoteSshBridge => {
+            return tavro_remote::serve_remote_ssh_bridge(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             );

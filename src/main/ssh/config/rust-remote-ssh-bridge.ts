@@ -53,7 +53,7 @@ export type RustRemotePathValidationResult = {
   error?: string
 }
 
-function resolveRemoteRustExecutable(): string {
+export function resolveRemoteRustExecutable(): string {
   try {
     return resolveRustRuntimePath()
   } catch {
@@ -71,7 +71,8 @@ export function invokeRemoteSubcommandSync<T>(
     | 'remote-routing'
     | 'remote-ssh-config'
     | 'remote-ssh-protocol'
-    | 'remote-ssh-scheduler',
+    | 'remote-ssh-scheduler'
+    | 'remote-ssh-bridge',
   payload: Record<string, unknown>,
   executable = resolveRemoteRustExecutable()
 ): T {
@@ -115,7 +116,8 @@ async function invokeRemoteSubcommandAsync<T>(
     | 'remote-routing'
     | 'remote-ssh-config'
     | 'remote-ssh-protocol'
-    | 'remote-ssh-scheduler',
+    | 'remote-ssh-scheduler'
+    | 'remote-ssh-bridge',
   payload: Record<string, unknown>,
   executable = resolveRemoteRustExecutable()
 ): Promise<T> {
