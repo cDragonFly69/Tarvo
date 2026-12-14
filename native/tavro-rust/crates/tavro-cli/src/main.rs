@@ -130,6 +130,12 @@ enum Command {
     DesktopNotificationPolicy,
     /// Parse Windows process identity/CIM rows, command-line recovery health, System32 paths, and DPAPI metadata over NDJSON stdio.
     DesktopWindowsMetadata,
+    /// Evaluate browser navigation/external-app/popup/permission/cookie/snapshot policies over NDJSON stdio.
+    DesktopBrowserPolicy,
+    /// Evaluate browser password origin matching, CSV import, merge planning, save decision, and vault validation over NDJSON stdio.
+    DesktopPasswordVault,
+    /// Evaluate Code Workbench origin/port/auth/workspace/command/extension manifest policies over NDJSON stdio.
+    DesktopCodeWorkbench,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -321,6 +327,10 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "desktop.notification-policy",
                 "desktop.windows-metadata",
                 "desktop.dpapi-metadata",
+                "desktop.browser-navigation",
+                "desktop.browser-snapshot",
+                "desktop.password-vault",
+                "desktop.code-workbench",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -606,6 +616,24 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::DesktopWindowsMetadata => {
             return Ok(tavro_desktop::serve_windows_metadata(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopBrowserPolicy => {
+            return Ok(tavro_desktop::serve_browser_policy(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopPasswordVault => {
+            return Ok(tavro_desktop::serve_password_vault(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopCodeWorkbench => {
+            return Ok(tavro_desktop::serve_code_workbench(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);

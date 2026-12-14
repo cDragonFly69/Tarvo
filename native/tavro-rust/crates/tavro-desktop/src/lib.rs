@@ -1,9 +1,46 @@
+pub mod browser_policy;
+pub mod code_workbench;
 pub mod menu_tray;
 pub mod notification_policy;
+pub mod password_vault;
 pub mod updater_manifest;
 pub mod updater_policy;
 pub mod window_bounds;
 pub mod windows_metadata;
+
+pub use browser_policy::{
+    AGENT_BROWSER_TEXT_ARGUMENT_MAX_BYTES, BrowserPolicyRequest, BrowserPolicyResponse,
+    BudgetedPageChange, GuestNavigationDecision, MAX_BROWSER_URL_BYTES, MAX_COOKIE_SCOPE_DOMAINS,
+    MAX_SNAPSHOT_LINES, PopupIntentDecision, SNAPSHOT_LINE_CHARS, SNAPSHOT_PAGE_CHARS,
+    SnapshotOptionsInput, TextArgumentBudgetResult, browser_site_permissions_for,
+    budget_snapshot_lines, build_snapshot_args, check_text_argument_budget, clip_snapshot_line,
+    domain_is_in_imported_scope, evaluate_guest_navigation, evaluate_popup_intent,
+    handle_browser_policy_request, is_auto_granted_browser_session_permission,
+    is_blank_browser_popup_url, is_oauth_authorization_url, normalize_browser_navigation_url,
+    normalize_browser_popup_url, normalize_cookie_domain, read_page_change, serve_browser_policy,
+    to_browser_external_app_url,
+};
+pub use code_workbench::{
+    CodeAuthCookie, CodeExtensionManifestSummary, CodeServerCommand, CodeServerOpenRequest,
+    CodeWorkbenchRequest, CodeWorkbenchResponse, MAX_CODE_PATH_LEN, MAX_CODE_PORT,
+    MAX_CODE_SESSION_ID_LEN, MAX_DIRTY_FILE_LABEL_LEN, MAX_DIRTY_FILES_COUNT,
+    MAX_EXTENSION_MANIFEST_ITEMS, accepts_code_bridge_upgrade, handle_code_workbench_request,
+    is_code_workspace_navigation, parse_code_auth_cookie, parse_code_server_command,
+    parse_code_server_open_request, path_inside_code_workspace, serve_code_workbench,
+    validate_code_extension_state_message, validate_code_server_origin,
+    validate_code_server_port_json, validate_code_session_id, validate_extension_manifest,
+};
+pub use password_vault::{
+    BROWSER_PASSWORD_CSV_MAX_BYTES, BROWSER_PASSWORD_CSV_MAX_ROWS,
+    BROWSER_PASSWORD_MAX_FIELD_LENGTH, BROWSER_PASSWORD_MAX_URL_LENGTH,
+    BrowserPasswordCsvParseResult, BrowserPasswordCsvRow, BrowserPasswordMatchCandidate,
+    BrowserPasswordMatchesResult, ExistingVaultKey, ImportMergeAction, ImportMergeCandidate,
+    MAX_VAULT_ENTRIES, PasswordVaultRequest, PasswordVaultResponse, SaveDecisionResult,
+    SavedLoginCandidate, VAULT_FORMAT, VaultValidationResult, decide_browser_password_save,
+    handle_password_vault_request, match_browser_password_entries, parse_browser_password_csv,
+    plan_password_import_merge, registrable_domain_of, serve_password_vault,
+    to_browser_password_origin, validate_persisted_vault_envelope, validate_vault_index_json,
+};
 
 pub use menu_tray::{
     AcceleratorConflict, AcceleratorConflictResult, CheckForUpdatesAction,

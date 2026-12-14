@@ -1,7 +1,5 @@
 import { app, shell } from 'electron'
 
-import { DOC_PREVIEW_SCHEME } from '../../../../shared/document-preview/doc-preview-scheme'
-import { BROWSER_EXTENSION_API_SCHEME } from '../../../../shared/browser/extensions/browser-extension-worker-api'
 import {
   BROWSER_SITE_PERMISSION_LOCAL_FILES_ORIGIN,
   browserExternalAppPermission
@@ -13,6 +11,7 @@ import {
   getLastBrowserGuestInputInSession,
   isRecentBrowserGuestInput
 } from '../input/browser-guest-input-gesture'
+import { rustToExternalAppUrl } from '../../rust-browser-policy-client'
 import {
   browserPagePromptOrigin,
   browserSitePermissionOrigin,
@@ -20,43 +19,13 @@ import {
   type BrowserPagePromptTarget
 } from './browser-page-prompts'
 
-// Deny web/internal schemes and Chrome's kDeniedSchemes (scripts, shell folders, shares).
-const NEVER_EXTERNAL_APP_PROTOCOLS: ReadonlySet<string> = new Set([
-  'about:',
-  'afp:',
-  'blob:',
-  'chrome:',
-  // Why: extension pages and Tavro's extension API are browser-internal, as in Chrome.
-  'chrome-extension:',
-  `${BROWSER_EXTENSION_API_SCHEME}:`,
-  'data:',
-  'devtools:',
-  'disk:',
-  'disks:',
-  'file:',
-  'filesystem:',
-  'hcp:',
-  'http:',
-  'https:',
-  'ie.http:',
-  'javascript:',
-  'ms-help:',
-  'nntp:',
-  'res:',
-  'shell:',
-  'vbscript:',
-  'view-source:',
-  'vnd.ms.radio:',
-  `${DOC_PREVIEW_SCHEME}:`
-])
-
 export function toBrowserExternalAppUrl(rawUrl: string | undefined): URL | null {
-  if (!rawUrl) {
+  const allowed = rustToExternalAppUrl(rawUrl)
+  if (!allowed) {
     return null
   }
   try {
-    const url = new URL(rawUrl)
-    return NEVER_EXTERNAL_APP_PROTOCOLS.has(url.protocol) ? null : url
+    return new URL(allowed)
   } catch {
     return null
   }
