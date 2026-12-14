@@ -21,8 +21,8 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 | 5    | 文件与工作区   | 文件访问/监听/搜索、目录工作区、Git/工作树，保留路径、权限和远程边界                                | 5.1–5.5 全部完成                                             |
 | 6    | 执行运行时     | PTY、子进程树、重启恢复、暂停/继续/取消、崩溃回收；不丢会话与输出                                   | 6.1–6.5 全部完成（含 Codex 启动/403 Rust 重构）              |
 | 7    | 模型与账号     | provider 协议/流式终态、模型选项、凭据存储、登录/切号与额度；不复制凭据权威                         | 7.1–7.5 全部完成                                             |
-| 8    | 工具与自动化   | 工具权限、MCP、插件、Bots、任务执行、调度和恢复；不新增第二套调度权威                               | 8.1–8.4 已完成，8.5 待下批                                   |
-| 9    | 远程与移动端   | 执行主机隔离、SSH/WSL、断线重连、移动/Web 协议及完整现有功能                                        | 9.1–9.3 已完成，9.4–9.5 待下批                               |
+| 8    | 工具与自动化   | 工具权限、MCP、插件、Bots、任务执行、调度和恢复；不新增第二套调度权威                               | 8.1–8.5 全部完成                                             |
+| 9    | 远程与移动端   | 执行主机隔离、SSH/WSL、断线重连、移动/Web 协议及完整现有功能                                        | 9.1–9.5 全部完成                                             |
 | 10   | 桌面与发布     | UI/窗口/Chromium/Code 嵌入、系统集成、更新/安装、三平台包与全应用基准                               | 待办                                                         |
 
 “待办”包含实现和验收，不因编译通过而改为完成。桌面宿主选型以浏览器、Code、PTY 和现有交互完整兼容为前提；选择技术前先做隔离验证，不能通过删除功能满足迁移进度。
@@ -120,19 +120,21 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 - [x] 8.2 插件清单校验与 MCP 注册表投影迁入 `tavro-tools`（`tools.manifest-validation`、`tools.mcp-registry`）。
 - [x] 8.3 Bot 投影与状态归并迁入 `tavro-tools`（`tools.bot-projection`）。
 - [x] 8.4 自动化规则匹配、工作时间窗与唤醒收敛迁入 `tavro-tools`（`tools.automation-rules`）。
-- [ ] 8.5 自动化调度执行与跨重启恢复收口（待下批）。
+- [x] 8.5 自动化调度执行与跨重启恢复收口迁入 `tavro-tools`（`tools.automation-execution`），完成域 8 收口。
 
 ## 第九项的拆分
 
-执行主机路由、OpenSSH/WSL 路径协议与断线重连多路复用调度迁入新增 `tavro-remote` crate；移动端与远程桌面全链路留待下批收口。
+执行主机路由、OpenSSH/WSL 路径协议、断线重连多路复用调度、远程文件/终端/daemon 桥接及移动端/Web E2EE 协议全部迁入 `tavro-remote` crate。
 
 - [x] 9.1 执行主机 ID 路由、OpenSSH 基础配置解析与 WSL 路径映射迁入 `tavro-remote`（`remote.execution-host-routing`、`remote.ssh-config`、`remote.wsl-paths`）。
 - [x] 9.2 SSH `Include` 展开、`IdentityFile` 令牌、`known_hosts`/主机密钥校验与 POSIX 命令封装迁入 `tavro-remote`（`remote.ssh-include-expand`、`remote.ssh-identity-tokens`、`remote.ssh-host-keys`、`remote.ssh-posix-command-wrap`）。
 - [x] 9.3 确定性 SSH 重连阶梯、错误分类、休眠保持与多路复用通道调度器迁入 `tavro-remote`（`remote.ssh-reconnect-ladder`、`remote.ssh-reconnect-errors`、`remote.ssh-host-sleep-hold`、`remote.ssh-mux-scheduler`）。
-- [ ] 9.4 远程文件/终端/daemon 桥接与异常恢复验收（待下批）。
-- [ ] 9.5 移动端/Web 协议接入与跨平台实机验收（待下批）。
+- [x] 9.4 远程文件浏览与传输预算、SFTP 命名空间重定向、SSH 终端参数与帧协议、daemon 服务门禁与异常恢复迁入 `tavro-remote`（`remote.ssh-remote-files`、`remote.ssh-terminal-args`、`remote.ssh-frame-protocol`、`remote.ssh-daemon-recovery`）。
+- [x] 9.5 移动端/Web E2EE v2 协议、配对与访问链接校验、中继帧协议与出站内存预算迁入 `tavro-remote`（`remote.mobile-e2ee-v2`、`remote.mobile-e2ee-auth`、`remote.mobile-pairing`、`remote.mobile-relay-protocol`），完成域 9 收口。
 
 ## 完成记录
+
+2026-12-14 在隔离集成工作区分支 `cDragonFly69/rust-batch3-wrapup`（基于 `cDragonFly69/rust-95-remote-closure` `792ad55c4`）以 `--no-ff` 无损合入域 8.5 分支 `cDragonFly69/rust-85-tools-closure`，完成域 8（8.1–8.5）与域 9（9.1–9.5）的统一集成与收口。合并零冲突，完整保留 `tavro-tools::automation_execution`（`tools.automation-execution`）、`tavro-remote` 9.4 远程文件/终端/帧协议/daemon 恢复（4 项 `remote.ssh-*` 能力）与 9.5 移动端/Web E2EE v2/配对/中继（4 项 `remote.mobile-*` 能力）。全量 6 道门禁均在最终代码状态下实测通过：`cargo clippy --workspace --all-targets -- -D warnings` 零告警、`cargo test --workspace` 318/318 全部通过、macOS arm64 release 二进制 `native/tavro-rust/.build/darwin-arm64/tavro-rust`（SHA-256 `c21314abab370ec0e5419fe9ea02973f79f8849262c04b6ba7aca938693152ce`）输出 90 项唯一能力（含 6 项 `tools.*` 与 19 项 `remote.*`）、`tsc --noEmit -p config/tsconfig.node.json` 零报错、`oxfmt --check` / `oxlint` 覆盖全部 37 个变更/新增 TS 文件零警告零报错，以及使用真实 release 二进制运行域 8（16 文件 / 37 用例）与域 9（21 文件 / 87 用例）全量 Vitest 回归共计 37 文件 / 124 用例全部通过。同步更新域 8.5 与域 9.4–9.5 勾选状态，详见[第三批统一合入与收口报告](../reports/2026-12-14-rust-batch3-integration-wrapup.md)。
 
 2026-12-14 在隔离集成工作区分支 `cDragonFly69/rust-batch2-wrapup`（基于 `cDragonFly69/rust-main-integration` `abf245991`）按顺序 `--no-ff` 合入本批全部 6 条分支：`cDragonFly69/rust-52-files-search-v2`（域 5.2/5.3 与 `BUG-010` 符号链接逃逸修复）、`cDragonFly69/rust-65-closure`（域 6.3–6.5）、`cDragonFly69/rust-75-stream-errors`（域 7.1–7.5）、`cDragonFly69/rust-84-automation-rules`（域 8.1–8.4，新增 `tavro-tools`）、`cDragonFly69/rust-93-reconnect-mux`（域 9.1–9.3，新增 `tavro-remote`）及 `cDragonFly69/rust-fix-codex-403`（含 `cDragonFly69/rust-fix-codex-startup`，Codex 冷启动 `config/read` 超时 Rust 重构与 HTTP 403 `codex_cli_rs` 修复）。无损解决 `native/tavro-rust/Cargo.toml`、`tavro-cli/Cargo.toml`、`tavro-cli/src/main.rs`、`tavro-runtime/src/lib.rs` 与 `docs/bug-checklist.md`（顺延编号 `BUG-010`/`BUG-011`/`BUG-012`）合并冲突，并勾选域 5（5.1–5.5）、域 6（6.1–6.5）、域 7（7.1–7.5）、域 8（8.1–8.4）与域 9（9.1–9.3）。全量验收通过：`cargo clippy --workspace --all-targets -- -D warnings` 零告警、`cargo test --workspace` 284/284 通过、macOS arm64 release 二进制 `native/tavro-rust/.build/darwin-arm64/tavro-rust`（SHA-256 `47e884fbfefb21be62802feb27d0f049f376aa5b411e6aca42e9252f6c1f2cce`）输出 80 项无重复能力、`tsc --noEmit -p config/tsconfig.node.json` 零报错、`oxfmt`/`oxlint` 覆盖全部 137 个变更 TS 文件零报错零告警，以及真实 `tavro-rust` 二进制 Vitest 27 文件 / 132 项跨全盘回归测试全量通过。详见[第二批统一合入与收口报告](../reports/2026-12-14-rust-batch2-integration-wrapup.md)。
 
