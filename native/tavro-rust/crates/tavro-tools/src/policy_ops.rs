@@ -1,3 +1,9 @@
+use crate::automation_rules::{
+    BotWorkHoursEvaluation, BotWorkHoursInput, DueRunWindowDecision, DueRunWindowInput,
+    EventTriggerEvalInput, EventTriggerEvaluation, evaluate_bot_work_hours,
+    evaluate_due_run_window, evaluate_event_trigger, latest_automation_occurrence_at_or_before,
+    next_automation_occurrence_after,
+};
 use crate::bot_projection::{
     ActiveWorkProjectionInput, AgentPhaseChangeInput, BotActiveWorkSection, BotChangeScope,
     ClassifiedPhaseChange, NormalizedBotWorkRow, ReducedBotChangeNotice,
@@ -129,6 +135,32 @@ pub enum ToolsPolicyRequest {
         #[serde(flatten)]
         input: ActiveWorkProjectionInput,
     },
+    EvaluateAutomationDueWindow {
+        #[serde(flatten)]
+        input: DueRunWindowInput,
+    },
+    EvaluateBotWorkHours {
+        #[serde(flatten)]
+        input: BotWorkHoursInput,
+    },
+    EvaluateAutomationEventTrigger {
+        #[serde(flatten)]
+        input: EventTriggerEvalInput,
+    },
+    ComputeNextAutomationOccurrence {
+        rrule: String,
+        dtstart: i64,
+        after: i64,
+        #[serde(default)]
+        timezone: Option<String>,
+    },
+    ComputeLatestAutomationOccurrence {
+        rrule: String,
+        dtstart: i64,
+        now: i64,
+        #[serde(default)]
+        timezone: Option<String>,
+    },
 }
 
 #[derive(Debug, Serialize)]
@@ -215,6 +247,22 @@ enum ToolsPolicyResponse {
     ProjectedBotActiveWork {
         ok: bool,
         section: BotActiveWorkSection,
+    },
+    AutomationDueWindow {
+        ok: bool,
+        decision: DueRunWindowDecision,
+    },
+    BotWorkHours {
+        ok: bool,
+        evaluation: BotWorkHoursEvaluation,
+    },
+    AutomationEventTrigger {
+        ok: bool,
+        evaluation: EventTriggerEvaluation,
+    },
+    AutomationOccurrence {
+        ok: bool,
+        occurrence: Option<i64>,
     },
     Error {
         ok: bool,
@@ -469,6 +517,54 @@ fn handle_request(request: ToolsPolicyRequest) -> ToolsPolicyResponse {
         },
         ToolsPolicyRequest::ProjectBotActiveWork { input } => match project_bot_active_work(&input) {
             Ok(section) => ToolsPolicyResponse::ProjectedBotActiveWork { ok: true, section },
+            Err(error) => ToolsPolicyResponse::Error { ok: false, error },
+        },
+        ToolsPolicyRequest::EvaluateAutomationDueWindow { input } => {
+            match evaluate_due_run_window(&input) {
+                Ok(decision) => ToolsPolicyResponse::AutomationDueWindow { ok: true, decision },
+                Err(error) => ToolsPolicyResponse::Error { ok: false, error },
+            }
+        }
+        ToolsPolicyRequest::EvaluateBotWorkHours { input } => match evaluate_bot_work_hours(&input)
+        {
+            Ok(evaluation) => ToolsPolicyResponse::BotWorkHours { ok: true, evaluation },
+            Err(error) => ToolsPolicyResponse::Error { ok: false, error },
+        },
+        ToolsPolicyRequest::EvaluateAutomationEventTrigger { input } => {
+            match evaluate_event_trigger(&input) {
+                Ok(evaluation) => {
+                    ToolsPolicyResponse::AutomationEventTrigger { ok: true, evaluation }
+                }
+                Err(error) => ToolsPolicyResponse::Error { ok: false, error },
+            }
+        }
+        ToolsPolicyRequest::ComputeNextAutomationOccurrence {
+            rrule,
+            dtstart,
+            after,
+            timezone,
+        } => match next_automation_occurrence_after(&rrule, dtstart, after, timezone.as_deref()) {
+            Ok(ts) => ToolsPolicyResponse::AutomationOccurrence {
+                ok: true,
+                occurrence: Some(ts),
+            },
+            Err(error) => ToolsPolicyResponse::Error { ok: false, error },
+        },
+        ToolsPolicyRequest::ComputeLatestAutomationOccurrence {
+            rrule,
+            dtstart,
+            now,
+            timezone,
+        } => match latest_automation_occurrence_at_or_before(
+            &rrule,
+            dtstart,
+            now,
+            timezone.as_deref(),
+        ) {
+            Ok(occurrence) => ToolsPolicyResponse::AutomationOccurrence {
+                ok: true,
+                occurrence,
+            },
             Err(error) => ToolsPolicyResponse::Error { ok: false, error },
         },
     }

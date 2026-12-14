@@ -122,7 +122,7 @@ describe('missed-run grace after a wake (daily 09:00 run, 60 min grace)', () => 
 
     await wakeAndSettle('2026-11-10T08:00:00')
 
-    expect(statuses()).toEqual(['skipped_missed'])
+    await vi.waitFor(() => expect(statuses()).toEqual(['skipped_missed']))
     expect(launch).not.toHaveBeenCalled()
     service.stop()
   })

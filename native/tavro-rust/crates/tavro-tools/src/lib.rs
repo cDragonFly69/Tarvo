@@ -1,3 +1,4 @@
+pub mod automation_rules;
 pub mod bot_projection;
 pub mod containment;
 pub mod manifest;

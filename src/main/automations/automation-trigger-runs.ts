@@ -4,9 +4,17 @@ import { runHasEvent, type AutomationRunEvent } from '../../shared/automation-ev
 import type { Store } from '../persistence/loading-store/store'
 import type { AutomationRunWriter } from './run-history/run-writer'
 import type { AutomationRunTargetResult } from './ownership/run-target-resolution'
-import { missedBeyondGrace, recordMissedRun } from './dispatch/dispatch-refusal'
+import { recordMissedRun } from './dispatch/dispatch-refusal'
 import type { AutomationRunFailure } from '../../shared/automations/history/automation-run-failure-copy'
-import { onceClaimed } from '../../shared/automation-once'
+import {
+  evaluateAutomationDueWindowViaRust,
+  evaluateAutomationEventTriggerViaRust,
+  toRustAutomationEventCandidate,
+  toRustAutomationRunSummary,
+  toRustAutomationTriggerRule,
+  toRustDueRunWindowInput,
+  type RustDueRunWindowDecision
+} from './rust-automation-rules-client'
 
 /** What a wait does beyond a run, whose run row is how its chat shows it ended: its expiry with no
  *  run, and its deletion after the run. */
@@ -44,14 +52,25 @@ export type AutomationTriggerRunContext = {
 export async function runScheduledOccurrence(
   ctx: AutomationTriggerRunContext,
   automation: Automation,
-  now: number
+  now: number,
+  precomputed?: RustDueRunWindowDecision
 ): Promise<void> {
-  const scheduledFor = ctx.store.getLatestAutomationOccurrence(automation, now)
+  const decision =
+    precomputed ??
+    (await evaluateAutomationDueWindowViaRust(
+      toRustDueRunWindowInput({
+        automation,
+        runs: ctx.store.listAutomationRuns(automation.id),
+        now,
+        wakeGateDelayMs: ctx.wakeGateDelayMs
+      })
+    ))
+  const scheduledFor = decision.scheduledFor ?? null
   if (scheduledFor === null) {
     await ctx.runs.advanceNextRun(automation.id, now)
     return
   }
-  if (missedBeyondGrace({ automation, scheduledFor, now, wakeGateDelayMs: ctx.wakeGateDelayMs })) {
+  if (decision.missedBeyondGrace) {
     await recordMissedRun({ runs: ctx.runs, automation, scheduledFor })
     await ctx.runs.advanceNextRun(automation.id, now)
     return
@@ -121,19 +140,40 @@ async function admitEvent(
   event: AutomationRunEvent,
   gate: EventStartGate | undefined
 ): Promise<EventAdmission | null> {
-  const automation = takingAutomation(ctx.store, automationId, event)
-  // A wait whose run started, on an event or its deadline, takes nothing more.
-  if (!automation || (automation.once && onceClaimed(ctx.store.listAutomationRuns(automationId)))) {
+  const automation = ctx.store.listAutomations().find((entry) => entry.id === automationId)
+  if (!automation) {
     return null
   }
-  const seen = eventRun(ctx.store, automationId, event)
+  const existingRuns = ctx.store.listAutomationRuns(automationId)
+  const evaluation = await evaluateAutomationEventTriggerViaRust({
+    enabled: automation.enabled,
+    createdAt: automation.createdAt,
+    missedRunGraceMinutes: automation.missedRunGraceMinutes,
+    hasOnce: Boolean(automation.once),
+    triggers: (automation.on ?? []).map(toRustAutomationTriggerRule),
+    event: toRustAutomationEventCandidate(event),
+    runs: existingRuns.map(toRustAutomationRunSummary),
+    now: Date.now(),
+    matchFilters: false
+  })
+  // A wait whose run started, on an event or its deadline, takes nothing more.
+  if (
+    evaluation.decision === 'ignore_not_taking' ||
+    evaluation.decision === 'ignore_filter_mismatch' ||
+    evaluation.decision === 'ignore_once_claimed'
+  ) {
+    return null
+  }
+  const seen = evaluation.duplicateRunId
+    ? existingRuns.find((entry) => entry.id === evaluation.duplicateRunId)
+    : undefined
   const folded = seen ?? (await ctx.runs.foldEvent(automationId, event))
   if (folded) {
     return { run: folded }
   }
   const scheduledFor = event.occurredAt
   // Events are never wake-gated, so no settle wait is credited.
-  if (missedBeyondGrace({ automation, scheduledFor, now: Date.now(), wakeGateDelayMs: 0 })) {
+  if (evaluation.decision === 'missed_beyond_grace') {
     return { run: await recordMissedRun({ runs: ctx.runs, automation, scheduledFor, event }) }
   }
   const target = ctx.resolveTarget(automation)
@@ -198,8 +238,22 @@ async function recordRunInTurn(
   chat: EventInTurn['inTurn']
 ): Promise<AutomationRun | null> {
   return await ctx.inLane(automationId, async () => {
-    const automation = takingAutomation(ctx.store, automationId, event)
-    if (!automation || eventRun(ctx.store, automationId, event)) {
+    const automation = ctx.store.listAutomations().find((entry) => entry.id === automationId)
+    if (!automation) {
+      return null
+    }
+    const evaluation = await evaluateAutomationEventTriggerViaRust({
+      enabled: automation.enabled,
+      createdAt: automation.createdAt,
+      missedRunGraceMinutes: automation.missedRunGraceMinutes,
+      hasOnce: false,
+      triggers: (automation.on ?? []).map(toRustAutomationTriggerRule),
+      event: toRustAutomationEventCandidate(event),
+      runs: ctx.store.listAutomationRuns(automationId).map(toRustAutomationRunSummary),
+      now: Date.now(),
+      matchFilters: false
+    })
+    if (!evaluation.takesAutomation || evaluation.duplicateRunId) {
       return null
     }
     const run = await ctx.runs.createRun(automation, event.occurredAt, 'event', event)

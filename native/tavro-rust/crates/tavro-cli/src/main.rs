@@ -234,6 +234,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "tools.manifest-validation",
                 "tools.mcp-registry",
                 "tools.bot-projection",
+                "tools.automation-rules",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
