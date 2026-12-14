@@ -100,6 +100,8 @@ enum Command {
     RuntimeAdmission,
     /// Serve local process-host probing, lsof checks, and Windows tree termination over NDJSON stdio.
     RuntimeProcessHost,
+    /// Serve tool permissions, plugin containment/policy, and hook normalization over NDJSON stdio.
+    ToolsPolicyOps,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -256,6 +258,11 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "runtime.daemon-lifecycle",
                 "runtime.admission",
                 "runtime.process-host",
+                "tools.policy-ops",
+                "tools.manifest-validation",
+                "tools.mcp-registry",
+                "tools.bot-projection",
+                "tools.automation-rules",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -398,6 +405,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::WorkspaceCatalogOps => {
             return Ok(tavro_workspace::serve_workspace_catalog_ops(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::ToolsPolicyOps => {
+            return Ok(tavro_tools::serve_tools_policy_ops(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);

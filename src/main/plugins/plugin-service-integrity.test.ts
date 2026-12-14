@@ -1,7 +1,7 @@
 import { mkdtemp, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { basename, join } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { basename, join, resolve } from 'node:path'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { fingerprintPluginConsent } from '../../shared/plugins/approval/plugin-consent-fingerprint'
 import {
   pluginManifestSchema,
@@ -12,7 +12,27 @@ import { PluginContentVerifier } from './artifacts/plugin-content-integrity'
 import { PluginService } from './plugin-service'
 import type { PluginWorkerFactory } from './workers/worker-supervision/plugin-worker-startup'
 
+const ORIGINAL_RUST_PATH = process.env.TAVRO_RUST_RUNTIME_PATH
 const roots: string[] = []
+
+beforeAll(() => {
+  if (!process.env.TAVRO_RUST_RUNTIME_PATH) {
+    process.env.TAVRO_RUST_RUNTIME_PATH = resolve(
+      process.cwd(),
+      'native/tavro-rust/.build',
+      `${process.platform}-${process.arch}`,
+      process.platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust'
+    )
+  }
+})
+
+afterAll(() => {
+  if (ORIGINAL_RUST_PATH === undefined) {
+    delete process.env.TAVRO_RUST_RUNTIME_PATH
+  } else {
+    process.env.TAVRO_RUST_RUNTIME_PATH = ORIGINAL_RUST_PATH
+  }
+})
 
 async function createInstalledPlugin(options: { worker: boolean }): Promise<{
   userDataPath: string

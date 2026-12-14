@@ -716,6 +716,7 @@ dependencies = [
  "portable-atomic",
  "portable-atomic-util",
  "serde_core",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -1286,10 +1287,22 @@ dependencies = [
  "tavro-history",
  "tavro-knowledge",
  "tavro-runtime",
+ "tavro-tools",
  "tavro-usage",
  "tavro-workspace",
  "tempfile",
  "tokio",
+]
+
+[[package]]
+name = "tavro-tools"
+version = "0.1.0"
+dependencies = [
+ "jiff",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
 ]
 
 [[package]]

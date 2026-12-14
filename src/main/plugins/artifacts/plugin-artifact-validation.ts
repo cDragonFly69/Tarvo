@@ -1,6 +1,5 @@
-import { readdir, realpath } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
 import type { PluginManifest } from '../../../shared/plugins/manifest/plugin-manifest'
+import { validateDeclaredArtifactsViaRust } from './rust-tools-policy-client'
 import {
   PLUGIN_SYNTAX_CONFIGURATION_MAX_BYTES,
   PLUGIN_SYNTAX_GRAMMAR_MAX_BYTES
@@ -15,8 +14,7 @@ import { PLUGIN_PANEL_ENTRY_MAX_BYTES } from '../../../shared/plugins/frames/plu
 import {
   PLUGIN_WORKER_ENTRY_MAX_BYTES,
   readContainedPluginArtifactBytes,
-  readContainedPluginArtifactText,
-  resolvePathFromRealRoot
+  readContainedPluginArtifactText
 } from './plugin-contained-artifact'
 
 export type PluginArtifactValidationResult = { ok: true } | { ok: false; error: string }
@@ -112,28 +110,6 @@ function declaredArtifactPaths(manifest: PluginManifest): DeclaredArtifact[] {
   ]
 }
 
-/** Why: APFS and NTFS resolve `dark.json` to a committed `DARK.json`, but Linux does not. */
-async function assertExactPathSpelling(
-  rootDir: string,
-  relativePath: string,
-  listDirectory: (dir: string) => Promise<string[]>
-): Promise<void> {
-  let dir = resolve(rootDir)
-  for (const segment of relativePath.split(/[\\/]/)) {
-    const names = await listDirectory(dir)
-    if (!names.includes(segment)) {
-      const lower = segment.toLowerCase()
-      const actual = names.find((name) => name.toLowerCase() === lower)
-      throw new Error(
-        actual === undefined
-          ? `"${segment}" does not match its on-disk name (check case and Unicode normalization)`
-          : `"${segment}" is spelled "${actual}" on disk; paths are case-sensitive on Linux`
-      )
-    }
-    dir = join(dir, segment)
-  }
-}
-
 /** Presence and containment checks are bounded by the manifest's declared artifacts. */
 export async function validateDeclaredPluginArtifacts(
   rootDir: string,
@@ -145,46 +121,7 @@ export async function validateDeclaredPluginArtifacts(
   if (artifacts.length === 0) {
     return { ok: true }
   }
-  const seen = new Set<string>()
-  const listings = new Map<string, Promise<string[]>>()
-  const listDirectory = (dir: string): Promise<string[]> => {
-    let listing = listings.get(dir)
-    if (!listing) {
-      listing = readdir(dir)
-      listings.set(dir, listing)
-    }
-    return listing
-  }
-  let rootReal: string
-  try {
-    rootReal = await realpath(resolve(rootDir))
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : String(error) }
-  }
-  for (const artifact of artifacts) {
-    if (seen.has(artifact.path)) {
-      continue
-    }
-    seen.add(artifact.path)
-    try {
-      await resolvePathFromRealRoot(
-        rootDir,
-        rootReal,
-        artifact.path,
-        artifact.kind,
-        artifact.kind === 'file' ? artifact.maxBytes : undefined
-      )
-      if (!allowCaseMismatch) {
-        await assertExactPathSpelling(rootDir, artifact.path, listDirectory)
-      }
-    } catch (error) {
-      return {
-        ok: false,
-        error: `${artifact.label} ${artifact.path}: ${error instanceof Error ? error.message : String(error)}`
-      }
-    }
-  }
-  return { ok: true }
+  return validateDeclaredArtifactsViaRust(rootDir, artifacts, allowCaseMismatch)
 }
 
 export async function validatePluginInstallContent(

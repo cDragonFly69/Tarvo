@@ -29,6 +29,7 @@ import { classifyAddedBotTool } from '../bots/tool-oauth/bot-tool-owned-sign-in'
 import { mcpHostListFolder } from './mcp-host-list-folder'
 import { McpServersError } from './mcp-servers-error'
 import { assertNotFromPlugin, pluginViewOf } from './mcp-plugin-server-mark'
+import { normalizeMcpHostListViaRust } from '../plugins/artifacts/rust-manifest-mcp-client'
 
 const AgentFilesSchema = z.record(z.string(), z.unknown())
 const ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/
@@ -79,17 +80,22 @@ export function changeHostEntries(
   return changeBotToolEntries(folder, (entries) => change(withIds(entries).entries), options)
 }
 
-type HostList = { entries: HostEntry[]; file: Readonly<Record<string, unknown>> }
+type HostList = {
+  entries: HostEntry[]
+  file: Readonly<Record<string, unknown>>
+  agentFiles: McpAgentFiles
+  getVersion: () => string
+}
 
 export async function readHostEntries(folder: string): Promise<HostList> {
-  const snapshot = await readBotToolsSnapshot(folder)
-  const read = withIds(botToolEntries(snapshot))
-  if (!read.assigned) {
-    return { entries: read.entries, file: snapshot.file }
+  let snapshot = await readBotToolsSnapshot(folder)
+  let norm = await normalizeMcpHostListViaRust(botToolEntries(snapshot), snapshot.file)
+  if (norm.assigned) {
+    await changeBotToolEntries(folder, () => norm.entries)
+    snapshot = await readBotToolsSnapshot(folder)
+    norm = await normalizeMcpHostListViaRust(botToolEntries(snapshot), snapshot.file)
   }
-  await changeHostEntries(folder, (entries) => entries)
-  const saved = await readBotToolsSnapshot(folder)
-  return { entries: withIds(botToolEntries(saved)).entries, file: saved.file }
+  return { ...norm, file: snapshot.file, getVersion: () => snapshot.version }
 }
 
 /** The file's `agentFiles`: which agents' own MCP file the user let Tavro keep its servers in. */
@@ -153,14 +159,14 @@ export async function listMcpServers(folder = mcpHostListFolder()): Promise<McpS
 export async function readMcpHostList(
   folder = mcpHostListFolder()
 ): Promise<{ servers: McpServer[]; agentFiles: McpAgentFiles }> {
-  const { entries, file } = await readHostEntries(folder)
+  const { entries, agentFiles } = await readHostEntries(folder)
   const tools = botOwnTools(
     entries.map((entry) => entry.server),
     folder
   )
   return {
     servers: entries.map((entry, i) => viewOf(entry, tools[i]!)),
-    agentFiles: agentFilesOf(file)
+    agentFiles
   }
 }
 

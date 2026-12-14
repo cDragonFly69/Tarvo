@@ -36,7 +36,7 @@ import {
 import { AutomationDispatchCancelledError } from './automation-dispatch-cancelled-error'
 import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
 import {
-  botAutomationWorkHoursHold,
+  botAutomationWorkHoursHoldViaRust,
   BotAutomationDeferredError
 } from '../bot-automation-work-hours'
 
@@ -168,7 +168,7 @@ export async function requestAutomationDispatch(
   if (stopped) {
     return refuse(stopped)
   }
-  const workHoursHold = botAutomationWorkHoursHold(target, run)
+  const workHoursHold = await botAutomationWorkHoursHoldViaRust(target, run)
   if (workHoursHold) {
     return defer(workHoursHold)
   }
@@ -189,7 +189,7 @@ export async function requestAutomationDispatch(
   if (lateRefusal || !target.ok) {
     return refuse(lateRefusal ?? automationRunFailure('noDispatchHost'))
   }
-  const lateWorkHoursHold = botAutomationWorkHoursHold(target, run)
+  const lateWorkHoursHold = await botAutomationWorkHoursHoldViaRust(target, run)
   if (lateWorkHoursHold) {
     return defer(lateWorkHoursHold)
   }
@@ -211,7 +211,7 @@ export async function requestAutomationDispatch(
           ? { applied: true, run: ctx.runs.updateRun({ runId: run.id, ...result }) }
           : { applied: false, run: returnDurable(current) }
       },
-      dispatcher: (request) => {
+      dispatcher: async (request) => {
         if (readRun().status !== 'dispatching') {
           throw new AutomationDispatchCancelledError(
             'The run changed before its agent could launch.'
@@ -240,7 +240,7 @@ export async function requestAutomationDispatch(
         if (latestRefusal) {
           throw new AutomationDispatchRefusedError(latestRefusal)
         }
-        if (botAutomationWorkHoursHold(latestTarget, run) && 'bot' in latestTarget) {
+        if ((await botAutomationWorkHoursHoldViaRust(latestTarget, run)) && 'bot' in latestTarget) {
           throw new BotAutomationDeferredError('botOutsideWorkHours', latestTarget.bot.name)
         }
         // The destination check already refuses a changed kind; this narrows the type.

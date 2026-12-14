@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { join, resolve } from 'node:path'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { _resetSecretStoreForTests, setSecretStore } from '../../shared/secure-storage/secret-store'
 import { readBotToolCredential, useBotToolCredentialsRoot } from '../bots/bot-tool-credentials'
 import { botToolsPath, changeBotToolServers } from '../bots/bot-tools-file'
@@ -16,8 +16,28 @@ import {
 } from './mcp-host-list'
 import { addMcpServers } from './mcp-host-list-add'
 
+const ORIGINAL_RUST_PATH = process.env.TAVRO_RUST_RUNTIME_PATH
 const SECRET = 'sk-live-secret-value'
 const dirs: string[] = []
+
+beforeAll(() => {
+  if (!process.env.TAVRO_RUST_RUNTIME_PATH) {
+    process.env.TAVRO_RUST_RUNTIME_PATH = resolve(
+      process.cwd(),
+      'native/tavro-rust/.build',
+      `${process.platform}-${process.arch}`,
+      process.platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust'
+    )
+  }
+})
+
+afterAll(() => {
+  if (ORIGINAL_RUST_PATH === undefined) {
+    delete process.env.TAVRO_RUST_RUNTIME_PATH
+  } else {
+    process.env.TAVRO_RUST_RUNTIME_PATH = ORIGINAL_RUST_PATH
+  }
+})
 const tempDir = (prefix: string): string => {
   const dir = mkdtempSync(join(tmpdir(), prefix))
   dirs.push(dir)
