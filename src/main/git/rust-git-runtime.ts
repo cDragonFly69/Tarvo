@@ -279,6 +279,7 @@ export async function readWorktreeDiffStampViaRust(
   },
   signal?: AbortSignal
 ): Promise<RustWorktreeDiffStamp | null> {
+  const capturedAtMs = Date.now()
   const response = await worker.request<RustGitStampPayload>(
     {
       op: 'read_worktree_diff_stamp',
@@ -290,18 +291,21 @@ export async function readWorktreeDiffStampViaRust(
     },
     signal
   )
-  return normalizeRustStamp(response)
+  const stamp = normalizeRustStamp(response)
+  return stamp ? { ...stamp, capturedAtMs } : null
 }
 
 export async function readHostFilesStampViaRust(
   filePaths: readonly string[],
   signal?: AbortSignal
 ): Promise<RustWorktreeDiffStamp | null> {
+  const capturedAtMs = Date.now()
   const response = await worker.request<RustGitStampPayload>(
     { op: 'read_host_files_stamp', filePaths: [...filePaths] },
     signal
   )
-  return normalizeRustStamp(response)
+  const stamp = normalizeRustStamp(response)
+  return stamp ? { ...stamp, capturedAtMs } : null
 }
 
 export function waitForIndexLockReleaseViaRust(

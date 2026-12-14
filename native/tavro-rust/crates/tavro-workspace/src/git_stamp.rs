@@ -113,7 +113,8 @@ pub fn read_worktree_diff_stamp(
     let host_root = Path::new(host_worktree_path);
     let git_dir = resolve_git_dir(host_root);
     let head = read_head_component(&git_dir).ok()??;
-    let index = read_file_stamp_component(&git_dir.join("index")).ok()?;
+    // Staging may replace blob IDs at the same index size and mtime; include inode and ctime.
+    let index = read_file_identity_stamp_component(&git_dir.join("index")).ok()?;
     let gitmodules = read_file_stamp_component(&host_root.join(".gitmodules")).ok()?;
 
     let mut components = Vec::with_capacity(3 + working_tree_paths.len().max(1) + host_file_paths.len());

@@ -68,6 +68,7 @@ pub struct StatOutput {
     pub size: u64,
     pub is_directory: bool,
     pub mtime: f64,
+    pub ctime: f64,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -751,16 +752,29 @@ fn sort_dir_entries(entries: &mut [DirEntryOutput]) {
 pub fn stat_path(file_path: &str) -> io::Result<StatOutput> {
     let fs_path = windows_fs_path(file_path, cfg!(windows));
     let meta = fs::metadata(&fs_path)?;
-    let mtime = meta
-        .modified()
-        .ok()
-        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-        .map(|d| d.as_secs_f64() * 1000.0)
-        .unwrap_or(0.0);
+    #[cfg(unix)]
+    let (mtime, ctime) = {
+        use std::os::unix::fs::MetadataExt;
+        (
+            meta.mtime() as f64 * 1000.0 + (meta.mtime_nsec() as f64 / 1_000_000.0),
+            meta.ctime() as f64 * 1000.0 + (meta.ctime_nsec() as f64 / 1_000_000.0),
+        )
+    };
+    #[cfg(not(unix))]
+    let (mtime, ctime) = {
+        let m = meta
+            .modified()
+            .ok()
+            .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+            .map(|d| d.as_secs_f64() * 1000.0)
+            .unwrap_or(0.0);
+        (m, m)
+    };
     Ok(StatOutput {
         size: meta.len(),
         is_directory: meta.is_dir(),
         mtime,
+        ctime,
     })
 }
 

@@ -199,10 +199,11 @@ describe.runIf(hasRustBinary)('tavro-rust workspace-file-watch real binary E2E',
     const { stdout } = await execFileAsync(rustBinary, ['capabilities'])
     const parsed = JSON.parse(stdout) as { implemented: string[] }
     expect(parsed.implemented).toContain('workspace.file-watch')
+    expect(parsed.implemented).toContain('models.ccswitch-bridge')
     expect(parsed.implemented).toContain('workspace.watcher-ops')
     expect(parsed.implemented).toContain('desktop.updater-verify')
-    expect(parsed.implemented).toHaveLength(104)
-    expect(new Set(parsed.implemented).size).toBe(104)
+    expect(parsed.implemented).toHaveLength(105)
+    expect(new Set(parsed.implemented).size).toBe(105)
   })
 
   it('delivers create, update, rename, delete, nested, and ignores excluded paths', async () => {
