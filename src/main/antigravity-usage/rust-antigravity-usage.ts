@@ -1,7 +1,7 @@
 import { createRustUsageProcess } from '../usage/rollups/rust-usage-process'
 import type { AntigravityDatabaseData } from './antigravity-usage-cache'
+import { parseAntigravityExternalBinaryResponse } from './rust-antigravity-usage-binary-codec'
 import {
-  parseAntigravityExternalResponse,
   parseAntigravityJournalResponse,
   type AntigravityExternalRustResult,
   type AntigravityJournalRustResult
@@ -9,6 +9,8 @@ import {
 
 const MAX_CACHED_CANDIDATES_PER_FRAME = 512
 const MAX_STAMPS_PER_FRAME = 512
+const WRITE_BATCH_TARGET_BYTES = 64 * 1024
+const CONFIG_BINARY_FRAME = '{"op":"config","format":"binary-v1"}\n'
 
 export type AntigravityRustOptions = {
   readonly signal?: AbortSignal
@@ -45,7 +47,7 @@ export async function resolveAntigravityDatabasesWithRust(
     args: () => ['antigravity-usage'],
     label: 'Rust Antigravity usage',
     emptyResult: () => ({ readResults: [], files: [] }),
-    decode: parseAntigravityExternalResponse,
+    decodeBytes: parseAntigravityExternalBinaryResponse,
     ...(options?.executable ? { executable: options.executable } : {})
   })
   const onAbort = (): void => {
@@ -53,10 +55,29 @@ export async function resolveAntigravityDatabasesWithRust(
   }
   options?.signal?.addEventListener('abort', onAbort, { once: true })
   try {
+    let batch = CONFIG_BINARY_FRAME
+    const flushBatch = async (): Promise<void> => {
+      if (batch.length === 0) {
+        return
+      }
+      const chunk = batch
+      batch = ''
+      await proc.write(chunk)
+    }
+    const pushFrame = async (frame: string): Promise<void> => {
+      if (batch.length + frame.length > WRITE_BATCH_TARGET_BYTES && batch.length > 0) {
+        await flushBatch()
+      }
+      if (frame.length > WRITE_BATCH_TARGET_BYTES) {
+        await proc.write(frame)
+      } else {
+        batch += frame
+      }
+    }
     for (const item of items) {
       options?.signal?.throwIfAborted()
       if (item.kind === 'read') {
-        await proc.write(
+        await pushFrame(
           `${JSON.stringify({
             op: 'readDb',
             index: item.index,
@@ -68,7 +89,7 @@ export async function resolveAntigravityDatabasesWithRust(
           })}\n`
         )
       } else {
-        await proc.write(
+        await pushFrame(
           `${JSON.stringify({
             op: 'cachedDbStart',
             index: item.index,
@@ -84,7 +105,7 @@ export async function resolveAntigravityDatabasesWithRust(
         ) {
           options?.signal?.throwIfAborted()
           const slice = item.data.candidates.slice(offset, offset + MAX_CACHED_CANDIDATES_PER_FRAME)
-          await proc.write(
+          await pushFrame(
             `${JSON.stringify({
               op: 'cachedDbCandidates',
               index: item.index,
@@ -94,6 +115,7 @@ export async function resolveAntigravityDatabasesWithRust(
         }
       }
     }
+    await flushBatch()
     const result = await proc.finalize()
     options?.signal?.throwIfAborted()
     return result
