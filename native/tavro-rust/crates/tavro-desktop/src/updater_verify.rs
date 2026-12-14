@@ -16,6 +16,7 @@ pub const DEFAULT_MAX_DOWNLOAD_VERIFY_BYTES: u64 = 2 * 1024 * 1024 * 1024;
 pub const MAX_DOWNLOAD_VERIFY_BYTES_LIMIT: u64 = 8 * 1024 * 1024 * 1024;
 const HASH_CHUNK_BYTES: usize = 64 * 1024;
 const SHA512_BYTE_LENGTH: usize = 64;
+const MAX_UPDATER_VERIFY_REQUEST_LINE_BYTES: usize = 1024 * 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -257,7 +258,10 @@ struct ExpectedArtifact {
     manifest_version: Option<String>,
 }
 
-fn fail_verify<T>(kind: ArtifactVerifyFailureKind, detail: impl Into<String>) -> Result<T, VerifyFailure> {
+fn fail_verify<T>(
+    kind: ArtifactVerifyFailureKind,
+    detail: impl Into<String>,
+) -> Result<T, VerifyFailure> {
     Err((kind, detail.into()))
 }
 
@@ -284,10 +288,7 @@ fn recovery_action_for(kind: ArtifactVerifyFailureKind) -> ArtifactRecoveryActio
 }
 
 fn validate_absolute_path(path: &str, label: &str) -> Result<PathBuf, VerifyFailure> {
-    if path.is_empty()
-        || path.len() > MAX_UPDATER_VERIFY_PATH_BYTES
-        || path.contains('\0')
-    {
+    if path.is_empty() || path.len() > MAX_UPDATER_VERIFY_PATH_BYTES || path.contains('\0') {
         return fail_verify(
             ArtifactVerifyFailureKind::InvalidPath,
             format!("{label} is empty, too long, or contains NUL"),
@@ -422,18 +423,25 @@ fn resolve_expected_artifact(
                 format!("manifest version {actual} does not match expected version {expected}"),
             );
         }
-        if let Some(extension) = extension.as_deref() {
-            if let Some(digest) = resolve_expected_sha512(&parsed.files, downloaded_file, extension) {
-                resolved_size = find_matching_file_size(&parsed.files, target_name, extension, &digest);
-                resolved_digest = Some(digest);
-            } else if let (Some(path), Some(sha512)) =
-                (parsed.path.as_deref(), parsed.sha512.as_deref())
-            {
-                let path_name = Path::new(path).file_name().and_then(|value| value.to_str());
-                let sha512 = sha512.trim();
-                if path_name == Some(target_name) && is_valid_sha512_base64(sha512) {
-                    resolved_digest = Some(sha512.to_string());
+        if let Some(extension) = extension.as_deref()
+            && let Some(digest) = resolve_expected_sha512(&parsed.files, downloaded_file, extension)
+        {
+            resolved_size = find_matching_file_size(&parsed.files, target_name, extension, &digest);
+            resolved_digest = Some(digest);
+        }
+        if resolved_digest.is_none()
+            && let (Some(path), Some(sha512)) = (parsed.path.as_deref(), parsed.sha512.as_deref())
+        {
+            let path_name = Path::new(path).file_name().and_then(|value| value.to_str());
+            let sha512 = sha512.trim();
+            if path_name == Some(target_name) {
+                if !is_valid_sha512_base64(sha512) {
+                    return fail_verify(
+                        ArtifactVerifyFailureKind::DigestInvalid,
+                        "manifest path digest is not valid base64 for 64 bytes",
+                    );
                 }
+                resolved_digest = Some(sha512.to_string());
             }
         }
         if resolved_digest.is_none() && !parsed.files.is_empty() {
@@ -468,7 +476,10 @@ fn resolve_expected_artifact(
         }
     }
 
-    if let Some(expected) = expected_sha512.map(str::trim).filter(|value| !value.is_empty()) {
+    if let Some(expected) = expected_sha512
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+    {
         if !is_valid_sha512_base64(expected) {
             return fail_verify(
                 ArtifactVerifyFailureKind::DigestInvalid,
@@ -501,7 +512,10 @@ fn resolve_expected_artifact(
     if digest_bytes.len() != SHA512_BYTE_LENGTH {
         return fail_verify(
             ArtifactVerifyFailureKind::DigestInvalid,
-            format!("expected SHA-512 digest decodes to {} bytes", digest_bytes.len()),
+            format!(
+                "expected SHA-512 digest decodes to {} bytes",
+                digest_bytes.len()
+            ),
         );
     }
     if let Some(extension) = extension.as_deref() {
@@ -545,8 +559,7 @@ fn check_cache_containment(
             "downloaded file path has no parent directory",
         );
     };
-    let real_root =
-        std::fs::canonicalize(&root_path).map_err(map_io_failure)?;
+    let real_root = std::fs::canonicalize(&root_path).map_err(map_io_failure)?;
     let real_parent = std::fs::canonicalize(parent).map_err(map_io_failure)?;
     let real_file = real_parent.join(file_name);
     if real_file == real_root || !real_file.starts_with(&real_root) {
@@ -668,7 +681,9 @@ fn verify_downloaded_artifact_impl(input: &DownloadVerifyInput<'_>) -> UpdaterVe
         return verification_failure(
             response,
             ArtifactVerifyFailureKind::SizeMismatch,
-            format!("downloaded artifact is {initial_size} bytes but manifest expects {expected_size}"),
+            format!(
+                "downloaded artifact is {initial_size} bytes but manifest expects {expected_size}"
+            ),
         );
     }
 
@@ -1086,29 +1101,92 @@ pub fn handle_updater_verify_request(request: UpdaterVerifyRequest) -> UpdaterVe
     }
 }
 
+enum BoundedRequestLine {
+    Eof,
+    Line(Vec<u8>),
+    TooLong,
+}
+
+fn read_bounded_request_line<R: BufRead>(
+    reader: &mut R,
+    limit: usize,
+) -> io::Result<BoundedRequestLine> {
+    let mut bytes = Vec::new();
+    let mut total = 0usize;
+    let mut exceeded = false;
+    loop {
+        let available = reader.fill_buf()?;
+        if available.is_empty() {
+            return Ok(if total == 0 {
+                BoundedRequestLine::Eof
+            } else if exceeded {
+                BoundedRequestLine::TooLong
+            } else {
+                BoundedRequestLine::Line(bytes)
+            });
+        }
+        let (chunk_len, reached_newline) = match available.iter().position(|byte| *byte == b'\n') {
+            Some(index) => (index + 1, true),
+            None => (available.len(), false),
+        };
+        total = total.saturating_add(chunk_len);
+        if total > limit {
+            exceeded = true;
+            bytes.clear();
+        } else if !exceeded {
+            bytes.extend_from_slice(&available[..chunk_len]);
+        }
+        reader.consume(chunk_len);
+        if reached_newline {
+            return Ok(if exceeded {
+                BoundedRequestLine::TooLong
+            } else {
+                BoundedRequestLine::Line(bytes)
+            });
+        }
+    }
+}
+
+fn invalid_request_response(error: String) -> UpdaterVerifyResponse {
+    UpdaterVerifyResponse {
+        ok: false,
+        error: Some(format!("Invalid updater verify request: {error}")),
+        ..Default::default()
+    }
+}
+
 pub fn serve_updater_verify<R: BufRead, W: Write>(
     mut reader: R,
     mut writer: W,
 ) -> std::io::Result<()> {
-    let mut line = String::new();
     loop {
-        line.clear();
-        let n = reader.read_line(&mut line)?;
-        if n == 0 {
-            break;
-        }
-        let trimmed = line.trim();
-        if trimmed.is_empty() {
-            continue;
-        }
-        let response = match serde_json::from_str::<UpdaterVerifyRequest>(trimmed) {
-            Ok(request) => handle_updater_verify_request(request),
-            Err(error) => UpdaterVerifyResponse {
-                ok: false,
-                error: Some(format!("Invalid updater verify request: {error}")),
-                ..Default::default()
-            },
-        };
+        let response =
+            match read_bounded_request_line(&mut reader, MAX_UPDATER_VERIFY_REQUEST_LINE_BYTES)? {
+                BoundedRequestLine::Eof => break,
+                BoundedRequestLine::TooLong => invalid_request_response(format!(
+                    "request line exceeds {MAX_UPDATER_VERIFY_REQUEST_LINE_BYTES} bytes"
+                )),
+                BoundedRequestLine::Line(bytes) => {
+                    let text = match std::str::from_utf8(&bytes) {
+                        Ok(text) => text,
+                        Err(error) => {
+                            let response = invalid_request_response(error.to_string());
+                            serde_json::to_writer(&mut writer, &response)?;
+                            writer.write_all(b"\n")?;
+                            writer.flush()?;
+                            continue;
+                        }
+                    };
+                    let trimmed = text.trim();
+                    if trimmed.is_empty() {
+                        continue;
+                    }
+                    match serde_json::from_str::<UpdaterVerifyRequest>(trimmed) {
+                        Ok(request) => handle_updater_verify_request(request),
+                        Err(error) => invalid_request_response(error.to_string()),
+                    }
+                }
+            };
         serde_json::to_writer(&mut writer, &response)?;
         writer.write_all(b"\n")?;
         writer.flush()?;
@@ -1185,10 +1263,7 @@ mod tests {
             "expectedSha512": digest,
         }))
         .expect("request");
-        assert_eq!(
-            handle_updater_verify_request(explicit).verified,
-            Some(true)
-        );
+        assert_eq!(handle_updater_verify_request(explicit).verified, Some(true));
 
         let manifest = format!(
             "version: 1.4.273\nfiles:\n  - url: Tavro%20Setup%201.4.273.deb\n    sha512: {digest}\n"
@@ -1229,7 +1304,10 @@ mod tests {
         }))
         .expect("request");
         let response = handle_updater_verify_request(request);
-        assert_eq!(response.failure_kind, Some(ArtifactVerifyFailureKind::Missing));
+        assert_eq!(
+            response.failure_kind,
+            Some(ArtifactVerifyFailureKind::Missing)
+        );
     }
 
     #[test]
@@ -1388,7 +1466,8 @@ mod tests {
             InstallRecoveryAction::MoveAppToApplications
         );
         input.app_translocated = false;
-        input.install_path = "/Volumes/A/AppTranslocation/123/Tavro.app/Contents/MacOS/Tavro".to_string();
+        input.install_path =
+            "/Volumes/A/AppTranslocation/123/Tavro.app/Contents/MacOS/Tavro".to_string();
         assert_eq!(
             evaluate_install_preflight(&input).reason,
             InstallPreflightReason::AppTranslocated
@@ -1468,10 +1547,7 @@ mod tests {
         input.artifact_failure_kind = Some("digest-mismatch".to_string());
         let corrupt = evaluate_install_preflight(&input);
         assert_eq!(corrupt.reason, InstallPreflightReason::ArtifactNotVerified);
-        assert_eq!(
-            corrupt.recovery_action,
-            InstallRecoveryAction::Redownload
-        );
+        assert_eq!(corrupt.recovery_action, InstallRecoveryAction::Redownload);
 
         input.artifact_failure_kind = Some("symlink-escape".to_string());
         let escaped = evaluate_install_preflight(&input);
@@ -1552,8 +1628,27 @@ mod tests {
         let input = b"{bad json}\n";
         serve_updater_verify(input.as_slice(), &mut output).expect("serve");
         let line = String::from_utf8(output).expect("utf8");
-        let response: serde_json::Value =
-            serde_json::from_str(line.trim()).expect("response json");
+        let response: serde_json::Value = serde_json::from_str(line.trim()).expect("response json");
         assert_eq!(response["ok"], serde_json::json!(false));
+
+        let mut oversized = vec![b'x'; MAX_UPDATER_VERIFY_REQUEST_LINE_BYTES + 16];
+        oversized.push(b'\n');
+        oversized.extend_from_slice(b"{bad json}\n");
+        let mut output = Vec::new();
+        serve_updater_verify(oversized.as_slice(), &mut output).expect("serve bounded");
+        let lines: Vec<serde_json::Value> = String::from_utf8(output)
+            .expect("utf8")
+            .lines()
+            .map(|line| serde_json::from_str(line).expect("response json"))
+            .collect();
+        assert_eq!(lines.len(), 2);
+        assert_eq!(lines[0]["ok"], serde_json::json!(false));
+        assert!(
+            lines[0]["error"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("exceeds")
+        );
+        assert_eq!(lines[1]["ok"], serde_json::json!(false));
     }
 }

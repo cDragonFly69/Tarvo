@@ -45,7 +45,8 @@ export function resolveUpdaterVerifyRustExecutable(executable?: string): string 
 
 export function invokeUpdaterVerifySync(
   payload: Record<string, unknown>,
-  executable?: string
+  executable?: string,
+  timeoutMs: number = UPDATER_VERIFY_BRIDGE_TIMEOUT_MS
 ): UpdaterVerifyResponse {
   const binaryPath = resolveUpdaterVerifyRustExecutable(executable)
   if (!existsSync(binaryPath)) {
@@ -58,7 +59,7 @@ export function invokeUpdaterVerifySync(
       program: binaryPath,
       args: ['desktop-updater-verify'],
       input: `${JSON.stringify(payload)}\n`,
-      timeoutMs: UPDATER_VERIFY_BRIDGE_TIMEOUT_MS,
+      timeoutMs,
       maxOutputBytes: UPDATER_VERIFY_BRIDGE_MAX_OUTPUT_BYTES
     })
   } catch (error) {

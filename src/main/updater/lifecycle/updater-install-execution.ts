@@ -74,6 +74,9 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
       })
       return
     }
+    if (!canProceed()) {
+      return
+    }
     if (process.platform !== 'darwin') {
       const preflightFailure = evaluateNonMacInstallPreflight(pendingVersion)
       if (preflightFailure) {
@@ -81,9 +84,6 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
         this.sendInstallFailureStatus(preflightFailure)
         return
       }
-    }
-    if (!canProceed()) {
-      return
     }
     this.finishActiveUpdateCheckAttempt()
     this.clearBackgroundCheckLaunchPending()

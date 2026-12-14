@@ -141,12 +141,12 @@ export function captureLinuxPackageArtifact(event: unknown): LinuxPackageArtifac
 
 function getUpdaterCacheRoot(): string {
   // Match electron-updater’s XDG_CACHE_HOME handling, including relative paths.
-  return process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache')
+  return path.resolve(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'))
 }
 
 /** Anchor paths under the real cache root to exclude other users’ swap locations; same-user writes remain possible. */
 export async function isInUpdaterPendingCache(filePath: string): Promise<boolean> {
-  return rustIsInUpdaterPendingCache(getUpdaterCacheRoot(), filePath)
+  return rustIsInUpdaterPendingCache(getUpdaterCacheRoot(), path.resolve(filePath))
 }
 
 async function validateArtifact(artifact: LinuxPackageArtifact): Promise<ValidationResult> {

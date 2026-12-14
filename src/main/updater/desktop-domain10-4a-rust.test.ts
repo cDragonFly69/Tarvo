@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { runProcessSync } from '@tavro/process-host'
 import { afterAll, describe, expect, it } from 'vitest'
 import {
+  invokeUpdaterVerifySync,
   resolveUpdaterVerifyRustExecutable,
   rustEvaluateInstallPreflight,
   rustIsInUpdaterPendingCache,
@@ -18,7 +19,12 @@ import {
   verifyDownloadedUpdateArtifact,
   verifyDownloadedUpdateEvent
 } from './lifecycle/updater-download-verify'
-import { evaluateHostInstallPreflight } from './lifecycle/updater-install-preflight'
+import {
+  describeInstallPreflightBlock,
+  evaluateHostInstallPreflight,
+  evaluateNonMacInstallPreflight,
+  resolveHostInstallTargetPath
+} from './lifecycle/updater-install-preflight'
 
 const MISSING_BINARY = '/nonexistent/tavro-rust-domain10-4a-missing-binary'
 const tempDirs: string[] = []
@@ -510,4 +516,218 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
       )
     }
   })
+
+  it('closes download verification into the install preflight ledger and reports explicit failures', () => {
+    const root = tempDir()
+    const payload = Buffer.from('tavro-closed-loop-payload')
+    const digest = sha512Base64(payload)
+    const filePath = join(root, 'Tavro-1.4.273.AppImage')
+    writeFileSync(filePath, payload)
+    clearDownloadedArtifactVerifications()
+
+    expect(
+      verifyDownloadedUpdateEvent({
+        version: '1.4.273',
+        downloadedFile: filePath,
+        files: [{ url: 'Tavro-1.4.273.AppImage', sha512: digest, size: payload.length }],
+        sha512: digest
+      })
+    ).toEqual({ ok: true })
+    expect(
+      evaluateHostInstallPreflight({
+        platform: 'darwin',
+        installPath: '/Applications/Tavro.app/Contents/MacOS/Tavro',
+        version: '1.4.273',
+        pathWritable: true,
+        readOnlyVolume: false
+      })
+    ).toMatchObject({ decision: 'proceed', allowed: true })
+
+    const tampered = Buffer.from(payload)
+    tampered[0] ^= 0xff
+    writeFileSync(filePath, tampered)
+    const failed = verifyDownloadedUpdateEvent({
+      version: '1.4.273',
+      downloadedFile: filePath,
+      files: [{ url: 'Tavro-1.4.273.AppImage', sha512: digest, size: payload.length }]
+    })
+    expect(failed.ok).toBe(false)
+    if (!failed.ok) {
+      expect(failed.reason).toBe('digest-mismatch')
+      expect(failed.status).toMatchObject({
+        state: 'error',
+        failurePhase: 'download',
+        version: '1.4.273',
+        retryable: true
+      })
+      expect(failed.status.state === 'error' ? failed.status.message : '').toContain(
+        'digest-mismatch'
+      )
+    }
+    const blocked = evaluateHostInstallPreflight({
+      platform: 'darwin',
+      installPath: '/Applications/Tavro.app/Contents/MacOS/Tavro',
+      version: '1.4.273',
+      pathWritable: true,
+      readOnlyVolume: false
+    })
+    expect(blocked).toMatchObject({
+      decision: 'block',
+      reason: 'artifact-not-verified',
+      recoveryAction: 'redownload',
+      allowed: false
+    })
+    expect(describeInstallPreflightBlock(blocked)).toContain('integrity verification')
+
+    const unavailable = verifyDownloadedUpdateEvent(
+      {
+        version: '1.4.274',
+        downloadedFile: filePath,
+        files: [{ url: 'Tavro-1.4.273.AppImage', sha512: digest }]
+      },
+      MISSING_BINARY
+    )
+    expect(unavailable.ok).toBe(false)
+    if (!unavailable.ok) {
+      expect(unavailable.reason).toBe('rust-unavailable')
+      expect(unavailable.status.state === 'error' ? unavailable.status.message : '').toContain(
+        'unavailable'
+      )
+    }
+    expect(
+      evaluateHostInstallPreflight({
+        platform: 'darwin',
+        installPath: '/Applications/Tavro.app/Contents/MacOS/Tavro',
+        version: '1.4.274',
+        pathWritable: true,
+        readOnlyVolume: false
+      })
+    ).toMatchObject({ decision: 'block', reason: 'artifact-not-verified' })
+  })
+
+  it('evaluates host install preflight through the Rust bridge and resolves Linux AppImage targets', () => {
+    clearDownloadedArtifactVerifications()
+    expect(
+      resolveHostInstallTargetPath(
+        'linux',
+        { APPIMAGE: '/home/user/Apps/Tavro.AppImage' },
+        '/tmp/.mount_tavro/tavro'
+      )
+    ).toBe('/home/user/Apps/Tavro.AppImage')
+    expect(resolveHostInstallTargetPath('linux', {}, '/tmp/.mount_tavro/tavro')).toBe(
+      '/tmp/.mount_tavro/tavro'
+    )
+    expect(
+      resolveHostInstallTargetPath(
+        'darwin',
+        { APPIMAGE: '/ignored' },
+        '/Applications/Tavro.app/Contents/MacOS/Tavro'
+      )
+    ).toBe('/Applications/Tavro.app/Contents/MacOS/Tavro')
+
+    expect(
+      evaluateHostInstallPreflight({
+        platform: 'darwin',
+        installPath:
+          '/private/var/folders/aa/T/AppTranslocation/UUID/d/Tavro.app/Contents/MacOS/Tavro',
+        version: '9.9.9',
+        pathWritable: true,
+        readOnlyVolume: false
+      })
+    ).toMatchObject({
+      decision: 'block',
+      reason: 'app-translocated',
+      recoveryAction: 'move-app-to-applications',
+      allowed: false
+    })
+    expect(
+      evaluateHostInstallPreflight({
+        platform: 'win32',
+        installPath: 'C:\\Program Files\\Tavro\\Tavro.exe',
+        version: '9.9.9',
+        pathWritable: true,
+        readOnlyVolume: false,
+        installDirectoryStatus: 'dedicated'
+      })
+    ).toMatchObject({ decision: 'proceed', allowed: true })
+    expect(() =>
+      evaluateHostInstallPreflight(
+        {
+          platform: 'darwin',
+          installPath: '/Applications/Tavro.app/Contents/MacOS/Tavro',
+          version: '9.9.9',
+          pathWritable: true,
+          readOnlyVolume: false
+        },
+        MISSING_BINARY
+      )
+    ).toThrow(UpdaterVerifyRustUnavailableError)
+
+    const unavailable = evaluateNonMacInstallPreflight('9.9.10', MISSING_BINARY)
+    expect(unavailable).toMatchObject({
+      state: 'error',
+      version: '9.9.10',
+      retryAction: 'install'
+    })
+    expect(unavailable?.state === 'error' ? unavailable.message : '').toContain('unavailable')
+  })
+
+  it.runIf(process.platform !== 'win32' && process.getuid?.() !== 0)(
+    'reads real directory permissions for install path preflight',
+    () => {
+      clearDownloadedArtifactVerifications()
+      const root = tempDir()
+      const installPath = join(root, 'Tavro')
+      expect(
+        evaluateHostInstallPreflight({
+          platform: 'darwin',
+          installPath,
+          version: '9.9.11'
+        })
+      ).toMatchObject({ decision: 'proceed', allowed: true })
+      try {
+        chmodSync(root, 0o555)
+        expect(
+          evaluateHostInstallPreflight({
+            platform: 'darwin',
+            installPath,
+            version: '9.9.11'
+          })
+        ).toMatchObject({
+          decision: 'block',
+          reason: 'install-path-not-writable',
+          recoveryAction: 'grant-permissions'
+        })
+      } finally {
+        chmodSync(root, 0o700)
+      }
+    }
+  )
+
+  it.runIf(process.platform !== 'win32')(
+    'rejects non-zero exit, invalid JSON, and timeouts explicitly',
+    () => {
+      const dir = tempDir()
+      const payload = {
+        op: 'is_in_updater_pending_cache',
+        cacheRoot: dir,
+        filePath: join(dir, 'artifact')
+      }
+      const writeExecutable = (name: string, content: string): string => {
+        const path = join(dir, name)
+        writeFileSync(path, content)
+        chmodSync(path, 0o755)
+        return path
+      }
+      const nonzero = writeExecutable('nonzero.sh', '#!/bin/sh\nexit 7\n')
+      expect(() => invokeUpdaterVerifySync(payload, nonzero)).toThrow(
+        UpdaterVerifyRustUnavailableError
+      )
+      expect(() => invokeUpdaterVerifySync(payload, nonzero)).toThrow(/exited with status 7/)
+      const invalid = writeExecutable('invalid.sh', '#!/bin/sh\nprintf "not-json\\n"\n')
+      expect(() => invokeUpdaterVerifySync(payload, invalid)).toThrow(/invalid JSON/)
+      const slow = writeExecutable('slow.sh', '#!/bin/sh\nexec sleep 5\n')
+      expect(() => invokeUpdaterVerifySync(payload, slow, 50)).toThrow(/timed out/)
+    }
+  )
 })
