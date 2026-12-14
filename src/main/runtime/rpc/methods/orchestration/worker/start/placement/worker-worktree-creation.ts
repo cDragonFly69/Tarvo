@@ -6,7 +6,8 @@ import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catal
 import { suggestCreatureNameForPaths } from '../../../../../../../../shared/worktree/naming/worktree-name-suggestion'
 import type { TavroRuntimeService } from '../../../../../../tavro-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
-import { resolveUnattendedSetupDecision } from '../../../../../../../workspace-hooks/effective-hook-config'
+import { getEffectiveSetupRunPolicy } from '../../../../../../../workspace-hooks/effective-hook-config'
+import { evaluateWorkspaceSetupPolicyViaRust } from '../../../../../../workspaces/rust-workspace-setup-policy-client'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 import type { WorkspaceKey } from '../../../../../../../../shared/workspace/identity/workspace-scope'
 import {
@@ -146,10 +147,14 @@ export async function createWorkerWorktree(args: {
   setupReceipt: WorkerSetupReceipt
 }> {
   const { runtime, db, dispatchId, requestedWorktree, target, params, effects } = args
-  const setupDecision = resolveUnattendedSetupDecision(
-    await runtime.showRepo(target.repoSelector),
-    params.setup
-  )
+  const repo = await runtime.showRepo(target.repoSelector)
+  const setupPolicy = await evaluateWorkspaceSetupPolicyViaRust({
+    isBotWorker: true,
+    ...(params.setup ? { requestedSetup: params.setup } : {}),
+    repoSetupRunPolicy: getEffectiveSetupRunPolicy(repo),
+    botWorkerAutoSetupEnabled: process.env.TAVRO_BOT_WORKER_AUTO_SETUP === '1'
+  })
+  const setupDecision = setupPolicy.setupDecision
   let terminalCreation: RuntimeTerminalCreate | undefined
   db.recordWorkerStage({ dispatchId, stage: 'worktree_creating', effects })
   const created = await runtime.createManagedWorktree({

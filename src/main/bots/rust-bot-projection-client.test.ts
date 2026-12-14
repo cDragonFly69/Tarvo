@@ -101,8 +101,8 @@ describe('RustBotProjectionClient (Domain 8.3)', () => {
       expect(phase.ignore).toBe(false)
       expect(phase.urgent).toBe(true)
       expect(phase.scopes).toEqual([
-        { botIds: ['b1'], kinds: ['status', 'workers'], urgent: true },
-        { kinds: ['groups'], groupIds: ['grp-1'], urgent: true }
+        { botIds: ['b1'], kinds: ['status', 'workers'], urgent: true, bypassReadInterval: true },
+        { kinds: ['groups'], groupIds: ['grp-1'], urgent: true, bypassReadInterval: true }
       ])
 
       // 3. Work row normalization & deduplication

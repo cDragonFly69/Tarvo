@@ -53,6 +53,8 @@ export type BotChangeScope = {
   receivedGroupIds?: readonly unknown[]
   /** Owner-facing Needs you change: flush quiet windows and bypass renderer read gaps immediately. */
   urgent?: true
+  /** Bypass renderer `minIntervalMs` throttling on high-priority updates (set by Rust `bot_projection`). */
+  bypassReadInterval?: true
 }
 
 export type BotItemChangeRef = { uid: string; ownerBotId: string; status?: string }
@@ -71,7 +73,12 @@ export function botItemsChangeScope(items: readonly BotItemChangeRef[]): BotChan
   if (botIds.length === 0) {
     return null
   }
-  return { botIds, kinds: ['items'], itemUids, ...(urgent ? { urgent: true as const } : {}) }
+  return {
+    botIds,
+    kinds: ['items'],
+    itemUids,
+    ...(urgent ? { urgent: true as const, bypassReadInterval: true as const } : {})
+  }
 }
 
 /** What a reader re-reads for: its bot (absent for a host-wide reader) and the kinds it shows. */
@@ -154,6 +161,7 @@ export type PendingBotChanges = {
   /** The rooms a `groups` change named; null once one named none (every room), absent before any. */
   groupIds?: Set<string> | null
   urgent?: true
+  bypassReadInterval?: true
 }
 
 export function pendingBotChanges(): PendingBotChanges {
@@ -166,6 +174,9 @@ export const BOT_CHANGE_ITEM_UIDS_MAX = 100
 export function addBotChange(pending: PendingBotChanges, scope: BotChangeScope): void {
   if (scope.urgent) {
     pending.urgent = true
+    pending.bypassReadInterval = true
+  } else if (scope.bypassReadInterval) {
+    pending.bypassReadInterval = true
   }
   const kinds: readonly (BotChangeKind | typeof ANY_KIND)[] =
     scope.kinds && scope.kinds.length > 0 ? scope.kinds : [ANY_KIND]
@@ -214,7 +225,8 @@ export function botChangeNotice(pending: PendingBotChanges): BotChangeScope {
   if (pending.kinds.has(ANY_KIND)) {
     return {
       ...(botIds ? { botIds } : {}),
-      ...(pending.urgent ? { urgent: true as const } : {})
+      ...(pending.urgent ? { urgent: true as const } : {}),
+      ...(pending.bypassReadInterval ? { bypassReadInterval: true as const } : {})
     }
   }
   const groupIds = pending.kinds.has('groups') && pending.groupIds ? [...pending.groupIds] : null
@@ -237,7 +249,8 @@ export function botChangeNotice(pending: PendingBotChanges): BotChangeScope {
     ...(named.length > 0 ? { itemUids: Object.fromEntries(named) } : {}),
     ...(pending.kinds.has('workers') ? { namesItems: true as const } : {}),
     ...(groupIds ? { groupIds } : {}),
-    ...(pending.urgent ? { urgent: true as const } : {})
+    ...(pending.urgent ? { urgent: true as const } : {}),
+    ...(pending.bypassReadInterval ? { bypassReadInterval: true as const } : {})
   }
 }
 
@@ -295,14 +308,17 @@ export function readBotChangeScope(event: unknown): BotChangeScope | undefined {
         ? event.receivedGroupIds
         : undefined
   const urgent = 'urgent' in event && event.urgent === true ? (true as const) : undefined
-  return botIds || kinds
+  const bypassReadInterval =
+    'bypassReadInterval' in event && event.bypassReadInterval === true ? (true as const) : undefined
+  return botIds || kinds || needsYou || urgent || bypassReadInterval
     ? {
         ...(botIds ? { botIds } : {}),
         ...(kinds ? { kinds } : {}),
         ...(kindBots ? { kindBots } : {}),
         ...(needsYou ? { needsYou } : {}),
         ...(receivedGroupIds ? { receivedGroupIds } : {}),
-        ...(urgent ? { urgent } : {})
+        ...(urgent ? { urgent } : {}),
+        ...(bypassReadInterval ? { bypassReadInterval } : {})
       }
     : undefined
 }

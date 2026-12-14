@@ -324,5 +324,12 @@ export function drillIntoBotDispatch(bot: Bot, worktreeId: string): void {
     subsessionWorktreeId: worktreeId
   })
   setBotDispatchesDrawerOpen(null)
-  useAppStore.getState().setActiveWorktree(worktreeId)
+  const store = useAppStore.getState()
+  store.setActiveWorktree(worktreeId)
+  // Always prioritize the Agent chat tab over any lingering Setup terminal tab in historical worker workspaces.
+  const unifiedTabs = store.unifiedTabsByWorktree?.[worktreeId] ?? []
+  const agentTab = unifiedTabs.find((tab) => tab.contentType === 'agent-session')
+  if (agentTab && typeof store.setActiveTab === 'function') {
+    store.setActiveTab(agentTab.id)
+  }
 }

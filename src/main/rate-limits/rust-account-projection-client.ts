@@ -2,7 +2,8 @@ import type { AntigravityAccountState } from '../../shared/agent-accounts/antigr
 import type {
   CcSwitchApp,
   CcSwitchNativeAccount,
-  CcSwitchProvider
+  CcSwitchProvider,
+  SessionEffectiveRouteResolution
 } from '../../shared/cc-switch/cc-switch-types'
 import {
   callRustQuotaCatalog,
@@ -246,12 +247,58 @@ export async function projectProviderGroupsViaRust(
   )
 }
 
+export type SessionEffectiveRouteInput = {
+  agent: string
+  route?: {
+    app: string
+    providerId: string
+    model: string
+    effort?: string
+  } | null
+  sessionOptions?: {
+    model?: string | null
+    effort?: string | null
+  } | null
+  snapshotModelId?: string | null
+  fallbackModelId?: string | null
+  providers: {
+    id: string
+    name: string
+    current: boolean
+    authentication?: string | null
+    subscription?: boolean | null
+    defaultModel?: string | null
+  }[]
+  nativeAccount?: {
+    kind: string
+    email?: string | null
+    displayName?: string | null
+    accountId?: string | null
+  } | null
+  antigravityActiveAccount?: {
+    id: string
+    email?: string | null
+    subject?: string | null
+  } | null
+}
+
 export async function projectAntigravityAccountStateViaRust(
   input: AntigravityAccountStateInput,
   options?: RustQuotaCatalogClientOptions
 ): Promise<AntigravityAccountState> {
   return callRustQuotaCatalog<AntigravityAccountState>(
     'projectAntigravityAccountState',
+    { input },
+    options
+  )
+}
+
+export async function resolveSessionEffectiveRouteViaRust(
+  input: SessionEffectiveRouteInput,
+  options?: RustQuotaCatalogClientOptions
+): Promise<SessionEffectiveRouteResolution> {
+  return callRustQuotaCatalog<SessionEffectiveRouteResolution>(
+    'resolveSessionEffectiveRoute',
     { input },
     options
   )

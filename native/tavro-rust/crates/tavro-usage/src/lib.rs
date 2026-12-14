@@ -36,6 +36,7 @@ mod provider_record;
 mod quota_aggregation;
 mod quota_response;
 mod raw_record_input;
+mod session_effective_route;
 mod stream_terminal;
 mod usage_timestamp;
 
@@ -127,6 +128,11 @@ pub use quota_response::{
     parse_muse_usage_stdout, parse_opencode_go_billing_status, parse_opencode_go_usage_payload,
 };
 pub use raw_record_input::aggregate_raw_records;
+pub use session_effective_route::{
+    EffectiveAntigravityAccount, EffectiveNativeAccount, EffectiveProviderSummary,
+    EffectiveRouteCandidate, EffectiveSessionOptions, SessionEffectiveRouteInput,
+    SessionEffectiveRouteResolution, resolve_session_effective_route,
+};
 pub use stream_terminal::{
     MAX_EVENT_BYTES, MAX_HTML_SNIFF_BYTES, MAX_OPEN_BLOCKS, MAX_STREAM_BYTES, MAX_STREAM_CHUNKS,
     StreamFormat, StreamProtocol, StreamTerminalError, StreamTerminalInput, StreamTerminalMachine,

@@ -102,6 +102,8 @@ enum Command {
     RuntimeProcessHost,
     /// Serve Codex app-server startup handshake planning, frame classification, diagnostics, and probe over NDJSON stdio.
     RuntimeCodexStartup,
+    /// Serve workspace setup policy decisions and canonical POSIX shell resolution over NDJSON stdio.
+    RuntimeWorkspaceSetupPolicy,
     /// Serve tool permissions, plugin containment/policy, and hook normalization over NDJSON stdio.
     ToolsPolicyOps,
     /// Parse execution-host IDs and resolve worktree execution-host ownership over bounded JSON lines.
@@ -271,6 +273,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "runtime.admission",
                 "runtime.process-host",
                 "runtime.codex-startup",
+                "runtime.workspace-setup-policy",
                 "tools.policy-ops",
                 "tools.manifest-validation",
                 "tools.mcp-registry",
@@ -492,6 +495,11 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);
+        }
+        Command::RuntimeWorkspaceSetupPolicy => {
+            tavro_runtime::serve_runtime_workspace_setup_policy()
+                .map_err(io::Error::other)?;
+            return Ok(());
         }
         Command::RuntimeAdmission => {
             return Ok(tavro_runtime::serve_runtime_admission(

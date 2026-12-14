@@ -10,8 +10,9 @@ use tavro_usage::{
     ConfiguredDefault, DecodeResponseFrameInput, EncodeResponseFrameInput, ErrorSummaryInput,
     HttpUsageErrorInput, InactiveAccountScheduleInput, ModelCatalogListing, ModelOption,
     ProviderGroupInput, ProviderModelIdInput, ProviderRefreshInput, ProviderRequestParamsInput,
-    RateLimitWindow, StreamFormat, StreamProtocol, StreamTerminalInput, StreamTerminalMachine,
-    SubscriptionProvidersInput, ThrownUsageRequestErrorInput, classify_claude_oauth_usage_error,
+    RateLimitWindow, SessionEffectiveRouteInput, StreamFormat, StreamProtocol, StreamTerminalInput,
+    StreamTerminalMachine, SubscriptionProvidersInput, ThrownUsageRequestErrorInput,
+    classify_claude_oauth_usage_error,
     classify_codex_rpc_failure_kind, classify_codex_rate_limit_windows, classify_http_usage_error,
     classify_thrown_usage_request_error, configured_catalog_choice, decode_provider_response_frame,
     encode_provider_response_frame, evaluate_codex_identity_match,
@@ -27,7 +28,7 @@ use tavro_usage::{
     parse_minimax_usage_payload, parse_muse_usage_stdout, parse_opencode_go_billing_status,
     parse_opencode_go_usage_payload, plan_active_window_refresh, project_antigravity_account_state,
     project_cc_switch_native_account, project_provider_groups, project_subscription_providers,
-    redact_minimax_secret, sanitize_error_summary,
+    redact_minimax_secret, resolve_session_effective_route, sanitize_error_summary,
 };
 
 const MAX_REQUEST_LINE_BYTES: usize = 8 * 1024 * 1024;
@@ -230,6 +231,9 @@ enum QuotaCatalogOp {
     },
     SanitizeErrorSummary {
         input: ErrorSummaryInput,
+    },
+    ResolveSessionEffectiveRoute {
+        input: SessionEffectiveRouteInput,
     },
 }
 
@@ -539,6 +543,10 @@ fn handle_op(op: QuotaCatalogOp, stream_sessions: &mut StreamSessionStore) -> Re
         QuotaCatalogOp::SanitizeErrorSummary { input } => {
             serde_json::to_value(sanitize_error_summary(&input)).map_err(|e| e.to_string())
         }
+        QuotaCatalogOp::ResolveSessionEffectiveRoute { input } => {
+            serde_json::to_value(resolve_session_effective_route(&input))
+                .map_err(|e| e.to_string())
+        }
     }
 }
 
@@ -556,6 +564,7 @@ fn is_account_projection_op(op_name: &str) -> bool {
             | "projectAntigravityAccountState"
             | "normalizeProviderModelId"
             | "normalizeProviderRequestParams"
+            | "resolveSessionEffectiveRoute"
     )
 }
 

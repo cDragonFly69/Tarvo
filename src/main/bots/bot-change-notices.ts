@@ -39,13 +39,16 @@ export type BotChangeNoticeDeps = {
 }
 
 function isUrgentNoticeScope(scope: BotChangeScope): boolean {
-  return scope.urgent === true || Boolean(scope.kinds?.includes('access'))
+  return (
+    scope.urgent === true ||
+    scope.bypassReadInterval === true ||
+    Boolean(scope.kinds?.includes('access')) ||
+    Boolean(scope.needsYou && Object.values(scope.needsYou.counts).some((count) => count > 0))
+  )
 }
 
 export class BotChangeNotices {
   private timer: ReturnType<typeof setTimeout> | null = null
-  /** True while `timer` is holding the post-emit quiet window instead of a next-tick flush. */
-  private inQuietWindow = false
   /** The changes no notice has covered yet, each kind with its own bots. */
   private pending: PendingBotChanges | null = null
   /** Raw scopes buffered for Rust batch reduction in production hosts. */
@@ -71,10 +74,13 @@ export class BotChangeNotices {
       this.pending ??= pendingBotChanges()
       addBotChange(this.pending, scope)
     }
-    if (isUrgentNoticeScope(scope) && this.timer && this.inQuietWindow) {
-      clearTimeout(this.timer)
-      this.timer = null
-      this.inQuietWindow = false
+    if (isUrgentNoticeScope(scope)) {
+      if (this.timer) {
+        clearTimeout(this.timer)
+        this.timer = null
+      }
+      this.flushPending()
+      return
     }
     if (!this.timer) {
       // The next tick, so one call's several writes go out as one notice.
@@ -82,26 +88,28 @@ export class BotChangeNotices {
     }
   }
 
-  private wait(ms: number): void {
-    this.inQuietWindow = ms > 0
-    this.timer = setTimeout(() => {
-      this.timer = null
-      this.inQuietWindow = false
-      if (this.shouldUseRust()) {
-        if (this.pendingScopes.length > 0) {
-          const batch = this.pendingScopes
-          this.pendingScopes = []
-          this.sendReducedViaRust(batch)
-          this.wait(this.deps.delayMs ?? BOT_CHANGE_NOTICE_DELAY_MS)
-        }
-        return
-      }
-      const pending = this.pending
-      if (pending) {
-        this.pending = null
-        this.send(botChangeNotice(pending))
+  private flushPending(): void {
+    if (this.shouldUseRust()) {
+      if (this.pendingScopes.length > 0) {
+        const batch = this.pendingScopes
+        this.pendingScopes = []
+        this.sendReducedViaRust(batch)
         this.wait(this.deps.delayMs ?? BOT_CHANGE_NOTICE_DELAY_MS)
       }
+      return
+    }
+    const pending = this.pending
+    if (pending) {
+      this.pending = null
+      this.send(botChangeNotice(pending))
+      this.wait(this.deps.delayMs ?? BOT_CHANGE_NOTICE_DELAY_MS)
+    }
+  }
+
+  private wait(ms: number): void {
+    this.timer = setTimeout(() => {
+      this.timer = null
+      this.flushPending()
     }, ms)
     this.timer.unref?.()
   }
@@ -111,11 +119,16 @@ export class BotChangeNotices {
     const reducedPromise = reduce(batch)
     const sending: Promise<void> = (this.sending ?? Promise.resolve())
       .then(() => reducedPromise)
-      .then(async ({ notice }) => {
+      .then(async ({ notice, bypassReadInterval }) => {
         const count = this.deps.needsYouCounts
         const needsYou =
           count && notice.kinds?.includes('items') ? await count().catch(() => null) : null
-        this.deps.emit(needsYou ? { ...notice, needsYou } : notice)
+        const enriched: BotChangeScope = {
+          ...notice,
+          ...(bypassReadInterval ? { bypassReadInterval: true as const } : {}),
+          ...(needsYou ? { needsYou } : {})
+        }
+        this.deps.emit(enriched)
       })
       .catch((error: unknown) => {
         if (this.deps.onError) {
@@ -164,7 +177,6 @@ export class BotChangeNotices {
       clearTimeout(this.timer)
       this.timer = null
     }
-    this.inQuietWindow = false
     this.pending = null
     this.pendingScopes = []
   }
@@ -274,10 +286,12 @@ export function followAgentPhasesForBots(
   return transitions.subscribe((change) => {
     if (change.kind !== 'observed' && facts.hasBots()) {
       const urgent =
-        (change.kind === 'moved' && change.to === 'needs-you') ||
-        (change.kind === 'seeded' && change.phase === 'needs-you')
+        (change.kind === 'moved' &&
+          (change.to === 'needs-you' || change.to === 'permission-required')) ||
+        (change.kind === 'seeded' &&
+          (change.phase === 'needs-you' || change.phase === 'permission-required'))
       for (const scope of botPhaseChangeScopes(change, facts)) {
-        notices.changed(urgent ? { ...scope, urgent: true } : scope)
+        notices.changed(urgent ? { ...scope, urgent: true, bypassReadInterval: true } : scope)
       }
     }
   })

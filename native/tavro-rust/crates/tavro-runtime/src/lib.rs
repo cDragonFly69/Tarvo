@@ -20,6 +20,7 @@ pub mod protocol;
 pub mod pty_scrollback;
 pub mod pty_scrollback_protocol;
 pub mod spawn_admission;
+pub mod workspace_setup_policy;
 
 pub use codex_startup::{
     CODEX_OFFICIAL_CLIENT_NAME, CODEX_OFFICIAL_CLIENT_TITLE, CODEX_OFFICIAL_CLIENT_VERSION,
@@ -34,6 +35,14 @@ pub use codex_startup::{
 pub use codex_startup_protocol::{
     CodexStartupRequest, CodexStartupResponse, handle_codex_startup_request,
     serve_runtime_codex_startup,
+};
+pub use workspace_setup_policy::{
+    DEFAULT_POSIX_BASH_PATH, DEFAULT_POSIX_SH_PATH, PosixSetupCommandInput,
+    PosixSetupCommandResult, PosixSetupShellInput, PosixSetupShellResolution,
+    WorkspaceSetupPolicyDecision, WorkspaceSetupPolicyInput, WorkspaceSetupPolicyRequest,
+    WorkspaceSetupPolicyResponse, build_posix_setup_command, evaluate_workspace_setup_policy,
+    handle_workspace_setup_policy_request, resolve_posix_setup_shell,
+    serve_runtime_workspace_setup_policy,
 };
 pub use controlled_process::{
     ControlledProcessRequest, ControlledProcessResult, ControlledProcessState, run_controlled_process,

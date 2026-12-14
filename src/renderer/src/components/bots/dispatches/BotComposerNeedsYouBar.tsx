@@ -9,6 +9,8 @@ import { botActivityRowTitle } from '../bot-activity-row-title'
 import { openBotSession } from '../bot-session-open'
 import { botWorkerRowOpener } from '../bot-worker-open'
 import { botTarget } from '@/lib/bot-hosts'
+import { useBotItems } from '../items/use-bot-items'
+import { openBotItem } from '../items/bot-item-open'
 import { drillIntoBotDispatch, useBotDispatches } from './bot-dispatches-model'
 
 function openBotActivityPanel(): void {
@@ -26,9 +28,16 @@ export function BotComposerNeedsYouBar({ bot }: { bot: Bot }): React.JSX.Element
   const t = useTranslate()
   const now = useBotNow(bot)
   const dispatches = useBotDispatches(bot)
+  const itemsRead = useBotItems(bot)
 
   const workerNeeds = dispatches.needsYou
-  const totalNeeds = now.needs.length + workerNeeds.length
+  const linkedItemUids = new Set(
+    workerNeeds.map((entry) => entry.itemUid).filter((uid): uid is string => Boolean(uid))
+  )
+  const itemNeeds = (itemsRead.read?.items ?? []).filter(
+    (item) => item.status === 'needs_you' && !linkedItemUids.has(item.uid)
+  )
+  const totalNeeds = now.needs.length + workerNeeds.length + itemNeeds.length
 
   if (totalNeeds === 0) {
     return null
@@ -89,86 +98,114 @@ export function BotComposerNeedsYouBar({ bot }: { bot: Bot }): React.JSX.Element
             </div>
           ))}
 
-          {now.needs.slice(0, Math.max(0, 3 - workerNeeds.length)).map((need) => {
-            if (need.kind === 'session') {
-              const title = botActivityRowTitle(need.row)
-              const opener =
-                need.row.kind === 'worker'
-                  ? botWorkerRowOpener(need.row, botTarget(bot))
-                  : () => {
-                      if (need.row.kind !== 'worker' && need.row.sessionId) {
-                        void openBotSession(bot, need.row.sessionId)
-                      } else {
-                        void openBotHomeTab(bot)
-                      }
-                    }
-              return (
-                <div
-                  key={need.key}
-                  data-bot-needs-you-item={need.key}
-                  className="flex items-center gap-2 rounded-lg bg-background/75 px-2.5 py-1.5 ring-1 ring-amber-500/20"
-                >
-                  <div className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-foreground">{title}</span>
-                    <span className="block truncate text-[11px] text-muted-foreground">
-                      {t('bots.needs.waiting', '等待你的回复或审批')}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => opener?.()}
-                    className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-amber-500/15 px-2 py-1 text-[11.5px] font-medium text-amber-800 transition-colors hover:bg-amber-500/25 dark:text-amber-200"
-                  >
-                    <span>{t('bots.needsYou.respondNow', '立即处理')}</span>
-                    <ChevronRight className="size-3" aria-hidden="true" />
-                  </button>
-                </div>
-              )
-            }
-            if (need.kind === 'side-chat') {
-              return (
-                <div
-                  key={need.key}
-                  data-bot-needs-you-item={need.key}
-                  className="flex items-center gap-2 rounded-lg bg-background/75 px-2.5 py-1.5 ring-1 ring-amber-500/20"
-                >
-                  <div className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-foreground">{need.title}</span>
-                    <span className="block truncate text-[11px] text-muted-foreground">
-                      {t('bots.needs.waiting', '等待你的回复或审批')}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void openBotSession(bot, need.sessionId)}
-                    className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-amber-500/15 px-2 py-1 text-[11.5px] font-medium text-amber-800 transition-colors hover:bg-amber-500/25 dark:text-amber-200"
-                  >
-                    <span>{t('bots.needsYou.respondNow', '立即处理')}</span>
-                    <ChevronRight className="size-3" aria-hidden="true" />
-                  </button>
-                </div>
-              )
-            }
-            return (
-              <div
-                key={need.key}
-                data-bot-needs-you-item={need.key}
-                className="flex items-center gap-2 rounded-lg bg-background/75 px-2.5 py-1.5 ring-1 ring-amber-500/20"
-              >
-                <span className="min-w-0 flex-1 truncate font-medium text-foreground">
-                  {t('bots.needs.waiting', '有待你确认的请求')}
+          {itemNeeds.slice(0, Math.max(0, 3 - workerNeeds.length)).map((item) => (
+            <div
+              key={item.uid}
+              data-bot-needs-you-item={item.uid}
+              className="flex items-center gap-2 rounded-lg bg-background/75 px-2.5 py-1.5 ring-1 ring-amber-500/20"
+            >
+              <div className="min-w-0 flex-1">
+                <span className="block truncate font-medium text-foreground">{item.title}</span>
+                <span className="block truncate text-[11px] text-muted-foreground">
+                  {t('bots.needs.waiting', '等待你的回复或审批')}
                 </span>
-                <button
-                  type="button"
-                  onClick={openBotActivityPanel}
-                  className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-amber-500/15 px-2 py-1 text-[11.5px] font-medium text-amber-800 transition-colors hover:bg-amber-500/25 dark:text-amber-200"
-                >
-                  <span>{t('bots.needsYou.open', '查看')}</span>
-                  <ChevronRight className="size-3" aria-hidden="true" />
-                </button>
               </div>
-            )
-          })}
+              <button
+                type="button"
+                data-bot-needs-you-action={item.uid}
+                onClick={() => openBotItem(bot, item.uid)}
+                className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-amber-500/15 px-2 py-1 text-[11.5px] font-medium text-amber-800 transition-colors hover:bg-amber-500/25 dark:text-amber-200"
+              >
+                <span>{t('bots.needsYou.respondNow', '立即处理')}</span>
+                <ChevronRight className="size-3" aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+
+          {now.needs
+            .slice(0, Math.max(0, 3 - workerNeeds.length - itemNeeds.length))
+            .map((need) => {
+              if (need.kind === 'session') {
+                const title = botActivityRowTitle(need.row)
+                const opener =
+                  need.row.kind === 'worker'
+                    ? botWorkerRowOpener(need.row, botTarget(bot))
+                    : () => {
+                        if (need.row.kind !== 'worker' && need.row.sessionId) {
+                          void openBotSession(bot, need.row.sessionId)
+                        } else {
+                          void openBotHomeTab(bot)
+                        }
+                      }
+                return (
+                  <div
+                    key={need.key}
+                    data-bot-needs-you-item={need.key}
+                    className="flex items-center gap-2 rounded-lg bg-background/75 px-2.5 py-1.5 ring-1 ring-amber-500/20"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <span className="block truncate font-medium text-foreground">{title}</span>
+                      <span className="block truncate text-[11px] text-muted-foreground">
+                        {t('bots.needs.waiting', '等待你的回复或审批')}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => opener?.()}
+                      className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-amber-500/15 px-2 py-1 text-[11.5px] font-medium text-amber-800 transition-colors hover:bg-amber-500/25 dark:text-amber-200"
+                    >
+                      <span>{t('bots.needsYou.respondNow', '立即处理')}</span>
+                      <ChevronRight className="size-3" aria-hidden="true" />
+                    </button>
+                  </div>
+                )
+              }
+              if (need.kind === 'side-chat') {
+                return (
+                  <div
+                    key={need.key}
+                    data-bot-needs-you-item={need.key}
+                    className="flex items-center gap-2 rounded-lg bg-background/75 px-2.5 py-1.5 ring-1 ring-amber-500/20"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <span className="block truncate font-medium text-foreground">
+                        {need.title}
+                      </span>
+                      <span className="block truncate text-[11px] text-muted-foreground">
+                        {t('bots.needs.waiting', '等待你的回复或审批')}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void openBotSession(bot, need.sessionId)}
+                      className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-amber-500/15 px-2 py-1 text-[11.5px] font-medium text-amber-800 transition-colors hover:bg-amber-500/25 dark:text-amber-200"
+                    >
+                      <span>{t('bots.needsYou.respondNow', '立即处理')}</span>
+                      <ChevronRight className="size-3" aria-hidden="true" />
+                    </button>
+                  </div>
+                )
+              }
+              return (
+                <div
+                  key={need.key}
+                  data-bot-needs-you-item={need.key}
+                  className="flex items-center gap-2 rounded-lg bg-background/75 px-2.5 py-1.5 ring-1 ring-amber-500/20"
+                >
+                  <span className="min-w-0 flex-1 truncate font-medium text-foreground">
+                    {t('bots.needs.waiting', '有待你确认的请求')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={openBotActivityPanel}
+                    className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-amber-500/15 px-2 py-1 text-[11.5px] font-medium text-amber-800 transition-colors hover:bg-amber-500/25 dark:text-amber-200"
+                  >
+                    <span>{t('bots.needsYou.open', '查看')}</span>
+                    <ChevronRight className="size-3" aria-hidden="true" />
+                  </button>
+                </div>
+              )
+            })}
         </div>
       </div>
     </div>

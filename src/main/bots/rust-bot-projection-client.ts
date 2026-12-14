@@ -9,6 +9,7 @@ export type RustReducedBotChangeNotice = {
   notice: BotChangeScope
   urgent: boolean
   flushImmediately: boolean
+  bypassReadInterval: boolean
 }
 
 export type RustAgentPhaseChangeInput = {
@@ -71,6 +72,7 @@ type BotProjectionResponse = {
   notice?: BotChangeScope
   urgent?: boolean
   flushImmediately?: boolean
+  bypassReadInterval?: boolean
   ignore?: boolean
   scopes?: BotChangeScope[]
   rows?: BotWorkRow[]
@@ -108,7 +110,8 @@ export function createRustBotProjectionClient(executable?: string) {
       return {
         notice: res.notice,
         urgent: Boolean(res.urgent),
-        flushImmediately: Boolean(res.flushImmediately)
+        flushImmediately: Boolean(res.flushImmediately),
+        bypassReadInterval: Boolean(res.bypassReadInterval)
       }
     },
 

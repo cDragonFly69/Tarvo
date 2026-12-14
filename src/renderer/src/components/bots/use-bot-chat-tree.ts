@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { BOT_WORK_KINDS } from '../../../../shared/bots/bot-change-scope'
+import { BOT_WORK_KINDS, type BotChangeScope } from '../../../../shared/bots/bot-change-scope'
 import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '@/store'
 import { botRefKey, callBotRpc, type BotRef } from '@/lib/bot-hosts'
@@ -100,7 +100,7 @@ function watchChangeNotices(bot: BotRef, key: string): ChangeNotices {
     })
   }
   notices.settle = settle
-  const onChanged = (): void => {
+  const onChanged = (_host: unknown, scope: BotChangeScope | undefined): void => {
     notices.latest += 1
     if (!notices.unread) {
       notices.unread = true
@@ -108,6 +108,9 @@ function watchChangeNotices(bot: BotRef, key: string): ChangeNotices {
     }
     // A hidden window reads once it shows again, as the chat read itself does.
     if (document.visibilityState === 'visible') {
+      if (scope?.urgent || scope?.bypassReadInterval) {
+        chatTreeRead.request(bot, null, true)
+      }
       settle()
     } else {
       notices.missed = true

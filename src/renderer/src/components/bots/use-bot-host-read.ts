@@ -130,7 +130,9 @@ export function useBotHostRead<T, S = T>(
     let missed = false
     const onChanged = (_host: unknown, scope: BotChangeScope | undefined): void => {
       if (document.visibilityState === 'visible') {
-        const immediate = Boolean(scope?.urgent || scope?.kinds?.includes('items'))
+        const immediate = Boolean(
+          scope?.urgent || scope?.bypassReadInterval || scope?.kinds?.includes('items')
+        )
         read.request(ref, read.partsOf(scope, ref), immediate)
       } else {
         missed = true

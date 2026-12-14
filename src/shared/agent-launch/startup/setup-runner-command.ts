@@ -25,9 +25,10 @@ export type SetupRunnerCommandResolution = {
 export function buildSetupRunnerCommand(
   runnerScriptPath: string,
   platform: SetupRunnerCommandPlatform,
-  shell?: SetupRunnerShell
+  shell?: SetupRunnerShell,
+  posixShellExecutable = '/bin/bash'
 ): string {
-  return resolveSetupRunnerCommand(runnerScriptPath, platform, shell).command
+  return resolveSetupRunnerCommand(runnerScriptPath, platform, shell, posixShellExecutable).command
 }
 
 export function getSetupRunnerCommandPlatformForPath(
@@ -46,7 +47,8 @@ export function getSetupRunnerCommandPlatformForPath(
 export function resolveSetupRunnerCommand(
   runnerScriptPath: string,
   platform: SetupRunnerCommandPlatform,
-  shell?: SetupRunnerShell
+  shell?: SetupRunnerShell,
+  posixShellExecutable = '/bin/bash'
 ): SetupRunnerCommandResolution {
   if (platform === 'windows') {
     if (isWslUncPath(runnerScriptPath)) {
@@ -96,8 +98,9 @@ export function resolveSetupRunnerCommand(
     }
   }
 
+  const shellBin = posixShellExecutable.startsWith('/') ? posixShellExecutable : '/bin/bash'
   return {
-    command: `bash ${quotePosixShellUnlessPlainNoAt(runnerScriptPath)}`,
+    command: `${shellBin} ${quotePosixShellUnlessPlainNoAt(runnerScriptPath)}`,
     runnerScriptPathForShell: runnerScriptPath,
     shell: 'posix'
   }

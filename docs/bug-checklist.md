@@ -64,6 +64,23 @@
 - **重构注意事项**：
   - 渲染“系统默认/客户端当前配置”占位项时，必须与具名订阅/官方账号做存在性互斥判断，避免同一账号重复出现两行。
 
+### BUG-016：Bot 调度会话进入时模型与供应商首帧仍显示占位，未由主进程权威解析并主动下发
+
+- **状态**：已修复（Rust `tavro-usage::session_effective_route` + `ccSwitch:selection` 联动）
+- **分类**：模型选择器 / 会话有效路由解析 / 首帧同步
+- **现象**：从 Bot 调度打开子 Agent 会话时，在未点开模型选择弹窗（`open = false`）的情况下，底部仍显示默认占位或「客户端当前配置」，直到点开弹窗触发多路目录拉取后才刷新为真实模型和供应商。
+- **根因**：
+  1. `ccSwitch:selection` 仅返回 `record.ccSwitch?.route`（Bot 调度使用订阅/默认账号时往往为 `null`），且仅对 `codex` 附加 `nativeAccount`，未输出权威的会话有效模型与供应商归属。
+  2. 渲染层 `NativeChatSessionOptionPopover` 与 `useNativeChatModelEffort` 在 `route` 为空或 `ccSwitch.providers` 尚未加载完成时直接回退到 `'Client configuration'`，未消费主进程权威路由。
+- **修复方案**：
+  - 在 Rust `native/tavro-rust/crates/tavro-usage/src/session_effective_route.rs` 实现纯逻辑 `resolve_session_effective_route`，并在 `tavro-cli` 的 `quota-and-catalog` 服务中暴露 `resolveSessionEffectiveRoute` 操作（含敏感字段拦截）。
+  - 新增 `src/main/cc-switch/cc-switch-effective-route.ts`，在 `ccSwitch:selection`（包括只读与运行中会话）统一调用 Rust 算出 `{ modelId, effort, providerId, providerLabel, accountId, source }` 挂入 `selection.effectiveRoute`。
+  - 在 `NativeChatSessionOptionPopover.tsx` 与 `use-native-chat-model-effort.ts` 优先消费 `selection.effectiveRoute`，确保 `open = false` 时首帧即展示真实模型与供应商。
+- **回归测试**：`native/tavro-rust/crates/tavro-usage/src/session_effective_route.rs`、`src/main/rate-limits/session-effective-route-rust.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/use-model-provider-sync.test.ts`
+- **重构注意事项**：
+  - 会话当前有效模型与提供商的归属判定必须保持单一事实源（Rust `tavro-usage::resolve_session_effective_route`），禁止仅在 Popover 打开时靠渲染层拼装。
+  - 运行中（`canChange === false`）的 Bot 子会话同样必须返回 `effectiveRoute`，避免任务执行期间底部状态栏回退为占位文案。
+
 ---
 
 ## 三、Bot 调度与通知延迟（Bots & Notification Latency）
@@ -78,6 +95,43 @@
 - **回归测试**：`src/main/bots/bot-change-notices.test.ts`、`src/renderer/src/components/bots/bot-host-read-store.settled.test.ts`
 - **重构注意事项**：
   - 后续重构事件总线或将通知调度迁入 Rust 时，**必须区分普通状态刷新与高优人工介入事件**（如 `needs_you`、权限审批、阻塞告警），高优事件一律走即时通道（fast-path），禁止进入批量防抖队列。
+
+### BUG-017：Bot `needs_you` 提示全链路存在静默窗口、preload 丢字段、1000ms 聊天树节流与确认条缺失
+
+- **状态**：已修复（Rust `tavro-tools::bot_projection` + 主进程/preload/渲染层全链路直通）
+- **分类**：事件通知 / 端到端低延迟 / `Needs you` 呈现
+- **现象**：Bot 调用 `tavro bot item set --status needs-you` 或触发人工确认后，前端提示仍存在明显延迟，部分情况下输入框上方确认条未展示纯 Item 类型的 `needs_you` 请求。
+- **根因**：
+  1. `BotChangeNotices.changed()` 对紧急通知仍经过 `setTimeout(0)`，且 `followAgentPhasesForBots` 遗漏了 `permission-required` 紧急判定。
+  2. `tavro-tools::bot_projection` 的 `ReducedBotChangeNotice` 未显式输出 `bypassReadInterval`，`is_urgent_scope` 也未覆盖非零 `needsYou` 计数。
+  3. `src/shared/bots/bot-change-scope.ts` 的 `readBotChangeScope` 在无 `botIds`/`kinds` 时直接返回 `undefined`，导致无作用域的紧急通知被 preload 静默丢弃。
+  4. `use-bot-chat-tree.ts` 收到变更通知后通过 `requestSettled` 触发读请求，仍受 `CHAT_TREE_MIN_READ_GAP_MS = 1000ms` 节流；`BotComposerNeedsYouBar.tsx` 未渲染 `useBotItems` 中独立的 `needs_you` 条目。
+- **修复方案**：
+  - 在 `tavro-tools::bot_projection` 新增 `bypassReadInterval` 字段并强化 `is_urgent_scope` 与 `reduce_bot_change_notices`，对 `needs_you`/`access`/`permission-required` 统一返回 `flushImmediately: true`、`bypassReadInterval: true`。
+  - 在 `BotChangeNotices` 对紧急通知改为同步立即 flush（0ms 等待）；在 `readBotChangeScope` 完整保留 `urgent`、`bypassReadInterval` 与 `needsYou`。
+  - 在 `use-bot-host-read.ts` 与 `use-bot-chat-tree.ts` 识别 `bypassReadInterval` 绕过 `minIntervalMs`；在 `BotComposerNeedsYouBar.tsx` 同步渲染未关联 worker 的 `needs_you` Bot items。
+- **回归测试**：`src/main/bots/bot-needs-you-latency-rust.test.ts`（实测真实二进制端到端 < 50ms）、`src/main/bots/bot-change-notices.test.ts`、`src/main/bots/rust-bot-projection-client.test.ts`、`src/renderer/src/components/bots/bot-host-read-store.settled.test.ts`
+- **重构注意事项**：
+  - `readBotChangeScope` 等 preload 边界解析器禁止以 `botIds || kinds` 作为唯一非空条件而丢弃 `urgent` / `bypassReadInterval` / `needsYou` 信号。
+  - 所有使用 `createBotHostRead`（带 `minIntervalMs`）的 Bot 视图订阅器在收到 `urgent` 或 `bypassReadInterval` 通知时必须以 `immediate = true` 绕过节流。
+
+### BUG-015：Bot 派发子会话展开时自动打开失败的「初始设置」终端并报 `bash: bash: command not found (127)`
+
+- **状态**：已修复（Rust `tavro-runtime::workspace_setup_policy` + `runtime-workspace-setup-policy`）
+- **分类**：Bot 工作区初始化 / POSIX Shell 路径解析 / 焦点抢占
+- **现象**：点击展开 Bot 派发的子会话工作区时，顶部自动创建并聚焦到「初始设置」终端标签，执行 `bash -lc 'bash .../tavro/setup-runner.sh; ...'` 报错 `bash: bash: command not found (exit 127)`，用户看到的是黑屏报错终端而非 Agent 对话。
+- **根因**：
+  1. `worker-worktree-creation.ts` 直接调用 `resolveUnattendedSetupDecision`，在未显式传 `--setup` 时默认对 Bot worker 执行仓库 setup 并创建「初始设置」终端，且 `provisionWorktreeTerminals` 未对其传 `activate: false`，导致抢占焦点。
+  2. `setup-completion-signal.ts`、`setup-runner-command.ts` 与 `setup-agent-sequencing.ts` 在 POSIX 环境下硬编码了裸命令 `bash` / `bash -lc`，当 GUI 进程或子 shell 的 `PATH` 缺失/被清空时直接触发 exit 127。
+  3. `drillIntoBotDispatch` 仅切换 `activeWorktree`，对历史工作区中残留的「初始设置」标签未主动将焦点切回 `agent-session` 对话标签页。
+- **修复方案**：
+  - 在 Rust `native/tavro-rust/crates/tavro-runtime/src/workspace_setup_policy.rs` 新增工作区初始化策略与 POSIX 壳路径解析模块，在 `tavro-cli` 暴露 `runtime-workspace-setup-policy` 子命令及 `runtime.workspace-setup-policy` capability：Bot worker 默认跳过 setup（可通过 `TAVRO_BOT_WORKER_AUTO_SETUP=1` 开启且永不抢占焦点）；POSIX shell 始终解析为绝对路径 `/bin/bash` 并安全回退 `/bin/sh`。
+  - 新增 `src/main/runtime/workspaces/rust-workspace-setup-policy-client.ts`（经 `@tavro/process-host` 调用，缺失二进制时显式抛 `WorkspaceSetupPolicyRustUnavailableError`），接入 `worker-worktree-creation.ts` 与 `runtime-worktree-terminal-provisioning.ts`，并同步规范化 `setup-completion-signal.ts`、`setup-runner-command.ts`、`setup-agent-sequencing.ts`。
+  - 在 `bot-dispatches-model.ts` 的 `drillIntoBotDispatch` 中优先激活该工作区的 `agent-session` 标签页，屏蔽历史残留「初始设置」标签的焦点干扰。
+- **回归测试**：`native/tavro-rust/crates/tavro-runtime/src/workspace_setup_policy.rs`、`src/main/runtime/workspaces/workspace-setup-policy-rust.test.ts`（含 `PATH=""` 空环境变量实测不触发 127）、`src/main/runtime/workspaces/startup/runtime-worktree-terminal-provisioning.test.ts`
+- **重构注意事项**：
+  - POSIX setup runner 与包装脚本**严禁使用裸 `bash`**，必须通过 Rust `resolve_posix_setup_shell` 解析为绝对路径（`/bin/bash` 或回退 `/bin/sh`）。
+  - Bot 派发工作区在默认策略下禁止自动创建/激活「初始设置」终端；即使显式启用 setup，也必须保持后台运行（`activate: false`）并始终优先聚焦 Agent 对话标签页。
 
 ---
 

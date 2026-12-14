@@ -57,6 +57,8 @@ pub struct BotChangeScope {
     pub group_ids: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub urgent: Option<bool>,
+    #[serde(rename = "bypassReadInterval", skip_serializing_if = "Option::is_none")]
+    pub bypass_read_interval: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -65,6 +67,8 @@ pub struct ReducedBotChangeNotice {
     pub urgent: bool,
     #[serde(rename = "flushImmediately")]
     pub flush_immediately: bool,
+    #[serde(rename = "bypassReadInterval")]
+    pub bypass_read_interval: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -330,11 +334,16 @@ pub fn fence_quoted_text(text: &str) -> String {
 /// BUG-004: High-priority human-intervention events (`needs_you` or `access` permission requests)
 /// must always be classified as urgent and bypass the 500ms quiet window.
 pub fn is_urgent_scope(scope: &BotChangeScope) -> bool {
-    if scope.urgent == Some(true) {
+    if scope.urgent == Some(true) || scope.bypass_read_interval == Some(true) {
         return true;
     }
     if let Some(kinds) = &scope.kinds
         && kinds.iter().any(|kind| kind == "access")
+    {
+        return true;
+    }
+    if let Some(needs_you) = &scope.needs_you
+        && needs_you.counts.values().any(|&count| count > 0)
     {
         return true;
     }
@@ -379,12 +388,14 @@ pub fn classify_agent_phase_change(input: &AgentPhaseChangeInput) -> ClassifiedP
             bot_ids: Some(vec![id.to_string()]),
             kinds: Some(kinds),
             urgent: if urgent { Some(true) } else { None },
+            bypass_read_interval: if urgent { Some(true) } else { None },
             ..BotChangeScope::default()
         });
     } else if !input.every_bot_read {
         scopes.push(BotChangeScope {
             kinds: Some(kinds),
             urgent: if urgent { Some(true) } else { None },
+            bypass_read_interval: if urgent { Some(true) } else { None },
             ..BotChangeScope::default()
         });
     }
@@ -394,6 +405,7 @@ pub fn classify_agent_phase_change(input: &AgentPhaseChangeInput) -> ClassifiedP
             kinds: Some(vec!["groups".to_string()]),
             group_ids: Some(vec![group_id.clone()]),
             urgent: if urgent { Some(true) } else { None },
+            bypass_read_interval: if urgent { Some(true) } else { None },
             ..BotChangeScope::default()
         });
     }
@@ -575,12 +587,14 @@ pub fn reduce_bot_change_notices(
         let notice = BotChangeScope {
             bot_ids,
             urgent: if urgent { Some(true) } else { None },
+            bypass_read_interval: if urgent { Some(true) } else { None },
             ..BotChangeScope::default()
         };
         return Ok(ReducedBotChangeNotice {
             notice,
             urgent,
             flush_immediately: urgent,
+            bypass_read_interval: urgent,
         });
     }
 
@@ -638,6 +652,8 @@ pub fn reduce_bot_change_notices(
         None
     };
 
+    let bypass_read_interval = urgent || kind_bots.contains_key("items");
+
     let notice = BotChangeScope {
         bot_ids,
         kinds: Some(kinds),
@@ -647,12 +663,14 @@ pub fn reduce_bot_change_notices(
         names_items,
         group_ids,
         urgent: if urgent { Some(true) } else { None },
+        bypass_read_interval: if bypass_read_interval { Some(true) } else { None },
     };
 
     Ok(ReducedBotChangeNotice {
         notice,
         urgent,
         flush_immediately: urgent,
+        bypass_read_interval,
     })
 }
 

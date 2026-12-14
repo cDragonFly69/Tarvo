@@ -44,6 +44,15 @@ export type CcSwitchRouteBinding = {
   source?: 'official'
 }
 
+export type SessionEffectiveRouteResolution = {
+  modelId?: string
+  effort?: string
+  providerId?: string
+  providerLabel?: string
+  accountId?: string
+  source: string
+}
+
 export type CcSwitchSelection = {
   route: CcSwitchRoute | null
   modelPicked?: true
@@ -56,6 +65,8 @@ export type CcSwitchSelection = {
   nativeAccount?: CcSwitchNativeAccount
   /** Client config's reasoning effort (e.g. Codex config.toml) when no chat effort is picked. */
   defaultEffort?: string
+  /** Authoritative session effective model/provider route resolved by Rust (`tavro-usage`). */
+  effectiveRoute?: SessionEffectiveRouteResolution
 }
 
 export type CcSwitchNativeAccount = {
