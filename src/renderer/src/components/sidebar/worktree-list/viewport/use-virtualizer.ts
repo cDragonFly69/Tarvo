@@ -113,7 +113,11 @@ export function useWorktreeListVirtualizer(args: {
         )
       }
       const row = index === null ? undefined : renderRows[index]
-      if (row?.type === 'item' || row?.type === 'folder-workspace') {
+      if (
+        row?.type === 'item' ||
+        row?.type === 'folder-workspace' ||
+        row?.type === 'project-sessions'
+      ) {
         return measureVirtualElementSize(element, entry, instance)
       }
       // Why: TanStack returns the cached slot size for entry-less measures, so the gap must be added to the DOM box or it compounds on every remeasure.

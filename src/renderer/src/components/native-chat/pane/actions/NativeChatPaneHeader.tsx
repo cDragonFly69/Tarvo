@@ -13,6 +13,7 @@ import { useStructuredChatPaneActions } from './use-structured-chat-pane-actions
 import { NativeChatResumeInCliButton } from './NativeChatResumeInCliButton'
 import { useBotForWorkspace } from '../../../bots/bot-workspace'
 import { BotHomeBanner } from '../../../bots/home-chat/BotHomeBanner'
+import { BotDispatchesTriggerButton } from '../../../bots/dispatches/BotDispatchesDrawer'
 import { isHostedBotChatTab } from '../../../../../../shared/bots/bot-home-tab'
 import { useBotHomeRuleApplies } from '@/lib/bot-host-status'
 import { NativeChatSettingsButton } from '../../appearance/NativeChatSettingsButton'
@@ -81,6 +82,7 @@ export function NativeChatPaneHeader({
     >
       {homeBot ? <BotHomeBanner bot={homeBot} /> : null}
       <div className="pane-title-actions ml-auto flex shrink-0 items-center gap-0">
+        {homeBot ? <BotDispatchesTriggerButton bot={homeBot} /> : null}
         {handOff && focused ? (
           <Tooltip>
             <TooltipTrigger asChild>

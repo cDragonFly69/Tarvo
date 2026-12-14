@@ -38,6 +38,7 @@ import type { RepoHeaderProjectActions } from '../rows/repo-header-project-actio
 import { getRepoOwnerWorktreeVisibilityDefaults } from '../../../../store/slices/worktrees/listing/worktree-visibility-defaults-by-host'
 import { renderWorktreeVirtualRow } from '../rows/virtual-row-dispatch'
 import { selectDrawsNewWorktreeCards } from '@/store/appearance/worktree-card-style'
+import { useFlattenedViewportRows } from '../rows/ProjectFlatSessionList'
 
 const EMPTY_HOST_OPTIONS: NonNullable<VirtualizedWorktreeViewportProps['hostOptions']> = []
 
@@ -128,9 +129,10 @@ export const VirtualizedWorktreeViewport = React.memo(function VirtualizedWorktr
     [keyboardPreview, props]
   )
 
-  const renderRows = rows
+  const renderRows = useFlattenedViewportRows(rows, groupBy)
   const { projection, activeFamilyRoots, firstHeaderIndex } = useLineageRowProjection({
     ...rowProps,
+    rows: renderRows,
     newCardStyle
   })
 

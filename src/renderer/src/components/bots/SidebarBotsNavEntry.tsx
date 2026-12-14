@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { Bot as BotIcon, CircleAlert, Loader2, MessageCircleQuestion } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -10,20 +10,39 @@ import {
   folderWorkspaceKey,
   getActiveSidebarWorkspaceId
 } from '../../../../shared/workspace/identity/workspace-scope'
-import {
-  rankBotsForPreview,
-  summarizeBotPreview
-} from '../../../../shared/bots/bot-collapsed-preview'
-import { SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from '../sidebar/chrome/sidebar-nav-controls'
+import type { Bot } from '../../../../shared/bot-types'
+import { BotAvatar } from './BotAvatar'
 import { useBotPreviewFacts } from './BotCollapsedPreview'
 import { openBotHomePanelFromSidebar } from './BotRow'
 import { LazyNewBotDialog } from './lazy-bot-dialogs'
 import { getHostKeyedBotSidebarEntries } from './bot-sidebar-entry-keys'
 
+export type MinimalBotDotStatus = 'needs-you' | 'working' | null
+
 /**
- * Single-row grouped Bots entry in the top-left SidebarNav.
- * Clicking opens the primary Bot's main chat directly, with a compact status-dot cluster
- * summarizing active/attention bots without expanding worker trees into the sidebar.
+ * Single priority dot for each Bot row in the minimal sidebar list:
+ * - amber dot when any item or worker needs user attention (`needs_you` / failed)
+ * - blue dot when the bot or any dispatched worker is running
+ * - none when idle
+ */
+export function resolveMinimalBotDotStatus(fact: {
+  attention: boolean
+  status: string
+}): MinimalBotDotStatus {
+  if (fact.attention || fact.status === 'failed') {
+    return 'needs-you'
+  }
+  if (fact.status === 'working' || fact.status === 'monitoring') {
+    return 'working'
+  }
+  return null
+}
+
+/**
+ * Minimal Codex-style Bots section directly below the top Search bar:
+ * - Lightweight header ("Bots" + "+ New bot" button supporting any Agent)
+ * - 1 clean row per Bot (avatar + name + single priority status dot)
+ * - Clicking a Bot opens its right-hand main stage directly without expanding workers into the sidebar
  */
 export function SidebarBotsNavEntry({ onOpenBot }: { onOpenBot?: () => void }): React.JSX.Element {
   const t = useTranslate()
@@ -48,172 +67,112 @@ export function SidebarBotsNavEntry({ onOpenBot }: { onOpenBot?: () => void }): 
   )
 
   const facts = useBotPreviewFacts(rows)
-  const preview = useMemo(() => summarizeBotPreview(facts), [facts])
-  const ranked = useMemo(() => rankBotsForPreview(facts), [facts])
+  const newBotLabel = t('bots.section.newBot', 'New bot')
 
-  const activeBot = useMemo(
-    () =>
-      rows.find(
-        ({ bot }) =>
-          activeWorkspaceId !== null &&
-          activeWorkspaceId === folderWorkspaceKey(bot.folderWorkspaceId)
-      )?.bot ?? null,
-    [rows, activeWorkspaceId]
-  )
-
-  const primaryBot = activeBot ?? ranked[0]?.bot ?? bots[0] ?? null
-  const isActive = activeBot !== null
-  const failedCount = useMemo(
-    () => facts.filter((fact) => fact.status === 'failed').length,
-    [facts]
-  )
-  const needsYouCount = useMemo(
-    () => facts.filter((fact) => fact.attention && fact.status !== 'failed').length,
-    [facts]
-  )
-  const workingCount = preview.working
-  const unreadCount = preview.unread
-  const hasLiveStatus = failedCount > 0 || needsYouCount > 0 || workingCount > 0 || unreadCount > 0
-
-  const statusTooltipLines = useMemo(() => {
-    const lines: string[] = []
-    if (needsYouCount > 0) {
-      lines.push(
-        t('bots.connectors.needYou', '{{count}} need you', {
-          count: needsYouCount,
-          defaultValue_one: '{{count}} needs you'
-        })
-      )
-    }
-    if (failedCount > 0) {
-      lines.push(
-        `${t('auto.components.AgentStateDot.failed', 'Failed')}${failedCount > 1 ? ` · ${failedCount}` : ''}`
-      )
-    }
-    if (workingCount > 0) {
-      lines.push(
-        `${t('sidebar.cardSlot.working', 'Working')}${workingCount > 1 ? ` · ${workingCount}` : ''}`
-      )
-    }
-    if (unreadCount > 0) {
-      lines.push(`${t('bots.chats.unread', 'Unread')}${unreadCount > 1 ? ` · ${unreadCount}` : ''}`)
-    }
-    return lines
-  }, [failedCount, needsYouCount, workingCount, unreadCount, t])
-
-  const handleOpen = (): void => {
-    if (!primaryBot) {
-      setNewBotOpen(true)
-      return
-    }
-    void openBotHomeTab(primaryBot)
-    openBotHomePanelFromSidebar(primaryBot, () => onOpenBot?.())
+  const handleOpenBot = (bot: Bot): void => {
+    void openBotHomeTab(bot)
+    openBotHomePanelFromSidebar(bot, () => onOpenBot?.())
   }
 
   return (
-    <>
-      <button
-        type="button"
-        data-sidebar-bots-entry=""
-        onClick={handleOpen}
-        aria-current={isActive ? 'page' : undefined}
-        aria-label={t('bots.section.title', 'Bots')}
-        className={cn(
-          'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
-          isActive
-            ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-            : 'text-worktree-sidebar-foreground/70 hover:bg-worktree-sidebar-foreground/8'
-        )}
-      >
-        <BotIcon
-          className={cn('size-4 shrink-0', !isActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME)}
-          strokeWidth={isActive ? 2.1 : 1.75}
-        />
-        <span className="flex-1 truncate">{t('bots.section.title', 'Bots')}</span>
-        {hasLiveStatus ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span
-                data-sidebar-bots-status=""
-                className="inline-flex shrink-0 items-center gap-1.5"
+    <section
+      aria-label={t('bots.section.title', 'Bots')}
+      data-sidebar-bots-section=""
+      className="flex flex-col gap-0.5 pt-1"
+    >
+      <div className="flex items-center justify-between px-2 py-0.5">
+        <span className="select-none text-[11.5px] font-medium tracking-wide text-muted-foreground/85">
+          {t('bots.section.title', 'Bots')}
+        </span>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              data-sidebar-new-bot=""
+              onClick={() => setNewBotOpen(true)}
+              aria-label={newBotLabel}
+              className="inline-flex size-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground"
+            >
+              <Plus className="size-3.5" strokeWidth={2} aria-hidden="true" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="right" sideOffset={6}>
+            {newBotLabel}
+          </TooltipContent>
+        </Tooltip>
+      </div>
+
+      {facts.length === 0 ? (
+        <button
+          type="button"
+          data-sidebar-bots-empty-create=""
+          onClick={() => setNewBotOpen(true)}
+          className="flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] text-muted-foreground transition-colors hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground"
+        >
+          <Plus className="size-3.5 shrink-0 opacity-75" strokeWidth={1.75} aria-hidden="true" />
+          <span className="truncate">{newBotLabel}</span>
+        </button>
+      ) : (
+        <div className="flex flex-col gap-0.5" data-sidebar-bots-list="">
+          {facts.map((fact) => {
+            const { bot } = fact
+            const isActive =
+              activeWorkspaceId !== null &&
+              activeWorkspaceId === folderWorkspaceKey(bot.folderWorkspaceId)
+            const dotStatus = resolveMinimalBotDotStatus(fact)
+            const dotLabel =
+              dotStatus === 'needs-you'
+                ? t('sidebar.cardSlot.needsYou', 'Needs you')
+                : dotStatus === 'working'
+                  ? t('sidebar.cardSlot.working', 'Working')
+                  : null
+
+            return (
+              <button
+                key={`${bot.hostId}:${bot.id}`}
+                type="button"
+                data-sidebar-bot-row={bot.id}
+                onClick={() => handleOpenBot(bot)}
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  'group flex h-7.5 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] font-medium tracking-tight transition-colors',
+                  isActive
+                    ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
+                    : 'text-worktree-sidebar-foreground/80 hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground'
+                )}
               >
-                {unreadCount > 0 ? (
-                  <span
-                    data-sidebar-bots-unread=""
-                    className="inline-flex items-center gap-1"
-                    aria-label={t('bots.chats.unread', 'Unread')}
-                  >
-                    <span className="size-2 shrink-0 rounded-full bg-blue-600" aria-hidden="true" />
-                    {unreadCount > 1 ? (
-                      <span className="text-[11px] font-medium leading-none tabular-nums text-blue-600 dark:text-blue-400">
-                        {unreadCount}
-                      </span>
-                    ) : null}
-                  </span>
+                <BotAvatar bot={bot} className="size-4 shrink-0 rounded-[4px]" />
+                <span className="min-w-0 flex-1 truncate">{bot.name}</span>
+                {dotStatus ? (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span
+                        data-sidebar-bot-status-dot={dotStatus}
+                        aria-label={dotLabel ?? undefined}
+                        className={cn(
+                          'size-2 shrink-0 rounded-full',
+                          dotStatus === 'needs-you'
+                            ? 'bg-amber-500 motion-safe:animate-pulse'
+                            : 'bg-sky-500'
+                        )}
+                      />
+                    </TooltipTrigger>
+                    <TooltipContent side="right" sideOffset={6}>
+                      {dotLabel}
+                    </TooltipContent>
+                  </Tooltip>
                 ) : null}
-                {workingCount > 0 ? (
-                  <span
-                    data-sidebar-bots-working=""
-                    className="inline-flex items-center gap-1"
-                    aria-label={t('sidebar.cardSlot.working', 'Working')}
-                  >
-                    <Loader2
-                      aria-hidden="true"
-                      className="size-3.5 shrink-0 text-sky-500 motion-safe:animate-spin"
-                    />
-                    {workingCount > 1 ? (
-                      <span className="text-[11px] font-medium leading-none tabular-nums text-sky-500">
-                        {workingCount}
-                      </span>
-                    ) : null}
-                  </span>
-                ) : null}
-                {needsYouCount > 0 ? (
-                  <span
-                    data-sidebar-bots-attention=""
-                    className="inline-flex items-center gap-1"
-                    aria-label={t('sidebar.cardSlot.needsYou', 'Needs you')}
-                  >
-                    <span className="relative inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-500 motion-safe:animate-pulse">
-                      <MessageCircleQuestion aria-hidden="true" className="size-3 shrink-0" />
-                    </span>
-                    {needsYouCount > 1 ? (
-                      <span className="text-[11px] font-medium leading-none tabular-nums text-amber-500">
-                        {needsYouCount}
-                      </span>
-                    ) : null}
-                  </span>
-                ) : null}
-                {failedCount > 0 ? (
-                  <span
-                    data-sidebar-bots-failed=""
-                    className="inline-flex items-center gap-1"
-                    aria-label={t('auto.components.AgentStateDot.failed', 'Failed')}
-                  >
-                    <CircleAlert
-                      aria-hidden="true"
-                      className="size-3.5 shrink-0 text-destructive"
-                    />
-                    {failedCount > 1 ? (
-                      <span className="text-[11px] font-medium leading-none tabular-nums text-destructive">
-                        {failedCount}
-                      </span>
-                    ) : null}
-                  </span>
-                ) : null}
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="right" sideOffset={6} className="max-w-60 whitespace-pre-line">
-              {statusTooltipLines.join('\n')}
-            </TooltipContent>
-          </Tooltip>
-        ) : bots.length > 0 ? (
-          <span className="shrink-0 text-[11px] tabular-nums text-worktree-sidebar-foreground/45">
-            {bots.length}
-          </span>
-        ) : null}
-      </button>
-      {newBotOpen ? <LazyNewBotDialog open={newBotOpen} onOpenChange={setNewBotOpen} /> : null}
-    </>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {newBotOpen ? (
+        <React.Suspense fallback={null}>
+          <LazyNewBotDialog open={newBotOpen} onOpenChange={(open) => setNewBotOpen(open)} />
+        </React.Suspense>
+      ) : null}
+    </section>
   )
 }

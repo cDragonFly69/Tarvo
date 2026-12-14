@@ -18,6 +18,9 @@ import type { PinnedWorktreeDisplayPolicy } from '../../../../../../shared/sideb
 import { isPinnedWorktreeRow, type WorktreeItemRow } from '../listing/renderable-rows'
 
 export function getRenderRowSidebarKey(row: RenderRow): string | null {
+  if (row.type === 'project-sessions') {
+    return row.key
+  }
   if (row.type === 'header') {
     return row.key
   }

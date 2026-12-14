@@ -36,7 +36,11 @@ function SelectedCheckBadge(): React.JSX.Element {
  * - Search input with 1.5px purple bottom border
  * - "Add project", "All projects" (with bottom-right purple check badge when active), and live repo list
  */
-export function SidebarProjectFilterButton(): React.JSX.Element {
+export function SidebarProjectFilterButton({
+  compact = false
+}: {
+  compact?: boolean
+} = {}): React.JSX.Element {
   const t = useTranslate()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -80,16 +84,21 @@ export function SidebarProjectFilterButton(): React.JSX.Element {
           aria-label={t('sidebar.projectPicker.triggerLabel', 'Filter by project')}
           title={t('sidebar.projectPicker.triggerLabel', 'Filter by project')}
           className={cn(
-            'relative inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors',
+            'relative inline-flex shrink-0 items-center justify-center rounded-md transition-colors',
+            compact ? 'size-6' : 'size-8 rounded-lg',
             open || !allSelected
               ? 'bg-purple-500/14 text-foreground dark:bg-purple-400/20'
-              : 'text-worktree-sidebar-foreground/70 hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground'
+              : 'text-muted-foreground hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground'
           )}
         >
           {selectedRepo ? (
             <ProjectBadgeIcon repo={selectedRepo} />
           ) : (
-            <Folder className="size-[17px]" strokeWidth={1.75} aria-hidden />
+            <Folder
+              className={compact ? 'size-3.5' : 'size-[17px]'}
+              strokeWidth={1.75}
+              aria-hidden
+            />
           )}
           {!allSelected && !selectedRepo ? (
             <span

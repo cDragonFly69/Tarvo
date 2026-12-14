@@ -115,6 +115,23 @@
 - **重构注意事项**：
   - 凡是**写操作 IPC 内部会主动广播变更事件**的场景，调用方绝对不能在 `await` 返回后再读取当前 store 来判断是否“原本就存在”，必须由后端返回显式状态或在调用前做快照。
 
+### BUG-014：侧边栏项目会话列表隐藏 worktree 标题后，相邻会话之间出现明显空白断层
+
+- **状态**：已修复
+- **分类**：侧边栏布局 / 虚拟列表投影与空壳占位
+- **现象**：在按项目分组（`groupBy === 'repo'`）并隐藏 worktree/branch 标题行后，同一项目下相邻会话之间频繁出现大段空白断层，且不同 worktree 的会话间距不均匀。
+- **根因**：
+  1. 渲染层仍按 worktree 粒度逐条保留 `item` 虚拟行，空会话 worktree（`roots.length === 0`）虽然在 `WorktreeCardSurface` 内返回 `null`，但外层 `renderWorktreeVirtualRow` 仍为每个空 worktree 渲染了虚拟行容器并附带 `frame.after = 6px`（`paddingBottom`）以及测量前的默认估算高度 `116px`，多个空/被过滤 worktree 叠加直接形成大段空白断层。
+  2. 非空 worktree 之间也因各自包裹在独立的 `WorktreeCard` 虚拟行中，叠加了外层 `frame.after = 6px` 与卡片 `py-px`，导致跨 worktree 相邻会话间距远大于同 worktree 内会话间距。
+  3. 当 `hideBotCreatedWorkspaces` 未强制生效时，Bot 托管/派发的 worktree 与普通项目 worktree 混排在同一项目下，进一步放大了空壳与归属混乱。
+- **修复方案**：
+  - 新增纯视图投影模块 `src/renderer/src/components/sidebar/worktree-list/listing/project-sessions-projection.ts`：在 `groupBy === 'repo'` 且启用内联会话列表时，通过 `flattenProjectItemRows` 将每个项目下的全部 worktree 折叠为单一 `project-sessions` 虚拟行，并通过 `buildProjectFlatSessionsProjection` 过滤掉活跃 Bot 归属 worktree、将该项目下全部非 Bot 可见会话拍平为单一连续数组（统一按置顶与活跃时间排序，已删 Bot 孤儿会话安全兜底保留并标注 `Bot 历史`）。
+  - 新增 `ProjectFlatSessionList.tsx`：每个项目仅渲染单一连续列表容器（零隐藏 worktree 外壳嵌套、零空分组占位、默认展示前 5 条 + 「展开显示」），在 `virtual-row-dispatch.tsx`、`use-virtualizer.ts` 与 `virtual-rows.ts` 中对 `project-sessions` 行采用真实 DOM 高度测量且不叠加额外 `frame.after` 间隙。
+- **回归测试**：`src/renderer/src/components/sidebar/worktree-list/listing/project-sessions-projection.test.ts`（验证多 worktree 拍平为单一 `project-sessions` 行、空 worktree 零占位、活跃 Bot 隔离与已删 Bot 孤儿兜底、默认前 5 条分页展开）
+- **重构注意事项**：
+  - 虚拟列表（`@tanstack/react-virtual`）中**严禁在子组件 `return null` 来“隐藏”行**，否则外层虚拟行槽位、估算高度与 `frame.after` 间距仍会参与布局并累积成空白断层；必须先在行投影 ViewModel 层完成过滤或拍平后再交给虚拟列表渲染。
+  - 项目会话列表后续若调整排序、分页或迁移投影逻辑，必须保持“每项目单一连续会话容器”不变量，禁止重新引入按 worktree 拆分的多层外壳与额外底边距。
+
 ---
 
 ## 五、Rust 迁移边界与兼容性（Rust Migration Parity）
