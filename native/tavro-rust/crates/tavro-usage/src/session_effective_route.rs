@@ -1,7 +1,8 @@
 use serde::{Deserialize, Serialize};
 
 const ANTIGRAVITY_ACCOUNT_PREFIX: &str = "antigravity-account:";
-const SUBSCRIPTION_ACCOUNT_PREFIX: &str = "sub-";
+const SUBSCRIPTION_ACCOUNT_PREFIX: &str = "account:";
+const LEGACY_SUBSCRIPTION_ACCOUNT_PREFIX: &str = "sub-";
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -113,7 +114,10 @@ fn extract_account_id(
                 return Some(trimmed.to_string());
             }
         }
-        if let Some(rest) = pid.strip_prefix(SUBSCRIPTION_ACCOUNT_PREFIX) {
+        if let Some(rest) = pid
+            .strip_prefix(SUBSCRIPTION_ACCOUNT_PREFIX)
+            .or_else(|| pid.strip_prefix(LEGACY_SUBSCRIPTION_ACCOUNT_PREFIX))
+        {
             let trimmed = rest.trim();
             if !trimmed.is_empty() {
                 return Some(trimmed.to_string());
@@ -121,6 +125,16 @@ fn extract_account_id(
         }
     }
     native_account.and_then(|acc| non_empty(acc.account_id.as_deref()))
+}
+
+fn provider_account_id(
+    provider: &EffectiveProviderSummary,
+    native_account: Option<&EffectiveNativeAccount>,
+) -> Option<String> {
+    if provider.authentication.as_deref() == Some("api") {
+        return None;
+    }
+    extract_account_id(Some(&provider.id), native_account)
 }
 
 fn native_account_label(native_account: Option<&EffectiveNativeAccount>) -> Option<String> {
@@ -155,7 +169,7 @@ pub fn resolve_session_effective_route(
             if let Some(found) = input.providers.iter().find(|p| p.id == *id) {
                 matched_provider = Some(found);
                 provider_label = non_empty(Some(&found.name));
-                account_id = extract_account_id(Some(&found.id), native_account);
+                account_id = provider_account_id(found, native_account);
             } else if id.starts_with(ANTIGRAVITY_ACCOUNT_PREFIX) {
                 account_id = extract_account_id(Some(id), native_account);
                 provider_label = input
@@ -164,13 +178,19 @@ pub fn resolve_session_effective_route(
                     .and_then(antigravity_account_label)
                     .or_else(|| native_account_label(native_account));
             } else {
-                account_id = extract_account_id(Some(id), native_account);
-                provider_label = native_account_label(native_account);
+                // A pending catalog must not attach the previous login to a new explicit route.
+                account_id = extract_account_id(Some(id), None);
             }
             source = "cc_switch_route";
         }
     }
 
+    // Native Antigravity uses its account catalog, never the global CC Switch default.
+    let defaults = if input.agent == "antigravity" {
+        &[][..]
+    } else {
+        input.providers.as_slice()
+    };
     if provider_id.is_none() {
         if input.agent == "antigravity"
             && let Some(agy) = input.antigravity_active_account.as_ref()
@@ -184,30 +204,33 @@ pub fn resolve_session_effective_route(
                 Some(agy_id)
             };
             source = "antigravity_account";
-        } else if let Some(current_provider) = input
-            .providers
+        } else if let Some(current_provider) = defaults
             .iter()
-            .find(|p| p.current && (p.authentication.as_deref() == Some("official") || p.subscription == Some(true)))
-            .or_else(|| input.providers.iter().find(|p| p.current))
+            .find(|p| {
+                p.current
+                    && (p.authentication.as_deref() == Some("official")
+                        || p.subscription == Some(true))
+            })
+            .or_else(|| defaults.iter().find(|p| p.current))
         {
             matched_provider = Some(current_provider);
             provider_id = Some(current_provider.id.clone());
             provider_label = non_empty(Some(&current_provider.name));
-            account_id = extract_account_id(Some(&current_provider.id), native_account);
+            account_id = provider_account_id(current_provider, native_account);
             source = "provider_default";
         } else if let Some(label) = native_account_label(native_account) {
             provider_label = Some(label);
             account_id = native_account.and_then(|a| non_empty(a.account_id.as_deref()));
             source = "native_account";
-        } else if input.providers.len() == 1
-            && (input.providers[0].authentication.as_deref() == Some("official")
-                || input.providers[0].subscription == Some(true))
+        } else if defaults.len() == 1
+            && (defaults[0].authentication.as_deref() == Some("official")
+                || defaults[0].subscription == Some(true))
         {
-            let only = &input.providers[0];
+            let only = &defaults[0];
             matched_provider = Some(only);
             provider_id = Some(only.id.clone());
             provider_label = non_empty(Some(&only.name));
-            account_id = extract_account_id(Some(&only.id), native_account);
+            account_id = provider_account_id(only, native_account);
             source = "provider_default";
         }
     }
@@ -339,7 +362,10 @@ mod tests {
         });
 
         assert_eq!(res.model_id.as_deref(), Some("gemini-3.1-pro"));
-        assert_eq!(res.provider_id.as_deref(), Some("antigravity-account:agy-user-9"));
+        assert_eq!(
+            res.provider_id.as_deref(),
+            Some("antigravity-account:agy-user-9")
+        );
         assert_eq!(res.provider_label.as_deref(), Some("owner@gmail.com"));
         assert_eq!(res.account_id.as_deref(), Some("agy-user-9"));
         assert_eq!(res.source, "antigravity_account");

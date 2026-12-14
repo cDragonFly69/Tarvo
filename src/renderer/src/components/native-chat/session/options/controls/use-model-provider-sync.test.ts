@@ -8,6 +8,11 @@ import {
 } from './use-antigravity-provider-sources'
 import { useNativeChatCcSwitch } from './use-native-chat-cc-switch'
 import { useNativeChatModelEffort } from './use-native-chat-model-effort'
+import { switchCompatibleModelSource, type ModelRouteBuilder } from './model-source-selection'
+import type {
+  CcSwitchProvider,
+  CcSwitchSelection
+} from '../../../../../../../shared/cc-switch/cc-switch-types'
 import type { SessionOptionDescriptor } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 
 const { callAntigravityAccountsMock, readModelMenuCatalogMock } = vi.hoisted(() => ({
@@ -80,6 +85,75 @@ describe('model and provider initial sync without opening picker', () => {
     expect(result.current.activeProviderId).toBe('antigravity-account:acct-bot')
     // Model catalog probing stays deferred until the picker opens.
     expect(readModelMenuCatalogMock).not.toHaveBeenCalled()
+  })
+
+  it('round-trips an API route through both official sources without API catalog access', async () => {
+    const model = 'gpt-6.3-astra'
+    const api: CcSwitchProvider = {
+      id: `ccs-${'a'.repeat(64)}`,
+      name: 'Relay',
+      current: true,
+      authentication: 'api',
+      models: [{ id: model, label: model, reasoningLevels: ['high'] }]
+    }
+    const account: CcSwitchProvider = {
+      id: 'account:system',
+      name: 'System',
+      current: true,
+      authentication: 'official',
+      subscription: true,
+      models: []
+    }
+    const official: CcSwitchProvider = {
+      id: `ccs-${'b'.repeat(64)}`,
+      name: 'Official',
+      current: false,
+      authentication: 'official',
+      models: [{ id: 'gpt-5', label: 'GPT-5', reasoningLevels: [] }]
+    }
+    const selection: CcSwitchSelection = {
+      route: { app: 'codex', providerId: api.id, model, effort: 'high' },
+      canChange: true
+    }
+    const control = {
+      selection,
+      select: async (route: CcSwitchSelection['route']) => {
+        selection.route = route
+      }
+    }
+    const build: ModelRouteBuilder = (value, provider, app, effort) => ({
+      app,
+      model: value,
+      providerId: provider.id,
+      effort
+    })
+    Object.defineProperty(window, 'api', {
+      configurable: true,
+      value: {
+        ccSwitch: {
+          models: async () => {
+            throw new Error('API catalog requires an API key')
+          }
+        }
+      }
+    })
+    for (const target of [account, official, api]) {
+      expect(await switchCompatibleModelSource(control, 'codex', target, model, build)).toBe(true)
+      expect(selection.route).toEqual({
+        app: 'codex',
+        providerId: target.id,
+        model,
+        effort: 'high'
+      })
+    }
+    const restricted = {
+      ...official,
+      models: official.models.map((m) => ({ ...m, configured: true as const }))
+    }
+    expect(await switchCompatibleModelSource(control, 'codex', restricted, model, build)).toBe(
+      false
+    )
+    expect(selection.route?.providerId).toBe(api.id)
   })
 
   it('refreshes CC Switch providers when switching into another session of the same app', async () => {

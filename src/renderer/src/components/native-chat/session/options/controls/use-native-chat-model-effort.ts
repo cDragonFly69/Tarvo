@@ -38,7 +38,6 @@ const DEFAULT_TRIGGER_METER_CHOICES = [
 export function useNativeChatModelEffort(args: {
   app: CcSwitchApp | undefined
   agent?: string
-  antigravityAccountLabel?: string
   providerId: string | undefined
   route: CcSwitchRoute | null | undefined
   provider: CcSwitchProvider | undefined
@@ -53,7 +52,6 @@ export function useNativeChatModelEffort(args: {
   const {
     app,
     agent,
-    antigravityAccountLabel,
     providerId,
     route,
     provider,
@@ -116,10 +114,11 @@ export function useNativeChatModelEffort(args: {
   const detectedBrand = nativeChatModelBrand(currentModel, label)
   const resolvedBrand = detectedBrand !== 'other' ? detectedBrand : agentModelBrand(agent)
   const brand = modelBrandPublisher(resolvedBrand, t)
-  const providerLabel =
+  const selectedProviderLabel =
     provider?.name ??
-    effectiveRoute?.providerLabel ??
-    antigravityAccountLabel ??
+    (agent === 'antigravity' && !route ? undefined : effectiveRoute?.providerLabel)
+  const providerLabel =
+    selectedProviderLabel ??
     (route
       ? brand
       : app
@@ -180,7 +179,7 @@ export function useNativeChatModelEffort(args: {
   ]
     .filter(Boolean)
     .join(' ')
-  return { ...settings, label, trigger, summary, catalog, message }
+  return { ...settings, label, trigger, summary, catalog, message, selectedProviderLabel }
 }
 
 function effortCatalogMessage(args: {

@@ -1,6 +1,9 @@
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { resolveSessionEffectiveRouteViaRust } from './rust-account-projection-client'
+import {
+  projectSubscriptionProvidersViaRust,
+  resolveSessionEffectiveRouteViaRust
+} from './rust-account-projection-client'
 
 const rustBinaryPath = resolve(
   process.cwd(),
@@ -10,6 +13,59 @@ const rustBinaryPath = resolve(
 )
 
 describe('session effective model & provider resolution via real tavro-rust binary', () => {
+  it('keeps the selected subscription identity across a round trip from an API route', async () => {
+    const options = { executable: rustBinaryPath }
+    const accounts = await projectSubscriptionProvidersViaRust(
+      {
+        app: 'codex',
+        activeAccountId: null,
+        accounts: [{ id: 'second', email: 'second@example.test' }]
+      },
+      options
+    )
+    const api = { id: `ccs-${'a'.repeat(64)}`, name: 'Relay', current: true, authentication: 'api' }
+    const resolveSource = (providerId: string) =>
+      resolveSessionEffectiveRouteViaRust(
+        {
+          agent: 'codex',
+          providers: [...accounts, api],
+          nativeAccount: { kind: 'account', accountId: 'old' },
+          route: { app: 'codex', providerId, model: 'gpt-6.3-astra', effort: 'max' }
+        },
+        options
+      )
+    expect(await resolveSource('account:second')).toMatchObject({
+      accountId: 'second',
+      providerLabel: 'second@example.test',
+      effort: 'max'
+    })
+    expect((await resolveSource('account:system')).accountId).toBe('system')
+    expect((await resolveSource(api.id)).accountId).toBeUndefined()
+  })
+
+  it('does not bind native Antigravity to the global API default before its account arrives', async () => {
+    const api = { id: 'ccs-relay', name: 'Relay', current: true, authentication: 'api' }
+    const input = {
+      agent: 'antigravity',
+      sessionOptions: { model: 'gemini-4-neon' },
+      providers: [api]
+    }
+    const options = { executable: rustBinaryPath }
+    const native = await resolveSessionEffectiveRouteViaRust({ ...input, route: null }, options)
+    expect(native.providerId).toBeUndefined()
+    expect(native.providerLabel).toBeUndefined()
+    expect(native.modelId).toBe('gemini-4-neon')
+    const explicit = await resolveSessionEffectiveRouteViaRust(
+      {
+        ...input,
+        route: { app: 'antigravity', providerId: api.id, model: 'gemini-4-neon' }
+      },
+      options
+    )
+    expect(explicit.providerId).toBe('ccs-relay')
+    expect(explicit.providerLabel).toBe('Relay')
+  })
+
   it('resolves real model and subscription provider for a bot-dispatched codex session without ccSwitch route', async () => {
     const resolved = await resolveSessionEffectiveRouteViaRust(
       {
