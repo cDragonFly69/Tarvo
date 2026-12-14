@@ -9,22 +9,30 @@ import {
 } from './service-types'
 import { delayUnlessAborted } from '../../../shared/concurrency/abort-aware-delay'
 import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { evaluateInactiveAccountsRefreshViaRust } from '../rust-quota-aggregation-client'
 
 export abstract class RateLimitServiceInactiveAccounts extends RateLimitServicePolling {
   async fetchInactiveClaudeAccountsOnOpen(): Promise<void> {
     if (!this.isClaudeOAuthUsageEnabled()) {
       return
     }
-    if (Date.now() - this.lastInactiveClaudeFetchAt < INACTIVE_FETCH_DEBOUNCE_MS) {
-      return
-    }
     this.pruneInactiveClaudeState()
-    if (this.inactiveClaudeFetching.size > 0) {
+    const allAccounts = this.inactiveClaudeAccountsResolver?.() ?? []
+    const decision = await evaluateInactiveAccountsRefreshViaRust(
+      allAccounts.map((account) => ({
+        id: account.id,
+        retryAtMs: this.inactiveClaudeCache.get(account.id)?.usageMetadata?.retryAtMs ?? null
+      })),
+      this.lastInactiveClaudeFetchAt,
+      this.inactiveClaudeFetching.size > 0,
+      false,
+      Date.now()
+    )
+    if (!decision.shouldFetch) {
       return
     }
-    const accounts = (this.inactiveClaudeAccountsResolver?.() ?? []).filter(
-      (account) => !this.isRetryAfterActive(this.inactiveClaudeCache.get(account.id) ?? null)
-    )
+    const eligibleSet = new Set(decision.eligibleAccountIds)
+    const accounts = allAccounts.filter((account) => eligibleSet.has(account.id))
     if (accounts.length === 0) {
       return
     }

@@ -36,7 +36,7 @@ function formatWindowResetDescription(
     : date.toLocaleDateString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })
 }
 
-function withResetDescriptions(
+export function withResetDescriptions(
   window: RateLimitWindow | null,
   style: 'time-or-weekday' | 'month-day'
 ): RateLimitWindow | null {

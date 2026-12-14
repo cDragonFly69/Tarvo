@@ -205,6 +205,8 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "usage.merge.antigravity-usage",
                 "usage.read.antigravity-journal",
                 "usage.parse.quota-responses",
+                "usage.aggregate.windows",
+                "usage.schedule.refresh",
                 "models.normalize-catalog",
                 "history.pi-active-branch",
                 "history.codex-local-history",

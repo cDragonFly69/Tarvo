@@ -2,11 +2,17 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::io::{self, BufRead, Write};
 use tavro_usage::{
-    ConfiguredDefault, ModelCatalogListing, ModelOption, configured_catalog_choice,
-    is_opencode_go_no_access, map_cursor_current_period_usage, map_cursor_legacy_request_quota,
-    map_cursor_usage_summary, map_kimi_usage_response, merged_agent_model_catalog_models,
-    normalize_and_dedupe_models, parse_antigravity_usage_stdout, parse_muse_usage_stdout,
-    parse_opencode_go_billing_status, parse_opencode_go_usage_payload,
+    ClaudeUsageWindowInput, CodexRateLimitWindowsSnapshot, ConfiguredDefault,
+    InactiveAccountScheduleInput, ModelCatalogListing, ModelOption, ProviderRefreshInput,
+    RateLimitWindow, classify_codex_rate_limit_windows, configured_catalog_choice,
+    evaluate_inactive_accounts_refresh, is_opencode_go_no_access, is_same_claude_usage_window,
+    is_stale_claude_usage_window, map_backend_rate_limit_reset_credits, map_claude_oauth_usage,
+    map_claude_usage_window, map_codex_backend_usage, map_codex_rpc_rate_limits,
+    map_cursor_current_period_usage, map_cursor_legacy_request_quota, map_cursor_usage_summary,
+    map_kimi_usage_response, merged_agent_model_catalog_models, normalize_and_dedupe_models,
+    parse_antigravity_usage_stdout, parse_minimax_usage_payload, parse_muse_usage_stdout,
+    parse_opencode_go_billing_status, parse_opencode_go_usage_payload, plan_active_window_refresh,
+    redact_minimax_secret,
 };
 
 const MAX_REQUEST_LINE_BYTES: usize = 8 * 1024 * 1024;
@@ -61,6 +67,68 @@ enum QuotaCatalogOp {
         models: Vec<ModelOption>,
         #[serde(rename = "configuredModel")]
         configured_model: Option<String>,
+    },
+    IsSameClaudeUsageWindow {
+        a: Option<RateLimitWindow>,
+        b: Option<RateLimitWindow>,
+    },
+    IsStaleClaudeUsageWindow {
+        previous: Option<RateLimitWindow>,
+        incoming: RateLimitWindow,
+        #[serde(rename = "nowMs")]
+        now_ms: i64,
+    },
+    MapClaudeUsageWindow {
+        raw: Option<ClaudeUsageWindowInput>,
+        #[serde(rename = "windowMinutes")]
+        window_minutes: u64,
+    },
+    MapClaudeOAuthUsage {
+        payload: Value,
+        #[serde(rename = "nowMs")]
+        now_ms: i64,
+    },
+    ClassifyCodexRateLimitWindows {
+        snapshot: Option<Box<CodexRateLimitWindowsSnapshot>>,
+    },
+    MapCodexRpcRateLimits {
+        wrapper: Value,
+        #[serde(rename = "nowMs")]
+        now_ms: i64,
+    },
+    MapCodexBackendUsage {
+        payload: Value,
+        #[serde(rename = "nowMs")]
+        now_ms: i64,
+    },
+    MapCodexBackendResetCredits {
+        payload: Option<Value>,
+    },
+    ParseMiniMaxUsagePayload {
+        #[serde(rename = "bodyText")]
+        body_text: String,
+        transport: String,
+        models: Option<Value>,
+        #[serde(rename = "nowMs")]
+        now_ms: i64,
+    },
+    RedactMiniMaxSecret {
+        value: String,
+    },
+    PlanActiveWindowRefresh {
+        providers: Vec<ProviderRefreshInput>,
+        #[serde(rename = "nowMs")]
+        now_ms: i64,
+    },
+    EvaluateInactiveAccountsRefresh {
+        accounts: Vec<InactiveAccountScheduleInput>,
+        #[serde(rename = "lastFetchAtMs")]
+        last_fetch_at_ms: i64,
+        #[serde(rename = "inFlight")]
+        in_flight: bool,
+        force: bool,
+        #[serde(rename = "nowMs")]
+        now_ms: i64,
     },
 }
 
@@ -138,6 +206,76 @@ fn handle_op(op: QuotaCatalogOp) -> Result<Value, String> {
         } => serde_json::to_value(configured_catalog_choice(
             &models,
             configured_model.as_deref(),
+        ))
+        .map_err(|e| e.to_string()),
+        QuotaCatalogOp::IsSameClaudeUsageWindow { a, b } => Ok(Value::Bool(
+            is_same_claude_usage_window(a.as_ref(), b.as_ref()),
+        )),
+        QuotaCatalogOp::IsStaleClaudeUsageWindow {
+            previous,
+            incoming,
+            now_ms,
+        } => Ok(Value::Bool(is_stale_claude_usage_window(
+            previous.as_ref(),
+            &incoming,
+            now_ms,
+        ))),
+        QuotaCatalogOp::MapClaudeUsageWindow {
+            raw,
+            window_minutes,
+        } => serde_json::to_value(map_claude_usage_window(raw.as_ref(), window_minutes))
+            .map_err(|e| e.to_string()),
+        QuotaCatalogOp::MapClaudeOAuthUsage { payload, now_ms } => {
+            serde_json::to_value(map_claude_oauth_usage(&payload, now_ms))
+                .map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::ClassifyCodexRateLimitWindows { snapshot } => {
+            serde_json::to_value(classify_codex_rate_limit_windows(snapshot.as_deref()))
+                .map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::MapCodexRpcRateLimits { wrapper, now_ms } => {
+            serde_json::to_value(map_codex_rpc_rate_limits(&wrapper, now_ms))
+                .map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::MapCodexBackendUsage { payload, now_ms } => {
+            serde_json::to_value(map_codex_backend_usage(&payload, now_ms))
+                .map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::MapCodexBackendResetCredits { payload } => {
+            let mapped = map_backend_rate_limit_reset_credits(payload.as_ref()).flatten();
+            serde_json::to_value(mapped).map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::ParseMiniMaxUsagePayload {
+            body_text,
+            transport,
+            models,
+            now_ms,
+        } => serde_json::to_value(parse_minimax_usage_payload(
+            &body_text,
+            &transport,
+            models.as_ref(),
+            now_ms,
+        ))
+        .map_err(|e| e.to_string()),
+        QuotaCatalogOp::RedactMiniMaxSecret { value } => {
+            Ok(Value::String(redact_minimax_secret(&value)))
+        }
+        QuotaCatalogOp::PlanActiveWindowRefresh { providers, now_ms } => {
+            serde_json::to_value(plan_active_window_refresh(&providers, now_ms))
+                .map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::EvaluateInactiveAccountsRefresh {
+            accounts,
+            last_fetch_at_ms,
+            in_flight,
+            force,
+            now_ms,
+        } => serde_json::to_value(evaluate_inactive_accounts_refresh(
+            &accounts,
+            last_fetch_at_ms,
+            in_flight,
+            force,
+            now_ms,
         ))
         .map_err(|e| e.to_string()),
     }

@@ -13,12 +13,12 @@ import type {
   ProviderRateLimits,
   RateLimitWindow
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { isSameClaudeUsageReset } from '../providers/claude/claude-usage-window'
 import {
-  isSameClaudeUsageReset,
-  isSameClaudeUsageWindow,
-  isStaleClaudeUsageWindow,
-  mapClaudeUsageWindow
-} from '../providers/claude/claude-usage-window'
+  isSameClaudeUsageWindowViaRust,
+  isStaleClaudeUsageWindowViaRust,
+  mapClaudeUsageWindowViaRust
+} from '../rust-quota-aggregation-client'
 import { claudeOAuthUsageDisabledResult } from '../providers/claude/claude-usage-result'
 import {
   ClaudeLiveUsageSessionReports,
@@ -151,7 +151,7 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
     this.lastClaudeAuthSnapshot = snapshot
   }
 
-  ingestLiveClaudeRateLimits(event: ClaudeStatusLineRateLimits): void {
+  async ingestLiveClaudeRateLimits(event: ClaudeStatusLineRateLimits): Promise<void> {
     // Wait for a selected-account snapshot rather than guessing live-post attribution.
     const snapshot = this.lastClaudeAuthSnapshot
     if (!snapshot) {
@@ -179,11 +179,11 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
       : null
     const sessionReports = this.claudeSessionReports
     // An idle session's older snapshot must not roll back newer account usage.
-    const keepIfNewer = (
+    const keepIfNewer = async (
       kind: ClaudeLiveUsageWindowKind,
       incoming: RateLimitWindow | null,
       current: RateLimitWindow | null | undefined
-    ): RateLimitWindow | null => {
+    ): Promise<RateLimitWindow | null> => {
       if (!incoming) {
         return null
       }
@@ -191,23 +191,29 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
       if (
         current &&
         sessionReports.isUnchanged(reporterKey, configDir, kind, incoming) &&
-        !isSameClaudeUsageWindow(current, incoming) &&
+        !(await isSameClaudeUsageWindowViaRust(current, incoming)) &&
         sessionReports.isResetWindow(configDir, kind, incoming, now)
       ) {
         return null
       }
       if (
-        isStaleClaudeUsageWindow(current, incoming, now) &&
+        (await isStaleClaudeUsageWindowViaRust(current, incoming, now)) &&
         !(reset && isSameClaudeUsageReset(current?.resetsAt ?? null, incoming.resetsAt))
       ) {
         return null
       }
-      return isSameClaudeUsageWindow(current ?? null, incoming) ? (current ?? null) : incoming
+      return (await isSameClaudeUsageWindowViaRust(current ?? null, incoming))
+        ? (current ?? null)
+        : incoming
     }
-    const incomingSession = mapClaudeUsageWindow(event.fiveHour ?? undefined, 300)
-    const incomingWeekly = mapClaudeUsageWindow(event.sevenDay ?? undefined, 10080)
-    const freshSession = keepIfNewer('session', incomingSession, previous?.session)
-    const freshWeekly = keepIfNewer('weekly', incomingWeekly, previous?.weekly)
+    const [incomingSession, incomingWeekly] = await Promise.all([
+      mapClaudeUsageWindowViaRust(event.fiveHour ?? undefined, 300),
+      mapClaudeUsageWindowViaRust(event.sevenDay ?? undefined, 10080)
+    ])
+    const [freshSession, freshWeekly] = await Promise.all([
+      keepIfNewer('session', incomingSession, previous?.session),
+      keepIfNewer('weekly', incomingWeekly, previous?.weekly)
+    ])
     if (reporterKey !== null) {
       sessionReports.remember(
         reporterKey,
@@ -233,8 +239,8 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
     const droppedStale = (incomingSession && !freshSession) || (incomingWeekly && !freshWeekly)
     if (
       droppedStale &&
-      isSameClaudeUsageWindow(previous?.session ?? null, session) &&
-      isSameClaudeUsageWindow(previous?.weekly ?? null, weekly)
+      (await isSameClaudeUsageWindowViaRust(previous?.session ?? null, session)) &&
+      (await isSameClaudeUsageWindowViaRust(previous?.weekly ?? null, weekly))
     ) {
       return
     }
@@ -262,8 +268,8 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
       previous?.status === 'ok' &&
       previous.usageMetadata?.source === 'live-session' &&
       now - previous.updatedAt < LIVE_CLAUDE_INGEST_DEDUPE_MS &&
-      isSameClaudeUsageWindow(previous.session, session) &&
-      isSameClaudeUsageWindow(previous.weekly, weekly)
+      (await isSameClaudeUsageWindowViaRust(previous.session, session)) &&
+      (await isSameClaudeUsageWindowViaRust(previous.weekly, weekly))
     ) {
       return
     }

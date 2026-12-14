@@ -30,6 +30,7 @@ mod opencode_record;
 mod opencode_schema;
 mod opencode_sqlite;
 mod provider_record;
+mod quota_aggregation;
 mod quota_response;
 mod raw_record_input;
 mod usage_timestamp;
@@ -59,6 +60,22 @@ pub use model_catalog::{
 };
 pub use muse_record::{MuseContext, parse_muse_record};
 pub use opencode_sqlite::aggregate_opencode_database;
+pub use quota_aggregation::{
+    ActiveWindowRefreshPlan, ClassifiedCodexWindows, ClaudeExtraUsageBalance,
+    ClaudeOAuthUsageResult, ClaudeUsageWindowInput, CodexCreditBalance,
+    CodexIndividualLimitSnapshot, CodexProviderRateLimits, CodexRateLimitWindowsSnapshot,
+    CodexRateWindowSnapshot, CodexRateWindowSnapshotExport, CodexResetCreditItem,
+    InactiveAccountScheduleInput, InactiveAccountsRefreshDecision, MiniMaxRateLimits,
+    MiniMaxUsageMetadata, MiniMaxUsageSnapshot, ProviderRefreshInput, RateLimitResetCredits,
+    classify_codex_rate_limit_windows, evaluate_inactive_accounts_refresh, failure_retry_due,
+    is_retry_after_active, is_same_claude_usage_reset, is_same_claude_usage_window,
+    is_stale_claude_usage_window, map_backend_rate_limit_reset_credits,
+    map_claude_oauth_usage, map_claude_usage_window, map_codex_backend_usage,
+    map_codex_credits, map_codex_individual_limit_window, map_codex_rate_limit_window,
+    map_codex_rpc_rate_limits, map_rpc_rate_limit_reset_credits, parse_claude_usage_reset_timestamp,
+    parse_minimax_models, parse_minimax_usage_item, parse_minimax_usage_payload,
+    plan_active_window_refresh, redact_minimax_secret, select_minimax_snapshot,
+};
 pub use quota_response::{
     CursorCurrentPeriodUsage, CursorUsageMapping, MuseRateLimits, MuseUsageReading,
     OpenCodeGoUsageWindows, ProviderRateLimits, RateLimitBucket, RateLimitWindow, UsageMetadata,
