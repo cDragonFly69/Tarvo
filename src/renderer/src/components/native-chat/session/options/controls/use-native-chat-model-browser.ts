@@ -155,7 +155,7 @@ export function useNativeChatModelBrowser(
     const currentProviders =
       currentClient === 'antigravity' ? antigravityCcsProviders : control.providers
     const compatibleProvider =
-      currentClient && currentClient !== 'dsh'
+      currentClient && currentClient !== 'dsh' && requested.app === currentClient
         ? currentProviders.find((entry) => entry.id === requested.providerId)
         : undefined
     if (compatibleProvider && currentClient && currentClient !== 'dsh') {

@@ -231,44 +231,8 @@ export function NativeChatProviderField(props: {
   )
 }
 
-function resolveDisplayedProvider(props: {
-  control: NativeChatCcSwitchControl
-  alternate: { providers: readonly CcSwitchProvider[] }
-  codex?: { providers: readonly CcSwitchProvider[] }
-  antigravity: { providers: readonly CcSwitchProvider[] }
-  effectiveApp: ModelRouteClientApp
-  sourceBrowse: NativeChatSourceBrowse | null
-}): CcSwitchProvider | undefined {
-  const { control, alternate, codex, antigravity, effectiveApp, sourceBrowse } = props
-  if (sourceBrowse) {
-    if (!sourceBrowse.providerId) {
-      return undefined
-    }
-    const pool =
-      effectiveApp === 'antigravity'
-        ? antigravity.providers
-        : effectiveApp === control.app
-          ? control.providers
-          : effectiveApp === 'codex' && !control.app
-            ? (codex?.providers ?? [])
-            : alternate.providers
-    return pool.find((entry) => entry.id === sourceBrowse.providerId)
-  }
-  if (effectiveApp === 'antigravity') {
-    const routeId = control.selection?.route?.providerId
-    if (routeId) {
-      const routed = antigravity.providers.find((entry) => entry.id === routeId)
-      if (routed) {
-        return routed
-      }
-    }
-    return antigravity.providers.find((entry) => entry.current) ?? antigravity.providers[0]
-  }
-  const routeId = control.selection?.route?.providerId
-  return routeId ? control.providers.find((entry) => entry.id === routeId) : undefined
-}
-
 export function NativeChatOptionProviderControl(props: {
+  displayedProvider: CcSwitchProvider | undefined
   control: NativeChatCcSwitchControl
   alternate: { providers: readonly CcSwitchProvider[]; error: string | null }
   codex?: { providers: readonly CcSwitchProvider[]; error: string | null }
@@ -297,7 +261,7 @@ export function NativeChatOptionProviderControl(props: {
   const settings = useAppStore((state) => state.settings)
   const refreshRateLimits = useAppStore((state) => state.refreshRateLimits)
   const effectiveApp = props.sourceBrowse?.app ?? props.selectedClient ?? props.currentApp
-  const displayedProvider = resolveDisplayedProvider({ ...props, effectiveApp })
+  const { displayedProvider } = props
   const nativeAccount =
     effectiveApp === 'antigravity'
       ? props.antigravity.nativeAccount

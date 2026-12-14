@@ -63,19 +63,18 @@ export function NativeChatSessionOptionPopover(
   const canBrowseSources = ccSwitch.available || isDirectClient
   const editingCurrentSource =
     browsingCurrent && (!sourceBrowse || sourceBrowse.providerId === route?.providerId)
-  const effectiveProviderId = route?.providerId ?? eff?.providerId
+  const activeProviderId =
+    route?.providerId ??
+    (currentClientApp === 'antigravity' ? antigravityCatalog.activeProviderId : undefined)
+  const effectiveProviderId =
+    currentClientApp === 'antigravity' ? activeProviderId : (activeProviderId ?? eff?.providerId)
   const provider =
     ccSwitch.providers.find((e) => e.id === effectiveProviderId) ??
     antigravityCatalog.providers.find((e) => e.id === effectiveProviderId)
-  const activeAntigravity =
-    antigravityCatalog.providers.find((e) => e.current) ?? antigravityCatalog.providers[0]
-  const antigravityAccountLabel =
-    currentClientApp === 'antigravity' ? activeAntigravity?.name : undefined
   const apiProviderRoute = Boolean(route && provider?.authentication === 'api')
   const modelEffort = useNativeChatModelEffort({
     app: ccSwitch.available ? ccSwitch.app : undefined,
     agent: props.agent ?? currentClientApp,
-    antigravityAccountLabel,
     providerId: apiProviderRoute ? provider?.id : undefined,
     route,
     provider,
@@ -120,12 +119,10 @@ export function NativeChatSessionOptionPopover(
   const modelFocus = useNativeChatPickerFocusReturn(props.focusComposer)
   const browsedProvider = sourceBrowse
     ? browser.providers.find((entry) => entry.id === sourceBrowse.providerId)
-    : currentClientApp === 'antigravity'
-      ? (provider ?? activeAntigravity)
-      : provider
+    : provider
   const sourceLabel =
     browsedProvider?.name ??
-    eff?.providerLabel ??
+    modelEffort.selectedProviderLabel ??
     t('modelRoute.nativeSource', 'Client configuration')
   const sourceName = nativeChatPickerAccessibleName(
     t('modelRoute.sources', 'API providers and subscriptions'),
@@ -208,6 +205,7 @@ export function NativeChatSessionOptionPopover(
           selectedClient,
           currentModel,
           modelLabel,
+          displayedProvider: browsedProvider,
           sourceLabel,
           accessibleName: sourceName,
           sourceBrowse,
@@ -281,9 +279,6 @@ export function NativeChatSessionOptionPopover(
       onPickModel: props.onPickModel,
       notePick: modelFocus.notePick
     })
-  const activeProviderId =
-    route?.providerId ??
-    (currentClientApp === 'antigravity' ? antigravityCatalog.activeProviderId : undefined)
   const sourceBusy =
     !browsingCurrent &&
     browser.selectedSource.loading &&
