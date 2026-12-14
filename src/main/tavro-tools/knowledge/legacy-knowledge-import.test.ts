@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -259,6 +259,206 @@ test('rejects lone UTF-16 surrogates without terminating the persistent Rust run
     expect((await runtime.search({ query: '😀' })).total).toBe(1)
   } finally {
     await runtime.close()
+    await rm(root, { force: true, recursive: true })
+  }
+})
+
+test('enforces YAML collection tags, complex keys, JS Number rounding, cross-platform paths, and missing-binary errors via real Rust binary', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'tavro-knowledge-domain32-'))
+  const targetPath = join(root, 'knowledge.sqlite')
+  try {
+    const missingRuntime = new RustKnowledgeRuntime({
+      executable: join(root, 'missing-tavro-rust'),
+      database: targetPath
+    })
+    await expect(missingRuntime.search({ query: '' })).rejects.toThrow()
+    await missingRuntime.close()
+
+    const runtime = new RustKnowledgeRuntime({
+      executable: resolveRustRuntimePath(),
+      database: targetPath
+    })
+    try {
+      const importInvalidMarkdown = async (id: string, md: string) => {
+        const sub = await mkdtemp(join(root, `invalid-${id}-`))
+        const folder = join(sub, 'knowledge', 'local')
+        const donorPath = join(sub, 'workspace.sqlite')
+        await mkdir(folder, { recursive: true })
+        const donor = new DatabaseSync(donorPath)
+        try {
+          donor.exec(
+            'PRAGMA user_version = 1; PRAGMA application_id = 1146246734; CREATE TABLE records (family TEXT, id TEXT, revision INTEGER, body TEXT)'
+          )
+          const card = legacyCard(id, 1, '正文')
+          donor.prepare('INSERT INTO records VALUES (?, ?, 1, ?)').run(
+            'knowledge:card',
+            JSON.stringify(['local', id]),
+            JSON.stringify({
+              account: 'local',
+              card,
+              path: 'card.md',
+              markdown: md,
+              sha256: contentSHA256(md)
+            })
+          )
+          await writeFile(join(folder, 'card.md'), md)
+          await expect(runtime.importLegacy(donorPath)).rejects.toThrow()
+        } finally {
+          donor.close()
+        }
+      }
+
+      const base = renderCardMarkdown(legacyCard('kc_yaml_edge', 1, '正文'))
+      for (const [label, invalidMd] of [
+        ['set', base.replace('\n---\n', '\npersonalMemory: !!set {a: null}\n---\n')],
+        ['omap', base.replace('\n---\n', '\npersonalMemory: !!omap [{a: 1}]\n---\n')],
+        ['pairs', base.replace('\n---\n', '\npersonalMemory: !!pairs [{a: 1}]\n---\n')],
+        ['map-key', base.replace('\n---\n', '\n? {a: 1}\n: val\n---\n')],
+        ['seq-key', base.replace('\n---\n', '\n? [1, 2]\n: val\n---\n')],
+        ['null-key', base.replace('\n---\n', '\npersonalMemory: {null: 1}\n---\n')]
+      ]) {
+        await importInvalidMarkdown(label, invalidMd)
+      }
+
+      // Cross-platform rejected paths & symlink escape in legacy import
+      for (const [idx, badPath] of [
+        'C:\\outside.md',
+        'C:/outside.md',
+        'C:outside.md',
+        '\\\\server\\share\\card.md',
+        '//server/share/card.md',
+        '../outside.md'
+      ].entries()) {
+        const sub = await mkdtemp(join(root, `path-${idx}-`))
+        const folder = join(sub, 'knowledge', 'local')
+        const donorPath = join(sub, 'workspace.sqlite')
+        await mkdir(folder, { recursive: true })
+        const donor = new DatabaseSync(donorPath)
+        try {
+          donor.exec(
+            'PRAGMA user_version = 1; PRAGMA application_id = 1146246734; CREATE TABLE records (family TEXT, id TEXT, revision INTEGER, body TEXT)'
+          )
+          const card = legacyCard(`kc_bad_path_${idx}`, 1, '正文')
+          const md = renderCardMarkdown(card)
+          donor.prepare('INSERT INTO records VALUES (?, ?, 1, ?)').run(
+            'knowledge:card',
+            JSON.stringify(['local', card.id]),
+            JSON.stringify({
+              account: 'local',
+              card,
+              path: badPath,
+              markdown: md,
+              sha256: contentSHA256(md)
+            })
+          )
+          await expect(runtime.importLegacy(donorPath)).rejects.toThrow()
+        } finally {
+          donor.close()
+        }
+      }
+
+      if (process.platform !== 'win32') {
+        const sub = await mkdtemp(join(root, 'symlink-escape-'))
+        const folder = join(sub, 'knowledge', 'local')
+        const donorPath = join(sub, 'workspace.sqlite')
+        await mkdir(folder, { recursive: true })
+        await writeFile(join(sub, 'outside.md'), 'secret')
+        await symlink(join(sub, 'outside.md'), join(folder, 'escape.md'))
+        const donor = new DatabaseSync(donorPath)
+        try {
+          donor.exec(
+            'PRAGMA user_version = 1; PRAGMA application_id = 1146246734; CREATE TABLE records (family TEXT, id TEXT, revision INTEGER, body TEXT)'
+          )
+          const card = legacyCard('kc_symlink', 1, '正文')
+          card.sources = ['src_escape']
+          const md = renderCardMarkdown(card)
+          donor.prepare('INSERT INTO records VALUES (?, ?, 1, ?)').run(
+            'knowledge:card',
+            JSON.stringify(['local', card.id]),
+            JSON.stringify({
+              account: 'local',
+              card,
+              path: 'card.md',
+              markdown: md,
+              sha256: contentSHA256(md)
+            })
+          )
+          donor.prepare('INSERT INTO records VALUES (?, ?, 1, ?)').run(
+            'knowledge:source',
+            JSON.stringify(['local', 'src_escape']),
+            JSON.stringify({
+              account: 'local',
+              id: 'src_escape',
+              kind: 'note',
+              author: 'user',
+              origin: 'desktop:user',
+              captured_at: time,
+              content_path: 'escape.md',
+              sha256: contentSHA256('secret')
+            })
+          )
+          await writeFile(join(folder, 'card.md'), md)
+          await expect(runtime.importLegacy(donorPath)).rejects.toThrow()
+        } finally {
+          donor.close()
+        }
+      }
+
+      // Valid card with tagged keys, special numbers, and JS-rounded huge integer imports cleanly
+      const subOk = await mkdtemp(join(root, 'valid-edge-'))
+      const folderOk = join(subOk, 'knowledge', 'local')
+      const donorOkPath = join(subOk, 'workspace.sqlite')
+      await mkdir(folderOk, { recursive: true })
+      const donorOk = new DatabaseSync(donorOkPath)
+      try {
+        donorOk.exec(
+          'PRAGMA user_version = 1; PRAGMA application_id = 1146246734; CREATE TABLE records (family TEXT, id TEXT, revision INTEGER, body TEXT)'
+        )
+        const card = {
+          ...legacyCard('kc_edge_ok', 1, '特殊数值与标签键'),
+          sources: [],
+          personalMemory: {
+            '123': 's',
+            '1': 1,
+            true: 'b',
+            big: 9007199254740992,
+            oct: 63,
+            hex: 26,
+            inf: null,
+            ninf: null,
+            nan: null,
+            nz: 0
+          }
+        }
+        const md = renderCardMarkdown(card).replace(
+          '\n---\n',
+          '\npersonalMemory: {!!str 123: "s", !!int "001": 1, true: "b", big: 9007199254740993, oct: 0o77, hex: 0x1a, inf: .inf, ninf: -.inf, nan: .nan, nz: -0.0}\n---\n'
+        )
+        donorOk.prepare('INSERT INTO records VALUES (?, ?, 1, ?)').run(
+          'knowledge:card',
+          JSON.stringify(['local', card.id]),
+          JSON.stringify({
+            account: 'local',
+            card,
+            path: 'card.md',
+            markdown: md,
+            sha256: contentSHA256(md)
+          })
+        )
+        await writeFile(join(folderOk, 'card.md'), md)
+        await expect(runtime.importLegacy(donorOkPath)).resolves.toEqual({
+          imported: 1,
+          alreadyPresent: 0
+        })
+        const readBack = await runtime.read(card.id)
+        expect(readBack.id).toBe(card.id)
+      } finally {
+        donorOk.close()
+      }
+    } finally {
+      await runtime.close()
+    }
+  } finally {
     await rm(root, { force: true, recursive: true })
   }
 })
