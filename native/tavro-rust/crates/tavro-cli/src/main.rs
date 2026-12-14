@@ -102,6 +102,16 @@ enum Command {
     RuntimeProcessHost,
     /// Serve tool permissions, plugin containment/policy, and hook normalization over NDJSON stdio.
     ToolsPolicyOps,
+    /// Parse execution-host IDs and resolve worktree execution-host ownership over bounded JSON lines.
+    RemoteRouting,
+    /// Parse OpenSSH config, alias claims, home/ProgramData paths, and SFTP path guards over bounded JSON lines.
+    RemoteSshConfig,
+    /// Expand SSH config Includes, IdentityFile tokens, verify known_hosts/host-keys, and wrap POSIX commands over bounded JSON lines.
+    RemoteSshProtocol,
+    /// Run deterministic SSH reconnect ladder, error classification, host sleep-hold, and multiplexer lane scheduler over bounded NDJSON stdio.
+    RemoteSshScheduler,
+    /// Parse WSL UNC paths, drive-mount remapping, and /proc/mounts filtering over bounded JSON lines.
+    RemoteWslPath,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -263,6 +273,17 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "tools.mcp-registry",
                 "tools.bot-projection",
                 "tools.automation-rules",
+                "remote.execution-host-routing",
+                "remote.ssh-config",
+                "remote.ssh-include-expand",
+                "remote.ssh-identity-tokens",
+                "remote.ssh-host-keys",
+                "remote.ssh-posix-command-wrap",
+                "remote.ssh-reconnect-ladder",
+                "remote.ssh-reconnect-errors",
+                "remote.ssh-host-sleep-hold",
+                "remote.ssh-mux-scheduler",
+                "remote.wsl-paths",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -474,6 +495,36 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);
+        }
+        Command::RemoteRouting => {
+            return tavro_remote::serve_remote_routing(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
+        }
+        Command::RemoteSshConfig => {
+            return tavro_remote::serve_remote_ssh_config(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
+        }
+        Command::RemoteSshProtocol => {
+            return tavro_remote::serve_remote_ssh_protocol(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
+        }
+        Command::RemoteSshScheduler => {
+            return tavro_remote::serve_remote_ssh_scheduler(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
+        }
+        Command::RemoteWslPath => {
+            return tavro_remote::serve_remote_wsl_path(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
         }
         Command::ClaudeRecords {
             fallback_session_id,

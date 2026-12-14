@@ -3,6 +3,7 @@ import {
   MAX_MESSAGE_SIZE
 } from '../../../shared/remote-runtime/relay/relay-frame-decoder'
 import { SshMultiplexerWriterLaneScheduler } from './ssh-multiplexer-writer-lane-scheduler'
+import { checkMuxAdmissionViaRust } from '../config/rust-remote-ssh-scheduler-bridge'
 import type {
   WriteAmbiguityReason,
   WriteRefusalReason
@@ -119,7 +120,7 @@ export class SshMultiplexerTransportWriter {
     if (lane === 'liveness' && this.saturated) {
       this.writeEntry(entry)
     } else {
-      this.scheduler.enqueue(entry, lane)
+      this.scheduler.enqueue(entry, lane, data.length)
       this.pump()
     }
     return true
@@ -143,15 +144,25 @@ export class SshMultiplexerTransportWriter {
   }
 
   private admissionError(bytes: number, lane: MultiplexerWriterLane): Error | null {
-    const byteLimit =
-      lane === 'ordinary' ? MULTIPLEXER_ORDINARY_QUEUE_MAX_BYTES : MULTIPLEXER_CONTROL_RESERVE_BYTES
-    const retainedBytes = lane === 'ordinary' ? this.ordinaryBytes : this.controlBytes
-    const frameLimit = lane === 'ordinary' ? ORDINARY_QUEUE_MAX_FRAMES : CONTROL_QUEUE_MAX_FRAMES
-    const retainedFrames = lane === 'ordinary' ? this.ordinaryFrames : this.controlFrames
-    if (retainedBytes + bytes <= byteLimit && retainedFrames < frameLimit) {
-      return null
-    }
-    return new Error(`Multiplexer ${lane} write queue exceeded its bounded capacity`)
+    const admission = checkMuxAdmissionViaRust({
+      lane,
+      bytes,
+      retainedOrdinaryBytes: this.ordinaryBytes,
+      retainedOrdinaryFrames: this.ordinaryFrames,
+      retainedControlBytes: this.controlBytes,
+      retainedControlFrames: this.controlFrames,
+      limits: {
+        ordinaryMaxBytes: MULTIPLEXER_ORDINARY_QUEUE_MAX_BYTES,
+        ordinaryMaxFrames: ORDINARY_QUEUE_MAX_FRAMES,
+        controlMaxBytes: MULTIPLEXER_CONTROL_RESERVE_BYTES,
+        controlMaxFrames: CONTROL_QUEUE_MAX_FRAMES
+      }
+    })
+    return admission.admitted
+      ? null
+      : new Error(
+          admission.reason ?? `Multiplexer ${lane} write queue exceeded its bounded capacity`
+        )
   }
 
   private pump(): void {
