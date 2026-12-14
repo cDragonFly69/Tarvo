@@ -115,13 +115,14 @@ const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
   const onActivate = useWorktreeAgentActivation(worktree.id, worktree.hostId)
   const focusedPaneKey = useFocusedAgentPaneKey(worktree.id)
   const acknowledgedAt = useAppStore((s) => s.acknowledgedAgentsByPaneKey[paneKey] ?? 0)
-  const isActiveWorktree = useAppStore((s) => s.activeWorktreeId === worktree.id)
+  const activePaneKey = session.activationPaneKey ?? paneKey
 
   const sessionMeta = useMemo<CompactAgentSessionMeta>(
     () => ({
       branchSubtitle: null,
       workspaceTitle: worktree.displayName || worktree.branch || worktree.id,
-      isActiveWorktree,
+      // Flat project sessions are per-tab/pane rows, never highlight every sibling via worktree selection.
+      isActiveWorktree: false,
       isChildWorktree: false,
       isPinned: Boolean(worktree.isPinned),
       onTogglePin: () =>
@@ -132,7 +133,7 @@ const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
             !worktree.isPinned
           )
     }),
-    [worktree, isActiveWorktree]
+    [worktree]
   )
 
   return (
@@ -152,7 +153,7 @@ const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
           session.rowSource === 'live' && acknowledgedAt < agentAttentionTurnAt(session.entry)
         }
         onActivate={onActivate}
-        isFocusedPane={paneKey === focusedPaneKey}
+        isFocusedPane={paneKey === focusedPaneKey || activePaneKey === focusedPaneKey}
         parentConversationDescription={
           opensClaudeParentConversation(session)
             ? t('auto.lib.claudeAgentRowView.openParentConversation', 'Open parent conversation')

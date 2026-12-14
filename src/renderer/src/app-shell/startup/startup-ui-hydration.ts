@@ -6,6 +6,7 @@ import {
 } from '../../../../shared/workspace-view/sleeping-workspace-visibility'
 import { DEFAULT_STATUS_BAR_ITEMS } from '../../../../shared/status-bar/status-bar-defaults'
 import { DEFAULT_WORKTREE_CARD_PROPERTIES } from '../../../../shared/worktree/row-display/card-properties'
+import { DEFAULT_LEFT_SIDEBAR_WIDTH } from '../../../../shared/tavro-profiles/constants'
 import type { PersistedUIState } from '../../../../shared/tavro-profiles/persisted-ui-state-types'
 
 export function hydratePersistedUIAfterStartupRead({
@@ -38,7 +39,7 @@ export function getStartupErrorFallbackUI(uiHydrated: boolean): PersistedUIState
     lastActiveRepoId: null,
     lastActiveWorktreeId: null,
     activeView: 'terminal',
-    sidebarWidth: 280,
+    sidebarWidth: DEFAULT_LEFT_SIDEBAR_WIDTH,
     rightSidebarOpen: true,
     rightSidebarTab: 'explorer',
     rightSidebarExplorerView: 'files',

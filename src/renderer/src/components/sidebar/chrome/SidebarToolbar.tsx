@@ -65,16 +65,9 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
   return (
     <div className="mt-auto shrink-0 border-t border-worktree-sidebar-border/80">
       <SidebarAccountSwitcher />
-      <div className="flex items-center justify-between px-2.5 pt-0.5 pb-2">
-        <div className="flex min-w-0 items-center gap-1">
-          {appRailVisible ? null : (
-            <>
-              <SidebarSettingsHelpMenu />
-              <AppRailUpdateCenterButton placement="toolbar" />
-            </>
-          )}
-        </div>
-        <div className="flex items-center gap-1">
+      <div className="flex items-center justify-between gap-2 px-2 pt-0.5 pb-2">
+        <div data-sidebar-toolbar-left="" className="flex min-w-0 items-center gap-1">
+          {appRailVisible ? null : <SidebarSettingsHelpMenu />}
           <ScrollToCurrentWorkspaceToolbarButton />
           <Tooltip
             open={boardLabelOpen && !boardLabelSuppressed}
@@ -143,6 +136,9 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
               {movedHintText}
             </WorkspaceBoardMovedHint>
           ) : null}
+        </div>
+        <div data-sidebar-toolbar-right="" className="flex shrink-0 items-center gap-1">
+          {appRailVisible ? null : <AppRailUpdateCenterButton placement="toolbar" />}
         </div>
       </div>
     </div>

@@ -2002,7 +2002,7 @@ html.native-shell .app-layout {
 }
 
 .titlebar-traffic-light-pad {
-  width: calc(80px / var(--ui-zoom-factor, 1));
+  width: calc(74px / var(--ui-zoom-factor, 1));
   flex-shrink: 0;
 }
 
@@ -2160,10 +2160,12 @@ html.native-shell .app-layout {
   align-items: center;
   gap: 4px;
   height: 24px;
+  min-width: 0;
+  flex-shrink: 1;
   max-width: min(280px, 32vw);
   margin-left: 0;
-  margin-right: 2px;
-  padding: 0 4px;
+  margin-right: 0;
+  padding: 0 3px;
   border-radius: 4px;
   color: var(--muted-foreground);
   font-size: 12px;
@@ -2181,7 +2183,9 @@ html.native-shell .app-layout {
 }
 
 .titlebar-app-name-main {
-  flex: 0 0 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .editor-header {

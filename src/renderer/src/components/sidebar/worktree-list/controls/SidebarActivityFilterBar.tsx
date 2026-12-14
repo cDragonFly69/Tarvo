@@ -69,7 +69,7 @@ export const SidebarActivityFilterBar = React.memo(function SidebarActivityFilte
           aria-selected={mode === 'all'}
           data-sidebar-filter-tab="all"
           className={cn(
-            'relative z-10 cursor-pointer rounded-md py-1 text-center font-medium transition-colors',
+            'relative z-10 min-w-0 cursor-pointer truncate rounded-md px-1 py-1 text-center font-medium transition-colors',
             mode === 'all'
               ? 'text-worktree-sidebar-foreground'
               : 'text-muted-foreground hover:text-worktree-sidebar-foreground'
@@ -84,7 +84,7 @@ export const SidebarActivityFilterBar = React.memo(function SidebarActivityFilte
           aria-selected={mode === 'unread'}
           data-sidebar-filter-tab="unread"
           className={cn(
-            'relative z-10 inline-flex cursor-pointer items-center justify-center gap-1 rounded-md py-1 text-center font-medium transition-colors',
+            'relative z-10 inline-flex min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1 py-1 text-center font-medium transition-colors',
             mode === 'unread'
               ? 'text-worktree-sidebar-foreground'
               : 'text-muted-foreground hover:text-worktree-sidebar-foreground'
@@ -112,7 +112,7 @@ export const SidebarActivityFilterBar = React.memo(function SidebarActivityFilte
           aria-selected={mode === 'active'}
           data-sidebar-filter-tab="active"
           className={cn(
-            'relative z-10 inline-flex cursor-pointer items-center justify-center gap-1 rounded-md py-1 text-center font-medium transition-colors',
+            'relative z-10 inline-flex min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1 py-1 text-center font-medium transition-colors',
             mode === 'active'
               ? 'text-worktree-sidebar-foreground'
               : 'text-muted-foreground hover:text-worktree-sidebar-foreground'

@@ -238,12 +238,10 @@ export function SidebarAccountSwitcher(): React.JSX.Element | null {
 
   const fullAccountLabel = currentAccount.label || getProviderDisplayName(activeProvider)
   const { primary: primaryAccountName, email: accountEmail } = splitAccountDisplay(fullAccountLabel)
-  const secondaryEmail =
-    accountEmail ??
-    (currentAccount.detail && currentAccount.detail.includes('@') ? currentAccount.detail : null)
+  const secondaryEmail = accountEmail
 
   return (
-    <div className="px-2.5 pt-2 pb-1">
+    <div className="px-2 pt-2 pb-1">
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
           <button
@@ -251,22 +249,22 @@ export function SidebarAccountSwitcher(): React.JSX.Element | null {
             data-sidebar-account-switcher=""
             title={fullAccountLabel}
             className={cn(
-              'flex min-h-13 w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
+              'flex min-h-12 w-full items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
               open && 'bg-worktree-sidebar-accent'
             )}
           >
             <AccountAvatar entry={currentAccount} size="md" />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="min-w-0 truncate text-[13px] font-semibold leading-tight text-worktree-sidebar-foreground">
+              <span className="min-w-0 truncate text-[12.5px] font-semibold leading-tight text-worktree-sidebar-foreground">
                 {primaryAccountName}
               </span>
               {secondaryEmail ? (
-                <span className="min-w-0 truncate text-[11px] leading-tight text-muted-foreground">
+                <span className="min-w-0 truncate text-[10.5px] leading-tight text-muted-foreground">
                   {secondaryEmail}
                 </span>
               ) : null}
             </span>
-            <span className="flex shrink-0 items-center gap-1.5">
+            <span className="flex shrink-0 items-center gap-1">
               {providers.slice(0, 2).map((provider) => {
                 const pair = selectProviderQuotaRingPair(provider)
                 const failed = isProviderQuotaFetchFailed(provider)
@@ -278,12 +276,12 @@ export function SidebarAccountSwitcher(): React.JSX.Element | null {
                     innerUsedPercent={pair.innerUsedPercent}
                     hasReading={pair.hasReading}
                     isFailed={failed}
-                    size={32}
+                    size={26}
                     strokeScale={1.25}
                   />
                 )
               })}
-              <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground/80" aria-hidden />
+              <ChevronsUpDown className="size-3 shrink-0 text-muted-foreground/80" aria-hidden />
             </span>
           </button>
         </PopoverTrigger>

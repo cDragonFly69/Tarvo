@@ -221,6 +221,20 @@
   - 凡是在 `VirtualizedWorktreeViewport` 中对 `rows` 做派生转换（如拍平为 `renderRows`）时，**所有依赖 `projection.frames` 或虚拟行下标的 Hook（布局几何、拖拽会话、测量同步）必须统一消费同一份 `renderRows`**，并保持 `tc:web` 零类型错误。
   - 统计 Bot 工作者「运行中」状态时，必须复用 `countLiveBotWorkspaces` 语义（仅 `'working' | 'monitoring'`），**禁止把 `'active'`（有打开终端/空闲会话）当作运行中**。
 
+### BUG-020：侧边栏扁平项目会话列表同时高亮同一 worktree 下的全部会话
+
+- **状态**：已修复
+- **分类**：侧边栏会话选中态 / 活跃 Tab 同步
+- **现象**：在项目分组（`groupBy === 'repo'`）扁平会话列表中，当同一项目/worktree 下打开多个会话 Tab（例如 `ai_test` 下 3 个会话）时，侧边栏会将这 3 个会话同时渲染为灰色选中高亮态，而实际主区仅激活了其中 1 个 Tab。
+- **根因**：`ProjectFlatSessionItem`（`src/renderer/src/components/sidebar/worktree-list/rows/ProjectFlatSessionList.tsx`）将工作区级判断 `isActiveWorktree = s.activeWorktreeId === worktree.id` 透传进 `sessionMeta.isActiveWorktree`；而 `CompactAgentRow`（`src/renderer/src/components/sidebar/workspace-card/activity/worktree-card-compact-agent-row.tsx`）的高亮表达式为 `(view ? view.current && view.focused : isFocusedPane) || Boolean(sessionMeta?.isActiveWorktree)`。同一 worktree 下所有兄弟会话共享同一个 `worktree.id`，导致 `sessionMeta.isActiveWorktree` 全部为 `true`，覆盖了精确到 `paneKey` 的 `isFocusedPane` 判定。
+- **修复方案**：
+  - `ProjectFlatSessionItem` 移除工作区级 `isActiveWorktree` 订阅，向 `sessionMeta` 明确传入 `isActiveWorktree: false`，并将 `isFocusedPane` 绑定到 `paneKey === focusedPaneKey || (session.activationPaneKey ?? paneKey) === focusedPaneKey`（由 `useFocusedAgentPaneKey(worktree.id)` 精确解析当前活跃 worktree 下的当前活跃 `agent-session` / `terminal` 窗格）。
+  - 保留 `worktree-card-surface.tsx` 仅在单会话合并行（`sessionsOnly`）使用 `isActiveWorktree` 的既有行为。
+- **回归测试**：`src/renderer/src/components/sidebar/worktree-list/rows/ProjectFlatSessionList.selection.test.tsx`（验证同一 worktree 下 3 个会话仅高亮当前活跃的 1 个，切换活跃 Tab、切换项目及切换 Bot 时高亮唯一且精确同步）
+- **重构注意事项**：
+  - 凡是按**会话/Tab 粒度**渲染的侧边栏行组件，**严禁仅用 `activeWorktreeId === worktree.id` 决定选中高亮**，必须按 `activeWorktreeId + activeTabId/paneKey`（或 `useFocusedAgentPaneKey`）做唯一会话级匹配。
+  - 仅在单会话工作区合并为单一卡片行且无外层工作区卡片（`sessionsOnly`）时，才允许回退到工作区级高亮。
+
 ---
 
 ## 五、Rust 迁移边界与兼容性（Rust Migration Parity）

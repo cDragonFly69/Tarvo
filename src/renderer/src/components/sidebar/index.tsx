@@ -46,6 +46,10 @@ import {
 } from '@/components/app-rail/app-rail-layout'
 import { useRailPageListFocusRelease } from '@/components/app-rail/rail-page-list-focus-loss'
 import { setWorkspaceListRegionPresent } from '@/components/app-rail/workspace-list-region-presence'
+import {
+  MAX_LEFT_SIDEBAR_WIDTH,
+  MIN_LEFT_SIDEBAR_WIDTH
+} from '../../../../shared/tavro-profiles/constants'
 import { WorktreeCardsUpdateNotice } from './workspace-card/template/WorktreeCardsUpdateNotice'
 
 // Load the shared Activity badge/list pipeline after the sidebar shell.
@@ -55,9 +59,9 @@ const AgentDashboardSidebarHost = lazyWithRetry(
   () => import('../dashboard/sidebar/AgentDashboardSidebarHost')
 )
 
-const MIN_WIDTH = 220
+const MIN_WIDTH = MIN_LEFT_SIDEBAR_WIDTH
 const LEFT_SIDEBAR_COLLAPSE_THRESHOLD = 150
-const MAX_WIDTH = 500
+const MAX_WIDTH = MAX_LEFT_SIDEBAR_WIDTH
 const sidebarSectionDragModifiers: Modifier[] = [
   ({ draggingNodeRect, scrollableAncestorRects: [viewport], transform }) => ({
     ...transform,
