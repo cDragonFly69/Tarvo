@@ -1,3 +1,4 @@
+pub mod bot_projection;
 pub mod containment;
 pub mod manifest;
 pub mod mcp_registry;

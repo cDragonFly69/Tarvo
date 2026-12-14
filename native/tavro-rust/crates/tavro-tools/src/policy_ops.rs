@@ -1,3 +1,9 @@
+use crate::bot_projection::{
+    ActiveWorkProjectionInput, AgentPhaseChangeInput, BotActiveWorkSection, BotChangeScope,
+    ClassifiedPhaseChange, NormalizedBotWorkRow, ReducedBotChangeNotice,
+    classify_agent_phase_change, normalize_bot_work_rows, project_bot_active_work,
+    reduce_bot_change_notices,
+};
 use crate::containment::{
     ArtifactKind, DeclaredArtifactSpec, resolve_path_from_real_root, validate_declared_artifacts,
 };
@@ -109,6 +115,20 @@ pub enum ToolsPolicyRequest {
         held: Vec<String>,
         sorted: HashMap<String, SortedPluginServer>,
     },
+    ReduceBotChangeNotices {
+        scopes: Vec<BotChangeScope>,
+    },
+    ClassifyBotPhaseChange {
+        #[serde(flatten)]
+        input: AgentPhaseChangeInput,
+    },
+    NormalizeBotWorkRows {
+        rows: Vec<Value>,
+    },
+    ProjectBotActiveWork {
+        #[serde(flatten)]
+        input: ActiveWorkProjectionInput,
+    },
 }
 
 #[derive(Debug, Serialize)]
@@ -177,6 +197,24 @@ enum ToolsPolicyResponse {
         settled: bool,
         #[serde(rename = "selectedCredentials")]
         selected_credentials: Vec<SelectedCredentialRef>,
+    },
+    ReducedBotChangeNotice {
+        ok: bool,
+        #[serde(flatten)]
+        result: ReducedBotChangeNotice,
+    },
+    ClassifiedBotPhaseChange {
+        ok: bool,
+        #[serde(flatten)]
+        result: ClassifiedPhaseChange,
+    },
+    NormalizedBotWorkRows {
+        ok: bool,
+        rows: Vec<NormalizedBotWorkRow>,
+    },
+    ProjectedBotActiveWork {
+        ok: bool,
+        section: BotActiveWorkSection,
     },
     Error {
         ok: bool,
@@ -412,6 +450,26 @@ fn handle_request(request: ToolsPolicyRequest) -> ToolsPolicyResponse {
                 ok: false,
                 error: err.to_string(),
             },
+        },
+        ToolsPolicyRequest::ReduceBotChangeNotices { scopes } => {
+            match reduce_bot_change_notices(&scopes) {
+                Ok(result) => ToolsPolicyResponse::ReducedBotChangeNotice { ok: true, result },
+                Err(error) => ToolsPolicyResponse::Error { ok: false, error },
+            }
+        }
+        ToolsPolicyRequest::ClassifyBotPhaseChange { input } => {
+            ToolsPolicyResponse::ClassifiedBotPhaseChange {
+                ok: true,
+                result: classify_agent_phase_change(&input),
+            }
+        }
+        ToolsPolicyRequest::NormalizeBotWorkRows { rows } => match normalize_bot_work_rows(&rows) {
+            Ok(rows) => ToolsPolicyResponse::NormalizedBotWorkRows { ok: true, rows },
+            Err(error) => ToolsPolicyResponse::Error { ok: false, error },
+        },
+        ToolsPolicyRequest::ProjectBotActiveWork { input } => match project_bot_active_work(&input) {
+            Ok(section) => ToolsPolicyResponse::ProjectedBotActiveWork { ok: true, section },
+            Err(error) => ToolsPolicyResponse::Error { ok: false, error },
         },
     }
 }

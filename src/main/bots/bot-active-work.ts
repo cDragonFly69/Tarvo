@@ -7,6 +7,7 @@ import type { BotWorkerSummary } from '../../shared/bots/bot-work-list'
 import { fenceQuotedText } from '../../shared/quoted-text-fence'
 import { BOT_TAVRO_CLI } from './bot-preamble'
 import { cleanBotWorkText } from './bot-work-turn-note'
+import { projectBotActiveWorkViaRust } from './rust-bot-projection-client'
 
 export const BOT_ACTIVE_WORK = { rows: 12, chars: 1_500, titleChars: 60, prsPerItem: 3 } as const
 /** The key of the section that says nothing is live. */
@@ -243,6 +244,25 @@ export function botActiveWorkSection(
     more
   ])
   return { text, key, idle, needsYou }
+}
+
+/** Rust-backed active-work projection for async host readers; fails explicitly if tavro-rust is missing. */
+export function botActiveWorkSectionViaRust(
+  all: readonly ItemRead[],
+  workers: readonly BotWorkerSummary[],
+  { unread = 0, now = Date.now() }: { unread?: number; now?: number } = {},
+  signal?: AbortSignal
+): Promise<BotActiveWorkSection> {
+  return projectBotActiveWorkViaRust(
+    {
+      items: all,
+      workers,
+      unread,
+      now,
+      cliCommand: BOT_TAVRO_CLI
+    },
+    signal
+  )
 }
 
 /** `#12 "title" asks: "…"`: its question line (`--ask`), else its comment's first line. */

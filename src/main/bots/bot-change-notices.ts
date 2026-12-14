@@ -9,6 +9,11 @@ import {
   type BotNeedsYouCounts
 } from '../../shared/bots/bot-change-scope'
 import { parsePaneKey } from '../../shared/workspace-layout/stable-pane-id'
+import {
+  classifyBotPhaseChangeViaRust,
+  reduceBotChangeNoticesViaRust,
+  type RustReducedBotChangeNotice
+} from './rust-bot-projection-client'
 
 // `botsChanged` goes out on the next tick after a change, so an owner's click shows at once; later
 // changes in the following quiet window go out together at its end, instead of one notice each. Each
@@ -24,6 +29,17 @@ export type BotChangeNoticeDeps = {
    *  when they can't be read. */
   needsYouCounts?: () => Promise<BotNeedsYouCounts | null>
   delayMs?: number
+  /** Reduce pending change batches in Rust (`tavro-rust tools-policy-ops`); defaults to true in
+   *  production hosts (where `needsYouCounts` is wired). Fails explicitly when the binary is missing. */
+  useRustProjection?: boolean
+  /** Override the Rust reducer for tests. */
+  reduceBatch?: (scopes: readonly BotChangeScope[]) => Promise<RustReducedBotChangeNotice>
+  /** Called when Rust reduction or notice emission fails. */
+  onError?: (error: unknown) => void
+}
+
+function isUrgentNoticeScope(scope: BotChangeScope): boolean {
+  return scope.urgent === true || Boolean(scope.kinds?.includes('access'))
 }
 
 export class BotChangeNotices {
@@ -32,10 +48,16 @@ export class BotChangeNotices {
   private inQuietWindow = false
   /** The changes no notice has covered yet, each kind with its own bots. */
   private pending: PendingBotChanges | null = null
+  /** Raw scopes buffered for Rust batch reduction in production hosts. */
+  private pendingScopes: BotChangeScope[] = []
   /** The last notice still waiting on its count: notices leave in order behind it. */
   private sending: Promise<void> | null = null
 
   constructor(private readonly deps: BotChangeNoticeDeps) {}
+
+  private shouldUseRust(): boolean {
+    return this.deps.useRustProjection ?? Boolean(this.deps.needsYouCounts)
+  }
 
   /** A bot, its automations or the work that feeds its Activity may have changed: these bots (all
    *  when unnamed), and this kind of change (any when unnamed). */
@@ -43,9 +65,13 @@ export class BotChangeNotices {
     if (!this.deps.hasBots()) {
       return
     }
-    this.pending ??= pendingBotChanges()
-    addBotChange(this.pending, scope)
-    if (scope.urgent && this.timer && this.inQuietWindow) {
+    if (this.shouldUseRust()) {
+      this.pendingScopes.push(scope)
+    } else {
+      this.pending ??= pendingBotChanges()
+      addBotChange(this.pending, scope)
+    }
+    if (isUrgentNoticeScope(scope) && this.timer && this.inQuietWindow) {
       clearTimeout(this.timer)
       this.timer = null
       this.inQuietWindow = false
@@ -61,6 +87,15 @@ export class BotChangeNotices {
     this.timer = setTimeout(() => {
       this.timer = null
       this.inQuietWindow = false
+      if (this.shouldUseRust()) {
+        if (this.pendingScopes.length > 0) {
+          const batch = this.pendingScopes
+          this.pendingScopes = []
+          this.sendReducedViaRust(batch)
+          this.wait(this.deps.delayMs ?? BOT_CHANGE_NOTICE_DELAY_MS)
+        }
+        return
+      }
       const pending = this.pending
       if (pending) {
         this.pending = null
@@ -69,6 +104,32 @@ export class BotChangeNotices {
       }
     }, ms)
     this.timer.unref?.()
+  }
+
+  private sendReducedViaRust(batch: readonly BotChangeScope[]): void {
+    const reduce = this.deps.reduceBatch ?? reduceBotChangeNoticesViaRust
+    const reducedPromise = reduce(batch)
+    const sending: Promise<void> = (this.sending ?? Promise.resolve())
+      .then(() => reducedPromise)
+      .then(async ({ notice }) => {
+        const count = this.deps.needsYouCounts
+        const needsYou =
+          count && notice.kinds?.includes('items') ? await count().catch(() => null) : null
+        this.deps.emit(needsYou ? { ...notice, needsYou } : notice)
+      })
+      .catch((error: unknown) => {
+        if (this.deps.onError) {
+          this.deps.onError(error)
+        } else {
+          console.warn('[bots] sending a change notice failed', error)
+        }
+      })
+      .finally(() => {
+        if (this.sending === sending) {
+          this.sending = null
+        }
+      })
+    this.sending = sending
   }
 
   private send(scope: BotChangeScope): void {
@@ -83,7 +144,13 @@ export class BotChangeNotices {
     const sending: Promise<void> = (this.sending ?? Promise.resolve())
       .then(() => counted)
       .then((needsYou) => this.deps.emit(needsYou ? { ...scope, needsYou } : scope))
-      .catch((error: unknown) => console.warn('[bots] sending a change notice failed', error))
+      .catch((error: unknown) => {
+        if (this.deps.onError) {
+          this.deps.onError(error)
+        } else {
+          console.warn('[bots] sending a change notice failed', error)
+        }
+      })
       .finally(() => {
         if (this.sending === sending) {
           this.sending = null
@@ -99,6 +166,7 @@ export class BotChangeNotices {
     }
     this.inQuietWindow = false
     this.pending = null
+    this.pendingScopes = []
   }
 }
 
@@ -158,6 +226,42 @@ export function botPhaseChangeScopes(
     scopes.push({ kinds: ['groups'], groupIds: [groupId] })
   }
   return scopes
+}
+
+/** Rust-backed phase change classification for async host callers; fails explicitly if tavro-rust is missing. */
+export function botPhaseChangeScopesViaRust(
+  change: AgentPhaseChange,
+  facts: BotPaneFacts,
+  signal?: AbortSignal
+): Promise<{ ignore: boolean; urgent: boolean; scopes: BotChangeScope[] }> {
+  const worktreeId = change.workspace?.worktreeId
+  let botIdFromWorkspace = worktreeId ? facts.botOfWorkspace(worktreeId) : null
+  let botIdFromPane = botIdFromWorkspace ? null : facts.botOfPane(change.paneKey)
+  const workerPane = facts.workerPane(change.paneKey)
+  let everyBotRead = true
+  if (!botIdFromWorkspace && !botIdFromPane && workerPane) {
+    everyBotRead = facts.readEveryBot()
+    if (everyBotRead) {
+      botIdFromWorkspace = worktreeId ? facts.botOfWorkspace(worktreeId) : null
+      botIdFromPane = botIdFromWorkspace ? null : facts.botOfPane(change.paneKey)
+    }
+  }
+  const tabId = parsePaneKey(change.paneKey)?.tabId
+  const sessionId = tabId ? structuredAgentSessionIdOfTab(tabId) : null
+  const groupId = sessionId ? facts.groupRoomOf(sessionId) : null
+  return classifyBotPhaseChangeViaRust(
+    {
+      kind: change.kind,
+      to: change.to,
+      phase: change.phase,
+      botIdFromWorkspace,
+      botIdFromPane,
+      workerPane,
+      everyBotRead,
+      groupId
+    },
+    signal
+  )
 }
 
 /** A phase change (working, needs you, done) of a pane a bot or group shows; per-tick observations are
