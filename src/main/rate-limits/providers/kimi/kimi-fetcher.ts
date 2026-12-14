@@ -202,7 +202,7 @@ export async function fetchKimiRateLimits(options?: {
     )
   } catch (err) {
     return result('error', err instanceof Error ? err.message : 'Kimi usage request failed', {
-      failureKind: classifyThrownUsageRequestError(err)
+      failureKind: await classifyThrownUsageRequestError(err)
     })
   }
 }

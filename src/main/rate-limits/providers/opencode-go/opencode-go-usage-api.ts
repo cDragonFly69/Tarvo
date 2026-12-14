@@ -5,6 +5,7 @@ import { delayUnlessAborted } from '../../../../shared/concurrency/abort-aware-d
 import { throwIfSignalAborted } from '../../../../shared/concurrency/abort-signal-reason'
 import type { OpenCodeGoUsageWindows } from './opencode-go-status-parsing'
 import { parseOpenCodeGoUsageViaRust } from '../../rust-quota-catalog-client'
+import { classifyHttpUsageErrorViaRust } from '../../rust-stream-errors-client'
 import { classifyThrownUsageRequestError } from '../usage-request-failure-kind'
 import type { UsageRateLimitFailureKind } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 
@@ -56,13 +57,22 @@ function readErrorType(body: string): string | null {
   }
 }
 
-function classifyFailure(status: number, body: string): OpenCodeGoUsageApiOutcome {
-  const errorType = readErrorType(body)
+async function classifyFailure(
+  status: number,
+  body: string,
+  contentType: string | null
+): Promise<OpenCodeGoUsageApiOutcome> {
+  const classified = await classifyHttpUsageErrorViaRust({
+    status,
+    body: body.slice(0, MAX_ERROR_BODY_CHARS),
+    ...(contentType ? { contentType } : {}),
+    provider: 'opencode-go'
+  })
   // Error names stay stable across consoles; a bare 403 can be an edge block, not an entitlement verdict.
-  if (errorType === 'EntitlementError') {
+  if (classified.failureKind === 'no-subscription') {
     return { kind: 'no-subscription' }
   }
-  if (errorType === 'AuthError' || status === 401) {
+  if (classified.category === 'auth' && (status === 401 || readErrorType(body) === 'AuthError')) {
     return { kind: 'unauthorized' }
   }
   return { kind: 'failed', message: `OpenCode Go usage request failed (${status})` }
@@ -130,18 +140,25 @@ export async function fetchOpenCodeGoUsageWithApiKey(
     return {
       kind: 'failed',
       message: `OpenCode Go usage request failed (${error instanceof Error ? error.name : 'network error'})`,
-      failureKind: classifyThrownUsageRequestError(error)
+      failureKind: await classifyThrownUsageRequestError(error)
     }
   }
 
   const body = await response.text().catch(() => '')
+  const contentType = response.headers.get('content-type')
   if (!response.ok) {
-    return classifyFailure(response.status, body)
+    return await classifyFailure(response.status, body, contentType)
   }
   const windows = await parseOpenCodeGoUsageViaRust(body)
   if (!windows) {
     // Redirected sign-in pages can arrive as successful HTML responses.
-    if (response.headers.get('content-type')?.includes('text/html')) {
+    const classified = await classifyHttpUsageErrorViaRust({
+      status: response.status,
+      body: body.slice(0, MAX_ERROR_BODY_CHARS),
+      ...(contentType ? { contentType } : {}),
+      provider: 'opencode-go'
+    })
+    if (classified.htmlLoginRedirect) {
       return { kind: 'unauthorized' }
     }
     return { kind: 'failed', message: 'Could not parse OpenCode Go usage response' }

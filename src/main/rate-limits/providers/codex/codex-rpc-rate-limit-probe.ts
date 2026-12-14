@@ -211,18 +211,32 @@ export function readCodexRateLimitsViaRpc(
             continue
           }
           if (message.error) {
-            const failureKind = classifyCodexRpcErrorFailureKind(message.error.message)
-            settle(
-              {
-                provider: 'codex',
-                session: null,
-                weekly: null,
-                updatedAt: Date.now(),
-                error: withMacTailscaleDnsHint(message.error.message, stderr),
-                status: 'error',
-                ...(failureKind ? { usageMetadata: { failureKind } } : {})
+            const errorMessage = message.error.message
+            resolved = true
+            cleanupListeners()
+            void classifyCodexRpcErrorFailureKind(errorMessage).then(
+              (failureKind) => {
+                const payload: ProviderRateLimits = {
+                  provider: 'codex',
+                  session: null,
+                  weekly: null,
+                  updatedAt: Date.now(),
+                  error: withMacTailscaleDnsHint(errorMessage, stderr),
+                  status: 'error',
+                  ...(failureKind ? { usageMetadata: { failureKind } } : {})
+                }
+                void options.terminate().then(
+                  () => resolve(payload),
+                  () => resolve(payload)
+                )
               },
-              { kill: true }
+              (error: unknown) => {
+                const failure = error instanceof Error ? error : new Error(String(error))
+                void options.terminate().then(
+                  () => reject(failure),
+                  () => reject(failure)
+                )
+              }
             )
             return
           }

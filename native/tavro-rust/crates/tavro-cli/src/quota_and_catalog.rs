@@ -1,16 +1,21 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::collections::BTreeMap;
 use std::io::{self, BufRead, Write};
 use tavro_usage::{
     AccountFingerprintInput, AntigravityAccountStateInput, CcSwitchModelPageInput,
-    CcSwitchNativeAccountInput, ClaudeAccountMetadataInput, ClaudeLoginRef, ClaudeUsageWindowInput,
-    CodexAccountMetadataInput, CodexIdentityFields, CodexModelPageInput,
-    CodexRateLimitWindowsSnapshot, ConfiguredDefault, DecodeResponseFrameInput,
-    EncodeResponseFrameInput, InactiveAccountScheduleInput, ModelCatalogListing, ModelOption,
+    CcSwitchNativeAccountInput, ClaudeAccountMetadataInput, ClaudeLoginRef,
+    ClaudeOAuthUsageErrorInput, ClaudeUsageWindowInput, CodexAccountMetadataInput,
+    CodexIdentityFields, CodexModelPageInput, CodexRateLimitWindowsSnapshot, CodexRpcFailureInput,
+    ConfiguredDefault, DecodeResponseFrameInput, EncodeResponseFrameInput, ErrorSummaryInput,
+    HttpUsageErrorInput, InactiveAccountScheduleInput, ModelCatalogListing, ModelOption,
     ProviderGroupInput, ProviderModelIdInput, ProviderRefreshInput, ProviderRequestParamsInput,
-    RateLimitWindow, SubscriptionProvidersInput, classify_codex_rate_limit_windows,
-    configured_catalog_choice, decode_provider_response_frame, encode_provider_response_frame,
-    evaluate_codex_identity_match, evaluate_inactive_accounts_refresh, find_sensitive_metadata_key,
+    RateLimitWindow, StreamFormat, StreamProtocol, StreamTerminalInput, StreamTerminalMachine,
+    SubscriptionProvidersInput, ThrownUsageRequestErrorInput, classify_claude_oauth_usage_error,
+    classify_codex_rpc_failure_kind, classify_codex_rate_limit_windows, classify_http_usage_error,
+    classify_thrown_usage_request_error, configured_catalog_choice, decode_provider_response_frame,
+    encode_provider_response_frame, evaluate_codex_identity_match,
+    evaluate_inactive_accounts_refresh, evaluate_stream_terminal, find_sensitive_metadata_key,
     is_opencode_go_no_access, is_same_claude_login, is_same_claude_usage_window,
     is_stale_claude_usage_window, map_backend_rate_limit_reset_credits, map_claude_oauth_usage,
     map_claude_usage_window, map_codex_backend_usage, map_codex_rpc_rate_limits,
@@ -22,10 +27,11 @@ use tavro_usage::{
     parse_minimax_usage_payload, parse_muse_usage_stdout, parse_opencode_go_billing_status,
     parse_opencode_go_usage_payload, plan_active_window_refresh, project_antigravity_account_state,
     project_cc_switch_native_account, project_provider_groups, project_subscription_providers,
-    redact_minimax_secret,
+    redact_minimax_secret, sanitize_error_summary,
 };
 
 const MAX_REQUEST_LINE_BYTES: usize = 8 * 1024 * 1024;
+const MAX_ACTIVE_STREAM_SESSIONS: usize = 128;
 
 #[derive(Debug, Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase")]
@@ -187,6 +193,44 @@ enum QuotaCatalogOp {
     ParseCcSwitchModelCatalogPage {
         input: CcSwitchModelPageInput,
     },
+    EvaluateStreamTerminal {
+        input: StreamTerminalInput,
+    },
+    StreamTerminalOpen {
+        format: String,
+        #[serde(default)]
+        protocol: Option<String>,
+        #[serde(default, rename = "contentType")]
+        content_type: Option<String>,
+        #[serde(default, rename = "maxBytes")]
+        max_bytes: Option<usize>,
+        #[serde(default, rename = "maxEventBytes")]
+        max_event_bytes: Option<usize>,
+    },
+    StreamTerminalFeed {
+        #[serde(rename = "sessionId")]
+        session_id: u64,
+        chunk: String,
+    },
+    StreamTerminalFinish {
+        #[serde(rename = "sessionId")]
+        session_id: u64,
+    },
+    ClassifyThrownUsageRequestError {
+        input: ThrownUsageRequestErrorInput,
+    },
+    ClassifyClaudeOAuthUsageError {
+        input: ClaudeOAuthUsageErrorInput,
+    },
+    ClassifyCodexRpcFailureKind {
+        input: CodexRpcFailureInput,
+    },
+    ClassifyHttpUsageError {
+        input: HttpUsageErrorInput,
+    },
+    SanitizeErrorSummary {
+        input: ErrorSummaryInput,
+    },
 }
 
 #[derive(Debug, Deserialize)]
@@ -206,7 +250,72 @@ struct ResponseEnvelope<T: Serialize> {
     error: Option<String>,
 }
 
-fn handle_op(op: QuotaCatalogOp) -> Result<Value, String> {
+struct StreamSessionStore {
+    next_id: u64,
+    sessions: BTreeMap<u64, StreamTerminalMachine>,
+}
+
+impl StreamSessionStore {
+    fn new() -> Self {
+        Self {
+            next_id: 1,
+            sessions: BTreeMap::new(),
+        }
+    }
+
+    fn open(
+        &mut self,
+        format: &str,
+        protocol: Option<&str>,
+        content_type: Option<String>,
+        max_bytes: Option<usize>,
+        max_event_bytes: Option<usize>,
+    ) -> Result<Value, String> {
+        if self.sessions.len() >= MAX_ACTIVE_STREAM_SESSIONS {
+            return Err(format!(
+                "active stream terminal sessions exceeded limit ({MAX_ACTIVE_STREAM_SESSIONS})"
+            ));
+        }
+        let parsed_format = StreamFormat::parse(format)?;
+        let parsed_protocol = StreamProtocol::parse(protocol)?;
+        let machine = StreamTerminalMachine::new(
+            parsed_format,
+            parsed_protocol,
+            content_type,
+            max_bytes,
+            max_event_bytes,
+        );
+        let state = machine.snapshot();
+        let session_id = self.next_id;
+        self.next_id = self.next_id.saturating_add(1);
+        self.sessions.insert(session_id, machine);
+        serde_json::to_value(serde_json::json!({
+            "sessionId": session_id,
+            "state": state,
+        }))
+        .map_err(|e| e.to_string())
+    }
+
+    fn feed(&mut self, session_id: u64, chunk: &str) -> Result<Value, String> {
+        let machine = self
+            .sessions
+            .get_mut(&session_id)
+            .ok_or_else(|| format!("unknown stream terminal session: {session_id}"))?;
+        let state = machine.feed_chunk(chunk);
+        serde_json::to_value(state).map_err(|e| e.to_string())
+    }
+
+    fn finish(&mut self, session_id: u64) -> Result<Value, String> {
+        let mut machine = self
+            .sessions
+            .remove(&session_id)
+            .ok_or_else(|| format!("unknown stream terminal session: {session_id}"))?;
+        let state = machine.finish();
+        serde_json::to_value(state).map_err(|e| e.to_string())
+    }
+}
+
+fn handle_op(op: QuotaCatalogOp, stream_sessions: &mut StreamSessionStore) -> Result<Value, String> {
     match op {
         QuotaCatalogOp::ParseAntigravityUsage { stdout, now_ms } => {
             serde_json::to_value(parse_antigravity_usage_stdout(&stdout, now_ms))
@@ -391,6 +500,45 @@ fn handle_op(op: QuotaCatalogOp) -> Result<Value, String> {
                 parse_cc_switch_model_catalog_page(&input).map_err(|e| e.to_wire_error())?;
             serde_json::to_value(result).map_err(|e| e.to_string())
         }
+        QuotaCatalogOp::EvaluateStreamTerminal { input } => {
+            let result = evaluate_stream_terminal(&input)?;
+            serde_json::to_value(result).map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::StreamTerminalOpen {
+            format,
+            protocol,
+            content_type,
+            max_bytes,
+            max_event_bytes,
+        } => stream_sessions.open(
+            &format,
+            protocol.as_deref(),
+            content_type,
+            max_bytes,
+            max_event_bytes,
+        ),
+        QuotaCatalogOp::StreamTerminalFeed { session_id, chunk } => {
+            stream_sessions.feed(session_id, &chunk)
+        }
+        QuotaCatalogOp::StreamTerminalFinish { session_id } => stream_sessions.finish(session_id),
+        QuotaCatalogOp::ClassifyThrownUsageRequestError { input } => {
+            serde_json::to_value(classify_thrown_usage_request_error(&input))
+                .map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::ClassifyClaudeOAuthUsageError { input } => {
+            serde_json::to_value(classify_claude_oauth_usage_error(&input))
+                .map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::ClassifyCodexRpcFailureKind { input } => {
+            serde_json::to_value(classify_codex_rpc_failure_kind(&input))
+                .map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::ClassifyHttpUsageError { input } => {
+            serde_json::to_value(classify_http_usage_error(&input)).map_err(|e| e.to_string())
+        }
+        QuotaCatalogOp::SanitizeErrorSummary { input } => {
+            serde_json::to_value(sanitize_error_summary(&input)).map_err(|e| e.to_string())
+        }
     }
 }
 
@@ -413,6 +561,7 @@ fn is_account_projection_op(op_name: &str) -> bool {
 
 pub fn serve<R: BufRead, W: Write>(mut reader: R, writer: &mut W) -> io::Result<()> {
     let mut buf = Vec::with_capacity(4096);
+    let mut stream_sessions = StreamSessionStore::new();
     loop {
         buf.clear();
         let bytes_read = read_bounded_line(&mut reader, &mut buf, MAX_REQUEST_LINE_BYTES)?;
@@ -448,7 +597,7 @@ pub fn serve<R: BufRead, W: Write>(mut reader: R, writer: &mut W) -> io::Result<
         match serde_json::from_str::<RequestEnvelope>(trimmed) {
             Ok(req) => {
                 let id = req.id;
-                match handle_op(req.op) {
+                match handle_op(req.op, &mut stream_sessions) {
                     Ok(result) => {
                         let resp = ResponseEnvelope {
                             id,

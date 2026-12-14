@@ -22,6 +22,7 @@ mod claude_rollups;
 mod codex_delta;
 mod codex_json;
 mod codex_record;
+mod error_classification;
 mod event;
 mod jsonl;
 mod metric;
@@ -35,6 +36,7 @@ mod provider_record;
 mod quota_aggregation;
 mod quota_response;
 mod raw_record_input;
+mod stream_terminal;
 mod usage_timestamp;
 
 pub use account_projection::{
@@ -71,6 +73,15 @@ pub use claude_aggregation::aggregate_claude_input;
 pub use claude_projection_input::project_claude_input;
 pub use claude_record_input::parse_claude_records;
 pub use codex_record::{CodexContext, parse_codex_record};
+pub use error_classification::{
+    ClaudeOAuthUsageErrorInput, ClaudeUsageErrorClassification, CodexRpcFailureClassification,
+    CodexRpcFailureInput, DEFAULT_ERROR_SUMMARY_CHARS, ErrorSummaryInput,
+    HttpUsageErrorClassification, HttpUsageErrorInput, MAX_ERROR_INPUT_BYTES,
+    MAX_ERROR_SUMMARY_CHARS, MAX_HTTP_ERROR_BODY_CHARS, MIN_ERROR_SUMMARY_CHARS,
+    SanitizedErrorSummary, ThrownUsageRequestErrorInput, ThrownUsageRequestErrorOutput,
+    classify_claude_oauth_usage_error, classify_codex_rpc_failure_kind, classify_http_usage_error,
+    classify_thrown_usage_request_error, detect_html_login_redirect, sanitize_error_summary,
+};
 pub use event::Event;
 pub use jsonl::read_events;
 pub use metric::Provider;
@@ -116,6 +127,11 @@ pub use quota_response::{
     parse_muse_usage_stdout, parse_opencode_go_billing_status, parse_opencode_go_usage_payload,
 };
 pub use raw_record_input::aggregate_raw_records;
+pub use stream_terminal::{
+    MAX_EVENT_BYTES, MAX_HTML_SNIFF_BYTES, MAX_OPEN_BLOCKS, MAX_STREAM_BYTES, MAX_STREAM_CHUNKS,
+    StreamFormat, StreamProtocol, StreamTerminalError, StreamTerminalInput, StreamTerminalMachine,
+    StreamTerminalOutput, evaluate_stream_terminal,
+};
 
 use thiserror::Error;
 

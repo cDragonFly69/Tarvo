@@ -78,7 +78,7 @@ export async function fetchActiveClaudeRateLimits(
     rejection?.fingerprint === hold.fingerprint &&
     Date.now() - rejection.rejectedAt < REJECTED_TOKEN_RETRY_MS
   ) {
-    return usageErrorResult(rejection.error, credentials, metadata)
+    return await usageErrorResult(rejection.error, credentials, metadata)
   }
   try {
     const usage = await fetchClaudeOAuthUsage(credentials.token, options?.signal)
@@ -101,20 +101,20 @@ export async function fetchActiveClaudeRateLimits(
     if (
       hold &&
       (credentials.accessTokenExpiresAt ?? Infinity) <= Date.now() &&
-      classifyClaudeOAuthUsageError(error).failureKind === 'stale-token'
+      (await classifyClaudeOAuthUsageError(error)).failureKind === 'stale-token'
     ) {
       hold.byHome.set(hold.home, { fingerprint: hold.fingerprint, error, rejectedAt: Date.now() })
     }
-    return usageErrorResult(error, credentials, metadata)
+    return await usageErrorResult(error, credentials, metadata)
   }
 }
 
-function usageErrorResult(
+async function usageErrorResult(
   error: unknown,
   credentials: ClaudeOAuthCredentialReadResult,
   metadata: UsageRateLimitMetadata
-): ProviderRateLimits {
-  const { failureKind } = classifyClaudeOAuthUsageError(error)
+): Promise<ProviderRateLimits> {
+  const { failureKind } = await classifyClaudeOAuthUsageError(error)
   if (failureKind === 'stale-token' && !canClaudeRenewLogin(credentials, error)) {
     return makeClaudeUsageResult('error', 'Sign in again to use this account.', {
       ...metadata,

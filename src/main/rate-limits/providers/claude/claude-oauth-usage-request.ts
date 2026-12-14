@@ -3,7 +3,7 @@ import { ensureElectronProxyFromEnvironment } from '../../../network/proxy-setti
 import { getMainHttpClient } from '../../../network/http-client'
 import { abortSignalWithTimeout } from '../../../lib/abort-signal-with-timeout'
 import {
-  ClaudeUsageRequestError,
+  createClaudeUsageRequestError,
   createOAuthUsageError,
   OAuthUsageError
 } from './claude-oauth-usage-error'
@@ -53,7 +53,7 @@ export async function fetchClaudeOAuthUsage(
     if (signal?.aborted) {
       return abortedClaudeRateLimitResult()
     }
-    throw error instanceof OAuthUsageError ? error : new ClaudeUsageRequestError(error)
+    throw error instanceof OAuthUsageError ? error : await createClaudeUsageRequestError(error)
   }
   if (signal?.aborted) {
     return abortedClaudeRateLimitResult()

@@ -1,8 +1,10 @@
 import type { UsageRateLimitFailureKind } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { classifyThrownUsageRequestErrorViaRust } from '../rust-stream-errors-client'
 
-export function classifyThrownUsageRequestError(
+export async function classifyThrownUsageRequestError(
   error: unknown
-): Extract<UsageRateLimitFailureKind, 'network' | 'parse'> {
-  // JSON parsing and transport throw through the same request boundary.
-  return error instanceof SyntaxError ? 'parse' : 'network'
+): Promise<Extract<UsageRateLimitFailureKind, 'network' | 'parse'>> {
+  // Delegate to tavro-rust (Domain 7.5); missing binary fails explicitly without TS fallback.
+  const classified = await classifyThrownUsageRequestErrorViaRust(error)
+  return classified.failureKind
 }
