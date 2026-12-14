@@ -91,6 +91,12 @@ enum Command {
     RuntimeProbeTree,
     /// Serve bounded PTY scrollback ring buffers and producer-pause flow control over NDJSON stdio.
     RuntimePtyScrollback,
+    /// Serve daemon endpoint ownership, health checks, process scopes, and checkpoint recovery over NDJSON stdio.
+    RuntimeDaemonLifecycle,
+    /// Serve runtime spawn admission, host terminal ledger, process growth breaker, and crash attribution over NDJSON stdio.
+    RuntimeAdmission,
+    /// Serve local process-host probing, lsof checks, and Windows tree termination over NDJSON stdio.
+    RuntimeProcessHost,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -232,6 +238,9 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "runtime.process-tree-probe",
                 "runtime.pty-scrollback",
                 "runtime.producer-pause",
+                "runtime.daemon-lifecycle",
+                "runtime.admission",
+                "runtime.process-host",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -410,6 +419,24 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::RuntimePtyScrollback => {
             return Ok(tavro_runtime::serve_runtime_pty_scrollback(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::RuntimeDaemonLifecycle => {
+            return Ok(tavro_runtime::serve_runtime_daemon_lifecycle(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::RuntimeAdmission => {
+            return Ok(tavro_runtime::serve_runtime_admission(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::RuntimeProcessHost => {
+            return Ok(tavro_runtime::serve_runtime_process_host(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);

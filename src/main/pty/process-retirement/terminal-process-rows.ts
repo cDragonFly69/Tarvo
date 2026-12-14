@@ -1,6 +1,6 @@
 /** Limit ps to the pane's terminal so launch paste avoids whole-machine scans that take seconds on loaded hosts. */
 
-import { runProcess } from '@tavro/process-host'
+import { getRustProcessHostClient } from '../../rust-runtime/rust-process-host-client'
 import { runPsInProcess } from '../../../shared/process-observation/darwin/libproc-process-table'
 import {
   parseShellForegroundRows,
@@ -16,23 +16,21 @@ export async function readTerminalPs(
 ): Promise<string | null> {
   try {
     const env = psLocaleEnvironment()
-    const result =
-      (await runPsInProcess(args, {
-        env,
-        freshArgv: true,
-        timeoutMs,
-        maxOutputBytes: PS_MAX_OUTPUT_BYTES
-      })) ??
-      (await runProcess({
-        program: 'ps',
-        args,
-        env,
-        timeoutMs,
-        maxOutputBytes: PS_MAX_OUTPUT_BYTES
-      }))
-    return result.code === 0 && !result.timedOut && !result.outputTruncated && !result.signal
-      ? result.stdout
-      : null
+    const inProcess = await runPsInProcess(args, {
+      env,
+      freshArgv: true,
+      timeoutMs,
+      maxOutputBytes: PS_MAX_OUTPUT_BYTES
+    })
+    if (inProcess) {
+      return inProcess.code === 0 &&
+        !inProcess.timedOut &&
+        !inProcess.outputTruncated &&
+        !inProcess.signal
+        ? inProcess.stdout
+        : null
+    }
+    return await getRustProcessHostClient().readTerminalPs(args, timeoutMs)
   } catch {
     return null
   }

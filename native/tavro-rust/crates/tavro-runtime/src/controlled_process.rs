@@ -130,7 +130,12 @@ fn terminate_group_with_grace(child: &mut std::process::Child, grace_ms: u64) ->
     }
     #[cfg(not(unix))]
     {
-        let _ = (pid, grace_ms);
+        if pid > 0 {
+            let _ = crate::process_host_ops::terminate_windows_process_tree(
+                pid,
+                Some(grace_ms.max(2_000)),
+            );
+        }
         let _ = child.kill();
         let _ = child.wait();
         true
