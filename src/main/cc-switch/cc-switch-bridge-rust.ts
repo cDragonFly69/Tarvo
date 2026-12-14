@@ -20,6 +20,8 @@ export type RustBridgeRoute = {
   customHeaders: Record<string, string>
   delegateBaseURL: string
   delegateSecret: string
+  proxyURL?: string
+  proxyBypass?: string
 }
 
 type BridgeOptions = { executable?: string }

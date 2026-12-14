@@ -68,6 +68,10 @@ struct RouteConfig {
     delegate_base_url: Option<String>,
     #[serde(default)]
     delegate_secret: Option<String>,
+    #[serde(default, rename = "proxyURL")]
+    proxy_url: Option<String>,
+    #[serde(default, rename = "proxyBypass")]
+    proxy_bypass: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -113,6 +117,8 @@ struct BridgeState {
     route_notify: Notify,
     denied_turns: Mutex<BoundedTurns>,
     client: reqwest::Client,
+    local_client: reqwest::Client,
+    proxy_clients: Mutex<HashMap<String, reqwest::Client>>,
     expected_host: String,
 }
 
@@ -165,15 +171,33 @@ fn error_frame(route_protocol: &str, message: &str) -> Bytes {
     Bytes::from(format!("event: error\ndata: {serialized}\n\n"))
 }
 
+fn redact_secret(output: &mut String, secret: Option<&str>) {
+    if let Some(secret) = secret.filter(|secret| !secret.is_empty()) {
+        *output = output.replace(secret, "[redacted]");
+    }
+}
+
 fn redact(text: &str, route: &RouteConfig) -> String {
     let mut output = text.to_string();
-    if let Some(key) = route.key.as_ref().filter(|key| !key.is_empty()) {
-        output = output.replace(key, "[redacted]");
-    }
-    if !route.token.is_empty() {
-        output = output.replace(&route.token, "[redacted]");
+    redact_secret(&mut output, route.key.as_deref());
+    redact_secret(&mut output, Some(route.token.as_str()));
+    redact_secret(&mut output, route.delegate_secret.as_deref());
+    if let Some(proxy_url) = route.proxy_url.as_deref().filter(|url| !url.is_empty()) {
+        redact_secret(&mut output, Some(proxy_url));
+        if let Some((_, after_scheme)) = proxy_url.split_once("://")
+            && let Some((userinfo, _)) = after_scheme.split_once('@')
+            && let Some((_, password)) = userinfo.split_once(':')
+        {
+            redact_secret(&mut output, Some(password));
+        }
     }
     output
+}
+
+fn request_has_origin(headers: &hyper::HeaderMap) -> bool {
+    headers
+        .get("origin")
+        .is_some_and(|value| !value.is_empty())
 }
 
 fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
@@ -499,14 +523,68 @@ fn gemini_native_endpoint(route: &RouteConfig, upstream_path: &str) -> Result<St
     }
 }
 
+fn request_body_failure(error: &(dyn std::error::Error + 'static)) -> ProtocolFailure {
+    if error.downcast_ref::<http_body_util::LengthLimitError>().is_some() {
+        ProtocolFailure {
+            status: StatusCode::PAYLOAD_TOO_LARGE,
+            message: "Model request is too large.".to_string(),
+        }
+    } else {
+        ProtocolFailure {
+            status: StatusCode::BAD_REQUEST,
+            message: "Invalid model request body.".to_string(),
+        }
+    }
+}
+
 async fn read_request_body(body: Incoming) -> Result<Bytes, ProtocolFailure> {
     match Limited::new(body, MAX_REQUEST_BYTES).collect().await {
         Ok(collected) => Ok(collected.to_bytes()),
-        Err(_) => Err(ProtocolFailure {
-            status: StatusCode::PAYLOAD_TOO_LARGE,
-            message: "Model request is too large.".to_string(),
-        }),
+        Err(error) => Err(request_body_failure(&*error)),
     }
+}
+
+fn build_http_client(
+    proxy_url: Option<&str>,
+    proxy_bypass: Option<&str>,
+) -> Result<reqwest::Client, String> {
+    let mut builder = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .connect_timeout(Duration::from_secs(15));
+    if let Some(proxy_url) = proxy_url.map(str::trim).filter(|url| !url.is_empty()) {
+        let mut proxy = reqwest::Proxy::all(proxy_url)
+            .map_err(|_| "Invalid model bridge proxy configuration.".to_string())?;
+        if let Some(bypass) = proxy_bypass.map(str::trim).filter(|value| !value.is_empty())
+            && let Some(no_proxy) = reqwest::NoProxy::from_string(bypass)
+        {
+            proxy = proxy.no_proxy(Some(no_proxy));
+        }
+        builder = builder.proxy(proxy);
+    }
+    builder
+        .build()
+        .map_err(|error| format!("Failed to initialize model bridge HTTP client: {error}"))
+}
+
+fn build_local_http_client() -> Result<reqwest::Client, String> {
+    reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .connect_timeout(Duration::from_secs(15))
+        .no_proxy()
+        .build()
+        .map_err(|error| format!("Failed to initialize local model bridge HTTP client: {error}"))
+}
+
+fn is_loopback_target(upstream_url: &str) -> bool {
+    reqwest::Url::parse(upstream_url)
+        .ok()
+        .and_then(|url| url.host_str().map(ToString::to_string))
+        .is_some_and(|host| {
+            host.eq_ignore_ascii_case("localhost")
+                || host == "127.0.0.1"
+                || host == "::1"
+                || host.starts_with("127.")
+        })
 }
 
 async fn read_response_error_body(
@@ -627,19 +705,92 @@ struct BridgeStateHandle {
     state: Arc<BridgeState>,
 }
 
-impl BridgeStateHandle {
-    async fn route_for(&self, id: &str) -> Option<Arc<RouteConfig>> {
-        if let Some(route) = self.state.routes.lock().unwrap().get(id).cloned() {
+async fn wait_for_route(
+    state: &BridgeState,
+    id: &str,
+    timeout: Duration,
+) -> Option<Arc<RouteConfig>> {
+    let deadline = tokio::time::Instant::now() + timeout;
+    loop {
+        if let Some(route) = state
+            .routes
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .get(id)
+            .cloned()
+        {
             return Some(route);
         }
-        let notified = self.state.route_notify.notified();
+        let notified = state.route_notify.notified();
         tokio::pin!(notified);
         notified.as_mut().enable();
-        if let Some(route) = self.state.routes.lock().unwrap().get(id).cloned() {
+        if let Some(route) = state
+            .routes
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .get(id)
+            .cloned()
+        {
             return Some(route);
         }
-        let _ = tokio::time::timeout(Duration::from_millis(500), notified).await;
-        self.state.routes.lock().unwrap().get(id).cloned()
+        let remaining = deadline.saturating_duration_since(tokio::time::Instant::now());
+        if remaining.is_zero() {
+            return None;
+        }
+        if tokio::time::timeout(remaining, notified).await.is_err() {
+            return None;
+        }
+    }
+}
+
+impl BridgeStateHandle {
+    async fn route_for(&self, id: &str) -> Option<Arc<RouteConfig>> {
+        wait_for_route(&self.state, id, Duration::from_millis(500)).await
+    }
+
+    fn route_client(
+        &self,
+        route: &RouteConfig,
+        upstream_url: &str,
+    ) -> Result<reqwest::Client, String> {
+        if let Some(proxy_url) = route
+            .proxy_url
+            .as_deref()
+            .map(str::trim)
+            .filter(|url| !url.is_empty())
+        {
+            let key = format!(
+                "{}\0{}\0{}",
+                route.id,
+                proxy_url,
+                route.proxy_bypass.as_deref().unwrap_or_default()
+            );
+            if let Some(client) = self
+                .state
+                .proxy_clients
+                .lock()
+                .unwrap_or_else(|error| error.into_inner())
+                .get(&key)
+                .cloned()
+            {
+                return Ok(client);
+            }
+            let client = build_http_client(Some(proxy_url), route.proxy_bypass.as_deref())?;
+            let mut clients = self
+                .state
+                .proxy_clients
+                .lock()
+                .unwrap_or_else(|error| error.into_inner());
+            if clients.len() >= MAX_BRIDGE_ROUTES {
+                clients.clear();
+            }
+            clients.insert(key, client.clone());
+            return Ok(client);
+        }
+        if is_loopback_target(upstream_url) {
+            return Ok(self.state.local_client.clone());
+        }
+        Ok(self.state.client.clone())
     }
 
     async fn handle(self, request: Request<Incoming>) -> Response<ResBody> {
@@ -662,12 +813,7 @@ impl BridgeStateHandle {
         let host_ok = header_string(&request_headers, "host")
             .map(|host| host == self.state.expected_host)
             .unwrap_or(false);
-        let origin_present = request_headers
-            .get("origin")
-            .and_then(|value| value.to_str().ok())
-            .map(|value| !value.is_empty())
-            .unwrap_or(false);
-        if origin_present
+        if request_has_origin(&request_headers)
             || !host_ok
             || !constant_time_eq(authorization.as_bytes(), route.token.as_bytes())
         {
@@ -743,7 +889,7 @@ impl BridgeStateHandle {
         let deadline = Instant::now() + Duration::from_millis(MODEL_REQUEST_TIMEOUT_MS);
         let request_builder = self
             .state
-            .client
+            .local_client
             .request(method, &url)
             .headers(outbound)
             .body(body);
@@ -890,13 +1036,16 @@ impl BridgeStateHandle {
         {
             headers.insert(hyper::header::ACCEPT, value);
         }
+        let client = match self.route_client(&route, &upstream_url) {
+            Ok(client) => client,
+            Err(message) => return failure(StatusCode::BAD_GATEWAY, message),
+        };
         let deadline = Instant::now() + Duration::from_millis(MODEL_REQUEST_TIMEOUT_MS);
-        let request_builder = self
-            .state
-            .client
-            .request(method, &upstream_url)
-            .headers(headers)
-            .body(raw_body.unwrap_or_default());
+        let request_builder = client.request(method, &upstream_url).headers(headers);
+        let request_builder = match raw_body {
+            Some(body) => request_builder.body(body),
+            None => request_builder,
+        };
         let upstream = match tokio::time::timeout_at(deadline.into(), request_builder.send()).await
         {
             Err(_) => {
@@ -948,7 +1097,7 @@ impl BridgeStateHandle {
             .to_string();
         let stream = native_response_stream(upstream, &route, deadline);
         Response::builder()
-            .status(StatusCode::OK)
+            .status(status)
             .header("content-type", content_type)
             .header("cache-control", "no-store")
             .body(stream)
@@ -1001,7 +1150,12 @@ impl BridgeStateHandle {
             None
         };
         if let Some(key) = turn_key.as_deref()
-            && self.state.denied_turns.lock().unwrap().contains(key)
+            && self
+                .state
+                .denied_turns
+                .lock()
+                .unwrap_or_else(|error| error.into_inner())
+                .contains(key)
         {
             return Err(ProtocolFailure {
                 status: StatusCode::FORBIDDEN,
@@ -1036,13 +1190,14 @@ impl BridgeStateHandle {
             String::new()
         };
         let upstream_url = format!("{endpoint}{suffix}");
+        let client = self
+            .route_client(&route, &upstream_url)
+            .map_err(|message| ProtocolFailure {
+                status: StatusCode::BAD_GATEWAY,
+                message,
+            })?;
         let deadline = Instant::now() + Duration::from_millis(MODEL_REQUEST_TIMEOUT_MS);
-        let request_builder = self
-            .state
-            .client
-            .post(&upstream_url)
-            .headers(headers)
-            .body(raw_body);
+        let request_builder = client.post(&upstream_url).headers(headers).body(raw_body);
         let upstream = match tokio::time::timeout_at(deadline.into(), request_builder.send()).await
         {
             Err(_) => {
@@ -1074,7 +1229,11 @@ impl BridgeStateHandle {
                 && detail.contains(CODEX_OFFICIAL_CLIENTS_ONLY)
             {
                 if let Some(key) = turn_key {
-                    self.state.denied_turns.lock().unwrap().insert(key);
+                    self.state
+                        .denied_turns
+                        .lock()
+                        .unwrap_or_else(|error| error.into_inner())
+                        .insert(key);
                 }
                 return Err(ProtocolFailure {
                     status,
@@ -1146,7 +1305,10 @@ fn gemini_route_supported(route_path: &str) -> bool {
 }
 
 fn register_route(state: &Arc<BridgeState>, route: RouteConfig) {
-    let mut routes = state.routes.lock().unwrap();
+    let mut routes = state
+        .routes
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
     if !routes.contains_key(&route.id) && routes.len() >= MAX_BRIDGE_ROUTES {
         return;
     }
@@ -1237,23 +1399,24 @@ pub fn serve_ccswitch_bridge() -> io::Result<()> {
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()?;
-    runtime.block_on(run_bridge())
+    let result = runtime.block_on(run_bridge());
+    runtime.shutdown_timeout(Duration::from_secs(1));
+    result
 }
 
 async fn run_bridge() -> io::Result<()> {
     let listener = TcpListener::bind(("127.0.0.1", 0)).await?;
     let port = listener.local_addr()?.port();
     let expected_host = format!("127.0.0.1:{port}");
-    let client = reqwest::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .connect_timeout(Duration::from_secs(15))
-        .build()
-        .map_err(io::Error::other)?;
+    let client = build_http_client(None, None).map_err(io::Error::other)?;
+    let local_client = build_local_http_client().map_err(io::Error::other)?;
     let state = Arc::new(BridgeState {
         routes: Mutex::new(HashMap::new()),
         route_notify: Notify::new(),
         denied_turns: Mutex::new(BoundedTurns::new()),
         client,
+        local_client,
+        proxy_clients: Mutex::new(HashMap::new()),
         expected_host,
     });
     let (shutdown_tx, shutdown_rx) = watch::channel(false);
@@ -1336,6 +1499,8 @@ mod tests {
             custom_headers: BTreeMap::new(),
             delegate_base_url: None,
             delegate_secret: None,
+            proxy_url: None,
+            proxy_bypass: None,
         }
     }
 
@@ -1430,4 +1595,146 @@ mod tests {
         assert!(headers.get("cookie").is_none());
         assert!(headers.get("host").is_none());
     }
+    fn test_route_with_id(id: &str) -> RouteConfig {
+        let mut route = test_route();
+        route.id = id.to_string();
+        route
+    }
+
+    fn test_state() -> BridgeState {
+        BridgeState {
+            routes: Mutex::new(HashMap::new()),
+            route_notify: Notify::new(),
+            denied_turns: Mutex::new(BoundedTurns::new()),
+            client: build_http_client(None, None).expect("default client"),
+            local_client: build_local_http_client().expect("local client"),
+            proxy_clients: Mutex::new(HashMap::new()),
+            expected_host: "127.0.0.1:8080".to_string(),
+        }
+    }
+
+    #[test]
+    fn origin_header_rejects_non_utf8_non_empty_values() {
+        let mut headers = hyper::HeaderMap::new();
+        assert!(!request_has_origin(&headers));
+        headers.insert("origin", HeaderValue::from_static(""));
+        assert!(!request_has_origin(&headers));
+        headers.insert(
+            "origin",
+            HeaderValue::from_bytes(&[0xff]).expect("non-utf8 origin header"),
+        );
+        assert!(request_has_origin(&headers));
+    }
+
+    #[tokio::test]
+    async fn request_body_errors_only_limit_errors_map_to_payload_too_large() {
+        let error = Limited::new(Full::new(Bytes::from_static(b"123456")), 3)
+            .collect()
+            .await
+            .expect_err("length limit error");
+        let failure = request_body_failure(&*error);
+        assert_eq!(failure.status, StatusCode::PAYLOAD_TOO_LARGE);
+        assert_eq!(failure.message, "Model request is too large.");
+        let other = io::Error::other("stream broken");
+        let failure = request_body_failure(&other);
+        assert_eq!(failure.status, StatusCode::BAD_REQUEST);
+        assert_eq!(failure.message, "Invalid model request body.");
+    }
+
+    #[test]
+    fn redaction_removes_delegate_secret_and_proxy_credentials() {
+        let mut route = test_route();
+        route.delegate_secret = Some("delegate-secret-value".to_string());
+        route.proxy_url = Some("http://proxy-user:proxy-pass@127.0.0.1:7890".to_string());
+        let text =
+            "delegate-secret-value http://proxy-user:proxy-pass@127.0.0.1:7890 proxy-pass";
+        let redacted = redact(text, &route);
+        assert!(!redacted.contains("delegate-secret-value"));
+        assert!(!redacted.contains("proxy-pass"));
+        assert!(!redacted.contains("http://proxy-user"));
+    }
+
+    #[tokio::test]
+    async fn route_wait_keeps_waiting_after_unrelated_route_registration() {
+        let state = Arc::new(test_state());
+        let waiter_state = state.clone();
+        let target_id = "b".repeat(64);
+        let waiter = tokio::spawn(async move {
+            wait_for_route(&waiter_state, &target_id, Duration::from_millis(500)).await
+        });
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        register_route(&state, test_route_with_id(&"a".repeat(64)));
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        register_route(&state, test_route_with_id(&"b".repeat(64)));
+        let found = waiter.await.expect("waiter task");
+        assert_eq!(
+            found.expect("route registered after unrelated wake").id,
+            "b".repeat(64)
+        );
+    }
+
+    #[tokio::test]
+    async fn explicit_proxy_routes_requests_and_honors_bypass() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let proxy_listener = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
+        let proxy_addr = proxy_listener.local_addr().unwrap();
+        let proxy_task = tokio::spawn(async move {
+            let (mut stream, _) = proxy_listener.accept().await.unwrap();
+            let mut buffer = vec![0u8; 4096];
+            let read = stream.read(&mut buffer).await.unwrap();
+            let request = String::from_utf8_lossy(&buffer[..read]).to_string();
+            stream
+                .write_all(
+                    b"HTTP/1.1 200 OK\r\ncontent-length: 7\r\nconnection: close\r\n\r\nproxied",
+                )
+                .await
+                .unwrap();
+            request
+        });
+        let client = build_http_client(
+            Some(&format!("http://{proxy_addr}")),
+            Some("localhost,127.0.0.1,::1"),
+        )
+        .unwrap();
+        let response = client
+            .get("http://model-target.invalid/v1/responses")
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(response.text().await.unwrap(), "proxied");
+        let request = proxy_task.await.unwrap();
+        assert!(
+            request.starts_with("GET http://model-target.invalid/v1/responses HTTP/1.1"),
+            "unexpected proxy request: {request}"
+        );
+
+        let target_listener = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
+        let target_addr = target_listener.local_addr().unwrap();
+        let target_task = tokio::spawn(async move {
+            let (mut stream, _) = target_listener.accept().await.unwrap();
+            let mut buffer = vec![0u8; 2048];
+            let _ = stream.read(&mut buffer).await.unwrap();
+            stream
+                .write_all(
+                    b"HTTP/1.1 200 OK\r\ncontent-length: 6\r\nconnection: close\r\n\r\ndirect",
+                )
+                .await
+                .unwrap();
+        });
+        let bypass_client = build_http_client(
+            Some("http://127.0.0.1:1"),
+            Some("localhost,127.0.0.1,::1"),
+        )
+        .unwrap();
+        let response = bypass_client
+            .get(format!("http://{target_addr}/direct"))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.text().await.unwrap(), "direct");
+        target_task.await.unwrap();
+    }
+
 }

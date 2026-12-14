@@ -14,6 +14,11 @@ import {
   type ConversionRoute
 } from './cc-switch-protocol-conversion'
 import { RustCcSwitchBridgeProcess } from './cc-switch-bridge-rust'
+import {
+  invalidateBridgeNetworkCache,
+  resolveBridgeNetworkDecision
+} from './cc-switch-bridge-network'
+import { onProxySessionReadinessChanged } from '../network/proxy-session-readiness-listeners'
 
 const MAX_BRIDGE_ROUTES = 512
 const MODEL_REQUEST_TIMEOUT_MS = 10 * 60_000
@@ -35,6 +40,7 @@ export class CcSwitchProtocolBridge {
   private origin: string | undefined
   private internalOrigin: string | undefined
   private internalSecret: string | undefined
+  private unsubscribeProxyPolicy: (() => void) | undefined
 
   constructor(
     private readonly http: () => MainHttpClient = getMainHttpClient,
@@ -51,6 +57,23 @@ export class CcSwitchProtocolBridge {
     } catch (error) {
       await this.stopConversionServer()
       throw error
+    }
+    this.unsubscribeProxyPolicy = onProxySessionReadinessChanged(() => {
+      invalidateBridgeNetworkCache()
+      queueMicrotask(() => this.refreshRouteNetworkDecisions())
+    })
+  }
+
+  private refreshRouteNetworkDecisions(): void {
+    if (!this.origin || this.rust.failure) {
+      return
+    }
+    for (const [id, route] of this.routes) {
+      try {
+        this.registerRustRoute(id, route)
+      } catch {
+        // Bridge closed while a proxy policy update was pending.
+      }
     }
   }
 
@@ -121,10 +144,13 @@ export class CcSwitchProtocolBridge {
       route.protocol === 'gemini'
         ? route.provider.protocol === 'gemini'
         : route.protocol === route.provider.protocol
+    const network = native
+      ? resolveBridgeNetworkDecision(route.provider, this.http())
+      : ({ mode: 'delegate' } as const)
     this.rust.registerRoute({
       id,
       token: route.token,
-      mode: native ? 'native' : 'delegate',
+      mode: network.mode,
       app: route.provider.app,
       protocol: route.provider.protocol,
       routeProtocol: route.protocol,
@@ -133,11 +159,15 @@ export class CcSwitchProtocolBridge {
       bearer: route.provider.bearer,
       customHeaders: route.provider.customHeaders ?? {},
       delegateBaseURL: this.internalOrigin,
-      delegateSecret: this.internalSecret
+      delegateSecret: this.internalSecret,
+      proxyURL: network.mode === 'native' ? network.proxyURL : undefined,
+      proxyBypass: network.mode === 'native' ? network.proxyBypass : undefined
     })
   }
 
   async close(): Promise<void> {
+    this.unsubscribeProxyPolicy?.()
+    this.unsubscribeProxyPolicy = undefined
     this.routes.clear()
     this.deniedTurns.clear()
     await this.rust.close()

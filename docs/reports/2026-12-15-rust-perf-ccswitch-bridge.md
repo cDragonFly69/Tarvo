@@ -16,7 +16,9 @@
 
 **TS 宿主桥接零静默降级。** 新增 `src/main/cc-switch/cc-switch-bridge-rust.ts` 负责拉起、读取就绪端口、下发路由、优雅关闭和退出监控；`src/main/cc-switch/cc-switch-protocol-bridge.ts` 拒绝在二进制缺失或启动失败时启动桥接并明确抛错；原生路径全部由 Rust 处理，非原生协议转换才通过带随机内部密钥的 `x-tavro-bridge-internal` 请求转入 `src/main/cc-switch/cc-switch-protocol-conversion.ts`，该内部服务仅监听 `127.0.0.1` 且校验内部密钥与回环 Host。父进程退出后 Rust 通过标准输入 EOF 和父 PID 监控关闭监听端口，实测端口释放。
 
-**真实二进制回归测试与并发基准脚本。** 新增 `src/main/cc-switch/cc-switch-protocol-bridge-rust.test.ts` 覆盖真实二进制的分块 SSE 不整包缓冲、403 短路与缺失二进制显式失败；既有桥接测试全部走真实 Rust 二进制。并发基准脚本、结果与证据保存在 `docs/reports/assets/2026-12-15-rust-perf-ccswitch-bridge/`。
+**审查加固（P1 + 5 项 P2）。** 原生转发路径现在与 Electron 代理策略和系统根证书对齐。Rust 侧 `reqwest` 切换到 `rustls-tls-native-roots` 并启用 `system-proxy` 与 `socks` 能力，联网拉取了 `rustls-native-certs`、`security-framework`、`system-configuration` 等依赖并更新了 `Cargo.lock`；`RouteConfig` 新增 `proxyURL` 与 `proxyBypass` 透传，宿主新增 `src/main/cc-switch/cc-switch-bridge-network.ts` 同步解析 `managedClaudeProxy`、桌面托管代理、应用代理设置、环境代理与 macOS 系统代理，可表示的代理配置直接交给 Rust 转发并保持本地环回目标绕过代理，遇到 `<local>`、`<-loopback>`、`127.*` 通配、PAC 或作用域代理等 Electron 专有绕行语义时通过受保护的内部适配转发；内部适配请求始终使用无代理本地客户端；代理策略变化通过 `onProxySessionReadinessChanged` 重新下发路由模式。Rust 侧同时消除了全部 6 处 `Mutex::lock().unwrap()` 锁中毒 panic，严格拒绝非 UTF-8 非空 `Origin` 头，`route_for` 在 500ms 截止时间内循环等待多路由注册唤醒，Gemini GET 不再附加空请求体并透传上游真实状态码，`redact()` 补充脱敏 `delegate_secret` 与代理凭据，`serve_ccswitch_bridge()` 改用 `runtime.shutdown_timeout` 防止父进程退出时被阻塞的 stdin 线程拖住，`read_request_body()` 仅对 `LengthLimitError` 返回 413 而其他流错误返回 400。
+
+**真实二进制回归测试与并发基准脚本。** `src/main/cc-switch/cc-switch-protocol-bridge-rust.test.ts` 覆盖真实二进制的分块 SSE 不整包缓冲、403 短路、缺失二进制显式失败、宿主代理透传、Electron 专有规则回退内部适配以及 Gemini GET 无请求体与状态码透传；`src/main/cc-switch/cc-switch-bridge-network.test.ts` 覆盖代理策略分支与绕过规则归一化；既有桥接测试全部走真实 Rust 二进制。并发基准脚本、结果与证据保存在 `docs/reports/assets/2026-12-15-rust-perf-ccswitch-bridge/`。
 
 ## 3. 没做完什么
 
@@ -35,16 +37,16 @@ cargo clippy --manifest-path native/tavro-rust/Cargo.toml --workspace --all-targ
 cargo test --manifest-path native/tavro-rust/Cargo.toml --workspace
 node config/scripts/native-build/build-rust-runtime.mjs
 ./node_modules/.bin/tsc --noEmit -p config/tsconfig.node.json
-./node_modules/.bin/oxfmt --check src/main/cc-switch/cc-switch-protocol-bridge.ts src/main/cc-switch/cc-switch-bridge-rust.ts src/main/cc-switch/cc-switch-protocol-conversion.ts src/main/cc-switch/cc-switch-protocol-bridge.test.ts src/main/cc-switch/cc-switch-protocol-bridge-rust.test.ts
-./node_modules/.bin/oxlint src/main/cc-switch/cc-switch-protocol-bridge.ts src/main/cc-switch/cc-switch-bridge-rust.ts src/main/cc-switch/cc-switch-protocol-conversion.ts src/main/cc-switch/cc-switch-protocol-bridge.test.ts src/main/cc-switch/cc-switch-protocol-bridge-rust.test.ts
+./node_modules/.bin/oxfmt --check src/main/cc-switch/cc-switch-protocol-bridge.ts src/main/cc-switch/cc-switch-bridge-rust.ts src/main/cc-switch/cc-switch-protocol-conversion.ts src/main/cc-switch/cc-switch-bridge-network.ts src/main/cc-switch/cc-switch-protocol-bridge.test.ts src/main/cc-switch/cc-switch-protocol-bridge-rust.test.ts src/main/cc-switch/cc-switch-bridge-network.test.ts
+./node_modules/.bin/oxlint src/main/cc-switch/cc-switch-protocol-bridge.ts src/main/cc-switch/cc-switch-bridge-rust.ts src/main/cc-switch/cc-switch-protocol-conversion.ts src/main/cc-switch/cc-switch-bridge-network.ts src/main/cc-switch/cc-switch-protocol-bridge.test.ts src/main/cc-switch/cc-switch-protocol-bridge-rust.test.ts src/main/cc-switch/cc-switch-bridge-network.test.ts
 ./node_modules/.bin/vitest run --config config/vitest.config.ts src/main/cc-switch src/main/codex/structured/journal/codex-structured-journal-items.test.ts
 ```
 
-Rust Clippy 全工作区零告警；`cargo test --workspace` 全量通过，其中新增 `tavro-models` 5 项单元测试通过，`tavro-runtime` 71 项、`tavro-cli` 6 项等既有测试全部通过。首次运行 Rust 全量测试时共享机负载过高导致既有 `process_tree` 测试的 `ps` 采集超时，复跑通过。TypeScript 类型检查 0 报错，`oxfmt` 与 `oxlint` 0 警告 0 报错。Vitest 共 22 个测试文件、89 项用例全部通过（16.99 秒），覆盖全部 `cc-switch` 测试与 BUG-013 既有的 Codex 结构化日志去重/脱敏测试；新增的 3 项真实二进制测试包含分块 SSE 首块不等整包、同回合 403 重试仅 1 次到上游、缺失二进制明确抛错不回退。
+Rust Clippy 全工作区零告警；`cargo test --workspace` 全量通过，其中 `tavro-models` 10 项单元测试全部通过（包含新增的代理转发与绕过、非 UTF-8 Origin 拒绝、路由并发注册等待、请求体错误分类、脱敏代理与内部密钥），`tavro-runtime` 71 项、`tavro-cli` 6 项等既有测试全部通过。TypeScript 类型检查 0 报错，`oxfmt` 与 `oxlint` 0 警告 0 报错。Vitest 共 23 个测试文件、98 项用例全部通过（19.94 秒），覆盖全部 `cc-switch` 测试与 BUG-013 既有的 Codex 结构化日志去重/脱敏测试；桥接真实二进制测试文件共 6 项用例，覆盖分块 SSE 首块不等整包、同回合 403 重试仅 1 次到上游、缺失二进制明确抛错不回退、宿主代理透传、Electron 专有绕过规则回退内部适配，以及 Gemini GET 无请求体与上游状态码透传。
 
 ### 构建产物
 
-release 二进制由 `build-rust-runtime.mjs` 构建为 `native/tavro-rust/.build/darwin-arm64/tavro-rust`，SHA-256 为 `bb1701fd6f895e3a0cc508c8e3f24a47ab9f608f38f6e83382109eae151417eb`，大小 23,089,488 字节。`tavro-rust capabilities` 输出 104 项能力，新增 `models.ccswitch-bridge` 且原有 103 项全部保留，完整输出见 `docs/reports/assets/2026-12-15-rust-perf-ccswitch-bridge/capabilities.json`。
+release 二进制由 `build-rust-runtime.mjs` 构建为 `native/tavro-rust/.build/darwin-arm64/tavro-rust`，SHA-256 为 `8e65ca039fb74bb6fa18b64895cfa726e80e3055d4f2ed2168e5332e5486db7b`，大小 23,175,376 字节。`tavro-rust capabilities` 输出 104 项能力，新增 `models.ccswitch-bridge` 且原有 103 项全部保留，完整输出见 `docs/reports/assets/2026-12-15-rust-perf-ccswitch-bridge/capabilities.json`。
 
 父进程退出自动关闭端口验证结果见 `docs/reports/assets/2026-12-15-rust-perf-ccswitch-bridge/parent-exit-check.txt`：父进程存活时端口可连接，强制结束父进程后同一端口变为关闭状态且无残留 `models-ccswitch-bridge` 进程。
 
@@ -54,19 +56,19 @@ release 二进制由 `build-rust-runtime.mjs` 构建为 `native/tavro-rust/.buil
 
 | 指标（48 路并发，中位数） | 旧 Node 转发 | 新 Rust 转发 |
 | :--- | ---: | ---: |
-| 首字节延迟 TTFB P50 | 18.265 ms | 17.732 ms |
-| 首字节延迟 TTFB P95 | 18.729 ms | 18.420 ms |
-| 吞吐 | 142.894 MB/s | 152.072 MB/s |
-| 流耗时均值 | 400.979 ms | 377.062 ms |
-| 父进程事件循环延迟 P99 | 3.465 ms | 1.675 ms |
-| 父进程事件循环延迟最大值 | 8.786 ms | 2.864 ms |
-| 父进程事件循环利用率 | 0.376 | 0.034 |
-| 父进程用户态 CPU 时间 | 191.945 ms | 4.006 ms |
-| 父进程内核态 CPU 时间 | 45.924 ms | 3.867 ms |
-| 父进程 RSS 峰值 | 155.149 MB | 51.569 MB |
-| 父进程单轮 RSS 增量 | 0.344 MB | 0.008 MB |
+| 首字节延迟 TTFB P50 | 33.347 ms | 27.623 ms |
+| 首字节延迟 TTFB P95 | 37.555 ms | 30.232 ms |
+| 吞吐 | 122.238 MB/s | 135.036 MB/s |
+| 流耗时均值 | 457.471 ms | 418.147 ms |
+| 父进程事件循环延迟 P99 | 9.015 ms | 4.261 ms |
+| 父进程事件循环延迟最大值 | 19.931 ms | 6.224 ms |
+| 父进程事件循环利用率 | 0.546 | 0.235 |
+| 父进程用户态 CPU 时间 | 209.468 ms | 4.479 ms |
+| 父进程内核态 CPU 时间 | 55.801 ms | 3.901 ms |
+| 父进程 RSS 峰值 | 148.994 MB | 53.147 MB |
+| 父进程单轮 RSS 增量 | 4.016 MB | 0.000 MB |
 
-结果说明 Rust 转发在首字节延迟与吞吐上小幅改善，同时把父进程事件循环利用率从 37.6% 降到 3.4%，用户态 CPU 时间从约 192 ms 降到约 4 ms，父进程 RSS 峰值从约 155 MB 降到约 52 MB，符合消除多路流式输出对 Node 主进程占用与 GC 抖动的目标。
+结果说明 Rust 转发在首字节延迟 P50 与吞吐上均有改善（P50 从约 33.3 ms 降到约 27.6 ms，吞吐从约 122 MB/s 升到约 135 MB/s），同时把父进程事件循环利用率从 54.6% 降到 23.5%，事件循环延迟 P99 从约 9.0 ms 降到约 4.3 ms、最大值从约 19.9 ms 降到约 6.2 ms，用户态 CPU 时间从约 209 ms 降到约 4.5 ms，父进程 RSS 峰值从约 149 MB 降到约 53 MB，符合消除多路流式输出对 Node 主进程占用与 GC 抖动的目标。
 
 基准脚本可通过以下命令复现：
 
@@ -74,7 +76,7 @@ release 二进制由 `build-rust-runtime.mjs` 构建为 `native/tavro-rust/.buil
 ./node_modules/.bin/tsx --conditions=tavro-source docs/reports/assets/2026-12-15-rust-perf-ccswitch-bridge/benchmark-run.mjs
 ```
 
-## 6. 怎么自己复核
+## 5. 怎么自己复核
 
 在仓库根目录（工作区）先构建 release 二进制，再运行门禁与回归测试：
 
@@ -90,16 +92,16 @@ native/tavro-rust/.build/darwin-arm64/tavro-rust capabilities
 ./node_modules/.bin/tsx --conditions=tavro-source docs/reports/assets/2026-12-15-rust-perf-ccswitch-bridge/benchmark-run.mjs
 ```
 
-## 7. 参考
+## 6. 参考
 
 - 已有协议桥接测试：`src/main/cc-switch/cc-switch-protocol-bridge.test.ts`、`src/main/cc-switch/cc-switch-protocol-replay.test.ts`、`src/main/cc-switch/protocol/model-gemini-protocol.test.ts`
-- 新增 Rust 桥接测试：`src/main/cc-switch/cc-switch-protocol-bridge-rust.test.ts`
+- 新增桥接测试：`src/main/cc-switch/cc-switch-protocol-bridge-rust.test.ts`、`src/main/cc-switch/cc-switch-bridge-network.test.ts`
 - 历史问题与修复记录：`docs/bug-checklist.md` 的 BUG-013 与 `docs/reports/2026-12-14-codex-bridge-403-e2e-fix.md`
 - Rust 桥接实现：`native/tavro-rust/crates/tavro-models/src/ccswitch_bridge.rs`、`native/tavro-rust/crates/tavro-cli/src/main.rs`
-- TS 宿主接入：`src/main/cc-switch/cc-switch-protocol-bridge.ts`、`src/main/cc-switch/cc-switch-bridge-rust.ts`、`src/main/cc-switch/cc-switch-protocol-conversion.ts`
+- TS 宿主接入：`src/main/cc-switch/cc-switch-protocol-bridge.ts`、`src/main/cc-switch/cc-switch-bridge-rust.ts`、`src/main/cc-switch/cc-switch-protocol-conversion.ts`、`src/main/cc-switch/cc-switch-bridge-network.ts`
 - 基准证据目录：`docs/reports/assets/2026-12-15-rust-perf-ccswitch-bridge/`
 - 呈现规范：`docs/reporting.md`
 
 ---
 
-本次改动已本地提交在当前分支 `cDragonFly69/rust-perf-ccswitch-bridge`，未修改 `docs/milestones/RUST-03.md`，未触碰 `parcel-watcher`、域 2/10 多路复用、`tavro-desktop` 或工作区之外的仓库/应用。
+首次实现已提交为 `c7dbfd8b9cdd9409dae5c8828b8d1a4e2973852f`，本次 P1/P2 审查加固作为紧随其后的本地提交提交在同一分支 `cDragonFly69/rust-perf-ccswitch-bridge`，未修改 `docs/milestones/RUST-03.md`，未触碰 `parcel-watcher`、域 2/10 多路复用、`tavro-desktop` 或工作区之外的仓库/应用。
