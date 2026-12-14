@@ -264,6 +264,30 @@
   - **严禁把待校验的 `targetPath` / `resolvedTarget` 直接塞进白名单或 `registeredWorktreeRoots` 列表**；权限校验输入必须严格区分“已登记可信根集合”与“待审计目标路径”。
   - 涉及跨目录符号链接的接口（文件列表、路径搜索、内容读取）在重构路径授权逻辑后，必须复测工作区内符号链接指向工作区外目标的拒绝用例。
 
+### BUG-021：Muse 用量扫描器在缺失 `tavro-rust` 二进制时吞掉 `spawn ENOENT` 并静默返回空结果
+
+- **状态**：已修复（`7cb04a72a`）
+- **分类**：Rust 迁移 / fail-closed 错误传播 / 文件消失与子进程拉起错误区分
+- **现象**：当 `TAVRO_RUST_RUNTIME_PATH` 指向不存在的 `tavro-rust` 二进制时，Claude、Codex、OpenCode、Antigravity 均显式报错，唯独 Muse 用量刷新静默返回空扫描结果（0 会话 / 0 token），用量页误显示为无用量记录。
+- **根因**：`src/main/muse-usage/scanner.ts` 文件解析循环的 `catch` 块把任意带 `ENOENT` / `EACCES` / `EPERM` 的 Error 都按「日志文件在扫描中途被删除或无权限读取」跳过；但 `child_process.spawn` 拉起缺失二进制时抛出的同样是 `ENOENT`，区别在于它带 `syscall: 'spawn ...'` 且 `path` 为二进制路径，也被一并吞掉。
+- **修复方案**：在 `scanner.ts` 的 catch 块读取 `code`、`syscall`、`path` 并收紧判定为 `isVanishedLogFile`：仅当错误码属于上述三类、`syscall` 不以 `spawn` 开头、且 `path` 为空或等于当前 Muse 日志文件 `log.path` 时才按消失文件跳过；其余错误（含缺失或不可执行的 `tavro-rust`）一律重新抛出。
+- **回归测试**：`src/main/usage/usage-full-chain-e2e.test.ts`（`fails closed across all five Rust-backed providers when tavro-rust binary is missing`，验证五家提供方含 Muse 全部显式失败）。
+- **重构注意事项**：
+  - 凡是「容忍单个输入文件消失或不可读」的 `catch` 分支，必须同时校验 `syscall` 与 `path` 归属，**严禁仅凭 `error.code` 把子进程 `spawn` 失败、Rust 运行时缺失等基础设施错误当作可跳过项**。
+  - 所有已迁入 `tavro-rust` 的用量 provider 在二进制缺失时必须 fail-closed 显式报错，不得静默降级或返回空结果。
+
+### BUG-022：OpenCode 历史读取直接 `row.get::<_, String/i64>` 导致损坏 SQLite 行整表崩溃
+
+- **状态**：已修复（`17fcedad7`）
+- **分类**：Rust 迁移 / SQLite 损坏输入恢复 / 列类型容错
+- **现象**：当 OpenCode/ZCode 会话历史 SQLite 的 `TEXT`/`BLOB` 列含非法 UTF-8 字节，或 `time_created`/`time_updated` 等时间列为 `NULL`/浮点值时，`tavro-rust opencode-history` 整表查询失败，单条损坏行阻断同库其余正常会话解码。
+- **根因**：`native/tavro-rust/crates/tavro-history/src/opencode_history.rs` 的 `read_opencode_transcript_signal`、`read_v2_signal`、`read_opencode_transcript_page`、`map_v1_message_rows`、`read_v2_page` 与 `hydrate_v2_session_parts` 直接调用 `row.get::<_, String>` / `row.get::<_, i64>`；rusqlite 对非法 UTF-8 的 `TEXT`/`BLOB` 转 `String` 及对 `NULL`/`Real` 转 `i64` 会返回类型错误并终止整个查询。
+- **修复方案**：在 `opencode_history.rs` 新增 `opt_lossy_string`（`Text`/`Blob` 经 `String::from_utf8_lossy` 还原，`Null`/其他类型安全兜底为 `None`）、`lossy_string_or_empty` 与 `opt_i64_or_zero`（`Integer` 直接取值、有限 `Real` 取整、`Null`/其他类型归零），统一替换上述位置的直接类型提取，与 `hermes_messages.rs` 语义对齐，并容忍截断 JSON `data` 与乱序时间戳。
+- **回归测试**：`native/tavro-rust/crates/tavro-history/tests/domain4_3_corrupt_recovery.rs`（`opencode_and_hermes_sqlite_recover_from_corrupt_utf8_blobs_null_timestamps_and_cycles`）、`src/main/native-chat/transcript-decoding/rust-domain4-3-closure.test.ts`（`recovers OpenCode and Hermes SQLite transcripts from invalid UTF-8 BLOBs, NULL timestamps, truncated JSON, and cycles`）。
+- **重构注意事项**：
+  - 从 SQLite 读取外部 provider 数据的 Rust 代码，**禁止对可能为空或损坏的 `TEXT`/`BLOB`/时间列直接 `row.get::<_, String/i64>`**，必须复用统一的宽容提取辅助函数隔离单行损坏。
+  - 单行损坏应按 lossy 解码或安全兜底后跳过，不能阻塞同库其余正常记录，同时保留页级行数/字节预算以及 JSONL 16 MiB 单行 fail-closed 上限不变。
+
 ---
 
 ## 六、Agent 启动与协议握手（Agent Startup & RPC Handshake）

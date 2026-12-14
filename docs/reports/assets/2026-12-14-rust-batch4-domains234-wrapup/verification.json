@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-14",
+  "branch": "cDragonFly69/rust-batch4-domains234",
+  "baseCommit": "65447911c60d31322ac3d32b90b8fa8001e8a50f",
+  "mergedBranches": [
+    {
+      "branch": "cDragonFly69/rust-26-usage-e2e",
+      "tip": "7cb04a72a2cadabe565aff71e6b1e2a17e7ba2b7",
+      "mergeCommit": "d90b4faca"
+    },
+    {
+      "branch": "cDragonFly69/rust-33-knowledge-clients",
+      "tip": "140519bb1",
+      "mergeCommit": "f94cee19f"
+    },
+    {
+      "branch": "cDragonFly69/rust-43-history-closure",
+      "tip": "17fcedad7",
+      "mergeCommit": "78b713870"
+    }
+  ],
+  "environment": {
+    "platform": "darwin-arm64",
+    "node": "v26.12.1",
+    "cargo": "1.100.1"
+  },
+  "rustBinary": {
+    "path": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+    "sha256": "e7b940beb1bd07bbc275bdaccf98aac1f088cc4e835cf7f49c13119b56407138",
+    "capabilitiesCount": 90,
+    "capabilitiesUnique": 90
+  },
+  "gates": {
+    "clippy": {
+      "command": "cargo clippy --manifest-path native/tavro-rust/Cargo.toml --workspace --all-targets -- -D warnings",
+      "status": "passed",
+      "warnings": 0,
+      "errors": 0
+    },
+    "cargoTest": {
+      "command": "cargo test --manifest-path native/tavro-rust/Cargo.toml --workspace",
+      "status": "passed",
+      "suites": 42,
+      "passed": 323,
+      "failed": 0
+    },
+    "releaseBuild": {
+      "command": "node config/scripts/native-build/build-rust-runtime.mjs",
+      "status": "passed",
+      "capabilitiesCommand": "native/tavro-rust/.build/darwin-arm64/tavro-rust capabilities",
+      "capabilitiesExitCode": 0
+    },
+    "tscNode": {
+      "command": "./node_modules/.bin/tsc --noEmit -p config/tsconfig.node.json",
+      "status": "passed",
+      "errors": 0
+    },
+    "formatAndLint": {
+      "command": "oxfmt --check && oxlint (7 merged TS files + 2 benchmark .mjs scripts)",
+      "status": "passed",
+      "warnings": 0,
+      "errors": 0
+    },
+    "vitestRealBinary": {
+      "env": "TAVRO_BACKGROUND_LAUNCH=1 TAVRO_RUST_RUNTIME_PATH=native/tavro-rust/.build/darwin-arm64/tavro-rust",
+      "status": "passed",
+      "domain2": { "files": 16, "tests": 52 },
+      "domain3": { "files": 2, "tests": 8 },
+      "domain4": { "files": 12, "tests": 48 },
+      "total": { "files": 30, "tests": 108 }
+    }
+  },
+  "bugChecklistAdded": ["BUG-021", "BUG-022"],
+  "notCoveredOnRealHardware": [
+    "Windows/Linux 实机文件系统与安装包",
+    "真实远程 SSH 主机",
+    "移动端设备实机运行",
+    "Electron 打包应用整进程树 RSS 与完整桌面端到端流程"
+  ]
+}
