@@ -22,6 +22,14 @@ export function botWorkerWorkspaceStatus(
 export type BotWorkspaceLiveCounts = { permission: number; working: number; failed: number }
 
 /** What a folded bot row shows: how many of its workspaces need you, are working, or failed. */
+/** Worker conversations that count as running for a bot row; paused bots never show running workers. */
+export function countRunningBotWorkers(
+  paused: boolean,
+  workerStatuses: readonly WorktreeStatus[]
+): number {
+  return paused ? 0 : countLiveBotWorkspaces(workerStatuses).working
+}
+
 export function countLiveBotWorkspaces(
   statuses: readonly WorktreeStatus[]
 ): BotWorkspaceLiveCounts {

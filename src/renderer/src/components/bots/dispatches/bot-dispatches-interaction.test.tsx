@@ -2,7 +2,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { resolveMinimalBotDotStatus } from '../SidebarBotsNavEntry'
+import { resolveBotRowStatusMark } from '../BotActivityIndicator'
 import {
   classifyDispatchBucket,
   drillIntoBotDispatch,
@@ -100,12 +100,35 @@ describe('Minimal Bot status dots & 3-layer Bot dispatches model', () => {
     setBotSubsessionReturnOrigin(null)
   })
 
-  it('prioritizes needs-you amber dot over working blue dot, and omits dot when idle', () => {
-    expect(resolveMinimalBotDotStatus({ attention: true, status: 'working' })).toBe('needs-you')
-    expect(resolveMinimalBotDotStatus({ attention: false, status: 'failed' })).toBe('needs-you')
-    expect(resolveMinimalBotDotStatus({ attention: false, status: 'working' })).toBe('working')
-    expect(resolveMinimalBotDotStatus({ attention: false, status: 'monitoring' })).toBe('working')
-    expect(resolveMinimalBotDotStatus({ attention: false, status: 'idle' })).toBeNull()
+  it('resolves own work, needs-you, unread, and idle status marks', () => {
+    expect(resolveBotRowStatusMark({ ownStatus: 'working', attention: true, unread: false })).toBe(
+      'working'
+    )
+    expect(
+      resolveBotRowStatusMark({
+        ownStatus: 'inactive',
+        attention: true,
+        unread: false,
+        rolledStatus: 'failed'
+      })
+    ).toBe('needs-you')
+    expect(
+      resolveBotRowStatusMark({
+        ownStatus: 'inactive',
+        attention: false,
+        unread: false,
+        rolledStatus: 'failed'
+      })
+    ).toBe('needs-you')
+    expect(
+      resolveBotRowStatusMark({ ownStatus: 'monitoring', attention: false, unread: false })
+    ).toBe('working')
+    expect(resolveBotRowStatusMark({ ownStatus: 'inactive', attention: false, unread: true })).toBe(
+      'unread'
+    )
+    expect(
+      resolveBotRowStatusMark({ ownStatus: 'inactive', attention: false, unread: false })
+    ).toBeNull()
   })
 
   it('groups dispatched sub-sessions into running, needs-you, and completed buckets', () => {

@@ -61,6 +61,7 @@ vi.mock('@/components/bots/use-bot-worker-statuses', () => ({
     lineageChildrenByParentIdentity: new Map()
   }),
   useBotWorkerWorkspaceStatuses: () => new Map(),
+  useLiveWorkspaceStatusMap: () => new Map(),
   useLiveWorkspaceStatuses: () => []
 }))
 

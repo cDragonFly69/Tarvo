@@ -78,7 +78,6 @@ export function BotActivityIndicator({
               data-bot-worker-badge=""
               role="img"
               aria-label={workerLabel}
-              title={workerLabel}
               className="inline-flex h-4 shrink-0 items-center gap-0.5 rounded-md bg-amber-500/15 px-1 text-[10px] font-medium leading-none text-amber-600 tabular-nums dark:text-amber-300"
             >
               <WorkerGridGlyph />
@@ -97,7 +96,6 @@ export function BotActivityIndicator({
               data-bot-activity-spinner=""
               role="img"
               aria-label={workingLabel}
-              title={workingLabel}
               className="flex size-3 shrink-0 items-center justify-center text-sky-500"
             >
               <Loader2
@@ -118,7 +116,6 @@ export function BotActivityIndicator({
               data-sidebar-bot-status-dot={statusMark}
               role="img"
               aria-label={statusMark === 'needs-you' ? needsYouLabel : unreadLabel}
-              title={statusMark === 'needs-you' ? needsYouLabel : unreadLabel}
               className="size-2 shrink-0 rounded-full bg-sky-500"
             />
           </TooltipTrigger>

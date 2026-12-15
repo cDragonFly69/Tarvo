@@ -18,27 +18,6 @@ import { LazyNewBotDialog } from './lazy-bot-dialogs'
 import { getHostKeyedBotSidebarEntries } from './bot-sidebar-entry-keys'
 import { BotActivityIndicator } from './BotActivityIndicator'
 
-export type MinimalBotDotStatus = 'needs-you' | 'working' | null
-
-/**
- * Single priority dot for each Bot row in the minimal sidebar list:
- * - amber dot when any item or worker needs user attention (`needs_you` / failed)
- * - blue dot when the bot or any dispatched worker is running
- * - none when idle
- */
-export function resolveMinimalBotDotStatus(fact: {
-  attention: boolean
-  status: string
-}): MinimalBotDotStatus {
-  if (fact.attention || fact.status === 'failed') {
-    return 'needs-you'
-  }
-  if (fact.status === 'working' || fact.status === 'monitoring') {
-    return 'working'
-  }
-  return null
-}
-
 /**
  * Minimal Codex-style Bots section directly below the top Search bar:
  * - Lightweight header ("Bots" + "+ New bot" button supporting any Agent)

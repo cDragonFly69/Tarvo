@@ -51,13 +51,22 @@ export function useBotWorkerWorkspaceStatuses(
 }
 
 /** Each workspace's status; a line whose own server is down shows no live work, whatever its bot's server does. */
-export function useLiveWorkspaceStatuses(workspaceIds: readonly string[]): WorktreeStatus[] {
+export function useLiveWorkspaceStatusMap(
+  workspaceIds: readonly string[]
+): Map<string, WorktreeStatus> {
   const statusById = useBotWorkerWorkspaceStatuses(workspaceIds)
   const downIds = useAppStoreWithHostStatuses((s, statuses) =>
     workspaceIds.filter((id) => isWorktreeHostDisconnected(s, statuses, id)).join('\n')
   )
   return useMemo(() => {
     const down = new Set(downIds ? downIds.split('\n') : [])
-    return [...statusById].flatMap(([id, status]) => (down.has(id) ? [] : [status]))
+    return new Map(
+      [...statusById].flatMap(([id, status]) => (down.has(id) ? [] : [[id, status] as const]))
+    )
   }, [statusById, downIds])
+}
+
+export function useLiveWorkspaceStatuses(workspaceIds: readonly string[]): WorktreeStatus[] {
+  const statusById = useLiveWorkspaceStatusMap(workspaceIds)
+  return useMemo(() => [...statusById.values()], [statusById])
 }

@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { useAppStore } from '@/store'
 import { selectSidebarChildrenByParentIdentity } from '@/store/slices/worktrees/metadata/cross-store-lineage-parents'
 import { useWorktreeActivityStatuses } from '@/components/sidebar/workspace-card/activity/use-worktree-activity-statuses'
-import { useBotWorkerWorkspaceStatuses } from './use-bot-worker-statuses'
+import { useLiveWorkspaceStatusMap } from './use-bot-worker-statuses'
 import { useOrderHeldWhileEngaged } from '@/components/sidebar/worktree-list/listing/use-order-hold'
 import { getFolderWorkspaceChildWorktrees } from '../../../../shared/folder-workspace-child-worktrees'
 import { getFolderWorkspaceHostIdentity } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
@@ -39,7 +39,7 @@ export function useBotHomeWorkers(homes: readonly FolderWorkspace[]): {
     [workersByHome]
   )
   const own = useWorktreeActivityStatuses(homeIds)
-  const workerStatuses = useBotWorkerWorkspaceStatuses(workerIds)
+  const workerStatuses = useLiveWorkspaceStatusMap(workerIds)
   return homes.map((home, index) => ({
     own: own.get(folderWorkspaceKey(home.id)) ?? 'inactive',
     workers: workersByHome[index]!,

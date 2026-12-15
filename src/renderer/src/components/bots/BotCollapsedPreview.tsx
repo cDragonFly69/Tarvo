@@ -14,7 +14,7 @@ import {
   botPreviewSignal,
   rankBotsForPreview
 } from '../../../../shared/bots/bot-collapsed-preview'
-import { countLiveBotWorkspaces } from '../../../../shared/bots/bot-sidebar-workspaces'
+import { countRunningBotWorkers } from '../../../../shared/bots/bot-sidebar-workspaces'
 import type { Bot } from '../../../../shared/bot-types'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
@@ -70,7 +70,7 @@ export function useBotPreviewFacts(rows: { bot: Bot; home: FolderWorkspace }[]) 
       home,
       // The row separates the bot's own work (spinner) from its running worker conversations (badge).
       own: worker.own,
-      activeWorkerCount: countLiveBotWorkspaces(worker.workerStatuses).working,
+      activeWorkerCount: countRunningBotWorkers(bot.paused, worker.workerStatuses),
       attention: facts.attention || itemsAttention.has(botSidebarEntryKey(bot))
     }
   })
