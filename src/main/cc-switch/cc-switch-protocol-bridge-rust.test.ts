@@ -1,5 +1,8 @@
 import { once } from 'node:events'
-import { createServer, type IncomingHttpHeaders } from 'node:http'
+import { createServer, request as httpRequest, type IncomingHttpHeaders } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { createServer as createTlsServer } from 'node:tls'
+import { gzipSync } from 'node:zlib'
 import { afterEach, expect, it } from 'vitest'
 import { CcSwitchProtocolBridge } from './cc-switch-protocol-bridge'
 import type { ResolvedCcSwitchProvider } from './cc-switch-provider'
@@ -331,5 +334,187 @@ it('forwards Gemini GET without a request body and preserves the upstream status
     expect(seenMethod).toBe('GET')
     expect(seenBody).toBe('')
     expect(seenContentLength).toBeUndefined()
+  })
+})
+
+function rawPost(
+  url: string,
+  headers: Record<string, string>,
+  body: string
+): Promise<{ status: number; text: string }> {
+  return new Promise((resolve, reject) => {
+    const request = httpRequest(url, { method: 'POST', headers }, (response) => {
+      let text = ''
+      response.setEncoding('utf8')
+      response.on('data', (chunk: string) => {
+        text += chunk
+      })
+      response.on('end', () => resolve({ status: response.statusCode ?? 0, text }))
+      response.on('error', reject)
+    })
+    request.on('error', reject)
+    request.end(body)
+  })
+}
+
+it('matches Codex accept-encoding, strips hop-by-hop headers and decodes compressed SSE', async () => {
+  await withProxyEnv({ HTTPS_PROXY: 'http://127.0.0.1:9' }, async () => {
+    let seenHeaders: IncomingHttpHeaders = {}
+    let seenBody = ''
+    const upstream = await listen(
+      createServer(async (request, response) => {
+        seenHeaders = request.headers
+        for await (const chunk of request) {
+          seenBody += chunk.toString('utf8')
+        }
+        response.writeHead(200, {
+          'content-type': 'text/event-stream',
+          'content-encoding': 'gzip'
+        })
+        response.end(
+          gzipSync(Buffer.from('data: {"type":"response.completed","release":"GZIP_OK"}\n\n'))
+        )
+      })
+    )
+    const bridge = new CcSwitchProtocolBridge()
+    bridges.push(bridge)
+    await bridge.start()
+    const endpoint = bridge.register({
+      ...codexProvider(upstream),
+      customHeaders: {
+        connection: 'close',
+        host: 'evil.example',
+        'content-length': '1',
+        'x-provider-tag': 'kept'
+      }
+    })
+    const rawBody = '{"model":"gpt-6.3-astra","input":"hi","stream":true}'
+    const response = await rawPost(
+      `${endpoint.baseURL}/responses`,
+      {
+        authorization: `Bearer ${endpoint.key}`,
+        'content-type': 'application/json',
+        accept: 'text/event-stream',
+        'accept-encoding': 'zstd,gzip',
+        'user-agent': 'codex_cli_rs/0.177.4 (Mac OS 27.2.1; arm64) unknown (codex_cli_rs; 0.0.0)',
+        originator: 'codex_cli_rs',
+        'x-codex-beta-features': 'remote_compaction_v2',
+        connection: 'keep-alive, x-hop-token',
+        'keep-alive': 'timeout=5',
+        'proxy-connection': 'keep-alive',
+        te: 'trailers',
+        upgrade: 'websocket',
+        'x-hop-token': 'must-not-forward'
+      },
+      rawBody
+    )
+    expect(response.status).toBe(200)
+    expect(response.text).toContain('GZIP_OK')
+    expect(seenBody).toBe(rawBody)
+    expect(seenHeaders['accept-encoding']).toBe('zstd,gzip')
+    expect(seenHeaders['x-codex-beta-features']).toBe('remote_compaction_v2')
+    expect(seenHeaders['x-provider-tag']).toBe('kept')
+    expect(seenHeaders.host).not.toBe('evil.example')
+    expect(seenHeaders.upgrade).toBeUndefined()
+    expect(seenHeaders['proxy-connection']).toBeUndefined()
+    expect(seenHeaders['keep-alive']).toBeUndefined()
+    expect(seenHeaders.te).toBeUndefined()
+    expect(seenHeaders['x-hop-token']).toBeUndefined()
+  })
+})
+
+it('returns the full redacted transport error chain when the upstream is unreachable', async () => {
+  await withProxyEnv({ HTTPS_PROXY: 'http://127.0.0.1:9' }, async () => {
+    const endpoint = await startBridge('http://route-user:route-pass@127.0.0.1:1')
+    const response = await fetch(`${endpoint.baseURL}/responses`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${endpoint.key}`,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({ model: 'gpt-6.3-astra', input: 'hi' })
+    })
+    expect(response.status).toBe(502)
+    const text = await response.text()
+    expect(text).toContain('error sending request for url')
+    expect(text).toMatch(/connection refused|tcp connect error|client error \(connect\)/i)
+    expect(text).not.toContain('route-user')
+    expect(text).not.toContain('route-pass')
+    expect(text).not.toContain('rust-bridge-secret-key')
+    expect(text).not.toContain(endpoint.key)
+  })
+})
+
+const TLS_CERT = `-----BEGIN CERTIFICATE-----
+MIIDBDCCAeygAwIBAgIUKeA/b32BJVrPZjVbJyFFrBfio74wDQYJKoZIhvcNAQEL
+BQAwFDESMBAGA1UEAwwJbG9jYWxob3N0MB4XDTI2MTIxNTA4MTIxOFoXDTM2MTIx
+MjA4MTIxOFowFDESMBAGA1UEAwwJbG9jYWxob3N0MIIBIjANBgkqhkiG9w0BAQEF
+AAOCAQ8AMIIBCgKCAQEAuazIJ0cULhIDouFGmwxT2z64MxtGktrzivyr5IA5wfEJ
+qLd9S3DOzYk8i2sjCKIhqENw++QxVuMYwuOdALWS5abBDzTT2gvONQT/Vpw/OKll
+1AiapZGGbUnUAjLG2do++welKcaIxxwko618aMRRlyPXVzFrfzlccpbno375aBrv
+iVL3J0PfQjVOUS9PRqneZxNgvt8ET2p3QvqstSKkvrIs/0DnM9/yecQSvDn595co
+QAtikzygxClWuO4sJLXq4oKPuIxoo1/12XoVSwl8Xra7mnGebGWMLuNcIWVPIqYy
+9kwqAJRvtUAlam9ZWPnrECQVC1rIWGEGC83oULngIwIDAQABo04wTDAdBgNVHQ4E
+FgQUrYPh6vBr/+VJCNnFtzp2Tcvlk8UwDwYDVR0TAQH/BAUwAwEB/zAaBgNVHREE
+EzARgglsb2NhbGhvc3SHBH8AAAEwDQYJKoZIhvcNAQELBQADggEBAI3APzL8EhOJ
+Bnnw4Q/QK5iQE61T2kzYQr2mqzM7AG3JYG8KkP+hZ/to6PLgpHpMlt0cz8d4SvOn
+nZh2nr8nzWi+Y22C4tcMSphkYt4LfgixEJqrurP2hEA5+JcsWF23ureyjHHY/0IL
+ORflVs/28BEzQD2lrOlh7wRE8KR9gasC7lg0Aw7Hc+SAo5YaM2PwNgJiLKoH5q+y
+P4mc3R/stJ9X5N7ra3IAZBOmdJDNrCdwP7lUsuUSNapAQoRYFPFaceJo2rAtxrnA
+DI0F1Kwr52SGyvNlpBPEpzgmpmVAbb5nFP+FUM953ilVJ6UumisDXOsR72qHv/ex
+hPbIL6DFKq0=
+-----END CERTIFICATE-----`
+const TLS_KEY = `-----BEGIN PRIVATE KEY-----
+MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC5rMgnRxQuEgOi
+4UabDFPbPrgzG0aS2vOK/KvkgDnB8Qmot31LcM7NiTyLayMIoiGoQ3D75DFW4xjC
+450AtZLlpsEPNNPaC841BP9WnD84qWXUCJqlkYZtSdQCMsbZ2j77B6UpxojHHCSj
+rXxoxFGXI9dXMWt/OVxyluejfvloGu+JUvcnQ99CNU5RL09Gqd5nE2C+3wRPandC
++qy1IqS+siz/QOcz3/J5xBK8Ofn3lyhAC2KTPKDEKVa47iwkterigo+4jGijX/XZ
+ehVLCXxetruacZ5sZYwu41whZU8ipjL2TCoAlG+1QCVqb1lY+esQJBULWshYYQYL
+zehQueAjAgMBAAECggEAAg8P6YH79jM3iU4gYP/zsbBe2elsajZCUa3rXzoqw2NF
+8HIXnuDUpWo0DfaCQ3C+ZcxY2How/KrByTtwr/BtFt3Qyzd41+fRaAlMcx+CNfS7
+tWx8M05k5Ey9+WF3W5tBBborRmADGUFPIkxLEl0ghUgEKPcNa/8GiIC/qpjx8Nap
+L6W4u9d75cXQVqBfJt3WzbmiB5JCnenDyhkkxTPZBQQz6JTb99U5McEeUylNdgU8
+h5bGejIqkHuBF/Gaaouak875kF0J5XrOxnICL7+TONxq22iwduMBm2K7Tr22a2Mj
+xHUFRI7lZkVzvkOo1eNloGNr1SyrdJRhLGWTacusUQKBgQDgMEgTJcMLfCl70gF8
+ZeAbqXEVg8XKvFLQTokEF1C/blIIhJBp81riJNoyWAUJFlzraAC47vxhOUQdlMgc
+8dP84JtruUJT8V2JuTksODV0lEWrueeAz/Kmf771Uco+62psJsxP6QY8vblpg9Ke
+dDBihVFcgeBN5LJRYZF6Lr0rsQKBgQDUBXrH1iq3gEGKaBntfyzd6fkKYAVTTNrQ
+HSfVF8Wg8xWpijx3gz5+NwAu2cmPFFgFzymawBnLIgiQqkwMiiJ1fS58i9jffrdn
+NeyibADQt5S0xNWMMw7IPJFmC6lzPbHONaD+ESgfvnlysRmu1DgAmoSUCud/Zs/f
+H2vg4SxCEwKBgEYmdXcgWs7ONEDdbr+ZNS4SsCL2T77nfNZXrMIN9aNhBuRJbtLo
+ZijbNTeJmVHFoJ+8tHUpuulFPQ4wjwmXlijLs3ZayulvXkCJJ92xXPC0sLRSgKEq
+8Jeu43bp9+oGSg+7eDUNCnmZOFpO+GnCm51IcDQNI73b8PxMFnRwCZuRAoGBANBC
+SaY9clwo+TfwpXcpsnKQPnW4d8Ko/U3rNZMU9KTx4VdVV6u1GQ91CxL6Dggi3Ytn
+P+CnzS5A0dT30heHH+3z9lOUMoTlvVT+HOA14l8h1En0BibeiCibhd6Mmfd+pEZ/
+WxH03ErCGB1WZHncLt446P1Z8Kat4IW0IY0U4RpNAoGAAO8+Z34Vn6jbwwcJ3fSi
+j4iol46PwrOx/BSWauwP6m9aj/O3pSxll17SEOBWxTVhVabtcO7ypoqicQMD/V9u
+veKL7/0gJ/LhD5fJNE4UO0H1JxPfqzZmroOM0rhKvPf+9IylOArgoLxL4gBJ18Ba
+/aC2CpI6yL6A896W2n9ZQG4=
+-----END PRIVATE KEY-----`
+
+it('offers HTTP/2 ALPN and exposes TLS verification failures in the error chain', async () => {
+  await withProxyEnv({ HTTPS_PROXY: 'http://127.0.0.1:9' }, async () => {
+    const tlsServer = createTlsServer({ key: TLS_KEY, cert: TLS_CERT, ALPNProtocols: ['h2'] })
+    tlsServer.on('tlsClientError', () => undefined)
+    await new Promise<void>((resolve) => tlsServer.listen(0, '127.0.0.1', () => resolve()))
+    const port = (tlsServer.address() as AddressInfo).port
+    try {
+      const endpoint = await startBridge(`https://127.0.0.1:${port}`)
+      const response = await fetch(`${endpoint.baseURL}/responses`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${endpoint.key}`,
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({ model: 'gpt-6.3-astra', input: 'hi' })
+      })
+      expect(response.status).toBe(502)
+      const text = await response.text()
+      expect(text).toMatch(/certificate|UnknownIssuer|invalid peer/i)
+      expect(text).not.toMatch(/application protocol|no_application_protocol/i)
+    } finally {
+      tlsServer.close()
+    }
   })
 })

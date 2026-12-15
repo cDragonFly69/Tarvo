@@ -2,6 +2,7 @@ import { once } from 'node:events'
 import { createServer, request as httpRequest } from 'node:http'
 import { afterEach, expect, it } from 'vitest'
 import { CcSwitchProtocolBridge } from './cc-switch-protocol-bridge'
+import { buildBridgeUpstreamHeaders } from './cc-switch-protocol-headers'
 import type { ResolvedCcSwitchProvider } from './cc-switch-provider'
 
 const servers: ReturnType<typeof createServer>[] = []
@@ -358,4 +359,42 @@ it('short-circuits repeated Codex 403 official-client refusals within the same t
   expect(nextTurn.status).toBe(403)
   await nextTurn.text()
   expect(upstreamHits).toBe(2)
+})
+
+it('strips hop-by-hop provider custom headers while keeping Codex client headers', () => {
+  const provider = {
+    authentication: 'api',
+    app: 'codex',
+    providerId: 'headers-fixture',
+    name: 'headers-fixture',
+    baseURL: 'https://upstream.synthetic.invalid',
+    model: 'gpt-6.3-astra',
+    protocol: 'responses',
+    key: 'real-codex-key',
+    bearer: true,
+    identity: '1'.repeat(64),
+    endpointIdentity: '2'.repeat(64),
+    reasoningLevels: [],
+    customHeaders: {
+      connection: 'close',
+      host: 'evil.example',
+      'content-length': '1',
+      'proxy-authorization': 'Basic c2VjcmV0',
+      'x-provider-tag': 'kept'
+    }
+  } satisfies ResolvedCcSwitchProvider
+  const headers = buildBridgeUpstreamHeaders(provider, 'responses', true, {
+    'user-agent': 'codex_cli_rs/0.177.4',
+    originator: 'codex_cli_rs',
+    'x-codex-window-id': 'window:0'
+  })
+  expect(headers.Authorization).toBe('Bearer real-codex-key')
+  expect(headers['user-agent']).toBe('codex_cli_rs/0.177.4')
+  expect(headers.originator).toBe('codex_cli_rs')
+  expect(headers['x-codex-window-id']).toBe('window:0')
+  expect(headers['x-provider-tag']).toBe('kept')
+  expect(headers.connection).toBeUndefined()
+  expect(headers.host).toBeUndefined()
+  expect(headers['content-length']).toBeUndefined()
+  expect(headers['proxy-authorization']).toBeUndefined()
 })

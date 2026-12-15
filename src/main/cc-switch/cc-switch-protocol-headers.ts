@@ -20,9 +20,25 @@ const NATIVE_PASSTHROUGH_HEADERS: Readonly<Record<'anthropic' | 'responses', rea
 }
 
 const RESPONSES_PASSTHROUGH_PREFIXES = ['x-codex-', 'x-openai-'] as const
+const HOP_BY_HOP_HEADERS = new Set([
+  'connection',
+  'keep-alive',
+  'proxy-authenticate',
+  'proxy-authorization',
+  'proxy-connection',
+  'te',
+  'trailer',
+  'transfer-encoding',
+  'upgrade'
+])
 
 function isResponsesPassthroughHeader(name: string): boolean {
   return RESPONSES_PASSTHROUGH_PREFIXES.some((prefix) => name.startsWith(prefix))
+}
+
+function isForbiddenUpstreamHeader(name: string): boolean {
+  const lower = name.toLowerCase()
+  return lower === 'host' || lower === 'content-length' || HOP_BY_HOP_HEADERS.has(lower)
 }
 
 export function nativeBridgeProtocol(provider: ResolvedCcSwitchProvider): ModelProtocol {
@@ -55,10 +71,15 @@ export function buildBridgeUpstreamHeaders(
   native: boolean,
   requestHeaders: IncomingHttpHeaders
 ): Record<string, string> {
+  const customHeaders = Object.fromEntries(
+    Object.entries(provider.customHeaders ?? {}).filter(
+      ([name]) => !isForbiddenUpstreamHeader(name)
+    )
+  )
   const headers: Record<string, string> =
     provider.protocol === 'anthropic'
       ? {
-          ...provider.customHeaders,
+          ...customHeaders,
           ...(provider.bearer
             ? { Authorization: `Bearer ${provider.key}` }
             : { 'x-api-key': provider.key }),
@@ -66,12 +87,15 @@ export function buildBridgeUpstreamHeaders(
         }
       : provider.protocol === 'gemini'
         ? {
-            ...provider.customHeaders,
+            ...customHeaders,
             'x-goog-api-key': provider.key
           }
-        : { ...provider.customHeaders, Authorization: `Bearer ${provider.key}` }
+        : { ...customHeaders, Authorization: `Bearer ${provider.key}` }
   if (native && (routeProtocol === 'anthropic' || routeProtocol === 'responses')) {
     for (const name of NATIVE_PASSTHROUGH_HEADERS[routeProtocol]) {
+      if (isForbiddenUpstreamHeader(name)) {
+        continue
+      }
       const value = requestHeaders[name]
       if (typeof value === 'string' && value.trim()) {
         headers[name] = value
@@ -79,7 +103,12 @@ export function buildBridgeUpstreamHeaders(
     }
     if (routeProtocol === 'responses') {
       for (const [name, value] of Object.entries(requestHeaders)) {
-        if (isResponsesPassthroughHeader(name) && typeof value === 'string' && value.trim()) {
+        if (
+          isResponsesPassthroughHeader(name) &&
+          !isForbiddenUpstreamHeader(name) &&
+          typeof value === 'string' &&
+          value.trim()
+        ) {
           headers[name] = value
         }
       }
