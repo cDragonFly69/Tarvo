@@ -1,0 +1,45 @@
+# Gate evidence (2026-12-15)
+
+## clippy
+cargo clippy --manifest-path native/tavro-rust/Cargo.toml --workspace --all-targets -- -D warnings -> exit 0
+
+## cargo test
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+suite_lines=47 passed=419 failed=0 ignored=0
+
+## release binary
+9e595f5ac33cd5d5772cd69b9a0ed109f3b632499a67e75d65c5ca84f0c63a24  native/tavro-rust/.build/darwin-arm64/tavro-rust
+24614704 bytes
+capabilities: 109 109
+
+## typecheck
+tsc --noEmit -p config/tsconfig.node.json -> exit 0
+npm run tc:web -> exit 0
+
+## format/lint
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 16ms on 183 files using 14 threads.
+oxlint changed TS files -> exit 0 (0 warnings, 0 errors)
+
+## tavrod pure ascii
+buildTavrodEntry(/tmp/tavrod-server-ascii-check.js) -> BUILD_OK bytes=19780248 (no non-ASCII)
+
+## vitest core
+ Test Files  36 passed | 1 skipped (37)
+      Tests  188 passed | 2 skipped (190)
+
+## vitest features (excluding unrelated win32 cursor-auth fixture)
+ Test Files  198 passed | 2 skipped (200)
+      Tests  953 passed | 4 skipped (957)
+
+## codex-app-server-client
+Test Files 1 passed (1); Tests 5 passed (5)
+
+## targeted rerun
+4 files passed, 25 tests passed (search layout/packaged/cc-switch session/quota parity)
