@@ -1,6 +1,7 @@
 import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
 import {
   isCcSwitchApp,
+  isCcSwitchEffort,
   isCcSwitchModelId,
   type CcSwitchRoute,
   type CcSwitchRouteBinding,
@@ -69,7 +70,8 @@ export function applySessionCcSwitchRoute(
   binding: CcSwitchRouteBinding | null,
   now: number,
   nativeModel?: string,
-  modelPicked?: true
+  modelPicked?: true,
+  nativeEffort?: string
 ): AgentSessionRecord {
   const selection = sessionCcSwitchSelection(record)
   const sameSource = sameCcSwitchRouteSource(record.ccSwitch, binding)
@@ -81,6 +83,9 @@ export function applySessionCcSwitchRoute(
   }
   if (nativeModel !== undefined && (binding || !isCcSwitchModelId(nativeModel))) {
     throw new Error('Invalid client model selection.')
+  }
+  if (nativeEffort !== undefined && (binding || !isCcSwitchEffort(nativeEffort))) {
+    throw new Error('Invalid client effort selection.')
   }
   const {
     ccSwitch: previous,
@@ -102,6 +107,8 @@ export function applySessionCcSwitchRoute(
     options.effort = binding.route.effort
   } else if (binding) {
     delete options.effort
+  } else if (nativeEffort !== undefined) {
+    options.effort = nativeEffort
   }
   const picked = modelPicked || (previousPick && model && model === previousOptions?.model)
   return {

@@ -15,6 +15,7 @@ import { syncActiveSessionProviderAccountSwitch } from './active-session-provide
 import { useSidebarAccountSwitcher } from '@/components/sidebar/chrome/use-sidebar-account-switcher'
 import { useNativeChatCcSwitch } from '@/components/native-chat/session/options/controls/use-native-chat-cc-switch'
 import { useActiveSessionQuotaAccounts } from '@/components/status-bar/usage/use-active-session-quota-accounts'
+import { useCcSwitchProviders } from '@/hooks/use-cc-switch-providers'
 import {
   resetAntigravityProviderSourcesCacheForTest,
   useAntigravityProviderSources
@@ -42,7 +43,12 @@ const { h } = vi.hoisted(() => {
       controller: {
         rosterProviders: [reading('antigravity'), reading('codex'), reading('claude')],
         ownerUsage: {
-          owner: { target: { kind: 'local' as const } },
+          owner: {
+            target: { kind: 'local' } as {
+              kind: 'local' | 'environment'
+              environmentId?: string
+            }
+          },
           rateLimits: {
             codexTarget: { runtime: 'host' as const, wslDistro: undefined },
             claudeTarget: { runtime: 'host' as const, wslDistro: undefined }
@@ -154,12 +160,19 @@ type FakeCcSwitchInput = {
   sessionId: string
   route: CcSwitchRoute | null
   nativeModel?: string
+  nativeEffort?: string
   modelPicked?: boolean
 }
 
 function installCcSwitch(initial: CcSwitchSelection) {
   let current = initial
+  let rejectNext: Error | null = null
   const select = vi.fn(async (input: FakeCcSwitchInput) => {
+    if (rejectNext) {
+      const error = rejectNext
+      rejectNext = null
+      throw error
+    }
     if (!current.canChange) {
       throw new Error(
         'Finish or stop the current work and queued messages before changing the API provider.'
@@ -174,8 +187,8 @@ function installCcSwitch(initial: CcSwitchSelection) {
   })
   const selection = vi.fn(async () => current)
   const api = {
-    list: vi.fn(async () => []),
-    accounts: vi.fn(async () => []),
+    list: vi.fn(async (_app: string) => []),
+    accounts: vi.fn(async (_app: string) => []),
     models: vi.fn(async () => []),
     officialModels: vi.fn(async () => ({ models: [], error: null, nextCheckAt: 0 })),
     selection,
@@ -193,11 +206,19 @@ function installCcSwitch(initial: CcSwitchSelection) {
     current: () => current,
     setCurrent: (next: CcSwitchSelection) => {
       current = next
+    },
+    failNextSelect: (message = 'select failed') => {
+      rejectNext = new Error(message)
     }
   }
 }
 
-function setActiveSession(sessionId: string, agent: string, label = 'Chat'): void {
+function setActiveSession(
+  sessionId: string,
+  agent: string,
+  label = 'Chat',
+  executionHostId = 'local'
+): void {
   useAppStore.setState({
     activeWorktreeId: WORKTREE,
     activeGroupIdByWorktree: { [WORKTREE]: GROUP },
@@ -211,7 +232,7 @@ function setActiveSession(sessionId: string, agent: string, label = 'Chat'): voi
           entityId: sessionId,
           groupId: GROUP,
           worktreeId: WORKTREE,
-          executionHostId: 'local',
+          executionHostId,
           contentType: 'agent-session',
           agentSessionAgent: agent,
           label,
@@ -246,6 +267,7 @@ beforeEach(() => {
   h.selectCodex.mockResolvedValue({})
   h.selectClaude.mockReset()
   h.selectClaude.mockResolvedValue({})
+  h.controller.ownerUsage.owner.target = { kind: 'local' }
   h.controller.handleRefresh.mockClear()
   h.callAntigravity.mockImplementation(async (...args: unknown[]) => {
     const op = args[2]
@@ -382,7 +404,8 @@ describe('sidebar account switch synchronizes active composer provider', () => {
     expect(cc.select).toHaveBeenCalledWith({
       sessionId: SESSION,
       route: null,
-      nativeModel: 'gemini-4-neon'
+      nativeModel: 'gemini-4-neon',
+      nativeEffort: 'high'
     })
   })
 
@@ -597,6 +620,151 @@ describe('sidebar account switch synchronizes active composer provider', () => {
     await act(async () => {})
     expect(events).toEqual(['route'])
     unsubscribe()
+  })
+
+  it('rolls back optimistic pending when an idle select fails', async () => {
+    setActiveSession(SESSION, 'codex')
+    const cc = installCcSwitch({
+      route: { app: 'codex', providerId: 'account:acct-a', model: 'gpt-5.4', effort: 'high' },
+      canChange: false,
+      canChangeOptions: true
+    })
+    const { result } = renderActiveHooks('codex')
+    await waitFor(() =>
+      expect(result.current.composer.selection?.route?.providerId).toBe('account:acct-a')
+    )
+
+    act(() => result.current.sidebar.handleSwitchAccount('codex', 'acct-b'))
+    await waitFor(() =>
+      expect(result.current.composer.selection?.route?.providerId).toBe('account:acct-b')
+    )
+    await waitFor(() => expect(result.current.quota.accounts.codex?.accountId).toBe('acct-b'))
+
+    cc.failNextSelect()
+    cc.setCurrent({ ...cc.current(), canChange: true, canChangeOptions: true })
+    act(() => {
+      for (const callback of h.statusCallbacks.get(SESSION) ?? []) {
+        callback()
+      }
+    })
+
+    await waitFor(() => expect(cc.select).toHaveBeenCalledTimes(1))
+    await waitFor(() =>
+      expect(result.current.composer.selection?.route?.providerId).toBe('account:acct-a')
+    )
+    await waitFor(() => expect(result.current.quota.accounts.codex?.accountId).toBe('acct-a'))
+    act(() => {
+      window.dispatchEvent(new Event('focus'))
+    })
+    await act(async () => {})
+    expect(cc.select).toHaveBeenCalledTimes(1)
+    expect(result.current.composer.selection?.route?.providerId).toBe('account:acct-a')
+  })
+
+  it('clears pending and keeps the old provider when an idle sidebar select fails', async () => {
+    setActiveSession(SESSION, 'codex')
+    const cc = installCcSwitch({
+      route: { app: 'codex', providerId: 'account:acct-a', model: 'gpt-5.4' },
+      canChange: true,
+      canChangeOptions: true
+    })
+    const { result } = renderActiveHooks('codex')
+    await waitFor(() =>
+      expect(result.current.composer.selection?.route?.providerId).toBe('account:acct-a')
+    )
+    await waitFor(() => expect(result.current.quota.accounts.codex?.accountId).toBe('acct-a'))
+    cc.failNextSelect()
+
+    act(() => result.current.sidebar.handleSwitchAccount('codex', 'acct-b'))
+    await waitFor(() => expect(cc.select).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(result.current.sidebar.isSwitching).toBe(false))
+    await act(async () => {})
+    expect(result.current.composer.selection?.route?.providerId).toBe('account:acct-a')
+    expect(result.current.quota.accounts.codex?.accountId).toBe('acct-a')
+  })
+
+  it('coalesces duplicate provider catalog IPCs during one account switch', async () => {
+    setActiveSession(SESSION, 'codex')
+    const cc = installCcSwitch({
+      route: { app: 'codex', providerId: 'account:acct-a', model: 'gpt-5.4' },
+      canChange: true,
+      canChangeOptions: true
+    })
+    const { result } = renderHook(() => ({
+      sidebar: useSidebarAccountSwitcher(false, () => {}),
+      composer: useNativeChatCcSwitch(SESSION, 'codex'),
+      extraCatalog: useCcSwitchProviders('codex')
+    }))
+    await waitFor(() =>
+      expect(result.current.composer.selection?.route?.providerId).toBe('account:acct-a')
+    )
+    const accountsReads = () => cc.api.accounts.mock.calls.filter(([app]) => app === 'codex').length
+    const listReads = () => cc.api.list.mock.calls.filter(([app]) => app === 'codex').length
+    await waitFor(() => expect(accountsReads()).toBeGreaterThan(0))
+    await waitFor(() => expect(listReads()).toBeGreaterThan(0))
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    const beforeAccounts = accountsReads()
+    const beforeList = listReads()
+
+    act(() => result.current.sidebar.handleSwitchAccount('codex', 'acct-b'))
+
+    await waitFor(() =>
+      expect(result.current.composer.selection?.route?.providerId).toBe('account:acct-b')
+    )
+    await waitFor(() => expect(accountsReads()).toBe(beforeAccounts + 1))
+    await waitFor(() => expect(listReads()).toBe(beforeList + 1))
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(accountsReads()).toBe(beforeAccounts + 1)
+    expect(listReads()).toBe(beforeList + 1)
+  })
+
+  it('skips session sync when the switch targets a remote owner', async () => {
+    setActiveSession(SESSION, 'codex')
+    h.controller.ownerUsage.owner.target = { kind: 'environment', environmentId: 'env-1' }
+    const cc = installCcSwitch({
+      route: { app: 'codex', providerId: 'account:acct-a', model: 'gpt-5.4' },
+      canChange: true,
+      canChangeOptions: true
+    })
+    const { result } = renderActiveHooks('codex')
+    await waitFor(() =>
+      expect(result.current.composer.selection?.route?.providerId).toBe('account:acct-a')
+    )
+    const selectionReads = cc.selection.mock.calls.length
+
+    act(() => result.current.sidebar.handleSwitchAccount('codex', 'acct-b'))
+
+    await waitFor(() => expect(h.selectCodex).toHaveBeenCalledTimes(1))
+    expect(h.selectCodex).toHaveBeenCalledWith(
+      { kind: 'environment', environmentId: 'env-1' },
+      expect.objectContaining({ accountId: 'acct-b' })
+    )
+    await waitFor(() => expect(result.current.sidebar.isSwitching).toBe(false))
+    expect(cc.select).not.toHaveBeenCalled()
+    expect(cc.selection.mock.calls.length).toBe(selectionReads)
+    expect(result.current.composer.selection?.route?.providerId).toBe('account:acct-a')
+  })
+
+  it('skips session sync when the focused session lives on a remote host', async () => {
+    setActiveSession(SESSION, 'codex', 'Chat', 'ssh:remote-1')
+    const cc = installCcSwitch({
+      route: { app: 'codex', providerId: 'account:acct-a', model: 'gpt-5.4' },
+      canChange: true,
+      canChangeOptions: true
+    })
+
+    const synced = await syncActiveSessionProviderAccountSwitch({
+      provider: 'codex',
+      accountId: 'acct-b'
+    })
+
+    expect(synced).toBeNull()
+    expect(cc.selection).not.toHaveBeenCalled()
+    expect(cc.select).not.toHaveBeenCalled()
   })
 
   it('maps sidebar account entries to CC Switch provider ids', () => {

@@ -2,6 +2,7 @@ import { useAppStore } from '@/store/index'
 import { getStructuredLaunchStateBySessionId } from '@/lib/agent-session/launch/structured-agent-session-launch-state-store'
 import { launchStateLifecycle } from '@/lib/agent-session/launch/structured-agent-session-launch-lifecycle'
 import type { CcSwitchApi, CcSwitchSelection } from '../../../../shared/cc-switch/cc-switch-types'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { ANTIGRAVITY_ACCOUNT_PREFIX } from '@/components/native-chat/session/options/controls/antigravity-account-providers'
 import {
   clearPendingProviderAccountSwitch,
@@ -15,6 +16,7 @@ import {
 export type ActiveAgentSessionTarget = {
   sessionId: string
   agent?: string
+  executionHostId?: string
 }
 
 /** The focused agent-session tab, including drafts and bot chats. */
@@ -39,7 +41,11 @@ export function selectActiveAgentSessionTarget(
     return null
   }
   const launch = getStructuredLaunchStateBySessionId(tab.entityId)
-  return { sessionId: tab.entityId, agent: tab.agentSessionAgent ?? launch?.intent.agent }
+  return {
+    sessionId: tab.entityId,
+    agent: tab.agentSessionAgent ?? launch?.intent.agent,
+    ...(tab.executionHostId ? { executionHostId: tab.executionHostId } : {})
+  }
 }
 
 export function selectActiveAgentSessionId(state = useAppStore.getState()): string | null {
@@ -118,16 +124,12 @@ async function syncSessionTarget(args: {
       await api.select({
         sessionId: target.sessionId,
         route: null,
-        ...(route.model ? { nativeModel: route.model } : {})
+        ...(route.model ? { nativeModel: route.model } : {}),
+        ...(route.effort ? { nativeEffort: route.effort } : {})
       })
       clearPendingProviderAccountSwitch(target.sessionId)
     } catch {
-      queuePendingProviderAccountSwitch({
-        sessionId: target.sessionId,
-        provider,
-        accountId,
-        clearRoute: true
-      })
+      clearPendingProviderAccountSwitch(target.sessionId)
     }
     return target.sessionId
   }
@@ -150,11 +152,7 @@ async function syncSessionTarget(args: {
     })
     clearPendingProviderAccountSwitch(target.sessionId)
   } catch {
-    queuePendingProviderAccountSwitch({
-      sessionId: target.sessionId,
-      provider,
-      accountId
-    })
+    clearPendingProviderAccountSwitch(target.sessionId)
   }
   return target.sessionId
 }
@@ -169,7 +167,11 @@ export async function syncActiveSessionProviderAccountSwitch(args: {
   let sessionId: string | null = null
   try {
     const target = selectActiveAgentSessionTarget()
-    if (target) {
+    // Why: CC Switch route APIs live on the local host; remote/paired sessions need host RPC.
+    const isLocalSession =
+      target !== null &&
+      (target.executionHostId === undefined || target.executionHostId === LOCAL_EXECUTION_HOST_ID)
+    if (target && isLocalSession) {
       sessionId = await syncSessionTarget({
         target,
         provider: args.provider,

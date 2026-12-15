@@ -169,6 +169,7 @@ export function useSidebarAccountSwitcher(open: boolean, setOpen: (open: boolean
           await fetchSettings()
           await syncActiveSessionProviderAccountSwitch({ provider, accountId })
         }
+        // Why: CC Switch session routes exist only on the local host; remote owners keep their own sessions.
         controller.handleRefresh()
         toast.success(
           t('statusBar.usage.quickSwitchDone', 'Switched to an account with available quota.')

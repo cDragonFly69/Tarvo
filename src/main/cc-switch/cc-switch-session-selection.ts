@@ -12,7 +12,8 @@ export async function changeCcSwitchSessionRoute(
   binding: CcSwitchRouteBinding | null,
   nativeModel?: string,
   modelPicked?: true,
-  sourceName?: string
+  sourceName?: string,
+  nativeEffort?: string
 ): Promise<CcSwitchSelection> {
   const { journal } = await host.conversation(sessionId)
   const changes = host.launchChanges()
@@ -23,7 +24,14 @@ export async function changeCcSwitchSessionRoute(
       const next = await commitStructuredAgentSessionModelSelection(
         store,
         { sessionId, journal },
-        { kind: 'cc-switch-route', binding, nativeModel, modelPicked, now: Date.now() },
+        {
+          kind: 'cc-switch-route',
+          binding,
+          nativeModel,
+          nativeEffort,
+          modelPicked,
+          now: Date.now()
+        },
         { check: assertCurrent, sourceName }
       )
       return sessionCcSwitchSelection(next, live ? !(await changes.canChange(sessionId)) : false)

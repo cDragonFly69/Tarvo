@@ -11,6 +11,7 @@ import { bundledOfficialModelCatalogs } from '../../shared/cc-switch/cc-switch-o
 import { isAgentSessionId } from '../../shared/agent-session/lifecycle/agent-session-record'
 import {
   isCcSwitchApp,
+  isCcSwitchEffort,
   isCcSwitchRoute,
   isCcSwitchProviderId,
   isCcSwitchModelId
@@ -256,15 +257,17 @@ export function registerCcSwitchHandlers(
     if (
       !raw ||
       typeof raw !== 'object' ||
-      !('sessionId' in raw) ||
-      !('route' in raw) ||
+      !('sessionId' in raw && 'route' in raw) ||
       (raw.route !== null && !isCcSwitchRoute(raw.route)) ||
       ('modelPicked' in raw &&
         (raw.modelPicked !== true ||
           (!raw.route && !('nativeModel' in raw && isCcSwitchModelId(raw.nativeModel))))) ||
       ('nativeModel' in raw &&
         raw.nativeModel !== undefined &&
-        (raw.route !== null || !isCcSwitchModelId(raw.nativeModel)))
+        (raw.route !== null || !isCcSwitchModelId(raw.nativeModel))) ||
+      ('nativeEffort' in raw &&
+        raw.nativeEffort !== undefined &&
+        (raw.route !== null || !isCcSwitchEffort(raw.nativeEffort)))
     ) {
       throw new Error('Invalid CC Switch route.')
     }
@@ -272,7 +275,6 @@ export function registerCcSwitchHandlers(
     if (store.readOnly) {
       throw new Error('This chat store is read-only.')
     }
-    const { sessionId } = record
     const availability = sessionCcSwitchSelection(record, false)
     if (!availability.canChange) {
       throw new Error(availability.reason)
@@ -285,15 +287,17 @@ export function registerCcSwitchHandlers(
     if (binding?.source === 'official' && !sameCcSwitchRouteSource(record.ccSwitch, binding)) {
       await host.deps.launchAccountHome?.({ ...record, ccSwitch: binding })
     }
-    const nativeModel =
-      'nativeModel' in raw && typeof raw.nativeModel === 'string' ? raw.nativeModel : undefined
+    const input = raw as { nativeModel?: string; nativeEffort?: string; modelPicked?: true }
+    const nativeModel = typeof input.nativeModel === 'string' ? input.nativeModel : undefined
+    const nativeEffort = typeof input.nativeEffort === 'string' ? input.nativeEffort : undefined
     return changeCcSwitchSessionRoute(
       host,
-      sessionId,
+      record.sessionId,
       binding,
       nativeModel,
-      'modelPicked' in raw && raw.modelPicked === true ? true : undefined,
-      selected?.name
+      input.modelPicked === true ? true : undefined,
+      selected?.name,
+      nativeEffort
     )
   })
 }

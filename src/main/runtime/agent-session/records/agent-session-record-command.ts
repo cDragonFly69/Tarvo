@@ -61,6 +61,7 @@ export type AgentSessionRecordCommand =
       kind: 'cc-switch-route'
       binding: CcSwitchRouteBinding | null
       nativeModel?: string
+      nativeEffort?: string
       modelPicked?: true
       now: number
     }
@@ -144,7 +145,8 @@ export function applyAgentSessionRecordCommand(
         command.binding,
         command.now,
         command.nativeModel,
-        command.modelPicked
+        command.modelPicked,
+        command.nativeEffort
       )
       break
     case 'options':

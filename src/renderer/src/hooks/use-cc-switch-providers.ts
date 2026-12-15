@@ -1,8 +1,60 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { CcSwitchApp, CcSwitchProvider } from '../../../shared/cc-switch/cc-switch-types'
+import type {
+  CcSwitchApi,
+  CcSwitchApp,
+  CcSwitchProvider
+} from '../../../shared/cc-switch/cc-switch-types'
 import { subscribeProviderAccountSync } from '@/lib/provider-accounts/provider-account-sync'
 
 const catalogs = new Map<CcSwitchApp, CcSwitchProvider[]>()
+type CatalogLoad = {
+  tick: number
+  promise: Promise<{ providers: CcSwitchProvider[]; error: string | null }>
+}
+const burstLoads = new Map<CcSwitchApp, CatalogLoad>()
+let burstTick = 0
+let burstScheduled = false
+
+function errorMessage(cause: unknown): string {
+  return (cause instanceof Error ? cause.message : String(cause)).replace(
+    /^Error invoking remote method '[^']+': Error: /,
+    ''
+  )
+}
+
+function currentBurstTick(): number {
+  if (!burstScheduled) {
+    burstScheduled = true
+    queueMicrotask(() => {
+      burstTick += 1
+      burstScheduled = false
+    })
+  }
+  return burstTick
+}
+
+function loadCcSwitchProviders(api: CcSwitchApi, app: CcSwitchApp) {
+  const tick = currentBurstTick()
+  const existing = burstLoads.get(app)
+  if (existing?.tick === tick) {
+    return existing.promise
+  }
+  const promise = Promise.allSettled([
+    Promise.resolve().then(() => api.accounts(app)),
+    Promise.resolve().then(() => api.list(app))
+  ]).then((results) => {
+    const providers = results.flatMap((result) =>
+      result.status === 'fulfilled' && Array.isArray(result.value) ? result.value : []
+    )
+    const errors = results.flatMap((result) =>
+      result.status === 'rejected' ? [errorMessage(result.reason)] : []
+    )
+    catalogs.set(app, providers)
+    return { providers, error: errors.length ? errors.join('\n') : null }
+  })
+  burstLoads.set(app, { tick, promise })
+  return promise
+}
 
 export function useCcSwitchProviders(app: CcSwitchApp | undefined) {
   const [providers, setProviders] = useState<CcSwitchProvider[]>(() =>
@@ -25,44 +77,17 @@ export function useCcSwitchProviders(app: CcSwitchApp | undefined) {
     const read = () => {
       const request = ++revision.current
       setLoading(true)
-      const cached = catalogs.get(app) ?? []
-      const parts = [cached.filter((p) => p.subscription), cached.filter((p) => !p.subscription)]
-      const update = async (load: Promise<CcSwitchProvider[]>, index: number) => {
-        const rows = await load
-        if (!disposed && request === revision.current) {
-          parts[index] = rows
-          setProviders(parts.flat())
-        }
-        return rows
-      }
-      void Promise.allSettled([update(api.accounts(app), 0), update(api.list(app), 1)])
-        .then((results) => {
+      void loadCcSwitchProviders(api, app)
+        .then(({ providers: next, error: nextError }) => {
           if (!disposed && request === revision.current) {
-            const next = results.flatMap((result) =>
-              result.status === 'fulfilled' && Array.isArray(result.value) ? result.value : []
-            )
-            catalogs.set(app, next)
             setProviders(next)
-            const errors = results.flatMap((result) =>
-              result.status === 'rejected'
-                ? [result.reason instanceof Error ? result.reason.message : String(result.reason)]
-                : []
-            )
-            setError(errors.length ? errors.join('\n') : null)
+            setError(nextError)
+            setLoading(false)
           }
         })
         .catch((cause: unknown) => {
           if (!disposed && request === revision.current) {
-            setError(
-              (cause instanceof Error ? cause.message : String(cause)).replace(
-                /^Error invoking remote method '[^']+': Error: /,
-                ''
-              )
-            )
-          }
-        })
-        .finally(() => {
-          if (!disposed && request === revision.current) {
+            setError(errorMessage(cause))
             setLoading(false)
           }
         })
@@ -71,7 +96,7 @@ export function useCcSwitchProviders(app: CcSwitchApp | undefined) {
     read()
     window.addEventListener('focus', read)
     const unsubscribeAccountSync = subscribeProviderAccountSync((event) => {
-      if (event.kind === 'account-switched' && app && event.provider === app) {
+      if (event.kind === 'account-switched' && event.provider === app) {
         read()
       }
     })

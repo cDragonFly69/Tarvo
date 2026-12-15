@@ -54,7 +54,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
     if (!api || !app || !sessionId) {
       return
     }
-    const read = (): void => {
+    const read = (refreshMissingProvider = true): void => {
       if (writing.current) {
         return
       }
@@ -107,6 +107,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
             setSelectionError(null)
             const providerId = resolved.route?.providerId
             if (
+              refreshMissingProvider &&
               providerId &&
               !providerId.startsWith('antigravity-account:') &&
               !providersRef.current.some((entry) => entry.id === providerId)
@@ -127,7 +128,8 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
           }
         })
     }
-    refreshCurrent.current = read
+    const onFocus = (): void => read()
+    refreshCurrent.current = () => read(false)
     const unsubscribeLaunch = subscribeStructuredAgentLaunchStatus((changed) => {
       if (changed === null || changed.includes(sessionId)) {
         read()
@@ -158,18 +160,15 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
       if (event.provider !== app && event.sessionId !== sessionId) {
         return
       }
-      if (event.provider === app && app !== 'antigravity') {
-        refreshCatalog()
-      }
-      read()
+      read(false)
     })
-    read()
+    read(false)
     refreshCatalog()
-    window.addEventListener('focus', read)
+    window.addEventListener('focus', onFocus)
     return () => {
       disposed = true
       refreshCurrent.current = () => {}
-      window.removeEventListener('focus', read)
+      window.removeEventListener('focus', onFocus)
       unsubscribeAccountSync()
       unsubscribeLaunch()
       unsubscribe()
@@ -180,7 +179,8 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
   const select = (
     route: CcSwitchRoute | null,
     nativeModel?: string,
-    modelPicked?: true
+    modelPicked?: true,
+    nativeEffort?: string
   ): Promise<void> => {
     if (!api || !sessionId || current.current !== sessionId || writing.current) {
       return Promise.reject(new Error('当前会话暂时不能修改 API 来源。'))
@@ -197,6 +197,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
           sessionId,
           route,
           ...(nativeModel ? { nativeModel } : {}),
+          ...(nativeEffort ? { nativeEffort } : {}),
           ...(modelPicked ? { modelPicked } : {})
         })
       )

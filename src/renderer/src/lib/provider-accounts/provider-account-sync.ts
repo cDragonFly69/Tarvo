@@ -210,7 +210,8 @@ export async function reconcilePendingProviderAccountSwitch(
       ? await api.select({
           sessionId,
           route: null,
-          ...(route?.model ? { nativeModel: route.model } : {})
+          ...(route?.model ? { nativeModel: route.model } : {}),
+          ...(route?.effort ? { nativeEffort: route.effort } : {})
         })
       : await api.select({
           sessionId,
@@ -220,6 +221,8 @@ export async function reconcilePendingProviderAccountSwitch(
     publishProviderAccountSync({ kind: 'session-route-changed', sessionId })
     return next
   } catch {
+    pendingSwitches.delete(sessionId)
+    publishProviderAccountSync({ kind: 'session-route-changed', sessionId })
     return null
   } finally {
     pendingInFlight.delete(sessionId)

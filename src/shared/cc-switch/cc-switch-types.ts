@@ -86,6 +86,7 @@ export type CcSwitchApi = {
     sessionId: string
     route: CcSwitchRoute | null
     nativeModel?: string
+    nativeEffort?: string
     modelPicked?: true
   }): Promise<CcSwitchSelection>
 }
