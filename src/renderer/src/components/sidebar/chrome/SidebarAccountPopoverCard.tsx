@@ -1,14 +1,43 @@
 import React, { useMemo } from 'react'
-import { Check, PlusCircle, RefreshCw, UserRound } from 'lucide-react'
+import { Check, Plus, RefreshCw, Settings, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { getProviderDisplayName } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import { buildQuotaCardGroups } from '@/components/status-bar/usage/provider-quota-card-groups'
+import { buildFlatQuotaMetrics } from '@/components/status-bar/usage/provider-quota-flat-metrics'
+import { selectProviderQuotaRingPair } from '@/components/status-bar/usage/ProviderQuotaRing'
 import type { ProviderQuotaAccountEntry } from '@/components/status-bar/usage/provider-quota-ring-accounts'
 import { resolveQuotaVisualTier } from '@/components/status-bar/usage/quota-visual-spec'
 import { formatResetsInCaption } from '@/components/status-bar/usage/usage-reset-caption'
+
+const LOW_QUOTA_THRESHOLD_PERCENT = 5
+
+export function splitAccountDisplay(label: string): { primary: string; email: string | null } {
+  const trimmed = label.trim()
+  const parenMatch = /^(.+?)\s*\(([^()\s]+@[^()\s]+)\)$/.exec(trimmed)
+  if (parenMatch) {
+    return { primary: parenMatch[1]!.trim(), email: parenMatch[2]!.trim() }
+  }
+  const atIndex = trimmed.indexOf('@')
+  if (atIndex > 0) {
+    return { primary: trimmed.slice(0, atIndex), email: trimmed }
+  }
+  return { primary: trimmed, email: null }
+}
+
+function resolvePrimaryRemainingPercent(rateLimits: ProviderRateLimits): number | null {
+  const pair = selectProviderQuotaRingPair(rateLimits)
+  if (!pair.hasReading) {
+    return null
+  }
+  const primaryUsed = pair.outerUsedPercent ?? pair.innerUsedPercent
+  if (primaryUsed === null) {
+    return null
+  }
+  return Math.max(0, Math.min(100, Math.round(100 - primaryUsed)))
+}
 
 function tierBarClass(remainingPercent: number | null): string {
   const tier = resolveQuotaVisualTier(remainingPercent)
@@ -64,13 +93,12 @@ function AccountQuotaBars({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const locale = useIntlLocale()
-  const groups = useMemo(() => buildQuotaCardGroups(rateLimits, t), [rateLimits, t])
-  const metrics = useMemo(() => groups.flatMap((g) => g.metrics).slice(0, 3), [groups])
+  const metrics = useMemo(() => buildFlatQuotaMetrics(rateLimits, t, 3), [rateLimits, t])
   if (metrics.length === 0) {
     return null
   }
   return (
-    <div className="flex flex-col gap-1.5 pl-9">
+    <div className="flex flex-col gap-1.5 pl-[42px]">
       {metrics.map((metric) => {
         const pct =
           metric.remainingPercent === null
@@ -88,7 +116,7 @@ function AccountQuotaBars({
                 {resetCaption ? ` · ${resetCaption}` : ''}
               </span>
             </div>
-            <div className="h-1 w-full overflow-hidden rounded-full bg-foreground/10">
+            <div className="h-[3px] w-full overflow-hidden rounded-full bg-foreground/10 dark:bg-white/10">
               <div
                 className={cn('h-full rounded-full transition-all', tierBarClass(pct))}
                 style={{ width: `${pct ?? 0}%` }}
@@ -111,7 +139,8 @@ export function SidebarAccountPopoverCard({
   onSelectProvider,
   onRefresh,
   onSwitchAccount,
-  onAddAccount
+  onAddAccount,
+  onOpenSettings
 }: {
   providers: readonly ProviderRateLimits[]
   activeProvider: ProviderRateLimits['provider']
@@ -123,8 +152,14 @@ export function SidebarAccountPopoverCard({
   onRefresh: () => void
   onSwitchAccount: (provider: ProviderRateLimits['provider'], accountId: string) => void
   onAddAccount: (provider: ProviderRateLimits['provider']) => void
+  onOpenSettings?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const locale = useIntlLocale()
+  const addAccountLabel = t('sidebar.accountSwitcher.addAccount', 'Add {{provider}} Account', {
+    provider: getProviderDisplayName(activeProvider)
+  })
+  const refreshLabel = t('common.refresh', 'Refresh')
 
   return (
     <>
@@ -132,16 +167,41 @@ export function SidebarAccountPopoverCard({
         <span className="text-[14px] font-semibold text-foreground">
           {t('sidebar.accountSwitcher.title', 'Switch Account')}
         </span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          aria-label={t('common.refresh', 'Refresh')}
-          disabled={isRefreshing}
-          onClick={onRefresh}
-        >
-          <RefreshCw className={cn('size-3.5', isRefreshing && 'animate-spin')} aria-hidden />
-        </Button>
+        <div className="flex items-center gap-0.5">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                aria-label={addAccountLabel}
+                onClick={() => onAddAccount(activeProvider)}
+              >
+                <Plus className="size-3.5" aria-hidden />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={4}>
+              {addAccountLabel}
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                aria-label={refreshLabel}
+                disabled={isRefreshing}
+                onClick={onRefresh}
+              >
+                <RefreshCw className={cn('size-3.5', isRefreshing && 'animate-spin')} aria-hidden />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={4}>
+              {refreshLabel}
+            </TooltipContent>
+          </Tooltip>
+        </div>
       </div>
 
       {providers.length > 1 ? (
@@ -167,9 +227,16 @@ export function SidebarAccountPopoverCard({
         </div>
       ) : null}
 
-      <div className="scrollbar-sleek flex max-h-72 flex-col gap-1.5 overflow-y-auto">
+      <div className="scrollbar-sleek flex max-h-[420px] flex-col gap-1.5 overflow-y-auto">
         {providerAccounts.map((entry) => {
           const clickable = !entry.isActive && entry.canSwitch !== false && !isSwitching
+          const fullLabel = entry.label || getProviderDisplayName(activeProvider)
+          const { primary, email } = splitAccountDisplay(fullLabel)
+          const secondaryLine = email ?? entry.planType ?? null
+          const primaryRemainingPercent = resolvePrimaryRemainingPercent(entry.rateLimits)
+          const isLowQuota =
+            primaryRemainingPercent !== null &&
+            primaryRemainingPercent <= LOW_QUOTA_THRESHOLD_PERCENT
           return (
             <div
               key={entry.id}
@@ -187,40 +254,48 @@ export function SidebarAccountPopoverCard({
                 }
               }}
               className={cn(
-                'flex flex-col gap-2 rounded-xl border px-2.5 py-2 transition-colors',
+                'flex flex-col gap-2 rounded-xl border px-2.5 py-2 transition-[background-color,border-color,opacity]',
                 entry.isActive
-                  ? 'border-sky-500/30 bg-sky-500/10'
+                  ? 'border-foreground/[0.12] bg-foreground/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:border-white/[0.14] dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
                   : clickable
                     ? 'cursor-pointer border-transparent hover:border-border/80 hover:bg-accent/60'
-                    : 'border-transparent'
+                    : 'border-transparent',
+                isLowQuota && 'opacity-65 hover:opacity-100'
               )}
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-start gap-2.5">
                 <AccountAvatar entry={entry} size="md" />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="min-w-0 truncate text-[13px] font-semibold text-foreground">
-                      {entry.label || getProviderDisplayName(activeProvider)}
-                    </span>
-                    {entry.isActive ? (
-                      <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-px text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
-                        {t('sidebar.accountSwitcher.active', 'Active')}
-                      </span>
-                    ) : null}
+                  <div className="truncate text-[13px] font-semibold leading-tight text-foreground">
+                    {primary || getProviderDisplayName(activeProvider)}
                   </div>
-                  {entry.planType ? (
-                    <div className="truncate text-[11.5px] text-muted-foreground">
-                      {entry.planType}
+                  {secondaryLine ? (
+                    <div className="mt-0.5 break-all text-[11px] leading-snug text-muted-foreground">
+                      {secondaryLine}
                     </div>
                   ) : null}
                 </div>
-                {entry.isActive ? (
-                  <Check
-                    className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-                    strokeWidth={2.25}
-                    aria-hidden
-                  />
-                ) : null}
+                <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
+                  {isLowQuota ? (
+                    <span
+                      data-low-quota-badge=""
+                      className="text-[11px] font-medium tabular-nums text-destructive"
+                    >
+                      {t(
+                        'sidebar.accountSwitcher.lowQuotaRemaining',
+                        locale.startsWith('zh') ? '剩余 {{percent}}%' : '{{percent}}% left',
+                        { percent: primaryRemainingPercent }
+                      )}
+                    </span>
+                  ) : null}
+                  {entry.isActive ? (
+                    <Check
+                      className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                      strokeWidth={2.25}
+                      aria-hidden
+                    />
+                  ) : null}
+                </div>
               </div>
               <AccountQuotaBars rateLimits={entry.rateLimits} now={now} />
             </div>
@@ -228,18 +303,18 @@ export function SidebarAccountPopoverCard({
         })}
       </div>
 
-      <button
-        type="button"
-        onClick={() => onAddAccount(activeProvider)}
-        className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-muted/60 px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-      >
-        <PlusCircle className="size-3.5" aria-hidden />
-        <span>
-          {t('sidebar.accountSwitcher.addAccount', 'Add {{provider}} Account', {
-            provider: getProviderDisplayName(activeProvider)
-          })}
-        </span>
-      </button>
+      {onOpenSettings ? (
+        <div className="mt-2.5 border-t border-border/70 pt-2">
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <Settings className="size-3.5 shrink-0" aria-hidden />
+            <span>{t('sidebar.accountSwitcher.settings', '设置')}</span>
+          </button>
+        </div>
+      ) : null}
     </>
   )
 }

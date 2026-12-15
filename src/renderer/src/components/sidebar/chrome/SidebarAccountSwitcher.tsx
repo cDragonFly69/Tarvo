@@ -33,21 +33,31 @@ import {
   useActiveSessionQuotaAccounts,
   useSystemDefaultQuotaEmails
 } from '@/components/status-bar/usage/use-active-session-quota-accounts'
-import { AccountAvatar, SidebarAccountPopoverCard } from './SidebarAccountPopoverCard'
-
-function splitAccountDisplay(label: string): { primary: string; email: string | null } {
-  const trimmed = label.trim()
-  const atIndex = trimmed.indexOf('@')
-  if (atIndex > 0) {
-    return { primary: trimmed.slice(0, atIndex), email: trimmed }
-  }
-  return { primary: trimmed, email: null }
-}
+import {
+  AccountAvatar,
+  SidebarAccountPopoverCard,
+  splitAccountDisplay
+} from './SidebarAccountPopoverCard'
 
 /**
  * Antigravity-inspired bottom-left Switch Account row + popover with live per-account quota bars.
  */
-export function SidebarAccountSwitcher(): React.JSX.Element | null {
+export function SidebarAccountSwitcher(
+  props: {
+    className?: string
+  } = {}
+): React.JSX.Element | null {
+  if (typeof window === 'undefined' || !window.api?.preflight) {
+    return null
+  }
+  return <SidebarAccountSwitcherInner {...props} />
+}
+
+function SidebarAccountSwitcherInner({
+  className
+}: {
+  className?: string
+}): React.JSX.Element | null {
   const t = useTranslate()
   const now = useNow(60_000)
   const controller = useStatusBarController(false)
@@ -238,12 +248,10 @@ export function SidebarAccountSwitcher(): React.JSX.Element | null {
 
   const fullAccountLabel = currentAccount.label || getProviderDisplayName(activeProvider)
   const { primary: primaryAccountName, email: accountEmail } = splitAccountDisplay(fullAccountLabel)
-  const secondaryEmail =
-    accountEmail ??
-    (currentAccount.detail && currentAccount.detail.includes('@') ? currentAccount.detail : null)
+  const secondaryEmail = accountEmail
 
   return (
-    <div className="px-2.5 pt-2 pb-1">
+    <div className={cn('min-w-0 flex-1', className)}>
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
           <button
@@ -251,22 +259,22 @@ export function SidebarAccountSwitcher(): React.JSX.Element | null {
             data-sidebar-account-switcher=""
             title={fullAccountLabel}
             className={cn(
-              'flex min-h-13 w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
+              'flex min-h-12 w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
               open && 'bg-worktree-sidebar-accent'
             )}
           >
             <AccountAvatar entry={currentAccount} size="md" />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="min-w-0 truncate text-[13px] font-semibold leading-tight text-worktree-sidebar-foreground">
+              <span className="min-w-0 truncate text-[12.5px] font-semibold leading-tight text-worktree-sidebar-foreground">
                 {primaryAccountName}
               </span>
               {secondaryEmail ? (
-                <span className="min-w-0 truncate text-[11px] leading-tight text-muted-foreground">
+                <span className="min-w-0 truncate text-[10.5px] leading-tight text-muted-foreground">
                   {secondaryEmail}
                 </span>
               ) : null}
             </span>
-            <span className="flex shrink-0 items-center gap-1.5">
+            <span className="flex shrink-0 items-center gap-1">
               {providers.slice(0, 2).map((provider) => {
                 const pair = selectProviderQuotaRingPair(provider)
                 const failed = isProviderQuotaFetchFailed(provider)
@@ -278,8 +286,8 @@ export function SidebarAccountSwitcher(): React.JSX.Element | null {
                     innerUsedPercent={pair.innerUsedPercent}
                     hasReading={pair.hasReading}
                     isFailed={failed}
-                    size={32}
-                    strokeScale={1.25}
+                    size={28}
+                    strokeScale={1.2}
                   />
                 )
               })}
@@ -311,6 +319,10 @@ export function SidebarAccountSwitcher(): React.JSX.Element | null {
             onAddAccount={(provider) => {
               setOpen(false)
               controller.handleOpenProviderAccounts(provider)
+            }}
+            onOpenSettings={() => {
+              setOpen(false)
+              useAppStore.getState().openSettingsPage()
             }}
           />
         </PopoverContent>

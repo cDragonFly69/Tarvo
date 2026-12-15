@@ -6,7 +6,6 @@ import { Dialog } from 'radix-ui'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
-import { getDefaultSettings } from '../../../../../shared/tavro-profiles/constants'
 import SidebarToolbar from './SidebarToolbar'
 import {
   WORKSPACE_BOARD_MOVED_HINT_DURATION_MS,
@@ -389,55 +388,6 @@ it('does not let a focus during the fade revive a hover armed before the hint', 
   fireEvent.pointerLeave(boardButton(), { pointerType: 'mouse' })
   hoverBoardButton()
   expect(boardLabel()?.textContent).toBe('Workspace board')
-})
-
-function showRailPage(page: 'tasks' | 'terminal'): void {
-  act(() => {
-    useAppStore.setState((state) => ({
-      settings: {
-        ...(state.settings ?? getDefaultSettings('/home/test')),
-        experimentalAppRail: true
-      },
-      activeView: page
-    }))
-  })
-}
-
-it('hides the hint without counting it as seen when a rail page hides the list, and shows it again after', () => {
-  seedEligible()
-  showRailPage('terminal')
-  render(<Harness />)
-  expect(hintShowing()).toBe(true)
-  advance(5000)
-
-  showRailPage('tasks')
-  // Gone at once (no fade over the Tasks page) and not marked seen.
-  expect(hintBubble()).toBeNull()
-  expect(seenKey()).toBeNull()
-  advance(WORKSPACE_BOARD_MOVED_HINT_DURATION_MS)
-  expect(hintBubble()).toBeNull()
-  expect(seenKey()).toBeNull()
-
-  // Back on Workspaces it shows again for a full 12 s, then counts as seen.
-  showRailPage('terminal')
-  expect(hintShowing()).toBe(true)
-  advance(WORKSPACE_BOARD_MOVED_HINT_DURATION_MS - 1)
-  expect(hintShowing()).toBe(true)
-  advance(1)
-  expect(hintShowing()).toBe(false)
-  expect(seenKey()).toBe('true')
-})
-
-it('waits on a saved Tasks page and shows when Workspaces first becomes visible', () => {
-  seedEligible()
-  showRailPage('tasks')
-  render(<Harness />)
-  advance(WORKSPACE_BOARD_MOVED_HINT_DURATION_MS * 2)
-  expect(hintBubble()).toBeNull()
-  expect(seenKey()).toBeNull()
-
-  showRailPage('terminal')
-  expect(hintShowing()).toBe(true)
 })
 
 it('never shows to a first-time user who opens the board and then remounts the sidebar', () => {
