@@ -1,6 +1,7 @@
 import { addWslEnvKeys } from '../../../../shared/shell/wsl/wsl-env'
 import { gitCredentialPromptGuardEnv } from '../../../../shared/git/commands/git-credential-prompt-env'
 import { UNTRANSLATED_GIT_OUTPUT_ENV } from '../../../../shared/git/commands/git-output-locale'
+import { gitProxyEnvironment } from '../../../network/configured-proxy-child-env'
 
 export function gitOptionalLocksDisabledEnv(
   env: NodeJS.ProcessEnv = process.env
@@ -26,9 +27,10 @@ export function offlineGitEnv(
   return next
 }
 
-/** Pin Git diagnostics to English so parsers work under any user locale. */
+/** Apply the host route and pin diagnostics to English for Git parsers. */
 export function untranslatedGitOutputEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
-  return { ...env, ...UNTRANSLATED_GIT_OUTPUT_ENV }
+  const routed = env.GIT_ALLOW_PROTOCOL === 'none' ? env : gitProxyEnvironment(env)
+  return { ...routed, ...UNTRANSLATED_GIT_OUTPUT_ENV }
 }
 
 export function promptGuardGitEnv(

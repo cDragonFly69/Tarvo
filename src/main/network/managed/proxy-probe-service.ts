@@ -1,4 +1,4 @@
-import { connect } from 'node:net'
+import { probeTcpProxyEndpoint } from './tcp-proxy-probe'
 import {
   getProxyUrlFromEnvironment,
   normalizeProxyUrl,
@@ -8,10 +8,8 @@ import {
   type ProxyProbeResult
 } from '../../../shared/network/network-proxy'
 import { readNetworkProxySettings } from '../../browser/network/execution-routes/browser-network-proxy-settings-source'
-import { normalizeHost } from './network-policy'
 import { detectSystemHttpProxy } from './system-proxy-probe'
 
-const DEFAULT_PROBE_TIMEOUT_MS = 5_000
 const LOCAL_CANDIDATE_TIMEOUT_MS = 350
 const COMMON_LOCAL_PROXY_ENDPOINTS = [
   'http://127.0.0.1:7890',
@@ -20,62 +18,7 @@ const COMMON_LOCAL_PROXY_ENDPOINTS = [
   'http://127.0.0.1:6152'
 ] as const
 
-type TcpProbeOutcome = {
-  reachable: boolean
-  latencyMs: number | null
-  error?: string
-}
-
-function defaultPortForProtocol(protocol: string): number {
-  if (protocol === 'https:') {
-    return 443
-  }
-  if (protocol === 'socks:' || protocol === 'socks4:' || protocol === 'socks5:') {
-    return 1080
-  }
-  return 80
-}
-
-export function probeTcpProxyEndpoint(
-  proxyUrl: string,
-  timeoutMs = DEFAULT_PROBE_TIMEOUT_MS
-): Promise<TcpProbeOutcome> {
-  let url: URL
-  try {
-    url = new URL(proxyUrl)
-  } catch {
-    return Promise.resolve({ reachable: false, latencyMs: null, error: 'Invalid proxy URL.' })
-  }
-  const host = normalizeHost(url.hostname)
-  const port = Number(url.port || defaultPortForProtocol(url.protocol))
-  if (!host || !Number.isInteger(port) || port < 1 || port > 65535) {
-    return Promise.resolve({ reachable: false, latencyMs: null, error: 'Invalid proxy endpoint.' })
-  }
-  const startedAt = Date.now()
-  return new Promise((resolve) => {
-    const socket = connect({ host, port })
-    let settled = false
-    const finish = (outcome: TcpProbeOutcome): void => {
-      if (settled) {
-        return
-      }
-      settled = true
-      clearTimeout(timer)
-      socket.destroy()
-      resolve(outcome)
-    }
-    const timer = setTimeout(
-      () => finish({ reachable: false, latencyMs: null, error: 'Connection timed out.' }),
-      timeoutMs
-    )
-    socket.once('connect', () =>
-      finish({ reachable: true, latencyMs: Math.max(1, Date.now() - startedAt) })
-    )
-    socket.once('error', (error: NodeJS.ErrnoException) =>
-      finish({ reachable: false, latencyMs: null, error: error.code || error.message })
-    )
-  })
-}
+type TcpProbeOutcome = Awaited<ReturnType<typeof probeTcpProxyEndpoint>>
 
 async function detectLocalProxyCandidate(): Promise<{
   candidate: ProxyProbeCandidate
@@ -146,36 +89,36 @@ export async function probeConfiguredProxy(input?: unknown): Promise<ProxyProbeR
 
   const settings = readNetworkProxySettings()
   const configured = normalizeProxyUrl(settings?.httpProxyUrl)
-  const detected = await detectAutoProxyCandidate()
-
-  if (configured.ok && configured.value) {
-    const outcome = await probeTcpProxyEndpoint(configured.value)
+  if (!configured.ok) {
+    return {
+      source: 'manual',
+      endpoint: null,
+      reachable: false,
+      latencyMs: null,
+      detectedCandidate: null,
+      error: configured.message
+    }
+  }
+  if (configured.value) {
+    const [outcome, detected] = await Promise.all([
+      probeTcpProxyEndpoint(configured.value),
+      detectAutoProxyCandidate()
+    ])
     return {
       source: 'manual',
       endpoint: redactProxyUrl(configured.value),
-      reachable: outcome.reachable,
-      latencyMs: outcome.latencyMs,
-      detectedCandidate: detected?.candidate ?? null,
-      ...(outcome.error ? { error: outcome.error } : {})
+      ...outcome,
+      detectedCandidate: detected?.candidate ?? null
     }
   }
 
+  const detected = await detectAutoProxyCandidate()
   if (detected) {
-    const rawTarget =
-      detected.candidate.source === 'env'
-        ? (() => {
-            const envProxy = getProxyUrlFromEnvironment(process.env)
-            return envProxy.ok && envProxy.value ? envProxy.value : detected.candidate.endpoint
-          })()
-        : detected.candidate.endpoint
-    const outcome = detected.preprobed ?? (await probeTcpProxyEndpoint(rawTarget))
+    const outcome = detected.preprobed ?? (await probeTcpProxyEndpoint(detected.candidate.endpoint))
     return {
-      source: detected.candidate.source,
-      endpoint: detected.candidate.endpoint,
-      reachable: outcome.reachable,
-      latencyMs: outcome.latencyMs,
-      detectedCandidate: detected.candidate,
-      ...(outcome.error ? { error: outcome.error } : {})
+      ...detected.candidate,
+      ...outcome,
+      detectedCandidate: detected.candidate
     }
   }
 

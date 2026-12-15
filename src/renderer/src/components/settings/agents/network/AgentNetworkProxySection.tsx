@@ -1,5 +1,5 @@
 import type React from 'react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Loader2, RefreshCw } from 'lucide-react'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import {
@@ -7,6 +7,7 @@ import {
   type ProxyProbeResult,
   type ProxyUrlFailureCode
 } from '../../../../../../shared/network/network-proxy'
+import { useAppStore } from '@/store'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../../ui/button'
@@ -20,14 +21,13 @@ import {
   proxyErrorText,
   readRememberedManualProxyUrl,
   rememberManualProxyUrl,
-  runProxyProbeRequest
+  uncredentialedProxyUrl
 } from './agent-network-proxy-presentation'
 
 type ProxyMode = 'auto' | 'manual'
 
 type AgentNetworkProxySectionProps = {
   settings: GlobalSettings
-  updateSettings: (updates: Partial<GlobalSettings>) => void | Promise<void>
 }
 
 type ProxyDraftState = {
@@ -36,12 +36,10 @@ type ProxyDraftState = {
   urlDraft: string
   urlError: ProxyUrlFailureCode | null
   savedFeedback: boolean
+  test?: { pending: boolean; result?: ProxyProbeResult | null }
 }
 
 function createDraftState(activeProxyUrl: string): ProxyDraftState {
-  if (activeProxyUrl) {
-    rememberManualProxyUrl(activeProxyUrl)
-  }
   return {
     sourceUrl: activeProxyUrl,
     mode: activeProxyUrl ? 'manual' : 'auto',
@@ -52,10 +50,10 @@ function createDraftState(activeProxyUrl: string): ProxyDraftState {
 }
 
 export function AgentNetworkProxySection({
-  settings,
-  updateSettings
+  settings
 }: AgentNetworkProxySectionProps): React.JSX.Element {
   const t = useTranslate()
+  const updateSettings = useAppStore((s) => s.updateSettingsOrThrow)
   const probeApi = window.api.settings.managedNetwork?.probeProxy
   const activeProxyUrl = settings.httpProxyUrl?.trim() ?? ''
 
@@ -67,97 +65,94 @@ export function AgentNetworkProxySection({
   }
 
   const [probe, setProbe] = useState<ProxyProbeResult | null>(null)
-  const [probing, setProbing] = useState(false)
-  const [testOutcome, setTestOutcome] = useState<ProxyProbeResult | null>(null)
-  const [testing, setTesting] = useState(false)
+  const [probing, setProbing] = useState(true)
+  const testOutcome = draftState.test?.result
+  const testing = draftState.test?.pending === true
+  const [saving, setSaving] = useState(false)
+  const [saveFailed, setSaveFailed] = useState(false)
+  const routeGeneration = useRef(0)
 
   const runRouteProbe = useCallback(async (): Promise<void> => {
-    if (!probeApi) {
-      return
-    }
+    const generation = ++routeGeneration.current
     setProbing(true)
-    const result = await runProxyProbeRequest(probeApi)
-    setProbe(result)
-    setProbing(false)
+    const result = probeApi ? await probeApi().catch(() => null) : null
+    if (routeGeneration.current === generation) {
+      setProbe(result)
+      setProbing(false)
+    }
   }, [probeApi])
 
   useEffect(() => {
+    if (activeProxyUrl) {
+      rememberManualProxyUrl(activeProxyUrl)
+    }
     void runRouteProbe()
   }, [runRouteProbe, activeProxyUrl])
 
-  const handleSelectMode = (nextMode: ProxyMode): void => {
-    setTestOutcome(null)
-    if (nextMode === 'auto') {
-      if (activeProxyUrl) {
-        rememberManualProxyUrl(activeProxyUrl)
-        setDraftState((current) => ({
-          ...current,
-          mode: 'auto',
-          urlError: null,
-          savedFeedback: false
-        }))
-        void Promise.resolve(updateSettings({ httpProxyUrl: '' })).then(() => runRouteProbe())
-        return
-      }
-      setDraftState((current) => ({
-        ...current,
-        mode: 'auto',
-        urlError: null,
-        savedFeedback: false
-      }))
+  const saveProxy = async (updates: Partial<GlobalSettings>): Promise<boolean> => {
+    setSaveFailed(false)
+    setSaving(true)
+    const saved = await updateSettings(updates).then(
+      () => true,
+      () => false
+    )
+    setSaving(false)
+    setSaveFailed(!saved)
+    return saved
+  }
+
+  const handleSelectMode = async (mode: ProxyMode): Promise<void> => {
+    if (saving || draftState.mode === mode) {
+      return
+    }
+    setSaveFailed(false)
+    if (mode === 'auto' && activeProxyUrl && !(await saveProxy({ httpProxyUrl: '' }))) {
       return
     }
     setDraftState((current) => ({
       ...current,
-      mode: 'manual',
-      urlDraft: current.urlDraft.trim() || readRememberedManualProxyUrl(),
+      mode,
+      test: undefined,
       urlError: null,
       savedFeedback: false
     }))
   }
 
-  const handleApplyManualProxy = async (): Promise<void> => {
-    const parsed = parseManualProxyInput(draftState.urlDraft)
-    if (!parsed.ok) {
-      setDraftState((current) => ({ ...current, urlError: parsed.code }))
-      return
-    }
-    if (!parsed.value) {
-      setDraftState((current) => ({ ...current, urlError: 'invalid' }))
-      return
-    }
-    setTestOutcome(null)
-    rememberManualProxyUrl(parsed.value)
+  const updateDraft = (urlDraft: string): void => {
+    setSaveFailed(false)
     setDraftState((current) => ({
       ...current,
-      urlDraft: parsed.value,
+      urlDraft,
+      test: undefined,
       urlError: null,
-      savedFeedback: true
+      savedFeedback: false
     }))
-    await Promise.resolve(updateSettings({ httpProxyUrl: parsed.value }))
-    await runRouteProbe()
   }
 
-  const handleTestDraftProxy = async (): Promise<void> => {
-    if (!probeApi) {
+  const submitDraft = async (testOnly: boolean): Promise<void> => {
+    if (saving) {
       return
     }
     const parsed = parseManualProxyInput(draftState.urlDraft)
-    if (!parsed.ok) {
-      setDraftState((current) => ({ ...current, urlError: parsed.code }))
-      setTestOutcome(null)
+    if (!parsed.ok || !parsed.value) {
+      setDraftState((current) => ({ ...current, urlError: parsed.ok ? 'invalid' : parsed.code }))
       return
     }
-    if (!parsed.value) {
-      setDraftState((current) => ({ ...current, urlError: 'invalid' }))
-      setTestOutcome(null)
+    if (testOnly && probeApi) {
+      const request = { pending: true }
+      setDraftState((current) => ({ ...current, test: request }))
+      const result = await probeApi({ candidateUrl: parsed.value }).catch(() => null)
+      setDraftState((current) =>
+        current.test === request ? { ...current, test: { pending: false, result } } : current
+      )
       return
     }
-    setDraftState((current) => ({ ...current, urlError: null }))
-    setTesting(true)
-    const result = await runProxyProbeRequest(probeApi, { candidateUrl: parsed.value })
-    setTestOutcome(result)
-    setTesting(false)
+    if (!testOnly && (await saveProxy({ httpProxyUrl: parsed.value }))) {
+      setDraftState({ ...createDraftState(parsed.value), savedFeedback: true })
+      if (activeProxyUrl === parsed.value) {
+        void runRouteProbe()
+      }
+    }
   }
 
   const statusTone = probing
@@ -169,7 +164,9 @@ export function AgentNetworkProxySection({
         : 'bg-muted-foreground/50'
 
   const candidateToFill =
-    probe?.detectedCandidate && probe.detectedCandidate.endpoint !== draftState.urlDraft.trim()
+    probe?.detectedCandidate &&
+    uncredentialedProxyUrl(probe.detectedCandidate.endpoint) &&
+    probe.detectedCandidate.endpoint !== draftState.urlDraft.trim()
       ? probe.detectedCandidate
       : null
 
@@ -213,18 +210,11 @@ export function AgentNetworkProxySection({
                   ? t('settings.agentProxy.checking', 'Checking proxy route…')
                   : probe
                     ? describeProbeRoute(probe, t)
-                    : activeProxyUrl
-                      ? t('settings.agentProxy.routeManual', 'Using manual proxy: {{address}}', {
-                          address: activeProxyUrl
-                        })
-                      : t(
-                          'settings.agentProxy.routeDirect',
-                          'Direct connection (no proxy detected)'
-                        )}
+                    : t('settings.agentProxy.checkFailed', 'Could not check the proxy. Try again.')}
               </p>
               {!probing && probe?.reachable && probe.latencyMs !== null ? (
                 <p className="text-xs text-muted-foreground">
-                  {t('settings.agentProxy.reachableLatency', 'Proxy reachable · {{ms}} ms', {
+                  {t('settings.agentProxy.reachableLatency', 'TCP port reachable · {{ms}} ms', {
                     ms: probe.latencyMs
                   })}
                 </p>
@@ -253,7 +243,8 @@ export function AgentNetworkProxySection({
               type="button"
               variant={draftState.mode === 'auto' ? 'secondary' : 'ghost'}
               size="xs"
-              onClick={() => handleSelectMode('auto')}
+              disabled={saving}
+              onClick={() => void handleSelectMode('auto')}
             >
               {t('settings.agentProxy.modeAuto', 'Automatic')}
             </Button>
@@ -261,7 +252,8 @@ export function AgentNetworkProxySection({
               type="button"
               variant={draftState.mode === 'manual' ? 'secondary' : 'ghost'}
               size="xs"
-              onClick={() => handleSelectMode('manual')}
+              disabled={saving}
+              onClick={() => void handleSelectMode('manual')}
             >
               {t('settings.agentProxy.modeManual', 'Manual proxy')}
             </Button>
@@ -290,14 +282,8 @@ export function AgentNetworkProxySection({
                   type="button"
                   variant="link"
                   size="inlineText"
-                  onClick={() =>
-                    setDraftState((current) => ({
-                      ...current,
-                      urlDraft: candidateToFill.endpoint,
-                      urlError: null,
-                      savedFeedback: false
-                    }))
-                  }
+                  disabled={saving}
+                  onClick={() => updateDraft(candidateToFill.endpoint)}
                 >
                   {t('settings.agentProxy.fillDetected', 'Use detected ({{address}})', {
                     address: candidateToFill.endpoint
@@ -309,19 +295,12 @@ export function AgentNetworkProxySection({
               <Input
                 id="agent-network-proxy-url"
                 value={draftState.urlDraft}
-                onChange={(event) => {
-                  setDraftState((current) => ({
-                    ...current,
-                    urlDraft: event.target.value,
-                    urlError: null,
-                    savedFeedback: false
-                  }))
-                  setTestOutcome(null)
-                }}
+                disabled={saving}
+                onChange={(event) => updateDraft(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') {
                     event.preventDefault()
-                    void handleApplyManualProxy()
+                    void submitDraft(false)
                   }
                 }}
                 placeholder={t(
@@ -340,8 +319,8 @@ export function AgentNetworkProxySection({
                   type="button"
                   variant="outline"
                   size="sm"
-                  disabled={testing || !draftState.urlDraft.trim()}
-                  onClick={() => void handleTestDraftProxy()}
+                  disabled={saving || testing || !draftState.urlDraft.trim()}
+                  onClick={() => void submitDraft(true)}
                   className="shrink-0"
                 >
                   {testing ? <Loader2 className="size-3.5 animate-spin" /> : null}
@@ -351,8 +330,8 @@ export function AgentNetworkProxySection({
               <Button
                 type="button"
                 size="sm"
-                disabled={!draftState.urlDraft.trim()}
-                onClick={() => void handleApplyManualProxy()}
+                disabled={saving || !draftState.urlDraft.trim()}
+                onClick={() => void submitDraft(false)}
                 className="shrink-0"
               >
                 {draftState.savedFeedback ? <Check className="size-3.5" /> : null}
@@ -361,6 +340,10 @@ export function AgentNetworkProxySection({
             </div>
             {draftState.urlError ? (
               <p className="text-xs text-destructive">{proxyErrorText(draftState.urlError, t)}</p>
+            ) : testOutcome === null ? (
+              <p role="alert" className="text-xs text-destructive">
+                {t('settings.agentProxy.checkFailed', 'Could not check the proxy. Try again.')}
+              </p>
             ) : testOutcome ? (
               <p
                 className={cn(
@@ -371,9 +354,9 @@ export function AgentNetworkProxySection({
                 {testOutcome.reachable
                   ? t(
                       'settings.agentProxy.testReachable',
-                      'Connected to {{address}} ({{ms}} ms).',
+                      'TCP port reachable at {{address}} ({{ms}} ms).',
                       {
-                        address: testOutcome.endpoint ?? draftState.urlDraft.trim(),
+                        address: testOutcome.endpoint ?? '',
                         ms: testOutcome.latencyMs ?? 1
                       }
                     )
@@ -381,7 +364,7 @@ export function AgentNetworkProxySection({
                       'settings.agentProxy.testUnreachable',
                       '{{address}} did not respond{{reason}}.',
                       {
-                        address: testOutcome.endpoint ?? draftState.urlDraft.trim(),
+                        address: testOutcome.endpoint ?? '',
                         reason: testOutcome.error ? ` (${testOutcome.error})` : ''
                       }
                     )}
@@ -397,9 +380,18 @@ export function AgentNetworkProxySection({
           </div>
         ) : null}
 
+        {saveFailed ? (
+          <p role="alert" className="text-xs text-destructive">
+            {t(
+              'settings.agentProxy.saveFailed',
+              'Could not save proxy settings. Check the settings and retry.'
+            )}
+          </p>
+        ) : null}
         <AgentNetworkBypassRulesEditor
+          disabled={saving}
           bypassValue={settings.httpProxyBypassRules}
-          onCommit={(httpProxyBypassRules) => void updateSettings({ httpProxyBypassRules })}
+          onCommit={(httpProxyBypassRules) => saveProxy({ httpProxyBypassRules })}
         />
       </SearchableSetting>
     </SettingsGroup>

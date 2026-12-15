@@ -4,7 +4,7 @@ import { ChevronDown } from 'lucide-react'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import {
   normalizeProxyBypassRules,
-  normalizeProxyUrl,
+  parseManualProxyInput,
   PROXY_URL_FAILURE_COPY,
   type ProxyUrlFailureCode
 } from '../../../../../../shared/network/network-proxy'
@@ -200,7 +200,7 @@ export function AdvancedNetworkSettingsSection({
   }
 
   const commitHttpProxyUrl = (): void => {
-    const normalized = normalizeProxyUrl(httpProxyUrlDraft)
+    const normalized = parseManualProxyInput(httpProxyUrlDraft)
     if (!normalized.ok) {
       setHttpProxyUrlDraftState((current) =>
         setHttpProxyUrlDraftErrorState(current, settings.httpProxyUrl, normalized.code)

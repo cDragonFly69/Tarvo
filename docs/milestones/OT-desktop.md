@@ -1,5 +1,13 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+<a id="proxy-and-server-connection-20261215"></a>
+
+## 2026-12-15 代理及远程服务器连接完成记录
+
+追溯 [R97 网络设置与观测](../requirements.md#r97-network-observation-brand-20261130)及[后台更新](../requirements.md#r97-background-update-waits-for-work-20261130)。本轮统一代理与 SSH 设置校验、补齐子进程代理、修复配对地址与协议判断，区分保存失败和列表刷新失败。
+
+已验证局域网密码登录、加密配对和重配、限制直连后的 GitHub 访问、隔离目录内 CLI 升级及代理下载校验。远端缺少可写主目录，真实发布源缺少 macOS 清单，未部署远端组件或安装更新。见[验证报告](../reports/2026-12-15-proxy-and-server-connection-hardening.md)。
+
 <a id="github-cli-rust-sign-in-20261211"></a>
 
 ## 2026-12-11 GitHub CLI 登录入口（Rust）

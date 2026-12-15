@@ -107,16 +107,15 @@ export function parseHostAccessLink(input: string): ParseHostAccessLinkResult {
   try {
     endpoint = new URL(pairing.endpoint)
   } catch {
-    return {
-      ok: false,
-      kind: 'invalid-destination',
-      message: 'This access link contains an invalid destination.'
-    }
+    return invalidDestination()
+  }
+  if (endpoint.username || endpoint.password) {
+    return invalidDestination()
   }
   if (
     (endpoint.protocol !== 'ws:' && endpoint.protocol !== 'wss:') ||
     !endpoint.hostname ||
-    endpoint.hash !== ''
+    pairing.endpoint.includes('#')
   ) {
     return {
       ok: false,
@@ -144,5 +143,13 @@ export function parseHostAccessLink(input: string): ParseHostAccessLinkResult {
       displayEndpoint: endpoint.host,
       endpointKind: classifyRemotePairingHostname(endpoint.hostname)
     }
+  }
+}
+
+function invalidDestination(): ParseHostAccessLinkResult {
+  return {
+    ok: false,
+    kind: 'invalid-destination',
+    message: 'This access link contains an invalid destination.'
   }
 }

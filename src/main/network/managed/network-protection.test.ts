@@ -1,4 +1,6 @@
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { once } from 'node:events'
+import { createServer, get } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test, vi } from 'vitest'
@@ -8,6 +10,76 @@ import { NetworkService } from './network-service'
 import { hostMatches, privateLanHost, validateNetworkSettings } from './network-policy'
 import { managedProxyEnvironment } from './proxy-environment'
 import { managedExecutorLaunch } from './managed-executor-launch'
+
+test('concurrent downloads have independent activity and release both successful and failed routes', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'tavro-download-'))
+  const path = join(directory, 'network.json')
+  const store = new NetworkService(path)
+  const upstream = createServer((_, response) => response.end('fixture'))
+  let network: NetworkService | undefined
+  try {
+    const proxyUrl = 'http://127.0.0.1:7100'
+    await store.saveSettings({
+      revision: 0,
+      settings: {
+        strictProxy: true,
+        proxyUrl,
+        blockedHosts: [],
+        claudeProxy: { mode: 'proxy', url: proxyUrl }
+      }
+    })
+    const service = new NetworkService(path)
+    network = service
+    upstream.listen(0, '127.0.0.1')
+    await once(upstream, 'listening')
+    const address = upstream.address()
+    if (!address || typeof address === 'string') {
+      throw new Error('Missing loopback port')
+    }
+    const download = (endpoint: string) =>
+      new Promise<string>((resolve, reject) => {
+        const path = `http://127.0.0.1:${address.port}/fixture`
+        get(endpoint, { path, agent: false }, (response) => {
+          let body = ''
+          response.setEncoding('utf8')
+          response.on('data', (chunk) => {
+            body += chunk
+          })
+          response.once('error', reject)
+          response.once('end', () => resolve(body))
+        }).once('error', reject)
+      })
+    const active = new Set<string>()
+    let failedEndpoint = ''
+    const successful = await service.withExecutorDownload(
+      () => active.add('first'),
+      async (first) => {
+        await expect(
+          service.withExecutorDownload(
+            () => active.add('second'),
+            async (second) => {
+              failedEndpoint = second
+              expect(await download(second)).toBe('fixture')
+              expect(active).toEqual(new Set(['second']))
+              throw new Error('update stopped')
+            }
+          )
+        ).rejects.toThrow('update stopped')
+        await expect(download(failedEndpoint)).rejects.toMatchObject({ code: 'ECONNREFUSED' })
+        expect(await download(first)).toBe('fixture')
+        expect(active).toEqual(new Set(['first', 'second']))
+        return first
+      }
+    )
+    await expect(download(successful)).rejects.toMatchObject({ code: 'ECONNREFUSED' })
+    expect(await download(service.endpoint('executor'))).toBe('fixture')
+  } finally {
+    upstream.close()
+    await network?.close()
+    await store.close()
+    await rm(directory, { recursive: true, force: true })
+  }
+})
 
 test('protected executor launch seals inherited aliases after launch overrides and deletions', () => {
   vi.stubEnv('hTtPs_PrOxY', 'http://inherited.invalid:1000')

@@ -59,6 +59,7 @@ export function AddRemoteHostDialog({
   const [configFilledAlias, setConfigFilledAlias] = useState<string | null>(null)
   const [serverName, setServerName] = useState('')
   const [pairingCode, setPairingCode] = useState('')
+  const [serverError, setServerError] = useState<string | null>(null)
   const [allowLoopback, setAllowLoopback] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const configSearchGeneration = useRef(0)
@@ -96,6 +97,7 @@ export function AddRemoteHostDialog({
     setPreferAdvancedOpen(false)
     setConfigFilledAlias(null)
     setIsBulkImporting(false)
+    setServerError(null)
     setServerName('')
     setPairingCode('')
     setAllowLoopback(false)
@@ -241,10 +243,14 @@ export function AddRemoteHostDialog({
   }
 
   const saveRemoteServer = async () => {
+    if (busy) {
+      return
+    }
+    setServerError(null)
     const trimmedName = serverName.trim()
     const trimmedPairingCode = pairingCode.trim()
     if (!trimmedName || !trimmedPairingCode) {
-      toast.error(
+      setServerError(
         t(
           'auto.components.sidebar.AddRemoteHostDialog.serverFieldsRequired',
           'Server name and pairing code are required.'
@@ -253,11 +259,11 @@ export function AddRemoteHostDialog({
       return
     }
     if (!parsedServerLink.ok) {
-      toast.error(translateHostAccessLinkError(parsedServerLink.kind))
+      setServerError(translateHostAccessLinkError(parsedServerLink.kind))
       return
     }
     if (parsedServerLink.value.endpointKind === 'loopback' && !allowLoopback) {
-      toast.error(
+      setServerError(
         t(
           'auto.components.sidebar.AddRemoteHostDialog.loopbackBlocked',
           'Enable the SSH tunnel override or create a new link using the other host’s Tailscale or LAN address.'
@@ -274,7 +280,7 @@ export function AddRemoteHostDialog({
         allowLoopback
       })
       if (!result.ok) {
-        toast.error(
+        setServerError(
           result.kind === 'environment-save-failed'
             ? remoteServerPairingFailureMessage(result)
             : translateRemotePairingFailureDescription(
@@ -284,9 +290,20 @@ export function AddRemoteHostDialog({
         )
         return
       }
-      const environments = await window.api.runtimeEnvironments.list()
-      setRuntimeEnvironments(environments)
-      await readRuntimeHostStatusSnapshots()
+      reset()
+      onOpenChange(null)
+      try {
+        setRuntimeEnvironments(await window.api.runtimeEnvironments.list())
+        await readRuntimeHostStatusSnapshots()
+      } catch {
+        toast.warning(
+          t(
+            'auto.components.sidebar.AddRemoteHostDialog.refreshFailed',
+            'Server saved. Could not refresh the server list. Reopen the list to retry.'
+          )
+        )
+        return
+      }
       toast.success(
         result.updatedExisting
           ? t(
@@ -296,16 +313,12 @@ export function AddRemoteHostDialog({
             )
           : t('auto.components.sidebar.AddRemoteHostDialog.serverSaved', 'Remote server added.')
       )
-      reset()
-      onOpenChange(null)
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : t(
-              'auto.components.sidebar.AddRemoteHostDialog.serverSaveFailed',
-              'Failed to add remote server.'
-            )
+    } catch {
+      setServerError(
+        t(
+          'auto.components.sidebar.AddRemoteHostDialog.serverSaveFailed',
+          'Failed to add remote server.'
+        )
       )
     } finally {
       setIsSaving(false)
@@ -379,12 +392,20 @@ export function AddRemoteHostDialog({
             allowLoopback={allowLoopback}
             disabled={busy}
             canSubmit={serverFormCanSubmit}
-            onNameChange={setServerName}
+            error={serverError}
+            onNameChange={(value) => {
+              setServerError(null)
+              setServerName(value)
+            }}
             onPairingCodeChange={(value) => {
+              setServerError(null)
               setPairingCode(value)
               setAllowLoopback(false)
             }}
-            onAllowLoopbackChange={setAllowLoopback}
+            onAllowLoopbackChange={(value) => {
+              setServerError(null)
+              setAllowLoopback(value)
+            }}
             onSubmit={() => void saveRemoteServer()}
             onCancel={close}
           />

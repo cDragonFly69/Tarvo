@@ -2,10 +2,10 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import {
   getEditingTargetFromSshConfigHost,
-  getSshTargetDraftConnectionFields,
   hasAdvancedConnectionValues,
   type EditingTarget
 } from '../../../ssh-host-form/ssh-target-draft'
+import { buildSshTargetSavePayload } from '../../../settings/ssh/targets/ssh-target-save-payload'
 import {
   SSH_CONFIG_HOST_RESULT_LIMIT,
   type SshConfigHostSummary,
@@ -52,52 +52,19 @@ export async function saveNewSshHostFromForm<T extends SavedSshHost>({
   setSshTargetsMetadata: (targets: T[]) => void
   recordFeatureInteraction: (feature: 'ssh') => void
 }): Promise<'saved' | 'validation-failed' | 'failed'> {
-  const { host, configHost, username, port } = getSshTargetDraftConnectionFields(form)
-  if (!host) {
-    toast.error(
-      translate(
-        'auto.components.sidebar.AddRemoteHostDialog.sshHostRequired',
-        'Host or SSH config alias is required.'
-      )
-    )
+  const parsed = buildSshTargetSavePayload(form)
+  if (!parsed.ok) {
+    toast.error(parsed.error)
     return 'validation-failed'
   }
-  if (Number.isNaN(port) || port < 1 || port > 65535) {
-    toast.error(
-      translate(
-        'auto.components.sidebar.AddRemoteHostDialog.sshPortInvalid',
-        'Port must be between 1 and 65535.'
-      )
-    )
-    return 'validation-failed'
-  }
-  const identityFile = form.identityFile.trim() || undefined
-  const proxyCommand = form.proxyCommand.trim() || undefined
-  const jumpHost = form.jumpHost.trim() || undefined
-  const systemSshConnectionReuse = form.systemSshConnectionReuse ? undefined : false
-  const systemSshProxyConnectionReuse = form.systemSshProxyConnectionReuse ? true : undefined
-  const target = {
-    label: form.label.trim() || (username ? `${username}@${host}` : configHost || host),
-    configHost,
-    host,
-    port,
-    username,
-    ...(form.gssapiAuthentication ? { gssapiAuthentication: true } : {}),
-    ...(identityFile ? { identityFile } : {}),
-    ...(proxyCommand ? { proxyCommand } : {}),
-    ...(jumpHost ? { jumpHost } : {}),
-    ...(systemSshConnectionReuse === false ? { systemSshConnectionReuse } : {}),
-    ...(systemSshProxyConnectionReuse ? { systemSshProxyConnectionReuse } : {}),
-    // Send true/false explicitly because older servers interpret absence as disabled.
-    allowRemoteCliControl: form.allowRemoteCliControl
-  }
+  const { target } = parsed.payload
 
   try {
     const existingTargets = await ssh.listTargets()
     if (
       isDuplicateSshTargetAlias({
         existingTargets,
-        configHost: target.configHost,
+        configHost: target.configHost ?? target.host,
         label: target.label,
         host: target.host
       })

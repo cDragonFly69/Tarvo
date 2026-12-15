@@ -32,6 +32,12 @@ describe('network-proxy manual input & bypass helpers', () => {
   })
 
   it('rejects unsupported protocols and malformed proxy inputs', () => {
+    expect(parseManualProxyInput('127.0.0.1:0')).toMatchObject({ ok: false, code: 'invalid' })
+    expect(parseManualProxyInput('socks5://localhost:0')).toMatchObject({
+      ok: false,
+      code: 'invalid'
+    })
+    expect(parseManualProxyInput('http://proxy:')).toMatchObject({ ok: false, code: 'invalid' })
     expect(parseManualProxyInput('ftp://proxy.corp.local:21')).toMatchObject({
       ok: false,
       code: 'unsupportedProtocol'

@@ -1,4 +1,3 @@
-import type { Server } from 'node:http'
 import type { Duplex } from 'node:stream'
 import {
   managedNetworkStateSchema,
@@ -12,11 +11,14 @@ import { resolveClaudeAutoProxy } from './system-proxy-probe'
 import { NetworkMonitor } from './network-monitor'
 import { NetworkSettingsStore } from './network-settings-store'
 import { connectNetworkTarget } from './network-transport'
-import type { ManagedConnection, NetworkForwarding } from './network-forwarding'
+import type { ManagedConnection } from './network-forwarding'
 import {
   closeManagedProxyServers,
+  withExecutorDownload,
+  type ListenerOptions,
   openManagedProxyListeners,
   ownsManagedEndpoint,
+  type ManagedListenerKey,
   type ManagedNetworkSource
 } from './network-listeners'
 import {
@@ -34,18 +36,23 @@ export class NetworkService {
   readonly monitor = new NetworkMonitor()
   private readonly settings: NetworkSettingsStore
   private activeSettings: ManagedNetworkSettings
-  private readonly listeners = new Map<ManagedNetworkSource, Server>()
-  private readonly endpoints = new Map<ManagedNetworkSource, string>()
+  private readonly endpoints = new Map<ManagedListenerKey, string>()
   private readonly sockets = new Set<Duplex>()
   private readonly active = new Map<string, ManagedConnection>()
   private cachedAutoClaudeProxy: string | null = null
   private closed = false
   private ready = false
   private startup?: Promise<void>
-  private readonly forwarding: NetworkForwarding = {
-    begin: (...args) => this.begin(...args),
-    connect: (connection) => this.connect(connection),
-    finish: (connection, error) => this.finish(connection, error)
+  private readonly listenerOptions: ListenerOptions = {
+    forwarding: {
+      begin: (...args) => this.begin(...args),
+      connect: (connection) => this.connect(connection),
+      finish: (connection, error) => this.finish(connection, error)
+    },
+    trackSocket: (socket) => this.track(socket),
+    isClosed: () => this.closed,
+    listeners: new Map(),
+    endpoints: this.endpoints
   }
 
   constructor(settingsPath: string) {
@@ -69,13 +76,7 @@ export class NetworkService {
 
   private async openListeners(): Promise<void> {
     try {
-      await openManagedProxyListeners({
-        forwarding: this.forwarding,
-        trackSocket: (socket) => this.track(socket),
-        isClosed: () => this.closed,
-        listeners: this.listeners,
-        endpoints: this.endpoints
-      })
+      await openManagedProxyListeners(this.listenerOptions)
       this.ready = true
       if (this.activeSettings.claudeProxy.mode === 'auto') {
         void this.refreshAutoClaudeProxy()
@@ -96,6 +97,11 @@ export class NetworkService {
 
   get protectionActive(): boolean {
     return this.activeSettings.strictProxy
+  }
+
+  async withExecutorDownload<T>(onDownload: () => void, run: (endpoint: string) => Promise<T>) {
+    await this.start()
+    return withExecutorDownload(this.listenerOptions, onDownload, run)
   }
 
   get claudeProxyMode(): ManagedNetworkSettings['claudeProxy']['mode'] {
@@ -175,8 +181,8 @@ export class NetworkService {
     for (const socket of this.sockets) {
       socket.destroy()
     }
-    await closeManagedProxyServers(this.listeners.values())
-    this.listeners.clear()
+    await closeManagedProxyServers(this.listenerOptions.listeners.values())
+    this.listenerOptions.listeners.clear()
     this.endpoints.clear()
   }
 

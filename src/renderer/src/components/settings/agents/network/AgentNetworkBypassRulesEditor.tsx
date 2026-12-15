@@ -12,28 +12,31 @@ import { Label } from '../../../ui/label'
 
 type AgentNetworkBypassRulesEditorProps = {
   bypassValue: string | undefined
-  onCommit: (nextValue: string) => void
+  disabled: boolean
+  onCommit: (nextValue: string) => Promise<boolean>
 }
 
 export function AgentNetworkBypassRulesEditor({
   bypassValue,
+  disabled,
   onCommit
 }: AgentNetworkBypassRulesEditorProps): React.JSX.Element {
   const t = useTranslate()
   const [bypassDraft, setBypassDraft] = useState('')
   const bypassRules = parseProxyBypassList(bypassValue)
 
-  const handleAddBypassRule = (): void => {
+  const handleAddBypassRule = async (): Promise<void> => {
     const incoming = parseProxyBypassList(bypassDraft)
     if (incoming.length === 0) {
       return
     }
-    setBypassDraft('')
-    onCommit(formatProxyBypassList([...bypassRules, ...incoming]))
+    if (await onCommit(formatProxyBypassList([...bypassRules, ...incoming]))) {
+      setBypassDraft('')
+    }
   }
 
   const handleRemoveBypassRule = (rule: string): void => {
-    onCommit(formatProxyBypassList(bypassRules.filter((item) => item !== rule)))
+    void onCommit(formatProxyBypassList(bypassRules.filter((item) => item !== rule)))
   }
 
   return (
@@ -57,6 +60,7 @@ export function AgentNetworkBypassRulesEditor({
               {rule}
               <Button
                 type="button"
+                disabled={disabled}
                 variant="ghost-muted"
                 size="icon-xs"
                 aria-label={t('settings.agentProxy.removeBypass', 'Remove {{host}}', {
@@ -75,11 +79,12 @@ export function AgentNetworkBypassRulesEditor({
         <Input
           id="agent-network-bypass-input"
           value={bypassDraft}
+          disabled={disabled}
           onChange={(event) => setBypassDraft(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter') {
               event.preventDefault()
-              handleAddBypassRule()
+              void handleAddBypassRule()
             }
           }}
           placeholder={t(
@@ -96,8 +101,8 @@ export function AgentNetworkBypassRulesEditor({
           type="button"
           variant="outline"
           size="sm"
-          disabled={!bypassDraft.trim()}
-          onClick={handleAddBypassRule}
+          disabled={disabled || !bypassDraft.trim()}
+          onClick={() => void handleAddBypassRule()}
           className="shrink-0"
         >
           <Plus className="size-3.5" />

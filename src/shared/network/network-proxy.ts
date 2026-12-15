@@ -87,6 +87,13 @@ export function normalizeProxyUrl(value: unknown): ProxyUrlValidationResult {
   if (!parsed.hostname) {
     return proxyUrlFailure('missingHost')
   }
+  if (
+    parsed.port === '0' ||
+    !URL_SCHEME_PATTERN.test(trimmed) ||
+    /^[^:]+:\/\/[^/?#]*:(?:[/?#]|$)/.test(trimmed)
+  ) {
+    return proxyUrlFailure('invalid')
+  }
   return { ok: true, value: formatProxyUrl(parsed) }
 }
 

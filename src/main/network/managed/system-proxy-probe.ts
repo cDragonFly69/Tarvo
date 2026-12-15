@@ -1,5 +1,5 @@
 import { runProcess } from '@tavro/process-host'
-import { connect } from 'node:net'
+import { probeTcpProxyEndpoint } from './tcp-proxy-probe'
 import { normalizeHost } from './network-policy'
 
 const PROBE_TIMEOUT_MS = 2_000
@@ -71,29 +71,11 @@ export async function detectSystemHttpProxy(): Promise<string | null> {
       // Fall through to environment variable detection.
     }
   }
-  return parseEnvHttpProxy()
+  return null
 }
 
-export function checkTcpReachable(proxyUrl: string): Promise<boolean> {
-  let url: URL
-  try {
-    url = new URL(proxyUrl)
-  } catch {
-    return Promise.resolve(false)
-  }
-  const host = normalizeHost(url.hostname)
-  const port = Number(url.port || (url.protocol === 'https:' ? 443 : 80))
-  return new Promise((resolve) => {
-    const socket = connect({ host, port })
-    const finish = (ok: boolean) => {
-      clearTimeout(timer)
-      socket.destroy()
-      resolve(ok)
-    }
-    const timer = setTimeout(() => finish(false), PROBE_TIMEOUT_MS)
-    socket.once('connect', () => finish(true))
-    socket.once('error', () => finish(false))
-  })
+export async function checkTcpReachable(proxyUrl: string): Promise<boolean> {
+  return (await probeTcpProxyEndpoint(proxyUrl, PROBE_TIMEOUT_MS)).reachable
 }
 
 export async function resolveClaudeAutoProxy(input: {
@@ -109,7 +91,7 @@ export async function resolveClaudeAutoProxy(input: {
   if (manual) {
     return { url: manual, source: 'manual', nextCached: input.cachedUrl }
   }
-  const detected = await detectSystemHttpProxy()
+  const detected = (await detectSystemHttpProxy()) ?? parseEnvHttpProxy()
   if (detected && !input.ownsEndpoint(detected)) {
     return { url: detected, source: 'system', nextCached: detected }
   }
