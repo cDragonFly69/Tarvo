@@ -5,11 +5,19 @@ import {
   type DeferredStartupTask
 } from '../deferred-startup-task'
 import type { PluginMarketplaceService } from '../../plugins/catalog/plugin-marketplace-service'
+import { isPluginMarketplaceAbortError } from '../../plugins/catalog/plugin-marketplace-fetch-scheduler'
 
 export const PLUGIN_MARKETPLACE_SEED_TASK_NAME = 'plugin-marketplace-seed'
 export const PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS = 60_000
 // Why: the official catalog fetch must not compete with first paint; opening the marketplace seeds sooner.
 export const PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS = 15_000
+
+function warnUnlessMarketplaceAbort(message: string, error: unknown): void {
+  if (isPluginMarketplaceAbortError(error)) {
+    return
+  }
+  console.warn(message, error)
+}
 
 export function createPluginMarketplaceSeedRunner(args: {
   getService: () => PluginMarketplaceService | null
@@ -19,16 +27,36 @@ export function createPluginMarketplaceSeedRunner(args: {
     if (!args.isEnabled()) {
       return
     }
-    void args
-      .getService()
-      ?.seedOfficialSource()
-      .catch((error) =>
-        console.warn('[plugins] failed to configure the official marketplace:', error)
-      )
-    void args
-      .getService()
-      ?.seedCommunitySource()
-      .catch((error) => console.warn('[plugins] failed to add the community marketplace:', error))
+    const service = args.getService()
+    if (!service) {
+      return
+    }
+    void (async () => {
+      await Promise.allSettled([
+        service
+          .seedOfficialSource()
+          .catch((error) =>
+            warnUnlessMarketplaceAbort(
+              '[plugins] failed to configure the official marketplace:',
+              error
+            )
+          ),
+        service
+          .seedCommunitySource()
+          .catch((error) =>
+            warnUnlessMarketplaceAbort('[plugins] failed to add the community marketplace:', error)
+          )
+      ])
+      if (!args.isEnabled()) {
+        return
+      }
+      // Why: seed refreshes missing sources; this refreshes user sources or expired snapshots under TTL.
+      await service
+        .refreshAll({ force: false })
+        .catch((error) =>
+          warnUnlessMarketplaceAbort('[plugins] failed to refresh stale marketplaces:', error)
+        )
+    })()
   }
 }
 

@@ -1,0 +1,139 @@
+{
+  "generatedAt": "2026-12-15T06:10:49.840Z",
+  "mode": "after",
+  "node": "v26.12.1",
+  "platform": "darwin-arm64",
+  "loadavg": [
+    55.3798828125,
+    64.634765625,
+    65.720703125
+  ],
+  "fixture": {
+    "paddingBytes": 1048576,
+    "smallFiles": 300,
+    "realGit": true,
+    "urlRewriteShim": true,
+    "ttlMs": 21600000
+  },
+  "scenarios": {
+    "startup-first-launch": {
+      "name": "startup-first-launch",
+      "elapsedMs": 2296.48,
+      "gitInvocations": 10,
+      "cloneInvocations": 2,
+      "fetchInvocations": 0,
+      "fetchTriggers": 2,
+      "samples": 35,
+      "peakProcesses": 4,
+      "peakRssMb": 30.38,
+      "peakRssAtMaxProcessesMb": 30.38,
+      "peakCommands": [
+        "(git) 7.2MB",
+        "(git) 7.5MB",
+        "(git) 6.1MB",
+        "(git) 9.7MB"
+      ]
+    },
+    "startup-ttl-hit": {
+      "name": "startup-ttl-hit",
+      "elapsedMs": 180.58,
+      "gitInvocations": 0,
+      "cloneInvocations": 0,
+      "fetchInvocations": 0,
+      "fetchTriggers": 0,
+      "samples": 5,
+      "peakProcesses": 0,
+      "peakRssMb": 0,
+      "peakRssAtMaxProcessesMb": 0,
+      "peakCommands": []
+    },
+    "automatic-refresh-fresh-cache": {
+      "name": "automatic-refresh-fresh-cache",
+      "elapsedMs": 1,
+      "gitInvocations": 0,
+      "cloneInvocations": 0,
+      "fetchInvocations": 0,
+      "fetchTriggers": 0,
+      "samples": 1,
+      "peakProcesses": 0,
+      "peakRssMb": 0,
+      "peakRssAtMaxProcessesMb": 0,
+      "peakCommands": []
+    },
+    "automatic-refresh-expired-cache": {
+      "name": "automatic-refresh-expired-cache",
+      "elapsedMs": 1047.65,
+      "gitInvocations": 10,
+      "cloneInvocations": 2,
+      "fetchInvocations": 0,
+      "fetchTriggers": 2,
+      "samples": 26,
+      "peakProcesses": 4,
+      "peakRssMb": 27.94,
+      "peakRssAtMaxProcessesMb": 27.94,
+      "peakCommands": [
+        "/Library/Developer/CommandLineTools/usr/bin/git 7.2MB",
+        "(git) 7.5MB",
+        "/Library/Developer/CommandLineTools/usr/libexec/git-core/git 6.0MB",
+        "(git) 7.2MB"
+      ]
+    },
+    "manual-refresh-dedupe": {
+      "name": "manual-refresh-dedupe",
+      "elapsedMs": 1254.56,
+      "gitInvocations": 10,
+      "cloneInvocations": 2,
+      "fetchInvocations": 0,
+      "fetchTriggers": 2,
+      "samples": 25,
+      "peakProcesses": 4,
+      "peakRssMb": 28.09,
+      "peakRssAtMaxProcessesMb": 28.09,
+      "peakCommands": [
+        "/Library/Developer/CommandLineTools/usr/bin/git 7.2MB",
+        "git-upload-pack 7.4MB",
+        "/Library/Developer/CommandLineTools/usr/libexec/git-core/git 6.0MB",
+        "(git) 7.4MB"
+      ]
+    },
+    "on-demand-refresh-within-ttl": {
+      "name": "on-demand-refresh-within-ttl",
+      "elapsedMs": 512.08,
+      "gitInvocations": 5,
+      "cloneInvocations": 1,
+      "fetchInvocations": 0,
+      "fetchTriggers": 1,
+      "samples": 13,
+      "peakProcesses": 4,
+      "peakRssMb": 27.97,
+      "peakRssAtMaxProcessesMb": 27.97,
+      "peakCommands": [
+        "/Library/Developer/CommandLineTools/usr/bin/git 7.1MB",
+        "(git) 7.4MB",
+        "(git) 6.1MB",
+        "(git) 7.3MB"
+      ],
+      "fetchedAtAdvanced": true
+    },
+    "dispose-cancellation": {
+      "name": "dispose-cancellation",
+      "elapsedMs": 286.85,
+      "gitInvocations": 2,
+      "cloneInvocations": 1,
+      "fetchInvocations": 0,
+      "fetchTriggers": 1,
+      "samples": 7,
+      "peakProcesses": 1,
+      "peakRssMb": 2.67,
+      "peakRssAtMaxProcessesMb": 2.67,
+      "peakCommands": [
+        "/bin/sh 2.7MB"
+      ],
+      "registeredSources": 3,
+      "activeGitBeforeCancel": 1,
+      "queuedTasksSkipped": true,
+      "remainingGitProcesses": 0,
+      "jobsSettled": "rejected"
+    }
+  }
+}

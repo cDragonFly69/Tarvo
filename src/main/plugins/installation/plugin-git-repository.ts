@@ -50,6 +50,11 @@ export function abortPluginGitForShutdown(): void {
   pluginGitShutdown.abort()
 }
 
+/** Combines a caller's cancellation with the app-wide quit signal. */
+export function pluginGitSignal(signal?: AbortSignal): AbortSignal {
+  return signal ? AbortSignal.any([signal, pluginGitShutdown.signal]) : pluginGitShutdown.signal
+}
+
 /** Runs system Git with argv-only invocation so credential helpers and SSH
  * remotes work without exposing an executable remote-helper surface. */
 export async function runPluginGit(
@@ -61,7 +66,7 @@ export async function runPluginGit(
     cwd,
     env: { ...process.env, GIT_ALLOW_PROTOCOL: pluginGitAllowedProtocols() },
     timeout: PLUGIN_GIT_TIMEOUT_MS,
-    signal: signal ? AbortSignal.any([signal, pluginGitShutdown.signal]) : pluginGitShutdown.signal,
+    signal: pluginGitSignal(signal),
     // Why: abort must stop remote-https and index-pack too, and settle only once they exit.
     terminationBarrier: true
   })
@@ -88,9 +93,11 @@ async function runBoundedDownload(
   args: string[],
   cwd: string,
   repository: string,
-  maxBytes: number
+  maxBytes: number,
+  signal?: AbortSignal
 ): Promise<void> {
   const controller = new AbortController()
+  const downloadSignal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal
   let exceeded = false
   let measuring = false
   const timer = setInterval(() => {
@@ -110,7 +117,7 @@ async function runBoundedDownload(
       })
   }, DOWNLOAD_POLL_MS)
   try {
-    await runPluginGit(args, cwd, controller.signal)
+    await runPluginGit(args, cwd, downloadSignal)
   } catch (error) {
     if (exceeded) {
       throw new Error('plugin repository exceeds the download size limit')
@@ -126,8 +133,14 @@ async function runBoundedDownload(
 
 /** Downloads one ref without a checkout, hands the exact commit to `read`, then deletes it. */
 export async function readPluginGitCommit<T>(
-  input: { url: string; ref: string; workingDirectory: string; maxDownloadBytes: number },
-  read: (repository: string, commit: string) => Promise<T>
+  input: {
+    url: string
+    ref: string
+    workingDirectory: string
+    maxDownloadBytes: number
+    signal?: AbortSignal
+  },
+  read: (repository: string, commit: string, signal: AbortSignal) => Promise<T>
 ): Promise<{ commit: string; value: T }> {
   if (!isAllowedPluginGitUrl(input.url)) {
     throw new Error('plugin Git URL must use HTTPS or SSH')
@@ -137,6 +150,7 @@ export async function readPluginGitCommit<T>(
   if (exactCommit && !SHA1_COMMIT_PATTERN.test(ref)) {
     throw new Error('SHA-256 plugin repositories are not supported')
   }
+  const signal = pluginGitSignal(input.signal)
   const temporaryRoot = await mkdtemp(join(tmpdir(), PLUGIN_GIT_CLONE_TEMP_PREFIX))
   const repository = join(temporaryRoot, 'repository')
   const hooks = join(temporaryRoot, 'no-hooks')
@@ -145,21 +159,37 @@ export async function readPluginGitCommit<T>(
     await mkdir(hooks)
     await mkdir(repository)
     if (exactCommit) {
-      await runPluginGit([...config, 'init', '--quiet', '--template=', repository], temporaryRoot)
-      await runPluginGit([...config, 'remote', 'add', 'origin', input.url], repository)
+      await runPluginGit(
+        [...config, 'init', '--quiet', '--template=', repository],
+        temporaryRoot,
+        input.signal
+      )
+      await runPluginGit(
+        [...config, 'remote', 'add', 'origin', input.url],
+        repository,
+        input.signal
+      )
       await runBoundedDownload(
         [...config, ...pluginGitFetchCommitArgs(ref)],
         repository,
         repository,
-        input.maxDownloadBytes
+        input.maxDownloadBytes,
+        input.signal
       )
     } else {
       const args = [...config, ...pluginGitCloneArgs(input.url, ref, repository)]
-      await runBoundedDownload(args, input.workingDirectory, repository, input.maxDownloadBytes)
+      await runBoundedDownload(
+        args,
+        input.workingDirectory,
+        repository,
+        input.maxDownloadBytes,
+        input.signal
+      )
     }
     const commit = await runPluginGit(
       ['rev-parse', '--verify', `${exactCommit ? 'FETCH_HEAD' : 'HEAD'}^{commit}`],
-      repository
+      repository,
+      input.signal
     )
     if (!SHA1_COMMIT_PATTERN.test(commit)) {
       throw new Error(
@@ -171,7 +201,7 @@ export async function readPluginGitCommit<T>(
     if (exactCommit && commit !== ref) {
       throw new Error('Git fetched a different commit than requested')
     }
-    return { commit, value: await read(repository, commit) }
+    return { commit, value: await read(repository, commit, signal) }
   } finally {
     await rm(temporaryRoot, { recursive: true, force: true })
   }

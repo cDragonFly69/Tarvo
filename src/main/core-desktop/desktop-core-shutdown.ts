@@ -67,9 +67,12 @@ function stopPluginsAndSessions(
   trigger: 'update' | 'quit'
 ): {
   pluginHostShutdown: Promise<void>
+  marketplaceFetchShutdown: Promise<void>
   codexBackfillRecoveryShutdown: Promise<unknown>
   structuredAgentSessionShutdown: Promise<unknown>
 } {
+  // Cancel queued and running marketplace fetches before dropping the service reference.
+  const marketplaceFetchShutdown = core.pluginMarketplaceService?.dispose() ?? Promise.resolve()
   // Final stats flush closes working sessions synchronously; quit supplies no terminating hook to preserve their duration.
   core.starNag?.stop()
   core.automations?.stop()
@@ -98,7 +101,12 @@ function stopPluginsAndSessions(
   setStructuredAgentSessionTeardownTrigger(trigger)
   const structuredAgentSessionShutdown = stopStructuredAgentSessionRuntime()
   core.pluginService = null
-  return { pluginHostShutdown, codexBackfillRecoveryShutdown, structuredAgentSessionShutdown }
+  return {
+    pluginHostShutdown,
+    marketplaceFetchShutdown,
+    codexBackfillRecoveryShutdown,
+    structuredAgentSessionShutdown
+  }
 }
 
 function cleanUpGrokHooksOnWindows(): Promise<void> {
@@ -154,8 +162,12 @@ export function beginDesktopCoreShutdown(
   )
   core.desktopPushService?.stop()
   native.afterPushStopped()
-  const { pluginHostShutdown, codexBackfillRecoveryShutdown, structuredAgentSessionShutdown } =
-    stopPluginsAndSessions(core, trigger)
+  const {
+    pluginHostShutdown,
+    marketplaceFetchShutdown,
+    codexBackfillRecoveryShutdown,
+    structuredAgentSessionShutdown
+  } = stopPluginsAndSessions(core, trigger)
   // Wait briefly for ref maintenance instead of killing mid-prune and stranding its lock; an orphan can finish safely.
   const refMaintenanceShutdown = settleWithinMs(
     Promise.all([core.repoMaintenanceShutdown, core.uninstallRepoMaintenanceIdleGate?.()]).then(
@@ -254,6 +266,7 @@ export function beginDesktopCoreShutdown(
     ...browserClientHostJoins,
     { name: 'ssh', promise: sshShutdown },
     { name: 'plugin-hosts', promise: pluginHostShutdown },
+    { name: 'plugin-marketplace-fetches', promise: marketplaceFetchShutdown },
     { name: 'skill-uploads', promise: skillUploadShutdown },
     { name: 'grok-hooks', promise: grokHookCleanup },
     { name: 'ref-maintenance', promise: refMaintenanceShutdown },

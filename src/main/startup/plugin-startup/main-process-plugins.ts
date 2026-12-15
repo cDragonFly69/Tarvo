@@ -151,7 +151,8 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
       const settings = store.getSettings()
       return settings.pluginSystemEnabled === true && isPluginAutoUpdateOn(settings)
     },
-    refreshCatalogs: () => core.pluginMarketplaceService?.refreshAll() ?? Promise.resolve(),
+    refreshCatalogs: () =>
+      core.pluginMarketplaceService?.refreshAll({ force: false }) ?? Promise.resolve(),
     refreshKillList: () => core.pluginKillListService?.refresh() ?? Promise.resolve(),
     approve: (pluginKey, reviewedFingerprint) =>
       applyPluginConsent({
