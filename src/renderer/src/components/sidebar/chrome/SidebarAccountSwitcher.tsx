@@ -33,21 +33,31 @@ import {
   useActiveSessionQuotaAccounts,
   useSystemDefaultQuotaEmails
 } from '@/components/status-bar/usage/use-active-session-quota-accounts'
-import { AccountAvatar, SidebarAccountPopoverCard } from './SidebarAccountPopoverCard'
-
-function splitAccountDisplay(label: string): { primary: string; email: string | null } {
-  const trimmed = label.trim()
-  const atIndex = trimmed.indexOf('@')
-  if (atIndex > 0) {
-    return { primary: trimmed.slice(0, atIndex), email: trimmed }
-  }
-  return { primary: trimmed, email: null }
-}
+import {
+  AccountAvatar,
+  SidebarAccountPopoverCard,
+  splitAccountDisplay
+} from './SidebarAccountPopoverCard'
 
 /**
  * Antigravity-inspired bottom-left Switch Account row + popover with live per-account quota bars.
  */
-export function SidebarAccountSwitcher(): React.JSX.Element | null {
+export function SidebarAccountSwitcher(
+  props: {
+    className?: string
+  } = {}
+): React.JSX.Element | null {
+  if (typeof window === 'undefined' || !window.api?.preflight) {
+    return null
+  }
+  return <SidebarAccountSwitcherInner {...props} />
+}
+
+function SidebarAccountSwitcherInner({
+  className
+}: {
+  className?: string
+}): React.JSX.Element | null {
   const t = useTranslate()
   const now = useNow(60_000)
   const controller = useStatusBarController(false)
@@ -241,7 +251,7 @@ export function SidebarAccountSwitcher(): React.JSX.Element | null {
   const secondaryEmail = accountEmail
 
   return (
-    <div className="px-2 pt-2 pb-1">
+    <div className={cn('px-2 pt-2 pb-1', className)}>
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
           <button
@@ -309,6 +319,10 @@ export function SidebarAccountSwitcher(): React.JSX.Element | null {
             onAddAccount={(provider) => {
               setOpen(false)
               controller.handleOpenProviderAccounts(provider)
+            }}
+            onOpenSettings={() => {
+              setOpen(false)
+              useAppStore.getState().openSettingsPage()
             }}
           />
         </PopoverContent>
