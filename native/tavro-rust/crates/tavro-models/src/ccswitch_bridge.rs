@@ -290,6 +290,25 @@ fn connection_header_tokens(headers: &hyper::HeaderMap) -> HashSet<String> {
     tokens
 }
 
+fn insert_allowed_custom_headers(
+    headers: &mut hyper::HeaderMap,
+    custom_headers: &BTreeMap<String, String>,
+    connection_tokens: &HashSet<String>,
+) {
+    for (name, value) in custom_headers {
+        let lower = name.to_ascii_lowercase();
+        if is_forbidden_upstream_header(&lower) || connection_tokens.contains(&lower) {
+            continue;
+        }
+        if let (Ok(name), Ok(value)) = (
+            HeaderName::from_bytes(name.as_bytes()),
+            HeaderValue::from_str(value),
+        ) {
+            headers.insert(name, value);
+        }
+    }
+}
+
 fn sanitize_accept_encoding(raw: &str) -> Option<HeaderValue> {
     let raw = raw.trim();
     if raw.is_empty() {
@@ -446,17 +465,8 @@ fn build_bridge_upstream_headers(
     accept: Option<&str>,
 ) -> hyper::HeaderMap {
     let mut headers = hyper::HeaderMap::new();
-    for (name, value) in &route.custom_headers {
-        if is_forbidden_upstream_header(&name.to_ascii_lowercase()) {
-            continue;
-        }
-        if let (Ok(name), Ok(value)) = (
-            HeaderName::from_bytes(name.as_bytes()),
-            HeaderValue::from_str(value),
-        ) {
-            headers.insert(name, value);
-        }
-    }
+    let connection_tokens = connection_header_tokens(request_headers);
+    insert_allowed_custom_headers(&mut headers, &route.custom_headers, &connection_tokens);
     let key = route.key.as_deref().unwrap_or_default();
     match route.protocol.as_str() {
         "anthropic" => {
@@ -490,7 +500,7 @@ fn build_bridge_upstream_headers(
             &RESPONSES_PASSTHROUGH_HEADERS
         };
         for name in names {
-            if is_forbidden_upstream_header(name) {
+            if is_forbidden_upstream_header(name) || connection_tokens.contains(*name) {
                 continue;
             }
             let Some(value) = header_string(request_headers, name).filter(|v| !v.trim().is_empty())
@@ -507,7 +517,10 @@ fn build_bridge_upstream_headers(
         if route.route_protocol == "responses" {
             for (name, value) in request_headers.iter() {
                 let lower = name.as_str().to_ascii_lowercase();
-                if !is_responses_passthrough(&lower) || is_forbidden_upstream_header(&lower) {
+                if !is_responses_passthrough(&lower)
+                    || is_forbidden_upstream_header(&lower)
+                    || connection_tokens.contains(&lower)
+                {
                     continue;
                 }
                 let Ok(text) = value.to_str() else { continue };
@@ -723,44 +736,39 @@ async fn read_response_error_body(
     Ok(String::from_utf8_lossy(&output).to_string())
 }
 
+fn stream_failure_message(error: &(dyn std::error::Error + 'static), route: &RouteConfig) -> String {
+    redact(
+        &format!("The model API stream failed: {}", format_error_chain(error)),
+        route,
+    )
+}
+
 fn native_response_stream(
     upstream: reqwest::Response,
-    route: &RouteConfig,
+    route: Arc<RouteConfig>,
     deadline: Instant,
 ) -> ResBody {
-    let route_protocol = route.route_protocol.clone();
-    let route_key = route.key.clone().unwrap_or_default();
-    let route_token = route.token.clone();
     let body_stream = stream::unfold(
         (upstream, 0usize, false),
         move |(mut upstream, mut bytes, done)| {
-            let route_protocol = route_protocol.clone();
-            let route_key = route_key.clone();
-            let route_token = route_token.clone();
+            let route = Arc::clone(&route);
             async move {
                 if done {
                     return None;
                 }
+                let route_protocol = route.route_protocol.as_str();
                 let next = tokio::time::timeout_at(deadline.into(), upstream.chunk()).await;
                 match next {
                     Err(_) => {
                         let payload = error_frame(
-                            &route_protocol,
+                            route_protocol,
                             "The model API request timed out.",
                         );
                         Some((Ok(Frame::data(payload)), (upstream, bytes, true)))
                     }
                     Ok(Err(error)) => {
-                        let mut message =
-                            format!("The model API stream failed: {}", format_error_chain(&error));
-                        if !route_key.is_empty() {
-                            message = message.replace(&route_key, "[redacted]");
-                        }
-                        if !route_token.is_empty() {
-                            message = message.replace(&route_token, "[redacted]");
-                        }
-                        let message = redact_url_credentials(&message);
-                        let payload = error_frame(&route_protocol, &message);
+                        let message = stream_failure_message(&error, &route);
+                        let payload = error_frame(route_protocol, &message);
                         Some((Ok(Frame::data(payload)), (upstream, bytes, true)))
                     }
                     Ok(Ok(None)) => None,
@@ -768,7 +776,7 @@ fn native_response_stream(
                         bytes += chunk.len();
                         if bytes > MAX_NATIVE_RESPONSE_BYTES {
                             let payload = error_frame(
-                                &route_protocol,
+                                route_protocol,
                                 "The model API response exceeded its size limit.",
                             );
                             return Some((Ok(Frame::data(payload)), (upstream, bytes, true)));
@@ -1117,14 +1125,8 @@ impl BridgeStateHandle {
             Err(message) => return failure(StatusCode::BAD_REQUEST, message),
         };
         let mut headers = hyper::HeaderMap::new();
-        for (name, value) in &route.custom_headers {
-            if let (Ok(name), Ok(value)) = (
-                HeaderName::from_bytes(name.as_bytes()),
-                HeaderValue::from_str(value),
-            ) {
-                headers.insert(name, value);
-            }
-        }
+        let connection_tokens = connection_header_tokens(&request_headers);
+        insert_allowed_custom_headers(&mut headers, &route.custom_headers, &connection_tokens);
         if let Ok(value) = HeaderValue::from_str(route.key.as_deref().unwrap_or_default()) {
             headers.insert(HeaderName::from_static("x-goog-api-key"), value);
         }
@@ -1202,7 +1204,7 @@ impl BridgeStateHandle {
             .and_then(|value| value.to_str().ok())
             .unwrap_or("application/json")
             .to_string();
-        let stream = native_response_stream(upstream, &route, deadline);
+        let stream = native_response_stream(upstream, route.clone(), deadline);
         Response::builder()
             .status(status)
             .header("content-type", content_type)
@@ -1358,7 +1360,7 @@ impl BridgeStateHandle {
             .and_then(|value| value.to_str().ok())
             .unwrap_or("application/json")
             .to_string();
-        let stream = native_response_stream(upstream, &route, deadline);
+        let stream = native_response_stream(upstream, route.clone(), deadline);
         Response::builder()
             .status(status)
             .header("content-type", content_type)
@@ -1991,6 +1993,170 @@ mod tests {
             lower.contains("connect") || lower.contains("refused"),
             "missing transport cause in: {message}"
         );
+    }
+
+    #[test]
+    fn connection_declared_headers_drop_custom_and_responses_passthrough_headers() {
+        let mut route = test_route();
+        route.route_protocol = "responses".to_string();
+        route
+            .custom_headers
+            .insert("x-provider-tag".to_string(), "drop".to_string());
+        route
+            .custom_headers
+            .insert("x-provider-kept".to_string(), "kept".to_string());
+        let mut incoming = hyper::HeaderMap::new();
+        incoming.insert(
+            "connection",
+            HeaderValue::from_static("keep-alive, x-provider-tag, x-codex-window-id"),
+        );
+        incoming.insert("x-codex-window-id", HeaderValue::from_static("window:0"));
+        incoming.insert(
+            "x-codex-beta-features",
+            HeaderValue::from_static("remote_compaction_v2"),
+        );
+        let headers = build_bridge_upstream_headers(&route, true, &incoming, None, None);
+        assert_eq!(
+            headers
+                .get("x-provider-kept")
+                .and_then(|v| v.to_str().ok()),
+            Some("kept")
+        );
+        assert_eq!(
+            headers
+                .get("x-codex-beta-features")
+                .and_then(|v| v.to_str().ok()),
+            Some("remote_compaction_v2")
+        );
+        assert!(headers.get("x-provider-tag").is_none());
+        assert!(headers.get("x-codex-window-id").is_none());
+    }
+
+    #[test]
+    fn gemini_custom_headers_filter_hop_by_hop_and_connection_tokens() {
+        let mut custom_headers = BTreeMap::new();
+        custom_headers.insert("connection".to_string(), "close".to_string());
+        custom_headers.insert("proxy-connection".to_string(), "keep-alive".to_string());
+        custom_headers.insert("host".to_string(), "evil.example".to_string());
+        custom_headers.insert("content-length".to_string(), "1".to_string());
+        custom_headers.insert("originator".to_string(), "gemini_cli_test".to_string());
+        custom_headers.insert("x-declared-hop".to_string(), "drop".to_string());
+        let mut connection_tokens = HashSet::new();
+        connection_tokens.insert("x-declared-hop".to_string());
+        let mut headers = hyper::HeaderMap::new();
+        insert_allowed_custom_headers(&mut headers, &custom_headers, &connection_tokens);
+        assert_eq!(
+            headers.get("originator").and_then(|v| v.to_str().ok()),
+            Some("gemini_cli_test")
+        );
+        for forbidden in [
+            "connection",
+            "proxy-connection",
+            "host",
+            "content-length",
+            "x-declared-hop",
+        ] {
+            assert!(headers.get(forbidden).is_none(), "unexpected header {forbidden}");
+        }
+    }
+
+    #[derive(Debug)]
+    struct LeakyError {
+        message: String,
+        cause: Option<Box<LeakyError>>,
+    }
+
+    impl std::fmt::Display for LeakyError {
+        fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            formatter.write_str(&self.message)
+        }
+    }
+
+    impl std::error::Error for LeakyError {
+        fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+            self.cause
+                .as_ref()
+                .map(|cause| cause.as_ref() as &(dyn std::error::Error + 'static))
+        }
+    }
+
+    #[test]
+    fn stream_failure_message_includes_chain_and_redacts_all_route_secrets() {
+        let mut route = test_route();
+        route.delegate_secret = Some("delegate-secret-value".to_string());
+        route.proxy_url = Some("http://proxy-user:proxy-pass@127.0.0.1:7890".to_string());
+        let error = LeakyError {
+            message: format!(
+                "stream failed secret-key {} http://proxy-user:proxy-pass@127.0.0.1:7890",
+                route.token
+            ),
+            cause: Some(Box::new(LeakyError {
+                message: "eof delegate-secret-value".to_string(),
+                cause: None,
+            })),
+        };
+        let message = stream_failure_message(&error, &route);
+        assert!(message.starts_with("The model API stream failed: stream failed"));
+        assert!(message.contains(": eof "));
+        for secret in [
+            "secret-key",
+            route.token.as_str(),
+            "delegate-secret-value",
+            "proxy-user",
+            "proxy-pass",
+        ] {
+            assert!(!message.contains(secret), "leaked {secret} in: {message}");
+        }
+        assert!(message.contains("[redacted]"));
+    }
+
+    #[tokio::test]
+    async fn native_response_stream_reports_truncated_body_with_error_chain() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let listener = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let (mut stream, _) = listener.accept().await.unwrap();
+            let mut request = [0u8; 2048];
+            let _ = stream.read(&mut request).await.unwrap();
+            stream
+                .write_all(
+                    b"HTTP/1.1 200 OK\r\ncontent-type: text/event-stream\r\ncontent-length: 100\r\n\r\npartial",
+                )
+                .await
+                .unwrap();
+            let _ = stream.shutdown().await;
+        });
+        let client = reqwest::Client::builder().no_proxy().build().unwrap();
+        let response = client
+            .get(format!("http://{addr}/stream"))
+            .send()
+            .await
+            .unwrap();
+        let mut route = test_route();
+        route.delegate_secret = Some("delegate-secret-value".to_string());
+        route.proxy_url = Some("http://proxy-user:proxy-pass@127.0.0.1:7890".to_string());
+        let mut body =
+            native_response_stream(response, Arc::new(route), Instant::now() + Duration::from_secs(5));
+        let mut payload = Vec::new();
+        while let Some(frame) = body.frame().await {
+            let frame = frame.expect("body frame");
+            if let Ok(data) = frame.into_data() {
+                payload.extend_from_slice(&data);
+            }
+        }
+        server.await.unwrap();
+        let text = String::from_utf8_lossy(&payload);
+        assert!(text.contains("The model API stream failed:"));
+        let lower = text.to_ascii_lowercase();
+        assert!(
+            lower.contains("end of file before message length reached")
+                || lower.contains("error decoding response body"),
+            "missing stream cause in: {text}"
+        );
+        assert!(!text.contains("delegate-secret-value"));
+        assert!(!text.contains("proxy-pass"));
     }
 
 }
