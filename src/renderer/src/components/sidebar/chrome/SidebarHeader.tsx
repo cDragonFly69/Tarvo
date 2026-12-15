@@ -105,7 +105,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
                   variant="ghost"
                   size="icon-xs"
                   data-sidebar-new-session=""
-                  className="text-muted-foreground hover:text-worktree-sidebar-foreground"
+                  className="border border-transparent text-muted-foreground hover:border-worktree-sidebar-border/80 hover:bg-worktree-sidebar-foreground/[0.07] hover:text-worktree-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label={newSessionLabel}
                   onClick={handleNewSession}
                 >

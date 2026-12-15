@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { act, cleanup, render, within } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
@@ -13,7 +13,7 @@ import { normalizeLoadedUiState } from '../../../../../main/persistence/loading-
 import SidebarToolbar from './SidebarToolbar'
 
 vi.mock('./SidebarAccountSwitcher', () => ({
-  SidebarAccountSwitcher: () => null
+  SidebarAccountSwitcher: () => <div data-testid="account-switcher" />
 }))
 
 beforeEach(() => {
@@ -35,34 +35,33 @@ function renderToolbar() {
 }
 
 describe('SidebarToolbar layout & sidebar width defaults', () => {
-  it('places all 4 utility buttons on the left and the update button on the right', () => {
+  it('renders a single-row footer with account switcher, update center, and workspace board', () => {
     const { container } = renderToolbar()
 
-    const leftSlot = container.querySelector<HTMLElement>('[data-sidebar-toolbar-left]')
-    const rightSlot = container.querySelector<HTMLElement>('[data-sidebar-toolbar-right]')
-    expect(leftSlot).not.toBeNull()
-    expect(rightSlot).not.toBeNull()
+    const switcher = screen.getByTestId('account-switcher')
+    const row = switcher.parentElement as HTMLElement
+    expect(row.className).toContain('flex items-center gap-1 px-2 py-1.5')
 
-    // Left slot holds Settings, Tools & pages, Reveal current workspace, Workspace board.
-    const leftButtons = within(leftSlot!).getAllByRole('button')
-    expect(leftButtons.length).toBe(4)
-    expect(within(leftSlot!).getByRole('button', { name: 'Settings' })).toBeTruthy()
-    expect(within(leftSlot!).getByRole('button', { name: 'Tools & pages' })).toBeTruthy()
-    expect(within(leftSlot!).getByRole('button', { name: 'Workspace board' })).toBeTruthy()
-    expect(leftSlot!.querySelector('[data-app-rail-update-center]')).toBeNull()
-
-    // Right slot holds the update download button even in idle state.
-    const updateButton = rightSlot!.querySelector<HTMLElement>('[data-app-rail-update-center]')
+    const updateButton = row.querySelector<HTMLElement>('[data-app-rail-update-center]')
     expect(updateButton).not.toBeNull()
     expect(updateButton?.getAttribute('data-update-state')).toBe('idle')
+    expect(updateButton?.parentElement?.className).toContain('flex shrink-0 items-center gap-0.5')
+
+    const boardButton = screen.getByRole('button', { name: 'Workspace board' })
+    expect(row.contains(boardButton)).toBe(true)
+    expect(updateButton?.parentElement?.contains(boardButton)).toBe(true)
+
+    // Old two-row footer slots and their settings/scroll controls are gone.
+    expect(container.querySelector('[data-sidebar-toolbar-left]')).toBeNull()
+    expect(container.querySelector('[data-sidebar-toolbar-right]')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Tools & pages' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Reveal current/ })).toBeNull()
   })
 
   it('reflects available, downloading, and ready-to-restart update states on the right button', () => {
     const { container } = renderToolbar()
-    const getUpdateBtn = () =>
-      container.querySelector<HTMLElement>(
-        '[data-sidebar-toolbar-right] [data-app-rail-update-center]'
-      )
+    const getUpdateBtn = () => container.querySelector<HTMLElement>('[data-app-rail-update-center]')
 
     act(() => {
       useAppStore.setState({

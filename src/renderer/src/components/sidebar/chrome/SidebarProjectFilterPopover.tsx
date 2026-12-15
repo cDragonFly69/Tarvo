@@ -84,11 +84,11 @@ export function SidebarProjectFilterButton({
           aria-label={t('sidebar.projectPicker.triggerLabel', 'Filter by project')}
           title={t('sidebar.projectPicker.triggerLabel', 'Filter by project')}
           className={cn(
-            'relative inline-flex shrink-0 items-center justify-center rounded-md transition-colors',
+            'relative inline-flex shrink-0 items-center justify-center rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             compact ? 'size-6' : 'size-8 rounded-lg',
             open || !allSelected
-              ? 'bg-purple-500/14 text-foreground dark:bg-purple-400/20'
-              : 'text-muted-foreground hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground'
+              ? 'border-purple-400/35 bg-purple-500/14 text-foreground dark:bg-purple-400/20'
+              : 'border-transparent text-worktree-sidebar-foreground/75 hover:border-worktree-sidebar-border/80 hover:bg-worktree-sidebar-foreground/[0.07] hover:text-worktree-sidebar-foreground'
           )}
         >
           {selectedRepo ? (

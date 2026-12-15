@@ -251,7 +251,7 @@ function SidebarAccountSwitcherInner({
   const secondaryEmail = accountEmail
 
   return (
-    <div className={cn('px-2 pt-2 pb-1', className)}>
+    <div className={cn('min-w-0 flex-1', className)}>
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
           <button
@@ -259,7 +259,7 @@ function SidebarAccountSwitcherInner({
             data-sidebar-account-switcher=""
             title={fullAccountLabel}
             className={cn(
-              'flex min-h-12 w-full items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
+              'flex min-h-12 w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
               open && 'bg-worktree-sidebar-accent'
             )}
           >
@@ -286,12 +286,12 @@ function SidebarAccountSwitcherInner({
                     innerUsedPercent={pair.innerUsedPercent}
                     hasReading={pair.hasReading}
                     isFailed={failed}
-                    size={26}
-                    strokeScale={1.25}
+                    size={28}
+                    strokeScale={1.2}
                   />
                 )
               })}
-              <ChevronsUpDown className="size-3 shrink-0 text-muted-foreground/80" aria-hidden />
+              <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground/80" aria-hidden />
             </span>
           </button>
         </PopoverTrigger>
