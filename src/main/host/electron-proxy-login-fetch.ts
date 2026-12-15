@@ -1,8 +1,74 @@
 import { Readable, Writable } from 'node:stream'
-import { net, type Session } from 'electron'
-import { getElectronProxyCredentialsForChallenge } from '../network/electron-proxy-credentials'
+import * as electron from 'electron'
+import type { ClientRequest, ClientRequestConstructorOptions, Session } from 'electron'
+import { waitForPromiseWithSignal } from '../../shared/concurrency/abort-signal-reason'
+import {
+  getElectronProxyCredentialsForChallenge,
+  hasElectronProxyCredentialsForSession
+} from '../network/electron-proxy-credentials'
+import { getProxySessionApplicationReadiness } from '../network/proxy-settings'
 
 const NULL_BODY_STATUSES = [101, 204, 205, 304]
+
+function isHttpUrl(url: string): boolean {
+  try {
+    return ['http:', 'https:'].includes(new URL(url).protocol)
+  } catch {
+    return false
+  }
+}
+
+function defaultProxySession(): Session | null {
+  try {
+    return electron.session.defaultSession
+  } catch {
+    return null
+  }
+}
+
+async function hasConfiguredProxyCredentials(
+  proxySession: Session,
+  signal: AbortSignal | undefined
+): Promise<boolean> {
+  // Credentials are installed while a proxy policy applies; a cold request must wait for it.
+  const readiness = getProxySessionApplicationReadiness(proxySession)
+  if (readiness !== true && !(await waitForPromiseWithSignal(Promise.resolve(readiness), signal))) {
+    return false
+  }
+  return hasElectronProxyCredentialsForSession(proxySession)
+}
+
+function attachProxyLogin(request: ClientRequest, proxySession: Session | null): void {
+  if (!proxySession) {
+    return
+  }
+  let challenged = false
+  request.on('login', (authInfo, callback) => {
+    // A repeat challenge means the proxy rejected the credentials; cancel rather than loop.
+    const credentials = challenged
+      ? null
+      : getElectronProxyCredentialsForChallenge(proxySession, authInfo)
+    challenged = true
+    if (credentials) {
+      callback(credentials.username, credentials.password)
+    } else {
+      callback()
+    }
+  })
+}
+
+/** Every main-process net.request path goes through this so local/config proxy 407 challenges are answered. */
+export function createProxyLoginRequest(
+  options: ClientRequestConstructorOptions,
+  explicitSession?: Session | null
+): ClientRequest {
+  const proxySession = explicitSession ?? options.session ?? defaultProxySession()
+  const request = electron.net.request(
+    proxySession ? { ...options, session: proxySession } : options
+  )
+  attachProxyLogin(request, proxySession)
+  return request
+}
 
 // Pull-driven so an unread body keeps backpressure on the native response.
 function toWebBody(response: Readable): ReadableStream<Uint8Array> {
@@ -17,7 +83,7 @@ function toWebBody(response: Readable): ReadableStream<Uint8Array> {
       }
     },
     cancel() {
-      // Destroy directly: iterator return() would queue behind a pending read on a stalled body.
+      // Destroy directly; iterator.return() would queue behind a pending read on a stalled body.
       response.destroy()
     }
   })
@@ -36,17 +102,19 @@ export function fetchWithProxyLogin(request: Request, proxySession: Session): Pr
   }
   return new Promise((resolve, reject) => {
     const origin = request.headers.get('origin') ?? undefined
-    const native = net.request({
-      session: proxySession,
-      method: request.method,
-      url: request.url,
-      origin,
-      credentials:
-        request.credentials === 'same-origin' && !origin ? 'include' : request.credentials,
-      cache: request.cache,
-      referrerPolicy: request.referrerPolicy,
-      redirect: request.redirect
-    })
+    const native = createProxyLoginRequest(
+      {
+        method: request.method,
+        url: request.url,
+        origin,
+        credentials:
+          request.credentials === 'same-origin' && !origin ? 'include' : request.credentials,
+        cache: request.cache,
+        referrerPolicy: request.referrerPolicy,
+        redirect: request.redirect
+      },
+      proxySession
+    )
     let aborted = false
     signal.addEventListener(
       'abort',
@@ -58,19 +126,6 @@ export function fetchWithProxyLogin(request: Request, proxySession: Session): Pr
       },
       { once: true }
     )
-    let challenged = false
-    native.on('login', (authInfo, callback) => {
-      // A repeat challenge means the proxy rejected the credentials; cancel rather than loop.
-      const credentials = challenged
-        ? null
-        : getElectronProxyCredentialsForChallenge(proxySession, authInfo)
-      challenged = true
-      if (credentials) {
-        callback(credentials.username, credentials.password)
-      } else {
-        callback()
-      }
-    })
     native.on('response', (response) => {
       if (aborted) {
         return
@@ -109,4 +164,24 @@ export function fetchWithProxyLogin(request: Request, proxySession: Session): Pr
       reject(new TypeError('Electron request is not a writable stream'))
     }
   })
+}
+
+/** Fetch through a session with proxy login support; no credentials keeps the plain net.fetch path. */
+export async function fetchWithSessionProxyLogin(
+  url: string,
+  init?: RequestInit,
+  explicitSession?: Session | null
+): Promise<Response> {
+  if (!isHttpUrl(url)) {
+    return electron.net.fetch(url, init)
+  }
+  const proxySession = explicitSession ?? defaultProxySession()
+  if (!proxySession) {
+    return electron.net.fetch(url, init)
+  }
+  const signal = init?.signal ?? undefined
+  if (!(await hasConfiguredProxyCredentials(proxySession, signal))) {
+    return electron.net.fetch(url, init)
+  }
+  return fetchWithProxyLogin(new Request(url, init), proxySession)
 }

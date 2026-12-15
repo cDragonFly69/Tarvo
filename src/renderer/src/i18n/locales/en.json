@@ -1547,7 +1547,7 @@
       "emptyManaged": "No Tavro connections have been recorded on this desktop.",
       "emptyComputer": "The system reported no network sockets.",
       "sampling": "Reading network connections…",
-      "sourceApp": "Tavro app",
+      "sourceApp": "Tavro (window)",
       "sourceBrowser": "Tavro browser",
       "sourceClaude": "Claude",
       "sourceExecutor": "Agent",

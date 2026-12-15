@@ -1,0 +1,8 @@
+$ changed ts files oxfmt --check
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 9ms on 12 files using 14 threads.
+exit=0
+$ changed ts files oxlint --deny-warnings
+exit=0

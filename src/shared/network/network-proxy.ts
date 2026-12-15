@@ -56,6 +56,8 @@ const NO_PROXY_ENV_KEYS = ['NO_PROXY', 'no_proxy'] as const
 export const PROXY_ENVIRONMENT_KEYS: readonly string[] = [...PROXY_ENV_KEYS, ...NO_PROXY_ENV_KEYS]
 export const MANAGED_CLAUDE_PROXY_ENV = 'TAVRO_MANAGED_CLAUDE_PROXY'
 export const MANAGED_PROXY_LOOPBACK = 'localhost,127.0.0.1,::1'
+export const CAPTURE_PROXY_NO_PROXY =
+  'localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,169.254.0.0/16,*.local,.local'
 
 function formatProxyUrl(url: URL): string {
   const auth =

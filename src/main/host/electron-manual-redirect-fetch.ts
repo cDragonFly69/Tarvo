@@ -1,5 +1,6 @@
 import { Readable } from 'node:stream'
-import { net, type ClientRequest, type Session } from 'electron'
+import type { ClientRequest, Session } from 'electron'
+import { createProxyLoginRequest } from './electron-proxy-login-fetch'
 
 const NULL_BODY_STATUSES = new Set([101, 204, 205, 304])
 
@@ -33,13 +34,10 @@ export function fetchWithElectronManualRedirects(
     return Promise.reject(signal.reason)
   }
   return new Promise((resolve, reject) => {
-    const request = net.request({
-      url,
-      method: 'GET',
-      redirect: 'manual',
-      credentials: 'omit',
-      ...(session ? { session } : {})
-    })
+    const request = createProxyLoginRequest(
+      { url, method: 'GET', redirect: 'manual', credentials: 'omit' },
+      session
+    )
     const fail = (error: unknown): void => {
       request.abort()
       reject(error)

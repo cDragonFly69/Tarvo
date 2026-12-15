@@ -1,13 +1,15 @@
 import { createServer, type Server } from 'node:http'
 import type { Duplex } from 'node:stream'
 import type { NetworkSource } from '../../../shared/network/managed-network'
-import { loopbackHost } from './network-policy'
+import type { CaptureProxyAuthRegistry } from './capture-proxy-auth'
+import { CAPTURE_CHANNELS, type CaptureChannel, type CaptureChannelKey } from './capture-channels'
 import {
   forwardManagedHttp,
   tunnelManagedConnection,
   upgradeManagedWebSocket,
   type NetworkForwarding
 } from './network-forwarding'
+import { localListenerHost } from './network-policy'
 
 export const MANAGED_NETWORK_SOURCES = [
   'app',
@@ -18,38 +20,63 @@ export const MANAGED_NETWORK_SOURCES = [
 
 export type ManagedNetworkSource = (typeof MANAGED_NETWORK_SOURCES)[number]
 
-export type ManagedListenerKey = ManagedNetworkSource | symbol
+export type ManagedListenerKey = CaptureChannelKey | symbol
 
 export type ListenerOptions = {
   forwarding: NetworkForwarding
   trackSocket: (socket: Duplex) => void
   isClosed: () => boolean
+  auth?: CaptureProxyAuthRegistry
   listeners: Map<ManagedListenerKey, Server>
   endpoints: Map<ManagedListenerKey, string>
 }
 
+const PROXY_AUTHENTICATE = 'Basic realm="Tavro Network Capture"'
+const PROXY_AUTH_REQUIRED_HTTP = `HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: ${PROXY_AUTHENTICATE}\r\nConnection: close\r\n\r\n`
+
 export async function openManagedProxyListeners(input: ListenerOptions): Promise<void> {
-  for (const source of MANAGED_NETWORK_SOURCES) {
-    await openManagedProxyListener(input, source)
+  for (const channel of CAPTURE_CHANNELS) {
+    await openManagedProxyListener(input, channel, channel.key, input.auth)
   }
 }
 
 async function openManagedProxyListener(
   input: ListenerOptions,
-  source: ManagedNetworkSource,
-  key: ManagedListenerKey = source
+  channel: CaptureChannel,
+  key: ManagedListenerKey = channel.key,
+  auth?: CaptureProxyAuthRegistry
 ): Promise<string> {
+  const authorized = (header: string | readonly string[] | undefined): boolean =>
+    !auth || auth.isAuthorized(channel.key, header)
   const server = createServer((request, response) => {
-    void forwardManagedHttp(input.forwarding, source, request, response)
+    if (!authorized(request.headers['proxy-authorization'])) {
+      request.resume()
+      response.writeHead(407, {
+        'proxy-authenticate': PROXY_AUTHENTICATE,
+        'content-length': '0',
+        connection: 'close'
+      })
+      response.end()
+      return
+    }
+    void forwardManagedHttp(input.forwarding, channel, request, response)
   })
   server.maxConnections = 512
   server.requestTimeout = 30_000
   server.headersTimeout = 15_000
   server.on('connect', (request, socket, head) => {
-    void tunnelManagedConnection(input.forwarding, source, request, socket, head)
+    if (!authorized(request.headers['proxy-authorization'])) {
+      socket.end(PROXY_AUTH_REQUIRED_HTTP)
+      return
+    }
+    void tunnelManagedConnection(input.forwarding, channel, request, socket, head)
   })
   server.on('upgrade', (request, socket, head) => {
-    void upgradeManagedWebSocket(input.forwarding, source, request, socket, head)
+    if (!authorized(request.headers['proxy-authorization'])) {
+      socket.end(PROXY_AUTH_REQUIRED_HTTP)
+      return
+    }
+    void upgradeManagedWebSocket(input.forwarding, channel, request, socket, head)
   })
   server.on('clientError', (_error, socket) => socket.destroy())
   server.on('connection', (socket) => input.trackSocket(socket))
@@ -79,6 +106,7 @@ export async function withExecutorDownload<T>(
 ): Promise<T> {
   const key = Symbol('executor-download')
   const clients = new Set<Duplex>()
+  const channel: CaptureChannel = { key: 'executor', source: 'executor', ephemeral: true }
   try {
     const endpoint = await openManagedProxyListener(
       {
@@ -90,8 +118,9 @@ export async function withExecutorDownload<T>(
           socket.once('close', () => clients.delete(socket))
         }
       },
-      'executor',
-      key
+      channel,
+      key,
+      undefined
     )
     return await run(endpoint)
   } finally {
@@ -111,7 +140,7 @@ export function ownsManagedEndpoint(endpoints: Iterable<string>, value: string):
   try {
     const url = new URL(value)
     return (
-      loopbackHost(url.hostname) &&
+      localListenerHost(url.hostname) &&
       [...endpoints].some((endpoint) => new URL(endpoint).port === url.port)
     )
   } catch {

@@ -1,4 +1,4 @@
-import { net } from 'electron'
+import { fetchWithSessionProxyLogin } from '../../host/electron-proxy-login-fetch'
 import { requireTavroPublisherService } from '../../../shared/product/tavro-publisher-services'
 import { appendFeedbackImagesToFormData } from './feedback-image-attachments'
 import type {
@@ -49,7 +49,7 @@ export async function postFeedback(
       ...feedbackRequestBodyInit(body),
       signal: controller.signal
     }
-    const response = await net.fetch(url, init)
+    const response = await fetchWithSessionProxyLogin(url, init)
     if (readResponse) {
       await readResponse(response)
     }

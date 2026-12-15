@@ -7,6 +7,7 @@ import {
   tokenizeStartupCommand,
   type AgentStartupShell
 } from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
+import { captureProxyEnvironmentForChannel } from './capture-proxy-environment'
 import { managedClaudeProxy } from './network-desktop'
 import { isNetworkProxyEnvKey, managedProxyEnvironment } from './proxy-environment'
 
@@ -35,7 +36,10 @@ export async function managedClaudeEnvironment<T extends NodeJS.ProcessEnv>(
 ): Promise<T> {
   const proxy = managedClaudeProxy()
   if (!proxy) {
-    return parent
+    if (launch.remote) {
+      return parent
+    }
+    return captureProxyEnvironmentForChannel(parent, 'claude') ?? parent
   }
   if (launch.remote) {
     throw new Error(

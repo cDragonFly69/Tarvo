@@ -1,5 +1,9 @@
-import { MANAGED_CLAUDE_PROXY_ENV } from '../../../../shared/network/network-proxy'
+import {
+  CAPTURE_PROXY_NO_PROXY,
+  MANAGED_CLAUDE_PROXY_ENV
+} from '../../../../shared/network/network-proxy'
 import { resolveStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
+import { captureProxyEndpointForAgent } from '../../../network/managed/capture-proxy-environment'
 import { managedClaudeEnvironment } from '../../../network/managed/claude-network-environment'
 import { protectedProxyEndpoint } from '../../../network/managed/network-desktop'
 import {
@@ -17,6 +21,9 @@ export async function applyPtyManagedNetworkEnv(
   const launchesClaude =
     opts.launchAgent === 'claude' || (!opts.launchAgent && isClaudeLaunchCommand(launchCommandHint))
   delete baseEnv[MANAGED_CLAUDE_PROXY_ENV]
+  const captureEndpoint = !opts.isWsl
+    ? captureProxyEndpointForAgent(opts.launchAgent, launchCommandHint)
+    : undefined
   const endpoint =
     !launchesClaude && opts.launchAgent && !opts.isWsl
       ? protectedProxyEndpoint('executor')
@@ -31,8 +38,12 @@ export async function applyPtyManagedNetworkEnv(
           /cmd(?:\.exe)?$/i.test(opts.shellPath ?? '') ? 'cmd' : undefined
         )
       })
-    : endpoint
-      ? managedProxyEnvironment(baseEnv, endpoint)
+    : captureEndpoint || endpoint
+      ? managedProxyEnvironment(
+          baseEnv,
+          captureEndpoint ?? endpoint!,
+          captureEndpoint ? CAPTURE_PROXY_NO_PROXY : undefined
+        )
       : baseEnv
   if (networkEnv === baseEnv) {
     return

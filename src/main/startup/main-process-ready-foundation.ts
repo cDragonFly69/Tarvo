@@ -2,6 +2,7 @@ import { app, session } from 'electron'
 import { applyElectronProxySettings } from '../network/proxy-settings'
 import { installElectronProxyRequestGuard } from '../network/electron-proxy-request-guard'
 import { initializeReadyNetwork } from './main-process-ready-network'
+import { enableMainProcessNetworkCapture } from '../network/managed/network-desktop'
 import { configureReadyAppIdentity } from './profile-startup/ready-app-identity'
 import { configureMacMenuDeadKeyGuard } from '../menu/macos-menu-dead-key'
 import { applyBackgroundActivationPolicy } from '../window/activation/foreground-activation-policy'
@@ -165,6 +166,8 @@ export async function initializeReadyFoundation(): Promise<void> {
   state.store = store
   const nativeSettings = createStoreNativeSettingsProjection(store)
   state.nativeSettings = nativeSettings
+  // Install the proxy resolver before any session or network policy reads settings.
+  setBrowserNetworkProxySettingsResolver(() => nativeSettings.getSettings())
   hangWatchdog?.setMenuBarIconSetting(nativeSettings.getSettings().showMenuBarIcon !== false)
   // SSH users keep ssh2 loaded before interactive use, as before #35731; others load it on first connect.
   if (store.getSshTargets().length > 0) {
@@ -191,6 +194,7 @@ export async function initializeReadyFoundation(): Promise<void> {
     }
   )
   installElectronProxyRequestGuard(session.defaultSession)
+  enableMainProcessNetworkCapture()
   if (!state.isServeMode) {
     void state.initialProxyApplicationReady.then(startWslHostsPolicyLiveUpdates)
   }
@@ -273,8 +277,6 @@ export async function initializeReadyFoundation(): Promise<void> {
   if (shouldSuppressDevEducation({ isDev: !app.isPackaged })) {
     suppressDevEducationForStore(store)
   }
-  // Install the proxy resolver before partitions materialize.
-  setBrowserNetworkProxySettingsResolver(() => nativeSettings.getSettings())
   installPreviewProtocolHandlers()
   registerDocPreviewGrantHandlers()
   // Session setup needs the extension support decision before loading profiles.

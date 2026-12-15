@@ -10,7 +10,7 @@ import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { antigravityGatewayAccountId } from '../../shared/cc-switch/cc-switch-subscriptions'
 import type { CcSwitchRoute, CcSwitchRouteBinding } from '../../shared/cc-switch/cc-switch-types'
 import { getAntigravityAccountService } from '../antigravity/native-account-host'
-import { protectedProxyEndpoint } from '../network/managed/network-desktop'
+import { captureProxyEndpoint, protectedProxyEndpoint } from '../network/managed/network-desktop'
 import {
   antigravityGatewayIdentity,
   buildCliProxyGatewayConfigYaml,
@@ -66,6 +66,10 @@ function checkGatewayHealth(port: number): Promise<boolean> {
 }
 
 function resolveUpstreamProxyUrl(): string | undefined {
+  const capture = captureProxyEndpoint('agy')
+  if (capture) {
+    return capture
+  }
   const managed = protectedProxyEndpoint('executor')
   if (managed) {
     return managed

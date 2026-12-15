@@ -572,3 +572,81 @@
 - **修复方案**：每次升级通过 `withExecutorDownload` 临时分配独立的受管执行器端口；代理转发收到隧道或 HTTP 响应数据时回调更新该次升级的活动时间；退出时销毁该次连接并关闭监听器，避免并发下载互相续命或泄漏端口。
 - **回归测试**：`network-protection.test.ts` 验证并发流量隔离以及成功、失败任务的端口回收；`agent-cli-update-timeout.test.ts` 验证静默进程仍会中止。
 - **重构注意事项**：其他进程的下载不能延长当前任务的等待时间；保留三分钟无活动超时和十分钟总上限。
+
+---
+
+## 九、网络面板与请求捕获（Network Monitor & Capture）
+
+### BUG-036：Tavro 网络面板漏报 Google / DeepSeek / Agent 与主进程出站请求
+
+- **状态**：已修复
+- **分类**：网络监控 / 捕获链路 / 代理透传与来源归属
+- **现象**：即使关闭严格代理或 Claude 专用代理，Tavro 主进程、Electron 窗口、CC Switch 模型桥接以及 Antigravity（`agy`）、DeepSeek Harness（`dsh`）、Claude、Codex 等受管 Agent 仍会真实访问 `aicode.googleapis.com`、`daily-cloudcode-pa.googleapis.com`、`play.googleapis.com`、`api.deepseek.com`、`api.anthropic.com`、`api.openai.com`、`open.bigmodel.cn` 等地址，但这些请求在右侧「网络」面板中完全没有记录。
+- **根因**：
+  1. 本地捕获监听器只在 `strictProxy` 或 Claude 代理模式启用时才启动；普通模式下 Electron 会话仍直接使用系统/应用代理，请求不经过 `NetworkService`。
+  2. Electron 会话的 `NetworkRequestObserver` 仅在严格保护或 Claude 代理启用时观察请求，普通模式下窗口 `net.fetch` 与主进程 HTTP 客户端请求被完全跳过。
+  3. 受管 Agent/CLI 子进程环境只在严格保护或 Claude 代理启用时注入本地代理地址；普通模式下 Antigravity、DeepSeek Harness、CC Switch Rust 桥接等进程链不会经过任何捕获端口。
+  4. 主进程直接调用的 Node `fetch`/`http`（GitHub、更新检查、模型列表、额度查询等）没有统一代理出口；CC Switch 原生桥接也仅按上游代理直连，不记录连接元数据。
+- **修复方案**：
+  - 将 `NetworkService` 改为常驻本地捕获代理，并为 `app`、`browser`、`claude`、`executor`、`agy`、`codex`、`deepseek`、`gemini`、`opencode`、`zhipu`、`openai` 等通道开放独立回环端口；普通模式按“应用设置代理 > 系统代理 > 环境变量 > 直连”解析上游，并沿用绕过规则与路由标签，记录真实上下行字节数，但绝不保存 URL、查询参数、请求头或正文。
+  - Electron 会话（默认、浏览器、更新器）在非严格模式下固定走对应捕获端口，绕过规则交给捕获代理统一判断；主进程通过 `http.setGlobalProxyFromEnv` 接管原始 `fetch`/`http` 请求。
+  - PTY 启动环境、`createProviderSpawnSpec` 受管 Provider 进程、结构化 Agent 启动环境、Claude/执行器/Go CLI 环境统一注入带通道归属的捕获代理变量；对通用父进程通过 `lsof`/`netstat` 与 `ps`/`tasklist` 做进程归属兜底识别。
+  - CC Switch 原生桥接在可表示为原生代理时固定指向对应提供商通道的捕获端口；不再重复记录 Electron `webRequest` 观察条目，避免代理层与观察层双记。
+  - 源标签中将 `app` 显示为 `Tavro (窗口)` / `Tavro (window)`，新增路径与通道映射、凭证脱敏和进程归属解析测试。
+- **回归测试**：
+  - `src/main/network/managed/network-capture.test.ts`（多通道直连/上游代理捕获、字节统计、阻断记录、请求秘密不入快照、Node 主进程全局 fetch 捕获）
+  - `src/main/network/managed/capture-route.test.ts`（绕过规则、上游优先级、凭证脱敏、Agent/提供商通道归属、CC Switch 桥接决策）
+  - `src/main/network/managed/capture-proxy-environment.test.ts`（子进程环境覆盖与别名清理）
+  - `src/main/network/managed/connection-process-owner.test.ts`（lsof/netstat/ps/tasklist 归属解析）
+  - `src/main/network/proxy-session-application.test.ts`（非严格会话走捕获端口、严格保护仍保持 `<-loopback>`）
+- **重构注意事项**：
+  - 后续迁移网络链路或调整 Electron 会话代理策略时，**普通模式也必须让窗口、主进程、CC Switch 桥接与受管 Agent 经过同一个常驻捕获出口**，不能只在严格代理开启时才记录。
+  - 捕获层只保存域名、端口、时间、字节数、路由与来源元数据；**严禁把完整 URL、查询参数、请求头、Cookie、Authorization 或正文写入连接表、IPC 或日志**，代理地址必须去除凭据后再展示。
+  - 每次新增 Agent 或 Provider 进程入口，都要确认其子进程环境被打上正确的捕获通道；未知子进程保留进程归属兜底，不要按域名猜测来源。
+
+### BUG-037：网络捕获代理缺少本地通道鉴权且 CC Switch 展示标签可篡改严格路由
+
+- **状态**：已修复
+- **分类**：网络监控 / 本地代理鉴权 / 路由策略与展示分离
+- **现象**：常驻捕获代理的本地端口没有认证，本机任意进程扫到端口即可当开放转发代理使用并触发上游代理凭据；同时 CC Switch 提供商仅因 `baseURL` 主机名命中其他厂商域名，就可能从 Claude 严格路由切到普通通道（或反之），导致 `claudeProxy`／managed 规则被绕过。另外系统 PAC／SOCKS 回退时 `webRequest` 观察器可能被提前关闭，私有 LAN 目标可能被误发到上游代理，进程归属探测在高并发时可能叠加派生系统进程，显式账号／启动代理环境也可能被捕获环境覆盖。
+- **根因**：
+  1. 捕获监听器只绑定回环地址，未校验 `Proxy-Authorization`；本地凭据没有生成、注册和透传机制。
+  2. `captureChannelForProvider` 先按主机名映射通道，通道的 `source` 同时决定严格路由策略，导致展示标签影响路由语义。
+  3. `captureSessionCovered` 基于静态策略可用性而非会话实际应用的代理规则判断是否关闭 `webRequest` 观察器。
+  4. 自环检查只覆盖 `loopbackHost`，捕获路由未把私有 LAN 纳入直连；`NO_PROXY` 仅含回环地址。
+  5. `resolveProcessOwners` 每次连接批次都直接启动 `lsof`/`netstat` 与 `ps`/`tasklist`，没有 in-flight 去重与冷却。
+  6. `applyCaptureProxyToLaunch` 与 `structuredAgentLaunchEnv` 无条件清空并覆盖启动／账号显式代理变量。
+- **修复方案**：
+  - 新增 `src/main/network/managed/capture-proxy-auth.ts` 与 `capture-endpoint-directory.ts`：每次启动为每个通道生成 32 字节随机密码和 Basic 头，监听器在 HTTP、CONNECT、WebSocket 升级前做常量时间校验，未授权返回 407 且不创建连接记录、不接触上游；Electron 会话通过现有凭据映射注册本地凭据，Claude 会话请求走代理登录 fetch，子进程、主进程全局 `fetch` 与 Rust 桥接通过带凭据的代理 URL 透传，快照与日志不保存本地 token。
+  - `capture-channels.ts` 将提供商通道拆分为按 `provider.app` 决定路由源的 `claude-*`／`agent-claude` 组合通道，`cc-switch-bridge-network.ts` 按 `claudeManaged` 选择路由通道，主机名只用于展示标签。
+  - 新增 `src/main/network/capture-session-coverage.ts`，仅在会话实际应用结果是本地捕获端口时关闭 `webRequest` 观察；会话回退系统／上游代理时保留观察器。
+  - `network-policy.ts` 增加 `unspecifiedHost`／`localListenerHost`，`capture-route.ts`、自环检查与 `ownsManagedEndpoint` 拒绝 `0.0.0.0`／`::`／回环自连，并让私有 LAN 与 `.local` 直连；新增 `CAPTURE_PROXY_NO_PROXY` 并用于捕获环境变量。
+  - `connection-process-owner.ts` 新增 `ProcessOwnerLookup`，按代理端口做并发单飞和 1.5 秒冷却缓存。
+  - 显式启动／账号代理环境在 `applyCaptureProxyToLaunch`、`structuredAgentLaunchEnv`、`withConfiguredProxyEnv` 中保留；`cc-switch-cliproxy-gateway.ts` 在捕获可用时将网关 `proxy-url` 指向 `agy` 捕获通道（配置写入仍为 0600，真实二进制代理认证未做端到端验证）。
+- **回归测试**：
+  - `src/main/network/managed/network-capture.test.ts`（407 未授权/跨通道拒绝且上游 0 接触、授权 CONNECT、本地 token 不出快照、私有 LAN 直连、0.0.0.0/:: 自环拒绝、双向策略路由、Node 主进程认证 fetch）
+  - `src/main/network/managed/capture-proxy-auth.test.ts`（每通道高熵凭据、轮换、常量时间校验、凭据 URL 编码）
+  - `src/main/network/managed/capture-route.test.ts`（私有 LAN 直连、提供商路由源与展示标签分离）
+  - `src/main/cc-switch/cc-switch-bridge-capture.test.ts`（Claude+第三方 baseURL、非 Claude+Anthropic 域名双向回归）
+  - `src/main/network/proxy-session-application.test.ts`（捕获/严格会话凭据注册、回退时观察器保留）
+  - `src/main/network/managed/connection-process-owner.test.ts`（并发单飞与冷却）
+  - `src/main/network/managed/capture-proxy-environment.test.ts`、`src/main/network/configured-proxy-child-env-capture.test.ts`（显式代理保留、捕获 NO_PROXY 与凭据环境）
+- **重构注意事项**：
+  - 任何新增本地捕获监听端口必须绑定随机每通道凭据并在转发前校验；**禁止出现无认证的回环开放代理**，也不得把本地 token 写入连接表、IPC 或日志。
+  - 提供商路由策略只能由 `provider.app` 与既有 managed/claudeProxy 决策决定，主机名只能影响展示标签；不允许用域名推断切换严格路由。
+  - 捕获代理回退到旧代理路径时，必须保留观察层，不能让窗口流量处于既不捕获也不观察的状态；本地 token 与上游代理凭据必须分离，未授权请求不得触发上游连接。
+
+### BUG-038：默认会话未预热时主进程直接调用 Electron `net.fetch`／`net.request` 收到本地 407
+
+- **状态**：已修复
+- **分类**：网络监控 / Electron 代理认证 / 主进程请求包装
+- **现象**：强制每通道 407 鉴权后，Electron 默认会话尚未被 `net.request` 认证预热时，任何直接 `net.fetch`（更新检查、发布说明、nudge、扩展商店、反馈等）连续收到本地捕获代理 407，且 `app.on('login')` 不会触发（`loginCalls=0`）。
+- **根因**：Electron 中 `net.fetch` 遇到代理 407 不会像 `net.request` 一样派发 `login` 事件；主进程多处直接调用裸 `net.fetch`／`net.request`，没有统一挂载会话级 `login` 回调来返回本地或配置代理凭据。
+- **修复方案**：
+  - 在 `src/main/host/electron-proxy-login-fetch.ts` 新增 `createProxyLoginRequest` 与 `fetchWithSessionProxyLogin`：统一解析显式或默认会话，为 `net.request` 挂接一次性 `login` 回调并按 `getElectronProxyCredentialsForChallenge` 提供凭据；HTTP 请求在会话有捕获/配置代理凭据时改走 `net.request` 包装（先等待代理策略就绪），无凭据时回退普通 `net.fetch`。
+  - 迁移全部主进程裸调用：`electron-manual-redirect-fetch.ts`、`electron-speech-services.ts`、`electron-http-client.ts`、updater 的 changelog／readiness／prerelease-feed／release-builds、nudge-campaign、webstore updater、feedback-request；保留 `electron-proxy-login-fetch.ts` 作为唯一直接访问 `net.fetch`／`net.request` 的模块。
+  - 新增 `src/main/host/electron-proxy-login-fetch.test.ts`：用真实本地 407 HTTP 服务配合模拟 Electron `net.request` 的 `login` 事件验证默认会话冷启动首次请求自动补凭据成功，覆盖手动跳转包装与直接 request 包装，同时静态扫描 `src` 确保无裸 `net.fetch`／`net.request` 调用并校验受影响文件均引用包装模块。
+- **回归测试**：`src/main/host/electron-proxy-login-fetch.test.ts`（3 项）；全量相关 Vitest 19 文件 72 项通过，Node 运行时 `network-capture.test.ts` 7 项通过。
+- **重构注意事项**：
+  - 主进程以后新增任何 Electron HTTP 请求必须使用 `fetchWithSessionProxyLogin` 或 `createProxyLoginRequest`，不得直接调用裸 `net.fetch`／`net.request`；静态回归测试会阻止遗漏。
+  - 本地捕获凭据属于每个会话的代理登录凭据，必须继续通过 `getElectronProxyCredentialsForChallenge` 提供，禁止把 token 直接拼进 Electron `proxyRules`、日志或面板。

@@ -1,0 +1,20 @@
+$ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts <network + launch + electron proxy-login tests> --maxWorkers=2
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-capture-muyu
+
+
+ Test Files  19 passed (19)
+      Tests  72 passed (72)
+   Start at  22:45:34
+   Duration  7.57s (tests 87%, transform 8%, import 4%, setup 1%)
+
+$ node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/network/managed/network-capture.test.ts --maxWorkers=1
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-capture-muyu
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  22:45:45
+   Duration  849ms (transform 63%, tests 17%, import 13%, setup 6%, worker 2%)
+

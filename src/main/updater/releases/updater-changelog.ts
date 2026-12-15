@@ -1,4 +1,4 @@
-import { net } from 'electron'
+import { fetchWithSessionProxyLogin } from '../../host/electron-proxy-login-fetch'
 import type { ChangelogData, ChangelogRelease } from '../../../shared/updater/update-status-types'
 import {
   MAIN_RELEASE_REPO,
@@ -24,13 +24,16 @@ export async function fetchReleaseNotesForVersion(
   }
   const tag = `v${normalized}`
   try {
-    const res = await net.fetch(`${GITHUB_RELEASES_API_BASE}/tags/${encodeURIComponent(tag)}`, {
-      headers: {
-        Accept: 'application/vnd.github+json',
-        'User-Agent': 'Tavro-Desktop-Updater'
-      },
-      signal: AbortSignal.timeout(6000)
-    })
+    const res = await fetchWithSessionProxyLogin(
+      `${GITHUB_RELEASES_API_BASE}/tags/${encodeURIComponent(tag)}`,
+      {
+        headers: {
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'Tavro-Desktop-Updater'
+        },
+        signal: AbortSignal.timeout(6000)
+      }
+    )
     if (!res.ok) {
       return null
     }
