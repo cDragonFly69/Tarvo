@@ -3,11 +3,13 @@ import { ChevronDown, ChevronRight, Folder, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../../shared/bot-types'
+import { WorkerIdentityLabel } from '@/components/worker-identity/WorkerIdentityLabel'
 import {
   drillIntoBotDispatch,
   useBotDispatches,
   type BotDispatchEntry
 } from './bot-dispatches-model'
+import { dispatchIdentity, useDispatchRouteIdentities } from './use-dispatch-route-identities'
 
 function DispatchStatusDot({ bucket }: { bucket: BotDispatchEntry['bucket'] }): React.JSX.Element {
   if (bucket === 'needs-you') {
@@ -38,16 +40,17 @@ export function BotInlineDispatchesBar({ bot }: { bot: Bot }): React.JSX.Element
   const t = useTranslate()
   const grouped = useBotDispatches(bot)
   const [expanded, setExpanded] = useState(false)
-
-  if (grouped.totalCount === 0) {
-    return null
-  }
-
   const ordered: BotDispatchEntry[] = [
     ...grouped.needsYou,
     ...grouped.running,
     ...grouped.completed
   ]
+  const routes = useDispatchRouteIdentities(ordered)
+
+  if (grouped.totalCount === 0) {
+    return null
+  }
+
   const lead = ordered[0]!
 
   return (
@@ -80,6 +83,10 @@ export function BotInlineDispatchesBar({ bot }: { bot: Bot }): React.JSX.Element
                 <span className="max-w-[120px] truncate">{lead.projectName}</span>
               </span>
             ) : null}
+            <WorkerIdentityLabel
+              {...dispatchIdentity(lead, routes)}
+              className="hidden max-w-[40%] min-w-0 shrink sm:inline-flex"
+            />
             {lead.summary && !expanded ? (
               <span className="hidden min-w-0 flex-1 truncate text-muted-foreground sm:inline">
                 · {lead.summary}
@@ -127,13 +134,19 @@ export function BotInlineDispatchesBar({ bot }: { bot: Bot }): React.JSX.Element
                 <DispatchStatusDot bucket={entry.bucket} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="truncate font-medium text-foreground">{entry.title}</span>
+                    <span className="min-w-0 truncate font-medium text-foreground">
+                      {entry.title}
+                    </span>
                     {entry.projectName ? (
                       <span className="inline-flex shrink-0 items-center gap-1 rounded bg-background/80 px-1.5 py-0.5 text-[10.5px] text-muted-foreground ring-1 ring-border/50">
                         <Folder className="size-2.5 shrink-0" aria-hidden="true" />
                         <span className="max-w-[110px] truncate">{entry.projectName}</span>
                       </span>
                     ) : null}
+                    <WorkerIdentityLabel
+                      {...dispatchIdentity(entry, routes)}
+                      className="max-w-[45%] min-w-0 shrink-0"
+                    />
                   </div>
                   {entry.summary ? (
                     <p

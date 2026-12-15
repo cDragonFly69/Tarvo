@@ -43,6 +43,7 @@ import {
   type TerminalPresenceReads
 } from './session-worker-terminal-presence'
 import type { AgentStatusIpcPayload } from '../../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
+import { workerSessionIdentity } from './session-worker-identity'
 
 export const ORCHESTRATION_SESSION_WORKERS_METHODS = [
   defineOrchestrationMethod({
@@ -217,22 +218,6 @@ export async function withStructuredLiveness(
   return worker
 }
 
-/** The agent the start asked for; a failed or restored start never published a provider. */
-function requestedAgent(db: OrchestrationDb, dispatchId: string): string | null {
-  const options = db.getWorkerDispatch(dispatchId)?.start_options
-  try {
-    const parsed: unknown = options ? JSON.parse(options) : null
-    return typeof parsed === 'object' &&
-      parsed !== null &&
-      'agent' in parsed &&
-      typeof parsed.agent === 'string'
-      ? parsed.agent
-      : null
-  } catch {
-    return null
-  }
-}
-
 function sessionWorker(
   db: OrchestrationDb,
   worker: OrchestrationFleetWorker,
@@ -243,6 +228,8 @@ function sessionWorker(
   const task = db.getTask(worker.taskId, worker.runId)
   const structured = resolveStructuredWorkerForDispatch(db, worker.dispatchId)
   const running = structured ? structuredWorkerSession(structured) : null
+  const record = running && 'record' in running ? running.record : null
+  const identity = workerSessionIdentity(db, worker.dispatchId, record)
   const provider = running?.kind === 'here' ? running.record.provider : structured?.agent
   const state = sessionWorkerState(worker, durable)
   const settledAt =
@@ -255,7 +242,10 @@ function sessionWorker(
     taskId: worker.taskId,
     runId: worker.runId,
     title: workerTaskTitle(task) ?? worker.taskId,
-    agent: worker.provider?.id ?? provider ?? requestedAgent(db, worker.dispatchId),
+    agent: worker.provider?.id ?? provider ?? identity.agent,
+    routeProviderId: identity.routeProviderId,
+    model: identity.model,
+    effort: identity.effort,
     state,
     activity: sessionWorkerActivity(worker, chatSessionId, chatStatusRows),
     ...sessionWorkerBackgroundWait(worker, state, chatSessionId, chatStatusRows),

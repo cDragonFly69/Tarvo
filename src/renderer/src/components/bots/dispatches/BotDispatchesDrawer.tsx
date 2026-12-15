@@ -20,9 +20,14 @@ import {
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { openBotHomeTab } from '@/lib/bot-catalog'
-import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
 import type { Bot } from '../../../../../shared/bot-types'
 import { openBotHomePanelFromSidebar } from '../BotRow'
+import { WorkerIdentityLabel } from '@/components/worker-identity/WorkerIdentityLabel'
+import {
+  dispatchIdentity,
+  useDispatchRouteIdentities,
+  type DispatchRouteIdentity
+} from './use-dispatch-route-identities'
 import {
   drillIntoBotDispatch,
   getBotDrawerKey,
@@ -83,12 +88,14 @@ function DrawerGroupSection({
   title,
   icon,
   entries,
-  bot
+  bot,
+  routes
 }: {
   title: string
   icon: React.ReactNode
   entries: readonly BotDispatchEntry[]
   bot: Bot
+  routes: ReadonlyMap<string, DispatchRouteIdentity>
 }): React.JSX.Element | null {
   if (entries.length === 0) {
     return null
@@ -114,14 +121,16 @@ function DrawerGroupSection({
               className="flex w-full flex-col gap-1 text-left"
             >
               <div className="flex items-center gap-1.5">
-                <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
+                <span
+                  className="min-w-0 flex-1 truncate text-xs font-medium text-foreground"
+                  title={entry.title}
+                >
                   {entry.title}
                 </span>
-                {entry.agentType ? (
-                  <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                    {formatAgentTypeLabel(entry.agentType)}
-                  </span>
-                ) : null}
+                <WorkerIdentityLabel
+                  {...dispatchIdentity(entry, routes)}
+                  className="max-w-[55%] shrink-0"
+                />
               </div>
               <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                 {entry.projectName ? (
@@ -171,6 +180,12 @@ export function BotDispatchesDrawer({ bot }: { bot: Bot }): React.JSX.Element | 
   const drawerKey = getBotDrawerKey(bot)
   const isOpen = useBotDispatchesDrawerOpen(drawerKey)
   const grouped = useBotDispatches(bot)
+  const ordered: BotDispatchEntry[] = [
+    ...grouped.needsYou,
+    ...grouped.running,
+    ...grouped.completed
+  ]
+  const routes = useDispatchRouteIdentities(ordered)
 
   if (!isOpen) {
     return null
@@ -222,6 +237,7 @@ export function BotDispatchesDrawer({ bot }: { bot: Bot }): React.JSX.Element | 
               icon={<AlertTriangle className="size-3 text-amber-500" aria-hidden="true" />}
               entries={grouped.needsYou}
               bot={bot}
+              routes={routes}
             />
             <DrawerGroupSection
               title={t('bots.dispatches.groupRunning', '运行中')}
@@ -233,12 +249,14 @@ export function BotDispatchesDrawer({ bot }: { bot: Bot }): React.JSX.Element | 
               }
               entries={grouped.running}
               bot={bot}
+              routes={routes}
             />
             <DrawerGroupSection
               title={t('bots.dispatches.groupCompleted', '已完成')}
               icon={<CheckCircle2 className="size-3 text-emerald-500" aria-hidden="true" />}
               entries={grouped.completed}
               bot={bot}
+              routes={routes}
             />
           </>
         )}

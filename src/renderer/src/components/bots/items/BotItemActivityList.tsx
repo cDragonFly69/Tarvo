@@ -44,6 +44,7 @@ import {
 import { NATIVE_CHAT_QUOTE_SOURCE_PROPS } from '../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
 import { partitionActivityEntriesWithNoiseFolding } from './bot-item-activity-noise'
 import { BotItemActivityNoiseGroup } from './BotItemActivityNoiseGroup'
+import { WorkerIdentityLabel } from '@/components/worker-identity/WorkerIdentityLabel'
 
 const ACTOR = 'font-medium text-foreground/80'
 // Where a linked event's refs go in its translated sentence.
@@ -199,10 +200,24 @@ function WorkerBody({
 }): React.JSX.Element {
   const t = useTranslate()
   const title = <b className={ACTOR}>{entry.link.title ?? entry.link.ref}</b>
+  const identityProps = {
+    agent: entry.link.agent,
+    routeProviderId: entry.link.routeProviderId,
+    model: entry.link.model,
+    effort: entry.link.effort,
+    startedAt: entry.link.startedAt ?? entry.at,
+    settledAt: entry.phase === 'finished' ? entry.link.settledAt : null,
+    live:
+      entry.phase === 'started' &&
+      (entry.link.state === 'working' || entry.link.state === 'unknown'),
+    workspaceId: entry.link.worktreeId ?? null,
+    task: entry.link.title ?? entry.link.ref
+  }
   if (entry.phase === 'started') {
     return (
       <>
         {t('bots.items.activity.workerStarted', 'Worker started:')} {title}
+        <WorkerIdentityLabel {...identityProps} className="ml-1.5 max-w-full align-middle" />
       </>
     )
   }
@@ -214,6 +229,7 @@ function WorkerBody({
         ? t('bots.items.activity.workerFailed', 'Worker stopped:')
         : t('bots.items.activity.workerFinished', 'Worker finished:')}{' '}
       {title}
+      <WorkerIdentityLabel {...identityProps} className="ml-1.5 max-w-full align-middle" />
       {reason ? ` - ${reason}` : null}
       {entry.link.report ? <span className="block">{entry.link.report.subject}</span> : null}
     </>

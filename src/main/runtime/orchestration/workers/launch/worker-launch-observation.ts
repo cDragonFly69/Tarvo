@@ -20,17 +20,33 @@ const launch = lazyZodSchema(() =>
   })
 )
 
+export type WorkerLaunchSelection = {
+  agent: string | null
+  model: string | null
+  effort: string | null
+}
+
+/** The display selection of a launch; effective wins field-by-field over the requested start. */
+export function workerLaunchSelection(value: unknown): WorkerLaunchSelection {
+  const parsed = launch.safeParse(value)
+  if (!parsed.success) {
+    return { agent: null, model: null, effort: null }
+  }
+  const { effective, requested } = parsed.data
+  return {
+    agent: effective?.agent || requested?.agent || null,
+    model: effective?.model || requested?.model || null,
+    effort: effective?.effort || requested?.effort || null
+  }
+}
+
 /** Display knowledge is independent of executable launch choices and independently salvageable. */
 export function workerLaunchAgent(value: unknown): string | null {
-  const parsed = launch.safeParse(value)
-  return parsed.success
-    ? parsed.data.effective?.agent || parsed.data.requested?.agent || null
-    : null
+  return workerLaunchSelection(value).agent
 }
 
 export function workerLaunchModel(value: unknown): string | null {
-  const parsed = launch.safeParse(value)
-  return parsed.success ? parsed.data.effective?.model || null : null
+  return workerLaunchSelection(value).model
 }
 
 function startOptions(json: string): Record<string, unknown> {

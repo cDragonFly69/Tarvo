@@ -313,6 +313,11 @@ export function botItemWorkerRow(
     dispatchId: link.latest ?? link.ref,
     ...(link.neverStarted ? { neverStarted: true as const } : {}),
     ...(link.host ? { hostId: link.host } : {}),
+    ...(link.agent ? { agent: link.agent } : {}),
+    ...(link.routeProviderId ? { routeProviderId: link.routeProviderId } : {}),
+    ...(link.model ? { model: link.model } : {}),
+    ...(link.effort ? { effort: link.effort } : {}),
+    ...(link.worktreeId ? { worktreeId: link.worktreeId } : {}),
     ...(link.report ? { summary: link.report.subject } : {})
   }
 }

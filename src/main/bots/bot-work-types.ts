@@ -11,6 +11,12 @@ export type BotWorkWorker = {
   taskId: string
   title: string
   agent: string | null
+  /** The CC Switch route provider id its session launched on; absent when none. */
+  routeProviderId?: string | null
+  /** The model from the launch or session record; absent when unknown. */
+  model?: string | null
+  /** The effort level from the launch or session record; absent when unknown. */
+  effort?: string | null
   state: OrchestrationSessionWorkerState
   /** Its Dispatch is open but its agent waits, on its coordinator or an answer. */
   idle?: boolean

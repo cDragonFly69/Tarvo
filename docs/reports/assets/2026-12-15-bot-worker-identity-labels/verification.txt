@@ -1,0 +1,17 @@
+2026-12-15 bot worker identity labels verification
+
+npm run tc:web   (with pnpm 12.18.0 toolchain)  exit 0
+npm run tc:node  (with pnpm 12.18.0 toolchain)  exit 0
+oxfmt --check changed files                     exit 0
+oxlint changed files                            exit 0 (0 warning / 0 error)
+vitest (8 files / 44 tests, --maxWorkers=2)     passed
+
+Test files:
+- src/shared/workers/worker-identity.test.ts
+- src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRow.identity.test.tsx
+- src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRow.test.tsx
+- src/renderer/src/components/bots/dispatches/bot-dispatches-interaction.test.tsx
+- src/main/runtime/orchestration/dock/worker-dock-read.test.ts
+- src/shared/bots/bot-item-link-page.test.ts
+- src/renderer/src/components/bots/items/BotItemActivityQuote.test.tsx
+- src/renderer/src/components/bots/items/BotItemCommentCard.test.tsx

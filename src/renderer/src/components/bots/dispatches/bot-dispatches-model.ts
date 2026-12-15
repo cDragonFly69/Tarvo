@@ -9,11 +9,11 @@ import { openBotItem } from '../items/bot-item-open'
 import { useBotItems } from '../items/use-bot-items'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotItem } from '../../../../../shared/bots/bot-items'
-import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import type { WorktreeStatus } from '../../../../../shared/worktree/row-display/worktree-status-rollup'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
+import { botDispatchSessionId, resolveBotDispatchProjectName } from './bot-dispatch-attribution'
 
 export type BotDispatchBucket = 'running' | 'needs-you' | 'completed'
 
@@ -29,6 +29,15 @@ export type BotDispatchEntry = {
   bucket: BotDispatchBucket
   summary: string | null
   updatedAt: number
+  /** The dispatched chat session, for route metadata resolution. Absent when no chat tab exists. */
+  sessionId?: string | null
+  /** Launch / status identity metadata; filled when the projection has it. */
+  model?: string | null
+  effort?: string | null
+  providerLabel?: string | null
+  routeProviderId?: string | null
+  startedAt?: number | null
+  settledAt?: number | null
 }
 
 export type GroupedBotDispatches = {
@@ -74,19 +83,6 @@ export function groupBotDispatches(entries: readonly BotDispatchEntry[]): Groupe
     activeCount: running.length,
     totalCount: sorted.length
   }
-}
-
-function resolveProjectName(
-  worktree: Pick<Worktree, 'repoId' | 'path'>,
-  repoById: ReadonlyMap<string, Repo>
-): string | null {
-  const repo = repoById.get(worktree.repoId)
-  if (repo?.displayName?.trim()) {
-    return repo.displayName.trim()
-  }
-  const sourcePath = repo?.path || worktree.path
-  const parts = sourcePath.split(/[\\/]/).filter(Boolean)
-  return parts.at(-1) ?? null
 }
 
 // Lightweight external store for the Bot Dispatches drawer open state and return-to-Bot navigation.
@@ -259,6 +255,7 @@ export function useBotDispatches(bot: Bot | null): GroupedBotDispatches {
   const workspaceIds = useMemo(() => effectiveWorktrees.map((w) => w.id), [effectiveWorktrees])
   const statusById = useBotWorkerWorkspaceStatuses(workspaceIds)
   const projection = useAppStore((s) => s.agentStatusByPaneKey.projection)
+  const tabsByWorktree = useAppStore((s) => s.unifiedTabsByWorktree)
   const itemsRead = useBotItems(bot)
   const botItems = itemsRead.read?.items ?? EMPTY_ITEMS
 
@@ -286,6 +283,8 @@ export function useBotDispatches(bot: Bot | null): GroupedBotDispatches {
             : '已完成')
       const updatedAt =
         leadRow?.entry.stateStartedAt || leadRow?.startedAt || worktree.lastActivityAt || 0
+      const sessionId = botDispatchSessionId(tabsByWorktree, worktree.id)
+      const startedAt = leadRow?.startedAt ?? leadRow?.entry.stateStartedAt ?? null
 
       return {
         id: `${worktree.hostId ?? 'local'}:${worktree.id}`,
@@ -293,16 +292,20 @@ export function useBotDispatches(bot: Bot | null): GroupedBotDispatches {
         botId: bot.id,
         itemUid: findItemUidForWorktree(worktree, botItems),
         title,
-        projectName: resolveProjectName(worktree, repoById),
+        projectName: resolveBotDispatchProjectName(worktree, repoById),
         agentType: leadRow?.agentType ?? null,
         status,
         bucket,
         summary,
-        updatedAt
+        updatedAt,
+        sessionId,
+        model: leadRow?.entry.model ?? null,
+        startedAt,
+        settledAt: bucket === 'completed' ? (leadRow?.entry.turnEndedAt ?? updatedAt) : null
       }
     })
     return groupBotDispatches(entries)
-  }, [bot, effectiveWorktrees, statusById, projection, repoById, botItems])
+  }, [bot, effectiveWorktrees, statusById, projection, tabsByWorktree, repoById, botItems])
 }
 
 export function openBotDispatchItemDetail(bot: Bot, itemUid: string | null): void {

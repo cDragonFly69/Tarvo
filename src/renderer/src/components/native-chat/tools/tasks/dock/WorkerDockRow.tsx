@@ -1,12 +1,12 @@
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { useTranslate } from '@/i18n/use-translate'
 import { workerDockKindLabel, workerDockStateLabel } from './worker-dock-labels'
 import { memo } from 'react'
 import { cn } from '@/lib/class-names'
 import { WorkerDockRowAction } from './WorkerDockRowAction'
 import { WorkerDockGlyph } from './WorkerDockGlyph'
 import { workerDockGlyph } from './worker-dock-card-order'
-import { useNowSnapshot } from '@/lib/window-activity/use-now'
-import { formatShortTimeAgo } from '@/lib/time-format/short-time-ago'
+import { WorkerIdentityLabel } from '@/components/worker-identity/WorkerIdentityLabel'
+import { useWorkerIdentityView } from '@/components/worker-identity/use-worker-identity'
 import type { WorkerDockEntry } from '../../../../../../../shared/orchestration/dock/worker-dock'
 
 export type WorkerDockRowView = WorkerDockEntry & {
@@ -22,17 +22,15 @@ export function workerDockRowTitle(row: WorkerDockRowView): string {
   return (row.state === 'needs-you' && row.question) || row.title || row.name
 }
 
-function Age({ at, visible }: { at: number | null; visible: boolean }) {
-  const locale = useIntlLocale()
-  const label = useNowSnapshot(
-    30_000,
-    (now) => (at === null ? '' : formatShortTimeAgo(at, now)),
-    visible && at !== null
-  )
-  return at === null ? null : (
-    <span className="tabular-nums" title={new Date(at).toLocaleString(locale)}>
-      {label}
-    </span>
+function workerDockRowRunning(row: WorkerDockRowView): boolean {
+  return (
+    row.state === 'starting' ||
+    row.state === 'running' ||
+    row.state === 'saving' ||
+    row.state === 'stopping' ||
+    row.state === 'waiting' ||
+    row.state === 'coordinator' ||
+    row.state === 'needs-you'
   )
 }
 
@@ -81,17 +79,38 @@ export const WorkerDockRow = memo(function WorkerDockRow({
     row.progressNote
       ? row.progressNote
       : ''
+  const live = row ? workerDockRowRunning(row) : false
+  const identity = useWorkerIdentityView({
+    agent: row?.agent,
+    routeProviderId: row?.routeProviderId,
+    model: row?.model,
+    effort: row?.effort,
+    startedAt: row?.startedAt,
+    settledAt: row?.changedAt,
+    live,
+    visible,
+    workspaceId: row?.worktreeId,
+    task: row ? title : undefined
+  })
   const label = [
     mixed && row ? workerDockKindLabel(t, row.kind) : '',
     title,
     state,
     progress,
+    identity.subtitle,
     remote
   ]
     .filter(Boolean)
     .join(' · ')
   const tooltip = row
-    ? [row.name, title === row.title ? '' : row.title, title, state, progress, remote]
+    ? [
+        row.name,
+        title === row.title ? '' : row.title,
+        identity.tooltip || title,
+        state,
+        progress,
+        remote
+      ]
         .filter(Boolean)
         .join(' · ')
     : undefined
@@ -122,12 +141,13 @@ export const WorkerDockRow = memo(function WorkerDockRow({
           {progress ? (
             <span className="truncate text-xs text-muted-foreground">{progress}</span>
           ) : null}
-          {row && (row.model || row.changedAt !== null) ? (
-            <span className="truncate text-xs text-muted-foreground">
-              {row.model}
-              {row.model && row.changedAt !== null ? ' · ' : null}
-              <Age at={row.changedAt} visible={visible} />
-            </span>
+          {row ? (
+            <WorkerIdentityLabel
+              agent={row.agent}
+              model={row.model}
+              view={identity}
+              className="text-xs"
+            />
           ) : null}
         </span>
       </button>
