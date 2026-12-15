@@ -1,6 +1,6 @@
 import type { ChildProcess } from 'node:child_process'
-import { existsSync } from 'node:fs'
 import { sendToWatcherChild } from '../child-lifecycle/parcel-watcher-child-messaging'
+import { watcherProcessEntryExists } from '../parcel-watcher-entry-path'
 import {
   createHostWatcherSubscription,
   type PendingWatcherUnsubscribe
@@ -111,7 +111,7 @@ export function subscribeThroughWatcherSupervisor({
   if (process.env.VITEST && useInProcessVitestFallback) {
     return subscribeWithInProcessWatcher(watchRoot, callback, opts, hooks)
   }
-  if (!existsSync(entryPath)) {
+  if (!watcherProcessEntryExists(entryPath)) {
     return Promise.reject(
       new WatcherProcessFailure(
         `Rust watcher binary is missing: ${entryPath}`,

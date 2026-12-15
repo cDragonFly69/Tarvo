@@ -82,10 +82,13 @@ type RawWatcherClient = {
   waitExit(timeoutMs?: number): Promise<{ code: number | null; signal: NodeJS.Signals | null }>
 }
 
-function createRawWatcherClient(executable = rustBinary): RawWatcherClient {
+function createRawWatcherClient(
+  executable = rustBinary,
+  launch?: { program: string; args: readonly string[] }
+): RawWatcherClient {
   const child = spawnProcess({
-    program: executable,
-    args: ['workspace-file-watch'],
+    program: launch?.program ?? executable,
+    args: launch?.args ?? ['workspace-file-watch'],
     stdio: ['pipe', 'pipe', 'pipe']
   })
   const messages: WatcherToHostMessage[] = []
@@ -438,4 +441,60 @@ describe.runIf(hasRustBinary)('tavro-rust workspace-file-watch real binary E2E',
     expect(failure).toMatchObject({ code: 'entry_missing' })
     supervisor.dispose()
   })
+
+  it('rejects directory and non-executable watcher entry paths with entry_missing', async () => {
+    const root = tempRoot()
+    const directoryEntry = join(root, 'not-a-binary')
+    mkdirSync(directoryEntry)
+    const nonExecutableEntry = join(root, 'non-executable-tavro-rust')
+    writeFileSync(nonExecutableEntry, '#!/bin/sh\nexit 0\n', { mode: 0o644 })
+    for (const entryPath of [directoryEntry, nonExecutableEntry]) {
+      const supervisor = trackSupervisor(new WatcherProcessSupervisor({ entryPath }))
+      let failure: unknown
+      try {
+        await supervisor.subscribe(root, () => undefined, {}, {})
+      } catch (error) {
+        failure = error
+      }
+      expect(failure).toBeInstanceOf(WatcherProcessFailure)
+      expect(failure).toMatchObject({ code: 'entry_missing' })
+      supervisor.dispose()
+    }
+  })
+
+  it.skipIf(process.platform === 'win32')(
+    'reports an explicit subscribe failure when the FD budget cannot be satisfied',
+    async () => {
+      const root = tempRoot()
+      const client = trackClient(
+        createRawWatcherClient(rustBinary, {
+          program: '/bin/sh',
+          args: ['-c', 'ulimit -n 16; exec "$0" workspace-file-watch', rustBinary]
+        })
+      )
+      client.send({ op: 'subscribe', id: 1, dir: root, opts: {}, delivery: {} })
+      const failed = await client.waitFor(
+        (message) => message.op === 'subscribe-failed' && message.id === 1,
+        'fd budget subscribe failure'
+      )
+      if (failed.op !== 'subscribe-failed') {
+        throw new Error(`expected subscribe-failed, got ${failed.op}`)
+      }
+      expect(failed.message).toContain('budget')
+      const pid = client.child.pid
+      client.closeStdin()
+      const exit = await client.waitExit()
+      expect(exit).toEqual({ code: 0, signal: null })
+      if (pid) {
+        await waitFor(() => {
+          try {
+            process.kill(pid, 0)
+            return false
+          } catch {
+            return true
+          }
+        }, 'watcher process exit')
+      }
+    }
+  )
 })
