@@ -20,6 +20,7 @@ export type ManagedConnection = {
 }
 
 export type NetworkForwarding = {
+  onDownload?: () => void
   begin: (
     source: NetworkSource,
     host: string,
@@ -93,6 +94,7 @@ export async function tunnelManagedConnection(
     })
     upstream.on('data', (chunk) => {
       entry.bytesReceived += chunk.length
+      owner.onDownload?.()
     })
     client.pipe(upstream)
     upstream.pipe(client)
@@ -182,6 +184,9 @@ export async function forwardManagedHttp(
         Object.entries(answer.headers).filter(([name]) => !HOP_HEADERS.has(name))
       )
       response.writeHead(answer.statusCode ?? 502, reply)
+      if (owner.onDownload) {
+        answer.on('data', owner.onDownload)
+      }
       answer.on('error', (error) => {
         finish(error)
         response.destroy()

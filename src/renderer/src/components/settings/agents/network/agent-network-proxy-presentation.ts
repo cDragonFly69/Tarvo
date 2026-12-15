@@ -1,5 +1,6 @@
 import {
   PROXY_URL_FAILURE_COPY,
+  normalizeProxyUrl,
   type ProxyProbeResult,
   type ProxyUrlFailureCode
 } from '../../../../../../shared/network/network-proxy'
@@ -7,25 +8,37 @@ import type { Translate } from '@/i18n/use-translate'
 
 const LAST_MANUAL_PROXY_STORAGE_KEY = 'tavro:last-manual-proxy-url'
 
-export type ProxyProbeApi = (input?: { candidateUrl?: string }) => Promise<ProxyProbeResult>
+export function uncredentialedProxyUrl(value: string): string {
+  const parsed = normalizeProxyUrl(value)
+  return parsed.ok && !parsed.value.includes('@') ? parsed.value : ''
+}
 
 export function readRememberedManualProxyUrl(): string {
   try {
-    return window.localStorage.getItem(LAST_MANUAL_PROXY_STORAGE_KEY)?.trim() ?? ''
+    const saved = window.localStorage.getItem(LAST_MANUAL_PROXY_STORAGE_KEY)
+    if (!saved) {
+      return ''
+    }
+    const url = uncredentialedProxyUrl(saved)
+    if (!url) {
+      window.localStorage.removeItem(LAST_MANUAL_PROXY_STORAGE_KEY)
+    }
+    return url
   } catch {
     return ''
   }
 }
 
 export function rememberManualProxyUrl(value: string): void {
-  const trimmed = value.trim()
-  if (!trimmed) {
-    return
-  }
+  const url = uncredentialedProxyUrl(value)
   try {
-    window.localStorage.setItem(LAST_MANUAL_PROXY_STORAGE_KEY, trimmed)
+    if (url) {
+      window.localStorage.setItem(LAST_MANUAL_PROXY_STORAGE_KEY, url)
+    } else {
+      window.localStorage.removeItem(LAST_MANUAL_PROXY_STORAGE_KEY)
+    }
   } catch {
-    // Ignore storage quota or private-mode failures.
+    // Remembering the last address is optional when storage is unavailable.
   }
 }
 
@@ -46,51 +59,34 @@ export function proxyErrorText(code: ProxyUrlFailureCode, t: Translate): string 
 }
 
 export function describeProbeRoute(probe: ProxyProbeResult, t: Translate): string {
+  if (probe.reachable === false && probe.endpoint) {
+    return t(
+      'settings.agentProxy.routeUnreachable',
+      '{{address}} did not respond. Check the host, port, and proxy server.',
+      { address: probe.endpoint }
+    )
+  }
   if (probe.source === 'manual' && probe.endpoint) {
-    if (probe.reachable === false) {
-      return t(
-        'settings.agentProxy.routeUnreachable',
-        '{{address}} did not respond. Check the host, port, and proxy server.',
-        { address: probe.endpoint }
-      )
-    }
-    return t('settings.agentProxy.routeManual', 'Using manual proxy: {{address}}', {
+    return t('settings.agentProxy.routeManual', 'Manual proxy {{address}}', {
       address: probe.endpoint
     })
   }
   if (probe.source === 'system' && probe.endpoint) {
-    return t('settings.agentProxy.routeSystem', 'Using system proxy: {{address}}', {
+    return t('settings.agentProxy.routeSystem', 'System proxy {{address}}', {
       address: probe.endpoint
     })
   }
   if (probe.source === 'env' && probe.endpoint) {
-    return t('settings.agentProxy.routeEnv', 'Using environment proxy: {{address}}', {
+    return t('settings.agentProxy.routeEnv', 'Environment proxy {{address}}', {
       address: probe.endpoint
     })
   }
   if (probe.source === 'local' && probe.endpoint) {
-    return t('settings.agentProxy.routeLocal', 'Using local proxy app: {{address}}', {
+    return t('settings.agentProxy.routeLocal', 'Local port detected at {{address}} (not applied)', {
       address: probe.endpoint
     })
   }
-  return t('settings.agentProxy.routeDirect', 'Direct connection (no proxy detected)')
-}
-
-export async function runProxyProbeRequest(
-  probeApi: ProxyProbeApi,
-  input?: { candidateUrl?: string }
-): Promise<ProxyProbeResult | null> {
-  try {
-    return await probeApi(input)
-  } catch {
-    return input?.candidateUrl
-      ? {
-          source: 'manual',
-          endpoint: input.candidateUrl,
-          reachable: false,
-          latencyMs: null,
-          detectedCandidate: null
-        }
-      : null
-  }
+  return probe.source === 'none'
+    ? t('settings.agentProxy.routeDirect', 'No proxy detected')
+    : t('settings.agentProxy.checkFailed', 'Could not check the proxy. Try again.')
 }

@@ -14,6 +14,14 @@
 
 追溯 [R97](../requirements.md#r97-quota-continuation-performance-20261204)。增量折叠用不可变树替代历史操作链，空闲扫描按会话防重。三轮固定两条消息改写 2,000 次，回收后堆增量中位数由 63.39 降至 0.18 MiB。阻塞一路时到期扫描后六个测试子进程保留两个，忙碌任务未中断。[报告](../reports/2026-12-15-runtime-memory-footprint.md)和[原始数据](../reports/assets/2026-12-15-runtime-memory-footprint/measurements.json)区分已安装应用采样和组件实验。
 
+<a id="proxy-and-server-connection-20261215"></a>
+
+## 2026-12-15 代理及远程服务器连接完成记录
+
+追溯 [R97 网络设置与观测](../requirements.md#r97-network-observation-brand-20261130)及[后台更新](../requirements.md#r97-background-update-waits-for-work-20261130)。本轮统一代理与 SSH 设置校验、补齐子进程代理、修复配对地址与协议判断，区分保存失败和列表刷新失败。
+
+已验证局域网密码登录、加密配对和重配、限制直连后的 GitHub 访问、隔离目录内 CLI 升级及代理下载校验。远端缺少可写主目录，真实发布源缺少 macOS 清单，未部署远端组件或安装更新。见[验证报告](../reports/2026-12-15-proxy-and-server-connection-hardening.md)。
+
 <a id="github-cli-rust-sign-in-20261211"></a>
 
 ## 2026-12-11 GitHub CLI 登录入口（Rust）

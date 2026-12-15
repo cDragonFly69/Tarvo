@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { setNetworkProxySettingsSource } from '../browser/network/execution-routes/browser-network-proxy-settings-source'
 import { withConfiguredProxyEnv } from './configured-proxy-child-env'
+import {
+  nonInteractiveGitEnv,
+  offlineGitEnv
+} from '../git/command-runner/git-environment/git-process-env'
 
 const SETTINGS_PROXY = 'http://proxy.example:3128'
 
@@ -15,6 +19,22 @@ describe('withConfiguredProxyEnv', () => {
       httpProxyBypassRules: 'localhost;10.0.0.0/8'
     }))
   }
+
+  it('applies explicit settings to online Git without changing its parent or offline reads', () => {
+    configureSettingsProxy()
+    const parent = { HTTPS_PROXY: 'http://inherited:1234', no_proxy: '*' }
+    expect(nonInteractiveGitEnv(parent)).toMatchObject({
+      HTTPS_PROXY: SETTINGS_PROXY,
+      https_proxy: SETTINGS_PROXY,
+      no_proxy: 'localhost,10.0.0.0/8',
+      NO_PROXY: 'localhost,10.0.0.0/8'
+    })
+    expect(nonInteractiveGitEnv(offlineGitEnv(parent))).toMatchObject({
+      HTTPS_PROXY: 'http://inherited:1234',
+      no_proxy: '*'
+    })
+    expect(parent.no_proxy).toBe('*')
+  })
 
   it('keeps an inherited HTTPS_PROXY and does not add the Settings proxy', () => {
     configureSettingsProxy()

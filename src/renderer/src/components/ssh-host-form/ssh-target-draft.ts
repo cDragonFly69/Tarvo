@@ -95,7 +95,7 @@ export function parseSshHostInput(rawInput: string): ParsedSshHostInput | null {
   const username = atIndex > 0 ? input.slice(0, atIndex).trim() : undefined
   const hostPort = atIndex > 0 ? input.slice(atIndex + 1).trim() : input
   const parsed = parseHostAndOptionalPort(hostPort)
-  if (!parsed.host) {
+  if (!parsed.host || /[\s@/[\]]/.test(parsed.host)) {
     return null
   }
 
@@ -130,10 +130,10 @@ export function getSshTargetDraftConnectionFields(draft: EditingTarget): {
   port: number
 } {
   const parsed = parseSshHostInput(draft.host)
-  const host = parsed?.host ?? draft.host.trim()
+  const host = parsed?.host ?? ''
   const configHost = draft.configHost.trim() || host
   const username = draft.username.trim() || parsed?.username || ''
-  const parsedPort = Number.parseInt(draft.port, 10)
+  const parsedPort = parsePort(draft.port.trim()) ?? Number.NaN
   const port =
     parsed?.invalidPort === true
       ? Number.NaN
@@ -186,7 +186,7 @@ function parseSshUrl(input: string): ParsedSshHostInput | null {
     // URL retains IPv6 brackets; ssh2 and DNS need bare addresses.
     const host = url.hostname.replace(/^\[|\]$/g, '')
     const port = url.port ? parsePort(url.port) : undefined
-    if (url.port && port === undefined) {
+    if ((url.port && port === undefined) || /^ssh:\/\/[^/?#]*:(?:[/?#]|$)/i.test(input)) {
       return {
         host,
         username: decodeSshUrlUsername(url.username),
@@ -249,7 +249,7 @@ function parseHostAndOptionalPort(input: string): {
         const port = parsePort(suffix.slice(1))
         return port === undefined ? { host, invalidPort: true } : { host, port }
       }
-      return { host }
+      return suffix ? { host: '' } : { host }
     }
   }
 
@@ -257,9 +257,7 @@ function parseHostAndOptionalPort(input: string): {
   if (firstColon !== -1 && firstColon === input.lastIndexOf(':')) {
     const host = input.slice(0, firstColon)
     const port = parsePort(input.slice(firstColon + 1))
-    if (host) {
-      return port === undefined ? { host, invalidPort: true } : { host, port }
-    }
+    return port === undefined ? { host, invalidPort: true } : { host, port }
   }
 
   return { host: input }

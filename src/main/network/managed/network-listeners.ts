@@ -1,6 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import type { Duplex } from 'node:stream'
 import type { NetworkSource } from '../../../shared/network/managed-network'
+import { loopbackHost } from './network-policy'
 import {
   forwardManagedHttp,
   tunnelManagedConnection,
@@ -17,45 +18,94 @@ export const MANAGED_NETWORK_SOURCES = [
 
 export type ManagedNetworkSource = (typeof MANAGED_NETWORK_SOURCES)[number]
 
-export async function openManagedProxyListeners(input: {
+export type ManagedListenerKey = ManagedNetworkSource | symbol
+
+export type ListenerOptions = {
   forwarding: NetworkForwarding
   trackSocket: (socket: Duplex) => void
   isClosed: () => boolean
-  listeners: Map<ManagedNetworkSource, Server>
-  endpoints: Map<ManagedNetworkSource, string>
-}): Promise<void> {
+  listeners: Map<ManagedListenerKey, Server>
+  endpoints: Map<ManagedListenerKey, string>
+}
+
+export async function openManagedProxyListeners(input: ListenerOptions): Promise<void> {
   for (const source of MANAGED_NETWORK_SOURCES) {
-    const server = createServer((request, response) => {
-      void forwardManagedHttp(input.forwarding, source, request, response)
-    })
-    server.maxConnections = 512
-    server.requestTimeout = 30_000
-    server.headersTimeout = 15_000
-    server.on('connect', (request, socket, head) => {
-      void tunnelManagedConnection(input.forwarding, source, request, socket, head)
-    })
-    server.on('upgrade', (request, socket, head) => {
-      void upgradeManagedWebSocket(input.forwarding, source, request, socket, head)
-    })
-    server.on('clientError', (_error, socket) => socket.destroy())
-    server.on('connection', (socket) => input.trackSocket(socket))
-    input.listeners.set(source, server)
-    await new Promise<void>((resolve, reject) => {
-      server.once('error', reject)
-      server.listen(0, '127.0.0.1', () => {
-        server.off('error', reject)
-        resolve()
-      })
-    })
-    const address = server.address()
-    if (input.isClosed() || !address || typeof address === 'string') {
-      throw new Error('The managed network proxy could not open a local port.')
-    }
-    input.endpoints.set(source, `http://127.0.0.1:${address.port}`)
+    await openManagedProxyListener(input, source)
   }
 }
 
-import { loopbackHost } from './network-policy'
+async function openManagedProxyListener(
+  input: ListenerOptions,
+  source: ManagedNetworkSource,
+  key: ManagedListenerKey = source
+): Promise<string> {
+  const server = createServer((request, response) => {
+    void forwardManagedHttp(input.forwarding, source, request, response)
+  })
+  server.maxConnections = 512
+  server.requestTimeout = 30_000
+  server.headersTimeout = 15_000
+  server.on('connect', (request, socket, head) => {
+    void tunnelManagedConnection(input.forwarding, source, request, socket, head)
+  })
+  server.on('upgrade', (request, socket, head) => {
+    void upgradeManagedWebSocket(input.forwarding, source, request, socket, head)
+  })
+  server.on('clientError', (_error, socket) => socket.destroy())
+  server.on('connection', (socket) => input.trackSocket(socket))
+  input.listeners.set(key, server)
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject)
+    server.listen(0, '127.0.0.1', () => {
+      server.off('error', reject)
+      resolve()
+    })
+  })
+  const address = server.address()
+  if (input.isClosed() || !address || typeof address === 'string') {
+    await closeManagedProxyServers([server])
+    throw new Error('The managed network proxy could not open a local port.')
+  }
+  const endpoint = `http://127.0.0.1:${address.port}`
+  input.endpoints.set(key, endpoint)
+  return endpoint
+}
+
+/** Isolate each updater's activity from concurrent downloads on the shared executor route. */
+export async function withExecutorDownload<T>(
+  input: ListenerOptions,
+  onDownload: () => void,
+  run: (endpoint: string) => Promise<T>
+): Promise<T> {
+  const key = Symbol('executor-download')
+  const clients = new Set<Duplex>()
+  try {
+    const endpoint = await openManagedProxyListener(
+      {
+        ...input,
+        forwarding: { ...input.forwarding, onDownload },
+        trackSocket: (socket) => {
+          input.trackSocket(socket)
+          clients.add(socket)
+          socket.once('close', () => clients.delete(socket))
+        }
+      },
+      'executor',
+      key
+    )
+    return await run(endpoint)
+  } finally {
+    const server = input.listeners.get(key)
+    input.listeners.delete(key)
+    input.endpoints.delete(key)
+    for (const client of clients) {
+      client.destroy()
+    }
+    if (server) {
+      await closeManagedProxyServers([server])
+    }
+  }
+}
 
 export function ownsManagedEndpoint(endpoints: Iterable<string>, value: string): boolean {
   try {

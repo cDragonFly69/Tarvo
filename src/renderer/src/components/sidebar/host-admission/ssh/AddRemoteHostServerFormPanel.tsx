@@ -11,6 +11,7 @@ export function AddRemoteHostServerFormPanel({
   allowLoopback,
   disabled,
   canSubmit,
+  error,
   onNameChange,
   onPairingCodeChange,
   onAllowLoopbackChange,
@@ -23,6 +24,7 @@ export function AddRemoteHostServerFormPanel({
   allowLoopback: boolean
   disabled: boolean
   canSubmit: boolean
+  error: string | null
   onNameChange: (value: string) => void
   onPairingCodeChange: (value: string) => void
   onAllowLoopbackChange: (value: boolean) => void
@@ -63,15 +65,20 @@ export function AddRemoteHostServerFormPanel({
         )}
       </p>
 
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
       <DialogFooter className="sm:justify-between">
         <span />
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" onClick={onCancel} disabled={disabled}>
+          <Button type="button" variant="ghost" onClick={onCancel} disabled={disabled}>
             {t('auto.components.sidebar.AddRemoteHostDialog.cancel', 'Cancel')}
           </Button>
           <Button type="button" onClick={onSubmit} disabled={disabled || !canSubmit}>
             {disabled
-              ? t('auto.components.sidebar.AddRemoteHostDialog.saving', 'Saving...')
+              ? t('auto.components.sidebar.AddRemoteHostDialog.verifying', 'Verifying connection…')
               : t('auto.components.sidebar.AddRemoteHostDialog.save', 'Save')}
           </Button>
         </div>

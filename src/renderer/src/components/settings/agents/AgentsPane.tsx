@@ -117,9 +117,7 @@ export function AgentsPane({
           <AgentAwakeSetting settings={settings} updateSettings={updateSettings} />
         ) : null}
       </SettingsGroup>
-      {!isPairedWebClientWindow() ? (
-        <AgentNetworkProxySection settings={settings} updateSettings={updateSettings} />
-      ) : null}
+      {!isPairedWebClientWindow() ? <AgentNetworkProxySection settings={settings} /> : null}
       <AgentCacheTimerSection settings={settings} updateSettings={updateSettings} />
     </div>
   )

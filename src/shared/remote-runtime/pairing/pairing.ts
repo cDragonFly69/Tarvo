@@ -39,7 +39,12 @@ function extractPairingCodeFromUrl(url: string): string | null {
     return null
   }
   // Exact pairing host prevents prefix matches such as orca://pairing from carrying runtime credentials.
-  if (!isProductProtocolUrl(parsed.toString()) || parsed.hostname !== 'pair') {
+  if (
+    !isProductProtocolUrl(parsed.toString()) ||
+    parsed.host !== 'pair' ||
+    parsed.username ||
+    parsed.password
+  ) {
     return null
   }
   if (parsed.pathname !== '' && parsed.pathname !== '/') {

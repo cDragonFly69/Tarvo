@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "runtime": "v24.24.0",
+  "fixtures": "loopback only; no external services",
+  "protocols": ["HTTP", "CONNECT", "WebSocket upgrade"],
+  "isolatedRoutes": 4,
+  "claudeSeparateUpstream": true,
+  "executorEnvironmentSealed": true,
+  "equivalentIPBlocks": true,
+  "routeChangeClosesActiveTunnel": true,
+  "failureReturns502WithoutDnsOrDirectRetry": true,
+  "dnsLookups": 0,
+  "localRequests": 1,
+  "snapshotMetadataOnly": true,
+  "entryCount": 13,
+  "chromiumStartupSwitchesConfigured": {
+    "disable-quic": true,
+    "host-resolver-rules": "MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE [::1], EXCLUDE localhost, EXCLUDE *.localhost"
+  },
+  "actualChromiumValidation": false
+}

@@ -2,6 +2,11 @@
 
 import { runProcess, spawnProcess } from '@tavro/process-host'
 import {
+  getManagedNetwork,
+  isManagedNetworkProtectionActive
+} from '../network/managed/network-desktop'
+import { managedProxyEnvironment } from '../network/managed/proxy-environment'
+import {
   extractProgressPercent,
   type AgentCliUpdateProgressStage
 } from './agent-cli-update-progress'
@@ -19,13 +24,32 @@ export type UpdaterRun = Awaited<ReturnType<typeof runProcess>> & {
   stoppedBecause: string | null
 }
 
-export async function runAgentCliUpdater(spec: {
+type UpdaterSpec = {
   program: string
   args: readonly string[]
   cwd: string
   env: Record<string, string>
   onProgress?: (percent: number, stage?: AgentCliUpdateProgressStage) => void
-}): Promise<UpdaterRun> {
+}
+
+export async function runAgentCliUpdater(spec: UpdaterSpec): Promise<UpdaterRun> {
+  if (!isManagedNetworkProtectionActive()) {
+    return runUpdater(spec)
+  }
+  let lastDownloadAt = -Infinity
+  return getManagedNetwork().withExecutorDownload(
+    () => {
+      lastDownloadAt = performance.now()
+    },
+    (endpoint) =>
+      runUpdater(
+        { ...spec, env: managedProxyEnvironment(spec.env, endpoint) },
+        () => lastDownloadAt
+      )
+  )
+}
+
+async function runUpdater(spec: UpdaterSpec, lastDownloadAt?: () => number): Promise<UpdaterRun> {
   const stop = new AbortController()
   let stoppedBecause: string | null = null
   let idle: ReturnType<typeof setTimeout> | undefined
@@ -35,12 +59,19 @@ export async function runAgentCliUpdater(spec: {
     stoppedBecause ??= reason
     stop.abort()
   }
+  const checkIdle = (): void => {
+    const downloadAge = lastDownloadAt ? performance.now() - lastDownloadAt() : Infinity
+    if (downloadAge < UPDATER_IDLE_MS) {
+      idle = setTimeout(checkIdle, UPDATER_IDLE_MS - downloadAge)
+      return
+    }
+    stopFor(
+      `Stopped after ${UPDATER_IDLE_MS / 60_000} minutes without any output or download progress.`
+    )
+  }
   const quiet = (): void => {
     clearTimeout(idle)
-    idle = setTimeout(
-      () => stopFor(`Stopped after ${UPDATER_IDLE_MS / 60_000} minutes without any output.`),
-      UPDATER_IDLE_MS
-    )
+    idle = setTimeout(checkIdle, UPDATER_IDLE_MS)
   }
   const handleChunk = (chunk: Buffer | string): void => {
     quiet()

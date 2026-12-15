@@ -104,12 +104,7 @@ fn get_embedded_ipv4(hostname: &str) -> Option<String> {
     let mut parts = rest.split(':');
     let p1 = parts.next()?;
     let p2 = parts.next()?;
-    if parts.next().is_some()
-        || p1.is_empty()
-        || p1.len() > 4
-        || p2.is_empty()
-        || p2.len() > 4
-    {
+    if parts.next().is_some() || p1.is_empty() || p1.len() > 4 || p2.is_empty() || p2.len() > 4 {
         return None;
     }
     let high = u16::from_str_radix(p1, 16).ok()?;
@@ -350,7 +345,8 @@ pub fn validate_pairing_offer(offer: &Value, now_ms: u64) -> Result<Value, Strin
             .and_then(|v| v.as_u64())
             .ok_or_else(|| "Invalid inviteExpiresAt".to_string())?;
         if invite_expires_at <= now_ms
-            || invite_expires_at > now_ms.saturating_add(MAX_INVITE_TTL_MS + INVITE_EXPIRY_CLOCK_SKEW_MS)
+            || invite_expires_at
+                > now_ms.saturating_add(MAX_INVITE_TTL_MS + INVITE_EXPIRY_CLOCK_SKEW_MS)
         {
             return Err("Expected a future invite expiry no more than 10 minutes away".to_string());
         }
@@ -374,39 +370,22 @@ pub fn encode_pairing_offer(offer: &Value, now_ms: u64) -> Result<String, String
     Ok(format!("tavro://pair?code={b64}"))
 }
 
-fn extract_pairing_code_from_url(url: &str) -> Option<String> {
-    let lower = url.to_ascii_lowercase();
-    let rest = if lower.starts_with("tavro://") {
-        &url["tavro://".len()..]
-    } else {
-        return None;
-    };
-    let (authority_and_path, fragment) = match rest.split_once('#') {
-        Some((before, frag)) => (before, Some(frag)),
-        None => (rest, None),
-    };
-    let (authority_path, query) = match authority_and_path.split_once('?') {
-        Some((ap, q)) => (ap, Some(q)),
-        None => (authority_and_path, None),
-    };
-    let (host, path) = match authority_path.split_once('/') {
-        Some((h, p)) => (h, p),
-        None => (authority_path, ""),
-    };
-    if host != "pair" || (!path.is_empty() && path != "/") {
+fn extract_pairing_code_from_url(input: &str) -> Option<String> {
+    let url = url::Url::parse(input).ok()?;
+    if url.scheme() != "tavro"
+        || url.host_str() != Some("pair")
+        || !matches!(url.path(), "" | "/")
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.port().is_some()
+    {
         return None;
     }
-    if let Some(q) = query {
-        for pair in q.split('&') {
-            if let Some((k, v)) = pair.split_once('=')
-                && k == "code"
-                && !v.is_empty()
-            {
-                return Some(v.to_string());
-            }
-        }
-    }
-    fragment.filter(|f| !f.is_empty()).map(str::to_string)
+    url.query_pairs()
+        .find(|(key, _)| key == "code")
+        .map(|(_, value)| value.into_owned())
+        .filter(|code| !code.is_empty())
+        .or_else(|| url.fragment().filter(|s| !s.is_empty()).map(str::to_owned))
 }
 
 pub fn parse_pairing_code(input: &str, now_ms: u64) -> Option<Value> {
@@ -445,45 +424,16 @@ pub enum ParseHostAccessLinkResult {
 }
 
 fn parse_ws_endpoint(endpoint: &str) -> Result<(String, String, Option<u16>), &'static str> {
-    if endpoint.contains('#') {
+    let url = url::Url::parse(endpoint).map_err(|_| "invalid")?;
+    if !matches!(url.scheme(), "ws" | "wss") || url.fragment().is_some() {
         return Err("unsupported");
     }
-    let lower = endpoint.to_ascii_lowercase();
-    let rest = if lower.starts_with("ws://") {
-        &endpoint["ws://".len()..]
-    } else if lower.starts_with("wss://") {
-        &endpoint["wss://".len()..]
-    } else if endpoint.contains("://") {
-        return Err("unsupported");
-    } else {
-        return Err("invalid");
-    };
-    let authority = rest.split(['/', '?']).next().unwrap_or("");
-    if authority.is_empty() || authority.contains('@') {
+    if !url.username().is_empty() || url.password().is_some() {
         return Err("invalid");
     }
-    let (hostname, port_opt) = if authority.starts_with('[') {
-        let end = authority.find(']').ok_or("invalid")?;
-        let host = &authority[..=end];
-        let after = &authority[end + 1..];
-        let port = if let Some(p) = after.strip_prefix(':') {
-            Some(p.parse::<u16>().map_err(|_| "invalid")?)
-        } else if after.is_empty() {
-            None
-        } else {
-            return Err("invalid");
-        };
-        (host.to_string(), port)
-    } else if let Some((h, p)) = authority.rsplit_once(':') {
-        let port = p.parse::<u16>().map_err(|_| "invalid")?;
-        (h.to_string(), Some(port))
-    } else {
-        (authority.to_string(), None)
-    };
-    if hostname.is_empty() {
-        return Err("unsupported");
-    }
-    Ok((authority.to_string(), hostname, port_opt))
+    let hostname = url.host_str().ok_or("invalid")?;
+    let display = &url[url::Position::BeforeHost..url::Position::AfterPort];
+    Ok((display.to_string(), hostname.to_string(), url.port()))
 }
 
 pub fn parse_host_access_link(input: &str, now_ms: u64) -> Value {
@@ -568,6 +518,7 @@ pub fn verify_remote_pairing_runtime_status(
             "message": "This link grants mobile-only access. Generate a link for another Tavro client."
         });
     }
+    let is_safe_count = |v: &Value| v.as_u64().is_some_and(|n| n <= 9_007_199_254_740_991);
     let version_keys = [
         "runtimeProtocolVersion",
         "protocolVersion",
@@ -576,8 +527,7 @@ pub fn verify_remote_pairing_runtime_status(
     ];
     for key in version_keys {
         if let Some(v) = status.get(key)
-            && !v.is_null()
-            && v.as_u64().is_none()
+            && !is_safe_count(v)
         {
             return json!({
                 "ok": false,
@@ -599,15 +549,6 @@ pub fn verify_remote_pairing_runtime_status(
                 .and_then(|v| v.as_u64())
         });
 
-    if let Some(sv) = server_version
-        && sv < min_compatible_server_version
-    {
-        return json!({
-            "ok": false,
-            "kind": "protocol-incompatible",
-            "message": "Update Tavro on the remote host before adding it."
-        });
-    }
     if let Some(smc) = server_min_client
         && client_protocol_version < smc
     {
@@ -618,23 +559,27 @@ pub fn verify_remote_pairing_runtime_status(
         });
     }
 
+    if server_version.unwrap_or(0) < min_compatible_server_version {
+        return json!({
+            "ok": false,
+            "kind": "protocol-incompatible",
+            "message": "Update Tavro on the remote host before adding it."
+        });
+    }
     let runtime_id_ok = status
         .get("runtimeId")
         .and_then(|v| v.as_str())
         .is_some_and(|s| !s.is_empty());
-    let epoch_ok = status
-        .get("rendererGraphEpoch")
-        .and_then(|v| v.as_u64())
-        .is_some();
+    let epoch_ok = status.get("rendererGraphEpoch").is_some_and(is_safe_count);
     let graph_status_ok = status
         .get("graphStatus")
         .and_then(|v| v.as_str())
         .is_some_and(|s| matches!(s, "ready" | "reloading" | "unavailable"));
     let auth_win_ok = status
         .get("authoritativeWindowId")
-        .is_some_and(|v| v.is_null() || v.as_u64().is_some());
-    let tabs_ok = status.get("liveTabCount").and_then(|v| v.as_u64()).is_some();
-    let leaves_ok = status.get("liveLeafCount").and_then(|v| v.as_u64()).is_some();
+        .is_some_and(|v| v.is_null() || is_safe_count(v));
+    let tabs_ok = status.get("liveTabCount").is_some_and(is_safe_count);
+    let leaves_ok = status.get("liveLeafCount").is_some_and(is_safe_count);
     let scope_ok = status
         .get("deviceScope")
         .is_none_or(|v| v.as_str().is_some_and(|s| s == "mobile" || s == "runtime"));
@@ -686,11 +631,7 @@ pub fn validate_relay_phone_hello(value: &Value) -> bool {
     }
     match obj.get("credentialKind").and_then(|v| v.as_str()) {
         Some("invite") => {
-            obj.len() == 4
-                && obj
-                    .get("leaseExpiresAt")
-                    .and_then(|v| v.as_u64())
-                    .is_some()
+            obj.len() == 4 && obj.get("leaseExpiresAt").and_then(|v| v.as_u64()).is_some()
         }
         Some("resume") => {
             let has_grace = obj.contains_key("graceExpiresAt");
@@ -705,7 +646,10 @@ pub fn validate_relay_phone_hello(value: &Value) -> bool {
                     .get("acceptedAs")
                     .and_then(|v| v.as_str())
                     .is_some_and(|s| s == "current" || s == "grace")
-                && obj.get("resumeExpiresAt").and_then(|v| v.as_u64()).is_some()
+                && obj
+                    .get("resumeExpiresAt")
+                    .and_then(|v| v.as_u64())
+                    .is_some()
                 && (!has_grace || obj.get("graceExpiresAt").and_then(|v| v.as_u64()).is_some())
         }
         _ => false,
@@ -731,7 +675,10 @@ pub fn validate_relay_moved(value: &Value) -> bool {
 
 // --- Compressed Frame Header Codec ---
 
-pub fn encode_compressed_frame_header(payload_kind: &str, inflated_byte_length: u32) -> Option<[u8; 6]> {
+pub fn encode_compressed_frame_header(
+    payload_kind: &str,
+    inflated_byte_length: u32,
+) -> Option<[u8; 6]> {
     let kind_byte = match payload_kind {
         "text" => 1u8,
         "binary" => 2u8,
@@ -833,7 +780,9 @@ impl RelayFrameDecoderState {
             if length > RELAY_MAX_MESSAGE_SIZE {
                 self.buffer.drain(..RELAY_HEADER_LENGTH);
                 self.oversized_remaining = length;
-                errors.push(format!("Frame payload too large: {length} bytes — discarded"));
+                errors.push(format!(
+                    "Frame payload too large: {length} bytes — discarded"
+                ));
                 continue;
             }
             let total_len = RELAY_HEADER_LENGTH + length;
@@ -916,7 +865,10 @@ impl MobileE2EEOutboundBudgetState {
     }
 
     pub fn can_send(&self, bytes: usize) -> bool {
-        bytes <= self.max_buffered_bytes.saturating_sub(self.total_buffered_bytes())
+        bytes
+            <= self
+                .max_buffered_bytes
+                .saturating_sub(self.total_buffered_bytes())
     }
 }
 
@@ -976,6 +928,47 @@ mod tests {
         let mobile_res = parse_host_access_link(&mobile_url, now);
         assert_eq!(mobile_res["ok"], false);
         assert_eq!(mobile_res["kind"], "mobile-only");
+    }
+
+    #[test]
+    fn host_access_uses_the_socket_url_for_display_and_classification() {
+        let parse = |endpoint: &str| {
+            let link = encode_pairing_offer(
+                &json!({
+                    "v": 2, "scope": "runtime", "endpoint": endpoint,
+                    "deviceToken": "fixture", "publicKeyB64": encode_base64(&[7; 32])
+                }),
+                0,
+            )
+            .unwrap();
+            parse_host_access_link(&link, 0)
+        };
+        let local = parse("ws://[0:0:0:0:0:0:0:1]:80/ws");
+        assert_eq!(local["value"]["endpointKind"], "loopback");
+        assert_eq!(local["value"]["displayEndpoint"], "[::1]");
+        assert_eq!(
+            parse("ws://[::]:9000")["kind"],
+            "non-connectable-destination"
+        );
+        assert_eq!(parse("ws://bad host")["kind"], "invalid-destination");
+        assert_eq!(parse("wss://user@server")["kind"], "invalid-destination");
+    }
+
+    #[test]
+    fn runtime_versions_and_counts_match_client_compatibility_rules() {
+        let mut status = json!({
+            "runtimeId": "fixture", "rendererGraphEpoch": 0, "graphStatus": "ready",
+            "authoritativeWindowId": null, "liveTabCount": 0, "liveLeafCount": 0
+        });
+        let check = |value: &Value| verify_remote_pairing_runtime_status(value, 3, 2);
+        assert_eq!(check(&status)["kind"], "protocol-incompatible");
+        status["protocolVersion"] = json!(2);
+        assert_eq!(check(&status)["ok"], true);
+        status["runtimeProtocolVersion"] = Value::Null;
+        assert_eq!(check(&status)["kind"], "connection-interrupted");
+        status["runtimeProtocolVersion"] = json!(3);
+        status["liveTabCount"] = json!(9_007_199_254_740_992u64);
+        assert_eq!(check(&status)["kind"], "connection-interrupted");
     }
 
     #[test]
