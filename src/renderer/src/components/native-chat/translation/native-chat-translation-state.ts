@@ -45,17 +45,17 @@ export function readNativeChatTranslationState(): Promise<TranslationState> {
     }))
 }
 
-export function useNativeChatTranslationState(): TranslationState | null {
+export function useNativeChatTranslationState(enabled = true): TranslationState | null {
   useEffect(() => {
-    if (window.api?.nativeChatTranslation) {
+    if (enabled && window.api?.nativeChatTranslation) {
       void readNativeChatTranslationState().catch((error: unknown) => {
         console.error('[chat-translation] Failed to read local settings:', error)
       })
     }
-  }, [])
+  }, [enabled])
   return useSyncExternalStore(
     subscribe,
-    () => state,
+    () => (enabled ? state : null),
     () => null
   )
 }

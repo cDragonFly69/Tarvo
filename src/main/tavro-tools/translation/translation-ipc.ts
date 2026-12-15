@@ -140,15 +140,13 @@ export function registerNativeChatTranslationHandlers(profileDirectory: string):
   handle('incoming', async (event, raw): Promise<TranslationResult> => {
     const input = incomingTranslationRequest.parse(raw)
     const translation = await service()
-    if (!(await translation.storage.flags()).incoming) {
-      return { state: 'skipped' }
-    }
     const text = await readCompletedTranslationReply(input)
     if (!text) {
       return { state: 'not-completed' }
     }
     const result = await translation.translate({
       id: input.id,
+      manual: input.manual,
       text: translationText.parse(text),
       direction: 'incoming',
       progress: forward(event, input.id)

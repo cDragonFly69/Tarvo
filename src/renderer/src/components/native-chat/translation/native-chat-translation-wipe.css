@@ -1,0 +1,61 @@
+@property --wipe-x {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: -50px;
+}
+
+.native-chat-translation-wipe {
+  --wipe-lean: 18px;
+  --wipe-top: calc(var(--wipe-x) + var(--wipe-lean));
+  --wipe-bottom: calc(var(--wipe-x) - var(--wipe-lean));
+  --wipe-light: color-mix(in srgb, var(--color-white) 78%, transparent);
+  --wipe-edge: color-mix(in srgb, var(--color-white) 95%, transparent);
+  position: relative;
+  overflow: clip;
+}
+
+.dark .native-chat-translation-wipe:not([data-native-chat-scheme='light'] *),
+[data-native-chat-scheme='dark'] .native-chat-translation-wipe {
+  --wipe-light: color-mix(in srgb, var(--color-white) 9%, transparent);
+  --wipe-edge: color-mix(in srgb, var(--color-white) 22%, transparent);
+}
+
+.native-chat-translation-wipe > :first-child {
+  clip-path: polygon(
+    0 0,
+    var(--wipe-top) 0,
+    var(--wipe-bottom) var(--wipe-height),
+    0 var(--wipe-height)
+  );
+}
+
+.native-chat-translation-wipe > [inert] {
+  position: absolute;
+  inset: 0 0 auto;
+  clip-path: polygon(
+    var(--wipe-top) 0,
+    100% 0,
+    100% var(--wipe-height),
+    var(--wipe-bottom) var(--wipe-height)
+  );
+}
+
+.native-chat-translation-wipe::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: var(--wipe-x);
+  height: var(--wipe-height);
+  width: 48px;
+  transform: translateX(-50%) skewX(atan2(calc(-2 * var(--wipe-lean)), var(--wipe-height)));
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--wipe-light) 42%,
+    var(--wipe-edge) 50%,
+    var(--wipe-light) 58%,
+    transparent
+  );
+  backdrop-filter: blur(0.6px);
+}

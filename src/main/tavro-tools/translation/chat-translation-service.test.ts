@@ -97,6 +97,42 @@ test('stream interruptions and changed placeholders cannot become a sendable or 
   }
 })
 
+test('one manual reply preserves fenced code and links without enabling automatic translation', async () => {
+  const fixture = await createToolDatabaseFixture(TRANSLATION_SCHEMA, 'chat-translation.sqlite')
+  const store = new TranslationStore(fixture.db)
+  const service = new ChatTranslationService(store, {
+    resolveCcSwitch: () => ({
+      key: 'fixture',
+      baseUrl: 'https://api.deepseek.com',
+      protocol: 'deepseek',
+      model: 'fixture'
+    }),
+    fetch: async () =>
+      response([
+        event('## 检查 ⟦DV_KEEP_0⟧\n\n⟦DV_KEEP_1⟧\n\n准备就绪。', 'stop'),
+        'data: [DONE]\n\n'
+      ])
+  })
+  try {
+    await store.setSource({ kind: 'cc-switch', app: 'codex', id: 'fixture', model: 'fixture' })
+    const reply = {
+      id: 'reply',
+      direction: 'incoming' as const,
+      text: '## Check [docs](./README.md)\n\n```js\nconst n = 1\n```\n\nReady.',
+      progress: () => {}
+    }
+    await expect(service.translate({ ...reply, manual: true })).resolves.toEqual({
+      state: 'translated',
+      text: '## 检查 [docs](./README.md)\n\n```js\nconst n = 1\n```\n\n准备就绪。'
+    })
+    expect(await store.flags()).toEqual({ outgoing: false, incoming: false })
+    await expect(service.translate(reply)).resolves.toEqual({ state: 'skipped' })
+  } finally {
+    await service.shutdown()
+    await fixture.close()
+  }
+})
+
 test('translation original is part of the send receipt but does not change provider echo identity', async () => {
   const plain = structuredAgentSessionSendBody(translated, [])
   const sent = structuredAgentSessionSendBody(translated, [], [], original)

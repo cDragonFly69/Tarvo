@@ -155,18 +155,11 @@ export const agentWorkbench = defineFixture({
       throw new Error('Expected today heatmap cell to render')
     }
     todayCell.click()
-    const mascotBtn = frame.querySelector<HTMLButtonElement>('[data-composer-mascot-button]')
-    if (!mascotBtn) {
-      throw new Error('Expected composer pixel mascot button to render')
-    }
-    mascotBtn.click()
     await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)))
     if (!frame.querySelector('[data-heatmap-readout]')) {
       throw new Error('Expected clicking heatmap cell to show live readout pill')
     }
-    if (!frame.querySelector('[data-composer-mascot-bubble]')) {
-      throw new Error('Expected clicking composer mascot to show speech bubble')
-    }
+    todayCell.click()
     button.click()
     const host = frame.querySelector<HTMLElement>('[data-agent-workbench-fixture]')
     if (!host?.dataset.selectedPrompt) {

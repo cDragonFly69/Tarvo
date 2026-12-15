@@ -86,12 +86,6 @@ export function NativeChatEmptyState({
   const starters = isAgentEmpty && onSelectStarter ? emptyStateStarters(t) : null
   return (
     <div className="native-chat-empty-state h-full min-h-0 w-full overflow-hidden has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-ring">
-      {kind === 'empty' ? (
-        <>
-          <div aria-hidden="true" className="native-chat-empty-backdrop-grid" />
-          <div aria-hidden="true" className="native-chat-empty-backdrop-halo" />
-        </>
-      ) : null}
       <div
         ref={scrollRef}
         role={scrollable ? 'region' : undefined}
@@ -102,8 +96,11 @@ export function NativeChatEmptyState({
           fadeClassName
         )}
       >
-        <div className="native-chat-empty-state-content mx-auto flex w-full max-w-2xl shrink-0 flex-col items-center gap-4 p-6 text-center">
-          <div className="flex flex-col items-center gap-2.5">
+        <div className="native-chat-empty-state-content mx-auto flex w-full max-w-xl shrink-0 flex-col items-center gap-6 px-5 py-6 text-center">
+          <div className="relative flex w-full flex-col items-center gap-2">
+            {kind === 'empty' && (
+              <div aria-hidden="true" className="native-chat-empty-backdrop-grid" />
+            )}
             <div className="native-chat-empty-state-icon empty:hidden">
               {shownPersona ? (
                 shownPersona.icon
@@ -112,8 +109,8 @@ export function NativeChatEmptyState({
                   <TriangleAlert className="size-6" />
                 </div>
               ) : kind === 'empty' && agent && agent !== 'unknown' ? (
-                <div className="native-chat-empty-emblem flex size-12 items-center justify-center rounded-2xl text-chat-foreground-strong">
-                  <AgentIcon agent={agent as TerminalAgent} size={22} />
+                <div className="native-chat-empty-emblem flex size-12 items-center justify-center rounded-xl text-chat-foreground-strong">
+                  <AgentIcon agent={agent as TerminalAgent} size={26} />
                 </div>
               ) : (
                 <div className="flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
@@ -121,9 +118,9 @@ export function NativeChatEmptyState({
                 </div>
               )}
             </div>
-            <div className="flex flex-col items-center gap-1">
-              <p className="text-sm font-medium text-chat-foreground-strong">{copy.title}</p>
-              {copy.subtitle ? (
+            <div className="flex max-w-full flex-col items-center gap-1 wrap-anywhere">
+              <p className="text-sm font-semibold text-chat-foreground-strong">{copy.title}</p>
+              {copy.subtitle && !(isAgentEmpty && workspaceContext) ? (
                 <p className="max-w-md text-balance text-xs text-chat-foreground-faint">
                   {copy.subtitle}
                 </p>
@@ -132,31 +129,24 @@ export function NativeChatEmptyState({
             {isAgentEmpty && workspaceContext ? (
               <div
                 data-empty-workspace-context=""
-                className="native-chat-empty-context-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 font-mono text-2xs text-chat-foreground-faint"
+                className="inline-flex max-w-full items-center gap-1.5 font-mono text-2xs text-chat-foreground-faint"
               >
-                {workspaceContext.isFolder || !workspaceContext.branch ? (
-                  <Folder aria-hidden="true" className="size-3 shrink-0" />
-                ) : (
-                  <GitBranch aria-hidden="true" className="size-3 shrink-0" />
-                )}
-                <span className="truncate text-chat-foreground">{workspaceContext.name}</span>
-                {workspaceContext.branch ? (
+                <Folder aria-hidden="true" className="size-3.5 shrink-0" />
+                <span className="truncate" title={workspaceContext.name}>
+                  {workspaceContext.name}
+                </span>
+                {!workspaceContext.isFolder && workspaceContext.branch ? (
                   <>
-                    <span aria-hidden="true">/</span>
-                    <span className="truncate">{workspaceContext.branch}</span>
+                    <span aria-hidden="true" className="mx-1 h-3 w-px shrink-0 bg-border" />
+                    <GitBranch aria-hidden="true" className="size-3.5 shrink-0" />
+                    <span className="truncate" title={workspaceContext.branch}>
+                      {workspaceContext.branch}
+                    </span>
                   </>
                 ) : null}
               </div>
             ) : null}
           </div>
-
-          {isAgentEmpty && dailyActivity ? (
-            <NativeChatDailyHeatmap
-              points={dailyActivity}
-              agent={agent}
-              anchorDate={heatmapAnchorDate}
-            />
-          ) : null}
 
           {starters && onSelectStarter ? (
             <div data-empty-starters="" className="native-chat-empty-starters w-full text-left">
@@ -168,16 +158,12 @@ export function NativeChatEmptyState({
                     type="button"
                     data-empty-starter-id={item.id}
                     onClick={() => onSelectStarter(item.prompt)}
-                    className="native-chat-empty-starter-card flex min-w-0 cursor-pointer items-start gap-2.5 rounded-xl px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="native-chat-empty-starter-card flex min-h-11 min-w-0 cursor-pointer items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 text-left text-card-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-colors"
                   >
-                    <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent text-foreground">
-                      <Icon className="size-3.5" />
-                    </span>
+                    <Icon className="size-4 shrink-0 text-muted-foreground" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-xs font-medium text-foreground">
-                        {item.title}
-                      </span>
-                      <span className="mt-0.5 block truncate text-2xs text-muted-foreground">
+                      <span className="block text-xs font-medium">{item.title}</span>
+                      <span className="native-chat-empty-description mt-0.5 block text-2xs font-normal text-muted-foreground">
                         {item.description}
                       </span>
                     </span>
@@ -185,6 +171,9 @@ export function NativeChatEmptyState({
                 )
               })}
             </div>
+          ) : null}
+          {isAgentEmpty && dailyActivity?.length ? (
+            <NativeChatDailyHeatmap points={dailyActivity} anchorDate={heatmapAnchorDate} />
           ) : null}
         </div>
       </div>
