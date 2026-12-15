@@ -37,6 +37,15 @@ export function loopbackHost(host: string): boolean {
   return name === '::1'
 }
 
+export function unspecifiedHost(host: string): boolean {
+  const name = normalizeHost(host)
+  return name === '0.0.0.0' || name === '::' || name === '::ffff:0.0.0.0' || name === '::ffff:0:0'
+}
+
+export function localListenerHost(host: string): boolean {
+  return loopbackHost(host) || unspecifiedHost(host)
+}
+
 export function privateLanHost(host: string): boolean {
   const name = normalizeHost(host)
   if (

@@ -223,8 +223,10 @@ export function resolveBridgeNetworkDecision(
     managedProtectedEndpoint,
     readMacosSystemProxy: readMacosSystemProxySync
   })
+  const claudeManaged =
+    provider.app === 'claude' && Boolean(http.fetchClaude) && managedClaudeProxy() !== undefined
   return preferCaptureBridgeDecision(
     decision,
-    captureProxyEndpoint(captureChannelForProvider(provider))
+    captureProxyEndpoint(captureChannelForProvider(provider, { claudeRoute: claudeManaged }))
   )
 }

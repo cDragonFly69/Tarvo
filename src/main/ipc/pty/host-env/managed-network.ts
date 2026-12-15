@@ -1,4 +1,7 @@
-import { MANAGED_CLAUDE_PROXY_ENV } from '../../../../shared/network/network-proxy'
+import {
+  CAPTURE_PROXY_NO_PROXY,
+  MANAGED_CLAUDE_PROXY_ENV
+} from '../../../../shared/network/network-proxy'
 import { resolveStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { captureProxyEndpointForAgent } from '../../../network/managed/capture-proxy-environment'
 import { managedClaudeEnvironment } from '../../../network/managed/claude-network-environment'
@@ -36,7 +39,11 @@ export async function applyPtyManagedNetworkEnv(
         )
       })
     : captureEndpoint || endpoint
-      ? managedProxyEnvironment(baseEnv, captureEndpoint ?? endpoint!)
+      ? managedProxyEnvironment(
+          baseEnv,
+          captureEndpoint ?? endpoint!,
+          captureEndpoint ? CAPTURE_PROXY_NO_PROXY : undefined
+        )
       : baseEnv
   if (networkEnv === baseEnv) {
     return

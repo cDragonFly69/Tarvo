@@ -1,6 +1,7 @@
 import type { App } from 'electron'
 import * as nodeHttp from 'node:http'
 import { join } from 'node:path'
+import { CAPTURE_PROXY_NO_PROXY } from '../../../shared/network/network-proxy'
 import type { CaptureChannelKey } from './capture-channels'
 import { NetworkService, type ManagedNetworkSource } from './network-service'
 import { proxyEndpointEnvironment } from './proxy-environment'
@@ -9,6 +10,7 @@ import {
   type NetworkRequestEvent,
   type NetworkRequestDetails
 } from './network-request-observer'
+import { sessionProxyUsesCapture } from '../capture-session-coverage'
 import { findSessionProxyApplicationState } from '../proxy-session-application-state'
 import type { ProxySession } from '../electron-default-proxy-session'
 
@@ -40,7 +42,10 @@ export function observeSessionNetworkRequest(
         }
         return route
       },
-      () => !network.captureSessionCovered(source)
+      () =>
+        !sessionProxyUsesCapture(findSessionProxyApplicationState(session), (value) =>
+          network.ownsEndpoint(value)
+        )
     )
     requestObservers.set(session, observer)
   }
@@ -98,7 +103,7 @@ export function captureProxyEndpoint(channel: CaptureChannelKey = 'app'): string
   if (!network || !network.capturePolicySupportedSync()) {
     return undefined
   }
-  return network.channelEndpoint(channel)
+  return network.channelProxyUrl(channel)
 }
 
 export async function captureProxyEndpointForSession(
@@ -108,7 +113,7 @@ export async function captureProxyEndpointForSession(
   if (!network || !(await network.captureRoutingSupported())) {
     return undefined
   }
-  return network.channelEndpoint(source)
+  return network.channelProxyUrl(source)
 }
 
 type GlobalProxyEnvironment = {
@@ -131,7 +136,10 @@ export function enableMainProcessNetworkCapture(): void {
     return
   }
   try {
-    const restored = setter.call(nodeHttp, proxyEndpointEnvironment(endpoint))
+    const restored = setter.call(
+      nodeHttp,
+      proxyEndpointEnvironment(endpoint, CAPTURE_PROXY_NO_PROXY)
+    )
     if (typeof restored === 'function') {
       restoreMainProcessProxy = restored
     }
@@ -148,15 +156,26 @@ export function disableMainProcessNetworkCapture(): void {
 export function protectedProxyEndpoint(
   source: Exclude<ManagedNetworkSource, 'claude'>
 ): string | undefined {
-  return desktopNetwork?.protectionActive ? desktopNetwork.endpoint(source) : undefined
+  if (!desktopNetwork?.protectionActive) {
+    return undefined
+  }
+  const endpoint = desktopNetwork.channelProxyUrl(source)
+  if (!endpoint) {
+    throw new Error('The managed network proxy is unavailable.')
+  }
+  return endpoint
 }
 
 export function managedClaudeProxy(): { endpoint: string; strict: boolean } | undefined {
   if (!desktopNetwork || desktopNetwork.claudeProxyMode === 'inherit') {
     return undefined
   }
+  const endpoint = desktopNetwork.channelProxyUrl('claude')
+  if (!endpoint) {
+    throw new Error('The managed network proxy is unavailable.')
+  }
   return {
-    endpoint: desktopNetwork.endpoint('claude'),
+    endpoint,
     strict:
       desktopNetwork.protectionActive ||
       desktopNetwork.claudeProxyMode === 'auto' ||

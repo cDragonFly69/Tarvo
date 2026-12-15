@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import {
+  captureChannel,
   captureChannelForAgent,
   captureChannelForProvider,
   displayProcessName
@@ -159,7 +160,29 @@ test('unsupported upstream schemes do not break capture routing and loopback sta
   })
 })
 
-test('agent and provider attribution maps to known capture channels', () => {
+test('private LAN and unspecified destinations bypass the upstream proxy', () => {
+  for (const host of [
+    '10.0.0.5',
+    '172.16.5.4',
+    '192.168.1.20',
+    '169.254.1.9',
+    'router.local',
+    '0.0.0.0',
+    '::'
+  ]) {
+    expect(
+      resolveCaptureRoute({
+        host,
+        port: 443,
+        targetProtocol: 'https',
+        proxySettings: { httpProxyUrl: 'http://proxy.invalid:8080', httpProxyBypassRules: '' },
+        env: {}
+      })
+    ).toEqual({ route: 'direct' })
+  }
+})
+
+test('provider routing source follows provider.app while host heuristics only label the display', () => {
   expect(captureChannelForAgent('claude')).toBe('claude')
   expect(captureChannelForAgent('codex')).toBe('codex')
   expect(captureChannelForAgent('antigravity')).toBe('agy')
@@ -175,15 +198,34 @@ test('agent and provider attribution maps to known capture channels', () => {
   expect(captureChannelForProvider({ app: 'codex', baseURL: 'https://api.deepseek.com/v1' })).toBe(
     'deepseek'
   )
-  expect(
-    captureChannelForProvider({ app: 'claude', baseURL: 'https://open.bigmodel.cn/api' })
-  ).toBe('zhipu')
+  const claudeVendor = captureChannelForProvider(
+    { app: 'claude', baseURL: 'https://open.bigmodel.cn/api' },
+    { claudeRoute: true }
+  )
+  expect(claudeVendor).toBe('claude-zhipu')
+  expect(captureChannel(claudeVendor)).toMatchObject({ source: 'claude', processName: 'Zhipu' })
+  const claudeWithoutRoute = captureChannelForProvider(
+    { app: 'claude', baseURL: 'https://open.bigmodel.cn/api' },
+    { claudeRoute: false }
+  )
+  expect(claudeWithoutRoute).toBe('zhipu')
+  expect(captureChannel(claudeWithoutRoute).source).toBe('executor')
   expect(captureChannelForProvider({ app: 'codex', baseURL: 'https://api.openai.com/v1' })).toBe(
     'openai'
   )
+  const nonClaudeAnthropic = captureChannelForProvider(
+    { app: 'codex', baseURL: 'https://api.anthropic.com/v1' },
+    { claudeRoute: false }
+  )
+  expect(nonClaudeAnthropic).toBe('agent-claude')
+  expect(captureChannel(nonClaudeAnthropic)).toMatchObject({
+    source: 'executor',
+    processName: 'Claude'
+  })
   expect(captureChannelForProvider({ app: 'claude', baseURL: 'https://api.anthropic.com' })).toBe(
     'claude'
   )
+  expect(captureChannel('claude').source).toBe('claude')
   expect(displayProcessName('/usr/bin/agy --token fixture-secret')).toBe('agy')
   expect(displayProcessName('claude')).toBe('Claude')
   expect(displayProcessName('dsh')).toBe('DeepSeek')

@@ -12,6 +12,11 @@ export type CaptureChannelKey =
   | 'opencode'
   | 'zhipu'
   | 'openai'
+  | 'claude-deepseek'
+  | 'claude-zhipu'
+  | 'claude-openai'
+  | 'claude-agy'
+  | 'agent-claude'
 
 export type CaptureChannel = {
   key: CaptureChannelKey
@@ -25,6 +30,11 @@ export const CAPTURE_CHANNELS: readonly CaptureChannel[] = [
   { key: 'browser', source: 'browser' },
   { key: 'claude', source: 'claude' },
   { key: 'executor', source: 'executor' },
+  { key: 'claude-deepseek', source: 'claude', processName: 'DeepSeek' },
+  { key: 'claude-zhipu', source: 'claude', processName: 'Zhipu' },
+  { key: 'claude-openai', source: 'claude', processName: 'OpenAI' },
+  { key: 'claude-agy', source: 'claude', processName: 'agy' },
+  { key: 'agent-claude', source: 'executor', processName: 'Claude' },
   { key: 'agy', source: 'executor', processName: 'agy' },
   { key: 'codex', source: 'executor', processName: 'Codex' },
   { key: 'deepseek', source: 'executor', processName: 'DeepSeek' },
@@ -150,10 +160,7 @@ function providerHost(value: string | undefined): string {
   }
 }
 
-export function captureChannelForProvider(provider: {
-  app?: string
-  baseURL?: string
-}): CaptureChannelKey {
+function providerDisplayChannel(provider: { app?: string; baseURL?: string }): CaptureChannelKey {
   const host = providerHost(provider.baseURL)
   for (const [pattern, channel] of HOST_CHANNELS) {
     if (host && pattern.test(host)) {
@@ -170,6 +177,53 @@ export function captureChannelForProvider(provider: {
       return 'agy'
     default:
       return 'executor'
+  }
+}
+
+/** Routing source follows provider.app/managed policy; host heuristics only choose the display label. */
+export function captureChannelForProvider(
+  provider: { app?: string; baseURL?: string },
+  options: { claudeRoute?: boolean } = {}
+): CaptureChannelKey {
+  const label = providerDisplayChannel(provider)
+  const claudeRoute = options.claudeRoute ?? provider.app?.toLowerCase() === 'claude'
+  if (claudeRoute) {
+    switch (label) {
+      case 'deepseek':
+        return 'claude-deepseek'
+      case 'zhipu':
+        return 'claude-zhipu'
+      case 'openai':
+        return 'claude-openai'
+      case 'agy':
+        return 'claude-agy'
+      default:
+        return 'claude'
+    }
+  }
+  switch (label) {
+    case 'claude':
+      return 'agent-claude'
+    case 'codex':
+      return 'codex'
+    case 'deepseek':
+      return 'deepseek'
+    case 'zhipu':
+      return 'zhipu'
+    case 'openai':
+      return 'openai'
+    case 'agy':
+      return 'agy'
+    case 'gemini':
+      return 'gemini'
+    case 'opencode':
+      return 'opencode'
+    default:
+      return provider.app?.toLowerCase() === 'codex'
+        ? 'codex'
+        : provider.app?.toLowerCase() === 'antigravity'
+          ? 'agy'
+          : 'executor'
   }
 }
 

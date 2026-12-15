@@ -159,3 +159,36 @@ export async function resolveProcessOwners(
   }
   return result
 }
+
+/** Single-flight and cooldown per proxy port; concurrent connections never stack OS lookups. */
+export class ProcessOwnerLookup {
+  private readonly inFlight = new Map<number, Promise<Map<number, string>>>()
+  private readonly cooldownUntil = new Map<number, number>()
+
+  constructor(
+    private readonly run: Run = defaultRun,
+    private readonly now: () => number = Date.now,
+    private readonly cooldownMs = 1500
+  ) {}
+
+  lookup(proxyPort: number, clientPorts: readonly number[]): Promise<Map<number, string>> {
+    if (clientPorts.length === 0) {
+      return Promise.resolve(new Map())
+    }
+    const inFlight = this.inFlight.get(proxyPort)
+    if (inFlight) {
+      return inFlight
+    }
+    if ((this.cooldownUntil.get(proxyPort) ?? 0) > this.now()) {
+      return Promise.resolve(new Map())
+    }
+    const promise = resolveProcessOwners(proxyPort, clientPorts, this.run)
+      .catch(() => new Map<number, string>())
+      .finally(() => {
+        this.inFlight.delete(proxyPort)
+        this.cooldownUntil.set(proxyPort, this.now() + this.cooldownMs)
+      })
+    this.inFlight.set(proxyPort, promise)
+    return promise
+  }
+}

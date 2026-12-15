@@ -78,6 +78,9 @@ async function fetchFromClaudeSession(url: string, init?: RequestInit): Promise<
     }
     throw error
   }
+  if (hasElectronProxyCredentialsForSession(selected.session)) {
+    return fetchWithProxyLogin(new Request(url, init), selected.session)
+  }
   return selected.session.fetch(url, init)
 }
 

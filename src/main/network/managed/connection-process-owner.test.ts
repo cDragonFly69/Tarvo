@@ -4,6 +4,7 @@ import {
   parseNetstatClientOwners,
   parseProcessNames,
   parseTaskListNames,
+  ProcessOwnerLookup,
   resolveProcessOwners
 } from './connection-process-owner'
 
@@ -70,4 +71,42 @@ test('owner resolution maps proxy client ports to display names', async () => {
   }
   const names = await resolveProcessOwners(proxyPort, [clientPort], run)
   expect(names.get(clientPort)).toBe('agy')
+})
+
+test('owner lookup single-flights concurrent batches and cools down repeated OS probes', async () => {
+  const proxyPort = 43111
+  let lsofCalls = 0
+  let releaseGate: () => void = () => {}
+  const gate = new Promise<void>((resolve) => {
+    releaseGate = resolve
+  })
+  const run = async (program: string): Promise<string> => {
+    if (program === 'lsof') {
+      lsofCalls += 1
+      await gate
+      return `p700\nf5\nn127.0.0.1:54321->127.0.0.1:${proxyPort}\nTST=ESTABLISHED\n`
+    }
+    if (program === 'ps') {
+      return ' 700 /usr/local/bin/agy --acp\n'
+    }
+    return ''
+  }
+  let now = 1000
+  const lookup = new ProcessOwnerLookup(run, () => now, 1500)
+  const first = lookup.lookup(proxyPort, [54321])
+  const concurrent = lookup.lookup(proxyPort, [54322])
+  expect(lsofCalls).toBe(1)
+  releaseGate()
+  const [firstNames, concurrentNames] = await Promise.all([first, concurrent])
+  expect(firstNames.get(54321)).toBe('agy')
+  expect(concurrentNames).toBe(firstNames)
+  expect(lsofCalls).toBe(1)
+  now += 500
+  expect((await lookup.lookup(proxyPort, [54323])).size).toBe(0)
+  expect(lsofCalls).toBe(1)
+  now += 2000
+  const later = lookup.lookup(proxyPort, [54324])
+  expect(lsofCalls).toBe(2)
+  releaseGate = () => {}
+  await later
 })

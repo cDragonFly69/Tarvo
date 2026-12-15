@@ -2,3 +2,15 @@ $ node_modules/.bin/tsc -p config/tsconfig.node.json --noEmit
 exit=0
 $ node_modules/.bin/tsc -p config/tsconfig.tc.web.json --noEmit
 exit=0
+$ npm run tc:web
+
+> tavro@1.4.217 tc:web
+> node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json
+
+Error: ERR_PNPM_UNSAFE_TASK_RUN_STATE_PATH
+
+  × Refusing to use task run state directory at /Users/dragonfly/tavro/
+  │ workspaces/Tavro/feat-network-monitor-capture-muyu/node_modules because it
+  │ is a symbolic link or not a directory
+
+exit=0

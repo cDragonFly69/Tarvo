@@ -1,5 +1,6 @@
 import {
   buildConfiguredProxyEnv,
+  CAPTURE_PROXY_NO_PROXY,
   getProxyBypassRulesFromEnvironment,
   PROXY_ENV_KEYS
 } from '../../shared/network/network-proxy'
@@ -16,20 +17,23 @@ export function withConfiguredProxyEnv(
   env: NodeJS.ProcessEnv | undefined,
   settings = readNetworkProxySettings()
 ): NodeJS.ProcessEnv | undefined {
-  const captureEndpoint = captureProxyEndpoint('executor')
-  if (captureEndpoint) {
-    return { ...(env ?? process.env), ...proxyEndpointEnvironment(captureEndpoint) }
-  }
-  const proxyEnv = buildConfiguredProxyEnv(settings)
-  const proxyUrl = proxyEnv.HTTPS_PROXY
-  if (!proxyUrl || GO_NET_HTTP_UNSUPPORTED_PROXY_PROTOCOLS.has(new URL(proxyUrl).protocol)) {
-    return env
-  }
   const baseEnv = env ?? process.env
   const hasInheritedProxy = Object.entries(baseEnv).some(
     ([key, value]) => PROXY_URL_KEYS.has(key.toLowerCase()) && Boolean(value?.trim())
   )
   if (hasInheritedProxy) {
+    return env
+  }
+  const captureEndpoint = captureProxyEndpoint('executor')
+  if (captureEndpoint) {
+    return {
+      ...baseEnv,
+      ...proxyEndpointEnvironment(captureEndpoint, CAPTURE_PROXY_NO_PROXY)
+    }
+  }
+  const proxyEnv = buildConfiguredProxyEnv(settings)
+  const proxyUrl = proxyEnv.HTTPS_PROXY
+  if (!proxyUrl || GO_NET_HTTP_UNSUPPORTED_PROXY_PROTOCOLS.has(new URL(proxyUrl).protocol)) {
     return env
   }
   const bypassRules = [

@@ -11,7 +11,7 @@ import {
   selectCaptureUpstreamPolicy,
   type CaptureRoute
 } from './capture-route'
-import { resolveProcessOwners } from './connection-process-owner'
+import { ProcessOwnerLookup } from './connection-process-owner'
 import { normalizeHost } from './network-policy'
 
 export type NetworkCaptureOptions = {
@@ -36,6 +36,7 @@ export class NetworkCaptureController {
   private readonly attributeOwners: boolean
   private readonly pendingOwners = new Map<CaptureChannelKey, Map<number, Set<NetworkEntry>>>()
   private readonly proxyPorts = new Map<CaptureChannelKey, number>()
+  private readonly ownerLookup = new ProcessOwnerLookup()
   private ownerTimer: ReturnType<typeof setTimeout> | undefined
   private systemProxyCache?: { at: number; result: MacosSystemProxyEnvironment }
 
@@ -176,7 +177,7 @@ export class NetworkCaptureController {
       if (!proxyPort) {
         continue
       }
-      const names = await resolveProcessOwners(proxyPort, ports)
+      const names = await this.ownerLookup.lookup(proxyPort, ports)
       for (const [port, entries] of byPort) {
         const name = names.get(port)
         if (!name) {

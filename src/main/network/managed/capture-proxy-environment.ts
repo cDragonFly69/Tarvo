@@ -1,3 +1,4 @@
+import { CAPTURE_PROXY_NO_PROXY } from '../../../shared/network/network-proxy'
 import type { ProviderProcessLaunch } from '../../provider-process/provider-process-launch'
 import { captureChannelForAgent, type CaptureChannelKey } from './capture-channels'
 import { captureProxyEndpoint } from './network-desktop'
@@ -12,7 +13,7 @@ export function captureProxyEnvironmentForChannel<T extends NodeJS.ProcessEnv>(
   channel: CaptureChannelKey
 ): T | undefined {
   const endpoint = captureProxyEndpoint(channel)
-  return endpoint ? managedProxyEnvironment(parent, endpoint) : undefined
+  return endpoint ? managedProxyEnvironment(parent, endpoint, CAPTURE_PROXY_NO_PROXY) : undefined
 }
 
 export function captureProxyEndpointForAgent(
@@ -29,11 +30,14 @@ export function applyCaptureProxyToLaunch<T extends ProviderProcessLaunch>(
   channel: CaptureChannelKey,
   inheritedEnv: NodeJS.ProcessEnv
 ): T {
+  if (Object.keys(launch.env ?? {}).some(isNetworkProxyEnvKey)) {
+    return launch
+  }
   const endpoint = captureProxyEndpoint(channel)
   if (!endpoint) {
     return launch
   }
-  const proxyEnv = proxyEndpointEnvironment(endpoint)
+  const proxyEnv = proxyEndpointEnvironment(endpoint, CAPTURE_PROXY_NO_PROXY)
   const addedKeys = new Set(Object.keys(proxyEnv))
   const env: Record<string, string> = {}
   for (const [key, value] of Object.entries(launch.env ?? {})) {

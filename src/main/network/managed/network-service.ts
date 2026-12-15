@@ -6,7 +6,8 @@ import type {
   ManagedNetworkStatus,
   NetworkSource
 } from '../../../shared/network/managed-network'
-import type { CaptureChannel, CaptureChannelKey } from './capture-channels'
+import { CaptureEndpointDirectory } from './capture-endpoint-directory'
+import { CAPTURE_CHANNELS, type CaptureChannel, type CaptureChannelKey } from './capture-channels'
 import { ManagedNetworkRouting } from './managed-network-routing'
 import { saveManagedNetworkSettings } from './managed-network-settings-save'
 import {
@@ -26,7 +27,7 @@ import {
 } from './network-listeners'
 import {
   hostMatches,
-  loopbackHost,
+  localListenerHost,
   normalizeHost,
   safeNetworkError,
   validateNetworkTarget
@@ -44,7 +45,7 @@ export class NetworkService {
   private readonly capture: NetworkCaptureController
   private readonly routing: ManagedNetworkRouting
   private readonly listeners = new Map<CaptureChannelKey, Server>()
-  private readonly endpoints = new Map<CaptureChannelKey, string>()
+  private readonly directory = new CaptureEndpointDirectory()
   private readonly sockets = new Set<Duplex>()
   private readonly active = new Map<string, ManagedConnection>()
   private closed = false
@@ -65,7 +66,7 @@ export class NetworkService {
       () => this.activeSettings,
       () => this.ready,
       () => this.closed,
-      () => this.endpoints.values()
+      () => this.directory.endpoints.values()
     )
   }
 
@@ -84,12 +85,14 @@ export class NetworkService {
 
   private async openListeners(): Promise<void> {
     try {
+      this.directory.auth.reset(CAPTURE_CHANNELS.map((channel) => channel.key))
       await openManagedProxyListeners({
         forwarding: this.forwarding,
         trackSocket: (socket) => this.track(socket),
         isClosed: () => this.closed,
+        auth: this.directory.auth,
         listeners: this.listeners,
-        endpoints: this.endpoints
+        endpoints: this.directory.endpoints
       })
       this.ready = true
       if (this.activeSettings.claudeProxy.mode === 'auto') {
@@ -102,29 +105,26 @@ export class NetworkService {
   }
 
   endpoint(source: ManagedNetworkSource): string {
-    const endpoint = this.endpoints.get(source)
-    if (!endpoint || !this.ready || this.closed) {
+    if (!this.ready || this.closed) {
       throw new Error('The managed network proxy is unavailable.')
     }
-    return endpoint
+    return this.directory.endpoint(source)
   }
 
   channelEndpoint(key: CaptureChannelKey): string | undefined {
-    if (!this.ready || this.closed) {
-      return undefined
-    }
-    return this.endpoints.get(key)
+    return this.ready && !this.closed ? this.directory.channelEndpoint(key) : undefined
+  }
+
+  channelProxyUrl(key: CaptureChannelKey): string | undefined {
+    return this.ready && !this.closed ? this.directory.channelProxyUrl(key) : undefined
+  }
+
+  channelCredential(key: CaptureChannelKey) {
+    return this.ready && !this.closed ? this.directory.channelCredential(key) : undefined
   }
 
   ownsEndpoint(value: string): boolean {
-    return ownsManagedEndpoint(this.endpoints.values(), value)
-  }
-
-  captureSessionCovered(source: NetworkSource): boolean {
-    if (!this.ready || this.closed) {
-      return false
-    }
-    return this.routing.isStrictSource(source) || this.capture.policySupportedSync()
+    return this.directory.ownsEndpoint(value)
   }
 
   capturePolicySupportedSync(): boolean {
@@ -172,7 +172,7 @@ export class NetworkService {
       store: this.settings,
       previous: this.activeSettings,
       protectionActive: this.protectionActive,
-      endpoints: this.endpoints.values(),
+      endpoints: this.directory.endpoints.values(),
       start: () => this.start(),
       activeConnections: () => this.active.values(),
       finish: (connection, error) => this.finish(connection, error),
@@ -203,7 +203,7 @@ export class NetworkService {
     }
     await closeManagedProxyServers(this.listeners.values())
     this.listeners.clear()
-    this.endpoints.clear()
+    this.directory.clear()
   }
 
   private track(socket: Duplex) {
@@ -228,8 +228,8 @@ export class NetworkService {
   ): ManagedConnection {
     validateNetworkTarget(host, port)
     if (
-      [...this.endpoints.values()].some(
-        (u) => loopbackHost(host) && Number(new URL(u).port) === port
+      [...this.directory.endpoints.values()].some(
+        (u) => localListenerHost(host) && Number(new URL(u).port) === port
       )
     ) {
       throw new Error('Proxy loop refused.')
@@ -294,7 +294,7 @@ export class NetworkService {
     if (this.closed || active.abort.signal.aborted || active.client.destroyed) {
       throw new Error('Connection cancelled.')
     }
-    if (proxy && ownsManagedEndpoint(this.endpoints.values(), proxy)) {
+    if (proxy && ownsManagedEndpoint(this.directory.endpoints.values(), proxy)) {
       throw new Error('Proxy loop refused.')
     }
     entry.route = proxy ? 'proxy' : 'direct'

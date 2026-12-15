@@ -7,7 +7,7 @@ import {
   type NetworkProxySettings
 } from '../../../shared/network/network-proxy'
 import type { MacosSystemProxyEnvironment } from '../macos-system-proxy-environment'
-import { loopbackHost, normalizeHost } from './network-policy'
+import { localListenerHost, normalizeHost, privateLanHost } from './network-policy'
 
 export type CaptureUpstreamPolicy =
   | { kind: 'none' }
@@ -206,7 +206,7 @@ export function resolveCaptureRoute(input: {
   env: Record<string, string | undefined>
   systemProxy?: MacosSystemProxyEnvironment
 }): CaptureRoute {
-  if (loopbackHost(input.host)) {
+  if (localListenerHost(input.host) || privateLanHost(input.host)) {
     return { route: 'direct' }
   }
   const policy = selectCaptureUpstreamPolicy(input)

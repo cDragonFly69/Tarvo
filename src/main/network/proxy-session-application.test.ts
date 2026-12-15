@@ -10,7 +10,9 @@ vi.mock('./managed/network-desktop', () => ({
   protectedProxyEndpoint: () => mockState.managedEndpoint
 }))
 
+import { sessionProxyUsesCapture } from './capture-session-coverage'
 import type { ProxySession } from './electron-default-proxy-session'
+import { getElectronProxyCredentialsForChallenge } from './electron-proxy-credentials'
 import { resolveAndApplySessionProxy } from './proxy-session-application'
 import { getSessionProxyApplicationState } from './proxy-session-application-state'
 
@@ -28,8 +30,8 @@ function fakeSession(): { session: ProxySession; applied: unknown[] } {
   }
 }
 
-test('non-strict sessions use the capture proxy so every outbound request is recorded', async () => {
-  mockState.captureEndpoint = 'http://127.0.0.1:43111'
+test('non-strict sessions use the capture proxy and register its local credentials', async () => {
+  mockState.captureEndpoint = 'http://tavro-app:capture-local-secret@127.0.0.1:43111'
   mockState.managedEndpoint = undefined
   try {
     const { session, applied } = fakeSession()
@@ -51,14 +53,26 @@ test('non-strict sessions use the capture proxy so every outbound request is rec
         proxyBypassRules: '<local>'
       }
     ])
+    expect(
+      getElectronProxyCredentialsForChallenge(session, {
+        isProxy: true,
+        host: '127.0.0.1',
+        port: 43111
+      })
+    ).toEqual({
+      host: '127.0.0.1',
+      port: 43111,
+      username: 'tavro-app',
+      password: 'capture-local-secret'
+    })
   } finally {
     mockState.captureEndpoint = undefined
   }
 })
 
-test('strict protection keeps its managed endpoint and fail-closed loopback rule', async () => {
-  mockState.captureEndpoint = 'http://127.0.0.1:43111'
-  mockState.managedEndpoint = 'http://127.0.0.1:43112'
+test('strict protection keeps its managed endpoint, credentials and fail-closed loopback rule', async () => {
+  mockState.captureEndpoint = 'http://tavro-app:other-secret@127.0.0.1:43111'
+  mockState.managedEndpoint = 'http://tavro-app:strict-secret@127.0.0.1:43112'
   try {
     const { session, applied } = fakeSession()
     const result = await resolveAndApplySessionProxy(
@@ -76,6 +90,44 @@ test('strict protection keeps its managed endpoint and fail-closed loopback rule
       proxyRules: 'http://127.0.0.1:43112',
       proxyBypassRules: '<-loopback>'
     })
+    expect(
+      getElectronProxyCredentialsForChallenge(session, {
+        isProxy: true,
+        host: '127.0.0.1',
+        port: 43112
+      })
+    ).toMatchObject({ username: 'tavro-app', password: 'strict-secret' })
+  } finally {
+    mockState.captureEndpoint = undefined
+    mockState.managedEndpoint = undefined
+  }
+})
+
+test('webRequest observation stays enabled unless the applied session proxy is a capture endpoint', async () => {
+  mockState.captureEndpoint = 'http://tavro-app:capture-secret@127.0.0.1:43111'
+  mockState.managedEndpoint = undefined
+  try {
+    const { session } = fakeSession()
+    const state = getSessionProxyApplicationState(session)
+    await resolveAndApplySessionProxy(
+      session,
+      state,
+      { httpProxyUrl: '', httpProxyBypassRules: '' },
+      { managedSource: 'app' }
+    )
+    expect(sessionProxyUsesCapture(state, (value) => value.includes(':43111'))).toBe(true)
+
+    mockState.captureEndpoint = undefined
+    const fallback = fakeSession()
+    const fallbackState = getSessionProxyApplicationState(fallback.session)
+    await resolveAndApplySessionProxy(
+      fallback.session,
+      fallbackState,
+      { httpProxyUrl: 'http://upstream.invalid:8080', httpProxyBypassRules: '' },
+      { managedSource: 'app' }
+    )
+    expect(fallbackState.appliedResult?.proxyRules).toBe('http://upstream.invalid:8080')
+    expect(sessionProxyUsesCapture(fallbackState, (value) => value.includes(':43111'))).toBe(false)
   } finally {
     mockState.captureEndpoint = undefined
     mockState.managedEndpoint = undefined

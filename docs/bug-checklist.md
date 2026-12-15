@@ -431,3 +431,35 @@
   - 后续迁移网络链路或调整 Electron 会话代理策略时，**普通模式也必须让窗口、主进程、CC Switch 桥接与受管 Agent 经过同一个常驻捕获出口**，不能只在严格代理开启时才记录。
   - 捕获层只保存域名、端口、时间、字节数、路由与来源元数据；**严禁把完整 URL、查询参数、请求头、Cookie、Authorization 或正文写入连接表、IPC 或日志**，代理地址必须去除凭据后再展示。
   - 每次新增 Agent 或 Provider 进程入口，都要确认其子进程环境被打上正确的捕获通道；未知子进程保留进程归属兜底，不要按域名猜测来源。
+
+### BUG-026：网络捕获代理缺少本地通道鉴权且 CC Switch 展示标签可篡改严格路由
+
+- **状态**：已修复
+- **分类**：网络监控 / 本地代理鉴权 / 路由策略与展示分离
+- **现象**：常驻捕获代理的本地端口没有认证，本机任意进程扫到端口即可当开放转发代理使用并触发上游代理凭据；同时 CC Switch 提供商仅因 `baseURL` 主机名命中其他厂商域名，就可能从 Claude 严格路由切到普通通道（或反之），导致 `claudeProxy`／managed 规则被绕过。另外系统 PAC／SOCKS 回退时 `webRequest` 观察器可能被提前关闭，私有 LAN 目标可能被误发到上游代理，进程归属探测在高并发时可能叠加派生系统进程，显式账号／启动代理环境也可能被捕获环境覆盖。
+- **根因**：
+  1. 捕获监听器只绑定回环地址，未校验 `Proxy-Authorization`；本地凭据没有生成、注册和透传机制。
+  2. `captureChannelForProvider` 先按主机名映射通道，通道的 `source` 同时决定严格路由策略，导致展示标签影响路由语义。
+  3. `captureSessionCovered` 基于静态策略可用性而非会话实际应用的代理规则判断是否关闭 `webRequest` 观察器。
+  4. 自环检查只覆盖 `loopbackHost`，捕获路由未把私有 LAN 纳入直连；`NO_PROXY` 仅含回环地址。
+  5. `resolveProcessOwners` 每次连接批次都直接启动 `lsof`/`netstat` 与 `ps`/`tasklist`，没有 in-flight 去重与冷却。
+  6. `applyCaptureProxyToLaunch` 与 `structuredAgentLaunchEnv` 无条件清空并覆盖启动／账号显式代理变量。
+- **修复方案**：
+  - 新增 `src/main/network/managed/capture-proxy-auth.ts` 与 `capture-endpoint-directory.ts`：每次启动为每个通道生成 32 字节随机密码和 Basic 头，监听器在 HTTP、CONNECT、WebSocket 升级前做常量时间校验，未授权返回 407 且不创建连接记录、不接触上游；Electron 会话通过现有凭据映射注册本地凭据，Claude 会话请求走代理登录 fetch，子进程、主进程全局 `fetch` 与 Rust 桥接通过带凭据的代理 URL 透传，快照与日志不保存本地 token。
+  - `capture-channels.ts` 将提供商通道拆分为按 `provider.app` 决定路由源的 `claude-*`／`agent-claude` 组合通道，`cc-switch-bridge-network.ts` 按 `claudeManaged` 选择路由通道，主机名只用于展示标签。
+  - 新增 `src/main/network/capture-session-coverage.ts`，仅在会话实际应用结果是本地捕获端口时关闭 `webRequest` 观察；会话回退系统／上游代理时保留观察器。
+  - `network-policy.ts` 增加 `unspecifiedHost`／`localListenerHost`，`capture-route.ts`、自环检查与 `ownsManagedEndpoint` 拒绝 `0.0.0.0`／`::`／回环自连，并让私有 LAN 与 `.local` 直连；新增 `CAPTURE_PROXY_NO_PROXY` 并用于捕获环境变量。
+  - `connection-process-owner.ts` 新增 `ProcessOwnerLookup`，按代理端口做并发单飞和 1.5 秒冷却缓存。
+  - 显式启动／账号代理环境在 `applyCaptureProxyToLaunch`、`structuredAgentLaunchEnv`、`withConfiguredProxyEnv` 中保留；`cc-switch-cliproxy-gateway.ts` 在捕获可用时将网关 `proxy-url` 指向 `agy` 捕获通道（配置写入仍为 0600，真实二进制代理认证未做端到端验证）。
+- **回归测试**：
+  - `src/main/network/managed/network-capture.test.ts`（407 未授权/跨通道拒绝且上游 0 接触、授权 CONNECT、本地 token 不出快照、私有 LAN 直连、0.0.0.0/:: 自环拒绝、双向策略路由、Node 主进程认证 fetch）
+  - `src/main/network/managed/capture-proxy-auth.test.ts`（每通道高熵凭据、轮换、常量时间校验、凭据 URL 编码）
+  - `src/main/network/managed/capture-route.test.ts`（私有 LAN 直连、提供商路由源与展示标签分离）
+  - `src/main/cc-switch/cc-switch-bridge-capture.test.ts`（Claude+第三方 baseURL、非 Claude+Anthropic 域名双向回归）
+  - `src/main/network/proxy-session-application.test.ts`（捕获/严格会话凭据注册、回退时观察器保留）
+  - `src/main/network/managed/connection-process-owner.test.ts`（并发单飞与冷却）
+  - `src/main/network/managed/capture-proxy-environment.test.ts`、`src/main/network/configured-proxy-child-env-capture.test.ts`（显式代理保留、捕获 NO_PROXY 与凭据环境）
+- **重构注意事项**：
+  - 任何新增本地捕获监听端口必须绑定随机每通道凭据并在转发前校验；**禁止出现无认证的回环开放代理**，也不得把本地 token 写入连接表、IPC 或日志。
+  - 提供商路由策略只能由 `provider.app` 与既有 managed/claudeProxy 决策决定，主机名只能影响展示标签；不允许用域名推断切换严格路由。
+  - 捕获代理回退到旧代理路径时，必须保留观察层，不能让窗口流量处于既不捕获也不观察的状态；本地 token 与上游代理凭据必须分离，未授权请求不得触发上游连接。

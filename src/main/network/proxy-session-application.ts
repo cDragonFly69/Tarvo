@@ -83,32 +83,23 @@ export async function resolveAndApplySessionProxy(
   options: SessionProxyApplicationOptions
 ): Promise<ProxyApplyResult> {
   const managedEndpoint = options.managedSource && protectedProxyEndpoint(options.managedSource)
-  if (managedEndpoint) {
+  const captureEndpoint =
+    !managedEndpoint && options.managedSource
+      ? await captureProxyEndpointForSession(options.managedSource)
+      : undefined
+  const endpoint = managedEndpoint || captureEndpoint
+  if (endpoint) {
+    const { proxyRules, credentials } = separateElectronProxyCredentials(endpoint)
     return applySessionProxyResult(
       proxySession,
       state,
       {
         source: 'settings',
-        proxyRules: managedEndpoint,
-        proxyBypassRules: '<-loopback>'
+        proxyRules,
+        proxyBypassRules: managedEndpoint ? '<-loopback>' : CAPTURE_SESSION_BYPASS_RULES
       },
-      null
+      credentials
     )
-  }
-  if (options.managedSource) {
-    const captureEndpoint = await captureProxyEndpointForSession(options.managedSource)
-    if (captureEndpoint) {
-      return applySessionProxyResult(
-        proxySession,
-        state,
-        {
-          source: 'settings',
-          proxyRules: captureEndpoint,
-          proxyBypassRules: CAPTURE_SESSION_BYPASS_RULES
-        },
-        null
-      )
-    }
   }
   const env = options.env ?? process.env
   const configured = normalizeProxyUrl(settings.httpProxyUrl)
