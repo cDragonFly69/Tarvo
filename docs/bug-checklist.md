@@ -400,3 +400,21 @@
 - **重构注意事项**：
   - 打包应用内懒加载 chunk 失败时**不要默认只做渲染器内 `location.reload()`**；应用可能正处于覆盖安装后的旧主进程，必须优先走完整应用 relaunch（或由主进程自检 asar 版本后退出重建），否则会白屏。
   - 任何覆盖 `/Applications/Tavro.app` 的安装流程必须先提示并退出正在运行的旧进程，避免旧主进程继续持有已替换的 asar/unpacked 文件；恢复逻辑必须保留未保存编辑器内容的 checkpoint 保护，checkpoint 拒绝时不得强制重载。
+
+### BUG-025：左下角账号菜单点击「检查更新」无任何可见响应
+
+- **状态**：已修复（`b5f793723`）
+- **分类**：应用更新 / 侧边栏账号菜单 / 交互反馈
+- **现象**：左下角账号菜单中即使右侧已显示 `• 1` 待更新角标，点击「检查更新」后界面既不打开更新详情面板，也不显示检查中、已是最新、发现新版本或失败提示，看起来完全无响应。
+- **根因**：
+  1. `SidebarAccountMenuContent.tsx` 的 `checkUpdates` 只静默触发 `window.api.updater.check({})` 与 `forceCheckAgentCliUpdates(local)`，没有打开任何更新视图，也没有订阅或展示检查状态；错误被空的 `.catch(() => {})` 吞掉。
+  2. 账号菜单点击后不会关闭弹层，且 `SidebarUpdateIconButton` 在没有活跃更新状态时自身隐藏，导致已缓存 `• 1` 时点击只会再次后台检查，用户看不到任何变化。
+  3. `AgentCliUpdateCenterBody` 对应用层 `checking`/`error` 状态均落入「Up to date」分支，失败信息也无法在更新中心呈现。
+- **修复方案**：
+  - 在 `SidebarAccountSwitcher.tsx` 新增 `updateCenterOpen` 状态，点击菜单「检查更新」时关闭账号弹层并打开复用的 `SettingsUpdateCenterDialog`；`SidebarAccountPopoverCard.tsx` 与 `SidebarAccountMenuContent.tsx` 改为通过 `onOpenUpdates` 回调触发，保留原有 `• 1` / 版本角标与其余菜单项行为。
+  - 在 `use-agent-cli-update-center-state.ts` 新增 `options.forceCheckOnOpen`，仅在弹窗由关到开时执行一次强制检查，同时触发 `window.api.updater.check({})` 与 `forceCheckAgentCliUpdates`，并收集应用/CLI 检查失败信息为 `checkError`；修复因 `groups` 变化重复触发打开检查的问题。
+  - 在 `AgentCliUpdateCenterBody.tsx` 补充应用 `checking` 转圈与「检查中」、`error` 失败徽标与错误详情，以及 `checkError` 失败横幅，并将 `checkError` 透传给侧边栏、应用栏和状态栏更新中心入口。
+- **回归测试**：`src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx`（无缓存更新时打开更新中心并触发应用+CLI检查且显示检查中、已有 `• 1` 时立即展示更新列表、检查失败显示错误信息、应用错误状态展示）、`src/renderer/src/components/sidebar/chrome/SidebarAccountPopoverCard.test.tsx`（`• 1` 角标与 `onOpenUpdates` 回调）。
+- **重构注意事项**：
+  - 菜单或托盘中的「检查更新」入口必须导向可见的更新视图并展示检查中/结果/失败状态，**禁止只调用后台检查 RPC 后吞掉错误**。
+  - 更新中心打开时的强制检查必须用「打开边沿」触发，避免依赖项（如主机/更新列表）变化导致重复请求风暴。
