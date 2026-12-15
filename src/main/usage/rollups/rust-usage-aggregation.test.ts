@@ -1,4 +1,9 @@
+import { spawnProcess } from '@tavro/process-host'
 import { afterEach, expect, test, vi } from 'vitest'
+import {
+  disposeRustMultiplexClient,
+  getRustMultiplexClient
+} from '../../rust-runtime/rust-multiplex-client'
 import {
   codexUsageAggregation,
   type CodexUsageMetric
@@ -9,7 +14,7 @@ import {
   type OpenCodeUsageMetric
 } from '../../opencode-usage/opencode-usage-aggregation'
 import type { MuseUsageMetric } from '../../muse-usage/types'
-import { aggregateUsageEventsWithRust } from './rust-usage-aggregation'
+import { aggregateUsageEventsWithRust, createRustUsageAccumulator } from './rust-usage-aggregation'
 
 const NOW_MS = Date.parse('2026-12-07T00:00:00.000Z')
 const BASE_EVENT = {
@@ -30,6 +35,7 @@ const BASE_EVENT = {
 
 afterEach(() => {
   vi.useRealTimers()
+  disposeRustMultiplexClient()
 })
 
 test('Rust stdin usage aggregation matches JS rollups across codex, opencode, and muse', async () => {
@@ -81,4 +87,39 @@ test('Rust stdin usage aggregation matches JS rollups across codex, opencode, an
 
   const empty = await aggregateUsageEventsWithRust<typeof BASE_EVENT, MuseUsageMetric>('muse', [])
   expect(empty).toEqual({ sessions: [], dailyAggregates: [] })
+})
+
+test('multiplexed add batches writes with bounded in-flight requests and matches legacy aggregation', async () => {
+  const events = Array.from({ length: 240 }, (_, index) => ({
+    ...BASE_EVENT,
+    sessionId: `session-${index % 12}`,
+    timestamp: new Date(NOW_MS - index * 1000).toISOString(),
+    projectLabel: `Project ${'x'.repeat(1024)}`
+  }))
+  const expected = await aggregateUsageEventsWithRust<typeof BASE_EVENT, MuseUsageMetric>(
+    'muse',
+    events,
+    'retained',
+    { nowMs: NOW_MS, locale: 'en-US', spawnProcess }
+  )
+  const accumulator = createRustUsageAccumulator<typeof BASE_EVENT, MuseUsageMetric>(
+    'muse',
+    'retained',
+    { nowMs: NOW_MS, locale: 'en-US' }
+  )
+  const client = getRustMultiplexClient()
+  let maxPending = 0
+  try {
+    for (const event of events) {
+      await accumulator.add(event)
+      maxPending = Math.max(maxPending, client.pendingRequestCount)
+    }
+    expect(maxPending).toBeGreaterThan(0)
+    expect(maxPending).toBeLessThanOrEqual(3)
+    const result = await accumulator.finalize()
+    expect(result).toEqual(expected)
+    expect(client.pendingRequestCount).toBe(0)
+  } finally {
+    await accumulator.abort()
+  }
 })

@@ -1,82 +1,82 @@
 {
-  "generatedAt": "2026-12-14T17:01:09.858Z",
+  "generatedAt": "2026-12-15T00:34:40.846Z",
   "platform": "darwin-arm64",
   "nodeVersion": "v26.12.1",
   "cpuModel": "Apple M4 Max",
   "cpuCores": 14,
-  "loadavgStart": [47.23828125, 48.6015625, 49.83251953125],
-  "loadavgEnd": [42.3759765625, 46.89208984375, 49.095703125],
+  "loadavgStart": [32.6455078125, 48.75634765625, 56.396484375],
+  "loadavgEnd": [36.0205078125, 45.3115234375, 54.4296875],
   "pairs": 6,
   "beforeRef": "f68282fa859207d8a42295577dabb9b5b5026319",
   "runtimePath": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-  "runtimeSha256": "4de4a5818f564ef46f7c5888b20250bf64dd1b975a8fa473d32d3a84246eea2d",
+  "runtimeSha256": "f2824394d9fad8422e6b1e775ada0620f2ab432d2a767304d1b2509df7085529",
   "scenarios": {
     "full-chain-cold-5-providers": {
       "before": {
         "totalE2eMs": {
           "samples": 6,
-          "medianMs": 241.5,
-          "p95Ms": 265.4,
-          "minMs": 225.8,
-          "maxMs": 265.4
+          "medianMs": 254.3,
+          "p95Ms": 274.8,
+          "minMs": 242.5,
+          "maxMs": 274.8
         },
         "scanMs": {
           "samples": 6,
-          "medianMs": 237.3,
-          "p95Ms": 261.2,
-          "minMs": 221.7,
-          "maxMs": 261.2
+          "medianMs": 250.3,
+          "p95Ms": 270.7,
+          "minMs": 238.5,
+          "maxMs": 270.7
         },
         "providerScanMs": {
           "claudeUsage": {
             "samples": 6,
-            "medianMs": 172.2,
-            "p95Ms": 188.5,
-            "minMs": 155.1,
-            "maxMs": 188.5
+            "medianMs": 182.1,
+            "p95Ms": 197.1,
+            "minMs": 172.5,
+            "maxMs": 197.1
           },
           "codexUsage": {
             "samples": 6,
-            "medianMs": 237.3,
-            "p95Ms": 261.2,
-            "minMs": 221.7,
-            "maxMs": 261.2
+            "medianMs": 250.2,
+            "p95Ms": 270.7,
+            "minMs": 238.3,
+            "maxMs": 270.7
           },
           "openCodeUsage": {
             "samples": 6,
-            "medianMs": 101.8,
-            "p95Ms": 111.6,
-            "minMs": 75.1,
-            "maxMs": 111.6
+            "medianMs": 83.8,
+            "p95Ms": 119.9,
+            "minMs": 73.2,
+            "maxMs": 119.9
           },
           "museUsage": {
             "samples": 6,
-            "medianMs": 164.3,
-            "p95Ms": 187,
-            "minMs": 143.9,
-            "maxMs": 187
+            "medianMs": 171.5,
+            "p95Ms": 195.6,
+            "minMs": 154.5,
+            "maxMs": 195.6
           },
           "antigravityUsage": {
             "samples": 6,
-            "medianMs": 101.9,
-            "p95Ms": 111.7,
-            "minMs": 75.2,
-            "maxMs": 111.7
+            "medianMs": 111.3,
+            "p95Ms": 120.8,
+            "minMs": 82.1,
+            "maxMs": 120.8
           }
         },
         "ipcSnapshotMs": {
           "samples": 6,
           "medianMs": 3.5,
           "p95Ms": 3.7,
-          "minMs": 3.2,
+          "minMs": 3.4,
           "maxMs": 3.7
         },
         "parentCurrentRssMiB": {
           "samples": 6,
-          "medianMs": 90.7,
-          "p95Ms": 92.4,
-          "minMs": 88.6,
-          "maxMs": 92.4
+          "medianMs": 89.8,
+          "p95Ms": 91.8,
+          "minMs": 87.6,
+          "maxMs": 91.8
         },
         "rustChildrenRssMiB": {
           "samples": 6,
@@ -87,10 +87,10 @@
         },
         "peakRustChildrenRssMiB": {
           "samples": 6,
-          "medianMs": 29.5,
-          "p95Ms": 34,
-          "minMs": 7.3,
-          "maxMs": 34
+          "medianMs": 25.8,
+          "p95Ms": 34.4,
+          "minMs": 12.9,
+          "maxMs": 34.4
         },
         "maxPeakLiveChildCount": 6,
         "maxOrphanChildCount": 0,
@@ -109,24 +109,24 @@
         "samples": [
           {
             "pair": 1,
-            "scanMs": 236.01441699999998,
+            "scanMs": 238.49454199999997,
             "providerScanMs": {
-              "openCodeUsage": 105,
-              "antigravityUsage": 105,
-              "museUsage": 166.9,
-              "claudeUsage": 168.4,
-              "codexUsage": 236
+              "openCodeUsage": 119.9,
+              "antigravityUsage": 119.9,
+              "museUsage": 154.5,
+              "claudeUsage": 195.6,
+              "codexUsage": 238.3
             },
-            "ipcSnapshotMs": 3.439708000000053,
-            "uiViewModelMs": 0.6078339999999685,
-            "totalE2eMs": 240.061959,
-            "parentCurrentRssBytes": 96921392,
-            "parentPeakRssBytes": 134889472,
+            "ipcSnapshotMs": 3.395750000000021,
+            "uiViewModelMs": 0.601291999999944,
+            "totalE2eMs": 242.49158399999993,
+            "parentCurrentRssBytes": 96282320,
+            "parentPeakRssBytes": 134316032,
             "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 35684352,
-            "peakLiveChildCount": 6,
-            "combinedTreeRssBytes": 96921392,
-            "peakCombinedTreeRssBytes": 111910544,
+            "peakRustChildrenRssBytes": 36110336,
+            "peakLiveChildCount": 5,
+            "combinedTreeRssBytes": 96282320,
+            "peakCombinedTreeRssBytes": 104913616,
             "liveChildCount": 0,
             "liveChildren": [],
             "orphanChildCount": 0,
@@ -157,24 +157,24 @@
           },
           {
             "pair": 2,
-            "scanMs": 238.58495799999997,
+            "scanMs": 257.73974999999996,
             "providerScanMs": {
-              "openCodeUsage": 75.1,
-              "antigravityUsage": 75.2,
-              "museUsage": 143.9,
-              "claudeUsage": 176,
-              "codexUsage": 238.5
+              "openCodeUsage": 78,
+              "antigravityUsage": 111.1,
+              "museUsage": 171.9,
+              "claudeUsage": 173.4,
+              "codexUsage": 257.7
             },
-            "ipcSnapshotMs": 3.737583000000029,
-            "uiViewModelMs": 0.6795839999999771,
-            "totalE2eMs": 243.00212499999998,
-            "parentCurrentRssBytes": 96184280,
-            "parentPeakRssBytes": 134037504,
+            "ipcSnapshotMs": 3.3695000000000164,
+            "uiViewModelMs": 0.5984589999999912,
+            "totalE2eMs": 261.707709,
+            "parentCurrentRssBytes": 94398040,
+            "parentPeakRssBytes": 132513792,
             "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 14057472,
-            "peakLiveChildCount": 3,
-            "combinedTreeRssBytes": 96184280,
-            "peakCombinedTreeRssBytes": 96184280,
+            "peakRustChildrenRssBytes": 29474816,
+            "peakLiveChildCount": 6,
+            "combinedTreeRssBytes": 94398040,
+            "peakCombinedTreeRssBytes": 97458872,
             "liveChildCount": 0,
             "liveChildren": [],
             "orphanChildCount": 0,
@@ -205,24 +205,24 @@
           },
           {
             "pair": 3,
-            "scanMs": 261.22249999999997,
+            "scanMs": 238.530459,
             "providerScanMs": {
-              "openCodeUsage": 107.1,
-              "antigravityUsage": 107.2,
-              "museUsage": 187,
-              "claudeUsage": 188.5,
-              "codexUsage": 261.2
+              "openCodeUsage": 73.2,
+              "antigravityUsage": 111.5,
+              "museUsage": 171.1,
+              "claudeUsage": 172.5,
+              "codexUsage": 238.5
             },
-            "ipcSnapshotMs": 3.565667000000019,
-            "uiViewModelMs": 0.6415000000000077,
-            "totalE2eMs": 265.429667,
-            "parentCurrentRssBytes": 92939624,
-            "parentPeakRssBytes": 131235840,
+            "ipcSnapshotMs": 3.483624999999961,
+            "uiViewModelMs": 0.6016250000000127,
+            "totalE2eMs": 242.61570899999998,
+            "parentCurrentRssBytes": 94824000,
+            "parentPeakRssBytes": 132972544,
             "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 32276480,
-            "peakLiveChildCount": 6,
-            "combinedTreeRssBytes": 92939624,
-            "peakCombinedTreeRssBytes": 101686616,
+            "peakRustChildrenRssBytes": 16515072,
+            "peakLiveChildCount": 3,
+            "combinedTreeRssBytes": 94824000,
+            "peakCombinedTreeRssBytes": 94824000,
             "liveChildCount": 0,
             "liveChildren": [],
             "orphanChildCount": 0,
@@ -253,24 +253,24 @@
           },
           {
             "pair": 4,
-            "scanMs": 227.249958,
+            "scanMs": 242.76408300000003,
             "providerScanMs": {
-              "openCodeUsage": 98.7,
-              "antigravityUsage": 98.8,
-              "museUsage": 161.6,
-              "claudeUsage": 163,
-              "codexUsage": 227.2
+              "openCodeUsage": 99.7,
+              "antigravityUsage": 99.8,
+              "museUsage": 176.3,
+              "claudeUsage": 177.9,
+              "codexUsage": 242.7
             },
-            "ipcSnapshotMs": 3.5960000000000036,
-            "uiViewModelMs": 0.6221669999999904,
-            "totalE2eMs": 231.468125,
-            "parentCurrentRssBytes": 94791520,
-            "parentPeakRssBytes": 132726784,
+            "ipcSnapshotMs": 3.4471249999999714,
+            "uiViewModelMs": 0.602958000000001,
+            "totalE2eMs": 246.814166,
+            "parentCurrentRssBytes": 91890904,
+            "parentPeakRssBytes": 130301952,
             "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 7700480,
+            "peakRustChildrenRssBytes": 24707072,
             "peakLiveChildCount": 6,
-            "combinedTreeRssBytes": 94791520,
-            "peakCombinedTreeRssBytes": 94791520,
+            "combinedTreeRssBytes": 91890904,
+            "peakCombinedTreeRssBytes": 92625496,
             "liveChildCount": 0,
             "liveChildren": [],
             "orphanChildCount": 0,
@@ -301,24 +301,24 @@
           },
           {
             "pair": 5,
-            "scanMs": 252.973,
+            "scanMs": 265.198459,
             "providerScanMs": {
-              "openCodeUsage": 111.6,
-              "antigravityUsage": 111.7,
-              "museUsage": 181.3,
-              "claudeUsage": 182.8,
-              "codexUsage": 252.9
+              "openCodeUsage": 82,
+              "antigravityUsage": 82.1,
+              "museUsage": 155.4,
+              "claudeUsage": 186.2,
+              "codexUsage": 265.2
             },
-            "ipcSnapshotMs": 3.236582999999996,
-            "uiViewModelMs": 0.5865000000000009,
-            "totalE2eMs": 256.796083,
-            "parentCurrentRssBytes": 95315736,
-            "parentPeakRssBytes": 133300224,
+            "ipcSnapshotMs": 3.735749999999996,
+            "uiViewModelMs": 0.6115409999999883,
+            "totalE2eMs": 269.54575,
+            "parentCurrentRssBytes": 93906472,
+            "parentPeakRssBytes": 132038656,
             "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 33636352,
-            "peakLiveChildCount": 5,
-            "combinedTreeRssBytes": 95315736,
-            "peakCombinedTreeRssBytes": 111632448,
+            "peakRustChildrenRssBytes": 13549568,
+            "peakLiveChildCount": 6,
+            "combinedTreeRssBytes": 93906472,
+            "peakCombinedTreeRssBytes": 95298008,
             "liveChildCount": 0,
             "liveChildren": [],
             "orphanChildCount": 0,
@@ -349,24 +349,24 @@
           },
           {
             "pair": 6,
-            "scanMs": 221.747583,
+            "scanMs": 270.736958,
             "providerScanMs": {
-              "openCodeUsage": 95,
-              "antigravityUsage": 95.1,
-              "museUsage": 153.7,
-              "claudeUsage": 155.1,
-              "codexUsage": 221.7
+              "openCodeUsage": 85.5,
+              "antigravityUsage": 120.8,
+              "museUsage": 195.6,
+              "claudeUsage": 197.1,
+              "codexUsage": 270.7
             },
-            "ipcSnapshotMs": 3.337291999999991,
-            "uiViewModelMs": 0.751542000000029,
-            "totalE2eMs": 225.836417,
-            "parentCurrentRssBytes": 93676976,
-            "parentPeakRssBytes": 131940352,
+            "ipcSnapshotMs": 3.4699999999999704,
+            "uiViewModelMs": 0.6102080000000001,
+            "totalE2eMs": 274.817166,
+            "parentCurrentRssBytes": 93054504,
+            "parentPeakRssBytes": 131235840,
             "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 29655040,
-            "peakLiveChildCount": 6,
-            "combinedTreeRssBytes": 93676976,
-            "peakCombinedTreeRssBytes": 102932544,
+            "peakRustChildrenRssBytes": 34258944,
+            "peakLiveChildCount": 5,
+            "combinedTreeRssBytes": 93054504,
+            "peakCombinedTreeRssBytes": 101440208,
             "liveChildCount": 0,
             "liveChildren": [],
             "orphanChildCount": 0,
@@ -400,84 +400,84 @@
       "after": {
         "totalE2eMs": {
           "samples": 6,
-          "medianMs": 175.1,
-          "p95Ms": 178.5,
-          "minMs": 166.4,
-          "maxMs": 178.5
+          "medianMs": 182,
+          "p95Ms": 292.8,
+          "minMs": 170.5,
+          "maxMs": 292.8
         },
         "scanMs": {
           "samples": 6,
-          "medianMs": 170.9,
-          "p95Ms": 174.4,
-          "minMs": 162.5,
-          "maxMs": 174.4
+          "medianMs": 178,
+          "p95Ms": 288.7,
+          "minMs": 166.6,
+          "maxMs": 288.7
         },
         "providerScanMs": {
           "claudeUsage": {
             "samples": 6,
-            "medianMs": 135.3,
-            "p95Ms": 159.9,
-            "minMs": 132.1,
-            "maxMs": 159.9
+            "medianMs": 151.2,
+            "p95Ms": 242.6,
+            "minMs": 134,
+            "maxMs": 242.6
           },
           "codexUsage": {
             "samples": 6,
-            "medianMs": 170.9,
-            "p95Ms": 174.4,
-            "minMs": 162.5,
-            "maxMs": 174.4
+            "medianMs": 177.9,
+            "p95Ms": 288.7,
+            "minMs": 166.5,
+            "maxMs": 288.7
           },
           "openCodeUsage": {
             "samples": 6,
-            "medianMs": 99.6,
-            "p95Ms": 113.3,
-            "minMs": 97.5,
-            "maxMs": 113.3
+            "medianMs": 102.2,
+            "p95Ms": 175.3,
+            "minMs": 71.9,
+            "maxMs": 175.3
           },
           "museUsage": {
             "samples": 6,
-            "medianMs": 122.2,
-            "p95Ms": 132.5,
-            "minMs": 100,
-            "maxMs": 132.5
+            "medianMs": 125.8,
+            "p95Ms": 175.8,
+            "minMs": 111.9,
+            "maxMs": 175.8
           },
           "antigravityUsage": {
             "samples": 6,
-            "medianMs": 99.6,
-            "p95Ms": 113.3,
-            "minMs": 97.1,
-            "maxMs": 113.3
+            "medianMs": 102.3,
+            "p95Ms": 175.3,
+            "minMs": 71.6,
+            "maxMs": 175.3
           }
         },
         "ipcSnapshotMs": {
           "samples": 6,
-          "medianMs": 3.3,
-          "p95Ms": 3.8,
-          "minMs": 3.2,
-          "maxMs": 3.8
+          "medianMs": 3.4,
+          "p95Ms": 3.4,
+          "minMs": 3.3,
+          "maxMs": 3.4
         },
         "parentCurrentRssMiB": {
           "samples": 6,
-          "medianMs": 93.4,
+          "medianMs": 95.5,
           "p95Ms": 99.7,
-          "minMs": 92.1,
+          "minMs": 93.5,
           "maxMs": 99.7
         },
         "rustChildrenRssMiB": {
           "samples": 6,
-          "medianMs": 11.3,
-          "p95Ms": 11.5,
-          "minMs": 11.1,
-          "maxMs": 11.5
+          "medianMs": 11.5,
+          "p95Ms": 11.7,
+          "minMs": 11.3,
+          "maxMs": 11.7
         },
         "peakRustChildrenRssMiB": {
           "samples": 6,
-          "medianMs": 11.3,
-          "p95Ms": 11.5,
-          "minMs": 11.1,
-          "maxMs": 11.5
+          "medianMs": 11.5,
+          "p95Ms": 11.7,
+          "minMs": 11.3,
+          "maxMs": 11.7
         },
-        "maxPeakLiveChildCount": 1,
+        "maxPeakLiveChildCount": 2,
         "maxOrphanChildCount": 0,
         "allSnapshotHashesMatch": true,
         "allUiHashesMatch": true,
@@ -494,29 +494,29 @@
         "samples": [
           {
             "pair": 1,
-            "scanMs": 170.71966600000002,
+            "scanMs": 195.336,
             "providerScanMs": {
-              "openCodeUsage": 99.4,
-              "antigravityUsage": 99.4,
-              "museUsage": 100,
-              "claudeUsage": 136.7,
-              "codexUsage": 170.7
+              "openCodeUsage": 118.1,
+              "antigravityUsage": 118.2,
+              "museUsage": 118.9,
+              "claudeUsage": 154.3,
+              "codexUsage": 195.3
             },
-            "ipcSnapshotMs": 3.8198749999999677,
-            "uiViewModelMs": 0.622709000000043,
-            "totalE2eMs": 175.16225000000003,
-            "parentCurrentRssBytes": 98379952,
-            "parentPeakRssBytes": 136101888,
-            "rustChildrenRssBytes": 11829248,
-            "peakRustChildrenRssBytes": 11829248,
+            "ipcSnapshotMs": 3.3104169999999726,
+            "uiViewModelMs": 0.5971660000000156,
+            "totalE2eMs": 199.243583,
+            "parentCurrentRssBytes": 104508528,
+            "parentPeakRssBytes": 141639680,
+            "rustChildrenRssBytes": 12173312,
+            "peakRustChildrenRssBytes": 12173312,
             "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 110209200,
-            "peakCombinedTreeRssBytes": 110209200,
+            "combinedTreeRssBytes": 116681840,
+            "peakCombinedTreeRssBytes": 116681840,
             "liveChildCount": 1,
             "liveChildren": [
               {
                 "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 11829248
+                "rssBytes": 12173312
               }
             ],
             "orphanChildCount": 0,
@@ -547,29 +547,29 @@
           },
           {
             "pair": 2,
-            "scanMs": 171.710459,
+            "scanMs": 166.56045799999998,
             "providerScanMs": {
-              "openCodeUsage": 99.3,
-              "antigravityUsage": 99.3,
-              "museUsage": 132.5,
+              "openCodeUsage": 101.1,
+              "antigravityUsage": 101.2,
+              "museUsage": 132.6,
               "claudeUsage": 134,
-              "codexUsage": 171.7
+              "codexUsage": 166.5
             },
-            "ipcSnapshotMs": 3.3583750000000236,
-            "uiViewModelMs": 0.5904999999999632,
-            "totalE2eMs": 175.65933399999997,
-            "parentCurrentRssBytes": 104573920,
-            "parentPeakRssBytes": 141737984,
-            "rustChildrenRssBytes": 11911168,
-            "peakRustChildrenRssBytes": 11911168,
+            "ipcSnapshotMs": 3.3470000000000084,
+            "uiViewModelMs": 0.6005419999999901,
+            "totalE2eMs": 170.50799999999998,
+            "parentCurrentRssBytes": 98003216,
+            "parentPeakRssBytes": 135725056,
+            "rustChildrenRssBytes": 12091392,
+            "peakRustChildrenRssBytes": 12091392,
             "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 116485088,
-            "peakCombinedTreeRssBytes": 116485088,
+            "combinedTreeRssBytes": 110094608,
+            "peakCombinedTreeRssBytes": 110094608,
             "liveChildCount": 1,
             "liveChildren": [
               {
                 "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 11911168
+                "rssBytes": 12091392
               }
             ],
             "orphanChildCount": 0,
@@ -600,29 +600,29 @@
           },
           {
             "pair": 3,
-            "scanMs": 171.137959,
+            "scanMs": 181.175542,
             "providerScanMs": {
-              "openCodeUsage": 99.8,
-              "antigravityUsage": 99.8,
-              "museUsage": 131.9,
-              "claudeUsage": 133.3,
-              "codexUsage": 171.1
+              "openCodeUsage": 81.9,
+              "antigravityUsage": 81.9,
+              "museUsage": 115.2,
+              "claudeUsage": 148,
+              "codexUsage": 181.1
             },
-            "ipcSnapshotMs": 3.256541000000027,
-            "uiViewModelMs": 0.5868749999999636,
-            "totalE2eMs": 174.98137499999999,
-            "parentCurrentRssBytes": 98347088,
-            "parentPeakRssBytes": 136134656,
-            "rustChildrenRssBytes": 11649024,
-            "peakRustChildrenRssBytes": 11649024,
+            "ipcSnapshotMs": 3.292250000000024,
+            "uiViewModelMs": 0.5874579999999696,
+            "totalE2eMs": 185.05525,
+            "parentCurrentRssBytes": 99854488,
+            "parentPeakRssBytes": 137609216,
+            "rustChildrenRssBytes": 12107776,
+            "peakRustChildrenRssBytes": 12107776,
             "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 109996112,
-            "peakCombinedTreeRssBytes": 109996112,
+            "combinedTreeRssBytes": 111962264,
+            "peakCombinedTreeRssBytes": 111962264,
             "liveChildCount": 1,
             "liveChildren": [
               {
                 "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 11649024
+                "rssBytes": 12107776
               }
             ],
             "orphanChildCount": 0,
@@ -653,24 +653,735 @@
           },
           {
             "pair": 4,
-            "scanMs": 167.93200000000002,
+            "scanMs": 288.70629099999996,
             "providerScanMs": {
-              "antigravityUsage": 97.1,
-              "openCodeUsage": 97.5,
-              "museUsage": 130.6,
-              "claudeUsage": 132.1,
-              "codexUsage": 167.9
+              "openCodeUsage": 175.3,
+              "antigravityUsage": 175.3,
+              "museUsage": 175.8,
+              "claudeUsage": 242.6,
+              "codexUsage": 288.7
             },
-            "ipcSnapshotMs": 3.292958999999996,
-            "uiViewModelMs": 0.5978330000000085,
-            "totalE2eMs": 171.822792,
-            "parentCurrentRssBytes": 96544536,
-            "parentPeakRssBytes": 134676480,
+            "ipcSnapshotMs": 3.386000000000024,
+            "uiViewModelMs": 0.6968749999999773,
+            "totalE2eMs": 292.78916599999997,
+            "parentCurrentRssBytes": 101165544,
+            "parentPeakRssBytes": 138674176,
+            "rustChildrenRssBytes": 12271616,
+            "peakRustChildrenRssBytes": 12271616,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 113437160,
+            "peakCombinedTreeRssBytes": 113437160,
+            "liveChildCount": 1,
+            "liveChildren": [
+              {
+                "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
+                "rssBytes": 12271616
+              }
+            ],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 5,
+            "scanMs": 174.91166699999997,
+            "providerScanMs": {
+              "openCodeUsage": 103.2,
+              "antigravityUsage": 103.3,
+              "museUsage": 135.5,
+              "claudeUsage": 136.9,
+              "codexUsage": 174.8
+            },
+            "ipcSnapshotMs": 3.362583000000029,
+            "uiViewModelMs": 0.609375,
+            "totalE2eMs": 178.883625,
+            "parentCurrentRssBytes": 100378992,
+            "parentPeakRssBytes": 137986048,
+            "rustChildrenRssBytes": 11943936,
+            "peakRustChildrenRssBytes": 11943936,
+            "peakLiveChildCount": 2,
+            "combinedTreeRssBytes": 112322928,
+            "peakCombinedTreeRssBytes": 112322928,
+            "liveChildCount": 1,
+            "liveChildren": [
+              {
+                "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
+                "rssBytes": 11943936
+              }
+            ],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 6,
+            "scanMs": 173.96095799999998,
+            "providerScanMs": {
+              "antigravityUsage": 71.6,
+              "openCodeUsage": 71.9,
+              "museUsage": 111.9,
+              "claudeUsage": 170.7,
+              "codexUsage": 173.9
+            },
+            "ipcSnapshotMs": 3.3753750000000196,
+            "uiViewModelMs": 0.5955839999999739,
+            "totalE2eMs": 177.93191699999997,
+            "parentCurrentRssBytes": 99461536,
+            "parentPeakRssBytes": 137003008,
+            "rustChildrenRssBytes": 11845632,
+            "peakRustChildrenRssBytes": 11829248,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 111307168,
+            "peakCombinedTreeRssBytes": 111307168,
+            "liveChildCount": 1,
+            "liveChildren": [
+              {
+                "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
+                "rssBytes": 11845632
+              }
+            ],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          }
+        ]
+      },
+      "parity": {
+        "snapshotHashesMatch": true,
+        "uiViewModelHashesMatch": true,
+        "sourceCacheHashesMatch": true,
+        "totalsMatch": true,
+        "zeroOrphansAfterStop": true
+      },
+      "deltaPct": {
+        "totalE2eMedianPct": -28.43,
+        "totalE2eP95Pct": 6.55,
+        "scanMedianPct": -28.89,
+        "scanP95Pct": 6.65,
+        "rustChildrenRssMedianPct": 0,
+        "peakRustChildrenRssMedianPct": -55.43
+      }
+    },
+    "full-chain-warm-5-providers": {
+      "before": {
+        "totalE2eMs": {
+          "samples": 6,
+          "medianMs": 118.6,
+          "p95Ms": 170,
+          "minMs": 101.5,
+          "maxMs": 170
+        },
+        "scanMs": {
+          "samples": 6,
+          "medianMs": 118.2,
+          "p95Ms": 169.6,
+          "minMs": 101.1,
+          "maxMs": 169.6
+        },
+        "providerScanMs": {
+          "claudeUsage": {
+            "samples": 6,
+            "medianMs": 83,
+            "p95Ms": 103,
+            "minMs": 69.1,
+            "maxMs": 103
+          },
+          "codexUsage": {
+            "samples": 6,
+            "medianMs": 118.2,
+            "p95Ms": 169.6,
+            "minMs": 101.1,
+            "maxMs": 169.6
+          },
+          "openCodeUsage": {
+            "samples": 6,
+            "medianMs": 92.3,
+            "p95Ms": 105.5,
+            "minMs": 69.1,
+            "maxMs": 105.5
+          },
+          "museUsage": {
+            "samples": 6,
+            "medianMs": 104.3,
+            "p95Ms": 169.5,
+            "minMs": 93.9,
+            "maxMs": 169.5
+          },
+          "antigravityUsage": {
+            "samples": 6,
+            "medianMs": 73.4,
+            "p95Ms": 93.8,
+            "minMs": 69,
+            "maxMs": 93.8
+          }
+        },
+        "ipcSnapshotMs": {
+          "samples": 6,
+          "medianMs": 0.2,
+          "p95Ms": 0.2,
+          "minMs": 0.2,
+          "maxMs": 0.2
+        },
+        "parentCurrentRssMiB": {
+          "samples": 6,
+          "medianMs": 125.5,
+          "p95Ms": 133.8,
+          "minMs": 118.3,
+          "maxMs": 133.8
+        },
+        "rustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "minMs": 0,
+          "maxMs": 0
+        },
+        "peakRustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 0,
+          "p95Ms": 6.8,
+          "minMs": 0,
+          "maxMs": 6.8
+        },
+        "maxPeakLiveChildCount": 1,
+        "maxOrphanChildCount": 0,
+        "allSnapshotHashesMatch": true,
+        "allUiHashesMatch": true,
+        "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+        "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+        "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+        "uiTotals": {
+          "totalTokens": 1304200,
+          "sessions": 150,
+          "costKnown": true,
+          "hasPartialCost": true,
+          "providerCountWithData": 5
+        },
+        "samples": [
+          {
+            "pair": 1,
+            "scanMs": 105.55870900000002,
+            "providerScanMs": {
+              "antigravityUsage": 71.6,
+              "claudeUsage": 71.6,
+              "openCodeUsage": 105.5,
+              "museUsage": 105.5,
+              "codexUsage": 105.5
+            },
+            "ipcSnapshotMs": 0.2239160000000311,
+            "uiViewModelMs": 0.2067499999999427,
+            "totalE2eMs": 105.989375,
+            "parentCurrentRssBytes": 124072224,
+            "parentPeakRssBytes": 160366592,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 124072224,
+            "peakCombinedTreeRssBytes": 124072224,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 2,
+            "scanMs": 169.568875,
+            "providerScanMs": {
+              "antigravityUsage": 90.5,
+              "claudeUsage": 90.6,
+              "openCodeUsage": 90.6,
+              "museUsage": 169.5,
+              "codexUsage": 169.6
+            },
+            "ipcSnapshotMs": 0.24433299999998326,
+            "uiViewModelMs": 0.2271250000000009,
+            "totalE2eMs": 170.04033299999998,
+            "parentCurrentRssBytes": 139342952,
+            "parentPeakRssBytes": 175063040,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 139342952,
+            "peakCombinedTreeRssBytes": 139342952,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 3,
+            "scanMs": 134.53283399999998,
+            "providerScanMs": {
+              "antigravityUsage": 70.2,
+              "claudeUsage": 103,
+              "openCodeUsage": 103,
+              "museUsage": 103,
+              "codexUsage": 134.5
+            },
+            "ipcSnapshotMs": 0.22725000000002638,
+            "uiViewModelMs": 0.21783299999992778,
+            "totalE2eMs": 134.97791699999993,
+            "parentCurrentRssBytes": 140293992,
+            "parentPeakRssBytes": 175489024,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 7176192,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 140293992,
+            "peakCombinedTreeRssBytes": 146028320,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 4,
+            "scanMs": 123.74091599999997,
+            "providerScanMs": {
+              "antigravityUsage": 93.8,
+              "claudeUsage": 93.9,
+              "openCodeUsage": 93.9,
+              "museUsage": 93.9,
+              "codexUsage": 123.7
+            },
+            "ipcSnapshotMs": 0.24049999999999727,
+            "uiViewModelMs": 0.23458400000004076,
+            "totalE2eMs": 124.21600000000001,
+            "parentCurrentRssBytes": 130905576,
+            "parentPeakRssBytes": 166379520,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 180224,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 130905576,
+            "peakCombinedTreeRssBytes": 130905576,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 5,
+            "scanMs": 112.617167,
+            "providerScanMs": {
+              "antigravityUsage": 75.3,
+              "claudeUsage": 75.4,
+              "openCodeUsage": 75.4,
+              "museUsage": 112.5,
+              "codexUsage": 112.6
+            },
+            "ipcSnapshotMs": 0.22841600000003837,
+            "uiViewModelMs": 0.21279200000003584,
+            "totalE2eMs": 113.05837500000007,
+            "parentCurrentRssBytes": 130036024,
+            "parentPeakRssBytes": 166281216,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 130036024,
+            "peakCombinedTreeRssBytes": 130036024,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 6,
+            "scanMs": 101.07537500000001,
+            "providerScanMs": {
+              "antigravityUsage": 69,
+              "claudeUsage": 69.1,
+              "openCodeUsage": 69.1,
+              "museUsage": 101,
+              "codexUsage": 101.1
+            },
+            "ipcSnapshotMs": 0.2299160000000029,
+            "uiViewModelMs": 0.21199999999998909,
+            "totalE2eMs": 101.517291,
+            "parentCurrentRssBytes": 132379872,
+            "parentPeakRssBytes": 168001536,
+            "rustChildrenRssBytes": 0,
+            "peakRustChildrenRssBytes": 0,
+            "peakLiveChildCount": 0,
+            "combinedTreeRssBytes": 132379872,
+            "peakCombinedTreeRssBytes": 132379872,
+            "liveChildCount": 0,
+            "liveChildren": [],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          }
+        ]
+      },
+      "after": {
+        "totalE2eMs": {
+          "samples": 6,
+          "medianMs": 116.7,
+          "p95Ms": 126.7,
+          "minMs": 106,
+          "maxMs": 126.7
+        },
+        "scanMs": {
+          "samples": 6,
+          "medianMs": 116.3,
+          "p95Ms": 126.2,
+          "minMs": 105.6,
+          "maxMs": 126.2
+        },
+        "providerScanMs": {
+          "claudeUsage": {
+            "samples": 6,
+            "medianMs": 81.3,
+            "p95Ms": 94.1,
+            "minMs": 66.2,
+            "maxMs": 94.1
+          },
+          "codexUsage": {
+            "samples": 6,
+            "medianMs": 116.3,
+            "p95Ms": 126.2,
+            "minMs": 105.6,
+            "maxMs": 126.2
+          },
+          "openCodeUsage": {
+            "samples": 6,
+            "medianMs": 91.6,
+            "p95Ms": 111.6,
+            "minMs": 75.7,
+            "maxMs": 111.6
+          },
+          "museUsage": {
+            "samples": 6,
+            "medianMs": 108.5,
+            "p95Ms": 119.7,
+            "minMs": 86.9,
+            "maxMs": 119.7
+          },
+          "antigravityUsage": {
+            "samples": 6,
+            "medianMs": 81.2,
+            "p95Ms": 94.2,
+            "minMs": 66.2,
+            "maxMs": 94.2
+          }
+        },
+        "ipcSnapshotMs": {
+          "samples": 6,
+          "medianMs": 0.2,
+          "p95Ms": 0.2,
+          "minMs": 0.2,
+          "maxMs": 0.2
+        },
+        "parentCurrentRssMiB": {
+          "samples": 6,
+          "medianMs": 134.5,
+          "p95Ms": 136.3,
+          "minMs": 130.6,
+          "maxMs": 136.3
+        },
+        "rustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 11.6,
+          "p95Ms": 11.8,
+          "minMs": 11.5,
+          "maxMs": 11.8
+        },
+        "peakRustChildrenRssMiB": {
+          "samples": 6,
+          "medianMs": 11.6,
+          "p95Ms": 11.8,
+          "minMs": 11.5,
+          "maxMs": 11.8
+        },
+        "maxPeakLiveChildCount": 2,
+        "maxOrphanChildCount": 0,
+        "allSnapshotHashesMatch": true,
+        "allUiHashesMatch": true,
+        "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+        "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+        "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+        "uiTotals": {
+          "totalTokens": 1304200,
+          "sessions": 150,
+          "costKnown": true,
+          "hasPartialCost": true,
+          "providerCountWithData": 5
+        },
+        "samples": [
+          {
+            "pair": 1,
+            "scanMs": 119.71249999999998,
+            "providerScanMs": {
+              "antigravityUsage": 88.7,
+              "claudeUsage": 88.9,
+              "openCodeUsage": 88.9,
+              "museUsage": 119.7,
+              "codexUsage": 119.7
+            },
+            "ipcSnapshotMs": 0.21208400000000438,
+            "uiViewModelMs": 0.21366599999998925,
+            "totalE2eMs": 120.13824999999997,
+            "parentCurrentRssBytes": 142014864,
+            "parentPeakRssBytes": 176848896,
+            "rustChildrenRssBytes": 12320768,
+            "peakRustChildrenRssBytes": 12320768,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 154335632,
+            "peakCombinedTreeRssBytes": 154335632,
+            "liveChildCount": 1,
+            "liveChildren": [
+              {
+                "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
+                "rssBytes": 12320768
+              }
+            ],
+            "orphanChildCount": 0,
+            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
+            "providerSnapshotHashes": {
+              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
+              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
+              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
+              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
+              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
+            },
+            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
+            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
+            "providerCacheHashes": {
+              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "uiTotals": {
+              "totalTokens": 1304200,
+              "sessions": 150,
+              "costKnown": true,
+              "hasPartialCost": true,
+              "providerCountWithData": 5
+            }
+          },
+          {
+            "pair": 2,
+            "scanMs": 111.63416699999999,
+            "providerScanMs": {
+              "antigravityUsage": 66.2,
+              "claudeUsage": 66.2,
+              "openCodeUsage": 111.6,
+              "museUsage": 111.6,
+              "codexUsage": 111.6
+            },
+            "ipcSnapshotMs": 0.23479099999997288,
+            "uiViewModelMs": 0.22254200000003266,
+            "totalE2eMs": 112.0915,
+            "parentCurrentRssBytes": 140048688,
+            "parentPeakRssBytes": 174931968,
             "rustChildrenRssBytes": 12058624,
             "peakRustChildrenRssBytes": 12058624,
-            "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 108603160,
-            "peakCombinedTreeRssBytes": 108603160,
+            "peakLiveChildCount": 2,
+            "combinedTreeRssBytes": 152107312,
+            "peakCombinedTreeRssBytes": 152107312,
             "liveChildCount": 1,
             "liveChildren": [
               {
@@ -705,741 +1416,30 @@
             }
           },
           {
-            "pair": 5,
-            "scanMs": 174.41887499999999,
-            "providerScanMs": {
-              "openCodeUsage": 105.9,
-              "antigravityUsage": 106,
-              "museUsage": 106.5,
-              "claudeUsage": 138.4,
-              "codexUsage": 174.4
-            },
-            "ipcSnapshotMs": 3.4417910000000234,
-            "uiViewModelMs": 0.5920839999999998,
-            "totalE2eMs": 178.45275,
-            "parentCurrentRssBytes": 97478856,
-            "parentPeakRssBytes": 135200768,
-            "rustChildrenRssBytes": 11927552,
-            "peakRustChildrenRssBytes": 11927552,
-            "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 109406408,
-            "peakCombinedTreeRssBytes": 109406408,
-            "liveChildCount": 1,
-            "liveChildren": [
-              {
-                "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 11927552
-              }
-            ],
-            "orphanChildCount": 0,
-            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
-            "providerSnapshotHashes": {
-              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
-              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
-              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
-              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
-              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
-            },
-            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
-            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
-            "providerCacheHashes": {
-              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
-            },
-            "uiTotals": {
-              "totalTokens": 1304200,
-              "sessions": 150,
-              "costKnown": true,
-              "hasPartialCost": true,
-              "providerCountWithData": 5
-            }
-          },
-          {
-            "pair": 6,
-            "scanMs": 162.540209,
-            "providerScanMs": {
-              "openCodeUsage": 113.3,
-              "antigravityUsage": 113.3,
-              "museUsage": 113.8,
-              "claudeUsage": 159.9,
-              "codexUsage": 162.5
-            },
-            "ipcSnapshotMs": 3.2292909999999893,
-            "uiViewModelMs": 0.5898750000000064,
-            "totalE2eMs": 166.359375,
-            "parentCurrentRssBytes": 97298440,
-            "parentPeakRssBytes": 135151616,
-            "rustChildrenRssBytes": 11714560,
-            "peakRustChildrenRssBytes": 11714560,
-            "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 109013000,
-            "peakCombinedTreeRssBytes": 109013000,
-            "liveChildCount": 1,
-            "liveChildren": [
-              {
-                "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 11714560
-              }
-            ],
-            "orphanChildCount": 0,
-            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
-            "providerSnapshotHashes": {
-              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
-              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
-              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
-              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
-              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
-            },
-            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
-            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
-            "providerCacheHashes": {
-              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
-            },
-            "uiTotals": {
-              "totalTokens": 1304200,
-              "sessions": 150,
-              "costKnown": true,
-              "hasPartialCost": true,
-              "providerCountWithData": 5
-            }
-          }
-        ]
-      },
-      "parity": {
-        "snapshotHashesMatch": true,
-        "uiViewModelHashesMatch": true,
-        "sourceCacheHashesMatch": true,
-        "totalsMatch": true,
-        "zeroOrphansAfterStop": true
-      },
-      "deltaPct": {
-        "totalE2eMedianPct": -27.49,
-        "totalE2eP95Pct": -32.74,
-        "scanMedianPct": -27.98,
-        "scanP95Pct": -33.23,
-        "rustChildrenRssMedianPct": 0,
-        "peakRustChildrenRssMedianPct": -61.69
-      }
-    },
-    "full-chain-warm-5-providers": {
-      "before": {
-        "totalE2eMs": {
-          "samples": 6,
-          "medianMs": 120.1,
-          "p95Ms": 125.1,
-          "minMs": 96.4,
-          "maxMs": 125.1
-        },
-        "scanMs": {
-          "samples": 6,
-          "medianMs": 119.7,
-          "p95Ms": 124.6,
-          "minMs": 96,
-          "maxMs": 124.6
-        },
-        "providerScanMs": {
-          "claudeUsage": {
-            "samples": 6,
-            "medianMs": 93.1,
-            "p95Ms": 105,
-            "minMs": 88.9,
-            "maxMs": 105
-          },
-          "codexUsage": {
-            "samples": 6,
-            "medianMs": 119.7,
-            "p95Ms": 124.6,
-            "minMs": 96,
-            "maxMs": 124.6
-          },
-          "openCodeUsage": {
-            "samples": 6,
-            "medianMs": 93.2,
-            "p95Ms": 105,
-            "minMs": 89,
-            "maxMs": 105
-          },
-          "museUsage": {
-            "samples": 6,
-            "medianMs": 93.2,
-            "p95Ms": 105,
-            "minMs": 89,
-            "maxMs": 105
-          },
-          "antigravityUsage": {
-            "samples": 6,
-            "medianMs": 69.2,
-            "p95Ms": 90.5,
-            "minMs": 60.8,
-            "maxMs": 90.5
-          }
-        },
-        "ipcSnapshotMs": {
-          "samples": 6,
-          "medianMs": 0.2,
-          "p95Ms": 0.3,
-          "minMs": 0.2,
-          "maxMs": 0.3
-        },
-        "parentCurrentRssMiB": {
-          "samples": 6,
-          "medianMs": 123.9,
-          "p95Ms": 132,
-          "minMs": 120.7,
-          "maxMs": 132
-        },
-        "rustChildrenRssMiB": {
-          "samples": 6,
-          "medianMs": 0,
-          "p95Ms": 0,
-          "minMs": 0,
-          "maxMs": 0
-        },
-        "peakRustChildrenRssMiB": {
-          "samples": 6,
-          "medianMs": 0,
-          "p95Ms": 0.6,
-          "minMs": 0,
-          "maxMs": 0.6
-        },
-        "maxPeakLiveChildCount": 1,
-        "maxOrphanChildCount": 0,
-        "allSnapshotHashesMatch": true,
-        "allUiHashesMatch": true,
-        "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
-        "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
-        "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
-        "uiTotals": {
-          "totalTokens": 1304200,
-          "sessions": 150,
-          "costKnown": true,
-          "hasPartialCost": true,
-          "providerCountWithData": 5
-        },
-        "samples": [
-          {
-            "pair": 1,
-            "scanMs": 96.00450000000001,
-            "providerScanMs": {
-              "antigravityUsage": 65.5,
-              "claudeUsage": 95.9,
-              "openCodeUsage": 95.9,
-              "museUsage": 96,
-              "codexUsage": 96
-            },
-            "ipcSnapshotMs": 0.2250410000000329,
-            "uiViewModelMs": 0.21229199999993398,
-            "totalE2eMs": 96.44183299999997,
-            "parentCurrentRssBytes": 134313136,
-            "parentPeakRssBytes": 171278336,
-            "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 0,
-            "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 134313136,
-            "peakCombinedTreeRssBytes": 134313136,
-            "liveChildCount": 0,
-            "liveChildren": [],
-            "orphanChildCount": 0,
-            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
-            "providerSnapshotHashes": {
-              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
-              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
-              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
-              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
-              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
-            },
-            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
-            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
-            "providerCacheHashes": {
-              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
-            },
-            "uiTotals": {
-              "totalTokens": 1304200,
-              "sessions": 150,
-              "costKnown": true,
-              "hasPartialCost": true,
-              "providerCountWithData": 5
-            }
-          },
-          {
-            "pair": 2,
-            "scanMs": 119.92387500000001,
-            "providerScanMs": {
-              "antigravityUsage": 88.8,
-              "claudeUsage": 88.9,
-              "openCodeUsage": 89,
-              "museUsage": 89,
-              "codexUsage": 119.9
-            },
-            "ipcSnapshotMs": 0.21399999999999864,
-            "uiViewModelMs": 0.260832999999991,
-            "totalE2eMs": 120.398708,
-            "parentCurrentRssBytes": 126562424,
-            "parentPeakRssBytes": 162955264,
-            "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 0,
-            "peakLiveChildCount": 0,
-            "combinedTreeRssBytes": 126562424,
-            "peakCombinedTreeRssBytes": 126562424,
-            "liveChildCount": 0,
-            "liveChildren": [],
-            "orphanChildCount": 0,
-            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
-            "providerSnapshotHashes": {
-              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
-              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
-              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
-              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
-              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
-            },
-            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
-            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
-            "providerCacheHashes": {
-              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
-            },
-            "uiTotals": {
-              "totalTokens": 1304200,
-              "sessions": 150,
-              "costKnown": true,
-              "hasPartialCost": true,
-              "providerCountWithData": 5
-            }
-          },
-          {
             "pair": 3,
-            "scanMs": 105.08449999999999,
+            "scanMs": 126.179709,
             "providerScanMs": {
-              "antigravityUsage": 72.8,
-              "claudeUsage": 105,
-              "openCodeUsage": 105,
-              "museUsage": 105,
-              "codexUsage": 105.1
+              "claudeUsage": 94.1,
+              "antigravityUsage": 94.2,
+              "openCodeUsage": 94.2,
+              "museUsage": 94.2,
+              "codexUsage": 126.2
             },
-            "ipcSnapshotMs": 0.22945799999996552,
-            "uiViewModelMs": 0.21225000000004002,
-            "totalE2eMs": 105.526208,
-            "parentCurrentRssBytes": 129364712,
-            "parentPeakRssBytes": 165347328,
-            "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 0,
-            "peakLiveChildCount": 0,
-            "combinedTreeRssBytes": 129364712,
-            "peakCombinedTreeRssBytes": 129364712,
-            "liveChildCount": 0,
-            "liveChildren": [],
-            "orphanChildCount": 0,
-            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
-            "providerSnapshotHashes": {
-              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
-              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
-              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
-              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
-              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
-            },
-            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
-            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
-            "providerCacheHashes": {
-              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
-            },
-            "uiTotals": {
-              "totalTokens": 1304200,
-              "sessions": 150,
-              "costKnown": true,
-              "hasPartialCost": true,
-              "providerCountWithData": 5
-            }
-          },
-          {
-            "pair": 4,
-            "scanMs": 121.31654200000003,
-            "providerScanMs": {
-              "antigravityUsage": 90.5,
-              "claudeUsage": 90.6,
-              "openCodeUsage": 90.7,
-              "museUsage": 90.7,
-              "codexUsage": 121.3
-            },
-            "ipcSnapshotMs": 0.2530829999999469,
-            "uiViewModelMs": 0.22012500000005275,
-            "totalE2eMs": 121.78975000000003,
-            "parentCurrentRssBytes": 138376704,
-            "parentPeakRssBytes": 173817856,
-            "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 589824,
-            "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 138376704,
-            "peakCombinedTreeRssBytes": 138376704,
-            "liveChildCount": 0,
-            "liveChildren": [],
-            "orphanChildCount": 0,
-            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
-            "providerSnapshotHashes": {
-              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
-              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
-              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
-              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
-              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
-            },
-            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
-            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
-            "providerCacheHashes": {
-              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
-            },
-            "uiTotals": {
-              "totalTokens": 1304200,
-              "sessions": 150,
-              "costKnown": true,
-              "hasPartialCost": true,
-              "providerCountWithData": 5
-            }
-          },
-          {
-            "pair": 5,
-            "scanMs": 119.410167,
-            "providerScanMs": {
-              "antigravityUsage": 60.8,
-              "claudeUsage": 89.2,
-              "openCodeUsage": 89.3,
-              "museUsage": 89.3,
-              "codexUsage": 119.4
-            },
-            "ipcSnapshotMs": 0.22483299999998962,
-            "uiViewModelMs": 0.23458400000004076,
-            "totalE2eMs": 119.86958400000003,
-            "parentCurrentRssBytes": 126874224,
-            "parentPeakRssBytes": 163217408,
-            "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 0,
-            "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 126874224,
-            "peakCombinedTreeRssBytes": 126874224,
-            "liveChildCount": 0,
-            "liveChildren": [],
-            "orphanChildCount": 0,
-            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
-            "providerSnapshotHashes": {
-              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
-              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
-              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
-              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
-              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
-            },
-            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
-            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
-            "providerCacheHashes": {
-              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
-            },
-            "uiTotals": {
-              "totalTokens": 1304200,
-              "sessions": 150,
-              "costKnown": true,
-              "hasPartialCost": true,
-              "providerCountWithData": 5
-            }
-          },
-          {
-            "pair": 6,
-            "scanMs": 124.64183400000002,
-            "providerScanMs": {
-              "antigravityUsage": 64.3,
-              "claudeUsage": 95.6,
-              "openCodeUsage": 95.6,
-              "museUsage": 95.7,
-              "codexUsage": 124.6
-            },
-            "ipcSnapshotMs": 0.23145799999997507,
-            "uiViewModelMs": 0.21666700000002947,
-            "totalE2eMs": 125.08995900000002,
-            "parentCurrentRssBytes": 130396424,
-            "parentPeakRssBytes": 166707200,
-            "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 0,
-            "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 130396424,
-            "peakCombinedTreeRssBytes": 130396424,
-            "liveChildCount": 0,
-            "liveChildren": [],
-            "orphanChildCount": 0,
-            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
-            "providerSnapshotHashes": {
-              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
-              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
-              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
-              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
-              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
-            },
-            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
-            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
-            "providerCacheHashes": {
-              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
-            },
-            "uiTotals": {
-              "totalTokens": 1304200,
-              "sessions": 150,
-              "costKnown": true,
-              "hasPartialCost": true,
-              "providerCountWithData": 5
-            }
-          }
-        ]
-      },
-      "after": {
-        "totalE2eMs": {
-          "samples": 6,
-          "medianMs": 103.6,
-          "p95Ms": 121.8,
-          "minMs": 99.7,
-          "maxMs": 121.8
-        },
-        "scanMs": {
-          "samples": 6,
-          "medianMs": 103.1,
-          "p95Ms": 121.3,
-          "minMs": 99.3,
-          "maxMs": 121.3
-        },
-        "providerScanMs": {
-          "claudeUsage": {
-            "samples": 6,
-            "medianMs": 69.2,
-            "p95Ms": 90.6,
-            "minMs": 64.2,
-            "maxMs": 90.6
-          },
-          "codexUsage": {
-            "samples": 6,
-            "medianMs": 103.2,
-            "p95Ms": 121.3,
-            "minMs": 99.3,
-            "maxMs": 121.3
-          },
-          "openCodeUsage": {
-            "samples": 6,
-            "medianMs": 100.3,
-            "p95Ms": 104.3,
-            "minMs": 70.7,
-            "maxMs": 104.3
-          },
-          "museUsage": {
-            "samples": 6,
-            "medianMs": 101.5,
-            "p95Ms": 104.6,
-            "minMs": 90.7,
-            "maxMs": 104.6
-          },
-          "antigravityUsage": {
-            "samples": 6,
-            "medianMs": 69.2,
-            "p95Ms": 90.6,
-            "minMs": 64.1,
-            "maxMs": 90.6
-          }
-        },
-        "ipcSnapshotMs": {
-          "samples": 6,
-          "medianMs": 0.2,
-          "p95Ms": 0.3,
-          "minMs": 0.2,
-          "maxMs": 0.3
-        },
-        "parentCurrentRssMiB": {
-          "samples": 6,
-          "medianMs": 134.6,
-          "p95Ms": 141.4,
-          "minMs": 130,
-          "maxMs": 141.4
-        },
-        "rustChildrenRssMiB": {
-          "samples": 6,
-          "medianMs": 11.3,
-          "p95Ms": 11.5,
-          "minMs": 11.2,
-          "maxMs": 11.5
-        },
-        "peakRustChildrenRssMiB": {
-          "samples": 6,
-          "medianMs": 11.3,
-          "p95Ms": 11.5,
-          "minMs": 11.2,
-          "maxMs": 11.5
-        },
-        "maxPeakLiveChildCount": 2,
-        "maxOrphanChildCount": 0,
-        "allSnapshotHashesMatch": true,
-        "allUiHashesMatch": true,
-        "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
-        "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
-        "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
-        "uiTotals": {
-          "totalTokens": 1304200,
-          "sessions": 150,
-          "costKnown": true,
-          "hasPartialCost": true,
-          "providerCountWithData": 5
-        },
-        "samples": [
-          {
-            "pair": 1,
-            "scanMs": 101.888834,
-            "providerScanMs": {
-              "claudeUsage": 67.7,
-              "antigravityUsage": 67.8,
-              "openCodeUsage": 101.8,
-              "museUsage": 101.8,
-              "codexUsage": 101.9
-            },
-            "ipcSnapshotMs": 0.21179100000000517,
-            "uiViewModelMs": 0.20683400000001484,
-            "totalE2eMs": 102.30745900000002,
-            "parentCurrentRssBytes": 136345784,
+            "ipcSnapshotMs": 0.24979100000001608,
+            "uiViewModelMs": 0.22374999999999545,
+            "totalE2eMs": 126.65325000000001,
+            "parentCurrentRssBytes": 136968136,
             "parentPeakRssBytes": 172081152,
-            "rustChildrenRssBytes": 11780096,
-            "peakRustChildrenRssBytes": 11780096,
+            "rustChildrenRssBytes": 12140544,
+            "peakRustChildrenRssBytes": 12140544,
             "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 148125880,
-            "peakCombinedTreeRssBytes": 148125880,
+            "combinedTreeRssBytes": 149108680,
+            "peakCombinedTreeRssBytes": 149108680,
             "liveChildCount": 1,
             "liveChildren": [
               {
                 "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 11780096
-              }
-            ],
-            "orphanChildCount": 0,
-            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
-            "providerSnapshotHashes": {
-              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
-              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
-              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
-              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
-              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
-            },
-            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
-            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
-            "providerCacheHashes": {
-              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
-            },
-            "uiTotals": {
-              "totalTokens": 1304200,
-              "sessions": 150,
-              "costKnown": true,
-              "hasPartialCost": true,
-              "providerCountWithData": 5
-            }
-          },
-          {
-            "pair": 2,
-            "scanMs": 121.341792,
-            "providerScanMs": {
-              "claudeUsage": 90.6,
-              "antigravityUsage": 90.6,
-              "openCodeUsage": 90.7,
-              "museUsage": 90.7,
-              "codexUsage": 121.3
-            },
-            "ipcSnapshotMs": 0.24066700000003038,
-            "uiViewModelMs": 0.20487499999995862,
-            "totalE2eMs": 121.78733399999999,
-            "parentCurrentRssBytes": 139360128,
-            "parentPeakRssBytes": 174555136,
-            "rustChildrenRssBytes": 11976704,
-            "peakRustChildrenRssBytes": 11976704,
-            "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 151336832,
-            "peakCombinedTreeRssBytes": 151336832,
-            "liveChildCount": 1,
-            "liveChildren": [
-              {
-                "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 11976704
-              }
-            ],
-            "orphanChildCount": 0,
-            "snapshotSha256": "9538e5d81573f7a0f2fe32b7511d7a9f1e32d41bd91cde7c2bd141b71ef24996",
-            "providerSnapshotHashes": {
-              "claude": "13c73676d20158e980bf0955b56ec0e015354a61d31c773701e316eac4129c5d",
-              "codex": "571b0f540a0a72eaae561763eb5ba122abd3e0676fedfaaa9526d5e4e1b2c6cc",
-              "opencode": "f4d40f0c4a163689b3bb343a3e7949013c48f1ff2e99b70de208df17c923886f",
-              "muse": "cdba1c7b0773f6d952de67f672c9a016a507445c6929474f621ec0dc6a5093d8",
-              "antigravity": "ccc82cd9e1c26d68e53e1b0caab562316cf62e992d121d09748a6e00b5217e2b"
-            },
-            "uiViewModelSha256": "fa8976f320d14a43f072ce7d9d8ad63a40359e95d24a4b91f5f131390d306e68",
-            "sourceCacheSha256": "47d9c24a232d6d0220cd587e3a38c3f792c759c9d3f63d9fdaea0b3f21041e63",
-            "providerCacheHashes": {
-              "claude": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "codex": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "muse": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "opencode": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-              "antigravity": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
-            },
-            "uiTotals": {
-              "totalTokens": 1304200,
-              "sessions": 150,
-              "costKnown": true,
-              "hasPartialCost": true,
-              "providerCountWithData": 5
-            }
-          },
-          {
-            "pair": 3,
-            "scanMs": 104.67345899999998,
-            "providerScanMs": {
-              "claudeUsage": 70.6,
-              "antigravityUsage": 70.7,
-              "openCodeUsage": 70.7,
-              "museUsage": 104.6,
-              "codexUsage": 104.7
-            },
-            "ipcSnapshotMs": 0.21050000000002456,
-            "uiViewModelMs": 0.20845800000000736,
-            "totalE2eMs": 105.09241700000001,
-            "parentCurrentRssBytes": 142915888,
-            "parentPeakRssBytes": 177815552,
-            "rustChildrenRssBytes": 11943936,
-            "peakRustChildrenRssBytes": 11943936,
-            "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 154859824,
-            "peakCombinedTreeRssBytes": 154859824,
-            "liveChildCount": 1,
-            "liveChildren": [
-              {
-                "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 11943936
+                "rssBytes": 12140544
               }
             ],
             "orphanChildCount": 0,
@@ -1470,29 +1470,29 @@
           },
           {
             "pair": 4,
-            "scanMs": 101.360458,
+            "scanMs": 113.70795800000002,
             "providerScanMs": {
-              "antigravityUsage": 64.1,
-              "claudeUsage": 64.2,
-              "openCodeUsage": 101.3,
-              "museUsage": 101.3,
-              "codexUsage": 101.4
+              "antigravityUsage": 75.6,
+              "claudeUsage": 75.6,
+              "openCodeUsage": 75.7,
+              "museUsage": 113.6,
+              "codexUsage": 113.7
             },
-            "ipcSnapshotMs": 0.22179199999999355,
-            "uiViewModelMs": 0.20991600000002109,
-            "totalE2eMs": 101.79216600000001,
-            "parentCurrentRssBytes": 148224184,
-            "parentPeakRssBytes": 183205888,
-            "rustChildrenRssBytes": 11796480,
-            "peakRustChildrenRssBytes": 11796480,
+            "ipcSnapshotMs": 0.2261670000000322,
+            "uiViewModelMs": 0.22333299999996825,
+            "totalE2eMs": 114.15745800000002,
+            "parentCurrentRssBytes": 137967848,
+            "parentPeakRssBytes": 172916736,
+            "rustChildrenRssBytes": 12124160,
+            "peakRustChildrenRssBytes": 12124160,
             "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 160020664,
-            "peakCombinedTreeRssBytes": 160020664,
+            "combinedTreeRssBytes": 150092008,
+            "peakCombinedTreeRssBytes": 150092008,
             "liveChildCount": 1,
             "liveChildren": [
               {
                 "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 11796480
+                "rssBytes": 12124160
               }
             ],
             "orphanChildCount": 0,
@@ -1523,29 +1523,29 @@
           },
           {
             "pair": 5,
-            "scanMs": 104.362041,
+            "scanMs": 105.58670800000004,
             "providerScanMs": {
-              "antigravityUsage": 70.6,
-              "claudeUsage": 70.7,
-              "openCodeUsage": 104.3,
-              "museUsage": 104.3,
-              "codexUsage": 104.4
+              "antigravityUsage": 71.5,
+              "claudeUsage": 71.5,
+              "openCodeUsage": 105.5,
+              "museUsage": 105.5,
+              "codexUsage": 105.6
             },
-            "ipcSnapshotMs": 0.26558399999998983,
-            "uiViewModelMs": 0.23216600000000653,
-            "totalE2eMs": 104.859791,
-            "parentCurrentRssBytes": 138377208,
-            "parentPeakRssBytes": 173506560,
-            "rustChildrenRssBytes": 12025856,
-            "peakRustChildrenRssBytes": 12025856,
-            "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 150403064,
-            "peakCombinedTreeRssBytes": 150403064,
+            "ipcSnapshotMs": 0.21745799999996507,
+            "uiViewModelMs": 0.22579200000001265,
+            "totalE2eMs": 106.02995800000002,
+            "parentCurrentRssBytes": 142227352,
+            "parentPeakRssBytes": 177405952,
+            "rustChildrenRssBytes": 12369920,
+            "peakRustChildrenRssBytes": 12369920,
+            "peakLiveChildCount": 2,
+            "combinedTreeRssBytes": 154597272,
+            "peakCombinedTreeRssBytes": 154597272,
             "liveChildCount": 1,
             "liveChildren": [
               {
                 "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 12025856
+                "rssBytes": 12369920
               }
             ],
             "orphanChildCount": 0,
@@ -1576,29 +1576,29 @@
           },
           {
             "pair": 6,
-            "scanMs": 99.31049999999999,
+            "scanMs": 118.858833,
             "providerScanMs": {
-              "claudeUsage": 66.8,
-              "antigravityUsage": 66.8,
-              "openCodeUsage": 99.2,
-              "museUsage": 99.3,
-              "codexUsage": 99.3
+              "antigravityUsage": 86.8,
+              "claudeUsage": 86.9,
+              "openCodeUsage": 86.9,
+              "museUsage": 86.9,
+              "codexUsage": 118.8
             },
-            "ipcSnapshotMs": 0.21079100000002882,
-            "uiViewModelMs": 0.21745899999996254,
-            "totalE2eMs": 99.73874999999998,
-            "parentCurrentRssBytes": 145832120,
-            "parentPeakRssBytes": 180797440,
-            "rustChildrenRssBytes": 11730944,
-            "peakRustChildrenRssBytes": 11730944,
-            "peakLiveChildCount": 2,
-            "combinedTreeRssBytes": 157563064,
-            "peakCombinedTreeRssBytes": 157563064,
+            "ipcSnapshotMs": 0.24283300000001873,
+            "uiViewModelMs": 0.13774999999998272,
+            "totalE2eMs": 119.239416,
+            "parentCurrentRssBytes": 142899408,
+            "parentPeakRssBytes": 177864704,
+            "rustChildrenRssBytes": 12206080,
+            "peakRustChildrenRssBytes": 12206080,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 155105488,
+            "peakCombinedTreeRssBytes": 155105488,
             "liveChildCount": 1,
             "liveChildren": [
               {
                 "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 11730944
+                "rssBytes": 12206080
               }
             ],
             "orphanChildCount": 0,
@@ -1637,10 +1637,10 @@
         "zeroOrphansAfterStop": true
       },
       "deltaPct": {
-        "totalE2eMedianPct": -13.74,
-        "totalE2eP95Pct": -2.64,
-        "scanMedianPct": -13.87,
-        "scanP95Pct": -2.65,
+        "totalE2eMedianPct": -1.6,
+        "totalE2eP95Pct": -25.47,
+        "scanMedianPct": -1.61,
+        "scanP95Pct": -25.59,
         "rustChildrenRssMedianPct": 0,
         "peakRustChildrenRssMedianPct": 0
       }
@@ -1649,68 +1649,68 @@
       "before": {
         "totalE2eMs": {
           "samples": 6,
-          "medianMs": 160.5,
-          "p95Ms": 210.2,
-          "minMs": 131.1,
-          "maxMs": 210.2
+          "medianMs": 198.4,
+          "p95Ms": 982.6,
+          "minMs": 146,
+          "maxMs": 982.6
         },
         "scanMs": {
           "samples": 6,
-          "medianMs": 159.6,
-          "p95Ms": 209.3,
-          "minMs": 130.2,
-          "maxMs": 209.3
+          "medianMs": 197.4,
+          "p95Ms": 980.6,
+          "minMs": 145.2,
+          "maxMs": 980.6
         },
         "providerScanMs": {
           "claudeUsage": {
             "samples": 6,
-            "medianMs": 153.3,
-            "p95Ms": 176.3,
-            "minMs": 129.2,
-            "maxMs": 176.3
+            "medianMs": 197.1,
+            "p95Ms": 980.2,
+            "minMs": 144.9,
+            "maxMs": 980.2
           },
           "codexUsage": {
             "samples": 6,
-            "medianMs": 159.6,
-            "p95Ms": 209.3,
-            "minMs": 130.2,
-            "maxMs": 209.3
+            "medianMs": 197.4,
+            "p95Ms": 980.6,
+            "minMs": 145.2,
+            "maxMs": 980.6
           },
           "openCodeUsage": {
             "samples": 6,
-            "medianMs": 125.7,
-            "p95Ms": 154.5,
-            "minMs": 97.7,
-            "maxMs": 154.5
+            "medianMs": 133.2,
+            "p95Ms": 400.5,
+            "minMs": 104.9,
+            "maxMs": 400.5
           },
           "museUsage": {
             "samples": 6,
-            "medianMs": 130.1,
-            "p95Ms": 176.1,
-            "minMs": 121.9,
-            "maxMs": 176.1
+            "medianMs": 180.9,
+            "p95Ms": 979.8,
+            "minMs": 120.2,
+            "maxMs": 979.8
           },
           "antigravityUsage": {
             "samples": 6,
-            "medianMs": 125.8,
-            "p95Ms": 154.3,
-            "minMs": 97.8,
-            "maxMs": 154.3
+            "medianMs": 133.2,
+            "p95Ms": 553.9,
+            "minMs": 105,
+            "maxMs": 553.9
           }
         },
         "ipcSnapshotMs": {
           "samples": 6,
           "medianMs": 0.7,
-          "p95Ms": 0.7,
-          "minMs": 0.6,
-          "maxMs": 0.7
+          "p95Ms": 1.8,
+          "minMs": 0.7,
+          "maxMs": 1.8
         },
         "parentCurrentRssMiB": {
           "samples": 6,
-          "medianMs": 123.9,
-          "p95Ms": 132.5,
-          "minMs": 122,
-          "maxMs": 132.5
+          "medianMs": 126.5,
+          "p95Ms": 132.8,
+          "minMs": 121.1,
+          "maxMs": 132.8
         },
         "rustChildrenRssMiB": {
           "samples": 6,
@@ -1721,12 +1721,12 @@
         },
         "peakRustChildrenRssMiB": {
           "samples": 6,
-          "medianMs": 7.2,
-          "p95Ms": 7.9,
-          "minMs": 0,
-          "maxMs": 7.9
+          "medianMs": 7.7,
+          "p95Ms": 8,
+          "minMs": 1.7,
+          "maxMs": 8
         },
-        "maxPeakLiveChildCount": 3,
+        "maxPeakLiveChildCount": 2,
         "maxOrphanChildCount": 0,
         "allSnapshotHashesMatch": true,
         "allUiHashesMatch": true,
@@ -1743,24 +1743,24 @@
         "samples": [
           {
             "pair": 1,
-            "scanMs": 209.29725000000002,
+            "scanMs": 217.374458,
             "providerScanMs": {
-              "openCodeUsage": 141,
-              "antigravityUsage": 141.1,
-              "museUsage": 176.1,
-              "claudeUsage": 176.3,
-              "codexUsage": 209.3
+              "openCodeUsage": 150.9,
+              "antigravityUsage": 184.6,
+              "museUsage": 184.8,
+              "claudeUsage": 217,
+              "codexUsage": 217.4
             },
-            "ipcSnapshotMs": 0.6516249999999673,
-            "uiViewModelMs": 0.20574999999996635,
-            "totalE2eMs": 210.15462499999995,
-            "parentCurrentRssBytes": 137426072,
-            "parentPeakRssBytes": 174211072,
+            "ipcSnapshotMs": 0.6666669999999613,
+            "uiViewModelMs": 0.23641600000007656,
+            "totalE2eMs": 218.27754100000004,
+            "parentCurrentRssBytes": 131461576,
+            "parentPeakRssBytes": 168755200,
             "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 7520256,
+            "peakRustChildrenRssBytes": 8208384,
             "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 137426072,
-            "peakCombinedTreeRssBytes": 137426072,
+            "combinedTreeRssBytes": 131461576,
+            "peakCombinedTreeRssBytes": 136327168,
             "liveChildCount": 0,
             "liveChildren": [],
             "orphanChildCount": 0,
@@ -1791,24 +1791,24 @@
           },
           {
             "pair": 2,
-            "scanMs": 185.41941599999996,
+            "scanMs": 279.4867909999999,
             "providerScanMs": {
-              "antigravityUsage": 154.3,
-              "openCodeUsage": 154.5,
-              "museUsage": 154.6,
-              "claudeUsage": 154.8,
-              "codexUsage": 185.4
+              "openCodeUsage": 126.8,
+              "antigravityUsage": 126.8,
+              "museUsage": 278.9,
+              "claudeUsage": 279.1,
+              "codexUsage": 279.5
             },
-            "ipcSnapshotMs": 0.689542000000074,
-            "uiViewModelMs": 0.21199999999998909,
-            "totalE2eMs": 186.32095800000002,
-            "parentCurrentRssBytes": 127890152,
-            "parentPeakRssBytes": 164986880,
+            "ipcSnapshotMs": 0.7448750000000928,
+            "uiViewModelMs": 0.21825000000001182,
+            "totalE2eMs": 280.44991600000003,
+            "parentCurrentRssBytes": 139277872,
+            "parentPeakRssBytes": 175800320,
             "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 0,
-            "peakLiveChildCount": 0,
-            "combinedTreeRssBytes": 127890152,
-            "peakCombinedTreeRssBytes": 127890152,
+            "peakRustChildrenRssBytes": 8028160,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 139277872,
+            "peakCombinedTreeRssBytes": 147224112,
             "liveChildCount": 0,
             "liveChildren": [],
             "orphanChildCount": 0,
@@ -1839,24 +1839,24 @@
           },
           {
             "pair": 3,
-            "scanMs": 130.24745899999994,
+            "scanMs": 153.46225000000004,
             "providerScanMs": {
-              "openCodeUsage": 97.7,
-              "antigravityUsage": 97.8,
-              "museUsage": 129.7,
-              "claudeUsage": 129.9,
-              "codexUsage": 130.2
+              "openCodeUsage": 118.7,
+              "antigravityUsage": 118.7,
+              "museUsage": 120.2,
+              "claudeUsage": 153.1,
+              "codexUsage": 153.5
             },
-            "ipcSnapshotMs": 0.6426250000000664,
-            "uiViewModelMs": 0.19833299999993415,
-            "totalE2eMs": 131.08841699999994,
-            "parentCurrentRssBytes": 130347368,
-            "parentPeakRssBytes": 167723008,
+            "ipcSnapshotMs": 0.6895829999999705,
+            "uiViewModelMs": 0.22037499999999,
+            "totalE2eMs": 154.372208,
+            "parentCurrentRssBytes": 132953744,
+            "parentPeakRssBytes": 169410560,
             "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 7831552,
-            "peakLiveChildCount": 3,
-            "combinedTreeRssBytes": 130347368,
-            "peakCombinedTreeRssBytes": 137933160,
+            "peakRustChildrenRssBytes": 8421376,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 132953744,
+            "peakCombinedTreeRssBytes": 137622560,
             "liveChildCount": 0,
             "liveChildren": [],
             "orphanChildCount": 0,
@@ -1887,24 +1887,24 @@
           },
           {
             "pair": 4,
-            "scanMs": 152.11174999999997,
+            "scanMs": 145.178583,
             "providerScanMs": {
-              "openCodeUsage": 121.6,
-              "antigravityUsage": 121.6,
-              "museUsage": 121.9,
-              "claudeUsage": 151.8,
-              "codexUsage": 152.1
+              "openCodeUsage": 104.9,
+              "antigravityUsage": 105,
+              "museUsage": 144.7,
+              "claudeUsage": 144.9,
+              "codexUsage": 145.2
             },
-            "ipcSnapshotMs": 0.6706249999999727,
-            "uiViewModelMs": 0.21954100000004928,
-            "totalE2eMs": 153.001916,
-            "parentCurrentRssBytes": 128512912,
-            "parentPeakRssBytes": 165773312,
+            "ipcSnapshotMs": 0.6546670000000177,
+            "uiViewModelMs": 0.21229200000004766,
+            "totalE2eMs": 146.04554200000007,
+            "parentCurrentRssBytes": 126989080,
+            "parentPeakRssBytes": 164724736,
             "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 8306688,
-            "peakLiveChildCount": 2,
-            "combinedTreeRssBytes": 128512912,
-            "peakCombinedTreeRssBytes": 136754064,
+            "peakRustChildrenRssBytes": 8224768,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 126989080,
+            "peakCombinedTreeRssBytes": 135361304,
             "liveChildCount": 0,
             "liveChildren": [],
             "orphanChildCount": 0,
@@ -1935,24 +1935,24 @@
           },
           {
             "pair": 5,
-            "scanMs": 160.05220799999995,
+            "scanMs": 177.492416,
             "providerScanMs": {
-              "openCodeUsage": 99.8,
-              "antigravityUsage": 99.8,
-              "museUsage": 129,
-              "claudeUsage": 129.2,
-              "codexUsage": 160
+              "openCodeUsage": 139.6,
+              "antigravityUsage": 139.6,
+              "museUsage": 176.9,
+              "claudeUsage": 177.1,
+              "codexUsage": 177.5
             },
-            "ipcSnapshotMs": 0.7017500000000609,
-            "uiViewModelMs": 0.21029199999998127,
-            "totalE2eMs": 160.96425,
-            "parentCurrentRssBytes": 138917952,
-            "parentPeakRssBytes": 175079424,
+            "ipcSnapshotMs": 0.723459000000048,
+            "uiViewModelMs": 0.21241599999996197,
+            "totalE2eMs": 178.428291,
+            "parentCurrentRssBytes": 132231744,
+            "parentPeakRssBytes": 169426944,
             "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 131072,
+            "peakRustChildrenRssBytes": 1785856,
             "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 138917952,
-            "peakCombinedTreeRssBytes": 138917952,
+            "combinedTreeRssBytes": 132231744,
+            "peakCombinedTreeRssBytes": 133968448,
             "liveChildCount": 0,
             "liveChildren": [],
             "orphanChildCount": 0,
@@ -1983,24 +1983,24 @@
           },
           {
             "pair": 6,
-            "scanMs": 159.13237499999997,
+            "scanMs": 980.604875,
             "providerScanMs": {
-              "openCodeUsage": 129.8,
-              "antigravityUsage": 129.9,
-              "museUsage": 130.4,
-              "claudeUsage": 158.8,
-              "codexUsage": 159.1
+              "openCodeUsage": 400.5,
+              "antigravityUsage": 553.9,
+              "museUsage": 979.8,
+              "claudeUsage": 980.2,
+              "codexUsage": 980.6
             },
-            "ipcSnapshotMs": 0.6450829999999996,
-            "uiViewModelMs": 0.21137499999997544,
-            "totalE2eMs": 159.98883299999994,
-            "parentCurrentRssBytes": 129528552,
-            "parentPeakRssBytes": 166625280,
+            "ipcSnapshotMs": 1.77087500000016,
+            "uiViewModelMs": 0.25091699999984485,
+            "totalE2eMs": 982.626667,
+            "parentCurrentRssBytes": 138622392,
+            "parentPeakRssBytes": 163545088,
             "rustChildrenRssBytes": 0,
-            "peakRustChildrenRssBytes": 7487488,
-            "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 129528552,
-            "peakCombinedTreeRssBytes": 129528552,
+            "peakRustChildrenRssBytes": 4374528,
+            "peakLiveChildCount": 2,
+            "combinedTreeRssBytes": 138622392,
+            "peakCombinedTreeRssBytes": 142325176,
             "liveChildCount": 0,
             "liveChildren": [],
             "orphanChildCount": 0,
@@ -2034,82 +2034,82 @@
       "after": {
         "totalE2eMs": {
           "samples": 6,
-          "medianMs": 157.4,
-          "p95Ms": 209.8,
-          "minMs": 118.5,
-          "maxMs": 209.8
+          "medianMs": 178.2,
+          "p95Ms": 210.3,
+          "minMs": 121.3,
+          "maxMs": 210.3
         },
         "scanMs": {
           "samples": 6,
-          "medianMs": 156.5,
-          "p95Ms": 208.9,
-          "minMs": 117.8,
-          "maxMs": 208.9
+          "medianMs": 177.3,
+          "p95Ms": 209.4,
+          "minMs": 120.4,
+          "maxMs": 209.4
         },
         "providerScanMs": {
           "claudeUsage": {
             "samples": 6,
-            "medianMs": 142.7,
-            "p95Ms": 208.5,
-            "minMs": 117.4,
-            "maxMs": 208.5
+            "medianMs": 156.6,
+            "p95Ms": 209.1,
+            "minMs": 120,
+            "maxMs": 209.1
           },
           "codexUsage": {
             "samples": 6,
-            "medianMs": 156.5,
-            "p95Ms": 208.9,
-            "minMs": 117.7,
-            "maxMs": 208.9
+            "medianMs": 177.3,
+            "p95Ms": 209.4,
+            "minMs": 120.4,
+            "maxMs": 209.4
           },
           "openCodeUsage": {
             "samples": 6,
-            "medianMs": 109.1,
-            "p95Ms": 164.6,
-            "minMs": 88.2,
-            "maxMs": 164.6
+            "medianMs": 137.7,
+            "p95Ms": 157,
+            "minMs": 91,
+            "maxMs": 157
           },
           "museUsage": {
             "samples": 6,
-            "medianMs": 124.5,
-            "p95Ms": 164.9,
-            "minMs": 117.2,
-            "maxMs": 164.9
+            "medianMs": 145.8,
+            "p95Ms": 208.9,
+            "minMs": 119.9,
+            "maxMs": 208.9
           },
           "antigravityUsage": {
             "samples": 6,
-            "medianMs": 123,
-            "p95Ms": 164.7,
-            "minMs": 88.3,
-            "maxMs": 164.7
+            "medianMs": 137.8,
+            "p95Ms": 157,
+            "minMs": 91,
+            "maxMs": 157
           }
         },
         "ipcSnapshotMs": {
           "samples": 6,
-          "medianMs": 0.6,
+          "medianMs": 0.7,
           "p95Ms": 0.8,
           "minMs": 0.6,
           "maxMs": 0.8
         },
         "parentCurrentRssMiB": {
           "samples": 6,
-          "medianMs": 133.3,
-          "p95Ms": 141.1,
-          "minMs": 131.6,
-          "maxMs": 141.1
+          "medianMs": 134.7,
+          "p95Ms": 141.9,
+          "minMs": 132.2,
+          "maxMs": 141.9
         },
         "rustChildrenRssMiB": {
           "samples": 6,
-          "medianMs": 11.6,
-          "p95Ms": 11.9,
-          "minMs": 11.4,
-          "maxMs": 11.9
+          "medianMs": 12,
+          "p95Ms": 12.1,
+          "minMs": 11.8,
+          "maxMs": 12.1
         },
         "peakRustChildrenRssMiB": {
           "samples": 6,
-          "medianMs": 11.6,
-          "p95Ms": 11.9,
-          "minMs": 11.4,
-          "maxMs": 11.9
+          "medianMs": 12.1,
+          "p95Ms": 16.2,
+          "minMs": 11.8,
+          "maxMs": 16.2
         },
         "maxPeakLiveChildCount": 2,
         "maxOrphanChildCount": 0,
@@ -2128,29 +2128,29 @@
         "samples": [
           {
             "pair": 1,
-            "scanMs": 165.68033300000002,
+            "scanMs": 176.06575000000004,
             "providerScanMs": {
-              "openCodeUsage": 128.9,
-              "antigravityUsage": 128.9,
-              "museUsage": 129.1,
-              "claudeUsage": 165.3,
-              "codexUsage": 165.7
+              "openCodeUsage": 138.2,
+              "antigravityUsage": 138.3,
+              "museUsage": 175.5,
+              "claudeUsage": 175.7,
+              "codexUsage": 176.1
             },
-            "ipcSnapshotMs": 0.6863749999999982,
-            "uiViewModelMs": 0.20574999999996635,
-            "totalE2eMs": 166.57245799999998,
-            "parentCurrentRssBytes": 139294784,
-            "parentPeakRssBytes": 175439872,
-            "rustChildrenRssBytes": 12091392,
-            "peakRustChildrenRssBytes": 12091392,
-            "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 151386176,
-            "peakCombinedTreeRssBytes": 151386176,
+            "ipcSnapshotMs": 0.6403329999999414,
+            "uiViewModelMs": 0.11758399999996527,
+            "totalE2eMs": 176.82366699999994,
+            "parentCurrentRssBytes": 145209888,
+            "parentPeakRssBytes": 181059584,
+            "rustChildrenRssBytes": 12681216,
+            "peakRustChildrenRssBytes": 12681216,
+            "peakLiveChildCount": 2,
+            "combinedTreeRssBytes": 157891104,
+            "peakCombinedTreeRssBytes": 157891104,
             "liveChildCount": 1,
             "liveChildren": [
               {
                 "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 12091392
+                "rssBytes": 12681216
               }
             ],
             "orphanChildCount": 0,
@@ -2181,29 +2181,29 @@
           },
           {
             "pair": 2,
-            "scanMs": 195.50825000000003,
+            "scanMs": 209.434417,
             "providerScanMs": {
-              "openCodeUsage": 164.6,
-              "antigravityUsage": 164.7,
-              "museUsage": 164.9,
-              "claudeUsage": 165.1,
-              "codexUsage": 195.5
+              "openCodeUsage": 157,
+              "antigravityUsage": 157,
+              "museUsage": 208.9,
+              "claudeUsage": 209.1,
+              "codexUsage": 209.4
             },
-            "ipcSnapshotMs": 0.7974159999999983,
-            "uiViewModelMs": 0.21479199999998855,
-            "totalE2eMs": 196.52045800000002,
-            "parentCurrentRssBytes": 140359936,
-            "parentPeakRssBytes": 176406528,
-            "rustChildrenRssBytes": 11943936,
-            "peakRustChildrenRssBytes": 11943936,
-            "peakLiveChildCount": 2,
-            "combinedTreeRssBytes": 152303872,
-            "peakCombinedTreeRssBytes": 152303872,
+            "ipcSnapshotMs": 0.6875,
+            "uiViewModelMs": 0.20662500000003092,
+            "totalE2eMs": 210.32854200000003,
+            "parentCurrentRssBytes": 138590872,
+            "parentPeakRssBytes": 174358528,
+            "rustChildrenRssBytes": 12713984,
+            "peakRustChildrenRssBytes": 12713984,
+            "peakLiveChildCount": 1,
+            "combinedTreeRssBytes": 151304856,
+            "peakCombinedTreeRssBytes": 151304856,
             "liveChildCount": 1,
             "liveChildren": [
               {
                 "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 11943936
+                "rssBytes": 12713984
               }
             ],
             "orphanChildCount": 0,
@@ -2234,29 +2234,29 @@
           },
           {
             "pair": 3,
-            "scanMs": 117.75633299999998,
+            "scanMs": 187.05112499999996,
             "providerScanMs": {
-              "openCodeUsage": 88.2,
-              "antigravityUsage": 88.3,
-              "museUsage": 117.2,
-              "claudeUsage": 117.4,
-              "codexUsage": 117.7
+              "antigravityUsage": 153.8,
+              "openCodeUsage": 154,
+              "museUsage": 154.1,
+              "claudeUsage": 186.7,
+              "codexUsage": 187
             },
-            "ipcSnapshotMs": 0.6225840000000176,
-            "uiViewModelMs": 0.11887500000000273,
-            "totalE2eMs": 118.497792,
-            "parentCurrentRssBytes": 145734080,
-            "parentPeakRssBytes": 181633024,
-            "rustChildrenRssBytes": 12255232,
-            "peakRustChildrenRssBytes": 12255232,
+            "ipcSnapshotMs": 0.7115000000000009,
+            "uiViewModelMs": 0.21399999999999864,
+            "totalE2eMs": 187.97662499999996,
+            "parentCurrentRssBytes": 141326736,
+            "parentPeakRssBytes": 177242112,
+            "rustChildrenRssBytes": 12500992,
+            "peakRustChildrenRssBytes": 12500992,
             "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 157989312,
-            "peakCombinedTreeRssBytes": 157989312,
+            "combinedTreeRssBytes": 153827728,
+            "peakCombinedTreeRssBytes": 153827728,
             "liveChildCount": 1,
             "liveChildren": [
               {
                 "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 12255232
+                "rssBytes": 12500992
               }
             ],
             "orphanChildCount": 0,
@@ -2287,29 +2287,29 @@
           },
           {
             "pair": 4,
-            "scanMs": 208.91624999999993,
+            "scanMs": 136.84862500000003,
             "providerScanMs": {
-              "openCodeUsage": 135.7,
-              "antigravityUsage": 135.8,
-              "museUsage": 135.9,
-              "claudeUsage": 208.5,
-              "codexUsage": 208.9
+              "openCodeUsage": 100.1,
+              "antigravityUsage": 100.1,
+              "museUsage": 136.2,
+              "claudeUsage": 136.4,
+              "codexUsage": 136.8
             },
-            "ipcSnapshotMs": 0.6452090000000226,
-            "uiViewModelMs": 0.2055000000000291,
-            "totalE2eMs": 209.76695899999999,
-            "parentCurrentRssBytes": 138000064,
-            "parentPeakRssBytes": 174424064,
-            "rustChildrenRssBytes": 12304384,
-            "peakRustChildrenRssBytes": 12304384,
-            "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 150304448,
-            "peakCombinedTreeRssBytes": 150304448,
+            "ipcSnapshotMs": 0.6748749999999859,
+            "uiViewModelMs": 0.20641599999999016,
+            "totalE2eMs": 137.729916,
+            "parentCurrentRssBytes": 139868320,
+            "parentPeakRssBytes": 175947776,
+            "rustChildrenRssBytes": 12353536,
+            "peakRustChildrenRssBytes": 12353536,
+            "peakLiveChildCount": 2,
+            "combinedTreeRssBytes": 152221856,
+            "peakCombinedTreeRssBytes": 152221856,
             "liveChildCount": 1,
             "liveChildren": [
               {
                 "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 12304384
+                "rssBytes": 12353536
               }
             ],
             "orphanChildCount": 0,
@@ -2340,29 +2340,29 @@
           },
           {
             "pair": 5,
-            "scanMs": 147.337666,
+            "scanMs": 120.390042,
             "providerScanMs": {
-              "openCodeUsage": 89,
-              "antigravityUsage": 117,
-              "museUsage": 117.2,
-              "claudeUsage": 117.4,
-              "codexUsage": 147.3
+              "openCodeUsage": 91,
+              "antigravityUsage": 91,
+              "museUsage": 119.9,
+              "claudeUsage": 120,
+              "codexUsage": 120.4
             },
-            "ipcSnapshotMs": 0.6421249999999645,
-            "uiViewModelMs": 0.21045900000001438,
-            "totalE2eMs": 148.19025,
-            "parentCurrentRssBytes": 147978592,
-            "parentPeakRssBytes": 183959552,
-            "rustChildrenRssBytes": 11976704,
-            "peakRustChildrenRssBytes": 11976704,
-            "peakLiveChildCount": 1,
-            "combinedTreeRssBytes": 159955296,
-            "peakCombinedTreeRssBytes": 159955296,
+            "ipcSnapshotMs": 0.6824579999999969,
+            "uiViewModelMs": 0.21666699999997263,
+            "totalE2eMs": 121.28916699999996,
+            "parentCurrentRssBytes": 141113576,
+            "parentPeakRssBytes": 177176576,
+            "rustChildrenRssBytes": 12713984,
+            "peakRustChildrenRssBytes": 12713984,
+            "peakLiveChildCount": 2,
+            "combinedTreeRssBytes": 153827560,
+            "peakCombinedTreeRssBytes": 153827560,
             "liveChildCount": 1,
             "liveChildren": [
               {
                 "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 11976704
+                "rssBytes": 12713984
               }
             ],
             "orphanChildCount": 0,
@@ -2393,29 +2393,29 @@
           },
           {
             "pair": 6,
-            "scanMs": 120.51474999999999,
+            "scanMs": 178.45820799999996,
             "providerScanMs": {
-              "openCodeUsage": 89.2,
-              "antigravityUsage": 89.3,
-              "museUsage": 120,
-              "claudeUsage": 120.2,
-              "codexUsage": 120.5
+              "openCodeUsage": 137.2,
+              "antigravityUsage": 137.2,
+              "museUsage": 137.4,
+              "claudeUsage": 137.6,
+              "codexUsage": 178.4
             },
-            "ipcSnapshotMs": 0.604582999999991,
-            "uiViewModelMs": 0.20529200000004266,
-            "totalE2eMs": 121.32462500000003,
-            "parentCurrentRssBytes": 138967392,
-            "parentPeakRssBytes": 175013888,
-            "rustChildrenRssBytes": 12517376,
-            "peakRustChildrenRssBytes": 12517376,
+            "ipcSnapshotMs": 0.7584590000000162,
+            "uiViewModelMs": 0.33854100000002063,
+            "totalE2eMs": 179.555208,
+            "parentCurrentRssBytes": 148748712,
+            "parentPeakRssBytes": 184680448,
+            "rustChildrenRssBytes": 12468224,
+            "peakRustChildrenRssBytes": 16957440,
             "peakLiveChildCount": 2,
-            "combinedTreeRssBytes": 151484768,
-            "peakCombinedTreeRssBytes": 151484768,
+            "combinedTreeRssBytes": 161216936,
+            "peakCombinedTreeRssBytes": 162281752,
             "liveChildCount": 1,
             "liveChildren": [
               {
                 "comm": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-multiplexed-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-                "rssBytes": 12517376
+                "rssBytes": 12468224
               }
             ],
             "orphanChildCount": 0,
@@ -2454,12 +2454,12 @@
         "zeroOrphansAfterStop": true
       },
       "deltaPct": {
-        "totalE2eMedianPct": -1.93,
-        "totalE2eP95Pct": -0.19,
-        "scanMedianPct": -1.94,
-        "scanP95Pct": -0.19,
+        "totalE2eMedianPct": -10.18,
+        "totalE2eP95Pct": -78.6,
+        "scanMedianPct": -10.18,
+        "scanP95Pct": -78.65,
         "rustChildrenRssMedianPct": 0,
-        "peakRustChildrenRssMedianPct": 61.11
+        "peakRustChildrenRssMedianPct": 57.14
       }
     }
   }

@@ -35,6 +35,7 @@ function callHandleRef(handle: object | null | undefined, method: 'ref' | 'unref
 export class RustMultiplexProcess {
   private readonly executableOverride?: string
   private readonly spawnImpl: typeof spawnProcess
+  private readonly maxLineBytes: number
   private readonly onMessageCallback: (message: unknown) => void
   private readonly onFailureCallback: (error: Error) => void
   private readonly framer: ReturnType<typeof createNdjsonParser>
@@ -45,12 +46,13 @@ export class RustMultiplexProcess {
   constructor(options: RustMultiplexProcessOptions) {
     this.executableOverride = options.executable
     this.spawnImpl = options.spawn ?? spawnProcess
+    this.maxLineBytes = options.maxLineBytes ?? RUST_MULTIPLEX_MAX_LINE_BYTES
     this.onMessageCallback = options.onMessage
     this.onFailureCallback = options.onFailure
     this.framer = createNdjsonParser(
       (message) => this.onMessageCallback(message),
       (error) => this.abortWith(error, true),
-      { maxLineBytes: options.maxLineBytes ?? RUST_MULTIPLEX_MAX_LINE_BYTES }
+      { maxLineBytes: this.maxLineBytes }
     )
   }
 
@@ -148,7 +150,7 @@ export class RustMultiplexProcess {
     const program = this.executableOverride ?? resolveRustRuntimePath()
     const child = this.spawnImpl({
       program,
-      args: ['serve-multiplex'],
+      args: ['serve-multiplex', '--max-line-bytes', String(this.maxLineBytes)],
       stdio: ['pipe', 'pipe', 'pipe']
     })
     this.child = child
