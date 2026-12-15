@@ -20841,9 +20841,7 @@
         "imageCount": "画像 {{count}} 枚",
         "queuedCount_other": "キュー待ち {{count}} 件",
         "couldNotSend": "送信できませんでした",
-        "retry": "再試行",
-        "showLessRows": "表示を減らす",
-        "moreRows": "+{{value0}} 件"
+        "retry": "再試行"
       },
       "thought": "考えました",
       "thoughtForDuration": "{{duration}} 考えました",

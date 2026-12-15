@@ -1,15 +1,8 @@
 import { QueuedMessageImageCount } from '@/components/native-chat/queue/NativeChatQueuedMessageImageCount'
 import type { QueuedMessageDragPresentation } from '@/components/native-chat/queue/NativeChatQueuedMessageRows'
-import { useId, useState } from 'react'
-import {
-  AlertCircle,
-  ChevronRight,
-  CornerDownRight,
-  ListEnd,
-  Pencil,
-  Send,
-  Trash2
-} from 'lucide-react'
+import { useState } from 'react'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { AlertCircle, ChevronRight, CornerDownRight, Pencil, Send, Trash2 } from 'lucide-react'
 import { NativeChatQueuedMessageReorderMenu } from '@/components/native-chat/queue/NativeChatQueuedMessageReorderMenu'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -117,6 +110,8 @@ export function queuedMessageCardSendNow(
 
 export function NativeChatQueuedMessageCard({
   card,
+  ordinal,
+  onPreviewOpenChange,
   chatWorktreeId,
   agentName,
   statedFailures,
@@ -133,6 +128,8 @@ export function NativeChatQueuedMessageCard({
   drag
 }: {
   card: QueuedMessageCard
+  ordinal: number
+  onPreviewOpenChange?: (open: boolean, event: Event) => void
   /** The chat's worktree, whose host its sender is found on; null shows the sender unlinked. */
   chatWorktreeId: string | null
   agentName?: string
@@ -169,9 +166,17 @@ export function NativeChatQueuedMessageCard({
   // Allow inspecting clipped text before acting; another agent may have authored the card.
   const [expanded, setExpanded] = useState(false)
   const [clipped, measureLine] = useNativeChatClippedLine(false)
-  const textId = useId()
+  const head = ordinal === 1
+  const sendLabel = failed
+    ? t('components.native-chat.queuedMessages.retry', 'Retry')
+    : sendNow.label
   const sender = card.from ? (
-    <NativeChatAgentMessageSenders from={card.from} chatWorktreeId={chatWorktreeId} queued />
+    <NativeChatAgentMessageSenders
+      from={card.from}
+      chatWorktreeId={chatWorktreeId}
+      queued
+      compact
+    />
   ) : card.typedByOther ? (
     <NativeChatTypedByQueuedLine typist={card.typedByOther} />
   ) : null
@@ -192,18 +197,15 @@ export function NativeChatQueuedMessageCard({
   const actionable = card.hold !== 'sending'
   // The host refuses these edits: a command would become a message, a run the owner's words.
   const editable = actionable && !card.notEditable && onEdit !== undefined
-  // Keep row tools in normal flex flow so the edit icon never overlaps truncated message text.
-  const toolCount = actionable ? (editable ? 2 : 1) + (drag?.reorderMenu ? 1 : 0) : 0
   return (
     <li
       ref={drag?.rowRef}
       style={drag?.rowStyle}
       data-queued-message-id={card.messageId}
       data-queued-message-state={card.state}
-      // Touch has no hover: a tap focuses the row, and focus-within reveals its tools there only, so a mouse click never pins them.
       tabIndex={-1}
       className={cn(
-        'group/queued relative px-2.5 py-1.5 outline-none',
+        'group/queued relative flex h-(--queued-row-height) items-center gap-1.5 px-1.5 outline-none before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:border-t before:border-border/70 hover:bg-accent [&_.icon-control]:size-[2rem]',
         // Lit while the chat's composer shows Steer queued: the card that press would send.
         showsSteerShortcut &&
           '[[data-native-chat-root]:has([data-native-chat-steer-preview=steer-queued])_&]:bg-accent'
@@ -218,145 +220,132 @@ export function NativeChatQueuedMessageCard({
           )}
         />
       ) : null}
-      <div className="flex items-center gap-1">
-        <span className="relative flex size-3.5 shrink-0 items-center justify-center">
-          {attention && !drag?.grip ? (
-            <AlertCircle className="size-3.5 text-destructive" aria-hidden />
-          ) : (
-            <ListEnd
-              className={cn(
-                'size-3.5 text-muted-foreground',
-                drag?.grip &&
-                  'group-hover/queued:opacity-0 group-has-[:focus-visible]/queued:opacity-0 [@media(hover:none)]:opacity-0'
-              )}
-              aria-hidden
-            />
+      <span className="relative flex h-full min-w-[2rem] shrink-0 items-center justify-center">
+        <span
+          aria-hidden
+          className={cn(
+            'inline-flex h-4 min-w-4 items-center justify-center rounded-sm border bg-background px-0.5 text-3xs font-medium tabular-nums',
+            head ? 'border-chat-unread/40 text-chat-unread' : 'border-border text-muted-foreground',
+            drag?.grip &&
+              'group-hover/queued:opacity-0 group-has-[:focus-visible]/queued:opacity-0 [@media(hover:none)]:opacity-0'
           )}
-          {drag?.grip}
+        >
+          {ordinal}
         </span>
-        <div className="min-w-0 flex-1">
-          {sender}
-          {expanded ? null : (
-            <p ref={measureLine} className="truncate text-sm text-foreground" title={line}>
-              {line}
-            </p>
-          )}
-          {caption ? (
-            <p
-              className={cn(
-                'truncate text-xs',
-                returned ? 'text-destructive' : 'text-muted-foreground',
-                failed && !card.waitsForAgent && 'can-hover:pointer-fine:@max-[400px]:sr-only'
-              )}
-            >
-              {attention && drag?.grip ? (
-                <AlertCircle
-                  className="mr-1 inline size-3.5 align-text-bottom text-destructive"
-                  aria-hidden
-                />
-              ) : null}
-              {caption}
-            </p>
-          ) : null}
-        </div>
-        {/* Each glyph's own box spacing (an icon button's 5px, the image count's padding) sets the even
-            rhythm. A 1px seam separates every target, the hover-revealed tools included: at a fractional x
-            the browser hit-tests a point up to 1px left of a box, so flush targets each lose a sliver. */}
-        <div className={cn('flex shrink-0 items-center gap-0.5', QUEUED_ROW_INSET_VAR)}>
-          {toolCount > 0 ? (
-            <div className="flex shrink-0 items-center gap-0.5">
-              {editable ? (
-                <QueuedMessageRowTool
-                  label={t('components.native-chat.queuedMessages.editMessage', 'Edit message')}
-                  disabled={busy || editDisabled}
-                  onClick={onEdit}
-                >
-                  <Pencil className="size-3.5" />
-                </QueuedMessageRowTool>
-              ) : null}
-              {drag?.reorderMenu ? (
-                <NativeChatQueuedMessageReorderMenu
-                  reorder={drag.reorderMenu}
-                  onOpenChange={() => {}}
-                />
-              ) : null}
-              <QueuedMessageRowTool
-                label={t('components.native-chat.queuedMessages.delete', 'Delete')}
-                disabled={busy}
-                onClick={onDelete}
-              >
-                <NativeChatPendingIcon pending={pending === 'delete'} className="size-3.5">
-                  <Trash2 className="size-3.5" />
-                </NativeChatPendingIcon>
-              </QueuedMessageRowTool>
-            </div>
-          ) : null}
-          {card.images ? (
-            <QueuedMessageImageCount
-              images={card.images}
-              // 1px less after the digit, whose own side bearing already widens the gap to the chevron.
-              className={cn(
-                'h-6 rounded-md pr-[calc(var(--queued-row-inset)-1px)] pl-(--queued-row-inset)',
-                QUEUED_ROW_TARGET
-              )}
-            />
-          ) : null}
-          {expanded || clipped ? (
-            <QueuedMessageExpandToggle
-              expanded={expanded}
-              controls={expanded ? textId : undefined}
-              onToggle={() => setExpanded(!expanded)}
-            />
-          ) : null}
-          {/* Every row keeps its own Steer at rest, since each sends that one message. A command never
-              steers: its Send shows only while the agent is idle. */}
-          {actionable && !card.waitsForAgent ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant={showsSteerShortcut ? 'queued-head-steer' : 'ghost'}
-                  size="xs"
-                  className="min-h-[24px] min-w-[24px]"
-                  data-queued-message-send
-                  onClick={onSteer}
-                  disabled={steerHeld || busy}
-                >
-                  <NativeChatPendingIcon pending={pending === 'send'} className={STEER_GLYPH}>
-                    {failed && drag?.grip ? (
-                      <AlertCircle className={cn(STEER_GLYPH, 'text-destructive')} />
-                    ) : sendNow.steers ? (
-                      <CornerDownRight className={STEER_GLYPH} />
-                    ) : (
-                      <Send className={STEER_GLYPH} />
-                    )}
-                  </NativeChatPendingIcon>
-                  {failed
-                    ? t('components.native-chat.queuedMessages.retry', 'Retry')
-                    : sendNow.label}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top" sideOffset={4}>
-                <span className="flex items-center gap-2">
-                  <span>{failed ? caption : sendNow.hint}</span>
-                  {showsSteerShortcut ? (
-                    <ShortcutKeyCombo keys={isMac ? ['⌘', '⇧', '⏎'] : ['Ctrl', 'Shift', 'Enter']} />
-                  ) : null}
-                </span>
-              </TooltipContent>
-            </Tooltip>
-          ) : null}
-        </div>
-      </div>
-      {expanded ? (
+        {drag?.grip}
+      </span>
+      <div className="flex min-w-0 flex-1 items-center gap-1.5">
+        {sender ? <div className="max-w-[40%] truncate">{sender}</div> : null}
         <p
-          id={textId}
-          className="scrollbar-sleek mt-1 max-h-60 overflow-y-auto whitespace-pre-wrap break-words pl-5.5 text-sm text-foreground"
-          style={nativeChatTextHasUnkernedRun(line) ? NATIVE_CHAT_UNKERNED_CSS : undefined}
+          ref={measureLine}
+          className="min-w-0 flex-1 truncate text-xs text-foreground"
+          title={line}
         >
           {line}
         </p>
-      ) : null}
+        {caption ? (
+          <span
+            className={cn(
+              'flex min-w-0 max-w-1/2 items-center gap-1 text-2xs',
+              returned || failed ? 'text-destructive' : 'text-muted-foreground'
+            )}
+            title={caption}
+          >
+            {attention ? <AlertCircle className="size-3.5 shrink-0" aria-hidden /> : null}
+            <span className="truncate">{caption}</span>
+          </span>
+        ) : null}
+      </div>
+      <div className={cn('flex shrink-0 items-center gap-px', QUEUED_ROW_INSET_VAR)}>
+        {card.images ? (
+          <QueuedMessageImageCount
+            images={card.images}
+            // 1px less after the digit, whose own side bearing already widens the gap to the chevron.
+            className={cn(
+              'h-6 rounded-md pr-[calc(var(--queued-row-inset)-1px)] pl-(--queued-row-inset)',
+              QUEUED_ROW_TARGET
+            )}
+          />
+        ) : null}
+        {expanded || clipped || failed ? (
+          <QueuedMessageExpandToggle
+            expanded={expanded}
+            onToggle={setExpanded}
+            onPreviewOpenChange={onPreviewOpenChange}
+            line={line}
+            caption={caption}
+          />
+        ) : null}
+        {/* Every row keeps its own Steer at rest, since each sends that one message. A command never
+              steers: its Send shows only while the agent is idle. */}
+        {actionable && !card.waitsForAgent ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant={
+                  showsSteerShortcut ? 'queued-head-steer' : head || failed ? 'outline' : 'ghost'
+                }
+                size="xs"
+                className="min-h-[24px] min-w-[24px]"
+                data-queued-message-send
+                aria-label={sendLabel}
+                onClick={onSteer}
+                disabled={steerHeld || busy}
+              >
+                <NativeChatPendingIcon pending={pending === 'send'} className={STEER_GLYPH}>
+                  {failed && drag?.grip ? (
+                    <AlertCircle className={cn(STEER_GLYPH, 'text-destructive')} />
+                  ) : sendNow.steers ? (
+                    <CornerDownRight className={STEER_GLYPH} />
+                  ) : (
+                    <Send className={STEER_GLYPH} />
+                  )}
+                </NativeChatPendingIcon>
+                <span className={head || failed ? '@max-[320px]:sr-only' : 'sr-only'}>
+                  {sendLabel}
+                </span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={4}>
+              <span className="flex items-center gap-2">
+                <span>{failed ? caption : sendNow.hint}</span>
+                {showsSteerShortcut ? (
+                  <ShortcutKeyCombo keys={isMac ? ['⌘', '⇧', '⏎'] : ['Ctrl', 'Shift', 'Enter']} />
+                ) : null}
+              </span>
+            </TooltipContent>
+          </Tooltip>
+        ) : null}
+        {actionable ? (
+          <div className="flex shrink-0 items-center gap-0.5">
+            {editable ? (
+              <QueuedMessageRowTool
+                label={t('components.native-chat.queuedMessages.editMessage', 'Edit message')}
+                disabled={busy || editDisabled}
+                onClick={onEdit}
+              >
+                <Pencil className="size-3.5" />
+              </QueuedMessageRowTool>
+            ) : null}
+            {drag?.reorderMenu ? (
+              <NativeChatQueuedMessageReorderMenu
+                reorder={drag.reorderMenu}
+                onOpenChange={() => {}}
+              />
+            ) : null}
+            <QueuedMessageRowTool
+              label={t('components.native-chat.queuedMessages.delete', 'Delete')}
+              disabled={busy}
+              onClick={onDelete}
+            >
+              <NativeChatPendingIcon pending={pending === 'delete'} className="size-3.5">
+                <Trash2 className="size-3.5" />
+              </NativeChatPendingIcon>
+            </QueuedMessageRowTool>
+          </div>
+        ) : null}
+      </div>
     </li>
   )
 }
@@ -367,42 +356,65 @@ const STEER_GLYPH = 'size-3 ml-[calc(var(--queued-row-inset)-var(--spacing)*1.5)
 
 function QueuedMessageExpandToggle({
   expanded,
-  controls,
+  line,
+  caption,
+  onPreviewOpenChange,
   onToggle
 }: {
   expanded: boolean
-  /** The opened text element; absent while folded, when no such element exists. */
-  controls: string | undefined
-  onToggle: () => void
+  line: string
+  caption: string | null
+  onPreviewOpenChange?: (open: boolean, event: Event) => void
+  onToggle: (open: boolean) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const label = expanded
     ? t('components.native-chat.queuedMessages.showLess', 'Show less')
     : t('components.native-chat.queuedMessages.showFullMessage', 'Show full message')
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          className="min-h-[24px] min-w-[24px]"
-          aria-label={label}
-          aria-expanded={expanded}
-          aria-controls={controls}
-          onClick={onToggle}
-        >
-          <ChevronRight
-            className={cn(
-              'size-3.5 transition-transform motion-reduce:transition-none',
-              expanded && 'rotate-90'
-            )}
-          />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={4}>
-        {label}
-      </TooltipContent>
-    </Tooltip>
+    <Popover open={expanded} onOpenChange={onToggle}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              className="min-h-[24px] min-w-[24px]"
+              aria-label={label}
+            >
+              <ChevronRight
+                className={cn(
+                  'size-3.5 transition-transform motion-reduce:transition-none',
+                  expanded && 'rotate-90'
+                )}
+              />
+            </Button>
+          </PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="top" sideOffset={4}>
+          {label}
+        </TooltipContent>
+      </Tooltip>
+      <PopoverContent
+        side="top"
+        data-queued-message-preview=""
+        onOpenAutoFocus={(event) => onPreviewOpenChange?.(true, event)}
+        onCloseAutoFocus={(event) => onPreviewOpenChange?.(false, event)}
+        collisionPadding={8}
+        aria-label={t('components.native-chat.queuedMessages.showFullMessage', 'Show full message')}
+        className="w-96 max-w-(--radix-popover-content-available-width)"
+      >
+        <div className="scrollbar-sleek max-h-60 overflow-y-auto p-3">
+          <p
+            className="select-text whitespace-pre-wrap break-words text-sm"
+            style={nativeChatTextHasUnkernedRun(line) ? NATIVE_CHAT_UNKERNED_CSS : undefined}
+          >
+            {line}
+          </p>
+          {caption ? <p className="mt-1 text-xs text-muted-foreground">{caption}</p> : null}
+        </div>
+      </PopoverContent>
+    </Popover>
   )
 }

@@ -115,6 +115,7 @@ export const transcript = defineFixture({
       ))}
       <ul className="rounded-lg border border-border bg-card text-card-foreground">
         <NativeChatQueuedMessageCard
+          ordinal={1}
           card={card('q-1', 'Also bump the minimum macOS version in the notes', {
             typedByOther: SAM
           })}
@@ -125,6 +126,7 @@ export const transcript = defineFixture({
           onDelete={() => undefined}
         />
         <NativeChatQueuedMessageCard
+          ordinal={2}
           card={card('q-2', 'Then open the release PR')}
           chatWorktreeId={null}
           showsSteerShortcut={false}

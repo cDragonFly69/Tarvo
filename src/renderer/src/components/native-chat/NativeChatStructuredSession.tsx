@@ -364,6 +364,14 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   submits,
                   asyncComposerAnswerActiveRef
                 )}
+                {dockSlot(composerShown)}
+                {composerShown && (
+                  <NativeChatInstallSlot
+                    install={install}
+                    agentLabel={agentLabel}
+                    inCard={viewState.kind === 'ready' && bot.setupFailed}
+                  />
+                )}
                 <NativeChatQueuedMessageList
                   controller={submits.queuedMessages}
                   chatWorktreeId={ownerWorktreeId ?? null}
@@ -373,14 +381,6 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   focusComposer={focusComposer}
                   editAttachTo={{ terminalTabId: props.tabId, agent: props.agent, transport }}
                 />
-                {dockSlot(composerShown)}
-                {composerShown && (
-                  <NativeChatInstallSlot
-                    install={install}
-                    agentLabel={agentLabel}
-                    inCard={viewState.kind === 'ready' && bot.setupFailed}
-                  />
-                )}
                 {composerShown ? (
                   <NativeChatComposer
                     ref={composerRef}

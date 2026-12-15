@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import React, { useRef } from 'react'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { useRef } from 'react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { NativeChatQueuedMessageList } from './NativeChatQueuedMessageList'
@@ -55,37 +55,18 @@ function controller(
   }
 }
 
-// The same queue after its question closes: the dock's own item goes, the list stays mounted.
-async function cleanupRender(queue: StructuredAgentSessionQueuedMessagesController): Promise<void> {
-  rerender(
+function renderQueue(queue: StructuredAgentSessionQueuedMessagesController) {
+  const pane = (value: StructuredAgentSessionQueuedMessagesController) => (
     <TooltipProvider>
       <div data-native-chat-root="true">
         <div data-native-chat-dock="">
-          <NativeChatQueuedMessageList controller={{ ...queue }} chatWorktreeId={null} />
+          <NativeChatQueuedMessageList controller={value} chatWorktreeId={null} />
         </div>
       </div>
     </TooltipProvider>
   )
-  // The queue learns the question left from a mutation observer on the dock.
-  await act(async () => {})
-}
-
-let rerender: (ui: React.ReactElement) => void = () => {}
-
-function renderQueue(
-  queue: StructuredAgentSessionQueuedMessagesController,
-  { questionOpen = false }: { questionOpen?: boolean } = {}
-): void {
-  rerender = render(
-    <TooltipProvider>
-      <div data-native-chat-root="true">
-        <div data-native-chat-dock="">
-          <NativeChatQueuedMessageList controller={queue} chatWorktreeId={null} />
-          {questionOpen ? <div data-native-chat-question-card="" /> : null}
-        </div>
-      </div>
-    </TooltipProvider>
-  ).rerender
+  const view = render(pane(queue))
+  return (next: StructuredAgentSessionQueuedMessagesController) => view.rerender(pane(next))
 }
 
 const prompt: StructuredPromptItem = {
@@ -115,7 +96,7 @@ const prompt: StructuredPromptItem = {
   }
 }
 
-it('fits the live synchronous card, caps the queue while it is open, and submits only complete answers', async () => {
+it('fits the live synchronous card, keeps all queued messages accessible, and submits only complete answers', async () => {
   const renderedBoxes = new Set([
     'data-native-chat-dock',
     'data-native-chat-queue',
@@ -162,13 +143,13 @@ it('fits the live synchronous card, caps the queue while it is open, and submits
   }
   const view = render(<Pane />)
   expect(view.container.querySelector('[role="region"][data-native-chat-dock]')).toBeNull()
-  expect(screen.getByRole('button', { name: '+3 more' })).toBeTruthy()
+  expect(screen.getAllByRole('listitem')).toHaveLength(6)
   fireEvent.click(screen.getByRole('button', { name: 'Collapse' }))
   await act(async () => {})
   expect(screen.getAllByRole('listitem')).toHaveLength(6)
   fireEvent.click(screen.getByRole('button', { name: 'Expand' }))
   await act(async () => {})
-  expect(screen.getByRole('button', { name: '+3 more' })).toBeTruthy()
+  expect(screen.getAllByRole('listitem')).toHaveLength(6)
 
   fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
   fireEvent.click(screen.getByRole('button', { name: /full scope/i }))
@@ -186,72 +167,67 @@ it('fits the live synchronous card, caps the queue while it is open, and submits
   })
 })
 
-it('preserves expanded sortable rows and moves focus off a row before reducing the cap', async () => {
-  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(220)
-  const queue = controller(
-    [1, 2, 3, 4, 5, 6].map((i) => card(i)),
-    {
-      reorder: { scope: 'queued-test', pending: false, move: vi.fn(async () => {}) }
-    }
-  )
-  const pane = (question: boolean) => (
-    <TooltipProvider>
-      <div data-native-chat-root="">
-        <div data-native-chat-dock="">
-          <NativeChatQueuedMessageList controller={queue} chatWorktreeId={null} />
-          {question ? <div data-native-chat-question-card="" /> : null}
-        </div>
-      </div>
-    </TooltipProvider>
-  )
-  const view = render(pane(false))
-  const rows = screen.getAllByRole('listitem')
-  fireEvent.click(screen.getAllByRole('button', { name: 'Show full message' })[0]!)
-  const expanded = screen.getByRole('button', { name: 'Show less' })
-  act(() => expanded.focus())
-  await act(async () => view.rerender(pane(true)))
-  expect(screen.getAllByRole('listitem')).toEqual(rows.slice(0, 3))
-  expect(screen.getByRole('button', { name: 'Show less' })).toBe(expanded)
-  expect(document.activeElement).toBe(expanded)
-
-  await act(async () => view.rerender(pane(false)))
-  act(() => screen.getAllByRole('button', { name: 'Send' })[5]!.focus())
-  await act(async () => view.rerender(pane(true)))
-  expect(screen.getAllByRole('listitem')).toHaveLength(3)
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Queued' }))
+it('previews the current head while folded and resets the fold after the last message leaves', () => {
+  const update = renderQueue(controller([card(7)]))
+  expect(screen.getAllByRole('listitem')).toHaveLength(1)
+  const fold = screen.getByRole('button', { name: /1 queued/i })
+  fireEvent.click(fold)
+  expect(screen.queryByRole('list')).toBeNull()
+  expect(fold.textContent).toContain('Queued message 7')
+  update(controller([card(9), card(4)]))
+  expect(fold.getAttribute('aria-expanded')).toBe('false')
+  expect(fold.textContent).toContain('Queued message 9')
+  update(controller([]))
+  expect(fold.isConnected).toBe(false)
+  update(controller([card(12)]))
+  expect(screen.getByRole('listitem').textContent).toContain('Queued message 12')
 })
 
-// Hidden at rest: the row's tools fade in only on hover or keyboard focus (CSS the test DOM does not run).
-function hiddenAtRest(element: HTMLElement): boolean {
-  for (
-    let node: HTMLElement | null = element;
-    node && node.tagName !== 'LI';
-    node = node.parentElement
-  ) {
-    if (
-      node.hidden ||
-      ['opacity-0', 'invisible', 'hidden', 'sr-only'].some((name) => node!.classList.contains(name))
-    ) {
-      return true
-    }
-  }
-  return false
-}
-
-it('gives every queued row its own Steer at rest, with Edit and Delete hidden until hover or focus', () => {
-  const queue = controller([card(1), card(2), card(3)], { isWorking: true })
-  renderQueue(queue)
+it('keeps every row actionable beyond the three visible rows and follows published order', () => {
+  const queue = controller(
+    [4, 7, 2, 5, 1].map((id) => card(id)),
+    { isWorking: true }
+  )
+  const update = renderQueue(queue)
+  const fold = screen.getByRole('button', { name: /5 queued/i })
+  fireEvent.click(fold)
+  expect(screen.queryByRole('list')).toBeNull()
+  update({ ...queue, cards: [card(7), card(4), card(2), card(5), card(1)] })
+  expect(fold.textContent).toContain('Queued message 7')
+  fireEvent.click(fold)
   const rows = screen.getAllByRole('listitem')
-  expect(rows).toHaveLength(3)
-  rows.forEach((row, index) => {
-    const steer = within(row).getByRole('button', { name: 'Steer' })
-    expect(hiddenAtRest(steer)).toBe(false)
-    expect(hiddenAtRest(within(row).getByRole('button', { name: 'Edit message' }))).toBe(true)
-    expect(hiddenAtRest(within(row).getByRole('button', { name: 'Delete' }))).toBe(true)
-    // Each Steer sends its own message, not the head's.
-    fireEvent.click(steer)
-    expect(queue.steer).toHaveBeenLastCalledWith(`m${index + 1}`)
-  })
+  expect(rows).toHaveLength(5)
+  fireEvent.click(within(rows[0]!).getByRole('button', { name: 'Steer' }))
+  fireEvent.click(within(rows[4]!).getByRole('button', { name: 'Delete' }))
+  fireEvent.click(within(rows[1]!).getByRole('button', { name: 'Edit message' }))
+  expect(queue.steer).toHaveBeenCalledWith('m7')
+  expect(queue.remove).toHaveBeenCalledWith('m1')
+  expect(queue.edit).toHaveBeenCalledWith('m4')
+})
+
+it('keeps the drag handle’s arrows and the last row’s send bound to the displayed order', () => {
+  const move = vi.fn(async () => {})
+  const queue = controller(
+    [5, 7, 2, 4].map((id) => card(id)),
+    {
+      reorder: { scope: 'test', pending: false, move }
+    }
+  )
+  renderQueue(queue)
+  const last = within(screen.getAllByRole('listitem')[3]!)
+  fireEvent.keyDown(last.getByRole('button', { name: 'Reorder message' }), { key: 'ArrowUp' })
+  expect(move).toHaveBeenCalledWith('m4', { beforeMessageId: 'm2' })
+  fireEvent.click(last.getByRole('button', { name: 'Send' }))
+  expect(queue.steer).toHaveBeenCalledWith('m4')
+})
+
+it('only clears when the visible queue can be cleared', () => {
+  const queue = controller([card(1), card(2)])
+  const update = renderQueue({ ...queue, clearCapable: false })
+  expect(screen.queryByRole('button', { name: 'Clear all' })).toBeNull()
+  update(queue)
+  fireEvent.click(screen.getByRole('button', { name: 'Clear all' }))
+  expect(queue.clear).toHaveBeenCalledTimes(1)
 })
 
 it("shows a send-failed card as Couldn't send with Retry, which sends it again", () => {
@@ -266,40 +242,75 @@ it("shows a send-failed card as Couldn't send with Retry, which sends it again",
   expect(screen.getAllByRole('button', { name: 'Send' })).toHaveLength(1)
 })
 
-it('shows three rows under an open question with a +N more row that opens the rest', () => {
-  renderQueue(controller([1, 2, 3, 4, 5, 6].map((i) => card(i))), { questionOpen: true })
-  const more = screen.getByRole('button', { name: '+3 more' })
-  fireEvent.click(more)
-  expect(screen.getByRole('button', { name: 'Show less' }).getAttribute('aria-expanded')).toBe(
-    'true'
-  )
-  fireEvent.click(screen.getByRole('button', { name: 'Show less' }))
-  expect(screen.getByRole('button', { name: '+3 more' })).toBeTruthy()
+it('lifts the three-row limit only while a queued message is being edited', () => {
+  const queue = controller([card(1), card(2), card(3), card(4)])
+  const update = renderQueue(queue)
+  const list = screen.getByRole('list')
+  const threeRows = 'max-h-[calc(var(--queued-row-height)*3)]'
+  expect(list.classList.contains(threeRows)).toBe(true)
+  update({
+    ...queue,
+    editor: {
+      messageId: 'm2',
+      draftScopeKey: 'queue-edit',
+      text: 'Draft',
+      change: vi.fn(),
+      acquiring: false,
+      saving: false,
+      canSave: true,
+      imagesCapable: false,
+      save: vi.fn(),
+      cancel: vi.fn()
+    }
+  })
+  expect(list.classList.contains('max-h-72')).toBe(true)
+  expect(list.classList.contains(threeRows)).toBe(false)
+  update(queue)
+  expect(list.classList.contains(threeRows)).toBe(true)
+  expect(list.classList.contains('max-h-72')).toBe(false)
 })
 
-it('shows one row in a short pane and no +N more when the question is gone and room is normal', () => {
-  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
-    () => new DOMRect(0, 0, 0, 4)
+it('keeps the full-message anchor visible while its portal owns the queue, then releases it', async () => {
+  const update = renderQueue(
+    controller([
+      card(1),
+      card(2, { hold: 'paused', pausedReason: QUEUED_MESSAGE_PAUSED_SEND_FAILED })
+    ])
   )
-  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(500)
-  renderQueue(controller([1, 2, 3, 4, 5, 6].map((i) => card(i))), { questionOpen: true })
-  expect(screen.getByRole('button', { name: '+5 more' })).toBeTruthy()
-  cleanup()
-  vi.restoreAllMocks()
-  renderQueue(controller([1, 2, 3, 4, 5, 6].map((i) => card(i))))
-  expect(screen.queryByRole('button', { name: /more$/ })).toBeNull()
+  const root = document.querySelector('[data-native-chat-root]')!
+  const fold = screen.getByRole('button', { name: /2 queued/i })
+  const trigger = screen.getByRole('button', { name: 'Show full message' })
+  act(() => trigger.focus())
+  await act(async () => root.setAttribute('data-native-chat-dock-fit', 'queue'))
+  fireEvent.click(trigger)
+  const dialog = await screen.findByRole('dialog')
+  act(() => dialog.blur())
+  expect(fold.getAttribute('aria-expanded')).toBe('true')
+  expect(root.querySelector('[data-list-focus]')).not.toBeNull()
+  await act(async () => root.removeAttribute('data-native-chat-dock-fit'))
+  fireEvent.keyDown(document, { key: 'Escape' })
+  await waitFor(() => expect(document.activeElement).toBe(trigger))
+  fireEvent.click(trigger)
+  await screen.findByRole('dialog')
+  await act(async () => root.setAttribute('data-native-chat-dock-fit', 'queue'))
+  update(controller([card(1)]))
+  await waitFor(() => expect(fold.getAttribute('aria-expanded')).toBe('false'))
 })
 
-it('expands a short pane’s list without a question open', () => {
-  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
-    () => new DOMRect(0, 0, 0, 4)
+it('returns focus to the visible queue header when a short dock folds after preview dismissal', async () => {
+  renderQueue(
+    controller([card(1, { hold: 'paused', pausedReason: QUEUED_MESSAGE_PAUSED_SEND_FAILED })])
   )
-  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(500)
-  renderQueue(controller([1, 2, 3, 4, 5, 6].map((i) => card(i))))
-  fireEvent.click(screen.getByRole('button', { name: '+5 more' }))
-  expect(screen.getByRole('button', { name: 'Show less' }).getAttribute('aria-expanded')).toBe(
-    'true'
-  )
+  const root = document.querySelector('[data-native-chat-root]')!
+  const fold = screen.getByRole('button', { name: /1 queued/i })
+  const trigger = screen.getByRole('button', { name: 'Show full message' })
+  act(() => trigger.focus())
+  fireEvent.click(trigger)
+  await screen.findByRole('dialog')
+  await act(async () => root.setAttribute('data-native-chat-dock-fit', 'queue composer'))
+  fireEvent.keyDown(document, { key: 'Escape' })
+  await waitFor(() => expect(document.activeElement).toBe(fold))
+  expect(fold.getAttribute('aria-expanded')).toBe('false')
 })
 
 it('keeps a list folded for room folded while only its header has focus, and says so', async () => {
@@ -340,42 +351,6 @@ it('opens a list the person had folded in one activation once the dock folds it 
   fireEvent.click(fold)
   expect(document.querySelector('ul')!.hidden).toBe(false)
   expect(fold.getAttribute('aria-expanded')).toBe('true')
-})
-
-it('keeps a list folded for room open while +N more holds focus, and keeps focus on it as it expands', async () => {
-  renderQueue(controller([1, 2, 3, 4, 5, 6].map((i) => card(i))), { questionOpen: true })
-  const root = document.querySelector('[data-native-chat-root]')!
-  const fold = screen.getByRole('button', { name: /^(Queued|[0-9]+ queued)/i })
-  const more = screen.getByRole('button', { name: '+3 more' })
-  act(() => more.focus())
-  await act(async () => root.setAttribute('data-native-chat-dock-fit', 'queue'))
-  expect(fold.getAttribute('aria-expanded')).toBe('true')
-  fireEvent.click(more)
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Show less' }))
-  expect(fold.getAttribute('aria-expanded')).toBe('true')
-  act(() => fold.focus())
-  expect(fold.getAttribute('aria-expanded')).toBe('false')
-})
-
-it('moves focus into the queue when a focused +N more goes away with the question', async () => {
-  const queue = controller([1, 2, 3, 4, 5, 6].map((i) => card(i)))
-  renderQueue(queue, { questionOpen: true })
-  act(() => screen.getByRole('button', { name: '+3 more' }).focus())
-  await cleanupRender(queue)
-  expect(screen.queryByRole('button', { name: /more$/ })).toBeNull()
-  expect(document.activeElement).toBe(screen.getAllByRole('button', { name: 'Send' })[0]!)
-})
-
-it('leaves focus alone when +N more goes away after the window took focus from it', async () => {
-  const queue = controller([1, 2, 3, 4, 5, 6].map((i) => card(i)))
-  renderQueue(queue, { questionOpen: true })
-  const more = screen.getByRole('button', { name: '+3 more' })
-  act(() => more.focus())
-  // A window blur: no related target, and the button stays.
-  await act(async () => more.blur())
-  await cleanupRender(queue)
-  expect(screen.queryByRole('button', { name: /more$/ })).toBeNull()
-  expect(document.activeElement).toBe(document.body)
 })
 
 it('names a later send failure in a folded header when an unconfirmed card comes first', () => {

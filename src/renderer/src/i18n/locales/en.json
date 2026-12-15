@@ -23322,8 +23322,6 @@
         "queuedCount_other": "{{count}} queued",
         "couldNotSend": "Couldn't send",
         "retry": "Retry",
-        "showLessRows": "Show less",
-        "moreRows": "+{{value0}} more",
         "orderActions": "Message order",
         "moveUp": "Move up",
         "moveDown": "Move down"

@@ -21820,9 +21820,7 @@
         "queuedCount_one": "{{count}} in der Warteschlange",
         "queuedCount_other": "{{count}} in der Warteschlange",
         "couldNotSend": "Senden fehlgeschlagen",
-        "retry": "Wiederholen",
-        "showLessRows": "Weniger anzeigen",
-        "moreRows": "+{{value0}} weitere"
+        "retry": "Wiederholen"
       },
       "thought": "Gedanke",
       "thoughtForDuration": "{{duration}} nachgedacht",

@@ -4,6 +4,7 @@ import { nativeChatAppearanceStyle } from '../appearance/native-chat-appearance-
 import { NativeChatDock } from '../pane/dock/NativeChatDock'
 import { NativeChatQuestionCard } from '../prompts/NativeChatQuestionCard'
 import { NativeChatQueuedMessageList } from './NativeChatQueuedMessageList'
+import { movedQueue } from './use-structured-agent-session-queued-reorder'
 import { NativeChatComposer } from '../composer/NativeChatComposer'
 import type { StructuredAgentSessionQueuedMessagesController } from './use-structured-agent-session-queued-messages'
 import type { QueuedMessageCard } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
@@ -77,7 +78,7 @@ function controller(
     editor: undefined,
     edit: noop,
     steerHead: undefined,
-    isWorking: true,
+    isWorking: true
   }
 }
 
@@ -192,6 +193,53 @@ export const sixQueuedWithQuestion = defineFixture({
 export const queuedOnComposer = defineFixture({
   width: 560,
   render: () => <Pane queue={controller(cards(3))} height={700} />
+})
+
+function InteractiveQueue() {
+  const [list, setList] = useState<QueuedMessageCard[]>(() =>
+    cards(5).map(({ messageId, position, state, hold }, index) => ({
+      messageId,
+      position,
+      state,
+      hold,
+      text: [
+        '按提供商整理思考过程和工具调用，先给一版草图。',
+        '检查子任务列表在窄窗口里的显示。',
+        '对比浅色和深色主题下的输入框。',
+        '记录队列折叠前后的可用阅读高度。',
+        '把检查结果写进交付报告，附上两张不同主题的截图和复核步骤。'
+      ][index]!
+    }))
+  )
+  const remove = async (id: string): Promise<void> => {
+    setList((items) => items.filter((item) => item.messageId !== id))
+  }
+  return (
+    <Pane
+      height={700}
+      queue={{
+        ...controller(list),
+        remove,
+        steer: remove,
+        clear: async () => {
+          setList([])
+          return true
+        },
+        reorder: {
+          scope: 'fixture',
+          pending: false,
+          move: async (id, anchor) => {
+            setList((items) => movedQueue(items, id, anchor) ?? items)
+          }
+        }
+      }}
+    />
+  )
+}
+
+export const queuedPet = defineFixture({
+  width: 730,
+  render: () => <InteractiveQueue />
 })
 
 export const paused = defineFixture({
@@ -354,66 +402,4 @@ export const narrowTinyLongQuestion = defineFixture({
       height={312}
     />
   )
-})
-
-// Where focus lands when a focused "+N more" goes away: the pane grows, or the question closes.
-type FocusHandoffControls = {
-  setHeight: (height: number) => void
-  setQuestion: (on: boolean) => void
-}
-const focusHandoff: { controls?: FocusHandoffControls } = {}
-
-function FocusHandoffPane({
-  height: initialHeight,
-  question: initialQuestion
-}: {
-  height: number
-  question: boolean
-}) {
-  const [height, setHeight] = useState(initialHeight)
-  const [question, setQuestion] = useState(initialQuestion)
-  focusHandoff.controls = { setHeight, setQuestion }
-  return (
-    <Pane
-      queue={controller(cards(6))}
-      question={question ? { questions: QUESTIONS } : undefined}
-      height={height}
-    />
-  )
-}
-
-async function handOffFocus(frame: HTMLElement, change: (controls: FocusHandoffControls) => void) {
-  const frames = async (count: number) => {
-    for (let i = 0; i < count; i++) {
-      await new Promise(requestAnimationFrame)
-    }
-  }
-  await frames(4)
-  const more = Array.from(frame.querySelectorAll('button')).find((b) =>
-    (b.textContent ?? '').endsWith('more')
-  )
-  more?.focus({ focusVisible: true })
-  const before = more ? `"${more.textContent}" focused` : 'no "+N more" shown'
-  if (focusHandoff.controls) {
-    change(focusHandoff.controls)
-  }
-  await frames(6)
-  const active = document.activeElement
-  const name = active?.getAttribute('aria-label') || active?.textContent?.trim() || active?.tagName
-  const readout = document.createElement('p')
-  readout.className = 'px-4 py-2 font-mono text-xs text-foreground'
-  readout.textContent = `${before} → after: focus on ${active === document.body ? 'the page (lost)' : `"${name}"`}`
-  frame.appendChild(readout)
-}
-
-export const focusAfterPaneGrows = defineFixture({
-  width: 560,
-  render: () => <FocusHandoffPane height={330} question={false} />,
-  interact: (frame) => handOffFocus(frame, (controls) => controls.setHeight(760))
-})
-
-export const focusAfterQuestionCloses = defineFixture({
-  width: 560,
-  render: () => <FocusHandoffPane height={760} question />,
-  interact: (frame) => handOffFocus(frame, (controls) => controls.setQuestion(false))
 })
