@@ -38,14 +38,16 @@ const NATIVE_CHAT_TOOL_GLYPHS: Record<NativeChatToolIconName, LucideIcon> = {
 /** Use the same fixed glyph slot for known and unknown categories to align rows. */
 function NativeChatGlyphSlot({
   glyph: Glyph,
-  className
+  className,
+  glyphClassName = 'size-3.5'
 }: {
   glyph: LucideIcon
   className?: string
+  glyphClassName?: string
 }): React.JSX.Element {
   return (
     <span className={cn('flex size-4 shrink-0 items-center justify-center', className)}>
-      <Glyph aria-hidden className="size-3.5" />
+      <Glyph aria-hidden className={glyphClassName} />
     </span>
   )
 }
@@ -75,10 +77,18 @@ export function NativeChatToolIcon({
 /** Use the row glyph table and slot for a caller-resolved settled-run category. */
 export function NativeChatToolRunIcon({
   iconName,
-  className
+  className,
+  glyphClassName
 }: {
   iconName: NativeChatToolIconName
   className?: string
+  glyphClassName?: string
 }): React.JSX.Element {
-  return <NativeChatGlyphSlot glyph={NATIVE_CHAT_TOOL_GLYPHS[iconName]} className={className} />
+  return (
+    <NativeChatGlyphSlot
+      glyph={NATIVE_CHAT_TOOL_GLYPHS[iconName]}
+      className={className}
+      glyphClassName={glyphClassName}
+    />
+  )
 }

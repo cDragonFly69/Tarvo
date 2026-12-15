@@ -33,7 +33,8 @@ export function NativeChatToolRunMemberList({
   revealedDiff,
   onRevealDiff,
   disclosureId,
-  asides
+  asides,
+  live = false
 }: {
   /** Every tool block of the run; `headerBlocks` is those minus its asks. */
   blocks: NativeChatBlock[]
@@ -45,6 +46,7 @@ export function NativeChatToolRunMemberList({
   revealedDiff?: NativeChatDiffReveal
   onRevealDiff?: (element: HTMLElement) => void
   disclosureId?: string
+  live?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const [showPassedRows, setShowPassedRows] = useState(false)
@@ -133,6 +135,7 @@ export function NativeChatToolRunMemberList({
         renderRow={renderRow}
         measurementKey={disclosureId}
         revealRowKey={revealedDiff ? `edit:${revealedDiff.editKey}` : undefined}
+        live={live}
       />
       {collapsedPassedCount > 0 ? (
         <button

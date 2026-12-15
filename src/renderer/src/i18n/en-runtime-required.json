@@ -3133,7 +3133,9 @@
         "runTool_one": "Used {{count}} tool",
         "runTool_other": "Used {{count}} tools",
         "runWebSearch_one": "Searched the web {{count}} time",
-        "runWebSearch_other": "Searched the web {{count}} times"
+        "runWebSearch_other": "Searched the web {{count}} times",
+        "stepsCount_one": "{{count}} step",
+        "stepsCount_other": "{{count}} steps"
       },
       "toolAdded": {
         "added": "Added",

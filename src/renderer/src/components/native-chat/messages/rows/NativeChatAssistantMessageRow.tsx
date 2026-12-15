@@ -24,7 +24,6 @@ import type { useNativeChatWorkRun } from '../../tools/runs/use-native-chat-work
 import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatGalleryMessageContext } from '../../media/images/gallery/native-chat-image-gallery-context'
 import { NativeChatReplyTranslation } from '../../translation/NativeChatReplyTranslation'
-import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 
 function messageIsStreaming(
   message: NativeChatMessage,
@@ -53,7 +52,6 @@ export function NativeChatAssistantMessageRow({
   scrollToTop: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const isAntigravity = useIsAntigravityNativeChat()
   const {
     message,
     activeTurnIsWorking,
@@ -107,7 +105,9 @@ export function NativeChatAssistantMessageRow({
         <div
           className={cn(
             !isSystem &&
-              (isIntermediateProcess ? 'text-chat-foreground' : 'text-chat-foreground-strong')
+              (isIntermediateProcess
+                ? 'native-chat-commentary relative ml-1.75 border-l-[1.5px] border-chat-code-border pl-3.25 text-chat-foreground-faint'
+                : 'text-chat-foreground-strong')
           )}
         >
           <NativeChatPacedMarkdown
@@ -115,7 +115,7 @@ export function NativeChatAssistantMessageRow({
             savedRevision={message.journalRevision}
             content={shownWords}
             variant="document"
-            className="text-sm"
+            className={isIntermediateProcess ? 'text-xs leading-relaxed' : 'text-sm'}
             renderCodeBlock={isSystem ? NativeChatPlainCodeBlock : NativeChatCodeBlock}
             linkifyFilePaths
             {...(isSystem ? {} : NATIVE_CHAT_QUOTE_SOURCE_PROPS)}
@@ -151,11 +151,7 @@ export function NativeChatAssistantMessageRow({
         isSystem && 'text-xs text-chat-foreground-faint'
       )}
     >
-      {isIntermediateProcess && !isAntigravity ? (
-        <div className="ml-1.5 border-l-2 border-chat-code-border pl-3.5">{body}</div>
-      ) : (
-        body
-      )}
+      {body}
       {showControls &&
       message.role === 'assistant' &&
       words &&

@@ -8,7 +8,7 @@ import { DiffLineCounts } from '../../../right-sidebar/source-control/listing/di
 import { NativeChatCopyButton } from '../../messages/actions/NativeChatCopyButton'
 import { NativeChatToolFileTarget } from '../lines/NativeChatToolFileTarget'
 import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
-import { AntigravityFileIcon } from '../../antigravity/AntigravityFileIcon'
+import { FileLanguageIcon } from '@/components/icons/FileLanguageIcon'
 import { nativeChatToolRowVerb } from '../lines/native-chat-tool-line-label'
 import { nativeChatEditFilePatchText } from '../../../../../../shared/native-chat/tools/native-chat-edit-cards'
 import {
@@ -151,6 +151,7 @@ export function NativeChatDiffCard({
     <div
       ref={cardRef}
       data-antigravity-diff-card={isAntigravity ? 'true' : undefined}
+      data-native-chat-diff-card=""
       className="group/diff-card my-1 min-w-0"
     >
       <div className="flex min-w-0 items-center gap-2">
@@ -158,81 +159,50 @@ export function NativeChatDiffCard({
           type="button"
           onClick={() => hasBody && setExpanded(!expanded)}
           className={cn(
-            'flex min-h-6.5 min-w-0 flex-1 items-center gap-2 rounded-md text-left font-sans text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-            isAntigravity && 'px-1.5',
+            'flex min-h-6.5 min-w-0 flex-1 items-center gap-1.5 rounded-md px-1.5 text-left font-sans text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
             hasBody ? 'cursor-pointer hover:bg-accent/20' : 'cursor-default'
           )}
           aria-expanded={hasBody ? expanded : undefined}
         >
-          {isAntigravity ? (
+          <span aria-hidden className="flex size-4 shrink-0 items-center justify-center">
+            <VerbIcon kind={file.changeKind} />
+          </span>
+          <span className="shrink-0 text-2xs font-medium text-chat-foreground-faint transition-colors group-hover/diff-card:text-chat-foreground">
+            {nativeChatToolRowVerb(file.changeKind, t)}
+          </span>
+          {file.oldPath ? (
             <>
-              <span className="shrink-0 text-chat-foreground-faint">
-                {nativeChatToolRowVerb(file.changeKind, t)}
+              <span
+                className="min-w-0 truncate text-chat-foreground-faint line-through"
+                title={file.oldPath}
+                aria-hidden="true"
+              >
+                {nativeChatEditFileBaseName(file.oldPath)}
               </span>
-              {file.oldPath ? (
-                <>
-                  <span
-                    className="min-w-0 truncate text-chat-foreground-faint line-through"
-                    title={file.oldPath}
-                    aria-hidden="true"
-                  >
-                    {nativeChatEditFileBaseName(file.oldPath)}
-                  </span>
-                  <span className="sr-only">{file.oldPath}</span>
-                  <span className="shrink-0 text-chat-foreground-faint">→</span>
-                </>
-              ) : null}
-              <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-chat-code-border bg-chat-inline-code-surface px-2 py-0.5 text-chat-foreground-strong">
-                <AntigravityFileIcon filePath={file.path} className="size-3.5" />
-                <NativeChatToolFileTarget
-                  path={file.path}
-                  label={nativeChatEditFileBaseName(file.path)}
-                  className="min-w-0 truncate text-chat-foreground-strong"
-                  openable={file.changeKind !== 'deleted'}
-                />
-              </span>
+              <span className="sr-only">{file.oldPath}</span>
+              <span className="shrink-0 text-chat-foreground-faint">→</span>
             </>
-          ) : (
-            <>
-              <span aria-hidden className="flex size-4 shrink-0 items-center justify-center">
-                <VerbIcon kind={file.changeKind} />
-              </span>
-              <span className="shrink-0 text-chat-foreground-faint">
-                {nativeChatToolRowVerb(file.changeKind, t)}
-              </span>
-              {file.oldPath ? (
-                <>
-                  <span
-                    className="min-w-0 truncate text-chat-foreground-faint line-through"
-                    title={file.oldPath}
-                    aria-hidden="true"
-                  >
-                    {nativeChatEditFileBaseName(file.oldPath)}
-                  </span>
-                  <span className="sr-only">{file.oldPath}</span>
-                  <span className="shrink-0 text-chat-foreground-faint">→</span>
-                </>
-              ) : null}
-              <NativeChatToolFileTarget
-                path={file.path}
-                label={nativeChatEditFileBaseName(file.path)}
-                className="min-w-0 truncate text-chat-foreground"
-                // A deleted file has nothing left to open.
-                openable={file.changeKind !== 'deleted'}
-              />
-            </>
-          )}
+          ) : null}
+          <FileLanguageIcon filePath={file.path} className="size-3.5" />
+          <NativeChatToolFileTarget
+            path={file.path}
+            label={nativeChatEditFileBaseName(file.path)}
+            className="min-w-0 truncate font-mono text-xs text-chat-foreground transition-colors group-hover/diff-card:text-chat-foreground-strong"
+            // A deleted file has nothing left to open.
+            openable={file.changeKind !== 'deleted'}
+          />
           <DiffLineCounts added={file.added} removed={file.removed} size="sm" />
           {file.truncated ? (
-            <span className="shrink-0 text-xs text-chat-foreground-faint">
+            <span className="shrink-0 text-2xs text-chat-foreground-faint">
               {t('components.native-chat.tool.diffTruncated', 'Diff truncated')}
             </span>
           ) : null}
           {hasBody ? (
             <ChevronRight
+              aria-hidden
               className={cn(
-                'size-3.5 shrink-0 text-chat-foreground-faint transition-transform motion-reduce:transition-none',
-                expanded && 'rotate-90'
+                'size-3 shrink-0 text-chat-foreground-faint transition-all motion-reduce:transition-none',
+                expanded ? 'rotate-90 opacity-100' : 'opacity-50 group-hover/diff-card:opacity-100'
               )}
             />
           ) : null}
@@ -240,11 +210,7 @@ export function NativeChatDiffCard({
         <NativeChatCopyButton
           text={copyText}
           label={t('components.native-chat.tool.copyDiff', 'Copy diff')}
-          className={cn(
-            'ml-auto shrink-0',
-            isAntigravity &&
-              'transition-opacity can-hover:opacity-0 group-hover/diff-card:opacity-100 focus-visible:opacity-100'
-          )}
+          className="ml-auto shrink-0 transition-opacity can-hover:opacity-0 group-hover/diff-card:opacity-100 focus-visible:opacity-100"
         />
       </div>
       {hasBody ? (

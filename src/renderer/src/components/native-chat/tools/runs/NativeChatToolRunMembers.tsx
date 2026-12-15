@@ -26,12 +26,14 @@ const WindowRows = memo(function WindowRows({
   drawn,
   rows,
   renderRow,
-  measureRow
+  measureRow,
+  live
 }: {
   drawn: readonly NativeChatToolRunDrawnRow[]
   rows: readonly NativeChatToolRunRow[]
   renderRow: (row: NativeChatToolRunRow) => React.ReactNode
   measureRow?: (node: HTMLDivElement | null) => void
+  live: boolean
 }): React.ReactNode {
   const children: React.ReactNode[] = []
   let previousEnd = 0
@@ -45,7 +47,13 @@ const WindowRows = memo(function WindowRows({
         {start > previousEnd + 0.5 ? (
           <div aria-hidden style={{ height: start - previousEnd }} />
         ) : null}
-        <div ref={measureRow} data-index={index} data-native-chat-tool-run-row={row.key}>
+        <div
+          ref={measureRow}
+          data-index={index}
+          data-native-chat-tool-run-row={row.key}
+          data-native-chat-tool-run-active-row={live && index === rows.length - 1 ? '' : undefined}
+          className="native-chat-tool-run-timeline-row relative"
+        >
           <WindowRow row={row} renderRow={renderRow} />
         </div>
       </Fragment>
@@ -59,12 +67,14 @@ export function NativeChatToolRunMembers({
   rows,
   renderRow,
   measurementKey,
-  revealRowKey
+  revealRowKey,
+  live = false
 }: {
   rows: readonly NativeChatToolRunRow[]
   renderRow: (row: NativeChatToolRunRow) => React.ReactNode
   measurementKey?: string
   revealRowKey?: string
+  live?: boolean
 }): React.JSX.Element {
   const membersRef = useRef<HTMLDivElement | null>(null)
   const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
@@ -125,18 +135,21 @@ export function NativeChatToolRunMembers({
   return (
     <div
       ref={membersRef}
-      className="relative ml-1.75 mt-0.5 border-l border-chat-code-border pl-3.25"
+      className="native-chat-tool-run-timeline relative ml-1.75 mt-0.5 border-l-[1.5px] border-chat-code-border pl-3.25"
       data-native-chat-tool-run-members
+      data-native-chat-tool-run-live={live ? 'true' : undefined}
       onClickCapture={retainInteractedRow}
       onKeyDownCapture={retainInteractedRow}
       onFocusCapture={onFocusCapture}
       onBlurCapture={onBlurCapture}
     >
+      {live ? <span aria-hidden className="native-chat-tool-run-active-line" /> : null}
       <WindowRows
         drawn={drawn}
         rows={rows}
         renderRow={renderRow}
         measureRow={canWindow ? measureRow : undefined}
+        live={live}
       />
       {trailing > 0.5 ? <div aria-hidden style={{ height: trailing }} /> : null}
     </div>

@@ -54,6 +54,12 @@ export const NATIVE_CHAT_TOOL_ICON_NAMES: Record<NativeChatToolCategory, NativeC
   other: 'wrench'
 }
 
+export function nativeChatToolCategoryIconName(
+  category: NativeChatToolCategory | null
+): NativeChatToolIconName {
+  return NATIVE_CHAT_TOOL_ICON_NAMES[category ?? 'other']
+}
+
 /** Classify rendered row words, not protocol types; reuse shared edit/command sets.
  * Map avoids truthy inherited object keys such as __proto__. */
 const CATEGORY_BY_ROW_WORD = new Map<string, NativeChatToolCategory>([

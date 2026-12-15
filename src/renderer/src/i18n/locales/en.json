@@ -22787,7 +22787,17 @@
         "runBrowser_one": "Used the browser {{count}} time",
         "runPlan_one": "Updated the plan {{count}} time",
         "runLiveBrowser_one": "Using the browser {{count}} time",
-        "runLivePlan_one": "Updating the plan {{count}} time"
+        "runLivePlan_one": "Updating the plan {{count}} time",
+        "categoryRead": "Read files",
+        "categoryEdit": "Edited files",
+        "categoryCommand": "Ran commands",
+        "categorySearch": "Searched and listed",
+        "categoryOther": "Other tools",
+        "runLiveTitle": "Thinking and executing",
+        "runCompletedTitle": "Finished thinking and executing",
+        "stepCount": "Step {{value0}}",
+        "stepsCount_one": "{{count}} step",
+        "stepsCount_other": "{{count}} steps"
       },
       "providerFrame": {
         "byteCount_one": "{{count}} byte",
