@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { useContext } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -8,6 +9,7 @@ import type { BotGroup } from '../../../../shared/bots/bot-group'
 import type { BotItemFilter } from '../../../../shared/bots/bot-item-groups'
 import { makeTestBotItem } from '../../../../shared/bots/bot-item.test-fixture'
 import { BotGroupItemsPanel } from './BotGroupItemsPanel'
+import { BotItemActivityContext } from './items/BotItemWorkers'
 
 const group: BotGroup = {
   id: 'group',
@@ -35,14 +37,41 @@ let outside = 0
 let capturedFilter: BotItemFilter | undefined
 let capturedMembers: readonly { id: string; hostId: string }[] = []
 let paneBot: { id: string } | null = null
+let paneActivity: unknown = null
 // A function read keeps TS from narrowing paneBot after the test resets it.
 const currentPaneBot = (): { id: string } | null => paneBot
 
 vi.mock('@/lib/bot-catalog', () => ({ useBots: () => members }))
 vi.mock('./BotGroupPanelHeader', () => ({ BotGroupPanelHeader: () => null }))
+const { useBotActivityMock } = vi.hoisted(() => {
+  const byBot = new Map<string, object>()
+  return {
+    useBotActivityMock: (bot: { id: string } | null) => {
+      const id = bot?.id ?? 'none'
+      let activity = byBot.get(id)
+      if (!activity) {
+        activity = {
+          workers: [],
+          inProgress: [],
+          completed: [],
+          automations: [],
+          waits: [],
+          botId: id
+        }
+        byBot.set(id, activity)
+      }
+      return activity
+    }
+  }
+})
+vi.mock('./use-bot-activity', () => ({
+  NO_ACTIVITY: { workers: [], inProgress: [], completed: [], automations: [], waits: [] },
+  useBotActivity: useBotActivityMock
+}))
 vi.mock('./items/BotItemPane', () => ({
   BotItemPane: ({ bot }: { bot: { id: string } }) => {
     paneBot = bot
+    paneActivity = useContext(BotItemActivityContext)
     return null
   }
 }))
@@ -150,8 +179,11 @@ it("keeps an open paired member's item up while its computer is offline", () => 
   fireEvent.click(screen.getByRole('button', { name: /Planned/ }))
   fireEvent.click(screen.getByText(planned.title))
   expect(paneBot?.id).toBe('p')
+  expect(paneActivity).toMatchObject({ botId: 'p' })
   paneBot = null
+  paneActivity = null
   act(() => pairedHost('offline'))
   expect(currentPaneBot()?.id).toBe('p')
+  expect(paneActivity).toMatchObject({ botId: 'p' })
   expect(capturedMembers.map(({ id }) => id)).toContain('p')
 })

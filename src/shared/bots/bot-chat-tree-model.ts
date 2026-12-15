@@ -206,7 +206,9 @@ export function botChatTreeDispatchIds(
   return ids
 }
 
-function workerState(worker: OrchestrationSessionWorker): BotChatTreeWorker['state'] {
+export function botChatTreeWorkerState(
+  worker: OrchestrationSessionWorker
+): BotChatTreeWorker['state'] {
   if (!sessionWorkerIsRunning(worker)) {
     return worker.state === 'failed' ? 'failed' : 'done'
   }
@@ -253,7 +255,7 @@ export function botChatTreeDispatchWorker(
       ...(dispatch.agent ? { agent: dispatch.agent } : {})
     }
   }
-  const state = workerState(worker)
+  const state = botChatTreeWorkerState(worker)
   return {
     key,
     title: clipActivityTitle(worker.title),

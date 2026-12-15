@@ -72,16 +72,18 @@ export function stubBotPanel(
     Reflect.set(window.api, 'runtime', {
       ...runtime,
       call: async (request: Parameters<typeof fallback>[0]) =>
-        request.method === 'bots.activity'
-          ? { ok: true, result: { activity } }
-          : request.method === 'bots.items.owner.list'
-            ? { ok: true, result: { items, counts: {}, seenEventId: 'e0' } }
-            : request.method === 'bots.chatTree'
-              ? { ok: true, result: { chats, workspaceChats: {} } }
-              : // A host without search, so the list searches the chats read here.
-                request.method === 'bots.chats.search'
-                ? { ok: false, error: { code: METHOD_NOT_FOUND, message: METHOD_NOT_FOUND } }
-                : fallback(request)
+        request.method === 'pairedServerAsks.list'
+          ? { ok: true, result: { cards: [] } }
+          : request.method === 'bots.activity'
+            ? { ok: true, result: { activity } }
+            : request.method === 'bots.items.owner.list'
+              ? { ok: true, result: { items, counts: {}, seenEventId: 'e0' } }
+              : request.method === 'bots.chatTree'
+                ? { ok: true, result: { chats, workspaceChats: {} } }
+                : // A host without search, so the list searches the chats read here.
+                  request.method === 'bots.chats.search'
+                  ? { ok: false, error: { code: METHOD_NOT_FOUND, message: METHOD_NOT_FOUND } }
+                  : fallback(request)
     })
     withBotConnectorRuntime(window.api)
   }

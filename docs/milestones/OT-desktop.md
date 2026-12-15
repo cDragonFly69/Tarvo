@@ -22,6 +22,12 @@
 
 已验证局域网密码登录、加密配对和重配、限制直连后的 GitHub 访问、隔离目录内 CLI 升级及代理下载校验。远端缺少可写主目录，真实发布源缺少 macOS 清单，未部署远端组件或安装更新。见[验证报告](../reports/2026-12-15-proxy-and-server-connection-hardening.md)。
 
+<a id="bot-page-panel-20261215"></a>
+
+## 2026-12-15 Bot 主聊天和右侧任务详情
+
+追溯 R97 与 ADR-078。按第二版交互稿接入活跃派发、会话搜索、待确认提醒和紧凑任务详情。定向测试 33 项通过，234 个明暗主题预览渲染成功。真实会话发送、停止与桌面拖拽未实测。见[报告与截图](../reports/2026-12-15-bot-page-and-right-panel-ui.md)。
+
 <a id="github-cli-rust-sign-in-20261211"></a>
 
 ## 2026-12-11 GitHub CLI 登录入口（Rust）

@@ -1,7 +1,3 @@
-// The open item in the list's place: the back row over the item, and its place in the list with ↑ ↓ to the
-// previous and next item in the comment box's tool row. Esc, and Back's chord (Cmd+[ / Alt+Left), go back
-// from anywhere in it; ⌥⌘↑ / ⌥⌘↓ step, even while typing. Typing or dictating anywhere in it goes to the
-// comment box. A step keeps focus on the arrow or the comment box it came from; offline only the item is off.
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { ArrowLeft } from 'lucide-react'
@@ -23,11 +19,8 @@ import { useBotItemChords, type BotItemStepOrigin } from './use-bot-item-chords'
 
 const PENDING_NOTICE_DELAY_MS = 400
 
-/** What the pane hands the item: the ref its comment box fills, the arrows for its tool row, and the
- *  call it makes once per mount when the item first shows. */
 export type BotItemPaneSlots = {
   comment: React.RefObject<BotItemCommentBoxHandle | null>
-  nav: React.ReactNode
   onShown: (item: BotItem) => void
   onLoading: () => (() => void) | undefined
 }
@@ -39,6 +32,7 @@ export function BotItemPane({
   walk,
   offline,
   onBack,
+  backLabel,
   named = false
 }: {
   bot: Bot
@@ -50,9 +44,16 @@ export function BotItemPane({
   onBack: () => void
   /** Opened from a group's list: the back row names whose item it is. */
   named?: boolean
+  backLabel?: string
 }): React.JSX.Element {
   return (
-    <BotItemPaneFrame walk={walk} offline={offline} onBack={onBack} owner={named ? bot : null}>
+    <BotItemPaneFrame
+      backLabel={backLabel}
+      walk={walk}
+      offline={offline}
+      onBack={onBack}
+      owner={named ? bot : null}
+    >
       {(slots) => (
         <BotItemView
           key={uid}
@@ -61,7 +62,6 @@ export function BotItemPane({
           listed={listed}
           takeFocus={takeFocus}
           commentRef={slots.comment}
-          nav={slots.nav}
           onShown={slots.onShown}
           onLoading={slots.onLoading}
           onGone={walk.markGone}
@@ -77,6 +77,7 @@ export function BotItemPaneFrame({
   offline,
   onBack,
   owner = null,
+  backLabel,
   children
 }: {
   walk: BotItemWalkState
@@ -84,6 +85,7 @@ export function BotItemPaneFrame({
   onBack: () => void
   /** Whose item it is, named after Back. */
   owner?: Bot | null
+  backLabel?: string
   children: (slots: BotItemPaneSlots) => React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
@@ -169,7 +171,7 @@ export function BotItemPaneFrame({
       ref={root}
       data-bot-item-pane=""
       tabIndex={-1}
-      className="@container/item-pane flex min-h-0 flex-1 flex-col pt-2 outline-none"
+      className="@container/item-pane flex min-h-0 min-w-0 flex-1 flex-col bg-background outline-none"
       onKeyDown={(event) => {
         // Menus and dialogs are portaled out of this DOM and take their own Escape first.
         if (event.key !== 'Escape') {
@@ -187,10 +189,10 @@ export function BotItemPaneFrame({
         onBack()
       }}
     >
-      <div className="flex items-center gap-1 px-1.5 pb-1 text-xs text-muted-foreground">
+      <div className="flex min-h-13 items-center gap-1 px-3 text-xs text-muted-foreground">
         <Button variant="ghost" size="xs" onClick={onBack}>
           <ArrowLeft />
-          {t('bots.items.tab', 'Home')}
+          {backLabel ?? t('bots.dispatches.overview', 'Task overview')}
         </Button>
         {owner ? (
           <span className="flex min-w-0 items-center gap-1.5 px-1 text-foreground">
@@ -198,11 +200,12 @@ export function BotItemPaneFrame({
             <span className="min-w-0 truncate">{owner.name}</span>
           </span>
         ) : null}
+        {nav}
       </div>
       {walk.failed ? <BotItemsReadFailed onRetry={walk.retry} closedPage /> : null}
       {/* min-w-0: a fieldset is never narrower than its content, so one long unwrapped line widened the item. */}
       <fieldset disabled={offline} className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {children({ comment, nav, onShown, onLoading })}
+        {children({ comment, onShown, onLoading })}
       </fieldset>
       <BotItemAnnouncer ref={announcer} />
     </div>

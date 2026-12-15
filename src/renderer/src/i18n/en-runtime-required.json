@@ -1662,6 +1662,14 @@
       "needYou_one": "{{count}} needs you",
       "needYou_other": "{{count}} need you"
     },
+    "dispatches": {
+      "attention_one": "{{count}} awaiting approval",
+      "attention_other": "{{count}} awaiting approval",
+      "more_one": "Show {{count}} more",
+      "more_other": "Show {{count}} more",
+      "workers_one": "Workers {{count}}",
+      "workers_other": "Workers {{count}}"
+    },
     "failures": {
       "attachmentExpired": "{{names}}: this attachment expired. Attach it again.",
       "attachmentTooLarge": "{{name}} is over {{maxMb}} MB.",
@@ -1794,7 +1802,9 @@
     },
     "items": {
       "activity": {
-        "anotherAgent": "Another agent"
+        "anotherAgent": "Another agent",
+        "setupGroup_one": "Startup and status updates · {{count}}",
+        "setupGroup_other": "Startup and status updates · {{count}}"
       },
       "pill": {
         "moveCount_one": "Move {{count}} item to",
@@ -1811,7 +1821,13 @@
       "stale": {
         "confirm_one": "Cancel {{count}} stale item?",
         "confirm_other": "Cancel {{count}} stale items?"
-      }
+      },
+      "duration_one": "{{count}} min",
+      "duration_other": "{{count}} min"
+    },
+    "needsYou": {
+      "all_one": "All {{count}}",
+      "all_other": "All {{count}}"
     },
     "new": {
       "parts": {

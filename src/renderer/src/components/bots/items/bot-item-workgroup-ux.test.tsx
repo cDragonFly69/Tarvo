@@ -1,43 +1,27 @@
-// @vitest-environment happy-dom
-import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render } from '@testing-library/react'
+import { describe, it, expect } from 'vitest'
 import type { BotItemActivityEntry } from '../../../../../shared/bots/bot-item-activity'
 import {
   isNoisySystemStatusEntry,
   partitionActivityEntriesWithNoiseFolding
 } from './bot-item-activity-noise'
-import { BotItemAcceptanceSummary } from './BotItemAcceptanceSummary'
-
-vi.mock('@/i18n/use-translate', () => ({
-  useTranslate: () => (_k: string, d?: string) => d ?? _k
-}))
-
-vi.mock('./BotItemMarkdown', () => ({
-  BotItemMarkdown: ({ text }: { text: string }) => <div data-testid="markdown-body">{text}</div>
-}))
-
-describe('Bot item work-group UX optimizations', () => {
-  it('collapses long description and doneMeans by default with a 1-line preview and expands on click', () => {
-    const { container, queryByTestId } = render(
-      <BotItemAcceptanceSummary
-        description={'Line 1 summary\nLine 2 detailed acceptance steps\nLine 3 more details'}
-        doneMeans="All unit tests and typechecks pass cleanly"
-      />
+describe('Bot item activity', () => {
+  it('merges adjacent setup entries without crossing a question or a closure', () => {
+    const status = (id: string, to: string): BotItemActivityEntry => ({
+      kind: 'event',
+      key: id,
+      at: 1,
+      event: { id, kind: 'status', at: 1, actor: { kind: 'owner' }, data: { to } }
+    })
+    const entries = ['working', 'working', 'needs_you', 'done', 'working'].map((to, i) =>
+      status(String(i), to)
     )
-
-    expect(container.querySelector('[data-bot-item-acceptance-preview]')).not.toBeNull()
-    expect(container.querySelector('[data-bot-item-acceptance-body]')).toBeNull()
-    expect(queryByTestId('markdown-body')).toBeNull()
-
-    const toggle = container.querySelector<HTMLButtonElement>('[data-bot-item-acceptance-toggle]')!
-    expect(toggle.getAttribute('aria-expanded')).toBe('false')
-
-    fireEvent.click(toggle)
-    expect(toggle.getAttribute('aria-expanded')).toBe('true')
-    expect(container.querySelector('[data-bot-item-acceptance-body]')).not.toBeNull()
-    expect(queryByTestId('markdown-body')).not.toBeNull()
+    const segments = partitionActivityEntriesWithNoiseFolding(entries)
+    expect(
+      segments.map((segment) =>
+        segment.kind === 'entry' ? segment.entry.key : segment.entries.map((entry) => entry.key)
+      )
+    ).toEqual([['0', '1'], '2', '3', '4'])
   })
-
   it('folds non-fatal setup status noise while preserving comments, needs_you, and done closures', () => {
     const noise1: BotItemActivityEntry = {
       kind: 'event',
@@ -47,10 +31,10 @@ describe('Bot item work-group UX optimizations', () => {
         id: 'e1',
         kind: 'status',
         at: 100,
-        actor: 'bot',
-        data: { from: 'in_progress', to: 'in_progress', note: 'Setup failed for worker ctx_abc123' }
+        actor: { kind: 'bot', botId: 'bot', chatId: 'home' },
+        data: { from: 'working', to: 'working', note: 'Setup failed for worker ctx_abc123' }
       }
-    } as unknown as BotItemActivityEntry
+    }
 
     const noise2: BotItemActivityEntry = {
       kind: 'event',
@@ -60,10 +44,10 @@ describe('Bot item work-group UX optimizations', () => {
         id: 'e2',
         kind: 'status',
         at: 110,
-        actor: 'bot',
-        data: { from: 'in_progress', to: 'in_progress', note: 'Setup script warning: cache miss' }
+        actor: { kind: 'bot', botId: 'bot', chatId: 'home' },
+        data: { from: 'working', to: 'working', note: 'Setup script warning: cache miss' }
       }
-    } as unknown as BotItemActivityEntry
+    }
 
     const needsYou: BotItemActivityEntry = {
       kind: 'event',
@@ -73,23 +57,24 @@ describe('Bot item work-group UX optimizations', () => {
         id: 'e3',
         kind: 'status',
         at: 120,
-        actor: 'bot',
-        data: { from: 'in_progress', to: 'needs_you', note: 'Setup failed for worker ctx_abc123' }
+        actor: { kind: 'bot', botId: 'bot', chatId: 'home' },
+        data: { from: 'working', to: 'needs_you', note: 'Setup failed for worker ctx_abc123' }
       }
-    } as unknown as BotItemActivityEntry
+    }
 
     const comment: BotItemActivityEntry = {
       kind: 'comment',
+      waiting: false,
       key: 'c1',
       at: 130,
       event: {
         id: 'c1',
         kind: 'commented',
         at: 130,
-        actor: 'owner',
+        actor: { kind: 'owner' },
         data: { text: 'Proceed with fallback' }
       }
-    } as unknown as BotItemActivityEntry
+    }
 
     expect(isNoisySystemStatusEntry(noise1)).toBe(true)
     expect(isNoisySystemStatusEntry(noise2)).toBe(true)

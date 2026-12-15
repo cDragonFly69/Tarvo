@@ -48,7 +48,6 @@ import type { BotItemReplyMarkState } from '../../../../../shared/bots/bot-item-
 import { BOT_ITEM_LIMITS, type BotItem } from '../../../../../shared/bots/bot-items'
 import { botItemCommentDraftScope } from './bot-item-comment-draft'
 import { useKeepFloatingTerminalTriggerClear } from '../../floating-terminal/trigger/floating-terminal-trigger-keep-clear'
-import { BOT_ITEM_TOOL_ROW_TOUCH_FIT } from './BotItemStepper'
 import {
   BotItemReplyingTo,
   useBotItemReplyMark,
@@ -82,7 +81,6 @@ function BotItemCommentField({
   attachTo,
   onSend,
   hidden = false,
-  nav,
   question,
   replyMark = NO_REPLY_MARK,
   onShowQuestion,
@@ -103,8 +101,6 @@ function BotItemCommentField({
   replyMark?: BotItemReplyMarkState
   /** Brings the comment that asks the question into view, by its event id. */
   onShowQuestion?: (eventId: string) => void
-  /** The item pane's previous / next arrows, between the attach and mic buttons. */
-  nav?: React.ReactNode
   ref?: Ref<BotItemCommentBoxHandle>
 }): React.JSX.Element {
   const t = useTranslate()
@@ -344,7 +340,7 @@ function BotItemCommentField({
         data-native-chat-composer-scope={scopeKey}
         onClick={focusAtEnd}
         className={cn(
-          'mx-3 mb-3 mt-2 flex shrink-0 cursor-text flex-col rounded-xl border border-chat-composer-border bg-chat-composer-surface p-2 shadow-xs',
+          'mx-4 mb-3 mt-2 flex shrink-0 cursor-text flex-col rounded-xl border border-chat-composer-border bg-chat-composer-surface p-3 shadow-xs focus-within:border-ring',
           reply.glowing && 'native-chat-composer-glow'
         )}
       >
@@ -373,7 +369,7 @@ function BotItemCommentField({
             ))}
           </div>
         ) : null}
-        <div className={cn('flex flex-wrap items-end gap-0.5', nav && BOT_ITEM_TOOL_ROW_TOUCH_FIT)}>
+        <div className="flex flex-wrap items-center gap-1">
           {access.session ? <NativeChatAttachButton onAttach={fileDrops.pickAttachments} /> : null}
           <div ref={field} className={cn('min-w-0 flex-1', layout.slot)}>
             <NativeChatPromptEditor
@@ -396,18 +392,12 @@ function BotItemCommentField({
               onCompositionEnd={editorCompositionEnd}
               onBlur={editorBlur}
               className={cn(
-                'scrollbar-sleek block overflow-y-auto bg-transparent py-1.5 text-[13px] leading-5 text-chat-foreground-strong outline-none [&_p.is-editor-empty:only-child]:before:!h-auto [&_p.is-editor-empty:only-child]:before:mr-[-100%] [&_p.is-editor-empty:only-child]:before:w-full [&_p.is-editor-empty:only-child]:before:truncate',
+                'scrollbar-sleek block overflow-y-auto bg-transparent py-1.5 text-sm leading-5 text-chat-foreground-strong outline-none [&_p.is-editor-empty:only-child]:before:!h-auto [&_p.is-editor-empty:only-child]:before:mr-[-100%] [&_p.is-editor-empty:only-child]:before:w-full [&_p.is-editor-empty:only-child]:before:truncate',
                 layout.inset,
                 layout.height
               )}
             />
           </div>
-          {/* The buttons' height, so the arrows center on + and send rather than on their trimmed margins. */}
-          {nav ? (
-            <div className={cn('flex h-8 min-w-0 items-center pointer-coarse:h-11', layout.arrows)}>
-              {nav}
-            </div>
-          ) : null}
           <span className="ml-auto flex shrink-0">
             <NativeChatDictationButton
               disabled={dictation.dictationDisabled}

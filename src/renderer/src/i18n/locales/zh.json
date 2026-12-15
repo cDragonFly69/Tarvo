@@ -28409,6 +28409,40 @@
     "openDiff": "打开差异"
   },
   "bots": {
+    "dispatches": {
+      "active": "活跃会话",
+      "activity": "活动与评论",
+      "attention_other": "{{count}} 项需确认",
+      "confirm": "待确认 · {{task}}",
+      "detail": "事项详情",
+      "drawerTitle": "派发会话",
+      "empty": "暂无派发的子会话",
+      "errorCollapse": "收起原文",
+      "errorOriginal": "查看原文",
+      "groupNeedsYou": "需确认",
+      "groupRunning": "运行中",
+      "history": "历史会话",
+      "live": "实时会话",
+      "more_other": "再显示 {{count}} 项",
+      "noMatch": "没有匹配的会话",
+      "overview": "任务概览",
+      "replying": "正在回复",
+      "returnToBot": "返回 {{name}} 主聊天",
+      "search": "搜索派发会话",
+      "searchHint": "搜索会话、项目或工作者",
+      "steerHint": "可直接在此子会话插话纠偏",
+      "triggerAria": "派发会话 ({{ratio}})",
+      "triggerLabel": "派发会话",
+      "viewSubsession": "查看子会话",
+      "workers_other": "工作者 {{count}}",
+      "close": "关闭"
+    },
+    "needsYou": {
+      "bannerLabel": "需你确认",
+      "all_other": "全部 {{count}} 项",
+      "respondNow": "立即处理",
+      "request": "有待你确认的请求"
+    },
     "configurationRepair": "模型选择或工作时间配置无法读取，此 Bot 已暂停。请重新保存这两项设置，再启用 Bot。",
     "modelSource": {
       "title": "API 提供商与模型",
@@ -29505,7 +29539,15 @@
       "needsYouCount": "{{count}} 项需要你处理"
     },
     "items": {
+      "created": "创建于 {{when}}",
+      "worker": "工作者",
+      "shortRun": "不足 1 分钟",
+      "duration_other": "{{count}} 分钟",
+      "openSession": "打开会话",
+      "stopExecution": "停止执行",
+      "stopConfirm": "停止执行？",
       "view": {
+        "comments": "评论",
         "next": "下一个事项",
         "previous": "上一个事项",
         "placeOf": "第 {{index}} 项，共 {{total}} 项",
@@ -29528,6 +29570,10 @@
         "loading": "正在加载事项…"
       },
       "activity": {
+        "setupGroup_other": "启动与状态记录 · {{count}} 条",
+        "started": "工作者已启动",
+        "stopped": "工作者已停止",
+        "finished": "工作者已完成",
         "canceled": "取消了此事项",
         "changed": "更改了“{{field}}”",
         "closed": "将此事项标记为已完成",
@@ -29622,6 +29668,7 @@
         "short": "还没有事项。当 {{bot}} 接手任务时，会显示在这里"
       },
       "field": {
+        "acceptanceSummary": "说明与验收",
         "chat": "聊天",
         "description": "描述",
         "doneMeans": "完成标准",
@@ -31703,10 +31750,7 @@
       "tooltip": "这些服务器上的 bot 和智能体可以向 {{name}} 提问，无需每次征得你的同意。"
     },
     "homeBanner": {
-      "workersSummary": "工作者状态",
-      "workersHeading": "工作者 ({{count}})",
-      "needsYouCount": "{{count}} 项待确认",
-      "noWorkers": "暂无活跃工作者",
+      "status": "Bot 状态",
       "openPanel": "打开 Bot 概览"
     }
   },

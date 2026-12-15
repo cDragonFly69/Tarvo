@@ -4,7 +4,7 @@ import { fixtureCos } from '../../../component-fixtures/fixture-bot-panel'
 import { makeTestBotItem } from '../../../../../shared/bots/bot-item.test-fixture'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { BotItemCommentBox } from './BotItemCommentBox'
-import { BotItemNavRow, BotItemStepper } from './BotItemStepper'
+import { BotItemStepper } from './BotItemStepper'
 import type { BotItemWaitingQuestion } from './BotItemReplyingTo'
 import { botRefKey } from '@/lib/bot-hosts'
 import { i18n, loadRendererUiLanguage } from '@/i18n/i18n'
@@ -46,9 +46,8 @@ function Row({
   )
   return (
     <div ref={pane} className="@container/item-pane flex flex-col" style={{ width }}>
-      {placeholder ? (
-        <BotItemNavRow nav={nav} />
-      ) : (
+      <div className="flex items-center py-2">{nav}</div>
+      {!placeholder && (
         <BotItemCommentBox
           bot={fixtureCos}
           item={item}
@@ -61,7 +60,6 @@ function Row({
               : null
           }
           onSend={() => null}
-          nav={nav}
           question={question}
         />
       )}

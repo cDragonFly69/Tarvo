@@ -18,10 +18,12 @@ function firstSummaryLine(text: string): string {
  * the work-group Activity timeline + Add Comment composer.
  */
 export function BotItemAcceptanceSummary({
+  title,
   description,
   doneMeans,
   onToggle
 }: {
+  title?: string
   description?: string | null
   doneMeans?: string | null
   onToggle?: () => void
@@ -35,13 +37,12 @@ export function BotItemAcceptanceSummary({
     return null
   }
 
-  const summaryPreview = firstSummaryLine(trimmedDoneMeans || trimmedDescription)
+  const summaryPreview = [trimmedDoneMeans, trimmedDescription]
+    .map(firstSummaryLine)
+    .find((line) => line && line !== title)
 
   return (
-    <div
-      data-bot-item-acceptance-summary=""
-      className="rounded-lg border border-border/60 bg-muted/25 px-2.5 py-1.5 text-xs"
-    >
+    <div data-bot-item-acceptance-summary="" className="text-[13px]">
       <button
         type="button"
         data-bot-item-acceptance-toggle=""
@@ -50,43 +51,35 @@ export function BotItemAcceptanceSummary({
           onToggle?.()
           setExpanded((prev) => !prev)
         }}
-        className="flex w-full items-center gap-1.5 text-left text-muted-foreground transition-colors hover:text-foreground"
+        className="flex min-h-9 w-full items-center gap-2 rounded-md text-left text-muted-foreground hover:bg-accent"
       >
         {expanded ? (
           <ChevronDown className="size-3.5 shrink-0" aria-hidden="true" />
         ) : (
           <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
         )}
-        <span className="shrink-0 font-medium text-foreground/85">
-          {t('bots.items.field.acceptanceSummary', '说明与验收')}
-        </span>
-        {!expanded && summaryPreview ? (
-          <span
-            data-bot-item-acceptance-preview=""
-            className="min-w-0 flex-1 truncate text-muted-foreground"
-          >
-            · {summaryPreview}
-          </span>
-        ) : (
-          <span className="min-w-0 flex-1" />
-        )}
-        <span className="shrink-0 text-[11px] font-medium text-primary/90">
-          {expanded ? t('bots.items.view.showLess', '收起') : t('bots.items.view.showMore', '展开')}
+        <span className="shrink-0 font-semibold text-foreground">
+          {t('bots.items.field.acceptanceSummary', 'Description and acceptance criteria')}
         </span>
       </button>
+      {!expanded && summaryPreview && (
+        <p
+          data-bot-item-acceptance-preview=""
+          className="truncate pl-6 leading-6 text-muted-foreground"
+        >
+          {summaryPreview}
+        </p>
+      )}
 
       {expanded ? (
-        <div
-          data-bot-item-acceptance-body=""
-          className="mt-2 flex flex-col gap-2 border-t border-border/50 pt-2"
-        >
+        <div data-bot-item-acceptance-body="" className="mt-1 flex flex-col gap-2 pl-6">
           {trimmedDescription ? <BotItemMarkdown text={trimmedDescription} /> : null}
           {trimmedDoneMeans ? (
             <div className="flex flex-col gap-0.5">
-              <span className="text-[11px] font-medium text-muted-foreground">
+              <span className="text-xs font-medium text-muted-foreground">
                 {t('bots.items.field.doneMeans', 'Done means')}
               </span>
-              <p className="leading-[18px] text-foreground [overflow-wrap:anywhere]">
+              <p className="whitespace-pre-wrap leading-5 text-foreground [overflow-wrap:anywhere]">
                 {trimmedDoneMeans}
               </p>
             </div>

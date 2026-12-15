@@ -1,3 +1,7 @@
+import {
+  BotDispatchContext,
+  groupBotDispatches
+} from '../../../bots/dispatches/bot-dispatches-model'
 import { DndContext } from '@dnd-kit/core'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { stubBots, stubServerBots } from '../../../../component-fixtures/fixture-bots'
@@ -198,15 +202,17 @@ function botChatScene(
             />
           </div>
         </DndContext>
-        <div className="native-chat-appearance relative flex h-56 flex-col bg-chat-pane ring-1 ring-border">
-          <NativeChatPaneHeader
-            tabId={tab.id}
-            worktreeId={HOME}
-            groupId={tab.groupId}
-            nativeChat={{ sessionId: tab.entityId, agent: 'claude' }}
-            focused
-            colorScheme={undefined}
-          />
+        <div className="native-chat-appearance relative flex h-56 flex-col bg-chat-pane ring-1 ring-border [container-type:size]">
+          <BotDispatchContext value={groupBotDispatches([])}>
+            <NativeChatPaneHeader
+              tabId={tab.id}
+              worktreeId={HOME}
+              groupId={tab.groupId}
+              nativeChat={{ sessionId: tab.entityId, agent: 'claude' }}
+              focused
+              colorScheme={undefined}
+            />
+          </BotDispatchContext>
           <NativeChatMessageList session={session} isWorking={false} expandSignal={false} />
         </div>
         <div data-home-fixture-measurement="" className="mt-3 text-2xs text-muted-foreground" />

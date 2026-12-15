@@ -226,7 +226,7 @@ function SectionWalkItem({ item: shown, slots }: { item: BotItem; slots: BotItem
   return (
     <BotItemBody
       commentRef={slots.comment}
-      nav={slots.nav}
+
       bot={fixtureCos}
       item={shown}
       view={{

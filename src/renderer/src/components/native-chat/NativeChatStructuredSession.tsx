@@ -41,7 +41,7 @@ import { useStructuredSessionFailureNotices } from './messages/notices/use-struc
 import { useNativeChatImageRuntimeContext } from './media/images/native-chat-image-runtime-context'
 import { useStructuredNativeChatPaneCommands } from './pane/actions/use-structured-native-chat-pane-commands'
 import { useNativeChatSurface } from './use-native-chat-surface'
-import { NativeChatSurface, NativeChatSurfaceFindBar } from './NativeChatSurface'
+import { NativeChatSurfaceFindBar } from './NativeChatSurface'
 import type { NativeChatStructuredViewProps } from './native-chat-view-types'
 import { useNativeChatInterruptedContinuation } from './usage/NativeChatInterruptedContinue'
 import { NativeChatPromptSlotNotices } from './composer/controls/NativeChatComposerNotices'
@@ -67,7 +67,7 @@ import { NativeChatStructuredComposerTabStrips } from '@/components/native-chat/
 import { nativeChatPaneHeader } from '@/components/native-chat/pane/actions/NativeChatPaneHeader'
 import { useNativeChatHostOutage } from '@/components/native-chat/host-access/use-native-chat-host-outage'
 import { useNativeChatHostOutageNotice } from '@/components/native-chat/host-access/use-native-chat-host-outage-notice'
-import { useBotStageChrome } from '@/components/bots/dispatches/BotDispatchesDrawer'
+import { BotStageSurface, useBotStageChrome } from '../bots/dispatches/BotStage'
 import { useNativeChatHostSendGate } from '@/components/native-chat/host-access/use-native-chat-host-send-gate'
 import { pendingPromptsAllUnanswerableHere } from '../../../../shared/agent-session/requests/prompts/agent-session-approval-subject'
 import { NativeChatHostSetupContext } from '@/components/native-chat/host-access/native-chat-host-setup'
@@ -151,7 +151,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const promptsUnanswerable = pendingPromptsAllUnanswerableHere(controller.prompts)
   // A bot's page whose server is down keeps its last read; the recovery card stands in for the composer.
   const botStage = useBotStageChrome({ pane: props, ownerWorktreeId, hostOutage })
-  const botServerDown = botStage.botServerDown
+  const { botServerDown, topBanner, dockSlot } = botStage
   const subagents = useStructuredNativeChatSubagents({ ...props, paneKey, controller })
   const composerShown =
     (prompt === null || promptsUnanswerable) && readFailure?.final !== true && !botServerDown
@@ -243,7 +243,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     <NativeChatAntigravityAuthProvider target={install.antigravityAuth}>
       <NativeChatSlackMirrorContext.Provider value={slackMirror}>
         <NativeChatCrewContext.Provider value={crew}>
-          <NativeChatSurface
+          <BotStageSurface
+            bot={botStage.pageBot}
             surface={surface}
             working={controller.isWorking}
             agent={props.agent}
@@ -251,7 +252,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
           >
             <NativeChatSubagentSheetLayer {...subagents.layer}>
               {paneHeader}
-              {botStage.topBanner}
+              {topBanner}
               <NativeChatDockTranscript>
                 <NativeChatContextClearFade
                   // A read failure stays in view: no divider may come to end the fade.
@@ -372,7 +373,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   focusComposer={focusComposer}
                   editAttachTo={{ terminalTabId: props.tabId, agent: props.agent, transport }}
                 />
-                {botStage.dockSlot(composerShown)}
+                {dockSlot(composerShown)}
                 {composerShown && (
                   <NativeChatInstallSlot
                     install={install}
@@ -398,9 +399,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                 ) : null}
               </NativeChatDock>
             </NativeChatSubagentSheetLayer>
-            {botStage.drawerSlot}
             {handOff.dialog}
-          </NativeChatSurface>
+          </BotStageSurface>
         </NativeChatCrewContext.Provider>
       </NativeChatSlackMirrorContext.Provider>
     </NativeChatAntigravityAuthProvider>

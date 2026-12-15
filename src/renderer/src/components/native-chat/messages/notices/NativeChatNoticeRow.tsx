@@ -1,3 +1,4 @@
+import { BotNoticeText } from '@/components/bots/dispatches/BotErrorDisclosure'
 import { NativeChatGoalCheckNotice } from './NativeChatGoalCheckNotice'
 import { BotTidyUpLine } from '@/components/bots/BotTidyUpLine'
 import { nativeChatBotCard } from '../../native-chat-bot-cards'
@@ -370,7 +371,7 @@ export function NativeChatNoticeRow({
     >
       <div className="flex items-start gap-2">
         {Icon ? <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : null}
-        <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">{text}</p>
+        <BotNoticeText text={text} tone={tone} />
         {continueOffered && (
           <NativeChatInterruptedContinueButton onContinue={tavroStopView.continueNow} />
         )}

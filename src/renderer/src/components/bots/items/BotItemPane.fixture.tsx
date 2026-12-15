@@ -56,10 +56,10 @@ function Pane({
   return (
     <div className={tall ? 'flex h-[860px] flex-col' : 'flex h-[420px] flex-col'}>
       <BotItemPaneFrame walk={state} offline={offline} onBack={() => {}}>
-        {({ comment, nav }) => (
+        {({ comment }) => (
           <BotItemBody
             commentRef={comment}
-            nav={nav}
+
             bot={fixtureCos}
             item={shown}
             deleted={deleted}

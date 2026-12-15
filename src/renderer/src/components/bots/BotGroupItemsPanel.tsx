@@ -20,6 +20,8 @@ import {
 import { BotItemsLoading } from './items/BotItemsLoading'
 import { BotItemsReadFailed } from './items/BotItemsReadFailed'
 import { BotItemPane } from './items/BotItemPane'
+import { BotItemActivityContext } from './items/BotItemWorkers'
+import { useBotActivity } from './use-bot-activity'
 import { botItemWalkReturnRow } from '../../../../shared/bots/bot-item-walk'
 import { useBotItemWalk } from './items/use-bot-item-walk'
 import { useBotItemBackFocus } from './items/use-bot-item-back-focus'
@@ -33,6 +35,16 @@ function botNames(bots: readonly Bot[], t: Translate): string {
   return names.length === 0
     ? (last ?? '')
     : t('bots.groups.items.orNames', '{{names}} or {{last}}', { names: names.join(', '), last })
+}
+
+/** The open item's pane, with its own bot's Activity for the linked workers it shows. */
+function GroupItemPane(props: React.ComponentProps<typeof BotItemPane>): React.JSX.Element {
+  const activity = useBotActivity(props.bot)
+  return (
+    <BotItemActivityContext value={activity}>
+      <BotItemPane {...props} />
+    </BotItemActivityContext>
+  )
 }
 
 export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.Element {
@@ -168,7 +180,7 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
     <BotGroupFacePicturesContext.Provider value={facePictures}>
       {merged.readers}
       {walk.uid && openBot ? (
-        <BotItemPane
+        <GroupItemPane
           bot={openBot}
           uid={walk.uid}
           listed={merged.shown.find((item) => item.uid === walk.uid)}

@@ -9,8 +9,7 @@ import { BotItemPaneFrame } from './BotItemPane'
 import type { BotItemWalkState } from './use-bot-item-walk'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
 
-// The comment box while it names the agent's waiting question ("Replying to"), with the item stepper
-// in its tool row, as on the item page.
+// The comment box while it names the agent's waiting question.
 
 const SHORT_QUESTION = 'Should the share link expire after 7 days by default?'
 const LONG_QUESTION =
@@ -128,10 +127,10 @@ function Pane({
   return (
     <div className="flex flex-col bg-sidebar" style={{ width, height }}>
       <BotItemPaneFrame walk={walk()} offline={false} onBack={() => {}} owner={sampleBot}>
-        {({ comment, nav }) => (
+        {({ comment }) => (
           <BotItemBody
             commentRef={comment}
-            nav={nav}
+
             bot={sampleBot}
             item={item}
             view={{
@@ -264,7 +263,7 @@ export const hidden700 = {
   interact: hidden360.interact
 }
 
-// With no question waiting, the box is one row (attach, text, the arrows, mic, send), idle or focused.
+// With no question waiting, the box is one row (attach, text, mic, send), idle or focused.
 
 function plain(uid: number, draft: string, width: number): ComponentFixture {
   const { item, events } = asking(uid, SHORT_QUESTION, EARLIER)

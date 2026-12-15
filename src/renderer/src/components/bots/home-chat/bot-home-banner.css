@@ -1,101 +1,115 @@
-/* A bot chat’s identity pill: avatar + name, always both. Header containers at most 260 CSS px wide hide it. */
-[data-bot-home-banner] {
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  translate: -50% 0;
-  display: none;
-  align-items: center;
-  gap: 2px;
-  max-width: calc(100% - 10rem);
-  height: 32px;
-  padding: 0 4px;
-  border: 0;
-  border-radius: 9999px;
-  background: var(--notice-surface);
-  color: var(--popover-foreground);
-  box-shadow: var(--bot-home-banner-shadow);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
-  pointer-events: auto;
+/* Keep the Bot header in flow above the dispatch strip, including in split panes. */
+.native-chat-appearance:has(.pane-title-bar > [data-bot-home-banner]) {
+  container-name: bot;
+  --chat-content-max-width: 50.5rem;
 }
 
-[data-bot-home-banner-trigger] {
+.pane-title-bar[data-chromeless]:has(> [data-bot-home-banner]) {
+  position: relative;
+  flex: none;
+  min-height: 3.5rem;
+  height: auto;
+  padding: 0.5rem 1.25rem;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  color: var(--chat-foreground);
+  pointer-events: auto;
+  flex-wrap: wrap;
+}
+
+.pane-title-bar[data-chromeless][data-pane-title-surface]:has(> [data-bot-home-banner])
+  .pane-title-actions {
+  opacity: 1;
+  box-shadow: none;
+  backdrop-filter: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+[data-bot-home-banner] {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 5rem;
+  gap: 0.25rem;
+}
+
+[data-bot-home-banner-trigger],
+[data-bot-home-banner-dots] {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 8px 0 2px;
-  border: 0;
-  border-radius: 9999px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding-inline: 0.375rem;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 [data-bot-home-banner-trigger]:hover,
 [data-bot-home-banner-dots]:hover {
-  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  background: var(--accent);
 }
-
 [data-bot-home-banner-trigger]:focus-visible,
 [data-bot-home-banner-dots]:focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: 2px;
 }
 
 [data-bot-home-banner-dots] {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  padding: 0 8px;
-  margin-right: 2px;
-  border: 0;
-  border-left: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
-  border-radius: 9999px;
-  background: transparent;
-  color: var(--foreground);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
+  flex: none;
+  color: var(--chat-foreground-faint);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
 [data-bot-home-banner-name] {
-  min-width: 0;
-  max-width: 200px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.native-chat-appearance:has(.pane-title-bar > [data-bot-home-banner]) {
-  container: bot-chat-pane / inline-size;
+@container bot (width < 600px) {
+  .pane-title-bar[data-chromeless]:has(> [data-bot-home-banner]) {
+    padding-inline: 0.625rem;
+  }
 }
 
-/* The title bar has 2px padding on either side of its 260px content cutoff. */
-@container bot-chat-pane (width > 264px) {
-  .pane-title-bar[data-chromeless]:has(> [data-bot-home-banner]) {
-    height: max(48px, var(--tavro-pane-title-height));
+@container bot (width < 510px) {
+  [data-bot-home-banner-dots] {
+    display: none;
   }
+}
 
+@container bot (width < 280px) {
   [data-bot-home-banner] {
-    display: flex;
+    display: none;
   }
+}
 
+@container bot (width > 0px) {
   .native-chat-transcript-inset {
-    padding-top: 0.75rem;
+    padding-top: 1.5rem;
   }
-
-  /* While older history can load, its row (10 spacing tall) sits above the first message. */
   [data-native-chat-older-history] {
     top: 0;
   }
-
   [data-native-chat-older-history] + .native-chat-transcript-inset {
     padding-top: calc(10 * var(--spacing));
+  }
+  [data-native-chat-message-id] {
+    margin-block: 0.375rem;
+  }
+  [data-composer-field] .bg-chat-composer-surface {
+    border-radius: calc(var(--radius) + 0.5rem);
+    box-shadow: var(--shadow-xs);
+  }
+  [data-composer-control='dictation'] {
+    border-left: 1px solid var(--border);
+    padding-left: 0.25rem;
   }
 }
