@@ -1,4 +1,4 @@
-import { RustNdjsonWorker } from '../../rust-runtime/rust-ndjson-worker'
+import { RustMultiplexServiceWorker } from '../../rust-runtime/rust-multiplex-client'
 import type { BotToolServer } from '../../../shared/bot-tools'
 import type { McpAgentFiles } from '../../../shared/mcp-servers/mcp-servers'
 import type { PluginSurface } from '../../../shared/plugins/frames/plugin-protocol'
@@ -107,12 +107,15 @@ type ManifestMcpResponse = {
   selectedCredentials?: RustSelectedCredentialRef[]
 }
 
-let sharedWorker: RustNdjsonWorker<ManifestMcpRequest, ManifestMcpResponse> | null = null
+let sharedWorker: RustMultiplexServiceWorker<ManifestMcpRequest, ManifestMcpResponse> | null = null
 
-function getManifestMcpWorker(): RustNdjsonWorker<ManifestMcpRequest, ManifestMcpResponse> {
+function getManifestMcpWorker(): RustMultiplexServiceWorker<
+  ManifestMcpRequest,
+  ManifestMcpResponse
+> {
   if (!sharedWorker) {
-    sharedWorker = new RustNdjsonWorker<ManifestMcpRequest, ManifestMcpResponse>({
-      subcommand: 'tools-policy-ops'
+    sharedWorker = new RustMultiplexServiceWorker<ManifestMcpRequest, ManifestMcpResponse>({
+      service: 'tools-policy-ops'
     })
   }
   return sharedWorker
@@ -120,8 +123,8 @@ function getManifestMcpWorker(): RustNdjsonWorker<ManifestMcpRequest, ManifestMc
 
 export function createRustManifestMcpClient(executable?: string) {
   const worker = executable
-    ? new RustNdjsonWorker<ManifestMcpRequest, ManifestMcpResponse>({
-        subcommand: 'tools-policy-ops',
+    ? new RustMultiplexServiceWorker<ManifestMcpRequest, ManifestMcpResponse>({
+        service: 'tools-policy-ops',
         executable
       })
     : getManifestMcpWorker()

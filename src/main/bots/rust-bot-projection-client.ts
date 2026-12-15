@@ -1,4 +1,4 @@
-import { RustNdjsonWorker } from '../rust-runtime/rust-ndjson-worker'
+import { RustMultiplexServiceWorker } from '../rust-runtime/rust-multiplex-client'
 import type { BotChangeScope } from '../../shared/bots/bot-change-scope'
 import type { BotWorkerSummary } from '../../shared/bots/bot-work-list'
 import type { SqliteRow } from '../sqlite/sqlite-statement'
@@ -79,12 +79,16 @@ type BotProjectionResponse = {
   section?: BotActiveWorkSection
 }
 
-let sharedWorker: RustNdjsonWorker<BotProjectionRequest, BotProjectionResponse> | null = null
+let sharedWorker: RustMultiplexServiceWorker<BotProjectionRequest, BotProjectionResponse> | null =
+  null
 
-function getBotProjectionWorker(): RustNdjsonWorker<BotProjectionRequest, BotProjectionResponse> {
+function getBotProjectionWorker(): RustMultiplexServiceWorker<
+  BotProjectionRequest,
+  BotProjectionResponse
+> {
   if (!sharedWorker) {
-    sharedWorker = new RustNdjsonWorker<BotProjectionRequest, BotProjectionResponse>({
-      subcommand: 'tools-policy-ops'
+    sharedWorker = new RustMultiplexServiceWorker<BotProjectionRequest, BotProjectionResponse>({
+      service: 'tools-policy-ops'
     })
   }
   return sharedWorker
@@ -92,8 +96,8 @@ function getBotProjectionWorker(): RustNdjsonWorker<BotProjectionRequest, BotPro
 
 export function createRustBotProjectionClient(executable?: string) {
   const worker = executable
-    ? new RustNdjsonWorker<BotProjectionRequest, BotProjectionResponse>({
-        subcommand: 'tools-policy-ops',
+    ? new RustMultiplexServiceWorker<BotProjectionRequest, BotProjectionResponse>({
+        service: 'tools-policy-ops',
         executable
       })
     : getBotProjectionWorker()

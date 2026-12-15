@@ -1,4 +1,5 @@
-import { createRustUsageProcess } from '../usage/rollups/rust-usage-process'
+import { getRustMultiplexClient } from '../rust-runtime/rust-multiplex-client'
+import { MAX_EVENT_BYTES } from '../usage/rollups/rust-usage-frames'
 import {
   decodeRustClaudeProjection,
   type RustClaudeProjection
@@ -85,40 +86,145 @@ function decodeInput(value: unknown): RustClaudeProjectionInput {
   }
 }
 
-const CONTEXT_CHUNK_BYTES = 64 * 1024
 const MAX_CONTEXT_BYTES = 256 * 1024 * 1024
 
 export function createRustClaudeProjection(fallbackSessionId: string, inputBytes: number) {
   offset(inputBytes)
-  const runtime = createRustUsageProcess({
-    args: () => [
-      'claude-projection',
-      `--fallback-session-id=${fallbackSessionId}`,
-      `--input-bytes=${inputBytes}`,
-      `--locale=${Intl.DateTimeFormat().resolvedOptions().locale}`
-    ],
-    label: 'tavro-rust Claude projection',
-    emptyResult: () => {
-      throw new Error('Claude projection process was not started.')
-    },
-    decode: decodeRustClaudeProjection
-  })
+  const locale = Intl.DateTimeFormat().resolvedOptions().locale
+  const client = getRustMultiplexClient()
+  const requests = new AbortController()
+  let sessionId: string | null = null
+  let opening: Promise<string> | null = null
+  let failure: Error | null = null
+  let closed = false
+  let projected = false
+
+  function recordFailure(error: Error): Error {
+    if (!failure) {
+      failure = error
+      requests.abort(error)
+    }
+    return failure
+  }
+
+  function ensureSession(initialData?: string): Promise<string> {
+    if (failure) {
+      return Promise.reject(failure)
+    }
+    if (sessionId) {
+      return Promise.resolve(sessionId)
+    }
+    if (!opening) {
+      const params: Record<string, unknown> = { fallbackSessionId, inputBytes, locale }
+      if (initialData !== undefined) {
+        params.data = initialData
+      }
+      opening = client
+        .request<{ session?: unknown }>('claude-projection', 'open', params, {
+          signal: requests.signal
+        })
+        .then((response) => {
+          if (typeof response?.session !== 'string') {
+            throw new Error('Rust Claude projection open returned no session.')
+          }
+          sessionId = response.session
+          return response.session
+        })
+        .catch((error: unknown) => {
+          throw recordFailure(error instanceof Error ? error : new Error(String(error)))
+        })
+    }
+    return opening
+  }
+
   return {
-    write: runtime.write,
-    async prepare() {
-      return decodeInput(await runtime.requestBatch(['@prepare\n']))
+    async write(frame: string | Buffer): Promise<void> {
+      if (closed) {
+        throw new Error('Cannot add usage events after finalization or abort')
+      }
+      if (failure) {
+        throw failure
+      }
+      const bytes = Buffer.isBuffer(frame) ? frame : Buffer.from(frame, 'utf8')
+      if (bytes.length > MAX_EVENT_BYTES) {
+        throw recordFailure(new Error('Rust usage event exceeds 8 MiB.'))
+      }
+      try {
+        const opensWithData = !sessionId && !opening
+        const sid = await ensureSession(opensWithData ? bytes.toString('base64') : undefined)
+        if (opensWithData) {
+          return
+        }
+        await client.request(
+          'claude-projection',
+          'write',
+          { session: sid, data: bytes.toString('base64') },
+          { signal: requests.signal }
+        )
+      } catch (error) {
+        throw recordFailure(error instanceof Error ? error : new Error(String(error)))
+      }
+    },
+    async prepare(): Promise<RustClaudeProjectionInput> {
+      if (failure) {
+        throw failure
+      }
+      if (closed) {
+        throw new Error('Rust Claude projection is unavailable or busy.')
+      }
+      try {
+        const sid = await ensureSession()
+        const response = await client.request<unknown>(
+          'claude-projection',
+          'prepare',
+          { session: sid },
+          { signal: requests.signal }
+        )
+        return decodeInput(response)
+      } catch (error) {
+        throw recordFailure(error instanceof Error ? error : new Error(String(error)))
+      }
     },
     async project(context: RustClaudeProjectionContext): Promise<RustClaudeProjection> {
+      if (failure) {
+        throw failure
+      }
+      if (closed) {
+        throw new Error('Rust Claude projection is unavailable or busy.')
+      }
       const bytes = Buffer.from(JSON.stringify(context))
       if (bytes.length > MAX_CONTEXT_BYTES) {
         throw new Error('Claude projection context exceeds 256 MiB.')
       }
-      await runtime.write(`@project ${bytes.length}\n`)
-      for (let index = 0; index < bytes.length; index += CONTEXT_CHUNK_BYTES) {
-        await runtime.write(bytes.subarray(index, index + CONTEXT_CHUNK_BYTES))
+      try {
+        const sid = await ensureSession()
+        const response = await client.request<RustClaudeProjection>(
+          'claude-projection',
+          'project',
+          { session: sid, context },
+          { signal: requests.signal }
+        )
+        sessionId = null
+        projected = true
+        return decodeRustClaudeProjection(JSON.stringify(response))
+      } catch (error) {
+        throw recordFailure(error instanceof Error ? error : new Error(String(error)))
       }
-      return runtime.finalize()
     },
-    abort: runtime.abort
+    async abort(): Promise<void> {
+      if (!projected) {
+        recordFailure(new Error('Rust usage aggregation aborted.'))
+      }
+      closed = true
+      const sid = sessionId
+      sessionId = null
+      if (sid && !projected) {
+        try {
+          await client.request('claude-projection', 'close', { session: sid }, { timeoutMs: 0 })
+        } catch {
+          /* session already dropped or binary unavailable */
+        }
+      }
+    }
   }
 }

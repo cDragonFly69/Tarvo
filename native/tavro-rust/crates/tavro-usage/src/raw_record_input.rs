@@ -1,6 +1,8 @@
 use crate::{
     Aggregation, Event, Projection, Provider, UsageError, aggregate,
+    aggregation::Accumulator,
     codex_record::{CodexContext, parse_codex_record},
+    jsonl::MAX_EVENT_BYTES,
     jsonl::read_records,
     muse_record::{MuseContext, parse_muse_record},
     provider_record::{Attribution, MAX_PARSED_EVENT_BYTES, ParsedUsageEvent},
@@ -169,6 +171,129 @@ impl<W: Write> Decoder<W> {
         let event: Event = serde_json::from_slice(bytes).map_err(|e| invalid(e.to_string()))?;
         event.validate()?;
         Ok(Some(event))
+    }
+}
+
+/// Long-lived aggregation session for multiplexed hosts; lines may arrive across frames.
+pub struct RawUsageSession {
+    decoder: Decoder<Vec<u8>>,
+    accumulator: Accumulator,
+    raw_records: bool,
+    line: usize,
+    partial: Vec<u8>,
+}
+
+impl RawUsageSession {
+    pub fn new(
+        provider: Provider,
+        projection: Projection,
+        now_ms: i64,
+        locale: &str,
+        raw_records: bool,
+    ) -> Result<Self, UsageError> {
+        if raw_records && !matches!(provider, Provider::Codex | Provider::Muse) {
+            return Err(UsageError::InvalidEvent(
+                "provider has no raw parser".into(),
+            ));
+        }
+        let accumulator = Accumulator::new(provider, projection, now_ms, locale)?;
+        Ok(Self {
+            decoder: Decoder {
+                output: Vec::new(),
+                batch: None,
+                parsed: Vec::new(),
+                provider,
+                occurrences: HashMap::new(),
+            },
+            accumulator,
+            raw_records,
+            line: 0,
+            partial: Vec::new(),
+        })
+    }
+
+    fn process_line(&mut self, line: usize, bytes: &[u8]) -> Result<(), UsageError> {
+        if self.raw_records {
+            let event = self
+                .decoder
+                .parse(line, bytes)
+                .map_err(|error| line_error(line, error))?;
+            if let Some(event) = event {
+                self.accumulator.add::<false>(event)?;
+            }
+            return Ok(());
+        }
+        let event: Event =
+            serde_json::from_slice(bytes).map_err(|error| UsageError::InvalidLine {
+                line,
+                message: error.to_string(),
+            })?;
+        event.validate()?;
+        self.accumulator.add::<false>(event)?;
+        Ok(())
+    }
+
+    /// Consumes newline-terminated frames and returns any batch response emitted.
+    pub fn feed(&mut self, mut bytes: &[u8]) -> Result<Vec<u8>, UsageError> {
+        while !bytes.is_empty() {
+            if let Some(position) = memchr::memchr(b'\n', bytes) {
+                let take = position + 1;
+                if self.partial.len() + take > MAX_EVENT_BYTES {
+                    return Err(UsageError::InvalidLine {
+                        line: self.line + 1,
+                        message: "record exceeds the 8 MiB limit".into(),
+                    });
+                }
+                let line = self.line + 1;
+                if self.partial.is_empty() {
+                    self.process_line(line, &bytes[..take])?;
+                } else {
+                    self.partial.extend_from_slice(&bytes[..take]);
+                    let buffered = std::mem::take(&mut self.partial);
+                    self.process_line(line, &buffered)?;
+                }
+                self.line = line;
+                bytes = &bytes[take..];
+            } else {
+                if self.partial.len() + bytes.len() > MAX_EVENT_BYTES {
+                    return Err(UsageError::InvalidLine {
+                        line: self.line + 1,
+                        message: "record exceeds the 8 MiB limit".into(),
+                    });
+                }
+                self.partial.extend_from_slice(bytes);
+                break;
+            }
+        }
+        Ok(std::mem::take(&mut self.decoder.output))
+    }
+
+    pub fn finish(mut self) -> Result<(Aggregation, Vec<u8>), UsageError> {
+        if !self.partial.is_empty() {
+            let line = self.line + 1;
+            let buffered = std::mem::take(&mut self.partial);
+            self.process_line(line, &buffered)?;
+            self.line = line;
+        }
+        if self.raw_records && self.decoder.batch.is_some() {
+            return Err(UsageError::InvalidEvent(
+                "provider input ended inside a batch".into(),
+            ));
+        }
+        let output = std::mem::take(&mut self.decoder.output);
+        if !output.is_empty() {
+            return Err(UsageError::InvalidEvent(
+                "unexpected usage output before finalization".into(),
+            ));
+        }
+        Ok((self.accumulator.finish(), output))
+    }
+}
+
+fn line_error(line: usize, error: UsageError) -> UsageError {
+    match error {
+        UsageError::InvalidLine { message, .. } => UsageError::InvalidLine { line, message },
+        other => other,
     }
 }
 

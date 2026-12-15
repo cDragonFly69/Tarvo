@@ -1,4 +1,4 @@
-import { RustNdjsonWorker } from '../rust-runtime/rust-ndjson-worker'
+import { RustMultiplexServiceWorker } from '../rust-runtime/rust-multiplex-client'
 import type {
   RustBotWorkHoursEvaluation,
   RustBotWorkHoursInput,
@@ -26,15 +26,18 @@ type AutomationRulesResponse = {
   occurrence?: number | null
 }
 
-let sharedWorker: RustNdjsonWorker<AutomationRulesRequest, AutomationRulesResponse> | null = null
+let sharedWorker: RustMultiplexServiceWorker<
+  AutomationRulesRequest,
+  AutomationRulesResponse
+> | null = null
 
-function getAutomationRulesWorker(): RustNdjsonWorker<
+function getAutomationRulesWorker(): RustMultiplexServiceWorker<
   AutomationRulesRequest,
   AutomationRulesResponse
 > {
   if (!sharedWorker) {
-    sharedWorker = new RustNdjsonWorker<AutomationRulesRequest, AutomationRulesResponse>({
-      subcommand: 'tools-policy-ops'
+    sharedWorker = new RustMultiplexServiceWorker<AutomationRulesRequest, AutomationRulesResponse>({
+      service: 'tools-policy-ops'
     })
   }
   return sharedWorker
@@ -42,8 +45,8 @@ function getAutomationRulesWorker(): RustNdjsonWorker<
 
 export function createRustAutomationRulesClient(executable?: string) {
   const worker = executable
-    ? new RustNdjsonWorker<AutomationRulesRequest, AutomationRulesResponse>({
-        subcommand: 'tools-policy-ops',
+    ? new RustMultiplexServiceWorker<AutomationRulesRequest, AutomationRulesResponse>({
+        service: 'tools-policy-ops',
         executable
       })
     : getAutomationRulesWorker()

@@ -1,4 +1,4 @@
-import { RustNdjsonWorker } from '../../../rust-runtime/rust-ndjson-worker'
+import { RustMultiplexServiceWorker } from '../../../rust-runtime/rust-multiplex-client'
 
 type FileAuthRequestPayload =
   | {
@@ -48,13 +48,21 @@ type FileAuthResponsePayload = {
   value?: string
 }
 
-let sharedAuthWorker: RustNdjsonWorker<FileAuthRequestPayload, FileAuthResponsePayload> | null =
-  null
+let sharedAuthWorker: RustMultiplexServiceWorker<
+  FileAuthRequestPayload,
+  FileAuthResponsePayload
+> | null = null
 
-function getFileAuthWorker(): RustNdjsonWorker<FileAuthRequestPayload, FileAuthResponsePayload> {
+function getFileAuthWorker(): RustMultiplexServiceWorker<
+  FileAuthRequestPayload,
+  FileAuthResponsePayload
+> {
   if (!sharedAuthWorker) {
-    sharedAuthWorker = new RustNdjsonWorker<FileAuthRequestPayload, FileAuthResponsePayload>({
-      subcommand: 'workspace-file-auth'
+    sharedAuthWorker = new RustMultiplexServiceWorker<
+      FileAuthRequestPayload,
+      FileAuthResponsePayload
+    >({
+      service: 'workspace-file-auth'
     })
   }
   return sharedAuthWorker
@@ -62,8 +70,8 @@ function getFileAuthWorker(): RustNdjsonWorker<FileAuthRequestPayload, FileAuthR
 
 export function createRustFileAuthClient(executable?: string) {
   const worker = executable
-    ? new RustNdjsonWorker<FileAuthRequestPayload, FileAuthResponsePayload>({
-        subcommand: 'workspace-file-auth',
+    ? new RustMultiplexServiceWorker<FileAuthRequestPayload, FileAuthResponsePayload>({
+        service: 'workspace-file-auth',
         executable
       })
     : getFileAuthWorker()

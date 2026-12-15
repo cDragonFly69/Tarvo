@@ -5,9 +5,11 @@ use std::{
     path::PathBuf,
 };
 use tavro_usage::{Projection, Provider};
+mod base64;
 mod github_cli_login;
 mod mcp;
 mod memory_sources;
+mod multiplex;
 mod quota_and_catalog;
 mod rpc;
 
@@ -194,6 +196,11 @@ enum Command {
         #[arg(long)]
         database: PathBuf,
     },
+    /// Serve multiplexed line services and streaming usage sessions from one resident process.
+    ServeMultiplex {
+        #[arg(long, default_value_t = multiplex::DEFAULT_MAX_LINE_BYTES)]
+        max_line_bytes: usize,
+    },
     /// Expose read-only knowledge and explicitly granted local memory through MCP stdio.
     Mcp {
         #[arg(long)]
@@ -234,6 +241,13 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
             )?);
         }
         Command::Serve { database } => return rpc::serve(database),
+        Command::ServeMultiplex { max_line_bytes } => {
+            return Ok(multiplex::serve(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                io::BufWriter::with_capacity(64 * 1024, io::stdout().lock()),
+                *max_line_bytes,
+            )?);
+        }
         Command::Mcp {
             database,
             memory_manifest,
@@ -303,6 +317,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "runtime.process-tree-probe",
                 "runtime.pty-scrollback",
                 "runtime.producer-pause",
+                "runtime.multiplex",
                 "runtime.daemon-lifecycle",
                 "runtime.admission",
                 "runtime.process-host",
@@ -777,7 +792,10 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
             };
             serde_json::to_writer(&mut stdout, &aggregated)?
         }
-        Command::Serve { .. } | Command::Mcp { .. } | Command::GithubCliLogin { .. } => {
+        Command::Serve { .. }
+        | Command::ServeMultiplex { .. }
+        | Command::Mcp { .. }
+        | Command::GithubCliLogin { .. } => {
             unreachable!("services are handled before output serialization")
         }
     };

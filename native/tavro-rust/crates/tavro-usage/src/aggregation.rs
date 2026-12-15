@@ -4,7 +4,10 @@ use serde::{
     Deserialize, Serialize, Serializer,
     ser::{SerializeMap, SerializeSeq},
 };
-use std::{cmp::Ordering, collections::HashMap, hash::Hash, num::NonZeroU32, sync::Arc};
+use std::{
+    cell::RefCell, cmp::Ordering, collections::HashMap, hash::Hash, num::NonZeroU32, ops::Deref,
+    rc::Rc, sync::Arc,
+};
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
@@ -493,7 +496,7 @@ pub fn aggregate(
 pub(crate) struct Accumulator {
     provider: Provider,
     projection: Projection,
-    collator: CollatorBorrowed<'static>,
+    collator: CollatorHandle,
     interner: StringInterner,
     unknown_model_key: StrId,
     unknown_model_label: StrId,
@@ -844,10 +847,40 @@ impl Accumulator {
         }
     }
 }
-pub(crate) fn create_collator(locale: &str) -> Result<CollatorBorrowed<'static>, UsageError> {
-    let locale: icu_locale::Locale = locale
-        .parse()
-        .map_err(|error| UsageError::Collation(format!("{error}")))?;
-    Collator::try_new(locale.into(), Default::default())
-        .map_err(|error| UsageError::Collation(error.to_string()))
+const MAX_CACHED_COLLATORS: usize = 16;
+
+#[derive(Debug)]
+pub(crate) struct CollatorHandle(Rc<CollatorBorrowed<'static>>);
+
+impl Deref for CollatorHandle {
+    type Target = CollatorBorrowed<'static>;
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+thread_local! {
+    static COLLATOR_CACHE: RefCell<HashMap<String, Rc<CollatorBorrowed<'static>>>> =
+        RefCell::new(HashMap::new());
+}
+
+pub(crate) fn create_collator(locale: &str) -> Result<CollatorHandle, UsageError> {
+    COLLATOR_CACHE.with(|cache| {
+        let mut cache = cache.borrow_mut();
+        if let Some(collator) = cache.get(locale) {
+            return Ok(CollatorHandle(Rc::clone(collator)));
+        }
+        let parsed: icu_locale::Locale = locale
+            .parse()
+            .map_err(|error| UsageError::Collation(format!("{error}")))?;
+        let collator = Rc::new(
+            Collator::try_new(parsed.into(), Default::default())
+                .map_err(|error| UsageError::Collation(error.to_string()))?,
+        );
+        if cache.len() < MAX_CACHED_COLLATORS {
+            cache.insert(locale.to_string(), Rc::clone(&collator));
+        }
+        Ok(CollatorHandle(collator))
+    })
 }
