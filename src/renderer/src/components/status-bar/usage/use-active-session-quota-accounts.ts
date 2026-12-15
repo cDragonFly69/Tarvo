@@ -1,11 +1,39 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/store/index'
+import { subscribeCcSwitchSelection } from '@/hooks/use-cc-switch-providers'
+import { resolveSessionProviderDisplay } from '@/components/native-chat/session/options/controls/provider-auth-mode'
+import type { CcSwitchSelection } from '../../../../../shared/cc-switch/cc-switch-types'
 import { HOST_SYSTEM_DEFAULT_USAGE_IDS } from '../../../../../shared/agent-accounts/host-system-default-usage'
 import { subscriptionAccountId } from '../../../../../shared/cc-switch/cc-switch-subscriptions'
 
 export type SessionQuotaAccountMatch = {
+  apiProvider?: { id: string; label: string }
   accountId?: string | null
   email?: string | null
+}
+
+export function sessionQuotaAccounts(selection: CcSwitchSelection): ActiveSessionQuotaAccounts {
+  const app = selection.route?.app ?? (selection.nativeAccount ? 'codex' : undefined)
+  if (!app) {
+    return {}
+  }
+  const { effectiveProviderId, providerLabel, apiProvider } = resolveSessionProviderDisplay({
+    currentClientApp: app,
+    selection,
+    providers: []
+  })
+  if (apiProvider) {
+    return {
+      [app]: {
+        apiProvider: { id: effectiveProviderId ?? 'api-key', label: providerLabel ?? 'API' }
+      }
+    }
+  }
+  const subId = effectiveProviderId ? subscriptionAccountId(effectiveProviderId) : undefined
+  const accountId = subId === 'system' ? HOST_SYSTEM_DEFAULT_USAGE_IDS[app] : subId
+  const email =
+    selection.nativeAccount?.kind === 'account' ? selection.nativeAccount.email : undefined
+  return accountId || email ? { [app]: { accountId, email } } : {}
 }
 
 export type ActiveSessionQuotaAccounts = Partial<
@@ -55,6 +83,7 @@ export function useActiveSessionQuotaAccounts(): {
   })
 
   const [accounts, setAccounts] = useState<ActiveSessionQuotaAccounts>({})
+  const revision = useRef(0)
 
   useEffect(() => {
     const api = window.api?.ccSwitch
@@ -68,39 +97,32 @@ export function useActiveSessionQuotaAccounts(): {
       if (!currentSessionId || currentSessionId !== activeSessionId) {
         return
       }
+      const request = ++revision.current
       void api
         .selection(activeSessionId)
         .then((selection) => {
-          if (disposed) {
-            return
+          if (!disposed && request === revision.current) {
+            setAccounts(sessionQuotaAccounts(selection))
           }
-          const next: ActiveSessionQuotaAccounts = {}
-          const email = selection.nativeAccount?.email?.trim() || null
-          if (selection.route) {
-            const app = selection.route.app
-            const subId = subscriptionAccountId(selection.route.providerId)
-            const accountId =
-              subId === 'system' ? HOST_SYSTEM_DEFAULT_USAGE_IDS[app] : (subId ?? null)
-            next[app] = { accountId, email }
-          } else if (email) {
-            // Native-account email without a CC Switch route can match any provider with that email.
-            next.antigravity = { email }
-            next.codex = { email }
-            next.claude = { email }
-          }
-          setAccounts(next)
         })
         .catch(() => {
-          if (!disposed) {
+          if (!disposed && request === revision.current) {
             setAccounts({})
           }
         })
     }
 
+    const unsubscribe = subscribeCcSwitchSelection((sessionId, selection) => {
+      if (sessionId === activeSessionId) {
+        revision.current++
+        setAccounts(sessionQuotaAccounts(selection))
+      }
+    })
     sync()
     window.addEventListener('focus', sync)
     return () => {
       disposed = true
+      unsubscribe()
       window.removeEventListener('focus', sync)
     }
   }, [activeSessionId])

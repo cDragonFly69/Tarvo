@@ -1,7 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { CcSwitchApp, CcSwitchProvider } from '../../../shared/cc-switch/cc-switch-types'
+import type {
+  CcSwitchApp,
+  CcSwitchProvider,
+  CcSwitchSelection
+} from '../../../shared/cc-switch/cc-switch-types'
 
 const catalogs = new Map<CcSwitchApp, CcSwitchProvider[]>()
+const selectionListeners = new Set<(sessionId: string, selection: CcSwitchSelection) => void>()
+
+export function subscribeCcSwitchSelection(
+  listener: (sessionId: string, selection: CcSwitchSelection) => void
+): () => void {
+  selectionListeners.add(listener)
+  return () => selectionListeners.delete(listener)
+}
+
+export function publishCcSwitchSelection(sessionId: string, selection: CcSwitchSelection): void {
+  for (const listener of selectionListeners) {
+    listener(sessionId, selection)
+  }
+}
 
 export function useCcSwitchProviders(app: CcSwitchApp | undefined) {
   const [providers, setProviders] = useState<CcSwitchProvider[]>(() =>

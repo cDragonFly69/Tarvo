@@ -26,6 +26,7 @@ test('the running home identifies its own account, independent of another select
   })
   expect(identity).toEqual({
     kind: 'account',
+    accountId: 'running',
     email: 'running@example.test',
     displayName: '工作账号',
     source: 'running'

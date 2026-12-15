@@ -2,10 +2,86 @@ import { describe, expect, it } from 'vitest'
 import {
   isProviderAccountAuth,
   isProviderApiAuth,
+  resolveSessionProviderDisplay,
   selectSessionDisplayProviderId
 } from './provider-auth-mode'
 
 describe('provider-auth-mode', () => {
+  const account = {
+    id: 'account:managed',
+    name: 'owner@example.test',
+    authentication: 'official' as const,
+    current: true,
+    models: []
+  }
+  const api = {
+    id: `ccs-${'a'.repeat(64)}`,
+    name: 'xsj-1000',
+    authentication: 'api' as const,
+    current: true,
+    models: []
+  }
+  const providers = [account, api]
+  const official = {
+    providerId: account.id,
+    providerLabel: account.name,
+    authentication: account.authentication,
+    source: 'provider_default'
+  }
+
+  it('keeps a Codex API subtitle separate from a managed login across catalog and route changes', () => {
+    const selection = {
+      canChange: false,
+      route: { app: 'codex' as const, model: 'gpt-6.3-astra', providerId: api.id },
+      nativeAccount: { kind: 'account' as const, source: 'running' as const, email: account.name },
+      effectiveRoute: official
+    }
+    expect(resolveSessionProviderDisplay({ providers, selection })).toMatchObject({
+      apiProvider: true,
+      providerLabel: 'xsj-1000'
+    })
+    expect(
+      resolveSessionProviderDisplay({ providers: [account], selection }).providerLabel
+    ).toBeUndefined()
+    const native = {
+      ...selection,
+      route: null,
+      nativeAccount: { kind: 'api-key' as const, source: 'running' as const }
+    }
+    expect(resolveSessionProviderDisplay({ providers, selection: native })).toMatchObject({
+      apiProvider: true,
+      providerLabel: 'xsj-1000'
+    })
+    expect(
+      resolveSessionProviderDisplay({ providers: [account], selection: native }).providerLabel
+    ).toBeUndefined()
+  })
+
+  it('keeps the running OAuth account when the effective default still identifies an API provider', () => {
+    const selection = {
+      canChange: false,
+      route: null,
+      nativeAccount: {
+        kind: 'account' as const,
+        source: 'running' as const,
+        accountId: 'managed',
+        email: account.name
+      },
+      effectiveRoute: {
+        providerId: api.id,
+        providerLabel: api.name,
+        authentication: api.authentication,
+        source: 'provider_default'
+      }
+    }
+    for (const catalog of [providers, [api], []]) {
+      expect(resolveSessionProviderDisplay({ selection, providers: catalog })).toMatchObject({
+        apiProvider: false,
+        providerLabel: 'owner@example.test'
+      })
+    }
+  })
+
   it('recognizes account logins by flag, official auth, or account provider IDs', () => {
     expect(isProviderAccountAuth({ id: 'account:abc', authentication: 'official' })).toBe(true)
     expect(isProviderAccountAuth({ id: 'account:system', authentication: 'api' })).toBe(true)

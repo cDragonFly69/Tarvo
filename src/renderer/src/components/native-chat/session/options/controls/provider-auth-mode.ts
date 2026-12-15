@@ -1,4 +1,7 @@
-import type { CcSwitchProvider } from '../../../../../../../shared/cc-switch/cc-switch-types'
+import type {
+  CcSwitchProvider,
+  CcSwitchSelection
+} from '../../../../../../../shared/cc-switch/cc-switch-types'
 import {
   antigravityGatewayAccountId,
   subscriptionAccountId
@@ -26,56 +29,60 @@ export function isProviderApiAuth(provider: ProviderAuthShape | undefined | null
   return Boolean(provider && !isProviderAccountAuth(provider) && provider.authentication === 'api')
 }
 
-/**
- * Keep an account-logged-in native session off an API provider's display metadata when Rust fell
- * back to a global CC Switch default before the account catalog was ready.
- */
+/** Catalogs arrive independently. Never borrow the other auth mode's default while loading. */
 export function selectSessionDisplayProviderId(args: {
   explicitRouteProviderId?: string
   effectiveProviderId?: string
+  effectiveAuthentication?: CcSwitchProvider['authentication']
   providers: readonly ProviderAuthShape[]
   nativeAccountKind?: string
+  nativeAccountId?: string
 }): string | undefined {
   const { explicitRouteProviderId, effectiveProviderId, providers, nativeAccountKind } = args
   if (explicitRouteProviderId) {
     return explicitRouteProviderId
   }
-  if (nativeAccountKind === 'account' && effectiveProviderId) {
-    const effective = providers.find((provider) => provider.id === effectiveProviderId)
-    if (isProviderApiAuth(effective)) {
-      return (
-        providers.find((provider) => provider.current && isProviderAccountAuth(provider))?.id ??
-        providers.find(isProviderAccountAuth)?.id
-      )
-    }
+  const effective = effectiveProviderId
+    ? (providers.find((provider) => provider.id === effectiveProviderId) ?? {
+        id: effectiveProviderId,
+        authentication: args.effectiveAuthentication
+      })
+    : undefined
+  if (nativeAccountKind === 'api-key' && (!effective || isProviderAccountAuth(effective))) {
+    return providers.find((provider) => provider.current && isProviderApiAuth(provider))?.id
+  }
+  if (nativeAccountKind === 'account' && args.nativeAccountId) {
+    return `account:${args.nativeAccountId}`
+  }
+  if (nativeAccountKind === 'account' && isProviderApiAuth(effective)) {
+    return providers.find((provider) => provider.current && isProviderAccountAuth(provider))?.id
   }
   return effectiveProviderId
 }
 
 export function resolveSessionProviderDisplay(args: {
-  routeProviderId?: string
-  effectiveProviderId?: string
+  selection: CcSwitchSelection | null
   antigravityActiveProviderId?: string
   currentClientApp?: string
   providers: readonly CcSwitchProvider[]
-  antigravityProviders: readonly CcSwitchProvider[]
-  nativeAccountKind?: string
+  antigravityProviders?: readonly CcSwitchProvider[]
 }): {
   activeProviderId?: string
   effectiveProviderId?: string
   provider?: CcSwitchProvider
-  apiProviderRoute: boolean
-  accountProvider: boolean
+  providerLabel?: string
+  apiProvider: boolean
 } {
   const {
-    routeProviderId,
-    effectiveProviderId,
+    selection,
     antigravityActiveProviderId,
     currentClientApp,
     providers,
-    antigravityProviders,
-    nativeAccountKind
+    antigravityProviders
   } = args
+  const routeProviderId = selection?.route?.providerId
+  const effective = selection?.effectiveRoute
+  const native = routeProviderId ? undefined : selection?.nativeAccount
   const activeProviderId =
     routeProviderId ??
     (currentClientApp === 'antigravity' ? antigravityActiveProviderId : undefined)
@@ -84,18 +91,35 @@ export function resolveSessionProviderDisplay(args: {
       ? activeProviderId
       : selectSessionDisplayProviderId({
           explicitRouteProviderId: routeProviderId,
-          effectiveProviderId: activeProviderId ?? effectiveProviderId,
+          effectiveProviderId: effective?.providerId,
+          effectiveAuthentication: effective?.authentication,
           providers,
-          nativeAccountKind
+          nativeAccountKind: native?.kind,
+          nativeAccountId: native?.accountId
         })
   const provider =
     providers.find((entry) => entry.id === resolvedProviderId) ??
-    antigravityProviders.find((entry) => entry.id === resolvedProviderId)
+    antigravityProviders?.find((entry) => entry.id === resolvedProviderId)
+  const matchingRoute =
+    effective?.providerId === resolvedProviderId &&
+    (resolvedProviderId || native?.kind !== 'api-key') &&
+    (currentClientApp !== 'antigravity' || routeProviderId)
+      ? effective
+      : undefined
+  const apiProvider =
+    native?.kind === 'api-key' ||
+    isProviderApiAuth(
+      provider ??
+        (resolvedProviderId
+          ? { id: resolvedProviderId, authentication: matchingRoute?.authentication }
+          : undefined)
+    )
+  const nativeLabel = native?.kind === 'account' ? (native.displayName ?? native.email) : undefined
   return {
     activeProviderId,
     effectiveProviderId: resolvedProviderId,
     provider,
-    apiProviderRoute: Boolean(routeProviderId && isProviderApiAuth(provider)),
-    accountProvider: isProviderAccountAuth(provider)
+    providerLabel: provider?.name ?? matchingRoute?.providerLabel ?? nativeLabel,
+    apiProvider
   }
 }

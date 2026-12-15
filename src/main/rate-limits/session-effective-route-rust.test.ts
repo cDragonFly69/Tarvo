@@ -13,6 +13,49 @@ const rustBinaryPath = resolve(
 )
 
 describe('session effective model & provider resolution via real tavro-rust binary', () => {
+  it('keeps the native Codex auth source when a managed account and an API provider are both current', async () => {
+    const options = { executable: rustBinaryPath }
+    const accounts = await projectSubscriptionProvidersViaRust(
+      {
+        app: 'codex',
+        activeAccountId: 'managed',
+        accounts: [{ id: 'managed', email: 'owner@example.test' }]
+      },
+      options
+    )
+    const api = {
+      id: `ccs-${'b'.repeat(64)}`,
+      name: 'xsj-1000',
+      current: true,
+      authentication: 'api'
+    }
+    const input = { agent: 'codex', route: null, providers: [...accounts, api] }
+    const nativeAccount = { kind: 'api-key' }
+    const routed = await resolveSessionEffectiveRouteViaRust({ ...input, nativeAccount }, options)
+    expect(routed).toMatchObject({ providerId: api.id, providerLabel: 'xsj-1000' })
+    expect(routed.accountId).toBeUndefined()
+    const pending = await resolveSessionEffectiveRouteViaRust(
+      { ...input, providers: accounts, nativeAccount },
+      options
+    )
+    expect(pending.providerLabel).toBeUndefined()
+    expect(pending.accountId).toBeUndefined()
+    const official = await resolveSessionEffectiveRouteViaRust(
+      { ...input, nativeAccount: { kind: 'account', email: 'owner@example.test' } },
+      options
+    )
+    expect(official).toMatchObject({ accountId: 'managed', providerLabel: 'owner@example.test' })
+    const loading = await resolveSessionEffectiveRouteViaRust(
+      {
+        ...input,
+        providers: [api],
+        nativeAccount: { kind: 'account', email: 'owner@example.test' }
+      },
+      options
+    )
+    expect(loading.providerLabel).toBe('owner@example.test')
+  })
+
   it('keeps the selected subscription identity across a round trip from an API route', async () => {
     const options = { executable: rustBinaryPath }
     const accounts = await projectSubscriptionProvidersViaRust(
@@ -40,7 +83,9 @@ describe('session effective model & provider resolution via real tavro-rust bina
       effort: 'max'
     })
     expect((await resolveSource('account:system')).accountId).toBe('system')
-    expect((await resolveSource(api.id)).accountId).toBeUndefined()
+    const routed = await resolveSource(api.id)
+    expect(routed.providerLabel).toBe('Relay')
+    expect(routed.accountId).toBeUndefined()
   })
 
   it('does not bind native Antigravity to the global API default before its account arrives', async () => {
