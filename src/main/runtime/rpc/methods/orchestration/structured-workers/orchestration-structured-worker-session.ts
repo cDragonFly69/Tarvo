@@ -22,6 +22,7 @@ import type {
 import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import type { CcSwitchRoute } from '../../../../../../shared/cc-switch/cc-switch-types'
 import { ANTIGRAVITY_LEVEL_SUFFIX } from '../../../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-antigravity'
 import { antigravityListedFamilySelection } from '../../../../../acp/acp-dialects/antigravity-dialect'
 import type { AgentSessionRecord } from '../../../../../../shared/agent-session/lifecycle/agent-session-record'
@@ -47,6 +48,7 @@ import {
   type StructuredWorkerIdentity
 } from '../../../../orchestration/terminal-authority/structured-sessions/structured-worker-identity'
 import { createStructuredAgentSessionForWorktree } from '../../structured-sessions/creation/structured-agent-session-create'
+import { resolveStructuredWorkerRouteLaunch } from './structured-worker-route-options'
 
 // The worker's handle, keyed by its root session: a reused worker outlives the Dispatch that created it.
 // Its mail waits on journal edges only while mail is parked, through that mail's own watch.
@@ -135,6 +137,8 @@ export async function createStructuredWorkerSession(args: {
   resolvedRoute?: WorkerStartInput['resolvedRoute']
   /** The dispatch's own `--model`/`--effort`, already narrowed to the seedable string subset. */
   options?: Readonly<Record<string, string>>
+  /** The chosen CC Switch provider/account route, bound on this worker's chat session. */
+  ccSwitchRoute?: CcSwitchRoute
 }): Promise<{
   identity: StructuredWorkerIdentity
   host: StructuredAgentSessionHost
@@ -155,6 +159,13 @@ export async function createStructuredWorkerSession(args: {
     worktreeId: args.worktreeId,
     hostScope: { kind: 'local', hostId: 'local' }
   })
+  const routeLaunch = resolveStructuredWorkerRouteLaunch({
+    options: args.options,
+    ccSwitchRoute: args.ccSwitchRoute,
+    replacesSavedSelection:
+      Boolean(args.resolvedRoute) ||
+      structuredWorkerModelReplacesSavedSelection(args.agent, args.options?.model)
+  })
   let created: Awaited<ReturnType<typeof createStructuredAgentSessionForWorktree>> | undefined
   try {
     created = await createStructuredAgentSessionForWorktree({
@@ -174,15 +185,11 @@ export async function createStructuredWorkerSession(args: {
       worktree: `id:${args.worktreeId}`,
       agent: args.agent,
       // Absent, the host seeds the user's saved selection — the same fallback a chat gets.
-      ...(args.options ? { options: args.options } : {}),
+      ...routeLaunch,
       ccSwitch:
         args.resolvedRoute && 'binding' in args.resolvedRoute
           ? args.resolvedRoute.binding
           : undefined,
-      ...(args.resolvedRoute ||
-      structuredWorkerModelReplacesSavedSelection(args.agent, args.options?.model)
-        ? { optionsMode: 'replace-model-selection' as const }
-        : {}),
       // Dispatching a worker is background work; it must not pull the surface away from the user.
       atRest: true,
       activate: false

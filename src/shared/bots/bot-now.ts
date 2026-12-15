@@ -5,6 +5,7 @@ import type { AgentStatusState } from '../agent-status/contracts/agent-status-ty
 import type { BotActivity, BotSessionActivityRow } from './bot-activity-model'
 import type { BotAutomationRow } from './bot-automation-rows'
 import type { PairedServerAskCard } from '../rpc-contract/paired-server-asks-params'
+import type { BotWorkerQuotaFallbackBlock } from './bot-worker-quota-fallback'
 
 /** Something only the owner can move. Up next is the bot's suggestions, never one of these. */
 export type BotNeed<Connector = never, Request = never> =
@@ -30,6 +31,8 @@ export type BotNow<Connector = never, Request = never> = {
    * connector, so with no connector needing the owner they are history, not a need.
    */
   stoppedForSignIn: BotAutomationRow[]
+  /** Quota-blocked workers needing the owner's fallback choice. */
+  quotaFallbacks: readonly BotWorkerQuotaFallbackBlock[]
   needsYou: number
   /** Still open and not waiting on the owner: the Home chat replying, or a worker, thread or run. */
   working: number
@@ -47,6 +50,10 @@ export type BotNowInput<Connector, Request> = {
   waitingSideChats?: readonly { sessionId: string; title: string }[]
   /** Paired servers' agents waiting to message the bot. */
   pairedAsks?: readonly PairedServerAskCard[]
+  /** Quota fallback cards needing the owner; counted in `needsYou`. */
+  quotaFallbacks?: readonly BotWorkerQuotaFallbackBlock[]
+  /** How many quota fallbacks are not already counted as Needs-you items. */
+  quotaFallbackNeedsYou?: number
 }
 
 function waitsOnOwner(dot: AgentDotState | null): boolean {
@@ -61,7 +68,9 @@ export function botNow<Connector = never, Request = never>({
   connectors = [],
   accessRequests = [],
   waitingSideChats = [],
-  pairedAsks = []
+  pairedAsks = [],
+  quotaFallbacks = [],
+  quotaFallbackNeedsYou = quotaFallbacks.length
 }: BotNowInput<Connector, Request>): BotNow<Connector, Request> {
   const live = [...activity.workers, ...activity.inProgress]
   const needs: BotNeed<Connector, Request>[] = []
@@ -92,7 +101,13 @@ export function botNow<Connector = never, Request = never>({
   }
   const stoppedForSignIn =
     connectors.length > 0 ? activity.automations.filter((row) => row.needsSignIn === true) : []
-  return { needs, stoppedForSignIn, needsYou: needs.length, working }
+  return {
+    needs,
+    stoppedForSignIn,
+    quotaFallbacks,
+    needsYou: needs.length + quotaFallbackNeedsYou,
+    working
+  }
 }
 
 /**

@@ -3,6 +3,7 @@ import type { AgentLaunchPreferences } from '../../../../../../../../shared/agen
 import { narrowStructuredLaunchSeedOptions } from '../../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
 import type { WorkerStartInput } from '../worker-start-input'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
+import type { CcSwitchRoute } from '../../../../../../../../shared/cc-switch/cc-switch-types'
 import type { TavroRuntimeService } from '../../../../../../tavro-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import { createStructuredWorkerSession } from '../../../structured-workers/orchestration-structured-worker-session'
@@ -100,6 +101,8 @@ export async function createStructuredWorkerSessionForWorktree(args: {
   resolvedRoute?: WorkerStartInput['resolvedRoute']
   /** `--model`/`--effort`, laid over the saved selection unless replacing the route. */
   launchPreferences?: AgentLaunchPreferences
+  /** The selected provider/account route, bound on the structured worker session. */
+  ccSwitchRoute?: CcSwitchRoute
   effects: WorkerEffect[]
 }): Promise<Awaited<ReturnType<typeof createStructuredWorkerSession>>> {
   const options = narrowStructuredLaunchSeedOptions(args.launchPreferences)
@@ -109,7 +112,8 @@ export async function createStructuredWorkerSessionForWorktree(args: {
     agent: args.agent,
     dispatchId: args.dispatchId,
     resolvedRoute: args.resolvedRoute,
-    ...(options ? { options } : {})
+    ...(options ? { options } : {}),
+    ...(args.ccSwitchRoute ? { ccSwitchRoute: args.ccSwitchRoute } : {})
   })
   args.effects.push({
     kind: 'terminal',

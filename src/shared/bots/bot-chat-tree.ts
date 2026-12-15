@@ -28,6 +28,8 @@ export type BotChatTreeWorker = {
   dispatchId?: string
   /** `runtime:<id>` when the workspace runs on another paired computer. */
   hostId?: string
+  /** The structured worker chat session that status-feed stops name. Absent from older hosts. */
+  chatSessionId?: string
   /** Where its record places it, relative to the host that answered; absent from older hosts. */
   host?: 'local' | 'remote'
   agent?: string

@@ -48,6 +48,7 @@ import {
   recordWorkerStartOutcome
 } from '../../../../../orchestration/workers/launch/worker-start-card'
 import { rebindReusedStructuredWorker } from '../../structured-workers/orchestration-structured-worker-session'
+import { assertLocalWorkerRouteMode, resolveLocalWorkerStartRoute } from './worker-start-route'
 import { placedWorkerParty, type WorkerFollowUp } from '../follow-up/worker-follow-up-placement'
 
 export async function startLocalWorker(args: {
@@ -109,6 +110,7 @@ export async function startLocalWorker(args: {
         : { worktree: existingWorktree }
   })
 
+  const ccSwitchRoute = resolveLocalWorkerStartRoute(params, agent, launch.preferences)
   const creationTarget = createsWorktree
     ? await creationTargetFor(coordinatorWorktreeId)
     : undefined
@@ -130,6 +132,7 @@ export async function startLocalWorker(args: {
   const host = { runtime, agent, resolvedWorktree, creationTarget, terminal: params.terminal }
   let mode = chatWorkerMode(await preflightWorkerAgentOnHost({ ...host, mode: decided }), chat)
   assertWorkerRouteMode(params, mode.mode)
+  assertLocalWorkerRouteMode(ccSwitchRoute, mode)
 
   const followUp = args.followUp
   if (followUp?.retainedChat) {
@@ -150,9 +153,7 @@ export async function startLocalWorker(args: {
   let terminalHandle = params.terminal
   let placed: Awaited<ReturnType<typeof placeWorkerAgent>> | undefined
   let failedStage = 'terminal_create'
-  const onStage = (stage: string) => {
-    failedStage = stage
-  }
+  const onStage = (stage: string): void => void (failedStage = stage)
   let result: unknown
   const failStart = (error: unknown, stage = failedStage): Promise<unknown> =>
     failWorkerStartWithReceipt({
@@ -195,6 +196,7 @@ export async function startLocalWorker(args: {
       mode,
       agent,
       launch,
+      ...(ccSwitchRoute ? { ccSwitchRoute } : {}),
       effects,
       onStage,
       followUp:
@@ -202,6 +204,7 @@ export async function startLocalWorker(args: {
     })
     // New worktrees resolve host support after creation, so the final mode receipt may differ from preflight.
     mode = placed.mode
+    assertLocalWorkerRouteMode(ccSwitchRoute, mode, true)
     resolvedWorktree = placed.worktree
     terminalHandle = placed.terminalHandle
     const { structuredSession, setupReceipt } = placed

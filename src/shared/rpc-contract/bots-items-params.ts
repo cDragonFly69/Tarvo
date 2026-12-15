@@ -6,6 +6,7 @@ import {
   BOT_ITEM_STATUSES
 } from '../bots/bot-items'
 import { BotItemAskSchema } from '../bots/bot-item-ask'
+import { validateBotWorkerQuotaFallbackChoice } from '../bots/bot-worker-quota-fallback-retry'
 import { AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT } from '../agent-session/agent-session-attachments'
 import {
   MAX_SKILL_REFS,
@@ -222,6 +223,41 @@ export const BotItemsOwnerSnooze = lazyZodSchema(() =>
 
 export const BotItemsOwnerOpened = lazyZodSchema(() =>
   z.object({ botId: requiredString('Missing bot') })
+)
+
+/** The provider, account, model and effort the owner picked to continue a quota-stopped worker. */
+export const BotWorkerQuotaFallbackChoiceSchema = lazyZodSchema(() =>
+  z
+    .object({
+      agent: z.string().trim().min(1).max(64),
+      providerId: z.string().trim().min(1).max(256).optional(),
+      accountId: z.string().trim().min(1).max(256).optional(),
+      model: z.string().trim().min(1).max(512),
+      effort: z.string().trim().min(1).max(32).optional(),
+      providerName: z.string().trim().min(1).max(200).optional(),
+      accountName: z.string().trim().min(1).max(200).optional()
+    })
+    .superRefine((value, ctx) => {
+      const message = validateBotWorkerQuotaFallbackChoice(value)
+      if (message) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message })
+      }
+    })
+)
+
+/** Owner confirms a fallback for a worker stopped on quota: records the selection on the item and
+ *  wakes the item's bot chat so it continues the worker with the new configuration. */
+export const BotItemsOwnerQuotaFallback = lazyZodSchema(() =>
+  z.object({
+    ...Owner,
+    botId: requiredString('Missing bot'),
+    item: Item,
+    dispatchId: OptionalString,
+    worktreeId: OptionalString,
+    taskTitle: OptionalString,
+    requestId: requiredString('Missing request id'),
+    choice: BotWorkerQuotaFallbackChoiceSchema
+  })
 )
 
 export type BotItemsAddParams = z.infer<typeof BotItemsAdd>

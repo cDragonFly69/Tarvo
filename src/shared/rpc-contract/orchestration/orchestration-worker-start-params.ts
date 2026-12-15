@@ -1,7 +1,29 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import { isCcSwitchProviderId } from '../../cc-switch/cc-switch-types'
 import { OptionalFiniteNumber, OptionalString, requiredString } from '../rpc-param-primitives'
 import { CrossStoreParentRefSchema } from '../workspaces/cross-store-parent-params'
+
+export const OptionalWorkerProviderId = lazyZodSchema(() =>
+  z
+    .string()
+    .min(1)
+    .max(512)
+    .refine(
+      (value) => value === value.trim() && isCcSwitchProviderId(value),
+      'Invalid CC Switch provider id.'
+    )
+    .optional()
+)
+
+export const OptionalWorkerAccountId = lazyZodSchema(() =>
+  z
+    .string()
+    .min(1)
+    .max(128)
+    .refine((value) => /^[A-Za-z0-9_-]+$/.test(value), 'Invalid account id.')
+    .optional()
+)
 
 export const OptionalWorkerLaunchPreference = lazyZodSchema(() =>
   z
@@ -34,6 +56,10 @@ export const WorkerStartParams = lazyZodSchema(() =>
       agent: OptionalString,
       model: OptionalWorkerLaunchPreference,
       effort: OptionalWorkerLaunchPreference,
+      /** CC Switch provider id (or `account:` / `antigravity-account:` account id) for a structured chat worker. */
+      providerId: OptionalWorkerProviderId,
+      /** The subscription/gateway account id, checked against `providerId` when given. */
+      accountId: OptionalWorkerAccountId,
       retryOf: OptionalString,
       reuseRoute: z
         .string()
@@ -95,6 +121,20 @@ export const WorkerStartParams = lazyZodSchema(() =>
           path: ['retryOf'],
           message:
             '--retry-of needs --task <task_id> naming the failed Task; --spec creates a new one'
+        })
+      }
+      if (params.accountId && !params.providerId) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['accountId'],
+          message: '--account-id requires --provider-id'
+        })
+      }
+      if (params.providerId && !params.model) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['providerId'],
+          message: '--provider-id requires --model'
         })
       }
     })

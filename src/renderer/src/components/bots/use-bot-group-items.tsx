@@ -4,6 +4,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotItem } from '../../../../shared/bots/bot-items'
+import type { BotWorkerQuotaFallbackBlock } from '../../../../shared/bots/bot-worker-quota-fallback'
 import {
   botItemsByDispatch,
   groupBotsItems,
@@ -25,6 +26,7 @@ import {
   type BotItemsShownList
 } from './items/use-bot-items-shown-list'
 import type { BotItemWalkList } from './items/use-bot-item-walk'
+import type { BotNowView } from './use-bot-now'
 
 /** One member as the group panel reads it. */
 type MemberRead = {
@@ -38,6 +40,9 @@ type MemberRead = {
   /** Its asks, keys made unique across members. */
   needs: readonly BotNeedView[]
   stoppedForSignIn: readonly StoppedForSignIn[]
+  quotaFallbacks: readonly BotWorkerQuotaFallbackBlock[]
+  submitQuotaFallback: BotNowView['submitQuotaFallback']
+  dismissQuotaFallback: BotNowView['dismissQuotaFallback']
   /** Its whole Needs you count, as its own Items tab badge says it. */
   needsYou: number
   working: number
@@ -88,6 +93,7 @@ const MemberReader = memo(function MemberReader({
   // did when nothing was kept.
   const state = items.refreshFailed && !items.landed ? 'failed' : items.state
   const { working } = botNow
+  const quotaFallbacks = botNow.quotaFallbacks
   // The list's parts, not the object the hook builds each render, so a report goes up only on change.
   const { read: listRead, items: listItems, shown, groups, staleDays } = list
   const { closedTotal, loadMoreClosed, closedEnded, closedEndAt } = list
@@ -122,6 +128,9 @@ const MemberReader = memo(function MemberReader({
       },
       needs,
       stoppedForSignIn,
+      quotaFallbacks,
+      submitQuotaFallback: botNow.submitQuotaFallback,
+      dismissQuotaFallback: botNow.dismissQuotaFallback,
       needsYou,
       working,
       nextAt,
@@ -130,6 +139,8 @@ const MemberReader = memo(function MemberReader({
   }, [
     report,
     bot,
+    botNow.submitQuotaFallback,
+    botNow.dismissQuotaFallback,
     state,
     retry,
     seenEventId,
@@ -148,6 +159,7 @@ const MemberReader = memo(function MemberReader({
     closedEndAt,
     needs,
     stoppedForSignIn,
+    quotaFallbacks,
     needsYou,
     working,
     nextAt,
@@ -196,6 +208,12 @@ export type BotGroupItems = {
   shown: readonly BotItem[]
   needs: readonly BotNeedView[]
   stoppedForSignIn: readonly StoppedForSignIn[]
+  quotaFallbacks: readonly {
+    bot: Bot
+    block: BotWorkerQuotaFallbackBlock
+    submit: BotNowView['submitQuotaFallback']
+    dismiss: BotNowView['dismissQuotaFallback']
+  }[]
   itemOf: (dispatchId: string) => BotItem | null
   needBot: (need: BotNeedView) => Bot
   botOf: (item: BotItem) => Bot
@@ -309,6 +327,18 @@ export function useBotGroupItems(
     () => new Map(shownReads.flatMap((read) => read.needs.map((need) => [need.key, read.bot]))),
     [shownReads]
   )
+  const quotaFallbacks = useMemo(
+    () =>
+      shownReads.flatMap((read) =>
+        read.quotaFallbacks.map((block) => ({
+          bot: read.bot,
+          block,
+          submit: read.submitQuotaFallback,
+          dismiss: read.dismissQuotaFallback
+        }))
+      ),
+    [shownReads]
+  )
   const itemOf = useMemo(() => {
     const byDispatch = botItemsByDispatch(reads.flatMap((read) => read.list.read?.items ?? []))
     return (dispatchId: string) => byDispatch.get(dispatchId) ?? null
@@ -348,6 +378,7 @@ export function useBotGroupItems(
       () => shownReads.flatMap((read) => read.stoppedForSignIn),
       [shownReads]
     ),
+    quotaFallbacks,
     itemOf,
     // Built from the same asks and items: every one listed is a member's own.
     needBot: (need) => needBots.get(need.key)!,

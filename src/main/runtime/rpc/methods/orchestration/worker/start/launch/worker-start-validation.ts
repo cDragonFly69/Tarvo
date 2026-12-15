@@ -28,10 +28,25 @@ export function assertWorkerRouteMode(params: WorkerStartInput, mode: 'structure
 const TERMINAL_WITH_AGENT_REFUSAL =
   '--terminal continues the agent already running there, in its current conversation. To start fresh, use --worktree or --agent without --terminal.'
 
+/** Legacy federated workers run terminal agents only, so a provider/account route cannot be honored. */
+export function assertFederatedWorkerProviderRouteUnsupported(params: {
+  providerId?: string
+  accountId?: string
+}): void {
+  if (params.providerId !== undefined || params.accountId !== undefined) {
+    throw new OrchestrationError(
+      'capability_unsupported',
+      'Connected-server worker-start runs terminal workers only and cannot apply --provider-id or --account-id. Run the worker on this computer, or omit the provider/account selection. No effects were applied.',
+      { effectsApplied: false }
+    )
+  }
+}
+
 export function validateFederatedWorkerStartPlacement(
   params: WorkerStartInput,
   createsWorktree: boolean
 ): void {
+  assertFederatedWorkerProviderRouteUnsupported(params)
   if (createsWorktree && !params.repo) {
     throw new OrchestrationError(
       'invalid_argument',
@@ -104,6 +119,7 @@ export function prepareFederationAttachmentWorkerStart(args: {
   openCodeModelLaunchSupported?: boolean
 }): { agent: TuiAgent | undefined; launch: WorkerStartLaunch } {
   const { params, createsWorktree, runtime } = args
+  assertFederatedWorkerProviderRouteUnsupported(params)
   assertWorkerLaunchPreferencesCreateTerminal(params)
   if (createsWorktree && !params.repo) {
     throw new OrchestrationError(

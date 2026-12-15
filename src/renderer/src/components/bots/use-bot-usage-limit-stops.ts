@@ -21,23 +21,35 @@ const NO_STOPS: readonly BotUsageLimitStop[] = []
 
 /** The stopped sessions in these workspaces (the bot's home and its workers'), soonest first. */
 export function useBotUsageLimitStops(
-  bot: BotOnHost,
+  bot: BotOnHost | null,
   workspaceIds: readonly string[]
 ): readonly BotUsageLimitStop[] {
-  const target = botTarget(bot)
-  const feed = useMemo(() => getStructuredAgentSessionStatusFeed(target), [target])
-  const hostStops = useMemo(() => hostUsageLimitStops(feed), [feed])
-  useEffect(() => feed.activate(), [feed])
+  const target = bot ? botTarget(bot) : null
+  const feed = useMemo(
+    () => (target ? getStructuredAgentSessionStatusFeed(target) : null),
+    [target]
+  )
+  const hostStops = useMemo(() => (feed ? hostUsageLimitStops(feed) : null), [feed])
+  useEffect(() => {
+    feed?.activate()
+  }, [feed])
   const ids = useMemo(() => new Set(workspaceIds), [workspaceIds])
   // A minute clock retires a stop once its reset passes; it only re-renders.
   const now = useNow(60_000)
   // The host's stops are derived once for every reader; compare one string so a stop elsewhere
   // re-renders nothing.
   const read = useCallback(
-    () => JSON.stringify(hostStops.stopsAt(now).filter((stop) => ids.has(stop.workspaceId))),
+    () =>
+      hostStops
+        ? JSON.stringify(hostStops.stopsAt(now).filter((stop) => ids.has(stop.workspaceId)))
+        : '[]',
     [hostStops, ids, now]
   )
-  const key = useSyncExternalStore(hostStops.subscribe, read)
+  const subscribe = useCallback(
+    (listener: () => void) => hostStops?.subscribe(listener) ?? (() => {}),
+    [hostStops]
+  )
+  const key = useSyncExternalStore(subscribe, read)
   return useMemo(() => {
     const stops: BotUsageLimitStop[] = JSON.parse(key)
     return stops.length > 0 ? stops : NO_STOPS

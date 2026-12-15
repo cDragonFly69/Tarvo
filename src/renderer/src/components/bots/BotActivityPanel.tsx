@@ -176,9 +176,23 @@ function BotActivityTab({ bot }: { bot: Bot }): React.JSX.Element {
     return {
       needs: now.needs,
       stoppedForSignIn,
-      itemOf: (dispatchId: string) => byDispatch.get(dispatchId) ?? null
+      itemOf: (dispatchId: string) => byDispatch.get(dispatchId) ?? null,
+      ...(now.quotaFallbacks.length > 0
+        ? {
+            quotaFallbacks: now.quotaFallbacks,
+            onQuotaFallback: now.submitQuotaFallback,
+            onQuotaFallbackDismiss: now.dismissQuotaFallback
+          }
+        : {})
     }
-  }, [read, now.needs, stoppedForSignIn])
+  }, [
+    read,
+    now.needs,
+    now.quotaFallbacks,
+    now.submitQuotaFallback,
+    now.dismissQuotaFallback,
+    stoppedForSignIn
+  ])
   // The badge's count, unfiltered: the header's dot and line say what the Items tab says.
   const needsYou = useBotNeedsYouCount(bot, now)
   const hasConnectorNeed = now.needs.some((need) => need.kind === 'connector')

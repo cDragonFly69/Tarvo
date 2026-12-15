@@ -42,7 +42,9 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
     const model = getOptionalStringFlag(flags, 'model')
     const effort = getOptionalStringFlag(flags, 'effort')
     const reuseRoute = getOptionalStringFlag(flags, 'reuse-route')
-    if (model || effort || reuseRoute) {
+    const providerId = getOptionalStringFlag(flags, 'provider-id')
+    const accountId = getOptionalStringFlag(flags, 'account-id')
+    if (model || effort || reuseRoute || providerId || accountId) {
       const status = await client.call<RuntimeStatus>('status.get')
       if (reuseRoute && !status.result.capabilities?.includes(WORKER_ROUTE_REUSE_CAPABILITY)) {
         throw new RuntimeClientError(
@@ -88,8 +90,11 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
       agent: getOptionalStringFlag(flags, 'agent'),
       model,
       effort,
+      providerId,
+      accountId,
       terminal,
       retryOf: getOptionalStringFlag(flags, 'retry-of'),
+      ...(reuseRoute ? { reuseRoute } : {}),
       ...(reuseRoute ? { reuseRoute } : {}),
       timeoutMs: getOptionalPositiveIntegerValueFlag(flags, 'timeout-ms'),
       run: getOptionalStringFlag(flags, 'run'),
