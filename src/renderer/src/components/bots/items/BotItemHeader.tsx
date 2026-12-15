@@ -30,6 +30,8 @@ import { botHostTakes } from '../bot-host-capability'
 import { BOTS_ITEM_WAITING_CAPABILITY } from '../../../../../shared/bot-runtime-capabilities'
 import { NativeChatMessageTimestamp } from '../../native-chat/messages/rows/NativeChatMessageTimestamp'
 
+const CREATED_SLOT = '\u0000'
+
 export function BotItemHeader({
   bot,
   item,
@@ -54,6 +56,10 @@ export function BotItemHeader({
   const sticky = useScrollPaddingBelow(scrollRef, header)
   const now = useNow(60_000)
   const snoozed = isBotItemSnoozed(item, now)
+  const createdValid = !Number.isNaN(new Date(item.createdAt).getTime())
+  const [createdBefore = '', createdAfter = ''] = createdValid
+    ? t('bots.items.created', 'Created {{when}}', { when: CREATED_SLOT }).split(CREATED_SLOT)
+    : []
   return (
     <div
       ref={header}
@@ -83,13 +89,16 @@ export function BotItemHeader({
             <span className="truncate">{chatTitle}</span>
             <ArrowUpRight className="size-3.5 shrink-0" />
           </button>
-          <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            <NativeChatMessageTimestamp
-              timestamp={item.createdAt}
-              className="shrink-0 text-muted-foreground"
-            />
-            {t('bots.items.created', 'Created')}
-          </span>
+          {createdValid ? (
+            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+              {createdBefore.trim() ? <span>{createdBefore.trim()}</span> : null}
+              <NativeChatMessageTimestamp
+                timestamp={item.createdAt}
+                className="shrink-0 text-muted-foreground"
+              />
+              {createdAfter.trim() ? <span>{createdAfter.trim()}</span> : null}
+            </span>
+          ) : null}
         </div>
         {snoozed && item.snoozedUntil !== null ? (
           <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">

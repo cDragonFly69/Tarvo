@@ -28852,7 +28852,6 @@
       "groupNeedsYou": "Needs you",
       "groupRunning": "Running",
       "history": "Session history",
-      "idle": "Idle",
       "live": "Live session",
       "more_one": "Show {{count}} more",
       "more_other": "Show {{count}} more",
@@ -31731,7 +31730,7 @@
       "sharingOn": "On"
     },
     "items": {
-      "created": "Created",
+      "created": "Created {{when}}",
       "worker": "Worker",
       "shortRun": "Under a minute",
       "duration_one": "{{count}} min",
@@ -32195,10 +32194,7 @@
       }
     },
     "homeBanner": {
-      "workersSummary": "Workers status",
-      "workersHeading": "Workers ({{count}})",
-      "needsYouCount": "{{count}} need you",
-      "noWorkers": "No active worker workspaces",
+      "status": "Bot status",
       "openPanel": "Open bot overview"
     }
   },

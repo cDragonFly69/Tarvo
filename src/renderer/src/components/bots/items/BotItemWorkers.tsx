@@ -84,26 +84,27 @@ function WorkerRow({
   chat: string
 }): React.JSX.Element {
   const t = useTranslate()
-  const worker = botItemWorkerRow(link)
+  const worker = botItemWorkerRow(link, record?.worker ?? null)
   const [confirm, setConfirm] = useState(false)
-  const agent = record?.worker?.agent
+  const agent = record?.worker?.agent ?? worker.agent
   const worktreeId = record?.workspaceId ?? null
+  const active = record?.worker ? record.worker.state === 'working' : link.state === 'working'
   const open =
     record && !worker.neverStarted
       ? () =>
           drillIntoBotDispatch(bot, { worker: record, worktreeId, itemUid, title: worker.title })
       : botChatTreeWorkerOpen(bot, worker)
   const canStop =
+    active &&
     botChatTreeWorkerRunning(worker) &&
     Boolean(worker.dispatchId) &&
-    (!record?.worker || record.worker.state === 'working') &&
     canStopOrchestrationWorker(botTarget(bot))
   const { stopping, stop } = useWorkerStop(worker.dispatchId ?? '')
   const now = useNow(60_000)
-  const end = link.settledAt ?? (link.state === 'working' ? now : null)
+  const end = active ? now : worker.settledAt
   const elapsed =
-    link.startedAt && end && end >= link.startedAt
-      ? Math.floor((end - link.startedAt) / 60000)
+    worker.startedAt && end && end >= worker.startedAt
+      ? Math.floor((end - worker.startedAt) / 60000)
       : null
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1 py-2.5 text-[13px]">

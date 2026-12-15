@@ -28421,7 +28421,6 @@
       "groupNeedsYou": "需确认",
       "groupRunning": "运行中",
       "history": "历史会话",
-      "idle": "空闲",
       "live": "实时会话",
       "more_other": "再显示 {{count}} 项",
       "noMatch": "没有匹配的会话",
@@ -29539,7 +29538,7 @@
       "needsYouCount": "{{count}} 项需要你处理"
     },
     "items": {
-      "created": "创建",
+      "created": "创建于 {{when}}",
       "worker": "工作者",
       "shortRun": "不足 1 分钟",
       "duration_other": "{{count}} 分钟",
@@ -31750,10 +31749,7 @@
       "tooltip": "这些服务器上的 bot 和智能体可以向 {{name}} 提问，无需每次征得你的同意。"
     },
     "homeBanner": {
-      "workersSummary": "工作者状态",
-      "workersHeading": "工作者 ({{count}})",
-      "needsYouCount": "{{count}} 项待确认",
-      "noWorkers": "暂无活跃工作者",
+      "status": "Bot 状态",
       "openPanel": "打开 Bot 概览"
     }
   },

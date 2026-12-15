@@ -1792,12 +1792,6 @@
       "remoteUnknown": "Delivery unknown",
       "unavailableBot": "Unavailable bot"
     },
-    "homeBanner": {
-      "needsYouCount": "{{count}} need you",
-      "noWorkers": "No active worker workspaces",
-      "workersHeading": "Workers ({{count}})",
-      "workersSummary": "Workers status"
-    },
     "hover": {
       "itemsNeedYou_one": "{{count}} item it flagged for you",
       "itemsNeedYou_other": "{{count}} items it flagged for you",

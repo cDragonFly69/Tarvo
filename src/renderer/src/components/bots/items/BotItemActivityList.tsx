@@ -258,6 +258,47 @@ export function BotItemActivityList({
     (eventId: string) => revealBotItemComment(list.current, eventId, 'focus'),
     []
   )
+  const pendingComments = pending?.shown.map((sending) => {
+    const { event, failed, intent } = sending
+    // Answers on their way show on their question's lines already; words or files beyond them
+    // show here.
+    const shown = intent && quickReplies?.sent?.get(intent.askId)
+    const ask = intent
+      ? entries.find((entry) => entry.kind === 'comment' && entry.event.id === intent.askId)
+      : undefined
+    const onLines =
+      intent &&
+      shown &&
+      ask?.kind === 'comment' &&
+      !ask.onAsk &&
+      ask.answers &&
+      intent.answers.every(
+        (words, index) =>
+          !words ||
+          (shown[index] === words &&
+            (!ask.answers?.[index] || (intent.shape.decisions.length > 1 && ask.byOrder?.[index])))
+      )
+    if (onLines && botItemPendingAnswersOnly(sending)) {
+      return null
+    }
+    const beside = onLines ? botItemPendingWordsBesideAnswers(sending) : null
+    return (
+      <BotItemCommentCard
+        key={event.id}
+        bot={bot}
+        item={item}
+        entry={beside === null ? { event } : { event, beside }}
+        failed={
+          failed
+            ? {
+                retry: () => pending.retry(event.id),
+                discard: () => pending.discard(event.id)
+              }
+            : undefined
+        }
+      />
+    )
+  })
   // The rail runs through the event glyphs; each glyph and card sits on the panel fill over it.
   return (
     <>
@@ -267,6 +308,8 @@ export function BotItemActivityList({
         {...NATIVE_CHAT_QUOTE_SOURCE_PROPS}
         className="relative flex min-w-0 flex-col gap-2 before:absolute before:inset-y-2.5 before:left-2.5 before:w-px before:bg-border"
       >
+        {/* Newest first, as sent; Comments keeps them last, after the host's events. */}
+        {!commentsOnly ? pendingComments : null}
         {segments.map((segment) => {
           if (segment.kind === 'noise-group') {
             return (
@@ -340,49 +383,7 @@ export function BotItemActivityList({
             <BotItemWaitCard text={item.wait.text} at={item.wait.at} />
           </div>
         ) : null}
-        {/* Last, as sent: never placed by this machine's clock among the host's events. */}
-        {pending?.shown.map((sending) => {
-          const { event, failed, intent } = sending
-          // Answers on their way show on their question's lines already; words or files beyond them
-          // show here.
-          const shown = intent && quickReplies?.sent?.get(intent.askId)
-          const ask = intent
-            ? entries.find((entry) => entry.kind === 'comment' && entry.event.id === intent.askId)
-            : undefined
-          const onLines =
-            intent &&
-            shown &&
-            ask?.kind === 'comment' &&
-            !ask.onAsk &&
-            ask.answers &&
-            intent.answers.every(
-              (words, index) =>
-                !words ||
-                (shown[index] === words &&
-                  (!ask.answers?.[index] ||
-                    (intent.shape.decisions.length > 1 && ask.byOrder?.[index])))
-            )
-          if (onLines && botItemPendingAnswersOnly(sending)) {
-            return null
-          }
-          const beside = onLines ? botItemPendingWordsBesideAnswers(sending) : null
-          return (
-            <BotItemCommentCard
-              key={event.id}
-              bot={bot}
-              item={item}
-              entry={beside === null ? { event } : { event, beside }}
-              failed={
-                failed
-                  ? {
-                      retry: () => pending.retry(event.id),
-                      discard: () => pending.discard(event.id)
-                    }
-                  : undefined
-              }
-            />
-          )
-        })}
+        {commentsOnly ? pendingComments : null}
       </div>
       {!commentsOnly ||
       entries.some((entry) => entry.kind !== 'worker' && entry.kind !== 'event') ||

@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { ChevronDown, LayoutPanelLeft, Plus } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { openBotHomeTab, useBots } from '@/lib/bot-catalog'
+import { readBotHostState, subscribeToBotChanges } from '@/lib/bot-catalog-snapshot'
+import { useBotNeedsYouCount, useBotNow } from '../use-bot-now'
 import {
   drillIntoBotDispatch,
   openBotDispatchItemDetail
@@ -23,37 +25,50 @@ import { openBotHomePanelFromSidebar } from '../BotRow'
 import { LazyNewBotDialog } from '../lazy-bot-dialogs'
 import './bot-home-banner.css'
 
-function BotWorkerDotCluster({ bot }: { bot: Bot }): React.JSX.Element {
+function BotWorkerDotCluster({ bot }: { bot: Bot }): React.JSX.Element | null {
   const t = useTranslate()
   const [open, setOpen] = useState(false)
   const { running, needsYou, completed } = usePageDispatches()
+  const now = useBotNow(bot)
+  const needsYouItems = useBotNeedsYouCount(bot, now)
+  const hostLive = useSyncExternalStore(
+    subscribeToBotChanges,
+    () => readBotHostState(bot.hostId) === 'live',
+    () => readBotHostState(bot.hostId) === 'live'
+  )
+  const active = hostLive && !bot.paused
   const replying = useAppStore(
     (s) =>
+      active &&
       !!bot.chatSessionId &&
       s.agentStatusByPaneKey.get(structuredAgentSessionStatusPaneKey(bot.chatSessionId))?.state ===
         'working'
   )
-  const label = needsYou.length
-    ? t('bots.dispatches.attention', '{{count}} awaiting approval', { count: needsYou.length })
+  const needsYouCount = active ? Math.max(needsYou.length, needsYouItems, now.needsYou) : 0
+  const runningCount = active ? Math.max(running.length, now.working) : 0
+  if (!active || (needsYouCount === 0 && !replying && runningCount === 0)) {
+    return null
+  }
+  const label = needsYouCount
+    ? t('bots.dispatches.attention', '{{count}} awaiting approval', { count: needsYouCount })
     : replying
       ? t('bots.dispatches.replying', 'Replying')
-      : running.length
-        ? t('bots.dispatches.workers', 'Workers {{count}}', { count: running.length })
-        : t('bots.dispatches.idle', 'Idle')
+      : t('bots.dispatches.workers', 'Workers {{count}}', { count: runningCount })
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
           type="button"
           data-bot-home-banner-dots=""
+          aria-label={t('bots.homeBanner.status', 'Bot status')}
           onClick={(event) => event.stopPropagation()}
         >
           <span
             aria-hidden
             className={
-              needsYou.length
+              needsYouCount
                 ? 'size-2 rounded-full bg-agent-question'
-                : replying || running.length
+                : replying || runningCount
                   ? 'size-2 rounded-full bg-agent-working'
                   : 'size-2 rounded-full bg-muted-foreground'
             }
