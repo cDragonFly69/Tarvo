@@ -15,7 +15,8 @@ import {
   launchDaemonChild,
   terminateLaunchedDaemonChild
 } from './daemon-launched-child'
-import { getDaemonEntryPath, probeDaemonSocket as probeSocket } from './daemon-launch-paths'
+import { probeDaemonSocket as probeSocket } from './daemon-launch-paths'
+import { resolveRustTerminalDaemonExecutable } from './rust-daemon-host'
 import {
   materializeRelocatedDaemonHost,
   pruneDaemonHostStaging
@@ -95,7 +96,10 @@ export function createOutOfProcessLauncher(
   { macosLoginSessionWatch = false, startupTimeoutMs, spawnAdmission }: DaemonLaunchPolicy = {}
 ): DaemonLauncher {
   return async (socketPath, tokenPath, suppliedPidPath, suppliedLaunchNonce) => {
-    const entryPath = getDaemonEntryPath()
+    // Prove endpoint directories private and ours before adoption or health probes.
+    ensureDaemonSocketDir(socketPath)
+    // Fail closed: validate the pure Rust daemon binary before adopting or launching anything.
+    const entryPath = resolveRustTerminalDaemonExecutable()
     // Adoption and preflight share one absolute recovery budget.
     const launchStartedAtMs = Date.now()
     const recoveryDeadlineMs = launchStartedAtMs + DAEMON_RECOVERY_BUDGET_MS
@@ -104,8 +108,6 @@ export function createOutOfProcessLauncher(
     // Consume before any await; the respawn closure must write this slot without yielding to another launch.
     const attributedReason = attributedReplaceReason
     attributedReplaceReason = null
-    // Prove endpoint directories private and ours before adoption or health probes.
-    ensureDaemonSocketDir(socketPath)
     let adoptionClient: DaemonClient | null = new DaemonClient({
       socketPath,
       tokenPath

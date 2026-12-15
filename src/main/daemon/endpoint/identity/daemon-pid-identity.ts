@@ -23,7 +23,7 @@ export function commandLineMatchesDaemon(
   tokenPath: string
 ): boolean {
   return (
-    commandLine.includes('daemon-entry') &&
+    (commandLine.includes('daemon-entry') || commandLine.includes('terminal-daemon')) &&
     commandLine.includes(socketPath) &&
     commandLine.includes(tokenPath)
   )
