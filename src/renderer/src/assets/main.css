@@ -1522,6 +1522,44 @@ body[data-modal-overlay-open]
   min-height: 18px;
 }
 
+/* Bottom status bar: quiet micro-icons on the right sidebar canvas; hover lifts into a soft pill. */
+[data-tavro-status-bar][data-status-bar-placement='bottom'] {
+  border-top: 0;
+  background: transparent;
+}
+
+[data-tavro-status-bar][data-status-bar-placement='bottom'] > div :is(button, [role='button']) {
+  border-radius: 999px;
+  opacity: 0.78;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
+}
+
+[data-tavro-status-bar][data-status-bar-placement='bottom']
+  > div
+  :is(button, [role='button']):is(
+    :hover,
+    :focus-visible,
+    [aria-expanded='true'],
+    [data-state='open']
+  ) {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tavro-status-bar][data-status-bar-placement='bottom'] > div :is(button, [role='button']) {
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  [data-tavro-status-bar][data-status-bar-placement='bottom'] > div :is(button, [role='button']) {
+    opacity: 1;
+  }
+}
+
 @media (pointer: coarse) {
   :root {
     --workspace-tab-row-height: 48px;

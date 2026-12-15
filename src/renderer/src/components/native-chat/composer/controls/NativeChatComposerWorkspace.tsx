@@ -22,7 +22,7 @@ import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telem
 
 // Trim to cap height so flex centering aligns glyphs with icons; clip x only to keep descenders.
 const FOOTER_TEXT =
-  'min-w-0 overflow-x-clip text-ellipsis text-2xs whitespace-nowrap [text-box:trim-both_cap_alphabetic]'
+  'min-w-0 overflow-x-clip text-ellipsis whitespace-nowrap [text-box:trim-both_cap_alphabetic]'
 
 export function NativeChatComposerWorkspace({
   terminalTabId,
@@ -125,84 +125,78 @@ export function NativeChatComposerWorkspace({
     ) : null
 
   return (
-    <div className="@container mt-1 flex h-5.5 shrink-0 min-w-0 items-center gap-1.5 px-3 text-2xs text-chat-foreground-faint">
-      {hostId && (
-        <span
-          className={
-            identity
-              ? 'hidden min-w-0 max-w-40 shrink items-center gap-1 @lg:flex'
-              : 'hidden min-w-0 max-w-40 shrink items-center gap-1 @sm:flex'
-          }
-        >
-          <Server className="size-3 shrink-0" aria-hidden />
-          {hostId === 'local' ? (
-            <LocalMachineName name={machine ?? ''} />
-          ) : (
-            <span className={FOOTER_TEXT} title={machine}>
-              {machine}
-            </span>
-          )}
-        </span>
-      )}
-      {projectFolderName && (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              data-project-folder-indicator=""
-              size="xs"
-              className="h-5.5 min-w-0 max-w-64 shrink justify-start"
-              aria-label={t(
-                'components.native-chat.composerWorkspace.copyProjectFolder',
-                'Copy project folder path'
-              )}
-              aria-description={kindDescription}
-              onClick={() => void copyValue(path)}
-            >
-              <Folder className="size-3 shrink-0" aria-hidden />
-              <span className={`${FOOTER_TEXT} font-mono font-medium text-chat-foreground`}>
-                {projectFolderName}
+    <div className="@container mt-1.5 flex min-h-5.5 shrink-0 min-w-0 items-center justify-center px-3 text-2xs leading-none text-chat-foreground-faint">
+      <div className="flex min-w-0 max-w-full items-center justify-center gap-1.5">
+        {hostId && (
+          <span className="hidden min-w-0 max-w-40 shrink items-center gap-1 @md:flex">
+            <Server className="size-3 shrink-0 opacity-70" aria-hidden />
+            {hostId === 'local' ? (
+              <LocalMachineName name={machine ?? ''} />
+            ) : (
+              <span className={FOOTER_TEXT} title={machine}>
+                {machine}
               </span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="top" sideOffset={4}>
-            {path}
-          </TooltipContent>
-        </Tooltip>
-      )}
-      <NativeChatSlackMirrorItem />
-      {identity && (
-        <div className="flex min-w-[min(100%,calc(var(--spacing)*18))] flex-1 items-center">
-          {identity.kind === 'branch' &&
-          rowWorktreeId &&
-          repoId &&
-          hostId &&
-          path &&
-          // Direct SSH ids aren't served by the git switch route; those keep click-to-copy.
-          parseExecutionHostId(hostId)?.kind !== 'ssh' ? (
-            <NativeChatComposerBranchPicker
-              worktreeId={rowWorktreeId}
-              worktreePath={path}
-              hostId={hostId}
-              repoId={repoId}
-              branch={identity.branchName}
-              turnActive={isWorking}
-              textClassName={FOOTER_TEXT}
-              onCopyBranch={() => void copyValue(identity.branchName)}
-              fallback={copyIdentityButton}
-            />
-          ) : (
-            copyIdentityButton
-          )}
-        </div>
-      )}
-      <span className="ml-auto flex min-w-0 shrink-0 items-center gap-2.5 empty:hidden">
-        {structuredTransport?.turnTelemetry ? (
-          <TurnTelemetryFooter telemetry={structuredTransport.turnTelemetry} />
-        ) : null}
-        <NativeChatAntigravityAuthChip textClassName={FOOTER_TEXT} />
-      </span>
+            )}
+          </span>
+        )}
+        {projectFolderName && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                data-project-folder-indicator=""
+                size="xs"
+                className="h-5.5 min-w-0 max-w-64 shrink justify-start"
+                aria-label={t(
+                  'components.native-chat.composerWorkspace.copyProjectFolder',
+                  'Copy project folder path'
+                )}
+                aria-description={kindDescription}
+                onClick={() => void copyValue(path)}
+              >
+                <Folder className="size-3 shrink-0 opacity-70" aria-hidden />
+                <span className={`${FOOTER_TEXT} font-mono`}>{projectFolderName}</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={4}>
+              {path}
+            </TooltipContent>
+          </Tooltip>
+        )}
+        <NativeChatSlackMirrorItem />
+        {identity && (
+          <div className="flex min-w-0 shrink items-center">
+            {identity.kind === 'branch' &&
+            rowWorktreeId &&
+            repoId &&
+            hostId &&
+            path &&
+            // Direct SSH ids aren't served by the git switch route; those keep click-to-copy.
+            parseExecutionHostId(hostId)?.kind !== 'ssh' ? (
+              <NativeChatComposerBranchPicker
+                worktreeId={rowWorktreeId}
+                worktreePath={path}
+                hostId={hostId}
+                repoId={repoId}
+                branch={identity.branchName}
+                turnActive={isWorking}
+                textClassName={FOOTER_TEXT}
+                onCopyBranch={() => void copyValue(identity.branchName)}
+                fallback={copyIdentityButton}
+              />
+            ) : (
+              copyIdentityButton
+            )}
+          </div>
+        )}
+        <span className="flex min-w-0 shrink-0 items-center gap-2.5 empty:hidden">
+          {structuredTransport?.turnTelemetry ? (
+            <TurnTelemetryFooter telemetry={structuredTransport.turnTelemetry} />
+          ) : null}
+          <NativeChatAntigravityAuthChip textClassName={FOOTER_TEXT} />
+        </span>
+      </div>
     </div>
   )
 }
@@ -257,11 +251,11 @@ function TurnTelemetryFooter({
       <TooltipTrigger asChild>
         <span
           data-composer-turn-telemetry=""
-          className="hidden shrink-0 items-center gap-2 font-mono tabular-nums text-chat-foreground-faint @sm:inline-flex"
+          className="inline-flex shrink-0 items-center gap-2 font-mono tabular-nums text-chat-foreground-faint"
         >
           {showCache ? (
-            <span className="inline-flex items-center gap-1">
-              <Database className="size-3 shrink-0" aria-hidden />
+            <span className="hidden items-center gap-1 @sm:inline-flex">
+              <Database className="size-3 shrink-0 opacity-70" aria-hidden />
               <span className={FOOTER_TEXT}>
                 {t('components.native-chat.composerWorkspace.cacheShort', 'Cache {{tokens}}', {
                   tokens: cacheText
@@ -272,7 +266,7 @@ function TurnTelemetryFooter({
           ) : null}
           {showSpeed && speedText ? (
             <span className="inline-flex items-center gap-1">
-              <Zap className="size-3 shrink-0" aria-hidden />
+              <Zap className="size-3 shrink-0 opacity-70" aria-hidden />
               <span className={FOOTER_TEXT}>{speedText} tok/s</span>
             </span>
           ) : null}

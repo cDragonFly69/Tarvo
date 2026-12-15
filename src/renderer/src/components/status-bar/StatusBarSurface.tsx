@@ -83,7 +83,7 @@ export function StatusBarSurface({
           ? 'flex items-center min-h-8 pointer-coarse:min-h-10 pl-3 pr-[calc(0.75rem+var(--window-controls-width,0px))] gap-3 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap border-b border-border bg-[var(--bg-titlebar,var(--worktree-sidebar))] text-[12px] select-none shrink-0 relative'
           : floating
             ? 'flex items-center h-8 px-2.5 gap-3 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap rounded-lg border border-border/80 bg-popover/90 backdrop-blur-sm shadow-sm text-[12px] select-none shrink-0'
-            : 'flex items-center h-[45px] min-h-[45px] pointer-coarse:h-12 pointer-coarse:min-h-12 px-3 gap-4 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap border-t border-border bg-[var(--bg-titlebar,var(--worktree-sidebar))] text-[13px] select-none shrink-0 relative'
+            : 'flex items-center h-[45px] min-h-[45px] pointer-coarse:h-12 pointer-coarse:min-h-12 px-3 gap-3 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap bg-transparent text-[11.5px] text-muted-foreground/80 select-none shrink-0 relative'
       }
       style={isTop ? ({ WebkitAppRegion: 'drag' } as React.CSSProperties) : undefined}
       onContextMenuCapture={(event) => {
@@ -104,7 +104,7 @@ export function StatusBarSurface({
         className="-mx-1 ml-auto flex min-w-0 items-center self-stretch overflow-x-auto scrollbar-none"
         style={isTop ? ({ WebkitAppRegion: 'no-drag' } as React.CSSProperties) : undefined}
       >
-        <div className="flex w-max items-center gap-2 px-1">
+        <div className="flex w-max items-center gap-1.5 px-1">
           {!isPairedWebClientWindow() ? (
             <>
               <PluginStatusBarItems />

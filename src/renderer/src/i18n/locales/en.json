@@ -1001,7 +1001,9 @@
     "accountSwitcher": {
       "title": "Switch Account",
       "active": "Active",
-      "addAccount": "Add {{provider}} Account"
+      "addAccount": "Add {{provider}} Account",
+      "settings": "Settings",
+      "settingsWithShortcut": "Settings ({{shortcut}})"
     },
     "projectPicker": {
       "triggerLabel": "Filter by project",
