@@ -72,7 +72,7 @@ export function useStartupTimeToTypeMetrics(): void {
       disposed = true
       observer.disconnect()
       unsubscribeStore()
-      document.removeEventListener('focusin', check)
+      document.removeEventListener('focusin', check, true)
       window.clearInterval(interval)
       window.clearTimeout(timeout)
       longTasks.dispose()

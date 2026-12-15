@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { findPrimaryTypingInput } from '@/startup/startup-time-to-type-readiness'
 import { notifyRendererInputReadyOnce } from '@/startup/use-renderer-input-ready-signal'
 
@@ -11,11 +11,30 @@ export function useStartupInputPriorityHold(
   activeTabType: string | null
 ): boolean {
   const [held, setHeld] = useState(true)
+  const activeTabTypeRef = useRef(activeTabType)
+  const holdStartedAtRef = useRef<number | null>(null)
+  useEffect(() => {
+    activeTabTypeRef.current = activeTabType
+  }, [activeTabType])
   useEffect(() => {
     if (!gateOpen || !held) {
       return
     }
+    const holdStartedAt = holdStartedAtRef.current ?? Date.now()
+    holdStartedAtRef.current = holdStartedAt
     let released = false
+    let scheduledCheck: number | null = null
+    const cancelScheduledCheck = (): void => {
+      if (scheduledCheck === null) {
+        return
+      }
+      if (typeof window.cancelAnimationFrame === 'function') {
+        window.cancelAnimationFrame(scheduledCheck)
+      } else {
+        window.clearTimeout(scheduledCheck)
+      }
+      scheduledCheck = null
+    }
     const release = (): void => {
       if (released) {
         return
@@ -24,19 +43,37 @@ export function useStartupInputPriorityHold(
       setHeld(false)
     }
     const check = (): boolean => {
-      if (!findPrimaryTypingInput(document, activeTabType)) {
+      if (released || !findPrimaryTypingInput(document, activeTabTypeRef.current)) {
         return false
       }
       notifyRendererInputReadyOnce()
       release()
       return true
     }
+    const scheduleCheck = (): void => {
+      if (released || scheduledCheck !== null) {
+        return
+      }
+      if (typeof window.requestAnimationFrame === 'function') {
+        scheduledCheck = window.requestAnimationFrame(() => {
+          scheduledCheck = null
+          if (!released) {
+            check()
+          }
+        })
+        return
+      }
+      scheduledCheck = window.setTimeout(() => {
+        scheduledCheck = null
+        if (!released) {
+          check()
+        }
+      }, 0)
+    }
     if (check()) {
       return
     }
-    const observer = new MutationObserver(() => {
-      check()
-    })
+    const observer = new MutationObserver(scheduleCheck)
     observer.observe(document.documentElement, {
       childList: true,
       subtree: true,
@@ -45,14 +82,19 @@ export function useStartupInputPriorityHold(
     })
     document.addEventListener('focusin', check, true)
     const interval = window.setInterval(check, 50)
-    const fallback = window.setTimeout(release, STARTUP_INPUT_PRIORITY_FALLBACK_MS)
+    const remainingMs = Math.max(
+      0,
+      STARTUP_INPUT_PRIORITY_FALLBACK_MS - (Date.now() - holdStartedAt)
+    )
+    const fallback = window.setTimeout(release, remainingMs)
     return () => {
       released = true
+      cancelScheduledCheck()
       observer.disconnect()
       document.removeEventListener('focusin', check, true)
       window.clearInterval(interval)
       window.clearTimeout(fallback)
     }
-  }, [activeTabType, gateOpen, held])
+  }, [gateOpen, held])
   return held
 }

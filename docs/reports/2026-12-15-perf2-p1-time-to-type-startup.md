@@ -20,7 +20,7 @@
 
 复测使用同一份确定性配置：1 个本地 Git 工作区、8 个恢复的终端标签，全部通过 `tests/tools/benchmarks/startup-time-to-type-bench.mjs` 的 `restored-local-tabs` 夹具生成。每轮使用全新的隔离 `HOME`、`userData`、`TMPDIR` 和 `XDG` 目录，保证工作区与会话规模完全一致；第 1 轮记为冷态，后续轮次记为温态。优化前后各跑 6 轮并交替执行以减小主机负载漂移，环境为主机 14 核 Apple M4 Max、Electron 45.4.1、macOS arm64，测量前后 loadavg 分别为 36.83/59.28/65.80 和 60.71/59.95/64.87，宿主本身存在大量并发负载。
 
-基线逐轮拆解确认了四类可控阻塞源。第一，渲染层启动链在会话水合前串行等待 `fetch-hydration-worktrees`，该步骤要拉起 Git 工作树枚举，基线 6 轮耗时 85、109、148、185、305、543 ms，在长尾轮次直接顺延了会话恢复和输入就绪。第二，恢复的 8 个终端在输入就绪前一次性创建 xterm 实例，基线每轮 `composer_time_to_type` 时 `mountedXtermCount` 均为 8，水合完成到输入就绪相差 181–466 ms（中位 398 ms）。第三，主进程的 agent launch 记录预热在 `did-finish-load` 后固定 1500 ms 触发，源码注释记录的同步磁盘工作为高负载下 95–280 ms，在长轮次里恰好落在首屏输入前；首屏后的磁盘维护、Provider 维护、Codex 状态库回填和 MCP 文件同步也在 `ready-to-show` 就启动，早于或紧邻输入就绪。第四，主线程停顿在长尾轮次达到 505 ms，但同窗口 CPU 占用仅 85 ms，说明它混合了主线程工作与宿主调度饥饿；优化后停顿时长 p95 与最大值均下降，但没有为零。
+基线逐轮拆解确认了四类可控阻塞源。第一，渲染层启动链在会话水合前串行等待 `fetch-hydration-worktrees`，该步骤要拉起 Git 工作树枚举，基线 6 轮耗时 85、109、148、185、305、543 ms，在长尾轮次直接顺延了会话恢复和输入就绪。第二，恢复的 8 个终端在输入就绪前一次性创建 xterm 实例，基线每轮 `composer_time_to_type` 时 `mountedXtermCount` 均为 8，水合完成到输入就绪相差 181–467 ms（中位 388 ms）。第三，主进程的 agent launch 记录预热在 `did-finish-load` 后固定 1500 ms 触发，源码注释记录的同步磁盘工作为高负载下 95–280 ms，在长轮次里恰好落在首屏输入前；首屏后的磁盘维护、Provider 维护、Codex 状态库回填和 MCP 文件同步也在 `ready-to-show` 就启动，早于或紧邻输入就绪。第四，主线程停顿在长尾轮次达到 505 ms，但同窗口 CPU 占用仅 85 ms，说明它混合了主线程工作与宿主调度饥饿；优化后停顿时长 p95 与最大值均下降，但没有为零。
 
 ## 4. 优化改动与延后清单
 
@@ -64,7 +64,7 @@
 | session_restored                   | 2644 / 2948 / 6796 / 6796 | 2516 / 3115 / 4042 / 4042 | 中位受负载影响略升，p95 与最大下降 40.5%           |
 | composer_time_to_type              | 2645 / 2948 / 6797 / 6797 | 2402 / 2994 / 3907 / 3907 | p95 与最大下降 42.6%，配对轮次中位差为 -326 ms     |
 | 窗口到输入（ready-to-composer）    | 823 / 935 / 1608 / 1608   | 573 / 630 / 1203 / 1203   | 中位下降 32.6%，p95 下降 25.2%                     |
-| hydration_done 到 session_restored | 181 / 398 / 466 / 466     | -1 / 0 / 338 / 338        | 活动输入不再等待全部恢复收尾，中位差值约为 0       |
+| hydration_done 到 session_restored | 181 / 388 / 466 / 466     | -1 / -1 / 338 / 338       | 活动输入不再等待全部恢复收尾，中位差值为 -1 ms     |
 | 主线程最大停顿                     | 127 / 157 / 505 / 505     | 127 / 160 / 234 / 234     | p95 下降 53.7%，最大下降 53.7%；同为高负载噪声指标 |
 | 输入就绪时已挂载终端               | 8 / 8 / 8 / 8             | 1 / 1 / 1 / 1             | 隐藏终端延后到输入就绪之后挂载                     |
 
@@ -76,8 +76,8 @@
 
 - `./node_modules/.bin/tsc --noEmit -p config/tsconfig.node.json`：0 报错。
 - `npm run tc:web`：0 报错。
-- 全部修改与新增的 32 个 `.ts`/`.tsx`/`.mjs` 文件执行 `oxfmt --check` 与 `oxlint`：全部通过，0 warning、0 error，新增文件均在 300 行预算内（测试文件沿用 800 行预算）。
-- Vitest 6 个相关文件 25 项测试全部通过：`startup-time-to-type-metrics.test.ts` 覆盖三段指标首值语义、差值汇总与事件名前缀归一；`startup-time-to-type-recorder.test.ts` 覆盖主进程记录器首值去重与忽略无关渲染步骤；`startup-time-to-type-readiness.test.ts` 覆盖可输入元素判定、活动终端/聊天 composer 选择、隐藏/禁用/占位符忽略与会话恢复条件；`startup-worktree-refresh-deferral.test.ts` 覆盖安全前置条件与权威扫描等待分支；`deferred-startup-task.test.ts` 覆盖 composer 触发、不响应水合信号、兜底定时器、重复通知忽略、同名任务替换取消、退出批量清理与排队任务取消；既有 `plugin-marketplace-startup.test.ts` 回归通过。
+- 全部修改与新增的代码文件执行 `oxfmt --check` 与 `oxlint`：全部通过，0 warning、0 error，新增文件均在 300 行预算内（测试文件沿用 800 行预算）。
+- Vitest 9 个相关文件 29 项测试全部通过：`startup-time-to-type-metrics.test.ts` 覆盖三段指标首值语义、差值汇总与事件名前缀归一；`startup-time-to-type-recorder.test.ts` 覆盖主进程记录器首值去重与忽略无关渲染步骤；`startup-time-to-type-readiness.test.ts` 覆盖可输入元素判定、活动终端/聊天 composer 选择、隐藏/禁用/占位符忽略与会话恢复条件；`startup-worktree-refresh-deferral.test.ts` 覆盖安全前置条件与权威扫描等待分支；`hydration-worktree-refresh.test.ts` 覆盖外壳屏障后取消时不再派发 Git 工作树请求；`use-startup-time-to-type-metrics.test.ts` 覆盖指标钩子完成后移除 `focusin` 捕获监听器；`use-startup-input-priority-hold.test.ts` 覆盖切换标签不重置兜底截止时间；`deferred-startup-task.test.ts` 覆盖 composer 触发、不响应水合信号、兜底定时器、重复通知忽略、同名任务替换取消、退出批量清理与排队任务取消；既有 `plugin-marketplace-startup.test.ts` 回归通过。
 
 ## 7. 边界、未完成与风险说明
 
