@@ -14,16 +14,52 @@ export type BotWorkerMention = {
 
 const WORKER_TOKEN = /\[Worker: ([\w-]+)\]\(worker:(ctx_[\w-]+)\)/g
 
+export type WorkerMention = {
+  name: string
+  id: string
+}
+
 export function workerMentionName(worker: Pick<BotWorkerMention, 'dispatchId'>): string {
   return worker.dispatchId.slice(4, 10)
 }
 
-export function workerMentionToken(worker: BotWorkerMention): string {
-  return `[Worker: ${workerMentionName(worker)}](worker:${worker.dispatchId})`
+export function workerMentionTokenFrom(worker: WorkerMention): string {
+  return `[Worker: ${worker.name}](worker:${worker.id})`
+}
+
+export function workerMentionToken(worker: Pick<BotWorkerMention, 'dispatchId'>): string {
+  return workerMentionTokenFrom({ name: workerMentionName(worker), id: worker.dispatchId })
+}
+
+/** Each worker token in `text` with where it sits: `start` and `end` offsets into `text`. */
+export function workerMentionsAt(text: string): (WorkerMention & { start: number; end: number })[] {
+  return [...text.matchAll(WORKER_TOKEN)].map((match) => ({
+    name: match[1],
+    id: match[2],
+    start: match.index,
+    end: match.index + match[0].length
+  }))
+}
+
+/** `text` cut at each worker token, in order: the text between, and each token's name and id. */
+export function splitWorkerMentions(text: string): (string | WorkerMention)[] {
+  const parts: (string | WorkerMention)[] = []
+  let start = 0
+  for (const { start: from, end, ...mention } of workerMentionsAt(text)) {
+    if (from > start) {
+      parts.push(text.slice(start, from))
+    }
+    parts.push(mention)
+    start = end
+  }
+  if (start < text.length) {
+    parts.push(text.slice(start))
+  }
+  return parts
 }
 
 export function mentionedWorkerIds(text: string): string[] {
-  return [...new Set(Array.from(text.matchAll(WORKER_TOKEN), (match) => match[2]))]
+  return [...new Set(workerMentionsAt(text).map((mention) => mention.id))]
 }
 
 export function workerMentionContext(

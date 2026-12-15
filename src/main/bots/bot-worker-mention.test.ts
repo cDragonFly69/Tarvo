@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { workerMentionToken, type BotWorkerMention } from '../../shared/bots/bot-worker-mention'
+import {
+  mentionedWorkerIds,
+  splitWorkerMentions,
+  workerMentionToken,
+  type BotWorkerMention
+} from '../../shared/bots/bot-worker-mention'
 import { WorkerStartParams } from '../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
 import { createBotSessionMentions } from './bot-session-mentions'
 import { resolveWorkerLaunchPreferences } from '../runtime/rpc/methods/orchestration/worker/start/launch/worker-launch-preferences'
@@ -34,6 +39,15 @@ describe('bot-scoped worker reuse', () => {
       expect(launch.receipt.effective).toEqual({ agent, model, effort })
     }
   )
+  it('parses worker tokens for host context and editor pills', () => {
+    const token = workerMentionToken(worker)
+    expect(splitWorkerMentions(`before ${token} after`)).toEqual([
+      'before ',
+      { name: 'abc123', id: 'ctx_abc123def456' },
+      ' after'
+    ])
+    expect(mentionedWorkerIds(`${token} ${token}`)).toEqual(['ctx_abc123def456'])
+  })
   it('round-trips a reference once, using the current session selection at send time', async () => {
     const token = workerMentionToken(worker)
     const mentions = createBotSessionMentions({

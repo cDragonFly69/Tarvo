@@ -4,7 +4,8 @@ import {
   isCcSwitchApp,
   type CcSwitchApp,
   type CcSwitchProvider,
-  type CcSwitchSelection
+  type CcSwitchSelection,
+  type SessionEffectiveRouteResolution
 } from '../../shared/cc-switch/cc-switch-types'
 import {
   projectSubscriptionProvidersViaRust,
@@ -82,9 +83,18 @@ export async function attachSessionEffectiveRoute(
   const providers = await listCcSwitchAppProviders(record.provider, deps)
   const optionModel = typeof record.options?.model === 'string' ? record.options.model : null
   const optionEffort = typeof record.options?.effort === 'string' ? record.options.effort : null
-  const native = !selection.route
-    ? await readNativeCliRoute(record, providers, deps.settings?.agentDefaultEnv?.[record.provider])
-    : undefined
+  let native: SessionEffectiveRouteResolution | undefined
+  if (!selection.route) {
+    try {
+      native = await readNativeCliRoute(
+        record,
+        providers,
+        deps.settings?.agentDefaultEnv?.[record.provider]
+      )
+    } catch {
+      native = undefined
+    }
+  }
   if (native) {
     return {
       ...selection,

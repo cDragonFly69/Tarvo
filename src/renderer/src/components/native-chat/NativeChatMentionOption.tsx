@@ -145,9 +145,11 @@ export function NativeChatUnavailableMentions({
 /** A row's hover title: its full name, and what it is for, which the row itself leaves out. */
 export function nativeChatMentionTitle(
   value: string,
-  mentions: readonly NativeChatRoomMention[] | undefined
+  ...lists: (readonly NativeChatRoomMention[] | undefined)[]
 ): string {
-  const member = mentions?.find((mention) => nativeChatMentionValue(mention) === value)
+  const member = lists
+    .flatMap((list) => list ?? [])
+    .find((mention) => nativeChatMentionValue(mention) === value)
   return member?.detail ? `${member.name} — ${member.detail}` : (member?.name ?? value)
 }
 

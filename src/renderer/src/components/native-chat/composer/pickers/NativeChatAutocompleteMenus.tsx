@@ -324,7 +324,7 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
           member?.detail && member.note
             ? [member.detail, member.note].join(' · ')
             : room
-              ? nativeChatMentionTitle(path, room.mentions)
+              ? nativeChatMentionTitle(path, room.mentions, room.workers, room.agents)
               : undefined
         }
         // Room for the Chats action; important, as the row's own px-2 comes later in the CSS.
