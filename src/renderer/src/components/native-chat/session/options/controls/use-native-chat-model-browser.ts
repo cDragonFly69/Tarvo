@@ -20,6 +20,7 @@ import {
   type NativeChatModelBrand
 } from './native-chat-model-brand'
 import { resolveBrandBrowseTarget } from './native-chat-brand-browse'
+import { resolveModelSourceSwitch } from './cross-client-api-source'
 import { isProviderAccountAuth } from './provider-auth-mode'
 import {
   ANTIGRAVITY_ACCOUNT_PREFIX,
@@ -148,39 +149,34 @@ export function useNativeChatModelBrowser(
       })
     )
   }
+  const sourceCatalogs = {
+    currentClient,
+    controlApp: control.app,
+    controlProviders: control.providers,
+    alternateProviders: alternateCatalog.providers,
+    codexProviders: codexCatalog.providers,
+    needsCodexCatalog,
+    antigravityProviders: mergedAntigravityProviders,
+    nativeAntigravityProviders: antigravityCatalog.providers
+  }
   const selectSource = async (target: NativeChatSourceBrowse, routeFor: ModelRouteBuilder) => {
-    const gateway =
-      target.app === 'antigravity' &&
-      (currentClient === 'claude' || currentClient === 'codex') &&
-      target.providerId?.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX)
-    const pool = gateway
-      ? antigravityCatalog.providers
-      : target.app === currentClient
-        ? control.providers
-        : []
-    const compatibleProvider = pool.find((entry) => entry.id === target.providerId)
-    if (compatibleProvider && currentClient && currentClient !== 'dsh') {
-      const cached = compatibleProvider.models.length
+    const sourceSwitch = resolveModelSourceSwitch({
+      target,
+      catalogs: sourceCatalogs,
+      canChange: control.selection?.canChange
+    })
+    if (sourceSwitch) {
+      const cached = sourceSwitch.provider.models.length
         ? undefined
-        : cachedProviderModels(currentClient, compatibleProvider.id)
+        : cachedProviderModels(sourceSwitch.app, sourceSwitch.provider.id)
       const switched = await switchCompatibleModelSource(
         control,
-        currentClient,
-        cached ? { ...compatibleProvider, models: cached } : compatibleProvider,
+        sourceSwitch.app,
+        cached ? { ...sourceSwitch.provider, models: cached } : sourceSwitch.provider,
         currentModel,
         routeFor
       )
-      setBrowse(
-        switched
-          ? null
-          : gateway
-            ? {
-                ...target,
-                app: currentClient,
-                brand: currentClient === 'claude' ? 'anthropic' : 'google'
-              }
-            : target
-      )
+      setBrowse(switched ? null : sourceSwitch.fallbackBrowse)
       return switched
     }
     if (target.app === 'antigravity') {
