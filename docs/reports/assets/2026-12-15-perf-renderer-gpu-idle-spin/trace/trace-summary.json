@@ -1,0 +1,754 @@
+{
+  "benchmark": "tavro-renderer-gpu-idle-trace",
+  "generatedAt": "2026-12-15T11:31:51.105Z",
+  "commit": "37415890a9ff157695a1a0e60a4ebab583f3f0a5",
+  "group": "visible-idle",
+  "groupLabel": "前台静止 × 无工具事件",
+  "options": {
+    "group": "visible-idle",
+    "warmupMs": 15000,
+    "traceMs": 8000,
+    "profileMs": 8000,
+    "outputDir": "/Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/docs/reports/assets/2026-12-15-perf-renderer-gpu-idle-spin/trace",
+    "skipBuild": true
+  },
+  "windowState": {
+    "visible": true,
+    "minimized": false,
+    "bounds": {
+      "x": 40,
+      "y": 40,
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "pageBefore": {
+    "capturedAt": "2026-12-15T11:31:36.724Z",
+    "performanceNow": 18006.5,
+    "visibilityState": "visible",
+    "hasFocus": true,
+    "viewport": {
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "devicePixelRatio": 1
+    },
+    "chat": {
+      "rootPresent": true,
+      "rootVisible": true,
+      "messageRows": 11,
+      "tail": "ep-11Step 11 finished.IDLE-READY-MARKER Chat fixture is idle.Usage6:00 PM防泄漏已开ModelStandardAnthropicDragonFly的MacBook Protavro-renderer-gpu-idle-repo-RvP22Emain"
+    },
+    "runningAnimationCount": 3,
+    "runningAnimationCounts": {
+      "ag-prism-hab-breath": 2,
+      "ag-cs-caret-blink": 1
+    },
+    "activeStatus": 1,
+    "counters": {
+      "commits": 80,
+      "renderedFibers": 9481,
+      "commitTimes": [
+        1440.3, 1442.5, 1446.2, 1468.3, 1475.3, 1478.9, 1521, 1528.4, 1544.9, 1547, 1547.3, 1549.3,
+        1549.4, 1555.2, 1692.7, 1694.3, 1716.6, 1728.2, 1817.4, 1819.5, 1843.7, 1844.8, 2030.3,
+        2050.6, 2053.7, 2056.1, 2134.5, 2219.6, 2227, 2227.3, 2246.4, 2250.7, 2258.6, 2261.6,
+        2313.6, 2314.1, 2342.9, 2347.8, 2348.9, 2379.9, 2509.9, 2515.4, 2555.9, 2608.3, 2623,
+        2629.4, 2635.5, 2635.9, 2636.8, 2643.6, 2644.6, 2654.8, 2684.1, 2713.8, 2746.9, 2748.8,
+        2749, 2781.6, 2784, 2799.3, 2800.8, 2802.9, 2804.3, 2816.8, 2822.5, 2859.4, 2909.7, 2910.1,
+        2914.6, 2955.7, 2956.2, 2986.6, 3036.2, 3079, 3107.9, 3204.1, 4735.8, 4846.5, 4847.3, 5545.4
+      ],
+      "domMutations": {
+        "childList": 176,
+        "attributes": 373,
+        "characterData": 5,
+        "total": 554
+      },
+      "longTasks": {
+        "count": 4,
+        "totalMs": 321,
+        "maxMs": 124
+      }
+    }
+  },
+  "pageAfter": {
+    "capturedAt": "2026-12-15T11:31:50.944Z",
+    "performanceNow": 32226.4,
+    "visibilityState": "visible",
+    "hasFocus": true,
+    "viewport": {
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "devicePixelRatio": 1
+    },
+    "chat": {
+      "rootPresent": true,
+      "rootVisible": true,
+      "messageRows": 11,
+      "tail": "ep-11Step 11 finished.IDLE-READY-MARKER Chat fixture is idle.Usage6:00 PM防泄漏已开ModelStandardAnthropicDragonFly的MacBook Protavro-renderer-gpu-idle-repo-RvP22Emain"
+    },
+    "runningAnimationCount": 3,
+    "runningAnimationCounts": {
+      "ag-prism-hab-breath": 2,
+      "ag-cs-caret-blink": 1
+    },
+    "activeStatus": 1,
+    "counters": {
+      "commits": 85,
+      "renderedFibers": 9657,
+      "commitTimes": [
+        1440.3, 1442.5, 1446.2, 1468.3, 1475.3, 1478.9, 1521, 1528.4, 1544.9, 1547, 1547.3, 1549.3,
+        1549.4, 1555.2, 1692.7, 1694.3, 1716.6, 1728.2, 1817.4, 1819.5, 1843.7, 1844.8, 2030.3,
+        2050.6, 2053.7, 2056.1, 2134.5, 2219.6, 2227, 2227.3, 2246.4, 2250.7, 2258.6, 2261.6,
+        2313.6, 2314.1, 2342.9, 2347.8, 2348.9, 2379.9, 2509.9, 2515.4, 2555.9, 2608.3, 2623,
+        2629.4, 2635.5, 2635.9, 2636.8, 2643.6, 2644.6, 2654.8, 2684.1, 2713.8, 2746.9, 2748.8,
+        2749, 2781.6, 2784, 2799.3, 2800.8, 2802.9, 2804.3, 2816.8, 2822.5, 2859.4, 2909.7, 2910.1,
+        2914.6, 2955.7, 2956.2, 2986.6, 3036.2, 3079, 3107.9, 3204.1, 4735.8, 4846.5, 4847.3,
+        5545.4, 20132.8, 20133.7, 21730.7, 31699.3, 31791.7
+      ],
+      "domMutations": {
+        "childList": 177,
+        "attributes": 373,
+        "characterData": 5,
+        "total": 555
+      },
+      "longTasks": {
+        "count": 5,
+        "totalMs": 495,
+        "maxMs": 174
+      }
+    }
+  },
+  "trace": {
+    "durationMs": 8002,
+    "totalEvents": 248409,
+    "eventTimeSpanMs": 3011799263.96,
+    "topByName": [
+      {
+        "name": "RunTask",
+        "count": 28731,
+        "totalMs": 2617.8,
+        "maxMs": 174.71
+      },
+      {
+        "name": "ThreadControllerImpl::RunTask",
+        "count": 28731,
+        "totalMs": 2547.45,
+        "maxMs": 174.14
+      },
+      {
+        "name": "RenderSurfaceReasonCount",
+        "count": 5576,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "SimpleWatcher::OnHandleReady",
+        "count": 4399,
+        "totalMs": 207.19,
+        "maxMs": 1.37
+      },
+      {
+        "name": "Scheduler::ScheduleTask",
+        "count": 4368,
+        "totalMs": 8.3,
+        "maxMs": 0.1
+      },
+      {
+        "name": "Scheduler::RunTask",
+        "count": 4368,
+        "totalMs": 1135.17,
+        "maxMs": 8.62
+      },
+      {
+        "name": "Receive mojo message",
+        "count": 4354,
+        "totalMs": 211.54,
+        "maxMs": 60.54
+      },
+      {
+        "name": "auto cc::(anonymous namespace)::InsertNodeForTask(TaskGraph *, TileTask *, uint16_t, uint16_t, size_t, bool)::(lambda)::operator()()::(lambda)::operator()(uint32_t) const",
+        "count": 4085,
+        "totalMs": 1.86,
+        "maxMs": 0.08
+      },
+      {
+        "name": "ScheduledTasksState",
+        "count": 4083,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "MainFrame.Draw",
+        "count": 4015,
+        "totalMs": 243.24,
+        "maxMs": 2.32
+      },
+      {
+        "name": "ProxyImpl::SetNeedsOneBeginImplFrameOnImplThread",
+        "count": 2788,
+        "totalMs": 1.62,
+        "maxMs": 0.35
+      },
+      {
+        "name": "IOSurfaceImageBacking::WaitForCommandsToBeScheduled",
+        "count": 2768,
+        "totalMs": 401.83,
+        "maxMs": 6.66
+      },
+      {
+        "name": "Scheduler::Running",
+        "count": 2746,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "Scheduler::ScheduleBeginImplFrameDeadline",
+        "count": 2725,
+        "totalMs": 11.89,
+        "maxMs": 0.26
+      },
+      {
+        "name": "PipelineReporter",
+        "count": 2724,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "BeginImplFrameToSendBeginMainFrame",
+        "count": 2724,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "EndActivateToSubmitCompositorFrame",
+        "count": 2724,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "SubmitCompositorFrameToPresentationCompositorFrame",
+        "count": 2724,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "SubmitToReceiveCompositorFrame",
+        "count": 2724,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "ReceiveCompositorFrameToStartDraw",
+        "count": 2724,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "StartDrawToSwapStart",
+        "count": 2724,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "BufferReadyToLatch",
+        "count": 2724,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "LatchToSwapEnd",
+        "count": 2724,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "SwapEndToPresentationCompositorFrame",
+        "count": 2724,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "CVDisplayLinkCallback",
+        "count": 2723,
+        "totalMs": 20.75,
+        "maxMs": 0.04
+      },
+      {
+        "name": "TileTaskManagerImpl::CheckForCompletedTasks",
+        "count": 2723,
+        "totalMs": 2.06,
+        "maxMs": 0.15
+      },
+      {
+        "name": "TileManager::CheckPendingGpuWorkAndIssueSignals",
+        "count": 2723,
+        "totalMs": 3.71,
+        "maxMs": 0.14
+      },
+      {
+        "name": "TaskSetFinishedTaskImpl::RunOnWorkerThread",
+        "count": 2722,
+        "totalMs": 1.06,
+        "maxMs": 0.01
+      },
+      {
+        "name": "ScheduledTasks",
+        "count": 2722,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "Scheduler:pending_submit_frames",
+        "count": 2721,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "BufferAvailableToBufferReady",
+        "count": 2676,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "BlinkScheduler_PerformMicrotaskCheckpoint",
+        "count": 1900,
+        "totalMs": 4.36,
+        "maxMs": 0.05
+      },
+      {
+        "name": "AnimationHost::TickAnimations",
+        "count": 1500,
+        "totalMs": 16.95,
+        "maxMs": 0.18
+      },
+      {
+        "name": "NeedsTickAnimations",
+        "count": 1500,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "auto cc::SchedulerStateMachine::ShouldThrottleSendBeginMainFrame()::(lambda)::operator()(uint32_t) const",
+        "count": 1467,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "AnimationHost::UpdateAnimationState",
+        "count": 1467,
+        "totalMs": 1.74,
+        "maxMs": 0.04
+      },
+      {
+        "name": "Scheduler::FinishTask",
+        "count": 1456,
+        "totalMs": 1.05,
+        "maxMs": 0.07
+      },
+      {
+        "name": "LayerTreeImpl::UpdateDrawProperties",
+        "count": 1394,
+        "totalMs": 62.81,
+        "maxMs": 0.37
+      },
+      {
+        "name": "LayerTreeImpl::UpdateDrawProperties::CalculateDrawProperties",
+        "count": 1394,
+        "totalMs": 32.47,
+        "maxMs": 0.16
+      },
+      {
+        "name": "draw_property_utils::FindLayersThatNeedUpdates",
+        "count": 1394,
+        "totalMs": 4.33,
+        "maxMs": 0.06
+      },
+      {
+        "name": "draw_property_utils::ComputeDrawPropertiesOfVisibleLayers",
+        "count": 1394,
+        "totalMs": 10.27,
+        "maxMs": 0.14
+      },
+      {
+        "name": "CalculateRenderSurfaceLayerList",
+        "count": 1394,
+        "totalMs": 8.68,
+        "maxMs": 0.08
+      },
+      {
+        "name": "LayerTreeImpl::UpdateDrawProperties::Occlusion",
+        "count": 1394,
+        "totalMs": 28.86,
+        "maxMs": 0.35
+      },
+      {
+        "name": "LayerTreeImpl::UpdateTiles",
+        "count": 1394,
+        "totalMs": 17.79,
+        "maxMs": 0.22
+      },
+      {
+        "name": "cc::TaskGraphWorkQueue::ScheduleTasks",
+        "count": 1372,
+        "totalMs": 1.03,
+        "maxMs": 0.05
+      },
+      {
+        "name": "CommandBufferHelper::Flush",
+        "count": 1365,
+        "totalMs": 1.04,
+        "maxMs": 0.05
+      },
+      {
+        "name": "OnVSyncPresentation",
+        "count": 1362,
+        "totalMs": 2.38,
+        "maxMs": 0.19
+      },
+      {
+        "name": "TileManager::CheckForCompletedTasksAndIssueSignals",
+        "count": 1362,
+        "totalMs": 4.17,
+        "maxMs": 0.16
+      },
+      {
+        "name": "BeginFrame",
+        "count": 1361,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "name": "Scheduler::BeginFrame",
+        "count": 1361,
+        "totalMs": 55.6,
+        "maxMs": 0.9
+      },
+      {
+        "name": "IOSurfaceImageBacking::WaitForCommandsToBeScheduled::Dawn",
+        "count": 1361,
+        "totalMs": 397.94,
+        "maxMs": 6.66
+      },
+      {
+        "name": "Scheduler::BeginImplFrame",
+        "count": 1361,
+        "totalMs": 46.39,
+        "maxMs": 0.49
+      },
+      {
+        "name": "ProxyImpl::SetNeedsRedrawOnImplThread",
+        "count": 1361,
+        "totalMs": 0.41,
+        "maxMs": 0.01
+      },
+      {
+        "name": "ImageTransportSurfaceOverlayMac::Present",
+        "count": 1361,
+        "totalMs": 302.09,
+        "maxMs": 3.69
+      },
+      {
+        "name": "CALayerTreeCoordinator::ApplyBackpressure",
+        "count": 1361,
+        "totalMs": 2.08,
+        "maxMs": 0.31
+      },
+      {
+        "name": "CALayerTreeCoordinator::ApplyBackpressure::Metal",
+        "count": 1361,
+        "totalMs": 0.96,
+        "maxMs": 0.06
+      },
+      {
+        "name": "CommitPresentedFrameToCA",
+        "count": 1361,
+        "totalMs": 295.07,
+        "maxMs": 3.68
+      },
+      {
+        "name": "CARendererLayerTree::CommitScheduledCALayers",
+        "count": 1361,
+        "totalMs": 22.47,
+        "maxMs": 0.43
+      },
+      {
+        "name": "ProxyImpl::DidReceiveCompositorFrameAckOnImplThread",
+        "count": 1361,
+        "totalMs": 10.05,
+        "maxMs": 0.39
+      },
+      {
+        "name": "Scheduler::OnBeginImplFrameDeadline",
+        "count": 1361,
+        "totalMs": 0.97,
+        "maxMs": 0.08
+      }
+    ],
+    "interestingEvents": [
+      {
+        "name": "DrawFrame",
+        "count": 1361,
+        "totalMs": 0,
+        "maxMs": 0,
+        "perSecond": 170.08
+      },
+      {
+        "name": "BeginFrame",
+        "count": 1361,
+        "totalMs": 0,
+        "maxMs": 0,
+        "perSecond": 170.08
+      },
+      {
+        "name": "Commit",
+        "count": 172,
+        "totalMs": 12.31,
+        "maxMs": 0.58,
+        "perSecond": 21.49
+      },
+      {
+        "name": "Paint",
+        "count": 4,
+        "totalMs": 0.57,
+        "maxMs": 0.53,
+        "perSecond": 0.5
+      },
+      {
+        "name": "RequestAnimationFrame",
+        "count": 1,
+        "totalMs": 0,
+        "maxMs": 0,
+        "perSecond": 0.12
+      },
+      {
+        "name": "FireAnimationFrame",
+        "count": 1,
+        "totalMs": 0.37,
+        "maxMs": 0.37,
+        "perSecond": 0.12
+      },
+      {
+        "name": "PipelineReporter",
+        "count": 2724,
+        "totalMs": 0,
+        "maxMs": 0,
+        "perSecond": 340.41
+      },
+      {
+        "name": "TimerFire",
+        "count": 84,
+        "totalMs": 190.22,
+        "maxMs": 173.91,
+        "perSecond": 10.5
+      },
+      {
+        "name": "TimerInstall",
+        "count": 4,
+        "totalMs": 0,
+        "maxMs": 0,
+        "perSecond": 0.5
+      },
+      {
+        "name": "FunctionCall",
+        "count": 184,
+        "totalMs": 194.55,
+        "maxMs": 170.86,
+        "perSecond": 22.99
+      },
+      {
+        "name": "RunMicrotasks",
+        "count": 590,
+        "totalMs": 23.05,
+        "maxMs": 7.02,
+        "perSecond": 73.73
+      },
+      {
+        "name": "MajorGC",
+        "count": 1,
+        "totalMs": 10.15,
+        "maxMs": 10.15,
+        "perSecond": 0.12
+      },
+      {
+        "name": "MinorGC",
+        "count": 1,
+        "totalMs": 5.89,
+        "maxMs": 5.89,
+        "perSecond": 0.12
+      },
+      {
+        "name": "GPUTask",
+        "count": 31,
+        "totalMs": 5.92,
+        "maxMs": 1.08,
+        "perSecond": 3.87
+      }
+    ]
+  },
+  "cpuProfile": {
+    "totalMs": 8536.67,
+    "topFunctions": [
+      {
+        "key": "(idle) @ (native):0",
+        "selfMs": 7634.78,
+        "samples": 1,
+        "selfPercent": 0.89
+      },
+      {
+        "key": "(program) @ (native):0",
+        "selfMs": 696.27,
+        "samples": 1,
+        "selfPercent": 0.08
+      },
+      {
+        "key": "d @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/window-visibility-interval-Cp596VGI.js:1",
+        "selfMs": 169.94,
+        "samples": 1,
+        "selfPercent": 0.02
+      },
+      {
+        "key": "(garbage collector) @ (native):0",
+        "selfMs": 16.29,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "Vr @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/use-new-tab-agent-menu-rows-ClObDVjp.js:147",
+        "selfMs": 3.54,
+        "samples": 2,
+        "selfPercent": 0
+      },
+      {
+        "key": "(anonymous) @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/App-C188eglZ.js:128",
+        "selfMs": 3.25,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "It @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/client-BpG3iLa0.js:11",
+        "selfMs": 1.21,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "d8e @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/store-DMWhWGkk.js:29",
+        "selfMs": 1.03,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "z @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/use-new-tab-agent-menu-rows-ClObDVjp.js:147",
+        "selfMs": 0.98,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "ii @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/use-new-tab-agent-menu-rows-ClObDVjp.js:147",
+        "selfMs": 0.95,
+        "samples": 2,
+        "selfPercent": 0
+      },
+      {
+        "key": "CFe @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/App-C188eglZ.js:105",
+        "selfMs": 0.95,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "(anonymous) @ (native):0",
+        "selfMs": 0.74,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "C @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/button-B3bHv1qF.js:1",
+        "selfMs": 0.74,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "appendChild @ (native):0",
+        "selfMs": 0.73,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "l @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/use-new-tab-agent-menu-rows-ClObDVjp.js:154",
+        "selfMs": 0.7,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "ko @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/client-BpG3iLa0.js:11",
+        "selfMs": 0.67,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "dn @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/use-new-tab-agent-menu-rows-ClObDVjp.js:147",
+        "selfMs": 0.66,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "af @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/worktree-activation-ie-X-3nP.js:225",
+        "selfMs": 0.65,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "(anonymous) @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/store-DMWhWGkk.js:29",
+        "selfMs": 0.64,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "wt @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/use-reduce-visual-effects-Czbghdsp.js:1",
+        "selfMs": 0.63,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "hook.onCommitFiberRoot @ (native):19",
+        "selfMs": 0.6,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "(anonymous) @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/i18n-D53WtUhp.js:1",
+        "selfMs": 0.59,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "E4 @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/use-new-tab-agent-menu-rows-ClObDVjp.js:154",
+        "selfMs": 0.58,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "r @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/native-chat-draft-views-DkGG7h0V.js:1",
+        "selfMs": 0.28,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "up @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/client-BpG3iLa0.js:12",
+        "selfMs": -0.01,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "requestIdleCallback @ (native):0",
+        "selfMs": -0.17,
+        "samples": 1,
+        "selfPercent": 0
+      },
+      {
+        "key": "(anonymous) @ file:///Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin/out/renderer/assets/Terminal-DCxmj8VY.js:2",
+        "selfMs": -0.53,
+        "samples": 1,
+        "selfPercent": 0
+      }
+    ]
+  }
+}
