@@ -99,6 +99,39 @@ function isRestartCheckpointRefusal(error: unknown): boolean {
   return /checkpoint|beforeunload|hot.?exit|unsaved/i.test(message)
 }
 
+export const LAZY_CHUNK_RELAUNCH_GUARD_KEY = 'tavro:lazy-chunk-relaunch-at'
+export const LAZY_CHUNK_RELAUNCH_COOLDOWN_MS = 60_000
+
+function claimCrossProcessRelaunch(win: Window, now = Date.now()): boolean {
+  try {
+    const raw = win.localStorage.getItem(LAZY_CHUNK_RELAUNCH_GUARD_KEY)
+    if (raw !== null) {
+      const previous = Number(raw)
+      // Fail closed on clock rollback or corrupt timestamps instead of looping restarts.
+      if (!Number.isFinite(previous) || previous <= 0) {
+        return false
+      }
+      const age = now - previous
+      if (age < 0 || age < LAZY_CHUNK_RELAUNCH_COOLDOWN_MS) {
+        return false
+      }
+    }
+    win.localStorage.setItem(LAZY_CHUNK_RELAUNCH_GUARD_KEY, String(now))
+    return true
+  } catch {
+    // Storage blocked or unwritable cannot prove the restart budget: refuse automatic relaunch.
+    return false
+  }
+}
+
+function releaseCrossProcessRelaunch(win: Window): void {
+  try {
+    win.localStorage.removeItem(LAZY_CHUNK_RELAUNCH_GUARD_KEY)
+  } catch {
+    // A refused relaunch leaves the guard expired; storage errors must not mask the outcome.
+  }
+}
+
 /**
  * Recovers a failed lazy chunk by restarting the packaged main process: a replaced app.asar
  * otherwise leaves the old process serving stale chunk URLs and the renderer reload goes blank.
@@ -113,14 +146,21 @@ export async function requestLazyChunkRecoveryRestart(
   if (!relaunch) {
     return requestLazyChunkRecoveryReload(win, awaitCheckpoint)
   }
+  if (!claimCrossProcessRelaunch(win)) {
+    return 'request-failed'
+  }
   let cancelRefusalWait = (): void => undefined
   try {
     const refused = waitForRefusedNavigation(win)
     cancelRefusalWait = refused.cancel
     // The preload relaunch runs restart preparation (hot-exit backup + checkpoint) before IPC.
     await relaunch()
-    return await refused.outcome
+    const outcome = await refused.outcome
+    // A surviving document must not retain the restart latch when the relaunch never lands.
+    win.dispatchEvent(new Event(TAVRO_APP_RESTART_ABORTED_EVENT))
+    return outcome
   } catch (error) {
+    releaseCrossProcessRelaunch(win)
     return isRestartCheckpointRefusal(error) ? 'checkpoint-refused' : 'request-failed'
   } finally {
     cancelRefusalWait()

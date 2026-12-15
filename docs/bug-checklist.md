@@ -393,8 +393,9 @@
 - **修复方案**：
   - 在 `src/renderer/src/app-shell/startup/lazy-chunk-recovery-reload.ts` 新增 `desktopRelaunch()` 与 `requestLazyChunkRecoveryRestart()`：桌面窗口（非 `__TAVRO_WEB_CLIENT__`）遇到懒加载块失败时改调 `window.api.app.relaunch()` 走完整重启准备（热退出备份 + checkpoint + 主进程清理 + 新进程启动），避免旧主进程继续提供失效 chunk；网页端保留原有 reload 路径。
   - 在 `src/renderer/src/app-shell/startup/lazy-with-retry.ts` 将恢复调用改为 `requestLazyChunkRecoveryRestart(window)`（第 193 行），checkpoint 拒绝仍回落为 `checkpoint-refused`，不强行刷新覆盖未保存内容。
+  - 增加跨 `relaunch()` 进程的 `localStorage` 时间戳冷却守卫（60 秒，非负年龄校验，拒绝未来时间戳系统时钟回拨），`localStorage` 不可读/不可写或时间戳损坏时 fail-closed 拒绝自动重启；`never-landed` 与拒绝路径派发 `TAVRO_APP_RESTART_ABORTED_EVENT` 清理重启锁。
 - **回归测试**：
-  - `src/renderer/src/app-shell/startup/lazy-with-retry.test.ts`：模拟打包桌面端 Bot chunk `Failed to fetch dynamically imported module`，验证恢复走 `window.api.app.relaunch()`、记录 `checkpoint-refused` 面包屑，并覆盖重试后再重启。
+  - `src/renderer/src/app-shell/startup/lazy-with-retry.test.ts`：模拟打包桌面端 Bot chunk `Failed to fetch dynamically imported module`，验证恢复走 `window.api.app.relaunch()`、记录 `checkpoint-refused` 面包屑、重试后再重启、跨进程冷却窗口拒绝重复重启、时钟回拨拒绝、冷却过期放行、`localStorage` 读取/写入失败拒绝、`request-failed` 路径、`never-landed` 清理重启锁、以及 Web/无 bridge 兜底 reload 路径。
   - `src/renderer/src/components/bots/BotChatsPanel.test.tsx`：渲染真实 `BotChatsPanel`（含运行中工作者并展开）及真实 `RightSidebar`，依次点击 `主页`/`连接器`/`聊天`/`文件` 再回到 `主页`，断言无渲染异常且搜索框可见。
 - **重构注意事项**：
   - 打包应用内懒加载 chunk 失败时**不要默认只做渲染器内 `location.reload()`**；应用可能正处于覆盖安装后的旧主进程，必须优先走完整应用 relaunch（或由主进程自检 asar 版本后退出重建），否则会白屏。
