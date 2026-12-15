@@ -1,0 +1,8 @@
+$ git status --porcelain | awk ... | xargs oxfmt --check
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 5ms on 29 files using 14 threads.
+exit=0
+$ git status --porcelain | awk ... | xargs oxlint --deny-warnings
+exit=0

@@ -1,14 +1,19 @@
 import type { Server } from 'node:http'
 import type { Duplex } from 'node:stream'
-import {
-  managedNetworkStateSchema,
-  type ClaudeLeakHealthReport,
-  type ManagedNetworkSettings,
-  type ManagedNetworkStatus,
-  type NetworkSource
+import type {
+  ClaudeLeakHealthReport,
+  ManagedNetworkSettings,
+  ManagedNetworkStatus,
+  NetworkSource
 } from '../../../shared/network/managed-network'
-import { checkNetworkServiceClaudeHealth } from './claude-leak-health'
-import { resolveClaudeAutoProxy } from './system-proxy-probe'
+import type { CaptureChannel, CaptureChannelKey } from './capture-channels'
+import { ManagedNetworkRouting } from './managed-network-routing'
+import { saveManagedNetworkSettings } from './managed-network-settings-save'
+import {
+  NetworkCaptureController,
+  type NetworkCaptureOptions,
+  type ResolvedHttpRoute
+} from './network-capture-controller'
 import { NetworkMonitor } from './network-monitor'
 import { NetworkSettingsStore } from './network-settings-store'
 import { connectNetworkTarget } from './network-transport'
@@ -23,22 +28,25 @@ import {
   hostMatches,
   loopbackHost,
   normalizeHost,
-  privateLanHost,
   safeNetworkError,
-  validateNetworkSettings,
   validateNetworkTarget
 } from './network-policy'
 
-export type { ManagedNetworkSource }
+export type { ManagedNetworkSource, ResolvedHttpRoute }
+export type NetworkServiceOptions = NetworkCaptureOptions
+
+type ChatSocketPorts = Duplex & { localPort?: number; remotePort?: number }
+
 export class NetworkService {
   readonly monitor = new NetworkMonitor()
   private readonly settings: NetworkSettingsStore
   private activeSettings: ManagedNetworkSettings
-  private readonly listeners = new Map<ManagedNetworkSource, Server>()
-  private readonly endpoints = new Map<ManagedNetworkSource, string>()
+  private readonly capture: NetworkCaptureController
+  private readonly routing: ManagedNetworkRouting
+  private readonly listeners = new Map<CaptureChannelKey, Server>()
+  private readonly endpoints = new Map<CaptureChannelKey, string>()
   private readonly sockets = new Set<Duplex>()
   private readonly active = new Map<string, ManagedConnection>()
-  private cachedAutoClaudeProxy: string | null = null
   private closed = false
   private ready = false
   private startup?: Promise<void>
@@ -48,10 +56,17 @@ export class NetworkService {
     finish: (connection, error) => this.finish(connection, error)
   }
 
-  constructor(settingsPath: string) {
+  constructor(settingsPath: string, options: NetworkServiceOptions = {}) {
     this.settings = new NetworkSettingsStore(settingsPath)
     this.settings.loadBeforeReady()
     this.activeSettings = this.settings.snapshot().settings
+    this.capture = new NetworkCaptureController(options)
+    this.routing = new ManagedNetworkRouting(
+      () => this.activeSettings,
+      () => this.ready,
+      () => this.closed,
+      () => this.endpoints.values()
+    )
   }
 
   async start(): Promise<void> {
@@ -78,7 +93,7 @@ export class NetworkService {
       })
       this.ready = true
       if (this.activeSettings.claudeProxy.mode === 'auto') {
-        void this.refreshAutoClaudeProxy()
+        void this.routing.refreshAutoClaudeProxy()
       }
     } catch (error) {
       await this.closeListeners()
@@ -92,6 +107,44 @@ export class NetworkService {
       throw new Error('The managed network proxy is unavailable.')
     }
     return endpoint
+  }
+
+  channelEndpoint(key: CaptureChannelKey): string | undefined {
+    if (!this.ready || this.closed) {
+      return undefined
+    }
+    return this.endpoints.get(key)
+  }
+
+  ownsEndpoint(value: string): boolean {
+    return ownsManagedEndpoint(this.endpoints.values(), value)
+  }
+
+  captureSessionCovered(source: NetworkSource): boolean {
+    if (!this.ready || this.closed) {
+      return false
+    }
+    return this.routing.isStrictSource(source) || this.capture.policySupportedSync()
+  }
+
+  capturePolicySupportedSync(): boolean {
+    return this.capture.policySupportedSync()
+  }
+
+  async captureRoutingSupported(): Promise<boolean> {
+    if (!this.ready || this.closed) {
+      return false
+    }
+    return this.capture.routingSupported()
+  }
+
+  async resolveRouteForSource(source: NetworkSource, url: string): Promise<ResolvedHttpRoute> {
+    if (!this.ready || this.closed) {
+      return { kind: 'unresolved' }
+    }
+    return this.routing.isStrictSource(source)
+      ? this.routing.resolveStrictUrlRoute(source, url)
+      : this.capture.resolveUrlRoute(url)
   }
 
   get protectionActive(): boolean {
@@ -113,49 +166,21 @@ export class NetworkService {
     return { ...this.settings.snapshot(), protectionActive: this.protectionActive }
   }
 
-  async saveSettings(raw: unknown): Promise<ManagedNetworkStatus> {
-    const input = managedNetworkStateSchema.parse(raw)
-    const candidate = validateNetworkSettings(input.settings)
-    if (
-      candidate.strictProxy === this.protectionActive &&
-      candidate.claudeProxy.mode !== 'inherit'
-    ) {
-      await this.start()
-    }
-    if (
-      [candidate.proxyUrl, candidate.claudeProxy.url].some((u) =>
-        ownsManagedEndpoint(this.endpoints.values(), u)
-      )
-    ) {
-      throw new Error('The upstream proxy cannot be a Tavro monitoring port.')
-    }
-    const { settings } = await this.settings.save({ revision: input.revision, settings: candidate })
-    // Chromium's resolver switches are immutable once the process is ready.
-    if (settings.strictProxy !== this.protectionActive) {
-      return this.settingsSnapshot()
-    }
-    const previous = this.activeSettings
-    this.activeSettings = settings
-    for (const connection of this.active.values()) {
-      const { source, host } = connection.entry
-      const blocked = hostMatches(host, settings.blockedHosts)
-      const routeChanged =
-        source === 'claude'
-          ? previous.claudeProxy.mode !== settings.claudeProxy.mode ||
-            previous.claudeProxy.url !== settings.claudeProxy.url
-          : previous.proxyUrl !== settings.proxyUrl
-      if (!blocked && (!routeChanged || loopbackHost(host))) {
-        continue
-      }
-      if (blocked) {
-        connection.entry.route = 'blocked'
-      }
-      connection.abort.abort()
-      this.finish(connection, blocked ? undefined : { code: 'NETWORK_POLICY_CHANGED' })
-      connection.client.destroy()
-      connection.upstream?.destroy()
-    }
-    return this.settingsSnapshot()
+  saveSettings(raw: unknown): Promise<ManagedNetworkStatus> {
+    return saveManagedNetworkSettings({
+      raw,
+      store: this.settings,
+      previous: this.activeSettings,
+      protectionActive: this.protectionActive,
+      endpoints: this.endpoints.values(),
+      start: () => this.start(),
+      activeConnections: () => this.active.values(),
+      finish: (connection, error) => this.finish(connection, error),
+      applyActiveSettings: (settings) => {
+        this.activeSettings = settings
+      },
+      snapshot: () => this.settingsSnapshot()
+    })
   }
 
   async close(): Promise<void> {
@@ -167,6 +192,7 @@ export class NetworkService {
 
   private async closeListeners(): Promise<void> {
     this.ready = false
+    this.capture.close()
     for (const connection of this.active.values()) {
       connection.countBytes?.()
       this.monitor.finish(connection.entry)
@@ -184,64 +210,17 @@ export class NetworkService {
     this.sockets.add(socket)
     socket.once('close', () => this.sockets.delete(socket))
   }
-  proxyFor(source: NetworkSource, host: string): string | undefined {
-    const settings = this.activeSettings
-    if (
-      !this.ready ||
-      this.closed ||
-      (source === 'claude' ? settings.claudeProxy.mode === 'inherit' : !settings.strictProxy)
-    ) {
-      throw new Error('This managed proxy route is disabled.')
-    }
-    if (loopbackHost(host)) {
-      return undefined
-    }
-    // mode=proxy 表示用户明确指定了代理地址，就该让全部流量走它。
-    // 私有网段原本是豁免的（避免把局域网流量绕去代理），但有些网关——
-    // 比如经代理或 VPN 才能到达的局域网模型服务——直连根本不通，
-    // 豁免会把它们掐死。所以只在 auto（自动探测系统代理）时才豁免内网。
-    if (source === 'claude' && privateLanHost(host) && settings.claudeProxy.mode !== 'proxy') {
-      return undefined
-    }
-    // Strict requests never consult PAC, NO_PROXY, direct rules or DNS for their upstream.
-    if (source === 'claude') {
-      if (settings.claudeProxy.mode === 'proxy') {
-        return settings.claudeProxy.url
-      }
-      if (settings.claudeProxy.mode === 'auto') {
-        const autoUrl = settings.claudeProxy.url || this.cachedAutoClaudeProxy
-        if (!autoUrl) {
-          throw Object.assign(new Error('Claude leak protection requires an upstream proxy.'), {
-            code: 'NO_UPSTREAM_PROXY'
-          })
-        }
-        return autoUrl
-      }
-      return undefined
-    }
-    return settings.proxyUrl
-  }
 
-  private async refreshAutoClaudeProxy() {
-    const resolved = await resolveClaudeAutoProxy({
-      manualUrl: this.activeSettings.claudeProxy.url,
-      cachedUrl: this.cachedAutoClaudeProxy,
-      ownsEndpoint: (url) => ownsManagedEndpoint(this.endpoints.values(), url)
-    })
-    this.cachedAutoClaudeProxy = resolved.nextCached
-    return resolved
+  proxyFor(source: NetworkSource, host: string): string | undefined {
+    return this.routing.proxyFor(source, host)
   }
 
   healthCheck(): Promise<ClaudeLeakHealthReport> {
-    return checkNetworkServiceClaudeHealth({
-      settings: this.activeSettings,
-      protectionActive: this.protectionActive,
-      refreshAuto: () => this.refreshAutoClaudeProxy()
-    })
+    return this.routing.healthCheck()
   }
 
   private begin(
-    source: NetworkSource,
+    channel: CaptureChannel,
     host: string,
     port: number,
     protocol: string,
@@ -255,7 +234,17 @@ export class NetworkService {
     ) {
       throw new Error('Proxy loop refused.')
     }
-    const entry = this.monitor.start(source, { host: normalizeHost(host), port, protocol })
+    const entry = this.monitor.start(channel.source, {
+      host: normalizeHost(host),
+      port,
+      protocol
+    })
+    if (channel.processName) {
+      entry.processName = channel.processName
+    } else if (channel.source === 'executor') {
+      const socket = client as ChatSocketPorts
+      this.capture.queueOwnerAttribution(channel.key, entry, socket.localPort, socket.remotePort)
+    }
     const active: ManagedConnection = { entry, client, abort: new AbortController() }
     this.active.set(entry.id, active)
     const abandon = () => {
@@ -281,16 +270,27 @@ export class NetworkService {
 
   private async connect(active: ManagedConnection) {
     const { entry } = active
-    const needsAuto =
-      entry.source === 'claude' &&
-      this.activeSettings.claudeProxy.mode === 'auto' &&
-      !this.activeSettings.claudeProxy.url &&
-      !loopbackHost(entry.host) &&
-      !privateLanHost(entry.host)
-    if (needsAuto) {
-      await this.refreshAutoClaudeProxy()
+    let proxy: string | undefined
+    let proxyEndpoint: string | undefined
+    if (this.routing.isStrictSource(entry.source)) {
+      if (entry.source === 'claude') {
+        await this.routing.prepareClaudeAutoRoute(entry.host)
+      }
+      proxy = this.routing.proxyFor(entry.source, entry.host)
+      if (proxy) {
+        proxyEndpoint = new URL(proxy).origin
+      }
+    } else {
+      const route = await this.capture.route(
+        entry.host,
+        Number(entry.port),
+        entry.protocol === 'HTTP' ? 'http' : 'https'
+      )
+      if (route.route === 'proxy') {
+        proxy = route.proxyUrl
+        proxyEndpoint = route.proxyEndpoint
+      }
     }
-    const proxy = this.proxyFor(entry.source, entry.host)
     if (this.closed || active.abort.signal.aborted || active.client.destroyed) {
       throw new Error('Connection cancelled.')
     }
@@ -299,8 +299,8 @@ export class NetworkService {
     }
     entry.route = proxy ? 'proxy' : 'direct'
     entry.routeEvidence = 'connection'
-    if (proxy) {
-      entry.proxyEndpoint = new URL(proxy).origin
+    if (proxyEndpoint) {
+      entry.proxyEndpoint = proxyEndpoint
     }
     const upstream = await connectNetworkTarget(
       entry.host,

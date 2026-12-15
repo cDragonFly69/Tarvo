@@ -1,0 +1,20 @@
+$ node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts <network tests> --maxWorkers=2
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-capture-muyu
+
+
+ Test Files  10 passed (10)
+      Tests  44 passed (44)
+   Start at  22:07:44
+   Duration  994ms (transform 48%, import 19%, tests 19%, setup 10%, worker 4%)
+
+$ node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/network/managed/network-capture.test.ts --maxWorkers=1
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/feat-network-monitor-capture-muyu
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  22:07:55
+   Duration  2.74s (transform 74%, tests 8%, import 8%, setup 6%, worker 4%)
+

@@ -1,6 +1,6 @@
 import { createServer, type Server } from 'node:http'
 import type { Duplex } from 'node:stream'
-import type { NetworkSource } from '../../../shared/network/managed-network'
+import { CAPTURE_CHANNELS, type CaptureChannelKey } from './capture-channels'
 import {
   forwardManagedHttp,
   tunnelManagedConnection,
@@ -8,38 +8,32 @@ import {
   type NetworkForwarding
 } from './network-forwarding'
 
-export const MANAGED_NETWORK_SOURCES = [
-  'app',
-  'browser',
-  'claude',
-  'executor'
-] as const satisfies NetworkSource[]
-
+export const MANAGED_NETWORK_SOURCES = ['app', 'browser', 'claude', 'executor'] as const
 export type ManagedNetworkSource = (typeof MANAGED_NETWORK_SOURCES)[number]
 
 export async function openManagedProxyListeners(input: {
   forwarding: NetworkForwarding
   trackSocket: (socket: Duplex) => void
   isClosed: () => boolean
-  listeners: Map<ManagedNetworkSource, Server>
-  endpoints: Map<ManagedNetworkSource, string>
+  listeners: Map<CaptureChannelKey, Server>
+  endpoints: Map<CaptureChannelKey, string>
 }): Promise<void> {
-  for (const source of MANAGED_NETWORK_SOURCES) {
+  for (const channel of CAPTURE_CHANNELS) {
     const server = createServer((request, response) => {
-      void forwardManagedHttp(input.forwarding, source, request, response)
+      void forwardManagedHttp(input.forwarding, channel, request, response)
     })
     server.maxConnections = 512
     server.requestTimeout = 30_000
     server.headersTimeout = 15_000
     server.on('connect', (request, socket, head) => {
-      void tunnelManagedConnection(input.forwarding, source, request, socket, head)
+      void tunnelManagedConnection(input.forwarding, channel, request, socket, head)
     })
     server.on('upgrade', (request, socket, head) => {
-      void upgradeManagedWebSocket(input.forwarding, source, request, socket, head)
+      void upgradeManagedWebSocket(input.forwarding, channel, request, socket, head)
     })
     server.on('clientError', (_error, socket) => socket.destroy())
     server.on('connection', (socket) => input.trackSocket(socket))
-    input.listeners.set(source, server)
+    input.listeners.set(channel.key, server)
     await new Promise<void>((resolve, reject) => {
       server.once('error', reject)
       server.listen(0, '127.0.0.1', () => {
@@ -51,7 +45,7 @@ export async function openManagedProxyListeners(input: {
     if (input.isClosed() || !address || typeof address === 'string') {
       throw new Error('The managed network proxy could not open a local port.')
     }
-    input.endpoints.set(source, `http://127.0.0.1:${address.port}`)
+    input.endpoints.set(channel.key, `http://127.0.0.1:${address.port}`)
   }
 }
 

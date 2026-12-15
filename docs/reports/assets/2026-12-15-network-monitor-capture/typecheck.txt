@@ -1,0 +1,4 @@
+$ node_modules/.bin/tsc -p config/tsconfig.node.json --noEmit
+exit=0
+$ node_modules/.bin/tsc -p config/tsconfig.tc.web.json --noEmit
+exit=0

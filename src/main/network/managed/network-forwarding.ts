@@ -6,7 +6,7 @@ import {
 } from 'node:http'
 import { Socket } from 'node:net'
 import type { Duplex } from 'node:stream'
-import type { NetworkSource } from '../../../shared/network/managed-network'
+import type { CaptureChannel } from './capture-channels'
 import type { TrackedNetworkEntry } from './network-monitor'
 import { targetAuthority } from './network-transport'
 
@@ -21,7 +21,7 @@ export type ManagedConnection = {
 
 export type NetworkForwarding = {
   begin: (
-    source: NetworkSource,
+    channel: CaptureChannel,
     host: string,
     port: number,
     protocol: string,
@@ -45,7 +45,7 @@ const HOP_HEADERS = new Set([
 
 export async function tunnelManagedConnection(
   owner: NetworkForwarding,
-  source: NetworkSource,
+  channel: CaptureChannel,
   request: IncomingMessage,
   client: Duplex,
   head: Buffer
@@ -64,7 +64,7 @@ export async function tunnelManagedConnection(
     if (!target) {
       throw new Error('Invalid connection target.')
     }
-    active = owner.begin(source, target[1]!, Number(target[2]), 'CONNECT', client)
+    active = owner.begin(channel, target[1]!, Number(target[2]), 'CONNECT', client)
     if (active.entry.route === 'blocked') {
       client.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n')
       owner.finish(active)
@@ -109,7 +109,7 @@ export async function tunnelManagedConnection(
 
 export async function forwardManagedHttp(
   owner: NetworkForwarding,
-  source: NetworkSource,
+  channel: CaptureChannel,
   request: IncomingMessage,
   response: ServerResponse
 ) {
@@ -119,7 +119,13 @@ export async function forwardManagedHttp(
     if (target.protocol !== 'http:' || target.username || target.password) {
       throw new Error('Invalid HTTP target.')
     }
-    active = owner.begin(source, target.hostname, Number(target.port || 80), 'HTTP', request.socket)
+    active = owner.begin(
+      channel,
+      target.hostname,
+      Number(target.port || 80),
+      'HTTP',
+      request.socket
+    )
     if (active.entry.route === 'blocked') {
       response.writeHead(403).end()
       owner.finish(active)
@@ -215,7 +221,7 @@ export async function forwardManagedHttp(
 
 export async function upgradeManagedWebSocket(
   owner: NetworkForwarding,
-  source: NetworkSource,
+  channel: CaptureChannel,
   request: IncomingMessage,
   client: Duplex,
   head: Buffer
@@ -234,7 +240,7 @@ export async function upgradeManagedWebSocket(
     if (!['http:', 'ws:'].includes(target.protocol) || target.username || target.password) {
       throw new Error('Invalid WebSocket target.')
     }
-    active = owner.begin(source, target.hostname, Number(target.port || 80), 'WebSocket', client)
+    active = owner.begin(channel, target.hostname, Number(target.port || 80), 'WebSocket', client)
     if (active.entry.route === 'blocked') {
       client.end('HTTP/1.1 403 Forbidden\r\n\r\n')
       owner.finish(active)

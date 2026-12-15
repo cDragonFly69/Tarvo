@@ -760,7 +760,7 @@
       "emptyManaged": "尚无本机 Tavro 连接记录。",
       "emptyComputer": "系统本次未报告网络套接字。",
       "sampling": "正在读取网络连接…",
-      "sourceApp": "Tavro 应用",
+      "sourceApp": "Tavro (窗口)",
       "sourceBrowser": "Tavro 浏览器",
       "sourceClaude": "Claude",
       "sourceExecutor": "智能体",

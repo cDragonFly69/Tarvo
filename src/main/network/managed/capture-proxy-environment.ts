@@ -1,0 +1,54 @@
+import type { ProviderProcessLaunch } from '../../provider-process/provider-process-launch'
+import { captureChannelForAgent, type CaptureChannelKey } from './capture-channels'
+import { captureProxyEndpoint } from './network-desktop'
+import {
+  isNetworkProxyEnvKey,
+  managedProxyEnvironment,
+  proxyEndpointEnvironment
+} from './proxy-environment'
+
+export function captureProxyEnvironmentForChannel<T extends NodeJS.ProcessEnv>(
+  parent: T,
+  channel: CaptureChannelKey
+): T | undefined {
+  const endpoint = captureProxyEndpoint(channel)
+  return endpoint ? managedProxyEnvironment(parent, endpoint) : undefined
+}
+
+export function captureProxyEndpointForAgent(
+  agent: string | undefined,
+  command?: string,
+  args?: readonly string[]
+): string | undefined {
+  return captureProxyEndpoint(captureChannelForAgent(agent, command, args))
+}
+
+/** Overlay capture proxy variables after inherited env while keeping unrelated deletions. */
+export function applyCaptureProxyToLaunch<T extends ProviderProcessLaunch>(
+  launch: T,
+  channel: CaptureChannelKey,
+  inheritedEnv: NodeJS.ProcessEnv
+): T {
+  const endpoint = captureProxyEndpoint(channel)
+  if (!endpoint) {
+    return launch
+  }
+  const proxyEnv = proxyEndpointEnvironment(endpoint)
+  const addedKeys = new Set(Object.keys(proxyEnv))
+  const env: Record<string, string> = {}
+  for (const [key, value] of Object.entries(launch.env ?? {})) {
+    if (!isNetworkProxyEnvKey(key)) {
+      env[key] = value
+    }
+  }
+  Object.assign(env, proxyEnv)
+  const envToDelete = [
+    ...new Set([
+      ...(launch.envToDelete ?? []).filter(
+        (key) => !(isNetworkProxyEnvKey(key) && addedKeys.has(key))
+      ),
+      ...Object.keys(inheritedEnv).filter((key) => isNetworkProxyEnvKey(key) && !addedKeys.has(key))
+    ])
+  ]
+  return { ...launch, env, envToDelete }
+}

@@ -3,6 +3,8 @@ import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-co
 import { resolveTuiAgentLaunchEnv } from '../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { overlayEnvironmentVariables } from '../../../../shared/shell/launch/environment-overlay'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import { captureChannelForAgent } from '../../../network/managed/capture-channels'
+import { captureProxyEnvironmentForChannel } from '../../../network/managed/capture-proxy-environment'
 
 export type StructuredAgentLaunchEnvSettings = Pick<
   GlobalSettings,
@@ -34,7 +36,7 @@ export function structuredAgentLaunchEnv(
   platform: NodeJS.Platform = process.platform
 ): Record<string, string> {
   const agentEnv = isTuiAgent(agent) ? resolveTuiAgentLaunchEnv(agent, settings) : {}
-  return overlayEnvironmentVariables(
+  const env = overlayEnvironmentVariables(
     overlayEnvironmentVariables(
       configuredProxyEnvUnder(settings, [agentEnv, accountEnv]),
       agentEnv,
@@ -42,6 +44,9 @@ export function structuredAgentLaunchEnv(
     ),
     accountEnv,
     platform
+  )
+  return (
+    captureProxyEnvironmentForChannel(env, captureChannelForAgent(agent, undefined, [agent])) ?? env
   )
 }
 

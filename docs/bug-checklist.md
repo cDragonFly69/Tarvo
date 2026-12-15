@@ -400,3 +400,34 @@
 - **重构注意事项**：
   - 打包应用内懒加载 chunk 失败时**不要默认只做渲染器内 `location.reload()`**；应用可能正处于覆盖安装后的旧主进程，必须优先走完整应用 relaunch（或由主进程自检 asar 版本后退出重建），否则会白屏。
   - 任何覆盖 `/Applications/Tavro.app` 的安装流程必须先提示并退出正在运行的旧进程，避免旧主进程继续持有已替换的 asar/unpacked 文件；恢复逻辑必须保留未保存编辑器内容的 checkpoint 保护，checkpoint 拒绝时不得强制重载。
+
+---
+
+## 八、网络面板与请求捕获（Network Monitor & Capture）
+
+### BUG-025：Tavro 网络面板漏报 Google / DeepSeek / Agent 与主进程出站请求
+
+- **状态**：已修复
+- **分类**：网络监控 / 捕获链路 / 代理透传与来源归属
+- **现象**：即使关闭严格代理或 Claude 专用代理，Tavro 主进程、Electron 窗口、CC Switch 模型桥接以及 Antigravity（`agy`）、DeepSeek Harness（`dsh`）、Claude、Codex 等受管 Agent 仍会真实访问 `aicode.googleapis.com`、`daily-cloudcode-pa.googleapis.com`、`play.googleapis.com`、`api.deepseek.com`、`api.anthropic.com`、`api.openai.com`、`open.bigmodel.cn` 等地址，但这些请求在右侧「网络」面板中完全没有记录。
+- **根因**：
+  1. 本地捕获监听器只在 `strictProxy` 或 Claude 代理模式启用时才启动；普通模式下 Electron 会话仍直接使用系统/应用代理，请求不经过 `NetworkService`。
+  2. Electron 会话的 `NetworkRequestObserver` 仅在严格保护或 Claude 代理启用时观察请求，普通模式下窗口 `net.fetch` 与主进程 HTTP 客户端请求被完全跳过。
+  3. 受管 Agent/CLI 子进程环境只在严格保护或 Claude 代理启用时注入本地代理地址；普通模式下 Antigravity、DeepSeek Harness、CC Switch Rust 桥接等进程链不会经过任何捕获端口。
+  4. 主进程直接调用的 Node `fetch`/`http`（GitHub、更新检查、模型列表、额度查询等）没有统一代理出口；CC Switch 原生桥接也仅按上游代理直连，不记录连接元数据。
+- **修复方案**：
+  - 将 `NetworkService` 改为常驻本地捕获代理，并为 `app`、`browser`、`claude`、`executor`、`agy`、`codex`、`deepseek`、`gemini`、`opencode`、`zhipu`、`openai` 等通道开放独立回环端口；普通模式按“应用设置代理 > 系统代理 > 环境变量 > 直连”解析上游，并沿用绕过规则与路由标签，记录真实上下行字节数，但绝不保存 URL、查询参数、请求头或正文。
+  - Electron 会话（默认、浏览器、更新器）在非严格模式下固定走对应捕获端口，绕过规则交给捕获代理统一判断；主进程通过 `http.setGlobalProxyFromEnv` 接管原始 `fetch`/`http` 请求。
+  - PTY 启动环境、`createProviderSpawnSpec` 受管 Provider 进程、结构化 Agent 启动环境、Claude/执行器/Go CLI 环境统一注入带通道归属的捕获代理变量；对通用父进程通过 `lsof`/`netstat` 与 `ps`/`tasklist` 做进程归属兜底识别。
+  - CC Switch 原生桥接在可表示为原生代理时固定指向对应提供商通道的捕获端口；不再重复记录 Electron `webRequest` 观察条目，避免代理层与观察层双记。
+  - 源标签中将 `app` 显示为 `Tavro (窗口)` / `Tavro (window)`，新增路径与通道映射、凭证脱敏和进程归属解析测试。
+- **回归测试**：
+  - `src/main/network/managed/network-capture.test.ts`（多通道直连/上游代理捕获、字节统计、阻断记录、请求秘密不入快照、Node 主进程全局 fetch 捕获）
+  - `src/main/network/managed/capture-route.test.ts`（绕过规则、上游优先级、凭证脱敏、Agent/提供商通道归属、CC Switch 桥接决策）
+  - `src/main/network/managed/capture-proxy-environment.test.ts`（子进程环境覆盖与别名清理）
+  - `src/main/network/managed/connection-process-owner.test.ts`（lsof/netstat/ps/tasklist 归属解析）
+  - `src/main/network/proxy-session-application.test.ts`（非严格会话走捕获端口、严格保护仍保持 `<-loopback>`）
+- **重构注意事项**：
+  - 后续迁移网络链路或调整 Electron 会话代理策略时，**普通模式也必须让窗口、主进程、CC Switch 桥接与受管 Agent 经过同一个常驻捕获出口**，不能只在严格代理开启时才记录。
+  - 捕获层只保存域名、端口、时间、字节数、路由与来源元数据；**严禁把完整 URL、查询参数、请求头、Cookie、Authorization 或正文写入连接表、IPC 或日志**，代理地址必须去除凭据后再展示。
+  - 每次新增 Agent 或 Provider 进程入口，都要确认其子进程环境被打上正确的捕获通道；未知子进程保留进程归属兜底，不要按域名猜测来源。

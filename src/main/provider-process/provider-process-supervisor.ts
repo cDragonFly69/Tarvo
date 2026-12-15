@@ -1,3 +1,5 @@
+import { captureChannelForAgent } from '../network/managed/capture-channels'
+import { applyCaptureProxyToLaunch } from '../network/managed/capture-proxy-environment'
 import { resolveProviderChildEnv, type ProviderProcessLaunch } from './provider-process-launch'
 import { PROVIDER_SPAWN_FAILURE_MARKER } from './provider-spawn-failure-report'
 import { resolveProviderExecPath } from './provider-exec-path'
@@ -285,6 +287,13 @@ export function createProviderSpawnSpec(
   assertGraceWithin('stdin-end', stdinEndGraceMs, PROVIDER_STDIN_END_GRACE_MS)
   assertGraceWithin('SIGTERM', sigtermGraceMs, PROVIDER_SIGTERM_GRACE_MS)
   const supervised = platform !== 'win32'
+  const capturedLaunch = /^wsl(?:\.exe)?$/i.test(launch.command)
+    ? launch
+    : applyCaptureProxyToLaunch(
+        launch,
+        captureChannelForAgent(undefined, launch.command, launch.args),
+        baseEnv
+      )
   return {
     program: supervised ? (ownerExecutable ?? resolveProviderExecPath(platform)) : launch.command,
     args: supervised
@@ -300,7 +309,7 @@ export function createProviderSpawnSpec(
         ]
       : launch.args,
     command: launch.command,
-    env: resolveProviderChildEnv(launch, baseEnv),
+    env: resolveProviderChildEnv(capturedLaunch, baseEnv),
     cwd: launch.cwd ?? process.cwd(),
     detached: supervised,
     supervised,

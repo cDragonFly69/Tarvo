@@ -2058,3 +2058,13 @@ macOS 真实 Google 验证只读当前原生凭据并调用生产 userinfo 解�
 最终质量门禁及范围差异见[用户报告](../reports/2026-12-08-quota-ring-popover.md)。源码基于当前 `tavro-main` 工作区增量修改，保留其他未提交改动；组件回执不代表真实账号切换或已安装 App 的端到端验收。本轮没有构建安装包、提交或推送。
 
 最终前台执行 `TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1 --maxWorkers=2`，224 个变更路径选出 42 项检查，17 项通过、25 项失败，耗时 63.1 秒。关联单元测试通过；本轮定向格式、oxlint、设计系统检查通过。最终类型检查被模型选择器 `use-antigravity-provider-sources.ts:177` 缺少 `identityKnown` 阻断，其余包括迁移、静态基线、本地化和旧报告问题。额度环栏 focus-read 项是开始时已有读法，本轮只透传等待状态，未更改账号作用域。[门禁原始输出](../reports/assets/2026-12-08-quota-ring-popover/check-changed.log)
+
+<a id="network-monitor-capture-parity-20261215"></a>
+
+# 2026-12-15 网络面板捕获补齐完成记录
+
+对应任务单「参考 Muyu.app 网络面板，补齐 Tavro 网络面板对 Google / DeepSeek / 各 Agent 及主进程出站请求的捕获展示」。只读对照 `/Applications/Muyu.app` 的常驻本地监控代理、固定代理会话、子进程环境透传与进程归属逻辑，将 `NetworkService` 改为常驻捕获代理并补齐上游路由优先级、绕过规则、通道归属与进程名兜底；普通模式不再依赖严格代理开启。完整说明见[报告](../reports/2026-12-15-network-monitor-capture-parity.md)，缺陷登记见 `docs/bug-checklist.md` BUG-025。
+
+验证命令：`node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts` 运行 10 个网络相关测试文件，44 项通过；另以 Node 直接运行 `network-capture.test.ts` 4 项通过，其中包含本机非回环地址的真实 HTTP 捕获、上游 CONNECT 代理转发的代理路线与凭证脱敏，以及主进程 `http.setGlobalProxyFromEnv` 下的真实全局 `fetch` 捕获。`tsc -p config/tsconfig.node.json --noEmit` 与 `tsc -p config/tsconfig.tc.web.json --noEmit` 退出码为 0；29 个改动 TypeScript 文件 `oxfmt --check` 和 `oxlint --deny-warnings` 通过。[测试](../reports/assets/2026-12-15-network-monitor-capture/vitest.txt) · [类型检查](../reports/assets/2026-12-15-network-monitor-capture/typecheck.txt) · [格式与 lint](../reports/assets/2026-12-15-network-monitor-capture/lint-format.txt)
+
+本轮未打包、未替换 `/Applications/Tavro.app`、未推送；系统 PAC／SOCKS 上游模式和真实 Electron 窗口端到端呈现尚未验证。`npm run tc:web` 因当前工作树共享 `node_modules` 为符号链接被脚本拒绝（`ERR_PNPM_UNSAFE_TASK_RUN_STATE_PATH`），已用本地 `tsc` 直接检查 Web 配置。

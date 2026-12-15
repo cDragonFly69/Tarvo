@@ -31,8 +31,13 @@ export async function initializeReadyNetwork(): Promise<void> {
       console.warn('[managed-network] failed to restore Claude proxy route:', error)
     }
   }
-  if (managedNetwork.protectionActive || managedNetwork.claudeProxyMode !== 'inherit') {
+  try {
     await managedNetwork.start()
+  } catch (error) {
+    if (managedNetwork.protectionActive || managedNetwork.claudeProxyMode !== 'inherit') {
+      throw error
+    }
+    console.warn('[managed-network] Local capture proxy could not start:', error)
   }
   installElectronProxyRequestGuard(session.defaultSession)
   if (managedNetwork.protectionActive) {

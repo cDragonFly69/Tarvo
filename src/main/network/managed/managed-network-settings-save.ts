@@ -1,0 +1,64 @@
+import {
+  managedNetworkStateSchema,
+  type ManagedNetworkSettings,
+  type ManagedNetworkStatus
+} from '../../../shared/network/managed-network'
+import type { ManagedConnection } from './network-forwarding'
+import { ownsManagedEndpoint } from './network-listeners'
+import { hostMatches, loopbackHost, validateNetworkSettings } from './network-policy'
+import type { NetworkSettingsStore } from './network-settings-store'
+
+export async function saveManagedNetworkSettings(input: {
+  raw: unknown
+  store: NetworkSettingsStore
+  previous: ManagedNetworkSettings
+  protectionActive: boolean
+  endpoints: Iterable<string>
+  start: () => Promise<void>
+  activeConnections: () => Iterable<ManagedConnection>
+  finish: (connection: ManagedConnection, error?: unknown) => void
+  applyActiveSettings: (settings: ManagedNetworkSettings) => void
+  snapshot: () => ManagedNetworkStatus
+}): Promise<ManagedNetworkStatus> {
+  const raw = managedNetworkStateSchema.parse(input.raw)
+  const candidate = validateNetworkSettings(raw.settings)
+  if (
+    candidate.strictProxy === input.protectionActive &&
+    candidate.claudeProxy.mode !== 'inherit'
+  ) {
+    await input.start()
+  }
+  if (
+    [candidate.proxyUrl, candidate.claudeProxy.url].some((url) =>
+      ownsManagedEndpoint(input.endpoints, url)
+    )
+  ) {
+    throw new Error('The upstream proxy cannot be a Tavro monitoring port.')
+  }
+  const { settings } = await input.store.save({ revision: raw.revision, settings: candidate })
+  // Chromium's resolver switches are immutable once the process is ready.
+  if (settings.strictProxy !== input.protectionActive) {
+    return input.snapshot()
+  }
+  input.applyActiveSettings(settings)
+  for (const connection of input.activeConnections()) {
+    const { source, host } = connection.entry
+    const blocked = hostMatches(host, settings.blockedHosts)
+    const routeChanged =
+      source === 'claude'
+        ? input.previous.claudeProxy.mode !== settings.claudeProxy.mode ||
+          input.previous.claudeProxy.url !== settings.claudeProxy.url
+        : input.previous.proxyUrl !== settings.proxyUrl
+    if (!blocked && (!routeChanged || loopbackHost(host))) {
+      continue
+    }
+    if (blocked) {
+      connection.entry.route = 'blocked'
+    }
+    connection.abort.abort()
+    input.finish(connection, blocked ? undefined : { code: 'NETWORK_POLICY_CHANGED' })
+    connection.client.destroy()
+    connection.upstream?.destroy()
+  }
+  return input.snapshot()
+}

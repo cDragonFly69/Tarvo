@@ -6,7 +6,9 @@ import {
   type NetworkProxySettings
 } from '../../shared/network/network-proxy'
 import { readNetworkProxySettings } from '../browser/network/execution-routes/browser-network-proxy-settings-source'
+import { captureChannelForProvider } from '../network/managed/capture-channels'
 import {
+  captureProxyEndpoint,
   isManagedNetworkProtectionActive,
   managedClaudeProxy,
   protectedProxyEndpoint
@@ -181,6 +183,20 @@ export function decideBridgeNetwork(input: BridgeNetworkInput): BridgeNetworkDec
   return { mode: 'native' }
 }
 
+export function preferCaptureBridgeDecision(
+  decision: BridgeNetworkDecision,
+  captureEndpoint: string | undefined
+): BridgeNetworkDecision {
+  if (decision.mode !== 'native' || !captureEndpoint) {
+    return decision
+  }
+  return {
+    mode: 'native',
+    proxyURL: captureEndpoint,
+    proxyBypass: IMPLICIT_LOOPBACK_BYPASS.join(',')
+  }
+}
+
 export function resolveBridgeNetworkDecision(
   provider: ResolvedCcSwitchProvider,
   http: MainHttpClient
@@ -197,7 +213,7 @@ export function resolveBridgeNetworkDecision(
       return { mode: 'delegate' }
     }
   }
-  return decideBridgeNetwork({
+  const decision = decideBridgeNetwork({
     provider,
     env: process.env,
     settings: readNetworkProxySettings(),
@@ -207,4 +223,8 @@ export function resolveBridgeNetworkDecision(
     managedProtectedEndpoint,
     readMacosSystemProxy: readMacosSystemProxySync
   })
+  return preferCaptureBridgeDecision(
+    decision,
+    captureProxyEndpoint(captureChannelForProvider(provider))
+  )
 }

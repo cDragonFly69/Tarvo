@@ -10,6 +10,14 @@ export function isNetworkProxyEnvKey(key: string): boolean {
   return proxyKeys.has(key.toUpperCase())
 }
 
+export function proxyEndpointEnvironment(endpoint: string): Record<string, string> {
+  return {
+    ...Object.fromEntries(PROXY_ENV_KEYS.map((key) => [key, endpoint])),
+    NO_PROXY: MANAGED_PROXY_LOOPBACK,
+    no_proxy: MANAGED_PROXY_LOOPBACK
+  }
+}
+
 export function managedProxyEnvironment<T extends NodeJS.ProcessEnv>(
   parent: T,
   endpoint: string
@@ -20,8 +28,5 @@ export function managedProxyEnvironment<T extends NodeJS.ProcessEnv>(
       delete env[key]
     }
   }
-  return Object.assign(env, Object.fromEntries(PROXY_ENV_KEYS.map((key) => [key, endpoint])), {
-    NO_PROXY: MANAGED_PROXY_LOOPBACK,
-    no_proxy: MANAGED_PROXY_LOOPBACK
-  })
+  return Object.assign(env, proxyEndpointEnvironment(endpoint))
 }

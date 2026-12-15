@@ -10,6 +10,7 @@ import { waitForPromiseWithSignal } from '../../shared/concurrency/abort-signal-
 import { fetchWithProxyLogin } from './electron-proxy-login-fetch'
 import {
   getManagedNetwork,
+  getManagedNetworkIfConfigured,
   isManagedNetworkProtectionActive,
   managedClaudeProxy
 } from '../network/managed/network-desktop'
@@ -95,6 +96,12 @@ async function resolveHttpRoute(url: string, source: 'app' | 'claude'): Promise<
   const route = parseSessionProxyRoute(await current.resolveProxy(url))
   if (findSessionProxyApplicationState(current)?.tail !== revision) {
     throw new Error('The proxy policy changed during detection.')
+  }
+  if (route.route === 'proxy' && route.proxyEndpoint) {
+    const capture = getManagedNetworkIfConfigured()
+    if (capture?.ownsEndpoint(route.proxyEndpoint)) {
+      return capture.resolveRouteForSource(effectiveSource, url)
+    }
   }
   return route.route === 'proxy'
     ? { kind: 'proxy', endpoint: route.proxyEndpoint }

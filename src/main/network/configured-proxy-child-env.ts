@@ -4,6 +4,8 @@ import {
   PROXY_ENV_KEYS
 } from '../../shared/network/network-proxy'
 import { readNetworkProxySettings } from '../browser/network/execution-routes/browser-network-proxy-settings-source'
+import { captureProxyEndpoint } from './managed/network-desktop'
+import { proxyEndpointEnvironment } from './managed/proxy-environment'
 
 const GO_NET_HTTP_UNSUPPORTED_PROXY_PROTOCOLS = new Set(['socks:', 'socks4:'])
 const PROXY_URL_KEYS = new Set(PROXY_ENV_KEYS.map((key) => key.toLowerCase()))
@@ -14,6 +16,10 @@ export function withConfiguredProxyEnv(
   env: NodeJS.ProcessEnv | undefined,
   settings = readNetworkProxySettings()
 ): NodeJS.ProcessEnv | undefined {
+  const captureEndpoint = captureProxyEndpoint('executor')
+  if (captureEndpoint) {
+    return { ...(env ?? process.env), ...proxyEndpointEnvironment(captureEndpoint) }
+  }
   const proxyEnv = buildConfiguredProxyEnv(settings)
   const proxyUrl = proxyEnv.HTTPS_PROXY
   if (!proxyUrl || GO_NET_HTTP_UNSUPPORTED_PROXY_PROTOCOLS.has(new URL(proxyUrl).protocol)) {

@@ -3,12 +3,20 @@ import {
   resolveProviderChildEnv,
   type ProviderProcessLaunch
 } from '../../provider-process/provider-process-launch'
+import { captureChannelForAgent } from './capture-channels'
+import {
+  applyCaptureProxyToLaunch,
+  captureProxyEnvironmentForChannel
+} from './capture-proxy-environment'
 import { protectedProxyEndpoint } from './network-desktop'
 import { isNetworkProxyEnvKey, managedProxyEnvironment } from './proxy-environment'
 
 export function managedExecutorEnvironment<T extends NodeJS.ProcessEnv>(parent: T): T {
   const endpoint = protectedProxyEndpoint('executor')
-  return endpoint ? managedProxyEnvironment(parent, endpoint) : parent
+  if (endpoint) {
+    return managedProxyEnvironment(parent, endpoint)
+  }
+  return captureProxyEnvironmentForChannel(parent, 'executor') ?? parent
 }
 
 export function managedExecutorLaunch<T extends ProviderProcessLaunch>(
@@ -16,7 +24,11 @@ export function managedExecutorLaunch<T extends ProviderProcessLaunch>(
   endpoint = protectedProxyEndpoint('executor')
 ): T {
   if (!endpoint) {
-    return launch
+    return applyCaptureProxyToLaunch(
+      launch,
+      captureChannelForAgent(undefined, launch.command, launch.args),
+      processEnvWithoutAgentSession()
+    )
   }
   const inherited = processEnvWithoutAgentSession()
   const env = managedProxyEnvironment(resolveProviderChildEnv(launch, inherited), endpoint)
