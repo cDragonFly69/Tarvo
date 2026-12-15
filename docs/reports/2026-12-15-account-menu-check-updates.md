@@ -14,7 +14,7 @@
 
 **检查过程与失败都有可见反馈。** 打开更新中心时会强制检查一次应用更新和本地 CLI 更新，避免受 10 秒打开冷却影响；应用检查中、错误、更新中心打开期间的失败信息都会显示出来，落在 `src/renderer/src/components/status-bar/updates/use-agent-cli-update-center-state.ts` 与 `AgentCliUpdateCenterBody.tsx`。
 
-**防回归已登记并补充测试。** `docs/bug-checklist.md` 新增 BUG-025，记录现象、根因、修复与重构注意事项；新增测试覆盖无缓存更新、有 `• 1` 缓存更新、检查中、检查失败和应用错误状态。
+**防回归已登记并补充测试。** `docs/bug-checklist.md` 新增 BUG-025，记录现象、根因、修复与重构注意事项；新增测试覆盖无缓存更新、有 `• 1` 缓存更新、检查中、检查失败、应用错误状态、真实 store 强制检查失败传播以及关闭重开旧请求代次丢弃。
 
 ## 3. 没做完什么
 
@@ -24,10 +24,10 @@
 
 ### 测试
 
-运行了两份组件测试，共 12 项全部通过，覆盖菜单渲染、`• 1` 角标、更新中心打开与检查调用、检查中状态、失败提示和应用错误展示。
+运行了五份相关测试，共 24 项全部通过，覆盖菜单渲染、`• 1` 角标、更新中心打开与检查调用、检查中状态、失败提示、应用错误展示、真实 store 失败传播、请求代次守卫以及头部徽标状态。
 
 ```sh
-node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/renderer/src/components/sidebar/chrome/SidebarAccountPopoverCard.test.tsx src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx --maxWorkers=2
+node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/renderer/src/store/slices/runtime-host-updates/agent-cli-updates.test.ts src/renderer/src/components/status-bar/updates/use-agent-cli-update-center-state.test.tsx src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.test.tsx src/renderer/src/components/sidebar/chrome/SidebarAccountPopoverCard.test.tsx src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx --maxWorkers=2
 ```
 
 类型检查与静态检查结果：Web 类型检查通过；改动文件的 `oxfmt --check` 与 `oxlint --deny-warnings` 通过。
@@ -54,7 +54,7 @@ node_modules/.bin/oxlint --deny-warnings <改动文件>
 
 ```sh
 cd /Users/dragonfly/tavro/workspaces/Tavro/fix-check-update-no-response
-node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/renderer/src/components/sidebar/chrome/SidebarAccountPopoverCard.test.tsx src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx --maxWorkers=2
+node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/renderer/src/store/slices/runtime-host-updates/agent-cli-updates.test.ts src/renderer/src/components/status-bar/updates/use-agent-cli-update-center-state.test.tsx src/renderer/src/components/status-bar/updates/AgentCliUpdateCenterBody.test.tsx src/renderer/src/components/sidebar/chrome/SidebarAccountPopoverCard.test.tsx src/renderer/src/components/sidebar/chrome/SidebarAccountSwitcher.test.tsx --maxWorkers=2
 node node_modules/typescript/bin/tsc --noEmit -p config/tsconfig.tc.web.json --composite false
 ```
 
@@ -66,4 +66,4 @@ node node_modules/typescript/bin/tsc --noEmit -p config/tsconfig.tc.web.json --c
 
 ---
 
-本地隔离分支 `cDragonFly69/fix-check-update-no-response` 提交了修复提交与本报告，未 push、未打包。
+本地隔离分支 `cDragonFly69/fix-check-update-no-response` 提交了修复与审查加固提交（`b5f793723`、`6b4545b19`）及本报告，未 push、未打包。
