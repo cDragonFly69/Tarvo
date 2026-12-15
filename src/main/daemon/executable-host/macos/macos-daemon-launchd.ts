@@ -14,9 +14,9 @@ import {
 } from '../../launch/daemon-endpoint-adoption'
 import {
   buildDaemonScriptArgs,
-  DAEMON_V8_FLAGS,
   type DaemonChildSpawnOptions
 } from '../../launch/daemon-launched-child-spawn'
+import { buildRustTerminalDaemonArgs } from '../../launch/rust-daemon-host'
 import { legacyMacDaemonJobLabel, macDaemonJobLabel } from './macos-daemon-job-label'
 import { setLastMacDaemonForkReason } from './macos-daemon-fork-reason'
 import type { DaemonProcessHandle } from '../../launch/daemon-spawner'
@@ -66,7 +66,7 @@ function buildMacDaemonLaunchJob(
     TAVRO_USER_DATA_PATH: options.userDataPath,
     TAVRO_PROVIDER_HOST: '1'
   }
-  // Plain Node does not use Electron’s Node-mode switch or inherited IPC descriptors.
+  // The Rust daemon ignores Node/Electron runtime switches and inherited IPC descriptors.
   delete env.ELECTRON_RUN_AS_NODE
   delete env.NODE_CHANNEL_FD
   delete env.NODE_CHANNEL_SERIALIZATION_MODE
@@ -75,9 +75,7 @@ function buildMacDaemonLaunchJob(
     Label: label,
     ProgramArguments: [
       bundle.execPath,
-      ...DAEMON_V8_FLAGS,
-      bundle.entryPath,
-      ...buildDaemonScriptArgs(options, bundle.execPath)
+      ...buildRustTerminalDaemonArgs(buildDaemonScriptArgs(options, bundle.execPath))
     ],
     EnvironmentVariables: env,
     WorkingDirectory: options.userDataPath,

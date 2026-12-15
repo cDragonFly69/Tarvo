@@ -1,25 +1,20 @@
-import { forkProcess, type ForkSpec } from '@tavro/process-host/fork-process'
 import { spawnProcess } from '@tavro/process-host'
 import type { ChildProcess } from 'node:child_process'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
-import { hostMallocTunablesDaemonEnv } from '../../memory/host-malloc-tunables'
 import {
   appImageDaemonIdentityPath,
-  buildAppImageDaemonCommand,
   type AppImageDaemonLaunch
 } from '../executable-host/linux/daemon-appimage-launch'
 import { buildDurableDaemonScopeCommand } from '../process-scopes/daemon-cgroup-scope'
-import {
-  buildAppImageGenerationDaemonCommand,
-  type AppImageGenerationDaemonLaunch
-} from '../executable-host/linux/daemon-appimage-generation-launch'
+import type { AppImageGenerationDaemonLaunch } from '../executable-host/linux/daemon-appimage-generation-launch'
 import { daemonLogArgs } from './daemon-launch-paths'
 import { TERMINAL_SPAWN_ADMISSION_ARG } from '../admission/terminal-spawn-admission-mode'
 import { FD_CLOSING_EXEC_ARGS } from './daemon-fd-closing-exec'
-
-// Idle terminal polling churns short-lived strings; uncapped, V8 grows the young generation to 64 MB semispaces (~120 MB resident).
-export const DAEMON_V8_FLAGS = ['--max-semi-space-size=4'] as const
+import {
+  buildRustTerminalDaemonArgs,
+  resolveRustTerminalDaemonExecutable
+} from './rust-daemon-host'
 
 export type DaemonChildSpawnOptions = {
   entryPath: string
@@ -78,86 +73,41 @@ export function buildDaemonScriptArgs(
   ]
 }
 
-/** Wrappers inherit readiness IPC; use the daemon's self-reported identity, not the wrapper PID. */
+/** Launch the pure Rust daemon binary; the self-reported identity matches hello, not any scope wrapper PID. */
 export function spawnDaemonChildProcess(
   options: DaemonChildSpawnOptions,
   useDurableScope: boolean
 ): ChildProcess {
-  const {
-    forkEntryPath,
-    relocatedExecPath,
-    appImage,
-    extractedGeneration,
-    userDataPath,
-    launchNonce,
-    fdClosingExec
-  } = options
+  const { userDataPath, launchNonce, fdClosingExec } = options
+  const rustExecutable = resolveRustTerminalDaemonExecutable()
   const scriptArgs = buildDaemonScriptArgs(options)
-  // Plain Node avoids Electron display initialization interfering with node-pty spawn-helper.
+  const scopeArgs = useDurableScope ? ['--fresh-daemon-scope'] : []
+  const rustArgs = buildRustTerminalDaemonArgs(scriptArgs, scopeArgs)
   const daemonEnv: NodeJS.ProcessEnv = {
     ...process.env,
-    ELECTRON_RUN_AS_NODE: '1',
-    ...hostMallocTunablesDaemonEnv(),
-    // The detached daemon lacks AppEnvironment; rcfiles must stay outside swept temporary directories.
     TAVRO_USER_DATA_PATH: userDataPath
   }
-  // Every PTY inherits this environment (#21119).
+  // Rust has no Node IPC channel or Electron runtime mode; never leak either to the daemon.
+  delete daemonEnv.ELECTRON_RUN_AS_NODE
+  delete daemonEnv.NODE_CHANNEL_FD
+  delete daemonEnv.NODE_CHANNEL_SERIALIZATION_MODE
+  delete daemonEnv.NODE_UNIQUE_ID
   removeChromiumDisabledSessionBus(daemonEnv)
-  // Use durable cwd: detached daemons outlive their dev worktrees.
-  // Detach from Electron; ignore stdout to allow exit and pipe stderr for startup failures.
-  const childOptions: Pick<ForkSpec, 'cwd' | 'detached' | 'stdio'> = {
-    cwd: userDataPath,
-    detached: true,
-    stdio: ['ignore', 'ignore', 'pipe', 'ipc']
-  }
-  const unwrapped = !useDurableScope && !appImage && !extractedGeneration
-  if (unwrapped && !fdClosingExec) {
-    return forkProcess({
-      ...childOptions,
-      modulePath: forkEntryPath,
-      args: scriptArgs,
-      // Keep the byte-identical Tavro.exe outside the updater's kill zone.
-      ...(relocatedExecPath ? { execPath: relocatedExecPath } : {}),
-      execArgv: [...process.execArgv, ...DAEMON_V8_FLAGS],
-      env: daemonEnv
-    })
-  }
-  const scopeArgs = useDurableScope ? ['--fresh-daemon-scope'] : []
-  const direct = extractedGeneration
-    ? withDaemonV8Flags(
-        buildAppImageGenerationDaemonCommand(
-          extractedGeneration,
-          [...scriptArgs, ...scopeArgs],
-          daemonEnv
-        )
-      )
-    : appImage
-      ? buildAppImageDaemonCommand(appImage, [...scriptArgs, ...scopeArgs], daemonEnv)
-      : {
-          command: relocatedExecPath ?? process.execPath,
-          args: [
-            // The fork this replaces passed main's execArgv.
-            ...(unwrapped ? process.execArgv : []),
-            ...DAEMON_V8_FLAGS,
-            forkEntryPath,
-            ...scriptArgs,
-            ...scopeArgs
-          ],
-          env: daemonEnv
-        }
+  const direct = { command: rustExecutable, args: rustArgs, env: daemonEnv }
   const scoped = useDurableScope
     ? buildDurableDaemonScopeCommand(direct.command, direct.args, launchNonce, direct.env)
     : direct
-  // Outermost, so neither systemd-run nor the AppImage runtime's FUSE server holds main's fds.
+  // Outermost, so neither systemd-run nor another wrapper holds main's fds.
+  const program = fdClosingExec ?? scoped.command
+  const args = fdClosingExec
+    ? [...FD_CLOSING_EXEC_ARGS, scoped.command, ...scoped.args]
+    : scoped.args
   return spawnProcess({
-    ...childOptions,
-    program: fdClosingExec ?? scoped.command,
-    args: fdClosingExec ? [...FD_CLOSING_EXEC_ARGS, scoped.command, ...scoped.args] : scoped.args,
-    env: scoped.env
+    program,
+    args,
+    cwd: userDataPath,
+    env: scoped.env,
+    detached: true,
+    stdio: ['ignore', 'pipe', 'pipe']
   })
-}
-
-// The AppImage `-e` bootstrap path is left alone: AppRun owns that argv shape.
-function withDaemonV8Flags<T extends { args: string[] }>(command: T): T {
-  return { ...command, args: [...DAEMON_V8_FLAGS, ...command.args] }
 }

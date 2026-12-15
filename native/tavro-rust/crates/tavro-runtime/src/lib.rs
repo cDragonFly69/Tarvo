@@ -20,6 +20,12 @@ pub mod protocol;
 pub mod pty_scrollback;
 pub mod pty_scrollback_protocol;
 pub mod spawn_admission;
+#[cfg(unix)]
+pub mod terminal_daemon;
+#[cfg(unix)]
+pub mod terminal_daemon_pty;
+#[cfg(not(unix))]
+pub mod terminal_daemon_stub;
 pub mod workspace_setup_policy;
 
 pub use codex_startup::{
@@ -96,6 +102,10 @@ pub use endpoint_ownership::{
     probe_socket_connect, publish_daemon_endpoint, read_daemon_endpoint_ownership_state,
     read_daemon_socket_identity, salvage_pid_from_corrupt_daemon_record,
 };
+#[cfg(unix)]
+pub use terminal_daemon::{TerminalDaemonArgs, run_terminal_daemon};
+#[cfg(not(unix))]
+pub use terminal_daemon_stub::{TerminalDaemonArgs, run_terminal_daemon};
 pub use admission_protocol::{
     AdmissionRequest, AdmissionResponse, AdmissionService, serve_runtime_admission,
 };

@@ -180,6 +180,34 @@ enum Command {
         #[arg(long, conflicts_with = "raw_records")]
         opencode_database: Option<PathBuf>,
     },
+    /// Serve a pure Rust persistent terminal daemon over a private Unix domain socket.
+    #[cfg(unix)]
+    TerminalDaemon {
+        #[arg(long)]
+        socket: PathBuf,
+        #[arg(long)]
+        token: PathBuf,
+        #[arg(long)]
+        pid_record: Option<PathBuf>,
+        #[arg(long)]
+        launch_nonce: Option<String>,
+        #[arg(long)]
+        entry_path: Option<String>,
+        #[arg(long)]
+        app_version: Option<String>,
+        #[arg(long)]
+        spawner_exec_path: Option<String>,
+        #[arg(long)]
+        login_session_watch: bool,
+        #[arg(long)]
+        fresh_daemon_scope: bool,
+        #[arg(long)]
+        log_file: Option<PathBuf>,
+        #[arg(long)]
+        ready_stdout: bool,
+        #[arg(long)]
+        spawn_admission: Option<String>,
+    },
     /// Display implemented capabilities and explicit migration limits.
     Capabilities,
     /// Serve the local parent over bounded JSON lines; database selection is explicit.
@@ -234,10 +262,44 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         } => {
             return mcp::serve(database, memory_manifest.as_deref(), workspace.as_deref());
         }
+        #[cfg(unix)]
+        Command::TerminalDaemon { .. } => {}
         _ => {}
     }
     let mut stdout = io::BufWriter::with_capacity(64 * 1024, io::stdout().lock());
     match arguments.command {
+        #[cfg(unix)]
+        Command::TerminalDaemon {
+            socket,
+            token,
+            pid_record,
+            launch_nonce,
+            entry_path,
+            app_version,
+            spawner_exec_path,
+            login_session_watch,
+            fresh_daemon_scope,
+            log_file,
+            ready_stdout,
+            spawn_admission,
+        } => {
+            tavro_runtime::run_terminal_daemon(tavro_runtime::TerminalDaemonArgs {
+                socket_path: socket,
+                token_path: token,
+                pid_record,
+                launch_nonce,
+                entry_path,
+                app_version,
+                spawner_exec_path,
+                login_session_watch,
+                fresh_daemon_scope,
+                log_file,
+                ready_stdout,
+                spawn_admission,
+            })
+            .map_err(io::Error::other)?;
+            return Ok(());
+        }
         Command::Capabilities => {
             let implemented: &[&str] = &[
                 "usage.aggregate.codex",
@@ -292,6 +354,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "runtime.pty-scrollback",
                 "runtime.producer-pause",
                 "runtime.daemon-lifecycle",
+                "runtime.terminal-daemon",
                 "runtime.admission",
                 "runtime.process-host",
                 "runtime.codex-startup",

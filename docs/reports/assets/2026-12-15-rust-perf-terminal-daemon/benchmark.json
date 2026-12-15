@@ -1,0 +1,77 @@
+{
+  "generatedAt": "2026-12-15T01:34:44.185Z",
+  "host": {
+    "platform": "darwin",
+    "release": "27.2.0",
+    "arch": "arm64",
+    "cpuModel": "Apple M4 Max",
+    "node": "v26.12.1",
+    "loadavg": [114.07373046875, 95.3876953125, 81.39892578125]
+  },
+  "binaries": {
+    "rust": {
+      "path": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-terminal-daemon/native/tavro-rust/.build/darwin-arm64/tavro-rust",
+      "sha256": "d22b6ba67a6c6e6e569a1079b33cf5c177f0c9f029703990d211991489d07cf6",
+      "bytes": 20224304
+    },
+    "node": {
+      "path": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-terminal-daemon/out/main/daemon-entry.js",
+      "sha256": "4e387d64d83b825443b44d035e4346758a1d59b6c5e054c39c05000b55fe15af",
+      "bytes": 225769
+    }
+  },
+  "protocolVersion": 63,
+  "floodBytes": 67108864,
+  "results": {
+    "node": {
+      "kind": "node",
+      "pid": 65345,
+      "idleRssKb": {
+        "samples": [68672, 68672, 68672, 68672, 68672, 68672, 68672],
+        "median": 68672
+      },
+      "multiSessionRssKb": {
+        "sessions": 8,
+        "samples": [63536, 63136, 63136, 63088, 61600, 61552, 61488],
+        "median": 63088
+      },
+      "flood": {
+        "bytes": 67108982,
+        "frames": 3836,
+        "elapsedMs": 10337.596958000002,
+        "throughputMiBPerSec": 6.191004814135386,
+        "peakRssKb": 86304,
+        "p95InterFrameGapMs": 6.119541999999456,
+        "probeCount": 1068,
+        "p50EchoLatencyMs": 0.6399379999993471,
+        "p95EchoLatencyMs": 8.486290999999255
+      },
+      "completed": true
+    },
+    "rust": {
+      "kind": "rust",
+      "pid": 65831,
+      "idleRssKb": {
+        "samples": [7632, 7632, 6896, 6592, 5808, 5808, 5808],
+        "median": 6592
+      },
+      "multiSessionRssKb": {
+        "sessions": 8,
+        "samples": [8128, 8128, 8128, 8128, 8128, 8128, 8128],
+        "median": 8128
+      },
+      "flood": {
+        "bytes": 67108951,
+        "frames": 65356,
+        "elapsedMs": 3184.499,
+        "throughputMiBPerSec": 20.097378887437404,
+        "peakRssKb": 11280,
+        "p95InterFrameGapMs": 0.14975000000049477,
+        "probeCount": 576,
+        "p50EchoLatencyMs": 0.21214600000166683,
+        "p95EchoLatencyMs": 0.7577090000013413
+      },
+      "completed": true
+    }
+  }
+}
