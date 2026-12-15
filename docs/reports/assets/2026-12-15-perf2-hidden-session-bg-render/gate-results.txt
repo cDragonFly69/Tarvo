@@ -1,0 +1,25 @@
+$ npm run tc:web
+
+> tavro@1.4.217 tc:web
+> node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json
+
+tc:web exit=0
+$ oxfmt --check ...
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 8ms on 7 files using 14 threads.
+oxfmt exit=0
+$ oxlint ...
+oxlint exit=0
+$ vitest ...
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-perf2-hidden-session-render
+
+
+ Test Files  5 passed (5)
+      Tests  14 passed (14)
+   Start at  15:12:02
+   Duration  21.43s (transform 73%, import 21%, tests 3%, environment 3%)
+
+vitest exit=0
