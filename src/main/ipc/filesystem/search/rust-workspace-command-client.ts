@@ -292,8 +292,8 @@ export async function runRustWorkspaceCommand<T>(
       if (prefix?.length) {
         child.stdin.write(`${prefix.join('\0')}\0`)
       }
-      if (framedText) {
-        rg?.stdout?.pipe(child.stdin, { end: false })
+      if (rg && framedText && rg.stdout) {
+        rg.stdout.pipe(child.stdin, { end: false })
       } else if (rg?.stdout) {
         rg.stdout.pipe(child.stdin)
       } else if (piped) {

@@ -50,11 +50,13 @@ export function ImageStudioModelPicker({
         <Button
           type="button"
           variant="outline"
-          className="min-h-10 max-w-full"
+          className="h-auto min-h-10 max-w-full"
           aria-label={t('tavroTools.image.chooseModel', 'Choose model')}
         >
           <NativeChatModelIcon model={model ?? defaultModel} />
-          <span className="max-w-64 truncate">{model ?? defaultLabel}</span>
+          <span className="min-w-0 max-w-64 wrap-anywhere whitespace-normal">
+            {model ?? defaultLabel}
+          </span>
           <ChevronDown className="size-4 shrink-0" />
         </Button>
       </PopoverTrigger>
@@ -62,11 +64,13 @@ export function ImageStudioModelPicker({
         <div className="border-b border-border p-1">
           <Button
             variant="ghost-inset"
-            className="min-h-10 w-full justify-start"
+            className="h-auto min-h-10 w-full justify-start"
             aria-pressed={model === null}
             onClick={() => choose(null)}
           >
-            <span className="min-w-0 flex-1 truncate text-left">{defaultLabel}</span>
+            <span className="min-w-0 flex-1 wrap-anywhere whitespace-normal text-left">
+              {defaultLabel}
+            </span>
             {model === null ? <Check className="size-4" /> : null}
           </Button>
         </div>

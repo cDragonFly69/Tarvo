@@ -23,11 +23,11 @@
 ### 已合入内容
 
 - T3 选择器与聊天面板视觉改版：`main.css` 字体与深色 token 调整、`model-picker.tsx`、`NativeChatModelRoutePicker.tsx`、`NativeChatModelSourceList.tsx`、相关 fixture、`NativeChatComposerField.tsx`、`NativeChatPaneHeader.tsx`、`NativeChatStructuredSession.tsx`、`NativeChatToolRun*.tsx`、`NativeChatInterruptedContinue.tsx` 与配额保留提示组件。
-- 模型/账号路由与缓存修复：`use-antigravity-provider-sources.ts` 重写并拆出 `antigravity-account-providers.ts`（按账号缓存目录、切号竞态隔离）、`use-native-chat-cc-switch.ts`、`use-native-chat-model-browser.ts`、`use-native-chat-model-effort.ts`、`provider-source-account-quota.ts`、`model-source-selection.ts`（采用 HEAD 更新版本）、`use-cc-switch-model-catalog.ts` 快照缓存、`use-cc-switch-providers.ts` 分阶段刷新、`antigravity-account-switch-gate.ts`。
+- 模型/账号路由与缓存修复：`use-antigravity-provider-sources.ts` 重写并拆出 `antigravity-account-providers.ts`（按账号缓存目录、切号竞态隔离）、`use-native-chat-cc-switch.ts`、`use-native-chat-model-browser.ts`、`provider-source-account-quota.ts`、`model-source-selection.ts`（采用 HEAD 更新版本，未纳入提交）、`use-cc-switch-model-catalog.ts` 快照缓存、`use-cc-switch-providers.ts` 分阶段刷新、`antigravity-account-switch-gate.ts`。（`use-native-chat-model-effort.ts` 未包含在 `2ad01a016`，其 2 行改动实际随来源 A 提交在 `1fc0a6970`。）
 - 账号选择与刷新区路修复：`claude-account-selection.ts`、`codex-account-selection.ts`、`service-account-refresh.ts`（切号时只复用目标账号缓存窗口）、`service-antigravity-account-race.test.ts`、`antigravity-accounts.ts`、`cc-switch-ipc.ts`（订阅账号模型目录快照富化）、`cc-switch-subscription-home.ts`、`antigravity-account-providers.ts`。
 - 全文搜索加固与所有权测试：`text_search_runner.rs`、`tavro-workspace/Cargo.toml` 的 `serde_json` `raw_value` 特性、`rust-workspace-command-client.ts` 的 `stdin_framed` 帧协议（同时保留 HEAD 的无 stdout 关闭 stdin 修复）、恢复 `bundled-ripgrep-text-search.ts` 的独立 rg 路径、`rust-workspace-child.ts`、`filesystem-content-search-handler.ts`、`filesystem-content-search-*` 与 `filesystem-text-search-*` 测试、打包搜索契约测试。
 - 终端历史恢复与内置 CLI 检测：`history-reader.ts`、`terminal-history-log.ts` 及其测试、`installed-agent-detection.ts`、`bundled-agent-cli-detection.ts` 及测试、`acp-mcp-server.ts`、`acp-structured-launch-resolution.ts`、`dsh-acp-launch-spec.ts`、`node-cli-command-resolution.ts`、`launch-agent-session-continuation.ts`。
-- 侧边栏与通知 UI：`SidebarNav.tsx`、`SidebarProjectFilterPopover.tsx`（保留 HEAD 更新后的全局搜索栏布局，仅合入安全的样式与可访问性改进）、`NativeChatNoticeRow.fixture.tsx`、`quota-reserve-terminated-sessions.ts`、`repo-header-project-actions.tsx`、`NativeChatMessageRail.tsx`、`NativeChatUsageLimitActions.tsx`。
+- 侧边栏与通知 UI：`NativeChatNoticeRow.fixture.tsx`、`quota-reserve-terminated-sessions.ts`、`repo-header-project-actions.tsx`、`NativeChatMessageRail.tsx`。（`SidebarNav.tsx`、`SidebarProjectFilterPopover.tsx`、`NativeChatUsageLimitActions.tsx` 这 3 个文件均未包含在 `2ad01a016`，工作区保持 HEAD 原样未改动。）
 
 ### 明确跳过项及原因
 
@@ -35,7 +35,7 @@
 - `src/main/codex/structured/journal/codex-turn-failures.ts` 与对应测试、`src/shared/cc-switch/codex-client-restriction.ts`、`NativeChatCodexClientRestriction.tsx`、`native-chat-host-status-words.ts`、`cc-switch-protocol-bridge.ts` 中 Codex 403 拦截与测试：HEAD 已通过 Rust 桥接（`ccswitch_bridge.rs`）、`cc-switch-protocol-conversion.ts`、`codexOfficialClientRequired` 与 `cc-switch-protocol-bridge-rust.test.ts` 提供更新且更完整的实现（BUG-013），跳过来避免双实现分叉。
 - `NativeChatNoticeRow.tsx`、`NativeChatUsageLimitActions.tsx`、`native-chat-option-picker-request.ts`、`use-native-chat-option-picker.ts` 的旧版 `sources` 字段与旧提示组件：HEAD 已使用更新的 `target: 'providers'` 协议与 `NativeChatCodexProviderChoice`，保留 HEAD 实现并合入 B 的 hook 修复。
 - `model-source-selection.ts`：保留 HEAD 的 `7ae3a6000` 版本（含官方/订阅恢复切换与 API 目录兜底）；B 的同文件改动会移除该兜底逻辑。
-- `SidebarNav.tsx`、`SidebarProjectFilterPopover.tsx` 的旧版顶栏结构改动：HEAD 已改为全局搜索栏、项目控件下放到项目标题，B 的改动基于旧结构，仅保留不冲突样式。
+- `SidebarNav.tsx`、`SidebarProjectFilterPopover.tsx` 的旧版顶栏结构改动：HEAD 已改为全局搜索栏、项目控件下放到项目标题，B 的改动基于旧结构，因此这两个文件未纳入 `2ad01a016`，保持 HEAD 原样。
 - `src/renderer/src/i18n/locales/en.json`、`zh.json` 中 `codexClientRestricted`：仅被已跳过的旧组件使用，未添加未使用文案。
 - `rust-usage-multiplex-accumulator`/`write-batcher` 等已在性能优化 #1 分支合入的文件按 HEAD 保留；B 未触及这些文件。
 
@@ -54,7 +54,7 @@
 - 账号管理 Switch Account 卡片风格升级：`AntigravityAgyAccountRows.tsx`、`accounts-pane-codex-account-row.tsx`、`accounts-pane-claude-account-row.tsx`；保留原有切换、额度、重命名与鉴权逻辑。
 - 额度弹窗两列卡片布局：`ProviderQuotaMetricRows.tsx`（多模型池总览两列卡片与单模型池两列进度条卡，窄屏自动单列回归）。
 - 窄分屏聊天面板自适应：`NativeChatComposerToolbar.tsx`（新增 `squeeze` 中间态与可收缩控制）、`NativeChatAgentControls.tsx`、`NativeChatMessageUsage.tsx`，以及在 `main.css` 中把窄宽规则适配到 T3 选择器的最新 DOM 结构（保留 T3 capsule 与两行布局，不覆盖 `NativeChatPickerTrigger.tsx` 的新版实现）。
-- 账号/账号投递与 Agent CLI 更新修复：`agent-cli-antigravity-update.ts`（下载重试、成功判定）、`AgentCliUpdateCard.tsx`（更新中收起浮层）、`AgentLaunchPicker*`、`BotApiModelPicker.tsx`、`DashboardAgentRow.tsx`、`agent-row-title-floor.ts`、`ImageStudioModelPicker.tsx`、`ai-vault-session-row-display.tsx`、`worktree-card-compact-agent-row.tsx`、`card-identity-parts.tsx`。
+- 账号/账号投递与 Agent CLI 更新修复：`agent-cli-antigravity-update.ts`（下载重试、成功判定）、`AgentCliUpdateCard.tsx`（更新中收起浮层）、`AgentLaunchPicker*`、`BotApiModelPicker.tsx`、`DashboardAgentRow.tsx`、`agent-row-title-floor.ts`、`ai-vault-session-row-display.tsx`、`worktree-card-compact-agent-row.tsx`、`card-identity-parts.tsx`。（`ImageStudioModelPicker.tsx` 未包含在 `1fc0a6970`，其长模型名自动换行样式由后续 P2 补齐提交单独加入。）
 - SSH 连接并打开工作区：`WorktreeCardSshHostControl.tsx`、`use-worktree-card-activation-actions.ts`，补齐 `WorktreeCardSshHostControl` 的 `connectAndOpen` 与 `connectName`/`retryName`/`authFailedName` 文案（en/zh）。
 - 移动端国际化与投递提示：11 个 `mobile/src/i18n/locales/*.json` 补充 `projectMemorySkipped`；`native-chat-notice-copy.ts`、`MobileNativeChatSessionOptionRows.tsx` 等移动端文案与选项行适配。
 - 其他：`NativeChatModelCapabilities.tsx` 保留现有设计 token，未覆盖；`ProjectContext`、`Codex` 客户端限制、Bot 工作者供应商解锁、模型列表平铺、Fast 顶档特效等改动经逐文件比对确认 HEAD 已包含更新版本（分别落在 `c3663bdf8`/`9015bff26`/`0cb15e0eb`/`abf245991` 等提交），因此只保留差异中的有效部分并补齐缺失文案与测试。
