@@ -25,6 +25,27 @@ export function antigravityAccountIdFromProviderId(providerId?: string): string 
   return id && id !== 'current' ? id : undefined
 }
 
+export function optimisticAntigravitySelection(
+  current: AntigravityAccountState,
+  accountId: string
+): AntigravityAccountState {
+  const target = current.accounts.find((entry) => entry.id === accountId)
+  return {
+    ...current,
+    selectedAccountId: accountId,
+    activeAccountId: accountId,
+    currentAccount: target
+      ? {
+          email: target.email,
+          subject: target.subject,
+          avatarUrl: target.avatarUrl,
+          authMethod: target.authMethod,
+          identityKnown: Boolean(target.email || target.subject)
+        }
+      : null
+  }
+}
+
 export function buildAntigravityProviders(state: AntigravityAccountState | null): {
   providers: CcSwitchProvider[]
   nativeAccount?: CcSwitchNativeAccount

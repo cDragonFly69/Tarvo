@@ -2066,3 +2066,23 @@ macOS 真实 Google 验证只读当前原生凭据并调用生产 userinfo 解�
 最终质量门禁及范围差异见[用户报告](../reports/2026-12-08-quota-ring-popover.md)。源码基于当前 `tavro-main` 工作区增量修改，保留其他未提交改动；组件回执不代表真实账号切换或已安装 App 的端到端验收。本轮没有构建安装包、提交或推送。
 
 最终前台执行 `TAVRO_BACKGROUND_LAUNCH=1 timeout 900 pnpm check:changed --base=HEAD --timeout=1 --maxWorkers=2`，224 个变更路径选出 42 项检查，17 项通过、25 项失败，耗时 63.1 秒。关联单元测试通过；本轮定向格式、oxlint、设计系统检查通过。最终类型检查被模型选择器 `use-antigravity-provider-sources.ts:177` 缺少 `identityKnown` 阻断，其余包括迁移、静态基线、本地化和旧报告问题。额度环栏 focus-read 项是开始时已有读法，本轮只透传等待状态，未更改账号作用域。[门禁原始输出](../reports/assets/2026-12-08-quota-ring-popover/check-changed.log)
+
+<a id="picker-instant-20261215"></a>
+
+## 2026-12-15 R97 模型选择器缓存与预热
+
+对应[模型选择与缓存需求](../requirements.md)。主机按配置指纹持久化，选择器在第一次渲染读取快照并合并并发请求，沿用 BUG-023 账号分类和跨 CLI 路由。[交付报告](../reports/2026-12-15-perf-model-picker-instant-open.md)列出验证范围和复现命令。
+
+对照 e992b8b50，[改前](../reports/assets/2026-12-15-perf-model-picker-instant-open/before.json)与[改后](../reports/assets/2026-12-15-perf-model-picker-instant-open/after.json)各三轮，120 毫秒本机 HTTP 延迟。过期首帧中位数 134.9 毫秒降到 3.4 毫秒，重启后 162.8 毫秒降到 28.7 毫秒。重启首次渲染有模型，仍超出 16 毫秒。
+
+Node 24.22.3、pnpm 12.18.0，设置 `TAVRO_BACKGROUND_LAUNCH=1`。首次运行测试在编译 Rust 运行时时超时，单独执行 `node config/scripts/native-build/build-rust-runtime.mjs` 后复测，29 个测试文件 123 项全部通过。未修改 Rust 源码。以下检查均通过。
+
+```sh
+timeout 60 pnpm test src/main/cc-switch/{cc-switch-{model-catalog,provider,route-worker-client,settings,official-catalog-cache,official-public-catalog,brand-catalogs,native-account,subscription,model-selection-history,session-change},provider-model-snapshots}.test.ts src/renderer/src/hooks/{official-model-catalog-store,provider-model-catalog-store}.test.ts src/renderer/src/components/native-chat/session/options/controls/*.test.ts src/shared/cc-switch/official-model-reasoning-levels.test.ts src/main/native-chat/agent-model-catalog/*.test.ts --maxWorkers=2
+timeout 900 npm run tc:web
+timeout 900 node_modules/.bin/tsc -p config/tsconfig.node.json
+timeout 900 npx oxfmt --check $(git diff --name-only e992b8b50 -- src config/scripts/performance/model-picker)
+timeout 900 npx oxlint $(git diff --name-only e992b8b50 -- src config/scripts/performance/model-picker)
+```
+
+最终 `timeout 900 pnpm check:changed --base=HEAD --maxWorkers=2` 用时 67.1 秒，42 项中通过 26 项，关联单测通过（45.7 秒）。改动代码质量、四个类型项目、格式、oxlint 通过。失败项未报告本次变更文件，涉及 daemon-blocking-call-ratchet、focus-read-ratchet、layout-writer-ratchets、main-blocking-api-ratchet、main-sync-fs-ratchet、main-sync-spawn-ratchet、path-literal-ratchet、recurring-timer-ratchet、render-path-translate-ratchet、main-blocking-helper-ratchet、workspace-record-read-ratchet、localization coverage、localization catalogs、import boundaries、react-compiler-compat-ratchet、localization extraction。

@@ -10,6 +10,10 @@ export const ccSwitchProvidersSchema = lazyZodSchema(() =>
     .array(
       z.strictObject({
         id: z.string(),
+        catalogRevision: z
+          .string()
+          .regex(/^[a-f0-9]{64}$/)
+          .optional(),
         name: z.string(),
         current: z.boolean(),
         authentication: z.enum(['api', 'official']).optional(),

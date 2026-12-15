@@ -13,7 +13,7 @@ import {
   isCcSwitchApp,
   isCcSwitchEffort,
   isCcSwitchRoute,
-  isCcSwitchProviderId,
+  isCcSwitchModelCatalogRequest,
   isCcSwitchModelId
 } from '../../shared/cc-switch/cc-switch-types'
 import { isTrustedUIRenderer } from '../ipc/ui'
@@ -55,7 +55,9 @@ export function registerCcSwitchHandlers(
   accountService: { listAccounts: CcSwitchAccountReaders['readCodexAccounts'] },
   claudeAccounts: { listAccounts: () => ClaudeRateLimitAccountsState }
 ): void {
-  const modelCatalog = createCcSwitchModelCatalog()
+  const modelCatalog = createCcSwitchModelCatalog(
+    join(app.getPath('userData'), 'provider-model-catalogs')
+  )
   const officialCatalog = createCcSwitchOfficialPublicCatalog({
     initialCatalog: (brand) => bundledOfficialModelCatalogs[brand],
     persistence: createOfficialCatalogFileStore(
@@ -145,28 +147,14 @@ export function registerCcSwitchHandlers(
     if (!isCcSwitchApp(app)) {
       throw new Error('Unknown CC Switch client.')
     }
-    return listCcSwitchProvidersOffMain(app)
+    return modelCatalog.withSnapshots(listCcSwitchProvidersOffMain(app))
   })
   ipcMain.handle('ccSwitch:models', (event, input: unknown) => {
     assertMainFrame(event)
-    if (
-      !input ||
-      typeof input !== 'object' ||
-      !('app' in input) ||
-      !isCcSwitchApp(input.app) ||
-      !('providerId' in input) ||
-      !isCcSwitchProviderId(input.providerId) ||
-      !input.providerId.startsWith('ccs-') ||
-      ('refresh' in input && typeof input.refresh !== 'boolean') ||
-      Object.keys(input).some((key) => !['app', 'providerId', 'refresh'].includes(key))
-    ) {
+    if (!isCcSwitchModelCatalogRequest(input)) {
       throw new Error('Invalid model catalog source.')
     }
-    return modelCatalog({
-      app: input.app,
-      providerId: input.providerId,
-      refresh: 'refresh' in input && input.refresh === true
-    })
+    return modelCatalog.models(input)
   })
   ipcMain.handle('ccSwitch:officialModels', (event, input: unknown) => {
     assertMainFrame(event)

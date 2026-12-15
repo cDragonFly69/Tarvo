@@ -1,0 +1,299 @@
+[
+  {
+    "name": "cold",
+    "firstCommit": 212.2,
+    "firstFrame": 212.2,
+    "hasRows": false,
+    "ipc": [192.9],
+    "accounts": [0.04],
+    "list": [47.77],
+    "resolve": [1.84],
+    "http": [148.66],
+    "rust": [35.15],
+    "main": [192.69]
+  },
+  {
+    "name": "warm",
+    "firstCommit": 9.7,
+    "firstFrame": 9.8,
+    "hasRows": true,
+    "ipc": []
+  },
+  {
+    "name": "new-provider",
+    "firstCommit": 133.4,
+    "firstFrame": 133.5,
+    "hasRows": false,
+    "ipc": [126.2],
+    "resolve": [1.36],
+    "http": [122.14],
+    "rust": [0.3],
+    "main": [125.98]
+  },
+  {
+    "name": "switch-back",
+    "firstCommit": 3.6,
+    "firstFrame": 3.7,
+    "hasRows": true,
+    "ipc": []
+  },
+  {
+    "name": "account-one",
+    "firstCommit": 3.2,
+    "firstFrame": 3.3,
+    "hasRows": true,
+    "ipc": []
+  },
+  {
+    "name": "account-two",
+    "firstCommit": 2.6,
+    "firstFrame": 2.6,
+    "hasRows": true,
+    "ipc": []
+  },
+  {
+    "name": "renderer-expired",
+    "firstCommit": 3.7,
+    "firstFrame": 3.7,
+    "hasRows": true,
+    "ipc": []
+  },
+  {
+    "name": "switch-expired",
+    "firstCommit": 6.2,
+    "firstFrame": 6.3,
+    "hasRows": true,
+    "ipc": [126.1],
+    "resolve": [0.6],
+    "http": [123.29],
+    "rust": [0.25],
+    "main": [125.85]
+  },
+  {
+    "name": "expired",
+    "firstCommit": 3.3,
+    "firstFrame": 3.4,
+    "hasRows": true,
+    "ipc": [127.7],
+    "resolve": [1.66],
+    "http": [122.54],
+    "rust": [0.24],
+    "main": [127.37]
+  },
+  {
+    "name": "prewarmed",
+    "firstCommit": 2.8,
+    "firstFrame": 2.8,
+    "hasRows": true,
+    "warmupHttp": [122.18],
+    "warmupIpc": [125.4],
+    "ipc": []
+  },
+  {
+    "name": "restart",
+    "firstCommit": 24.8,
+    "firstFrame": 28.7,
+    "hasRows": true,
+    "ipc": [],
+    "accounts": [0.04],
+    "list": [31.38]
+  },
+  {
+    "name": "cold",
+    "firstCommit": 176.9,
+    "firstFrame": 177,
+    "hasRows": false,
+    "ipc": [162.9],
+    "accounts": [0.05],
+    "list": [73.7],
+    "resolve": [2.64],
+    "http": [139.25],
+    "rust": [12.42],
+    "main": [162.7]
+  },
+  {
+    "name": "warm",
+    "firstCommit": 3.4,
+    "firstFrame": 9.9,
+    "hasRows": true,
+    "ipc": []
+  },
+  {
+    "name": "new-provider",
+    "firstCommit": 128.5,
+    "firstFrame": 130.5,
+    "hasRows": false,
+    "ipc": [125.3],
+    "resolve": [0.98],
+    "http": [123.05],
+    "rust": [0.14],
+    "main": [125.2]
+  },
+  {
+    "name": "switch-back",
+    "firstCommit": 1.6,
+    "firstFrame": 1.6,
+    "hasRows": true,
+    "ipc": []
+  },
+  {
+    "name": "account-one",
+    "firstCommit": 1.3,
+    "firstFrame": 1.4,
+    "hasRows": true,
+    "ipc": []
+  },
+  {
+    "name": "account-two",
+    "firstCommit": 1.8,
+    "firstFrame": 2.5,
+    "hasRows": true,
+    "ipc": []
+  },
+  {
+    "name": "renderer-expired",
+    "firstCommit": 1.6,
+    "firstFrame": 1.6,
+    "hasRows": true,
+    "ipc": []
+  },
+  {
+    "name": "switch-expired",
+    "firstCommit": 1.5,
+    "firstFrame": 1.6,
+    "hasRows": true,
+    "ipc": [132.2],
+    "resolve": [1.15],
+    "http": [123.32],
+    "rust": [0.37],
+    "main": [131.92]
+  },
+  {
+    "name": "expired",
+    "firstCommit": 1.7,
+    "firstFrame": 1.8,
+    "hasRows": true,
+    "ipc": [126.5],
+    "resolve": [2.64],
+    "http": [122.58],
+    "rust": [0.13],
+    "main": [126.37]
+  },
+  {
+    "name": "prewarmed",
+    "firstCommit": 2.9,
+    "firstFrame": 2.9,
+    "hasRows": true,
+    "warmupHttp": [121.95],
+    "warmupIpc": [123.9],
+    "ipc": []
+  },
+  {
+    "name": "restart",
+    "firstCommit": 28.4,
+    "firstFrame": 32.6,
+    "hasRows": true,
+    "ipc": [],
+    "accounts": [0.03],
+    "list": [42.53]
+  },
+  {
+    "name": "cold",
+    "firstCommit": 165.9,
+    "firstFrame": 167.2,
+    "hasRows": false,
+    "ipc": [152.4],
+    "accounts": [0.04],
+    "list": [30.41],
+    "resolve": [1.74],
+    "http": [137.34],
+    "rust": [7.41],
+    "main": [152.26]
+  },
+  {
+    "name": "warm",
+    "firstCommit": 3.1,
+    "firstFrame": 7.5,
+    "hasRows": true,
+    "ipc": []
+  },
+  {
+    "name": "new-provider",
+    "firstCommit": 128.2,
+    "firstFrame": 133.5,
+    "hasRows": false,
+    "ipc": [125.1],
+    "resolve": [1.48],
+    "http": [122.09],
+    "rust": [0.18],
+    "main": [124.87]
+  },
+  {
+    "name": "switch-back",
+    "firstCommit": 1.7,
+    "firstFrame": 1.7,
+    "hasRows": true,
+    "ipc": []
+  },
+  {
+    "name": "account-one",
+    "firstCommit": 1.5,
+    "firstFrame": 1.5,
+    "hasRows": true,
+    "ipc": []
+  },
+  {
+    "name": "account-two",
+    "firstCommit": 1.3,
+    "firstFrame": 1.4,
+    "hasRows": true,
+    "ipc": []
+  },
+  {
+    "name": "renderer-expired",
+    "firstCommit": 4.6,
+    "firstFrame": 4.7,
+    "hasRows": true,
+    "ipc": []
+  },
+  {
+    "name": "switch-expired",
+    "firstCommit": 3.8,
+    "firstFrame": 3.9,
+    "hasRows": true,
+    "ipc": [128.1],
+    "resolve": [3.52],
+    "http": [121.85],
+    "rust": [0.45],
+    "main": [127.85]
+  },
+  {
+    "name": "expired",
+    "firstCommit": 3.5,
+    "firstFrame": 3.6,
+    "hasRows": true,
+    "ipc": [125.9],
+    "resolve": [1.56],
+    "http": [122.17],
+    "rust": [0.28],
+    "main": [125.61]
+  },
+  {
+    "name": "prewarmed",
+    "firstCommit": 7.9,
+    "firstFrame": 8,
+    "hasRows": true,
+    "warmupHttp": [124.75],
+    "warmupIpc": [129.8],
+    "ipc": []
+  },
+  {
+    "name": "restart",
+    "firstCommit": 19.6,
+    "firstFrame": 22.1,
+    "hasRows": true,
+    "ipc": [],
+    "accounts": [0.03],
+    "list": [28.63]
+  }
+]

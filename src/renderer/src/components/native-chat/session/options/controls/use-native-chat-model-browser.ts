@@ -2,11 +2,11 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   launchBrowsedModel,
-  switchCompatibleModelSource,
+  useModelSourceSelection,
   type ModelRouteBuilder
 } from './model-source-selection'
 import { useCcSwitchProviders } from '@/hooks/use-cc-switch-providers'
-import { cachedProviderModels, useOfficialModelCatalog } from '@/hooks/use-cc-switch-model-catalog'
+import { useOfficialModelCatalog } from '@/hooks/use-cc-switch-model-catalog'
 import type {
   CcSwitchApp,
   CcSwitchProvider
@@ -20,7 +20,6 @@ import {
   type NativeChatModelBrand
 } from './native-chat-model-brand'
 import { resolveBrandBrowseTarget } from './native-chat-brand-browse'
-import { resolveModelSourceSwitch } from './cross-client-api-source'
 import { isProviderAccountAuth } from './provider-auth-mode'
 import {
   ANTIGRAVITY_ACCOUNT_PREFIX,
@@ -34,6 +33,12 @@ export function useNativeChatModelBrowser(
   onRelist?: () => void
 ) {
   const [browse, setBrowse] = useState<NativeChatSourceBrowse | null>(null)
+  const { selectCompatible, cancelSelection } = useModelSourceSelection(
+    open,
+    control,
+    currentModel,
+    setBrowse
+  )
   const t = useTranslate()
   const currentClient = control.currentClientApp ?? control.app
   const routeId = control.selection?.route?.providerId
@@ -129,6 +134,7 @@ export function useNativeChatModelBrowser(
     }
   }, [open, reload])
   const browseBrand = (brand: NativeChatModelBrand) => {
+    cancelSelection()
     const primaryApp: CcSwitchApp =
       control.app === 'claude' || control.app === 'codex' ? control.app : 'codex'
     setBrowse(
@@ -160,24 +166,15 @@ export function useNativeChatModelBrowser(
     nativeAntigravityProviders: antigravityCatalog.providers
   }
   const selectSource = async (target: NativeChatSourceBrowse, routeFor: ModelRouteBuilder) => {
-    const sourceSwitch = resolveModelSourceSwitch({
+    cancelSelection()
+    const compatible = selectCompatible(
       target,
-      catalogs: sourceCatalogs,
-      canChange: control.selection?.canChange
-    })
-    if (sourceSwitch) {
-      const cached = sourceSwitch.provider.models.length
-        ? undefined
-        : cachedProviderModels(sourceSwitch.app, sourceSwitch.provider.id)
-      const switched = await switchCompatibleModelSource(
-        control,
-        sourceSwitch.app,
-        cached ? { ...sourceSwitch.provider, models: cached } : sourceSwitch.provider,
-        currentModel,
-        routeFor
-      )
-      setBrowse(switched ? null : sourceSwitch.fallbackBrowse)
-      return switched
+      routeFor,
+      antigravityCatalog.providers,
+      sourceCatalogs
+    )
+    if (compatible) {
+      return compatible
     }
     if (target.app === 'antigravity') {
       if (currentClient === 'antigravity') {

@@ -32,7 +32,7 @@ export function TranslationProviderModel({
   const t = useTranslate()
   const [opened, setOpened] = useState(false)
   const [input, setInput] = useState<string | null>(null)
-  const remote = useCcSwitchModelCatalog(provider.app, opened ? provider.id : undefined)
+  const remote = useCcSwitchModelCatalog(provider.app, opened ? provider : undefined)
   const ids = [
     ...new Set([
       ...provider.models,

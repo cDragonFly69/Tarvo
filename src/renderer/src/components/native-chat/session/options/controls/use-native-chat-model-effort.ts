@@ -26,7 +26,7 @@ import {
 } from './native-chat-model-brand'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
 import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
-import { isProviderAccountAuth } from './provider-auth-mode'
+import { isProviderAccountAuth, isProviderApiAuth } from './provider-auth-mode'
 
 const DEFAULT_TRIGGER_METER_CHOICES = [
   { value: 'low' },
@@ -66,7 +66,12 @@ export function useNativeChatModelEffort(args: {
     editingCurrentSource,
     t
   } = args
-  const catalog = useCcSwitchModelCatalog(app, providerId)
+  const prewarmCurrent = !route && provider?.current && isProviderApiAuth(provider)
+  const catalog = useCcSwitchModelCatalog(
+    app,
+    providerId || prewarmCurrent ? provider : undefined,
+    true
+  )
   const currentBrand = nativeChatModelBrand(currentModel)
   const selectedCatalog = useOfficialModelCatalog(
     app,
@@ -101,7 +106,7 @@ export function useNativeChatModelEffort(args: {
   const message = effortCatalogMessage({
     apiProviderRoute,
     editingCurrentSource,
-    loading: catalog.loading,
+    loading: catalog.loading && !provider?.models.length,
     error: catalog.error,
     currentModel,
     apiCatalogModel,
