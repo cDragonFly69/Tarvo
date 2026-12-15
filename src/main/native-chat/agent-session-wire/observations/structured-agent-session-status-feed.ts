@@ -9,6 +9,7 @@ import { createStructuredAgentSessionStatusReader } from './structured-agent-ses
 import { StructuredAgentSessionStatusSubscriptions } from './structured-agent-session-status-subscriptions'
 import {
   structuredAgentSessionNamingSnapshot,
+  refreshStructuredConversationProjection,
   notifyStructuredStatusObservers,
   notifyStructuredStatusPublication,
   type StatusFeedSession,
@@ -57,6 +58,7 @@ export class StructuredAgentSessionStatusFeed {
     if (this.deps.namingActiveSessionIds || this.deps.listConversations) {
       this.subscriptions.emit(subscriber, structuredAgentSessionNamingSnapshot(this.deps))
     }
+    refreshStructuredConversationProjection(this.deps, this.broadcast)
     // Reproject before registering: existing readers get changes; the new reader gets one snapshot.
     for (const [sessionId] of this.deps.sessions) {
       this.publish(sessionId, undefined, { replay: true })

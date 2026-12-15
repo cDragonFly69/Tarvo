@@ -65,6 +65,8 @@ export type AgentSessionDomainListRequest = {
   op?: 'list' | 'changes'
   limit?: number
   cursor?: string
+  /** Ask `changes` to report rows removed since the previous resident baseline. */
+  withRemoved?: boolean
 }
 
 export type AgentSessionDomainListSuccess = {
@@ -76,6 +78,10 @@ export type AgentSessionDomainListSuccess = {
   hasMore: boolean
   limit: number
   scannedRows: number
+  removedSessionIds?: string[]
+  resyncRequired?: boolean
+  /** Changes cursor computed across the list pages read so far (including the final page). */
+  changesCursor?: string
 }
 
 export type AgentSessionDomainListResponse =

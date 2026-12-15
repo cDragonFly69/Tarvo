@@ -75,6 +75,19 @@ function validateSuccess(parsed: unknown): AgentSessionDomainListSuccess {
   if (parsed.nextCursor !== null && typeof parsed.nextCursor !== 'string') {
     throw new AgentSessionDomainRustUnavailableError('invalid nextCursor in response')
   }
+  if (
+    parsed.removedSessionIds !== undefined &&
+    (!Array.isArray(parsed.removedSessionIds) ||
+      !parsed.removedSessionIds.every((id) => typeof id === 'string'))
+  ) {
+    throw new AgentSessionDomainRustUnavailableError('invalid removedSessionIds in response')
+  }
+  if (parsed.resyncRequired !== undefined && typeof parsed.resyncRequired !== 'boolean') {
+    throw new AgentSessionDomainRustUnavailableError('invalid resyncRequired in response')
+  }
+  if (parsed.changesCursor !== undefined && typeof parsed.changesCursor !== 'string') {
+    throw new AgentSessionDomainRustUnavailableError('invalid changesCursor in response')
+  }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust protocol emits rows validated by the binary and shape-checked header.
   return parsed as unknown as AgentSessionDomainListSuccess
 }

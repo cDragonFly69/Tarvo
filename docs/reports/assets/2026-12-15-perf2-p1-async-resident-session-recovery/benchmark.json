@@ -1,0 +1,205 @@
+{
+  "generatedAt": "2026-12-15T06:17:41.157Z",
+  "node": "v26.12.1",
+  "platform": "darwin-arm64",
+  "loadavg": [
+    50.751953125,
+    67.2216796875,
+    66.83740234375
+  ],
+  "binary": {
+    "path": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf2-p1-async-session-recovery/native/tavro-rust/.build/darwin-arm64/tavro-rust",
+    "sha256": "5b58342bf6c5337a3d894843437ef77fbe4187c6b8b0f17485abd64f01055fb9"
+  },
+  "fixture": {
+    "sessions": 2000
+  },
+  "note": "会话读取链路耗时与进程创建对照；不代表整包启动或渲染提速。",
+  "benchmarks": {
+    "baseline-sync-page": {
+      "arm": "baseline-sync-page",
+      "reps": 12,
+      "ms": {
+        "median": 45.555916000000025,
+        "p95": 49.742458,
+        "min": 43.898833999999965,
+        "mean": 46.64643049999999
+      },
+      "samplesMs": [
+        49.742,
+        48.253,
+        44.238,
+        48.016,
+        48.209,
+        45.556,
+        48.831,
+        48.53,
+        44.091,
+        45.263,
+        45.128,
+        43.899
+      ],
+      "resultCount": 2000,
+      "spawnsTotal": 48,
+      "spawnsExtra": 0,
+      "spawnsPerRefresh": 4
+    },
+    "resident-full": {
+      "arm": "resident-full",
+      "reps": 10,
+      "ms": {
+        "median": 33.153666999999984,
+        "p95": 47.44229200000001,
+        "min": 31.234708999999953,
+        "mean": 35.354758299999986
+      },
+      "samplesMs": [
+        47.442,
+        41.735,
+        32.401,
+        34.535,
+        34.519,
+        33.758,
+        33.154,
+        31.235,
+        32.168,
+        32.6
+      ],
+      "resultCount": 2000,
+      "spawnsTotal": 10,
+      "spawnsExtra": 0,
+      "spawnsPerRefresh": 1
+    },
+    "resident-incremental": {
+      "arm": "resident-incremental",
+      "reps": 15,
+      "ms": {
+        "median": 10.272917000000007,
+        "p95": 14.498625000000004,
+        "min": 9.545082999999977,
+        "mean": 10.71820553333333
+      },
+      "samplesMs": [
+        10.259,
+        10.783,
+        10.273,
+        9.592,
+        9.545,
+        10.421,
+        14.114,
+        9.937,
+        9.64,
+        9.565,
+        10.492,
+        9.883,
+        14.499,
+        10.312,
+        11.459
+      ],
+      "resultCount": 2000,
+      "spawnsTotal": 1,
+      "spawnsExtra": 0,
+      "stats": {
+        "fullSyncs": 1,
+        "incrementalRefreshes": 15,
+        "changeRequests": 19,
+        "rowCount": 2000,
+        "cursor": "chg:114002:45"
+      },
+      "rowsAfter": 2000
+    },
+    "resident-incremental-noop": {
+      "arm": "resident-incremental-noop",
+      "reps": 20,
+      "ms": {
+        "median": 10.313375000000008,
+        "p95": 17.398500000000013,
+        "min": 9.362957999999992,
+        "mean": 11.932056199999996
+      },
+      "samplesMs": [
+        10.06,
+        10.193,
+        17.552,
+        16.917,
+        16.501,
+        10.063,
+        12.001,
+        10.493,
+        13.838,
+        17.399,
+        13.074,
+        9.726,
+        9.363,
+        9.633,
+        9.728,
+        9.797,
+        11.685,
+        10.538,
+        9.766,
+        10.313
+      ],
+      "resultCount": 2000,
+      "spawnsTotal": 1,
+      "spawnsExtra": 0,
+      "stats": {
+        "fullSyncs": 1,
+        "incrementalRefreshes": 20,
+        "changeRequests": 24,
+        "rowCount": 2000,
+        "cursor": "chg:20990:2000"
+      },
+      "rowsAfter": 2000
+    },
+    "resident-multi-reconnect": {
+      "arm": "resident-multi-reconnect",
+      "reps": 10,
+      "ms": {
+        "median": 84.57354099999998,
+        "p95": 91.292667,
+        "min": 79.00920799999994,
+        "mean": 85.69354149999998
+      },
+      "samplesMs": [
+        86.942,
+        91.293,
+        87.169,
+        84.281,
+        86.518,
+        79.009,
+        81.946,
+        84.275,
+        84.574,
+        90.929
+      ],
+      "resultCount": 2000,
+      "spawnsTotal": 1,
+      "spawnsExtra": 0,
+      "stats": {
+        "fullSyncs": 1,
+        "incrementalRefreshes": 80,
+        "changeRequests": 84,
+        "rowCount": 2000,
+        "cursor": "chg:200009:10"
+      },
+      "concurrentReconnects": 8
+    }
+  },
+  "spawnCountVerification": {
+    "baselineFullRefreshSpawns": 4,
+    "baselineRows": 2000,
+    "residentInitialSpawns": 1,
+    "residentExtraIncrementalSpawns": 0,
+    "residentRows": 2000,
+    "residentStats": {
+      "fullSyncs": 1,
+      "incrementalRefreshes": 1,
+      "changeRequests": 5,
+      "rowCount": 2000,
+      "cursor": "chg:9000000:1"
+    },
+    "logCommands": [
+      "agent-session-list --database /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-perf2-p1-session-bench-V9BneT/spawn-resident.db"
+    ]
+  }
+}

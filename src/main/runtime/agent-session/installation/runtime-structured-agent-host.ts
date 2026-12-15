@@ -29,7 +29,7 @@ import { usageLimitAccountSources } from './usage-limit-account-usage'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { journalDomainDatabasePath } from '../../../native-chat/agent-session-journal/database/journal-host-database'
-import { queryAllAgentSessionDomainList } from '../../../rust-runtime/rust-agent-session-domain-client'
+import { AgentSessionDomainResidentProjection } from '../../../rust-runtime/agent-session-domain-resident-projection'
 import type { AgentSessionDomainListRow } from '../records/agent-session-domain-list-projection'
 import { ProjectContextService } from '../../../project-context/project-context-service'
 import { ProjectContextStore } from '../../../project-context/project-context-store'
@@ -46,19 +46,57 @@ import { botOfHomeWorkspace } from '../../../../shared/bots/bot-homes'
 
 export abstract class RuntimeStructuredAgentHost extends TavroRuntimeWithStartTuiIdleVisibleReadProbe {
   private projectContextService: ProjectContextService | undefined
+  private conversationProjection:
+    | { databasePath: string; projection: AgentSessionDomainResidentProjection }
+    | undefined
 
-  protected conversationProjectionRows(): readonly AgentSessionDomainListRow[] | null {
+  private conversationProjectionForProfile(): AgentSessionDomainResidentProjection | null {
     const databasePath = journalDomainDatabasePath(getProfileUserDataPath())
     if (!existsSync(databasePath)) {
+      this.releaseConversationProjection()
       return null
     }
-    return queryAllAgentSessionDomainList({ databasePath, limit: 500 })
+    if (this.conversationProjection?.databasePath !== databasePath) {
+      this.releaseConversationProjection()
+      this.conversationProjection = {
+        databasePath,
+        projection: new AgentSessionDomainResidentProjection({ databasePath, limit: 500 })
+      }
+    }
+    return this.conversationProjection.projection
+  }
+
+  private releaseConversationProjection(): void {
+    const current = this.conversationProjection
+    this.conversationProjection = undefined
+    if (current) {
+      void current.projection.dispose().catch((error: unknown) => {
+        console.warn('[tavro-rust] disposing session projection failed', error)
+      })
+    }
+  }
+
+  protected conversationProjectionRows(): readonly AgentSessionDomainListRow[] | null {
+    return this.conversationProjectionForProfile()?.rows() ?? null
+  }
+
+  protected refreshConversationProjection(): Promise<readonly AgentSessionDomainListRow[] | null> {
+    const projection = this.conversationProjectionForProfile()
+    return projection ? projection.refresh() : Promise.resolve(null)
+  }
+
+  protected disposeConversationProjection(): Promise<void> {
+    const current = this.conversationProjection
+    this.conversationProjection = undefined
+    return current ? current.projection.dispose() : Promise.resolve()
   }
 
   protected structuredAgentSessionDependencies() {
     return {
       ...this.structuredAgentCatalogDependencies(),
       listConversationProjection: () => this.conversationProjectionRows(),
+      refreshConversationProjection: () => this.refreshConversationProjection(),
+      disposeConversationProjection: () => this.disposeConversationProjection(),
       projectContext: this.projectContext(),
       readCodexCachedQuotaSnapshot: (codexHome: string) => {
         const rateLimits = this.accounts.usageRateLimits()
