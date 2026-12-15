@@ -3,7 +3,8 @@ import {
   InfoIcon,
   Loader2Icon,
   OctagonXIcon,
-  TriangleAlertIcon
+  TriangleAlertIcon,
+  XIcon
 } from 'lucide-react'
 import { useRef, type SyntheticEvent } from 'react'
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
@@ -18,8 +19,11 @@ import { useToasterModalLayer } from './toaster-modal-layer'
 
 // Why: a short outcome reads best with its action beside it; the toaster's default wraps actions below.
 export const INLINE_ACTION_CLASS_NAMES = {
+  toast: '!items-center',
+  closeButton: '!top-1/2 !-translate-y-1/2',
+  icon: '!mt-0',
   content: '!basis-0',
-  actionButton: '!m-0 !self-center'
+  actionButton: '!m-0'
 }
 
 // Why: a two-way choice ends at the right edge, the way the Windows terminal weight notice keeps Okay
@@ -47,7 +51,8 @@ function blockModalToastInteraction(event: SyntheticEvent): void {
 }
 
 const TOASTER_OFFSET = {
-  bottom: `calc(${NOTIFICATION_CARD_STACK_BOTTOM} + env(safe-area-inset-bottom, 0px) + var(${NOTIFICATION_CARD_STACK_HEIGHT_VAR}, 0px))`,
+  // The empty stack's 40px baseline needs clearance above the 45px bar (48px on touch).
+  bottom: `calc(${NOTIFICATION_CARD_STACK_BOTTOM} + env(safe-area-inset-bottom, 0px) + var(${NOTIFICATION_CARD_STACK_HEIGHT_VAR}, 0.75rem))`,
   // Why 1rem: the cards' right edge, so a toast above them lines up instead of jutting left.
   right: '1rem'
 }
@@ -56,8 +61,7 @@ const TOASTER_STYLE: React.CSSProperties & Record<`--${string}`, string> = {
   '--normal-bg': 'var(--notice-surface)',
   '--normal-text': 'var(--popover-foreground)',
   '--normal-border': 'var(--notice-border)',
-  '--border-radius': 'var(--radius)',
-  '--width': 'min(26rem, calc(100vw - 2rem))'
+  '--width': 'min(22.5rem, calc(100vw - 2rem))'
 }
 
 const Toaster = ({ ...props }: ToasterProps) => {
@@ -103,10 +107,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
         mobileOffset={TOASTER_OFFSET}
         className="toaster group"
         icons={{
-          success: <CircleCheckIcon className="size-4" />,
-          info: <InfoIcon className="size-4" />,
-          warning: <TriangleAlertIcon className="size-4" />,
-          error: <OctagonXIcon className="size-4" />,
+          close: <XIcon className="size-4" />,
+          success: <CircleCheckIcon className="size-4 text-status-success" />,
+          info: <InfoIcon className="size-4 text-callout-note" />,
+          warning: <TriangleAlertIcon className="size-4 text-status-warning-text" />,
+          error: <OctagonXIcon className="size-4 text-destructive" />,
           loading: <Loader2Icon className="size-4 animate-spin" />
         }}
         style={TOASTER_STYLE}
