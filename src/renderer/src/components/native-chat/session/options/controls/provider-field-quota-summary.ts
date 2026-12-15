@@ -15,6 +15,7 @@ import {
   isRateLimitRefreshFailedWithoutQuota
 } from './provider-source-account-quota'
 import { resolveAntigravityQuotaFamily } from './provider-source-quota-views'
+import { isProviderApiAuth } from './provider-auth-mode'
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 
 const FIVE_HOUR_MINUTES = 300
@@ -154,8 +155,7 @@ export function buildProviderFieldQuotaSummary(args: {
   const { provider, nativeAccount, reading, currentModel, now = Date.now(), t = translate } = args
 
   const isApiRoute =
-    (provider !== undefined && !provider.subscription && provider.authentication === 'api') ||
-    (provider === undefined && nativeAccount?.kind === 'api-key')
+    provider !== undefined ? isProviderApiAuth(provider) : nativeAccount?.kind === 'api-key'
   if (isApiRoute) {
     return {
       tone: 'neutral',

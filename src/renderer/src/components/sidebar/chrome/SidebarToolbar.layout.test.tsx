@@ -7,9 +7,12 @@ import { useAppStore } from '@/store'
 import {
   DEFAULT_LEFT_SIDEBAR_WIDTH,
   LEGACY_DEFAULT_LEFT_SIDEBAR_WIDTH,
+  MIN_LEFT_SIDEBAR_WIDTH,
   getDefaultPersistedState
 } from '../../../../../shared/tavro-profiles/constants'
 import { normalizeLoadedUiState } from '../../../../../main/persistence/loading-store/profile-loading/normalize-loaded-ui-state'
+import { sanitizePersistedSidebarWidth } from '../../../store/slices/ui/ui-slice-hydration-sanitizers'
+import { clampSidebarResizeWidth, getNextSidebarResizeWidth } from '@/hooks/useSidebarResize'
 import SidebarToolbar from './SidebarToolbar'
 
 vi.mock('./SidebarAccountSwitcher', () => ({
@@ -29,55 +32,53 @@ afterEach(() => {
 function renderToolbar() {
   return render(
     <TooltipProvider>
-      <SidebarToolbar workspaceBoardOpen={false} onWorkspaceBoardToggle={() => {}} />
+      <SidebarToolbar />
     </TooltipProvider>
   )
 }
 
 describe('SidebarToolbar layout & sidebar width defaults', () => {
-  it('renders a single-row footer with account switcher, update center, and workspace board', () => {
+  it('renders a minimal single-row footer: account switcher and no update icon when idle', () => {
     const { container } = renderToolbar()
 
     const switcher = screen.getByTestId('account-switcher')
     const row = switcher.parentElement as HTMLElement
+    expect(row.getAttribute('data-sidebar-toolbar-row')).not.toBeNull()
     expect(row.className).toContain('flex items-center gap-1 px-2 py-1.5')
 
-    const updateButton = row.querySelector<HTMLElement>('[data-app-rail-update-center]')
-    expect(updateButton).not.toBeNull()
-    expect(updateButton?.getAttribute('data-update-state')).toBe('idle')
-    expect(updateButton?.parentElement?.className).toContain('flex shrink-0 items-center gap-0.5')
-
-    const boardButton = screen.getByRole('button', { name: 'Workspace board' })
-    expect(row.contains(boardButton)).toBe(true)
-    expect(updateButton?.parentElement?.contains(boardButton)).toBe(true)
-
-    // Old two-row footer slots and their settings/scroll controls are gone.
-    expect(container.querySelector('[data-sidebar-toolbar-left]')).toBeNull()
-    expect(container.querySelector('[data-sidebar-toolbar-right]')).toBeNull()
+    // No update exists: the fine icon is not rendered at all and occupies no space.
+    expect(container.querySelector('[data-sidebar-update-icon]')).toBeNull()
+    // Redundant footer buttons are removed (moved into Settings quick entries / topbar).
+    expect(screen.queryByRole('button', { name: 'Workspace board' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Tools & pages' })).toBeNull()
-    expect(screen.queryByRole('button', { name: /Reveal current/ })).toBeNull()
+    expect(container.querySelector('[data-sidebar-update-banner]')).toBeNull()
   })
 
-  it('reflects available, downloading, and ready-to-restart update states on the right button', () => {
+  it('shows only the fine update icon on demand with available, downloading, and restart states', () => {
     const { container } = renderToolbar()
-    const getUpdateBtn = () => container.querySelector<HTMLElement>('[data-app-rail-update-center]')
+    const getUpdateBtn = () => container.querySelector<HTMLElement>('[data-sidebar-update-icon]')
 
+    expect(getUpdateBtn()).toBeNull()
     act(() => {
       useAppStore.setState({
         updateStatus: { state: 'available', version: '2.1.0', changelog: null }
       })
     })
     expect(getUpdateBtn()?.getAttribute('data-update-state')).toBe('available')
-    expect(getUpdateBtn()?.getAttribute('data-update-count')).toBe('1')
+    expect(getUpdateBtn()?.querySelector('[data-sidebar-update-dot]')).not.toBeNull()
+    // Pure icon button: no circular ring/fill background.
+    expect(getUpdateBtn()?.className).not.toContain('rounded-full')
+    expect(getUpdateBtn()?.className).not.toContain('bg-primary')
+    expect(getUpdateBtn()?.className).not.toContain('border')
 
     act(() => {
       useAppStore.setState({
-        updateStatus: { state: 'downloading', version: '2.1.0', percent: 42 }
+        updateStatus: { state: 'downloading', version: '2.1.0', percent: 64 }
       })
     })
     expect(getUpdateBtn()?.getAttribute('data-update-state')).toBe('downloading')
-    expect(getUpdateBtn()?.textContent).toContain('42%')
+    expect(getUpdateBtn()?.textContent).toContain('64%')
+    expect(getUpdateBtn()?.querySelector('.animate-spin')).not.toBeNull()
 
     act(() => {
       useAppStore.setState({
@@ -85,11 +86,50 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
       })
     })
     expect(getUpdateBtn()?.getAttribute('data-update-state')).toBe('ready')
+    expect(getUpdateBtn()?.querySelector('.lucide-rotate-cw')).not.toBeNull()
   })
 
-  it('defaults sidebarWidth to 256 and smoothly migrates legacy 280 without overriding custom widths', () => {
+  it('keeps the fine update icon quiet while the update details card is open', async () => {
+    const { container } = renderToolbar()
+    act(() => {
+      useAppStore.setState({
+        updateStatus: { state: 'downloading', version: '2.1.0', percent: 64 },
+        checkAgentCliUpdatesOnOpen: vi.fn().mockResolvedValue(undefined),
+        forceCheckAgentCliUpdates: vi.fn().mockResolvedValue(undefined)
+      })
+    })
+    const button = container.querySelector<HTMLButtonElement>('[data-sidebar-update-icon]')
+    expect(button).not.toBeNull()
+    expect(container.querySelector('[data-sidebar-update-percent]')?.textContent).toBe('64%')
+    act(() => {
+      button?.click()
+    })
+    const quiet = container.querySelector<HTMLElement>('[data-sidebar-update-icon]')
+    expect(quiet?.getAttribute('data-update-state')).toBe('quiet')
+    expect(quiet?.querySelector('.animate-spin')).toBeNull()
+    expect(quiet?.querySelector('[data-sidebar-update-percent]')).toBeNull()
+    expect(quiet?.textContent).not.toContain('64%')
+    expect(container.querySelector('[data-sidebar-update-percent]')).toBeNull()
+  })
+
+  it('defaults sidebarWidth to 256 with a hard 256px minimum while preserving custom widths', () => {
     expect(DEFAULT_LEFT_SIDEBAR_WIDTH).toBe(256)
+    expect(MIN_LEFT_SIDEBAR_WIDTH).toBe(256)
     expect(useAppStore.getState().sidebarWidth).toBe(256)
+
+    // Dragging far left clamps at the hard minimum instead of revealing clipped header/footer controls.
+    expect(clampSidebarResizeWidth(180, MIN_LEFT_SIDEBAR_WIDTH, 500)).toBe(256)
+    expect(
+      getNextSidebarResizeWidth({
+        clientX: 120,
+        startX: 300,
+        startWidth: 320,
+        deltaSign: 1,
+        minWidth: MIN_LEFT_SIDEBAR_WIDTH,
+        maxWidth: 500
+      })
+    ).toBe(256)
+    expect(sanitizePersistedSidebarWidth(180, 256, 500)).toBe(256)
 
     const defaults = getDefaultPersistedState('/tmp/tavro-home')
     expect(defaults.ui.sidebarWidth).toBe(256)

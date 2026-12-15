@@ -11,6 +11,7 @@ import type {
 import { NativeChatBrandIcon } from './NativeChatModelIcon'
 import { clientModelBrand } from './native-chat-model-brand'
 import { detectCcsProviderBrand } from './provider-source-categories'
+import { isProviderAccountAuth } from './provider-auth-mode'
 import { getCcSwitchSourceStatusKey, PROVIDER_STATUS_STYLES } from './t3-provider-status'
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
 import {
@@ -110,7 +111,7 @@ export function NativeChatModelSourceList(props: {
     if (brand !== 'other') {
       return <NativeChatBrandIcon brand={brand} size={20} />
     }
-    if ((provider.subscription || provider.authentication === 'official') && props.app) {
+    if (isProviderAccountAuth(provider) && props.app) {
       return <NativeChatBrandIcon brand={clientModelBrand(props.app)} size={20} />
     }
     return <Layers className="size-4 text-muted-foreground" />

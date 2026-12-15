@@ -22,6 +22,7 @@ import {
   type ProviderSourceClientGroup
 } from './provider-source-categories'
 import { resolveProviderSourceRateLimits } from './provider-source-account-quota'
+import { isProviderAccountAuth } from './provider-auth-mode'
 import {
   resolveAntigravityQuotaFamily,
   type AntigravityQuotaFamily
@@ -99,7 +100,7 @@ export function NativeChatModelSources(props: {
   }, [])
 
   const shouldShowNative = (providers: readonly CcSwitchProvider[]): boolean =>
-    !providers.some((entry) => entry.subscription || entry.authentication === 'official')
+    !providers.some((entry) => isProviderAccountAuth(entry))
 
   const antigravityGroup: ProviderSourceClientGroup = {
     app: 'antigravity',

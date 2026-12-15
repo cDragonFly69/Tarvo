@@ -241,6 +241,7 @@ export function ProviderQuotaRing({
   isFetching = false,
   size = 36,
   strokeScale = 1,
+  showSecondary = true,
   className
 }: {
   provider: ProviderRateLimits['provider']
@@ -252,11 +253,13 @@ export function ProviderQuotaRing({
   size?: number
   /** Multiplier for ring stroke thickness (default 1); >1 makes compact rings bolder. */
   strokeScale?: number
+  /** Draw both outer and inner rings; false keeps only the primary quota ring. */
+  showSecondary?: boolean
   className?: string
 }): React.JSX.Element {
   const viewBox = 120
   const center = viewBox / 2
-  const hasInner = !isFailed && innerUsedPercent !== null
+  const hasInner = showSecondary && !isFailed && innerUsedPercent !== null
   const scale = strokeScale ?? 1
   const outerStroke = 9.6 * scale
   const innerStroke = 8.4 * scale

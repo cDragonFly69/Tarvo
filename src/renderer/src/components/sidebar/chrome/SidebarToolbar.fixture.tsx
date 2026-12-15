@@ -4,49 +4,22 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { worktreeWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import SidebarToolbar from './SidebarToolbar'
 
-const HINT_SEEN_KEY = 'tavro.workspaceBoardMovedHintSeen.v1'
-const ELIGIBLE_STORE = {
-  persistedUIReady: true,
-  featureInteractions: { 'workspace-board': { firstInteractedAt: 1, interactionCount: 1 } },
-  workspaceBoardUsedBeforeLaunch: true
-}
-
-function SidebarFooter({
-  width,
-  inset = 24
-}: {
-  width: number
-  inset?: number
-}): React.JSX.Element {
-  // Mirrors the sidebar shell: clipped column with the toolbar pinned to the bottom.
+function SidebarFooter({ width }: { width: number }): React.JSX.Element {
   return (
     <TooltipProvider>
-      <div className="flex h-[120px] items-end" style={{ paddingLeft: inset }}>
+      <div className="flex h-[120px] items-end" style={{ paddingLeft: 24 }}>
         <div
           data-sidebar-content-shell=""
           className="relative flex h-full flex-col overflow-hidden bg-worktree-sidebar"
           style={{ width }}
         >
           <div className="relative mt-auto shrink-0">
-            <SidebarToolbar workspaceBoardOpen={false} onWorkspaceBoardToggle={() => {}} />
+            <SidebarToolbar />
           </div>
         </div>
         <div className="h-full flex-1 bg-background" />
       </div>
     </TooltipProvider>
-  )
-}
-
-function clearHintSeen(): void {
-  window.localStorage.removeItem(HINT_SEEN_KEY)
-}
-
-function WorkspaceToolbar(): React.JSX.Element {
-  const [open, setOpen] = React.useState(false)
-  return (
-    <div className="bg-worktree-sidebar">
-      <SidebarToolbar workspaceBoardOpen={open} onWorkspaceBoardToggle={() => setOpen(!open)} />
-    </div>
   )
 }
 
@@ -58,35 +31,14 @@ export const workspaceIcons = defineFixture({
     activeWorkspaceKey: worktreeWorkspaceKey('fixture-workspace'),
     activeWorkspaceExecutionHostId: 'local'
   },
-  setup: () => window.localStorage.setItem(HINT_SEEN_KEY, 'true'),
-  render: () => <WorkspaceToolbar />
+  render: () => (
+    <div className="bg-worktree-sidebar">
+      <SidebarToolbar />
+    </div>
+  )
 })
 
-export const workspaceIconsOpen = defineFixture({
-  ...workspaceIcons,
-  interact: (frame) => {
-    frame.querySelector<HTMLButtonElement>('[data-workspace-board-trigger]')?.click()
-  }
-})
-
-export const movedHint = defineFixture({
+export const footerDefault = defineFixture({
   width: 520,
-  store: ELIGIBLE_STORE,
-  setup: clearHintSeen,
-  render: () => <SidebarFooter width={280} />
-})
-
-export const movedHintNarrow = defineFixture({
-  width: 520,
-  store: ELIGIBLE_STORE,
-  setup: clearHintSeen,
-  render: () => <SidebarFooter width={220} />
-})
-
-/** A window narrower than the bubble: it wraps and never crosses the sidebar's left edge. */
-export const movedHintNarrowWindow = defineFixture({
-  width: 240,
-  store: ELIGIBLE_STORE,
-  setup: clearHintSeen,
-  render: () => <SidebarFooter width={220} inset={20} />
+  render: () => <SidebarFooter width={256} />
 })

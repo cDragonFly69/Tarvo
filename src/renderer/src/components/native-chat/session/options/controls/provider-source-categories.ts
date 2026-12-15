@@ -8,6 +8,7 @@ import {
   type NativeChatModelBrand
 } from './native-chat-model-brand'
 import type { ModelRouteClientApp } from './use-antigravity-provider-sources'
+import { isProviderAccountAuth } from './provider-auth-mode'
 
 export type ProviderSourceClientGroup = {
   app: ModelRouteClientApp
@@ -38,7 +39,7 @@ const CORE_CLIENT_BRANDS: ReadonlySet<NativeChatModelBrand> = new Set([
 ])
 
 export function isOfficialOrSubscriptionProvider(provider: CcSwitchProvider): boolean {
-  return Boolean(provider.subscription || provider.authentication === 'official')
+  return isProviderAccountAuth(provider)
 }
 
 export function sortProvidersAccountsFirst(

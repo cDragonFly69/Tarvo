@@ -120,7 +120,7 @@ export function getDefaultPersistedState(homedir: string): PersistedState {
 
 export const DEFAULT_LEFT_SIDEBAR_WIDTH = 256
 export const LEGACY_DEFAULT_LEFT_SIDEBAR_WIDTH = 280
-export const MIN_LEFT_SIDEBAR_WIDTH = 220
+export const MIN_LEFT_SIDEBAR_WIDTH = 256
 export const MAX_LEFT_SIDEBAR_WIDTH = 500
 
 /** Creates fresh UI defaults with completed migration markers so new profiles are not treated as legacy installations. */

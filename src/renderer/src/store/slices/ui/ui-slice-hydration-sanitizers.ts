@@ -17,10 +17,10 @@ import {
 import { isTopLevelView } from '../../../../../shared/ui-chrome/top-level-view'
 import { resolveVisibleWorkspaceHostIds } from '../../../../../shared/workspace-view/workspace-host-visibility'
 import { persistedUIValuesEqual } from '../../../../../shared/collections/persisted-ui-equality'
-import '../../../../../shared/tavro-profiles/constants'
+import { MIN_LEFT_SIDEBAR_WIDTH } from '../../../../../shared/tavro-profiles/constants'
 import type { UISlice } from './ui-slice-contract'
 
-const MIN_SIDEBAR_WIDTH = 220
+const MIN_SIDEBAR_WIDTH = MIN_LEFT_SIDEBAR_WIDTH
 
 export function preserveStringArrayIdentity<T extends string>(
   current: readonly T[] | null,

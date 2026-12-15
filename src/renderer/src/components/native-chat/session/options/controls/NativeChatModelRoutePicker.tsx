@@ -32,6 +32,7 @@ import { NativeChatModelRouteSidebar } from './NativeChatModelRouteSidebar'
 import { NativeChatModelRouteStatus } from './NativeChatModelRouteStatus'
 import { NativeChatModelCatalogState } from './NativeChatModelCatalogState'
 import { providerSuppliesOwnModels, resolveModelChoices } from './native-chat-model-choices'
+import { isProviderAccountAuth, isProviderApiAuth } from './provider-auth-mode'
 
 export function NativeChatModelRoutePicker(props: {
   app?: ModelRouteClientApp
@@ -100,7 +101,8 @@ export function NativeChatModelRoutePicker(props: {
     catalogBrand === 'openai' &&
     providerId === props.currentProvider &&
     (!providerId ||
-      (provider?.authentication === 'official' &&
+      (provider !== undefined &&
+        isProviderAccountAuth(provider) &&
         !provider.models.length &&
         !antigravityGatewayAccountId(provider.id)))
   const accountChoices = codexAccount ? props.choices.filter((choice) => !choice.unlisted) : []
@@ -109,9 +111,10 @@ export function NativeChatModelRoutePicker(props: {
     provider && antigravityGatewayAccountId(provider.id) !== undefined
   )
   const usesAntigravityCatalog =
-    (app === 'antigravity' && provider?.authentication !== 'api') || isAntigravitySubscription
+    (app === 'antigravity' && !isProviderApiAuth(provider)) || isAntigravitySubscription
   const providerApi =
-    provider?.authentication === 'api' &&
+    provider !== undefined &&
+    isProviderApiAuth(provider) &&
     (app === 'antigravity' || !provider.models.length) &&
     provider.id.startsWith('ccs-')
   const providerCatalog = useCcSwitchModelCatalog(

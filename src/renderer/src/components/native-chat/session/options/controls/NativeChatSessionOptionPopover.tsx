@@ -39,7 +39,7 @@ import {
   setNativeChatSessionOption
 } from './native-chat-session-option-set'
 import { useNativeChatModelEffort } from './use-native-chat-model-effort'
-
+import { isProviderAccountAuth, resolveSessionProviderDisplay } from './provider-auth-mode'
 export function NativeChatSessionOptionPopover(
   props: NativeChatSessionOptionPopoverProps
 ): React.JSX.Element {
@@ -63,15 +63,15 @@ export function NativeChatSessionOptionPopover(
   const canBrowseSources = ccSwitch.available || isDirectClient
   const editingCurrentSource =
     browsingCurrent && (!sourceBrowse || sourceBrowse.providerId === route?.providerId)
-  const activeProviderId =
-    route?.providerId ??
-    (currentClientApp === 'antigravity' ? antigravityCatalog.activeProviderId : undefined)
-  const effectiveProviderId =
-    currentClientApp === 'antigravity' ? activeProviderId : (activeProviderId ?? eff?.providerId)
-  const provider =
-    ccSwitch.providers.find((e) => e.id === effectiveProviderId) ??
-    antigravityCatalog.providers.find((e) => e.id === effectiveProviderId)
-  const apiProviderRoute = Boolean(route && provider?.authentication === 'api')
+  const { activeProviderId, provider, apiProviderRoute } = resolveSessionProviderDisplay({
+    routeProviderId: route?.providerId,
+    effectiveProviderId: eff?.providerId,
+    antigravityActiveProviderId: antigravityCatalog.activeProviderId,
+    currentClientApp,
+    providers: ccSwitch.providers,
+    antigravityProviders: antigravityCatalog.providers,
+    nativeAccountKind: ccSwitch.selection?.nativeAccount?.kind
+  })
   const modelEffort = useNativeChatModelEffort({
     app: ccSwitch.available ? ccSwitch.app : undefined,
     agent: props.agent ?? currentClientApp,
@@ -162,10 +162,9 @@ export function NativeChatSessionOptionPopover(
   const routeFor = (v: string, s: CcSwitchProvider, app: CcSwitchApp, nextEffort?: string) => {
     const applied =
       browsingCurrent && effort?.valueSource === 'applied' ? effort.kind.currentValue : undefined
-    const official =
-      s.authentication === 'official'
-        ? (s.models.find((e) => e.id === v) ?? browser.catalog.models.find((e) => e.id === v))
-        : undefined
+    const official = isProviderAccountAuth(s)
+      ? (s.models.find((e) => e.id === v) ?? browser.catalog.models.find((e) => e.id === v))
+      : undefined
     return nativeChatModelRoute(v, s, app, model, options, nextEffort ?? applied, official)
   }
   const onOpenChange = (next: boolean): void => {

@@ -97,6 +97,25 @@
   - 会话当前有效模型与提供商的归属判定必须保持单一事实源（Rust `tavro-usage::resolve_session_effective_route`），禁止仅在 Popover 打开时靠渲染层拼装。
   - 运行中（`canChange === false`）的 Bot 子会话同样必须返回 `effectiveRoute`，避免任务执行期间底部状态栏回退为占位文案。
 
+### BUG-023：提供商账号登录态被误显示为 API（侧边栏/模型选择器/鉴权标签）
+
+- **状态**：已修复
+- **分类**：供应商鉴权模式判定 / 账号登录态展示 / 缓存与默认路由回退
+- **现象**：使用 Codex、Claude 或 Antigravity 账号登录（含 `account:*` 订阅账号、`antigravity-account:*` 网关账号或官方登录）时，模型选择器底部的 Provider 字段或侧边栏额度区域仍可能显示「API 直连 / API 密钥配置」，或把会话默认路由显示为 API 供应商。
+- **根因**：
+  1. 渲染层多处仅用 `provider.authentication === 'api'` / `'official'` 或 `provider.subscription` 判定鉴权模式，未把 `account:*`、`antigravity-account:*` 账号 ID 作为账号登录的权威标识；账号登录提供商携带过期/不完整的 API 元数据时会被误判为 API。
+  2. `NativeChatSessionOptionPopover` 在会话无显式 route 时直接采信 Rust/缓存回退的 `effectiveRoute.providerId`；当原生账号目录尚未加载、该回退指向一个 CC Switch API 默认提供商时，界面会按 API 提供商显示而非当前登录账号。
+  3. `resolveStoredAuthMode` 把 `OPENAI_API_KEY: ""` 等空字段视为存在 API Key，使带 ChatGPT OAuth tokens 的 Codex auth.json 被归为 `authKind: 'api-key'`，进而以「API 密钥」模式展示。
+- **修复方案**：
+  - 新增 `provider-auth-mode.ts` 统一 `isProviderAccountAuth` / `isProviderApiAuth`（订阅标记、official 鉴权、`account:*` 与 `antigravity-account:*` ID 均视为账号登录，账号提供商即使残留 API 元数据也不再判为 API），并在 `provider-field-quota-summary`、`provider-source-account-quota`、`provider-source-categories`、`NativeChatModelSources`、`NativeChatModelSourceList`、`NativeChatModelRoutePicker`、`NativeChatSessionOptionPopover`、`use-native-chat-model-effort`、`native-chat-route-model-choices`、`use-native-chat-model-browser` 与 `CcSwitchAccountsSection` 统一复用。
+  - `selectSessionDisplayProviderId` 在原生账号登录态且回退提供商为 API 时，优先匹配当前账号提供商，避免把账号会话显示成 API 默认源；无账号提供商时不再借用 API 提供商元数据。
+  - `resolveStoredAuthMode` 改为仅在 API Key / token 字段为非空字符串时判定为对应模式，空字符串继续按 ChatGPT 登录处理。
+- **回归测试**：`src/renderer/src/components/native-chat/session/options/controls/provider-auth-mode.test.ts`、`provider-field-quota-summary.test.ts`、`src/main/codex-accounts/credentials/codex-account-identity-auth-mode.test.ts`
+- **重构注意事项**：
+  - 任何新增的供应商鉴权标签/图标/额度显示必须通过 `provider-auth-mode.ts` 的共享判定读取，禁止再散落 `authentication === 'api'` 之类的临时判断。
+  - 账号登录提供商的身份必须优先读取路由 ID 前缀与订阅/official 标记；凭证字段判空必须使用非空字符串校验，避免 `""` / 空白值被误判为 API Key。
+
+
 ---
 
 ## 三、Bot 调度与通知延迟（Bots & Notification Latency）

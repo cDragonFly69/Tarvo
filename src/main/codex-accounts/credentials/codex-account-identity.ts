@@ -19,7 +19,11 @@ const PROVIDERS_WITHOUT_OPENAI_AUTH = new Set([
 ])
 const API_KEY_AUTH_MODES = new Set(['apikey', 'bedrockApiKey', 'bedrockAccessKeys'])
 
-function resolveStoredAuthMode(parsed: unknown): string | null {
+function nonEmptyField(value: unknown): boolean {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
+export function resolveStoredAuthMode(parsed: unknown): string | null {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return null
   }
@@ -27,16 +31,17 @@ function resolveStoredAuthMode(parsed: unknown): string | null {
   if (auth.auth_mode != null) {
     return typeof auth.auth_mode === 'string' ? auth.auth_mode : null
   }
-  if (auth.personal_access_token != null) {
+  // Empty credential fields (e.g. OPENAI_API_KEY: "") must not turn a token login into API-key mode.
+  if (nonEmptyField(auth.personal_access_token)) {
     return 'personalAccessToken'
   }
-  if (auth.bedrock_api_key != null) {
+  if (nonEmptyField(auth.bedrock_api_key)) {
     return 'bedrockApiKey'
   }
-  if (auth.bedrock_access_keys != null) {
+  if (nonEmptyField(auth.bedrock_access_keys)) {
     return 'bedrockAccessKeys'
   }
-  if (auth.OPENAI_API_KEY != null) {
+  if (nonEmptyField(auth.OPENAI_API_KEY)) {
     return 'apikey'
   }
   return 'chatgpt'

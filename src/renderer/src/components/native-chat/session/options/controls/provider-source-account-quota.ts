@@ -11,6 +11,7 @@ import type {
 import { subscriptionAccountId } from '../../../../../../../shared/cc-switch/cc-switch-subscriptions'
 import type { CcSwitchProvider } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import type { GlobalSettings } from '../../../../../../../shared/settings/global-settings-types'
+import { isProviderAccountAuth } from './provider-auth-mode'
 import {
   antigravityAccountIdFromProviderId,
   type ModelRouteClientApp
@@ -195,8 +196,8 @@ export function resolveProviderSourceRateLimits(args: {
   if (!rateLimits) {
     return null
   }
-  // API-key providers do not carry subscription quota windows.
-  if (provider && !provider.subscription) {
+  // API-key providers do not carry subscription quota windows; account logins do.
+  if (provider && !isProviderAccountAuth(provider)) {
     return null
   }
   if (app === 'dsh') {

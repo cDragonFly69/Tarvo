@@ -193,6 +193,62 @@ describe('provider-field-quota-summary', () => {
     })
   })
 
+  it('never shows the API badge for an account-login provider with stale API metadata', () => {
+    const summary = buildProviderFieldQuotaSummary({
+      app: 'codex',
+      provider: {
+        id: 'account:system',
+        name: 'me@example.com',
+        current: true,
+        authentication: 'api',
+        models: []
+      },
+      reading: {
+        provider: 'codex',
+        status: 'ok',
+        session: { usedPercent: 32, windowMinutes: 300, resetsAt: null, resetDescription: null },
+        weekly: { usedPercent: 18, windowMinutes: 10080, resetsAt: null, resetDescription: null },
+        updatedAt: 1,
+        error: null
+      },
+      t: zhT
+    })
+    expect(summary?.headerBadge).toBe('剩 68%')
+    expect(summary?.leftLabel).toBe('5h 68%')
+    expect(summary?.headerBadge).not.toContain('API')
+
+    const gatewaySummary = buildProviderFieldQuotaSummary({
+      app: 'antigravity',
+      provider: {
+        id: 'antigravity-account:acct-1',
+        label: 'me@example.com',
+        name: 'me@example.com',
+        current: true,
+        authentication: 'api',
+        models: []
+      } as never,
+      reading: {
+        provider: 'antigravity',
+        status: 'ok',
+        session: null,
+        weekly: null,
+        updatedAt: 1,
+        error: null,
+        buckets: [
+          {
+            name: 'Gemini Models · 5h',
+            usedPercent: 25,
+            windowMinutes: 300,
+            resetsAt: null,
+            resetDescription: null
+          }
+        ]
+      },
+      t: zhT
+    })
+    expect(gatewaySummary?.headerBadge).not.toContain('API')
+  })
+
   it('reports direct API key routes without subscription window bars', () => {
     const summary = buildProviderFieldQuotaSummary({
       app: 'codex',

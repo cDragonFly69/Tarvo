@@ -20,6 +20,7 @@ import {
   type NativeChatModelBrand
 } from './native-chat-model-brand'
 import { resolveBrandBrowseTarget } from './native-chat-brand-browse'
+import { isProviderAccountAuth } from './provider-auth-mode'
 import {
   ANTIGRAVITY_ACCOUNT_PREFIX,
   useAntigravityProviderSources
@@ -37,7 +38,7 @@ export function useNativeChatModelBrowser(
   const routeId = control.selection?.route?.providerId
   const codexAccount =
     currentClient === 'codex' &&
-    (!routeId || control.providers.some((e) => e.id === routeId && e.authentication === 'official'))
+    (!routeId || control.providers.some((e) => e.id === routeId && isProviderAccountAuth(e)))
   const relist = useEffectEvent(() => onRelist?.())
   useEffect(() => {
     if (open && codexAccount) {
@@ -51,7 +52,7 @@ export function useNativeChatModelBrowser(
   const needsCodexCatalog = control.app !== 'codex' && alternateApp !== 'codex'
   const codexCatalog = useCcSwitchProviders(needsCodexCatalog && open ? 'codex' : undefined)
   const needsAntigravityCcSwitchCatalog = control.app !== 'antigravity'
-  const antigravityCcSwitchCatalog = useCcSwitchProviders(
+  const agyCcCatalog = useCcSwitchProviders(
     needsAntigravityCcSwitchCatalog && open ? 'antigravity' : undefined
   )
   const needsAntigravityAccounts =
@@ -59,30 +60,24 @@ export function useNativeChatModelBrowser(
     currentClient === 'antigravity' ||
     Boolean(routeId?.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX))
   const antigravityCatalog = useAntigravityProviderSources(needsAntigravityAccounts, open)
-  const antigravityCcsProviders =
-    control.app === 'antigravity' ? control.providers : antigravityCcSwitchCatalog.providers
+  const agyCcsProviders = control.app === 'antigravity' ? control.providers : agyCcCatalog.providers
   const mergedAntigravityProviders = useMemo(
-    () => [...antigravityCatalog.providers, ...antigravityCcsProviders],
-    [antigravityCatalog.providers, antigravityCcsProviders]
+    () => [...antigravityCatalog.providers, ...agyCcsProviders],
+    [antigravityCatalog.providers, agyCcsProviders]
   )
   const mergedAntigravityCatalog = useMemo(
     () => ({
       ...antigravityCatalog,
       providers: mergedAntigravityProviders,
-      error: antigravityCatalog.error ?? antigravityCcSwitchCatalog.error,
+      error: antigravityCatalog.error ?? agyCcCatalog.error,
       refresh: (forceModels = true) => {
         antigravityCatalog.refresh(forceModels)
         if (needsAntigravityCcSwitchCatalog) {
-          antigravityCcSwitchCatalog.refresh()
+          agyCcCatalog.refresh()
         }
       }
     }),
-    [
-      antigravityCatalog,
-      antigravityCcSwitchCatalog,
-      mergedAntigravityProviders,
-      needsAntigravityCcSwitchCatalog
-    ]
+    [antigravityCatalog, agyCcCatalog, mergedAntigravityProviders, needsAntigravityCcSwitchCatalog]
   )
   const activeProviders = needsCodexCatalog ? codexCatalog.providers : control.providers
   const availableBrands = useMemo(
@@ -110,7 +105,7 @@ export function useNativeChatModelBrowser(
   const selectedProviderId = browse?.providerId ?? control.selection?.route?.providerId
   const routedAntigravity =
     selectedClient === 'antigravity' &&
-    antigravityCcsProviders.some((entry) => entry.id === selectedProviderId)
+    agyCcsProviders.some((entry) => entry.id === selectedProviderId)
   const catalogApp: CcSwitchApp | undefined =
     selectedClient === 'dsh' || (selectedClient === 'antigravity' && !routedAntigravity)
       ? undefined

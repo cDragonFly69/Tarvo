@@ -348,7 +348,7 @@ function capped(
                 )}
               </SidebarProjectsListSlot>
             </SidebarContentViewport>
-            <SidebarToolbar workspaceBoardOpen={false} onWorkspaceBoardToggle={() => {}} />
+            <SidebarToolbar />
           </div>
           <div className="h-6 shrink-0 border-t border-border" />
         </div>

@@ -104,9 +104,14 @@ export function PortsStatusSegment(): React.JSX.Element {
               ) : (
                 <Plug className="size-3 text-muted-foreground" />
               )}
-              <span className="text-[13px] font-medium tabular-nums text-muted-foreground">
-                {workspacePortCount}
-              </span>
+              {workspacePortCount > 0 ? (
+                <span
+                  data-ports-count=""
+                  className="text-[13px] font-medium tabular-nums text-muted-foreground"
+                >
+                  {workspacePortCount}
+                </span>
+              ) : null}
             </button>
           </PopoverTrigger>
         </TooltipTrigger>

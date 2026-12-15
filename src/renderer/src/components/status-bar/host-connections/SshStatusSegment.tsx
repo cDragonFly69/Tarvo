@@ -210,7 +210,11 @@ export function SshStatusSegment(): React.JSX.Element | null {
           )}
         >
           <Server className="size-3" />
-          <span className="text-[13px] tabular-nums">{connectedHostCount}</span>
+          {connectedHostCount > 0 ? (
+            <span data-ssh-count="" className="text-[13px] tabular-nums">
+              {connectedHostCount}
+            </span>
+          ) : null}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

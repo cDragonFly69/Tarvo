@@ -3,12 +3,22 @@ import { Button } from '@/components/ui/button'
 import { useCcSwitchProviders } from '@/hooks/use-cc-switch-providers'
 import { useTranslate } from '@/i18n/use-translate'
 import type { CcSwitchApp } from '../../../../../shared/cc-switch/cc-switch-types'
+import {
+  antigravityGatewayAccountId,
+  subscriptionAccountId
+} from '../../../../../shared/cc-switch/cc-switch-subscriptions'
+import { isProviderAccountAuth } from '../../native-chat/session/options/controls/provider-auth-mode'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 
 export function CcSwitchAccountsSection({ app }: { app: CcSwitchApp }): React.JSX.Element {
   const t = useTranslate()
   const { providers, error, loading, refresh } = useCcSwitchProviders(app)
-  const sources = providers.filter((provider) => !provider.subscription)
+  const sources = providers.filter(
+    (provider) =>
+      !provider.subscription &&
+      subscriptionAccountId(provider.id) === undefined &&
+      antigravityGatewayAccountId(provider.id) === undefined
+  )
   return (
     <SettingsGroup
       title={t('ccSwitchAccounts.title', 'CC Switch')}
@@ -42,7 +52,7 @@ export function CcSwitchAccountsSection({ app }: { app: CcSwitchApp }): React.JS
             <div className="break-words text-sm">{provider.name}</div>
             <p className="text-xs text-muted-foreground">
               {provider.unavailableReason ??
-                (provider.authentication === 'official'
+                (isProviderAccountAuth(provider)
                   ? t('ccSwitchAccounts.official', 'Official login · uses the selected CLI account')
                   : t('ccSwitchAccounts.api', 'API configuration · {{count}} model entries', {
                       count: provider.models.length

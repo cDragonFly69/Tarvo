@@ -1,6 +1,7 @@
 import { getAgentSessionOptionLaunchCatalog } from '../../../../../../../shared/agent-session/options/agent-session-option-catalog'
 import { effortLevelRank } from '../../../../../../../shared/agent-session/options/view/effort-level-order'
 import { routedReasoningChoices } from './native-chat-model-settings'
+import { isProviderApiAuth } from './provider-auth-mode'
 import type {
   SessionOptionSelectChoice,
   SessionOptionDescriptor
@@ -23,7 +24,7 @@ export function nativeChatModelRoute(
 ) {
   const configuredModel = provider.models.find((entry) => entry.id === model)
   const sourceModel =
-    provider.authentication === 'api' && !configuredModel?.reasoningConfigured
+    isProviderApiAuth(provider) && !configuredModel?.reasoningConfigured
       ? undefined
       : (officialModel ?? configuredModel)
   const allowedEfforts = isCcSwitchEffort(effort)
@@ -32,7 +33,7 @@ export function nativeChatModelRoute(
         sourceModel,
         descriptor,
         options.find((option) => option.id === 'effort'),
-        provider.authentication !== 'api'
+        !isProviderApiAuth(provider)
       )
     : []
   let resolvedEffort: string | undefined
