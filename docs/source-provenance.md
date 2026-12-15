@@ -2170,3 +2170,7 @@ Code 自动释放审计读取本机固定 code-server 4.146.0／VS Code 1.146.0 
 ### 2026-12-14 T3 Code 模型与供应商选择器
 
 参考 [pingdotgg/t3code 的 chat 组件](https://github.com/pingdotgg/t3code/tree/6d4264cdb8f3f19e0e4ca8f1b53cfffc1d3fb53e/apps/web/src/components/chat) 中 ModelListRow、ComposerControl、ComposerModelEffort 的字号、字重与字距。布局与滑动器沿用 Tavro。保持原 [MIT 许可](../resources/licenses/t3-code/LICENSE)，Copyright 2026 T3 Tools Inc. 见[组件验证](reports/2026-12-14-t3-picker.md)。
+
+### 2026-12-15 T3 Code 排版令牌与图标默认描边补充
+
+继续沿用 `pingdotgg/t3code@6d4264cdb8f3f19e0e4ca8f1b53cfffc1d3fb53e`（MIT，Copyright 2026 T3 Tools Inc.，许可证保留在 [LICENSE](../resources/licenses/t3-code/LICENSE)）。核对 `apps/web/src/index.css` 后，把其 `--text-4xs`（8px / 行高 1）与 `--text-5xs`（7px / 行高 1）字号阶梯、`:where(svg.lucide[stroke-width="2"]) { stroke-width: 1.75; }` 默认图标描边规则移植至 [main.css](../src/renderer/src/assets/main.css)，并在 [class-names.ts](../src/renderer/src/lib/class-names.ts) 注册新字号。核对中同时确认既有全局 sans/mono 字体栈、`letter-spacing: normal` 与 `antialiased` 已与上游一致。Claude.app 默认窗口 1200×800 仅从本机安装包只读观察，未复制其任何源码。交付记录见[报告](reports/2026-12-15-window-size-and-t3code-typography.md)。

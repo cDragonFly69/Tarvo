@@ -101,13 +101,15 @@ export function createMainWindow(
   }
   const savedMaximized = nativeSettings?.getUI().windowMaximized ?? false
   const savedFullScreen = nativeSettings?.getUI().windowFullScreen ?? false
-  // Fill the primary work area on first launch; later launches honor saved bounds.
+  // Match Claude.app's 1200×800 default, clamped to the primary work area; saved bounds still win.
   const defaultBounds = (() => {
+    const width = 1200
+    const height = 800
     try {
-      const { width, height } = screen.getPrimaryDisplay().workAreaSize
-      return { width, height }
+      const workArea = screen.getPrimaryDisplay().workAreaSize
+      return { width: Math.min(width, workArea.width), height: Math.min(height, workArea.height) }
     } catch {
-      return { width: 1200, height: 800 }
+      return { width, height }
     }
   })()
 
