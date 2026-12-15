@@ -73,8 +73,8 @@ export function NativeChatQueuedMessageList({
       setExpanded(true)
     }
   }
-  const fitFolded =
-    useNativeChatDockFitToken(regionRef, 'queue') && !userOpen && !editing && !listFocused
+  const foldForRoom = useNativeChatDockFitToken(regionRef, 'queue') && !userOpen && !editing
+  const fitFolded = foldForRoom && !listFocused
   const listShown = expanded && !fitFolded
   const newest = cards.at(-1)
   // Mail first in line is what the shortcut sends, so no card advertises it then.
@@ -124,6 +124,23 @@ export function NativeChatQueuedMessageList({
     if (!event.currentTarget.contains(event.relatedTarget)) {
       setRowFocused(false)
     }
+  }
+  const changePreview = (messageId: string, open: boolean, event: Event): void => {
+    if (open) {
+      setPreviewId(messageId)
+      return
+    }
+    // The default return target disappears when the dock folds. Respect focus moved elsewhere.
+    if (
+      foldForRoom &&
+      previewId === messageId &&
+      document.activeElement === document.body &&
+      foldRef.current
+    ) {
+      event.preventDefault()
+      foldRef.current.focus({ preventScroll: true })
+    }
+    setPreviewId((id) => (id === messageId ? null : id))
   }
   const toggle = (): void => {
     if (fitFolded) {
@@ -215,13 +232,9 @@ export function NativeChatQueuedMessageList({
                         key={card.messageId}
                         card={card}
                         ordinal={index + 1}
-                        onPreviewOpenChange={(open) => {
-                          if (open) {
-                            setPreviewId(card.messageId)
-                          } else {
-                            setPreviewId((id) => (id === card.messageId ? null : id))
-                          }
-                        }}
+                        onPreviewOpenChange={(open, event) =>
+                          changePreview(card.messageId, open, event)
+                        }
                         drag={drag}
                         chatWorktreeId={chatWorktreeId}
                         agentName={agentName}

@@ -287,12 +287,30 @@ it('keeps the full-message anchor visible while its portal owns the queue, then 
   act(() => dialog.blur())
   expect(fold.getAttribute('aria-expanded')).toBe('true')
   expect(root.querySelector('[data-list-focus]')).not.toBeNull()
+  await act(async () => root.removeAttribute('data-native-chat-dock-fit'))
   fireEvent.keyDown(document, { key: 'Escape' })
   await waitFor(() => expect(document.activeElement).toBe(trigger))
   fireEvent.click(trigger)
   await screen.findByRole('dialog')
+  await act(async () => root.setAttribute('data-native-chat-dock-fit', 'queue'))
   update(controller([card(1)]))
   await waitFor(() => expect(fold.getAttribute('aria-expanded')).toBe('false'))
+})
+
+it('returns focus to the visible queue header when a short dock folds after preview dismissal', async () => {
+  renderQueue(
+    controller([card(1, { hold: 'paused', pausedReason: QUEUED_MESSAGE_PAUSED_SEND_FAILED })])
+  )
+  const root = document.querySelector('[data-native-chat-root]')!
+  const fold = screen.getByRole('button', { name: /1 queued/i })
+  const trigger = screen.getByRole('button', { name: 'Show full message' })
+  act(() => trigger.focus())
+  fireEvent.click(trigger)
+  await screen.findByRole('dialog')
+  await act(async () => root.setAttribute('data-native-chat-dock-fit', 'queue composer'))
+  fireEvent.keyDown(document, { key: 'Escape' })
+  await waitFor(() => expect(document.activeElement).toBe(fold))
+  expect(fold.getAttribute('aria-expanded')).toBe('false')
 })
 
 it('keeps a list folded for room folded while only its header has focus, and says so', async () => {
