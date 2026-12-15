@@ -1,0 +1,1317 @@
+{
+  "generatedAt": "2026-12-15T06:40:39.111Z",
+  "platform": "darwin-arm64",
+  "nodeVersion": "v26.12.1",
+  "cpuModel": "Apple M4 Max",
+  "loadavgStart": [
+    44.68115234375,
+    53.46533203125,
+    59.82666015625
+  ],
+  "loadavgEnd": [
+    43.66552734375,
+    53.10888671875,
+    59.66357421875
+  ],
+  "runtime": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/native/tavro-rust/.build/darwin-arm64/tavro-rust",
+  "runtimeSha256": "9e595f5ac33cd5d5772cd69b9a0ed109f3b632499a67e75d65c5ca84f0c63a24",
+  "rounds": {
+    "cold": 8,
+    "warm": 8,
+    "warmup": 2
+  },
+  "historyMode": "short",
+  "fixture": {
+    "treeFileCount": 5000,
+    "sessionId": "ses-perf2-p1",
+    "shortQueries": [
+      "TODO",
+      "error",
+      "import",
+      "return",
+      "const"
+    ]
+  },
+  "definitions": {
+    "cold": "fresh call with no reused resident Rust channel; no warmup precedes cold samples",
+    "warm": "call after explicit untimed warmup with resident channel reuse when the path supports it",
+    "spawnMs": "call start to Rust child spawn event (one-shot path) or request dispatch into the resident channel (resident path)",
+    "firstBatchMs": "call start to first response data or resolved response batch",
+    "totalMs": "call start to completed operation"
+  },
+  "limitations": "Node process imports and host kernel page cache are already warm; child peak RSS and full Electron UI are excluded.",
+  "scenarios": [
+    {
+      "scenario": "list-files-5000",
+      "cold": {
+        "summary": {
+          "samples": 8,
+          "spawnMs": {
+            "median": 0.534,
+            "p95": 3.064
+          },
+          "firstBatchMs": {
+            "median": 13.85,
+            "p95": 51.799
+          },
+          "totalMs": {
+            "median": 15.28,
+            "p95": 54.063
+          },
+          "spawnSharePct": 4.083,
+          "spawnedProcesses": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "samples": [
+          {
+            "round": 0,
+            "stage": "cold",
+            "operation": "list-files-5000",
+            "spawnMs": 3.064,
+            "firstBatchMs": 51.799,
+            "totalMs": 54.063,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          },
+          {
+            "round": 1,
+            "stage": "cold",
+            "operation": "list-files-5000",
+            "spawnMs": 0.576,
+            "firstBatchMs": 12.29,
+            "totalMs": 13.833,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          },
+          {
+            "round": 2,
+            "stage": "cold",
+            "operation": "list-files-5000",
+            "spawnMs": 0.542,
+            "firstBatchMs": 13.799,
+            "totalMs": 15.283,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          },
+          {
+            "round": 3,
+            "stage": "cold",
+            "operation": "list-files-5000",
+            "spawnMs": 0.625,
+            "firstBatchMs": 12.627,
+            "totalMs": 14.015,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          },
+          {
+            "round": 4,
+            "stage": "cold",
+            "operation": "list-files-5000",
+            "spawnMs": 0.516,
+            "firstBatchMs": 13.562,
+            "totalMs": 14.965,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          },
+          {
+            "round": 5,
+            "stage": "cold",
+            "operation": "list-files-5000",
+            "spawnMs": 0.527,
+            "firstBatchMs": 22.28,
+            "totalMs": 23.678,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          },
+          {
+            "round": 6,
+            "stage": "cold",
+            "operation": "list-files-5000",
+            "spawnMs": 0.499,
+            "firstBatchMs": 13.919,
+            "totalMs": 15.34,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          },
+          {
+            "round": 7,
+            "stage": "cold",
+            "operation": "list-files-5000",
+            "spawnMs": 0.448,
+            "firstBatchMs": 13.901,
+            "totalMs": 15.277,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          }
+        ]
+      },
+      "warm": {
+        "summary": {
+          "samples": 8,
+          "spawnMs": {
+            "median": 0.433,
+            "p95": 0.602
+          },
+          "firstBatchMs": {
+            "median": 13.59,
+            "p95": 14.363
+          },
+          "totalMs": {
+            "median": 14.976,
+            "p95": 15.715
+          },
+          "spawnSharePct": 2.987,
+          "spawnedProcesses": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "samples": [
+          {
+            "round": 0,
+            "stage": "warm",
+            "operation": "list-files-5000",
+            "spawnMs": 0.527,
+            "firstBatchMs": 13.449,
+            "totalMs": 14.911,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          },
+          {
+            "round": 1,
+            "stage": "warm",
+            "operation": "list-files-5000",
+            "spawnMs": 0.394,
+            "firstBatchMs": 13.731,
+            "totalMs": 15.042,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          },
+          {
+            "round": 2,
+            "stage": "warm",
+            "operation": "list-files-5000",
+            "spawnMs": 0.411,
+            "firstBatchMs": 13.973,
+            "totalMs": 15.383,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          },
+          {
+            "round": 3,
+            "stage": "warm",
+            "operation": "list-files-5000",
+            "spawnMs": 0.455,
+            "firstBatchMs": 13.405,
+            "totalMs": 14.824,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          },
+          {
+            "round": 4,
+            "stage": "warm",
+            "operation": "list-files-5000",
+            "spawnMs": 0.46,
+            "firstBatchMs": 13.351,
+            "totalMs": 14.809,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          },
+          {
+            "round": 5,
+            "stage": "warm",
+            "operation": "list-files-5000",
+            "spawnMs": 0.397,
+            "firstBatchMs": 14.003,
+            "totalMs": 15.634,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          },
+          {
+            "round": 6,
+            "stage": "warm",
+            "operation": "list-files-5000",
+            "spawnMs": 0.602,
+            "firstBatchMs": 14.363,
+            "totalMs": 15.715,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          },
+          {
+            "round": 7,
+            "stage": "warm",
+            "operation": "list-files-5000",
+            "spawnMs": 0.358,
+            "firstBatchMs": 12.998,
+            "totalMs": 14.351,
+            "spawnedProcesses": 1,
+            "outputHash": "7ab4c9f22c083e24efa19541854c3f384f1fb8b211f58ba1d11641090a27b5a6"
+          }
+        ]
+      },
+      "operationSummary": {
+        "list-files-5000": {
+          "cold": {
+            "samples": 8,
+            "spawnMs": {
+              "median": 0.534,
+              "p95": 3.064
+            },
+            "firstBatchMs": {
+              "median": 13.85,
+              "p95": 51.799
+            },
+            "totalMs": {
+              "median": 15.28,
+              "p95": 54.063
+            },
+            "spawnSharePct": 4.083,
+            "spawnedProcesses": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "warm": {
+            "samples": 8,
+            "spawnMs": {
+              "median": 0.433,
+              "p95": 0.602
+            },
+            "firstBatchMs": {
+              "median": 13.59,
+              "p95": 14.363
+            },
+            "totalMs": {
+              "median": 14.976,
+              "p95": 15.715
+            },
+            "spawnSharePct": 2.987,
+            "spawnedProcesses": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      },
+      "outputHashConsistentAcrossStages": true
+    },
+    {
+      "scenario": "text-search-short",
+      "cold": {
+        "summary": {
+          "samples": 8,
+          "spawnMs": {
+            "median": 0.76,
+            "p95": 1.03
+          },
+          "firstBatchMs": {
+            "median": 52.292,
+            "p95": 54.648
+          },
+          "totalMs": {
+            "median": 54.191,
+            "p95": 59.226
+          },
+          "spawnSharePct": 1.443,
+          "spawnedProcesses": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "samples": [
+          {
+            "round": 0,
+            "stage": "cold",
+            "operation": "TODO",
+            "spawnMs": 1.03,
+            "firstBatchMs": 52.89,
+            "totalMs": 59.226,
+            "spawnedProcesses": 1,
+            "outputHash": "50ae60c8ca50fb2e77b360ae1687b701ba45e10cf31d2a5d93503201e08ede75"
+          },
+          {
+            "round": 1,
+            "stage": "cold",
+            "operation": "error",
+            "spawnMs": 0.795,
+            "firstBatchMs": 54.648,
+            "totalMs": 55.212,
+            "spawnedProcesses": 1,
+            "outputHash": "15c79d676733f0884827a54384e5bbf23160f998ed809506a67313a18f20130d"
+          },
+          {
+            "round": 2,
+            "stage": "cold",
+            "operation": "import",
+            "spawnMs": 0.744,
+            "firstBatchMs": 52.762,
+            "totalMs": 54.573,
+            "spawnedProcesses": 1,
+            "outputHash": "22e8bdc2aa23a967c89b600f4dfc04c42fe24669c111950a5283611e1ccd0aa4"
+          },
+          {
+            "round": 3,
+            "stage": "cold",
+            "operation": "return",
+            "spawnMs": 0.729,
+            "firstBatchMs": 51.625,
+            "totalMs": 53.168,
+            "spawnedProcesses": 1,
+            "outputHash": "b3d380832a8797e608ed0fb8b2046d26f50c5ebc4d1d9365104824980d879ba0"
+          },
+          {
+            "round": 4,
+            "stage": "cold",
+            "operation": "const",
+            "spawnMs": 0.802,
+            "firstBatchMs": 51.733,
+            "totalMs": 53.81,
+            "spawnedProcesses": 1,
+            "outputHash": "e4831203d73457a2fd98881a84791feed8bcaf2973e3a6a7cad3be0de8d565b2"
+          },
+          {
+            "round": 5,
+            "stage": "cold",
+            "operation": "TODO",
+            "spawnMs": 0.69,
+            "firstBatchMs": 48.117,
+            "totalMs": 49.342,
+            "spawnedProcesses": 1,
+            "outputHash": "50ae60c8ca50fb2e77b360ae1687b701ba45e10cf31d2a5d93503201e08ede75"
+          },
+          {
+            "round": 6,
+            "stage": "cold",
+            "operation": "error",
+            "spawnMs": 0.777,
+            "firstBatchMs": 51.928,
+            "totalMs": 52.498,
+            "spawnedProcesses": 1,
+            "outputHash": "15c79d676733f0884827a54384e5bbf23160f998ed809506a67313a18f20130d"
+          },
+          {
+            "round": 7,
+            "stage": "cold",
+            "operation": "import",
+            "spawnMs": 0.672,
+            "firstBatchMs": 52.656,
+            "totalMs": 54.572,
+            "spawnedProcesses": 1,
+            "outputHash": "22e8bdc2aa23a967c89b600f4dfc04c42fe24669c111950a5283611e1ccd0aa4"
+          }
+        ]
+      },
+      "warm": {
+        "summary": {
+          "samples": 8,
+          "spawnMs": {
+            "median": 0.805,
+            "p95": 1.977
+          },
+          "firstBatchMs": {
+            "median": 52.535,
+            "p95": 74.796
+          },
+          "totalMs": {
+            "median": 53.913,
+            "p95": 75.924
+          },
+          "spawnSharePct": 1.65,
+          "spawnedProcesses": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "samples": [
+          {
+            "round": 0,
+            "stage": "warm",
+            "operation": "TODO",
+            "spawnMs": 0.823,
+            "firstBatchMs": 49.699,
+            "totalMs": 50.825,
+            "spawnedProcesses": 1,
+            "outputHash": "50ae60c8ca50fb2e77b360ae1687b701ba45e10cf31d2a5d93503201e08ede75"
+          },
+          {
+            "round": 1,
+            "stage": "warm",
+            "operation": "error",
+            "spawnMs": 0.808,
+            "firstBatchMs": 53.22,
+            "totalMs": 53.755,
+            "spawnedProcesses": 1,
+            "outputHash": "15c79d676733f0884827a54384e5bbf23160f998ed809506a67313a18f20130d"
+          },
+          {
+            "round": 2,
+            "stage": "warm",
+            "operation": "import",
+            "spawnMs": 0.791,
+            "firstBatchMs": 52.601,
+            "totalMs": 54.336,
+            "spawnedProcesses": 1,
+            "outputHash": "22e8bdc2aa23a967c89b600f4dfc04c42fe24669c111950a5283611e1ccd0aa4"
+          },
+          {
+            "round": 3,
+            "stage": "warm",
+            "operation": "return",
+            "spawnMs": 0.824,
+            "firstBatchMs": 52.468,
+            "totalMs": 54.07,
+            "spawnedProcesses": 1,
+            "outputHash": "b3d380832a8797e608ed0fb8b2046d26f50c5ebc4d1d9365104824980d879ba0"
+          },
+          {
+            "round": 4,
+            "stage": "warm",
+            "operation": "const",
+            "spawnMs": 0.715,
+            "firstBatchMs": 51.71,
+            "totalMs": 53.668,
+            "spawnedProcesses": 1,
+            "outputHash": "e4831203d73457a2fd98881a84791feed8bcaf2973e3a6a7cad3be0de8d565b2"
+          },
+          {
+            "round": 5,
+            "stage": "warm",
+            "operation": "TODO",
+            "spawnMs": 0.715,
+            "firstBatchMs": 50.564,
+            "totalMs": 51.737,
+            "spawnedProcesses": 1,
+            "outputHash": "50ae60c8ca50fb2e77b360ae1687b701ba45e10cf31d2a5d93503201e08ede75"
+          },
+          {
+            "round": 6,
+            "stage": "warm",
+            "operation": "error",
+            "spawnMs": 0.802,
+            "firstBatchMs": 74.796,
+            "totalMs": 75.924,
+            "spawnedProcesses": 1,
+            "outputHash": "15c79d676733f0884827a54384e5bbf23160f998ed809506a67313a18f20130d"
+          },
+          {
+            "round": 7,
+            "stage": "warm",
+            "operation": "import",
+            "spawnMs": 1.977,
+            "firstBatchMs": 55.722,
+            "totalMs": 57.527,
+            "spawnedProcesses": 1,
+            "outputHash": "22e8bdc2aa23a967c89b600f4dfc04c42fe24669c111950a5283611e1ccd0aa4"
+          }
+        ]
+      },
+      "operationSummary": {
+        "TODO": {
+          "cold": {
+            "samples": 2,
+            "spawnMs": {
+              "median": 0.86,
+              "p95": 1.03
+            },
+            "firstBatchMs": {
+              "median": 50.504,
+              "p95": 52.89
+            },
+            "totalMs": {
+              "median": 54.284,
+              "p95": 59.226
+            },
+            "spawnSharePct": 1.584,
+            "spawnedProcesses": [
+              1,
+              1
+            ]
+          },
+          "warm": {
+            "samples": 2,
+            "spawnMs": {
+              "median": 0.769,
+              "p95": 0.823
+            },
+            "firstBatchMs": {
+              "median": 50.132,
+              "p95": 50.564
+            },
+            "totalMs": {
+              "median": 51.281,
+              "p95": 51.737
+            },
+            "spawnSharePct": 1.5,
+            "spawnedProcesses": [
+              1,
+              1
+            ]
+          }
+        },
+        "error": {
+          "cold": {
+            "samples": 2,
+            "spawnMs": {
+              "median": 0.786,
+              "p95": 0.795
+            },
+            "firstBatchMs": {
+              "median": 53.288,
+              "p95": 54.648
+            },
+            "totalMs": {
+              "median": 53.855,
+              "p95": 55.212
+            },
+            "spawnSharePct": 1.459,
+            "spawnedProcesses": [
+              1,
+              1
+            ]
+          },
+          "warm": {
+            "samples": 2,
+            "spawnMs": {
+              "median": 0.805,
+              "p95": 0.808
+            },
+            "firstBatchMs": {
+              "median": 64.008,
+              "p95": 74.796
+            },
+            "totalMs": {
+              "median": 64.84,
+              "p95": 75.924
+            },
+            "spawnSharePct": 1.242,
+            "spawnedProcesses": [
+              1,
+              1
+            ]
+          }
+        },
+        "import": {
+          "cold": {
+            "samples": 2,
+            "spawnMs": {
+              "median": 0.708,
+              "p95": 0.744
+            },
+            "firstBatchMs": {
+              "median": 52.709,
+              "p95": 52.762
+            },
+            "totalMs": {
+              "median": 54.573,
+              "p95": 54.573
+            },
+            "spawnSharePct": 1.297,
+            "spawnedProcesses": [
+              1,
+              1
+            ]
+          },
+          "warm": {
+            "samples": 2,
+            "spawnMs": {
+              "median": 1.384,
+              "p95": 1.977
+            },
+            "firstBatchMs": {
+              "median": 54.162,
+              "p95": 55.722
+            },
+            "totalMs": {
+              "median": 55.931,
+              "p95": 57.527
+            },
+            "spawnSharePct": 2.474,
+            "spawnedProcesses": [
+              1,
+              1
+            ]
+          }
+        },
+        "return": {
+          "cold": {
+            "samples": 1,
+            "spawnMs": {
+              "median": 0.729,
+              "p95": 0.729
+            },
+            "firstBatchMs": {
+              "median": 51.625,
+              "p95": 51.625
+            },
+            "totalMs": {
+              "median": 53.168,
+              "p95": 53.168
+            },
+            "spawnSharePct": 1.371,
+            "spawnedProcesses": [
+              1
+            ]
+          },
+          "warm": {
+            "samples": 1,
+            "spawnMs": {
+              "median": 0.824,
+              "p95": 0.824
+            },
+            "firstBatchMs": {
+              "median": 52.468,
+              "p95": 52.468
+            },
+            "totalMs": {
+              "median": 54.07,
+              "p95": 54.07
+            },
+            "spawnSharePct": 1.524,
+            "spawnedProcesses": [
+              1
+            ]
+          }
+        },
+        "const": {
+          "cold": {
+            "samples": 1,
+            "spawnMs": {
+              "median": 0.802,
+              "p95": 0.802
+            },
+            "firstBatchMs": {
+              "median": 51.733,
+              "p95": 51.733
+            },
+            "totalMs": {
+              "median": 53.81,
+              "p95": 53.81
+            },
+            "spawnSharePct": 1.49,
+            "spawnedProcesses": [
+              1
+            ]
+          },
+          "warm": {
+            "samples": 1,
+            "spawnMs": {
+              "median": 0.715,
+              "p95": 0.715
+            },
+            "firstBatchMs": {
+              "median": 51.71,
+              "p95": 51.71
+            },
+            "totalMs": {
+              "median": 53.668,
+              "p95": 53.668
+            },
+            "spawnSharePct": 1.332,
+            "spawnedProcesses": [
+              1
+            ]
+          }
+        }
+      },
+      "outputHashConsistentAcrossStages": true
+    },
+    {
+      "scenario": "opencode-history-signal",
+      "cold": {
+        "summary": {
+          "samples": 8,
+          "spawnMs": {
+            "median": 0.445,
+            "p95": 0.803
+          },
+          "firstBatchMs": {
+            "median": 4.533,
+            "p95": 11.141
+          },
+          "totalMs": {
+            "median": 5.242,
+            "p95": 11.986
+          },
+          "spawnSharePct": 8.378,
+          "spawnedProcesses": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "samples": [
+          {
+            "round": 0,
+            "stage": "cold",
+            "operation": "signal",
+            "spawnMs": 0.803,
+            "firstBatchMs": 11.141,
+            "totalMs": 11.986,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          },
+          {
+            "round": 1,
+            "stage": "cold",
+            "operation": "signal",
+            "spawnMs": 0.432,
+            "firstBatchMs": 4.598,
+            "totalMs": 5.251,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          },
+          {
+            "round": 2,
+            "stage": "cold",
+            "operation": "signal",
+            "spawnMs": 0.549,
+            "firstBatchMs": 4.885,
+            "totalMs": 5.537,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          },
+          {
+            "round": 3,
+            "stage": "cold",
+            "operation": "signal",
+            "spawnMs": 0.432,
+            "firstBatchMs": 4.529,
+            "totalMs": 5.238,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          },
+          {
+            "round": 4,
+            "stage": "cold",
+            "operation": "signal",
+            "spawnMs": 0.438,
+            "firstBatchMs": 4.335,
+            "totalMs": 5.078,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          },
+          {
+            "round": 5,
+            "stage": "cold",
+            "operation": "signal",
+            "spawnMs": 0.45,
+            "firstBatchMs": 4.452,
+            "totalMs": 5.099,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          },
+          {
+            "round": 6,
+            "stage": "cold",
+            "operation": "signal",
+            "spawnMs": 0.44,
+            "firstBatchMs": 4.43,
+            "totalMs": 5.143,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          },
+          {
+            "round": 7,
+            "stage": "cold",
+            "operation": "signal",
+            "spawnMs": 0.526,
+            "firstBatchMs": 4.537,
+            "totalMs": 5.245,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          }
+        ]
+      },
+      "warm": {
+        "summary": {
+          "samples": 8,
+          "spawnMs": {
+            "median": 0.442,
+            "p95": 0.524
+          },
+          "firstBatchMs": {
+            "median": 4.438,
+            "p95": 4.919
+          },
+          "totalMs": {
+            "median": 5.015,
+            "p95": 5.524
+          },
+          "spawnSharePct": 8.587,
+          "spawnedProcesses": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "samples": [
+          {
+            "round": 0,
+            "stage": "warm",
+            "operation": "signal",
+            "spawnMs": 0.422,
+            "firstBatchMs": 4.73,
+            "totalMs": 5.306,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          },
+          {
+            "round": 1,
+            "stage": "warm",
+            "operation": "signal",
+            "spawnMs": 0.48,
+            "firstBatchMs": 4.778,
+            "totalMs": 5.428,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          },
+          {
+            "round": 2,
+            "stage": "warm",
+            "operation": "signal",
+            "spawnMs": 0.459,
+            "firstBatchMs": 4.404,
+            "totalMs": 4.949,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          },
+          {
+            "round": 3,
+            "stage": "warm",
+            "operation": "signal",
+            "spawnMs": 0.524,
+            "firstBatchMs": 4.919,
+            "totalMs": 5.524,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          },
+          {
+            "round": 4,
+            "stage": "warm",
+            "operation": "signal",
+            "spawnMs": 0.431,
+            "firstBatchMs": 4.426,
+            "totalMs": 5.019,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          },
+          {
+            "round": 5,
+            "stage": "warm",
+            "operation": "signal",
+            "spawnMs": 0.453,
+            "firstBatchMs": 3.985,
+            "totalMs": 4.568,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          },
+          {
+            "round": 6,
+            "stage": "warm",
+            "operation": "signal",
+            "spawnMs": 0.314,
+            "firstBatchMs": 4.263,
+            "totalMs": 4.966,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          },
+          {
+            "round": 7,
+            "stage": "warm",
+            "operation": "signal",
+            "spawnMs": 0.418,
+            "firstBatchMs": 4.45,
+            "totalMs": 5.011,
+            "spawnedProcesses": 1,
+            "outputHash": "502f365b7b442805c751f2e9ae58d4d3c54fd23b9c29bea28f54e8fb4e9358c1"
+          }
+        ]
+      },
+      "operationSummary": {
+        "signal": {
+          "cold": {
+            "samples": 8,
+            "spawnMs": {
+              "median": 0.445,
+              "p95": 0.803
+            },
+            "firstBatchMs": {
+              "median": 4.533,
+              "p95": 11.141
+            },
+            "totalMs": {
+              "median": 5.242,
+              "p95": 11.986
+            },
+            "spawnSharePct": 8.378,
+            "spawnedProcesses": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "warm": {
+            "samples": 8,
+            "spawnMs": {
+              "median": 0.442,
+              "p95": 0.524
+            },
+            "firstBatchMs": {
+              "median": 4.438,
+              "p95": 4.919
+            },
+            "totalMs": {
+              "median": 5.015,
+              "p95": 5.524
+            },
+            "spawnSharePct": 8.587,
+            "spawnedProcesses": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      },
+      "outputHashConsistentAcrossStages": true
+    },
+    {
+      "scenario": "opencode-history-page",
+      "cold": {
+        "summary": {
+          "samples": 8,
+          "spawnMs": {
+            "median": 0.466,
+            "p95": 0.546
+          },
+          "firstBatchMs": {
+            "median": 5.886,
+            "p95": 8.049
+          },
+          "totalMs": {
+            "median": 6.607,
+            "p95": 8.844
+          },
+          "spawnSharePct": 6.908,
+          "spawnedProcesses": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "samples": [
+          {
+            "round": 0,
+            "stage": "cold",
+            "operation": "page",
+            "spawnMs": 0.546,
+            "firstBatchMs": 8.049,
+            "totalMs": 8.844,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          },
+          {
+            "round": 1,
+            "stage": "cold",
+            "operation": "page",
+            "spawnMs": 0.456,
+            "firstBatchMs": 5.774,
+            "totalMs": 6.462,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          },
+          {
+            "round": 2,
+            "stage": "cold",
+            "operation": "page",
+            "spawnMs": 0.481,
+            "firstBatchMs": 5.615,
+            "totalMs": 6.35,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          },
+          {
+            "round": 3,
+            "stage": "cold",
+            "operation": "page",
+            "spawnMs": 0.43,
+            "firstBatchMs": 5.72,
+            "totalMs": 6.46,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          },
+          {
+            "round": 4,
+            "stage": "cold",
+            "operation": "page",
+            "spawnMs": 0.471,
+            "firstBatchMs": 5.976,
+            "totalMs": 6.719,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          },
+          {
+            "round": 5,
+            "stage": "cold",
+            "operation": "page",
+            "spawnMs": 0.538,
+            "firstBatchMs": 6.133,
+            "totalMs": 6.907,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          },
+          {
+            "round": 6,
+            "stage": "cold",
+            "operation": "page",
+            "spawnMs": 0.46,
+            "firstBatchMs": 6.487,
+            "totalMs": 7.245,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          },
+          {
+            "round": 7,
+            "stage": "cold",
+            "operation": "page",
+            "spawnMs": 0.451,
+            "firstBatchMs": 5.797,
+            "totalMs": 6.496,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          }
+        ]
+      },
+      "warm": {
+        "summary": {
+          "samples": 8,
+          "spawnMs": {
+            "median": 0.436,
+            "p95": 0.511
+          },
+          "firstBatchMs": {
+            "median": 5.709,
+            "p95": 6.376
+          },
+          "totalMs": {
+            "median": 6.484,
+            "p95": 7.03
+          },
+          "spawnSharePct": 6.784,
+          "spawnedProcesses": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "samples": [
+          {
+            "round": 0,
+            "stage": "warm",
+            "operation": "page",
+            "spawnMs": 0.43,
+            "firstBatchMs": 5.466,
+            "totalMs": 6.191,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          },
+          {
+            "round": 1,
+            "stage": "warm",
+            "operation": "page",
+            "spawnMs": 0.442,
+            "firstBatchMs": 5.873,
+            "totalMs": 6.593,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          },
+          {
+            "round": 2,
+            "stage": "warm",
+            "operation": "page",
+            "spawnMs": 0.446,
+            "firstBatchMs": 6.376,
+            "totalMs": 7.03,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          },
+          {
+            "round": 3,
+            "stage": "warm",
+            "operation": "page",
+            "spawnMs": 0.371,
+            "firstBatchMs": 6.068,
+            "totalMs": 6.825,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          },
+          {
+            "round": 4,
+            "stage": "warm",
+            "operation": "page",
+            "spawnMs": 0.511,
+            "firstBatchMs": 5.852,
+            "totalMs": 6.589,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          },
+          {
+            "round": 5,
+            "stage": "warm",
+            "operation": "page",
+            "spawnMs": 0.472,
+            "firstBatchMs": 5.565,
+            "totalMs": 6.27,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          },
+          {
+            "round": 6,
+            "stage": "warm",
+            "operation": "page",
+            "spawnMs": 0.427,
+            "firstBatchMs": 5.554,
+            "totalMs": 6.379,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          },
+          {
+            "round": 7,
+            "stage": "warm",
+            "operation": "page",
+            "spawnMs": 0.418,
+            "firstBatchMs": 5.351,
+            "totalMs": 5.969,
+            "spawnedProcesses": 1,
+            "outputHash": "5a7ec0f9d6547cc55e849a0311e5dfd9578771b9e7eb0cbcdc8ca22208f2fbb0"
+          }
+        ]
+      },
+      "operationSummary": {
+        "page": {
+          "cold": {
+            "samples": 8,
+            "spawnMs": {
+              "median": 0.466,
+              "p95": 0.546
+            },
+            "firstBatchMs": {
+              "median": 5.886,
+              "p95": 8.049
+            },
+            "totalMs": {
+              "median": 6.607,
+              "p95": 8.844
+            },
+            "spawnSharePct": 6.908,
+            "spawnedProcesses": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "warm": {
+            "samples": 8,
+            "spawnMs": {
+              "median": 0.436,
+              "p95": 0.511
+            },
+            "firstBatchMs": {
+              "median": 5.709,
+              "p95": 6.376
+            },
+            "totalMs": {
+              "median": 6.484,
+              "p95": 7.03
+            },
+            "spawnSharePct": 6.784,
+            "spawnedProcesses": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      },
+      "outputHashConsistentAcrossStages": true
+    }
+  ]
+}

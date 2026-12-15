@@ -299,7 +299,8 @@ fn handle_frame(state: &mut MultiplexState, frame: &Frame) -> Result<Vec<u8>, St
         "workspace-file-io"
         | "workspace-file-auth"
         | "workspace-catalog-ops"
-        | "tools-policy-ops" => {
+        | "tools-policy-ops"
+        | "opencode-history" => {
             if op != "call" {
                 return Err(format!("unsupported op {op} for {}", frame.service));
             }
@@ -307,6 +308,10 @@ fn handle_frame(state: &mut MultiplexState, frame: &Frame) -> Result<Vec<u8>, St
                 .params
                 .as_ref()
                 .ok_or_else(|| format!("{} requires params", frame.service))?;
+            if frame.service == "opencode-history" {
+                return tavro_history::handle_opencode_history_request(params.get())
+                    .map_err(|error| format!("opencode-history failed: {error}"));
+            }
             call_line_service(&frame.service, params.get().as_bytes())
         }
         "claude-projection" | "usage" | "claude-rollups" => handle_session_op(state, frame, op),
@@ -831,6 +836,42 @@ mod tests {
         ));
         handle_frame(&mut state, &close_claude).unwrap();
         assert!(!state.sessions.contains_key(&claude_session));
+    }
+
+    #[test]
+    fn opencode_history_service_matches_one_shot_response() {
+        let mut state = MultiplexState {
+            sessions: Default::default(),
+            next_session: 1,
+        };
+        let request_json =
+            r#"{"kind":"signal","dbPath":"/nonexistent/opencode-perf2.db","sessionId":"s1"}"#;
+        let one_shot = tavro_history::handle_opencode_history_request(request_json).unwrap();
+        let expected: Value = serde_json::from_slice(&one_shot).unwrap();
+        let request_frame = frame(&format!(
+            r#"{{"id":1,"service":"opencode-history","op":"call","params":{request_json}}}"#
+        ));
+        let multiplexed: Value =
+            serde_json::from_slice(&handle_frame(&mut state, &request_frame).unwrap()).unwrap();
+        assert_eq!(multiplexed, expected);
+        assert_eq!(multiplexed["kind"], "opencodeError");
+
+        let wrong_op = frame(
+            r#"{"id":2,"service":"opencode-history","op":"open","params":{"kind":"signal"}}"#,
+        );
+        assert!(
+            handle_frame(&mut state, &wrong_op)
+                .unwrap_err()
+                .contains("unsupported op")
+        );
+        let invalid = frame(
+            r#"{"id":3,"service":"opencode-history","op":"call","params":{"kind":"signal"}}"#,
+        );
+        assert!(
+            handle_frame(&mut state, &invalid)
+                .unwrap_err()
+                .contains("opencode-history failed")
+        );
     }
 
     #[test]
