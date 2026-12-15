@@ -1,8 +1,9 @@
 import { once } from 'node:events'
-import { createServer } from 'node:http'
+import { createServer, type IncomingHttpHeaders } from 'node:http'
 import { afterEach, expect, it } from 'vitest'
 import { CcSwitchProtocolBridge } from './cc-switch-protocol-bridge'
 import type { ResolvedCcSwitchProvider } from './cc-switch-provider'
+import type { MainHttpClient } from '../network/http-client'
 
 const servers: ReturnType<typeof createServer>[] = []
 const bridges: CcSwitchProtocolBridge[] = []
@@ -15,6 +16,48 @@ afterEach(async () => {
     await new Promise<void>((resolve) => server.close(() => resolve()))
   }
 })
+
+const PROXY_ENV_KEYS = [
+  'HTTP_PROXY',
+  'http_proxy',
+  'HTTPS_PROXY',
+  'https_proxy',
+  'ALL_PROXY',
+  'all_proxy',
+  'NO_PROXY',
+  'no_proxy'
+] as const
+
+function snapshotProxyEnv(): Record<string, string | undefined> {
+  return Object.fromEntries(PROXY_ENV_KEYS.map((key) => [key, process.env[key]]))
+}
+
+function restoreProxyEnv(snapshot: Record<string, string | undefined>): void {
+  for (const key of PROXY_ENV_KEYS) {
+    const value = snapshot[key]
+    if (value === undefined) {
+      delete process.env[key]
+    } else {
+      process.env[key] = value
+    }
+  }
+}
+
+async function withProxyEnv(
+  values: Partial<Record<(typeof PROXY_ENV_KEYS)[number], string>>,
+  run: () => Promise<void>
+): Promise<void> {
+  const snapshot = snapshotProxyEnv()
+  try {
+    for (const key of PROXY_ENV_KEYS) {
+      delete process.env[key]
+    }
+    Object.assign(process.env, values)
+    await run()
+  } finally {
+    restoreProxyEnv(snapshot)
+  }
+}
 
 async function listen(server: ReturnType<typeof createServer>): Promise<string> {
   servers.push(server)
@@ -154,4 +197,139 @@ it('fails explicitly when the tavro-rust bridge binary is missing without Node f
   await expect(bridge.start()).rejects.toThrow(
     /tavro-rust models-ccswitch-bridge binary was not found/
   )
+})
+
+it('forwards native requests through a configured host proxy without bypassing proxy policy', async () => {
+  await withProxyEnv({ HTTPS_PROXY: 'http://127.0.0.1:1' }, async () => {
+    const seen = Promise.withResolvers<{
+      url: string
+      headers: IncomingHttpHeaders
+      body: string
+    }>()
+    const proxy = await listen(
+      createServer(async (request, response) => {
+        let body = ''
+        for await (const chunk of request) {
+          body += chunk
+        }
+        seen.resolve({ url: request.url ?? '', headers: request.headers, body })
+        response.writeHead(200, { 'content-type': 'text/event-stream' })
+        response.end('data: {"type":"response.completed"}\n\n')
+      })
+    )
+    process.env.HTTPS_PROXY = proxy
+    const bridge = new CcSwitchProtocolBridge()
+    bridges.push(bridge)
+    await bridge.start()
+    const endpoint = bridge.register(codexProvider('http://upstream.synthetic.invalid'))
+    const rawBody = '{ "model": "gpt-6.3-astra", "input": "through-proxy", "stream": true }'
+    const response = await fetch(`${endpoint.baseURL}/responses`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${endpoint.key}`,
+        'content-type': 'application/json',
+        'session-id': 'proxy-session',
+        'x-client-request-id': 'proxy-request'
+      },
+      body: rawBody
+    })
+    expect(response.status).toBe(200)
+    expect(await response.text()).toContain('response.completed')
+    const captured = await seen.promise
+    expect(captured.url).toBe('http://upstream.synthetic.invalid/v1/responses')
+    expect(captured.headers.authorization).toBe('Bearer rust-bridge-secret-key')
+    expect(captured.headers['session-id']).toBe('proxy-session')
+    expect(captured.headers['x-client-request-id']).toBe('proxy-request')
+    expect(captured.body).toBe(rawBody)
+  })
+})
+
+it('delegates native requests to the protected host adapter when proxy bypass uses Electron-only rules', async () => {
+  await withProxyEnv({ HTTPS_PROXY: 'http://127.0.0.1:1', NO_PROXY: '<-loopback>' }, async () => {
+    const calls: { url: string; headers: Record<string, string>; body: string }[] = []
+    const mockHttp: MainHttpClient = {
+      proxySession: () => null,
+      fetch: async (url, init) => {
+        calls.push({
+          url: String(url),
+          headers: Object.fromEntries(new Headers(init?.headers).entries()),
+          body: typeof init?.body === 'string' ? init.body : ''
+        })
+        return new Response('data: {"type":"response.completed"}\n\n', {
+          status: 200,
+          headers: { 'content-type': 'text/event-stream' }
+        })
+      }
+    }
+    const bridge = new CcSwitchProtocolBridge(() => mockHttp)
+    bridges.push(bridge)
+    await bridge.start()
+    const endpoint = bridge.register(codexProvider('https://upstream.synthetic.invalid'))
+    const rawBody = '{ "model": "gpt-6.3-astra", "input": "delegated", "stream": true }'
+    const response = await fetch(`${endpoint.baseURL}/responses`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${endpoint.key}`,
+        'content-type': 'application/json',
+        accept: 'text/event-stream'
+      },
+      body: rawBody
+    })
+    expect(response.status).toBe(200)
+    expect(await response.text()).toContain('response.completed')
+    expect(calls).toHaveLength(1)
+    expect(calls[0]!.url).toBe('https://upstream.synthetic.invalid/v1/responses')
+    expect(calls[0]!.headers.authorization).toBe('Bearer rust-bridge-secret-key')
+    expect(calls[0]!.body).toBe(rawBody)
+  })
+})
+
+it('forwards Gemini GET without a request body and preserves the upstream status code', async () => {
+  await withProxyEnv({ HTTPS_PROXY: 'http://127.0.0.1:1' }, async () => {
+    let seenMethod = ''
+    let seenBody = ''
+    let seenContentLength: string | undefined
+    const upstream = await listen(
+      createServer(async (request, response) => {
+        seenMethod = request.method ?? ''
+        seenContentLength = request.headers['content-length']
+        for await (const chunk of request) {
+          seenBody += chunk
+        }
+        response.writeHead(201, { 'content-type': 'text/event-stream' })
+        response.end(
+          'data: {"candidates":[{"content":{"role":"model","parts":[{"text":"GEMINI_GET_OK"}]}}]}\n\n'
+        )
+      })
+    )
+    const bridge = new CcSwitchProtocolBridge()
+    bridges.push(bridge)
+    await bridge.start()
+    const endpoint = bridge.register({
+      authentication: 'api',
+      app: 'antigravity',
+      providerId: 'gemini-get-fixture',
+      name: 'gemini-get-fixture',
+      baseURL: upstream,
+      model: 'gemini-4-neon',
+      protocol: 'gemini',
+      key: 'real-gemini-api-key',
+      bearer: false,
+      identity: '3'.repeat(64),
+      endpointIdentity: '4'.repeat(64),
+      reasoningLevels: []
+    })
+    const response = await fetch(
+      `${endpoint.baseURL}/v1beta/models/gemini-4-neon:streamGenerateContent?alt=sse`,
+      {
+        method: 'GET',
+        headers: { 'x-goog-api-key': endpoint.key }
+      }
+    )
+    expect(response.status).toBe(201)
+    expect(await response.text()).toContain('GEMINI_GET_OK')
+    expect(seenMethod).toBe('GET')
+    expect(seenBody).toBe('')
+    expect(seenContentLength).toBeUndefined()
+  })
 })
