@@ -287,4 +287,66 @@ describe('model and provider initial sync without opening picker', () => {
       expect(result.current.effort.trigger.sourceLabel).toBe('bot-sub@example.com')
     })
   })
+
+  it('refreshes CC Switch providers when switching into another session of the same app', async () => {
+    const providerA = {
+      id: `ccs-${'a'.repeat(64)}`,
+      name: 'Provider A',
+      current: true,
+      authentication: 'api' as const,
+      models: []
+    }
+    const providerB = {
+      id: `ccs-${'b'.repeat(64)}`,
+      name: 'Provider B',
+      current: false,
+      authentication: 'api' as const,
+      models: []
+    }
+    const listMock = vi
+      .fn()
+      .mockResolvedValueOnce([providerA])
+      .mockResolvedValue([providerA, providerB])
+    const accountsMock = vi.fn().mockResolvedValue([])
+    const selectionMock = vi.fn(async (sessionId: string) =>
+      sessionId === 'session-1'
+        ? {
+            route: { app: 'codex' as const, providerId: providerA.id, model: 'gpt-5.3-codex' },
+            canChange: true,
+            canChangeOptions: true
+          }
+        : {
+            route: { app: 'codex' as const, providerId: providerB.id, model: 'gpt-5.4' },
+            canChange: true,
+            canChangeOptions: true
+          }
+    )
+
+    ;(window as { api?: unknown }).api = {
+      ccSwitch: {
+        list: listMock,
+        accounts: accountsMock,
+        selection: selectionMock,
+        select: vi.fn()
+      }
+    }
+
+    const { result, rerender } = renderHook(
+      ({ sessionId }: { sessionId: string }) => useNativeChatCcSwitch(sessionId, 'codex'),
+      { initialProps: { sessionId: 'session-1' } }
+    )
+
+    await waitFor(() => {
+      expect(result.current.selection?.route?.providerId).toBe(providerA.id)
+    })
+
+    await act(async () => {
+      rerender({ sessionId: 'session-2' })
+    })
+
+    await waitFor(() => {
+      expect(result.current.selection?.route?.providerId).toBe(providerB.id)
+      expect(result.current.providers.some((entry) => entry.id === providerB.id)).toBe(true)
+    })
+  })
 })
