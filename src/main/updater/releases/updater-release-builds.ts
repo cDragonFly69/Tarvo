@@ -1,4 +1,4 @@
-import { net } from 'electron'
+import { fetchWithSessionProxyLogin } from '../../host/electron-proxy-login-fetch'
 import {
   findInstallerAssetName,
   getReleaseRepoForChannel,
@@ -43,7 +43,7 @@ function fetchReleases(
   if (token) {
     headers.Authorization = `Bearer ${token}`
   }
-  return net.fetch(getReleasesApiUrl(repo, page), {
+  return fetchWithSessionProxyLogin(getReleasesApiUrl(repo, page), {
     headers,
     signal: budget
       ? AbortSignal.any([AbortSignal.timeout(FETCH_TIMEOUT_MS), budget])

@@ -1,4 +1,7 @@
-import { net } from 'electron'
+import {
+  createProxyLoginRequest,
+  fetchWithSessionProxyLogin
+} from '../../host/electron-proxy-login-fetch'
 import {
   rustGetPlatformManifestName,
   rustParseUpdateManifest
@@ -36,7 +39,7 @@ export function requestReleaseHead(
   redirect: 'manual' | 'follow' = 'manual'
 ): Promise<ReleaseHeadResponse | null> {
   return new Promise((resolve) => {
-    const request = net.request({ method: 'HEAD', url: assetUrl, redirect })
+    const request = createProxyLoginRequest({ method: 'HEAD', url: assetUrl, redirect })
     let settled = false
     const settle = (response: ReleaseHeadResponse | null): void => {
       if (settled) {
@@ -100,7 +103,9 @@ export async function getPlatformManifestReadiness(tag: string): Promise<Release
   try {
     // Feed entries may precede manifests or installer assets; do not offer downloads that would 404.
     const manifestUrl = getReleaseManifestUrl(tag)
-    const res = await net.fetch(manifestUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })
+    const res = await fetchWithSessionProxyLogin(manifestUrl, {
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
+    })
     if (res.status === 404) {
       return 'not-ready'
     }

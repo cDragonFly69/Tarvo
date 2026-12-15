@@ -1,4 +1,4 @@
-import { net } from 'electron'
+import { fetchWithSessionProxyLogin } from '../../../host/electron-proxy-login-fetch'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -134,7 +134,7 @@ async function fetchAvailableUpdates(
   extensions: InstalledBrowserExtension[]
 ): Promise<BrowserExtensionUpdate[]> {
   const chromeVersion = process.versions.chrome
-  const response = await net.fetch(UPDATE_CHECK_URL, {
+  const response = await fetchWithSessionProxyLogin(UPDATE_CHECK_URL, {
     method: 'POST',
     credentials: 'omit',
     headers: {

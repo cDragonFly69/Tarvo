@@ -463,3 +463,18 @@
   - 任何新增本地捕获监听端口必须绑定随机每通道凭据并在转发前校验；**禁止出现无认证的回环开放代理**，也不得把本地 token 写入连接表、IPC 或日志。
   - 提供商路由策略只能由 `provider.app` 与既有 managed/claudeProxy 决策决定，主机名只能影响展示标签；不允许用域名推断切换严格路由。
   - 捕获代理回退到旧代理路径时，必须保留观察层，不能让窗口流量处于既不捕获也不观察的状态；本地 token 与上游代理凭据必须分离，未授权请求不得触发上游连接。
+
+### BUG-027：默认会话未预热时主进程直接调用 Electron `net.fetch`／`net.request` 收到本地 407
+
+- **状态**：已修复
+- **分类**：网络监控 / Electron 代理认证 / 主进程请求包装
+- **现象**：强制每通道 407 鉴权后，Electron 默认会话尚未被 `net.request` 认证预热时，任何直接 `net.fetch`（更新检查、发布说明、nudge、扩展商店、反馈等）连续收到本地捕获代理 407，且 `app.on('login')` 不会触发（`loginCalls=0`）。
+- **根因**：Electron 中 `net.fetch` 遇到代理 407 不会像 `net.request` 一样派发 `login` 事件；主进程多处直接调用裸 `net.fetch`／`net.request`，没有统一挂载会话级 `login` 回调来返回本地或配置代理凭据。
+- **修复方案**：
+  - 在 `src/main/host/electron-proxy-login-fetch.ts` 新增 `createProxyLoginRequest` 与 `fetchWithSessionProxyLogin`：统一解析显式或默认会话，为 `net.request` 挂接一次性 `login` 回调并按 `getElectronProxyCredentialsForChallenge` 提供凭据；HTTP 请求在会话有捕获/配置代理凭据时改走 `net.request` 包装（先等待代理策略就绪），无凭据时回退普通 `net.fetch`。
+  - 迁移全部主进程裸调用：`electron-manual-redirect-fetch.ts`、`electron-speech-services.ts`、`electron-http-client.ts`、updater 的 changelog／readiness／prerelease-feed／release-builds、nudge-campaign、webstore updater、feedback-request；保留 `electron-proxy-login-fetch.ts` 作为唯一直接访问 `net.fetch`／`net.request` 的模块。
+  - 新增 `src/main/host/electron-proxy-login-fetch.test.ts`：用真实本地 407 HTTP 服务配合模拟 Electron `net.request` 的 `login` 事件验证默认会话冷启动首次请求自动补凭据成功，覆盖手动跳转包装与直接 request 包装，同时静态扫描 `src` 确保无裸 `net.fetch`／`net.request` 调用并校验受影响文件均引用包装模块。
+- **回归测试**：`src/main/host/electron-proxy-login-fetch.test.ts`（3 项）；全量相关 Vitest 19 文件 72 项通过，Node 运行时 `network-capture.test.ts` 7 项通过。
+- **重构注意事项**：
+  - 主进程以后新增任何 Electron HTTP 请求必须使用 `fetchWithSessionProxyLogin` 或 `createProxyLoginRequest`，不得直接调用裸 `net.fetch`／`net.request`；静态回归测试会阻止遗漏。
+  - 本地捕获凭据属于每个会话的代理登录凭据，必须继续通过 `getElectronProxyCredentialsForChallenge` 提供，禁止把 token 直接拼进 Electron `proxyRules`、日志或面板。
