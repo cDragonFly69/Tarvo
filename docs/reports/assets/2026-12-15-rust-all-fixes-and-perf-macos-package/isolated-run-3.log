@@ -1,0 +1,148 @@
+=== STDOUT ===
+[updater] macos_installer_scheduling_configured {"processType":"Interactive"}
+[skills] scan roots=24 present=0 walked=24 skills=0 ms=2 ids=home-codex,home-agents,home-claude,home-cursor,home-droid,home-continue,home-trae,home-grok,home-aug,home-zcode,home-codebuddy,home-kiro
+[agent-cli-version] /Users/dragonfly/.local/bin/agy --version: 1.5.30 is supported
+[pty:history] worktreeId=01a303cb-a803-4184-9833-816dbf73b466::/tmp/tavro-perf-isolat... shell=zsh histFile=/tmp/tavro-perf-isolated-v9m2Fg/user-data/terminal-history/386cd59fee511246/zsh_history fishSession=none
+[agent-cli-version] /Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh --version: 0.3.0-rc.1 is supported
+[agent-cli-version] /Users/dragonfly/.local/bin/agy --version: 1.5.30 is supported
+[agent-cli-version] /Applications/WorkBuddy.app/Contents/MacOS/Electron --version: 2.181.0 is supported
+[agent-cli-version] /Applications/WorkBuddy.app/Contents/MacOS/Electron --version: 2.181.0 is supported
+[agent-cli-version] /Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh --version: 0.3.0-rc.1 is supported
+[updater] release feed deferred: current=1.4.217-local.1797303567090.adfa8bcc76d0 includePrerelease=true; newest release assets are not ready
+[pty:history:gc] totalDirs=2 orphaned=0 pruned=0
+
+=== STDERR ===
+[bootstrap] bundle-enter chunk="index.js" pid=13450 ppid=9595 execPath="/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro" argv=["/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro","--user-data-dir=/tmp/tavro-perf-isolated-v9m2Fg/user-data","--use-mock-keychain","--remote-debugging-port=56634","--window-size=1440,900"] electronRunAsNode=null
+[startup] before-single-instance-lock version="1.4.217-local.1797303567090.adfa8bcc76d0" packaged=true platform="darwin" osRelease="27.2.0" userData="/tmp/tavro-perf-isolated-v9m2Fg/user-data" e2eUserData=true
+[startup] single-instance-lock-result acquired=true bypassed=false skippedForE2E=false
+
+DevTools listening on ws://127.0.0.1:56634/devtools/browser/764f7792-7891-4fe3-ae94-de5120f7731a
+[startup] app-ready t=754
+[startup] persistence-load-start t=891 fileExists=false
+[startup] persistence-load-done t=892 repos=0 workspaceSessionBytes=383
+[startup] store-loaded t=894
+[startup] services-initialized t=976
+[startup] desktop-startup-handshake t=983 ops=1 durationMs=6.68
+[startup] first-window-startup-services-start t=991
+[startup] open-main-window-start t=991
+[startup] window-created t=1118
+[startup] startup-service-start t=1118 service="daemon-pty-provider"
+[startup] daemon-init-start t=1119
+[startup] startup-service-start t=1119 service="agent-hook-server"
+[startup] i18n-ready t=1126
+[startup] load-start t=1133
+(node:13450) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Tavro --trace-warnings ...` to show where the warning was created)
+[startup] startup-service-done t=1137 service="agent-hook-server"
+[startup] plugin-system-initialized t=1170 durationMs=199.66 installedPlugins=0
+[plugins] failed to refresh plugin safety list; using cached state: [TypeError: fetch failed] {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:221:20) {
+    errno: -54,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+[startup] ready-to-show t=1517
+[startup] did-finish-load t=1518
+(electron) 'safeStorage.isEncryptionAvailable' is deprecated and will be removed. Please use 'safeStorage.isAsyncEncryptionAvailable' instead.
+[startup] tray-created t=1539
+[startup] updater-setup-done t=1625
+(node:13450) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 resume listeners added to [PowerMonitor]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+[startup] renderer-startup-chain-start t=1729 rendererT=595
+[startup] daemon-current-ready t=1743
+[startup] daemon-init-done t=1754 legacyAdapters=0
+[startup] startup-service-done t=1754 service="daemon-pty-provider"
+[startup] first-window-startup-services-ready t=1755
+[startup] local-pty-startup-ready t=1755
+[startup] renderer-fetch-settings-done t=1760 rendererT=627 durationMs=31
+[startup] renderer-fetch-keybindings-done t=1789 rendererT=645 durationMs=18
+[startup] renderer-onboarding-get-done t=1789 rendererT=645 durationMs=18
+[startup] renderer-ui-get-done t=1789 rendererT=645 durationMs=18
+[startup] renderer-hydrate-persisted-ui-done t=1789 rendererT=647 durationMs=2
+[startup] renderer-list-runtime-session-hosts-done t=1797 rendererT=664 durationMs=17
+[startup] renderer-seed-host-repo-catalogs-done t=1797 rendererT=664 durationMs=17
+[startup] renderer-fetch-repos-local-done t=1861 rendererT=719 durationMs=72
+[startup] renderer-repo-catalog-settlement-done t=1861 rendererT=719 durationMs=0
+[startup] renderer-native-chat-drafts-done t=1866 rendererT=725 durationMs=6
+[startup] renderer-fetch-project-groups-local-done t=1868 rendererT=735 durationMs=16
+[startup] renderer-session-get-done t=1868 rendererT=735 durationMs=16
+[startup] renderer-fetch-folder-workspaces-local-done t=1872 rendererT=739 durationMs=4
+[startup] renderer-git-environment-barrier-await-done t=1872 rendererT=739 durationMs=3
+[agent-cli-version] opencode --version: did not start (Error: spawn opencode ENOENT)
+[agent-cli-version] omp --version: did not start (Error: spawn omp ENOENT)
+[startup] renderer-fetch-hydration-worktrees-done t=1887 rendererT=754 durationMs=16
+[startup] renderer-repo-catalog-final-settlement-done t=1887 rendererT=754 durationMs=0
+[startup] renderer-hydrate-session-stores-done t=1893 rendererT=760 durationMs=5
+[agent-cli-version] droid --version: did not start (Error: spawn droid ENOENT)
+[agent-cli-version] kiro-cli --version: did not start (Error: spawn kiro-cli ENOENT)
+[startup] renderer-owner-visibility-defaults-done t=1911 rendererT=777 durationMs=17
+[startup] renderer-host-worktree-refresh-done t=1915 rendererT=780 durationMs=20 hostId="local"
+[startup] renderer-prepare-terminal-startup-restoration-done t=1915 rendererT=780 durationMs=19
+[startup] renderer-visit-timestamp-prune-done t=1916 rendererT=781 durationMs=1
+[startup] renderer-ssh-reconnect-skipped t=1916 rendererT=781 connectionIds=0
+[startup] renderer-fetch-browser-session-profiles-done t=1935 rendererT=802 durationMs=21
+[startup] renderer-recover-legacy-worker-terminals-pre-reconnect-done t=1937 rendererT=804 durationMs=22
+[startup] renderer-terminal-provider-snapshot-capabilities-done t=1937 rendererT=804 durationMs=0
+[startup] renderer-reconnect-terminals-done t=1941 rendererT=807 durationMs=3
+[startup] renderer-recover-legacy-worker-terminals-post-reconnect-done t=1952 rendererT=818 durationMs=12
+[agent-cli-version] qwen --version: did not start (Error: spawn qwen ENOENT)
+[startup] renderer-remote-catalog-refresh-done t=1954 rendererT=820 durationMs=60
+[startup] renderer-workspace-catalog-refresh-done t=1954 rendererT=820 durationMs=59
+[startup] renderer-startup-hydration-done t=1958 rendererT=825 durationMs=230
+[agent-cli-version] cursor-agent --version: did not start (Error: spawn cursor-agent ENOENT)
+[agent-cli-version] devin --version: did not start (Error: spawn devin ENOENT)
+[agent-cli-version] goose --version: did not start (Error: spawn goose ENOENT)
+[agent-cli-version] kimi --version: did not start (Error: spawn kimi ENOENT)
+[agent-cli-version] pi --version: did not start (Error: spawn pi ENOENT)
+[agent-cli-version] opencode2 --version: did not start (Error: spawn opencode2 ENOENT)
+[agent-cli-version] codebuddy --version: did not start (Error: spawn codebuddy ENOENT)
+[agent-cli-version] cline --version: did not start (Error: spawn cline ENOENT)
+[agent-cli-version] auggie --version: did not start (Error: spawn auggie ENOENT)
+[agent-cli-version] copilot --version: did not start (Error: spawn copilot ENOENT)
+[agent-cli-version] hermes --version: did not start (Error: spawn hermes ENOENT)
+[agent-session-journal] old chat journal: absent (reason none, defer none, error none, artifact unknown, keeps, unknown, chats unknown, size unknown, took unknown)
+[agent-cli-version] pi --version: did not start (Error: spawn pi ENOENT)
+[agent-cli-version] opencode2 --version: did not start (Error: spawn opencode2 ENOENT)
+[agent-cli-version] opencode --version: did not start (Error: spawn opencode ENOENT)
+[agent-cli-version] omp --version: did not start (Error: spawn omp ENOENT)
+[agent-cli-version] hermes --version: did not start (Error: spawn hermes ENOENT)
+[agent-cli-version] auggie --version: did not start (Error: spawn auggie ENOENT)
+[agent-cli-version] copilot --version: did not start (Error: spawn copilot ENOENT)
+[agent-cli-version] droid --version: did not start (Error: spawn droid ENOENT)
+[agent-cli-version] kiro-cli --version: did not start (Error: spawn kiro-cli ENOENT)
+[agent-cli-version] kimi --version: did not start (Error: spawn kimi ENOENT)
+[agent-cli-version] codebuddy --version: did not start (Error: spawn codebuddy ENOENT)
+[agent-cli-version] cline --version: did not start (Error: spawn cline ENOENT)
+[agent-cli-version] goose --version: did not start (Error: spawn goose ENOENT)
+[agent-cli-version] qwen --version: did not start (Error: spawn qwen ENOENT)
+[agent-cli-version] cursor-agent --version: did not start (Error: spawn cursor-agent ENOENT)
+[agent-cli-version] devin --version: did not start (Error: spawn devin ENOENT)
+[startup] event-loop-stall t=2636 maxGapMs=153
+[updater] benign check failure: Latest release artifacts are not ready
+[startup] event-loop-stall t=4645 maxGapMs=67
+[startup] event-loop-stall t=6670 maxGapMs=2
+[startup] event-loop-stall t=8692 maxGapMs=3
+[startup] event-loop-stall t=10701 maxGapMs=26
+[startup] event-loop-stall t=12708 maxGapMs=3
+[startup] event-loop-stall t=14718 maxGapMs=4
+[plugins] failed to add the community marketplace: Error [AbortError]: The operation was aborted.
+    at Object.qe (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar/out/main/chunks/gh-exec-file-DBKJYFg-.js:2:14174)
+    at async v (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar/out/main/chunks/claude-stream-json-connection-DodZbMMp.js:11:7128)
+    at async /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar/out/main/chunks/claude-stream-json-connection-DodZbMMp.js:11:7677
+    at async o.n.o.o.attributes.kind (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar/out/main/chunks/claude-stream-json-connection-DodZbMMp.js:2:9761)
+    at async Object.f (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar/out/main/chunks/tracer-DNqISOrR.js:2:516)
+    at async l1 (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar/out/main/chunks/tavrod-retained-source-CgNhzk5-.js:3476:137098)
+    at async bXt (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar/out/main/chunks/tavrod-retained-source-CgNhzk5-.js:3476:137654)
+    at async Object.xXt (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar/out/main/chunks/tavrod-retained-source-CgNhzk5-.js:3476:138390)
+    at async Rma._ma [as fetcher] (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar/out/main/main-runtime.js:4765:28286)
+    at async Rma.fetchAndValidate (/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar/out/main/main-runtime.js:4765:39504) {
+  code: null,
+  killed: true,
+  signal: 'SIGTERM',
+  outputTruncated: false,
+  stdout: '',
+  stderr: 'fetch-pack: unexpected disconnect while reading sideband packet\n'
+}
+[bootstrap] process-exit code=0
+

@@ -1,0 +1,2420 @@
+{
+  "generatedAt": "2026-12-15T03:08:42.791Z",
+  "appPath": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app",
+  "runs": [
+    {
+      "index": 1,
+      "isolatedTmpRoot": "/tmp/tavro-perf-isolated-HFmKYu",
+      "appVersion": null,
+      "devtoolsPortReadyMs": 1714,
+      "rendererReadyMs": 3947,
+      "domState": {
+        "readyState": "complete",
+        "title": "Tavro",
+        "rootChildren": 1,
+        "bodyTextLen": 44,
+        "hasApi": true
+      },
+      "startupMilestonesMs": {
+        "app-ready": 919,
+        "window-created": 1432,
+        "ready-to-show": 3444,
+        "did-finish-load": 3444,
+        "renderer-startup-hydration-done": 4213,
+        "daemon-current-ready": 3035,
+        "daemon-init-done": 3039,
+        "services-initialized": 1220,
+        "desktop-startup-handshake": 1245
+      },
+      "observedProcessTypes": {
+        "main:main": {
+          "firstMs": 506,
+          "lastMs": 8514,
+          "count": 17
+        },
+        "electronOther:electron-helper": {
+          "firstMs": 1007,
+          "lastMs": 8514,
+          "count": 16
+        },
+        "gpu:gpu": {
+          "firstMs": 1007,
+          "lastMs": 8514,
+          "count": 16
+        },
+        "network:network": {
+          "firstMs": 1007,
+          "lastMs": 8514,
+          "count": 16
+        },
+        "other:other": {
+          "firstMs": 1507,
+          "lastMs": 8514,
+          "count": 25
+        },
+        "renderer:renderer": {
+          "firstMs": 2008,
+          "lastMs": 8514,
+          "count": 14
+        },
+        "tavroRust:serve-multiplex": {
+          "firstMs": 2008,
+          "lastMs": 8514,
+          "count": 14
+        },
+        "tavroRust:terminal-daemon": {
+          "firstMs": 2008,
+          "lastMs": 8514,
+          "count": 14
+        },
+        "utility:utility": {
+          "firstMs": 3509,
+          "lastMs": 8514,
+          "count": 11
+        },
+        "shell:shell": {
+          "firstMs": 4010,
+          "lastMs": 8514,
+          "count": 20
+        },
+        "tavroRust:workspace-file-watch": {
+          "firstMs": 4509,
+          "lastMs": 8514,
+          "count": 9
+        },
+        "git:git": {
+          "firstMs": 4509,
+          "lastMs": 8514,
+          "count": 62
+        },
+        "node:node-other": {
+          "firstMs": 7012,
+          "lastMs": 7012,
+          "count": 1
+        }
+      },
+      "observedSamples": {
+        "main:main": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-perf-isolated-HFmKYu/user-data --use-mock-keychain --remote-debugging-port=56388 --window-size=1440,900",
+        "electronOther:electron-helper": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Helpers/chrome_crashpad_handler --no-rate-limit --no-upload-gzip --monitor-self-annotation=ptype=crashpad-handler --database=/tmp/tavro-perf-isolated-",
+        "gpu:gpu": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/tmp/tavro-perf-isolated-HFmKYu/user-data --gpu-preferences=WAAAAAAA",
+        "network:network": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-d",
+        "other:other": "<defunct>",
+        "renderer:renderer": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/tmp/tavro-perf-isolated-HFmKYu/user-data --standard-schemes=tavro-preview,t",
+        "tavroRust:serve-multiplex": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust serve-multiplex --max-line-bytes 134217728",
+        "tavroRust:terminal-daemon": "/tmp/tavro-perf-isolated-HFmKYu/user-data/daemon-host/macos/terminal-host-e13f9b638999f077441392ff3b7056848e532a37bb9df091899ab716e45e970e/tavro-rust terminal-daemon --socket /tmp/tavro-perf-isolated-HFmKYu/user-data/daemon/daemon-v63.sock --token /tmp/tavro-perf-isolated-HFmKYu/user-data/daemon/dae",
+        "utility:utility": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --user-data-dir=/",
+        "shell:shell": "/bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kil",
+        "tavroRust:workspace-file-watch": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-file-watch",
+        "git:git": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-HFmKYu/tmp/tavro-plugin-git-hZRwpt/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=ne",
+        "node:node-other": "node /opt/homebrew/bin/codex features list"
+      },
+      "observedTavroSubcommands": [
+        "serve-multiplex",
+        "terminal-daemon",
+        "workspace-file-watch"
+      ],
+      "observedNodeKinds": [
+        "node-other"
+      ],
+      "startupGitProcesses": [
+        {
+          "pid": 10539,
+          "firstMs": 4509,
+          "lastMs": 8514,
+          "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-HFmKYu/tmp/tavro-plugin-git-hZRwpt/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=ne"
+        },
+        {
+          "pid": 10540,
+          "firstMs": 4509,
+          "lastMs": 8514,
+          "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-HFmKYu/tmp/tavro-plugin-git-kleYaX/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=ne"
+        },
+        {
+          "pid": 10542,
+          "firstMs": 4509,
+          "lastMs": 8514,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-plugins.git"
+        },
+        {
+          "pid": 10543,
+          "firstMs": 4509,
+          "lastMs": 8514,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+        },
+        {
+          "pid": 10545,
+          "firstMs": 5010,
+          "lastMs": 8514,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+        },
+        {
+          "pid": 10546,
+          "firstMs": 5010,
+          "lastMs": 8514,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-plugins.git"
+        },
+        {
+          "pid": 11333,
+          "firstMs": 6511,
+          "lastMs": 8514,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-HFmKYu/tmp/tavro-plugin-git-kleYaX/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 10540 on DragonFlydeMacBook-Pro.local"
+        },
+        {
+          "pid": 11334,
+          "firstMs": 6511,
+          "lastMs": 8514,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-HFmKYu/tmp/tavro-plugin-git-hZRwpt/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 10539 on DragonFlydeMacBook-Pro.local"
+        }
+      ],
+      "firstGitAtMs": 4509,
+      "gitAfterHydrationDeltaMs": 296,
+      "steadyStateAt12s": {
+        "processCount": 20,
+        "totalRssMb": 587,
+        "groupRssMb": {
+          "main": 191.1,
+          "renderer": 139.6,
+          "gpu": 71.8,
+          "network": 46.4,
+          "utility": 63.9,
+          "electronOther": 5.6,
+          "tavroRust": 20.7,
+          "node": 0,
+          "git": 45.3,
+          "shell": 1.8,
+          "other": 0.7
+        },
+        "groups": {
+          "main": [
+            {
+              "pid": 9597,
+              "ppid": 9595,
+              "rssMb": 191.1,
+              "detail": "main"
+            }
+          ],
+          "renderer": [
+            {
+              "pid": 9644,
+              "ppid": 9597,
+              "rssMb": 139.6,
+              "detail": "renderer"
+            }
+          ],
+          "gpu": [
+            {
+              "pid": 9629,
+              "ppid": 9597,
+              "rssMb": 71.8,
+              "detail": "gpu"
+            }
+          ],
+          "network": [
+            {
+              "pid": 9630,
+              "ppid": 9597,
+              "rssMb": 46.4,
+              "detail": "network"
+            }
+          ],
+          "utility": [
+            {
+              "pid": 9702,
+              "ppid": 9597,
+              "rssMb": 63.9,
+              "detail": "utility"
+            }
+          ],
+          "electronOther": [
+            {
+              "pid": 9625,
+              "ppid": 1,
+              "rssMb": 5.6,
+              "detail": "electron-helper"
+            }
+          ],
+          "tavroRust": [
+            {
+              "pid": 9645,
+              "ppid": 9597,
+              "rssMb": 7.3,
+              "detail": "serve-multiplex"
+            },
+            {
+              "pid": 9668,
+              "ppid": 1,
+              "rssMb": 6.6,
+              "detail": "terminal-daemon"
+            },
+            {
+              "pid": 9820,
+              "ppid": 9597,
+              "rssMb": 6.8,
+              "detail": "workspace-file-watch"
+            }
+          ],
+          "node": [],
+          "git": [
+            {
+              "pid": 10539,
+              "ppid": 9597,
+              "rssMb": 5.5,
+              "detail": "git"
+            },
+            {
+              "pid": 10540,
+              "ppid": 9597,
+              "rssMb": 5.5,
+              "detail": "git"
+            },
+            {
+              "pid": 10542,
+              "ppid": 10539,
+              "rssMb": 4.3,
+              "detail": "git"
+            },
+            {
+              "pid": 10543,
+              "ppid": 10540,
+              "rssMb": 4.3,
+              "detail": "git"
+            },
+            {
+              "pid": 10545,
+              "ppid": 10543,
+              "rssMb": 6.7,
+              "detail": "git"
+            },
+            {
+              "pid": 10546,
+              "ppid": 10542,
+              "rssMb": 6.7,
+              "detail": "git"
+            },
+            {
+              "pid": 11333,
+              "ppid": 10540,
+              "rssMb": 6,
+              "detail": "git"
+            },
+            {
+              "pid": 11334,
+              "ppid": 10539,
+              "rssMb": 6.2,
+              "detail": "git"
+            }
+          ],
+          "shell": [
+            {
+              "pid": 9716,
+              "ppid": 9597,
+              "rssMb": 1.2,
+              "detail": "shell"
+            },
+            {
+              "pid": 9718,
+              "ppid": 9716,
+              "rssMb": 0.7,
+              "detail": "shell"
+            }
+          ],
+          "other": [
+            {
+              "pid": 9717,
+              "ppid": 9716,
+              "rssMb": 0.7,
+              "detail": "other"
+            }
+          ]
+        },
+        "rustSubcommands": [
+          {
+            "pid": 9645,
+            "ppid": 9597,
+            "subcommand": "serve-multiplex",
+            "rssMb": 7.3
+          },
+          {
+            "pid": 9668,
+            "ppid": 1,
+            "subcommand": "terminal-daemon",
+            "rssMb": 6.6
+          },
+          {
+            "pid": 9820,
+            "ppid": 9597,
+            "subcommand": "workspace-file-watch",
+            "rssMb": 6.8
+          }
+        ],
+        "nodeParcelWatcherCount": 0,
+        "nodeDaemonEntryCount": 0,
+        "gitCount": 8,
+        "rawCommands": [
+          {
+            "pid": 9597,
+            "ppid": 9595,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-perf-isolated-HFmKYu/user-data --use-mock-keychain --remote-debugging-port=56388 --window-size=1440,900"
+          },
+          {
+            "pid": 9625,
+            "ppid": 1,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Helpers/chrome_crashpad_handler --no-rate-limit --no-upload-gzip --monitor-self-annotation=ptype=crashpad-handler --database=/tmp/tavro-perf-isolated-HFmKYu/user-data/Crashpad --annotation=_productName=orca --annotation=_version=1.4.217-local.1797303567090.adfa8bcc76d0 --annotation=plat=OS X --annotation=prod=Electron --annotation=ver=45.4.1 --handshake-fd=20"
+          },
+          {
+            "pid": 9629,
+            "ppid": 9597,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/tmp/tavro-perf-isolated-HFmKYu/user-data --gpu-preferences=WAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAoAAAAAAAAAAgAAAAAAAAADAAAAAEAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --shared-files --field-trial-handle=1718379636,r,2548760496719779966,10858914237664876519,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKit"
+          },
+          {
+            "pid": 9630,
+            "ppid": 9597,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-data-dir=/tmp/tavro-perf-isolated-HFmKYu/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-imag"
+          },
+          {
+            "pid": 9644,
+            "ppid": 9597,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/tmp/tavro-perf-isolated-HFmKYu/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch-schemes=tavro-preview,tavro-extension-api,tavro-plugin-frame --service-wor"
+          },
+          {
+            "pid": 9645,
+            "ppid": 9597,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust serve-multiplex --max-line-bytes 134217728"
+          },
+          {
+            "pid": 9668,
+            "ppid": 1,
+            "command": "/tmp/tavro-perf-isolated-HFmKYu/user-data/daemon-host/macos/terminal-host-e13f9b638999f077441392ff3b7056848e532a37bb9df091899ab716e45e970e/tavro-rust terminal-daemon --socket /tmp/tavro-perf-isolated-HFmKYu/user-data/daemon/daemon-v63.sock --token /tmp/tavro-perf-isolated-HFmKYu/user-data/daemon/daemon-v63.token --pid-record /tmp/tavro-perf-isolated-HFmKYu/user-data/daemon/daemon-v63.pid --launch-nonce 34bf8260-93a5-40d5-afd3-22e464bfd22b --entry-path /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust --app-version 1.4.217-local.1797303567090.adfa8bcc76d0 --spawner-exec-path /tmp/tavro-perf-isolated-HFmKYu/user-data/"
+          },
+          {
+            "pid": 9702,
+            "ppid": 9597,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --user-data-dir=/tmp/tavro-perf-isolated-HFmKYu/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch"
+          },
+          {
+            "pid": 9716,
+            "ppid": 9597,
+            "command": "/bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012kill \"$reader_pid\" 2>/dev/null\\012exit \"$status\" sh subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\""
+          },
+          {
+            "pid": 9717,
+            "ppid": 9716,
+            "command": "/usr/bin/log stream --predicate subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\" --info --style compact"
+          },
+          {
+            "pid": 9718,
+            "ppid": 9716,
+            "command": "/bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012kill \"$reader_pid\" 2>/dev/null\\012exit \"$status\" sh subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\""
+          },
+          {
+            "pid": 9820,
+            "ppid": 9597,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-file-watch"
+          },
+          {
+            "pid": 10539,
+            "ppid": 9597,
+            "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-HFmKYu/tmp/tavro-plugin-git-hZRwpt/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-plugins.git /tmp/tavro-perf-isolated-HFmKYu/"
+          },
+          {
+            "pid": 10540,
+            "ppid": 9597,
+            "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-HFmKYu/tmp/tavro-plugin-git-kleYaX/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-community-plugins.git /tmp/tavro-perf-isolat"
+          },
+          {
+            "pid": 10542,
+            "ppid": 10539,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-plugins.git"
+          },
+          {
+            "pid": 10543,
+            "ppid": 10540,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+          },
+          {
+            "pid": 10545,
+            "ppid": 10543,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+          },
+          {
+            "pid": 10546,
+            "ppid": 10542,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-plugins.git"
+          },
+          {
+            "pid": 11333,
+            "ppid": 10540,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-HFmKYu/tmp/tavro-plugin-git-kleYaX/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 10540 on DragonFlydeMacBook-Pro.local"
+          },
+          {
+            "pid": 11334,
+            "ppid": 10539,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-HFmKYu/tmp/tavro-plugin-git-hZRwpt/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 10539 on DragonFlydeMacBook-Pro.local"
+          }
+        ]
+      },
+      "steadyStateAt16s": {
+        "processCount": 20,
+        "totalRssMb": 527,
+        "groupRssMb": {
+          "main": 163.7,
+          "renderer": 109.5,
+          "gpu": 68.1,
+          "network": 45.1,
+          "utility": 67.5,
+          "electronOther": 5.5,
+          "tavroRust": 20.5,
+          "node": 0,
+          "git": 43.4,
+          "shell": 1.8,
+          "other": 1.8
+        },
+        "groups": {
+          "main": [
+            {
+              "pid": 9597,
+              "ppid": 9595,
+              "rssMb": 163.7,
+              "detail": "main"
+            }
+          ],
+          "renderer": [
+            {
+              "pid": 9644,
+              "ppid": 9597,
+              "rssMb": 109.5,
+              "detail": "renderer"
+            }
+          ],
+          "gpu": [
+            {
+              "pid": 9629,
+              "ppid": 9597,
+              "rssMb": 68.1,
+              "detail": "gpu"
+            }
+          ],
+          "network": [
+            {
+              "pid": 9630,
+              "ppid": 9597,
+              "rssMb": 45.1,
+              "detail": "network"
+            }
+          ],
+          "utility": [
+            {
+              "pid": 9702,
+              "ppid": 9597,
+              "rssMb": 67.5,
+              "detail": "utility"
+            }
+          ],
+          "electronOther": [
+            {
+              "pid": 9625,
+              "ppid": 1,
+              "rssMb": 5.5,
+              "detail": "electron-helper"
+            }
+          ],
+          "tavroRust": [
+            {
+              "pid": 9645,
+              "ppid": 9597,
+              "rssMb": 7.2,
+              "detail": "serve-multiplex"
+            },
+            {
+              "pid": 9668,
+              "ppid": 1,
+              "rssMb": 6.4,
+              "detail": "terminal-daemon"
+            },
+            {
+              "pid": 9820,
+              "ppid": 9597,
+              "rssMb": 6.8,
+              "detail": "workspace-file-watch"
+            }
+          ],
+          "node": [],
+          "git": [
+            {
+              "pid": 10539,
+              "ppid": 9597,
+              "rssMb": 5.2,
+              "detail": "git"
+            },
+            {
+              "pid": 10540,
+              "ppid": 9597,
+              "rssMb": 5.2,
+              "detail": "git"
+            },
+            {
+              "pid": 10542,
+              "ppid": 10539,
+              "rssMb": 4.3,
+              "detail": "git"
+            },
+            {
+              "pid": 10543,
+              "ppid": 10540,
+              "rssMb": 4.3,
+              "detail": "git"
+            },
+            {
+              "pid": 10545,
+              "ppid": 10543,
+              "rssMb": 6.5,
+              "detail": "git"
+            },
+            {
+              "pid": 10546,
+              "ppid": 10542,
+              "rssMb": 6.5,
+              "detail": "git"
+            },
+            {
+              "pid": 11333,
+              "ppid": 10540,
+              "rssMb": 5.6,
+              "detail": "git"
+            },
+            {
+              "pid": 11334,
+              "ppid": 10539,
+              "rssMb": 5.7,
+              "detail": "git"
+            }
+          ],
+          "shell": [
+            {
+              "pid": 9716,
+              "ppid": 9597,
+              "rssMb": 1.1,
+              "detail": "shell"
+            },
+            {
+              "pid": 9718,
+              "ppid": 9716,
+              "rssMb": 0.7,
+              "detail": "shell"
+            }
+          ],
+          "other": [
+            {
+              "pid": 9717,
+              "ppid": 9716,
+              "rssMb": 1.8,
+              "detail": "other"
+            }
+          ]
+        },
+        "rustSubcommands": [
+          {
+            "pid": 9645,
+            "ppid": 9597,
+            "subcommand": "serve-multiplex",
+            "rssMb": 7.2
+          },
+          {
+            "pid": 9668,
+            "ppid": 1,
+            "subcommand": "terminal-daemon",
+            "rssMb": 6.4
+          },
+          {
+            "pid": 9820,
+            "ppid": 9597,
+            "subcommand": "workspace-file-watch",
+            "rssMb": 6.8
+          }
+        ],
+        "nodeParcelWatcherCount": 0,
+        "nodeDaemonEntryCount": 0,
+        "gitCount": 8,
+        "rawCommands": [
+          {
+            "pid": 9597,
+            "ppid": 9595,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-perf-isolated-HFmKYu/user-data --use-mock-keychain --remote-debugging-port=56388 --window-size=1440,900"
+          },
+          {
+            "pid": 9625,
+            "ppid": 1,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Helpers/chrome_crashpad_handler --no-rate-limit --no-upload-gzip --monitor-self-annotation=ptype=crashpad-handler --database=/tmp/tavro-perf-isolated-HFmKYu/user-data/Crashpad --annotation=_productName=orca --annotation=_version=1.4.217-local.1797303567090.adfa8bcc76d0 --annotation=plat=OS X --annotation=prod=Electron --annotation=ver=45.4.1 --handshake-fd=20"
+          },
+          {
+            "pid": 9629,
+            "ppid": 9597,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/tmp/tavro-perf-isolated-HFmKYu/user-data --gpu-preferences=WAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAoAAAAAAAAAAgAAAAAAAAADAAAAAEAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --shared-files --field-trial-handle=1718379636,r,2548760496719779966,10858914237664876519,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKit"
+          },
+          {
+            "pid": 9630,
+            "ppid": 9597,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-data-dir=/tmp/tavro-perf-isolated-HFmKYu/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-imag"
+          },
+          {
+            "pid": 9644,
+            "ppid": 9597,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/tmp/tavro-perf-isolated-HFmKYu/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch-schemes=tavro-preview,tavro-extension-api,tavro-plugin-frame --service-wor"
+          },
+          {
+            "pid": 9645,
+            "ppid": 9597,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust serve-multiplex --max-line-bytes 134217728"
+          },
+          {
+            "pid": 9668,
+            "ppid": 1,
+            "command": "/tmp/tavro-perf-isolated-HFmKYu/user-data/daemon-host/macos/terminal-host-e13f9b638999f077441392ff3b7056848e532a37bb9df091899ab716e45e970e/tavro-rust terminal-daemon --socket /tmp/tavro-perf-isolated-HFmKYu/user-data/daemon/daemon-v63.sock --token /tmp/tavro-perf-isolated-HFmKYu/user-data/daemon/daemon-v63.token --pid-record /tmp/tavro-perf-isolated-HFmKYu/user-data/daemon/daemon-v63.pid --launch-nonce 34bf8260-93a5-40d5-afd3-22e464bfd22b --entry-path /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust --app-version 1.4.217-local.1797303567090.adfa8bcc76d0 --spawner-exec-path /tmp/tavro-perf-isolated-HFmKYu/user-data/"
+          },
+          {
+            "pid": 9702,
+            "ppid": 9597,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --user-data-dir=/tmp/tavro-perf-isolated-HFmKYu/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch"
+          },
+          {
+            "pid": 9716,
+            "ppid": 9597,
+            "command": "/bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012kill \"$reader_pid\" 2>/dev/null\\012exit \"$status\" sh subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\""
+          },
+          {
+            "pid": 9717,
+            "ppid": 9716,
+            "command": "/usr/bin/log stream --predicate subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\" --info --style compact"
+          },
+          {
+            "pid": 9718,
+            "ppid": 9716,
+            "command": "/bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012kill \"$reader_pid\" 2>/dev/null\\012exit \"$status\" sh subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\""
+          },
+          {
+            "pid": 9820,
+            "ppid": 9597,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-file-watch"
+          },
+          {
+            "pid": 10539,
+            "ppid": 9597,
+            "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-HFmKYu/tmp/tavro-plugin-git-hZRwpt/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-plugins.git /tmp/tavro-perf-isolated-HFmKYu/"
+          },
+          {
+            "pid": 10540,
+            "ppid": 9597,
+            "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-HFmKYu/tmp/tavro-plugin-git-kleYaX/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-community-plugins.git /tmp/tavro-perf-isolat"
+          },
+          {
+            "pid": 10542,
+            "ppid": 10539,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-plugins.git"
+          },
+          {
+            "pid": 10543,
+            "ppid": 10540,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+          },
+          {
+            "pid": 10545,
+            "ppid": 10543,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+          },
+          {
+            "pid": 10546,
+            "ppid": 10542,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-plugins.git"
+          },
+          {
+            "pid": 11333,
+            "ppid": 10540,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-HFmKYu/tmp/tavro-plugin-git-kleYaX/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 10540 on DragonFlydeMacBook-Pro.local"
+          },
+          {
+            "pid": 11334,
+            "ppid": 10539,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-HFmKYu/tmp/tavro-plugin-git-hZRwpt/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 10539 on DragonFlydeMacBook-Pro.local"
+          }
+        ]
+      },
+      "rendererExceptions": [],
+      "rendererErrorLogs": [],
+      "logErrorMatches": [],
+      "screenshot": {
+        "path": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/docs/reports/assets/2026-12-15-rust-all-fixes-and-perf-macos-package/packaged-hidden-ui.png",
+        "error": null
+      },
+      "quit": {
+        "invoked": true,
+        "error": null,
+        "exitCode": 0,
+        "exitSignal": null,
+        "exitAtMsSinceLaunch": 16459,
+        "durationMs": 409,
+        "reached": true
+      },
+      "afterQuitRemaining": {
+        "processCount": 1,
+        "totalRssMb": 6.8,
+        "groups": {
+          "main": [],
+          "renderer": [],
+          "gpu": [],
+          "network": [],
+          "utility": [],
+          "electronOther": [],
+          "tavroRust": [
+            {
+              "pid": 9668,
+              "ppid": 1,
+              "rssMb": 6.8,
+              "detail": "terminal-daemon"
+            }
+          ],
+          "node": [],
+          "git": [],
+          "shell": [],
+          "other": []
+        },
+        "gitCount": 0,
+        "nodeParcelWatcherCount": 0,
+        "nodeDaemonEntryCount": 0
+      },
+      "cleanupKills": [
+        {
+          "pid": 9668,
+          "signal": "SIGTERM",
+          "command": "/tmp/tavro-perf-isolated-HFmKYu/user-data/daemon-host/macos/terminal-host-e13f9b638999f077441392ff3b7056848e532a37bb9df091899ab716e45e970e/tavro-rust terminal-daemon --socket /tmp/tavro-perf-isolated-HFmKYu/user-data/daemon/daemon-v63.sock --token /tmp/tavro-perf-isolated-HFmKYu/user-data/daemon/dae"
+        }
+      ],
+      "afterCleanupRemaining": {
+        "processCount": 0,
+        "groups": {
+          "main": [],
+          "renderer": [],
+          "gpu": [],
+          "network": [],
+          "utility": [],
+          "electronOther": [],
+          "tavroRust": [],
+          "node": [],
+          "git": [],
+          "shell": [],
+          "other": []
+        }
+      },
+      "rawLogPath": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/docs/reports/assets/2026-12-15-rust-all-fixes-and-perf-macos-package/isolated-run-1.log"
+    },
+    {
+      "index": 2,
+      "isolatedTmpRoot": "/tmp/tavro-perf-isolated-ynmtBo",
+      "appVersion": null,
+      "devtoolsPortReadyMs": 1167,
+      "rendererReadyMs": 2356,
+      "domState": {
+        "readyState": "complete",
+        "title": "Tavro",
+        "rootChildren": 1,
+        "bodyTextLen": 46,
+        "hasApi": true
+      },
+      "startupMilestonesMs": {
+        "app-ready": 726,
+        "window-created": 1082,
+        "ready-to-show": 1678,
+        "did-finish-load": 1679,
+        "renderer-startup-hydration-done": 2602,
+        "daemon-current-ready": 1971,
+        "daemon-init-done": 1981,
+        "services-initialized": 940,
+        "desktop-startup-handshake": 946
+      },
+      "observedProcessTypes": {
+        "main:main": {
+          "firstMs": 501,
+          "lastMs": 8513,
+          "count": 17
+        },
+        "electronOther:electron-helper": {
+          "firstMs": 1002,
+          "lastMs": 8513,
+          "count": 16
+        },
+        "gpu:gpu": {
+          "firstMs": 1002,
+          "lastMs": 8513,
+          "count": 16
+        },
+        "network:network": {
+          "firstMs": 1002,
+          "lastMs": 8513,
+          "count": 16
+        },
+        "renderer:renderer": {
+          "firstMs": 1002,
+          "lastMs": 8513,
+          "count": 16
+        },
+        "other:other": {
+          "firstMs": 1002,
+          "lastMs": 8513,
+          "count": 27
+        },
+        "tavroRust:serve-multiplex": {
+          "firstMs": 1502,
+          "lastMs": 8513,
+          "count": 15
+        },
+        "tavroRust:terminal-daemon": {
+          "firstMs": 1502,
+          "lastMs": 8513,
+          "count": 15
+        },
+        "node:node-other": {
+          "firstMs": 1502,
+          "lastMs": 1502,
+          "count": 1
+        },
+        "shell:shell": {
+          "firstMs": 2002,
+          "lastMs": 8513,
+          "count": 28
+        },
+        "utility:utility": {
+          "firstMs": 2502,
+          "lastMs": 8513,
+          "count": 13
+        },
+        "tavroRust:workspace-file-watch": {
+          "firstMs": 2502,
+          "lastMs": 8513,
+          "count": 13
+        },
+        "git:git": {
+          "firstMs": 3003,
+          "lastMs": 8513,
+          "count": 85
+        }
+      },
+      "observedSamples": {
+        "main:main": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-perf-isolated-ynmtBo/user-data --use-mock-keychain --remote-debugging-port=56505 --window-size=1440,900",
+        "electronOther:electron-helper": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Helpers/chrome_crashpad_handler --no-rate-limit --no-upload-gzip --monitor-self-annotation=ptype=crashpad-handler --database=/tmp/tavro-perf-isolated-",
+        "gpu:gpu": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/tmp/tavro-perf-isolated-ynmtBo/user-data --gpu-preferences=WAAAAAAA",
+        "network:network": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-d",
+        "renderer:renderer": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/tmp/tavro-perf-isolated-ynmtBo/user-data --standard-schemes=tavro-preview,t",
+        "other:other": "/usr/bin/osascript -e use framework \"AppKit\" -e use scripting additions -e set appPath to system attribute \"TAVRO_APP_BUNDLE_PATH\" -e set ok to current application's NSWorkspace's sharedWorkspace()'s setIcon:(missing value) forFile:appPath options:0 -e if ok is false then error \"Tavro app icon could",
+        "tavroRust:serve-multiplex": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust serve-multiplex --max-line-bytes 134217728",
+        "tavroRust:terminal-daemon": "/tmp/tavro-perf-isolated-ynmtBo/user-data/daemon-host/macos/terminal-host-e13f9b638999f077441392ff3b7056848e532a37bb9df091899ab716e45e970e/tavro-rust terminal-daemon --socket /tmp/tavro-perf-isolated-ynmtBo/user-data/daemon/daemon-v63.sock --token /tmp/tavro-perf-isolated-ynmtBo/user-data/daemon/dae",
+        "node:node-other": "node /opt/homebrew/bin/codex -c approval_policy=never -c features.plugins=false app-server",
+        "shell:shell": "/bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kil",
+        "utility:utility": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --user-data-dir=/",
+        "tavroRust:workspace-file-watch": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-file-watch",
+        "git:git": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-ynmtBo/tmp/tavro-plugin-git-JR6KZo/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=ne"
+      },
+      "observedTavroSubcommands": [
+        "serve-multiplex",
+        "terminal-daemon",
+        "workspace-file-watch"
+      ],
+      "observedNodeKinds": [
+        "node-other"
+      ],
+      "startupGitProcesses": [
+        {
+          "pid": 11917,
+          "firstMs": 3003,
+          "lastMs": 8513,
+          "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-ynmtBo/tmp/tavro-plugin-git-JR6KZo/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=ne"
+        },
+        {
+          "pid": 11918,
+          "firstMs": 3003,
+          "lastMs": 8513,
+          "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-ynmtBo/tmp/tavro-plugin-git-ik3qib/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=ne"
+        },
+        {
+          "pid": 11982,
+          "firstMs": 3003,
+          "lastMs": 8513,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-plugins.git"
+        },
+        {
+          "pid": 11984,
+          "firstMs": 3003,
+          "lastMs": 8513,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+        },
+        {
+          "pid": 12033,
+          "firstMs": 3003,
+          "lastMs": 8513,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-plugins.git"
+        },
+        {
+          "pid": 12037,
+          "firstMs": 3003,
+          "lastMs": 8513,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+        },
+        {
+          "pid": 13300,
+          "firstMs": 5508,
+          "lastMs": 8513,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-ynmtBo/tmp/tavro-plugin-git-JR6KZo/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 11917 on DragonFlydeMacBook-Pro.local"
+        },
+        {
+          "pid": 13302,
+          "firstMs": 6008,
+          "lastMs": 8513,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-ynmtBo/tmp/tavro-plugin-git-ik3qib/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 11918 on DragonFlydeMacBook-Pro.local"
+        }
+      ],
+      "firstGitAtMs": 3003,
+      "gitAfterHydrationDeltaMs": 401,
+      "steadyStateAt12s": {
+        "processCount": 20,
+        "totalRssMb": 847,
+        "groupRssMb": {
+          "main": 281.6,
+          "renderer": 276.8,
+          "gpu": 88,
+          "network": 48.3,
+          "utility": 76.4,
+          "electronOther": 5.6,
+          "tavroRust": 22.3,
+          "node": 0,
+          "git": 45.4,
+          "shell": 1.9,
+          "other": 0.9
+        },
+        "groups": {
+          "main": [
+            {
+              "pid": 11604,
+              "ppid": 9595,
+              "rssMb": 281.6,
+              "detail": "main"
+            }
+          ],
+          "renderer": [
+            {
+              "pid": 11649,
+              "ppid": 11604,
+              "rssMb": 276.8,
+              "detail": "renderer"
+            }
+          ],
+          "gpu": [
+            {
+              "pid": 11636,
+              "ppid": 11604,
+              "rssMb": 88,
+              "detail": "gpu"
+            }
+          ],
+          "network": [
+            {
+              "pid": 11637,
+              "ppid": 11604,
+              "rssMb": 48.3,
+              "detail": "network"
+            }
+          ],
+          "utility": [
+            {
+              "pid": 11739,
+              "ppid": 11604,
+              "rssMb": 76.4,
+              "detail": "utility"
+            }
+          ],
+          "electronOther": [
+            {
+              "pid": 11632,
+              "ppid": 1,
+              "rssMb": 5.6,
+              "detail": "electron-helper"
+            }
+          ],
+          "tavroRust": [
+            {
+              "pid": 11650,
+              "ppid": 11604,
+              "rssMb": 7.3,
+              "detail": "serve-multiplex"
+            },
+            {
+              "pid": 11656,
+              "ppid": 1,
+              "rssMb": 6.8,
+              "detail": "terminal-daemon"
+            },
+            {
+              "pid": 11766,
+              "ppid": 11604,
+              "rssMb": 8.2,
+              "detail": "workspace-file-watch"
+            }
+          ],
+          "node": [],
+          "git": [
+            {
+              "pid": 11917,
+              "ppid": 11604,
+              "rssMb": 5.6,
+              "detail": "git"
+            },
+            {
+              "pid": 11918,
+              "ppid": 11604,
+              "rssMb": 5.6,
+              "detail": "git"
+            },
+            {
+              "pid": 11982,
+              "ppid": 11918,
+              "rssMb": 4.4,
+              "detail": "git"
+            },
+            {
+              "pid": 11984,
+              "ppid": 11917,
+              "rssMb": 4.4,
+              "detail": "git"
+            },
+            {
+              "pid": 12033,
+              "ppid": 11982,
+              "rssMb": 7.1,
+              "detail": "git"
+            },
+            {
+              "pid": 12037,
+              "ppid": 11984,
+              "rssMb": 6.9,
+              "detail": "git"
+            },
+            {
+              "pid": 13300,
+              "ppid": 11917,
+              "rssMb": 6,
+              "detail": "git"
+            },
+            {
+              "pid": 13302,
+              "ppid": 11918,
+              "rssMb": 5.5,
+              "detail": "git"
+            }
+          ],
+          "shell": [
+            {
+              "pid": 11679,
+              "ppid": 11604,
+              "rssMb": 1.2,
+              "detail": "shell"
+            },
+            {
+              "pid": 11681,
+              "ppid": 11679,
+              "rssMb": 0.7,
+              "detail": "shell"
+            }
+          ],
+          "other": [
+            {
+              "pid": 11680,
+              "ppid": 11679,
+              "rssMb": 0.9,
+              "detail": "other"
+            }
+          ]
+        },
+        "rustSubcommands": [
+          {
+            "pid": 11650,
+            "ppid": 11604,
+            "subcommand": "serve-multiplex",
+            "rssMb": 7.3
+          },
+          {
+            "pid": 11656,
+            "ppid": 1,
+            "subcommand": "terminal-daemon",
+            "rssMb": 6.8
+          },
+          {
+            "pid": 11766,
+            "ppid": 11604,
+            "subcommand": "workspace-file-watch",
+            "rssMb": 8.2
+          }
+        ],
+        "nodeParcelWatcherCount": 0,
+        "nodeDaemonEntryCount": 0,
+        "gitCount": 8,
+        "rawCommands": [
+          {
+            "pid": 11604,
+            "ppid": 9595,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-perf-isolated-ynmtBo/user-data --use-mock-keychain --remote-debugging-port=56505 --window-size=1440,900"
+          },
+          {
+            "pid": 11632,
+            "ppid": 1,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Helpers/chrome_crashpad_handler --no-rate-limit --no-upload-gzip --monitor-self-annotation=ptype=crashpad-handler --database=/tmp/tavro-perf-isolated-ynmtBo/user-data/Crashpad --annotation=_productName=orca --annotation=_version=1.4.217-local.1797303567090.adfa8bcc76d0 --annotation=plat=OS X --annotation=prod=Electron --annotation=ver=45.4.1 --handshake-fd=20"
+          },
+          {
+            "pid": 11636,
+            "ppid": 11604,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/tmp/tavro-perf-isolated-ynmtBo/user-data --gpu-preferences=WAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAoAAAAAAAAAAgAAAAAAAAADAAAAAEAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --shared-files --field-trial-handle=1718379636,r,10623678723695282538,15339834063018523246,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKi"
+          },
+          {
+            "pid": 11637,
+            "ppid": 11604,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-data-dir=/tmp/tavro-perf-isolated-ynmtBo/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-imag"
+          },
+          {
+            "pid": 11649,
+            "ppid": 11604,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/tmp/tavro-perf-isolated-ynmtBo/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch-schemes=tavro-preview,tavro-extension-api,tavro-plugin-frame --service-wor"
+          },
+          {
+            "pid": 11650,
+            "ppid": 11604,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust serve-multiplex --max-line-bytes 134217728"
+          },
+          {
+            "pid": 11656,
+            "ppid": 1,
+            "command": "/tmp/tavro-perf-isolated-ynmtBo/user-data/daemon-host/macos/terminal-host-e13f9b638999f077441392ff3b7056848e532a37bb9df091899ab716e45e970e/tavro-rust terminal-daemon --socket /tmp/tavro-perf-isolated-ynmtBo/user-data/daemon/daemon-v63.sock --token /tmp/tavro-perf-isolated-ynmtBo/user-data/daemon/daemon-v63.token --pid-record /tmp/tavro-perf-isolated-ynmtBo/user-data/daemon/daemon-v63.pid --launch-nonce 9903f098-2924-4186-b7d4-5ad6afb64157 --entry-path /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust --app-version 1.4.217-local.1797303567090.adfa8bcc76d0 --spawner-exec-path /tmp/tavro-perf-isolated-ynmtBo/user-data/"
+          },
+          {
+            "pid": 11679,
+            "ppid": 11604,
+            "command": "/bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012kill \"$reader_pid\" 2>/dev/null\\012exit \"$status\" sh subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\""
+          },
+          {
+            "pid": 11680,
+            "ppid": 11679,
+            "command": "/usr/bin/log stream --predicate subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\" --info --style compact"
+          },
+          {
+            "pid": 11681,
+            "ppid": 11679,
+            "command": "/bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012kill \"$reader_pid\" 2>/dev/null\\012exit \"$status\" sh subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\""
+          },
+          {
+            "pid": 11739,
+            "ppid": 11604,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --user-data-dir=/tmp/tavro-perf-isolated-ynmtBo/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch"
+          },
+          {
+            "pid": 11766,
+            "ppid": 11604,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-file-watch"
+          },
+          {
+            "pid": 11917,
+            "ppid": 11604,
+            "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-ynmtBo/tmp/tavro-plugin-git-JR6KZo/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-community-plugins.git /tmp/tavro-perf-isolat"
+          },
+          {
+            "pid": 11918,
+            "ppid": 11604,
+            "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-ynmtBo/tmp/tavro-plugin-git-ik3qib/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-plugins.git /tmp/tavro-perf-isolated-ynmtBo/"
+          },
+          {
+            "pid": 11982,
+            "ppid": 11918,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-plugins.git"
+          },
+          {
+            "pid": 11984,
+            "ppid": 11917,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+          },
+          {
+            "pid": 12033,
+            "ppid": 11982,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-plugins.git"
+          },
+          {
+            "pid": 12037,
+            "ppid": 11984,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+          },
+          {
+            "pid": 13300,
+            "ppid": 11917,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-ynmtBo/tmp/tavro-plugin-git-JR6KZo/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 11917 on DragonFlydeMacBook-Pro.local"
+          },
+          {
+            "pid": 13302,
+            "ppid": 11918,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-ynmtBo/tmp/tavro-plugin-git-ik3qib/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 11918 on DragonFlydeMacBook-Pro.local"
+          }
+        ]
+      },
+      "steadyStateAt16s": {
+        "processCount": 20,
+        "totalRssMb": 556.4,
+        "groupRssMb": {
+          "main": 177.1,
+          "renderer": 124.9,
+          "gpu": 69,
+          "network": 45.7,
+          "utility": 67.5,
+          "electronOther": 5.6,
+          "tavroRust": 21,
+          "node": 0,
+          "git": 43.1,
+          "shell": 1.9,
+          "other": 0.8
+        },
+        "groups": {
+          "main": [
+            {
+              "pid": 11604,
+              "ppid": 9595,
+              "rssMb": 177.1,
+              "detail": "main"
+            }
+          ],
+          "renderer": [
+            {
+              "pid": 11649,
+              "ppid": 11604,
+              "rssMb": 124.9,
+              "detail": "renderer"
+            }
+          ],
+          "gpu": [
+            {
+              "pid": 11636,
+              "ppid": 11604,
+              "rssMb": 69,
+              "detail": "gpu"
+            }
+          ],
+          "network": [
+            {
+              "pid": 11637,
+              "ppid": 11604,
+              "rssMb": 45.7,
+              "detail": "network"
+            }
+          ],
+          "utility": [
+            {
+              "pid": 11739,
+              "ppid": 11604,
+              "rssMb": 67.5,
+              "detail": "utility"
+            }
+          ],
+          "electronOther": [
+            {
+              "pid": 11632,
+              "ppid": 1,
+              "rssMb": 5.6,
+              "detail": "electron-helper"
+            }
+          ],
+          "tavroRust": [
+            {
+              "pid": 11650,
+              "ppid": 11604,
+              "rssMb": 7.3,
+              "detail": "serve-multiplex"
+            },
+            {
+              "pid": 11656,
+              "ppid": 1,
+              "rssMb": 6.3,
+              "detail": "terminal-daemon"
+            },
+            {
+              "pid": 11766,
+              "ppid": 11604,
+              "rssMb": 7.4,
+              "detail": "workspace-file-watch"
+            }
+          ],
+          "node": [],
+          "git": [
+            {
+              "pid": 11917,
+              "ppid": 11604,
+              "rssMb": 5.2,
+              "detail": "git"
+            },
+            {
+              "pid": 11918,
+              "ppid": 11604,
+              "rssMb": 5.2,
+              "detail": "git"
+            },
+            {
+              "pid": 11982,
+              "ppid": 11918,
+              "rssMb": 4.4,
+              "detail": "git"
+            },
+            {
+              "pid": 11984,
+              "ppid": 11917,
+              "rssMb": 4.4,
+              "detail": "git"
+            },
+            {
+              "pid": 12033,
+              "ppid": 11982,
+              "rssMb": 6.5,
+              "detail": "git"
+            },
+            {
+              "pid": 12037,
+              "ppid": 11984,
+              "rssMb": 6.6,
+              "detail": "git"
+            },
+            {
+              "pid": 13300,
+              "ppid": 11917,
+              "rssMb": 5.5,
+              "detail": "git"
+            },
+            {
+              "pid": 13302,
+              "ppid": 11918,
+              "rssMb": 5.3,
+              "detail": "git"
+            }
+          ],
+          "shell": [
+            {
+              "pid": 11679,
+              "ppid": 11604,
+              "rssMb": 1.2,
+              "detail": "shell"
+            },
+            {
+              "pid": 11681,
+              "ppid": 11679,
+              "rssMb": 0.7,
+              "detail": "shell"
+            }
+          ],
+          "other": [
+            {
+              "pid": 11680,
+              "ppid": 11679,
+              "rssMb": 0.8,
+              "detail": "other"
+            }
+          ]
+        },
+        "rustSubcommands": [
+          {
+            "pid": 11650,
+            "ppid": 11604,
+            "subcommand": "serve-multiplex",
+            "rssMb": 7.3
+          },
+          {
+            "pid": 11656,
+            "ppid": 1,
+            "subcommand": "terminal-daemon",
+            "rssMb": 6.3
+          },
+          {
+            "pid": 11766,
+            "ppid": 11604,
+            "subcommand": "workspace-file-watch",
+            "rssMb": 7.4
+          }
+        ],
+        "nodeParcelWatcherCount": 0,
+        "nodeDaemonEntryCount": 0,
+        "gitCount": 8,
+        "rawCommands": [
+          {
+            "pid": 11604,
+            "ppid": 9595,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-perf-isolated-ynmtBo/user-data --use-mock-keychain --remote-debugging-port=56505 --window-size=1440,900"
+          },
+          {
+            "pid": 11632,
+            "ppid": 1,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Helpers/chrome_crashpad_handler --no-rate-limit --no-upload-gzip --monitor-self-annotation=ptype=crashpad-handler --database=/tmp/tavro-perf-isolated-ynmtBo/user-data/Crashpad --annotation=_productName=orca --annotation=_version=1.4.217-local.1797303567090.adfa8bcc76d0 --annotation=plat=OS X --annotation=prod=Electron --annotation=ver=45.4.1 --handshake-fd=20"
+          },
+          {
+            "pid": 11636,
+            "ppid": 11604,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/tmp/tavro-perf-isolated-ynmtBo/user-data --gpu-preferences=WAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAoAAAAAAAAAAgAAAAAAAAADAAAAAEAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --shared-files --field-trial-handle=1718379636,r,10623678723695282538,15339834063018523246,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKi"
+          },
+          {
+            "pid": 11637,
+            "ppid": 11604,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-data-dir=/tmp/tavro-perf-isolated-ynmtBo/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-imag"
+          },
+          {
+            "pid": 11649,
+            "ppid": 11604,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/tmp/tavro-perf-isolated-ynmtBo/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch-schemes=tavro-preview,tavro-extension-api,tavro-plugin-frame --service-wor"
+          },
+          {
+            "pid": 11650,
+            "ppid": 11604,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust serve-multiplex --max-line-bytes 134217728"
+          },
+          {
+            "pid": 11656,
+            "ppid": 1,
+            "command": "/tmp/tavro-perf-isolated-ynmtBo/user-data/daemon-host/macos/terminal-host-e13f9b638999f077441392ff3b7056848e532a37bb9df091899ab716e45e970e/tavro-rust terminal-daemon --socket /tmp/tavro-perf-isolated-ynmtBo/user-data/daemon/daemon-v63.sock --token /tmp/tavro-perf-isolated-ynmtBo/user-data/daemon/daemon-v63.token --pid-record /tmp/tavro-perf-isolated-ynmtBo/user-data/daemon/daemon-v63.pid --launch-nonce 9903f098-2924-4186-b7d4-5ad6afb64157 --entry-path /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust --app-version 1.4.217-local.1797303567090.adfa8bcc76d0 --spawner-exec-path /tmp/tavro-perf-isolated-ynmtBo/user-data/"
+          },
+          {
+            "pid": 11679,
+            "ppid": 11604,
+            "command": "/bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012kill \"$reader_pid\" 2>/dev/null\\012exit \"$status\" sh subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\""
+          },
+          {
+            "pid": 11680,
+            "ppid": 11679,
+            "command": "/usr/bin/log stream --predicate subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\" --info --style compact"
+          },
+          {
+            "pid": 11681,
+            "ppid": 11679,
+            "command": "/bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012kill \"$reader_pid\" 2>/dev/null\\012exit \"$status\" sh subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\""
+          },
+          {
+            "pid": 11739,
+            "ppid": 11604,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --user-data-dir=/tmp/tavro-perf-isolated-ynmtBo/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch"
+          },
+          {
+            "pid": 11766,
+            "ppid": 11604,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-file-watch"
+          },
+          {
+            "pid": 11917,
+            "ppid": 11604,
+            "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-ynmtBo/tmp/tavro-plugin-git-JR6KZo/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-community-plugins.git /tmp/tavro-perf-isolat"
+          },
+          {
+            "pid": 11918,
+            "ppid": 11604,
+            "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-ynmtBo/tmp/tavro-plugin-git-ik3qib/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-plugins.git /tmp/tavro-perf-isolated-ynmtBo/"
+          },
+          {
+            "pid": 11982,
+            "ppid": 11918,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-plugins.git"
+          },
+          {
+            "pid": 11984,
+            "ppid": 11917,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+          },
+          {
+            "pid": 12033,
+            "ppid": 11982,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-plugins.git"
+          },
+          {
+            "pid": 12037,
+            "ppid": 11984,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+          },
+          {
+            "pid": 13300,
+            "ppid": 11917,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-ynmtBo/tmp/tavro-plugin-git-JR6KZo/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 11917 on DragonFlydeMacBook-Pro.local"
+          },
+          {
+            "pid": 13302,
+            "ppid": 11918,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-ynmtBo/tmp/tavro-plugin-git-ik3qib/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 11918 on DragonFlydeMacBook-Pro.local"
+          }
+        ]
+      },
+      "rendererExceptions": [],
+      "rendererErrorLogs": [],
+      "logErrorMatches": [],
+      "screenshot": {
+        "path": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/docs/reports/assets/2026-12-15-rust-all-fixes-and-perf-macos-package/packaged-hidden-ui.png",
+        "error": null
+      },
+      "quit": {
+        "invoked": true,
+        "error": null,
+        "exitCode": 0,
+        "exitSignal": null,
+        "exitAtMsSinceLaunch": 16755,
+        "durationMs": 684,
+        "reached": true
+      },
+      "afterQuitRemaining": {
+        "processCount": 1,
+        "totalRssMb": 6.9,
+        "groups": {
+          "main": [],
+          "renderer": [],
+          "gpu": [],
+          "network": [],
+          "utility": [],
+          "electronOther": [],
+          "tavroRust": [
+            {
+              "pid": 11656,
+              "ppid": 1,
+              "rssMb": 6.9,
+              "detail": "terminal-daemon"
+            }
+          ],
+          "node": [],
+          "git": [],
+          "shell": [],
+          "other": []
+        },
+        "gitCount": 0,
+        "nodeParcelWatcherCount": 0,
+        "nodeDaemonEntryCount": 0
+      },
+      "cleanupKills": [
+        {
+          "pid": 11656,
+          "signal": "SIGTERM",
+          "command": "/tmp/tavro-perf-isolated-ynmtBo/user-data/daemon-host/macos/terminal-host-e13f9b638999f077441392ff3b7056848e532a37bb9df091899ab716e45e970e/tavro-rust terminal-daemon --socket /tmp/tavro-perf-isolated-ynmtBo/user-data/daemon/daemon-v63.sock --token /tmp/tavro-perf-isolated-ynmtBo/user-data/daemon/dae"
+        }
+      ],
+      "afterCleanupRemaining": {
+        "processCount": 0,
+        "groups": {
+          "main": [],
+          "renderer": [],
+          "gpu": [],
+          "network": [],
+          "utility": [],
+          "electronOther": [],
+          "tavroRust": [],
+          "node": [],
+          "git": [],
+          "shell": [],
+          "other": []
+        }
+      },
+      "rawLogPath": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/docs/reports/assets/2026-12-15-rust-all-fixes-and-perf-macos-package/isolated-run-2.log"
+    },
+    {
+      "index": 3,
+      "isolatedTmpRoot": "/tmp/tavro-perf-isolated-v9m2Fg",
+      "appVersion": null,
+      "devtoolsPortReadyMs": 1207,
+      "rendererReadyMs": 1804,
+      "domState": {
+        "readyState": "complete",
+        "title": "Tavro",
+        "rootChildren": 1,
+        "bodyTextLen": 44,
+        "hasApi": true
+      },
+      "startupMilestonesMs": {
+        "app-ready": 754,
+        "window-created": 1118,
+        "ready-to-show": 1517,
+        "did-finish-load": 1518,
+        "renderer-startup-hydration-done": 1958,
+        "daemon-current-ready": 1743,
+        "daemon-init-done": 1754,
+        "services-initialized": 976,
+        "desktop-startup-handshake": 983
+      },
+      "observedProcessTypes": {
+        "main:main": {
+          "firstMs": 501,
+          "lastMs": 8520,
+          "count": 17
+        },
+        "electronOther:electron-helper": {
+          "firstMs": 1003,
+          "lastMs": 8520,
+          "count": 16
+        },
+        "gpu:gpu": {
+          "firstMs": 1003,
+          "lastMs": 8520,
+          "count": 16
+        },
+        "network:network": {
+          "firstMs": 1003,
+          "lastMs": 8520,
+          "count": 16
+        },
+        "renderer:renderer": {
+          "firstMs": 1003,
+          "lastMs": 8520,
+          "count": 16
+        },
+        "other:other": {
+          "firstMs": 1003,
+          "lastMs": 8520,
+          "count": 31
+        },
+        "tavroRust:serve-multiplex": {
+          "firstMs": 1503,
+          "lastMs": 8520,
+          "count": 15
+        },
+        "tavroRust:terminal-daemon": {
+          "firstMs": 1503,
+          "lastMs": 8520,
+          "count": 15
+        },
+        "shell:shell": {
+          "firstMs": 2008,
+          "lastMs": 8520,
+          "count": 28
+        },
+        "tavroRust:workspace-file-watch": {
+          "firstMs": 2008,
+          "lastMs": 8520,
+          "count": 14
+        },
+        "utility:utility": {
+          "firstMs": 2008,
+          "lastMs": 8520,
+          "count": 14
+        },
+        "git:git": {
+          "firstMs": 2508,
+          "lastMs": 8520,
+          "count": 98
+        }
+      },
+      "observedSamples": {
+        "main:main": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-perf-isolated-v9m2Fg/user-data --use-mock-keychain --remote-debugging-port=56634 --window-size=1440,900",
+        "electronOther:electron-helper": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Helpers/chrome_crashpad_handler --no-rate-limit --no-upload-gzip --monitor-self-annotation=ptype=crashpad-handler --database=/tmp/tavro-perf-isolated-",
+        "gpu:gpu": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/tmp/tavro-perf-isolated-v9m2Fg/user-data --gpu-preferences=WAAAAAAA",
+        "network:network": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-d",
+        "renderer:renderer": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/tmp/tavro-perf-isolated-v9m2Fg/user-data --standard-schemes=tavro-preview,t",
+        "other:other": "/usr/bin/osascript -e use framework \"AppKit\" -e use scripting additions -e set appPath to system attribute \"TAVRO_APP_BUNDLE_PATH\" -e set ok to current application's NSWorkspace's sharedWorkspace()'s setIcon:(missing value) forFile:appPath options:0 -e if ok is false then error \"Tavro app icon could",
+        "tavroRust:serve-multiplex": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust serve-multiplex --max-line-bytes 134217728",
+        "tavroRust:terminal-daemon": "/tmp/tavro-perf-isolated-v9m2Fg/user-data/daemon-host/macos/terminal-host-e13f9b638999f077441392ff3b7056848e532a37bb9df091899ab716e45e970e/tavro-rust terminal-daemon --socket /tmp/tavro-perf-isolated-v9m2Fg/user-data/daemon/daemon-v63.sock --token /tmp/tavro-perf-isolated-v9m2Fg/user-data/daemon/dae",
+        "shell:shell": "/bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kil",
+        "tavroRust:workspace-file-watch": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-file-watch",
+        "utility:utility": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --user-data-dir=/",
+        "git:git": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-v9m2Fg/tmp/tavro-plugin-git-P1I5q5/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=ne"
+      },
+      "observedTavroSubcommands": [
+        "serve-multiplex",
+        "terminal-daemon",
+        "workspace-file-watch"
+      ],
+      "observedNodeKinds": [],
+      "startupGitProcesses": [
+        {
+          "pid": 14438,
+          "firstMs": 2508,
+          "lastMs": 8520,
+          "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-v9m2Fg/tmp/tavro-plugin-git-P1I5q5/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=ne"
+        },
+        {
+          "pid": 14439,
+          "firstMs": 2508,
+          "lastMs": 8520,
+          "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-v9m2Fg/tmp/tavro-plugin-git-2Us2sN/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=ne"
+        },
+        {
+          "pid": 14440,
+          "firstMs": 2508,
+          "lastMs": 8520,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+        },
+        {
+          "pid": 14441,
+          "firstMs": 2508,
+          "lastMs": 8520,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-plugins.git"
+        },
+        {
+          "pid": 14442,
+          "firstMs": 2508,
+          "lastMs": 8520,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-plugins.git"
+        },
+        {
+          "pid": 14443,
+          "firstMs": 2508,
+          "lastMs": 8520,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+        },
+        {
+          "pid": 15213,
+          "firstMs": 4012,
+          "lastMs": 8520,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-v9m2Fg/tmp/tavro-plugin-git-2Us2sN/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 14439 on DragonFlydeMacBook-Pro.local"
+        },
+        {
+          "pid": 15214,
+          "firstMs": 4012,
+          "lastMs": 8520,
+          "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-v9m2Fg/tmp/tavro-plugin-git-P1I5q5/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 14438 on DragonFlydeMacBook-Pro.local"
+        }
+      ],
+      "firstGitAtMs": 2508,
+      "gitAfterHydrationDeltaMs": 550,
+      "steadyStateAt12s": {
+        "processCount": 20,
+        "totalRssMb": 614.5,
+        "groupRssMb": {
+          "main": 198.8,
+          "renderer": 158.7,
+          "gpu": 71.8,
+          "network": 46.9,
+          "utility": 64.1,
+          "electronOther": 5.6,
+          "tavroRust": 21.3,
+          "node": 0,
+          "git": 43.6,
+          "shell": 1.9,
+          "other": 1.9
+        },
+        "groups": {
+          "main": [
+            {
+              "pid": 13450,
+              "ppid": 9595,
+              "rssMb": 198.8,
+              "detail": "main"
+            }
+          ],
+          "renderer": [
+            {
+              "pid": 13601,
+              "ppid": 13450,
+              "rssMb": 158.7,
+              "detail": "renderer"
+            }
+          ],
+          "gpu": [
+            {
+              "pid": 13588,
+              "ppid": 13450,
+              "rssMb": 71.8,
+              "detail": "gpu"
+            }
+          ],
+          "network": [
+            {
+              "pid": 13589,
+              "ppid": 13450,
+              "rssMb": 46.9,
+              "detail": "network"
+            }
+          ],
+          "utility": [
+            {
+              "pid": 13925,
+              "ppid": 13450,
+              "rssMb": 64.1,
+              "detail": "utility"
+            }
+          ],
+          "electronOther": [
+            {
+              "pid": 13584,
+              "ppid": 1,
+              "rssMb": 5.6,
+              "detail": "electron-helper"
+            }
+          ],
+          "tavroRust": [
+            {
+              "pid": 13602,
+              "ppid": 13450,
+              "rssMb": 7.2,
+              "detail": "serve-multiplex"
+            },
+            {
+              "pid": 13608,
+              "ppid": 1,
+              "rssMb": 6.7,
+              "detail": "terminal-daemon"
+            },
+            {
+              "pid": 13909,
+              "ppid": 13450,
+              "rssMb": 7.4,
+              "detail": "workspace-file-watch"
+            }
+          ],
+          "node": [],
+          "git": [
+            {
+              "pid": 14438,
+              "ppid": 13450,
+              "rssMb": 5.2,
+              "detail": "git"
+            },
+            {
+              "pid": 14439,
+              "ppid": 13450,
+              "rssMb": 5.2,
+              "detail": "git"
+            },
+            {
+              "pid": 14440,
+              "ppid": 14438,
+              "rssMb": 4.4,
+              "detail": "git"
+            },
+            {
+              "pid": 14441,
+              "ppid": 14439,
+              "rssMb": 4.4,
+              "detail": "git"
+            },
+            {
+              "pid": 14442,
+              "ppid": 14441,
+              "rssMb": 6.6,
+              "detail": "git"
+            },
+            {
+              "pid": 14443,
+              "ppid": 14440,
+              "rssMb": 6.5,
+              "detail": "git"
+            },
+            {
+              "pid": 15213,
+              "ppid": 14439,
+              "rssMb": 5.8,
+              "detail": "git"
+            },
+            {
+              "pid": 15214,
+              "ppid": 14438,
+              "rssMb": 5.6,
+              "detail": "git"
+            }
+          ],
+          "shell": [
+            {
+              "pid": 13631,
+              "ppid": 13450,
+              "rssMb": 1.2,
+              "detail": "shell"
+            },
+            {
+              "pid": 13633,
+              "ppid": 13631,
+              "rssMb": 0.7,
+              "detail": "shell"
+            }
+          ],
+          "other": [
+            {
+              "pid": 13632,
+              "ppid": 13631,
+              "rssMb": 1.9,
+              "detail": "other"
+            }
+          ]
+        },
+        "rustSubcommands": [
+          {
+            "pid": 13602,
+            "ppid": 13450,
+            "subcommand": "serve-multiplex",
+            "rssMb": 7.2
+          },
+          {
+            "pid": 13608,
+            "ppid": 1,
+            "subcommand": "terminal-daemon",
+            "rssMb": 6.7
+          },
+          {
+            "pid": 13909,
+            "ppid": 13450,
+            "subcommand": "workspace-file-watch",
+            "rssMb": 7.4
+          }
+        ],
+        "nodeParcelWatcherCount": 0,
+        "nodeDaemonEntryCount": 0,
+        "gitCount": 8,
+        "rawCommands": [
+          {
+            "pid": 13450,
+            "ppid": 9595,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-perf-isolated-v9m2Fg/user-data --use-mock-keychain --remote-debugging-port=56634 --window-size=1440,900"
+          },
+          {
+            "pid": 13584,
+            "ppid": 1,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Helpers/chrome_crashpad_handler --no-rate-limit --no-upload-gzip --monitor-self-annotation=ptype=crashpad-handler --database=/tmp/tavro-perf-isolated-v9m2Fg/user-data/Crashpad --annotation=_productName=orca --annotation=_version=1.4.217-local.1797303567090.adfa8bcc76d0 --annotation=plat=OS X --annotation=prod=Electron --annotation=ver=45.4.1 --handshake-fd=20"
+          },
+          {
+            "pid": 13588,
+            "ppid": 13450,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/tmp/tavro-perf-isolated-v9m2Fg/user-data --gpu-preferences=WAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAoAAAAAAAAAAgAAAAAAAAADAAAAAEAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --shared-files --field-trial-handle=1718379636,r,4409450123967187780,11834654283148296167,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKit"
+          },
+          {
+            "pid": 13589,
+            "ppid": 13450,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-data-dir=/tmp/tavro-perf-isolated-v9m2Fg/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-imag"
+          },
+          {
+            "pid": 13601,
+            "ppid": 13450,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/tmp/tavro-perf-isolated-v9m2Fg/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch-schemes=tavro-preview,tavro-extension-api,tavro-plugin-frame --service-wor"
+          },
+          {
+            "pid": 13602,
+            "ppid": 13450,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust serve-multiplex --max-line-bytes 134217728"
+          },
+          {
+            "pid": 13608,
+            "ppid": 1,
+            "command": "/tmp/tavro-perf-isolated-v9m2Fg/user-data/daemon-host/macos/terminal-host-e13f9b638999f077441392ff3b7056848e532a37bb9df091899ab716e45e970e/tavro-rust terminal-daemon --socket /tmp/tavro-perf-isolated-v9m2Fg/user-data/daemon/daemon-v63.sock --token /tmp/tavro-perf-isolated-v9m2Fg/user-data/daemon/daemon-v63.token --pid-record /tmp/tavro-perf-isolated-v9m2Fg/user-data/daemon/daemon-v63.pid --launch-nonce dbeb7e72-c2ce-4763-bed6-22f89fc239c0 --entry-path /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust --app-version 1.4.217-local.1797303567090.adfa8bcc76d0 --spawner-exec-path /tmp/tavro-perf-isolated-v9m2Fg/user-data/"
+          },
+          {
+            "pid": 13631,
+            "ppid": 13450,
+            "command": "/bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012kill \"$reader_pid\" 2>/dev/null\\012exit \"$status\" sh subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\""
+          },
+          {
+            "pid": 13632,
+            "ppid": 13631,
+            "command": "/usr/bin/log stream --predicate subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\" --info --style compact"
+          },
+          {
+            "pid": 13633,
+            "ppid": 13631,
+            "command": "/bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012kill \"$reader_pid\" 2>/dev/null\\012exit \"$status\" sh subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\""
+          },
+          {
+            "pid": 13909,
+            "ppid": 13450,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-file-watch"
+          },
+          {
+            "pid": 13925,
+            "ppid": 13450,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --user-data-dir=/tmp/tavro-perf-isolated-v9m2Fg/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch"
+          },
+          {
+            "pid": 14438,
+            "ppid": 13450,
+            "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-v9m2Fg/tmp/tavro-plugin-git-P1I5q5/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-community-plugins.git /tmp/tavro-perf-isolat"
+          },
+          {
+            "pid": 14439,
+            "ppid": 13450,
+            "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-v9m2Fg/tmp/tavro-plugin-git-2Us2sN/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-plugins.git /tmp/tavro-perf-isolated-v9m2Fg/"
+          },
+          {
+            "pid": 14440,
+            "ppid": 14438,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+          },
+          {
+            "pid": 14441,
+            "ppid": 14439,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-plugins.git"
+          },
+          {
+            "pid": 14442,
+            "ppid": 14441,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-plugins.git"
+          },
+          {
+            "pid": 14443,
+            "ppid": 14440,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+          },
+          {
+            "pid": 15213,
+            "ppid": 14439,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-v9m2Fg/tmp/tavro-plugin-git-2Us2sN/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 14439 on DragonFlydeMacBook-Pro.local"
+          },
+          {
+            "pid": 15214,
+            "ppid": 14438,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-v9m2Fg/tmp/tavro-plugin-git-P1I5q5/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 14438 on DragonFlydeMacBook-Pro.local"
+          }
+        ]
+      },
+      "steadyStateAt16s": {
+        "processCount": 20,
+        "totalRssMb": 580.8,
+        "groupRssMb": {
+          "main": 179.7,
+          "renderer": 142.8,
+          "gpu": 71.7,
+          "network": 46.5,
+          "utility": 66.9,
+          "electronOther": 5.6,
+          "tavroRust": 20.6,
+          "node": 0,
+          "git": 43.2,
+          "shell": 1.9,
+          "other": 1.9
+        },
+        "groups": {
+          "main": [
+            {
+              "pid": 13450,
+              "ppid": 9595,
+              "rssMb": 179.7,
+              "detail": "main"
+            }
+          ],
+          "renderer": [
+            {
+              "pid": 13601,
+              "ppid": 13450,
+              "rssMb": 142.8,
+              "detail": "renderer"
+            }
+          ],
+          "gpu": [
+            {
+              "pid": 13588,
+              "ppid": 13450,
+              "rssMb": 71.7,
+              "detail": "gpu"
+            }
+          ],
+          "network": [
+            {
+              "pid": 13589,
+              "ppid": 13450,
+              "rssMb": 46.5,
+              "detail": "network"
+            }
+          ],
+          "utility": [
+            {
+              "pid": 13925,
+              "ppid": 13450,
+              "rssMb": 66.9,
+              "detail": "utility"
+            }
+          ],
+          "electronOther": [
+            {
+              "pid": 13584,
+              "ppid": 1,
+              "rssMb": 5.6,
+              "detail": "electron-helper"
+            }
+          ],
+          "tavroRust": [
+            {
+              "pid": 13602,
+              "ppid": 13450,
+              "rssMb": 7.3,
+              "detail": "serve-multiplex"
+            },
+            {
+              "pid": 13608,
+              "ppid": 1,
+              "rssMb": 6.5,
+              "detail": "terminal-daemon"
+            },
+            {
+              "pid": 13909,
+              "ppid": 13450,
+              "rssMb": 6.8,
+              "detail": "workspace-file-watch"
+            }
+          ],
+          "node": [],
+          "git": [
+            {
+              "pid": 14438,
+              "ppid": 13450,
+              "rssMb": 5.2,
+              "detail": "git"
+            },
+            {
+              "pid": 14439,
+              "ppid": 13450,
+              "rssMb": 5.2,
+              "detail": "git"
+            },
+            {
+              "pid": 14440,
+              "ppid": 14438,
+              "rssMb": 4.4,
+              "detail": "git"
+            },
+            {
+              "pid": 14441,
+              "ppid": 14439,
+              "rssMb": 4.4,
+              "detail": "git"
+            },
+            {
+              "pid": 14442,
+              "ppid": 14441,
+              "rssMb": 6.6,
+              "detail": "git"
+            },
+            {
+              "pid": 14443,
+              "ppid": 14440,
+              "rssMb": 6.5,
+              "detail": "git"
+            },
+            {
+              "pid": 15213,
+              "ppid": 14439,
+              "rssMb": 5.5,
+              "detail": "git"
+            },
+            {
+              "pid": 15214,
+              "ppid": 14438,
+              "rssMb": 5.4,
+              "detail": "git"
+            }
+          ],
+          "shell": [
+            {
+              "pid": 13631,
+              "ppid": 13450,
+              "rssMb": 1.2,
+              "detail": "shell"
+            },
+            {
+              "pid": 13633,
+              "ppid": 13631,
+              "rssMb": 0.7,
+              "detail": "shell"
+            }
+          ],
+          "other": [
+            {
+              "pid": 13632,
+              "ppid": 13631,
+              "rssMb": 1.9,
+              "detail": "other"
+            }
+          ]
+        },
+        "rustSubcommands": [
+          {
+            "pid": 13602,
+            "ppid": 13450,
+            "subcommand": "serve-multiplex",
+            "rssMb": 7.3
+          },
+          {
+            "pid": 13608,
+            "ppid": 1,
+            "subcommand": "terminal-daemon",
+            "rssMb": 6.5
+          },
+          {
+            "pid": 13909,
+            "ppid": 13450,
+            "subcommand": "workspace-file-watch",
+            "rssMb": 6.8
+          }
+        ],
+        "nodeParcelWatcherCount": 0,
+        "nodeDaemonEntryCount": 0,
+        "gitCount": 8,
+        "rawCommands": [
+          {
+            "pid": 13450,
+            "ppid": 9595,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-perf-isolated-v9m2Fg/user-data --use-mock-keychain --remote-debugging-port=56634 --window-size=1440,900"
+          },
+          {
+            "pid": 13584,
+            "ppid": 1,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Electron Framework.framework/Helpers/chrome_crashpad_handler --no-rate-limit --no-upload-gzip --monitor-self-annotation=ptype=crashpad-handler --database=/tmp/tavro-perf-isolated-v9m2Fg/user-data/Crashpad --annotation=_productName=orca --annotation=_version=1.4.217-local.1797303567090.adfa8bcc76d0 --annotation=plat=OS X --annotation=prod=Electron --annotation=ver=45.4.1 --handshake-fd=20"
+          },
+          {
+            "pid": 13588,
+            "ppid": 13450,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=/tmp/tavro-perf-isolated-v9m2Fg/user-data --gpu-preferences=WAAAAAAAAAAgAQAEAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAoAAAAAAAAAAgAAAAAAAAADAAAAAEAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --shared-files --field-trial-handle=1718379636,r,4409450123967187780,11834654283148296167,262144 --enable-features=EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker,ScreenCaptureKitPickerScreen,ScreenCaptureKit"
+          },
+          {
+            "pid": 13589,
+            "ppid": 13450,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=network --disable-quic --user-data-dir=/tmp/tavro-perf-isolated-v9m2Fg/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-imag"
+          },
+          {
+            "pid": 13601,
+            "ppid": 13450,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper (Renderer).app/Contents/MacOS/Dravion Helper (Renderer) --type=renderer --user-data-dir=/tmp/tavro-perf-isolated-v9m2Fg/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch-schemes=tavro-preview,tavro-extension-api,tavro-plugin-frame --service-wor"
+          },
+          {
+            "pid": 13602,
+            "ppid": 13450,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust serve-multiplex --max-line-bytes 134217728"
+          },
+          {
+            "pid": 13608,
+            "ppid": 1,
+            "command": "/tmp/tavro-perf-isolated-v9m2Fg/user-data/daemon-host/macos/terminal-host-e13f9b638999f077441392ff3b7056848e532a37bb9df091899ab716e45e970e/tavro-rust terminal-daemon --socket /tmp/tavro-perf-isolated-v9m2Fg/user-data/daemon/daemon-v63.sock --token /tmp/tavro-perf-isolated-v9m2Fg/user-data/daemon/daemon-v63.token --pid-record /tmp/tavro-perf-isolated-v9m2Fg/user-data/daemon/daemon-v63.pid --launch-nonce dbeb7e72-c2ce-4763-bed6-22f89fc239c0 --entry-path /Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust --app-version 1.4.217-local.1797303567090.adfa8bcc76d0 --spawner-exec-path /tmp/tavro-perf-isolated-v9m2Fg/user-data/"
+          },
+          {
+            "pid": 13631,
+            "ppid": 13450,
+            "command": "/bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012kill \"$reader_pid\" 2>/dev/null\\012exit \"$status\" sh subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\""
+          },
+          {
+            "pid": 13632,
+            "ppid": 13631,
+            "command": "/usr/bin/log stream --predicate subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\" --info --style compact"
+          },
+          {
+            "pid": 13633,
+            "ppid": 13631,
+            "command": "/bin/sh -c set +eu\\012exec 3<&0\\012log_pid=\\012term=\\012trap 'term=1; [ -n \"$log_pid\" ] && kill \"$log_pid\" 2>/dev/null' TERM INT HUP\\012/usr/bin/log stream --predicate \"$1\" --info --style compact </dev/null 3<&- &\\012log_pid=$!\\012[ -n \"$term\" ] && kill \"$log_pid\" 2>/dev/null\\012{ read -r _ <&3; kill \"$log_pid\" 2>/dev/null; } &\\012reader_pid=$!\\012wait \"$log_pid\"\\012status=$?\\012kill \"$reader_pid\" 2>/dev/null\\012exit \"$status\" sh subsystem == \"com.apple.TCC\" AND eventMessage CONTAINS \"AUTHREQ_PROMPTING\""
+          },
+          {
+            "pid": 13909,
+            "ppid": 13450,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/MacOS/tavro-rust workspace-file-watch"
+          },
+          {
+            "pid": 13925,
+            "ppid": 13450,
+            "command": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/dist/mac-arm64/Tavro.app/Contents/Frameworks/Dravion Helper.app/Contents/MacOS/Dravion Helper --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --disable-quic --user-data-dir=/tmp/tavro-perf-isolated-v9m2Fg/user-data --standard-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --secure-schemes=tavro-preview,tavro-media,tavro-jira-image,tavro-extension-api,tavro-plugin-image,tavro-plugin-frame,tavro-connector-avatar --cors-schemes=tavro-preview,tavro-extension-api,tavro-plugin-image --fetch"
+          },
+          {
+            "pid": 14438,
+            "ppid": 13450,
+            "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-v9m2Fg/tmp/tavro-plugin-git-P1I5q5/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-community-plugins.git /tmp/tavro-perf-isolat"
+          },
+          {
+            "pid": 14439,
+            "ppid": 13450,
+            "command": "/Library/Developer/CommandLineTools/usr/bin/git -c core.hooksPath=/tmp/tavro-perf-isolated-v9m2Fg/tmp/tavro-plugin-git-2Us2sN/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-plugins.git /tmp/tavro-perf-isolated-v9m2Fg/"
+          },
+          {
+            "pid": 14440,
+            "ppid": 14438,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+          },
+          {
+            "pid": 14441,
+            "ppid": 14439,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git remote-https origin https://github.com/stablyai/orca-plugins.git"
+          },
+          {
+            "pid": 14442,
+            "ppid": 14441,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-plugins.git"
+          },
+          {
+            "pid": 14443,
+            "ppid": 14440,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git-remote-https origin https://github.com/stablyai/orca-community-plugins.git"
+          },
+          {
+            "pid": 15213,
+            "ppid": 14439,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-v9m2Fg/tmp/tavro-plugin-git-2Us2sN/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 14439 on DragonFlydeMacBook-Pro.local"
+          },
+          {
+            "pid": 15214,
+            "ppid": 14438,
+            "command": "/Library/Developer/CommandLineTools/usr/libexec/git-core/git --shallow-file /private/tmp/tavro-perf-isolated-v9m2Fg/tmp/tavro-plugin-git-P1I5q5/repository/.git/shallow.lock index-pack --stdin --fix-thin --keep=fetch-pack 14438 on DragonFlydeMacBook-Pro.local"
+          }
+        ]
+      },
+      "rendererExceptions": [],
+      "rendererErrorLogs": [],
+      "logErrorMatches": [],
+      "screenshot": {
+        "path": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/docs/reports/assets/2026-12-15-rust-all-fixes-and-perf-macos-package/packaged-hidden-ui.png",
+        "error": null
+      },
+      "quit": {
+        "invoked": true,
+        "error": null,
+        "exitCode": 0,
+        "exitSignal": null,
+        "exitAtMsSinceLaunch": 16308,
+        "durationMs": 257,
+        "reached": true
+      },
+      "afterQuitRemaining": {
+        "processCount": 1,
+        "totalRssMb": 6.8,
+        "groups": {
+          "main": [],
+          "renderer": [],
+          "gpu": [],
+          "network": [],
+          "utility": [],
+          "electronOther": [],
+          "tavroRust": [
+            {
+              "pid": 13608,
+              "ppid": 1,
+              "rssMb": 6.8,
+              "detail": "terminal-daemon"
+            }
+          ],
+          "node": [],
+          "git": [],
+          "shell": [],
+          "other": []
+        },
+        "gitCount": 0,
+        "nodeParcelWatcherCount": 0,
+        "nodeDaemonEntryCount": 0
+      },
+      "cleanupKills": [
+        {
+          "pid": 13608,
+          "signal": "SIGTERM",
+          "command": "/tmp/tavro-perf-isolated-v9m2Fg/user-data/daemon-host/macos/terminal-host-e13f9b638999f077441392ff3b7056848e532a37bb9df091899ab716e45e970e/tavro-rust terminal-daemon --socket /tmp/tavro-perf-isolated-v9m2Fg/user-data/daemon/daemon-v63.sock --token /tmp/tavro-perf-isolated-v9m2Fg/user-data/daemon/dae"
+        }
+      ],
+      "afterCleanupRemaining": {
+        "processCount": 0,
+        "groups": {
+          "main": [],
+          "renderer": [],
+          "gpu": [],
+          "network": [],
+          "utility": [],
+          "electronOther": [],
+          "tavroRust": [],
+          "node": [],
+          "git": [],
+          "shell": [],
+          "other": []
+        }
+      },
+      "rawLogPath": "/Users/dragonfly/tavro/workspaces/Tavro/rust-all-fixes-and-perf-integration/docs/reports/assets/2026-12-15-rust-all-fixes-and-perf-macos-package/isolated-run-3.log"
+    }
+  ],
+  "medians": {
+    "devtoolsPortReadyMs": 1207,
+    "rendererReadyMs": 2356,
+    "app-ready": 754,
+    "window-created": 1118,
+    "ready-to-show": 1678,
+    "did-finish-load": 1679,
+    "renderer-startup-hydration-done": 2602,
+    "daemon-current-ready": 1971
+  }
+}
