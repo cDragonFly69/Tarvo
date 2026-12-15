@@ -26,7 +26,8 @@ import {
 } from '../../../shared/repository/creation/repo-create-failure-copy'
 import { emitRepoAdded } from './repo-added-telemetry'
 import { notifyReposChanged } from './repos-changed-notification'
-import { addLocalRepoFromPath, restoreLocalProject } from './local-repo-registration'
+import { addLocalRepoFromPath } from './local-repo-registration'
+import { restoreProjectOnReopen } from '../../workspaces/catalog/project-reopen-restoration'
 import { getDefaultCreateProjectParent } from '../../runtime/repositories/default-create-project-parent'
 
 const GIT_AVAILABILITY_TIMEOUT_MS = 1500
@@ -59,7 +60,7 @@ export function registerRepoCreationHandlers(
       if ('error' in result) {
         return result
       }
-      const opened = result.alreadyExisted ? restoreLocalProject(store, result.repo) : result
+      const opened = result.alreadyExisted ? restoreProjectOnReopen(store, result.repo) : result
       if ('error' in opened) {
         return opened
       }

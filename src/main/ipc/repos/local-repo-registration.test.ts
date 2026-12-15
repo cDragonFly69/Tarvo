@@ -6,10 +6,14 @@ import { expect, it, vi } from 'vitest'
 import { createLocalProjectRecord } from '../../workspaces/catalog/local-project-record'
 import { mergeWorktreeMetaForWrite } from '../../persistence/loading-store/worktree-metadata/worktree-meta-write-normalization'
 import type { Repo } from '../../../shared/repository/repo-types'
-import { addLocalRepoFromPath, restoreLocalProject } from './local-repo-registration'
+import { restoreProjectOnReopen } from '../../workspaces/catalog/project-reopen-restoration'
+import { addLocalRepoFromPath } from './local-repo-registration'
 
 vi.mock('../../repository-icons/repo-icon-autodetect', () => ({
-  detectRepoLocalMetadata: async () => ({})
+  detectRepoLocalMetadata: async () => {
+    await new Promise((resolve) => setImmediate(resolve))
+    return {}
+  }
 }))
 vi.mock('../../workspaces/catalog/rust-workspace-catalog-client', () => ({
   async findProjectAtSameRealPathViaRust(repos: Repo[], path: string) {
@@ -62,6 +66,37 @@ it('adds a symlink into a registered checkout as its own folder and reuses both 
   }
 })
 
+it('registers one project for concurrent symlink alias and real folder adds', async () => {
+  const dir = await realpath(await mkdtemp(join(tmpdir(), 'tavro-project-race-')))
+  try {
+    const target = join(dir, 'folder')
+    const alias = join(dir, 'alias')
+    await mkdir(target)
+    await symlink(target, alias, process.platform === 'win32' ? 'junction' : 'dir')
+    const repos: Repo[] = []
+    const store = {
+      getRepos: () => repos,
+      addRepo: (repo: Repo) => repos.push(repo),
+      getSettings: () => {
+        throw new Error('Folder registration must not prepare a Git workspace')
+      }
+    }
+    const [first, second] = await Promise.all([
+      addLocalRepoFromPath(store, alias, 'folder'),
+      addLocalRepoFromPath(store, target, 'folder')
+    ])
+    expect('error' in first || 'error' in second).toBe(false)
+    if ('error' in first || 'error' in second) {
+      return
+    }
+    expect(repos).toHaveLength(1)
+    expect(first.repo).toBe(second.repo)
+    expect([first.alreadyExisted, second.alreadyExisted].filter(Boolean)).toHaveLength(1)
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
 it('reveals a hidden project and only unarchives the selected host’s synthetic root', () => {
   const repo = {
     ...createLocalProjectRecord({ path: '/app', displayName: 'app', kind: 'folder' }),
@@ -74,7 +109,7 @@ it('reveals a hidden project and only unarchives the selected host’s synthetic
     ['local|local-app::/app::workspace:other', archived],
     ['runtime:other|local-app::/app', archived]
   ])
-  const opened = restoreLocalProject(
+  const opened = restoreProjectOnReopen(
     {
       updateRepo: (_, updates) => ({ ...repo, hiddenAt: updates.hiddenAt ?? undefined }),
       getWorktreeMetaForHost: (id, hostId) => rows.get(`${hostId}|${id}`),
