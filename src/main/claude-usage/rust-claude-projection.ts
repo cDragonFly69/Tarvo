@@ -1,4 +1,7 @@
-import { getRustMultiplexClient } from '../rust-runtime/rust-multiplex-client'
+import {
+  RUST_MULTIPLEX_SESSION_CLOSE_TIMEOUT_MS,
+  getRustMultiplexClient
+} from '../rust-runtime/rust-multiplex-client'
 import { MAX_EVENT_BYTES } from '../usage/rollups/rust-usage-frames'
 import {
   decodeRustClaudeProjection,
@@ -220,7 +223,12 @@ export function createRustClaudeProjection(fallbackSessionId: string, inputBytes
       sessionId = null
       if (sid && !projected) {
         try {
-          await client.request('claude-projection', 'close', { session: sid }, { timeoutMs: 0 })
+          await client.request(
+            'claude-projection',
+            'close',
+            { session: sid },
+            { timeoutMs: RUST_MULTIPLEX_SESSION_CLOSE_TIMEOUT_MS }
+          )
         } catch {
           /* session already dropped or binary unavailable */
         }

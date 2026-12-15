@@ -1,7 +1,4 @@
-import {
-  disposeRustMultiplexClient,
-  RustMultiplexServiceWorker
-} from '../../rust-runtime/rust-multiplex-client'
+import { RustMultiplexServiceWorker } from '../../rust-runtime/rust-multiplex-client'
 import type { GitWorktreeInfo } from '../../../shared/worktree/types'
 
 export type RustWorktreePathPresence = 'directory' | 'other' | 'missing' | 'unknown'
@@ -166,6 +163,6 @@ export async function findProjectAtSameRealPathViaRust<T extends { path: string 
 }
 
 export function disposeRustWorkspaceCatalogWorker(): void {
+  sharedWorker?.dispose()
   sharedWorker = null
-  disposeRustMultiplexClient()
 }

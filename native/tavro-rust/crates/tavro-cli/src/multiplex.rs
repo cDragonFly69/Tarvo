@@ -95,6 +95,13 @@ struct SessionParams {
 }
 
 #[derive(Deserialize)]
+struct UsageFinalizeParams {
+    session: String,
+    #[serde(default)]
+    data: Option<String>,
+}
+
+#[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct ClaudeProjectParams {
     session: String,
@@ -114,10 +121,27 @@ struct RollupSession {
     input: Vec<u8>,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SessionService {
+    ClaudeProjection,
+    Usage,
+    ClaudeRollups,
+}
+
 enum Session {
     ClaudeProjection(ClaudeProjectionSession),
     Usage(Box<RawUsageSession>),
     ClaudeRollups(RollupSession),
+}
+
+impl Session {
+    fn service(&self) -> SessionService {
+        match self {
+            Self::ClaudeProjection(_) => SessionService::ClaudeProjection,
+            Self::Usage(_) => SessionService::Usage,
+            Self::ClaudeRollups(_) => SessionService::ClaudeRollups,
+        }
+    }
 }
 
 struct MultiplexState {
@@ -350,6 +374,37 @@ fn open_session(state: &mut MultiplexState, session: Session) -> Result<Vec<u8>,
         .map_err(|error| format!("failed to serialize session id: {error}"))
 }
 
+fn take_service_session(
+    state: &mut MultiplexState,
+    session_id: &str,
+    service: SessionService,
+) -> Result<Session, String> {
+    let Some(session) = state.sessions.get(session_id) else {
+        return Err(format!("unknown multiplex session: {session_id}"));
+    };
+    if session.service() != service {
+        return Err("session belongs to another service".into());
+    }
+    state
+        .sessions
+        .remove(session_id)
+        .ok_or_else(|| format!("unknown multiplex session: {session_id}"))
+}
+
+fn close_service_session(
+    state: &mut MultiplexState,
+    session_id: &str,
+    service: SessionService,
+) -> Result<(), String> {
+    if let Some(session) = state.sessions.get(session_id)
+        && session.service() != service
+    {
+        return Err("session belongs to another service".into());
+    }
+    state.sessions.remove(session_id);
+    Ok(())
+}
+
 fn handle_session_op(
     state: &mut MultiplexState,
     frame: &Frame,
@@ -387,54 +442,44 @@ fn handle_claude_projection(
             let params: DataParams = parse_params(frame)?;
             let session_id = params.session;
             let bytes = decode_data(&params.data)?;
-            let mut session = state
-                .sessions
-                .remove(&session_id)
-                .ok_or_else(|| format!("unknown multiplex session: {session_id}"))?;
-            match &mut session {
-                Session::ClaudeProjection(projection) => {
-                    projection
-                        .write(&bytes)
-                        .map_err(|error| error.to_string())?;
-                }
-                _ => return Err("session belongs to another service".into()),
-            }
+            let mut session =
+                take_service_session(state, &session_id, SessionService::ClaudeProjection)?;
+            let Session::ClaudeProjection(projection) = &mut session else {
+                return Err("session belongs to another service".into());
+            };
+            projection
+                .write(&bytes)
+                .map_err(|error| error.to_string())?;
             state.sessions.insert(session_id, session);
             Ok(b"{}".to_vec())
         }
         "prepare" => {
             let params: SessionParams = parse_params(frame)?;
             let session_id = params.session;
-            let mut session = state
-                .sessions
-                .remove(&session_id)
-                .ok_or_else(|| format!("unknown multiplex session: {session_id}"))?;
-            let prepared = match &mut session {
-                Session::ClaudeProjection(projection) => {
-                    projection.prepare().map_err(|error| error.to_string())?
-                }
-                _ => return Err("session belongs to another service".into()),
+            let mut session =
+                take_service_session(state, &session_id, SessionService::ClaudeProjection)?;
+            let Session::ClaudeProjection(projection) = &mut session else {
+                return Err("session belongs to another service".into());
             };
+            let prepared = projection.prepare().map_err(|error| error.to_string())?;
             state.sessions.insert(session_id, session);
             Ok(prepared)
         }
         "project" => {
             let params: ClaudeProjectParams = parse_params(frame)?;
             let session_id = params.session;
-            let mut session = state
-                .sessions
-                .remove(&session_id)
-                .ok_or_else(|| format!("unknown multiplex session: {session_id}"))?;
-            match &mut session {
-                Session::ClaudeProjection(projection) => projection
-                    .project(params.context.get().as_bytes())
-                    .map_err(|error| error.to_string()),
-                _ => Err("session belongs to another service".into()),
-            }
+            let mut session =
+                take_service_session(state, &session_id, SessionService::ClaudeProjection)?;
+            let Session::ClaudeProjection(projection) = &mut session else {
+                return Err("session belongs to another service".into());
+            };
+            projection
+                .project(params.context.get().as_bytes())
+                .map_err(|error| error.to_string())
         }
         "close" => {
             let params: SessionParams = parse_params(frame)?;
-            state.sessions.remove(&params.session);
+            close_service_session(state, &params.session, SessionService::ClaudeProjection)?;
             Ok(b"{}".to_vec())
         }
         other => Err(format!("unsupported op {other} for claude-projection")),
@@ -508,14 +553,11 @@ fn handle_usage(state: &mut MultiplexState, frame: &Frame, op: &str) -> Result<V
             let params: DataParams = parse_params(frame)?;
             let session_id = params.session;
             let bytes = decode_data(&params.data)?;
-            let mut session = state
-                .sessions
-                .remove(&session_id)
-                .ok_or_else(|| format!("unknown multiplex session: {session_id}"))?;
-            let output = match &mut session {
-                Session::Usage(usage) => usage.feed(&bytes).map_err(|error| error.to_string())?,
-                _ => return Err("session belongs to another service".into()),
+            let mut session = take_service_session(state, &session_id, SessionService::Usage)?;
+            let Session::Usage(usage) = &mut session else {
+                return Err("session belongs to another service".into());
             };
+            let output = usage.feed(&bytes).map_err(|error| error.to_string())?;
             state.sessions.insert(session_id, session);
             if op == "batch" {
                 usage_batch_response(&output)
@@ -527,11 +569,18 @@ fn handle_usage(state: &mut MultiplexState, frame: &Frame, op: &str) -> Result<V
             }
         }
         "finalize" => {
-            let params: SessionParams = parse_params(frame)?;
-            let session = state
-                .sessions
-                .remove(&params.session)
-                .ok_or_else(|| format!("unknown multiplex session: {}", params.session))?;
+            let params: UsageFinalizeParams = parse_params(frame)?;
+            let mut session = take_service_session(state, &params.session, SessionService::Usage)?;
+            let Session::Usage(usage) = &mut session else {
+                return Err("session belongs to another service".into());
+            };
+            if let Some(data) = params.data {
+                let bytes = decode_data(&data)?;
+                let output = usage.feed(&bytes).map_err(|error| error.to_string())?;
+                if !trim_ascii(&output).is_empty() {
+                    return Err("Unsolicited Rust usage output before finalization.".into());
+                }
+            }
             let Session::Usage(usage) = session else {
                 return Err("session belongs to another service".into());
             };
@@ -542,7 +591,7 @@ fn handle_usage(state: &mut MultiplexState, frame: &Frame, op: &str) -> Result<V
         }
         "close" => {
             let params: SessionParams = parse_params(frame)?;
-            state.sessions.remove(&params.session);
+            close_service_session(state, &params.session, SessionService::Usage)?;
             Ok(b"{}".to_vec())
         }
         other => Err(format!("unsupported op {other} for usage")),
@@ -565,28 +614,22 @@ fn handle_rollups(state: &mut MultiplexState, frame: &Frame, op: &str) -> Result
             let params: DataParams = parse_params(frame)?;
             let session_id = params.session;
             let bytes = decode_data(&params.data)?;
-            let mut session = state
-                .sessions
-                .remove(&session_id)
-                .ok_or_else(|| format!("unknown multiplex session: {session_id}"))?;
-            match &mut session {
-                Session::ClaudeRollups(rollups) => {
-                    if rollups.input.len() + bytes.len() > MAX_SESSION_BUFFER_BYTES {
-                        return Err("rollup input exceeds 256 MiB".into());
-                    }
-                    rollups.input.extend_from_slice(&bytes);
-                }
-                _ => return Err("session belongs to another service".into()),
+            let mut session =
+                take_service_session(state, &session_id, SessionService::ClaudeRollups)?;
+            let Session::ClaudeRollups(rollups) = &mut session else {
+                return Err("session belongs to another service".into());
+            };
+            if rollups.input.len() + bytes.len() > MAX_SESSION_BUFFER_BYTES {
+                return Err("rollup input exceeds 256 MiB".into());
             }
+            rollups.input.extend_from_slice(&bytes);
             state.sessions.insert(session_id, session);
             Ok(b"{}".to_vec())
         }
         "finalize" => {
             let params: SessionParams = parse_params(frame)?;
-            let session = state
-                .sessions
-                .remove(&params.session)
-                .ok_or_else(|| format!("unknown multiplex session: {}", params.session))?;
+            let session =
+                take_service_session(state, &params.session, SessionService::ClaudeRollups)?;
             let Session::ClaudeRollups(rollups) = session else {
                 return Err("session belongs to another service".into());
             };
@@ -608,7 +651,7 @@ fn handle_rollups(state: &mut MultiplexState, frame: &Frame, op: &str) -> Result
         }
         "close" => {
             let params: SessionParams = parse_params(frame)?;
-            state.sessions.remove(&params.session);
+            close_service_session(state, &params.session, SessionService::ClaudeRollups)?;
             Ok(b"{}".to_vec())
         }
         other => Err(format!("unsupported op {other} for claude-rollups")),
@@ -728,6 +771,66 @@ mod tests {
         assert_eq!(result["sessions"].as_array().unwrap().len(), 1);
         assert_eq!(result["sessions"][0]["totalTokens"].as_f64(), Some(15.0));
         assert!(state.sessions.is_empty());
+    }
+
+    #[test]
+    fn cross_service_ops_reject_and_preserve_the_owner_session() {
+        let mut state = MultiplexState {
+            sessions: Default::default(),
+            next_session: 1,
+        };
+        let open_usage = frame(
+            r#"{"id":1,"service":"usage","op":"open","params":{"provider":"muse","projection":"retained","nowMs":1765152000000,"locale":"en-US","rawRecords":false}}"#,
+        );
+        let opened: Value =
+            serde_json::from_slice(&handle_frame(&mut state, &open_usage).unwrap()).unwrap();
+        let usage_session = opened["session"].as_str().unwrap().to_string();
+        let wrong_write = frame(&format!(
+            r#"{{"id":2,"service":"claude-projection","op":"write","params":{{"session":"{usage_session}","data":""}}}}"#
+        ));
+        assert!(
+            handle_frame(&mut state, &wrong_write)
+                .unwrap_err()
+                .contains("another service")
+        );
+        assert!(state.sessions.contains_key(&usage_session));
+        let wrong_close = frame(&format!(
+            r#"{{"id":3,"service":"claude-projection","op":"close","params":{{"session":"{usage_session}"}}}}"#
+        ));
+        assert!(
+            handle_frame(&mut state, &wrong_close)
+                .unwrap_err()
+                .contains("another service")
+        );
+        assert!(state.sessions.contains_key(&usage_session));
+        let finalize = frame(&format!(
+            r#"{{"id":4,"service":"usage","op":"finalize","params":{{"session":"{usage_session}"}}}}"#
+        ));
+        let aggregate: Value =
+            serde_json::from_slice(&handle_frame(&mut state, &finalize).unwrap()).unwrap();
+        assert_eq!(aggregate["sessions"].as_array().unwrap().len(), 0);
+        assert!(state.sessions.is_empty());
+
+        let open_claude = frame(
+            r#"{"id":5,"service":"claude-projection","op":"open","params":{"fallbackSessionId":"fallback","inputBytes":0,"locale":"en-US"}}"#,
+        );
+        let claude_opened: Value =
+            serde_json::from_slice(&handle_frame(&mut state, &open_claude).unwrap()).unwrap();
+        let claude_session = claude_opened["session"].as_str().unwrap().to_string();
+        let usage_write = frame(&format!(
+            r#"{{"id":6,"service":"usage","op":"write","params":{{"session":"{claude_session}","data":""}}}}"#
+        ));
+        assert!(
+            handle_frame(&mut state, &usage_write)
+                .unwrap_err()
+                .contains("another service")
+        );
+        assert!(state.sessions.contains_key(&claude_session));
+        let close_claude = frame(&format!(
+            r#"{{"id":7,"service":"claude-projection","op":"close","params":{{"session":"{claude_session}"}}}}"#
+        ));
+        handle_frame(&mut state, &close_claude).unwrap();
+        assert!(!state.sessions.contains_key(&claude_session));
     }
 
     #[test]

@@ -1,4 +1,7 @@
-import { getRustMultiplexClient } from '../rust-runtime/rust-multiplex-client'
+import {
+  RUST_MULTIPLEX_SESSION_CLOSE_TIMEOUT_MS,
+  getRustMultiplexClient
+} from '../rust-runtime/rust-multiplex-client'
 import { MAX_EVENT_BYTES } from '../usage/rollups/rust-usage-frames'
 import { decodeRustClaudeRollups } from './rust-claude-rollup-output'
 import type { ClaudeUsageDailyAggregate, ClaudeUsagePersistedFile } from './types'
@@ -147,7 +150,12 @@ export async function runClaudeRollups(
     sessionId = null
     if (sid && !finished) {
       try {
-        await client.request('claude-rollups', 'close', { session: sid }, { timeoutMs: 0 })
+        await client.request(
+          'claude-rollups',
+          'close',
+          { session: sid },
+          { timeoutMs: RUST_MULTIPLEX_SESSION_CLOSE_TIMEOUT_MS }
+        )
       } catch {
         /* session already dropped or binary unavailable */
       }

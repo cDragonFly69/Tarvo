@@ -1,11 +1,12 @@
 import {
   RustMultiplexChannel,
   RUST_MULTIPLEX_MAX_LINE_BYTES,
+  RUST_MULTIPLEX_SESSION_CLOSE_TIMEOUT_MS,
   type RustMultiplexChannelOptions,
   type RustMultiplexRequestOptions
 } from './rust-multiplex-channel'
 
-export { RUST_MULTIPLEX_MAX_LINE_BYTES }
+export { RUST_MULTIPLEX_MAX_LINE_BYTES, RUST_MULTIPLEX_SESSION_CLOSE_TIMEOUT_MS }
 export type { RustMultiplexChannelOptions, RustMultiplexRequestOptions }
 
 export type RustMultiplexClientOptions = RustMultiplexChannelOptions
@@ -21,6 +22,10 @@ export class RustMultiplexClient {
 
   get pid(): number | null {
     return this.channel.pid
+  }
+
+  get pendingRequestCount(): number {
+    return this.channel.pendingRequestCount
   }
 
   request<TResult = unknown>(
@@ -67,20 +72,19 @@ export class RustMultiplexServiceWorker<
   TRequest extends object,
   TResponse extends { ok?: boolean; error?: string; code?: string }
 > {
-  private readonly client: RustMultiplexClient
+  private readonly ownedClient: RustMultiplexClient | null
   private readonly service: string
-  private readonly ownsClient: boolean
 
   constructor(options: { service: string; executable?: string }) {
     this.service = options.service
-    this.ownsClient = Boolean(options.executable)
-    this.client = options.executable
+    this.ownedClient = options.executable
       ? new RustMultiplexClient({ executable: options.executable })
-      : getRustMultiplexClient()
+      : null
   }
 
   request(payload: TRequest, signal?: AbortSignal): Promise<TResponse> {
-    return this.client.callService<TRequest, TResponse>(
+    const client = this.ownedClient ?? getRustMultiplexClient()
+    return client.callService<TRequest, TResponse>(
       this.service,
       payload,
       signal ? { signal } : undefined
@@ -88,9 +92,7 @@ export class RustMultiplexServiceWorker<
   }
 
   dispose(): void {
-    if (this.ownsClient) {
-      this.client.dispose()
-    }
+    this.ownedClient?.dispose()
   }
 }
 

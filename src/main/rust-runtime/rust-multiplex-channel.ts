@@ -7,14 +7,24 @@ import {
 
 export { RUST_MULTIPLEX_MAX_LINE_BYTES }
 
+export const RUST_MULTIPLEX_SESSION_CLOSE_TIMEOUT_MS = 5_000
 const DEFAULT_REQUEST_TIMEOUT_MS = 120_000
+const MAX_CANCELLED_OPEN_REQUESTS = 256
 
 type PendingRequest = {
+  id: number
+  service: string
+  op: string
   resolve: (value: unknown) => void
   reject: (error: Error) => void
   timer: ReturnType<typeof setTimeout> | null
   removeAbort: (() => void) | null
   label: string
+}
+
+type CancelledOpener = {
+  service: string
+  op: string
 }
 
 export type RustMultiplexRequestOptions = {
@@ -40,12 +50,20 @@ function abortReason(signal: AbortSignal): Error {
   return signal.reason instanceof Error ? signal.reason : new Error('Request aborted')
 }
 
+function isSessionOpener(service: string, op: string): boolean {
+  return (
+    (service === 'claude-projection' || service === 'claude-rollups' || service === 'usage') &&
+    (op === 'open' || op === 'openBatch')
+  )
+}
+
 /** Request/response correlation, timeout cancellation, and bounded framing over one resident process. */
 export class RustMultiplexChannel {
   private readonly process: RustMultiplexProcess
   private readonly maxLineBytes: number
   private readonly defaultTimeoutMs: number
   private pending = new Map<number, PendingRequest>()
+  private cancelledOpeners = new Map<number, CancelledOpener>()
   private nextId = 1
   private disposed = false
 
@@ -63,6 +81,10 @@ export class RustMultiplexChannel {
 
   get pid(): number | null {
     return this.process.pid
+  }
+
+  get pendingRequestCount(): number {
+    return this.pending.size
   }
 
   request<TResult = unknown>(
@@ -92,6 +114,9 @@ export class RustMultiplexChannel {
     }
     return new Promise<TResult>((resolve, reject) => {
       const entry: PendingRequest = {
+        id,
+        service,
+        op,
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Multiplex envelope results are typed by the caller's service/op contract.
         resolve: (value) => resolve(value as TResult),
         reject,
@@ -118,6 +143,7 @@ export class RustMultiplexChannel {
             return
           }
           this.pending.delete(id)
+          this.rememberCancelledOpener(active)
           this.clearPending(active)
           this.process.setActive(this.pending.size > 0)
           active.reject(abortReason(signal))
@@ -178,6 +204,13 @@ export class RustMultiplexChannel {
     }
     const entry = this.pending.get(response.id)
     if (!entry) {
+      const cancelled = this.cancelledOpeners.get(response.id)
+      if (cancelled) {
+        this.cancelledOpeners.delete(response.id)
+        if (response.ok === true) {
+          this.closeLateOpenedSession(cancelled.service, response.result)
+        }
+      }
       return
     }
     this.pending.delete(response.id)
@@ -196,6 +229,37 @@ export class RustMultiplexChannel {
     )
   }
 
+  private rememberCancelledOpener(entry: PendingRequest): void {
+    if (!isSessionOpener(entry.service, entry.op)) {
+      return
+    }
+    if (this.cancelledOpeners.size >= MAX_CANCELLED_OPEN_REQUESTS) {
+      const oldest = this.cancelledOpeners.keys().next().value
+      if (oldest !== undefined) {
+        this.cancelledOpeners.delete(oldest)
+      }
+    }
+    this.cancelledOpeners.set(entry.id, { service: entry.service, op: entry.op })
+  }
+
+  private closeLateOpenedSession(service: string, result: unknown): void {
+    if (this.disposed || !result || typeof result !== 'object' || Array.isArray(result)) {
+      return
+    }
+    const session: unknown = Reflect.get(result, 'session')
+    if (typeof session !== 'string' || session.length === 0) {
+      return
+    }
+    void this.request(
+      service,
+      'close',
+      { session },
+      { timeoutMs: RUST_MULTIPLEX_SESSION_CLOSE_TIMEOUT_MS }
+    ).catch(() => {
+      /* session already dropped or process unavailable */
+    })
+  }
+
   private clearPending(entry: PendingRequest): void {
     if (entry.timer) {
       clearTimeout(entry.timer)
@@ -208,6 +272,7 @@ export class RustMultiplexChannel {
   private rejectAllPending(reason: Error): void {
     const waiters = [...this.pending.values()]
     this.pending.clear()
+    this.cancelledOpeners.clear()
     for (const waiter of waiters) {
       this.clearPending(waiter)
       waiter.reject(reason)
