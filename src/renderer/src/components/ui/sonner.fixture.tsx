@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { Input } from './input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from './sheet'
-import { Toaster } from './sonner'
+import { INLINE_ACTION_CLASS_NAMES, Toaster } from './sonner'
 
 const DRAFT = 'Unsaved sheet draft'
 
@@ -64,6 +64,54 @@ function assert(condition: boolean, message: string): void {
     throw new Error(message)
   }
 }
+
+function noticePreview(mode: 'single' | 'stack' | 'expanded') {
+  return defineFixture({
+    width: 512,
+    render: () => (
+      <div
+        className="relative flex transform-gpu items-end bg-editor-surface"
+        style={{ height: mode === 'expanded' ? 460 : 200 }}
+      >
+        <div aria-hidden className="h-[45px] w-full border-t bg-card pointer-coarse:h-12" />
+        <Toaster
+          closeButton
+          visibleToasts={4}
+          toastOptions={{ className: 'font-sans text-sm', duration: Infinity }}
+        />
+      </div>
+    ),
+    interact: async (frame) => {
+      if (mode !== 'single') {
+        toast.error('无法同步更改', {
+          description: '远程主机暂时无法连接。请检查网络连接，稍后重试。',
+          action: { label: '查看', onClick: () => {} }
+        })
+        toast.warning('工作区有未保存的更改')
+        toast.success('已移除工作区', {
+          classNames: INLINE_ACTION_CLASS_NAMES,
+          action: { label: '撤销', onClick: () => {} }
+        })
+      }
+      toast.info('项目已添加过了', { description: 'Kernex' })
+      const mounted = '[data-sonner-toast][data-mounted="true"]'
+      const count = mode === 'single' ? 1 : 4
+      await waitFor(() => frame.querySelectorAll(mounted).length === count, 'mounted notices')
+      if (mode === 'expanded') {
+        frame.querySelector(mounted)!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+        await waitFor(
+          () =>
+            frame.querySelectorAll('[data-sonner-toast][data-expanded="true"]').length === count,
+          'expanded notices'
+        )
+      }
+    }
+  })
+}
+
+export const projectAlreadyAdded = noticePreview('single')
+export const stackedNotices = noticePreview('stack')
+export const expandedNotices = noticePreview('expanded')
 
 const toasterZIndex = (): number =>
   Number(getComputedStyle(document.querySelector('[data-sonner-toaster]')!).zIndex)
