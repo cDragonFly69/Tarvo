@@ -1,3 +1,4 @@
+import { BotErrorDisclosure } from '@/components/bots/dispatches/BotErrorDisclosure'
 import { NativeChatSetupButton } from '../../host-access/NativeChatSetupButton'
 import { NativeChatTranscriptSignInNotice } from '../../host-access/NativeChatSignInRow'
 import { NativeChatUserBubble } from './NativeChatUserBubble'
@@ -159,13 +160,18 @@ export function NativeChatUserMessageRow({
                   structured={structuredAttachments}
                   runtimeContext={runtimeContext}
                   renderText={(text) => (
-                    <NativeChatMarkdown
-                      rowKey={message.id}
-                      content={text}
-                      variant="document"
-                      slackMentions={drawn !== undefined}
-                      className="text-sm"
-                      renderCodeBlock={NativeChatCodeBlock}
+                    <BotErrorDisclosure
+                      text={text}
+                      render={(content) => (
+                        <NativeChatMarkdown
+                          rowKey={message.id}
+                          content={content}
+                          variant="document"
+                          slackMentions={drawn !== undefined}
+                          className="text-sm"
+                          renderCodeBlock={NativeChatCodeBlock}
+                        />
+                      )}
                     />
                   )}
                 />

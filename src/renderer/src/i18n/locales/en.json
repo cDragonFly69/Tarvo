@@ -28838,6 +28838,45 @@
     "terminalUnverifiable": "Tavro couldn't check whether the WSL distro {{distro}} is running, so it didn't start this terminal. Start the distro, then try again."
   },
   "bots": {
+    "dispatches": {
+      "active": "Active sessions",
+      "activity": "Activity and comments",
+      "attention_one": "{{count}} awaiting approval",
+      "attention_other": "{{count}} awaiting approval",
+      "confirm": "Needs approval · {{task}}",
+      "detail": "Item details",
+      "drawerTitle": "Dispatched sessions",
+      "empty": "No dispatched sessions yet",
+      "errorCollapse": "Hide original",
+      "errorOriginal": "View original",
+      "groupNeedsYou": "Needs you",
+      "groupRunning": "Running",
+      "history": "Session history",
+      "idle": "Idle",
+      "live": "Live session",
+      "more_one": "Show {{count}} more",
+      "more_other": "Show {{count}} more",
+      "noMatch": "No matching sessions",
+      "overview": "Task overview",
+      "replying": "Replying",
+      "returnToBot": "Back to {{name}} home chat",
+      "search": "Search dispatched sessions",
+      "searchHint": "Search sessions, projects, or workers",
+      "steerHint": "Send a message to steer this session",
+      "triggerAria": "Dispatched sessions ({{ratio}})",
+      "triggerLabel": "Dispatched sessions",
+      "viewSubsession": "View session",
+      "workers_one": "Workers {{count}}",
+      "workers_other": "Workers {{count}}",
+      "close": "Close"
+    },
+    "needsYou": {
+      "bannerLabel": "Needs you",
+      "all_one": "All {{count}}",
+      "all_other": "All {{count}}",
+      "respondNow": "Respond now",
+      "request": "A request needs your approval"
+    },
     "configurationRepair": "This bot is paused because its model selection or working hours could not be read. Save those settings again, then enable the bot.",
     "modelSource": {
       "title": "API provider and model",
@@ -31692,7 +31731,20 @@
       "sharingOn": "On"
     },
     "items": {
+      "created": "Created",
+      "worker": "Worker",
+      "shortRun": "Under a minute",
+      "duration_one": "{{count}} min",
+      "duration_other": "{{count}} min",
+      "openSession": "Open session",
+      "stopExecution": "Stop worker",
+      "stopConfirm": "Stop this worker?",
       "activity": {
+        "setupGroup_one": "Startup and status updates · {{count}}",
+        "setupGroup_other": "Startup and status updates · {{count}}",
+        "started": "Worker started",
+        "stopped": "Worker stopped",
+        "finished": "Worker finished",
         "canceled": "canceled this",
         "changed": "changed {{field}}",
         "closed": "marked this done",
@@ -31787,6 +31839,7 @@
         "short": "No items yet. When {{bot}} takes something on, it shows up here."
       },
       "field": {
+        "acceptanceSummary": "Description and acceptance criteria",
         "chat": "Chat",
         "description": "description",
         "doneMeans": "Done means",
@@ -31852,6 +31905,7 @@
       },
       "tab": "Home",
       "view": {
+        "comments": "Comments",
         "activity": "Activity",
         "canceledNote": "Canceled:",
         "doneNote": "Done:",

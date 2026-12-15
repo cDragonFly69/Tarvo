@@ -1,0 +1,193 @@
+import { createContext, useContext, useMemo, useState } from 'react'
+import { ArrowUpRight, Square } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog'
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useNow } from '@/lib/window-activity/use-now'
+import { canStopOrchestrationWorker } from '@/lib/stop-orchestration-worker'
+import { botTarget } from '@/lib/bot-hosts'
+import { useTranslate } from '@/i18n/use-translate'
+import type { Bot } from '../../../../../shared/bot-types'
+import {
+  botItemLinksOnePerChain,
+  type BotItem,
+  type BotItemLinkView
+} from '../../../../../shared/bots/bot-items'
+import { botItemWorkerRow } from '../../../../../shared/bots/bot-item-link-rows'
+import type { BotWorkerRow } from '../../../../../shared/bots/bot-activity-model'
+import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
+import {
+  botChatTreeWorkerOpen,
+  botChatTreeWorkerRunning,
+  WorkerStateIcon
+} from '../BotChatTreeWorkerRow'
+import { useWorkerStop, WorkerActivityDetails } from '../WorkerActivityRow'
+import { NO_ACTIVITY } from '../use-bot-activity'
+import { dispatchWorkers } from '../dispatches/bot-dispatches-model'
+import { drillIntoBotDispatch } from '../dispatches/bot-dispatch-navigation'
+
+export const BotItemActivityContext = createContext(NO_ACTIVITY)
+
+export function BotItemWorkers({
+  bot,
+  item,
+  chat
+}: {
+  bot: Bot
+  item: BotItem
+  chat: string
+}): React.JSX.Element | null {
+  const activity = useContext(BotItemActivityContext)
+  const byId = useMemo(
+    () => new Map(dispatchWorkers(activity).map((row) => [row.dispatchId, row])),
+    [activity]
+  )
+  const workers = botItemLinksOnePerChain(item.links).filter((link) => link.kind === 'dispatch')
+  if (!workers.length) {
+    return null
+  }
+  return (
+    <div className="scrollbar-sleek max-h-48 divide-y divide-border overflow-y-auto border-y border-border">
+      {workers.map((link) => (
+        <WorkerRow
+          key={link.latest ?? link.ref}
+          bot={bot}
+          link={link}
+          record={byId.get(link.latest ?? link.ref)}
+          itemUid={item.uid}
+          chat={chat}
+        />
+      ))}
+    </div>
+  )
+}
+
+function WorkerRow({
+  bot,
+  link,
+  record,
+  itemUid,
+  chat
+}: {
+  bot: Bot
+  record: BotWorkerRow | undefined
+  itemUid: string
+  link: Extract<BotItemLinkView, { kind: 'dispatch' }>
+  chat: string
+}): React.JSX.Element {
+  const t = useTranslate()
+  const worker = botItemWorkerRow(link)
+  const [confirm, setConfirm] = useState(false)
+  const agent = record?.worker?.agent
+  const worktreeId = record?.workspaceId ?? null
+  const open =
+    record && !worker.neverStarted
+      ? () =>
+          drillIntoBotDispatch(bot, { worker: record, worktreeId, itemUid, title: worker.title })
+      : botChatTreeWorkerOpen(bot, worker)
+  const canStop =
+    botChatTreeWorkerRunning(worker) &&
+    Boolean(worker.dispatchId) &&
+    (!record?.worker || record.worker.state === 'working') &&
+    canStopOrchestrationWorker(botTarget(bot))
+  const { stopping, stop } = useWorkerStop(worker.dispatchId ?? '')
+  const now = useNow(60_000)
+  const end = link.settledAt ?? (link.state === 'working' ? now : null)
+  const elapsed =
+    link.startedAt && end && end >= link.startedAt
+      ? Math.floor((end - link.startedAt) / 60000)
+      : null
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-1 py-2.5 text-[13px]">
+      <HoverCard openDelay={400} closeDelay={100}>
+        <HoverCardTrigger asChild>
+          <button
+            type="button"
+            disabled={!open}
+            onClick={open}
+            className="flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-md font-medium hover:bg-accent"
+          >
+            <WorkerStateIcon state={worker.state} />
+            <span className="truncate">
+              {agent ? formatAgentTypeLabel(agent) : t('bots.items.worker', 'Worker')}
+            </span>
+            {elapsed !== null && (
+              <span className="truncate text-xs font-normal text-muted-foreground">
+                {elapsed === 0
+                  ? t('bots.items.shortRun', 'Under a minute')
+                  : t('bots.items.duration', '{{count}} min', { count: elapsed })}
+              </span>
+            )}
+          </button>
+        </HoverCardTrigger>
+        <HoverCardContent side="bottom" align="start" variant="workspace-details">
+          <WorkerActivityDetails
+            title={worker.title}
+            agent={agent ?? undefined}
+            progressNote={record?.worker?.progressNote ?? undefined}
+            summary={worker.summary}
+            chat={chat}
+            workspaceId={worktreeId}
+          />
+        </HoverCardContent>
+      </HoverCard>
+      <Button type="button" size="sm" variant="ghost" disabled={!open} onClick={open}>
+        {t('bots.items.openSession', 'Open session')}
+        <ArrowUpRight />
+      </Button>
+      {canStop && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost-destructive"
+              size="icon-xs"
+              aria-label={t('bots.activity.stopWorker', 'Stop {{value0}}', {
+                value0: worker.title
+              })}
+              disabled={stopping}
+              onClick={() => setConfirm(true)}
+            >
+              <Square className="size-3 fill-current" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{t('bots.items.stopExecution', 'Stop worker')}</TooltipContent>
+        </Tooltip>
+      )}
+      {canStop && confirm && (
+        <Dialog open onOpenChange={setConfirm}>
+          <DialogContent surface="security" className="sm:max-w-sm">
+            <DialogHeader>
+              <DialogTitle>{t('bots.items.stopConfirm', 'Stop this worker?')}</DialogTitle>
+              <DialogDescription className="[overflow-wrap:anywhere]">
+                {worker.title}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setConfirm(false)}>
+                {t('common.cancel', 'Cancel')}
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={() => {
+                  setConfirm(false)
+                  stop()
+                }}
+              >
+                {t('bots.items.stopExecution', 'Stop worker')}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+    </div>
+  )
+}

@@ -1,8 +1,5 @@
-// The open item's top: number and title, when and where it was made, its status (and snooze) and its links. It
-// stays at the top of the item's scroll the whole time (CSS sticky, nothing read on scroll), so the
-// links are in view while the owner reads the activity or answers a question below.
-import { useEffect, useRef } from 'react'
-import { AlarmClock, Check, ChevronDown } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { AlarmClock, Check, ChevronDown, ArrowUpRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -23,6 +20,7 @@ import {
   type BotItem,
   type BotItemStatus
 } from '../../../../../shared/bots/bot-items'
+import { openBotSession } from '../bot-session-open'
 import { BotItemLinkChips } from './BotItemLinkChips'
 import { BotItemStatusIcon } from './BotItemStatusIcon'
 import { BotItemSnoozeMenuItems, type BotItemSnoozing } from './BotItemSnooze'
@@ -53,22 +51,23 @@ export function BotItemHeader({
 }): React.JSX.Element {
   const t = useTranslate()
   const header = useRef<HTMLDivElement | null>(null)
-  useScrollPaddingBelow(scrollRef, header)
+  const sticky = useScrollPaddingBelow(scrollRef, header)
   const now = useNow(60_000)
   const snoozed = isBotItemSnoozed(item, now)
   return (
     <div
       ref={header}
-      className="sticky top-0 z-10 flex shrink-0 flex-col gap-1.5 border-b border-border/60 bg-sidebar px-3.5 pt-1 pb-2"
+      className="top-0 z-10 flex shrink-0 flex-col gap-2 bg-background px-5 pt-1 pb-2"
+      style={{ position: sticky ? 'sticky' : 'relative' }}
     >
       <div>
         <h2
           title={`${formatBotItemNumber(item.number)} ${item.title}`}
-          className="line-clamp-2 break-words text-[15px] font-semibold leading-[21px] text-foreground [@media(max-height:620px)]:line-clamp-1"
+          className="text-balance text-lg font-semibold leading-snug text-foreground [overflow-wrap:anywhere]"
         >
           {item.title}
         </h2>
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2">
           <StatusMenu
             item={item}
             waiting={botHostTakes(bot, BOTS_ITEM_WAITING_CAPABILITY)}
@@ -76,17 +75,21 @@ export function BotItemHeader({
             onStatus={onStatus}
             snoozing={snoozing}
           />
-          {/* The date stays whole; the chat title truncates on a narrow pane. */}
-          <p className="flex min-w-0 gap-1 text-xs text-muted-foreground">
-            <span className="min-w-0 truncate @max-[360px]:hidden">
-              {chatTitle}
-              {Number.isNaN(new Date(item.createdAt).getTime()) ? null : ' ·'}
-            </span>
+          <button
+            type="button"
+            onClick={() => openBotSession(bot, item.chat.id)}
+            className="flex min-h-8 min-w-0 max-w-[45%] items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline"
+          >
+            <span className="truncate">{chatTitle}</span>
+            <ArrowUpRight className="size-3.5 shrink-0" />
+          </button>
+          <span className="flex items-center gap-1 text-xs text-muted-foreground">
             <NativeChatMessageTimestamp
               timestamp={item.createdAt}
               className="shrink-0 text-muted-foreground"
             />
-          </p>
+            {t('bots.items.created', 'Created')}
+          </span>
         </div>
         {snoozed && item.snoozedUntil !== null ? (
           <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
@@ -118,7 +121,8 @@ export function BotItemHeader({
 function useScrollPaddingBelow(
   scrollRef: React.RefObject<HTMLDivElement | null>,
   header: React.RefObject<HTMLDivElement | null>
-): void {
+): boolean {
+  const [pinned, setPinned] = useState(true)
   useEffect(() => {
     const root = scrollRef.current
     const node = header.current
@@ -127,16 +131,21 @@ function useScrollPaddingBelow(
     }
     const previous = root.style.scrollPaddingTop
     const measure = (): void => {
-      root.style.scrollPaddingTop = `${node.getBoundingClientRect().height}px`
+      const height = node.getBoundingClientRect().height
+      const sticky = height < root.clientHeight / 2
+      setPinned(sticky)
+      root.style.scrollPaddingTop = sticky ? `${height}px` : ''
     }
     const observer = new ResizeObserver(measure)
     observer.observe(node)
+    observer.observe(root)
     measure()
     return () => {
       observer.disconnect()
       root.style.scrollPaddingTop = previous
     }
   }, [scrollRef, header])
+  return pinned
 }
 
 function StatusMenu({

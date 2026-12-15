@@ -1,25 +1,30 @@
-import { useMemo, useSyncExternalStore } from 'react'
+import { createContext, useContext, useMemo } from 'react'
+import { useNow } from '@/lib/window-activity/use-now'
+import {
+  botItemGroupOf,
+  botItemStaleDays,
+  botItemsByDispatch
+} from '../../../../../shared/bots/bot-item-groups'
+import type { BotActivity, BotWorkerRow } from '../../../../../shared/bots/bot-activity-model'
+import { useBotActivity } from '../use-bot-activity'
 import { useAppStore } from '@/store'
-import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import { useBots, useBotsEnabled } from '@/lib/bot-catalog'
 import { selectFolderWorkspaceOnHost } from '@/store/folder-workspaces/folder-workspace-record-index'
-import { selectFolderAncestors, botOfFolders } from '../use-worktree-bot'
 import { useBotWorkerWorkspaceStatuses, useBotWorkerWorkspaces } from '../use-bot-worker-statuses'
-import { openBotItem } from '../items/bot-item-open'
 import { useBotItems } from '../items/use-bot-items'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotItem } from '../../../../../shared/bots/bot-items'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import type { WorktreeStatus } from '../../../../../shared/worktree/row-display/worktree-status-rollup'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
 
 export type BotDispatchBucket = 'running' | 'needs-you' | 'completed'
 
 export type BotDispatchEntry = {
   id: string
-  worktreeId: string
+  worktreeId: string | null
+  worker?: BotWorkerRow
+  dispatchId?: string
+  itemNeedsOwner?: boolean
   botId: string
   itemUid: string | null
   title: string
@@ -35,20 +40,48 @@ export type GroupedBotDispatches = {
   running: readonly BotDispatchEntry[]
   needsYou: readonly BotDispatchEntry[]
   completed: readonly BotDispatchEntry[]
-  activeCount: number
+  active: readonly BotDispatchEntry[]
   totalCount: number
 }
 
 export function classifyDispatchBucket(
   status: WorktreeStatus | 'idle' | undefined
 ): BotDispatchBucket {
-  if (status === 'permission' || status === 'unconfirmed' || status === 'failed') {
+  if (status === 'permission' || status === 'unconfirmed') {
     return 'needs-you'
   }
   if (status === 'working' || status === 'monitoring') {
     return 'running'
   }
   return 'completed'
+}
+
+export function workerBucket(
+  status: BotDispatchEntry['status'],
+  worker: BotWorkerRow | undefined,
+  itemNeedsOwner: boolean
+): BotDispatchBucket {
+  const state = worker?.worker?.state
+  if (state && state !== 'working') {
+    return 'completed'
+  }
+  if (
+    worker?.dot === 'permission' ||
+    worker?.dot === 'waiting' ||
+    worker?.dot === 'blocked' ||
+    classifyDispatchBucket(status) === 'needs-you'
+  ) {
+    return 'needs-you'
+  }
+  const working =
+    state === 'working' ||
+    worker?.dot === 'working' ||
+    worker?.dot === 'monitoring' ||
+    classifyDispatchBucket(status) === 'running'
+  if (!working) {
+    return 'completed'
+  }
+  return itemNeedsOwner ? 'needs-you' : 'running'
 }
 
 export function groupBotDispatches(entries: readonly BotDispatchEntry[]): GroupedBotDispatches {
@@ -71,7 +104,7 @@ export function groupBotDispatches(entries: readonly BotDispatchEntry[]): Groupe
     running,
     needsYou,
     completed,
-    activeCount: running.length,
+    active: [...needsYou, ...running],
     totalCount: sorted.length
   }
 }
@@ -89,247 +122,125 @@ function resolveProjectName(
   return parts.at(-1) ?? null
 }
 
-// Lightweight external store for the Bot Dispatches drawer open state and return-to-Bot navigation.
-type DrawerListener = () => void
-const drawerListeners = new Set<DrawerListener>()
-let openDrawerBotKey: string | null = null
-
-export type BotReturnOrigin = {
-  botId: string
-  botHostId: ExecutionHostId
-  botName: string
-  subsessionWorktreeId: string
-}
-
-let activeReturnOrigin: BotReturnOrigin | null = null
-
-function emitDrawerChange(): void {
-  for (const listener of drawerListeners) {
-    listener()
+export function filterDispatches(
+  grouped: GroupedBotDispatches,
+  query: string
+): GroupedBotDispatches {
+  const text = query.trim().toLowerCase()
+  if (!text) {
+    return grouped
   }
-}
-
-function subscribeDrawer(listener: DrawerListener): () => void {
-  drawerListeners.add(listener)
-  return () => {
-    drawerListeners.delete(listener)
-  }
-}
-
-export function getBotDrawerKey(bot: Pick<Bot, 'id' | 'hostId'>): string {
-  return `${bot.hostId}:${bot.id}`
-}
-
-export function setBotDispatchesDrawerOpen(botKey: string | null): void {
-  if (openDrawerBotKey === botKey) {
-    return
-  }
-  openDrawerBotKey = botKey
-  emitDrawerChange()
-}
-
-export function toggleBotDispatchesDrawer(botKey: string): void {
-  setBotDispatchesDrawerOpen(openDrawerBotKey === botKey ? null : botKey)
-}
-
-export function useBotDispatchesDrawerOpen(botKey: string | null): boolean {
-  const current = useSyncExternalStore(
-    subscribeDrawer,
-    () => openDrawerBotKey,
-    () => openDrawerBotKey
-  )
-  return botKey !== null && current === botKey
-}
-
-export function setBotSubsessionReturnOrigin(origin: BotReturnOrigin | null): void {
-  activeReturnOrigin = origin
-  emitDrawerChange()
-}
-
-export function useBotSubsessionReturnOrigin(worktreeId: string | null): BotReturnOrigin | null {
-  const origin = useSyncExternalStore(
-    subscribeDrawer,
-    () => activeReturnOrigin,
-    () => activeReturnOrigin
-  )
-  if (!worktreeId || !origin || origin.subsessionWorktreeId !== worktreeId) {
-    return null
-  }
-  return origin
-}
-
-/**
- * Resolves the owning live Bot for a dispatched sub-session worktree, checking:
- * 1) explicit drill-in return origin
- * 2) worktree lineage under a Bot's home folder
- * 3) `worktree.bot` metadata matching a live Bot
- */
-export function useOwningBotForSubsession(worktreeId: string | null): Bot | null {
-  const botsEnabled = useBotsEnabled()
-  const bots = useBots(botsEnabled)
-  const explicitOrigin = useBotSubsessionReturnOrigin(worktreeId)
-  const worktree = useAppStore((s) => {
-    if (!worktreeId) {
-      return null
-    }
-    for (const list of Object.values(s.worktreesByRepo)) {
-      const found = list.find((w) => w.id === worktreeId)
-      if (found) {
-        return found
-      }
-    }
-    return null
-  })
-  const ancestorFolders = useAppStoreWithHostStatuses((s, statuses) =>
-    worktree ? selectFolderAncestors(s, statuses, worktree) : []
-  )
-
-  return useMemo(() => {
-    if (!worktreeId || bots.length === 0) {
-      return null
-    }
-    if (explicitOrigin) {
-      const matched = bots.find(
-        (b) => b.id === explicitOrigin.botId && b.hostId === explicitOrigin.botHostId
+  return groupBotDispatches(
+    [...grouped.active, ...grouped.completed].filter((entry) =>
+      [entry.title, entry.projectName, entry.agentType].some((value) =>
+        value?.toLowerCase().includes(text)
       )
-      if (matched) {
-        return matched
-      }
-    }
-    const fromFolders = botOfFolders(ancestorFolders, bots)
-    if (fromFolders) {
-      return fromFolders
-    }
-    const botTag = (worktree as { bot?: string } | null)?.bot?.trim()
-    if (botTag) {
-      return (
-        bots.find((b) => b.id === botTag || b.name.trim().toLowerCase() === botTag.toLowerCase()) ??
-        null
-      )
-    }
-    return null
-  }, [worktreeId, bots, explicitOrigin, ancestorFolders, worktree])
-}
-
-function findItemUidForWorktree(
-  worktree: Pick<Worktree, 'id' | 'displayName' | 'branch'>,
-  items: readonly BotItem[]
-): string | null {
-  const candidates = new Set(
-    [worktree.displayName?.trim(), worktree.branch?.trim()]
-      .filter((value): value is string => Boolean(value))
-      .map((value) => value.toLowerCase())
+    )
   )
-  for (const item of items) {
-    if (candidates.has(item.title.trim().toLowerCase())) {
-      return item.uid
-    }
-    for (const link of item.links) {
-      if (
-        link.kind === 'dispatch' &&
-        link.title &&
-        candidates.has(link.title.trim().toLowerCase())
-      ) {
-        return item.uid
-      }
-    }
-  }
-  return null
 }
 
-/**
- * Live projection of all dispatched child sessions for a given Bot, ready for Layer 1
- * (inline activity strip), Layer 2 (needs-you composer bar), and Layer 3 (dispatches drawer).
- */
-const EMPTY_WORKTREES: readonly Worktree[] = []
 const EMPTY_ITEMS: readonly BotItem[] = []
+export const BotDispatchContext = createContext<GroupedBotDispatches | null>(null)
 
-export function useBotDispatches(bot: Bot | null): GroupedBotDispatches {
-  const home = useAppStore((s) =>
-    bot ? (selectFolderWorkspaceOnHost(s, bot.folderWorkspaceId, bot.hostId) ?? null) : null
+export function usePageDispatches(): GroupedBotDispatches {
+  const value = useContext(BotDispatchContext)
+  if (!value) {
+    throw new Error('MISSING_BOT_DISPATCH_CONTEXT')
+  }
+  return value
+}
+
+export function dispatchWorkers(activity: BotActivity): BotWorkerRow[] {
+  return [...activity.workers, ...activity.inProgress, ...activity.completed].filter(
+    (row): row is BotWorkerRow => row.kind === 'worker'
   )
+}
+
+export function useBotDispatches(bot: Bot): GroupedBotDispatches {
+  const home = useAppStore((s) => selectFolderWorkspaceOnHost(s, bot.folderWorkspaceId, bot.hostId))
   const repos = useAppStore((s) => s.repos)
-  const repoById = useMemo(() => new Map(repos.map((r) => [r.id, r])), [repos])
-  const emptyHome = useMemo(
-    () => ({ id: '', path: '', name: '', createdAt: 0 }) as unknown as FolderWorkspace,
-    []
-  )
-  const { childWorktrees } = useBotWorkerWorkspaces(home ?? emptyHome)
-  const effectiveWorktrees = home ? childWorktrees : EMPTY_WORKTREES
-  const workspaceIds = useMemo(() => effectiveWorktrees.map((w) => w.id), [effectiveWorktrees])
+  const { childWorktrees } = useBotWorkerWorkspaces(home ?? null)
+  const workspaceIds = useMemo(() => childWorktrees.map((w) => w.id), [childWorktrees])
   const statusById = useBotWorkerWorkspaceStatuses(workspaceIds)
   const projection = useAppStore((s) => s.agentStatusByPaneKey.projection)
-  const itemsRead = useBotItems(bot)
-  const botItems = itemsRead.read?.items ?? EMPTY_ITEMS
-
+  const botItems = useBotItems(bot).read?.items ?? EMPTY_ITEMS
+  const activity = useBotActivity(bot)
+  const now = useNow(60_000)
   return useMemo(() => {
-    if (!bot || effectiveWorktrees.length === 0) {
-      return groupBotDispatches([])
-    }
-    const entries: BotDispatchEntry[] = effectiveWorktrees.map((worktree) => {
-      const status = statusById.get(worktree.id) ?? 'idle'
-      const bucket = classifyDispatchBucket(status)
-      const rootKeys = projection.display.roots(worktree.id)
-      const leadRow = rootKeys.length > 0 ? projection.row(rootKeys[0]!) : undefined
-      const title =
-        leadRow?.entry.prompt?.trim() ||
-        worktree.displayName?.trim() ||
-        worktree.branch?.trim() ||
-        worktree.id
-      const summary =
-        leadRow?.entry.lastAssistantMessage?.trim() ||
-        leadRow?.entry.toolName?.trim() ||
-        (bucket === 'needs-you'
-          ? '等待你的确认'
-          : bucket === 'running'
-            ? '正在执行任务…'
-            : '已完成')
-      const updatedAt =
-        leadRow?.entry.stateStartedAt || leadRow?.startedAt || worktree.lastActivityAt || 0
-
-      return {
-        id: `${worktree.hostId ?? 'local'}:${worktree.id}`,
-        worktreeId: worktree.id,
+    const repoById = new Map(repos.map((r) => [r.id, r]))
+    const items = botItemsByDispatch(botItems)
+    const workers = dispatchWorkers(activity)
+    const workspaces = new Map(childWorktrees.map((w) => [`${w.hostId ?? 'local'}:${w.id}`, w]))
+    const seen = new Set<string>()
+    const entries: BotDispatchEntry[] = []
+    function add(worktree: Worktree | undefined, worker?: BotWorkerRow): void {
+      const record = worker?.worker
+      const rootKey = worktree && projection.display.roots(worktree.id)[0]
+      const live = rootKey ? projection.row(rootKey) : undefined
+      const dispatchId = worker?.dispatchId || live?.entry.orchestration?.dispatchId
+      const worktreeId = worktree?.id ?? worker?.workspaceId ?? null
+      const id = dispatchId || worker?.key || `${worktree?.hostId ?? 'local'}:${worktreeId}`
+      if (seen.has(id)) {
+        return
+      }
+      seen.add(id)
+      const item = dispatchId ? items.get(dispatchId) : undefined
+      const itemNeedsOwner =
+        !!item && botItemGroupOf(item, botItemStaleDays(bot.itemsStale), now) === 'needs_you'
+      const status = worktree ? (statusById.get(worktree.id) ?? 'idle') : 'idle'
+      const bucket = workerBucket(status, worker, itemNeedsOwner)
+      entries.push({
+        id,
+        worktreeId,
+        worker,
+        dispatchId,
+        itemNeedsOwner,
         botId: bot.id,
-        itemUid: findItemUidForWorktree(worktree, botItems),
-        title,
-        projectName: resolveProjectName(worktree, repoById),
-        agentType: leadRow?.agentType ?? null,
+        itemUid: item?.uid ?? null,
+        title:
+          worker?.title ||
+          item?.title ||
+          live?.entry.prompt?.trim() ||
+          worktree?.displayName?.trim() ||
+          worktree?.branch ||
+          id,
+        projectName: worktree ? resolveProjectName(worktree, repoById) : null,
+        agentType: record?.agent ?? live?.agentType ?? null,
         status,
         bucket,
-        summary,
-        updatedAt
+        summary:
+          (itemNeedsOwner && item?.question?.gist) ||
+          record?.progressNote?.trim() ||
+          live?.entry.toolName?.trim() ||
+          live?.entry.lastAssistantMessage?.trim() ||
+          record?.summary ||
+          null,
+        updatedAt:
+          record?.settledAt ??
+          record?.progressUpdatedAt ??
+          live?.entry.stateStartedAt ??
+          worker?.at ??
+          worktree?.lastActivityAt ??
+          0
+      })
+    }
+    // One workspace can host several dispatches. Use exact host and dispatch identities, never titles.
+    const linked = new Set<string>()
+    for (const worker of workers) {
+      const key = `${worker.hostId ?? bot.hostId}:${worker.workspaceId}`
+      const workspace = workspaces.get(key)
+      if (workspace) {
+        linked.add(key)
       }
-    })
+      if (workspace || worker.dispatchId) {
+        add(workspace, worker)
+      }
+    }
+    for (const [key, workspace] of workspaces) {
+      if (!linked.has(key)) {
+        add(workspace)
+      }
+    }
     return groupBotDispatches(entries)
-  }, [bot, effectiveWorktrees, statusById, projection, repoById, botItems])
-}
-
-export function openBotDispatchItemDetail(bot: Bot, itemUid: string | null): void {
-  setBotDispatchesDrawerOpen(null)
-  if (itemUid) {
-    openBotItem(bot, itemUid)
-    return
-  }
-  const { setRightSidebarTab, setRightSidebarOpen } = useAppStore.getState()
-  setRightSidebarTab('bot-activity')
-  setRightSidebarOpen(true)
-}
-
-export function drillIntoBotDispatch(bot: Bot, worktreeId: string): void {
-  setBotSubsessionReturnOrigin({
-    botId: bot.id,
-    botHostId: bot.hostId,
-    botName: bot.name,
-    subsessionWorktreeId: worktreeId
-  })
-  setBotDispatchesDrawerOpen(null)
-  const store = useAppStore.getState()
-  store.setActiveWorktree(worktreeId)
-  // Always prioritize the Agent chat tab over any lingering Setup terminal tab in historical worker workspaces.
-  const unifiedTabs = store.unifiedTabsByWorktree?.[worktreeId] ?? []
-  const agentTab = unifiedTabs.find((tab) => tab.contentType === 'agent-session')
-  if (agentTab && typeof store.setActiveTab === 'function') {
-    store.setActiveTab(agentTab.id)
-  }
+  }, [activity, bot, botItems, childWorktrees, now, projection, repos, statusById])
 }

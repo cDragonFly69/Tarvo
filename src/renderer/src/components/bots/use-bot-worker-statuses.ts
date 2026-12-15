@@ -15,11 +15,14 @@ import type { WorktreeStatus } from '../../../../shared/worktree/row-display/wor
 
 /** The bot home's worker workspaces, as its sidebar lists them. */
 export function useBotWorkerWorkspaces(
-  home: FolderWorkspace
+  home: FolderWorkspace | null
 ): ReturnType<typeof getFolderWorkspaceChildWorktrees> {
   const childrenByParent = useAppStoreWithHostStatuses(selectSidebarChildrenByParentIdentity)
   return useMemo(
-    () => getFolderWorkspaceChildWorktrees(getFolderWorkspaceHostIdentity(home), childrenByParent),
+    () =>
+      home
+        ? getFolderWorkspaceChildWorktrees(getFolderWorkspaceHostIdentity(home), childrenByParent)
+        : { childWorktrees: [], lineageChildrenByParentIdentity: new Map() },
     [home, childrenByParent]
   )
 }

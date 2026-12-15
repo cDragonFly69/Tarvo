@@ -1,363 +1,289 @@
-import { BotInlineDispatchesBar } from './BotInlineDispatchesBar'
-import { BotComposerNeedsYouBar } from './BotComposerNeedsYouBar'
-import { BotServerOutageCard } from '../BotServerOutageCard'
-import { useBotForWorkspace } from '../bot-workspace'
-import { NativeChatWorkerAutoCloseBanner } from '../../native-chat/worker-lifetime/NativeChatWorkerAutoCloseBanner'
-import type { NativeChatStructuredViewProps } from '../../native-chat/native-chat-view-types'
-import type { NativeChatHostOutage } from '../../native-chat/host-access/use-native-chat-host-outage'
-import React from 'react'
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Folder,
-  Loader2,
-  MessageSquareText,
-  X,
-  Zap
-} from 'lucide-react'
-import { cn } from '@/lib/class-names'
-import { useTranslate } from '@/i18n/use-translate'
-import { openBotHomeTab } from '@/lib/bot-catalog'
-import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
-import type { Bot } from '../../../../../shared/bot-types'
-import { openBotHomePanelFromSidebar } from '../BotRow'
+import { DispatchStatus } from './BotInlineDispatchesBar'
 import {
   drillIntoBotDispatch,
   getBotDrawerKey,
-  openBotDispatchItemDetail,
   setBotDispatchesDrawerOpen,
-  setBotSubsessionReturnOrigin,
-  toggleBotDispatchesDrawer,
+  useBotDispatchesDrawerOpen
+} from './bot-dispatch-navigation'
+import {
+  filterDispatches,
   useBotDispatches,
-  useBotDispatchesDrawerOpen,
-  useOwningBotForSubsession,
+  usePageDispatches,
   type BotDispatchEntry
 } from './bot-dispatches-model'
+import { useState } from 'react'
+import { ArrowUpRight, ChevronRight, Folder, MessageSquareText, Search, X, Zap } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useAppStore } from '@/store'
+import { useTranslate } from '@/i18n/use-translate'
+import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
+import type { Bot } from '../../../../../shared/bot-types'
+import { NativeChatMessageTimestamp } from '../../native-chat/messages/rows/NativeChatMessageTimestamp'
+import { setBotSettingsPlace } from '../settings-view/bot-settings-place'
 
-/**
- * Layer 3 Trigger Button placed in the top-right of the Bot main stage header:
- * `⚡ 派发会话 (N)` showing active/total dispatched sub-sessions.
- */
 export function BotDispatchesTriggerButton({ bot }: { bot: Bot }): React.JSX.Element {
   const t = useTranslate()
-  const grouped = useBotDispatches(bot)
-  const drawerKey = getBotDrawerKey(bot)
-  const isOpen = useBotDispatchesDrawerOpen(drawerKey)
-  const hasNeedsYou = grouped.needsYou.length > 0
-  const countText =
-    grouped.activeCount > 0 && grouped.activeCount !== grouped.totalCount
-      ? `${grouped.activeCount}/${grouped.totalCount}`
-      : `${grouped.totalCount}`
-
+  const grouped = usePageDispatches()
+  const key = getBotDrawerKey(bot)
+  const visible = useAppStore((s) => s.rightSidebarOpen && s.rightSidebarTab === 'bot-activity')
+  const open = useBotDispatchesDrawerOpen(key) && visible
+  const count = `${grouped.active.length} / ${grouped.totalCount}`
   return (
-    <button
-      type="button"
+    <Button
+      variant="outline"
+      size="sm"
       data-bot-dispatches-trigger=""
-      aria-expanded={isOpen}
-      aria-label={t('bots.dispatches.triggerAria', '派发会话 ({{count}})', {
-        count: grouped.totalCount
+      aria-expanded={open}
+      aria-label={t('bots.dispatches.triggerAria', 'Dispatched sessions ({{ratio}})', {
+        ratio: count
       })}
       onClick={(event) => {
         event.stopPropagation()
-        toggleBotDispatchesDrawer(drawerKey)
+        if (open) {
+          return setBotDispatchesDrawerOpen(null)
+        }
+        setBotSettingsPlace('panel', null)
+        const state = useAppStore.getState()
+        state.setRightSidebarTab('bot-activity')
+        state.setRightSidebarOpen(true)
+        setBotDispatchesDrawerOpen(key)
       }}
-      className={cn(
-        'mr-1 inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors',
-        isOpen
-          ? 'bg-accent text-foreground'
-          : hasNeedsYou
-            ? 'bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:text-amber-300'
-            : 'text-muted-foreground hover:bg-accent/70 hover:text-foreground'
-      )}
+      className="mr-1"
     >
-      <Zap className="size-3.5 shrink-0" aria-hidden="true" />
-      <span>{t('bots.dispatches.triggerLabel', '派发会话')}</span>
-      <span className="tabular-nums opacity-80">({countText})</span>
-    </button>
+      <Zap aria-hidden />
+      <span className="hidden @min-[590px]/bot:inline">
+        {t('bots.dispatches.triggerLabel', 'Dispatched sessions')}
+      </span>
+      <span className="font-normal tabular-nums">{count}</span>
+    </Button>
   )
 }
+
+const HISTORY_PAGE = 5
 
 function DrawerGroupSection({
   title,
-  icon,
   entries,
-  bot
+  bot,
+  history = false,
+  onItem
 }: {
   title: string
-  icon: React.ReactNode
   entries: readonly BotDispatchEntry[]
   bot: Bot
+  history?: boolean
+  onItem: (uid: string) => void
 }): React.JSX.Element | null {
-  if (entries.length === 0) {
+  const t = useTranslate()
+  const [showAll, setShowAll] = useState(false)
+  if (!entries.length) {
     return null
   }
+  const shown = history && !showAll ? entries.slice(0, HISTORY_PAGE) : entries
   return (
-    <section className="flex flex-col gap-1.5" data-bot-dispatches-group={title}>
-      <div className="flex items-center gap-1.5 px-1 text-[11px] font-semibold tracking-wide text-muted-foreground">
-        {icon}
-        <span>{title}</span>
-        <span className="tabular-nums opacity-75">({entries.length})</span>
-      </div>
-      <div className="flex flex-col gap-1">
-        {entries.map((entry) => (
+    <details
+      open
+      className="group/section border-b border-border py-2 last:border-0"
+      data-bot-dispatches-group={title}
+    >
+      <summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-md text-[13px] font-semibold hover:bg-accent">
+        <ChevronRight className="size-4 text-muted-foreground group-open/section:rotate-90" />
+        {title}
+        <span className="rounded-md bg-muted px-1.5 text-xs font-normal tabular-nums text-muted-foreground">
+          {entries.length}
+        </span>
+      </summary>
+      {shown.map((entry) => {
+        const open = (): void => drillIntoBotDispatch(bot, entry)
+        const uid = entry.itemUid
+        const detail = uid ? () => onItem(uid) : open
+        return (
           <div
             key={entry.id}
-            data-bot-dispatch-drawer-item={entry.worktreeId}
-            className="group flex w-full flex-col gap-1.5 rounded-lg border border-border/60 bg-background/70 px-2.5 py-2 text-left transition-colors hover:border-border hover:bg-accent/40"
+            className="flex min-w-0 items-start gap-2.5 py-2.5"
+            data-bot-dispatch-drawer-item={entry.id}
           >
-            <button
-              type="button"
-              data-bot-dispatch-open-item={entry.worktreeId}
-              onClick={() => openBotDispatchItemDetail(bot, entry.itemUid)}
-              className="flex w-full flex-col gap-1 text-left"
-            >
-              <div className="flex items-center gap-1.5">
-                <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
-                  {entry.title}
-                </span>
-                {entry.agentType ? (
-                  <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                    {formatAgentTypeLabel(entry.agentType)}
-                  </span>
-                ) : null}
-              </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                {entry.projectName ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded bg-muted/70 px-1.5 py-0.5 text-[10.5px]">
-                    <Folder className="size-2.5 shrink-0" aria-hidden="true" />
-                    <span className="max-w-[110px] truncate">{entry.projectName}</span>
-                  </span>
-                ) : null}
-                {entry.summary ? (
-                  <span className="min-w-0 flex-1 truncate">{entry.summary}</span>
-                ) : null}
-              </div>
-            </button>
-            <div className="flex items-center justify-between gap-2 border-t border-border/40 pt-1 text-[11px]">
+            <span className="pt-0.5">
+              <DispatchStatus entry={entry} />
+            </span>
+            <div className="min-w-0 flex-1">
               <button
                 type="button"
-                data-bot-dispatch-activity-link={entry.worktreeId}
-                onClick={() => openBotDispatchItemDetail(bot, entry.itemUid)}
-                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                data-bot-dispatch-open-item={entry.id}
+                onClick={detail}
+                className={
+                  history
+                    ? 'block w-full truncate text-left text-[13px] hover:underline'
+                    : 'text-left text-sm font-medium [overflow-wrap:anywhere] hover:underline'
+                }
               >
-                <MessageSquareText className="size-3 shrink-0" aria-hidden="true" />
-                <span>活动与评论</span>
+                {entry.title}
               </button>
-              <button
-                type="button"
-                data-bot-dispatch-live-session={entry.worktreeId}
-                onClick={() => drillIntoBotDispatch(bot, entry.worktreeId)}
-                className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary transition-colors hover:bg-primary/20"
-              >
-                <span>实时会话</span>
-                <ChevronRight className="size-3" aria-hidden="true" />
-              </button>
+              {!history && (
+                <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                  {entry.projectName && <Folder className="size-3.5 shrink-0" />}
+                  <span className="truncate">
+                    {[entry.projectName, entry.agentType && formatAgentTypeLabel(entry.agentType)]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                  {entry.updatedAt > 0 && (
+                    <NativeChatMessageTimestamp
+                      timestamp={entry.updatedAt}
+                      className="ml-auto shrink-0"
+                    />
+                  )}
+                </div>
+              )}
+              {!history && entry.summary && (
+                <p className="mt-1 line-clamp-2 text-[13px] text-muted-foreground [overflow-wrap:anywhere]">
+                  {entry.summary}
+                </p>
+              )}
+              {!history && (
+                <div className="mt-1 flex flex-wrap gap-2">
+                  {uid && (
+                    <Button variant="ghost-muted" size="xs" onClick={detail}>
+                      <MessageSquareText />
+                      {t('bots.dispatches.activity', 'Activity and comments')}
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    data-bot-dispatch-live-session={entry.id}
+                    onClick={open}
+                  >
+                    {t('bots.dispatches.live', 'Live session')}
+                    <ArrowUpRight />
+                  </Button>
+                </div>
+              )}
             </div>
+            {history && entry.updatedAt > 0 && (
+              <NativeChatMessageTimestamp
+                timestamp={entry.updatedAt}
+                className="shrink-0 text-xs text-muted-foreground"
+              />
+            )}
+            {history && uid && (
+              <Button
+                variant="ghost-inset"
+                size="icon-xs"
+                aria-label={t('bots.dispatches.viewSubsession', 'View session')}
+                className="-my-1.5"
+                onClick={open}
+              >
+                <ArrowUpRight />
+              </Button>
+            )}
           </div>
-        ))}
-      </div>
-    </section>
+        )
+      })}
+      {history && entries.length > HISTORY_PAGE && (
+        <Button variant="ghost-muted" size="sm" onClick={() => setShowAll(!showAll)}>
+          {showAll
+            ? t('bots.items.view.showLess', 'Show less')
+            : t('bots.dispatches.more', 'Show {{count}} more', {
+                count: entries.length - HISTORY_PAGE
+              })}
+        </Button>
+      )}
+    </details>
   )
 }
 
-/**
- * Layer 3 Slide-Over Drawer displaying all dispatched sub-sessions for the active Bot,
- * grouped into Running / Needs you / Completed.
- */
-export function BotDispatchesDrawer({ bot }: { bot: Bot }): React.JSX.Element | null {
+export function BotDispatchesDrawer({
+  bot,
+  onItem,
+  onOverview
+}: {
+  bot: Bot
+  onItem: (uid: string) => void
+  onOverview: () => void
+}): React.JSX.Element {
   const t = useTranslate()
-  const drawerKey = getBotDrawerKey(bot)
-  const isOpen = useBotDispatchesDrawerOpen(drawerKey)
+  const [query, setQuery] = useState('')
   const grouped = useBotDispatches(bot)
-
-  if (!isOpen) {
-    return null
-  }
-
+  const results = filterDispatches(grouped, query)
+  const close = (): void => setBotDispatchesDrawerOpen(null)
   return (
     <aside
       data-bot-dispatches-drawer=""
-      aria-label={t('bots.dispatches.drawerTitle', '派发会话')}
-      className="absolute inset-y-0 right-0 z-30 flex w-80 max-w-[85%] flex-col border-l border-border bg-popover/98 text-popover-foreground shadow-floating backdrop-blur-sm"
+      aria-label={t('bots.dispatches.drawerTitle', 'Dispatched sessions')}
+      className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 px-5 text-foreground"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
+          event.stopPropagation()
+          close()
+        }
+      }}
     >
-      <div className="flex items-center justify-between border-b border-border/70 px-3 py-2.5">
-        <div className="flex items-center gap-1.5 text-xs font-semibold">
-          <Zap className="size-3.5 text-primary" aria-hidden="true" />
-          <span>{t('bots.dispatches.drawerTitle', '派发会话')}</span>
-          <span className="tabular-nums text-muted-foreground">({grouped.totalCount})</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            data-bot-dispatches-open-panel=""
-            onClick={() => openBotDispatchItemDetail(bot, null)}
-            className="rounded px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          >
-            {t('bots.dispatches.openActivityPanel', '事项面板')}
-          </button>
-          <button
-            type="button"
-            data-bot-dispatches-drawer-close=""
-            onClick={() => setBotDispatchesDrawerOpen(null)}
-            aria-label={t('common.close', '关闭')}
-            className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          >
-            <X className="size-3.5" aria-hidden="true" />
-          </button>
-        </div>
+      <div className="flex min-h-13 items-center gap-2">
+        <h2 className="text-base font-semibold">
+          {t('bots.dispatches.drawerTitle', 'Dispatched sessions')}
+        </h2>
+        <span className="rounded-md bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">
+          {grouped.totalCount}
+        </span>
+        <Button size="xs" variant="ghost-muted" className="ml-auto" onClick={onOverview}>
+          {t('bots.dispatches.overview', 'Task overview')}
+        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={t('bots.dispatches.close', 'Close')}
+              onClick={close}
+            >
+              <X />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{t('bots.dispatches.close', 'Close')}</TooltipContent>
+        </Tooltip>
       </div>
-
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3 scrollbar-sleek">
-        {grouped.totalCount === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-1 py-10 text-center text-xs text-muted-foreground">
-            <Zap className="size-5 opacity-40" aria-hidden="true" />
-            <span>{t('bots.dispatches.empty', '暂无派发的子会话')}</span>
-          </div>
-        ) : (
-          <>
-            <DrawerGroupSection
-              title={t('bots.dispatches.groupNeedsYou', '需确认')}
-              icon={<AlertTriangle className="size-3 text-amber-500" aria-hidden="true" />}
-              entries={grouped.needsYou}
-              bot={bot}
-            />
-            <DrawerGroupSection
-              title={t('bots.dispatches.groupRunning', '运行中')}
-              icon={
-                <Loader2
-                  className="size-3 text-sky-500 motion-safe:animate-spin"
-                  aria-hidden="true"
-                />
-              }
-              entries={grouped.running}
-              bot={bot}
-            />
-            <DrawerGroupSection
-              title={t('bots.dispatches.groupCompleted', '已完成')}
-              icon={<CheckCircle2 className="size-3 text-emerald-500" aria-hidden="true" />}
-              entries={grouped.completed}
-              bot={bot}
-            />
-          </>
+      <label className="relative flex items-center">
+        <Search className="pointer-events-none absolute left-3 size-4 text-muted-foreground" />
+        <Input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          inset="leadingIcon"
+          aria-label={t('bots.dispatches.search', 'Search dispatched sessions')}
+          placeholder={t('bots.dispatches.searchHint', 'Search sessions, projects, or workers')}
+        />
+      </label>
+      <div key={query} className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto">
+        <DrawerGroupSection
+          title={t('bots.dispatches.groupNeedsYou', 'Needs you')}
+          entries={results.needsYou}
+          bot={bot}
+          onItem={onItem}
+        />
+        <DrawerGroupSection
+          title={t('bots.dispatches.groupRunning', 'Running')}
+          entries={results.running}
+          bot={bot}
+          onItem={onItem}
+        />
+        <DrawerGroupSection
+          title={t('bots.dispatches.history', 'Session history')}
+          entries={results.completed}
+          bot={bot}
+          history
+          onItem={onItem}
+        />
+        {!results.totalCount && (
+          <p className="py-5 text-center text-sm text-muted-foreground">
+            {grouped.totalCount
+              ? t('bots.dispatches.noMatch', 'No matching sessions')
+              : t('bots.dispatches.empty', 'No dispatched sessions yet')}
+          </p>
         )}
       </div>
     </aside>
   )
 }
-
-/**
- * Layer 3 Sub-session Return Navigation Bar:
- * Ultra-light top bar shown when viewing a Bot-dispatched sub-session so the user can
- * return to the owning Bot's main chat in one click (or stay and steer the sub-session directly).
- */
-export function BotSubsessionReturnBar({
-  worktreeId
-}: {
-  worktreeId: string | null
-}): React.JSX.Element | null {
-  const t = useTranslate()
-  const owningBot = useOwningBotForSubsession(worktreeId)
-
-  if (!owningBot || !worktreeId) {
-    return null
-  }
-
-  const handleReturn = (): void => {
-    setBotSubsessionReturnOrigin(null)
-    void openBotHomeTab(owningBot)
-    openBotHomePanelFromSidebar(owningBot, () => {})
-  }
-
-  return (
-    <div
-      data-bot-subsession-return-bar=""
-      className="flex shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-muted/30 px-3 py-1.5 text-xs"
-    >
-      <button
-        type="button"
-        data-bot-subsession-return-button=""
-        onClick={handleReturn}
-        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium text-foreground transition-colors hover:bg-accent"
-      >
-        <ChevronLeft className="size-3.5 shrink-0" aria-hidden="true" />
-        <span>
-          {t('bots.dispatches.returnToBot', '返回 {{name}} 主聊天', { name: owningBot.name })}
-        </span>
-      </button>
-      <span className="truncate text-[11px] text-muted-foreground">
-        {t('bots.dispatches.steerHint', '可直接在此子会话插话纠偏')}
-      </span>
-    </div>
-  )
-}
-
-export function BotStageTopBanner({
-  pageBot,
-  worktreeId
-}: {
-  pageBot: Bot | null
-  worktreeId: string | null
-}): React.JSX.Element | null {
-  return pageBot ? (
-    <BotInlineDispatchesBar bot={pageBot} />
-  ) : (
-    <BotSubsessionReturnBar worktreeId={worktreeId} />
-  )
-}
-
-export function BotStageDockSlot({
-  pageBot,
-  composerShown,
-  botServerDown,
-  hostOutage
-}: {
-  pageBot: Bot | null
-  composerShown: boolean
-  botServerDown: boolean
-  hostOutage: NativeChatHostOutage | null
-}): React.JSX.Element | null {
-  return (
-    <>
-      {botServerDown && hostOutage ? (
-        <BotServerOutageCard key={hostOutage.environmentId} outage={hostOutage} />
-      ) : null}
-      {composerShown && pageBot ? <BotComposerNeedsYouBar bot={pageBot} /> : null}
-    </>
-  )
-}
-
-export function BotStageDrawerSlot({ pageBot }: { pageBot: Bot | null }): React.JSX.Element | null {
-  return pageBot ? <BotDispatchesDrawer bot={pageBot} /> : null
-}
-
-export function useBotStageChrome(args: {
-  pane: Omit<NativeChatStructuredViewProps, 'mode'>
-  ownerWorktreeId: string | null | undefined
-  hostOutage: NativeChatHostOutage | null
-}) {
-  const pageBot = useBotForWorkspace(args.ownerWorktreeId ?? null)
-  const botServerDown =
-    pageBot !== null && args.hostOutage !== null && args.hostOutage.kind !== 'stopped'
-  return {
-    botServerDown,
-    topBanner: (
-      <>
-        <NativeChatWorkerAutoCloseBanner pane={args.pane} />
-        <BotStageTopBanner pageBot={pageBot} worktreeId={args.ownerWorktreeId ?? null} />
-      </>
-    ),
-    dockSlot: (composerShown: boolean) => (
-      <BotStageDockSlot
-        pageBot={pageBot}
-        composerShown={composerShown}
-        botServerDown={botServerDown}
-        hostOutage={args.hostOutage}
-      />
-    ),
-    drawerSlot: <BotStageDrawerSlot pageBot={pageBot} />
-  }
-}
-
-export { BotComposerNeedsYouBar }

@@ -1,5 +1,3 @@
-// The open item's place and ↑ ↓ to the previous and next item, in the comment box's tool row. An item with
-// no box (deleted, or not read yet) gets a row of the box's shape at the bottom, so the arrows stay put.
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -7,9 +5,7 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
 import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
-import { useKeepFloatingTerminalTriggerClear } from '../../floating-terminal/trigger/floating-terminal-trigger-keep-clear'
 
 export type BotItemStepDirection = 'previous' | 'next'
 
@@ -20,9 +16,6 @@ export function botItemStepArrow(
 ): HTMLButtonElement | null {
   return pane?.querySelector<HTMLButtonElement>(`[data-bot-item-step="${direction}"]`) ?? null
 }
-
-// On touch, in the narrowest panes, the arrows and the row's gaps shrink so + / arrows / mic / send still fit.
-export const BOT_ITEM_TOOL_ROW_TOUCH_FIT = 'pointer-coarse:@max-[260px]/item-pane:gap-0.5'
 
 export function BotItemStepper({
   pane,
@@ -135,11 +128,6 @@ export function BotItemStepper({
       </span>
       {arrow('previous')}
       {arrow('next')}
-      <span
-        aria-hidden
-        data-bot-item-divider=""
-        className="mx-2 h-4 w-px shrink-0 bg-border @max-[230px]/item-pane:hidden pointer-coarse:@max-[260px]/item-pane:hidden"
-      />
     </div>
   )
 }
@@ -233,41 +221,4 @@ function keepArrowFocus(pane: HTMLElement | null, direction: BotItemStepDirectio
     // No enabled arrow to take it (offline, say): the pane keeps Esc, the chords and typing working.
     pane.focus({ preventScroll: true })
   }
-}
-
-/** Where an item has no comment box: the box's footprint with only the arrows, where the box's sit. */
-export function BotItemNavRow({
-  nav,
-  plain = false
-}: {
-  nav: React.ReactNode
-  /** Under an open question's card: the arrows alone, no box (an empty box there reads as a text field). The
-   *  insets stand in for the box's border and padding, so the arrows still sit where the box's do. */
-  plain?: boolean
-}): React.JSX.Element {
-  const box = useRef<HTMLDivElement | null>(null)
-  // Like the comment box: the floating terminal button moves out of its way.
-  useKeepFloatingTerminalTriggerClear(box)
-  return (
-    <div
-      ref={box}
-      className={cn(
-        'mx-3 mt-auto mb-3 flex shrink-0 flex-col',
-        plain ? 'px-[13px] pt-1 pb-[13px]' : 'rounded-[10px] border border-border bg-background p-3'
-      )}
-    >
-      {/* Nothing follows the divider here; it keeps its room so the arrows sit where the box's do. */}
-      <div
-        className={cn(
-          'flex items-center gap-1 [&_[data-bot-item-divider]]:invisible',
-          BOT_ITEM_TOOL_ROW_TOUCH_FIT
-        )}
-      >
-        {nav}
-        {/* Mic and send's room, so the arrows sit where they do in the box. */}
-        <span aria-hidden className="invisible -my-1 size-8 shrink-0 pointer-coarse:size-11" />
-        <span aria-hidden className="invisible size-6 shrink-0 pointer-coarse:size-8" />
-      </div>
-    </div>
-  )
 }

@@ -17,7 +17,7 @@ export function isNoisySystemStatusEntry(entry: BotItemActivityEntry): boolean {
     return false
   }
   const to = entry.event.data.to
-  if (to === 'done' || to === 'canceled' || to === 'needs_you') {
+  if (to === 'waiting' || to === 'done' || to === 'canceled' || to === 'needs_you') {
     return false
   }
   const note = typeof entry.event.data.note === 'string' ? entry.event.data.note.trim() : ''
@@ -27,45 +27,63 @@ export function isNoisySystemStatusEntry(entry: BotItemActivityEntry): boolean {
   return NON_FATAL_SETUP_NOISE_PATTERNS.some((pattern) => pattern.test(note))
 }
 
+export type SetupEntry = Exclude<BotItemActivityEntry, { kind: 'comment' }>
+
 export type ActivityTimelineSegment =
   | { kind: 'entry'; entry: BotItemActivityEntry }
-  | {
-      kind: 'noise-group'
-      key: string
-      entries: readonly Extract<BotItemActivityEntry, { kind: 'event' }>[]
-    }
+  | { kind: 'noise-group'; key: string; entries: readonly SetupEntry[] }
 
-/**
- * Partitions activity timeline entries so consecutive non-fatal setup/script noise events
- * collapse into a single quiet disclosure row without disturbing comments or real milestones.
- */
+function isSetup(entry: SetupEntry): boolean {
+  if (entry.kind === 'worker') {
+    return entry.phase === 'started'
+  }
+  const { kind, data } = entry.event
+  if (kind === 'made') {
+    return data.status !== 'needs_you' && data.status !== 'waiting'
+  }
+  if (
+    kind !== 'status' ||
+    data.from === 'needs_you' ||
+    data.from === 'waiting' ||
+    data.from === 'done' ||
+    data.from === 'canceled'
+  ) {
+    return false
+  }
+  if (isNoisySystemStatusEntry(entry)) {
+    return true
+  }
+  if (data.to !== 'working' && data.to !== 'planned') {
+    return false
+  }
+  return !data.note
+}
+
 export function partitionActivityEntriesWithNoiseFolding(
   entries: readonly BotItemActivityEntry[]
 ): ActivityTimelineSegment[] {
   const segments: ActivityTimelineSegment[] = []
-  let noiseBuffer: Extract<BotItemActivityEntry, { kind: 'event' }>[] = []
-
-  const flushNoise = (): void => {
-    if (noiseBuffer.length === 0) {
+  let setup: SetupEntry[] = []
+  const flush = (): void => {
+    const first = setup[0]
+    if (!first) {
       return
     }
-    segments.push({
-      kind: 'noise-group',
-      key: `noise:${noiseBuffer[0]!.key}`,
-      entries: noiseBuffer
-    })
-    noiseBuffer = []
-  }
-
-  for (const entry of entries) {
-    if (isNoisySystemStatusEntry(entry) && entry.kind === 'event') {
-      noiseBuffer.push(entry)
-      continue
+    if (setup.length === 1 && !isNoisySystemStatusEntry(first)) {
+      segments.push({ kind: 'entry', entry: first })
+    } else {
+      segments.push({ kind: 'noise-group', key: `noise:${first.key}`, entries: setup })
     }
-    flushNoise()
-    segments.push({ kind: 'entry', entry })
+    setup = []
   }
-  flushNoise()
-
+  for (const entry of entries) {
+    if (entry.kind !== 'comment' && isSetup(entry)) {
+      setup.push(entry)
+    } else {
+      flush()
+      segments.push({ kind: 'entry', entry })
+    }
+  }
+  flush()
   return segments
 }

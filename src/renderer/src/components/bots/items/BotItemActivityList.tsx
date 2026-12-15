@@ -23,7 +23,6 @@ import {
   botItemActivity,
   botItemLiveAskKey,
   botItemWaitEntryKey,
-  botItemWorkerStopReason,
   type BotItemActivityEntry
 } from '../../../../../shared/bots/bot-item-activity'
 import { botItemActorName } from '../../../../../shared/bots/bot-item-actor-name'
@@ -43,6 +42,7 @@ import {
 } from '../../../../../shared/bots/bot-item-sent-answers'
 import { NATIVE_CHAT_QUOTE_SOURCE_PROPS } from '../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
 import { partitionActivityEntriesWithNoiseFolding } from './bot-item-activity-noise'
+import { BotItemWorkerEvent } from './BotItemWorkerEvent'
 import { BotItemActivityNoiseGroup } from './BotItemActivityNoiseGroup'
 
 const ACTOR = 'font-medium text-foreground/80'
@@ -192,34 +192,6 @@ function EventBody({ event, item }: { event: BotItemEvent; item: BotItem }): Rea
   }
 }
 
-function WorkerBody({
-  entry
-}: {
-  entry: Extract<BotItemActivityEntry, { kind: 'worker' }>
-}): React.JSX.Element {
-  const t = useTranslate()
-  const title = <b className={ACTOR}>{entry.link.title ?? entry.link.ref}</b>
-  if (entry.phase === 'started') {
-    return (
-      <>
-        {t('bots.items.activity.workerStarted', 'Worker started:')} {title}
-      </>
-    )
-  }
-  const failed = entry.link.state === 'failed' || entry.link.state === 'stopped'
-  const reason = botItemWorkerStopReason(entry.link)
-  return (
-    <>
-      {failed
-        ? t('bots.items.activity.workerFailed', 'Worker stopped:')
-        : t('bots.items.activity.workerFinished', 'Worker finished:')}{' '}
-      {title}
-      {reason ? ` - ${reason}` : null}
-      {entry.link.report ? <span className="block">{entry.link.report.subject}</span> : null}
-    </>
-  )
-}
-
 function EntryIcon({
   entry
 }: {
@@ -261,7 +233,8 @@ export function BotItemActivityList({
   item,
   events,
   pending,
-  quickReplies
+  quickReplies,
+  commentsOnly = false
 }: {
   bot: Bot
   item: BotItem
@@ -269,11 +242,14 @@ export function BotItemActivityList({
   /** Comments sent from the box the host's read doesn't show yet: last, as they were sent. */
   pending?: BotItemPendingComments
   /** What the waiting question's quick replies do; absent where the item takes no comment (deleted). */
+  commentsOnly?: boolean
   quickReplies?: BotItemQuickReplyActions
 }): React.JSX.Element {
   const t = useTranslate()
   const entries = botItemActivity(item, events)
-  const segments = partitionActivityEntriesWithNoiseFolding(entries)
+  const segments = commentsOnly
+    ? partitionActivityEntriesWithNoiseFolding(entries.filter((entry) => entry.kind === 'comment'))
+    : partitionActivityEntriesWithNoiseFolding(entries).toReversed()
   const waitKey = botItemWaitEntryKey(item, entries)
   const liveAskId = botItemLiveAskKey(entries)
   const list = useRef<HTMLDivElement | null>(null)
@@ -289,7 +265,7 @@ export function BotItemActivityList({
         ref={list}
         // Comments and events quote into the item's comment box, as replies do into chat's composer.
         {...NATIVE_CHAT_QUOTE_SOURCE_PROPS}
-        className="relative flex flex-col before:absolute before:inset-y-2.5 before:left-[9.5px] before:w-px before:bg-foreground/12"
+        className="relative flex min-w-0 flex-col gap-2 before:absolute before:inset-y-2.5 before:left-2.5 before:w-px before:bg-border"
       >
         {segments.map((segment) => {
           if (segment.kind === 'noise-group') {
@@ -297,7 +273,13 @@ export function BotItemActivityList({
               <BotItemActivityNoiseGroup
                 key={segment.key}
                 entries={segment.entries}
-                renderEvent={(entry) => <EventBody event={entry.event} item={item} />}
+                renderEvent={(entry) =>
+                  entry.kind === 'worker' ? (
+                    <BotItemWorkerEvent itemTitle={item.title} entry={entry} />
+                  ) : (
+                    <EventBody event={entry.event} item={item} />
+                  )
+                }
               />
             )
           }
@@ -332,15 +314,15 @@ export function BotItemActivityList({
           return (
             <div
               key={entry.key}
-              className="relative flex min-w-0 flex-wrap items-start gap-x-2 py-[3px] text-xs leading-[18px] text-muted-foreground"
+              className="relative flex min-w-0 flex-wrap items-start gap-x-2.5 py-1.5 text-[13px] leading-5 text-foreground first:font-medium"
             >
-              <span className="flex h-[18px] w-5 shrink-0 items-center justify-center bg-sidebar">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center bg-background">
                 <EntryIcon entry={entry} />
               </span>
               {/* Any long word (a path, a URL, a linked ref) wraps, so the page never scrolls sideways. */}
               <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 {entry.kind === 'worker' ? (
-                  <WorkerBody entry={entry} />
+                  <BotItemWorkerEvent itemTitle={item.title} entry={entry} />
                 ) : (
                   <EventBody event={entry.event} item={item} />
                 )}
@@ -353,8 +335,10 @@ export function BotItemActivityList({
             </div>
           )
         })}
-        {item.status === 'waiting' && item.wait ? (
-          <BotItemWaitCard text={item.wait.text} at={item.wait.at} />
+        {!commentsOnly && item.status === 'waiting' && item.wait ? (
+          <div className="order-first">
+            <BotItemWaitCard text={item.wait.text} at={item.wait.at} />
+          </div>
         ) : null}
         {/* Last, as sent: never placed by this machine's clock among the host's events. */}
         {pending?.shown.map((sending) => {
@@ -400,7 +384,8 @@ export function BotItemActivityList({
           )
         })}
       </div>
-      {entries.some((entry) => entry.kind !== 'worker' && entry.kind !== 'event') ||
+      {!commentsOnly ||
+      entries.some((entry) => entry.kind !== 'worker' && entry.kind !== 'event') ||
       pending?.shown.length ? null : (
         <p className="pt-0.5 text-xs leading-[18px] text-muted-foreground">
           {t('bots.items.activity.noComments', 'No comments yet.')}

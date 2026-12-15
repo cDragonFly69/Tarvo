@@ -72,7 +72,7 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
   const userRightSidebarWidth = useAppStore((s) => s.rightSidebarWidth)
   // `tavro plugin shot --width` sizes the panel for one capture without touching the saved width.
   const captureWidth = usePluginViewCaptureStore((s) => s.panelWidth)
-  const rightSidebarWidth = captureWidth ?? userRightSidebarWidth
+  const [botPanelWidth, setBotPanelWidth] = useState<number | null>(null)
   const setRightSidebarWidth = useAppStore((s) => s.setRightSidebarWidth)
   const setRightSidebarOpen = useAppStore((s) => s.setRightSidebarOpen)
   const toggleRightSidebar = useAppStore((s) => s.toggleRightSidebar)
@@ -133,6 +133,13 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
 
   const activityBarSideWidth = activityBarPosition === 'side' ? ACTIVITY_BAR_SIDE_WIDTH : 0
   const windowWidth = useWindowWidth()
+  const botPanel = isBotPage && effectiveTab === 'bot-activity'
+  const defaultBotWidth = Math.min(
+    420,
+    Math.max(368, windowWidth === null ? 420 : Math.round(windowWidth * 0.29))
+  )
+  const rightSidebarWidth =
+    captureWidth ?? (botPanel ? (botPanelWidth ?? defaultBotWidth) : userRightSidebarWidth)
   const maxWidth = computeMaxRightSidebarPanelWidth(windowWidth, activityBarSideWidth)
   const renderedRightSidebarWidth = clampRightSidebarPanelWidth(
     rightSidebarWidth,
@@ -146,7 +153,7 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
     maxWidth,
     deltaSign: -1,
     renderedExtraWidth: activityBarSideWidth,
-    setWidth: setRightSidebarWidth,
+    setWidth: botPanel ? setBotPanelWidth : setRightSidebarWidth,
     collapseThreshold: RIGHT_SIDEBAR_COLLAPSE_THRESHOLD,
     onCollapse: () => setRightSidebarOpen(false)
   })

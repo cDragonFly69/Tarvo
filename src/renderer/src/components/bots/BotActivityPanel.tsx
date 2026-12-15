@@ -1,3 +1,10 @@
+import { BotDispatchesDrawer } from './dispatches/BotDispatchesDrawer'
+import {
+  getBotDrawerKey,
+  useBotDispatchesDrawerOpen,
+  setBotDispatchesDrawerOpen
+} from './dispatches/bot-dispatch-navigation'
+
 import React, { useMemo, useState } from 'react'
 import { useAppStore } from '@/store'
 import { botRefKey } from '@/lib/bot-hosts'
@@ -35,6 +42,7 @@ import {
 import { BotItemsFilterButton, BotItemsFilterChips } from './items/BotItemsFilter'
 import { BotItemsSection } from './items/BotItemsSection'
 import { BotItemsReadFailed } from './items/BotItemsReadFailed'
+import { BotItemActivityContext } from './items/BotItemWorkers'
 import { BotItemPane } from './items/BotItemPane'
 import { useBotItemOpenRequest } from './items/bot-item-open'
 import { botItemWalkReturnRow } from '../../../../shared/bots/bot-item-walk'
@@ -127,17 +135,27 @@ function BotActivityTab({ bot }: { bot: Bot }): React.JSX.Element {
   // Read above the list/item switch: an open item walks this list, and Back finds its row in it.
   const list = useBotItemsShownList(bot, read, filter, clock, seenAtOpen ?? '')
   const walk = useBotItemWalk(list, botRefKey(bot))
+  const drawerKey = getBotDrawerKey(bot)
+  const drawerOpen = useBotDispatchesDrawerOpen(drawerKey)
+  const [fromDispatches, setFromDispatches] = useState(false)
   const openItem = (uid: string): void => {
+    setBotDispatchesDrawerOpen(null)
+    setFromDispatches(drawerOpen)
     setReturnTo(null)
     walk.open(uid)
   }
-  // A chat's item chip asks for an item: open it here when it is this bot's.
-  useBotItemOpenRequest(bot, openItem)
   const back = (): void => {
     const left = walk.close()
     const listed = BOT_ITEM_GROUP_IDS.flatMap((id) => list.groups[id].map((item) => item.uid))
     setReturnTo(left ? botItemWalkReturnRow(left.walk, left.uid, listed) : null)
   }
+  useBotItemOpenRequest(bot, (uid) => {
+    if (uid) {
+      openItem(uid)
+    } else if (walk.uid) {
+      back()
+    }
+  })
   const scroll = React.useRef<HTMLDivElement | null>(null)
   const gutterResize = useRightSidebarGutterResize(scroll)
   useBotItemBackFocus(walk.uid !== null, scroll)
@@ -176,17 +194,41 @@ function BotActivityTab({ bot }: { bot: Bot }): React.JSX.Element {
     running: runningRow ? rowName(runningRow) : null,
     next: nextRow ? { name: rowName(nextRow), at: nextRow.nextAt ?? 0 } : null
   }
+  if (drawerOpen) {
+    return (
+      <BotDispatchesDrawer
+        bot={bot}
+        onItem={openItem}
+        onOverview={() => {
+          setBotDispatchesDrawerOpen(null)
+          if (walk.uid) {
+            back()
+          }
+        }}
+      />
+    )
+  }
   if (walk.uid) {
     const uid = walk.uid
     return (
-      <BotItemPane
-        bot={bot}
-        uid={uid}
-        listed={read?.items.find((item) => item.uid === uid)}
-        walk={walk}
-        offline={offline}
-        onBack={back}
-      />
+      <BotItemActivityContext value={activity}>
+        <BotItemPane
+          bot={bot}
+          uid={uid}
+          listed={read?.items.find((item) => item.uid === uid)}
+          walk={walk}
+          offline={offline}
+          backLabel={
+            fromDispatches ? t('bots.dispatches.drawerTitle', 'Dispatched sessions') : undefined
+          }
+          onBack={() => {
+            back()
+            if (fromDispatches) {
+              setBotDispatchesDrawerOpen(drawerKey)
+            }
+          }}
+        />
+      </BotItemActivityContext>
     )
   }
   return (
