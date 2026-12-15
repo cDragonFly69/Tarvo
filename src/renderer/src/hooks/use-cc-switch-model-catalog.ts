@@ -1,15 +1,63 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import type { CcSwitchApp, CcSwitchModel } from '../../../shared/cc-switch/cc-switch-types'
+import { useCallback, useEffect, useSyncExternalStore } from 'react'
+import type {
+  CcSwitchApp,
+  CcSwitchModel,
+  CcSwitchProvider
+} from '../../../shared/cc-switch/cc-switch-types'
 import {
   emptyOfficialModelCatalog,
   officialModelCatalogStore
 } from './official-model-catalog-store'
 
+import { scheduleAfterInputQuiet } from '@/lib/window-activity/input-quiet-scheduler'
+import { providerModelCatalog } from './provider-model-catalog-store'
+
+const emptyModels: CcSwitchModel[] = []
+const empty = { models: emptyModels, error: null, loading: false }
+const disabled = {
+  snapshot: () => empty,
+  subscribe: () => () => {},
+  ensure: async (_refresh?: boolean) => {}
+}
+
+export function scheduleModelPrewarm(callback: () => void) {
+  return scheduleAfterInputQuiet(callback, {
+    delayMs: 300,
+    quietMs: 150,
+    idleTimeoutMs: 1000,
+    maxWaitMs: 3000
+  })
+}
+
 export function useCcSwitchModelCatalog(
   app: CcSwitchApp | undefined,
-  providerId: string | undefined
+  provider: Pick<CcSwitchProvider, 'id' | 'catalogRevision' | 'catalogSnapshot'> | undefined,
+  prewarm = false
 ) {
-  return useModelCatalog(app, providerId)
+  const api = window.api?.ccSwitch
+  const entry =
+    app && api && provider?.id.startsWith('ccs-')
+      ? providerModelCatalog(api, app, provider)
+      : disabled
+  const state = useSyncExternalStore(entry.subscribe, entry.snapshot, entry.snapshot)
+  const refresh = useCallback(() => {
+    void entry.ensure(true)
+  }, [entry])
+  const reload = useCallback(() => {
+    void entry.ensure()
+  }, [entry])
+  useEffect(() => {
+    if (entry === disabled) {
+      return
+    }
+    if (prewarm) {
+      return scheduleModelPrewarm(reload)
+    }
+    reload()
+    window.addEventListener('focus', reload)
+    return () => window.removeEventListener('focus', reload)
+  }, [entry, prewarm, reload])
+  return { ...state, refresh, reload }
 }
 
 export function useOfficialModelCatalog(app: CcSwitchApp | undefined, brand?: string) {
@@ -37,90 +85,4 @@ export function useOfficialModelCatalog(app: CcSwitchApp | undefined, brand?: st
   }, [store, app, selectedBrand])
   useEffect(reload, [reload])
   return { ...state, reload, refresh }
-}
-
-const modelSnapshots = new Map<string, { models: CcSwitchModel[]; expires: number }>()
-const requests = new Map<string, Promise<CcSwitchModel[]>>()
-export function cachedProviderModels(app: CcSwitchApp, providerId: string) {
-  const snapshot = modelSnapshots.get(`${app}:${providerId}`)
-  return snapshot && snapshot.expires > Date.now() ? snapshot.models : undefined
-}
-
-function useModelCatalog(app: CcSwitchApp | undefined, providerId?: string) {
-  const key = `${app}:${providerId}`
-  const enabled = Boolean(providerId?.startsWith('ccs-'))
-  const cached = app && providerId && enabled ? cachedProviderModels(app, providerId) : undefined
-  const [revision, setRevision] = useState(0)
-  const forceRefreshKey = useRef<string | null>(null)
-  const [state, setState] = useState<{
-    key: string
-    models: CcSwitchModel[]
-    error: string | null
-    loading: boolean
-  } | null>(null)
-  const refresh = useCallback(() => {
-    forceRefreshKey.current = key
-    setRevision((value) => value + 1)
-  }, [key])
-  const reload = useCallback(() => {
-    setRevision((value) => value + 1)
-  }, [])
-  useEffect(() => {
-    const api = window.api?.ccSwitch
-    if (!app || !api || !providerId || !enabled) {
-      return
-    }
-    let disposed = false
-    const previous = cachedProviderModels(app, providerId) ?? []
-    setState({ key, models: previous, error: null, loading: true })
-    const refresh = forceRefreshKey.current === key
-    forceRefreshKey.current = null
-    const request = (!refresh && requests.get(key)) || api.models({ app, providerId, refresh })
-    requests.set(key, request)
-    void request.then(
-      (models) => {
-        if (requests.get(key) === request) {
-          requests.delete(key)
-          modelSnapshots.delete(key)
-          if (modelSnapshots.size >= 64) {
-            modelSnapshots.delete(modelSnapshots.keys().next().value!)
-          }
-          modelSnapshots.set(key, { models, expires: Date.now() + 60_000 })
-        }
-        if (!disposed) {
-          setState({ key, models, error: null, loading: false })
-        }
-      },
-      (cause: unknown) => {
-        if (requests.get(key) === request) {
-          requests.delete(key)
-        }
-        if (!disposed) {
-          setState({
-            key,
-            models: previous,
-            error: (cause instanceof Error ? cause.message : String(cause)).replace(
-              /^Error invoking remote method '[^']+': Error: /,
-              ''
-            ),
-            loading: false
-          })
-        }
-      }
-    )
-    return () => {
-      disposed = true
-    }
-  }, [app, providerId, key, revision, enabled])
-  return {
-    ...(state?.key === key
-      ? state
-      : {
-          models: cached ?? [],
-          error: null,
-          loading: Boolean(enabled && app && window.api?.ccSwitch?.models && providerId)
-        }),
-    refresh,
-    reload
-  }
 }

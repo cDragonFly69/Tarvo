@@ -1,6 +1,8 @@
-import type {
-  CcSwitchModel,
-  CcSwitchModelCatalogRequest
+import { createProviderModelSnapshots } from './provider-model-snapshots'
+import {
+  PROVIDER_CATALOG_TTL_MS,
+  type CcSwitchModel,
+  type CcSwitchModelCatalogRequest
 } from '../../shared/cc-switch/cc-switch-types'
 import { readFetchResponseJsonWithinLimit } from '../../shared/network/fetch-response-body'
 import { getMainHttpClient, type MainHttpClient } from '../network/http-client'
@@ -13,8 +15,6 @@ import { parseCcSwitchModelCatalogPageViaRust } from '../rate-limits/rust-provid
 const MAX_MODELS = 2048
 const MAX_CATALOG_BYTES = 2 * 1024 * 1024
 const REQUEST_TIMEOUT_MS = 15_000
-const CACHE_DURATION_MS = 5 * 60_000
-const MAX_CACHED_PROVIDERS = 32
 const MAX_PAGES = 8
 
 function isOfficialDeepSeekAnthropic(provider: CcSwitchModelCatalogSource): boolean {
@@ -33,6 +33,17 @@ function isOfficialDeepSeekAnthropic(provider: CcSwitchModelCatalogSource): bool
     )
   } catch {
     return false
+  }
+}
+
+function checkModelSecrets(provider: CcSwitchModelCatalogSource, model: CcSwitchModel) {
+  const values = [model.id, model.label, ...model.reasoningLevels]
+  for (const secret of [provider.key, ...Object.values(provider.customHeaders ?? {})]) {
+    if (
+      values.some((value) => value === secret || (secret.length >= 12 && value.includes(secret)))
+    ) {
+      throw new Error('This provider’s model catalog contains sensitive configuration data.')
+    }
   }
 }
 
@@ -84,14 +95,7 @@ async function fetchGeminiModelCatalog(
       payload: rawPayload
     })
     for (const entry of parsedPage.models) {
-      if (
-        [entry.id, entry.label].some(
-          (value) =>
-            value === provider.key || (provider.key.length >= 12 && value.includes(provider.key))
-        )
-      ) {
-        throw new Error('This provider’s model catalog contains sensitive configuration data.')
-      }
+      checkModelSecrets(provider, entry)
       models.set(entry.id, entry)
     }
     if (models.size > MAX_MODELS) {
@@ -175,14 +179,7 @@ export async function fetchCcSwitchModelCatalog(
         officialDeepseekAnthropic: deepSeekAnthropic
       })
       for (const model of parsedPage.models) {
-        if (
-          [model.id, model.label, ...model.reasoningLevels].some(
-            (value) =>
-              value === provider.key || (provider.key.length >= 12 && value.includes(provider.key))
-          )
-        ) {
-          throw new Error('This provider’s model catalog contains sensitive configuration data.')
-        }
+        checkModelSecrets(provider, model)
         models.set(model.id, model)
       }
       if (models.size > MAX_MODELS) {
@@ -208,29 +205,40 @@ export async function fetchCcSwitchModelCatalog(
 
 /** Cache by the full host configuration revision; credentials never cross IPC. */
 export function createCcSwitchModelCatalog(
+  directory: string,
   resolve = readCcSwitchModelCatalogSourceOffMain,
   http = getMainHttpClient
 ) {
-  const cache = new Map<string, { expiresAt: number; result: Promise<CcSwitchModel[]> }>()
-  return async (input: CcSwitchModelCatalogRequest): Promise<CcSwitchModel[]> => {
+  const snapshots = createProviderModelSnapshots(directory)
+  const requests = new Map<string, Promise<CcSwitchModel[]>>()
+  async function read(input: CcSwitchModelCatalogRequest) {
     const provider = await resolve({ app: input.app, providerId: input.providerId })
-    const cached = cache.get(provider.identity)
-    if (cached && !input.refresh && cached.expiresAt > Date.now()) {
-      return cached.result
+    if (input.catalogRevision && input.catalogRevision !== provider.identity) {
+      throw new Error('The provider configuration changed. Refresh the provider list.')
     }
-    if (cache.size >= MAX_CACHED_PROVIDERS) {
-      cache.delete(cache.keys().next().value!)
+    const cached = await snapshots.get(provider.identity)
+    if (!input.refresh && cached && cached.checkedAt + PROVIDER_CATALOG_TTL_MS > Date.now()) {
+      return cached.models
     }
     const client = http()
     const send =
       provider.protocol === 'anthropic' && client.fetchClaude ? client.fetchClaude : client.fetch
-    const result = fetchCcSwitchModelCatalog(provider, send).catch((error: unknown) => {
-      if (cache.get(provider.identity)?.result === result) {
-        cache.delete(provider.identity)
-      }
-      throw error
-    })
-    cache.set(provider.identity, { expiresAt: Date.now() + CACHE_DURATION_MS, result })
-    return result
+    const models = await fetchCcSwitchModelCatalog(provider, send)
+    if (models.length === 0) {
+      throw new Error('This provider returned an empty model catalog.')
+    }
+    await snapshots.save(provider.identity, { models, checkedAt: Date.now() })
+    return models
   }
+  function models(input: CcSwitchModelCatalogRequest) {
+    const key = JSON.stringify([input.app, input.providerId, input.catalogRevision])
+    const pending = requests.get(key)
+    if (pending) {
+      return pending
+    }
+    const request = read(input).finally(() => requests.delete(key))
+    requests.set(key, request)
+    return request
+  }
+  return { models, withSnapshots: snapshots.withSnapshots }
 }

@@ -2,11 +2,11 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   launchBrowsedModel,
-  switchCompatibleModelSource,
+  useModelSourceSelection,
   type ModelRouteBuilder
 } from './model-source-selection'
 import { useCcSwitchProviders } from '@/hooks/use-cc-switch-providers'
-import { cachedProviderModels, useOfficialModelCatalog } from '@/hooks/use-cc-switch-model-catalog'
+import { useOfficialModelCatalog } from '@/hooks/use-cc-switch-model-catalog'
 import type {
   CcSwitchApp,
   CcSwitchProvider
@@ -33,6 +33,12 @@ export function useNativeChatModelBrowser(
   onRelist?: () => void
 ) {
   const [browse, setBrowse] = useState<NativeChatSourceBrowse | null>(null)
+  const { selectCompatible, cancelSelection } = useModelSourceSelection(
+    open,
+    control,
+    currentModel,
+    setBrowse
+  )
   const t = useTranslate()
   const currentClient = control.currentClientApp ?? control.app
   const routeId = control.selection?.route?.providerId
@@ -126,6 +132,7 @@ export function useNativeChatModelBrowser(
     }
   }, [open, reload])
   const browseBrand = (brand: NativeChatModelBrand) => {
+    cancelSelection()
     const primaryApp: CcSwitchApp =
       control.app === 'claude' || control.app === 'codex' ? control.app : 'codex'
     setBrowse(
@@ -147,39 +154,10 @@ export function useNativeChatModelBrowser(
     )
   }
   const selectSource = async (target: NativeChatSourceBrowse, routeFor: ModelRouteBuilder) => {
-    const gateway =
-      target.app === 'antigravity' &&
-      (currentClient === 'claude' || currentClient === 'codex') &&
-      target.providerId?.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX)
-    const pool = gateway
-      ? antigravityCatalog.providers
-      : target.app === currentClient
-        ? control.providers
-        : []
-    const compatibleProvider = pool.find((entry) => entry.id === target.providerId)
-    if (compatibleProvider && currentClient && currentClient !== 'dsh') {
-      const cached = compatibleProvider.models.length
-        ? undefined
-        : cachedProviderModels(currentClient, compatibleProvider.id)
-      const switched = await switchCompatibleModelSource(
-        control,
-        currentClient,
-        cached ? { ...compatibleProvider, models: cached } : compatibleProvider,
-        currentModel,
-        routeFor
-      )
-      setBrowse(
-        switched
-          ? null
-          : gateway
-            ? {
-                ...target,
-                app: currentClient,
-                brand: currentClient === 'claude' ? 'anthropic' : 'google'
-              }
-            : target
-      )
-      return switched
+    cancelSelection()
+    const compatible = selectCompatible(target, routeFor, antigravityCatalog.providers)
+    if (compatible) {
+      return compatible
     }
     if (target.app === 'antigravity') {
       if (currentClient === 'antigravity') {

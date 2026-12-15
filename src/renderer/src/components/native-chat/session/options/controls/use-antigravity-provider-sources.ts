@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { scheduleModelPrewarm } from '@/hooks/use-cc-switch-model-catalog'
 import { callAntigravityAccounts } from '@/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client'
 import { trackAntigravityAccountSwitch } from './antigravity-account-switch-gate'
 import { forgetHostModelCatalogSnapshots } from '@/runtime/native-chat/model-catalogs/host-model-catalog-snapshots'
@@ -14,6 +15,7 @@ import type {
 export type ModelRouteClientApp = CcSwitchApp | 'antigravity' | 'dsh'
 
 import {
+  optimisticAntigravitySelection,
   antigravityModelsFromCatalog,
   antigravityAccountIdFromProviderId,
   buildAntigravityProviders
@@ -161,51 +163,66 @@ export function useAntigravityProviderSources(
   }, [accountsEnabled, accountsRevision])
 
   useEffect(() => {
-    if (!modelsEnabled || switching || !accountKey) {
+    if (!accountsEnabled || switching || !accountKey) {
       return
     }
     let disposed = false
     const controller = new AbortController()
     const revision = accountRevision
-    setModelsLoading(true)
-    setModelsError(null)
-    void readModelMenuCatalog(
-      { target: { kind: 'local' }, agent: 'antigravity' },
-      true,
-      controller.signal
-    )
-      .then((catalog) => {
-        if (disposed || revision !== accountRevision || pendingAccount.current) {
-          return
+    const active = () => !disposed && revision === accountRevision && !pendingAccount.current
+    const read = async (wait: boolean) => {
+      const catalog = await readModelMenuCatalog(
+        { target: { kind: 'local' }, agent: 'antigravity' },
+        wait,
+        controller.signal
+      )
+      if (!active()) {
+        return
+      }
+      const listed = antigravityModelsFromCatalog(catalog)
+      if (
+        listed.length &&
+        JSON.stringify(listed) !== JSON.stringify(accountModels.get(accountKey))
+      ) {
+        if (accountModels.size >= 64) {
+          accountModels.delete(accountModels.keys().next().value!)
         }
-        const listed = antigravityModelsFromCatalog(catalog)
-        if (
-          listed.length > 0 ||
-          (catalog && catalog.origin !== 'unknown' && !catalog.unavailable)
-        ) {
-          if (accountModels.size >= 64) {
-            accountModels.delete(accountModels.keys().next().value!)
-          }
-          accountModels.set(accountKey, listed)
-          setListing({ key: accountKey, models: listed })
-        }
+        accountModels.set(accountKey, listed)
+        setListing({ key: accountKey, models: listed })
+      }
+      if (wait) {
         setModelsError(listed.length === 0 && catalog?.unavailable ? 'unavailable' : null)
-      })
-      .catch(() => {
-        if (!disposed) {
+      }
+    }
+    const load = async () => {
+      setModelsLoading(!accountModels.has(accountKey))
+      setModelsError(null)
+      try {
+        if (!accountModels.has(accountKey)) {
+          await read(false)
+        }
+        if (active()) {
+          await read(true)
+        }
+      } catch {
+        if (active()) {
           setModelsError('network')
         }
-      })
-      .finally(() => {
-        if (!disposed) {
-          setModelsLoading(false)
-        }
-      })
+      }
+      if (!disposed) {
+        setModelsLoading(false)
+      }
+    }
+    const cancel = modelsEnabled ? undefined : scheduleModelPrewarm(() => void load())
+    if (modelsEnabled) {
+      void load()
+    }
     return () => {
+      cancel?.()
       disposed = true
       controller.abort()
     }
-  }, [modelsEnabled, modelsRevision, accountKey, switching])
+  }, [accountsEnabled, modelsEnabled, modelsRevision, accountKey, switching])
 
   const selectAccount = useCallback(async (providerId?: string) => {
     const accountId = antigravityAccountIdFromProviderId(providerId)
@@ -214,32 +231,10 @@ export function useAntigravityProviderSources(
     }
     const requestRevision = ++selectRevisionRef.current
     const previousState = cachedAntigravityAccountState
-    setListing(null)
     pendingAccount.current = true
     setSwitching(true)
     setModelsError(null)
-    setState((current) => {
-      if (!current) {
-        return current
-      }
-      const targetAccount = current.accounts.find((entry) => entry.id === accountId)
-      return {
-        ...current,
-        selectedAccountId: accountId,
-        activeAccountId: accountId,
-        ...(targetAccount
-          ? {
-              currentAccount: {
-                email: targetAccount.email,
-                subject: targetAccount.subject,
-                avatarUrl: targetAccount.avatarUrl,
-                authMethod: targetAccount.authMethod,
-                identityKnown: Boolean(targetAccount.email || targetAccount.subject)
-              }
-            }
-          : {})
-      }
-    })
+    setState((current) => current && optimisticAntigravitySelection(current, accountId))
     setError(null)
     try {
       const next = await trackAntigravityAccountSwitch(

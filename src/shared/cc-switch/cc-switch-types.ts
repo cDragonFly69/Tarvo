@@ -18,8 +18,17 @@ export type CcSwitchModel = {
   }
 }
 
+export const PROVIDER_CATALOG_TTL_MS = 5 * 60_000
+
+export type ProviderModelSnapshot = {
+  models: CcSwitchModel[]
+  checkedAt: number
+}
+
 export type CcSwitchProvider = {
   id: string
+  catalogRevision?: string
+  catalogSnapshot?: ProviderModelSnapshot
   name: string
   avatarUrl?: string | null
   planType?: string | null
@@ -93,6 +102,7 @@ export type CcSwitchApi = {
 export type CcSwitchModelCatalogRequest = {
   app: CcSwitchApp
   providerId: string
+  catalogRevision?: string
   refresh?: boolean
 }
 
@@ -121,6 +131,27 @@ export function isCcSwitchProviderId(value: unknown): value is string {
     (/^ccs-[a-f0-9]{64}$/.test(value) ||
       subscriptionAccountId(value) !== undefined ||
       antigravityGatewayAccountId(value) !== undefined)
+  )
+}
+
+export function isCcSwitchModelCatalogRequest(
+  input: unknown
+): input is CcSwitchModelCatalogRequest {
+  return (
+    !!input &&
+    typeof input === 'object' &&
+    'app' in input &&
+    isCcSwitchApp(input.app) &&
+    'providerId' in input &&
+    isCcSwitchProviderId(input.providerId) &&
+    input.providerId.startsWith('ccs-') &&
+    (!('catalogRevision' in input) ||
+      (typeof input.catalogRevision === 'string' &&
+        /^[a-f0-9]{64}$/.test(input.catalogRevision))) &&
+    (!('refresh' in input) || typeof input.refresh === 'boolean') &&
+    Object.keys(input).every((key) =>
+      ['app', 'providerId', 'catalogRevision', 'refresh'].includes(key)
+    )
   )
 }
 

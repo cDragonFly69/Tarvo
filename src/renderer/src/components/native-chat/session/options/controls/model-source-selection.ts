@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+import type { NativeChatSourceBrowse } from './NativeChatModelSources'
 import type {
   CcSwitchApp,
   CcSwitchProvider,
@@ -7,7 +9,9 @@ import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
 import { clientModelBrand, nativeChatModelBrand } from './native-chat-model-brand'
 import { isOfficialOrSubscriptionProvider } from './provider-source-categories'
 import { isProviderApiAuth } from './provider-auth-mode'
+import { providerModelCatalog } from '@/hooks/provider-model-catalog-store'
 import {
+  ANTIGRAVITY_ACCOUNT_PREFIX,
   antigravityAccountIdFromProviderId,
   type ModelRouteClientApp
 } from './use-antigravity-provider-sources'
@@ -42,12 +46,71 @@ export function launchBrowsedModel(
   )
 }
 
+export function useModelSourceSelection(
+  open: boolean,
+  control: NativeChatCcSwitchControl,
+  currentModel: string | undefined,
+  setBrowse: (target: NativeChatSourceBrowse | null) => void
+) {
+  const revision = useRef(0)
+  const client = control.currentClientApp ?? control.app
+  const cancelSelection = () => {
+    revision.current++
+  }
+  useEffect(() => cancelSelection, [open, client])
+  function selectCompatible(
+    target: NativeChatSourceBrowse,
+    routeFor: ModelRouteBuilder,
+    accounts: CcSwitchProvider[]
+  ) {
+    if (!client || client === 'dsh') {
+      return
+    }
+    const gateway =
+      target.app === 'antigravity' &&
+      client !== 'antigravity' &&
+      target.providerId?.startsWith(ANTIGRAVITY_ACCOUNT_PREFIX)
+    const pool = gateway ? accounts : target.app === client ? control.providers : []
+    const provider = pool.find((entry) => entry.id === target.providerId)
+    if (!provider) {
+      return
+    }
+    const started = revision.current
+    const current = () => revision.current === started
+    if (isProviderApiAuth(provider)) {
+      setBrowse(target)
+    }
+    return switchCompatibleModelSource(
+      control,
+      client,
+      provider,
+      currentModel,
+      routeFor,
+      current
+    ).then((switched) => {
+      if (!current()) {
+        return false
+      }
+      setBrowse(
+        switched
+          ? null
+          : gateway
+            ? { ...target, app: client, brand: client === 'claude' ? 'anthropic' : 'google' }
+            : target
+      )
+      return switched
+    })
+  }
+  return { selectCompatible, cancelSelection }
+}
+
 export async function switchCompatibleModelSource(
   control: Pick<NativeChatCcSwitchControl, 'selection' | 'select'>,
   app: CcSwitchApp,
   provider: CcSwitchProvider,
   currentModel: string | undefined,
-  routeFor: ModelRouteBuilder
+  routeFor: ModelRouteBuilder,
+  current: () => boolean = () => true
 ): Promise<boolean> {
   if (!control.selection?.canChange || provider.unavailableReason) {
     return false
@@ -55,27 +118,34 @@ export async function switchCompatibleModelSource(
   if (provider.id === control.selection.route?.providerId) {
     return true
   }
-  const { models } = provider
+  const catalog =
+    isProviderApiAuth(provider) && window.api?.ccSwitch
+      ? providerModelCatalog(window.api.ccSwitch, app, provider)
+      : undefined
+  const models = provider.models.length ? provider.models : (catalog?.snapshot().models ?? [])
   const configured = models.find((entry) => entry.configured)
   if (!currentModel) {
     const initial = configured ?? models[0]
     if (!initial) {
       return false
     }
-    await control.select(routeFor(initial.id, provider, app))
+    await control.select(routeFor(initial.id, { ...provider, models }, app))
     return true
   }
   const official = isOfficialOrSubscriptionProvider(provider)
   // Official entries can contain only launch presets. They never expose an API-key catalog.
   const retainNative =
     official && !configured && nativeChatModelBrand(currentModel) === clientModelBrand(app)
-  let target = provider
+  let target = models === provider.models ? provider : { ...provider, models }
   if (!retainNative && !models.some((entry) => entry.id === currentModel)) {
-    if (official || !isProviderApiAuth(provider) || !window.api?.ccSwitch) {
+    if (official || !catalog) {
       return false
     }
-    const discovered = await window.api.ccSwitch.models({ app, providerId: provider.id })
-    if (!discovered.some((entry) => entry.id === currentModel)) {
+    if (!catalog.snapshot().models.length) {
+      await catalog.ensure()
+    }
+    const discovered = catalog.snapshot().models
+    if (!current() || !discovered.some((entry) => entry.id === currentModel)) {
       return false
     }
     target = { ...provider, models: discovered }

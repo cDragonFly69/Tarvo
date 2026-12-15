@@ -40,6 +40,10 @@ function routeId(app: CcSwitchSourceApp, id: string): string {
   return `ccs-${hash(JSON.stringify([app, id]))}`
 }
 
+function configurationIdentity(app: CcSwitchApp, id: string, settings: string, model: string) {
+  return hash(JSON.stringify([app, id, settings, model]))
+}
+
 function databasePath(): string {
   return join(homedir(), '.cc-switch', 'cc-switch.db')
 }
@@ -117,6 +121,7 @@ function providerProjection(app: CcSwitchApp, row: SqliteRow): CcSwitchProvider 
       return undefined
     }
     safe.authentication = 'api'
+    safe.catalogRevision = configurationIdentity(app, safe.id, row.settings_config, 'catalog')
     if (app === 'codex' && configured.protocol !== 'responses') {
       safe.builtinWebSearchUnavailable = true
     }
@@ -248,7 +253,7 @@ export function resolveCcSwitchCliProvider(
         app,
         providerId,
         model,
-        identity: hash(JSON.stringify([app, providerId, row.settings_config, model])),
+        identity: configurationIdentity(app, providerId, row.settings_config, model),
         reasoningLevels: configuredModel?.reasoningLevels ?? [],
         ...(parsed.claudeModelEnvironment
           ? { claudeModelEnvironment: parsed.claudeModelEnvironment }

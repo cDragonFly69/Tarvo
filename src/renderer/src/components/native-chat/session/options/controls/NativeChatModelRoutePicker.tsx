@@ -119,7 +119,7 @@ export function NativeChatModelRoutePicker(props: {
     provider.id.startsWith('ccs-')
   const providerCatalog = useCcSwitchModelCatalog(
     providerApi && app !== 'dsh' ? app : undefined,
-    providerApi ? provider?.id : undefined
+    providerApi ? provider : undefined
   )
   const ownCatalogApp: CcSwitchApp | undefined =
     usesAntigravityCatalog || app === 'dsh' ? undefined : app
