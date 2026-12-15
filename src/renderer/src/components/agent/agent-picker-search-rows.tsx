@@ -109,7 +109,7 @@ export function AgentPickerSearchResults({
             onSelect={() => onPick(setup)}
           >
             <AgentVariantIcon agent={setup.entry.agent} size={14} />
-            <span className="min-w-0 flex-1 truncate">
+            <span className="min-w-0 flex-1 wrap-anywhere whitespace-normal">
               {[setup.model.label, effort?.label].filter(Boolean).join(' · ')}
             </span>
             {setup.entry.defaultSurface === 'chat' && entrySetupLabel(setup.entry) ? (

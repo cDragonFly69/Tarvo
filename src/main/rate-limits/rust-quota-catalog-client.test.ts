@@ -81,13 +81,13 @@ describe.runIf(hasRustBinary)('RustQuotaCatalogClient real tavro-rust E2E & pari
     const rustResult = await parseAntigravityUsageViaRust(reply, 1234, {
       executable: rustBinaryPath
     })
-    expect(rustResult).toEqual(parseAntigravityUsageStdout(reply, 1234))
+    expect(rustResult).toEqual(await parseAntigravityUsageStdout(reply, 1234))
 
     const nelWrapped = `\u0085${reply}`
     expect(
       await parseAntigravityUsageViaRust(nelWrapped, 1234, { executable: rustBinaryPath })
     ).toBeNull()
-    expect(parseAntigravityUsageStdout(nelWrapped, 1234)).toBeNull()
+    expect(await parseAntigravityUsageStdout(nelWrapped, 1234)).toBeNull()
   })
 
   it('matches TS parseMuseUsageStdout for ok and no-allowance payloads', async () => {

@@ -125,6 +125,8 @@ describe('resident multiplex tavro-rust client', () => {
     'shares one resident multiplex process across file-io, auth, catalog and tools-policy clients',
     async () => {
       vi.stubEnv('TAVRO_RUST_RUNTIME_PATH', rustBinary)
+      // Workers can reuse a process whose previous file's multiplex child is still exiting.
+      const before = new Set(serveMultiplexChildren(process.pid))
       const auth = createRustFileAuthClient()
       const io = createRustFileIoClient()
       const catalog = createRustWorkspaceCatalogClient()
@@ -139,7 +141,9 @@ describe('resident multiplex tavro-rust client', () => {
         expect(await tools.matchRelayToolPath('missing-tool-path')).toBeNull()
         const pid = getRustMultiplexClient().pid
         expect(typeof pid).toBe('number')
-        expect(serveMultiplexChildren(process.pid)).toEqual([pid])
+        expect(serveMultiplexChildren(process.pid).filter((child) => !before.has(child))).toEqual([
+          pid
+        ])
         disposeRustMultiplexClient()
         expect(await waitForPidGone(pid!)).toBe(true)
       } finally {

@@ -307,7 +307,8 @@
       "continuedOutside": "已在此聊天外繼續對話。",
       "continuedOutsideRewound": "已在此聊天外繼續對話。上方較早的回覆已不在此對話的歷史記錄中。",
       "historyItemTooLarge": "聊天的這一部分過大，無法顯示。",
-      "historyRepaired": "此聊天的部分歷史記錄無法載入。"
+      "historyRepaired": "此聊天的部分歷史記錄無法載入。",
+      "projectMemorySkipped": "專案記憶暫時無法使用，這則訊息已送出，未附加共用專案內容。"
     },
     "message": {
       "copyMessage": "複製訊息",

@@ -392,7 +392,8 @@
       "continuedOutside": "Bu sohbetin dışında devam edildi.",
       "continuedOutsideRewound": "Bu sohbetin dışında devam edildi. Yukarıdaki önceki yanıtlar artık bu sohbetin geçmişinde yer almıyor.",
       "historyItemTooLarge": "Sohbetin bu bölümü gösterilemeyecek kadar büyüktü.",
-      "historyRepaired": "Bu sohbetin geçmişinin bir bölümü yüklenemedi."
+      "historyRepaired": "Bu sohbetin geçmişinin bir bölümü yüklenemedi.",
+      "projectMemorySkipped": "Proje belleği kullanılamadı. Mesaj, paylaşılan proje bağlamı olmadan gönderildi."
     },
     "message": {
       "copyMessage": "Mesajı kopyala",

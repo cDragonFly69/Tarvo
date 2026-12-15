@@ -18,7 +18,7 @@ import {
   resolveQuotaVisualTier,
   type QuotaVisualTier
 } from './quota-visual-spec'
-import { formatResetsInCaption } from './usage-reset-caption'
+import { formatLocalizedResetDuration, formatResetsInCaption } from './usage-reset-caption'
 
 const TIER_TEXT: Record<QuotaVisualTier, string> = {
   green: 'text-status-success',
@@ -29,28 +29,90 @@ const TIER_TEXT: Record<QuotaVisualTier, string> = {
   failed: 'text-muted-foreground'
 }
 
-function MetricRow({ metric, now }: { metric: QuotaCardMetric; now: number }): React.JSX.Element {
+const TIER_BAR_FILL: Record<QuotaVisualTier, string> = {
+  green: 'bg-status-success',
+  amber: 'bg-status-warning',
+  low: 'bg-destructive',
+  'critical-dashed': '',
+  depleted: '',
+  failed: ''
+}
+
+function QuotaRingIcon({
+  remainingPercent,
+  tier,
+  sizeClass
+}: {
+  remainingPercent: number
+  tier: QuotaVisualTier
+  sizeClass: string
+}): React.JSX.Element {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className={cn('-rotate-90', sizeClass)}
+      fill="none"
+      strokeWidth="2.5"
+    >
+      <circle cx="12" cy="12" r="9" className="stroke-border" />
+      {remainingPercent > 0 ? (
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          pathLength="100"
+          stroke="currentColor"
+          strokeLinecap={tier === 'critical-dashed' ? 'butt' : 'round'}
+          strokeDasharray={
+            tier === 'critical-dashed'
+              ? buildBoundedArcDashArray(remainingPercent, 100, 3, 2)
+              : '100 100'
+          }
+          strokeDashoffset={tier === 'critical-dashed' ? 0 : 100 - remainingPercent}
+          className="transition-[stroke-dashoffset] duration-300 motion-reduce:transition-none"
+        />
+      ) : null}
+    </svg>
+  )
+}
+
+function OverviewMetricRow({
+  metric,
+  now
+}: {
+  metric: QuotaCardMetric
+  now: number
+}): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
   const tier = resolveQuotaVisualTier(metric.remainingPercent)
   const isLow = tier === 'low' || tier === 'critical-dashed'
   const isDepleted = tier === 'depleted'
   const resetCaption = formatResetsInCaption(metric.resetsAt, now, locale, t)
+  const resetLabel =
+    resetCaption ?? t('statusBar.quotaPopover.resetUnknown', 'Reset time unavailable')
+  const compactResetLabel =
+    metric.resetsAt != null
+      ? (formatLocalizedResetDuration(metric.resetsAt, now, locale) ?? resetLabel)
+      : resetLabel
 
   return (
     <div
       data-quota-metric={metric.key}
       data-quota-tier={tier}
       className={cn(
-        'flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5',
+        'flex min-w-0 items-center justify-between gap-1 rounded-md px-1.5 py-1.5',
         (isLow || isDepleted) && 'bg-destructive/5'
       )}
     >
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium">
-          <span title={metric.rawLabel}>{metric.label}</span>
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-2xs font-medium">
+          <span className="min-w-0 wrap-anywhere whitespace-normal" title={metric.rawLabel}>
+            {metric.label}
+          </span>
           {isLow || isDepleted ? (
-            <span className="text-2xs text-destructive">
+            <span className="shrink-0 text-2xs text-destructive">
               {isDepleted
                 ? t('statusBar.quotaPopover.exhausted', 'Exhausted')
                 : t('statusBar.quotaPopover.lowQuota', 'Low quota')}
@@ -59,9 +121,10 @@ function MetricRow({ metric, now }: { metric: QuotaCardMetric; now: number }): R
         </div>
         <div
           data-quota-metric-reset=""
-          className="mt-0.5 text-2xs tabular-nums text-muted-foreground"
+          title={resetLabel}
+          className="mt-0.5 truncate text-2xs tabular-nums text-muted-foreground"
         >
-          {resetCaption ?? t('statusBar.quotaPopover.resetUnknown', 'Reset time unavailable')}
+          {compactResetLabel}
         </div>
       </div>
       <div
@@ -69,37 +132,143 @@ function MetricRow({ metric, now }: { metric: QuotaCardMetric; now: number }): R
           percent: metric.remainingPercent
         })}
         className={cn(
-          'flex shrink-0 items-center gap-2 text-sm font-semibold tabular-nums',
+          'flex shrink-0 items-center gap-1 text-xs font-semibold tabular-nums',
           TIER_TEXT[tier]
         )}
       >
         <span>{metric.remainingPercent}%</span>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="size-6 -rotate-90"
-          fill="none"
-          strokeWidth="2.5"
-        >
-          <circle cx="12" cy="12" r="9" className="stroke-border" />
-          {metric.remainingPercent > 0 ? (
-            <circle
-              cx="12"
-              cy="12"
-              r="9"
-              pathLength="100"
-              stroke="currentColor"
-              strokeLinecap={tier === 'critical-dashed' ? 'butt' : 'round'}
-              strokeDasharray={
-                tier === 'critical-dashed'
-                  ? buildBoundedArcDashArray(metric.remainingPercent, 100, 3, 2)
-                  : '100 100'
-              }
-              strokeDashoffset={tier === 'critical-dashed' ? 0 : 100 - metric.remainingPercent}
-              className="transition-[stroke-dashoffset] duration-300 motion-reduce:transition-none"
-            />
+        <QuotaRingIcon remainingPercent={metric.remainingPercent} tier={tier} sizeClass="size-5" />
+      </div>
+    </div>
+  )
+}
+
+function OverviewMetricGrid({
+  groups,
+  now,
+  onSelectGroup
+}: {
+  groups: readonly QuotaCardGroup[]
+  now: number
+  onSelectGroup: (groupId: string) => void
+}): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <div className="@container px-4 py-3">
+      <div data-quota-overview-grid="" className="grid grid-cols-1 gap-2 @[340px]:grid-cols-2">
+        {groups.map((group) => {
+          const groupTitle = group.title ?? t('statusBar.quotaPopover.quota', 'Quota')
+          return (
+            <button
+              key={group.id}
+              type="button"
+              data-quota-model-group={group.id}
+              onClick={() => onSelectGroup(group.id)}
+              className="flex min-w-0 cursor-pointer flex-col gap-1.5 rounded-lg border border-border bg-card p-2 text-left transition-colors hover:border-foreground/20 hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <div className="flex w-full items-baseline justify-between gap-2 border-b border-border/65 px-1 pb-1.5">
+                <span
+                  className="min-w-0 wrap-anywhere whitespace-normal text-xs font-semibold text-foreground"
+                  title={groupTitle}
+                >
+                  {groupTitle}
+                </span>
+                <span className="shrink-0 text-2xs text-muted-foreground">
+                  {t('statusBar.quotaPopover.remaining', 'Remaining')}
+                </span>
+              </div>
+              <div className="flex w-full flex-col gap-1">
+                {group.metrics.map((metric) => (
+                  <OverviewMetricRow key={metric.key} metric={metric} now={now} />
+                ))}
+              </div>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function MetricProgressCard({
+  metric,
+  now
+}: {
+  metric: QuotaCardMetric
+  now: number
+}): React.JSX.Element {
+  const t = useTranslate()
+  const locale = useIntlLocale()
+  const tier = resolveQuotaVisualTier(metric.remainingPercent)
+  const isLow = tier === 'low' || tier === 'critical-dashed'
+  const isDepleted = tier === 'depleted'
+  const resetCaption = formatResetsInCaption(metric.resetsAt, now, locale, t)
+  const resetLabel =
+    resetCaption ?? t('statusBar.quotaPopover.resetUnknown', 'Reset time unavailable')
+  const clampedPercent = Math.max(0, Math.min(100, metric.remainingPercent))
+  const barWidth =
+    tier === 'critical-dashed' && clampedPercent > 0 ? Math.max(clampedPercent, 10) : clampedPercent
+
+  return (
+    <div
+      data-quota-metric={metric.key}
+      data-quota-tier={tier}
+      className={cn(
+        'flex min-w-0 flex-col rounded-lg border bg-card p-2.5',
+        isLow || isDepleted ? 'border-destructive/25 bg-destructive/5' : 'border-border'
+      )}
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-xs font-medium">
+          <span className="min-w-0 wrap-anywhere whitespace-normal" title={metric.rawLabel}>
+            {metric.label}
+          </span>
+          {isLow || isDepleted ? (
+            <span className="shrink-0 text-2xs text-destructive">
+              {isDepleted
+                ? t('statusBar.quotaPopover.exhausted', 'Exhausted')
+                : t('statusBar.quotaPopover.lowQuota', 'Low quota')}
+            </span>
           ) : null}
-        </svg>
+        </div>
+        <span
+          aria-label={t('statusBar.quotaPopover.remainingPercent', '{{percent}}% remaining', {
+            percent: metric.remainingPercent
+          })}
+          className={cn('shrink-0 text-sm font-bold tabular-nums', TIER_TEXT[tier])}
+        >
+          {metric.remainingPercent}%
+        </span>
+      </div>
+      <div
+        aria-hidden="true"
+        className="my-2 h-1.5 w-full overflow-hidden rounded-full bg-border/85"
+      >
+        {clampedPercent > 0 ? (
+          <div
+            className={cn(
+              'h-full transition-[width] duration-300 motion-reduce:transition-none',
+              tier === 'critical-dashed' ? 'rounded-none' : 'rounded-full',
+              TIER_BAR_FILL[tier]
+            )}
+            style={
+              tier === 'critical-dashed'
+                ? {
+                    width: `${barWidth}%`,
+                    backgroundImage:
+                      'repeating-linear-gradient(90deg, var(--destructive) 0 4px, transparent 4px 6px)'
+                  }
+                : { width: `${barWidth}%` }
+            }
+          />
+        ) : null}
+      </div>
+      <div
+        data-quota-metric-reset=""
+        title={resetLabel}
+        className="truncate text-2xs tabular-nums text-muted-foreground"
+      >
+        {resetLabel}
       </div>
     </div>
   )
@@ -112,21 +281,20 @@ function MetricGroups({
   groups: readonly QuotaCardGroup[]
   now: number
 }): React.JSX.Element {
-  const t = useTranslate()
   return (
-    <div className="space-y-4 px-4 py-3">
+    <div className="@container space-y-3 px-4 py-2.5">
       {groups.map((group) => (
-        <section key={group.id} data-quota-model-group={group.id} className="space-y-1">
-          <div className="flex items-baseline justify-between gap-2 px-3 pb-1">
-            <span className="min-w-0 text-xs font-semibold">
-              {group.title ?? t('statusBar.quotaPopover.quota', 'Quota')}
-            </span>
-            <span className="shrink-0 text-2xs text-muted-foreground">
-              {t('statusBar.quotaPopover.remaining', 'Remaining')}
-            </span>
-          </div>
+        <section
+          key={group.id}
+          data-quota-model-group={group.id}
+          data-quota-progress-grid=""
+          className={cn(
+            'grid grid-cols-1 gap-2',
+            group.metrics.length > 1 && '@[340px]:grid-cols-2'
+          )}
+        >
           {group.metrics.map((metric) => (
-            <MetricRow key={metric.key} metric={metric} now={now} />
+            <MetricProgressCard key={metric.key} metric={metric} now={now} />
           ))}
         </section>
       ))}
@@ -196,7 +364,15 @@ export function ProviderQuotaMetricRows({
           </div>
           {tabs.map((tab) => (
             <TabsContent key={tab.id} value={tab.id}>
-              <MetricGroups groups={tab.groups} now={now} />
+              {tab.id === 'overview' ? (
+                <OverviewMetricGrid
+                  groups={tab.groups}
+                  now={now}
+                  onSelectGroup={setSelectedGroup}
+                />
+              ) : (
+                <MetricGroups groups={tab.groups} now={now} />
+              )}
             </TabsContent>
           ))}
         </Tabs>

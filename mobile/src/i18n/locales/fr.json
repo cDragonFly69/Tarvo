@@ -345,7 +345,8 @@
       "continuedOutside": "Poursuivi en dehors de ce chat.",
       "continuedOutsideRewound": "Poursuivi en dehors de ce chat. Les réponses précédentes ne font plus partie de l'historique de cette conversation.",
       "historyItemTooLarge": "Cette partie du chat était trop volumineuse pour être affichée.",
-      "historyRepaired": "Une partie de l'historique de ce chat n'a pas pu être chargée."
+      "historyRepaired": "Une partie de l'historique de ce chat n'a pas pu être chargée.",
+      "projectMemorySkipped": "La mémoire du projet était indisponible. Le message a été envoyé sans le contexte partagé du projet."
     },
     "message": {
       "copyMessage": "Copier le message",

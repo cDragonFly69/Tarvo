@@ -16,6 +16,8 @@ export type AcpPromptTurn = {
   turn: string
   requestedAt: number
   opened: boolean
+  /** True once the turn emitted a tool call or non-empty reply text (unsafe to auto-resend). */
+  hasProgress?: boolean
   durationMs?: number
   model?: string
   compaction?: AcpCompaction
@@ -109,6 +111,31 @@ export class AcpPromptTurns {
   compacting(turn: string | undefined): AcpPromptTurn | undefined {
     return turn !== undefined && this.current?.turn === turn && this.current.compaction
       ? this.current
+      : undefined
+  }
+
+  /** Record whether the active prompt has emitted a tool call or non-empty reply text. */
+  observeProgress(turn: string | undefined, update: SessionUpdate): void {
+    const prompt = this.current
+    if (!prompt || prompt.turn !== turn || prompt.hasProgress) {
+      return
+    }
+    if (
+      update.sessionUpdate === 'tool_call' ||
+      update.sessionUpdate === 'tool_call_update' ||
+      (update.sessionUpdate === 'agent_message_chunk' &&
+        !this.dialect.providerRetry?.(update) &&
+        (update.content.type !== 'text' || update.content.text.trim().length > 0))
+    ) {
+      prompt.hasProgress = true
+    }
+  }
+
+  /** Return the active prompt's turn id only when it is safe to auto-resend on a transient drop. */
+  retryableTurn(clientMessageId: string): string | undefined {
+    const prompt = this.current
+    return prompt?.clientMessageId === clientMessageId && !prompt.compaction && !prompt.hasProgress
+      ? prompt.turn
       : undefined
   }
 

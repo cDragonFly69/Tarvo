@@ -314,8 +314,10 @@ describe.skipIf(process.platform === 'win32')(
       expect(parsed.implemented).toContain('runtime.daemon-lifecycle')
       expect(parsed.implemented).toContain('runtime.pty-scrollback')
       expect(parsed.implemented).toContain('desktop.updater-verify')
+      expect(parsed.implemented).toContain('desktop.startup-handshake')
+      expect(parsed.implemented).toContain('session.domain-list')
       expect(new Set(parsed.implemented).size).toBe(parsed.implemented.length)
-      expect(parsed.implemented.length).toBe(104)
+      expect(parsed.implemented.length).toBe(109)
     })
 
     it('creates, writes, resizes, reattaches with scrollback replay, and kills without orphans', async () => {

@@ -128,7 +128,7 @@ export const AgentPickerMenuRow = memo(function AgentPickerMenuRow({
         >
           <AgentIcon agent={entry.agent} size={14} />
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate">{label}</span>
+            <span className="wrap-anywhere whitespace-normal">{label}</span>
             {entry.description ? (
               <span className="truncate text-xs text-muted-foreground">{entry.description}</span>
             ) : null}
@@ -206,11 +206,14 @@ export const AgentPickerMenuRow = memo(function AgentPickerMenuRow({
               type="button"
               variant="menu-launch"
               size="menu-launch"
+              className="h-auto min-h-9"
               aria-disabled={launchBlocked || undefined}
               aria-describedby={launchBlocked ? reasonId : undefined}
             >
               <AgentIcon agent={entry.agent} size={14} />
-              <span className="min-w-0 flex-1 truncate text-left">{label}</span>
+              <span className="min-w-0 flex-1 wrap-anywhere whitespace-normal text-left">
+                {label}
+              </span>
               {shortcut ? <DropdownMenuShortcut>{shortcut}</DropdownMenuShortcut> : null}
               {launchBlocked ? (
                 <span

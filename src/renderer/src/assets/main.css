@@ -82,9 +82,9 @@
 
 [data-variant='model-picker'] {
   width: auto;
-  max-width: 16.5rem;
+  max-width: min(100%, 18rem);
   justify-content: start;
-  padding-inline: 0.625rem;
+  padding-inline: 0.5rem 0.375rem;
   padding-block: 0.25rem;
   border: 1px solid transparent;
   border-radius: 0.5625rem;
@@ -139,6 +139,44 @@
   min-width: 0;
   max-width: 13.5rem;
   overflow: hidden;
+}
+
+[data-compact='true'] [data-variant='model-picker'] {
+  max-width: 100%;
+  min-width: 0;
+  padding-inline: 0.5rem;
+}
+
+[data-compact='true'] [data-variant='model-picker'] [data-model-trigger-body] {
+  width: auto;
+  max-width: 8.5rem;
+  min-width: 0;
+}
+
+[data-compact='true'] [data-variant='model-picker'] [data-model-trigger-name] {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-squeeze='true'] [data-variant='model-picker'] {
+  min-height: 2rem;
+  padding-inline: 0.4375rem;
+}
+
+[data-squeeze='true'] [data-variant='model-picker'] [data-model-trigger-body] {
+  max-width: 6.5rem;
+  margin-inline: 0.25rem;
+}
+
+[data-squeeze='true'] [data-variant='model-picker'] [data-model-trigger-detail],
+[data-squeeze='true'] [data-variant='model-picker'] [data-model-trigger-meter] {
+  display: none;
+}
+
+[data-squeeze='true'] [data-variant='model-picker'] [data-model-trigger-status] {
+  margin-inline-start: 0.125rem;
+  padding-inline-start: 0;
 }
 
 [data-variant='model-picker'] [data-model-trigger-name] {

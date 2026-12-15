@@ -340,7 +340,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
           <span className="flex min-w-0 flex-1 items-center gap-1.5">
             {label}
             <span
-              className="min-w-0 max-w-24 truncate font-mono text-3xs text-muted-foreground/70"
+              className="min-w-0 max-w-24 wrap-anywhere whitespace-normal font-mono text-3xs text-muted-foreground/70"
               title={model}
             >
               {model}

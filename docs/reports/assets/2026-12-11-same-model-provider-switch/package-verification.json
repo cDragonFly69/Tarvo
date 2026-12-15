@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-12",
+  "baseCommit": "c0050b534cfc",
+  "version": "1.4.217-local.1797006517.c0050b534cfc",
+  "architecture": "macOS arm64",
+  "strictSignatureVerification": "passed",
+  "hiddenLaunchWithIsolatedProfile": "passed",
+  "bundledFeatureAsset": "out/renderer/assets/use-new-tab-agent-menu-rows-7qSr9eHi.js",
+  "sha256": "603ebe29eac18513841a775e43420273981298b4bd835988c6abff991be85070",
+  "bundledAssetMatchesRendererBuild": true,
+  "liveProviderSwitchTested": false
+}

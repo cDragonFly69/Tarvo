@@ -53,6 +53,27 @@ describe('antigravityExecutorErrorWords', () => {
     )
   })
 
+  it('parses Error 0 transport failures and marks transient drops as retryable', () => {
+    const closed =
+      '⚠ agent executor error: generating and executing: Error 0, Message: net::ERR_CONNECTION_CLOSED, Status: , Details: []'
+    expect(antigravityExecutorErrorWords(closed)).toEqual({
+      failureDetail:
+        'Connection to Google was interrupted (net::ERR_CONNECTION_CLOSED). Check your network or proxy and try again.',
+      failureFrame:
+        '⚠ agent executor error: generating and executing: Error 0, Message: net::ERR_CONNECTION_CLOSED\nStatus: \nDetails: []',
+      transientRetryCause: 'Connection to Google was interrupted (net::ERR_CONNECTION_CLOSED).'
+    })
+
+    const cert =
+      '⚠ agent executor error: generating and executing: Error 0, Message: net::ERR_CERT_AUTHORITY_INVALID, Status: , Details: []'
+    expect(antigravityExecutorErrorWords(cert)).toEqual({
+      failureDetail:
+        'Connection to Google failed (net::ERR_CERT_AUTHORITY_INVALID). Check your network or proxy settings.',
+      failureFrame:
+        '⚠ agent executor error: generating and executing: Error 0, Message: net::ERR_CERT_AUTHORITY_INVALID\nStatus: \nDetails: []'
+    })
+  })
+
   it('keeps a very long line as it is rather than parsing it', () => {
     const long = `\u26a0 agent executor error: ${'Error 400, Message: , Status: A, '.repeat(2_000)}Status: B`
     expect(antigravityExecutorErrorWords(long)).toBeUndefined()
@@ -62,6 +83,7 @@ describe('antigravityExecutorErrorWords', () => {
     const lead = '\u26a0 agent executor error: '
     for (const unit of [
       'Error 400, Message: , Status: A, ',
+      'Error 0, Message: , Status: , ',
       ', Status: A',
       'Error 400, Message: '
     ]) {

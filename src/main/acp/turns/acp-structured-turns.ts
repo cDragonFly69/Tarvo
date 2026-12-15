@@ -12,12 +12,13 @@ import type {
 } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import { acpCompactPrompt } from './acp-compaction-turn'
 import { admitAcpCompaction } from './acp-compaction-admission'
-import {
-  AcpAgentError,
-  AcpAuthRequiredError,
-  AcpConnectionClosedError
-} from '../transport/acp-errors'
+import { AcpAuthRequiredError } from '../transport/acp-errors'
+import type { AcpAgentError } from '../transport/acp-errors'
 import { acpPromptRejection } from './acp-prompt-failure'
+import { AcpTransientRetrySchedule } from './acp-transient-retry-schedule'
+import { finishCancelledAcpRetry } from './acp-turn-transient-retry'
+import { runAcpStructuredTurn } from './acp-turn-prompt-run'
+import { waitForAcpTurnIdle } from './acp-turn-idle-wait'
 import type { ContentBlock } from '../generated/acp-protocol.generated'
 
 type Send = { clientMessageId: string; prompt: ContentBlock[]; requestedAt: number }
@@ -35,8 +36,11 @@ export class AcpStructuredTurns {
   private preparingSteers = 0
   // Counts Stops: finish() clears stopAt before a preparing steer can see it.
   private withdrawals = 0
+  private readonly transientRetries: AcpTransientRetrySchedule<Send>
 
-  constructor(private readonly deps: AcpStructuredTurnsDeps) {}
+  constructor(private readonly deps: AcpStructuredTurnsDeps) {
+    this.transientRetries = new AcpTransientRetrySchedule(() => this.deps.transientRetry)
+  }
 
   capturePendingSend(clientMessageId: string): () => boolean {
     const send = this.active?.clientMessageId === clientMessageId ? this.active : null
@@ -90,7 +94,9 @@ export class AcpStructuredTurns {
         })
       }
     }
-    return this.withdrawSteers()
+    const withdrew = this.withdrawSteers()
+    this.cancelPendingRetry(at)
+    return withdrew
   }
 
   /** Earlier admitted steers retain their native queue and settlement while the host holds new input. */
@@ -105,18 +111,7 @@ export class AcpStructuredTurns {
   }
 
   whenIdle(signal?: AbortSignal): Promise<void> {
-    if (!this.active || signal?.aborted) {
-      return Promise.resolve()
-    }
-    return new Promise((resolve) => {
-      const wake = (): void => {
-        this.idleWaiters.delete(wake)
-        signal?.removeEventListener('abort', wake)
-        resolve()
-      }
-      this.idleWaiters.add(wake)
-      signal?.addEventListener('abort', wake, { once: true })
-    })
+    return waitForAcpTurnIdle(this.active !== null, this.idleWaiters, signal)
   }
 
   /** A steer whose controls must run as a prompt first holds its place until released: Stop
@@ -201,6 +196,7 @@ export class AcpStructuredTurns {
   /** Teardown rejects held steers; an unconfirmed active send remains unknown. */
   end(reason: string, cause?: Error): void {
     this.ended = true
+    this.transientRetries.clear()
     for (const send of this.steers.splice(0)) {
       this.reject(send.clientMessageId, agentSessionFailureFact('providerExited'))
     }
@@ -226,50 +222,25 @@ export class AcpStructuredTurns {
     this.run(send, opened.promptId)
   }
 
-  private run(send: Send, promptId: string): void {
-    const { lane } = this.deps
-    // Inject identity only for dialects that echo it on turn events.
-    const meta = lane.translator.injectsPromptIdentity
-      ? { promptId, requestId: promptId }
-      : undefined
-    const answered = this.deps.connection.prompt(send.prompt, meta)
-    if (this.steers.length > 0 || this.preparingSteers > 0) {
-      this.cancelForSteer()
-    }
-    answered.then(
-      (result) => {
-        if (this.active !== send) {
-          return
-        }
-        const cancelled = this.stopAt !== null || this.steerCancelled === send
-        const { clientMessageId } = send
-        lane.apply(
-          lane.translator.promptResult(clientMessageId, result, this.deps.now(), cancelled)
-        )
-        this.accept(send.clientMessageId)
-        this.finishAndRetireIfLost(send, lane.translator.failures.takeSessionLoss())
-      },
-      (error: unknown) => {
-        if (this.active !== send || error instanceof AcpConnectionClosedError) {
-          // Connection teardown owns unknown-send settlement.
-          return
-        }
-        if (!(error instanceof AcpAgentError)) {
-          // Unreadable replies fail the turn but allow the next send.
-          lane.apply(
-            lane.translator.promptFailed(
-              send.clientMessageId,
-              error instanceof Error ? error : new Error(String(error)),
-              this.deps.now()
-            )
-          )
-          this.accept(send.clientMessageId)
-          this.finish(send)
-          return
-        }
-        this.agentFailed(send, error)
-      }
-    )
+  private run(send: Send, promptId: string, attempt = 0): void {
+    runAcpStructuredTurn({
+      deps: this.deps,
+      retries: this.transientRetries,
+      send,
+      promptId,
+      attempt,
+      isActive: (active) => this.active === active,
+      isStoppedOrSteered: (active) => this.stopAt !== null || this.steerCancelled === active,
+      isEnded: () => this.ended,
+      holdsSteers: () => this.holdsSteers,
+      hasQueuedSteers: () => this.steers.length > 0 || this.preparingSteers > 0,
+      cancelForSteer: () => this.cancelForSteer(),
+      accept: (clientMessageId) => this.accept(clientMessageId),
+      finish: (done, sessionLoss) => this.finishAndRetireIfLost(done, sessionLoss),
+      retry: (done, id, nextAttempt) => this.run(done, id, nextAttempt),
+      settleCancelled: (done, at) => this.endCancelledRetry(done, at),
+      agentFailed: (done, error) => this.agentFailed(done, error)
+    })
   }
 
   private agentFailed(send: Send, error: AcpAgentError): void {
@@ -322,12 +293,33 @@ export class AcpStructuredTurns {
       return
     }
     this.steerCancelled = send
+    if (this.transientRetries.has(send)) {
+      this.cancelPendingRetry(this.deps.now())
+      return
+    }
     this.deps.connection.cancel().catch(() => {
       // A failed write lets the next steer retry.
       if (this.steerCancelled === send) {
         this.steerCancelled = null
       }
     })
+  }
+
+  private cancelPendingRetry(at: number): void {
+    const pending = this.transientRetries.clear()
+    if (pending && this.active === pending.send && !this.ended) {
+      this.endCancelledRetry(pending.send, at)
+    }
+  }
+
+  private endCancelledRetry(send: Send, at: number): void {
+    finishCancelledAcpRetry(
+      this.deps.lane,
+      send,
+      at,
+      (id) => this.accept(id),
+      (done) => this.finish(done)
+    )
   }
 
   private notifyIdle(): void {

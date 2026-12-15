@@ -9,50 +9,42 @@ import type { AgentCliUpdateProgressStage } from './agent-cli-update-progress'
 
 const DOWNLOAD_TIMEOUT_MS = 8 * 60_000
 const EXTRACT_TIMEOUT_MS = 2 * 60_000
+const MAX_DOWNLOAD_ATTEMPTS = 2
+const RETRY_DELAY_MS = 800
 
-async function fileExists(path: string): Promise<boolean> {
-  return stat(path).then(
-    (entry) => entry.isFile(),
-    () => false
+function isRetryableDownloadError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return true
+  }
+  if (error.name === 'AbortError' || error.name === 'TimeoutError') {
+    return true
+  }
+  return /aborted|timeout|timed out|econnreset|etimedout|enotfound|econnrefused|fetch failed|net::err_|socket|network/i.test(
+    error.message
   )
 }
 
-/**
- * Updates a user-installed macOS/Linux `agy` binary directly from Google's signed manifest via
- * Tavro's proxy-aware HTTP client with byte-level progress, SHA-512 verification, and atomic rename.
- * Returns null when direct install is inapplicable so the caller falls back to `agy update`.
- */
-export async function updateAntigravityOwnCli(
-  realPath: string,
+async function downloadArchiveOnce(
+  url: string,
+  archivePath: string,
+  fallbackTotalBytes: number,
   onProgress: (percent: number, stage?: AgentCliUpdateProgressStage) => void
-): Promise<{ ok: true } | { ok: false; output: string } | null> {
-  if (process.platform === 'win32' || !AGY_MANAGED_CLI.available()) {
-    return null
-  }
-  onProgress(5, 'checking')
-  await AGY_MANAGED_CLI.runtime.refreshPin?.(AbortSignal.timeout(15_000)).catch(() => undefined)
-  const pin = AGY_MANAGED_CLI.runtime.pin()
-  if (!pin || pin.format !== 'tar.gz' || !('archiveSha512' in pin)) {
-    return null
-  }
-  const targetDir = dirname(realPath)
-  const tempDir = await mkdtemp(join(targetDir, '.agy-update-'))
-  const archivePath = join(tempDir, 'agy.tar.gz')
+): Promise<{ ok: true; digest: string } | { ok: false; retryable: boolean; output: string }> {
   try {
-    onProgress(8, 'downloading')
-    const response = await getMainHttpClient().fetch(pin.url, {
+    const response = await getMainHttpClient().fetch(url, {
       signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS)
     })
     if (!response.ok || !response.body) {
       await response.body?.cancel().catch(() => undefined)
       return {
         ok: false,
+        retryable: response.status >= 500 || response.status === 429 || response.status === 408,
         output: `Antigravity CLI download failed (HTTP ${response.status}).`
       }
     }
     const headerLength = Number(response.headers.get('content-length') ?? 0)
     const totalBytes =
-      Number.isFinite(headerLength) && headerLength > 0 ? headerLength : (pin.archiveBytes ?? 0)
+      Number.isFinite(headerLength) && headerLength > 0 ? headerLength : fallbackTotalBytes
     const hash = createHash('sha512')
     const writer = createWriteStream(archivePath)
     let received = 0
@@ -90,9 +82,78 @@ export async function updateAntigravityOwnCli(
     } finally {
       reader.releaseLock()
     }
+    return { ok: true, digest: hash.digest('hex').toLowerCase() }
+  } catch (error: unknown) {
+    return {
+      ok: false,
+      retryable: isRetryableDownloadError(error),
+      output: error instanceof Error ? error.message : String(error)
+    }
+  }
+}
+
+async function fileExists(path: string): Promise<boolean> {
+  return stat(path).then(
+    (entry) => entry.isFile(),
+    () => false
+  )
+}
+
+/**
+ * Updates a user-installed macOS/Linux `agy` binary directly from Google's signed manifest via
+ * Tavro's proxy-aware HTTP client with byte-level progress, SHA-512 verification, and atomic rename.
+ * Returns null when direct install is inapplicable or hits a transient download abort so the caller
+ * falls back to `agy update`.
+ */
+export async function updateAntigravityOwnCli(
+  realPath: string,
+  onProgress: (percent: number, stage?: AgentCliUpdateProgressStage) => void
+): Promise<{ ok: true } | { ok: false; output: string } | null> {
+  if (process.platform === 'win32' || !AGY_MANAGED_CLI.available()) {
+    return null
+  }
+  onProgress(5, 'checking')
+  await AGY_MANAGED_CLI.runtime.refreshPin?.(AbortSignal.timeout(15_000)).catch(() => undefined)
+  const pin = AGY_MANAGED_CLI.runtime.pin()
+  if (!pin || pin.format !== 'tar.gz' || !('archiveSha512' in pin)) {
+    return null
+  }
+  const targetDir = dirname(realPath)
+  const tempDir = await mkdtemp(join(targetDir, '.agy-update-'))
+  const archivePath = join(tempDir, 'agy.tar.gz')
+  try {
+    let downloadResult:
+      | { ok: true; digest: string }
+      | { ok: false; retryable: boolean; output: string } = {
+      ok: false,
+      retryable: true,
+      output: 'Antigravity CLI download did not start.'
+    }
+    for (let attempt = 1; attempt <= MAX_DOWNLOAD_ATTEMPTS; attempt += 1) {
+      onProgress(8, 'downloading')
+      downloadResult = await downloadArchiveOnce(
+        pin.url,
+        archivePath,
+        pin.archiveBytes ?? 0,
+        onProgress
+      )
+      if (downloadResult.ok) {
+        break
+      }
+      await rm(archivePath, { force: true }).catch(() => undefined)
+      if (!downloadResult.retryable) {
+        return { ok: false, output: downloadResult.output }
+      }
+      if (attempt < MAX_DOWNLOAD_ATTEMPTS) {
+        await new Promise<void>((resolve) => setTimeout(resolve, RETRY_DELAY_MS))
+      }
+    }
+    if (!downloadResult.ok) {
+      // Transient Electron fetch abort/network failure: let `agy update` run its own updater instead.
+      return null
+    }
     onProgress(88, 'verifying')
-    const digest = hash.digest('hex').toLowerCase()
-    if (digest !== pin.archiveSha512) {
+    if (downloadResult.digest !== pin.archiveSha512) {
       return {
         ok: false,
         output: 'Antigravity CLI download failed SHA-512 integrity verification.'

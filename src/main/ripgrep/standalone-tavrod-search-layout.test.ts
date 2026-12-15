@@ -27,6 +27,9 @@ vi.mock('@tavro/process-host', async (importOriginal) => ({
   ...(await importOriginal<typeof ProcessHostModule>()),
   spawnProcess
 }))
+vi.mock('../ipc/filesystem/access/filesystem-auth', () => ({
+  resolveAuthorizedPath: async (path: string) => path
+}))
 
 function matchingRg() {
   const stdout = new PassThrough()

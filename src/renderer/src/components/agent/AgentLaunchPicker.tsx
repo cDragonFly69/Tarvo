@@ -296,7 +296,7 @@ export const AgentLaunchPicker = memo(
               aria-label={inline ? undefined : triggerName}
               variant="outline"
               size={inline ? 'xs' : 'default'}
-              className={inline ? 'min-w-0 max-w-full' : 'w-full min-w-0'}
+              className={inline ? 'h-auto min-h-6 max-w-full' : 'h-auto min-h-9 w-full'}
               disabled={disabled || model.state !== 'settled'}
               onKeyDown={(event) => {
                 if (open) {

@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "app": "/Users/dragonfly/codeproject/Tavro/dist/local-models-1212/mac-arm64/Tavro.app",
+  "version": "1.4.217-local.1797050421172.c0050b534cfc",
+  "appAsarSha256": "0e91164e80203a9b3ea8d2f65c196de76f8fb6ecbe1f8e375151fc0da7a5f0ed",
+  "signing": {
+    "cdhash": "b38ce37354af5cce478574129f539cdb12929f82",
+    "sameIdentity": true
+  },
+  "mainRuntimeMatches": true,
+  "modelAssetsMatch": true
+}

@@ -174,7 +174,7 @@ export function AgentLaunchSetupPanel({
         data-current={current}
         onSelect={() => model.unlisted || pickModel({ kind: 'choice', patch: { model: model.id } })}
       >
-        <span className="min-w-0 flex-1 truncate">{model.label}</span>
+        <span className="min-w-0 flex-1 wrap-anywhere whitespace-normal">{model.label}</span>
         <span className="flex size-3.5 shrink-0 items-center justify-center">
           {current ? <Check className="size-3.5 text-muted-foreground" /> : null}
         </span>

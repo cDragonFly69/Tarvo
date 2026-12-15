@@ -572,7 +572,9 @@
     "addProviderOrAccount": "添加提供商或登录账号",
     "quotaModeWindowsShort": "5h / 7d",
     "quotaFamilyGemini": "Gemini",
-    "quotaFamilyClaude": "Claude"
+    "quotaFamilyClaude": "Claude",
+    "unverifiedAccount": "Codex 尚未确认当前账号可用的模型，以下列表仅供参考。",
+    "selectedBadge": "已选"
   },
   "ccSwitchAccounts": {
     "title": "CC Switch",
@@ -8541,11 +8543,12 @@
           "connectedTooltip": "SSH 主机上的项目",
           "connectedName": "SSH 主机 {{value0}} 上的项目",
           "connectingName": "正在连接到 SSH 主机 {{value0}}",
-          "authFailedName": "重新连接 SSH 主机 {{value0}} — 身份验证失败",
-          "retryName": "重试连接到 SSH 主机 {{value0}}",
-          "connectName": "连接到 SSH 主机 {{value0}}",
+          "authFailedName": "重新连接 {{value0}} 并打开工作区 — 身份验证失败",
+          "retryName": "重试连接 {{value0}} 并打开工作区",
+          "connectName": "连接 {{value0}} 并打开工作区",
           "authFailedTooltip": "{{value0}} · 身份验证失败",
-          "failedTooltip": "{{value0}} · 连接失败"
+          "failedTooltip": "{{value0}} · 连接失败",
+          "connectAndOpen": "连接并打开"
         },
         "preserved": {
           "branch": {
@@ -21808,7 +21811,8 @@
         "truncatedResponse": "提供方响应已截断（原始大小：{{bytes}} 字节）。",
         "forkedFrom": "分支来源",
         "forkedFromUnknown": "分支来源：另一个聊天",
-        "modelFallback": "Claude 已切换模型：{{from}} → {{to}}"
+        "modelFallback": "Claude 已切换模型：{{from}} → {{to}}",
+        "projectMemorySkipped": "项目记忆暂时不可用，本条消息已发送，未附带共享项目上下文。"
       },
       "providerFrame": {
         "byteCount_other": "{{count}} 字节"

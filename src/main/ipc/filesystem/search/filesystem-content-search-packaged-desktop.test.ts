@@ -11,13 +11,17 @@ import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 
 type Search = (event: { sender: { id: number } }, options: SearchOptions) => Promise<SearchResult>
 
-const { handle, spawnCli, spawnRg } = vi.hoisted(() => ({
+const { handle, spawnCli, spawnRg, authorizeDesktop } = vi.hoisted(() => ({
   handle: vi.fn<(channel: string, callback: Search) => void>(),
   spawnCli: vi.fn(),
-  spawnRg: vi.fn<(command: string, args: string[], options: unknown) => unknown>()
+  spawnRg: vi.fn<(command: string, args: string[], options: unknown) => unknown>(),
+  authorizeDesktop: vi.fn(async (path: string) => path)
 }))
 
 vi.mock('electron', () => ({ ipcMain: { handle } }))
+vi.mock('../access/local-file-access-resolution', () => ({
+  resolveDesktopAuthorizedPath: authorizeDesktop
+}))
 vi.mock('@tavro/process-host', async (importOriginal) => ({
   ...(await importOriginal<typeof ProcessHost>()),
   spawnProcess: spawnCli

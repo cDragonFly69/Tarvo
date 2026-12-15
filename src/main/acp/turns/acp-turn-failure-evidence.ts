@@ -13,6 +13,7 @@ export type AcpTurnFailureReport = Pick<
   | 'stopReason'
   | 'failureDetail'
   | 'failureFrame'
+  | 'transientRetryCause'
   | 'notSignedIn'
   | 'modelNotSelected'
   | 'usageLimit'
@@ -23,6 +24,8 @@ export type AcpTurnFailureEvidence = {
   text: string
   /** The agent's verbatim failure line behind a shorter `text`. */
   frame?: string
+  /** Set when a transient transport failure can be safely retried before committed turn progress. */
+  transientRetryCause?: string
   notSignedIn: boolean
   modelNotSelected?: boolean
   usageLimited: boolean
@@ -37,6 +40,7 @@ export function mergeAcpTurnFailureEvidence(
     stopReason,
     failureDetail: text,
     failureFrame,
+    transientRetryCause,
     notSignedIn,
     modelNotSelected,
     usageLimit,
@@ -52,6 +56,11 @@ export function mergeAcpTurnFailureEvidence(
     ...(previous?.text
       ? previous.frame !== undefined && { frame: previous.frame }
       : failureFrame !== undefined && { frame: failureFrame }),
+    ...(previous?.text
+      ? previous.transientRetryCause !== undefined && {
+          transientRetryCause: previous.transientRetryCause
+        }
+      : transientRetryCause !== undefined && { transientRetryCause }),
     notSignedIn: authenticationRequired,
     modelNotSelected: modelNotSelected === true || previous?.modelNotSelected === true,
     usageLimited:

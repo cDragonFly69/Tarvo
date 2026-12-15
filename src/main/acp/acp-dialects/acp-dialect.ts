@@ -116,7 +116,12 @@ export type AcpDialectNotification =
       /** Replaces the update that reported it. */
       failure?: Pick<
         AcpTurnEnding,
-        'stopReason' | 'failureDetail' | 'failureFrame' | 'usageLimit' | 'notSignedIn'
+        | 'stopReason'
+        | 'failureDetail'
+        | 'failureFrame'
+        | 'transientRetryCause'
+        | 'usageLimit'
+        | 'notSignedIn'
       >
       usage?: AgentSessionContextUsage
       backgroundTasks?: AcpBackgroundTaskUpdate[]
@@ -136,6 +141,8 @@ export type AcpTurnEnding = {
   /** The agent's own failure line, verbatim, kept under Details when `failureDetail` is a shorter
    *  sentence drawn from it. */
   failureFrame?: string
+  /** Set when a turn failed due to a transient transport drop that can be retried before output. */
+  transientRetryCause?: string
   notSignedIn?: boolean
   /** The agent had no model for the prompt; why (selection or sign-in) is unknown. */
   modelNotSelected?: boolean

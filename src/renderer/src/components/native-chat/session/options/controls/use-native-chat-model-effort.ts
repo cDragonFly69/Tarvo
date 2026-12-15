@@ -83,7 +83,7 @@ export function useNativeChatModelEffort(args: {
     ? (declaredApiModel ?? configuredCatalogModel ?? apiCatalogModel)
     : route
       ? provider?.authentication === 'official'
-        ? ccModel
+        ? (provider.models.find((entry) => entry.id === currentModel) ?? ccModel)
         : undefined
       : ccModel
   const settings = nativeChatModelSettings(

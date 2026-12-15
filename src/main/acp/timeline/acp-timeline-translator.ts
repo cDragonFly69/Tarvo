@@ -39,7 +39,7 @@ export class AcpTimelineTranslator {
   readonly providerSessionId: string
   readonly injectsPromptIdentity: boolean
   private readonly dialect: AcpDialect
-  private readonly prompts: AcpPromptTurns
+  readonly prompts: AcpPromptTurns
   private readonly backgroundTasks: AcpBackgroundTaskTimeline
   /** Drained by the lane in journal order. */
   readonly subagents = new AcpSubagents()
@@ -254,6 +254,7 @@ export class AcpTimelineTranslator {
       return events
     }
     if (standard) {
+      this.prompts.observeProgress(turn, standard.update)
       const messageKey =
         turn && this.dialect.injectedPromptIdentity
           ? this.ownership.messages.key(turn, standard.update)

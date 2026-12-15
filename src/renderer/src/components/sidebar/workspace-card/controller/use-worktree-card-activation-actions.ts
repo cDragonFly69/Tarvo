@@ -53,6 +53,36 @@ export function useWorktreeCardActivationActions({
   useLayoutEffect(() => {
     worktreeRef.current = worktree
   }, [worktree])
+  const activateWorkspace = useCallback(() => {
+    if (isDeleting) {
+      return
+    }
+    onWorktreeCardClick?.()
+    recordRendererCrashBreadcrumb('sidebar_worktree_activate', {
+      worktreeId: worktree.id,
+      repoId: worktree.repoId,
+      wasActive: isActive,
+      sshDisconnected: isSshDisconnected
+    })
+    onImmediateActivate?.(worktree.id, activationRowKey)
+    void activateWorktreeFromSidebar(
+      worktree.id,
+      worktree.hostId ?? (repo ? getRepoExecutionHostId(repo) : undefined)
+    )
+    onActivate?.()
+  }, [
+    worktree.id,
+    worktree.repoId,
+    worktree.hostId,
+    repo,
+    isActive,
+    isDeleting,
+    activationRowKey,
+    isSshDisconnected,
+    onActivate,
+    onWorktreeCardClick,
+    onImmediateActivate
+  ])
   const handleClick = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
       if (!isEventTargetInsideCurrentTarget(event.currentTarget, event.target)) {
@@ -84,36 +114,9 @@ export function useWorktreeCardActivationActions({
         event.stopPropagation()
         return
       }
-      onWorktreeCardClick?.()
-      // Use shared activation so sidebar navigation participates in back/forward history.
-      recordRendererCrashBreadcrumb('sidebar_worktree_activate', {
-        worktreeId: worktree.id,
-        repoId: worktree.repoId,
-        wasActive: isActive,
-        sshDisconnected: isSshDisconnected
-      })
-      onImmediateActivate?.(worktree.id, activationRowKey)
-      void activateWorktreeFromSidebar(
-        worktree.id,
-        worktree.hostId ?? (repo ? getRepoExecutionHostId(repo) : undefined)
-      )
-      onActivate?.()
+      activateWorkspace()
     },
-    [
-      affiliateListMode,
-      worktree.id,
-      worktree.repoId,
-      worktree.hostId,
-      repo,
-      isActive,
-      isDeleting,
-      activationRowKey,
-      isSshDisconnected,
-      onActivate,
-      onWorktreeCardClick,
-      onImmediateActivate,
-      onSelectionGesture
-    ]
+    [affiliateListMode, isDeleting, onSelectionGesture, activateWorkspace]
   )
 
   const handlePointerEnter = useCallback(
@@ -208,6 +211,7 @@ export function useWorktreeCardActivationActions({
   )
 
   return {
+    activateWorkspace,
     handleClick,
     handlePointerDown,
     handlePointerEnter,

@@ -40,7 +40,7 @@ const menuInput: MenuRuleInput = {
 }
 
 describe('desktop startup handshake batch (real tavro-rust binary)', () => {
-  it('preserves all 103 existing capabilities and registers the two new capabilities', () => {
+  it('preserves existing capabilities and registers all integrated capabilities', () => {
     const res = runProcessSync({
       program: resolveDesktopStartupHandshakeRustExecutable(),
       args: ['capabilities'],
@@ -50,8 +50,8 @@ describe('desktop startup handshake batch (real tavro-rust binary)', () => {
     expect(res.code).toBe(0)
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: capabilities emits implemented string[].
     const parsed = JSON.parse(res.stdout) as { implemented: string[] }
-    expect(parsed.implemented).toHaveLength(105)
-    expect(new Set(parsed.implemented).size).toBe(105)
+    expect(parsed.implemented).toHaveLength(109)
+    expect(new Set(parsed.implemented).size).toBe(109)
     expect(parsed.implemented).toEqual(
       expect.arrayContaining([
         'desktop.window-bounds',
@@ -62,7 +62,11 @@ describe('desktop startup handshake batch (real tavro-rust binary)', () => {
         'history.session-journal-read',
         'history.session-journal-write',
         'desktop.startup-handshake',
-        'session.domain-list'
+        'session.domain-list',
+        'runtime.terminal-daemon',
+        'models.ccswitch-bridge',
+        'workspace.file-watch',
+        'runtime.multiplex'
       ])
     )
   })

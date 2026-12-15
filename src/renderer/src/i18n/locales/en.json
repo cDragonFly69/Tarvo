@@ -586,7 +586,9 @@
     "recommendedSwitch": "建议切换",
     "quotaModeWindowsShort": "5h / 7d",
     "quotaFamilyGemini": "Gemini",
-    "quotaFamilyClaude": "Claude"
+    "quotaFamilyClaude": "Claude",
+    "unverifiedAccount": "Codex has not confirmed which models this account can use.",
+    "selectedBadge": "Selected"
   },
   "ccSwitchAccounts": {
     "title": "CC Switch",
@@ -9480,11 +9482,12 @@
           "connectedTooltip": "Project on SSH host",
           "connectedName": "Project on SSH host {{value0}}",
           "connectingName": "Connecting to SSH host {{value0}}",
-          "authFailedName": "Reconnect SSH host {{value0}} — authentication failed",
-          "retryName": "Retry SSH connection to {{value0}}",
-          "connectName": "Connect to SSH host {{value0}}",
+          "authFailedName": "Reconnect to {{value0}} and open workspace — authentication failed",
+          "retryName": "Retry connecting to {{value0}} and open workspace",
+          "connectName": "Connect to {{value0}} and open workspace",
           "authFailedTooltip": "{{value0}} · authentication failed",
-          "failedTooltip": "{{value0}} · connection failed"
+          "failedTooltip": "{{value0}} · connection failed",
+          "connectAndOpen": "Connect & open"
         },
         "preserved": {
           "branch": {
@@ -22517,7 +22520,8 @@
         "truncatedResponse": "Provider response truncated (original size: {{bytes}} bytes).",
         "modelFallback": "Claude switched models: {{from}} → {{to}}.",
         "forkedFrom": "Forked from",
-        "forkedFromUnknown": "Forked from another chat"
+        "forkedFromUnknown": "Forked from another chat",
+        "projectMemorySkipped": "Project memory was unavailable. This message was sent without shared project context."
       },
       "composer": {
         "send": "Send",

@@ -24,4 +24,6 @@ export type AcpStructuredTurnsDeps = {
   sessionLost: (error: Error) => void
   /** The agent had no model for the prompt, which it may word like a sign-in failure. */
   modelRefusal?: (error: AcpAgentError) => SubmissionRejectionFact | undefined
+  /** Bounded automatic retry for transient transport drops before committed turn progress. */
+  transientRetry?: { maxRetries?: number; baseDelayMs?: number }
 }

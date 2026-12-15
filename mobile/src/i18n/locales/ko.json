@@ -392,7 +392,8 @@
       "continuedOutside": "이 채팅 밖에서 이어졌습니다.",
       "continuedOutsideRewound": "이 채팅 밖에서 이어졌습니다. 위의 이전 답변은 더 이상 이 대화 기록에 없습니다.",
       "historyItemTooLarge": "채팅의 이 부분은 너무 커서 표시할 수 없습니다.",
-      "historyRepaired": "이 채팅 기록의 일부를 불러올 수 없습니다."
+      "historyRepaired": "이 채팅 기록의 일부를 불러올 수 없습니다.",
+      "projectMemorySkipped": "프로젝트 메모리를 사용할 수 없어 공유 프로젝트 컨텍스트 없이 메시지를 보냈습니다."
     },
     "message": {
       "copyMessage": "메시지 복사",

@@ -86,7 +86,7 @@ export function BotApiModelPicker({
               <span className="block text-xs text-muted-foreground">
                 {t('bots.modelSource.title', 'API provider and model')}
               </span>
-              <span className="block truncate">
+              <span className="block wrap-anywhere whitespace-normal">
                 {sourceName}
                 {value.launch?.model ? ` · ${value.launch.model}` : ''}
               </span>

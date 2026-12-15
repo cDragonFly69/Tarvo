@@ -12,6 +12,10 @@ export function nativeChatNoticeCopy(t: Translate) {
 
 export function nativeChatHostStatusCopy(t: Translate) {
   return {
+    'project-memory-skipped': t(
+      'chat.hostStatus.projectMemorySkipped',
+      'Project memory was unavailable. This message was sent without shared project context.'
+    ),
     'history-repaired': t(
       'chat.hostStatus.historyRepaired',
       "Part of this chat's history couldn't be loaded."

@@ -66,10 +66,10 @@ export function NativeChatMessageUsage({
           data-native-chat-message-usage
           aria-label={label}
           title={label}
-          className="icon-control flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 rounded-md px-1.5 text-xs text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-accent-foreground"
+          className="icon-control flex h-8 max-w-full min-w-0 shrink-0 items-center justify-center gap-1 rounded-md px-1.5 text-xs text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-accent-foreground"
         >
-          <Database className="size-4" />
-          <span>
+          <Database className="size-4 shrink-0" />
+          <span className="truncate">
             {label}
             {total === null ? '' : ` ${compactTotal}`}
           </span>

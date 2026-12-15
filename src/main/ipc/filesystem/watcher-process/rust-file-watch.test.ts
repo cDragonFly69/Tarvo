@@ -206,8 +206,11 @@ describe.runIf(hasRustBinary)('tavro-rust workspace-file-watch real binary E2E',
     expect(parsed.implemented).toContain('runtime.multiplex')
     expect(parsed.implemented).toContain('workspace.watcher-ops')
     expect(parsed.implemented).toContain('desktop.updater-verify')
-    expect(parsed.implemented).toHaveLength(106)
-    expect(new Set(parsed.implemented).size).toBe(106)
+    expect(parsed.implemented).toContain('runtime.terminal-daemon')
+    expect(parsed.implemented).toContain('desktop.startup-handshake')
+    expect(parsed.implemented).toContain('session.domain-list')
+    expect(parsed.implemented).toHaveLength(109)
+    expect(new Set(parsed.implemented).size).toBe(109)
   })
 
   it('delivers create, update, rename, delete, nested, and ignores excluded paths', async () => {

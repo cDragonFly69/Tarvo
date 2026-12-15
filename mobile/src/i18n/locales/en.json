@@ -3632,7 +3632,8 @@
       "historyRepaired": "Part of this chat's history couldn't be loaded.",
       "historyItemTooLarge": "This part of the chat was too large to show.",
       "continuedOutside": "Continued outside this chat.",
-      "continuedOutsideRewound": "Continued outside this chat. Earlier replies above are no longer in this conversation's history."
+      "continuedOutsideRewound": "Continued outside this chat. Earlier replies above are no longer in this conversation's history.",
+      "projectMemorySkipped": "Project memory was unavailable. This message was sent without shared project context."
     },
     "tavroStop": {
       "update": "Tavro on {{machine}} restarted for an update while this response was in progress.",

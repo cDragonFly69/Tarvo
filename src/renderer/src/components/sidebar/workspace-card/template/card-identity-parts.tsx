@@ -96,6 +96,7 @@ function sshControl(props: Readonly<Record<string, unknown>>, card: Card): React
       targetRemoved={card.sshTargetRemoved}
       sshOwnerEnvironmentId={card.sshOwnerEnvironmentId}
       iconOnly={props.iconOnly === true}
+      onConnected={card.activateWorkspace}
       onPointerDown={card.stopQuickActionPointerPropagation}
     />
   )

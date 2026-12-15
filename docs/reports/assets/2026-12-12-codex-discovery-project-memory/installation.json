@@ -1,0 +1,14 @@
+{
+  "app": "/Applications/Tavro.app",
+  "shortcut": "/Users/dragonfly/Desktop/Tavro.app",
+  "oldVersion": "1.4.217-local.1796973371196.c0050b534cfc",
+  "oldAppAsarSha256": "5b1a2c31827e077b6b7d3ec3a13105f1c83fbdd17ebc9b1d93b521d432e81b45",
+  "version": "1.4.217-local.1797050421172.c0050b534cfc",
+  "appAsarSha256": "0e91164e80203a9b3ea8d2f65c196de76f8fb6ecbe1f8e375151fc0da7a5f0ed",
+  "replaced": true,
+  "opened": false,
+  "previousPids": [],
+  "oldProcessExited": true,
+  "previousBundleRetainedAt": "/Users/dragonfly/codeproject/Tavro/.dravion/Tavro-before-models-20261212.app",
+  "reopenRequired": true
+}

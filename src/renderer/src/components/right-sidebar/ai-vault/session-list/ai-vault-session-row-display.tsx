@@ -127,7 +127,7 @@ export function SessionMetadata({
         {modelLabel ? (
           <>
             <span className="shrink-0 text-muted-foreground/55">·</span>
-            <span className="min-w-0 truncate" title={modelLabel}>
+            <span className="min-w-0 wrap-anywhere whitespace-normal" title={modelLabel}>
               {modelLabel}
             </span>
           </>

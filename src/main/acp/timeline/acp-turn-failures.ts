@@ -44,6 +44,35 @@ export class AcpTurnFailures {
     return this.rows.has(turn)
   }
 
+  transientRetryCause(turn: string): string | undefined {
+    return this.rows.peek(turn)?.transientRetryCause
+  }
+
+  /** Clear the turn's failed marker and revise its status row into a retrying notice. */
+  beginTransientRetry(
+    turn: string,
+    attempt: number,
+    maxRetries: number,
+    cause: string
+  ): ProviderTimelineEvent[] {
+    this.rows.delete(turn)
+    const failure = agentSessionFailureFact('providerRetrying', {
+      retry: { attempt, maxRetries, cause }
+    })
+    return [
+      {
+        type: 'item.update',
+        item: `turn-failure:${turn}`,
+        body: {
+          kind: 'status',
+          tone: 'warning',
+          ...agentSessionFailureWords(failure, { agentName: this.agentName, surface: 'row' })
+        },
+        join: { thread: this.sessionId, turn }
+      }
+    ]
+  }
+
   /** The agent's notice, once, that it dropped the session although its prompt then ended. */
   takeSessionLoss(): Error | undefined {
     const lost = this.lost

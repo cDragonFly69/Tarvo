@@ -16,7 +16,9 @@ export function acpReplyNoticeFailure(
   notice: RegExp,
   cause: Pick<AcpTurnEnding, 'notSignedIn'> = {},
   /** A readable sentence for the notice, its raw words then kept under Details. */
-  readable?: (notice: string) => Pick<AcpTurnEnding, 'failureDetail' | 'failureFrame'> | undefined
+  readable?: (
+    notice: string
+  ) => Pick<AcpTurnEnding, 'failureDetail' | 'failureFrame' | 'transientRetryCause'> | undefined
 ): AcpDialectNotification | undefined {
   const text =
     method === 'session/update'

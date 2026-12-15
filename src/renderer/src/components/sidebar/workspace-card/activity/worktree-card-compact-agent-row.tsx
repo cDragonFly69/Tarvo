@@ -246,7 +246,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     !sessionList && showModel && model ? (
       <span
         className={cn(
-          'min-w-0 max-w-24 truncate font-mono text-xs',
+          'min-w-0 max-w-24 wrap-anywhere whitespace-normal font-mono text-xs',
           highlighted ? 'text-foreground/70' : 'text-muted-foreground/70'
         )}
         title={model}

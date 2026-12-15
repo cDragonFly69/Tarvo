@@ -71,7 +71,7 @@ export function ModelPill({
         />
       ) : null}
       {!Icon ? (
-        <Text style={styles.pillText} numberOfLines={1} ellipsizeMode="tail">
+        <Text style={styles.pillText}>
           <Text style={[styles.pillPrimary, disabled && styles.pillTextDisabled]}>{primary}</Text>
           {secondary ? <Text style={styles.pillSecondary}>{`  ${secondary}`}</Text> : null}
         </Text>
@@ -226,6 +226,7 @@ export function descriptorRowElements(
     <ListRow
       key={choice.value}
       title={nativeChatSessionChoiceLabel(choice, say, descriptor.id)}
+      wrapTitle={descriptor.id === 'model' || descriptor.category === 'model'}
       subtitle={choice.description}
       leading={choiceLeading ? (choiceLeading(choice.value) ?? null) : undefined}
       selected={choice.value === currentValue}
@@ -271,7 +272,8 @@ const styles = themedStyleSheet(() => ({
     alignItems: 'center',
     gap: 6,
     maxWidth: '100%',
-    height: 38,
+    minHeight: 38,
+    paddingVertical: spacing.xs,
     paddingHorizontal: 14,
     borderRadius: radii.pill,
     backgroundColor: colors.composerControl

@@ -314,7 +314,8 @@
       "continuedOutside": "Außerhalb dieses Chats fortgesetzt.",
       "continuedOutsideRewound": "Außerhalb dieses Chats fortgesetzt. Die obigen früheren Antworten sind nicht mehr im Verlauf dieser Unterhaltung enthalten.",
       "historyItemTooLarge": "Dieser Teil des Chats war zu groß für die Anzeige.",
-      "historyRepaired": "Ein Teil des Chatverlaufs konnte nicht geladen werden."
+      "historyRepaired": "Ein Teil des Chatverlaufs konnte nicht geladen werden.",
+      "projectMemorySkipped": "Der Projektspeicher war nicht verfügbar. Die Nachricht wurde ohne gemeinsamen Projektkontext gesendet."
     },
     "message": {
       "copyMessage": "Nachricht kopieren",

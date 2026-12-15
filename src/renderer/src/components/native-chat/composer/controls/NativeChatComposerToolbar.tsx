@@ -14,7 +14,7 @@ export type NativeChatComposerControl = {
   overflow?: (close: () => void) => ReactNode
 }
 
-type Layout = { compact: boolean; hidden: string[]; terminal: boolean }
+type Layout = { compact: boolean; squeeze: boolean; hidden: string[]; terminal: boolean }
 
 export function NativeChatComposerToolbar({
   left,
@@ -31,7 +31,12 @@ export function NativeChatComposerToolbar({
   const root = useRef<HTMLDivElement>(null)
   const primaryRef = useRef<HTMLDivElement>(null)
   const moreRef = useRef<HTMLDivElement>(null)
-  const [layout, setLayout] = useState<Layout>({ compact: false, hidden: [], terminal: false })
+  const [layout, setLayout] = useState<Layout>({
+    compact: false,
+    squeeze: false,
+    hidden: [],
+    terminal: false
+  })
   const [open, setOpen] = useState(false)
   const menuControls = useRef<string[]>([])
   const focusReturn = useNativeChatPickerFocusReturn(focusComposer, true)
@@ -43,6 +48,7 @@ export function NativeChatComposerToolbar({
     }
     const nodes = Array.from(bar.querySelectorAll<HTMLElement>('[data-composer-control]'))
     bar.dataset.terminal = 'false'
+    bar.dataset.squeeze = 'false'
     const widths = new Map<string, number>()
     const gap = (element: Element | null): number =>
       element ? Number.parseFloat(getComputedStyle(element).columnGap) || 0 : 0
@@ -66,14 +72,20 @@ export function NativeChatComposerToolbar({
         (leading.length > 0 || more ? groupGap : 0)
       )
     }
-    let next: Layout = { compact: false, hidden: [], terminal: false }
+    let next: Layout = { compact: false, squeeze: false, hidden: [], terminal: false }
     // Probe the same mounted controls before paint; hidden controls retain their natural measure.
     for (const compact of open ? [true] : [false, true]) {
       bar.dataset.compact = String(compact)
+      bar.dataset.squeeze = 'false'
       for (const node of nodes) {
         widths.set(node.dataset.composerControl!, node.getBoundingClientRect().width)
       }
-      next = { compact, hidden: open ? [...menuControls.current] : [], terminal: false }
+      next = {
+        compact,
+        squeeze: false,
+        hidden: open ? [...menuControls.current] : [],
+        terminal: false
+      }
       if (required(next.hidden) <= bar.clientWidth) {
         break
       }
@@ -91,6 +103,13 @@ export function NativeChatComposerToolbar({
             break
           }
           next.hidden.push(item.id)
+        }
+        if (required(next.hidden) > bar.clientWidth) {
+          bar.dataset.squeeze = 'true'
+          next.squeeze = true
+          for (const node of nodes) {
+            widths.set(node.dataset.composerControl!, node.getBoundingClientRect().width)
+          }
         }
         next.terminal = required(next.hidden) > bar.clientWidth
         bar.dataset.terminal = String(next.terminal)
@@ -113,8 +132,10 @@ export function NativeChatComposerToolbar({
       menuControls.current = next.hidden
     }
     bar.dataset.compact = String(next.compact)
+    bar.dataset.squeeze = String(next.squeeze)
     setLayout((previous) =>
       previous.compact === next.compact &&
+      previous.squeeze === next.squeeze &&
       previous.hidden.join() === next.hidden.join() &&
       previous.terminal === next.terminal
         ? previous
@@ -165,13 +186,14 @@ export function NativeChatComposerToolbar({
 
   const renderControl = (item: NativeChatComposerControl): ReactNode => {
     const hidden = layout.hidden.includes(item.id)
+    const shrinkable = item.priority === undefined && (layout.compact || layout.squeeze)
     return (
       <div
         key={item.id}
         data-composer-control={item.id}
         aria-hidden={hidden || undefined}
         inert={hidden || undefined}
-        className={`inline-flex w-max shrink-0 ${hidden ? 'pointer-events-none invisible absolute' : ''}`}
+        className={`inline-flex ${shrinkable ? 'min-w-0 max-w-full shrink' : 'w-max shrink-0'} ${hidden ? 'pointer-events-none invisible absolute' : ''}`}
       >
         {item.content}
       </div>
@@ -182,8 +204,9 @@ export function NativeChatComposerToolbar({
     <div
       ref={root}
       data-compact={layout.compact}
+      data-squeeze={layout.squeeze}
       data-terminal={layout.terminal}
-      className="group/toolbar flex w-full items-center justify-between gap-2 text-chat-foreground-faint data-[terminal=true]:flex-wrap data-[terminal=true]:justify-end data-[terminal=true]:[&_[data-composer-primary-label]]:hidden data-[terminal=true]:[&_[data-composer-primary-icon]]:block data-[terminal=false]:[&_[data-composer-primary-icon]]:hidden data-[compact=true]:[&_[data-composer-label]]:invisible data-[compact=true]:[&_[data-composer-label]]:absolute data-[compact=true]:[&_[data-composer-label]]:w-max data-[compact=true]:[&_[data-composer-compact-icon]]:block data-[compact=false]:[&_[data-composer-compact-icon]]:hidden"
+      className="group/toolbar flex w-full min-w-0 items-center justify-between gap-2 text-chat-foreground-faint data-[squeeze=true]:gap-1 data-[terminal=true]:flex-wrap data-[terminal=true]:justify-end data-[terminal=true]:[&_[data-composer-primary-label]]:hidden data-[terminal=true]:[&_[data-composer-primary-icon]]:block data-[terminal=false]:[&_[data-composer-primary-icon]]:hidden data-[compact=true]:[&_[data-composer-label]]:invisible data-[compact=true]:[&_[data-composer-label]]:absolute data-[compact=true]:[&_[data-composer-label]]:w-max data-[compact=true]:[&_[data-composer-compact-icon]]:block data-[compact=false]:[&_[data-composer-compact-icon]]:hidden"
     >
       <div className="flex shrink-0 items-center gap-0.5 group-data-[terminal=true]/toolbar:contents">
         {left.map(renderControl)}
@@ -245,7 +268,7 @@ export function NativeChatComposerToolbar({
           </PopoverContent>
         </Popover>
       </div>
-      <div className="ml-auto flex shrink-0 items-center gap-1.5 group-data-[terminal=true]/toolbar:contents">
+      <div className="ml-auto flex min-w-0 shrink items-center gap-1.5 group-data-[squeeze=true]/toolbar:gap-1 group-data-[terminal=true]/toolbar:contents">
         {right.map(renderControl)}
         <div ref={primaryRef} className="inline-flex shrink-0">
           {primary}

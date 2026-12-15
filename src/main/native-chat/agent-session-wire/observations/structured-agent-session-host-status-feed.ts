@@ -77,9 +77,7 @@ export function createStructuredAgentSessionHostStatusFeed(args: {
     onPublished: args.onPublished,
     getConversation: (sessionId) => args.deps().store.getConversation(sessionId),
     listConversations: () => args.deps().store.listConversations(),
-    ...(args.deps().listConversationProjection
-      ? { listConversationProjection: args.deps().listConversationProjection }
-      : {}),
+    listConversationProjection: () => args.deps().listConversationProjection?.() ?? null,
     replacedRuntime: (sessionId) => args.deps().store.replacedRuntime(sessionId),
     quietTurnEnd: (sessionId, outcome, usageLimited) =>
       args.deps().quietTurnEnd?.(sessionId, outcome, usageLimited) === true,

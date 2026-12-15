@@ -148,7 +148,8 @@ export function AgentCliUpdateCard(): React.JSX.Element | null {
     return () => window.clearTimeout(timer)
   }, [view, close, sessionShownKeys, restartRequired])
 
-  if (!visible) {
+  // Hide the floating card while updates run in the background; progress stays in the rail update button.
+  if (!visible || view === 'updating') {
     return null
   }
 

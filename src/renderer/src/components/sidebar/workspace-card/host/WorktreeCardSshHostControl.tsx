@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useLayoutEffect, useRef } from 'react'
 import { Loader2, Server, ServerOff } from 'lucide-react'
 import { toastSshConnectFailure } from '@/ssh/ssh-connect-failure-toast'
 import { Button } from '@/components/ui/button'
@@ -12,7 +12,8 @@ import {
   resyncRuntimeEnvironmentSshTargets
 } from '@/runtime/hosts/ssh/runtime-environment-ssh-state'
 import { canConnectSshStatus, isConnectingSshStatus } from '@/ssh/ssh-connection-recoverability'
-import { sshConnectingLabel, sshConnectVerb } from '@/ssh/ssh-connect-verb'
+import { sshConnectingLabel } from '@/ssh/ssh-connect-verb'
+import { useMountedRef } from '@/hooks/useMountedRef'
 import { SSH_RECONNECT_UI_TIMEOUT_MS, withUiConnectTimeout } from '@/ssh/ssh-connect-ui-timeout'
 import {
   isSshConnectInFlight,
@@ -32,6 +33,7 @@ type WorktreeCardSshHostControlProps = {
   sshOwnerEnvironmentId: string | null
   /** Use only the accessible label when dense rows cannot fit visible text. */
   iconOnly: boolean
+  onConnected: () => void
   onPointerDown: React.PointerEventHandler<HTMLButtonElement>
 }
 
@@ -76,10 +78,16 @@ export function WorktreeCardSshHostControl({
   targetRemoved,
   sshOwnerEnvironmentId,
   iconOnly,
+  onConnected,
   onPointerDown
 }: WorktreeCardSshHostControlProps): React.JSX.Element | null {
   const t = useTranslate()
   const setSshConnectionState = useAppStore((store) => store.setSshConnectionState)
+  const mountedRef = useMountedRef()
+  const onConnectedRef = useRef(onConnected)
+  useLayoutEffect(() => {
+    onConnectedRef.current = onConnected
+  }, [onConnected])
   // Share in-flight state across all host surfaces; store IPC lags the initial click.
   const inFlight = useSshConnectInFlight(targetId)
 
@@ -87,12 +95,25 @@ export function WorktreeCardSshHostControl({
     if (isSshConnectInFlight(targetId) || isConnectingSshStatus(status)) {
       return
     }
+    let navigationChanged = false
+    const unsubscribe = useAppStore.subscribe((state, previous) => {
+      if (
+        state.activeWorktreeId !== previous.activeWorktreeId ||
+        state.activeWorkspaceExecutionHostId !== previous.activeWorkspaceExecutionHostId ||
+        state.activeWorkspaceKey !== previous.activeWorkspaceKey ||
+        state.activeView !== previous.activeView
+      ) {
+        navigationChanged = true
+      }
+    })
+    let connected = false
     try {
       if (sshOwnerEnvironmentId) {
-        await trackSshConnect(
+        const state = await trackSshConnect(
           targetId,
           connectRuntimeEnvironmentSshTarget(sshOwnerEnvironmentId, targetId)
         )
+        connected = state?.status === 'connected'
       } else {
         // Track backend connection beyond the UI timeout so another click cannot raise duplicate credential prompts.
         const connectState = await withUiConnectTimeout(
@@ -102,6 +123,7 @@ export function WorktreeCardSshHostControl({
         if (connectState) {
           // Publish early connection results because deferred PTY reattach may precede state-change IPC.
           setSshConnectionState(targetId, connectState)
+          connected = connectState.status === 'connected'
         }
       }
     } catch (err) {
@@ -125,8 +147,14 @@ export function WorktreeCardSshHostControl({
           useAppStore.getState().setRemovedSshTargetLabels(removedLabels)
         })().catch(() => {})
       }
+    } finally {
+      unsubscribe()
     }
-  }, [setSshConnectionState, sshOwnerEnvironmentId, status, targetId])
+    // A slow connection must not override a newer workspace selection.
+    if (connected && mountedRef.current && !navigationChanged) {
+      onConnectedRef.current()
+    }
+  }, [mountedRef, setSshConnectionState, sshOwnerEnvironmentId, status, targetId])
 
   // Live connection outranks stale removal; runtime-owned null status stays passive without claiming disconnection.
   if (status === null || status === 'connected') {
@@ -173,7 +201,9 @@ export function WorktreeCardSshHostControl({
   }
 
   const failed = status === 'error' || status === 'reconnection-failed' || status === 'auth-failed'
-  const label = connecting ? sshConnectingLabel(t) : sshConnectVerb(status, t)
+  const label = connecting
+    ? sshConnectingLabel(t)
+    : t('auto.components.sidebar.WorktreeCardSshHostControl.connectAndOpen', 'Connect & open')
   const accessibleName = connecting
     ? t(
         'auto.components.sidebar.WorktreeCardSshHostControl.connectingName',
@@ -183,18 +213,18 @@ export function WorktreeCardSshHostControl({
     : status === 'auth-failed'
       ? t(
           'auto.components.sidebar.WorktreeCardSshHostControl.authFailedName',
-          'Reconnect SSH host {{value0}} — authentication failed',
+          'Reconnect to {{value0}} and open workspace — authentication failed',
           { value0: targetLabel }
         )
       : failed
         ? t(
             'auto.components.sidebar.WorktreeCardSshHostControl.retryName',
-            'Retry SSH connection to {{value0}}',
+            'Retry connecting to {{value0}} and open workspace',
             { value0: targetLabel }
           )
         : t(
             'auto.components.sidebar.WorktreeCardSshHostControl.connectName',
-            'Connect to SSH host {{value0}}',
+            'Connect to {{value0}} and open workspace',
             { value0: targetLabel }
           )
   const tooltip = connecting

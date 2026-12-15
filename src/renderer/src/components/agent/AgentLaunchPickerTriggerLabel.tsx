@@ -17,7 +17,12 @@ export function AgentLaunchPickerTriggerLabel({
   return (
     <>
       {icon}
-      <span className={cn('min-w-0 flex-1 truncate text-left', muted && 'text-muted-foreground')}>
+      <span
+        className={cn(
+          'min-w-0 flex-1 wrap-anywhere whitespace-normal text-left',
+          muted && 'text-muted-foreground'
+        )}
+      >
         {label}
         {detail ? <span className="text-muted-foreground"> · {detail}</span> : null}
       </span>
