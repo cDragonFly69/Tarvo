@@ -4,7 +4,8 @@ import { agentSessionFailureFact, type ProviderDiagnostic } from './agent-sessio
 export type AgentSessionAuthenticationSource = 'api' | 'official'
 
 // These are provider error bodies observed on API routes, never ordinary assistant prose.
-const API_QUOTA_EXHAUSTED = /current user is in debt\b|insufficient user quota\b|该令牌额度已用尽/iu
+const API_QUOTA_EXHAUSTED =
+  /current user is in debt\b|insufficient user quota\b|\u8BE5\u4EE4\u724C\u989D\u5EA6\u5DF2\u7528\u5C3D/iu
 
 /** Called only for a protocol authentication error or an HTTP 401/403 failure. */
 export function agentSessionAuthenticationFailure(input: {

@@ -153,7 +153,7 @@ function couldNot(verb: 'couldNotStart' | 'couldNotRestart'): Sentence {
     const providerDetail =
       fact.detail?.audience === 'person' ? quotedProviderDetail(fact.detail.text) : ''
     const describedFailure = providerDetail
-      ? `${failed.replace(/[.!?。！？]+$/u, '')}: ${providerDetail}.`
+      ? `${failed.replace(/[.!?\u3002\uFF01\uFF1F]+$/u, '')}: ${providerDetail}.`
       : failed
     const code = fact.refusal?.code
     return joinSentences(

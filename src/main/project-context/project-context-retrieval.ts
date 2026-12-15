@@ -5,7 +5,10 @@ const MAX_QUERY_CHARS = 4096
 const MAX_TERMS = 64
 const MAX_RECENT_FACTS = 4
 const MAX_MATCHES = 32
-const PREFERENCE = /偏好|习惯|默认使用|以后都|始终使用|\b(?:i prefer|always use|by default)\b/i
+const PREFERENCE = new RegExp(
+  '偏好|习惯|默认使用|以后都|始终使用|\\b(?:i prefer|always use|by default)\\b',
+  'i'
+)
 
 export function isProjectPreference(text: string): boolean {
   return PREFERENCE.test(text)

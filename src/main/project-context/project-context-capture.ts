@@ -25,26 +25,46 @@ function summary(text: string): string {
     : clean
 }
 
+const HYPOTHESIS_PATTERN = new RegExp(
+  '猜测|推测|怀疑|可能|也许|\\b(maybe|suspect|hypothesis|likely)\\b',
+  'i'
+)
+const ASSIGNMENT_PATTERN = new RegExp(
+  '分工|负责|交给|\\b(assign|delegate|assignment|responsible)\\b',
+  'i'
+)
+const CONSTRAINT_PATTERN = new RegExp(
+  '不要|不能|禁止|不得|仅限|只允许|不允许|\\b(never|must not|constraint)\\b',
+  'i'
+)
+const REQUIREMENT_PATTERN = new RegExp(
+  '必须|需要|要求|支持|架构决策|约定|\\b(must|requirement|required|should|decision)\\b',
+  'i'
+)
+const TEST_PATTERN = new RegExp('测试|验收|\\b(tests?|passed|verified)\\b', 'i')
+const CHANGE_PATTERN = new RegExp('修改|变更|修复|\\b(implemented|changed|fixed)\\b', 'i')
+const HYPOTHETICAL_STATEMENT_PATTERN = new RegExp(
+  '[\uFF1F?]|假如|如果|例如|比如|\\b(if|perhaps|example)\\b',
+  'i'
+)
+
 function category(text: string): ProjectContextKind | null {
-  if (/猜测|推测|怀疑|可能|也许|\b(maybe|suspect|hypothesis|likely)\b/i.test(text)) {
+  if (HYPOTHESIS_PATTERN.test(text)) {
     return 'hypothesis'
   }
-  if (/分工|负责|交给|\b(assign|delegate|assignment|responsible)\b/i.test(text)) {
+  if (ASSIGNMENT_PATTERN.test(text)) {
     return 'assignment'
   }
-  if (/不要|不能|禁止|不得|仅限|只允许|不允许|\b(never|must not|constraint)\b/i.test(text)) {
+  if (CONSTRAINT_PATTERN.test(text)) {
     return 'constraint'
   }
-  if (
-    isProjectPreference(text) ||
-    /必须|需要|要求|支持|架构决策|约定|\b(must|requirement|required|should|decision)\b/i.test(text)
-  ) {
+  if (isProjectPreference(text) || REQUIREMENT_PATTERN.test(text)) {
     return 'requirement'
   }
-  if (/测试|验收|\b(tests?|passed|verified)\b/i.test(text)) {
+  if (TEST_PATTERN.test(text)) {
     return 'test'
   }
-  if (/修改|变更|修复|\b(implemented|changed|fixed)\b/i.test(text)) {
+  if (CHANGE_PATTERN.test(text)) {
     return 'change'
   }
   return null
@@ -56,10 +76,10 @@ function messageStatements(text: string): string[] {
     .slice(0, MAX_MESSAGE_CHARS)
     .replace(/```[\s\S]*?(?:```|$)/g, '')
     .replace(/<([a-zA-Z_][\w-]*)\b[^>]*>[\s\S]*?<\/\1>/g, '')
-    .split(/\n|(?<=[。！？.!?])\s+/)
+    .split(/\n|(?<=[\u3002\uFF01\uFF1F.!?])\s+/)
     .map((line) => line.trim())
-    .filter((line) => line.length > 3 && !/^[>“「"']/.test(line))
-    .map((line) => line.replace(/^(?:[-*+]\s+|\d+[.)：]\s*)/, ''))
+    .filter((line) => line.length > 3 && !/^[>\u201C\u300C"']/.test(line))
+    .map((line) => line.replace(/^(?:[-*+]\s+|\d+[.)\uFF1A]\s*)/, ''))
 }
 
 export function captureProjectContextItem(
@@ -157,7 +177,7 @@ export function captureProjectContextItem(
       const explicit =
         fromUser &&
         ['requirement', 'constraint', 'assignment'].includes(kind) &&
-        !/[？?]|假如|如果|例如|比如|\b(if|perhaps|example)\b/i.test(line)
+        !HYPOTHETICAL_STATEMENT_PATTERN.test(line)
       return [
         make(
           `statement:${summary(line)}`,

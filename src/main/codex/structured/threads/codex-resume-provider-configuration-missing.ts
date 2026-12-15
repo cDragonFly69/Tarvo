@@ -4,7 +4,7 @@ import {
 } from '../../app-server/codex-app-server-request-error'
 
 const MISSING_PROVIDER_PATTERN =
-  /(?:^|:\s+)This chat uses model provider [“"]([^”"]+)[”"], which is no longer configured\./u
+  /(?:^|:\s+)This chat uses model provider [\u201C"]([^\u201D"]+)[\u201D"], which is no longer configured\./u
 
 function matchesMissingProvider(error: CodexAppServerRequestError): boolean {
   const detail = error.providerDiagnostic?.text
