@@ -1,6 +1,6 @@
 import type { AgentGroupSummary } from '@/store/slices/agent-status/projection/agent-row-display-model'
 import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
-import React, { useCallback, useRef } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { IconStack } from '@/components/IconStack'
@@ -43,17 +43,28 @@ type CompactAgentExpansionProps = {
   children: React.ReactNode
 }
 
+// Why: slightly longer than the 180ms grid collapse transition so the animation finishes before release.
+const COLLAPSE_UNMOUNT_DELAY_MS = 220
+
 export function CompactAgentExpansion({
   expanded,
   contentClassName,
   children
 }: CompactAgentExpansionProps): React.JSX.Element {
-  const hasRenderedChildrenRef = useRef(expanded)
-  if (expanded) {
-    // Retain opened content for collapse animation without an extra effect-driven expansion render.
-    hasRenderedChildrenRef.current = true
-  }
-  const shouldRenderChildren = expanded || hasRenderedChildrenRef.current
+  const [retainChildren, setRetainChildren] = useState(expanded)
+  useEffect(() => {
+    if (expanded) {
+      setRetainChildren(true)
+      return undefined
+    }
+    if (!retainChildren) {
+      return undefined
+    }
+    // Unmount hidden rows so collapsed cards release their store, clock and CSS animation subscriptions.
+    const timer = setTimeout(() => setRetainChildren(false), COLLAPSE_UNMOUNT_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [expanded, retainChildren])
+  const shouldRenderChildren = expanded || retainChildren
 
   return (
     <div

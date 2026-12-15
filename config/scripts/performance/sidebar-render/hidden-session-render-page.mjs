@@ -289,8 +289,15 @@ export async function seedHiddenSessionFixture({ repoPath, sessionsPerWorktree =
   if ('error' in added) {
     throw new Error(`repos.add failed: ${JSON.stringify(added.error)}`)
   }
-  await store.getState().fetchRepos({ runtimeEnvironmentId: null })
-  const repo = store.getState().repos.find((candidate) => candidate.id === added.repo.id)
+  let repo
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    await store.getState().fetchRepos({ runtimeEnvironmentId: null })
+    repo = store.getState().repos.find((candidate) => candidate.id === added.repo.id)
+    if (repo) {
+      break
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
   if (!repo) {
     throw new Error('repo not found after add')
   }

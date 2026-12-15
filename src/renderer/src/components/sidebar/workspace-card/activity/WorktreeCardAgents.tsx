@@ -109,7 +109,9 @@ function WorktreeCardAgentsBody({
     [send]
   )
   const { toggleLineageParent: toggleLineage, toggleIdleChildGroup: toggleIdle } = expansion
-  const now = useNow(30_000)
+  const compact = display.agentActivityDisplayMode === 'compact',
+    summary = compact && roots.length > 1 && !targets && !sessionList
+  const now = useNow(30_000, !summary || expansion.compactRootListExpanded)
   const { agentActivityDisplayMode, showAgentModels } = display
   const context = useMemo(
     () => ({
@@ -145,8 +147,6 @@ function WorktreeCardAgentsBody({
       now
     ]
   )
-  const compact = display.agentActivityDisplayMode === 'compact',
-    summary = compact && roots.length > 1 && !targets && !sessionList
   const rootRef = useRef<HTMLDivElement | null>(null),
     previousExpanded = useRef(expansion.compactRootListExpanded)
   useLayoutEffect(() => {
