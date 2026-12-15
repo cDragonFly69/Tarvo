@@ -1,0 +1,64 @@
+{
+  "benchmark": "tavro-renderer-gpu-idle-interaction-check",
+  "generatedAt": "2026-12-15T12:15:01.109Z",
+  "commit": "030ed4fd8f983e08efbff51f46826f62664c661f",
+  "group": "synthetic-chat-fixture",
+  "results": {
+    "hiddenMessage": {
+      "marker": "HIDDEN-MESSAGE-1797336898172",
+      "latencyMs": 755,
+      "observedAt": "2026-12-15T12:14:58.927Z"
+    },
+    "hiddenToolEvents": {
+      "events": 12,
+      "latencyMs": 994,
+      "observedAt": "2026-12-15T12:14:59.922Z"
+    },
+    "hiddenUnread": {
+      "latencyMs": 12,
+      "completionMarker": "agent-completion",
+      "tabMarker": null,
+      "paneMarker": null
+    },
+    "hiddenPermission": {
+      "latencyMs": 33,
+      "observedAt": "2026-12-15T12:14:59.967Z",
+      "cardVisible": true
+    },
+    "hiddenError": {
+      "marker": "AGENT-ERROR-1797336899968",
+      "latencyMs": 954,
+      "observedAt": "2026-12-15T12:15:00.922Z"
+    },
+    "restoredWindow": {
+      "latencyMs": 114,
+      "windowState": {
+        "visible": true,
+        "minimized": false,
+        "focused": false
+      },
+      "chat": {
+        "visible": true,
+        "hasMessage": true,
+        "hasApproval": true,
+        "viewport": [1280, 800]
+      }
+    },
+    "typing": {
+      "elapsedMs": 14,
+      "editorChars": 240,
+      "expectedChars": 240,
+      "inputMethod": "document.execCommand(\"insertText\") + one requestAnimationFrame (not per-key keyboard latency)"
+    },
+    "scrolling": {
+      "elapsedMs": 28.6,
+      "maxScroll": 2345,
+      "topReached": true,
+      "bottomReached": true,
+      "scrollTopAfter": 2345
+    },
+    "permissionCleared": {
+      "latencyMs": 27
+    }
+  }
+}

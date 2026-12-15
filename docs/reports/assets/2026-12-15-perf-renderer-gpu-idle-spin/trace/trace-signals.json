@@ -1,0 +1,53 @@
+{
+  "source": "derived from raw trace-events.json (47 MB, not committed; regenerate with run-renderer-gpu-idle-trace.mjs --keep-raw) by filtering PipelineReporter events that carry args.frame_reporter",
+  "traceDurationMs": 8002,
+  "pipelineReporter": {
+    "frames": 1362,
+    "has_compositor_animation_true": 1362,
+    "has_main_animation_true": 425,
+    "states": {
+      "STATE_PRESENTED_ALL": 1359,
+      "STATE_PRESENTED_PARTIAL": 3
+    },
+    "frameSequenceMin": 3185,
+    "frameSequenceMax": 4545
+  },
+  "drawFrame": {
+    "count": 1361,
+    "spanMs": 7997.15,
+    "perSecond": 170.19,
+    "buckets": [171, 170, 170, 170, 170, 170, 170, 170]
+  },
+  "beginFrame": {
+    "count": 1361,
+    "spanMs": 7999.55,
+    "perSecond": 170.13,
+    "buckets": [171, 169, 171, 170, 170, 169, 171, 170]
+  },
+  "animationAndFrameEvents": {
+    "AnimationHost::TickAnimations": 1500,
+    "AnimationHost::UpdateAnimationState": 1467,
+    "DrawFrame": 1361,
+    "BeginFrame": 1361,
+    "Commit": 172,
+    "Paint": 4,
+    "MainFrame.Draw": 4015,
+    "DrawLayers.FrameViewerTracing": 1361,
+    "LayerTreeHostImpl::CalculateRenderPasses": 1361,
+    "ImageAnimationController::UpdateState": 1361,
+    "CARendererLayerTree::CommitScheduledCALayers": 1361,
+    "CommitPresentedFrameToCA": 1361
+  },
+  "slowestMainThreadTimer": {
+    "name": "TimerFire",
+    "durMs": 173.91,
+    "args": {
+      "data": {
+        "frame": "94CF8FF6CD2BA12F5CF4E7D59DA12B9C",
+        "timerId": 114
+      }
+    }
+  },
+  "note": "Raw trace-events.json (47 MB) was inspected to produce trace-summary.json and this derived signal file; neither raw trace file is committed. Rerun the trace script with --keep-raw to recreate it.",
+  "pipelineReporterDedup": "trace-summary.json topByName counts 2724 raw PipelineReporter trace events (paired start/end records); this file counts the 1362 frame_reporter completion records, one per frame_sequence 3185..4545."
+}
