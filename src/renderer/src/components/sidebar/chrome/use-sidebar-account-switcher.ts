@@ -7,6 +7,8 @@ import {
   publishAntigravityAccountState,
   subscribeAntigravityAccountState
 } from '@/components/native-chat/session/options/controls/use-antigravity-provider-sources'
+import { trackAntigravityAccountSwitch } from '@/components/native-chat/session/options/controls/antigravity-account-switch-gate'
+import { syncActiveSessionProviderAccountSwitch } from '@/lib/provider-accounts/active-session-provider-account-sync'
 import {
   selectClaudeProviderAccount,
   selectCodexProviderAccount
@@ -118,10 +120,13 @@ export function useSidebarAccountSwitcher(open: boolean, setOpen: (open: boolean
       setAntigravityAccounts((current) =>
         current ? { ...current, selectedAccountId: accountId, activeAccountId: accountId } : current
       )
-      void callAntigravityAccounts({ kind: 'local' }, { runtime: 'host' }, 'Select', accountId)
-        .then((next) => {
+      void trackAntigravityAccountSwitch(
+        callAntigravityAccounts({ kind: 'local' }, { runtime: 'host' }, 'Select', accountId)
+      )
+        .then(async (next) => {
           setAntigravityAccounts(next)
           publishAntigravityAccountState(next, { invalidateModels: true })
+          await syncActiveSessionProviderAccountSwitch({ provider: 'antigravity', accountId })
           controller.handleRefresh()
         })
         .catch((cause: unknown) => {
@@ -162,6 +167,7 @@ export function useSidebarAccountSwitcher(open: boolean, setOpen: (open: boolean
       .then(async () => {
         if (runtimeTarget.kind === 'local') {
           await fetchSettings()
+          await syncActiveSessionProviderAccountSwitch({ provider, accountId })
         }
         controller.handleRefresh()
         toast.success(

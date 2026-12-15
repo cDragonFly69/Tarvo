@@ -2,6 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import { HOST_SYSTEM_DEFAULT_USAGE_IDS } from '../../../../../shared/agent-accounts/host-system-default-usage'
 import { subscriptionAccountId } from '../../../../../shared/cc-switch/cc-switch-subscriptions'
+import {
+  pendingProviderAccountQuotaMatch,
+  subscribeProviderAccountSync
+} from '@/lib/provider-accounts/provider-account-sync'
+import {
+  selectActiveAgentSessionId,
+  selectActiveAgentSessionTarget
+} from '@/lib/provider-accounts/active-session-provider-account-sync'
 
 export type SessionQuotaAccountMatch = {
   accountId?: string | null
@@ -12,47 +20,14 @@ export type ActiveSessionQuotaAccounts = Partial<
   Record<'antigravity' | 'codex' | 'claude', SessionQuotaAccountMatch>
 >
 
-function selectActiveAgentSessionId(): string | null {
-  const state = useAppStore.getState()
-  const worktreeId = state.activeWorktreeId
-  if (!worktreeId) {
-    return null
-  }
-  const groups = state.groupsByWorktree?.[worktreeId]
-  const activeGroupId = state.activeGroupIdByWorktree?.[worktreeId]
-  const focusedGroup =
-    (activeGroupId ? groups?.find((group) => group.id === activeGroupId) : undefined) ??
-    groups?.find((group) => Boolean(group.activeTabId))
-  const tabId = focusedGroup?.activeTabId ?? state.activeTabId
-  if (!tabId) {
-    return null
-  }
-  const tab = state.unifiedTabsByWorktree?.[worktreeId]?.find((item) => item.id === tabId)
-  return tab?.contentType === 'agent-session' && tab.entityId ? tab.entityId : null
-}
-
 /** Tracks the account bound to the currently focused agent-session tab in this window. */
 export function useActiveSessionQuotaAccounts(): {
   activeSessionId: string | null
   accounts: ActiveSessionQuotaAccounts
 } {
-  const activeSessionId = useAppStore((state) => {
-    const worktreeId = state.activeWorktreeId
-    if (!worktreeId) {
-      return null
-    }
-    const groups = state.groupsByWorktree?.[worktreeId]
-    const activeGroupId = state.activeGroupIdByWorktree?.[worktreeId]
-    const focusedGroup =
-      (activeGroupId ? groups?.find((group) => group.id === activeGroupId) : undefined) ??
-      groups?.find((group) => Boolean(group.activeTabId))
-    const tabId = focusedGroup?.activeTabId ?? state.activeTabId
-    if (!tabId) {
-      return null
-    }
-    const tab = state.unifiedTabsByWorktree?.[worktreeId]?.find((item) => item.id === tabId)
-    return tab?.contentType === 'agent-session' && tab.entityId ? tab.entityId : null
-  })
+  const activeSessionId = useAppStore(
+    (state) => selectActiveAgentSessionTarget(state)?.sessionId ?? null
+  )
 
   const [accounts, setAccounts] = useState<ActiveSessionQuotaAccounts>({})
 
@@ -88,6 +63,13 @@ export function useActiveSessionQuotaAccounts(): {
             next.codex = { email }
             next.claude = { email }
           }
+          const pending = pendingProviderAccountQuotaMatch(activeSessionId, selection)
+          if (pending) {
+            next[pending.provider] = {
+              ...next[pending.provider],
+              accountId: pending.accountId
+            }
+          }
           setAccounts(next)
         })
         .catch(() => {
@@ -99,9 +81,16 @@ export function useActiveSessionQuotaAccounts(): {
 
     sync()
     window.addEventListener('focus', sync)
+    const unsubscribeAccountSync = subscribeProviderAccountSync((event) => {
+      if (event.kind === 'session-route-changed' && event.sessionId !== activeSessionId) {
+        return
+      }
+      sync()
+    })
     return () => {
       disposed = true
       window.removeEventListener('focus', sync)
+      unsubscribeAccountSync()
     }
   }, [activeSessionId])
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CcSwitchApp, CcSwitchProvider } from '../../../shared/cc-switch/cc-switch-types'
+import { subscribeProviderAccountSync } from '@/lib/provider-accounts/provider-account-sync'
 
 const catalogs = new Map<CcSwitchApp, CcSwitchProvider[]>()
 
@@ -69,10 +70,16 @@ export function useCcSwitchProviders(app: CcSwitchApp | undefined) {
     refreshCurrent.current = read
     read()
     window.addEventListener('focus', read)
+    const unsubscribeAccountSync = subscribeProviderAccountSync((event) => {
+      if (event.kind === 'account-switched' && app && event.provider === app) {
+        read()
+      }
+    })
     return () => {
       disposed = true
       refreshCurrent.current = () => {}
       window.removeEventListener('focus', read)
+      unsubscribeAccountSync()
     }
   }, [app])
   return { providers, error, loading, refresh }
