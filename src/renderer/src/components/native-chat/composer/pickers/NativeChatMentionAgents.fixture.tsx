@@ -6,6 +6,8 @@ import { NativeChatRoomContext } from '../../native-chat-room-context'
 import { nativeChatMentionValue } from '../native-chat-composer-types'
 import { crewAgentMentions } from '../../../orchestration-crew/native-chat-crew-mentions'
 import { NativeChatMentionMenu } from './NativeChatAutocompleteMenus'
+import { workerMentionDetail } from '../../../bots/use-bot-worker-mentions'
+import { createEmptyRateLimitState } from '../../../../../../shared/agent-usage/rate-limits/rate-limit-state-factory'
 
 const { mentions: agents } = crewAgentMentions(
   {
@@ -63,6 +65,67 @@ const bots = [
 ]
 
 const room = { replies: null, mentions: bots, withFiles: true, unavailable: [], agents }
+
+const workers = [
+  { name: 'a21c59', providerLabel: 'Kernex', model: 'deepseek-v4-flash', effort: 'high' },
+  { name: 'b59fe2', providerLabel: 'xsj-1000', model: 'gpt-6.3-astra', effort: 'max' },
+  {
+    name: 'cb3341',
+    providerLabel: 'dev@example.com',
+    model: 'gpt-6.3-astra',
+    effort: 'high',
+    providerId: 'account:system'
+  }
+].map((row) => ({
+  name: row.name,
+  icon: null,
+  note: workerMentionDetail(
+    { ...row, dispatchId: `ctx_${row.name}`, sessionId: row.name, title: 'Review', agent: 'codex' },
+    [],
+    {
+      rateLimits: {
+        ...createEmptyRateLimitState(),
+        codex: {
+          provider: 'codex',
+          status: 'ok',
+          weekly: null,
+          updatedAt: 1,
+          error: null,
+          session: { usedPercent: 25, windowMinutes: 300, resetsAt: null, resetDescription: null }
+        }
+      }
+    }
+  )
+}))
+
+const workerRoom = { ...room, workers, agents: [] }
+export const workerRoutes = defineFixture({
+  width: 480,
+  render: () => (
+    <div
+      className="native-chat-appearance bg-chat-canvas p-4 pt-72"
+      style={nativeChatAppearanceStyle({})}
+    >
+      <NativeChatRoomContext.Provider value={workerRoom}>
+        <div className="relative">
+          <NativeChatMentionMenu
+            mention={{
+              files: [...bots, ...workers].map(nativeChatMentionValue),
+              loading: false,
+              failed: false
+            }}
+            activeIndex={1}
+            listboxId="workers"
+            onChoose={() => {}}
+          />
+          <div className="rounded-xl border border-chat-composer-border bg-chat-composer-surface p-3 text-sm">
+            @
+          </div>
+        </div>
+      </NativeChatRoomContext.Provider>
+    </div>
+  )
+})
 
 export const botsAboveAgents = defineFixture({
   width: 560,

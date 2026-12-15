@@ -1,4 +1,5 @@
 import { createContext, type ReactNode } from 'react'
+import type { BotRef } from '@/lib/bot-hosts'
 import type { NativeChatRoomMemberMatch } from '../../../../shared/native-chat/input/native-chat-room-mentions'
 import type { NativeChatComposerRoom } from './composer/native-chat-composer-types'
 import type { NativeChatBotChatPicker } from './native-chat-mention-chats'
@@ -13,6 +14,7 @@ export const NativeChatRoomContext = createContext<{
   unavailable: readonly string[]
   /** This chat's crew agents, listed above the bots; their values lead the `@` list. */
   agents?: NativeChatComposerRoom['mentions']
+  workers?: NativeChatComposerRoom['mentions']
   /** A bot's chats one level under its row; absent where none can be picked. */
   chats?: { picker: NativeChatBotChatPicker; drill: NativeChatMentionChatDrill }
   /** How each listed member matched the query, for bolding its hits. */
@@ -25,6 +27,7 @@ export const NativeChatRoomContext = createContext<{
 /** The owner's bots a chat's composers list under `@`; `token` is what picking one puts in the
  *  draft, `@name` when absent; `opened` runs when `@` opens, to read what each is for. */
 export type NativeChatBotChatRoom = NativeChatComposerRoom & {
+  workerOwner?: BotRef
   /** What picking the member with this `@` menu value puts in the draft. */
   token?: (value: string) => string | undefined
   opened?: () => void

@@ -35,6 +35,10 @@ export const WorkerStartParams = lazyZodSchema(() =>
       model: OptionalWorkerLaunchPreference,
       effort: OptionalWorkerLaunchPreference,
       retryOf: OptionalString,
+      reuseRoute: z
+        .string()
+        .regex(/^ctx_[\w-]{1,128}$/)
+        .optional(),
       timeoutMs: OptionalFiniteNumber,
       devMode: z.boolean().optional(),
       /** What the creator started this worker for (`bot-item:<uid>`), checked by its owner before the
@@ -52,6 +56,24 @@ export const WorkerStartParams = lazyZodSchema(() =>
       chatLineage: z.literal(true).optional()
     })
     .superRefine((params, ctx) => {
+      if (
+        params.reuseRoute &&
+        [
+          params.on,
+          params.agent,
+          params.terminal,
+          params.model,
+          params.effort,
+          params.retryOf
+        ].some((value) => value !== undefined)
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['reuseRoute'],
+          message:
+            '--reuse-route needs a new local chat without --agent, --terminal, --model, --effort or --retry-of.'
+        })
+      }
       if (!params.task && !params.spec) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

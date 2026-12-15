@@ -92,6 +92,7 @@ export function createLocalWorkerStartDispatch(
     repo: repoSelector ?? params.repo ?? null,
     baseBranch: params.baseBranch ?? null,
     terminal: params.terminal ?? null,
+    ...(params.reuseRoute ? { reuseRoute: params.reuseRoute } : {}),
     agent: agent ?? null,
     // Mail from a reuse start that never binds still names the agent already running there.
     launch: params.terminal

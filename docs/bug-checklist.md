@@ -45,6 +45,19 @@
 
 ## 二、模型选择器与账号同步（Model Picker & Account Sync）
 
+### BUG-039：子工作者模型选择器把 API 路由显示成默认 CLI 或无关订阅
+
+- **状态**：已修复（`aba69e028`）
+- **分类**：模型选择器 / 子工作者路由 / Bot 提及复用
+- **现象**：Bot 以 `claude --model sonnet --effort high` 派发工作者时，即使账号目录将 Sonnet 映射至 Kernex 的 DeepSeek Flash，底栏仍可能显示 Claude 和 sonnet。
+- **根因**：启动参数保存了模型别名。没有显式 CC Switch 绑定时，展示逻辑依赖全局当前提供商，遗漏会话实际启动目录中的配置及模型映射。
+- **修复方案**：保留显式绑定优先级。原生会话读取启动账号目录和 CLI 配置，只按唯一端点摘要识别 API 提供商，未匹配时使用安全的来源名称。暂停切换后重新解析当前会话。验证记录和截图见[交付报告](reports/2026-12-15-worker-display-and-mention-reuse.md)。
+- **回归测试**：`native-cli-route.test.ts` 验证映射、脱敏及无关账号隔离，`bot-worker-mention.test.ts` 和 `use-bot-worker-mentions.test.ts` 验证复用与额度归属。
+- **重构注意事项**：
+  - 菜单与派发都要按会话读取路由，不能把当前全局账号当作启动账号。
+  - 端点相同不证明凭据相同。
+  - 复用前要校验 Bot 归属、绑定来源和本机执行条件。
+
 ### BUG-002：Bot 调度进入会话时模型与供应商初始显示与实际不符，需点击模型选择才刷新
 
 - **状态**：已修复（`87874149d`）
@@ -149,7 +162,6 @@
   - 会话级显式订阅路由与全局默认账号是两个事实源：同步时只允许修改确实使用该供应商账号路由的会话，必须保留模型/思考等级，严禁把 API-key 或其他供应商会话强行切走。
   - 运行中/草稿会话不得绕过 `canChange` 约束热切换底层进程来源，只能排队等待空闲或发布后应用；同步事件回调中禁止再次触发账号切换，防止双向死循环。
   - `ccSwitch.select` 清空路由时必须同时考虑 `nativeModel` 与 `nativeEffort` 的恢复；本地 CC Switch 路由 API 只服务本机 local 会话，远端 host / 多端会话需走对应 host RPC，不得向本地接口传入远端 sessionId。
-
 ---
 
 ## 三、Bot 调度与通知延迟（Bots & Notification Latency）

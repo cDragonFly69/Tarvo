@@ -10,6 +10,7 @@ import type { AgentLaunchSurfaceFactory } from '../../../../../../../agent-launc
 import type { TavroRuntimeService } from '../../../../../../tavro-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import { WORKER_START_VOCABULARY } from '../../../structured-workers/orchestration-worker-start-mode'
+import { assertWorkerRouteMode } from '../launch/worker-start-validation'
 import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
 import { tearDownFailedWorkerStart } from '../readiness/failed-worker-start-teardown'
 import type { WorkerStartInput } from '../worker-start-input'
@@ -258,6 +259,7 @@ function workerSurfaceFactory(
     createStructuredSession: async ({ worktreeId }) => {
       recordSurfaceStage(worktreeId)
       const session = await createStructuredWorkerSessionForWorktree({
+        resolvedRoute: args.params.resolvedRoute,
         runtime: args.runtime,
         worktreeId,
         agent,
@@ -273,6 +275,7 @@ function workerSurfaceFactory(
       }
     },
     createTerminalAgent: async ({ worktreeId }) => {
+      assertWorkerRouteMode(args.params, 'terminal')
       recordSurfaceStage(worktreeId)
       const terminal = await createExistingWorktreeWorkerTerminal({
         runtime: args.runtime,

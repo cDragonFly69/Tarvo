@@ -241,6 +241,7 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
   // A bot's chats are read once its row has been highlighted or hovered a moment.
   const memberOf = (value: string) =>
     room?.mentions.find((mention) => nativeChatMentionValue(mention) === value) ??
+    room?.workers?.find((mention) => nativeChatMentionValue(mention) === value) ??
     room?.agents?.find((mention) => nativeChatMentionValue(mention) === value)
   const matchOf = (value: string) => room?.matches?.find((match) => match.value === value)
   const [hovered, setHovered] = useState<string | null>(null)
@@ -293,10 +294,11 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
             ? null
             : nativeChatMentionEmptyText(room !== null, room?.query)
   // The room's bots lead, then this chat's crew agents, then files, each under its heading.
-  const { bots, agentCount, listed } = groupNativeChatMentionValues(
+  const { bots, workerCount, agentCount, listed } = groupNativeChatMentionValues(
     files,
     room?.mentions,
-    room?.agents
+    room?.agents,
+    room?.workers
   )
   const recent = Math.min(room?.recentCount ?? 0, bots)
   const fileCount = files.length - listed
@@ -304,7 +306,7 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
   const botsHeaded = grouped || agentCount > 0 || recent > 0
   // Paused bots are listed in the Bots group too, so they keep its heading when no other bot matches.
   const pausedListed = grouped && (room?.unavailable.length ?? 0) > 0
-  const headed = grouped || agentCount > 0
+  const headed = grouped || agentCount > 0 || workerCount > 0
   const option = (path: string, index: number) => {
     const member = room ? memberOf(path) : undefined
     const selected = index === selectedIndex
@@ -318,7 +320,13 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
         onChoose={() => onChoose(path)}
         onHover={room && onHover ? () => onHover(index) : undefined}
         onPointerEnter={member?.id ? () => setHovered(member.id ?? null) : undefined}
-        title={room ? nativeChatMentionTitle(path, room.mentions) : undefined}
+        title={
+          member?.detail && member.note
+            ? [member.detail, member.note].join(' · ')
+            : room
+              ? nativeChatMentionTitle(path, room.mentions, room.workers, room.agents)
+              : undefined
+        }
         // Room for the Chats action; important, as the row's own px-2 comes later in the CSS.
         className={cn(member && 'items-center', opens && '!pr-20')}
       >
@@ -368,9 +376,13 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
         {files.slice(recent, bots).map((path, index) => option(path, index + recent))}
       </div>
       {grouped ? <NativeChatUnavailableMentions room={room} /> : null}
+      {workerCount > 0 ? <PickerGroupHeading kind="workers" /> : null}
+      {files.slice(bots, bots + workerCount).map((path, index) => option(path, index + bots))}
       {agentCount > 0 ? <PickerGroupHeading kind="agents" /> : null}
       <div className="flex flex-col gap-0.5">
-        {files.slice(bots, listed).map((path, index) => option(path, index + bots))}
+        {files
+          .slice(bots + workerCount, listed)
+          .map((path, index) => option(path, index + bots + workerCount))}
       </div>
       {headed && files.length > listed ? <PickerGroupHeading kind="files" /> : null}
       <div className="flex flex-col gap-0.5">
@@ -385,7 +397,7 @@ export const NativeChatMentionMenu = memo(function NativeChatMentionMenu({
       <div aria-live="polite" className="sr-only">
         {nativeChatMentionAnnouncement(
           room?.withFiles,
-          bots,
+          bots + workerCount,
           fileCount,
           statusText,
           mention.loading || mention.failed

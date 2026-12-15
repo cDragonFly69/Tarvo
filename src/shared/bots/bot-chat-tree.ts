@@ -1,5 +1,6 @@
 // A bot's chats with the workers each one started nested under it: the Activity panel's and sidebar's one list.
 import { isBotGroupMemberSession } from './bot-group'
+import type { BotWorkerMention } from './bot-worker-mention'
 
 /** What a chat row's icon shows: Home Chat, an outside thread's mark, an automation or a side chat. */
 export type BotChatOrigin = 'home' | 'slack' | 'linear' | 'github' | 'automation' | 'side'
@@ -74,6 +75,7 @@ export type BotChatTreeChat = {
 
 /** `bots.chatTree`'s full read. */
 export type BotChatTreeRead = {
+  workerMentions?: BotWorkerMention[]
   chats: BotChatTreeChat[]
   /** Every workspace under the bot, by the chat it sits under (Home Chat when none has it). */
   workspaceChats: Record<string, string>

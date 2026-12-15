@@ -14,7 +14,10 @@ type Creators = { tavroSessionIds: string[]; paneKeys: string[] }
 /** Every Dispatch the bot's chats started, and the ones their workers started in turn, each with its
  *  chat; kept so a changed or new Dispatch updates it in place instead of a walk of the whole history. */
 export class BotDispatchPlacement {
-  private readonly found = new Map<string, { dispatch: BotChatTreeDispatch; depth: number }>()
+  private readonly found = new Map<
+    string,
+    { dispatch: BotChatTreeDispatch; depth: number; sessionId: string | null }
+  >()
   // A worker's own session or pane, by the chat its first ancestor credits, and its depth.
   private readonly workerSessions = new Map<string, { chatId: string | null; depth: number }>()
   private readonly workerPanes = new Map<string, { chatId: string | null; depth: number }>()
@@ -58,7 +61,11 @@ export class BotDispatchPlacement {
   }
 
   private place(link: DispatchCreatorLink, depth: number, chatId: string | null, next: Creators) {
-    this.found.set(link.id, { dispatch: dispatchOf(link, chatId), depth })
+    this.found.set(link.id, {
+      dispatch: dispatchOf(link, chatId),
+      depth,
+      sessionId: link.assigneeTavroSessionId
+    })
     if (link.assigneeTavroSessionId && !this.workerSessions.has(link.assigneeTavroSessionId)) {
       this.workerSessions.set(link.assigneeTavroSessionId, { chatId, depth: depth + 1 })
       next.tavroSessionIds.push(link.assigneeTavroSessionId)
@@ -97,6 +104,14 @@ export class BotDispatchPlacement {
 
   has(dispatchId: string): boolean {
     return this.found.has(dispatchId)
+  }
+
+  directWorkers(ids?: ReadonlySet<string>) {
+    return [...this.found.values()]
+      .flatMap(({ depth, sessionId, dispatch }) =>
+        depth === 0 && sessionId && (!ids || ids.has(dispatch.id)) ? [{ sessionId, dispatch }] : []
+      )
+      .sort((a, b) => b.dispatch.at - a.dispatch.at)
   }
 
   /** A Dispatch re-read after a change: a known one takes its new state (and its new worker's

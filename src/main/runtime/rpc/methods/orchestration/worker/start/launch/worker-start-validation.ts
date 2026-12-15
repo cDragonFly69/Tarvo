@@ -16,6 +16,15 @@ import type { WorkerStartInput } from '../worker-start-input'
 
 type WorkerStartLaunch = ReturnType<typeof resolveWorkerLaunchPreferences>
 
+export function assertWorkerRouteMode(params: WorkerStartInput, mode: 'structured' | 'terminal') {
+  if (params.reuseRoute && mode !== 'structured') {
+    throw new OrchestrationError(
+      'invalid_argument',
+      'Reusing a worker route requires a structured chat.'
+    )
+  }
+}
+
 const TERMINAL_WITH_AGENT_REFUSAL =
   '--terminal continues the agent already running there, in its current conversation. To start fresh, use --worktree or --agent without --terminal.'
 

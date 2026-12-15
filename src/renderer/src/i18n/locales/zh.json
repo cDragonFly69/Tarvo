@@ -21322,6 +21322,8 @@
         "skillPillLabel": "技能：{{name}}",
         "filePillLabel": "文件：{{name}}",
         "agentPillLabel": "智能体：{{name}}",
+        "workerMentionPill": "工作者 {{name}}",
+        "workerMentionPillLabel": "提及的工作者：{{name}}",
         "backToBots": "返回 bots 列表",
         "botChats": "聊天",
         "botChatsCount": "{{name}} 的聊天，共 {{chatCount}} 个",

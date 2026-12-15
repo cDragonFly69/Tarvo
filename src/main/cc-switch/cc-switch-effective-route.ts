@@ -4,16 +4,25 @@ import {
   isCcSwitchApp,
   type CcSwitchApp,
   type CcSwitchProvider,
-  type CcSwitchSelection
+  type CcSwitchSelection,
+  type SessionEffectiveRouteResolution
 } from '../../shared/cc-switch/cc-switch-types'
 import {
   projectSubscriptionProvidersViaRust,
   resolveSessionEffectiveRouteViaRust
 } from '../rate-limits/rust-account-projection-client'
-import type { CcSwitchAccountReaders } from './cc-switch-native-account'
+import {
+  accountSource,
+  type CcSwitchAccountReaders,
+  type RouteSettings
+} from './cc-switch-native-account'
 import { listCcSwitchProvidersOffMain } from './cc-switch-route-worker-client'
+import { readNativeCliRoute } from './native-cli-route'
+import { agentSessionAccountHomePath } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { isNativeLocalLocation } from '../../shared/execution-host/execution-host'
 
 export type CcSwitchEffectiveRouteDeps = {
+  settings?: RouteSettings
   accountService: { listAccounts: CcSwitchAccountReaders['readCodexAccounts'] }
   claudeAccounts: { listAccounts: () => ClaudeRateLimitAccountsState }
 }
@@ -68,22 +77,52 @@ export async function attachSessionEffectiveRoute(
   selection: CcSwitchSelection,
   deps: CcSwitchEffectiveRouteDeps
 ): Promise<CcSwitchSelection> {
-  const providers = isCcSwitchApp(record.provider)
-    ? await listCcSwitchAppProviders(record.provider, deps).catch(() => [])
-    : []
+  if (!isNativeLocalLocation(record.location) || !isCcSwitchApp(record.provider)) {
+    return selection
+  }
+  const providers = await listCcSwitchAppProviders(record.provider, deps)
   const optionModel = typeof record.options?.model === 'string' ? record.options.model : null
   const optionEffort = typeof record.options?.effort === 'string' ? record.options.effort : null
+  let native: SessionEffectiveRouteResolution | undefined
+  if (!selection.route) {
+    try {
+      native = await readNativeCliRoute(
+        record,
+        providers,
+        deps.settings?.agentDefaultEnv?.[record.provider]
+      )
+    } catch {
+      native = undefined
+    }
+  }
+  if (native) {
+    return {
+      ...selection,
+      nativeAccount: { kind: 'api-key', source: selection.nativeAccount?.source ?? 'running' },
+      effectiveRoute: native,
+      ...(native.effort ? { defaultEffort: native.effort } : {})
+    }
+  }
+  const home = agentSessionAccountHomePath(
+    record.launchedAccount?.accountHome ?? record.accountHome
+  )
+  const account =
+    !selection.route && record.provider !== 'antigravity' && deps.settings
+      ? accountSource(record.provider, home, deps.settings)
+      : undefined
   const effectiveRoute = await resolveSessionEffectiveRouteViaRust({
     agent: record.provider,
     route: selection.route,
     sessionOptions: { model: optionModel, effort: optionEffort },
-    providers: providers.map((entry) => ({
-      id: entry.id,
-      name: entry.name,
-      current: entry.current,
-      authentication: entry.authentication ?? null,
-      subscription: entry.subscription ?? null
-    })),
+    providers: providers
+      .filter((entry) => selection.route || entry.id === account?.providerId)
+      .map((entry) => ({
+        id: entry.id,
+        name: entry.name,
+        current: entry.id === account?.providerId,
+        authentication: entry.authentication ?? null,
+        subscription: entry.subscription ?? null
+      })),
     nativeAccount: selection.nativeAccount
       ? {
           kind: selection.nativeAccount.kind,

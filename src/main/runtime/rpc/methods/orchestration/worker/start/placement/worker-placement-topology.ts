@@ -1,6 +1,7 @@
 import type { RuntimeTerminalCreate } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import { narrowStructuredLaunchSeedOptions } from '../../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
+import type { WorkerStartInput } from '../worker-start-input'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { TavroRuntimeService } from '../../../../../../tavro-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
@@ -96,7 +97,8 @@ export async function createStructuredWorkerSessionForWorktree(args: {
   worktreeId: string
   agent: TuiAgent
   dispatchId: string
-  /** `--model`/`--effort`, laid over the saved selection; a leveled Antigravity `--model` replaces it. */
+  resolvedRoute?: WorkerStartInput['resolvedRoute']
+  /** `--model`/`--effort`, laid over the saved selection unless replacing the route. */
   launchPreferences?: AgentLaunchPreferences
   effects: WorkerEffect[]
 }): Promise<Awaited<ReturnType<typeof createStructuredWorkerSession>>> {
@@ -106,6 +108,7 @@ export async function createStructuredWorkerSessionForWorktree(args: {
     worktreeId: args.worktreeId,
     agent: args.agent,
     dispatchId: args.dispatchId,
+    resolvedRoute: args.resolvedRoute,
     ...(options ? { options } : {})
   })
   args.effects.push({

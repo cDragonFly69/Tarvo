@@ -145,9 +145,11 @@ export function NativeChatUnavailableMentions({
 /** A row's hover title: its full name, and what it is for, which the row itself leaves out. */
 export function nativeChatMentionTitle(
   value: string,
-  mentions: readonly NativeChatRoomMention[] | undefined
+  ...lists: (readonly NativeChatRoomMention[] | undefined)[]
 ): string {
-  const member = mentions?.find((mention) => nativeChatMentionValue(mention) === value)
+  const member = lists
+    .flatMap((list) => list ?? [])
+    .find((mention) => nativeChatMentionValue(mention) === value)
   return member?.detail ? `${member.name} — ${member.detail}` : (member?.name ?? value)
 }
 
@@ -198,16 +200,19 @@ export function nativeChatMentionAnnouncement(
 export function groupNativeChatMentionValues(
   files: readonly string[],
   mentions: readonly NativeChatRoomMention[] | undefined,
-  agents: readonly NativeChatRoomMention[] | undefined
+  agents: readonly NativeChatRoomMention[] | undefined,
+  workers?: readonly NativeChatRoomMention[]
 ) {
   const botValues = new Set(mentions?.map(nativeChatMentionValue))
   const agentValues = new Set(agents?.map(nativeChatMentionValue))
+  const workerValues = new Set(workers?.map(nativeChatMentionValue))
   const leading = (from: number, matches: (value: string) => boolean) => {
     const end = files.findIndex((value, index) => index >= from && !matches(value))
     return (end === -1 ? files.length : end) - from
   }
   const bots = leading(0, (value) => botValues.has(value))
-  const agentCount = leading(bots, (value) => agentValues.has(value))
-  const listed = bots + agentCount
-  return { bots, agentCount, listed }
+  const workerCount = leading(bots, (value) => workerValues.has(value))
+  const agentCount = leading(bots + workerCount, (value) => agentValues.has(value))
+  const listed = bots + workerCount + agentCount
+  return { bots, workerCount, agentCount, listed }
 }

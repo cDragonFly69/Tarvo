@@ -11,12 +11,18 @@ import {
   botMentionToken,
   splitBotMentions
 } from '../../../../../../shared/bots/bot-mention-context'
+import {
+  splitWorkerMentions,
+  workerMentionTokenFrom
+} from '../../../../../../shared/bots/bot-worker-mention'
 
 export const IMAGE_REFERENCE_NODE = 'nativeChatImageReference'
 export const FILE_REFERENCE_NODE = 'nativeChatFileReference'
 /** A bot, or one of its chats, picked under `@`: a pill that reads as its `[Bot: <name>](bot:<id>)`
  *  or `(bot-chat:<id>/<chatId>)` token. */
 export const BOT_MENTION_NODE = 'nativeChatBotMention'
+/** A worker picked under `@`: a pill that reads as its `[Worker: <name>](worker:<dispatch id>)` token. */
+export const WORKER_MENTION_NODE = 'nativeChatWorkerMention'
 
 export function promptLeafString(
   type: string | undefined,
@@ -38,31 +44,48 @@ export function promptLeafString(
     const server = typeof attrs?.server === 'string' && attrs.server ? attrs.server : undefined
     return botMentionToken({ id: String(attrs?.id), name: String(attrs?.name) }, chatId, server)
   }
+  if (type === WORKER_MENTION_NODE) {
+    return workerMentionTokenFrom({ name: String(attrs?.name), id: String(attrs?.id) })
+  }
   return type === 'hardBreak' ? '\n' : (text ?? String(attrs?.token ?? ''))
+}
+
+// A worker token in typed-over, pasted or restored text is a pill too.
+function workerMentionContent(text: string): JSONContent[] {
+  return splitWorkerMentions(text).map((part) =>
+    typeof part === 'string'
+      ? { type: 'text', text: part }
+      : { type: WORKER_MENTION_NODE, attrs: { name: part.name, id: part.id } }
+  )
 }
 
 // A bot token in typed-over, pasted or restored text is the same mention picking puts there.
 function botMentionContent(text: string): JSONContent[] {
-  return splitBotMentions(text).map((part) =>
+  return splitBotMentions(text).flatMap((part) =>
     typeof part === 'string'
-      ? { type: 'text', text: part }
+      ? workerMentionContent(part)
       : part.client
         ? // The editor has no pill for a paired computer's bot yet, so its token stays as typed.
-          { type: 'text', text: botClientMentionToken(part, part.client) }
-        : {
-            type: BOT_MENTION_NODE,
-            attrs: {
-              id: part.id,
-              name: part.name,
-              chatId: part.chatId ?? '',
-              server: part.server ?? ''
+          [{ type: 'text', text: botClientMentionToken(part, part.client) }]
+        : [
+            {
+              type: BOT_MENTION_NODE,
+              attrs: {
+                id: part.id,
+                name: part.name,
+                chatId: part.chatId ?? '',
+                server: part.server ?? ''
+              }
             }
-          }
+          ]
   )
 }
 
+const isMentionNode = (type: string | undefined): boolean =>
+  type === BOT_MENTION_NODE || type === WORKER_MENTION_NODE
+
 /** Upgrade only paragraph text in an adopted draft; existing atoms and unknown blocks stay intact. */
-export function restorePromptBotMentions(document: JSONContent): JSONContent {
+export function restorePromptMentions(document: JSONContent): JSONContent {
   if (document.type !== 'doc' || !Array.isArray(document.content)) {
     return document
   }
@@ -77,7 +100,7 @@ export function restorePromptBotMentions(document: JSONContent): JSONContent {
         return [node]
       }
       const parts = botMentionContent(node.text)
-      if (!parts.some((part) => part.type === BOT_MENTION_NODE)) {
+      if (!parts.some((part) => isMentionNode(part.type))) {
         return [node]
       }
       upgraded = true
@@ -91,12 +114,10 @@ export function restorePromptBotMentions(document: JSONContent): JSONContent {
   return changed ? { ...document, content } : document
 }
 
-/** All text-to-document paths must reconstruct image chips, bot mentions and pending-paste pills. */
-/** The editor's opening content: an adopted draft's document with bot pills restored, else its text. */
+/** All text-to-document paths must reconstruct image chips, bot/worker mentions and pending-paste pills. */
+/** The editor's opening content: an adopted draft's document with mention pills restored, else its text. */
 export function openingPromptContent(document: JSONContent | undefined, text: string): JSONContent {
-  return document
-    ? restorePromptBotMentions(promptParagraphLines(document))
-    : promptTextContent(text)
+  return document ? restorePromptMentions(promptParagraphLines(document)) : promptTextContent(text)
 }
 
 export function promptTextContent(text: string): JSONContent {

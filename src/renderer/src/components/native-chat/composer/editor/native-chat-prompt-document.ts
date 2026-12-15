@@ -3,6 +3,7 @@ import { NativeChatFileReferencePill } from './NativeChatFileReferencePill'
 import { NativeChatSkillPill, skillLabel } from './NativeChatSkillPill'
 import { NativeChatImageReferencePill } from './NativeChatImageReferencePill'
 import { NativeChatBotMentionPill } from './NativeChatBotMentionPill'
+import { NativeChatWorkerMentionPill } from './NativeChatWorkerMentionPill'
 import { NativeChatPromptPillKeys } from './native-chat-prompt-pill-keys'
 import { formatNativeChatFileReference } from '../../../../../../shared/native-chat/input/composer/agent-image-paste'
 import { imageReferenceToken } from '../../../../../../shared/native-chat/attachments/native-chat-image-reference'
@@ -11,7 +12,8 @@ import {
   FILE_REFERENCE_NODE,
   IMAGE_REFERENCE_NODE,
   promptLeafString,
-  promptTextContent
+  promptTextContent,
+  WORKER_MENTION_NODE
 } from './native-chat-prompt-document-text'
 import { ReactNodeViewRenderer, Node, type Editor, type JSONContent } from '@tiptap/react'
 import { closeHistory } from '@tiptap/pm/history'
@@ -94,12 +96,33 @@ export const NativeChatBotMention = Node.create({
   ]
 })
 
+/** A worker picked under `@`: the pill shows its short id; the text stays its `[Worker: ...](worker:...)` token. */
+export const NativeChatWorkerMention = Node.create({
+  name: WORKER_MENTION_NODE,
+  group: 'inline',
+  inline: true,
+  atom: true,
+  selectable: true,
+  addNodeView: () => ReactNodeViewRenderer(NativeChatWorkerMentionPill),
+  addAttributes: () => ({
+    name: { default: '' },
+    id: { default: '' }
+  }),
+  renderText: ({ node }) => promptLeafString(WORKER_MENTION_NODE, node.attrs),
+  renderHTML: ({ node }) => [
+    'span',
+    { 'data-native-chat-worker-mention': node.attrs.id },
+    promptLeafString(WORKER_MENTION_NODE, node.attrs)
+  ]
+})
+
 /** The composer's pill nodes, with the keys that delete and step over them in one press. */
 export const nativeChatPromptPills = [
   NativeChatSkill,
   NativeChatFileReference,
   NativeChatImageReference,
   NativeChatBotMention,
+  NativeChatWorkerMention,
   NativeChatPromptPillKeys
 ]
 

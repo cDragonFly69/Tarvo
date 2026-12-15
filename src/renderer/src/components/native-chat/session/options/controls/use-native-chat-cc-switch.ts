@@ -199,7 +199,6 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
           ...(changingProvider ? { nativeAccount: undefined, effectiveRoute: undefined } : {})
         }
     )
-    let succeeded = false
     return Promise.resolve()
       .then(() =>
         api.select({
@@ -214,7 +213,6 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
         if (current.current !== sessionId) {
           throw new Error('会话已经切换，请在原会话检查选择。')
         }
-        succeeded = true
         clearPendingProviderAccountSwitch(sessionId)
         setSelection(next)
         publishCcSwitchSelection(sessionId, next)
@@ -232,9 +230,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
       .finally(() => {
         writing.current = false
         setBusy(false)
-        if (!succeeded || route === null || changingProvider) {
-          refreshCurrent.current()
-        }
+        refreshCurrent.current()
       })
   }
 

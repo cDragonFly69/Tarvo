@@ -122,6 +122,7 @@ function providerProjection(app: CcSwitchApp, row: SqliteRow): CcSwitchProvider 
     }
     safe.authentication = 'api'
     safe.catalogRevision = configurationIdentity(app, safe.id, row.settings_config, 'catalog')
+    safe.endpointFingerprint = hash(configured.baseURL.replace(/\/+$/, ''))
     if (app === 'codex' && configured.protocol !== 'responses') {
       safe.builtinWebSearchUnavailable = true
     }

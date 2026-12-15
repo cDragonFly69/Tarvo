@@ -178,10 +178,9 @@ export function registerCcSwitchHandlers(
       cachedOnly: 'cachedOnly' in input && input.cachedOnly === true
     })
   })
-  const routeDeps = { accountService, claudeAccounts }
-
   ipcMain.handle('ccSwitch:selection', async (event, sessionId: unknown) => {
     assertMainFrame(event)
+    const routeDeps = { accountService, claudeAccounts, settings: settings.getSettings() }
     const { host, store, record } = localStore(sessionId)
     if (store.readOnly) {
       return attachSessionEffectiveRoute(

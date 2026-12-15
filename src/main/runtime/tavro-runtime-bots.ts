@@ -33,6 +33,8 @@ import { profileAccountUserId } from '../tavro-profiles/profile-account-user-id'
 import { getProfileUserDataPath } from '../tavro-profiles/profile-storage-paths'
 import { TavroRuntimeWithLinearCommands } from './integrations/linear/linear-commands'
 import { botStructuredSessionWiring, type WiredBot } from '../bots/bot-structured-session-wiring'
+import { readBotWorkerRoutes } from '../bots/bot-worker-routes'
+import { botOfSession } from '../bots/bot-session-tabs'
 import { botChatJournal } from '../bots/bot-chat-reads'
 import type { RuntimeStore } from './construction/runtime-store-contract'
 import { watchBotSettingsChangeSources } from '../bots/bot-settings-change-sources'
@@ -269,6 +271,12 @@ export abstract class TavroRuntimeWithBots extends TavroRuntimeWithLinearCommand
         unansweredQuestionNote: (sessionId, botId) =>
           this.botSessions.unansweredQuestionNote(sessionId, botId),
         botChats: (bot, sessionId) => this.botSessions.chatsOf(bot, sessionId),
+        workerRoutes: async (sessionId, ids) => {
+          const bot = botOfSession(this.bots, sessionId)
+          return bot
+            ? readBotWorkerRoutes(this.botChatTreeIndex, bot, store().getSettings(), ids)
+            : []
+        },
         pairedBotRosters: this.pairedBotRosters.read,
         clientName: (installationId) => listeningClients(this, installationId)[0]?.name ?? null,
         scrubToolSecrets: (bot) => this.scrubBotToolSecrets(bot)

@@ -15,6 +15,7 @@ import {
 } from './start/admission/worker-start-authority'
 import { parseTaskDeps } from './start/admission/task-deps-argument'
 import { WorkerStartParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
+import { checkedWorkerRoute } from '../../bots-worker-route'
 import {
   isWorkerStartTimeoutWithinTimerLimit,
   resolveWorkerStartReadinessTimeoutMs
@@ -84,8 +85,9 @@ export async function startWorker(
     startParams.origin !== undefined
       ? await checkedWorkerOrigin(startParams.origin, ctx, startFollowUp?.of)
       : undefined
+  const input = checked ? { ...startParams, origin: checked.origin } : startParams
   const prepared = await prepareWorkerStart(
-    checked ? { ...startParams, origin: checked.origin } : startParams,
+    input.reuseRoute ? { ...input, ...(await checkedWorkerRoute(input.reuseRoute, ctx)) } : input,
     ctx,
     startFollowUp
   )

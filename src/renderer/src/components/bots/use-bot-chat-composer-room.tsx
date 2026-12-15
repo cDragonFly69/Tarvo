@@ -78,11 +78,13 @@ export function useBotChatComposerRoom(
   // What each is for is read once for every chat, and only when someone opens `@`.
   const purposes = useKnownBotPurposes()
   return useMemo(() => {
-    if (listed.length === 0) {
+    const workerOwner = self && sessionId && self.hostId === hostId ? self : undefined
+    if (listed.length === 0 && !workerOwner) {
       return undefined
     }
     return {
       withFiles: true,
+      workerOwner,
       opened: refreshBotPurposes,
       mentions: listed.map((bot) => {
         const own = self !== null && isSameBot(bot, self)
