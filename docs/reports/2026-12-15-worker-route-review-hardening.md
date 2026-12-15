@@ -51,3 +51,7 @@ npx oxfmt --check <14 changed source files> docs/bug-checklist.md
 ## 边界说明
 
 本次未启动 Electron 或生成界面截图，P2-3 的 pill 通过文档节点与序列化往返单测验证。未运行完整仓库门禁，未执行真实模型调用、打包或安装包验收。
+
+## 复审补充
+
+复审后补充两项收尾改动。`NativeChatWorkerMentionPill` 的两条文案键已写入 `en.json` 与 `zh.json`，中文分别显示为「工作者 {{name}}」与「提及的工作者：{{name}}」。`native-cli-route.ts` 先对模型映射值执行 `isCcSwitchModelId` 校验，非法值不再作为已配置路由触发 `native_api`，并补充了一条无效映射回归单测；对应 2 个测试文件共 10 项通过，oxfmt 与 oxlint 通过。

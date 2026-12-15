@@ -80,6 +80,16 @@ describe('native worker CLI metadata', () => {
       )
     ).toBeUndefined()
   })
+  it('does not treat an invalid non-empty model mapping as a configured API route', () => {
+    expect(
+      claudeNativeRoute(
+        { model: 'sonnet' },
+        { env: { ANTHROPIC_DEFAULT_SONNET_MODEL: 'bad://x' } },
+        providers,
+        {}
+      )
+    ).toBeUndefined()
+  })
   it('ignores a blank Codex endpoint and falls back to the configured base URL', async () => {
     const path = await mkdtemp(join(tmpdir(), 'worker-codex-blank-'))
     try {

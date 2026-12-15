@@ -53,10 +53,11 @@ export function claudeNativeRoute(
   const base = nonEmpty(env.ANTHROPIC_BASE_URL)
   const alias = nonEmpty(options?.model) ?? nonEmpty(config.model) ?? nonEmpty(env.ANTHROPIC_MODEL)
   const family = typeof alias === 'string' && /^(sonnet|opus|haiku)(?:\[1m\])?$/i.exec(alias)?.[1]
-  const mapped = family
+  const candidate = family
     ? nonEmpty(env[`ANTHROPIC_DEFAULT_${family.toUpperCase()}_MODEL`])
     : undefined
-  const modelId = isCcSwitchModelId(mapped) ? mapped : alias
+  const mapped = isCcSwitchModelId(candidate) ? candidate : undefined
+  const modelId = mapped ?? alias
   const effort = options?.effort ?? env.CLAUDE_CODE_EFFORT_LEVEL ?? config.effortLevel
   const apiKey = nonEmpty(env.ANTHROPIC_API_KEY)
   const authToken = nonEmpty(env.ANTHROPIC_AUTH_TOKEN)
