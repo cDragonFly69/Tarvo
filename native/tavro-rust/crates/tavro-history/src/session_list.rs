@@ -857,6 +857,13 @@ fn validate_observation_record(value: &Value) -> Option<ValidatedObservationReco
     if lease_session_id != session_id {
         return None;
     }
+    if !crate::session_record_validation::validate_optional_record_fields(
+        value,
+        provider,
+        lease.runtime_fence,
+    ) {
+        return None;
+    }
     let created_at = object
         .get("createdAt")
         .filter(|v| is_safe_int(Some(v)))?
@@ -1172,37 +1179,32 @@ fn is_surface_tab_id(value: &str) -> bool {
 
 fn load_tab_context(conn: &Connection) -> Result<TabContext, HistoryError> {
     let recorded = meta_value(conn, "session_tabs_recorded")?.is_some();
-    if !recorded || !table_exists(conn, "agent_session_tabs")? {
-        return Ok(TabContext {
-            recorded,
-            tab_by_session: std::collections::BTreeMap::new(),
-            background: std::collections::BTreeSet::new(),
-        });
-    }
     let mut tab_by_session = std::collections::BTreeMap::new();
-    let mut seen_tabs = std::collections::BTreeSet::new();
-    let mut index: i64 = 0;
-    let mut stmt = conn.prepare(
-        "SELECT CASE WHEN typeof(tab_id)='text' THEN tab_id ELSE NULL END,
-                CASE WHEN typeof(session_id)='text' THEN session_id ELSE NULL END
-         FROM agent_session_tabs ORDER BY position ASC, rowid ASC LIMIT ?1",
-    )?;
-    let mut rows = stmt.query(params![SESSION_LIST_MAX_TAB_ROWS as i64])?;
-    while let Some(row) = rows.next()? {
-        let tab_id: Option<String> = row.get(0)?;
-        let session_id: Option<String> = row.get(1)?;
-        let (Some(tab_id), Some(session_id)) = (tab_id, session_id) else {
-            continue;
-        };
-        if !is_surface_tab_id(&tab_id) || !is_agent_session_id(&session_id) {
-            continue;
+    if recorded && table_exists(conn, "agent_session_tabs")? {
+        let mut seen_tabs = std::collections::BTreeSet::new();
+        let mut index: i64 = 0;
+        let mut stmt = conn.prepare(
+            "SELECT CASE WHEN typeof(tab_id)='text' THEN tab_id ELSE NULL END,
+                    CASE WHEN typeof(session_id)='text' THEN session_id ELSE NULL END
+             FROM agent_session_tabs ORDER BY position ASC, rowid ASC LIMIT ?1",
+        )?;
+        let mut rows = stmt.query(params![SESSION_LIST_MAX_TAB_ROWS as i64])?;
+        while let Some(row) = rows.next()? {
+            let tab_id: Option<String> = row.get(0)?;
+            let session_id: Option<String> = row.get(1)?;
+            let (Some(tab_id), Some(session_id)) = (tab_id, session_id) else {
+                continue;
+            };
+            if !is_surface_tab_id(&tab_id) || !is_agent_session_id(&session_id) {
+                continue;
+            }
+            if seen_tabs.contains(&tab_id) || tab_by_session.contains_key(&session_id) {
+                continue;
+            }
+            seen_tabs.insert(tab_id.clone());
+            tab_by_session.insert(session_id, (tab_id, index));
+            index += 1;
         }
-        if seen_tabs.contains(&tab_id) || tab_by_session.contains_key(&session_id) {
-            continue;
-        }
-        seen_tabs.insert(tab_id.clone());
-        tab_by_session.insert(session_id, (tab_id, index));
-        index += 1;
     }
     let mut background = std::collections::BTreeSet::new();
     if let Some(raw) = meta_value(conn, "background_sessions")?
@@ -1237,7 +1239,7 @@ fn parse_list_cursor(cursor: Option<&str>) -> Result<i64, HistoryError> {
     let row_id = rest
         .parse::<i64>()
         .map_err(|_| HistoryError::Invalid("invalid list cursor".to_string()))?;
-    if row_id < 0 {
+    if !(0..=MAX_SAFE_INT).contains(&row_id) {
         return Err(HistoryError::Invalid("invalid list cursor".to_string()));
     }
     Ok(row_id)
@@ -1257,12 +1259,12 @@ fn parse_changes_cursor(cursor: Option<&str>) -> Result<(i64, i64), HistoryError
     let updated = parts
         .next()
         .and_then(|value| value.parse::<i64>().ok())
-        .filter(|value| *value >= 0)
+        .filter(|value| (0..=MAX_SAFE_INT).contains(value))
         .ok_or_else(|| HistoryError::Invalid("invalid changes cursor".to_string()))?;
     let row_id = parts
         .next()
         .and_then(|value| value.parse::<i64>().ok())
-        .filter(|value| *value >= 0)
+        .filter(|value| (0..=MAX_SAFE_INT).contains(value))
         .ok_or_else(|| HistoryError::Invalid("invalid changes cursor".to_string()))?;
     if parts.next().is_some() {
         return Err(HistoryError::Invalid("invalid changes cursor".to_string()));
@@ -1392,9 +1394,14 @@ fn handle_request(
                           THEN record_json ELSE NULL END AS record_json,
                      CASE WHEN typeof(record_json)='text'
                           THEN length(CAST(record_json AS BLOB)) ELSE -1 END AS record_bytes,
-                     CASE WHEN json_valid(record_json)
-                          AND json_type(record_json, '$.updatedAt') = 'integer'
-                          THEN json_extract(record_json, '$.updatedAt') ELSE 0 END AS event_updated_at
+                     CASE WHEN typeof(record_json)='text'
+                           AND length(CAST(record_json AS BLOB)) <= ?4 THEN
+                       CASE WHEN json_valid(record_json)
+                            AND json_type(record_json, '$.updatedAt') = 'integer' THEN
+                         CASE WHEN json_extract(record_json, '$.updatedAt') BETWEEN 0 AND 9007199254740991
+                              THEN json_extract(record_json, '$.updatedAt') ELSE 0 END
+                       ELSE 0 END
+                     ELSE 0 END AS event_updated_at
                    FROM agent_session_records
                  )
                  WHERE event_updated_at > ?1 OR (event_updated_at = ?1 AND row_id > ?2)
@@ -1765,6 +1772,121 @@ mod tests {
         assert_eq!(replies[1]["sessions"].as_array().map(Vec::len), Some(1));
         assert_eq!(replies[1]["sessions"][0]["sessionId"], "session-cccccccc");
         assert_eq!(replies[2]["ok"], false);
+    }
+
+    #[test]
+    fn changes_gates_oversized_json_and_negative_updated_at_cursor_round_trips() {
+        let (_dir, path) = create_db(
+            "CREATE TABLE agent_session_records (session_id TEXT PRIMARY KEY, record_json TEXT NOT NULL);",
+        );
+        let conn = Connection::open(&path).expect("open");
+        let huge_invalid = "x".repeat(SESSION_LIST_MAX_RECORD_JSON_BYTES + 64);
+        conn.execute(
+            "INSERT INTO agent_session_records VALUES ('session-huge-invalid', ?1)",
+            params![huge_invalid],
+        )
+        .expect("insert");
+        conn.execute(
+            "INSERT INTO agent_session_records VALUES ('session-neg-updated', ?1)",
+            params![record("session-neg-updated", -5, None).to_string()],
+        )
+        .expect("insert");
+        let huge_valid_record = format!(
+            "{}{}{}",
+            &record("session-huge-valid", 500, None).to_string()[..record("session-huge-valid", 500, None).to_string().len() - 1],
+            ",\"pad\":\"",
+            "y".repeat(SESSION_LIST_MAX_RECORD_JSON_BYTES + 16)
+        );
+        let huge_valid_record = format!("{huge_valid_record}\"}}");
+        conn.execute(
+            "INSERT INTO agent_session_records VALUES ('session-huge-valid', ?1)",
+            params![huge_valid_record],
+        )
+        .expect("insert");
+        conn.execute(
+            "INSERT INTO agent_session_records VALUES ('session-fresh-after', ?1)",
+            params![record("session-fresh-after", 77, None).to_string()],
+        )
+        .expect("insert");
+        drop(conn);
+
+        let first = send_requests(&path, &[json!({"id": 1, "op": "changes", "limit": 2})]);
+        assert_eq!(first[0]["ok"], true);
+        let page = first[0]["sessions"].as_array().expect("sessions");
+        assert_eq!(page.len(), 2);
+        assert_eq!(page[0]["sessionId"], "session-huge-invalid");
+        assert_eq!(page[0]["unreadableReason"], "record_too_large");
+        assert_eq!(page[1]["sessionId"], "session-neg-updated");
+        assert_eq!(page[1]["readable"], true);
+        assert_eq!(page[1]["updatedAt"], -5);
+        assert_eq!(first[0]["nextCursor"], "chg:0:2");
+
+        let second = send_requests(
+            &path,
+            &[json!({"id": 2, "op": "changes", "limit": 2, "cursor": "chg:0:2"})],
+        );
+        assert_eq!(second[0]["ok"], true);
+        let second_page = second[0]["sessions"].as_array().expect("sessions");
+        assert_eq!(second_page.len(), 2);
+        assert_eq!(second_page[0]["sessionId"], "session-huge-valid");
+        assert_eq!(second_page[0]["unreadableReason"], "record_too_large");
+        assert_eq!(second_page[1]["sessionId"], "session-fresh-after");
+        assert_eq!(second[0]["nextCursor"], "chg:77:4");
+
+        let third = send_requests(
+            &path,
+            &[json!({"id": 3, "op": "changes", "limit": 2, "cursor": "chg:77:4"})],
+        );
+        assert_eq!(third[0]["ok"], true);
+        assert_eq!(third[0]["sessions"].as_array().map(Vec::len), Some(0));
+    }
+
+    #[test]
+    fn neg_updated_at_generated_cursor_is_accepted_on_round_trip() {
+        let (_dir, path) = create_db(
+            "CREATE TABLE agent_session_records (session_id TEXT PRIMARY KEY, record_json TEXT NOT NULL);",
+        );
+        let conn = Connection::open(&path).expect("open");
+        conn.execute(
+            "INSERT INTO agent_session_records VALUES ('session-neg-updated', ?1)",
+            params![record("session-neg-updated", -5, None).to_string()],
+        )
+        .expect("insert");
+        drop(conn);
+        let first = send_requests(&path, &[json!({"id": 1, "op": "changes", "limit": 10})]);
+        assert_eq!(first[0]["ok"], true);
+        let cursor = first[0]["nextCursor"].as_str().expect("cursor");
+        assert_eq!(cursor, "chg:0:1");
+        let second = send_requests(
+            &path,
+            &[json!({"id": 2, "op": "changes", "limit": 10, "cursor": cursor})],
+        );
+        assert_eq!(second[0]["ok"], true);
+        assert_eq!(second[0]["sessions"].as_array().map(Vec::len), Some(0));
+    }
+
+    #[test]
+    fn loads_background_sessions_even_without_tabs_table() {
+        let (_dir, path) = create_db(
+            "CREATE TABLE agent_session_records (session_id TEXT PRIMARY KEY, record_json TEXT NOT NULL);
+             CREATE TABLE agent_session_store_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+             INSERT INTO agent_session_store_meta VALUES ('session_tabs_recorded', '1');
+             INSERT INTO agent_session_store_meta VALUES ('background_sessions', '[\"session-bbbbbbbb\"]');",
+        );
+        let conn = Connection::open(&path).expect("open");
+        conn.execute(
+            "INSERT INTO agent_session_records VALUES ('session-bbbbbbbb', ?1)",
+            params![record("session-bbbbbbbb", 7, None).to_string()],
+        )
+        .expect("insert");
+        drop(conn);
+        let replies = send_requests(&path, &[json!({"id": 1, "op": "list", "limit": 10})]);
+        assert_eq!(replies[0]["ok"], true);
+        let rows = replies[0]["sessions"].as_array().expect("sessions");
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0]["sessionId"], "session-bbbbbbbb");
+        assert_eq!(rows[0]["background"], true);
+        assert!(rows[0].get("tabId").is_none());
     }
 
     #[test]

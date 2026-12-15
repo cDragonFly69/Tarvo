@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  cancelAllDeferredStartupTasks,
   cancelDeferredStartupTask,
   createDeferredStartupTask,
   deferUntilRendererHydrated,
@@ -201,5 +202,48 @@ describe('deferred startup tasks wait for renderer hydration or a bounded fallba
     expect(cancelDeferredStartupTask('other')).toBe(true)
     expect(getDeferredStartupTask('other')?.state()).toBe('cancelled')
     expect(isRendererStartupHydrated()).toBe(false)
+  })
+
+  it('cancels a running task whose queued callback has not run yet', () => {
+    const h = harness()
+    const ran: string[] = []
+    deferUntilRendererHydrated('queued-running', () => ran.push('run'), {
+      fallbackMs: 100,
+      setTimer: h.setTimer,
+      clearTimer: h.clearTimer,
+      scheduleRun: h.scheduleRun
+    })
+    notifyRendererStartupHydrated()
+    expect(getDeferredStartupTask('queued-running')?.state()).toBe('running')
+    expect(h.runs).toHaveLength(1)
+    expect(cancelDeferredStartupTask('queued-running')).toBe(true)
+    expect(getDeferredStartupTask('queued-running')?.state()).toBe('cancelled')
+    h.flushRuns()
+    expect(ran).toEqual([])
+  })
+
+  it('cancelAllDeferredStartupTasks cancels pending and queued-running tasks before quit', () => {
+    const h = harness()
+    const ran: string[] = []
+    deferUntilRendererHydrated('pending-on-quit', () => ran.push('pending'), {
+      fallbackMs: 100,
+      setTimer: h.setTimer,
+      clearTimer: h.clearTimer,
+      scheduleRun: h.scheduleRun
+    })
+    deferUntilRendererHydrated('queued-on-quit', () => ran.push('queued'), {
+      fallbackMs: 100,
+      setTimer: h.setTimer,
+      clearTimer: h.clearTimer,
+      scheduleRun: h.scheduleRun
+    })
+    expect(triggerDeferredStartupTaskNow('queued-on-quit')).toBe(true)
+    expect(getDeferredStartupTask('queued-on-quit')?.state()).toBe('running')
+    expect(getDeferredStartupTask('pending-on-quit')?.state()).toBe('pending')
+    expect(cancelAllDeferredStartupTasks()).toBe(2)
+    expect(getDeferredStartupTask('queued-on-quit')).toBeUndefined()
+    expect(getDeferredStartupTask('pending-on-quit')).toBeUndefined()
+    h.flushRuns()
+    expect(ran).toEqual([])
   })
 })

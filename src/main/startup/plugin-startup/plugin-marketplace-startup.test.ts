@@ -120,4 +120,18 @@ describe('plugin marketplace catalog work defers past renderer hydration', () =>
     expect(offline.stats.fetchCalls).toBe(0)
     offlineController.dispose()
   })
+
+  it('cancels an already-queued hydration callback on dispose before it executes', async () => {
+    const { service, stats } = marketplaceWithCounter()
+    const controller = createPluginMarketplaceStartup({
+      getService: () => service,
+      isEnabled: () => true,
+      isOnline: () => true
+    })
+    controller.defer(60_000)
+    notifyRendererStartupHydrated()
+    controller.dispose()
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    expect(stats.fetchCalls).toBe(0)
+  })
 })

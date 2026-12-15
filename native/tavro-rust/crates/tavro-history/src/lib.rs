@@ -36,6 +36,7 @@ mod search_snippet;
 mod search_typo;
 mod search_types;
 mod session_list;
+mod session_record_validation;
 
 pub use antigravity_history::serve_antigravity_history;
 pub use claude_history::serve_claude_history;

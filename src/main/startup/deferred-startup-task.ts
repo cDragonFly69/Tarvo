@@ -135,18 +135,35 @@ export function triggerDeferredStartupTaskNow(name: string): boolean {
 
 export function cancelDeferredStartupTask(name: string): boolean {
   const task = registeredTasks.get(name)
-  if (!task || (task.state() !== 'pending' && task.state() !== 'idle')) {
+  if (!task) {
+    return false
+  }
+  const state = task.state()
+  if (state === 'completed' || state === 'cancelled') {
     return false
   }
   task.cancel()
   return true
 }
 
-export function resetDeferredStartupRegistryForTests(): void {
+/** Cancels every registered deferred task, including callbacks already queued for the next turn. */
+export function cancelAllDeferredStartupTasks(): number {
+  let cancelled = 0
   for (const task of registeredTasks.values()) {
+    const state = task.state()
+    if (state === 'completed' || state === 'cancelled') {
+      task.cancel()
+      continue
+    }
     task.cancel()
+    cancelled += 1
   }
   registeredTasks.clear()
+  return cancelled
+}
+
+export function resetDeferredStartupRegistryForTests(): void {
+  cancelAllDeferredStartupTasks()
 }
 
 /** Schedules non-first-screen work after renderer hydration, with a bounded fallback timer. */

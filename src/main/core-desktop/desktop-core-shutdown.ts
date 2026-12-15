@@ -26,6 +26,7 @@ import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data
 import { flushUnsavedCloudSessions } from '../tavro-profiles/cloud-session/profile-cloud-session-owner'
 import { getWorkspaceCleanupRunner } from '../workspaces/cleanup/workspace-cleanup-runner-registry'
 import { shutdownWatchersOnce } from '../startup/quit/filesystem-watcher-quit-shutdown'
+import { cancelAllDeferredStartupTasks } from '../startup/deferred-startup-task'
 
 // Config deletion is best effort, not durable state.
 const GROK_HOOK_CLEANUP_DEADLINE_MS = 2_000
@@ -76,6 +77,9 @@ function stopPluginsAndSessions(
   core.stopTeamPolicyRefresh = null
   core.stopTeamPluginPolicy?.()
   core.stopTeamPluginPolicy = null
+  core.pluginDeferredStartupCleanup?.()
+  core.pluginDeferredStartupCleanup = null
+  cancelAllDeferredStartupTasks()
   if (core.runtime) {
     getWorkspaceCleanupRunner(core.runtime)?.stop()
   }

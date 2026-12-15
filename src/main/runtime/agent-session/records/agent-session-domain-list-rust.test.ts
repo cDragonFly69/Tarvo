@@ -435,6 +435,133 @@ describe('agent-session-domain.db session list projection (real tavro-rust binar
     }
   })
 
+  it('matches TS for corrupted optional record fields and providerContextBoundary afterFence', () => {
+    const dbPath = tempDb()
+    const db = new Database(dbPath)
+    try {
+      db.exec(`
+        CREATE TABLE agent_session_records (session_id TEXT PRIMARY KEY, record_json TEXT NOT NULL);
+        CREATE TABLE agent_session_store_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+      `)
+      const insert = db.prepare(
+        'INSERT INTO agent_session_records (session_id, record_json) VALUES (?, ?)'
+      )
+      const withFields = (record: object, fields: Record<string, unknown>) => ({
+        ...record,
+        ...fields
+      })
+      const validCcSwitch = {
+        route: {
+          app: 'claude',
+          providerId: `ccs-${'a'.repeat(64)}`,
+          model: 'claude-sonnet',
+          effort: 'high'
+        },
+        endpointIdentity: 'b'.repeat(64),
+        source: 'official'
+      }
+      const valid = withFields(persistedRecord('session-valid-opt-1', { updatedAt: 10 }), {
+        ccSwitch: validCcSwitch,
+        usageLimitContinueCancel: { turnItemId: 'turn-1', resetsAt: 123, cancelled: false },
+        rewind: {
+          operationId: 'op-1',
+          callerKey: 'caller-1',
+          itemId: 'item-1',
+          expectedEpoch: 'epoch-1',
+          phase: 'prepared'
+        },
+        providerContextBoundary: { operationId: 'clear-1', afterFence: 7, clearedAt: 100 },
+        conversationCommand: {
+          command: 'clear',
+          state: 'completed',
+          operationId: 'op-2',
+          callerKey: 'caller-2',
+          phase: 'prepared',
+          runtimeFence: 7
+        }
+      })
+      insert.run('session-valid-opt-1', JSON.stringify(valid))
+      const corrupted: Record<string, unknown>[] = [
+        {
+          ccSwitch: {
+            route: { app: 'claude', providerId: 'bad-provider', model: 'm' },
+            endpointIdentity: 'a'.repeat(64)
+          }
+        },
+        { ccSwitch: validCcSwitch, ccSwitchReset: true },
+        { usageLimitContinueCancel: { turnItemId: '', resetsAt: 1 } },
+        {
+          rewind: {
+            operationId: 'op',
+            callerKey: 'caller',
+            itemId: 'item',
+            expectedEpoch: 'epoch',
+            phase: 'bogus'
+          }
+        },
+        { providerContextBoundary: { operationId: 'op', afterFence: 8, clearedAt: 1 } },
+        {
+          conversationCommand: {
+            command: 'clear',
+            state: 'completed',
+            operationId: 'op',
+            callerKey: 'caller',
+            phase: 'bogus'
+          }
+        }
+      ]
+      for (const [index, fields] of corrupted.entries()) {
+        const sessionId = `session-bad-opt-${index + 1}`
+        insert.run(sessionId, JSON.stringify(withFields(persistedRecord(sessionId), fields)))
+      }
+      const request = { id: 1, op: 'list' as const, limit: 100 }
+      const ts = projectAgentSessionDomainList(db, request)
+      const rust = invokeAgentSessionDomainList(dbPath, request)
+      expect(rust).toEqual(ts)
+      if (!rust.ok) {
+        throw new Error('unexpected projection error')
+      }
+      const byId = new Map(rust.sessions.map((row) => [row.sessionId, row]))
+      expect(byId.get('session-valid-opt-1')).toMatchObject({ readable: true })
+      for (const [index] of corrupted.entries()) {
+        expect(byId.get(`session-bad-opt-${index + 1}`)).toMatchObject({
+          readable: false,
+          unreadableReason: 'current_shape_invalid'
+        })
+      }
+    } finally {
+      db.close()
+    }
+  })
+
+  it('keeps background_sessions when agent_session_tabs is missing', () => {
+    const dbPath = tempDb()
+    const db = new Database(dbPath)
+    try {
+      db.exec(`
+        CREATE TABLE agent_session_records (session_id TEXT PRIMARY KEY, record_json TEXT NOT NULL);
+        CREATE TABLE agent_session_store_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        INSERT INTO agent_session_store_meta VALUES ('session_tabs_recorded', '1');
+        INSERT INTO agent_session_store_meta VALUES ('background_sessions', '["session-bbbbbbbb"]');
+      `)
+      db.prepare('INSERT INTO agent_session_records VALUES (?, ?)').run(
+        'session-bbbbbbbb',
+        JSON.stringify(persistedRecord('session-bbbbbbbb', { updatedAt: 7 }))
+      )
+      const request = { id: 1, op: 'list' as const, limit: 10 }
+      const ts = projectAgentSessionDomainList(db, request)
+      const rust = invokeAgentSessionDomainList(dbPath, request)
+      expect(rust).toEqual(ts)
+      if (!rust.ok) {
+        throw new Error('unexpected projection error')
+      }
+      expect(rust.sessions[0]).toMatchObject({ sessionId: 'session-bbbbbbbb', background: true })
+      expect(rust.sessions[0]?.tabId).toBeUndefined()
+    } finally {
+      db.close()
+    }
+  })
+
   it('keeps a resident projection session for refresh paging, changes and close', async () => {
     const { dbPath, db } = createFixtureDatabase()
     try {

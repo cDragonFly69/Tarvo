@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { runProcessSync } from '@tavro/process-host'
+import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
 import { RustNdjsonStdioProcess } from '../ai-vault-search/storage/rust-ndjson-stdio-process'
 import { resolveRustRuntimePath, rustRuntimeBinaryName } from './rust-runtime-path'
 import type {
@@ -13,6 +14,8 @@ import type {
 const SESSION_DOMAIN_CLIENT_TIMEOUT_MS = 5_000
 const SESSION_DOMAIN_CLIENT_MAX_OUTPUT_BYTES = 16 * 1024 * 1024
 const SESSION_DOMAIN_ALL_MAX_PAGES = 20
+const SESSION_DOMAIN_REQUEST_TIMEOUT_MS = 5_000
+const SESSION_DOMAIN_CLOSE_TIMEOUT_MS = 2_000
 
 export class AgentSessionDomainRustUnavailableError extends Error {
   readonly code = 'AGENT_SESSION_DOMAIN_RUST_UNAVAILABLE'
@@ -157,7 +160,13 @@ export function queryAllAgentSessionDomainList(args: {
 export class AgentSessionDomainRustSession {
   private readonly process: RustNdjsonStdioProcess
 
-  constructor(options: { databasePath: string; executable?: string }) {
+  constructor(options: {
+    databasePath: string
+    executable?: string
+    spawnProcess?: PipedProcessSpawner
+    requestTimeoutMs?: number
+    closeTimeoutMs?: number
+  }) {
     const binaryPath = resolveAgentSessionDomainRustExecutable(options.executable)
     if (!existsSync(binaryPath)) {
       throw new AgentSessionDomainRustUnavailableError(`binary not found at ${binaryPath}`)
@@ -170,7 +179,10 @@ export class AgentSessionDomainRustSession {
     this.process = new RustNdjsonStdioProcess({
       label: 'tavro-rust agent-session-list',
       args: ['agent-session-list', '--database', options.databasePath],
-      executable: binaryPath
+      executable: binaryPath,
+      requestTimeoutMs: options.requestTimeoutMs ?? SESSION_DOMAIN_REQUEST_TIMEOUT_MS,
+      closeTimeoutMs: options.closeTimeoutMs ?? SESSION_DOMAIN_CLOSE_TIMEOUT_MS,
+      ...(options.spawnProcess ? { spawnProcess: options.spawnProcess } : {})
     })
   }
 
@@ -216,8 +228,12 @@ export class AgentSessionDomainRustSession {
     })
   }
 
-  close(): Promise<void> {
-    return this.process.close()
+  close(options?: { timeoutMs?: number }): Promise<void> {
+    return this.process.close(options)
+  }
+
+  dispose(): Promise<void> {
+    return this.process.dispose()
   }
 }
 

@@ -100,15 +100,21 @@ export function projectAgentSessionDomainList(
                   THEN record_json ELSE NULL END AS record_json,
              CASE WHEN typeof(record_json)='text'
                   THEN length(CAST(record_json AS BLOB)) ELSE -1 END AS record_bytes,
-             CASE WHEN json_valid(record_json)
-                  AND json_type(record_json, '$.updatedAt') = 'integer'
-                  THEN json_extract(record_json, '$.updatedAt') ELSE 0 END AS event_updated_at
+             CASE WHEN typeof(record_json)='text'
+                  AND length(CAST(record_json AS BLOB)) <= ? THEN
+               CASE WHEN json_valid(record_json)
+                    AND json_type(record_json, '$.updatedAt') = 'integer' THEN
+                 CASE WHEN json_extract(record_json, '$.updatedAt') BETWEEN 0 AND 9007199254740991
+                      THEN json_extract(record_json, '$.updatedAt') ELSE 0 END
+               ELSE 0 END
+             ELSE 0 END AS event_updated_at
            FROM agent_session_records
          )
          WHERE event_updated_at > ? OR (event_updated_at = ? AND row_id > ?)
          ORDER BY event_updated_at ASC, row_id ASC LIMIT ?`
       )
       .all(
+        AGENT_SESSION_DOMAIN_LIST_MAX_RECORD_JSON_BYTES,
         AGENT_SESSION_DOMAIN_LIST_MAX_RECORD_JSON_BYTES,
         afterUpdated,
         afterUpdated,

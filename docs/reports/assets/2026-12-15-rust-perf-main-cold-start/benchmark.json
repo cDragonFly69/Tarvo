@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-15T01:40:47.853Z",
+  "generatedAt": "2026-12-15T02:02:43.611Z",
   "node": "v26.12.1",
   "platform": "darwin-arm64",
   "loadavg": [
-    57.10498046875,
-    77.7412109375,
-    78.48486328125
+    52.3359375,
+    54.51025390625,
+    62.49072265625
   ],
   "binary": {
     "path": "/Users/dragonfly/tavro/workspaces/Tavro/rust-perf-main-cold-start/native/tavro-rust/.build/darwin-arm64/tavro-rust",
-    "sha256": "9d8d515c27c4427a5b2fdea24d93d56280ff5d05a93640e2443e2e1ccf870c48"
+    "sha256": "1bf78f0cd5a30580d67d99392deecb37c6cd2ed4427907b43aaa254e9b006267"
   },
   "capabilities": {
     "total": 105,
@@ -19,7 +19,7 @@
   },
   "fixture": {
     "sessions": 2000,
-    "dbPath": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-main-cold-start-bench-q3mzbG/agent-session-domain.db"
+    "dbPath": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-main-cold-start-bench-IWYGNl/agent-session-domain.db"
   },
   "parity": {
     "identical": true,
@@ -27,29 +27,29 @@
     "rows": 2000
   },
   "persistentSession": {
-    "coldFirstCallMs": 12.166,
+    "coldFirstCallMs": 7.929,
     "listPage": {
       "ms": {
-        "median": 2.653834000000643,
-        "p95": 3.8803329999991547,
-        "min": 2.535124999999425,
-        "mean": 2.8134792999999263
+        "median": 2.6406660000002375,
+        "p95": 3.709458000000268,
+        "min": 2.560500000000502,
+        "mean": 2.790729100000135
       }
     },
     "listAll": {
       "ms": {
-        "median": 23.06633299999976,
-        "p95": 27.12724999999955,
-        "min": 21.70287499999995,
-        "mean": 24.26049283333335
+        "median": 21.827624999999898,
+        "p95": 23.63500000000022,
+        "min": 21.738459000000148,
+        "mean": 22.294125166666618
       }
     },
     "changes": {
       "ms": {
-        "median": 7.3243750000001455,
-        "p95": 7.939916999999696,
-        "min": 7.125583000000006,
-        "mean": 7.462183400000049
+        "median": 8.07208399999945,
+        "p95": 8.338541000000077,
+        "min": 7.900083999999879,
+        "mean": 8.127483500000016
       }
     }
   },
@@ -58,16 +58,16 @@
       "arm": "baseline-records",
       "reps": 5,
       "ms": {
-        "median": 14.718916999999976,
-        "p95": 16.733916999999963,
-        "min": 14.362749999999949,
-        "mean": 15.206766599999975
+        "median": 15.068458000000021,
+        "p95": 15.980874999999969,
+        "min": 14.766500000000008,
+        "mean": 15.301699800000005
       },
       "heapDeltaBytes": {
-        "median": 17054488,
-        "p95": 17171064,
-        "min": 16432640,
-        "mean": 16964145.6
+        "median": 17054504,
+        "p95": 17171080,
+        "min": 16434120,
+        "mean": 16964360
       },
       "rssDeltaBytes": {
         "median": 0,
@@ -82,22 +82,22 @@
       "arm": "ts-list-page",
       "reps": 10,
       "ms": {
-        "median": 2.8618749999999977,
-        "p95": 5.329332999999991,
-        "min": 2.786875000000009,
-        "mean": 3.2691291999999947
+        "median": 2.963292000000024,
+        "p95": 3.3873749999999916,
+        "min": 2.8064579999999637,
+        "mean": 3.0607084999999983
       },
       "heapDeltaBytes": {
-        "median": 3063416,
-        "p95": 3138520,
-        "min": 2870576,
-        "mean": 3040736.8
+        "median": 3063432,
+        "p95": 3138136,
+        "min": 2870592,
+        "mean": 3040692
       },
       "rssDeltaBytes": {
         "median": 0,
-        "p95": 212992,
+        "p95": 573440,
         "min": 0,
-        "mean": 24576
+        "mean": 60620.8
       },
       "resultCount": 200,
       "processSpawns": 0
@@ -106,22 +106,22 @@
       "arm": "rust-list-page",
       "reps": 10,
       "ms": {
-        "median": 7.945249999999987,
-        "p95": 9.085292000000038,
-        "min": 7.372333000000026,
-        "mean": 8.145508400000006
+        "median": 7.688333,
+        "p95": 7.970667000000049,
+        "min": 7.275499999999994,
+        "mean": 7.6875667
       },
       "heapDeltaBytes": {
-        "median": 378024,
-        "p95": 431240,
-        "min": 373384,
-        "mean": 384813.6
+        "median": 378040,
+        "p95": 435304,
+        "min": 373400,
+        "mean": 385234.4
       },
       "rssDeltaBytes": {
-        "median": 16384,
+        "median": 0,
         "p95": 32768,
         "min": 0,
-        "mean": 14745.6
+        "mean": 6553.6
       },
       "resultCount": 200,
       "processSpawns": 1
@@ -130,22 +130,22 @@
       "arm": "ts-list-all",
       "reps": 6,
       "ms": {
-        "median": 24.912458000000015,
-        "p95": 27.463959000000045,
-        "min": 22.758250000000032,
-        "mean": 25.065868000000012
+        "median": 21.781375000000025,
+        "p95": 23.713250000000016,
+        "min": 20.73774999999995,
+        "mean": 22.285625
       },
       "heapDeltaBytes": {
-        "median": 8021272,
-        "p95": 9635744,
-        "min": 6750104,
-        "mean": 8186958.666666667
+        "median": 8043096,
+        "p95": 9710752,
+        "min": 6805528,
+        "mean": 8216025.333333333
       },
       "rssDeltaBytes": {
         "median": 0,
-        "p95": 0,
+        "p95": 81920,
         "min": 0,
-        "mean": 0
+        "mean": 21845.333333333332
       },
       "resultCount": 2000,
       "processSpawns": 0
@@ -154,22 +154,22 @@
       "arm": "rust-list-all",
       "reps": 6,
       "ms": {
-        "median": 45.45362499999999,
-        "p95": 59.394833999999946,
-        "min": 43.046875,
-        "mean": 48.24953466666663
+        "median": 43.003791999999976,
+        "p95": 49.19941699999998,
+        "min": 42.01891699999999,
+        "mean": 43.94022933333332
       },
       "heapDeltaBytes": {
-        "median": 3394336,
-        "p95": 3461752,
-        "min": 3385408,
-        "mean": 3404197.3333333335
+        "median": 3394352,
+        "p95": 3461768,
+        "min": 3385424,
+        "mean": 3404213.3333333335
       },
       "rssDeltaBytes": {
-        "median": 98304,
-        "p95": 278528,
+        "median": 0,
+        "p95": 131072,
         "min": 0,
-        "mean": 122880
+        "mean": 35498.666666666664
       },
       "resultCount": 2000,
       "processSpawns": 4
@@ -178,22 +178,22 @@
       "arm": "ts-changes",
       "reps": 10,
       "ms": {
-        "median": 9.926832999999988,
-        "p95": 11.043582999999984,
-        "min": 9.333916000000045,
-        "mean": 10.089870699999997
+        "median": 10.990250000000003,
+        "p95": 14.753083000000004,
+        "min": 10.206875000000025,
+        "mean": 11.793166600000006
       },
       "heapDeltaBytes": {
-        "median": 3088248,
-        "p95": 3163048,
-        "min": 2887416,
-        "mean": 3058844
+        "median": 3088264,
+        "p95": 3163696,
+        "min": 2887432,
+        "mean": 3058909.6
       },
       "rssDeltaBytes": {
         "median": 0,
-        "p95": 704512,
+        "p95": 638976,
         "min": 0,
-        "mean": 72089.6
+        "mean": 67174.4
       },
       "resultCount": 200,
       "processSpawns": 0
@@ -202,22 +202,22 @@
       "arm": "rust-changes",
       "reps": 10,
       "ms": {
-        "median": 14.604332999999997,
-        "p95": 22.654957999999965,
-        "min": 13.221833000000004,
-        "mean": 16.6740457
+        "median": 14.335541999999975,
+        "p95": 17.06895800000001,
+        "min": 13.292875000000038,
+        "mean": 14.99847929999999
       },
       "heapDeltaBytes": {
-        "median": 379632,
-        "p95": 430872,
-        "min": 374792,
-        "mean": 386204.8
+        "median": 379648,
+        "p95": 432864,
+        "min": 374808,
+        "mean": 386418.4
       },
       "rssDeltaBytes": {
-        "median": 16384,
-        "p95": 147456,
+        "median": 0,
+        "p95": 16384,
         "min": 0,
-        "mean": 31129.6
+        "mean": 6553.6
       },
       "resultCount": 200,
       "processSpawns": 1
@@ -228,22 +228,22 @@
       "arm": "handshake-separate",
       "reps": 30,
       "ms": {
-        "median": 9.062124999999924,
-        "p95": 11.878999999999962,
-        "min": 8.034500000000008,
-        "mean": 9.534929266666667
+        "median": 9.317292000000066,
+        "p95": 10.819000000000017,
+        "min": 8.513832999999977,
+        "mean": 9.56969166666667
       },
       "heapDeltaBytes": {
         "median": 75408,
         "p95": 95328,
-        "min": 75392,
-        "mean": 80818.93333333333
+        "min": 75408,
+        "mean": 80743.46666666666
       },
       "rssDeltaBytes": {
         "median": 0,
         "p95": 16384,
         "min": 0,
-        "mean": 2184.5333333333333
+        "mean": 2730.6666666666665
       },
       "resultCount": 2,
       "processSpawns": 2
@@ -252,22 +252,22 @@
       "arm": "handshake-batch",
       "reps": 30,
       "ms": {
-        "median": 5.7530419999999935,
-        "p95": 19.961917000000085,
-        "min": 4.577875000000006,
-        "mean": 8.16205136666666
+        "median": 4.659709000000021,
+        "p95": 5.742750000000001,
+        "min": 4.4692079999999805,
+        "mean": 4.815402866666662
       },
       "heapDeltaBytes": {
         "median": 79976,
         "p95": 99008,
         "min": 75824,
-        "mean": 82934.13333333333
+        "mean": 90395.73333333334
       },
       "rssDeltaBytes": {
         "median": 0,
-        "p95": 81920,
+        "p95": 16384,
         "min": 0,
-        "mean": 10922.666666666666
+        "mean": 1092.2666666666667
       },
       "resultCount": 2,
       "processSpawns": 1
@@ -287,14 +287,14 @@
   "pluginDeferralVerification": {
     "gitAttemptsBeforeHydration": 0,
     "gitAttemptsAfterHydration": 2,
-    "hydrationTriggerLatencyMs": 410.5,
+    "hydrationTriggerLatencyMs": 480.91,
     "onDemandGitAttempts": 2,
-    "onDemandTriggerLatencyMs": 64.65,
+    "onDemandTriggerLatencyMs": 43.58,
     "afterLateHydrationGitAttempts": 2,
     "deferredTimerCancelledOnDemand": true,
     "gitAttemptsSample": [
-      "-c core.hooksPath=/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-oof8AZ/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-community-plugins.git /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-oof8AZ/repository",
-      "-c core.hooksPath=/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-P88Qj4/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-plugins.git /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-P88Qj4/repository"
+      "-c core.hooksPath=/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-5fsU9q/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-community-plugins.git /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-5fsU9q/repository",
+      "-c core.hooksPath=/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-MAK5lI/no-hooks -c protocol.allow=never -c protocol.https.allow=always -c protocol.ssh.allow=always -c protocol.file.allow=never -c protocol.ext.allow=never -c protocol.git.allow=never -c protocol.http.allow=never -c protocol.ftp.allow=never -c protocol.ftps.allow=never -c submodule.recurse=false -c fetch.recurseSubmodules=false -c gc.auto=0 -c maintenance.auto=false -c init.defaultObjectFormat=sha1 -c fetch.unpackLimit=0 clone --quiet --no-checkout --no-local --template= --depth 1 --branch main -- https://github.com/stablyai/orca-plugins.git /var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-plugin-git-MAK5lI/repository"
     ]
   }
 }

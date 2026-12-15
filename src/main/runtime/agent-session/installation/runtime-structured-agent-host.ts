@@ -52,7 +52,7 @@ export abstract class RuntimeStructuredAgentHost extends TavroRuntimeWithStartTu
     if (!existsSync(databasePath)) {
       return null
     }
-    return queryAllAgentSessionDomainList({ databasePath })
+    return queryAllAgentSessionDomainList({ databasePath, limit: 500 })
   }
 
   protected structuredAgentSessionDependencies() {

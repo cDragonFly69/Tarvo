@@ -41,6 +41,28 @@ export type PluginMarketplaceStartupController = {
   dispose(): void
 }
 
+export function createPluginDeferredStartupState(controller: PluginMarketplaceStartupController): {
+  push: (task: DeferredStartupTask) => void
+  isDisposed: () => boolean
+  cleanup: () => void
+} {
+  let disposed = false
+  const tasks: DeferredStartupTask[] = []
+  return {
+    push: (task) => {
+      tasks.push(task)
+    },
+    isDisposed: () => disposed,
+    cleanup: () => {
+      disposed = true
+      controller.dispose()
+      for (const task of tasks.splice(0)) {
+        task.cancel()
+      }
+    }
+  }
+}
+
 /** Keeps non-first-screen plugin catalog Git work off the startup critical path without changing on-demand behavior. */
 export function createPluginMarketplaceStartup(args: {
   getService: () => PluginMarketplaceService | null

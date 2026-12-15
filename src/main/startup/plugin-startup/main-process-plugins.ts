@@ -51,11 +51,11 @@ import { watchTeamPluginPolicy } from './team-plugin-policy-reconciliation'
 import {
   PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS,
   PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS,
+  createPluginDeferredStartupState,
   createPluginMarketplaceStartup
 } from './plugin-marketplace-startup'
-import { createPluginAutoUpdateSync } from './plugin-auto-update-sync'
+import { createPluginAutoUpdateSync, schedulePluginAutoUpdate } from './plugin-auto-update-sync'
 import { isPluginAutoUpdateOn } from '../../../shared/plugins/catalog/plugin-update-policy'
-import { deferUntilRendererHydrated } from '../deferred-startup-task'
 import {
   findTeamPluginBlock,
   getRequiredTeamPlugins
@@ -99,6 +99,8 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     isEnabled: () => store.getSettings().pluginSystemEnabled === true,
     isOnline: () => net.isOnline()
   })
+  const pluginDeferredStartup = createPluginDeferredStartupState(marketplaceStartup)
+  core.pluginDeferredStartupCleanup = pluginDeferredStartup.cleanup
   core.pluginMarketplaceInstaller = new PluginMarketplaceInstaller({
     marketplace: core.pluginMarketplaceService,
     userDataPath: app.getPath('userData'),
@@ -262,10 +264,17 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
         durationMs: Number((performance.now() - pluginSystemStartupStartedAt).toFixed(2)),
         installedPlugins: core.pluginService?.getDiscovered().length ?? 0
       })
+      if (pluginDeferredStartup.isDisposed()) {
+        return
+      }
       // Why deferred: catalog fetches and git checkouts must not compete with first-screen hydration.
-      deferUntilRendererHydrated('plugin-auto-update', () => syncPluginAutoUpdate(true), {
-        fallbackMs: PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS
-      })
+      pluginDeferredStartup.push(
+        schedulePluginAutoUpdate({
+          isDisposed: () => pluginDeferredStartup.isDisposed(),
+          run: () => syncPluginAutoUpdate(true),
+          fallbackMs: PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS
+        })
+      )
     })
     .catch((error) => console.warn('[plugins] failed to initialize plugin service:', error))
   if (app.isPackaged && store.getSettings().pluginSystemEnabled === true) {

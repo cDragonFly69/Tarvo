@@ -1,5 +1,6 @@
 import { isPluginAutoUpdateOn } from '../../../shared/plugins/catalog/plugin-update-policy'
 import type { PluginAutoUpdater } from '../../plugins/catalog/plugin-auto-updater'
+import { deferUntilRendererHydrated, type DeferredStartupTask } from '../deferred-startup-task'
 
 export function createPluginAutoUpdateSync(args: {
   scheduled: boolean
@@ -19,4 +20,20 @@ export function createPluginAutoUpdateSync(args: {
         .catch((error) => console.warn('[plugins] auto-update failed:', error))
     }
   }
+}
+
+export function schedulePluginAutoUpdate(args: {
+  isDisposed: () => boolean
+  run: () => void
+  fallbackMs: number
+}): DeferredStartupTask {
+  return deferUntilRendererHydrated(
+    'plugin-auto-update',
+    () => {
+      if (!args.isDisposed()) {
+        args.run()
+      }
+    },
+    { fallbackMs: args.fallbackMs }
+  )
 }
