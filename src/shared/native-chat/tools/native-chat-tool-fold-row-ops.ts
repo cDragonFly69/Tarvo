@@ -4,12 +4,12 @@ import {
   type NativeChatMessage
 } from '../native-chat-types'
 import {
-  appendBlockChunk,
-  blockChunkLength,
-  blockOffsetBeforeChunk,
-  flattenBlockChunks,
-  replaceBlockChunk
-} from './native-chat-block-chunk-tree'
+  appendChunk,
+  offsetBeforeChunk,
+  flattenChunks,
+  replaceChunk,
+  type NativeChatChunkTree
+} from './native-chat-chunk-tree'
 import type { ToolFoldContribution, ToolFoldRow } from './native-chat-tool-fold-model'
 import { sameJournalPosition } from './native-chat-tool-fold-model'
 import { IncrementalToolCallPairing } from './native-chat-tool-fold-pairing'
@@ -17,7 +17,7 @@ import type { NativeChatToolFoldKind } from './native-chat-tool-fold'
 
 export function createFoldedMessage(
   head: NativeChatMessage,
-  tree: Parameters<typeof flattenBlockChunks>[0],
+  tree: NativeChatChunkTree<NativeChatBlock>,
   foldedPosition: ToolFoldRow['foldedJournalPosition']
 ): NativeChatMessage {
   const message: NativeChatMessage = { ...head }
@@ -25,7 +25,7 @@ export function createFoldedMessage(
   Object.defineProperty(message, 'blocks', {
     enumerable: true,
     configurable: true,
-    get: () => (blocks ??= flattenBlockChunks(tree))
+    get: () => (blocks ??= flattenChunks(tree))
   })
   if (foldedPosition !== undefined) {
     message.foldedJournalPosition = foldedPosition
@@ -87,7 +87,7 @@ export function foldRowInPlace(row: ToolFoldRow): NativeChatMessage {
   const head = row.source
   const pairing = new IncrementalToolCallPairing()
   pairing.pushBlocks(head.blocks, 0)
-  const tree = appendBlockChunk(null, head.blocks)
+  const tree = appendChunk(null, head.blocks)
   const foldedPosition = head.foldedJournalPosition
   row.folded = true
   row.head = head
@@ -118,7 +118,7 @@ export function appendContributionToRow(
     foldRowInPlace(row)
   }
   const contributions = row.contributions!
-  const start = blockChunkLength(row.tree!)
+  const start = row.tree!.length
   const pairingMark = row.pairing!.mark()
   const contribution: ToolFoldContribution = {
     source,
@@ -128,7 +128,7 @@ export function appendContributionToRow(
     pairingMark
   }
   contributions.push(contribution)
-  row.tree = appendBlockChunk(row.tree!, blocks)
+  row.tree = appendChunk(row.tree!, blocks)
   row.pairing!.pushBlocks(blocks, start)
   if (source.journalPosition) {
     row.foldedJournalPosition = source.journalPosition
@@ -186,7 +186,7 @@ export function replaceRowContribution(
   contribution.source = newMessage
   contribution.blocks = newBlocks
   if (samePairingShape(oldBlocks, newBlocks)) {
-    row.tree = replaceBlockChunk(row.tree!, index, newBlocks)
+    row.tree = replaceChunk(row.tree!, index, newBlocks)
     const contributionChanged =
       index > 0 && !sameJournalPosition(oldSource.journalPosition, newMessage.journalPosition)
     const baseChanged =
@@ -196,10 +196,10 @@ export function replaceRowContribution(
       recomputeFoldedPosition(row)
     }
   } else {
-    const offset = blockOffsetBeforeChunk(row.tree!, index)
+    const offset = offsetBeforeChunk(row.tree!, index)
     const pairing = row.pairing!
     pairing.rollback(contribution.pairingMark)
-    row.tree = replaceBlockChunk(row.tree!, index, newBlocks)
+    row.tree = replaceChunk(row.tree!, index, newBlocks)
     contribution.pairingMark = pairing.mark()
     pairing.pushBlocks(newBlocks, offset)
     contributionStartAfterReplace(contributions, index, offset + newBlocks.length, pairing)

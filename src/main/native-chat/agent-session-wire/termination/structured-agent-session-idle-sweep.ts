@@ -71,7 +71,7 @@ export function structuredAgentSessionChildHasOpenWork(
 
 export class StructuredAgentSessionIdleSweep {
   private timer: ReturnType<typeof setInterval> | null = null
-  private running = false
+  private readonly sweeping = new Set<string>()
 
   constructor(private readonly deps: StructuredAgentSessionIdleSweepDeps) {}
 
@@ -90,28 +90,31 @@ export class StructuredAgentSessionIdleSweep {
     }
   }
 
-  /** Run sessions concurrently; skip overlapping ticks so one locked start cannot delay others. */
+  /** A blocked lane or provider confirmation must not suppress later ticks for other chats. */
   async tick(): Promise<void> {
-    if (this.running || this.deps.isDisposed()) {
+    if (this.deps.isDisposed()) {
       return
     }
-    this.running = true
-    try {
-      const agentIdleMs = this.idleWindow()
-      await Promise.allSettled(
-        [...this.deps.sessions.keys()].map((sessionId) =>
-          this.sweepSession(sessionId, agentIdleMs).catch((error: unknown) =>
-            this.deps.logger.warn('an idle sweep step failed', {
-              scope: 'idle-sweep',
-              sessionId,
-              error
-            })
-          )
-        )
-      )
-    } finally {
-      this.running = false
-    }
+    const agentIdleMs = this.idleWindow()
+    await Promise.allSettled(
+      [...this.deps.sessions.keys()].map(async (sessionId) => {
+        if (this.sweeping.has(sessionId)) {
+          return
+        }
+        this.sweeping.add(sessionId)
+        try {
+          await this.sweepSession(sessionId, agentIdleMs)
+        } catch (error) {
+          this.deps.logger.warn('an idle sweep step failed', {
+            scope: 'idle-sweep',
+            sessionId,
+            error
+          })
+        } finally {
+          this.sweeping.delete(sessionId)
+        }
+      })
+    )
   }
 
   /** Stop now what a sweep past the window would, for a finished run nobody watches; Never keeps
