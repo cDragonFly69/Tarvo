@@ -39,7 +39,7 @@ for (const [width, fixture] of cases) {
       }
       const frame = document.getElementById('component-fixture-frame')
       const panel = frame.querySelector('[data-code-conversations]')
-      const header = panel.querySelector('[data-code-conversations-header]')
+      const panelHeader = panel.querySelector('[data-code-conversations-header]')
       const paneHeader = panel.querySelector('.pane-title-bar')
       const actions = panel.querySelector('.pane-title-actions')
       const banner = panel.querySelector('[data-bot-home-banner]')
@@ -64,12 +64,20 @@ for (const [width, fixture] of cases) {
         b.left < a.right - 0.5 &&
         a.top < b.bottom - 0.5 &&
         b.top < a.bottom - 0.5
-      const headerRect = rect(paneHeader)
+      const panelHeaderRect = rect(panelHeader)
+      const paneHeaderRect = rect(paneHeader)
+      const headerRect = paneHeaderRect
       const bannerRect = rect(banner)
       const bannerTriggerRect = rect(bannerTrigger)
       const actionsRect = rect(actions)
       const actionButtons = [...actions.querySelectorAll('button')].map(rect)
       const failures = []
+      if (Math.round(panelHeaderRect.height) !== 32) {
+        failures.push(`panel header height ${panelHeaderRect.height}`)
+      }
+      if (Math.round(paneHeaderRect.height) !== 40) {
+        failures.push(`pane header height ${paneHeaderRect.height}`)
+      }
       if (overlap(bannerRect, actionsRect) || overlap(bannerTriggerRect, actionsRect)) {
         failures.push('banner overlaps actions')
       }
@@ -93,7 +101,7 @@ for (const [width, fixture] of cases) {
       }
       for (const [name, element] of [
         ['panel', panel],
-        ['panelHeader', header],
+        ['panelHeader', panelHeader],
         ['paneHeader', paneHeader],
         ['inlineBar', inlineBar],
         ['list', list],
@@ -144,11 +152,11 @@ for (const [width, fixture] of cases) {
         ok: failures.length === 0,
         failures,
         measurements: JSON.parse(frame.dataset.fixtureMeasurement ?? '{}'),
-        headerHeight: Math.round(headerRect.height),
+        headerHeight: Math.round(panelHeaderRect.height),
         tabStripHeight: Math.round(
           panel.querySelector('[data-tab-group-strip-id]').getBoundingClientRect().height
         ),
-        paneHeaderHeight: Math.round(headerRect.height),
+        paneHeaderHeight: Math.round(paneHeaderRect.height),
         actionButtonCount: actionButtons.length,
         rowCount: rows.length,
         firstTitle,

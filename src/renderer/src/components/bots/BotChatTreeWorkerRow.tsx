@@ -194,6 +194,7 @@ export function BotChatTreeWorkerRow({
       workspaceId={worktreeId ?? null}
       worker={null}
       canStop={running && Boolean(dispatchId)}
+      liveClock={worker.state === 'running'}
       agent={worker.agent}
       routeProviderId={worker.routeProviderId}
       model={worker.model}

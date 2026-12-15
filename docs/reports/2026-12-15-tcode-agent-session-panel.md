@@ -18,6 +18,8 @@
 
 **增加可复核的组件夹具。** 新增 `CodeConversationPanel` 组件夹具，使用真实的 `TabBar`、`NativeChatPaneHeader`、`BotInlineDispatchesBar` 和主题样式，构造 24 个子会话、4 个进行中、1 个待确认的场景；夹具在 300、340、420、520、560px 宽度和明暗主题下自动执行重叠、溢出、标题和列表高度断言。夹具与断言脚本位于 `src/renderer/src/components/code-mode/CodeConversationPanel.fixture.tsx`、`src/renderer/src/component-fixtures/code-conversation-panel-fixture-data.ts`、`code-conversation-panel-fixture-scene.tsx` 和 `config/scripts/component-fixtures/verify-code-conversation-panel.mjs`。
 
+**审查后加固。** 历史或已完成派发行即使缺少 `agentType` 或 `model`，也会按会话查询 `ccSwitch.selection` 以补全身份微标（已补单测）；`bots.activity.provider/model/effort` 已补齐到中英文语言包；只有真正运行中的行才启用 1 秒计时刷新，派发模型也只订阅目标子会话的标签结果，避免无关标签变化触发重渲染；验证脚本分别准确测量 32px 面板头和 40px 窗格标题栏。
+
 ## 3. 没做完什么
 
 **完整 Electron 应用里的真实会话截图没有拍。** 当前隔离工作区没有完整的 Electron 构建产物和真实的 Bot 派发会话数据，本次用组件夹具加无头 Chromium 验证了真实组件与样式。需要用户在应用内打开 TCode 模式右侧面板做一次目视复核，确认实际主题与数据下的观感。
@@ -26,7 +28,7 @@
 
 ### 测试与静态检查
 
-9 个 Vitest 测试文件共 28 个用例全部通过，覆盖派发模型、派发交互、会话归属、OpenIDEA 文档与布局持久化、工作者身份格式化与微标。Web 与 Node 类型检查均退出码 0，oxfmt 和 oxlint 对全部改动和新增文件通过。完整命令输出和逐宽度测量数据见 `docs/reports/assets/2026-12-15-tcode-agent-session-panel/verification.txt`。
+9 个 Vitest 测试文件共 29 个用例全部通过，覆盖派发模型、派发交互、会话归属、OpenIDEA 文档与布局持久化、工作者身份格式化与微标。Web 与 Node 类型检查均退出码 0，oxfmt 和 oxlint 对全部改动和新增文件通过。完整命令输出和逐宽度测量数据见 `docs/reports/assets/2026-12-15-tcode-agent-session-panel/verification.txt`。
 
 ```sh
 node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts \
@@ -40,7 +42,7 @@ node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parall
 
 ### 无头浏览器布局断言
 
-`fixtures-shot` 生成 300、340、420、520、560px 五档宽度的深色和浅色截图共 10 张，夹具内的断言全部通过。独立脚本用 Playwright 无头 Chrome 读取实际 DOM 矩形，确认头部 Bot 身份区域与操作区 0 重叠、操作按钮两两 0 重叠、身份区和操作区不越出头部、各容器 `scrollWidth <= clientWidth`、展开列表限高可滚动且聊天区高度不少于 160px。340px 下的实测值为：头部 40px、标签条 36px、列表可视高度 207px（可滚动高度 1126px）、聊天区 233px、面板宽度 338/338；首行标题为“修复窄侧栏头部文字重叠”，身份微标为 `xsj-1000 · gpt-6.3-astra · max`。
+`fixtures-shot` 生成 300、340、420、520、560px 五档宽度的深色和浅色截图共 10 张，夹具内的断言全部通过。独立脚本用 Playwright 无头 Chrome 读取实际 DOM 矩形，分别测量并确认面板头 32px 与窗格标题栏 40px，确认头部 Bot 身份区域与操作区 0 重叠、操作按钮两两 0 重叠、身份区和操作区不越出头部、各容器 `scrollWidth <= clientWidth`、展开列表限高可滚动且聊天区高度不少于 160px。340px 下的实测值为：面板头 32px、标签条 36px、窗格标题栏 40px、列表可视高度 207px（可滚动高度 1126px）、聊天区 233px、面板宽度 338/338；首行标题为“修复窄侧栏头部文字重叠”，身份微标为 `xsj-1000 · gpt-6.3-astra · max`。
 
 这些截图来自组件夹具的无头 Chromium 渲染，证明窄宽布局、主题和重叠约束，不替代 Electron 完整应用验收。
 

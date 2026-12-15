@@ -2,7 +2,7 @@ TCode 智能体会话面板窄宽布局验证记录（2026-12-15）
 
 一、单元测试
 命令：node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/renderer/src/components/bots/dispatches src/renderer/src/components/code-mode src/renderer/src/components/bots/WorkerActivityRow.details.test.tsx src/renderer/src/components/native-chat/tools/tasks/dock/WorkerDockRow.identity.test.tsx src/shared/workers/worker-identity.test.ts --maxWorkers=2
-结果：9 个测试文件、28 个用例全部通过（8.02s）。
+结果：9 个测试文件、29 个用例全部通过（7.83s）。
 
 二、类型检查
 命令：node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json --checkers=4
@@ -11,7 +11,7 @@ TCode 智能体会话面板窄宽布局验证记录（2026-12-15）
 结果：退出码 0。
 
 三、格式与静态检查
-命令：oxfmt --check <全部 46 个改动和新增的 ts/tsx/css/json 文件>
+命令：oxfmt --check <全部改动和新增的 ts/tsx/css/json 文件>
 结果：All matched files use the correct format.
 命令：oxlint --deny-warnings <全部改动和新增的 ts/tsx 文件>
 结果：0 warning、0 error。
@@ -20,18 +20,18 @@ TCode 智能体会话面板窄宽布局验证记录（2026-12-15）
 命令：node config/scripts/component-fixtures/fixtures-shot.mjs 'code-mode/CodeConversationPanel:panel*' --theme both --out .cache/fixtures/final-shots
 结果：10 张截图（panel300/340/420/520/560 × dark/light）全部生成，fixture interact 断言全部通过，无 pageerror。
 独立断言脚本：node config/scripts/component-fixtures/verify-code-conversation-panel.mjs（Playwright headless Chrome 读取实际 DOM 矩形）
-断言项：头部 Bot 身份区域与操作区 0 重叠；操作按钮两两 0 重叠；身份与操作区不越出头部；面板/头部/会话条/派发条/列表无横向溢出（scrollWidth <= clientWidth）；首行标题不包含系统派发 preamble；首行身份微标包含分隔符与提供商/模型/思考等级；列表限定高度且可滚动；展开时聊天区高度不少于 160px。
+断言项：面板头准确为 32px、会话标签条 36px、窗格标题栏 40px（分别独立测量）；头部 Bot 身份区域与操作区 0 重叠；操作按钮两两 0 重叠；身份与操作区不越出头部；面板/头部/会话条/派发条/列表无横向溢出（scrollWidth <= clientWidth）；首行标题不包含系统派发 preamble；首行身份微标包含分隔符与提供商/模型/思考等级；列表限定高度且可滚动；展开时聊天区高度不少于 160px。
 
-实测数据（panelWidth | theme | ok | bannerWidth | actionsWidth | headerHeight | tabStripHeight | paneHeaderHeight | listHeight | listScrollHeight | transcriptHeight | panelScrollWidth/clientWidth | firstTitle | firstIdentity）：
-300 | dark | true | 114 | 143 | 40 | 36 | 40 | 207 | 1126 | 233 | 298/298 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
-300 | light | true | 114 | 143 | 40 | 36 | 40 | 207 | 1126 | 233 | 298/298 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
-340 | dark | true | 114 | 173 | 40 | 36 | 40 | 207 | 1126 | 233 | 338/338 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
-340 | light | true | 114 | 173 | 40 | 36 | 40 | 207 | 1126 | 233 | 338/338 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
-420 | dark | true | 176 | 173 | 40 | 36 | 40 | 207 | 1126 | 233 | 418/418 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
-420 | light | true | 176 | 173 | 40 | 36 | 40 | 207 | 1126 | 233 | 418/418 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
-520 | dark | true | 176 | 173 | 40 | 36 | 40 | 207 | 1126 | 233 | 518/518 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
-520 | light | true | 176 | 173 | 40 | 36 | 40 | 207 | 1126 | 233 | 518/518 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
-560 | dark | true | 176 | 233 | 40 | 36 | 40 | 207 | 1126 | 233 | 558/558 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
-560 | light | true | 176 | 233 | 40 | 36 | 40 | 207 | 1126 | 233 | 558/558 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
+实测数据（panelWidth | theme | ok | panelHeaderHeight | tabStripHeight | paneHeaderHeight | bannerWidth | actionsWidth | listHeight | listScrollHeight | transcriptHeight | panelScrollWidth/clientWidth | firstTitle | firstIdentity）：
+300 | dark | true | 32 | 36 | 40 | 114 | 143 | 207 | 1126 | 233 | 298/298 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
+300 | light | true | 32 | 36 | 40 | 114 | 143 | 207 | 1126 | 233 | 298/298 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
+340 | dark | true | 32 | 36 | 40 | 114 | 173 | 207 | 1126 | 233 | 338/338 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
+340 | light | true | 32 | 36 | 40 | 114 | 173 | 207 | 1126 | 233 | 338/338 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
+420 | dark | true | 32 | 36 | 40 | 176 | 173 | 207 | 1126 | 233 | 418/418 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
+420 | light | true | 32 | 36 | 40 | 176 | 173 | 207 | 1126 | 233 | 418/418 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
+520 | dark | true | 32 | 36 | 40 | 176 | 173 | 207 | 1126 | 233 | 518/518 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
+520 | light | true | 32 | 36 | 40 | 176 | 173 | 207 | 1126 | 233 | 518/518 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
+560 | dark | true | 32 | 36 | 40 | 176 | 233 | 207 | 1126 | 233 | 558/558 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
+560 | light | true | 32 | 36 | 40 | 176 | 233 | 207 | 1126 | 233 | 558/558 | 修复窄侧栏头部文字重叠 | xsj-1000 · gpt-6.3-astra · max
 
 说明：截图来自 component fixture 无头 Chromium 渲染真实 TabBar、NativeChatPaneHeader、BotInlineDispatchesBar 及 main.css 主题样式；面板壳层按实际 CodeConversationPanel / TabGroupPanel 的类名和 data 属性搭建。它证明窄宽布局、主题与重叠/溢出约束，不替代 Electron 完整应用验收。

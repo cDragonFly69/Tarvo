@@ -95,4 +95,29 @@ describe('useDispatchRouteIdentities', () => {
     })
     expect(dispatchIdentity(updated[0], hook.result.current).model).toBe('new-entry-model')
   })
+
+  it('resolves route identity for historical rows without agent or model metadata', async () => {
+    selection.mockResolvedValue(selectionWith('legacy-route-model'))
+    const entries = [
+      entry({
+        agentType: null,
+        model: null,
+        status: 'idle',
+        bucket: 'completed',
+        updatedAt: 3
+      })
+    ]
+    const hook = renderHook(({ items }) => useDispatchRouteIdentities(items), {
+      initialProps: { items: entries }
+    })
+    await waitFor(() => {
+      expect(hook.result.current.get('local:wt-1')?.model).toBe('legacy-route-model')
+    })
+    expect(selection).toHaveBeenCalledWith('session-1')
+    const identity = dispatchIdentity(entries[0], hook.result.current)
+    expect(identity.provider).toBe('xsj-1000')
+    expect(identity.model).toBe('legacy-route-model')
+    expect(identity.effort).toBe('max')
+    expect(identity.live).toBe(false)
+  })
 })

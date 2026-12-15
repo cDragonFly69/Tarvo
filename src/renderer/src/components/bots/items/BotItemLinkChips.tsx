@@ -240,7 +240,7 @@ function WorkerChip({
               effort={worker.effort}
               startedAt={startedAt}
               settledAt={settledAt}
-              live={canStop}
+              live={worker.state === 'running'}
               workspaceId={worker.worktreeId ?? null}
               task={worker.title}
               excludeElapsed

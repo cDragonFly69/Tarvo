@@ -119,7 +119,16 @@ export function useBotDispatches(bot: Bot | null): GroupedBotDispatches {
   const workspaceIds = useMemo(() => effectiveWorktrees.map((w) => w.id), [effectiveWorktrees])
   const statusById = useBotWorkerWorkspaceStatuses(workspaceIds)
   const projection = useAppStore((s) => s.agentStatusByPaneKey.projection)
-  const tabsByWorktree = useAppStore((s) => s.unifiedTabsByWorktree)
+  // Subscribe only to the child worktrees' dispatched chat sessions, as one stable string.
+  const sessionIdsKey = useAppStore((s) =>
+    effectiveWorktrees
+      .map((worktree) => botDispatchSessionId(s.unifiedTabsByWorktree, worktree.id) ?? '')
+      .join('\u0000')
+  )
+  const sessionIds = useMemo(
+    () => (sessionIdsKey ? sessionIdsKey.split('\u0000') : []),
+    [sessionIdsKey]
+  )
   const itemsRead = useBotItems(bot)
   const botItems = itemsRead.read?.items ?? EMPTY_ITEMS
 
@@ -127,7 +136,7 @@ export function useBotDispatches(bot: Bot | null): GroupedBotDispatches {
     if (!bot || effectiveWorktrees.length === 0) {
       return groupBotDispatches([])
     }
-    const entries: BotDispatchEntry[] = effectiveWorktrees.map((worktree) => {
+    const entries: BotDispatchEntry[] = effectiveWorktrees.map((worktree, index) => {
       const status = statusById.get(worktree.id) ?? 'idle'
       const bucket = classifyDispatchBucket(status)
       const rootKeys = projection.display.roots(worktree.id)
@@ -140,7 +149,7 @@ export function useBotDispatches(bot: Bot | null): GroupedBotDispatches {
       const summary = dispatchEntrySummary(leadRow?.entry, bucket)
       const updatedAt =
         leadRow?.entry.stateStartedAt || leadRow?.startedAt || worktree.lastActivityAt || 0
-      const sessionId = botDispatchSessionId(tabsByWorktree, worktree.id)
+      const sessionId = sessionIds[index] || null
       const startedAt = leadRow?.startedAt ?? leadRow?.entry.stateStartedAt ?? null
 
       return {
@@ -162,7 +171,7 @@ export function useBotDispatches(bot: Bot | null): GroupedBotDispatches {
       }
     })
     return groupBotDispatches(entries)
-  }, [bot, effectiveWorktrees, statusById, projection, tabsByWorktree, repoById, botItems])
+  }, [bot, effectiveWorktrees, statusById, projection, sessionIds, repoById, botItems])
 }
 
 export function openBotDispatchItemDetail(bot: Bot, itemUid: string | null): void {

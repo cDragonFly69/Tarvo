@@ -60,15 +60,22 @@ function rectsOverlap(a: DOMRect, b: DOMRect): boolean {
 
 function assertNoLayoutDefects(frame: HTMLElement, panelWidth: number): void {
   const panel = frame.querySelector<HTMLElement>('[data-code-conversations]')!
+  const panelHeader = panel.querySelector<HTMLElement>('[data-code-conversations-header]')!
   const header = panel.querySelector<HTMLElement>('.pane-title-bar')!
   const banner = panel.querySelector<HTMLElement>('[data-bot-home-banner]')!
   const trigger = panel.querySelector<HTMLElement>('[data-bot-home-banner-trigger]')!
   const actions = panel.querySelector<HTMLElement>('.pane-title-actions')!
   const panelRect = panel.getBoundingClientRect()
+  const panelHeaderRect = panelHeader.getBoundingClientRect()
   const headerRect = header.getBoundingClientRect()
   const bannerRect = banner.getBoundingClientRect()
   const triggerRect = trigger.getBoundingClientRect()
   const actionsRect = actions.getBoundingClientRect()
+  if (Math.round(panelHeaderRect.height) !== 32 || Math.round(headerRect.height) !== 40) {
+    throw new Error(
+      `Panel ${panelWidth}: unexpected header heights (${panelHeaderRect.height}, ${headerRect.height}).`
+    )
+  }
   if (bannerRect.width < 20 || triggerRect.width < 20) {
     throw new Error(`Panel ${panelWidth}: bot identity collapsed (${bannerRect.width}px)`)
   }
