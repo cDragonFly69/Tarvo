@@ -256,4 +256,81 @@ describe('useNativeChatBatchedProjectionInput', () => {
       vi.advanceTimersByTime(50)
     })
   })
+  it('commits immediately when off-page latestTurn interrupts, fails, or cancels inside the window', () => {
+    vi.useFakeTimers()
+    const initial = [message('start')]
+    const baseTurn = {
+      itemId: 'turn-item',
+      observedAt: 1,
+      turn: { turnId: 'turn-1', state: 'running' as const }
+    }
+    const hook = renderHook(
+      (input: UseNativeChatBatchedProjectionInputArgs) =>
+        useNativeChatBatchedProjectionInput(input),
+      { initialProps: props(initial, { latestTurn: baseTurn }) }
+    )
+    const criticalTurns = [
+      { ...baseTurn, turn: { ...baseTurn.turn, state: 'interrupted' as const } },
+      { ...baseTurn, turn: { ...baseTurn.turn, state: 'unverifiable' as const } },
+      {
+        ...baseTurn,
+        turn: { ...baseTurn.turn, state: 'completed' as const, outcome: 'failure' as const }
+      },
+      {
+        ...baseTurn,
+        turn: { ...baseTurn.turn, state: 'completed' as const, outcome: 'cancellation' as const }
+      }
+    ]
+    for (const [index, criticalTurn] of criticalTurns.entries()) {
+      const sessionKey = `latest-turn-${index}`
+      const ordinary = [message(`ordinary-turn-${index}`)]
+      act(() => {
+        hook.rerender(props(ordinary, { sessionKey, latestTurn: baseTurn }))
+      })
+      const pendingUpdate = [...ordinary, toolRunning(`pending-turn-${index}`)]
+      act(() => {
+        hook.rerender(props(pendingUpdate, { sessionKey, latestTurn: baseTurn }))
+      })
+      expect(hook.result.current.messages).toBe(ordinary)
+      act(() => {
+        hook.rerender(props(pendingUpdate, { sessionKey, latestTurn: criticalTurn }))
+      })
+      expect(hook.result.current.messages).toBe(pendingUpdate)
+      expect(hook.result.current.latestTurn).toBe(criticalTurn)
+      expect(vi.getTimerCount()).toBe(0)
+      act(() => {
+        vi.advanceTimersByTime(32)
+      })
+      expect(hook.result.current.messages).toBe(pendingUpdate)
+    }
+  })
+
+  it('keeps ordinary non-critical latestTurn progress batched', () => {
+    vi.useFakeTimers()
+    const initial = [message('start')]
+    const runningTurn = {
+      itemId: 'turn-item',
+      observedAt: 1,
+      turn: { turnId: 'turn-1', state: 'running' as const }
+    }
+    const { result, rerender } = renderHook(
+      (input: UseNativeChatBatchedProjectionInputArgs) =>
+        useNativeChatBatchedProjectionInput(input),
+      { initialProps: props(initial, { latestTurn: runningTurn }) }
+    )
+    const updated = [...initial, toolRunning('next')]
+    const completedTurn = {
+      ...runningTurn,
+      turn: { ...runningTurn.turn, state: 'completed' as const, outcome: 'success' as const }
+    }
+    act(() => {
+      rerender(props(updated, { latestTurn: completedTurn }))
+    })
+    expect(result.current.messages).toBe(initial)
+    act(() => {
+      vi.advanceTimersByTime(16)
+    })
+    expect(result.current.messages).toBe(updated)
+    expect(result.current.latestTurn).toBe(completedTurn)
+  })
 })

@@ -3,7 +3,9 @@ import type { AgentJournalRenderItem } from '../../../agent-session/journal/agen
 import type { NativeChatMessage } from '../../native-chat-types'
 import {
   isCriticalNativeChatJournalUpdate,
+  isCriticalNativeChatLatestTurnUpdate,
   isCriticalNativeChatMessage,
+  isCriticalNativeChatTranscriptLifecycle,
   isCriticalNativeChatUpdate
 } from './native-chat-critical-update'
 import { NativeChatUpdateBatcher } from './native-chat-update-batcher'
@@ -180,5 +182,65 @@ describe('critical projection updates', () => {
     expect(isCriticalNativeChatJournalUpdate([toolItem], [toolItem])).toBe(false)
     expect(isCriticalNativeChatJournalUpdate([toolItem], [toolItem, approvalItem])).toBe(true)
     expect(isCriticalNativeChatJournalUpdate([toolItem], [toolItem, interruptedTurn])).toBe(true)
+  })
+})
+
+describe('latest turn and transcript lifecycle critical signals', () => {
+  it('treats off-page interrupted, unverifiable, failed, and cancelled turns as immediate', () => {
+    const base = {
+      itemId: 'turn-item',
+      observedAt: 1,
+      turn: { turnId: 'turn-1', state: 'running' as const }
+    }
+    expect(
+      isCriticalNativeChatLatestTurnUpdate(base, {
+        ...base,
+        turn: { ...base.turn, state: 'interrupted' }
+      })
+    ).toBe(true)
+    expect(
+      isCriticalNativeChatLatestTurnUpdate(base, {
+        ...base,
+        turn: { ...base.turn, state: 'unverifiable' }
+      })
+    ).toBe(true)
+    expect(
+      isCriticalNativeChatLatestTurnUpdate(base, {
+        ...base,
+        turn: { ...base.turn, state: 'completed', outcome: 'failure' }
+      })
+    ).toBe(true)
+    expect(
+      isCriticalNativeChatLatestTurnUpdate(base, {
+        ...base,
+        turn: { ...base.turn, state: 'completed', outcome: 'cancellation' }
+      })
+    ).toBe(true)
+    expect(
+      isCriticalNativeChatLatestTurnUpdate(base, {
+        ...base,
+        turn: { ...base.turn, state: 'completed', outcome: 'success' }
+      })
+    ).toBe(false)
+    expect(isCriticalNativeChatLatestTurnUpdate(base, base)).toBe(false)
+    expect(
+      isCriticalNativeChatLatestTurnUpdate(undefined, {
+        ...base,
+        turn: { ...base.turn, state: 'interrupted' }
+      })
+    ).toBe(true)
+  })
+
+  it('treats an interrupted transcript lifecycle as a critical session signal', () => {
+    expect(
+      isCriticalNativeChatTranscriptLifecycle({ state: 'interrupted', turnId: 't', timestamp: 1 })
+    ).toBe(true)
+    expect(
+      isCriticalNativeChatTranscriptLifecycle({ state: 'working', turnId: 't', timestamp: 1 })
+    ).toBe(false)
+    expect(
+      isCriticalNativeChatTranscriptLifecycle({ state: 'completed', turnId: 't', timestamp: 1 })
+    ).toBe(false)
+    expect(isCriticalNativeChatTranscriptLifecycle(undefined)).toBe(false)
   })
 })

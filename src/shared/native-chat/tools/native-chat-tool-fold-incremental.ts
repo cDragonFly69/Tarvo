@@ -8,6 +8,14 @@ import { projectToolFoldRows } from './native-chat-tool-fold-projection'
 import type { ToolFoldRow, ToolFoldSourceLocation } from './native-chat-tool-fold-model'
 import type { NativeChatToolFoldKind } from './native-chat-tool-fold'
 import {
+  appendSourceVersion,
+  createSourceVersion,
+  materializeSourceVersion,
+  replaceSourceVersion,
+  resetSourceVersion,
+  type NativeToolFoldSourceVersion
+} from './native-chat-tool-fold-sources'
+import {
   appendContributionToRow,
   pairingForPlain,
   replaceRowContribution
@@ -21,6 +29,7 @@ export type IncrementalToolFoldOptions = {
 /** Incremental state behind foldToolMessages and folding units: appends and status revisions touch only deltas. */
 export class IncrementalToolFold {
   private readonly messages: NativeChatMessage[] = []
+  private sourceVersion: NativeToolFoldSourceVersion = createSourceVersion()
   private readonly indexBySource = new Map<NativeChatMessage, number>()
   private readonly sourceIdCounts = new Map<string, number>()
   private readonly locations = new Map<NativeChatMessage, ToolFoldSourceLocation[]>()
@@ -36,11 +45,22 @@ export class IncrementalToolFold {
   }
 
   get sources(): readonly NativeChatMessage[] {
-    return this.messages
+    return materializeSourceVersion(this.sourceVersion)
+  }
+
+  get firstSource(): NativeChatMessage | undefined {
+    return this.messages[0]
+  }
+
+  /** Captures the current version; later mutations keep this snapshot immutable for old unit handles. */
+  snapshotSources(): () => readonly NativeChatMessage[] {
+    const version = this.sourceVersion
+    return () => materializeSourceVersion(version)
   }
 
   append(message: NativeChatMessage, kind = this.kindOf(message)): void {
     this.messages.push(message)
+    this.sourceVersion = appendSourceVersion(this.sourceVersion, message)
     this.indexBySource.set(message, this.messages.length - 1)
     this.adjustIdCount(message.id, 1)
     this.cachedProjection = null
@@ -74,6 +94,7 @@ export class IncrementalToolFold {
       return false
     }
     this.messages[index] = newMessage
+    this.sourceVersion = replaceSourceVersion(this.sourceVersion, index, newMessage)
     this.indexBySource.delete(oldMessage)
     this.indexBySource.set(newMessage, index)
     this.adjustIdCount(oldMessage.id, -1)
@@ -103,6 +124,7 @@ export class IncrementalToolFold {
 
   reset(): void {
     this.messages.length = 0
+    this.sourceVersion = resetSourceVersion()
     this.indexBySource.clear()
     this.sourceIdCounts.clear()
     this.locations.clear()

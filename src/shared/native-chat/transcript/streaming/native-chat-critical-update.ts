@@ -1,3 +1,4 @@
+import type { AgentSessionLatestTurn } from '../../../agent-session/agent-session-wire'
 import type { AgentJournalRenderItem } from '../../../agent-session/journal/agent-session-journal-types'
 import { revisedInPlace } from '../../../agent-session/view/revised-in-place-lists'
 import { isNativeChatAskCall } from '../../input/questions/native-chat-ask-row'
@@ -5,7 +6,8 @@ import {
   isInterruptedStatusMessage,
   type NativeChatBlock,
   type NativeChatMessage,
-  type NativeChatTextBlock
+  type NativeChatTextBlock,
+  type NativeChatTurnLifecycle
 } from '../../native-chat-types'
 
 function isPermissionName(name: string): boolean {
@@ -80,6 +82,41 @@ function isCriticalTurnOutcome(outcome: string | undefined): boolean {
     outcome === 'interruption' ||
     outcome === 'unconfirmed'
   )
+}
+
+export function isCriticalNativeChatLatestTurnUpdate(
+  previous: AgentSessionLatestTurn | null | undefined,
+  next: AgentSessionLatestTurn | null | undefined
+): boolean {
+  if (previous === next || !next) {
+    return false
+  }
+  const turn = next.turn
+  const critical =
+    turn.state === 'interrupted' ||
+    turn.state === 'unverifiable' ||
+    isCriticalTurnOutcome(turn.outcome)
+  if (!critical) {
+    return false
+  }
+  if (!previous) {
+    return true
+  }
+  if (previous.itemId !== next.itemId || previous.observedAt !== next.observedAt) {
+    return true
+  }
+  return (
+    previous.turn.turnId !== turn.turnId ||
+    previous.turn.state !== turn.state ||
+    previous.turn.outcome !== turn.outcome ||
+    previous.turn.completedAt !== turn.completedAt
+  )
+}
+
+export function isCriticalNativeChatTranscriptLifecycle(
+  lifecycle: NativeChatTurnLifecycle | null | undefined
+): boolean {
+  return lifecycle?.state === 'interrupted'
 }
 
 export function isCriticalNativeChatJournalItem(item: AgentJournalRenderItem): boolean {

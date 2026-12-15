@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-15T06:25:16.313Z",
+  "generatedAt": "2026-12-15T06:43:09.625Z",
   "runtime": "v26.12.1",
-  "methodology": "Each timing scenario ran three measured rounds after a 50-call warmup; reported values are medians of the rounds. Input latency is simulated on a virtual event loop using measured callback durations, with one tool operation every 1 ms (2,000 operations over 2,000 ms virtual time) and input events every 8 ms.",
+  "methodology": "All four comparison groups use the identical 1,000-tool-call fixture (1,000 appends + 1,000 status revisions, 100-message history prefix). Each timing scenario ran three measured rounds after a 50-call warmup; reported values are medians. Fold groups: legacy no-batch folds synchronously per operation; batched groups simulate operations arriving every 1 ms with a 16 ms short-window flush. Typing groups: all groups use a virtual event loop with operations every 1 ms (2,000 operations over 2,000 ms virtual time) and input events every 8 ms. Both benchmark scripts read every folded row row.blocks.length at simulated render commit/flush points for symmetry with the eager legacy fold.",
   "scenarios": {
     "fold1000ToolCalls": {
       "toolCalls": 1000,
@@ -9,25 +9,64 @@
       "historyPrefixMessages": 100,
       "rounds": 3,
       "beforeFull": {
-        "totalMs": 60.397542000000044,
-        "appendP50Ms": 0.027708000000075117,
-        "appendP95Ms": 0.048957999999970525,
-        "updateP50Ms": 0.02762499999994361,
-        "updateP95Ms": 0.0522080000000642
+        "totalMs": 52.72574999999995,
+        "appendP50Ms": 0.025624999999990905,
+        "appendP95Ms": 0.040625000000034106,
+        "updateP50Ms": 0.025666999999998552,
+        "updateP95Ms": 0.04066700000004175,
+        "flushes": 0,
+        "renderedRows": 101,
+        "renderedBlocks": 2101
       },
       "beforeLastGroup": {
-        "totalMs": 47.28354099999996,
-        "appendP50Ms": 0.019249999999942702,
-        "appendP95Ms": 0.046208000000035554,
-        "updateP50Ms": 0.019584000000008928,
-        "updateP95Ms": 0.04733299999998053
+        "totalMs": 35.35287499999998,
+        "appendP50Ms": 0.01637500000003911,
+        "appendP95Ms": 0.032874999999989996,
+        "updateP50Ms": 0.016791999999952623,
+        "updateP95Ms": 0.032833999999979824,
+        "flushes": 0,
+        "renderedRows": 1,
+        "renderedBlocks": 2001
       },
-      "afterIncremental": {
-        "totalMs": 10.025333000000046,
-        "appendP50Ms": 0.0029999999999290594,
-        "appendP95Ms": 0.005625000000009095,
-        "updateP50Ms": 0.0038749999999936335,
-        "updateP95Ms": 0.009999999999990905
+      "incrementalOnly": {
+        "totalMs": 31.113292,
+        "appendP50Ms": 0.012584000000060769,
+        "appendP95Ms": 0.02604100000002063,
+        "updateP50Ms": 0.01333399999998619,
+        "updateP95Ms": 0.027582999999992808,
+        "flushes": 0,
+        "renderedRows": 101,
+        "renderedBlocks": 2101
+      },
+      "batchOnlyLegacyFull": {
+        "totalMs": 5.081294999999159,
+        "appendP50Ms": 0.00004200000000764703,
+        "appendP95Ms": 0.00012500000002546585,
+        "updateP50Ms": 0.00004200000000764703,
+        "updateP95Ms": 0.00008400000001529406,
+        "flushes": 118,
+        "renderedRows": 101,
+        "renderedBlocks": 2101
+      },
+      "batchOnlyLegacyLastGroup": {
+        "totalMs": 2.8122639999998,
+        "appendP50Ms": 0.00004200000000764703,
+        "appendP95Ms": 0.00008400000001529406,
+        "updateP50Ms": 0.00004200000000764703,
+        "updateP95Ms": 0.00008300000001781882,
+        "flushes": 118,
+        "renderedRows": 1,
+        "renderedBlocks": 2001
+      },
+      "incrementalBatched": {
+        "totalMs": 5.382848000001786,
+        "appendP50Ms": 0.001167000000009466,
+        "appendP95Ms": 0.0025829999999587017,
+        "updateP50Ms": 0.002333000000021457,
+        "updateP95Ms": 0.003290999999990163,
+        "flushes": 118,
+        "renderedRows": 101,
+        "renderedBlocks": 2101
       },
       "parity": {
         "checksPerRound": 2000,
@@ -42,30 +81,63 @@
       "rounds": 3,
       "beforeFull": {
         "inputEvents": 250,
-        "inputP50Ms": 0.0282919999999649,
-        "inputP95Ms": 0.06408299999998235,
-        "inputMaxMs": 0.8684580000001461,
-        "totalWorkMs": 68.28237200000035,
+        "inputP50Ms": 0.02529200000003584,
+        "inputP95Ms": 0.0394579999999678,
+        "inputMaxMs": 0.04658300000005511,
+        "totalWorkMs": 52.400183000008155,
         "flushes": 0,
-        "renderedRows": 0
+        "renderedRows": 101,
+        "renderedBlocks": 2101
       },
       "beforeLastGroup": {
         "inputEvents": 250,
-        "inputP50Ms": 0.01945800000021336,
-        "inputP95Ms": 0.046917000000121334,
-        "inputMaxMs": 0.1845419999999649,
-        "totalWorkMs": 52.25515599998903,
+        "inputP50Ms": 0.01654200000007222,
+        "inputP95Ms": 0.030957999999827734,
+        "inputMaxMs": 0.1319579999999405,
+        "totalWorkMs": 34.57371700000351,
         "flushes": 0,
-        "renderedRows": 0
+        "renderedRows": 1,
+        "renderedBlocks": 2001
       },
-      "afterIncrementalBatched": {
+      "incrementalOnly": {
         "inputEvents": 250,
-        "inputP50Ms": 0.002375000000029104,
-        "inputP95Ms": 0.00416599999994105,
-        "inputMaxMs": 0.060500000000047294,
-        "totalWorkMs": 5.404215999996495,
+        "inputP50Ms": 0.013167000000066764,
+        "inputP95Ms": 0.022167000000081316,
+        "inputMaxMs": 0.03837500000008731,
+        "totalWorkMs": 27.476570999998103,
+        "flushes": 0,
+        "renderedRows": 101,
+        "renderedBlocks": 2101
+      },
+      "batchOnlyLegacyFull": {
+        "inputEvents": 250,
+        "inputP50Ms": 0.000041999999893960194,
+        "inputP95Ms": 0.00008400000001529406,
+        "inputMaxMs": 0.0002500000000509317,
+        "totalWorkMs": 4.032283999996935,
         "flushes": 118,
-        "renderedRows": 101
+        "renderedRows": 101,
+        "renderedBlocks": 2101
+      },
+      "batchOnlyLegacyLastGroup": {
+        "inputEvents": 250,
+        "inputP50Ms": 0.000041999999893960194,
+        "inputP95Ms": 0.00008400000001529406,
+        "inputMaxMs": 0.00016699999991942605,
+        "totalWorkMs": 2.9444430000096418,
+        "flushes": 118,
+        "renderedRows": 1,
+        "renderedBlocks": 2001
+      },
+      "incrementalBatched": {
+        "inputEvents": 250,
+        "inputP50Ms": 0.002124999999978172,
+        "inputP95Ms": 0.0029580000000350992,
+        "inputMaxMs": 0.019457999999985987,
+        "totalWorkMs": 4.6435160000091855,
+        "flushes": 118,
+        "renderedRows": 101,
+        "renderedBlocks": 2101
       }
     },
     "rapidSessionSwitching": {
@@ -122,6 +194,27 @@
       ],
       "passed": true,
       "pendingFlushesAfterUrgent": 0
+    },
+    "latestTurnImmediate": {
+      "results": [
+        {
+          "name": "interrupted",
+          "critical": true
+        },
+        {
+          "name": "unverifiable",
+          "critical": true
+        },
+        {
+          "name": "failure",
+          "critical": true
+        },
+        {
+          "name": "cancellation",
+          "critical": true
+        }
+      ],
+      "passed": true
     }
   }
 }

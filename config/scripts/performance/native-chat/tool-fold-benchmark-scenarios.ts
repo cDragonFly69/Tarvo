@@ -1,149 +1,15 @@
-import { performance } from 'node:perf_hooks'
 import { isDeepStrictEqual } from 'node:util'
 import type { NativeChatMessage } from '../../../../src/shared/native-chat/native-chat-types'
 import { nativeChatToolFoldKind } from '../../../../src/shared/native-chat/tools/native-chat-tool-fold'
 import { IncrementalToolFold } from '../../../../src/shared/native-chat/tools/native-chat-tool-fold-incremental'
 import {
   isCriticalNativeChatJournalUpdate,
+  isCriticalNativeChatLatestTurnUpdate,
   isCriticalNativeChatUpdate
 } from '../../../../src/shared/native-chat/transcript/streaming/native-chat-critical-update'
 import { NativeChatUpdateBatcher } from '../../../../src/shared/native-chat/transcript/streaming/native-chat-update-batcher'
 import { legacyFoldToolMessages } from './tool-fold-legacy-baseline'
-import {
-  buildActiveHead,
-  buildHistoryPrefix,
-  buildToolCalls,
-  criticalFixtures,
-  type ToolCallFixture
-} from './tool-fold-benchmark-fixture'
-
-export function percentile(samples: readonly number[], rank: number): number {
-  if (samples.length === 0) {
-    return 0
-  }
-  const sorted = [...samples].sort((left, right) => left - right)
-  return sorted[Math.min(sorted.length - 1, Math.floor(rank * (sorted.length - 1)))] ?? 0
-}
-
-type TimingSummary = {
-  totalMs: number
-  appendP50Ms: number
-  appendP95Ms: number
-  updateP50Ms: number
-  updateP95Ms: number
-}
-
-function summarize(total: number, appends: number[], updates: number[]): TimingSummary {
-  return {
-    totalMs: total,
-    appendP50Ms: percentile(appends, 0.5),
-    appendP95Ms: percentile(appends, 0.95),
-    updateP50Ms: percentile(updates, 0.5),
-    updateP95Ms: percentile(updates, 0.95)
-  }
-}
-
-function runLegacyBaseline(
-  prefix: readonly NativeChatMessage[],
-  head: NativeChatMessage,
-  calls: readonly ToolCallFixture[],
-  scope: 'full' | 'last-group'
-): TimingSummary {
-  const active = scope === 'full' ? [...prefix, head] : [head]
-  const appends: number[] = []
-  const updates: number[] = []
-  const started = performance.now()
-  for (const { running, done } of calls) {
-    active.push(running)
-    let at = performance.now()
-    legacyFoldToolMessages(active)
-    appends.push(performance.now() - at)
-    active[active.length - 1] = done
-    at = performance.now()
-    legacyFoldToolMessages(active)
-    updates.push(performance.now() - at)
-  }
-  return summarize(performance.now() - started, appends, updates)
-}
-
-function runIncremental(
-  prefix: readonly NativeChatMessage[],
-  head: NativeChatMessage,
-  calls: readonly ToolCallFixture[]
-): TimingSummary {
-  const folder = new IncrementalToolFold({ kindOf: nativeChatToolFoldKind })
-  for (const message of prefix) {
-    folder.append(message)
-  }
-  folder.append(head)
-  const appends: number[] = []
-  const updates: number[] = []
-  const started = performance.now()
-  for (const { running, done } of calls) {
-    let at = performance.now()
-    folder.append(running, 'tool')
-    folder.projection()
-    appends.push(performance.now() - at)
-    at = performance.now()
-    if (!folder.replace(running, done, 'tool')) {
-      throw new Error(`Incremental replace failed for ${running.id}`)
-    }
-    folder.projection()
-    updates.push(performance.now() - at)
-  }
-  return summarize(performance.now() - started, appends, updates)
-}
-
-function checkFoldParity(
-  prefix: readonly NativeChatMessage[],
-  head: NativeChatMessage,
-  calls: readonly ToolCallFixture[]
-): { checks: number; parity: boolean } {
-  const folder = new IncrementalToolFold({ kindOf: nativeChatToolFoldKind })
-  const messages = [...prefix]
-  for (const message of messages) {
-    folder.append(message)
-  }
-  messages.push(head)
-  folder.append(head)
-  let checks = 0
-  for (const { running, done } of calls) {
-    messages.push(running)
-    folder.append(running, 'tool')
-    if (!isDeepStrictEqual(folder.projection().rows, legacyFoldToolMessages(messages))) {
-      return { checks, parity: false }
-    }
-    checks += 1
-    messages[messages.length - 1] = done
-    if (!folder.replace(running, done, 'tool')) {
-      return { checks, parity: false }
-    }
-    if (!isDeepStrictEqual(folder.projection().rows, legacyFoldToolMessages(messages))) {
-      return { checks, parity: false }
-    }
-    checks += 1
-  }
-  return { checks, parity: true }
-}
-
-export function runFoldBenchmark(toolCalls = 1000) {
-  const prefix = buildHistoryPrefix(100)
-  const head = buildActiveHead()
-  const calls = buildToolCalls(toolCalls)
-  const full = runLegacyBaseline(prefix, head, calls, 'full')
-  const lastGroup = runLegacyBaseline(prefix, head, calls, 'last-group')
-  const incremental = runIncremental(prefix, head, calls)
-  const parity = checkFoldParity(prefix, head, calls)
-  return {
-    toolCalls,
-    operations: toolCalls * 2,
-    historyPrefixMessages: prefix.length,
-    beforeFull: full,
-    beforeLastGroup: lastGroup,
-    afterIncremental: incremental,
-    parity
-  }
-}
+import { buildActiveHead, buildToolCalls, criticalFixtures } from './tool-fold-benchmark-fixture'
 
 export function checkRapidSessionSwitching() {
   const sessionIds = ['session-a', 'session-b', 'session-c', 'session-d']
@@ -296,5 +162,44 @@ export function checkCriticalImmediate() {
         result.pendingTimersAfterUrgent === 0
     ),
     pendingFlushesAfterUrgent: scheduled.filter((entry) => entry.active).length
+  }
+}
+
+export function checkLatestTurnImmediate() {
+  const base = {
+    itemId: 'turn-item',
+    observedAt: 1,
+    turn: { turnId: 'turn-1', state: 'running' as const }
+  }
+  const cases = [
+    {
+      name: 'interrupted',
+      next: { ...base, turn: { ...base.turn, state: 'interrupted' as const } }
+    },
+    {
+      name: 'unverifiable',
+      next: { ...base, turn: { ...base.turn, state: 'unverifiable' as const } }
+    },
+    {
+      name: 'failure',
+      next: {
+        ...base,
+        turn: { ...base.turn, state: 'completed' as const, outcome: 'failure' as const }
+      }
+    },
+    {
+      name: 'cancellation',
+      next: {
+        ...base,
+        turn: { ...base.turn, state: 'completed' as const, outcome: 'cancellation' as const }
+      }
+    }
+  ]
+  return {
+    results: cases.map((entry) => ({
+      name: entry.name,
+      critical: isCriticalNativeChatLatestTurnUpdate(base, entry.next)
+    })),
+    passed: cases.every((entry) => isCriticalNativeChatLatestTurnUpdate(base, entry.next))
   }
 }

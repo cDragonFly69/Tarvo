@@ -9,6 +9,7 @@ import type { AgentSessionLatestTurn } from '../../../../../../shared/agent-sess
 import { createNativeChatMessageListProjection } from './native-chat-message-list-projection'
 import { createNativeChatConversationProjection } from './native-chat-conversation-projection'
 import { useNativeChatBatchedProjectionInput } from './native-chat-projection-input-batch'
+import { isCriticalNativeChatTranscriptLifecycle } from '../../../../../../shared/native-chat/transcript/streaming/native-chat-critical-update'
 import type { NativeChatLiveSession } from '../../session/terminal/read/native-chat-live-session-contract'
 import {
   noteStreamedTextDerivation,
@@ -37,7 +38,10 @@ export function useNativeChatTranscriptProjection(
     journalSubmissions,
     latestTurn,
     sessionKey: `${session.agent}:${session.sessionId ?? ''}:${session.transcriptIdentity ?? ''}`,
-    criticalSession: session.status === 'error' || session.hookAwaitingInput === true
+    criticalSession:
+      session.status === 'error' ||
+      session.hookAwaitingInput === true ||
+      isCriticalNativeChatTranscriptLifecycle(session.transcriptLifecycle)
   })
   const projection = useMemo(() => {
     const projected = projectMessages(

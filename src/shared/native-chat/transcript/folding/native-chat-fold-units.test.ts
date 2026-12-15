@@ -74,3 +74,43 @@ it('appends and revises a unit without refolding its earlier members', () => {
   )
   expect(unit.rows[0]?.blocks).toHaveLength(102)
 })
+
+it('keeps an older unit handle immutable while its folder advances', () => {
+  const ids = new Set<string>()
+  const kinds = new Map<NativeChatMessage, ReturnType<typeof nativeChatToolFoldKind>>()
+  const firstTool = toolRow('call-old')
+  const doneTool: NativeChatMessage = {
+    ...firstTool,
+    blocks: [
+      callBlock('call-old', 'completed'),
+      { type: 'tool-result', output: 'ok', callId: 'call-old' }
+    ]
+  }
+  for (const item of [head, firstTool, doneTool]) {
+    ids.add(item.id)
+    kinds.set(item, nativeChatToolFoldKind(item))
+  }
+  const original = buildNativeChatFoldUnit([head], ids, kinds, undefined, stripNoiseMessages)
+  const originalSources = original.sources
+  expect(originalSources).toEqual([head])
+  const withTool = appendNativeChatFoldUnit(original, [firstTool], kinds, stripNoiseMessages)
+  const withToolSources = withTool.sources
+  expect(original.sources).toBe(originalSources)
+  expect(original.sources).toEqual([head])
+  expect(original.rows[0]?.blocks).toHaveLength(1)
+  expect(withToolSources).toEqual([head, firstTool])
+  const withDone = replaceNativeChatFoldUnitMessages(
+    withTool,
+    new Map([[firstTool, doneTool]]),
+    ids,
+    kinds,
+    stripNoiseMessages
+  )
+  expect(original.sources).toBe(originalSources)
+  expect(original.sources).toEqual([head])
+  expect(withTool.sources).toBe(withToolSources)
+  expect(withTool.sources).toEqual([head, firstTool])
+  expect(withTool.rows[0]?.blocks).toHaveLength(2)
+  expect(withDone.sources).toEqual([head, doneTool])
+  expect(withDone.rows[0]?.blocks).toHaveLength(3)
+})

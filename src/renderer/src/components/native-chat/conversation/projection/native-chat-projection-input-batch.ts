@@ -7,6 +7,7 @@ import type { AgentSessionLatestTurn } from '../../../../../../shared/agent-sess
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import {
   isCriticalNativeChatJournalUpdate,
+  isCriticalNativeChatLatestTurnUpdate,
   isCriticalNativeChatUpdate
 } from '../../../../../../shared/native-chat/transcript/streaming/native-chat-critical-update'
 import { NativeChatUpdateBatcher } from '../../../../../../shared/native-chat/transcript/streaming/native-chat-update-batcher'
@@ -28,6 +29,7 @@ type BatchState = {
   committed: NativeChatProjectionInput
   sessionKey: string
   mounted: boolean
+  shouldCancelBatch: boolean
 }
 
 function sameInput(left: NativeChatProjectionInput, right: NativeChatProjectionInput): boolean {
@@ -56,13 +58,22 @@ export function useNativeChatBatchedProjectionInput(
       journalSubmissions,
       latestTurn
     }
-    stateRef.current = { lastRaw: initial, committed: initial, sessionKey, mounted: true }
+    stateRef.current = {
+      lastRaw: initial,
+      committed: initial,
+      sessionKey,
+      mounted: true,
+      shouldCancelBatch: false
+    }
   }
   if (batcherRef.current === null) {
     batcherRef.current = new NativeChatUpdateBatcher<NativeChatProjectionInput>({
       onFlush: (_value, key) => {
         const state = stateRef.current
         if (!state || !state.mounted || state.sessionKey !== key) {
+          return
+        }
+        if (state.committed === state.lastRaw) {
           return
         }
         state.committed = state.lastRaw
@@ -79,7 +90,7 @@ export function useNativeChatBatchedProjectionInput(
     latestTurn
   }
   if (state.sessionKey !== sessionKey) {
-    batcherRef.current.cancel()
+    state.shouldCancelBatch = true
     state.sessionKey = sessionKey
     state.lastRaw = next
     state.committed = next
@@ -90,13 +101,15 @@ export function useNativeChatBatchedProjectionInput(
       criticalSession ||
       (previous.messages !== messages && isCriticalNativeChatUpdate(previous.messages, messages)) ||
       (previous.journalItems !== journalItems &&
-        isCriticalNativeChatJournalUpdate(previous.journalItems, journalItems))
+        isCriticalNativeChatJournalUpdate(previous.journalItems, journalItems)) ||
+      (previous.latestTurn !== latestTurn &&
+        isCriticalNativeChatLatestTurnUpdate(previous.latestTurn, latestTurn))
     if (urgent) {
-      batcherRef.current.cancel()
+      state.shouldCancelBatch = true
       state.committed = next
     }
   } else if (criticalSession && state.committed !== state.lastRaw) {
-    batcherRef.current.cancel()
+    state.shouldCancelBatch = true
     state.committed = state.lastRaw
   }
 
@@ -104,6 +117,10 @@ export function useNativeChatBatchedProjectionInput(
     const current = stateRef.current
     if (!current || !current.mounted) {
       return
+    }
+    if (current.shouldCancelBatch) {
+      current.shouldCancelBatch = false
+      batcherRef.current?.cancel()
     }
     if (current.sessionKey !== sessionKey || current.committed === current.lastRaw) {
       return

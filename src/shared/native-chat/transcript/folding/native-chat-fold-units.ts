@@ -14,6 +14,7 @@ export type NativeChatFoldUnit = {
   sources: readonly NativeChatMessage[]
   rows: NativeChatMessage[]
   orphans: readonly NativeChatOrphanOrigin[]
+  /** Internal state linear-owned by builders; the snapshot fields above stay immutable for old handles. */
   fold?: IncrementalToolFold
 }
 
@@ -46,7 +47,7 @@ export function nativeChatFoldUnitAccepts(
   if (kind !== 'tool' && kind !== 'sidecar' && kind !== 'pass') {
     return false
   }
-  const head = unit.sources[0]
+  const head = unit.fold?.firstSource ?? unit.sources[0]
   return (
     head !== undefined &&
     head.role === 'assistant' &&
@@ -65,8 +66,11 @@ function finishFoldUnit(
   finish: NativeChatFoldUnitFinish
 ): NativeChatFoldUnit {
   const projection = fold.projection()
+  const snapshotSources = fold.snapshotSources()
   return {
-    sources: fold.sources,
+    get sources(): readonly NativeChatMessage[] {
+      return snapshotSources()
+    },
     rows: finish(projection.rows),
     orphans: projection.orphans,
     fold
