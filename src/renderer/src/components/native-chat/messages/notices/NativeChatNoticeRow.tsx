@@ -239,7 +239,7 @@ export function NativeChatNoticeRow({
             )
     const payload = block.providerFrame?.payload
     return (
-      <Details.NativeChatDetailsDisclosure summary={summary} bodyClassName={toneClass(look.tone)}>
+      <Details.NativeChatDetailsDisclosure summary={summary} bodyClassName={TONE_CLASS[look.tone]}>
         {block.text}
         {payload ? '\n\n' : ''}
         {payload?.truncated

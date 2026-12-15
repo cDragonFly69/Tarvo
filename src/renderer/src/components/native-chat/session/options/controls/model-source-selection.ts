@@ -4,6 +4,8 @@ import type {
   CcSwitchRoute
 } from '../../../../../../../shared/cc-switch/cc-switch-types'
 import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
+import { clientModelBrand, nativeChatModelBrand } from './native-chat-model-brand'
+import { isOfficialOrSubscriptionProvider } from './provider-source-categories'
 import {
   antigravityAccountIdFromProviderId,
   type ModelRouteClientApp
@@ -40,7 +42,7 @@ export function launchBrowsedModel(
 }
 
 export async function switchCompatibleModelSource(
-  control: NativeChatCcSwitchControl,
+  control: Pick<NativeChatCcSwitchControl, 'selection' | 'select'>,
   app: CcSwitchApp,
   provider: CcSwitchProvider,
   currentModel: string | undefined,
@@ -52,17 +54,31 @@ export async function switchCompatibleModelSource(
   if (provider.id === control.selection.route?.providerId) {
     return true
   }
-  const api = window.api.ccSwitch
-  const models =
-    api && currentModel && !provider.models.some((entry) => entry.id === currentModel)
-      ? await api.models({ app, providerId: provider.id })
-      : provider.models
-  const nextModel = currentModel
-    ? models.find((entry) => entry.id === currentModel)
-    : (models.find((entry) => entry.configured) ?? models[0])
-  if (!nextModel) {
-    return false
+  const { models } = provider
+  const configured = models.find((entry) => entry.configured)
+  if (!currentModel) {
+    const initial = configured ?? models[0]
+    if (!initial) {
+      return false
+    }
+    await control.select(routeFor(initial.id, provider, app))
+    return true
   }
-  await control.select(routeFor(nextModel.id, { ...provider, models }, app))
+  const official = isOfficialOrSubscriptionProvider(provider)
+  // Official entries can contain only launch presets. They never expose an API-key catalog.
+  const retainNative =
+    official && !configured && nativeChatModelBrand(currentModel) === clientModelBrand(app)
+  let target = provider
+  if (!retainNative && !models.some((entry) => entry.id === currentModel)) {
+    if (official || provider.authentication !== 'api' || !window.api?.ccSwitch) {
+      return false
+    }
+    const discovered = await window.api.ccSwitch.models({ app, providerId: provider.id })
+    if (!discovered.some((entry) => entry.id === currentModel)) {
+      return false
+    }
+    target = { ...provider, models: discovered }
+  }
+  await control.select(routeFor(currentModel, target, app, control.selection.route?.effort))
   return true
 }
