@@ -1,0 +1,1731 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <title>Tavro · 底部布局 · 第二版</title>
+    <style>
+      /* Tavro — src/renderer/src/assets/main.css */
+      :root {
+        color-scheme: light;
+        --background: #fff;
+        --foreground: #0a0a0a;
+        --card: #fff;
+        --popover: #fff;
+        --primary: #171717;
+        --primary-foreground: #fafafa;
+        --accent: #f5f5f5;
+        --muted-foreground: #696969;
+        --border: #e5e5e5;
+        --worktree-sidebar: #f5f5f5;
+        --worktree-sidebar-accent: #eaeaea;
+        --status-success: #147638;
+        --ring: #0a84ff;
+        --radius: 0.625rem;
+        --shadow-floating: 0 10px 24px rgb(0 0 0 / 0.18);
+        --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+        --track: color-mix(in srgb, var(--foreground) 11%, var(--background));
+        --ink: color-mix(in srgb, var(--foreground) 65%, var(--background));
+        --label: color-mix(in srgb, var(--foreground) 79%, var(--background));
+        --chrome: color-mix(in srgb, var(--worktree-sidebar) 78%, var(--card));
+        --desk: color-mix(in srgb, var(--worktree-sidebar-accent) 75%, var(--background));
+        --line: color-mix(in srgb, var(--foreground) 13%, var(--background));
+        --bar: 2.5rem;
+        --hit: 2.25rem;
+        --rail: clamp(16.5rem, 19.6%, 19rem);
+        --side: clamp(17rem, 20.3%, 19.75rem);
+        --cols: var(--rail) minmax(0, 1fr) var(--side);
+      }
+      :root.dark {
+        color-scheme: dark;
+        --background: #0b0b0e;
+        --foreground: #f2f2f7;
+        --card: #16161b;
+        --popover: #1b1b22;
+        --primary: #f2f2f7;
+        --primary-foreground: #0d0d10;
+        --accent: #2c2c35;
+        --muted-foreground: #a1a1aa;
+        --border: rgb(255 255 255 / 0.08);
+        --worktree-sidebar: #141419;
+        --worktree-sidebar-accent: #1f1f27;
+        --status-success: #86efac;
+        --desk: color-mix(in srgb, var(--background) 12%, var(--accent));
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--desk);
+        color: var(--foreground);
+        font:
+          400 0.875rem/1.45 Geist,
+          -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      select {
+        font: inherit;
+        font-variant-numeric: tabular-nums;
+        color: inherit;
+        border: 0;
+        cursor: pointer;
+      }
+      button {
+        min-height: var(--hit);
+        min-width: var(--hit);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.375rem;
+        background: transparent;
+        border-radius: calc(0.8 * var(--radius));
+        padding: 0 0.5rem;
+        white-space: nowrap;
+        transition:
+          background-color 0.12s,
+          color 0.12s;
+      }
+      button:hover,
+      button[aria-expanded='true'],
+      button[aria-pressed='true'],
+      select:hover {
+        color: var(--foreground);
+        background: var(--worktree-sidebar-accent);
+      }
+      button:active {
+        background: var(--track);
+      }
+      :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: -2px;
+      }
+      h1,
+      h2,
+      p,
+      figure {
+        margin: 0;
+      }
+      strong,
+      h1,
+      h2,
+      b {
+        font-weight: 600;
+      }
+      small {
+        font-size: 0.75rem;
+        color: var(--ink);
+      }
+      svg {
+        display: block;
+        flex-shrink: 0;
+        width: 1rem;
+        height: 1rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      svg.logo {
+        stroke: none;
+        fill: currentColor;
+      }
+      .mono {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+      }
+      .cut {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .grow {
+        flex: 1;
+        min-width: 0;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+      }
+      .dim {
+        color: var(--ink);
+      }
+
+      .tools select {
+        appearance: none;
+        height: var(--hit);
+        padding: 0 1.75rem 0 0.5rem;
+        border-radius: calc(0.8 * var(--radius));
+        background: transparent;
+      }
+      .tools label {
+        position: relative;
+      }
+      .tools label svg {
+        position: absolute;
+        pointer-events: none;
+        right: 0.375rem;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 0.875rem;
+      }
+      .tools button {
+        padding: 0 0.625rem;
+      }
+      .segments {
+        display: flex;
+        align-items: center;
+        padding: 2px;
+        border-radius: var(--radius);
+        background: var(--worktree-sidebar-accent);
+      }
+      .segments button {
+        min-height: calc(var(--hit) - 4px);
+        min-width: var(--hit);
+        padding: 0 0.5rem;
+      }
+      .segments button[aria-pressed='true'] {
+        background: var(--popover);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+        color: var(--foreground);
+      }
+      .sep {
+        flex: none;
+        width: 1px;
+        height: 1rem;
+        background: var(--line);
+        margin: 0 0.25rem;
+      }
+
+
+:root {
+  --quiet:color-mix(in srgb,var(--foreground) 60%,var(--background));
+  --thin:color-mix(in srgb,var(--foreground) 9%,var(--background));
+  --edge:color-mix(in srgb,var(--foreground) 4%,var(--background));
+  --hover:color-mix(in srgb,var(--foreground) 7%,transparent);
+  --rail:clamp(16.5rem,19.6%,19rem);
+  --side:clamp(17rem,20.4%,19.75rem);
+  --desk:var(--worktree-sidebar-accent);
+  --window:var(--background);
+  --muted:var(--muted-foreground);
+  --green:#147638;
+  --red:#ad0707;
+  --blue:#0a84ff;
+}
+:root.dark {
+  --desk:color-mix(in srgb,var(--accent) 74%,var(--card));
+  --green:#81b88b;
+  --red:color-mix(in srgb,#c74e39 72%,var(--foreground));
+  --quiet:color-mix(in srgb,var(--foreground) 59%,var(--background));
+}
+body { background:var(--desk) }
+header, main, .caption { width:min(calc(100% - 4.5rem),98rem); margin-inline:auto }
+header { min-height:5.25rem; padding-block:1rem; display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap; font-size:.8125rem }
+h1 { display:flex; align-items:center; gap:.625rem; font-size:.9375rem; white-space:nowrap }
+.brand { width:1.75rem; height:1.75rem; border-radius:calc(var(--radius) * .7); background:var(--primary); color:var(--primary-foreground); display:grid; place-items:center }
+.brand svg { width:100%; height:100% }
+.tools { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin-left:auto; color:var(--label) }
+.tools .segments { background:color-mix(in srgb,var(--foreground) 5%,transparent); padding:.1875rem }
+.tools .segments button[aria-pressed=true] { background:var(--card) }
+.tools .segments button,.versions button { font-size:.8125rem; padding:0 .75rem }
+.tools .segments svg { width:.9375rem }
+.tools .segments button:disabled { color:var(--quiet); cursor:default; background:transparent }
+.versions { color:var(--ink); background:var(--track); padding:.1875rem }
+.versions button { min-width:5rem; padding-inline:.875rem }
+.versions button[aria-pressed=true] { background:var(--card) }
+.tools select { cursor:pointer }
+.tools select:hover { background:var(--hover) }
+.tools #theme { padding:0 }
+#theme .moon, .dark #theme .sun { display:inline }
+.dark #theme .moon, #theme .sun { display:none }
+main { container:frame / inline-size }
+main.narrow { max-width:62rem }
+.window { display:grid; grid-template-columns:var(--cols); grid-template-rows:2.875rem 1fr; height:33.25rem; user-select:none; position:relative; isolation:isolate; overflow:hidden; border-radius:calc(1.4 * var(--radius)); background:var(--window); box-shadow:0 0 0 1px var(--line), var(--shadow-floating) }
+.project-bg { grid-area:1 / 1 / -1 / 2; background:var(--worktree-sidebar) }
+.file-bg { grid-area:2 / 3; background:var(--window) }
+.titlebar { grid-area:1 / 1 / 2 / -1; display:grid; grid-template-columns:var(--cols); font-size:.8125rem; background:var(--worktree-sidebar); z-index:1 }
+.titlebar > * { display:flex; align-items:center; gap:1.125rem; padding-inline:1.25rem; min-width:0 }
+.titlebar .title { color:var(--ink); gap:.5rem; padding-left:1rem }
+.titlebar .title strong { color:var(--foreground); font-weight:500 }
+.win-actions { justify-content:flex-end; color:var(--label) }
+.lights { margin-right:.375rem; display:flex; gap:.5rem }
+.lights i { width:.75rem; height:.75rem; background:#ff5f57; border-radius:50%; box-shadow:inset 0 0 0 1px rgb(0 0 0 / .06) }
+.lights i:nth-child(2) { background:#febc2e }
+.lights i:nth-child(3) { background:#28c840 }
+.projects { grid-area:2 / 1; padding:.5rem .625rem 0; z-index:1 }
+.projects,.files,.chat { color:var(--label); min-width:0; overflow:hidden }
+.project-row,.session,.tree-row,.tool-line { display:flex; align-items:center; gap:.5625rem; padding:0 .625rem; min-height:2.125rem; font-size:.84375rem }
+.project-row { margin-bottom:.875rem; color:var(--foreground); font-weight:500; background:var(--hover); border-radius:calc(var(--radius) * .8) }
+.group-label { color:var(--ink); font-weight:500; font-size:.75rem; min-height:1.875rem; padding:0 .625rem; display:flex; align-items:center; gap:.625rem }
+.session { border-radius:calc(.8 * var(--radius)); min-height:2.125rem; padding-left:2.125rem; font-size:.8125rem; gap:.5rem }
+.session.current { background:var(--hover); color:var(--foreground); font-weight:500 }
+.session small { font-size:.6875rem; font-weight:400 }
+.session .cut { flex:1 }
+.tree-row svg,.tool-line svg { color:var(--ink); width:.9375rem }
+.files { grid-area:2 / 3; padding:1rem 1rem 0 .25rem; z-index:1 }
+.files .overview { padding:.5rem .1875rem; background:var(--card); border:1px solid var(--border); border-radius:calc(var(--radius) * 1.2) }
+.tool-line { min-height:2rem; font-size:.8125rem }
+.tool-line .count { font-size:.6875rem; color:var(--quiet) }
+.tool-line:last-child { margin-bottom:.125rem }
+.tool-line.second { margin-top:.25rem; padding-top:.25rem; border-top:1px solid var(--border); font-size:.75rem; color:var(--ink) }
+.tool-line .chev { margin-left:auto }
+.chev { width:.8125rem; height:.8125rem }
+.chat { grid-area:2 / 2; display:flex; flex-direction:column; padding:1.625rem 1.125rem 0; align-items:stretch; gap:1.25rem; z-index:1 }
+.chat > * { width:100%; max-width:55rem; margin-inline:auto }
+.prompt { text-align:right }
+.prompt span { display:inline-block; background:var(--worktree-sidebar); border-radius:calc(var(--radius) * 1.6); padding:.6875rem 1rem; font-size:.875rem; text-align:left; max-width:94% }
+.reply { display:grid; gap:.8125rem; padding-inline:.5rem; font-size:.9375rem; line-height:1.65; color:var(--foreground) }
+.reply .row { font-size:.8125rem; color:var(--muted); gap:.5rem }
+.reply .row svg { width:.875rem; height:.875rem }
+.diff { display:flex; gap:.5rem; align-items:center; border:1px solid var(--border); border-radius:var(--radius); padding:.625rem .8125rem; font-size:.8125rem; line-height:1.5 }
+.add { color:var(--green) }
+.del { color:var(--red) }
+.diff .review { display:inline-flex; align-items:center; gap:.375rem; color:var(--label); margin-left:auto; font-size:.75rem; white-space:nowrap }
+.diff .review svg { width:.875rem }
+.reply .message-tools { gap:.875rem; font-size:.75rem }
+.composer-area { align-self:end; margin-bottom:2.5rem; grid-area:2 / 2; z-index:2; padding:0 1.125rem; min-width:0; position:relative }
+.compose { margin-inline:auto; max-width:55rem; border:1px solid var(--line); background:var(--card); min-height:6.25rem; display:flex; flex-direction:column; justify-content:space-between; padding:.875rem .875rem .625rem 1rem; border-radius:calc(var(--radius) * 1.8); box-shadow:0 1px 2px rgb(0 0 0 / .05) }
+.placeholder { color:var(--muted); font-size:.9375rem }
+.compose .row { gap:.875rem; font-size:.8125rem }
+.compose .row .row { gap:.375rem }
+.compose .model { color:var(--foreground); font-weight:500 }
+.compose .model .dim { color:var(--muted); font-weight:400 }
+.compose .permission { font-size:.75rem; color:var(--label) }
+.compose .permission svg { width:.875rem }
+.send { display:grid; place-items:center; width:1.875rem; height:1.875rem; border-radius:50%; background:var(--primary); color:var(--primary-foreground); flex:none }
+.send svg { width:1.125rem; height:1.125rem; stroke-width:2 }
+.caption { display:flex; justify-content:space-between; align-items:center; padding:1.375rem 0 1.625rem; color:var(--ink); font-size:.75rem; gap:1rem; flex-wrap:wrap }
+.caption .row { gap:.375rem }
+.caption svg { width:.875rem }
+.caption strong { color:var(--label); font-weight:500 }
+
+      .bar {
+        --gutter: 0.75rem;
+        position: relative;
+        background: transparent;
+        color: var(--label);
+        font-size: 0.8125rem;
+        line-height: 1.25;
+        white-space: nowrap;
+      }
+      [data-version="v1"] .bar::before {
+        content: '';
+        height: 1px;
+        background: var(--line);
+        position: absolute;
+        inset: 0 0 auto;
+        pointer-events: none;
+      }
+      .bar > section {
+        min-width: 0;
+        height: var(--bar);
+        display: flex;
+        align-items: center;
+        padding: 0 var(--gutter);
+        position: relative;
+        gap: 0.25rem;
+      }
+      [data-version="v1"] .bar > section + section::before {
+        position: absolute;
+        content: '';
+        width: 1px;
+        height: 1.25rem;
+        background: var(--line);
+        left: 0;
+      }
+      .bar .identity {
+        padding: 0 0.5rem;
+      }
+      .account {
+        flex: 1;
+        min-width: 0;
+        justify-content: flex-start;
+        gap: 0.5rem;
+        text-align: left;
+      }
+      .avatar {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 1.875rem;
+        height: 1.875rem;
+        border-radius: 50%;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-weight: 500;
+        font-size: 0.75rem;
+      }
+      .name {
+        flex: 1;
+        min-width: 0;
+      }
+      .name span {
+        display: block;
+      }
+      .name span:first-child {
+        font-weight: 600;
+        color: var(--foreground);
+      }
+      .name span + span {
+        font-size: 0.6875rem;
+        font-weight: 400;
+        color: var(--ink);
+      }
+      .quota {
+        gap: 0.25rem;
+        flex: none;
+        font-weight: 500;
+        color: var(--foreground);
+      }
+      .ring {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 1.5rem;
+        height: 1.5rem;
+      }
+      .ring > svg:first-child {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        stroke-width: 2.2;
+        transform: rotate(-90deg);
+        stroke: var(--track);
+      }
+      .ring circle + circle {
+        stroke: var(--status-success);
+      }
+      .ring .logo {
+        width: 0.75rem;
+        height: 0.75rem;
+      }
+      .update {
+        padding: 0 0.375rem;
+        flex: none;
+        font-size: 0.6875rem;
+        position: relative;
+      }
+      .update[data-state='available']::after {
+        position: absolute;
+        width: 0.25rem;
+        height: 0.25rem;
+        border-radius: 50%;
+        background: var(--primary);
+        content: '';
+        top: 0.5rem;
+        right: 0.4375rem;
+      }
+      .update[aria-expanded='true']::after {
+        display: none;
+      }
+      .update[data-state='busy'] svg {
+        animation: rotate 1.5s linear infinite;
+      }
+      @keyframes rotate {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+      .bar .workspace {
+        container: metrics / inline-size;
+        gap: 0.125rem;
+        padding: 0 1rem;
+        color: var(--ink);
+      }
+      .workspace svg {
+        width: 0.875rem;
+        height: 0.875rem;
+      }
+      .workspace .place {
+        flex: 0 1 auto;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0 0.375rem;
+        min-width: var(--hit);
+        justify-content: flex-start;
+      }
+      .place.folder {
+        font-weight: 500;
+        color: var(--foreground);
+      }
+      .workspace .machine {
+        padding-left: 0;
+        min-width: 1rem;
+      }
+      .workspace .branch {
+        max-width: 32%;
+        min-width: var(--hit);
+      }
+      .workspace .chev {
+        width: 0.75rem;
+      }
+      .workspace .stats {
+        flex: none;
+        gap: 0.875rem;
+        padding: 0 0.25rem;
+        margin-left: auto;
+      }
+      .stats .row {
+        gap: 0.3125rem;
+      }
+      .bar .status {
+        justify-content: flex-end;
+        gap: 0.25rem;
+        padding: 0 0.625rem;
+      }
+      .status button {
+        padding: 0 0.4375rem;
+        gap: 0.375rem;
+        font-size: 0.8125rem;
+      }
+      .status svg {
+        width: 1.125rem;
+        height: 1.125rem;
+      }
+      .status .pulse {
+        width: 0.375rem;
+        height: 0.375rem;
+        background: var(--status-success);
+        border-radius: 50%;
+      }
+      .status .pulse.off {
+        background: transparent;
+        border: 1px solid currentColor;
+      }
+      [data-version="old"] .identity {
+        height: 3.8125rem;
+        padding-top: 1px;
+        background: var(--worktree-sidebar);
+        box-shadow: inset 0 1px var(--border);
+      }
+      [data-version="old"] .account {
+        min-height: 3rem;
+        font-size: 0.78125rem;
+      }
+      [data-version="old"] .avatar {
+        width: 2rem;
+        height: 2rem;
+      }
+      [data-version="old"] .quota {
+        font-size: 0.6875rem;
+      }
+      [data-version="old"] .update {
+        min-width: 1.5rem;
+        min-height: 1.5rem;
+        padding: 0 0.25rem;
+      }
+      [data-version="old"] .update[data-state='available']::after {
+        top: 0.125rem;
+        right: 0.125rem;
+      }
+      [data-version="old"] .workspace {
+        height: 1.375rem;
+        margin: 0 0 1rem;
+        padding: 0 1.75rem;
+        gap: 0.375rem;
+        font-size: 0.6875rem;
+      }
+      [data-version="old"] .workspace button {
+        min-height: 1.375rem;
+      }
+      [data-version="old"] .mono {
+        font-size: 0.6875rem;
+      }
+      [data-version="old"] .workspace svg {
+        width: 0.75rem;
+        height: 0.75rem;
+      }
+      [data-version="old"] .status {
+        height: 2.8125rem;
+        background: var(--worktree-sidebar);
+        box-shadow: inset 0 1px var(--border);
+        gap: 0.5rem;
+        padding-top: 1px;
+      }
+      [data-version="old"] .status button {
+        padding: 0 0.25rem;
+      }
+
+      #panel,
+      #hint {
+        background: var(--popover);
+        color: var(--foreground);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow-floating);
+        margin: 0;
+        position: fixed;
+        inset: auto;
+        border-radius: calc(var(--radius) * 1.4);
+        width: min(19rem, calc(100vw - 1rem));
+        padding: 0.5rem;
+        font-size: 0.875rem;
+        max-height: calc(100% - 1rem);
+        overflow: auto;
+      }
+      #hint {
+        z-index: 3;
+        padding: 0.3125rem 0.625rem;
+        font-size: 0.75rem;
+        width: max-content;
+        max-width: calc(100vw - 1rem);
+        border-radius: calc(var(--radius)*0.8);
+        pointer-events: none;
+        overflow-wrap: anywhere;
+      }
+      #panel .heading {
+        padding-left: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+      }
+      #panel button {
+        justify-content: flex-start;
+        width: 100%;
+        gap: 0.625rem;
+        min-height: max(2.5rem, var(--hit));
+      }
+      #panel .heading button {
+        width: var(--hit);
+        justify-content: center;
+        min-height: var(--hit);
+      }
+      #panel .heading strong {
+        flex: 1;
+      }
+      #panel p {
+        margin: 0.5rem;
+        color: var(--ink);
+        font-size: 0.8125rem;
+        overflow-wrap: anywhere;
+      }
+      #panel .line {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        padding: 0.5rem;
+        font-size: 0.8125rem;
+      }
+      #panel .line strong {
+        margin-left: auto;
+      }
+      #panel hr {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 0.375rem 0;
+      }
+      #panel .meter {
+        background: var(--accent);
+        height: 0.25rem;
+        border-radius: 1rem;
+        margin: 0 0.5rem 0.375rem;
+      }
+      .meter div {
+        height: 100%;
+        background: var(--status-success);
+        border-radius: inherit;
+      }
+      #panel .selected {
+        font-weight: 600;
+      }
+      #panel .selected svg:last-child {
+        margin-left: auto;
+      }
+
+
+.bar { grid-area:2 / 1 / -1 / -1; align-self:end; display:grid; grid-template-columns:var(--cols); align-items:end; z-index:3; pointer-events:none }
+.bar > section { pointer-events:auto }
+.user-line { width:100%; display:flex; align-items:center; gap:.25rem; min-width:0 }
+.preferences,.switch,.v2-only { display:none }
+[data-version=v1] .bar { background:var(--chrome) }
+[data-version=v1] .composer-area { margin-bottom:calc(var(--bar) + .875rem) }
+[data-version=old] .composer-area { margin-bottom:2.625rem }
+[data-version=old] .files,[data-version=v1] .files { border-left:1px solid var(--border) }
+[data-version=old] .project-bg,[data-version=v1] .project-bg { border-right:1px solid var(--border) }
+[data-version=old] [data-panel=mcp], [data-version=old] .status .sep { display:none }
+[data-version=v2] .compose { background:color-mix(in srgb,var(--card) 94%,var(--foreground)); border-color:var(--line); padding-inline:1rem .75rem; box-shadow:0 1px 2px rgb(0 0 0 / .05), 0 0 0 4px color-mix(in srgb,var(--foreground) 2%,transparent); border-radius:calc(2.2 * var(--radius)) }
+:root:not(.dark) [data-version=v2] .compose { background:var(--card); box-shadow:0 1px 2px rgb(0 0 0 / .05),0 0 0 4px var(--worktree-sidebar) }
+[data-version=v2] .identity { height:auto; padding:0 .625rem .125rem; flex-direction:column; gap:0 }
+[data-version=v2] .name span+span { display:none }
+[data-version=v2] .name span:first-child { font-weight:500; color:var(--label) }
+[data-version=v2] .avatar { width:1.375rem; height:1.375rem; color:var(--primary-foreground); font-size:.625rem; background:var(--primary) }
+[data-version=v2] .avatar svg { width:100%; height:100%; stroke:none }
+[data-version=v2] .switch { display:block; color:var(--quiet); width:.8125rem; height:.8125rem }
+[data-version=v2] .preferences { display:flex; justify-content:flex-start; width:100%; font-size:.84375rem; font-weight:500; gap:.5rem }
+.preferences span { display:grid; place-items:center; width:1.375rem }
+.preferences svg { width:1rem; height:1rem }
+[data-version=v2] .user-line { gap:0 }
+[data-version=v2] .account { font-size:.84375rem; gap:.5rem }
+[data-version=v2] .quota { gap:.25rem; font-size:.6875rem; color:var(--ink); font-weight:400 }
+[data-version=v2] .ring { width:1.25rem; height:1.25rem }
+[data-version=v2] .ring .logo { width:.625rem; height:.625rem }
+[data-version=v2] .ring > svg:first-child { stroke-width:1.875 }
+[data-version=v2] .ring circle+circle { stroke:color-mix(in srgb,var(--status-success) 75%,var(--muted)) }
+[data-version=v2] .update { color:var(--quiet); gap:.25rem; padding:0 .25rem }
+[data-version=v2] .update svg { width:.875rem; height:.875rem }
+[data-version=v2] .update::after { content:none }
+[data-version=v2] .update[data-state=error] { color:var(--red) }
+[data-version=v2] .workspace { color:var(--quiet); gap:.25rem; font-size:.71875rem; justify-content:center; font-weight:400; padding-inline:1.125rem; height:calc(var(--hit) + .25rem) }
+[data-version=v2] .workspace .place { padding-inline:.3125rem; gap:.3125rem }
+[data-version=v2] .workspace .folder { font-weight:400; color:inherit }
+[data-version=v2] .workspace .mono { font:inherit; font-variant-numeric:tabular-nums }
+[data-version=v2] .workspace svg { width:.75rem; height:.75rem; stroke-width:1.65 }
+[data-version=v2] .workspace .stats { margin-left:.25rem; gap:1.125rem }
+[data-version=v2][data-align=split] .stats { margin-left:auto }
+[data-version=v2] .branch .chev,[data-version=v2] .status .sep,[data-version=v2] .prior { display:none }
+[data-version=v2] .v2-only { display:inline }
+[data-version=v2] .bar .status { color:var(--quiet); gap:.1875rem; padding-inline:.625rem .875rem; height:calc(var(--hit) + .25rem) }
+[data-version=v2] .status button { font-size:.71875rem; gap:.3125rem; border-radius:999px; padding-inline:.4375rem; position:relative }
+[data-version=v2] .status svg { width:.9375rem; height:.9375rem; stroke-width:1.65 }
+[data-version=v2] .status .pulse { width:.25rem; height:.25rem; background:currentColor }
+[data-version=v2] .status .pulse.off { display:none }
+[data-version=v2] .status button:is(:hover,:focus-visible,[aria-expanded=true]) { color:var(--foreground); background:transparent }
+[data-version=v2] .status button:is(:hover,:focus-visible,[aria-expanded=true])::before { content:''; position:absolute; inset:.3125rem 0; border-radius:999px; background:var(--hover) }
+[data-version=v2] .workspace button:is(:hover,:focus-visible,[aria-expanded=true]),[data-version=v2] .identity button:is(:hover,:focus-visible,[aria-expanded=true]) { color:var(--foreground); background:var(--hover) }
+[data-version=v2] .workspace button { min-height:calc(var(--hit) - .25rem); border-radius:999px }
+#panel .line { gap:.375rem }
+#panel .selected { background:var(--hover) }
+#panel .heading { margin-bottom:.25rem }
+#panel p { line-height:1.6 }
+#panel button .logo { color:var(--label) }
+#panel .toggle { width:1.875rem; height:1.125rem; border-radius:1rem; padding:.125rem; display:flex; align-items:center; background:var(--track); margin-left:auto }
+#panel .toggle::before { content:''; width:.875rem; height:.875rem; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgb(0 0 0 / .05) }
+#panel [aria-checked=true] .toggle { background:var(--blue); justify-content:flex-end }
+#panel[data-view=settings] { width:min(21rem,calc(100vw - 1rem)) }
+#panel [data-action=accounts] .chev { margin-left:auto }
+#panel [data-action=accounts] { font-weight:500 }
+#panel .section-caption { font-size:.75rem; color:var(--ink); margin:.625rem .5rem .25rem }
+@container frame (width < 68rem) {
+  .window { --rail:14.875rem; --side:15.5rem; --cols:var(--rail) minmax(0,1fr) var(--side) }
+  .bar .workspace, [data-version=v2] .bar .workspace { padding-inline:.625rem; gap:.125rem }
+  .bar .status, [data-version=v2] .bar .status { gap:.125rem; padding-inline:.375rem }
+  .status button, [data-version=v2] .status button { padding-inline:.3125rem; gap:.25rem }
+  .bar .identity, [data-version=v2] .identity { padding-inline:.375rem }
+  .user-line { gap:0 }
+  .account,[data-version=v2] .account { gap:.375rem; padding-inline:.375rem }
+  .chat,.composer-area { padding-inline:.875rem }
+  .titlebar > * { gap:.875rem; padding-inline:1rem }
+  .compose .row { gap:.625rem }
+  .compose .permission span { display:none }
+  .session { padding-left:1.875rem }
+}
+@container frame (width < 57rem) {
+  .window { --rail:13.625rem; --side:13.75rem; --cols:var(--rail) minmax(0,1fr) var(--side) }
+  .bar .identity, [data-version=v2] .identity { padding-inline:.25rem }
+  .bar .status, [data-version=v2] .bar .status { gap:0; padding-inline:.125rem }
+  .status button, [data-version=v2] .status button { padding-inline:.25rem; gap:.1875rem }
+  .status .sep,.compose .optional,.reply .diff { display:none }
+  .project-row,.session,.tree-row { gap:.3125rem }
+  .titlebar > * { gap:.75rem }
+  .projects { padding-inline:.375rem }
+  .chat { padding-top:1rem; gap:1rem }
+  .reply { gap:.625rem }
+  .chat .prompt { font-size:.8125rem }
+  .composer-area { padding-inline:.625rem }
+  .compose .permission { display:none }
+  .titlebar .title { padding-inline:.625rem }
+  .update { padding-inline:.125rem; gap:.125rem }
+  .account,[data-version=v2] .account { padding-inline:.25rem; gap:.25rem }
+}
+@container metrics (width < 35rem) {
+  .workspace .place,[data-version=v2] .workspace .place { gap:.25rem; padding-inline:.1875rem }
+  .workspace .stats,[data-version=v2] .workspace .stats { gap:.625rem; padding-inline:.125rem }
+  .workspace .branch .chev { display:none }
+}
+@container metrics (width < 30rem) {
+  .workspace .machine .cut { display:none }
+  .workspace .machine { width:1.25rem; min-width:1.25rem; flex:none }
+  .workspace .stats,[data-version=v2] .workspace .stats { gap:.5rem }
+}
+@container metrics (width < 26rem) {
+  .workspace .cache-label, .workspace .branch .cut, .workspace .cache-amount { display:none }
+  .workspace .branch,.workspace .folder { justify-content:center }
+  .workspace .stats { margin-left:0 }
+}
+@container metrics (width < 22rem) {
+  .workspace .folder .cut, .workspace .cache-text { display:none }
+  .workspace .stats,[data-version=v2] .workspace .stats { gap:.375rem }
+}
+@container metrics (width < 18rem) {
+  .workspace .speed-text,.workspace .hit-rate { display:none }
+}
+@container frame (width < 48rem) {
+  .window { display:flex; flex-direction:column; height:auto; padding-top:0; gap:0 }
+  .titlebar { display:flex; justify-content:space-between; height:2.75rem }
+  .titlebar .title,.titlebar .optional,.files,.projects,.project-bg,.file-bg { display:none }
+  .chat { padding:1rem .75rem 1.5rem }
+  .chat .prompt,.chat .diff,.chat .message-tools,.compose .permission,.compose .optional { display:none }
+  .chat .reply { font-size:.875rem }
+  .composer-area { width:100%; padding:0 .75rem }
+  main .window .composer-area { margin:0 }
+  .bar { display:flex; flex-direction:column; width:100%; gap:0; align-items:stretch }
+  .bar > section { width:100%; justify-content:center }
+  .bar .identity { order:3; background:var(--worktree-sidebar) }
+  .bar .workspace { order:1 }
+  .bar .status, [data-version=v2] .bar .status { order:2; justify-content:center }
+  [data-version=v2] .bar .identity { padding:.3125rem .625rem }
+  .compose .row { gap:.5rem }
+  .compose,[data-version=v2] .compose { padding:.75rem }
+  [data-version=v1] .bar > section + section::before { display:none }
+  .titlebar > * { padding-inline:.75rem }
+}
+@media (max-width:76rem) {
+  header,main,.caption { width:calc(100% - 2rem) }
+  header { gap:.75rem; padding-block:.75rem; min-height:4rem }
+  .versions button,.tools .segments button { padding-inline:.625rem; min-width:auto }
+  .tools { gap:.3125rem }
+  .tools #narrow { padding-inline:.5rem }
+}
+@media (max-width:65rem) {
+  .tools { width:100%; margin-inline:auto; justify-content:space-between }
+  header { justify-content:space-between }
+  .tools .sep { display:none }
+  .caption { gap:.375rem; padding-top:1rem }
+  #narrow { display:none }
+}
+@media (max-width:40rem) {
+  .tools .segments button { padding-inline:.5rem }
+  .versions { display:flex; width:100% }
+  .versions button { flex:1; font-size:.75rem; padding-inline:.375rem }
+  .tools .segments svg { display:none }
+  .tools .segments button,.tools select { font-size:.75rem; padding-inline:.375rem }
+  .tools select { padding-right:1.25rem }
+  header,main,.caption { width:calc(100% - 1.25rem) }
+  .caption { line-height:1.6 }
+}
+@media (pointer:coarse) {
+  :root { --hit:2.75rem; --bar:3rem }
+  .segments button,[data-version=v2] .workspace button { min-height:var(--hit) }
+  .status .sep { display:none }
+  .status svg { width:.9375rem; height:.9375rem }
+  .window .bar .status { gap:0; padding-inline:.125rem }
+  .window .bar .status button { padding-inline:.1875rem; gap:.25rem }
+  [data-version=v2] .composer-area { margin-bottom:3rem }
+}
+@media (prefers-contrast:more) {
+  :root { --quiet:var(--foreground); --ink:var(--foreground); --label:var(--foreground); --muted:var(--foreground); --line:var(--foreground) }
+}
+@media (prefers-reduced-motion:reduce) {
+  button,.update[data-state=busy] svg { transition:none; animation:none }
+}
+
+</style></head>
+<body>
+    <svg aria-hidden="true" style="position: absolute; width: 0; height: 0">
+      <defs>
+        <!-- Source: lucide-react 0.577.0 from Tavro workspace. ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2026 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2026.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+–-
+
+The MIT License (MIT) (for portions derived from Feather)
+
+Copyright (c) 2013-2026 Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+        <symbol id="i-ArrowDownToLine" viewBox="0 0 24 24">
+          <path d="M12 17V3"></path>
+          <path d="m6 11 6 6 6-6"></path>
+          <path d="M19 21H5"></path>
+        </symbol>
+        <symbol id="i-ArrowUp" viewBox="0 0 24 24">
+          <path d="m5 12 7-7 7 7"></path>
+          <path d="M12 19V5"></path>
+        </symbol>
+        <symbol id="i-Check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+        <symbol id="i-ChevronDown" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+        <symbol id="i-ChevronLeft" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></symbol>
+        <symbol id="i-ChevronRight" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></symbol>
+        <symbol id="i-CircleAlert" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" x2="12" y1="8" y2="12"></line>
+          <line x1="12" x2="12.01" y1="16" y2="16"></line>
+        </symbol>
+        
+        <symbol id="i-Coffee" viewBox="0 0 24 24">
+          <path d="M10 2v2"></path>
+          <path d="M14 2v2"></path>
+          <path
+            d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"
+          ></path>
+          <path d="M6 2v2"></path>
+        </symbol>
+        <symbol id="i-Copy" viewBox="0 0 24 24">
+          <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+        </symbol>
+        <symbol id="i-Database" viewBox="0 0 24 24">
+          <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+          <path d="M3 5V19A9 3 0 0 0 21 19V5"></path>
+          <path d="M3 12A9 3 0 0 0 21 12"></path>
+        </symbol>
+        <symbol id="i-Ellipsis" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="1"></circle>
+          <circle cx="19" cy="12" r="1"></circle>
+          <circle cx="5" cy="12" r="1"></circle>
+        </symbol>
+        
+        <symbol id="i-Folder" viewBox="0 0 24 24">
+          <path
+            d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+          ></path>
+        </symbol>
+        <symbol id="i-FolderOpen" viewBox="0 0 24 24">
+          <path
+            d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"
+          ></path>
+        </symbol>
+        <symbol id="i-GitBranch" viewBox="0 0 24 24">
+          <path d="M15 6a9 9 0 0 0-9 9V3"></path>
+          <circle cx="18" cy="6" r="3"></circle>
+          <circle cx="6" cy="18" r="3"></circle>
+        </symbol>
+        <symbol id="i-Info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 16v-4"></path>
+          <path d="M12 8h.01"></path>
+        </symbol>
+        <symbol id="i-Languages" viewBox="0 0 24 24">
+          <path d="m5 8 6 6"></path>
+          <path d="m4 14 6-6 2-3"></path>
+          <path d="M2 5h12"></path>
+          <path d="M7 2h1"></path>
+          <path d="m22 22-5-10-5 10"></path>
+          <path d="M14 18h6"></path>
+        </symbol>
+        <symbol id="i-LoaderCircle" viewBox="0 0 24 24">
+          <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+        </symbol>
+        <symbol id="i-MemoryStick" viewBox="0 0 24 24">
+          <path d="M12 12v-2"></path>
+          <path d="M12 18v-2"></path>
+          <path d="M16 12v-2"></path>
+          <path d="M16 18v-2"></path>
+          <path d="M2 11h1.5"></path>
+          <path d="M20 18v-2"></path>
+          <path d="M20.5 11H22"></path>
+          <path d="M4 18v-2"></path>
+          <path d="M8 12v-2"></path>
+          <path d="M8 18v-2"></path>
+          <rect x="2" y="6" width="20" height="10" rx="2"></rect>
+        </symbol>
+        
+        <symbol id="i-Mic" viewBox="0 0 24 24">
+          <path d="M12 19v3"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <rect x="9" y="2" width="6" height="13" rx="3"></rect>
+        </symbol>
+        <symbol id="i-Moon" viewBox="0 0 24 24">
+          <path
+            d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+          ></path>
+        </symbol>
+        <symbol id="i-Plug" viewBox="0 0 24 24">
+          <path d="M12 22v-5"></path>
+          <path d="M15 8V2"></path>
+          <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"></path>
+          <path d="M9 8V2"></path>
+        </symbol>
+        <symbol id="i-Plus" viewBox="0 0 24 24">
+          <path d="M5 12h14"></path>
+          <path d="M12 5v14"></path>
+        </symbol>
+        <symbol id="i-RefreshCw" viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+          <path d="M21 3v5h-5"></path>
+          <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+          <path d="M8 16H3v5"></path>
+        </symbol>
+        <symbol id="i-RotateCw" viewBox="0 0 24 24">
+          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+          <path d="M21 3v5h-5"></path>
+        </symbol>
+        <symbol id="i-Search" viewBox="0 0 24 24">
+          <path d="m21 21-4.34-4.34"></path>
+          <circle cx="11" cy="11" r="8"></circle>
+        </symbol>
+        <symbol id="i-Server" viewBox="0 0 24 24">
+          <rect width="20" height="8" x="2" y="2" rx="2" ry="2"></rect>
+          <rect width="20" height="8" x="2" y="14" rx="2" ry="2"></rect>
+          <line x1="6" x2="6.01" y1="6" y2="6"></line>
+          <line x1="6" x2="6.01" y1="18" y2="18"></line>
+        </symbol>
+        <symbol id="i-Settings" viewBox="0 0 24 24">
+          <path
+            d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+          ></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </symbol>
+        <symbol id="i-ShieldCheck" viewBox="0 0 24 24">
+          <path
+            d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+          ></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </symbol>
+        <symbol id="i-Sparkles" viewBox="0 0 24 24">
+          <path
+            d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+          ></path>
+          <path d="M20 2v4"></path>
+          <path d="M22 4h-4"></path>
+          <circle cx="4" cy="20" r="2"></circle>
+        </symbol>
+        <symbol id="i-Sun" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2"></path>
+          <path d="M12 20v2"></path>
+          <path d="m4.93 4.93 1.41 1.41"></path>
+          <path d="m17.66 17.66 1.41 1.41"></path>
+          <path d="M2 12h2"></path>
+          <path d="M20 12h2"></path>
+          <path d="m6.34 17.66-1.41 1.41"></path>
+          <path d="m19.07 4.93-1.41 1.41"></path>
+        </symbol>
+        <symbol id="i-Terminal" viewBox="0 0 24 24">
+          <path d="M12 19h8"></path>
+          <path d="m4 17 6-6-6-6"></path>
+        </symbol>
+        <symbol id="i-UserRound" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="5"></circle>
+          <path d="M20 21a8 8 0 0 0-16 0"></path>
+        </symbol>
+        <symbol id="i-X" viewBox="0 0 24 24">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </symbol>
+        <symbol id="i-Zap" viewBox="0 0 24 24">
+          <path
+            d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
+          ></path>
+        </symbol>
+        
+        
+        <symbol id="i-Columns2" viewBox="0 0 24 24">
+          <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+          <path d="M12 3v18"></path>
+        </symbol>
+        
+        <symbol id="i-Workflow" viewBox="0 0 24 24">
+          <rect width="8" height="8" x="3" y="3" rx="2"></rect>
+          <path d="M7 11v4a2 2 0 0 0 2 2h4"></path>
+          <rect width="8" height="8" x="13" y="13" rx="2"></rect>
+        </symbol>
+        <!-- Tavro assets: resources/logo.svg and src/renderer/src/components/status-bar/accounts/provider-icons.tsx -->
+        <symbol id="i-OpenAI" viewBox="0 0 24 24">
+          <path
+            d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"
+          />
+        </symbol>
+        <symbol id="i-Tavro" viewBox="0 0 64 64">
+          <path fill="currentColor" d="M12 14h40l-4 12H38v26H26V26H12V14Z" />
+        </symbol>
+      <symbol id="i-ChevronsUpDown" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></symbol>
+<symbol id="i-PanelLeft" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></symbol>
+<symbol id="i-PanelRight" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M15 3v18"></path></symbol>
+<symbol id="i-ArrowLeft" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol>
+<symbol id="i-ArrowRight" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol>
+
+
+<symbol id="i-GitPullRequest" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M13 6h3a2 2 0 0 1 2 2v7"></path><line x1="6" x2="6" y1="9" y2="21"></line></symbol>
+
+
+<symbol id="i-ListFilter" viewBox="0 0 24 24"><path d="M2 5h20"></path><path d="M6 12h12"></path><path d="M9 19h6"></path></symbol>
+
+<symbol id="i-SquarePen" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"></path></symbol>
+<symbol id="i-SquareTerminal" viewBox="0 0 24 24"><path d="m7 11 2-2-2-2"></path><path d="M11 13h4"></path><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect></symbol>
+
+
+
+<symbol id="i-MousePointer2" viewBox="0 0 24 24"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"></path></symbol>
+<symbol id="i-ThumbsUp" viewBox="0 0 24 24"><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"></path><path d="M7 10v12"></path></symbol>
+<symbol id="i-ThumbsDown" viewBox="0 0 24 24"><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"></path><path d="M17 14V2"></path></symbol>
+<symbol id="i-RefreshCcw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></symbol>
+
+
+<symbol id="i-AlignCenter" viewBox="0 0 24 24"><path d="M21 5H3"></path><path d="M17 12H7"></path><path d="M19 19H5"></path></symbol>
+
+<symbol id="i-AlignHorizontalSpaceBetween" viewBox="0 0 24 24"><rect width="6" height="14" x="3" y="5" rx="2"></rect><rect width="6" height="10" x="15" y="7" rx="2"></rect><path d="M3 2v20"></path><path d="M21 2v20"></path></symbol>
+
+
+
+
+<symbol id="i-Palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"></path><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle></symbol>
+
+
+
+
+
+
+<symbol id="i-FileDiff" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M9 10h6"></path><path d="M12 13V7"></path><path d="M9 17h6"></path></symbol>
+
+
+
+</defs>
+    </svg>
+
+<header>
+  <h1><span class="brand"><svg aria-hidden="true" class="logo"><use href="#i-Tavro"/></svg></span>Tavro 底部布局</h1>
+  <div class="segments versions" role="group" aria-label="版本对比">
+    <button data-layout="v2" aria-pressed="true">第二版 · 融合</button>
+    <button data-layout="v1" aria-pressed="false">第一版 · 40 px</button>
+    <button data-layout="old" aria-pressed="false">当前旧版</button>
+  </div>
+  <div class="tools">
+    <div class="segments" role="group" aria-label="中栏微指标位置">
+      <button data-justify="center" aria-pressed="true"><svg aria-hidden="true"><use href="#i-AlignCenter"/></svg>居中融合</button>
+      <button data-justify="split" aria-pressed="false"><svg aria-hidden="true"><use href="#i-AlignHorizontalSpaceBetween"/></svg>左右轻对齐</button>
+    </div>
+    <span class="sep"></span>
+    <label>
+      <select id="scenario" aria-label="更新状态">
+        <option value="none">暂无更新</option>
+        <option value="available">有可用更新</option>
+        <option value="busy">下载中 64%</option>
+        <option value="ready">待重启</option>
+        <option value="error">更新失败</option>
+      </select>
+      <svg aria-hidden="true"><use href="#i-ChevronDown"/></svg>
+    </label>
+    <button id="narrow" aria-pressed="false"><svg aria-hidden="true"><use href="#i-Columns2"/></svg>窄窗口</button>
+    <button id="theme" aria-label="切换至浅色" data-tip="切换至浅色"><svg aria-hidden="true" class="sun"><use href="#i-Sun"/></svg><svg aria-hidden="true" class="moon"><use href="#i-Moon"/></svg></button>
+  </div>
+</header>
+<main data-version="v2" data-align="center">
+  <div class="window">
+    <div class="project-bg"></div><div class="file-bg"></div>
+    <div class="titlebar" aria-hidden="true">
+      <div><span class="lights"><i></i><i></i><i></i></span><svg aria-hidden="true"><use href="#i-PanelLeft"/></svg><svg aria-hidden="true" class="optional"><use href="#i-ArrowLeft"/></svg><svg aria-hidden="true" class="optional"><use href="#i-ArrowRight"/></svg><svg aria-hidden="true"><use href="#i-Search"/></svg></div>
+      <div class="title">Tavro <svg aria-hidden="true" class="chev"><use href="#i-ChevronRight"/></svg><strong class="cut">恢复工作区布局</strong></div>
+      <div class="win-actions"><svg aria-hidden="true"><use href="#i-GitPullRequest"/></svg><svg aria-hidden="true"><use href="#i-Ellipsis"/></svg><svg aria-hidden="true"><use href="#i-PanelRight"/></svg></div>
+    </div>
+    <div class="projects" aria-hidden="true">
+      <div class="project-row"><svg aria-hidden="true"><use href="#i-SquarePen"/></svg>新建会话</div>
+      <div class="group-label"><span class="grow">工作区</span><svg aria-hidden="true"><use href="#i-ListFilter"/></svg><svg aria-hidden="true"><use href="#i-Plus"/></svg></div>
+      <div class="tree-row"><svg aria-hidden="true"><use href="#i-FolderOpen"/></svg>Tavro</div>
+      <div class="session current"><span class="cut">恢复工作区布局</span><small>刚刚</small></div>
+      <div class="session"><span class="cut">优化文件树滚动</span><small>32 分钟</small></div>
+      <div class="session"><span class="cut">拆分对话面板</span><small>昨天</small></div>
+      <div class="tree-row"><svg aria-hidden="true"><use href="#i-Folder"/></svg>Design Kit</div>
+      <div class="session"><span class="cut">整理主题变量</span><small>周一</small></div>
+      <div class="tree-row"><svg aria-hidden="true"><use href="#i-Folder"/></svg>Playground</div>
+    </div>
+    <div class="chat" aria-hidden="true">
+      <div class="prompt"><span>下次打开项目时，帮我恢复上次的窗口布局。</span></div>
+      <div class="reply">
+        <div class="row"><svg aria-hidden="true" class="logo"><use href="#i-OpenAI"/></svg><strong>Codex</strong><span>·</span><span>用时 1 分 24 秒</span></div>
+        <p>工作区会记住两侧栏的宽度和打开的文件。重新进入项目时，光标也会回到上次编辑的位置。</p>
+        <div class="diff"><span>修改了 3 个文件</span><span class="add">+42</span><span class="del">−16</span><svg aria-hidden="true" class="chev"><use href="#i-ChevronRight"/></svg><span class="review"><svg aria-hidden="true"><use href="#i-FileDiff"/></svg>查看变更</span></div>
+        <div class="row message-tools"><svg aria-hidden="true"><use href="#i-Copy"/></svg><svg aria-hidden="true"><use href="#i-ThumbsUp"/></svg><svg aria-hidden="true"><use href="#i-ThumbsDown"/></svg><svg aria-hidden="true"><use href="#i-RefreshCcw"/></svg><span>18:26</span></div>
+      </div>
+    </div>
+    <div class="files" aria-hidden="true">
+      <div class="overview">
+        <div class="group-label"><span class="grow">概览</span><svg aria-hidden="true"><use href="#i-Ellipsis"/></svg></div>
+        <div class="tool-line"><svg aria-hidden="true"><use href="#i-FileDiff"/></svg>文件变更<span class="count">3</span><svg aria-hidden="true" class="chev"><use href="#i-ChevronRight"/></svg></div>
+        <div class="tool-line"><svg aria-hidden="true"><use href="#i-Folder"/></svg>文件</div>
+        <div class="tool-line"><svg aria-hidden="true"><use href="#i-SquareTerminal"/></svg>终端</div>
+        <div class="tool-line second">工作区<span class="grow"></span><svg aria-hidden="true" class="chev"><use href="#i-ChevronDown"/></svg></div>
+        <div class="tool-line"><svg aria-hidden="true"><use href="#i-GitBranch"/></svg><span class="cut current-branch">main</span></div>
+      </div>
+    </div>
+    <div class="composer-area" aria-hidden="true">
+      <div class="compose">
+        <div class="placeholder">给 Codex 发送消息，@ 引用文件，/ 使用指令</div>
+        <div class="row">
+          <svg aria-hidden="true"><use href="#i-Plus"/></svg>
+          <span class="row model"><svg aria-hidden="true" class="logo"><use href="#i-OpenAI"/></svg>GPT-6<span class="dim">高</span><svg aria-hidden="true" class="chev"><use href="#i-ChevronDown"/></svg></span>
+          <span class="grow"></span>
+          <span class="row permission"><svg aria-hidden="true"><use href="#i-ShieldCheck"/></svg><span>默认权限</span><svg aria-hidden="true" class="chev"><use href="#i-ChevronDown"/></svg></span>
+          <svg aria-hidden="true" class="optional"><use href="#i-Languages"/></svg><svg aria-hidden="true"><use href="#i-Mic"/></svg><span class="send"><svg aria-hidden="true"><use href="#i-ArrowUp"/></svg></span>
+        </div>
+      </div>
+    </div>
+    <div class="bar" role="group" aria-label="工作区底栏">
+            <section class="identity" aria-label="账号和更新">
+              <div class="user-line"><button class="account" data-panel="account">
+                <span class="avatar">LC</span>
+                <span class="name"
+                  ><span class="cut">Lin Chen</span><span class="cut">lin@example.com</span></span
+                >
+                <span class="quota row">
+                  <span class="ring">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <circle cx="12" cy="12" r="10" pathLength="100" stroke-dasharray="76 100" />
+                    </svg>
+                    <svg aria-hidden="true" class="logo"><use href="#i-OpenAI" /></svg>
+                  </span>
+                  <span class="remaining">76%</span>
+                </span> <svg aria-hidden="true" class="switch"><use href="#i-ChevronsUpDown"/></svg>
+              </button>
+              <button class="update" data-panel="update"></button></div>
+<button class="preferences" data-panel="settings"><span><svg aria-hidden="true"><use href="#i-Settings"/></svg></span>设置</button>
+            </section>
+            <section class="workspace" aria-label="执行环境和上一轮用量">
+              <span
+                tabindex="0"
+                class="machine place"
+                data-tip="执行主机 · MacBook Pro"
+                aria-label="执行主机 MacBook Pro"
+                ><svg aria-hidden="true"><use href="#i-Server" /></svg
+                ><span class="cut">MacBook Pro</span></span
+              >
+              <button
+                class="place folder"
+                data-copy="path"
+                data-tip="复制路径 · ~/Projects/Tavro"
+                aria-label="复制 Tavro 文件夹路径"
+              >
+                <svg aria-hidden="true"><use href="#i-Folder" /></svg
+                ><span class="cut mono">Tavro</span>
+              </button>
+              <button
+                class="place branch"
+                data-panel="branch"
+                data-tip="切换分支 · main"
+                aria-label="切换分支 main"
+              >
+                <svg aria-hidden="true"><use href="#i-GitBranch" /></svg
+                ><span class="cut mono">main</span
+                ><svg aria-hidden="true" class="chev"><use href="#i-ChevronDown" /></svg>
+              </button>
+              <button
+                class="stats"
+                data-panel="stats"
+                data-tip="缓存读取 24.8k（92%） · 10.0 秒输出 684 tok"
+                aria-label="上一轮缓存读取 24.8k，命中率 92%，生成速度 68.4 tok/s"
+              >
+                <span class="row"><svg aria-hidden="true"><use href="#i-Database" /></svg
+                  ><span class="prior cache-text"><span class="cache-label">缓存 </span><span class="mono">24.8k<span class="hit-rate"> (92%)</span></span></span>
+    <span class="v2-only"><span class="cache-amount">24.8k tok &nbsp;·&nbsp; </span><span class="cache-label">缓存命中 </span>92%</span></span>
+                <span class="row mono rate"
+                  ><svg aria-hidden="true"><use href="#i-Zap" /></svg
+                  ><span class="speed-text">68.4 tok/s</span></span
+                >
+              </button>
+            </section>
+            <section class="status" aria-label="状态栏工具">
+              <button data-panel="awake" aria-label="防休眠">
+                <svg aria-hidden="true"><use href="#i-Coffee" /></svg><span class="pulse"></span>
+              </button>
+              <button
+                data-panel="resources"
+                aria-label="资源与终端"
+                data-tip="资源与终端 · 3 个会话"
+              >
+                <svg aria-hidden="true"><use href="#i-MemoryStick" /></svg
+                ><svg aria-hidden="true"><use href="#i-Terminal" /></svg>3
+              </button>
+              <span class="sep"></span>
+              <button data-panel="ports" aria-label="端口" data-tip="端口 · 2 个工作区端口">
+                <svg aria-hidden="true"><use href="#i-Plug" /></svg>2
+              </button>
+              <button data-panel="mcp" aria-label="MCP 服务器" data-tip="MCP 服务器 · 新增快捷入口">
+                <svg aria-hidden="true"><use href="#i-Workflow" /></svg>
+              </button>
+              <button data-panel="hosts" aria-label="远程主机" data-tip="远程主机 · 1 台已连接">
+                <svg aria-hidden="true"><use href="#i-Server" /></svg>1
+              </button>
+            </section>
+    </div>
+  </div>
+</main>
+<div class="caption">
+  <span class="row" id="caption" aria-live="polite"></span>
+  <span class="row"><svg aria-hidden="true"><use href="#i-MousePointer2"/></svg>底部控件可交互 · 示例数据</span>
+</div>
+<div id="panel" popover="manual" role="dialog" aria-labelledby="heading"></div>
+<div id="hint" role="tooltip" hidden></div>
+<script>
+const find = (selector, root=document)=>root.querySelector(selector)
+const all = (selector, root=document)=>[...root.querySelectorAll(selector)]
+const main=find('main')
+const bar=find('.bar')
+const panel=find('#panel')
+const hint=find('#hint')
+const scenario=find('#scenario')
+const themeButton=find('#theme')
+let pet=false
+const landscape = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#b1d9ec"/><circle cx="22" cy="10" r="4" fill="#fbf5df"/><path d="M1 21 10 7l6 9 4-3 10 10A16 16 0 0 1 1 21" fill="#568a9f"/><path d="m5 15 5-8 4 6-4-2-1 3-1-1z" fill="#eef6fb"/><path d="m2 23 7-5 7 5 6-4 8 4a16 16 0 0 1-28 0" fill="#275266"/></svg>'
+const accounts = [
+        { name: '林舟', initials: 'LZ', email: 'lin@example.com', quota: 76, weekly: 58 },
+        { name: 'Tavro Studio', initials: 'TS', email: 'studio@example.com', quota: 32, weekly: 81 }
+      ]
+      const branches = ['main', 'feat/restore-workspace', 'fix/sidebar-padding']
+      const updates = {
+        available: [
+          '<svg aria-hidden="true"><use href="#i-ArrowDownToLine"/></svg>',
+          '查看更新详情',
+          'Tavro 和 Codex CLI 有可用更新。'
+        ],
+        busy: [
+          '<svg aria-hidden="true"><use href="#i-LoaderCircle"/></svg>64%',
+          '正在下载更新 · 64%',
+          'Tavro 更新下载进度为 64%。'
+        ],
+        ready: [
+          '<svg aria-hidden="true"><use href="#i-RotateCw"/></svg>',
+          '重启安装',
+          'Tavro 更新已就绪，等待重启。'
+        ],
+        error: [
+          '<svg aria-hidden="true"><use href="#i-CircleAlert"/></svg>',
+          '查看更新失败原因',
+          '下载中断，请检查网络后重试。'
+        ]
+      }
+      const modes = ['开启', '自动', '关闭']
+      const visibility = {
+        resources: '资源与终端',
+        ports: '端口',
+        mcp: 'MCP 快捷入口',
+        hosts: '远程主机'
+      }
+      const hiddenTools = new Set()
+      let account = accounts[0]
+      let branch = branches[0]
+      let awake = '自动'
+      let anchor = null
+      
+const captions={v2:'第二版 · 图 1 + 图 2 结合（左下独立设置）',v1:'第一版 · 统一 40 px 底栏',old:'当前旧版 · 按源码尺寸还原'}
+function appearance(theme){
+ document.documentElement.classList.toggle('dark',theme==='dark')
+ const label=theme==='dark'?'切换至浅色':'切换至深色'
+ themeButton.dataset.tip=label
+ themeButton.setAttribute('aria-label',label)
+ hint.hidden=true
+}
+themeButton.onclick=()=>appearance(document.documentElement.classList.contains('dark')?'light':'dark')
+find('#narrow').onclick=(event)=>event.currentTarget.setAttribute('aria-pressed',String(main.classList.toggle('narrow')))
+all('[data-layout]').forEach(button=>button.onclick=()=>{
+ main.dataset.version=button.dataset.layout
+ refresh()
+})
+all('[data-justify]').forEach(button=>button.onclick=()=>{
+ main.dataset.align=button.dataset.justify
+ refresh()
+})
+function refresh(){
+ const version=main.dataset.version
+ const current=version==='v2'
+ all('[data-layout]').forEach(button=>button.setAttribute('aria-pressed',String(version===button.dataset.layout)))
+ all('[data-justify]').forEach(button=>{
+   button.setAttribute('aria-pressed',String(current && main.dataset.align===button.dataset.justify))
+   button.disabled=!current
+ })
+ find('#caption').textContent=captions[version]+(current?'　'+(main.dataset.align==='center'?'居中融合（推荐）':'左右轻对齐'):'')
+ const update=find('.update',bar)
+ const value=updates[scenario.value]
+ update.hidden=!value
+ if(!update.hidden){
+   update.dataset.state=scenario.value
+   update.innerHTML=anchor===update?'<svg aria-hidden="true"><use href="#i-ChevronDown"/></svg>':value[0]
+   update.dataset.tip=value[1]
+   update.setAttribute('aria-label',value[1])
+ }
+ find('.avatar',bar).innerHTML=current && account===accounts[0]?landscape:account.initials
+ find('.account',bar).setAttribute('aria-label',account.name+'，Codex 剩余 '+account.quota+'%，打开账号菜单')
+ find('.current-branch').textContent=branch
+find('.name span', bar).textContent = account.name
+          find('.name span + span', bar).textContent = account.email
+          find('.remaining', bar).textContent = account.quota + '%'
+          find('.ring circle + circle', bar).setAttribute(
+            'stroke-dasharray',
+            account.quota + ' 100'
+          )
+          find('.account', bar).dataset.tip =
+            account.email + ' · Codex 剩余 ' + account.quota + '%'
+          const git = find('.branch', bar)
+          find('.cut', git).textContent = branch
+          git.dataset.tip = '切换分支 · ' + branch
+          git.setAttribute('aria-label', git.dataset.tip)
+          const coffee = find('[data-panel=awake]', bar)
+          coffee.dataset.tip = '防休眠 · ' + awake
+          find('.pulse', coffee).classList.toggle('off', awake === '关闭')
+        all('.status button', bar).forEach(
+          (button) => (button.hidden = hiddenTools.has(button.dataset.panel) || (version==='old' && button.dataset.panel==='mcp'))
+        )
+        find('.status .sep', bar).hidden = ['ports', 'mcp', 'hosts'].every((key) =>
+          hiddenTools.has(key)
+        )
+      }
+      scenario.onchange = refresh
+      refresh()
+
+      const action = (id, title, icon = '', checked = false) =>
+        '<button data-action="' +
+        id +
+        '" class="' +
+        (checked ? 'selected' : '') +
+        '">' +
+        icon +
+        title +
+        (checked ? '<svg aria-hidden="true"><use href="#i-Check"/></svg>' : '') +
+        '</button>'
+      const line = (title, value) =>
+        '<div class="line"><span>' + title + '</span><strong>' + value + '</strong></div>'
+      const meter = (title, value) =>
+        line(title, value + '%') +
+        '<div class="meter"><div style="width:' +
+        value +
+        '%"></div></div>'
+
+      function content(key) {
+        switch (key) {
+          case 'account':
+            return [
+              '账号',
+              action(
+                'accounts',
+                account.name + ' · Codex<span class="grow"></span>切换账号 <svg aria-hidden="true" class="chev"><use href="#i-ChevronRight"/></svg>',
+                '<svg aria-hidden="true" class="logo"><use href="#i-OpenAI"/></svg>'
+              ) +
+                '<p>' +
+                account.email +
+                '</p>' +
+                meter('5 小时剩余', account.quota) +
+                meter('本周剩余', account.weekly) +
+                '<hr>' +
+                '<button data-action="pet" role="switch" aria-checked="'+pet+'"><svg aria-hidden="true"><use href="#i-Sparkles"/></svg>Tavro 宠物<span class="toggle"></span></button>' +
+                action(
+                  'environment',
+                  '环境检测',
+                  '<svg aria-hidden="true"><use href="#i-ShieldCheck"/></svg>'
+                ) +
+                action(
+                  'check',
+                  scenario.value==='error'?'检查更新 · 更新失败':'检查更新',
+                  '<svg aria-hidden="true"><use href="#i-RefreshCw"/></svg>'
+                ) +
+                (main.dataset.version==='v2'?'':action('settings','设置','<svg aria-hidden="true"><use href="#i-Settings"/></svg>')) +
+                action('about', '关于 Tavro', '<svg aria-hidden="true"><use href="#i-Info"/></svg>')
+            ]
+          case 'accounts':
+            return [
+              '切换示例账号',
+              accounts
+                .map((entry, index) =>
+                  action(
+                    'account' + index,
+                    entry.name + ' · ' + entry.quota + '%',
+                    '<svg aria-hidden="true" class="logo"><use href="#i-OpenAI"/></svg>',
+                    account === entry
+                  )
+                )
+                .join('') +
+                '<hr>' +
+                action(
+                  'manage',
+                  '管理账号',
+                  '<svg aria-hidden="true"><use href="#i-UserRound"/></svg>'
+                ) +
+                action(
+                  'account',
+                  '返回账号菜单',
+                  '<svg aria-hidden="true"><use href="#i-ChevronLeft"/></svg>'
+                )
+            ]
+          case 'environment':
+            return ['环境检测', line('执行环境', 'MacBook Pro') + line('客户端', 'Codex CLI')]
+          case 'manage':
+            return ['管理账号', '<p>正式版在提供商设置中管理登录信息。</p>']
+          case 'settings':
+            return ['设置 · 通用',
+  line('账号',account.name) + line('语言','简体中文')+'<hr>' +
+  action('changeTheme','外观 · '+(document.documentElement.classList.contains('dark')?'深色':'浅色'), '<svg aria-hidden="true"><use href="#i-Palette"/></svg>')+
+  action('accounts','账号管理','<svg aria-hidden="true"><use href="#i-UserRound"/></svg>') +action('check','检查更新','<svg aria-hidden="true"><use href="#i-RefreshCw"/></svg>')]
+          case 'about':
+            return ['关于 Tavro', '<p>Tavro · 多智能体工作区</p>']
+          case 'check':
+          case 'update':
+            return [
+              '更新中心',
+              '<p>' +
+                (updates[scenario.value]?.[2] || '暂无更新。') +
+                '</p>' +
+                (scenario.value === 'busy' ? meter('下载进度', 64) : '') +
+                line('应用', 'Tavro') +
+                line('智能体', 'Codex CLI')
+            ]
+          case 'branch':
+            return [
+              '切换示例分支',
+              branches
+                .map((name, index) =>
+                  action(
+                    'branch' + index,
+                    name,
+                    '<svg aria-hidden="true"><use href="#i-GitBranch"/></svg>',
+                    branch === name
+                  )
+                )
+                .join('') +
+                '<hr>' +
+                action('copy', '复制分支名', '<svg aria-hidden="true"><use href="#i-Copy"/></svg>')
+            ]
+          case 'stats':
+            return [
+              '上一轮用量',
+              line('缓存读取', '24.8k') +
+                line('缓存命中率', '92%') +
+                line('输出', '684 tok · 10.0 秒') +
+                line('生成速度', '68.4 tok/s')
+            ]
+          case 'awake':
+            return [
+              '防休眠',
+              modes
+                .map((mode, index) =>
+                  action(
+                    'mode' + index,
+                    mode,
+                    '<svg aria-hidden="true"><use href="#i-Coffee"/></svg>',
+                    mode === awake
+                  )
+                )
+                .join('') + '<hr><p>仅预览状态，不会更改系统电源设置。</p>'
+            ]
+          case 'resources':
+            return [
+              '资源与终端',
+              line('内存', '2.4 GB') +
+                line('CPU', '8%') +
+                '<hr>' +
+                action(
+                  'terminals',
+                  '终端会话 · 3',
+                  '<svg aria-hidden="true"><use href="#i-Terminal"/></svg>'
+                )
+            ]
+          case 'terminals':
+            return [
+              '终端会话',
+              line('Tavro', 'zsh · 2') +
+                line('Playground', 'zsh · 1') +
+                action(
+                  'resources',
+                  '返回资源',
+                  '<svg aria-hidden="true"><use href="#i-ChevronLeft"/></svg>'
+                )
+            ]
+          case 'ports':
+            return ['端口', line('Tavro · Vite', '5173') + line('Playground', '3000')]
+          case 'mcp':
+            return [
+              'MCP 服务器',
+              line('文档', '已连接') +
+                line('工作区', '已连接') +
+                '<hr><p>当前会话 · /mcp</p>'
+            ]
+          case 'hosts':
+            return [
+              '远程主机',
+              line('Build Mac', '已连接') +
+                line('Dev Linux', '未连接') +
+                action(
+                  'hostSettings',
+                  '管理远程主机',
+                  '<svg aria-hidden="true"><use href="#i-Settings"/></svg>'
+                )
+            ]
+          case 'hostSettings':
+            return ['主机管理', line('主机', 'Build Mac') + line('连接方式', 'SSH')]
+          case 'visibility':
+            return [
+              '状态栏项目',
+              Object.entries(visibility)
+                .map(([id, name]) => action('show-' + id, name, '', !hiddenTools.has(id)))
+                .join('')
+            ]
+          default:
+            throw new Error('Unknown panel ' + key)
+        }
+      }
+      function position(box, target) {
+        const bounds = target.getBoundingClientRect()
+        const gap = 8
+        const left = bounds.left + (bounds.width - box.offsetWidth) / 2
+        const above = bounds.top - box.offsetHeight - gap
+        const below = bounds.bottom + gap
+        const top = above >= gap ? above : Math.min(below, innerHeight - box.offsetHeight - gap)
+        box.style.left =
+          Math.round(Math.max(gap, Math.min(left, innerWidth - box.offsetWidth - gap))) + 'px'
+        box.style.top = Math.round(Math.max(gap, top)) + 'px'
+      }
+      let hideTimer
+      function showHint(target, message, timeout = 0) {
+        clearTimeout(hideTimer)
+        hint.textContent = message
+        hint.hidden = false
+        position(hint, target)
+        if (timeout) hideTimer = setTimeout(() => (hint.hidden = true), timeout)
+      }
+      function closePanel(restore = true) {
+        hint.hidden = true
+        if (!anchor) return
+        const parent = anchor
+        anchor = null
+        panel.hidePopover()
+        parent.setAttribute('aria-expanded', 'false')
+        refresh()
+        if (restore) parent.focus({ preventScroll: true })
+        hint.hidden = true
+      }
+      function openPanel(target, key) {
+        hint.hidden = true
+        if (anchor && anchor !== target) closePanel(false)
+        anchor = target
+        const [title, details] = content(key)
+        panel.innerHTML =
+          '<div class="heading"><strong id="heading">' +
+          title +
+          '</strong><button aria-label="关闭" data-action="close"><svg aria-hidden="true"><use href="#i-X"/></svg></button></div>' +
+          details
+        panel.dataset.view = key
+        target.setAttribute('aria-expanded', 'true')
+        if (!panel.matches(':popover-open')) panel.showPopover()
+        refresh()
+        position(panel, target)
+        const first =
+          find('.selected', panel) ||
+          find('button:not([data-action=close])', panel) ||
+          find('button', panel)
+        first.focus({ preventScroll: true })
+      }
+      async function copyValue(target, value) {
+        closePanel(false)
+        target.focus()
+        try {
+          await navigator.clipboard.writeText(value)
+          showHint(target, '已复制 ' + value, 1800)
+        } catch (error) {
+          showHint(target, '未能复制（' + error.name + '） · ' + value, 3500)
+        }
+      }
+      all('[data-panel]', bar).forEach((button) => {
+        button.setAttribute('aria-haspopup', 'dialog')
+        button.setAttribute('aria-expanded', 'false')
+        button.onclick = () => {
+          if (anchor === button && panel.dataset.view !== 'visibility') closePanel()
+          else openPanel(button, button.dataset.panel)
+        }
+      })
+      find('.folder', bar).onclick = (event) => copyValue(event.currentTarget, '~/Projects/Tavro')
+      const status = find('.status', bar)
+      status.oncontextmenu = (event) => {
+        event.preventDefault()
+        openPanel(find('[data-panel=awake]', status), 'visibility')
+      }
+      panel.onclick = (event) => {
+        const id = event.target.closest('button')?.dataset.action
+        if (!id) return
+        if (id === 'close') return closePanel()
+        if(id==='pet'){
+  pet=!pet
+  find('[data-action=pet]',panel).setAttribute('aria-checked',String(pet))
+  return
+}
+if(id==='changeTheme'){
+  themeButton.click()
+  openPanel(anchor,'settings')
+  find('[data-action=changeTheme]',panel).focus()
+  return
+}
+if (id === 'copy') return copyValue(anchor, branch)
+        if (id.startsWith('show-')) {
+          const key = id.slice(5)
+          if (hiddenTools.has(key)) hiddenTools.delete(key)
+          else hiddenTools.add(key)
+          openPanel(anchor, 'visibility')
+          find('[data-action="' + id + '"]', panel).focus()
+          return
+        }
+        if (/^branch\d$/.test(id)) branch = branches[Number(id.at(-1))]
+        else if (/^account\d$/.test(id)) account = accounts[Number(id.at(-1))]
+        else if (/^mode\d$/.test(id)) awake = modes[Number(id.at(-1))]
+        else return openPanel(anchor, id)
+        closePanel()
+      }
+      document.addEventListener('pointerdown', (event) => {
+        if (!panel.contains(event.target) && !anchor?.contains(event.target)) closePanel(false)
+      })
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closePanel()
+        if (!anchor) return
+        if (event.key === 'Tab') {
+          const buttons = all('button', panel)
+          const index = buttons.indexOf(document.activeElement)
+          event.preventDefault()
+          buttons[(index + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length].focus()
+        }
+      })
+      for (const name of ['pointerover', 'focusin']) {
+        document.addEventListener(name, (event) => {
+          const target = event.target.closest('[data-tip]')
+          if (target && !anchor && (name !== 'focusin' || target.matches(':focus-visible')))
+            showHint(target, target.dataset.tip)
+        })
+      }
+      for (const name of ['pointerout', 'focusout']) {
+        document.addEventListener(name, (event) => {
+          const target = event.target.closest('[data-tip]')
+          if (target && !target.contains(event.relatedTarget)) hint.hidden = true
+        })
+      }
+      function reposition() {
+        hint.hidden = true
+        if (anchor) position(panel, anchor)
+      }
+      window.addEventListener('resize', reposition)
+      window.addEventListener('scroll', reposition)
+</script>
+</body>
+</html>
