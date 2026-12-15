@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import { agentCliUpdateHostTarget } from '@/store/slices/runtime-host-updates/agent-cli-updates'
 import { useAgentCliUpdateGroups } from '@/components/agent-cli-update/use-agent-cli-update-groups'
@@ -27,7 +27,11 @@ async function checkGroupsNow(
   await Promise.all(groups.map((group) => runCheck(agentCliUpdateHostTarget(group.hostKey))))
 }
 
-export function useAgentCliUpdateCenterState(open: boolean) {
+export function useAgentCliUpdateCenterState(
+  open: boolean,
+  options?: { forceCheckOnOpen?: boolean }
+) {
+  const forceCheckOnOpen = options?.forceCheckOnOpen === true
   const groups = useAgentCliUpdateGroups()
   const updateStatus = useAppStore((s) => s.updateStatus)
   const localInstalled = useAppStore((s) => s.agentCliUpdates.get('')?.installed)
@@ -35,8 +39,10 @@ export function useAgentCliUpdateCenterState(open: boolean) {
     (s) => s.agentCliUpdates.get('')?.restartRequiredAgents ?? EMPTY_RESTART_AGENTS
   )
   const [checking, setChecking] = useState(false)
+  const [checkError, setCheckError] = useState<string | null>(null)
   const [lastCheckedAt, setLastCheckedAt] = useState<number | null>(null)
   const [appVersion, setAppVersion] = useState<string | null>(null)
+  const wasOpenRef = useRef(false)
 
   useEffect(() => {
     let active = true
@@ -56,28 +62,47 @@ export function useAgentCliUpdateCenterState(open: boolean) {
   const handleCheckNow = useCallback(
     async (force: boolean) => {
       setChecking(true)
+      setCheckError(null)
       const startedAt = Date.now()
-      return (async () => {
-        await checkGroupsNow(groups, force)
-        if (force) {
-          const remaining = 350 - (Date.now() - startedAt)
-          if (remaining > 0) {
-            await new Promise<void>((resolve) => window.setTimeout(resolve, remaining))
-          }
+      const failures: string[] = []
+      const recordFailure = (error: unknown): void => {
+        const message = error instanceof Error ? error.message : String(error)
+        if (!failures.includes(message)) {
+          failures.push(message)
         }
-        setLastCheckedAt(Date.now())
-      })().finally(() => {
-        setChecking(false)
-      })
+      }
+      const checkApp = force
+        ? Promise.resolve()
+            .then(() => window.api?.updater?.check?.({}))
+            .catch(recordFailure)
+        : Promise.resolve()
+      return Promise.all([checkGroupsNow(groups, force).catch(recordFailure), checkApp])
+        .then(async () => {
+          if (failures.length > 0) {
+            setCheckError(failures.join(' · '))
+          }
+          if (force) {
+            const remaining = 350 - (Date.now() - startedAt)
+            if (remaining > 0) {
+              await new Promise<void>((resolve) => window.setTimeout(resolve, remaining))
+            }
+          }
+          setLastCheckedAt(Date.now())
+        })
+        .finally(() => {
+          setChecking(false)
+        })
     },
     [groups]
   )
 
   useEffect(() => {
-    if (open) {
-      void handleCheckNow(false)
+    const justOpened = open && !wasOpenRef.current
+    wasOpenRef.current = open
+    if (justOpened) {
+      void handleCheckNow(forceCheckOnOpen)
     }
-  }, [open, handleCheckNow])
+  }, [open, handleCheckNow, forceCheckOnOpen])
 
   const rows = groups.flatMap((group) => group.rows)
   const cliBusy = rows.some(agentCliUpdateBusy)
@@ -123,6 +148,7 @@ export function useAgentCliUpdateCenterState(open: boolean) {
     installed: localInstalled ?? [],
     restartRequiredAgents,
     checking,
+    checkError,
     lastCheckedAt,
     busy,
     cliBusy,

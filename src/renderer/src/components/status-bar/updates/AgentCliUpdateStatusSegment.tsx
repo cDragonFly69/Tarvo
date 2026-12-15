@@ -73,6 +73,7 @@ export function AgentCliUpdateStatusSegment(): React.JSX.Element {
           installed={state.installed}
           restartRequiredAgents={state.restartRequiredAgents}
           checking={state.checking}
+          checkError={state.checkError}
           lastCheckedAt={state.lastCheckedAt}
           onCheckNow={() => void state.handleCheckNow(true)}
           onUpdateRow={state.handleUpdateRow}

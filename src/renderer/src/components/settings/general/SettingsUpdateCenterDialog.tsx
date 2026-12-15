@@ -13,13 +13,15 @@ import { useAgentCliUpdateCenterState } from '@/components/status-bar/updates/us
 /** Full update center (desktop app + agent CLIs) available from Settings quick entries. */
 export function SettingsUpdateCenterDialog({
   open,
-  onOpenChange
+  onOpenChange,
+  forceCheckOnOpen = false
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  forceCheckOnOpen?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const state = useAgentCliUpdateCenterState(open)
+  const state = useAgentCliUpdateCenterState(open, { forceCheckOnOpen })
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[420px]">
@@ -40,6 +42,7 @@ export function SettingsUpdateCenterDialog({
             installed={state.installed}
             restartRequiredAgents={state.restartRequiredAgents}
             checking={state.checking}
+            checkError={state.checkError}
             lastCheckedAt={state.lastCheckedAt}
             onCheckNow={() => void state.handleCheckNow(true)}
             onUpdateRow={state.handleUpdateRow}

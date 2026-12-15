@@ -45,7 +45,11 @@ afterEach(() => {
   useAppStore.setState(useAppStore.getInitialState(), true)
 })
 
-function renderCard(accounts: ProviderQuotaAccountEntry[], onOpenSettings = vi.fn()) {
+function renderCard(
+  accounts: ProviderQuotaAccountEntry[],
+  onOpenSettings = vi.fn(),
+  onOpenUpdates = vi.fn()
+) {
   render(
     <TooltipProvider>
       <SidebarAccountPopoverCard
@@ -55,6 +59,7 @@ function renderCard(accounts: ProviderQuotaAccountEntry[], onOpenSettings = vi.f
         onOpenSettings={onOpenSettings}
         onOpenEnvironment={() => {}}
         onOpenAbout={() => {}}
+        onOpenUpdates={onOpenUpdates}
       />
     </TooltipProvider>
   )
@@ -82,6 +87,35 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
 
     fireEvent.click(document.querySelector('[data-account-menu-item="settings"]')!)
     expect(onOpenSettings).toHaveBeenCalledTimes(1)
+  })
+
+  it('opens the update center from the check-updates row and shows cached CLI update count', () => {
+    useAppStore.setState({
+      agentCliUpdates: new Map([
+        [
+          '',
+          {
+            updates: [
+              {
+                agent: 'claude',
+                installedVersion: '1.0.0',
+                latestVersion: '2.0.0',
+                command: 'claude update',
+                runnable: true
+              }
+            ],
+            runs: {}
+          }
+        ]
+      ])
+    } as never)
+    const onOpenUpdates = vi.fn()
+    renderCard([entry('system', 'me@example.com', true)], vi.fn(), onOpenUpdates)
+    const row = document.querySelector('[data-account-menu-item="updates"]')!
+    expect(row.querySelector('[data-account-menu-hint="updates"]')?.textContent).toContain('1')
+    expect(row.querySelector('.rounded-full.bg-primary')).not.toBeNull()
+    fireEvent.click(row)
+    expect(onOpenUpdates).toHaveBeenCalledTimes(1)
   })
 
   it('switches to the full account/quota view and expands naturally for up to 4 accounts', () => {
