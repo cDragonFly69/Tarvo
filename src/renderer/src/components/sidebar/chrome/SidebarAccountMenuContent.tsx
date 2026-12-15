@@ -12,8 +12,6 @@ import {
   resolvePrimaryRemainingPercent
 } from './SidebarAccountPopoverParts'
 
-const LOCAL_ENVIRONMENT_TARGET = { kind: 'local' } as const
-
 function MenuRow({
   icon,
   label,
@@ -56,7 +54,8 @@ export function SidebarAccountMenuContent({
   onOpenAccounts,
   onOpenSettings,
   onOpenEnvironment,
-  onOpenAbout
+  onOpenAbout,
+  onOpenUpdates
 }: {
   currentAccount: ProviderQuotaAccountEntry
   primaryName: string
@@ -66,6 +65,7 @@ export function SidebarAccountMenuContent({
   onOpenSettings: () => void
   onOpenEnvironment: () => void
   onOpenAbout: () => void
+  onOpenUpdates: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const settingsShortcut = useOptionalShortcutLabel('app.settings')
@@ -84,22 +84,6 @@ export function SidebarAccountMenuContent({
     : updateState.totalUpdateCount > 0
       ? String(updateState.totalUpdateCount)
       : null
-
-  const checkUpdates = (): void => {
-    try {
-      void window.api?.updater?.check?.({}).catch(() => {})
-    } catch {
-      /* Updater unavailable in this shell. */
-    }
-    try {
-      void useAppStore
-        .getState()
-        .forceCheckAgentCliUpdates(LOCAL_ENVIRONMENT_TARGET)
-        .catch(() => {})
-    } catch {
-      /* CLI update check unavailable on this host. */
-    }
-  }
 
   const togglePet = (): void => {
     void updateSettings({ nativeChatPixelCompanion: !showPet }).catch(() => {})
@@ -179,7 +163,7 @@ export function SidebarAccountMenuContent({
               </span>
             ) : undefined
           }
-          onClick={checkUpdates}
+          onClick={onOpenUpdates}
         />
         <MenuRow
           item="about"

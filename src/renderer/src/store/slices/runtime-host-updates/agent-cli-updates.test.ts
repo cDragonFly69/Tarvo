@@ -31,6 +31,31 @@ const hostStatus = (): RuntimeEnvironmentStatus => ({
 
 const listed = { updates: [stale], runs: {} }
 
+describe('forceCheckAgentCliUpdates failure propagation', () => {
+  beforeEach(() => {
+    callRuntimeRpc.mockReset()
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('rejects forced checks from the real store path while silent polling still resolves', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    callRuntimeRpc.mockRejectedValue(new Error('rpc offline'))
+    const store = createTestStore()
+
+    await expect(store.getState().forceCheckAgentCliUpdates(LOCAL)).rejects.toThrow('rpc offline')
+    expect(callRuntimeRpc).toHaveBeenCalledTimes(1)
+    expect(warn).toHaveBeenCalled()
+
+    // Background/open polling keeps its silent tolerance and retries instead of surfacing unhandled rejections.
+    await expect(store.getState().checkAgentCliUpdates(LOCAL)).resolves.toBeUndefined()
+    await expect(store.getState().checkAgentCliUpdatesOnOpen(LOCAL)).resolves.toBeUndefined()
+    await expect(store.getState().forceCheckAgentCliUpdates(LOCAL)).rejects.toThrow('rpc offline')
+    expect(callRuntimeRpc).toHaveBeenCalledTimes(4)
+  })
+})
+
 describe('checkAgentCliUpdatesOnOpen', () => {
   let hour = 0
   beforeEach(() => {

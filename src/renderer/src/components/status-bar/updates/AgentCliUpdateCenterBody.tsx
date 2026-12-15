@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronRight, Download, Loader2, RefreshCw } from 'lucide-react'
+import { AlertCircle, CheckCircle2, ChevronRight, Download, Loader2, RefreshCw } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -53,6 +53,7 @@ export function AgentCliUpdateCenterBody(props: {
   installed: readonly AgentCliInventoryEntry[]
   restartRequiredAgents?: readonly AgentCliUpdateAgent[]
   checking: boolean
+  checkError?: string | null
   lastCheckedAt: number | null
   onCheckNow: () => void
   onUpdateRow: (row: AgentCliUpdateRow) => void
@@ -78,25 +79,31 @@ export function AgentCliUpdateCenterBody(props: {
           <span className="truncate text-[13px] font-semibold text-foreground">
             {t('agentCliUpdate.centerTitle', '更新中心')}
           </span>
-          <span
-            className={cn(
-              'shrink-0 rounded-full px-2 py-0.5 text-3xs font-semibold tabular-nums',
-              totalUpdates > 0
-                ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
-                : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-            )}
-          >
-            {totalUpdates > 0
-              ? t(
-                  'auto.components.status.bar.updates.AgentCliUpdateCenterBody.319c6e9155',
-                  '{{value0}} updates available',
-                  { value0: totalUpdates }
-                )
-              : t(
-                  'auto.components.status.bar.updates.AgentCliUpdateCenterBody.a693f89572',
-                  'Everything is up to date'
-                )}
-          </span>
+          {totalUpdates > 0 ? (
+            <span
+              data-update-header-badge="updates"
+              className="shrink-0 rounded-full bg-sky-500/15 px-2 py-0.5 text-3xs font-semibold tabular-nums text-sky-600 dark:text-sky-400"
+            >
+              {t(
+                'auto.components.status.bar.updates.AgentCliUpdateCenterBody.319c6e9155',
+                '{{value0}} updates available',
+                { value0: totalUpdates }
+              )}
+            </span>
+          ) : props.checking ||
+            props.updateStatus.state === 'checking' ||
+            props.updateStatus.state === 'error' ||
+            Boolean(props.checkError) ? null : (
+            <span
+              data-update-header-badge="up-to-date"
+              className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-3xs font-semibold tabular-nums text-emerald-600 dark:text-emerald-400"
+            >
+              {t(
+                'auto.components.status.bar.updates.AgentCliUpdateCenterBody.a693f89572',
+                'Everything is up to date'
+              )}
+            </span>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           {startableCount > 1 ? (
@@ -128,6 +135,19 @@ export function AgentCliUpdateCenterBody(props: {
         </div>
       </div>
 
+      {props.checkError ? (
+        <div
+          data-update-check-error=""
+          role="alert"
+          className="flex items-start gap-2 border-b border-destructive/20 bg-destructive/5 px-3.5 py-2 text-2xs text-destructive"
+        >
+          <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+          <span className="min-w-0 break-words">
+            {t('agentCliUpdate.checkFailed', '检查更新失败')} · {props.checkError}
+          </span>
+        </div>
+      ) : null}
+
       <div className="max-h-[62vh] space-y-3 overflow-y-auto px-3 py-3 scrollbar-sleek">
         <section className="space-y-1.5">
           <div className="flex items-center justify-between px-1 text-3xs font-semibold text-muted-foreground">
@@ -139,7 +159,10 @@ export function AgentCliUpdateCenterBody(props: {
             </span>
             <span>Tavro Desktop</span>
           </div>
-          <div className="rounded-lg border border-border/70 bg-card/70 px-2.5 py-2">
+          <div
+            data-update-app-state={props.updateStatus.state}
+            className="rounded-lg border border-border/70 bg-card/70 px-2.5 py-2"
+          >
             <div className="flex items-center gap-2.5">
               <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary/12 text-xs font-bold text-primary">
                 T
@@ -159,6 +182,25 @@ export function AgentCliUpdateCenterBody(props: {
                 >
                   <Download className="size-3" />v{props.updateStatus.version}
                 </Button>
+              ) : props.updateStatus.state === 'checking' ? (
+                <span
+                  data-update-app-status="checking"
+                  className="inline-flex shrink-0 items-center gap-1 text-2xs font-medium text-muted-foreground"
+                >
+                  <Loader2 className="size-3 animate-spin" aria-hidden />
+                  {t(
+                    'auto.components.status.bar.updates.AgentCliUpdateCenterBody.4c6f353e60',
+                    'Checking…'
+                  )}
+                </span>
+              ) : props.updateStatus.state === 'error' ? (
+                <span
+                  data-update-app-status="error"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-destructive/12 px-2 py-0.5 text-3xs font-medium text-destructive"
+                >
+                  <AlertCircle className="size-3" aria-hidden />
+                  {t('agentCliUpdate.checkFailed', '检查更新失败')}
+                </span>
               ) : props.updateStatus.state === 'downloading' ? (
                 <span className="inline-flex items-center gap-1 text-2xs font-medium text-primary tabular-nums">
                   <Loader2 className="size-3 animate-spin" />
@@ -191,6 +233,11 @@ export function AgentCliUpdateCenterBody(props: {
                   className="h-full rounded-full bg-primary transition-[width] duration-200"
                   style={{ width: `${Math.max(4, Math.round(props.updateStatus.percent))}%` }}
                 />
+              </div>
+            ) : null}
+            {props.updateStatus.state === 'error' ? (
+              <div data-update-app-error="" className="mt-2 break-words text-2xs text-destructive">
+                {props.updateStatus.message}
               </div>
             ) : null}
           </div>

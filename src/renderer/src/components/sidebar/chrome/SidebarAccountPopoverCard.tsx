@@ -25,7 +25,8 @@ export function SidebarAccountPopoverCard({
   onAddAccount,
   onOpenSettings,
   onOpenEnvironment,
-  onOpenAbout
+  onOpenAbout,
+  onOpenUpdates
 }: {
   providers: readonly ProviderRateLimits[]
   activeProvider: ProviderRateLimits['provider']
@@ -41,6 +42,7 @@ export function SidebarAccountPopoverCard({
   onOpenSettings?: () => void
   onOpenEnvironment?: () => void
   onOpenAbout?: () => void
+  onOpenUpdates?: () => void
 }): React.JSX.Element {
   const [view, setView] = useState<'menu' | 'accounts'>('menu')
   const fullLabel = currentAccount.label
@@ -74,6 +76,7 @@ export function SidebarAccountPopoverCard({
       onOpenSettings={() => onOpenSettings?.()}
       onOpenEnvironment={() => onOpenEnvironment?.()}
       onOpenAbout={() => onOpenAbout?.()}
+      onOpenUpdates={() => onOpenUpdates?.()}
     />
   )
 }

@@ -79,7 +79,7 @@ export type AgentCliUpdatesSlice = {
   recheckAgentCliUpdates: (target: RuntimeClientTarget) => void
   /** Checks as `checkAgentCliUpdates` does, but past a much shorter interval, when the user opens the list. */
   checkAgentCliUpdatesOnOpen: (target: RuntimeClientTarget) => Promise<void>
-  /** Always runs a fresh check immediately when the user clicks "Check for updates". */
+  /** Always runs a fresh check immediately when the user clicks "Check for updates"; rejects on failure. */
   forceCheckAgentCliUpdates: (target: RuntimeClientTarget) => Promise<void>
   /** Drops the answers of paired hosts that were removed or re-paired; a disconnected host keeps its own. */
   forgetAgentCliUpdateHosts: (environmentIds: readonly string[]) => void
@@ -188,17 +188,25 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
       onClose: lose
     }).catch(lose)
   }
-  const checkPastInterval = (target: RuntimeClientTarget, interval: number): Promise<void> => {
+  const checkPastInterval = (
+    target: RuntimeClientTarget,
+    interval: number,
+    propagateFailure = false
+  ): Promise<void> => {
     const key = agentCliUpdateHostKey(target)
     const last = checkedAt.get(key)
+    const settle = (promise: Promise<void>): Promise<void> =>
+      propagateFailure ? promise : promise.catch(() => {})
     if (!hostAnswers(target)) {
-      return checks.get(key) ?? Promise.resolve()
+      const inFlight = checks.get(key)
+      return inFlight ? settle(inFlight) : Promise.resolve()
     }
     if (target.kind === 'local') {
       followLocal()
     }
     if (last !== undefined && Date.now() - last < interval) {
-      return checks.get(key) ?? Promise.resolve()
+      const inFlight = checks.get(key)
+      return inFlight ? settle(inFlight) : Promise.resolve()
     }
     let check = checks.get(key)
     if (!check) {
@@ -236,6 +244,8 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
             checkedAt.set(key, 0)
           }
           console.warn('[agent-cli-update] check failed:', error)
+          // Silent polling swallows this via settle(); explicit force checks observe the rejection.
+          throw error
         })
         .finally(() => {
           if (current()) {
@@ -244,7 +254,7 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
         })
       checks.set(key, check)
     }
-    return check
+    return settle(check)
   }
 
   return {
@@ -256,7 +266,7 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
 
     checkAgentCliUpdatesOnOpen: (target) => checkPastInterval(target, OPEN_CHECK_INTERVAL_MS),
 
-    forceCheckAgentCliUpdates: (target) => checkPastInterval(target, 0),
+    forceCheckAgentCliUpdates: (target) => checkPastInterval(target, 0, true),
 
     forgetAgentCliUpdateHosts: (environmentIds) => {
       environmentIds.forEach((id) => {
@@ -277,12 +287,14 @@ export const createAgentCliUpdatesSlice: StateCreator<AppState, [], [], AgentCli
         return
       }
       rechecking.add(key)
-      void (checks.get(key) ?? Promise.resolve()).then(() => {
-        rechecking.delete(key)
-        // Past the interval, so this checks now, while the host stays one this window asked.
-        checkedAt.set(key, 0)
-        return get().checkAgentCliUpdates(target)
-      })
+      void (checks.get(key) ?? Promise.resolve())
+        .catch(() => {})
+        .then(() => {
+          rechecking.delete(key)
+          // Past the interval, so this checks now, while the host stays one this window asked.
+          checkedAt.set(key, 0)
+          return get().checkAgentCliUpdates(target)
+        })
     },
 
     runAgentCliUpdate: async (target, agent) => {

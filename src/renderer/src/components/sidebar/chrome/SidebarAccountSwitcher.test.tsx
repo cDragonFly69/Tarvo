@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
@@ -54,6 +54,121 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   useAppStore.setState(useAppStore.getInitialState(), true)
+})
+
+function installUpdaterApi(overrides: { check?: () => Promise<unknown> } = {}) {
+  const check = vi.fn(overrides.check ?? (() => Promise.resolve(undefined)))
+  const updater = {
+    getVersion: vi.fn().mockResolvedValue('1.4.217'),
+    check,
+    download: vi.fn().mockResolvedValue(undefined),
+    quitAndInstall: vi.fn().mockResolvedValue(undefined)
+  }
+  Object.assign(window, { api: { preflight: {}, updater } })
+  return { updater, check }
+}
+
+async function openUpdateCenterFromMenu() {
+  const { container } = render(
+    <TooltipProvider>
+      <SidebarAccountSwitcher />
+    </TooltipProvider>
+  )
+  fireEvent.click(container.querySelector('[data-sidebar-account-switcher]')!)
+  await act(async () => {
+    fireEvent.click(document.querySelector('[data-account-menu-item="updates"]')!)
+  })
+  await waitFor(() =>
+    expect(document.querySelector('[data-agent-cli-update-center]')).not.toBeNull()
+  )
+}
+
+describe('SidebarAccountSwitcher check-updates flow', () => {
+  it('opens the update center, triggers app + CLI checks, and shows checking feedback when no update is cached', async () => {
+    const { check } = installUpdaterApi({ check: () => new Promise(() => {}) })
+    const forceCheckAgentCliUpdates = vi.fn(() => new Promise<void>(() => {}))
+    useAppStore.setState({ forceCheckAgentCliUpdates } as never)
+
+    await openUpdateCenterFromMenu()
+
+    expect(check).toHaveBeenCalledWith({})
+    expect(forceCheckAgentCliUpdates).toHaveBeenCalledWith({ kind: 'local' })
+    const center = document.querySelector('[data-agent-cli-update-center]')!
+    expect(center.querySelector('button[disabled] .animate-spin')).not.toBeNull()
+    expect(document.querySelector('[data-sidebar-account-menu]')).toBeNull()
+  })
+
+  it('opens the existing update list immediately when a cached CLI update marks the menu with 1', async () => {
+    installUpdaterApi()
+    const forceCheckAgentCliUpdates = vi.fn().mockResolvedValue(undefined)
+    useAppStore.setState({
+      forceCheckAgentCliUpdates,
+      agentCliUpdates: new Map([
+        [
+          '',
+          {
+            updates: [
+              {
+                agent: 'claude',
+                installedVersion: '1.0.0',
+                latestVersion: '2.0.0',
+                command: 'claude update',
+                runnable: true
+              }
+            ],
+            runs: {}
+          }
+        ]
+      ])
+    } as never)
+
+    const { container } = render(
+      <TooltipProvider>
+        <SidebarAccountSwitcher />
+      </TooltipProvider>
+    )
+    fireEvent.click(container.querySelector('[data-sidebar-account-switcher]')!)
+    expect(document.querySelector('[data-account-menu-hint="updates"]')?.textContent).toContain('1')
+    await act(async () => {
+      fireEvent.click(document.querySelector('[data-account-menu-item="updates"]')!)
+    })
+    await waitFor(() =>
+      expect(document.querySelector('[data-agent-cli-update-center]')).not.toBeNull()
+    )
+    expect(forceCheckAgentCliUpdates).toHaveBeenCalledWith({ kind: 'local' })
+    expect(document.querySelector('[data-agent-cli-update-center]')?.textContent).toContain(
+      'Claude Code'
+    )
+    expect(document.querySelector('[data-agent-cli-update-center]')?.textContent).toContain('2.0.0')
+  })
+
+  it('shows a visible failure message when the update check rejects', async () => {
+    installUpdaterApi({ check: () => Promise.reject(new Error('updater offline')) })
+    const forceCheckAgentCliUpdates = vi.fn().mockRejectedValue(new Error('cli offline'))
+    useAppStore.setState({ forceCheckAgentCliUpdates } as never)
+
+    await openUpdateCenterFromMenu()
+
+    await waitFor(() =>
+      expect(document.querySelector('[data-update-check-error]')?.textContent).toContain(
+        'updater offline'
+      )
+    )
+  })
+
+  it('shows an application update error state inside the update center', async () => {
+    installUpdaterApi()
+    const forceCheckAgentCliUpdates = vi.fn().mockResolvedValue(undefined)
+    useAppStore.setState({
+      forceCheckAgentCliUpdates,
+      updateStatus: { state: 'error', message: 'network down', userInitiated: true }
+    } as never)
+
+    await openUpdateCenterFromMenu()
+
+    expect(document.querySelector('[data-update-app-state="error"]')).not.toBeNull()
+    expect(document.querySelector('[data-update-app-error]')?.textContent).toContain('network down')
+  })
 })
 
 describe('SidebarAccountSwitcher empty roster fallback', () => {

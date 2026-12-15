@@ -9,6 +9,7 @@ import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-
 import { ProviderQuotaRing } from '@/components/status-bar/usage/ProviderQuotaRing'
 import { AgentEnvironmentSheet } from '@/components/agent-environment/AgentEnvironmentSheet'
 import { AboutTavroDialog } from './AboutTavroDialog'
+import { SettingsUpdateCenterDialog } from '@/components/settings/general/SettingsUpdateCenterDialog'
 import {
   AccountAvatar,
   SidebarAccountPopoverCard,
@@ -40,6 +41,7 @@ function SidebarAccountSwitcherInner({
   const [open, setOpen] = useState(false)
   const [environmentOpen, setEnvironmentOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [updateCenterOpen, setUpdateCenterOpen] = useState(false)
   const state = useSidebarAccountSwitcher(open, setOpen)
   const {
     now,
@@ -177,6 +179,10 @@ function SidebarAccountSwitcherInner({
                 setOpen(false)
                 setAboutOpen(true)
               }}
+              onOpenUpdates={() => {
+                setOpen(false)
+                setUpdateCenterOpen(true)
+              }}
             />
           </PopoverContent>
         </Popover>
@@ -190,6 +196,11 @@ function SidebarAccountSwitcherInner({
         />
       ) : null}
       <AboutTavroDialog open={aboutOpen} onOpenChange={setAboutOpen} />
+      <SettingsUpdateCenterDialog
+        open={updateCenterOpen}
+        onOpenChange={setUpdateCenterOpen}
+        forceCheckOnOpen
+      />
     </>
   )
 }
