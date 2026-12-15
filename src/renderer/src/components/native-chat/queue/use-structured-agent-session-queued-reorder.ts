@@ -18,7 +18,7 @@ export type QueuedMessageReorder = {
 }
 
 /** `list` with `messageId` moved to its anchor, as the host moves it; null when either is gone. */
-function movedQueue(
+export function movedQueue(
   list: QueuedMessageCard[],
   messageId: string,
   anchor: QueuedMessageMoveAnchor

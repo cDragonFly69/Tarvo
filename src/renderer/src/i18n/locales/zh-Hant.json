@@ -21694,9 +21694,7 @@
         "imageCount": "{{count}} 張圖片",
         "queuedCount_other": "{{count}} 則已排隊",
         "couldNotSend": "無法傳送",
-        "retry": "重試",
-        "showLessRows": "收合",
-        "moreRows": "還有 {{value0}} 則"
+        "retry": "重試"
       },
       "thought": "已思考",
       "thoughtForDuration": "思考了 {{duration}}",

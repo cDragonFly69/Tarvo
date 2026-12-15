@@ -141,6 +141,17 @@
   );
 }
 
+[data-native-chat-queue][data-has-items]
+  + [data-native-chat-composer-scope]
+  .native-chat-composer-gutter {
+  padding-top: 0;
+}
+
+[data-native-chat-queue]:not(:has(+ [data-native-chat-composer-scope]))
+  [data-native-chat-queue-tray] {
+  border-bottom-width: 1px;
+}
+
 .native-chat-composer-card {
   padding-inline: clamp(
     0px,

@@ -21042,9 +21042,7 @@
         "queuedCount_other": "{{count}} en file d’attente",
         "queuedCount_many": "{{count}} en file d’attente",
         "couldNotSend": "Envoi impossible",
-        "retry": "Réessayer",
-        "showLessRows": "Afficher moins",
-        "moreRows": "+{{value0}} de plus"
+        "retry": "Réessayer"
       },
       "thought": "A réfléchi",
       "thoughtForDuration": "A réfléchi pendant {{duration}}",

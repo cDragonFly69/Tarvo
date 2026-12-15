@@ -22084,8 +22084,6 @@
         "clearAll": "Tümünü temizle",
         "couldNotSend": "Gönderilemedi",
         "retry": "Yeniden dene",
-        "showLessRows": "Daha az göster",
-        "moreRows": "+{{value0}} daha",
         "editReturned": "Düzenlediğiniz metin sohbet kutusunda.",
         "commandsUnsupported": "Komutlar kuyruktaki bir mesajda kaydedilemez.",
         "imageCount": "{{count}} görsel",

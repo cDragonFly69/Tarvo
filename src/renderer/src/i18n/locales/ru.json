@@ -21576,9 +21576,7 @@
         "queuedCount_many": "{{count}} в очереди",
         "queuedCount_other": "{{count}} в очереди",
         "couldNotSend": "Не удалось отправить",
-        "retry": "Повторить",
-        "showLessRows": "Свернуть",
-        "moreRows": "+{{value0}} ещё"
+        "retry": "Повторить"
       },
       "thought": "Размышлял",
       "thoughtForDuration": "Размышлял {{duration}}",

@@ -1,10 +1,12 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import {
   nativeChatShowsPixelCompanion,
   normalizeNativeChatPixelCompanionCount,
   type NativeChatPixelCompanionCount
 } from '../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
+import { watchNativeChatMascotRoof } from './native-chat-mascot-roof'
 import { useAppStore } from '@/store/index'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import * as dualMascotRigModule from '@/vendor/obsidian-prism/dual-mascot-rig.js'
@@ -26,7 +28,6 @@ function resolveMountDualMascotStage(): DualMascotMountFn | undefined {
 
 const PET_COUNT_ORDER: readonly NativeChatPixelCompanionCount[] = [5, 2, 1]
 const QUESTION_CARD_SELECTOR = '[data-native-chat-question-card]'
-const QUEUE_ITEMS_SELECTOR = '[data-native-chat-queue][data-has-items]'
 
 function resolveMascotSpec(count: NativeChatPixelCompanionCount): string {
   if (count === 1) {
@@ -55,33 +56,31 @@ function resolveMascotCamp(agent: AgentType | null | undefined): string {
   return 'gemini'
 }
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-}
-
 /**
  * Mounts Obsidian Prism's full dual-mascot pixel stage (Clawd, Cat, Dragon, Whale,
  * mini crabs, physics/drag/stacking, 11 habitat props, typing/question/stream reactions)
  * directly on the chat composer roof.
  */
-export function NativeChatComposerMascot({
-  agent,
-  draft = '',
-  isWorking = false,
-  awaitingQuestion = false
-}: {
+type MascotProps = {
   agent?: AgentType | null
   draft?: string
   isWorking?: boolean
   isListening?: boolean
   awaitingQuestion?: boolean
   onFocusComposer?: () => void
-}): React.JSX.Element | null {
+}
+export function NativeChatComposerMascot(props: MascotProps): React.JSX.Element | null {
   const enabled = useAppStore((s) => nativeChatShowsPixelCompanion(s.settings))
+  return enabled ? <ComposerMascotStage {...props} /> : null
+}
+
+function ComposerMascotStage({
+  agent,
+  draft = '',
+  isWorking = false,
+  awaitingQuestion = false
+}: MascotProps): React.JSX.Element {
+  const reducedMotion = usePrefersReducedMotion()
   const petCount = useAppStore((s) =>
     normalizeNativeChatPixelCompanionCount(s.settings?.nativeChatPixelCompanionCount)
   )
@@ -91,7 +90,6 @@ export function NativeChatComposerMascot({
   const prevDraftRef = useRef(draft)
 
   const [domQuestionOpen, setDomQuestionOpen] = useState(false)
-  const [domQueueOpen, setDomQueueOpen] = useState(false)
 
   const isQuestionActive = awaitingQuestion || domQuestionOpen
   const camp = resolveMascotCamp(agent)
@@ -99,9 +97,6 @@ export function NativeChatComposerMascot({
 
   // Keep Obsidian Prism's theme attribute in sync with Tavro's light/dark root class.
   useEffect(() => {
-    if (!enabled) {
-      return
-    }
     const root = document.documentElement
     const syncTheme = (): void => {
       root.setAttribute('data-ag-cs-theme', root.classList.contains('dark') ? 'dark' : 'light')
@@ -110,38 +105,32 @@ export function NativeChatComposerMascot({
     const observer = new MutationObserver(syncTheme)
     observer.observe(root, { attributes: true, attributeFilter: ['class'] })
     return () => observer.disconnect()
-  }, [enabled])
+  }, [])
 
-  // Track question cards and queued message trays in the nearest chat dock so the mascot yields cleanly when queued messages sit above the composer.
-  useEffect(() => {
-    if (!enabled) {
-      setDomQuestionOpen(false)
-      setDomQueueOpen(false)
-      return
-    }
+  useLayoutEffect(() => {
     const stage = stageRef.current
-    const dock = stage?.closest('[data-native-chat-dock]')
-    if (!dock) {
-      setDomQuestionOpen(false)
-      setDomQueueOpen(false)
+    const queue = stage
+      ?.closest('[data-native-chat-dock]')
+      ?.querySelector<HTMLElement>(':scope > [data-native-chat-queue]')
+    if (!stage || !queue) {
       return
     }
-    const sync = (): void => {
-      setDomQueueOpen(dock.querySelector(QUEUE_ITEMS_SELECTOR) !== null)
-      setDomQuestionOpen(
-        awaitingQuestion ? false : dock.querySelector(QUESTION_CARD_SELECTOR) !== null
-      )
+    return watchNativeChatMascotRoof(stage, queue, reducedMotion, () =>
+      rigRef.current?.notify?.('roof-land')
+    )
+  }, [reducedMotion])
+
+  useEffect(() => {
+    const dock = stageRef.current?.closest('[data-native-chat-dock]')
+    if (!dock) {
+      return
     }
+    const sync = (): void => setDomQuestionOpen(dock.querySelector(QUESTION_CARD_SELECTOR) !== null)
     sync()
     const observer = new MutationObserver(sync)
-    observer.observe(dock, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['data-has-items']
-    })
+    observer.observe(dock, { childList: true, subtree: true })
     return () => observer.disconnect()
-  }, [enabled, awaitingQuestion])
+  }, [])
 
   const mountCurrentStage = useEffectEvent((host: HTMLDivElement) => {
     const mountStage = resolveMountDualMascotStage()
@@ -153,19 +142,16 @@ export function NativeChatComposerMascot({
       streaming: isWorking,
       streamTier: 2,
       hasError: false,
-      yieldMode: domQueueOpen ? 'peek' : 'none',
       miniPileEnabled: petCount === 5,
       quadEnabled: false,
-      reducedMotion: prefersReducedMotion()
+      reducedMotion
     })
   })
 
   // Mount and dispose the Obsidian Prism dual-mascot rig.
   useEffect(() => {
     const host = stageRef.current
-    if (!enabled || !host) {
-      rigRef.current?.dispose()
-      rigRef.current = null
+    if (!host) {
       return
     }
 
@@ -177,7 +163,7 @@ export function NativeChatComposerMascot({
       rigRef.current = null
       host.textContent = ''
     }
-  }, [enabled])
+  }, [])
 
   // Push reactive state updates into the live rig.
   useEffect(() => {
@@ -191,12 +177,11 @@ export function NativeChatComposerMascot({
       streaming: isWorking,
       streamTier: 2,
       hasError: false,
-      yieldMode: domQueueOpen ? 'peek' : 'none',
       miniPileEnabled: petCount === 5,
       quadEnabled: false,
-      reducedMotion: prefersReducedMotion()
+      reducedMotion
     })
-  }, [camp, mascotSpec, petCount, isWorking, domQueueOpen])
+  }, [camp, mascotSpec, petCount, isWorking, reducedMotion])
 
   // Notify send when a turn begins.
   useEffect(() => {
@@ -230,15 +215,10 @@ export function NativeChatComposerMascot({
     return installWindowVisibilityInterval({ run: triggerQuestion, intervalMs: 2600 })
   }, [isQuestionActive])
 
-  if (!enabled) {
-    return null
-  }
-
   return (
     <div
       ref={stageRef}
       data-composer-mascot=""
-      data-yielded-for-queue={domQueueOpen ? '' : undefined}
       onContextMenu={(event) => {
         event.preventDefault()
         const nextCount =
