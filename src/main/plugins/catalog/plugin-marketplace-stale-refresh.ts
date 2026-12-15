@@ -1,5 +1,8 @@
 import type { PluginMarketplaceService } from './plugin-marketplace-service'
-import { PLUGIN_MARKETPLACE_MISSING_RETRY_MS } from './plugin-marketplace-refresh-policy'
+import {
+  isWithinFreshnessWindow,
+  PLUGIN_MARKETPLACE_MISSING_RETRY_MS
+} from './plugin-marketplace-refresh-policy'
 
 export const MISSING_SNAPSHOT_RETRY_MS = PLUGIN_MARKETPLACE_MISSING_RETRY_MS
 
@@ -23,10 +26,11 @@ export function createStaleMarketplaceRefresh(
         const attempted = attemptedAt.get(id)
         // Why retry missing sooner: a source whose first fetch failed offline has nothing to show.
         const retryAfterMs = snapshot ? maxAgeMs : MISSING_SNAPSHOT_RETRY_MS
-        if (
-          (snapshot && now - snapshot.fetchedAt < maxAgeMs) ||
-          (attempted !== undefined && now - attempted < retryAfterMs)
-        ) {
+        const snapshotFresh =
+          snapshot !== null && isWithinFreshnessWindow(snapshot.fetchedAt, now, maxAgeMs)
+        const recentlyAttempted =
+          attempted !== undefined && isWithinFreshnessWindow(attempted, now, retryAfterMs)
+        if (snapshotFresh || recentlyAttempted) {
           return
         }
         attemptedAt.set(id, now)

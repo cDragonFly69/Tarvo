@@ -70,14 +70,14 @@
 
 ## 6. 测试与门禁
 
-新增 `src/main/plugins/catalog/plugin-marketplace-source-sync.test.ts`，包含 6 项 Vitest 用例，覆盖默认并发上限为 1、配置并发上限为 2、TTL 内跳过与过期后重新抓取、并发按需刷新 single-flight 与强制刷新绕过 TTL、跨服务实例的持久化快照 TTL、dispose 拒绝队列任务并中止运行中抓取的取消信号。所有用例调用真实 `PluginMarketplaceService` 与 `PluginMarketplaceStore` 并使用临时目录，仅注入可控 fetcher。
+新增 `src/main/plugins/catalog/plugin-marketplace-source-sync.test.ts`（13 项）、`src/main/plugins/catalog/plugin-marketplace-refresh-policy.test.ts`（2 项）并扩充 `plugin-marketplace-startup.test.ts`（6 项），覆盖默认并发上限为 1、配置并发上限为 2、TTL 内跳过与过期后重新抓取、并发按需刷新 single-flight 与强制刷新绕过 TTL、非强制任务进行中时强制刷新等待后执行及失败或取消清理、时钟回拨后快照与重试窗口均判定过期、跨新 Store 实例的持久化快照 TTL、坏快照与缺失快照目录降级重抓、退出取消静默不告警、dispose 拒绝队列任务并中止运行中抓取的取消信号。所有用例调用真实 `PluginMarketplaceService` 与 `PluginMarketplaceStore` 并使用临时目录，仅注入可控 fetcher。
 
 最终代码状态下已执行的门禁结果如下。
 
 - `./node_modules/.bin/tsc --noEmit -p config/tsconfig.node.json`：通过，0 报错。
-- `oxlint` 覆盖全部修改与新增的 17 个源码、测试、脚本文件：通过，0 警告 0 报错，`plugin-marketplace-fetch.ts` 等文件满足 `max-lines <= 300`。
-- `oxfmt --check` 覆盖同一组 17 个文件：通过，格式一致。
-- `vitest run` 运行 `plugin-marketplace-source-sync.test.ts`（6 项）、`plugin-marketplace-startup.test.ts`（5 项）与 `plugin-git-shutdown.test.ts`（1 项）：3 个测试文件、12 项全部通过。
+- `oxlint` 覆盖全部修改与新增的 20 个源码、测试、脚本文件：通过，0 警告 0 报错，`plugin-marketplace-fetch.ts` 等文件满足 `max-lines <= 300`。
+- `oxfmt --check` 覆盖同一组 20 个文件：通过，格式一致。
+- `vitest run` 运行 `plugin-marketplace-source-sync.test.ts`（13 项）、`plugin-marketplace-refresh-policy.test.ts`（2 项）、`plugin-marketplace-startup.test.ts`（6 项）与 `plugin-git-shutdown.test.ts`（1 项）：4 个测试文件、22 项全部通过。
 - 既有 `plugin-marketplace-team-policy.test.ts` 在父提交 `d3a1ea926` 上已存在同一项断言失败（第三段期望隐藏官方源但实际返回），本次未修改该无关测试；该失败不是本工单引入。
 
 未修改 `foldToolMessages`、启动三段打点、多会话恢复同步分页、侧边栏 UI、`/Applications/Tavro.app`；未推送远端；本地提交前 `git status` 仅包含本工单文件。
@@ -85,3 +85,9 @@
 ## 7. 证据与边界
 
 结构化基准数据与门禁命令原始输出位于 [assets/2026-12-15-perf2-p1-plugin-fetch-throttle](assets/2026-12-15-perf2-p1-plugin-fetch-throttle/)，其中包含前后两份 `benchmark-*.json` 与 `gates.txt`。基准脚本在临时目录运行，结束后清理夹具；报告中的数字来自上述 JSON 原始记录。真实 Electron 安装包的整应用启动复测不在本工单范围内，本报告结论基于组件级服务调用与真实 Git 子进程基准。
+
+## 8. 复审加固
+
+独立只读审查提出的 2 个 P1 与 2 个 P2 已逐项修复并补充回归测试。单飞任务记录改为 `{ promise, force }` 并拆到 `plugin-marketplace-refresh-jobs.ts`，当强制刷新遇到正在进行的非强制任务时会先等待其结算再执行真正抓取，多个强制调用者共享同一后续任务，前序任务成功、失败、取消或 dispose 后都能清理映射并正确传播取消。
+
+时钟回拨处理新增 `isWithinFreshnessWindow`，所有 TTL 与重试窗口判断都要求年龄非负且小于窗口，快照或失败时间在未来的情况下安全降级为需要重新抓取；`plugin-marketplace-stale-refresh.ts` 的快照新鲜度与尝试重试窗口同步使用该判断。持久化 TTL 单测改为每次启动重新创建 `PluginMarketplaceStore` 从磁盘反序列化 `fetchedAt`，并补充快照损坏与快照目录被删除后的自动重抓测试。启动加种与刷新路径的 `catch` 对取消类 `AbortError` 静默返回，新增退出取消期间 `console.warn` 不被调用的回归测试，正常失败仍保持原有告警日志。加固后基准脚本关键场景复跑通过，限并发、TTL 与按需去重的实测行为保持一致。

@@ -5,11 +5,19 @@ import {
   type DeferredStartupTask
 } from '../deferred-startup-task'
 import type { PluginMarketplaceService } from '../../plugins/catalog/plugin-marketplace-service'
+import { isPluginMarketplaceAbortError } from '../../plugins/catalog/plugin-marketplace-fetch-scheduler'
 
 export const PLUGIN_MARKETPLACE_SEED_TASK_NAME = 'plugin-marketplace-seed'
 export const PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS = 60_000
 // Why: the official catalog fetch must not compete with first paint; opening the marketplace seeds sooner.
 export const PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS = 15_000
+
+function warnUnlessMarketplaceAbort(message: string, error: unknown): void {
+  if (isPluginMarketplaceAbortError(error)) {
+    return
+  }
+  console.warn(message, error)
+}
 
 export function createPluginMarketplaceSeedRunner(args: {
   getService: () => PluginMarketplaceService | null
@@ -28,12 +36,15 @@ export function createPluginMarketplaceSeedRunner(args: {
         service
           .seedOfficialSource()
           .catch((error) =>
-            console.warn('[plugins] failed to configure the official marketplace:', error)
+            warnUnlessMarketplaceAbort(
+              '[plugins] failed to configure the official marketplace:',
+              error
+            )
           ),
         service
           .seedCommunitySource()
           .catch((error) =>
-            console.warn('[plugins] failed to add the community marketplace:', error)
+            warnUnlessMarketplaceAbort('[plugins] failed to add the community marketplace:', error)
           )
       ])
       if (!args.isEnabled()) {
@@ -42,7 +53,9 @@ export function createPluginMarketplaceSeedRunner(args: {
       // Why: seed refreshes missing sources; this refreshes user sources or expired snapshots under TTL.
       await service
         .refreshAll({ force: false })
-        .catch((error) => console.warn('[plugins] failed to refresh stale marketplaces:', error))
+        .catch((error) =>
+          warnUnlessMarketplaceAbort('[plugins] failed to refresh stale marketplaces:', error)
+        )
     })()
   }
 }

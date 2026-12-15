@@ -7,12 +7,18 @@ export const PLUGIN_MARKETPLACE_MISSING_RETRY_MS = 15 * 60 * 1000
 
 export type MarketplaceSnapshotFreshness = Pick<PluginMarketplaceCachedSnapshot, 'fetchedAt'>
 
+/** Future timestamps mean the clock moved backwards, so treat them as expired rather than fresh. */
+export function isWithinFreshnessWindow(timestamp: number, now: number, windowMs: number): boolean {
+  const age = now - timestamp
+  return windowMs > 0 && age >= 0 && age < windowMs
+}
+
 export function isMarketplaceSnapshotFresh(
   snapshot: MarketplaceSnapshotFreshness | null,
   now: number,
   ttlMs = PLUGIN_MARKETPLACE_REFRESH_TTL_MS
 ): boolean {
-  return snapshot !== null && ttlMs > 0 && now - snapshot.fetchedAt < ttlMs
+  return snapshot !== null && isWithinFreshnessWindow(snapshot.fetchedAt, now, ttlMs)
 }
 
 /** Automatic refreshes skip fresh snapshots and failed attempts inside their retry window. */
@@ -28,15 +34,17 @@ export function isAutomaticMarketplaceRefreshDue(input: {
     if (isMarketplaceSnapshotFresh(input.snapshot, input.now, ttlMs)) {
       return false
     }
-    if (ttlMs > 0 && input.lastAttemptAt !== undefined && input.now - input.lastAttemptAt < ttlMs) {
+    if (
+      input.lastAttemptAt !== undefined &&
+      isWithinFreshnessWindow(input.lastAttemptAt, input.now, ttlMs)
+    ) {
       return false
     }
     return true
   }
   const missingRetryMs = input.missingRetryMs ?? PLUGIN_MARKETPLACE_MISSING_RETRY_MS
   return !(
-    missingRetryMs > 0 &&
     input.lastAttemptAt !== undefined &&
-    input.now - input.lastAttemptAt < missingRetryMs
+    isWithinFreshnessWindow(input.lastAttemptAt, input.now, missingRetryMs)
   )
 }

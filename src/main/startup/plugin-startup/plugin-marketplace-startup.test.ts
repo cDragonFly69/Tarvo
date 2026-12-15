@@ -134,4 +134,39 @@ describe('plugin marketplace catalog work defers past renderer hydration', () =>
     await new Promise((resolve) => setTimeout(resolve, 30))
     expect(stats.fetchCalls).toBe(0)
   })
+
+  it('suppresses abort warnings when a marketplace seed is cancelled on shutdown', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'tavro-plugin-startup-'))
+    roots.push(root)
+    let started = 0
+    const service = new PluginMarketplaceService({
+      pluginsDataDir: root,
+      fetcher: (_source, options) =>
+        new Promise((_resolve, reject) => {
+          started += 1
+          const signal = options?.signal
+          if (!signal) {
+            reject(new Error('missing signal'))
+            return
+          }
+          signal.addEventListener(
+            'abort',
+            () => reject(new DOMException('aborted', 'AbortError')),
+            { once: true }
+          )
+        })
+    })
+    const controller = createPluginMarketplaceStartup({
+      getService: () => service,
+      isEnabled: () => true,
+      isOnline: () => true
+    })
+    controller.defer(60_000)
+    controller.requestOnDemand()
+    await vi.waitFor(() => expect(started).toBe(1), { timeout: 5_000 })
+    await service.dispose()
+    controller.dispose()
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    expect(console.warn).not.toHaveBeenCalled()
+  })
 })

@@ -30,6 +30,7 @@ import {
   isAutomaticMarketplaceRefreshDue,
   PLUGIN_MARKETPLACE_REFRESH_TTL_MS
 } from './plugin-marketplace-refresh-policy'
+import { PluginMarketplaceRefreshJobs } from './plugin-marketplace-refresh-jobs'
 
 type MarketplaceFetcher = (
   source: PluginMarketplaceRegisteredSource,
@@ -38,7 +39,7 @@ type MarketplaceFetcher = (
 
 /** Owns catalog sync: seeding, TTL-aware refreshes, single-flight jobs and bounded Git fetches. */
 export class PluginMarketplaceSourceSync {
-  private readonly refreshJobs = new Map<string, Promise<PluginMarketplaceSourceState>>()
+  private readonly refreshJobs: PluginMarketplaceRefreshJobs
   private readonly lastAttemptAt = new Map<string, number>()
   private readonly fetchScheduler: PluginMarketplaceFetchScheduler
   private readonly refreshTtlMs: number
@@ -64,6 +65,7 @@ export class PluginMarketplaceSourceSync {
     this.refreshTtlMs = options.refreshTtlMs ?? PLUGIN_MARKETPLACE_REFRESH_TTL_MS
     this.now = options.now ?? (() => Date.now())
     this.fetchScheduler = new PluginMarketplaceFetchScheduler(options.maxConcurrentFetches)
+    this.refreshJobs = new PluginMarketplaceRefreshJobs(() => this.disposed)
     this.communitySeed = new CommunityMarketplaceSeed(this.store, (source) =>
       this.addSource(source)
     )
@@ -91,11 +93,9 @@ export class PluginMarketplaceSourceSync {
       throw createPluginMarketplaceAbortError()
     }
     const sourceId = marketplaceSourceId(parsedSource)
-    const inFlight = this.refreshJobs.get(sourceId)
-    if (inFlight) {
-      return inFlight
-    }
-    return this.trackRefreshJob(sourceId, this.performAddSource(parsedSource, sourceId))
+    return this.refreshJobs.enqueue(sourceId, true, () =>
+      this.performAddSource(parsedSource, sourceId)
+    )
   }
 
   async removeSource(sourceId: string): Promise<boolean> {
@@ -160,28 +160,7 @@ export class PluginMarketplaceSourceSync {
 
   /** Concurrent refreshes of one source share a job; `force` bypasses the TTL cache. */
   private enqueueRefresh(sourceId: string, force: boolean): Promise<PluginMarketplaceSourceState> {
-    if (this.disposed) {
-      return Promise.reject(createPluginMarketplaceAbortError())
-    }
-    const inFlight = this.refreshJobs.get(sourceId)
-    if (inFlight) {
-      return inFlight
-    }
-    return this.trackRefreshJob(sourceId, this.performRefresh(sourceId, force))
-  }
-
-  private trackRefreshJob(
-    sourceId: string,
-    job: Promise<PluginMarketplaceSourceState>
-  ): Promise<PluginMarketplaceSourceState> {
-    this.refreshJobs.set(sourceId, job)
-    const release = (): void => {
-      if (this.refreshJobs.get(sourceId) === job) {
-        this.refreshJobs.delete(sourceId)
-      }
-    }
-    void job.then(release, release)
-    return job
+    return this.refreshJobs.enqueue(sourceId, force, () => this.performRefresh(sourceId, force))
   }
 
   private async performAddSource(
