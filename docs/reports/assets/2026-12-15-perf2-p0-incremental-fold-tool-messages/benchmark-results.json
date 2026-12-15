@@ -1,0 +1,220 @@
+{
+  "generatedAt": "2026-12-15T06:43:09.625Z",
+  "runtime": "v26.12.1",
+  "methodology": "All four comparison groups use the identical 1,000-tool-call fixture (1,000 appends + 1,000 status revisions, 100-message history prefix). Each timing scenario ran three measured rounds after a 50-call warmup; reported values are medians. Fold groups: legacy no-batch folds synchronously per operation; batched groups simulate operations arriving every 1 ms with a 16 ms short-window flush. Typing groups: all groups use a virtual event loop with operations every 1 ms (2,000 operations over 2,000 ms virtual time) and input events every 8 ms. Both benchmark scripts read every folded row row.blocks.length at simulated render commit/flush points for symmetry with the eager legacy fold.",
+  "scenarios": {
+    "fold1000ToolCalls": {
+      "toolCalls": 1000,
+      "operations": 2000,
+      "historyPrefixMessages": 100,
+      "rounds": 3,
+      "beforeFull": {
+        "totalMs": 52.72574999999995,
+        "appendP50Ms": 0.025624999999990905,
+        "appendP95Ms": 0.040625000000034106,
+        "updateP50Ms": 0.025666999999998552,
+        "updateP95Ms": 0.04066700000004175,
+        "flushes": 0,
+        "renderedRows": 101,
+        "renderedBlocks": 2101
+      },
+      "beforeLastGroup": {
+        "totalMs": 35.35287499999998,
+        "appendP50Ms": 0.01637500000003911,
+        "appendP95Ms": 0.032874999999989996,
+        "updateP50Ms": 0.016791999999952623,
+        "updateP95Ms": 0.032833999999979824,
+        "flushes": 0,
+        "renderedRows": 1,
+        "renderedBlocks": 2001
+      },
+      "incrementalOnly": {
+        "totalMs": 31.113292,
+        "appendP50Ms": 0.012584000000060769,
+        "appendP95Ms": 0.02604100000002063,
+        "updateP50Ms": 0.01333399999998619,
+        "updateP95Ms": 0.027582999999992808,
+        "flushes": 0,
+        "renderedRows": 101,
+        "renderedBlocks": 2101
+      },
+      "batchOnlyLegacyFull": {
+        "totalMs": 5.081294999999159,
+        "appendP50Ms": 0.00004200000000764703,
+        "appendP95Ms": 0.00012500000002546585,
+        "updateP50Ms": 0.00004200000000764703,
+        "updateP95Ms": 0.00008400000001529406,
+        "flushes": 118,
+        "renderedRows": 101,
+        "renderedBlocks": 2101
+      },
+      "batchOnlyLegacyLastGroup": {
+        "totalMs": 2.8122639999998,
+        "appendP50Ms": 0.00004200000000764703,
+        "appendP95Ms": 0.00008400000001529406,
+        "updateP50Ms": 0.00004200000000764703,
+        "updateP95Ms": 0.00008300000001781882,
+        "flushes": 118,
+        "renderedRows": 1,
+        "renderedBlocks": 2001
+      },
+      "incrementalBatched": {
+        "totalMs": 5.382848000001786,
+        "appendP50Ms": 0.001167000000009466,
+        "appendP95Ms": 0.0025829999999587017,
+        "updateP50Ms": 0.002333000000021457,
+        "updateP95Ms": 0.003290999999990163,
+        "flushes": 118,
+        "renderedRows": 101,
+        "renderedBlocks": 2101
+      },
+      "parity": {
+        "checksPerRound": 2000,
+        "totalChecks": 6000,
+        "parity": true
+      }
+    },
+    "typingDuringToolCalls": {
+      "toolCalls": 1000,
+      "inputIntervalMs": 8,
+      "batchWindowMs": 16,
+      "rounds": 3,
+      "beforeFull": {
+        "inputEvents": 250,
+        "inputP50Ms": 0.02529200000003584,
+        "inputP95Ms": 0.0394579999999678,
+        "inputMaxMs": 0.04658300000005511,
+        "totalWorkMs": 52.400183000008155,
+        "flushes": 0,
+        "renderedRows": 101,
+        "renderedBlocks": 2101
+      },
+      "beforeLastGroup": {
+        "inputEvents": 250,
+        "inputP50Ms": 0.01654200000007222,
+        "inputP95Ms": 0.030957999999827734,
+        "inputMaxMs": 0.1319579999999405,
+        "totalWorkMs": 34.57371700000351,
+        "flushes": 0,
+        "renderedRows": 1,
+        "renderedBlocks": 2001
+      },
+      "incrementalOnly": {
+        "inputEvents": 250,
+        "inputP50Ms": 0.013167000000066764,
+        "inputP95Ms": 0.022167000000081316,
+        "inputMaxMs": 0.03837500000008731,
+        "totalWorkMs": 27.476570999998103,
+        "flushes": 0,
+        "renderedRows": 101,
+        "renderedBlocks": 2101
+      },
+      "batchOnlyLegacyFull": {
+        "inputEvents": 250,
+        "inputP50Ms": 0.000041999999893960194,
+        "inputP95Ms": 0.00008400000001529406,
+        "inputMaxMs": 0.0002500000000509317,
+        "totalWorkMs": 4.032283999996935,
+        "flushes": 118,
+        "renderedRows": 101,
+        "renderedBlocks": 2101
+      },
+      "batchOnlyLegacyLastGroup": {
+        "inputEvents": 250,
+        "inputP50Ms": 0.000041999999893960194,
+        "inputP95Ms": 0.00008400000001529406,
+        "inputMaxMs": 0.00016699999991942605,
+        "totalWorkMs": 2.9444430000096418,
+        "flushes": 118,
+        "renderedRows": 1,
+        "renderedBlocks": 2001
+      },
+      "incrementalBatched": {
+        "inputEvents": 250,
+        "inputP50Ms": 0.002124999999978172,
+        "inputP95Ms": 0.0029580000000350992,
+        "inputMaxMs": 0.019457999999985987,
+        "totalWorkMs": 4.6435160000091855,
+        "flushes": 118,
+        "renderedRows": 101,
+        "renderedBlocks": 2101
+      }
+    },
+    "rapidSessionSwitching": {
+      "switches": 222,
+      "consistencyChecks": 33,
+      "crossTalk": 0,
+      "passed": true
+    },
+    "criticalImmediate": {
+      "results": [
+        {
+          "name": "confirmation",
+          "messageCritical": true,
+          "journalCritical": true,
+          "immediate": true,
+          "flushed": [
+            "confirmation"
+          ],
+          "pendingTimersAfterUrgent": 0
+        },
+        {
+          "name": "permission",
+          "messageCritical": true,
+          "journalCritical": true,
+          "immediate": true,
+          "flushed": [
+            "permission"
+          ],
+          "pendingTimersAfterUrgent": 0
+        },
+        {
+          "name": "cancel",
+          "messageCritical": true,
+          "journalCritical": true,
+          "immediate": true,
+          "flushed": [
+            "cancel"
+          ],
+          "pendingTimersAfterUrgent": 0
+        },
+        {
+          "name": "error",
+          "messageCritical": true,
+          "journalCritical": true,
+          "immediate": true,
+          "flushed": [
+            "error"
+          ],
+          "pendingTimersAfterUrgent": 0
+        }
+      ],
+      "flushed": [
+        "error"
+      ],
+      "passed": true,
+      "pendingFlushesAfterUrgent": 0
+    },
+    "latestTurnImmediate": {
+      "results": [
+        {
+          "name": "interrupted",
+          "critical": true
+        },
+        {
+          "name": "unverifiable",
+          "critical": true
+        },
+        {
+          "name": "failure",
+          "critical": true
+        },
+        {
+          "name": "cancellation",
+          "critical": true
+        }
+      ],
+      "passed": true
+    }
+  }
+}

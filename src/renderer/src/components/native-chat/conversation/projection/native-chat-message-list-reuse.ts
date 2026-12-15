@@ -13,19 +13,15 @@ import {
   compareNativeChatDisplayMessages as compareMessages,
   nativeChatDisplaySortRank
 } from '../../../../../../shared/native-chat/transcript/messages/native-chat-message-order'
-import {
-  buildNativeChatFoldUnit,
-  groupNativeChatFoldUnitMembers,
-  type NativeChatFoldUnit
-} from '../../../../../../shared/native-chat/transcript/folding/native-chat-fold-units'
+import { replaceNativeChatFoldUnitMessages } from '../../../../../../shared/native-chat/transcript/folding/native-chat-fold-units'
 import { nativeChatToolFoldKind } from '../../../../../../shared/native-chat/tools/native-chat-tool-fold'
 import { isOrphanRowId } from '../../../../../../shared/native-chat/tools/native-chat-folded-tool-results'
 import { subagentItemBlock } from '../../../../../../shared/native-chat/transcript/subagents/native-chat-subagent-items'
 import { stripNoiseMessages } from '../../../../../../shared/native-chat/transcript/messages/native-chat-noise'
 import { agentJournalItemSubagentId } from '../../../../../../shared/agent-session/journal/agent-session-journal-producer'
 import { appendedSubagentTurnKey, appendedTurnNeutralItems } from './native-chat-message-list-turns'
+import { appendNativeChatUnitMessages } from './native-chat-message-list-append'
 import {
-  settleUnit,
   unitStarts,
   type NativeChatListScope,
   type NativeChatListState
@@ -146,15 +142,12 @@ export function reuseUnits(
     for (const [prior, message] of swaps) {
       state.kinds.set(message, state.kinds.get(prior)!)
     }
-    const rebuilt = settleUnit(
-      buildNativeChatFoldUnit(
-        unit.sources.map((source) => swaps.get(source) ?? source),
-        scope.ids,
-        state.kinds,
-        unit,
-        stripNoiseMessages
-      ),
-      unit
+    const rebuilt = replaceNativeChatFoldUnitMessages(
+      unit,
+      swaps,
+      scope.ids,
+      state.kinds,
+      stripNoiseMessages
     )
     // Detached result ids are allocated across units, so only a full pass may change them.
     if (
@@ -196,26 +189,17 @@ export function reuseUnits(
       state.ids.add(message.id)
       scope.ids.add(message.id)
     }
-    const from = Math.max(0, scope.units.length - 1)
-    const head = scope.units[from]
-    const units: NativeChatFoldUnit[] = []
-    for (const members of groupNativeChatFoldUnitMembers(
-      [...(head?.sources ?? []), ...added],
-      state.kinds
-    )) {
-      const held = members[0] === head?.sources[0] ? head : undefined
-      const unit = settleUnit(
-        buildNativeChatFoldUnit(members, scope.ids, state.kinds, held, stripNoiseMessages),
-        held
-      )
-      if (unit.orphans.length > 0 || (held && held.orphans.length > 0)) {
-        return false
-      }
-      unit.sources.forEach((source) =>
-        state.place.set(source, { scope: index, unit: from + units.length })
-      )
-      units.push(unit)
+    const units = appendNativeChatUnitMessages({
+      scope,
+      added,
+      kinds: state.kinds,
+      place: state.place,
+      scopeIndex: index
+    })
+    if (!units) {
+      return false
     }
+    const from = Math.max(0, scope.units.length - 1)
     const start = scope.starts[from] ?? 0
     scope.units.splice(from, scope.units.length - from, ...units)
     scope.starts = [

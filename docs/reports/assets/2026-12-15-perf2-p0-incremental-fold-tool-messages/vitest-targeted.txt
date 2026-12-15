@@ -1,0 +1,12 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-perf2-p0-fold-tools
+
+
+ Test Files  12 passed (12)
+      Tests  50 passed (50)
+   Start at  14:43:29
+   Duration  7.81s (transform 48%, import 25%, tests 20%, environment 5%, setup 1%)
+
+    Isolate  5 workers spawned · ~286ms startup each (spawn + environment, per file)
+             at least ~428ms faster with isolate: false — reuses workers across files instead of one per file
+

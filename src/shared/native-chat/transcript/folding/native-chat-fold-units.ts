@@ -1,5 +1,9 @@
-import type { NativeChatBlock, NativeChatMessage } from '../../native-chat-types'
-import { foldToolMessages, type NativeChatToolFoldKind } from '../../tools/native-chat-tool-fold'
+import type { NativeChatMessage } from '../../native-chat-types'
+import {
+  nativeChatToolFoldKind,
+  type NativeChatToolFoldKind
+} from '../../tools/native-chat-tool-fold'
+import { IncrementalToolFold } from '../../tools/native-chat-tool-fold-incremental'
 import {
   orphanRowId,
   type NativeChatOrphanOrigin
@@ -10,6 +14,8 @@ export type NativeChatFoldUnit = {
   sources: readonly NativeChatMessage[]
   rows: NativeChatMessage[]
   orphans: readonly NativeChatOrphanOrigin[]
+  /** Internal state linear-owned by builders; the snapshot fields above stay immutable for old handles. */
+  fold?: IncrementalToolFold
 }
 
 export type NativeChatFoldUnitFinish = (rows: NativeChatMessage[]) => NativeChatMessage[]
@@ -32,6 +38,71 @@ export function groupNativeChatFoldUnitMembers(
   return members
 }
 
+/** Whether a folded unit can absorb this next member without rescanning earlier sources. */
+export function nativeChatFoldUnitAccepts(
+  unit: NativeChatFoldUnit,
+  kind: NativeChatToolFoldKind,
+  kinds: ReadonlyMap<NativeChatMessage, NativeChatToolFoldKind>
+): boolean {
+  if (kind !== 'tool' && kind !== 'sidecar' && kind !== 'pass') {
+    return false
+  }
+  const head = unit.fold?.firstSource ?? unit.sources[0]
+  return (
+    head !== undefined &&
+    head.role === 'assistant' &&
+    (kinds.get(head) ?? nativeChatToolFoldKind(head)) !== 'orphan'
+  )
+}
+
+function kindResolvers(
+  kinds?: ReadonlyMap<NativeChatMessage, NativeChatToolFoldKind>
+): (message: NativeChatMessage) => NativeChatToolFoldKind {
+  return (message) => kinds?.get(message) ?? nativeChatToolFoldKind(message)
+}
+
+function finishFoldUnit(
+  fold: IncrementalToolFold,
+  finish: NativeChatFoldUnitFinish
+): NativeChatFoldUnit {
+  const projection = fold.projection()
+  const snapshotSources = fold.snapshotSources()
+  return {
+    get sources(): readonly NativeChatMessage[] {
+      return snapshotSources()
+    },
+    rows: finish(projection.rows),
+    orphans: projection.orphans,
+    fold
+  }
+}
+
+function sameSources(
+  left: readonly NativeChatMessage[],
+  right: readonly NativeChatMessage[]
+): boolean {
+  return left.length === right.length && left.every((source, index) => source === right[index])
+}
+
+function onlyChangedSource(
+  before: readonly NativeChatMessage[],
+  sources: readonly NativeChatMessage[]
+): number | null {
+  if (before.length !== sources.length) {
+    return null
+  }
+  let changed: number | null = null
+  for (let index = 0; index < sources.length; index += 1) {
+    if (sources[index] !== before[index]) {
+      if (changed !== null) {
+        return null
+      }
+      changed = index
+    }
+  }
+  return changed
+}
+
 export function buildNativeChatFoldUnit(
   sources: readonly NativeChatMessage[],
   ids: ReadonlySet<string>,
@@ -39,24 +110,99 @@ export function buildNativeChatFoldUnit(
   before: NativeChatFoldUnit | undefined,
   finish: NativeChatFoldUnitFinish
 ): NativeChatFoldUnit {
-  if (
-    before &&
-    before.sources.length === sources.length &&
-    before.sources.every((source, index) => source === sources[index])
-  ) {
+  if (before && sameSources(before.sources, sources)) {
     return before
   }
-  // A detached result moves blocks out of its run and can drop an emptied head, so those units re-fold.
-  const substituted =
-    before &&
-    !before.rows.some((row) => row.unpairedToolResults) &&
-    (substituteProse(before, sources, kinds) ?? substituteTool(before, sources, kinds))
-  if (substituted) {
-    return { sources, rows: finish(substituted), orphans: before!.orphans }
+  if (before?.fold) {
+    const fold = before.fold
+    const changed = onlyChangedSource(before.sources, sources)
+    if (
+      changed !== null &&
+      fold.replace(
+        before.sources[changed]!,
+        sources[changed]!,
+        kinds.get(sources[changed]!) ?? nativeChatToolFoldKind(sources[changed]!)
+      )
+    ) {
+      return finishFoldUnit(fold, finish)
+    }
+    if (sources.length > before.sources.length) {
+      let prefix = true
+      for (let index = 0; index < before.sources.length; index += 1) {
+        if (sources[index] !== before.sources[index]) {
+          prefix = false
+          break
+        }
+      }
+      if (prefix) {
+        for (let index = before.sources.length; index < sources.length; index += 1) {
+          const source = sources[index]!
+          fold.append(source, kinds.get(source) ?? nativeChatToolFoldKind(source))
+        }
+        return finishFoldUnit(fold, finish)
+      }
+    }
   }
-  const orphans: NativeChatOrphanOrigin[] = []
-  const rows = finish(foldToolMessages(sources, ids, kinds, (origin) => orphans.push(origin)))
-  return { sources, rows, orphans }
+  // A detached result moves blocks out of its run and can drop an emptied head, so those units re-fold.
+  const fold = new IncrementalToolFold({ kindOf: kindResolvers(kinds), allocatedIds: ids })
+  fold.appendMany(sources)
+  return finishFoldUnit(fold, finish)
+}
+
+/** Appends members known to join `before`; only the added messages are folded. */
+export function appendNativeChatFoldUnit(
+  before: NativeChatFoldUnit,
+  added: readonly NativeChatMessage[],
+  kinds: ReadonlyMap<NativeChatMessage, NativeChatToolFoldKind>,
+  finish: NativeChatFoldUnitFinish
+): NativeChatFoldUnit {
+  if (!before.fold) {
+    return buildNativeChatFoldUnit(
+      [...before.sources, ...added],
+      new Set(before.sources.map((source) => source.id)),
+      kinds,
+      undefined,
+      finish
+    )
+  }
+  const fold = before.fold
+  for (const source of added) {
+    fold.append(source, kinds.get(source) ?? nativeChatToolFoldKind(source))
+  }
+  return finishFoldUnit(fold, finish)
+}
+
+/** Replaces revised sources in place without walking the unit's other members. */
+export function replaceNativeChatFoldUnitMessages(
+  before: NativeChatFoldUnit,
+  swaps: ReadonlyMap<NativeChatMessage, NativeChatMessage>,
+  ids: ReadonlySet<string>,
+  kinds: ReadonlyMap<NativeChatMessage, NativeChatToolFoldKind>,
+  finish: NativeChatFoldUnitFinish
+): NativeChatFoldUnit {
+  if (!before.fold) {
+    return buildNativeChatFoldUnit(
+      before.sources.map((source) => swaps.get(source) ?? source),
+      ids,
+      kinds,
+      undefined,
+      finish
+    )
+  }
+  const fold = before.fold
+  for (const [prior, next] of swaps) {
+    const kind = kinds.get(next) ?? nativeChatToolFoldKind(next)
+    if (!fold.replace(prior, next, kind)) {
+      return buildNativeChatFoldUnit(
+        before.sources.map((source) => swaps.get(source) ?? source),
+        ids,
+        kinds,
+        undefined,
+        finish
+      )
+    }
+  }
+  return finishFoldUnit(fold, finish)
 }
 
 export function buildNativeChatFoldUnits(
@@ -75,6 +221,9 @@ export function buildNativeChatFoldUnits(
   const allocated = new Set(ids)
   const occurrences = new Map<string, number>()
   return units.map((unit) => {
+    if (unit.orphans.length === 0) {
+      return unit
+    }
     const renamed = new Map<NativeChatMessage, NativeChatMessage>()
     const orphans = unit.orphans.map((origin) => {
       const id = orphanRowId(origin.sourceId, allocated, occurrences)
@@ -94,133 +243,4 @@ export function buildNativeChatFoldUnits(
           rows: unit.rows.map((row) => renamed.get(row) ?? row)
         }
   })
-}
-
-/** The one source index that differs, or null when none or several do. */
-function onlyChangedSource(
-  before: NativeChatFoldUnit,
-  sources: readonly NativeChatMessage[]
-): number | null {
-  if (before.sources.length !== sources.length) {
-    return null
-  }
-  let changed: number | null = null
-  for (let index = 0; index < sources.length; index += 1) {
-    if (sources[index] !== before.sources[index]) {
-      if (changed !== null) {
-        return null
-      }
-      changed = index
-    }
-  }
-  return changed
-}
-
-function substituteProse(
-  before: NativeChatFoldUnit,
-  sources: readonly NativeChatMessage[],
-  kinds: ReadonlyMap<NativeChatMessage, NativeChatToolFoldKind>
-): NativeChatMessage[] | null {
-  if (onlyChangedSource(before, sources) !== 0) {
-    return null
-  }
-  const old = before.sources[0]!,
-    next = sources[0]!
-  if (
-    old.role !== next.role ||
-    (next.role !== 'assistant' && next.role !== 'reasoning') ||
-    old.unpairedToolResults ||
-    next.unpairedToolResults ||
-    !old.blocks.every((block) => block.type === 'text' && !block.providerFrame) ||
-    !next.blocks.every((block) => block.type === 'text' && !block.providerFrame)
-  ) {
-    return null
-  }
-  const target = before.rows.find((row) => row.id === old.id && row.role === old.role)
-  if (!target || !old.blocks.every((block, index) => block === target.blocks[index])) {
-    return null
-  }
-  const contribution = sources
-    .slice(1)
-    .findLast(
-      (source) =>
-        source.journalPosition && (kinds.get(source) === 'tool' || kinds.get(source) === 'sidecar')
-    )
-  const replacement: NativeChatMessage = {
-    ...next,
-    blocks: [...next.blocks, ...target.blocks.slice(old.blocks.length)],
-    ...(contribution ? { foldedJournalPosition: contribution.journalPosition } : {})
-  }
-  return before.rows.map((row) => (row === target ? replacement : row))
-}
-
-/** Pairing reads only tool block order, types and call ids. */
-function sameToolShape(
-  left: readonly NativeChatBlock[],
-  right: readonly NativeChatBlock[]
-): boolean {
-  return (
-    left.length === right.length &&
-    left.every((block, index) => {
-      const other = right[index]
-      return (
-        (block.type === 'tool-call' || block.type === 'tool-result') &&
-        (other?.type === 'tool-call' || other?.type === 'tool-result') &&
-        other.type === block.type &&
-        other.callId === block.callId
-      )
-    })
-  )
-}
-
-/** A streamed tool row in a wide run splices its blocks into the folded row instead of re-folding every call. */
-function substituteTool(
-  before: NativeChatFoldUnit,
-  sources: readonly NativeChatMessage[],
-  kinds: ReadonlyMap<NativeChatMessage, NativeChatToolFoldKind>
-): NativeChatMessage[] | null {
-  const changed = onlyChangedSource(before, sources)
-  if (!changed || before.orphans.length > 0) {
-    return null
-  }
-  const old = before.sources[changed]!,
-    next = sources[changed]!
-  if (
-    kinds.get(old) !== 'tool' ||
-    kinds.get(next) !== 'tool' ||
-    !sameToolShape(old.blocks, next.blocks) ||
-    old.journalPosition?.sequence !== next.journalPosition?.sequence ||
-    old.journalPosition?.index !== next.journalPosition?.index
-  ) {
-    return null
-  }
-  const head = before.sources[0]!
-  const target = before.rows.find((row) => row.id === head.id && row.role === 'assistant')
-  if (!target) {
-    return null
-  }
-  // Fold order: the head's blocks, then each tool member's blocks and each sidecar member's results.
-  let offset = head.blocks.length
-  for (let index = 1; index < changed; index += 1) {
-    const member = before.sources[index]!
-    const kind = kinds.get(member)
-    offset +=
-      kind === 'tool'
-        ? member.blocks.length
-        : kind === 'sidecar'
-          ? member.blocks.filter((block) => block.type === 'tool-result').length
-          : 0
-  }
-  if (!old.blocks.every((block, index) => target.blocks[offset + index] === block)) {
-    return null
-  }
-  const replacement: NativeChatMessage = {
-    ...target,
-    blocks: [
-      ...target.blocks.slice(0, offset),
-      ...next.blocks,
-      ...target.blocks.slice(offset + old.blocks.length)
-    ]
-  }
-  return before.rows.map((row) => (row === target ? replacement : row))
 }

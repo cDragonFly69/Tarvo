@@ -8,6 +8,8 @@ import type { NativeChatMessage } from '../../../../../../shared/native-chat/nat
 import type { AgentSessionLatestTurn } from '../../../../../../shared/agent-session/agent-session-wire'
 import { createNativeChatMessageListProjection } from './native-chat-message-list-projection'
 import { createNativeChatConversationProjection } from './native-chat-conversation-projection'
+import { useNativeChatBatchedProjectionInput } from './native-chat-projection-input-batch'
+import { isCriticalNativeChatTranscriptLifecycle } from '../../../../../../shared/native-chat/transcript/streaming/native-chat-critical-update'
 import type { NativeChatLiveSession } from '../../session/terminal/read/native-chat-live-session-contract'
 import {
   noteStreamedTextDerivation,
@@ -30,28 +32,49 @@ export function useNativeChatTranscriptProjection(
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [session.agent, session.sessionId]
   )
+  const batched = useNativeChatBatchedProjectionInput({
+    messages: session.messages,
+    journalItems,
+    journalSubmissions,
+    latestTurn,
+    sessionKey: `${session.agent}:${session.sessionId ?? ''}:${session.transcriptIdentity ?? ''}`,
+    criticalSession:
+      session.status === 'error' ||
+      session.hookAwaitingInput === true ||
+      isCriticalNativeChatTranscriptLifecycle(session.transcriptLifecycle)
+  })
   const projection = useMemo(() => {
     const projected = projectMessages(
-      session.messages,
-      journalItems
-        ? { items: journalItems, submissions: journalSubmissions ?? [], latestTurn }
+      batched.messages,
+      batched.journalItems
+        ? {
+            items: batched.journalItems,
+            submissions: batched.journalSubmissions ?? [],
+            latestTurn: batched.latestTurn
+          }
         : null
     )
     // Each stage keeps the link across a reply's text-only revisions, so turn structure holds.
     const structure = [
-      journalItems && rowsBesideStreamedText(journalItems),
-      journalSubmissions,
-      latestTurn
+      batched.journalItems && rowsBesideStreamedText(batched.journalItems),
+      batched.journalSubmissions,
+      batched.latestTurn
     ]
-    noteStreamedTextDerivation(projectMessages, session.messages, structure, projected.conversation)
+    noteStreamedTextDerivation(projectMessages, batched.messages, structure, projected.conversation)
     return projected
-  }, [journalItems, journalSubmissions, latestTurn, projectMessages, session.messages])
+  }, [
+    batched.journalItems,
+    batched.journalSubmissions,
+    batched.latestTurn,
+    projectMessages,
+    batched.messages
+  ])
   const projectConversation = useMemo(
     () => createNativeChatConversationProjection(),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [session.agent, session.sessionId]
   )
-  const hideGoals = journalItems !== undefined
+  const hideGoals = batched.journalItems !== undefined
   const messages = useMemo(
     () =>
       noteStreamedTextDerivation(
