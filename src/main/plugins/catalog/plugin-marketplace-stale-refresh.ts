@@ -1,6 +1,7 @@
 import type { PluginMarketplaceService } from './plugin-marketplace-service'
+import { PLUGIN_MARKETPLACE_MISSING_RETRY_MS } from './plugin-marketplace-refresh-policy'
 
-export const MISSING_SNAPSHOT_RETRY_MS = 15 * 60 * 1000
+export const MISSING_SNAPSHOT_RETRY_MS = PLUGIN_MARKETPLACE_MISSING_RETRY_MS
 
 type StaleRefreshMarketplace = Pick<PluginMarketplaceService, 'listSources' | 'refreshSource'>
 

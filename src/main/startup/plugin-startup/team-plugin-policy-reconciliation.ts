@@ -12,10 +12,8 @@ import { recordRequiredPluginFailures } from '../../plugins/catalog/required-plu
 import { applyPluginConsent } from '../../plugins/activation/plugin-enablement'
 import type { Store } from '../../persistence/loading-store/store'
 import { TAVRO_CLOUD_TEAM_POLICY_FLAGS as flags } from '../../../shared/tavro-profiles/tavro-cloud-team-policy'
-import {
-  createStaleMarketplaceRefresh,
-  MISSING_SNAPSHOT_RETRY_MS
-} from '../../plugins/catalog/plugin-marketplace-stale-refresh'
+import { createStaleMarketplaceRefresh } from '../../plugins/catalog/plugin-marketplace-stale-refresh'
+import { PLUGIN_MARKETPLACE_REFRESH_TTL_MS } from '../../plugins/catalog/plugin-marketplace-refresh-policy'
 import { deferUntilRendererHydrated } from '../deferred-startup-task'
 
 export function watchTeamPluginPolicy(
@@ -93,7 +91,7 @@ export function watchTeamPluginPolicy(
           marketplace,
           installer,
           plugins,
-          () => refreshStaleCatalogs(MISSING_SNAPSHOT_RETRY_MS),
+          () => refreshStaleCatalogs(PLUGIN_MARKETPLACE_REFRESH_TTL_MS),
           (pluginKey, reviewedFingerprint, teamRequirementStillApplies) =>
             applyPluginConsent({
               store,

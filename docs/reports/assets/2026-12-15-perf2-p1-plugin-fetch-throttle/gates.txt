@@ -1,0 +1,21 @@
+== tsc --noEmit -p config/tsconfig.node.json
+tsc exit: 0
+== oxlint (17 files)
+oxlint exit: 0
+== oxfmt --check (17 files)
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 1ms on 17 files using 14 threads.
+oxfmt exit: 0
+== vitest targeted suites
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-perf2-p1-plugin-throttle
+
+
+ Test Files  3 passed (3)
+      Tests  12 passed (12)
+   Start at  14:12:38
+   Duration  1.84s (transform 52%, tests 31%, import 13%, setup 2%, worker 1%)
+
+vitest exit: 0

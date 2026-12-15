@@ -19,16 +19,31 @@ export function createPluginMarketplaceSeedRunner(args: {
     if (!args.isEnabled()) {
       return
     }
-    void args
-      .getService()
-      ?.seedOfficialSource()
-      .catch((error) =>
-        console.warn('[plugins] failed to configure the official marketplace:', error)
-      )
-    void args
-      .getService()
-      ?.seedCommunitySource()
-      .catch((error) => console.warn('[plugins] failed to add the community marketplace:', error))
+    const service = args.getService()
+    if (!service) {
+      return
+    }
+    void (async () => {
+      await Promise.allSettled([
+        service
+          .seedOfficialSource()
+          .catch((error) =>
+            console.warn('[plugins] failed to configure the official marketplace:', error)
+          ),
+        service
+          .seedCommunitySource()
+          .catch((error) =>
+            console.warn('[plugins] failed to add the community marketplace:', error)
+          )
+      ])
+      if (!args.isEnabled()) {
+        return
+      }
+      // Why: seed refreshes missing sources; this refreshes user sources or expired snapshots under TTL.
+      await service
+        .refreshAll({ force: false })
+        .catch((error) => console.warn('[plugins] failed to refresh stale marketplaces:', error))
+    })()
   }
 }
 

@@ -12,11 +12,9 @@ import type { PluginMarketplaceInstaller } from '../../plugins/catalog/plugin-ma
 import type { PluginMarketplaceService } from '../../plugins/catalog/plugin-marketplace-service'
 import { PLUGIN_MARKETPLACE_SOURCE_ID_PATTERN } from '../../plugins/catalog/plugin-marketplace-store'
 import type { PluginService } from '../../plugins/plugin-service'
-import {
-  PLUGIN_AUTO_UPDATE_INTERVAL_MS,
-  type PluginAutoUpdater
-} from '../../plugins/catalog/plugin-auto-updater'
+import type { PluginAutoUpdater } from '../../plugins/catalog/plugin-auto-updater'
 import { createStaleMarketplaceRefresh } from '../../plugins/catalog/plugin-marketplace-stale-refresh'
+import { PLUGIN_MARKETPLACE_REFRESH_TTL_MS } from '../../plugins/catalog/plugin-marketplace-refresh-policy'
 import type { PluginInstallStatsService } from '../../plugins/catalog/plugin-install-stats-service'
 import type { PluginUpdateReviewNotices } from '../../plugins/catalog/plugin-update-review-notices'
 import type {
@@ -109,7 +107,7 @@ export function registerPluginMarketplaceHandlers(
     void services.marketplace.seedOfficialSource().catch(() => undefined)
     void services.marketplace.seedCommunitySource().catch(() => undefined)
     // Why: browsing a catalog is what keeps it current when nothing is installed from one.
-    const refresh = refreshStaleCatalogs(PLUGIN_AUTO_UPDATE_INTERVAL_MS).catch(() => undefined)
+    const refresh = refreshStaleCatalogs(PLUGIN_MARKETPLACE_REFRESH_TTL_MS).catch(() => undefined)
     // Why: theme and language reads must not wait on a refresh of some other stale source.
     if (
       !waitForRefresh &&
