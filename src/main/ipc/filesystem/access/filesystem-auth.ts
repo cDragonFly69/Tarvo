@@ -1,21 +1,12 @@
-import { resolve, dirname, basename } from 'node:path'
+import { resolve } from 'node:path'
 import type { RuntimeStore } from '../../../runtime/construction/runtime-store-contract'
-import { lstatWithoutArchiveLock } from '../../../filesystem/asar-transparent-fs'
-import {
-  realpathAcrossWslDriveMount,
-  windowsFsPath
-} from '../../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { PATH_OUTSIDE_ALLOWED_DIRECTORIES } from '../../../../shared/file-access/local-file-access'
 import { getAllowedRoots } from './filesystem-allowed-roots'
-import {
-  isDescendantOrEqual,
-  isDescendantOrEqualExact,
-  isENOENT,
-  normalizeExistingPath
-} from '../../../filesystem/local-file-io/filesystem-path-containment'
+import { isDescendantOrEqualExact } from '../../../filesystem/local-file-io/filesystem-path-containment'
+import { createRustFileAuthClient } from './rust-file-auth-client'
 import {
   ensureAuthorizedRootsCache,
-  isPathAllowedByCanonicalRegisteredRoot,
+  getRegisteredWorktreeRoots,
   isRegisteredWorktreePath
 } from '../../worktrees/removal/registered-worktree-roots-cache'
 
@@ -50,9 +41,14 @@ export async function isPathAllowed(
   ) {
     return true
   }
-  return (await (allowedRoots?.getCanonicalizable() ?? getAllowedRoots(store))).some((root) =>
-    isDescendantOrEqual(resolvedTarget, root)
-  )
+  const canonicalizable = await (allowedRoots?.getCanonicalizable() ?? getAllowedRoots(store))
+  const rustAuth = createRustFileAuthClient()
+  for (const root of canonicalizable) {
+    if (await rustAuth.isDescendantOrEqual(resolvedTarget, root)) {
+      return true
+    }
+  }
+  return false
 }
 
 export type ResolveAuthorizedPathOptions = {
@@ -70,165 +66,38 @@ export async function resolveAuthorizedPath(
   options: ResolveAuthorizedPathOptions = {}
 ): Promise<string> {
   const resolvedTarget = resolve(targetPath)
-  // Reuse store-derived roots while fully checking each candidate.
   const allowedRoots = createAllowedRootsSnapshot(store, options.extraRoots, options.exactRoots)
-  if (!(await isPathAllowedIncludingRegisteredWorktrees(resolvedTarget, store, { allowedRoots }))) {
+  const canonicalizableRoots = await allowedRoots.getCanonicalizable()
+  const rustAuth = createRustFileAuthClient()
+
+  try {
+    return await rustAuth.resolveAuthorizedPath({
+      targetPath: resolvedTarget,
+      canonicalizableRoots,
+      exactRoots: allowedRoots.exactRoots,
+      registeredWorktreeRoots: [],
+      preserveSymlink: options.preserveSymlink
+    })
+  } catch (error) {
+    if (!(error instanceof Error) || error.message !== PATH_ACCESS_DENIED_MESSAGE) {
+      throw error
+    }
+  }
+
+  let isWorktree = isRegisteredWorktreePath(resolvedTarget, store)
+  if (!isWorktree) {
+    await ensureAuthorizedRootsCache(store)
+    isWorktree = isRegisteredWorktreePath(resolvedTarget, store)
+  }
+  if (!isWorktree) {
     throw new Error(PATH_ACCESS_DENIED_MESSAGE)
   }
 
-  if (options.preserveSymlink) {
-    // Canonicalize the parent so ancestor symlinks can't redirect outside allowed roots, but keep the leaf so delete/rename act on the link itself.
-    let realParent: string
-    try {
-      realParent = await realpathAcrossWslDriveMount(dirname(resolvedTarget))
-    } catch (error) {
-      if (isENOENT(error)) {
-        return resolveAuthorizedMissingPath(resolvedTarget, store, allowedRoots)
-      }
-      throw error
-    }
-    const candidateTarget = resolve(realParent, basename(resolvedTarget))
-    if (
-      !(await isPathAllowedIncludingRegisteredWorktrees(candidateTarget, store, {
-        canonicalSourcePath: resolvedTarget,
-        allowedRoots
-      }))
-    ) {
-      throw new Error(PATH_ACCESS_DENIED_MESSAGE)
-    }
-    return candidateTarget
-  }
-
-  try {
-    // Normalize Windows/WSL realpath output before comparing allow-list roots.
-    const realTarget = resolve(await realpathAcrossWslDriveMount(resolvedTarget))
-    if (
-      !(await isPathAllowedIncludingRegisteredWorktrees(realTarget, store, {
-        canonicalSourcePath: resolvedTarget,
-        allowedRoots
-      }))
-    ) {
-      throw new Error(PATH_ACCESS_DENIED_MESSAGE)
-    }
-    return realTarget
-  } catch (error) {
-    if (!isENOENT(error)) {
-      throw error
-    }
-    return resolveAuthorizedMissingPath(resolvedTarget, store, allowedRoots)
-  }
-}
-
-async function resolveAuthorizedMissingPath(
-  resolvedTarget: string,
-  store: RuntimeStore,
-  allowedRoots: AllowedRootsSnapshot
-): Promise<string> {
-  let existingAncestor = resolvedTarget
-  const missingSegments: string[] = []
-
-  while (true) {
-    try {
-      const realAncestor = await realpathAcrossWslDriveMount(existingAncestor)
-      const candidateTarget = resolve(realAncestor, ...missingSegments)
-      if (
-        !(await isPathAllowedIncludingRegisteredWorktrees(candidateTarget, store, {
-          canonicalSourcePath: resolvedTarget,
-          allowedRoots
-        }))
-      ) {
-        throw new Error(PATH_ACCESS_DENIED_MESSAGE)
-      }
-      return candidateTarget
-    } catch (error) {
-      if (!isENOENT(error)) {
-        throw error
-      }
-      if (await isSymlink(existingAncestor)) {
-        // Writes create dangling-link targets that realpath cannot authorize.
-        throw new Error(PATH_ACCESS_DENIED_MESSAGE)
-      }
-      const parent = dirname(existingAncestor)
-      if (parent === existingAncestor) {
-        throw error
-      }
-      // Canonicalize the nearest existing ancestor to catch symlink escapes through missing parents.
-      missingSegments.unshift(basename(existingAncestor))
-      existingAncestor = parent
-    }
-  }
-}
-
-async function isSymlink(path: string): Promise<boolean> {
-  try {
-    // A UNC drive-mount path opens only through its drive path; lstat there still sees links.
-    return (await lstatWithoutArchiveLock(windowsFsPath(path))).isSymbolicLink()
-  } catch (error) {
-    if (isENOENT(error)) {
-      return false
-    }
-    throw error
-  }
-}
-
-async function isPathAllowedIncludingRegisteredWorktrees(
-  targetPath: string,
-  store: RuntimeStore,
-  options: { canonicalSourcePath?: string; allowedRoots?: AllowedRootsSnapshot } = {}
-): Promise<boolean> {
-  if (await isPathAllowed(targetPath, store, options.allowedRoots)) {
-    return true
-  }
-
-  if (isRegisteredWorktreePath(targetPath, store)) {
-    return true
-  }
-
-  if (
-    await isPathAllowedByCanonicalAllowedRoot(
-      targetPath,
-      options.canonicalSourcePath,
-      store,
-      options.allowedRoots
-    )
-  ) {
-    return true
-  }
-
-  if (
-    await isPathAllowedByCanonicalRegisteredRoot(targetPath, options.canonicalSourcePath, store)
-  ) {
-    return true
-  }
-
-  await ensureAuthorizedRootsCache(store)
-
-  // Reuse git-trusted registered roots without spawning git worktree list on each read.
-  return (
-    isRegisteredWorktreePath(targetPath, store) ||
-    (await isPathAllowedByCanonicalRegisteredRoot(targetPath, options.canonicalSourcePath, store))
-  )
-}
-
-async function isPathAllowedByCanonicalAllowedRoot(
-  targetPath: string,
-  sourcePath: string | undefined,
-  store: RuntimeStore,
-  allowedRoots?: AllowedRootsSnapshot
-): Promise<boolean> {
-  if (!sourcePath) {
-    return false
-  }
-  for (const root of await (allowedRoots?.getCanonicalizable() ?? getAllowedRoots(store))) {
-    const resolvedRoot = resolve(root)
-    if (!isDescendantOrEqual(sourcePath, resolvedRoot)) {
-      continue
-    }
-    // Resolve macOS /var symlinks only for the matching root, not every repo.
-    const canonicalRoot = await normalizeExistingPath(resolvedRoot)
-    if (isDescendantOrEqual(targetPath, canonicalRoot)) {
-      return true
-    }
-  }
-  return false
+  return rustAuth.resolveAuthorizedPath({
+    targetPath: resolvedTarget,
+    canonicalizableRoots,
+    exactRoots: allowedRoots.exactRoots,
+    registeredWorktreeRoots: getRegisteredWorktreeRoots(store),
+    preserveSymlink: options.preserveSymlink
+  })
 }

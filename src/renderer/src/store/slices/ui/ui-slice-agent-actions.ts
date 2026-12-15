@@ -8,6 +8,7 @@ import {
   runningAgentSendTargetAgentType
 } from '../../../lib/agent-session/messaging/running-agent-targets'
 import { translate } from '@/i18n/i18n'
+import { DEFAULT_LEFT_SIDEBAR_WIDTH } from '../../../../../shared/tavro-profiles/constants'
 import { createUiActivityActions } from './ui-slice-activity-actions'
 
 let agentSendTargetModeInstanceCounter = 0
@@ -45,7 +46,7 @@ export function createUiAgentActions(
   return {
     ...createUiActivityActions(set, get),
     sidebarOpen: true,
-    sidebarWidth: 280,
+    sidebarWidth: DEFAULT_LEFT_SIDEBAR_WIDTH,
     toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
     setSidebarOpen: (open) => set({ sidebarOpen: open }),
     setSidebarWidth: (width) => set({ sidebarWidth: width }),

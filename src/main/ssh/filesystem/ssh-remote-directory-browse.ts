@@ -1,12 +1,15 @@
 import { StringDecoder } from 'node:string_decoder'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import type { SshConnectionManager } from '../connection/ssh-connection-manager'
 import type { SshExecOptions } from '../connection/ssh-exec-options'
 import { powerShellCommand } from '../remote-exec/ssh-remote-powershell'
-import { quotePowerShellLiteral as powerShellLiteral } from '../../../shared/shell/launch/powershell-native-argument'
 import type { FilesystemPathFlavor } from '../../../shared/file-access/filesystem-path-flavor'
-import { sortDirEntries } from '../../../shared/file-listing/file-name-sort'
 import { buildPosixStdoutFence } from '../../../shared/shell/launch/posix-stdout-fence'
+import {
+  buildPosixBrowseCommandSyncViaRust,
+  buildWindowsBrowseScriptSyncViaRust,
+  isPosixCommandNotFoundViaRust,
+  parseRemoteBrowseOutputViaRust
+} from '../config/rust-remote-ssh-files-bridge'
 
 type RemoteDirEntry = {
   name: string
@@ -20,9 +23,6 @@ export type RemoteBrowseResult = {
 }
 
 const SSH_BROWSE_TIMEOUT_MS = 15_000
-
-// Exit 127 means PowerShell never ran; keep the original POSIX failure.
-const POSIX_COMMAND_NOT_FOUND_EXIT = 127
 
 // Preserve exit status so fallback distinguishes missing PowerShell from its own actual failure.
 class RemoteBrowseError extends Error {
@@ -60,14 +60,10 @@ export async function browseSshDirectory(
       return await browseWithWindowsPowerShell(conn, dirPath)
     } catch (fallbackError) {
       // Missing PowerShell preserves POSIX failure; otherwise surface the actual PowerShell error.
-      throw isPosixCommandNotFound(fallbackError) ? posixError : fallbackError
+      throw (await isPosixCommandNotFound(fallbackError)) ? posixError : fallbackError
     }
   }
 }
-
-const POSIX_LIST_WITH_DIR_MARKERS =
-  'entries=$(command ls -1A) && printf \'%s\\n\' "$entries" | while IFS= read -r f; do ' +
-  'if [ -d "$f" ]; then printf \'%s/\\n\' "$f"; else printf \'%s\\n\' "$f"; fi; done'
 
 type SshBrowseConnection = NonNullable<ReturnType<SshConnectionManager['getConnection']>>
 
@@ -76,41 +72,15 @@ function browseWithPosixShell(
   dirPath: string
 ): Promise<RemoteBrowseResult> {
   // Bypass ls aliases and propagate listing failure; test -d follows valid directory symlinks unlike ls -p.
-  return runBrowseCommand(
-    conn,
-    `cd ${shellEscape(dirPath)} && pwd && ${POSIX_LIST_WITH_DIR_MARKERS}`,
-    'posix'
-  )
+  const command = buildPosixBrowseCommandSyncViaRust(dirPath)
+  return runBrowseCommand(conn, command, 'posix')
 }
 
 function browseWithWindowsPowerShell(
   conn: SshBrowseConnection,
   dirPath: string
 ): Promise<RemoteBrowseResult> {
-  if (/^[\\/]+$/.test(dirPath.trim())) {
-    const script = [
-      "$ErrorActionPreference = 'Stop'",
-      '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8',
-      "Write-Output '/'",
-      "Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Name -match '^[A-Za-z]$' } | Sort-Object Name | ForEach-Object { Write-Output (($_.Name.ToUpperInvariant() + ':\\') + '/') }"
-    ].join('; ')
-    return runBrowseCommand(conn, powerShellCommand(script), 'win32', { wrapCommand: false })
-  }
-
-  const script = [
-    "$ErrorActionPreference = 'Stop'",
-    // Pin redirected UTF-8; PowerShell 5.1 defaults to OEM encoding.
-    '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8',
-    `$dir = ${powerShellPathExpression(dirPath)}`,
-    'Set-Location -LiteralPath $dir',
-    '$resolved = (Get-Location).ProviderPath',
-    // Emit renderer-friendly forward slashes but retain native resolved path for Get-ChildItem.
-    "Write-Output ($resolved -replace '\\\\', '/')",
-    'Get-ChildItem -LiteralPath $resolved -Force | ForEach-Object {',
-    "  if ($_.PSIsContainer) { Write-Output ($_.Name + '/') } else { Write-Output $_.Name }",
-    '}'
-  ].join('; ')
-
+  const script = buildWindowsBrowseScriptSyncViaRust(dirPath)
   return runBrowseCommand(conn, powerShellCommand(script), 'win32', { wrapCommand: false })
 }
 
@@ -202,46 +172,27 @@ async function runBrowseCommand(
       stdout += stdoutDecoder.end()
       stderr += stderrDecoder.end()
       stdout = fence?.readStdout(stdout) ?? stdout
-      // Missing exit status is unknown, never successful empty directory.
-      if (exitCode !== 0) {
-        const msg =
-          stderr.trim() ||
-          (exitCode === null
-            ? 'Remote listing failed (channel closed without exit status)'
-            : `Remote listing failed (exit ${exitCode})`)
-        rejectOnce(new RemoteBrowseError(msg, exitCode))
-        return
-      }
-      if (stderr.trim() && !stdout.trim()) {
-        rejectOnce(new Error(stderr.trim()))
-        return
-      }
-
-      // Split Windows CRLF so carriage returns cannot corrupt names or directory suffix checks.
-      const lines = stdout.trim().split(/\r?\n/)
-      if (lines.length === 0) {
-        rejectOnce(new Error('Empty response from remote'))
-        return
-      }
-
-      const resolvedPath = lines[0]
-      const entries: RemoteDirEntry[] = []
-
-      for (let i = 1; i < lines.length; i++) {
-        const line = lines[i]
-        if (!line || line === './' || line === '../') {
-          continue
+      void parseRemoteBrowseOutputViaRust(stdout, stderr, exitCode, pathFlavor).then(
+        (parsed) => {
+          if (!parsed.ok) {
+            const message = parsed.error || 'Remote listing failed'
+            rejectOnce(
+              parsed.errorKind === 'remote_browse_error'
+                ? new RemoteBrowseError(message, parsed.exitCode ?? exitCode)
+                : new Error(message)
+            )
+            return
+          }
+          resolveOnce({
+            entries: parsed.entries ?? [],
+            resolvedPath: parsed.resolvedPath ?? '',
+            pathFlavor: parsed.pathFlavor ?? pathFlavor
+          })
+        },
+        (error: unknown) => {
+          rejectOnce(error instanceof Error ? error : new Error(String(error)))
         }
-        if (line.endsWith('/')) {
-          entries.push({ name: line.slice(0, -1), isDirectory: true })
-        } else {
-          entries.push({ name: line, isDirectory: false })
-        }
-      }
-
-      sortDirEntries(entries)
-
-      resolveOnce({ entries, resolvedPath, pathFlavor })
+      )
     }
 
     channel.on('data', onStdoutData)
@@ -259,33 +210,9 @@ async function runBrowseCommand(
 }
 
 // PowerShell-not-found means the Windows fallback never ran.
-function isPosixCommandNotFound(error: unknown): boolean {
-  return error instanceof RemoteBrowseError && error.exitCode === POSIX_COMMAND_NOT_FOUND_EXIT
-}
-
-// Quote against injection, substituting HOME explicitly because single quotes suppress tilde expansion.
-function shellEscape(s: string): string {
-  if (s === '~') {
-    return '"$HOME"'
+async function isPosixCommandNotFound(error: unknown): Promise<boolean> {
+  if (!(error instanceof RemoteBrowseError)) {
+    return false
   }
-  if (s.startsWith('~/')) {
-    return `"$HOME"/${quotePosixShell(s.slice(2))}`
-  }
-  return quotePosixShell(s)
-}
-
-function powerShellPathExpression(s: string): string {
-  if (s === '~') {
-    return '$HOME'
-  }
-  if (s.startsWith('~/') || s.startsWith('~\\')) {
-    return `Join-Path $HOME ${powerShellLiteral(s.slice(2))}`
-  }
-  return powerShellLiteral(normalizeWindowsDrivePath(s))
-}
-
-// Normalize renderer /C:/ and drive-relative C: to rooted Windows paths before Set-Location.
-function normalizeWindowsDrivePath(s: string): string {
-  const stripped = s.replace(/^\/(?=[A-Za-z]:(?:[/\\]|$))/, '')
-  return /^[A-Za-z]:$/.test(stripped) ? `${stripped}/` : stripped
+  return isPosixCommandNotFoundViaRust(error.exitCode)
 }

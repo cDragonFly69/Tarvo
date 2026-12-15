@@ -67,6 +67,7 @@ export async function openCodexThread(
     threadConfig?: Record<string, unknown>
     commandEnv?: Record<string, string>
     developerInstructions?: string
+    ephemeral?: boolean
   },
   /** null: no deadline; the start that opens the thread bounds it (`signal`). */
   timeoutMs: number | null | undefined,
@@ -102,8 +103,9 @@ export async function openCodexThread(
       'thread/start',
       {
         ...threadSettings,
+        // Ephemeral internal runs never persist rollouts to ~/.codex/sessions/.
         // Codex shows a server's form in Full Access only on a user thread.
-        threadSource: 'user',
+        ...(launch.ephemeral ? { ephemeral: true } : { threadSource: 'user' }),
         ...(launch.model ? { model: launch.model } : {}),
         ...(modelProvider ? { modelProvider } : {}),
         // A resumed thread keeps the instructions it started with; Codex ignores new ones.
@@ -124,7 +126,7 @@ export async function openCodexThread(
       {
         threadId: resumeThreadId,
         ...threadSettings,
-        threadSource: 'user',
+        ...(launch.ephemeral ? { ephemeral: true } : { threadSource: 'user' }),
         excludeTurns: true,
         modelProvider,
         ...(launch.model ? { model: launch.model } : {})
@@ -232,7 +234,7 @@ export async function openCodexThread(
       if (!isCodexNoRolloutError(error, resumeThreadId)) {
         throw error
       }
-      if (!launch.supersedeIfUnsaved || archived) {
+      if ((!launch.supersedeIfUnsaved && !launch.ephemeral) || archived) {
         throw withProviderDiagnostic(
           Object.assign(
             new AgentSessionAcquisitionRefusal(error.message, 'savedConversationMissing'),

@@ -1,7 +1,5 @@
 import { app, ipcMain } from 'electron'
-import { constants } from 'node:fs'
-import { copyFile, mkdir } from 'node:fs/promises'
-import { basename, dirname } from 'node:path'
+import { basename } from 'node:path'
 import type { Store } from '../../../persistence/loading-store/store'
 import {
   resolveDesktopAuthorizedPath,
@@ -14,10 +12,7 @@ import { resolveLocalDroppedPathsForAgent } from './dropped-path-resolution'
 import type { SshMutationExpectation } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import { assertSshMutationExpectation } from '../../../ssh/connection/authority/ssh-connection-generation'
 import { renameLocalPathSerializedByDestination } from '../../../filesystem/destination-serialized-local-rename'
-import {
-  assertNotExists,
-  createLocalFile
-} from '../../../filesystem/local-file-io/filesystem-create-path'
+import { createRustFileIoClient } from '../reads/rust-file-io-client'
 import type {
   ImportItemResult,
   ResolveDroppedPathsResult
@@ -54,7 +49,7 @@ export function registerFilesystemMutationHandlers(store: Store): void {
         throw new SshHostNotServedError(args.connectionId)
       }
       const filePath = windowsFsPath(await resolveDesktopAuthorizedPath(args.filePath, store))
-      await createLocalFile(filePath)
+      await createRustFileIoClient().createFile(filePath)
     }
   )
 
@@ -74,8 +69,7 @@ export function registerFilesystemMutationHandlers(store: Store): void {
         throw new SshHostNotServedError(args.connectionId)
       }
       const dirPath = windowsFsPath(await resolveDesktopAuthorizedPath(args.dirPath, store))
-      await assertNotExists(dirPath)
-      await mkdir(dirPath, { recursive: true })
+      await createRustFileIoClient().createDir(dirPath)
     }
   )
 
@@ -136,12 +130,9 @@ export function registerFilesystemMutationHandlers(store: Store): void {
       const destinationPath = await resolveDesktopAuthorizedPath(args.destinationPath, store, {
         preserveSymlink: true
       })
-      await mkdir(dirname(windowsFsPath(destinationPath)), { recursive: true })
-      // Keep deconflicted copy destinations exclusive against late collisions.
-      await copyFile(
+      await createRustFileIoClient().copyFile(
         windowsFsPath(sourcePath),
-        windowsFsPath(destinationPath),
-        constants.COPYFILE_EXCL
+        windowsFsPath(destinationPath)
       )
     }
   )

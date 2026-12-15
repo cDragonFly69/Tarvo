@@ -3,6 +3,8 @@ import type { CreateWorktreeResult } from '../../../../shared/worktree/create-ty
 import { shouldSeedWorktreePrimaryTerminal } from '../../../../shared/worktree/creation/worktree-first-surface'
 import { buildObservedSetupCommand } from '../../orchestration/workers/launch/setup-completion-signal'
 import { buildSetupRunnerCommand } from '../../../../shared/agent-launch/startup/setup-runner-command'
+import { buildPosixSetupCommandViaRust } from './../rust-workspace-setup-policy-client'
+import { setupCompletionMarkerPrefix } from '../../../../shared/agent-launch/startup/setup-completion-marker'
 import { TAVRO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import type { DefaultTerminalTab } from '../../../../shared/workspace-layout/workspace-layout-command-types'
 import type { TerminalCreateOptions } from '../../terminal/launch/terminal-create-options'
@@ -243,7 +245,7 @@ export async function provisionWorktreeTerminals(
           ? (args.wrappedSetup.completionToken ?? null)
           : randomUUID()
       const observed =
-        completionToken && !args.wrappedSetup
+        !args.wrappedSetup && args.setupCommandPlatform !== 'posix' && completionToken
           ? buildObservedSetupCommand(
               args.setup.runnerScriptPath,
               args.setupCommandPlatform,
@@ -251,20 +253,33 @@ export async function provisionWorktreeTerminals(
               args.setup.shell
             )
           : null
-      const command =
-        args.wrappedSetup?.command ??
-        observed?.command ??
-        buildSetupRunnerCommand(
-          args.setup.runnerScriptPath,
-          args.setupCommandPlatform,
-          args.setup.shell
-        )
+      const command = args.wrappedSetup
+        ? args.wrappedSetup.command
+        : args.setupCommandPlatform === 'posix'
+          ? (
+              await buildPosixSetupCommandViaRust({
+                runnerScriptPath: args.setup.runnerScriptPath,
+                completionMarkerPrefix: completionToken
+                  ? setupCompletionMarkerPrefix(completionToken)
+                  : undefined,
+                preferredShell: args.setup.shell?.executable
+              })
+            ).command
+          : (observed?.command ??
+            buildSetupRunnerCommand(
+              args.setup.runnerScriptPath,
+              args.setupCommandPlatform,
+              args.setup.shell
+            ))
       const env = { ...args.setup.envVars, ...observed?.env }
       const setupTerminal = await host.createTerminal(args.worktreeSelector, {
         ...(args.setup.cwd ? { cwd: args.setup.cwd } : {}),
         title: host.getSetupTerminalTitle?.() ?? 'Setup',
         command,
         env,
+        ...(args.hasStartupTerminal || args.callerProvidesSurface === true
+          ? { activate: false }
+          : {}),
         // Keep failed setup in its pane to show the failure.
         ...(TAVRO_LAYOUT_OWNER_IS_MAIN ? { keepPaneOnStartFailure: true as const } : {}),
         ...surfacing

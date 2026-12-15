@@ -3,6 +3,7 @@ import { access, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { SshResolvedConfig } from '../config/ssh-g-config-resolution'
+import { RustRemoteBridgeError } from '../config/rust-remote-ssh-bridge'
 import { parseKnownHosts, type KnownHostsEntry } from './ssh-known-hosts'
 
 /** OpenSSH's explicit opt-out for one list; the other list still applies. */
@@ -78,6 +79,9 @@ export async function loadKnownHostsEvidence(
       try {
         return { entries: parseKnownHosts(await readFile(path, 'utf8')), unreadable: false }
       } catch (err) {
+        if (err instanceof RustRemoteBridgeError) {
+          throw err
+        }
         const absent = (err as NodeJS.ErrnoException).code === 'ENOENT'
         return { entries: [] as KnownHostsEntry[], unreadable: !absent }
       }

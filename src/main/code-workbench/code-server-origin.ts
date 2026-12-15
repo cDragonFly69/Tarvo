@@ -1,9 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { link, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import {
+  rustValidateCodeServerOrigin,
+  rustValidateCodeServerPortJson
+} from './rust-code-workbench-client'
 
 const PORT_FILE = 'workbench-port.json'
-const MAX_PORT = 65_535
 
 export async function readCodeServerPort(userDataDirectory: string): Promise<number> {
   let contents: string
@@ -15,22 +18,14 @@ export async function readCodeServerPort(userDataDirectory: string): Promise<num
     }
     throw error
   }
-  const port: unknown = JSON.parse(contents)
-  if (typeof port !== 'number' || !Number.isInteger(port) || port < 1 || port > MAX_PORT) {
-    throw new Error('The saved Code workspace port is invalid.')
-  }
-  return port
+  return rustValidateCodeServerPortJson(contents)
 }
 
 export async function rememberCodeServerOrigin(
   userDataDirectory: string,
   origin: string
 ): Promise<void> {
-  const url = new URL(origin)
-  if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !url.port || url.port === '0') {
-    throw new Error('The Code workspace requires a loopback origin with an assigned port.')
-  }
-  const port = Number(url.port)
+  const port = rustValidateCodeServerOrigin(origin)
   const target = join(userDataDirectory, PORT_FILE)
   const temporary = `${target}.${randomUUID()}.tmp`
   try {

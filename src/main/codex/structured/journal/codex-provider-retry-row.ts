@@ -6,6 +6,7 @@ import {
   readProviderRetry
 } from '../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../shared/agent-session/failures/agent-session-failure-words'
+import { codexClientRestriction } from '../../../../shared/agent-session/failures/codex-client-restriction'
 import type { AgentJournalStatusItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { TUI_AGENT_DISPLAY_NAMES } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import {
@@ -31,15 +32,16 @@ export function isCodexProviderRetryFrame(event: CodexStructuredSessionEvent): b
 
 export function codexProviderRetryRowBody(payload: unknown): AgentJournalStatusItem {
   const message = readCodexErrorMessage(payload)
-  const detail = message ? providerDiagnostic(message, 'person') : undefined
   const additionalDetails = readCodexErrorAdditionalDetails(payload)
-  const retry = readProviderRetry({
-    ...readCodexErrorInfo(payload),
-    // Do not repeat the message as its own cause.
-    ...(additionalDetails && additionalDetails.trim() !== message?.trim()
-      ? { cause: additionalDetails }
-      : {})
-  })
+  const info = readCodexErrorInfo(payload)
+  const refusal = codexClientRestriction(info?.status, `${message}\n${additionalDetails}`)
+  const detail = message && !refusal ? providerDiagnostic(message, 'person') : undefined
+  const cause = refusal
+    ? refusal.detail?.text
+    : additionalDetails?.trim() !== message?.trim()
+      ? additionalDetails
+      : undefined
+  const retry = readProviderRetry({ ...info, cause })
   const words = agentSessionFailureWords(
     agentSessionFailureFact('providerRetrying', {
       ...(detail ? { detail } : {}),
@@ -47,6 +49,9 @@ export function codexProviderRetryRowBody(payload: unknown): AgentJournalStatusI
     }),
     { surface: 'row', agentName: TUI_AGENT_DISPLAY_NAMES.codex }
   )
+  if (refusal) {
+    return { kind: 'status', tone: 'warning', ...words }
+  }
   return {
     kind: 'status',
     tone: 'warning',

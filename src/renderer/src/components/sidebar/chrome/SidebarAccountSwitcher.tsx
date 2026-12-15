@@ -251,7 +251,7 @@ function SidebarAccountSwitcherInner({
   const secondaryEmail = accountEmail
 
   return (
-    <div className={cn('min-w-0 flex-1', className)}>
+    <div className={cn('px-2 pt-2 pb-1', className)}>
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
           <button
@@ -291,7 +291,7 @@ function SidebarAccountSwitcherInner({
                   />
                 )
               })}
-              <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground/80" aria-hidden />
+              <ChevronsUpDown className="size-3 shrink-0 text-muted-foreground/80" aria-hidden />
             </span>
           </button>
         </PopoverTrigger>

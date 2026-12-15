@@ -221,11 +221,11 @@ fn has_windows_drive_prefix(path: &str) -> bool {
 }
 
 fn strip_windows_verbatim_prefix(value: &str) -> Cow<'_, str> {
-    if let Some(rest) = value
-        .strip_prefix(r"\\?\UNC\")
-        .or_else(|| value.strip_prefix(r"\\?\unc\"))
+    if value
+        .get(..8)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(r"\\?\UNC\"))
     {
-        return Cow::Owned(format!(r"\\{rest}"));
+        return Cow::Owned(format!(r"\\{}", &value[8..]));
     }
     if let Some(rest) = value.strip_prefix(r"\\?\") {
         return Cow::Borrowed(rest);
@@ -344,6 +344,29 @@ mod path_normalization_tests {
         assert_ne!(
             normalize_path_for_comparison(r"\\wsl.localhost\Ubuntu\home\Dev\card.md"),
             normalize_path_for_comparison(r"\\wsl.localhost\Ubuntu\home\Dev\Card.md")
+        );
+        // Mixed-case \\?\Unc\ and WSL verbatim UNC share the same comparison key
+        assert_eq!(
+            normalize_path_for_comparison(r"\\?\Unc\Server\Share\Notes\"),
+            normalize_path_for_comparison(r"//server/share/notes")
+        );
+        assert_eq!(
+            normalize_path_for_comparison(r"\\?\UNC\wsl.localhost\Ubuntu\home\Dev\Card.md"),
+            normalize_path_for_comparison(r"\\wsl$\ubuntu\home\Dev\Card.md")
+        );
+        // Windows drive root retains trailing slash while subdirectories strip it
+        assert_eq!(
+            normalize_path_for_comparison(r"C:\"),
+            normalize_path_for_comparison("c:/")
+        );
+        assert_eq!(
+            normalize_path_for_comparison(r"C:\Users\Dev\"),
+            normalize_path_for_comparison("c:/users/dev")
+        );
+        // POSIX paths preserve literal backslashes inside filenames
+        assert_ne!(
+            normalize_path_for_comparison(r"/Users/dev/a\b.md"),
+            normalize_path_for_comparison("/Users/dev/a/b.md")
         );
     }
 }

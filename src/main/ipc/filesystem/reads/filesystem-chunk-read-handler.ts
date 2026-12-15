@@ -1,5 +1,5 @@
 import { ipcMain } from 'electron'
-import { readLocalFileRange } from '../../../filesystem/local-file-io/local-file-range-read'
+import { createRustFileIoClient } from '../reads/rust-file-io-client'
 import { validateFileRangeRequest } from '../../../../shared/file-content/file-range-read'
 import { SshHostNotServedError } from '../../../providers/ssh-host-not-served-error'
 import { resolveLocalFileRequestPath } from '../access/local-file-access-resolution'
@@ -28,11 +28,11 @@ export function registerFilesystemChunkReadHandler({ store }: FilesystemHandlerC
       return guardWslUncPathAccess(
         args.filePath,
         async () =>
-          readLocalFileRange(
-            await resolveLocalFileRequestPath(args.filePath, args.access, store),
-            args.offset,
-            args.length
-          ),
+          createRustFileIoClient().readFileChunk({
+            filePath: await resolveLocalFileRequestPath(args.filePath, args.access, store),
+            offset: args.offset,
+            length: args.length
+          }),
         { wake: args.wakeWslDistro === true }
       )
     }

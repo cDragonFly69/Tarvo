@@ -30,7 +30,8 @@ export function withProjectMemory(
     return {
       ...existing,
       ...(!existing?.note && 'note' in shared ? { note: shared.note } : {}),
-      text: [existing?.text, shared.text].filter(Boolean).join('\n\n'),
+      text: existing?.text ?? '',
+      developerContext: [existing?.developerContext, shared.text].filter(Boolean).join('\n\n'),
       given: existing?.given ?? shared.given
     }
   }

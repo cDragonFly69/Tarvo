@@ -1,10 +1,10 @@
 import type { HostServerUpdateOnConnect } from './managed-server-update-check'
-import {
-  MANAGED_TAVROD_FENCED_DETAIL,
-  MANAGED_TAVROD_NOT_ACTIVATED_DETAIL,
-  type TavrodManagedServing
-} from '../../managed-server/lifecycle/tavrod-managed-serving'
+import type { TavrodManagedServing } from '../../managed-server/lifecycle/tavrod-managed-serving'
 import type { HostServerOnConnectResult } from './ssh-host-server-on-connect'
+import {
+  evaluateManagedResultAfterUpdateViaRust,
+  evaluateUnservedManagedResultViaRust
+} from '../config/rust-remote-ssh-recovery-bridge'
 
 type ManagedRoute = Extract<HostServerOnConnectResult, { route: 'managed' }>
 
@@ -13,29 +13,14 @@ export function unservedManagedResult(
   environmentId: string,
   serving: TavrodManagedServing
 ): ManagedRoute | null {
-  if (serving.state !== 'unverifiable' || serving.detail === MANAGED_TAVROD_NOT_ACTIVATED_DETAIL) {
-    return null
-  }
-  // Still the managed route: a stopped server says nothing about the host's terminals.
-  return {
-    route: 'managed',
-    environmentId,
-    serving,
-    ...(serving.detail === MANAGED_TAVROD_FENCED_DETAIL ? { fenceHeld: true as const } : {})
-  }
+  return evaluateUnservedManagedResultViaRust(environmentId, serving)
 }
 
 /** Preserve the not-activated note when update did not restore service. */
 export function managedResultAfterUpdate(
   environmentId: string,
   serving: TavrodManagedServing,
-  { note, reason, fenceBusy }: HostServerUpdateOnConnect
+  update: HostServerUpdateOnConnect
 ): ManagedRoute {
-  return {
-    route: 'managed',
-    environmentId,
-    ...(note ? { update: note } : {}),
-    ...(serving.state === 'unverifiable' && reason !== 'updated' ? { serving } : {}),
-    ...(fenceBusy ? { fenceHeld: true as const } : {})
-  }
+  return evaluateManagedResultAfterUpdateViaRust(environmentId, serving, update)
 }

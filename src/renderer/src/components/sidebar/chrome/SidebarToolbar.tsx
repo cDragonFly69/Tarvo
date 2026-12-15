@@ -3,6 +3,8 @@ import { WorkspaceBoardIcon } from '@/components/icons/WorkspaceBoardIcon'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
+import { ScrollToCurrentWorkspaceToolbarButton } from '../worktree-list/navigation/ScrollToCurrentWorkspaceToolbarButton'
+import { SidebarSettingsHelpMenu } from './SidebarSettingsHelpMenu'
 import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
 import { SidebarUpdateBanner } from './SidebarUpdateBanner'
 import { AppRailUpdateCenterButton } from '@/components/app-rail/AppRailUpdateCenterButton'
@@ -62,12 +64,13 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
   }
 
   return (
-    <div className="mt-auto shrink-0 border-t border-worktree-sidebar-border/90 bg-worktree-sidebar">
+    <div className="mt-auto shrink-0 border-t border-worktree-sidebar-border/80">
       <SidebarUpdateBanner />
-      <div className="flex items-center gap-1 px-2 py-1.5">
-        <SidebarAccountSwitcher />
-        <div className="flex shrink-0 items-center gap-0.5">
-          {appRailVisible ? null : <AppRailUpdateCenterButton placement="toolbar" />}
+      <SidebarAccountSwitcher />
+      <div className="flex items-center justify-between gap-2 px-2 pt-0.5 pb-2">
+        <div data-sidebar-toolbar-left="" className="flex min-w-0 items-center gap-1">
+          {appRailVisible ? null : <SidebarSettingsHelpMenu />}
+          <ScrollToCurrentWorkspaceToolbarButton />
           <Tooltip
             open={boardLabelOpen && !boardLabelSuppressed}
             onOpenChange={(open) =>
@@ -135,6 +138,9 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
               {movedHintText}
             </WorkspaceBoardMovedHint>
           ) : null}
+        </div>
+        <div data-sidebar-toolbar-right="" className="flex shrink-0 items-center gap-1">
+          {appRailVisible ? null : <AppRailUpdateCenterButton placement="toolbar" />}
         </div>
       </div>
     </div>

@@ -338,6 +338,6 @@ export async function fetchGrokRateLimits(
       : result('unavailable', 'Grok billing response did not include credit usage')
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Grok usage request failed'
-    return result('error', message, { failureKind: classifyThrownUsageRequestError(err) })
+    return result('error', message, { failureKind: await classifyThrownUsageRequestError(err) })
   }
 }

@@ -5,15 +5,19 @@ import {
   updateEnvironmentFromPairingCode
 } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { RuntimeEnvironmentStoreError } from '../../../../shared/remote-runtime/host-store/runtime-environment-store-records'
-import {
-  parseHostAccessLink,
-  type ParsedHostAccessLink
-} from '../../../../shared/remote-runtime/pairing/remote-pairing-address'
-import {
-  verifyRemotePairingRuntimeStatus,
-  type RemotePairingFailure,
-  type VerifyAndAddRuntimeEnvironmentResult
+import type { ParsedHostAccessLink } from '../../../../shared/remote-runtime/pairing/remote-pairing-address'
+import type {
+  RemotePairingFailure,
+  VerifyAndAddRuntimeEnvironmentResult
 } from '../../../../shared/remote-runtime/pairing/remote-pairing-verification'
+import {
+  MIN_COMPATIBLE_RUNTIME_SERVER_VERSION,
+  RUNTIME_PROTOCOL_VERSION
+} from '../../../../shared/remote-runtime/protocol/protocol-version'
+import {
+  parseHostAccessLinkViaRust,
+  verifyRemotePairingRuntimeStatusViaRust
+} from '../../../runtime/rpc/mobile/rust-mobile-pairing-bridge'
 import { RemoteRuntimeClientError } from '../../../../shared/remote-runtime/remote-runtime-client-error'
 import { exchangeRemotePairingTicket } from '../../../../shared/remote-runtime/pairing/remote-pairing-ticket-exchange'
 import { sendRemoteRuntimeRequestOnSocket } from '../../../../shared/remote-runtime/requests/remote-runtime-request-socket'
@@ -46,7 +50,7 @@ async function verifyPairingCode(
   pairingCode: string,
   allowLoopback: boolean | undefined
 ): Promise<VerifiedPairingCode | RemotePairingFailure> {
-  const parsed = parseHostAccessLink(pairingCode)
+  const parsed = parseHostAccessLinkViaRust(pairingCode)
   if (!parsed.ok) {
     return { ok: false, kind: 'access-link-invalid', message: parsed.message }
   }
@@ -77,7 +81,11 @@ async function verifyPairingCode(
         message: response.error.message
       }
     }
-    const statusVerification = verifyRemotePairingRuntimeStatus(response.result)
+    const statusVerification = verifyRemotePairingRuntimeStatusViaRust(
+      response.result,
+      RUNTIME_PROTOCOL_VERSION,
+      MIN_COMPATIBLE_RUNTIME_SERVER_VERSION
+    )
     if (!statusVerification.ok) {
       return statusVerification
     }

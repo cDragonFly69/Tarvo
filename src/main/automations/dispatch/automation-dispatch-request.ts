@@ -5,7 +5,6 @@ import type {
   AutomationRun,
   AutomationPrecheckResult
 } from '../../../shared/automations/history/automation-run'
-import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
 import type { Store } from '../../persistence/loading-store/store'
 import type { AutomationRunWriter } from '../run-history/run-writer'
 import type {
@@ -20,11 +19,7 @@ import type {
   AutomationRunTargetResult
 } from '../ownership/run-target-resolution'
 import type { AutomationBotRunTarget } from '../bot-run-target'
-import {
-  canDispatchTo,
-  describeScheduledRefusal,
-  describeStoppedWslDistroRefusal
-} from './dispatch-refusal'
+import { describeScheduledRefusal } from './dispatch-refusal'
 import {
   automationRunFailure,
   type AutomationRunFailure
@@ -36,9 +31,15 @@ import {
 import { AutomationDispatchCancelledError } from './automation-dispatch-cancelled-error'
 import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
 import {
-  botAutomationWorkHoursHold,
+  botAutomationWorkHoursHoldViaRust,
   BotAutomationDeferredError
 } from '../bot-automation-work-hours'
+import { fromRustFailurePayload } from '../rust-automation-execution-client'
+import {
+  automationDispatchDefinition,
+  automationDispatchDestination,
+  runAutomationDispatchPreflightViaRust
+} from './automation-dispatch-preflight'
 
 export { AutomationDispatchCancelledError }
 
@@ -63,24 +64,6 @@ type DispatchContext = Pick<
   onRunRefused?(automation: Automation, error: string): void
 }
 
-function definition(automation: Automation) {
-  const { lastRunAt: _last, updatedAt: _updated, nextRunAt: _next, ...configured } = automation
-  return configured
-}
-
-function destination(target: RunTarget) {
-  if ('bot' in target) {
-    return { cwd: target.cwd, botId: target.bot.id, workspaceId: target.workspaceId }
-  }
-  return {
-    cwd: target.cwd,
-    repoId: target.repo.id,
-    repoPath: target.repo.path,
-    host: getRepoExecutionHostId(target.repo),
-    setupId: target.setup?.id
-  }
-}
-
 /** Claim durably, then recheck everything that an acknowledgement wait can invalidate. */
 export async function requestAutomationDispatch(
   ctx: DispatchContext,
@@ -88,8 +71,10 @@ export async function requestAutomationDispatch(
   run: AutomationRun,
   expectedTarget: AutomationRunTargetResult
 ): Promise<AutomationRun> {
-  const expectedDefinition = structuredClone(definition(automation))
-  const expectedDestination = expectedTarget.ok ? destination(expectedTarget) : undefined
+  const expectedDefinition = structuredClone(automationDispatchDefinition(automation))
+  const expectedDestination = expectedTarget.ok
+    ? automationDispatchDestination(expectedTarget)
+    : undefined
   const readRun = (): AutomationRun => {
     if (!ctx.isActive()) {
       throw new AutomationDispatchCancelledError(
@@ -110,14 +95,14 @@ export async function requestAutomationDispatch(
   }
   const resolveCurrentTarget = (): AutomationRunTargetResult => {
     const current = ctx.store.listAutomations().find((entry) => entry.id === automation.id)
-    if (!current || !isDeepStrictEqual(expectedDefinition, definition(current))) {
+    if (!current || !isDeepStrictEqual(expectedDefinition, automationDispatchDefinition(current))) {
       return { ok: false, ...automationRunFailure('automationChanged') }
     }
     const target = ctx.resolveTarget(current)
     if (
       target.ok &&
       expectedDestination &&
-      !isDeepStrictEqual(expectedDestination, destination(target))
+      !isDeepStrictEqual(expectedDestination, automationDispatchDestination(target))
     ) {
       return { ok: false, ...automationRunFailure('destinationChanged') }
     }
@@ -144,31 +129,57 @@ export async function requestAutomationDispatch(
       ...failure
     })
 
-  run = readRun()
-  if (run.status !== 'pending') {
-    return returnDurable(run)
+  const checkPreflight = async (
+    expectedStatus: 'pending' | 'dispatching',
+    opts: { checkWslStopped: boolean; checkLaunchers: boolean }
+  ): Promise<
+    { ok: true; run: AutomationRun; target: RunTarget } | { ok: false; settled: AutomationRun }
+  > => {
+    const currentRun = ctx.store
+      .listAutomationRuns(automation.id)
+      .find((entry) => entry.id === run.id)
+    const { decision, target: resolvedTarget } = await runAutomationDispatchPreflightViaRust({
+      store: ctx.store,
+      automation,
+      expectedDefinition,
+      expectedDestination,
+      isActive: ctx.isActive,
+      resolveTarget: ctx.resolveTarget,
+      launcher: ctx.launcher,
+      botDispatcher: ctx.botDispatcher,
+      chatDispatcher: ctx.chatDispatcher,
+      expectedStatus,
+      currentRun,
+      ...opts
+    })
+    if (decision.outcome === 'cancel') {
+      throw new AutomationDispatchCancelledError(
+        decision.cancelReason ?? 'Tavro stopped before this automation could launch.'
+      )
+    }
+    if (decision.outcome === 'already_settled') {
+      return { ok: false, settled: await returnDurable(currentRun!) }
+    }
+    if (decision.outcome === 'refuse' || !resolvedTarget.ok) {
+      return {
+        ok: false,
+        settled: await refuse(
+          decision.failure
+            ? fromRustFailurePayload(decision.failure)
+            : automationRunFailure('noDispatchHost')
+        )
+      }
+    }
+    return { ok: true, run: currentRun!, target: resolvedTarget }
   }
-  let target = resolveCurrentTarget()
-  const refusal = describeScheduledRefusal({
-    target,
-    canDispatch: canDispatchTo(
-      {
-        repo: Boolean(automation.surface === 'chat' ? ctx.chatDispatcher : ctx.launcher()),
-        bot: Boolean(ctx.botDispatcher)
-      },
-      target
-    )
-  })
-  if (refusal || !target.ok) {
-    return refuse(refusal ?? automationRunFailure('noDispatchHost'))
+
+  const initial = await checkPreflight('pending', { checkWslStopped: true, checkLaunchers: true })
+  if (!initial.ok) {
+    return initial.settled
   }
-  // The distro may have stopped since the tick decided; a manual run may start it.
-  const stopped =
-    run.trigger === 'scheduled' ? await describeStoppedWslDistroRefusal(ctx.store, target) : null
-  if (stopped) {
-    return refuse(stopped)
-  }
-  const workHoursHold = botAutomationWorkHoursHold(target, run)
+  run = initial.run
+  let target: RunTarget = initial.target
+  const workHoursHold = await botAutomationWorkHoursHoldViaRust(target, run)
   if (workHoursHold) {
     return defer(workHoursHold)
   }
@@ -179,17 +190,16 @@ export async function requestAutomationDispatch(
     error: null
   })
 
-  run = readRun()
-  if (run.status !== 'dispatching') {
-    return returnDurable(run)
+  const claimed = await checkPreflight('dispatching', {
+    checkWslStopped: false,
+    checkLaunchers: false
+  })
+  if (!claimed.ok) {
+    return claimed.settled
   }
-  target = resolveCurrentTarget()
-  // A WSL move can start while the durable claim is pending.
-  const lateRefusal = describeScheduledRefusal({ target, canDispatch: true })
-  if (lateRefusal || !target.ok) {
-    return refuse(lateRefusal ?? automationRunFailure('noDispatchHost'))
-  }
-  const lateWorkHoursHold = botAutomationWorkHoursHold(target, run)
+  run = claimed.run
+  target = claimed.target
+  const lateWorkHoursHold = await botAutomationWorkHoursHoldViaRust(target, run)
   if (lateWorkHoursHold) {
     return defer(lateWorkHoursHold)
   }
@@ -211,7 +221,7 @@ export async function requestAutomationDispatch(
           ? { applied: true, run: ctx.runs.updateRun({ runId: run.id, ...result }) }
           : { applied: false, run: returnDurable(current) }
       },
-      dispatcher: (request) => {
+      dispatcher: async (request) => {
         if (readRun().status !== 'dispatching') {
           throw new AutomationDispatchCancelledError(
             'The run changed before its agent could launch.'
@@ -240,7 +250,7 @@ export async function requestAutomationDispatch(
         if (latestRefusal) {
           throw new AutomationDispatchRefusedError(latestRefusal)
         }
-        if (botAutomationWorkHoursHold(latestTarget, run) && 'bot' in latestTarget) {
+        if ((await botAutomationWorkHoursHoldViaRust(latestTarget, run)) && 'bot' in latestTarget) {
           throw new BotAutomationDeferredError('botOutsideWorkHours', latestTarget.bot.name)
         }
         // The destination check already refuses a changed kind; this narrows the type.

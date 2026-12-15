@@ -1,14 +1,15 @@
 import { useState } from 'react'
-import { AlertCircle, CircleArrowUp, Loader2, RotateCw } from 'lucide-react'
+import { AlertCircle, ArrowDownToLine, CircleArrowUp, Loader2, RotateCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentCliUpdateCenterBody } from '@/components/status-bar/updates/AgentCliUpdateCenterBody'
 import { useAgentCliUpdateCenterState } from '@/components/status-bar/updates/use-agent-cli-update-center-state'
 
-/** Left-side Update Center trigger (rail or sidebar toolbar); hidden until an app or CLI update is available or active. */
+/** Update Center trigger: pinned to the right of the sidebar footer, or hidden on the rail until an update is active. */
 export function AppRailUpdateCenterButton({
   placement = 'rail'
 }: {
@@ -18,30 +19,77 @@ export function AppRailUpdateCenterButton({
   const t = useTranslate()
   const [open, setOpen] = useState(false)
   const state = useAgentCliUpdateCenterState(open)
-  const needsRestart =
-    state.restartRequiredAgents.length > 0 || state.updateStatus.state === 'downloaded'
+  const { updateStatus } = state
+  const appDownloading = updateStatus.state === 'downloading'
+  const appInstalling = updateStatus.state === 'downloaded' && updateStatus.installing === true
+  const appDownloaded = updateStatus.state === 'downloaded' && !appInstalling
+  const appAvailable = updateStatus.state === 'available' && !updateStatus.externallyManaged
+  const needsRestart = state.restartRequiredAgents.length > 0 || appDownloaded
+  const hasActiveState = state.totalUpdateCount > 0 || state.busy || state.failed || needsRestart
 
-  if (!open && state.totalUpdateCount === 0 && !state.busy && !state.failed && !needsRestart) {
+  if (!isToolbar && !open && !hasActiveState) {
     return null
   }
 
-  const tooltip = state.busy
-    ? t('agentCliUpdate.statusUpdatingTooltip', 'Agent CLI updates are running')
-    : state.failed
-      ? t('agentCliUpdate.statusFailedTooltip', 'Open to see what went wrong')
-      : needsRestart
-        ? t('agentCliUpdate.restartRequiredTitle', '需要重启以应用 CLI 更新')
-        : t('agentCliUpdate.statusTooltip', 'Newer agent CLI versions are out')
+  const downloadPercent =
+    updateStatus.state === 'downloading' && Number.isFinite(updateStatus.percent)
+      ? Math.max(0, Math.min(100, Math.round(updateStatus.percent)))
+      : 0
 
-  const icon = state.busy ? (
-    <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-hidden />
-  ) : state.failed ? (
-    <AlertCircle className="size-4 text-destructive" aria-hidden />
-  ) : needsRestart ? (
-    <RotateCw className="size-4 text-primary" aria-hidden />
-  ) : (
-    <CircleArrowUp className="size-4 text-primary" aria-hidden />
-  )
+  const visualState = appInstalling
+    ? 'installing'
+    : appDownloading
+      ? 'downloading'
+      : state.busy
+        ? 'updating'
+        : state.failed
+          ? 'failed'
+          : needsRestart
+            ? 'ready'
+            : state.totalUpdateCount > 0
+              ? 'available'
+              : 'idle'
+
+  const tooltip = appInstalling
+    ? t('appRail.updates.installingTitle', '正在安装更新并重启…')
+    : updateStatus.state === 'downloading'
+      ? t('appRail.updates.downloadingTitle', '正在下载 v{{version}} ({{percent}}%)', {
+          version: updateStatus.version,
+          percent: downloadPercent
+        })
+      : state.busy
+        ? t('agentCliUpdate.statusUpdatingTooltip', 'Agent CLI updates are running')
+        : state.failed
+          ? t('agentCliUpdate.statusFailedTooltip', 'Open to see what went wrong')
+          : appDownloaded
+            ? t('appRail.updates.readyHint', '点击立即安装并重启 Tavro')
+            : needsRestart
+              ? t('agentCliUpdate.restartRequiredTitle', '需要重启以应用 CLI 更新')
+              : appAvailable
+                ? t('appRail.updates.availableHint', '点击下载并自动安装重启')
+                : state.totalUpdateCount > 0
+                  ? t('agentCliUpdate.statusTooltip', 'Newer agent CLI versions are out')
+                  : t('agentCliUpdate.centerTitle', '更新中心')
+
+  const showDownloadPill = isToolbar && appDownloading
+  const icon =
+    appInstalling || appDownloading ? (
+      <Loader2 className="size-3.5 shrink-0 animate-spin text-primary" aria-hidden />
+    ) : state.busy ? (
+      <Loader2 className="size-3.5 shrink-0 animate-spin text-muted-foreground" aria-hidden />
+    ) : state.failed ? (
+      <AlertCircle className="size-4 shrink-0 text-destructive" aria-hidden />
+    ) : needsRestart ? (
+      <RotateCw className="size-4 shrink-0 text-primary" aria-hidden />
+    ) : state.totalUpdateCount > 0 ? (
+      isToolbar ? (
+        <ArrowDownToLine className="size-4 shrink-0 text-primary" aria-hidden />
+      ) : (
+        <CircleArrowUp className="size-4 shrink-0 text-primary" aria-hidden />
+      )
+    ) : (
+      <ArrowDownToLine className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+    )
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -51,13 +99,18 @@ export function AppRailUpdateCenterButton({
             <Button
               type="button"
               variant={isToolbar ? 'ghost' : 'app-rail'}
-              size={isToolbar ? 'icon-sm' : 'icon-xs'}
+              size={showDownloadPill ? 'xs' : isToolbar ? 'icon-sm' : 'icon-xs'}
               aria-label={tooltip}
               data-app-rail-update-center=""
               data-update-count={state.totalUpdateCount}
-              className="relative rounded-lg"
+              data-update-state={visualState}
+              className={cn(
+                'relative shrink-0 rounded-lg',
+                showDownloadPill && 'h-7 gap-1 px-1.5 text-[11px] font-medium text-primary'
+              )}
             >
               {icon}
+              {showDownloadPill ? <span className="tabular-nums">{downloadPercent}%</span> : null}
               {!state.busy && !state.failed && state.totalUpdateCount > 0 ? (
                 <span
                   aria-hidden
@@ -77,6 +130,7 @@ export function AppRailUpdateCenterButton({
         side={isToolbar ? 'top' : 'right'}
         align={isToolbar ? 'start' : 'end'}
         sideOffset={8}
+        collisionPadding={8}
         className="w-[360px] overflow-hidden rounded-xl p-0 shadow-xl"
       >
         <AgentCliUpdateCenterBody

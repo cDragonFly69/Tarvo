@@ -72,6 +72,7 @@ export async function beginSubmissionHandover(
   const rideAlong = structuredAgentSessionRideAlong(ctx, submission, body)
   const outgoing = (): AgentJournalMessageItem =>
     rideAlong.outgoing(carried ? withStoppedHistory(body, carried.messages) : body)
+  const outgoingDeveloperInstructions = (): string | undefined => rideAlong.developerInstructions()
   let ownsChild = stillCurrent
   let closing: UnsentSendHold['cause'] | undefined
   let unwritten = false
@@ -145,6 +146,7 @@ export async function beginSubmissionHandover(
                       ctx,
                       clientMessageId,
                       outgoing(),
+                      outgoingDeveloperInstructions,
                       requestedAt,
                       submission.options,
                       queued,
@@ -240,6 +242,7 @@ async function dispatchSafely(
   ctx: AgentSessionHandoverContext,
   clientMessageId: string,
   body: AgentJournalMessageItem,
+  readDeveloperInstructions: () => string | undefined,
   requestedAt: number,
   executionOptions: AgentSessionExecutionOptions | undefined,
   queued: boolean,
@@ -248,11 +251,14 @@ async function dispatchSafely(
   signal?: AbortSignal
 ): Promise<AgentSessionDispatchOutcome> {
   const { admitFreshInput } = ctx
+  const developerInstructions = readDeveloperInstructions()
   try {
     const outcome = await ctx.adapter.dispatch({
       sessionId: ctx.sessionId,
       clientMessageId,
       body,
+      ...(developerInstructions ? { developerInstructions } : {}),
+      readDeveloperInstructions,
       ...(executionOptions ? { executionOptions } : {}),
       ...(signal ? { signal } : {}),
       ...(admitFreshInput

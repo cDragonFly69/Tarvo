@@ -1,18 +1,19 @@
 import type { SshManagedServerStatus } from '../../../shared/remote-runtime/ssh/ssh-types'
+import { evaluateHostServerStatusViaRust } from '../config/rust-remote-ssh-recovery-bridge'
 
 const statuses = new Map<string, SshManagedServerStatus>()
 let servedListener: ((targetId: string) => void) | null = null
 
 /** A settled decision that keeps the SSH session up: a managed server, or the legacy relay bridge. */
 export function isSshHostServed(status: SshManagedServerStatus | undefined): boolean {
-  return status?.kind === 'managed' || (status?.kind === 'relay' && status.bridged === true)
+  return evaluateHostServerStatusViaRust(status).isServed
 }
 
 /** Connected but unmoved only while the legacy relay bridge serves relay terminals. */
 export function isSshHostKeptForBridgedTerminals(
   status: SshManagedServerStatus | undefined
 ): boolean {
-  return status?.kind === 'relay' && status.bridged === true
+  return evaluateHostServerStatusViaRust(status).isKeptForBridgedTerminals
 }
 
 /** Restore on every served publisher: tunnel startup can serve a host without an SSH connect (#32484). */

@@ -65,6 +65,9 @@ export function estimateRenderRowSize(
   if (row?.type === 'folder-workspace') {
     return FOLDER_WORKSPACE_ROW_HEIGHT
   }
+  if (row?.type === 'project-sessions') {
+    return 120
+  }
   return 116
 }
 

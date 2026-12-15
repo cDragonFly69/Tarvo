@@ -207,13 +207,14 @@ it('forwards native Gemini requests for Antigravity with custom headers and real
   expect(receivedBody).toBe(payload)
 })
 
-it('preserves Codex official client headers on native responses passthrough', async () => {
+it('preserves Codex official client headers and raw body on native responses passthrough', async () => {
   let receivedHeaders: Record<string, string | string[] | undefined> = {}
+  let receivedBody = ''
   const upstream = await listen(
     createServer(async (request, response) => {
       receivedHeaders = request.headers
-      for await (const _chunk of request) {
-        // drain
+      for await (const chunk of request) {
+        receivedBody += chunk
       }
       response.writeHead(200, { 'content-type': 'text/event-stream' })
       response.end('data: {"type":"response.completed"}\n\n')
@@ -228,7 +229,7 @@ it('preserves Codex official client headers on native responses passthrough', as
     providerId: 'ccs-codex-fixture',
     name: 'xsj-1000',
     baseURL: upstream,
-    model: 'gpt-6-astra',
+    model: 'gpt-6.3-astra',
     protocol: 'responses',
     key: 'real-codex-key',
     bearer: true,
@@ -236,21 +237,112 @@ it('preserves Codex official client headers on native responses passthrough', as
     endpointIdentity: 'd'.repeat(64),
     reasoningLevels: ['low', 'medium', 'high', 'xhigh', 'max']
   })
+  const rawPayload = '{ "model": "gpt-6.3-astra", "input": "hi", "stream": true }'
+  const turnMetadata = JSON.stringify({
+    session_id: '01a27309-415f-75e2-8f72-0a69235ce621',
+    thread_id: '01a27309-415f-75e2-8f72-0a69235ce621',
+    turn_id: '01a27309-4b64-7551-a84b-41cafa003d59'
+  })
   const ok = await fetch(`${endpoint.baseURL}/responses`, {
     method: 'POST',
     headers: {
       authorization: `Bearer ${endpoint.key}`,
       'content-type': 'application/json',
-      'user-agent': 'codex_cli_rs/0.174.0',
+      accept: 'text/event-stream',
+      'user-agent': 'codex_cli_rs/0.177.4 (Mac OS 27.2.1; arm64) unknown (codex_cli_rs; 0.0.0)',
       originator: 'codex_cli_rs',
-      'openai-beta': 'responses=experimental'
+      'openai-beta': 'responses=experimental',
+      'session-id': '01a27309-415f-75e2-8f72-0a69235ce621',
+      'thread-id': '01a27309-415f-75e2-8f72-0a69235ce621',
+      'x-client-request-id': '01a27309-415f-75e2-8f72-0a69235ce621',
+      'x-codex-beta-features': 'remote_compaction_v2',
+      'x-codex-exclude': 'tools,usage.attribution',
+      'x-codex-exclude-stream-fields': 'delta.sequence_number',
+      'x-codex-turn-metadata': turnMetadata,
+      'x-codex-window-id': '01a27309-415f-75e2-8f72-0a69235ce621:0',
+      'x-openai-internal-codex-responses-lite': 'true',
+      cookie: 'should-not-forward=1'
     },
-    body: JSON.stringify({ model: 'gpt-6-astra', input: 'hi' })
+    body: rawPayload
   })
   expect(ok.status).toBe(200)
   await ok.text()
   expect(receivedHeaders.authorization).toBe('Bearer real-codex-key')
-  expect(receivedHeaders['user-agent']).toBe('codex_cli_rs/0.174.0')
+  expect(receivedHeaders['user-agent']).toBe(
+    'codex_cli_rs/0.177.4 (Mac OS 27.2.1; arm64) unknown (codex_cli_rs; 0.0.0)'
+  )
   expect(receivedHeaders.originator).toBe('codex_cli_rs')
   expect(receivedHeaders['openai-beta']).toBe('responses=experimental')
+  expect(receivedHeaders['session-id']).toBe('01a27309-415f-75e2-8f72-0a69235ce621')
+  expect(receivedHeaders['thread-id']).toBe('01a27309-415f-75e2-8f72-0a69235ce621')
+  expect(receivedHeaders['x-client-request-id']).toBe('01a27309-415f-75e2-8f72-0a69235ce621')
+  expect(receivedHeaders['x-codex-beta-features']).toBe('remote_compaction_v2')
+  expect(receivedHeaders['x-codex-exclude']).toBe('tools,usage.attribution')
+  expect(receivedHeaders['x-codex-exclude-stream-fields']).toBe('delta.sequence_number')
+  expect(receivedHeaders['x-codex-turn-metadata']).toBe(turnMetadata)
+  expect(receivedHeaders['x-codex-window-id']).toBe('01a27309-415f-75e2-8f72-0a69235ce621:0')
+  expect(receivedHeaders['x-openai-internal-codex-responses-lite']).toBe('true')
+  expect(receivedHeaders.cookie).toBeUndefined()
+  expect(receivedBody).toBe(rawPayload)
+})
+
+it('short-circuits repeated Codex 403 official-client refusals within the same turn without hitting upstream again', async () => {
+  let upstreamHits = 0
+  const upstream = await listen(
+    createServer(async (request, response) => {
+      upstreamHits++
+      for await (const _chunk of request) {
+        // drain
+      }
+      response.writeHead(403, { 'content-type': 'application/json' })
+      response.end(
+        '{"error":{"message":"This account only allows Codex official clients","type":"forbidden_error"}}' +
+          'event: response.failed\ndata: {"type":"response.failed","sequence_number":0}\n\n'
+      )
+    })
+  )
+  const bridge = new CcSwitchProtocolBridge()
+  bridges.push(bridge)
+  await bridge.start()
+  const endpoint = bridge.register({
+    authentication: 'api',
+    app: 'codex',
+    providerId: 'ccs-codex-restricted',
+    name: 'restricted-fixture',
+    baseURL: upstream,
+    model: 'gpt-6.3-astra',
+    protocol: 'responses',
+    key: 'restricted-key',
+    bearer: true,
+    identity: 'e'.repeat(64),
+    endpointIdentity: 'f'.repeat(64),
+    reasoningLevels: []
+  })
+  const makeRequest = (turnId: string) =>
+    fetch(`${endpoint.baseURL}/responses`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${endpoint.key}`,
+        'content-type': 'application/json',
+        'x-codex-turn-metadata': JSON.stringify({ thread_id: 'thread-1', turn_id: turnId })
+      },
+      body: JSON.stringify({ model: 'gpt-6.3-astra', input: 'hi' })
+    })
+
+  const first = await makeRequest('turn-1')
+  expect(first.status).toBe(403)
+  const firstBody = await first.text()
+  expect(firstBody).toContain('This account only allows Codex official clients')
+  expect(firstBody).not.toContain('response.failed')
+  expect(upstreamHits).toBe(1)
+
+  const retry = await makeRequest('turn-1')
+  expect(retry.status).toBe(403)
+  await retry.text()
+  expect(upstreamHits).toBe(1)
+
+  const nextTurn = await makeRequest('turn-2')
+  expect(nextTurn.status).toBe(403)
+  await nextTurn.text()
+  expect(upstreamHits).toBe(2)
 })

@@ -211,7 +211,7 @@ async function fetchOpenCodeGoRateLimitsWithSession(
       ids = parseWorkspaceIds(workspacesText)
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error'
-      return makeOpenCodeError(message, classifyThrownUsageRequestError(err))
+      return makeOpenCodeError(message, await classifyThrownUsageRequestError(err))
     }
   }
 
@@ -293,7 +293,7 @@ async function fetchOpenCodeGoRateLimitsWithSession(
         await billingTask.promise
       }
       const message = err instanceof Error ? err.message : 'Unknown error'
-      lastFailure = makeOpenCodeError(message, classifyThrownUsageRequestError(err))
+      lastFailure = makeOpenCodeError(message, await classifyThrownUsageRequestError(err))
     }
   }
 

@@ -1,3 +1,9 @@
+import {
+  claimMobileE2EEOutboundBudgetViaRust,
+  releaseMobileE2EEOutboundBudgetViaRust,
+  type RustMobileE2EEOutboundBudgetState
+} from '../rust-mobile-auth-budget-bridge'
+
 export const MOBILE_E2EE_PROCESS_MAX_BUFFERED_BYTES = 32 * 1024 * 1024
 export const MOBILE_E2EE_PROCESS_MAX_QUEUED_BYTES = 128 * 1024 * 1024
 export const MOBILE_E2EE_PROCESS_MAX_QUEUED_FRAMES = 16_384
@@ -32,8 +38,15 @@ export function createMobileE2EEOutboundMemoryBudget(options?: {
   const maxQueuedFrames = options?.maxQueuedFrames ?? MOBILE_E2EE_PROCESS_MAX_QUEUED_FRAMES
   const maxSocketSources = options?.maxSocketSources ?? MOBILE_E2EE_PROCESS_MAX_SOCKET_SOURCES
   const bufferedSources = new Set<() => number>()
-  let queuedBytes = 0
-  let queuedFrames = 0
+  let state: RustMobileE2EEOutboundBudgetState = {
+    maxBufferedBytes,
+    maxQueuedBytes,
+    maxQueuedFrames,
+    maxSocketSources,
+    queuedBytes: 0,
+    queuedFrames: 0,
+    socketBuffered: {}
+  }
 
   const bufferedBytes = (): number => {
     let total = 0
@@ -52,19 +65,16 @@ export function createMobileE2EEOutboundMemoryBudget(options?: {
 
   return {
     claimQueuedBytes(bytes): (() => void) | null {
-      if (
-        !Number.isFinite(bytes) ||
-        bytes < 0 ||
-        queuedFrames >= maxQueuedFrames ||
-        queuedBytes + bytes > maxQueuedBytes
-      ) {
+      if (!Number.isFinite(bytes) || bytes < 0) {
         return null
       }
-      queuedBytes += bytes
-      queuedFrames += 1
+      const res = claimMobileE2EEOutboundBudgetViaRust(state, bytes)
+      if (!res.granted) {
+        return null
+      }
+      state = res.state
       return createRelease(() => {
-        queuedBytes -= bytes
-        queuedFrames -= 1
+        state = releaseMobileE2EEOutboundBudgetViaRust(state, bytes).state
       })
     },
     registerBufferedAmount(readBufferedAmount): MobileE2EEOutboundSocketMemory | null {
@@ -87,8 +97,8 @@ export function createMobileE2EEOutboundMemoryBudget(options?: {
     },
     evidence: () => ({
       bufferedBytes: bufferedBytes(),
-      queuedBytes,
-      queuedFrames,
+      queuedBytes: state.queuedBytes,
+      queuedFrames: state.queuedFrames,
       sockets: bufferedSources.size
     })
   }

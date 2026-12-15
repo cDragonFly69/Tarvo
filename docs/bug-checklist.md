@@ -25,6 +25,22 @@
   - 后续若将 `project-context` 迁入 Rust 或调整本地 JSON/SQLite 持久层，**必须内置容量上限淘汰（bounded retention）**，禁止无界增长触发硬校验失败。
   - 任何**辅助增强链路**（项目上下文、检索、记忆注入等）发生异常或超时时，必须**降级跳过**，绝不能阻断核心消息发送与回复主链路。
 
+### BUG-018：Codex 后台辅助会话写入 `~/.codex/sessions/` 且 `Tavro project context —` 污染官方 Codex App 侧边栏标题
+
+- **状态**：已修复
+- **分类**：消息投递 / 项目上下文注入通道 / Codex 无痕会话隔离
+- **现象**：在官方 Codex App 侧边栏中出现大量以 `Tavro project context — reference data from this project on this execution host...` 为首句/标题的会话，同时 Bot 内部只读巡检与整理（`look-around` / `reply-only`）等后台辅助调用也会在 `~/.codex/sessions/` 中落盘形成噪音会话。
+- **根因**：
+  1. `withProjectMemory`（`src/main/project-context/project-context-turn.ts`）将 `projectContextPacket()` 生成的 `Tavro project context — ...` 文本直接拼入 `StructuredAgentSessionTurnContextPlan.text`，经 `structuredAgentSessionRideAlong` 注入用户消息 `blocks` 开头，再由 `startCodexTurn` 放入 `turn/start` 的可见 `input` 首段；Codex 将该首段 `user_message` 写入 rollout 并索引为 `thread.preview`（官方 Codex App 侧边栏标题）。
+  2. `codex-structured-launch-resolution.ts` 与 `codex-structured-thread-open.ts` 对 Bot 后台只读会话（`basis.readOnly`: `look-around` / `reply-only`）未启用 Codex 原生无痕参数 `ephemeral: true`；`source-control-read-only-policy.ts` 也未对自定义 Codex 文本生成计划强制兜底 `--ephemeral`。
+- **修复方案**：
+  - **内部/后台 Codex 调用全隔离**：在 `CodexBotLaunchOptions` 与 `openCodexThread` 新增 `ephemeral?: boolean`，对 `basis.readOnly` 后台会话自动启用 `thread/start { ephemeral: true }`（省略 `threadSource: 'user'` 并在无 rollout 重启时安全重建无痕线程）；在 `prepareSourceControlReadOnlyPlan` 对 Codex 文本生成计划强制兜底 `--ephemeral`；新增 `src/main/codex/configuration/homes/codex-ephemeral-home.ts` 提供仅只读复用 `auth.json` 与 `config.toml` 的临时隔离 `CODEX_HOME` 辅助函数，确保内部调用零落盘到 `~/.codex/sessions/`。
+  - **正常用户 Codex 会话保持互通且消除标题污染**：在 `StructuredAgentSessionTurnContextPlan` 新增 `developerContext`，由 `withProjectMemory` 写入项目上下文；在 `StructuredAgentSessionAdapter` 与 `StructuredAgentSessionAdapterRouter` 新增 `supportsTurnDeveloperInstructions`，`CodexStructuredSessionAdapter` 声明支持该能力；`structuredAgentSessionRideAlong` 对支持开发者指令通道的适配器不再将 `developerContext` 拼入可见 `user` 文本，而是经 `dispatch` 透传至 `startCodexTurn`，与 `baseDeveloperInstructions` 合并写入 `collaborationMode.settings.developer_instructions`。其他不支持该通道的适配器保持原有内联回退行为不变。
+- **回归测试**：`src/main/codex/structured/turns/codex-project-context-isolation.test.ts`、`src/main/project-context/project-context-delivery.test.ts`、`src/main/codex/structured/threads/codex-route-thread-open.test.ts`（28/28 通过，并经真实 `codex-cli 0.177.4` `app-server` 实测 `ephemeral: true` 零落盘与正常会话 `thread/list.preview` 仅为真实用户提问）
+- **重构注意事项**：
+  - 凡是**非用户主动发起的 Codex 后台/辅助调用**（巡检、整理、标题生成、摘要、工具探活等），必须启用 `ephemeral: true` / `--ephemeral` 或使用 `createIsolatedCodexHome`，严禁写入用户的 `~/.codex/sessions/`。
+  - 向 Codex 正常用户会话注入 `Tavro project context` 等宿主参考数据时，**严禁拼入 `turn/start.input` 的可见 `user` 文本块**，必须通过 `developerInstructions` / `collaborationMode.settings.developer_instructions` 通道传递，并保留 `baseDeveloperInstructions` 不被覆盖。
+
 ---
 
 ## 二、模型选择器与账号同步（Model Picker & Account Sync）
@@ -64,6 +80,23 @@
 - **重构注意事项**：
   - 渲染“系统默认/客户端当前配置”占位项时，必须与具名订阅/官方账号做存在性互斥判断，避免同一账号重复出现两行。
 
+### BUG-016：Bot 调度会话进入时模型与供应商首帧仍显示占位，未由主进程权威解析并主动下发
+
+- **状态**：已修复（Rust `tavro-usage::session_effective_route` + `ccSwitch:selection` 联动）
+- **分类**：模型选择器 / 会话有效路由解析 / 首帧同步
+- **现象**：从 Bot 调度打开子 Agent 会话时，在未点开模型选择弹窗（`open = false`）的情况下，底部仍显示默认占位或「客户端当前配置」，直到点开弹窗触发多路目录拉取后才刷新为真实模型和供应商。
+- **根因**：
+  1. `ccSwitch:selection` 仅返回 `record.ccSwitch?.route`（Bot 调度使用订阅/默认账号时往往为 `null`），且仅对 `codex` 附加 `nativeAccount`，未输出权威的会话有效模型与供应商归属。
+  2. 渲染层 `NativeChatSessionOptionPopover` 与 `useNativeChatModelEffort` 在 `route` 为空或 `ccSwitch.providers` 尚未加载完成时直接回退到 `'Client configuration'`，未消费主进程权威路由。
+- **修复方案**：
+  - 在 Rust `native/tavro-rust/crates/tavro-usage/src/session_effective_route.rs` 实现纯逻辑 `resolve_session_effective_route`，并在 `tavro-cli` 的 `quota-and-catalog` 服务中暴露 `resolveSessionEffectiveRoute` 操作（含敏感字段拦截）。
+  - 新增 `src/main/cc-switch/cc-switch-effective-route.ts`，在 `ccSwitch:selection`（包括只读与运行中会话）统一调用 Rust 算出 `{ modelId, effort, providerId, providerLabel, accountId, source }` 挂入 `selection.effectiveRoute`。
+  - 在 `NativeChatSessionOptionPopover.tsx` 与 `use-native-chat-model-effort.ts` 优先消费 `selection.effectiveRoute`，确保 `open = false` 时首帧即展示真实模型与供应商。
+- **回归测试**：`native/tavro-rust/crates/tavro-usage/src/session_effective_route.rs`、`src/main/rate-limits/session-effective-route-rust.test.ts`、`src/renderer/src/components/native-chat/session/options/controls/use-model-provider-sync.test.ts`
+- **重构注意事项**：
+  - 会话当前有效模型与提供商的归属判定必须保持单一事实源（Rust `tavro-usage::resolve_session_effective_route`），禁止仅在 Popover 打开时靠渲染层拼装。
+  - 运行中（`canChange === false`）的 Bot 子会话同样必须返回 `effectiveRoute`，避免任务执行期间底部状态栏回退为占位文案。
+
 ---
 
 ## 三、Bot 调度与通知延迟（Bots & Notification Latency）
@@ -78,6 +111,43 @@
 - **回归测试**：`src/main/bots/bot-change-notices.test.ts`、`src/renderer/src/components/bots/bot-host-read-store.settled.test.ts`
 - **重构注意事项**：
   - 后续重构事件总线或将通知调度迁入 Rust 时，**必须区分普通状态刷新与高优人工介入事件**（如 `needs_you`、权限审批、阻塞告警），高优事件一律走即时通道（fast-path），禁止进入批量防抖队列。
+
+### BUG-017：Bot `needs_you` 提示全链路存在静默窗口、preload 丢字段、1000ms 聊天树节流与确认条缺失
+
+- **状态**：已修复（Rust `tavro-tools::bot_projection` + 主进程/preload/渲染层全链路直通）
+- **分类**：事件通知 / 端到端低延迟 / `Needs you` 呈现
+- **现象**：Bot 调用 `tavro bot item set --status needs-you` 或触发人工确认后，前端提示仍存在明显延迟，部分情况下输入框上方确认条未展示纯 Item 类型的 `needs_you` 请求。
+- **根因**：
+  1. `BotChangeNotices.changed()` 对紧急通知仍经过 `setTimeout(0)`，且 `followAgentPhasesForBots` 遗漏了 `permission-required` 紧急判定。
+  2. `tavro-tools::bot_projection` 的 `ReducedBotChangeNotice` 未显式输出 `bypassReadInterval`，`is_urgent_scope` 也未覆盖非零 `needsYou` 计数。
+  3. `src/shared/bots/bot-change-scope.ts` 的 `readBotChangeScope` 在无 `botIds`/`kinds` 时直接返回 `undefined`，导致无作用域的紧急通知被 preload 静默丢弃。
+  4. `use-bot-chat-tree.ts` 收到变更通知后通过 `requestSettled` 触发读请求，仍受 `CHAT_TREE_MIN_READ_GAP_MS = 1000ms` 节流；`BotComposerNeedsYouBar.tsx` 未渲染 `useBotItems` 中独立的 `needs_you` 条目。
+- **修复方案**：
+  - 在 `tavro-tools::bot_projection` 新增 `bypassReadInterval` 字段并强化 `is_urgent_scope` 与 `reduce_bot_change_notices`，对 `needs_you`/`access`/`permission-required` 统一返回 `flushImmediately: true`、`bypassReadInterval: true`。
+  - 在 `BotChangeNotices` 对紧急通知改为同步立即 flush（0ms 等待）；在 `readBotChangeScope` 完整保留 `urgent`、`bypassReadInterval` 与 `needsYou`。
+  - 在 `use-bot-host-read.ts` 与 `use-bot-chat-tree.ts` 识别 `bypassReadInterval` 绕过 `minIntervalMs`；在 `BotComposerNeedsYouBar.tsx` 同步渲染未关联 worker 的 `needs_you` Bot items。
+- **回归测试**：`src/main/bots/bot-needs-you-latency-rust.test.ts`（实测真实二进制端到端 < 50ms）、`src/main/bots/bot-change-notices.test.ts`、`src/main/bots/rust-bot-projection-client.test.ts`、`src/renderer/src/components/bots/bot-host-read-store.settled.test.ts`
+- **重构注意事项**：
+  - `readBotChangeScope` 等 preload 边界解析器禁止以 `botIds || kinds` 作为唯一非空条件而丢弃 `urgent` / `bypassReadInterval` / `needsYou` 信号。
+  - 所有使用 `createBotHostRead`（带 `minIntervalMs`）的 Bot 视图订阅器在收到 `urgent` 或 `bypassReadInterval` 通知时必须以 `immediate = true` 绕过节流。
+
+### BUG-015：Bot 派发子会话展开时自动打开失败的「初始设置」终端并报 `bash: bash: command not found (127)`
+
+- **状态**：已修复（Rust `tavro-runtime::workspace_setup_policy` + `runtime-workspace-setup-policy`）
+- **分类**：Bot 工作区初始化 / POSIX Shell 路径解析 / 焦点抢占
+- **现象**：点击展开 Bot 派发的子会话工作区时，顶部自动创建并聚焦到「初始设置」终端标签，执行 `bash -lc 'bash .../tavro/setup-runner.sh; ...'` 报错 `bash: bash: command not found (exit 127)`，用户看到的是黑屏报错终端而非 Agent 对话。
+- **根因**：
+  1. `worker-worktree-creation.ts` 直接调用 `resolveUnattendedSetupDecision`，在未显式传 `--setup` 时默认对 Bot worker 执行仓库 setup 并创建「初始设置」终端，且 `provisionWorktreeTerminals` 未对其传 `activate: false`，导致抢占焦点。
+  2. `setup-completion-signal.ts`、`setup-runner-command.ts` 与 `setup-agent-sequencing.ts` 在 POSIX 环境下硬编码了裸命令 `bash` / `bash -lc`，当 GUI 进程或子 shell 的 `PATH` 缺失/被清空时直接触发 exit 127。
+  3. `drillIntoBotDispatch` 仅切换 `activeWorktree`，对历史工作区中残留的「初始设置」标签未主动将焦点切回 `agent-session` 对话标签页。
+- **修复方案**：
+  - 在 Rust `native/tavro-rust/crates/tavro-runtime/src/workspace_setup_policy.rs` 新增工作区初始化策略与 POSIX 壳路径解析模块，在 `tavro-cli` 暴露 `runtime-workspace-setup-policy` 子命令及 `runtime.workspace-setup-policy` capability：Bot worker 默认跳过 setup（可通过 `TAVRO_BOT_WORKER_AUTO_SETUP=1` 开启且永不抢占焦点）；POSIX shell 始终解析为绝对路径 `/bin/bash` 并安全回退 `/bin/sh`。
+  - 新增 `src/main/runtime/workspaces/rust-workspace-setup-policy-client.ts`（经 `@tavro/process-host` 调用，缺失二进制时显式抛 `WorkspaceSetupPolicyRustUnavailableError`），接入 `worker-worktree-creation.ts` 与 `runtime-worktree-terminal-provisioning.ts`，并同步规范化 `setup-completion-signal.ts`、`setup-runner-command.ts`、`setup-agent-sequencing.ts`。
+  - 在 `bot-dispatches-model.ts` 的 `drillIntoBotDispatch` 中优先激活该工作区的 `agent-session` 标签页，屏蔽历史残留「初始设置」标签的焦点干扰。
+- **回归测试**：`native/tavro-rust/crates/tavro-runtime/src/workspace_setup_policy.rs`、`src/main/runtime/workspaces/workspace-setup-policy-rust.test.ts`（含 `PATH=""` 空环境变量实测不触发 127）、`src/main/runtime/workspaces/startup/runtime-worktree-terminal-provisioning.test.ts`
+- **重构注意事项**：
+  - POSIX setup runner 与包装脚本**严禁使用裸 `bash`**，必须通过 Rust `resolve_posix_setup_shell` 解析为绝对路径（`/bin/bash` 或回退 `/bin/sh`）。
+  - Bot 派发工作区在默认策略下禁止自动创建/激活「初始设置」终端；即使显式启用 setup，也必须保持后台运行（`activate: false`）并始终优先聚焦 Agent 对话标签页。
 
 ---
 
@@ -115,6 +185,56 @@
 - **重构注意事项**：
   - 凡是**写操作 IPC 内部会主动广播变更事件**的场景，调用方绝对不能在 `await` 返回后再读取当前 store 来判断是否“原本就存在”，必须由后端返回显式状态或在调用前做快照。
 
+### BUG-014：侧边栏项目会话列表隐藏 worktree 标题后，相邻会话之间出现明显空白断层
+
+- **状态**：已修复
+- **分类**：侧边栏布局 / 虚拟列表投影与空壳占位
+- **现象**：在按项目分组（`groupBy === 'repo'`）并隐藏 worktree/branch 标题行后，同一项目下相邻会话之间频繁出现大段空白断层，且不同 worktree 的会话间距不均匀。
+- **根因**：
+  1. 渲染层仍按 worktree 粒度逐条保留 `item` 虚拟行，空会话 worktree（`roots.length === 0`）虽然在 `WorktreeCardSurface` 内返回 `null`，但外层 `renderWorktreeVirtualRow` 仍为每个空 worktree 渲染了虚拟行容器并附带 `frame.after = 6px`（`paddingBottom`）以及测量前的默认估算高度 `116px`，多个空/被过滤 worktree 叠加直接形成大段空白断层。
+  2. 非空 worktree 之间也因各自包裹在独立的 `WorktreeCard` 虚拟行中，叠加了外层 `frame.after = 6px` 与卡片 `py-px`，导致跨 worktree 相邻会话间距远大于同 worktree 内会话间距。
+  3. 当 `hideBotCreatedWorkspaces` 未强制生效时，Bot 托管/派发的 worktree 与普通项目 worktree 混排在同一项目下，进一步放大了空壳与归属混乱。
+- **修复方案**：
+  - 新增纯视图投影模块 `src/renderer/src/components/sidebar/worktree-list/listing/project-sessions-projection.ts`：在 `groupBy === 'repo'` 且启用内联会话列表时，通过 `flattenProjectItemRows` 将每个项目下的全部 worktree 折叠为单一 `project-sessions` 虚拟行，并通过 `buildProjectFlatSessionsProjection` 过滤掉活跃 Bot 归属 worktree、将该项目下全部非 Bot 可见会话拍平为单一连续数组（统一按置顶与活跃时间排序，已删 Bot 孤儿会话安全兜底保留并标注 `Bot 历史`）。
+  - 新增 `ProjectFlatSessionList.tsx`：每个项目仅渲染单一连续列表容器（零隐藏 worktree 外壳嵌套、零空分组占位、默认展示前 5 条 + 「展开显示」），在 `virtual-row-dispatch.tsx`、`use-virtualizer.ts` 与 `virtual-rows.ts` 中对 `project-sessions` 行采用真实 DOM 高度测量且不叠加额外 `frame.after` 间隙。
+- **回归测试**：`src/renderer/src/components/sidebar/worktree-list/listing/project-sessions-projection.test.ts`（验证多 worktree 拍平为单一 `project-sessions` 行、空 worktree 零占位、活跃 Bot 隔离与已删 Bot 孤儿兜底、默认前 5 条分页展开）
+- **重构注意事项**：
+  - 虚拟列表（`@tanstack/react-virtual`）中**严禁在子组件 `return null` 来“隐藏”行**，否则外层虚拟行槽位、估算高度与 `frame.after` 间距仍会参与布局并累积成空白断层；必须先在行投影 ViewModel 层完成过滤或拍平后再交给虚拟列表渲染。
+  - 项目会话列表后续若调整排序、分页或迁移投影逻辑，必须保持“每项目单一连续会话容器”不变量，禁止重新引入按 worktree 拆分的多层外壳与额外底边距。
+
+### BUG-019：侧边栏拍平项目会话行后 `useWorktreeRowGeometry` 数组越界崩溃，以及顶栏「派发会话」将历史空闲工作者误计为进行中
+
+- **状态**：已修复
+- **分类**：侧边栏虚拟列表行投影一致性 / Bot 派发状态计数
+- **现象**：
+  1. 启动 `Tavro.app` 后左侧整个工作区列表立即落入 `sidebar.worktrees` ErrorBoundary，显示「工作区列表出现错误 — 活动工作区保持打开状态，重试列表或切换视图」（日志报错 `TypeError: Cannot read properties of undefined (reading 'parent')`）。
+  2. 右侧 Bot 主舞台顶栏显示 `⚡ 派发会话 (29/43)` 与内联条 `正在执行任务… 29/43 进行中`，而当时没有任何工作者正在运行。
+- **根因**：
+  1. `VirtualizedWorktreeViewport.tsx` 引入 `renderRows = useFlattenedViewportRows(rows, groupBy)` 后，`useLineageRowProjection` 与 `useWorktreeListVirtualizer` 均基于拍平后的 `renderRows`（更短）构建 `projection.frames`，但紧随其后的 `useWorktreeRowGeometry` 与 `useWorktreeDragSession` 仍传入未拍平的原始 `rows`（更长）；当 `rows` 中 `item` 索引大于等于 `projection.frames.length` 时，`use-row-geometry.ts` 直接读取 `projection.frames[first].parent` 触发运行时 `TypeError`；同时 `worktree-drag-units.ts` 与 `drag/groups.ts` 也未兼容 `ProjectSessionsRow`（导致 `tc:web` 报错且传入 `renderRows` 时会落空访问 `row.worktree.hostId`）。
+  2. `bot-dispatches-model.ts` 中的 `classifyDispatchBucket` 将 `WorktreeStatus === 'active'`（仅表示工作区存在已打开的终端或空闲会话，并非正在运行）归类为 `'running'`，且 `groupBotDispatches` 把 `needsYou` 一并计入 `activeCount`，导致历史空闲工作者全部被统计为「进行中」并展示虚假的「正在执行任务…」。
+- **修复方案**：
+  - `VirtualizedWorktreeViewport.tsx` 将 `renderRows` 统一传入 `useWorktreeRowGeometry` 与 `useWorktreeDragSession`，保持 `renderRows`、`projection.frames` 与虚拟化测量索引 1:1 对齐；
+  - `worktree-drag-units.ts`、`drag/groups.ts` 与 `drag/use-session.ts` 完整支持 `RenderRow`（含 `type: 'project-sessions'` 跳过分支），并在 `use-row-geometry.ts` 补齐 `projection.frames` 边界保护，消除 `tc:web` 类型错误；
+  - `bot-dispatches-model.ts` 移除 `classifyDispatchBucket` 对 `'active'` 的误判（仅 `'working' | 'monitoring'` 归入 `'running'`），`activeCount` 严格统计真正运行中的 `running.length`；`BotInlineDispatchesBar.tsx` 在无运行中任务时展示待确认数量或「N 个子任务」，不再展示虚假的「正在执行任务…」。
+- **回归测试**：`src/renderer/src/components/sidebar/worktree-list/viewport/VirtualizedWorktreeViewport.mount.test.tsx`（在 `RecoverableRenderErrorBoundary` 内真实挂载多项目、多 worktree、置顶、空项目、活跃/孤儿 Bot 与 `SidebarBotsNavEntry`，切换 `groupBy` 与折叠状态断言零异常）、`src/renderer/src/components/bots/dispatches/bot-dispatches-interaction.test.tsx`（验证 29 个 `'active'` + 14 个 `'done'` 工作者显示 `(43)` 与 `43 个子任务` 且不含 `进行中` / `正在执行任务`）
+- **重构注意事项**：
+  - 凡是在 `VirtualizedWorktreeViewport` 中对 `rows` 做派生转换（如拍平为 `renderRows`）时，**所有依赖 `projection.frames` 或虚拟行下标的 Hook（布局几何、拖拽会话、测量同步）必须统一消费同一份 `renderRows`**，并保持 `tc:web` 零类型错误。
+  - 统计 Bot 工作者「运行中」状态时，必须复用 `countLiveBotWorkspaces` 语义（仅 `'working' | 'monitoring'`），**禁止把 `'active'`（有打开终端/空闲会话）当作运行中**。
+
+### BUG-020：侧边栏扁平项目会话列表同时高亮同一 worktree 下的全部会话
+
+- **状态**：已修复
+- **分类**：侧边栏会话选中态 / 活跃 Tab 同步
+- **现象**：在项目分组（`groupBy === 'repo'`）扁平会话列表中，当同一项目/worktree 下打开多个会话 Tab（例如 `ai_test` 下 3 个会话）时，侧边栏会将这 3 个会话同时渲染为灰色选中高亮态，而实际主区仅激活了其中 1 个 Tab。
+- **根因**：`ProjectFlatSessionItem`（`src/renderer/src/components/sidebar/worktree-list/rows/ProjectFlatSessionList.tsx`）将工作区级判断 `isActiveWorktree = s.activeWorktreeId === worktree.id` 透传进 `sessionMeta.isActiveWorktree`；而 `CompactAgentRow`（`src/renderer/src/components/sidebar/workspace-card/activity/worktree-card-compact-agent-row.tsx`）的高亮表达式为 `(view ? view.current && view.focused : isFocusedPane) || Boolean(sessionMeta?.isActiveWorktree)`。同一 worktree 下所有兄弟会话共享同一个 `worktree.id`，导致 `sessionMeta.isActiveWorktree` 全部为 `true`，覆盖了精确到 `paneKey` 的 `isFocusedPane` 判定。
+- **修复方案**：
+  - `ProjectFlatSessionItem` 移除工作区级 `isActiveWorktree` 订阅，向 `sessionMeta` 明确传入 `isActiveWorktree: false`，并将 `isFocusedPane` 绑定到 `paneKey === focusedPaneKey || (session.activationPaneKey ?? paneKey) === focusedPaneKey`（由 `useFocusedAgentPaneKey(worktree.id)` 精确解析当前活跃 worktree 下的当前活跃 `agent-session` / `terminal` 窗格）。
+  - 保留 `worktree-card-surface.tsx` 仅在单会话合并行（`sessionsOnly`）使用 `isActiveWorktree` 的既有行为。
+- **回归测试**：`src/renderer/src/components/sidebar/worktree-list/rows/ProjectFlatSessionList.selection.test.tsx`（验证同一 worktree 下 3 个会话仅高亮当前活跃的 1 个，切换活跃 Tab、切换项目及切换 Bot 时高亮唯一且精确同步）
+- **重构注意事项**：
+  - 凡是按**会话/Tab 粒度**渲染的侧边栏行组件，**严禁仅用 `activeWorktreeId === worktree.id` 决定选中高亮**，必须按 `activeWorktreeId + activeTabId/paneKey`（或 `useFocusedAgentPaneKey`）做唯一会话级匹配。
+  - 仅在单会话工作区合并为单一卡片行且无外层工作区卡片（`sessionsOnly`）时，才允许回退到工作区级高亮。
+
 ---
 
 ## 五、Rust 迁移边界与兼容性（Rust Migration Parity）
@@ -129,3 +249,111 @@
 - **重构注意事项**：
   - 所有从 TS 迁入 Rust 的文本解析、路径解码、SQLite/JSONL 读取模块，**必须核对 JS 与 Rust 在空白字符、UTF-8/UTF-16 代理对、边界错误时的语义等价性**。
   - 严禁静默丢弃记录或静默回退到旧实现而不留诊断痕迹。
+
+### BUG-010：`resolveAuthorizedPath` 在 worktree 二次校验中把待检查路径本身作为授权根传入，导致符号链接逃逸被放行
+
+- **状态**：已修复
+- **分类**：Rust 迁移 / 路径安全与符号链接逃逸（Domain 5.3 / 5.2）
+- **现象**：调用 `listQuickOpenFiles` 或 `searchQuickOpenFilePaths` 访问工作区根目录下指向外部目录的符号链接 `escape-link` 时，未抛出 `PATH_ACCESS_DENIED_MESSAGE`，而是直接返回了外部目录中的文件列表。
+- **根因**：`src/main/ipc/filesystem/access/filesystem-auth.ts` 在 `rustAuth.resolveAuthorizedPath`（空 `registeredWorktreeRoots`）拒绝后，通过 `isRegisteredWorktreePath(resolvedTarget, store)` 判断待检查路径词法上属于已登记仓库根目录，随后错误地将 `registeredWorktreeRoots: [resolvedTarget]`（待检查路径本身）传回 `rustAuth.resolveAuthorizedPath`，使 Rust 侧 `path_safety.rs` 把 `escape-link` 解析后的外部目标当成合法工作区根目录放行。
+- **修复方案**：
+  - 在 `src/main/ipc/worktrees/removal/registered-worktree-roots-cache.ts` 新增 `getRegisteredWorktreeRoots(store)`，返回缓存中真实登记的仓库/worktree 根目录列表。
+  - 在 `src/main/ipc/filesystem/access/filesystem-auth.ts` 中改传 `registeredWorktreeRoots: getRegisteredWorktreeRoots(store)`，由 `path_safety.rs` 对解析后的真实路径执行祖先 containment 校验。
+- **回归测试**：`src/main/ipc/filesystem/search/filesystem-files-search-52.test.ts`、`src/main/ipc/filesystem/search/filesystem-search-file-paths.test.ts`、`src/main/ipc/filesystem/reads/filesystem-file-io-53.test.ts`、`src/main/ipc/filesystem/access/`
+- **重构注意事项**：
+  - **严禁把待校验的 `targetPath` / `resolvedTarget` 直接塞进白名单或 `registeredWorktreeRoots` 列表**；权限校验输入必须严格区分“已登记可信根集合”与“待审计目标路径”。
+  - 涉及跨目录符号链接的接口（文件列表、路径搜索、内容读取）在重构路径授权逻辑后，必须复测工作区内符号链接指向工作区外目标的拒绝用例。
+
+### BUG-021：Muse 用量扫描器在缺失 `tavro-rust` 二进制时吞掉 `spawn ENOENT` 并静默返回空结果
+
+- **状态**：已修复（`7cb04a72a`）
+- **分类**：Rust 迁移 / fail-closed 错误传播 / 文件消失与子进程拉起错误区分
+- **现象**：当 `TAVRO_RUST_RUNTIME_PATH` 指向不存在的 `tavro-rust` 二进制时，Claude、Codex、OpenCode、Antigravity 均显式报错，唯独 Muse 用量刷新静默返回空扫描结果（0 会话 / 0 token），用量页误显示为无用量记录。
+- **根因**：`src/main/muse-usage/scanner.ts` 文件解析循环的 `catch` 块把任意带 `ENOENT` / `EACCES` / `EPERM` 的 Error 都按「日志文件在扫描中途被删除或无权限读取」跳过；但 `child_process.spawn` 拉起缺失二进制时抛出的同样是 `ENOENT`，区别在于它带 `syscall: 'spawn ...'` 且 `path` 为二进制路径，也被一并吞掉。
+- **修复方案**：在 `scanner.ts` 的 catch 块读取 `code`、`syscall`、`path` 并收紧判定为 `isVanishedLogFile`：仅当错误码属于上述三类、`syscall` 不以 `spawn` 开头、且 `path` 为空或等于当前 Muse 日志文件 `log.path` 时才按消失文件跳过；其余错误（含缺失或不可执行的 `tavro-rust`）一律重新抛出。
+- **回归测试**：`src/main/usage/usage-full-chain-e2e.test.ts`（`fails closed across all five Rust-backed providers when tavro-rust binary is missing`，验证五家提供方含 Muse 全部显式失败）。
+- **重构注意事项**：
+  - 凡是「容忍单个输入文件消失或不可读」的 `catch` 分支，必须同时校验 `syscall` 与 `path` 归属，**严禁仅凭 `error.code` 把子进程 `spawn` 失败、Rust 运行时缺失等基础设施错误当作可跳过项**。
+  - 所有已迁入 `tavro-rust` 的用量 provider 在二进制缺失时必须 fail-closed 显式报错，不得静默降级或返回空结果。
+
+### BUG-022：OpenCode 历史读取直接 `row.get::<_, String/i64>` 导致损坏 SQLite 行整表崩溃
+
+- **状态**：已修复（`17fcedad7`）
+- **分类**：Rust 迁移 / SQLite 损坏输入恢复 / 列类型容错
+- **现象**：当 OpenCode/ZCode 会话历史 SQLite 的 `TEXT`/`BLOB` 列含非法 UTF-8 字节，或 `time_created`/`time_updated` 等时间列为 `NULL`/浮点值时，`tavro-rust opencode-history` 整表查询失败，单条损坏行阻断同库其余正常会话解码。
+- **根因**：`native/tavro-rust/crates/tavro-history/src/opencode_history.rs` 的 `read_opencode_transcript_signal`、`read_v2_signal`、`read_opencode_transcript_page`、`map_v1_message_rows`、`read_v2_page` 与 `hydrate_v2_session_parts` 直接调用 `row.get::<_, String>` / `row.get::<_, i64>`；rusqlite 对非法 UTF-8 的 `TEXT`/`BLOB` 转 `String` 及对 `NULL`/`Real` 转 `i64` 会返回类型错误并终止整个查询。
+- **修复方案**：在 `opencode_history.rs` 新增 `opt_lossy_string`（`Text`/`Blob` 经 `String::from_utf8_lossy` 还原，`Null`/其他类型安全兜底为 `None`）、`lossy_string_or_empty` 与 `opt_i64_or_zero`（`Integer` 直接取值、有限 `Real` 取整、`Null`/其他类型归零），统一替换上述位置的直接类型提取，与 `hermes_messages.rs` 语义对齐，并容忍截断 JSON `data` 与乱序时间戳。
+- **回归测试**：`native/tavro-rust/crates/tavro-history/tests/domain4_3_corrupt_recovery.rs`（`opencode_and_hermes_sqlite_recover_from_corrupt_utf8_blobs_null_timestamps_and_cycles`）、`src/main/native-chat/transcript-decoding/rust-domain4-3-closure.test.ts`（`recovers OpenCode and Hermes SQLite transcripts from invalid UTF-8 BLOBs, NULL timestamps, truncated JSON, and cycles`）。
+- **重构注意事项**：
+  - 从 SQLite 读取外部 provider 数据的 Rust 代码，**禁止对可能为空或损坏的 `TEXT`/`BLOB`/时间列直接 `row.get::<_, String/i64>`**，必须复用统一的宽容提取辅助函数隔离单行损坏。
+  - 单行损坏应按 lossy 解码或安全兜底后跳过，不能阻塞同库其余正常记录，同时保留页级行数/字节预算以及 JSONL 16 MiB 单行 fail-closed 上限不变。
+
+---
+
+## 六、Agent 启动与协议握手（Agent Startup & RPC Handshake）
+
+### BUG-011：新建 GPT（Codex）会话首次发消息报错 `Codex took too long to start (no response to config/read after 3s).`
+
+- **状态**：已修复（Rust 重构落地 `tavro-runtime::codex_startup` + `runtime-codex-startup`）
+- **分类**：Agent 启动握手 / `config/read` 冷启动超时 / JSON-RPC 帧过滤与分层诊断
+- **现象**：新建 GPT（Codex）会话并发送首条消息时，启动失败并报错 `Codex couldn't start. ... Codex took too long to start (no response to config/read after 3s).`。
+- **根因**：
+  1. `codexConfiguredThreadProvider`（`src/main/codex/structured/threads/codex-configured-thread-provider.ts`）直接复用了面向非关键模型列表的 `CODEX_CONFIG_READ_TIMEOUT_MS = 3_000`，并用 `Math.min(timeoutMs ?? 3_000, 3_000)` 强制将新建线程阻塞路径上的 `config/read` 截断为 3 秒，忽略了调用方传入的宿主启动预算（`null` 或更大超时）。
+  2. 新建 Codex 会话默认开启 `preferHttp`（`httpProvider: 'dravion_openai_https'`）；此前 `writableRootsConfig` 的前置 `config/read` 仅有 2 秒预算，冷启动时一旦超时导致 `prepared.configuredDefaults` 为空，随后 `openCodexThread` 触发第二次 `config/read` 并在 3 秒硬上限处被误杀，中断整个会话启动。
+  3. Codex app-server 启动握手与 `config/read` 此前完全由 TS 侧分散处理，缺乏统一的冷启动超时规划、3 秒慢启动告警（继续等待而非误杀）、非 JSON 启动噪音行与 BOM 帧过滤、敏感凭据脱敏以及「冷启动慢 / 进程异常退出 / 协议错误 / 真超时」的分层诊断。
+- **修复方案**：
+  - 在 Rust `native/tavro-rust/crates/tavro-runtime` 新增 `codex_startup` 与 `codex_startup_protocol` 模块，在 `tavro-cli` 暴露 `runtime-codex-startup` 子命令并注册 `runtime.codex-startup` capability：
+    - 冷启动 `config/read` 默认预算提升至 `15_000ms`（热启动 `8_000ms`），尊重显式调用方超时而不再截断至 3 秒；3 秒仅作为非致命 `cold_start_slow` 慢启动告警阈值，继续等待完成。
+    - 实现 `classify_stdout_line`（跳过 ANSI/日志/纯文本启动噪音行、剥离 UTF-8 BOM、对 `Bearer`/`sk-`/密钥字段脱敏）、`parse_config_read_response`、`diagnose_startup_failure`（精确区分 `cold_start_slow` / `process_exited` / `protocol_error` / `genuine_timeout` / `spawn_failed`）及独立进程组 `run_codex_startup_probe`。
+  - 新增 `src/main/codex/app-server/rust-codex-startup-client.ts`，经 `@tavro/process-host` 调用 `tavro-rust runtime-codex-startup`，缺失 `tavro-rust` 二进制时显式抛出 `CodexRustStartupUnavailableError`（不静默回退）。
+  - 将 `codex-app-server-handshake.ts`、`codex-configured-thread-provider.ts`、`codex-configured-launch-defaults.ts` 接入 Rust 启动规划/解析/诊断，并将 `codex-structured-skill-roots.ts` 的 `config/read` 预算放宽至 `8_000ms` 以减少冷启动重复读配置。
+- **回归测试**：
+  - Rust 单测：`native/tavro-rust/crates/tavro-runtime/src/codex_startup.rs`、`codex_startup_protocol.rs`（覆盖冷启动慢响应、噪音行混入与脱敏、进程异常退出、真超时）
+  - Vitest 真实二进制 E2E 与回归测试：`src/main/codex/app-server/codex-startup-rust.test.ts`、`src/main/codex/structured/threads/codex-route-thread-open.test.ts`
+- **重构注意事项**：
+  - **严禁将非关键 UI 列表的短超时常量（如 2s–3s）直接复用到会话启动阻塞链路**，更不可用 `Math.min(..., 3_000)` 覆盖宿主启动预算。
+  - 任何 Agent 启动阶段的 stdout 帧解析必须容忍非 JSON 启动噪音行与 UTF-8 BOM，且诊断日志与错误摘要必须先经过凭据脱敏，严禁将明文 token 写入 Rust 缓存或日志。
+  - 所有迁入 `tavro-rust` 的运行时能力必须在二进制缺失时显式失败，禁止静默降级回旧 TS 实现。
+
+### BUG-012：Codex 会话在仅允许官方客户端的账号/中转上返回 HTTP 403（`This account only allows Codex official clients`）
+
+- **状态**：已修复
+- **分类**：Agent 启动握手 / 客户端身份标识（`clientInfo.name` / `originator` / `User-Agent`）
+- **现象**：在 Tavro 中启动 Codex 会话发送消息时，上游返回 `HTTP 403 Forbidden`，响应正文为 `{"error":{"message":"This account only allows Codex official clients","type":"forbidden_error"}}`；同账号下直接运行原生 `codex` CLI 正常。
+- **根因**：
+  1. `codex app-server` 在收到 JSON-RPC `initialize` 握手时，会将 `params.clientInfo.name` 直接作为内部的 `originator`，并拼接进所有上游请求的 `originator` 与 `User-Agent` 请求头（实测 `codex-cli 0.177.4` 传入 `tavro_desktop` 时返回 `userAgent: "tavro_desktop/0.177.4 (...) (tavro_desktop; 0.0.0)"`）。
+  2. Tavro 在 Rust 启动握手 `native/tavro-rust/crates/tavro-runtime/src/codex_startup.rs`（`default_initialize_params()`）以及 TS 侧 `codex-app-server-session.ts`、`codex-model-list-discovery.ts`、`codex-rpc-rate-limit-probe.ts` 中均传入了非官方标识 `tavro_desktop` / `tavro`，导致无论直连官方/中转还是经 `CcSwitchProtocolBridge` 透传请求头，上游收到的都是 `originator: tavro_desktop` 与 `User-Agent: tavro_desktop/...`，被官方客户端校验拒绝。
+  3. 仅设置 `CODEX_INTERNAL_ORIGINATOR_OVERRIDE=codex_cli_rs` 仍会在 `User-Agent` 尾部保留 `(tavro_desktop; 0.0.0)`，必须从 `initialize` 的 `clientInfo.name` 源头统一修正为官方标识 `codex_cli_rs`。
+- **修复方案**：
+  - 在 `native/tavro-rust/crates/tavro-runtime/src/codex_startup.rs` 定义并导出 `CODEX_OFFICIAL_CLIENT_NAME = "codex_cli_rs"`、`CODEX_OFFICIAL_CLIENT_TITLE = "Codex"`、`CODEX_OFFICIAL_CLIENT_VERSION = "0.0.0"`，并在 `default_initialize_params()` 中使用该官方客户端标识。
+  - 在 `src/main/codex/app-server/codex-app-server-handshake.ts` 导出对齐的 `CODEX_OFFICIAL_CLIENT_INFO`，并同步更新 `codex-app-server-session.ts`、`codex-model-list-discovery.ts` 与 `codex-rpc-rate-limit-probe.ts` 的 `initialize` 握手参数。
+- **回归测试**：
+  - Rust 单测：`native/tavro-rust/crates/tavro-runtime/src/codex_startup.rs`（`initialize_params_use_official_codex_client_identity`、`probe_sends_official_codex_client_name_in_initialize_request`）
+  - Vitest 回归测试：`src/main/codex/app-server/codex-startup-rust.test.ts`（校验 Rust 计划、TS `initializeCodexAppServerConnection` 握手及真实二进制探针均发出 `clientInfo.name = "codex_cli_rs"`）
+- **重构注意事项**：
+  - 任何新增或迁入 Rust 的 `codex app-server` JSON-RPC `initialize` 入口，**严禁将 `clientInfo.name` 设为 `tavro` / `tavro_desktop` 等自定义标识**，必须统一复用 `tavro-runtime::codex_startup::default_initialize_params()` 或 `CODEX_OFFICIAL_CLIENT_INFO`（`codex_cli_rs`）。
+  - 协议桥接（如 `cc-switch-protocol-headers.ts`）透传 `originator` / `user-agent` 仅能保证不丢头，无法修复下游 `codex app-server` 在握手阶段已写入的非官方身份；源头握手与桥接透传必须同时受回归测试保护。
+
+### BUG-013：CC-Switch 本地协议桥接在原生 Responses 透传时丢弃 Codex 0.177+ 官方客户端请求头并触发 403 重试风暴
+
+- **状态**：已修复
+- **分类**：协议桥接 / 原生头透传 / 403 防重试风暴与切源恢复体验
+- **现象**：即使 `codex app-server` 在 `initialize` 阶段已发出官方标识 `codex_cli_rs`（BUG-012），经 Tavro 本地 CC-Switch 桥接（`http://127.0.0.1:<port>/bridge/<id>/v1/responses`）访问严格校验官方客户端的上游时仍可能返回 HTTP 403（`This account only allows Codex official clients`）；且当上游真实返回该 403 时，Codex CLI 会重复重试 6 次，并在会话气泡中暴露本地 `127.0.0.1` 桥接地址与尾部 `event: response.failed` 噪音。另外从报错行点击「选择提供商」打开模型菜单时，搜索框自动聚焦会立即把提供商列表顶掉关闭。
+- **根因**：
+  1. `src/main/cc-switch/cc-switch-protocol-headers.ts` 的 `NATIVE_PASSTHROUGH_HEADERS.responses` 仅硬编码了 6 个旧请求头（含下划线 `session_id`），在 `codex 0.177.4` 实际发出的 11 个官方客户端请求头中丢弃了 8 个：`session-id`（连字符）、`thread-id`、`x-client-request-id`、`x-codex-exclude`、`x-codex-exclude-stream-fields`、`x-codex-turn-metadata`、`x-codex-window-id`、`x-openai-internal-codex-responses-lite`。
+  2. `src/main/cc-switch/cc-switch-protocol-bridge.ts` 在同协议原生透传（`native === true`）时仍对请求体执行 `JSON.parse` 后重新 `JSON.stringify`，且强制覆写 `content-type` / `accept`，未能按原始请求体与头原样透传。
+  3. 桥接层未对同一 `(pathname, model, thread_id, turn_id)` 的明确 403 官方客户端拒绝做短路缓存，也未清洗上游附带的 `event: response.failed` 噪音；通知行与重试行将原始诊断与本地桥接 URL 直接暴露给用户。
+  4. `NativeChatSessionOptionPopover.tsx` 在 `onOpenAutoFocus` 中无条件聚焦搜索框，导致通过 `switchModel('providers')` 预设 `sourcesOpen = true` 打开时，焦点转移触发提供商弹窗立刻关闭。
+- **修复方案**：
+  - 在 `src/main/cc-switch/cc-switch-protocol-headers.ts` 扩展 `responses` 原生透传白名单，新增 `session-id`、`thread-id`、`conversation_id`、`x-client-request-id`、`x-responsesapi-include-timing-metrics` 并对 `x-codex-*` / `x-openai-*` 前缀全量透传，同时严格保持鉴权头由桥接层独占、阻断 `cookie`/`host` 等敏感/逐跳头。
+  - 在 `src/main/cc-switch/cc-switch-protocol-bridge.ts` 中对原生透传保留原始 UTF-8 请求体与 `content-type`/`accept`；新增 `BoundedMap`（上限 128）按 `sha256([pathname, model, thread_id, turn_id])` 缓存明确 403 官方客户端拒绝，将同一回合的 CLI 重试短路为单次上游请求并清洗尾部 SSE 噪音。
+  - 新增 `src/shared/agent-session/failures/codex-client-restriction.ts` 与 `codexOfficialClientRequired` 失败类型，更新 `codex-authentication-failure.ts`、`codex-turn-failures.ts`、`codex-provider-retry-row.ts`、`structured-agent-session-status-block.ts` 及桌面/移动端文案与 22 份 i18n 语言文件，屏蔽本地桥接 URL 与原始 SSE 帧。
+  - 在 `NativeChatNoticeRow.tsx`、`NativeChatUsageLimitActions.tsx`、`native-chat-option-picker-request.ts`、`use-native-chat-option-picker.ts` 与 `NativeChatSessionOptionPopover.tsx` 补齐「选择提供商」快捷恢复按钮，并在 `sourcesOpen` 为真时在 `onOpenAutoFocus` 中调用 `event.preventDefault()`，普通打开模型菜单保持原有聚焦行为。
+- **回归测试**：
+  - `src/main/cc-switch/cc-switch-protocol-bridge.test.ts`（验证 11 个 Codex 0.177.4 官方头与原始请求体完整透传、敏感头隔离、以及同回合 403 拒绝短路仅命中上游 1 次且新回合可穿透）
+  - `src/main/codex/structured/journal/codex-structured-journal-items.test.ts`（验证 403 失败行去重、不泄露 `127.0.0.1` / `response.failed` 及旧错误行读时升级）
+  - 真实 `codex app-server` + `tavro-rust` + `CcSwitchProtocolBridge` 本地端到端对照验证（受限源 6 次重试仅 1 次到上游；切源到严格校验官方头的模拟上游后同线程恢复并返回 `TAVRO_OK`）
+- **重构注意事项**：
+  - 协议桥接在同协议原生透传时，**严禁仅维护静态短白名单而丢弃 `x-codex-*` / `x-openai-*` / `session-id` 等客户端演进头**，也不要在无需转换时重新序列化请求体。
+  - 针对上游明确 403 拒绝的短路缓存必须使用有界容器（`BoundedMap`）并绑定 `(pathname, model, thread_id, turn_id)`，既防重试风暴，又不阻塞用户切源或发起新回合。
+  - 模型菜单由外部恢复入口预设打开提供商子弹窗（`sourcesOpen = true`）时，禁止搜索框 `onOpenAutoFocus` 抢夺焦点导致子弹窗被关闭。

@@ -107,12 +107,18 @@ export function useNativeChatModelEffort(args: {
     configuredCatalogModel,
     t
   })
-  const label = ccModel?.label ?? route?.model ?? nativeChatModelPillLabel(model, say)
+  const effectiveRoute = selection?.effectiveRoute
+  const label =
+    ccModel?.label ??
+    route?.model ??
+    effectiveRoute?.modelId ??
+    nativeChatModelPillLabel(model, say)
   const detectedBrand = nativeChatModelBrand(currentModel, label)
   const resolvedBrand = detectedBrand !== 'other' ? detectedBrand : agentModelBrand(agent)
   const brand = modelBrandPublisher(resolvedBrand, t)
   const providerLabel =
     provider?.name ??
+    effectiveRoute?.providerLabel ??
     antigravityAccountLabel ??
     (route
       ? brand

@@ -3,7 +3,11 @@
 import type { BotItem } from '../../shared/bots/bot-items'
 import type { BotWorkerSummary } from '../../shared/bots/bot-work-list'
 import type { TavroRuntimeService } from '../runtime/tavro-runtime'
-import { type BotActiveWorkSection, botActiveWorkSection } from './bot-active-work'
+import {
+  type BotActiveWorkSection,
+  type botActiveWorkSection,
+  botActiveWorkSectionViaRust
+} from './bot-active-work'
 import type { BotItemRecord } from './bot-items-schema'
 
 const FRESH_MS = 15_000
@@ -57,7 +61,7 @@ export function createBotActiveWorkReader() {
         reads.workers()
       ])
       const items = await reads.views([...needsYou, ...working.items, ...waiting.items])
-      return botActiveWorkSection(items, workers, {
+      return botActiveWorkSectionViaRust(items, workers, {
         // Items the reads left out still count toward "N more".
         unread:
           Math.max(0, (working.counts.working ?? 0) - working.items.length) +

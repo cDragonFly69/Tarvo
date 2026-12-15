@@ -3124,7 +3124,8 @@
       "chooseClaudeAccount": "Choose or add one in Claude Accounts settings.",
       "chooseClaudeAccountThenRunCommand": "Choose or add one in Claude Accounts settings, then run /{{command}} again.",
       "chooseClaudeAccountThenSend": "Choose or add one in Claude Accounts settings, then send your message again.",
-      "unconfirmed": "Couldn't confirm whether this was sent. It hasn't been resent."
+      "unconfirmed": "Couldn't confirm whether this was sent. It hasn't been resent.",
+      "codexOfficialClientRequired": "This account only supports official Codex clients (HTTP 403). Choose another provider in this chat or use the official Codex client."
     },
     "writeNotice": {
       "notDoneReadHistory": "This chat's history couldn't be loaded.",

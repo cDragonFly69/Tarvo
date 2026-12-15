@@ -1,4 +1,5 @@
 import { providerDiagnostic } from '../../../../shared/agent-session/failures/agent-session-failure'
+import { codexClientRestriction } from '../../../../shared/agent-session/failures/codex-client-restriction'
 import {
   agentSessionAuthenticationFailure,
   type AgentSessionAuthenticationSource
@@ -35,6 +36,10 @@ export function codexAuthenticationFailure(
   const text = [message, additional && additional !== message ? additional : null]
     .filter((part): part is string => part !== null)
     .join('\n')
+  const restriction = codexClientRestriction(info.status, text, account)
+  if (restriction) {
+    return restriction
+  }
   return agentSessionAuthenticationFailure({
     authentication,
     account,

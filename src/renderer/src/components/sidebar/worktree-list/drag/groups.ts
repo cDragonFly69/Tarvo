@@ -4,14 +4,14 @@ import {
 } from '../../../../../../shared/sidebar-list/sections/group-keys'
 import { getNaturalWorktreeKeys } from '../listing/natural-worktree-keys'
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
-import type { HostSectionRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
+import type { RenderRow } from '../listing/render-row'
 import type { WorktreeDragGroup } from './worktree-manual-order'
 import { isFolderLaneSectionKey } from '../../../../../../shared/sidebar-list/folders/folder-workspace-occurrences'
 
 /** Group members are host identities: same-id copies on two machines are separate cards to reorder.
  * Rows nested under a folder workspace group by their folder's lane, as getWorktreeDragIndexes keys
  * them; every other row groups under the header above it. */
-export function getWorktreeDragGroups(rows: HostSectionRow[]): WorktreeDragGroup[] {
+export function getWorktreeDragGroups(rows: readonly RenderRow[]): WorktreeDragGroup[] {
   const groups: WorktreeDragGroup[] = []
   let current: { key: string; ids: string[] } | null = null
   const folderLaneIds = new Map<string, string[]>()
@@ -28,7 +28,8 @@ export function getWorktreeDragGroups(rows: HostSectionRow[]): WorktreeDragGroup
       row.type === 'imported-worktrees-card' ||
       row.type === 'new-external-worktrees-inbox' ||
       row.type === 'pending-creation' ||
-      row.type === 'folder-workspace'
+      row.type === 'folder-workspace' ||
+      row.type === 'project-sessions'
     ) {
       continue
     }
@@ -56,7 +57,7 @@ export function getWorktreeDragGroups(rows: HostSectionRow[]): WorktreeDragGroup
   return groups.filter((group) => group.worktreeIds.length > 0)
 }
 
-export function getWorktreeDragIndexes(rows: readonly HostSectionRow[]): {
+export function getWorktreeDragIndexes(rows: readonly RenderRow[]): {
   groupKeyByRowKey: Map<string, string>
   groupIndexByRowKey: Map<string, number>
 } {

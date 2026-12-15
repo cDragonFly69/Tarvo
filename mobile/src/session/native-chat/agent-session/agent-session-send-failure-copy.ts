@@ -68,6 +68,11 @@ export const SEND_FAILURE_COPY = {
       AGENT_SESSION_FAILURE_COPY.providerSafetyStopped,
       values
     ),
+  codexOfficialClientRequired: () =>
+    translate(
+      'session.failure.codexOfficialClientRequired',
+      AGENT_SESSION_FAILURE_COPY.codexOfficialClientRequired
+    ),
   providerResponseFailed: (values) =>
     translate(
       'session.failure.providerResponseFailed',

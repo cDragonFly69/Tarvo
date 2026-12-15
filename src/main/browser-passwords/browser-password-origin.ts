@@ -1,4 +1,8 @@
-import { getDomain } from 'tldts'
+import {
+  rustMatchBrowserPasswordEntries,
+  rustRegistrableDomainOf,
+  rustToBrowserPasswordOrigin
+} from './rust-password-vault-client'
 
 export type BrowserPasswordMatchable = {
   origin: string
@@ -8,33 +12,14 @@ export type BrowserPasswordMatchable = {
 
 export type BrowserPasswordMatches<T> = { exact: T[]; sameSite: T[] }
 
-function parseWebUrl(url: string): URL | null {
-  let parsed: URL
-  try {
-    parsed = new URL(url)
-  } catch {
-    return null
-  }
-  return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed : null
-}
-
 /** `scheme://host[:port]` of an http(s) URL, as the WHATWG parser serialises it; null otherwise. */
 export function toBrowserPasswordOrigin(url: string): string | null {
-  return parseWebUrl(url)?.origin ?? null
+  return rustToBrowserPasswordOrigin(url)
 }
 
 /** eTLD+1 of the origin's host (private suffixes included); IPs and single labels are their own site. */
 export function registrableDomainOf(origin: string): string | null {
-  const parsed = parseWebUrl(origin)
-  if (!parsed) {
-    return null
-  }
-  return getDomain(parsed.hostname, { allowPrivateDomains: true }) ?? parsed.hostname
-}
-
-function compareByRecency(a: BrowserPasswordMatchable, b: BrowserPasswordMatchable): number {
-  const lastUsed = (b.lastUsedAt ?? -1) - (a.lastUsedAt ?? -1)
-  return lastUsed !== 0 ? lastUsed : b.updatedAt - a.updatedAt
+  return rustRegistrableDomainOf(origin)
 }
 
 /** Exact-origin matches, plus same-scheme/same-port entries on the same registrable domain. */
@@ -42,29 +27,27 @@ export function matchBrowserPasswordEntries<T extends BrowserPasswordMatchable>(
   entries: readonly T[],
   pageOrigin: string
 ): BrowserPasswordMatches<T> {
-  const page = parseWebUrl(pageOrigin)
-  const pageSite = registrableDomainOf(pageOrigin)
+  const indexed = entries.map((entry, idx) => ({
+    id: String(idx),
+    origin: entry.origin,
+    updatedAt: entry.updatedAt,
+    lastUsedAt: entry.lastUsedAt
+  }))
+  const matched = rustMatchBrowserPasswordEntries(indexed, pageOrigin)
+  const byId = new Map(entries.map((entry, idx) => [String(idx), entry]))
   const exact: T[] = []
   const sameSite: T[] = []
-  if (!page || !pageSite) {
-    return { exact, sameSite }
-  }
-  for (const entry of entries) {
-    const candidate = parseWebUrl(entry.origin)
-    if (!candidate) {
-      continue
-    }
-    if (candidate.origin === page.origin) {
+  for (const id of matched.exactIds) {
+    const entry = byId.get(id)
+    if (entry) {
       exact.push(entry)
-    } else if (
-      candidate.protocol === page.protocol &&
-      candidate.port === page.port &&
-      registrableDomainOf(candidate.origin) === pageSite
-    ) {
+    }
+  }
+  for (const id of matched.sameSiteIds) {
+    const entry = byId.get(id)
+    if (entry) {
       sameSite.push(entry)
     }
   }
-  exact.sort(compareByRecency)
-  sameSite.sort(compareByRecency)
   return { exact, sameSite }
 }

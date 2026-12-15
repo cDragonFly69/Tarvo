@@ -3226,7 +3226,8 @@
       "providerSafetyStopped": "{{agent}} 在安全检查后停止了此次回复。请检查您的请求后重新发送。",
       "providerResponseFailed": "{{agent}} 未能完成此回复。打开详情了解更多信息。",
       "providerResponseFailedQuoted": "{{agent}} 未能完成此回复：{{detail}}",
-      "selectedModel": "所选模型"
+      "selectedModel": "所选模型",
+      "codexOfficialClientRequired": "该账号仅允许使用 Codex 官方客户端（HTTP 403）。请在当前会话选择其他提供商后重发，或在官方客户端继续。"
     },
     "fileReader": {
       "copyReviewNotes": "复制评审备注",

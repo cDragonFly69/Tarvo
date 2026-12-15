@@ -1,14 +1,14 @@
-const TRANSFER_PLAN_MAX_RETAINED_BYTES = 32 * 1024 * 1024
-const TRANSFER_PLAN_MAX_ENTRIES = 100_000
-const TRANSFER_PLAN_MAX_DEPTH = 256
-const TRANSFER_PLAN_MAX_PATH_BYTES = 64 * 1024
+import {
+  transferBudgetRecordViaRust,
+  transferBudgetReleaseViaRust
+} from '../config/rust-remote-ssh-files-bridge'
 
 class DirectoryTransferCapacityError extends Error {
   readonly code = 'directory_transfer_capacity'
-  constructor() {
-    super(
-      'Folder transfer plan is too large to retain safely. Transfer smaller folders separately.'
-    )
+  constructor(
+    message = 'Folder transfer plan is too large to retain safely. Transfer smaller folders separately.'
+  ) {
+    super(message)
     this.name = 'DirectoryTransferCapacityError'
   }
 }
@@ -18,26 +18,26 @@ export class DirectoryTransferBudget {
   private entries = 0
 
   record(paths: readonly string[], depth: number): number {
-    if (depth > TRANSFER_PLAN_MAX_DEPTH || this.entries >= TRANSFER_PLAN_MAX_ENTRIES) {
-      throw new DirectoryTransferCapacityError()
+    const result = transferBudgetRecordViaRust(
+      { retainedBytes: this.retainedBytes, entries: this.entries },
+      paths,
+      depth
+    )
+    if (!result.ok || result.bytes === undefined) {
+      throw new DirectoryTransferCapacityError(result.error)
     }
-    let bytes = 256
-    for (const path of paths) {
-      if (Buffer.byteLength(path) > TRANSFER_PLAN_MAX_PATH_BYTES) {
-        throw new DirectoryTransferCapacityError()
-      }
-      bytes += path.length * 2
-    }
-    if (this.retainedBytes + bytes > TRANSFER_PLAN_MAX_RETAINED_BYTES) {
-      throw new DirectoryTransferCapacityError()
-    }
-    this.entries += 1
-    this.retainedBytes += bytes
-    return bytes
+    this.retainedBytes = result.state.retainedBytes
+    this.entries = result.state.entries
+    return result.bytes
   }
 
   release(bytes: number, entries: number): void {
-    this.retainedBytes -= bytes
-    this.entries -= entries
+    const next = transferBudgetReleaseViaRust(
+      { retainedBytes: this.retainedBytes, entries: this.entries },
+      bytes,
+      entries
+    )
+    this.retainedBytes = next.retainedBytes
+    this.entries = next.entries
   }
 }

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { BrowserPasswordImportSummary } from '../../shared/browser/passwords/browser-passwords-types'
-import { toBrowserPasswordOrigin } from './browser-password-origin'
+import { rustPlanPasswordImportMerge } from './rust-password-vault-client'
 import {
   sealBrowserVaultValue,
   unsealBrowserPassword,
@@ -40,25 +40,28 @@ export function mergeBrowserPasswordImportRows(
   const entries = [...state.index.entries]
   const passwords = { ...state.passwords }
   const notes = { ...state.notes }
-  const keyOf = (origin: string, username: string): string => JSON.stringify([origin, username])
-  const idByKey = new Map(entries.map((entry) => [keyOf(entry.origin, entry.username), entry.id]))
-  // Plaintext of this batch's own rows, so a repeated row compares without unsealing.
-  const importedPasswords = new Map<string, string>()
+  const plan = rustPlanPasswordImportMerge(
+    entries.map((entry) => ({ id: entry.id, origin: entry.origin, username: entry.username })),
+    rows,
+    now
+  )
 
-  for (const row of rows) {
-    const origin = toBrowserPasswordOrigin(row.origin)
-    if (!origin || !row.password) {
+  for (const step of plan) {
+    const row = rows[step.index]
+    if (!row || step.action === 'invalid') {
       summary.invalid += 1
       continue
     }
-    const key = keyOf(origin, row.username)
-    const existingId = idByKey.get(key)
-    if (existingId !== undefined) {
-      const batchPassword = importedPasswords.get(existingId)
-      const saved =
-        batchPassword === undefined
-          ? unsealBrowserPassword(state, existingId)
-          : { ok: true as const, value: batchPassword }
+    if (step.action === 'batch_duplicate') {
+      summary.duplicates += 1
+      continue
+    }
+    if (step.action === 'batch_conflict') {
+      summary.conflicts += 1
+      continue
+    }
+    if (step.action === 'existing_check' && step.existingId) {
+      const saved = unsealBrowserPassword(state, step.existingId)
       if (!saved.ok) {
         return saved
       }
@@ -69,20 +72,21 @@ export function mergeBrowserPasswordImportRows(
       }
       continue
     }
+    const origin = step.origin
+    if (!origin) {
+      summary.invalid += 1
+      continue
+    }
     const id = randomUUID()
     const sealed = sealBrowserVaultValue({ kind: 'password', id, origin }, row.password)
     if (!sealed.ok) {
       return sealed
     }
-    const createdAt =
-      row.createdAt !== undefined && Number.isFinite(row.createdAt) && row.createdAt > 0
-        ? Math.min(row.createdAt, now)
-        : now
     entries.push({
       id,
       origin,
       username: row.username,
-      createdAt,
+      createdAt: step.createdAt,
       updatedAt: now,
       lastUsedAt: null
     })
@@ -94,8 +98,6 @@ export function mergeBrowserPasswordImportRows(
       }
       notes[id] = sealedNote.value
     }
-    idByKey.set(key, id)
-    importedPasswords.set(id, row.password)
     summary.imported += 1
   }
   return {

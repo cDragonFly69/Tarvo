@@ -12,6 +12,9 @@ import { readJournalTurnOpenerRows } from '../agent-session-journal/journal-turn
 export type StructuredAgentSessionTurnContextPlan = {
   /** Goes ahead of the person's words, before any automation results. */
   text: string
+  /** Host-supplied reference context (e.g. Tavro project context) delivered through the provider's
+   *  developer/system instruction channel when supported, instead of prepending to user text. */
+  developerContext?: string
   /** A row for the turn, if any; written, like `given`, only once the agent took the turn. */
   note?: AgentJournalPlainStatusItem
   /** The host-owned instructions key this turn vouches for (it carries their update, or the launch

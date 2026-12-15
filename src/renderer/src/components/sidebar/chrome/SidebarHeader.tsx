@@ -8,8 +8,9 @@ import { PROJECTS_SECTION_GROUP_KEY } from '../../../../../shared/sidebar-list/s
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverArrow, PopoverContent } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { Sparkles, Bell } from 'lucide-react'
+import { Sparkles, Bell, SquarePen } from 'lucide-react'
 import { cn } from '@/lib/class-names'
+import { SidebarActiveProjectChip, SidebarProjectFilterButton } from './SidebarProjectFilterPopover'
 
 type SidebarHeaderProps = {
   activityBadgeTarget?: React.Ref<HTMLSpanElement>
@@ -51,6 +52,13 @@ const SidebarHeader = React.memo(function SidebarHeader({
     (s) => collapsible && s.collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY)
   )
   const toggleCollapsedGroup = useAppStore((s) => s.toggleCollapsedGroup)
+  const openModal = useAppStore((s) => s.openModal)
+  const filterRepoIds = useAppStore((s) => s.filterRepoIds)
+  const handleNewSession = React.useCallback((): void => {
+    const repoId = filterRepoIds.length === 1 ? filterRepoIds[0] : undefined
+    openModal('new-workspace-composer', repoId ? { repoId } : undefined)
+  }, [filterRepoIds, openModal])
+  const newSessionLabel = t('sidebar.nav.newSession', 'New session')
   const sidebarTitle =
     groupBy === 'repo'
       ? t('dashboard.sidebar.projects', 'Projects')
@@ -73,106 +81,129 @@ const SidebarHeader = React.memo(function SidebarHeader({
     : undefined
 
   return (
-    <SidebarSectionHeader
-      title={sidebarTitle}
-      sectionId={groupBy === 'repo' ? 'projects' : 'workspaces'}
-      reorderable={collapsible}
-      fold={fold}
-      tourTarget={groupBy === 'repo' ? 'projects-collapse-all' : undefined}
-      // WorktreeList portals the collapse-all toggle here; it owns the rendered project rows.
-      titleAccessory={
-        <div
-          ref={projectsCollapseTarget}
-          className="relative flex shrink-0 items-center empty:hidden"
-        />
-      }
-
-      actions={
-        <>
-          <Popover
-            open={introOpen}
-            onOpenChange={(open) => {
-              if (!open) {
-                acknowledgeIntro()
-              }
-            }}
-          >
+    <>
+      <SidebarSectionHeader
+        title={sidebarTitle}
+        sectionId={groupBy === 'repo' ? 'projects' : 'workspaces'}
+        reorderable={collapsible}
+        fold={fold}
+        tourTarget={groupBy === 'repo' ? 'projects-collapse-all' : undefined}
+        // WorktreeList portals the collapse-all toggle here; it owns the rendered project rows.
+        titleAccessory={
+          <div
+            ref={projectsCollapseTarget}
+            className="relative flex shrink-0 items-center empty:hidden"
+          />
+        }
+        actions={
+          <>
+            <SidebarProjectFilterButton compact />
             <Tooltip>
               <TooltipTrigger asChild>
-                <span className="inline-flex shrink-0">
-                  <PopoverAnchor asChild>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
-                      className={cn(
-                        'w-8 text-muted-foreground',
-                        agentsViewActive &&
-                          'bg-foreground/10 text-foreground hover:bg-foreground/15 dark:hover:bg-foreground/15'
-                      )}
-                      aria-label={activityLabel}
-                      aria-pressed={agentsViewActive}
-                      aria-describedby={activityBadgeId}
-                      onClick={() => setSidebarBody?.(agentsViewActive ? 'workspaces' : 'agents')}
-                    >
-                      <span className="relative h-5 w-6 shrink-0">
-                        <Bell className="absolute left-0 top-1 size-3" />
-                        <span
-                          id={activityBadgeId}
-                          ref={activityBadgeTarget}
-                          className="pointer-events-none absolute inset-0"
-                        />
-                      </span>
-                    </Button>
-                  </PopoverAnchor>
-                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  data-sidebar-new-session=""
+                  className="text-muted-foreground hover:text-worktree-sidebar-foreground"
+                  aria-label={newSessionLabel}
+                  onClick={handleNewSession}
+                >
+                  <SquarePen className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" sideOffset={6}>
-                {activityLabel}
+                {newSessionLabel}
               </TooltipContent>
             </Tooltip>
-            <PopoverContent
-              side="bottom"
-              align="center"
-              sideOffset={8}
-              className="w-72 rounded-xl border border-border bg-popover p-3.5 text-popover-foreground shadow-floating"
-              onOpenAutoFocus={(event) => event.preventDefault()}
-              aria-labelledby={introTitleId}
-              aria-describedby={introDescriptionId}
+            <Popover
+              open={introOpen}
+              onOpenChange={(open) => {
+                if (!open) {
+                  acknowledgeIntro()
+                }
+              }}
             >
-              <PopoverArrow />
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-1.5">
-                  <Sparkles className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                  <h3 id={introTitleId} className="text-sm font-semibold text-foreground">
-                    {t('agentsSidebarIntro.migrated.title', 'Agents are easier to find')}
-                  </h3>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex shrink-0">
+                    <PopoverAnchor asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        className={cn(
+                          'w-8 text-muted-foreground',
+                          agentsViewActive &&
+                            'bg-foreground/10 text-foreground hover:bg-foreground/15 dark:hover:bg-foreground/15'
+                        )}
+                        aria-label={activityLabel}
+                        aria-pressed={agentsViewActive}
+                        aria-describedby={activityBadgeId}
+                        onClick={() => setSidebarBody?.(agentsViewActive ? 'workspaces' : 'agents')}
+                      >
+                        <span className="relative h-5 w-6 shrink-0">
+                          <Bell className="absolute left-0 top-1 size-3" />
+                          <span
+                            id={activityBadgeId}
+                            ref={activityBadgeTarget}
+                            className="pointer-events-none absolute inset-0"
+                          />
+                        </span>
+                      </Button>
+                    </PopoverAnchor>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" sideOffset={6}>
+                  {activityLabel}
+                </TooltipContent>
+              </Tooltip>
+              <PopoverContent
+                side="bottom"
+                align="center"
+                sideOffset={8}
+                className="w-72 rounded-xl border border-border bg-popover p-3.5 text-popover-foreground shadow-floating"
+                onOpenAutoFocus={(event) => event.preventDefault()}
+                aria-labelledby={introTitleId}
+                aria-describedby={introDescriptionId}
+              >
+                <PopoverArrow />
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-1.5">
+                    <Sparkles className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                    <h3 id={introTitleId} className="text-sm font-semibold text-foreground">
+                      {t('agentsSidebarIntro.migrated.title', 'Agents are easier to find')}
+                    </h3>
+                  </div>
+                  <p
+                    id={introDescriptionId}
+                    className="text-xs leading-relaxed text-muted-foreground"
+                  >
+                    {t(
+                      'agentsSidebarIntro.migrated.description',
+                      'Your Agents view is now a dedicated sidebar tab. Your activity and filters are preserved.'
+                    )}
+                  </p>
+                  <div className="flex justify-end pt-0.5">
+                    <Button size="sm" onClick={acknowledgeIntro}>
+                      {t('agentsSidebarIntro.migrated.dismiss', 'Got it')}
+                    </Button>
+                  </div>
                 </div>
-                <p
-                  id={introDescriptionId}
-                  className="text-xs leading-relaxed text-muted-foreground"
-                >
-                  {t(
-                    'agentsSidebarIntro.migrated.description',
-                    'Your Agents view is now a dedicated sidebar tab. Your activity and filters are preserved.'
-                  )}
-                </p>
-                <div className="flex justify-end pt-0.5">
-                  <Button size="sm" onClick={acknowledgeIntro}>
-                    {t('agentsSidebarIntro.migrated.dismiss', 'Got it')}
-                  </Button>
-                </div>
-              </div>
-            </PopoverContent>
-          </Popover>
-          <SidebarHeaderActions
-            onWorkspaceBoardMenuOpenChange={onWorkspaceBoardMenuOpenChange}
-            agentsViewActive={agentsViewActive}
-            activityOptionsTarget={activityOptionsTarget}
-          />
-        </>
-      }
-    />
+              </PopoverContent>
+            </Popover>
+            <SidebarHeaderActions
+              onWorkspaceBoardMenuOpenChange={onWorkspaceBoardMenuOpenChange}
+              agentsViewActive={agentsViewActive}
+              activityOptionsTarget={activityOptionsTarget}
+            />
+          </>
+        }
+      />
+      <div className="px-2 pb-1 empty:hidden">
+        <SidebarActiveProjectChip />
+      </div>
+    </>
   )
 })
 

@@ -2,6 +2,7 @@ import { readFileSync, rmSync } from 'node:fs'
 import type { BrowserPasswordEntrySummary } from '../../shared/browser/passwords/browser-passwords-types'
 import { getSecretStore, hasSecretStore } from '../../shared/secure-storage/secret-store'
 import { writeSecureFile } from '../../shared/secure-storage/secure-file'
+import { rustValidateVaultEnvelope, rustValidateVaultIndex } from './rust-password-vault-client'
 
 /**
  * On-disk vault: usernames and sites sit in one sealed index; each password is sealed on its own
@@ -146,6 +147,9 @@ function isEntrySummary(value: unknown): value is BrowserPasswordEntrySummary {
 }
 
 function parseIndex(json: string): BrowserPasswordVaultIndex | null {
+  if (!rustValidateVaultIndex(json).valid) {
+    return null
+  }
   const value: unknown = JSON.parse(json)
   if (
     !isRecord(value) ||
@@ -160,6 +164,9 @@ function parseIndex(json: string): BrowserPasswordVaultIndex | null {
 }
 
 function parsePersistedVault(text: string): PersistedVault | null {
+  if (!rustValidateVaultEnvelope(text).valid) {
+    return null
+  }
   const value: unknown = JSON.parse(text)
   if (
     !isRecord(value) ||

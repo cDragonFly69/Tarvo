@@ -1,8 +1,12 @@
 import type { HostSectionRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
+import type { ProjectSessionsRow } from './project-sessions-projection'
 
-export type RenderRow = HostSectionRow
+export type RenderRow = HostSectionRow | ProjectSessionsRow
 
 export function getRenderRowKey(row: RenderRow): string {
+  if (row.type === 'project-sessions') {
+    return row.key
+  }
   if (row.type === 'host-header') {
     return `host:${row.hostId}`
   }

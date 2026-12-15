@@ -65,11 +65,9 @@ import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agen
 import { useNativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/use-native-chat-structured-composer-transport'
 import { NativeChatStructuredComposerTabStrips } from '@/components/native-chat/pane/actions/NativeChatStructuredComposerTabStrips'
 import { nativeChatPaneHeader } from '@/components/native-chat/pane/actions/NativeChatPaneHeader'
-import { NativeChatWorkerAutoCloseBanner } from '@/components/native-chat/worker-lifetime/NativeChatWorkerAutoCloseBanner'
 import { useNativeChatHostOutage } from '@/components/native-chat/host-access/use-native-chat-host-outage'
 import { useNativeChatHostOutageNotice } from '@/components/native-chat/host-access/use-native-chat-host-outage-notice'
-import { useBotForWorkspace } from '@/components/bots/bot-workspace'
-import { BotServerOutageCard } from '@/components/bots/BotServerOutageCard'
+import { useBotStageChrome } from '@/components/bots/dispatches/BotDispatchesDrawer'
 import { useNativeChatHostSendGate } from '@/components/native-chat/host-access/use-native-chat-host-send-gate'
 import { pendingPromptsAllUnanswerableHere } from '../../../../shared/agent-session/requests/prompts/agent-session-approval-subject'
 import { NativeChatHostSetupContext } from '@/components/native-chat/host-access/native-chat-host-setup'
@@ -152,8 +150,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   // Unknown prompts leave the composer usable; a send starts a turn whose cancel can resolve them.
   const promptsUnanswerable = pendingPromptsAllUnanswerableHere(controller.prompts)
   // A bot's page whose server is down keeps its last read; the recovery card stands in for the composer.
-  const pageBot = useBotForWorkspace(ownerWorktreeId ?? null)
-  const botServerDown = pageBot !== null && hostOutage !== null && hostOutage.kind !== 'stopped'
+  const botStage = useBotStageChrome({ pane: props, ownerWorktreeId, hostOutage })
+  const botServerDown = botStage.botServerDown
   const subagents = useStructuredNativeChatSubagents({ ...props, paneKey, controller })
   const composerShown =
     (prompt === null || promptsUnanswerable) && readFailure?.final !== true && !botServerDown
@@ -234,8 +232,12 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     hostNotice: botServerDown ? null : hostNotice,
     kickoffSignIn: bot.signInOwed
   })
-  const { colorScheme } = surface.appearance
-  const paneHeader = nativeChatPaneHeader(props, ownerWorktreeId, colorScheme, handOff)
+  const paneHeader = nativeChatPaneHeader(
+    props,
+    ownerWorktreeId,
+    surface.appearance.colorScheme,
+    handOff
+  )
   const findBar = <NativeChatSurfaceFindBar surface={surface} isVisible={props.isVisible} />
   return (
     <NativeChatAntigravityAuthProvider target={install.antigravityAuth}>
@@ -249,7 +251,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
           >
             <NativeChatSubagentSheetLayer {...subagents.layer}>
               {paneHeader}
-              <NativeChatWorkerAutoCloseBanner pane={props} />
+              {botStage.topBanner}
               <NativeChatDockTranscript>
                 <NativeChatContextClearFade
                   // A read failure stays in view: no divider may come to end the fade.
@@ -370,9 +372,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   focusComposer={focusComposer}
                   editAttachTo={{ terminalTabId: props.tabId, agent: props.agent, transport }}
                 />
-                {botServerDown && hostOutage ? (
-                  <BotServerOutageCard key={hostOutage.environmentId} outage={hostOutage} />
-                ) : null}
+                {botStage.dockSlot(composerShown)}
                 {composerShown && (
                   <NativeChatInstallSlot
                     install={install}
@@ -398,6 +398,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                 ) : null}
               </NativeChatDock>
             </NativeChatSubagentSheetLayer>
+            {botStage.drawerSlot}
             {handOff.dialog}
           </NativeChatSurface>
         </NativeChatCrewContext.Provider>

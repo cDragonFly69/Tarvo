@@ -4,6 +4,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 use yaml_rust2::scanner::{Scanner, TScalarStyle, TokenType};
 
+use crate::contract::MAX_JS_INTEGER;
 use crate::{Result, invalid};
 
 // Adapted from yaml's ISC-licensed core scalar rules; see LICENSE.yaml and SOURCE_PROVENANCE.md.
@@ -56,7 +57,7 @@ fn is_unsupported_yaml_extension_tag(handle: &str, suffix: &str) -> bool {
 
 fn parse_huge_int_as_yaml_float(value: &str) -> Option<String> {
     if let Some(hex) = value.strip_prefix("0x") {
-        if u64::from_str_radix(hex, 16).is_ok() {
+        if u64::from_str_radix(hex, 16).is_ok_and(|n| n <= MAX_JS_INTEGER) {
             return None;
         }
         let mut number = 0.0_f64;
@@ -76,7 +77,7 @@ fn parse_huge_int_as_yaml_float(value: &str) -> Option<String> {
         });
     }
     if let Some(octal) = value.strip_prefix("0o") {
-        if u64::from_str_radix(octal, 8).is_ok() {
+        if u64::from_str_radix(octal, 8).is_ok_and(|n| n <= MAX_JS_INTEGER) {
             return None;
         }
         let mut number = 0.0_f64;
@@ -98,7 +99,10 @@ fn parse_huge_int_as_yaml_float(value: &str) -> Option<String> {
     } else {
         trimmed.to_owned()
     };
-    if normalized.parse::<i64>().is_ok() || normalized.parse::<u64>().is_ok() {
+    if normalized
+        .parse::<i64>()
+        .is_ok_and(|n| n.unsigned_abs() <= MAX_JS_INTEGER)
+    {
         return None;
     }
     let number: f64 = normalized.parse().unwrap_or(f64::INFINITY);

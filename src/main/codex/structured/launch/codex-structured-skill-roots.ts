@@ -15,6 +15,8 @@ import {
 
 /** Bound local setup requests so optional visuals do not delay the first prompt indefinitely. */
 export const CODEX_VISUALS_SETUP_BUDGET_MS = 2_000
+/** Allow cold-start config/read enough budget so defaults are reused by thread open. */
+export const CODEX_VISUALS_CONFIG_READ_BUDGET_MS = 8_000
 
 const SKILL_ROOTS_METHOD = 'skills/extraRoots/set'
 const WRITABLE_ROOTS_KEY = 'sandbox_workspace_write.writable_roots'
@@ -111,7 +113,7 @@ async function writableRootsConfig(
     const response = await connection.request(
       'config/read',
       { cwd: input.cwd },
-      { timeoutMs: CODEX_VISUALS_SETUP_BUDGET_MS }
+      { timeoutMs: CODEX_VISUALS_CONFIG_READ_BUDGET_MS }
     )
     const roots = writableRootsOf(response)
     if (!roots) {

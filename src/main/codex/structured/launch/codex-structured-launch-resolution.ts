@@ -278,7 +278,8 @@ export function codexStructuredLaunchPart(
             }
           : {}),
         ...(threadConfig ? { threadConfig } : {}),
-        ...(basis.readOnly && threadConfig ? { readOnly: basis.readOnly } : {})
+        ...(basis.readOnly && threadConfig ? { readOnly: basis.readOnly } : {}),
+        ...(basis.readOnly ? { ephemeral: true } : {})
       },
       env: withNativeChatVisualsEnv(
         withSessionMcpToolsEnv(

@@ -79,6 +79,7 @@ it('records delivery only after journal acceptance, with the exact sent revision
     .withTurnContext({ plan: async () => required })
     .plan('source-chat', message, null, { clientMessageId: 'degraded' })
   expect(degraded?.text).toContain('Required host policy')
+  expect(degraded?.developerContext).toContain('Project memory unavailable')
   expect(degraded?.instructionsKey).toBe('required')
   expect(degraded?.note?.kind).toBe('status')
   await expect(
@@ -109,7 +110,8 @@ it('records delivery only after journal acceptance, with the exact sent revision
   recipient.observeCommits((commit) => service.observe('recipient-chat', recipient, commit))
   const turn = service.withTurnContext(undefined)
   const plan = await turn.plan('recipient-chat', message, null, { clientMessageId: 'send' })
-  expect(plan?.text).toContain('接口必须支持分页')
+  expect(plan?.text).toBe('')
+  expect(plan?.developerContext).toContain('接口必须支持分页')
   await recipient.appendSubmission({
     clientMessageId: 'send',
     payloadFingerprint: 'send-fingerprint',
@@ -137,7 +139,8 @@ it('records delivery only after journal acceptance, with the exact sent revision
   expect(saved.receipts).toHaveLength(1)
   expect(saved.receipts[0]).toMatchObject({ sessionId: 'recipient-chat', revision: 1 })
   expect(
-    (await turn.plan('recipient-chat', message, null, { clientMessageId: 'next' }))?.text
+    (await turn.plan('recipient-chat', message, null, { clientMessageId: 'next' }))
+      ?.developerContext
   ).not.toContain('接口必须支持分页')
 })
 
@@ -202,8 +205,8 @@ it.each(['unknown scope', 'cached scope', 'capture validation'] as const)(
     const healthyPlan = await turn.plan('recipient-b', message, null, {
       clientMessageId: 'healthy'
     })
-    expect(healthyPlan?.text).toContain('缓存必须按租户隔离')
-    expect(healthyPlan?.text).not.toContain('接口必须')
+    expect(healthyPlan?.developerContext).toContain('缓存必须按租户隔离')
+    expect(healthyPlan?.developerContext).not.toContain('接口必须')
     const error = failure === 'capture validation' ? 'branch' : 'source-a workspace unavailable'
     await expect(service.flush()).rejects.toThrow(error)
     expect(warnings.some((warning) => warning.message.includes('source-a'))).toBe(true)
@@ -211,7 +214,7 @@ it.each(['unknown scope', 'cached scope', 'capture validation'] as const)(
       clientMessageId: 'skipped-source'
     })
     expect(skipped?.note?.kind).toBe('status')
-    expect(skipped?.text).not.toContain('接口必须')
+    expect(skipped?.developerContext).not.toContain('接口必须')
     if (failure === 'unknown scope') {
       expect((await service.snapshot(scopeA)).entries).toEqual([])
     } else {
@@ -223,7 +226,7 @@ it.each(['unknown scope', 'cached scope', 'capture validation'] as const)(
         clientMessageId: 'skipped-recipient'
       })
       expect(recipient?.note?.kind).toBe('status')
-      expect(recipient?.text).not.toContain('接口必须')
+      expect(recipient?.developerContext).not.toContain('接口必须')
     }
 
     const beforeDisable = await store.snapshot(scopeA)
@@ -232,8 +235,8 @@ it.each(['unknown scope', 'cached scope', 'capture validation'] as const)(
     const disabledPlan = await turn.plan('recipient-a', message, null, {
       clientMessageId: 'disabled'
     })
-    expect(disabledPlan?.text).toContain('Sharing: disabled.')
-    expect(disabledPlan?.text).not.toContain('接口必须')
+    expect(disabledPlan?.developerContext).toContain('Sharing: disabled.')
+    expect(disabledPlan?.developerContext).not.toContain('接口必须')
     await store.setEnabled(scopeA, disabled.revision, true)
 
     unavailable = false
@@ -247,9 +250,9 @@ it.each(['unknown scope', 'cached scope', 'capture validation'] as const)(
     const retried = await turn.plan('recipient-a', message, null, {
       clientMessageId: 'recovered'
     })
-    expect(retried?.text).toContain('接口必须保留审计记录')
-    expect(retried?.text).toContain('接口必须校验分页参数')
-    expect(retried?.text).not.toContain('缓存必须按租户隔离')
+    expect(retried?.developerContext).toContain('接口必须保留审计记录')
+    expect(retried?.developerContext).toContain('接口必须校验分页参数')
+    expect(retried?.developerContext).not.toContain('缓存必须按租户隔离')
     await service.flush()
   }
 )

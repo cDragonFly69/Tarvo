@@ -2,6 +2,7 @@
 import type { SqliteRow } from '../sqlite/sqlite-statement'
 import { CONNECTOR_SOURCES } from '../../shared/connectors/external-conversation-link'
 import type { BotWorkRow } from './bot-work-store'
+import { normalizeBotWorkRowsViaRust as normalizeViaRust } from './rust-bot-projection-client'
 
 export const BOT_WORK_CLOSE_REASONS = [
   'stopped',
@@ -81,3 +82,11 @@ export const ADDED_COLUMNS = [
   ['current', 'INTEGER NOT NULL DEFAULT 1'],
   ['asked_in_app', 'INTEGER NOT NULL DEFAULT 0']
 ] as const
+
+/** Normalize raw SQLite bot_work rows via tavro-rust; fails explicitly if the binary is unavailable. */
+export function normalizeBotWorkRowsViaRust(
+  rows: readonly SqliteRow[],
+  signal?: AbortSignal
+): Promise<BotWorkRow[]> {
+  return normalizeViaRust(rows, signal)
+}

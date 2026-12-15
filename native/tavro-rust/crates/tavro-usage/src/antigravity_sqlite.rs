@@ -7,17 +7,12 @@ use crate::{
         AntigravityDatabaseData, is_concrete_antigravity_model, remember_antigravity_model,
     },
     antigravity_protobuf::{
-        AntigravityMetadata, TIMESTAMP_FIELDS, TRAJECTORY_FIELDS, decode_antigravity_metadata,
-        decode_protobuf_fields, extract_antigravity_usage_candidates, nested_protobuf,
-        protobuf_timestamp,
+        AntigravityMetadata, decode_antigravity_metadata, decode_trajectory_timestamp,
+        extract_antigravity_usage_candidates,
     },
 };
 use rusqlite::{Connection, OpenFlags, types::ValueRef};
-use std::{
-    collections::{BTreeMap, HashSet},
-    path::Path,
-    time::Duration,
-};
+use std::{collections::BTreeMap, path::Path, time::Duration};
 
 struct ReadTransaction<'a>(&'a Connection);
 
@@ -58,7 +53,9 @@ fn read_metadata_table(
         };
         entries.push((idx, decode_antigravity_metadata(blob, step)?));
     }
-    entries.sort_by_key(|(idx, _)| *idx);
+    if !entries.is_sorted_by_key(|(idx, _)| *idx) {
+        entries.sort_by_key(|(idx, _)| *idx);
+    }
     Ok(entries)
 }
 
@@ -75,20 +72,28 @@ pub fn read_antigravity_database(
     conn.execute_batch("PRAGMA query_only = ON; BEGIN;")?;
     let _tx = ReadTransaction(&conn);
 
-    let mut tables = HashSet::new();
+    let mut has_gen_metadata = false;
+    let mut has_trajectory = false;
+    let mut has_steps = false;
     {
         let mut stmt = conn.prepare("SELECT name FROM sqlite_master WHERE type = 'table'")?;
         let mut rows = stmt.query([])?;
         while let Some(row) = rows.next()? {
-            let name: String = row.get(0)?;
-            tables.insert(name);
+            if let ValueRef::Text(name) = row.get_ref(0)? {
+                match name {
+                    b"gen_metadata" => has_gen_metadata = true,
+                    b"trajectory_metadata_blob" => has_trajectory = true,
+                    b"steps" => has_steps = true,
+                    _ => {}
+                }
+            }
         }
     }
-    if !tables.contains("gen_metadata") && !tables.contains("steps") {
+    if !has_gen_metadata && !has_steps {
         return Ok(None);
     }
 
-    let generations = if tables.contains("gen_metadata") {
+    let generations = if has_gen_metadata {
         read_metadata_table(
             &conn,
             "SELECT idx, data FROM gen_metadata ORDER BY rowid",
@@ -99,7 +104,7 @@ pub fn read_antigravity_database(
     };
 
     let mut trajectory_timestamp: Option<f64> = None;
-    if tables.contains("trajectory_metadata_blob") {
+    if has_trajectory {
         let mut stmt = conn.prepare("SELECT data FROM trajectory_metadata_blob")?;
         let mut rows = stmt.query([])?;
         while let Some(row) = rows.next()? {
@@ -111,13 +116,11 @@ pub fn read_antigravity_database(
                     "Invalid Antigravity metadata blob".into(),
                 ));
             };
-            let message = decode_protobuf_fields(blob, Some(TRAJECTORY_FIELDS))?;
-            let nested = nested_protobuf(&message, 2, Some(TIMESTAMP_FIELDS))?;
-            trajectory_timestamp = protobuf_timestamp(&nested);
+            trajectory_timestamp = decode_trajectory_timestamp(blob)?;
         }
     }
 
-    let steps = if tables.contains("steps") {
+    let steps = if has_steps {
         read_metadata_table(
             &conn,
             "SELECT idx, metadata AS data FROM steps ORDER BY rowid",

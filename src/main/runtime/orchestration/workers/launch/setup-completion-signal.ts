@@ -15,9 +15,15 @@ export function buildObservedSetupCommand(
   platform: SetupRunnerCommandPlatform,
   completionToken: string,
   // Preserve runner shell selection so WSL drive paths stay /mnt/c rather than Git Bash /c.
-  shell?: SetupRunnerShell
+  shell?: SetupRunnerShell,
+  posixShellExecutable = '/bin/bash'
 ): { command: string; env?: Record<string, string> } {
-  const resolution = resolveSetupRunnerCommand(runnerScriptPath, platform, shell)
+  const resolution = resolveSetupRunnerCommand(
+    runnerScriptPath,
+    platform,
+    shell,
+    posixShellExecutable
+  )
   if (resolution.shell === 'windows') {
     const script = [
       `$runner = $env:${WINDOWS_SETUP_RUNNER_ENV}`,
@@ -44,7 +50,10 @@ export function buildObservedSetupCommand(
     `printf '\\n${setupCompletionMarkerPrefix(completionToken)}%s\\n' "$status"`,
     'exit "$status"'
   ].join('; ')
-  return { command: `bash -lc ${quotePosixShell(script)}` }
+  const shellBin =
+    platform === 'posix' && posixShellExecutable.startsWith('/') ? posixShellExecutable : 'bash'
+  const loginFlag = shellBin.endsWith('/sh') ? '-c' : '-lc'
+  return { command: `${shellBin} ${loginFlag} ${quotePosixShell(script)}` }
 }
 
 export function createSetupCompletionScanner(

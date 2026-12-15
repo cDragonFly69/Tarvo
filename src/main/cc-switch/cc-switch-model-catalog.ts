@@ -1,17 +1,14 @@
-import { z } from 'zod'
-import {
-  isCcSwitchEffort,
-  isCcSwitchModelId,
-  type CcSwitchModel,
-  type CcSwitchModelCatalogRequest
+import type {
+  CcSwitchModel,
+  CcSwitchModelCatalogRequest
 } from '../../shared/cc-switch/cc-switch-types'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { readFetchResponseJsonWithinLimit } from '../../shared/network/fetch-response-body'
 import { getMainHttpClient, type MainHttpClient } from '../network/http-client'
 import {
   readCcSwitchModelCatalogSourceOffMain,
   type CcSwitchModelCatalogSource
 } from './cc-switch-route-worker-client'
+import { parseCcSwitchModelCatalogPageViaRust } from '../rate-limits/rust-provider-protocol-client'
 
 const MAX_MODELS = 2048
 const MAX_CATALOG_BYTES = 2 * 1024 * 1024
@@ -19,32 +16,6 @@ const REQUEST_TIMEOUT_MS = 15_000
 const CACHE_DURATION_MS = 5 * 60_000
 const MAX_CACHED_PROVIDERS = 32
 const MAX_PAGES = 8
-const DEEPSEEK_ANTHROPIC_EFFORTS = ['low', 'high', 'max']
-const DEEPSEEK_ANTHROPIC_MODELS = new Set(['deepseek-flash', 'deepseek-v4-pro'])
-const modelPage = lazyZodSchema(() =>
-  z.object({
-    data: z
-      .array(
-        z.object({
-          id: z.string().refine(isCcSwitchModelId),
-          display_name: z.string().max(512).optional(),
-          effort: z
-            .object({
-              supported_levels: z
-                .array(z.string().regex(/^[a-z0-9_-]{1,32}$/i))
-                .max(16)
-                .refine((levels) => levels.every(isCcSwitchEffort))
-                .refine((levels) => new Set(levels).size === levels.length)
-                .optional()
-            })
-            .optional()
-        })
-      )
-      .max(MAX_MODELS),
-    has_more: z.boolean().optional(),
-    last_id: z.string().refine(isCcSwitchModelId).optional()
-  })
-)
 
 function isOfficialDeepSeekAnthropic(provider: CcSwitchModelCatalogSource): boolean {
   try {
@@ -64,20 +35,6 @@ function isOfficialDeepSeekAnthropic(provider: CcSwitchModelCatalogSource): bool
     return false
   }
 }
-
-const geminiModelPage = lazyZodSchema(() =>
-  z.object({
-    models: z
-      .array(
-        z.object({
-          name: z.string().min(1).max(512),
-          displayName: z.string().max(512).optional()
-        })
-      )
-      .max(MAX_MODELS),
-    nextPageToken: z.string().max(512).optional()
-  })
-)
 
 async function fetchGeminiModelCatalog(
   provider: CcSwitchModelCatalogSource,
@@ -116,43 +73,37 @@ async function fetchGeminiModelCatalog(
       }
       throw new Error(`This provider’s model catalog returned HTTP ${response.status}.`)
     }
-    let listing: z.infer<typeof geminiModelPage>
+    let rawPayload: unknown
     try {
-      listing = geminiModelPage.parse(
-        await readFetchResponseJsonWithinLimit(response, MAX_CATALOG_BYTES)
-      )
+      rawPayload = await readFetchResponseJsonWithinLimit(response, MAX_CATALOG_BYTES)
     } catch {
       throw new Error('This provider returned an invalid or oversized model catalog.')
     }
-    for (const entry of listing.models) {
-      const id = entry.name.replace(/^models\//, '')
-      if (!isCcSwitchModelId(id)) {
-        continue
-      }
-      const label = entry.displayName?.trim() || id
+    const parsedPage = await parseCcSwitchModelCatalogPageViaRust({
+      protocol: 'gemini',
+      payload: rawPayload
+    })
+    for (const entry of parsedPage.models) {
       if (
-        [id, label].some(
+        [entry.id, entry.label].some(
           (value) =>
             value === provider.key || (provider.key.length >= 12 && value.includes(provider.key))
         )
       ) {
         throw new Error('This provider’s model catalog contains sensitive configuration data.')
       }
-      if (/\p{Cc}/u.test(label)) {
-        throw new Error('This provider returned an invalid model label.')
-      }
-      models.set(id, { id, label, reasoningLevels: [] })
+      models.set(entry.id, entry)
     }
     if (models.size > MAX_MODELS) {
       throw new Error('This provider’s model catalog exceeds the model limit.')
     }
-    if (!listing.nextPageToken) {
+    if (!parsedPage.nextCursor) {
       return [...models.values()]
     }
-    if (tokens.has(listing.nextPageToken)) {
+    if (tokens.has(parsedPage.nextCursor)) {
       throw new Error('This provider returned an invalid model catalog cursor.')
     }
-    pageToken = listing.nextPageToken
+    pageToken = parsedPage.nextCursor
     tokens.add(pageToken)
   }
   throw new Error('This provider’s model catalog exceeds the page limit.')
@@ -212,50 +163,38 @@ export async function fetchCcSwitchModelCatalog(
         }
         throw new Error(`This provider’s model catalog returned HTTP ${response.status}.`)
       }
-      let listing: z.infer<typeof modelPage>
+      let rawPayload: unknown
       try {
-        listing = modelPage.parse(
-          await readFetchResponseJsonWithinLimit(response, MAX_CATALOG_BYTES)
-        )
+        rawPayload = await readFetchResponseJsonWithinLimit(response, MAX_CATALOG_BYTES)
       } catch {
         throw new Error('This provider returned an invalid or oversized model catalog.')
       }
-      for (const model of listing.data) {
-        const label = model.display_name || model.id
-        const publishedEfforts = model.effort?.supported_levels
-        const reasoningLevels =
-          publishedEfforts ??
-          (deepSeekAnthropic && DEEPSEEK_ANTHROPIC_MODELS.has(model.id)
-            ? DEEPSEEK_ANTHROPIC_EFFORTS
-            : undefined)
+      const parsedPage = await parseCcSwitchModelCatalogPageViaRust({
+        protocol: provider.protocol,
+        payload: rawPayload,
+        officialDeepseekAnthropic: deepSeekAnthropic
+      })
+      for (const model of parsedPage.models) {
         if (
-          [model.id, label, ...(reasoningLevels ?? [])].some(
+          [model.id, model.label, ...model.reasoningLevels].some(
             (value) =>
               value === provider.key || (provider.key.length >= 12 && value.includes(provider.key))
           )
         ) {
           throw new Error('This provider’s model catalog contains sensitive configuration data.')
         }
-        if (/\p{Cc}/u.test(label)) {
-          throw new Error('This provider returned an invalid model label.')
-        }
-        models.set(model.id, {
-          id: model.id,
-          label,
-          reasoningLevels: reasoningLevels ? [...reasoningLevels] : [],
-          ...(publishedEfforts?.length === 0 ? { reasoningUnavailable: true } : {})
-        })
+        models.set(model.id, model)
       }
       if (models.size > MAX_MODELS) {
         throw new Error('This provider’s model catalog exceeds the model limit.')
       }
-      if (!listing.has_more) {
+      if (!parsedPage.hasMore) {
         return [...models.values()]
       }
-      if (!listing.last_id || cursors.has(listing.last_id)) {
+      if (!parsedPage.nextCursor || cursors.has(parsedPage.nextCursor)) {
         throw new Error('This provider returned an invalid model catalog cursor.')
       }
-      cursor = listing.last_id
+      cursor = parsedPage.nextCursor
       cursors.add(cursor)
     }
     if (endpointIndex === endpoints.length - 1) {

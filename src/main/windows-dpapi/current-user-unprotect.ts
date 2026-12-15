@@ -1,5 +1,6 @@
 import { runProcess } from '@tavro/process-host'
 import { windowsPowerShellPath } from '@tavro/process-host/windows-system-binary'
+import { rustClassifyDpapiUnprotectResult } from '../windows/rust-windows-metadata-client'
 
 const UNPROTECT_SCRIPT = [
   'try { Add-Type -AssemblyName System.Security.Cryptography.ProtectedData -ErrorAction Stop }',
@@ -22,10 +23,18 @@ export async function unprotectWindowsDpapiCurrentUser(blobBase64: string): Prom
     timeoutMs: 10_000,
     input: blobBase64
   })
-  if (result.timedOut || result.code === null) {
-    throw new Error('PowerShell DPAPI decryption did not finish')
+  const classified = rustClassifyDpapiUnprotectResult({
+    exitCode: result.code,
+    timedOut: result.timedOut,
+    stderr: result.stderr,
+    stdout: result.stdout
+  })
+  if (classified.status === 'error') {
+    throw new Error(`PowerShell DPAPI decryption did not finish (${classified.errorKind})`)
   }
-  return result.code === 0 ? Buffer.from(result.stdout.trim(), 'base64') : null
+  return classified.status === 'ok' && classified.plaintextBase64
+    ? Buffer.from(classified.plaintextBase64, 'base64')
+    : null
 }
 
 /** Shares one PowerShell run per distinct latest blob; a run that never finished is dropped so the next call retries. */

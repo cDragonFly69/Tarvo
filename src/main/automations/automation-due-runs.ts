@@ -1,10 +1,13 @@
 // One scheduler tick: each automation whose time came, a wait at its deadline or expiry included.
 import type { Automation } from '../../shared/automations/automation-definition'
-import { onceClaimed, onceDueAt, onceRunFinished } from '../../shared/automation-once'
 import { AutomationDispatchCancelledError } from './dispatch/automation-dispatch-cancelled-error'
 import { recordUnevaluableAutomation } from './dispatch/dispatch-refusal'
 import { runScheduledOccurrence, type AutomationTriggerRunContext } from './automation-trigger-runs'
-import { botAutomationWorkHoursHold, isDeferredBotAutomationRun } from './bot-automation-work-hours'
+import { botAutomationWorkHoursHoldViaRust } from './bot-automation-work-hours'
+import {
+  evaluateAutomationDueWindowViaRust,
+  toRustDueRunWindowInput
+} from './rust-automation-rules-client'
 
 /** Runs what is due, in list order; a malformed one never stops the rest. */
 export async function runDueAutomations(input: {
@@ -19,16 +22,48 @@ export async function runDueAutomations(input: {
     if (!input.isActive()) {
       break
     }
-    if (automation.enabled && automation.bot) {
-      for (const run of ctx.store
-        .listAutomationRuns(automation.id)
-        .filter(isDeferredBotAutomationRun)) {
+    const runs = ctx.store.listAutomationRuns(automation.id)
+    const hasPendingBotRuns =
+      automation.enabled &&
+      Boolean(automation.bot) &&
+      runs.some((entry) => entry.status === 'pending' && entry.trigger !== 'manual')
+    if (
+      !hasPendingBotRuns &&
+      !automation.once &&
+      (!automation.enabled || automation.nextRunAt > now)
+    ) {
+      continue
+    }
+    let decision
+    try {
+      decision = await evaluateAutomationDueWindowViaRust(
+        toRustDueRunWindowInput({
+          automation,
+          runs,
+          now,
+          wakeGateDelayMs: ctx.wakeGateDelayMs
+        })
+      )
+    } catch (error) {
+      if (
+        !(error instanceof AutomationDispatchCancelledError) &&
+        input.isActive() &&
+        ctx.store.listAutomations().some((current) => current.id === automation.id)
+      ) {
+        await recordUnevaluableAutomation({ runs: ctx.runs, automation, error })
+      }
+      continue
+    }
+
+    if (automation.enabled && automation.bot && decision.deferredRunIds.length > 0) {
+      const deferredSet = new Set(decision.deferredRunIds)
+      for (const run of runs.filter((entry) => deferredSet.has(entry.id))) {
         if (!input.isActive()) {
           return
         }
         try {
           const target = ctx.resolveTarget(automation)
-          if (botAutomationWorkHoursHold(target, run, now)) {
+          if (await botAutomationWorkHoursHoldViaRust(target, run, now)) {
             continue
           }
           // A paused bot or an unavailable host remains governed by the original dispatch checks.
@@ -47,16 +82,16 @@ export async function runDueAutomations(input: {
         }
       }
     }
-    if (automation.once && (await removeFinishedWait(ctx, automation.id))) {
+    if (decision.removeFinishedWait && (await removeFinishedWait(ctx, automation.id))) {
       continue
     }
-    if (!automation.enabled || (onceDueAt(automation) ?? automation.nextRunAt) > now) {
+    if (!decision.due) {
       continue
     }
     try {
       await (automation.once
         ? runOnceDue(ctx, automation.id, now)
-        : runScheduledOccurrence(ctx, input.captureTarget(automation), now))
+        : runScheduledOccurrence(ctx, input.captureTarget(automation), now, decision))
     } catch (error) {
       if (
         !(error instanceof AutomationDispatchCancelledError) &&
@@ -74,7 +109,7 @@ async function removeFinishedWait(
   ctx: AutomationTriggerRunContext,
   automationId: string
 ): Promise<boolean> {
-  if (!ctx.once || !onceRunFinished(ctx.store.listAutomationRuns(automationId))) {
+  if (!ctx.once) {
     return false
   }
   try {
@@ -97,19 +132,25 @@ export async function runOnceDue(
 ): Promise<void> {
   const admitted = await ctx.inLane(automationId, async () => {
     const automation = ctx.store.listAutomations().find((entry) => entry.id === automationId)
-    const dueAt = automation ? onceDueAt(automation) : null
-    if (
-      !automation?.enabled ||
-      dueAt === null ||
-      dueAt > now ||
-      onceClaimed(ctx.store.listAutomationRuns(automationId))
-    ) {
+    if (!automation?.once) {
       return null
     }
-    if (automation.once?.by === undefined) {
+    const decision = await evaluateAutomationDueWindowViaRust(
+      toRustDueRunWindowInput({
+        automation,
+        runs: ctx.store.listAutomationRuns(automationId),
+        now,
+        wakeGateDelayMs: ctx.wakeGateDelayMs
+      })
+    )
+    if (decision.action === 'once_expire') {
       await ctx.once?.expire(automation)
       return null
     }
+    if (decision.action !== 'once_run_deadline' || decision.dueAt === undefined) {
+      return null
+    }
+    const dueAt = decision.dueAt
     const target = ctx.resolveTarget(automation)
     const refusal = await ctx.describeRefusal(target)
     // A refused deadline run claims nothing, so the next tick tries again.

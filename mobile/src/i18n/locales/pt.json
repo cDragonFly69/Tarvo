@@ -3090,7 +3090,8 @@
       "waitForStart": "Aguarde o agente terminar de iniciar.",
       "writeFailed": "O Tavro não conseguiu repassar esta mensagem ao agente, por isso ela não foi enviada.",
       "pluginInputRequired": "{{agent}} parou porque o plugin \"{{plugin}}\" está aguardando uma entrada em um painel de terminal. Desative o plugin para sessões de chat ou execute a tarefa em um terminal {{agent}}.",
-      "unconfirmed": "Não foi possível confirmar se isto foi enviado. Não foi reenviado."
+      "unconfirmed": "Não foi possível confirmar se isto foi enviado. Não foi reenviado.",
+      "codexOfficialClientRequired": "Esta conta só permite clientes oficiais do Codex (HTTP 403). Escolha outro provedor nesta conversa ou use o cliente oficial do Codex."
     },
     "fileReader": {
       "copyReviewNotes": "Copiar notas de revisão",

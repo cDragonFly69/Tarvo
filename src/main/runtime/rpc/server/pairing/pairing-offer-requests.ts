@@ -4,7 +4,7 @@ import type {
   PairingCreateOfferParams,
   PairingCreateOfferResult
 } from '../../../../../shared/remote-runtime/pairing/pairing-create-offer-contract'
-import { classifyRemotePairingHostname } from '../../../../../shared/remote-runtime/pairing/remote-pairing-address'
+import { classifyRemotePairingHostnameViaRust } from '../../mobile/rust-mobile-pairing-bridge'
 import type { RuntimePairingReach } from '../../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
 import { renderServePairingQr } from '../../../../server/serve-pairing-output'
 import { NETWORK_EXPOSURE_FAILED_GUIDANCE } from './network/network-exposure-guidance'
@@ -46,7 +46,7 @@ function servesThisComputerOnly(reach: RuntimePairingReach | undefined, address:
     return false
   }
   const hostname = resolveAdvertisedPairingHostname(address)
-  return hostname !== null && classifyRemotePairingHostname(hostname) === 'loopback'
+  return hostname !== null && classifyRemotePairingHostnameViaRust(hostname) === 'loopback'
 }
 
 async function pairingAddress(

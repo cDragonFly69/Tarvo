@@ -29,6 +29,7 @@ import {
   renderPendingCreationVirtualRow
 } from './notice-rows'
 import { renderWorktreeItemRow, type WorktreeItemRowContext } from './item-row'
+import { ProjectFlatSessionList } from './ProjectFlatSessionList'
 import { LineageGuides } from './lineage-guides'
 import { renderWorktreeSectionHeaderRow } from './SectionHeader'
 import type { SectionHeaderRowContext } from './section-header-row-context'
@@ -176,6 +177,24 @@ export function renderWorktreeVirtualRow(
       vItem,
       measureVirtualRowElement: ctx.measureVirtualRowElement
     })
+  }
+
+  if (row.type === 'project-sessions') {
+    return (
+      <div
+        key={vItem.key}
+        role="presentation"
+        data-worktree-virtual-row
+        data-worktree-virtual-row-key={String(vItem.key)}
+        data-worktree-virtual-row-start={vItem.start}
+        data-index={vItem.index}
+        ref={ctx.measureVirtualRowElement}
+        className="absolute left-0 right-0 top-0"
+        style={{ transform: getVirtualRowTransform(vItem.start) }}
+      >
+        <ProjectFlatSessionList row={row} />
+      </div>
+    )
   }
 
   const frame = ctx.projection.frames[vItem.index]

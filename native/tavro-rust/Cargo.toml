@@ -5,6 +5,9 @@ members = [
   "crates/tavro-history",
   "crates/tavro-workspace",
   "crates/tavro-runtime",
+  "crates/tavro-tools",
+  "crates/tavro-remote",
+  "crates/tavro-desktop",
   "crates/tavro-cli"
 ]
 resolver = "2"

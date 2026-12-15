@@ -2857,7 +2857,8 @@
       "waitForBackgroundTasks": "Warten, bis die Hintergrundaufgaben abgeschlossen sind.",
       "waitForStart": "Warten, bis der Agent vollständig gestartet ist.",
       "writeFailed": "Tavro konnte diese Nachricht nicht an den Agenten übergeben, daher wurde sie nicht gesendet.",
-      "pluginInputRequired": "{{agent}} wurde angehalten, weil das Plugin „{{plugin}}“ in einem Terminalbereich auf eine Eingabe wartet. Deaktiviere das Plugin für Chatsitzungen oder führe die Aufgabe in einem {{agent}}-Terminal aus."
+      "pluginInputRequired": "{{agent}} wurde angehalten, weil das Plugin „{{plugin}}“ in einem Terminalbereich auf eine Eingabe wartet. Deaktiviere das Plugin für Chatsitzungen oder führe die Aufgabe in einem {{agent}}-Terminal aus.",
+      "codexOfficialClientRequired": "Dieses Konto lässt nur offizielle Codex-Clients zu (HTTP 403). Wähle für diesen Chat einen anderen Anbieter oder nutze den offiziellen Codex-Client."
     },
     "fileReader": {
       "copyReviewNotes": "Review-Notizen kopieren",

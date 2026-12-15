@@ -1,4 +1,5 @@
 import type { BrowserPasswordFormKind } from '../../shared/browser/passwords/browser-passwords-types'
+import { rustDecideBrowserPasswordSave } from './rust-password-vault-client'
 
 export type BrowserPasswordSavedLogin = { id: string; username: string; password: string }
 
@@ -18,29 +19,5 @@ export function decideBrowserPasswordSave(input: {
   formKind: BrowserPasswordFormKind
   saved: BrowserPasswordSavedLogin[]
 }): BrowserPasswordSaveDecision {
-  const username = input.username?.trim() ?? ''
-  if (username) {
-    const sameUser = input.saved.find((login) => login.username === username)
-    if (!sameUser) {
-      return { kind: 'save', username, password: input.password }
-    }
-    return sameUser.password === input.password
-      ? { kind: 'none', usedEntryId: sameUser.id }
-      : { kind: 'update', entryId: sameUser.id, username, password: input.password }
-  }
-  // No username field (re-auth prompts, change-password pages): match by password instead.
-  const samePassword = input.saved.find((login) => login.password === input.password)
-  if (samePassword) {
-    return { kind: 'none', usedEntryId: samePassword.id }
-  }
-  const onlySaved = input.saved.length === 1 ? input.saved[0] : undefined
-  if (input.formKind === 'change' && onlySaved) {
-    return {
-      kind: 'update',
-      entryId: onlySaved.id,
-      username: onlySaved.username,
-      password: input.password
-    }
-  }
-  return { kind: 'save', username: '', password: input.password }
+  return rustDecideBrowserPasswordSave(input)
 }

@@ -16,7 +16,7 @@ import {
   matchesAntigravityAccount,
   type AntigravityGatewayOAuthCredential
 } from './native-account-gateway-credentials'
-import { antigravityAccountState } from './native-account-state'
+import { projectAntigravityAccountState } from './native-account-state'
 import type {
   AntigravityAccountStore,
   AntigravityAccountVault,
@@ -55,7 +55,7 @@ export class AntigravityAccountService {
     const profiles = await this.profiles.read(snapshot.vault.accounts)
     const preview = applyAntigravityAccountProfiles(snapshot.vault, profiles)
     if (preview.vault === snapshot.vault) {
-      return attachAntigravityAvatarErrors(this.state(snapshot), preview.errors)
+      return attachAntigravityAvatarErrors(await this.state(snapshot), preview.errors)
     }
     return this.serialize(async () => {
       const latest = await this.reconcile()
@@ -63,7 +63,7 @@ export class AntigravityAccountService {
       if (vault !== latest.vault) {
         await this.store.write(vault)
       }
-      return attachAntigravityAvatarErrors(this.state({ ...latest, vault }), errors)
+      return attachAntigravityAvatarErrors(await this.state({ ...latest, vault }), errors)
     })
   }
 
@@ -285,15 +285,15 @@ export class AntigravityAccountService {
     return true
   }
 
-  private state(snapshot: {
+  private async state(snapshot: {
     vault: AntigravityAccountVault
     current: AntigravityNativeCredential | null
-  }): AntigravityAccountState {
+  }): Promise<AntigravityAccountState> {
     const { vault, current } = snapshot
     const active = current
       ? vault.accounts.find((entry) => this.matches(entry, current))
       : undefined
-    return antigravityAccountState(vault, current, active)
+    return projectAntigravityAccountState(vault, current, active)
   }
 
   /** Main-process only: returns decrypted OAuth tokens for local CLIProxyAPI gateway sync. */

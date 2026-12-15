@@ -22667,7 +22667,8 @@
         "modelNotSelected": "{{agent}} não tem nenhum modelo selecionado. Verifique a seleção de modelo e o login do {{agent}} e envie novamente.",
         "pluginInputRequired": "{{agent}} parou porque o plugin \"{{plugin}}\" está aguardando uma entrada em um painel de terminal. Desative o plugin para sessões de chat ou execute a tarefa em um terminal {{agent}}.",
         "claudeEffortInvalid": "O nível de esforço do Claude é inválido; selecione low, medium, high, xhigh ou max e envie novamente.",
-        "unconfirmed": "Não foi possível confirmar se esta mensagem foi enviada. Ela não foi reenviada."
+        "unconfirmed": "Não foi possível confirmar se esta mensagem foi enviada. Ela não foi reenviada.",
+        "codexOfficialClientRequired": "Esta conta só permite clientes oficiais do Codex (HTTP 403). Escolha outro provedor nesta conversa ou use o cliente oficial do Codex."
       },
       "writeNotice": {
         "notDoneReadHistory": "Não foi possível carregar o histórico deste chat.",

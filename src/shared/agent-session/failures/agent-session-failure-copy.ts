@@ -130,6 +130,8 @@ export const AGENT_SESSION_FAILURE_COPY = {
     "{{agent}} couldn't respond because the service is busy. Pick another model, or wait a little and send again.",
   providerSafetyStopped:
     '{{agent}} stopped this response after a safety check. Review your request and send again.',
+  codexOfficialClientRequired:
+    'This account only supports official Codex clients (HTTP 403). Choose another provider in this chat or use the official Codex client.',
   providerResponseFailed:
     "{{agent}} couldn't finish this response. Open Details for more information.",
   providerResponseFailedQuoted: "{{agent}} couldn't finish this response: {{detail}}.",
@@ -275,13 +277,19 @@ export function agentCliInstallationFailureWords(
   }
   const codexInstallation =
     refusal?.code === 'agent_session_operation_invalid' ? refusal.details?.codexInstallation : null
-  if (!codexInstallation) {
-    return null
-  }
-  const { installedVersion, minimumVersion } = codexInstallation
-  return installedVersion === null
-    ? say('cliMissing', { agent: 'Codex' })
-    : agentCliTooOldWords({ agent: 'codex', installedVersion, minimumVersion }, say, host)
+  return !codexInstallation
+    ? null
+    : codexInstallation.installedVersion === null
+      ? say('cliMissing', { agent: 'Codex' })
+      : agentCliTooOldWords(
+          {
+            agent: 'codex',
+            installedVersion: codexInstallation.installedVersion,
+            minimumVersion: codexInstallation.minimumVersion
+          },
+          say,
+          host
+        )
 }
 
 /** The host's words, and any surface without translations. */
@@ -294,31 +302,4 @@ export const sayAgentSessionFailureEnglish: AgentSessionFailureSay = (id, values
   )
 }
 
-/** Translate authored original-chat refusals without changing other fork failures. */
-export function agentSessionForkSourceFailureWords(
-  message: string,
-  agent: string,
-  say: AgentSessionFailureSay
-): string | null {
-  for (const id of [
-    'forkOriginalMissing',
-    'forkOriginalUnavailable',
-    'forkOriginalMissingNamed',
-    'forkOriginalUnavailableNamed',
-    'forkOriginalLatestOnly',
-    'forkOriginalLatestOnlyNamed'
-  ] as const) {
-    const [prefix, suffix] = sayAgentSessionFailureEnglish(id, { agent }).split('{{detail}}')
-    if (
-      suffix === undefined
-        ? message === prefix
-        : message.startsWith(prefix) && message.endsWith(suffix)
-    ) {
-      return say(id, {
-        agent,
-        ...(suffix === undefined ? {} : { detail: message.slice(prefix.length, -suffix.length) })
-      })
-    }
-  }
-  return null
-}
+export { agentSessionForkSourceFailureWords } from './agent-session-fork-source-failure-words'

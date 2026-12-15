@@ -1,5 +1,5 @@
 import React from 'react'
-import { Search, SquarePen } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/index'
 import { SetupGuideSidebarEntry } from '../../setup-guide/SetupGuideSidebarEntry'
@@ -8,7 +8,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useBotsEnabled } from '@/lib/bot-catalog'
 import { SidebarBotsNavEntry } from '../../bots/SidebarBotsNavEntry'
-import { SidebarActiveProjectChip, SidebarProjectFilterButton } from './SidebarProjectFilterPopover'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
@@ -46,20 +45,14 @@ const SidebarNav = React.memo(function SidebarNav({ onOpenBot }: { onOpenBot?: (
   // Subscribe across this memo boundary; translate still handles pseudo-localization.
   useTranslation()
   const openModal = useAppStore((s) => s.openModal)
-  const filterRepoIds = useAppStore((s) => s.filterRepoIds)
-
-  const handleNewSession = (): void => {
-    const repoId = filterRepoIds.length === 1 ? filterRepoIds[0] : undefined
-    openModal('new-workspace-composer', repoId ? { repoId } : undefined)
-  }
 
   return (
     <div
-      className="flex flex-col gap-1 px-2 pt-2 pb-1.5"
+      className="flex flex-col gap-1 px-2 pt-2 pb-1"
       data-contextual-tour-target="sidebar-navigation"
     >
-      {/* 1:1 T3 Code top bar: Search + Project Filter Popover + New Session */}
-      <div className="flex items-center gap-1">
+      {/* Pure global search bar covering projects and Bot sessions; project controls live on the Projects header. */}
+      <div className="flex items-center" data-sidebar-top-search-bar="">
         <button
           type="button"
           onClick={() => openModal('worktree-palette')}
@@ -81,19 +74,7 @@ const SidebarNav = React.memo(function SidebarNav({ onOpenBot }: { onOpenBot?: (
             {t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
           </span>
         </button>
-        <SidebarProjectFilterButton />
-        <button
-          type="button"
-          data-sidebar-new-session=""
-          onClick={handleNewSession}
-          aria-label={t('sidebar.nav.newSession', 'New session')}
-          title={t('sidebar.nav.newSession', 'New session')}
-          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-worktree-sidebar-foreground/70 transition-colors hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground"
-        >
-          <SquarePen className="size-[17px]" strokeWidth={1.75} aria-hidden />
-        </button>
       </div>
-      <SidebarActiveProjectChip />
       {botsEnabled ? <SidebarBotsNavEntry onOpenBot={onOpenBot} /> : null}
       <SetupGuideSidebarEntry />
     </div>

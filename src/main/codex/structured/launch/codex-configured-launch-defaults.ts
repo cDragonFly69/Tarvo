@@ -1,8 +1,15 @@
 import type { AgentSessionModelOption } from '../../../../shared/agent-session/options/model-catalog/agent-session-model-option'
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
+import {
+  isCodexRustStartupUnavailableError,
+  parseCodexConfigReadViaRust,
+  planCodexStartupViaRust
+} from '../../app-server/rust-codex-startup-client'
 
-// Bound config reads so a slow app-server cannot hold the model listing.
-export const CODEX_CONFIG_READ_TIMEOUT_MS = 3_000
+// Cold-start budget avoids false 3s timeouts while still bounding slow app-servers.
+export const CODEX_CONFIG_READ_COLD_START_TIMEOUT_MS = 15_000
+export const CODEX_CONFIG_READ_WARM_TIMEOUT_MS = 8_000
+export const CODEX_CONFIG_READ_TIMEOUT_MS = CODEX_CONFIG_READ_COLD_START_TIMEOUT_MS
 const DEFAULT_MODEL_PROVIDER = 'openai'
 
 export type CodexConfiguredLaunchDefaults = {
@@ -64,12 +71,21 @@ export async function readCodexConfiguredLaunchDefaults(
   timeoutMs: number | null = CODEX_CONFIG_READ_TIMEOUT_MS,
   cwd?: string
 ): Promise<CodexConfiguredLaunchDefaults | null> {
+  const plan = await planCodexStartupViaRust({
+    callerTimeoutMs: timeoutMs,
+    isColdStart: true,
+    phase: 'config_read'
+  })
   try {
     const response = await connection.request('config/read', cwd ? { cwd } : {}, {
-      timeoutMs: timeoutMs === null ? null : Math.min(timeoutMs, CODEX_CONFIG_READ_TIMEOUT_MS)
+      timeoutMs: timeoutMs === null ? null : plan.effectiveTimeoutMs
     })
-    return codexConfiguredLaunchDefaults(response)
-  } catch {
+    const parsed = await parseCodexConfigReadViaRust(response)
+    return parsed.configuredDefaults
+  } catch (error) {
+    if (isCodexRustStartupUnavailableError(error)) {
+      throw error
+    }
     // Refusal and transport failure leave configuration unknown.
     return null
   }

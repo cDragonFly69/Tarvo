@@ -1,7 +1,8 @@
 import { app, ipcMain, type IpcMainInvokeEvent } from 'electron'
 import { join } from 'node:path'
 import type { ClaudeRateLimitAccountsState } from '../../shared/agent-accounts/managed-account-types'
-import { subscriptionProviders } from '../../shared/cc-switch/cc-switch-subscriptions'
+import { projectSubscriptionProvidersViaRust } from '../rate-limits/rust-account-projection-client'
+import { attachSessionEffectiveRoute } from './cc-switch-effective-route'
 import { bundledOfficialModelCatalogs } from '../../shared/cc-switch/cc-switch-official-catalog-snapshot'
 import { isAgentSessionId } from '../../shared/agent-session/lifecycle/agent-session-record'
 import {
@@ -68,10 +69,30 @@ export function registerCcSwitchHandlers(
     if (app === 'antigravity') {
       return []
     }
-    return subscriptionProviders(
-      app,
+    const state =
       app === 'codex' ? await accountService.listAccounts() : claudeAccounts.listAccounts()
-    )
+    const systemDefaultEmail =
+      'systemDefault' in state
+        ? (state.systemDefault?.email ?? null)
+        : 'systemDefaultEmail' in state
+          ? (state.systemDefaultEmail ?? null)
+          : null
+    return projectSubscriptionProvidersViaRust({
+      app,
+      activeAccountId: state.activeAccountId,
+      systemDefaultEmail,
+      accounts: state.accounts.map((account) => ({
+        id: account.id,
+        email: account.email,
+        displayName: account.displayName ?? null,
+        managedRuntime:
+          'managedHomeRuntime' in account
+            ? (account.managedHomeRuntime ?? null)
+            : 'managedAuthRuntime' in account
+              ? (account.managedAuthRuntime ?? null)
+              : null
+      }))
+    })
   })
   ipcMain.handle('ccSwitch:list', (event, app: unknown) => {
     assertMainFrame(event)
@@ -123,20 +144,26 @@ export function registerCcSwitchHandlers(
       cachedOnly: 'cachedOnly' in input && input.cachedOnly === true
     })
   })
+  const routeDeps = { accountService, claudeAccounts }
+
   ipcMain.handle('ccSwitch:selection', async (event, sessionId: unknown) => {
     assertMainFrame(event)
     const { host, store, record } = localStore(sessionId)
     if (store.readOnly) {
-      return {
-        route: record.ccSwitch?.route ?? null,
-        canChange: false,
-        canChangeOptions: false,
-        reason: 'This chat store is read-only.'
-      }
+      return attachSessionEffectiveRoute(
+        record,
+        {
+          route: record.ccSwitch?.route ?? null,
+          canChange: false,
+          canChangeOptions: false,
+          reason: 'This chat store is read-only.'
+        },
+        routeDeps
+      )
     }
     const available = sessionCcSwitchSelection(record, false)
     if (!available.canChange) {
-      return available
+      return attachSessionEffectiveRoute(record, available, routeDeps)
     }
     const session = await host.conversation(record.sessionId)
     return host.serialize(record.sessionId, async () => {
@@ -146,20 +173,24 @@ export function registerCcSwitchHandlers(
         !(await host.launchChanges().canChange(record.sessionId))
       )
       if (current.provider !== 'codex') {
-        return selection
+        return attachSessionEffectiveRoute(current, selection, routeDeps)
       }
       const liveHome = session.child?.accountHome
       if (current.ccSwitch && current.ccSwitch.source !== 'official') {
         const defaultEffort = readCodexConfiguredEffort(
           agentSessionAccountHomePath(liveHome ?? current.accountHome)
         )
-        return defaultEffort ? { ...selection, defaultEffort } : selection
+        return attachSessionEffectiveRoute(
+          current,
+          defaultEffort ? { ...selection, defaultEffort } : selection,
+          routeDeps
+        )
       }
       const home = agentSessionAccountHomePath(
         liveHome ?? (await host.deps.launchAccountHome?.(current)) ?? current.accountHome
       )
       const defaultEffort = readCodexConfiguredEffort(home)
-      return home
+      const enriched = home
         ? {
             ...selection,
             ...(defaultEffort ? { defaultEffort } : {}),
@@ -172,6 +203,7 @@ export function registerCcSwitchHandlers(
         : defaultEffort
           ? { ...selection, defaultEffort }
           : selection
+      return attachSessionEffectiveRoute(current, enriched, routeDeps)
     })
   })
   ipcMain.handle('ccSwitch:select', async (event, raw: unknown) => {

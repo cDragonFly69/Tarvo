@@ -2982,7 +2982,8 @@
       "waitForBackgroundTasks": "백그라운드 작업이 끝날 때까지 기다리세요.",
       "waitForStart": "에이전트가 시작을 마칠 때까지 기다리세요.",
       "writeFailed": "Tavro가 이 메시지를 에이전트에 전달하지 못해 전송되지 않았습니다.",
-      "pluginInputRequired": "\"{{plugin}}\" 플러그인이 터미널 창에서 입력을 기다리고 있어 {{agent}}이(가) 중지되었습니다. 채팅 세션에서 플러그인을 비활성화하거나 {{agent}} 터미널에서 작업을 실행하세요."
+      "pluginInputRequired": "\"{{plugin}}\" 플러그인이 터미널 창에서 입력을 기다리고 있어 {{agent}}이(가) 중지되었습니다. 채팅 세션에서 플러그인을 비활성화하거나 {{agent}} 터미널에서 작업을 실행하세요.",
+      "codexOfficialClientRequired": "이 계정은 Codex 공식 클라이언트만 허용합니다(HTTP 403). 이 채팅에서 다른 제공업체를 선택하거나 공식 클라이언트를 사용하세요."
     },
     "fileReader": {
       "copyReviewNotes": "리뷰 메모 복사",

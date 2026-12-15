@@ -31,7 +31,7 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
 
   async refreshIfStale(): Promise<RateLimitState> {
     // Reconnecting mobile needs fresh data, but subscription replay must not force redundant fetches.
-    const plan = this.getActiveWindowRefreshPlan(Date.now())
+    const plan = await this.getActiveWindowRefreshPlanViaRust(Date.now())
     await this.runActiveWindowRefreshPlan(plan)
     return this.getState()
   }

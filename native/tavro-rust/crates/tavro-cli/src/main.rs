@@ -8,6 +8,7 @@ use tavro_usage::{Projection, Provider};
 mod github_cli_login;
 mod mcp;
 mod memory_sources;
+mod quota_and_catalog;
 mod rpc;
 
 #[derive(Parser)]
@@ -29,6 +30,8 @@ enum Command {
     },
     /// Read and merge Antigravity SQLite/protobuf usage databases or journal turns.
     AntigravityUsage,
+    /// Parse provider quota responses and normalize/merge model catalogs over NDJSON stdio.
+    QuotaAndCatalog,
     /// Select the active Pi transcript branch through a bounded private stream.
     PiHistory,
     /// Validate and stream Codex rollout history segments through a bounded private stream.
@@ -81,12 +84,60 @@ enum Command {
     WorkspaceWatcherOps,
     /// Serve Git status porcelain parsing, worktree listing, diff stamps, and index-lock wait.
     WorkspaceGit,
+    /// Serve workspace path authorization, containment, and symlink safety checks over NDJSON stdio.
+    WorkspaceFileAuth,
+    /// Serve bounded local file I/O, directory classification, and atomic writes over NDJSON stdio.
+    WorkspaceFileIo,
     /// Run a controlled subprocess in an isolated process group with bounded output and cancellation.
     RuntimeRun,
     /// Probe or reap a POSIX process tree or parse a process table snapshot.
     RuntimeProbeTree,
     /// Serve bounded PTY scrollback ring buffers and producer-pause flow control over NDJSON stdio.
     RuntimePtyScrollback,
+    /// Serve daemon endpoint ownership, health checks, process scopes, and checkpoint recovery over NDJSON stdio.
+    RuntimeDaemonLifecycle,
+    /// Serve runtime spawn admission, host terminal ledger, process growth breaker, and crash attribution over NDJSON stdio.
+    RuntimeAdmission,
+    /// Serve local process-host probing, lsof checks, and Windows tree termination over NDJSON stdio.
+    RuntimeProcessHost,
+    /// Serve Codex app-server startup handshake planning, frame classification, diagnostics, and probe over NDJSON stdio.
+    RuntimeCodexStartup,
+    /// Serve workspace setup policy decisions and canonical POSIX shell resolution over NDJSON stdio.
+    RuntimeWorkspaceSetupPolicy,
+    /// Serve tool permissions, plugin containment/policy, and hook normalization over NDJSON stdio.
+    ToolsPolicyOps,
+    /// Parse execution-host IDs and resolve worktree execution-host ownership over bounded JSON lines.
+    RemoteRouting,
+    /// Parse OpenSSH config, alias claims, home/ProgramData paths, and SFTP path guards over bounded JSON lines.
+    RemoteSshConfig,
+    /// Expand SSH config Includes, IdentityFile tokens, verify known_hosts/host-keys, and wrap POSIX commands over bounded JSON lines.
+    RemoteSshProtocol,
+    /// Run deterministic SSH reconnect ladder, error classification, host sleep-hold, and multiplexer lane scheduler over bounded NDJSON stdio.
+    RemoteSshScheduler,
+    /// Persistent NDJSON stdio service for remote files, terminal args, frame codec, and daemon recovery
+    RemoteSshBridge,
+    /// Persistent NDJSON stdio service for mobile/web E2EE v2, pairing offers, relay protocol, and outbound budget
+    RemoteMobileBridge,
+    /// Parse WSL UNC paths, drive-mount remapping, and /proc/mounts filtering over bounded JSON lines.
+    RemoteWslPath,
+    /// Validate, clamp, and resolve desktop window bounds across displays over NDJSON stdio.
+    DesktopWindowBounds,
+    /// Evaluate updater release policy, semver comparison, manifest parsing, and SHA-512 verification over NDJSON stdio.
+    DesktopUpdaterPolicy,
+    /// Evaluate desktop menu rules, accelerator conflicts, and tray badge/attention state over NDJSON stdio.
+    DesktopMenuTray,
+    /// Evaluate notification delivery, cooldown, quiet hours, focus suppression, and needs_you fast-path over NDJSON stdio.
+    DesktopNotificationPolicy,
+    /// Parse Windows process identity/CIM rows, command-line recovery health, System32 paths, and DPAPI metadata over NDJSON stdio.
+    DesktopWindowsMetadata,
+    /// Evaluate browser navigation/external-app/popup/permission/cookie/snapshot policies over NDJSON stdio.
+    DesktopBrowserPolicy,
+    /// Evaluate browser password origin matching, CSV import, merge planning, save decision, and vault validation over NDJSON stdio.
+    DesktopPasswordVault,
+    /// Evaluate Code Workbench origin/port/auth/workspace/command/extension manifest policies over NDJSON stdio.
+    DesktopCodeWorkbench,
+    /// Verify downloaded update artifacts, Linux package recovery, and three-platform install preflight over NDJSON stdio.
+    DesktopUpdaterVerify,
     /// Merge Claude file totals or aggregate attributed report events.
     ClaudeRollups {
         #[arg(long)]
@@ -201,6 +252,18 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "usage.read.antigravity-sqlite",
                 "usage.merge.antigravity-usage",
                 "usage.read.antigravity-journal",
+                "usage.parse.quota-responses",
+                "usage.aggregate.windows",
+                "usage.schedule.refresh",
+                "models.normalize-catalog",
+                "accounts.project.metadata",
+                "accounts.project.providers",
+                "provider.protocol.normalize-model",
+                "provider.protocol.normalize-params",
+                "provider.protocol.codec",
+                "stream.terminal.evaluate",
+                "usage.classify.errors",
+                "usage.sanitize.error-summary",
                 "history.pi-active-branch",
                 "history.codex-local-history",
                 "history.hermes-sqlite-history",
@@ -228,6 +291,49 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "runtime.process-tree-probe",
                 "runtime.pty-scrollback",
                 "runtime.producer-pause",
+                "runtime.daemon-lifecycle",
+                "runtime.admission",
+                "runtime.process-host",
+                "runtime.codex-startup",
+                "runtime.workspace-setup-policy",
+                "tools.policy-ops",
+                "tools.manifest-validation",
+                "tools.mcp-registry",
+                "tools.bot-projection",
+                "tools.automation-rules",
+                "tools.automation-execution",
+                "remote.execution-host-routing",
+                "remote.ssh-config",
+                "remote.ssh-include-expand",
+                "remote.ssh-identity-tokens",
+                "remote.ssh-host-keys",
+                "remote.ssh-posix-command-wrap",
+                "remote.ssh-reconnect-ladder",
+                "remote.ssh-reconnect-errors",
+                "remote.ssh-host-sleep-hold",
+                "remote.ssh-mux-scheduler",
+                "remote.ssh-remote-files",
+                "remote.ssh-terminal-args",
+                "remote.ssh-frame-protocol",
+                "remote.ssh-daemon-recovery",
+                "remote.mobile-e2ee-v2",
+                "remote.mobile-e2ee-auth",
+                "remote.mobile-pairing",
+                "remote.mobile-relay-protocol",
+                "remote.wsl-paths",
+                "desktop.window-bounds",
+                "desktop.updater-policy",
+                "desktop.updater-manifest",
+                "desktop.menu-rules",
+                "desktop.tray-state",
+                "desktop.notification-policy",
+                "desktop.windows-metadata",
+                "desktop.dpapi-metadata",
+                "desktop.browser-navigation",
+                "desktop.browser-snapshot",
+                "desktop.password-vault",
+                "desktop.code-workbench",
+                "desktop.updater-verify",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -251,6 +357,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::AntigravityUsage => {
             return Ok(tavro_usage::serve_antigravity_usage(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::QuotaAndCatalog => {
+            return Ok(quota_and_catalog::serve(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);
@@ -368,6 +480,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 &mut stdout,
             )?);
         }
+        Command::ToolsPolicyOps => {
+            return Ok(tavro_tools::serve_tools_policy_ops(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
         Command::WorkspaceWatcherOps => {
             return Ok(tavro_workspace::serve_workspace_watcher_ops(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
@@ -377,6 +495,18 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         Command::WorkspaceGit => {
             return Ok(tavro_workspace::serve_workspace_git(
                 BufReader::with_capacity(64 * 1024, io::stdin()),
+                &mut stdout,
+            )?);
+        }
+        Command::WorkspaceFileAuth => {
+            return Ok(tavro_workspace::path_safety::serve_workspace_file_auth(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::WorkspaceFileIo => {
+            return Ok(tavro_workspace::file_io::serve_workspace_file_io(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);
         }
@@ -397,6 +527,131 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);
+        }
+        Command::RuntimeDaemonLifecycle => {
+            return Ok(tavro_runtime::serve_runtime_daemon_lifecycle(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::RuntimeCodexStartup => {
+            return Ok(tavro_runtime::serve_runtime_codex_startup(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::RuntimeWorkspaceSetupPolicy => {
+            tavro_runtime::serve_runtime_workspace_setup_policy()
+                .map_err(io::Error::other)?;
+            return Ok(());
+        }
+        Command::RuntimeAdmission => {
+            return Ok(tavro_runtime::serve_runtime_admission(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::RuntimeProcessHost => {
+            return Ok(tavro_runtime::serve_runtime_process_host(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::RemoteRouting => {
+            return tavro_remote::serve_remote_routing(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
+        }
+        Command::RemoteSshConfig => {
+            return tavro_remote::serve_remote_ssh_config(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
+        }
+        Command::RemoteSshProtocol => {
+            return tavro_remote::serve_remote_ssh_protocol(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
+        }
+        Command::RemoteSshScheduler => {
+            return tavro_remote::serve_remote_ssh_scheduler(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
+        }
+        Command::RemoteSshBridge => {
+            return tavro_remote::serve_remote_ssh_bridge(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
+        }
+        Command::RemoteMobileBridge => {
+            return tavro_remote::serve_remote_mobile_bridge(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
+        }
+        Command::DesktopWindowBounds => {
+            return Ok(tavro_desktop::serve_window_bounds(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopUpdaterPolicy => {
+            return Ok(tavro_desktop::serve_updater_policy(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopMenuTray => {
+            return Ok(tavro_desktop::serve_menu_tray(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopNotificationPolicy => {
+            return Ok(tavro_desktop::serve_notification_policy(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopWindowsMetadata => {
+            return Ok(tavro_desktop::serve_windows_metadata(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopBrowserPolicy => {
+            return Ok(tavro_desktop::serve_browser_policy(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopPasswordVault => {
+            return Ok(tavro_desktop::serve_password_vault(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopCodeWorkbench => {
+            return Ok(tavro_desktop::serve_code_workbench(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopUpdaterVerify => {
+            return Ok(tavro_desktop::serve_updater_verify(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::RemoteWslPath => {
+            return tavro_remote::serve_remote_wsl_path(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            );
         }
         Command::ClaudeRecords {
             fallback_session_id,

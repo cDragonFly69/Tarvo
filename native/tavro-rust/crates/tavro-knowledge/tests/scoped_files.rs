@@ -47,11 +47,16 @@ fn windows_drive_unc_and_traversal_paths_are_rejected_on_all_platforms() {
         r"\\server\share\card.md",
         "//server/share/card.md",
         r"\\?\C:\outside.md",
+        r"\\.\COM1",
+        r"\outside.md",
         "../outside.md",
         r"..\outside.md",
+        r"notes\..\notes\card.md",
         "./notes/sub/card.md",
+        r".\notes\sub\card.md",
         "notes//sub/card.md",
         "notes/",
+        r"notes\",
         "notes/sub/card\0.md",
     ] {
         assert!(

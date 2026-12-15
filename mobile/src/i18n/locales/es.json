@@ -2510,7 +2510,8 @@
       "waitForBackgroundTasks": "Espere a que terminen las tareas en segundo plano.",
       "waitForStart": "Espere a que el agente termine de iniciarse.",
       "writeFailed": "Tavro no pudo entregar este mensaje al agente, así que no se envió.",
-      "pluginInputRequired": "{{agent}} se detuvo porque el complemento «{{plugin}}» espera una entrada en un panel de terminal. Desactiva el complemento para las sesiones de chat o ejecuta la tarea en un terminal de {{agent}}."
+      "pluginInputRequired": "{{agent}} se detuvo porque el complemento «{{plugin}}» espera una entrada en un panel de terminal. Desactiva el complemento para las sesiones de chat o ejecuta la tarea en un terminal de {{agent}}.",
+      "codexOfficialClientRequired": "Esta cuenta solo permite clientes oficiales de Codex (HTTP 403). Elige otro proveedor en este chat o usa el cliente oficial de Codex."
     },
     "fileReader": {
       "copyReviewNotes": "Copiar notas de revisión",

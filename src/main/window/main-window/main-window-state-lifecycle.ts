@@ -7,6 +7,7 @@ import {
   showWindowWithoutStealingFocus
 } from '../activation/foreground-activation-policy'
 import { MIN_HEIGHT, MIN_WIDTH, syncTrafficLightPosition } from './main-window-visual-lifecycle'
+import { validatePersistedWindowBounds } from '../presentation/window-bounds-validation'
 
 export type MainWindowStateLifecycle = {
   clearInitialRevealFallbackTimer: () => void
@@ -118,7 +119,8 @@ export function installMainWindowStateLifecycle(args: {
       }
       const bounds = mainWindow.getBounds()
       // Reject teardown's shrink-to-minimum bounds even after freeze races; default next launch (#1269).
-      if (bounds.width <= MIN_WIDTH || bounds.height <= MIN_HEIGHT) {
+      const persistedDecision = validatePersistedWindowBounds(bounds, MIN_WIDTH, MIN_HEIGHT, true)
+      if (!persistedDecision.valid) {
         console.warn('[window] Skipping persist of near-minimum windowBounds:', bounds)
         void nativeSettings?.requestCoreWrite({ kind: 'ui', updates: { windowMaximized: false } })
         return

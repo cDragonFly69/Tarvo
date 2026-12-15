@@ -4,6 +4,7 @@ import type { CodexRateLimitAccountsState } from '../../shared/agent-accounts/ma
 import { getManagedAccountDisplayName } from '../../shared/agent-accounts/managed-account-display-names'
 import { normalizeRuntimePathForComparison } from '../../shared/file-access/cross-platform-path'
 import { getSystemCodexHomePath } from '../codex/configuration/homes/codex-home-paths'
+import { projectCcSwitchNativeAccountViaRust } from '../rate-limits/rust-account-projection-client'
 
 export type CcSwitchAccountReaders = {
   getSettings: () => Pick<GlobalSettings, 'codexManagedAccounts' | 'managedAccountDisplayNames'>
@@ -18,33 +19,33 @@ export async function readCcSwitchNativeAccount(
 ): Promise<CcSwitchNativeAccount> {
   const settings = readers.getSettings()
   const normalized = normalizeRuntimePathForComparison(home)
-  const account = settings.codexManagedAccounts.find(
-    (entry) =>
-      entry.managedHomeRuntime !== 'wsl' &&
-      normalizeRuntimePathForComparison(entry.managedHomePath) === normalized
+  const normalizedSystem = normalizeRuntimePathForComparison(getSystemCodexHomePath())
+  const managedAccounts = settings.codexManagedAccounts.map((entry) => ({
+    id: entry.id,
+    email: entry.email,
+    normalizedHomePath: normalizeRuntimePathForComparison(entry.managedHomePath),
+    managedHomeRuntime: entry.managedHomeRuntime ?? null,
+    displayName:
+      getManagedAccountDisplayName(settings.managedAccountDisplayNames, 'codex', entry.id) ?? null
+  }))
+  const matchedManaged = managedAccounts.some(
+    (entry) => entry.managedHomeRuntime !== 'wsl' && entry.normalizedHomePath === normalized
   )
-  if (account) {
-    const displayName = getManagedAccountDisplayName(
-      settings.managedAccountDisplayNames,
-      'codex',
-      account.id
-    )
-    return {
-      kind: 'account',
-      email: account.email,
-      ...(displayName ? { displayName } : {}),
-      source
-    }
-  }
-  if (normalized !== normalizeRuntimePathForComparison(getSystemCodexHomePath())) {
-    return { kind: 'unknown', source }
-  }
-  const { systemDefault } = await readers.readCodexAccounts()
-  if (systemDefault?.authKind === 'api-key') {
-    return { kind: 'api-key', source }
-  }
-  if (systemDefault?.authKind === 'oauth' && systemDefault.email) {
-    return { kind: 'account', email: systemDefault.email, source }
-  }
-  return { kind: systemDefault?.hasAuth === false ? 'signed-out' : 'unknown', source }
+  const systemDefault =
+    !matchedManaged && normalized === normalizedSystem
+      ? (await readers.readCodexAccounts()).systemDefault
+      : undefined
+  return projectCcSwitchNativeAccountViaRust({
+    normalizedHome: normalized,
+    normalizedSystemCodexHome: normalizedSystem,
+    source,
+    managedAccounts,
+    systemDefault: systemDefault
+      ? {
+          hasAuth: systemDefault.hasAuth,
+          authKind: systemDefault.authKind,
+          email: systemDefault.email
+        }
+      : null
+  })
 }

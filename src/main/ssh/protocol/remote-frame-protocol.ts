@@ -1,7 +1,8 @@
+import { MAX_MESSAGE_SIZE } from '../../../shared/remote-runtime/relay/relay-frame-decoder'
 import {
-  HEADER_LENGTH,
-  MAX_MESSAGE_SIZE
-} from '../../../shared/remote-runtime/relay/relay-frame-decoder'
+  encodeBinaryFrameViaRust,
+  validateJsonRpcViaRust
+} from '../config/rust-remote-ssh-terminal-bridge'
 
 export const MessageType = {
   Regular: 1,
@@ -48,12 +49,7 @@ export function encodeFrame(
   ack: number,
   payload: Buffer | Uint8Array
 ): Buffer {
-  const header = Buffer.alloc(HEADER_LENGTH)
-  header[0] = type
-  header.writeUInt32BE(id, 1)
-  header.writeUInt32BE(ack, 5)
-  header.writeUInt32BE(payload.length, 9)
-  return Buffer.concat([header, payload])
+  return encodeBinaryFrameViaRust(type, id, ack, payload)
 }
 
 export function encodeJsonRpcFrame(msg: JsonRpcMessage, id: number, ack: number): Buffer {
@@ -81,10 +77,5 @@ export function encodeKeepAliveFrame(id: number, ack: number): Buffer {
 }
 
 export function parseJsonRpcMessage(payload: Buffer): JsonRpcMessage {
-  const text = payload.toString('utf-8')
-  const msg = JSON.parse(text) as JsonRpcMessage
-  if (msg.jsonrpc !== '2.0') {
-    throw new Error(`Invalid JSON-RPC version: ${String((msg as Record<string, unknown>).jsonrpc)}`)
-  }
-  return msg
+  return validateJsonRpcViaRust<JsonRpcMessage>(payload)
 }

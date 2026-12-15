@@ -5,6 +5,11 @@ import type { ResolvedCcSwitchProvider } from './cc-switch-provider'
 import { getMainHttpClient, type MainHttpClient } from '../network/http-client'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { isCcSwitchModelId } from '../../shared/cc-switch/cc-switch-types'
+import { BoundedMap } from '../../shared/collections/bounded-map'
+import {
+  CODEX_OFFICIAL_CLIENTS_ONLY,
+  isCodexClientRestriction
+} from '../../shared/agent-session/failures/codex-client-restriction'
 import { readFetchResponseTextWithinLimit } from '../../shared/network/fetch-response-body'
 import { assertJsonTextStructureWithinLimits } from '../../shared/json-stream/json-text-structure-limit'
 import { readModelRequest } from './protocol/model-request-read'
@@ -19,20 +24,19 @@ import {
 } from './protocol/model-protocol-types'
 
 import { forwardGeminiNativeRequest } from './cc-switch-gemini-passthrough'
-import { bridgeApiEndpoint, buildBridgeUpstreamHeaders } from './cc-switch-protocol-headers'
+import {
+  bridgeApiEndpoint,
+  buildBridgeUpstreamHeaders,
+  codexBridgeTurnKey,
+  nativeBridgeProtocol
+} from './cc-switch-protocol-headers'
 
 const MAX_REQUEST_BYTES = 32 * 1024 * 1024
 const MAX_ERROR_BYTES = 64 * 1024
 const MAX_BRIDGE_ROUTES = 512
+const MAX_DENIED_TURNS = 128
 const MODEL_REQUEST_TIMEOUT_MS = 10 * 60_000
 type Route = { provider: ResolvedCcSwitchProvider; token: string; protocol: ModelProtocol }
-
-function nativeProtocol(provider: ResolvedCcSwitchProvider): ModelProtocol {
-  if (provider.app === 'claude') {
-    return 'anthropic'
-  }
-  return provider.app === 'antigravity' ? 'gemini' : 'responses'
-}
 
 async function rawRequestBody(request: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = []
@@ -48,8 +52,7 @@ async function rawRequestBody(request: IncomingMessage): Promise<Buffer> {
   return Buffer.concat(chunks)
 }
 
-async function requestBody(request: IncomingMessage): Promise<Record<string, unknown>> {
-  const text = (await rawRequestBody(request)).toString('utf8')
+function parseRequestBody(text: string): Record<string, unknown> {
   assertJsonTextStructureWithinLimits(text, { structuralTokens: 1_000_000, nestingDepth: 128 })
   try {
     return protocolObject(JSON.parse(text))
@@ -61,6 +64,7 @@ async function requestBody(request: IncomingMessage): Promise<Record<string, unk
 /** Only protocol conversion lives here; agent execution and tools remain owned by the native CLI. */
 export class CcSwitchProtocolBridge {
   private readonly routes = new Map<string, Route>()
+  private readonly deniedTurns = new BoundedMap<string, true>({ maxEntries: MAX_DENIED_TURNS })
   private readonly server = createServer((request, response) => {
     void this.handle(request, response)
   })
@@ -101,7 +105,7 @@ export class CcSwitchProtocolBridge {
       route = {
         provider,
         token: randomBytes(32).toString('hex'),
-        protocol: nativeProtocol(provider)
+        protocol: nativeBridgeProtocol(provider)
       }
       this.routes.set(id, route)
     }
@@ -113,6 +117,7 @@ export class CcSwitchProtocolBridge {
 
   async close(): Promise<void> {
     this.routes.clear()
+    this.deniedTurns.clear()
     this.server.closeAllConnections()
     if (this.server.listening) {
       await new Promise<void>((resolve, reject) =>
@@ -184,11 +189,19 @@ export class CcSwitchProtocolBridge {
           404
         )
       }
-      const body = await requestBody(request)
+      const rawText = (await rawRequestBody(request)).toString('utf8')
+      const body = parseRequestBody(rawText)
       if (!isCcSwitchModelId(body.model)) {
         throw new ModelProtocolError('Invalid selected model ID.')
       }
       const provider = route.provider
+      const turnKey =
+        route.protocol === 'responses'
+          ? codexBridgeTurnKey(request.headers, pathname, body.model)
+          : undefined
+      if (turnKey && this.deniedTurns.has(turnKey)) {
+        throw new ModelProtocolError(CODEX_OFFICIAL_CLIENTS_ONLY, 403)
+      }
       const headers = buildBridgeUpstreamHeaders(provider, route.protocol, native, request.headers)
       const replay = native
         ? undefined
@@ -201,17 +214,33 @@ export class CcSwitchProtocolBridge {
       const suffix = nativeAuxiliary
         ? `/${operation === 'messages' ? 'count_tokens' : 'compact'}`
         : ''
+      const contentType =
+        native &&
+        typeof request.headers['content-type'] === 'string' &&
+        request.headers['content-type'].trim()
+          ? request.headers['content-type']
+          : 'application/json'
+      const accept =
+        native && typeof request.headers.accept === 'string' && request.headers.accept.trim()
+          ? request.headers.accept
+          : 'text/event-stream'
       const upstream = await send(`${bridgeApiEndpoint(provider, body.model)}${suffix}`, {
         method: 'POST',
         redirect: 'error',
         signal: AbortSignal.any([abort.signal, AbortSignal.timeout(MODEL_REQUEST_TIMEOUT_MS)]),
-        headers: { ...headers, 'content-type': 'application/json', accept: 'text/event-stream' },
-        body: JSON.stringify(
-          modelRequest ? writeModelRequest(modelRequest, provider.protocol) : body
-        )
+        headers: { ...headers, 'content-type': contentType, accept },
+        body: modelRequest
+          ? JSON.stringify(writeModelRequest(modelRequest, provider.protocol))
+          : rawText
       })
       if (!upstream.ok) {
         const detail = await readFetchResponseTextWithinLimit(upstream, MAX_ERROR_BYTES)
+        if (route.protocol === 'responses' && isCodexClientRestriction(upstream.status, detail)) {
+          if (turnKey) {
+            this.deniedTurns.set(turnKey, true)
+          }
+          throw new ModelProtocolError(CODEX_OFFICIAL_CLIENTS_ONLY, upstream.status)
+        }
         throw new ModelProtocolError(
           `Model API returned HTTP ${upstream.status}: ${detail}`,
           upstream.status

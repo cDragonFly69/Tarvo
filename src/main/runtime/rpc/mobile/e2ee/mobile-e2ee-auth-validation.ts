@@ -1,18 +1,15 @@
 import type { DesktopMobileE2EEV2Session } from './mobile-e2ee-v2-desktop-session'
 import { publicKeyFromBase64 } from '../../../../../shared/remote-runtime/e2ee/node/e2ee-crypto'
-import { parseRemoteRuntimeJsonText } from '../../../../../shared/remote-runtime/requests/remote-runtime-request-frames'
+import { verifyDeviceProof } from '../../../../../shared/remote-runtime/pairing/device-key-proof'
 import {
-  isDeviceProofB64,
-  verifyDeviceProof
-} from '../../../../../shared/remote-runtime/pairing/device-key-proof'
+  classifyE2EEAuthViaRust,
+  describeMobileE2EEAuthFailureViaRust
+} from '../rust-mobile-auth-budget-bridge'
 
 export type ClassifiedE2EEAuth =
   | { kind: 'token'; deviceToken: string; clientCapabilities?: unknown }
   | { kind: 'device-key'; deviceId: string; deviceProofB64: string; clientCapabilities?: unknown }
   | { kind: 'invalid' }
-
-const V2_TOKEN_KEYS = 'deviceToken,transcriptHashB64,type,v'
-const V2_DEVICE_KEY_KEYS = new Set(['clientCapabilities', 'deviceId', 'deviceProofB64'])
 
 /** The one parser for e2ee_auth: every accepted shape, nothing mixed. */
 export function classifyE2EEAuth(
@@ -21,65 +18,11 @@ export function classifyE2EEAuth(
   // Direct sockets only: Relay token auth stays the exact mobile shape.
   v2TokenCapabilities = false
 ): ClassifiedE2EEAuth {
-  let auth: Record<string, unknown>
-  try {
-    const parsed: unknown = parseRemoteRuntimeJsonText(plaintext)
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return { kind: 'invalid' }
-    }
-    auth = { ...parsed }
-  } catch {
-    return { kind: 'invalid' }
-  }
-  if (auth.type !== 'e2ee_auth') {
-    return { kind: 'invalid' }
-  }
-  if (!v2Session) {
-    // Why: legacy framing keeps today's token shape; key auth exists only inside a v2 transcript.
-    return typeof auth.deviceToken === 'string' &&
-      auth.deviceToken &&
-      auth.v === undefined &&
-      auth.transcriptHashB64 === undefined &&
-      auth.deviceId === undefined &&
-      auth.deviceProofB64 === undefined
-      ? {
-          kind: 'token',
-          deviceToken: auth.deviceToken,
-          clientCapabilities: auth.clientCapabilities
-        }
-      : { kind: 'invalid' }
-  }
-  if (auth.v !== 2 || auth.transcriptHashB64 !== v2Session.transcriptHashB64) {
-    return { kind: 'invalid' }
-  }
-  const keys = Object.keys(auth).sort()
-  // Why: runtime clients (desktop, CLI, web) carry capabilities on v2 token auth as on legacy.
-  const tokenKeys = keys
-    .filter((key) => !(v2TokenCapabilities && key === 'clientCapabilities'))
-    .join(',')
-  if (tokenKeys === V2_TOKEN_KEYS && typeof auth.deviceToken === 'string' && auth.deviceToken) {
-    return {
-      kind: 'token',
-      deviceToken: auth.deviceToken,
-      ...('clientCapabilities' in auth ? { clientCapabilities: auth.clientCapabilities } : {})
-    }
-  }
-  const rest = keys.filter((key) => key !== 'type' && key !== 'v' && key !== 'transcriptHashB64')
-  if (
-    rest.every((key) => V2_DEVICE_KEY_KEYS.has(key)) &&
-    typeof auth.deviceId === 'string' &&
-    auth.deviceId.length > 0 &&
-    auth.deviceId.length <= 128 &&
-    isDeviceProofB64(auth.deviceProofB64)
-  ) {
-    return {
-      kind: 'device-key',
-      deviceId: auth.deviceId,
-      deviceProofB64: auth.deviceProofB64,
-      clientCapabilities: auth.clientCapabilities
-    }
-  }
-  return { kind: 'invalid' }
+  return classifyE2EEAuthViaRust(
+    plaintext,
+    v2Session ? v2Session.transcriptHashB64 : null,
+    v2TokenCapabilities
+  )
 }
 
 export type MobileE2EEAuthFailureCode =
@@ -147,19 +90,7 @@ export function describeMobileE2EEAuthFailure(failure: {
   code: MobileE2EEAuthFailureCode
   deviceId?: string
 }): { sealedError: unknown; closeReason: string } {
-  const closeReason =
-    failure.code === 'unauthorized' || failure.code === 'device_revoked'
-      ? 'Unauthorized'
-      : failure.code === 'registry_unavailable'
-        ? 'Device registry unavailable'
-        : 'Invalid e2ee_auth'
-  return {
-    sealedError: {
-      type: 'e2ee_error',
-      error: { code: failure.code, ...(failure.deviceId ? { deviceId: failure.deviceId } : {}) }
-    },
-    closeReason
-  }
+  return describeMobileE2EEAuthFailureViaRust(failure.code, failure.deviceId)
 }
 
 export function decodeMobileE2EEPublicKey(value: string): Uint8Array | null {

@@ -3,7 +3,7 @@ use crate::{
     chat_types::{NativeChatBlock, NativeChatMessage, extract_js_trimmed},
     opencode_blocks::{OPENCODE_TRANSCRIPT_MAX_ROW_BYTES, OpenCodePartRow, opencode_messages},
 };
-use rusqlite::{Connection, OpenFlags, ToSql, params_from_iter};
+use rusqlite::{Connection, OpenFlags, Row, ToSql, params_from_iter, types::ValueRef};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
@@ -170,6 +170,29 @@ fn write_response<W: Write>(output: &mut W, resp: &OpenCodeResponse) -> Result<(
     Ok(())
 }
 
+fn opt_lossy_string(row: &Row<'_>, idx: usize) -> Result<Option<String>, String> {
+    match row.get_ref(idx).map_err(|e| e.to_string())? {
+        ValueRef::Null => Ok(None),
+        ValueRef::Text(bytes) | ValueRef::Blob(bytes) => {
+            Ok(Some(String::from_utf8_lossy(bytes).into_owned()))
+        }
+        _ => Ok(None),
+    }
+}
+
+fn lossy_string_or_empty(row: &Row<'_>, idx: usize) -> Result<String, String> {
+    Ok(opt_lossy_string(row, idx)?.unwrap_or_default())
+}
+
+fn opt_i64_or_zero(row: &Row<'_>, idx: usize) -> Result<i64, String> {
+    match row.get_ref(idx).map_err(|e| e.to_string())? {
+        ValueRef::Null => Ok(0),
+        ValueRef::Integer(i) => Ok(i),
+        ValueRef::Real(r) if r.is_finite() => Ok(r as i64),
+        _ => Ok(0),
+    }
+}
+
 fn open_readonly(db_path: &str) -> Result<Connection, String> {
     let conn = Connection::open_with_flags(
         Path::new(db_path),
@@ -320,7 +343,15 @@ pub fn read_opencode_transcript_signal(
     );
     let (message_count, max_message_row_id, max_msg_updated): (i64, i64, i64) = conn
         .query_row(&msg_sql, [session_id], |row| {
-            Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+            Ok((
+                row.get(0)?,
+                row.get(1)?,
+                match row.get_ref(2)? {
+                    ValueRef::Integer(i) => i,
+                    ValueRef::Real(r) if r.is_finite() => r as i64,
+                    _ => 0,
+                },
+            ))
         })
         .map_err(|e| e.to_string())?;
 
@@ -335,11 +366,25 @@ pub fn read_opencode_transcript_signal(
     );
     let (part_count, max_part_updated): (i64, i64) = if agent == OpenCodeAgent::Zcode {
         conn.query_row(&part_sql, [session_id, session_id], |row| {
-            Ok((row.get(0)?, row.get(1)?))
+            Ok((
+                row.get(0)?,
+                match row.get_ref(1)? {
+                    ValueRef::Integer(i) => i,
+                    ValueRef::Real(r) if r.is_finite() => r as i64,
+                    _ => 0,
+                },
+            ))
         })
     } else {
         conn.query_row(&part_sql, [session_id], |row| {
-            Ok((row.get(0)?, row.get(1)?))
+            Ok((
+                row.get(0)?,
+                match row.get_ref(1)? {
+                    ValueRef::Integer(i) => i,
+                    ValueRef::Real(r) if r.is_finite() => r as i64,
+                    _ => 0,
+                },
+            ))
         })
     }
     .map_err(|e| e.to_string())?;
@@ -348,7 +393,12 @@ pub fn read_opencode_transcript_signal(
         conn.query_row(
             "SELECT directory FROM session WHERE id = ?1",
             [session_id],
-            |row| row.get::<_, Option<String>>(0),
+            |row| match row.get_ref(0)? {
+                ValueRef::Text(b) | ValueRef::Blob(b) => {
+                    Ok(Some(String::from_utf8_lossy(b).into_owned()))
+                }
+                _ => Ok(None),
+            },
         )
         .ok()
         .flatten()
@@ -379,7 +429,17 @@ fn read_v2_signal(
             "SELECT COUNT(*) AS count, COALESCE(MAX(seq), 0) AS latest,
              COALESCE(MAX(time_updated), 0) AS updated FROM session_message WHERE session_id = ?1",
             [session_id],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    match row.get_ref(2)? {
+                        ValueRef::Integer(i) => i,
+                        ValueRef::Real(r) if r.is_finite() => r as i64,
+                        _ => 0,
+                    },
+                ))
+            },
         )
         .map_err(|_| "OpenCode transcript signal is invalid".to_string())?;
 
@@ -388,7 +448,16 @@ fn read_v2_signal(
             "SELECT COUNT(*) AS count, COALESCE(MAX(time_updated), 0) AS updated
              FROM session_part WHERE session_id = ?1",
             [session_id],
-            |row| Ok((row.get(0)?, row.get(1)?)),
+            |row| {
+                Ok((
+                    row.get(0)?,
+                    match row.get_ref(1)? {
+                        ValueRef::Integer(i) => i,
+                        ValueRef::Real(r) if r.is_finite() => r as i64,
+                        _ => 0,
+                    },
+                ))
+            },
         )
         .map_err(|_| "OpenCode transcript signal is invalid".to_string())?
     } else {
@@ -399,7 +468,12 @@ fn read_v2_signal(
         conn.query_row(
             "SELECT directory FROM session_v2 WHERE id = ?1",
             [session_id],
-            |row| row.get::<_, Option<String>>(0),
+            |row| match row.get_ref(0)? {
+                ValueRef::Text(b) | ValueRef::Blob(b) => {
+                    Ok(Some(String::from_utf8_lossy(b).into_owned()))
+                }
+                _ => Ok(None),
+            },
         )
         .ok()
         .flatten()
@@ -527,18 +601,18 @@ pub fn read_opencode_transcript_page(
         .map_err(|e| e.to_string())?;
 
         while let Some(row) = sql_rows.next().map_err(|e| e.to_string())? {
-            let id: String = row.get(2).map_err(|e| e.to_string())?;
-            let data: Option<String> = row.get(5).map_err(|e| e.to_string())?;
+            let id = lossy_string_or_empty(row, 2)?;
+            let data = opt_lossy_string(row, 5)?;
             raw_budget += id.len() + data.as_ref().map_or(0, |s| s.len());
             if rows.len() >= MAX_SCAN_ROWS || raw_budget > MAX_PAGE_BYTES {
                 return Err("OpenCode transcript query exceeds its read limit".into());
             }
             rows.push(V1MessageRow {
-                message_rowid: row.get(0).map_err(|e| e.to_string())?,
-                transcript_order: row.get(1).map_err(|e| e.to_string())?,
+                message_rowid: opt_i64_or_zero(row, 0)?,
+                transcript_order: opt_i64_or_zero(row, 1)?,
                 id,
-                time_created: row.get(3).map_err(|e| e.to_string())?,
-                time_updated: row.get(4).map_err(|e| e.to_string())?,
+                time_created: opt_i64_or_zero(row, 3)?,
+                time_updated: opt_i64_or_zero(row, 4)?,
                 data,
             });
         }
@@ -642,9 +716,9 @@ fn map_v1_message_rows(
             if count > MAX_SCAN_ROWS {
                 return Err("OpenCode transcript parts exceed their read limit".into());
             }
-            let message_id: String = part_row.get(0).map_err(|e| e.to_string())?;
-            let time_updated: i64 = part_row.get(1).map_err(|e| e.to_string())?;
-            let data: Option<String> = part_row.get(2).map_err(|e| e.to_string())?;
+            let message_id = lossy_string_or_empty(part_row, 0)?;
+            let time_updated = opt_i64_or_zero(part_row, 1)?;
+            let data = opt_lossy_string(part_row, 2)?;
             *raw_budget += message_id.len() + data.as_ref().map_or(0, |s| s.len());
             if *raw_budget > MAX_PAGE_BYTES {
                 return Err("OpenCode transcript query exceeds its read limit".into());
@@ -771,12 +845,12 @@ fn read_v2_page(
             .map_err(|e| e.to_string())?;
         while let Some(row) = sql_rows.next().map_err(|e| e.to_string())? {
             rows.push(V2MessageRow {
-                cursor: row.get(0).map_err(|e| e.to_string())?,
-                id: row.get(1).map_err(|e| e.to_string())?,
-                row_type: row.get(2).map_err(|e| e.to_string())?,
-                time_created: row.get(3).map_err(|e| e.to_string())?,
-                time_updated: row.get(4).map_err(|e| e.to_string())?,
-                data: row.get(5).map_err(|e| e.to_string())?,
+                cursor: opt_i64_or_zero(row, 0)?,
+                id: lossy_string_or_empty(row, 1)?,
+                row_type: lossy_string_or_empty(row, 2)?,
+                time_created: opt_i64_or_zero(row, 3)?,
+                time_updated: opt_i64_or_zero(row, 4)?,
+                data: opt_lossy_string(row, 5)?,
             });
         }
         drop(sql_rows);
@@ -899,11 +973,11 @@ fn hydrate_v2_session_parts(
             .query(params_from_iter(params))
             .map_err(|e| e.to_string())?;
         while let Some(part_row) = part_rows.next().map_err(|e| e.to_string())? {
-            let message_id: String = part_row.get(0).map_err(|e| e.to_string())?;
+            let message_id = lossy_string_or_empty(part_row, 0)?;
             if matches!(parts.get(&message_id), Some(None)) {
                 continue;
             }
-            let data: Option<String> = part_row.get(1).map_err(|e| e.to_string())?;
+            let data = opt_lossy_string(part_row, 1)?;
             let size = sizes.get(&message_id).copied().unwrap_or(0)
                 + data.as_ref().map_or(0, |s| s.len());
             sizes.insert(message_id.clone(), size);

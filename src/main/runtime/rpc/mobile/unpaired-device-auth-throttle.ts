@@ -1,4 +1,8 @@
 // Registry loss (pre-v1.4.106 pairing-path bug) caused silent repeated 4001 refusals; signal once per runtime only after a burst, not stray probes.
+import {
+  recordUnpairedDeviceAuthFailureViaRust,
+  type RustUnpairedDeviceAuthThrottleState
+} from './rust-mobile-auth-budget-bridge'
 
 const DEFAULT_FAILURE_THRESHOLD = 3
 const DEFAULT_WINDOW_MS = 60_000
@@ -13,31 +17,27 @@ export type UnpairedDeviceAuthThrottleOptions = {
 
 export class UnpairedDeviceAuthThrottle {
   private readonly onTrigger: () => void
-  private readonly failureThreshold: number
-  private readonly windowMs: number
   private readonly now: () => number
-  private readonly failureTimestamps: number[] = []
-  private triggered = false
+  private state: RustUnpairedDeviceAuthThrottleState
 
   constructor(options: UnpairedDeviceAuthThrottleOptions) {
     this.onTrigger = options.onTrigger
-    this.failureThreshold = options.failureThreshold ?? DEFAULT_FAILURE_THRESHOLD
-    this.windowMs = options.windowMs ?? DEFAULT_WINDOW_MS
     this.now = options.now ?? Date.now
+    this.state = {
+      failureThreshold: options.failureThreshold ?? DEFAULT_FAILURE_THRESHOLD,
+      windowMs: options.windowMs ?? DEFAULT_WINDOW_MS,
+      failureTimestamps: [],
+      triggered: false
+    }
   }
 
   recordFailure(): void {
-    if (this.triggered) {
+    if (this.state.triggered) {
       return
     }
-    const now = this.now()
-    this.failureTimestamps.push(now)
-    while (this.failureTimestamps.length > 0 && now - this.failureTimestamps[0]! > this.windowMs) {
-      this.failureTimestamps.shift()
-    }
-    if (this.failureTimestamps.length >= this.failureThreshold) {
-      this.triggered = true
-      this.failureTimestamps.length = 0
+    const res = recordUnpairedDeviceAuthFailureViaRust(this.state, this.now())
+    this.state = res.state
+    if (res.fired) {
       this.onTrigger()
     }
   }

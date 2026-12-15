@@ -2778,7 +2778,8 @@
       "waitForBackgroundTasks": "請等待背景任務完成。",
       "waitForStart": "請等待代理程式完成啟動。",
       "writeFailed": "Tavro 無法將此訊息交給代理程式，因此訊息未傳送。",
-      "pluginInputRequired": "{{agent}} 已停止，因為「{{plugin}}」外掛正在終端機窗格中等待輸入。請在聊天工作階段中停用此外掛，或在 {{agent}} 終端機中執行任務。"
+      "pluginInputRequired": "{{agent}} 已停止，因為「{{plugin}}」外掛正在終端機窗格中等待輸入。請在聊天工作階段中停用此外掛，或在 {{agent}} 終端機中執行任務。",
+      "codexOfficialClientRequired": "此帳號僅允許使用 Codex 官方用戶端（HTTP 403）。請在這個對話選擇其他供應商後重送，或在官方用戶端繼續。"
     },
     "fileReader": {
       "copyReviewNotes": "複製審查備註",

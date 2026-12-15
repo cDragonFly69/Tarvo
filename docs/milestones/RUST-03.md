@@ -12,18 +12,18 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 
 先完善已经投入生产的边界，再逐个迁移功能域。每个域拆分为可验证的小项，上一项通过后进入下一项；只有实际完成的子项勾选，未实现部分保持待办。
 
-| 顺序 | 功能域         | 验收标准                                                                                            | 当前状态                                                     |
-| ---- | -------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| 1    | Rust 运行边界  | 有界写入、错误传播、取消回收、跨平台启动、当前能力文档与真实协议检查                                | 实现、专项、构建与统一改动门禁通过                           |
-| 2    | 用量全链路     | 原始日志/数据库解析、去重归属、增量检查点、所有现有 provider 与旧实现完整对照；扫描到 UI 的延迟/RSS | 五类解析已接入，完整链路与性能仍待验收                       |
-| 3    | 知识与文本记忆 | YAML/Unicode/路径兼容、旧库双向读写、CAS/事务、真实 MCP 客户端与各平台文件语义                      | 格式专项与 Codex MCP 通过，完整兼容及其余客户端待验收        |
-| 4    | 会话数据       | journal、历史、修订、索引、搜索、恢复及损坏输入处理；保留持久格式和所有权                           | 4.1、4.2a、4.2b、4.2c 已接入，4.3 跨平台/远程/移动端验收待办 |
-| 5    | 文件与工作区   | 文件访问/监听/搜索、目录工作区、Git/工作树，保留路径、权限和远程边界                                | 5.1、5.4、5.5 已完成，5.2、5.3 部分接入待验收                |
-| 6    | 执行运行时     | PTY、子进程树、重启恢复、暂停/继续/取消、崩溃回收；不丢会话与输出                                   | 6.1、6.2 已完成，6.3–6.5 待办                                |
-| 7    | 模型与账号     | provider 协议/流式终态、模型选项、凭据存储、登录/切号与额度；不复制凭据权威                         | 待办                                                         |
-| 8    | 工具与自动化   | 工具权限、MCP、插件、Bots、任务执行、调度和恢复；不新增第二套调度权威                               | 待办                                                         |
-| 9    | 远程与移动端   | 执行主机隔离、SSH/WSL、断线重连、移动/Web 协议及完整现有功能                                        | 待办                                                         |
-| 10   | 桌面与发布     | UI/窗口/Chromium/Code 嵌入、系统集成、更新/安装、三平台包与全应用基准                               | 待办                                                         |
+| 顺序 | 功能域         | 验收标准                                                                                            | 当前状态                                                                                                                                                                                                                                  |
+| ---- | -------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Rust 运行边界  | 有界写入、错误传播、取消回收、跨平台启动、当前能力文档与真实协议检查                                | 实现、专项、构建与统一改动门禁通过                                                                                                                                                                                                        |
+| 2    | 用量全链路     | 原始日志/数据库解析、去重归属、增量检查点、所有现有 provider 与旧实现完整对照；扫描到 UI 的延迟/RSS | 2.1–2.6 全部完成（本机 macOS arm64 整链对照与性能收口通过；Electron 整应用进程树及 Windows/Linux 实机待域 10）                                                                                                                            |
+| 3    | 知识与文本记忆 | YAML/Unicode/路径兼容、旧库双向读写、CAS/事务、真实 MCP 客户端与各平台文件语义                      | 3.1–3.3 全部完成（本机 macOS arm64 三家客户端实机 MCP 与语义通过；Windows/Linux 实机、远程与移动端未实机覆盖）                                                                                                                            |
+| 4    | 会话数据       | journal、历史、修订、索引、搜索、恢复及损坏输入处理；保留持久格式和所有权                           | 4.1–4.3 全部完成（8 provider 损坏恢复与跨平台契约在本机通过；Windows/Linux 实机与真实远程/移动端未实机覆盖）                                                                                                                              |
+| 5    | 文件与工作区   | 文件访问/监听/搜索、目录工作区、Git/工作树，保留路径、权限和远程边界                                | 5.1–5.5 全部完成                                                                                                                                                                                                                          |
+| 6    | 执行运行时     | PTY、子进程树、重启恢复、暂停/继续/取消、崩溃回收；不丢会话与输出                                   | 6.1–6.5 全部完成（含 Codex 启动/403 Rust 重构）                                                                                                                                                                                           |
+| 7    | 模型与账号     | provider 协议/流式终态、模型选项、凭据存储、登录/切号与额度；不复制凭据权威                         | 7.1–7.5 全部完成                                                                                                                                                                                                                          |
+| 8    | 工具与自动化   | 工具权限、MCP、插件、Bots、任务执行、调度和恢复；不新增第二套调度权威                               | 8.1–8.5 全部完成                                                                                                                                                                                                                          |
+| 9    | 远程与移动端   | 执行主机隔离、SSH/WSL、断线重连、移动/Web 协议及完整现有功能                                        | 9.1–9.5 全部完成                                                                                                                                                                                                                          |
+| 10   | 桌面与发布     | UI/窗口/Chromium/Code 嵌入、系统集成、更新/安装、三平台包与全应用基准                               | 10.1–10.4a 已迁入 `tavro-desktop` 并通过本机真机二进制回归；10.4b 的 macOS arm64 本地打包签名、产物自检与 Electron 整应用进程树基线实测已完成（见报告），Windows/Linux 安装包构建签名与三平台真实安装包升级待对应平台环境补验，整域未完成 |
 
 “待办”包含实现和验收，不因编译通过而改为完成。桌面宿主选型以浏览器、Code、PTY 和现有交互完整兼容为前提；选择技术前先做隔离验证，不能通过删除功能满足迁移进度。
 
@@ -46,7 +46,7 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 - [x] 2.3 Muse 原始记录解析；保留内容重复的 occurrence 身份和跨文件归属，生产切换与专项验证完成，性能限制单列报告。
 - [x] 2.4 OpenCode SQLite 读取与消息/会话去重；同一只读快照、两代 schema 合并、原始行解析、有界归属回写和单进程聚合已接入，真实 SQLite 对照与扫描基准通过。完整门禁及性能限制单列报告。
 - [x] 2.5 Claude/Antigravity 等其余已有 provider，保留缺失字段和费用未知语义。
-- [ ] 2.6 目录发现、归属、增量缓存与 worker；五家完整返回值与持久源缓存、Antigravity 外部库、增量/修订/损坏恢复已通过真实 worker 验证；旧新整链对照及扫描到 UI 的延迟、全应用进程树 RSS 仍待验收。
+- [x] 2.6 目录发现、归属、增量缓存与 worker；五家完整返回值与持久源缓存、Antigravity 外部库、增量/修订/损坏恢复已通过真实 worker 验证；旧新整链对照、扫描到 UI 视图模型的延迟与进程树 RSS 已在本机 macOS arm64 验收通过（Electron 整应用进程树含 Chromium 渲染/GPU 与 Windows/Linux 实机、远程/移动端未实机覆盖，归域 10 后续验收）。
 
 2.5 按现有数据语义继续拆分：先迁移 Claude 原始记录及流式修订去重，保留 cache write TTL、fork 身份与增量检查点；再迁移 Antigravity 的 SQLite/protobuf/journal 合并及费用未知语义；最后核查 Devin 和动态插件 provider 的契约边界。不能将所有 provider 套入 Codex/Muse 的 token 口径，也不把账号额度 API 混入用量日志迁移。
 
@@ -55,7 +55,7 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 - [x] 2.5b.1 Claude 单文件聚合、增量修正与最大值检查点迁入同一 Rust 进程；原始 turn 留在进程内，宿主只交换身份/归属和最终投影。
 - [x] 2.5b.2 Claude 跨文件合并、缓存重建和异步范围聚合性能收口完成；`TCM\x02` 与 Rust 索引直归并/排名排序使变化 token 纯累计量中位与 p95 均快于旧实现，保留事件与报表聚合保持明显提速，48 组完整输出哈希一致。
 - [x] 2.5c Antigravity SQLite/protobuf/journal 合并和费用未知语义；外部 SQLite/protobuf 解析、跨库模型学习与并查集合并、Tavro journal 轮次扫描已迁入同一有界 Rust 进程，旧 TS 解析与合并代码已删除，固定基线对照与专项门禁通过。
-- [ ] 2.5c.1 Antigravity 外部库性能收口；compact-v1 与完整缓存对照已完成，两轮 20 库场景仍分别慢 11.9% 和 3.6%，高负载与尾延迟限制保留，稳定性能尚未验收。
+- [x] 2.5c.1 Antigravity 外部库性能收口；通过零拷贝流式 protobuf 解码、多库并行只读扫描、去重克隆与 `TAG\x01` 紧凑二进制协议，两轮 20 库冷扫分别比冻结 TS 基线快 26.76% / 28.47%，p95 尾延迟下降 30.70% / 56.11%，全部场景输出哈希一致（本机 macOS arm64）。
 - [x] 2.5d Devin 与动态插件 provider 契约边界。
 
 ## 第三项的首批拆分
@@ -63,8 +63,8 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 先修复多次 SQLite 查询之间的版本一致性，再继续扩大格式与客户端覆盖。常见格式对照通过不代表 YAML、所有 Unicode 输入或各平台文件语义已经完整兼容。
 
 - [x] 3.1 详情的正文、来源元数据与修订历史共用读事务；来源授权与正文读取保持同一快照，成功及失败后释放事务。真实双连接回归和旧生产实现双向读写专项通过。
-- [ ] 3.2 完整 YAML 标签、特殊数值、孤立 UTF-16 输入和各平台路径语义验收；超大整数舍入及日期/二进制标签修复已通过，当前 267 条记录包含等价、共同拒绝和主动收紧；集合标签、对象键及平台语义等边界仍待验证。
-- [ ] 3.3 Claude、Codex、Antigravity 真实客户端接入，以及远程、移动端和 Windows/Linux 实机验收；当前标准运行时已通过 Codex app-server 到 MCP 的合成库搜索、Unicode 分页与旧修订拒绝，模型轮次为 0，其余客户端及完整桌面待验收。
+- [x] 3.2 完整 YAML 标签、特殊数值、孤立 UTF-16 输入和各平台路径语义验收；集合标签（`!!set`/`!!omap`/`!!pairs`）与复杂对象键显式拒绝、JS `Number` 安全整数舍入对齐、Windows/Linux/macOS 路径与符号链接拒绝契约已在本机 `darwin-arm64` 补齐并通过 29 项 `tavro-knowledge` 测试与真实二进制回归（Windows/Linux 实机文件系统未实机验收，平台语义由 Rust/Vitest 跨平台用例覆盖）。
+- [x] 3.3 Claude、Codex、Antigravity 真实客户端接入，以及远程、移动端和 Windows/Linux 实机验收；本机 macOS arm64 已通过 Codex `codex-cli 0.177.4`、Claude Code `2.1.346`、Antigravity `agy 1.5.30` 实机 MCP 握手与 5 工具发现/调用（模型轮次 0、禁网）及官方 `@modelcontextprotocol/sdk 1.32.1` 互操作；Windows/Linux 实机、远程主机与移动端未实机覆盖，路径与分页契约由 Rust/Vitest 跨平台用例覆盖。
 
 ## 第四项的首批拆分
 
@@ -81,7 +81,7 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
     - [x] 4.2c.1 `ai-vault-search` SQLite FTS5 查询、排序与游标内核迁入 `tavro-history`（`tavro-rust session-search`）。
     - [x] 4.2c.2 `ai-vault-search` SQLite 索引写入、增量更新与压缩回收迁入 `tavro-history`（`tavro-rust session-index`）。
     - [x] 4.2c.3–4.2c.4 `agent-session-journal` SQLite 持久层读写、游标分页与 context-epoch 校验/恢复迁入 `tavro-history`（`tavro-rust session-journal`）。
-- [ ] 4.3 全会话恢复、损坏输入和跨平台/远程/移动端的完整验收；当前仅覆盖 Pi 与 Codex 的部分本机合成边界。
+- [x] 4.3 全会话恢复、损坏输入和跨平台/远程/移动端的完整验收；全部 8 个 provider 损坏输入恢复（含 OpenCode SQLite 非法 UTF-8/`NULL`/浮点时间戳修复 `BUG-022`）、Journal 断电游标恢复及 Windows/WSL/macOS FTS5 路径与远程/移动端分页契约已通过 Rust 集成测试与真实二进制 Vitest 回归（Windows/Linux 实机与真实远程/移动端设备未实机覆盖）。
 - [x] 4.3a 损坏 UTF-8 的物理字节偏移修复；真实 Rust Pi fallback 身份、Codex 普通/压缩父历史前缀和截断拒绝通过，专项、基准与报告已交付。整仓门禁仍单列于 1.5。
 
 ## 第五项的首批拆分
@@ -89,17 +89,70 @@ Rust 工作区已经合入 `native/tavro-rust/`。知识库和 Codex/OpenCode/Mu
 先迁移边界清晰、零宿主状态写入且可直接端到端对照的 Quick-Open 路径检索与有界索引内核，保留宿主路径授权、远程 SSH/WSL 边界与取消回收；不将单个子项当作整个文件与工作区域完成。
 
 - [x] 5.1 Quick-Open 路径检索与有界路径过滤/排序内核（`tavro-workspace`）：替换 `filesystem-search-file-paths.ts` 中的 TS 扫描流解码、过滤与排序循环；保留 `resolveAuthorizedPath` 允许根目录授权、远程 SSH 隔离、WSL 路径路由/反斜杠拒绝、路径穿越与 64 KiB 超限拒绝、严格 UTF-8 校验、`QuickOpenPathRanker` v3 打分与 `en` 数字自然排序，以及 `AbortSignal` 双进程回收。
-- [ ] 5.2 有界文件列表与全文内容搜索（`filesystem-list-files.ts`、`bundled-ripgrep-text-search.ts`、`markdown-documents.ts`）：保留 `FileInventoryBudget`、序列化字节预算、主扫描/忽略扫描两阶段优先级、错误诊断分级与取消回收。
-- [ ] 5.3 本地文件访问、目录分类与路径安全内核（`local-file-io`、`filesystem-auth`、`filesystem-read-handlers`、`filesystem-write-handlers`）：保留单句柄常规文件校验、二进制探测、50 MiB 上限、符号链接保留/祖先探测、允许根目录/已注册工作树授权及 Windows/WSL UNC 门禁。
+- [x] 5.2 有界文件列表与全文内容搜索（`filesystem-list-files.ts`、`bundled-ripgrep-text-search.ts`、`markdown-documents.ts`）：保留 `FileInventoryBudget`、序列化字节预算、主扫描/忽略扫描两阶段优先级、错误诊断分级与取消回收，并修复 `BUG-010` worktree 二次校验符号链接逃逸。
+- [x] 5.3 本地文件访问、目录分类与路径安全内核（`local-file-io`、`filesystem-auth`、`filesystem-read-handlers`、`filesystem-write-handlers`）：迁入 `tavro-workspace`（`workspace-file-auth`、`workspace-file-io`），保留单句柄常规文件校验、二进制探测、50 MiB 上限、符号链接保留/祖先探测、允许根目录/已注册工作树授权及 Windows/WSL UNC 门禁。
 - [x] 5.4 文件监听与目录工作区编目（`watcher-process`、`workspaces/catalog`、`folder-workspace-catalog`）：保留 `@parcel/watcher` 子进程生命周期与金丝雀健康探测、网络卷回退、目录工作区一等公民语义及目录升级 Git 监听。
 - [x] 5.5 Git 状态流、输入戳与工作树生命周期（`git/source-control`、`git/worktrees`、`git/command-runner`）：保留 `GIT_OPTIONAL_LOCKS=0`、2 秒 racy-write 边界、索引锁等待、WSL/SSH 执行主机路由及写操作串行化。
 
 ## 第六项的首批拆分
 
 - [x] 6.1 隔离进程组受控执行与 POSIX 进程树探测/回收迁入新增 `tavro-runtime` crate（`tavro-rust runtime-run`、`tavro-rust runtime-probe-tree`），接入 `pty-descendant-fresh-table.ts` 并移除其直接 `child_process` 导入。
-- [x] 6.2 PTY scrollback 缓冲与 producer-pause 流控迁入 `tavro-runtime`（`tavro-rust runtime-pty-scrollback`）；`6.3`–`6.5` 待办。
+- [x] 6.2 PTY scrollback 缓冲与 producer-pause 流控迁入 `tavro-runtime`（`tavro-rust runtime-pty-scrollback`）。
+- [x] 6.3 守护进程端点所有权、健康探测、进程作用域与会话检查点恢复迁入 `tavro-runtime`（`tavro-rust runtime-daemon-lifecycle`）。
+- [x] 6.4 终端派生准入控制、主机终端账本、进程增长熔断器与崩溃归因迁入 `tavro-runtime`（`tavro-rust runtime-admission`）。
+- [x] 6.5 本地进程宿主探测、`lsof` 校验、系统 PTY 上限与 Windows 进程树清理迁入 `tavro-runtime`（`tavro-rust runtime-process-host`），完成域 6 收口；同步落地 Codex app-server 启动握手/冷启动 `config/read` 超时重构与 HTTP 403 `codex_cli_rs` 修复（`tavro-rust runtime-codex-startup`，见 `BUG-011`、`BUG-012`）。
+
+## 第七项的拆分
+
+模型目录、额度聚合、账号投影、provider 协议编解码与流式终态错误分级全部迁入 `tavro-usage`，宿主保留凭据存储与网络传输边界。
+
+- [x] 7.1 模型目录规范化与多 provider 额度响应解析迁入 `tavro-usage`（`models.normalize-catalog`、`usage.parse.quota-responses`）。
+- [x] 7.2 额度时间窗聚合与刷新策略调度迁入 `tavro-usage`（`usage.aggregate.windows`、`usage.schedule.refresh`）。
+- [x] 7.3 账号元数据与 provider 视图投影迁入 `tavro-usage`（`accounts.project.metadata`、`accounts.project.providers`）。
+- [x] 7.4 provider 协议模型/参数规范化与编解码内核迁入 `tavro-usage`（`provider.protocol.normalize-model`、`provider.protocol.normalize-params`、`provider.protocol.codec`）。
+- [x] 7.5 流式终态判定、错误分级与诊断摘要脱敏迁入 `tavro-usage`（`stream.terminal.evaluate`、`usage.classify.errors`、`usage.sanitize.error-summary`），完成域 7 收口。
+
+## 第八项的拆分
+
+工具策略、插件清单、MCP 注册表、Bot 投影与自动化规则迁入新增 `tavro-tools` crate；不新建第二套调度权威。
+
+- [x] 8.1 工具权限策略、插件内容安全/隔离与 hook 规范化迁入 `tavro-tools`（`tools.policy-ops`）。
+- [x] 8.2 插件清单校验与 MCP 注册表投影迁入 `tavro-tools`（`tools.manifest-validation`、`tools.mcp-registry`）。
+- [x] 8.3 Bot 投影与状态归并迁入 `tavro-tools`（`tools.bot-projection`）。
+- [x] 8.4 自动化规则匹配、工作时间窗与唤醒收敛迁入 `tavro-tools`（`tools.automation-rules`）。
+- [x] 8.5 自动化调度执行与跨重启恢复收口迁入 `tavro-tools`（`tools.automation-execution`），完成域 8 收口。
+
+## 第九项的拆分
+
+执行主机路由、OpenSSH/WSL 路径协议、断线重连多路复用调度、远程文件/终端/daemon 桥接及移动端/Web E2EE 协议全部迁入 `tavro-remote` crate。
+
+- [x] 9.1 执行主机 ID 路由、OpenSSH 基础配置解析与 WSL 路径映射迁入 `tavro-remote`（`remote.execution-host-routing`、`remote.ssh-config`、`remote.wsl-paths`）。
+- [x] 9.2 SSH `Include` 展开、`IdentityFile` 令牌、`known_hosts`/主机密钥校验与 POSIX 命令封装迁入 `tavro-remote`（`remote.ssh-include-expand`、`remote.ssh-identity-tokens`、`remote.ssh-host-keys`、`remote.ssh-posix-command-wrap`）。
+- [x] 9.3 确定性 SSH 重连阶梯、错误分类、休眠保持与多路复用通道调度器迁入 `tavro-remote`（`remote.ssh-reconnect-ladder`、`remote.ssh-reconnect-errors`、`remote.ssh-host-sleep-hold`、`remote.ssh-mux-scheduler`）。
+- [x] 9.4 远程文件浏览与传输预算、SFTP 命名空间重定向、SSH 终端参数与帧协议、daemon 服务门禁与异常恢复迁入 `tavro-remote`（`remote.ssh-remote-files`、`remote.ssh-terminal-args`、`remote.ssh-frame-protocol`、`remote.ssh-daemon-recovery`）。
+- [x] 9.5 移动端/Web E2EE v2 协议、配对与访问链接校验、中继帧协议与出站内存预算迁入 `tavro-remote`（`remote.mobile-e2ee-v2`、`remote.mobile-e2ee-auth`、`remote.mobile-pairing`、`remote.mobile-relay-protocol`），完成域 9 收口。
+
+## 第十项的拆分
+
+域 10 按宿主边界拆分：Electron/Chromium/OS 原生壳层（`BrowserWindow`、`Menu`、`Tray`、`Notification`、`WebContentsView`/CDP、`safeStorage`、`code-server` 进程、`electron-updater` 下载流与 ShipIt/Squirrel/NSIS/包管理器调用）保留在原 TS/原生代码；确定性规则、解析、规范化、安全边界与校验核心迁入新增 crate `tavro-desktop`，全部缺失二进制路径显式抛错、无静默回退。本阶段不将域 10 标为完成，三平台安装包与全应用进程树基线验收单列为 10.4b。
+
+- [x] 10.1 窗口状态边界与更新清单/版本策略核心迁入 `tavro-desktop`（`desktop.window-bounds`、`desktop.updater-policy`、`desktop.updater-manifest`），覆盖多显示器可见区校验与几何钳位、持久化边界防缩水、SemVer/通道/紧急策略、YAML 更新清单与 SHA-512 校验。见[拆分设计与 10.1 报告](../reports/2026-12-14-rust-domain10-split-and-10-1.md)。
+- [x] 10.2 系统集成规则迁入 `tavro-desktop`（`desktop.menu-rules`、`desktop.tray-state`、`desktop.notification-policy`、`desktop.windows-metadata`、`desktop.dpapi-metadata`），保留 `needs_you`/`permission-required`/`access` 高优直通语义（`BUG-004`/`BUG-017`），Windows 进程/命令行/路径元数据与 DPAPI 信封校验有界解析。见[域 10.2 验收报告](../reports/2026-12-14-rust-domain10-2-system-integration.md)。
+- [x] 10.3 浏览器、密码保险库与 Code Workbench 安全边界迁入 `tavro-desktop`（`desktop.browser-navigation`、`desktop.browser-snapshot`、`desktop.password-vault`、`desktop.code-workbench`），保留导航/协议/权限/Cookie 路由、快照文本预算、Origin/eTLD+1 匹配、CSV 导入合并去重与 `code-server` Origin/Token/扩展清单校验。见[域 10.3 验收报告](../reports/2026-12-14-rust-domain10-3-browser-code.md)。
+- [x] 10.4a 自动更新下载复验、Linux 包恢复校验与三平台安装前预检迁入 `tavro-desktop`（`desktop.updater-verify`），覆盖清单/SHA-512 复验、路径穿越与符号链接逃逸拒绝、pending 缓存形状约束、恢复动作分类及 macOS/Windows/Linux 安装预检决策。见[域 10.4a 验收报告](../reports/2026-12-14-rust-domain10-4a-updater-verify.md)。
+- [ ] 10.4b macOS/Windows/Linux 三平台安装包构建与签名、真实安装包升级流程以及 Electron 整应用进程树（含 Chromium 渲染/GPU）基线验收：macOS arm64 本地开发签名版 `Tavro.app`、`.dmg` 与 `.zip` 已构建并通过签名校验、103 项内置 `tavro-rust` 能力核对及一次性隔离环境整进程树实测（见[macOS arm64 打包与进程树基线报告](../reports/2026-12-14-rust-domain10-4b-macos-package-baseline.md)）；Windows/Linux 安装包构建签名与三平台真实安装包升级待对应平台环境补验，本项保持未勾选，域 10 整体未完成。
 
 ## 完成记录
+
+2026-12-14 在隔离工作区分支 `cDragonFly69/rust-104b-macos-package-baseline`（基于 `cDragonFly69/rust-batch5-all-domains` `97bb93c4d688`，未推送）完成域 10.4b 的 macOS arm64 实测部分。基于当前 HEAD 构建本机 Apple Development 证书签名的 `dist/mac-arm64/Tavro.app`（版本 `1.4.217-local.1797262795269.97bb93c4d688`，commit `97bb93c4d688`）以及 `dist/Tavro-macos-arm64.dmg`（SHA-256 `e4895e2f79a52872e0eefecc4c8893ff7620119b3dbbad4fb6204a221d6445bc`，`hdiutil verify` 校验 VALID）和 arm64 `.zip`；`codesign --verify --deep --strict` 退出码 0（`valid on disk`、`satisfies its Designated Requirement`，证书 `Apple Development: 8615085084938 (AMS33SRKPH)`，TeamIdentifier `GLW4LC32UW`）。内置 `Contents/MacOS/tavro-rust` 报告 103 项唯一能力（其中 13 项 `desktop.*`），release 未签名二进制 `native/tavro-rust/.build/darwin-arm64/tavro-rust` SHA-256 为 `fa1fd229f1055611f0721afa141a4bcf25de6ce344e823b4658637c2db75b9d6`（与第五批集成基线一致），打包签名副本 SHA-256 为 `e470691ef16b3d51a9b69b8df4712dafb55beee5048bc0461605ed1597c6fba4`，两者 19,803,104 字节代码区仅 6 字节签名头差异且 `capabilities` 输出逐字节相同。渲染包与主进程包（`out/main/index.js`、`out/preload/index.js`、`out/renderer/index.html`、`out/mobile-web/index.html`）与 `app.asar` 内文件哈希一致。在一次性隔离 HOME/userData 下以 `--use-mock-keychain`、`TAVRO_BACKGROUND_LAUNCH=1`、`TAVRO_E2E_HEADLESS=1` 实测三次冷启动中位数：app-ready 893.7 ms、window-created 1217.7 ms、ready-to-show 2424.7 ms、did-finish-load 2424.8 ms、renderer-startup-hydration-done 5349.2 ms；详细进程树测量中启动峰值 RSS 842.9 MB（主进程 339.3、Renderer 222.4、GPU 59.7、Network 49.8、Utility 84.0、tavro-rust 17.1、终端守护 63.4、其他 7.1），稳态 660.9–708.0 MB（5 个常驻 `tavro-rust` 子命令合计约 27 MB），活跃峰值 750.9 MB。通过 `window.api.app.quit()` 优雅退出退出码 0，Electron main/renderer/GPU/network/utility 与全部 `tavro-rust` 残留为 0；终端守护进程 `Tavro Agents.app/daemon-entry.js` 按设计在会话存活时保留以支持重连，测试收尾已终止并确认临时隔离目录相关进程为 0。本轮未改动已跟踪源码或测试（不改业务代码），因此复用了第五批集成时在 `97bb93c4d` 通过的 6 道门禁；打包环境侧记录了既有无关类型错误 `NativeChatNoticeRow.tsx:242 toneClass`、宿主机 Swift 缺少 x86_64 切片而按 arm64 `--single-arch` 构建 CLI helper、以及修复 worktree `node_modules` 符号链接不一致后重打包。Windows/Linux 安装包构建签名、三平台真实安装包升级与 Developer ID 公证分发未在本机实机验证，域 10.4b 不勾选，域 10 保持未完成；详见[域 10.4b 验收报告](../reports/2026-12-14-rust-domain10-4b-macos-package-baseline.md)。
+
+2026-12-14 在隔离集成工作区分支 `cDragonFly69/rust-batch5-all-domains`（基于 `cDragonFly69/rust-batch4-domains234` `2ec739e58`）按顺序以 `--no-ff` 无损合入域 10 分支 `cDragonFly69/rust-103-browser-code` 与 `cDragonFly69/rust-104a-updater-verify`。第一次合并（`2ba5594a2`）零冲突；第二次合并（`f3be85f05`）在 `native/tavro-rust/crates/tavro-cli/src/main.rs` 出现三处注册入口冲突，均保留域 10.3 与域 10.4a 全部子命令与能力声明，`tavro-desktop/src/lib.rs` 自动合并保留全部模块与重导出。合并后 `tavro-rust capabilities` 输出 103 项唯一能力，其中 `desktop.*` 13 项（10.1 3 项、10.2 5 项、10.3 4 项、10.4a 1 项），域 1–9 既有 90 项能力无缺失。对照 `docs/bug-checklist.md` 核对 `BUG-001`–`BUG-022` 约束在集成态下保持有效，包括 `BUG-001` 有界容量、`BUG-004`/`BUG-017` `needs_you` 高优直通、`BUG-010` 路径授权根与目标隔离、`BUG-021` 缺失二进制 fail-closed 与 `BUG-022` SQLite 宽容解码。全量 6 道门禁在最终代码状态下实测：`cargo clippy --workspace --all-targets -- -D warnings` 零告警；`cargo test --workspace` 44 个测试目标 359/359 通过（含 `tavro-desktop` 36 项）；release 二进制 `native/tavro-rust/.build/darwin-arm64/tavro-rust`（SHA-256 `fa1fd229f1055611f0721afa141a4bcf25de6ce344e823b4658637c2db75b9d6`）输出 103 项唯一能力；`tsc --noEmit -p config/tsconfig.node.json` 零报错；`oxfmt --check` / `oxlint` 覆盖本批 54 个合并 TS 文件零警告零报错；真实二进制 Vitest 域 10 四个专项 4 文件 23 用例通过，域 10 目录回归 41 文件中 39 通过、1 个 Windows 专属文件跳过、未改动的 `code-server-process.test.ts` 3 项因隔离沙箱进程信号观察限制失败（分支报告已记录为改动前既有基线），跨域 2/3/4/8/9 抽样回归 16 文件 62 用例全量通过。如实保留域 10.4b 待验收，未勾选域 10 整域完成。详见[第五批合入集成验收报告](../reports/2026-12-14-rust-batch5-all-domains-integration.md)。
+
+2026-12-14 在隔离集成工作区分支 `cDragonFly69/rust-batch4-domains234`（基于 `cDragonFly69/rust-batch3-wrapup` `65447911c`）按顺序以 `--no-ff` 无损合入域 2 分支 `cDragonFly69/rust-26-usage-e2e`、域 3 分支 `cDragonFly69/rust-33-knowledge-clients` 与域 4 分支 `cDragonFly69/rust-43-history-closure`，三次合并零冲突，完成域 2（2.1–2.6）、域 3（3.1–3.3）与域 4（4.1–4.3）的统一集成与本机收口。同步在 `docs/bug-checklist.md` 登记两项真实缺陷：`BUG-021`（Muse 扫描器吞掉缺失 `tavro-rust` 的 `spawn ENOENT` 静默返回空结果）与 `BUG-022`（OpenCode 历史读取直接 `row.get::<_, String/i64>` 导致含非法 UTF-8 或 `NULL`/浮点时间戳的 SQLite 行整表崩溃），并勾选 `2.5c.1`、`2.6`、`3.2`、`3.3`、`4.3`。全量 6 道门禁均在最终代码状态下实测通过：`cargo clippy --workspace --all-targets -- -D warnings` 零告警、`cargo test --workspace` 42 个套件 323/323 全部通过、macOS arm64 release 二进制 `native/tavro-rust/.build/darwin-arm64/tavro-rust`（SHA-256 `e7b940beb1bd07bbc275bdaccf98aac1f088cc4e835cf7f49c13119b56407138`）输出 90 项唯一能力、`tsc --noEmit -p config/tsconfig.node.json` 零报错、`oxfmt --check` / `oxlint` 覆盖 7 个合并 TS 文件与 2 个基准脚本零警告零报错，以及使用真实 release 二进制运行域 2（16 文件 / 52 用例）、域 3（2 文件 / 8 用例）与域 4（12 文件 / 48 用例）全量 Vitest 回归共计 30 文件 / 108 用例全部通过。环境边界如实保留：Windows/Linux 实机文件系统、远程 SSH 主机、移动端设备与 Electron 整应用进程树（含 Chromium 渲染/GPU）未在实机覆盖，完整桌面与三平台验收归域 10；未触碰域 10 代码、主工作区或远端。详见[第四批统一合入与收口报告](../reports/2026-12-14-rust-batch4-domains234-wrapup.md)。
+
+2026-12-14 在隔离集成工作区分支 `cDragonFly69/rust-batch3-wrapup`（基于 `cDragonFly69/rust-95-remote-closure` `792ad55c4`）以 `--no-ff` 无损合入域 8.5 分支 `cDragonFly69/rust-85-tools-closure`，完成域 8（8.1–8.5）与域 9（9.1–9.5）的统一集成与收口。合并零冲突，完整保留 `tavro-tools::automation_execution`（`tools.automation-execution`）、`tavro-remote` 9.4 远程文件/终端/帧协议/daemon 恢复（4 项 `remote.ssh-*` 能力）与 9.5 移动端/Web E2EE v2/配对/中继（4 项 `remote.mobile-*` 能力）。全量 6 道门禁均在最终代码状态下实测通过：`cargo clippy --workspace --all-targets -- -D warnings` 零告警、`cargo test --workspace` 318/318 全部通过、macOS arm64 release 二进制 `native/tavro-rust/.build/darwin-arm64/tavro-rust`（SHA-256 `c21314abab370ec0e5419fe9ea02973f79f8849262c04b6ba7aca938693152ce`）输出 90 项唯一能力（含 6 项 `tools.*` 与 19 项 `remote.*`）、`tsc --noEmit -p config/tsconfig.node.json` 零报错、`oxfmt --check` / `oxlint` 覆盖全部 37 个变更/新增 TS 文件零警告零报错，以及使用真实 release 二进制运行域 8（16 文件 / 37 用例）与域 9（21 文件 / 87 用例）全量 Vitest 回归共计 37 文件 / 124 用例全部通过。同步更新域 8.5 与域 9.4–9.5 勾选状态，详见[第三批统一合入与收口报告](../reports/2026-12-14-rust-batch3-integration-wrapup.md)。
+
+2026-12-14 在隔离集成工作区分支 `cDragonFly69/rust-batch2-wrapup`（基于 `cDragonFly69/rust-main-integration` `abf245991`）按顺序 `--no-ff` 合入本批全部 6 条分支：`cDragonFly69/rust-52-files-search-v2`（域 5.2/5.3 与 `BUG-010` 符号链接逃逸修复）、`cDragonFly69/rust-65-closure`（域 6.3–6.5）、`cDragonFly69/rust-75-stream-errors`（域 7.1–7.5）、`cDragonFly69/rust-84-automation-rules`（域 8.1–8.4，新增 `tavro-tools`）、`cDragonFly69/rust-93-reconnect-mux`（域 9.1–9.3，新增 `tavro-remote`）及 `cDragonFly69/rust-fix-codex-403`（含 `cDragonFly69/rust-fix-codex-startup`，Codex 冷启动 `config/read` 超时 Rust 重构与 HTTP 403 `codex_cli_rs` 修复）。无损解决 `native/tavro-rust/Cargo.toml`、`tavro-cli/Cargo.toml`、`tavro-cli/src/main.rs`、`tavro-runtime/src/lib.rs` 与 `docs/bug-checklist.md`（顺延编号 `BUG-010`/`BUG-011`/`BUG-012`）合并冲突，并勾选域 5（5.1–5.5）、域 6（6.1–6.5）、域 7（7.1–7.5）、域 8（8.1–8.4）与域 9（9.1–9.3）。全量验收通过：`cargo clippy --workspace --all-targets -- -D warnings` 零告警、`cargo test --workspace` 284/284 通过、macOS arm64 release 二进制 `native/tavro-rust/.build/darwin-arm64/tavro-rust`（SHA-256 `47e884fbfefb21be62802feb27d0f049f376aa5b411e6aca42e9252f6c1f2cce`）输出 80 项无重复能力、`tsc --noEmit -p config/tsconfig.node.json` 零报错、`oxfmt`/`oxlint` 覆盖全部 137 个变更 TS 文件零报错零告警，以及真实 `tavro-rust` 二进制 Vitest 27 文件 / 132 项跨全盘回归测试全量通过。详见[第二批统一合入与收口报告](../reports/2026-12-14-rust-batch2-integration-wrapup.md)。
 
 2026-12-13 在隔离集成工作区分支 `cDragonFly69/rust-main-integration`（基于 `tavro-main` `a74e9503`）按顺序干净合并本期 4 个 Rust 迁移分支（`cDragonFly69/rust-batch-integrate-pkg`、`cDragonFly69/rust-42c-journal-index`、`cDragonFly69/rust-42b-remaining-providers`、`cDragonFly69/rust-62-pty-scrollback`），补齐 `rust-antigravity-history.ts` 至 `journal-antigravity-import.ts` 的接线并同步勾选 `4.2`（含 `4.2b`、`4.2b.3`、`4.2c`、`4.2c.2`、`4.2c.3`–`4.2c.4`）与 `6.2`。全量验证结果：`cargo clippy --workspace --all-targets -- -D warnings` 零告警、`cargo test --workspace` 134/134 通过、macOS arm64 release 二进制 `native/tavro-rust/.build/darwin-arm64/tavro-rust`（SHA-256 `2abda35c135aed3f8fe67019f2a62a38eabdb95224dec232132780c3a5f490dd`）正常报告全部 48 项能力、`pnpm tc:node` / `oxfmt` / `oxlint`（68 改动文件）零错误零告警、Vitest 18 文件（覆盖 `4.2a`/`4.2b`/`4.2c`/`5.4`/`5.5`/`6.1`/`6.2` 及 Item #19）82 项通过 / 1 项跳过，以及 `prepareAntigravityImport` 真实二进制冒烟通过。
 

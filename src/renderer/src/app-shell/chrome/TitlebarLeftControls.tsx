@@ -143,7 +143,7 @@ export function TitlebarLeftControls({
           : ' w-full min-w-0 overflow-hidden'
       }`}
     >
-      <div className="flex h-full items-center">
+      <div className="flex h-full min-w-0 items-center">
         {hasMacTrafficLights && !layout.isFullScreen ? (
           <div className="titlebar-traffic-light-pad" />
         ) : hasCustomTitleBar ? (
@@ -228,8 +228,10 @@ export function TitlebarLeftControls({
       {!codeSidebar && shouldShowWorktreeHistoryControls(layout.activeView) && (
         // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.
         <div
-          className={`ml-auto flex shrink-0 items-center gap-0.5 pl-1 ${
-            layout.leftTitlebarChromeLayout.isFloating ? 'mr-1.5' : 'mr-1'
+          className={`ml-auto flex shrink-0 items-center ${
+            layout.leftTitlebarChromeLayout.isFloating
+              ? 'mr-1.5 gap-0.5 pl-1'
+              : 'mr-0.5 gap-0 pl-0.5'
           }`}
         >
           <Tooltip>

@@ -2,7 +2,10 @@ import { applyDefaultOnStatusBarItems } from '../../../../shared/status-bar/stat
 import { normalizeGitGraphFilters } from '../../../../shared/git/history/git-graph-filters'
 import { resolveStatusBarCompactChangeNoticeDismissed } from '../../../../shared/status-bar/status-bar-compact-change-notice'
 import { migrateExplorerDisplayRoots } from '../../../../shared/file-listing/file-explorer-display-root'
-import '../../../../shared/tavro-profiles/constants'
+import {
+  DEFAULT_LEFT_SIDEBAR_WIDTH,
+  LEGACY_DEFAULT_LEFT_SIDEBAR_WIDTH
+} from '../../../../shared/tavro-profiles/constants'
 import {
   getWorktreeCardModeProperties,
   isCurrentCompactWorktreeCardProperties,
@@ -46,6 +49,16 @@ export function normalizeLoadedUiState(
   const rawSort = parsed.ui?.sortBy
   const sort = normalizeSortBy(rawSort)
   const migrate = !parsed.ui?._sortBySmartMigrated && rawSort === 'recent'
+  const compactSidebarWidthMigrated = parsed.ui?._compactSidebarWidthMigrated === true
+  const rawSidebarWidth = parsed.ui?.sidebarWidth
+  const migratedSidebarWidth =
+    !compactSidebarWidthMigrated &&
+    (rawSidebarWidth === undefined || rawSidebarWidth === LEGACY_DEFAULT_LEFT_SIDEBAR_WIDTH)
+      ? DEFAULT_LEFT_SIDEBAR_WIDTH
+      : undefined
+  if (!compactSidebarWidthMigrated) {
+    markNeedsSave()
+  }
   const rightSidebarOpen =
     typeof parsed.ui?.rightSidebarOpen === 'boolean'
       ? parsed.ui.rightSidebarOpen
@@ -229,6 +242,8 @@ export function normalizeLoadedUiState(
     // Persist pending notices before windows exist so a crash cannot discard them.
     osc52ClipboardDefaultOnNoticePending: osc52ClipboardNoticePending,
     sortBy: migrate ? ('smart' as const) : sort,
+    ...(migratedSidebarWidth !== undefined ? { sidebarWidth: migratedSidebarWidth } : {}),
+    _compactSidebarWidthMigrated: true,
     _explorerDisplayRootMigrated: true,
     explorerDisplayRootByWorktree,
     gitGraphFiltersByWorktree: normalizeGitGraphFilters(parsed.ui?.gitGraphFiltersByWorktree),

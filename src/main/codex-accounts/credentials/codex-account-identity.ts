@@ -8,6 +8,7 @@ import {
   type CodexAuthIdentity as ResolvedCodexIdentity
 } from './codex-auth-identity'
 import { ManagedCodexHomeTemporarilyUnavailableError } from '../managed-homes/host-codex-managed-home-ownership'
+import { parseCodexAccountMetadataViaRust } from '../../rate-limits/rust-account-projection-client'
 
 const PROVIDERS_WITHOUT_OPENAI_AUTH = new Set([
   'amazon-bedrock',
@@ -45,6 +46,28 @@ function hasChatGptTokenIdentity(mode: string | null): boolean {
   return mode === 'chatgpt' || mode === 'chatgptAuthTokens'
 }
 
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null
+}
+
+function asString(value: unknown): string | null {
+  return typeof value === 'string' ? value : null
+}
+
+function parseJwtClaimsLocal(token: string): Record<string, unknown> | null {
+  const parts = token.split('.')
+  if (parts.length < 2) {
+    return null
+  }
+  try {
+    return asRecord(JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf-8')))
+  } catch {
+    return null
+  }
+}
+
 export class CodexAccountIdentity {
   constructor(
     private readonly assertManagedHomePath: (
@@ -57,9 +80,59 @@ export class CodexAccountIdentity {
     managedHomePath: string,
     expectedAccountId: string
   ): Promise<ResolvedCodexIdentity> {
-    return this.readFromTrustedHome(
-      await this.assertManagedHomePath(managedHomePath, expectedAccountId)
-    )
+    const trustedHomePath = await this.assertManagedHomePath(managedHomePath, expectedAccountId)
+    const authFilePath = join(trustedHomePath, 'auth.json')
+    let contents: string
+    try {
+      contents = readFileSync(authFilePath, 'utf-8')
+    } catch (error) {
+      if (isDefinitiveAbsence(error)) {
+        throw error
+      }
+      throw new ManagedCodexHomeTemporarilyUnavailableError(undefined, { cause: error })
+    }
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(contents)
+    } catch {
+      throw new Error('Codex auth.json is corrupt or not valid JSON')
+    }
+    const mode = resolveStoredAuthMode(parsed)
+    const raw =
+      parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : null
+    const tokens =
+      raw?.tokens && typeof raw.tokens === 'object' && !Array.isArray(raw.tokens)
+        ? (raw.tokens as Record<string, unknown>)
+        : null
+    const idToken =
+      typeof tokens?.id_token === 'string'
+        ? tokens.id_token
+        : typeof tokens?.idToken === 'string'
+          ? tokens.idToken
+          : null
+    const payload = idToken ? parseJwtClaimsLocal(idToken) : null
+    const authClaims = asRecord(payload?.['https://api.openai.com/auth'])
+    const profileClaims = asRecord(payload?.['https://api.openai.com/profile'])
+    const meta = await parseCodexAccountMetadataViaRust({
+      authMode: mode,
+      email: asString(payload?.email),
+      profileEmail: asString(profileClaims?.email),
+      tokenAccountId: asString(tokens?.account_id) ?? asString(tokens?.accountId),
+      chatgptAccountId: asString(authClaims?.chatgpt_account_id),
+      payloadChatgptAccountId: asString(payload?.chatgpt_account_id),
+      workspaceName: asString(authClaims?.workspace_name),
+      profileWorkspaceName: asString(profileClaims?.workspace_name),
+      chatgptPlanType: asString(authClaims?.chatgpt_plan_type),
+      workspaceAccountId: asString(authClaims?.workspace_account_id)
+    })
+    return {
+      email: meta.email,
+      providerAccountId: meta.providerAccountId,
+      workspaceLabel: meta.workspaceLabel,
+      workspaceAccountId: meta.workspaceAccountId
+    }
   }
 
   /** `trustedHomePath` has already passed the managed-home ownership check. */

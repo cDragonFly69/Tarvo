@@ -34,6 +34,7 @@ import {
   useOpenWeb
 } from './BotItemLinks'
 import { useBotItemPrWorkspacesVisible } from './use-bot-item-live-pr'
+import { setBotSubsessionReturnOrigin } from '../dispatches/bot-dispatches-model'
 
 export function BotItemLinkChips({
   bot,
@@ -199,7 +200,20 @@ function WorkerChip({
 }): React.JSX.Element {
   const t = useTranslate()
   const worker = botItemWorkerRow(link)
-  const open = botChatTreeWorkerOpen(bot, worker)
+  const openWorker = botChatTreeWorkerOpen(bot, worker)
+  const open = openWorker
+    ? () => {
+        if (worker.worktreeId) {
+          setBotSubsessionReturnOrigin({
+            botId: bot.id,
+            botHostId: bot.hostId,
+            botName: bot.name,
+            subsessionWorktreeId: worker.worktreeId
+          })
+        }
+        openWorker()
+      }
+    : undefined
   const canStop = botChatTreeWorkerRunning(worker) && Boolean(worker.dispatchId)
   const { stopping, stop } = useWorkerStop(worker.dispatchId ?? '')
   return (

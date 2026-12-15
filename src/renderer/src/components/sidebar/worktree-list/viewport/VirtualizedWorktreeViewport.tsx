@@ -38,13 +38,12 @@ import type { RepoHeaderProjectActions } from '../rows/repo-header-project-actio
 import { getRepoOwnerWorktreeVisibilityDefaults } from '../../../../store/slices/worktrees/listing/worktree-visibility-defaults-by-host'
 import { renderWorktreeVirtualRow } from '../rows/virtual-row-dispatch'
 import { selectDrawsNewWorktreeCards } from '@/store/appearance/worktree-card-style'
+import { useFlattenedViewportRows } from '../rows/ProjectFlatSessionList'
 
 const EMPTY_HOST_OPTIONS: NonNullable<VirtualizedWorktreeViewportProps['hostOptions']> = []
 
-const WORKTREE_SIDEBAR_SCROLL_STYLE: React.CSSProperties = {
-  // Why: TanStack Virtual owns scroll correction; native overflow anchoring fights it and causes jumps.
-  overflowAnchor: 'none'
-}
+// Why: TanStack Virtual owns scroll correction; native overflow anchoring fights it and causes jumps.
+const WORKTREE_SIDEBAR_SCROLL_STYLE: React.CSSProperties = { overflowAnchor: 'none' }
 
 export const VirtualizedWorktreeViewport = React.memo(function VirtualizedWorktreeViewport(
   props: VirtualizedWorktreeViewportProps
@@ -64,7 +63,14 @@ export const VirtualizedWorktreeViewport = React.memo(function VirtualizedWorktr
     workspaceStatuses,
     projectGroups = EMPTY_PROJECT_GROUPS,
     scrollOffsetRef,
-    scrollAnchorRef
+    scrollAnchorRef,
+    handleOpenRepoSettings,
+    handleOpenWorktreeVisibility,
+    handleCreateGroupFromRepo,
+    handleMoveProjectToGroup,
+    handleRemoveProjectFromGroup,
+    handleRemoveProject,
+    handleCreateForRepo
   } = props
   const scrollRef = useRef<HTMLDivElement>(null)
   // Why: callback-ref only mutates scrollRef; state re-runs the scroll-to-top listener attach.
@@ -80,15 +86,6 @@ export const VirtualizedWorktreeViewport = React.memo(function VirtualizedWorktr
     projectGrouping: props.projectGrouping
   })
   const newCardStyle = useAppStore(selectDrawsNewWorktreeCards)
-  const {
-    handleOpenRepoSettings,
-    handleOpenWorktreeVisibility,
-    handleCreateGroupFromRepo,
-    handleMoveProjectToGroup,
-    handleRemoveProjectFromGroup,
-    handleRemoveProject,
-    handleCreateForRepo
-  } = props
   // Why stable: a new object re-renders every project header's menu tree on each workspace switch.
   const projectActions = useMemo<RepoHeaderProjectActions>(
     () => ({
@@ -128,9 +125,10 @@ export const VirtualizedWorktreeViewport = React.memo(function VirtualizedWorktr
     [keyboardPreview, props]
   )
 
-  const renderRows = rows
+  const renderRows = useFlattenedViewportRows(rows, groupBy)
   const { projection, activeFamilyRoots, firstHeaderIndex } = useLineageRowProjection({
     ...rowProps,
+    rows: renderRows,
     newCardStyle
   })
 
@@ -157,9 +155,13 @@ export const VirtualizedWorktreeViewport = React.memo(function VirtualizedWorktr
     scrollOffsetRef,
     programmaticScrollMarks
   })
-  const rowGeometry = useWorktreeRowGeometry({ rows, projection, virtualization, scrollRef })
-
-  const session = useWorktreeDragSession({ rows, scrollRef, geometry: rowGeometry })
+  const rowGeometry = useWorktreeRowGeometry({
+    rows: renderRows,
+    projection,
+    virtualization,
+    scrollRef
+  })
+  const session = useWorktreeDragSession({ rows: renderRows, scrollRef, geometry: rowGeometry })
   const lineageDrop = useWorktreeLineageDropCommit({
     repoMap,
     worktreeMap,

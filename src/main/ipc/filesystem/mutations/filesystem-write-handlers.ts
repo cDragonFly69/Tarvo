@@ -1,5 +1,4 @@
 import { ipcMain, shell } from 'electron'
-import { lstat, rm, writeFile } from 'node:fs/promises'
 import type { SshMutationExpectation } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import { assertSshMutationExpectation } from '../../../ssh/connection/authority/ssh-connection-generation'
 import { SshHostNotServedError } from '../../../providers/ssh-host-not-served-error'
@@ -17,11 +16,10 @@ import type {
   FileWriteDiskPrecondition,
   FileWriteResult
 } from '../../../../shared/file-write/file-write-disk-precondition'
-import { writeLocalTextFileWithDiskPrecondition } from '../../../filesystem/local-file-io/local-disk-write-precondition'
-import { replaceLocalFileBytesIfUnchanged } from '../../../filesystem/local-file-io/local-disk-bytes-replace'
 import type { FileBytesWritePrecondition } from '../../../../shared/file-write/file-bytes-write'
 import { windowsFsPath } from '../../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { TRASH_DELETE_FAILED_MESSAGE } from '../../../../shared/file-access/trash-delete-failure'
+import { createRustFileIoClient } from '../reads/rust-file-io-client'
 
 export function registerFilesystemWriteHandlers(context: FilesystemHandlerContext): void {
   const { store } = context
@@ -48,17 +46,11 @@ export function registerFilesystemWriteHandlers(context: FilesystemHandlerContex
         throw new SshHostNotServedError(args.connectionId)
       }
       const filePath = await resolveLocalWriteRequestPath(args.filePath, args.access, store)
-      try {
-        const fileStats = await lstat(windowsFsPath(filePath))
-        if (fileStats.isDirectory()) {
-          throw new Error('Cannot write to a directory')
-        }
-      } catch (error) {
-        if (!isENOENT(error)) {
-          throw error
-        }
-      }
-      return writeLocalTextFileWithDiskPrecondition(filePath, args.content, args.diskPrecondition)
+      return createRustFileIoClient().writeFile({
+        filePath,
+        content: args.content,
+        diskPrecondition: args.diskPrecondition
+      })
     }
   )
 
@@ -87,11 +79,11 @@ export function registerFilesystemWriteHandlers(context: FilesystemHandlerContex
         throw new Error('Missing file content')
       }
       const filePath = await resolveLocalWriteRequestPath(args.filePath, args.access, store)
-      return replaceLocalFileBytesIfUnchanged(
+      return createRustFileIoClient().writeFileBytes({
         filePath,
-        (tempPath) => writeFile(tempPath, args.bytes),
-        args.diskPrecondition ?? {}
-      )
+        bytes: args.bytes,
+        diskPrecondition: args.diskPrecondition ?? {}
+      })
     }
   )
 
@@ -124,7 +116,10 @@ export function registerFilesystemWriteHandlers(context: FilesystemHandlerContex
         return
       }
       if (args.permanent === true) {
-        await rm(windowsFsPath(targetPath), { recursive: args.recursive === true, force: true })
+        await createRustFileIoClient().deletePath(
+          windowsFsPath(targetPath),
+          args.recursive === true
+        )
         return
       }
       // Concurrent external deletion must leave UI deletion idempotent.

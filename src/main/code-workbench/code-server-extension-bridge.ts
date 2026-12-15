@@ -1,9 +1,10 @@
-import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 import { isAbsolute } from 'node:path'
 import { WebSocket, WebSocketServer } from 'ws'
 import type { CodeServerCommand } from '../../shared/code-workbench/code-server-api'
 import { isCodeServerRecord } from './code-server-validation'
+import { rustAcceptsCodeBridgeUpgrade } from './rust-code-workbench-client'
 
 const COMMAND_TIMEOUT_MS = 30_000
 const CONNECTION_TIMEOUT_MS = 30_000
@@ -27,12 +28,7 @@ export function acceptsCodeBridgeUpgrade(
   origin: string | undefined,
   token: string
 ): boolean {
-  if (origin !== undefined || !url) {
-    return false
-  }
-  const received = Buffer.from(url)
-  const expected = Buffer.from(`/${token}`)
-  return received.length === expected.length && timingSafeEqual(received, expected)
+  return rustAcceptsCodeBridgeUpgrade(url, origin, token)
 }
 
 export async function createCodeExtensionBridge(

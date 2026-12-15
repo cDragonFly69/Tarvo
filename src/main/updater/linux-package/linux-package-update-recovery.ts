@@ -1,17 +1,17 @@
-import { createHash, timingSafeEqual } from 'node:crypto'
-import { createReadStream } from 'node:fs'
-import fsp from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import type {
   LinuxPackageInstallRecovery,
   LinuxRootPackageType
 } from '../../../shared/updater/update-status-types'
+import type { RustManifestFileEntry } from '../rust-updater-manifest-client'
+import { rustResolveExpectedSha512 } from '../rust-updater-manifest-client'
+import {
+  rustIsInUpdaterPendingCache,
+  rustValidateLinuxPackageArtifact
+} from '../rust-updater-verify-client'
 import { getLinuxRootPackageType } from './linux-update-package-type'
 import { buildLinuxPackageInstallCommand } from './linux-package-install-command'
-
-const SHA512_BYTE_LENGTH = 64
-const PENDING_DIRECTORY_NAME = 'pending'
 
 export type LinuxPackageArtifact = {
   packageType: LinuxRootPackageType
@@ -67,45 +67,44 @@ export function clearTrackedLinuxPackageArtifactForOtherVersion(version: unknown
   trackedArtifact = null
 }
 
-/** Match electron-updater’s decoded cache filename; reject malformed or conflicting digests. */
+const MAX_MANIFEST_FILES = 512
+
+function normalizeManifestFiles(files: unknown): RustManifestFileEntry[] | null {
+  if (!Array.isArray(files) || files.length > MAX_MANIFEST_FILES) {
+    return null
+  }
+  const entries: RustManifestFileEntry[] = []
+  for (const entry of files) {
+    if (typeof entry !== 'object' || entry === null) {
+      continue
+    }
+    const record = entry as {
+      url?: unknown
+      path?: unknown
+      sha512?: unknown
+      size?: unknown
+    }
+    entries.push({
+      ...(typeof record.url === 'string' ? { url: record.url } : {}),
+      ...(typeof record.path === 'string' ? { path: record.path } : {}),
+      ...(typeof record.sha512 === 'string' ? { sha512: record.sha512 } : {}),
+      ...(typeof record.size === 'number' ? { size: record.size } : {})
+    })
+  }
+  return entries
+}
+
+/** Match electron-updater’s decoded cache filename; reject malformed or conflicting digests in Rust. */
 function resolveExpectedSha512(
   files: unknown,
   downloadedFile: string,
   packageType: LinuxRootPackageType
 ): string | null {
-  if (!Array.isArray(files)) {
+  const manifestFiles = normalizeManifestFiles(files)
+  if (!manifestFiles) {
     return null
   }
-  const targetName = path.basename(downloadedFile)
-  const extension = `.${packageType}`
-  let resolved: string | null = null
-  for (const entry of files) {
-    const url = (entry as { url?: unknown })?.url
-    if (typeof url !== 'string' || url.length === 0) {
-      continue
-    }
-    let pathname: string
-    try {
-      pathname = decodeURIComponent(new URL(url, 'http://update-file-name.invalid/').pathname)
-    } catch {
-      return null
-    }
-    if (!pathname.toLowerCase().endsWith(extension)) {
-      continue
-    }
-    if (path.posix.basename(pathname) !== targetName) {
-      continue
-    }
-    const sha512 = (entry as { sha512?: unknown })?.sha512
-    if (typeof sha512 !== 'string' || sha512.length === 0) {
-      return null
-    }
-    if (resolved !== null && resolved !== sha512) {
-      return null
-    }
-    resolved = sha512
-  }
-  return resolved
+  return rustResolveExpectedSha512(manifestFiles, downloadedFile, packageType)
 }
 
 /** Trust only the release event’s digest; retain the download for manual recovery. */
@@ -131,7 +130,7 @@ export function captureLinuxPackageArtifact(event: unknown): LinuxPackageArtifac
     packageType
   )
   // Reject malformed release metadata before offering recovery that cannot validate.
-  if (!sha512 || !decodeExpectedDigest(sha512)) {
+  if (!sha512) {
     // Keep the prior artifact: it has its own digest and is revalidated on use.
     return null
   }
@@ -140,79 +139,23 @@ export function captureLinuxPackageArtifact(event: unknown): LinuxPackageArtifac
   return artifact
 }
 
-function isInsideDirectory(root: string, target: string): boolean {
-  const relative = path.relative(root, target)
-  return relative.length > 0 && !relative.startsWith('..') && !path.isAbsolute(relative)
-}
-
 function getUpdaterCacheRoot(): string {
   // Match electron-updater’s XDG_CACHE_HOME handling, including relative paths.
-  return process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache')
+  return path.resolve(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'))
 }
 
 /** Anchor paths under the real cache root to exclude other users’ swap locations; same-user writes remain possible. */
 export async function isInUpdaterPendingCache(filePath: string): Promise<boolean> {
-  const cacheRoot = path.resolve(getUpdaterCacheRoot())
-  if (!isInsideDirectory(cacheRoot, path.resolve(filePath))) {
-    return false
-  }
-  const realCacheRoot = path.resolve(await fsp.realpath(cacheRoot))
-  const realParent = path.resolve(await fsp.realpath(path.dirname(filePath)))
-  if (!isInsideDirectory(realCacheRoot, path.join(realParent, path.basename(filePath)))) {
-    return false
-  }
-  if (path.basename(realParent) !== PENDING_DIRECTORY_NAME) {
-    return false
-  }
-  // The updater cache directory sits directly under the cache root, so `pending` is exactly two down.
-  return path.dirname(path.dirname(realParent)) === realCacheRoot
-}
-
-function decodeExpectedDigest(sha512: string): Buffer | null {
-  const trimmed = sha512.trim()
-  const decoded = Buffer.from(trimmed, 'base64')
-  if (decoded.byteLength !== SHA512_BYTE_LENGTH) {
-    return null
-  }
-  // Round-trip standard base64: Buffer.from silently accepts malformed input.
-  return decoded.toString('base64') === trimmed ? decoded : null
-}
-
-function streamSha512(filePath: string): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    const hash = createHash('sha512')
-    const stream = createReadStream(filePath)
-    stream.on('error', reject)
-    stream.on('data', (chunk) => hash.update(chunk))
-    stream.on('end', () => resolve(hash.digest()))
-  })
+  return rustIsInUpdaterPendingCache(getUpdaterCacheRoot(), path.resolve(filePath))
 }
 
 async function validateArtifact(artifact: LinuxPackageArtifact): Promise<ValidationResult> {
-  const expectedDigest = decodeExpectedDigest(artifact.sha512)
-  if (!expectedDigest) {
-    return { ok: false, reason: 'hash-mismatch' }
-  }
-  try {
-    if (!(await isInUpdaterPendingCache(artifact.path))) {
-      return { ok: false, reason: 'not-regular' }
-    }
-    const stats = await fsp.lstat(artifact.path)
-    if (stats.isSymbolicLink() || !stats.isFile()) {
-      return { ok: false, reason: 'not-regular' }
-    }
-    const actualDigest = await streamSha512(artifact.path)
-    if (
-      actualDigest.byteLength !== expectedDigest.byteLength ||
-      !timingSafeEqual(actualDigest, expectedDigest)
-    ) {
-      return { ok: false, reason: 'hash-mismatch' }
-    }
-    return { ok: true, artifact }
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException)?.code
-    return { ok: false, reason: code === 'ENOENT' ? 'missing' : 'read-failed' }
-  }
+  const result = rustValidateLinuxPackageArtifact({
+    path: artifact.path,
+    expectedSha512: artifact.sha512,
+    cacheRoot: getUpdaterCacheRoot()
+  })
+  return result.ok ? { ok: true, artifact } : { ok: false, reason: result.reason }
 }
 
 function runValidation(artifact: LinuxPackageArtifact): Promise<ValidationResult> {

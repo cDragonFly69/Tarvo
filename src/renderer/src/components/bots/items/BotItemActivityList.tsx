@@ -42,6 +42,8 @@ import {
   botItemPendingWordsBesideAnswers
 } from '../../../../../shared/bots/bot-item-sent-answers'
 import { NATIVE_CHAT_QUOTE_SOURCE_PROPS } from '../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
+import { partitionActivityEntriesWithNoiseFolding } from './bot-item-activity-noise'
+import { BotItemActivityNoiseGroup } from './BotItemActivityNoiseGroup'
 
 const ACTOR = 'font-medium text-foreground/80'
 // Where a linked event's refs go in its translated sentence.
@@ -271,6 +273,7 @@ export function BotItemActivityList({
 }): React.JSX.Element {
   const t = useTranslate()
   const entries = botItemActivity(item, events)
+  const segments = partitionActivityEntriesWithNoiseFolding(entries)
   const waitKey = botItemWaitEntryKey(item, entries)
   const liveAskId = botItemLiveAskKey(entries)
   const list = useRef<HTMLDivElement | null>(null)
@@ -288,7 +291,17 @@ export function BotItemActivityList({
         {...NATIVE_CHAT_QUOTE_SOURCE_PROPS}
         className="relative flex flex-col before:absolute before:inset-y-2.5 before:left-[9.5px] before:w-px before:bg-foreground/12"
       >
-        {entries.map((entry) => {
+        {segments.map((segment) => {
+          if (segment.kind === 'noise-group') {
+            return (
+              <BotItemActivityNoiseGroup
+                key={segment.key}
+                entries={segment.entries}
+                renderEvent={(entry) => <EventBody event={entry.event} item={item} />}
+              />
+            )
+          }
+          const { entry } = segment
           // An answer reads on its question's lines.
           if (entry.kind === 'comment' && entry.onAsk) {
             return null

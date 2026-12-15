@@ -20310,7 +20310,8 @@
         "commandAfterAnswer": "에이전트의 질문 또는 승인에 응답한 다음 /{{command}}을(를) 실행하세요.",
         "modelUnavailableUpdate": "{{agent}}에서 {{detail}}을(를) 사용할 수 없습니다. 다시 시작한 후에도 사용하려면 {{agent}}을(를) {{minimumVersion}} 이상으로 업데이트하거나 다른 모델을 선택하고 다시 보내세요.",
         "modelNotSelected": "{{agent}}에 선택된 모델이 없습니다. 모델 선택과 {{agent}} 로그인을 확인한 후 다시 보내세요.",
-        "pluginInputRequired": "\"{{plugin}}\" 플러그인이 터미널 창에서 입력을 기다리고 있어 {{agent}}이(가) 중지되었습니다. 채팅 세션에서 플러그인을 비활성화하거나 {{agent}} 터미널에서 작업을 실행하세요."
+        "pluginInputRequired": "\"{{plugin}}\" 플러그인이 터미널 창에서 입력을 기다리고 있어 {{agent}}이(가) 중지되었습니다. 채팅 세션에서 플러그인을 비활성화하거나 {{agent}} 터미널에서 작업을 실행하세요.",
+        "codexOfficialClientRequired": "이 계정은 Codex 공식 클라이언트만 허용합니다(HTTP 403). 이 채팅에서 다른 제공업체를 선택하거나 공식 클라이언트를 사용하세요."
       },
       "writeNotice": {
         "notDoneReadHistory": "이 채팅의 기록을 불러오지 못했습니다.",

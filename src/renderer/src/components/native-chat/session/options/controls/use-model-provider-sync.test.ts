@@ -7,6 +7,8 @@ import {
   useAntigravityProviderSources
 } from './use-antigravity-provider-sources'
 import { useNativeChatCcSwitch } from './use-native-chat-cc-switch'
+import { useNativeChatModelEffort } from './use-native-chat-model-effort'
+import type { SessionOptionDescriptor } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 
 const { callAntigravityAccountsMock, readModelMenuCatalogMock } = vi.hoisted(() => ({
   callAntigravityAccountsMock: vi.fn(),
@@ -143,6 +145,72 @@ describe('model and provider initial sync without opening picker', () => {
     await waitFor(() => {
       expect(result.current.selection?.route?.providerId).toBe(providerB.id)
       expect(result.current.providers.some((entry) => entry.id === providerB.id)).toBe(true)
+    })
+  })
+
+  it('displays authoritative Rust effectiveRoute model and provider on first frame while popover is closed', async () => {
+    const selectionMock = vi.fn(async () => ({
+      route: null,
+      canChange: false,
+      canChangeOptions: false,
+      effectiveRoute: {
+        modelId: 'gpt-5.4',
+        effort: 'high',
+        providerId: 'sub-acct-bot-9',
+        providerLabel: 'bot-sub@example.com',
+        accountId: 'acct-bot-9',
+        source: 'provider_default'
+      }
+    }))
+
+    Object.defineProperty(window, 'api', {
+      configurable: true,
+      writable: true,
+      value: {
+        ccSwitch: {
+          list: vi.fn().mockResolvedValue([]),
+          accounts: vi.fn().mockResolvedValue([]),
+          officialModels: vi.fn().mockResolvedValue({ models: [], error: null, nextCheckAt: 0 }),
+          selection: selectionMock,
+          select: vi.fn()
+        }
+      }
+    })
+
+    const fallbackModel: SessionOptionDescriptor = {
+      id: 'model',
+      label: 'Model',
+      category: 'model',
+      transport: 'agent-session',
+      valueSource: 'unknown',
+      settable: false,
+      kind: { type: 'select', choices: [], placeholder: 'Codex' }
+    }
+
+    const { result } = renderHook(() => {
+      const ccSwitch = useNativeChatCcSwitch('bot-session-closed-popover', 'codex')
+      const effectiveRoute = ccSwitch.selection?.effectiveRoute
+      const currentModel = ccSwitch.selection?.route?.model ?? effectiveRoute?.modelId
+      const effort = useNativeChatModelEffort({
+        app: 'codex',
+        agent: 'codex',
+        providerId: undefined,
+        route: ccSwitch.selection?.route,
+        provider: undefined,
+        model: fallbackModel,
+        options: [],
+        selection: ccSwitch.selection,
+        currentModel,
+        apiProviderRoute: false,
+        editingCurrentSource: true,
+        t: ((_k: string, d?: string) => d ?? _k) as never
+      })
+      return { ccSwitch, effort }
+    })
+
+    await waitFor(() => {
+      expect(result.current.effort.label).toBe('gpt-5.4')
+      expect(result.current.effort.trigger.sourceLabel).toBe('bot-sub@example.com')
     })
   })
 })
