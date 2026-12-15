@@ -1,5 +1,6 @@
 import productIdentity from '../../../../shared/product/product-identity.json'
 import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -10,7 +11,11 @@ import { useCodeMode } from '@/components/code-mode/code-project-session'
 import { useAppStore } from '../../store/index'
 
 /** Titlebar brand: follows the mode slider between Tavro conversation mode and TCode code mode. */
-export function SidebarBrandTitle(): React.JSX.Element {
+export function SidebarBrandTitle({
+  variant = 'titlebar'
+}: {
+  variant?: 'titlebar' | 'sidebar'
+} = {}): React.JSX.Element {
   const t = useTranslate()
   const codeMode = useCodeMode((state) => state.visible)
   const updateSettings = useAppStore((s) => s.updateSettings)
@@ -18,7 +23,11 @@ export function SidebarBrandTitle(): React.JSX.Element {
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
-        <div className="titlebar-app-name" aria-label={title}>
+        <div
+          className={cn('titlebar-app-name', variant === 'sidebar' && 'titlebar-app-name-brand')}
+          data-sidebar-brand-title={variant === 'sidebar' ? '' : undefined}
+          aria-label={title}
+        >
           <span className="titlebar-app-name-main">{title}</span>
         </div>
       </ContextMenuTrigger>

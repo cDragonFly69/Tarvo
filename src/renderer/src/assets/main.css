@@ -2038,7 +2038,7 @@ html.native-shell .app-layout {
 }
 
 .titlebar-traffic-light-pad {
-  /* Why: 74px cleared the traffic lights; +10px keeps the brand title off the green zoom button. */
+  /* Why: clears the traffic lights with breathing room before the left sidebar toggle in row one. */
   width: calc(84px / var(--ui-zoom-factor, 1));
   flex-shrink: 0;
 }
@@ -2246,6 +2246,17 @@ html.native-shell .app-layout {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Codex-style second topbar row: large brand label beside the compact mode slider. */
+.titlebar-app-name.titlebar-app-name-brand {
+  height: 32px;
+  max-width: none;
+  padding: 0;
+  color: var(--worktree-sidebar-foreground);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 32px;
 }
 
 .editor-header {
