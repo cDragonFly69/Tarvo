@@ -1,0 +1,127 @@
+{
+  "generatedAt": "2026-12-15T06:25:16.313Z",
+  "runtime": "v26.12.1",
+  "methodology": "Each timing scenario ran three measured rounds after a 50-call warmup; reported values are medians of the rounds. Input latency is simulated on a virtual event loop using measured callback durations, with one tool operation every 1 ms (2,000 operations over 2,000 ms virtual time) and input events every 8 ms.",
+  "scenarios": {
+    "fold1000ToolCalls": {
+      "toolCalls": 1000,
+      "operations": 2000,
+      "historyPrefixMessages": 100,
+      "rounds": 3,
+      "beforeFull": {
+        "totalMs": 60.397542000000044,
+        "appendP50Ms": 0.027708000000075117,
+        "appendP95Ms": 0.048957999999970525,
+        "updateP50Ms": 0.02762499999994361,
+        "updateP95Ms": 0.0522080000000642
+      },
+      "beforeLastGroup": {
+        "totalMs": 47.28354099999996,
+        "appendP50Ms": 0.019249999999942702,
+        "appendP95Ms": 0.046208000000035554,
+        "updateP50Ms": 0.019584000000008928,
+        "updateP95Ms": 0.04733299999998053
+      },
+      "afterIncremental": {
+        "totalMs": 10.025333000000046,
+        "appendP50Ms": 0.0029999999999290594,
+        "appendP95Ms": 0.005625000000009095,
+        "updateP50Ms": 0.0038749999999936335,
+        "updateP95Ms": 0.009999999999990905
+      },
+      "parity": {
+        "checksPerRound": 2000,
+        "totalChecks": 6000,
+        "parity": true
+      }
+    },
+    "typingDuringToolCalls": {
+      "toolCalls": 1000,
+      "inputIntervalMs": 8,
+      "batchWindowMs": 16,
+      "rounds": 3,
+      "beforeFull": {
+        "inputEvents": 250,
+        "inputP50Ms": 0.0282919999999649,
+        "inputP95Ms": 0.06408299999998235,
+        "inputMaxMs": 0.8684580000001461,
+        "totalWorkMs": 68.28237200000035,
+        "flushes": 0,
+        "renderedRows": 0
+      },
+      "beforeLastGroup": {
+        "inputEvents": 250,
+        "inputP50Ms": 0.01945800000021336,
+        "inputP95Ms": 0.046917000000121334,
+        "inputMaxMs": 0.1845419999999649,
+        "totalWorkMs": 52.25515599998903,
+        "flushes": 0,
+        "renderedRows": 0
+      },
+      "afterIncrementalBatched": {
+        "inputEvents": 250,
+        "inputP50Ms": 0.002375000000029104,
+        "inputP95Ms": 0.00416599999994105,
+        "inputMaxMs": 0.060500000000047294,
+        "totalWorkMs": 5.404215999996495,
+        "flushes": 118,
+        "renderedRows": 101
+      }
+    },
+    "rapidSessionSwitching": {
+      "switches": 222,
+      "consistencyChecks": 33,
+      "crossTalk": 0,
+      "passed": true
+    },
+    "criticalImmediate": {
+      "results": [
+        {
+          "name": "confirmation",
+          "messageCritical": true,
+          "journalCritical": true,
+          "immediate": true,
+          "flushed": [
+            "confirmation"
+          ],
+          "pendingTimersAfterUrgent": 0
+        },
+        {
+          "name": "permission",
+          "messageCritical": true,
+          "journalCritical": true,
+          "immediate": true,
+          "flushed": [
+            "permission"
+          ],
+          "pendingTimersAfterUrgent": 0
+        },
+        {
+          "name": "cancel",
+          "messageCritical": true,
+          "journalCritical": true,
+          "immediate": true,
+          "flushed": [
+            "cancel"
+          ],
+          "pendingTimersAfterUrgent": 0
+        },
+        {
+          "name": "error",
+          "messageCritical": true,
+          "journalCritical": true,
+          "immediate": true,
+          "flushed": [
+            "error"
+          ],
+          "pendingTimersAfterUrgent": 0
+        }
+      ],
+      "flushed": [
+        "error"
+      ],
+      "passed": true,
+      "pendingFlushesAfterUrgent": 0
+    }
+  }
+}

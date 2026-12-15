@@ -197,8 +197,10 @@ export function createNativeChatMessageListProjection(): (
   let state: NativeChatListState | null = null
   return (messages, journal) => {
     const previous = state
+    // A failed reuse may have partially advanced a unit's incremental folder; project fresh from input.
     state =
-      (state && reuseUnits(state, messages, journal)) ?? projectFully(messages, journal, state)
+      (state && reuseUnits(state, messages, journal)) ??
+      projectFully(messages, journal, state ? { ...state, scopes: [] } : state)
     // A subagent's streaming reply changes only text, so scans that read none (turn diffs, opened
     // pull requests) keep what they built for the rows it revised.
     if (

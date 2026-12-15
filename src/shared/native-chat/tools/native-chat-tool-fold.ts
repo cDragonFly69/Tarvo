@@ -12,10 +12,8 @@ import {
   CODEX_PLAN_UPDATED_FRAME_KIND,
   isWordlessProviderFrameMessage
 } from '../transcript/notices/native-chat-provider-frame-summary'
-import {
-  FoldedToolResultSources,
-  type NativeChatOrphanOrigin
-} from './native-chat-folded-tool-results'
+import type { NativeChatOrphanOrigin } from './native-chat-folded-tool-results'
+import { IncrementalToolFold } from './native-chat-tool-fold-incremental'
 
 function isToolOnlyMessage(message: NativeChatMessage): boolean {
   return (
@@ -72,13 +70,6 @@ function isInterruptionBoundary(message: NativeChatMessage): boolean {
   )
 }
 
-/** A run drawn at its assistant row can hold calls newer than rows drawn below it. */
-function recordFoldedPosition(target: NativeChatMessage, folded: NativeChatMessage): void {
-  if (folded.journalPosition) {
-    target.foldedJournalPosition = folded.journalPosition
-  }
-}
-
 export type NativeChatToolFoldKind =
   | 'orphan'
   | 'sidecar'
@@ -115,64 +106,18 @@ export function foldToolMessages(
   kinds?: ReadonlyMap<NativeChatMessage, NativeChatToolFoldKind>,
   recordOrphan?: (origin: NativeChatOrphanOrigin) => void
 ): NativeChatMessage[] {
-  const output: NativeChatMessage[] = []
-  const sources = new FoldedToolResultSources(messages, allocatedIds, recordOrphan)
-  let mutableAssistantIndex = -1
-  let clonedAssistantIndex = -1
-  for (const message of messages) {
-    const kind = kinds?.get(message) ?? nativeChatToolFoldKind(message)
-    if (kind === 'orphan') {
-      output.push(message)
-      mutableAssistantIndex = -1
-      clonedAssistantIndex = -1
-      continue
-    }
-    if (kind === 'sidecar' && mutableAssistantIndex >= 0) {
-      const index = mutableAssistantIndex
-      const assistant = output[index]
-      if (assistant?.role === 'assistant') {
-        const results = message.blocks.filter(isToolResultBlock)
-        sources.append(index, assistant, message, results, output.length, output.length)
-        if (clonedAssistantIndex !== index) {
-          output[index] = { ...assistant, blocks: [...assistant.blocks] }
-          clonedAssistantIndex = index
-        }
-        output[index].blocks.push(...results)
-        recordFoldedPosition(output[index], message)
-        output.push({
-          ...message,
-          blocks: message.blocks.filter((block) => !isToolResultBlock(block))
-        })
-        continue
-      }
-    }
-    if (kind === 'tool' && mutableAssistantIndex >= 0) {
-      const index = mutableAssistantIndex
-      const assistant = output[index]
-      if (assistant?.role !== 'assistant') {
-        output.push(message)
-        mutableAssistantIndex = -1
-        continue
-      }
-      sources.append(index, assistant, message, message.blocks, output.length)
-      if (clonedAssistantIndex !== index) {
-        output[index] = { ...assistant, blocks: [...assistant.blocks] }
-        clonedAssistantIndex = index
-      }
-      output[index]!.blocks.push(...message.blocks)
-      recordFoldedPosition(output[index]!, message)
-      continue
-    }
-    output.push(message)
-    if (message.role === 'assistant') {
-      mutableAssistantIndex = output.length - 1
-      clonedAssistantIndex = -1
-    } else if (kind !== 'pass') {
-      mutableAssistantIndex = -1
-      clonedAssistantIndex = -1
+  const folder = new IncrementalToolFold({
+    allocatedIds,
+    kindOf: (message) => kinds?.get(message) ?? nativeChatToolFoldKind(message)
+  })
+  folder.appendMany(messages)
+  const projection = folder.projection()
+  if (recordOrphan) {
+    for (const origin of projection.orphans) {
+      recordOrphan(origin)
     }
   }
-  return sources.project(output)
+  return projection.rows
 }
 
 export function splitNativeChatBlocks(blocks: readonly NativeChatBlock[]): {

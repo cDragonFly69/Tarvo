@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/rust-perf2-p0-fold-tools
+
+
+ Test Files  11 passed (11)
+      Tests  43 passed (43)
+   Start at  14:26:06
+   Duration  7.80s (transform 56%, import 22%, tests 15%, environment 6%, setup 1%)
+
