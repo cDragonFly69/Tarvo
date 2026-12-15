@@ -127,6 +127,29 @@
 - **回归测试**：`session-effective-route-rust.test.ts`、`provider-auth-mode.test.ts`、`use-model-provider-sync.test.ts` 和 `session-quota-accounts.test.ts` 覆盖双当前项、目录延迟、双向切换和额度隔离。BUG-023 的空密钥与过期鉴权标记用例继续通过。
 - **重构注意事项**：保持 BUG-016 的主进程有效路由，禁止仅凭全局 `current` 或邮箱推断身份。合并或迁移时须同时验证有无显式路由、目录缺项和旧响应晚到，禁止把官方登录改判为 API。
 
+### BUG-029：左下角切换账号后当前会话输入框（Composer）的账号提供商未同步更新
+
+- **状态**：已修复
+- **分类**：跨入口状态同步 / 会话级 `ccSwitch` 路由 / 账号切换
+- **现象**：在会话输入框的模型/账号选择器里切换账号，左下角账号条会同步显示刚切的账号；反过来在左下角 `SidebarAccountSwitcher` 中切换 Antigravity、Codex 或 Claude 账号后，当前激活会话的输入框仍停留在旧的账号提供商选择上。
+- **根因**：
+  1. 左下角 `useSidebarAccountSwitcher.handleSwitchAccount` 只调用后端账号选择接口（Antigravity `Select`、`selectClaudeProviderAccount`、`selectCodexProviderAccount`）并发布 Antigravity 账号状态，从未同步当前激活会话记录中的显式 `ccSwitch.route.providerId`（Codex/Claude 的 `account:*` 订阅路由、Antigravity 直连会话的 `antigravity-account:*` 路由，以及 Claude/Codex 会话中的 Antigravity 网关路由），输入框继续按旧 route 渲染。
+  2. `useNativeChatCcSwitch`、`useCcSwitchProviders` 与 `useActiveSessionQuotaAccounts` 只监听窗口 focus、启动状态或手动 refresh，没有监听其他入口的账号切换事件；无显式 route 的普通/草稿会话虽跟随全局 active account，但 `selection` 与 providers 缓存不会刷新。
+  3. Antigravity 侧栏切换未经过 `trackAntigravityAccountSwitch` 发送门闩；运行中会话 `canChange: false` 与未发布草稿会话也没有“下轮生效”的待应用队列。
+- **修复方案**：
+  - 新增 `src/renderer/src/lib/provider-accounts/provider-account-sync.ts` 与 `active-session-provider-account-sync.ts`，统一管理账号切换事件、待生效队列、账号/提供商 ID 映射（含 `account:system` 与 `antigravity-account:*`）及当前会话路由同步。
+  - 左下角 `handleSwitchAccount` 在账号切换成功后调用 `syncActiveSessionProviderAccountSwitch`：仅当当前激活会话（普通聊天、草稿 pending launch、Bot 会话）确实使用该供应商或其账号路由时，才改写会话 `route` 并保留模型与思考等级；Antigravity 直连会话清空显式路由并保留所选模型，订阅/网关路由仅替换 `providerId`；API-key 会话与无关供应商会话保持不动；Antigravity 切换接入 `trackAntigravityAccountSwitch`。
+  - 运行中（`canChange: false`）或尚未发布的草稿会话将目标账号记入待应用队列并在 UI 中乐观显示新账号；等会话空闲或草稿发布后，由 `useNativeChatCcSwitch` 既有状态订阅经 `reconcilePendingProviderAccountSwitch` 按与输入框一致的 `ccSwitch.select` 动作应用，实现下轮生效且前后端显示一致；空闲态 `select` 失败时立即清除待应用状态并触发 selection 刷新回滚。
+  - 清空显式路由切回客户端配置时，`ccSwitch:select` 新增 `nativeEffort` 透传并由 `applySessionCcSwitchRoute` 写入 `options.effort`，避免 Antigravity 直连显式路由清空时丢失思考等级。
+  - `useCcSwitchProviders` 对同一轮账号切换的 providers IPC 做 burst 合并去重；非 `local` owner 或远端 host 会话显式跳过本地会话同步。
+  - `useNativeChatCcSwitch`、`useCcSwitchProviders` 与 `useActiveSessionQuotaAccounts` 订阅账号同步事件，刷新 selection、providers 与当前会话额度账号；输入框自身 `ccSwitch.select` 成功后发布 `session-route-changed` 事件，使正向同步（输入框→左下角）实时生效且不形成双向循环。
+- **回归测试**：`src/renderer/src/lib/provider-accounts/active-session-provider-account-sync.test.ts`、`src/main/cc-switch/cc-switch-session-change.test.ts`（覆盖左下角切换 Antigravity / Codex / Claude、Bot 会话、草稿 pending launch、Antigravity 网关路由、busy 下轮生效、空闲失败回滚、providers IPC 去重、远端 owner/远端会话跳过、无关供应商与 API-key 会话不误改、正向同步无循环）。
+- **重构注意事项**：
+  - 任何跨入口账号选择（左下角、状态栏、设置页、移动端）都必须复用统一的会话路由同步入口，禁止只更新全局 active account 而不同步或失效当前会话的 `ccSwitch.route`、selection 与 providers 缓存。
+  - 会话级显式订阅路由与全局默认账号是两个事实源：同步时只允许修改确实使用该供应商账号路由的会话，必须保留模型/思考等级，严禁把 API-key 或其他供应商会话强行切走。
+  - 运行中/草稿会话不得绕过 `canChange` 约束热切换底层进程来源，只能排队等待空闲或发布后应用；同步事件回调中禁止再次触发账号切换，防止双向死循环。
+  - `ccSwitch.select` 清空路由时必须同时考虑 `nativeModel` 与 `nativeEffort` 的恢复；本地 CC Switch 路由 API 只服务本机 local 会话，远端 host / 多端会话需走对应 host RPC，不得向本地接口传入远端 sessionId。
+
 ---
 
 ## 三、Bot 调度与通知延迟（Bots & Notification Latency）

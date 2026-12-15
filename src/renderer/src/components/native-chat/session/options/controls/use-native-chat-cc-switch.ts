@@ -9,6 +9,14 @@ import {
 import { callAntigravityAccounts } from '@/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 import {
+  clearPendingProviderAccountSwitch,
+  pendingProviderAccountRoute,
+  pendingProviderAccountSelection,
+  publishProviderAccountSync,
+  reconcilePendingProviderAccountSwitch,
+  subscribeProviderAccountSync
+} from '@/lib/provider-accounts/provider-account-sync'
+import {
   isCcSwitchApp,
   type CcSwitchRoute,
   type CcSwitchSelection
@@ -46,7 +54,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
     if (!api || !app || !sessionId) {
       return
     }
-    const read = (): void => {
+    const read = (refreshMissingProvider = true): void => {
       if (writing.current) {
         return
       }
@@ -54,15 +62,24 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
       const lifecycle = launchState ? launchStateLifecycle(launchState) : null
       if (lifecycle === 'pending') {
         const pendingRoute = launchState?.intent.params.ccSwitchRoute ?? null
-        setSelection(
-          (prev) =>
-            prev ?? {
-              route: pendingRoute,
-              ...(pendingRoute ? { modelPicked: true as const } : {}),
-              canChange: false,
-              canChangeOptions: false
-            }
-        )
+        setSelection((prev) => {
+          const route = pendingProviderAccountRoute(sessionId, pendingRoute)
+          if (
+            prev &&
+            prev.route?.app === route?.app &&
+            prev.route?.providerId === route?.providerId &&
+            prev.route?.model === route?.model &&
+            prev.route?.effort === route?.effort
+          ) {
+            return prev
+          }
+          return {
+            route,
+            ...(route ? { modelPicked: true as const } : {}),
+            canChange: false,
+            canChangeOptions: false
+          }
+        })
         setSelectionError(null)
         return
       }
@@ -77,13 +94,21 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
       const requestedRevision = ++revision.current
       void api
         .selection(sessionId)
-        .then((next) => {
+        .then(async (next) => {
+          let resolved = next
+          if (!writing.current) {
+            const reconciled = await reconcilePendingProviderAccountSwitch(sessionId, next, api)
+            if (reconciled) {
+              resolved = reconciled
+            }
+          }
           if (!disposed && requestedRevision === revision.current) {
-            setSelection(next)
-            publishCcSwitchSelection(sessionId, next)
+            setSelection(pendingProviderAccountSelection(sessionId, resolved))
+            publishCcSwitchSelection(sessionId, resolved)
             setSelectionError(null)
-            const providerId = next.route?.providerId
+            const providerId = resolved.route?.providerId
             if (
+              refreshMissingProvider &&
               providerId &&
               !providerId.startsWith('antigravity-account:') &&
               !providersRef.current.some((entry) => entry.id === providerId)
@@ -104,7 +129,8 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
           }
         })
     }
-    refreshCurrent.current = read
+    const onFocus = (): void => read()
+    refreshCurrent.current = () => read(false)
     const unsubscribeLaunch = subscribeStructuredAgentLaunchStatus((changed) => {
       if (changed === null || changed.includes(sessionId)) {
         read()
@@ -128,13 +154,23 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
         read()
       }
     })
-    read()
+    const unsubscribeAccountSync = subscribeProviderAccountSync((event) => {
+      if (event.kind === 'session-route-changed') {
+        return
+      }
+      if (event.provider !== app && event.sessionId !== sessionId) {
+        return
+      }
+      read(false)
+    })
+    read(false)
     refreshCatalog()
-    window.addEventListener('focus', read)
+    window.addEventListener('focus', onFocus)
     return () => {
       disposed = true
       refreshCurrent.current = () => {}
-      window.removeEventListener('focus', read)
+      window.removeEventListener('focus', onFocus)
+      unsubscribeAccountSync()
       unsubscribeLaunch()
       unsubscribe()
       releaseStatus()
@@ -144,7 +180,8 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
   const select = (
     route: CcSwitchRoute | null,
     nativeModel?: string,
-    modelPicked?: true
+    modelPicked?: true,
+    nativeEffort?: string
   ): Promise<void> => {
     if (!api || !sessionId || current.current !== sessionId || writing.current) {
       return Promise.reject(new Error('当前会话暂时不能修改 API 来源。'))
@@ -169,6 +206,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
           sessionId,
           route,
           ...(nativeModel ? { nativeModel } : {}),
+          ...(nativeEffort ? { nativeEffort } : {}),
           ...(modelPicked ? { modelPicked } : {})
         })
       )
@@ -177,8 +215,11 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
           throw new Error('会话已经切换，请在原会话检查选择。')
         }
         succeeded = true
+        clearPendingProviderAccountSwitch(sessionId)
         setSelection(next)
+        publishCcSwitchSelection(sessionId, next)
         setSelectionError(null)
+        publishProviderAccountSync({ kind: 'session-route-changed', sessionId })
       })
       .catch((cause: unknown) => {
         const error = message(cause)

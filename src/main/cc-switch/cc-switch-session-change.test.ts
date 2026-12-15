@@ -136,6 +136,25 @@ test('an idle Claude client history can change to CC Switch and restore the clie
   expect(restored.options?.model).toBe('client-model')
 })
 
+test('clearing an explicit route can retain the client model and effort', async () => {
+  const current = await chat('claude')
+  await select(current, binding('claude'))
+  const restored = await changeCcSwitchSessionRoute(
+    current.host,
+    SESSION,
+    null,
+    'client-model',
+    undefined,
+    undefined,
+    'high'
+  )
+  expect(restored.route).toBeNull()
+  expect(current.store.requireWritableRecord(SESSION).options).toMatchObject({
+    model: 'client-model',
+    effort: 'high'
+  })
+})
+
 test('a saved official Codex route survives encoding and switching authentication sources', async () => {
   const current = await chat('codex', false)
   const official: CcSwitchRouteBinding = { ...binding('codex'), source: 'official' }

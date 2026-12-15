@@ -185,7 +185,8 @@ export function useNativeChatModelBrowser(
           if (!control.selection.canChange) {
             return false
           }
-          await control.select(null)
+          const route = control.selection.route
+          await control.select(null, route.model, undefined, route.effort)
         }
         setBrowse(null)
         await antigravityCatalog.selectAccount(target.providerId)
