@@ -3,6 +3,7 @@ pub mod code_workbench;
 pub mod menu_tray;
 pub mod notification_policy;
 pub mod password_vault;
+pub mod startup_handshake;
 pub mod updater_manifest;
 pub mod updater_policy;
 pub mod updater_verify;
@@ -99,6 +100,10 @@ pub use updater_policy::{
     normalize_tag_to_version, release_selection_policy, required_minimum_version,
     requires_manual_dev_channel_install, requires_team_release, same_team_update_policy,
     team_allows_update, update_delay_days_to_ms,
+};
+pub use startup_handshake::{
+    STARTUP_HANDSHAKE_MAX_OPS, STARTUP_HANDSHAKE_MAX_REQUEST_BYTES,
+    evaluate_startup_handshake_line, serve_startup_handshake,
 };
 pub use window_bounds::{
     DEFAULT_FALLBACK_HEIGHT, DEFAULT_FALLBACK_WIDTH, DisplayWorkArea, PersistedWindowBoundsDecision,

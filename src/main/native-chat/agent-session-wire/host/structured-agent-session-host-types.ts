@@ -66,6 +66,7 @@ import type { StructuredAgentSessionStartupLimits } from '../startup/structured-
 import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { AgentSessionSwitchResult } from '../../../../shared/agent-session/requests/agent-session-switch-execution'
 import type { StructuredAgentSessionTurnContext } from '../structured-agent-session-turn-context'
+import type { AgentSessionDomainListRow } from '../../../runtime/agent-session/records/agent-session-domain-list-projection'
 
 export type StructuredAgentSessionCaller = {
   callerKey: string
@@ -170,6 +171,8 @@ export type StructuredAgentSessionHostSession = {
 }
 
 export type StructuredAgentSessionHostDeps = {
+  /** Compact Rust projection of the profile's agent-session-domain.db; used for naming snapshots. */
+  listConversationProjection?: () => readonly AgentSessionDomainListRow[] | null
   readWorkerDockPresence?: (sessionId: string) => WorkerDockPresence | undefined
   store: AgentSessionRecordStore
   adapter: StructuredAgentSessionAdapter

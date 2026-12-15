@@ -35,6 +35,7 @@ mod search_retrieval;
 mod search_snippet;
 mod search_typo;
 mod search_types;
+mod session_list;
 
 pub use antigravity_history::serve_antigravity_history;
 pub use claude_history::serve_claude_history;
@@ -80,6 +81,13 @@ pub use search_index_writer::{
     TranscriptSessionIdentity, WriteCommitOutcome, WriteMode,
 };
 pub use search_protocol::serve_session_search;
+pub use session_list::{
+    SESSION_LIST_DEFAULT_LIMIT, SESSION_LIST_MAX_BACKGROUND_BYTES, SESSION_LIST_MAX_BACKGROUND_IDS,
+    SESSION_LIST_MAX_CURSOR_BYTES, SESSION_LIST_MAX_LIMIT, SESSION_LIST_MAX_RECORD_JSON_BYTES,
+    SESSION_LIST_MAX_REQUEST_BYTES, SESSION_LIST_MAX_TAB_ROWS, SessionListAggregate,
+    SessionListLastTurn, SessionListLocation, SessionListRow, SessionListStatusCounts,
+    serve_session_list,
+};
 pub use search_types::{
     SessionSearchCursorError, SessionSearchFilters, SessionSearchRequest, SessionSearchResponse,
     SessionSearchScope, SessionSearchSort,

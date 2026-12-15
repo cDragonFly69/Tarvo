@@ -64,6 +64,8 @@ export type AppApi = {
   }) => Promise<void>
   /** Enabled only by TAVRO_STARTUP_DIAGNOSTICS. */
   startupDiagnostic: (event: string, details?: Record<string, unknown>) => Promise<void>
+  /** Signals that the renderer finished its first startup hydration; deferred main work may start. */
+  rendererStartupHydrated: () => Promise<void>
   /** macOS input mode or non-IME layout ID; null off macOS or if the defaults read fails. */
   getKeyboardInputSourceId: () => Promise<string | null>
   /** Physical Mission Control chords before layout resolution. */

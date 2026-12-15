@@ -17,6 +17,7 @@ import {
   structuredAgentSessionsHeld
 } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { subscribeAgentSessionUploadRemoval } from '../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
+import { notifyRendererStartupHydrated } from './renderer-startup-hydration'
 
 export function registerMainProcessIpcHandlers(): void {
   ipcMain.handle('app:awaitFirstWindowStartupServices', async () => {
@@ -139,10 +140,16 @@ export function registerMainProcessIpcHandlers(): void {
   ipcMain.handle(
     'app:startupDiagnostic',
     (_event, event: string, details?: Record<string, unknown>) => {
+      if (event === 'renderer-startup-hydration-done') {
+        notifyRendererStartupHydrated()
+      }
       if (!state.startupDiagnosticsEnabled || !event.startsWith('renderer-')) {
         return
       }
       logStartupMilestone(event, details && typeof details === 'object' ? details : {})
     }
   )
+  ipcMain.handle('app:rendererStartupHydrated', () => {
+    notifyRendererStartupHydrated()
+  })
 }

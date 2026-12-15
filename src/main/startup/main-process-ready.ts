@@ -3,6 +3,7 @@ import { initializeMainProcessI18nAndMenu } from './main-window/main-process-i18
 import { mainProcessState as state } from './main-process-state'
 import { markHostShuttingDown } from './quit/host-shutdown-state'
 import { initializeReadyFoundation } from './main-process-ready-foundation'
+import { primeDesktopStartupQueries } from './desktop-startup-handshake'
 import { initializeReadyRuntimeServices } from './main-process-ready-runtime'
 import { releaseDesktopActivationAfter } from './serve-launch/serve-desktop-activation'
 import {
@@ -24,6 +25,8 @@ export async function initializeMainProcessReady(
     await initializeReadyFoundation()
     await state.wslMoveStartupRewriteReady
     await initializeReadyRuntimeServices()
+    // Converge startup menu/window Rust queries into one synchronous handshake before the parallel branches spawn.
+    primeDesktopStartupQueries()
     // Window creation can proceed while translations and the native menu initialize.
     const i18nAndMenuReady = initializeMainProcessI18nAndMenu()
     state.mainProcessI18nReady = i18nAndMenuReady.catch(() => {})

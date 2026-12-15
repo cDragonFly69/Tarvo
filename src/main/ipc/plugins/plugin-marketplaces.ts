@@ -27,6 +27,7 @@ import type { GlobalSettings } from '../../../shared/settings/global-settings-ty
 import { pluginFileTypeSchema } from '../../../shared/plugins/contributions/plugin-file-type'
 import { findPluginFileTypeSuggestion } from '../../plugins/catalog/plugin-file-type-suggestion'
 import { refreshInstalledPluginCatalog } from '../../plugins/catalog/plugin-marketplace-shared-refresh'
+import { cancelDeferredStartupTask } from '../../startup/deferred-startup-task'
 
 export type PluginMarketplaceHandlerServices = {
   marketplace: PluginMarketplaceService
@@ -103,6 +104,8 @@ export function registerPluginMarketplaceHandlers(
     if (getSettings().pluginSystemEnabled !== true) {
       return
     }
+    // Opening the marketplace is the on-demand trigger; clear the deferred timer before seeding now.
+    cancelDeferredStartupTask('plugin-marketplace-seed')
     void services.marketplace.seedOfficialSource().catch(() => undefined)
     void services.marketplace.seedCommunitySource().catch(() => undefined)
     // Why: browsing a catalog is what keeps it current when nothing is installed from one.

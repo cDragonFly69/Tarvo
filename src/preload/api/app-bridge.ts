@@ -90,6 +90,7 @@ export const appApi = {
     startupDiagnosticsEnabled
       ? ipcRenderer.invoke('app:startupDiagnostic', event, details)
       : Promise.resolve(),
+  rendererStartupHydrated: (): Promise<void> => ipcRenderer.invoke('app:rendererStartupHydrated'),
   getKeyboardInputSourceId: (): Promise<string | null> =>
     ipcRenderer.invoke('app:getKeyboardInputSourceId'),
   getMacCapturedDigitRowChords: (): Promise<MacCapturedDigitRowChord[]> =>

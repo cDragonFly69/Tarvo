@@ -18,6 +18,7 @@ import { structuredAgentSessionConversationFence } from '../host/structured-agen
 import type { StructuredAgentSessionConversationNaming } from '../host/structured-agent-session-host-types'
 import type { AgentSessionJournal } from '../../agent-session-journal/journal-store'
 import type { StructuredAgentSessionAdapter } from '../providers/structured-agent-session-adapter'
+import type { AgentSessionDomainListRow } from '../../../runtime/agent-session/records/agent-session-domain-list-projection'
 
 /** Resolve deps lazily because field initializers run before host constructor assignments. */
 export function createStructuredAgentSessionHostStatusFeed(args: {
@@ -31,6 +32,7 @@ export function createStructuredAgentSessionHostStatusFeed(args: {
       AgentSessionRecordStore,
       'getConversation' | 'replacedRuntime' | 'listConversations' | 'isSessionTabRetired'
     >
+    listConversationProjection?: () => readonly AgentSessionDomainListRow[] | null
     logger: StructuredAgentSessionLogger
     adapter?: Pick<StructuredAgentSessionAdapter, 'runningPermissionMode'>
     onSessionStatusChanged?: StructuredAgentSessionStatusFeedDeps['onStatusChanged']
@@ -75,6 +77,9 @@ export function createStructuredAgentSessionHostStatusFeed(args: {
     onPublished: args.onPublished,
     getConversation: (sessionId) => args.deps().store.getConversation(sessionId),
     listConversations: () => args.deps().store.listConversations(),
+    ...(args.deps().listConversationProjection
+      ? { listConversationProjection: args.deps().listConversationProjection }
+      : {}),
     replacedRuntime: (sessionId) => args.deps().store.replacedRuntime(sessionId),
     quietTurnEnd: (sessionId, outcome, usageLimited) =>
       args.deps().quietTurnEnd?.(sessionId, outcome, usageLimited) === true,

@@ -67,6 +67,11 @@ enum Command {
         #[arg(long)]
         database: PathBuf,
     },
+    /// Project bounded agent-session-domain.db session rows, unread/status aggregates, and cursors over NDJSON stdio.
+    AgentSessionList {
+        #[arg(long)]
+        database: PathBuf,
+    },
     /// Run bounded Quick-Open file path filtering and ranking for an authorized workspace root.
     WorkspaceSearchPaths,
     /// Run bounded workspace file listing with inventory/byte budgets and two-phase ignore priority.
@@ -122,6 +127,8 @@ enum Command {
     RemoteWslPath,
     /// Validate, clamp, and resolve desktop window bounds across displays over NDJSON stdio.
     DesktopWindowBounds,
+    /// Evaluate a bounded batch of desktop window-bounds, menu-tray, and notification-policy startup queries in one process.
+    DesktopStartupHandshake,
     /// Evaluate updater release policy, semver comparison, manifest parsing, and SHA-512 verification over NDJSON stdio.
     DesktopUpdaterPolicy,
     /// Evaluate desktop menu rules, accelerator conflicts, and tray badge/attention state over NDJSON stdio.
@@ -277,6 +284,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "search.session-index-compaction",
                 "history.session-journal-read",
                 "history.session-journal-write",
+                "session.domain-list",
                 "workspace.search-paths",
                 "workspace.list-files",
                 "workspace.search-text",
@@ -334,6 +342,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
                 "desktop.password-vault",
                 "desktop.code-workbench",
                 "desktop.updater-verify",
+                "desktop.startup-handshake",
                 "knowledge.search",
                 "knowledge.read",
                 "knowledge.save",
@@ -439,6 +448,13 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::SessionJournal { database } => {
             return Ok(tavro_history::serve_session_journal(
+                &database,
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::AgentSessionList { database } => {
+            return Ok(tavro_history::serve_session_list(
                 &database,
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
@@ -595,6 +611,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::DesktopWindowBounds => {
             return Ok(tavro_desktop::serve_window_bounds(
+                BufReader::with_capacity(64 * 1024, io::stdin().lock()),
+                &mut stdout,
+            )?);
+        }
+        Command::DesktopStartupHandshake => {
+            return Ok(tavro_desktop::serve_startup_handshake(
                 BufReader::with_capacity(64 * 1024, io::stdin().lock()),
                 &mut stdout,
             )?);

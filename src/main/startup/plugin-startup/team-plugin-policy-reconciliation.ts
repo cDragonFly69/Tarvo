@@ -16,6 +16,7 @@ import {
   createStaleMarketplaceRefresh,
   MISSING_SNAPSHOT_RETRY_MS
 } from '../../plugins/catalog/plugin-marketplace-stale-refresh'
+import { deferUntilRendererHydrated } from '../deferred-startup-task'
 
 export function watchTeamPluginPolicy(
   plugins: PluginService,
@@ -113,11 +114,12 @@ export function watchTeamPluginPolicy(
   }
 
   const unsubscribe = onTeamCapabilitiesInvalidated(reconcile)
-  const initial = setTimeout(reconcile, scheduleDelayMs)
-  initial.unref?.()
+  const initial = deferUntilRendererHydrated('team-plugin-policy-reconcile', reconcile, {
+    fallbackMs: scheduleDelayMs
+  })
   return () => {
     disposed = true
-    clearTimeout(initial)
+    initial.cancel()
     unsubscribe()
     publish(undefined)
   }

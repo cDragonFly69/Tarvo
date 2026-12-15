@@ -26,7 +26,11 @@ import {
   hostShellEnvironmentRevision
 } from '../environment/structured-agent-shell-environment'
 import { usageLimitAccountSources } from './usage-limit-account-usage'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { journalDomainDatabasePath } from '../../../native-chat/agent-session-journal/database/journal-host-database'
+import { queryAllAgentSessionDomainList } from '../../../rust-runtime/rust-agent-session-domain-client'
+import type { AgentSessionDomainListRow } from '../records/agent-session-domain-list-projection'
 import { ProjectContextService } from '../../../project-context/project-context-service'
 import { ProjectContextStore } from '../../../project-context/project-context-store'
 import { projectContextScope } from '../../../project-context/project-context-scope'
@@ -43,9 +47,18 @@ import { botOfHomeWorkspace } from '../../../../shared/bots/bot-homes'
 export abstract class RuntimeStructuredAgentHost extends TavroRuntimeWithStartTuiIdleVisibleReadProbe {
   private projectContextService: ProjectContextService | undefined
 
+  protected conversationProjectionRows(): readonly AgentSessionDomainListRow[] | null {
+    const databasePath = journalDomainDatabasePath(getProfileUserDataPath())
+    if (!existsSync(databasePath)) {
+      return null
+    }
+    return queryAllAgentSessionDomainList({ databasePath })
+  }
+
   protected structuredAgentSessionDependencies() {
     return {
       ...this.structuredAgentCatalogDependencies(),
+      listConversationProjection: () => this.conversationProjectionRows(),
       projectContext: this.projectContext(),
       readCodexCachedQuotaSnapshot: (codexHome: string) => {
         const rateLimits = this.accounts.usageRateLimits()

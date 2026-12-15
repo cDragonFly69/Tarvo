@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { runProcessSync } from '@tavro/process-host'
 import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../../rust-runtime/rust-runtime-path'
+import { readPrimedDesktopStartupHandshake } from '../../rust-runtime/rust-desktop-startup-handshake-client'
 
 const WINDOW_BOUNDS_BRIDGE_TIMEOUT_MS = 5_000
 const WINDOW_BOUNDS_BRIDGE_MAX_OUTPUT_BYTES = 1024 * 1024
@@ -77,6 +78,16 @@ export function invokeWindowBoundsSync(
   payload: Record<string, unknown>,
   executable?: string
 ): WindowBoundsResponse {
+  const primed = readPrimedDesktopStartupHandshake('window-bounds', payload)
+  if (primed) {
+    if (primed.ok === false) {
+      throw new WindowBoundsRustUnavailableError(
+        typeof primed.error === 'string' ? primed.error : 'primed response failed'
+      )
+    }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: primed response came from the same Rust desktop-window-bounds handler.
+    return primed as unknown as WindowBoundsResponse
+  }
   const binaryPath = resolveWindowBoundsRustExecutable(executable)
   if (!existsSync(binaryPath)) {
     throw new WindowBoundsRustUnavailableError(`binary not found at ${binaryPath}`)
