@@ -52,13 +52,16 @@ export function NativeChatQueuedMessageList({
   const [expanded, setExpanded] = useState(true)
   // The person unfolded a queue the dock had folded for room; that choice wins until the queue empties.
   const [userOpen, setUserOpen] = useState(false)
-  // A row holding focus keeps the list from folding for room; the header's own controls do not.
-  const [listFocused, setListFocused] = useState(false)
+  // A portaled preview must keep its anchor visible through focus restoration.
+  const [rowFocused, setRowFocused] = useState(false)
+  const [previewId, setPreviewId] = useState<string | null>(null)
+  const listFocused = rowFocused || previewId !== null
   // Collapsing is local to this queue's run: once it empties, the next card shows open.
   if (cards.length === 0 && (!expanded || userOpen || listFocused)) {
     setExpanded(true)
     setUserOpen(false)
-    setListFocused(false)
+    setRowFocused(false)
+    setPreviewId(null)
   }
   const editing = controller.editor !== undefined
   // An editor opened elsewhere (Edit on a waiting agent message in the transcript) must be seen;
@@ -119,7 +122,7 @@ export function NativeChatQueuedMessageList({
   })
   const leaveList = (event: React.FocusEvent): void => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
-      setListFocused(false)
+      setRowFocused(false)
     }
   }
   const toggle = (): void => {
@@ -182,9 +185,12 @@ export function NativeChatQueuedMessageList({
                   ref={listRef}
                   id={listId}
                   onFocus={(event) => {
+                    if (event.target.closest('[data-queued-message-preview]')) {
+                      return
+                    }
                     const rowText = event.target instanceof HTMLLIElement
                     if (!rowText || !window.matchMedia('(hover: none)').matches) {
-                      setListFocused(!rowText)
+                      setRowFocused(!rowText)
                     }
                   }}
                   onBlur={leaveList}
@@ -195,7 +201,8 @@ export function NativeChatQueuedMessageList({
                     'Queued messages'
                   )}
                   className={cn(
-                    'scrollbar-sleek max-h-[calc(var(--queued-row-height)*3)] overflow-x-hidden overflow-y-auto overscroll-contain motion-safe:scroll-smooth',
+                    'scrollbar-sleek overflow-x-hidden overflow-y-auto overscroll-contain',
+                    editing ? 'max-h-72' : 'max-h-[calc(var(--queued-row-height)*3)]',
                     // Folded for room unless the person opened it, is editing, or has focus in it.
                     '[[data-native-chat-dock-fit~=queue]_[data-native-chat-queue]:not([data-user-open],[data-editing],[data-list-focus])_&]:hidden'
                   )}
@@ -208,6 +215,13 @@ export function NativeChatQueuedMessageList({
                         key={card.messageId}
                         card={card}
                         ordinal={index + 1}
+                        onPreviewOpenChange={(open) => {
+                          if (open) {
+                            setPreviewId(card.messageId)
+                          } else {
+                            setPreviewId((id) => (id === card.messageId ? null : id))
+                          }
+                        }}
                         drag={drag}
                         chatWorktreeId={chatWorktreeId}
                         agentName={agentName}

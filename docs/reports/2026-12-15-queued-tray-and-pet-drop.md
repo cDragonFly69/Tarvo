@@ -26,7 +26,15 @@
 
 ![深色折叠](assets/2026-12-15-queued-tray-and-pet-drop/folded-dark.png)
 
-另见[深色展开](assets/2026-12-15-queued-tray-and-pet-drop/tray-dark.png)与[清空后](assets/2026-12-15-queued-tray-and-pet-drop/empty-light.png)。Vitest 四个文件共 21 项通过，Web 类型检查、格式检查和改动文件 lint 均通过。
+另见[深色展开](assets/2026-12-15-queued-tray-and-pet-drop/tray-dark.png)与[清空后](assets/2026-12-15-queued-tray-and-pet-drop/empty-light.png)。Vitest 四个文件共 23 项通过，Web 类型检查、格式检查和改动文件 lint 均通过。
+
+## 审查修复
+
+在 `ac21628ef` 上复现编辑器被三行上限裁切、全文弹层失焦导致列表自动折叠的问题。新增两项回归测试，覆盖编辑前后限高切换、预览失焦、Esc 还焦以及预览中的消息出队。
+
+离屏复核使用合成队列。共用测试会话时编辑切换超时，分开主输入框与编辑器的测试会话后，第二行的[内联编辑器](assets/2026-12-15-queued-tray-and-pet-drop/queue-edit.png)高 184.08 像素，列表上限为 308.57 像素，取消后恢复 102 像素。未验证真实宿主的保存链路。
+
+追加第六条消息时，首次绘制前的滚动位置和可滚动距离均为 102 像素。全文弹层失焦时列表仍展开，按 Esc 焦点回到原按钮。[独立托盘](assets/2026-12-15-queued-tray-and-pet-drop/queue-rounded.png)的四角均为 14 像素，与输入框相连时底角为零。
 
 提交前运行 `pnpm check:changed --base=HEAD --maxWorkers=2`，33 项中 21 项通过，12 项失败。失败涉及焦点读取、布局写入、路径、周期定时器、渲染期翻译、主进程阻塞 API、工作区读取、三项本地化检查、导入边界和 React Compiler 兼容性。复查输出未发现指向本次改动文件或队列翻译键的诊断，未改动这些无关模块。
 

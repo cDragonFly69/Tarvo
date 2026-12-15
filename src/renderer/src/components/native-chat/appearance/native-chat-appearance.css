@@ -150,6 +150,8 @@
 [data-native-chat-queue]:not(:has(+ [data-native-chat-composer-scope]))
   [data-native-chat-queue-tray] {
   border-bottom-width: 1px;
+  border-bottom-left-radius: var(--radius-xl);
+  border-bottom-right-radius: var(--radius-xl);
 }
 
 .native-chat-composer-card {

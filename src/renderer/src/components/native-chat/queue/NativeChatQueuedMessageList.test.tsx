@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { useRef } from 'react'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { NativeChatQueuedMessageList } from './NativeChatQueuedMessageList'
@@ -240,6 +240,59 @@ it("shows a send-failed card as Couldn't send with Retry, which sends it again",
   expect(queue.steer).toHaveBeenCalledWith('m2')
   // The healthy card keeps its Send.
   expect(screen.getAllByRole('button', { name: 'Send' })).toHaveLength(1)
+})
+
+it('lifts the three-row limit only while a queued message is being edited', () => {
+  const queue = controller([card(1), card(2), card(3), card(4)])
+  const update = renderQueue(queue)
+  const list = screen.getByRole('list')
+  const threeRows = 'max-h-[calc(var(--queued-row-height)*3)]'
+  expect(list.classList.contains(threeRows)).toBe(true)
+  update({
+    ...queue,
+    editor: {
+      messageId: 'm2',
+      draftScopeKey: 'queue-edit',
+      text: 'Draft',
+      change: vi.fn(),
+      acquiring: false,
+      saving: false,
+      canSave: true,
+      imagesCapable: false,
+      save: vi.fn(),
+      cancel: vi.fn()
+    }
+  })
+  expect(list.classList.contains('max-h-72')).toBe(true)
+  expect(list.classList.contains(threeRows)).toBe(false)
+  update(queue)
+  expect(list.classList.contains(threeRows)).toBe(true)
+  expect(list.classList.contains('max-h-72')).toBe(false)
+})
+
+it('keeps the full-message anchor visible while its portal owns the queue, then releases it', async () => {
+  const update = renderQueue(
+    controller([
+      card(1),
+      card(2, { hold: 'paused', pausedReason: QUEUED_MESSAGE_PAUSED_SEND_FAILED })
+    ])
+  )
+  const root = document.querySelector('[data-native-chat-root]')!
+  const fold = screen.getByRole('button', { name: /2 queued/i })
+  const trigger = screen.getByRole('button', { name: 'Show full message' })
+  act(() => trigger.focus())
+  await act(async () => root.setAttribute('data-native-chat-dock-fit', 'queue'))
+  fireEvent.click(trigger)
+  const dialog = await screen.findByRole('dialog')
+  act(() => dialog.blur())
+  expect(fold.getAttribute('aria-expanded')).toBe('true')
+  expect(root.querySelector('[data-list-focus]')).not.toBeNull()
+  fireEvent.keyDown(document, { key: 'Escape' })
+  await waitFor(() => expect(document.activeElement).toBe(trigger))
+  fireEvent.click(trigger)
+  await screen.findByRole('dialog')
+  update(controller([card(1)]))
+  await waitFor(() => expect(fold.getAttribute('aria-expanded')).toBe('false'))
 })
 
 it('keeps a list folded for room folded while only its header has focus, and says so', async () => {

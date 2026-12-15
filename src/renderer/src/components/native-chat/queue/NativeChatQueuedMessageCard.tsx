@@ -111,6 +111,7 @@ export function queuedMessageCardSendNow(
 export function NativeChatQueuedMessageCard({
   card,
   ordinal,
+  onPreviewOpenChange,
   chatWorktreeId,
   agentName,
   statedFailures,
@@ -128,6 +129,7 @@ export function NativeChatQueuedMessageCard({
 }: {
   card: QueuedMessageCard
   ordinal: number
+  onPreviewOpenChange?: (open: boolean) => void
   /** The chat's worktree, whose host its sender is found on; null shows the sender unlinked. */
   chatWorktreeId: string | null
   agentName?: string
@@ -269,6 +271,7 @@ export function NativeChatQueuedMessageCard({
           <QueuedMessageExpandToggle
             expanded={expanded}
             onToggle={setExpanded}
+            onPreviewOpenChange={onPreviewOpenChange}
             line={line}
             caption={caption}
           />
@@ -355,11 +358,13 @@ function QueuedMessageExpandToggle({
   expanded,
   line,
   caption,
+  onPreviewOpenChange,
   onToggle
 }: {
   expanded: boolean
   line: string
   caption: string | null
+  onPreviewOpenChange?: (open: boolean) => void
   onToggle: (open: boolean) => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -393,6 +398,9 @@ function QueuedMessageExpandToggle({
       </Tooltip>
       <PopoverContent
         side="top"
+        data-queued-message-preview=""
+        onOpenAutoFocus={() => onPreviewOpenChange?.(true)}
+        onCloseAutoFocus={() => onPreviewOpenChange?.(false)}
         collisionPadding={8}
         aria-label={t('components.native-chat.queuedMessages.showFullMessage', 'Show full message')}
         className="w-96 max-w-(--radix-popover-content-available-width)"
