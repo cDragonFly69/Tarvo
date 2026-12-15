@@ -1,6 +1,9 @@
 use crate::{
     HistoryError,
-    codex_history::{CodexHistoryEvent, HeaderInspector, HeaderResult, SegmentConfig, SegmentProcessor},
+    codex_history::{
+        CodexHistoryEvent, HeaderInspector, HeaderResult, LONE_SURROGATE_SENTINEL, SegmentConfig,
+        SegmentProcessor,
+    },
 };
 use serde::Serialize;
 use std::io::{BufRead, Read, Write};
@@ -264,7 +267,94 @@ fn read_chunk<R: Read>(
     Ok(())
 }
 
+fn write_json_string_with_surrogates<W: Write>(
+    output: &mut W,
+    value: &str,
+) -> Result<(), HistoryError> {
+    output.write_all(b"\"")?;
+    let mut chars = value.chars();
+    while let Some(ch) = chars.next() {
+        if ch == LONE_SURROGATE_SENTINEL {
+            match chars.next() {
+                Some(LONE_SURROGATE_SENTINEL) => output.write_all(b"\\ue000")?,
+                Some(h0) => {
+                    let rest: [Option<char>; 3] = [chars.next(), chars.next(), chars.next()];
+                    if let [Some(h1), Some(h2), Some(h3)] = rest {
+                        write!(output, "\\u{h0}{h1}{h2}{h3}")?;
+                    }
+                }
+                None => {}
+            }
+            continue;
+        }
+        match ch {
+            '"' => output.write_all(b"\\\"")?,
+            '\\' => output.write_all(b"\\\\")?,
+            '\x08' => output.write_all(b"\\b")?,
+            '\x0c' => output.write_all(b"\\f")?,
+            '\n' => output.write_all(b"\\n")?,
+            '\r' => output.write_all(b"\\r")?,
+            '\t' => output.write_all(b"\\t")?,
+            c if (c as u32) < 0x20 => write!(output, "\\u{:04x}", c as u32)?,
+            c => {
+                let mut buf = [0u8; 4];
+                output.write_all(c.encode_utf8(&mut buf).as_bytes())?;
+            }
+        }
+    }
+    output.write_all(b"\"")?;
+    Ok(())
+}
+
+fn write_event_with_surrogates<W: Write>(
+    output: &mut W,
+    event: &CodexHistoryEvent,
+) -> Result<(), HistoryError> {
+    if !event.has_encoded_surrogates {
+        serde_json::to_writer(&mut *output, event)?;
+        return Ok(());
+    }
+    output.write_all(b"{\"line\":")?;
+    serde_json::to_writer(&mut *output, &event.line)?;
+    write!(
+        output,
+        ",\"offset\":{},\"ordinal\":{},\"recordId\":",
+        event.offset, event.ordinal
+    )?;
+    write_json_string_with_surrogates(output, &event.record_id)?;
+    write!(
+        output,
+        ",\"emitRecord\":{},\"emitVisit\":{},\"visitIndex\":",
+        event.emit_record, event.emit_visit
+    )?;
+    serde_json::to_writer(&mut *output, &event.visit_index)?;
+    output.write_all(b"}")?;
+    Ok(())
+}
+
 fn write_response<W: Write>(output: &mut W, response: &CodexResponse) -> Result<(), HistoryError> {
+    if let CodexResponse::Batch {
+        events,
+        more,
+        segment_bytes,
+    } = response
+        && events.iter().any(|event| event.has_encoded_surrogates)
+    {
+        output.write_all(b"{\"kind\":\"codexBatch\",\"events\":[")?;
+        for (idx, event) in events.iter().enumerate() {
+            if idx > 0 {
+                output.write_all(b",")?;
+            }
+            write_event_with_surrogates(output, event)?;
+        }
+        write!(output, "],\"more\":{more}")?;
+        if let Some(bytes) = segment_bytes {
+            write!(output, ",\"segmentBytes\":{bytes}")?;
+        }
+        output.write_all(b"}\n")?;
+        output.flush()?;
+        return Ok(());
+    }
     serde_json::to_writer(&mut *output, response)?;
     output.write_all(b"\n")?;
     output.flush()?;

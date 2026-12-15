@@ -4,7 +4,7 @@ use serde::{
     de::{IgnoredAny, MapAccess, Visitor},
 };
 use sha2::{Digest, Sha256};
-use std::{collections::VecDeque, fmt};
+use std::{borrow::Cow, collections::VecDeque, fmt};
 
 const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
 pub(crate) const MAX_BATCH_EVENTS: usize = 256;
@@ -55,6 +55,8 @@ pub(crate) struct CodexHistoryEvent {
     pub(crate) emit_record: bool,
     pub(crate) emit_visit: bool,
     pub(crate) visit_index: Option<u64>,
+    #[serde(skip)]
+    pub(crate) has_encoded_surrogates: bool,
 }
 
 pub(crate) struct HeaderInspector {
@@ -218,7 +220,7 @@ impl SegmentProcessor {
                 return Err("The conversation history source changed during import.".into());
             }
         }
-        let meta = parse_record_meta(&framed.line);
+        let (meta, has_encoded_surrogates) = parse_record_meta(&framed.line);
         let strict_ordinals = self.config.end_ordinal_exclusive.is_some();
         if strict_ordinals {
             let ordinal_matches = meta
@@ -273,6 +275,8 @@ impl SegmentProcessor {
             );
 
         if emit_record || emit_visit {
+            let record_has_surrogates =
+                has_encoded_surrogates && record_id.contains(LONE_SURROGATE_SENTINEL);
             self.pending.push_back(CodexHistoryEvent {
                 line: framed.line,
                 offset: line_offset,
@@ -281,6 +285,7 @@ impl SegmentProcessor {
                 emit_record,
                 emit_visit,
                 visit_index: current_visit_index,
+                has_encoded_surrogates: record_has_surrogates,
             });
         }
         Ok(())
@@ -396,7 +401,8 @@ fn is_codex_visible_history_record(meta: Option<&RecordMeta>, paginated: bool) -
 
 fn inspect_header_line(line: &str, has_end: bool) -> Result<HeaderResult, String> {
     let header_digest = Some(digest_header(line));
-    let parsed: Option<serde_json::Value> = serde_json::from_str(line).ok();
+    let (sanitized, _) = sanitize_json_lone_surrogates(line);
+    let parsed: Option<serde_json::Value> = serde_json::from_str(&sanitized).ok();
     let record = parsed.as_ref().and_then(|v| v.as_object());
     let metadata = record
         .filter(|r| r.get("type").and_then(|v| v.as_str()) == Some("session_meta"))
@@ -516,11 +522,160 @@ struct PayloadMeta {
     item_id: Option<String>,
 }
 
-fn parse_record_meta(line: &str) -> Option<RecordMeta> {
-    let mut de = serde_json::Deserializer::from_str(line);
-    let root = de.deserialize_any(RootObjectVisitor).ok()??;
-    de.end().ok()?;
-    Some(root)
+pub(crate) const LONE_SURROGATE_SENTINEL: char = '\u{E000}';
+
+fn parse_hex4(bytes: &[u8]) -> Option<u16> {
+    if bytes.len() < 4 {
+        return None;
+    }
+    let mut value = 0u16;
+    for &b in &bytes[..4] {
+        let digit = match b {
+            b'0'..=b'9' => (b - b'0') as u16,
+            b'a'..=b'f' => (b - b'a' + 10) as u16,
+            b'A'..=b'F' => (b - b'A' + 10) as u16,
+            _ => return None,
+        };
+        value = (value << 4) | digit;
+    }
+    Some(value)
+}
+
+fn contains_lone_surrogate_escape(line: &str) -> bool {
+    if !line.contains("\\u") {
+        return false;
+    }
+    let bytes = line.as_bytes();
+    let mut i = 0usize;
+    let mut in_string = false;
+    while i < bytes.len() {
+        if !in_string {
+            if bytes[i] == b'"' {
+                in_string = true;
+            }
+            i += 1;
+            continue;
+        }
+        match bytes[i] {
+            b'"' => {
+                in_string = false;
+                i += 1;
+            }
+            b'\\' => {
+                if i + 5 < bytes.len()
+                    && bytes[i + 1] == b'u'
+                    && let Some(cp) = parse_hex4(&bytes[i + 2..i + 6])
+                {
+                    if (0xD800..=0xDBFF).contains(&cp) {
+                        if i + 11 < bytes.len()
+                            && bytes[i + 6] == b'\\'
+                            && bytes[i + 7] == b'u'
+                            && parse_hex4(&bytes[i + 8..i + 12])
+                                .is_some_and(|low| (0xDC00..=0xDFFF).contains(&low))
+                        {
+                            i += 12;
+                            continue;
+                        }
+                        return true;
+                    }
+                    if (0xDC00..=0xDFFF).contains(&cp) {
+                        return true;
+                    }
+                    i += 6;
+                } else {
+                    i = (i + 2).min(bytes.len());
+                }
+            }
+            _ => i += 1,
+        }
+    }
+    false
+}
+
+fn sanitize_json_lone_surrogates(line: &str) -> (Cow<'_, str>, bool) {
+    if !contains_lone_surrogate_escape(line) {
+        return (Cow::Borrowed(line), false);
+    }
+    let bytes = line.as_bytes();
+    let mut out = String::with_capacity(line.len() + 16);
+    let mut last = 0usize;
+    let mut i = 0usize;
+    let mut in_string = false;
+    while i < bytes.len() {
+        if !in_string {
+            if bytes[i] == b'"' {
+                in_string = true;
+            }
+            i += 1;
+            continue;
+        }
+        if bytes[i] == b'"' {
+            in_string = false;
+            i += 1;
+        } else if bytes[i] == 0xEE
+            && i + 2 < bytes.len()
+            && bytes[i + 1] == 0x80
+            && bytes[i + 2] == 0x80
+        {
+            out.push_str(&line[last..i]);
+            out.push_str("\\ue000\\ue000");
+            i += 3;
+            last = i;
+        } else if bytes[i] == b'\\' {
+            if i + 5 < bytes.len()
+                && bytes[i + 1] == b'u'
+                && let Some(cp) = parse_hex4(&bytes[i + 2..i + 6])
+            {
+                if (0xD800..=0xDBFF).contains(&cp) {
+                    if i + 11 < bytes.len()
+                        && bytes[i + 6] == b'\\'
+                        && bytes[i + 7] == b'u'
+                        && parse_hex4(&bytes[i + 8..i + 12])
+                            .is_some_and(|low| (0xDC00..=0xDFFF).contains(&low))
+                    {
+                        i += 12;
+                        continue;
+                    }
+                    out.push_str(&line[last..i]);
+                    use std::fmt::Write as _;
+                    let _ = write!(&mut out, "\\ue000{cp:04x}");
+                    i += 6;
+                    last = i;
+                } else if (0xDC00..=0xDFFF).contains(&cp) {
+                    out.push_str(&line[last..i]);
+                    use std::fmt::Write as _;
+                    let _ = write!(&mut out, "\\ue000{cp:04x}");
+                    i += 6;
+                    last = i;
+                } else if cp == 0xE000 {
+                    out.push_str(&line[last..i]);
+                    out.push_str("\\ue000\\ue000");
+                    i += 6;
+                    last = i;
+                } else {
+                    i += 6;
+                }
+            } else {
+                i = (i + 2).min(bytes.len());
+            }
+        } else {
+            i += 1;
+        }
+    }
+    out.push_str(&line[last..]);
+    (Cow::Owned(out), true)
+}
+
+fn parse_record_meta(line: &str) -> (Option<RecordMeta>, bool) {
+    let (sanitized, has_encoded_surrogates) = sanitize_json_lone_surrogates(line);
+    let mut de = serde_json::Deserializer::from_str(&sanitized);
+    let Some(root) = de.deserialize_any(RootObjectVisitor).ok().flatten() else {
+        return (None, false);
+    };
+    if de.end().is_err() {
+        return (None, false);
+    }
+    (Some(root), has_encoded_surrogates)
 }
 
 struct RootObjectVisitor;

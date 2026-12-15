@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events'
-import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -43,6 +43,20 @@ beforeEach(async () => {
     binary
   )
   await mkdir(worktree, { recursive: true })
+  const builtRustBinary = join(
+    process.cwd(),
+    'native',
+    'tavro-rust',
+    '.build',
+    platform,
+    process.platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust'
+  )
+  const packagedRustBinary =
+    process.platform === 'darwin'
+      ? join(resourcesDir, '..', 'MacOS', 'tavro-rust')
+      : join(resourcesDir, 'bin', process.platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust')
+  await mkdir(dirname(packagedRustBinary), { recursive: true })
+  await symlink(builtRustBinary, packagedRustBinary)
   Object.defineProperty(process, 'resourcesPath', { configurable: true, value: resourcesDir })
   setAppEnvironment({
     ...appEnvironment,

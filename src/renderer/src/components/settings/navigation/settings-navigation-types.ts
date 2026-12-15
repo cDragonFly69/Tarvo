@@ -8,7 +8,8 @@ import {
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { Bot } from '../../../../../shared/bot-types'
 
-export type SettingsNavIcon = ComponentType<LucideProps>
+export type SettingsNavIconProps = LucideProps & { className?: string }
+export type SettingsNavIcon = ComponentType<SettingsNavIconProps>
 export type SettingsNavInstallStatus =
   | 'install'
   | 'installed'

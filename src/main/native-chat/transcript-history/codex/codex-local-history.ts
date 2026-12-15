@@ -41,7 +41,10 @@ export async function readCodexLocalHistory(input: {
 }): Promise<number> {
   const sources = await codexHistorySources(input.filePath, input.roots)
   const rust = createRustCodexHistory(input.signal)
-  const mode = input.mode ?? 'import'
+  const mode =
+    input.mode === 'import' && !input.visitRecord
+      ? 'fork'
+      : (input.mode ?? (input.visitRecord ? 'import' : 'fork'))
   try {
     const seen = new Set<string>()
     const segments: HistorySegment[] = []

@@ -65,7 +65,7 @@ fn window_minutes(window: &str) -> Option<u64> {
         return None;
     }
     let minutes = count.parse::<u64>().ok()?.checked_mul(multiplier)?;
-    (minutes > 0 && minutes <= (1 << 53) - 1).then_some(minutes)
+    (minutes > 0 && minutes < (1 << 53)).then_some(minutes)
 }
 
 pub fn parse_antigravity_quota(raw: &str) -> Option<Vec<QuotaBucket>> {

@@ -1,9 +1,9 @@
 import { createElement } from 'react'
-import type { LucideProps } from 'lucide-react'
+import type { SettingsNavIconProps } from '@/components/settings/navigation/settings-navigation-types'
 import logo from '../../../../../../resources/logo.svg'
 import { cn } from '@/lib/class-names'
 
-export function TavroLogoSettingsIcon({ className }: LucideProps): React.JSX.Element {
+export function TavroLogoSettingsIcon({ className }: SettingsNavIconProps): React.JSX.Element {
   return createElement('img', {
     src: logo,
     alt: '',
