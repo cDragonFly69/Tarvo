@@ -6,6 +6,7 @@ import type {
 import type { NativeChatCcSwitchControl } from './use-native-chat-cc-switch'
 import { clientModelBrand, nativeChatModelBrand } from './native-chat-model-brand'
 import { isOfficialOrSubscriptionProvider } from './provider-source-categories'
+import { isProviderApiAuth } from './provider-auth-mode'
 import {
   antigravityAccountIdFromProviderId,
   type ModelRouteClientApp
@@ -27,7 +28,7 @@ export function launchBrowsedModel(
   routeFor: ModelRouteBuilder,
   effort?: string
 ): Promise<void> {
-  const nativeAntigravity = client === 'antigravity' && provider?.authentication !== 'api'
+  const nativeAntigravity = client === 'antigravity' && !isProviderApiAuth(provider)
   return control.startChat(
     client,
     provider && client !== 'dsh' && !nativeAntigravity
@@ -70,7 +71,7 @@ export async function switchCompatibleModelSource(
     official && !configured && nativeChatModelBrand(currentModel) === clientModelBrand(app)
   let target = provider
   if (!retainNative && !models.some((entry) => entry.id === currentModel)) {
-    if (official || provider.authentication !== 'api' || !window.api?.ccSwitch) {
+    if (official || !isProviderApiAuth(provider) || !window.api?.ccSwitch) {
       return false
     }
     const discovered = await window.api.ccSwitch.models({ app, providerId: provider.id })

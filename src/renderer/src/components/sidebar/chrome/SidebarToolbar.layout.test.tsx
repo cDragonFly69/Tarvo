@@ -89,6 +89,21 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
     expect(getUpdateBtn()?.querySelector('.lucide-rotate-cw')).not.toBeNull()
   })
 
+  it('uses a generic download-percent tooltip when app version is empty', () => {
+    const { container } = renderToolbar()
+    act(() => {
+      useAppStore.setState({
+        updateStatus: { state: 'downloading', version: '', percent: 55 }
+      })
+    })
+    const button = container.querySelector<HTMLElement>('[data-sidebar-update-icon]')
+    const label = button?.getAttribute('aria-label') ?? ''
+    expect(label).toContain('55%')
+    expect(label).not.toContain('v ')
+    expect(label).not.toContain('v(')
+    expect(button?.textContent).toContain('55%')
+  })
+
   it('keeps the fine update icon quiet while the update details card is open', async () => {
     const { container } = renderToolbar()
     act(() => {
@@ -130,6 +145,14 @@ describe('SidebarToolbar layout & sidebar width defaults', () => {
       })
     ).toBe(256)
     expect(sanitizePersistedSidebarWidth(180, 256, 500)).toBe(256)
+    act(() => {
+      useAppStore.getState().setSidebarWidth(120)
+    })
+    expect(useAppStore.getState().sidebarWidth).toBe(256)
+    act(() => {
+      useAppStore.getState().setSidebarWidth(900)
+    })
+    expect(useAppStore.getState().sidebarWidth).toBe(500)
 
     const defaults = getDefaultPersistedState('/tmp/tavro-home')
     expect(defaults.ui.sidebarWidth).toBe(256)

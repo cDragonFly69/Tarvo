@@ -137,6 +137,14 @@ export function SidebarAccountSwitchView(props: {
         </div>
       ) : null}
 
+      {props.providerAccounts.length === 0 ? (
+        <div
+          data-sidebar-account-empty=""
+          className="rounded-lg border border-dashed border-border/70 px-3 py-4 text-center text-[11px] text-muted-foreground"
+        >
+          {t('sidebar.accountSwitcher.empty', '暂无可用账号，请在设置中添加或登录账号。')}
+        </div>
+      ) : null}
       <div
         ref={listRef}
         data-sidebar-account-list=""

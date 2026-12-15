@@ -178,48 +178,65 @@ export function useSidebarAccountSwitcher(open: boolean, setOpen: (open: boolean
       .finally(() => setSwitchingProvider(null))
   }
 
-  if (!controller || providers.length === 0) {
-    return null
+  const hasRoster = Boolean(controller && providers.length > 0)
+  const fallbackRateLimits: ProviderRateLimits = {
+    provider: 'codex',
+    session: null,
+    weekly: null,
+    updatedAt: 0,
+    error: null,
+    status: 'idle'
   }
-
   const systemDefaultLabel = t('auto.components.settings.accounts.systemDefault', 'System Default')
-  const accountsByProvider = buildProviderQuotaAccountMap({
-    providers,
-    rateLimits: controller.ownerUsage.rateLimits,
-    settings,
-    antigravityAccounts,
-    sessionActiveAccounts,
-    systemDefaultLabel,
-    systemDefaultEmails: systemEmails.emails
-  })
+  const accountsByProvider = controller
+    ? buildProviderQuotaAccountMap({
+        providers,
+        rateLimits: controller.ownerUsage.rateLimits,
+        settings,
+        antigravityAccounts,
+        sessionActiveAccounts,
+        systemDefaultLabel,
+        systemDefaultEmails: systemEmails.emails
+      })
+    : {}
   const activeProvider: ProviderRateLimits['provider'] =
     selectedProvider && providers.some((p) => p.provider === selectedProvider)
       ? selectedProvider
       : providers.some((p) => p.provider === 'antigravity')
         ? 'antigravity'
-        : providers[0]!.provider
+        : (providers[0]?.provider ?? 'codex')
   const activeProviderRateLimits =
-    providers.find((p) => p.provider === activeProvider) ?? providers[0]!
-  const providerAccounts: ProviderQuotaAccountEntry[] = accountsByProvider[activeProvider] ?? [
-    {
-      id: activeProvider,
-      label: getProviderDisplayName(activeProvider),
-      isActive: true,
-      rateLimits: activeProviderRateLimits
-    }
-  ]
-  const currentAccount = providerAccounts.find((entry) => entry.isActive) ??
-    providerAccounts[0] ?? {
-      id: activeProvider,
-      label: getProviderDisplayName(activeProvider),
-      isActive: true,
-      rateLimits: activeProviderRateLimits
-    }
+    providers.find((p) => p.provider === activeProvider) ?? providers[0] ?? fallbackRateLimits
+  const providerAccounts: ProviderQuotaAccountEntry[] = hasRoster
+    ? (accountsByProvider[activeProvider] ?? [
+        {
+          id: activeProvider,
+          label: getProviderDisplayName(activeProvider),
+          isActive: true,
+          rateLimits: activeProviderRateLimits
+        }
+      ])
+    : []
+  const currentAccount: ProviderQuotaAccountEntry = hasRoster
+    ? (providerAccounts.find((entry) => entry.isActive) ??
+      providerAccounts[0] ?? {
+        id: activeProvider,
+        label: getProviderDisplayName(activeProvider),
+        isActive: true,
+        rateLimits: activeProviderRateLimits
+      })
+    : {
+        id: 'tavro',
+        label: 'Tavro',
+        isActive: true,
+        canSwitch: false,
+        rateLimits: fallbackRateLimits
+      }
   const activeRingPair = selectProviderQuotaRingPair(activeProviderRateLimits)
   const activeRingFailed = isProviderQuotaFetchFailed(activeProviderRateLimits)
   const primaryUsedPercent = activeRingPair.outerUsedPercent ?? activeRingPair.innerUsedPercent
   const remainingPercent =
-    activeRingPair.hasReading && primaryUsedPercent !== null
+    hasRoster && activeRingPair.hasReading && primaryUsedPercent !== null
       ? Math.max(0, Math.min(100, Math.round(100 - primaryUsedPercent)))
       : null
 
@@ -227,6 +244,7 @@ export function useSidebarAccountSwitcher(open: boolean, setOpen: (open: boolean
     now,
     controller,
     providers,
+    hasRoster,
     hasAntigravity,
     activeProvider,
     activeProviderRateLimits,
@@ -235,12 +253,15 @@ export function useSidebarAccountSwitcher(open: boolean, setOpen: (open: boolean
     activeRingPair,
     activeRingFailed,
     remainingPercent,
-    isRefreshing: controller.isRefreshing,
+    isRefreshing: controller?.isRefreshing ?? false,
     isSwitching: switchingProvider !== null,
     setSelectedProvider,
     handleOpenChange,
     handleSwitchAccount,
     handleRefresh: () => {
+      if (!controller) {
+        return
+      }
       if (hasAntigravity) {
         loadAntigravityAccounts()
       }

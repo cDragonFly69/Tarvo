@@ -1,0 +1,8 @@
+import { useAppStore } from '@/store/index'
+
+/** Settings home already surfaces the Tavro account card and the consolidated quick entries. */
+export function openSettingsFromAccountMenu(): void {
+  const store = useAppStore.getState()
+  store.openSettingsPage()
+  store.openSettingsTarget({ pane: 'general', repoId: null })
+}

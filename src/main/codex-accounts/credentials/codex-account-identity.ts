@@ -23,6 +23,19 @@ function nonEmptyField(value: unknown): boolean {
   return typeof value === 'string' && value.trim().length > 0
 }
 
+function hasNonEmptyStringValue(value: unknown): boolean {
+  if (nonEmptyField(value)) {
+    return true
+  }
+  if (Array.isArray(value)) {
+    return value.some(hasNonEmptyStringValue)
+  }
+  if (value && typeof value === 'object') {
+    return Object.values(value as Record<string, unknown>).some(hasNonEmptyStringValue)
+  }
+  return false
+}
+
 export function resolveStoredAuthMode(parsed: unknown): string | null {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return null
@@ -35,10 +48,11 @@ export function resolveStoredAuthMode(parsed: unknown): string | null {
   if (nonEmptyField(auth.personal_access_token)) {
     return 'personalAccessToken'
   }
-  if (nonEmptyField(auth.bedrock_api_key)) {
+  // Bedrock credentials are stored either as a string or as a Record with non-empty string fields.
+  if (hasNonEmptyStringValue(auth.bedrock_api_key)) {
     return 'bedrockApiKey'
   }
-  if (nonEmptyField(auth.bedrock_access_keys)) {
+  if (hasNonEmptyStringValue(auth.bedrock_access_keys)) {
     return 'bedrockAccessKeys'
   }
   if (nonEmptyField(auth.OPENAI_API_KEY)) {

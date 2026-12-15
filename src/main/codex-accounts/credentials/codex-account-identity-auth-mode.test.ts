@@ -19,4 +19,31 @@ describe('resolveStoredAuthMode', () => {
     )
     expect(resolveStoredAuthMode({ auth_mode: 'apikey' })).toBe('apikey')
   })
+
+  it('detects Bedrock API key and access-key credentials stored as strings or records', () => {
+    expect(resolveStoredAuthMode({ bedrock_api_key: 'bedrock-key' })).toBe('bedrockApiKey')
+    expect(resolveStoredAuthMode({ bedrock_api_key: { api_key: 'bedrock-key' } })).toBe(
+      'bedrockApiKey'
+    )
+    expect(
+      resolveStoredAuthMode({
+        bedrock_access_keys: { access_key_id: 'AKIA-TEST', secret_access_key: 'secret' }
+      })
+    ).toBe('bedrockAccessKeys')
+    expect(resolveStoredAuthMode({ bedrock_access_keys: 'access-keys' })).toBe('bedrockAccessKeys')
+    expect(
+      resolveStoredAuthMode({
+        OPENAI_API_KEY: '',
+        bedrock_api_key: { api_key: 'bedrock-key' },
+        tokens: { access_token: 'access' }
+      })
+    ).toBe('bedrockApiKey')
+  })
+
+  it('ignores empty Bedrock credential records and empty strings', () => {
+    expect(resolveStoredAuthMode({ bedrock_api_key: {} })).toBe('chatgpt')
+    expect(resolveStoredAuthMode({ bedrock_api_key: { api_key: '   ' } })).toBe('chatgpt')
+    expect(resolveStoredAuthMode({ bedrock_access_keys: { access_key_id: '' } })).toBe('chatgpt')
+    expect(resolveStoredAuthMode({ bedrock_access_keys: '' })).toBe('chatgpt')
+  })
 })

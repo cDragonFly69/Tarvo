@@ -1,8 +1,11 @@
 import React, { useState } from 'react'
+import { UserRound } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/class-names'
+import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { getProviderDisplayName } from '../../../../../shared/agent-usage/display/usage-provider-windows'
+import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { ProviderQuotaRing } from '@/components/status-bar/usage/ProviderQuotaRing'
 import { AgentEnvironmentSheet } from '@/components/agent-environment/AgentEnvironmentSheet'
 import { AboutTavroDialog } from './AboutTavroDialog'
@@ -12,6 +15,7 @@ import {
   splitAccountDisplay
 } from './SidebarAccountPopoverCard'
 import { useSidebarAccountSwitcher } from './use-sidebar-account-switcher'
+import { openSettingsFromAccountMenu } from './sidebar-account-navigation'
 
 /**
  * Antigravity-inspired bottom-left Switch Account row + popover with live per-account quota bars.
@@ -32,16 +36,15 @@ function SidebarAccountSwitcherInner({
 }: {
   className?: string
 }): React.JSX.Element | null {
+  const t = useTranslate()
   const [open, setOpen] = useState(false)
   const [environmentOpen, setEnvironmentOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const state = useSidebarAccountSwitcher(open, setOpen)
-  if (!state) {
-    return null
-  }
   const {
     now,
     controller,
+    hasRoster,
     providers,
     activeProvider,
     providerAccounts,
@@ -56,8 +59,20 @@ function SidebarAccountSwitcherInner({
     handleSwitchAccount,
     handleRefresh
   } = state
-  const fullAccountLabel = currentAccount.label || getProviderDisplayName(activeProvider)
+  const fullAccountLabel = hasRoster
+    ? currentAccount.label || getProviderDisplayName(activeProvider)
+    : t('sidebar.accountMenu.fallbackLabel', 'Tavro 账号菜单')
   const { primary: primaryAccountName, email: accountEmail } = splitAccountDisplay(fullAccountLabel)
+  const openProviderAccounts = (provider: ProviderRateLimits['provider']): void => {
+    setOpen(false)
+    if (controller) {
+      controller.handleOpenProviderAccounts(provider)
+      return
+    }
+    const store = useAppStore.getState()
+    store.openSettingsPage()
+    store.openSettingsTarget({ pane: 'accounts', repoId: null })
+  }
 
   return (
     <>
@@ -67,44 +82,69 @@ function SidebarAccountSwitcherInner({
             <button
               type="button"
               data-sidebar-account-switcher=""
+              data-sidebar-account-fallback={hasRoster ? undefined : 'true'}
               title={fullAccountLabel}
               className={cn(
                 'flex min-h-12 w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-worktree-sidebar-foreground/8',
                 open && 'bg-worktree-sidebar-accent'
               )}
             >
-              <AccountAvatar entry={currentAccount} size="md" />
-              <span className="min-w-0 flex-1">
-                <span
-                  data-sidebar-account-name=""
-                  className="block min-w-0 truncate text-[12.5px] font-semibold leading-tight text-worktree-sidebar-foreground"
-                >
-                  {primaryAccountName}
-                </span>
-                {accountEmail ? (
-                  <span className="block min-w-0 truncate text-[10.5px] leading-tight text-muted-foreground">
-                    {accountEmail}
+              {hasRoster ? (
+                <>
+                  <AccountAvatar entry={currentAccount} size="md" />
+                  <span className="min-w-0 flex-1">
+                    <span
+                      data-sidebar-account-name=""
+                      className="block min-w-0 truncate text-[12.5px] font-semibold leading-tight text-worktree-sidebar-foreground"
+                    >
+                      {primaryAccountName}
+                    </span>
+                    {accountEmail ? (
+                      <span className="block min-w-0 truncate text-[10.5px] leading-tight text-muted-foreground">
+                        {accountEmail}
+                      </span>
+                    ) : null}
                   </span>
-                ) : null}
-              </span>
-              <span className="flex shrink-0 items-center gap-1">
-                <ProviderQuotaRing
-                  provider={activeProvider}
-                  outerUsedPercent={activeRingPair.outerUsedPercent}
-                  innerUsedPercent={activeRingPair.innerUsedPercent}
-                  hasReading={activeRingPair.hasReading}
-                  isFailed={activeRingFailed}
-                  size={24}
-                  strokeScale={1.15}
-                  showSecondary={false}
-                />
-                <span
-                  data-sidebar-quota-percent=""
-                  className="min-w-7 text-right text-[11px] font-medium tabular-nums text-worktree-sidebar-foreground"
-                >
-                  {remainingPercent !== null ? `${remainingPercent}%` : '--'}
-                </span>
-              </span>
+                  <span className="flex shrink-0 items-center gap-1">
+                    <ProviderQuotaRing
+                      provider={activeProvider}
+                      outerUsedPercent={activeRingPair.outerUsedPercent}
+                      innerUsedPercent={activeRingPair.innerUsedPercent}
+                      hasReading={activeRingPair.hasReading}
+                      isFailed={activeRingFailed}
+                      size={24}
+                      strokeScale={1.15}
+                      showSecondary={false}
+                    />
+                    <span
+                      data-sidebar-quota-percent=""
+                      className="min-w-7 text-right text-[11px] font-medium tabular-nums text-worktree-sidebar-foreground"
+                    >
+                      {remainingPercent !== null ? `${remainingPercent}%` : '--'}
+                    </span>
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span
+                    aria-hidden
+                    className="inline-grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground ring-1 ring-border/60"
+                  >
+                    <UserRound className="size-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span
+                      data-sidebar-account-name=""
+                      className="block min-w-0 truncate text-[12.5px] font-semibold leading-tight text-worktree-sidebar-foreground"
+                    >
+                      {t('sidebar.accountMenu.fallbackName', 'Tavro')}
+                    </span>
+                    <span className="block min-w-0 truncate text-[10.5px] leading-tight text-muted-foreground">
+                      {t('sidebar.accountMenu.fallbackSubtitle', '账号菜单')}
+                    </span>
+                  </span>
+                </>
+              )}
             </button>
           </PopoverTrigger>
           <PopoverContent
@@ -124,15 +164,10 @@ function SidebarAccountSwitcherInner({
               onSelectProvider={setSelectedProvider}
               onRefresh={handleRefresh}
               onSwitchAccount={handleSwitchAccount}
-              onAddAccount={(provider) => {
-                setOpen(false)
-                controller.handleOpenProviderAccounts(provider)
-              }}
+              onAddAccount={openProviderAccounts}
               onOpenSettings={() => {
                 setOpen(false)
-                const store = useAppStore.getState()
-                store.openSettingsPage()
-                store.openSettingsTarget({ pane: 'tavro-account', repoId: null })
+                openSettingsFromAccountMenu()
               }}
               onOpenEnvironment={() => {
                 setOpen(false)

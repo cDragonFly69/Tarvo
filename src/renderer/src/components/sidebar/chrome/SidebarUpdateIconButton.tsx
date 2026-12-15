@@ -41,14 +41,20 @@ export function SidebarUpdateIconButton(): React.JSX.Element | null {
       : null
   const percent = appPercent ?? runningCliPercent(state.rows)
   const downloading = appDownloading || appInstalling || state.cliBusy
+  const appVersion =
+    appDownloading && 'version' in updateStatus && typeof updateStatus.version === 'string'
+      ? updateStatus.version.trim()
+      : ''
   const tooltip = open
     ? t('sidebar.update.collapse', '收起更新详情')
     : downloading
       ? percent !== null
-        ? t('appRail.updates.downloadingTitle', '正在下载 v{{version}} ({{percent}}%)', {
-            version: 'version' in updateStatus ? (updateStatus.version ?? '') : '',
-            percent
-          })
+        ? appDownloading && appPercent !== null && appVersion
+          ? t('appRail.updates.downloadingTitle', '正在下载 v{{version}} ({{percent}}%)', {
+              version: appVersion,
+              percent
+            })
+          : t('sidebar.update.downloadingPercent', '正在下载更新 ({{percent}}%)', { percent })
         : t('agentCliUpdate.statusUpdatingTooltip', 'Agent CLI updates are running')
       : needsRestart
         ? t('appRail.updates.restartNow', '重启安装')

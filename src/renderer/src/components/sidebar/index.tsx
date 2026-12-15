@@ -291,7 +291,11 @@ function Sidebar({
             !isResizing &&
               'transition-[width] duration-150 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none'
           )}
-          style={{ ...leftSidebarStyle, contain: 'layout style' }}
+          style={{
+            ...leftSidebarStyle,
+            ...(sidebarOpen ? { minWidth: MIN_WIDTH } : {}),
+            contain: 'layout style'
+          }}
           // Hidden rows stay mounted but out of the tab order, pointer and accessibility tree.
           inert={hiddenByRailPage || undefined}
           aria-hidden={hiddenByRailPage || undefined}

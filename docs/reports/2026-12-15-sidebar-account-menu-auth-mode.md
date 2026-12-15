@@ -22,3 +22,7 @@
 ## 未涉及范围
 
 未修改供应商/模型/思考等级选择器核心交互逻辑与顶栏 `</> Code` 模式按钮；未修改 Rust 后端能力与五项性能优化；未 push，未触碰 `/Applications/Tavro.app` 或其他工作区；本轮未打包 macOS 应用，等待独立只读代码审查通过后再统一打包。
+
+## 复审加固（第二轮）
+
+根据独立只读审查的 3 项 P1 与 3 项 P2 意见已全部修复：`resolveStoredAuthMode` 现在兼容字符串或含非空字符串字段对象的 Bedrock API Key / Access Keys 凭证；账号菜单「设置」入口改为打开 `pane: 'general'`，让首屏账号卡片与 5 项快捷入口同屏可见；`rosterProviders` 为空或状态栏不可用时仍渲染无额度环的通用 `Tavro / 账号菜单` 兜底触发器并保留完整类 Codex 菜单；侧栏展开态显式 `minWidth: 256px` 且 `setSidebarWidth` 钳制 256–500；更新图标仅在应用下载且有非空版本号与百分比时使用带版本号文案，否则使用通用下载中百分比；`model-source-selection.ts` 两处鉴权判断统一改用 `isProviderApiAuth`。新增对应单测，`npm run tc:web`、Node 类型检查、`oxfmt --check`、`oxlint`（0 warning/0 error）与 10 个相关 Vitest 测试文件 35 项全部通过。

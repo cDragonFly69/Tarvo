@@ -8,7 +8,11 @@ import {
   runningAgentSendTargetAgentType
 } from '../../../lib/agent-session/messaging/running-agent-targets'
 import { translate } from '@/i18n/i18n'
-import { DEFAULT_LEFT_SIDEBAR_WIDTH } from '../../../../../shared/tavro-profiles/constants'
+import {
+  DEFAULT_LEFT_SIDEBAR_WIDTH,
+  MAX_LEFT_SIDEBAR_WIDTH,
+  MIN_LEFT_SIDEBAR_WIDTH
+} from '../../../../../shared/tavro-profiles/constants'
 import { createUiActivityActions } from './ui-slice-activity-actions'
 
 let agentSendTargetModeInstanceCounter = 0
@@ -49,7 +53,12 @@ export function createUiAgentActions(
     sidebarWidth: DEFAULT_LEFT_SIDEBAR_WIDTH,
     toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
     setSidebarOpen: (open) => set({ sidebarOpen: open }),
-    setSidebarWidth: (width) => set({ sidebarWidth: width }),
+    setSidebarWidth: (width) =>
+      set({
+        sidebarWidth: Number.isFinite(width)
+          ? Math.min(MAX_LEFT_SIDEBAR_WIDTH, Math.max(MIN_LEFT_SIDEBAR_WIDTH, width))
+          : DEFAULT_LEFT_SIDEBAR_WIDTH
+      }),
     agentSendPopoverTargetMode: null,
     openAgentSendPopoverTargetMode: (args) => {
       const targets = deriveRunningAgentSendTargets(get(), args.worktreeId)

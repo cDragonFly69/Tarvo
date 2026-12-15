@@ -7,6 +7,7 @@ import { useAppStore } from '@/store'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { ProviderQuotaAccountEntry } from '@/components/status-bar/usage/provider-quota-ring-accounts'
 import { resolveAccountListMaxHeight, SidebarAccountPopoverCard } from './SidebarAccountPopoverCard'
+import { openSettingsFromAccountMenu } from './sidebar-account-navigation'
 
 const reading: ProviderRateLimits = {
   provider: 'codex',
@@ -130,6 +131,47 @@ describe('SidebarAccountPopoverCard (Codex-like account menu)', () => {
     // Back returns to the Codex-like menu.
     fireEvent.click(document.querySelector('[data-account-switch-back]')!)
     expect(document.querySelector('[data-account-menu-switch-trigger]')).not.toBeNull()
+  })
+
+  it('opens Settings on the general home pane so the account card and quick entries share the first screen', () => {
+    const openSettingsPage = vi.fn()
+    const openSettingsTarget = vi.fn()
+    useAppStore.setState({ openSettingsPage, openSettingsTarget } as never)
+    openSettingsFromAccountMenu()
+    expect(openSettingsPage).toHaveBeenCalledTimes(1)
+    expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'general', repoId: null })
+  })
+
+  it('shows an empty notice in the account switch view when no accounts are available', () => {
+    render(
+      <TooltipProvider>
+        <SidebarAccountPopoverCard
+          {...shared}
+          providers={[]}
+          providerAccounts={[]}
+          currentAccount={{
+            id: 'tavro',
+            label: 'Tavro',
+            isActive: true,
+            rateLimits: {
+              provider: 'codex',
+              status: 'idle',
+              session: null,
+              weekly: null,
+              updatedAt: 0,
+              error: null
+            }
+          }}
+          onOpenSettings={() => {}}
+          onOpenEnvironment={() => {}}
+          onOpenAbout={() => {}}
+        />
+      </TooltipProvider>
+    )
+    fireEvent.click(document.querySelector('[data-account-menu-switch-trigger]')!)
+    expect(document.querySelector('[data-sidebar-account-empty]')?.textContent).toContain(
+      '暂无可用账号'
+    )
   })
 
   it('toggles the Tavro pet setting from the menu row', async () => {
