@@ -1,7 +1,8 @@
-import type {
-  NativeChatBlock,
-  NativeChatToolCallBlock,
-  NativeChatToolResultBlock
+import {
+  isToolCallBlock,
+  type NativeChatBlock,
+  type NativeChatToolCallBlock,
+  type NativeChatToolResultBlock
 } from '../../../../../../shared/native-chat/native-chat-types'
 import { pairNativeChatToolResults } from '../../../../../../shared/native-chat/tools/native-chat-tool-pairing'
 import { nativeChatToolLineIdentity } from '../../../../../../shared/native-chat/tools/native-chat-tool-line-identity'
@@ -23,6 +24,8 @@ export type NativeChatToolRunRow =
       focusable: true
       editKey: string
       files: NativeChatEditFile[]
+      /** The call behind the card, when it is a tool call, for active-step matching. */
+      call?: NativeChatToolCallBlock
     }
   | {
       kind: 'line'
@@ -103,7 +106,8 @@ export function buildNativeChatToolRunRows({
         key: `edit:${edit.key}`,
         focusable: true,
         editKey: edit.key,
-        files: edit.files
+        files: edit.files,
+        call: isToolCallBlock(block) ? block : undefined
       })
       continue
     }

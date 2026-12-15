@@ -6,7 +6,6 @@ import {
 } from '../../markdown/native-chat-reply-reveals'
 import type { NativeChatTranscriptRowContext } from '../rows/NativeChatTranscriptRow'
 import { useId } from 'react'
-import { Sparkles } from 'lucide-react'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
@@ -22,8 +21,8 @@ import {
   NativeChatReasoningChevron
 } from './NativeChatReasoningDisclosure'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
-import { NativeChatActivityDots } from './NativeChatActivityDots'
-import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
+import { NativeChatThinkingGlyph } from './NativeChatThinkingGlyph'
+import { nativeChatThinkingLabel, useNativeChatThinkingStyle } from './native-chat-thinking-style'
 
 // Literal keys with literal fallbacks: a dynamic key registers no catalog reference.
 function statusLabel(
@@ -109,12 +108,14 @@ export function NativeChatTurnActivityLine({
   context?: Pick<NativeChatTranscriptRowContext, 'heldTextSession' | 'savesAsRepliesGrow'>
 }): React.JSX.Element {
   const t = useTranslate()
-  const isAntigravity = useIsAntigravityNativeChat()
   const resolved = describeNativeChatActiveTurnLabel(line)
+  const thinkingStyle = useNativeChatThinkingStyle(line.reasoning?.message)
   const label =
     resolved.source === 'activity'
       ? providerActivityLabel(resolved.text, t)
-      : statusLabel(resolved.key, t)
+      : resolved.key === 'stopping'
+        ? statusLabel(resolved.key, t)
+        : (nativeChatThinkingLabel(thinkingStyle, true, t) ?? statusLabel(resolved.key, t))
   const { reasoning } = line
   // The finished row reads this key too, so a block opened here lands open once it ends.
   const disclosureKey = reasoning
@@ -127,11 +128,15 @@ export function NativeChatTurnActivityLine({
   const heldReveals = useNativeChatHeldReveals(disclosureKey)
 
   return (
-    <Collapsible open={open} onOpenChange={disclosure.setOpen}>
+    <Collapsible
+      open={open}
+      onOpenChange={disclosure.setOpen}
+      data-native-chat-thinking={thinkingStyle}
+    >
       {/* Keep one live region so label changes announce; overlay its trigger and place reasoning outside it. */}
       <div
         className={cn(
-          'group/reasoning relative flex min-h-7 items-center gap-2 rounded-md px-1 text-sm leading-relaxed text-chat-foreground-faint transition-colors',
+          'group/reasoning relative flex min-h-7 items-center gap-2 rounded-md px-1 text-xs leading-relaxed text-chat-foreground-faint transition-colors',
           reasoning && 'hover:bg-accent/20'
         )}
         data-native-chat-turn-activity="true"
@@ -139,20 +144,17 @@ export function NativeChatTurnActivityLine({
         aria-live="polite"
         aria-atomic="true"
       >
-        {isAntigravity ? (
-          <span className="flex size-4 shrink-0 items-center justify-center text-[var(--ag-accent)]">
-            <Sparkles aria-hidden className="size-3.5 animate-pulse motion-reduce:animate-none" />
-          </span>
-        ) : (
-          <NativeChatActivityDots />
-        )}
+        <span className="flex size-4 shrink-0 items-center justify-center text-[var(--chat-tool-read)]">
+          <NativeChatThinkingGlyph
+            style={thinkingStyle}
+            live
+            sparkleClassName="native-chat-tool-run-sparkle size-3.5"
+          />
+        </span>
         <span
           id={labelId}
-          data-task-working-shimmer={isAntigravity ? '' : undefined}
-          className={cn(
-            'min-w-0 truncate',
-            isAntigravity ? 'font-medium text-[var(--ag-accent)]' : 'text-chat-foreground'
-          )}
+          data-native-chat-tool-run-shimmer=""
+          className="native-chat-tool-run-shimmer min-w-0 truncate text-xs font-medium"
         >
           {label}
         </span>

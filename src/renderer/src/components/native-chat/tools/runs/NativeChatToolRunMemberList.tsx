@@ -13,6 +13,7 @@ import type { NativeChatDiffReveal } from '../../../../../../shared/native-chat/
 import type { NativeChatToolRunAsides } from './NativeChatToolRun'
 import { buildNativeChatToolRunRows, type NativeChatToolRunRow } from './native-chat-tool-run-rows'
 import { NativeChatToolRunMembers } from './NativeChatToolRunMembers'
+import { activeNativeChatToolRunRowKey } from './native-chat-tool-run-active-row'
 
 const MIN_PASSED_ROWS_TO_COLLAPSE = 4
 
@@ -33,7 +34,8 @@ export function NativeChatToolRunMemberList({
   revealedDiff,
   onRevealDiff,
   disclosureId,
-  asides
+  asides,
+  live = false
 }: {
   /** Every tool block of the run; `headerBlocks` is those minus its asks. */
   blocks: NativeChatBlock[]
@@ -45,6 +47,7 @@ export function NativeChatToolRunMemberList({
   revealedDiff?: NativeChatDiffReveal
   onRevealDiff?: (element: HTMLElement) => void
   disclosureId?: string
+  live?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const [showPassedRows, setShowPassedRows] = useState(false)
@@ -62,6 +65,9 @@ export function NativeChatToolRunMemberList({
       }),
     [asides, blocks, headerBlocks, taskListInSummary, previousTodoWrite, previousUpdatePlan]
   )
+
+  // Match the running call against the unfiltered rows: folding passed rows reorders what is drawn.
+  const activeRowKey = useMemo(() => activeNativeChatToolRunRowKey(rows, live), [live, rows])
 
   const { visibleRows, collapsedPassedCount } = useMemo(() => {
     if (showPassedRows || revealedDiff) {
@@ -133,6 +139,8 @@ export function NativeChatToolRunMemberList({
         renderRow={renderRow}
         measurementKey={disclosureId}
         revealRowKey={revealedDiff ? `edit:${revealedDiff.editKey}` : undefined}
+        live={live}
+        activeRowKey={activeRowKey}
       />
       {collapsedPassedCount > 0 ? (
         <button

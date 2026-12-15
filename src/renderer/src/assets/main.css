@@ -399,6 +399,142 @@
   }
 }
 
+/* Native chat tool timeline: quiet process motion, step nodes, and optional shimmer. */
+[data-native-chat-thinking='claude'] {
+  --chat-timeline-accent: var(--chat-thinking-claude);
+}
+
+[data-native-chat-thinking='gpt'] {
+  --chat-timeline-accent: var(--chat-thinking-gpt);
+}
+
+[data-native-chat-thinking='deepseek'] {
+  --chat-timeline-accent: var(--chat-thinking-deepseek);
+}
+
+[data-native-chat-thinking='default'] {
+  --chat-timeline-accent: var(--chat-foreground-faint);
+}
+
+/* A reasoning disclosure can carry a different model from its enclosing tool run. */
+[data-native-chat-thinking='gemini'] {
+  --chat-timeline-accent: initial;
+  --chat-timeline-rail: initial;
+}
+
+[data-native-chat-thinking]:not([data-native-chat-thinking='gemini']) {
+  --chat-timeline-rail: color-mix(in srgb, var(--chat-timeline-accent) 28%, transparent);
+}
+
+.native-chat-commentary,
+.native-chat-tool-run-timeline {
+  border-left-color: var(--chat-timeline-rail, var(--chat-code-border));
+}
+
+.native-chat-thinking-pulse {
+  animation: native-chat-thinking-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes native-chat-thinking-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.native-chat-tool-run-sparkle {
+  transform-origin: center;
+  animation: native-chat-tool-run-sparkle 7s linear infinite;
+}
+
+@keyframes native-chat-tool-run-sparkle {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.native-chat-tool-run-shimmer {
+  background: linear-gradient(
+    105deg,
+    var(--chat-foreground-faint) 30%,
+    var(--chat-timeline-accent, var(--chat-foreground-strong)) 50%,
+    var(--chat-foreground-faint) 70%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: native-chat-tool-run-shimmer 3.4s ease-in-out infinite;
+}
+
+@keyframes native-chat-tool-run-shimmer {
+  0% {
+    background-position: 180% 0;
+  }
+  100% {
+    background-position: -80% 0;
+  }
+}
+
+.native-chat-commentary::before,
+.native-chat-tool-run-timeline-row::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--chat-timeline-rail, var(--chat-code-border));
+  background: var(--chat-canvas);
+}
+
+.native-chat-commentary::before {
+  left: calc(-1 * var(--spacing) * 0.875);
+  top: calc(var(--spacing) * 1.15);
+}
+
+.native-chat-tool-run-timeline-row::before {
+  left: calc(-1 * var(--spacing) * 4.125);
+  top: calc(var(--spacing) * 1.85);
+}
+
+.native-chat-tool-run-timeline-row[data-native-chat-tool-run-active-row]::before {
+  border-color: var(--chat-timeline-accent, var(--chat-tool-read));
+  background: color-mix(
+    in srgb,
+    var(--chat-timeline-accent, var(--chat-tool-read)) 32%,
+    var(--chat-canvas)
+  );
+  animation: native-chat-tool-run-node-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes native-chat-tool-run-node-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0
+      color-mix(in srgb, var(--chat-timeline-accent, var(--chat-tool-read)) 28%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+.native-chat-tool-run-active-line {
+  position: absolute;
+  left: -1.5px;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  pointer-events: none;
+  opacity: 0.7;
+  background: linear-gradient(
+    180deg,
+    var(--chat-timeline-rail, var(--chat-tool-read)) 0%,
+    color-mix(in srgb, var(--chat-timeline-accent, var(--chat-tool-edit)) 18%, transparent) 72%,
+    transparent 100%
+  );
+}
+
 [data-model-trigger-status] {
   border-inline-start: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
 }
@@ -466,6 +602,9 @@
   --color-chat-code-foreground: var(--chat-code-foreground);
   --color-chat-code-surface: var(--chat-code-surface);
   --color-chat-code-border: var(--chat-code-border);
+  --color-chat-thinking-claude: var(--chat-thinking-claude);
+  --color-chat-thinking-gpt: var(--chat-thinking-gpt);
+  --color-chat-thinking-deepseek: var(--chat-thinking-deepseek);
   --color-chat-inline-code-surface: var(--chat-inline-code-surface);
   --color-chat-inline-code-border: var(--chat-inline-code-border);
   --color-chat-composer-surface: var(--chat-composer-surface);
@@ -1004,6 +1143,38 @@
   --diff-removed-background: color-mix(in srgb, var(--diff-removed) 11%, transparent);
   --diff-removed-gutter: color-mix(in srgb, var(--diff-removed) 22%, transparent);
   --diff-removed-emphasis: color-mix(in srgb, var(--diff-removed) 15%, transparent);
+  /* Native chat tool timeline: quiet category hues and code language icon colours, with light/dark parity. */
+  --chat-tool-read: #3b82f6;
+  --chat-tool-edit: #8b5cf6;
+  --chat-tool-command: #0d9488;
+  --chat-tool-search: #d97706;
+  --chat-thought: #647bb8;
+  --chat-thinking-claude: #c15f3c;
+  --chat-thinking-gpt: #18181b;
+  --chat-thinking-deepseek: #4d6bfe;
+  --chat-thought-border: color-mix(in srgb, var(--chat-thought) 28%, transparent);
+  --file-lang-typescript: #3178c6;
+  --file-lang-javascript: #ca8a04;
+  --file-lang-python: #3b82f6;
+  --file-lang-go: #0ea5e9;
+  --file-lang-rust: #ea580c;
+  --file-lang-java: #b45309;
+  --file-lang-kotlin: #8b5cf6;
+  --file-lang-swift: #f97316;
+  --file-lang-ruby: #dc2626;
+  --file-lang-php: #6366f1;
+  --file-lang-csharp: #7c3aed;
+  --file-lang-c: #64748b;
+  --file-lang-cpp: #0891b2;
+  --file-lang-sql: #0891b2;
+  --file-lang-shell: #16a34a;
+  --file-lang-json: #d97706;
+  --file-lang-yaml: #be185d;
+  --file-lang-toml: #9333ea;
+  --file-lang-markdown: #3b82f6;
+  --file-lang-css: #8b5cf6;
+  --file-lang-html: #ea580c;
+  --file-lang-vue: #16a34a;
 }
 
 .dark,
@@ -1044,6 +1215,37 @@
   --diff-removed-background: color-mix(in srgb, var(--diff-removed) 18%, transparent);
   --diff-removed-gutter: color-mix(in srgb, var(--diff-removed) 32%, transparent);
   --diff-removed-emphasis: color-mix(in srgb, var(--diff-removed) 20%, transparent);
+  --chat-tool-read: #60a5fa;
+  --chat-tool-edit: #a78bfa;
+  --chat-tool-command: #2dd4bf;
+  --chat-tool-search: #fbbf24;
+  --chat-thought: #8ca4e8;
+  --chat-thinking-claude: #e08a6b;
+  --chat-thinking-gpt: #e4e4e7;
+  --chat-thinking-deepseek: #7b93ff;
+  --chat-thought-border: color-mix(in srgb, var(--chat-thought) 32%, transparent);
+  --file-lang-typescript: #60a5fa;
+  --file-lang-javascript: #facc15;
+  --file-lang-python: #60a5fa;
+  --file-lang-go: #38bdf8;
+  --file-lang-rust: #fb923c;
+  --file-lang-java: #fbbf24;
+  --file-lang-kotlin: #a78bfa;
+  --file-lang-swift: #fdba74;
+  --file-lang-ruby: #f87171;
+  --file-lang-php: #818cf8;
+  --file-lang-csharp: #a78bfa;
+  --file-lang-c: #94a3b8;
+  --file-lang-cpp: #22d3ee;
+  --file-lang-sql: #22d3ee;
+  --file-lang-shell: #4ade80;
+  --file-lang-json: #fbbf24;
+  --file-lang-yaml: #f472b6;
+  --file-lang-toml: #c084fc;
+  --file-lang-markdown: #60a5fa;
+  --file-lang-css: #a78bfa;
+  --file-lang-html: #fb923c;
+  --file-lang-vue: #4ade80;
 }
 
 .plugin-security-chrome {
@@ -2969,7 +3171,12 @@ html.native-shell .app-layout {
 /* Virtual-list rows outside the viewport (overscan included) pause only endless loops; finite animations still finish. */
 [data-row-offscreen] .animate-spin,
 [data-row-offscreen] .animate-pulse,
-[data-row-offscreen] .shimmer:not(.shimmer-once) {
+[data-row-offscreen] .shimmer:not(.shimmer-once),
+[data-row-offscreen] .native-chat-tool-run-sparkle,
+[data-row-offscreen] .native-chat-thinking-pulse,
+[data-row-offscreen] .native-chat-tool-run-shimmer,
+[data-row-offscreen]
+  .native-chat-tool-run-timeline-row[data-native-chat-tool-run-active-row]::before {
   animation-play-state: paused;
 }
 
@@ -2980,8 +3187,18 @@ html.native-shell .app-layout {
   .animate-spin,
   .animate-pulse,
   .worker-dock-dot-grid > *,
-  .native-chat-activity-dots > * {
+  .native-chat-activity-dots > *,
+  .native-chat-tool-run-sparkle,
+  .native-chat-thinking-pulse,
+  .native-chat-tool-run-timeline-row[data-native-chat-tool-run-active-row]::before {
     animation: none;
+  }
+
+  .native-chat-tool-run-shimmer {
+    animation: none;
+    background: none;
+    color: var(--chat-foreground-strong);
+    -webkit-text-fill-color: currentColor;
   }
 }
 

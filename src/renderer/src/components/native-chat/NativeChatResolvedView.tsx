@@ -86,12 +86,13 @@ export function NativeChatResolvedView({
   // Use the live session’s reconciled lifecycle for every working-state consumer.
   const liveWorking = session.status === 'working'
   // Preview the in-progress hook reply before its completed transcript turn arrives.
-  const hookPreview = useAgentStatus(paneKey)?.lastAssistantMessage
+  const agentStatus = useAgentStatus(paneKey)
+  const hookPreview = agentStatus?.lastAssistantMessage
   // Tool stdout/errors ride the same field for status-card previews; they are not the reply.
-  const hookPreviewIsToolOutput = useAgentStatus(paneKey)?.lastAssistantMessageIsToolOutput === true
+  const hookPreviewIsToolOutput = agentStatus?.lastAssistantMessageIsToolOutput === true
   // A coalesced interrupt/restart can stay working; the newer epoch must still clear Stop suppression.
-  const workingEpoch = useAgentStatus(paneKey)?.stateStartedAt ?? null
-  const turnEpoch = useAgentStatus(paneKey)?.turnStartedAt ?? null
+  const workingEpoch = agentStatus?.stateStartedAt ?? null
+  const turnEpoch = agentStatus?.turnStartedAt ?? null
   const sendWorkingEpoch =
     (session.hookWorking ?? liveWorking) || session.hookAwaitingInput ? turnEpoch : undefined
   const canSend = useNativeChatCanSend(targetPtyId)
@@ -282,7 +283,13 @@ export function NativeChatResolvedView({
 
   return (
     // Relative: a subagent sheet slides up over this pane.
-    <NativeChatSurface surface={surface} working={isWorking} agent={agent} className="relative">
+    <NativeChatSurface
+      surface={surface}
+      working={isWorking}
+      agent={agent}
+      model={agentStatus?.model}
+      className="relative"
+    >
       <NativeChatSubagentSheetLayer paneKey={paneKey} sessionKey={`${agent}:${sessionId ?? ''}`}>
         <NativeChatCrewFrame
           panel={

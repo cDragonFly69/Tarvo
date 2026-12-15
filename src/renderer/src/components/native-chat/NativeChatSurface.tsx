@@ -7,6 +7,10 @@ import { NativeChatFindQueryContext } from './viewport/find/native-chat-find-que
 import { NativeChatSessionHistoryScopeContext } from './native-chat-session-history-scope'
 import { NativeChatLinkClickContext } from './links/actions/native-chat-link-click-context'
 import { NativeChatAgentContext } from './native-chat-agent-context'
+import {
+  NativeChatThinkingStyleContext,
+  resolveNativeChatThinkingStyle
+} from './messages/reasoning/native-chat-thinking-style'
 import './antigravity/antigravity-chat-tokens.css'
 import type { NativeChatSurfaceState } from './use-native-chat-surface'
 
@@ -16,6 +20,7 @@ export function NativeChatSurface({
   surface,
   working,
   agent,
+  model,
   children,
   className,
   ...dataAttributes
@@ -23,6 +28,7 @@ export function NativeChatSurface({
   surface: NativeChatSurfaceState
   working: boolean
   agent?: string
+  model?: string
   children: ReactNode
   /** Extra root classes, e.g. the size container a structured chat's worker dock measures. */
   className?: string
@@ -48,7 +54,11 @@ export function NativeChatSurface({
         <NativeChatLinkClickContext value={surface.onLinkClick}>
           <NativeChatSessionHistoryScopeContext.Provider value={surface.sessionHistory}>
             <NativeChatFindQueryContext value={surface.find.isOpen ? surface.find.query : ''}>
-              {children}
+              <NativeChatThinkingStyleContext
+                value={resolveNativeChatThinkingStyle({ agent, model })}
+              >
+                {children}
+              </NativeChatThinkingStyleContext>
             </NativeChatFindQueryContext>
           </NativeChatSessionHistoryScopeContext.Provider>
         </NativeChatLinkClickContext>

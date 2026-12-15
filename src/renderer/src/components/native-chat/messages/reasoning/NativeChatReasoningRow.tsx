@@ -11,8 +11,8 @@ import {
   NativeChatReasoningBody,
   NativeChatReasoningChevron
 } from './NativeChatReasoningDisclosure'
-import { NativeChatToolRunIcon } from '../../tools/lines/NativeChatToolIcon'
-import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
+import { NativeChatThinkingGlyph } from './NativeChatThinkingGlyph'
+import { nativeChatThinkingLabel, useNativeChatThinkingStyle } from './native-chat-thinking-style'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
 import {
   NativeChatReplyRevealsContext,
@@ -40,14 +40,14 @@ export function NativeChatReasoningRow({
 }: {
   message: Pick<
     NativeChatMessage,
-    'id' | 'role' | 'state' | 'completedAt' | 'timestamp' | 'journalRevision'
+    'id' | 'role' | 'state' | 'completedAt' | 'timestamp' | 'journalRevision' | 'model' | 'provider'
   >
   markdown: string
   /** The row's own turn (or subagent) is still running; an open row there has not ended. */
   turnIsWorking?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const isAntigravity = useIsAntigravityNativeChat()
+  const thinkingStyle = useNativeChatThinkingStyle(message)
   // Keyed like the live line, so a block opened while it streamed lands open, and windowing keeps it.
   const disclosureKey = nativeChatReasoningDisclosureKey(message.id)
   const disclosure = useNativeChatDisclosure(disclosureKey, false)
@@ -57,13 +57,24 @@ export function NativeChatReasoningRow({
     return null
   }
   const label = t('components.native-chat.reasoning', 'Reasoning')
-  const headline = translatedHeadline(
-    nativeChatReasoningHeadline(message, { live: turnIsWorking }),
-    t
-  )
+  const fact = nativeChatReasoningHeadline(message, { live: turnIsWorking })
+  const streaming = turnIsWorking && message.state !== 'completed'
+  const branded =
+    streaming || fact.kind !== 'reasoning'
+      ? nativeChatThinkingLabel(
+          thinkingStyle,
+          streaming,
+          t,
+          fact.kind === 'thoughtFor' ? fact.duration : undefined
+        )
+      : undefined
+  const headline = branded ?? translatedHeadline(fact, t)
 
   return (
-    <div className="min-w-0 text-sm text-chat-foreground-faint">
+    <div
+      className="min-w-0 text-xs text-chat-foreground-faint"
+      data-native-chat-thinking={thinkingStyle}
+    >
       <Collapsible open={disclosure.open} onOpenChange={disclosure.setOpen}>
         <CollapsibleTrigger asChild>
           <button
@@ -71,16 +82,14 @@ export function NativeChatReasoningRow({
             className="group/reasoning flex min-h-6 w-full min-w-0 items-center gap-1.5 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             {headline === label ? null : <span className="sr-only">{label}: </span>}
-            {isAntigravity ? (
-              <span className="flex size-4 shrink-0 items-center justify-center text-[var(--ag-thought)]">
-                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden className="size-3.5">
-                  <path d="M8 1.5c.45 3.15 1.85 4.55 5 5-3.15.45-4.55 1.85-5 5-.45-3.15-1.85-4.55-5-5 3.15-.45 4.55-1.85 5-5Z" />
-                </svg>
-              </span>
-            ) : (
-              <NativeChatToolRunIcon iconName="brain" className="text-chat-foreground-faint" />
-            )}
-            <span className="min-w-0 truncate text-sm leading-relaxed text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground">
+            <span className="flex size-4 shrink-0 items-center justify-center text-[var(--chat-thought)]">
+              <NativeChatThinkingGlyph
+                style={thinkingStyle}
+                live={streaming}
+                sparkleClassName="size-3.5"
+              />
+            </span>
+            <span className="min-w-0 truncate text-xs leading-relaxed text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground">
               {headline}
             </span>
             <NativeChatReasoningChevron />
@@ -91,7 +100,7 @@ export function NativeChatReasoningRow({
             <NativeChatReasoningBody
               rowKey={disclosureKey}
               markdown={markdown}
-              streaming={turnIsWorking && message.state !== 'completed'}
+              streaming={streaming}
               savedRevision={message.journalRevision}
             />
           </NativeChatReplyRevealsContext.Provider>
