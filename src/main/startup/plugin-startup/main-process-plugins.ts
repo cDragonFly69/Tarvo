@@ -14,7 +14,6 @@ import { PluginMarketplaceInstaller } from '../../plugins/catalog/plugin-marketp
 import { PluginAutoUpdater } from '../../plugins/catalog/plugin-auto-updater'
 import { PluginReleaseFirstSeenStore } from '../../plugins/catalog/plugin-release-first-seen-store'
 import { PluginUpdateReviewNotices } from '../../plugins/catalog/plugin-update-review-notices'
-import { isPluginAutoUpdateOn } from '../../../shared/plugins/catalog/plugin-update-policy'
 import { PluginBundledBootstrapCoordinator } from '../../plugins/bootstrap/plugin-bundled-bootstrap-coordinator'
 import { getPluginsDataDir } from '../../plugins/discovery/plugin-discovery'
 import { bundledPluginRootForApp } from '../../plugins/bootstrap/plugin-bundled-bootstrap'
@@ -50,13 +49,17 @@ import { getActiveTeamCapabilities } from '../../tavro-profiles/cloud-auth/activ
 import { TAVRO_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/tavro-profiles/tavro-cloud-team-policy'
 import { watchTeamPluginPolicy } from './team-plugin-policy-reconciliation'
 import {
+  PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS,
+  PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS,
+  createPluginDeferredStartupState,
+  createPluginMarketplaceStartup
+} from './plugin-marketplace-startup'
+import { createPluginAutoUpdateSync, schedulePluginAutoUpdate } from './plugin-auto-update-sync'
+import { isPluginAutoUpdateOn } from '../../../shared/plugins/catalog/plugin-update-policy'
+import {
   findTeamPluginBlock,
   getRequiredTeamPlugins
 } from '../../plugins/installation/plugin-team-install-policy'
-
-const PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS = 60_000
-// Why: the official catalog fetch must not compete with first paint; opening the marketplace seeds sooner.
-const PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS = 15_000
 
 export async function initializeMainProcessPlugins(core: DesktopCore, store: Store): Promise<void> {
   const { keybindings, runtime } = core
@@ -91,19 +94,13 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     hostVersion: pluginHostVersion(app.getVersion()),
     getTeamCapabilities: getActiveTeamCapabilities
   })
-  const requestOfficialMarketplaceSeed = (): void => {
-    if (store.getSettings().pluginSystemEnabled !== true) {
-      return
-    }
-    void core.pluginMarketplaceService
-      ?.seedOfficialSource()
-      .catch((error) =>
-        console.warn('[plugins] failed to configure the official marketplace:', error)
-      )
-    void core.pluginMarketplaceService
-      ?.seedCommunitySource()
-      .catch((error) => console.warn('[plugins] failed to add the community marketplace:', error))
-  }
+  const marketplaceStartup = createPluginMarketplaceStartup({
+    getService: () => core.pluginMarketplaceService,
+    isEnabled: () => store.getSettings().pluginSystemEnabled === true,
+    isOnline: () => net.isOnline()
+  })
+  const pluginDeferredStartup = createPluginDeferredStartupState(marketplaceStartup)
+  core.pluginDeferredStartupCleanup = pluginDeferredStartup.cleanup
   core.pluginMarketplaceInstaller = new PluginMarketplaceInstaller({
     marketplace: core.pluginMarketplaceService,
     userDataPath: app.getPath('userData'),
@@ -185,20 +182,12 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     isKillListed: (pluginKey) => Boolean(getPluginBlock(pluginKey))
   })
   // Why packaged only (like the safety list): dev and e2e runs must not update fixtures unasked.
-  const autoUpdateScheduled = app.isPackaged || process.env.TAVRO_PLUGIN_AUTO_UPDATE === '1'
-  const syncPluginAutoUpdate = (runNow: boolean): void => {
-    if (!autoUpdateScheduled) {
-      return
-    }
-    const enabled =
-      store.getSettings().pluginSystemEnabled === true && isPluginAutoUpdateOn(store.getSettings())
-    pluginAutoUpdater.syncPeriodicRun(enabled)
-    if (enabled && runNow) {
-      void pluginAutoUpdater
-        .run()
-        .catch((error) => console.warn('[plugins] auto-update failed:', error))
-    }
-  }
+  const syncPluginAutoUpdate = createPluginAutoUpdateSync({
+    scheduled: app.isPackaged || process.env.TAVRO_PLUGIN_AUTO_UPDATE === '1',
+    pluginSystemEnabled: () => store.getSettings().pluginSystemEnabled === true,
+    getSettings: () => store.getSettings(),
+    pluginAutoUpdater
+  })
   installPluginImageProtocolHandler({
     cache: pluginImageCache,
     findValidPlugin: (pluginKey) => core.pluginService?.findValidPlugin(pluginKey) ?? null,
@@ -238,7 +227,7 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
   store.onSettingsChanged((updates) => {
     if (updates.pluginSystemEnabled === true) {
       requestBundledPluginBootstrap()
-      requestOfficialMarketplaceSeed()
+      marketplaceStartup.requestOnDemand()
     }
     if (app.isPackaged && updates.pluginSystemEnabled === true) {
       void core.pluginKillListService
@@ -275,8 +264,17 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
         durationMs: Number((performance.now() - pluginSystemStartupStartedAt).toFixed(2)),
         installedPlugins: core.pluginService?.getDiscovered().length ?? 0
       })
-      // Why delayed: catalog fetches and git checkouts must not compete with startup.
-      setTimeout(() => syncPluginAutoUpdate(true), PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS).unref?.()
+      if (pluginDeferredStartup.isDisposed()) {
+        return
+      }
+      // Why deferred: catalog fetches and git checkouts must not compete with first-screen hydration.
+      pluginDeferredStartup.push(
+        schedulePluginAutoUpdate({
+          isDisposed: () => pluginDeferredStartup.isDisposed(),
+          run: () => syncPluginAutoUpdate(true),
+          fallbackMs: PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS
+        })
+      )
     })
     .catch((error) => console.warn('[plugins] failed to initialize plugin service:', error))
   if (app.isPackaged && store.getSettings().pluginSystemEnabled === true) {
@@ -289,11 +287,7 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
   }
   bindDesktopPluginNotices(pluginService, store)
   requestBundledPluginBootstrap()
-  setTimeout(() => {
-    if (net.isOnline()) {
-      requestOfficialMarketplaceSeed()
-    }
-  }, PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS).unref?.()
+  marketplaceStartup.defer(PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS)
   // Filter hook/worktree events server-side by each plugin subscription.
   const forwardAgentStatus = createPluginAgentStatusForwarder(pluginDelegate, pluginService)
   agentHookServer.subscribeEnrichedStatus((enriched) => {

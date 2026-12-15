@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { runProcessSync } from '@tavro/process-host'
 import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../rust-runtime/rust-runtime-path'
+import { readPrimedDesktopStartupHandshake } from '../rust-runtime/rust-desktop-startup-handshake-client'
 
 const NOTIFICATION_POLICY_BRIDGE_TIMEOUT_MS = 5_000
 const NOTIFICATION_POLICY_BRIDGE_MAX_OUTPUT_BYTES = 1024 * 1024
@@ -112,6 +113,16 @@ function invokeNotificationPolicySync(
   payload: Record<string, unknown>,
   executable?: string
 ): NotificationPolicyResponse {
+  const primed = readPrimedDesktopStartupHandshake('notification-policy', payload)
+  if (primed) {
+    if (primed.ok === false) {
+      throw new NotificationPolicyRustUnavailableError(
+        typeof primed.error === 'string' ? primed.error : 'primed response failed'
+      )
+    }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: primed response came from the same Rust desktop-notification-policy handler.
+    return primed as unknown as NotificationPolicyResponse
+  }
   const binaryPath = resolveNotificationPolicyRustExecutable(executable)
   if (!existsSync(binaryPath)) {
     throw new NotificationPolicyRustUnavailableError(`binary not found at ${binaryPath}`)

@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { runProcessSync } from '@tavro/process-host'
 import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../rust-runtime/rust-runtime-path'
+import { readPrimedDesktopStartupHandshake } from '../rust-runtime/rust-desktop-startup-handshake-client'
 
 const MENU_TRAY_BRIDGE_TIMEOUT_MS = 5_000
 const MENU_TRAY_BRIDGE_MAX_OUTPUT_BYTES = 1024 * 1024
@@ -129,6 +130,16 @@ function invokeMenuTraySync(
   payload: Record<string, unknown>,
   executable?: string
 ): MenuTrayResponse {
+  const primed = readPrimedDesktopStartupHandshake('menu-tray', payload)
+  if (primed) {
+    if (primed.ok === false) {
+      throw new MenuTrayRustUnavailableError(
+        typeof primed.error === 'string' ? primed.error : 'primed response failed'
+      )
+    }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: primed response came from the same Rust desktop-menu-tray handler.
+    return primed as unknown as MenuTrayResponse
+  }
   const binaryPath = resolveMenuTrayRustExecutable(executable)
   if (!existsSync(binaryPath)) {
     throw new MenuTrayRustUnavailableError(`binary not found at ${binaryPath}`)

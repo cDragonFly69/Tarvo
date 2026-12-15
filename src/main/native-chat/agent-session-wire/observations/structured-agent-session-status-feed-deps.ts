@@ -17,6 +17,7 @@ import type { StructuredAgentSessionLogger } from '../host/structured-agent-sess
 import type { StructuredAgentSessionChildWorkProducer } from './structured-agent-session-subagent-rows'
 import type { StructuredAgentSessionStatusObserverOptions } from './structured-agent-session-status-observation'
 import type { StructuredAgentSessionStatusSink } from './structured-agent-session-status-ownership'
+import type { AgentSessionDomainListRow } from '../../../runtime/agent-session/records/agent-session-domain-list-projection'
 import { structuredSummaryConversationNaming } from './structured-agent-session-status-summary'
 
 export type StatusFeedSession = {
@@ -39,6 +40,8 @@ export type StructuredAgentSessionStatusFeedDeps = {
   starting?: (sessionId: string) => boolean
   getConversation: (sessionId: string) => AgentSessionConversationView | null
   listConversations?: () => AgentSessionConversationView[]
+  /** Compact Rust-projected session rows; null falls back only when the profile has no domain DB. */
+  listConversationProjection?: () => readonly AgentSessionDomainListRow[] | null
   /** Reading a closed chat reopens it; true keeps its existing row updating but adds no new one. */
   rowRetired?: (sessionId: string) => boolean
   /** Absent means no replaced runtime. */
@@ -88,10 +91,65 @@ export type StatusPublication = {
 }
 
 /** Naming activity does not depend on any readable journal or retained summary. */
+function projectedConversationNames(
+  rows: readonly AgentSessionDomainListRow[],
+  deps: StructuredAgentSessionStatusFeedDeps
+) {
+  return rows.flatMap((row) => {
+    if (!row.readable) {
+      return []
+    }
+    const failure = deps.namingFailure?.(row.sessionId)
+    const name = row.conversationName ?? null
+    const provenance = {
+      forkedFrom: row.forkedFromSessionId
+        ? {
+            sessionId: row.forkedFromSessionId,
+            ...(row.forkedFromPlainName ? { plainName: true as const } : {})
+          }
+        : null,
+      ...(row.conversationNameSource === 'user' ? { conversationNameSource: 'user' as const } : {})
+    }
+    const naming = !name
+      ? provenance
+      : failure?.forName === name
+        ? {
+            conversationName: name,
+            ...provenance,
+            namingError: {
+              message: failure.message,
+              failedAt: failure.failedAt,
+              ...(failure.messageCode ? { messageCode: failure.messageCode } : {})
+            }
+          }
+        : { conversationName: name, ...provenance }
+    return [
+      {
+        sessionId: row.sessionId,
+        conversationName: name,
+        agent: row.provider ?? '',
+        ...naming
+      }
+    ]
+  })
+}
+
 export function structuredAgentSessionNamingSnapshot(
   deps: StructuredAgentSessionStatusFeedDeps,
   sessionId?: string
 ): AgentSessionStatusEvent {
+  if (sessionId === undefined && deps.listConversationProjection) {
+    const projected = deps.listConversationProjection()
+    if (projected !== null) {
+      const conversationNames = projectedConversationNames(projected, deps)
+      return {
+        type: 'snapshot',
+        sessions: [],
+        namingActiveSessionIds: deps.namingActiveSessionIds?.() ?? [],
+        ...(conversationNames.length ? { conversationNames } : {})
+      }
+    }
+  }
   const record = sessionId === undefined ? null : deps.getConversation(sessionId)
   const records =
     sessionId === undefined ? (deps.listConversations?.() ?? []) : record ? [record] : []

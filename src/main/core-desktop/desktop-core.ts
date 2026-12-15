@@ -64,6 +64,8 @@ export class DesktopCore {
   pluginMarketplaceInstaller: PluginMarketplaceInstaller | null = null
   pluginAutoUpdater: PluginAutoUpdater | null = null
   pluginUpdateReviewNotices: PluginUpdateReviewNotices | null = null
+  /** Cancels deferred plugin startup work before plugin services are disposed on quit. */
+  pluginDeferredStartupCleanup: (() => void) | null = null
   keybindings: KeybindingService | null = null
   emulatorBridge: EmulatorBridge | null = null
   skillTransactionRecovery: Promise<unknown> = Promise.resolve()

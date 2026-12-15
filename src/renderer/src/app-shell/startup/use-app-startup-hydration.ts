@@ -302,6 +302,7 @@ export function useAppStartupHydration(onOnboardingLoaded: (state: OnboardingSta
               await import('../../components/activity/development/dev-activity-fixture')
             seedDevActivityFixture()
           }
+          void window.api?.app?.rendererStartupHydrated?.().catch(() => {})
           logRendererStartupDiagnostic('startup-hydration-done', {
             durationMs: Math.round(performance.now() - startupStartedAt)
           })
