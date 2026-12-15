@@ -119,8 +119,9 @@
 
 当托管订阅和 CC Switch 都有当前项时，输入框与侧栏需要显示当前会话实际使用的来源。
 
-- **状态**：已修复，提交主题为 `fix(codex): keep API provider labels separate from managed accounts`，见[排查报告](reports/2026-12-15-fix-api-provider-shows-account-email.md)。
-- **现象**：Codex 使用 `xsj-1000`，模型副标题却显示托管邮箱，侧栏还可能沿用该订阅的额度。
+- **状态**：已修复（`e0e42548d`）
+- **分类**：会话显示 / 有效路由解析 / 账号与 API 提供商隔离
+- **现象**：Codex 使用 `xsj-1000`，模型副标题却显示托管邮箱，侧栏还可能沿用该订阅的额度。见[排查报告](reports/2026-12-15-fix-api-provider-shows-account-email.md)。
 - **根因**：没有显式路由时，Rust 优先选全局当前订阅，忽略原生 `api-key`。切换来源时渲染层可沿用旧路由的标签。侧栏对没有订阅 ID 的 API 路由仍选中全局账号。
 - **修复方案**：显式绑定优先。原生会话根据运行目录的鉴权种类和账号 ID 匹配当前来源。输入框、来源列表和侧栏共用展示解析，标签须匹配提供商 ID，API 卡片不套用订阅读数。
 - **回归测试**：`session-effective-route-rust.test.ts`、`provider-auth-mode.test.ts`、`use-model-provider-sync.test.ts` 和 `session-quota-accounts.test.ts` 覆盖双当前项、目录延迟、双向切换和额度隔离。BUG-023 的空密钥与过期鉴权标记用例继续通过。

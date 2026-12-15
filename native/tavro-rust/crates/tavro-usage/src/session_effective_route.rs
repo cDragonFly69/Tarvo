@@ -132,6 +132,10 @@ fn is_account_provider(provider: &EffectiveProviderSummary) -> bool {
         || provider.authentication.as_deref() == Some("official")
         || provider.id.starts_with(SUBSCRIPTION_ACCOUNT_PREFIX)
         || provider.id.starts_with(ANTIGRAVITY_ACCOUNT_PREFIX)
+        || provider
+            .id
+            .strip_prefix(LEGACY_SUBSCRIPTION_ACCOUNT_PREFIX)
+            .is_some_and(|rest| !rest.trim().is_empty())
 }
 
 fn is_api_provider(provider: &EffectiveProviderSummary) -> bool {
@@ -325,6 +329,73 @@ mod tests {
         assert_eq!(res.provider_id.as_deref(), Some("sub-acct-42"));
         assert_eq!(res.provider_label.as_deref(), Some("dev@example.com"));
         assert_eq!(res.account_id.as_deref(), Some("acct-42"));
+    }
+
+    #[test]
+    fn matches_unmarked_legacy_sub_provider_by_bound_account_id() {
+        let res = resolve_session_effective_route(&SessionEffectiveRouteInput {
+            agent: "codex".to_string(),
+            route: None,
+            session_options: None,
+            snapshot_model_id: None,
+            fallback_model_id: None,
+            providers: vec![
+                EffectiveProviderSummary {
+                    id: "ccs-api-current".to_string(),
+                    name: "Relay".to_string(),
+                    current: true,
+                    authentication: Some("api".to_string()),
+                    subscription: None,
+                    default_model: None,
+                },
+                EffectiveProviderSummary {
+                    id: "sub-legacy-7".to_string(),
+                    name: "legacy@example.com".to_string(),
+                    current: false,
+                    authentication: None,
+                    subscription: None,
+                    default_model: None,
+                },
+            ],
+            native_account: Some(EffectiveNativeAccount {
+                kind: "account".to_string(),
+                email: Some("legacy@example.com".to_string()),
+                display_name: None,
+                account_id: Some("legacy-7".to_string()),
+            }),
+            antigravity_active_account: None,
+        });
+
+        assert_eq!(res.provider_id.as_deref(), Some("sub-legacy-7"));
+        assert_eq!(res.provider_label.as_deref(), Some("legacy@example.com"));
+        assert_eq!(res.account_id.as_deref(), Some("legacy-7"));
+        assert_eq!(res.source, "provider_default");
+    }
+
+    #[test]
+    fn selects_single_unmarked_legacy_sub_provider_without_native_account() {
+        let res = resolve_session_effective_route(&SessionEffectiveRouteInput {
+            agent: "codex".to_string(),
+            route: None,
+            session_options: None,
+            snapshot_model_id: None,
+            fallback_model_id: None,
+            providers: vec![EffectiveProviderSummary {
+                id: "sub-legacy-9".to_string(),
+                name: "solo@example.com".to_string(),
+                current: false,
+                authentication: None,
+                subscription: None,
+                default_model: None,
+            }],
+            native_account: None,
+            antigravity_active_account: None,
+        });
+
+        assert_eq!(res.provider_id.as_deref(), Some("sub-legacy-9"));
+        assert_eq!(res.provider_label.as_deref(), Some("solo@example.com"));
+        assert_eq!(res.account_id.as_deref(), Some("legacy-9"));
+        assert_eq!(res.source, "provider_default");
     }
 
     #[test]
