@@ -21,7 +21,8 @@ import {
   NativeChatReasoningChevron
 } from './NativeChatReasoningDisclosure'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
-import { NativeChatSparkleGlyph } from './NativeChatSparkleGlyph'
+import { NativeChatThinkingGlyph } from './NativeChatThinkingGlyph'
+import { nativeChatThinkingLabel, useNativeChatThinkingStyle } from './native-chat-thinking-style'
 
 // Literal keys with literal fallbacks: a dynamic key registers no catalog reference.
 function statusLabel(
@@ -108,10 +109,13 @@ export function NativeChatTurnActivityLine({
 }): React.JSX.Element {
   const t = useTranslate()
   const resolved = describeNativeChatActiveTurnLabel(line)
+  const thinkingStyle = useNativeChatThinkingStyle(line.reasoning?.message)
   const label =
     resolved.source === 'activity'
       ? providerActivityLabel(resolved.text, t)
-      : statusLabel(resolved.key, t)
+      : resolved.key === 'stopping'
+        ? statusLabel(resolved.key, t)
+        : (nativeChatThinkingLabel(thinkingStyle, true, t) ?? statusLabel(resolved.key, t))
   const { reasoning } = line
   // The finished row reads this key too, so a block opened here lands open once it ends.
   const disclosureKey = reasoning
@@ -124,7 +128,11 @@ export function NativeChatTurnActivityLine({
   const heldReveals = useNativeChatHeldReveals(disclosureKey)
 
   return (
-    <Collapsible open={open} onOpenChange={disclosure.setOpen}>
+    <Collapsible
+      open={open}
+      onOpenChange={disclosure.setOpen}
+      data-native-chat-thinking={thinkingStyle}
+    >
       {/* Keep one live region so label changes announce; overlay its trigger and place reasoning outside it. */}
       <div
         className={cn(
@@ -137,7 +145,11 @@ export function NativeChatTurnActivityLine({
         aria-atomic="true"
       >
         <span className="flex size-4 shrink-0 items-center justify-center text-[var(--chat-tool-read)]">
-          <NativeChatSparkleGlyph className="native-chat-tool-run-sparkle size-3.5" />
+          <NativeChatThinkingGlyph
+            style={thinkingStyle}
+            live
+            sparkleClassName="native-chat-tool-run-sparkle size-3.5"
+          />
         </span>
         <span
           id={labelId}

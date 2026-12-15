@@ -1,5 +1,17 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+<a id="thinking-styles-20261215"></a>
+
+## 2026-12-15 原生聊天按提供商区分思考时间轴
+
+追溯 R97 与 ADR-076。沿用现有模型品牌识别和工具链折叠。Claude、GPT、DeepSeek 各用一套小图标和状态文字，Gemini 与 Antigravity 保持原样，未知提供商使用中性灰。详见[报告与截图](../reports/2026-12-15-thinking-timeline-and-file-icons.md)。
+
+Node 24.24.0、pnpm 12.18.0 下，Vitest 14 个文件共 89 项通过，含 25 项解析和渲染回归。首次收集依赖达到 60 秒上限，单文件通过后整组耗时 41.33 秒。Web 类型检查、16 个前端文件格式和 13 个 TS/TSX 文件 lint 通过。
+
+Playwright 在 1280 × 900 视口核对浅深主题下 40 组状态。对照原 `NativeChatAntigravityPhase1:phase1` 两张 768 × 678 基线，ImageMagick `compare -metric AE` 检查 `768x52+0+93` 与 `768x40+0+505`，四次结果均为 0。验证后关闭浏览器和夹具服务，未打包或推送。
+
+`pnpm check:changed --base=HEAD --maxWorkers=2` 的关联单测和类型检查通过。全仓检查还报告焦点读取、布局写入、路径引用、定时器、渲染期翻译、主进程阻塞调用、工作区记录读取、React 编译、导入边界及本地化覆盖、目录、提取问题。新增五个翻译键经仓库提取器核对，中英文齐全，英文默认值与目录一致，启动目录无需增加条目。
+
 <a id="github-cli-rust-sign-in-20261211"></a>
 
 ## 2026-12-11 GitHub CLI 登录入口（Rust）

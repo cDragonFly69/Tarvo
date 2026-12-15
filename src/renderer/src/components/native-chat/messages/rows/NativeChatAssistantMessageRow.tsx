@@ -24,6 +24,10 @@ import type { useNativeChatWorkRun } from '../../tools/runs/use-native-chat-work
 import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatGalleryMessageContext } from '../../media/images/gallery/native-chat-image-gallery-context'
 import { NativeChatReplyTranslation } from '../../translation/NativeChatReplyTranslation'
+import {
+  NativeChatThinkingStyleContext,
+  useNativeChatThinkingStyle
+} from '../reasoning/native-chat-thinking-style'
 
 function messageIsStreaming(
   message: NativeChatMessage,
@@ -65,6 +69,7 @@ export function NativeChatAssistantMessageRow({
   } = props
   const { prose, hasImages } = content
   const toolRun = toolRunProps(props, content, run)
+  const thinkingStyle = useNativeChatThinkingStyle(message)
   const isSystem = message.role === 'system'
   // The same words slot construction chooses the turn's action holder by; Copy needs them.
   const words = nativeChatAgentRowWords(message, t)
@@ -103,6 +108,7 @@ export function NativeChatAssistantMessageRow({
       />
       {shownWords ? (
         <div
+          data-native-chat-thinking={isIntermediateProcess ? thinkingStyle : undefined}
           className={cn(
             !isSystem &&
               (isIntermediateProcess
@@ -133,7 +139,9 @@ export function NativeChatAssistantMessageRow({
       {/* Tool runs rebuild and reorder their images as reads finish. */}
       {toolRun ? (
         <NativeChatGalleryMessageContext value={null}>
-          <NativeChatToolRun {...toolRun} />
+          <NativeChatThinkingStyleContext value={thinkingStyle}>
+            <NativeChatToolRun {...toolRun} />
+          </NativeChatThinkingStyleContext>
         </NativeChatGalleryMessageContext>
       ) : null}
     </>

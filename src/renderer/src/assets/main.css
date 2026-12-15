@@ -400,6 +400,47 @@
 }
 
 /* Native chat tool timeline: quiet process motion, step nodes, and optional shimmer. */
+[data-native-chat-thinking='claude'] {
+  --chat-timeline-accent: var(--chat-thinking-claude);
+}
+
+[data-native-chat-thinking='gpt'] {
+  --chat-timeline-accent: var(--chat-thinking-gpt);
+}
+
+[data-native-chat-thinking='deepseek'] {
+  --chat-timeline-accent: var(--chat-thinking-deepseek);
+}
+
+[data-native-chat-thinking='default'] {
+  --chat-timeline-accent: var(--chat-foreground-faint);
+}
+
+/* A reasoning disclosure can carry a different model from its enclosing tool run. */
+[data-native-chat-thinking='gemini'] {
+  --chat-timeline-accent: initial;
+  --chat-timeline-rail: initial;
+}
+
+[data-native-chat-thinking]:not([data-native-chat-thinking='gemini']) {
+  --chat-timeline-rail: color-mix(in srgb, var(--chat-timeline-accent) 28%, transparent);
+}
+
+.native-chat-commentary,
+.native-chat-tool-run-timeline {
+  border-left-color: var(--chat-timeline-rail, var(--chat-code-border));
+}
+
+.native-chat-thinking-pulse {
+  animation: native-chat-thinking-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes native-chat-thinking-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
 .native-chat-tool-run-sparkle {
   transform-origin: center;
   animation: native-chat-tool-run-sparkle 7s linear infinite;
@@ -415,7 +456,7 @@
   background: linear-gradient(
     105deg,
     var(--chat-foreground-faint) 30%,
-    var(--chat-foreground-strong) 50%,
+    var(--chat-timeline-accent, var(--chat-foreground-strong)) 50%,
     var(--chat-foreground-faint) 70%
   );
   background-size: 240% 100%;
@@ -443,7 +484,7 @@
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 9999px;
-  border: 1.5px solid var(--chat-code-border);
+  border: 1.5px solid var(--chat-timeline-rail, var(--chat-code-border));
   background: var(--chat-canvas);
 }
 
@@ -458,15 +499,20 @@
 }
 
 .native-chat-tool-run-timeline-row[data-native-chat-tool-run-active-row]::before {
-  border-color: var(--chat-tool-read);
-  background: color-mix(in srgb, var(--chat-tool-read) 32%, var(--chat-canvas));
+  border-color: var(--chat-timeline-accent, var(--chat-tool-read));
+  background: color-mix(
+    in srgb,
+    var(--chat-timeline-accent, var(--chat-tool-read)) 32%,
+    var(--chat-canvas)
+  );
   animation: native-chat-tool-run-node-pulse 1.8s ease-in-out infinite;
 }
 
 @keyframes native-chat-tool-run-node-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--chat-tool-read) 28%, transparent);
+    box-shadow: 0 0 0 0
+      color-mix(in srgb, var(--chat-timeline-accent, var(--chat-tool-read)) 28%, transparent);
   }
   50% {
     box-shadow: 0 0 0 3px transparent;
@@ -483,8 +529,8 @@
   opacity: 0.7;
   background: linear-gradient(
     180deg,
-    var(--chat-tool-read) 0%,
-    color-mix(in srgb, var(--chat-tool-edit) 18%, transparent) 72%,
+    var(--chat-timeline-rail, var(--chat-tool-read)) 0%,
+    color-mix(in srgb, var(--chat-timeline-accent, var(--chat-tool-edit)) 18%, transparent) 72%,
     transparent 100%
   );
 }
@@ -556,6 +602,9 @@
   --color-chat-code-foreground: var(--chat-code-foreground);
   --color-chat-code-surface: var(--chat-code-surface);
   --color-chat-code-border: var(--chat-code-border);
+  --color-chat-thinking-claude: var(--chat-thinking-claude);
+  --color-chat-thinking-gpt: var(--chat-thinking-gpt);
+  --color-chat-thinking-deepseek: var(--chat-thinking-deepseek);
   --color-chat-inline-code-surface: var(--chat-inline-code-surface);
   --color-chat-inline-code-border: var(--chat-inline-code-border);
   --color-chat-composer-surface: var(--chat-composer-surface);
@@ -1100,6 +1149,9 @@
   --chat-tool-command: #0d9488;
   --chat-tool-search: #d97706;
   --chat-thought: #647bb8;
+  --chat-thinking-claude: #c15f3c;
+  --chat-thinking-gpt: #18181b;
+  --chat-thinking-deepseek: #4d6bfe;
   --chat-thought-border: color-mix(in srgb, var(--chat-thought) 28%, transparent);
   --file-lang-typescript: #3178c6;
   --file-lang-javascript: #ca8a04;
@@ -1168,6 +1220,9 @@
   --chat-tool-command: #2dd4bf;
   --chat-tool-search: #fbbf24;
   --chat-thought: #8ca4e8;
+  --chat-thinking-claude: #e08a6b;
+  --chat-thinking-gpt: #e4e4e7;
+  --chat-thinking-deepseek: #7b93ff;
   --chat-thought-border: color-mix(in srgb, var(--chat-thought) 32%, transparent);
   --file-lang-typescript: #60a5fa;
   --file-lang-javascript: #facc15;
@@ -3107,6 +3162,7 @@ html.native-shell .app-layout {
 [data-row-offscreen] .animate-pulse,
 [data-row-offscreen] .shimmer:not(.shimmer-once),
 [data-row-offscreen] .native-chat-tool-run-sparkle,
+[data-row-offscreen] .native-chat-thinking-pulse,
 [data-row-offscreen] .native-chat-tool-run-shimmer,
 [data-row-offscreen]
   .native-chat-tool-run-timeline-row[data-native-chat-tool-run-active-row]::before {
@@ -3122,6 +3178,7 @@ html.native-shell .app-layout {
   .worker-dock-dot-grid > *,
   .native-chat-activity-dots > *,
   .native-chat-tool-run-sparkle,
+  .native-chat-thinking-pulse,
   .native-chat-tool-run-timeline-row[data-native-chat-tool-run-active-row]::before {
     animation: none;
   }

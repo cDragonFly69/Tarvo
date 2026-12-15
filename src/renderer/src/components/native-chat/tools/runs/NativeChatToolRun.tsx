@@ -31,7 +31,11 @@ import { NativeChatBrowserRunPageButton } from './NativeChatBrowserPageButton'
 import { NativeChatImageAttachments } from '../../media/images/NativeChatImageAttachments'
 import { nativeChatToolRunViewedImages } from '../../../../../../shared/native-chat/tools/native-chat-tool-viewed-images'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
-import { NativeChatSparkleGlyph } from '../../messages/reasoning/NativeChatSparkleGlyph'
+import { NativeChatThinkingGlyph } from '../../messages/reasoning/NativeChatThinkingGlyph'
+import {
+  nativeChatThinkingLabel,
+  useNativeChatThinkingStyle
+} from '../../messages/reasoning/native-chat-thinking-style'
 import { useNativeChatToolRunDisclosure } from './use-native-chat-tool-run-disclosure'
 
 /** Insert keyed asides before their block or after the final block. */
@@ -97,6 +101,7 @@ export function NativeChatToolRun({
   runtimeContext?: RuntimeFileOperationArgs | null
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const thinkingStyle = useNativeChatThinkingStyle()
   // This row owns the language subscription for its tool, diff, and task labels.
   useTranslation()
   const spacing = followsProse ? 'mt-2' : undefined
@@ -164,9 +169,10 @@ export function NativeChatToolRun({
         })
   const title =
     summary.totalCalls > 0
-      ? live
-        ? t('components.native-chat.tool.runLiveTitle', 'Thinking and executing')
-        : t('components.native-chat.tool.runCompletedTitle', 'Finished thinking and executing')
+      ? (nativeChatThinkingLabel(thinkingStyle, live, t) ??
+        (live
+          ? t('components.native-chat.tool.runLiveTitle', 'Thinking and executing')
+          : t('components.native-chat.tool.runCompletedTitle', 'Finished thinking and executing')))
       : (runSentence ?? fallbackLabel)
   const stepLabel =
     summary.stepCount > 0
@@ -193,7 +199,11 @@ export function NativeChatToolRun({
   }
 
   return (
-    <div className={spacing} data-native-chat-tool-run-wrap="">
+    <div
+      className={spacing}
+      data-native-chat-tool-run-wrap=""
+      data-native-chat-thinking={thinkingStyle}
+    >
       {standaloneRows}
       {hasAskCall ? (
         <NativeChatAwaitingInputRow
@@ -232,8 +242,12 @@ export function NativeChatToolRun({
                 />
               </span>
               <span className="flex h-[1lh] shrink-0 items-center">
-                {live ? (
-                  <NativeChatSparkleGlyph className="native-chat-tool-run-sparkle size-3.5 text-[var(--chat-tool-read)]" />
+                {live || (runSucceeded && thinkingStyle !== 'gemini') ? (
+                  <NativeChatThinkingGlyph
+                    style={thinkingStyle}
+                    live={live}
+                    sparkleClassName="native-chat-tool-run-sparkle size-3.5 text-[var(--chat-tool-read)]"
+                  />
                 ) : settledFailed ? (
                   <CircleAlert aria-hidden className="size-3.5 text-destructive" />
                 ) : runSucceeded ? (
@@ -282,7 +296,7 @@ export function NativeChatToolRun({
                 {live ? (
                   <span
                     aria-hidden
-                    className="size-1.5 shrink-0 rounded-full bg-[var(--chat-tool-read)] animate-pulse motion-reduce:animate-none"
+                    className="size-1.5 shrink-0 rounded-full bg-[var(--chat-timeline-accent,var(--chat-tool-read))] animate-pulse motion-reduce:animate-none"
                   />
                 ) : null}
                 <span

@@ -30,7 +30,7 @@ export function NativeChatReasoningBody({
     <div
       data-native-chat-message-tone="faint"
       data-antigravity-thought-body={isAntigravity ? 'true' : undefined}
-      className="scrollbar-sleek ml-1.5 mt-1.5 max-h-80 overflow-y-auto border-l-[1.5px] border-[var(--chat-thought-border)] pl-3.5 text-xs leading-relaxed text-chat-foreground-faint"
+      className="scrollbar-sleek ml-1.5 mt-1.5 max-h-80 overflow-y-auto border-l-[1.5px] border-[var(--chat-timeline-rail,var(--chat-thought-border))] pl-3.5 text-xs leading-relaxed text-chat-foreground-faint"
     >
       {/* Reasoning steps on the reveal clock, so a slow-to-draw block backs off as replies do; it
           stays mounted as it ends, keeping a reader's selection. */}
