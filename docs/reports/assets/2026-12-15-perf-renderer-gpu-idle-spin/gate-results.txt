@@ -1,0 +1,26 @@
+# Commit under test: a982be4b3953c2d676dd39a8a68ffe4bea4aa69d
+## npm run tc:web
+
+> tavro@1.4.217 tc:web
+> node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=config/tsconfig.tc.web.json
+
+EXIT:0
+## oxfmt --check
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 27ms on 11 files using 14 threads.
+EXIT:0
+## oxlint
+EXIT:0
+## targeted vitest
+
+ RUN  v5.1.0 /Users/dragonfly/tavro/workspaces/Tavro/perf-renderer-gpu-idle-spin
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  20:06:47
+   Duration  165ms (setup 31%, transform 25%, import 23%, worker 13%, tests 6%, environment 1%)
+
+EXIT:0
