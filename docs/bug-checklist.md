@@ -115,7 +115,6 @@
   - 任何新增的供应商鉴权标签/图标/额度显示必须通过 `provider-auth-mode.ts` 的共享判定读取，禁止再散落 `authentication === 'api'` 之类的临时判断。
   - 账号登录提供商的身份必须优先读取路由 ID 前缀与订阅/official 标记；凭证字段判空必须使用非空字符串校验，避免 `""` / 空白值被误判为 API Key。
 
-
 ---
 
 ## 三、Bot 调度与通知延迟（Bots & Notification Latency）
@@ -253,6 +252,18 @@
 - **重构注意事项**：
   - 凡是按**会话/Tab 粒度**渲染的侧边栏行组件，**严禁仅用 `activeWorktreeId === worktree.id` 决定选中高亮**，必须按 `activeWorktreeId + activeTabId/paneKey`（或 `useFocusedAgentPaneKey`）做唯一会话级匹配。
   - 仅在单会话工作区合并为单一卡片行且无外层工作区卡片（`sessionsOnly`）时，才允许回退到工作区级高亮。
+
+### BUG-024：侧边栏项目平铺会话行右键点击无任何响应（工作区上下文菜单缺失）
+
+- **状态**：已修复
+- **分类**：侧边栏会话行交互 / 上下文菜单事件链 / 虚拟列表行渲染
+- **现象**：在默认项目分组（`groupBy === 'repo'` 且启用内联会话列表）的左侧栏中，右键点击项目下的会话行（`ProjectFlatSessionList` 渲染的平铺会话行）没有任何响应，不会弹出工作区/会话上下文菜单，也没有“Delete Agent”等菜单项。
+- **根因**：近期侧边栏扁平化优化新增的 `ProjectFlatSessionList`（`src/renderer/src/components/sidebar/worktree-list/rows/ProjectFlatSessionList.tsx`）在虚拟列表中直接渲染 `CompactAgentRow`，**没有复用外层 `WorktreeContextMenu` 包裹**；原 `WorktreeCardSurface` 的右键菜单依赖 `WorktreeContextMenu` 的 `onContextMenuCapture` 全局事件委托（通过 `[data-workspace-agent-row]` 识别会话行），而 `ProjectFlatSessionList` 脱离了卡片包裹链，导致右键事件一路冒泡到虚拟列表容器也无人处理（既没有触发菜单，也没有原生菜单 IPC 或报错）；另外 `WorktreeCardSurface` 的 `affiliateListMode` 分支同样未包裹菜单，但仅用于右侧面板。紧凑/展开态的卡片会话行由 `WorktreeCard` 外层的 `WorktreeContextMenu` 正常处理，现有用例已覆盖。
+- **修复方案**：在 `ProjectFlatSessionList.tsx` 的 `ProjectFlatSessionItem` 中使用现有 `WorktreeContextMenu` 包裹整行（复用现有事件委托、`getWorkspaceAgentRowPaneKey` 识别 `[data-workspace-agent-row]`、`worktreeAgentChatDeleteTarget` 解析会话删除目标，无需新增第二套菜单逻辑）；同时保持 `CompactAgentRow` 的 `data-workspace-agent-row` 属性不变，使右键点击平铺会话行可弹出完整工作区上下文菜单并执行菜单项。
+- **回归测试**：`src/renderer/src/components/sidebar/worktree-list/rows/ProjectFlatSessionList.context-menu.test.tsx`（在项目平铺会话列表中通过 `fireEvent.contextMenu` 右键会话行，断言弹出含 `Delete Agent` / `Edit Details…` / `Pin` 的工作区上下文菜单；并复用 `ProjectFlatSessionList.selection.test.tsx`、`worktree-card-agent-row-menu.test.tsx` 覆盖紧凑态/展开态会话行）
+- **重构注意事项**：
+  - 凡是新的侧边栏会话行渲染路径（虚拟列表拍平行、新的平铺/紧凑变体、Portal 浮层会话行），**必须与 `WorktreeContextMenu` 的事件委托链保持连接**：要么位于其包裹内，要么显式挂载 `WorktreeContextMenu`，并保留 `data-workspace-agent-row` 标识供 `getWorkspaceAgentRowPaneKey` 识别，禁止直接裸渲染 `CompactAgentRow`/`DashboardAgentRow`。
+  - 侧边栏虚拟列表做行拍平或组件抽取时，除检查布局/选中态外，必须同步核对右键菜单、拖拽和键盘事件委托是否仍然命中；后续若新增右键菜单入口，应复用 `WorktreeContextMenu` 策略与已有菜单项实现，避免并行维护两套菜单。
 
 ---
 
