@@ -376,3 +376,24 @@
   - 协议桥接在同协议原生透传时，**严禁仅维护静态短白名单而丢弃 `x-codex-*` / `x-openai-*` / `session-id` 等客户端演进头**，也不要在无需转换时重新序列化请求体。
   - 针对上游明确 403 拒绝的短路缓存必须使用有界容器（`BoundedMap`）并绑定 `(pathname, model, thread_id, turn_id)`，既防重试风暴，又不阻塞用户切源或发起新回合。
   - 模型菜单由外部恢复入口预设打开提供商子弹窗（`sourcesOpen = true`）时，禁止搜索框 `onOpenAutoFocus` 抢夺焦点导致子弹窗被关闭。
+
+### BUG-024：Codex 经 Rust `CcSwitchProtocolBridge` 转发上游报 502 `error sending request for url`，请求端与 Codex 客户端不一致且错误链丢失
+
+- **状态**：已修复（本次本地提交）
+- **分类**：协议桥接 / 上游请求端一致性（HTTP/2、ALPN、请求头）/ 逐跳头过滤 / 传输错误可见性
+- **现象**：Codex 会话经本地 Rust `CcSwitchProtocolBridge`（`http://127.0.0.1:<port>/bridge/<id>/v1/responses`）访问 `https://api666.zzzcoding.org/v1/responses` 时返回 `502 Bad Gateway: error sending request for url (https://api666.zzzcoding.org/v1/responses)`，Codex 连续重试 5/5 全部失败；响应正文只有 reqwest 的笼统发送错误，无法判断是 DNS、TCP、代理还是 TLS 失败。
+- **根因**：
+  1. `native/tavro-rust/crates/tavro-models/Cargo.toml` 中 `reqwest` 使用 `default-features = false` 且未启用 `http2`、`gzip`、`deflate`、`brotli`、`zstd` 特性，Rust 桥接上游客户端 TLS ALPN 只提供 `http/1.1`，与 Codex CLI 0.177.4（`reqwest 0.12.28` + `h2 0.4.19`，ALPN 提供 `h2,http/1.1`）不一致。
+  2. `ccswitch_bridge.rs` 的原生透传头白名单未包含 `accept-encoding`，真实 Codex CLI 捕获请求中的 `accept-encoding: zstd,gzip` 被桥接丢弃，上游看到的请求头集合与 Codex 直连不一致；同时自定义头与 delegate 转发未统一剥离 RFC 逐跳头（`connection`、`keep-alive`、`proxy-connection`、`proxy-authorization`、`te`、`trailer`、`transfer-encoding`、`upgrade`）以及由桥接重算的 `host`/`content-length`。
+  3. reqwest 传输失败在 Gemini、Responses 与 delegate 路径均只调用 `error.to_string()`，丢失 `std::error::Error::source()` 链（代理隧道、TCP connect、TLS 证书等），且错误文本中的 URL 用户信息没有统一脱敏。
+- **修复方案**：
+  - 在 `tavro-models/Cargo.toml` 为 `reqwest` 启用 `http2`、`gzip`、`deflate`、`brotli`、`zstd`，使 TLS ALPN 与 Codex 客户端一致为 `h2,http/1.1`，并按上游响应 `content-encoding` 增量解压；保留 `rustls-tls-native-roots`、`system-proxy`、`socks` 与既有 403 短路、fail-closed 防线。
+  - 在 `ccswitch_bridge.rs` 原生 responses/anthropic 透传中补充经过白名单校验的 `accept-encoding`（仅允许 `gzip`/`deflate`/`br`/`zstd`/`identity`，未知编码回退到 reqwest 自动协商），统一过滤自定义头与 delegate 转发中的逐跳头、`connection` 声明头、`host` 与 `content-length`；`src/main/cc-switch/cc-switch-protocol-headers.ts` 的 Electron 适配路径同步过滤逐跳自定义头。
+  - 新增 `format_error_chain()` 沿 `Error::source()` 拼接完整因果链，新增 `redact_url_credentials()` 脱敏任意 URL 的 userinfo 并对既有 key/token/delegate secret/proxy 凭据脱敏；所有桥接传输失败路径（Responses、Gemini、delegate、响应流）均输出完整脱敏链路。
+- **回归测试**：
+  - Rust 单测（`tavro-models/src/ccswitch_bridge.rs`）：`native_headers_forward_codex_accept_encoding_and_strip_hop_by_hop_headers`、`accept_encoding_only_forwards_supported_codecs`、`redaction_removes_url_credentials_from_error_text`、`transport_error_chain_includes_source_and_redacts_credentials`。
+  - 真实 release 二进制 Vitest（`src/main/cc-switch/cc-switch-protocol-bridge-rust.test.ts`）：`matches Codex accept-encoding, strips hop-by-hop headers and decodes compressed SSE`、`returns the full redacted transport error chain when the upstream is unreachable`、`offers HTTP/2 ALPN and exposes TLS verification failures in the error chain`。
+  - TS 头部过滤单测：`src/main/cc-switch/cc-switch-protocol-bridge.test.ts` 的 `strips hop-by-hop provider custom headers while keeping Codex client headers`。
+- **重构注意事项**：
+  - 任何经 `reqwest` 直连 Codex 上游或中转站的 Rust 路径，`default-features = false` 时必须显式启用 `http2` 与所需解压特性，并保持 ALPN/请求头与官方 Codex 客户端一致；修改透传白名单时必须对照真实 Codex 抓包，不得丢弃 `accept-encoding` 与 `x-codex-*`/`x-openai-*` 头。
+  - 向上游构造请求头时必须统一剥离逐跳头、`connection` 列出的头、`host` 与 `content-length`，并将鉴权头交给桥接独占覆盖；新增错误返回路径必须走 `format_error_chain()` + `redact()`，禁止再直接输出 `error.to_string()` 或包含 URL 凭据。

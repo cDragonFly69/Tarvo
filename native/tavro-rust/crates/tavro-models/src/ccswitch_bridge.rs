@@ -177,6 +177,31 @@ fn redact_secret(output: &mut String, secret: Option<&str>) {
     }
 }
 
+fn redact_url_credentials(text: &str) -> String {
+    let mut output = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(scheme_end) = rest.find("://") {
+        let after = scheme_end + 3;
+        let (prefix, tail) = rest.split_at(after);
+        output.push_str(prefix);
+        let authority_end = tail
+            .find(|ch: char| {
+                ch.is_whitespace() || matches!(ch, '/' | '?' | '#' | ')' | '(' | '"' | '\'' | '<' | '>')
+            })
+            .unwrap_or(tail.len());
+        let (authority, remainder) = tail.split_at(authority_end);
+        if let Some(at) = authority.rfind('@') {
+            output.push_str("[redacted]");
+            output.push_str(&authority[at..]);
+        } else {
+            output.push_str(authority);
+        }
+        rest = remainder;
+    }
+    output.push_str(rest);
+    output
+}
+
 fn redact(text: &str, route: &RouteConfig) -> String {
     let mut output = text.to_string();
     redact_secret(&mut output, route.key.as_deref());
@@ -186,12 +211,29 @@ fn redact(text: &str, route: &RouteConfig) -> String {
         redact_secret(&mut output, Some(proxy_url));
         if let Some((_, after_scheme)) = proxy_url.split_once("://")
             && let Some((userinfo, _)) = after_scheme.split_once('@')
-            && let Some((_, password)) = userinfo.split_once(':')
         {
-            redact_secret(&mut output, Some(password));
+            redact_secret(&mut output, Some(userinfo));
+            if let Some((_, password)) = userinfo.split_once(':') {
+                redact_secret(&mut output, Some(password));
+            }
         }
     }
-    output
+    redact_url_credentials(&output)
+}
+
+fn format_error_chain(error: &(dyn std::error::Error + 'static)) -> String {
+    let mut message = error.to_string();
+    let mut source = error.source();
+    for _ in 0..16 {
+        let Some(cause) = source else { break };
+        let cause_message = cause.to_string();
+        if !cause_message.is_empty() && !message.contains(&cause_message) {
+            message.push_str(": ");
+            message.push_str(&cause_message);
+        }
+        source = cause.source();
+    }
+    message
 }
 
 fn request_has_origin(headers: &hyper::HeaderMap) -> bool {
@@ -216,6 +258,54 @@ fn header_string(headers: &hyper::HeaderMap, name: &str) -> Option<String> {
         .get(name)
         .and_then(|value| value.to_str().ok())
         .map(ToString::to_string)
+}
+
+const HOP_BY_HOP_HEADERS: [&str; 9] = [
+    "connection",
+    "keep-alive",
+    "proxy-authenticate",
+    "proxy-authorization",
+    "proxy-connection",
+    "te",
+    "trailer",
+    "transfer-encoding",
+    "upgrade",
+];
+
+fn is_forbidden_upstream_header(lower: &str) -> bool {
+    lower == "host" || lower == "content-length" || HOP_BY_HOP_HEADERS.contains(&lower)
+}
+
+fn connection_header_tokens(headers: &hyper::HeaderMap) -> HashSet<String> {
+    let mut tokens = HashSet::new();
+    for value in headers.get_all(hyper::header::CONNECTION) {
+        let Ok(text) = value.to_str() else { continue };
+        for token in text.split(',') {
+            let token = token.trim().to_ascii_lowercase();
+            if !token.is_empty() {
+                tokens.insert(token);
+            }
+        }
+    }
+    tokens
+}
+
+fn sanitize_accept_encoding(raw: &str) -> Option<HeaderValue> {
+    let raw = raw.trim();
+    if raw.is_empty() {
+        return None;
+    }
+    for part in raw.split(',') {
+        let token = part.split(';').next().unwrap_or_default().trim();
+        if token.is_empty() {
+            return None;
+        }
+        let lower = token.to_ascii_lowercase();
+        if !matches!(lower.as_str(), "gzip" | "deflate" | "br" | "zstd" | "identity") {
+            return None;
+        }
+    }
+    HeaderValue::from_str(raw).ok()
 }
 
 fn hex_encode(bytes: &[u8]) -> String {
@@ -357,6 +447,9 @@ fn build_bridge_upstream_headers(
 ) -> hyper::HeaderMap {
     let mut headers = hyper::HeaderMap::new();
     for (name, value) in &route.custom_headers {
+        if is_forbidden_upstream_header(&name.to_ascii_lowercase()) {
+            continue;
+        }
         if let (Ok(name), Ok(value)) = (
             HeaderName::from_bytes(name.as_bytes()),
             HeaderValue::from_str(value),
@@ -397,6 +490,9 @@ fn build_bridge_upstream_headers(
             &RESPONSES_PASSTHROUGH_HEADERS
         };
         for name in names {
+            if is_forbidden_upstream_header(name) {
+                continue;
+            }
             let Some(value) = header_string(request_headers, name).filter(|v| !v.trim().is_empty())
             else {
                 continue;
@@ -411,7 +507,7 @@ fn build_bridge_upstream_headers(
         if route.route_protocol == "responses" {
             for (name, value) in request_headers.iter() {
                 let lower = name.as_str().to_ascii_lowercase();
-                if !is_responses_passthrough(&lower) {
+                if !is_responses_passthrough(&lower) || is_forbidden_upstream_header(&lower) {
                     continue;
                 }
                 let Ok(text) = value.to_str() else { continue };
@@ -420,6 +516,11 @@ fn build_bridge_upstream_headers(
                 }
                 headers.insert(name.clone(), value.clone());
             }
+        }
+        if let Some(value) = header_string(request_headers, "accept-encoding")
+            .and_then(|raw| sanitize_accept_encoding(&raw))
+        {
+            headers.insert(HeaderName::from_static("accept-encoding"), value);
         }
     }
     let content_type = content_type
@@ -614,7 +715,7 @@ async fn read_response_error_body(
             Err(error) => {
                 return Err(ProtocolFailure {
                     status: StatusCode::BAD_GATEWAY,
-                    message: error.to_string(),
+                    message: format_error_chain(&error),
                 });
             }
         }
@@ -650,13 +751,15 @@ fn native_response_stream(
                         Some((Ok(Frame::data(payload)), (upstream, bytes, true)))
                     }
                     Ok(Err(error)) => {
-                        let mut message = format!("The model API stream failed: {error}");
+                        let mut message =
+                            format!("The model API stream failed: {}", format_error_chain(&error));
                         if !route_key.is_empty() {
                             message = message.replace(&route_key, "[redacted]");
                         }
                         if !route_token.is_empty() {
                             message = message.replace(&route_token, "[redacted]");
                         }
+                        let message = redact_url_credentials(&message);
                         let payload = error_frame(&route_protocol, &message);
                         Some((Ok(Frame::data(payload)), (upstream, bytes, true)))
                     }
@@ -692,7 +795,7 @@ async fn relay_stream(upstream: reqwest::Response, deadline: Instant) -> ResBody
                 Err(_) | Ok(Ok(None)) => None,
                 Ok(Ok(Some(chunk))) => Some((Ok(Frame::data(chunk)), (upstream, false))),
                 Ok(Err(error)) => Some((
-                    Err(io::Error::other(error.to_string())),
+                    Err(io::Error::other(format_error_chain(&error))),
                     (upstream, true),
                 )),
             }
@@ -873,12 +976,10 @@ impl BridgeStateHandle {
         };
         let url = format!("{}{}{}", base.trim_end_matches('/'), pathname, raw_query);
         let mut outbound = hyper::HeaderMap::new();
+        let connection_tokens = connection_header_tokens(&headers);
         for (name, value) in headers.iter() {
             let lower = name.as_str().to_ascii_lowercase();
-            if matches!(
-                lower.as_str(),
-                "host" | "connection" | "content-length" | "transfer-encoding" | "upgrade"
-            ) {
+            if is_forbidden_upstream_header(&lower) || connection_tokens.contains(&lower) {
                 continue;
             }
             outbound.insert(name.clone(), value.clone());
@@ -906,7 +1007,13 @@ impl BridgeStateHandle {
                 return error_response(
                     &route.route_protocol,
                     StatusCode::BAD_GATEWAY,
-                    redact(&format!("Model conversion service failed: {error}"), route),
+                    redact(
+                        &format!(
+                            "Model conversion service failed: {}",
+                            format_error_chain(&error)
+                        ),
+                        route,
+                    ),
                 );
             }
             Ok(Ok(response)) => response,
@@ -1055,7 +1162,7 @@ impl BridgeStateHandle {
                 );
             }
             Ok(Err(error)) => {
-                return failure(StatusCode::BAD_GATEWAY, error.to_string());
+                return failure(StatusCode::BAD_GATEWAY, format_error_chain(&error));
             }
             Ok(Ok(response)) => response,
         };
@@ -1209,7 +1316,7 @@ impl BridgeStateHandle {
             Ok(Err(error)) => {
                 return Err(ProtocolFailure {
                     status: StatusCode::BAD_GATEWAY,
-                    message: error.to_string(),
+                    message: format_error_chain(&error),
                 });
             }
             Ok(Ok(response)) => response,
@@ -1735,6 +1842,155 @@ mod tests {
             .unwrap();
         assert_eq!(response.text().await.unwrap(), "direct");
         target_task.await.unwrap();
+    }
+
+    #[test]
+    fn native_headers_forward_codex_accept_encoding_and_strip_hop_by_hop_headers() {
+        let mut route = test_route();
+        route.custom_headers.insert(
+            "connection".to_string(),
+            "keep-alive, x-provider-hop".to_string(),
+        );
+        route
+            .custom_headers
+            .insert("host".to_string(), "evil.example".to_string());
+        route
+            .custom_headers
+            .insert("content-length".to_string(), "1".to_string());
+        route
+            .custom_headers
+            .insert("x-provider-tag".to_string(), "kept".to_string());
+        let mut incoming = hyper::HeaderMap::new();
+        incoming.insert(
+            "user-agent",
+            HeaderValue::from_static("codex_cli_rs/0.177.4 (Mac OS; arm64)"),
+        );
+        incoming.insert("originator", HeaderValue::from_static("codex_cli_rs"));
+        incoming.insert("session-id", HeaderValue::from_static("session-1"));
+        incoming.insert("accept-encoding", HeaderValue::from_static("zstd,gzip"));
+        incoming.insert(
+            "x-codex-turn-metadata",
+            HeaderValue::from_static(r#"{"thread_id":"t","turn_id":"u"}"#),
+        );
+        incoming.insert("connection", HeaderValue::from_static("keep-alive"));
+        incoming.insert("keep-alive", HeaderValue::from_static("timeout=5"));
+        incoming.insert("proxy-connection", HeaderValue::from_static("keep-alive"));
+        incoming.insert("proxy-authorization", HeaderValue::from_static("Basic c2VjcmV0"));
+        incoming.insert("te", HeaderValue::from_static("trailers"));
+        incoming.insert("upgrade", HeaderValue::from_static("websocket"));
+        incoming.insert("content-length", HeaderValue::from_static("123"));
+        incoming.insert("host", HeaderValue::from_static("evil.example"));
+        incoming.insert("cookie", HeaderValue::from_static("secret=1"));
+        let headers = build_bridge_upstream_headers(
+            &route,
+            true,
+            &incoming,
+            Some("application/json"),
+            Some("text/event-stream"),
+        );
+        assert_eq!(
+            headers.get("accept-encoding").and_then(|v| v.to_str().ok()),
+            Some("zstd,gzip")
+        );
+        assert_eq!(
+            headers.get("user-agent").and_then(|v| v.to_str().ok()),
+            Some("codex_cli_rs/0.177.4 (Mac OS; arm64)")
+        );
+        assert_eq!(
+            headers.get("originator").and_then(|v| v.to_str().ok()),
+            Some("codex_cli_rs")
+        );
+        assert_eq!(
+            headers.get("x-codex-turn-metadata").and_then(|v| v.to_str().ok()),
+            Some(r#"{"thread_id":"t","turn_id":"u"}"#)
+        );
+        assert_eq!(
+            headers.get("x-provider-tag").and_then(|v| v.to_str().ok()),
+            Some("kept")
+        );
+        assert_eq!(
+            headers.get("authorization").and_then(|v| v.to_str().ok()),
+            Some("Bearer secret-key")
+        );
+        for forbidden in [
+            "host",
+            "content-length",
+            "connection",
+            "keep-alive",
+            "proxy-connection",
+            "proxy-authorization",
+            "te",
+            "upgrade",
+            "cookie",
+        ] {
+            assert!(headers.get(forbidden).is_none(), "unexpected header {forbidden}");
+        }
+    }
+
+    #[test]
+    fn accept_encoding_only_forwards_supported_codecs() {
+        assert_eq!(
+            sanitize_accept_encoding("zstd,gzip").and_then(|v| v.to_str().ok().map(str::to_string)),
+            Some("zstd,gzip".to_string())
+        );
+        assert_eq!(
+            sanitize_accept_encoding("gzip;q=1.0, br").and_then(|v| {
+                v.to_str().ok().map(str::to_string)
+            }),
+            Some("gzip;q=1.0, br".to_string())
+        );
+        assert!(sanitize_accept_encoding("compress").is_none());
+        assert!(sanitize_accept_encoding("gzip, ").is_none());
+        let mut route = test_route();
+        route.route_protocol = "responses".to_string();
+        let mut incoming = hyper::HeaderMap::new();
+        incoming.insert("accept-encoding", HeaderValue::from_static("compress"));
+        let headers = build_bridge_upstream_headers(&route, true, &incoming, None, None);
+        assert!(headers.get("accept-encoding").is_none());
+    }
+
+    #[test]
+    fn redaction_removes_url_credentials_from_error_text() {
+        let mut route = test_route();
+        route.proxy_url = Some("http://proxy-user:proxy-pass@127.0.0.1:7890".to_string());
+        let text = "request to https://api-user:api-pass@model.invalid/v1 failed via http://proxy-user:proxy-pass@127.0.0.1:7890";
+        let redacted = redact(text, &route);
+        assert!(!redacted.contains("api-user"));
+        assert!(!redacted.contains("api-pass"));
+        assert!(!redacted.contains("proxy-user"));
+        assert!(!redacted.contains("proxy-pass"));
+        assert!(redacted.contains("https://[redacted]@model.invalid/v1"));
+        assert!(redacted.contains("[redacted]"));
+    }
+
+    #[tokio::test]
+    async fn transport_error_chain_includes_source_and_redacts_credentials() {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        drop(listener);
+        let client = reqwest::Client::builder()
+            .no_proxy()
+            .connect_timeout(Duration::from_secs(2))
+            .build()
+            .unwrap();
+        let error = client
+            .post(format!("http://route-user:route-pass@{addr}/v1/responses"))
+            .body("{}")
+            .send()
+            .await
+            .expect_err("connection to closed port must fail");
+        let route = test_route();
+        let raw = format_error_chain(&error);
+        assert!(raw.len() > error.to_string().len());
+        let message = redact(&raw, &route);
+        assert!(message.contains("error sending request for url"));
+        assert!(!message.contains("route-user"));
+        assert!(!message.contains("route-pass"));
+        let lower = message.to_ascii_lowercase();
+        assert!(
+            lower.contains("connect") || lower.contains("refused"),
+            "missing transport cause in: {message}"
+        );
     }
 
 }
