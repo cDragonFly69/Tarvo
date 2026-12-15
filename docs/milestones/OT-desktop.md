@@ -1,5 +1,13 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+<a id="codex-provider-label-20261215"></a>
+
+## 2026-12-15 Codex API 会话的提供商副标题
+
+对应 [R97](../requirements.md) 和 [BUG-025](../bug-checklist.md)。原生 Codex 身份为 `api-key`、托管订阅与 API 均为当前项时，原版 Rust 返回 `account:managed` 和 `owner@example.test`。修复后同一输入返回 `xsj-1000`，没有 `accountId`。官方账号继续显示邮箱。
+
+执行 [报告中的复核命令](../reports/2026-12-15-fix-api-provider-shows-account-email.md) 后，Vitest 8 个文件共 38 项通过（13.00 秒），Rust 有效路由单测 3 项通过。Web 和 Node 类型检查均退出 0。验证仅用隔离工作区的二进制与合成身份，未打包或安装。
+
 <a id="github-cli-rust-sign-in-20261211"></a>
 
 ## 2026-12-11 GitHub CLI 登录入口（Rust）

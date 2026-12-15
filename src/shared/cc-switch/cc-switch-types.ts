@@ -49,6 +49,7 @@ export type SessionEffectiveRouteResolution = {
   effort?: string
   providerId?: string
   providerLabel?: string
+  authentication?: CcSwitchProvider['authentication']
   accountId?: string
   source: string
 }
@@ -71,6 +72,7 @@ export type CcSwitchSelection = {
 
 export type CcSwitchNativeAccount = {
   kind: 'account' | 'api-key' | 'signed-out' | 'unknown'
+  accountId?: string
   email?: string
   displayName?: string
   source: 'running' | 'next-turn'

@@ -63,21 +63,21 @@ export function NativeChatSessionOptionPopover(
   const canBrowseSources = ccSwitch.available || isDirectClient
   const editingCurrentSource =
     browsingCurrent && (!sourceBrowse || sourceBrowse.providerId === route?.providerId)
-  const { activeProviderId, provider, apiProviderRoute } = resolveSessionProviderDisplay({
-    routeProviderId: route?.providerId,
-    effectiveProviderId: eff?.providerId,
+  const { activeProviderId, provider, providerLabel, apiProvider } = resolveSessionProviderDisplay({
+    selection: ccSwitch.selection,
     antigravityActiveProviderId: antigravityCatalog.activeProviderId,
     currentClientApp,
     providers: ccSwitch.providers,
-    antigravityProviders: antigravityCatalog.providers,
-    nativeAccountKind: ccSwitch.selection?.nativeAccount?.kind
+    antigravityProviders: antigravityCatalog.providers
   })
+  const apiProviderRoute = Boolean(route && apiProvider)
   const modelEffort = useNativeChatModelEffort({
     app: ccSwitch.available ? ccSwitch.app : undefined,
     agent: props.agent ?? currentClientApp,
     providerId: apiProviderRoute ? provider?.id : undefined,
     route,
     provider,
+    selectedProviderLabel: providerLabel,
     model,
     options,
     selection: ccSwitch.selection,
@@ -121,9 +121,7 @@ export function NativeChatSessionOptionPopover(
     ? browser.providers.find((entry) => entry.id === sourceBrowse.providerId)
     : provider
   const sourceLabel =
-    browsedProvider?.name ??
-    modelEffort.selectedProviderLabel ??
-    t('modelRoute.nativeSource', 'Client configuration')
+    browsedProvider?.name ?? providerLabel ?? t('modelRoute.nativeSource', 'Client configuration')
   const sourceName = nativeChatPickerAccessibleName(
     t('modelRoute.sources', 'API providers and subscriptions'),
     sourceLabel,

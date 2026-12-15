@@ -263,6 +263,7 @@ describe('Domain 7.3 Rust account projection (real tavro-rust binary)', () => {
     })
     expect(nativeAcc).toEqual({
       kind: 'account',
+      accountId: 'system',
       email: 'sys@example.test',
       source: 'next-turn'
     })

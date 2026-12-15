@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useCcSwitchProviders } from '@/hooks/use-cc-switch-providers'
+import { publishCcSwitchSelection, useCcSwitchProviders } from '@/hooks/use-cc-switch-providers'
 import { openModelRouteChat } from '@/lib/agent-session/launch/open-model-route-chat'
 import { launchStateLifecycle } from '@/lib/agent-session/launch/structured-agent-session-launch-lifecycle'
 import {
@@ -80,6 +80,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
         .then((next) => {
           if (!disposed && requestedRevision === revision.current) {
             setSelection(next)
+            publishCcSwitchSelection(sessionId, next)
             setSelectionError(null)
             const providerId = next.route?.providerId
             if (
@@ -152,7 +153,15 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
     revision.current++
     setBusy(true)
     const previousSelection = selection
-    setSelection((prev) => (prev ? { ...prev, route } : prev))
+    const changingProvider = previousSelection?.route?.providerId !== route?.providerId
+    setSelection(
+      (prev) =>
+        prev && {
+          ...prev,
+          route,
+          ...(changingProvider ? { nativeAccount: undefined, effectiveRoute: undefined } : {})
+        }
+    )
     let succeeded = false
     return Promise.resolve()
       .then(() =>
@@ -182,7 +191,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
       .finally(() => {
         writing.current = false
         setBusy(false)
-        if (!succeeded || route === null) {
+        if (!succeeded || route === null || changingProvider) {
           refreshCurrent.current()
         }
       })

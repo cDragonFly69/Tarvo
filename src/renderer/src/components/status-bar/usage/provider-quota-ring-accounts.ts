@@ -13,23 +13,24 @@ function promoteSessionActiveAccount(
   entries: ProviderQuotaAccountEntry[],
   match: SessionQuotaAccountMatch | null | undefined
 ): ProviderQuotaAccountEntry[] {
-  if (!match || entries.length <= 1) {
+  if (!match || !entries.length) {
     return entries
+  }
+  if (match.apiProvider) {
+    const rateLimits = placeholderReading(entries[0]!.rateLimits.provider)
+    return [
+      { ...match.apiProvider, isActive: true, canSwitch: false, rateLimits },
+      ...entries.map((entry) => ({ ...entry, isActive: false }))
+    ]
   }
   const targetId = match.accountId?.trim() || null
   const targetEmail = match.email?.trim().toLowerCase() || null
   if (!targetId && !targetEmail) {
     return entries
   }
-  const index = entries.findIndex((entry) => {
-    if (targetId && entry.id === targetId) {
-      return true
-    }
-    if (targetEmail && entry.label.trim().toLowerCase() === targetEmail) {
-      return true
-    }
-    return false
-  })
+  const index = entries.findIndex((entry) =>
+    targetId ? entry.id === targetId : entry.label.trim().toLowerCase() === targetEmail
+  )
   if (index === -1) {
     return entries
   }
@@ -75,7 +76,7 @@ function accountDisplayLabel(
   return fallbackId
 }
 
-function placeholderReading(provider: 'codex' | 'claude' | 'antigravity'): ProviderRateLimits {
+function placeholderReading(provider: ProviderRateLimits['provider']): ProviderRateLimits {
   return {
     provider,
     session: null,

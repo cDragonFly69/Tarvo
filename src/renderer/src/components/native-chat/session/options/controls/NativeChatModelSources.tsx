@@ -22,7 +22,7 @@ import {
   type ProviderSourceClientGroup
 } from './provider-source-categories'
 import { resolveProviderSourceRateLimits } from './provider-source-account-quota'
-import { isProviderAccountAuth } from './provider-auth-mode'
+import { isProviderAccountAuth, resolveSessionProviderDisplay } from './provider-auth-mode'
 import {
   resolveAntigravityQuotaFamily,
   type AntigravityQuotaFamily
@@ -171,18 +171,20 @@ export function NativeChatModelSources(props: {
       fetchInactiveCodexAccountUsage()
     ]).finally(() => setRefreshing(false))
   }
+  const { effectiveProviderId } = resolveSessionProviderDisplay({
+    selection: props.control.selection,
+    currentClientApp: props.currentApp,
+    providers: props.control.providers,
+    antigravityActiveProviderId: props.antigravity?.activeProviderId,
+    antigravityProviders: props.antigravity?.providers
+  })
   const group = (client: ProviderSourceClientGroup) => {
     const { app, providers, nativeAccount, showNative } = client
     const current = app === props.currentApp
-    const routeProviderId = props.control.selection?.route?.providerId
     const currentId = current
-      ? app === 'antigravity'
-        ? (routeProviderId ?? props.antigravity?.activeProviderId)
-        : app === 'dsh'
-          ? undefined
-          : routeProviderId
-      : app === 'antigravity' && routeProviderId?.startsWith('antigravity-account:')
-        ? routeProviderId
+      ? effectiveProviderId
+      : app === 'antigravity' && effectiveProviderId?.startsWith('antigravity-account:')
+        ? effectiveProviderId
         : null
     const selectedId = props.selectedBrowse
       ? props.selectedBrowse.app === app ||

@@ -127,11 +127,22 @@ fn extract_account_id(
     native_account.and_then(|acc| non_empty(acc.account_id.as_deref()))
 }
 
+fn is_account_provider(provider: &EffectiveProviderSummary) -> bool {
+    provider.subscription == Some(true)
+        || provider.authentication.as_deref() == Some("official")
+        || provider.id.starts_with(SUBSCRIPTION_ACCOUNT_PREFIX)
+        || provider.id.starts_with(ANTIGRAVITY_ACCOUNT_PREFIX)
+}
+
+fn is_api_provider(provider: &EffectiveProviderSummary) -> bool {
+    provider.authentication.as_deref() == Some("api") && !is_account_provider(provider)
+}
+
 fn provider_account_id(
     provider: &EffectiveProviderSummary,
     native_account: Option<&EffectiveNativeAccount>,
 ) -> Option<String> {
-    if provider.authentication.as_deref() == Some("api") {
+    if is_api_provider(provider) {
         return None;
     }
     extract_account_id(Some(&provider.id), native_account)
@@ -185,7 +196,10 @@ pub fn resolve_session_effective_route(
         }
     }
 
-    // Native Antigravity uses its account catalog, never the global CC Switch default.
+    // Both catalogs can have a current entry. The running Codex home determines which applies.
+    let codex_auth = native_account
+        .filter(|_| input.agent == "codex")
+        .map(|account| account.kind.as_str());
     let defaults = if input.agent == "antigravity" {
         &[][..]
     } else {
@@ -204,15 +218,22 @@ pub fn resolve_session_effective_route(
                 Some(agy_id)
             };
             source = "antigravity_account";
-        } else if let Some(current_provider) = defaults
-            .iter()
-            .find(|p| {
-                p.current
-                    && (p.authentication.as_deref() == Some("official")
-                        || p.subscription == Some(true))
-            })
-            .or_else(|| defaults.iter().find(|p| p.current))
-        {
+        } else if let Some(current_provider) = match codex_auth {
+            Some("api-key") => defaults.iter().find(|p| p.current && is_api_provider(p)),
+            Some("account") => {
+                let bound_id = native_account.and_then(|account| account.account_id.as_deref());
+                defaults.iter().find(|p| {
+                    is_account_provider(p)
+                        && bound_id.map_or(p.current, |id| {
+                            extract_account_id(Some(&p.id), None).as_deref() == Some(id)
+                        })
+                })
+            }
+            _ => defaults
+                .iter()
+                .find(|p| p.current && is_account_provider(p))
+                .or_else(|| defaults.iter().find(|p| p.current)),
+        } {
             matched_provider = Some(current_provider);
             provider_id = Some(current_provider.id.clone());
             provider_label = non_empty(Some(&current_provider.name));
@@ -222,9 +243,9 @@ pub fn resolve_session_effective_route(
             provider_label = Some(label);
             account_id = native_account.and_then(|a| non_empty(a.account_id.as_deref()));
             source = "native_account";
-        } else if defaults.len() == 1
-            && (defaults[0].authentication.as_deref() == Some("official")
-                || defaults[0].subscription == Some(true))
+        } else if !matches!(codex_auth, Some("api-key" | "account"))
+            && defaults.len() == 1
+            && is_account_provider(&defaults[0])
         {
             let only = &defaults[0];
             matched_provider = Some(only);

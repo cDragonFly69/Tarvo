@@ -87,10 +87,14 @@ export async function attachSessionEffectiveRoute(
     nativeAccount: selection.nativeAccount
       ? {
           kind: selection.nativeAccount.kind,
+          accountId: selection.nativeAccount.accountId,
           email: selection.nativeAccount.email ?? null,
           displayName: selection.nativeAccount.displayName ?? null
         }
       : null
   })
-  return { ...selection, effectiveRoute }
+  const authentication = record.ccSwitch
+    ? (record.ccSwitch.source ?? 'api')
+    : providers.find((provider) => provider.id === effectiveRoute.providerId)?.authentication
+  return { ...selection, effectiveRoute: { ...effectiveRoute, authentication } }
 }

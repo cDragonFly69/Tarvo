@@ -199,12 +199,18 @@ export function useSidebarAccountSwitcher(open: boolean, setOpen: (open: boolean
         systemDefaultEmails: systemEmails.emails
       })
     : {}
+  const sessionProvider = providers.find(
+    ({ provider }) =>
+      (provider === 'codex' || provider === 'claude' || provider === 'antigravity') &&
+      sessionActiveAccounts[provider]
+  )?.provider
   const activeProvider: ProviderRateLimits['provider'] =
-    selectedProvider && providers.some((p) => p.provider === selectedProvider)
+    open && selectedProvider && providers.some((p) => p.provider === selectedProvider)
       ? selectedProvider
-      : providers.some((p) => p.provider === 'antigravity')
-        ? 'antigravity'
-        : (providers[0]?.provider ?? 'codex')
+      : (sessionProvider ??
+        (providers.some((p) => p.provider === 'antigravity')
+          ? 'antigravity'
+          : (providers[0]?.provider ?? 'codex')))
   const activeProviderRateLimits =
     providers.find((p) => p.provider === activeProvider) ?? providers[0] ?? fallbackRateLimits
   const providerAccounts: ProviderQuotaAccountEntry[] = hasRoster
@@ -227,13 +233,13 @@ export function useSidebarAccountSwitcher(open: boolean, setOpen: (open: boolean
       })
     : {
         id: 'tavro',
-        label: 'Tavro',
+        label: t('sidebar.accountMenu.fallbackName', 'Tavro'),
         isActive: true,
         canSwitch: false,
         rateLimits: fallbackRateLimits
       }
-  const activeRingPair = selectProviderQuotaRingPair(activeProviderRateLimits)
-  const activeRingFailed = isProviderQuotaFetchFailed(activeProviderRateLimits)
+  const activeRingPair = selectProviderQuotaRingPair(currentAccount.rateLimits)
+  const activeRingFailed = isProviderQuotaFetchFailed(currentAccount.rateLimits)
   const primaryUsedPercent = activeRingPair.outerUsedPercent ?? activeRingPair.innerUsedPercent
   const remainingPercent =
     hasRoster && activeRingPair.hasReading && primaryUsedPercent !== null

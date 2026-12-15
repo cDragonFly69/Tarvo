@@ -28,14 +28,14 @@ export async function readCcSwitchNativeAccount(
     displayName:
       getManagedAccountDisplayName(settings.managedAccountDisplayNames, 'codex', entry.id) ?? null
   }))
-  const matchedManaged = managedAccounts.some(
+  const matchedManaged = managedAccounts.find(
     (entry) => entry.managedHomeRuntime !== 'wsl' && entry.normalizedHomePath === normalized
   )
   const systemDefault =
     !matchedManaged && normalized === normalizedSystem
       ? (await readers.readCodexAccounts()).systemDefault
       : undefined
-  return projectCcSwitchNativeAccountViaRust({
+  const identity = await projectCcSwitchNativeAccountViaRust({
     normalizedHome: normalized,
     normalizedSystemCodexHome: normalizedSystem,
     source,
@@ -48,4 +48,7 @@ export async function readCcSwitchNativeAccount(
         }
       : null
   })
+  return identity.kind === 'account'
+    ? { ...identity, accountId: matchedManaged?.id ?? 'system' }
+    : identity
 }

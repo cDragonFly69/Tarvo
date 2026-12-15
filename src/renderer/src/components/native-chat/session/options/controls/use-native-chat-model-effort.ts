@@ -42,6 +42,7 @@ export function useNativeChatModelEffort(args: {
   providerId: string | undefined
   route: CcSwitchRoute | null | undefined
   provider: CcSwitchProvider | undefined
+  selectedProviderLabel: string | undefined
   model: SessionOptionDescriptor
   options: readonly SessionOptionDescriptor[]
   selection: NativeChatCcSwitchControl['selection']
@@ -56,6 +57,7 @@ export function useNativeChatModelEffort(args: {
     providerId,
     route,
     provider,
+    selectedProviderLabel,
     model,
     options,
     selection,
@@ -115,9 +117,6 @@ export function useNativeChatModelEffort(args: {
   const detectedBrand = nativeChatModelBrand(currentModel, label)
   const resolvedBrand = detectedBrand !== 'other' ? detectedBrand : agentModelBrand(agent)
   const brand = modelBrandPublisher(resolvedBrand, t)
-  const selectedProviderLabel =
-    provider?.name ??
-    (agent === 'antigravity' && !route ? undefined : effectiveRoute?.providerLabel)
   const providerLabel =
     selectedProviderLabel ??
     (route
@@ -180,7 +179,7 @@ export function useNativeChatModelEffort(args: {
   ]
     .filter(Boolean)
     .join(' ')
-  return { ...settings, label, trigger, summary, catalog, message, selectedProviderLabel }
+  return { ...settings, label, trigger, summary, catalog, message }
 }
 
 function effortCatalogMessage(args: {

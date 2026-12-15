@@ -38,7 +38,9 @@ export function useNativeChatModelBrowser(
   const routeId = control.selection?.route?.providerId
   const codexAccount =
     currentClient === 'codex' &&
-    (!routeId || control.providers.some((e) => e.id === routeId && isProviderAccountAuth(e)))
+    (routeId
+      ? control.providers.some((e) => e.id === routeId && isProviderAccountAuth(e))
+      : control.selection?.nativeAccount?.kind !== 'api-key')
   const relist = useEffectEvent(() => onRelist?.())
   useEffect(() => {
     if (open && codexAccount) {

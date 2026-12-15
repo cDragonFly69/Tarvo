@@ -10,6 +10,7 @@ import type { CcSwitchRoute } from '../../../../../../../shared/cc-switch/cc-swi
 import { switchCompatibleModelSource, type ModelRouteBuilder } from './model-source-selection'
 import { useNativeChatCcSwitch } from './use-native-chat-cc-switch'
 import { useNativeChatModelEffort } from './use-native-chat-model-effort'
+import { resolveSessionProviderDisplay } from './provider-auth-mode'
 import type {
   CcSwitchProvider,
   CcSwitchSelection
@@ -289,71 +290,80 @@ describe('model and provider initial sync without opening picker', () => {
     })
   })
 
-  it('displays authoritative Rust effectiveRoute model and provider on first frame while popover is closed', async () => {
-    const selectionMock = vi.fn(async () => ({
-      route: null,
-      canChange: false,
-      canChangeOptions: false,
-      effectiveRoute: {
-        modelId: 'gpt-5.4',
-        effort: 'high',
-        providerId: 'sub-acct-bot-9',
-        providerLabel: 'bot-sub@example.com',
-        accountId: 'acct-bot-9',
-        source: 'provider_default'
-      }
-    }))
-
-    Object.defineProperty(window, 'api', {
-      configurable: true,
-      writable: true,
-      value: {
-        ccSwitch: {
-          list: vi.fn().mockResolvedValue([]),
-          accounts: vi.fn().mockResolvedValue([]),
-          officialModels: vi.fn().mockResolvedValue({ models: [], error: null, nextCheckAt: 0 }),
-          selection: selectionMock,
-          select: vi.fn()
+  it.each([
+    { providerId: 'sub-acct-bot-9', providerLabel: 'bot-sub@example.com', accountId: 'acct-bot-9' },
+    { providerId: `ccs-${'a'.repeat(64)}`, providerLabel: 'xsj-1000', accountId: undefined }
+  ])(
+    'displays the effective model and $providerLabel before the catalog loads',
+    async ({ providerId, providerLabel, accountId }) => {
+      const selectionMock = vi.fn(async () => ({
+        route: null,
+        canChange: false,
+        canChangeOptions: false,
+        nativeAccount: accountId ? undefined : { kind: 'api-key', source: 'running' },
+        effectiveRoute: {
+          modelId: 'gpt-5.4',
+          effort: 'high',
+          providerId,
+          providerLabel,
+          accountId,
+          source: 'provider_default'
         }
-      }
-    })
+      }))
 
-    const fallbackModel: SessionOptionDescriptor = {
-      id: 'model',
-      label: 'Model',
-      category: 'model',
-      transport: 'agent-session',
-      valueSource: 'unknown',
-      settable: false,
-      kind: { type: 'select', choices: [], placeholder: 'Codex' }
-    }
-
-    const { result } = renderHook(() => {
-      const ccSwitch = useNativeChatCcSwitch('bot-session-closed-popover', 'codex')
-      const effectiveRoute = ccSwitch.selection?.effectiveRoute
-      const currentModel = ccSwitch.selection?.route?.model ?? effectiveRoute?.modelId
-      const effort = useNativeChatModelEffort({
-        app: 'codex',
-        agent: 'codex',
-        providerId: undefined,
-        route: ccSwitch.selection?.route,
-        provider: undefined,
-        model: fallbackModel,
-        options: [],
-        selection: ccSwitch.selection,
-        currentModel,
-        apiProviderRoute: false,
-        editingCurrentSource: true,
-        t: ((_k: string, d?: string) => d ?? _k) as never
+      Object.defineProperty(window, 'api', {
+        configurable: true,
+        writable: true,
+        value: {
+          ccSwitch: {
+            list: vi.fn().mockResolvedValue([]),
+            accounts: vi.fn().mockResolvedValue([]),
+            officialModels: vi.fn().mockResolvedValue({ models: [], error: null, nextCheckAt: 0 }),
+            selection: selectionMock,
+            select: vi.fn()
+          }
+        }
       })
-      return { ccSwitch, effort }
-    })
 
-    await waitFor(() => {
-      expect(result.current.effort.label).toBe('gpt-5.4')
-      expect(result.current.effort.trigger.sourceLabel).toBe('bot-sub@example.com')
-    })
-  })
+      const fallbackModel: SessionOptionDescriptor = {
+        id: 'model',
+        label: 'Model',
+        category: 'model',
+        transport: 'agent-session',
+        valueSource: 'unknown',
+        settable: false,
+        kind: { type: 'select', choices: [], placeholder: 'Codex' }
+      }
+
+      const { result } = renderHook(() => {
+        const ccSwitch = useNativeChatCcSwitch('bot-session-closed-popover', 'codex')
+        const effectiveRoute = ccSwitch.selection?.effectiveRoute
+        const currentModel = ccSwitch.selection?.route?.model ?? effectiveRoute?.modelId
+        const display = resolveSessionProviderDisplay(ccSwitch)
+        const effort = useNativeChatModelEffort({
+          app: 'codex',
+          agent: 'codex',
+          providerId: undefined,
+          route: ccSwitch.selection?.route,
+          provider: display.provider,
+          selectedProviderLabel: display.providerLabel,
+          model: fallbackModel,
+          options: [],
+          selection: ccSwitch.selection,
+          currentModel,
+          apiProviderRoute: false,
+          editingCurrentSource: true,
+          t: ((_k: string, d?: string) => d ?? _k) as never
+        })
+        return { ccSwitch, effort }
+      })
+
+      await waitFor(() => {
+        expect(result.current.effort.label).toBe('gpt-5.4')
+        expect(result.current.effort.trigger.sourceLabel).toBe(providerLabel)
+      })
+    }
+  )
 
   it('refreshes CC Switch providers when switching into another session of the same app', async () => {
     const providerA = {
