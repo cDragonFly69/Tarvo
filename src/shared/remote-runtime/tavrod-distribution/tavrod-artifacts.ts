@@ -14,9 +14,15 @@ export const TAVROD_PROVIDER_EXEC_FILENAME = 'bin/tavro-provider-exec'
 /** Its path in a POSIX prebuild slot, compiled by the slot's own toolchain at its libc floor. */
 export const TAVROD_PROVIDER_EXEC_SLOT_FILE = 'provider-exec/tavro-provider-exec'
 
+export function tavrodRustRuntimeFilename(target: string): string {
+  return isWindowsTarget(target) ? 'bin/tavro-rust.exe' : 'bin/tavro-rust'
+}
+
 /** Files every install path must mark executable; SFTP and plain copies drop the mode. */
 export function isTavrodExecutableArtifact(filename: string): boolean {
-  return /(?:^|\/)(?:rg|spawn-helper|tavro-provider-exec|journal-file-lock)$/.test(filename)
+  return /(?:^|\/)(?:rg|spawn-helper|tavro-provider-exec|tavro-rust|journal-file-lock)$/.test(
+    filename
+  )
 }
 
 export function tavrodBunRuntimeFilename(target: string): string {
@@ -101,7 +107,9 @@ export function tavrodNodePtySlotFiles(target: string): string[] {
 }
 
 export function tavrodNodePtyNativeArtifacts(target: string): string[] {
-  return tavrodNodePtySlotFiles(target).map((file) => `${TAVROD_NODE_PTY_DIR}/build/Release/${file}`)
+  return tavrodNodePtySlotFiles(target).map(
+    (file) => `${TAVROD_NODE_PTY_DIR}/build/Release/${file}`
+  )
 }
 
 export const TAVROD_PARCEL_WATCHER_ENTRY = 'node_modules/@parcel/watcher/index.js'
@@ -323,7 +331,7 @@ export function tavrodArtifactFilenames(
   } else {
     filenames.push(TAVROD_PROVIDER_EXEC_FILENAME)
   }
-  filenames.push(...mobileWebAssets)
+  filenames.push(tavrodRustRuntimeFilename(target), ...mobileWebAssets)
   return filenames
 }
 

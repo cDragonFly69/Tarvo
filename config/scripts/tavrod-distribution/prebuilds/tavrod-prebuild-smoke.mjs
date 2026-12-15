@@ -12,6 +12,7 @@ import {
 } from './tavrod-prebuild-slot-contents.mjs'
 import { TAVROD_PROVIDER_EXEC_SLOT_FILE } from '../../../../src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts'
 import { ensurePinnedNodeExecutable } from './pinned-node-downloads.mjs'
+import { smokeTavrodRustRuntime } from './tavrod-rust-runtime-smoke.mjs'
 import { runProcessSync } from '@tavro/process-host'
 
 const require = createRequire(import.meta.url)
@@ -71,6 +72,7 @@ export async function runTavrodPrebuildSmoke({ slot, prebuildsDir }) {
   if (slotNeedsProviderExec(slot)) {
     smokeProviderExec(slot, join(prebuildsDir, slot, ...TAVROD_PROVIDER_EXEC_SLOT_FILE.split('/')))
   }
+  smokeTavrodRustRuntime(join(prebuildsDir, slot), slot)
   console.log(
     `[tavrod-prebuilds] ${slot} loads and spawns under pinned Node ${NODE_RUNTIME_PIN.version}`
   )

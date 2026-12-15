@@ -14,8 +14,6 @@ import { dirname, join, resolve } from 'node:path'
 import {
   TAVROD_NODE_PTY_DIR,
   TAVROD_NODE_RUNTIME_MARKER_FILENAME,
-  TAVROD_PROVIDER_EXEC_FILENAME,
-  TAVROD_PROVIDER_EXEC_SLOT_FILE,
   TAVROD_SERVER_TARGET_FILENAME,
   TAVROD_TEMPLATE_MANIFEST_FILENAME,
   TAVROD_TEMPLATE_TARGETS_DIR,
@@ -36,7 +34,8 @@ import {
   COMPAT_SLOT_ADDONS,
   findCompatAddonGaps,
   findSlotProblems,
-  readManifest
+  readManifest,
+  tavrodSlotExecutables
 } from '../prebuilds/tavrod-prebuild-slot-contents.mjs'
 import { runProcessSync } from '@tavro/process-host'
 import { verifyPackagedTavrodTemplate } from './verify-packaged-tavrod-template.cjs'
@@ -75,7 +74,10 @@ function buildTargetPackage(target) {
     cwd: root,
     // Desktop template omits optional ~10MB browsers per target; packaging references the app's own copy instead.
     // A checkout has no app copy, so TAVROD_OMIT_AGENT_BROWSER=0 keeps drivers for local Chromium serve.
-    env: { ...process.env, TAVROD_OMIT_AGENT_BROWSER: process.env.TAVROD_OMIT_AGENT_BROWSER ?? '1' },
+    env: {
+      ...process.env,
+      TAVROD_OMIT_AGENT_BROWSER: process.env.TAVROD_OMIT_AGENT_BROWSER ?? '1'
+    },
     stdio: 'inherit',
     timeoutMs: null
   })
@@ -144,13 +146,13 @@ function stageCompatTarget(compat, basePackageDir) {
       shipped,
       join(TAVROD_PREBUILDS_DIR, compat, ...file.split('/'))
     ]),
-    [
-      TAVROD_PROVIDER_EXEC_FILENAME,
-      join(TAVROD_PREBUILDS_DIR, compat, ...TAVROD_PROVIDER_EXEC_SLOT_FILE.split('/'))
-    ]
+    ...Object.entries(tavrodSlotExecutables(compat)).map(([shipped, file]) => [
+      shipped,
+      join(TAVROD_PREBUILDS_DIR, compat, ...file.split('/'))
+    ])
   ])
   // Why fatal: the base binary would pass every check here and fail only on a compat host.
-  const gaps = findCompatAddonGaps(tavrodTemplateTargetFilenames(compat), slotFiles)
+  const gaps = findCompatAddonGaps(tavrodTemplateTargetFilenames(compat), slotFiles, compat)
   if (gaps.length > 0) {
     throw new Error(`compat target ${compat} would ship base-target addons: ${gaps.join(', ')}`)
   }

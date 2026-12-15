@@ -58,7 +58,10 @@ function resolveInvocationCwd(): string {
 export async function main(
   argv = process.argv.slice(2),
   cwd = resolveInvocationCwd(),
-  configureExecutable?: (commandPath: readonly string[]) => void
+  configureExecutable?: (
+    commandPath: readonly string[],
+    flags?: ReadonlyMap<string, string | boolean>
+  ) => void
 ): Promise<void> {
   applyProductEnvironmentAliases(process.env)
   // Why: version audits use the bundled launcher; Electron intercepts direct binary version flags.
@@ -82,6 +85,7 @@ export async function main(
       printHelp(COMMAND_SPECS, ['claude-teams'])
       return
     }
+    configureExecutable?.(['claude-teams'])
     await runClaudeTeams(argv.slice(1), cwd)
     return
   }
@@ -121,7 +125,7 @@ export async function main(
   try {
     // Report invalid commands before runtime lookup can mask them with connection errors.
     validateCommandAndFlags(COMMAND_SPECS, parsed)
-    configureExecutable?.(parsed.commandPath)
+    configureExecutable?.(parsed.commandPath, parsed.flags)
     const commandSpec = findCommandSpec(COMMAND_SPECS, parsed.commandPath)
     // A local client only: the token names a session on this host.
     await adoptSessionToolCaller(process.env, async (token) =>
@@ -289,8 +293,7 @@ async function runAgentTeamsTmuxShim(argv: string[]): Promise<void> {
   }
 }
 
-if (require.main === module) {
-  applyProductEnvironmentAliases(process.env)
+function migrateExecutableDataDirectories(): void {
   migrateLegacyUserDataDirectory({
     appDataPath: homedir(),
     directoryName: '.tavro',
@@ -306,9 +309,18 @@ if (require.main === module) {
       platform: process.platform
     })
   }
-  void main(process.argv.slice(2), resolveInvocationCwd(), (commandPath) => {
+}
+
+if (require.main === module) {
+  void main(process.argv.slice(2), resolveInvocationCwd(), (commandPath, flags) => {
+    const [group, command] = commandPath
+    const skillDryRun =
+      group === 'skills' && (command === 'install' || command === 'update') && flags?.has('dry-run')
+    if (!skillDryRun) {
+      migrateExecutableDataDirectories()
+    }
     // Serve supervises a local host; claude-teams supervises its agent child and stays on the worker default.
-    if (commandPath[0] !== 'serve') {
+    if (group !== 'serve' && group !== 'claude-teams') {
       useInlineEnvironmentStoreForCli()
     }
   }).finally(closeAdmittedEnvironmentStore)

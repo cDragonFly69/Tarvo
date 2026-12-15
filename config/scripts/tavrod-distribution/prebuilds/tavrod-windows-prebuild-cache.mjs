@@ -3,6 +3,8 @@ import { appendFileSync, lstatSync, readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { NODE_RUNTIME_PIN } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
+import { tavrodRustRuntimeFilename } from '../../../../src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts'
+import { rustRuntimeFingerprint } from '../../native-build/build-rust-runtime.mjs'
 import { assertNodePtyPatchApplied } from './build-tavrod-prebuilds.mjs'
 import { nativeDependencyLockDigest } from '../../native-build/node-addons/native-dependency-lock-digest.mjs'
 import {
@@ -27,6 +29,7 @@ export const WINDOWS_PREBUILD_CACHE_INPUTS = [
   'config/scripts/native-build/build-journal-file-lock.mjs',
   'config/patches/node-pty@1.1.0.patch',
   'src/shared/node-runtime/node-runtime-pin.ts',
+  'src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts',
   'config/scripts/tavrod-distribution/prebuilds/build-tavrod-prebuilds.mjs',
   'config/scripts/tavrod-distribution/prebuilds/tavrod-prebuild-node-gyp.mjs',
   'config/scripts/native-build/windows/initialize-windows-native-toolchain.mjs',
@@ -90,6 +93,7 @@ export function windowsPrebuildCacheIdentity({
       slot,
       imageOS,
       locked,
+      rustRuntime: rustRuntimeFingerprint(repository, slot),
       scripts: WINDOWS_PREBUILD_PACKAGE_SCRIPTS.map((name) => [name, scripts?.[name] ?? null])
     })
   )
@@ -158,14 +162,15 @@ export function validateWindowsPrebuildCache({
   }
   const slotDir = join(prebuildsDir, slot)
   const sources = slotSourceFiles({ platform, arch, buildDir: slotDir, nodePtyDir: sourceDir })
-  const expected = sources.map(([relative]) => relative).sort()
+  const rustRuntime = tavrodRustRuntimeFilename(slot)
+  const expected = [...sources.map(([relative]) => relative), rustRuntime]
   const sameFiles = (files, expectedFiles) =>
     JSON.stringify(files.sort()) === JSON.stringify(expectedFiles.sort())
   if (
     !sameFiles(Object.keys(entry.files ?? {}), expected) ||
-    !sameFiles(filesBelow(slotDir), [...expected, 'conpty/'])
+    !sameFiles(filesBelow(slotDir), [...expected, 'bin/', 'conpty/'])
   ) {
-    throw new Error(`Cached ${slot} must contain exactly the current ConPTY payload`)
+    throw new Error(`Cached ${slot} must contain exactly the current native payload`)
   }
   const problems = findSlotProblems(manifest, prebuildsDir, [slot])
   if (problems.length > 0) {

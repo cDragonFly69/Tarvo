@@ -26,6 +26,20 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Install the Tavrod Rust toolchain
+      shell: bash
+      run: |
+        toolchain=1.100.1
+        if [ "$RUNNER_OS" = Windows ]; then
+          case "$RUNNER_ARCH" in
+            X64) toolchain="$toolchain-x86_64-pc-windows-msvc" ;;
+            ARM64) toolchain="$toolchain-aarch64-pc-windows-msvc" ;;
+            *) echo "Unsupported Tavrod Windows architecture: $RUNNER_ARCH" >&2; exit 1 ;;
+          esac
+        fi
+        rustup toolchain install "$toolchain" --profile minimal
+        echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
+
     - name: Resolve this Windows server prebuild cache
       id: tavrod-prebuild-cache-identity
       if: >-

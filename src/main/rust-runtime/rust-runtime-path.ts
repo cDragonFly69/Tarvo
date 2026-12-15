@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { tavrodRustRuntimeFilename } from '../../shared/remote-runtime/tavrod-distribution/tavrod-artifacts'
 
 export function rustRuntimeBinaryName(platform: NodeJS.Platform = process.platform): string {
   return platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust'
@@ -20,5 +21,5 @@ export function resolveRustRuntimePath(platform: NodeJS.Platform = process.platf
       ? join(process.resourcesPath, '..', 'MacOS', binary)
       : join(process.resourcesPath, 'bin', binary)
   }
-  return join(app.getAppPath(), 'bin', binary)
+  return join(app.getAppPath(), ...tavrodRustRuntimeFilename(platform).split('/'))
 }
