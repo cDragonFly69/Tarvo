@@ -1,6 +1,5 @@
 import { createLocalWorkerStartDispatch } from './local-worker-start-dispatch'
 import { resolveLocalWorkerStartLaunch } from './launch/worker-opencode-model-preflight'
-import { assertWorkerRouteMode } from './launch/worker-start-validation'
 import type { TavroRuntimeService } from '../../../../../tavro-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import type {
@@ -131,11 +130,9 @@ export async function startLocalWorker(args: {
   const decided = lineageModeForResolvedAgent(runtime, args.mode, { ...args, params, agent })
   const host = { runtime, agent, resolvedWorktree, creationTarget, terminal: params.terminal }
   let mode = chatWorkerMode(await preflightWorkerAgentOnHost({ ...host, mode: decided }), chat)
-  assertWorkerRouteMode(params, mode.mode)
-  assertLocalWorkerRouteMode(ccSwitchRoute, mode)
+  assertLocalWorkerRouteMode(ccSwitchRoute, mode, false, params)
 
-  const followUp = args.followUp
-  if (followUp?.retainedChat) {
+  if (args.followUp?.retainedChat) {
     await runtime.ensureStructuredAgentSessionHost()
   }
   const { run, started, retained, effects } = createLocalWorkerStartDispatch(args, {
@@ -200,7 +197,9 @@ export async function startLocalWorker(args: {
       effects,
       onStage,
       followUp:
-        retained && followUp && !terminal ? { ...followUp, reopen: retained.publish } : followUp
+        retained && args.followUp && !terminal
+          ? { ...args.followUp, reopen: retained.publish }
+          : args.followUp
     })
     // New worktrees resolve host support after creation, so the final mode receipt may differ from preflight.
     mode = placed.mode

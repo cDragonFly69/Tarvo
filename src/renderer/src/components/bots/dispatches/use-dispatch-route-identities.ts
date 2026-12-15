@@ -164,7 +164,7 @@ export function dispatchIdentity(
   startedAt: number | null
   settledAt: number | null
   live: boolean
-  workspaceId: string
+  workspaceId: string | null
   task: string
 } {
   const route = routes.get(entry.id)

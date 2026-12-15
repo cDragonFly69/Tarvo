@@ -1,17 +1,6 @@
 // An item's links as the rows its Links section draws, in order: workers, PRs and issues, other links,
 // files. A worker's PR is listed once with the PRs, beside any link to the same PR.
-import type { BotChatTreeWorker } from './bot-chat-tree'
-import { botChatTreeWorkerState } from './bot-chat-tree-model'
-import {
-  sessionWorkerNeverStarted,
-  type OrchestrationSessionWorker
-} from '../orchestration-session-workers'
-import type {
-  BotItemIssue,
-  BotItemLinkView,
-  BotItemPullRequest,
-  BotItemWorkerState
-} from './bot-items'
+import type { BotItemIssue, BotItemLinkView, BotItemPullRequest } from './bot-items'
 import { botItemLinksOnePerChain, botItemPrRefOfUrl, botItemPrUrl } from './bot-items'
 import {
   botItemFileName,
@@ -296,50 +285,4 @@ function markOtherRepos(rows: BotItemLinkRow[]): void {
   }
 }
 
-const WORKER_STATES: Record<BotItemWorkerState, BotChatTreeWorker['state']> = {
-  working: 'running',
-  completed: 'done',
-  failed: 'failed',
-  stopped: 'failed',
-  unknown: 'unreachable',
-  missing: 'done'
-}
-
-/** A linked worker as the chats tree draws its workers; a live record wins over the link snapshot. */
-export function botItemWorkerRow(
-  link: Extract<BotItemLinkView, { kind: 'dispatch' }>,
-  record: OrchestrationSessionWorker | null = null
-): BotChatTreeWorker {
-  if (record) {
-    const state = botChatTreeWorkerState(record)
-    return {
-      key: link.ref,
-      title: record.title || link.title || link.ref,
-      state,
-      startedAt: record.startedAt,
-      ...(state === 'running' && record.backgroundWait ? { waitsOnBackground: true as const } : {}),
-      ...(record.settledAt !== null ? { settledAt: record.settledAt } : {}),
-      dispatchId: record.dispatchId,
-      ...(sessionWorkerNeverStarted(record) ? { neverStarted: true as const } : {}),
-      ...(record.agent ? { agent: record.agent } : {}),
-      ...(record.summary ? { summary: record.summary } : {}),
-      host: record.host
-    }
-  }
-  return {
-    key: link.ref,
-    title: link.title ?? link.ref,
-    state: WORKER_STATES[link.state],
-    startedAt: link.startedAt ?? 0,
-    ...(link.settledAt !== null ? { settledAt: link.settledAt } : {}),
-    dispatchId: link.latest ?? link.ref,
-    ...(link.neverStarted ? { neverStarted: true as const } : {}),
-    ...(link.host ? { hostId: link.host } : {}),
-    ...(link.agent ? { agent: link.agent } : {}),
-    ...(link.routeProviderId ? { routeProviderId: link.routeProviderId } : {}),
-    ...(link.model ? { model: link.model } : {}),
-    ...(link.effort ? { effort: link.effort } : {}),
-    ...(link.worktreeId ? { worktreeId: link.worktreeId } : {}),
-    ...(link.report ? { summary: link.report.subject } : {})
-  }
-}
+export { botItemWorkerRow } from './bot-item-worker-row'

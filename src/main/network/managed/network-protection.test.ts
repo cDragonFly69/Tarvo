@@ -36,10 +36,10 @@ test('concurrent downloads have independent activity and release both successful
     if (!address || typeof address === 'string') {
       throw new Error('Missing loopback port')
     }
-    const download = (endpoint: string) =>
+    const download = (endpoint: string, headers: Record<string, string> = {}) =>
       new Promise<string>((resolve, reject) => {
         const path = `http://127.0.0.1:${address.port}/fixture`
-        get(endpoint, { path, agent: false }, (response) => {
+        get(endpoint, { path, agent: false, headers }, (response) => {
           let body = ''
           response.setEncoding('utf8')
           response.on('data', (chunk) => {
@@ -72,7 +72,13 @@ test('concurrent downloads have independent activity and release both successful
       }
     )
     await expect(download(successful)).rejects.toMatchObject({ code: 'ECONNREFUSED' })
-    expect(await download(service.endpoint('executor'))).toBe('fixture')
+    const executorCredential = service.channelCredential('executor')!
+    const executorAuth = `Basic ${Buffer.from(
+      `${executorCredential.username}:${executorCredential.password}`
+    ).toString('base64')}`
+    expect(
+      await download(service.endpoint('executor'), { 'proxy-authorization': executorAuth })
+    ).toBe('fixture')
   } finally {
     upstream.close()
     await network?.close()

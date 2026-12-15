@@ -40,8 +40,15 @@ export function resolveLocalWorkerStartRoute(
 export function assertLocalWorkerRouteMode(
   route: CcSwitchRoute | undefined,
   mode: AgentLaunchModeReceipt,
-  effectsApplied = false
+  effectsApplied = false,
+  params?: Pick<WorkerStartInput, 'reuseRoute'>
 ): AgentLaunchModeReceipt {
+  if (params?.reuseRoute && mode.mode !== 'structured') {
+    throw new OrchestrationError(
+      'invalid_argument',
+      'Reusing a worker route requires a structured chat.'
+    )
+  }
   if (route && mode.mode !== 'structured') {
     throw new OrchestrationError(
       'capability_unsupported',

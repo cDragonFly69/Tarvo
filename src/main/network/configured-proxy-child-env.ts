@@ -13,13 +13,22 @@ const PROXY_URL_KEYS = new Set(PROXY_ENV_KEYS.map((key) => key.toLowerCase()))
 const CAPTURE_NO_PROXY = CAPTURE_PROXY_NO_PROXY
 
 function protectedExecutorEndpoint(): string | undefined {
-  return typeof protectedProxyEndpoint === 'function'
-    ? protectedProxyEndpoint('executor')
-    : undefined
+  try {
+    return typeof protectedProxyEndpoint === 'function'
+      ? protectedProxyEndpoint('executor')
+      : undefined
+  } catch {
+    // Why: tests and partial environments may not provide the strict endpoint export.
+    return undefined
+  }
 }
 
 function captureExecutorEndpoint(): string | undefined {
-  return typeof captureProxyEndpoint === 'function' ? captureProxyEndpoint('executor') : undefined
+  try {
+    return typeof captureProxyEndpoint === 'function' ? captureProxyEndpoint('executor') : undefined
+  } catch {
+    return undefined
+  }
 }
 
 export function gitProxyEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {

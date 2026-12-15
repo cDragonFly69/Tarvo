@@ -10,10 +10,7 @@ import { clientModelBrand, nativeChatModelBrand } from './native-chat-model-bran
 import { isOfficialOrSubscriptionProvider } from './provider-source-categories'
 import { isProviderApiAuth } from './provider-auth-mode'
 import { providerModelCatalog } from '@/hooks/provider-model-catalog-store'
-import {
-  resolveModelSourceSwitch,
-  type ModelSourceCatalogs
-} from './cross-client-api-source'
+import { resolveModelSourceSwitch, type ModelSourceCatalogs } from './cross-client-api-source'
 import {
   ANTIGRAVITY_ACCOUNT_PREFIX,
   antigravityAccountIdFromProviderId,

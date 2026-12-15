@@ -23,7 +23,6 @@ import type { StructuredAgentSessionHost } from '../../../../../native-chat/agen
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { CcSwitchRoute } from '../../../../../../shared/cc-switch/cc-switch-types'
-import { ANTIGRAVITY_LEVEL_SUFFIX } from '../../../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-antigravity'
 import { antigravityListedFamilySelection } from '../../../../../acp/acp-dialects/antigravity-dialect'
 import type { AgentSessionRecord } from '../../../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { TavroRuntimeService } from '../../../../tavro-runtime'
@@ -48,7 +47,10 @@ import {
   type StructuredWorkerIdentity
 } from '../../../../orchestration/terminal-authority/structured-sessions/structured-worker-identity'
 import { createStructuredAgentSessionForWorktree } from '../../structured-sessions/creation/structured-agent-session-create'
-import { resolveStructuredWorkerRouteLaunch } from './structured-worker-route-options'
+import {
+  resolveStructuredWorkerRouteLaunch,
+  structuredWorkerModelReplacesSavedSelection
+} from './structured-worker-route-options'
 
 // The worker's handle, keyed by its root session: a reused worker outlives the Dispatch that created it.
 // Its mail waits on journal edges only while mail is parked, through that mail's own watch.
@@ -90,14 +92,6 @@ export function rebindReusedStructuredWorker(handle: string, db: OrchestrationDb
   if (identity) {
     ensureStructuredWorkerSessionBinding(identity)
   }
-}
-
-/** A leveled Antigravity id names its effort, so a saved effort for the seeded model must not override it (#45701). */
-function structuredWorkerModelReplacesSavedSelection(
-  agent: TuiAgent,
-  model: string | undefined
-): boolean {
-  return agent === 'antigravity' && model !== undefined && ANTIGRAVITY_LEVEL_SUFFIX.test(model)
 }
 
 /** A chat lists a leveled id's family with a level picker, so seed that row while the chat is at

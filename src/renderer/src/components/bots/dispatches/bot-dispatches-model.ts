@@ -217,9 +217,7 @@ export function useBotDispatches(bot: Bot): GroupedBotDispatches {
         dispatchId,
         itemNeedsOwner,
         botId: bot.id,
-        itemUid:
-          item?.uid ??
-          (worktree ? findBotDispatchItemUid(worktree, botItems) : null),
+        itemUid: item?.uid ?? (worktree ? findBotDispatchItemUid(worktree, botItems) : null),
         title:
           worker?.title ||
           item?.title ||
@@ -271,15 +269,5 @@ export function useBotDispatches(bot: Bot): GroupedBotDispatches {
       }
     }
     return groupBotDispatches(entries)
-  }, [
-    activity,
-    bot,
-    botItems,
-    childWorktrees,
-    now,
-    projection,
-    repos,
-    sessionIds,
-    statusById
-  ])
+  }, [activity, bot, botItems, childWorktrees, now, projection, repos, sessionIds, statusById])
 }

@@ -86,10 +86,7 @@ class WipeFrame extends Component<WipeProps, unknown, Snapshot> {
 
   render() {
     return (
-      <div
-        className={this.props.className}
-        data-native-chat-thinking={this.props.thinkingStyle}
-      >
+      <div className={this.props.className} data-native-chat-thinking={this.props.thinkingStyle}>
         <div ref={this.content}>{this.props.children}</div>
       </div>
     )

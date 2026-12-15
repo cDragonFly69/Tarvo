@@ -39,8 +39,6 @@ import {
 export type { ManagedNetworkSource, ResolvedHttpRoute }
 export type NetworkServiceOptions = NetworkCaptureOptions
 
-type ChatSocketPorts = Duplex & { localPort?: number; remotePort?: number }
-
 export class NetworkService {
   readonly monitor = new NetworkMonitor()
   private readonly settings: NetworkSettingsStore
@@ -253,7 +251,7 @@ export class NetworkService {
     if (channel.processName) {
       entry.processName = channel.processName
     } else if (channel.source === 'executor' && !channel.ephemeral) {
-      const socket = client as ChatSocketPorts
+      const socket = client as Duplex & { localPort?: number; remotePort?: number }
       this.capture.queueOwnerAttribution(channel.key, entry, socket.localPort, socket.remotePort)
     }
     const active: ManagedConnection = { entry, client, abort: new AbortController() }
