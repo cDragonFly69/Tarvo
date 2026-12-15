@@ -443,6 +443,10 @@
   --text-2xs--line-height: calc(1 / 0.6875);
   --text-3xs: 0.625rem;
   --text-3xs--line-height: calc(0.875 / 0.625);
+  --text-4xs: 0.5rem;
+  --text-4xs--line-height: 1;
+  --text-5xs: 0.4375rem;
+  --text-5xs--line-height: 1;
   --text-settings-detail: 0.75rem;
   --text-settings-detail--line-height: 1.5;
   --text-settings-heading: 1rem;
@@ -1410,6 +1414,11 @@ body[data-modal-overlay-open]
     @apply border-border outline-ring/50;
   }
 
+  /* Why: match T3 Code's lighter default lucide stroke; explicit stroke-* utilities still win. */
+  :where(svg.lucide[stroke-width='2']) {
+    stroke-width: 1.75;
+  }
+
   body {
     @apply bg-background text-foreground;
     margin: 0;
@@ -2281,13 +2290,7 @@ html.native-shell .app-layout {
   cursor: pointer;
   font-size: 12px;
   line-height: 1.2;
-  font-family:
-    ui-monospace,
-    SFMono-Regular,
-    SF Mono,
-    Menlo,
-    Consolas,
-    monospace;
+  font-family: var(--font-mono);
   white-space: nowrap;
   text-align: left;
 }
