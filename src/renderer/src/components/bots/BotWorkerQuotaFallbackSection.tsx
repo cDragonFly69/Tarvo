@@ -1,5 +1,4 @@
-// The quota fallback cards shown at the top of a bot's Activity panel while a worker waits on quota.
-import { useState } from 'react'
+// The quota fallback cards shown in a bot's Needs you group while a worker waits on quota.
 import type {
   BotWorkerQuotaFallbackBlock,
   BotWorkerQuotaFallbackChoice
@@ -13,33 +12,32 @@ export type BotQuotaFallbackNeedsYou = {
     block: BotWorkerQuotaFallbackBlock,
     choice: BotWorkerQuotaFallbackChoice
   ) => Promise<void>
+  onQuotaFallbackDismiss?: (blockId: string) => void
 }
 
 export function BotWorkerQuotaFallbackSection({
   blocks,
-  onConfirm
+  onConfirm,
+  onDismiss
 }: {
   blocks: readonly BotWorkerQuotaFallbackBlock[]
   onConfirm: (
     block: BotWorkerQuotaFallbackBlock,
     choice: BotWorkerQuotaFallbackChoice
   ) => Promise<void>
+  onDismiss?: (blockId: string) => void
 }): React.JSX.Element | null {
-  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set())
-  const visible = blocks.filter((block) => !dismissed.has(block.id))
-  if (visible.length === 0) {
+  if (blocks.length === 0) {
     return null
   }
   return (
     <div className="flex flex-col gap-2" data-bot-quota-fallbacks="">
-      {visible.map((block) => (
+      {blocks.map((block) => (
         <BotWorkerQuotaFallbackCard
           key={block.id}
           block={block}
           onConfirm={(choice) => onConfirm(block, choice)}
-          onDismiss={(id) =>
-            setDismissed((current) => (current.has(id) ? current : new Set(current).add(id)))
-          }
+          {...(onDismiss ? { onDismiss } : {})}
         />
       ))}
     </div>

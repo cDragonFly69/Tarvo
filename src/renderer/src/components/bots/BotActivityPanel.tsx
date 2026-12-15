@@ -5,7 +5,6 @@ import { useBotHostOffline } from '@/lib/bot-host-views'
 import { useNow } from '@/lib/window-activity/use-now'
 import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../shared/bot-types'
-import type { BotItem } from '../../../../shared/bots/bot-items'
 import { ChatWorkersActivity } from './ChatWorkersActivity'
 import { BotUpNextSection } from './BotUpNextSection'
 import { NO_ACTIVITY, useBotActivityAuthorityRead } from './use-bot-activity'
@@ -45,9 +44,6 @@ import { useBotItemWalk } from './items/use-bot-item-walk'
 import { useBotItemBackFocus } from './items/use-bot-item-back-focus'
 import { useBotItemsShownList } from './items/use-bot-items-shown-list'
 import { useRightSidebarGutterResize } from '@/components/right-sidebar/layout/right-sidebar-gutter-resize'
-import { useBotWorkerQuotaFallbacks } from './use-bot-worker-quota-fallbacks'
-
-const NO_ITEMS: readonly BotItem[] = []
 
 /** Focus after the panel shows Activity again: the gear that opened settings. */
 function focusGearAfterClose(panel: HTMLElement | null): void {
@@ -117,7 +113,6 @@ function BotActivityTab({ bot }: { bot: Bot }): React.JSX.Element {
   const now = useBotNow(bot)
   const items = useBotItems(bot)
   const read = items.read
-  const quotaFallbacks = useBotWorkerQuotaFallbacks(bot, read?.items ?? NO_ITEMS)
   const seenAtOpen = useBotItemsSeenAtOpen(bot, read, items.landed)
   const [filter, setFilterState] = useState<BotItemFilter>(BOT_ITEM_NO_FILTER)
   // The row Back returns focus to; another filter shows other rows.
@@ -164,16 +159,24 @@ function BotActivityTab({ bot }: { bot: Bot }): React.JSX.Element {
       needs: now.needs,
       stoppedForSignIn,
       itemOf: (dispatchId: string) => byDispatch.get(dispatchId) ?? null,
-      ...(quotaFallbacks.fallbacks.length > 0
+      ...(now.quotaFallbacks.length > 0
         ? {
-            quotaFallbacks: quotaFallbacks.fallbacks,
-            onQuotaFallback: quotaFallbacks.submit
+            quotaFallbacks: now.quotaFallbacks,
+            onQuotaFallback: now.submitQuotaFallback,
+            onQuotaFallbackDismiss: now.dismissQuotaFallback
           }
         : {})
     }
-  }, [read, now.needs, stoppedForSignIn, quotaFallbacks.fallbacks, quotaFallbacks.submit])
+  }, [
+    read,
+    now.needs,
+    now.quotaFallbacks,
+    now.submitQuotaFallback,
+    now.dismissQuotaFallback,
+    stoppedForSignIn
+  ])
   // The badge's count, unfiltered: the header's dot and line say what the Items tab says.
-  const needsYou = useBotNeedsYouCount(bot, now, quotaFallbacks.fallbacks.length)
+  const needsYou = useBotNeedsYouCount(bot, now)
   const hasConnectorNeed = now.needs.some((need) => need.kind === 'connector')
   const rowName = (row: BotAutomationCardRow): string =>
     row.kind === 'look-around'

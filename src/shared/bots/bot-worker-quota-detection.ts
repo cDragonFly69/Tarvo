@@ -71,7 +71,8 @@ const QUOTA_PATTERNS: readonly {
   {
     kind: 'balance-insufficient',
     detail: () => 'Insufficient balance',
-    pattern: /insufficient[_ ]?balance|balance (?:is )?(?:insufficient|too low)|余额不足/i
+    pattern:
+      /insufficient[_ ]?balance|balance (?:is )?(?:insufficient|too low)|(?:余额|账户余额|额度)不足/i
   },
   {
     kind: 'insufficient-quota',
@@ -89,7 +90,7 @@ const QUOTA_PATTERNS: readonly {
     detail: (text) =>
       /individual quota reached/i.test(text) ? 'Individual quota reached' : 'Quota exceeded',
     pattern:
-      /individual quota reached|resource_exhausted|quota (?:has been |was |is )?(?:exceeded|exhausted|reached)|quota_exceeded|out of quota|配额/i
+      /individual quota reached|resource_exhausted|quota (?:has been |was |is )?(?:exceeded|exhausted|reached)|quota_exceeded|out of quota|配额(?:已)?(?:用尽|耗尽|达到上限|超限|超出)|额度(?:已)?(?:用尽|耗尽|达到上限)/i
   },
   {
     kind: 'usage-limit',
@@ -163,15 +164,12 @@ export function detectBotWorkerQuotaExhaustion(
   if (!text) {
     return null
   }
+  if (TRANSIENT_FAILURE.test(text)) {
+    return null
+  }
   for (const entry of QUOTA_PATTERNS) {
     if (!entry.pattern.test(text)) {
       continue
-    }
-    if (entry.kind === 'usage-limit' && TRANSIENT_FAILURE.test(text)) {
-      const strong = /usage limit|hit your limit|out of extra usage/i.test(text)
-      if (!strong) {
-        return null
-      }
     }
     const resetsAt = resetAtOf(input, text, now)
     return {

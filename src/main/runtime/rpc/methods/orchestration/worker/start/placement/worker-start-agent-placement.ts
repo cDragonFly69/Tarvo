@@ -5,6 +5,7 @@ import type { RuntimeTerminalCreate } from '../../../../../../../../shared/termi
 
 import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
+import type { CcSwitchRoute } from '../../../../../../../../shared/cc-switch/cc-switch-types'
 import { executeAgentLaunch } from '../../../../../../../agent-launch/agent-launch-executor'
 import type { AgentLaunchSurfaceFactory } from '../../../../../../../agent-launch/agent-launch-surface-factories'
 import type { TavroRuntimeService } from '../../../../../../tavro-runtime'
@@ -67,6 +68,8 @@ type WorkerAgentPlacementArgs = {
     preferences: AgentLaunchPreferences | undefined
     receipt: OrchestrationWorkerLaunchReceipt
   }
+  /** The selected CC Switch provider/account route for a structured worker session. */
+  ccSwitchRoute?: CcSwitchRoute | undefined
   effects: WorkerEffect[]
   /** Attributes a throw to the step that was running, the way the caller's own stages do. */
   onStage: (stage: string) => void
@@ -263,6 +266,7 @@ function workerSurfaceFactory(
         agent,
         dispatchId: args.dispatchId,
         ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
+        ...(args.ccSwitchRoute ? { ccSwitchRoute: args.ccSwitchRoute } : {}),
         effects: args.effects
       })
       onStructuredSession(session)

@@ -1,5 +1,5 @@
-// Blocked bot workers joined to their items, and the structured selection sent back to the bot.
-import type { BotItem } from './bot-items'
+// Blocked bot workers joined to their open items, and the structured selection sent back to the bot.
+import { isOpenBotItemStatus, type BotItem, type BotItemLinkView } from './bot-items'
 import {
   detectBotWorkerQuotaExhaustion,
   type BotWorkerQuotaKind
@@ -11,6 +11,13 @@ export {
   type BotWorkerQuotaDetectionInput,
   type BotWorkerQuotaKind
 } from './bot-worker-quota-detection'
+export {
+  botWorkerQuotaFallbackComment,
+  botWorkerQuotaFallbackCommand,
+  botWorkerQuotaFallbackStartParams,
+  validateBotWorkerQuotaFallbackChoice
+} from './bot-worker-quota-fallback-retry'
+export type { BotWorkerQuotaFallbackChoice } from './bot-worker-quota-fallback-retry-types'
 
 /** A blocked worker to show in the bot panel, joined to its item. */
 export type BotWorkerQuotaFallbackBlock = {
@@ -31,6 +38,7 @@ export type BotWorkerQuotaFallbackBlock = {
   resetsAt?: number
   autoContinue: boolean
   sessionId?: string
+  worktreeId?: string | null
 }
 
 export type BotWorkerQuotaFallbackStop = {
@@ -46,23 +54,41 @@ export type BotWorkerQuotaFallbackStop = {
 
 export type BotWorkerQuotaFallbackWorker = {
   dispatchId?: string
+  /** The structured worker chat session, for exact matching to a status-feed stop. */
+  sessionId?: string | null
   title: string
   agent?: string
   worktreeId?: string
 }
 
-/** The selection the owner picked and the bot is asked to continue with. */
-export type BotWorkerQuotaFallbackChoice = {
-  agent: string
-  providerId?: string
-  accountId?: string
-  model: string
-  effort?: string
-  providerName?: string
-  accountName?: string
+type DispatchLink = Extract<BotItemLinkView, { kind: 'dispatch' }>
+
+const chainOf = (link: DispatchLink): string => link.latest ?? link.ref
+const activeLink = (link: DispatchLink): boolean =>
+  link.state === 'working' || link.state === 'completed'
+
+/** A newer dispatch already owns this item's latest work; the old quota failure is history. */
+function itemTakenOver(item: BotItem, dispatchId: string): boolean {
+  return item.links.some(
+    (link) => link.kind === 'dispatch' && chainOf(link) !== dispatchId && activeLink(link)
+  )
 }
 
-/** Every live usage-limit stop and item-linked quota failure that can be continued on an item. */
+function workerForStop(
+  stop: BotWorkerQuotaFallbackStop,
+  bySession: ReadonlyMap<string, BotWorkerQuotaFallbackWorker>,
+  byWorkspace: ReadonlyMap<string, BotWorkerQuotaFallbackWorker[]>
+): BotWorkerQuotaFallbackWorker | undefined {
+  const exact = bySession.get(stop.sessionId)
+  if (exact) {
+    return !exact.worktreeId || exact.worktreeId === stop.workspaceId ? exact : undefined
+  }
+  // Older hosts may not name a worker's session: match a workspace only when it names one worker.
+  const inWorkspace = byWorkspace.get(stop.workspaceId) ?? []
+  return inWorkspace.length === 1 ? inWorkspace[0] : undefined
+}
+
+/** Open items with a latest active or quota-blocked dispatch that really ran out of quota. */
 export function collectBotWorkerQuotaFallbacks(input: {
   stops: readonly BotWorkerQuotaFallbackStop[]
   workers: readonly BotWorkerQuotaFallbackWorker[]
@@ -70,39 +96,52 @@ export function collectBotWorkerQuotaFallbacks(input: {
   now?: number
 }): BotWorkerQuotaFallbackBlock[] {
   const now = input.now ?? Date.now()
-  const byWorkspace = new Map<string, BotWorkerQuotaFallbackWorker>()
+  const byWorkspace = new Map<string, BotWorkerQuotaFallbackWorker[]>()
+  const bySession = new Map<string, BotWorkerQuotaFallbackWorker>()
   const byDispatch = new Map<string, BotWorkerQuotaFallbackWorker>()
   for (const worker of input.workers) {
     if (!worker.dispatchId) {
       continue
     }
-    if (worker.worktreeId && !byWorkspace.has(worker.worktreeId)) {
-      byWorkspace.set(worker.worktreeId, worker)
+    if (worker.sessionId) {
+      bySession.set(worker.sessionId, worker)
+    }
+    if (worker.worktreeId) {
+      const list = byWorkspace.get(worker.worktreeId) ?? []
+      list.push(worker)
+      byWorkspace.set(worker.worktreeId, list)
     }
     if (!byDispatch.has(worker.dispatchId)) {
       byDispatch.set(worker.dispatchId, worker)
     }
   }
-  const itemByDispatch = new Map<string, BotItem>()
+  const itemLinkByDispatch = new Map<string, { item: BotItem; link: DispatchLink }>()
   for (const item of input.items) {
+    if (!isOpenBotItemStatus(item.status)) {
+      continue
+    }
     for (const link of item.links) {
       if (link.kind !== 'dispatch') {
         continue
       }
-      itemByDispatch.set(link.ref, item)
+      itemLinkByDispatch.set(link.ref, { item, link })
       if (link.latest) {
-        itemByDispatch.set(link.latest, item)
+        itemLinkByDispatch.set(link.latest, { item, link })
       }
     }
   }
   const blocks = new Map<string, BotWorkerQuotaFallbackBlock>()
   for (const stop of input.stops) {
-    const worker = byWorkspace.get(stop.workspaceId)
-    if (!worker?.dispatchId) {
+    const worker = workerForStop(stop, bySession, byWorkspace)
+    if (!worker?.dispatchId || blocks.has(worker.dispatchId)) {
       continue
     }
-    const item = itemByDispatch.get(worker.dispatchId)
-    if (!item) {
+    const found = itemLinkByDispatch.get(worker.dispatchId)
+    if (!found || chainOf(found.link) !== worker.dispatchId) {
+      continue
+    }
+    const { item, link } = found
+    if (link.state === 'completed' || itemTakenOver(item, worker.dispatchId)) {
       continue
     }
     const detection = detectBotWorkerQuotaExhaustion({
@@ -110,7 +149,7 @@ export function collectBotWorkerQuotaFallbacks(input: {
       resetsAt: stop.at,
       now
     })
-    if (!detection || blocks.has(worker.dispatchId)) {
+    if (!detection) {
       continue
     }
     blocks.set(worker.dispatchId, {
@@ -129,20 +168,28 @@ export function collectBotWorkerQuotaFallbacks(input: {
       reasonDetail: detection.detail,
       ...(detection.resetsAt !== undefined ? { resetsAt: detection.resetsAt } : {}),
       autoContinue: stop.auto,
-      sessionId: stop.sessionId
+      sessionId: stop.sessionId,
+      worktreeId: worker.worktreeId ?? null
     })
   }
   for (const item of input.items) {
+    if (!isOpenBotItemStatus(item.status)) {
+      continue
+    }
     for (const link of item.links) {
-      if (link.kind !== 'dispatch' || !link.reason) {
+      if (
+        link.kind !== 'dispatch' ||
+        !link.reason ||
+        (link.state !== 'failed' && link.state !== 'stopped')
+      ) {
+        continue
+      }
+      const dispatchId = chainOf(link)
+      if (blocks.has(dispatchId) || itemTakenOver(item, dispatchId)) {
         continue
       }
       const detection = detectBotWorkerQuotaExhaustion({ reason: link.reason, now })
       if (!detection) {
-        continue
-      }
-      const dispatchId = link.latest ?? link.ref
-      if (blocks.has(dispatchId) || blocks.has(link.ref)) {
         continue
       }
       const worker = byDispatch.get(dispatchId) ?? byDispatch.get(link.ref)
@@ -161,7 +208,8 @@ export function collectBotWorkerQuotaFallbacks(input: {
         reasonKind: detection.kind,
         reasonDetail: detection.detail,
         ...(detection.resetsAt !== undefined ? { resetsAt: detection.resetsAt } : {}),
-        autoContinue: false
+        autoContinue: false,
+        worktreeId: worker?.worktreeId ?? null
       })
     }
   }
@@ -171,62 +219,4 @@ export function collectBotWorkerQuotaFallbacks(input: {
       a.itemNumber - b.itemNumber ||
       a.id.localeCompare(b.id)
   )
-}
-
-function cleanField(value: string, max: number): string {
-  let out = ''
-  for (const ch of value) {
-    const code = ch.codePointAt(0) ?? 0
-    out += code < 32 || code === 127 ? ' ' : ch
-  }
-  return out.replace(/\s+/g, ' ').trim().slice(0, max)
-}
-
-/** The owner comment that wakes the bot's chat and says exactly how to continue the worker. */
-export function botWorkerQuotaFallbackComment(input: {
-  taskTitle: string
-  dispatchId: string | null
-  choice: BotWorkerQuotaFallbackChoice
-}): string {
-  const { choice } = input
-  const task = cleanField(input.taskTitle, 200) || 'the stopped worker'
-  const dispatchId = input.dispatchId ? cleanField(input.dispatchId, 128) : null
-  const agent = cleanField(choice.agent, 64)
-  const model = cleanField(choice.model, 512)
-  const effort = choice.effort ? cleanField(choice.effort, 32) : undefined
-  const providerId = choice.providerId ? cleanField(choice.providerId, 256) : undefined
-  const accountId = choice.accountId ? cleanField(choice.accountId, 256) : undefined
-  const providerName = choice.providerName ? cleanField(choice.providerName, 200) : undefined
-  const accountName = choice.accountName ? cleanField(choice.accountName, 200) : undefined
-  const retryFlags = [
-    dispatchId ? `--retry-of ${dispatchId}` : null,
-    `--agent ${agent}`,
-    `--model ${model}`,
-    effort ? `--effort ${effort}` : null
-  ]
-    .filter(Boolean)
-    .join(' ')
-  return [
-    `Quota fallback for worker "${task}"${dispatchId ? ` (dispatch:${dispatchId})` : ''}: continue the work now with the settings below instead of waiting for the original quota to reset.`,
-    ...(providerId || providerName
-      ? [
-          `- Provider: ${providerName ?? providerId}${providerId ? ` (providerId: ${providerId})` : ''}`
-        ]
-      : []),
-    ...(accountId || accountName
-      ? [`- Account: ${accountName ?? accountId}${accountId ? ` (accountId: ${accountId})` : ''}`]
-      : []),
-    `- Agent: ${agent}`,
-    `- Model: ${model}`,
-    ...(effort ? [`- Effort: ${effort}`] : []),
-    `Retry the failed dispatch with \`tavro orchestration worker-start ${retryFlags}\` (select the provider/account above if it differs from the default) and do not ask me to repeat the configuration.`,
-    `[quota-fallback] ${JSON.stringify({
-      dispatchId,
-      agent,
-      ...(providerId ? { providerId } : {}),
-      ...(accountId ? { accountId } : {}),
-      model,
-      ...(effort ? { effort } : {})
-    })}`
-  ].join('\n')
 }

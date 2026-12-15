@@ -97,8 +97,19 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
       closeItem()
     }
   }, [unowned, closeItem])
-  const asking = merged.needs.length + merged.stoppedForSignIn.length > 0
+  const groupQuotaFallbacks = useMemo(() => merged.quotaFallbacks ?? [], [merged.quotaFallbacks])
+  const asking =
+    merged.needs.length + merged.stoppedForSignIn.length + groupQuotaFallbacks.length > 0
   const rows = merged.shown.length > 0 || asking
+  const quotaAsks = useMemo(() => {
+    const byKey = new Map<string, (typeof groupQuotaFallbacks)[number]>()
+    const quotaFallbacks = groupQuotaFallbacks.map((entry) => {
+      const id = `${entry.bot.hostId}:${entry.bot.id}:${entry.block.id}`
+      byKey.set(id, entry)
+      return { ...entry.block, id }
+    })
+    return { quotaFallbacks, byKey }
+  }, [groupQuotaFallbacks])
   // Keep row placement stable until the group changes.
   const { placeOf, placed } = useMemo(() => {
     const groupIds = new Set(botGroupSessionIds([group, ...(group.threads ?? [])]))
@@ -236,7 +247,24 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
               asks={{
                 needs: merged.needs,
                 stoppedForSignIn: merged.stoppedForSignIn,
-                itemOf: merged.itemOf
+                itemOf: merged.itemOf,
+                ...(quotaAsks.quotaFallbacks.length > 0
+                  ? {
+                      quotaFallbacks: quotaAsks.quotaFallbacks,
+                      onQuotaFallback: async (block, choice) => {
+                        const entry = quotaAsks.byKey.get(block.id)
+                        if (entry) {
+                          await entry.submit(entry.block, choice)
+                        }
+                      },
+                      onQuotaFallbackDismiss: (id: string) => {
+                        const entry = quotaAsks.byKey.get(id)
+                        if (entry) {
+                          entry.dismiss(entry.block.id)
+                        }
+                      }
+                    }
+                  : {})
               }}
               offline={merged.offline}
               focusFallback={scroll}

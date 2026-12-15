@@ -47,6 +47,7 @@ import {
   recordWorkerStartOutcome
 } from '../../../../../orchestration/workers/launch/worker-start-card'
 import { rebindReusedStructuredWorker } from '../../structured-workers/orchestration-structured-worker-session'
+import { assertLocalWorkerRouteMode, resolveLocalWorkerStartRoute } from './worker-start-route'
 import { placedWorkerParty, type WorkerFollowUp } from '../follow-up/worker-follow-up-placement'
 
 export async function startLocalWorker(args: {
@@ -108,6 +109,7 @@ export async function startLocalWorker(args: {
         : { worktree: existingWorktree }
   })
 
+  const ccSwitchRoute = resolveLocalWorkerStartRoute(params, agent, launch.preferences)
   const creationTarget = createsWorktree
     ? await creationTargetFor(coordinatorWorktreeId)
     : undefined
@@ -128,6 +130,7 @@ export async function startLocalWorker(args: {
   const decided = lineageModeForResolvedAgent(runtime, args.mode, { ...args, params, agent })
   const host = { runtime, agent, resolvedWorktree, creationTarget, terminal: params.terminal }
   let mode = chatWorkerMode(await preflightWorkerAgentOnHost({ ...host, mode: decided }), chat)
+  assertLocalWorkerRouteMode(ccSwitchRoute, mode)
 
   const followUp = args.followUp
   if (followUp?.retainedChat) {
@@ -193,6 +196,7 @@ export async function startLocalWorker(args: {
       mode,
       agent,
       launch,
+      ...(ccSwitchRoute ? { ccSwitchRoute } : {}),
       effects,
       onStage,
       followUp:

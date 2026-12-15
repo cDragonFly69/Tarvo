@@ -1,6 +1,14 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  act,
+  screen,
+  waitFor
+} from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   BotWorkerQuotaFallbackBlock,
@@ -14,6 +22,11 @@ import { getDefaultSettings } from '../../../../shared/tavro-profiles/constants'
 import { useAppStore } from '@/store'
 import { BotWorkerQuotaFallbackCard } from './BotWorkerQuotaFallbackCard'
 import { BotWorkerQuotaFallbackSection } from './BotWorkerQuotaFallbackSection'
+import {
+  dismissBotQuotaFallback,
+  resetBotQuotaFallbackDismissals,
+  useDismissedBotQuotaFallbacks
+} from './bot-quota-fallback-dismissals'
 
 const reset = Date.parse('2026-12-15T15:00:00Z')
 
@@ -98,6 +111,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  resetBotQuotaFallbackDismissals()
 })
 
 async function pickOption(label: string, option: string): Promise<void> {
@@ -186,6 +200,22 @@ describe('BotWorkerQuotaFallbackSection', () => {
     const onConfirm = vi.fn(async () => {})
     const view = render(<BotWorkerQuotaFallbackSection blocks={[]} onConfirm={onConfirm} />)
     expect(view.container.querySelector('[data-bot-quota-fallbacks]')).toBeNull()
+  })
+
+  it('dismisses a card through the shared dismissal store and stops counting it', () => {
+    const onConfirm = vi.fn(async () => {})
+    const onDismiss = vi.fn()
+    render(
+      <BotWorkerQuotaFallbackSection blocks={[block]} onConfirm={onConfirm} onDismiss={onDismiss} />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }))
+    expect(onDismiss).toHaveBeenCalledWith(block.id)
+    expect(screen.queryByText('Fix billing')).toBeNull()
+
+    const { result } = renderHook(() => useDismissedBotQuotaFallbacks('local:bot-1'))
+    expect(result.current.size).toBe(0)
+    act(() => dismissBotQuotaFallback('local:bot-1', block.id))
+    expect(result.current.has(block.id)).toBe(true)
   })
 
   it('does not mount a card for a worker that failed on a network error', () => {

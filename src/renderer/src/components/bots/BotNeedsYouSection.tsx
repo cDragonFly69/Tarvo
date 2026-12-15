@@ -330,7 +330,6 @@ export function BotNeedsYouSection({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const { needs, stoppedForSignIn, itemOf } = asks
-  const quotaFallbacks = asks.quotaFallbacks ?? []
   const [expanded, setExpanded] = useState(() => {
     const at = revealUid ? items.findIndex((item) => item.uid === revealUid) : -1
     return at >= 0 && needs.length + stoppedForSignIn.length + at >= NEEDS_YOU_CAP
@@ -362,17 +361,20 @@ export function BotNeedsYouSection({
     focusFallback
   )
   if (!fold.folds && expanded && !offline) {
-    // Few rows to fold: reopened once they grow back; offline keeps every row open.
     setExpanded(false)
   }
-  if (rows.length === 0 && quotaFallbacks.length === 0) {
+  if (rows.length === 0 && (asks.quotaFallbacks?.length ?? 0) === 0) {
     return null
   }
   const shown = new Set(fold.visible)
   return (
     <div ref={cardRef} className="contents" onFocus={onFocus} onBlur={onBlur}>
-      {quotaFallbacks.length > 0 && asks.onQuotaFallback ? (
-        <BotWorkerQuotaFallbackSection blocks={quotaFallbacks} onConfirm={asks.onQuotaFallback} />
+      {(asks.quotaFallbacks?.length ?? 0) > 0 && asks.onQuotaFallback ? (
+        <BotWorkerQuotaFallbackSection
+          blocks={asks.quotaFallbacks!}
+          onConfirm={asks.onQuotaFallback}
+          {...(asks.onQuotaFallbackDismiss ? { onDismiss: asks.onQuotaFallbackDismiss } : {})}
+        />
       ) : null}
       <NeedsYouRowCommit value={rowCommitted}>
         <div role="list" aria-label={botItemGroupName('needs_you', t)} className="contents">

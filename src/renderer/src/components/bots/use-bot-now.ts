@@ -16,13 +16,30 @@ import { useBotActivity } from './use-bot-activity'
 import { useBotChatTree } from './use-bot-chat-tree'
 import { useBotConnectorEntries, type BotConnectorEntry } from './bot-connector-entries'
 import { usePairedServerAsks } from './use-paired-server-asks'
+import type { BotItem } from '../../../../shared/bots/bot-items'
+import type {
+  BotWorkerQuotaFallbackBlock,
+  BotWorkerQuotaFallbackChoice
+} from '../../../../shared/bots/bot-worker-quota-fallback'
+import { useBotItems } from './items/use-bot-items'
+import { useBotWorkerQuotaFallbacks } from './use-bot-worker-quota-fallbacks'
 
-export type BotNowView = BotNow<BotConnectorEntry, HostAccessRequest>
+const NO_ITEMS: readonly BotItem[] = []
+
+export type BotNowView = BotNow<BotConnectorEntry, HostAccessRequest> & {
+  submitQuotaFallback: (
+    block: BotWorkerQuotaFallbackBlock,
+    choice: BotWorkerQuotaFallbackChoice
+  ) => Promise<void>
+  dismissQuotaFallback: (blockId: string) => void
+}
 export type BotNeedView = BotNeed<BotConnectorEntry, HostAccessRequest>
 
 /** What needs the owner and what is working, for the panel header, Activity tab and list, and panel toggle. */
 export function useBotNow(bot: Bot | null): BotNowView {
   const activity = useBotActivity(bot)
+  const itemsRead = useBotItems(bot).read
+  const quota = useBotWorkerQuotaFallbacks(bot, itemsRead?.items ?? NO_ITEMS)
   const chatState = useAppStore((s) =>
     bot?.chatSessionId
       ? (s.agentStatusByPaneKey.get(structuredAgentSessionStatusPaneKey(bot.chatSessionId))
@@ -49,24 +66,44 @@ export function useBotNow(bot: Bot | null): BotNowView {
     [requests, botId, hostId]
   )
   const pairedAsks = usePairedServerAsks(bot)
+  const now = useMemo(
+    () =>
+      botNow({
+        activity,
+        chatState,
+        connectors,
+        accessRequests,
+        waitingSideChats,
+        pairedAsks,
+        quotaFallbacks: quota.fallbacks,
+        quotaFallbackNeedsYou: quota.fallbackNeedsYouCount
+      }),
+    [
+      activity,
+      chatState,
+      connectors,
+      accessRequests,
+      waitingSideChats,
+      pairedAsks,
+      quota.fallbacks,
+      quota.fallbackNeedsYouCount
+    ]
+  )
   return useMemo(
-    () => botNow({ activity, chatState, connectors, accessRequests, waitingSideChats, pairedAsks }),
-    [activity, chatState, connectors, accessRequests, waitingSideChats, pairedAsks]
+    () => ({
+      ...now,
+      submitQuotaFallback: quota.submit,
+      dismissQuotaFallback: quota.dismiss
+    }),
+    [now, quota.submit, quota.dismiss]
   )
 }
 
 /** The bot's Needs you count, unfiltered (`botNeedsYouCount`): the Items tab badge, the panel toggle,
  *  the header's dot and its line's count all read this. */
-export function useBotNeedsYouCount(
-  bot: Bot | null,
-  now: Pick<BotNowView, 'needsYou'>,
-  extraNeedsYou = 0
-): number {
+export function useBotNeedsYouCount(bot: Bot | null, now: Pick<BotNowView, 'needsYou'>): number {
   // The host's own count, sent with each items change: no surface reads the item list for it.
-  const count = botNeedsYouCount(
-    now.needsYou,
-    (useListedBotItemsNeedingOwner(bot) ?? 0) + extraNeedsYou
-  )
+  const count = botNeedsYouCount(now.needsYou, useListedBotItemsNeedingOwner(bot) ?? 0)
   // The sidebar row and Cmd+J say this number too, without reads of their own.
   usePublishBotNeedsYou(bot, count)
   return count

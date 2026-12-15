@@ -31,6 +31,8 @@ export type BotItemOwnerStatusInput = {
   comment?: string
   /** With Waiting, which needs it: what it waits on. */
   note?: string
+  /** Retry key: a second call with the same id returns the first result, writing nothing new. */
+  requestId?: string
 }
 
 export type BotItemOwnerOutcome = { uid: string; eventId: number | null; woke: boolean }
@@ -207,8 +209,14 @@ export class BotItemsOwner extends BotItemsWrites {
     now: number
   ): BotItemOwnerOutcome {
     const item = this.requireItem(uid)
+    if (input.requestId !== undefined) {
+      const made = this.ownerCommentByRequest(uid, input.requestId)
+      if (made !== null) {
+        return { uid, eventId: made, woke: false }
+      }
+    }
     const comment = input.comment?.trim()
-      ? this.writeOwnerComment(item, input.comment, actor, now)
+      ? this.writeOwnerComment(item, input.comment, actor, now, [], input.requestId)
       : null
     if (item.status === input.to && (wait === null || wait === this.waitText(item))) {
       if (comment !== null) {

@@ -271,6 +271,7 @@ export function botChatTreeDispatchWorker(
       ? { hostId: toRuntimeExecutionHostId(worker.hostEnvironmentId) }
       : {}),
     ...(worker.agent ? { agent: worker.agent } : {}),
+    ...(worker.chatSessionId ? { chatSessionId: worker.chatSessionId } : {}),
     ...(worker.summary ? { summary: worker.summary } : {}),
     ...(sessionWorkerNeverStarted(worker) ? { neverStarted: true as const } : {}),
     host: worker.host
