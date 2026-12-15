@@ -270,7 +270,14 @@ function BotItemGroup({
   const needsYou = id === 'needs_you'
   const total = id === 'closed' ? Math.max(closedTotal, items.length) : items.length
   // Needs you counts the rows it lists, asks first; runs a sign-in stopped are context, not counted.
-  const count = needsYou ? botNeedsYouCount(asks.needs.length, items.length) : total
+  const quotaFallbacks = needsYou
+    ? (asks.quotaFallbacks ?? []).filter(
+        (fallback) => !items.some((item) => item.uid === fallback.itemUid)
+      ).length
+    : 0
+  const count = needsYou
+    ? botNeedsYouCount(asks.needs.length, items.length + quotaFallbacks)
+    : total
   // A group's Needs you also says what its bots need elsewhere, which its count leaves out.
   if (count === 0) {
     return null

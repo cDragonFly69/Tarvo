@@ -69,7 +69,8 @@ export function BotItemsSection({
   const read = seenEventId === null ? null : list.read
   const groups = read ? list.groups : NO_GROUPS
   const filtered = isBotItemFilterOn(filter)
-  const asking = asks.needs.length + asks.stoppedForSignIn.length > 0
+  const asking =
+    asks.needs.length + asks.stoppedForSignIn.length > 0 || (asks.quotaFallbacks?.length ?? 0) > 0
   // Every message here speaks for items only; the asks above it stand on their own.
   const itemsNote = (): React.ReactNode => {
     if (!read) {

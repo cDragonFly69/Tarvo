@@ -33,6 +33,10 @@ export type NamedUsageLimitStop = UsageLimitStop & {
   sessionId: string
   name: string | null
   agent: AgentSessionStatusSummary['agent']
+  /** The model the stopped session was using, when its host knew it. */
+  model?: string
+  /** The reasoning effort the stopped session was using, when its host knew it. */
+  effort?: string
 }
 
 /** Every stopped session the host lists, with its workspace, soonest first. */
@@ -49,7 +53,9 @@ export function usageLimitStops(
         sessionId: summary.sessionId,
         workspaceId: summary.workspaceId,
         name: summary.conversationName ?? null,
-        agent: summary.agent
+        agent: summary.agent,
+        ...(summary.model ? { model: summary.model } : {}),
+        ...(summary.effort ? { effort: summary.effort } : {})
       })
     }
   }

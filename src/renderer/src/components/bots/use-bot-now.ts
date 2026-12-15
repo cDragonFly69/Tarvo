@@ -57,9 +57,16 @@ export function useBotNow(bot: Bot | null): BotNowView {
 
 /** The bot's Needs you count, unfiltered (`botNeedsYouCount`): the Items tab badge, the panel toggle,
  *  the header's dot and its line's count all read this. */
-export function useBotNeedsYouCount(bot: Bot | null, now: Pick<BotNowView, 'needsYou'>): number {
+export function useBotNeedsYouCount(
+  bot: Bot | null,
+  now: Pick<BotNowView, 'needsYou'>,
+  extraNeedsYou = 0
+): number {
   // The host's own count, sent with each items change: no surface reads the item list for it.
-  const count = botNeedsYouCount(now.needsYou, useListedBotItemsNeedingOwner(bot) ?? 0)
+  const count = botNeedsYouCount(
+    now.needsYou,
+    (useListedBotItemsNeedingOwner(bot) ?? 0) + extraNeedsYou
+  )
   // The sidebar row and Cmd+J say this number too, without reads of their own.
   usePublishBotNeedsYou(bot, count)
   return count

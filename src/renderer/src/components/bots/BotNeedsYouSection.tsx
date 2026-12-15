@@ -1,6 +1,4 @@
-// The rows of a bot's Needs you group: Tavro's asks (approvals, then the rest, in botNow's order), then
-// the items the bot set to Needs you. Five rows, then Show N more; approvals never fold. Rows leave as
-// soon as their need clears where Tavro reads it, and only focus that leaves with a row moves.
+// The rows of a bot's Needs you group: Tavro's asks, quota fallbacks, then Needs you items; capped and folded.
 import { memo, useContext, useLayoutEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { botTarget, type BotOnHost } from '@/lib/bot-hosts'
@@ -32,11 +30,15 @@ import { PairedAskNeedRow } from './BotPairedAskNeedRow'
 import { connectorNeed } from './bot-connector-need'
 import { BotGroupFacePicturesContext, BotItemFaceFolded } from './items/bot-group-face-pictures'
 import { botItemGroupName } from '../../../../shared/bots/bot-item-status-name'
+import {
+  BotWorkerQuotaFallbackSection,
+  type BotQuotaFallbackNeedsYou
+} from './BotWorkerQuotaFallbackSection'
 
 type ReportApproval = (key: string, approval: boolean) => void
 
 /** Tavro's asks as the group lists them, beside the items. */
-export type BotNeedsYouAsks = {
+export type BotNeedsYouAsks = BotQuotaFallbackNeedsYou & {
   /** What needs the owner, as `botNow` reads it and the filter keeps. */
   needs: readonly BotNeedView[]
   /** Runs a sign-in stopped: listed after the asks as context, never counted. */
@@ -65,7 +67,6 @@ function SessionNeedRow({
   const { prompt } = useBotSessionPrompt(bot, sessionId)
   const { awaiting, save } = useStructuredAgentSessionAsyncQuestionSkip(botTarget(bot), sessionId)
   const approval = prompt?.body.kind === 'approval'
-  // Before paint, so an approval sorts first without showing in its old place.
   useLayoutEffect(() => {
     if (!approval) {
       return undefined
@@ -86,7 +87,6 @@ function SessionNeedRow({
       />
     )
   }
-  // The question the chat waits on without stopping, as its host publishes it; Skip settles it here.
   const asked = prompt ? null : awaiting
   return (
     <NeedRow
@@ -162,7 +162,6 @@ function SessionRowNeed({
     )
   }
   const open = paneOpener(row, bot)
-  // An item's worker asks under the item's title, its own name first so two of them read apart.
   const item = row.kind === 'worker' && row.dispatchId ? itemOf(row.dispatchId) : null
   const tool = row.kind === 'worker' ? (row.tool ?? null) : null
   const asks =
@@ -331,6 +330,7 @@ export function BotNeedsYouSection({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const { needs, stoppedForSignIn, itemOf } = asks
+  const quotaFallbacks = asks.quotaFallbacks ?? []
   const [expanded, setExpanded] = useState(() => {
     const at = revealUid ? items.findIndex((item) => item.uid === revealUid) : -1
     return at >= 0 && needs.length + stoppedForSignIn.length + at >= NEEDS_YOU_CAP
@@ -354,7 +354,6 @@ export function BotNeedsYouSection({
   )
   const focus = useNeedsYouFocus()
   const { cardRef, onFocus, onBlur } = focus
-  // Only a group panel's row faces read whether their row is folded.
   const faces = useContext(BotGroupFacePicturesContext) !== null
   const fold = needsYouFold(rows, { expanded, focusedKey: focus.focusedKey, showAll: offline })
   const rowCommitted = useNeedsYouRefocus(
@@ -363,16 +362,18 @@ export function BotNeedsYouSection({
     focusFallback
   )
   if (!fold.folds && expanded && !offline) {
-    // Too few rows to fold: when they grow back, the group starts folded again. Offline shows
-    // every row for now, so an opened group stays open for when the host is back.
+    // Few rows to fold: reopened once they grow back; offline keeps every row open.
     setExpanded(false)
   }
-  if (rows.length === 0) {
+  if (rows.length === 0 && quotaFallbacks.length === 0) {
     return null
   }
   const shown = new Set(fold.visible)
   return (
     <div ref={cardRef} className="contents" onFocus={onFocus} onBlur={onBlur}>
+      {quotaFallbacks.length > 0 && asks.onQuotaFallback ? (
+        <BotWorkerQuotaFallbackSection blocks={quotaFallbacks} onConfirm={asks.onQuotaFallback} />
+      ) : null}
       <NeedsYouRowCommit value={rowCommitted}>
         <div role="list" aria-label={botItemGroupName('needs_you', t)} className="contents">
           {fold.ordered.map((row) => {
