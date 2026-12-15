@@ -7,6 +7,7 @@ import type { DetectedWorktreeListResult, Worktree } from '../../../../../../sha
 import { relativePathInsideRoot } from '../../../../../../shared/file-access/cross-platform-path'
 import { markOnboardingProjectAdded } from '@/components/onboarding/onboarding-project-checklist'
 import { finalizeImportedRepoAfterSkip } from './add-repo-skip-finalization'
+import { revealWorkspaceFilters } from '../../worktree-list/listing/use-filters'
 import {
   parseExecutionHostId,
   type ExecutionHostId
@@ -19,7 +20,7 @@ import {
 type DefaultCheckoutHandoffReason = EventProps<'add_repo_default_checkout_handoff'>['reason']
 
 export function getProjectDefaultCheckout(worktrees: readonly Worktree[]): Worktree | null {
-  return worktrees.find((worktree) => worktree.isMainWorktree) ?? null
+  return worktrees.find((worktree) => worktree.isMainWorktree && !worktree.isArchived) ?? null
 }
 
 function getProjectWorktreesForHost<T extends Worktree>(
@@ -62,7 +63,9 @@ function getDetectedProjectDefaultCheckout(
   if (detected?.authoritative !== true) {
     return null
   }
-  const worktrees = getProjectWorktreesForHost(detected.worktrees, executionHostId)
+  const worktrees = getProjectWorktreesForHost(detected.worktrees, executionHostId).filter(
+    (worktree) => !worktree.isArchived
+  )
   // Adding a project never reveals discovered worktrees: a picked linked worktree opens itself.
   return (
     worktrees.find((worktree) => worktree.isMainWorktree && worktree.visible) ??
@@ -156,6 +159,7 @@ export async function openProjectDefaultCheckout({
   }
 
   if (defaultCheckout) {
+    revealWorkspaceFilters(defaultCheckout)
     track('add_repo_default_checkout_handoff', {
       source,
       result: 'opened_default_checkout',

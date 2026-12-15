@@ -1,8 +1,16 @@
 import type { Store } from '../../persistence/loading-store/store'
-import { stat } from 'node:fs/promises'
+import { realpath, stat } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
 import type { Repo } from '../../../shared/repository/repo-types'
-import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
+import {
+  normalizeRuntimePathForComparison,
+  relativePathInsideRoot
+} from '../../../shared/file-access/cross-platform-path'
+import { getRepoMainWorktreeId } from '../../../shared/worktree/id'
+import {
+  hostWorktreeTargetForRepo,
+  readWorktreeMetaForRepo
+} from '../../persistence/host-qualified-worktree-meta'
 import { awaitWindowsHostGitEnvironmentReady } from '../../git/command-runner/host-routing/windows-host-git-environment'
 import { inspectGitRepoForRegistrationAsync } from '../../git/repositories/discovery/repo-detection'
 import { getRepoName } from '../../git/repositories/repository-name'
@@ -17,11 +25,31 @@ import { prepareLocalWorktreeRootForRepo } from '../../workspaces/creation/workt
 import { describeWslUncAccessDenied } from '../../wsl/filesystem/wsl-unc-access-denied'
 import { createLocalProjectRecord } from '../../workspaces/catalog/local-project-record'
 
+export function restoreLocalProject(
+  store: Pick<Store, 'updateRepo' | 'getWorktreeMetaForHost' | 'setWorktreeMeta'>,
+  repo: Repo
+): { repo: Repo; alreadyExisted: boolean } | { error: string } {
+  const hidden = repo.hiddenAt !== undefined
+  const visible = hidden ? store.updateRepo(repo, { hiddenAt: undefined }) : repo
+  if (!visible) {
+    return { error: 'The project was removed while it was being opened. Try again.' }
+  }
+  const id = getRepoMainWorktreeId(visible)
+  const meta = readWorktreeMetaForRepo(store, id, visible)
+  // A removed checkout needs its branch restored separately. Only lift a metadata-only archive.
+  const archived = meta?.isArchived && !meta.archivedCheckout
+  if (archived) {
+    store.setWorktreeMeta(hostWorktreeTargetForRepo(id, visible), { isArchived: false })
+  }
+  return { repo: visible, alreadyExisted: !hidden && !archived }
+}
+
 export async function addLocalRepoFromPath(
-  store: Store,
+  store: Pick<Store, 'getRepos' | 'addRepo' | 'getSettings'> & Partial<Pick<Store, 'getProjects'>>,
   path: string,
   kind: 'git' | 'folder' | 'auto' = 'git',
-  displayName?: string
+  displayName?: string,
+  source: 'project' | 'host-setup' = 'project'
 ): Promise<{ repo: Repo; alreadyExisted: boolean } | { error: string }> {
   if (typeof path !== 'string' || !isAbsolute(path) || path.includes('\0')) {
     return { error: 'Project path must be an absolute directory path.' }
@@ -44,58 +72,51 @@ export async function addLocalRepoFromPath(
     }
   }
 
-  const repoKind = kind === 'folder' || !gitInfo?.isRepo ? 'folder' : 'git'
-
-  const resolvedPath = gitInfo?.rootPath ?? path
+  const localRepos = (): Repo[] =>
+    store.getRepos().filter((repo) => getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID)
+  const atPath = (key: string): Repo | undefined =>
+    localRepos().find((repo) => normalizeRuntimePathForComparison(repo.path) === key)
   const pathKey = normalizeRuntimePathForComparison(path)
-  const existing = store
-    .getRepos()
-    .find((repo) => !repo.connectionId && normalizeRuntimePathForComparison(repo.path) === pathKey)
+  const existing = atPath(pathKey)
   if (existing) {
     return { repo: existing, alreadyExisted: true }
   }
 
-  const resolvedPathKey = normalizeRuntimePathForComparison(resolvedPath)
-  if (resolvedPathKey !== pathKey) {
-    const existingAfterRootResolve = store
-      .getRepos()
-      .find(
-        (repo) =>
-          !repo.connectionId && normalizeRuntimePathForComparison(repo.path) === resolvedPathKey
-      )
-    if (existingAfterRootResolve) {
-      return { repo: existingAfterRootResolve, alreadyExisted: true }
+  const root = gitInfo?.rootPath ?? path
+  const rootKey = normalizeRuntimePathForComparison(root)
+  const isMainCheckout = matchLinkedWorktreeMainCheckout(gitInfo)
+  const checkout =
+    atPath(rootKey) ??
+    (await findProjectAtSameRealPath(localRepos(), root)) ??
+    localRepos().find(isMainCheckout)
+  let resolvedPath = root
+  if (source === 'project' && gitInfo?.isRepo && rootKey !== pathKey) {
+    // Git reports an ancestor even for a shortcut to a subfolder. A root alias is still the same checkout.
+    const [realRoot, realSelection] = await Promise.all([realpath(root), realpath(path)])
+    if (relativePathInsideRoot(realRoot, realSelection)) {
+      const selected = await findProjectAtSameRealPath(localRepos(), path)
+      if (selected) {
+        return { repo: selected, alreadyExisted: true }
+      }
+      if (checkout) {
+        resolvedPath = path
+      }
     }
   }
-  const existingAtRealPath = await findProjectAtSameRealPath(
-    store.getRepos().filter((repo) => getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID),
-    resolvedPath
-  )
-  if (existingAtRealPath) {
-    return { repo: existingAtRealPath, alreadyExisted: true }
+  if (checkout && resolvedPath === root) {
+    return { repo: checkout, alreadyExisted: true }
   }
 
-  const isMainCheckout = matchLinkedWorktreeMainCheckout(gitInfo)
-  const trackedMainRepo = store
-    .getRepos()
-    .find((repo) => !repo.connectionId && isMainCheckout(repo))
-  if (trackedMainRepo) {
-    return { repo: trackedMainRepo, alreadyExisted: true }
-  }
-
+  const repoKind = gitInfo?.isRepo && resolvedPath === root ? 'git' : 'folder'
   const detected = await detectRepoLocalMetadata({
     repoPath: resolvedPath,
     kind: repoKind,
     executionHostId: LOCAL_EXECUTION_HOST_ID
   })
   // Another registration can finish while icon discovery is pending.
-  const raceWinner = store.getRepos().find((repo) => {
-    if (repo.connectionId) {
-      return false
-    }
-    const repoPathKey = normalizeRuntimePathForComparison(repo.path)
-    return repoPathKey === pathKey || repoPathKey === resolvedPathKey || isMainCheckout(repo)
-  })
+  const raceWinner =
+    atPath(pathKey) ??
+    (repoKind === 'git' && (atPath(rootKey) ?? localRepos().find(isMainCheckout)))
   if (raceWinner) {
     return { repo: raceWinner, alreadyExisted: true }
   }
