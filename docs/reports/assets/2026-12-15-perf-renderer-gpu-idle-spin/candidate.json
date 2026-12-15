@@ -8709,6 +8709,7 @@
           "gpuP95": 6.03,
           "fpsMean": 7.2,
           "fpsMedian": 7,
+          "fpsCompleteBucketCount": 5,
           "commits": 15,
           "renderedFibers": 1180,
           "domMutations": {
@@ -8732,6 +8733,7 @@
           "gpuP95": 6.31,
           "fpsMean": 7.8,
           "fpsMedian": 8,
+          "fpsCompleteBucketCount": 5,
           "commits": 19,
           "renderedFibers": 1240,
           "domMutations": {
@@ -8755,6 +8757,7 @@
           "gpuP95": 5.81,
           "fpsMean": 4,
           "fpsMedian": 4,
+          "fpsCompleteBucketCount": 5,
           "commits": 9,
           "renderedFibers": 160,
           "domMutations": {
@@ -8793,12 +8796,20 @@
       },
       "fps": {
         "frames": 95,
-        "buckets": [8, 7, 7, 7, 7, 0, 8, 8, 8, 8, 7, 0, 5, 4, 4, 4, 3, 0],
-        "meanFps": 5.28,
+        "buckets": [8, 7, 7, 7, 7, 8, 8, 8, 8, 7, 5, 4, 4, 4, 3],
+        "meanFps": 6.33,
         "medianFps": 7,
         "p95Fps": 8,
-        "minFps": 0,
+        "minFps": 3,
         "maxFps": 8
+      },
+      "fpsRoundMean": {
+        "count": 3,
+        "mean": 6.33,
+        "median": 7.2,
+        "p95": 7.8,
+        "min": 4,
+        "max": 7.8
       },
       "commitsPerSample": {
         "count": 3,
@@ -8848,7 +8859,8 @@
           "gpuMedian": 3.09,
           "gpuP95": 6.35,
           "fpsMean": 7,
-          "fpsMedian": 6.5,
+          "fpsMedian": 7,
+          "fpsCompleteBucketCount": 5,
           "commits": 207,
           "renderedFibers": 8763,
           "domMutations": {
@@ -8872,6 +8884,7 @@
           "gpuP95": 4.13,
           "fpsMean": 7.8,
           "fpsMedian": 8,
+          "fpsCompleteBucketCount": 5,
           "commits": 196,
           "renderedFibers": 8281,
           "domMutations": {
@@ -8895,6 +8908,7 @@
           "gpuP95": 5.07,
           "fpsMean": 6.99,
           "fpsMedian": 7,
+          "fpsCompleteBucketCount": 5,
           "commits": 191,
           "renderedFibers": 8058,
           "domMutations": {
@@ -8933,12 +8947,20 @@
       },
       "fps": {
         "frames": 109,
-        "buckets": [8, 8, 6, 7, 6, 0, 9, 8, 6, 8, 8, 0, 8, 7, 6, 7, 7, 0],
-        "meanFps": 6.06,
+        "buckets": [8, 8, 6, 7, 6, 9, 8, 6, 8, 8, 8, 7, 6, 7, 7],
+        "meanFps": 7.27,
         "medianFps": 7,
         "p95Fps": 9,
-        "minFps": 0,
+        "minFps": 6,
         "maxFps": 9
+      },
+      "fpsRoundMean": {
+        "count": 3,
+        "mean": 7.26,
+        "median": 7,
+        "p95": 7.8,
+        "min": 6.99,
+        "max": 7.8
       },
       "commitsPerSample": {
         "count": 3,
@@ -8989,6 +9011,7 @@
           "gpuP95": 6.09,
           "fpsMean": 7.8,
           "fpsMedian": 8,
+          "fpsCompleteBucketCount": 5,
           "commits": 18,
           "renderedFibers": 1264,
           "domMutations": {
@@ -9012,6 +9035,7 @@
           "gpuP95": 3.45,
           "fpsMean": 6.8,
           "fpsMedian": 7,
+          "fpsCompleteBucketCount": 5,
           "commits": 8,
           "renderedFibers": 125,
           "domMutations": {
@@ -9035,6 +9059,7 @@
           "gpuP95": 4.45,
           "fpsMean": 4,
           "fpsMedian": 4,
+          "fpsCompleteBucketCount": 5,
           "commits": 9,
           "renderedFibers": 160,
           "domMutations": {
@@ -9073,12 +9098,20 @@
       },
       "fps": {
         "frames": 93,
-        "buckets": [9, 8, 6, 8, 8, 0, 8, 7, 5, 7, 7, 0, 5, 4, 4, 3, 4, 0],
-        "meanFps": 5.17,
-        "medianFps": 5.5,
+        "buckets": [9, 8, 6, 8, 8, 8, 7, 5, 7, 7, 5, 4, 4, 3, 4],
+        "meanFps": 6.2,
+        "medianFps": 7,
         "p95Fps": 9,
-        "minFps": 0,
+        "minFps": 3,
         "maxFps": 9
+      },
+      "fpsRoundMean": {
+        "count": 3,
+        "mean": 6.2,
+        "median": 6.8,
+        "p95": 7.8,
+        "min": 4,
+        "max": 7.8
       },
       "commitsPerSample": {
         "count": 3,
@@ -9129,6 +9162,7 @@
           "gpuP95": 5.14,
           "fpsMean": 6.6,
           "fpsMedian": 6,
+          "fpsCompleteBucketCount": 5,
           "commits": 192,
           "renderedFibers": 8093,
           "domMutations": {
@@ -9152,6 +9186,7 @@
           "gpuP95": 4.3,
           "fpsMean": 7.8,
           "fpsMedian": 8,
+          "fpsCompleteBucketCount": 5,
           "commits": 195,
           "renderedFibers": 8246,
           "domMutations": {
@@ -9175,6 +9210,7 @@
           "gpuP95": 4.66,
           "fpsMean": 7,
           "fpsMedian": 7,
+          "fpsCompleteBucketCount": 5,
           "commits": 191,
           "renderedFibers": 8058,
           "domMutations": {
@@ -9213,12 +9249,20 @@
       },
       "fps": {
         "frames": 107,
-        "buckets": [9, 6, 5, 8, 5, 8, 8, 7, 8, 8, 0, 9, 7, 5, 7, 7],
-        "meanFps": 6.69,
+        "buckets": [9, 6, 5, 8, 5, 8, 8, 7, 8, 8, 9, 7, 5, 7, 7],
+        "meanFps": 7.13,
         "medianFps": 7,
         "p95Fps": 9,
-        "minFps": 0,
+        "minFps": 5,
         "maxFps": 9
+      },
+      "fpsRoundMean": {
+        "count": 3,
+        "mean": 7.13,
+        "median": 7,
+        "p95": 7.8,
+        "min": 6.6,
+        "max": 7.8
       },
       "commitsPerSample": {
         "count": 3,

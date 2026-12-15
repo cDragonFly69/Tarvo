@@ -1,5 +1,5 @@
 {
-  "source": "docs/reports/assets/2026-12-15-perf-renderer-gpu-idle-spin/trace/trace-summary.json (metadata)",
+  "source": "derived from raw trace-events.json (47 MB, not committed; regenerate with run-renderer-gpu-idle-trace.mjs --keep-raw) by filtering PipelineReporter events that carry args.frame_reporter",
   "traceDurationMs": 8002,
   "pipelineReporter": {
     "frames": 1362,
@@ -48,5 +48,6 @@
       }
     }
   },
-  "note": "Raw trace-events.json (47 MB) was inspected to produce this summary and is not committed; rerun the trace script with --keep-raw to recreate it."
+  "note": "Raw trace-events.json (47 MB) was inspected to produce trace-summary.json and this derived signal file; neither raw trace file is committed. Rerun the trace script with --keep-raw to recreate it.",
+  "pipelineReporterDedup": "trace-summary.json topByName counts 2724 raw PipelineReporter trace events (paired start/end records); this file counts the 1362 frame_reporter completion records, one per frame_sequence 3185..4545."
 }

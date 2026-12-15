@@ -286,6 +286,11 @@ async function main() {
           false
       )
     }
+    if (!results.hiddenPermission.cardVisible) {
+      throw new Error(
+        `Permission approval card was not visible while hidden: ${JSON.stringify(results.hiddenPermission)}`
+      )
+    }
 
     const errorStarted = Date.now()
     const errorMarker = `AGENT-ERROR-${Date.now()}`
@@ -345,6 +350,11 @@ async function main() {
       windowState,
       chat: restoredChat
     }
+    if (!restoredChat.visible || !restoredChat.hasMessage || !restoredChat.hasApproval) {
+      throw new Error(
+        `Restored chat did not retain hidden message and approval card: ${JSON.stringify(restoredChat)}`
+      )
+    }
     const clearStarted = Date.now()
     await page.evaluate(
       ({ paneKey, worktreeId, sessionId, transcriptPath }) => {
@@ -389,9 +399,17 @@ async function main() {
       return {
         elapsedMs: Math.round(elapsedMs * 100) / 100,
         editorChars: (editor.textContent ?? '').length,
-        expectedChars: text.length
+        expectedChars: text.length,
+        inputMethod:
+          'document.execCommand("insertText") + one requestAnimationFrame (not per-key keyboard latency)'
       }
     })
+    if (!typing || typing.error) {
+      throw new Error(`Typing probe did not run: ${JSON.stringify(typing)}`)
+    }
+    if (typing.editorChars !== typing.expectedChars) {
+      throw new Error(`Typing probe lost characters: ${JSON.stringify(typing)}`)
+    }
     results.typing = typing
 
     const scrolling = await page.evaluate(async () => {
@@ -408,7 +426,7 @@ async function main() {
       })
       const scroller = candidates.sort(
         (left, right) =>
-          right.scrollHeight - left.scrollHeight - (left.scrollHeight - right.scrollHeight)
+          right.scrollHeight - right.clientHeight - (left.scrollHeight - left.clientHeight)
       )[0]
       if (!scroller) {
         return { error: 'scrollable transcript container was not found' }
@@ -429,6 +447,12 @@ async function main() {
         scrollTopAfter: Math.round(scroller.scrollTop)
       }
     })
+    if (!scrolling || scrolling.error) {
+      throw new Error(`Scroll probe did not run: ${JSON.stringify(scrolling)}`)
+    }
+    if (scrolling.maxScroll <= 0 || !scrolling.topReached || !scrolling.bottomReached) {
+      throw new Error(`Scroll probe failed to reach transcript ends: ${JSON.stringify(scrolling)}`)
+    }
     results.scrolling = scrolling
 
     const payload = {

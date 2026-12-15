@@ -273,7 +273,7 @@ export async function runGroupRound({ group, round, options, electronPath }) {
             try {
               win.webContents.endFrameSubscription()
             } catch {}
-            const bucketCount = Math.max(1, Math.ceil(elapsedMs / 1000))
+            const bucketCount = Math.max(1, Math.floor(elapsedMs / 1000))
             const filled = Array.from({ length: bucketCount }, (_, index) => buckets[index] ?? 0)
             resolve({
               frames,

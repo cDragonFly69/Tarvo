@@ -1,37 +1,37 @@
 {
   "benchmark": "tavro-renderer-gpu-idle-interaction-check",
-  "generatedAt": "2026-12-15T12:06:30.114Z",
-  "commit": "a982be4b3953c2d676dd39a8a68ffe4bea4aa69d",
+  "generatedAt": "2026-12-15T12:15:01.109Z",
+  "commit": "030ed4fd8f983e08efbff51f46826f62664c661f",
   "group": "synthetic-chat-fixture",
   "results": {
     "hiddenMessage": {
-      "marker": "HIDDEN-MESSAGE-1797336387729",
-      "latencyMs": 253,
-      "observedAt": "2026-12-15T12:06:27.982Z"
+      "marker": "HIDDEN-MESSAGE-1797336898172",
+      "latencyMs": 755,
+      "observedAt": "2026-12-15T12:14:58.927Z"
     },
     "hiddenToolEvents": {
       "events": 12,
-      "latencyMs": 1007,
-      "observedAt": "2026-12-15T12:06:28.989Z"
+      "latencyMs": 994,
+      "observedAt": "2026-12-15T12:14:59.922Z"
     },
     "hiddenUnread": {
-      "latencyMs": 13,
+      "latencyMs": 12,
       "completionMarker": "agent-completion",
       "tabMarker": null,
       "paneMarker": null
     },
     "hiddenPermission": {
-      "latencyMs": 30,
-      "observedAt": "2026-12-15T12:06:29.032Z",
+      "latencyMs": 33,
+      "observedAt": "2026-12-15T12:14:59.967Z",
       "cardVisible": true
     },
     "hiddenError": {
-      "marker": "AGENT-ERROR-1797336389043",
-      "latencyMs": 955,
-      "observedAt": "2026-12-15T12:06:29.998Z"
+      "marker": "AGENT-ERROR-1797336899968",
+      "latencyMs": 954,
+      "observedAt": "2026-12-15T12:15:00.922Z"
     },
     "restoredWindow": {
-      "latencyMs": 59,
+      "latencyMs": 114,
       "windowState": {
         "visible": true,
         "minimized": false,
@@ -45,19 +45,20 @@
       }
     },
     "typing": {
-      "elapsedMs": 11.9,
+      "elapsedMs": 14,
       "editorChars": 240,
-      "expectedChars": 240
+      "expectedChars": 240,
+      "inputMethod": "document.execCommand(\"insertText\") + one requestAnimationFrame (not per-key keyboard latency)"
     },
     "scrolling": {
-      "elapsedMs": 23.9,
+      "elapsedMs": 28.6,
       "maxScroll": 2345,
       "topReached": true,
       "bottomReached": true,
       "scrollTopAfter": 2345
     },
     "permissionCleared": {
-      "latencyMs": 18
+      "latencyMs": 27
     }
   }
 }

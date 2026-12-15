@@ -32,32 +32,32 @@
 
 ### 4.1 四组改前/改后对照
 
-口径说明：每个数字来自 3 轮交错运行的每秒样本汇总（每组 180 个 CPU 样本）。表中顺序为“中位数 / P95”，单位是单核百分比。FPS 是每组 3 轮 5 秒帧探针的每秒帧数汇总（中位/P95），探针在 CPU 采样结束后单独执行，不计入 CPU。窗口可见组改前为 `visible-idle` 与 `visible-events`，隐藏组为 `hidden-idle` 与 `hidden-events`。
+口径说明：CPU 每秒采样一次，中位数 / P95 基于实际采集到的逐秒样本计算。基线四组均为 180 个样本（每轮 60）；候选 visible-events 与 hidden-events 为 180 个，visible-idle 为 173 个（59+54+60），hidden-idle 为 177 个（57+60+60）。候选最长采样缺口约 3.54 秒（visible-idle 第 2 轮最长间隔 3541ms，另有 3321ms 与 1826ms 两处缺口；hidden-idle 第 1 轮最长间隔 2241ms），缺口来自主机高负载下主进程事件循环延迟，缺口两侧的累计 CPU 时间差仍按实际经过时间折算为 CPU 百分比。表中顺序为“中位数 / P95”，单位是单核百分比。FPS 分两种口径：轮均中位是 3 轮 `frames / elapsed` 平均 FPS 的中位数，完整秒桶中位（P95）是每轮只保留完整 1 秒桶、排除尾部不足 1 秒的部分桶后合并求出的中位数与 P95（每轮 5 个完整桶，3 轮合计 15 个）；帧探针在 CPU 采样结束后单独执行，不计入 CPU。窗口可见组改前为 `visible-idle` 与 `visible-events`，隐藏组为 `hidden-idle` 与 `hidden-events`。
 
-| 组             | 指标           |          改前 |         改后 |                        变化 |
-| -------------- | -------------- | ------------: | -----------: | --------------------------: |
-| visible-idle   | Main CPU %     |   1.78 / 5.43 | 2.05 / 12.34 | 中位 +15.2%，P95 受噪声影响 |
-| visible-idle   | Renderer CPU % |   5.87 / 9.71 |  2.60 / 6.52 |     中位 -55.7%，P95 -32.9% |
-| visible-idle   | GPU CPU %      | 21.40 / 25.62 |  3.16 / 5.98 |     中位 -85.2%，P95 -76.7% |
-| visible-idle   | FPS            |       30 / 32 |        7 / 8 |              中位减少约 77% |
-| visible-events | Main CPU %     |   2.04 / 5.71 |  1.87 / 6.34 |                  中位 -8.3% |
-| visible-events | Renderer CPU % |  5.81 / 18.01 | 3.21 / 15.64 |     中位 -44.8%，P95 -13.2% |
-| visible-events | GPU CPU %      | 19.60 / 24.35 |  2.85 / 5.07 |     中位 -85.5%，P95 -79.2% |
-| visible-events | FPS            |       30 / 31 |        7 / 9 |              中位减少约 77% |
-| hidden-idle    | Main CPU %     |   1.72 / 6.23 |  1.77 / 6.79 |                  中位 +2.9% |
-| hidden-idle    | Renderer CPU % |   5.10 / 9.11 |  2.07 / 9.79 |                 中位 -59.4% |
-| hidden-idle    | GPU CPU %      | 19.94 / 23.95 |  2.73 / 5.10 |     中位 -86.3%，P95 -78.7% |
-| hidden-idle    | FPS            |       30 / 31 |      5.5 / 9 |              中位减少约 82% |
-| hidden-events  | Main CPU %     |   2.17 / 5.86 |  1.85 / 6.75 |                 中位 -14.7% |
-| hidden-events  | Renderer CPU % |  6.97 / 18.59 | 3.31 / 15.50 |     中位 -52.5%，P95 -16.6% |
-| hidden-events  | GPU CPU %      | 21.92 / 28.02 |  3.11 / 4.90 |     中位 -85.8%，P95 -82.5% |
-| hidden-events  | FPS            |       30 / 31 |        7 / 9 |              中位减少约 77% |
+| 组             | 指标                                |             改前 |          改后 |                             变化 |
+| -------------- | ----------------------------------- | ---------------: | ------------: | -------------------------------: |
+| visible-idle   | Main CPU %                          |      1.78 / 5.43 |  2.05 / 12.34 |      中位 +15.2%，P95 受噪声影响 |
+| visible-idle   | Renderer CPU %                      |      5.87 / 9.71 |   2.60 / 6.52 |          中位 -55.7%，P95 -32.9% |
+| visible-idle   | GPU CPU %                           |    21.40 / 25.62 |   3.16 / 5.98 |          中位 -85.2%，P95 -76.7% |
+| visible-idle   | FPS（轮均中位 / 完整秒桶中位，P95） | 30.19 / 30（32） | 7.20 / 7（8） | 轮均中位 -76.2%，秒桶中位 -76.7% |
+| visible-events | Main CPU %                          |      2.04 / 5.71 |   1.87 / 6.34 |                       中位 -8.3% |
+| visible-events | Renderer CPU %                      |     5.81 / 18.01 |  3.21 / 15.64 |          中位 -44.8%，P95 -13.2% |
+| visible-events | GPU CPU %                           |    19.60 / 24.35 |   2.85 / 5.07 |          中位 -85.5%，P95 -79.2% |
+| visible-events | FPS（轮均中位 / 完整秒桶中位，P95） | 30.14 / 30（31） | 7.00 / 7（9） | 轮均中位 -76.8%，秒桶中位 -76.7% |
+| hidden-idle    | Main CPU %                          |      1.72 / 6.23 |   1.77 / 6.79 |                       中位 +2.9% |
+| hidden-idle    | Renderer CPU %                      |      5.10 / 9.11 |   2.07 / 9.79 |                      中位 -59.4% |
+| hidden-idle    | GPU CPU %                           |    19.94 / 23.95 |   2.73 / 5.10 |          中位 -86.3%，P95 -78.7% |
+| hidden-idle    | FPS（轮均中位 / 完整秒桶中位，P95） | 30.18 / 30（31） | 6.80 / 7（9） | 轮均中位 -77.5%，秒桶中位 -76.7% |
+| hidden-events  | Main CPU %                          |      2.17 / 5.86 |   1.85 / 6.75 |                      中位 -14.7% |
+| hidden-events  | Renderer CPU %                      |     6.97 / 18.59 |  3.31 / 15.50 |          中位 -52.5%，P95 -16.6% |
+| hidden-events  | GPU CPU %                           |    21.92 / 28.02 |   3.11 / 4.90 |          中位 -85.8%，P95 -82.5% |
+| hidden-events  | FPS（轮均中位 / 完整秒桶中位，P95） | 30.18 / 30（31） | 7.00 / 7（9） | 轮均中位 -76.8%，秒桶中位 -76.7% |
 
-事件组渲染进程 CPU 明显高于同窗口状态的无事件组，改前中位高 1% 到 1.9%，改后中位高 0.6% 到 1.2%；每 60 秒写入约 239 个事件时，React 提交从无事件组的 8 到 19 次升到 191 到 207 次。无事件组的 GPU 占用在改前已经高于改后的事件组，说明空闲空转的主要来源不是工具事件，而是待机装饰动画持续绘制；工具事件主要增加渲染进程提交开销。
+事件组与同窗口状态无事件组相比，渲染进程 CPU 与 React 提交在多数情况下上升，但基线可见窗口两组的渲染进程中位几乎相同：改前 visible-events 5.81% 对 visible-idle 5.87%（低 0.06 个百分点），hidden-events 6.97% 对 hidden-idle 5.10%（高 1.87 个百分点）；改后 visible-events 3.21% 对 visible-idle 2.60%（高 0.61 个百分点），hidden-events 3.31% 对 hidden-idle 2.07%（高 1.24 个百分点）。每 60 秒写入约 239 到 240 个事件时，无事件组 React 提交为 8 到 42 次（基线 9 到 42，候选 8 到 19），事件组升到 191 到 215 次（基线 193 到 215，候选 191 到 207）。无事件组的 GPU 占用在改前已经高于改后的事件组，说明空闲空转的主要来源不是工具事件，而是待机装饰动画持续绘制；工具事件主要增加渲染进程提交开销。
 
 ### 4.2 每轮原始明细
 
-下表列出每组 3 轮的 GPU 中位、渲染进程中位、帧探针 FPS 和页面结束时仍在运行的动画。栖息光效是否出现取决于像素伙伴按本地时间与随机种子选择的栖息道具；没有光效道具的轮次改前本来就只有约 3% GPU，这反而印证了光效动画与 GPU 开销的对应关系。改前有 2 个组轮没有光效，改后有 2 个组轮没有光效。
+下表列出每组 3 轮的 GPU 中位、渲染进程中位、帧探针轮均 FPS 和页面结束时仍在运行的动画。栖息光效是否出现取决于像素伙伴按本地时间与随机种子选择的栖息道具；没有光效道具的轮次改前本来就只有约 3% GPU，这反而印证了光效动画与 GPU 开销的对应关系。改前有 2 个组轮没有光效，改后有 2 个组轮没有光效。表中 FPS 列为该轮 `frames / elapsed` 的轮均；汇总表的完整秒桶口径只保留每轮 5 个完整 1 秒桶（3 轮合计 15 个），旧脚本因 `ceil` 生成的尾部空桶 0 不再计入中位数。归档的 `baseline.json` 与 `candidate.json` 的 `summary` 已按修正后的口径从原始 `rounds` 重算，原始 `rounds` 与 JSONL 保留逐轮记录。
 
 | 版本 | 组             | 轮次 | Renderer 中位/P95 |  GPU 中位/P95 |   FPS | 结束运行动画        |
 | ---- | -------------- | ---: | ----------------: | ------------: | ----: | ------------------- |
@@ -92,15 +92,15 @@
 
 独立 Trace 采集于改前源码，场景是 `visible-idle`，时长 8 秒。页面快照同时列出 3 个运行中的 CSS 动画：两个 `ag-prism-hab-breath`（位于 `.ag-v2-habitat-prop::before` 与 `::after`，样式由 `dual-mascot-rig.js` 的 `HABITAT_LIGHT_CSS` 生成）和一个 `ag-cs-caret-blink`。
 
-按时间桶统计，8 个连续一秒桶的 `DrawFrame` 分别为 171、170、170、170、170、170、170、170 次，总计 1361 次，约 170.19 次/秒；`BeginFrame` 同样为 1361 次。浏览器级 Trace 中 1362 个 `PipelineReporter` 帧报告全部带有 `has_compositor_animation=true`，其中 1359 个为 `STATE_PRESENTED_ALL`；`AnimationHost::TickAnimations` 记录 1500 次，`AnimationHost::UpdateAnimationState` 记录 1467 次，`LayerTreeHostImpl::CalculateRenderPasses`、`DrawLayers.FrameViewerTracing`、`ImageAnimationController::UpdateState`、`CommitPresentedFrameToCA` 各 1361 次。主线程 `Paint` 只有 4 次，`Commit` 只有 172 次，说明持续帧不是主线程 React 或脚本重绘造成的。渲染进程 CPU Profile 中主线程 89% 样本处于 idle，主要函数耗时只有一次 170ms 的 `window-visibility-interval` 定时器回调；没有持续 rAF 脚本循环。
+按时间桶统计，8 个连续一秒桶的 `DrawFrame` 分别为 171、170、170、170、170、170、170、170 次，总计 1361 次，约 170.19 次/秒；`BeginFrame` 同样为 1361 次。浏览器级 Trace 中带 `frame_reporter` 负载的 `PipelineReporter` 帧报告为 1362 条（`frame_sequence` 3185 到 4545），全部带有 `has_compositor_animation=true`，其中 1359 个为 `STATE_PRESENTED_ALL`；`AnimationHost::TickAnimations` 记录 1500 次，`AnimationHost::UpdateAnimationState` 记录 1467 次，`LayerTreeHostImpl::CalculateRenderPasses`、`DrawLayers.FrameViewerTracing`、`ImageAnimationController::UpdateState`、`CommitPresentedFrameToCA` 各 1361 次。主线程 `Paint` 只有 4 次，`Commit` 只有 172 次，说明持续帧不是主线程 React 或脚本重绘造成的。渲染进程 CPU Profile 中主线程 89% 样本处于 idle，主要函数耗时只有一次 170ms 的 `window-visibility-interval` 定时器回调；没有持续 rAF 脚本循环。`trace-summary.json` 的 `topByName` 把 `PipelineReporter` 记成 2724 条原始事件（成对的开始/结束记录），其中带 `frame_reporter` 负载的帧完成报告为 1362 条；`trace-signals.json` 是从原始 47 MB `trace-events.json`（未提交，可用 `--keep-raw` 重建）按该负载过滤生成，按 `frame_sequence` 3185 到 4545 去重后计 1362 帧，因此正文采用 1362 而不是 2724。
 
-在候选实现的单次 60 秒试跑中，去掉栖息光效动画后还观察到一次约 9 秒的 GPU 20% 尖峰。检查样式确认像素伙伴 `.ag-v2-mascot-actor` 带 `transition: transform 0.22s`，而伙伴走位每 100ms 更新一次 transform，会让补间连续重启并驱动合成器。去掉该补间和迷你蟹画布的同类补间后，同样的 60 秒单组复测 GPU 中位 3.99%、P95 5.75%，3 轮正式复测的四组 GPU P95 落在 4.90% 到 6.52%。
+同一像素伙伴的 `.ag-v2-mascot-actor` 与 `.ag-v2-mini-crab-canvas` 样式原本还带 `transition: transform` 补间；伙伴走位按 100ms 节拍更新 transform，会让补间在走位期间连续重启并继续驱动合成器，因此本次一并去掉了这两处 transition，让位置变化按游戏节拍瞬移。该子项没有单独的 Trace 归档，判断依据是样式机制和正式三轮复测中的 GPU P95（4.90% 到 6.52%）。
 
 Trace 摘要与关键统计见 [trace-summary.json](assets/2026-12-15-perf-renderer-gpu-idle-spin/trace/trace-summary.json)、[trace-signals.json](assets/2026-12-15-perf-renderer-gpu-idle-spin/trace/trace-signals.json) 和 [renderer-cpu-profile.cpuprofile](assets/2026-12-15-perf-renderer-gpu-idle-spin/trace/renderer-cpu-profile.cpuprofile)。原始 47 MB Trace 文件保存在本机临时目录，未提交仓库，可用第 6 节命令加 `--keep-raw` 重建。
 
 ### 4.4 恢复窗口与交互回归
 
-交互检查在隔离 profile 中运行改后构建，所有操作均在合成聊天夹具上完成，不访问真实模型。窗口隐藏期间向聊天记录追加一条 253ms 后出现在 DOM 的消息文本，再追加 12 个工具事件（约每 40ms 一个），1007ms 后页面出现 `Ran N commands` 汇总；追加错误文本消息 955ms 后到达页面。未读标记通过真实 store 动作设置后 13ms 生效，完成标记为 `agent-completion`。权限请求通过真实 `setAgentStatus` 写入 approval envelope，30ms 后 `[data-native-chat-approval-card="true"]` 出现且可见。恢复窗口后 59ms 内聊天根节点可见，隐藏期间的消息与权限卡片都还在；把状态切回 `done` 后权限卡片 18ms 内消失。输入 240 个字符耗时 11.9ms，编辑器内容长度 240/240；滚动容器从顶部滚到底部耗时 23.9ms，最大滚动距离 2345px，顶部与底部均到达。
+交互检查在隔离 profile 中运行改后构建，所有操作均在合成聊天夹具上完成，不访问真实模型。窗口隐藏期间向聊天记录追加一条 755ms 后出现在 DOM 的消息文本，再追加 12 个工具事件（约每 40ms 一个），994ms 后页面出现 `Ran N commands` 汇总；追加错误文本消息 954ms 后到达页面。未读标记通过真实 store 动作设置后 12ms 生效，完成标记为 `agent-completion`。权限请求通过真实 `setAgentStatus` 写入 approval envelope，33ms 后 `[data-native-chat-approval-card="true"]` 出现且可见。恢复窗口后 114ms 内聊天根节点可见，隐藏期间的消息与权限卡片都还在；把状态切回 `done` 后权限卡片 27ms 内消失。打字验证通过 `document.execCommand('insertText')` 一次写入 240 个字符并等待一帧，耗时 14ms，编辑器内容长度 240/240；它衡量编辑器插入与一次重排提交，不是逐键真实键盘事件的输入延迟。滚动容器从顶部滚到底部耗时 28.6ms，最大滚动距离 2345px，顶部与底部均到达。脚本对权限卡片可见性、恢复后消息与权限卡片保留、打字字符数、滚动上下端点都加了显式失败断言，任一项不满足会非零退出。
 
 完整结果见 [interaction-check.json](assets/2026-12-15-perf-renderer-gpu-idle-spin/interaction-check.json)。说明：文件监听路径的消息、工具事件和错误文本到达延迟约 0.25 到 1.0 秒，来自聊天转录文件监听与合并节拍；未读与权限状态走 store/IPC，延迟在 30ms 内。这里的“错误”是聊天记录中的错误文本行，不是真实 provider 进程的失败卡片。
 
@@ -111,7 +111,7 @@ Trace 摘要与关键统计见 [trace-summary.json](assets/2026-12-15-perf-rende
 | 检查                                         | 结果                      |
 | -------------------------------------------- | ------------------------- |
 | `npm run tc:web`                             | 通过，0 个类型错误        |
-| `oxfmt --check`（11 个改动/新增文件）        | 通过                      |
+| `oxfmt --check`（12 个改动/新增文件）        | 通过                      |
 | `oxlint`（改动/新增 JS/TS/MJS 文件）         | 通过，0 warning / 0 error |
 | Vitest `native-chat-composer-mascot.test.ts` | 1 个文件、2 项测试通过    |
 
@@ -119,7 +119,7 @@ Trace 摘要与关键统计见 [trace-summary.json](assets/2026-12-15-perf-rende
 
 基线测量源码与基准脚本提交为 `37415890a9ff157695a1a0e60a4ebab583f3f0a5`，应用代码等同 `e992b8b50`。修复提交为 `7bf824d70eab58080dc2095031c1a9bc0eaa9baf`，只改了 `dual-mascot-rig.js`、`native-chat-composer-mascot.css` 与新增回归测试。候选测量所在提交为 `a982be4b3953c2d676dd39a8a68ffe4bea4aa69d`，在修复提交之上只增加 Trace 脚本与基线证据。基线和候选记录中的 `dirty=true` 都来自未跟踪的脚本或证据文件，不来自应用源码改动；两次测量前后应用源码分别对应上述基线提交与修复提交。
 
-环境为 macOS arm64、Apple M4 Max 14 核、Node v26.12.1、Electron 45.4.1，显示刷新率约 170Hz。测量期间本机负载较高，基线和候选的 `loadavg` 约 21 到 68，原始值逐轮记录在 JSON 的 `host` 字段中。两组都使用 `--skip-build` 复用已构建的 Electron e2e 输出，基线与候选使用相同脚本、参数、夹具与交错顺序。
+环境为 macOS arm64、Apple M4 Max 14 核、Node v26.12.1、Electron 45.4.1，显示刷新率约 170Hz。测量期间本机负载较高，基线和候选全部轮次合并实测 `loadavg` 为 21.37 到 103.02（基线 21.37–57.24，候选 38.71–103.02），原始值逐轮记录在 JSON 的 `host` 字段中。两组都使用 `--skip-build` 复用已构建的 Electron e2e 输出，基线与候选使用相同脚本、参数、夹具与交错顺序。
 
 ## 5. 需要你决定的问题
 

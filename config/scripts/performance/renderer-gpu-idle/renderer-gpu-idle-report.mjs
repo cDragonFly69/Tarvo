@@ -93,8 +93,24 @@ export function summarizeCpuSeries(series) {
   }
 }
 
+/** Keeps only full one-second buckets; drops the trailing partial second and its empty 0 bucket. */
+export function completeSecondFrameBuckets(fps) {
+  const raw = Array.isArray(fps?.buckets)
+    ? fps.buckets.filter((bucket) => typeof bucket === 'number' && Number.isFinite(bucket))
+    : []
+  if (raw.length === 0) {
+    return []
+  }
+  const elapsedMs =
+    typeof fps?.elapsedMs === 'number' && Number.isFinite(fps.elapsedMs) && fps.elapsedMs > 0
+      ? fps.elapsedMs
+      : raw.length * 1000
+  const completeSeconds = Math.max(1, Math.floor(elapsedMs / 1000))
+  return raw.slice(0, Math.min(raw.length, completeSeconds))
+}
+
 export function summarizeFrameBuckets(buckets) {
-  const values = buckets.filter((bucket) => typeof bucket === 'number')
+  const values = buckets.filter((bucket) => typeof bucket === 'number' && Number.isFinite(bucket))
   const totalFrames = values.reduce((sum, value) => sum + value, 0)
   return {
     frames: totalFrames,
@@ -109,6 +125,8 @@ export function summarizeFrameBuckets(buckets) {
 
 export function summarizeRound(roundResult) {
   const sample = roundResult.phases.sample
+  const completeBuckets = completeSecondFrameBuckets(sample.fps)
+  const bucketSummary = summarizeFrameBuckets(completeBuckets)
   return {
     group: roundResult.group,
     round: roundResult.round,
@@ -119,8 +137,12 @@ export function summarizeRound(roundResult) {
     rendererP95: sample.cpu.renderer.p95,
     gpuMedian: sample.cpu.gpu.median,
     gpuP95: sample.cpu.gpu.p95,
-    fpsMean: sample.fps.meanFps,
-    fpsMedian: sample.fps.medianFps,
+    fpsMean:
+      typeof sample.fps.fps === 'number' && Number.isFinite(sample.fps.fps)
+        ? sample.fps.fps
+        : sample.fps.meanFps,
+    fpsMedian: bucketSummary.medianFps,
+    fpsCompleteBucketCount: completeBuckets.length,
     commits: sample.metrics.commits,
     renderedFibers: sample.metrics.renderedFibers,
     domMutations: sample.metrics.domMutations,
@@ -148,7 +170,7 @@ export function summarizeRounds(rounds) {
       pooledCpu.main.push(...compactSeries(series, 'main'))
       pooledCpu.renderer.push(...compactSeries(series, 'renderer'))
       pooledCpu.gpu.push(...compactSeries(series, 'gpu'))
-      pooledFps.push(...entry.phases.sample.fps.buckets)
+      pooledFps.push(...completeSecondFrameBuckets(entry.phases.sample.fps))
     }
     summary[group.id] = {
       label: group.label,
@@ -158,6 +180,7 @@ export function summarizeRounds(rounds) {
       renderer: summarizeValues(pooledCpu.renderer),
       gpu: summarizeValues(pooledCpu.gpu),
       fps: summarizeFrameBuckets(pooledFps),
+      fpsRoundMean: summarizeValues(perRound.map((entry) => entry.fpsMean)),
       commitsPerSample: summarizeValues(perRound.map((entry) => entry.commits)),
       renderedFibersPerSample: summarizeValues(perRound.map((entry) => entry.renderedFibers)),
       runningAnimationCount: summarizeValues(perRound.map((entry) => entry.runningAnimationCount)),
