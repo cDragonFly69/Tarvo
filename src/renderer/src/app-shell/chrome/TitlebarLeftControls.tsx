@@ -124,6 +124,8 @@ export function TitlebarLeftControls({
     }
   }, [])
   useTitlebarControlFocusHandoff(controlsRef)
+  const showHistoryControls = !codeSidebar && shouldShowWorktreeHistoryControls(layout.activeView)
+  const showNavControls = layout.showSidebar || showHistoryControls
 
   return (
     // Measure the controls at their usable width, including any overhang beyond the sidebar.
@@ -169,95 +171,97 @@ export function TitlebarLeftControls({
         {layout.showSidebar && !hasCustomTitleBar && layout.showTitlebarAppName && (
           <SidebarBrandTitle />
         )}
-        {layout.showSidebar && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="titlebar"
-                size="icon-sm"
-                className="titlebar-compact-toggle"
-                ref={codeSidebar ? undefined : sidebarToggleRef}
-                disabled={codeSidebar?.disabled}
-                onClick={() => {
-                  if (codeSidebar) {
-                    codeSidebar.onToggle()
-                    return
-                  }
-                  if (!showWorkspaceListThen(useAppStore)) {
-                    toggleSidebar()
-                  }
-                }}
-                {...keepPaneFocusPressProps}
-                aria-label={t('auto.App.e4b9e7dff7', 'Toggle sidebar')}
-              >
-                <SidebarToggleIcon side="left" size={16} />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={6}>
-              {t('auto.App.ce37cf5279', 'Toggle sidebar ({{value0}})', {
-                value0: leftSidebarShortcutLabel
-              })}
-            </TooltipContent>
-          </Tooltip>
-        )}
       </div>
-      {/* Show shared workspace/page history wherever its shortcut is available. */}
       <SidebarModeSlider />
-      {!codeSidebar && shouldShowWorktreeHistoryControls(layout.activeView) && (
+      {/* Show shared workspace/page history wherever its shortcut is available. */}
+      {showNavControls && (
         // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.
         <div
           className={`ml-auto flex shrink-0 items-center ${
-            layout.leftTitlebarChromeLayout.isFloating
-              ? 'mr-1.5 gap-0.5 pl-1'
-              : 'mr-0.5 gap-0 pl-0.5'
+            layout.leftTitlebarChromeLayout.isFloating ? 'mr-1 gap-0.5 pl-0.5' : 'mr-0.5 gap-0 pl-0'
           }`}
         >
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="titlebar-navigation"
-                size="icon-xs"
-                className="titlebar-compact-icon"
-                onClick={() => useAppStore.getState().goBackWorktree()}
-                disabled={!canGoBackWorktree}
-                ref={backButtonRef}
-                aria-label={t('auto.App.064bd07810', 'Go back')}
-              >
-                <ArrowLeft size={14} aria-hidden />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={6}>
-              {t('auto.App.fe21e8f6f5', 'Go back ({{value0}})', {
-                value0: historyBackShortcutLabel
-              })}
-            </TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="titlebar-navigation"
-                size="icon-xs"
-                className="titlebar-compact-icon"
-                onClick={() => useAppStore.getState().goForwardWorktree()}
-                disabled={!canGoForwardWorktree}
-                ref={forwardButtonRef}
-                aria-label={t('auto.App.cf9099fe98', 'Go forward')}
-              >
-                <ArrowRight size={14} aria-hidden />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={6}>
-              {t('auto.App.f7aa73e785', 'Go forward ({{value0}})', {
-                value0: historyForwardShortcutLabel
-              })}
-            </TooltipContent>
-          </Tooltip>
-          {layout.leftTitlebarChromeLayout.isFloating ? (
-            <span aria-hidden className="ml-1 h-4 w-px shrink-0 bg-border/80" />
-          ) : null}
+          {layout.showSidebar && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="titlebar"
+                  size="icon-sm"
+                  className="titlebar-compact-toggle"
+                  ref={codeSidebar ? undefined : sidebarToggleRef}
+                  disabled={codeSidebar?.disabled}
+                  onClick={() => {
+                    if (codeSidebar) {
+                      codeSidebar.onToggle()
+                      return
+                    }
+                    if (!showWorkspaceListThen(useAppStore)) {
+                      toggleSidebar()
+                    }
+                  }}
+                  {...keepPaneFocusPressProps}
+                  aria-label={t('auto.App.e4b9e7dff7', 'Toggle sidebar')}
+                >
+                  <SidebarToggleIcon side="left" size={16} />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={6}>
+                {t('auto.App.ce37cf5279', 'Toggle sidebar ({{value0}})', {
+                  value0: leftSidebarShortcutLabel
+                })}
+              </TooltipContent>
+            </Tooltip>
+          )}
+          {showHistoryControls && (
+            <>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="titlebar-navigation"
+                    size="icon-xs"
+                    className="titlebar-compact-icon"
+                    onClick={() => useAppStore.getState().goBackWorktree()}
+                    disabled={!canGoBackWorktree}
+                    ref={backButtonRef}
+                    aria-label={t('auto.App.064bd07810', 'Go back')}
+                  >
+                    <ArrowLeft size={14} aria-hidden />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" sideOffset={6}>
+                  {t('auto.App.fe21e8f6f5', 'Go back ({{value0}})', {
+                    value0: historyBackShortcutLabel
+                  })}
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="titlebar-navigation"
+                    size="icon-xs"
+                    className="titlebar-compact-icon"
+                    onClick={() => useAppStore.getState().goForwardWorktree()}
+                    disabled={!canGoForwardWorktree}
+                    ref={forwardButtonRef}
+                    aria-label={t('auto.App.cf9099fe98', 'Go forward')}
+                  >
+                    <ArrowRight size={14} aria-hidden />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" sideOffset={6}>
+                  {t('auto.App.f7aa73e785', 'Go forward ({{value0}})', {
+                    value0: historyForwardShortcutLabel
+                  })}
+                </TooltipContent>
+              </Tooltip>
+              {layout.leftTitlebarChromeLayout.isFloating ? (
+                <span aria-hidden className="ml-1 h-4 w-px shrink-0 bg-border/80" />
+              ) : null}
+            </>
+          )}
         </div>
       )}
     </div>
