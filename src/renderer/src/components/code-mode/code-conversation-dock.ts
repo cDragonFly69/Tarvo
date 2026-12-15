@@ -11,12 +11,7 @@ export function useCodeConversationDock(): {
   const session = useCodeMode((state) => state.session)
   const dock = useCodeMode((state) => state.conversationDock)
   const visible = useCodeMode(
-    (state) =>
-      state.visible &&
-      !state.switchingProject &&
-      (state.session?.executionHostId === 'local'
-        ? !!state.conversationDock?.visible
-        : state.conversationsOpen)
+    (state) => state.visible && !state.switchingProject && state.conversationsOpen
   )
   const active = useAppStore((state) =>
     session ? isCodeConversationWorkspaceActive(state, session) : false

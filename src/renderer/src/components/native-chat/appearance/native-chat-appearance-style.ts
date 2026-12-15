@@ -17,7 +17,6 @@ import { isTerminalBackgroundLight } from '../../../../../shared/terminal-themes
 import { useSystemPrefersDark } from '../../../hooks/theme/use-system-prefers-dark'
 import { terminalChatSelectionMix } from '@/app-shell/appearance/chat-selection-mix'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import { useActiveCodeWorkbenchTheme } from '@/components/code-mode/use-code-workbench-theme'
 
 export const NATIVE_CHAT_APPEARANCE_ROOT_CLASS = 'native-chat-appearance bg-chat-canvas'
 // Bottom gap clears the composer roof mascot (~75px) so the last message's Copy/Rewind controls stay clickable; rail padding covers its 34px macOS overlay.
@@ -185,8 +184,7 @@ function applyTerminalChatColors(
 export function nativeChatAppearanceStyle(
   settings: Partial<GlobalSettings> | null | undefined,
   measuredColumnWidthPx?: number | null,
-  systemPrefersDark = getSystemPrefersDark(),
-  codeThemeBase?: 'light' | 'dark'
+  systemPrefersDark = getSystemPrefersDark()
 ): NativeChatAppearanceStyle {
   const appearance = resolveNativeChatAppearanceSettings(settings?.nativeChatAppearance)
   const { width } = appearance
@@ -230,7 +228,7 @@ export function nativeChatAppearanceStyle(
   const appMatchesTerminal =
     (light ? settings?.pluginAppThemeLight : settings?.pluginAppThemeDark) ===
     MATCH_TERMINAL_APP_THEME
-  if (!codeThemeBase && (matching || appMatchesTerminal)) {
+  if (matching || appMatchesTerminal) {
     const colors = resolveConfiguredTerminalColors(
       {
         theme: settings?.theme ?? 'dark',
@@ -260,14 +258,6 @@ export function nativeChatAppearanceStyle(
       applyTerminalChatColors(style, { background, foreground, light, font, appMatchesTerminal })
     }
   }
-  if (codeThemeBase) {
-    light = codeThemeBase === 'light'
-    style.colorScheme = codeThemeBase
-    style['--chat-canvas-mix'] = '0%'
-    if (matching) {
-      style['--chat-font-family'] = font
-    }
-  }
   const bodyMix = matching ? 100 : nativeChatContrastMix(appearance.contrast, light)
   style['--chat-foreground-mix'] = `${bodyMix}%`
   // The lift hover, in-progress and the user bubble brighten to; chat bold text stays body-colored.
@@ -282,20 +272,9 @@ export function useNativeChatAppearanceStyle(
   const selectInputs = useShallow(selectNativeChatAppearanceSettings)
   const inputs = selectInputs(settings)
   const systemPrefersDark = useSystemPrefersDark()
-  const codeTheme = useActiveCodeWorkbenchTheme()
   const measuredWidth = nativeChatColumnWidthBucket(measuredColumnWidthPx)
-  return useMemo(() => {
-    const style = nativeChatAppearanceStyle(
-      inputs,
-      measuredWidth,
-      systemPrefersDark,
-      codeTheme?.base
-    )
-    if (codeTheme) {
-      style['--chat-source-background'] =
-        codeTheme.tokens['--sidebar'] ?? codeTheme.tokens['--background']
-      style['--chat-source-foreground'] = codeTheme.tokens['--foreground']
-    }
-    return style
-  }, [inputs, measuredWidth, systemPrefersDark, codeTheme])
+  return useMemo(
+    () => nativeChatAppearanceStyle(inputs, measuredWidth, systemPrefersDark),
+    [inputs, measuredWidth, systemPrefersDark]
+  )
 }

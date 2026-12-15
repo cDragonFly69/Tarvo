@@ -3,6 +3,9 @@ import { translate } from '@/i18n/i18n'
 import {
   assertWorkbenchRelativePath,
   CODE_WORKBENCH_MAX_TEXT_LENGTH,
+  isWorkbenchRequest,
+  type WorkbenchOperation,
+  type WorkbenchOperations,
   type WorkbenchRequest,
   type WorkbenchErrorCode
 } from '../../../../shared/code-workbench/workbench-protocol'
@@ -47,7 +50,36 @@ function absolutePath(session: CodeProjectSession, path: string): string {
   return absolute
 }
 
-export async function executeProjectRequest(
+export type ProjectFiles = {
+  request<K extends WorkbenchOperation>(
+    operation: K,
+    args: WorkbenchOperations[K]['args'],
+    signal: AbortSignal
+  ): Promise<WorkbenchOperations[K]['result']>
+}
+
+export function projectFiles(session: CodeProjectSession): ProjectFiles {
+  return {
+    async request<K extends WorkbenchOperation>(
+      operation: K,
+      args: WorkbenchOperations[K]['args'],
+      signal: AbortSignal
+    ) {
+      const request = { type: 'request', id: 1, operation, args }
+      if (!isWorkbenchRequest(request)) {
+        throw new Error(
+          translate('codeMode.invalidRequest', 'Check the path, search or file size.')
+        )
+      }
+      const result = await executeProjectRequest(session, request, signal)
+      signal.throwIfAborted()
+      session.assertCurrent()
+      return result as WorkbenchOperations[K]['result']
+    }
+  }
+}
+
+async function executeProjectRequest(
   session: CodeProjectSession,
   request: WorkbenchRequest,
   signal: AbortSignal
@@ -60,7 +92,7 @@ export async function executeProjectRequest(
       return statRuntimePath(context, absolutePath(session, request.args.path))
     case 'readDirectory':
       return readRuntimeDirectory(context, absolutePath(session, request.args.path), {
-        followSymlinks: true
+        followSymlinks: false
       })
     case 'readFile': {
       const file = await readRuntimeFileContent({

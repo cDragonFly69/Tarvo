@@ -47,104 +47,91 @@ test('@golden Code mode opens the workspace, searches, saves and observes extern
       BrowserWindow.getAllWindows().every((window) => !window.isVisible())
     )
   ).toBe(true)
+  const cdp = await tavroPage.context().newCDPSession(tavroPage)
+  await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
   const errors: string[] = []
   tavroPage.on('pageerror', (error) => errors.push(error.message))
-  tavroPage.on('console', (message) => {
-    if (message.type() === 'error') {
-      errors.push(message.text())
-    }
-  })
-  try {
-    await tavroPage.getByRole('button', { name: 'Code 模式', exact: true }).click()
-    const frame = tavroPage.frameLocator('iframe[title="Dravion Code 工作台"]')
-    await expect(frame.locator('.monaco-workbench')).toBeVisible({ timeout: 30_000 })
-    // Hidden Electron windows have no OS focus; enable the same input context as a visible editor.
-    const workbenchUrl = await tavroPage
-      .locator('iframe[title="Dravion Code 工作台"]')
-      .getAttribute('src')
-    const workbench = tavroPage.frames().find((child) => child.url() === workbenchUrl)
-    expect(workbench).toBeDefined()
-    const pageFocus = await tavroPage.context().newCDPSession(tavroPage)
-    await pageFocus.send('Emulation.setFocusEmulationEnabled', { enabled: true })
-    const editorFocus = await tavroPage.context().newCDPSession(workbench!)
-    await editorFocus.send('Emulation.setFocusEmulationEnabled', { enabled: true })
-    await expect(tavroPage.getByRole('status').filter({ hasText: '正在打开' })).toHaveCount(0, {
-      timeout: 30_000
-    })
-    const fileRow = frame.getByRole('treeitem').filter({ hasText: 'code-review.ts' }).first()
-    await expect(fileRow).toBeVisible()
-    await fileRow.dblclick()
-    const editor = frame
-      .locator('.monaco-editor')
-      .filter({ has: frame.locator('.view-lines') })
-      .first()
-    await expect(editor).toContainText('summarizeChanges')
-    await tavroPage.screenshot({ path: testInfo.outputPath('code-workbench.png') })
-    const editorInput = editor.locator('textarea.inputarea, .native-edit-context').first()
-    await editorInput.focus()
-    await tavroPage.keyboard.press('ControlOrMeta+P')
-    const quickOpen = frame.locator('.quick-input-widget')
-    await expect(quickOpen).toBeVisible()
-    await quickOpen.locator('input').fill('code-review')
-    await expect(quickOpen.locator('.quick-input-list')).toContainText('code-review.ts')
-    await tavroPage.keyboard.press('Escape')
-    await editorInput.focus()
-    await tavroPage.keyboard.press('ControlOrMeta+End')
-    await tavroPage.keyboard.type('\n// Reviewed in Dravion Code\n')
-    await expect(tavroPage.getByText('1 个未保存', { exact: true })).toBeVisible()
-    await tavroPage.keyboard.press('ControlOrMeta+S')
-    await expect.poll(() => readFileSync(filePath, 'utf8')).toContain('Reviewed in Dravion Code')
-    await expect(tavroPage.getByText('1 个未保存', { exact: true })).toHaveCount(0)
-    const frameUrl = await tavroPage
-      .locator('iframe[title="Dravion Code 工作台"]')
-      .getAttribute('src')
-    await tavroPage
-      .locator('[data-code-mode]')
-      .getByRole('button', { name: 'Dravion 协作', exact: true })
-      .click()
-    await tavroPage.getByRole('button', { name: 'Code 模式', exact: true }).click()
-    expect(await tavroPage.locator('iframe[title="Dravion Code 工作台"]').getAttribute('src')).toBe(
-      frameUrl
-    )
-    await expect(editor).toContainText('Reviewed in Dravion Code')
-    writeFileSync(
-      filePath,
-      readFileSync(filePath, 'utf8').replace('additions: 12', 'additions: 24')
-    )
-    await expect(editor).toContainText(/additions:\s*24/, { timeout: 15_000 })
-    await expect(tavroPage.getByRole('button', { name: /最近变更.*code-review.ts/ })).toBeVisible()
-    await tavroPage.screenshot({ path: testInfo.outputPath('code-external-change.png') })
-    await editorInput.focus()
-    await tavroPage.keyboard.press('ControlOrMeta+Shift+F')
-    const search = frame.getByRole('textbox', { name: /Search: Type Search Term/i })
-    await search.fill('summarizeChanges')
-    await search.press('Enter')
-    await expect(frame.locator('.search-view')).toContainText('code-review.ts', { timeout: 10_000 })
-    await tavroPage.screenshot({ path: testInfo.outputPath('code-search.png') })
-    await editorInput.focus()
-    await tavroPage.keyboard.press('ControlOrMeta+End')
-    await tavroPage.keyboard.type('// Unsaved human draft\n')
-    await expect(tavroPage.getByText('1 个未保存', { exact: true })).toBeVisible()
-    writeFileSync(filePath, `${readFileSync(filePath, 'utf8')}// External agent edit\n`)
-    await tavroPage.keyboard.press('ControlOrMeta+S')
-    await expect(frame.locator('.notifications-toasts')).toContainText(
-      /Failed to save|modified|磁盘文件/,
-      { timeout: 10_000 }
-    )
-    expect(readFileSync(filePath, 'utf8')).toContain('External agent edit')
-    expect(readFileSync(filePath, 'utf8')).not.toContain('Unsaved human draft')
-    await expect(tavroPage.getByText('1 个未保存', { exact: true })).toBeVisible()
-    await tavroPage.screenshot({ path: testInfo.outputPath('code-conflict.png') })
-    await editorInput.focus()
-    await tavroPage.keyboard.press('ControlOrMeta+Shift+P')
-    await quickOpen.locator('input').fill('>File: Revert File')
-    await quickOpen.getByRole('option', { name: 'File: Revert File', exact: true }).click()
-    await expect(tavroPage.getByText('1 个未保存', { exact: true })).toHaveCount(0)
-    await expect(editor).toContainText('External agent edit')
-  } finally {
-    await testInfo.attach('renderer-errors', {
-      body: JSON.stringify(errors, null, 2),
-      contentType: 'application/json'
+  const enter = tavroPage.locator('[data-code-mode-option="code"]:visible')
+  const code = tavroPage.locator('[data-openidea]')
+  const editor = code.locator('.cm-content')
+  const input = code.locator('[data-tool="text"] input')
+  const dirty = code.locator('[data-code-unsaved]')
+  await enter.click()
+  await expect(code.locator('[data-code-project-root]')).toContainText(seededRepoPath)
+  await code.getByRole('treeitem').filter({ hasText: 'code-review.ts' }).dblclick()
+  await expect(editor).toContainText('summarizeChanges')
+  await expect(code.locator('iframe')).toHaveCount(0)
+  await code.getByRole('treeitem').filter({ hasText: /^src$/ }).click()
+  await expect(code.getByRole('treeitem').filter({ hasText: 'index.ts' })).toBeVisible()
+  for (const theme of ['light', 'dark'] as const) {
+    await tavroPage.evaluate((theme) => window.__store!.getState().updateSettings({ theme }), theme)
+    await expect
+      .poll(() => tavroPage.evaluate(() => document.documentElement.classList.contains('dark')))
+      .toBe(theme === 'dark')
+    await tavroPage.screenshot({
+      path: testInfo.outputPath(`openidea-${theme}.png`),
+      animations: 'disabled'
     })
   }
+  await editor.focus()
+  await tavroPage.keyboard.press('ControlOrMeta+P')
+  const quick = code.locator('[data-tool="files"] input')
+  await quick.fill('code-review')
+  await expect(code.locator('#tcode-hit-0')).toContainText('code-review.ts')
+  await quick.press('Escape')
+  await editor.focus()
+  await tavroPage.keyboard.press('ControlOrMeta+End')
+  await tavroPage.keyboard.insertText('\n// Reviewed in TCode\n')
+  await expect(dirty).toBeVisible()
+  await code.locator('[data-code-mode-option="conversation"]').click()
+  await expect(code).toBeHidden()
+  await enter.click()
+  await expect(editor).toContainText('Reviewed in TCode')
+  await editor.focus()
+  await tavroPage.keyboard.press('ControlOrMeta+S')
+  await expect.poll(() => readFileSync(filePath, 'utf8')).toContain('Reviewed in TCode')
+  await expect(dirty).toHaveCount(0)
+  writeFileSync(filePath, readFileSync(filePath, 'utf8').replace('additions: 12', 'additions: 24'))
+  await expect(editor).toContainText(/additions:\s*24/, { timeout: 15000 })
+  await editor.focus()
+  await tavroPage.keyboard.press('ControlOrMeta+Shift+F')
+  await input.fill('summarizeChanges')
+  await expect(code.locator('#tcode-hit-0')).toContainText('code-review.ts')
+  await input.press('Enter')
+  await expect
+    .poll(() => tavroPage.evaluate(() => window.getSelection()?.toString()))
+    .toBe('summarizeChanges')
+  await expect(dirty).toHaveCount(0)
+  await tavroPage.setViewportSize({ width: 920, height: 680 })
+  await tavroPage.screenshot({
+    path: testInfo.outputPath('openidea-search.png'),
+    animations: 'disabled'
+  })
+  await editor.focus()
+  await tavroPage.keyboard.press('ControlOrMeta+End')
+  await tavroPage.keyboard.insertText('// Unsaved human draft\n')
+  await expect(dirty).toBeVisible()
+  writeFileSync(filePath, `${readFileSync(filePath, 'utf8')}// External agent edit\n`)
+  await tavroPage.keyboard.press('ControlOrMeta+S')
+  await expect(code.getByRole('alert')).toContainText(/disk|磁盘/)
+  expect(readFileSync(filePath, 'utf8')).not.toContain('Unsaved human draft')
+  await expect(editor).toContainText('Unsaved human draft')
+  await code.getByRole('alert').getByRole('button').click()
+  await tavroPage.getByRole('button', { name: /放弃更改|Discard changes/ }).click()
+  await expect(dirty).toHaveCount(0)
+  await expect(editor).toContainText('External agent edit')
+  await code.getByRole('button', { name: /新建终端|New terminal/, exact: true }).click()
+  await expect(
+    code.locator('[data-code-conversation-target] [data-terminal-workbench-container]')
+  ).toBeVisible()
+  const terminal = code.locator('.xterm-screen:visible').first()
+  await expect(terminal).toBeVisible()
+  await expect.poll(() => terminal.evaluate((element) => element.clientHeight)).toBeGreaterThan(240)
+  await tavroPage.screenshot({ path: testInfo.outputPath('terminal.png') })
+  expect(errors).toEqual([])
+  expect(
+    await electronApp.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows().every((window) => !window.isVisible())
+    )
+  ).toBe(true)
 })

@@ -1,12 +1,16 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import { useStore } from 'zustand'
 import {
-  FileCode2,
+  FileSearch,
+  FolderTree,
   FolderOpen,
   GitBranch,
-  LoaderCircle,
+  Loader2,
   MessageSquare,
   RefreshCw,
-  SaveAll
+  SaveAll,
+  Search,
+  SquareTerminal
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -14,356 +18,332 @@ import { TitlebarLeftControls } from '@/app-shell/chrome/TitlebarLeftControls'
 import type { AppChromeLayout } from '@/app-shell/chrome/use-app-chrome-layout'
 import { useAppStore } from '@/store'
 import { selectKnownWorktreeById } from '@/store/workspaces/selection/known-worktree-selection'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { branchRefLabel } from '../../../../shared/git/refs/branch-ref-label'
-import { postToWorkbench, useCodeWorkbenchBridge } from './use-code-workbench-bridge'
-import { useCodeServerBridge } from './use-code-server-bridge'
-import { useCodeWorkbenchTheme } from './use-code-workbench-theme'
-import { useCodeConversationSlot } from './use-code-conversation-slot'
-import type { CodeConversationSlot } from '../../../../shared/code-workbench/code-conversation-slot'
+import type { WorkbenchChange } from '../../../../shared/code-workbench/workbench-protocol'
 import { useCodeProjectGuards } from './use-code-project-guards'
-import { CodeThemeControls } from './CodeThemeControls'
 import { CodeConversationPanel } from './CodeConversationPanel'
-import { describeCodeDrafts } from './code-draft-feedback'
 import { ResizeHandle } from '@/components/pane-resize/PaneSplitResizeHandle'
 import {
-  codeServerFrameName,
-  type CodeServerCommand
-} from '../../../../shared/code-workbench/code-server-api'
-import {
   useCodeMode,
-  retryCodeProject,
   openCodeFolder,
   openCurrentCodeProject,
   type CodeProjectSession
 } from './code-project-session'
+import { projectFiles } from './project-runtime-operations'
+import { createDocuments } from './openidea-documents'
+import { restoreLayout, persistLayout, type Tool } from './openidea-layout'
+import { useCodeProjectChanges } from './use-code-project-changes'
+import { useCodeActions } from './use-code-actions'
+import { ProjectSearch, ProjectTree } from './ProjectTools'
+import { EditorTabs, ToolButton } from './EditorTabs'
+import { OpenIdeaEditor } from './OpenIdeaEditor'
+import { EmptyEditor } from '@/vendor/openidea/workbench/EditorArea'
 
-function CodeProjectFrame({
+type Props = { layout: AppChromeLayout }
+
+function CodeProject({
   session,
-  layout,
-  frame,
-  url,
-  command,
-  recover,
-  conversationSlot
-}: {
-  session: CodeProjectSession
-  layout: AppChromeLayout
-  frame: RefObject<HTMLIFrameElement | null>
-  url: string | null
-  command: (command: CodeServerCommand) => void
-  recover?: () => Promise<void>
-  conversationSlot?: CodeConversationSlot | null
-}): React.JSX.Element {
+  layout
+}: Props & { session: CodeProjectSession }): React.JSX.Element {
   const t = useTranslate()
   const visible = useCodeMode((state) => state.visible)
-  const ready = useCodeMode((state) => state.ready)
-  const dirtyCount = useCodeMode((state) => state.dirtyCount)
-  const dirtyFiles = useCodeMode((state) => state.dirtyFiles)
-  const error = useCodeMode((state) => state.error)
-  const latestPath = useCodeMode((state) => state.latestPath)
-  const openingFolder = useCodeMode((state) => state.openingFolder)
-  const switchingProject = useCodeMode((state) => state.switchingProject)
-  const commandsDisabled = !ready || switchingProject
-  const phase = useCodeMode((state) => state.phase)
-  const conversationsOpen = useCodeMode((state) => state.conversationsOpen)
-  const editorRatio = useCodeMode((state) => state.editorRatio)
-  const [resizing, setResizing] = useState(false)
-  const embedded = session.executionHostId === 'local'
-  const confirmRecovery = useCodeProjectGuards(session, url, recover)
+  const conversations = useCodeMode((state) => state.conversationsOpen)
+  const ratio = useCodeMode((state) => state.editorRatio)
+  const latest = useCodeMode((state) => state.latestPath)
+  const opening = useCodeMode((state) => state.openingFolder)
   const branch = useAppStore(
     (state) => selectKnownWorktreeById(state, session.worktreeId, session.executionHostId)?.branch
   )
+  const [initial] = useState(() => restoreLayout(session))
+  const [files] = useState(() => projectFiles(session))
+  const [documents] = useState(() =>
+    createDocuments(
+      {
+        read: (path, signal) => files.request('readFile', { path }, signal),
+        write: (args, signal) => files.request('writeFile', args, signal)
+      },
+      initial.tabs
+    )
+  )
+  const { tabs, current, dirty, errors, pending, loading } = useStore(documents.store)
+  const [tool, setTool] = useState<Tool | null>(initial.tool)
+  const [expanded, setExpanded] = useState(initial.expanded)
+  const [treeRatio, setTreeRatio] = useState(initial.treeRatio)
+  const [revision, setRevision] = useState(0)
+  const [resizing, setResizing] = useState(false)
+  const pane = tabs.panes[tabs.activePane]
+  const active = pane.tabs.find((tab) => tab.id === pane.active)
+  const path = active?.input.key
+  const error = path ? errors.get(path) : undefined
+  useCodeProjectGuards(session, documents)
+  useLayoutEffect(() => documents.start(), [documents])
+  useEffect(
+    () =>
+      useCodeMode.subscribe((next, previous) => {
+        if (next.session?.id === session.id && next.visible && !previous.visible) {
+          documents.refresh()
+        }
+      }),
+    [documents, session.id]
+  )
+  useEffect(
+    () => persistLayout(session, { tabs, tool, expanded, treeRatio }),
+    [session, tabs, tool, expanded, treeRatio]
+  )
+  const onChanges = useCallback(
+    (changes: WorkbenchChange[], resync: boolean) => {
+      if (!visible) {
+        return
+      }
+      documents.refresh(resync ? undefined : changes)
+      if (resync || changes.some((change) => change.kind !== 'update')) {
+        setRevision((r) => r + 1)
+      }
+    },
+    [documents, visible]
+  )
+  useCodeProjectChanges(session, onChanges)
+  const refresh = useCallback(() => onChanges([], true), [onChanges])
   useEffect(() => {
-    window.api.ui.setCodeWorkbenchActive(visible)
-    return () => window.api.ui.setCodeWorkbenchActive(false)
-  }, [visible])
+    if (!visible) {
+      return
+    }
+    window.addEventListener('focus', refresh)
+    return () => window.removeEventListener('focus', refresh)
+  }, [visible, refresh])
+  const actions = useCodeActions({ session, documents, visible, active, setTool })
+  const toggle = (id: Tool) => setTool((old) => (old === id ? null : id))
+  const tools = { open: documents.open, files, revision }
   return (
     <section
       data-code-mode=""
-      className="absolute inset-0 z-20 flex min-h-0 flex-col bg-background"
+      data-openidea=""
+      aria-label={t('codeMode.title', 'Code mode')}
       inert={!visible}
       aria-hidden={!visible || undefined}
-      style={{
-        visibility: visible ? 'visible' : 'hidden',
-        pointerEvents: visible ? undefined : 'none'
-      }}
-      aria-label={t('codeMode.title', 'Code mode')}
+      className="absolute inset-0 z-20 flex min-h-0 flex-col overflow-hidden bg-background"
+      style={{ display: visible ? undefined : 'none' }}
     >
-      <div className="titlebar shrink-0 gap-2 border-b border-border pr-(--window-controls-width)">
+      <header className="titlebar shrink-0 gap-2 border-b border-border pr-(--window-controls-width)">
         <TitlebarLeftControls
           layout={layout}
-          codeSidebar={{
-            onToggle: () => command({ kind: 'toggleSidebar' }),
-            disabled: commandsDisabled
-          }}
+          codeSidebar={{ onToggle: () => toggle('project'), disabled: false }}
         />
-        <span className="h-4 w-px bg-border" />
-        <Button
-          variant="ghost"
-          size="toolbar"
-          className="shrink-0"
-          disabled={openingFolder || switchingProject}
-          onClick={() => void openCodeFolder()}
+        <div
+          className="flex min-w-0 flex-1 items-center gap-2 pr-2"
           style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
         >
-          <FolderOpen className="size-4" />
-          {t('codeMode.openFolder', 'Open folder…')}
-        </Button>
-        {session.source === 'folder' ? (
-          <Button
-            variant="ghost"
-            size="xs"
-            className="h-7 shrink-0"
-            disabled={openingFolder || switchingProject}
-            onClick={openCurrentCodeProject}
-            style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+          <ToolButton
+            label={t('codeMode.openFolder', 'Open folder…')}
+            disabled={opening}
+            onClick={() => void openCodeFolder()}
           >
-            {t('codeMode.currentWorkspace', 'Current workspace')}
-          </Button>
-        ) : null}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span
-              data-code-project-root=""
-              className="min-w-0 max-w-64 truncate font-mono text-xs text-muted-foreground"
-            >
-              {session.root}
+            <FolderOpen />
+          </ToolButton>
+          {session.source === 'folder' ? (
+            <Button variant="ghost" size="sm" onClick={openCurrentCodeProject}>
+              {t('codeMode.currentWorkspace', 'Current workspace')}
+            </Button>
+          ) : null}
+          <span
+            data-code-project-root=""
+            title={session.root}
+            className="min-w-0 truncate font-mono text-xs text-muted-foreground"
+          >
+            {session.root}
+          </span>
+          {branch ? (
+            <span className="hidden max-w-48 shrink-0 items-center gap-1 text-xs text-muted-foreground md:flex">
+              <GitBranch className="size-3.5 shrink-0" />
+              <span className="truncate">{branchRefLabel(branch)}</span>
             </span>
-          </TooltipTrigger>
-          <TooltipContent>{session.root}</TooltipContent>
-        </Tooltip>
-        {branch ? (
-          <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
-            <GitBranch className="size-3.5 shrink-0" />
-            <span className="max-w-48 truncate">{branchRefLabel(branch)}</span>
+          ) : null}
+          <span className="max-w-36 shrink-0 truncate text-xs text-muted-foreground">
+            {session.executionHostId === 'local'
+              ? t('codeMode.localHost', 'Local')
+              : session.executionHostId}
           </span>
-        ) : null}
-        <span className="shrink-0 text-xs text-muted-foreground">
-          {session.executionHostId === 'local'
-            ? t('codeMode.localHost', 'Local')
-            : session.executionHostId}
-        </span>
-        {dirtyCount !== null && dirtyCount > 0 ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="max-w-48 truncate text-sm text-muted-foreground">
-                {t('codeMode.unsaved', 'Unsaved: {{total}}', { total: dirtyCount })}
-                {dirtyFiles[0] ? ` · ${dirtyFiles[0]}` : ''}
-              </span>
-            </TooltipTrigger>
-            <TooltipContent className="whitespace-pre-line break-all">
-              {describeCodeDrafts({ dirtyCount, dirtyFiles }, t)}
-            </TooltipContent>
-          </Tooltip>
-        ) : null}
-        <div
-          className="ml-auto flex min-w-0 items-center gap-2"
-          style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-        >
-          {embedded && dirtyCount !== null && dirtyCount > 0 ? (
+          <span
+            className="min-w-0 flex-1 self-stretch"
+            style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
+          />
+          {latest ? (
             <Button
               variant="ghost"
-              size="sm"
-              disabled={commandsDisabled}
-              onClick={() => command({ kind: 'saveAll' })}
-            >
-              <SaveAll className="size-4" />
-              {t('codeMode.saveAll', 'Save all')}
-            </Button>
-          ) : null}
-          {latestPath ? (
-            <Button
-              variant="ghost-muted"
               size="xs"
-              className="h-8 max-w-48"
-              title={latestPath}
-              disabled={commandsDisabled}
-              onClick={() => command({ kind: 'openFile', path: latestPath })}
+              title={latest}
+              className="hidden min-w-0 max-w-56 lg:flex"
+              onClick={() => documents.open(latest)}
             >
-              <FileCode2 className="size-3.5" />
               <span className="truncate">
-                {t('codeMode.latestChange', 'Latest change · {{path}}', { path: latestPath })}
+                {t('codeMode.latestChange', 'Latest change · {{path}}', { path: latest })}
               </span>
             </Button>
           ) : null}
-          {session.executionHostId === 'local' ? (
-            <CodeThemeControls ready={!commandsDisabled} command={command} />
-          ) : null}
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-pressed={embedded ? !!conversationSlot?.visible : conversationsOpen}
-            disabled={embedded && commandsDisabled}
-            onClick={() =>
-              embedded
-                ? command({ kind: 'showConversations' })
-                : useCodeMode.setState({ conversationsOpen: !conversationsOpen })
-            }
-          >
-            <MessageSquare className="size-4" />
-            {t('codeMode.conversations', 'Agent conversations')}
-          </Button>
-          <Button
-            variant="ghost"
-            size="xs"
-            className="mr-3 h-7"
-            disabled={commandsDisabled}
-            onClick={() => command({ kind: 'refresh' })}
-          >
-            <RefreshCw className="size-3.5" />
-            {t('codeMode.refresh', 'Refresh')}
-          </Button>
-        </div>
-      </div>
-      {session.executionHostId !== 'local' ? (
-        <div className="border-b border-border px-4 py-2 text-xs text-muted-foreground">
-          {t(
-            'codeMode.remoteFilesOnly',
-            'Remote file editing. The full terminal, extensions and debugger are available for local projects.'
-          )}
-        </div>
-      ) : null}
-      {error ? (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-3 border-b border-border bg-muted px-4 py-2 text-xs text-destructive"
-        >
-          <span>
-            {phase === 'unresponsive'
-              ? t(
-                  'codeMode.bridgeUnavailable',
-                  'Tavro’s internal editor connection is unavailable. Save status is unknown; no account or network setup is needed. The editor will reconnect automatically. If this persists, restart Code.'
-                )
-              : error}
-          </span>
-          {(phase === 'failed' || phase === 'unresponsive') && recover ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={switchingProject}
-              onClick={() => void confirmRecovery()}
+          {dirty.size ? (
+            <span
+              data-code-unsaved=""
+              className="shrink-0 text-xs text-muted-foreground"
+              title={[...dirty].join('\n')}
             >
-              {t('codeMode.recover', 'Restart Code')}
-            </Button>
-          ) : !ready && dirtyCount === 0 ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={switchingProject}
-              onClick={() => void retryCodeProject()}
-            >
-              {t('codeMode.retry', 'Retry')}
-            </Button>
+              {t('codeMode.unsaved', 'Unsaved: {{total}}', { total: dirty.size })}
+            </span>
           ) : null}
+          <ToolButton
+            label={t('codeMode.saveAll', 'Save all')}
+            disabled={!dirty.size || pending.size > 0}
+            onClick={actions.saveAll}
+          >
+            <SaveAll />
+          </ToolButton>
+          <ToolButton label={t('codeMode.refresh', 'Refresh')} onClick={refresh}>
+            <RefreshCw />
+          </ToolButton>
+          <ToolButton
+            label={t('codeMode.conversations', 'Agent conversations')}
+            active={conversations}
+            onClick={() => useCodeMode.setState({ conversationsOpen: !conversations })}
+          >
+            <MessageSquare />
+          </ToolButton>
         </div>
-      ) : null}
-      <div className="relative flex min-h-0 flex-1 overflow-hidden" inert={switchingProject}>
-        <div
-          className="relative min-h-0 min-w-0"
-          style={{
-            flex: !embedded && conversationsOpen ? `${editorRatio} 1 0%` : '1 1 0%',
-            pointerEvents: resizing ? 'none' : undefined
-          }}
-        >
-          {url ? (
-            <iframe
-              ref={frame}
-              name={codeServerFrameName(session.id)}
-              title={t('codeMode.frameTitle', 'Tavro Code workbench')}
-              className="h-full w-full border-0"
-              src={url}
-              allow="clipboard-read; clipboard-write"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-modals"
+      </header>
+      <div className="flex min-h-0 flex-1 gap-1 bg-muted/50 p-1.5">
+        <nav className="flex shrink-0 flex-col items-center gap-1 py-1">
+          <ToolButton
+            label={t('codeMode.project', 'Project')}
+            active={tool === 'project'}
+            onClick={() => toggle('project')}
+          >
+            <FolderTree />
+          </ToolButton>
+          <ToolButton
+            label={t('codeMode.files', 'Go to file')}
+            active={tool === 'files'}
+            onClick={() => toggle('files')}
+          >
+            <FileSearch />
+          </ToolButton>
+          <ToolButton
+            label={t('codeMode.text', 'Find in files')}
+            active={tool === 'text'}
+            onClick={() => toggle('text')}
+          >
+            <Search />
+          </ToolButton>
+          <span className="flex-1" />
+          <ToolButton label={t('codeMode.terminal', 'New terminal')} onClick={actions.terminal}>
+            <SquareTerminal />
+          </ToolButton>
+        </nav>
+        <div className="flex min-w-0 flex-1">
+          <div
+            className="flex min-w-0 gap-1"
+            style={{ flex: conversations ? `${ratio} 1 0%` : '1 1 0%' }}
+          >
+            {tool && visible ? (
+              <>
+                <aside
+                  data-tool={tool}
+                  className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card px-1 text-card-foreground motion-safe:animate-in motion-safe:fade-in"
+                  style={{
+                    flex: `${treeRatio} 1 0%`,
+                    minWidth: 'min(40%, 180px)',
+                    maxWidth: '55%'
+                  }}
+                >
+                  {tool === 'project' ? (
+                    <ProjectTree
+                      {...tools}
+                      name={session.name}
+                      selected={path}
+                      expanded={expanded}
+                      onExpandedChange={setExpanded}
+                    />
+                  ) : (
+                    <ProjectSearch
+                      key={tool}
+                      {...tools}
+                      tool={tool}
+                      onExit={() => setTool('project')}
+                    />
+                  )}
+                </aside>
+                <ResizeHandle
+                  thin
+                  direction="horizontal"
+                  onResizeStart={() => setResizing(true)}
+                  onResizeEnd={() => setResizing(false)}
+                  onRatioChange={(value) => setTreeRatio(Math.min(0.55, Math.max(0.14, value)))}
+                />
+              </>
+            ) : null}
+            <div
+              data-editor-area=""
+              className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-editor-surface"
+              style={{
+                flex: tool ? `${1 - treeRatio} 1 0%` : '1 1 0%',
+                pointerEvents: resizing ? 'none' : undefined
+              }}
+            >
+              {active ? (
+                <EditorTabs documents={documents} close={actions.close} revert={actions.revert} />
+              ) : null}
+              {path ? (
+                <div
+                  className="truncate border-b border-border px-3 py-1.5 font-mono text-xs text-muted-foreground"
+                  title={path}
+                >
+                  {path}
+                </div>
+              ) : null}
+              {error && path ? (
+                <div
+                  role="alert"
+                  className="flex items-center justify-between gap-2 border-b border-border p-2 text-xs break-all text-destructive"
+                >
+                  {error}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      active && dirty.has(path)
+                        ? actions.revert(active)
+                        : void documents.reload(path)
+                    }
+                  >
+                    {dirty.has(path)
+                      ? t('codeMode.revert', 'Revert file')
+                      : t('codeMode.retry', 'Retry')}
+                  </Button>
+                </div>
+              ) : null}
+              {current ? (
+                <OpenIdeaEditor documents={documents} model={current} visible={visible} />
+              ) : loading ? (
+                <Loader2 className="m-auto size-4 animate-spin motion-reduce:animate-none" />
+              ) : !active ? (
+                <EmptyEditor actions={actions} showProject={tool !== 'project'} />
+              ) : null}
+            </div>
+          </div>
+          {conversations ? (
+            <ResizeHandle
+              thin
+              direction="horizontal"
+              onResizeStart={() => setResizing(true)}
+              onResizeEnd={() => setResizing(false)}
+              onRatioChange={(editorRatio) => useCodeMode.setState({ editorRatio })}
             />
           ) : null}
-          {switchingProject || (!ready && !error) ? (
-            <div
-              role="status"
-              className="absolute inset-0 flex items-center justify-center gap-2 bg-background text-sm text-muted-foreground"
-            >
-              <LoaderCircle className="size-4 animate-spin" />
-              {t('codeMode.opening', 'Opening {{project}}…', { project: session.name })}
-            </div>
-          ) : null}
+          <CodeConversationPanel session={session} />
         </div>
-        {!embedded && conversationsOpen ? (
-          <ResizeHandle
-            direction="horizontal"
-            thin
-            onResizeStart={() => setResizing(true)}
-            onResizeEnd={() => setResizing(false)}
-            onRatioChange={(ratio) => useCodeMode.setState({ editorRatio: ratio })}
-          />
-        ) : null}
-        <CodeConversationPanel session={session} slot={conversationSlot} />
       </div>
     </section>
   )
 }
 
-function LocalCodeProjectFrame(props: {
-  session: CodeProjectSession
-  layout: AppChromeLayout
-}): React.JSX.Element {
-  const frame = useRef<HTMLIFrameElement>(null)
-  const { url, command, recover } = useCodeServerBridge(props.session)
-  useCodeWorkbenchTheme(frame, props.session.id, url)
-  const conversationSlot = useCodeConversationSlot(frame, props.session.id, url)
-  return (
-    <CodeProjectFrame
-      {...props}
-      frame={frame}
-      url={url}
-      command={command}
-      recover={recover}
-      conversationSlot={conversationSlot}
-    />
-  )
-}
-
-function RemoteCodeProjectFrame(props: {
-  session: CodeProjectSession
-  layout: AppChromeLayout
-}): React.JSX.Element {
-  const frame = useRef<HTMLIFrameElement>(null)
-  useCodeWorkbenchBridge(frame, props.session)
-  return (
-    <CodeProjectFrame
-      {...props}
-      frame={frame}
-      url={`./code-workbench/index.html#session=${encodeURIComponent(props.session.id)}`}
-      command={(value) => {
-        if (
-          value.kind === 'saveAll' ||
-          value.kind === 'settleAutoSave' ||
-          value.kind === 'assertClean' ||
-          value.kind === 'selectTheme' ||
-          value.kind === 'showConversations' ||
-          value.kind === 'browseThemeExtensions'
-        ) {
-          return
-        }
-        const message =
-          value.kind === 'openFile' ? { type: value.kind, path: value.path } : { type: value.kind }
-        postToWorkbench(frame.current, props.session.id, message)
-      }}
-    />
-  )
-}
-
-export default function CodeModeHost({
-  layout
-}: {
-  layout: AppChromeLayout
-}): React.JSX.Element | null {
+export default function CodeModeHost({ layout }: Props): React.JSX.Element | null {
   const session = useCodeMode((state) => state.session)
-  if (!session) {
-    return null
-  }
-  return session.executionHostId === 'local' ? (
-    <LocalCodeProjectFrame key={session.id} session={session} layout={layout} />
-  ) : (
-    <RemoteCodeProjectFrame key={session.id} session={session} layout={layout} />
-  )
+  return session ? <CodeProject key={session.id} session={session} layout={layout} /> : null
 }

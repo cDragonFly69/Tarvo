@@ -46,8 +46,7 @@ for (const file of [
   'src/renderer/index.html',
   'src/renderer/web-index.html',
   'src/renderer/space.html',
-  'src/renderer/popout.html',
-  'src/code-workbench/index.html'
+  'src/renderer/popout.html'
 ]) {
   const title = readFileSync(path.join(root, file), 'utf8').match(/<title>(.*?)<\/title>/)?.[1]
   assert.ok(title?.startsWith(product.name), `${file}: unexpected window title`)

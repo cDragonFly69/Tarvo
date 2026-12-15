@@ -2,7 +2,6 @@ import { useAppStore } from '@/store'
 import { useSystemPrefersDark } from '@/hooks/theme/use-system-prefers-dark'
 import { resolvePaintedDark } from '@/app-shell/appearance/terminal-app-theme'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
-import { useActiveCodeWorkbenchTheme } from '@/components/code-mode/use-code-workbench-theme'
 
 /** The mode the Appearance setting asks for; it picks the app and terminal theme slots. */
 export function useSettingsDarkTheme(): boolean {
@@ -16,12 +15,11 @@ export function useSettingsDarkTheme(): boolean {
 /** The mode Tavro is painted in: the requested one, unless Match Terminal follows a terminal
  *  theme of the other mode. */
 export function useDocumentDarkTheme(): boolean {
-  const codeTheme = useActiveCodeWorkbenchTheme()
   const requestedDark = useSettingsDarkTheme()
   const systemPrefersDark = useSystemPrefersDark()
   const captureDark = usePluginViewCaptureStore((s) => s.dark)
   const paintedDark = useAppStore((s) =>
     resolvePaintedDark(s.settings, requestedDark, systemPrefersDark)
   )
-  return captureDark ?? (codeTheme ? codeTheme.base === 'dark' : paintedDark)
+  return captureDark ?? paintedDark
 }

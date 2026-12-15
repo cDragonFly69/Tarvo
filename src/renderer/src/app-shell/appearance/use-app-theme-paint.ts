@@ -7,8 +7,6 @@ import { useAppStore } from '../../store'
 import { usePluginThemeStore, usePluginThemes } from '../../store/plugins/appearance/plugin-themes'
 import { useDocumentDarkTheme, useSettingsDarkTheme } from '@/hooks/theme/use-document-dark-theme'
 import { useSystemPrefersDark } from '@/hooks/theme/use-system-prefers-dark'
-import { useActiveCodeWorkbenchTheme } from '@/components/code-mode/use-code-workbench-theme'
-import { codeWorkbenchAppTheme, type CodeWorkbenchAppTheme } from './code-workbench-app-theme'
 import {
   applyCachedPluginAppTheme,
   applyDocumentTheme,
@@ -56,7 +54,7 @@ export type AppThemePaintState = {
   theme: GlobalSettings['theme'] | undefined
   dark: boolean
   requestedDark: boolean
-  appTheme: TerminalAppTheme | PluginThemeRegistration | CodeWorkbenchAppTheme | null
+  appTheme: TerminalAppTheme | PluginThemeRegistration | null
   pluginTheme: PluginThemeRegistration | null
   pluginThemes: PluginThemeRegistration[]
   pluginThemesLoaded: boolean
@@ -68,8 +66,6 @@ export type AppThemePaintState = {
 /** Paints the document in the selected app theme (a plugin's or Match Terminal's) and its mode.
  *  Every Tavro window runs this, so pop-outs follow the main window's theme. */
 export function useAppThemePaint(): AppThemePaintState {
-  const codeColors = useActiveCodeWorkbenchTheme()
-  const codeTheme = useMemo(() => codeColors && codeWorkbenchAppTheme(codeColors), [codeColors])
   const theme = useAppStore((s) => s.settings?.theme)
   const requestedDark = useSettingsDarkTheme()
   const dark = useDocumentDarkTheme()
@@ -81,14 +77,11 @@ export function useAppThemePaint(): AppThemePaintState {
   const terminalTheme = useTerminalAppTheme(matchTerminal)
   // Why find by id: a disabled or removed plugin drops out of the list, which restores built-in colors.
   const pluginTheme =
-    (codeTheme
-      ? null
-      : pluginThemes.find((entry) => entry.id === selected && (entry.base === 'dark') === dark)) ??
-    null
-  const appTheme = codeTheme ?? (matchTerminal ? terminalTheme : pluginTheme)
+    pluginThemes.find((entry) => entry.id === selected && (entry.base === 'dark') === dark) ?? null
+  const appTheme = matchTerminal ? terminalTheme : pluginTheme
   // Why Match Terminal needn't wait: it derives from settings alone, not the plugin list.
   const pluginThemesLoaded = usePluginThemeStore((s) => s.loaded)
-  const ready = Boolean(codeTheme) || matchTerminal || pluginThemesLoaded
+  const ready = matchTerminal || pluginThemesLoaded
   const appPainted = useRef<Readonly<Record<string, string>>>({})
 
   useEffect(() => {
@@ -102,9 +95,9 @@ export function useAppThemePaint(): AppThemePaintState {
     // Why wait for the list: until it loads, the startup cache is still the right paint.
     // Why theme too: contrast is checked against the built-ins of the current mode.
     if (ready && theme) {
-      appPainted.current = applyPluginAppTheme(appTheme, codeTheme ? { storage: null } : {})
+      appPainted.current = applyPluginAppTheme(appTheme)
     }
-  }, [appTheme, ready, theme, dark, codeTheme])
+  }, [appTheme, ready, theme, dark])
 
   return {
     theme,

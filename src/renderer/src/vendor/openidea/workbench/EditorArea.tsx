@@ -1,79 +1,56 @@
-import { executeAction, useActions } from "@/platform/actions";
-import { shortcutLabel } from "@/platform/keymap";
-import { useFormFactor } from "@/platform/formFactor";
-import { useProject } from "@/platform/project";
-import { T } from "@/ui";
-import { useWorkbenchSlots } from "./contributions";
-import { ErrorBoundary, Slot } from "./ErrorBoundary";
-import { useEffectiveVisible, useToolWindows } from "./toolwindows/ToolWindows";
-import styles from "./EditorArea.module.css";
+// OpenIDEA (Apache-2.0), modified for Tavro. See vendor/openidea/NOTICE.
+import { FileSearch, FolderTree, Search, SquareTerminal } from 'lucide-react'
+import { useTranslate } from '@/i18n/use-translate'
+import { Button } from '@/components/ui/button'
+import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 
-/** `pointer`: only for a mouse and keyboard (dropping files, the navigation bar). */
-type Hint = { label: string; action?: string; fallback?: string; pointer?: boolean };
-
-const HINTS: Hint[] = [
-  { label: "Search Everywhere", action: "navigate.searchEverywhere", fallback: "Double ⇧" },
-  { label: "Project", action: "toolwindow.project" },
-  { label: "Go to File", action: "navigate.gotoFile" },
-  { label: "Recent Files", action: "navigate.recentFiles" },
-  { label: "Navigation Bar", action: "navigate.navigationBar", fallback: "⌥Home", pointer: true },
-  { label: "Drop files here to open them", pointer: true },
-];
-
-/** LightEdit has no project to navigate: only opening and creating files works there. */
-const LIGHT_EDIT_HINTS: Hint[] = [
-  { label: "New File", action: "file.newUntitled" },
-  { label: "Open File", action: "file.openFile" },
-  { label: "Drop files here to open them", pointer: true },
-];
-
-/** The empty editor's actions and their current shortcuts. */
-export function EmptyEditor() {
-  const actions = useActions((s) => s.actions);
-  const lightEdit = useProject((s) => s.lightEdit);
-  const hasProject = useProject((s) => !!s.project);
-  const visible = useEffectiveVisible(useToolWindows());
-  const touch = useFormFactor((s) => s.touch);
-  const showProject = hasProject && actions.has("toolwindow.project") && !Object.values(visible).includes("project");
+type Actions = { files: () => void; text: () => void; project: () => void; terminal: () => void }
+export function EmptyEditor({
+  actions,
+  showProject
+}: {
+  actions: Actions
+  showProject: boolean
+}): React.JSX.Element {
+  const t = useTranslate()
+  const mac = navigator.userAgent.includes('Mac')
+  const mod = mac ? '⌘' : 'Ctrl'
+  const hints = [
+    { id: 'files', label: t('codeMode.files', 'Go to file'), icon: FileSearch, keys: [mod, 'P'] },
+    {
+      id: 'text',
+      label: t('codeMode.text', 'Find in files'),
+      icon: Search,
+      keys: [mod, mac ? '⇧' : 'Shift', 'F']
+    },
+    { id: 'project', label: t('codeMode.project', 'Project'), icon: FolderTree, keys: [mod, 'B'] },
+    {
+      id: 'terminal',
+      label: t('codeMode.terminal', 'New terminal'),
+      icon: SquareTerminal,
+      keys: [mac ? '⌃' : 'Ctrl', '`']
+    }
+  ] as const
   return (
-    <div className={styles.empty}>
-      <dl className={styles.hints}>
-        {(lightEdit ? LIGHT_EDIT_HINTS : HINTS).map((h) => {
-          if (h.action === "toolwindow.project" && !showProject) return null;
-          if (touch && h.pointer) return null;
-          const keys = h.action ? (shortcutLabel(h.action) ?? h.fallback) : undefined;
-          const runnable = !!h.action && actions.has(h.action);
+    <div className="flex h-full items-center justify-center">
+      <dl className="grid max-w-full gap-1 px-2">
+        {hints.map((h) => {
+          if (h.id === 'project' && !showProject) return null
           return (
-            <div key={h.label} className={styles.hint}>
+            <div key={h.id} className="flex items-center justify-between gap-5">
               <dt>
-                {runnable ? (
-                  <button type="button" className={styles.hintButton} onClick={() => void executeAction(h.action!)}>
-                    <T>{h.label}</T>
-                  </button>
-                ) : (
-                  <T>{h.label}</T>
-                )}
+                <Button variant="ghost" onClick={actions[h.id]}>
+                  <h.icon className="size-4 text-muted-foreground" />
+                  {h.label}
+                </Button>
               </dt>
-              {h.action && !touch && <dd className={styles.keys}>{keys}</dd>}
+              <dd className="hidden sm:block">
+                <ShortcutKeyCombo keys={[...h.keys]} size="compact" />
+              </dd>
             </div>
-          );
+          )
         })}
       </dl>
     </div>
-  );
-}
-
-export function EditorArea() {
-  const Provided = useWorkbenchSlots((s) => s.editorArea);
-  return (
-    <div className={styles.area} data-editor-area="" tabIndex={-1}>
-      {Provided ? (
-        <ErrorBoundary name="editor area" fallback={<EmptyEditor />}>
-          <Slot component={Provided} />
-        </ErrorBoundary>
-      ) : (
-        <EmptyEditor />
-      )}
-    </div>
-  );
+  )
 }
