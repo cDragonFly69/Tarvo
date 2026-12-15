@@ -132,35 +132,47 @@ pub fn serve_opencode_history<R: BufRead, W: Write>(
         if line.is_empty() {
             continue;
         }
-        let req: OpenCodeRequest = serde_json::from_str(line)?;
-        let resp = match req {
-            OpenCodeRequest::Signal {
-                db_path,
-                session_id,
-                agent,
-            } => match read_opencode_transcript_signal(&db_path, &session_id, agent) {
-                Ok(signal) => OpenCodeResponse::Signal { signal },
-                Err(message) => OpenCodeResponse::Error { message },
-            },
-            OpenCodeRequest::Page {
-                db_path,
-                session_id,
-                limit,
-                before_message_row_id,
-                agent,
-            } => match read_opencode_transcript_page(
-                &db_path,
-                &session_id,
-                limit,
-                before_message_row_id,
-                agent,
-            ) {
-                Ok(page) => OpenCodeResponse::Page { page },
-                Err(message) => OpenCodeResponse::Error { message },
-            },
-        };
-        write_response(&mut output, &resp)?;
+        output.write_all(&handle_opencode_history_request(line)?)?;
+        output.write_all(b"\n")?;
+        output.flush()?;
     }
+}
+
+/// Handles one request JSON object and returns the single response JSON object bytes.
+pub fn handle_opencode_history_request(line: &str) -> Result<Vec<u8>, HistoryError> {
+    if line.len() > MAX_REQUEST_BYTES {
+        return Err(HistoryError::Invalid(
+            "Invalid OpenCode history request frame".into(),
+        ));
+    }
+    let req: OpenCodeRequest = serde_json::from_str(line)?;
+    let resp = match req {
+        OpenCodeRequest::Signal {
+            db_path,
+            session_id,
+            agent,
+        } => match read_opencode_transcript_signal(&db_path, &session_id, agent) {
+            Ok(signal) => OpenCodeResponse::Signal { signal },
+            Err(message) => OpenCodeResponse::Error { message },
+        },
+        OpenCodeRequest::Page {
+            db_path,
+            session_id,
+            limit,
+            before_message_row_id,
+            agent,
+        } => match read_opencode_transcript_page(
+            &db_path,
+            &session_id,
+            limit,
+            before_message_row_id,
+            agent,
+        ) {
+            Ok(page) => OpenCodeResponse::Page { page },
+            Err(message) => OpenCodeResponse::Error { message },
+        },
+    };
+    serde_json::to_vec(&resp).map_err(HistoryError::from)
 }
 
 fn write_response<W: Write>(output: &mut W, resp: &OpenCodeResponse) -> Result<(), HistoryError> {

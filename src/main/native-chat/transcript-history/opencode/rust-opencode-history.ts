@@ -1,4 +1,5 @@
 import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
+import { getRustMultiplexClient } from '../../../rust-runtime/rust-multiplex-client'
 import { createRustUsageProcess } from '../../../usage/rollups/rust-usage-process'
 import type {
   OpenCodeTranscriptPage,
@@ -12,6 +13,17 @@ type OpenCodeSignalResponse =
 type OpenCodePageResponse =
   | { kind: 'opencodePage'; page: OpenCodeTranscriptPage | null }
   | { kind: 'opencodeError'; message: string }
+
+type OpenCodeHistoryRequest =
+  | { kind: 'signal'; dbPath: string; sessionId: string; agent: 'opencode' | 'zcode' }
+  | {
+      kind: 'page'
+      dbPath: string
+      sessionId: string
+      limit: number
+      beforeMessageRowId: number | null
+      agent: 'opencode' | 'zcode'
+    }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object'
@@ -66,12 +78,21 @@ function decodePageResponse(value: unknown): OpenCodeTranscriptPage | null {
   throw new Error('Invalid Rust OpenCode page response.')
 }
 
-export async function readOpenCodeTranscriptSignalViaRust(
-  args: { dbPath: string; sessionId: string; agent?: 'zcode' },
+async function requestOpenCodeHistory(
+  request: OpenCodeHistoryRequest,
   signal?: AbortSignal,
   spawnProcess?: PipedProcessSpawner
-): Promise<OpenCodeTranscriptSignal | null> {
+): Promise<unknown> {
   signal?.throwIfAborted()
+  if (!spawnProcess) {
+    return getRustMultiplexClient().request<unknown>(
+      'opencode-history',
+      'call',
+      request,
+      signal ? { signal } : undefined
+    )
+  }
+  // Injected spawners keep the one-shot process path for tests and before/after benchmarks.
   const runtime = createRustUsageProcess<void>({
     args: () => ['opencode-history'],
     label: 'tavro-rust OpenCode history',
@@ -89,20 +110,31 @@ export async function readOpenCodeTranscriptSignalViaRust(
   }
   signal?.addEventListener('abort', onAbort, { once: true })
   try {
-    const request = JSON.stringify({
-      kind: 'signal',
-      dbPath: args.dbPath,
-      sessionId: args.sessionId,
-      agent: args.agent ?? 'opencode'
-    })
-    const raw = await runtime.requestBatch([`${request}\n`])
-    const result = decodeSignalResponse(raw)
+    const raw = await runtime.requestBatch([`${JSON.stringify(request)}\n`])
     await runtime.finalize()
-    return result
+    return raw
   } finally {
     signal?.removeEventListener('abort', onAbort)
     await runtime.abort().catch(() => {})
   }
+}
+
+export async function readOpenCodeTranscriptSignalViaRust(
+  args: { dbPath: string; sessionId: string; agent?: 'zcode' },
+  signal?: AbortSignal,
+  spawnProcess?: PipedProcessSpawner
+): Promise<OpenCodeTranscriptSignal | null> {
+  const raw = await requestOpenCodeHistory(
+    {
+      kind: 'signal',
+      dbPath: args.dbPath,
+      sessionId: args.sessionId,
+      agent: args.agent ?? 'opencode'
+    },
+    signal,
+    spawnProcess
+  )
+  return decodeSignalResponse(raw)
 }
 
 export async function readOpenCodeTranscriptPageViaRust(
@@ -116,40 +148,19 @@ export async function readOpenCodeTranscriptPageViaRust(
   signal?: AbortSignal,
   spawnProcess?: PipedProcessSpawner
 ): Promise<OpenCodeTranscriptPage | null> {
-  signal?.throwIfAborted()
-  const runtime = createRustUsageProcess<void>({
-    args: () => ['opencode-history'],
-    label: 'tavro-rust OpenCode history',
-    spawnProcess,
-    emptyResult: () => undefined,
-    decode(raw) {
-      const parsed: unknown = JSON.parse(raw)
-      if (!isRecord(parsed) || parsed.kind !== 'opencodeHistoryDone') {
-        throw new Error('Rust OpenCode history did not complete.')
-      }
-    }
-  })
-  const onAbort = (): void => {
-    void runtime.abort().catch(() => {})
-  }
-  signal?.addEventListener('abort', onAbort, { once: true })
-  try {
-    const request = JSON.stringify({
+  const raw = await requestOpenCodeHistory(
+    {
       kind: 'page',
       dbPath: args.dbPath,
       sessionId: args.sessionId,
       limit: args.limit,
       beforeMessageRowId: args.beforeMessageRowId ?? null,
       agent: args.agent ?? 'opencode'
-    })
-    const raw = await runtime.requestBatch([`${request}\n`])
-    const result = decodePageResponse(raw)
-    await runtime.finalize()
-    return result
-  } finally {
-    signal?.removeEventListener('abort', onAbort)
-    await runtime.abort().catch(() => {})
-  }
+    },
+    signal,
+    spawnProcess
+  )
+  return decodePageResponse(raw)
 }
 
 export type { OpenCodeSignalResponse, OpenCodePageResponse }

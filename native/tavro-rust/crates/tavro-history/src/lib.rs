@@ -57,7 +57,7 @@ pub use journal_types::{
     JournalRowInsertInput, JournalStoredRow,
 };
 pub use omp_history::serve_omp_history;
-pub use opencode_history::serve_opencode_history;
+pub use opencode_history::{handle_opencode_history_request, serve_opencode_history};
 pub use pi_protocol::serve_pi_history;
 pub use search_engine::SessionSearchEngine;
 pub use search_index_compaction::{
