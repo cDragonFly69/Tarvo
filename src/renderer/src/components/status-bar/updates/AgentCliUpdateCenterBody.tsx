@@ -79,25 +79,31 @@ export function AgentCliUpdateCenterBody(props: {
           <span className="truncate text-[13px] font-semibold text-foreground">
             {t('agentCliUpdate.centerTitle', '更新中心')}
           </span>
-          <span
-            className={cn(
-              'shrink-0 rounded-full px-2 py-0.5 text-3xs font-semibold tabular-nums',
-              totalUpdates > 0
-                ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
-                : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-            )}
-          >
-            {totalUpdates > 0
-              ? t(
-                  'auto.components.status.bar.updates.AgentCliUpdateCenterBody.319c6e9155',
-                  '{{value0}} updates available',
-                  { value0: totalUpdates }
-                )
-              : t(
-                  'auto.components.status.bar.updates.AgentCliUpdateCenterBody.a693f89572',
-                  'Everything is up to date'
-                )}
-          </span>
+          {totalUpdates > 0 ? (
+            <span
+              data-update-header-badge="updates"
+              className="shrink-0 rounded-full bg-sky-500/15 px-2 py-0.5 text-3xs font-semibold tabular-nums text-sky-600 dark:text-sky-400"
+            >
+              {t(
+                'auto.components.status.bar.updates.AgentCliUpdateCenterBody.319c6e9155',
+                '{{value0}} updates available',
+                { value0: totalUpdates }
+              )}
+            </span>
+          ) : props.checking ||
+            props.updateStatus.state === 'checking' ||
+            props.updateStatus.state === 'error' ||
+            Boolean(props.checkError) ? null : (
+            <span
+              data-update-header-badge="up-to-date"
+              className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-3xs font-semibold tabular-nums text-emerald-600 dark:text-emerald-400"
+            >
+              {t(
+                'auto.components.status.bar.updates.AgentCliUpdateCenterBody.a693f89572',
+                'Everything is up to date'
+              )}
+            </span>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           {startableCount > 1 ? (

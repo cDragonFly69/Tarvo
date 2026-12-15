@@ -43,6 +43,7 @@ export function useAgentCliUpdateCenterState(
   const [lastCheckedAt, setLastCheckedAt] = useState<number | null>(null)
   const [appVersion, setAppVersion] = useState<string | null>(null)
   const wasOpenRef = useRef(false)
+  const checkSequenceRef = useRef(0)
 
   useEffect(() => {
     let active = true
@@ -61,6 +62,8 @@ export function useAgentCliUpdateCenterState(
 
   const handleCheckNow = useCallback(
     async (force: boolean) => {
+      const sequence = ++checkSequenceRef.current
+      const isCurrent = (): boolean => checkSequenceRef.current === sequence
       setChecking(true)
       setCheckError(null)
       const startedAt = Date.now()
@@ -78,6 +81,9 @@ export function useAgentCliUpdateCenterState(
         : Promise.resolve()
       return Promise.all([checkGroupsNow(groups, force).catch(recordFailure), checkApp])
         .then(async () => {
+          if (!isCurrent()) {
+            return
+          }
           if (failures.length > 0) {
             setCheckError(failures.join(' · '))
           }
@@ -87,21 +93,32 @@ export function useAgentCliUpdateCenterState(
               await new Promise<void>((resolve) => window.setTimeout(resolve, remaining))
             }
           }
-          setLastCheckedAt(Date.now())
+          if (isCurrent()) {
+            setLastCheckedAt(Date.now())
+          }
         })
         .finally(() => {
-          setChecking(false)
+          if (isCurrent()) {
+            setChecking(false)
+          }
         })
     },
     [groups]
   )
 
   useEffect(() => {
-    const justOpened = open && !wasOpenRef.current
-    wasOpenRef.current = open
-    if (justOpened) {
-      void handleCheckNow(forceCheckOnOpen)
+    if (!open) {
+      wasOpenRef.current = false
+      checkSequenceRef.current += 1
+      setChecking(false)
+      setCheckError(null)
+      return
     }
+    if (wasOpenRef.current) {
+      return
+    }
+    wasOpenRef.current = true
+    void handleCheckNow(forceCheckOnOpen)
   }, [open, handleCheckNow, forceCheckOnOpen])
 
   const rows = groups.flatMap((group) => group.rows)
