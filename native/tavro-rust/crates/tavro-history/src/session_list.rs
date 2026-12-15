@@ -1368,7 +1368,27 @@ fn current_session_row_state(
     Ok(state)
 }
 
+fn with_read_snapshot<T>(
+    conn: &Connection,
+    run: impl FnOnce(&Connection) -> Result<T, HistoryError>,
+) -> Result<T, HistoryError> {
+    let transaction = conn.unchecked_transaction()?;
+    let value = run(&transaction)?;
+    transaction.commit()?;
+    Ok(value)
+}
+
 fn handle_request(
+    conn: &Connection,
+    command: &SessionListCommand,
+    tracker: &mut SessionListTracker,
+) -> Result<SessionListResponse, HistoryError> {
+    with_read_snapshot(conn, |snapshot| {
+        handle_request_in_snapshot(snapshot, command, tracker)
+    })
+}
+
+fn handle_request_in_snapshot(
     conn: &Connection,
     command: &SessionListCommand,
     tracker: &mut SessionListTracker,
@@ -2229,6 +2249,43 @@ mod tests {
             "session-dddddddd"
         );
         assert!(changes_value.get("resyncRequired").is_none());
+    }
+
+    #[test]
+    fn read_snapshot_isolates_paging_from_concurrent_commits() {
+        let (_dir, path) = create_db(
+            "PRAGMA journal_mode=WAL;
+             CREATE TABLE agent_session_records (session_id TEXT PRIMARY KEY, record_json TEXT NOT NULL);",
+        );
+        let writer = Connection::open(&path).expect("writer");
+        writer
+            .execute(
+                "INSERT INTO agent_session_records VALUES ('session-aaaaaaaa', ?1)",
+                params![record("session-aaaaaaaa", 100, None).to_string()],
+            )
+            .expect("seed");
+        let reader = open_read_only(&path).expect("reader");
+        let seen = with_read_snapshot(&reader, |snapshot| {
+            let before: i64 = snapshot
+                .query_row("SELECT COUNT(*) FROM agent_session_records", [], |row| row.get(0))?;
+            writer
+                .execute(
+                    "INSERT INTO agent_session_records VALUES ('session-bbbbbbbb', ?1)",
+                    params![record("session-bbbbbbbb", 200, None).to_string()],
+                )
+                .expect("concurrent commit");
+            let inside: i64 = snapshot
+                .query_row("SELECT COUNT(*) FROM agent_session_records", [], |row| row.get(0))?;
+            assert_eq!(before, 1);
+            assert_eq!(inside, 1, "open snapshot must not observe concurrent commit");
+            Ok(inside)
+        })
+        .expect("snapshot");
+        assert_eq!(seen, 1);
+        let visible: i64 = reader
+            .query_row("SELECT COUNT(*) FROM agent_session_records", [], |row| row.get(0))
+            .expect("after commit");
+        assert_eq!(visible, 2, "new transaction sees concurrent commit");
     }
 
     #[test]

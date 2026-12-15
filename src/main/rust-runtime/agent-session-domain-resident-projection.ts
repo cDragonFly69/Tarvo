@@ -1,5 +1,4 @@
 import { existsSync } from 'node:fs'
-import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
 import {
   AgentSessionDomainRustSession,
   AgentSessionDomainRustUnavailableError
@@ -12,29 +11,19 @@ import {
   isInvalidChangesCursorError,
   toError
 } from './agent-session-domain-projection-cursor'
+import type {
+  AgentSessionDomainResidentProjectionOptions,
+  AgentSessionDomainResidentProjectionStats
+} from './agent-session-domain-resident-projection-types'
+export type {
+  AgentSessionDomainResidentProjectionOptions,
+  AgentSessionDomainResidentProjectionStats
+} from './agent-session-domain-resident-projection-types'
 import {
   AGENT_SESSION_DOMAIN_LIST_MAX_LIMIT,
   type AgentSessionDomainListRow,
   type AgentSessionDomainListSuccess
 } from '../runtime/agent-session/records/agent-session-domain-list-projection'
-
-export type AgentSessionDomainResidentProjectionOptions = {
-  databasePath: string
-  executable?: string
-  spawnProcess?: PipedProcessSpawner
-  limit?: number
-  maxPages?: number
-  requestTimeoutMs?: number
-  closeTimeoutMs?: number
-}
-
-export type AgentSessionDomainResidentProjectionStats = {
-  fullSyncs: number
-  incrementalRefreshes: number
-  changeRequests: number
-  rowCount: number
-  cursor: string | null
-}
 
 /** Shared resident NDJSON process that pages once, then refreshes only through the changes cursor. */
 export class AgentSessionDomainResidentProjection {
@@ -45,11 +34,12 @@ export class AgentSessionDomainResidentProjection {
   private session: AgentSessionDomainRustSession | undefined
   private fileIdentity: string | null
   private cursor: string | undefined
-  private readonly rowsById = new Map<string, AgentSessionDomainListRow>()
+  private rowsById = new Map<string, AgentSessionDomainListRow>()
   private rowsSnapshot: readonly AgentSessionDomainListRow[] | null = null
-  private queue: Promise<void> = Promise.resolve()
+  private inFlight: Promise<readonly AgentSessionDomainListRow[] | null> | null = null
+  private trailing: Promise<readonly AgentSessionDomainListRow[] | null> | null = null
   private closed = false
-  private lastFailure: Error | null = null
+  private transientFailure: Error | null = null
   private fullSyncs = 0
   private incrementalRefreshes = 0
   private changeRequests = 0
@@ -77,33 +67,48 @@ export class AgentSessionDomainResidentProjection {
     this.fileIdentity = readDatabaseFileIdentity(options.databasePath)
   }
 
-  /** Synchronous cached rows for status snapshots; failures surface instead of silently degrading. */
+  /** Cached rows for synchronous snapshots; runtime failures are retried by refresh without poisoning reads. */
   rows(): readonly AgentSessionDomainListRow[] | null {
-    if (this.lastFailure) {
-      throw this.lastFailure
-    }
     return this.rowsSnapshot
   }
 
+  /** Single-flight refresh: concurrent callers share the in-flight run and at most one trailing run. */
   refresh(): Promise<readonly AgentSessionDomainListRow[] | null> {
     if (this.closed) {
       return Promise.reject(new Error('agent-session-domain resident projection is closed'))
     }
-    const run = this.queue.then(async () => {
-      try {
-        const rows = await this.performRefresh()
-        this.lastFailure = null
-        return rows
-      } catch (error) {
-        this.lastFailure = toError(error)
-        throw error
+    if (this.inFlight) {
+      this.trailing ??= this.inFlight.then(
+        () => this.startRefresh(),
+        () => this.startRefresh()
+      )
+      return this.trailing
+    }
+    return this.startRefresh()
+  }
+
+  private startRefresh(): Promise<readonly AgentSessionDomainListRow[] | null> {
+    this.trailing = null
+    const run = this.runRefresh()
+    this.inFlight = run
+    const clear = (): void => {
+      if (this.inFlight === run) {
+        this.inFlight = null
       }
-    })
-    this.queue = run.then(
-      () => undefined,
-      () => undefined
-    )
+    }
+    void run.then(clear, clear)
     return run
+  }
+
+  private async runRefresh(): Promise<readonly AgentSessionDomainListRow[] | null> {
+    try {
+      const rows = await this.performRefresh()
+      this.transientFailure = null
+      return rows
+    } catch (error) {
+      this.transientFailure = toError(error)
+      throw error
+    }
   }
 
   readStats(): AgentSessionDomainResidentProjectionStats {
@@ -112,7 +117,8 @@ export class AgentSessionDomainResidentProjection {
       incrementalRefreshes: this.incrementalRefreshes,
       changeRequests: this.changeRequests,
       rowCount: this.rowsById.size,
-      cursor: this.cursor ?? null
+      cursor: this.cursor ?? null,
+      transientFailure: this.transientFailure?.message ?? null
     }
   }
 
@@ -121,7 +127,7 @@ export class AgentSessionDomainResidentProjection {
       return
     }
     this.closed = true
-    await this.queue
+    await Promise.allSettled([this.inFlight, this.trailing].filter(Boolean))
     const session = this.session
     this.session = undefined
     await session?.dispose()
@@ -154,14 +160,13 @@ export class AgentSessionDomainResidentProjection {
       if (!isInvalidChangesCursorError(error)) {
         throw error
       }
-      this.resetState()
       return await this.fullSync()
     }
   }
 
   private async fullSync(attempt = 0): Promise<readonly AgentSessionDomainListRow[]> {
     this.fullSyncs += 1
-    this.rowsById.clear()
+    const nextRows = new Map<string, AgentSessionDomainListRow>()
     let cursor: string | undefined
     let changesCursor: string | undefined
     for (let page = 0; page < this.maxPages; page += 1) {
@@ -174,8 +179,8 @@ export class AgentSessionDomainResidentProjection {
         }
         return await this.fullSync(attempt + 1)
       }
-      this.applyRemoved(result.removedSessionIds)
-      this.applySessions(result.sessions)
+      this.applyRemoved(nextRows, result.removedSessionIds)
+      this.applySessions(nextRows, result.sessions)
       if (result.changesCursor !== undefined) {
         if (
           changesCursor !== undefined &&
@@ -191,8 +196,7 @@ export class AgentSessionDomainResidentProjection {
         if (result.nextCursor !== null) {
           throw new AgentSessionDomainRustUnavailableError('list pagination ended unexpectedly')
         }
-        this.cursor = changesCursor ?? EMPTY_CHANGES_CURSOR
-        return this.publishSnapshot()
+        return this.commitState(nextRows, changesCursor ?? EMPTY_CHANGES_CURSOR)
       }
       if (result.nextCursor === null) {
         throw new AgentSessionDomainRustUnavailableError('list pagination returned no cursor')
@@ -200,7 +204,7 @@ export class AgentSessionDomainResidentProjection {
       cursor = result.nextCursor
     }
     throw new AgentSessionDomainRustUnavailableError(
-      `session projection exceeded ${this.maxPages} pages (${this.rowsById.size} rows retained)`
+      `session projection exceeded ${this.maxPages} pages (${nextRows.size} rows retained)`
     )
   }
 
@@ -209,18 +213,17 @@ export class AgentSessionDomainResidentProjection {
       return await this.fullSync()
     }
     this.incrementalRefreshes += 1
+    const nextRows = new Map(this.rowsById)
     let cursor = this.cursor
     for (let page = 0; page < this.maxPages; page += 1) {
       const result = await this.requestChanges(cursor)
       if (result.resyncRequired === true) {
-        this.resetState()
         return await this.fullSync()
       }
-      this.applyRemoved(result.removedSessionIds)
-      this.applySessions(result.sessions)
+      this.applyRemoved(nextRows, result.removedSessionIds)
+      this.applySessions(nextRows, result.sessions)
       if (result.nextCursor !== null) {
         if (isCursorRegression(cursor, result.nextCursor)) {
-          this.resetState()
           return await this.fullSync()
         }
         cursor = result.nextCursor
@@ -230,13 +233,22 @@ export class AgentSessionDomainResidentProjection {
         )
       }
       if (!result.hasMore) {
-        this.cursor = cursor
-        return this.publishSnapshot()
+        return this.commitState(nextRows, cursor)
       }
     }
     throw new AgentSessionDomainRustUnavailableError(
-      `session projection exceeded ${this.maxPages} pages (${this.rowsById.size} rows retained)`
+      `session projection exceeded ${this.maxPages} pages (${nextRows.size} rows retained)`
     )
+  }
+
+  private commitState(
+    rowsById: Map<string, AgentSessionDomainListRow>,
+    cursor: string
+  ): readonly AgentSessionDomainListRow[] {
+    this.rowsById = rowsById
+    this.cursor = cursor
+    this.rowsSnapshot = [...rowsById.values()]
+    return this.rowsSnapshot
   }
 
   private async requestListPage(cursor?: string): Promise<AgentSessionDomainListSuccess> {
@@ -281,28 +293,29 @@ export class AgentSessionDomainResidentProjection {
   }
 
   private resetState(): void {
-    this.rowsById.clear()
+    this.rowsById = new Map()
     this.rowsSnapshot = null
     this.cursor = undefined
   }
 
-  private applyRemoved(removedSessionIds: readonly string[] | undefined): void {
+  private applyRemoved(
+    target: Map<string, AgentSessionDomainListRow>,
+    removedSessionIds: readonly string[] | undefined
+  ): void {
     if (!removedSessionIds) {
       return
     }
     for (const sessionId of removedSessionIds) {
-      this.rowsById.delete(sessionId)
+      target.delete(sessionId)
     }
   }
 
-  private applySessions(rows: readonly AgentSessionDomainListRow[]): void {
+  private applySessions(
+    target: Map<string, AgentSessionDomainListRow>,
+    rows: readonly AgentSessionDomainListRow[]
+  ): void {
     for (const row of rows) {
-      this.rowsById.set(row.sessionId, row)
+      target.set(row.sessionId, row)
     }
-  }
-
-  private publishSnapshot(): readonly AgentSessionDomainListRow[] {
-    this.rowsSnapshot = [...this.rowsById.values()]
-    return this.rowsSnapshot
   }
 }

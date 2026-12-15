@@ -5,7 +5,7 @@ import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { spawnProcess } from '@tavro/process-host'
 import type { PipedProcessSpawner } from '@tavro/process-host/process-spec'
 import Database from '../sqlite/sync-database'
-import { afterAll, describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it, vi } from 'vitest'
 import {
   agentSessionLeaseFixture,
   agentSessionRecordFixture
@@ -21,6 +21,8 @@ import {
   type AgentSessionDomainResidentProjectionOptions
 } from './agent-session-domain-resident-projection'
 import { AgentSessionDomainRustUnavailableError } from './rust-agent-session-domain-client'
+import { StructuredAgentSessionStatusFeed } from '../native-chat/agent-session-wire/observations/structured-agent-session-status-feed'
+import type { AgentSessionStatusEvent } from '../../shared/agent-session/agent-session-wire'
 import {
   projectAgentSessionDomainList,
   type AgentSessionDomainListRow
@@ -161,14 +163,45 @@ function deleteRecord(db: Database.Database, sessionId: string): void {
   db.prepare('DELETE FROM agent_session_records WHERE session_id = ?').run(sessionId)
 }
 
-function countingSpawner(): { spawnProcess: PipedProcessSpawner; count: () => number } {
+type TestSpawner = {
+  spawnProcess: PipedProcessSpawner
+  count: () => number
+  writes: () => number
+  crashOnNextWrite: () => void
+  crashAtWrite: (target: number) => void
+}
+
+function countingSpawner(): TestSpawner {
   let spawns = 0
+  let writes = 0
+  let crashAt: number | null = null
   return {
     count: () => spawns,
+    writes: () => writes,
+    crashOnNextWrite: () => {
+      crashAt = writes + 1
+    },
+    crashAtWrite: (target: number) => {
+      crashAt = target
+    },
     spawnProcess: (spec) => {
       spawns += 1
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: stdio is piped for the resident session.
-      return spawnProcess(spec) as ChildProcessWithoutNullStreams
+      const child = spawnProcess(spec) as ChildProcessWithoutNullStreams
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: harness wraps the piped stdin stream to count NDJSON requests.
+      const stdin = child.stdin as unknown as {
+        write: (chunk: string | Uint8Array, ...rest: unknown[]) => boolean
+      }
+      const originalWrite = stdin.write.bind(child.stdin)
+      stdin.write = (chunk, ...rest) => {
+        writes += 1
+        if (crashAt !== null && writes >= crashAt) {
+          crashAt = null
+          child.kill('SIGKILL')
+        }
+        return originalWrite(chunk, ...rest)
+      }
+      return child
     }
   }
 }
@@ -239,7 +272,7 @@ describe('resident async session-domain projection (real tavro-rust binary)', ()
       expect(sortedRows(projection.rows())).toEqual(sortedReferenceRows(db))
       expect(spawner.count()).toBe(1)
       expect(projection.readStats().fullSyncs).toBe(1)
-      expect(projection.readStats().incrementalRefreshes).toBeGreaterThanOrEqual(4)
+      expect(projection.readStats().incrementalRefreshes).toBe(2)
       const byId = new Map((projection.rows() ?? []).map((row) => [row.sessionId, row]))
       expect(byId.get('session-00000003')).toMatchObject({
         conversationName: 'Renamed',
@@ -355,5 +388,134 @@ describe('resident async session-domain projection (real tavro-rust binary)', ()
           executable: MISSING_BINARY
         })
     ).toThrow(AgentSessionDomainRustUnavailableError)
+  })
+
+  it('coalesces concurrent refreshes into one in-flight and one trailing run', async () => {
+    const { dbPath, db } = createDb(standardRows(4))
+    const spawner = countingSpawner()
+    const projection = new AgentSessionDomainResidentProjection(projectionOptions(dbPath, spawner))
+    try {
+      await projection.refresh()
+      updateRecord(db, 'session-00000000', {
+        provider: 'claude',
+        name: 'Coalesced',
+        updatedAt: 8_000,
+        lastTurn: { state: 'settled', outcome: 'success', at: 7_990 }
+      })
+      const batches = await Promise.all(Array.from({ length: 8 }, () => projection.refresh()))
+      for (const rows of batches) {
+        expect(sortedRows(rows)).toEqual(sortedReferenceRows(db))
+      }
+      expect(projection.readStats()).toMatchObject({
+        fullSyncs: 1,
+        incrementalRefreshes: 2,
+        changeRequests: 3,
+        rowCount: 4
+      })
+      expect(spawner.count()).toBe(1)
+      updateRecord(db, 'session-00000001', {
+        provider: 'codex',
+        name: 'Next',
+        updatedAt: 8_100
+      })
+      await projection.refresh()
+      expect(projection.readStats().incrementalRefreshes).toBe(3)
+      expect(sortedRows(projection.rows())).toEqual(sortedReferenceRows(db))
+    } finally {
+      await projection.dispose()
+      db.close()
+    }
+  })
+
+  it('keeps the previous complete state when a later incremental page fails', async () => {
+    const { dbPath, db } = createDb(standardRows(8))
+    const spawner = countingSpawner()
+    const projection = new AgentSessionDomainResidentProjection(
+      projectionOptions(dbPath, spawner, { limit: 2 })
+    )
+    try {
+      await projection.refresh()
+      const beforeRows = sortedRows(projection.rows())
+      const beforeStats = projection.readStats()
+      for (let index = 0; index < 6; index += 1) {
+        const sessionId = `session-0000000${index}`
+        updateRecord(db, sessionId, {
+          provider: index % 2 === 0 ? 'claude' : 'codex',
+          name: `Changed ${index}`,
+          updatedAt: 5_000 + index * 10,
+          lastTurn: { state: 'open', at: 4_990 + index * 10 }
+        })
+      }
+      spawner.crashAtWrite(spawner.writes() + 2)
+      await expect(projection.refresh()).rejects.toThrow()
+      expect(sortedRows(projection.rows())).toEqual(beforeRows)
+      expect(projection.readStats()).toMatchObject({
+        rowCount: beforeStats.rowCount,
+        cursor: beforeStats.cursor
+      })
+      expect(projection.readStats().transientFailure).not.toBeNull()
+
+      await projection.refresh()
+      expect(sortedRows(projection.rows())).toEqual(sortedReferenceRows(db))
+      expect(spawner.count()).toBe(2)
+      expect(projection.readStats().transientFailure).toBeNull()
+    } finally {
+      await projection.dispose()
+      db.close()
+    }
+  })
+
+  it('recovers a runtime failure through subscribe-triggered resident rebuild', async () => {
+    const { dbPath, db } = createDb(standardRows(6))
+    const spawner = countingSpawner()
+    const projection = new AgentSessionDomainResidentProjection(projectionOptions(dbPath, spawner))
+    try {
+      await projection.refresh()
+      const beforeRows = sortedRows(projection.rows())
+      expect(projection.readStats().transientFailure).toBeNull()
+
+      spawner.crashOnNextWrite()
+      await expect(projection.refresh()).rejects.toThrow()
+      expect(projection.readStats().transientFailure).not.toBeNull()
+      expect(sortedRows(projection.rows())).toEqual(beforeRows)
+
+      updateRecord(db, 'session-00000000', {
+        provider: 'claude',
+        name: 'Recovered Name',
+        updatedAt: 7_777,
+        lastTurn: { state: 'settled', outcome: 'success', at: 7_770 }
+      })
+      const events: AgentSessionStatusEvent[] = []
+      const feed = new StructuredAgentSessionStatusFeed({
+        sessions: new Map(),
+        getConversation: () => null,
+        listConversations: () => [],
+        listConversationProjection: () => projection.rows(),
+        refreshConversationProjection: () => projection.refresh(),
+        now: () => 1,
+        logger: { warn: () => {}, error: () => {} }
+      })
+      const unsubscribe = feed.subscribe({ id: 'status', emit: (event) => events.push(event) })
+      await vi.waitFor(() => {
+        expect(projection.readStats().transientFailure).toBeNull()
+      })
+      expect(spawner.count()).toBe(2)
+      expect(sortedRows(projection.rows())).toEqual(sortedReferenceRows(db))
+      await vi.waitFor(() => {
+        const recovered = events.some(
+          (event) =>
+            event.type === 'snapshot' &&
+            event.conversationNames?.some(
+              (note) =>
+                note.sessionId === 'session-00000000' && note.conversationName === 'Recovered Name'
+            ) === true
+        )
+        expect(recovered).toBe(true)
+      })
+      unsubscribe()
+    } finally {
+      await projection.dispose()
+      db.close()
+    }
   })
 })
