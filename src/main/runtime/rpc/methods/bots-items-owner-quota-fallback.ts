@@ -4,24 +4,38 @@ import { botWorkerQuotaFallbackComment } from '../../../../shared/bots/bot-worke
 import { BotItemsOwnerQuotaFallback } from '../../../../shared/rpc-contract/bots-items-params'
 import { BotItemError } from '../../../bots/bot-item-error'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
+import {
+  getRemoteDispatch,
+  type RemoteDispatchRow
+} from '../../orchestration/db/remote-owned/remote-dispatch-records'
+import { getRemoteRunLink } from '../../orchestration/db/remote-owned/remote-run-links'
 import { defineMethod } from '../core'
 import { botItemOwnerActor } from './bots-caller-gates'
 import { resolveItem } from './bots-items-write-support'
 
-function startedWorktreeId(startOptions: string | undefined): string | undefined {
+type StartOptionsMeta = { worktreeId?: string; server?: string }
+
+function startOptionsMeta(startOptions: string | undefined): StartOptionsMeta {
   if (!startOptions) {
-    return undefined
+    return {}
   }
   try {
     const parsed: unknown = JSON.parse(startOptions)
-    if (typeof parsed === 'object' && parsed !== null && 'resolvedWorktreeId' in parsed) {
-      const value = parsed.resolvedWorktreeId
-      return typeof value === 'string' && value ? value : undefined
+    if (typeof parsed !== 'object' || parsed === null) {
+      return {}
+    }
+    const record = parsed as Record<string, unknown>
+    const text = (key: string): string | undefined => {
+      const value = record[key]
+      return typeof value === 'string' && value.trim() ? value.trim() : undefined
+    }
+    return {
+      worktreeId: text('resolvedWorktreeId'),
+      server: text('serverName') ?? text('on')
     }
   } catch {
-    return undefined
+    return {}
   }
-  return undefined
 }
 
 function retryWorktreeId(
@@ -32,9 +46,29 @@ function retryWorktreeId(
   const worker = db.getWorkerDispatch(dispatchId)
   return (
     worker?.worktree_id ??
-    startedWorktreeId(worker?.start_options) ??
+    startOptionsMeta(worker?.start_options).worktreeId ??
+    db.getFederatedDispatch(dispatchId)?.remote_worktree_id ??
+    getRemoteDispatch(db, dispatchId)?.worktree_id ??
     (requested && requested.trim() ? requested.trim() : undefined)
   )
+}
+
+function retryServer(db: OrchestrationDb, dispatchId: string): string | undefined {
+  const worker = db.getWorkerDispatch(dispatchId)
+  const fromOptions = startOptionsMeta(worker?.start_options).server
+  if (fromOptions) {
+    return fromOptions
+  }
+  const federated = db.getFederatedDispatch(dispatchId)
+  if (federated) {
+    return federated.environment_name || federated.environment_id || undefined
+  }
+  const remote = getRemoteDispatch(db, dispatchId)
+  if (!remote) {
+    return undefined
+  }
+  const link = getRemoteRunLink(db, remote.conversation_id)
+  return link?.server_name?.trim() || remote.environment_id || undefined
 }
 
 function sessionAddress(chatId: string): string {
@@ -64,10 +98,21 @@ export const BOT_ITEM_OWNER_QUOTA_FALLBACK_METHOD = defineMethod({
     }
     const db = runtime.getOrchestrationDb()
     const dispatch = db.getDispatchContextById(params.dispatchId)
-    if (!dispatch) {
+    const remote: RemoteDispatchRow | undefined = dispatch
+      ? undefined
+      : getRemoteDispatch(db, params.dispatchId)
+    if (!dispatch && !remote) {
       throw new BotItemError(
         'not_found',
         `The stopped worker dispatch ${params.dispatchId} was not found.`
+      )
+    }
+    const taskId = dispatch?.task_id ?? remote?.task_id
+    const creatorSessionId = dispatch?.creator_tavro_session_id ?? remote?.creator_tavro_session_id
+    if (!taskId) {
+      throw new BotItemError(
+        'not_found',
+        `The stopped worker dispatch ${params.dispatchId} has no task to retry.`
       )
     }
     const worktreeId = retryWorktreeId(db, params.dispatchId, params.worktreeId)
@@ -79,13 +124,15 @@ export const BOT_ITEM_OWNER_QUOTA_FALLBACK_METHOD = defineMethod({
     }
     let text: string
     try {
+      const on = retryServer(db, params.dispatchId)
       text = botWorkerQuotaFallbackComment({
         taskTitle: params.taskTitle ?? item.title,
         target: {
-          from: sessionAddress(dispatch.creator_tavro_session_id ?? item.chatId),
-          taskId: dispatch.task_id,
+          from: sessionAddress(creatorSessionId ?? item.chatId),
+          taskId,
           dispatchId: params.dispatchId,
           worktree: worktreeId.startsWith('id:') ? worktreeId : `id:${worktreeId}`,
+          ...(on ? { on } : {}),
           choice: params.choice
         }
       })

@@ -20,5 +20,7 @@ export type BotWorkerQuotaFallbackRetryTarget = {
   dispatchId: string
   /** The workspace selector to retry in, such as `id:<worktreeId>`. */
   worktree: string
+  /** The paired server selector when the stopped worker ran remotely (`--on`). */
+  on?: string
   choice: BotWorkerQuotaFallbackChoice
 }

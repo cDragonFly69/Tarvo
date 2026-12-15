@@ -4,7 +4,7 @@ import { isCcSwitchProviderId } from '../../cc-switch/cc-switch-types'
 import { OptionalFiniteNumber, OptionalString, requiredString } from '../rpc-param-primitives'
 import { CrossStoreParentRefSchema } from '../workspaces/cross-store-parent-params'
 
-const OptionalWorkerProviderId = lazyZodSchema(() =>
+export const OptionalWorkerProviderId = lazyZodSchema(() =>
   z
     .string()
     .min(1)
@@ -16,7 +16,7 @@ const OptionalWorkerProviderId = lazyZodSchema(() =>
     .optional()
 )
 
-const OptionalWorkerAccountId = lazyZodSchema(() =>
+export const OptionalWorkerAccountId = lazyZodSchema(() =>
   z
     .string()
     .min(1)

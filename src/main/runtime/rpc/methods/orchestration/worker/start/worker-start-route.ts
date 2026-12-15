@@ -39,13 +39,15 @@ export function resolveLocalWorkerStartRoute(
 
 export function assertLocalWorkerRouteMode(
   route: CcSwitchRoute | undefined,
-  mode: AgentLaunchModeReceipt
-): void {
+  mode: AgentLaunchModeReceipt,
+  effectsApplied = false
+): AgentLaunchModeReceipt {
   if (route && mode.mode !== 'structured') {
     throw new OrchestrationError(
       'capability_unsupported',
-      'The selected provider/account needs a structured chat worker; this start would use a terminal agent. No effects were applied.',
-      { effectsApplied: false }
+      `The selected provider/account needs a structured chat worker; this start would use a terminal agent.${effectsApplied ? '' : ' No effects were applied.'}`,
+      { effectsApplied }
     )
   }
+  return mode
 }

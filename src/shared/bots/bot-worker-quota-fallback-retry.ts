@@ -1,4 +1,8 @@
 // Safe retry command and structured parameters for continuing a quota-stopped worker.
+import {
+  antigravityGatewayAccountId,
+  subscriptionAccountId
+} from '../cc-switch/cc-switch-subscriptions'
 import { isCcSwitchProviderId } from '../cc-switch/cc-switch-types'
 import { WorkerStartParams } from '../rpc-contract/orchestration/orchestration-worker-start-params'
 import type {
@@ -17,6 +21,7 @@ const EFFORT = /^[a-z0-9][a-z0-9_-]{0,31}$/i
 const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,191}$/
 const MODEL = /^[A-Za-z0-9][A-Za-z0-9 ._:@+()/-]{0,127}$/
 const WORKTREE = /^[A-Za-z0-9][A-Za-z0-9 ._:@+()/:-]{0,255}$/
+const SERVER = /^[A-Za-z0-9][A-Za-z0-9 ._:@+()/=-]{0,255}$/
 const SHELL_SAFE = /^[A-Za-z0-9_@%+=:,./-]+$/
 
 function check(condition: boolean, message: string): void {
@@ -35,14 +40,27 @@ export function validateBotWorkerQuotaFallbackChoice(
   if (!MODEL.test(choice.model)) {
     return 'Invalid model id.'
   }
-  if (choice.effort !== undefined && !EFFORT.test(choice.effort)) {
+  if (
+    choice.effort !== undefined &&
+    (!EFFORT.test(choice.effort) || choice.effort.toLowerCase() === 'default')
+  ) {
     return 'Invalid effort level.'
   }
   if (choice.providerId !== undefined && !isCcSwitchProviderId(choice.providerId)) {
     return 'Invalid provider id.'
   }
-  if (choice.accountId !== undefined && !ACCOUNT.test(choice.accountId)) {
-    return 'Invalid account id.'
+  if (choice.accountId !== undefined) {
+    if (!ACCOUNT.test(choice.accountId)) {
+      return 'Invalid account id.'
+    }
+    if (!choice.providerId) {
+      return 'Account id requires a provider id.'
+    }
+    const derived =
+      subscriptionAccountId(choice.providerId) ?? antigravityGatewayAccountId(choice.providerId)
+    if (derived !== choice.accountId) {
+      return 'Account id does not match provider id.'
+    }
   }
   return null
 }
@@ -82,11 +100,13 @@ export function botWorkerQuotaFallbackStartParams(
   const task = safeIdentifier(target.taskId, 'task id', IDENTIFIER)
   const retryOf = safeIdentifier(target.dispatchId, 'dispatch id', IDENTIFIER)
   const worktree = safeIdentifier(target.worktree, 'worktree', WORKTREE)
+  const on = target.on === undefined ? undefined : safeIdentifier(target.on, 'server', SERVER)
   const params: BotWorkerQuotaFallbackRetryParams = {
     from,
     task,
     retryOf,
     worktree,
+    ...(on ? { on } : {}),
     agent: choice.agent,
     model: choice.model,
     ...(choice.effort ? { effort: choice.effort } : {}),
@@ -105,6 +125,7 @@ type BotWorkerQuotaFallbackRetryParams = {
   task: string
   retryOf: string
   worktree: string
+  on?: string
   agent: string
   model: string
   effort?: string
@@ -127,6 +148,7 @@ export function botWorkerQuotaFallbackCommand(target: BotWorkerQuotaFallbackRetr
     params.retryOf,
     '--worktree',
     params.worktree,
+    ...(params.on ? ['--on', params.on] : []),
     '--agent',
     params.agent,
     '--model',
