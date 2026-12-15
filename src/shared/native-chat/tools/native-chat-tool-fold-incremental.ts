@@ -8,13 +8,11 @@ import { projectToolFoldRows } from './native-chat-tool-fold-projection'
 import type { ToolFoldRow, ToolFoldSourceLocation } from './native-chat-tool-fold-model'
 import type { NativeChatToolFoldKind } from './native-chat-tool-fold'
 import {
-  appendSourceVersion,
-  createSourceVersion,
-  materializeSourceVersion,
-  replaceSourceVersion,
-  resetSourceVersion,
-  type NativeToolFoldSourceVersion
-} from './native-chat-tool-fold-sources'
+  appendChunk,
+  flattenChunks,
+  replaceChunk,
+  type NativeChatChunkTree
+} from './native-chat-chunk-tree'
 import {
   appendContributionToRow,
   pairingForPlain,
@@ -28,8 +26,8 @@ export type IncrementalToolFoldOptions = {
 
 /** Incremental state behind foldToolMessages and folding units: appends and status revisions touch only deltas. */
 export class IncrementalToolFold {
-  private readonly messages: NativeChatMessage[] = []
-  private sourceVersion: NativeToolFoldSourceVersion = createSourceVersion()
+  private sourceTree: NativeChatChunkTree<NativeChatMessage> | null = null
+  private readSources: (() => readonly NativeChatMessage[]) | null = null
   private readonly indexBySource = new Map<NativeChatMessage, number>()
   private readonly sourceIdCounts = new Map<string, number>()
   private readonly locations = new Map<NativeChatMessage, ToolFoldSourceLocation[]>()
@@ -45,23 +43,27 @@ export class IncrementalToolFold {
   }
 
   get sources(): readonly NativeChatMessage[] {
-    return materializeSourceVersion(this.sourceVersion)
+    return this.snapshotSources()()
   }
 
   get firstSource(): NativeChatMessage | undefined {
-    return this.messages[0]
+    return this.rows[0]?.source
   }
 
-  /** Captures the current version; later mutations keep this snapshot immutable for old unit handles. */
+  /** Pin only this root. Linking every revision also keeps all obsolete tool output alive. */
   snapshotSources(): () => readonly NativeChatMessage[] {
-    const version = this.sourceVersion
-    return () => materializeSourceVersion(version)
+    if (!this.readSources) {
+      const root = this.sourceTree
+      let sources: NativeChatMessage[] | undefined
+      this.readSources = () => (sources ??= root ? flattenChunks(root) : [])
+    }
+    return this.readSources
   }
 
   append(message: NativeChatMessage, kind = this.kindOf(message)): void {
-    this.messages.push(message)
-    this.sourceVersion = appendSourceVersion(this.sourceVersion, message)
-    this.indexBySource.set(message, this.messages.length - 1)
+    this.sourceTree = appendChunk(this.sourceTree, [message])
+    this.readSources = null
+    this.indexBySource.set(message, this.sourceTree.leaves - 1)
     this.adjustIdCount(message.id, 1)
     this.cachedProjection = null
     this.appendRow(message, kind)
@@ -93,8 +95,8 @@ export class IncrementalToolFold {
     ) {
       return false
     }
-    this.messages[index] = newMessage
-    this.sourceVersion = replaceSourceVersion(this.sourceVersion, index, newMessage)
+    this.sourceTree = replaceChunk(this.sourceTree!, index, [newMessage])
+    this.readSources = null
     this.indexBySource.delete(oldMessage)
     this.indexBySource.set(newMessage, index)
     this.adjustIdCount(oldMessage.id, -1)
@@ -123,8 +125,8 @@ export class IncrementalToolFold {
   }
 
   reset(): void {
-    this.messages.length = 0
-    this.sourceVersion = resetSourceVersion()
+    this.sourceTree = null
+    this.readSources = null
     this.indexBySource.clear()
     this.sourceIdCounts.clear()
     this.locations.clear()

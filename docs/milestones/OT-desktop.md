@@ -1,5 +1,11 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+<a id="runtime-memory-20261215"></a>
+
+## 2026-12-15 长聊天与空闲会话内存优化
+
+追溯 [R97](../requirements.md#r97-quota-continuation-performance-20261204)。增量折叠用不可变树替代历史操作链，空闲扫描按会话防重。三轮固定两条消息改写 2,000 次，回收后堆增量中位数由 63.39 降至 0.18 MiB。阻塞一路时到期扫描后六个测试子进程保留两个，忙碌任务未中断。[报告](../reports/2026-12-15-runtime-memory-footprint.md)和[原始数据](../reports/assets/2026-12-15-runtime-memory-footprint/measurements.json)区分已安装应用采样和组件实验。
+
 <a id="github-cli-rust-sign-in-20261211"></a>
 
 ## 2026-12-11 GitHub CLI 登录入口（Rust）

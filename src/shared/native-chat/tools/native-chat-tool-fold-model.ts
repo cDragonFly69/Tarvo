@@ -1,6 +1,6 @@
 import type { AgentJournalPosition } from '../../agent-session/journal/agent-session-journal-types'
 import type { NativeChatBlock, NativeChatMessage } from '../native-chat-types'
-import type { NativeChatBlockTree } from './native-chat-block-chunk-tree'
+import type { NativeChatChunkTree } from './native-chat-chunk-tree'
 import type { IncrementalToolCallPairing } from './native-chat-tool-fold-pairing'
 import type { NativeChatToolFoldKind } from './native-chat-tool-fold'
 
@@ -18,7 +18,7 @@ export type ToolFoldRow = {
   plainFiltered: boolean
   source: NativeChatMessage
   head: NativeChatMessage | undefined
-  tree: NativeChatBlockTree | undefined
+  tree: NativeChatChunkTree<NativeChatBlock> | undefined
   contributions: ToolFoldContribution[] | undefined
   foldedJournalPosition: AgentJournalPosition | undefined
   pairing: IncrementalToolCallPairing | null
