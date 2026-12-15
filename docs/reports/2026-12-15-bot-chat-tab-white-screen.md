@@ -22,7 +22,9 @@
 
 **懒加载重试接入新恢复入口。** `src/renderer/src/app-shell/startup/lazy-with-retry.ts:193` 将 `requestLazyChunkRecoveryReload(window)` 替换为 `requestLazyChunkRecoveryRestart(window)`，保留重试、守卫与面包屑上报。
 
-**回归测试与 Bug 清单登记。** 新增 `src/renderer/src/app-shell/startup/lazy-with-retry.test.ts` 覆盖桌面端 chunk 失败走 relaunch、checkpoint 拒绝与重试后再重启；新增 `src/renderer/src/components/bots/BotChatsPanel.test.tsx` 覆盖真实 `BotChatsPanel` 渲染展开工作者以及真实 `RightSidebar` 四个 Bot 标签循环切换。清单登记为 `docs/bug-checklist.md` 的 BUG-024。
+**独立审查加固跨进程重启守卫。** 在 `lazy-chunk-recovery-reload.ts` 增加基于 `localStorage` 的 60 秒冷却窗口时间戳（`tavro:lazy-chunk-relaunch-at`），重启后新进程若在窗口内或发现时间戳在未来（系统时钟回拨）则拒绝自动重启；`localStorage` 读取/写入抛错或时间戳损坏时 fail-closed 拒绝重启。`requestLazyChunkRecoveryRestart` 在 `never-landed` 与拒绝路径派发 `TAVRO_APP_RESTART_ABORTED_EVENT` 清理重启锁，relaunch 失败时释放冷却时间戳。
+
+**回归测试与 Bug 清单登记。** 新增 `src/renderer/src/app-shell/startup/lazy-with-retry.test.ts` 覆盖桌面端 chunk 失败走 relaunch、checkpoint 拒绝、重试后再重启、跨进程冷却拒绝、时钟回拨拒绝、冷却过期放行、`localStorage` 读取/写入失败拒绝、`request-failed`、`never-landed` 清理重启锁与 Web/无 bridge 兜底路径，并在每个用例间清空存储与模块状态；新增 `src/renderer/src/components/bots/BotChatsPanel.test.tsx` 覆盖真实 `BotChatsPanel` 渲染展开工作者以及真实 `RightSidebar` 四个 Bot 标签循环切换。清单登记为 `docs/bug-checklist.md` 的 BUG-024。
 
 ## 4. 验证结果
 
@@ -31,8 +33,8 @@
 | `npm run tc:web` | 通过，零报错 |
 | 改动/新增 4 个 TS/TSX 文件 `oxfmt --check` | 通过 |
 | 改动/新增 4 个 TS/TSX 文件 `oxlint` | 通过，0 warning / 0 error |
-| 定向 Vitest（9 个文件：新增 2 个 + 相关 Bot/NativeChat 投影 7 个） | 通过，29 passed / 0 failed |
-| 新增回归单测（2 个文件） | 通过，4 passed / 0 failed |
+| 定向 Vitest（9 个文件：新增 2 个 + 相关 Bot/NativeChat 投影 7 个） | 通过，37 passed / 0 failed |
+| 新增回归单测（2 个文件） | 通过，12 passed / 0 failed |
 | 隔离安装包 CDP 点击 Bot「聊天」标签 | 正常渲染聊天列表与搜索框，无 pageerror/console error |
 
 ## 5. 怎么自己复核
@@ -67,4 +69,4 @@ rg -n "lazy_chunk_reload|worker_thread_failed" \
 
 本次未 push、未重新打包、未覆盖 `/Applications/Tavro.app`，等独立审查通过后与相关修复一并合入再统一重打安装。后续覆盖安装流程应先退出正在运行的旧应用，避免旧主进程继续持有已被替换的 asar 与 unpacked 资源。
 
-代码与清单提交：`c72ec2e99417412fd652d9d16de685c9b89cf157`。
+代码与清单提交：`18c0be0465e7e6c76a0c4b9e55df02abdd86bf17`（在初版 `c72ec2e99` 上完成独立审查加固）。
