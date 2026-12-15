@@ -8,6 +8,7 @@ import {
   resolveCcSwitchProvider,
   resolveCcSwitchCliProvider
 } from './cc-switch-provider'
+import { bindCcSwitchCliRoute, resolveBoundCcSwitchCliRoute } from './cc-switch-session-route'
 
 test('CC Switch shares APIs across clients while preserving source identity, credentials and database bytes', async () => {
   const root = await mkdtemp(join(tmpdir(), 'tavro-cc-switch-'))
@@ -147,6 +148,20 @@ test('CC Switch shares APIs across clients while preserving source identity, cre
       model: 'fixture-claude-model',
       protocol: 'anthropic',
       baseURL: 'https://claude.synthetic.invalid'
+    })
+    const crossClientRoute = {
+      app: 'codex' as const,
+      providerId: claude!.id,
+      model: 'fixture-claude-model'
+    }
+    const crossClientBinding = bindCcSwitchCliRoute(crossClientRoute, path)
+    expect(crossClientBinding.route).toEqual(crossClientRoute)
+    expect(resolveBoundCcSwitchCliRoute(crossClientBinding, path)).toMatchObject({
+      app: 'codex',
+      providerId: claude!.id,
+      model: 'fixture-claude-model',
+      authentication: 'api',
+      protocol: 'anthropic'
     })
     expect(
       resolveCcSwitchProvider(
