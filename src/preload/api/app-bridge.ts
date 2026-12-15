@@ -18,6 +18,7 @@ import {
 import type { PreloadApi } from '../api-types'
 
 export const appApi = {
+  startupDiagnosticsEnabled,
   getSystemLanguageDetection: (browserPreferences?: readonly string[]) =>
     ipcRenderer.invoke('app:getSystemLanguageDetection', browserPreferences),
   isProfileStateSaveDelayed: (): Promise<boolean> =>
@@ -91,6 +92,7 @@ export const appApi = {
       ? ipcRenderer.invoke('app:startupDiagnostic', event, details)
       : Promise.resolve(),
   rendererStartupHydrated: (): Promise<void> => ipcRenderer.invoke('app:rendererStartupHydrated'),
+  rendererInputReady: (): Promise<void> => ipcRenderer.invoke('app:rendererInputReady'),
   getKeyboardInputSourceId: (): Promise<string | null> =>
     ipcRenderer.invoke('app:getKeyboardInputSourceId'),
   getMacCapturedDigitRowChords: (): Promise<MacCapturedDigitRowChord[]> =>

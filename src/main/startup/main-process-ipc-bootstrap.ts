@@ -4,6 +4,7 @@ import { TAVRO_LAYOUT_OWNER_IS_MAIN } from '../../shared/workspace-layout/layout
 import { placeUnshownLiveTerminalsBestEffort } from '../runtime/terminal/adoption/unshown-live-terminal-placement'
 import { recoverLegacyWorkerTerminalsForRendererStartup } from './pty-startup/legacy-worker-renderer-recovery'
 import { logStartupMilestone } from './diagnostics/startup-diagnostics'
+import { recordRendererStartupTimeToTypeMetric } from './diagnostics/startup-time-to-type-recorder'
 import { mainProcessState as state } from './main-process-state'
 import {
   consumeQuitAndStopAllSessionsRequest,
@@ -18,6 +19,7 @@ import {
 } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { subscribeAgentSessionUploadRemoval } from '../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
 import { notifyRendererStartupHydrated } from './renderer-startup-hydration'
+import { notifyComposerTimeToTypeReached } from './composer-time-to-type'
 
 export function registerMainProcessIpcHandlers(): void {
   ipcMain.handle('app:awaitFirstWindowStartupServices', async () => {
@@ -143,13 +145,21 @@ export function registerMainProcessIpcHandlers(): void {
       if (event === 'renderer-startup-hydration-done') {
         notifyRendererStartupHydrated()
       }
+      if (event === 'renderer-composer_time_to_type') {
+        notifyComposerTimeToTypeReached()
+      }
       if (!state.startupDiagnosticsEnabled || !event.startsWith('renderer-')) {
         return
       }
-      logStartupMilestone(event, details && typeof details === 'object' ? details : {})
+      const safeDetails = details && typeof details === 'object' ? details : {}
+      logStartupMilestone(event, safeDetails)
+      recordRendererStartupTimeToTypeMetric(event, safeDetails)
     }
   )
   ipcMain.handle('app:rendererStartupHydrated', () => {
     notifyRendererStartupHydrated()
+  })
+  ipcMain.handle('app:rendererInputReady', () => {
+    notifyComposerTimeToTypeReached()
   })
 }

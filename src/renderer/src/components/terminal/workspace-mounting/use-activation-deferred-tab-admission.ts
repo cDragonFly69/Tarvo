@@ -20,14 +20,15 @@ export function useActivationDeferredTabAdmission(
     backgroundMountRevision,
     backgroundMountTabIdsByWorktreeRef,
     renderedActiveWorktreeId,
-    setBackgroundMountRevision
+    setBackgroundMountRevision,
+    startupInputPriorityHold
   } = controller
   // Track peak deferral size so draining cannot make over-cap plans eligible; recheck growth because startup hydration initially exposes an empty plan.
   const admissionRef = useRef<{ worktreeId: string; maxDeferredTabCount: number } | null>(null)
 
   useEffect(() => {
     const worktreeId = renderedActiveWorktreeId
-    if (!worktreeId) {
+    if (!worktreeId || startupInputPriorityHold) {
       return
     }
     const deferredTabCount =
@@ -81,6 +82,7 @@ export function useActivationDeferredTabAdmission(
     backgroundMountRevision,
     backgroundMountTabIdsByWorktreeRef,
     renderedActiveWorktreeId,
-    setBackgroundMountRevision
+    setBackgroundMountRevision,
+    startupInputPriorityHold
   ])
 }

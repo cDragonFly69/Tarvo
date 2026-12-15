@@ -79,9 +79,19 @@ export async function initDaemonPtyProvider(
   })
 
   // Publish the spawner and adapter together after initialization succeeds.
+  const ensureStartedAt = performance.now()
   const info = await newSpawner.ensureRunning()
+  logDaemonMilestone('daemon-ensure-running-done', {
+    durationMs: Number((performance.now() - ensureStartedAt).toFixed(2)),
+    mode: newSpawner.getHandle()?.mode ?? 'current',
+    adopted: newSpawner.getHandle()?.adopted === true
+  })
   // Reclaim superseded hosts after every adoption or spawn, retaining current and live-pinned versions.
+  const pruneStartedAt = performance.now()
   pruneOldDaemonHosts(collectPinnedDaemonVersions(runtimeDir))
+  logDaemonMilestone('daemon-prune-hosts-done', {
+    durationMs: Number((performance.now() - pruneStartedAt).toFixed(2))
+  })
   const launchMode = newSpawner.getHandle()?.mode
   const quarantine = newSpawner.getHandle()?.quarantine
   logDaemonMilestone('daemon-current-ready')
@@ -128,15 +138,24 @@ export async function initDaemonPtyProvider(
   let routedAdapter: DaemonProvider = newAdapter
   try {
     // Overlap temporary and permanent leases so adoption never leaves a gap.
+    const leaseStartedAt = performance.now()
     await newAdapter.establishLifecycleLease()
+    logDaemonMilestone('daemon-lease-done', {
+      durationMs: Number((performance.now() - leaseStartedAt).toFixed(2))
+    })
     releaseDaemonAdoptionLease(newSpawner.getHandle())
 
     // Adopt older daemons; newer protocols only hold their tabs.
+    const discoveryStartedAt = performance.now()
     const [discoveredLegacyAdapters] = await Promise.all([
       createLegacyDaemonAdapters(runtimeDir),
       discoverNewerProtocolHolds(runtimeDir)
     ])
     legacyAdapters = discoveredLegacyAdapters
+    logDaemonMilestone('daemon-legacy-discovery-done', {
+      durationMs: Number((performance.now() - discoveryStartedAt).toFixed(2)),
+      legacyAdapters: legacyAdapters.length
+    })
     routedAdapter =
       launchMode === 'degraded-new-pty-fallback'
         ? new DegradedDaemonPtyProvider({
@@ -155,12 +174,16 @@ export async function initDaemonPtyProvider(
               legacy: legacyAdapters
             })
           : newAdapter
+    const sessionsStartedAt = performance.now()
     if (routedAdapter instanceof DegradedDaemonPtyProvider) {
       // Discover existing daemon sessions so fresh terminals can use the local fallback.
       await routedAdapter.discoverDaemonSessions()
     } else if (routedAdapter instanceof DaemonPtyRouter) {
       await routedAdapter.discoverLegacySessions()
     }
+    logDaemonMilestone('daemon-discover-sessions-done', {
+      durationMs: Number((performance.now() - sessionsStartedAt).toFixed(2))
+    })
     if (signal?.aborted) {
       // Recheck after discovery; release uninstalled leases without killing live sessions.
       await routedAdapter.disconnectOnly()

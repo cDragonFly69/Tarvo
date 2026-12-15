@@ -1,0 +1,5016 @@
+{
+  "label": "before",
+  "app": "baseline d3a1ea926 + startup metrics instrumentation",
+  "generatedAt": "2026-12-15T06:31:26.417Z",
+  "platform": "darwin",
+  "arch": "arm64",
+  "hostLoadAverage": null,
+  "config": {
+    "stateProfile": "restored-local-tabs",
+    "workspaces": 1,
+    "restoredTabs": 8,
+    "profileMode": "fresh-isolated-per-round",
+    "note": "Each round uses a fresh isolated HOME/userData/workData; round 1 is cold launch, later rounds warm OS caches."
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "thermal": "cold",
+      "outcome": "ok",
+      "quit": "candidate-timeout",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "atMs": 4447
+      },
+      "canonical": {
+        "window_ready_to_show": 2685,
+        "session_restored": 3867,
+        "composer_time_to_type": 3867
+      },
+      "phases": {
+        "appReadyMs": 1192,
+        "storeLoadedMs": 1417,
+        "servicesInitializedMs": 1493,
+        "windowCreatedMs": 1635,
+        "loadStartMs": 1677,
+        "windowReadyToShowMs": 2685,
+        "didFinishLoadMs": 2686,
+        "hydrationDoneMs": 3428,
+        "sessionRestoredMs": 3867,
+        "composerTimeToTypeMs": 3867,
+        "daemonInitStartMs": 1635,
+        "daemonEnsureRunningMs": 58.99,
+        "daemonPruneHostsMs": 0.22,
+        "daemonLeaseMs": 18.2,
+        "daemonLegacyDiscoveryMs": 29.12,
+        "daemonInitDoneMs": 1743,
+        "pluginSystemInitDurationMs": 177.81,
+        "maxEventLoopStallMs": 157,
+        "windowCreatedToReadyMs": 1050,
+        "readyToHydrationMs": 743,
+        "hydrationToSessionMs": 439,
+        "sessionToComposerMs": 0,
+        "readyToComposerMs": 1182,
+        "prepareTerminalRestorationMs": 26,
+        "reconnectTerminalsMs": 7,
+        "rendererChainMs": 604
+      },
+      "composerDetails": {
+        "t": 3867,
+        "source": "renderer",
+        "rendererT": 2190,
+        "surface": "terminal",
+        "tagName": "textarea",
+        "tabIndex": 0,
+        "activeElementMatched": true,
+        "mountedXtermCount": 8,
+        "probeElapsedMs": 1044,
+        "domContentLoadedMs": 1007,
+        "loadEventMs": 1008
+      },
+      "sessionDetails": {
+        "t": 3867,
+        "source": "renderer",
+        "rendererT": 2190,
+        "surface": "terminal",
+        "activeTabId": "bench-tab-00000",
+        "activeTabType": "terminal",
+        "probeElapsedMs": 1044,
+        "domContentLoadedMs": 1007,
+        "loadEventMs": 1008
+      },
+      "longTasks": {
+        "t": 3867,
+        "rendererT": 2190,
+        "source": "long-animation-frame",
+        "count": 3,
+        "slowest": [
+          {
+            "startMs": 1055,
+            "durationMs": 102,
+            "scripts": []
+          },
+          {
+            "startMs": 1233,
+            "durationMs": 60,
+            "scripts": []
+          },
+          {
+            "startMs": 1158,
+            "durationMs": 52,
+            "scripts": []
+          }
+        ]
+      },
+      "summary": {
+        "t": 3867,
+        "window_ready_to_show_ms": 2685,
+        "session_restored_ms": 3867,
+        "composer_time_to_type_ms": 3867,
+        "window_ready_to_session_ms": 1182,
+        "window_ready_to_composer_ms": 1182,
+        "session_to_composer_ms": 0
+      },
+      "events": [
+        {
+          "event": "before-single-instance-lock",
+          "details": {
+            "version": "1.4.217",
+            "packaged": false,
+            "platform": "darwin",
+            "osRelease": "27.2.0",
+            "userData": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-time-to-type-E0OHP5/user-data",
+            "e2eUserData": true
+          },
+          "harnessMs": 8932.5
+        },
+        {
+          "event": "single-instance-lock-result",
+          "details": {
+            "acquired": true,
+            "bypassed": false,
+            "skippedForE2E": true
+          },
+          "harnessMs": 8934.6
+        },
+        {
+          "event": "app-ready",
+          "details": {
+            "t": 1192
+          },
+          "harnessMs": 12307.6
+        },
+        {
+          "event": "persistence-load-start",
+          "details": {
+            "t": 1289,
+            "fileExists": true
+          },
+          "harnessMs": 13282.6
+        },
+        {
+          "event": "persistence-read-done",
+          "details": {
+            "t": 1289,
+            "bytes": 5627,
+            "durationMs": 0
+          },
+          "harnessMs": 13283
+        },
+        {
+          "event": "persistence-json-parse-start",
+          "details": {
+            "t": 1289
+          },
+          "harnessMs": 13283
+        },
+        {
+          "event": "persistence-json-parse-done",
+          "details": {
+            "t": 1289
+          },
+          "harnessMs": 13283.8
+        },
+        {
+          "event": "persistence-load-done",
+          "details": {
+            "t": 1298,
+            "repos": 1,
+            "workspaceSessionBytes": 3765
+          },
+          "harnessMs": 13372.1
+        },
+        {
+          "event": "persistence-load-start",
+          "details": {
+            "t": 1413,
+            "fileExists": true
+          },
+          "harnessMs": 14524.1
+        },
+        {
+          "event": "persistence-load-done",
+          "details": {
+            "t": 1416,
+            "repos": 1,
+            "workspaceSessionBytes": 4509
+          },
+          "harnessMs": 14544.2
+        },
+        {
+          "event": "store-loaded",
+          "details": {
+            "t": 1417
+          },
+          "harnessMs": 14556.2
+        },
+        {
+          "event": "services-initialized",
+          "details": {
+            "t": 1493
+          },
+          "harnessMs": 15324
+        },
+        {
+          "event": "desktop-startup-handshake",
+          "details": {
+            "t": 1501,
+            "ops": 1,
+            "durationMs": 7.18
+          },
+          "harnessMs": 15394.9
+        },
+        {
+          "event": "first-window-startup-services-start",
+          "details": {
+            "t": 1505
+          },
+          "harnessMs": 15443.1
+        },
+        {
+          "event": "open-main-window-start",
+          "details": {
+            "t": 1506
+          },
+          "harnessMs": 15445.4
+        },
+        {
+          "event": "window-created",
+          "details": {
+            "t": 1635
+          },
+          "harnessMs": 16736
+        },
+        {
+          "event": "startup-service-start",
+          "details": {
+            "t": 1635,
+            "service": "daemon-pty-provider"
+          },
+          "harnessMs": 16738.4
+        },
+        {
+          "event": "daemon-init-start",
+          "details": {
+            "t": 1635
+          },
+          "harnessMs": 16739.3
+        },
+        {
+          "event": "startup-service-start",
+          "details": {
+            "t": 1636,
+            "service": "agent-hook-server"
+          },
+          "harnessMs": 16750.4
+        },
+        {
+          "event": "i18n-ready",
+          "details": {
+            "t": 1638
+          },
+          "harnessMs": 16767.9
+        },
+        {
+          "event": "startup-service-done",
+          "details": {
+            "t": 1650,
+            "service": "agent-hook-server"
+          },
+          "harnessMs": 16885.9
+        },
+        {
+          "event": "plugin-system-initialized",
+          "details": {
+            "t": 1666,
+            "durationMs": 177.81,
+            "installedPlugins": 0
+          },
+          "harnessMs": 17051.3
+        },
+        {
+          "event": "load-start",
+          "details": {
+            "t": 1677
+          },
+          "harnessMs": 17159.7
+        },
+        {
+          "event": "daemon-ensure-running-done",
+          "details": {
+            "t": 1695,
+            "durationMs": 58.99,
+            "mode": "current",
+            "adopted": false
+          },
+          "harnessMs": 17333.9
+        },
+        {
+          "event": "daemon-prune-hosts-done",
+          "details": {
+            "t": 1695,
+            "durationMs": 0.22
+          },
+          "harnessMs": 17335.6
+        },
+        {
+          "event": "daemon-current-ready",
+          "details": {
+            "t": 1695
+          },
+          "harnessMs": 17335.8
+        },
+        {
+          "event": "daemon-lease-done",
+          "details": {
+            "t": 1713,
+            "durationMs": 18.2
+          },
+          "harnessMs": 17527.9
+        },
+        {
+          "event": "daemon-legacy-discovery-done",
+          "details": {
+            "t": 1743,
+            "durationMs": 29.12,
+            "legacyAdapters": 0
+          },
+          "harnessMs": 17815
+        },
+        {
+          "event": "daemon-discover-sessions-done",
+          "details": {
+            "t": 1743,
+            "durationMs": 0.01
+          },
+          "harnessMs": 17815.4
+        },
+        {
+          "event": "daemon-init-done",
+          "details": {
+            "t": 1743,
+            "legacyAdapters": 0
+          },
+          "harnessMs": 17820.9
+        },
+        {
+          "event": "startup-service-done",
+          "details": {
+            "t": 1744,
+            "service": "daemon-pty-provider"
+          },
+          "harnessMs": 17822.8
+        },
+        {
+          "event": "first-window-startup-services-ready",
+          "details": {
+            "t": 1744
+          },
+          "harnessMs": 17828.9
+        },
+        {
+          "event": "local-pty-startup-ready",
+          "details": {
+            "t": 1744
+          },
+          "harnessMs": 17829
+        },
+        {
+          "event": "restored-status-sweep-done",
+          "details": {
+            "t": 1746,
+            "durationMs": 2.26
+          },
+          "harnessMs": 17852.7
+        },
+        {
+          "event": "pty-registry-hydration-done",
+          "details": {
+            "t": 1747,
+            "durationMs": 3.57
+          },
+          "harnessMs": 17859.3
+        },
+        {
+          "event": "ready-to-show",
+          "details": {
+            "t": 2685
+          },
+          "harnessMs": 27244
+        },
+        {
+          "event": "window_ready_to_show",
+          "details": {
+            "t": 2685
+          },
+          "harnessMs": 27244
+        },
+        {
+          "event": "did-finish-load",
+          "details": {
+            "t": 2686
+          },
+          "harnessMs": 27244.4
+        },
+        {
+          "event": "tray-created",
+          "details": {
+            "t": 2721
+          },
+          "harnessMs": 27594.6
+        },
+        {
+          "event": "updater-setup-done",
+          "details": {
+            "t": 2722
+          },
+          "harnessMs": 27607.2
+        },
+        {
+          "event": "renderer-startup-chain-start",
+          "details": {
+            "t": 2823,
+            "rendererT": 1145
+          },
+          "harnessMs": 28647
+        },
+        {
+          "event": "event-loop-stall",
+          "details": {
+            "t": 2866,
+            "maxGapMs": 157,
+            "maxGapCpuMs": 84,
+            "cpuMs": 513
+          },
+          "harnessMs": 29077.1
+        },
+        {
+          "event": "renderer-fetch-settings-done",
+          "details": {
+            "t": 2876,
+            "rendererT": 1198,
+            "durationMs": 53
+          },
+          "harnessMs": 29149
+        },
+        {
+          "event": "renderer-fetch-keybindings-done",
+          "details": {
+            "t": 2924,
+            "rendererT": 1218,
+            "durationMs": 19
+          },
+          "harnessMs": 29639.6
+        },
+        {
+          "event": "renderer-onboarding-get-done",
+          "details": {
+            "t": 2924,
+            "rendererT": 1218,
+            "durationMs": 19
+          },
+          "harnessMs": 29639.7
+        },
+        {
+          "event": "renderer-ui-get-done",
+          "details": {
+            "t": 2924,
+            "rendererT": 1218,
+            "durationMs": 19
+          },
+          "harnessMs": 29639.7
+        },
+        {
+          "event": "renderer-hydrate-persisted-ui-done",
+          "details": {
+            "t": 2924,
+            "rendererT": 1220,
+            "durationMs": 2
+          },
+          "harnessMs": 29639.7
+        },
+        {
+          "event": "renderer-list-runtime-session-hosts-done",
+          "details": {
+            "t": 2940,
+            "rendererT": 1262,
+            "durationMs": 42
+          },
+          "harnessMs": 29883.2
+        },
+        {
+          "event": "renderer-seed-host-repo-catalogs-done",
+          "details": {
+            "t": 2940,
+            "rendererT": 1262,
+            "durationMs": 42
+          },
+          "harnessMs": 29883.4
+        },
+        {
+          "event": "renderer-fetch-repos-local-done",
+          "details": {
+            "t": 3022,
+            "rendererT": 1338,
+            "durationMs": 118
+          },
+          "harnessMs": 30725.8
+        },
+        {
+          "event": "renderer-repo-catalog-settlement-done",
+          "details": {
+            "t": 3022,
+            "rendererT": 1339,
+            "durationMs": 0
+          },
+          "harnessMs": 30725.9
+        },
+        {
+          "event": "renderer-native-chat-drafts-done",
+          "details": {
+            "t": 3022,
+            "rendererT": 1339,
+            "durationMs": 0
+          },
+          "harnessMs": 30725.9
+        },
+        {
+          "event": "renderer-fetch-project-groups-local-done",
+          "details": {
+            "t": 3027,
+            "rendererT": 1347,
+            "durationMs": 8
+          },
+          "harnessMs": 30725.9
+        },
+        {
+          "event": "renderer-session-get-done",
+          "details": {
+            "t": 3027,
+            "rendererT": 1348,
+            "durationMs": 9
+          },
+          "harnessMs": 30725.9
+        },
+        {
+          "event": "renderer-fetch-folder-workspaces-local-done",
+          "details": {
+            "t": 3031,
+            "rendererT": 1353,
+            "durationMs": 6
+          },
+          "harnessMs": 30725.9
+        },
+        {
+          "event": "renderer-git-environment-barrier-await-done",
+          "details": {
+            "t": 3031,
+            "rendererT": 1353,
+            "durationMs": 6
+          },
+          "harnessMs": 30725.9
+        },
+        {
+          "event": "renderer-fetch-hydration-worktrees-done",
+          "details": {
+            "t": 3335,
+            "rendererT": 1658,
+            "durationMs": 305
+          },
+          "harnessMs": 33743.3
+        },
+        {
+          "event": "renderer-repo-catalog-final-settlement-done",
+          "details": {
+            "t": 3336,
+            "rendererT": 1658,
+            "durationMs": 0
+          },
+          "harnessMs": 33744.4
+        },
+        {
+          "event": "renderer-hydrate-session-stores-done",
+          "details": {
+            "t": 3344,
+            "rendererT": 1667,
+            "durationMs": 9
+          },
+          "harnessMs": 33839.4
+        },
+        {
+          "event": "renderer-owner-visibility-defaults-done",
+          "details": {
+            "t": 3365,
+            "rendererT": 1687,
+            "durationMs": 20
+          },
+          "harnessMs": 34264
+        },
+        {
+          "event": "renderer-prepare-terminal-startup-restoration-done",
+          "details": {
+            "t": 3371,
+            "rendererT": 1694,
+            "durationMs": 26
+          },
+          "harnessMs": 34264.1
+        },
+        {
+          "event": "renderer-visit-timestamp-prune-done",
+          "details": {
+            "t": 3373,
+            "rendererT": 1695,
+            "durationMs": 1
+          },
+          "harnessMs": 34264.1
+        },
+        {
+          "event": "renderer-ssh-reconnect-skipped",
+          "details": {
+            "t": 3373,
+            "rendererT": 1695,
+            "connectionIds": 0
+          },
+          "harnessMs": 34264.2
+        },
+        {
+          "event": "renderer-fetch-browser-session-profiles-done",
+          "details": {
+            "t": 3386,
+            "rendererT": 1702,
+            "durationMs": 7
+          },
+          "harnessMs": 34264.2
+        },
+        {
+          "event": "renderer-recover-legacy-worker-terminals-pre-reconnect-done",
+          "details": {
+            "t": 3403,
+            "rendererT": 1726,
+            "durationMs": 31
+          },
+          "harnessMs": 34435.4
+        },
+        {
+          "event": "renderer-terminal-provider-snapshot-capabilities-done",
+          "details": {
+            "t": 3409,
+            "rendererT": 1731,
+            "durationMs": 5
+          },
+          "harnessMs": 34499.6
+        },
+        {
+          "event": "renderer-reconnect-terminals-done",
+          "details": {
+            "t": 3416,
+            "rendererT": 1738,
+            "durationMs": 7
+          },
+          "harnessMs": 34564.4
+        },
+        {
+          "event": "renderer-workspace-catalog-refresh-done",
+          "details": {
+            "t": 3419,
+            "rendererT": 1742,
+            "durationMs": 74
+          },
+          "harnessMs": 35050.2
+        },
+        {
+          "event": "renderer-recover-legacy-worker-terminals-post-reconnect-done",
+          "details": {
+            "t": 3421,
+            "rendererT": 1744,
+            "durationMs": 6
+          },
+          "harnessMs": 35050.3
+        },
+        {
+          "event": "renderer-startup-hydration-done",
+          "details": {
+            "t": 3428,
+            "rendererT": 1748,
+            "durationMs": 604
+          },
+          "harnessMs": 35050.3
+        },
+        {
+          "event": "renderer-host-worktree-refresh-done",
+          "details": {
+            "t": 3527,
+            "rendererT": 1848,
+            "durationMs": 181,
+            "hostId": "local"
+          },
+          "harnessMs": 35725.1
+        },
+        {
+          "event": "renderer-remote-catalog-refresh-done",
+          "details": {
+            "t": 3527,
+            "rendererT": 1850,
+            "durationMs": 183
+          },
+          "harnessMs": 35725.1
+        },
+        {
+          "event": "renderer-session_restored",
+          "details": {
+            "t": 3867,
+            "rendererT": 2190,
+            "surface": "terminal",
+            "activeTabId": "bench-tab-00000",
+            "activeTabType": "terminal",
+            "probeElapsedMs": 1044,
+            "domContentLoadedMs": 1007,
+            "loadEventMs": 1008
+          },
+          "harnessMs": 39058.2
+        },
+        {
+          "event": "session_restored",
+          "details": {
+            "t": 3867,
+            "source": "renderer",
+            "rendererT": 2190,
+            "surface": "terminal",
+            "activeTabId": "bench-tab-00000",
+            "activeTabType": "terminal",
+            "probeElapsedMs": 1044,
+            "domContentLoadedMs": 1007,
+            "loadEventMs": 1008
+          },
+          "harnessMs": 39058.6
+        },
+        {
+          "event": "renderer-composer_time_to_type",
+          "details": {
+            "t": 3867,
+            "rendererT": 2190,
+            "surface": "terminal",
+            "tagName": "textarea",
+            "tabIndex": 0,
+            "activeElementMatched": true,
+            "mountedXtermCount": 8,
+            "probeElapsedMs": 1044,
+            "domContentLoadedMs": 1007,
+            "loadEventMs": 1008
+          },
+          "harnessMs": 39060.1
+        },
+        {
+          "event": "composer_time_to_type",
+          "details": {
+            "t": 3867,
+            "source": "renderer",
+            "rendererT": 2190,
+            "surface": "terminal",
+            "tagName": "textarea",
+            "tabIndex": 0,
+            "activeElementMatched": true,
+            "mountedXtermCount": 8,
+            "probeElapsedMs": 1044,
+            "domContentLoadedMs": 1007,
+            "loadEventMs": 1008
+          },
+          "harnessMs": 39060.4
+        },
+        {
+          "event": "startup-time-to-type",
+          "details": {
+            "t": 3867,
+            "window_ready_to_show_ms": 2685,
+            "session_restored_ms": 3867,
+            "composer_time_to_type_ms": 3867,
+            "window_ready_to_session_ms": 1182,
+            "window_ready_to_composer_ms": 1182,
+            "session_to_composer_ms": 0
+          },
+          "harnessMs": 39060.5
+        },
+        {
+          "event": "renderer-startup-long-tasks",
+          "details": {
+            "t": 3867,
+            "rendererT": 2190,
+            "source": "long-animation-frame",
+            "count": 3,
+            "slowest": [
+              {
+                "startMs": 1055,
+                "durationMs": 102,
+                "scripts": []
+              },
+              {
+                "startMs": 1233,
+                "durationMs": 60,
+                "scripts": []
+              },
+              {
+                "startMs": 1158,
+                "durationMs": 52,
+                "scripts": []
+              }
+            ]
+          },
+          "harnessMs": 39062.5
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "thermal": "warm",
+      "outcome": "ok",
+      "quit": "candidate-timeout",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "atMs": 3743
+      },
+      "canonical": {
+        "window_ready_to_show": 2364,
+        "session_restored": 3224,
+        "composer_time_to_type": 3224
+      },
+      "phases": {
+        "appReadyMs": 790,
+        "storeLoadedMs": 1082,
+        "servicesInitializedMs": 1169,
+        "windowCreatedMs": 1330,
+        "loadStartMs": 1371,
+        "windowReadyToShowMs": 2364,
+        "didFinishLoadMs": 2364,
+        "hydrationDoneMs": 3043,
+        "sessionRestoredMs": 3224,
+        "composerTimeToTypeMs": 3224,
+        "daemonInitStartMs": 1331,
+        "daemonEnsureRunningMs": 66.9,
+        "daemonPruneHostsMs": 0.29,
+        "daemonLeaseMs": 6.85,
+        "daemonLegacyDiscoveryMs": 25.38,
+        "daemonInitDoneMs": 1431,
+        "pluginSystemInitDurationMs": 197.97,
+        "maxEventLoopStallMs": 155,
+        "windowCreatedToReadyMs": 1034,
+        "readyToHydrationMs": 679,
+        "hydrationToSessionMs": 181,
+        "sessionToComposerMs": 0,
+        "readyToComposerMs": 860,
+        "prepareTerminalRestorationMs": 21,
+        "reconnectTerminalsMs": 5,
+        "rendererChainMs": 548
+      },
+      "composerDetails": {
+        "t": 3224,
+        "source": "renderer",
+        "rendererT": 1852,
+        "surface": "terminal",
+        "tagName": "textarea",
+        "tabIndex": 0,
+        "activeElementMatched": true,
+        "mountedXtermCount": 8,
+        "probeElapsedMs": 728,
+        "domContentLoadedMs": 991,
+        "loadEventMs": 992
+      },
+      "sessionDetails": {
+        "t": 3224,
+        "source": "renderer",
+        "rendererT": 1852,
+        "surface": "terminal",
+        "activeTabId": "bench-tab-00000",
+        "activeTabType": "terminal",
+        "probeElapsedMs": 727,
+        "domContentLoadedMs": 991,
+        "loadEventMs": 992
+      },
+      "longTasks": {
+        "t": 3224,
+        "rendererT": 1852,
+        "source": "long-animation-frame",
+        "count": 2,
+        "slowest": [
+          {
+            "startMs": 1212,
+            "durationMs": 197,
+            "scripts": []
+          },
+          {
+            "startMs": 1037,
+            "durationMs": 98,
+            "scripts": []
+          }
+        ]
+      },
+      "summary": {
+        "t": 3224,
+        "window_ready_to_show_ms": 2364,
+        "session_restored_ms": 3224,
+        "composer_time_to_type_ms": 3224,
+        "window_ready_to_session_ms": 860,
+        "window_ready_to_composer_ms": 860,
+        "session_to_composer_ms": 0
+      },
+      "events": [
+        {
+          "event": "before-single-instance-lock",
+          "details": {
+            "version": "1.4.217",
+            "packaged": false,
+            "platform": "darwin",
+            "osRelease": "27.2.0",
+            "userData": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-time-to-type-qGSlba/user-data",
+            "e2eUserData": true
+          },
+          "harnessMs": 6344.1
+        },
+        {
+          "event": "single-instance-lock-result",
+          "details": {
+            "acquired": true,
+            "bypassed": false,
+            "skippedForE2E": true
+          },
+          "harnessMs": 6344.8
+        },
+        {
+          "event": "app-ready",
+          "details": {
+            "t": 790
+          },
+          "harnessMs": 8266.1
+        },
+        {
+          "event": "persistence-load-start",
+          "details": {
+            "t": 913,
+            "fileExists": true
+          },
+          "harnessMs": 9494.5
+        },
+        {
+          "event": "persistence-read-done",
+          "details": {
+            "t": 913,
+            "bytes": 5627,
+            "durationMs": 0
+          },
+          "harnessMs": 9494.9
+        },
+        {
+          "event": "persistence-json-parse-start",
+          "details": {
+            "t": 913
+          },
+          "harnessMs": 9495.8
+        },
+        {
+          "event": "persistence-json-parse-done",
+          "details": {
+            "t": 913
+          },
+          "harnessMs": 9495.8
+        },
+        {
+          "event": "persistence-load-done",
+          "details": {
+            "t": 922,
+            "repos": 1,
+            "workspaceSessionBytes": 3765
+          },
+          "harnessMs": 9588.9
+        },
+        {
+          "event": "persistence-load-start",
+          "details": {
+            "t": 1078,
+            "fileExists": true
+          },
+          "harnessMs": 11149.9
+        },
+        {
+          "event": "persistence-load-done",
+          "details": {
+            "t": 1081,
+            "repos": 1,
+            "workspaceSessionBytes": 4509
+          },
+          "harnessMs": 11174.5
+        },
+        {
+          "event": "store-loaded",
+          "details": {
+            "t": 1082
+          },
+          "harnessMs": 11184.8
+        },
+        {
+          "event": "services-initialized",
+          "details": {
+            "t": 1169
+          },
+          "harnessMs": 12054.1
+        },
+        {
+          "event": "desktop-startup-handshake",
+          "details": {
+            "t": 1174,
+            "ops": 1,
+            "durationMs": 4.8
+          },
+          "harnessMs": 12103.8
+        },
+        {
+          "event": "first-window-startup-services-start",
+          "details": {
+            "t": 1184
+          },
+          "harnessMs": 12205.8
+        },
+        {
+          "event": "open-main-window-start",
+          "details": {
+            "t": 1184
+          },
+          "harnessMs": 12208.4
+        },
+        {
+          "event": "window-created",
+          "details": {
+            "t": 1330
+          },
+          "harnessMs": 13665.8
+        },
+        {
+          "event": "startup-service-start",
+          "details": {
+            "t": 1330,
+            "service": "daemon-pty-provider"
+          },
+          "harnessMs": 13668.3
+        },
+        {
+          "event": "daemon-init-start",
+          "details": {
+            "t": 1331
+          },
+          "harnessMs": 13669.6
+        },
+        {
+          "event": "startup-service-start",
+          "details": {
+            "t": 1332,
+            "service": "agent-hook-server"
+          },
+          "harnessMs": 13679.8
+        },
+        {
+          "event": "i18n-ready",
+          "details": {
+            "t": 1333
+          },
+          "harnessMs": 13698
+        },
+        {
+          "event": "startup-service-done",
+          "details": {
+            "t": 1342,
+            "service": "agent-hook-server"
+          },
+          "harnessMs": 13787.8
+        },
+        {
+          "event": "plugin-system-initialized",
+          "details": {
+            "t": 1362,
+            "durationMs": 197.97,
+            "installedPlugins": 0
+          },
+          "harnessMs": 13984.1
+        },
+        {
+          "event": "load-start",
+          "details": {
+            "t": 1371
+          },
+          "harnessMs": 14079.6
+        },
+        {
+          "event": "daemon-ensure-running-done",
+          "details": {
+            "t": 1398,
+            "durationMs": 66.9,
+            "mode": "current",
+            "adopted": false
+          },
+          "harnessMs": 14345.7
+        },
+        {
+          "event": "daemon-prune-hosts-done",
+          "details": {
+            "t": 1398,
+            "durationMs": 0.29
+          },
+          "harnessMs": 14346.1
+        },
+        {
+          "event": "daemon-current-ready",
+          "details": {
+            "t": 1398
+          },
+          "harnessMs": 14346.1
+        },
+        {
+          "event": "daemon-lease-done",
+          "details": {
+            "t": 1406,
+            "durationMs": 6.85
+          },
+          "harnessMs": 14422.7
+        },
+        {
+          "event": "daemon-legacy-discovery-done",
+          "details": {
+            "t": 1431,
+            "durationMs": 25.38,
+            "legacyAdapters": 0
+          },
+          "harnessMs": 14676.4
+        },
+        {
+          "event": "daemon-discover-sessions-done",
+          "details": {
+            "t": 1431,
+            "durationMs": 0.01
+          },
+          "harnessMs": 14676.8
+        },
+        {
+          "event": "daemon-init-done",
+          "details": {
+            "t": 1431,
+            "legacyAdapters": 0
+          },
+          "harnessMs": 14678.6
+        },
+        {
+          "event": "startup-service-done",
+          "details": {
+            "t": 1432,
+            "service": "daemon-pty-provider"
+          },
+          "harnessMs": 14685.4
+        },
+        {
+          "event": "first-window-startup-services-ready",
+          "details": {
+            "t": 1432
+          },
+          "harnessMs": 14689
+        },
+        {
+          "event": "local-pty-startup-ready",
+          "details": {
+            "t": 1432
+          },
+          "harnessMs": 14689.5
+        },
+        {
+          "event": "restored-status-sweep-done",
+          "details": {
+            "t": 1434,
+            "durationMs": 1.61
+          },
+          "harnessMs": 14703.9
+        },
+        {
+          "event": "pty-registry-hydration-done",
+          "details": {
+            "t": 1435,
+            "durationMs": 2.99
+          },
+          "harnessMs": 14711.2
+        },
+        {
+          "event": "ready-to-show",
+          "details": {
+            "t": 2364
+          },
+          "harnessMs": 24009.1
+        },
+        {
+          "event": "window_ready_to_show",
+          "details": {
+            "t": 2364
+          },
+          "harnessMs": 24010.5
+        },
+        {
+          "event": "did-finish-load",
+          "details": {
+            "t": 2364
+          },
+          "harnessMs": 24010.5
+        },
+        {
+          "event": "tray-created",
+          "details": {
+            "t": 2397
+          },
+          "harnessMs": 24335.1
+        },
+        {
+          "event": "updater-setup-done",
+          "details": {
+            "t": 2398
+          },
+          "harnessMs": 24342.7
+        },
+        {
+          "event": "renderer-startup-chain-start",
+          "details": {
+            "t": 2497,
+            "rendererT": 1123
+          },
+          "harnessMs": 25341.7
+        },
+        {
+          "event": "renderer-fetch-settings-done",
+          "details": {
+            "t": 2533,
+            "rendererT": 1162,
+            "durationMs": 37
+          },
+          "harnessMs": 25710.8
+        },
+        {
+          "event": "renderer-fetch-keybindings-done",
+          "details": {
+            "t": 2551,
+            "rendererT": 1179,
+            "durationMs": 17
+          },
+          "harnessMs": 25875.1
+        },
+        {
+          "event": "renderer-onboarding-get-done",
+          "details": {
+            "t": 2551,
+            "rendererT": 1179,
+            "durationMs": 17
+          },
+          "harnessMs": 25875.2
+        },
+        {
+          "event": "renderer-ui-get-done",
+          "details": {
+            "t": 2551,
+            "rendererT": 1179,
+            "durationMs": 17
+          },
+          "harnessMs": 25875.7
+        },
+        {
+          "event": "renderer-hydrate-persisted-ui-done",
+          "details": {
+            "t": 2554,
+            "rendererT": 1183,
+            "durationMs": 3
+          },
+          "harnessMs": 25906.6
+        },
+        {
+          "event": "renderer-list-runtime-session-hosts-done",
+          "details": {
+            "t": 2585,
+            "rendererT": 1213,
+            "durationMs": 31
+          },
+          "harnessMs": 26230.4
+        },
+        {
+          "event": "renderer-seed-host-repo-catalogs-done",
+          "details": {
+            "t": 2585,
+            "rendererT": 1214,
+            "durationMs": 31
+          },
+          "harnessMs": 26230.5
+        },
+        {
+          "event": "event-loop-stall",
+          "details": {
+            "t": 2610,
+            "maxGapMs": 155,
+            "maxGapCpuMs": 65,
+            "cpuMs": 552
+          },
+          "harnessMs": 26468.2
+        },
+        {
+          "event": "renderer-fetch-repos-local-done",
+          "details": {
+            "t": 2729,
+            "rendererT": 1313,
+            "durationMs": 131
+          },
+          "harnessMs": 27674.9
+        },
+        {
+          "event": "renderer-repo-catalog-settlement-done",
+          "details": {
+            "t": 2782,
+            "rendererT": 1406,
+            "durationMs": 93
+          },
+          "harnessMs": 28191.1
+        },
+        {
+          "event": "renderer-native-chat-drafts-done",
+          "details": {
+            "t": 2782,
+            "rendererT": 1407,
+            "durationMs": 0
+          },
+          "harnessMs": 28191.1
+        },
+        {
+          "event": "renderer-fetch-project-groups-local-done",
+          "details": {
+            "t": 2790,
+            "rendererT": 1415,
+            "durationMs": 9
+          },
+          "harnessMs": 28260.8
+        },
+        {
+          "event": "renderer-session-get-done",
+          "details": {
+            "t": 2791,
+            "rendererT": 1416,
+            "durationMs": 9
+          },
+          "harnessMs": 28274.5
+        },
+        {
+          "event": "renderer-fetch-folder-workspaces-local-done",
+          "details": {
+            "t": 2793,
+            "rendererT": 1422,
+            "durationMs": 6
+          },
+          "harnessMs": 28298.2
+        },
+        {
+          "event": "renderer-git-environment-barrier-await-done",
+          "details": {
+            "t": 2793,
+            "rendererT": 1422,
+            "durationMs": 6
+          },
+          "harnessMs": 28298.2
+        },
+        {
+          "event": "renderer-fetch-hydration-worktrees-done",
+          "details": {
+            "t": 2941,
+            "rendererT": 1569,
+            "durationMs": 148
+          },
+          "harnessMs": 29775.1
+        },
+        {
+          "event": "renderer-repo-catalog-final-settlement-done",
+          "details": {
+            "t": 2941,
+            "rendererT": 1569,
+            "durationMs": 0
+          },
+          "harnessMs": 29775.1
+        },
+        {
+          "event": "renderer-hydrate-session-stores-done",
+          "details": {
+            "t": 2952,
+            "rendererT": 1580,
+            "durationMs": 11
+          },
+          "harnessMs": 29884.1
+        },
+        {
+          "event": "renderer-owner-visibility-defaults-done",
+          "details": {
+            "t": 2972,
+            "rendererT": 1601,
+            "durationMs": 20
+          },
+          "harnessMs": 30250
+        },
+        {
+          "event": "renderer-host-worktree-refresh-done",
+          "details": {
+            "t": 2974,
+            "rendererT": 1602,
+            "durationMs": 22,
+            "hostId": "local"
+          },
+          "harnessMs": 30253.5
+        },
+        {
+          "event": "renderer-prepare-terminal-startup-restoration-done",
+          "details": {
+            "t": 2974,
+            "rendererT": 1602,
+            "durationMs": 21
+          },
+          "harnessMs": 30253.6
+        },
+        {
+          "event": "renderer-visit-timestamp-prune-done",
+          "details": {
+            "t": 2977,
+            "rendererT": 1605,
+            "durationMs": 3
+          },
+          "harnessMs": 30253.7
+        },
+        {
+          "event": "renderer-ssh-reconnect-skipped",
+          "details": {
+            "t": 2977,
+            "rendererT": 1606,
+            "connectionIds": 0
+          },
+          "harnessMs": 30253.8
+        },
+        {
+          "event": "renderer-fetch-browser-session-profiles-done",
+          "details": {
+            "t": 2989,
+            "rendererT": 1615,
+            "durationMs": 10
+          },
+          "harnessMs": 30254.5
+        },
+        {
+          "event": "renderer-recover-legacy-worker-terminals-pre-reconnect-done",
+          "details": {
+            "t": 3012,
+            "rendererT": 1640,
+            "durationMs": 35
+          },
+          "harnessMs": 30496.6
+        },
+        {
+          "event": "renderer-remote-catalog-refresh-done",
+          "details": {
+            "t": 3014,
+            "rendererT": 1642,
+            "durationMs": 62
+          },
+          "harnessMs": 30515.9
+        },
+        {
+          "event": "renderer-terminal-provider-snapshot-capabilities-done",
+          "details": {
+            "t": 3019,
+            "rendererT": 1647,
+            "durationMs": 6
+          },
+          "harnessMs": 30551.3
+        },
+        {
+          "event": "renderer-reconnect-terminals-done",
+          "details": {
+            "t": 3024,
+            "rendererT": 1652,
+            "durationMs": 5
+          },
+          "harnessMs": 30610.4
+        },
+        {
+          "event": "renderer-workspace-catalog-refresh-done",
+          "details": {
+            "t": 3026,
+            "rendererT": 1654,
+            "durationMs": 73
+          },
+          "harnessMs": 30630.7
+        },
+        {
+          "event": "renderer-recover-legacy-worker-terminals-post-reconnect-done",
+          "details": {
+            "t": 3031,
+            "rendererT": 1660,
+            "durationMs": 8
+          },
+          "harnessMs": 30678.7
+        },
+        {
+          "event": "renderer-startup-hydration-done",
+          "details": {
+            "t": 3043,
+            "rendererT": 1671,
+            "durationMs": 548
+          },
+          "harnessMs": 30799.6
+        },
+        {
+          "event": "renderer-session_restored",
+          "details": {
+            "t": 3224,
+            "rendererT": 1852,
+            "surface": "terminal",
+            "activeTabId": "bench-tab-00000",
+            "activeTabType": "terminal",
+            "probeElapsedMs": 727,
+            "domContentLoadedMs": 991,
+            "loadEventMs": 992
+          },
+          "harnessMs": 32606.1
+        },
+        {
+          "event": "session_restored",
+          "details": {
+            "t": 3224,
+            "source": "renderer",
+            "rendererT": 1852,
+            "surface": "terminal",
+            "activeTabId": "bench-tab-00000",
+            "activeTabType": "terminal",
+            "probeElapsedMs": 727,
+            "domContentLoadedMs": 991,
+            "loadEventMs": 992
+          },
+          "harnessMs": 32606.3
+        },
+        {
+          "event": "renderer-composer_time_to_type",
+          "details": {
+            "t": 3224,
+            "rendererT": 1852,
+            "surface": "terminal",
+            "tagName": "textarea",
+            "tabIndex": 0,
+            "activeElementMatched": true,
+            "mountedXtermCount": 8,
+            "probeElapsedMs": 728,
+            "domContentLoadedMs": 991,
+            "loadEventMs": 992
+          },
+          "harnessMs": 32606.6
+        },
+        {
+          "event": "composer_time_to_type",
+          "details": {
+            "t": 3224,
+            "source": "renderer",
+            "rendererT": 1852,
+            "surface": "terminal",
+            "tagName": "textarea",
+            "tabIndex": 0,
+            "activeElementMatched": true,
+            "mountedXtermCount": 8,
+            "probeElapsedMs": 728,
+            "domContentLoadedMs": 991,
+            "loadEventMs": 992
+          },
+          "harnessMs": 32606.6
+        },
+        {
+          "event": "startup-time-to-type",
+          "details": {
+            "t": 3224,
+            "window_ready_to_show_ms": 2364,
+            "session_restored_ms": 3224,
+            "composer_time_to_type_ms": 3224,
+            "window_ready_to_session_ms": 860,
+            "window_ready_to_composer_ms": 860,
+            "session_to_composer_ms": 0
+          },
+          "harnessMs": 32606.8
+        },
+        {
+          "event": "renderer-startup-long-tasks",
+          "details": {
+            "t": 3224,
+            "rendererT": 1852,
+            "source": "long-animation-frame",
+            "count": 2,
+            "slowest": [
+              {
+                "startMs": 1212,
+                "durationMs": 197,
+                "scripts": []
+              },
+              {
+                "startMs": 1037,
+                "durationMs": 98,
+                "scripts": []
+              }
+            ]
+          },
+          "harnessMs": 32616.7
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "thermal": "warm",
+      "outcome": "ok",
+      "quit": "candidate-timeout",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "atMs": 3172
+      },
+      "canonical": {
+        "window_ready_to_show": 1736,
+        "session_restored": 2671,
+        "composer_time_to_type": 2671
+      },
+      "phases": {
+        "appReadyMs": 769,
+        "storeLoadedMs": 1008,
+        "servicesInitializedMs": 1087,
+        "windowCreatedMs": 1239,
+        "loadStartMs": 1289,
+        "windowReadyToShowMs": 1736,
+        "didFinishLoadMs": 1736,
+        "hydrationDoneMs": 2283,
+        "sessionRestoredMs": 2671,
+        "composerTimeToTypeMs": 2671,
+        "daemonInitStartMs": 1239,
+        "daemonEnsureRunningMs": 72.52,
+        "daemonPruneHostsMs": 0.2,
+        "daemonLeaseMs": 6.1,
+        "daemonLegacyDiscoveryMs": 18.02,
+        "daemonInitDoneMs": 1341,
+        "pluginSystemInitDurationMs": 197.66,
+        "maxEventLoopStallMs": 172,
+        "windowCreatedToReadyMs": 497,
+        "readyToHydrationMs": 547,
+        "hydrationToSessionMs": 388,
+        "sessionToComposerMs": 0,
+        "readyToComposerMs": 935,
+        "prepareTerminalRestorationMs": 17,
+        "reconnectTerminalsMs": 5,
+        "rendererChainMs": 382
+      },
+      "composerDetails": {
+        "t": 2671,
+        "source": "renderer",
+        "rendererT": 1382,
+        "surface": "terminal",
+        "tagName": "textarea",
+        "tabIndex": 0,
+        "activeElementMatched": true,
+        "mountedXtermCount": 8,
+        "probeElapsedMs": 770,
+        "domContentLoadedMs": 444,
+        "loadEventMs": 445
+      },
+      "sessionDetails": {
+        "t": 2671,
+        "source": "renderer",
+        "rendererT": 1381,
+        "surface": "terminal",
+        "activeTabId": "bench-tab-00000",
+        "activeTabType": "terminal",
+        "probeElapsedMs": 770,
+        "domContentLoadedMs": 444,
+        "loadEventMs": 445
+      },
+      "longTasks": {
+        "t": 2671,
+        "rendererT": 1382,
+        "source": "long-animation-frame",
+        "count": 2,
+        "slowest": [
+          {
+            "startMs": 523,
+            "durationMs": 96,
+            "scripts": []
+          },
+          {
+            "startMs": 687,
+            "durationMs": 75,
+            "scripts": []
+          }
+        ]
+      },
+      "summary": {
+        "t": 2671,
+        "window_ready_to_show_ms": 1736,
+        "session_restored_ms": 2671,
+        "composer_time_to_type_ms": 2671,
+        "window_ready_to_session_ms": 935,
+        "window_ready_to_composer_ms": 935,
+        "session_to_composer_ms": 0
+      },
+      "events": [
+        {
+          "event": "before-single-instance-lock",
+          "details": {
+            "version": "1.4.217",
+            "packaged": false,
+            "platform": "darwin",
+            "osRelease": "27.2.0",
+            "userData": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-time-to-type-HZE7LZ/user-data",
+            "e2eUserData": true
+          },
+          "harnessMs": 6317.2
+        },
+        {
+          "event": "single-instance-lock-result",
+          "details": {
+            "acquired": true,
+            "bypassed": false,
+            "skippedForE2E": true
+          },
+          "harnessMs": 6318.1
+        },
+        {
+          "event": "app-ready",
+          "details": {
+            "t": 769
+          },
+          "harnessMs": 8017.7
+        },
+        {
+          "event": "persistence-load-start",
+          "details": {
+            "t": 870,
+            "fileExists": true
+          },
+          "harnessMs": 9028.3
+        },
+        {
+          "event": "persistence-read-done",
+          "details": {
+            "t": 870,
+            "bytes": 5627,
+            "durationMs": 0
+          },
+          "harnessMs": 9029
+        },
+        {
+          "event": "persistence-json-parse-start",
+          "details": {
+            "t": 870
+          },
+          "harnessMs": 9029
+        },
+        {
+          "event": "persistence-json-parse-done",
+          "details": {
+            "t": 870
+          },
+          "harnessMs": 9029.1
+        },
+        {
+          "event": "persistence-load-done",
+          "details": {
+            "t": 879,
+            "repos": 1,
+            "workspaceSessionBytes": 3765
+          },
+          "harnessMs": 9119.1
+        },
+        {
+          "event": "persistence-load-start",
+          "details": {
+            "t": 1005,
+            "fileExists": true
+          },
+          "harnessMs": 10373.5
+        },
+        {
+          "event": "persistence-load-done",
+          "details": {
+            "t": 1007,
+            "repos": 1,
+            "workspaceSessionBytes": 4509
+          },
+          "harnessMs": 10396
+        },
+        {
+          "event": "store-loaded",
+          "details": {
+            "t": 1008
+          },
+          "harnessMs": 10405.5
+        },
+        {
+          "event": "services-initialized",
+          "details": {
+            "t": 1087
+          },
+          "harnessMs": 11192.8
+        },
+        {
+          "event": "desktop-startup-handshake",
+          "details": {
+            "t": 1092,
+            "ops": 1,
+            "durationMs": 5.46
+          },
+          "harnessMs": 11248.8
+        },
+        {
+          "event": "first-window-startup-services-start",
+          "details": {
+            "t": 1096
+          },
+          "harnessMs": 11286.8
+        },
+        {
+          "event": "open-main-window-start",
+          "details": {
+            "t": 1096
+          },
+          "harnessMs": 11288.4
+        },
+        {
+          "event": "window-created",
+          "details": {
+            "t": 1239
+          },
+          "harnessMs": 12714.1
+        },
+        {
+          "event": "startup-service-start",
+          "details": {
+            "t": 1239,
+            "service": "daemon-pty-provider"
+          },
+          "harnessMs": 12716.3
+        },
+        {
+          "event": "daemon-init-start",
+          "details": {
+            "t": 1239
+          },
+          "harnessMs": 12717.4
+        },
+        {
+          "event": "startup-service-start",
+          "details": {
+            "t": 1240,
+            "service": "agent-hook-server"
+          },
+          "harnessMs": 12727.8
+        },
+        {
+          "event": "i18n-ready",
+          "details": {
+            "t": 1242
+          },
+          "harnessMs": 12746.7
+        },
+        {
+          "event": "startup-service-done",
+          "details": {
+            "t": 1256,
+            "service": "agent-hook-server"
+          },
+          "harnessMs": 12882.8
+        },
+        {
+          "event": "plugin-system-initialized",
+          "details": {
+            "t": 1279,
+            "durationMs": 197.66,
+            "installedPlugins": 0
+          },
+          "harnessMs": 13119.3
+        },
+        {
+          "event": "load-start",
+          "details": {
+            "t": 1289
+          },
+          "harnessMs": 13218.2
+        },
+        {
+          "event": "daemon-ensure-running-done",
+          "details": {
+            "t": 1312,
+            "durationMs": 72.52,
+            "mode": "current",
+            "adopted": false
+          },
+          "harnessMs": 13446.7
+        },
+        {
+          "event": "daemon-prune-hosts-done",
+          "details": {
+            "t": 1312,
+            "durationMs": 0.2
+          },
+          "harnessMs": 13448.1
+        },
+        {
+          "event": "daemon-current-ready",
+          "details": {
+            "t": 1312
+          },
+          "harnessMs": 13448.1
+        },
+        {
+          "event": "daemon-lease-done",
+          "details": {
+            "t": 1323,
+            "durationMs": 6.1
+          },
+          "harnessMs": 13549.5
+        },
+        {
+          "event": "daemon-legacy-discovery-done",
+          "details": {
+            "t": 1341,
+            "durationMs": 18.02,
+            "legacyAdapters": 0
+          },
+          "harnessMs": 13730.6
+        },
+        {
+          "event": "daemon-discover-sessions-done",
+          "details": {
+            "t": 1341,
+            "durationMs": 0.01
+          },
+          "harnessMs": 13731
+        },
+        {
+          "event": "daemon-init-done",
+          "details": {
+            "t": 1341,
+            "legacyAdapters": 0
+          },
+          "harnessMs": 13732.3
+        },
+        {
+          "event": "startup-service-done",
+          "details": {
+            "t": 1341,
+            "service": "daemon-pty-provider"
+          },
+          "harnessMs": 13733.8
+        },
+        {
+          "event": "first-window-startup-services-ready",
+          "details": {
+            "t": 1341
+          },
+          "harnessMs": 13738.5
+        },
+        {
+          "event": "local-pty-startup-ready",
+          "details": {
+            "t": 1342
+          },
+          "harnessMs": 13738.6
+        },
+        {
+          "event": "restored-status-sweep-done",
+          "details": {
+            "t": 1343,
+            "durationMs": 1.56
+          },
+          "harnessMs": 13757.8
+        },
+        {
+          "event": "pty-registry-hydration-done",
+          "details": {
+            "t": 1344,
+            "durationMs": 3
+          },
+          "harnessMs": 13764.5
+        },
+        {
+          "event": "ready-to-show",
+          "details": {
+            "t": 1736
+          },
+          "harnessMs": 17682.3
+        },
+        {
+          "event": "window_ready_to_show",
+          "details": {
+            "t": 1736
+          },
+          "harnessMs": 17682.4
+        },
+        {
+          "event": "did-finish-load",
+          "details": {
+            "t": 1736
+          },
+          "harnessMs": 17684.5
+        },
+        {
+          "event": "tray-created",
+          "details": {
+            "t": 1791
+          },
+          "harnessMs": 18232.3
+        },
+        {
+          "event": "updater-setup-done",
+          "details": {
+            "t": 1792
+          },
+          "harnessMs": 18245.5
+        },
+        {
+          "event": "renderer-startup-chain-start",
+          "details": {
+            "t": 1901,
+            "rendererT": 610
+          },
+          "harnessMs": 19337.9
+        },
+        {
+          "event": "renderer-fetch-settings-done",
+          "details": {
+            "t": 1941,
+            "rendererT": 648,
+            "durationMs": 37
+          },
+          "harnessMs": 19774.3
+        },
+        {
+          "event": "renderer-fetch-keybindings-done",
+          "details": {
+            "t": 1958,
+            "rendererT": 668,
+            "durationMs": 20
+          },
+          "harnessMs": 19918
+        },
+        {
+          "event": "renderer-onboarding-get-done",
+          "details": {
+            "t": 1958,
+            "rendererT": 668,
+            "durationMs": 20
+          },
+          "harnessMs": 19918.1
+        },
+        {
+          "event": "renderer-ui-get-done",
+          "details": {
+            "t": 1959,
+            "rendererT": 669,
+            "durationMs": 20
+          },
+          "harnessMs": 19918.1
+        },
+        {
+          "event": "renderer-hydrate-persisted-ui-done",
+          "details": {
+            "t": 1962,
+            "rendererT": 672,
+            "durationMs": 3
+          },
+          "harnessMs": 19944.9
+        },
+        {
+          "event": "renderer-list-runtime-session-hosts-done",
+          "details": {
+            "t": 1987,
+            "rendererT": 695,
+            "durationMs": 23
+          },
+          "harnessMs": 20210.9
+        },
+        {
+          "event": "renderer-seed-host-repo-catalogs-done",
+          "details": {
+            "t": 1987,
+            "rendererT": 695,
+            "durationMs": 23
+          },
+          "harnessMs": 20212.1
+        },
+        {
+          "event": "renderer-fetch-repos-local-done",
+          "details": {
+            "t": 2099,
+            "rendererT": 802,
+            "durationMs": 130
+          },
+          "harnessMs": 21337
+        },
+        {
+          "event": "renderer-repo-catalog-settlement-done",
+          "details": {
+            "t": 2099,
+            "rendererT": 803,
+            "durationMs": 0
+          },
+          "harnessMs": 21337
+        },
+        {
+          "event": "renderer-fetch-project-groups-local-done",
+          "details": {
+            "t": 2107,
+            "rendererT": 815,
+            "durationMs": 13
+          },
+          "harnessMs": 21397.9
+        },
+        {
+          "event": "renderer-session-get-done",
+          "details": {
+            "t": 2107,
+            "rendererT": 817,
+            "durationMs": 14
+          },
+          "harnessMs": 21398
+        },
+        {
+          "event": "renderer-native-chat-drafts-done",
+          "details": {
+            "t": 2109,
+            "rendererT": 819,
+            "durationMs": 16
+          },
+          "harnessMs": 21414
+        },
+        {
+          "event": "renderer-fetch-folder-workspaces-local-done",
+          "details": {
+            "t": 2112,
+            "rendererT": 822,
+            "durationMs": 7
+          },
+          "harnessMs": 21453
+        },
+        {
+          "event": "renderer-git-environment-barrier-await-done",
+          "details": {
+            "t": 2113,
+            "rendererT": 823,
+            "durationMs": 6
+          },
+          "harnessMs": 21482.8
+        },
+        {
+          "event": "renderer-fetch-hydration-worktrees-done",
+          "details": {
+            "t": 2198,
+            "rendererT": 908,
+            "durationMs": 85
+          },
+          "harnessMs": 22304.8
+        },
+        {
+          "event": "renderer-repo-catalog-final-settlement-done",
+          "details": {
+            "t": 2198,
+            "rendererT": 908,
+            "durationMs": 0
+          },
+          "harnessMs": 22304.8
+        },
+        {
+          "event": "renderer-hydrate-session-stores-done",
+          "details": {
+            "t": 2207,
+            "rendererT": 917,
+            "durationMs": 9
+          },
+          "harnessMs": 22394.8
+        },
+        {
+          "event": "renderer-owner-visibility-defaults-done",
+          "details": {
+            "t": 2220,
+            "rendererT": 931,
+            "durationMs": 13
+          },
+          "harnessMs": 22737
+        },
+        {
+          "event": "renderer-host-worktree-refresh-done",
+          "details": {
+            "t": 2225,
+            "rendererT": 935,
+            "durationMs": 17,
+            "hostId": "local"
+          },
+          "harnessMs": 22737.3
+        },
+        {
+          "event": "renderer-prepare-terminal-startup-restoration-done",
+          "details": {
+            "t": 2225,
+            "rendererT": 935,
+            "durationMs": 17
+          },
+          "harnessMs": 22737.3
+        },
+        {
+          "event": "renderer-visit-timestamp-prune-done",
+          "details": {
+            "t": 2225,
+            "rendererT": 935,
+            "durationMs": 1
+          },
+          "harnessMs": 22737.3
+        },
+        {
+          "event": "renderer-ssh-reconnect-skipped",
+          "details": {
+            "t": 2226,
+            "rendererT": 936,
+            "connectionIds": 0
+          },
+          "harnessMs": 22737.4
+        },
+        {
+          "event": "renderer-fetch-browser-session-profiles-done",
+          "details": {
+            "t": 2250,
+            "rendererT": 960,
+            "durationMs": 25
+          },
+          "harnessMs": 22821.3
+        },
+        {
+          "event": "renderer-recover-legacy-worker-terminals-pre-reconnect-done",
+          "details": {
+            "t": 2262,
+            "rendererT": 968,
+            "durationMs": 32
+          },
+          "harnessMs": 22952.7
+        },
+        {
+          "event": "renderer-terminal-provider-snapshot-capabilities-done",
+          "details": {
+            "t": 2265,
+            "rendererT": 975,
+            "durationMs": 7
+          },
+          "harnessMs": 22973.5
+        },
+        {
+          "event": "renderer-reconnect-terminals-done",
+          "details": {
+            "t": 2270,
+            "rendererT": 980,
+            "durationMs": 5
+          },
+          "harnessMs": 23029.1
+        },
+        {
+          "event": "renderer-remote-catalog-refresh-done",
+          "details": {
+            "t": 2273,
+            "rendererT": 984,
+            "durationMs": 66
+          },
+          "harnessMs": 23058.5
+        },
+        {
+          "event": "renderer-workspace-catalog-refresh-done",
+          "details": {
+            "t": 2277,
+            "rendererT": 987,
+            "durationMs": 69
+          },
+          "harnessMs": 23089.9
+        },
+        {
+          "event": "renderer-recover-legacy-worker-terminals-post-reconnect-done",
+          "details": {
+            "t": 2278,
+            "rendererT": 989,
+            "durationMs": 9
+          },
+          "harnessMs": 23108.9
+        },
+        {
+          "event": "renderer-startup-hydration-done",
+          "details": {
+            "t": 2283,
+            "rendererT": 992,
+            "durationMs": 382
+          },
+          "harnessMs": 23150.7
+        },
+        {
+          "event": "event-loop-stall",
+          "details": {
+            "t": 2603,
+            "maxGapMs": 172,
+            "maxGapCpuMs": 85,
+            "cpuMs": 669
+          },
+          "harnessMs": 26354.8
+        },
+        {
+          "event": "renderer-session_restored",
+          "details": {
+            "t": 2671,
+            "rendererT": 1381,
+            "surface": "terminal",
+            "activeTabId": "bench-tab-00000",
+            "activeTabType": "terminal",
+            "probeElapsedMs": 770,
+            "domContentLoadedMs": 444,
+            "loadEventMs": 445
+          },
+          "harnessMs": 27034.6
+        },
+        {
+          "event": "session_restored",
+          "details": {
+            "t": 2671,
+            "source": "renderer",
+            "rendererT": 1381,
+            "surface": "terminal",
+            "activeTabId": "bench-tab-00000",
+            "activeTabType": "terminal",
+            "probeElapsedMs": 770,
+            "domContentLoadedMs": 444,
+            "loadEventMs": 445
+          },
+          "harnessMs": 27035
+        },
+        {
+          "event": "renderer-composer_time_to_type",
+          "details": {
+            "t": 2671,
+            "rendererT": 1382,
+            "surface": "terminal",
+            "tagName": "textarea",
+            "tabIndex": 0,
+            "activeElementMatched": true,
+            "mountedXtermCount": 8,
+            "probeElapsedMs": 770,
+            "domContentLoadedMs": 444,
+            "loadEventMs": 445
+          },
+          "harnessMs": 27036.3
+        },
+        {
+          "event": "composer_time_to_type",
+          "details": {
+            "t": 2671,
+            "source": "renderer",
+            "rendererT": 1382,
+            "surface": "terminal",
+            "tagName": "textarea",
+            "tabIndex": 0,
+            "activeElementMatched": true,
+            "mountedXtermCount": 8,
+            "probeElapsedMs": 770,
+            "domContentLoadedMs": 444,
+            "loadEventMs": 445
+          },
+          "harnessMs": 27036.4
+        },
+        {
+          "event": "startup-time-to-type",
+          "details": {
+            "t": 2671,
+            "window_ready_to_show_ms": 1736,
+            "session_restored_ms": 2671,
+            "composer_time_to_type_ms": 2671,
+            "window_ready_to_session_ms": 935,
+            "window_ready_to_composer_ms": 935,
+            "session_to_composer_ms": 0
+          },
+          "harnessMs": 27036.6
+        },
+        {
+          "event": "renderer-startup-long-tasks",
+          "details": {
+            "t": 2671,
+            "rendererT": 1382,
+            "source": "long-animation-frame",
+            "count": 2,
+            "slowest": [
+              {
+                "startMs": 523,
+                "durationMs": 96,
+                "scripts": []
+              },
+              {
+                "startMs": 687,
+                "durationMs": 75,
+                "scripts": []
+              }
+            ]
+          },
+          "harnessMs": 27038.4
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "thermal": "warm",
+      "outcome": "ok",
+      "quit": "candidate-timeout",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "atMs": 8505
+      },
+      "canonical": {
+        "window_ready_to_show": 5189,
+        "session_restored": 6796,
+        "composer_time_to_type": 6797
+      },
+      "phases": {
+        "appReadyMs": 930,
+        "storeLoadedMs": 1248,
+        "servicesInitializedMs": 1368,
+        "windowCreatedMs": 1877,
+        "loadStartMs": 1925,
+        "windowReadyToShowMs": 5189,
+        "didFinishLoadMs": 5190,
+        "hydrationDoneMs": 6330,
+        "sessionRestoredMs": 6796,
+        "composerTimeToTypeMs": 6797,
+        "daemonInitStartMs": 1878,
+        "daemonEnsureRunningMs": 85.86,
+        "daemonPruneHostsMs": 0.21,
+        "daemonLeaseMs": 11.13,
+        "daemonLegacyDiscoveryMs": 30.75,
+        "daemonInitDoneMs": 2007,
+        "pluginSystemInitDurationMs": 552.11,
+        "maxEventLoopStallMs": 505,
+        "windowCreatedToReadyMs": 3312,
+        "readyToHydrationMs": 1141,
+        "hydrationToSessionMs": 466,
+        "sessionToComposerMs": 1,
+        "readyToComposerMs": 1608,
+        "prepareTerminalRestorationMs": 23,
+        "reconnectTerminalsMs": 7,
+        "rendererChainMs": 906
+      },
+      "composerDetails": {
+        "t": 6797,
+        "source": "renderer",
+        "rendererT": 4871,
+        "surface": "terminal",
+        "tagName": "textarea",
+        "tabIndex": 0,
+        "activeElementMatched": true,
+        "mountedXtermCount": 8,
+        "probeElapsedMs": 1371,
+        "domContentLoadedMs": 3263,
+        "loadEventMs": 3263
+      },
+      "sessionDetails": {
+        "t": 6796,
+        "source": "renderer",
+        "rendererT": 4871,
+        "surface": "terminal",
+        "activeTabId": "bench-tab-00000",
+        "activeTabType": "terminal",
+        "probeElapsedMs": 1371,
+        "domContentLoadedMs": 3263,
+        "loadEventMs": 3263
+      },
+      "longTasks": {
+        "t": 6797,
+        "rendererT": 4871,
+        "source": "long-animation-frame",
+        "count": 3,
+        "slowest": [
+          {
+            "startMs": 3369,
+            "durationMs": 142,
+            "scripts": []
+          },
+          {
+            "startMs": 3602,
+            "durationMs": 133,
+            "scripts": []
+          },
+          {
+            "startMs": 4280,
+            "durationMs": 55,
+            "scripts": []
+          }
+        ]
+      },
+      "summary": {
+        "t": 6797,
+        "window_ready_to_show_ms": 5189,
+        "session_restored_ms": 6796,
+        "composer_time_to_type_ms": 6797,
+        "window_ready_to_session_ms": 1607,
+        "window_ready_to_composer_ms": 1608,
+        "session_to_composer_ms": 1
+      },
+      "events": [
+        {
+          "event": "before-single-instance-lock",
+          "details": {
+            "version": "1.4.217",
+            "packaged": false,
+            "platform": "darwin",
+            "osRelease": "27.2.0",
+            "userData": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-time-to-type-eN9vNl/user-data",
+            "e2eUserData": true
+          },
+          "harnessMs": 7388.3
+        },
+        {
+          "event": "single-instance-lock-result",
+          "details": {
+            "acquired": true,
+            "bypassed": false,
+            "skippedForE2E": true
+          },
+          "harnessMs": 7389.1
+        },
+        {
+          "event": "app-ready",
+          "details": {
+            "t": 930
+          },
+          "harnessMs": 9655
+        },
+        {
+          "event": "persistence-load-start",
+          "details": {
+            "t": 1044,
+            "fileExists": true
+          },
+          "harnessMs": 10798.2
+        },
+        {
+          "event": "persistence-read-done",
+          "details": {
+            "t": 1044,
+            "bytes": 5627,
+            "durationMs": 0
+          },
+          "harnessMs": 10798.4
+        },
+        {
+          "event": "persistence-json-parse-start",
+          "details": {
+            "t": 1044
+          },
+          "harnessMs": 10798.4
+        },
+        {
+          "event": "persistence-json-parse-done",
+          "details": {
+            "t": 1044
+          },
+          "harnessMs": 10799.4
+        },
+        {
+          "event": "persistence-load-done",
+          "details": {
+            "t": 1055,
+            "repos": 1,
+            "workspaceSessionBytes": 3765
+          },
+          "harnessMs": 10906
+        },
+        {
+          "event": "persistence-load-start",
+          "details": {
+            "t": 1241,
+            "fileExists": true
+          },
+          "harnessMs": 12772.1
+        },
+        {
+          "event": "persistence-load-done",
+          "details": {
+            "t": 1245,
+            "repos": 1,
+            "workspaceSessionBytes": 4509
+          },
+          "harnessMs": 12811.5
+        },
+        {
+          "event": "store-loaded",
+          "details": {
+            "t": 1248
+          },
+          "harnessMs": 12841
+        },
+        {
+          "event": "services-initialized",
+          "details": {
+            "t": 1368
+          },
+          "harnessMs": 14051.7
+        },
+        {
+          "event": "desktop-startup-handshake",
+          "details": {
+            "t": 1386,
+            "ops": 1,
+            "durationMs": 17.99
+          },
+          "harnessMs": 14224.2
+        },
+        {
+          "event": "first-window-startup-services-start",
+          "details": {
+            "t": 1391
+          },
+          "harnessMs": 14265.1
+        },
+        {
+          "event": "open-main-window-start",
+          "details": {
+            "t": 1391
+          },
+          "harnessMs": 14267.2
+        },
+        {
+          "event": "window-created",
+          "details": {
+            "t": 1877
+          },
+          "harnessMs": 19133.7
+        },
+        {
+          "event": "startup-service-start",
+          "details": {
+            "t": 1878,
+            "service": "daemon-pty-provider"
+          },
+          "harnessMs": 19166.5
+        },
+        {
+          "event": "daemon-init-start",
+          "details": {
+            "t": 1878
+          },
+          "harnessMs": 19166.6
+        },
+        {
+          "event": "startup-service-start",
+          "details": {
+            "t": 1879,
+            "service": "agent-hook-server"
+          },
+          "harnessMs": 19166.6
+        },
+        {
+          "event": "i18n-ready",
+          "details": {
+            "t": 1881
+          },
+          "harnessMs": 19182.6
+        },
+        {
+          "event": "startup-service-done",
+          "details": {
+            "t": 1888,
+            "service": "agent-hook-server"
+          },
+          "harnessMs": 19252.7
+        },
+        {
+          "event": "plugin-system-initialized",
+          "details": {
+            "t": 1912,
+            "durationMs": 552.11,
+            "installedPlugins": 0
+          },
+          "harnessMs": 19488.7
+        },
+        {
+          "event": "load-start",
+          "details": {
+            "t": 1925
+          },
+          "harnessMs": 19612.3
+        },
+        {
+          "event": "daemon-ensure-running-done",
+          "details": {
+            "t": 1964,
+            "durationMs": 85.86,
+            "mode": "current",
+            "adopted": false
+          },
+          "harnessMs": 20003.2
+        },
+        {
+          "event": "daemon-prune-hosts-done",
+          "details": {
+            "t": 1965,
+            "durationMs": 0.21
+          },
+          "harnessMs": 20004.4
+        },
+        {
+          "event": "daemon-current-ready",
+          "details": {
+            "t": 1965
+          },
+          "harnessMs": 20004.4
+        },
+        {
+          "event": "daemon-lease-done",
+          "details": {
+            "t": 1976,
+            "durationMs": 11.13
+          },
+          "harnessMs": 20128.1
+        },
+        {
+          "event": "daemon-legacy-discovery-done",
+          "details": {
+            "t": 2007,
+            "durationMs": 30.75,
+            "legacyAdapters": 0
+          },
+          "harnessMs": 20429.2
+        },
+        {
+          "event": "daemon-discover-sessions-done",
+          "details": {
+            "t": 2007,
+            "durationMs": 0.01
+          },
+          "harnessMs": 20430
+        },
+        {
+          "event": "daemon-init-done",
+          "details": {
+            "t": 2007,
+            "legacyAdapters": 0
+          },
+          "harnessMs": 20432.9
+        },
+        {
+          "event": "startup-service-done",
+          "details": {
+            "t": 2007,
+            "service": "daemon-pty-provider"
+          },
+          "harnessMs": 20432.9
+        },
+        {
+          "event": "first-window-startup-services-ready",
+          "details": {
+            "t": 2008
+          },
+          "harnessMs": 20440.7
+        },
+        {
+          "event": "local-pty-startup-ready",
+          "details": {
+            "t": 2008
+          },
+          "harnessMs": 20440.7
+        },
+        {
+          "event": "restored-status-sweep-done",
+          "details": {
+            "t": 2010,
+            "durationMs": 2.22
+          },
+          "harnessMs": 20465.5
+        },
+        {
+          "event": "pty-registry-hydration-done",
+          "details": {
+            "t": 2012,
+            "durationMs": 4.72
+          },
+          "harnessMs": 20487.1
+        },
+        {
+          "event": "event-loop-stall",
+          "details": {
+            "t": 2703,
+            "maxGapMs": 505,
+            "maxGapCpuMs": 82,
+            "cpuMs": 414
+          },
+          "harnessMs": 27396.9
+        },
+        {
+          "event": "event-loop-stall",
+          "details": {
+            "t": 4719,
+            "maxGapMs": 17,
+            "maxGapCpuMs": 1,
+            "cpuMs": 22
+          },
+          "harnessMs": 47554.5
+        },
+        {
+          "event": "ready-to-show",
+          "details": {
+            "t": 5189
+          },
+          "harnessMs": 52252.5
+        },
+        {
+          "event": "window_ready_to_show",
+          "details": {
+            "t": 5189
+          },
+          "harnessMs": 52253.1
+        },
+        {
+          "event": "did-finish-load",
+          "details": {
+            "t": 5190
+          },
+          "harnessMs": 52254.4
+        },
+        {
+          "event": "tray-created",
+          "details": {
+            "t": 5256
+          },
+          "harnessMs": 52928.1
+        },
+        {
+          "event": "updater-setup-done",
+          "details": {
+            "t": 5258
+          },
+          "harnessMs": 52936.3
+        },
+        {
+          "event": "renderer-startup-chain-start",
+          "details": {
+            "t": 5425,
+            "rendererT": 3499
+          },
+          "harnessMs": 54667
+        },
+        {
+          "event": "renderer-fetch-settings-done",
+          "details": {
+            "t": 5467,
+            "rendererT": 3542,
+            "durationMs": 42
+          },
+          "harnessMs": 55055.3
+        },
+        {
+          "event": "renderer-fetch-keybindings-done",
+          "details": {
+            "t": 5489,
+            "rendererT": 3563,
+            "durationMs": 21
+          },
+          "harnessMs": 55246.3
+        },
+        {
+          "event": "renderer-onboarding-get-done",
+          "details": {
+            "t": 5489,
+            "rendererT": 3563,
+            "durationMs": 21
+          },
+          "harnessMs": 55246.3
+        },
+        {
+          "event": "renderer-ui-get-done",
+          "details": {
+            "t": 5489,
+            "rendererT": 3563,
+            "durationMs": 21
+          },
+          "harnessMs": 55246.7
+        },
+        {
+          "event": "renderer-hydrate-persisted-ui-done",
+          "details": {
+            "t": 5495,
+            "rendererT": 3569,
+            "durationMs": 6
+          },
+          "harnessMs": 55321
+        },
+        {
+          "event": "renderer-list-runtime-session-hosts-done",
+          "details": {
+            "t": 5530,
+            "rendererT": 3603,
+            "durationMs": 34
+          },
+          "harnessMs": 55663.5
+        },
+        {
+          "event": "renderer-seed-host-repo-catalogs-done",
+          "details": {
+            "t": 5530,
+            "rendererT": 3603,
+            "durationMs": 34
+          },
+          "harnessMs": 55663.5
+        },
+        {
+          "event": "renderer-fetch-repos-local-done",
+          "details": {
+            "t": 5657,
+            "rendererT": 3728,
+            "durationMs": 159
+          },
+          "harnessMs": 56969.1
+        },
+        {
+          "event": "renderer-repo-catalog-settlement-done",
+          "details": {
+            "t": 5657,
+            "rendererT": 3729,
+            "durationMs": 1
+          },
+          "harnessMs": 56969.2
+        },
+        {
+          "event": "renderer-fetch-project-groups-local-done",
+          "details": {
+            "t": 5672,
+            "rendererT": 3742,
+            "durationMs": 12
+          },
+          "harnessMs": 57108.4
+        },
+        {
+          "event": "renderer-session-get-done",
+          "details": {
+            "t": 5672,
+            "rendererT": 3743,
+            "durationMs": 13
+          },
+          "harnessMs": 57108.4
+        },
+        {
+          "event": "renderer-native-chat-drafts-done",
+          "details": {
+            "t": 5673,
+            "rendererT": 3748,
+            "durationMs": 18
+          },
+          "harnessMs": 57108.4
+        },
+        {
+          "event": "renderer-fetch-folder-workspaces-local-done",
+          "details": {
+            "t": 5675,
+            "rendererT": 3749,
+            "durationMs": 8
+          },
+          "harnessMs": 57108.4
+        },
+        {
+          "event": "renderer-git-environment-barrier-await-done",
+          "details": {
+            "t": 5675,
+            "rendererT": 3749,
+            "durationMs": 7
+          },
+          "harnessMs": 57108.5
+        },
+        {
+          "event": "renderer-fetch-hydration-worktrees-done",
+          "details": {
+            "t": 6218,
+            "rendererT": 4293,
+            "durationMs": 543
+          },
+          "harnessMs": 62581.6
+        },
+        {
+          "event": "renderer-repo-catalog-final-settlement-done",
+          "details": {
+            "t": 6218,
+            "rendererT": 4293,
+            "durationMs": 0
+          },
+          "harnessMs": 62581.7
+        },
+        {
+          "event": "renderer-hydrate-session-stores-done",
+          "details": {
+            "t": 6238,
+            "rendererT": 4312,
+            "durationMs": 19
+          },
+          "harnessMs": 62748.4
+        },
+        {
+          "event": "renderer-owner-visibility-defaults-done",
+          "details": {
+            "t": 6260,
+            "rendererT": 4334,
+            "durationMs": 22
+          },
+          "harnessMs": 63193.9
+        },
+        {
+          "event": "renderer-host-worktree-refresh-done",
+          "details": {
+            "t": 6262,
+            "rendererT": 4336,
+            "durationMs": 24,
+            "hostId": "local"
+          },
+          "harnessMs": 63194.1
+        },
+        {
+          "event": "renderer-prepare-terminal-startup-restoration-done",
+          "details": {
+            "t": 6262,
+            "rendererT": 4336,
+            "durationMs": 23
+          },
+          "harnessMs": 63194.1
+        },
+        {
+          "event": "renderer-visit-timestamp-prune-done",
+          "details": {
+            "t": 6266,
+            "rendererT": 4340,
+            "durationMs": 4
+          },
+          "harnessMs": 63194.2
+        },
+        {
+          "event": "renderer-ssh-reconnect-skipped",
+          "details": {
+            "t": 6266,
+            "rendererT": 4340,
+            "connectionIds": 0
+          },
+          "harnessMs": 63194.2
+        },
+        {
+          "event": "renderer-fetch-browser-session-profiles-done",
+          "details": {
+            "t": 6290,
+            "rendererT": 4364,
+            "durationMs": 24
+          },
+          "harnessMs": 63301.8
+        },
+        {
+          "event": "renderer-recover-legacy-worker-terminals-pre-reconnect-done",
+          "details": {
+            "t": 6298,
+            "rendererT": 4372,
+            "durationMs": 33
+          },
+          "harnessMs": 63366
+        },
+        {
+          "event": "renderer-terminal-provider-snapshot-capabilities-done",
+          "details": {
+            "t": 6310,
+            "rendererT": 4384,
+            "durationMs": 12
+          },
+          "harnessMs": 63459.2
+        },
+        {
+          "event": "renderer-reconnect-terminals-done",
+          "details": {
+            "t": 6317,
+            "rendererT": 4391,
+            "durationMs": 7
+          },
+          "harnessMs": 63540.4
+        },
+        {
+          "event": "renderer-remote-catalog-refresh-done",
+          "details": {
+            "t": 6319,
+            "rendererT": 4394,
+            "durationMs": 81
+          },
+          "harnessMs": 63552.5
+        },
+        {
+          "event": "renderer-workspace-catalog-refresh-done",
+          "details": {
+            "t": 6320,
+            "rendererT": 4395,
+            "durationMs": 81
+          },
+          "harnessMs": 63561.2
+        },
+        {
+          "event": "renderer-recover-legacy-worker-terminals-post-reconnect-done",
+          "details": {
+            "t": 6324,
+            "rendererT": 4399,
+            "durationMs": 8
+          },
+          "harnessMs": 63608
+        },
+        {
+          "event": "renderer-startup-hydration-done",
+          "details": {
+            "t": 6330,
+            "rendererT": 4405,
+            "durationMs": 906
+          },
+          "harnessMs": 63667.5
+        },
+        {
+          "event": "event-loop-stall",
+          "details": {
+            "t": 6746,
+            "maxGapMs": 74,
+            "maxGapCpuMs": 25,
+            "cpuMs": 349
+          },
+          "harnessMs": 67841.4
+        },
+        {
+          "event": "renderer-session_restored",
+          "details": {
+            "t": 6796,
+            "rendererT": 4871,
+            "surface": "terminal",
+            "activeTabId": "bench-tab-00000",
+            "activeTabType": "terminal",
+            "probeElapsedMs": 1371,
+            "domContentLoadedMs": 3263,
+            "loadEventMs": 3263
+          },
+          "harnessMs": 68439.9
+        },
+        {
+          "event": "session_restored",
+          "details": {
+            "t": 6796,
+            "source": "renderer",
+            "rendererT": 4871,
+            "surface": "terminal",
+            "activeTabId": "bench-tab-00000",
+            "activeTabType": "terminal",
+            "probeElapsedMs": 1371,
+            "domContentLoadedMs": 3263,
+            "loadEventMs": 3263
+          },
+          "harnessMs": 68440.1
+        },
+        {
+          "event": "renderer-composer_time_to_type",
+          "details": {
+            "t": 6796,
+            "rendererT": 4871,
+            "surface": "terminal",
+            "tagName": "textarea",
+            "tabIndex": 0,
+            "activeElementMatched": true,
+            "mountedXtermCount": 8,
+            "probeElapsedMs": 1371,
+            "domContentLoadedMs": 3263,
+            "loadEventMs": 3263
+          },
+          "harnessMs": 68440.2
+        },
+        {
+          "event": "composer_time_to_type",
+          "details": {
+            "t": 6797,
+            "source": "renderer",
+            "rendererT": 4871,
+            "surface": "terminal",
+            "tagName": "textarea",
+            "tabIndex": 0,
+            "activeElementMatched": true,
+            "mountedXtermCount": 8,
+            "probeElapsedMs": 1371,
+            "domContentLoadedMs": 3263,
+            "loadEventMs": 3263
+          },
+          "harnessMs": 68440.3
+        },
+        {
+          "event": "startup-time-to-type",
+          "details": {
+            "t": 6797,
+            "window_ready_to_show_ms": 5189,
+            "session_restored_ms": 6796,
+            "composer_time_to_type_ms": 6797,
+            "window_ready_to_session_ms": 1607,
+            "window_ready_to_composer_ms": 1608,
+            "session_to_composer_ms": 1
+          },
+          "harnessMs": 68440.4
+        },
+        {
+          "event": "renderer-startup-long-tasks",
+          "details": {
+            "t": 6797,
+            "rendererT": 4871,
+            "source": "long-animation-frame",
+            "count": 3,
+            "slowest": [
+              {
+                "startMs": 3369,
+                "durationMs": 142,
+                "scripts": []
+              },
+              {
+                "startMs": 3602,
+                "durationMs": 133,
+                "scripts": []
+              },
+              {
+                "startMs": 4280,
+                "durationMs": 55,
+                "scripts": []
+              }
+            ]
+          },
+          "harnessMs": 68443.5
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "thermal": "warm",
+      "outcome": "ok",
+      "quit": "candidate-timeout",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "atMs": 3246
+      },
+      "canonical": {
+        "window_ready_to_show": 1822,
+        "session_restored": 2644,
+        "composer_time_to_type": 2645
+      },
+      "phases": {
+        "appReadyMs": 888,
+        "storeLoadedMs": 1185,
+        "servicesInitializedMs": 1270,
+        "windowCreatedMs": 1403,
+        "loadStartMs": 1439,
+        "windowReadyToShowMs": 1822,
+        "didFinishLoadMs": 1823,
+        "hydrationDoneMs": 2452,
+        "sessionRestoredMs": 2644,
+        "composerTimeToTypeMs": 2645,
+        "daemonInitStartMs": 1404,
+        "daemonEnsureRunningMs": 51.09,
+        "daemonPruneHostsMs": 0.22,
+        "daemonLeaseMs": 27.84,
+        "daemonLegacyDiscoveryMs": 23.97,
+        "daemonInitDoneMs": 1508,
+        "pluginSystemInitDurationMs": 163.75,
+        "maxEventLoopStallMs": 127,
+        "windowCreatedToReadyMs": 419,
+        "readyToHydrationMs": 630,
+        "hydrationToSessionMs": 192,
+        "sessionToComposerMs": 1,
+        "readyToComposerMs": 823,
+        "prepareTerminalRestorationMs": 14,
+        "reconnectTerminalsMs": 5,
+        "rendererChainMs": 456
+      },
+      "composerDetails": {
+        "t": 2645,
+        "source": "renderer",
+        "rendererT": 1206,
+        "surface": "terminal",
+        "tagName": "textarea",
+        "tabIndex": 0,
+        "activeElementMatched": true,
+        "mountedXtermCount": 8,
+        "probeElapsedMs": 648,
+        "domContentLoadedMs": 382,
+        "loadEventMs": 383
+      },
+      "sessionDetails": {
+        "t": 2644,
+        "source": "renderer",
+        "rendererT": 1205,
+        "surface": "terminal",
+        "activeTabId": "bench-tab-00000",
+        "activeTabType": "terminal",
+        "probeElapsedMs": 648,
+        "domContentLoadedMs": 382,
+        "loadEventMs": 383
+      },
+      "longTasks": {
+        "t": 2645,
+        "rendererT": 1206,
+        "source": "long-animation-frame",
+        "count": 2,
+        "slowest": [
+          {
+            "startMs": 450,
+            "durationMs": 119,
+            "scripts": []
+          },
+          {
+            "startMs": 640,
+            "durationMs": 83,
+            "scripts": []
+          }
+        ]
+      },
+      "summary": {
+        "t": 2645,
+        "window_ready_to_show_ms": 1822,
+        "session_restored_ms": 2644,
+        "composer_time_to_type_ms": 2645,
+        "window_ready_to_session_ms": 822,
+        "window_ready_to_composer_ms": 823,
+        "session_to_composer_ms": 1
+      },
+      "events": [
+        {
+          "event": "before-single-instance-lock",
+          "details": {
+            "version": "1.4.217",
+            "packaged": false,
+            "platform": "darwin",
+            "osRelease": "27.2.0",
+            "userData": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-time-to-type-dc8kDU/user-data",
+            "e2eUserData": true
+          },
+          "harnessMs": 7112.3
+        },
+        {
+          "event": "single-instance-lock-result",
+          "details": {
+            "acquired": true,
+            "bypassed": false,
+            "skippedForE2E": true
+          },
+          "harnessMs": 7113.3
+        },
+        {
+          "event": "app-ready",
+          "details": {
+            "t": 888
+          },
+          "harnessMs": 9247.5
+        },
+        {
+          "event": "persistence-load-start",
+          "details": {
+            "t": 1059,
+            "fileExists": true
+          },
+          "harnessMs": 10958.1
+        },
+        {
+          "event": "persistence-read-done",
+          "details": {
+            "t": 1059,
+            "bytes": 5627,
+            "durationMs": 0
+          },
+          "harnessMs": 10958.8
+        },
+        {
+          "event": "persistence-json-parse-start",
+          "details": {
+            "t": 1059
+          },
+          "harnessMs": 10958.8
+        },
+        {
+          "event": "persistence-json-parse-done",
+          "details": {
+            "t": 1059
+          },
+          "harnessMs": 10958.9
+        },
+        {
+          "event": "persistence-load-done",
+          "details": {
+            "t": 1067,
+            "repos": 1,
+            "workspaceSessionBytes": 3765
+          },
+          "harnessMs": 11044.5
+        },
+        {
+          "event": "persistence-load-start",
+          "details": {
+            "t": 1182,
+            "fileExists": true
+          },
+          "harnessMs": 12187.8
+        },
+        {
+          "event": "persistence-load-done",
+          "details": {
+            "t": 1184,
+            "repos": 1,
+            "workspaceSessionBytes": 4509
+          },
+          "harnessMs": 12211
+        },
+        {
+          "event": "store-loaded",
+          "details": {
+            "t": 1185
+          },
+          "harnessMs": 12220.9
+        },
+        {
+          "event": "services-initialized",
+          "details": {
+            "t": 1270
+          },
+          "harnessMs": 13074.7
+        },
+        {
+          "event": "desktop-startup-handshake",
+          "details": {
+            "t": 1276,
+            "ops": 1,
+            "durationMs": 5.24
+          },
+          "harnessMs": 13129.1
+        },
+        {
+          "event": "first-window-startup-services-start",
+          "details": {
+            "t": 1280
+          },
+          "harnessMs": 13171.9
+        },
+        {
+          "event": "open-main-window-start",
+          "details": {
+            "t": 1280
+          },
+          "harnessMs": 13174
+        },
+        {
+          "event": "window-created",
+          "details": {
+            "t": 1403
+          },
+          "harnessMs": 14402.4
+        },
+        {
+          "event": "startup-service-start",
+          "details": {
+            "t": 1403,
+            "service": "daemon-pty-provider"
+          },
+          "harnessMs": 14404.9
+        },
+        {
+          "event": "daemon-init-start",
+          "details": {
+            "t": 1404
+          },
+          "harnessMs": 14405.9
+        },
+        {
+          "event": "startup-service-start",
+          "details": {
+            "t": 1405,
+            "service": "agent-hook-server"
+          },
+          "harnessMs": 14416
+        },
+        {
+          "event": "i18n-ready",
+          "details": {
+            "t": 1406
+          },
+          "harnessMs": 14432.3
+        },
+        {
+          "event": "startup-service-done",
+          "details": {
+            "t": 1415,
+            "service": "agent-hook-server"
+          },
+          "harnessMs": 14522.4
+        },
+        {
+          "event": "plugin-system-initialized",
+          "details": {
+            "t": 1429,
+            "durationMs": 163.75,
+            "installedPlugins": 0
+          },
+          "harnessMs": 14657.9
+        },
+        {
+          "event": "load-start",
+          "details": {
+            "t": 1439
+          },
+          "harnessMs": 14759.5
+        },
+        {
+          "event": "daemon-ensure-running-done",
+          "details": {
+            "t": 1455,
+            "durationMs": 51.09,
+            "mode": "current",
+            "adopted": false
+          },
+          "harnessMs": 14920.9
+        },
+        {
+          "event": "daemon-prune-hosts-done",
+          "details": {
+            "t": 1455,
+            "durationMs": 0.22
+          },
+          "harnessMs": 14922.5
+        },
+        {
+          "event": "daemon-current-ready",
+          "details": {
+            "t": 1455
+          },
+          "harnessMs": 14922.8
+        },
+        {
+          "event": "daemon-lease-done",
+          "details": {
+            "t": 1484,
+            "durationMs": 27.84
+          },
+          "harnessMs": 15207.7
+        },
+        {
+          "event": "daemon-legacy-discovery-done",
+          "details": {
+            "t": 1508,
+            "durationMs": 23.97,
+            "legacyAdapters": 0
+          },
+          "harnessMs": 15448.1
+        },
+        {
+          "event": "daemon-discover-sessions-done",
+          "details": {
+            "t": 1508,
+            "durationMs": 0.01
+          },
+          "harnessMs": 15448.5
+        },
+        {
+          "event": "daemon-init-done",
+          "details": {
+            "t": 1508,
+            "legacyAdapters": 0
+          },
+          "harnessMs": 15449.7
+        },
+        {
+          "event": "startup-service-done",
+          "details": {
+            "t": 1508,
+            "service": "daemon-pty-provider"
+          },
+          "harnessMs": 15451.5
+        },
+        {
+          "event": "first-window-startup-services-ready",
+          "details": {
+            "t": 1509
+          },
+          "harnessMs": 15456.2
+        },
+        {
+          "event": "local-pty-startup-ready",
+          "details": {
+            "t": 1509
+          },
+          "harnessMs": 15456.3
+        },
+        {
+          "event": "restored-status-sweep-done",
+          "details": {
+            "t": 1510,
+            "durationMs": 1.47
+          },
+          "harnessMs": 15471.5
+        },
+        {
+          "event": "pty-registry-hydration-done",
+          "details": {
+            "t": 1511,
+            "durationMs": 2.5
+          },
+          "harnessMs": 15477
+        },
+        {
+          "event": "ready-to-show",
+          "details": {
+            "t": 1822
+          },
+          "harnessMs": 18613.3
+        },
+        {
+          "event": "window_ready_to_show",
+          "details": {
+            "t": 1822
+          },
+          "harnessMs": 18613.4
+        },
+        {
+          "event": "did-finish-load",
+          "details": {
+            "t": 1823
+          },
+          "harnessMs": 18613.4
+        },
+        {
+          "event": "tray-created",
+          "details": {
+            "t": 1864
+          },
+          "harnessMs": 19015.4
+        },
+        {
+          "event": "updater-setup-done",
+          "details": {
+            "t": 1866
+          },
+          "harnessMs": 19026.1
+        },
+        {
+          "event": "renderer-startup-chain-start",
+          "details": {
+            "t": 1997,
+            "rendererT": 556
+          },
+          "harnessMs": 20339
+        },
+        {
+          "event": "renderer-fetch-settings-done",
+          "details": {
+            "t": 2040,
+            "rendererT": 598,
+            "durationMs": 40
+          },
+          "harnessMs": 20793.2
+        },
+        {
+          "event": "renderer-fetch-keybindings-done",
+          "details": {
+            "t": 2061,
+            "rendererT": 615,
+            "durationMs": 17
+          },
+          "harnessMs": 20984.7
+        },
+        {
+          "event": "renderer-onboarding-get-done",
+          "details": {
+            "t": 2061,
+            "rendererT": 615,
+            "durationMs": 17
+          },
+          "harnessMs": 20988.5
+        },
+        {
+          "event": "renderer-ui-get-done",
+          "details": {
+            "t": 2061,
+            "rendererT": 615,
+            "durationMs": 17
+          },
+          "harnessMs": 20988.5
+        },
+        {
+          "event": "renderer-hydrate-persisted-ui-done",
+          "details": {
+            "t": 2061,
+            "rendererT": 618,
+            "durationMs": 3
+          },
+          "harnessMs": 20988.5
+        },
+        {
+          "event": "renderer-list-runtime-session-hosts-done",
+          "details": {
+            "t": 2080,
+            "rendererT": 641,
+            "durationMs": 23
+          },
+          "harnessMs": 21188.7
+        },
+        {
+          "event": "renderer-seed-host-repo-catalogs-done",
+          "details": {
+            "t": 2080,
+            "rendererT": 641,
+            "durationMs": 23
+          },
+          "harnessMs": 21188.7
+        },
+        {
+          "event": "renderer-fetch-repos-local-done",
+          "details": {
+            "t": 2138,
+            "rendererT": 694,
+            "durationMs": 76
+          },
+          "harnessMs": 21766
+        },
+        {
+          "event": "renderer-repo-catalog-settlement-done",
+          "details": {
+            "t": 2138,
+            "rendererT": 695,
+            "durationMs": 1
+          },
+          "harnessMs": 21766.1
+        },
+        {
+          "event": "renderer-fetch-project-groups-local-done",
+          "details": {
+            "t": 2170,
+            "rendererT": 727,
+            "durationMs": 32
+          },
+          "harnessMs": 22090.3
+        },
+        {
+          "event": "renderer-session-get-done",
+          "details": {
+            "t": 2170,
+            "rendererT": 727,
+            "durationMs": 32
+          },
+          "harnessMs": 22090.8
+        },
+        {
+          "event": "renderer-native-chat-drafts-done",
+          "details": {
+            "t": 2174,
+            "rendererT": 728,
+            "durationMs": 33
+          },
+          "harnessMs": 22152.1
+        },
+        {
+          "event": "renderer-fetch-folder-workspaces-local-done",
+          "details": {
+            "t": 2175,
+            "rendererT": 736,
+            "durationMs": 9
+          },
+          "harnessMs": 22152.1
+        },
+        {
+          "event": "renderer-git-environment-barrier-await-done",
+          "details": {
+            "t": 2175,
+            "rendererT": 736,
+            "durationMs": 9
+          },
+          "harnessMs": 22152.1
+        },
+        {
+          "event": "renderer-fetch-hydration-worktrees-done",
+          "details": {
+            "t": 2360,
+            "rendererT": 921,
+            "durationMs": 185
+          },
+          "harnessMs": 23974.1
+        },
+        {
+          "event": "renderer-repo-catalog-final-settlement-done",
+          "details": {
+            "t": 2360,
+            "rendererT": 921,
+            "durationMs": 0
+          },
+          "harnessMs": 23974.2
+        },
+        {
+          "event": "renderer-hydrate-session-stores-done",
+          "details": {
+            "t": 2368,
+            "rendererT": 929,
+            "durationMs": 8
+          },
+          "harnessMs": 24047.1
+        },
+        {
+          "event": "renderer-owner-visibility-defaults-done",
+          "details": {
+            "t": 2380,
+            "rendererT": 941,
+            "durationMs": 12
+          },
+          "harnessMs": 24384.4
+        },
+        {
+          "event": "renderer-host-worktree-refresh-done",
+          "details": {
+            "t": 2382,
+            "rendererT": 943,
+            "durationMs": 14,
+            "hostId": "local"
+          },
+          "harnessMs": 24384.5
+        },
+        {
+          "event": "renderer-prepare-terminal-startup-restoration-done",
+          "details": {
+            "t": 2382,
+            "rendererT": 943,
+            "durationMs": 14
+          },
+          "harnessMs": 24384.5
+        },
+        {
+          "event": "renderer-visit-timestamp-prune-done",
+          "details": {
+            "t": 2383,
+            "rendererT": 944,
+            "durationMs": 1
+          },
+          "harnessMs": 24384.5
+        },
+        {
+          "event": "renderer-ssh-reconnect-skipped",
+          "details": {
+            "t": 2383,
+            "rendererT": 944,
+            "connectionIds": 0
+          },
+          "harnessMs": 24384.5
+        },
+        {
+          "event": "renderer-fetch-browser-session-profiles-done",
+          "details": {
+            "t": 2398,
+            "rendererT": 956,
+            "durationMs": 12
+          },
+          "harnessMs": 24384.5
+        },
+        {
+          "event": "renderer-recover-legacy-worker-terminals-pre-reconnect-done",
+          "details": {
+            "t": 2416,
+            "rendererT": 976,
+            "durationMs": 33
+          },
+          "harnessMs": 24527.8
+        },
+        {
+          "event": "renderer-remote-catalog-refresh-done",
+          "details": {
+            "t": 2418,
+            "rendererT": 978,
+            "durationMs": 50
+          },
+          "harnessMs": 24546.7
+        },
+        {
+          "event": "renderer-terminal-provider-snapshot-capabilities-done",
+          "details": {
+            "t": 2419,
+            "rendererT": 980,
+            "durationMs": 4
+          },
+          "harnessMs": 24569.9
+        },
+        {
+          "event": "renderer-reconnect-terminals-done",
+          "details": {
+            "t": 2425,
+            "rendererT": 985,
+            "durationMs": 5
+          },
+          "harnessMs": 24625.4
+        },
+        {
+          "event": "renderer-workspace-catalog-refresh-done",
+          "details": {
+            "t": 2428,
+            "rendererT": 989,
+            "durationMs": 60
+          },
+          "harnessMs": 24660.5
+        },
+        {
+          "event": "renderer-recover-legacy-worker-terminals-post-reconnect-done",
+          "details": {
+            "t": 2435,
+            "rendererT": 994,
+            "durationMs": 9
+          },
+          "harnessMs": 24738.4
+        },
+        {
+          "event": "renderer-startup-hydration-done",
+          "details": {
+            "t": 2452,
+            "rendererT": 1013,
+            "durationMs": 456
+          },
+          "harnessMs": 24901.5
+        },
+        {
+          "event": "renderer-session_restored",
+          "details": {
+            "t": 2644,
+            "rendererT": 1205,
+            "surface": "terminal",
+            "activeTabId": "bench-tab-00000",
+            "activeTabType": "terminal",
+            "probeElapsedMs": 648,
+            "domContentLoadedMs": 382,
+            "loadEventMs": 383
+          },
+          "harnessMs": 26821.8
+        },
+        {
+          "event": "session_restored",
+          "details": {
+            "t": 2644,
+            "source": "renderer",
+            "rendererT": 1205,
+            "surface": "terminal",
+            "activeTabId": "bench-tab-00000",
+            "activeTabType": "terminal",
+            "probeElapsedMs": 648,
+            "domContentLoadedMs": 382,
+            "loadEventMs": 383
+          },
+          "harnessMs": 26821.9
+        },
+        {
+          "event": "renderer-composer_time_to_type",
+          "details": {
+            "t": 2645,
+            "rendererT": 1206,
+            "surface": "terminal",
+            "tagName": "textarea",
+            "tabIndex": 0,
+            "activeElementMatched": true,
+            "mountedXtermCount": 8,
+            "probeElapsedMs": 648,
+            "domContentLoadedMs": 382,
+            "loadEventMs": 383
+          },
+          "harnessMs": 26822
+        },
+        {
+          "event": "composer_time_to_type",
+          "details": {
+            "t": 2645,
+            "source": "renderer",
+            "rendererT": 1206,
+            "surface": "terminal",
+            "tagName": "textarea",
+            "tabIndex": 0,
+            "activeElementMatched": true,
+            "mountedXtermCount": 8,
+            "probeElapsedMs": 648,
+            "domContentLoadedMs": 382,
+            "loadEventMs": 383
+          },
+          "harnessMs": 26822
+        },
+        {
+          "event": "startup-time-to-type",
+          "details": {
+            "t": 2645,
+            "window_ready_to_show_ms": 1822,
+            "session_restored_ms": 2644,
+            "composer_time_to_type_ms": 2645,
+            "window_ready_to_session_ms": 822,
+            "window_ready_to_composer_ms": 823,
+            "session_to_composer_ms": 1
+          },
+          "harnessMs": 26822.1
+        },
+        {
+          "event": "renderer-startup-long-tasks",
+          "details": {
+            "t": 2645,
+            "rendererT": 1206,
+            "source": "long-animation-frame",
+            "count": 2,
+            "slowest": [
+              {
+                "startMs": 450,
+                "durationMs": 119,
+                "scripts": []
+              },
+              {
+                "startMs": 640,
+                "durationMs": 83,
+                "scripts": []
+              }
+            ]
+          },
+          "harnessMs": 26823.7
+        },
+        {
+          "event": "event-loop-stall",
+          "details": {
+            "t": 2706,
+            "maxGapMs": 127,
+            "maxGapCpuMs": 64,
+            "cpuMs": 688
+          },
+          "harnessMs": 27440.8
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "thermal": "warm",
+      "outcome": "ok",
+      "quit": "candidate-timeout",
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "atMs": 3474
+      },
+      "canonical": {
+        "window_ready_to_show": 1795,
+        "session_restored": 2948,
+        "composer_time_to_type": 2948
+      },
+      "phases": {
+        "appReadyMs": 877,
+        "storeLoadedMs": 1090,
+        "servicesInitializedMs": 1165,
+        "windowCreatedMs": 1312,
+        "loadStartMs": 1356,
+        "windowReadyToShowMs": 1795,
+        "didFinishLoadMs": 1795,
+        "hydrationDoneMs": 2540,
+        "sessionRestoredMs": 2948,
+        "composerTimeToTypeMs": 2948,
+        "daemonInitStartMs": 1313,
+        "daemonEnsureRunningMs": 65.33,
+        "daemonPruneHostsMs": 0.24,
+        "daemonLeaseMs": 9.23,
+        "daemonLegacyDiscoveryMs": 16.65,
+        "daemonInitDoneMs": 1405,
+        "pluginSystemInitDurationMs": 185.86,
+        "maxEventLoopStallMs": 162,
+        "windowCreatedToReadyMs": 483,
+        "readyToHydrationMs": 745,
+        "hydrationToSessionMs": 408,
+        "sessionToComposerMs": 0,
+        "readyToComposerMs": 1153,
+        "prepareTerminalRestorationMs": 20,
+        "reconnectTerminalsMs": 5,
+        "rendererChainMs": 410
+      },
+      "composerDetails": {
+        "t": 2948,
+        "source": "renderer",
+        "rendererT": 1592,
+        "surface": "terminal",
+        "tagName": "textarea",
+        "tabIndex": 0,
+        "activeElementMatched": true,
+        "mountedXtermCount": 8,
+        "probeElapsedMs": 816,
+        "domContentLoadedMs": 438,
+        "loadEventMs": 438
+      },
+      "sessionDetails": {
+        "t": 2948,
+        "source": "renderer",
+        "rendererT": 1592,
+        "surface": "terminal",
+        "activeTabId": "bench-tab-00000",
+        "activeTabType": "terminal",
+        "probeElapsedMs": 816,
+        "domContentLoadedMs": 438,
+        "loadEventMs": 438
+      },
+      "longTasks": {
+        "t": 2948,
+        "rendererT": 1592,
+        "source": "long-animation-frame",
+        "count": 2,
+        "slowest": [
+          {
+            "startMs": 519,
+            "durationMs": 268,
+            "scripts": []
+          },
+          {
+            "startMs": 838,
+            "durationMs": 65,
+            "scripts": []
+          }
+        ]
+      },
+      "summary": {
+        "t": 2948,
+        "window_ready_to_show_ms": 1795,
+        "session_restored_ms": 2948,
+        "composer_time_to_type_ms": 2948,
+        "window_ready_to_session_ms": 1153,
+        "window_ready_to_composer_ms": 1153,
+        "session_to_composer_ms": 0
+      },
+      "events": [
+        {
+          "event": "before-single-instance-lock",
+          "details": {
+            "version": "1.4.217",
+            "packaged": false,
+            "platform": "darwin",
+            "osRelease": "27.2.0",
+            "userData": "/var/folders/0f/mjlt162d285c1mc1byhp2msh0000gn/T/tavro-time-to-type-eWhHRU/user-data",
+            "e2eUserData": true
+          },
+          "harnessMs": 7142.5
+        },
+        {
+          "event": "single-instance-lock-result",
+          "details": {
+            "acquired": true,
+            "bypassed": false,
+            "skippedForE2E": true
+          },
+          "harnessMs": 7143.5
+        },
+        {
+          "event": "app-ready",
+          "details": {
+            "t": 877
+          },
+          "harnessMs": 9118.4
+        },
+        {
+          "event": "persistence-load-start",
+          "details": {
+            "t": 969,
+            "fileExists": true
+          },
+          "harnessMs": 10040.8
+        },
+        {
+          "event": "persistence-read-done",
+          "details": {
+            "t": 969,
+            "bytes": 5627,
+            "durationMs": 0
+          },
+          "harnessMs": 10041.5
+        },
+        {
+          "event": "persistence-json-parse-start",
+          "details": {
+            "t": 969
+          },
+          "harnessMs": 10041.5
+        },
+        {
+          "event": "persistence-json-parse-done",
+          "details": {
+            "t": 969
+          },
+          "harnessMs": 10041.5
+        },
+        {
+          "event": "persistence-load-done",
+          "details": {
+            "t": 980,
+            "repos": 1,
+            "workspaceSessionBytes": 3765
+          },
+          "harnessMs": 10149
+        },
+        {
+          "event": "persistence-load-start",
+          "details": {
+            "t": 1086,
+            "fileExists": true
+          },
+          "harnessMs": 11205.8
+        },
+        {
+          "event": "persistence-load-done",
+          "details": {
+            "t": 1088,
+            "repos": 1,
+            "workspaceSessionBytes": 4509
+          },
+          "harnessMs": 11230.2
+        },
+        {
+          "event": "store-loaded",
+          "details": {
+            "t": 1090
+          },
+          "harnessMs": 11241
+        },
+        {
+          "event": "services-initialized",
+          "details": {
+            "t": 1165
+          },
+          "harnessMs": 12000.2
+        },
+        {
+          "event": "desktop-startup-handshake",
+          "details": {
+            "t": 1171,
+            "ops": 1,
+            "durationMs": 5.37
+          },
+          "harnessMs": 12055.8
+        },
+        {
+          "event": "first-window-startup-services-start",
+          "details": {
+            "t": 1175
+          },
+          "harnessMs": 12099.5
+        },
+        {
+          "event": "open-main-window-start",
+          "details": {
+            "t": 1176
+          },
+          "harnessMs": 12101.5
+        },
+        {
+          "event": "window-created",
+          "details": {
+            "t": 1312
+          },
+          "harnessMs": 13467.8
+        },
+        {
+          "event": "startup-service-start",
+          "details": {
+            "t": 1312,
+            "service": "daemon-pty-provider"
+          },
+          "harnessMs": 13471.2
+        },
+        {
+          "event": "daemon-init-start",
+          "details": {
+            "t": 1313
+          },
+          "harnessMs": 13471.4
+        },
+        {
+          "event": "startup-service-start",
+          "details": {
+            "t": 1314,
+            "service": "agent-hook-server"
+          },
+          "harnessMs": 13484.4
+        },
+        {
+          "event": "i18n-ready",
+          "details": {
+            "t": 1316
+          },
+          "harnessMs": 13504.3
+        },
+        {
+          "event": "startup-service-done",
+          "details": {
+            "t": 1327,
+            "service": "agent-hook-server"
+          },
+          "harnessMs": 13618
+        },
+        {
+          "event": "plugin-system-initialized",
+          "details": {
+            "t": 1346,
+            "durationMs": 185.86,
+            "installedPlugins": 0
+          },
+          "harnessMs": 13809.1
+        },
+        {
+          "event": "load-start",
+          "details": {
+            "t": 1356
+          },
+          "harnessMs": 13906.6
+        },
+        {
+          "event": "daemon-ensure-running-done",
+          "details": {
+            "t": 1378,
+            "durationMs": 65.33,
+            "mode": "current",
+            "adopted": false
+          },
+          "harnessMs": 14129.2
+        },
+        {
+          "event": "daemon-prune-hosts-done",
+          "details": {
+            "t": 1379,
+            "durationMs": 0.24
+          },
+          "harnessMs": 14130.9
+        },
+        {
+          "event": "daemon-current-ready",
+          "details": {
+            "t": 1379
+          },
+          "harnessMs": 14131
+        },
+        {
+          "event": "daemon-lease-done",
+          "details": {
+            "t": 1388,
+            "durationMs": 9.23
+          },
+          "harnessMs": 14228.4
+        },
+        {
+          "event": "daemon-legacy-discovery-done",
+          "details": {
+            "t": 1405,
+            "durationMs": 16.65,
+            "legacyAdapters": 0
+          },
+          "harnessMs": 14396
+        },
+        {
+          "event": "daemon-discover-sessions-done",
+          "details": {
+            "t": 1405,
+            "durationMs": 0.01
+          },
+          "harnessMs": 14396.3
+        },
+        {
+          "event": "daemon-init-done",
+          "details": {
+            "t": 1405,
+            "legacyAdapters": 0
+          },
+          "harnessMs": 14397.3
+        },
+        {
+          "event": "startup-service-done",
+          "details": {
+            "t": 1405,
+            "service": "daemon-pty-provider"
+          },
+          "harnessMs": 14399.2
+        },
+        {
+          "event": "first-window-startup-services-ready",
+          "details": {
+            "t": 1406
+          },
+          "harnessMs": 14403.6
+        },
+        {
+          "event": "local-pty-startup-ready",
+          "details": {
+            "t": 1406
+          },
+          "harnessMs": 14403.7
+        },
+        {
+          "event": "restored-status-sweep-done",
+          "details": {
+            "t": 1407,
+            "durationMs": 1.6
+          },
+          "harnessMs": 14420.6
+        },
+        {
+          "event": "pty-registry-hydration-done",
+          "details": {
+            "t": 1408,
+            "durationMs": 2.57
+          },
+          "harnessMs": 14425.4
+        },
+        {
+          "event": "ready-to-show",
+          "details": {
+            "t": 1795
+          },
+          "harnessMs": 18299.8
+        },
+        {
+          "event": "window_ready_to_show",
+          "details": {
+            "t": 1795
+          },
+          "harnessMs": 18308.7
+        },
+        {
+          "event": "did-finish-load",
+          "details": {
+            "t": 1795
+          },
+          "harnessMs": 18308.9
+        },
+        {
+          "event": "tray-created",
+          "details": {
+            "t": 1845
+          },
+          "harnessMs": 18796.7
+        },
+        {
+          "event": "updater-setup-done",
+          "details": {
+            "t": 1846
+          },
+          "harnessMs": 18809.9
+        },
+        {
+          "event": "renderer-startup-chain-start",
+          "details": {
+            "t": 2132,
+            "rendererT": 774
+          },
+          "harnessMs": 21670.2
+        },
+        {
+          "event": "renderer-fetch-settings-done",
+          "details": {
+            "t": 2191,
+            "rendererT": 819,
+            "durationMs": 43
+          },
+          "harnessMs": 22254.8
+        },
+        {
+          "event": "renderer-fetch-keybindings-done",
+          "details": {
+            "t": 2199,
+            "rendererT": 842,
+            "durationMs": 23
+          },
+          "harnessMs": 22342.9
+        },
+        {
+          "event": "renderer-onboarding-get-done",
+          "details": {
+            "t": 2199,
+            "rendererT": 842,
+            "durationMs": 23
+          },
+          "harnessMs": 22346.9
+        },
+        {
+          "event": "renderer-ui-get-done",
+          "details": {
+            "t": 2199,
+            "rendererT": 843,
+            "durationMs": 24
+          },
+          "harnessMs": 22346.9
+        },
+        {
+          "event": "renderer-hydrate-persisted-ui-done",
+          "details": {
+            "t": 2203,
+            "rendererT": 847,
+            "durationMs": 4
+          },
+          "harnessMs": 22376.8
+        },
+        {
+          "event": "renderer-list-runtime-session-hosts-done",
+          "details": {
+            "t": 2231,
+            "rendererT": 870,
+            "durationMs": 23
+          },
+          "harnessMs": 22667.7
+        },
+        {
+          "event": "renderer-seed-host-repo-catalogs-done",
+          "details": {
+            "t": 2231,
+            "rendererT": 870,
+            "durationMs": 23
+          },
+          "harnessMs": 22668.1
+        },
+        {
+          "event": "renderer-fetch-repos-local-done",
+          "details": {
+            "t": 2331,
+            "rendererT": 968,
+            "durationMs": 121
+          },
+          "harnessMs": 23669.5
+        },
+        {
+          "event": "renderer-repo-catalog-settlement-done",
+          "details": {
+            "t": 2331,
+            "rendererT": 972,
+            "durationMs": 4
+          },
+          "harnessMs": 23669.5
+        },
+        {
+          "event": "renderer-native-chat-drafts-done",
+          "details": {
+            "t": 2332,
+            "rendererT": 972,
+            "durationMs": 0
+          },
+          "harnessMs": 23669.5
+        },
+        {
+          "event": "renderer-fetch-project-groups-local-done",
+          "details": {
+            "t": 2341,
+            "rendererT": 982,
+            "durationMs": 11
+          },
+          "harnessMs": 23796
+        },
+        {
+          "event": "renderer-session-get-done",
+          "details": {
+            "t": 2341,
+            "rendererT": 982,
+            "durationMs": 11
+          },
+          "harnessMs": 23796.1
+        },
+        {
+          "event": "renderer-fetch-folder-workspaces-local-done",
+          "details": {
+            "t": 2344,
+            "rendererT": 988,
+            "durationMs": 6
+          },
+          "harnessMs": 23796.1
+        },
+        {
+          "event": "renderer-git-environment-barrier-await-done",
+          "details": {
+            "t": 2344,
+            "rendererT": 988,
+            "durationMs": 5
+          },
+          "harnessMs": 23796.1
+        },
+        {
+          "event": "renderer-fetch-hydration-worktrees-done",
+          "details": {
+            "t": 2453,
+            "rendererT": 1097,
+            "durationMs": 109
+          },
+          "harnessMs": 24881.3
+        },
+        {
+          "event": "renderer-repo-catalog-final-settlement-done",
+          "details": {
+            "t": 2454,
+            "rendererT": 1097,
+            "durationMs": 0
+          },
+          "harnessMs": 24881.3
+        },
+        {
+          "event": "renderer-hydrate-session-stores-done",
+          "details": {
+            "t": 2461,
+            "rendererT": 1105,
+            "durationMs": 8
+          },
+          "harnessMs": 24957.3
+        },
+        {
+          "event": "renderer-owner-visibility-defaults-done",
+          "details": {
+            "t": 2476,
+            "rendererT": 1119,
+            "durationMs": 14
+          },
+          "harnessMs": 25381.7
+        },
+        {
+          "event": "renderer-host-worktree-refresh-done",
+          "details": {
+            "t": 2482,
+            "rendererT": 1126,
+            "durationMs": 21,
+            "hostId": "local"
+          },
+          "harnessMs": 25381.9
+        },
+        {
+          "event": "renderer-prepare-terminal-startup-restoration-done",
+          "details": {
+            "t": 2483,
+            "rendererT": 1126,
+            "durationMs": 20
+          },
+          "harnessMs": 25381.9
+        },
+        {
+          "event": "renderer-visit-timestamp-prune-done",
+          "details": {
+            "t": 2485,
+            "rendererT": 1127,
+            "durationMs": 1
+          },
+          "harnessMs": 25382
+        },
+        {
+          "event": "renderer-ssh-reconnect-skipped",
+          "details": {
+            "t": 2485,
+            "rendererT": 1127,
+            "connectionIds": 0
+          },
+          "harnessMs": 25382
+        },
+        {
+          "event": "renderer-fetch-browser-session-profiles-done",
+          "details": {
+            "t": 2507,
+            "rendererT": 1151,
+            "durationMs": 24
+          },
+          "harnessMs": 25429.4
+        },
+        {
+          "event": "renderer-recover-legacy-worker-terminals-pre-reconnect-done",
+          "details": {
+            "t": 2515,
+            "rendererT": 1158,
+            "durationMs": 31
+          },
+          "harnessMs": 25496.3
+        },
+        {
+          "event": "renderer-terminal-provider-snapshot-capabilities-done",
+          "details": {
+            "t": 2526,
+            "rendererT": 1165,
+            "durationMs": 7
+          },
+          "harnessMs": 25609.8
+        },
+        {
+          "event": "renderer-reconnect-terminals-done",
+          "details": {
+            "t": 2528,
+            "rendererT": 1170,
+            "durationMs": 5
+          },
+          "harnessMs": 25629.1
+        },
+        {
+          "event": "renderer-remote-catalog-refresh-done",
+          "details": {
+            "t": 2529,
+            "rendererT": 1171,
+            "durationMs": 66
+          },
+          "harnessMs": 25634.1
+        },
+        {
+          "event": "renderer-workspace-catalog-refresh-done",
+          "details": {
+            "t": 2533,
+            "rendererT": 1176,
+            "durationMs": 71
+          },
+          "harnessMs": 25673.2
+        },
+        {
+          "event": "renderer-recover-legacy-worker-terminals-post-reconnect-done",
+          "details": {
+            "t": 2535,
+            "rendererT": 1178,
+            "durationMs": 8
+          },
+          "harnessMs": 25697.6
+        },
+        {
+          "event": "renderer-startup-hydration-done",
+          "details": {
+            "t": 2540,
+            "rendererT": 1184,
+            "durationMs": 410
+          },
+          "harnessMs": 25749.8
+        },
+        {
+          "event": "event-loop-stall",
+          "details": {
+            "t": 2685,
+            "maxGapMs": 162,
+            "maxGapCpuMs": 83,
+            "cpuMs": 670
+          },
+          "harnessMs": 27194.3
+        },
+        {
+          "event": "renderer-session_restored",
+          "details": {
+            "t": 2948,
+            "rendererT": 1592,
+            "surface": "terminal",
+            "activeTabId": "bench-tab-00000",
+            "activeTabType": "terminal",
+            "probeElapsedMs": 816,
+            "domContentLoadedMs": 438,
+            "loadEventMs": 438
+          },
+          "harnessMs": 29826.4
+        },
+        {
+          "event": "session_restored",
+          "details": {
+            "t": 2948,
+            "source": "renderer",
+            "rendererT": 1592,
+            "surface": "terminal",
+            "activeTabId": "bench-tab-00000",
+            "activeTabType": "terminal",
+            "probeElapsedMs": 816,
+            "domContentLoadedMs": 438,
+            "loadEventMs": 438
+          },
+          "harnessMs": 29826.6
+        },
+        {
+          "event": "renderer-composer_time_to_type",
+          "details": {
+            "t": 2948,
+            "rendererT": 1592,
+            "surface": "terminal",
+            "tagName": "textarea",
+            "tabIndex": 0,
+            "activeElementMatched": true,
+            "mountedXtermCount": 8,
+            "probeElapsedMs": 816,
+            "domContentLoadedMs": 438,
+            "loadEventMs": 438
+          },
+          "harnessMs": 29828.1
+        },
+        {
+          "event": "composer_time_to_type",
+          "details": {
+            "t": 2948,
+            "source": "renderer",
+            "rendererT": 1592,
+            "surface": "terminal",
+            "tagName": "textarea",
+            "tabIndex": 0,
+            "activeElementMatched": true,
+            "mountedXtermCount": 8,
+            "probeElapsedMs": 816,
+            "domContentLoadedMs": 438,
+            "loadEventMs": 438
+          },
+          "harnessMs": 29829.1
+        },
+        {
+          "event": "startup-time-to-type",
+          "details": {
+            "t": 2948,
+            "window_ready_to_show_ms": 1795,
+            "session_restored_ms": 2948,
+            "composer_time_to_type_ms": 2948,
+            "window_ready_to_session_ms": 1153,
+            "window_ready_to_composer_ms": 1153,
+            "session_to_composer_ms": 0
+          },
+          "harnessMs": 29829.1
+        },
+        {
+          "event": "renderer-startup-long-tasks",
+          "details": {
+            "t": 2948,
+            "rendererT": 1592,
+            "source": "long-animation-frame",
+            "count": 2,
+            "slowest": [
+              {
+                "startMs": 519,
+                "durationMs": 268,
+                "scripts": []
+              },
+              {
+                "startMs": 838,
+                "durationMs": 65,
+                "scripts": []
+              }
+            ]
+          },
+          "harnessMs": 29831.1
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "window_ready_to_show_ms": {
+      "min": 1736,
+      "median": 1822,
+      "p95": 5189,
+      "max": 5189,
+      "values": [1736, 1795, 1822, 2364, 2685, 5189]
+    },
+    "session_restored_ms": {
+      "min": 2644,
+      "median": 2948,
+      "p95": 6796,
+      "max": 6796,
+      "values": [2644, 2671, 2948, 3224, 3867, 6796]
+    },
+    "composer_time_to_type_ms": {
+      "min": 2645,
+      "median": 2948,
+      "p95": 6797,
+      "max": 6797,
+      "values": [2645, 2671, 2948, 3224, 3867, 6797]
+    },
+    "app_ready_ms": {
+      "min": 769,
+      "median": 877,
+      "p95": 1192,
+      "max": 1192,
+      "values": [769, 790, 877, 888, 930, 1192]
+    },
+    "store_loaded_ms": {
+      "min": 1008,
+      "median": 1090,
+      "p95": 1417,
+      "max": 1417,
+      "values": [1008, 1082, 1090, 1185, 1248, 1417]
+    },
+    "services_initialized_ms": {
+      "min": 1087,
+      "median": 1169,
+      "p95": 1493,
+      "max": 1493,
+      "values": [1087, 1165, 1169, 1270, 1368, 1493]
+    },
+    "window_created_ms": {
+      "min": 1239,
+      "median": 1330,
+      "p95": 1877,
+      "max": 1877,
+      "values": [1239, 1312, 1330, 1403, 1635, 1877]
+    },
+    "load_start_ms": {
+      "min": 1289,
+      "median": 1371,
+      "p95": 1925,
+      "max": 1925,
+      "values": [1289, 1356, 1371, 1439, 1677, 1925]
+    },
+    "did_finish_load_ms": {
+      "min": 1736,
+      "median": 1823,
+      "p95": 5190,
+      "max": 5190,
+      "values": [1736, 1795, 1823, 2364, 2686, 5190]
+    },
+    "hydration_done_ms": {
+      "min": 2283,
+      "median": 2540,
+      "p95": 6330,
+      "max": 6330,
+      "values": [2283, 2452, 2540, 3043, 3428, 6330]
+    },
+    "window_created_to_ready_ms": {
+      "min": 419,
+      "median": 497,
+      "p95": 3312,
+      "max": 3312,
+      "values": [419, 483, 497, 1034, 1050, 3312]
+    },
+    "ready_to_hydration_ms": {
+      "min": 547,
+      "median": 679,
+      "p95": 1141,
+      "max": 1141,
+      "values": [547, 630, 679, 743, 745, 1141]
+    },
+    "ready_to_composer_ms": {
+      "min": 823,
+      "median": 935,
+      "p95": 1608,
+      "max": 1608,
+      "values": [823, 860, 935, 1153, 1182, 1608]
+    },
+    "hydration_to_session_ms": {
+      "min": 181,
+      "median": 388,
+      "p95": 466,
+      "max": 466,
+      "values": [181, 192, 388, 408, 439, 466]
+    },
+    "renderer_fetch_hydration_worktrees_ms": {
+      "min": 85,
+      "median": 148,
+      "p95": 543,
+      "max": 543,
+      "values": [85, 109, 148, 185, 305, 543]
+    },
+    "renderer_prepare_terminal_restoration_ms": {
+      "min": 14,
+      "median": 20,
+      "p95": 26,
+      "max": 26,
+      "values": [14, 17, 20, 21, 23, 26]
+    },
+    "renderer_reconnect_terminals_ms": {
+      "min": 5,
+      "median": 5,
+      "p95": 7,
+      "max": 7,
+      "values": [5, 5, 5, 5, 7, 7]
+    },
+    "renderer_chain_ms": {
+      "min": 382,
+      "median": 456,
+      "p95": 906,
+      "max": 906,
+      "values": [382, 410, 456, 548, 604, 906]
+    },
+    "daemon_init_total_ms": {
+      "min": 92,
+      "median": 102,
+      "p95": 129,
+      "max": 129,
+      "values": [92, 100, 102, 104, 108, 129]
+    },
+    "daemon_ensure_running_ms": {
+      "min": 51.09,
+      "median": 65.33,
+      "p95": 85.86,
+      "max": 85.86,
+      "values": [51.09, 58.99, 65.33, 66.9, 72.52, 85.86]
+    },
+    "max_event_loop_stall_ms": {
+      "min": 127,
+      "median": 157,
+      "p95": 505,
+      "max": 505,
+      "values": [127, 155, 157, 162, 172, 505]
+    },
+    "max_event_loop_stall_cpu_ms": {
+      "min": 64,
+      "median": 82,
+      "p95": 85,
+      "max": 85,
+      "values": [64, 65, 82, 83, 84, 85]
+    },
+    "mounted_xterm_count_at_composer": {
+      "min": 8,
+      "median": 8,
+      "p95": 8,
+      "max": 8,
+      "values": [8, 8, 8, 8, 8, 8]
+    },
+    "plugin_system_init_duration_ms": {
+      "min": 163.75,
+      "median": 185.86,
+      "p95": 552.11,
+      "max": 552.11,
+      "values": [163.75, 177.81, 185.86, 197.66, 197.97, 552.11]
+    }
+  },
+  "measurementEnvironment": {
+    "host": "macOS arm64, Apple M4 Max, 14 logical CPUs",
+    "electron": "45.4.1 (dev Electron + out/ production build)",
+    "node": "v26.12.1",
+    "hostLoadAverage": "36.83/59.28/65.80 before paired rounds; 60.71/59.95/64.87 after paired rounds (high background load; interleaved before/after rounds)",
+    "command": "node tests/tools/benchmarks/startup-time-to-type-bench.mjs --label <before|after>-<n> --rounds 1 --tabs 8 --profile fresh"
+  }
+}

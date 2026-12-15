@@ -95,6 +95,7 @@ async function sweepRestoredStatusesAgainstLocalPtys(): Promise<void> {
   if (!store || !provider) {
     return
   }
+  const startedAt = performance.now()
   const persistedPtyIdByPaneKey = indexPersistedPaneKeyPtyIds(
     store.getWorkspaceSession().terminalLayoutsByTabId ?? {}
   )
@@ -115,6 +116,9 @@ async function sweepRestoredStatusesAgainstLocalPtys(): Promise<void> {
   })
   state.core.runtime?.agentTransitions.seedRestoredRows()
   await state.core.runtime?.sidebarFacts?.reconcileSortStampTiers(provider)
+  logStartupMilestone('restored-status-sweep-done', {
+    durationMs: Number((performance.now() - startedAt).toFixed(2))
+  })
 }
 
 export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServices {

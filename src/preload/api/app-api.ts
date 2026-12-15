@@ -18,6 +18,8 @@ import type { KeyboardLayoutChangeEvent } from '../../shared/keybindings/keyboar
 import type { DesktopRelayWrite } from '../../shared/workspace-session/desktop-relay-write'
 
 export type AppApi = {
+  /** True when TAVRO_STARTUP_DIAGNOSTICS=1 gated startup probes may run. */
+  startupDiagnosticsEnabled?: boolean
   getSystemLanguageDetection?: (
     browserPreferences?: readonly string[]
   ) => Promise<UiLanguageDetection | null>
@@ -66,6 +68,8 @@ export type AppApi = {
   startupDiagnostic: (event: string, details?: Record<string, unknown>) => Promise<void>
   /** Signals that the renderer finished its first startup hydration; deferred main work may start. */
   rendererStartupHydrated: () => Promise<void>
+  /** Signals that the primary input can accept typing; noncritical startup work may start. */
+  rendererInputReady: () => Promise<void>
   /** macOS input mode or non-IME layout ID; null off macOS or if the defaults read fails. */
   getKeyboardInputSourceId: () => Promise<string | null>
   /** Physical Mission Control chords before layout resolution. */
