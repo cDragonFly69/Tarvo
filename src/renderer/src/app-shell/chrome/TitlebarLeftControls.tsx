@@ -1,19 +1,13 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import { ArrowLeft, ArrowRight, MoreHorizontal } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
-import { CodeModeToggle } from '@/components/code-mode/CodeModeToggle'
-import productIdentity from '../../../../shared/product/product-identity.json'
+import { SidebarModeSlider } from '@/components/code-mode/SidebarModeSlider'
+import { SidebarBrandTitle } from './SidebarBrandTitle'
 import logo from '../../../../../resources/logo.svg'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
 import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger
-} from '@/components/ui/context-menu'
 import { shouldShowWorktreeHistoryControls } from './titlebar-worktree-history-controls'
 import {
   canGoBackWorktreeHistory,
@@ -97,7 +91,6 @@ export function TitlebarLeftControls({
 }): React.JSX.Element {
   const t = useTranslate()
   const toggleSidebar = useAppStore((s) => s.toggleSidebar)
-  const updateSettings = useAppStore((s) => s.updateSettings)
   const canGoBackWorktree = useAppStore(canGoBackWorktreeHistory)
   const canGoForwardWorktree = useAppStore(canGoForwardWorktreeHistory)
   const leftSidebarShortcutLabel = useShortcutLabel('sidebar.left.toggle')
@@ -174,22 +167,7 @@ export function TitlebarLeftControls({
           <div className="pl-2" />
         )}
         {layout.showSidebar && !hasCustomTitleBar && layout.showTitlebarAppName && (
-          <ContextMenu>
-            <ContextMenuTrigger asChild>
-              <div className="titlebar-app-name" aria-label={productIdentity.name}>
-                <span className="titlebar-app-name-main">{productIdentity.name}</span>
-              </div>
-            </ContextMenuTrigger>
-            <ContextMenuContent>
-              <ContextMenuItem
-                onSelect={() => {
-                  void updateSettings({ showTitlebarAppName: false })
-                }}
-              >
-                {t('auto.App.e81217c1b7', 'Hide App Name')}
-              </ContextMenuItem>
-            </ContextMenuContent>
-          </ContextMenu>
+          <SidebarBrandTitle />
         )}
         {layout.showSidebar && (
           <Tooltip>
@@ -198,6 +176,7 @@ export function TitlebarLeftControls({
                 type="button"
                 variant="titlebar"
                 size="icon-sm"
+                className="titlebar-compact-toggle"
                 ref={codeSidebar ? undefined : sidebarToggleRef}
                 disabled={codeSidebar?.disabled}
                 onClick={() => {
@@ -224,7 +203,7 @@ export function TitlebarLeftControls({
         )}
       </div>
       {/* Show shared workspace/page history wherever its shortcut is available. */}
-      <CodeModeToggle />
+      <SidebarModeSlider />
       {!codeSidebar && shouldShowWorktreeHistoryControls(layout.activeView) && (
         // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.
         <div
@@ -240,6 +219,7 @@ export function TitlebarLeftControls({
                 type="button"
                 variant="titlebar-navigation"
                 size="icon-xs"
+                className="titlebar-compact-icon"
                 onClick={() => useAppStore.getState().goBackWorktree()}
                 disabled={!canGoBackWorktree}
                 ref={backButtonRef}
@@ -260,6 +240,7 @@ export function TitlebarLeftControls({
                 type="button"
                 variant="titlebar-navigation"
                 size="icon-xs"
+                className="titlebar-compact-icon"
                 onClick={() => useAppStore.getState().goForwardWorktree()}
                 disabled={!canGoForwardWorktree}
                 ref={forwardButtonRef}

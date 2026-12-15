@@ -2201,7 +2201,7 @@ html.native-shell .app-layout {
   max-width: min(280px, 32vw);
   margin-left: 0;
   margin-right: 0;
-  padding: 0 3px;
+  padding: 0 2px;
   border-radius: 4px;
   color: var(--muted-foreground);
   font-size: 12px;
@@ -2210,6 +2210,29 @@ html.native-shell .app-layout {
   white-space: nowrap;
   overflow: hidden;
   cursor: pointer;
+}
+
+/* Keep every titlebar control inside the 256px minimum sidebar width; touch keeps its larger targets. */
+@media (pointer: fine) {
+  [data-titlebar-left-controls] .titlebar-compact-toggle {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    min-height: 26px;
+  }
+
+  [data-titlebar-left-controls] .titlebar-compact-icon {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+  }
+
+  [data-titlebar-left-controls] .titlebar-compact-toggle > svg,
+  [data-titlebar-left-controls] .titlebar-compact-icon > svg {
+    min-width: 0;
+    min-height: 0;
+  }
 }
 
 /* Why: when the app name sits inside the worktree sidebar header, it should

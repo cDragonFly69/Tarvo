@@ -16,6 +16,7 @@ import { useBotPreviewFacts } from './BotCollapsedPreview'
 import { openBotHomePanelFromSidebar } from './BotRow'
 import { LazyNewBotDialog } from './lazy-bot-dialogs'
 import { getHostKeyedBotSidebarEntries } from './bot-sidebar-entry-keys'
+import { BotActivityIndicator } from './BotActivityIndicator'
 
 export type MinimalBotDotStatus = 'needs-you' | 'working' | null
 
@@ -41,7 +42,7 @@ export function resolveMinimalBotDotStatus(fact: {
 /**
  * Minimal Codex-style Bots section directly below the top Search bar:
  * - Lightweight header ("Bots" + "+ New bot" button supporting any Agent)
- * - 1 clean row per Bot (avatar + name + single priority status dot)
+ * - 1 slim transparent row per Bot (avatar + name + activity cluster)
  * - Clicking a Bot opens its right-hand main stage directly without expanding workers into the sidebar
  */
 export function SidebarBotsNavEntry({ onOpenBot }: { onOpenBot?: () => void }): React.JSX.Element {
@@ -107,7 +108,7 @@ export function SidebarBotsNavEntry({ onOpenBot }: { onOpenBot?: () => void }): 
           type="button"
           data-sidebar-bots-empty-create=""
           onClick={() => setNewBotOpen(true)}
-          className="flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] text-muted-foreground transition-colors hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground"
+          className="flex h-[30px] w-full items-center gap-2 rounded-lg px-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:bg-worktree-sidebar-foreground/[0.06] hover:text-worktree-sidebar-foreground"
         >
           <Plus className="size-3.5 shrink-0 opacity-75" strokeWidth={1.75} aria-hidden="true" />
           <span className="truncate">{newBotLabel}</span>
@@ -119,14 +120,6 @@ export function SidebarBotsNavEntry({ onOpenBot }: { onOpenBot?: () => void }): 
             const isActive =
               activeWorkspaceId !== null &&
               activeWorkspaceId === folderWorkspaceKey(bot.folderWorkspaceId)
-            const dotStatus = resolveMinimalBotDotStatus(fact)
-            const dotLabel =
-              dotStatus === 'needs-you'
-                ? t('sidebar.cardSlot.needsYou', 'Needs you')
-                : dotStatus === 'working'
-                  ? t('sidebar.cardSlot.working', 'Working')
-                  : null
-
             return (
               <button
                 key={`${bot.hostId}:${bot.id}`}
@@ -135,33 +128,21 @@ export function SidebarBotsNavEntry({ onOpenBot }: { onOpenBot?: () => void }): 
                 onClick={() => handleOpenBot(bot)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'group flex h-7.5 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] font-medium tracking-tight transition-colors',
+                  'group flex h-[30px] w-full min-w-0 items-center gap-2 rounded-lg px-1.5 text-left text-[13px] font-medium tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   isActive
                     ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-                    : 'text-worktree-sidebar-foreground/80 hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground'
+                    : 'text-worktree-sidebar-foreground/80 hover:bg-worktree-sidebar-foreground/[0.06] hover:text-worktree-sidebar-foreground'
                 )}
               >
                 <BotAvatar bot={bot} className="size-4 shrink-0 rounded-[4px]" />
                 <span className="min-w-0 flex-1 truncate">{bot.name}</span>
-                {dotStatus ? (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span
-                        data-sidebar-bot-status-dot={dotStatus}
-                        aria-label={dotLabel ?? undefined}
-                        className={cn(
-                          'size-2 shrink-0 rounded-full',
-                          dotStatus === 'needs-you'
-                            ? 'bg-amber-500 motion-safe:animate-pulse'
-                            : 'bg-sky-500'
-                        )}
-                      />
-                    </TooltipTrigger>
-                    <TooltipContent side="right" sideOffset={6}>
-                      {dotLabel}
-                    </TooltipContent>
-                  </Tooltip>
-                ) : null}
+                <BotActivityIndicator
+                  ownStatus={fact.own}
+                  attention={fact.attention}
+                  unread={fact.unread}
+                  activeWorkerCount={fact.activeWorkerCount}
+                  rolledStatus={fact.status}
+                />
               </button>
             )
           })}
