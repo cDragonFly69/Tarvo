@@ -22,16 +22,8 @@ export function workerDockRowTitle(row: WorkerDockRowView): string {
   return (row.state === 'needs-you' && row.question) || row.title || row.name
 }
 
-function workerDockRowRunning(row: WorkerDockRowView): boolean {
-  return (
-    row.state === 'starting' ||
-    row.state === 'running' ||
-    row.state === 'saving' ||
-    row.state === 'stopping' ||
-    row.state === 'waiting' ||
-    row.state === 'coordinator' ||
-    row.state === 'needs-you'
-  )
+function workerDockRowTicking(row: WorkerDockRowView): boolean {
+  return row.state === 'starting' || row.state === 'running'
 }
 
 /** One panel row: status mark and the full title, then model and time; on hover or
@@ -79,7 +71,7 @@ export const WorkerDockRow = memo(function WorkerDockRow({
     row.progressNote
       ? row.progressNote
       : ''
-  const live = row ? workerDockRowRunning(row) : false
+  const live = row ? workerDockRowTicking(row) : false
   const identity = useWorkerIdentityView({
     agent: row?.agent,
     routeProviderId: row?.routeProviderId,

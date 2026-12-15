@@ -15,7 +15,12 @@ import type { Bot } from '../../../../../shared/bot-types'
 import type { BotItem } from '../../../../../shared/bots/bot-items'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import type { WorktreeStatus } from '../../../../../shared/worktree/row-display/worktree-status-rollup'
-import { botDispatchSessionId, resolveBotDispatchProjectName } from './bot-dispatch-attribution'
+import {
+  botDispatchSessionId,
+  findBotDispatchItemUid,
+  resolveBotDispatchProjectName
+} from './bot-dispatch-attribution'
+import { dispatchEntrySummary, dispatchEntryTitle } from './bot-dispatch-copy'
 
 export type BotDispatchBucket = 'running' | 'needs-you' | 'completed'
 
@@ -50,6 +55,7 @@ export type GroupedBotDispatches = {
   needsYou: readonly BotDispatchEntry[]
   completed: readonly BotDispatchEntry[]
   active: readonly BotDispatchEntry[]
+  activeCount: number
   totalCount: number
 }
 
@@ -114,6 +120,7 @@ export function groupBotDispatches(entries: readonly BotDispatchEntry[]): Groupe
     needsYou,
     completed,
     active: [...needsYou, ...running],
+    activeCount: running.length,
     totalCount: sorted.length
   }
 }
@@ -159,7 +166,16 @@ export function useBotDispatches(bot: Bot): GroupedBotDispatches {
   const workspaceIds = useMemo(() => childWorktrees.map((w) => w.id), [childWorktrees])
   const statusById = useBotWorkerWorkspaceStatuses(workspaceIds)
   const projection = useAppStore((s) => s.agentStatusByPaneKey.projection)
-  const tabsByWorktree = useAppStore((s) => s.unifiedTabsByWorktree)
+  // Subscribe only to the child worktrees' dispatched chat sessions, as one stable string.
+  const sessionIdsKey = useAppStore((s) =>
+    childWorktrees
+      .map((worktree) => botDispatchSessionId(s.unifiedTabsByWorktree, worktree.id) ?? '')
+      .join('\u0000')
+  )
+  const sessionIds = useMemo(() => {
+    const ids = sessionIdsKey ? sessionIdsKey.split('\u0000') : []
+    return new Map(childWorktrees.map((worktree, index) => [worktree.id, ids[index] || null]))
+  }, [childWorktrees, sessionIdsKey])
   const botItems = useBotItems(bot).read?.items ?? EMPTY_ITEMS
   const activity = useBotActivity(bot)
   const now = useNow(60_000)
@@ -186,7 +202,7 @@ export function useBotDispatches(bot: Bot): GroupedBotDispatches {
         !!item && botItemGroupOf(item, botItemStaleDays(bot.itemsStale), now) === 'needs_you'
       const status = worktree ? (statusById.get(worktree.id) ?? 'idle') : 'idle'
       const bucket = workerBucket(status, worker, itemNeedsOwner)
-      const sessionId = worktreeId ? botDispatchSessionId(tabsByWorktree, worktreeId) : null
+      const sessionId = worktreeId ? (sessionIds.get(worktreeId) ?? null) : null
       const startedAt =
         record?.startedAt ?? live?.startedAt ?? live?.entry.stateStartedAt ?? worker?.at ?? null
       const settledAt = record
@@ -201,14 +217,18 @@ export function useBotDispatches(bot: Bot): GroupedBotDispatches {
         dispatchId,
         itemNeedsOwner,
         botId: bot.id,
-        itemUid: item?.uid ?? null,
+        itemUid:
+          item?.uid ??
+          (worktree ? findBotDispatchItemUid(worktree, botItems) : null),
         title:
           worker?.title ||
           item?.title ||
-          live?.entry.prompt?.trim() ||
-          worktree?.displayName?.trim() ||
-          worktree?.branch ||
-          id,
+          (live?.entry
+            ? dispatchEntryTitle(
+                live.entry,
+                worktree?.displayName?.trim() || worktree?.branch?.trim() || id
+              )
+            : worktree?.displayName?.trim() || worktree?.branch || id),
         projectName: worktree ? resolveBotDispatchProjectName(worktree, repoById) : null,
         agentType: record?.agent ?? live?.agentType ?? null,
         status,
@@ -216,9 +236,7 @@ export function useBotDispatches(bot: Bot): GroupedBotDispatches {
         summary:
           (itemNeedsOwner && item?.question?.gist) ||
           record?.progressNote?.trim() ||
-          live?.entry.toolName?.trim() ||
-          live?.entry.lastAssistantMessage?.trim() ||
-          record?.summary ||
+          (live?.entry ? dispatchEntrySummary(live.entry, bucket) : record?.summary) ||
           null,
         updatedAt:
           record?.settledAt ??
@@ -261,7 +279,7 @@ export function useBotDispatches(bot: Bot): GroupedBotDispatches {
     now,
     projection,
     repos,
-    statusById,
-    tabsByWorktree
+    sessionIds,
+    statusById
   ])
 }

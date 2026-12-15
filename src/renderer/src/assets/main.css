@@ -822,6 +822,11 @@
   --tavro-security-dialog-surface: rgba(255, 255, 255, 0.96);
   --background: #fff;
   --editor-surface: #ffffff;
+  --tcode-keyword: var(--color-violet-700);
+  --tcode-type: var(--color-teal-700);
+  --tcode-string: var(--color-emerald-700);
+  --tcode-function: var(--color-blue-700);
+  --tcode-number: var(--color-orange-700);
   --foreground: #0a0a0a;
   --chat-canvas-mix: 0%;
   --chat-foreground-mix: 88%;
@@ -993,6 +998,11 @@
   --tavro-security-dialog-surface: rgba(23, 23, 23, 0.96);
   --background: #0b0b0e;
   --editor-surface: #16161c;
+  --tcode-keyword: var(--color-violet-300);
+  --tcode-type: var(--color-teal-300);
+  --tcode-string: var(--color-emerald-300);
+  --tcode-function: var(--color-blue-300);
+  --tcode-number: var(--color-orange-300);
   --foreground: #f2f2f7;
   --chat-canvas-mix: 0%;
   --chat-foreground-mix: 90%;
@@ -3449,14 +3459,67 @@ html.native-shell .app-layout {
   border-left-color: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
-[data-code-conversations] .pane-title-bar[data-chromeless] {
+/* TCode docks the native workbench inside a narrow card, so its chrome compacts to match the editor. */
+[data-code-conversations] {
+  container: conv-panel / inline-size;
+  --workspace-tab-row-height: 36px;
+  --tab-bar: var(--editor-surface);
+}
+
+[data-code-conversations] .native-chat-appearance {
+  --chat-source-background: var(--editor-surface);
+}
+
+[data-code-conversations] .workspace-sidebar-seam {
+  border-left: 0;
+}
+
+[data-code-conversations] .workspace-tab-drag-strip {
+  display: none;
+}
+
+[data-code-conversations] [data-tab-group-strip-id] {
+  background: transparent;
+  border-bottom-color: color-mix(in srgb, var(--border) 55%, transparent);
+}
+
+[data-code-conversations] [data-pinned-home-slot] {
+  flex-basis: 128px;
+}
+
+[data-code-conversations] [data-tab-strip-slot] {
+  min-width: 112px;
+}
+
+[data-code-conversations] .terminal-tab-strip {
+  gap: 2px;
+  padding-inline: 4px;
+}
+
+[data-code-conversations] [data-tab-group-body-id] {
+  background: transparent;
+}
+
+[data-code-conversations] .native-chat-appearance .pane-title-bar[data-chromeless] {
   position: relative;
   flex-shrink: 0;
-  height: 2rem;
+  height: 2.5rem;
   padding: 0 0.5rem;
   background: var(--chat-canvas);
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
   pointer-events: auto;
+}
+
+@container conv-panel (max-width: 520px) {
+  [data-code-conversations] [data-tab-strip-quick-commands] {
+    display: none;
+  }
+}
+
+@container conv-panel (max-width: 330px) {
+  [data-code-conversations] [data-worker-identity-icon] {
+    display: none;
+  }
 }
 
 [data-code-conversations] .native-chat-transcript-inset {

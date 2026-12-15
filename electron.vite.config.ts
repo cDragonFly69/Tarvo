@@ -15,7 +15,6 @@ import {
 import { createMainLocaleSubsetPlugin } from './config/build-plugins/main-locale-subset'
 import { createSucraseUnusedTransformersPlugin } from './config/build-plugins/sucrase-unused-transformers'
 import { createPdfjsViewerAssetsPlugin } from './config/build-plugins/pdfjs-viewer-assets'
-import { createCodeWorkbenchAssetsPlugin } from './config/build-plugins/code-workbench-assets'
 import { createProcessHostDevRebuildPlugin } from './config/build-plugins/process-host-dev-rebuild'
 import { createViteCacheRetentionPlugin } from './config/build-plugins/vite-cache-retention'
 import { MAIN_BUILD_ENTRY_POINTS } from './config/build-plugins/main-build-entry-points'
@@ -271,7 +270,6 @@ export const electronViteConfig: UserConfig = {
     plugins: [
       react(reactPluginOptions()),
       tailwindcss(),
-      createCodeWorkbenchAssetsPlugin(),
       createPdfjsViewerAssetsPlugin(),
       createViteCacheRetentionPlugin()
     ],

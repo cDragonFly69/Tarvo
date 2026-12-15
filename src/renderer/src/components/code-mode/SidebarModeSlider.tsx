@@ -9,8 +9,8 @@ export function SidebarModeSlider(): React.JSX.Element {
   const t = useTranslate()
   const visible = useCodeMode((state) => state.visible)
   const openingFolder = useCodeMode((state) => state.openingFolder)
-  const conversationLabel = t('codeMode.conversationMode', 'Tavro 对话模式')
-  const codeLabel = t('codeMode.codeMode', 'TCode 代码模式')
+  const conversationLabel = t('codeMode.conversationMode', 'Tavro conversation mode')
+  const codeLabel = t('codeMode.codeMode', 'TCode code mode')
   // Both halves funnel through the existing toggle/guard logic so shortcuts and persistence stay identical.
   const selectMode = (code: boolean): void => {
     if (code !== visible) {
@@ -23,7 +23,7 @@ export function SidebarModeSlider(): React.JSX.Element {
       data-code-mode-toggle=""
       data-code-mode-slider=""
       data-code-mode-active={visible ? 'code' : 'conversation'}
-      aria-label={t('codeMode.switcher', '切换 Tavro / TCode 模式')}
+      aria-label={t('codeMode.switcher', 'Switch Tavro / TCode mode')}
       aria-disabled={openingFolder || undefined}
       className="relative mx-0.5 inline-flex h-6.5 w-14 shrink-0 items-center rounded-lg bg-foreground/[0.07] p-0.5 ring-1 ring-border/50 ring-inset dark:bg-foreground/[0.11]"
       style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}

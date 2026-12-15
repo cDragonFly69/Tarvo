@@ -147,10 +147,13 @@ function WorkerRow({
           <WorkerActivityDetails
             title={worker.title}
             agent={agent ?? undefined}
+            routeProviderId={worker.routeProviderId}
+            model={worker.model}
+            effort={worker.effort}
             progressNote={record?.worker?.progressNote ?? undefined}
             summary={worker.summary}
             chat={chat}
-            workspaceId={worktreeId}
+            workspaceId={worktreeId ?? worker.worktreeId ?? null}
           />
         </HoverCardContent>
       </HoverCard>

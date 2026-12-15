@@ -32,6 +32,8 @@ export type WorkerIdentitySource = {
   workspaceId?: string | null
   workspace?: string | null
   task?: string | null
+  /** Callers showing only the badge (`excludeElapsed`) never need a ticking clock. */
+  excludeElapsed?: boolean
 }
 
 export type WorkerIdentityView = {
@@ -55,7 +57,8 @@ export function useWorkerIdentityView(source: WorkerIdentitySource): WorkerIdent
       ? selectOrchestrationWorkerWorkspaceLabel(state, source.workspaceId)
       : null
   )
-  const now = useNow(1_000, Boolean(source.live) && source.visible !== false)
+  const ticking = Boolean(source.live) && source.excludeElapsed !== true && source.visible !== false
+  const now = useNow(1_000, ticking)
   const started =
     typeof source.startedAt === 'number' &&
     Number.isFinite(source.startedAt) &&
@@ -64,7 +67,7 @@ export function useWorkerIdentityView(source: WorkerIdentitySource): WorkerIdent
     typeof source.settledAt === 'number' &&
     Number.isFinite(source.settledAt) &&
     source.settledAt > 0
-  const hasElapsed = started && (source.live === true || settled)
+  const hasElapsed = started && source.excludeElapsed !== true && (source.live === true || settled)
   const elapsedSeconds = hasElapsed
     ? workerElapsedSeconds({
         startedAt: source.startedAt,

@@ -62,6 +62,8 @@ export type WorkerActivityRowProps = {
   onOpen?: () => void
   /** Offered only where this computer can stop the worker. */
   canStop: boolean
+  /** Hostless rows pass whether their elapsed should tick (open rows can rest without running). */
+  liveClock?: boolean
   onStopped?: () => void
 }
 
@@ -120,7 +122,7 @@ export function WorkerActivityRow(props: WorkerActivityRowProps): React.JSX.Elem
   const effort = worker?.effort ?? props.effort ?? null
   const startedAt = worker?.startedAt ?? props.startedAt ?? null
   const settledAt = worker ? worker.settledAt : (props.settledAt ?? null)
-  const live = worker ? sessionWorkerIsRunning(worker) : props.running
+  const live = worker ? look?.group === 'working' : Boolean(props.liveClock)
   const identity = useWorkerIdentityView({
     agent,
     routeProviderId,

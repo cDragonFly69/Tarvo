@@ -2174,3 +2174,14 @@ Code 自动释放审计读取本机固定 code-server 4.146.0／VS Code 1.146.0 
 ### 2026-12-15 T3 Code 排版令牌与图标默认描边补充
 
 继续沿用 `pingdotgg/t3code@6d4264cdb8f3f19e0e4ca8f1b53cfffc1d3fb53e`（MIT，Copyright 2026 T3 Tools Inc.，许可证保留在 [LICENSE](../resources/licenses/t3-code/LICENSE)）。核对 `apps/web/src/index.css` 后，把其 `--text-4xs`（8px / 行高 1）与 `--text-5xs`（7px / 行高 1）字号阶梯、`:where(svg.lucide[stroke-width="2"]) { stroke-width: 1.75; }` 默认图标描边规则移植至 [main.css](../src/renderer/src/assets/main.css)，并在 [class-names.ts](../src/renderer/src/lib/class-names.ts) 注册新字号。核对中同时确认既有全局 sans/mono 字体栈、`letter-spacing: normal` 与 `antialiased` 已与上游一致。Claude.app 默认窗口 1200×800 仅从本机安装包只读观察，未复制其任何源码。交付记录见[报告](reports/2026-12-15-window-size-and-t3code-typography.md)。
+
+### 2026-12-15 OpenIDEA 源码替代 TCode 模式
+
+从 GitHub 拉取 [l0ng-ai/openidea](https://github.com/l0ng-ai/openidea) 提交 `f8e74a247bd29f74810b8e9efe436a04b23ab167`（Apache License 2.0，许可证见 [LICENSE](../src/renderer/src/vendor/openidea/LICENSE)，Copyright 2026 OpenIDEA contributors）。核对上游根许可证与 NOTICE，不含 AGPL/GPL 代码；上游 NOTICE 与 THIRD_PARTY_LICENSES 原样保留在 `src/renderer/src/vendor/openidea/`，并在 NOTICE 末尾追加 Tavro 修改说明。
+
+实际复用并修改的文件位于 `src/renderer/src/vendor/openidea/`，修改文件顶部均带 `OpenIDEA (Apache-2.0), modified for Tavro` 标记：
+
+- `src/editor/core/cm/setup.ts`、`caretRow.ts`、`gutterDrag.ts`、`horizontalScrollHold.ts`、`selectionMatches.ts`、`src/editor/core/model/tabs.ts`、`tabTitles.ts`：CodeMirror 扩展组合、缩进检测、行号拖选、横向滚动保持、选区匹配、标签页状态机与重名标签目录提示，精简掉 Tavro 不用的 IDE 平台能力并接入 Tavro 主题变量。
+- `src/ui/Tree.tsx`、`match.ts`、`src/workbench/EditorArea.tsx`：目录树虚拟滚动、键盘模型与模糊匹配，以及空编辑器快捷键引导，替换为 Tavro 组件与设计 token。
+
+渲染层新增 CodeMirror 依赖 `@codemirror/autocomplete`、`commands`、`language`、`language-data`、`search`、`state`、`view` 与 `@lezer/highlight`（均为 MIT，版本固定于 `package.json` / `pnpm-lock.yaml`），替代被移除的 `src/code-workbench/` 独立子包与基于 code-server iframe 的旧 TCode 视图；旧 code-server 主进程后端暂留但不再由渲染层启动。交付与验证记录见[报告](reports/2026-12-15-tcode-openidea-integration.md)。

@@ -1,6 +1,5 @@
 // Resolves each dispatched chat session's effective route so dispatch rows show provider, model and effort.
 import { useEffect, useState } from 'react'
-import { ccSwitchAppForWorker } from '@/components/worker-identity/worker-provider-name'
 import { workerIdentityField } from '../../../../../shared/workers/worker-identity'
 import type { CcSwitchSelection } from '../../../../../shared/cc-switch/cc-switch-types'
 import type { BotDispatchEntry } from './bot-dispatches-model'
@@ -50,7 +49,7 @@ function loadRouteIdentity(
   entry: BotDispatchEntry
 ): Promise<DispatchRouteIdentity | null> {
   const api = window.api?.ccSwitch
-  if (!api || !ccSwitchAppForWorker(entry.agentType, entry.model)) {
+  if (!api) {
     return Promise.resolve(null)
   }
   const signature = dispatchEntrySignature(entry)
@@ -177,7 +176,7 @@ export function dispatchIdentity(
     effort: workerIdentityField(entry.effort) ?? workerIdentityField(route?.effort) ?? null,
     startedAt: entry.startedAt ?? null,
     settledAt: entry.settledAt ?? null,
-    live: entry.bucket !== 'completed',
+    live: entry.bucket === 'running',
     workspaceId: entry.worktreeId,
     task: entry.title
   }

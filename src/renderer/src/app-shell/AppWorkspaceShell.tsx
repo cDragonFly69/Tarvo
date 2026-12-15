@@ -1,4 +1,4 @@
-import { memo, Suspense, useCallback, useEffect, useRef } from 'react'
+import { memo, Suspense, useCallback, useRef } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
@@ -188,12 +188,7 @@ export function AppWorkspaceShell(props: {
   const codeModeVisible = useCodeMode((state) => state.visible)
   const statusBarVisible = useAppStore((s) => s.statusBarVisible)
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      void loadCodeModeHost().catch(() => {})
-    }, 1500)
-    return () => window.clearTimeout(timer)
-  }, [])
+  const hasCodeSession = useCodeMode((state) => state.session !== null)
   const titlebarLeftControls = <TitlebarLeftControls layout={layout} />
   const pageColumnRef = useRef<HTMLDivElement | null>(null)
   useRailPageFocusRecovery(pageColumnRef)
@@ -375,7 +370,7 @@ export function AppWorkspaceShell(props: {
           ) : null}
         </div>
         <Suspense fallback={null}>
-          <CodeModeHost layout={layout} />
+          {hasCodeSession ? <CodeModeHost layout={layout} /> : null}
         </Suspense>
       </div>
     </RecoverableRenderErrorBoundary>

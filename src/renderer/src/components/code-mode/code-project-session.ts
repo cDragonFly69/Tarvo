@@ -19,8 +19,6 @@ import {
   selectDetectedWorktreesByRepo
 } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
-import type { CodeServerState } from '../../../../shared/code-workbench/code-server-api'
-import type { CodeWorkbenchTheme } from '../../../../shared/code-workbench/code-workbench-theme'
 import { showCodeDraftWarning } from './code-draft-feedback'
 
 export type CodeProjectSession = {
@@ -39,16 +37,12 @@ type CodeModeState = {
   visible: boolean
   dirtyCount: number | null
   dirtyFiles: string[]
-  ready: boolean
-  error: string | null
   latestPath: string | null
   openingFolder: boolean
   switchingProject: boolean
-  phase: CodeServerState['phase']
   conversationsOpen: boolean
   editorRatio: number
   conversationDock: { sessionId: string; element: HTMLDivElement; visible: boolean } | null
-  theme: { sessionId: string; colors: CodeWorkbenchTheme } | null
 }
 
 export const useCodeMode = create<CodeModeState>(() => ({
@@ -56,16 +50,12 @@ export const useCodeMode = create<CodeModeState>(() => ({
   visible: false,
   dirtyCount: 0,
   dirtyFiles: [],
-  ready: false,
-  error: null,
   latestPath: null,
   openingFolder: false,
   switchingProject: false,
-  phase: 'stopped',
-  conversationsOpen: true,
+  conversationsOpen: false,
   editorRatio: 0.62,
-  conversationDock: null,
-  theme: null
+  conversationDock: null
 }))
 
 export function activateCodeWorkspace(session: CodeProjectSession): void {
@@ -75,46 +65,13 @@ export function activateCodeWorkspace(session: CodeProjectSession): void {
   state.setActiveView('terminal')
 }
 
-export async function retryCodeProject(): Promise<void> {
-  const state = useCodeMode.getState()
-  if (!state.session || state.dirtyCount !== 0 || state.switchingProject) {
-    return
-  }
-  useCodeMode.setState({ switchingProject: true })
-  try {
-    await closeCurrentCodeProject(state.session)
-    useCodeMode.setState({
-      session: { ...state.session, id: createNonSecureContextUuid() },
-      dirtyCount: null,
-      ready: false,
-      error: null,
-      phase: 'starting'
-    })
-  } catch (error) {
-    useCodeMode.setState({ error: error instanceof Error ? error.message : String(error) })
-  } finally {
-    useCodeMode.setState({ switchingProject: false })
-  }
-}
-
-async function closeCurrentCodeProject(session: CodeProjectSession | null): Promise<void> {
-  if (session?.executionHostId === 'local' && window.api.codeServer) {
-    await window.api.codeServer.close(session.id)
-  }
-  if (session && useCodeMode.getState().session?.id === session.id) {
-    useCodeMode.setState({
-      session: null,
-      dirtyCount: 0,
-      dirtyFiles: [],
-      ready: false,
-      phase: 'stopped'
-    })
-  }
-}
-
 export function openCurrentCodeProject(): void {
   const state = useAppStore.getState()
-  const worktree = selectKnownWorktreeById(state, state.activeWorktreeId)
+  const worktree = selectKnownWorktreeById(
+    state,
+    state.activeWorktreeId,
+    state.activeWorkspaceExecutionHostId ?? undefined
+  )
   if (!worktree) {
     void openCodeFolder()
     return
@@ -126,7 +83,11 @@ export function toggleCodeMode(): void {
   const current = useCodeMode.getState()
   if (current.visible) {
     useCodeMode.setState({ visible: false })
-  } else if (current.session?.source === 'folder') {
+  } else if (
+    current.session?.source === 'folder' &&
+    current.session.worktreeId === useAppStore.getState().activeWorktreeId &&
+    current.session.executionHostId === useAppStore.getState().activeWorkspaceExecutionHostId
+  ) {
     void openCodeProject(
       current.session.worktreeId,
       current.session.root,
@@ -273,8 +234,7 @@ async function openCodeProject(
     }
     switching = true
     useCodeMode.setState({ switchingProject: true })
-    // Keep the existing iframe and its drafts until the extension host accepts closing it.
-    await closeCurrentCodeProject(current.session)
+
     assertCurrent()
     useCodeMode.setState({
       session: {
@@ -288,21 +248,12 @@ async function openCodeProject(
         assertCurrent
       },
       visible: true,
-      dirtyCount: null,
+      dirtyCount: 0,
       dirtyFiles: [],
-      ready: false,
-      phase: 'starting',
-      error: null,
       latestPath: null
     })
     activateCodeWorkspace(useCodeMode.getState().session!)
   } catch (error) {
-    if (switching) {
-      useCodeMode.setState({
-        visible: useCodeMode.getState().session !== null,
-        error: error instanceof Error ? error.message : String(error)
-      })
-    }
     toast.error(error instanceof Error ? error.message : String(error))
   } finally {
     if (switching) {
