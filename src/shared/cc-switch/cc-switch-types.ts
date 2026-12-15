@@ -25,6 +25,7 @@ export type CcSwitchProvider = {
   planType?: string | null
   current: boolean
   authentication?: 'api' | 'official'
+  endpointFingerprint?: string
   subscription?: true
   models: CcSwitchModel[]
   unavailableReason?: string

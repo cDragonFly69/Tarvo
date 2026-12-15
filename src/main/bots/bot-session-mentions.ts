@@ -14,6 +14,11 @@ import { soulSpecialty } from '../../shared/bot-roster'
 import { botHomeFolder, localBotHomeFilesystem } from './bot-home'
 import { messageWords } from '../../shared/agent-session/lifecycle/stopping/agent-session-stopped-history'
 import type { KnownPairedBotRoster } from './paired-bot-rosters'
+import {
+  mentionedWorkerIds,
+  workerMentionContext,
+  type BotWorkerMention
+} from '../../shared/bots/bot-worker-mention'
 
 /** A picked chat as the host's own list has it: `--chat` only for one of the bot's chats that takes
  *  mail; any doubt (an unread list included) says it can't, and never falls back to the Home Chat. */
@@ -32,6 +37,7 @@ function checkedChat(rows: readonly BotChatRow[] | null, chatId: string): BotMen
 }
 
 export function createBotSessionMentions(deps: {
+  workerRoutes?: (sessionId: string, ids: readonly string[]) => Promise<BotWorkerMention[]>
   botById: (botId: string) => Bot | undefined
   botChats?: (bot: Bot, sessionId: string) => Promise<readonly BotChatRow[]>
   pairedBotRosters?: (servers: ReadonlySet<string>) => Promise<readonly KnownPairedBotRoster[]>
@@ -89,7 +95,7 @@ export function createBotSessionMentions(deps: {
       }
       return read
     }
-    return botMentionContext([
+    const context = botMentionContext([
       ...(await Promise.all(
         named.map(async ({ bot, chatId }) => {
           const [soul, chat] = await Promise.all([
@@ -115,5 +121,14 @@ export function createBotSessionMentions(deps: {
         }
       }))
     ])
+    const ids = mentionedWorkerIds(words)
+    if (!ids.length || !deps.workerRoutes) {
+      return context
+    }
+    const routes = await deps.workerRoutes(sessionId, ids).catch((error: unknown) => {
+      console.warn('[bots] Could not resolve mentioned worker routes', error)
+      return []
+    })
+    return [context, workerMentionContext(ids, routes)].filter(Boolean).join('\n')
   }
 }

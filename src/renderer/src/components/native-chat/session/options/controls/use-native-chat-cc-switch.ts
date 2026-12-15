@@ -153,7 +153,6 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
     setBusy(true)
     const previousSelection = selection
     setSelection((prev) => (prev ? { ...prev, route } : prev))
-    let succeeded = false
     return Promise.resolve()
       .then(() =>
         api.select({
@@ -167,7 +166,6 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
         if (current.current !== sessionId) {
           throw new Error('会话已经切换，请在原会话检查选择。')
         }
-        succeeded = true
         setSelection(next)
         setSelectionError(null)
       })
@@ -182,9 +180,7 @@ export function useNativeChatCcSwitch(sessionId: string | undefined, agent: stri
       .finally(() => {
         writing.current = false
         setBusy(false)
-        if (!succeeded || route === null) {
-          refreshCurrent.current()
-        }
+        refreshCurrent.current()
       })
   }
 

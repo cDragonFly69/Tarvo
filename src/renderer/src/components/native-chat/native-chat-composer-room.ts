@@ -7,6 +7,7 @@ import {
   type KeyboardEvent
 } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
+import { useBotWorkerMentions } from '../bots/use-bot-worker-mentions'
 import {
   nativeChatRoomNameMatches,
   rankNativeChatRoomMembers
@@ -126,6 +127,7 @@ export function useNativeChatComposerMentions(
   // The strip's own crew subscription: rows only while `@` is open, never a read per keystroke.
   const crew = useContext(NativeChatCrewContext)
   const menuOpen = query !== null
+  const workers = useBotWorkerMentions(ownRoom ? undefined : botChatRoom?.workerOwner, query)
   const crewRows = useNativeChatCrewState(menuOpen ? crew : null).rows
   const wantCrewRows = menuOpen ? crew?.wantRows : undefined
   useEffect(() => wantCrewRows?.(), [wantCrewRows])
@@ -148,8 +150,11 @@ export function useNativeChatComposerMentions(
     [room, query, recent]
   )
   const pickable = useMemo(
-    () => ranked?.matches.filter((match) => !match.unavailable).map((match) => match.value) ?? [],
-    [ranked]
+    () => [
+      ...(ranked?.matches.filter((match) => !match.unavailable).map((match) => match.value) ?? []),
+      ...workers.map((worker) => worker.key)
+    ],
+    [ranked, workers]
   )
   const mentionFiles = useMemo<NativeChatMentionFiles>(() => {
     // The room's bots lead the list, above this chat's crew agents.
@@ -170,6 +175,10 @@ export function useNativeChatComposerMentions(
   const botIdOf = useCallback((value: string) => memberOf(room, value)?.id ?? null, [room])
   const chooseMention = useCallback(
     (value: string) => {
+      if (workers.some((worker) => worker.key === value)) {
+        completeMention(value, value, drill.parent?.from)
+        return
+      }
       const agent = crewAgents.references.get(value)
       if (agent) {
         completeMention(value, agent, drill.parent?.from)
@@ -195,7 +204,7 @@ export function useNativeChatComposerMentions(
         completeMention(value, picked)
       }
     },
-    [botIdOf, drillPicker, drill, completeMention, room, ownRoom, botChatRoom, crewAgents]
+    [botIdOf, drillPicker, drill, completeMention, room, ownRoom, botChatRoom, crewAgents, workers]
   )
 
   const chosen = useBotChatPillChecks(draft, chatPicker)
@@ -212,6 +221,7 @@ export function useNativeChatComposerMentions(
             matches: ranked?.matches,
             recentCount: ranked?.recentCount ?? 0,
             query: query ?? '',
+            workers,
             agents: crewAgents.mentions,
             ...(drillPicker ? { chats: { picker: drillPicker, drill } } : {})
           }
@@ -224,7 +234,7 @@ export function useNativeChatComposerMentions(
               agents: crewAgents.mentions
             }
           : null,
-    [room, draft, ranked, query, drillPicker, drill, crewAgents]
+    [room, draft, ranked, query, drillPicker, drill, crewAgents, workers]
   )
 
   const handleKey = useCallback(

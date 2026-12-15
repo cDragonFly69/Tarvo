@@ -212,6 +212,7 @@ export const BotActivityRead = z.object({ botId: requiredString('Missing bot id'
 /** The bot's chats with their workers; with `chatId`, that chat's next finished workers after `finishedAfter`. */
 export const BotChatTreeRead = z.object({
   botId: requiredString('Missing bot id'),
+  workerMentions: z.literal(true).optional(),
   chatId: z.string().optional(),
   /** The last finished worker shown (its settledAt and key); absent reads from the newest. */
   finishedAfter: z.object({ at: z.number(), key: z.string() }).optional()

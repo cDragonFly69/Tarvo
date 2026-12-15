@@ -13,6 +13,10 @@ export const ccSwitchProvidersSchema = lazyZodSchema(() =>
         name: z.string(),
         current: z.boolean(),
         authentication: z.enum(['api', 'official']).optional(),
+        endpointFingerprint: z
+          .string()
+          .regex(/^[a-f0-9]{64}$/)
+          .optional(),
         models: z.array(
           z.strictObject({
             id: z.string(),

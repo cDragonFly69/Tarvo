@@ -1,5 +1,11 @@
 # OT　Orca 原生桌面与指定能力迁入
 
+## 2026-12-15 子工作者路由显示和 Bot 提及复用
+
+追溯 [R97](../requirements.md) 与 [ADR-078](../decisions.md)。桌面会话选择器依照实际账号目录或显式绑定显示提供商、模型和思考等级。Bot 输入框的 Workers 分区按最近派发时间列出直接工作者，按已知读数显示额度。
+
+发送和派发时重新读取当前会话，沿用现有聊天树、额度和结构化启动逻辑。验证范围及明暗主题截图见[交付报告](../reports/2026-12-15-worker-display-and-mention-reuse.md)。
+
 <a id="github-cli-rust-sign-in-20261211"></a>
 
 ## 2026-12-11 GitHub CLI 登录入口（Rust）

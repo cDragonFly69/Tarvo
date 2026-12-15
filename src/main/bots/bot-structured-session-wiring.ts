@@ -45,6 +45,7 @@ const LIVE_SKILLS_PROVIDERS = new Set(['claude', 'codex'])
 export type WiredBot = Bot
 
 export function botStructuredSessionWiring(deps: {
+  workerRoutes?: Parameters<typeof createBotSessionMentions>[0]['workerRoutes']
   /** The host's bots, and its projects, which bots link for skills. */
   store: () => { getBots?: () => readonly Bot[]; getRepos: () => readonly Repo[] }
   /** First-run setup's end, and each bot's MEMORY.md as Tavro last recorded it. */
@@ -155,6 +156,7 @@ export function botStructuredSessionWiring(deps: {
   const syncLinkedSkills = (bot: Bot): Promise<LinkedSkills> =>
     linkedSkillProjects(bot, deps.store().getRepos(), botLinkedSkillsFolder(bot.id))
   const mentions = createBotSessionMentions({
+    workerRoutes: deps.workerRoutes,
     botById,
     botChats: deps.botChats,
     pairedBotRosters: deps.pairedBotRosters,

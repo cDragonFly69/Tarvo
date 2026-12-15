@@ -23,6 +23,7 @@ const ROUTE_FIELDS = new Set(['base_url', 'wire_api', 'experimental_bearer_token
 /** CC Switch stores the same root assignments and named provider table as the Codex CLI. */
 export function readCcSwitchCodexConfig(source: unknown): {
   model?: string
+  provider?: string
   baseURL?: string
   wire?: string
   bearerToken?: string
@@ -77,6 +78,7 @@ export function readCcSwitchCodexConfig(source: unknown): {
   const selected = providers.get(root.get('model_provider') ?? '')
   return {
     model: root.get('model'),
+    provider: root.get('model_provider'),
     baseURL: selected?.get('base_url') ?? root.get('base_url'),
     wire: selected?.get('wire_api') ?? root.get('wire_api'),
     bearerToken: selected?.get('experimental_bearer_token')

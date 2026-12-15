@@ -108,6 +108,7 @@ export function useNativeChatModelEffort(args: {
   })
   const effectiveRoute = selection?.effectiveRoute
   const label =
+    (effectiveRoute?.source === 'native_api' && !route ? effectiveRoute.modelId : undefined) ??
     ccModel?.label ??
     route?.model ??
     effectiveRoute?.modelId ??
@@ -153,6 +154,7 @@ export function useNativeChatModelEffort(args: {
     ? orderedEffortChoices.find((choice) => choice.value === activeMeterValue)
     : undefined
   const resolvedEffortLabel =
+    (effectiveRoute?.source === 'native_api' && !route ? effectiveRoute.effort : undefined) ??
     effortLabel ??
     (activeEffortChoice
       ? nativeChatSessionChoiceLabel(activeEffortChoice, say, 'effort')

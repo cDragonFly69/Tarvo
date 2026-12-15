@@ -5,9 +5,52 @@ import { getManagedAccountDisplayName } from '../../shared/agent-accounts/manage
 import { normalizeRuntimePathForComparison } from '../../shared/file-access/cross-platform-path'
 import { getSystemCodexHomePath } from '../codex/configuration/homes/codex-home-paths'
 import { projectCcSwitchNativeAccountViaRust } from '../rate-limits/rust-account-projection-client'
+import { getClaudeProfileRouter } from '../claude-accounts/profiles/routing/claude-profile-installed-router'
+import { subscriptionAccountId } from '../../shared/cc-switch/cc-switch-subscriptions'
+
+export type RouteSettings = Partial<
+  Pick<GlobalSettings, 'agentDefaultEnv' | 'codexManagedAccounts' | 'claudeManagedAccounts'>
+>
+
+export function accountSource(
+  app: 'claude' | 'codex',
+  home: string | null,
+  settings: RouteSettings,
+  providerId?: string
+) {
+  const router = app === 'claude' ? getClaudeProfileRouter() : undefined
+  const accounts = app === 'codex' ? settings.codexManagedAccounts : settings.claudeManagedAccounts
+  const id = providerId && subscriptionAccountId(providerId)
+  const account = accounts?.find((entry) => {
+    if (providerId) {
+      return entry.id === id
+    }
+    const path = 'managedHomePath' in entry ? entry.managedHomePath : router?.accountHome(entry.id)
+    return (
+      home &&
+      path &&
+      normalizeRuntimePathForComparison(home) === normalizeRuntimePathForComparison(path)
+    )
+  })
+  const system = app === 'codex' ? getSystemCodexHomePath() : router?.systemDefaultHome()
+  const isSystem =
+    home &&
+    system &&
+    normalizeRuntimePathForComparison(system) === normalizeRuntimePathForComparison(home)
+  return {
+    providerId:
+      providerId ?? (account ? `account:${account.id}` : isSystem ? 'account:system' : undefined),
+    providerLabel:
+      account?.email ??
+      (app === 'claude' && (isSystem || id === 'system')
+        ? router?.systemDefaultLogin()?.email
+        : undefined)
+  }
+}
 
 export type CcSwitchAccountReaders = {
-  getSettings: () => Pick<GlobalSettings, 'codexManagedAccounts' | 'managedAccountDisplayNames'>
+  getSettings: () => RouteSettings &
+    Pick<GlobalSettings, 'codexManagedAccounts' | 'managedAccountDisplayNames' | 'agentDefaultEnv'>
   readCodexAccounts: () => Promise<CodexRateLimitAccountsState>
 }
 

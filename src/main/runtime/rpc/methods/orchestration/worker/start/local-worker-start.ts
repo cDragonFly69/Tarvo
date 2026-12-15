@@ -1,5 +1,6 @@
 import { createLocalWorkerStartDispatch } from './local-worker-start-dispatch'
 import { resolveLocalWorkerStartLaunch } from './launch/worker-opencode-model-preflight'
+import { assertWorkerRouteMode } from './launch/worker-start-validation'
 import type { TavroRuntimeService } from '../../../../../tavro-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import type {
@@ -128,6 +129,7 @@ export async function startLocalWorker(args: {
   const decided = lineageModeForResolvedAgent(runtime, args.mode, { ...args, params, agent })
   const host = { runtime, agent, resolvedWorktree, creationTarget, terminal: params.terminal }
   let mode = chatWorkerMode(await preflightWorkerAgentOnHost({ ...host, mode: decided }), chat)
+  assertWorkerRouteMode(params, mode.mode)
 
   const followUp = args.followUp
   if (followUp?.retainedChat) {

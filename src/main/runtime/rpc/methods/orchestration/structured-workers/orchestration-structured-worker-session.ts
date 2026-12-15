@@ -6,6 +6,8 @@ import {
  * Open dispatches retain agents through the idle sweep; settled workers rest and restart on mail. The preamble is a turn, never keystrokes. */
 
 import { randomUUID } from 'node:crypto'
+import { agentSessionAccountHomesEqual } from '../../../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import type { WorkerStartInput } from '../worker/start/worker-start-input'
 import { isDefinitiveAgentSessionCreateRefusal } from '../../../../../../shared/agent-session/failures/agent-session-definitive-refusal'
 import type { AgentMessageSource } from '../../../../../../shared/agent-session/journal/agent-session-message-source'
 import { readAgentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
@@ -130,6 +132,7 @@ export async function createStructuredWorkerSession(args: {
   worktreeId: string
   agent: TuiAgent
   dispatchId: string
+  resolvedRoute?: WorkerStartInput['resolvedRoute']
   /** The dispatch's own `--model`/`--effort`, already narrowed to the seedable string subset. */
   options?: Readonly<Record<string, string>>
 }): Promise<{
@@ -172,7 +175,12 @@ export async function createStructuredWorkerSession(args: {
       agent: args.agent,
       // Absent, the host seeds the user's saved selection — the same fallback a chat gets.
       ...(args.options ? { options: args.options } : {}),
-      ...(structuredWorkerModelReplacesSavedSelection(args.agent, args.options?.model)
+      ccSwitch:
+        args.resolvedRoute && 'binding' in args.resolvedRoute
+          ? args.resolvedRoute.binding
+          : undefined,
+      ...(args.resolvedRoute ||
+      structuredWorkerModelReplacesSavedSelection(args.agent, args.options?.model)
         ? { optionsMode: 'replace-model-selection' as const }
         : {}),
       // Dispatching a worker is background work; it must not pull the surface away from the user.
@@ -191,6 +199,13 @@ export async function createStructuredWorkerSession(args: {
       throw new OrchestrationError(
         'agent_unconfigured',
         'A structured worker must run on the local execution host outside WSL.'
+      )
+    }
+    const home = args.resolvedRoute && 'home' in args.resolvedRoute && args.resolvedRoute.home
+    if (home && (!record.accountHome || !agentSessionAccountHomesEqual(record.accountHome, home))) {
+      throw new OrchestrationError(
+        'invalid_argument',
+        'The worker CLI account changed. Select its provider in the worker chat.'
       )
     }
     const options = await seedListedAntigravityFamily(host, record)

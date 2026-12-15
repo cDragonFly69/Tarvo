@@ -117,6 +117,7 @@ function providerProjection(app: CcSwitchApp, row: SqliteRow): CcSwitchProvider 
       return undefined
     }
     safe.authentication = 'api'
+    safe.endpointFingerprint = hash(configured.baseURL.replace(/\/+$/, ''))
     if (app === 'codex' && configured.protocol !== 'responses') {
       safe.builtinWebSearchUnavailable = true
     }

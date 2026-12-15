@@ -45,6 +45,16 @@
 
 ## 二、模型选择器与账号同步（Model Picker & Account Sync）
 
+### BUG-025 子工作者模型选择器把 API 路由显示成默认 CLI 或无关订阅
+
+2026-12-15 已修复。验证记录和截图见[交付报告](reports/2026-12-15-worker-display-and-mention-reuse.md)。
+
+- **现象**　Bot 以 `claude --model sonnet --effort high` 派发工作者时，即使账号目录将 Sonnet 映射至 Kernex 的 DeepSeek Flash，底栏仍可能显示 Claude 和 sonnet。
+- **根因**　启动参数保存了模型别名。没有显式 CC Switch 绑定时，展示逻辑依赖全局当前提供商，遗漏会话实际启动目录中的配置及模型映射。
+- **修复**　保留显式绑定优先级。原生会话读取启动账号目录和 CLI 配置，只按唯一端点摘要识别 API 提供商，未匹配时使用安全的来源名称。暂停切换后重新解析当前会话。
+- **回归测试**　`native-cli-route.test.ts` 验证映射、脱敏及无关账号隔离，`bot-worker-mention.test.ts` 和 `use-bot-worker-mentions.test.ts` 验证复用与额度归属。
+- **重构注意事项**　菜单与派发都要按会话读取路由，不能把当前全局账号当作启动账号。端点相同不证明凭据相同。复用前要校验 Bot 归属、绑定来源和本机执行条件。
+
 ### BUG-002：Bot 调度进入会话时模型与供应商初始显示与实际不符，需点击模型选择才刷新
 
 - **状态**：已修复（`87874149d`）
@@ -114,7 +124,6 @@
 - **重构注意事项**：
   - 任何新增的供应商鉴权标签/图标/额度显示必须通过 `provider-auth-mode.ts` 的共享判定读取，禁止再散落 `authentication === 'api'` 之类的临时判断。
   - 账号登录提供商的身份必须优先读取路由 ID 前缀与订阅/official 标记；凭证字段判空必须使用非空字符串校验，避免 `""` / 空白值被误判为 API Key。
-
 
 ---
 
