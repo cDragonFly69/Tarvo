@@ -31,6 +31,10 @@ export type BotChatTreeWorker = {
   /** Where its record places it, relative to the host that answered; absent from older hosts. */
   host?: 'local' | 'remote'
   agent?: string
+  /** Launch / session identity metadata; absent from older hosts. */
+  routeProviderId?: string | null
+  model?: string | null
+  effort?: string | null
   summary?: string
   /** Its start failed before an agent ran, so there is no worker to open. Absent from older hosts. */
   neverStarted?: true

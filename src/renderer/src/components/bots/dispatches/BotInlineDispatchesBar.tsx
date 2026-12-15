@@ -14,6 +14,8 @@ import { formatAgentTypeLabel } from '../../../../../shared/agent-status/present
 import type { Bot } from '../../../../../shared/bot-types'
 import { drillIntoBotDispatch, openBotDispatchItemDetail } from './bot-dispatch-navigation'
 import { usePageDispatches, type BotDispatchEntry } from './bot-dispatches-model'
+import { WorkerIdentityLabel } from '@/components/worker-identity/WorkerIdentityLabel'
+import { dispatchIdentity, useDispatchRouteIdentities } from './use-dispatch-route-identities'
 
 export function DispatchStatus({ entry }: { entry: BotDispatchEntry }): React.JSX.Element {
   if (entry.bucket === 'needs-you') {
@@ -39,6 +41,7 @@ export function BotInlineDispatchesBar({ bot }: { bot: Bot }): React.JSX.Element
   const { active } = usePageDispatches()
   const [expanded, setExpanded] = useState(false)
   const [selected, setSelected] = useState<string>()
+  const routes = useDispatchRouteIdentities(active)
   const lead = active.find((entry) => entry.id === selected) ?? active[0]
   if (!lead) {
     return null
@@ -101,6 +104,10 @@ export function BotInlineDispatchesBar({ bot }: { bot: Bot }): React.JSX.Element
                     {formatAgentTypeLabel(lead.agentType)}
                   </span>
                 )}
+                <WorkerIdentityLabel
+                  {...dispatchIdentity(lead, routes)}
+                  className="hidden max-w-[40%] min-w-0 shrink @min-[520px]/bot:inline-flex"
+                />
               </>
             )}
           </Button>
@@ -129,6 +136,10 @@ export function BotInlineDispatchesBar({ bot }: { bot: Bot }): React.JSX.Element
                 >
                   <DispatchStatus entry={entry} />
                   <span className="truncate">{entry.title}</span>
+                  <WorkerIdentityLabel
+                    {...dispatchIdentity(entry, routes)}
+                    className="max-w-[45%] min-w-0 shrink-0"
+                  />
                   {entry.agentType && (
                     <span className="hidden max-w-1/4 shrink-0 truncate font-normal text-muted-foreground @min-[490px]:block">
                       {formatAgentTypeLabel(entry.agentType)}

@@ -13,9 +13,9 @@ import { useBotWorkerWorkspaceStatuses, useBotWorkerWorkspaces } from '../use-bo
 import { useBotItems } from '../items/use-bot-items'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotItem } from '../../../../../shared/bots/bot-items'
-import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import type { WorktreeStatus } from '../../../../../shared/worktree/row-display/worktree-status-rollup'
+import { botDispatchSessionId, resolveBotDispatchProjectName } from './bot-dispatch-attribution'
 
 export type BotDispatchBucket = 'running' | 'needs-you' | 'completed'
 
@@ -34,6 +34,15 @@ export type BotDispatchEntry = {
   bucket: BotDispatchBucket
   summary: string | null
   updatedAt: number
+  /** The dispatched chat session, for route metadata resolution. Absent when no chat tab exists. */
+  sessionId?: string | null
+  /** Launch / status identity metadata; filled when the projection has it. */
+  model?: string | null
+  effort?: string | null
+  providerLabel?: string | null
+  routeProviderId?: string | null
+  startedAt?: number | null
+  settledAt?: number | null
 }
 
 export type GroupedBotDispatches = {
@@ -109,19 +118,6 @@ export function groupBotDispatches(entries: readonly BotDispatchEntry[]): Groupe
   }
 }
 
-function resolveProjectName(
-  worktree: Pick<Worktree, 'repoId' | 'path'>,
-  repoById: ReadonlyMap<string, Repo>
-): string | null {
-  const repo = repoById.get(worktree.repoId)
-  if (repo?.displayName?.trim()) {
-    return repo.displayName.trim()
-  }
-  const sourcePath = repo?.path || worktree.path
-  const parts = sourcePath.split(/[\\/]/).filter(Boolean)
-  return parts.at(-1) ?? null
-}
-
 export function filterDispatches(
   grouped: GroupedBotDispatches,
   query: string
@@ -163,6 +159,7 @@ export function useBotDispatches(bot: Bot): GroupedBotDispatches {
   const workspaceIds = useMemo(() => childWorktrees.map((w) => w.id), [childWorktrees])
   const statusById = useBotWorkerWorkspaceStatuses(workspaceIds)
   const projection = useAppStore((s) => s.agentStatusByPaneKey.projection)
+  const tabsByWorktree = useAppStore((s) => s.unifiedTabsByWorktree)
   const botItems = useBotItems(bot).read?.items ?? EMPTY_ITEMS
   const activity = useBotActivity(bot)
   const now = useNow(60_000)
@@ -189,6 +186,14 @@ export function useBotDispatches(bot: Bot): GroupedBotDispatches {
         !!item && botItemGroupOf(item, botItemStaleDays(bot.itemsStale), now) === 'needs_you'
       const status = worktree ? (statusById.get(worktree.id) ?? 'idle') : 'idle'
       const bucket = workerBucket(status, worker, itemNeedsOwner)
+      const sessionId = worktreeId ? botDispatchSessionId(tabsByWorktree, worktreeId) : null
+      const startedAt =
+        record?.startedAt ?? live?.startedAt ?? live?.entry.stateStartedAt ?? worker?.at ?? null
+      const settledAt = record
+        ? record.settledAt
+        : bucket === 'completed'
+          ? (live?.entry.turnEndedAt ?? null)
+          : null
       entries.push({
         id,
         worktreeId,
@@ -204,7 +209,7 @@ export function useBotDispatches(bot: Bot): GroupedBotDispatches {
           worktree?.displayName?.trim() ||
           worktree?.branch ||
           id,
-        projectName: worktree ? resolveProjectName(worktree, repoById) : null,
+        projectName: worktree ? resolveBotDispatchProjectName(worktree, repoById) : null,
         agentType: record?.agent ?? live?.agentType ?? null,
         status,
         bucket,
@@ -221,7 +226,13 @@ export function useBotDispatches(bot: Bot): GroupedBotDispatches {
           live?.entry.stateStartedAt ??
           worker?.at ??
           worktree?.lastActivityAt ??
-          0
+          0,
+        sessionId,
+        model: record?.model ?? live?.entry.model ?? null,
+        effort: record?.effort ?? null,
+        routeProviderId: record?.routeProviderId ?? null,
+        startedAt,
+        settledAt
       })
     }
     // One workspace can host several dispatches. Use exact host and dispatch identities, never titles.
@@ -242,5 +253,15 @@ export function useBotDispatches(bot: Bot): GroupedBotDispatches {
       }
     }
     return groupBotDispatches(entries)
-  }, [activity, bot, botItems, childWorktrees, now, projection, repos, statusById])
+  }, [
+    activity,
+    bot,
+    botItems,
+    childWorktrees,
+    now,
+    projection,
+    repos,
+    statusById,
+    tabsByWorktree
+  ])
 }

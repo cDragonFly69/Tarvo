@@ -195,6 +195,11 @@ export function BotChatTreeWorkerRow({
       worker={null}
       canStop={running && Boolean(dispatchId)}
       agent={worker.agent}
+      routeProviderId={worker.routeProviderId}
+      model={worker.model}
+      effort={worker.effort}
+      startedAt={worker.startedAt}
+      settledAt={worker.settledAt ?? null}
       summary={worker.summary}
       nested={{ settled: !running }}
       icon={

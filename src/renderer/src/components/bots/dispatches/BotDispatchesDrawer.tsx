@@ -22,6 +22,8 @@ import { formatAgentTypeLabel } from '../../../../../shared/agent-status/present
 import type { Bot } from '../../../../../shared/bot-types'
 import { NativeChatMessageTimestamp } from '../../native-chat/messages/rows/NativeChatMessageTimestamp'
 import { setBotSettingsPlace } from '../settings-view/bot-settings-place'
+import { WorkerIdentityLabel } from '@/components/worker-identity/WorkerIdentityLabel'
+import { dispatchIdentity, useDispatchRouteIdentities } from './use-dispatch-route-identities'
 
 export function BotDispatchesTriggerButton({ bot }: { bot: Bot }): React.JSX.Element {
   const t = useTranslate()
@@ -78,6 +80,7 @@ function DrawerGroupSection({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const [showAll, setShowAll] = useState(false)
+  const routes = useDispatchRouteIdentities(entries)
   if (!entries.length) {
     return null
   }
@@ -109,18 +112,24 @@ function DrawerGroupSection({
               <DispatchStatus entry={entry} />
             </span>
             <div className="min-w-0 flex-1">
-              <button
-                type="button"
-                data-bot-dispatch-open-item={entry.id}
-                onClick={detail}
-                className={
-                  history
-                    ? 'block w-full truncate text-left text-[13px] hover:underline'
-                    : 'text-left text-sm font-medium [overflow-wrap:anywhere] hover:underline'
-                }
-              >
-                {entry.title}
-              </button>
+              <div className="flex min-w-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  data-bot-dispatch-open-item={entry.id}
+                  onClick={detail}
+                  className={
+                    history
+                      ? 'block min-w-0 flex-1 truncate text-left text-[13px] hover:underline'
+                      : 'min-w-0 text-left text-sm font-medium [overflow-wrap:anywhere] hover:underline'
+                  }
+                >
+                  {entry.title}
+                </button>
+                <WorkerIdentityLabel
+                  {...dispatchIdentity(entry, routes)}
+                  className="max-w-[45%] min-w-0 shrink-0"
+                />
+              </div>
               {!history && (
                 <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
                   {entry.projectName && <Folder className="size-3.5 shrink-0" />}

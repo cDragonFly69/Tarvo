@@ -68,6 +68,9 @@ function sameWorker(a: OrchestrationSessionWorker, b: OrchestrationSessionWorker
     a.dispatchId === b.dispatchId &&
     a.title === b.title &&
     a.agent === b.agent &&
+    a.routeProviderId === b.routeProviderId &&
+    a.model === b.model &&
+    a.effort === b.effort &&
     a.state === b.state &&
     a.activity === b.activity &&
     a.pendingQuestion === b.pendingQuestion &&

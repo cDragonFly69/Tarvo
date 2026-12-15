@@ -123,6 +123,12 @@ export type BotItemLinkView =
       /** The lineage's newest Dispatch, when a follow-up continued the linked one. */
       latest: string | null
       title: string | null
+      /** The agent / CLI id and launch metadata, for the identity micro-label. Absent from older hosts. */
+      agent?: string | null
+      routeProviderId?: string | null
+      model?: string | null
+      effort?: string | null
+      worktreeId?: string | null
       state: BotItemWorkerState
       /** Its start failed before an agent ran, so there is no worker to open. Absent from older hosts. */
       neverStarted?: true

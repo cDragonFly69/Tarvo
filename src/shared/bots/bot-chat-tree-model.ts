@@ -273,6 +273,9 @@ export function botChatTreeDispatchWorker(
       ? { hostId: toRuntimeExecutionHostId(worker.hostEnvironmentId) }
       : {}),
     ...(worker.agent ? { agent: worker.agent } : {}),
+    ...(worker.routeProviderId ? { routeProviderId: worker.routeProviderId } : {}),
+    ...(worker.model ? { model: worker.model } : {}),
+    ...(worker.effort ? { effort: worker.effort } : {}),
     ...(worker.summary ? { summary: worker.summary } : {}),
     ...(sessionWorkerNeverStarted(worker) ? { neverStarted: true as const } : {}),
     host: worker.host

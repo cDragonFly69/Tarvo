@@ -62,6 +62,9 @@ const workerSchema = z.looseObject({
   dispatchId: salvagedOptional('dispatchId', z.string()),
   hostId: salvagedOptional('hostId', z.string()),
   agent: salvagedOptional('agent', z.string()),
+  routeProviderId: salvagedOptional('routeProviderId', z.string().nullable()),
+  model: salvagedOptional('model', z.string().nullable()),
+  effort: salvagedOptional('effort', z.string().nullable()),
   summary: salvagedOptional('summary', z.string())
 })
 

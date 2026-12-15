@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { cn } from '@/lib/class-names'
+import { workerIdentityField } from '../../../../shared/workers/worker-identity'
 import { AgentQuestionIcon } from '@/components/agent/status/AgentQuestionIcon'
 import { AgentStateDot, type AgentDotState } from '@/components/agent/status/AgentStateDot'
 import StatusIndicator from '@/components/sidebar/workspace-card/surface/StatusIndicator'
 import { Button } from '@/components/ui/button'
+import { WorkerIdentityLabel } from '@/components/worker-identity/WorkerIdentityLabel'
+import { useWorkerIdentityView } from '@/components/worker-identity/use-worker-identity'
 import { ActivityRowButton } from './ActivityRowButton'
 import { useBotRowCardPlacement } from './use-bot-row-card-placement'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
@@ -42,6 +45,12 @@ export type WorkerActivityRowProps = {
   /** Line 2; null for none. */
   detail?: React.ReactNode
   agent?: string
+  /** Launch / session identity metadata for rows without a host worker record. */
+  routeProviderId?: string | null
+  model?: string | null
+  effort?: string | null
+  startedAt?: number | null
+  settledAt?: number | null
   summary?: string
   /** Nested under its chat in the Chats tree: a lighter title, quieter once finished. */
   nested?: { settled: boolean }
@@ -105,6 +114,30 @@ export function WorkerActivityRow(props: WorkerActivityRowProps): React.JSX.Elem
   )
   const look = worker ? sessionWorkerLook(worker) : null
   const placement = useBotRowCardPlacement()
+  const agent = worker?.agent ?? props.agent ?? null
+  const routeProviderId = worker?.routeProviderId ?? props.routeProviderId ?? null
+  const model = worker?.model ?? props.model ?? null
+  const effort = worker?.effort ?? props.effort ?? null
+  const startedAt = worker?.startedAt ?? props.startedAt ?? null
+  const settledAt = worker ? worker.settledAt : (props.settledAt ?? null)
+  const live = worker ? sessionWorkerIsRunning(worker) : props.running
+  const identity = useWorkerIdentityView({
+    agent,
+    routeProviderId,
+    model,
+    effort,
+    startedAt,
+    settledAt,
+    live,
+    workspaceId: props.workspaceId,
+    task: props.title
+  })
+  const detailRest = [
+    worker && sessionWorkerIsRunning(worker) ? worker.progressNote : null,
+    workspace ?? props.origin
+  ]
+    .filter(Boolean)
+    .join(' · ')
   return (
     <HoverCard openDelay={400} closeDelay={100} {...placement.root}>
       <div
@@ -140,18 +173,26 @@ export function WorkerActivityRow(props: WorkerActivityRowProps): React.JSX.Elem
             }
             metaClassName={props.meta === undefined ? 'max-w-[60%] truncate' : undefined}
             detail={
-              props.detail !== undefined ? (
+              props.detail != null ? (
                 props.detail
-              ) : (
-                <span className="block truncate text-2xs text-muted-foreground">
-                  {[
-                    worker && sessionWorkerIsRunning(worker) ? worker.progressNote : null,
-                    workspace ?? props.origin
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
+              ) : identity.badge || detailRest ? (
+                <span
+                  className="flex min-w-0 items-center gap-1 text-2xs text-muted-foreground"
+                  title={[identity.tooltip, detailRest].filter(Boolean).join('\n') || undefined}
+                >
+                  {identity.badge ? (
+                    <WorkerIdentityLabel
+                      agent={agent}
+                      model={model}
+                      view={identity}
+                      excludeElapsed
+                      showIcon
+                      className="max-w-[65%] shrink-0"
+                    />
+                  ) : null}
+                  {detailRest ? <span className="min-w-0 truncate">{detailRest}</span> : null}
                 </span>
-              )
+              ) : null
             }
           />
         </HoverCardTrigger>
@@ -181,7 +222,12 @@ export function WorkerActivityRow(props: WorkerActivityRowProps): React.JSX.Elem
       </div>
       <HoverCardContent {...placement.content} variant="workspace-details">
         <WorkerActivityDetails
-          agent={worker?.agent ?? props.agent}
+          title={props.title}
+          agent={agent}
+          provider={identity.provider}
+          routeProviderId={routeProviderId}
+          model={model}
+          effort={effort}
           progressNote={
             worker && sessionWorkerIsRunning(worker)
               ? (worker.progressNote ?? undefined)
@@ -218,6 +264,10 @@ export function useWorkerStop(
 export function WorkerActivityDetails({
   title,
   agent: agentId,
+  provider: providerLabel,
+  routeProviderId,
+  model,
+  effort,
   progressNote,
   summary,
   chat,
@@ -225,7 +275,11 @@ export function WorkerActivityDetails({
   origin
 }: {
   title?: string
-  agent?: string
+  agent?: string | null
+  provider?: string | null
+  routeProviderId?: string | null
+  model?: string | null
+  effort?: string | null
   progressNote?: string
   summary?: string
   chat?: string
@@ -240,9 +294,29 @@ export function WorkerActivityDetails({
     workspaceId ? (findWorktreeById(state, workspaceId)?.branch ?? null) : null
   )
   const agent = agentId && isTuiAgent(agentId) ? getAgentLabel(agentId) : null
+  const identity = useWorkerIdentityView({
+    agent: agentId,
+    provider: providerLabel,
+    routeProviderId,
+    model,
+    effort,
+    workspaceId,
+    task: title
+  })
+  const cleanProvider =
+    workerIdentityField(providerLabel) ?? (routeProviderId ? identity.provider : undefined)
+  const cleanModel = workerIdentityField(model)
+  const cleanEffort = workerIdentityField(effort)
   return (
     <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
       {title ? <dd className="col-span-2 break-words font-medium">{title}</dd> : null}
+      {cleanProvider ? (
+        <Detail label={t('bots.activity.provider', 'Provider')} value={cleanProvider} />
+      ) : null}
+      {cleanModel ? <Detail label={t('bots.activity.model', 'Model')} value={cleanModel} /> : null}
+      {cleanEffort ? (
+        <Detail label={t('bots.activity.effort', 'Effort')} value={cleanEffort} />
+      ) : null}
       {agent ? <Detail label={t('bots.activity.agent', 'Agent')} value={agent} /> : null}
       {progressNote ? (
         <Detail label={t('bots.activity.progress', 'Progress')} value={progressNote} wrap />

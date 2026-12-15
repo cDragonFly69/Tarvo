@@ -30,6 +30,7 @@ import {
   WorkerStateIcon
 } from '../BotChatTreeWorkerRow'
 import { useWorkerStop, WorkerActivityDetails } from '../WorkerActivityRow'
+import { WorkerIdentityLabel } from '@/components/worker-identity/WorkerIdentityLabel'
 import { NO_ACTIVITY } from '../use-bot-activity'
 import { dispatchWorkers } from '../dispatches/bot-dispatches-model'
 import { drillIntoBotDispatch } from '../dispatches/bot-dispatch-navigation'
@@ -120,6 +121,19 @@ function WorkerRow({
             <span className="truncate">
               {agent ? formatAgentTypeLabel(agent) : t('bots.items.worker', 'Worker')}
             </span>
+            <WorkerIdentityLabel
+              agent={agent}
+              routeProviderId={worker.routeProviderId}
+              model={worker.model}
+              effort={worker.effort}
+              startedAt={worker.startedAt > 0 ? worker.startedAt : null}
+              settledAt={worker.settledAt != null && worker.settledAt > 0 ? worker.settledAt : null}
+              live={canStop}
+              workspaceId={worker.worktreeId ?? null}
+              task={worker.title}
+              excludeElapsed
+              className="max-w-[55%] min-w-0 shrink"
+            />
             {elapsed !== null && (
               <span className="truncate text-xs font-normal text-muted-foreground">
                 {elapsed === 0
